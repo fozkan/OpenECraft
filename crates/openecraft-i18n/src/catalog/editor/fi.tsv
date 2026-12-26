@@ -835,7 +835,6 @@ Complete harness data for machines and tools	Täydelliset johtosarjatiedot konei
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Täydellinen tunnus: {}\nTästä puuttuvat aspektit otetaan sivulta (=toiminto +sijainti) tai rakennelaatikosta, jossa symboli on.
 Compress project	Pakkaa projekti
 Concrete base	Betonijalka
-Condition	Ehto
 Condition (OPTION=value & …)	Ehto (OPTION=arvo & …)
 Conductive frame	Johtava runko
 Conductors in the colours of IEC 60445	Johtimet standardin IEC 60445 väreissä
@@ -1643,7 +1642,6 @@ Graphics snap to 0.5 mm, connection points to the 4 mm grid; off: free placement
 Greatest distance of the conductor holders on the roof and on the walls	Johdinpidikkeiden suurin väli katolla ja seinillä
 Greatest distance of the posts along a table	Paalujen suurin väli pöytää pitkin
 Greatest distance of the roof hooks along a rail	Kattokoukkujen suurin väli kiskoa pitkin
-Grid	Ruudukko
 Grid connection	Verkkoliittymä
 Grid north	Karttapohjoinen
 Grid off	Ruudukko pois
@@ -4431,7 +4429,6 @@ Vertical centres	Pystysuuntaiset keskikohdat
 Vertical position	Pystysijainti
 Vertically	Pystysuunnassa
 Via:	Kautta:
-View	Näytä
 View back	Edellinen näkymä
 View buttons	Näkymäpainikkeet
 View forward	Seuraava näkymä

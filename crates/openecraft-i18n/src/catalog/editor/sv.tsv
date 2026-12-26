@@ -612,7 +612,6 @@ Compare with a revision, a checkpoint or another project file and take differenc
 Compartments: {}	Fack: {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Fullständig beteckning: {}\nAspekter som saknas här hämtas från sidan (=funktion +placering) eller från strukturrutan som symbolen ligger i.
 Concrete base	Betongfot
-Condition	Villkor
 Condition (OPTION=value & …)	Villkor (OPTION=värde & …)
 Conductive frame	Ledande stativ
 Conflicts	Konflikter
@@ -1238,7 +1237,6 @@ Graphical form	Grafiskt formulär
 Greatest distance of the conductor holders on the roof and on the walls	Största avstånd mellan ledarhållarna på taket och på väggarna
 Greatest distance of the posts along a table	Största avstånd mellan stolparna längs ett bord
 Greatest distance of the roof hooks along a rail	Största avstånd mellan takkrokarna längs en skena
-Grid	Rutnät
 Grid north	Gridnorr
 Grid size	Rutnätsstorlek
 Grid size ({} mm)	Rutnätsstorlek ({} mm)
@@ -3424,7 +3422,6 @@ Vertical centres	Lodräta mittlinjer
 Vertical position	Vertikal position
 Vertically	Lodrätt
 Via:	Via:
-View	Visa
 View back	Föregående vy
 View buttons	Visningsknappar
 View forward	Nästa vy

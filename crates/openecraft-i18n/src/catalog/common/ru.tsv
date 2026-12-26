@@ -118,6 +118,7 @@ Compacting the database…	Сжатие базы данных…
 Company	Организация
 Component	Деталь
 Components (assembly)	Компоненты (сборка)
+Condition	Условие
 Conductor	Проводник
 Conductor material	Материал проводника
 Configurator	Конфигуратор
@@ -287,6 +288,7 @@ Gives up a subproject: its pages are unlocked again	Отменяет подпр�
 Gland plate	Кабельный ввод (фланец)
 Glare rating	Оценка блескости
 Graphics	Графика
+Grid	Сетка
 Group	Группа
 Group the pages by structure	Группировать листы по структуре
 Groups	Группы
@@ -961,6 +963,7 @@ Value	Значение
 Variant	Вариант
 Variant of the macro (default: its first)	Вариант макроса (по умолчанию: первый)
 Version	Версия
+View	Вид
 Viewer	Наблюдатель
 Visual inspection	Визуальный осмотр
 Voltage	Напряжение

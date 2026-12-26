@@ -157,6 +157,16 @@ the new and the removed ones. A click on one shows it before and after, side by 
 moves both pictures together. The two states are compared as they were committed, and changes not committed are not among
 them. *Cancel* ends a long comparison.
 
+*History* in the pane lists the changes of one page or device, the newest first, with their time and author, under the commit that
+brought them: of the device selected in the editor, else of the page shown there. *Take the selection* changes to what is
+selected now, and *Choose* offers every page and device, also those removed since. The changes of a device are those of its
+data, its name and all its functions, on whatever page and under whatever tag they were. A click on a commit opens *Page
+pictures* on it and the commit before it. A change that is not committed is listed under *In no commit yet*. The list comes from
+the `history/` folder of the project, so what was drawn before the folder had one, or was dropped by a clean-up, is not in it,
+and a change of a table of the project (cables, terminal strips, PLC cards, the cabinet layout) is not listed under a device. In
+a clone without all commits the pane says where it cannot tell the commit; nothing is fetched. Without a git repository the
+changes are listed without commits.
+
 *Set up the repository* in the pane (or *Set up git* beside *Git*, which shows it) makes a repository in the folder of the
 project where there is none, and registers in it what OpenECraft needs: the merge driver, long paths on Windows, a hook
 that checks every merge (`post-merge`) and one that writes the last changes of the editor into the files before a commit

@@ -597,7 +597,6 @@ Compare with	比較対象
 Compare with a revision, a checkpoint or another project file and take differences over	リビジョン、チェックポイント、または別のプロジェクトファイルと比較して、相違点を反映します
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	完全なタグ: {}\nここで不足しているアスペクトは、ページ (=機能 +取付場所) またはシンボルがある構造ボックスから取得されます。
 Concrete base	コンクリート台座
-Condition	条件
 Condition (OPTION=value & …)	条件 (OPTION=値 & …)
 Conductive frame	導電性フレーム
 Conflicts	競合
@@ -1207,7 +1206,6 @@ Graphical form	グラフィカルフォーム
 Greatest distance of the conductor holders on the roof and on the walls	屋根と壁の導体支持金具の最大間隔
 Greatest distance of the posts along a table	架台に沿った杭の最大間隔
 Greatest distance of the roof hooks along a rail	レールに沿った屋根フックの最大間隔
-Grid	グリッド
 Grid north	座標北
 Grid size	グリッドサイズ
 Grid size ({} mm)	グリッドサイズ（{} mm）
@@ -3321,7 +3319,6 @@ Vertical centres	垂直方向の中央
 Vertical position	垂直位置
 Vertically	垂直方向
 Via:	経由:
-View	表示
 View back	前のビュー
 View buttons	表示ボタン
 View forward	次のビュー

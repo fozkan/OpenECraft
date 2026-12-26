@@ -594,7 +594,6 @@ Compare with	比较对象
 Compare with a revision, a checkpoint or another project file and take differences over	与修订、检查点或其他项目文件进行比较，并采用差异
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	完整标识符：{}\n此处缺少的结构部分取自页 (=功能 +位置) 或符号所在的结构框。
 Concrete base	混凝土底座
-Condition	条件
 Condition (OPTION=value & …)	条件（OPTION=值 & …）
 Conductive frame	导电框架
 Conflicts	冲突
@@ -1204,7 +1203,6 @@ Graphical form	图形表格
 Greatest distance of the conductor holders on the roof and on the walls	屋顶和墙上导体支架的最大间距
 Greatest distance of the posts along a table	立柱沿支架的最大间距
 Greatest distance of the roof hooks along a rail	沿导轨的屋面挂钩最大间距
-Grid	栅格
 Grid north	坐标北
 Grid size	栅格大小
 Grid size ({} mm)	栅格大小（{} mm）
@@ -3315,7 +3313,6 @@ Vertical centres	垂直中心
 Vertical position	垂直位置
 Vertically	垂直
 Via:	经过：
-View	视图
 View back	上一视图
 View buttons	视图按钮
 View forward	下一视图

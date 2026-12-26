@@ -611,7 +611,6 @@ Compare with a revision, a checkpoint or another project file and take differenc
 Compartments: {}	Відсіки: {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Повне позначення: {}\nАспекти, яких тут бракує, беруться зі сторінки (=функція +розташування) або з рамки структури, у якій лежить символ.
 Concrete base	Бетонна основа
-Condition	Умова
 Condition (OPTION=value & …)	Умова (OPTION=значення & …)
 Conductive frame	Струмопровідна рама
 Conflicts	Конфлікти
@@ -1237,7 +1236,6 @@ Graphical form	Графічна форма
 Greatest distance of the conductor holders on the roof and on the walls	Найбільша відстань між тримачами провідника на даху та на стінах
 Greatest distance of the posts along a table	Найбільша відстань між стійками вздовж стола
 Greatest distance of the roof hooks along a rail	Найбільша відстань покрівельних гаків уздовж рейки
-Grid	Сітка
 Grid north	Північ сітки
 Grid size	Крок сітки
 Grid size ({} mm)	Крок сітки ({} mm)
@@ -3423,7 +3421,6 @@ Vertical centres	Вертикальні центри
 Vertical position	Вертикальне положення
 Vertically	По вертикалі
 Via:	Через:
-View	Вигляд
 View back	Попередній вигляд
 View buttons	Кнопки вигляду
 View forward	Наступний вигляд

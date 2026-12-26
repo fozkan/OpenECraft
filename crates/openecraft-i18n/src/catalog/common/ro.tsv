@@ -118,6 +118,7 @@ Compacting the database…	Se compactează baza de date…
 Company	Companie
 Component	Componentă individuală
 Components (assembly)	Componente (ansamblu)
+Condition	Condiție
 Conductor	Conductor
 Conductor material	Materialul conductorului
 Configurator	Configurator
@@ -287,6 +288,7 @@ Gives up a subproject: its pages are unlocked again	Renunță la un subproiect: 
 Gland plate	Placă pentru presetupe
 Glare rating	Indice de orbire
 Graphics	Grafică
+Grid	Grilă
 Group	Grup
 Group the pages by structure	Gruparea paginilor după structură
 Groups	Grupe
@@ -961,6 +963,7 @@ Value	Valoare
 Variant	Variantă
 Variant of the macro (default: its first)	Varianta macro-ului (implicit: prima)
 Version	Versiune
+View	Vizualizare
 Viewer	Vizualizator
 Visual inspection	Examinare vizuală
 Voltage	Tensiune

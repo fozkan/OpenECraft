@@ -118,6 +118,7 @@ Compacting the database…	Compattazione del database…
 Company	Azienda
 Component	Componente
 Components (assembly)	Componenti (assieme)
+Condition	Condizione
 Conductor	Conduttore
 Conductor material	Materiale del conduttore
 Configurator	Configuratore
@@ -287,6 +288,7 @@ Gives up a subproject: its pages are unlocked again	Abbandona un sottoprogetto: 
 Gland plate	Piastra passacavi
 Glare rating	Indice di abbagliamento
 Graphics	Grafica
+Grid	Griglia
 Group	Gruppo
 Group the pages by structure	Raggruppa le pagine per struttura
 Groups	Gruppi
@@ -961,6 +963,7 @@ Value	Valore
 Variant	Variante
 Variant of the macro (default: its first)	Variante della macro (predefinito: la prima)
 Version	Versione
+View	Visualizza
 Viewer	Visualizzatore
 Visual inspection	Esame a vista
 Voltage	Tensione

@@ -237,7 +237,7 @@ fn pages(a: &Project, b: &Project, out: &mut Vec<ObjectChange>) {
 
 /// The fields of a record that differ, by their names in the file; a record that is no JSON
 /// object compares whole.
-fn fields<T: Serialize>(old: &T, new: &T) -> Vec<(String, String, String)> {
+pub(crate) fn fields<T: Serialize>(old: &T, new: &T) -> Vec<(String, String, String)> {
     let (o, n) = (serde_json::to_value(old).unwrap_or(Value::Null), serde_json::to_value(new).unwrap_or(Value::Null));
     let text = |v: Option<&Value>| match v {
         None | Some(Value::Null) => String::new(),

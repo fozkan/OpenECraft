@@ -612,7 +612,6 @@ Compare with a revision, a checkpoint or another project file and take differenc
 Compartments: {}	Przedziały: {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Pełne oznaczenie: {}\nBrakujące tu aspekty są przejmowane ze strony (=funkcja +miejsce montażu) lub z ramki struktury, w której leży symbol.
 Concrete base	Podstawa betonowa
-Condition	Warunek
 Condition (OPTION=value & …)	Warunek (OPTION=wartość & …)
 Conductive frame	Rama przewodząca
 Conflicts	Konflikty
@@ -1238,7 +1237,6 @@ Graphical form	Formularz graficzny
 Greatest distance of the conductor holders on the roof and on the walls	Największy odstęp uchwytów przewodu na dachu i na ścianach
 Greatest distance of the posts along a table	Największy odstęp słupów wzdłuż stołu
 Greatest distance of the roof hooks along a rail	Największy odstęp haków dachowych wzdłuż szyny
-Grid	Siatka
 Grid north	Północ siatki
 Grid size	Rozmiar siatki
 Grid size ({} mm)	Rozmiar siatki ({} mm)
@@ -3426,7 +3424,6 @@ Vertical centres	Środki w pionie
 Vertical position	Położenie pionowe
 Vertically	W pionie
 Via:	Przez:
-View	Widok
 View back	Poprzedni widok
 View buttons	Przyciski widoku
 View forward	Następny widok

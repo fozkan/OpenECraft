@@ -2,12 +2,14 @@
 //! changes not committed by page and object, read in a job beside the window: when the pane is shown, after the folder
 //! was written, when a window of the editor gets the focus, and on request. It sets the repository up too
 //! (`openecraft_git::setup`), commits the project ([`commit`]), fetches, pulls and pushes ([`sync`]), changes the
-//! branch ([`branches`]), makes work trees for agents ([`trees`]), makes and shows the pull request at GitHub ([`pull_request`]) and shows the pages of two commits or branches side by side ([`pictures`]). No program the
+//! branch ([`branches`]), makes work trees for agents ([`trees`]), makes and shows the pull request at GitHub ([`pull_request`]), shows the
+//! pages of two commits or branches side by side ([`pictures`]) and the history of a page or device ([`history`]). No program the
 //! repository itself names is run before the user allowed it (`openecraft_git::foreign`).
 
 mod branches;
 mod clone;
 mod commit;
+mod history;
 mod pictures;
 mod pull_request;
 mod sync;
@@ -82,6 +84,9 @@ pub struct GitUi {
     /// `Session::written`, and when it was asked for.
     written: (Option<u64>, bool),
     asked: f64,
+    /// The page the editor shows (its index) and the object selected on it, given by the editor: their history is offered.
+    pub shown: (usize, Option<u64>),
+    history: history::HistoryUi,
     /// The committed project being read for the Compare pane.
     comparing: Option<Handle<Result<Comparison, String>>>,
     pictures: pictures::Pictures,
@@ -311,6 +316,7 @@ impl GitUi {
             answers: std::mem::take(&mut self.answers),
             set_up_open: self.set_up_open,
             beside: std::mem::take(&mut self.beside),
+            shown: self.shown,
             of: file.map(Path::to_path_buf),
             commit,
             sync,
@@ -459,6 +465,7 @@ pub fn git_pane(session: &mut Session, plugins: &Plugins, st: &mut GitUi, ui: &m
     ui.horizontal(|ui| {
         if ui.button(tr("Refresh")).clicked() {
             (st.at, st.result) = (None, None);
+            st.history.refresh();
             ui.ctx().request_repaint();
         }
         if matches!(&st.state, Some(State::Found(f)) if f.in_commit) && ui.button(tr("Compare with the last commit")).clicked() {
@@ -466,6 +473,12 @@ pub fn git_pane(session: &mut Session, plugins: &Plugins, st: &mut GitUi, ui: &m
         }
         if matches!(&st.state, Some(State::Found(f)) if f.status.commit.is_some()) {
             st.pictures.toggle(ui);
+        }
+        if matches!(&st.state, Some(State::Found(_) | State::NoRepository | State::NoGit)) {
+            let covered = st.pictures.open && matches!(&st.state, Some(State::Found(f)) if f.status.commit.is_some());
+            if st.history.toggle(&session.prj, st.shown, covered, ui) {
+                st.pictures.hide();
+            }
         }
         if st.job.is_some() || st.comparing.is_some() || st.setting_up.is_some() || st.commit.busy() || st.sync.busy() || st.branches.busy() || st.trees.busy() || st.pull.busy() {
             ui.spinner();
@@ -477,15 +490,17 @@ pub fn git_pane(session: &mut Session, plugins: &Plugins, st: &mut GitUi, ui: &m
     ui.separator();
     set_up_part(st, &file, ui);
     let (mut allowed, mut act, mut sync_act, mut branch_act, mut tree_act, mut pull_act, runner) = (None, None, None, None, None, None, st.runner());
+    let (mut commit_shown, written) = (None, st.written.0);
     let idle = !st.commit.busy() && st.setting_up.is_none();
     match &st.state {
         None => {}
         Some(State::NoGit) => {
             ui.label(tr("Git is not installed on this computer, or it does not start"));
             ui.hyperlink_to(tr("Download git"), "https://git-scm.com/downloads");
+            st.history.show(&file, None, written, &runner, &session.prj, st.shown, ui);
         }
         // The set-up above.
-        Some(State::NoRepository) => {}
+        Some(State::NoRepository) => _ = st.history.show(&file, None, written, &runner, &session.prj, st.shown, ui),
         Some(State::Asks(question)) => {
             ui.label(tr("Git would run programs that this repository names itself when it reads the changes. The state is shown once you allow them:"));
             if ask(question, false, ui) == Some(true) {
@@ -495,6 +510,7 @@ pub fn git_pane(session: &mut Session, plugins: &Plugins, st: &mut GitUi, ui: &m
         Some(State::Failed(e)) => _ = ui.colored_label(crate::style::error(), e),
         // Without a commit there is no button that hides them.
         Some(State::Found(found)) if st.pictures.open && found.status.commit.is_some() => st.pictures.show(&file, &found.status, &runner, || plugins.report_list(), ui),
+        Some(State::Found(found)) if st.history.open => commit_shown = st.history.show(&file, Some(&found.status), written, &runner, &session.prj, st.shown, ui),
         Some(State::Found(found)) => {
             head(found, ui);
             branch_act = branches::part(found, &mut st.branches, idle && !st.sync.busy() && !st.trees.busy(), ui);
@@ -510,6 +526,10 @@ pub fn git_pane(session: &mut Session, plugins: &Plugins, st: &mut GitUi, ui: &m
     if let Some(question) = allowed {
         question.allow(&mut st.answers);
         (st.at, st.state) = (None, None);
+        ui.ctx().request_repaint();
+    }
+    if let Some(revisions) = commit_shown {
+        st.pictures.show_commit(revisions, &file, &runner, plugins.report_list());
         ui.ctx().request_repaint();
     }
     if let Some(object) = compare {

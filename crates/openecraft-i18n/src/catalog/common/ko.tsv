@@ -113,6 +113,7 @@ Compacting the database…	데이터베이스를 압축하는 중…
 Company	회사
 Component	구성품
 Components (assembly)	구성 요소(어셈블리)
+Condition	조건
 Conductor	도체
 Conductor material	도체 재질
 Configurator	컨피규레이터
@@ -281,6 +282,7 @@ Gives up a subproject: its pages are unlocked again	하위 프로젝트를 포�
 Gland plate	글랜드 플레이트
 Glare rating	눈부심 등급
 Graphics	그래픽
+Grid	그리드
 Group	그룹
 Group the pages by structure	구조별로 페이지 그룹화
 Groups	그룹
@@ -949,6 +951,7 @@ Value	값
 Variant	변형
 Variant of the macro (default: its first)	매크로의 변형(기본값: 첫 번째)
 Version	버전
+View	보기
 Viewer	뷰어
 Visual inspection	외관 검사
 Voltage	전압

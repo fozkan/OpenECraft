@@ -612,7 +612,6 @@ Compare with a revision, a checkpoint or another project file and take differenc
 Compartments: {}	Oddíly: {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Úplné označení: {}\nChybějící aspekty se převezmou ze stránky (=funkce +umístění) nebo z rámečku struktury, ve kterém symbol leží.
 Concrete base	Betonový podstavec
-Condition	Podmínka
 Condition (OPTION=value & …)	Podmínka (OPTION=hodnota & …)
 Conductive frame	Vodivý rám
 Conflicts	Konflikty
@@ -1238,7 +1237,6 @@ Graphical form	Grafický formulář
 Greatest distance of the conductor holders on the roof and on the walls	Největší vzdálenost podpěr vedení na střeše a na stěnách
 Greatest distance of the posts along a table	Největší vzdálenost sloupků podél stolu
 Greatest distance of the roof hooks along a rail	Největší vzdálenost střešních háků podél lišty
-Grid	Rastr
 Grid north	Sever sítě
 Grid size	Velikost mřížky
 Grid size ({} mm)	Velikost mřížky ({} mm)
@@ -3424,7 +3422,6 @@ Vertical centres	Svislé středy
 Vertical position	Svislá poloha
 Vertically	Svisle
 Via:	Přes:
-View	Zobrazení
 View back	Předchozí pohled
 View buttons	Tlačítka zobrazení
 View forward	Další pohled

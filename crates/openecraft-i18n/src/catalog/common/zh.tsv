@@ -113,6 +113,7 @@ Compacting the database…	正在压缩数据库…
 Company	公司
 Component	单个零件
 Components (assembly)	构件（组件）
+Condition	条件
 Conductor	导体
 Conductor material	导体材料
 Configurator	配置器
@@ -281,6 +282,7 @@ Gives up a subproject: its pages are unlocked again	放弃子项目：其页重�
 Gland plate	法兰板
 Glare rating	眩光评级
 Graphics	图形
+Grid	栅格
 Group	组
 Group the pages by structure	按结构对页分组
 Groups	组
@@ -949,6 +951,7 @@ Value	值
 Variant	变体
 Variant of the macro (default: its first)	宏的变体（默认：第一个）
 Version	版本
+View	视图
 Viewer	查看者
 Visual inspection	目视检查
 Voltage	电压

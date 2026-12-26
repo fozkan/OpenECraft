@@ -118,6 +118,7 @@ Compacting the database…	Komprimace databáze…
 Company	Firma
 Component	Jednotlivý díl
 Components (assembly)	Komponenty (sestava)
+Condition	Podmínka
 Conductor	Vodič
 Conductor material	Materiál vodiče
 Configurator	Konfigurátor
@@ -287,6 +288,7 @@ Gives up a subproject: its pages are unlocked again	Zruší podprojekt: jeho str
 Gland plate	Přírubová deska
 Glare rating	Hodnocení oslnění
 Graphics	Grafika
+Grid	Rastr
 Group	Skupina
 Group the pages by structure	Seskupit stránky podle struktury
 Groups	Skupiny
@@ -961,6 +963,7 @@ Value	Hodnota
 Variant	Varianta
 Variant of the macro (default: its first)	Varianta makra (výchozí: první)
 Version	Verze
+View	Zobrazení
 Viewer	Prohlížející
 Visual inspection	Prohlídka
 Voltage	Napětí

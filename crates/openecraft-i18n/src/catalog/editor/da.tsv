@@ -612,7 +612,6 @@ Compare with a revision, a checkpoint or another project file and take differenc
 Compartments: {}	Rum: {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Fuldstændig mærkning: {}\nAspekter, der mangler her, overtages fra siden (=funktion +placering) eller fra den strukturboks, symbolet ligger i.
 Concrete base	Betonfod
-Condition	Betingelse
 Condition (OPTION=value & …)	Betingelse (OPTION=værdi & …)
 Conductive frame	Ledende ramme
 Conflicts	Konflikter
@@ -1238,7 +1237,6 @@ Graphical form	Grafisk formular
 Greatest distance of the conductor holders on the roof and on the walls	Største afstand mellem lederholderne på taget og på væggene
 Greatest distance of the posts along a table	Største afstand mellem stolperne langs et bord
 Greatest distance of the roof hooks along a rail	Største afstand mellem tagkrogene langs en skinne
-Grid	Gitter
 Grid north	Gitternord
 Grid size	Gitterstørrelse
 Grid size ({} mm)	Gitterstørrelse ({} mm)
@@ -3424,7 +3422,6 @@ Vertical centres	Lodrette midter
 Vertical position	Lodret position
 Vertically	Lodret
 Via:	Via:
-View	Vis
 View back	Forrige visning
 View buttons	Visningsknapper
 View forward	Næste visning

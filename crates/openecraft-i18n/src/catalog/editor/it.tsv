@@ -612,7 +612,6 @@ Compare with a revision, a checkpoint or another project file and take differenc
 Compartments: {}	Scomparti: {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Sigla completa: {}\nGli aspetti mancanti qui vengono presi dalla pagina (=funzione +luogo) o dal riquadro di struttura in cui si trova il simbolo.
 Concrete base	Base in calcestruzzo
-Condition	Condizione
 Condition (OPTION=value & …)	Condizione (OPTION=valore & …)
 Conductive frame	Telaio conduttivo
 Conflicts	Conflitti
@@ -1238,7 +1237,6 @@ Graphical form	Modulo grafico
 Greatest distance of the conductor holders on the roof and on the walls	Distanza massima dei supporti del conduttore sul tetto e sui muri
 Greatest distance of the posts along a table	Distanza massima dei pali lungo un tavolo
 Greatest distance of the roof hooks along a rail	Distanza massima dei ganci da tetto lungo una guida
-Grid	Griglia
 Grid north	Nord della griglia
 Grid size	Dimensione della griglia
 Grid size ({} mm)	Dimensione griglia ({} mm)
@@ -3424,7 +3422,6 @@ Vertical centres	Centri verticali
 Vertical position	Posizione verticale
 Vertically	Verticalmente
 Via:	Tramite:
-View	Visualizza
 View back	Vista precedente
 View buttons	Pulsanti di visualizzazione
 View forward	Vista successiva

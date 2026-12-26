@@ -20,6 +20,7 @@
 //! filtered by object, client, session, front end, command and time, with what [`check`] finds.
 //! [`clean`] drops the lines before a day and leaves a segment that names what went, so that the
 //! chain of the segments after it holds (`clean_history`, roadmap 3.15).
+//! [`crate::object_history`] gives the lines about one page or device, for the Git pane (roadmap 3.29).
 //! [`past`] gives undo after a reopen the steps of earlier sessions (roadmap 3.15, D-R4).
 //! shortcut: a new segment reads the headers of all segments of its client; a record of the
 //! heads in `journal/` when that is seen to cost (plan 3.26 PR 6)
@@ -89,7 +90,7 @@ pub struct Segment {
     pub cleaned: String,
     pub lines: Vec<Line>,
     /// The end of each line in the file (after its newline), for the lengths of [`Follow`].
-    ends: Vec<u64>,
+    pub(crate) ends: Vec<u64>,
     /// The first line that cannot be read (from 1, the header is line 1), before a torn last line.
     pub error: Option<(usize, String)>,
 }
@@ -236,21 +237,22 @@ fn segment_files(fs: &dyn FileSystem, folder: &Path) -> Vec<(String, io::Result<
 /// The segments of the history of `project_dir`, by client and name; none without a history.
 /// A segment that cannot be read is left out ([`check`] names it as missing where one follows it).
 pub fn read(fs: &dyn FileSystem, project_dir: &Path) -> Vec<Segment> {
-    let mut clients: Vec<String> = fs.list(&project_dir.join(DIR)).unwrap_or_default().into_iter().filter(|e| e.stat.is_dir).map(|e| e.name).collect();
+    files(fs, project_dir).map(|(client, name, bytes)| parse(&client, &name, &bytes)).collect()
+}
+
+/// The files of [`read`]: client, name and content.
+pub(crate) fn files<'a>(fs: &'a dyn FileSystem, project_dir: &Path) -> impl Iterator<Item = (String, String, Vec<u8>)> + 'a {
+    let root = project_dir.join(DIR);
+    let mut clients: Vec<String> = fs.list(&root).unwrap_or_default().into_iter().filter(|e| e.stat.is_dir).map(|e| e.name).collect();
     clients.sort_by_cached_key(|c| (c.parse::<u64>().unwrap_or(u64::MAX), c.clone()));
-    let mut out = Vec::new();
-    for client in clients {
-        for (name, bytes) in segment_files(fs, &project_dir.join(DIR).join(&client)) {
-            if let Ok(bytes) = bytes {
-                out.push(parse(&client, &name, &bytes));
-            }
-        }
-    }
-    out
+    clients.into_iter().flat_map(move |client| {
+        let files = segment_files(fs, &root.join(&client));
+        files.into_iter().filter_map(move |(name, bytes)| Some((client.clone(), name, bytes.ok()?)))
+    })
 }
 
 /// A segment of its bytes.
-fn parse(client: &str, name: &str, bytes: &[u8]) -> Segment {
+pub(crate) fn parse(client: &str, name: &str, bytes: &[u8]) -> Segment {
     let mut segment = Segment { client: client.to_string(), name: name.to_string(), ..Segment::default() };
     let done = complete_len(bytes);
     let mut start = 0;
@@ -442,7 +444,7 @@ pub fn ordered(segments: &[Segment]) -> Vec<&Line> {
 }
 
 /// [`ordered`] as the places of the lines: the segment and the line in it.
-fn order(segments: &[Segment]) -> Vec<(usize, usize)> {
+pub(crate) fn order(segments: &[Segment]) -> Vec<(usize, usize)> {
     let index: HashMap<(&str, &str), usize> = segments.iter().enumerate().map(|(i, s)| ((s.client.as_str(), s.name.as_str()), i)).collect();
     // Per segment: the segments it follows and how many of their lines it saw.
     let needs: Vec<Vec<(usize, usize)>> = segments
@@ -738,7 +740,7 @@ fn device_ids(line: &Line, ids: &mut HashMap<String, u64>) -> Vec<Option<u64>> {
 }
 
 /// Whether `op` touches the object `id`.
-fn touches(op: &LineOp, id: u64) -> bool {
+pub(crate) fn touches(op: &LineOp, id: u64) -> bool {
     let LineOp::Typed(t) = op else { return false };
     match t {
         TypedOp::RenameDevice { id: device, .. } => *device == id,

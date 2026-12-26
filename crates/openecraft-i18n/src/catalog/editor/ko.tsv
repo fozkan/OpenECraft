@@ -595,7 +595,6 @@ Compare with	비교 대상
 Compare with a revision, a checkpoint or another project file and take differences over	개정, 체크포인트 또는 다른 프로젝트 파일과 비교하고 차이점 가져오기
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	전체 태그: {}\n여기에 없는 측면은 페이지(=기능 +위치) 또는 기호가 있는 구조 박스에서 가져옵니다.
 Concrete base	콘크리트 받침
-Condition	조건
 Condition (OPTION=value & …)	조건(OPTION=값 & …)
 Conductive frame	도전성 프레임
 Conflicts	충돌
@@ -1205,7 +1204,6 @@ Graphical form	그래픽 양식
 Greatest distance of the conductor holders on the roof and on the walls	지붕과 벽의 도체 지지대 최대 간격
 Greatest distance of the posts along a table	가대를 따라 말뚝의 최대 간격
 Greatest distance of the roof hooks along a rail	레일을 따른 지붕 후크의 최대 간격
-Grid	그리드
 Grid north	도북
 Grid size	그리드 크기
 Grid size ({} mm)	그리드 크기 ({} mm)
@@ -3317,7 +3315,6 @@ Vertical centres	세로 가운데
 Vertical position	수직 위치
 Vertically	세로
 Via:	경유:
-View	보기
 View back	이전 보기
 View buttons	보기 버튼
 View forward	다음 보기

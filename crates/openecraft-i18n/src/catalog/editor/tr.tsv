@@ -617,7 +617,6 @@ Compare with a revision, a checkpoint or another project file and take differenc
 Compartments: {}	Bölmeler: {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Tam etiket: {}\nBurada eksik olan yönler sayfadan (=fonksiyon +konum) veya sembolün bulunduğu yapı kutusundan alınır.
 Concrete base	Beton taban
-Condition	Koşul
 Condition (OPTION=value & …)	Koşul (SEÇENEK=değer & …)
 Conductive frame	İletken şasi
 Conflicts	Çakışmalar
@@ -1246,7 +1245,6 @@ Graphical form	Grafik form
 Greatest distance of the conductor holders on the roof and on the walls	Çatıda ve duvarlarda iletken tutucularının en büyük aralığı
 Greatest distance of the posts along a table	Bir masa boyunca direklerin en büyük aralığı
 Greatest distance of the roof hooks along a rail	Bir ray boyunca çatı kancalarının en büyük aralığı
-Grid	Izgara
 Grid north	Grid kuzeyi
 Grid size	Izgara boyutu
 Grid size ({} mm)	Izgara boyutu ({} mm)
@@ -3437,7 +3435,6 @@ Vertical centres	Dikey merkezler
 Vertical position	Dikey konum
 Vertically	Dikey
 Via:	Üzerinden:
-View	Görünüm
 View back	Önceki görünüm
 View buttons	Görünüm düğmeleri
 View forward	Sonraki görünüm

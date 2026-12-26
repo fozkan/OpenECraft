@@ -118,6 +118,7 @@ Compacting the database…	Komprimerer databasen…
 Company	Firma
 Component	Enkeltdel
 Components (assembly)	Komponenter (samling)
+Condition	Betingelse
 Conductor	Leder
 Conductor material	Ledermateriale
 Configurator	Konfigurator
@@ -287,6 +288,7 @@ Gives up a subproject: its pages are unlocked again	Opgiver et delprojekt: dets 
 Gland plate	Flangeplade
 Glare rating	Blændingsvurdering
 Graphics	Grafik
+Grid	Gitter
 Group	Gruppe
 Group the pages by structure	Gruppér siderne efter struktur
 Groups	Grupper
@@ -960,6 +962,7 @@ Value	Værdi
 Variant	Variant
 Variant of the macro (default: its first)	Makroens variant (standard: den første)
 Version	Version
+View	Vis
 Viewer	Fremviser
 Visual inspection	Visuel kontrol
 Voltage	Spænding

@@ -179,6 +179,17 @@ eines Geräts oder eines Schriftfelds, und die neuen und die entfernten. Ein Kli
 nebeneinander: Das Mausrad zoomt, und Ziehen verschiebt beide Bilder gemeinsam. Verglichen werden die beiden Zustände, wie
 sie committet wurden; nicht committete Änderungen sind nicht dabei. *Abbrechen* beendet einen langen Vergleich.
 
+*Verlauf* im Fenster listet die Änderungen einer Seite oder eines Betriebsmittels auf, die neueste zuerst, mit Zeit und Autor,
+unter dem Commit, der sie gebracht hat: die des im Editor gewählten Betriebsmittels, sonst der dort gezeigten Seite. *Auswahl
+übernehmen* wechselt zu dem, was jetzt gewählt ist, und *Wählen* bietet jede Seite und jedes Betriebsmittel an, auch die
+seither entfernten. Zu einem Betriebsmittel gehören die Änderungen an seinen Daten, seinem Namen und allen seinen Funktionen,
+auf welcher Seite und unter welchem Kennzeichen auch immer. Ein Klick auf einen Commit öffnet *Seitenbilder* mit ihm und dem
+Commit davor. Eine nicht committete Änderung steht unter *Noch in keinem Commit*. Die Liste kommt aus dem Ordner `history/` des
+Projekts: Was gezeichnet wurde, bevor der Ordner einen hatte, oder was eine Bereinigung entfernt hat, fehlt darin, und eine
+Änderung an einer Tabelle des Projekts (Kabel, Klemmenleisten, SPS-Karten, Schaltschrankaufbau) steht nicht beim Betriebsmittel.
+In einem Klon ohne alle Commits sagt das Fenster, wo es den Commit nicht bestimmen kann; geholt wird nichts. Ohne
+git-Repository werden die Änderungen ohne Commits aufgelistet.
+
 *Repository einrichten* im Fenster (oder *Git einrichten* neben *Git*, das es anzeigt) legt im Ordner des Projekts ein
 Repository an, wo keines ist, und registriert darin, was OpenECraft braucht: den Merge-Treiber, lange Pfade unter Windows,
 einen Hook, der jeden Merge prüft (`post-merge`), und einen, der vor einem Commit die letzten Änderungen des Editors in die

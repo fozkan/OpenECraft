@@ -168,6 +168,16 @@ cajetín, y las nuevas y las eliminadas. Un clic en una la muestra antes y despu
 arrastrar mueve las dos imágenes a la vez. Los dos estados se comparan tal como están en los commits, sin los cambios que
 no están en ninguno. *Cancelar* termina una comparación larga.
 
+*Historial* en el panel muestra los cambios de una página o de un dispositivo, el más reciente primero, con su hora y su autor, bajo
+el commit que los trajo: los del dispositivo seleccionado en el editor o, si no hay ninguno, los de la página que muestra. *Tomar
+la selección* pasa a lo que está seleccionado ahora, y *Elegir* ofrece todas las páginas y dispositivos, también los eliminados
+desde entonces. Los cambios de un dispositivo son los de sus datos, su nombre y todas sus funciones, en cualquier página y con
+cualquier designación que tuvieran. Un clic en un commit abre *Imágenes de páginas* con él y el commit anterior. Un cambio sin
+commit aparece bajo *Todavía en ningún commit*. La lista viene de la carpeta `history/` del proyecto: lo que se dibujó antes de que
+existiera, o lo que eliminó una limpieza, no está en ella, y un cambio de una tabla del proyecto (cables, regletas de bornes, tarjetas
+PLC, diseño del armario) no aparece bajo un dispositivo. En un clon sin todos los commits el panel dice dónde no puede
+determinar el commit; no se descarga nada. Sin repositorio git los cambios se muestran sin commits.
+
 *Configurar el repositorio* en el panel (o *Configurar git* junto a *Git*, que lo muestra) crea un repositorio en la carpeta
 del proyecto donde no lo hay y registra en él lo que OpenECraft necesita: el controlador de fusión, las rutas largas en
 Windows, un hook que comprueba cada fusión (`post-merge`) y otro que escribe los últimos cambios del editor en los archivos

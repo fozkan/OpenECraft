@@ -118,6 +118,7 @@ Compacting the database…	Стискання бази даних…
 Company	Компанія
 Component	Компонент
 Components (assembly)	Компоненти (збірка)
+Condition	Умова
 Conductor	Провідник
 Conductor material	Матеріал провідника
 Configurator	Конфігуратор
@@ -287,6 +288,7 @@ Gives up a subproject: its pages are unlocked again	Скасовує підпр�
 Gland plate	Фланцева панель
 Glare rating	Оцінка засліплення
 Graphics	Графіка
+Grid	Сітка
 Group	Група
 Group the pages by structure	Групувати сторінки за структурою
 Groups	Групи
@@ -961,6 +963,7 @@ Value	Значення
 Variant	Варіант
 Variant of the macro (default: its first)	Варіант макросу (за замовчуванням: перший)
 Version	Версія
+View	Вигляд
 Viewer	Переглядач
 Visual inspection	Візуальний огляд
 Voltage	Напруга

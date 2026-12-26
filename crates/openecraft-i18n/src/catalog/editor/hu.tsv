@@ -613,7 +613,6 @@ Compare with a revision, a checkpoint or another project file and take differenc
 Compartments: {}	Rekeszek: {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Teljes azonosító: {}\nAz itt hiányzó aspektusok az oldalról (=funkció +szerelési hely) vagy abból a struktúrakeretből származnak, amelyben a szimbólum van.
 Concrete base	Betontalp
-Condition	Feltétel
 Condition (OPTION=value & …)	Feltétel (OPTION=érték & …)
 Conductive frame	Vezetőképes váz
 Conflicts	Ütközések
@@ -1241,7 +1240,6 @@ Graphical form	Grafikus űrlap
 Greatest distance of the conductor holders on the roof and on the walls	A vezetőtartók legnagyobb távolsága a tetőn és a falakon
 Greatest distance of the posts along a table	Az oszlopok legnagyobb távolsága egy asztal mentén
 Greatest distance of the roof hooks along a rail	A tetőkampók legnagyobb távolsága egy sín mentén
-Grid	Rács
 Grid north	Hálózati észak
 Grid size	Rácsméret
 Grid size ({} mm)	Rácsméret ({} mm)
@@ -3429,7 +3427,6 @@ Vertical centres	Függőleges középvonalak
 Vertical position	Függőleges helyzet
 Vertically	Függőlegesen
 Via:	Érintendő:
-View	Nézet
 View back	Előző nézet
 View buttons	Nézetgombok
 View forward	Következő nézet

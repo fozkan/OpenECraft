@@ -4,7 +4,7 @@
 //! settings of a repository can have run here is a filter; [`programs`] names them first.
 
 use crate::foreign::own_settings;
-use crate::repo::{commit_of, files_at, filtered, folder_files, git, git_path, git_status, in_work_tree, offline, project_paths, rev_parse};
+use crate::repo::{commit_of, entry_in, files_at, filtered, folder_files, git, git_path, git_status, in_work_tree, names_at, offline, project_paths, rev_parse};
 use crate::setup::WORKFLOW_FILE;
 use openecraft_core::fsys::{self, FileSystem};
 use openecraft_core::model::Project;
@@ -277,10 +277,29 @@ pub(crate) fn read(entry: &str, mut files: Files) -> Result<Project, String> {
     layout::read_files(entry, &files)
 }
 
-/// The project of `entry` in `dir` where the commit `head` has it under another name or in another folder: its
-/// manifest or index there, by its path in the repository, and its files. That file is gone from the work tree and
-/// has the same project ID; the index of a split project, which has none, is looked for in `dir` only.
+/// The project of `entry` in `dir` where the commit `head` has it under another name or in another folder ([`old_entry`]):
+/// its manifest or index there and its files.
 fn at_old_place(dir: &Path, head: &str, entry: &str, more: &[&str], whole: &dyn Fn(&str) -> bool) -> Result<Option<(String, Files)>, String> {
+    let Some((top, path)) = old_entry(dir, head, entry)? else { return Ok(None) };
+    let (folder, name) = path.rsplit_once('/').unwrap_or(("", &path));
+    let files = files_at(&top, &format!("{head}:{folder}"), name, more, whole)?;
+    Ok(files.map(|files| (path, files)))
+}
+
+/// The folder the commit `head` has the project of `entry` in, as `git rev-parse --show-prefix` gives it, where that is not
+/// `dir`: the project was moved and that is in no commit yet.
+pub(crate) fn old_folder(dir: &Path, head: &str, entry: &str) -> Result<Option<String>, String> {
+    let names = names_at(dir, head)?;
+    if names.contains(&entry_in(&names, entry)) {
+        return Ok(None);
+    }
+    Ok(old_entry(dir, head, entry)?.map(|(_, path)| path.rfind('/').map_or(String::new(), |end| path[..=end].to_string())))
+}
+
+/// The top of the work tree, and the manifest or index of `entry` where the commit `head` has it elsewhere, by its path in
+/// the repository. That file is gone from the work tree and has the same project ID; the index of a split project, which
+/// has none, is looked for in `dir` only.
+fn old_entry(dir: &Path, head: &str, entry: &str) -> Result<Option<(PathBuf, String)>, String> {
     let line = |what| git(dir, &["rev-parse", what], None).map(|out| String::from_utf8_lossy(&out).trim_end_matches(['\r', '\n']).to_string());
     let (top, prefix) = (PathBuf::from(line("--show-toplevel")?), line("--show-prefix")?);
     let manifest = layout::is_manifest(Path::new(entry));
@@ -292,9 +311,7 @@ fn at_old_place(dir: &Path, head: &str, entry: &str, more: &[&str], whole: &dyn 
         if !candidate || top.join(path).exists() || manifest && layout::id_in(&git(&top, &["cat-file", "blob", &format!("{head}:{path}")], None)?) != id {
             continue;
         }
-        if let Some(files) = files_at(&top, &format!("{head}:{folder}"), name, more, whole)? {
-            return Ok(Some((path.to_string(), files)));
-        }
+        return Ok(Some((top, path.to_string())));
     }
     Ok(None)
 }

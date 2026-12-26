@@ -114,6 +114,7 @@ Compacting the database…	データベースを圧縮しています…
 Company	会社
 Component	単品部品
 Components (assembly)	構成部品 (アセンブリ)
+Condition	条件
 Conductor	導体
 Conductor material	導体材質
 Configurator	コンフィギュレーター
@@ -282,6 +283,7 @@ Gives up a subproject: its pages are unlocked again	サブプロジェクトを�
 Gland plate	グランドプレート
 Glare rating	グレア評価
 Graphics	図形
+Grid	グリッド
 Group	グループ
 Group the pages by structure	ページを構造でグループ化
 Groups	グループ
@@ -950,6 +952,7 @@ Value	値
 Variant	バリアント
 Variant of the macro (default: its first)	マクロのバリアント (既定: 最初のバリアント)
 Version	バージョン
+View	表示
 Viewer	ビューアー
 Visual inspection	目視点検
 Voltage	電圧

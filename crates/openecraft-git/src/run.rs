@@ -4,8 +4,9 @@ use crate::repo::git_path;
 use openecraft_core::fsys::display_path;
 use openecraft_i18n::{io_error, tr_fmt};
 use std::fs::File;
+use std::io::Read;
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command};
+use std::process::{Child, Command, Stdio};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -114,6 +115,39 @@ impl Scratch {
 fn name() -> String {
     static NEXT: AtomicU64 = AtomicU64::new(0);
     format!("openecraft-run-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed))
+}
+
+/// The output of `git`, the command `name`, which starts no other program and so leaves no pipe open; none: `cancelled`
+/// said so, and it was stopped.
+pub(crate) fn piped(mut git: Command, name: &str, cancelled: &dyn Fn() -> bool) -> Result<Option<Vec<u8>>, String> {
+    let cannot = |e: std::io::Error| tr_fmt!("Cannot run git: {}", io_error(&e));
+    // A group of its own, which `stop` ends.
+    #[cfg(unix)]
+    std::os::unix::process::CommandExt::process_group(&mut git, 0);
+    let mut child = git.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().map_err(cannot)?;
+    let read = |pipe: Option<Box<dyn Read + Send>>| {
+        std::thread::spawn(move || {
+            let mut said = Vec::new();
+            pipe.map_or(Ok(0), |mut pipe| pipe.read_to_end(&mut said)).map(|_| said)
+        })
+    };
+    let out = read(child.stdout.take().map(|pipe| Box::new(pipe) as _));
+    let err = read(child.stderr.take().map(|pipe| Box::new(pipe) as _));
+    let status = loop {
+        if let Some(status) = child.try_wait().map_err(cannot)? {
+            break status;
+        }
+        if cancelled() {
+            stop(&mut child);
+            return Ok(None);
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    };
+    let [out, err] = [out, err].map(|said| said.join().unwrap_or_else(|_| Err(std::io::ErrorKind::BrokenPipe.into())));
+    match status.success() {
+        true => out.map(Some).map_err(cannot),
+        false => Err(tr_fmt!("git {} failed: {}", name, shown(&String::from_utf8_lossy(&err.unwrap_or_default())))),
+    }
 }
 
 pub(crate) fn cannot_write(file: &Path, e: &std::io::Error) -> String {

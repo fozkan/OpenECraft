@@ -132,6 +132,7 @@ Compacting the database…	Tiivistetään tietokantaa…
 Company	Yritys
 Component	Yksittäisosa
 Components (assembly)	Komponentit (kokoonpano)
+Condition	Ehto
 Conductor	Johdin
 Conductor material	Johdinmateriaali
 Configurator	Konfiguraattori
@@ -315,6 +316,7 @@ Gives up a subproject: its pages are unlocked again	Hylkää aliprojektin: sen s
 Gland plate	Läpivientilevy
 Glare rating	Häikäisyluku
 Graphics	Grafiikka
+Grid	Ruudukko
 Grid operator	Verkkoyhtiö
 Group	Ryhmä
 Group the pages by structure	Ryhmittele sivut rakenteen mukaan
@@ -1054,6 +1056,7 @@ Variant	Muunnelma
 Variant of the macro (default: its first)	Makron muunnelma (oletus: ensimmäinen)
 Verified	Todennettu
 Version	Versio
+View	Näytä
 Viewer	Katselija
 Visual inspection	Silmämääräinen tarkastus
 Voltage	Jännite

@@ -38,6 +38,7 @@ pub mod marking;
 pub mod merge_check;
 pub mod modelview;
 pub mod numbering;
+pub mod object_history;
 pub mod page_templates;
 pub mod nailboard;
 pub mod page_select;

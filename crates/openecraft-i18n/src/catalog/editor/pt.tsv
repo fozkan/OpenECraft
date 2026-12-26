@@ -612,7 +612,6 @@ Compare with a revision, a checkpoint or another project file and take differenc
 Compartments: {}	Compartimentos: {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Identificador completo: {}\nOs aspectos ausentes aqui são obtidos da página (=função +localização) ou da caixa de estrutura em que o símbolo está.
 Concrete base	Base de concreto
-Condition	Condição
 Condition (OPTION=value & …)	Condição (OPTION=valor & …)
 Conductive frame	Estrutura condutora
 Conflicts	Conflitos
@@ -1238,7 +1237,6 @@ Graphical form	Formulário gráfico
 Greatest distance of the conductor holders on the roof and on the walls	Maior distância dos suportes de condutor no telhado e nas paredes
 Greatest distance of the posts along a table	Maior distância das estacas ao longo de uma mesa
 Greatest distance of the roof hooks along a rail	Maior distância dos ganchos de telhado ao longo de um trilho
-Grid	Grade
 Grid north	Norte da quadrícula
 Grid size	Tamanho da grade
 Grid size ({} mm)	Tamanho da grade ({} mm)
@@ -3424,7 +3422,6 @@ Vertical centres	Centros verticais
 Vertical position	Posição vertical
 Vertically	Verticalmente
 Via:	Via:
-View	Exibir
 View back	Visualização anterior
 View buttons	Botões de visualização
 View forward	Próxima visualização

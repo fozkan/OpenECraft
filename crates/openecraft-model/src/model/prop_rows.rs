@@ -93,6 +93,12 @@ impl PropRows {
         })
     }
 
+    /// The objects whose rows differ in `other`.
+    pub fn differing(&self, other: &PropRows) -> std::collections::BTreeSet<ObjectId> {
+        let lacks = |a: &PropRows, b: &PropRows| a.rows.iter().filter(|(key, cell)| b.rows.get(key) != Some(cell)).map(|(key, _)| key.0).collect::<Vec<_>>();
+        lacks(self, other).into_iter().chain(lacks(other, self)).collect()
+    }
+
     pub fn has_object(&self, object: ObjectId) -> bool {
         self.rows.range(object_range(object)).next().is_some()
     }

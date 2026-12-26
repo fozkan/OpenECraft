@@ -177,6 +177,17 @@ appareil ou d'un cartouche, ainsi que les nouvelles et les supprimées. Un clic 
 côte à côte : la molette zoome et le glissement déplace les deux images ensemble. Les deux états sont comparés tels qu'ils
 ont été validés, sans les modifications qui ne sont dans aucun commit. *Annuler* met fin à une longue comparaison.
 
+*Historique* dans le volet liste les modifications d'une page ou d'un appareil, la plus récente d'abord, avec leur date et leur
+auteur, sous le commit qui les a apportées : celles de l'appareil sélectionné dans l'éditeur, sinon de la page qui y est
+affichée. *Prendre la sélection* passe à ce qui est sélectionné maintenant, et *Choisir* propose chaque page et chaque appareil,
+y compris ceux supprimés depuis. Les modifications d'un appareil sont celles de ses données, de son nom et de toutes ses
+fonctions, quels que soient leur page et leur repère d'alors. Un clic sur un commit ouvre *Images des pages* sur lui et le commit
+précédent. Une modification non validée figure sous *Dans aucun commit pour le moment*. La liste vient du dossier `history/` du
+projet : ce qui a été dessiné avant qu'il existe, ou supprimé par un nettoyage, n'y est pas, et une modification d'une table du
+projet (câbles, borniers, cartes API, implantation d'armoire) n'est pas listée sous un appareil. Dans un clone sans tous les
+commits, le volet dit où il ne peut pas déterminer le commit ; rien n'est récupéré. Sans dépôt git, les modifications sont
+listées sans commits.
+
 *Configurer le dépôt* dans le volet (ou *Configurer git* à côté de *Git*, qui l'affiche) crée un dépôt dans le dossier du
 projet là où il n'y en a pas et y enregistre ce dont OpenECraft a besoin : le pilote de fusion, les chemins longs sous
 Windows, un hook qui vérifie chaque fusion (`post-merge`) et un autre qui écrit les dernières modifications de l'éditeur

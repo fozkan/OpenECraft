@@ -118,6 +118,7 @@ Compacting the database…	Veritabanı sıkıştırılıyor…
 Company	Şirket
 Component	Tekil parça
 Components (assembly)	Bileşenler (montaj grubu)
+Condition	Koşul
 Conductor	İletken
 Conductor material	İletken malzemesi
 Configurator	Yapılandırıcı
@@ -287,6 +288,7 @@ Gives up a subproject: its pages are unlocked again	Bir alt projeden vazgeçer: 
 Gland plate	Rakor plakası
 Glare rating	Kamaşma değerlendirmesi
 Graphics	Grafik
+Grid	Izgara
 Group	Grup
 Group the pages by structure	Sayfaları yapıya göre grupla
 Groups	Gruplar
@@ -961,6 +963,7 @@ Value	Değer
 Variant	Varyant
 Variant of the macro (default: its first)	Makronun varyantı (varsayılan: ilki)
 Version	Sürüm
+View	Görünüm
 Viewer	Görüntüleyici
 Visual inspection	Gözle muayene
 Voltage	Gerilim

@@ -119,6 +119,7 @@ Compacting the database…	Az adatbázis tömörítése…
 Company	Cég
 Component	Alkotóelem
 Components (assembly)	Alkotóelemek (szerelvény)
+Condition	Feltétel
 Conductor	Vezető
 Conductor material	Vezetőanyag
 Configurator	Konfigurátor
@@ -289,6 +290,7 @@ Gives up a subproject: its pages are unlocked again	Elvet egy alprojektet: oldal
 Gland plate	Kábelbevezető lemez
 Glare rating	Káprázási érték
 Graphics	Grafika
+Grid	Rács
 Group	Csoport
 Group the pages by structure	Oldalak csoportosítása struktúra szerint
 Groups	Csoportok
@@ -964,6 +966,7 @@ Value	Érték
 Variant	Változat
 Variant of the macro (default: its first)	A makró változata (alapértelmezés: az első)
 Version	Verzió
+View	Nézet
 Viewer	Megtekintő
 Visual inspection	Szemrevételezés
 Voltage	Feszültség

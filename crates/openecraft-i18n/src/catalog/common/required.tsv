@@ -138,6 +138,7 @@ Compacting the database…	Datenbank wird komprimiert…	Compactage de la base d
 Company	Firma	Société	Empresa
 Component	Einzelteil	Pièce détachée	Componente
 Components (assembly)	Komponenten (Baugruppe)	Composants (ensemble)	Componentes (conjunto)
+Condition	Bedingung	Condition	Condición
 Conductor	Leitung	Conducteur	Conductor
 Conductor material	Leitermaterial	Matériau de l'âme	Material del conductor
 Configurator	Konfigurator	Configurateur	Configurador
@@ -325,6 +326,7 @@ Gives up a subproject: its pages are unlocked again	Verwirft ein Teilprojekt: Se
 Gland plate	Flanschplatte	Plaque passe-câbles	Placa pasacables
 Glare rating	Blendungsbewertung	Indice d'éblouissement	Índice de deslumbramiento
 Graphics	Grafik	Graphiques	Gráficos
+Grid	Raster	Grille	Cuadrícula
 Grid operator	Netzbetreiber	Gestionnaire de réseau	Distribuidora
 Group	Gruppe	Groupe	Grupo
 Group the pages by structure	Seiten nach Struktur gruppieren	Grouper les pages par structure	Agrupar las páginas por estructura
@@ -1093,6 +1095,7 @@ Variant	Variante	Variante	Variante
 Variant of the macro (default: its first)	Variante des Makros (Standard: seine erste)	Variante de la macro (par défaut : la première)	Variante de la macro (por defecto: la primera)
 Verified	Nachgewiesen	Vérifié	Verificado
 Version	Version	Version	Versión
+View	Ansicht	Affichage	Ver
 Viewer	Betrachter	Lecteur	Lector
 Visual inspection	Besichtigung	Examen visuel	Inspección visual
 Voltage	Spannung	Tension	Tensión

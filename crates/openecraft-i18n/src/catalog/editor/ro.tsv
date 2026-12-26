@@ -612,7 +612,6 @@ Compare with a revision, a checkpoint or another project file and take differenc
 Compartments: {}	Compartimente: {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Identificator complet: {}\nAspectele care lipsesc aici se preiau de la pagină (=funcție +loc de montare) sau de la caseta de structură în care se află simbolul.
 Concrete base	Bază din beton
-Condition	Condiție
 Condition (OPTION=value & …)	Condiție (OPTION=valoare & …)
 Conductive frame	Cadru conductor
 Conflicts	Conflicte
@@ -1238,7 +1237,6 @@ Graphical form	Formular grafic
 Greatest distance of the conductor holders on the roof and on the walls	Distanța maximă a suporturilor de conductor pe acoperiș și pe pereți
 Greatest distance of the posts along a table	Cea mai mare distanță a stâlpilor de-a lungul unei mese
 Greatest distance of the roof hooks along a rail	Distanța maximă a cârligelor de acoperiș de-a lungul unei șine
-Grid	Grilă
 Grid north	Nordul rețelei
 Grid size	Dimensiunea grilei
 Grid size ({} mm)	Dimensiunea grilei ({} mm)
@@ -3423,7 +3421,6 @@ Vertical centres	Centrele verticale
 Vertical position	Poziție verticală
 Vertically	Vertical
 Via:	Prin:
-View	Vizualizare
 View back	Vizualizarea anterioară
 View buttons	Butoane de vizualizare
 View forward	Vizualizarea următoare

@@ -118,6 +118,7 @@ Compacting the database…	Database wordt gecomprimeerd…
 Company	Bedrijf
 Component	Onderdeel
 Components (assembly)	Componenten (samenstel)
+Condition	Voorwaarde
 Conductor	Geleider
 Conductor material	Geleidermateriaal
 Configurator	Configurator
@@ -287,6 +288,7 @@ Gives up a subproject: its pages are unlocked again	Verwerpt een deelproject: de
 Gland plate	Wartelplaat
 Glare rating	Verblindingswaarde
 Graphics	Grafiek
+Grid	Raster
 Group	Groep
 Group the pages by structure	De pagina's groeperen op structuur
 Groups	Groepen
@@ -960,6 +962,7 @@ Value	Waarde
 Variant	Variant
 Variant of the macro (default: its first)	Variant van de macro (standaard: de eerste)
 Version	Versie
+View	Beeld
 Viewer	Kijker
 Visual inspection	Visuele inspectie
 Voltage	Spanning

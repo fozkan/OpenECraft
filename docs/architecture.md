@@ -214,7 +214,7 @@ Layers, bottom up (a module may use its own layer and the layers below):
    `inspection` (the inspection and test report: its data, visual inspection and
    signature, the circuits with their limits and results, the verdicts; shared projects
    merge the header and the results of each circuit as records, like the review),
-   `report_blocks`, `item_numbers` (roadmap 3.7: the item numbers of the shipped library items of every kind, derived and never stored), `revision`, `review`, `compare`, `transfer` (pages and objects copied
+   `report_blocks`, `item_numbers` (roadmap 3.7: the item numbers of the shipped library items of every kind, derived and never stored), `revision`, `review`, `compare`, `object_history` (roadmap 3.29: the lines of `history/` about one page or device, with the device tags as they were at each line), `transfer` (pages and objects copied
    into another project with new ids, drawn in the target's standard: its library items
    of the same key are used, only those it lacks are copied), `simulation` (the circuits of the
    project simulated: `Circuit` with the nets as nodes and the paths through the symbols

@@ -611,7 +611,6 @@ Compare with a revision, a checkpoint or another project file and take differenc
 Compartments: {}	Отсеки: {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Полное обозначение: {}\nНедостающие аспекты берутся из листа (=функц. назначение +место установки) или из рамки структуры, в которой лежит символ.
 Concrete base	Бетонное основание
-Condition	Условие
 Condition (OPTION=value & …)	Условие (OPTION=значение & …)
 Conductive frame	Проводящая конструкция
 Conflicts	Конфликты
@@ -1237,7 +1236,6 @@ Graphical form	Графическая форма
 Greatest distance of the conductor holders on the roof and on the walls	Наибольшее расстояние между держателями проводника на крыше и на стенах
 Greatest distance of the posts along a table	Наибольшее расстояние между стойками вдоль стола
 Greatest distance of the roof hooks along a rail	Наибольшее расстояние кровельных крюков вдоль рейки
-Grid	Сетка
 Grid north	Север сетки
 Grid size	Шаг сетки
 Grid size ({} mm)	Шаг сетки ({} mm)
@@ -3423,7 +3421,6 @@ Vertical centres	По центру вертикально
 Vertical position	Положение по вертикали
 Vertically	По вертикали
 Via:	Через:
-View	Вид
 View back	Предыдущий вид
 View buttons	Кнопки вида
 View forward	Следующий вид

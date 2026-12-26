@@ -118,6 +118,7 @@ Compacting the database…	Komprimerar databasen…
 Company	Företag
 Component	Enskild del
 Components (assembly)	Komponenter (byggrupp)
+Condition	Villkor
 Conductor	Ledare
 Conductor material	Ledarmaterial
 Configurator	Konfigurator
@@ -287,6 +288,7 @@ Gives up a subproject: its pages are unlocked again	Överger ett delprojekt: des
 Gland plate	Genomföringsplåt
 Glare rating	Bländningsvärdering
 Graphics	Grafik
+Grid	Rutnät
 Group	Grupp
 Group the pages by structure	Gruppera sidorna efter struktur
 Groups	Grupper
@@ -961,6 +963,7 @@ Value	Värde
 Variant	Variant
 Variant of the macro (default: its first)	Makrots variant (standard: den första)
 Version	Version
+View	Visa
 Viewer	Visare
 Visual inspection	Okulär besiktning
 Voltage	Spänning

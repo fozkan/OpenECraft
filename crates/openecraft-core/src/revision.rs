@@ -113,7 +113,7 @@ fn placement_of(s: &SymbolInst) -> String {
     if s.is_placement() { format!("#{}", s.function) } else { String::new() }
 }
 
-fn symbol_details(o: &SymbolInst, n: &SymbolInst) -> Vec<Detail> {
+pub(crate) fn symbol_details(o: &SymbolInst, n: &SymbolInst) -> Vec<Detail> {
     let mut d = changed(&[
         (tr_const!("Symbol"), o.sym.clone(), n.sym.clone()),
         (tr_const!("Device tag"), o.tag.clone(), n.tag.clone()),
@@ -143,7 +143,7 @@ fn symbol_details(o: &SymbolInst, n: &SymbolInst) -> Vec<Detail> {
     d
 }
 
-fn wire_details(o: &Wire, n: &Wire) -> Vec<Detail> {
+pub(crate) fn wire_details(o: &Wire, n: &Wire) -> Vec<Detail> {
     let d = changed(&[
         (tr_const!("Colour"), o.color.clone(), n.color.clone()),
         (tr_const!("Cross-section"), o.cross_section.clone(), n.cross_section.clone()),
@@ -154,7 +154,7 @@ fn wire_details(o: &Wire, n: &Wire) -> Vec<Detail> {
     if d.is_empty() { vec![Detail { field: tr_const!("Other properties"), old: String::new(), new: String::new() }] } else { d }
 }
 
-fn text_details(o: &TextItem, n: &TextItem) -> Vec<Detail> {
+pub(crate) fn text_details(o: &TextItem, n: &TextItem) -> Vec<Detail> {
     let d = changed(&[
         (tr_const!("Text"), o.text.clone(), n.text.clone()),
         (tr_const!("Position"), xy(o.pos), xy(n.pos)),

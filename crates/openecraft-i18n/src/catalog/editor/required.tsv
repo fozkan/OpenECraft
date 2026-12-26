@@ -637,6 +637,7 @@ Changed since mounted: was at X {} mm, Y {} mm with part {}	Seit Montage geände
 Changed since wired: was {} · {} · {}	Seit dem Verdrahten geändert: war {} · {} · {}	Modifié depuis le câblage : était {} · {} · {}	Modificado desde el cableado: era {} · {} · {}
 Changes	Änderungen	Modifications	Cambios
 Changes and review	Änderungen und Prüfung	Modifications et revue	Cambios y revisión
+Changes in the history: {}	Änderungen im Verlauf: {}	Modifications dans l'historique : {}	Cambios en el historial: {}
 Changes not saved on the project server yet	Änderungen noch nicht auf dem Projektserver gespeichert	Modifications pas encore enregistrées sur le serveur de projets	Cambios aún no guardados en el servidor de proyectos
 Changes not saved on the project server yet: finished changes are saved automatically within {} s	Änderungen noch nicht auf dem Projektserver gespeichert: Abgeschlossene Änderungen werden innerhalb von {} s automatisch gespeichert	Modifications pas encore enregistrées sur le serveur de projets : les modifications terminées sont enregistrées automatiquement dans les {} s	Cambios aún no guardados en el servidor de proyectos: los cambios terminados se guardan automáticamente en un plazo de {} s
 Changes not saved on the project server: save them when the server answers again.	Änderungen nicht auf dem Projektserver gespeichert: Speichern Sie sie, sobald der Server wieder antwortet.	Modifications non enregistrées sur le serveur de projets : enregistrez-les lorsque le serveur répond à nouveau.	Cambios no guardados en el servidor de proyectos: guárdelos cuando el servidor vuelva a responder.
@@ -925,7 +926,6 @@ Complete tag: {}\nAspects missing here are taken from the page (=function +locat
 Compress project	Projekt komprimieren	Compresser le projet	Comprimir proyecto
 Computer, as it says:	Computer, nach eigener Angabe:	Ordinateur, selon ses dires :	Equipo, según dice:
 Concrete base	Betonsockel	Socle béton	Base de hormigón
-Condition	Bedingung	Condition	Condición
 Condition (OPTION=value & …)	Bedingung (OPTION=Wert & …)	Condition (OPTION=valeur & …)	Condición (OPCIÓN=valor & …)
 Conductive frame	Leitfähiges Gestell	Bâti conducteur	Bastidor conductor
 Conductors in the colours of IEC 60445	Leiter in den Farben nach IEC 60445	Conducteurs aux couleurs de la CEI 60445	Conductores en los colores de IEC 60445
@@ -1809,7 +1809,6 @@ Graphics snap to 0.5 mm, connection points to the 4 mm grid; off: free placement
 Greatest distance of the conductor holders on the roof and on the walls	Größter Abstand der Leitungshalter auf dem Dach und an den Wänden	Plus grande distance des supports de conducteur sur le toit et sur les murs	Distancia máxima de los soportes de conductor en el tejado y en los muros
 Greatest distance of the posts along a table	Größter Abstand der Pfosten entlang eines Modultischs	Plus grande distance des pieux le long d'une table	Mayor distancia de los postes a lo largo de una mesa
 Greatest distance of the roof hooks along a rail	Größter Abstand der Dachhaken entlang einer Schiene	Plus grande distance des crochets de toit le long d'un rail	Mayor distancia de los ganchos de tejado a lo largo de un perfil
-Grid	Raster	Grille	Cuadrícula
 Grid connection	Netzanschluss	Raccordement au réseau	Conexión a la red
 Grid north	Gitternord	Nord du quadrillage	Norte de cuadrícula
 Grid off	Raster aus	Grille désactivée	Rejilla desactivada
@@ -1981,6 +1980,7 @@ In development: not released yet	In Entwicklung: noch nicht veröffentlicht	En d
 In emergency operation	Im Notbetrieb	En fonctionnement de secours	En funcionamiento de emergencia
 In every section counting starts again after the section number (2.3.1).	In jedem Abschnitt beginnt die Zählung nach der Abschnittsnummer neu (2.3.1).	Dans chaque section, le comptage recommence après le numéro de la section (2.3.1).	En cada sección, la numeración vuelve a empezar tras el número de la sección (2.3.1).
 In half of the hours	In der Hälfte der Stunden	Pendant la moitié des heures	En la mitad de las horas
+In no commit yet	Noch in keinem Commit	Dans aucun commit pour le moment	Todavía en ningún commit
 In one file with placeholders	In einer Datei mit Platzhaltern	Dans un seul fichier avec des emplacements réservés	En un solo archivo con marcadores de posición
 In review	In Prüfung	En revue	En revisión
 In step	Im Gleichschritt	Au pas	Al paso
@@ -2268,6 +2268,7 @@ Logic	Logik	Logique	Lógica
 Logo on the cover page	Logo auf dem Deckblatt	Logo sur la page de garde	Logotipo en la portada
 Longer values are drawn smaller (0 = no limit)	Längere Werte werden kleiner gezeichnet (0 = keine Begrenzung)	Les valeurs plus longues sont dessinées plus petites (0 = sans limite)	Los valores más largos se dibujan más pequeños (0 = sin límite)
 Looking for a free client number	Eine freie Clientnummer wird gesucht	Recherche d'un numéro de client libre	Buscando un número de cliente libre
+Looking for the commit	Der Commit wird gesucht	Recherche du commit	Buscando el commit
 Looking for updates…	Suche nach Updates…	Recherche de mises à jour…	Buscando actualizaciones…
 Looks for a new release of OpenECraft on GitHub; Settings › Updates decides whether it is installed in the background	Sucht auf GitHub nach einer neuen Version von OpenECraft; Einstellungen › Updates legt fest, ob sie im Hintergrund installiert wird	Recherche une nouvelle version d'OpenECraft sur GitHub ; Paramètres › Mises à jour décide si elle est installée en arrière-plan	Busca una nueva versión de OpenECraft en GitHub; Ajustes › Actualizaciones decide si se instala en segundo plano
 Lower edge	Unterkante	Bord inférieur	Borde inferior
@@ -2781,6 +2782,7 @@ One pattern in mm: above 0 a stroke, below 0 a gap, 0 a dot	Ein Muster in mm: ü
 One row per label	Eine Zeile je Schild	Une ligne par repère	Una fila por etiqueta
 Only a join has separators	Nur ein join hat Trenntexte	Seul un join a des séparateurs	Solo un join tiene separadores
 Only a project folder (.oecproj) has a project ID	Nur ein Projektordner (.oecproj) hat eine Projekt-ID	Seul un dossier de projet (.oecproj) a un ID de projet	Solo una carpeta de proyecto (.oecproj) tiene un ID de proyecto
+Only a project folder keeps a history of its changes	Nur ein Projektordner führt einen Verlauf seiner Änderungen	Seul un dossier de projet garde un historique de ses modifications	Solo una carpeta de proyecto guarda un historial de sus cambios
 Only a project saved in a project folder on this computer can be reorganised	Nur ein Projekt, das in einem Projektordner auf diesem Computer gespeichert ist, kann reorganisiert werden	Seul un projet enregistré dans un dossier de projet sur cet ordinateur peut être réorganisé	Solo se puede reorganizar un proyecto guardado en una carpeta de proyecto de este equipo
 Only devices on the current page	Nur Betriebsmittel auf der aktuellen Seite	Seulement les appareils de la page courante	Solo los dispositivos de la página actual
 Only frames no page uses can be deleted	Nur Rahmen, die keine Seite verwendet, sind löschbar	Seuls les cadres qu'aucune page n'utilise peuvent être supprimés	Solo se pueden eliminar marcos que ninguna página usa
@@ -3311,6 +3313,7 @@ Readdress card	Karte neu adressieren	Réadresser la carte	Redireccionar tarjeta
 Readers let in without asking	Leser, die ohne Rückfrage zugelassen werden	Lecteurs admis sans demande	Lectores admitidos sin preguntar
 Reading the folder…	Ordner wird gelesen…	Lecture du dossier…	Leyendo la carpeta…
 Reading the git repository	Das git-Repository wird gelesen	Lecture du dépôt git	Leyendo el repositorio git
+Reading the history	Der Verlauf wird gelesen	Lecture de l'historique	Leyendo el historial
 Reading the parts file	Lese die Artikeldatei	Lecture du fichier d'articles	Leyendo el archivo de artículos
 Reading the project folder	Projektordner wird gelesen	Lecture du dossier de projet	Leyendo la carpeta del proyecto
 Reading the reference drawing failed: {}	Einlesen der Referenzzeichnung fehlgeschlagen: {}	La lecture du dessin de référence a échoué : {}	Error al leer el dibujo de referencia: {}
@@ -3874,6 +3877,7 @@ Show the messages accepted as checked	Als geprüft akzeptierte Meldungen anzeige
 Show the modules of the PV arrays see-through in the 3D view: the wiring of the modules to each other under them is seen	Module der PV-Anlagen in der 3D-Ansicht durchsichtig zeigen: die Verdrahtung der Module untereinander darunter wird sichtbar	Afficher les modules des champs photovoltaïques en transparence dans la vue 3D : le câblage des modules entre eux en dessous devient visible	Mostrar transparentes los módulos de los campos fotovoltaicos en la vista 3D: se ve el cableado de los módulos entre sí bajo ellos
 Show the old and the new values in the Compare pane	Die alten und die neuen Werte im Vergleich anzeigen	Afficher les anciennes et les nouvelles valeurs dans la comparaison	Mostrar los valores anteriores y nuevos en la comparación
 Show the other wires	Andere Drähte anzeigen	Afficher les autres fils	Mostrar los demás cables
+Show the pages this commit changed, before and after	Die Seiten, die dieser Commit geändert hat, vorher und nachher zeigen	Montrer les pages modifiées par ce commit, avant et après	Mostrar las páginas que cambió este commit, antes y después
 Show the pane as a window	Das Fenster frei schwebend anzeigen	Afficher le panneau dans une fenêtre	Mostrar el panel como ventana
 Show the pane as a window inside the editor	Das Fenster frei schwebend im Editor zeigen	Afficher le panneau dans une fenêtre à l'intérieur de l'éditeur	Mostrar el panel como ventana dentro del editor
 Show the pane below its tabs	Das Fenster unter seinen Registerkarten zeigen	Afficher le panneau sous ses onglets	Mostrar el panel debajo de sus pestañas
@@ -3909,6 +3913,7 @@ Shows the differences of your version to the open project; selected ones can be 
 Shows the escape route in the lighting view	Zeigt den Rettungsweg in der Beleuchtungsansicht	Affiche le chemin d'évacuation dans la vue d'éclairage	Muestra la ruta de evacuación en la vista de iluminación
 Shows the fields the source changes in the item	Zeigt die Felder, die die Quelle im Element ändert	Affiche les champs que la source modifie dans l'élément	Muestra los campos que la fuente cambia en el elemento
 Shows the glare rating (UGR) at the assumed seats of the rooms without observers, each looking the way the luminaires glare most	Zeigt die Blendungsbewertung (UGR) an den angenommenen Sitzplätzen der Räume ohne Beobachter, jeweils in der Blickrichtung, in der die Leuchten am stärksten blenden	Affiche l'indice d'éblouissement (UGR) aux places supposées des salles sans observateurs, chacune regardant dans la direction où les luminaires éblouissent le plus	Muestra el índice de deslumbramiento (UGR) en los asientos supuestos de las salas sin observadores, cada uno mirando hacia donde las luminarias deslumbran más
+Shows the history of the device selected in the editor, or of the page shown there	Zeigt den Verlauf des im Editor gewählten Betriebsmittels oder der dort gezeigten Seite	Montre l'historique de l'appareil sélectionné dans l'éditeur ou de la page qui y est affichée	Muestra el historial del dispositivo seleccionado en el editor o de la página que muestra
 Shows the illuminance at the points of the calculation, lx	Zeigt die Beleuchtungsstärke an den Punkten der Berechnung, lx	Affiche l'éclairement aux points du calcul, lx	Muestra la iluminancia en los puntos del cálculo, lx
 Shows the illuminance on the working plane as bands of colour	Zeigt die Beleuchtungsstärke auf der Nutzebene als Farbbänder	Affiche l'éclairement sur le plan utile en bandes de couleur	Muestra la iluminancia en el plano de trabajo como bandas de color
 Shows the labels of the selection to place, turn and format them	Zeigt die Beschriftungen der Auswahl, um sie zu platzieren, zu drehen und zu formatieren	Affiche les étiquettes de la sélection pour les placer, les tourner et les mettre en forme	Muestra los rótulos de la selección para colocarlos, girarlos y darles formato
@@ -3939,6 +3944,7 @@ Shows the task area in the lighting view	Zeigt den Bereich der Sehaufgabe in der
 Shows the texts of the symbol to place, turn and format them (Shift+T); Esc ends	Zeigt die Texte des Symbols, um sie zu platzieren, zu drehen und zu formatieren (Umschalt+T); Esc beendet	Affiche les textes du symbole pour les placer, les tourner et les mettre en forme (Maj+T) ; Échap termine	Muestra los textos del símbolo para colocarlos, girarlos y darles formato (Mayús+T); Esc termina
 Shows the texts of the title block to place, turn and format them (Shift+T); Esc ends	Zeigt die Texte des Schriftfelds, um sie zu platzieren, zu drehen und zu formatieren (Umschalt+T); Esc beendet	Affiche les textes du cartouche pour les placer, les tourner et les mettre en forme (Maj+T) ; Échap termine	Muestra los textos del cajetín para colocarlos, girarlos y darles formato (Mayús+T); Esc termina
 Shows the window in use full screen; F11 again ends it	Zeigt das Programmfenster, in dem gearbeitet wird, im Vollbild; F11 beendet es wieder	Affiche en plein écran la fenêtre utilisée ; F11 à nouveau le quitte	Muestra a pantalla completa la ventana en uso; F11 de nuevo lo termina
+Shows when the page shown in the editor or the device selected there was changed, by whom and in which commit	Zeigt, wann, von wem und in welchem Commit die im Editor gezeigte Seite oder das dort gewählte Betriebsmittel geändert wurde	Montre quand, par qui et dans quel commit la page affichée dans l'éditeur ou l'appareil qui y est sélectionné a été modifié	Muestra cuándo, por quién y en qué commit se modificó la página que muestra el editor o el dispositivo seleccionado en él
 Shrink to fit	Verkleinern, bis es passt	Réduire pour ajuster	Reducir para ajustar
 Side by side	Nebeneinander	Côte à côte	Uno al lado del otro
 Side contact directions	Seitliche Kontaktrichtungen	Directions des contacts latéraux	Direcciones de contacto lateral
@@ -4192,6 +4198,7 @@ Take the branch's changes into the project as one undo step	Die Änderungen des 
 Take the merge back	Merge zurücknehmen	Annuler la fusion	Deshacer la fusión
 Take the panel layout from the open mounting layout	Schaltschrankaufbau aus dem offenen Montageplan übernehmen	Reprendre l'implantation d'armoire de l'implantation ouverte	Tomar el diseño del armario de la distribución de montaje abierta
 Take the room out of the building; it stays where it stands	Raum aus dem Gebäude nehmen; er bleibt, wo er steht	Retirer la pièce du bâtiment ; elle reste où elle est	Sacar la sala del edificio; queda donde está
+Take the selection	Auswahl übernehmen	Prendre la sélection	Tomar la selección
 Taken into the drawing: drawn faded	In die Zeichnung übernommen: blass dargestellt	Reprise dans le dessin : affichée en pâle	Adoptada en el dibujo: se muestra atenuada
 Takes over the layers of a settings scheme, e.g. exported from another project	Übernimmt die Ebenen eines Einstellungsschemas, z. B. aus einem anderen Projekt exportiert	Reprend les calques d'un schéma de paramètres, p. ex. exporté d'un autre projet	Adopta las capas de un esquema de ajustes, p. ej. exportado de otro proyecto
 Takes the comments as function texts (matched by address)	Übernimmt die Kommentare als Funktionstexte (zugeordnet über die Adresse)	Reprend les commentaires comme textes de fonction (associés par l'adresse)	Toma los comentarios como textos de función (asignados por la dirección)
@@ -4281,6 +4288,7 @@ The cable ends here; from here on its cores run one by one to their connection p
 The canvas shows the symbol with these values; what is not there is faint and can still be selected	Die Zeichenfläche zeigt das Symbol mit diesen Werten; was nicht da ist, ist blass und lässt sich weiter auswählen	La zone de dessin montre le symbole avec ces valeurs ; ce qui n'est pas présent est pâle et reste sélectionnable	El lienzo muestra el símbolo con estos valores; lo que no está presente aparece tenue y se puede seleccionar
 The change request is gone	Der Änderungsantrag ist nicht mehr da	La demande de modification n'existe plus	La solicitud de cambio ya no existe
 The changes are written in English.	Die Änderungen sind auf Englisch geschrieben.	Les modifications sont rédigées en anglais.	Los cambios están escritos en inglés.
+The changes before {} were dropped by a clean-up of the history	Die Änderungen vor {} hat eine Bereinigung des Verlaufs entfernt	Les modifications antérieures au {} ont été supprimées par un nettoyage de l'historique	Una limpieza del historial eliminó los cambios anteriores a {}
 The changes could not be saved: {}	Die Änderungen konnten nicht gespeichert werden: {}	Les modifications n'ont pas pu être enregistrées : {}	No se pudieron guardar los cambios: {}
 The check scheme the project uses: which checks run, the level and the category of their messages	Das Prüfschema, das das Projekt verwendet: welche Prüfungen laufen, Stufe und Kategorie ihrer Meldungen	Le schéma de vérification que le projet utilise : quelles vérifications s'exécutent, le niveau et la catégorie de leurs messages	El esquema de comprobación que usa el proyecto: qué comprobaciones se ejecutan, el nivel y la categoría de sus mensajes
 The check warns about cable ducts filled above this level	Die Prüfung warnt vor Kabelkanälen, die stärker gefüllt sind	La vérification avertit des goulottes plus remplies que ce taux	La comprobación avisa de canaletas más llenas que este nivel
@@ -4292,8 +4300,11 @@ The column holds device tags	Die Spalte enthält Betriebsmittelkennzeichen	La co
 The command line openecraft-cli is missing beside this program: git runs it as the merge driver and in the hooks	Die Kommandozeile openecraft-cli fehlt neben diesem Programm: git startet sie als Merge-Treiber und in den Hooks	La ligne de commande openecraft-cli manque à côté de ce programme : git la lance comme pilote de fusion et dans les hooks	Falta la línea de comandos openecraft-cli junto a este programa: git la ejecuta como controlador de fusión y en los hooks
 The commands of all plugins by plugin, with a search; the star pins a command to the Plugins tab	Die Befehle aller Plugins nach Plugin, mit Suche; der Stern heftet einen Befehl an die Registerkarte Plugins	Les commandes de tous les plugins par plugin, avec une recherche ; l'étoile épingle une commande dans l'onglet Plugins	Los comandos de todos los plugins por plugin, con búsqueda; la estrella fija un comando en la pestaña Plugins
 The comment or markup is no longer in the project	Der Kommentar oder die Markierung ist nicht mehr im Projekt	Le commentaire ou l'annotation n'est plus dans le projet	El comentario o la marca ya no está en el proyecto
+The commit before it is not on this computer, so there is nothing to compare it with	Der Commit davor ist nicht auf diesem Computer, daher gibt es nichts zum Vergleichen	Le commit précédent n'est pas sur cet ordinateur : il n'y a rien à quoi le comparer	El commit anterior no está en este ordenador, así que no hay nada con que compararlo
+The commit cannot be told: this clone lacks files of earlier commits	Der Commit lässt sich nicht bestimmen: Diesem Klon fehlen Dateien früherer Commits	Le commit ne peut pas être déterminé : il manque à ce clone des fichiers de commits antérieurs	No se puede determinar el commit: a este clon le faltan archivos de commits anteriores
 The commit checked out here is not in the pull request yet	Der hier ausgecheckte Commit ist noch nicht im Pull Request	Le commit extrait ici n'est pas encore dans la pull request	El commit actual de aquí aún no está en el pull request
 The commit of {} is still running	Der Commit von {} läuft noch	Le commit de {} est encore en cours	El commit de {} todavía está en curso
+The commit was not looked up	Der Commit wurde nicht gesucht	Le commit n'a pas été recherché	No se buscó el commit
 The comparison failed: {}	Der Vergleich ist fehlgeschlagen: {}	La comparaison a échoué : {}	La comparación falló: {}
 The comparison was stopped.	Der Vergleich wurde abgebrochen.	La comparaison a été interrompue.	La comparación se detuvo.
 The connection runs from {} to {} now	Die Verbindung läuft jetzt von {} nach {}	La liaison va maintenant de {} à {}	La conexión va ahora de {} a {}
@@ -4357,6 +4368,7 @@ The glare rating of the luminaires at the seat where they glare most	Die Blendun
 The graphic shows every column; choose the table to hide columns	Die Grafik zeigt alle Spalten; zum Ausblenden die Tabelle wählen	Le graphique montre toutes les colonnes ; choisir le tableau pour en masquer	El gráfico muestra todas las columnas; elegir la tabla para ocultarlas
 The grid operator decides the network system and the service fuse: ask for them.	Netzform und Hausanschlusssicherung legt der Netzbetreiber fest: dort erfragen.	Le gestionnaire de réseau fixe le schéma de liaison à la terre et le fusible de branchement : renseignez-vous auprès de lui.	La distribuidora decide el esquema de conexión a tierra y el fusible de acometida: consúltelos con ella.
 The grips are those of a selected item in the flat views and the control points of the 3D view; a key point is a point the object snap pulls the pointer onto. The colours paint the page editor, the panel layout and the 3D view; a new object is the preview of what is placed.	Griffe sind die eines ausgewählten Elements in den flachen Ansichten und die Stützpunkte der 3D-Ansicht; ein Fangpunkt ist ein Punkt, auf den der Objektfang den Zeiger zieht. Die Farben gelten im Seiteneditor, im Aufbau und in der 3D-Ansicht; ein neues Objekt ist die Vorschau dessen, was platziert wird.	Les poignées sont celles d'un élément sélectionné dans les vues planes et les points de contrôle de la vue 3D ; un point clé est un point sur lequel l'accrochage aux objets attire le pointeur. Les couleurs s'appliquent à l'éditeur de pages, à l'implantation et à la vue 3D ; un nouvel objet est l'aperçu de ce qui est placé.	Los tiradores son los de un elemento seleccionado en las vistas planas y los puntos de control de la vista 3D; un punto clave es un punto al que el ajuste a objetos lleva el puntero. Los colores se aplican al editor de páginas, a la disposición del armario y a la vista 3D; un objeto nuevo es la vista previa de lo que se coloca.
+The history has no change of it	Der Verlauf enthält keine Änderung daran	L'historique n'en contient aucune modification	El historial no contiene ningún cambio
 The holes and cutouts the device is fitted with: its part's own or a further pattern of the part (rear connection, turned)	Die Bohrungen und Ausschnitte, mit denen das Gerät montiert wird: die eigenen seines Artikels oder ein weiteres Bohrbild des Artikels (Anschluss hinten, gedreht)	Les perçages et découpes avec lesquels l'appareil est monté : ceux de son article ou un autre plan de perçage de l'article (raccordement arrière, tourné)	Los taladros y recortes con los que se monta el aparato: los propios de su artículo u otro patrón de taladrado del artículo (conexión trasera, girado)
 The hook {} of the repository was kept. Add this line to it:	Der Hook {} des Repositorys blieb erhalten. Fügen Sie ihm diese Zeile hinzu:	Le hook {} du dépôt a été conservé. Ajoutez-lui cette ligne :	El hook {} del repositorio se conservó. Añádale esta línea:
 The horizontal wire	Die waagerechte Leitung	Le fil horizontal	El cable horizontal
@@ -4535,6 +4547,7 @@ The project is analysed and checked in the background; the results shown are tho
 The project is being saved.	Das Projekt wird gespeichert.	Le projet est en cours d'enregistrement.	El proyecto se está guardando.
 The project is checked in a worker beside the page; the results shown are those of an earlier state until it ends. After pages, devices or wires were added or deleted, messages that point at a place are hidden until the project is checked again.	Das Projekt wird in einem Worker neben der Seite geprüft; die angezeigten Ergebnisse sind die eines früheren Stands, bis die Prüfung endet. Wurden Seiten, Geräte oder Leitungen hinzugefügt oder gelöscht, sind Meldungen, die auf eine Stelle zeigen, bis zur nächsten Prüfung des Projekts ausgeblendet.	Le projet est vérifié dans un worker à côté de la page ; les résultats affichés sont ceux d'un état antérieur jusqu'à la fin de la vérification. Après l'ajout ou la suppression de pages, d'appareils ou de fils, les messages qui désignent un emplacement sont masqués jusqu'à la prochaine vérification du projet.	El proyecto se comprueba en un worker junto a la página; los resultados mostrados son los de un estado anterior hasta que termine. Tras añadir o eliminar páginas, dispositivos o hilos, los mensajes que señalan un lugar se ocultan hasta que el proyecto se vuelva a comprobar.
 The project is in no git repository yet. The set-up makes one in its folder:	Das Projekt ist noch in keinem git-Repository. Die Einrichtung legt eines in seinem Ordner an:	Le projet n'est encore dans aucun dépôt git. La configuration en crée un dans son dossier :	El proyecto aún no está en ningún repositorio git. La configuración crea uno en su carpeta:
+The project is in no git repository: the changes are listed without commits	Das Projekt liegt in keinem Git-Repository: Die Änderungen werden ohne Commits aufgelistet	Le projet n'est dans aucun dépôt git : les modifications sont listées sans commits	El proyecto no está en ningún repositorio git: los cambios se muestran sin commits
 The project is neither in {} nor in {}	Das Projekt ist weder in {} noch in {}	Le projet n'est ni dans {} ni dans {}	El proyecto no está ni en {} ni en {}
 The project is not in a project folder: its items have no history, and the sync records none.	Das Projekt liegt nicht in einem Projektordner: seine Elemente haben keine Historie, und der Abgleich schreibt keine.	Le projet n'est pas dans un dossier de projet : ses éléments n'ont pas d'historique, et la synchronisation n'en enregistre aucun.	El proyecto no está en una carpeta de proyecto: sus elementos no tienen historial y la sincronización no registra ninguno.
 The project is not in a project folder: the items show their hashes and no history.	Das Projekt liegt in keinem Projektordner: Die Elemente zeigen ihre Hashes und keinen Verlauf.	Le projet n'est pas dans un dossier de projet : les éléments affichent leurs hashs et aucun historique.	El proyecto no está en una carpeta de proyecto: los elementos muestran sus hashes y ningún historial.
@@ -4672,6 +4685,7 @@ There are several planned devices {} in the segment: change the tag of one of th
 There are several projects in it. Open one:	Darin sind mehrere Projekte. Öffnen Sie eines:	Il contient plusieurs projets. Ouvrez-en un :	Contiene varios proyectos. Abra uno:
 There are several segments {}: rename one of them	Es gibt mehrere Segmente {}: benennen Sie eines davon um	Il y a plusieurs segments {} : renommez l'un d'eux	Hay varios segmentos {}: cambie el nombre de uno de ellos
 There is already a working section named {}	Es gibt bereits einen Arbeitsabschnitt namens {}	Il existe déjà une section de travail nommée {}	Ya hay una sección de trabajo llamada {}
+There is no commit before this one	Vor diesem Commit gibt es keinen	Il n'y a pas de commit avant celui-ci	No hay ningún commit antes de este
 There is no project folder and no split project in it. The folder stays as it is	Darin ist kein Projektordner und kein aufgeteiltes Projekt. Der Ordner bleibt, wie er ist	Il ne contient ni dossier de projet ni projet divisé. Le dossier reste tel quel	No contiene ninguna carpeta de proyecto ni proyecto dividido. La carpeta se queda como está
 There is nothing to import	Es gibt nichts zu importieren	Il n'y a rien à importer	No hay nada que importar
 There is nothing to save	Es gibt nichts zu speichern	Il n'y a rien à enregistrer	No hay nada que guardar
@@ -4890,7 +4904,6 @@ Vertical centres	Vertikale Mitten	Centres verticaux	Centros verticales
 Vertical position	Vertikale Lage	Position verticale	Posición vertical
 Vertically	Vertikal	Verticalement	Verticalmente
 Via:	Über:	Via :	Por:
-View	Ansicht	Affichage	Ver
 View back	Ansicht zurück	Vue précédente	Vista anterior
 View buttons	Ansichtsschaltflächen	Boutons d'affichage	Botones de vista
 View forward	Ansicht vorwärts	Vue suivante	Vista siguiente
@@ -5196,6 +5209,7 @@ of {}	von {}	sur {}	de {}
 only at {}, as of the last fetch	nur bei {}, Stand des letzten Fetch	seulement sur {}, au dernier fetch	solo en {}, según el último fetch
 only here: taking over removes it	nur hier: Übernehmen entfernt es	seulement ici : la reprise le supprime	solo aquí: adoptar lo elimina
 only there: taking over adds it	nur dort: Übernehmen fügt es hinzu	seulement là-bas : la reprise l'ajoute	solo allí: adoptar lo añade
+or an earlier commit that is not on this computer	oder ein früherer Commit, der nicht auf diesem Computer ist	ou un commit antérieur qui n'est pas sur cet ordinateur	o un commit anterior que no está en este ordenador
 own class	eigene Klasse	classe propre	clase propia
 pad_digits(page, 2) writes page 9 as 09, pad(n, 3) the counter with three digits.	pad_digits(page, 2) schreibt Seite 9 als 09, pad(n, 3) den Zähler mit drei Ziffern.	pad_digits(page, 2) écrit la page 9 comme 09, pad(n, 3) le compteur sur trois chiffres.	pad_digits(page, 2) escribe la página 9 como 09, pad(n, 3) el contador con tres cifras.
 part number	Artikelnummer	numéro d'article	número de artículo

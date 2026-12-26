@@ -52,7 +52,7 @@ struct Choices {
 }
 
 pub(super) struct Compared {
-    /// The revisions as they were asked for.
+    /// The revisions as they were asked for; an empty one before a commit that has none before it.
     names: Sides<String>,
     sides: Sides<Drawn>,
     pub(super) rows: Vec<Row>,
@@ -94,7 +94,11 @@ fn ended<T>(job: &mut Option<Handle<T>>) -> Option<Result<T, String>> {
 /// Reads the project of `file` at the two revisions and compares their pages.
 fn compared(file: &Path, names: Sides<String>, reports: &ReportList, ctx: &Ctx) -> Result<Compared, String> {
     let (dir, entry) = place(file);
-    let read = |rev: &String| if ctx.cancelled() { Err(String::new()) } else { at_revision(&dir, &entry, rev) };
+    let read = |rev: &String| match rev.as_str() {
+        _ if ctx.cancelled() => Err(String::new()),
+        "" => Ok(None),
+        rev => at_revision(&dir, &entry, rev),
+    };
     let projects = [read(&names[0])?, read(&names[1])?];
     let missing = match &projects {
         [None, None] => return Err(tr_fmt!("The project is neither in {} nor in {}", names[0], names[1])),
@@ -149,10 +153,23 @@ impl Pictures {
     pub(super) fn toggle(&mut self, ui: &mut egui::Ui) {
         let button = ui.selectable_label(self.open, tr("Page pictures"));
         if button.on_hover_text(tr("Shows the pages that look different between two commits or branches, before and after")).clicked() {
-            let (open, revisions) = (!self.open, std::mem::take(&mut self.revisions));
-            *self = Pictures::default();
-            (self.open, self.revisions) = (open, revisions);
+            let open = !self.open;
+            self.hide();
+            self.open = open;
         }
+    }
+
+    pub(super) fn hide(&mut self) {
+        let revisions = std::mem::take(&mut self.revisions);
+        *self = Pictures::default();
+        self.revisions = revisions;
+    }
+
+    /// Shows the pages that a commit changed: `revisions` are the one before it, empty for a first commit, and itself.
+    pub(super) fn show_commit(&mut self, revisions: Sides<String>, file: &Path, runner: &Runner, reports: ReportList) {
+        *self = Pictures::default();
+        (self.open, self.revisions) = (true, revisions);
+        self.compare(file, reports, runner);
     }
 
     /// Takes what the jobs gave, and reads the choices again when they are old.
@@ -237,7 +254,7 @@ impl Pictures {
             Some(Ok(compared)) => compared.clone(),
         };
         if let Some(name) = &compared.missing {
-            ui.label(tr_fmt!("The project is not in {}", name));
+            ui.label(if name.is_empty() { tr("There is no commit before this one").to_string() } else { tr_fmt!("The project is not in {}", name) });
         }
         if compared.rows.is_empty() {
             ui.label(tr("No page looks different"));
@@ -295,7 +312,7 @@ impl Pictures {
         }
         let Some(pictures) = &self.pictures else { return };
         let mut view = self.view.unwrap_or(Rect::ZERO);
-        let titles = [tr_fmt!("Before: {}", names[0]), tr_fmt!("After: {}", names[1])];
+        let titles = [tr_fmt!("Before: {}", if names[0].is_empty() { "–" } else { &names[0] }), tr_fmt!("After: {}", names[1])];
         ui.columns(2, |columns| {
             for ((ui, picture), title) in columns.iter_mut().zip(pictures).zip(titles) {
                 ui.label(RichText::new(&title).strong());

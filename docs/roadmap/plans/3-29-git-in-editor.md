@@ -5,7 +5,7 @@ Roadmap item [3.29](../phase-3-project-file.md#3-29) (desktop only). Needs 3.12 
 [plan 3.12](3-12-branches.md) (`setup_git`, the merge driver) and [plan 3.31](3-31-merge-analysis.md) (`merge_check`).
 Issue #1590.
 
-**State:** PR 1 to PR 8 and the pictures of PR 9 are built. The rest of PR 9 is open.
+**State:** PR 1 to PR 9 are built without the last test. The test of the done-when is open.
 
 ## Goal and done-when
 
@@ -342,7 +342,7 @@ As built, the pull request:
 **PR 9 (M). Pictures and history.** `changed_pages` moves its comparison into the crate, and the pane shows the pages of
 two commits or branches side by side; the history of a page or device joins the lines of `history/` with the commits
 that brought them. Last, the test of the done-when: the whole way against a repository on disk and the stand-in for `gh`.
-As built, the pictures only:
+As built, the pictures:
 
 - `pages::compare` compares two projects page by page as drawn and gives pairs of page numbers. The pictures stay in the
   programs (`openecraft_formats::page_image`): the crate depends on core only.
@@ -358,13 +358,44 @@ As built, the pictures only:
   the next choice cancels. The two projects are kept while the pictures are shown, and given back when they are hidden.
 - The code is in `app/git_ui/pictures.rs` of `openecraft-panes`.
 
+As built, the history:
+
+- `object_history::about` in core gives the lines about a page or device. `query` finds a device by its row and id only; a
+  symbol names its device by the tag, so `about` reads the lines from the newest to the oldest with the tags as they were at
+  each line, starting from the open project. A renamed device keeps the changes under its old tag, on every page, and another
+  device that has the old tag now does not get them. Changed property values are found by comparing their rows.
+- A line that sets a field of the project whole (`pages`, `devices`) does not say what it changed: it is listed for every
+  page or device, as project data.
+- Pages and devices the history saw deleted are offered to choose from, by their last names.
+- `openecraft_git::history` finds the commit of each line: the first one that has the line in its segment, compared by the
+  text of the line and not by its number. So a line that came through a merge has the commit of the other branch, one that only
+  the merge brought has the merge, and a line rewritten since has the commit that rewrote it. A line that was removed and came
+  back has its first commit. Lines a clean-up dropped are not looked for; the pane names the day.
+- One `git log --raw` lists the commits that changed a segment, one `git cat-file --batch` reads the versions, from the oldest
+  to the newest and only as far as lines are looked for. `git blame` would follow no moved folder and names the last change.
+- A folder that was moved or renamed is followed by the commit that removes a segment in one folder and adds it in another. A
+  copy beside the original is a project of its own, whose lines came with the commit of the copy. A move that is in no commit
+  yet is found by the project ID, as for the list of changes (`status::old_folder`).
+- The rename of a structure level names the level only. `about` keeps the structure of the pages and of the structure boxes
+  and areas on them as it was at each line, and lists the rename for the pages at that level or below it.
+- During a merge the commits of `MERGE_HEAD` count too. *In no commit yet* is told only when every version could be read.
+- In a shallow clone a line of the commit it ends at is shown with "or an earlier commit", and that commit has no pictures, as
+  the one before it is missing. In a partial clone the same holds where a version is not on the computer. A segment that is
+  only a pointer of git LFS counts as not there. Nothing is fetched.
+- A first commit has none before it: its pictures show every page as new. Of a merge the parent it was made on is compared.
+- The settings of a repository change nothing: no textconv, external diff, signature program or filter runs, and `log.follow`,
+  `log.showRoot` and `diff.relative` are set for the call. The pane offers the history only where it shows the state, so a
+  repository that names filters is asked about first.
+- The lines come at once and the commits a segment at a time, the newest first, in one job with its progress and *Cancel*. It
+  runs again when the files were written or the commit checked out changed. The commits of 6,000 lines in a
+  history of 3,000 commits took 2.7 to 4.2 s on a busy computer (test build), the first part of them 2.0 to 3.3 s.
+- Without git or a repository the lines are listed without commits. A split project has no history, and the pane says so.
+- The code is in `app/git_ui/history.rs` of `openecraft-panes`. The pane takes the page shown and the object selected from the
+  editor when *History* is opened, and follows them only with *Take the selection*. Over the page pictures the button
+  *History* closes these: a history opened before is there as it was.
+
 Left of PR 9:
 
-- **The history of a page or device.** The queries exist: `journal_history::query` lists the lines of `history/` by object
-  (the tool `project_history`). Missing are the commit that brought each line (the first one that has it in its segment;
-  `git log` or `git blame` on `history/<client>/<segment>`, read offline, without textconv and signatures), the state *in no
-  commit yet*, and the list in the pane for the page or device chosen, with a click that opens *Page pictures* on that commit
-  and the one before it.
 - **The test of the done-when**, which has all it needs since PR 8.
 
 ## Known limits
@@ -411,6 +442,12 @@ Left of PR 9:
 - The page pictures compare committed states only, not the changes in the folder: `changed_pages` does that.
 - A picture on a page that a commit has only as a pointer of git LFS, and whose content is not on this computer, is missing
   in its page picture.
+- The history of a device lacks the changes of tables that are set whole (cables, terminal strips, PLC cards, the cabinet
+  layout) and names no object for a change of a whole field. Where branches changed one tag, the tags before the merge are those
+  of the order of the lines.
+- Switching an option on or off is not listed for the pages it changes: the line names the option only.
+- The history of a page or device starts with the first line of `history/`; the commits before it are not searched.
+- The names of the changed fields of a device are those of the files, in English.
 - Reading a project and building its analysis do not stop within a step: a comparison that was cancelled ends after it.
 - In a partial clone where an object of HEAD was never fetched, the changes are listed as files only.
 - The Git pane needs git 2.26 or newer, which tells whose a setting is; `git_status` needs 2.15.
