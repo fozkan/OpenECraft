@@ -337,8 +337,12 @@ fn bundled_catalogs_pass_the_quality_gate() {
 }
 
 #[test]
-fn a_part_gets_the_licence_of_its_catalog() {
-    let bundle = load("abb").unwrap();
-    assert!(!bundle.catalog.licence.is_empty());
-    assert!(bundle.parts.iter().all(|p| p.licence == bundle.catalog.licence));
+fn a_part_without_a_licence_gets_that_of_its_catalog() {
+    let mut bundle = load("abb").unwrap();
+    assert!(!bundle.catalog.licence.is_empty() && bundle.parts.iter().all(|p| !p.licence.is_empty()));
+    bundle.parts.truncate(2);
+    bundle.parts[0].licence.clear();
+    bundle.parts[1].licence = "Its own".into();
+    fill(&mut bundle);
+    assert_eq!([&bundle.parts[0].licence, &bundle.parts[1].licence], [&bundle.catalog.licence, "Its own"]);
 }
