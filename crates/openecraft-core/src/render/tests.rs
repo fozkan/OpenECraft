@@ -276,7 +276,7 @@ fn live_reference_rows_flow_and_keep_page_links_under_every_symbol_transform() {
     for rot in 0..4 { for mirror in [false,true] {
         let mut s = SymbolInst {pos:p(40.,40.),rot,mirror,function_text:"Header".into(),..Default::default()};
         let mut draw = Rec::default();
-        draw_property_block(&mut draw,&block,&s,Ink::Line,&|_|String::new(),&refs,None);
+        draw_property_block(&mut draw,&block,&s,Ink::Line,&|_|String::new(),&|_|Some(refs.clone()),None);
         assert_eq!(draw.styled.iter().map(|(_,t,_)|t.as_str()).collect::<Vec<_>>(),["Header","/11.4","/12.2","Tail"]);
         assert_eq!(draw.page_links.iter().map(|(_,_,page)|*page).collect::<Vec<_>>(),[0,1]);
         assert_eq!(draw.link_symbols,[11,12]);
@@ -286,7 +286,7 @@ fn live_reference_rows_flow_and_keep_page_links_under_every_symbol_transform() {
         }
         s.function_text.clear();
         let mut short = Rec::default();
-        draw_property_block(&mut short,&block,&s,Ink::Line,&|_|String::new(),&refs,None);
+        draw_property_block(&mut short,&block,&s,Ink::Line,&|_|String::new(),&|_|Some(refs.clone()),None);
         assert_eq!(short.styled.len(),3);
         assert_eq!(short.styled[0].0,s.pos+block.row_pos(0,3).transform(rot,mirror));
     }}
@@ -3068,4 +3068,33 @@ fn a_symbol_text_is_drawn_with_its_width_factor_upright_and_turned() {
             assert!(draw(0.0, angle, rot).styled.iter().all(|t| t.2.width == 1.0));
         }
     }
+}
+
+/// A card whose symbol shows the texts of its I/O points: they are drawn, the locations lead to the exact points and
+/// are not listed a second time beside the symbol.
+#[test]
+fn the_io_point_texts_of_a_card_are_drawn_with_links_to_their_points() {
+    use crate::symbols::{BlockAlign, BlockRow, PropertyBlock};
+    let mut prj = Project::default();
+    let id = prj.new_id();
+    prj.pages.push(crate::model::Page::new(id, "2", "", crate::model::PageKind::Schematic));
+    let row = |key: &str, n: usize, x: f32| Prim::PropertyBlock(PropertyBlock { rows: vec![BlockRow::Property(format!("{key}[{n}]"))], pos: p(x, 5.0 * n as f32),
+        step: p(0.0, 3.0), size: 2.5, anchor: Anchor::Left, angle: 0.0, align: BlockAlign::Start, color: None });
+    let prims = (1..=3).flat_map(|n| [row("function.io_address", n, 0.0), row("function.io_description", n, 12.0), row("function.io_location", n, 47.0)]).collect();
+    prj.symbols.push(crate::symlib::UserSymbol { key: "user:card".into(), name: "Card".into(), func: Func::Main { mirror: false }, prims, ..Default::default() });
+    prj.pages[0].symbols.push(SymbolInst { id: 10, sym: "user:card".into(), tag: "-A1".into(), pos: p(60., 80.), ..Default::default() });
+    for (id, x, label, text) in [(11, 200., "I0.1", "Stop"), (12, 60., "I0.0", "Start")] {
+        prj.pages[1].symbols.push(SymbolInst { id, sym: "plc_in".into(), tag: "-A1".into(), label: label.into(), function_text: text.into(), pos: p(x, 180.), ..Default::default() });
+    }
+    let an = Analysis::build(&prj);
+    let mut d = Rec::default();
+    draw_page(&mut d, &prj, &an.index, &an, 0, &Opts::default());
+    let at = |text: &str| d.texts.iter().filter(|t| t.1 == text).map(|t| t.0).collect::<Vec<_>>();
+    assert_eq!((at("I0.0"), at("Start")), (vec![p(60., 85.)], vec![p(72., 85.)]));
+    assert_eq!((at("I0.1"), at("Stop")), (vec![p(60., 90.)], vec![p(72., 90.)]));
+    let s = &prj.pages[0].symbols[0];
+    let def = prj.symbol(&s.sym).unwrap();
+    let targets = symbol_targets(&prj, &an.index, 0, &def, s);
+    assert_eq!(targets.iter().map(|t| (t.1, t.2)).collect::<Vec<_>>(), [(1, 12), (1, 11)]);
+    assert!(targets[0].0.contains(p(108., 85.)) && targets[1].0.contains(p(108., 90.)));
 }

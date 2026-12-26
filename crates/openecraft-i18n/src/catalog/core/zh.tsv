@@ -891,6 +891,9 @@ Hydraulic pump	液压泵
 Hysteresis	迟滞
 I mpp (A)	I mpp (A)
 I sc max (A)	I sc 最大 (A)
+I/O point address	I/O 点地址
+I/O point description	I/O 点说明
+I/O point location	I/O 点位置
 IEC 60204-1 (machinery: phases BK, DC control BU)	IEC 60204-1（机械：相线 BK，直流控制 BU）
 IEC 60445 (phases BN, BK, GY)	IEC 60445（相线 BN、BK、GY）
 IEC 61131-3 (%IX0.0 / %QX0.0)	IEC 61131-3 (%IX0.0 / %QX0.0)

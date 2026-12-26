@@ -214,6 +214,7 @@ Accepted messages that are no longer found disappear; the other messages stay as
 Acquiring locks for the cable rename…	Haetaan lukituksia kaapelin uudelleennimeämistä varten…
 Active	Aktiivinen
 Actuators on the door	Oven käyttöelimet
+Add I/O point texts	Lisää I/O-pisteen tekstit
 Add New	Lisää uusi
 Add a command	Lisää komento
 Add a level	Lisää taso
@@ -898,6 +899,7 @@ Copies the saved workspaces, describes them, exports them one by one or puts a b
 Copies the selected pages of the page list (Ctrl+C there)	Kopioi sivuluettelon valitut sivut (siellä Ctrl+C)
 Copies the selected pages of the page list after them: the copies get free page names and their devices new tags (Ctrl+click and Shift+click select several pages)	Kopioi sivuluettelon valitut sivut niiden perään: kopiot saavat vapaat sivunimet ja niiden laitteet uudet laitetunnukset (Ctrl+napsautus ja Vaihto+napsautus valitsevat useita sivuja)
 Copies the selected projects into a folder, each stored as its original	Kopioi valitut projektit kansioon, kukin tallennettuna kuten alkuperäisensä
+Copies the selection for the following I/O points of the card	Kopioi valinnan kortin seuraaville I/O-pisteille
 Copies the selection of the page, or the current page without one, into another open project with new ids, drawn in that project's standard; the selection goes onto the page shown in the other project's window (a schematic, overview or graphics page), where it was on its own page; a page can also be dragged from the page list onto the window of the other project. Needs a second project in a window of its own (View › Windows › Open project in new window…)	Kopioi sivun valinnan, tai ilman valintaa nykyisen sivun, toiseen avoimeen projektiin uusin tunnistein ja piirtää sen kyseisen projektin standardin mukaan; valinta sijoitetaan toisen projektin ikkunassa näkyvälle sivulle (piirikaavio-, yleiskatsaus- tai grafiikkasivulle) samaan kohtaan kuin omalla sivullaan; sivun voi myös vetää sivuluettelosta toisen projektin ikkunaan. Edellyttää toista projektia omassa ikkunassaan (Näytä › Ikkunat › Avaa projekti uudessa ikkunassa…)
 Copies the selection several times; devices get new tags, terminals new numbers.	Kopioi valinnan useita kertoja; laitteet saavat uudet tunnukset, riviliittimet uudet numerot.
 Copies the symbols of the plugins into the project library, where the Insert center offers them; the project then draws them without the plugins	Kopioi laajennusten symbolit projektikirjastoon, jossa Lisäyskeskus tarjoaa ne; projekti piirtää ne sitten ilman laajennuksia
@@ -1086,6 +1088,7 @@ Derive project definition	Johda projektin määrittely
 Derived from the routes of the panel layout	Johdettu keskusasettelun reiteistä
 Describe a problem with a screenshot and the technical details and open it as a new issue on GitHub	Kuvaa ongelma kuvakaappauksen ja teknisten tietojen kanssa ja avaa se uutena issuena GitHubissa
 Description of the location identifier of the room in the structure management	Tilan sijaintitunnuksen kuvaus rakennehallinnassa
+Description {}	Kuvaus {}
 Descriptions	Kuvaukset
 Deselect	Poista valinta
 Designation side	Merkinnän puoli
@@ -1735,6 +1738,7 @@ How the leaf opens: hinged at its left or right edge (seen from inside the room)
 How the wire is terminated at this end; by default as chosen for the connection point or its device, otherwise as the layout sets ferrules	Miten johdin päätetään tässä päässä; oletuksena liitäntäpisteelle tai sen laitteelle valitulla tavalla, muuten asettelun pääteholkkiasetuksen mukaan
 How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	Kuinka paksut tilan ulkoseinät ovat: sen ikkunoiden aukot ovat yhtä syvät ja peittävät osan taivaasta
 How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew	Miten johtimet hyppäävät risteämiensä johtimien yli, miten T-liitokset merkitään, mikä yhteyden pää on sen lähde ja reititetäänkö siirrettyjen kohteiden yhteydet uudelleen
+I/O points	I/O-pisteet
 ID of the other system	Toisen järjestelmän tunniste
 ID {}	ID {}
 IEC 60529, e.g. IP54	IEC 60529, esim. IP54
@@ -2489,6 +2493,7 @@ Nothing to synchronize: the library of the project is up to date.	Ei synkronoita
 Number contacts automatically (13/14, 21/22 …)	Numeroi koskettimet automaattisesti (13/14, 21/22 …)
 Number cores	Numeroi johtimet
 Number devices	Numeroi laitteet
+Number of points	Pisteiden määrä
 Number prefix	Numeron etuliite
 Number the rows as rungs	Numeroi rivit askelmina
 Number wires	Numeroi johdot
@@ -3144,6 +3149,7 @@ Renumber pages	Numeroi sivut uudelleen
 Renumber pages…	Numeroi sivut uudelleen…
 Reopen last project	Avaa viimeisin projekti uudelleen
 Repair {} findings	Korjaa {} havaintoa
+Repeat	Toista
 Replace	Korvaa
 Replace all	Korvaa kaikki
 Replace all {} symbols of this type	Korvaa kaikki {} tämän tyypin symbolia

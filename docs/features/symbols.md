@@ -184,6 +184,15 @@ buttons to move or delete it; **Add property** adds a property as a new part, an
 variables. Errors and the estimated steps show as it changes; one save is one undo
 step.
 
+The symbol of a PLC card or an overview of it can show the I/O points of the device: **I/O point address [n]**, **I/O
+point description [n]** and **I/O point location [n]** are the address, the function text and the cross reference of
+the n-th point, sorted by address. They follow the points, where the values are changed; a number the card has no
+point for shows nothing. A symbol with all channels of a card on it shows the address and the comment of its n-th
+channel instead, without a location. The location is a link to the point: Ctrl + click in the editor, a click in the
+PDF. **Add I/O point texts** (right-click menu of the symbol editor) places the three texts of the next point. With
+them selected, **Repeat** under **I/O points** copies the selection, frames and lines too, for the number of points
+and at the distance given.
+
 ## Contributing a symbol
 
 The shipped symbols are library files in the source code, one JSON file per symbol in the folder of its standard:

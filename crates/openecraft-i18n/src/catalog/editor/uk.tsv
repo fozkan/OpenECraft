@@ -140,6 +140,7 @@ Accepted messages ({})	Прийняті повідомлення ({})
 Accepted messages that are no longer found disappear; the other messages stay as they are	Прийняті повідомлення, які більше не знайдено, зникають; решта повідомлень лишається як є
 Active	Активна
 Actuators on the door	Органи керування на дверцятах
+Add I/O point texts	Додати тексти точки вводу-виводу
 Add a command	Додати команду
 Add a level	Додати рівень
 Add a spare terminal	Додати резервну клему
@@ -654,6 +655,7 @@ Copies in rows and columns	Копії в рядках і стовпцях
 Copies the report pages as fixed pages into another project file; pages output from this project before are replaced	Копіює сторінки звітів як фіксовані сторінки в інший файл проєкту; сторінки, раніше виведені з цього проєкту, замінюються
 Copies the saved workspaces, describes them, exports them one by one or puts a built-in workspace in their place	Копіює збережені робочі простори, описує їх, експортує по одному або замінює вбудованим робочим простором
 Copies the selected projects into a folder, each stored as its original	Копіює вибрані проєкти до папки, кожен у тому вигляді, у якому зберігається оригінал
+Copies the selection for the following I/O points of the card	Копіює виділення для наступних точок вводу-виводу плати
 Copies the selection of the page, or the current page without one, into another open project with new ids, drawn in that project's standard; the selection goes onto the page shown in the other project's window (a schematic, overview or graphics page), where it was on its own page; a page can also be dragged from the page list onto the window of the other project. Needs a second project in a window of its own (View › Windows › Open project in new window…)	Копіює виділення сторінки, а без виділення — поточну сторінку, до іншого відкритого проєкту з новими ідентифікаторами, відображаючи її за стандартом цього проєкту; виділення потрапляє на сторінку, показану у вікні іншого проєкту (сторінку схеми, огляду або графіки), на те саме місце, що й на своїй сторінці; сторінку також можна перетягнути зі списку сторінок у вікно іншого проєкту. Потрібен другий проєкт в окремому вікні (Вигляд › Вікна › Відкрити проєкт у новому вікні…)
 Copies the selection several times; devices get new tags, terminals new numbers.	Копіює вибране кілька разів; пристрої отримують нові позначення, клеми – нові номери.
 Copies the symbols of the plugins into the project library, where the Insert center offers them; the project then draws them without the plugins	Копіює символи плагінів до бібліотеки проєкту, де їх пропонує Центр вставлення; потім проєкт малює їх без плагінів
@@ -800,6 +802,7 @@ Depth in the floor	Глибина в підлозі
 Depth of its top below the ground	Глибина верхнього кінця під землею
 Derive project definition	Створити похідне визначення проєкту
 Describe a problem with a screenshot and the technical details and open it as a new issue on GitHub	Описати проблему зі знімком екрана й технічними даними та відкрити її як новий issue на GitHub
+Description {}	Опис {}
 Descriptions	Описи
 Deselect	Скасувати вибір
 Designation side	Сторона позначення
@@ -1310,6 +1313,7 @@ How the leaf opens: hinged at its left or right edge (seen from inside the room)
 How the wire is terminated at this end; by default as chosen for the connection point or its device, otherwise as the layout sets ferrules	Як провід оконцьовано на цьому кінці; за замовчуванням як вибрано для точки підключення або її пристрою, інакше за налаштуванням наконечників компонування
 How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	Яка товщина зовнішніх стін приміщення: отвори його вікон мають таку глибину та закривають частину неба
 How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew	Як проводи перескакують через проводи, які вони перетинають, як позначаються T-з'єднання, який кінець з'єднання є його джерелом та чи прокладаються з'єднання переміщених елементів заново
+I/O points	Точки вводу-виводу
 IP / bus address	IP-адреса / адреса на шині
 ISO 639-1 language code	Код мови ISO 639-1
 Identifiers	Позначення
@@ -1912,6 +1916,7 @@ Nothing to show.	Немає даних для показу.
 Number contacts automatically (13/14, 21/22 …)	Автоматично нумерувати контакти (13/14, 21/22 …)
 Number cores	Нумерувати жили
 Number devices	Нумерувати пристрої
+Number of points	Кількість точок
 Number prefix	Префікс номера
 Number wires	Нумерувати проводи
 Number within the section if the target is in the same section	Номер у розділі, якщо ціль у тому самому розділі
@@ -2424,6 +2429,7 @@ Renumber pages	Перенумерувати сторінки
 Renumber pages…	Перенумерувати сторінки…
 Reopen last project	Знову відкрити останній проєкт
 Repair {} findings	Виправити результати ({})
+Repeat	Повторити
 Replace	Замінити
 Replace all	Замінити все
 Replace part…	Замінити виріб…

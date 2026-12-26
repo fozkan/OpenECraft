@@ -933,6 +933,9 @@ Hydraulic pump	Hydraulische pomp
 Hysteresis	Hysterese
 I mpp (A)	I mpp (A)
 I sc max (A)	I sc max (A)
+I/O point address	Adres van het I/O-punt
+I/O point description	Beschrijving van het I/O-punt
+I/O point location	Plaats van het I/O-punt
 IEC 60204-1 (machinery: phases BK, DC control BU)	IEC 60204-1 (machines: fasegeleiders BK, DC-besturing BU)
 IEC 60445 (phases BN, BK, GY)	IEC 60445 (fasegeleiders BN, BK, GY)
 IEC 61131-3 (%IX0.0 / %QX0.0)	IEC 61131-3 (%IX0.0 / %QX0.0)

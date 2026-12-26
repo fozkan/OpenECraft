@@ -141,6 +141,7 @@ Accepted messages ({})	Elfogadott üzenetek ({})
 Accepted messages that are no longer found disappear; the other messages stay as they are	A már nem található elfogadott üzenetek eltűnnek; a többi üzenet változatlan marad
 Active	Aktív
 Actuators on the door	Kezelőelemek az ajtón
+Add I/O point texts	I/O pont szövegeinek hozzáadása
 Add a command	Parancs hozzáadása
 Add a level	Szint hozzáadása
 Add a spare terminal	Tartalék sorkapocs hozzáadása
@@ -656,6 +657,7 @@ Copies in rows and columns	Másolatok sorokban és oszlopokban
 Copies the report pages as fixed pages into another project file; pages output from this project before are replaced	Rögzített oldalakként egy másik projektfájlba másolja a kimutatásoldalakat; az ebből a projektből korábban kiadott oldalak lecserélődnek
 Copies the saved workspaces, describes them, exports them one by one or puts a built-in workspace in their place	Másolja a mentett munkaterületeket, leírást ad nekik, egyenként exportálja őket, vagy beépített munkaterületet tesz a helyükre
 Copies the selected projects into a folder, each stored as its original	A kijelölt projekteket egy mappába másolja, mindegyiket az eredetijével azonos formában tárolva
+Copies the selection for the following I/O points of the card	A kijelölést a kártya következő I/O pontjaihoz másolja
 Copies the selection of the page, or the current page without one, into another open project with new ids, drawn in that project's standard; the selection goes onto the page shown in the other project's window (a schematic, overview or graphics page), where it was on its own page; a page can also be dragged from the page list onto the window of the other project. Needs a second project in a window of its own (View › Windows › Open project in new window…)	Az oldal kijelölését, kijelölés nélkül az aktuális oldalt új azonosítókkal egy másik megnyitott projektbe másolja, annak a projektnek a szabványa szerint rajzolva; a kijelölés a másik projekt ablakában látható oldalra kerül (kapcsolási rajz, áttekintő vagy grafikus oldalra), ugyanoda, ahol a saját oldalán volt; egy oldal az oldallistából a másik projekt ablakára is húzható. Ehhez egy második projektnek kell saját ablakban megnyitva lennie (Nézet › Ablakok › Projekt megnyitása új ablakban…)
 Copies the selection several times; devices get new tags, terminals new numbers.	Többször lemásolja a kijelölést; a készülékek új azonosítót, a sorkapcsok új számot kapnak.
 Copies the symbols of the plugins into the project library, where the Insert center offers them; the project then draws them without the plugins	A bővítmények szimbólumait a projektkönyvtárba másolja, ahol a Beszúrási központ felkínálja őket; a projekt ezután a bővítmények nélkül rajzolja őket
@@ -802,6 +804,7 @@ Depth in the floor	Mélység a padlóban
 Depth of its top below the ground	Felső vég mélysége a terepszint alatt
 Derive project definition	Projektdefiníció származtatása
 Describe a problem with a screenshot and the technical details and open it as a new issue on GitHub	Egy probléma leírása képernyőképpel és műszaki adatokkal, és megnyitása új issue-ként a GitHubon
+Description {}	Leírás {}
 Descriptions	Leírások
 Deselect	Kijelölés megszüntetése
 Designation side	Megnevezés oldala
@@ -1314,6 +1317,7 @@ How the leaf opens: hinged at its left or right edge (seen from inside the room)
 How the wire is terminated at this end; by default as chosen for the connection point or its device, otherwise as the layout sets ferrules	Hogyan van a vezeték ezen a végén lezárva; alapértelmezés szerint a csatlakozási ponthoz vagy eszközéhez választott módon, egyébként az elrendezés érvéghüvely-beállítása szerint
 How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	Milyen vastagok a helyiség külső falai: ablakainak nyílásai ilyen mélyek, és eltakarják az ég egy részét
 How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew	Hogyan ugorják át a vezetékek az általuk keresztezett vezetékeket, hogyan jelölik a T-csatlakozásokat, a kapcsolat melyik vége a forrása, és újravezetik-e az áthelyezett elemek a kapcsolataikat
+I/O points	I/O pontok
 IP / bus address	IP- / buszcím
 ISO 639-1 language code	ISO 639-1 szerinti nyelvkód
 Identifiers	Azonosítók
@@ -1918,6 +1922,7 @@ Nothing to show.	Nincs megjeleníthető elem.
 Number contacts automatically (13/14, 21/22 …)	Érintkezők automatikus számozása (13/14, 21/22 …)
 Number cores	Erek számozása
 Number devices	Készülékek számozása
+Number of points	Pontok száma
 Number prefix	Számelőtag
 Number wires	Vezetékek számozása
 Number within the section if the target is in the same section	Szakaszon belüli szám, ha a cél ugyanabban a szakaszban van
@@ -2430,6 +2435,7 @@ Renumber pages	Oldalak újraszámozása
 Renumber pages…	Oldalak újraszámozása…
 Reopen last project	Utolsó projekt újbóli megnyitása
 Repair {} findings	{} eltérés javítása
+Repeat	Ismétlés
 Replace	Csere
 Replace all	Az összes cseréje
 Replace part…	Alkatrész cseréje…

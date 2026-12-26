@@ -212,6 +212,15 @@ ajoute une propriété comme nouvelle partie, et **Ajouter** propose textes, fon
 conditions, un **Texte de séparation** (dans un join) et variables. Les erreurs et les étapes
 estimées s'affichent à chaque modification ; un enregistrement est une seule étape d'annulation.
 
+Le symbole d'une carte d'API ou sa vue d'ensemble peut montrer les points d'E/S de l'appareil : **Adresse du point
+d'E/S [n]**, **Description du point d'E/S [n]** et **Emplacement du point d'E/S [n]** sont l'adresse, le texte de
+fonction et le renvoi du n-ième point, triés par adresse. Ils suivent les points, où les valeurs se modifient ; un
+numéro pour lequel la carte n'a pas de point ne montre rien. Un symbole qui porte toutes les voies d'une carte montre
+à la place l'adresse et le commentaire de sa n-ième voie, sans emplacement. L'emplacement est un lien vers le point :
+Ctrl + clic dans l'éditeur, un clic dans le PDF. **Ajouter les textes d'un point d'E/S** (menu contextuel de l'éditeur
+de symboles) place les trois textes du point suivant. Quand ils sont sélectionnés, **Répéter** sous **Points d'E/S**
+copie la sélection, cadres et lignes compris, pour le nombre de points et à la distance indiqués.
+
 ## Contribuer un symbole
 
 Les symboles livrés sont des fichiers de bibliothèque du code source, un fichier JSON par symbole dans le dossier de

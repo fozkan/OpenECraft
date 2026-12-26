@@ -140,6 +140,7 @@ Accepted messages ({})	Přijatá hlášení ({})
 Accepted messages that are no longer found disappear; the other messages stay as they are	Přijatá hlášení, která již nejsou nalezena, zmizí; ostatní hlášení zůstanou beze změny
 Active	Aktivní
 Actuators on the door	Ovládací prvky na dveřích
+Add I/O point texts	Přidat texty bodu V/V
 Add a command	Přidat příkaz
 Add a level	Přidat úroveň
 Add a spare terminal	Přidat rezervní svorku
@@ -655,6 +656,7 @@ Copies in rows and columns	Kopie v řádcích a sloupcích
 Copies the report pages as fixed pages into another project file; pages output from this project before are replaced	Zkopíruje stránky výkazů jako pevné stránky do jiného souboru projektu; stránky dříve vydané z tohoto projektu se nahradí
 Copies the saved workspaces, describes them, exports them one by one or puts a built-in workspace in their place	Kopíruje uložené pracovní prostory, popisuje je, exportuje je jednotlivě nebo je nahrazuje vestavěným pracovním prostorem
 Copies the selected projects into a folder, each stored as its original	Zkopíruje vybrané projekty do složky, každý uložený jako jeho originál
+Copies the selection for the following I/O points of the card	Zkopíruje výběr pro další body V/V karty
 Copies the selection of the page, or the current page without one, into another open project with new ids, drawn in that project's standard; the selection goes onto the page shown in the other project's window (a schematic, overview or graphics page), where it was on its own page; a page can also be dragged from the page list onto the window of the other project. Needs a second project in a window of its own (View › Windows › Open project in new window…)	Zkopíruje výběr stránky, bez výběru aktuální stránku, do jiného otevřeného projektu s novými ID, vykreslený podle normy daného projektu; výběr se vloží na stránku zobrazenou v okně druhého projektu (stránku schématu, přehledu nebo grafiky), na stejné místo jako na své stránce; stránku lze také přetáhnout ze seznamu stránek na okno druhého projektu. Vyžaduje druhý projekt ve vlastním okně (Zobrazení › Okna › Otevřít projekt v novém okně…)
 Copies the selection several times; devices get new tags, terminals new numbers.	Zkopíruje výběr několikrát; přístroje dostanou nová označení, svorky nová čísla.
 Copies the symbols of the plugins into the project library, where the Insert center offers them; the project then draws them without the plugins	Zkopíruje symboly pluginů do knihovny projektu, kde je nabízí Centrum vkládání; projekt je pak kreslí bez pluginů
@@ -801,6 +803,7 @@ Depth in the floor	Hloubka v podlaze
 Depth of its top below the ground	Hloubka horního konce pod terénem
 Derive project definition	Odvodit projektovou definici
 Describe a problem with a screenshot and the technical details and open it as a new issue on GitHub	Popsat problém se snímkem obrazovky a technickými údaji a otevřít ho jako nové issue na GitHubu
+Description {}	Popis {}
 Descriptions	Popisy
 Deselect	Zrušit výběr
 Designation side	Strana označení
@@ -1311,6 +1314,7 @@ How the leaf opens: hinged at its left or right edge (seen from inside the room)
 How the wire is terminated at this end; by default as chosen for the connection point or its device, otherwise as the layout sets ferrules	Jak je vodič na tomto konci zakončen; výchozí je volba pro připojovací bod nebo jeho zařízení, jinak podle nastavení dutinek v rozvržení
 How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	Jak tlusté jsou vnější stěny místnosti: otvory jejích oken jsou stejně hluboké a zakrývají část oblohy
 How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew	Jak vodiče přeskakují křížené vodiče, jak se značí spojení T, který konec spojení je jeho zdrojem a zda přesunuté prvky vedou svá spojení znovu
+I/O points	Body V/V
 IP / bus address	Adresa IP / sběrnice
 ISO 639-1 language code	Kód jazyka podle ISO 639-1
 Identifiers	Identifikátory
@@ -1913,6 +1917,7 @@ Nothing to show.	Nic k zobrazení.
 Number contacts automatically (13/14, 21/22 …)	Číslovat kontakty automaticky (13/14, 21/22 …)
 Number cores	Očíslovat žíly
 Number devices	Očíslovat přístroje
+Number of points	Počet bodů
 Number prefix	Předpona čísla
 Number wires	Očíslovat vodiče
 Number within the section if the target is in the same section	Číslo v oddílu, pokud je cíl ve stejném oddílu
@@ -2425,6 +2430,7 @@ Renumber pages	Přečíslovat stránky
 Renumber pages…	Přečíslovat stránky…
 Reopen last project	Znovu otevřít poslední projekt
 Repair {} findings	Opravit nálezy ({})
+Repeat	Opakovat
 Replace	Nahradit
 Replace all	Nahradit vše
 Replace part…	Nahradit artikl…

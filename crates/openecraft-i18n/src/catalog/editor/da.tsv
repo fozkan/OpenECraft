@@ -140,6 +140,7 @@ Accepted messages ({})	Accepterede meddelelser ({})
 Accepted messages that are no longer found disappear; the other messages stay as they are	Accepterede meddelelser, der ikke længere findes, forsvinder; de andre meddelelser forbliver, som de er
 Active	Aktiv
 Actuators on the door	Betjeningselementer på døren
+Add I/O point texts	Tilføj tekster for et I/O-punkt
 Add a command	Tilføj en kommando
 Add a level	Tilføj niveau
 Add a spare terminal	Tilføj en reserveklemme
@@ -655,6 +656,7 @@ Copies in rows and columns	Kopier i rækker og kolonner
 Copies the report pages as fixed pages into another project file; pages output from this project before are replaced	Kopierer rapportsiderne som faste sider til en anden projektfil; sider, der tidligere er udskrevet fra dette projekt, erstattes
 Copies the saved workspaces, describes them, exports them one by one or puts a built-in workspace in their place	Kopierer de gemte arbejdsområder, beskriver dem, eksporterer dem enkeltvis eller sætter et indbygget arbejdsområde i deres sted
 Copies the selected projects into a folder, each stored as its original	Kopierer de valgte projekter til en mappe, hver gemt som sin original
+Copies the selection for the following I/O points of the card	Kopierer markeringen til kortets følgende I/O-punkter
 Copies the selection of the page, or the current page without one, into another open project with new ids, drawn in that project's standard; the selection goes onto the page shown in the other project's window (a schematic, overview or graphics page), where it was on its own page; a page can also be dragged from the page list onto the window of the other project. Needs a second project in a window of its own (View › Windows › Open project in new window…)	Kopierer sidens markering, eller uden markering den aktuelle side, til et andet åbent projekt med nye id'er, tegnet efter det projekts standard; markeringen placeres på den side, der vises i det andet projekts vindue (en diagram-, oversigts- eller grafikside), samme sted som på sin egen side; en side kan også trækkes fra sidelisten over på det andet projekts vindue. Kræver et andet projekt i sit eget vindue (Vis › Vinduer › Åbn projekt i nyt vindue…)
 Copies the selection several times; devices get new tags, terminals new numbers.	Kopierer markeringen flere gange; enheder får nye betegnelser, klemmer nye numre.
 Copies the symbols of the plugins into the project library, where the Insert center offers them; the project then draws them without the plugins	Kopierer plugins' symboler til projektbiblioteket, hvor Indsætningscenter tilbyder dem; projektet tegner dem derefter uden plugins
@@ -801,6 +803,7 @@ Depth in the floor	Dybde i gulvet
 Depth of its top below the ground	Dybde for øverste ende under terræn
 Derive project definition	Afled projektdefinition
 Describe a problem with a screenshot and the technical details and open it as a new issue on GitHub	Beskriv et problem med et skærmbillede og de tekniske oplysninger, og åbn det som et nyt issue på GitHub
+Description {}	Beskrivelse {}
 Descriptions	Beskrivelser
 Deselect	Fravælg
 Designation side	Betegnelsens side
@@ -1311,6 +1314,7 @@ How the leaf opens: hinged at its left or right edge (seen from inside the room)
 How the wire is terminated at this end; by default as chosen for the connection point or its device, otherwise as the layout sets ferrules	Hvordan lederen afsluttes i denne ende; som standard som valgt for tilslutningspunktet eller dets enhed, ellers efter layoutets indstilling for terminalrør
 How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	Hvor tykke rummets ydervægge er: åbningerne til dets vinduer er lige så dybe og skjuler en del af himlen
 How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew	Hvordan ledninger springer over de ledninger, de krydser, hvordan T-forbindelser markeres, hvilken ende af en forbindelse der er dens kilde, og om flyttede elementer får deres forbindelser trukket på ny
+I/O points	I/O-punkter
 IP / bus address	IP- / busadresse
 ISO 639-1 language code	Sprogkode efter ISO 639-1
 Identifiers	Betegnelser
@@ -1913,6 +1917,7 @@ Nothing to show.	Intet at vise.
 Number contacts automatically (13/14, 21/22 …)	Nummerér kontakter automatisk (13/14, 21/22 …)
 Number cores	Nummerér ledere
 Number devices	Nummerér enheder
+Number of points	Antal punkter
 Number prefix	Nummerpræfiks
 Number wires	Nummerér ledninger
 Number within the section if the target is in the same section	Nummer i afsnittet, hvis målet er i samme afsnit
@@ -2425,6 +2430,7 @@ Renumber pages	Omnummerér sider
 Renumber pages…	Omnummerér sider…
 Reopen last project	Genåbn seneste projekt
 Repair {} findings	Reparér {} fund
+Repeat	Gentag
 Replace	Erstat
 Replace all	Erstat alle
 Replace part…	Erstat artikel…

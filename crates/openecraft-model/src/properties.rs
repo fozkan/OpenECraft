@@ -2277,6 +2277,10 @@ pub fn keys_of<'a>(prj: &'a Project, obj: &Object, relevant: bool, filled: bool)
         if relevant && !d.group.is_common() && !(channels>0 && d.group==Group::Plc) && groups.is_some_and(|g| !g.contains(&d.group)) {
             continue;
         }
+        // They repeat the points of the device, which have the values.
+        if matches!(d.key.as_str(), IO_ADDRESS | IO_DESCRIPTION | IO_LOCATION) {
+            continue;
+        }
         let keys=if d.key.starts_with("function.plc_") {(1..=channels.min(usize::from(d.indices))).map(|i|format!("{}[{i}]",d.key)).collect()} else {d.value_keys()};
         for k in keys {
             if !filled || !get(prj, obj, &k).is_empty() {
@@ -2348,13 +2352,33 @@ fn set_function_part_index(prj: &mut Project, id: u64, value: &str) -> Result<()
 /// The key of the cross references of a function (`openecraft_core::references`).
 pub const CROSS_REFERENCES: &str = "function.cross_references";
 
-/// The text of the cross references of a symbol on a page. It needs the device index of
-/// the netlist layer above the model, which installs it ([`set_cross_reference_text`]).
-static CROSS_REFERENCE_TEXT: std::sync::OnceLock<fn(&Project, usize, &SymbolInst) -> String> = std::sync::OnceLock::new();
+/// The address, the function text and the location of the n-th I/O point of a device ([`io_point`]).
+pub const IO_ADDRESS: &str = "function.io_address";
+pub const IO_DESCRIPTION: &str = "function.io_description";
+pub const IO_LOCATION: &str = "function.io_location";
 
-/// Installs the function [`CROSS_REFERENCES`] is read with; the first one stays.
-pub fn set_cross_reference_text(f: fn(&Project, usize, &SymbolInst) -> String) {
-    let _ = CROSS_REFERENCE_TEXT.set(f);
+/// The property and the number (from 1) of a key that shows an I/O point of the device, such as `function.io_address[3]`.
+pub fn io_point(key: &str) -> Option<(&str, usize)> {
+    let (base, n) = split_key(key);
+    matches!(base, IO_ADDRESS | IO_DESCRIPTION | IO_LOCATION).then_some((base, usize::from(n?))).filter(|(_, n)| *n > 0)
+}
+
+/// Reads the property of the key for a symbol on a page.
+type ReferenceText = fn(&Project, usize, &SymbolInst, &str) -> String;
+
+/// The function text a function shows, its own or the path function text of its column: what [`IO_DESCRIPTION`] and
+/// `device.shown_function_text` read.
+pub fn shown_function_text<'a>(prj: &'a Project, page: usize, s: &'a SymbolInst) -> &'a str {
+    crate::text::function_text(prj, page, s)
+}
+
+/// The value of a property that needs the device index of the netlist layer above the model, which installs it
+/// ([`set_reference_text`]): the cross references of a symbol on a page and the I/O points of its device.
+static REFERENCE_TEXT: std::sync::OnceLock<ReferenceText> = std::sync::OnceLock::new();
+
+/// Installs the function [`CROSS_REFERENCES`] and the keys of [`io_point`] are read with; the first one stays.
+pub fn set_reference_text(f: ReferenceText) {
+    let _ = REFERENCE_TEXT.set(f);
 }
 
 /// The part of the project with this number, found in the parts kept ([`keep_device_symbols`]).
@@ -2517,7 +2541,7 @@ pub fn computed(prj: &Project, obj: &Object, key: &str) -> Option<String> {
                     let count = |rank: u8| listed.iter().filter(|f| f.0 == rank).count();
                     listed.first().map(|(_, _, s)| main_function_text(prj, s, count(0), count(1))).unwrap_or_default()
                 }
-                "device.shown_function_text" => listed_functions(prj, &syms).first().map(|(_, pi, s)| crate::text::function_text(prj, *pi, s).replace('\n', " ")).unwrap_or_default(),
+                "device.shown_function_text" => listed_functions(prj, &syms).first().map(|(_, pi, s)| shown_function_text(prj, *pi, s).replace('\n', " ")).unwrap_or_default(),
                 "device.main_reference" => listed_functions(prj, &syms).first().map(|(_, pi, s)| crate::frame::reference(prj, *pi, s.pos)).unwrap_or_default(),
                 "device.aux_functions" => listed_functions(prj, &syms).iter().filter(|f| f.0 == 2).count().to_string(),
                 "device.definition" => function_def(prj, obj).map(|f| f.title()).unwrap_or_default(),
@@ -2552,7 +2576,7 @@ pub fn computed(prj: &Project, obj: &Object, key: &str) -> Option<String> {
                 "function.symbol_key" => s.sym.clone(),
                 "function.position" => position(prj, pi, s),
                 "function.page" => prj.pages[pi].name.clone(),
-                CROSS_REFERENCES => CROSS_REFERENCE_TEXT.get().map(|f| f(prj, pi, s)).unwrap_or_default(),
+                _ if key == CROSS_REFERENCES || io_point(key).is_some() => REFERENCE_TEXT.get().map(|f| f(prj, pi, s, key)).unwrap_or_default(),
                 "function.definition" => functions::of_symbol(prj, s).map(|f| f.title()).unwrap_or_default(),
                 "function.category" => functions::of_symbol(prj, s).map(|f| f.category.title().to_string()).unwrap_or_default(),
                 "function.main" => yes_no(matches!(prj.symbol(&f.sym).map(|d| f.func(&d)), Some(Func::Main { .. }))),

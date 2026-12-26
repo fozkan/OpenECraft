@@ -529,3 +529,6 @@
 529	function.drive
 530	function.drive_device_type
 531	part.drive_device_type
+532	function.io_address
+533	function.io_description
+534	function.io_location

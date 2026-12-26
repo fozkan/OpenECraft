@@ -139,6 +139,7 @@ Accepted messages ({})	승인된 메시지({})
 Accepted messages that are no longer found disappear; the other messages stay as they are	더 이상 발견되지 않는 승인된 메시지는 사라지고 다른 메시지는 그대로 남습니다
 Active	활성
 Actuators on the door	도어의 조작부
+Add I/O point texts	I/O 포인트 텍스트 추가
 Add a command	명령 추가
 Add a level	수준 추가
 Add a spare terminal	예비 단자 추가
@@ -637,6 +638,7 @@ Copies in rows and columns	행과 열로 복사
 Copies the report pages as fixed pages into another project file; pages output from this project before are replaced	보고서 페이지를 고정 페이지로 다른 프로젝트 파일에 복사합니다. 이전에 이 프로젝트에서 출력된 페이지는 교체됩니다
 Copies the saved workspaces, describes them, exports them one by one or puts a built-in workspace in their place	저장된 작업 공간을 복사하고, 설명을 달고, 개별로 내보내거나 기본 작업 공간으로 바꿉니다
 Copies the selected projects into a folder, each stored as its original	선택한 프로젝트를 폴더에 복사하며, 각각 원본과 같은 형식으로 저장합니다
+Copies the selection for the following I/O points of the card	카드의 다음 I/O 포인트용으로 선택 항목을 복사합니다
 Copies the selection of the page, or the current page without one, into another open project with new ids, drawn in that project's standard; the selection goes onto the page shown in the other project's window (a schematic, overview or graphics page), where it was on its own page; a page can also be dragged from the page list onto the window of the other project. Needs a second project in a window of its own (View › Windows › Open project in new window…)	페이지의 선택 항목(선택 항목이 없으면 현재 페이지)을 새 ID로 다른 열린 프로젝트에 복사하고 해당 프로젝트의 표준으로 그립니다. 선택 항목은 다른 프로젝트의 창에 표시된 페이지(회로도, 개요 또는 그래픽 페이지)의 원래 페이지와 같은 위치에 놓입니다. 페이지 목록에서 페이지를 다른 프로젝트의 창으로 끌어 놓을 수도 있습니다. 두 번째 프로젝트를 별도의 창에서 열어 두어야 합니다(보기 › 창 › 새 창에서 프로젝트 열기…)
 Copies the selection several times; devices get new tags, terminals new numbers.	선택 항목을 여러 번 복사합니다. 장치에는 새 태그가, 단자에는 새 번호가 지정됩니다.
 Copies the symbols of the plugins into the project library, where the Insert center offers them; the project then draws them without the plugins	플러그인의 심볼을 프로젝트 라이브러리에 복사하여 삽입 센터에서 제공합니다. 이후 프로젝트는 플러그인 없이 그립니다
@@ -778,6 +780,7 @@ Depth in the floor	바닥 안 깊이
 Depth of its top below the ground	윗단의 지면 아래 깊이
 Derive project definition	프로젝트 정의 파생
 Describe a problem with a screenshot and the technical details and open it as a new issue on GitHub	스크린샷과 기술 정보로 문제를 설명하고 GitHub에서 새 이슈로 엽니다
+Description {}	설명 {}
 Descriptions	설명
 Deselect	선택 해제
 Designation side	명칭 쪽
@@ -1278,6 +1281,7 @@ How the leaf opens: hinged at its left or right edge (seen from inside the room)
 How the wire is terminated at this end; by default as chosen for the connection point or its device, otherwise as the layout sets ferrules	이 끝단에서 전선을 마감하는 방식. 기본값은 연결점 또는 그 장치에 선택한 것, 없으면 레이아웃의 페룰 설정을 따릅니다
 How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	방의 외벽 두께: 창문의 개구부도 그만큼 깊으며 하늘의 일부를 가립니다
 How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew	전선이 교차하는 전선을 넘는 방식, T 연결을 표시하는 방식, 연결의 어느 끝이 원본인지, 이동한 항목의 연결을 다시 배선할지 여부
+I/O points	I/O 포인트
 IP / bus address	IP / 버스 주소
 ISO 639-1 language code	ISO 639-1 언어 코드
 Identifiers	식별자
@@ -1857,6 +1861,7 @@ Nothing to show.	표시할 내용이 없습니다.
 Number contacts automatically (13/14, 21/22 …)	접점 자동 번호 지정(13/14, 21/22 …)
 Number cores	심선 번호 지정
 Number devices	장치 번호 지정
+Number of points	포인트 수
 Number prefix	번호 접두사
 Number wires	전선 번호 지정
 Numbering	번호 지정
@@ -2349,6 +2354,7 @@ Renumber pages	페이지 번호 다시 매기기
 Renumber pages…	페이지 번호 다시 매기기…
 Reopen last project	마지막 프로젝트 다시 열기
 Repair {} findings	결과 {}개 복구
+Repeat	반복
 Replace	바꾸기
 Replace all	모두 바꾸기
 Replace part…	부품 바꾸기…

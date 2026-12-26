@@ -1525,6 +1525,12 @@ nach Darstellungsart (je eine mit `first_only`); eine Platzierung verweist auf i
 Seitennamen. Die Eigenschaft ist auch über `get_properties` und Eigenschaftsauswahlen
 verfügbar; `set_properties` weist Versuche zurück, ihren berechneten Wert einzufrieren.
 
+Hosts, die `function_io_points` bekannt geben, lösen auch `function.io_address[n]`, `function.io_description[n]` und
+`function.io_location[n]` (`n` von 1 bis 128) an der Hauptfunktion und den Übersichten eines Betriebsmittels auf: die
+Adresse, den Funktionstext und den Querverweis seines n-ten E/A-Punkts nach Adresse. Sie sind schreibgeschützt und
+ohne einen solchen Punkt leer; `function.io_location[n]` behält seinen Link zum Punkt. Ein Symbol mit allen Kanälen
+einer Karte zeigt stattdessen die Adresse und den Kommentar seines n-ten Kanals, ohne Position.
+
 ### Eigenschaftspfade und Abfragen
 
 Ein Eigenschaftspfad benennt eine Eigenschaft eines Objekts: `device.rated_power` (vollständiger Name), `rated_power` (Kurzname innerhalb der Objektart), `device.supplementary[2]` (Index) oder `device.part.manufacturer` (Sprünge `.part.` und `.device.` zum zugehörigen Artikel oder Gerät). Eine fehlende Beziehung hat keinen Wert; ein Name, den keine Eigenschaft hat, ist ein Fehler.

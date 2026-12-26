@@ -840,6 +840,7 @@ pub const PROJECT_FEATURES: &[&str] = &[
     "wire_cross_section_labels",
     "explicit_panel_rotations",
     "function_cross_references",
+    "function_io_points",
     "plot_frame_artwork",
     "title_block_images",
     "form_customization",

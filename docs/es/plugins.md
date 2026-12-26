@@ -1529,6 +1529,13 @@ de símbolo y nombres de página.
 La propiedad está disponible también mediante `get_properties` y los selectores de
 propiedades; `set_properties` rechaza los intentos de congelar su valor calculado.
 
+Los anfitriones que anuncian `function_io_points` resuelven también `function.io_address[n]`,
+`function.io_description[n]` y `function.io_location[n]` (`n` de 1 a 128) en la función principal y las vistas
+generales de un dispositivo: la dirección, el texto de función y la referencia cruzada de su punto de E/S n por
+dirección. Son de solo lectura y vacías sin tal punto; `function.io_location[n]` conserva su enlace al punto. Un
+símbolo con todos los canales de una tarjeta muestra en su lugar la dirección y el comentario de su canal n, sin
+ubicación.
+
 ### Rutas de propiedades y consultas
 
 Una ruta de propiedad nombra una propiedad de un objeto: `device.rated_power` (nombre completo), `rated_power` (nombre corto dentro del tipo del objeto), `device.supplementary[2]` (índice) o `device.part.manufacturer` (saltos `.part.` y `.device.` al artículo o aparato relacionado). Una relación ausente no tiene valor; un nombre que ninguna propiedad tiene es un error.

@@ -933,6 +933,9 @@ Hydraulic pump	Bomba hidráulica
 Hysteresis	Histerese
 I mpp (A)	I mpp (A)
 I sc max (A)	I sc máx. (A)
+I/O point address	Endereço do ponto de E/S
+I/O point description	Descrição do ponto de E/S
+I/O point location	Localização do ponto de E/S
 IEC 60204-1 (machinery: phases BK, DC control BU)	IEC 60204-1 (máquinas: fases BK, comando CC BU)
 IEC 60445 (phases BN, BK, GY)	IEC 60445 (fases BN, BK, GY)
 IEC 61131-3 (%IX0.0 / %QX0.0)	IEC 61131-3 (%IX0.0 / %QX0.0)

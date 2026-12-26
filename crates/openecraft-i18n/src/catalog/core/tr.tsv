@@ -932,6 +932,9 @@ Hydraulic pump	Hidrolik pompa
 Hysteresis	Histerezis
 I mpp (A)	I mpp (A)
 I sc max (A)	I sc maks. (A)
+I/O point address	G/Ç noktası adresi
+I/O point description	G/Ç noktası açıklaması
+I/O point location	G/Ç noktası konumu
 IEC 60204-1 (machinery: phases BK, DC control BU)	IEC 60204-1 (makineler: fazlar BK, DC kumanda BU)
 IEC 60445 (phases BN, BK, GY)	IEC 60445 (fazlar BN, BK, GY)
 IEC 61131-3 (%IX0.0 / %QX0.0)	IEC 61131-3 (%IX0.0 / %QX0.0)

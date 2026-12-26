@@ -26,6 +26,7 @@ use std::collections::HashMap;
 use std::sync::{Arc, OnceLock};
 
 mod attrs;
+pub mod io_points;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum SymTool {
@@ -156,6 +157,8 @@ pub struct SymbolEditor {
     pub ship: ShipForm,
     /// The values of its inputs the symbol is shown with (none: its defaults).
     pub preview: symlib::inputs::Values,
+    /// The number of I/O points and their distance the texts of one are repeated with.
+    pub io_repeat: io_points::Repeat,
 }
 
 /// A drawing (DXF, DWG, SVG) or picture read to be imported into the symbol editor.
@@ -362,7 +365,7 @@ pub fn list_groups(prj: &Project, counts: &std::collections::HashMap<String, usi
 
 impl Default for SymbolEditor {
     fn default() -> Self {
-        SymbolEditor { open: false, sel: None, tool: SymTool::Select, pen: Default::default(), start: None, points: Vec::new(), hit: None, group: Vec::new(), window: None, clip: None, snap: true, drag: None, grip: None, turning: None, texts: Default::default(), text: "Text".into(), picture_target: None, drawing_ask: None, export_ask: None, zoom: 12.0, pan: egui::Vec2::ZERO, view: egui::Rect::from_min_size(egui::Pos2::ZERO, CANVAS), list: egui::Rect::NOTHING, props: egui::Rect::NOTHING, fit_pending: false, copy_query: String::new(), copy_cache: None, filter: UsageFilter::All, list_query: String::new(), shown_frame: None, usage: None, ship: ShipForm::default(), preview: Default::default() }
+        SymbolEditor { open: false, sel: None, tool: SymTool::Select, pen: Default::default(), start: None, points: Vec::new(), hit: None, group: Vec::new(), window: None, clip: None, snap: true, drag: None, grip: None, turning: None, texts: Default::default(), text: "Text".into(), picture_target: None, drawing_ask: None, export_ask: None, zoom: 12.0, pan: egui::Vec2::ZERO, view: egui::Rect::from_min_size(egui::Pos2::ZERO, CANVAS), list: egui::Rect::NOTHING, props: egui::Rect::NOTHING, fit_pending: false, copy_query: String::new(), copy_cache: None, filter: UsageFilter::All, list_query: String::new(), shown_frame: None, usage: None, ship: ShipForm::default(), preview: Default::default(), io_repeat: Default::default() }
     }
 }
 
@@ -1105,6 +1108,7 @@ pub fn element_properties(ui: &mut egui::Ui, prj: &Project, se: &mut SymbolEdito
         },
         _ => {}
     }
+    io_points::card(ui, se, u, &group);
     attrs::edit(ui, u, &group, |ui, u| place_rows(ui, u, &group));
     if choose { Some(Action::FallbackImage) } else { format.map(Action::EditFormat).or(condition) }
 }
@@ -1419,6 +1423,9 @@ fn context_menu(ui: &mut egui::Ui, se: &mut SymbolEditor, u: &mut UserSymbol, at
     if entry(ui, se.clip.is_some(), Icon::Paste, tr("Paste"), "Ctrl+V") {
         paste(se, u, at);
     }
+    if entry(ui, at.is_some(), Icon::LabelField, tr("Add I/O point texts"), "") {
+        io_points::add(se, u, at.unwrap_or_default());
+    }
     if entry(ui, any, Icon::Delete, tr("Delete"), "Del") {
         delete_hit(se, u);
         return;
@@ -1507,7 +1514,7 @@ pub fn symbol_preview(u: &UserSymbol) -> SymbolInst {
         if let Prim::PropertyBlock(block) = prim.plain() {
             for row in &block.rows {
                 if let BlockRow::Property(key) = row {
-                    inst.values.insert_missing(key.clone(), format!("{{{key}}}"));
+                    inst.values.insert_missing(key.clone(), io_points::sample(key).unwrap_or_else(|| format!("{{{key}}}")));
                 }
             }
         }
