@@ -32,7 +32,7 @@ pub(super) fn scan(prj:&Project,page:&Page,bridge_terminals:bool,bases:&BlockBas
             let side_contact=pin.internal || !def.func.has_tag();
             let n=uf.add();let mut attached=false;
             for (w,&wire) in page.wires.iter().zip(&wire_nodes) {
-                if q.same(w.a) || q.same(w.b) || (side_contact || mask!=15 && !w.requires_explicit_junctions(page)) && w.contact_inside(q) && [w.a,w.b].iter().any(|other|accepts(mask,*other-q)) {
+                if q.same(w.a) || q.same(w.b) || joins_inside(page,w,q,mask,side_contact) {
                     uf.union(n,wire);attached=true;
                 }
             }
@@ -80,6 +80,13 @@ pub(super) fn scan(prj:&Project,page:&Page,bridge_terminals:bool,bases:&BlockBas
     for (_,n) in &mut scan.device_pins {*n=node(&mut uf,*n);}
     for v in &mut scan.shown {v.node=node(&mut uf,v.node);}
     scan.nodes=local.len();scan
+}
+
+/// Whether a connection point at `q` joins the wire `w` between its ends: `mask` are the
+/// directions it takes wires from, `side_contact` is set for points inside a symbol and
+/// symbols without a tag, which join a wire on pages with explicit junctions too.
+pub(super) fn joins_inside(page:&Page,w:&crate::model::Wire,q:P,mask:u8,side_contact:bool)->bool {
+    (side_contact || mask!=15 && !w.requires_explicit_junctions(page)) && w.contact_inside(q) && [w.a,w.b].iter().any(|other|accepts(mask,*other-q))
 }
 
 pub(super) fn accepts(mask:u8,delta:P)->bool {

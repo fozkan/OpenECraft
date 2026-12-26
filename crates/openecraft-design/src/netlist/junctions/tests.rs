@@ -317,6 +317,26 @@ fn sources_facing_each_other_wire_a_loop_that_is_reported() {
 }
 
 #[test]
+fn an_arrow_inside_a_wire_carries_its_connection_over_a_junction() {
+    // The arrow lies at the end of the wire (y 86) and in its middle (y 72).
+    for (y, explicit, joined) in [(86.0, true, true), (72.0, true, true), (72.0, false, false)] {
+        let mut prj = three_devices();
+        prj.pages[0].symbols.retain(|s| s.tag != "-K3");
+        prj.pages[0].values.set_explicit_wire_junctions(explicit);
+        let pin = crate::symbols::builtin("intr").unwrap().pins[0].pos;
+        sym(&mut prj, 0, "intr", p(100.0 - pin.x, y - pin.y), "", "A");
+        prj.pages.push(crate::model::Page::default());
+        prj.pages[1].values.set_explicit_wire_junctions(explicit);
+        sym(&mut prj, 1, "intr", p(100.0 - pin.x, 80.0 - pin.y), "", "A");
+        sym(&mut prj, 1, "coil", p(100.0, 40.0), "-K9", "");
+        wire(&mut prj, 1, p(100.0, 44.0), p(100.0, 80.0));
+        tee(&mut prj, 0, p(100.0, 60.0), TeeDir::Down, 1);
+        let to_k9 = pairs(&prj).iter().any(|(a, b)| a.starts_with("-K9") || b.starts_with("-K9"));
+        assert_eq!(to_k9, joined, "arrow at {y}, explicit junctions {explicit}");
+    }
+}
+
+#[test]
 fn the_connections_of_a_junction_are_those_of_its_net() {
     let mut prj = two_junctions(3, 3);
     // An unrelated connection elsewhere.
