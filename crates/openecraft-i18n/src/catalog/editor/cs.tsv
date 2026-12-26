@@ -64,6 +64,7 @@
 ? = not in the schematic yet	? = zatím není ve schématu
 A DXF or DWG drawing as graphics on the open page, at the scale you choose	Výkres DXF nebo DWG jako grafika na otevřené stránce, ve zvoleném měřítku
 A DXF or DWG of another trade under the drawing: linked to its file, kept as an embedded copy, placed by its origin	Soubor DXF nebo DWG jiné profese pod výkresem: propojený se svým souborem, uložený jako vložená kopie, umístěný podle svého původu
+A WASM plugin runs without access to files and the network. It is loaded from a ZIP file with its plugin.json and its module, and is kept for the next sessions.	Plugin WASM běží bez přístupu k souborům a síti. Načte se ze souboru ZIP se svým plugin.json a svým modulem a zůstane uložen pro další relace.
 A board designed in KiCad as a device box with a connection point for every pin of its connectors, from its netlist	Deska navržená v KiCadu jako box zařízení s připojovacím bodem pro každý pin jejích konektorů, podle jejího seznamu sítí
 A box that shades the light and reflects it	Kvádr, který stíní světlo a odráží je
 A bug report takes along what the import knows about the file; the file itself is not sent.	Hlášení chyby obsahuje to, co import o souboru ví; samotný soubor se neodesílá.
@@ -868,6 +869,7 @@ Distributed neutral	Rozvedený střední vodič
 Diversity factor	Součinitel soudobosti
 Divider	Přepážka
 Do not look for updates	Nehledat aktualizace
+Do not trust	Nedůvěřovat
 Do the gesture…	Proveďte gesto…
 Dock	Ukotvit
 Dock pane	Ukotvit panel
@@ -1458,6 +1460,7 @@ Keeps the page where it is: cross references and jumps from the navigators open 
 Kept changes	Uchované změny
 Kept in the settings file of the user and used by every project.	Uloženo v souboru nastavení uživatele a použito každým projektem.
 Kept in the settings file of the user. A project may set its own number of undo steps; the name and the recent projects are settings of this computer.	Uloženo v souboru nastavení uživatele. Projekt může nastavit vlastní počet kroků zpět; jméno a poslední projekty jsou nastavení tohoto počítače.
+Kept plugins that do not load	Uložené pluginy, které nelze načíst
 Key tips of the ribbon	Přístupové klávesy pásu karet
 Key: {}	Klíč: {}
 Keyboard cursor	Kurzor klávesnice
@@ -1552,6 +1555,7 @@ List for	Seznam pro
 List projects	Vypsat projekty
 Listening on {}	Naslouchá na {}
 Live	Pod napětím
+Load WASM plugin…	Načíst plugin WASM…
 Load losses	Ztráty nakrátko
 Load models	Načíst modely
 Load preset	Načíst předvolbu
@@ -1722,6 +1726,7 @@ Name the inspector in the report data first.	Nejprve uveďte revizního technika
 Name, parameters, formulas and page conditions of the project as a template	Název, parametry, vzorce a podmínky stránek projektu jako šablony
 Name; Data Type; Logical Address; Comment – for PLC programming tools	Název; datový typ; logická adresa; komentář – pro programovací nástroje PLC
 Named copy of this form, for report blocks	Pojmenovaná kopie tohoto formuláře pro bloky výkazů
+Names as its author	Jako autora uvádí
 Names: letter (identifying letters), n (counter), page, column and row (where the device is placed), joined with &; pad_digits(page, 2) writes page 9 as 09. Without n, a second device in the same place gets .2.	Názvy: letter (identifikační písmena), n (čítač), page, column a row (kde je zařízení umístěno), spojené znakem &; pad_digits(page, 2) zapíše stranu 9 jako 09. Bez n dostane druhé zařízení na stejném místě .2.
 Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	Názvy: letter (identifikační písmena), n (čítač), page, column a row (kde je hlavní funkce), spojené znakem &
 Navigators	Navigátory
@@ -1862,6 +1867,7 @@ No saved workspaces yet.	Zatím žádné uložené pracovní prostory.
 No segments yet: add one, or import a CSV / Excel file.	Zatím žádné segmenty: přidejte segment nebo importujte soubor CSV / Excel.
 No segments yet: draw them in the plant layout.	Zatím žádné úseky: nakreslete je v dispozici zařízení.
 No shortcut	Bez klávesové zkratky
+No signature	Bez podpisu
 No single-line symbols and no power devices in the schematic.	Žádné jednopólové symboly a žádné silové přístroje ve schématu zapojení.
 No stations: add one or use the automatic configuration.	Žádné stanice: přidejte stanici nebo použijte automatickou konfiguraci.
 No string yet: the modules are not connected.	Zatím žádný string: moduly nejsou zapojeny.
@@ -2211,9 +2217,12 @@ Plot boundary drawn: {} m²	Hranice pozemku nakreslena: {} m²
 Plot boundary drawn: {} m²; outside it: {}	Hranice pozemku nakreslena: {} m²; mimo ni: {}
 Plot, {}	Pozemek, {}
 Plug in card	Zasunout kartu
+Plugin	Plugin
 Plugin commands	Příkazy pluginů
 Plugin panes	Panely pluginů
+Plugin {} loaded	Plugin {} načten
 Plugins add commands, checks, reports and exports. External plugins are loaded from the folders in the environment variable {} (one subfolder with a plugin.json per plugin).	Pluginy přidávají příkazy, kontroly, výkazy a exporty. Externí pluginy se načítají ze složek v proměnné prostředí {} (jedna podsložka se souborem plugin.json pro každý plugin).
+Plugins of an earlier session	Pluginy z dřívější relace
 Plus and minus leads from the modules to the inverter	Kladný a záporný vodič od modulů ke střídači
 Point	Bod
 Point {}	Bod {}
@@ -2802,6 +2811,8 @@ Sign out of Cloudflare Access	Odhlásit se z Cloudflare Access
 Signed in to {} as {}	Přihlášeno k {} jako {}
 Signed out of Cloudflare Access	Odhlášeno z Cloudflare Access
 Signed out of Vault	Odhlášeno z Vault
+Signed with a key that nobody here confirmed: {}	Podepsáno klíčem, který zde nikdo nepotvrdil: {}
+Signed with a trusted key: {}	Podepsáno důvěryhodným klíčem: {}
 Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; signing out removes it.	Přihlásí se přes Cloudflare Access ve webovém prohlížeči a uloží přihlášení pro tohoto uživatele Windows; odhlášení ho odstraní.
 Simulate the circuits of the project: operate the buttons and switches on the page and watch the wires, lamps and relays	Simulovat obvody projektu: ovládat tlačítka a spínače na stránce a sledovat vodiče, kontrolky a relé
 Simulation control	Řízení simulace
@@ -3155,6 +3166,8 @@ The plugin of the simulation is switched off	Plugin simulace je vypnutý
 The plugin of this command is switched off	Plugin tohoto příkazu je vypnutý
 The plugin of wiring is switched off	Plugin zapojování je vypnutý
 The plugin {} is switched off	Zásuvný modul {} je vypnutý
+The plugins kept from earlier sessions could not be read. They are left as they are; plugins loaded from a file now are for this session only.	Pluginy uložené z dřívějších relací nelze přečíst. Zůstanou, jak jsou; pluginy načtené nyní ze souboru platí jen pro tuto relaci.
+The plugins of the last session are still being read. Try again in a moment.	Pluginy z poslední relace se ještě čtou. Zkuste to za okamžik znovu.
 The point's coordinates in the coordinate reference system	Souřadnice bodu v souřadnicovém referenčním systému
 The post; its accessories are the table beams, rails and clamps	Sloupek; jeho příslušenstvím jsou nosníky stolu, lišty a svorky
 The pre-planning plugin is switched off	Plugin předběžného plánování je vypnutý
@@ -3262,6 +3275,7 @@ There are several segments {}: rename one of them	Existuje několik segmentů {}
 These options came along without their configurator condition, which the target does not have or does not meet: {}	Tyto volby byly zkopírovány bez podmínky konfigurátoru, kterou cíl nemá nebo nesplňuje: {}
 These settings are edited in their panes:	Tato nastavení se upravují v jejich panelech:
 They stay and shine with the field; otherwise the field takes their place	Zůstávají a svítí spolu s polem; jinak pole zaujme jejich místo
+They stay kept and are tried again at the next start.	Zůstanou uložené a při příštím spuštění se zkusí načíst znovu.
 Thickness	Tloušťka
 Thinner air needs more air flow	Řidší vzduch vyžaduje větší průtok vzduchu
 This format is saved when the property is saved in the property database.	Tento formát se uloží, až se vlastnost uloží v databázi vlastností.
@@ -3270,6 +3284,7 @@ This installation is updated by its package manager or by hand: OpenECraft only 
 This page	Tato stránka
 This page contains schematic content which is not evaluated on non-schematic pages.	Tato stránka obsahuje obsah schématu, který se na stránkách jiného typu než schéma nevyhodnocuje.
 This page in the simulated state (SVG)	Tato stránka v simulovaném stavu (SVG)
+This plugin is not started before you allow it. What it says about itself is not proven.	Tento plugin se nespustí, dokud to nepovolíte. Co o sobě uvádí, není ověřeno.
 This project folder looks like a copy of {}. Give it a new project ID?	Tato složka projektu vypadá jako kopie {}. Přidělit jí nové ID projektu?
 This project is subproject {} of {} (taken out {}). Save it and insert it into the main project when the work is done.	Tento projekt je podprojekt {} projektu {} (vyčleněn {}). Uložte jej a po dokončení práce jej vložte do hlavního projektu.
 This project was made before text sizes were heights of the capitals (ISO 3098): its texts now print about 11 % larger. What becomes of its text sizes?	Tento projekt vznikl dříve, než velikosti textů byly výšky velkých písmen (ISO 3098): jeho texty se nyní tisknou asi o 11 % větší. Co se má stát s velikostmi jeho textů?
@@ -3309,6 +3324,9 @@ Translate the project texts; documentation per language	Překlad textů projektu
 Translate the values	Překládat hodnoty
 Translation	Překlad
 Transmittance	Činitel propustnosti
+Trust and start	Důvěřovat a spustit
+Trust it only if you know who made it. It is then kept for the next sessions; another version of it asks again.	Důvěřujte mu, jen pokud víte, kdo ho vytvořil. Pak zůstane uložen pro další relace; u jiné verze se zeptá znovu.
+Trust this plugin?	Důvěřovat tomuto pluginu?
 Try again	Zkusit znovu
 Turn about the vertical, counter-clockwise seen from above (90 °: the fronts face to the right)	Otočení kolem svislé osy, proti směru hodinových ručiček při pohledu shora (90 °: čela směřují doprava)
 Turn along a vertical conductor	Otočit podél svislého vodiče
@@ -3411,6 +3429,7 @@ Voltage at maximum power	Napětí při maximálním výkonu
 Voltage drop: {} V ({} %)	Úbytek napětí: {} V ({} %)
 Voltage: {} V AC	Napětí: {} V AC
 Voltage: {} V DC	Napětí: {} V DC
+WASM plugin (ZIP)	Plugin WASM (ZIP)
 WGS 84, written into the site of IFC exports	WGS 84, zapisuje se do pozemku exportů IFC
 Waiting for the model…	Čekání na model…
 Waiting for the server	Čekání na server
@@ -3430,6 +3449,7 @@ Welcome to OpenECraft	Vítejte v OpenECraft
 What is new	Co je nového
 What is selected in the panel layout or the 3D view on its page of the schematic: the main function of a device, the wires of a connection, the cores of a cable	Co je vybráno v rozvržení rozváděče nebo ve 3D zobrazení, na jeho stránce schématu: hlavní funkce přístroje, vodiče spojení, žíly kabelu
 What is selected in the schematic is selected in the panel layout and the 3D view too, and the other way round: devices, terminals, wires and cables	Co je vybráno ve schématu, je vybráno i v rozvržení rozváděče a ve 3D zobrazení, a naopak: přístroje, svorky, vodiče a kabely
+What it may do	Co smí dělat
 What its devices are for (IEC 81346-2): gives them the letters of the project's scheme and lets the check compare their tags	K čemu slouží jeho přístroje (IEC 81346-2): dává jim písmena schématu projektu a umožňuje kontrole porovnat jejich označení
 What should be checked or changed?	Co se má zkontrolovat nebo změnit?
 What the copy holds	Co kopie obsahuje
@@ -3783,6 +3803,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} is in the schematic: cable {} from {}	{} je ve schématu: kabel {} od {}
 {} is kept in the browser and saved with every change.	{} se uchovává v prohlížeči a ukládá se při každé změně.
 {} is neither in the parts database nor on the parts server	{} není v databázi artiklů ani na serveru artiklů
+{} is no plugin that can be loaded.	{} není plugin, který lze načíst.
 {} is not a project file: drop a project file (.oec, .oecz) to open it, a folder opens with File › Open	{} není projektový soubor: přetáhněte projektový soubor (.oec, .oecz), abyste jej otevřeli; složka se otevírá přes Soubor › Otevřít
 {} is not a project kept in the browser	{} není projekt uchovávaný v prohlížeči
 {} is not a project: drop a project file or folder to open it	{} není projekt: přetáhněte projektový soubor nebo složku, abyste jej otevřeli

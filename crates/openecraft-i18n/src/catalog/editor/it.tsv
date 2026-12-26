@@ -64,6 +64,7 @@
 ? = not in the schematic yet	? = non ancora nello schema
 A DXF or DWG drawing as graphics on the open page, at the scale you choose	Un disegno DXF o DWG come grafica nella pagina aperta, nella scala scelta
 A DXF or DWG of another trade under the drawing: linked to its file, kept as an embedded copy, placed by its origin	Un DXF o DWG di un altro settore sotto il disegno: collegato al suo file, conservato come copia incorporata, posizionato dalla sua origine
+A WASM plugin runs without access to files and the network. It is loaded from a ZIP file with its plugin.json and its module, and is kept for the next sessions.	Un plugin WASM funziona senza accesso ai file e alla rete. Viene caricato da un file ZIP con il suo plugin.json e il suo modulo e viene conservato per le prossime sessioni.
 A board designed in KiCad as a device box with a connection point for every pin of its connectors, from its netlist	Una scheda progettata in KiCad come box dispositivo con un punto di connessione per ogni pin dei suoi connettori, dalla sua netlist
 A box that shades the light and reflects it	Un parallelepipedo che scherma la luce e la riflette
 A bug report takes along what the import knows about the file; the file itself is not sent.	Una segnalazione di bug include ciò che l'importazione sa del file; il file stesso non viene inviato.
@@ -868,6 +869,7 @@ Distributed neutral	Neutro distribuito
 Diversity factor	Fattore di contemporaneità
 Divider	Setto separatore
 Do not look for updates	Non cercare aggiornamenti
+Do not trust	Non considerare attendibile
 Do the gesture…	Eseguire il gesto…
 Dock	Aggancia
 Dock pane	Aggancia riquadro
@@ -1458,6 +1460,7 @@ Keeps the page where it is: cross references and jumps from the navigators open 
 Kept changes	Modifiche conservate
 Kept in the settings file of the user and used by every project.	Salvato nel file delle impostazioni dell'utente e usato da ogni progetto.
 Kept in the settings file of the user. A project may set its own number of undo steps; the name and the recent projects are settings of this computer.	Salvate nel file delle impostazioni dell'utente. Un progetto può impostare un proprio numero di passi di annullamento; il nome e i progetti recenti sono impostazioni di questo computer.
+Kept plugins that do not load	Plugin conservati che non si caricano
 Key tips of the ribbon	Tasti di accesso della barra multifunzione
 Key: {}	Chiave: {}
 Keyboard cursor	Cursore da tastiera
@@ -1552,6 +1555,7 @@ List for	Elenco per
 List projects	Elenca progetti
 Listening on {}	In ascolto su {}
 Live	In tensione
+Load WASM plugin…	Carica plugin WASM…
 Load losses	Perdite a carico
 Load models	Carica modelli
 Load preset	Carica preimpostazione
@@ -1722,6 +1726,7 @@ Name the inspector in the report data first.	Indicare prima l'ispettore nei dati
 Name, parameters, formulas and page conditions of the project as a template	Nome, parametri, formule e condizioni di pagina del progetto come modello
 Name; Data Type; Logical Address; Comment – for PLC programming tools	Nome; Tipo di dati; Indirizzo logico; Commento – per strumenti di programmazione PLC
 Named copy of this form, for report blocks	Copia con nome di questo modulo, per i blocchi di report
+Names as its author	Indica come autore
 Names: letter (identifying letters), n (counter), page, column and row (where the device is placed), joined with &; pad_digits(page, 2) writes page 9 as 09. Without n, a second device in the same place gets .2.	Nomi: letter (lettere identificative), n (contatore), page, column e row (dove viene posizionato il dispositivo), uniti con &; pad_digits(page, 2) scrive la pagina 9 come 09. Senza n, un secondo dispositivo nello stesso punto riceve .2.
 Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	Nomi: letter (lettere identificative), n (contatore), page, column e row (dove si trova la funzione principale), uniti con &
 Navigators	Navigatori
@@ -1862,6 +1867,7 @@ No saved workspaces yet.	Ancora nessuna area di lavoro salvata.
 No segments yet: add one, or import a CSV / Excel file.	Ancora nessun segmento: aggiungine uno o importa un file CSV / Excel.
 No segments yet: draw them in the plant layout.	Ancora nessun tratto: disegnali nel layout dell'impianto.
 No shortcut	Nessun tasto di scelta rapida
+No signature	Nessuna firma
 No single-line symbols and no power devices in the schematic.	Nessun simbolo unifilare e nessun dispositivo di potenza nello schema.
 No stations: add one or use the automatic configuration.	Nessuna stazione: aggiungine una o usa la configurazione automatica.
 No string yet: the modules are not connected.	Ancora nessuna stringa: i moduli non sono collegati.
@@ -2211,9 +2217,12 @@ Plot boundary drawn: {} m²	Confine del lotto disegnato: {} m²
 Plot boundary drawn: {} m²; outside it: {}	Confine del lotto disegnato: {} m²; fuori: {}
 Plot, {}	Lotto, {}
 Plug in card	Inserisci scheda
+Plugin	Plugin
 Plugin commands	Comandi dei plugin
 Plugin panes	Riquadri dei plugin
+Plugin {} loaded	Plugin {} caricato
 Plugins add commands, checks, reports and exports. External plugins are loaded from the folders in the environment variable {} (one subfolder with a plugin.json per plugin).	I plugin aggiungono comandi, verifiche, report ed esportazioni. I plugin esterni vengono caricati dalle cartelle della variabile di ambiente {} (una sottocartella con un plugin.json per ogni plugin).
+Plugins of an earlier session	Plugin di una sessione precedente
 Plus and minus leads from the modules to the inverter	Cavi positivo e negativo dai moduli all'inverter
 Point	Punto
 Point {}	Punto {}
@@ -2802,6 +2811,8 @@ Sign out of Cloudflare Access	Esci da Cloudflare Access
 Signed in to {} as {}	Accesso a {} eseguito come {}
 Signed out of Cloudflare Access	Disconnesso da Cloudflare Access
 Signed out of Vault	Disconnesso da Vault
+Signed with a key that nobody here confirmed: {}	Firmato con una chiave che nessuno qui ha confermato: {}
+Signed with a trusted key: {}	Firmato con una chiave attendibile: {}
 Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; signing out removes it.	Accede con Cloudflare Access nel browser web e salva l'accesso per questo utente Windows; uscire lo rimuove.
 Simulate the circuits of the project: operate the buttons and switches on the page and watch the wires, lamps and relays	Simulare i circuiti del progetto: azionare i pulsanti e gli interruttori sulla pagina e osservare i conduttori, le lampade e i relè
 Simulation control	Controllo della simulazione
@@ -3155,6 +3166,8 @@ The plugin of the simulation is switched off	Il plugin della simulazione è disa
 The plugin of this command is switched off	Il plugin di questo comando è disattivato
 The plugin of wiring is switched off	Il plugin della cablatura è disattivato
 The plugin {} is switched off	Il plugin {} è disattivato
+The plugins kept from earlier sessions could not be read. They are left as they are; plugins loaded from a file now are for this session only.	Impossibile leggere i plugin conservati dalle sessioni precedenti. Restano come sono; i plugin caricati ora da un file valgono solo per questa sessione.
+The plugins of the last session are still being read. Try again in a moment.	I plugin dell'ultima sessione sono ancora in lettura. Riprova tra un momento.
 The point's coordinates in the coordinate reference system	Le coordinate del punto nel sistema di riferimento delle coordinate
 The post; its accessories are the table beams, rails and clamps	Il palo; i suoi accessori sono le travi del tavolo, le guide e i morsetti
 The pre-planning plugin is switched off	Il plugin di preprogettazione è disattivato
@@ -3262,6 +3275,7 @@ There are several segments {}: rename one of them	Ci sono più segmenti {}: rino
 These options came along without their configurator condition, which the target does not have or does not meet: {}	Queste opzioni sono state copiate senza la loro condizione del configuratore, che la destinazione non ha o non soddisfa: {}
 These settings are edited in their panes:	Queste impostazioni si modificano nei rispettivi riquadri:
 They stay and shine with the field; otherwise the field takes their place	Restano e si accendono insieme al campo; altrimenti il campo prende il loro posto
+They stay kept and are tried again at the next start.	Restano conservati e si riprova a caricarli al prossimo avvio.
 Thickness	Spessore
 Thinner air needs more air flow	L'aria più rarefatta richiede una maggiore portata d'aria
 This format is saved when the property is saved in the property database.	Questo formato viene salvato quando la proprietà viene salvata nel database delle proprietà.
@@ -3270,6 +3284,7 @@ This installation is updated by its package manager or by hand: OpenECraft only 
 This page	Questa pagina
 This page contains schematic content which is not evaluated on non-schematic pages.	Questa pagina contiene contenuti di schema che non vengono valutati nelle pagine non di schema.
 This page in the simulated state (SVG)	Questa pagina nello stato simulato (SVG)
+This plugin is not started before you allow it. What it says about itself is not proven.	Questo plugin non viene avviato prima che tu lo consenta. Ciò che dice di sé non è dimostrato.
 This project folder looks like a copy of {}. Give it a new project ID?	Questa cartella di progetto sembra una copia di {}. Assegnarle un nuovo ID progetto?
 This project is subproject {} of {} (taken out {}). Save it and insert it into the main project when the work is done.	Questo progetto è il sottoprogetto {} di {} (estratto {}). Salvalo e inseriscilo nel progetto principale al termine del lavoro.
 This project was made before text sizes were heights of the capitals (ISO 3098): its texts now print about 11 % larger. What becomes of its text sizes?	Questo progetto è stato creato prima che le dimensioni dei testi fossero altezze delle maiuscole (ISO 3098): i suoi testi ora vengono stampati circa l'11 % più grandi. Che cosa succede alle dimensioni dei suoi testi?
@@ -3309,6 +3324,9 @@ Translate the project texts; documentation per language	Traduci i testi del prog
 Translate the values	Traduci i valori
 Translation	Traduzione
 Transmittance	Trasmittanza
+Trust and start	Considera attendibile e avvia
+Trust it only if you know who made it. It is then kept for the next sessions; another version of it asks again.	Consideralo attendibile solo se sai chi l'ha creato. Viene poi conservato per le prossime sessioni; per un'altra versione viene chiesto di nuovo.
+Trust this plugin?	Considerare attendibile questo plugin?
 Try again	Riprova
 Turn about the vertical, counter-clockwise seen from above (90 °: the fronts face to the right)	Rotazione attorno all'asse verticale, in senso antiorario visto dall'alto (90 °: i fronti sono rivolti a destra)
 Turn along a vertical conductor	Ruota lungo un conduttore verticale
@@ -3411,6 +3429,7 @@ Voltage at maximum power	Tensione alla potenza massima
 Voltage drop: {} V ({} %)	Caduta di tensione: {} V ({} %)
 Voltage: {} V AC	Tensione: {} V AC
 Voltage: {} V DC	Tensione: {} V DC
+WASM plugin (ZIP)	Plugin WASM (ZIP)
 WGS 84, written into the site of IFC exports	WGS 84, scritta nel sito delle esportazioni IFC
 Waiting for the model…	In attesa del modello…
 Waiting for the server	In attesa del server
@@ -3430,6 +3449,7 @@ Welcome to OpenECraft	Benvenuto in OpenECraft
 What is new	Novità
 What is selected in the panel layout or the 3D view on its page of the schematic: the main function of a device, the wires of a connection, the cores of a cable	Ciò che è selezionato nel layout del quadro o nella vista 3D, sulla sua pagina dello schema: la funzione principale di un dispositivo, i conduttori di una connessione, le anime di un cavo
 What is selected in the schematic is selected in the panel layout and the 3D view too, and the other way round: devices, terminals, wires and cables	Ciò che è selezionato nello schema viene selezionato anche nel layout del quadro e nella vista 3D, e viceversa: dispositivi, morsetti, conduttori e cavi
+What it may do	Che cosa può fare
 What its devices are for (IEC 81346-2): gives them the letters of the project's scheme and lets the check compare their tags	A cosa servono i suoi dispositivi (IEC 81346-2): assegna loro le lettere dello schema del progetto e consente alla verifica di confrontarne le sigle
 What should be checked or changed?	Cosa deve essere verificato o modificato?
 What the copy holds	Cosa contiene la copia
@@ -3783,6 +3803,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} is in the schematic: cable {} from {}	{} è nello schema: cavo {} da {}
 {} is kept in the browser and saved with every change.	{} è conservato nel browser e salvato a ogni modifica.
 {} is neither in the parts database nor on the parts server	{} non è né nel database articoli né sul server articoli
+{} is no plugin that can be loaded.	{} non è un plugin che si può caricare.
 {} is not a project file: drop a project file (.oec, .oecz) to open it, a folder opens with File › Open	{} non è un file di progetto: rilasciare un file di progetto (.oec, .oecz) per aprirlo; una cartella si apre con File › Apri
 {} is not a project kept in the browser	{} non è un progetto conservato nel browser
 {} is not a project: drop a project file or folder to open it	{} non è un progetto: rilasciare un file o una cartella di progetto per aprirlo

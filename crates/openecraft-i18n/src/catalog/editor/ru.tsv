@@ -64,6 +64,7 @@
 ? = not in the schematic yet	? = пока нет на схеме
 A DXF or DWG drawing as graphics on the open page, at the scale you choose	Чертёж DXF или DWG как графика на открытой странице, в выбранном масштабе
 A DXF or DWG of another trade under the drawing: linked to its file, kept as an embedded copy, placed by its origin	Файл DXF или DWG другой специальности под чертежом: связан со своим файлом, хранится как встроенная копия, размещается по своему началу координат
+A WASM plugin runs without access to files and the network. It is loaded from a ZIP file with its plugin.json and its module, and is kept for the next sessions.	Плагин WASM работает без доступа к файлам и сети. Он загружается из ZIP-файла со своим plugin.json и модулем и сохраняется для следующих сеансов.
 A board designed in KiCad as a device box with a connection point for every pin of its connectors, from its netlist	Плата, разработанная в KiCad, как блок устройства с точкой подключения для каждого контакта её разъёмов, по её списку цепей
 A box that shades the light and reflects it	Короб, который затеняет свет и отражает его
 A bug report takes along what the import knows about the file; the file itself is not sent.	Сообщение об ошибке содержит то, что импорт знает о файле; сам файл не отправляется.
@@ -867,6 +868,7 @@ Distributed neutral	Распределённая нейтраль
 Diversity factor	Коэффициент одновременности
 Divider	Перегородка
 Do not look for updates	Не искать обновления
+Do not trust	Не доверять
 Do the gesture…	Выполните жест…
 Dock	Закрепить
 Dock pane	Закрепить панель
@@ -1457,6 +1459,7 @@ Keeps the page where it is: cross references and jumps from the navigators open 
 Kept changes	Сохранённые изменения
 Kept in the settings file of the user and used by every project.	Хранится в файле настроек пользователя и используется всеми проектами.
 Kept in the settings file of the user. A project may set its own number of undo steps; the name and the recent projects are settings of this computer.	Хранятся в файле настроек пользователя. Проект может задать собственное число шагов отмены; имя и последние проекты являются настройками этого компьютера.
+Kept plugins that do not load	Сохранённые плагины, которые не загружаются
 Key tips of the ribbon	Клавиши доступа ленты
 Key: {}	Ключ: {}
 Keyboard cursor	Клавиатурный курсор
@@ -1551,6 +1554,7 @@ List for	Список для
 List projects	Список проектов
 Listening on {}	Прослушивание {}
 Live	Под напряжением
+Load WASM plugin…	Загрузить плагин WASM…
 Load losses	Потери короткого замыкания
 Load models	Загрузить модели
 Load preset	Загрузить шаблон
@@ -1721,6 +1725,7 @@ Name the inspector in the report data first.	Сначала укажите пр�
 Name, parameters, formulas and page conditions of the project as a template	Имя, параметры, формулы и условия листов проекта как шаблона
 Name; Data Type; Logical Address; Comment – for PLC programming tools	Имя; тип данных; логический адрес; комментарий – для средств программирования ПЛК
 Named copy of this form, for report blocks	Именованная копия этой формы для блоков отчётов
+Names as its author	Указывает автором
 Names: letter (identifying letters), n (counter), page, column and row (where the device is placed), joined with &; pad_digits(page, 2) writes page 9 as 09. Without n, a second device in the same place gets .2.	Имена: letter (буквенный код), n (счётчик), page, column и row (место размещения устройства), соединённые знаком &; pad_digits(page, 2) записывает страницу 9 как 09. Без n второе устройство в том же месте получает .2.
 Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	Имена: letter (буквенный код), n (счётчик), page, column и row (место главной функции), соединённые знаком &
 Navigators	Навигаторы
@@ -1861,6 +1866,7 @@ No saved workspaces yet.	Сохранённых рабочих простран�
 No segments yet: add one, or import a CSV / Excel file.	Сегментов пока нет: добавьте сегмент или импортируйте файл CSV / Excel.
 No segments yet: draw them in the plant layout.	Участков пока нет: нарисуйте их на плане установки.
 No shortcut	Нет сочетания клавиш
+No signature	Без подписи
 No single-line symbols and no power devices in the schematic.	Нет однолинейных символов и силовых устройств на схеме.
 No stations: add one or use the automatic configuration.	Станций нет: добавьте станцию или используйте автоматическую конфигурацию.
 No string yet: the modules are not connected.	Строк ещё нет: модули не соединены.
@@ -2210,9 +2216,12 @@ Plot boundary drawn: {} m²	Граница участка нарисована: 
 Plot boundary drawn: {} m²; outside it: {}	Граница участка нарисована: {} м²; за ней: {}
 Plot, {}	Участок, {}
 Plug in card	Установить плату
+Plugin	Плагин
 Plugin commands	Команды плагинов
 Plugin panes	Панели плагинов
+Plugin {} loaded	Плагин {} загружен
 Plugins add commands, checks, reports and exports. External plugins are loaded from the folders in the environment variable {} (one subfolder with a plugin.json per plugin).	Плагины добавляют команды, проверки, отчёты и экспорты. Внешние плагины загружаются из папок, указанных в переменной среды {} (по одной вложенной папке с plugin.json на плагин).
+Plugins of an earlier session	Плагины более раннего сеанса
 Plus and minus leads from the modules to the inverter	Плюсовой и минусовой кабели от модулей к инвертору
 Point	Точка
 Point {}	Точка {}
@@ -2801,6 +2810,8 @@ Sign out of Cloudflare Access	Выйти из Cloudflare Access
 Signed in to {} as {}	Вход в {} выполнен как {}
 Signed out of Cloudflare Access	Выполнен выход из Cloudflare Access
 Signed out of Vault	Выход из Vault выполнен
+Signed with a key that nobody here confirmed: {}	Подписано ключом, который здесь никто не подтвердил: {}
+Signed with a trusted key: {}	Подписано доверенным ключом: {}
 Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; signing out removes it.	Выполняет вход через Cloudflare Access в браузере и сохраняет вход для этого пользователя Windows; выход удаляет его.
 Simulate the circuits of the project: operate the buttons and switches on the page and watch the wires, lamps and relays	Симулировать цепи проекта: приводить в действие кнопки и выключатели на листе и наблюдать за проводами, лампами и реле
 Simulation control	Управление симуляцией
@@ -3154,6 +3165,8 @@ The plugin of the simulation is switched off	Плагин симуляции о�
 The plugin of this command is switched off	Плагин этой команды отключён
 The plugin of wiring is switched off	Плагин монтажа проводов отключён
 The plugin {} is switched off	Плагин «{}» отключён
+The plugins kept from earlier sessions could not be read. They are left as they are; plugins loaded from a file now are for this session only.	Не удалось прочитать плагины, сохранённые из прежних сеансов. Они остаются как есть; плагины, загруженные сейчас из файла, действуют только в этом сеансе.
+The plugins of the last session are still being read. Try again in a moment.	Плагины последнего сеанса ещё считываются. Повторите попытку чуть позже.
 The point's coordinates in the coordinate reference system	Координаты точки в системе координат
 The post; its accessories are the table beams, rails and clamps	Стойка; её принадлежности — балки стола, рейки и зажимы
 The pre-planning plugin is switched off	Плагин предварительного планирования отключён
@@ -3261,6 +3274,7 @@ There are several segments {}: rename one of them	Есть несколько с
 These options came along without their configurator condition, which the target does not have or does not meet: {}	Эти опции скопированы без условия конфигуратора, которого в цели нет или которое там не выполняется: {}
 These settings are edited in their panes:	Эти настройки изменяются в их панелях:
 They stay and shine with the field; otherwise the field takes their place	Они остаются и светят вместе с полем; иначе поле занимает их место
+They stay kept and are tried again at the next start.	Они остаются сохранёнными, и при следующем запуске попытка повторится.
 Thickness	Толщина
 Thinner air needs more air flow	Разреженный воздух требует большего расхода воздуха
 This format is saved when the property is saved in the property database.	Этот формат сохраняется, когда свойство сохраняется в базе данных свойств.
@@ -3269,6 +3283,7 @@ This installation is updated by its package manager or by hand: OpenECraft only 
 This page	Этот лист
 This page contains schematic content which is not evaluated on non-schematic pages.	Этот лист содержит элементы схемы, которые не обрабатываются на листах, не являющихся схемами.
 This page in the simulated state (SVG)	Этот лист с состоянием симуляции (SVG)
+This plugin is not started before you allow it. What it says about itself is not proven.	Этот плагин не запускается, пока вы не разрешите. То, что он сообщает о себе, не подтверждено.
 This project folder looks like a copy of {}. Give it a new project ID?	Эта папка проекта похожа на копию {}. Присвоить ей новый ID проекта?
 This project is subproject {} of {} (taken out {}). Save it and insert it into the main project when the work is done.	Этот проект – подпроект {} проекта {} (вынесен {}). Сохраните его и после завершения работы вставьте в основной проект.
 This project was made before text sizes were heights of the capitals (ISO 3098): its texts now print about 11 % larger. What becomes of its text sizes?	Этот проект создан до того, как размеры текстов стали высотами прописных букв (ISO 3098): его тексты теперь печатаются примерно на 11 % крупнее. Что сделать с размерами его текстов?
@@ -3308,6 +3323,9 @@ Translate the project texts; documentation per language	Перевод текс�
 Translate the values	Переводить значения
 Translation	Перевод
 Transmittance	Коэффициент пропускания
+Trust and start	Доверять и запустить
+Trust it only if you know who made it. It is then kept for the next sessions; another version of it asks again.	Доверяйте ему, только если знаете, кто его создал. Тогда он сохраняется для следующих сеансов; для другой версии вопрос будет задан снова.
+Trust this plugin?	Доверять этому плагину?
 Try again	Повторить
 Turn about the vertical, counter-clockwise seen from above (90 °: the fronts face to the right)	Поворот вокруг вертикальной оси, против часовой стрелки при виде сверху (90 °: лицевые стороны обращены вправо)
 Turn along a vertical conductor	Повернуть вдоль вертикального проводника
@@ -3410,6 +3428,7 @@ Voltage at maximum power	Напряжение при максимальной м
 Voltage drop: {} V ({} %)	Падение напряжения: {} V ({} %)
 Voltage: {} V AC	Напряжение: {} V AC
 Voltage: {} V DC	Напряжение: {} V DC
+WASM plugin (ZIP)	Плагин WASM (ZIP)
 WGS 84, written into the site of IFC exports	WGS 84, записывается в участок при экспорте IFC
 Waiting for the model…	Ожидание модели…
 Waiting for the server	Ожидание сервера
@@ -3429,6 +3448,7 @@ Welcome to OpenECraft	Добро пожаловать в OpenECraft
 What is new	Что нового
 What is selected in the panel layout or the 3D view on its page of the schematic: the main function of a device, the wires of a connection, the cores of a cable	Выбранное в компоновке шкафа или в 3D-виде на его странице схемы: главная функция устройства, провода соединения, жилы кабеля
 What is selected in the schematic is selected in the panel layout and the 3D view too, and the other way round: devices, terminals, wires and cables	Выбранное на схеме выбирается и в компоновке шкафа и в 3D-виде, и наоборот: устройства, клеммы, провода и кабели
+What it may do	Что ему разрешено
 What its devices are for (IEC 81346-2): gives them the letters of the project's scheme and lets the check compare their tags	Для чего служат его устройства (IEC 81346-2): даёт им буквы схемы проекта и позволяет проверке сравнивать их обозначения
 What should be checked or changed?	Что нужно проверить или изменить?
 What the copy holds	Что содержит копия
@@ -3782,6 +3802,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} is in the schematic: cable {} from {}	{} на схеме: кабель {} от {}
 {} is kept in the browser and saved with every change.	{} хранится в браузере и сохраняется при каждом изменении.
 {} is neither in the parts database nor on the parts server	{} нет ни в базе данных изделий, ни на сервере изделий
+{} is no plugin that can be loaded.	{} не является плагином, который можно загрузить.
 {} is not a project file: drop a project file (.oec, .oecz) to open it, a folder opens with File › Open	{} не является файлом проекта: перетащите файл проекта (.oec, .oecz), чтобы открыть его; папка открывается через Файл › Открыть
 {} is not a project kept in the browser	{} – не проект, хранящийся в браузере
 {} is not a project: drop a project file or folder to open it	{} не является проектом: перетащите файл или папку проекта, чтобы открыть его

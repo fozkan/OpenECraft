@@ -64,6 +64,7 @@
 ? = not in the schematic yet	? = inte i schemat ännu
 A DXF or DWG drawing as graphics on the open page, at the scale you choose	En DXF- eller DWG-ritning som grafik på den öppna sidan, i vald skala
 A DXF or DWG of another trade under the drawing: linked to its file, kept as an embedded copy, placed by its origin	En DXF eller DWG från en annan disciplin under ritningen: länkad till sin fil, sparad som en inbäddad kopia, placerad efter sitt ursprung
+A WASM plugin runs without access to files and the network. It is loaded from a ZIP file with its plugin.json and its module, and is kept for the next sessions.	Ett WASM-plugin körs utan åtkomst till filer och nätverket. Det läses in från en ZIP-fil med sin plugin.json och sin modul och behålls till nästa sessioner.
 A board designed in KiCad as a device box with a connection point for every pin of its connectors, from its netlist	Ett kretskort konstruerat i KiCad som apparatbox med en anslutningspunkt för varje stift i dess kontaktdon, utifrån dess nätlista
 A box that shades the light and reflects it	En låda som skuggar ljuset och reflekterar det
 A bug report takes along what the import knows about the file; the file itself is not sent.	En felrapport tar med det som importen vet om filen; själva filen skickas inte.
@@ -868,6 +869,7 @@ Distributed neutral	Distribuerad neutralledare
 Diversity factor	Sammanlagringsfaktor
 Divider	Skiljevägg
 Do not look for updates	Sök inte efter uppdateringar
+Do not trust	Lita inte på
 Do the gesture…	Gör gesten…
 Dock	Docka
 Dock pane	Docka panel
@@ -1458,6 +1460,7 @@ Keeps the page where it is: cross references and jumps from the navigators open 
 Kept changes	Sparade ändringar
 Kept in the settings file of the user and used by every project.	Sparas i användarens inställningsfil och används av varje projekt.
 Kept in the settings file of the user. A project may set its own number of undo steps; the name and the recent projects are settings of this computer.	Sparas i användarens inställningsfil. Ett projekt kan ange ett eget antal ångra-steg; namnet och de senaste projekten är inställningar för den här datorn.
+Kept plugins that do not load	Behållna plugins som inte kan läsas in
 Key tips of the ribbon	Menyfliksområdets snabbtangenter
 Key: {}	Nyckel: {}
 Keyboard cursor	Tangentbordsmarkör
@@ -1552,6 +1555,7 @@ List for	Lista för
 List projects	Lista projekt
 Listening on {}	Lyssnar på {}
 Live	Spänningsförande
+Load WASM plugin…	Läs in WASM-plugin…
 Load losses	Belastningsförluster
 Load models	Läs in modeller
 Load preset	Läs in förinställning
@@ -1722,6 +1726,7 @@ Name the inspector in the report data first.	Ange först kontrollanten i rapport
 Name, parameters, formulas and page conditions of the project as a template	Projektets namn, parametrar, formler och sidvillkor som mall
 Name; Data Type; Logical Address; Comment – for PLC programming tools	Namn; datatyp; logisk adress; kommentar – för PLC-programmeringsverktyg
 Named copy of this form, for report blocks	Namngiven kopia av det här formuläret, för rapportblock
+Names as its author	Anger som sin upphovsman
 Names: letter (identifying letters), n (counter), page, column and row (where the device is placed), joined with &; pad_digits(page, 2) writes page 9 as 09. Without n, a second device in the same place gets .2.	Namn: letter (identifieringsbokstäver), n (räknare), page, column och row (där enheten placeras), sammanfogade med &; pad_digits(page, 2) skriver sida 9 som 09. Utan n får en andra enhet på samma plats .2.
 Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	Namn: letter (identifieringsbokstäver), n (räknare), page, column och row (där huvudfunktionen står), sammanfogade med &
 Navigators	Navigatorer
@@ -1862,6 +1867,7 @@ No saved workspaces yet.	Inga sparade arbetsytor ännu.
 No segments yet: add one, or import a CSV / Excel file.	Inga segment ännu: lägg till ett eller importera en CSV- / Excel-fil.
 No segments yet: draw them in the plant layout.	Inga avsnitt ännu: rita dem i anläggningslayouten.
 No shortcut	Inget kortkommando
+No signature	Ingen signatur
 No single-line symbols and no power devices in the schematic.	Inga enlinjesymboler och inga kraftapparater i kretsschemat.
 No stations: add one or use the automatic configuration.	Inga stationer: lägg till en eller använd den automatiska konfigurationen.
 No string yet: the modules are not connected.	Ingen sträng ännu: modulerna är inte anslutna.
@@ -2211,9 +2217,12 @@ Plot boundary drawn: {} m²	Tomtgräns ritad: {} m²
 Plot boundary drawn: {} m²; outside it: {}	Tomtgräns ritad: {} m²; utanför: {}
 Plot, {}	Tomt, {}
 Plug in card	Sätt i kort
+Plugin	Plugin
 Plugin commands	Plugin-kommandon
 Plugin panes	Plugin-paneler
+Plugin {} loaded	Plugin {} har lästs in
 Plugins add commands, checks, reports and exports. External plugins are loaded from the folders in the environment variable {} (one subfolder with a plugin.json per plugin).	Plugins lägger till kommandon, kontroller, rapporter och exporter. Externa plugins läses in från mapparna i miljövariabeln {} (en undermapp med en plugin.json per plugin).
+Plugins of an earlier session	Plugins från en tidigare session
 Plus and minus leads from the modules to the inverter	Plus- och minusledare från modulerna till växelriktaren
 Point	Punkt
 Point {}	Punkt {}
@@ -2802,6 +2811,8 @@ Sign out of Cloudflare Access	Logga ut från Cloudflare Access
 Signed in to {} as {}	Inloggad på {} som {}
 Signed out of Cloudflare Access	Utloggad från Cloudflare Access
 Signed out of Vault	Utloggad från Vault
+Signed with a key that nobody here confirmed: {}	Signerat med en nyckel som ingen här har bekräftat: {}
+Signed with a trusted key: {}	Signerat med en betrodd nyckel: {}
 Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; signing out removes it.	Loggar in med Cloudflare Access i webbläsaren och sparar inloggningen för den här Windows-användaren; utloggning tar bort den.
 Simulate the circuits of the project: operate the buttons and switches on the page and watch the wires, lamps and relays	Simulera projektets kretsar: manövrera tryckknapparna och brytarna på sidan och följ ledningarna, lamporna och reläerna
 Simulation control	Simuleringsstyrning
@@ -3155,6 +3166,8 @@ The plugin of the simulation is switched off	Simuleringens plugin är avstängt
 The plugin of this command is switched off	Tillägget för det här kommandot är avstängt
 The plugin of wiring is switched off	Inkopplingens plugin är avstängt
 The plugin {} is switched off	Tillägget {} är avstängt
+The plugins kept from earlier sessions could not be read. They are left as they are; plugins loaded from a file now are for this session only.	De plugins som behållits från tidigare sessioner kunde inte läsas. De lämnas som de är; plugins som läses in från en fil nu gäller bara för den här sessionen.
+The plugins of the last session are still being read. Try again in a moment.	Plugins från senaste sessionen läses fortfarande. Försök igen om en stund.
 The point's coordinates in the coordinate reference system	Punktens koordinater i referenssystemet
 The post; its accessories are the table beams, rails and clamps	Stolpen; dess tillbehör är bordsbalkar, skenor och klämmor
 The pre-planning plugin is switched off	Förplaneringspluginet är avstängt
@@ -3262,6 +3275,7 @@ There are several segments {}: rename one of them	Det finns flera segment {}: by
 These options came along without their configurator condition, which the target does not have or does not meet: {}	Dessa alternativ kom med utan sitt konfiguratorvillkor, som målet inte har eller inte uppfyller: {}
 These settings are edited in their panes:	Dessa inställningar redigeras i sina paneler:
 They stay and shine with the field; otherwise the field takes their place	De finns kvar och lyser med fältet; annars tar fältet deras plats
+They stay kept and are tried again at the next start.	De behålls och ett nytt försök görs vid nästa start.
 Thickness	Tjocklek
 Thinner air needs more air flow	Tunnare luft kräver större luftflöde
 This format is saved when the property is saved in the property database.	Det här formatet sparas när egenskapen sparas i egenskapsdatabasen.
@@ -3270,6 +3284,7 @@ This installation is updated by its package manager or by hand: OpenECraft only 
 This page	Den här sidan
 This page contains schematic content which is not evaluated on non-schematic pages.	Den här sidan innehåller schemainnehåll som inte utvärderas på sidor som inte är schemasidor.
 This page in the simulated state (SVG)	Den här sidan i simulerat tillstånd (SVG)
+This plugin is not started before you allow it. What it says about itself is not proven.	Detta plugin startas inte förrän du tillåter det. Det som det säger om sig självt är inte bevisat.
 This project folder looks like a copy of {}. Give it a new project ID?	Den här projektmappen ser ut som en kopia av {}. Ge den ett nytt projekt-ID?
 This project is subproject {} of {} (taken out {}). Save it and insert it into the main project when the work is done.	Det här projektet är delprojekt {} av {} (utlyft {}). Spara det och infoga det i huvudprojektet när arbetet är klart.
 This project was made before text sizes were heights of the capitals (ISO 3098): its texts now print about 11 % larger. What becomes of its text sizes?	Det här projektet gjordes innan textstorlekar var versalhöjder (ISO 3098): dess texter skrivs nu ut cirka 11 % större. Vad ska hända med dess textstorlekar?
@@ -3309,6 +3324,9 @@ Translate the project texts; documentation per language	Översätt projekttexter
 Translate the values	Översätt värdena
 Translation	Översättning
 Transmittance	Transmittans
+Trust and start	Lita på och starta
+Trust it only if you know who made it. It is then kept for the next sessions; another version of it asks again.	Lita bara på det om du vet vem som har gjort det. Det behålls sedan till nästa sessioner; för en annan version ställs frågan igen.
+Trust this plugin?	Lita på detta plugin?
 Try again	Försök igen
 Turn about the vertical, counter-clockwise seen from above (90 °: the fronts face to the right)	Vridning kring lodlinjen, moturs sett ovanifrån (90 °: fronterna pekar åt höger)
 Turn along a vertical conductor	Vrid längs en lodrät ledare
@@ -3411,6 +3429,7 @@ Voltage at maximum power	Spänning vid maximal effekt
 Voltage drop: {} V ({} %)	Spänningsfall: {} V ({} %)
 Voltage: {} V AC	Spänning: {} V AC
 Voltage: {} V DC	Spänning: {} V DC
+WASM plugin (ZIP)	WASM-plugin (ZIP)
 WGS 84, written into the site of IFC exports	WGS 84, skrivs in i tomten vid IFC-export
 Waiting for the model…	Väntar på modellen…
 Waiting for the server	Väntar på servern
@@ -3430,6 +3449,7 @@ Welcome to OpenECraft	Välkommen till OpenECraft
 What is new	Nyheter
 What is selected in the panel layout or the 3D view on its page of the schematic: the main function of a device, the wires of a connection, the cores of a cable	Det som är markerat i skåplayouten eller 3D-vyn, på dess sida i schemat: en apparats huvudfunktion, en förbindelses ledningar, en kabels ledare
 What is selected in the schematic is selected in the panel layout and the 3D view too, and the other way round: devices, terminals, wires and cables	Det som är markerat i schemat markeras också i skåplayouten och 3D-vyn, och tvärtom: apparater, plintar, ledningar och kablar
+What it may do	Vad det får göra
 What its devices are for (IEC 81346-2): gives them the letters of the project's scheme and lets the check compare their tags	Vad dess apparater är till för (IEC 81346-2): ger dem bokstäverna i projektets schema och låter kontrollen jämföra deras beteckningar
 What should be checked or changed?	Vad ska kontrolleras eller ändras?
 What the copy holds	Vad kopian innehåller
@@ -3783,6 +3803,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} is in the schematic: cable {} from {}	{} finns i schemat: kabel {} från {}
 {} is kept in the browser and saved with every change.	{} finns i webbläsaren och sparas vid varje ändring.
 {} is neither in the parts database nor on the parts server	{} finns varken i artikeldatabasen eller på artikelservern
+{} is no plugin that can be loaded.	{} är inget plugin som kan läsas in.
 {} is not a project file: drop a project file (.oec, .oecz) to open it, a folder opens with File › Open	{} är inte en projektfil: släpp en projektfil (.oec, .oecz) för att öppna den; en mapp öppnas med Arkiv › Öppna
 {} is not a project kept in the browser	{} är inget projekt som sparas i webbläsaren
 {} is not a project: drop a project file or folder to open it	{} är inte ett projekt: släpp en projektfil eller projektmapp för att öppna den

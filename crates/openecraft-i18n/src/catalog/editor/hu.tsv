@@ -64,6 +64,7 @@
 ? = not in the schematic yet	? = még nincs a kapcsolási rajzon
 A DXF or DWG drawing as graphics on the open page, at the scale you choose	DXF- vagy DWG-rajz grafikaként a megnyitott oldalon, a választott méretarányban
 A DXF or DWG of another trade under the drawing: linked to its file, kept as an embedded copy, placed by its origin	Más szakág DXF- vagy DWG-fájlja a rajz alatt: a fájljához kapcsolva, beágyazott másolatként tárolva, az eredeténél fogva elhelyezve
+A WASM plugin runs without access to files and the network. It is loaded from a ZIP file with its plugin.json and its module, and is kept for the next sessions.	A WASM-bővítmény a fájlokhoz és a hálózathoz való hozzáférés nélkül fut. Egy ZIP-fájlból töltődik be, amelyben a plugin.json és a modulja van, és a következő munkamenetekre is megmarad.
 A board designed in KiCad as a device box with a connection point for every pin of its connectors, from its netlist	KiCadben tervezett NYÁK eszközdobozként, csatlakozóinak minden érintkezőjéhez egy csatlakozási ponttal, a hálózati listája alapján
 A box that shades the light and reflects it	Egy doboz, amely árnyékolja és visszaveri a fényt
 A bug report takes along what the import knows about the file; the file itself is not sent.	A hibajelentés tartalmazza, amit az importálás a fájlról tud; maga a fájl nem kerül elküldésre.
@@ -869,6 +870,7 @@ Distributed neutral	Kivezetett nullavezető
 Diversity factor	Egyidejűségi tényező
 Divider	Elválasztó
 Do not look for updates	Ne keressen frissítéseket
+Do not trust	Nem bízom benne
 Do the gesture…	Végezze el a kézmozdulatot…
 Dock	Rögzítés
 Dock pane	Panel rögzítése
@@ -1461,6 +1463,7 @@ Keeps the page where it is: cross references and jumps from the navigators open 
 Kept changes	Megőrzött módosítások
 Kept in the settings file of the user and used by every project.	A felhasználó beállításfájljában tárolva, minden projekt használja.
 Kept in the settings file of the user. A project may set its own number of undo steps; the name and the recent projects are settings of this computer.	A felhasználó beállításfájljában tárolva. Egy projekt saját visszavonási lépésszámot adhat meg; a név és a legutóbbi projektek ennek a számítógépnek a beállításai.
+Kept plugins that do not load	Megőrzött bővítmények, amelyek nem tölthetők be
 Key tips of the ribbon	A menüszalag gyorsbillentyűi
 Key: {}	Kulcs: {}
 Keyboard cursor	Billentyűzetkurzor
@@ -1555,6 +1558,7 @@ List for	Lista ehhez:
 List projects	Projektek listázása
 Listening on {}	Figyel: {}
 Live	Feszültség alatt
+Load WASM plugin…	WASM-bővítmény betöltése…
 Load losses	Rövidzárási veszteségek
 Load models	Modellek betöltése
 Load preset	Előbeállítás betöltése
@@ -1725,6 +1729,7 @@ Name the inspector in the report data first.	Először adja meg az ellenőrt a j
 Name, parameters, formulas and page conditions of the project as a template	A projekt neve, paraméterei, képletei és oldalfeltételei sablonként
 Name; Data Type; Logical Address; Comment – for PLC programming tools	Név; Adattípus; Logikai cím; Megjegyzés – PLC-programozó eszközökhöz
 Named copy of this form, for report blocks	Az űrlap elnevezett másolata kimutatásblokkokhoz
+Names as its author	Szerzőjeként megadva
 Names: letter (identifying letters), n (counter), page, column and row (where the device is placed), joined with &; pad_digits(page, 2) writes page 9 as 09. Without n, a second device in the same place gets .2.	Nevek: letter (azonosító betűk), n (számláló), page, column és row (ahová az eszköz kerül), & jellel összefűzve; pad_digits(page, 2) a 9. oldalt 09-ként írja. n nélkül egy második eszköz ugyanazon a helyen .2-t kap.
 Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	Nevek: letter (azonosító betűk), n (számláló), page, column és row (a fő funkció helye), & jellel összefűzve
 Navigators	Navigátorok
@@ -1866,6 +1871,7 @@ No saved workspaces yet.	Még nincsenek mentett munkaterületek.
 No segments yet: add one, or import a CSV / Excel file.	Még nincsenek szegmensek: adjon hozzá egyet, vagy importáljon egy CSV- / Excel-fájlt.
 No segments yet: draw them in the plant layout.	Még nincsenek szakaszok: rajzolja meg őket a létesítmény-elrendezésben.
 No shortcut	Nincs billentyűparancs
+No signature	Nincs aláírás
 No single-line symbols and no power devices in the schematic.	Nincsenek egyvonalas szimbólumok és erősáramú készülékek a kapcsolási rajzon.
 No stations: add one or use the automatic configuration.	Nincsenek állomások: adjon hozzá egyet, vagy használja az automatikus konfigurációt.
 No string yet: the modules are not connected.	Még nincs string: a modulok nincsenek bekötve.
@@ -2216,9 +2222,12 @@ Plot boundary drawn: {} m²	Telekhatár megrajzolva: {} m²
 Plot boundary drawn: {} m²; outside it: {}	Telekhatár megrajzolva: {} m²; kívül: {}
 Plot, {}	Telek, {}
 Plug in card	Kártya behelyezése
+Plugin	Bővítmény
 Plugin commands	Bővítményparancsok
 Plugin panes	Bővítménypanelek
+Plugin {} loaded	{} bővítmény betöltve
 Plugins add commands, checks, reports and exports. External plugins are loaded from the folders in the environment variable {} (one subfolder with a plugin.json per plugin).	A bővítmények parancsokat, ellenőrzéseket, kimutatásokat és exportokat adnak hozzá. A külső bővítmények betöltése a(z) {} környezeti változóban megadott mappákból történik (bővítményenként egy almappa egy plugin.json fájllal).
+Plugins of an earlier session	Egy korábbi munkamenet bővítményei
 Plus and minus leads from the modules to the inverter	Plusz és mínusz vezeték a moduloktól az inverterig
 Point	Pont
 Point {}	{}. pont
@@ -2807,6 +2816,8 @@ Sign out of Cloudflare Access	Kijelentkezés a Cloudflare Accessből
 Signed in to {} as {}	Bejelentkezve ide: {}, felhasználó: {}
 Signed out of Cloudflare Access	Kijelentkezve a Cloudflare Accessből
 Signed out of Vault	Kijelentkezve a Vaultból
+Signed with a key that nobody here confirmed: {}	Olyan kulccsal aláírva, amelyet itt senki sem erősített meg: {}
+Signed with a trusted key: {}	Megbízható kulccsal aláírva: {}
 Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; signing out removes it.	Bejelentkezik a Cloudflare Accessszel a webböngészőben, és menti a bejelentkezést ehhez a Windows-felhasználóhoz; a kijelentkezés törli.
 Simulate the circuits of the project: operate the buttons and switches on the page and watch the wires, lamps and relays	A projekt áramköreinek szimulálása: az oldalon lévő nyomógombok és kapcsolók működtetése, a vezetékek, jelzőlámpák és relék megfigyelése
 Simulation control	Szimulációvezérlés
@@ -3160,6 +3171,8 @@ The plugin of the simulation is switched off	A szimuláció bővítménye ki van
 The plugin of this command is switched off	A parancs bővítménye ki van kapcsolva
 The plugin of wiring is switched off	A huzalozás bővítménye ki van kapcsolva
 The plugin {} is switched off	A(z) {} bővítmény ki van kapcsolva
+The plugins kept from earlier sessions could not be read. They are left as they are; plugins loaded from a file now are for this session only.	A korábbi munkamenetekből megőrzött bővítmények nem olvashatók. Változatlanul maradnak; a most fájlból betöltött bővítmények csak erre a munkamenetre szólnak.
+The plugins of the last session are still being read. Try again in a moment.	Az utolsó munkamenet bővítményeinek olvasása még tart. Próbálja újra egy pillanat múlva.
 The point's coordinates in the coordinate reference system	A pont koordinátái a koordináta-rendszerben
 The post; its accessories are the table beams, rails and clamps	Az oszlop; tartozékai az asztalgerendák, a sínek és a szorítók
 The pre-planning plugin is switched off	Az előtervezési bővítmény ki van kapcsolva
@@ -3267,6 +3280,7 @@ There are several segments {}: rename one of them	Több {} szegmens van: nevezze
 These options came along without their configurator condition, which the target does not have or does not meet: {}	Ezek a beállítások a konfigurátorfeltételük nélkül kerültek át, mert a cél nem rendelkezik vele, vagy nem teljesíti: {}
 These settings are edited in their panes:	Ezek a beállítások a saját paneljükön szerkeszthetők:
 They stay and shine with the field; otherwise the field takes their place	Megmaradnak, és a mezővel együtt világítanak; különben a mező az ő helyükre lép
+They stay kept and are tried again at the next start.	Megmaradnak, és a következő indításkor a program újra megpróbálja betölteni őket.
 Thickness	Vastagság
 Thinner air needs more air flow	A ritkább levegőhöz nagyobb légáram szükséges
 This format is saved when the property is saved in the property database.	Ez a formátum akkor kerül mentésre, amikor a tulajdonságot a tulajdonság-adatbázisban menti.
@@ -3275,6 +3289,7 @@ This installation is updated by its package manager or by hand: OpenECraft only 
 This page	Ez az oldal
 This page contains schematic content which is not evaluated on non-schematic pages.	Az oldal kapcsolásirajz-tartalmat tartalmaz, amely nem kapcsolási rajz típusú oldalakon nem kerül kiértékelésre.
 This page in the simulated state (SVG)	Ez az oldal szimulált állapotban (SVG)
+This plugin is not started before you allow it. What it says about itself is not proven.	Ez a bővítmény nem indul el, amíg Ön nem engedélyezi. Amit magáról állít, nem bizonyított.
 This project folder looks like a copy of {}. Give it a new project ID?	Ez a projektmappa a következő másolatának tűnik: {}. Kapjon új projektazonosítót?
 This project is subproject {} of {} (taken out {}). Save it and insert it into the main project when the work is done.	Ez a projekt a(z) {} alprojekt, szülőprojekt: {} (kiemelve: {}). Mentse, és a munka végeztével illessze be a főprojektbe.
 This project was made before text sizes were heights of the capitals (ISO 3098): its texts now print about 11 % larger. What becomes of its text sizes?	Ez a projekt azelőtt készült, hogy a szövegméretek a nagybetűk magasságai lettek volna (ISO 3098): szövegei most kb. 11 %-kal nagyobban nyomtatódnak. Mi legyen a szövegméreteivel?
@@ -3314,6 +3329,9 @@ Translate the project texts; documentation per language	A projektszövegek ford�
 Translate the values	Értékek fordítása
 Translation	Fordítás
 Transmittance	Áteresztési tényező
+Trust and start	Megbízom benne, indítás
+Trust it only if you know who made it. It is then kept for the next sessions; another version of it asks again.	Csak akkor bízzon meg benne, ha tudja, ki készítette. Ezután a következő munkamenetekre is megmarad; egy másik verziónál a program újra kérdez.
+Trust this plugin?	Megbízik ebben a bővítményben?
 Try again	Újra
 Turn about the vertical, counter-clockwise seen from above (90 °: the fronts face to the right)	Elforgatás a függőleges tengely körül, felülről nézve az óramutató járásával ellentétesen (90 °: az előlapok jobbra néznek)
 Turn along a vertical conductor	Elforgatás a függőleges vezető mentén
@@ -3416,6 +3434,7 @@ Voltage at maximum power	Feszültség maximális teljesítménynél
 Voltage drop: {} V ({} %)	Feszültségesés: {} V ({} %)
 Voltage: {} V AC	Feszültség: {} V AC
 Voltage: {} V DC	Feszültség: {} V DC
+WASM plugin (ZIP)	WASM-bővítmény (ZIP)
 WGS 84, written into the site of IFC exports	WGS 84, az IFC-exportok telkébe kerül
 Waiting for the model…	Várakozás a modellre…
 Waiting for the server	Várakozás a szerverre
@@ -3435,6 +3454,7 @@ Welcome to OpenECraft	Üdvözli az OpenECraft
 What is new	Újdonságok
 What is selected in the panel layout or the 3D view on its page of the schematic: the main function of a device, the wires of a connection, the cores of a cable	Ami a szekrényelrendezésben vagy a 3D nézetben ki van jelölve, a kapcsolási rajz saját lapján: egy készülék fő funkciója, egy összeköttetés vezetékei, egy kábel erei
 What is selected in the schematic is selected in the panel layout and the 3D view too, and the other way round: devices, terminals, wires and cables	Ami a kapcsolási rajzon ki van jelölve, az a szekrényelrendezésben és a 3D nézetben is ki lesz jelölve, és fordítva: készülékek, sorkapcsok, vezetékek és kábelek
+What it may do	Mit tehet
 What its devices are for (IEC 81346-2): gives them the letters of the project's scheme and lets the check compare their tags	Mire szolgálnak a készülékei (IEC 81346-2): megadja nekik a projekt sémájának betűit, és az ellenőrzés összevetheti az azonosítóikat
 What should be checked or changed?	Mit kell ellenőrizni vagy módosítani?
 What the copy holds	Mit tartalmaz a másolat
@@ -3789,6 +3809,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} is in the schematic: cable {} from {}	A(z) {} a kapcsolási rajzon van: {} kábel innen: {}
 {} is kept in the browser and saved with every change.	{} a böngészőben tárolódik, és minden módosításkor mentésre kerül.
 {} is neither in the parts database nor on the parts server	{} sem az alkatrész-adatbázisban, sem az alkatrészkiszolgálón nem található
+{} is no plugin that can be loaded.	{} nem betölthető bővítmény.
 {} is not a project file: drop a project file (.oec, .oecz) to open it, a folder opens with File › Open	{}: nem projektfájl; megnyitáshoz húzzon ide egy projektfájlt (.oec, .oecz), mappát a Fájl › Megnyitás nyit meg
 {} is not a project kept in the browser	{} nem a böngészőben tárolt projekt
 {} is not a project: drop a project file or folder to open it	{}: nem projekt; megnyitáshoz húzzon ide egy projektfájlt vagy -mappát

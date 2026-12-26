@@ -903,6 +903,10 @@ Invalid value for {}: {}	Virheellinen arvo kohteelle {}: {}
 Invalid view definition: {}	Virheellinen näkymämääritys: {}
 Invalid wire label layout	Virheellinen johdinmerkintöjen asettelu
 It goes back by itself while nothing moves it forward	Se palaa itsestään, kun mikään ei liikuta sitä eteenpäin
+It runs in a sandbox without files and network and does not see the project	Se toimii eristettynä ilman tiedostoja ja verkkoa eikä näe projektia
+It runs in a sandbox without files and network: it can read and change the open project	Se toimii eristettynä ilman tiedostoja ja verkkoa: se voi lukea ja muuttaa avointa projektia
+It runs in a sandbox without files and network: it can read the open project	Se toimii eristettynä ilman tiedostoja ja verkkoa: se voi lukea avointa projektia
+It runs with your rights: it can read, change and send all files you have access to	Se toimii sinun oikeuksillasi: se voi lukea, muuttaa ja lähettää kaikkia tiedostoja, joihin sinulla on pääsy
 Italic letters	Kursivoidut kirjaimet
 Item id	Kohteen tunniste
 Item id of the frame	Kehyksen kohteen tunnus
@@ -1735,6 +1739,7 @@ Plot frames, title blocks and page templates of the project	Projektin piirustusk
 Plug tag, e.g. -X10	Pistoliittimen tunnus, esim. -X10
 Plug {} has no counterpart	Pistoliittimellä {} ei ole vastaliitintä
 Plugin id '{}' is not snake_case	Laajennuksen ID '{}' ei ole snake_case-muotoinen
+Plugin {} is a program: only WASM plugins are loaded from a file	Laajennus {} on ohjelma: tiedostosta ladataan vain WASM-laajennuksia
 Plugin {} is loaded twice	Laajennus {} on ladattu kahdesti
 Plugin {} needs a newer OpenECraft (API {})	Laajennus {} vaatii uudemman OpenECraftin (API {})
 Plugin {}: command {} is listed in builtin::TYPED but has no context body	Laajennus {}: komento {} on luettelossa builtin::TYPED, mutta sillä ei ole kontekstirunkoa
@@ -2315,6 +2320,7 @@ The PLC gateway did not answer within {} s	PLC-yhdyskäytävä ei vastannut {} s
 The PLC gateway ended	PLC-yhdyskäytävä päättyi
 The PLC to run with (list_plc_backends): the built-in program of the project, or a PLC outside the simulation through a PLC gateway of a plugin	Ajettava PLC (list_plc_backends): projektin sisäänrakennettu ohjelma tai simulaation ulkopuolinen PLC laajennuksen PLC-yhdyskäytävän kautta
 The PLC {} is outside the simulation: it runs from the Simulation control of the editor or the command line, not from a command here	PLC {} on simulaation ulkopuolella: se käynnistetään editorin Simulaation ohjauksesta tai komentoriviltä, ei tästä komennosta
+The archive has no {}	Arkistossa ei ole tiedostoa {}
 The arms of a corner are one vertical and one horizontal direction, e.g. down left, not {}	Kulman haarat ovat yksi pysty- ja yksi vaakasuunta, esim. down left, ei {}
 The bars of a count need a pitch	Virtakiskoryhmä tarvitsee kiskovälin
 The cable definition line crosses no wire	Kaapelimäärittelyviiva ei leikkaa yhtään johdinta

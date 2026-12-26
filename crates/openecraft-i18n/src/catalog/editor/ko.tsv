@@ -64,6 +64,7 @@
 ? = not in the schematic yet	? = 아직 회로도에 없음
 A DXF or DWG drawing as graphics on the open page, at the scale you choose	열린 페이지에 선택한 축척의 그래픽으로 배치하는 DXF 또는 DWG 도면
 A DXF or DWG of another trade under the drawing: linked to its file, kept as an embedded copy, placed by its origin	도면 아래에 놓는 다른 공종의 DXF 또는 DWG: 파일에 연결하고, 포함된 사본으로 저장하며, 원점 기준으로 배치
+A WASM plugin runs without access to files and the network. It is loaded from a ZIP file with its plugin.json and its module, and is kept for the next sessions.	WASM 플러그인은 파일과 네트워크에 액세스하지 않고 실행됩니다. plugin.json과 모듈이 들어 있는 ZIP 파일에서 불러오며 다음 세션을 위해 보관됩니다.
 A box that shades the light and reflects it	빛을 가리고 반사하는 상자
 A bug report takes along what the import knows about the file; the file itself is not sent.	버그 신고에는 가져오기에서 확인한 파일 정보가 포함됩니다. 파일 자체는 전송되지 않습니다.
 A cable gland for every cable that leaves an enclosure and finds no free gland that takes it	외함을 나가면서 받을 수 있는 빈 글랜드를 찾지 못한 케이블마다 케이블 글랜드 추가
@@ -844,6 +845,7 @@ Distributed neutral	중성선 배선됨
 Diversity factor	부등률
 Divider	구분판
 Do not look for updates	업데이트 확인 안 함
+Do not trust	신뢰하지 않음
 Do the gesture…	제스처를 하세요…
 Dock	도킹
 Dock pane	창 도킹
@@ -1419,6 +1421,7 @@ Keeps the page where it is: cross references and jumps from the navigators open 
 Kept changes	보관된 변경 내용
 Kept in the settings file of the user and used by every project.	사용자의 설정 파일에 저장되며 모든 프로젝트에서 사용됩니다.
 Kept in the settings file of the user. A project may set its own number of undo steps; the name and the recent projects are settings of this computer.	사용자의 설정 파일에 저장됩니다. 프로젝트는 자체 실행 취소 단계 수를 설정할 수 있습니다. 이름과 최근 프로젝트는 이 컴퓨터의 설정입니다.
+Kept plugins that do not load	보관되었지만 불러올 수 없는 플러그인
 Key tips of the ribbon	리본의 액세스 키
 Key: {}	키: {}
 Keyboard cursor	키보드 커서
@@ -1506,6 +1509,7 @@ List for	목록:
 List projects	프로젝트 나열
 Listening on {}	{}에서 수신 대기 중
 Live	통전 중
+Load WASM plugin…	WASM 플러그인 불러오기…
 Load losses	부하 손실
 Load models	모델 불러오기
 Load preset	사전 설정 로드
@@ -1676,6 +1680,7 @@ Name the inspector in the report data first.	먼저 보고서 데이터에 검�
 Name, parameters, formulas and page conditions of the project as a template	템플릿으로서 프로젝트의 이름, 매개 변수, 수식 및 페이지 조건
 Name; Data Type; Logical Address; Comment – for PLC programming tools	이름; 데이터 유형; 논리 주소; 주석 – PLC 프로그래밍 도구용
 Named copy of this form, for report blocks	보고서 블록용으로 이 양식에 이름을 지정한 복사본
+Names as its author	작성자로 표시된 이름
 Names: letter (identifying letters), n (counter), page, column and row (where the device is placed), joined with &; pad_digits(page, 2) writes page 9 as 09. Without n, a second device in the same place gets .2.	이름: letter(식별 문자), n(카운터), page, column 및 row(장치가 배치되는 위치)를 &로 연결; pad_digits(page, 2)는 페이지 9를 09로 씁니다. n이 없으면 같은 위치의 두 번째 장치는 .2를 받습니다.
 Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	이름: letter(식별 문자), n(카운터), page, column 및 row(주 기능의 위치)를 &로 연결
 Navigators	탐색기
@@ -1810,6 +1815,7 @@ No saved workspaces yet.	아직 저장된 작업 공간이 없습니다.
 No segments yet: add one, or import a CSV / Excel file.	아직 세그먼트가 없습니다. 세그먼트를 추가하거나 CSV / Excel 파일을 가져오세요.
 No segments yet: draw them in the plant layout.	아직 구간이 없습니다. 플랜트 레이아웃에서 그리세요.
 No shortcut	바로 가기 키 없음
+No signature	서명 없음
 No single-line symbols and no power devices in the schematic.	회로도에 단선 심볼과 전력 장치가 없습니다.
 No stations: add one or use the automatic configuration.	스테이션이 없습니다. 스테이션을 추가하거나 자동 구성을 사용하세요.
 No string yet: the modules are not connected.	아직 스트링이 없습니다: 모듈이 연결되지 않았습니다.
@@ -2147,9 +2153,12 @@ Plot boundary drawn: {} m²	부지 경계를 그렸습니다: {} m²
 Plot boundary drawn: {} m²; outside it: {}	부지 경계를 그렸습니다: {} m², 바깥: {}
 Plot, {}	부지, {}
 Plug in card	카드 장착
+Plugin	플러그인
 Plugin commands	플러그인 명령
 Plugin panes	플러그인 창
+Plugin {} loaded	플러그인 {}을(를) 불러왔습니다
 Plugins add commands, checks, reports and exports. External plugins are loaded from the folders in the environment variable {} (one subfolder with a plugin.json per plugin).	플러그인은 명령, 검사, 보고서 및 내보내기를 추가합니다. 외부 플러그인은 환경 변수 {}의 폴더에서 로드됩니다(플러그인마다 plugin.json이 있는 하위 폴더 하나).
+Plugins of an earlier session	이전 세션의 플러그인
 Plus and minus leads from the modules to the inverter	모듈에서 인버터까지의 플러스 및 마이너스 케이블
 Points	점
 Points of the centre line	중심선의 점
@@ -2716,6 +2725,8 @@ Sign in in the Project server pane; the project opens afterwards	프로젝트 �
 Sign in…	로그인…
 Signed in to {} as {}	{}에 {}(으)로 로그인됨
 Signed out of Vault	Vault에서 로그아웃됨
+Signed with a key that nobody here confirmed: {}	여기서 아무도 확인하지 않은 키로 서명됨: {}
+Signed with a trusted key: {}	신뢰할 수 있는 키로 서명됨: {}
 Simulate the circuits of the project: operate the buttons and switches on the page and watch the wires, lamps and relays	프로젝트의 회로를 시뮬레이션합니다: 페이지의 푸시 버튼과 스위치를 조작하고 전선, 램프 및 릴레이의 상태를 확인합니다
 Simulation control	시뮬레이션 제어
 Simulation speed	시뮬레이션 속도
@@ -3057,6 +3068,8 @@ The plugin of the simulation is switched off	시뮬레이션 플러그인이 꺼
 The plugin of this command is switched off	이 명령의 플러그인이 꺼져 있습니다
 The plugin of wiring is switched off	배선 작업 플러그인이 꺼져 있습니다
 The plugin {} is switched off	플러그인 {}이(가) 꺼져 있습니다
+The plugins kept from earlier sessions could not be read. They are left as they are; plugins loaded from a file now are for this session only.	이전 세션에서 보관된 플러그인을 읽을 수 없습니다. 그대로 유지됩니다. 지금 파일에서 불러오는 플러그인은 이 세션에만 적용됩니다.
+The plugins of the last session are still being read. Try again in a moment.	마지막 세션의 플러그인을 아직 읽는 중입니다. 잠시 후 다시 시도하세요.
 The point's coordinates in the coordinate reference system	좌표 참조계에서의 점의 좌표
 The post; its accessories are the table beams, rails and clamps	말뚝; 부속품은 가대 보, 레일과 클램프입니다
 The pre-planning plugin is switched off	사전 계획 플러그인이 꺼져 있습니다
@@ -3157,6 +3170,7 @@ There are several segments {}: rename one of them	세그먼트 {}이(가) 여러
 These options came along without their configurator condition, which the target does not have or does not meet: {}	이 옵션은 구성기 조건 없이 복사되었습니다. 대상에 해당 조건이 없거나 조건을 충족하지 않습니다: {}
 These settings are edited in their panes:	이 설정은 각 창에서 편집합니다:
 They stay and shine with the field; otherwise the field takes their place	그대로 유지되며 배열과 함께 빛을 냅니다. 없으면: 배열이 그 자리를 대신합니다
+They stay kept and are tried again at the next start.	보관된 상태로 유지되며 다음 시작 시 다시 시도합니다.
 Thickness	두께
 Thinner air needs more air flow	공기가 희박하면 더 많은 풍량이 필요합니다
 This format is saved when the property is saved in the property database.	이 형식은 속성 데이터베이스에서 속성을 저장할 때 저장됩니다.
@@ -3165,6 +3179,7 @@ This installation is updated by its package manager or by hand: OpenECraft only 
 This page	이 페이지
 This page contains schematic content which is not evaluated on non-schematic pages.	이 페이지에는 회로도가 아닌 페이지에서는 평가되지 않는 회로도 내용이 있습니다.
 This page in the simulated state (SVG)	시뮬레이션 상태의 이 페이지(SVG)
+This plugin is not started before you allow it. What it says about itself is not proven.	이 플러그인은 허용하기 전에는 시작되지 않습니다. 플러그인이 자신에 대해 밝힌 내용은 증명되지 않았습니다.
 This project folder looks like a copy of {}. Give it a new project ID?	이 프로젝트 폴더는 {}의 복사본으로 보입니다. 새 프로젝트 ID를 부여할까요?
 This project is subproject {} of {} (taken out {}). Save it and insert it into the main project when the work is done.	이 프로젝트는 {1}의 하위 프로젝트 {0}입니다({2}에 반출). 작업이 끝나면 저장한 후 주 프로젝트에 삽입하세요.
 This project was made before text sizes were heights of the capitals (ISO 3098): its texts now print about 11 % larger. What becomes of its text sizes?	이 프로젝트는 텍스트 크기가 대문자 높이(ISO 3098)가 되기 전에 만든 것입니다. 이제 텍스트가 약 11 % 더 크게 인쇄됩니다. 텍스트 크기 처리 방법을 선택하십시오.
@@ -3204,6 +3219,9 @@ Translate the project texts; documentation per language	프로젝트 텍스트 �
 Translate the values	값 번역
 Translation	번역
 Transmittance	투과율
+Trust and start	신뢰하고 시작
+Trust it only if you know who made it. It is then kept for the next sessions; another version of it asks again.	누가 만들었는지 아는 경우에만 신뢰하세요. 그러면 다음 세션을 위해 보관됩니다. 다른 버전이면 다시 묻습니다.
+Trust this plugin?	이 플러그인을 신뢰하시겠습니까?
 Try again	다시 시도
 Turn about the vertical, counter-clockwise seen from above (90 °: the fronts face to the right)	수직축 기준 회전, 위에서 볼 때 시계 반대 방향(90 °: 전면이 오른쪽을 향함)
 Turn along a vertical conductor	수직 도체를 따라 회전
@@ -3304,6 +3322,7 @@ Voltage at maximum power	최대 전력 시 전압
 Voltage drop: {} V ({} %)	전압 강하: {} V ({} %)
 Voltage: {} V AC	전압: {} V AC
 Voltage: {} V DC	전압: {} V DC
+WASM plugin (ZIP)	WASM 플러그인 (ZIP)
 WGS 84, written into the site of IFC exports	WGS 84, IFC 내보내기의 부지에 기록됩니다
 Waiting for the model…	모델 대기 중…
 Waiting for the server	서버 대기 중
@@ -3323,6 +3342,7 @@ Welcome to OpenECraft	OpenECraft에 오신 것을 환영합니다
 What is new	새로운 기능
 What is selected in the panel layout or the 3D view on its page of the schematic: the main function of a device, the wires of a connection, the cores of a cable	패널 레이아웃 또는 3D 뷰에서 선택한 것을 회로도의 해당 페이지에서: 장치의 주 기능, 연결의 전선, 케이블의 심선
 What is selected in the schematic is selected in the panel layout and the 3D view too, and the other way round: devices, terminals, wires and cables	회로도에서 선택한 것이 패널 레이아웃과 3D 뷰에서도 선택되며 그 반대도 마찬가지입니다: 장치, 단자, 전선 및 케이블
+What it may do	허용되는 작업
 What its devices are for (IEC 81346-2): gives them the letters of the project's scheme and lets the check compare their tags	장치의 용도(IEC 81346-2): 프로젝트 체계의 문자를 부여하고 검사에서 태그를 비교할 수 있게 합니다
 What should be checked or changed?	무엇을 검사하거나 변경해야 합니까?
 What the copy holds	사본에 포함되는 내용
@@ -3662,6 +3682,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} installation plan pages added	설치 평면도 페이지 {}개를 추가했습니다
 {} is in the schematic: cable {} from {}	{}은(는) 회로도에 있습니다: 케이블 {}, 시작점 {}
 {} is neither in the parts database nor on the parts server	{}은(는) 부품 데이터베이스와 부품 서버 어디에도 없습니다
+{} is no plugin that can be loaded.	{}은(는) 불러올 수 있는 플러그인이 아닙니다.
 {} is not a project file: drop a project file (.oec, .oecz) to open it, a folder opens with File › Open	{}은(는) 프로젝트 파일이 아닙니다: 열려면 프로젝트 파일(.oec, .oecz)을 놓으세요. 폴더는 파일 › 열기로 엽니다
 {} is not a project: drop a project file or folder to open it	{}은(는) 프로젝트가 아닙니다: 열려면 프로젝트 파일이나 폴더를 놓으세요
 {} is not an enclosure: only enclosures can be dropped here	{}은(는) 외함이 아닙니다. 여기에는 외함만 놓을 수 있습니다

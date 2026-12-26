@@ -64,6 +64,7 @@
 ? = not in the schematic yet	? = nog niet in het schema
 A DXF or DWG drawing as graphics on the open page, at the scale you choose	Een DXF- of DWG-tekening als grafiek op de geopende pagina, op de gekozen schaal
 A DXF or DWG of another trade under the drawing: linked to its file, kept as an embedded copy, placed by its origin	Een DXF of DWG van een ander vakgebied onder de tekening: gekoppeld aan het bestand, bewaard als ingesloten kopie, geplaatst op basis van de oorsprong
+A WASM plugin runs without access to files and the network. It is loaded from a ZIP file with its plugin.json and its module, and is kept for the next sessions.	Een WASM-plugin werkt zonder toegang tot bestanden en het netwerk. De plugin wordt geladen uit een ZIP-bestand met plugin.json en de module en blijft bewaard voor de volgende sessies.
 A board designed in KiCad as a device box with a connection point for every pin of its connectors, from its netlist	Een in KiCad ontworpen printplaat als apparaatbox met een aansluitpunt voor elke pen van de connectoren, op basis van de netlijst
 A box that shades the light and reflects it	Een kast die het licht afschermt en weerkaatst
 A bug report takes along what the import knows about the file; the file itself is not sent.	Een foutmelding neemt mee wat de import over het bestand weet; het bestand zelf wordt niet verzonden.
@@ -868,6 +869,7 @@ Distributed neutral	Meegevoerde neutrale geleider
 Diversity factor	Gelijktijdigheidsfactor
 Divider	Scheidingsschot
 Do not look for updates	Niet naar updates zoeken
+Do not trust	Niet vertrouwen
 Do the gesture…	Maak het gebaar…
 Dock	Vastzetten
 Dock pane	Paneel vastzetten
@@ -1458,6 +1460,7 @@ Keeps the page where it is: cross references and jumps from the navigators open 
 Kept changes	Bewaarde wijzigingen
 Kept in the settings file of the user and used by every project.	Bewaard in het instellingenbestand van de gebruiker en gebruikt door elk project.
 Kept in the settings file of the user. A project may set its own number of undo steps; the name and the recent projects are settings of this computer.	Bewaard in het instellingenbestand van de gebruiker. Een project kan een eigen aantal stappen ongedaan maken instellen; de naam en de recente projecten zijn instellingen van deze computer.
+Kept plugins that do not load	Bewaarde plugins die niet laden
 Key tips of the ribbon	Toegangstoetsen van het lint
 Key: {}	Sleutel: {}
 Keyboard cursor	Toetsenbordcursor
@@ -1552,6 +1555,7 @@ List for	Lijst voor
 List projects	Projecten weergeven
 Listening on {}	Luistert op {}
 Live	Onder spanning
+Load WASM plugin…	WASM-plugin laden…
 Load losses	Kortsluitverliezen
 Load models	Modellen laden
 Load preset	Voorinstelling laden
@@ -1722,6 +1726,7 @@ Name the inspector in the report data first.	Vul eerst de inspecteur in bij de r
 Name, parameters, formulas and page conditions of the project as a template	Naam, parameters, formules en paginavoorwaarden van het project als sjabloon
 Name; Data Type; Logical Address; Comment – for PLC programming tools	Naam; gegevenstype; logisch adres; commentaar – voor PLC-programmeertools
 Named copy of this form, for report blocks	Benoemde kopie van dit formulier, voor rapportblokken
+Names as its author	Noemt als auteur
 Names: letter (identifying letters), n (counter), page, column and row (where the device is placed), joined with &; pad_digits(page, 2) writes page 9 as 09. Without n, a second device in the same place gets .2.	Namen: letter (kenletters), n (teller), page, column en row (waar het apparaat geplaatst wordt), verbonden met &; pad_digits(page, 2) schrijft pagina 9 als 09. Zonder n krijgt een tweede apparaat op dezelfde plek .2.
 Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	Namen: letter (kenletters), n (teller), page, column en row (waar de hoofdfunctie staat), verbonden met &
 Navigators	Navigators
@@ -1862,6 +1867,7 @@ No saved workspaces yet.	Nog geen opgeslagen werkruimten.
 No segments yet: add one, or import a CSV / Excel file.	Nog geen segmenten: voeg er een toe of importeer een CSV- / Excel-bestand.
 No segments yet: draw them in the plant layout.	Nog geen segmenten: teken ze in de installatielay-out.
 No shortcut	Geen sneltoets
+No signature	Geen handtekening
 No single-line symbols and no power devices in the schematic.	Geen eenlijnige symbolen en geen vermogensapparaten in het schema.
 No stations: add one or use the automatic configuration.	Geen stations: voeg er een toe of gebruik de automatische configuratie.
 No string yet: the modules are not connected.	Nog geen string: de modules zijn niet aangesloten.
@@ -2211,9 +2217,12 @@ Plot boundary drawn: {} m²	Perceelgrens getekend: {} m²
 Plot boundary drawn: {} m²; outside it: {}	Perceelgrens getekend: {} m²; erbuiten: {}
 Plot, {}	Perceel, {}
 Plug in card	Kaart plaatsen
+Plugin	Plugin
 Plugin commands	Pluginopdrachten
 Plugin panes	Pluginpanelen
+Plugin {} loaded	Plugin {} geladen
 Plugins add commands, checks, reports and exports. External plugins are loaded from the folders in the environment variable {} (one subfolder with a plugin.json per plugin).	Plugins voegen opdrachten, controles, rapporten en exports toe. Externe plugins worden geladen uit de mappen in de omgevingsvariabele {} (één submap met een plugin.json per plugin).
+Plugins of an earlier session	Plugins van een eerdere sessie
 Plus and minus leads from the modules to the inverter	Plus- en minkabel van de modules naar de omvormer
 Point	Punt
 Point {}	Punt {}
@@ -2802,6 +2811,8 @@ Sign out of Cloudflare Access	Afmelden bij Cloudflare Access
 Signed in to {} as {}	Aangemeld bij {} als {}
 Signed out of Cloudflare Access	Afgemeld bij Cloudflare Access
 Signed out of Vault	Afgemeld bij Vault
+Signed with a key that nobody here confirmed: {}	Ondertekend met een sleutel die niemand hier heeft bevestigd: {}
+Signed with a trusted key: {}	Ondertekend met een vertrouwde sleutel: {}
 Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; signing out removes it.	Meldt aan met Cloudflare Access in de webbrowser en bewaart de aanmelding voor deze Windows-gebruiker; afmelden verwijdert haar.
 Simulate the circuits of the project: operate the buttons and switches on the page and watch the wires, lamps and relays	De stroomkringen van het project simuleren: de drukknoppen en schakelaars op de pagina bedienen en de draden, lampen en relais volgen
 Simulation control	Simulatiebesturing
@@ -3155,6 +3166,8 @@ The plugin of the simulation is switched off	De plugin van de simulatie is uitge
 The plugin of this command is switched off	De plugin van deze opdracht is uitgeschakeld
 The plugin of wiring is switched off	De plugin van de bedrading is uitgeschakeld
 The plugin {} is switched off	De plugin {} is uitgeschakeld
+The plugins kept from earlier sessions could not be read. They are left as they are; plugins loaded from a file now are for this session only.	De plugins die van eerdere sessies zijn bewaard, konden niet worden gelezen. Ze blijven zoals ze zijn; plugins die nu uit een bestand worden geladen, gelden alleen voor deze sessie.
+The plugins of the last session are still being read. Try again in a moment.	De plugins van de laatste sessie worden nog gelezen. Probeer het zo meteen opnieuw.
 The point's coordinates in the coordinate reference system	De coördinaten van het punt in het coördinatenreferentiesysteem
 The post; its accessories are the table beams, rails and clamps	De paal; de toebehoren zijn de tafelliggers, rails en klemmen
 The pre-planning plugin is switched off	De voorplanningsplugin is uitgeschakeld
@@ -3262,6 +3275,7 @@ There are several segments {}: rename one of them	Er zijn meerdere segmenten {}:
 These options came along without their configurator condition, which the target does not have or does not meet: {}	Deze opties zijn meegekomen zonder hun configuratorvoorwaarde, die het doel niet heeft of waaraan het niet voldoet: {}
 These settings are edited in their panes:	Deze instellingen worden in hun panelen bewerkt:
 They stay and shine with the field; otherwise the field takes their place	Ze blijven en branden met het veld; anders neemt het veld hun plaats in
+They stay kept and are tried again at the next start.	Ze blijven bewaard en worden bij de volgende start opnieuw geprobeerd.
 Thickness	Dikte
 Thinner air needs more air flow	IJlere lucht vereist een grotere luchtstroom
 This format is saved when the property is saved in the property database.	Deze indeling wordt opgeslagen wanneer de eigenschap in de eigenschappendatabase wordt opgeslagen.
@@ -3270,6 +3284,7 @@ This installation is updated by its package manager or by hand: OpenECraft only 
 This page	Deze pagina
 This page contains schematic content which is not evaluated on non-schematic pages.	Deze pagina bevat schema-inhoud die op andere dan schemapagina's niet wordt geëvalueerd.
 This page in the simulated state (SVG)	Deze pagina in de gesimuleerde toestand (SVG)
+This plugin is not started before you allow it. What it says about itself is not proven.	Deze plugin wordt niet gestart voordat u het toestaat. Wat hij over zichzelf zegt, is niet bewezen.
 This project folder looks like a copy of {}. Give it a new project ID?	Deze projectmap lijkt een kopie van {}. Een nieuwe project-ID geven?
 This project is subproject {} of {} (taken out {}). Save it and insert it into the main project when the work is done.	Dit project is deelproject {} van {} (afgesplitst {}). Sla het op en voeg het in het hoofdproject in wanneer het werk klaar is.
 This project was made before text sizes were heights of the capitals (ISO 3098): its texts now print about 11 % larger. What becomes of its text sizes?	Dit project is gemaakt voordat tekstgrootten hoogten van de hoofdletters waren (ISO 3098): de teksten worden nu ongeveer 11 % groter afgedrukt. Wat gebeurt er met de tekstgrootten?
@@ -3309,6 +3324,9 @@ Translate the project texts; documentation per language	De projectteksten vertal
 Translate the values	Waarden vertalen
 Translation	Vertaling
 Transmittance	Transmissie
+Trust and start	Vertrouwen en starten
+Trust it only if you know who made it. It is then kept for the next sessions; another version of it asks again.	Vertrouw de plugin alleen als u weet wie hem heeft gemaakt. Hij blijft dan bewaard voor de volgende sessies; bij een andere versie wordt het opnieuw gevraagd.
+Trust this plugin?	Deze plugin vertrouwen?
 Try again	Opnieuw proberen
 Turn about the vertical, counter-clockwise seen from above (90 °: the fronts face to the right)	Draaiing om de verticale as, van boven gezien linksom (90 °: de fronten wijzen naar rechts)
 Turn along a vertical conductor	Draaien langs een verticale geleider
@@ -3411,6 +3429,7 @@ Voltage at maximum power	Spanning bij maximaal vermogen
 Voltage drop: {} V ({} %)	Spanningsval: {} V ({} %)
 Voltage: {} V AC	Spanning: {} V AC
 Voltage: {} V DC	Spanning: {} V DC
+WASM plugin (ZIP)	WASM-plugin (ZIP)
 WGS 84, written into the site of IFC exports	WGS 84, wordt in het terrein van IFC-exports geschreven
 Waiting for the model…	Wachten op het model…
 Waiting for the server	Wachten op de server
@@ -3430,6 +3449,7 @@ Welcome to OpenECraft	Welkom bij OpenECraft
 What is new	Nieuw
 What is selected in the panel layout or the 3D view on its page of the schematic: the main function of a device, the wires of a connection, the cores of a cable	Wat in de kastlay-out of de 3D-weergave geselecteerd is, op zijn pagina van het schema: de hoofdfunctie van een apparaat, de draden van een verbinding, de aders van een kabel
 What is selected in the schematic is selected in the panel layout and the 3D view too, and the other way round: devices, terminals, wires and cables	Wat in het schema geselecteerd is, wordt ook in de kastlay-out en de 3D-weergave geselecteerd, en omgekeerd: apparaten, klemmen, draden en kabels
+What it may do	Wat hij mag doen
 What its devices are for (IEC 81346-2): gives them the letters of the project's scheme and lets the check compare their tags	Waarvoor zijn apparaten dienen (IEC 81346-2): geeft ze de letters van het schema van het project en laat de controle hun aanduidingen vergelijken
 What should be checked or changed?	Wat moet er worden gecontroleerd of gewijzigd?
 What the copy holds	Wat de kopie bevat
@@ -3783,6 +3803,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} is in the schematic: cable {} from {}	{} staat in het schema: kabel {} van {}
 {} is kept in the browser and saved with every change.	{} wordt in de browser bewaard en bij elke wijziging opgeslagen.
 {} is neither in the parts database nor on the parts server	{} staat niet in de artikeldatabase en niet op de artikelserver
+{} is no plugin that can be loaded.	{} is geen plugin die kan worden geladen.
 {} is not a project file: drop a project file (.oec, .oecz) to open it, a folder opens with File › Open	{} is geen projectbestand: zet een projectbestand (.oec, .oecz) neer om het te openen; een map opent met Bestand › Openen
 {} is not a project kept in the browser	{} is geen project dat in de browser wordt bewaard
 {} is not a project: drop a project file or folder to open it	{} is geen project: zet een projectbestand of -map neer om het te openen

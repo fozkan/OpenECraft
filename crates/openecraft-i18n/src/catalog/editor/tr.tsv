@@ -64,6 +64,7 @@
 ? = not in the schematic yet	? = henüz şemada değil
 A DXF or DWG drawing as graphics on the open page, at the scale you choose	Açık sayfada grafik olarak bir DXF veya DWG çizimi, seçilen ölçekte
 A DXF or DWG of another trade under the drawing: linked to its file, kept as an embedded copy, placed by its origin	Çizimin altında başka bir disiplinin DXF veya DWG dosyası: dosyasına bağlı, gömülü kopya olarak saklanır, köken noktasına göre yerleştirilir
+A WASM plugin runs without access to files and the network. It is loaded from a ZIP file with its plugin.json and its module, and is kept for the next sessions.	Bir WASM eklentisi dosyalara ve ağa erişmeden çalışır. plugin.json dosyasını ve modülünü içeren bir ZIP dosyasından yüklenir ve sonraki oturumlar için saklanır.
 A board designed in KiCad as a device box with a connection point for every pin of its connectors, from its netlist	KiCad'de tasarlanmış bir kart, net listesine göre, konnektörlerinin her pini için bir bağlantı noktası olan cihaz kutusu olarak
 A box that shades the light and reflects it	Işığı gölgeleyen ve yansıtan bir kutu
 A bug report takes along what the import knows about the file; the file itself is not sent.	Hata bildirimi, içe aktarmanın dosya hakkında bildiklerini içerir; dosyanın kendisi gönderilmez.
@@ -875,6 +876,7 @@ Distributed neutral	Dağıtılmış nötr
 Diversity factor	Eş zamanlılık faktörü
 Divider	Ayırıcı
 Do not look for updates	Güncelleme arama
+Do not trust	Güvenme
 Do the gesture…	Hareketi yapın…
 Dock	Yerleştir
 Dock pane	Paneli yerleştir
@@ -1466,6 +1468,7 @@ Keeps the page where it is: cross references and jumps from the navigators open 
 Kept changes	Saklanan değişiklikler
 Kept in the settings file of the user and used by every project.	Kullanıcının ayar dosyasında tutulur ve her proje tarafından kullanılır.
 Kept in the settings file of the user. A project may set its own number of undo steps; the name and the recent projects are settings of this computer.	Kullanıcının ayar dosyasında tutulur. Bir proje kendi geri alma adımı sayısını belirleyebilir; ad ve son projeler bu bilgisayarın ayarlarıdır.
+Kept plugins that do not load	Saklanan ama yüklenemeyen eklentiler
 Key tips of the ribbon	Şeridin erişim tuşları
 Key: {}	Anahtar: {}
 Keyboard cursor	Klavye imleci
@@ -1561,6 +1564,7 @@ List for	Liste:
 List projects	Projeleri listele
 Listening on {}	{} üzerinde dinleniyor
 Live	Gerilim altında
+Load WASM plugin…	WASM eklentisi yükle…
 Load losses	Yük kayıpları
 Load models	Modelleri yükle
 Load preset	Ön ayar yükle
@@ -1731,6 +1735,7 @@ Name the inspector in the report data first.	Önce rapor verilerinde denetçiyi 
 Name, parameters, formulas and page conditions of the project as a template	Projenin şablon olarak adı, parametreleri, formülleri ve sayfa koşulları
 Name; Data Type; Logical Address; Comment – for PLC programming tools	Ad; Veri tipi; Mantıksal adres; Açıklama – PLC programlama araçları için
 Named copy of this form, for report blocks	Rapor blokları için bu formun adlandırılmış kopyası
+Names as its author	Yazarı olarak belirttiği
 Names: letter (identifying letters), n (counter), page, column and row (where the device is placed), joined with &; pad_digits(page, 2) writes page 9 as 09. Without n, a second device in the same place gets .2.	Adlar: letter (tanım harfleri), n (sayaç), page, column ve row (cihazın yerleştirildiği yer), & ile birleştirilir; pad_digits(page, 2) sayfa 9'u 09 olarak yazar. n olmadan aynı yerdeki ikinci cihaz .2 alır.
 Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	Adlar: letter (tanım harfleri), n (sayaç), page, column ve row (ana işlevin bulunduğu yer), & ile birleştirilir
 Navigators	Gezginler
@@ -1871,6 +1876,7 @@ No saved workspaces yet.	Henüz kaydedilmiş çalışma alanı yok.
 No segments yet: add one, or import a CSV / Excel file.	Henüz segment yok: bir segment ekleyin veya bir CSV / Excel dosyası içe aktarın.
 No segments yet: draw them in the plant layout.	Henüz segment yok: bunları tesis yerleşiminde çizin.
 No shortcut	Kısayol yok
+No signature	İmza yok
 No single-line symbols and no power devices in the schematic.	Şemada tek hatlı sembol ve güç cihazı yok.
 No stations: add one or use the automatic configuration.	İstasyon yok: bir istasyon ekleyin veya otomatik yapılandırmayı kullanın.
 No string yet: the modules are not connected.	Henüz dizi yok: modüller bağlı değil.
@@ -2221,9 +2227,12 @@ Plot boundary drawn: {} m²	Arsa sınırı çizildi: {} m²
 Plot boundary drawn: {} m²; outside it: {}	Arsa sınırı çizildi: {} m²; dışında: {}
 Plot, {}	Arsa, {}
 Plug in card	Kartı tak
+Plugin	Eklenti
 Plugin commands	Eklenti komutları
 Plugin panes	Eklenti panelleri
+Plugin {} loaded	{} eklentisi yüklendi
 Plugins add commands, checks, reports and exports. External plugins are loaded from the folders in the environment variable {} (one subfolder with a plugin.json per plugin).	Eklentiler komut, kontrol, rapor ve dışa aktarım ekler. Harici eklentiler {} ortam değişkenindeki klasörlerden yüklenir (eklenti başına plugin.json içeren bir alt klasör).
+Plugins of an earlier session	Önceki bir oturumun eklentileri
 Plus and minus leads from the modules to the inverter	Modüllerden invertere artı ve eksi kablolar
 Point	Nokta
 Point {}	Nokta {}
@@ -2814,6 +2823,8 @@ Sign out of Cloudflare Access	Cloudflare Access oturumunu kapat
 Signed in to {} as {}	{} üzerinde {} olarak oturum açıldı
 Signed out of Cloudflare Access	Cloudflare Access oturumu kapatıldı
 Signed out of Vault	Vault oturumu kapatıldı
+Signed with a key that nobody here confirmed: {}	Burada kimsenin onaylamadığı bir anahtarla imzalandı: {}
+Signed with a trusted key: {}	Güvenilen bir anahtarla imzalandı: {}
 Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; signing out removes it.	Web tarayıcısında Cloudflare Access ile oturum açar ve oturumu bu Windows kullanıcısı için kaydeder; oturumu kapatmak onu siler.
 Simulate the circuits of the project: operate the buttons and switches on the page and watch the wires, lamps and relays	Projenin devrelerini simüle et: sayfadaki butonlara ve şalterlere kumanda et, telleri, lambaları ve röleleri izle
 Simulation control	Simülasyon kumandası
@@ -3167,6 +3178,8 @@ The plugin of the simulation is switched off	Simülasyon eklentisi kapalı
 The plugin of this command is switched off	Bu komutun eklentisi kapalı
 The plugin of wiring is switched off	Kablolama eklentisi kapalı
 The plugin {} is switched off	{} eklentisi kapalı
+The plugins kept from earlier sessions could not be read. They are left as they are; plugins loaded from a file now are for this session only.	Önceki oturumlardan saklanan eklentiler okunamadı. Oldukları gibi bırakılırlar; şimdi dosyadan yüklenen eklentiler yalnızca bu oturum içindir.
+The plugins of the last session are still being read. Try again in a moment.	Son oturumun eklentileri hâlâ okunuyor. Biraz sonra yeniden deneyin.
 The point's coordinates in the coordinate reference system	Noktanın koordinat referans sistemindeki koordinatları
 The post; its accessories are the table beams, rails and clamps	Direk; aksesuarları masa kirişleri, raylar ve kelepçelerdir
 The pre-planning plugin is switched off	Ön planlama eklentisi kapalı
@@ -3274,6 +3287,7 @@ There are several segments {}: rename one of them	Birden fazla {} segmenti var: 
 These options came along without their configurator condition, which the target does not have or does not meet: {}	Bu seçenekler, hedefte bulunmayan veya karşılanmayan yapılandırıcı koşulları olmadan kopyalandı: {}
 These settings are edited in their panes:	Bu ayarlar kendi panellerinde düzenlenir:
 They stay and shine with the field; otherwise the field takes their place	Kalırlar ve alanla birlikte yanarlar; aksi halde alan onların yerini alır
+They stay kept and are tried again at the next start.	Saklanmaya devam ederler ve sonraki başlatmada yeniden denenirler.
 Thickness	Kalınlık
 Thinner air needs more air flow	Daha seyrek hava daha fazla hava debisi gerektirir
 This format is saved when the property is saved in the property database.	Bu biçim, özellik özellik veritabanında kaydedildiğinde kaydedilir.
@@ -3282,6 +3296,7 @@ This installation is updated by its package manager or by hand: OpenECraft only 
 This page	Bu sayfa
 This page contains schematic content which is not evaluated on non-schematic pages.	Bu sayfa, şema dışı sayfalarda değerlendirilmeyen şema içeriği barındırıyor.
 This page in the simulated state (SVG)	Simüle edilen durumdaki bu sayfa (SVG)
+This plugin is not started before you allow it. What it says about itself is not proven.	Bu eklenti siz izin vermeden başlatılmaz. Kendisi hakkında söyledikleri kanıtlanmış değildir.
 This project folder looks like a copy of {}. Give it a new project ID?	Bu proje klasörü {} klasörünün bir kopyası gibi görünüyor. Yeni bir proje kimliği verilsin mi?
 This project is subproject {} of {} (taken out {}). Save it and insert it into the main project when the work is done.	Bu proje, {1} projesinin {0} alt projesidir ({2} tarihinde dışarı alındı). İş bittiğinde kaydedin ve ana projeye ekleyin.
 This project was made before text sizes were heights of the capitals (ISO 3098): its texts now print about 11 % larger. What becomes of its text sizes?	Bu proje, metin boyutları büyük harf yükseklikleri olmadan önce oluşturuldu (ISO 3098): metinleri artık yaklaşık %11 daha büyük basılıyor. Metin boyutlarına ne olsun?
@@ -3321,6 +3336,9 @@ Translate the project texts; documentation per language	Proje metinlerini çevir
 Translate the values	Değerleri çevir
 Translation	Çeviri
 Transmittance	Geçirgenlik
+Trust and start	Güven ve başlat
+Trust it only if you know who made it. It is then kept for the next sessions; another version of it asks again.	Yalnızca kimin yaptığını biliyorsanız güvenin. Ardından sonraki oturumlar için saklanır; başka bir sürümünde yeniden sorulur.
+Trust this plugin?	Bu eklentiye güvenilsin mi?
 Try again	Yeniden dene
 Turn about the vertical, counter-clockwise seen from above (90 °: the fronts face to the right)	Dikey eksen etrafında dönüş, yukarıdan bakıldığında saat yönünün tersine (90 °: ön yüzler sağa bakar)
 Turn along a vertical conductor	Dikey iletken boyunca döndür
@@ -3424,6 +3442,7 @@ Voltage at maximum power	Maksimum güçteki gerilim
 Voltage drop: {} V ({} %)	Gerilim düşümü: {} V ({} %)
 Voltage: {} V AC	Gerilim: {} V AC
 Voltage: {} V DC	Gerilim: {} V DC
+WASM plugin (ZIP)	WASM eklentisi (ZIP)
 WGS 84, written into the site of IFC exports	WGS 84, IFC dışa aktarımlarının arsasına yazılır
 Waiting for the model…	Model bekleniyor…
 Waiting for the server	Sunucu bekleniyor
@@ -3443,6 +3462,7 @@ Welcome to OpenECraft	OpenECraft'a hoş geldiniz
 What is new	Yenilikler
 What is selected in the panel layout or the 3D view on its page of the schematic: the main function of a device, the wires of a connection, the cores of a cable	Pano yerleşiminde veya 3B görünümde seçilen, şemadaki sayfasında: bir cihazın ana işlevi, bir bağlantının telleri, bir kablonun damarları
 What is selected in the schematic is selected in the panel layout and the 3D view too, and the other way round: devices, terminals, wires and cables	Şemada seçilen, pano yerleşiminde ve 3B görünümde de seçilir ve tersi: cihazlar, klemensler, teller ve kablolar
+What it may do	Neler yapabilir
 What its devices are for (IEC 81346-2): gives them the letters of the project's scheme and lets the check compare their tags	Cihazlarının ne işe yaradığı (IEC 81346-2): onlara projenin şemasındaki harfleri verir ve kontrolün etiketlerini karşılaştırmasını sağlar
 What should be checked or changed?	Ne kontrol edilmeli veya değiştirilmeli?
 What the copy holds	Kopyanın içeriği
@@ -3796,6 +3816,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} is in the schematic: cable {} from {}	{} şemada: {} kablosu, {} kaynağından
 {} is kept in the browser and saved with every change.	{} tarayıcıda saklanıyor ve her değişiklikte kaydediliyor.
 {} is neither in the parts database nor on the parts server	{} ne parça veritabanında ne de parça sunucusunda var
+{} is no plugin that can be loaded.	{} yüklenebilecek bir eklenti değil.
 {} is not a project file: drop a project file (.oec, .oecz) to open it, a folder opens with File › Open	{} bir proje dosyası değil: açmak için bir proje dosyası (.oec, .oecz) bırakın; bir klasör Dosya › Aç ile açılır
 {} is not a project kept in the browser	{} tarayıcıda saklanan bir proje değil
 {} is not a project: drop a project file or folder to open it	{} bir proje değil: açmak için bir proje dosyası veya klasörü bırakın

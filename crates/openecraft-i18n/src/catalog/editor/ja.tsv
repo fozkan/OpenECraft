@@ -64,6 +64,7 @@
 ? = not in the schematic yet	? = まだ回路図にありません
 A DXF or DWG drawing as graphics on the open page, at the scale you choose	開いているページに選択した縮尺でグラフィックとして配置する DXF または DWG 図面
 A DXF or DWG of another trade under the drawing: linked to its file, kept as an embedded copy, placed by its origin	図面の下に置く他の工種の DXF または DWG：ファイルにリンクし、埋め込みコピーとして保存し、原点で配置
+A WASM plugin runs without access to files and the network. It is loaded from a ZIP file with its plugin.json and its module, and is kept for the next sessions.	WASM プラグインはファイルとネットワークにアクセスせずに動作します。plugin.json とモジュールを含む ZIP ファイルから読み込まれ、次回以降のセッションのために保存されます。
 A box that shades the light and reflects it	光を遮り反射する箱
 A bug report takes along what the import knows about the file; the file itself is not sent.	不具合の報告には、インポートで分かったファイルの情報が含まれます。ファイル自体は送信されません。
 A cable gland for every cable that leaves an enclosure and finds no free gland that takes it	盤から出て、収まる空きグランドが見つからないケーブルごとにケーブルグランドを追加
@@ -845,6 +846,7 @@ Distributed neutral	中性線を配線
 Diversity factor	分散率
 Divider	セパレーター
 Do not look for updates	更新を確認しない
+Do not trust	信頼しない
 Do the gesture…	ジェスチャーを行ってください…
 Dock	ドッキング
 Dock pane	ペインをドッキング
@@ -1421,6 +1423,7 @@ Keeps the page where it is: cross references and jumps from the navigators open 
 Kept changes	保管された変更
 Kept in the settings file of the user and used by every project.	ユーザーの設定ファイルに保存され、すべてのプロジェクトで使用されます。
 Kept in the settings file of the user. A project may set its own number of undo steps; the name and the recent projects are settings of this computer.	ユーザーの設定ファイルに保存されます。プロジェクトは独自の元に戻す手順の数を設定できます。名前と最近のプロジェクトはこのコンピューターの設定です。
+Kept plugins that do not load	保存されているが読み込めないプラグイン
 Key tips of the ribbon	リボンのアクセスキー
 Key: {}	キー: {}
 Keyboard cursor	キーボードカーソル
@@ -1508,6 +1511,7 @@ List for	リスト：
 List projects	プロジェクトを一覧表示
 Listening on {}	{} で待機中
 Live	通電中
+Load WASM plugin…	WASM プラグインを読み込む…
 Load losses	負荷損
 Load models	モデルを読み込む
 Load preset	プリセットを読み込む
@@ -1678,6 +1682,7 @@ Name the inspector in the report data first.	先にレポートのデータに�
 Name, parameters, formulas and page conditions of the project as a template	テンプレートとしてのプロジェクトの名前、パラメーター、数式、ページ条件
 Name; Data Type; Logical Address; Comment – for PLC programming tools	名前; データ型; 論理アドレス; コメント – PLC プログラミングツール用
 Named copy of this form, for report blocks	このフォームの名前付きコピー (レポートブロック用)
+Names as its author	作成者として記載
 Names: letter (identifying letters), n (counter), page, column and row (where the device is placed), joined with &; pad_digits(page, 2) writes page 9 as 09. Without n, a second device in the same place gets .2.	名前：letter（識別文字）、n（カウンター）、page、column と row（デバイスを配置する位置）を & で連結。pad_digits(page, 2) はページ 9 を 09 と書きます。n がない場合、同じ位置の 2 つ目のデバイスは .2 になります。
 Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	名前：letter（識別文字）、n（カウンター）、page、column と row（メイン機能の位置）を & で連結
 Navigators	ナビゲーター
@@ -1812,6 +1817,7 @@ No saved workspaces yet.	保存されたワークスペースはまだありま�
 No segments yet: add one, or import a CSV / Excel file.	セグメントはまだありません。追加するか、CSV / Excel ファイルをインポートしてください。
 No segments yet: draw them in the plant layout.	区間はまだありません。プラントレイアウトで描画してください。
 No shortcut	ショートカットなし
+No signature	サインなし
 No single-line symbols and no power devices in the schematic.	単線シンボルも回路図の動力デバイスもありません。
 No stations: add one or use the automatic configuration.	ステーションがありません: ステーションを追加するか、自動構成を使用してください。
 No string yet: the modules are not connected.	ストリングはまだありません。モジュールは接続されていません。
@@ -2150,9 +2156,12 @@ Plot boundary drawn: {} m²	敷地境界を描きました：{} m²
 Plot boundary drawn: {} m²; outside it: {}	敷地境界を描きました：{} m²。外側：{}
 Plot, {}	敷地、{}
 Plug in card	カードを装着
+Plugin	プラグイン
 Plugin commands	プラグインコマンド
 Plugin panes	プラグインペイン
+Plugin {} loaded	プラグイン {} を読み込みました
 Plugins add commands, checks, reports and exports. External plugins are loaded from the folders in the environment variable {} (one subfolder with a plugin.json per plugin).	プラグインはコマンド、チェック、レポート、エクスポートを追加します。外部プラグインは環境変数 {} のフォルダーから読み込まれます (プラグインごとに plugin.json を含むサブフォルダー 1 つ)。
+Plugins of an earlier session	以前のセッションのプラグイン
 Plus and minus leads from the modules to the inverter	モジュールからインバーターへのプラスとマイナスのケーブル
 Points	点
 Points of the centre line	中心線の点
@@ -2719,6 +2728,8 @@ Sign in in the Project server pane; the project opens afterwards	「プロジェ
 Sign in…	サインイン…
 Signed in to {} as {}	{} に {} としてサインインしました
 Signed out of Vault	Vault からサインアウトしました
+Signed with a key that nobody here confirmed: {}	ここで誰も確認していないキーでサインされています: {}
+Signed with a trusted key: {}	信頼できるキーでサインされています: {}
 Simulate the circuits of the project: operate the buttons and switches on the page and watch the wires, lamps and relays	プロジェクトの回路をシミュレーションします: ページ上の押しボタンやスイッチを操作し、電線、ランプ、リレーの状態を確認します
 Simulation control	シミュレーション制御
 Simulation speed	シミュレーション速度
@@ -3060,6 +3071,8 @@ The plugin of the simulation is switched off	シミュレーションのプラ�
 The plugin of this command is switched off	このコマンドのプラグインはオフです
 The plugin of wiring is switched off	配線作業のプラグインがオフになっています
 The plugin {} is switched off	プラグイン {} はオフです
+The plugins kept from earlier sessions could not be read. They are left as they are; plugins loaded from a file now are for this session only.	以前のセッションから保存されているプラグインを読み取れませんでした。そのまま残されます。今ファイルから読み込むプラグインはこのセッションでのみ有効です。
+The plugins of the last session are still being read. Try again in a moment.	前回のセッションのプラグインをまだ読み取っています。少し後でもう一度試してください。
 The point's coordinates in the coordinate reference system	座標参照系での点の座標
 The post; its accessories are the table beams, rails and clamps	杭。付属品は架台の梁、レール、クランプです
 The pre-planning plugin is switched off	事前計画のプラグインがオフになっています
@@ -3161,6 +3174,7 @@ There are several segments {}: rename one of them	セグメント {} が複数�
 These options came along without their configurator condition, which the target does not have or does not meet: {}	これらのオプションは構成条件なしでコピーされました。コピー先にその条件がないか、条件を満たしていません: {}
 These settings are edited in their panes:	これらの設定は各ペインで編集します:
 They stay and shine with the field; otherwise the field takes their place	それらは残り、フィールドとともに点灯します。省略時: フィールドがそれらの代わりになります
+They stay kept and are tried again at the next start.	保存されたまま残り、次回の起動時にもう一度読み込みます。
 Thickness	厚さ
 Thinner air needs more air flow	空気が薄いほど多くの風量が必要です
 This format is saved when the property is saved in the property database.	この書式は、プロパティデータベースでプロパティを保存したときに保存されます。
@@ -3169,6 +3183,7 @@ This installation is updated by its package manager or by hand: OpenECraft only 
 This page	このページ
 This page contains schematic content which is not evaluated on non-schematic pages.	このページには回路図の内容が含まれていますが、回路図以外のページでは評価されません。
 This page in the simulated state (SVG)	シミュレーション状態のこのページ (SVG)
+This plugin is not started before you allow it. What it says about itself is not proven.	このプラグインは、許可するまで起動しません。プラグイン自身の説明は証明されていません。
 This project folder looks like a copy of {}. Give it a new project ID?	このプロジェクトフォルダーは {} のコピーのようです。新しいプロジェクト ID を付けますか？
 This project is subproject {} of {} (taken out {}). Save it and insert it into the main project when the work is done.	このプロジェクトは {1} のサブプロジェクト {0} です ({2} に切り出し)。作業が完了したら保存して、メインプロジェクトに挿入してください。
 This project was made before text sizes were heights of the capitals (ISO 3098): its texts now print about 11 % larger. What becomes of its text sizes?	このプロジェクトは、テキストサイズが大文字の高さ (ISO 3098) になる前に作成されました。そのテキストは現在、約 11 % 大きく印刷されます。テキストサイズをどうしますか？
@@ -3208,6 +3223,9 @@ Translate the project texts; documentation per language	プロジェクトテキ
 Translate the values	値を翻訳
 Translation	翻訳
 Transmittance	透過率
+Trust and start	信頼して起動
+Trust it only if you know who made it. It is then kept for the next sessions; another version of it asks again.	作成者がわかっている場合にのみ信頼してください。その後は次回以降のセッションのために保存されます。別のバージョンの場合はもう一度確認します。
+Trust this plugin?	このプラグインを信頼しますか?
 Try again	再試行
 Turn about the vertical, counter-clockwise seen from above (90 °: the fronts face to the right)	鉛直軸まわりの回転 (上から見て反時計回り、90 °: 正面が右向き)
 Turn along a vertical conductor	垂直な導体に沿って回転
@@ -3308,6 +3326,7 @@ Voltage at maximum power	最大出力時の電圧
 Voltage drop: {} V ({} %)	電圧降下: {} V ({} %)
 Voltage: {} V AC	電圧: {} V AC
 Voltage: {} V DC	電圧: {} V DC
+WASM plugin (ZIP)	WASM プラグイン (ZIP)
 WGS 84, written into the site of IFC exports	WGS 84。IFC エクスポートの敷地に書き込まれます
 Waiting for the model…	モデルを待っています…
 Waiting for the server	サーバー待ち
@@ -3327,6 +3346,7 @@ Welcome to OpenECraft	OpenECraft へようこそ
 What is new	新機能
 What is selected in the panel layout or the 3D view on its page of the schematic: the main function of a device, the wires of a connection, the cores of a cable	盤レイアウトまたは3Dビューで選択したものを回路図のそのページで表示：デバイスの主機能、接続の電線、ケーブルの心線
 What is selected in the schematic is selected in the panel layout and the 3D view too, and the other way round: devices, terminals, wires and cables	回路図で選択したものは盤レイアウトと3Dビューでも選択され、その逆も同様です：デバイス、端子、電線、ケーブル
+What it may do	許可される操作
 What its devices are for (IEC 81346-2): gives them the letters of the project's scheme and lets the check compare their tags	そのデバイスの目的（IEC 81346-2）：プロジェクトの方式の英字を割り当て、チェックでタグを比較できるようにします
 What should be checked or changed?	何をチェックまたは変更しますか?
 What the copy holds	コピーの内容
@@ -3666,6 +3686,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} installation plan pages added	設置図ページを {} 件追加しました
 {} is in the schematic: cable {} from {}	{} は回路図にあります：ケーブル {}、接続元 {}
 {} is neither in the parts database nor on the parts server	{} は部品データベースにも部品サーバーにもありません
+{} is no plugin that can be loaded.	{} は読み込めるプラグインではありません。
 {} is not a project file: drop a project file (.oec, .oecz) to open it, a folder opens with File › Open	{} はプロジェクトファイルではありません: プロジェクトファイル (.oec, .oecz) をドロップすると開きます。フォルダーはファイル › 開く で開きます
 {} is not a project: drop a project file or folder to open it	{} はプロジェクトではありません: プロジェクトファイルまたはフォルダーをドロップすると開きます
 {} is not an enclosure: only enclosures can be dropped here	{} はエンクロージャーではありません。ここにはエンクロージャーのみドロップできます

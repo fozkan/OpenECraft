@@ -558,6 +558,10 @@ Invalid title block elements: {}	Geçersiz antet öğeleri: {}
 Invalid value for {}: {}	{} için geçersiz değer: {}
 Invalid view definition: {}	Geçersiz görünüm tanımı: {}
 It goes back by itself while nothing moves it forward	Hiçbir şey ileri hareket ettirmediği sürece kendiliğinden geri döner
+It runs in a sandbox without files and network and does not see the project	Dosyasız ve ağsız yalıtılmış bir ortamda çalışır ve projeyi görmez
+It runs in a sandbox without files and network: it can read and change the open project	Dosyasız ve ağsız yalıtılmış bir ortamda çalışır: açık projeyi okuyabilir ve değiştirebilir
+It runs in a sandbox without files and network: it can read the open project	Dosyasız ve ağsız yalıtılmış bir ortamda çalışır: açık projeyi okuyabilir
+It runs with your rights: it can read, change and send all files you have access to	Sizin haklarınızla çalışır: erişiminiz olan tüm dosyaları okuyabilir, değiştirebilir ve gönderebilir
 Item id	Öğe kimliği
 Item id of the frame	Çerçevenin öğe kimliği
 Item id of the function it shows; 0: a function of its own	Gösterdiği fonksiyonun öğe kimliği; 0: kendi fonksiyonu
@@ -1070,6 +1074,7 @@ Plot frame (list_frames); empty = the project default	Çizim çerçevesi (list_f
 Plot frames, title blocks and page templates of the project	Projenin çizim çerçeveleri, antetleri ve sayfa şablonları
 Plug tag, e.g. -X10	Fiş etiketi, ör. -X10
 Plugin id '{}' is not snake_case	'{}' eklenti kimliği snake_case değil
+Plugin {} is a program: only WASM plugins are loaded from a file	{} eklentisi bir programdır: dosyadan yalnızca WASM eklentileri yüklenir
 Plugin {} is loaded twice	{} eklentisi iki kez yüklendi
 Plugin {} needs a newer OpenECraft (API {})	{} eklentisi daha yeni bir OpenECraft gerektiriyor (API {})
 Plugin {}: command {} needs no project but may change it; only a command with the effect read can run without a project	Eklenti {}: {} komutu proje gerektirmiyor ancak onu değiştirebilir; proje olmadan yalnızca etkisi read olan bir komut çalışabilir
@@ -1437,6 +1442,7 @@ Text while a revision is a draft or nothing is released yet (placeholders allowe
 Text while a revision is in review or was rejected	Bir revizyon incelemedeyken veya reddedildiyse metin
 Text; placeholders such as {page} or {prop:Name} are filled in when drawn	Metin; {page} veya {prop:Name} gibi yer tutucular çizilirken doldurulur
 The ID this computer has in the project, as its entry in the client table holds it	Bu bilgisayarın projedeki kimliği, istemci tablosundaki kaydında olduğu gibi
+The archive has no {}	Arşivde {} yok
 The arms of a corner are one vertical and one horizontal direction, e.g. down left, not {}	Bir köşenin kolları bir dikey ve bir yatay yöndür, örn. down left, {} değil
 The cable definition line crosses no wire	Kablo tanımlama çizgisi hiçbir teli kesmiyor
 The cable definition line has no length	Kablo tanımlama çizgisinin uzunluğu yok

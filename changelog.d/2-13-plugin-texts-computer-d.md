@@ -1,0 +1,1 @@
+- **The question about plugins in all languages:** the window that asks whether a plugin may start, and the texts of WASM plugins loaded from a file, are translated into the 16 further languages too.

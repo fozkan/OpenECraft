@@ -64,6 +64,7 @@
 ? = not in the schematic yet	? = 尚未在原理图中
 A DXF or DWG drawing as graphics on the open page, at the scale you choose	以图形形式放在打开页面上的 DXF 或 DWG 图纸，按所选比例
 A DXF or DWG of another trade under the drawing: linked to its file, kept as an embedded copy, placed by its origin	放在图纸下方的其他专业的 DXF 或 DWG：与其文件关联，保存为嵌入副本，按其原点放置
+A WASM plugin runs without access to files and the network. It is loaded from a ZIP file with its plugin.json and its module, and is kept for the next sessions.	WASM 插件运行时无法访问文件和网络。它从包含其 plugin.json 和模块的 ZIP 文件加载，并为以后的会话保留。
 A box that shades the light and reflects it	一个遮挡并反射光线的长方体
 A bug report takes along what the import knows about the file; the file itself is not sent.	错误报告会附上导入时获知的文件信息；文件本身不会发送。
 A cable gland for every cable that leaves an enclosure and finds no free gland that takes it	为每根离开机柜且找不到可容纳它的空闲密封接头的电缆添加一个电缆密封接头
@@ -843,6 +844,7 @@ Distributed neutral	带中性线
 Diversity factor	同时系数
 Divider	隔板
 Do not look for updates	不检查更新
+Do not trust	不信任
 Do the gesture…	请做出动作…
 Dock	停靠
 Dock pane	停靠窗格
@@ -1418,6 +1420,7 @@ Keeps the page where it is: cross references and jumps from the navigators open 
 Kept changes	保留的更改
 Kept in the settings file of the user and used by every project.	保存在用户的设置文件中，所有项目都使用。
 Kept in the settings file of the user. A project may set its own number of undo steps; the name and the recent projects are settings of this computer.	保存在用户的设置文件中。项目可以设置自己的撤销步数；名称和最近项目是这台计算机的设置。
+Kept plugins that do not load	已保留但无法加载的插件
 Key tips of the ribbon	功能区访问键
 Key: {}	键：{}
 Keyboard cursor	键盘光标
@@ -1505,6 +1508,7 @@ List for	列表：
 List projects	列出项目
 Listening on {}	运行于 {}
 Live	带电
+Load WASM plugin…	加载 WASM 插件…
 Load losses	负载损耗
 Load models	加载模型
 Load preset	加载预设
@@ -1675,6 +1679,7 @@ Name the inspector in the report data first.	请先在报告数据中填写检�
 Name, parameters, formulas and page conditions of the project as a template	项目作为模板的名称、参数、公式和页条件
 Name; Data Type; Logical Address; Comment – for PLC programming tools	名称; 数据类型; 逻辑地址; 注释 – 用于 PLC 编程工具
 Named copy of this form, for report blocks	此表单的命名副本，用于报表块
+Names as its author	自称的作者
 Names: letter (identifying letters), n (counter), page, column and row (where the device is placed), joined with &; pad_digits(page, 2) writes page 9 as 09. Without n, a second device in the same place gets .2.	名称：letter（标识字母）、n（计数器）、page、column 和 row（设备放置的位置），用 & 连接；pad_digits(page, 2) 将第 9 页写为 09。没有 n 时，同一位置的第二个设备得到 .2。
 Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	名称：letter（标识字母）、n（计数器）、page、column 和 row（主功能所在位置），用 & 连接
 Navigators	导航器
@@ -1808,6 +1813,7 @@ No saved workspaces yet.	尚无保存的工作区。
 No segments yet: add one, or import a CSV / Excel file.	尚无规划段：请添加一个，或导入 CSV / Excel 文件。
 No segments yet: draw them in the plant layout.	尚无布线段：请在工厂布局中绘制。
 No shortcut	无快捷方式
+No signature	无签名
 No single-line symbols and no power devices in the schematic.	原理图中没有单线符号，也没有动力设备。
 No stations: add one or use the automatic configuration.	没有站：请添加一个站或使用自动组态。
 No string yet: the modules are not connected.	尚无组串：组件未连接。
@@ -2145,9 +2151,12 @@ Plot boundary drawn: {} m²	已绘制场地边界：{} m²
 Plot boundary drawn: {} m²; outside it: {}	已绘制场地边界：{} m²；其外：{}
 Plot, {}	场地，{}
 Plug in card	插入卡件
+Plugin	插件
 Plugin commands	插件命令
 Plugin panes	插件窗格
+Plugin {} loaded	插件 {} 已加载
 Plugins add commands, checks, reports and exports. External plugins are loaded from the folders in the environment variable {} (one subfolder with a plugin.json per plugin).	插件可添加命令、检查、报表和导出。外部插件从环境变量 {} 中的文件夹加载（每个插件一个包含 plugin.json 的子文件夹）。
+Plugins of an earlier session	以前会话的插件
 Plus and minus leads from the modules to the inverter	从组件到逆变器的正极和负极电缆
 Points	点
 Points of the centre line	中心线的点
@@ -2713,6 +2722,8 @@ Sign in in the Project server pane; the project opens afterwards	在“项目服
 Sign in…	登录…
 Signed in to {} as {}	已作为 {1} 登录到 {0}
 Signed out of Vault	已从 Vault 注销
+Signed with a key that nobody here confirmed: {}	使用此处无人确认的密钥签名：{}
+Signed with a trusted key: {}	已用受信任的密钥签名：{}
 Simulate the circuits of the project: operate the buttons and switches on the page and watch the wires, lamps and relays	仿真项目的电路：操作页上的按钮和开关，观察导线、指示灯和继电器
 Simulation control	仿真控制
 Simulation speed	仿真速度
@@ -3054,6 +3065,8 @@ The plugin of the simulation is switched off	仿真插件已关闭
 The plugin of this command is switched off	此命令的插件已关闭
 The plugin of wiring is switched off	接线插件已关闭
 The plugin {} is switched off	插件{}已关闭
+The plugins kept from earlier sessions could not be read. They are left as they are; plugins loaded from a file now are for this session only.	无法读取以前会话保留的插件。它们保持原样；现在从文件加载的插件仅用于本次会话。
+The plugins of the last session are still being read. Try again in a moment.	仍在读取上次会话的插件。请稍后重试。
 The point's coordinates in the coordinate reference system	该点在坐标参考系中的坐标
 The post; its accessories are the table beams, rails and clamps	立柱；其附件为支架横梁、导轨和夹具
 The pre-planning plugin is switched off	预规划插件已关闭
@@ -3155,6 +3168,7 @@ There are several segments {}: rename one of them	有多个规划段 {}：请重
 These options came along without their configurator condition, which the target does not have or does not meet: {}	这些选项已复制，但不带配置器条件，因为目标没有该条件或不满足该条件：{}
 These settings are edited in their panes:	这些设置在各自的窗格中编辑：
 They stay and shine with the field; otherwise the field takes their place	它们保留并与阵列一起发光；否则阵列取代它们
+They stay kept and are tried again at the next start.	它们会继续保留，并在下次启动时重试。
 Thickness	厚度
 Thinner air needs more air flow	空气越稀薄，所需风量越大
 This format is saved when the property is saved in the property database.	在属性数据库中保存该属性时，此格式才会保存。
@@ -3163,6 +3177,7 @@ This installation is updated by its package manager or by hand: OpenECraft only 
 This page	此页
 This page contains schematic content which is not evaluated on non-schematic pages.	此页包含原理图内容，这些内容在非原理图页上不会被评估。
 This page in the simulated state (SVG)	仿真状态下的此页 (SVG)
+This plugin is not started before you allow it. What it says about itself is not proven.	在您允许之前，此插件不会启动。它对自身的说明未经证实。
 This project folder looks like a copy of {}. Give it a new project ID?	此项目文件夹可能是 {} 的副本。是否为其分配新的项目 ID？
 This project is subproject {} of {} (taken out {}). Save it and insert it into the main project when the work is done.	此项目是 {1} 的子项目 {0}（移出于 {2}）。完成工作后，请保存并将其插入主项目。
 This project was made before text sizes were heights of the capitals (ISO 3098): its texts now print about 11 % larger. What becomes of its text sizes?	此项目创建于文本尺寸采用大写字母高度 (ISO 3098) 之前：其文本现在打印时约大 11 %。如何处理其文本尺寸？
@@ -3202,6 +3217,9 @@ Translate the project texts; documentation per language	翻译项目文本；按
 Translate the values	翻译这些值
 Translation	翻译
 Transmittance	透射率
+Trust and start	信任并启动
+Trust it only if you know who made it. It is then kept for the next sessions; another version of it asks again.	仅当您知道是谁制作的时才信任它。之后它会为以后的会话保留；其他版本会再次询问。
+Trust this plugin?	信任此插件？
 Try again	重试
 Turn about the vertical, counter-clockwise seen from above (90 °: the fronts face to the right)	绕垂直轴旋转，从上方看为逆时针（90 °：正面朝右）
 Turn along a vertical conductor	沿垂直导线旋转
@@ -3302,6 +3320,7 @@ Voltage at maximum power	最大功率点电压
 Voltage drop: {} V ({} %)	电压降：{} V（{} %）
 Voltage: {} V AC	电压：{} V AC
 Voltage: {} V DC	电压：{} V DC
+WASM plugin (ZIP)	WASM 插件 (ZIP)
 WGS 84, written into the site of IFC exports	WGS 84，写入 IFC 导出的场地
 Waiting for the model…	正在等待模型…
 Waiting for the server	等待服务器
@@ -3320,6 +3339,7 @@ Welcome to OpenECraft	欢迎使用 OpenECraft
 What is new	新功能
 What is selected in the panel layout or the 3D view on its page of the schematic: the main function of a device, the wires of a connection, the cores of a cable	安装板布局或三维视图中选中的内容在原理图中所在的页面：设备的主功能、连接的导线、电缆的芯线
 What is selected in the schematic is selected in the panel layout and the 3D view too, and the other way round: devices, terminals, wires and cables	在原理图中选中的内容也会在安装板布局和三维视图中选中，反过来也一样：设备、端子、导线和电缆
+What it may do	它可以做什么
 What its devices are for (IEC 81346-2): gives them the letters of the project's scheme and lets the check compare their tags	其设备的作用（IEC 81346-2）：为其分配项目方案的字母，并使检查能比较其标识符
 What should be checked or changed?	应检查或更改什么？
 What the copy holds	副本包含的内容
@@ -3659,6 +3679,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} installation plan pages added	已添加 {} 个安装平面图页
 {} is in the schematic: cable {} from {}	{} 已在原理图中：电缆 {} 来自 {}
 {} is neither in the parts database nor on the parts server	{} 不在部件数据库中，也不在部件服务器上
+{} is no plugin that can be loaded.	{} 不是可以加载的插件。
 {} is not a project file: drop a project file (.oec, .oecz) to open it, a folder opens with File › Open	{} 不是项目文件：拖放项目文件 (.oec, .oecz) 即可打开，文件夹请通过文件 › 打开来打开
 {} is not a project: drop a project file or folder to open it	{} 不是项目：拖放项目文件或文件夹即可打开
 {} is not an enclosure: only enclosures can be dropped here	{} 不是机柜：此处只能拖放机柜

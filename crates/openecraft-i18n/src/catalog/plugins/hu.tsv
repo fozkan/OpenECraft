@@ -557,6 +557,10 @@ Invalid title block elements: {}	Érvénytelen szövegmező-elemek: {}
 Invalid value for {}: {}	Érvénytelen érték ehhez: {}: {}
 Invalid view definition: {}	Érvénytelen nézetdefiníció: {}
 It goes back by itself while nothing moves it forward	Magától visszatér, amíg semmi sem mozgatja előre
+It runs in a sandbox without files and network and does not see the project	Elszigetelten fut, fájlok és hálózat nélkül, és nem látja a projektet
+It runs in a sandbox without files and network: it can read and change the open project	Elszigetelten fut, fájlok és hálózat nélkül: olvashatja és módosíthatja a megnyitott projektet
+It runs in a sandbox without files and network: it can read the open project	Elszigetelten fut, fájlok és hálózat nélkül: olvashatja a megnyitott projektet
+It runs with your rights: it can read, change and send all files you have access to	Az Ön jogaival fut: minden fájlt olvashat, módosíthat és elküldhet, amelyhez Önnek hozzáférése van
 Item id	Elemazonosító
 Item id of the frame	A keret elemazonosítója
 Item id of the function it shows; 0: a function of its own	A megjelenített funkció elemazonosítója; 0: saját funkció
@@ -1067,6 +1071,7 @@ Plot frame (list_frames); empty = the project default	Rajzkeret (list_frames); �
 Plot frames, title blocks and page templates of the project	A projekt rajzkeretei, szövegmezői és oldalsablonjai
 Plug tag, e.g. -X10	Csatlakozódugó-azonosító, pl. -X10
 Plugin id '{}' is not snake_case	A(z) '{}' bővítményazonosító nem snake_case formátumú
+Plugin {} is a program: only WASM plugins are loaded from a file	A(z) {} bővítmény egy program: fájlból csak WASM-bővítmények tölthetők be
 Plugin {} is loaded twice	A(z) {} bővítmény kétszer van betöltve
 Plugin {} needs a newer OpenECraft (API {})	A(z) {} bővítményhez újabb OpenECraft szükséges (API {})
 Plugin {}: command {} needs no project but may change it; only a command with the effect read can run without a project	Bővítmény {}: a(z) {} parancsnak nem kell projekt, de módosíthatja azt; projekt nélkül csak read hatású parancs futhat
@@ -1434,6 +1439,7 @@ Text while a revision is a draft or nothing is released yet (placeholders allowe
 Text while a revision is in review or was rejected	Szöveg, amíg egy revízió ellenőrzés alatt áll vagy elutasították
 Text; placeholders such as {page} or {prop:Name} are filled in when drawn	Szöveg; a helyőrzők, például {page} vagy {prop:Name}, rajzoláskor töltődnek ki
 The ID this computer has in the project, as its entry in the client table holds it	A számítógép azonosítója a projektben, ahogy a klienstábla bejegyzése tartalmazza
+The archive has no {}	Az archívumban nincs {}
 The arms of a corner are one vertical and one horizontal direction, e.g. down left, not {}	A sarok karjai egy függőleges és egy vízszintes irány, pl. down left, nem {}
 The cable definition line crosses no wire	A kábeldefiníciós vonal nem keresztez vezetéket
 The cable definition line has no length	A kábeldefiníciós vonalnak nincs hossza

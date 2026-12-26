@@ -557,6 +557,10 @@ Invalid title block elements: {}	Ugyldige elementer i tegningshovedet: {}
 Invalid value for {}: {}	Ugyldig værdi for {}: {}
 Invalid view definition: {}	Ugyldig visningsdefinition: {}
 It goes back by itself while nothing moves it forward	Den går selv tilbage, så længe intet bevæger den fremad
+It runs in a sandbox without files and network and does not see the project	Det kører i en sandkasse uden filer og netværk og ser ikke projektet
+It runs in a sandbox without files and network: it can read and change the open project	Det kører i en sandkasse uden filer og netværk: det kan læse og ændre det åbne projekt
+It runs in a sandbox without files and network: it can read the open project	Det kører i en sandkasse uden filer og netværk: det kan læse det åbne projekt
+It runs with your rights: it can read, change and send all files you have access to	Det kører med dine rettigheder: det kan læse, ændre og sende alle filer, du har adgang til
 Item id	Element-id
 Item id of the frame	Element-id for rammen
 Item id of the function it shows; 0: a function of its own	Element-id for den funktion, den viser; 0: en egen funktion
@@ -1067,6 +1071,7 @@ Plot frame (list_frames); empty = the project default	Plotramme (list_frames); t
 Plot frames, title blocks and page templates of the project	Tegningsrammer, tegningshoveder og sideskabeloner i projektet
 Plug tag, e.g. -X10	Stikmærkning, f.eks. -X10
 Plugin id '{}' is not snake_case	Plugin-id '{}' er ikke snake_case
+Plugin {} is a program: only WASM plugins are loaded from a file	Plugin {} er et program: kun WASM-plugins indlæses fra en fil
 Plugin {} is loaded twice	Plugin {} er indlæst to gange
 Plugin {} needs a newer OpenECraft (API {})	Plugin {} kræver en nyere OpenECraft (API {})
 Plugin {}: command {} needs no project but may change it; only a command with the effect read can run without a project	Plugin {}: kommandoen {} kræver intet projekt, men kan ændre det; kun en kommando med effekten read kan køre uden projekt
@@ -1434,6 +1439,7 @@ Text while a revision is a draft or nothing is released yet (placeholders allowe
 Text while a revision is in review or was rejected	Tekst, mens en revision er til gennemgang eller er afvist
 Text; placeholders such as {page} or {prop:Name} are filled in when drawn	Tekst; pladsholdere som {page} eller {prop:Name} udfyldes ved tegning
 The ID this computer has in the project, as its entry in the client table holds it	Det ID, denne computer har i projektet, som dens post i klienttabellen angiver det
+The archive has no {}	Arkivet har ingen {}
 The arms of a corner are one vertical and one horizontal direction, e.g. down left, not {}	Et hjørnes arme er en lodret og en vandret retning, f.eks. down left, ikke {}
 The cable definition line crosses no wire	Kabeldefinitionslinjen krydser ingen ledning
 The cable definition line has no length	Kabeldefinitionslinjen har ingen længde

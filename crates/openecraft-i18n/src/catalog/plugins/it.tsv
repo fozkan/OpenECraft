@@ -557,6 +557,10 @@ Invalid title block elements: {}	Elementi del cartiglio non validi: {}
 Invalid value for {}: {}	Valore non valido per {}: {}
 Invalid view definition: {}	Definizione di vista non valida: {}
 It goes back by itself while nothing moves it forward	Torna indietro da solo finché nulla lo muove in avanti
+It runs in a sandbox without files and network and does not see the project	Funziona in un ambiente isolato senza file e rete e non vede il progetto
+It runs in a sandbox without files and network: it can read and change the open project	Funziona in un ambiente isolato senza file e rete: può leggere e modificare il progetto aperto
+It runs in a sandbox without files and network: it can read the open project	Funziona in un ambiente isolato senza file e rete: può leggere il progetto aperto
+It runs with your rights: it can read, change and send all files you have access to	Funziona con i tuoi diritti: può leggere, modificare e inviare tutti i file a cui hai accesso
 Item id	ID elemento
 Item id of the frame	Id dell'elemento del telaio
 Item id of the function it shows; 0: a function of its own	Id dell'elemento della funzione che mostra; 0: una funzione propria
@@ -1067,6 +1071,7 @@ Plot frame (list_frames); empty = the project default	Cornice di stampa (list_fr
 Plot frames, title blocks and page templates of the project	Cornici di stampa, cartigli e modelli di pagina del progetto
 Plug tag, e.g. -X10	Sigla connettore, ad es. -X10
 Plugin id '{}' is not snake_case	L'ID del plugin '{}' non è in snake_case
+Plugin {} is a program: only WASM plugins are loaded from a file	Il plugin {} è un programma: da un file si caricano solo plugin WASM
 Plugin {} is loaded twice	Il plugin {} è caricato due volte
 Plugin {} needs a newer OpenECraft (API {})	Il plugin {} richiede una versione più recente di OpenECraft (API {})
 Plugin {}: command {} needs no project but may change it; only a command with the effect read can run without a project	Plugin {}: il comando {} non richiede un progetto ma può modificarlo; senza progetto può essere eseguito solo un comando con effetto read
@@ -1434,6 +1439,7 @@ Text while a revision is a draft or nothing is released yet (placeholders allowe
 Text while a revision is in review or was rejected	Testo mentre una revisione è in revisione o è stata respinta
 Text; placeholders such as {page} or {prop:Name} are filled in when drawn	Testo; i segnaposto come {page} o {prop:Name} vengono compilati al momento del disegno
 The ID this computer has in the project, as its entry in the client table holds it	L'ID che questo computer ha nel progetto, come lo contiene la sua voce nella tabella dei client
+The archive has no {}	L'archivio non contiene {}
 The arms of a corner are one vertical and one horizontal direction, e.g. down left, not {}	I bracci di un angolo sono una direzione verticale e una orizzontale, ad es. down left, non {}
 The cable definition line crosses no wire	La linea di definizione cavo non incrocia alcun conduttore
 The cable definition line has no length	La linea di definizione cavo non ha lunghezza

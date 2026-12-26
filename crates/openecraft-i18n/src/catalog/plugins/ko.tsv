@@ -552,6 +552,10 @@ Invalid report definition: {}	잘못된 보고서 정의: {}
 Invalid title block elements: {}	잘못된 표제란 요소: {}
 Invalid view definition: {}	잘못된 보기 정의: {}
 It goes back by itself while nothing moves it forward	전진시키는 것이 없는 동안 스스로 되돌아갑니다
+It runs in a sandbox without files and network and does not see the project	파일과 네트워크가 없는 격리된 환경에서 실행되며 프로젝트를 볼 수 없습니다
+It runs in a sandbox without files and network: it can read and change the open project	파일과 네트워크가 없는 격리된 환경에서 실행됩니다. 열린 프로젝트를 읽고 변경할 수 있습니다
+It runs in a sandbox without files and network: it can read the open project	파일과 네트워크가 없는 격리된 환경에서 실행됩니다. 열린 프로젝트를 읽을 수 있습니다
+It runs with your rights: it can read, change and send all files you have access to	사용자의 권한으로 실행됩니다. 사용자가 액세스할 수 있는 모든 파일을 읽고 변경하고 보낼 수 있습니다
 Item id	항목 ID
 Item id of the frame	프레임의 항목 ID
 Item id of the function it shows; 0: a function of its own	표시하는 기능의 항목 ID. 0: 고유 기능
@@ -1054,6 +1058,7 @@ Plot frame (list_frames); empty = the project default	플롯 프레임(list_fram
 Plot frames, title blocks and page templates of the project	프로젝트의 플롯 프레임, 표제란 및 페이지 템플릿
 Plug tag, e.g. -X10	플러그 태그(예: -X10)
 Plugin id '{}' is not snake_case	플러그인 ID '{}'이(가) snake_case가 아닙니다
+Plugin {} is a program: only WASM plugins are loaded from a file	플러그인 {}은(는) 프로그램입니다. 파일에서는 WASM 플러그인만 불러옵니다
 Plugin {} is loaded twice	플러그인 {}이(가) 두 번 로드되었습니다
 Plugin {} needs a newer OpenECraft (API {})	플러그인 {}에는 최신 OpenECraft(API {})가 필요합니다
 Plugin {}: command {} needs no project but may change it; only a command with the effect read can run without a project	플러그인 {}: 명령 {}은(는) 프로젝트가 필요 없지만 변경할 수 있습니다. 프로젝트 없이 실행할 수 있는 것은 효과가 read인 명령뿐입니다
@@ -1417,6 +1422,7 @@ Text when the revision is approved but not released	개정이 승인되었으나
 Text while a revision is a draft or nothing is released yet (placeholders allowed; empty: none)	개정이 초안이거나 아직 아무것도 릴리스되지 않은 경우의 텍스트(자리 표시자 가능, 비어 있음 = 없음)
 Text while a revision is in review or was rejected	개정이 검토 중이거나 거부된 경우의 텍스트
 Text; placeholders such as {page} or {prop:Name} are filled in when drawn	텍스트. {page} 또는 {prop:Name} 같은 자리 표시자는 그릴 때 채워집니다
+The archive has no {}	아카이브에 {}이(가) 없습니다
 The arms of a corner are one vertical and one horizontal direction, e.g. down left, not {}	모서리의 가지은 세로 방향 하나와 가로 방향 하나입니다, 예: down left. {}은(는) 아닙니다
 The cable definition line crosses no wire	케이블 정의 선이 어떤 전선과도 교차하지 않습니다
 The cable definition line has no length	케이블 정의 선의 길이가 없습니다
