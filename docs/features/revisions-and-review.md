@@ -77,6 +77,12 @@ not removed and added. `verify_incoming` verifies an incoming project against a 
 (a revision, a checkpoint or another project) without changing either: its changes, the data check, the
 check findings the reference does not have and the violated planning rules.
 
+Two projects without a common history have no ids in common. With the parameter `scheme` set to
+`standard`, both commands pair pages, devices, symbols, cables and parts by the ids another
+system gave both, then by name, tag, designation and number. Objects that cannot be told apart
+are listed as ambiguous, not as added or removed. The check findings are still recognized by the
+ids: between such projects `verify_incoming` lists almost all of them as new.
+
 ## Review: comments and redlining
 
 Comments on a page position with status (open, in

@@ -2259,6 +2259,8 @@ The cable of {} needs at least {} cores	Cablul lui {} are nevoie de cel puțin {
 The change would change what {} stands for in another element	Modificarea ar schimba ce reprezintă {} în alt element
 The codes set class by class for this project; a project template passes them on	Codurile stabilite clasă cu clasă pentru acest proiect; un șablon de proiect le transmite mai departe
 The comment does not end	Comentariul nu se încheie
+The comparison scheme {} has more than one rule for the kind {}	Schema de comparare {} are mai mult de o regulă pentru tipul {}
+The comparison scheme {} has no usable matching key for the kind {}	Schema de comparare {} nu are nicio cheie de potrivire utilizabilă pentru tipul {}
 The computer ID does not belong to project {}	ID-ul calculatorului nu aparține proiectului {}
 The configuration is not a JSON object	Configurația nu este un obiect JSON
 The connection point at {} has no name.	Punctul de conexiune de la {} nu are nume.
@@ -2318,6 +2320,7 @@ The loop does not end within a cycle	Bucla nu se încheie într-un ciclu
 The luminaire can hang 0 to {} mm below the ceiling	Corpul de iluminat poate fi suspendat de la 0 la {} mm sub tavan
 The macro box has no items left	Caseta macro nu mai are elemente
 The maintenance factor is above 0 and at most 1	Factorul de mentenanță este peste 0 și cel mult 1
+The matching key {} cannot be computed for {}: {}	Cheia de potrivire {} nu poate fi calculată pentru {}: {}
 The median illuminance outside is 0 or above	Mediana iluminării exterioare este 0 sau mai mare
 The middle of the device would not be on the rail	Mijlocul aparatului nu ar fi pe șină
 The middle of the furniture has to lie in the floor plan of {}	Mijlocul mobilierului trebuie să se afle în planul lui {}

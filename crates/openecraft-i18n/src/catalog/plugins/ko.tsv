@@ -191,6 +191,7 @@ Column {} is listed twice	열 {}이(가) 두 번 지정되었습니다
 Columns of the pattern	패턴의 열
 Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	페이지별 열(page), 프로젝트 전체에서 이어지는 열(project) 또는 같은 구조의 페이지에서 이어지는 열(측면의 키: function, location …)
 Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	열(쉼표로 구분): Material, Category, Text, Count, Enclosure, Group, No
+Comparison scheme for a project without a common history: objects pair by its matching keys, not by id (standard: the shipped scheme)	공통 이력이 없는 프로젝트를 위한 비교 스키마: 개체는 ID가 아니라 스키마의 일치 키로 짝지어집니다(standard: 제공된 스키마)
 Conductive frame that needs equipotential bonding	등전위 본딩이 필요한 도전성 프레임
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	외함 제조업체 컨피규레이터용 외함 구성: 시스템, 크기, 구성 요소, 부속품 및 가공
 Configurator condition, e.g. HEATER=yes (empty: switched by hand)	컨피규레이터 조건(예: HEATER=yes, 비워 두면 수동 전환)
@@ -840,6 +841,7 @@ No air-termination rod {} on building {}	건물 {1}에 피뢰침 {0}이(가) 없
 No built-in check is named {}: it applies to a check of a plugin of that name (list_checks)	{}(이)라는 기본 제공 검사가 없습니다: 이 설정은 같은 이름의 플러그인 검사에 적용됩니다(list_checks)
 No built-in page type {}	기본 제공 페이지 유형 {}이(가) 없습니다
 No bus system {}	버스 시스템 {} 없음
+No comparison scheme {}	비교 스키마 {}이(가) 없습니다
 No connection class {}	연결 클래스 {} 없음
 No connection point {} on this page	이 페이지에 연결 지점 {}이(가) 없습니다
 No connection symbol with id {}	id {}인 연결 기호가 없습니다

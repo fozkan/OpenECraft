@@ -195,6 +195,7 @@ Column {} is listed twice	Coloana {} este listată de două ori
 Columns of the pattern	Coloanele modelului
 Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	Coloane pe pagină (page), continuate pe proiect (project) sau pe paginile aceleiași structuri (cheia unui aspect: function, location …)
 Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	Coloane, separate prin virgulă: Material, Category, Text, Count, Enclosure, Group, No
+Comparison scheme for a project without a common history: objects pair by its matching keys, not by id (standard: the shipped scheme)	Schemă de comparare pentru un proiect fără istoric comun: obiectele se împerechează după cheile sale de potrivire, nu după ID (standard: schema livrată)
 Conductive frame that needs equipotential bonding	Cadru conductor care necesită legătură echipotențială
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	Configurația unei carcase pentru configuratorul producătorului de carcase: sistem, mărime, componente, accesorii și prelucrare
 Configurator condition, e.g. HEATER=yes (empty: switched by hand)	Condiție de configurator, de ex. ÎNCĂLZIRE=da (gol: comutată manual)
@@ -852,6 +853,7 @@ No built-in check is named {}: it applies to a check of a plugin of that name (l
 No built-in page type {}	Niciun tip de pagină încorporat {}
 No bus system {}	Niciun sistem de magistrală {}
 No checkpoint {}	Niciun punct de control {}
+No comparison scheme {}	Nicio schemă de comparare {}
 No connection class {}	Nu există clasa de conexiune {}
 No connection point {} on this page	Niciun punct de conexiune {} pe această pagină
 No connection symbol with id {}	Niciun simbol de conexiune cu id {}

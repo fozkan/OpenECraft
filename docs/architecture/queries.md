@@ -137,6 +137,10 @@ a, key in b, property ID, old value, new value). Kinds of change are added, dele
   ([E-19-044](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/19-revisions.md)). Objects with a foreign key
   ([storage.md](storage.md#interchange)) in both pair by that first. An unpaired object in a is deleted, in b added.
   Pairs of an ambiguous key are reported as such and not paired.
+  Built so far (`openecraft_core::compare::matching`, the scheme in `model/comparison.rs`): pages, devices, functions
+  (terminals and PLC points included), cables and parts, with the shipped scheme `standard`; a key can hold within the
+  paired parent only (a device on its page, a function in its device). An object whose key was ambiguous is reported,
+  not added or deleted. `compare_projects` and `verify_incoming` take the scheme as `scheme`. The library kind follows.
 - **What is compared.** The same scheme lists per kind the properties compared and whether added and deleted
   objects of that kind count as changes ([E-19-043](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/19-revisions.md)). It may list project
   settings too: project settings are properties of the project record ([storage.md](storage.md#settings-and-maintenance)),

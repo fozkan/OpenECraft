@@ -195,6 +195,7 @@ Column {} is listed twice	Kolonnen {} er angivet to gange
 Columns of the pattern	Mønstrets kolonner
 Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	Kolonner pr. side (page), fortsat over projektet (project) eller over siderne i samme struktur (nøglen for et aspekt: function, location …)
 Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	Kolonner, kommasepareret: Material, Category, Text, Count, Enclosure, Group, No
+Comparison scheme for a project without a common history: objects pair by its matching keys, not by id (standard: the shipped scheme)	Sammenligningsskema til et projekt uden fælles historik: objekter parres efter dets tilordningsnøgler, ikke efter id (standard: det medfølgende skema)
 Conductive frame that needs equipotential bonding	Ledende ramme, der kræver potentialudligning
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	Konfiguration af en kapsling til kapslingsproducentens konfigurator: system, størrelse, komponenter, tilbehør og bearbejdning
 Configurator condition, e.g. HEATER=yes (empty: switched by hand)	Konfiguratorbetingelse, f.eks. HEATER=yes (tom: skiftes manuelt)
@@ -852,6 +853,7 @@ No built-in check is named {}: it applies to a check of a plugin of that name (l
 No built-in page type {}	Ingen indbygget sidetype {}
 No bus system {}	Intet bussystem {}
 No checkpoint {}	Intet kontrolpunkt {}
+No comparison scheme {}	Intet sammenligningsskema {}
 No connection class {}	Ingen forbindelsesklasse {}
 No connection point {} on this page	Intet tilslutningspunkt {} på denne side
 No connection symbol with id {}	Intet forbindelsessymbol med id {}

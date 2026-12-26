@@ -2258,6 +2258,8 @@ The cable of {} needs at least {} cores	Кабелю {} нужно не мене
 The change would change what {} stands for in another element	Изменение изменило бы значение {} в другом элементе
 The codes set class by class for this project; a project template passes them on	Коды, заданные по классам для этого проекта; шаблон проекта передаёт их дальше
 The comment does not end	Комментарий не закрыт
+The comparison scheme {} has more than one rule for the kind {}	В схеме сравнения {} больше одного правила для вида {}
+The comparison scheme {} has no usable matching key for the kind {}	В схеме сравнения {} нет пригодного ключа сопоставления для вида {}
 The computer ID does not belong to project {}	ID компьютера не относится к проекту {}
 The configuration is not a JSON object	Конфигурация не является объектом JSON
 The connection point at {} has no name.	У точки подключения в {} нет имени.
@@ -2317,6 +2319,7 @@ The loop does not end within a cycle	Оператор цикла не завер
 The luminaire can hang 0 to {} mm below the ceiling	Светильник может висеть на расстоянии от 0 до {} mm ниже потолка
 The macro box has no items left	В рамке макроса не осталось элементов
 The maintenance factor is above 0 and at most 1	Коэффициент эксплуатации больше 0 и не более 1
+The matching key {} cannot be computed for {}: {}	Ключ сопоставления {} не удаётся вычислить для {}: {}
 The median illuminance outside is 0 or above	Медианная освещённость снаружи равна 0 или больше
 The middle of the device would not be on the rail	Середина устройства оказалась бы вне рейки
 The middle of the furniture has to lie in the floor plan of {}	Середина мебели должна лежать в плане {}

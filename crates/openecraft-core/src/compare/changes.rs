@@ -44,6 +44,8 @@ pub struct ObjectChange {
     pub object: &'static str,
     /// The id of the object, the same in `a` and `b`; `None` for an object paired by its name.
     pub id: Option<u64>,
+    /// Its id in `a` where a comparison scheme paired it with another one (`super::matching`).
+    pub old_id: Option<u64>,
     /// The name of the object in `b` (in `a` when removed).
     pub name: String,
     /// The page the object is on in `b` (in `a` when removed), by id.
@@ -56,8 +58,8 @@ pub struct ObjectChange {
 }
 
 impl ObjectChange {
-    fn whole(kind: Kind, object: &'static str, id: Option<u64>, name: String, page: Option<u64>) -> ObjectChange {
-        ObjectChange { kind, object, id, name, page, property: String::new(), old: String::new(), new: String::new() }
+    pub(super) fn whole(kind: Kind, object: &'static str, id: Option<u64>, name: String, page: Option<u64>) -> ObjectChange {
+        ObjectChange { kind, object, id, old_id: None, name, page, property: String::new(), old: String::new(), new: String::new() }
     }
 }
 
@@ -256,7 +258,7 @@ pub(crate) fn fields<T: Serialize>(old: &T, new: &T) -> Vec<(String, String, Str
 
 fn changed<T: Serialize>(object: &'static str, id: Option<u64>, name: &str, old: &T, new: &T, out: &mut Vec<ObjectChange>) {
     for (property, o, n) in fields(old, new) {
-        out.push(ObjectChange { kind: Kind::Changed, object, id, name: name.into(), page: None, property, old: o, new: n });
+        out.push(ObjectChange { kind: Kind::Changed, object, id, old_id: None, name: name.into(), page: None, property, old: o, new: n });
     }
 }
 

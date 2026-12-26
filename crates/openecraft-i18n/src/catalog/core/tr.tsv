@@ -2256,6 +2256,8 @@ The cable of {} needs at least {} cores	{} kablosu en az {} damar gerektirir
 The change would change what {} stands for in another element	Değişiklik, {} adının başka bir öğedeki anlamını değiştirir
 The codes set class by class for this project; a project template passes them on	Bu proje için sınıf sınıf belirlenen kodlar; bir proje şablonu bunları aktarır
 The comment does not end	Açıklama sonlanmıyor
+The comparison scheme {} has more than one rule for the kind {}	{} karşılaştırma şemasında şu tür için birden fazla kural var: {}
+The comparison scheme {} has no usable matching key for the kind {}	{} karşılaştırma şemasında şu tür için kullanılabilir eşleştirme anahtarı yok: {}
 The computer ID does not belong to project {}	Bilgisayar kimliği {} projesine ait değil
 The configuration is not a JSON object	Yapılandırma bir JSON nesnesi değil
 The connection point at {} has no name.	{} konumundaki bağlantı noktasının adı yok.
@@ -2315,6 +2317,7 @@ The loop does not end within a cycle	Döngü bir çevrim içinde sonlanmıyor
 The luminaire can hang 0 to {} mm below the ceiling	Armatür tavanın 0 ila {} mm altında asılabilir
 The macro box has no items left	Makro kutusunda hiç öğe kalmadı
 The maintenance factor is above 0 and at most 1	Bakım faktörü 0'ın üzerinde ve en çok 1'dir
+The matching key {} cannot be computed for {}: {}	{} eşleştirme anahtarı {} için hesaplanamıyor: {}
 The median illuminance outside is 0 or above	Dış aydınlık şiddetinin medyanı 0 veya üzerindedir
 The middle of the device would not be on the rail	Cihazın ortası rayın üzerinde olmazdı
 The middle of the furniture has to lie in the floor plan of {}	Mobilyanın ortası {} kat planı içinde olmalıdır

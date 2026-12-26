@@ -1,0 +1,1 @@
+- **Comparing projects without a common history:** `compare_projects` and `verify_incoming` take a comparison `scheme`. With `standard`, pages, devices, symbols, cables and parts pair by name, tag, designation and number instead of by their ids, after the IDs another system gave both. Objects that cannot be told apart are listed as ambiguous instead of added or removed (#1796).

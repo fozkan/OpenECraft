@@ -82,6 +82,13 @@ proyecto entrante frente a una referencia (una revisión, un punto de control u 
 ninguno de los dos: sus cambios, la comprobación de datos, los hallazgos de las
 comprobaciones que la referencia no tiene y las reglas de planificación incumplidas.
 
+Dos proyectos sin historia común no tienen ningún ID en común. Con el parámetro `scheme` en
+`standard`, ambos comandos emparejan páginas, dispositivos, símbolos, cables y artículos por los
+ID que otro sistema dio a ambos y después por nombre, identificador, designación y número. Los
+objetos que no se pueden distinguir figuran como ambiguos, no como añadidos o eliminados. Los
+hallazgos de las comprobaciones se siguen reconociendo por los ID: entre proyectos así,
+`verify_incoming` da casi todos como nuevos.
+
 ## Revisión: comentarios y marcado en rojo
 
 Comentarios en una posición de la página con estado (abierto, en

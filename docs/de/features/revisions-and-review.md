@@ -86,6 +86,13 @@ neuen Wert; ein umbenanntes Betriebsmittel ist geändert, nicht entfernt und hin
 Zwischenstand oder ein anderes Projekt), ohne eines der beiden zu ändern: seine Änderungen, die Datenprüfung,
 die Prüfbefunde, die die Referenz nicht hat, und die verletzten Planungsregeln.
 
+Zwei Projekte ohne gemeinsame Geschichte haben keine gemeinsamen IDs. Mit dem Parameter `scheme`
+auf `standard` ordnen beide Befehle Seiten, Betriebsmittel, Symbole, Kabel und Artikel nach den
+IDs zu, die ein anderes System beiden gegeben hat, dann nach Name, Kennzeichen, Bezeichnung und
+Nummer. Objekte, die sich nicht unterscheiden lassen, stehen als mehrdeutig in der Liste, nicht
+als hinzugefügt oder entfernt. Die Prüfbefunde werden weiter an den IDs erkannt: Zwischen solchen
+Projekten nennt `verify_incoming` fast alle als neu.
+
 ## Kommentierung: Kommentare und Redlining
 
 Kommentare an einer Seitenposition mit Status (offen, in

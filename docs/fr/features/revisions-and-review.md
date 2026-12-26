@@ -87,6 +87,13 @@ point de contrôle ou un autre projet) sans modifier ni l'un ni l'autre : ses mo
 contrôle des données, les constats des contrôles que la référence n'a pas et les règles de
 planification enfreintes.
 
+Deux projets sans historique commun n'ont aucun identifiant en commun. Avec le paramètre `scheme`
+à `standard`, les deux commandes associent pages, appareils, symboles, câbles et articles par les
+identifiants qu'un autre système a donnés aux deux, puis par nom, repère, désignation et numéro.
+Les objets impossibles à distinguer sont listés comme ambigus, et non comme ajoutés ou supprimés.
+Les constats des contrôles restent reconnus par les identifiants : entre de tels projets,
+`verify_incoming` les donne presque tous comme nouveaux.
+
 ## Revue : commentaires et annotations redline
 
 Des commentaires à une position de page avec état (ouvert, en

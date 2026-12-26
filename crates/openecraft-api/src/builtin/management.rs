@@ -11,6 +11,8 @@ use openecraft_core::{maintenance, options, subproject, unused_items, verify};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
 use openecraft_core::compare::changes::{changes, Kind as ChangeKind, ObjectChange};
+use openecraft_core::compare::matching::{matched, Matched};
+use openecraft_core::model::comparison::ComparisonScheme;
 use std::sync::Arc;
 
 pub struct Management;
@@ -71,6 +73,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("other", Kind::Object, tr_const!("The project compared with, as the JSON of a project file")),
             optional("revision", Kind::Str, tr_const!("Name of a revision or checkpoint of the project to compare with instead")),
             optional("baseline", Kind::Str, tr_const!("Former name of the parameter revision")),
+            optional("scheme", Kind::Str, tr_const!("Comparison scheme for a project without a common history: objects pair by its matching keys, not by id (standard: the shipped scheme)")),
         ],
         run: |c, a| compare_projects(c.project(), a),
     },
@@ -148,6 +151,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("reference", Kind::Object, tr_const!("The reference project, as the JSON of a project file")),
             optional("revision", Kind::Str, tr_const!("Name of a revision or checkpoint of the project to use as the reference instead")),
             optional("baseline", Kind::Str, tr_const!("Former name of the parameter revision")),
+            optional("scheme", Kind::Str, tr_const!("Comparison scheme for a project without a common history: objects pair by its matching keys, not by id (standard: the shipped scheme)")),
         ],
         run: |c, a| verify_incoming(c.project(), a),
     },
@@ -298,18 +302,55 @@ fn other_state(prj: &Project, a: &Args, param: &str) -> Result<(String, Arc<Proj
 }
 
 pub(crate) fn changes_json(prj: &Project, other: &Project, changes: &[ObjectChange]) -> Value {
-    let page = |id: Option<u64>| id.and_then(|id| prj.pages.iter().chain(&other.pages).find(|p| p.id == id)).map(|p| p.name.clone());
+    list_json(prj, other, changes, true)
+}
+
+/// [`changes_json`]; `common_ids`: an id is the same object in both projects. Without them the page of a removed object is
+/// looked up in the project that has it.
+fn list_json(prj: &Project, other: &Project, changes: &[ObjectChange], common_ids: bool) -> Value {
+    let page = |c: &ObjectChange| {
+        let (first, second) = if common_ids || c.kind != ChangeKind::Removed { (prj, other) } else { (other, prj) };
+        c.page.and_then(|id| first.pages.iter().chain(&second.pages).find(|p| p.id == id)).map(|p| p.name.clone())
+    };
     let list: Vec<Value> = changes
         .iter()
-        .map(|c| json!({ "kind": c.kind.key(), "object": c.object, "id": c.id, "name": c.name, "page": page(c.page), "property": c.property, "old": c.old, "new": c.new }))
+        .map(|c| {
+            let mut change = json!({ "kind": c.kind.key(), "object": c.object, "id": c.id, "name": c.name, "page": page(c), "property": c.property, "old": c.old, "new": c.new });
+            if let Some(id) = c.old_id {
+                change["old_id"] = json!(id);
+            }
+            change
+        })
         .collect();
     let count = |k: ChangeKind| changes.iter().filter(|c| c.kind == k).count();
     json!({ "added": count(ChangeKind::Added), "removed": count(ChangeKind::Removed), "changed": count(ChangeKind::Changed), "moved": count(ChangeKind::Moved), "changes": list })
 }
 
+/// The changes from `other` to `prj` by the comparison scheme the arguments name; `None` without one.
+fn by_scheme(prj: &Project, other: &Project, a: &Args) -> Result<Option<Matched>, String> {
+    let Some(name) = a.str("scheme").map(str::trim).filter(|s| !s.is_empty()) else { return Ok(None) };
+    if name != openecraft_core::model::comparison::STANDARD {
+        return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No comparison scheme {}", name)));
+    }
+    matched(other, prj, &ComparisonScheme::standard()).map(Some)
+}
+
+/// Adds what only a comparison by a scheme tells: how many objects it paired and the keys it could not pair by.
+fn matched_json(out: &mut Value, m: &Matched) {
+    out["paired"] = m.paired.iter().map(|(object, n)| (object.to_string(), json!(n))).collect::<serde_json::Map<_, _>>().into();
+    out["ambiguous"] = m.ambiguous.iter().map(|g| json!({ "object": g.object, "key": g.key, "old": g.a, "new": g.b })).collect();
+}
+
 fn compare_projects(prj: &Project, a: &Args) -> Result<Value, String> {
     let (revision, other) = other_state(prj, a, "other")?;
-    let mut out = changes_json(prj, &other, &changes(&other, prj));
+    let mut out = match by_scheme(prj, &other, a)? {
+        Some(m) => {
+            let mut out = list_json(prj, &other, &m.changes, false);
+            matched_json(&mut out, &m);
+            out
+        }
+        None => changes_json(prj, &other, &changes(&other, prj)),
+    };
     // `baseline`: the key before #1178.
     out["revision"] = json!(Some(revision).filter(|b| !b.is_empty()));
     out["baseline"] = out["revision"].clone();
@@ -488,12 +529,19 @@ fn checkpoint(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 
 fn verify_incoming(prj: &Project, a: &Args) -> Result<Value, String> {
     let (revision, reference) = other_state(prj, a, "reference")?;
-    let v = openecraft_analysis::incoming::verify_incoming(prj, &reference);
+    let by_scheme = by_scheme(prj, &reference, a)?;
+    let v = match &by_scheme {
+        Some(m) => openecraft_analysis::incoming::verify_incoming_with(prj, &reference, m.changes.clone()),
+        None => openecraft_analysis::incoming::verify_incoming(prj, &reference),
+    };
     let mut out = verification_json(prj, &v.data, Vec::new());
     out["passed"] = json!(v.passed());
     out["revision"] = json!(Some(revision).filter(|b| !b.is_empty()));
     out["baseline"] = out["revision"].clone();
-    out["comparison"] = changes_json(prj, &reference, &v.changes);
+    out["comparison"] = list_json(prj, &reference, &v.changes, by_scheme.is_none());
+    if let Some(m) = &by_scheme {
+        matched_json(&mut out["comparison"], m);
+    }
     out["new_findings"] = v
         .new_findings
         .iter()

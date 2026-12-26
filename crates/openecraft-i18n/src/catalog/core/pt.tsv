@@ -2261,6 +2261,8 @@ The cable of {} needs at least {} cores	O cabo de {} precisa de pelo menos {} ve
 The change would change what {} stands for in another element	A alteração mudaria o que {} representa em outro elemento
 The codes set class by class for this project; a project template passes them on	Os códigos definidos classe a classe para este projeto; um modelo de projeto os transmite
 The comment does not end	O comentário não termina
+The comparison scheme {} has more than one rule for the kind {}	O esquema de comparação {} tem mais de uma regra para o tipo {}
+The comparison scheme {} has no usable matching key for the kind {}	O esquema de comparação {} não tem nenhuma chave de correspondência utilizável para o tipo {}
 The computer ID does not belong to project {}	O ID do computador não pertence ao projeto {}
 The configuration is not a JSON object	A configuração não é um objeto JSON
 The connection point at {} has no name.	O ponto de conexão em {} não tem nome.
@@ -2320,6 +2322,7 @@ The loop does not end within a cycle	O laço não termina dentro de um ciclo
 The luminaire can hang 0 to {} mm below the ceiling	A luminária pode ficar suspensa de 0 a {} mm abaixo do teto
 The macro box has no items left	A caixa de macro não tem mais itens
 The maintenance factor is above 0 and at most 1	O fator de manutenção é maior que 0 e no máximo 1
+The matching key {} cannot be computed for {}: {}	A chave de correspondência {} não pode ser calculada para {}: {}
 The median illuminance outside is 0 or above	A iluminância externa mediana é 0 ou maior
 The middle of the device would not be on the rail	O meio do dispositivo não ficaria sobre o trilho
 The middle of the furniture has to lie in the floor plan of {}	O centro da mobília precisa ficar na planta baixa de {}

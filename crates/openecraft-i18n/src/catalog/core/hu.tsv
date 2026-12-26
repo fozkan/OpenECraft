@@ -2257,6 +2257,8 @@ The cable of {} needs at least {} cores	A(z) {} kábelének legalább {} érre v
 The change would change what {} stands for in another element	A módosítás megváltoztatná, mit jelent {} egy másik elemben
 The codes set class by class for this project; a project template passes them on	Az ehhez a projekthez osztályonként megadott kódok; a projektsablon továbbadja őket
 The comment does not end	A megjegyzés nincs lezárva
+The comparison scheme {} has more than one rule for the kind {}	A(z) {} összehasonlítási sémának egynél több szabálya van ehhez a fajtához: {}
+The comparison scheme {} has no usable matching key for the kind {}	A(z) {} összehasonlítási sémának nincs használható párosítási kulcsa ehhez a fajtához: {}
 The computer ID does not belong to project {}	A számítógép azonosítója nem tartozik a(z) {} projekthez
 The configuration is not a JSON object	A konfiguráció nem JSON-objektum
 The connection point at {} has no name.	A(z) {} helyen lévő csatlakozási pontnak nincs neve.
@@ -2316,6 +2318,7 @@ The loop does not end within a cycle	A hurok nem ér véget egy cikluson belül
 The luminaire can hang 0 to {} mm below the ceiling	A lámpatest 0–{} mm-rel lóghat a mennyezet alatt
 The macro box has no items left	A makródoboznak nem maradt eleme
 The maintenance factor is above 0 and at most 1	A karbantartási tényező 0 fölött van és legfeljebb 1
+The matching key {} cannot be computed for {}: {}	A(z) {} párosítási kulcs nem számítható ki ehhez: {}: {}
 The median illuminance outside is 0 or above	A kinti megvilágítás mediánja 0 vagy afölött van
 The middle of the device would not be on the rail	A készülék közepe nem lenne a sínen
 The middle of the furniture has to lie in the floor plan of {}	A bútor közepének a(z) {} alaprajzán kell feküdnie

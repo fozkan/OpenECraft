@@ -2260,6 +2260,8 @@ The cable of {} needs at least {} cores	Kabeln för {} behöver minst {} ledare
 The change would change what {} stands for in another element	Ändringen skulle ändra vad {} står för i ett annat element
 The codes set class by class for this project; a project template passes them on	Koderna som angetts klass för klass för detta projekt; en projektmall för dem vidare
 The comment does not end	Kommentaren avslutas inte
+The comparison scheme {} has more than one rule for the kind {}	Jämförelseschemat {} har mer än en regel för typen {}
+The comparison scheme {} has no usable matching key for the kind {}	Jämförelseschemat {} har ingen användbar matchningsnyckel för typen {}
 The computer ID does not belong to project {}	Dator-ID:t hör inte till projektet {}
 The configuration is not a JSON object	Konfigurationen är inte ett JSON-objekt
 The connection point at {} has no name.	Anslutningspunkten vid {} har inget namn.
@@ -2319,6 +2321,7 @@ The loop does not end within a cycle	Slingan avslutas inte inom en cykel
 The luminaire can hang 0 to {} mm below the ceiling	Armaturen kan hänga 0 till {} mm under taket
 The macro box has no items left	Makrorutan har inga objekt kvar
 The maintenance factor is above 0 and at most 1	Underhållsfaktorn är över 0 och högst 1
+The matching key {} cannot be computed for {}: {}	Matchningsnyckeln {} kan inte beräknas för {}: {}
 The median illuminance outside is 0 or above	Medianen av belysningsstyrkan utomhus är 0 eller högre
 The middle of the device would not be on the rail	Apparatens mitt skulle inte ligga på skenan
 The middle of the furniture has to lie in the floor plan of {}	Möbelns mitt måste ligga i planritningen för {}

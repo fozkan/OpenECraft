@@ -195,6 +195,7 @@ Column {} is listed twice	Kolumna {} jest podana dwa razy
 Columns of the pattern	Kolumny wzoru
 Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	Kolumny na stronę (page), kontynuowane w projekcie (project) lub na stronach tej samej struktury (klucz aspektu: function, location …)
 Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	Kolumny, rozdzielone przecinkami: Material, Category, Text, Count, Enclosure, Group, No
+Comparison scheme for a project without a common history: objects pair by its matching keys, not by id (standard: the shipped scheme)	Schemat porównania dla projektu bez wspólnej historii: obiekty są łączone według jego kluczy dopasowania, a nie według ID (standard: schemat dostarczony)
 Conductive frame that needs equipotential bonding	Rama przewodząca wymagająca połączeń wyrównawczych
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	Konfiguracja obudowy dla konfiguratora producenta obudów: system, rozmiar, komponenty, akcesoria i obróbka
 Configurator condition, e.g. HEATER=yes (empty: switched by hand)	Warunek konfiguratora, np. HEATER=yes (puste: przełączana ręcznie)
@@ -853,6 +854,7 @@ No built-in check is named {}: it applies to a check of a plugin of that name (l
 No built-in page type {}	Brak wbudowanego typu strony {}
 No bus system {}	Brak systemu magistrali {}
 No checkpoint {}	Brak punktu kontrolnego {}
+No comparison scheme {}	Brak schematu porównania {}
 No connection class {}	Brak klasy połączenia {}
 No connection point {} on this page	Brak punktu połączenia {} na tej stronie
 No connection symbol with id {}	Brak symbolu połączenia o id {}

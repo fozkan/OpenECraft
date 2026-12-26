@@ -60,6 +60,9 @@ Comparing two projects lists added, changed and removed objects by ID, and an in
    by device and designation), foreign keys first, ambiguous keys reported and not paired; the properties compared per
    kind and whether added and removed objects count, project settings included. Needs the library kinds of
    [2.6](../phase-2-object-model.md#2-6) and the format language of [2.7](../phase-2-object-model.md#2-7).
+   Two parts (issue #1796): 2a the scheme, the pairing, the shipped scheme `standard` and the parameter `scheme` of
+   `compare_projects` and `verify_incoming`; 2b the library kind with its commands, so that a project keeps schemes of
+   its own.
 3. **(S) Deleted objects from the operation log**: the comparison of two states of one project folder names the
    deletions of the journal ([3.26](../phase-3-project-file.md#3-26)) between them, with the user and the time, and
    the revision overview lists deleted pages from it.

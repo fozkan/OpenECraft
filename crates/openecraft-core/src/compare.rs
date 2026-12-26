@@ -14,6 +14,7 @@ use std::sync::Arc;
 pub use crate::model::compare::Stored;
 
 pub mod changes;
+pub mod matching;
 
 /// The project as a revision keeps it: without revisions and review.
 pub fn stored_copy(prj: &Project) -> Project {

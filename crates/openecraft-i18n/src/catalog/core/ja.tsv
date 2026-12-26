@@ -2181,6 +2181,8 @@ The cable of {} needs at least {} cores	{} のケーブルには少なくとも 
 The change would change what {} stands for in another element	この変更により、別の要素で {} が指すものが変わります
 The codes set class by class for this project; a project template passes them on	このプロジェクトでクラスごとに設定したコード。プロジェクトテンプレートが引き継ぎます
 The comment does not end	コメントが閉じられていません
+The comparison scheme {} has more than one rule for the kind {}	比較スキーム {} には種類 {} の規則が複数あります
+The comparison scheme {} has no usable matching key for the kind {}	比較スキーム {} には種類 {} に使える照合キーがありません
 The configuration is not a JSON object	構成が JSON オブジェクトではありません
 The connection point at {} has no name.	{} の接続ポイントに名前がありません。
 The conveyor after its first release: a released and locked revision, changes marked since, review comments with redlining, a change request, revision B in the approval workflow and a baseline to compare with.	最初のリリース後のコンベヤ：リリース済みでロックされたリビジョン、その後にマークされた変更、赤線入りのレビューコメント、変更要求、承認ワークフロー中のリビジョン B、比較用のベースライン。
@@ -2229,6 +2231,7 @@ The loop does not end within a cycle	ループが 1 サイクル内に終了し�
 The luminaire can hang 0 to {} mm below the ceiling	照明器具は天井から 0 ～ {} mm 下に吊り下げられます
 The macro box has no items left	マクロボックスにアイテムが残っていません
 The maintenance factor is above 0 and at most 1	保守率は0より大きく1以下です
+The matching key {} cannot be computed for {}: {}	照合キー {} を {} について計算できません: {}
 The median illuminance outside is 0 or above	屋外の中央値照度は0以上です
 The middle of the device would not be on the rail	機器の中心がレール上になりません
 The middle of the furniture has to lie in the floor plan of {}	家具の中心は {} の平面図内にある必要があります

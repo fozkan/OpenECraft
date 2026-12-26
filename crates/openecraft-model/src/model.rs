@@ -69,6 +69,7 @@ pub mod revision_index;
 pub mod released;
 pub mod protection;
 pub mod compare;
+pub mod comparison;
 pub mod connection;
 pub mod line;
 pub mod properties;

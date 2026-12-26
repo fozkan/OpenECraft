@@ -2262,6 +2262,8 @@ The cable of {} needs at least {} cores	De kabel van {} heeft minstens {} aders 
 The change would change what {} stands for in another element	De wijziging zou veranderen waar {} in een ander element voor staat
 The codes set class by class for this project; a project template passes them on	De codes die klasse voor klasse voor dit project zijn ingesteld; een projectsjabloon geeft ze door
 The comment does not end	Het commentaar wordt niet afgesloten
+The comparison scheme {} has more than one rule for the kind {}	Het vergelijkingsschema {} heeft meer dan één regel voor de soort {}
+The comparison scheme {} has no usable matching key for the kind {}	Het vergelijkingsschema {} heeft geen bruikbare koppelsleutel voor de soort {}
 The computer ID does not belong to project {}	De computer-ID hoort niet bij project {}
 The configuration is not a JSON object	De configuratie is geen JSON-object
 The connection point at {} has no name.	Het aansluitpunt op {} heeft geen naam.
@@ -2321,6 +2323,7 @@ The loop does not end within a cycle	De lus eindigt niet binnen één cyclus
 The luminaire can hang 0 to {} mm below the ceiling	Het armatuur kan 0 tot {} mm onder het plafond hangen
 The macro box has no items left	Het macrokader heeft geen elementen meer
 The maintenance factor is above 0 and at most 1	De onderhoudsfactor is boven 0 en hoogstens 1
+The matching key {} cannot be computed for {}: {}	De koppelsleutel {} kan niet worden berekend voor {}: {}
 The median illuminance outside is 0 or above	De mediaan van de verlichtingssterkte buiten is 0 of hoger
 The middle of the device would not be on the rail	Het midden van het apparaat zou niet op de rail liggen
 The middle of the furniture has to lie in the floor plan of {}	Het midden van het meubel moet in de plattegrond van {} liggen

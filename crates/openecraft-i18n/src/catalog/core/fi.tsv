@@ -2775,6 +2775,8 @@ The client table is full	Asiakastaulukko on täynnä
 The codes set class by class for this project; a project template passes them on	Tälle projektille luokka kerrallaan asetetut tunnukset; projektimalli välittää ne eteenpäin
 The comment does not end	Kommentti ei pääty
 The commit failed: {}	Tallennuksen vahvistus epäonnistui: {}
+The comparison scheme {} has more than one rule for the kind {}	Vertailukaaviossa {} on useampi kuin yksi sääntö lajille {}
+The comparison scheme {} has no usable matching key for the kind {}	Vertailukaaviossa {} ei ole käyttökelpoista kohdistusavainta lajille {}
 The computer ID does not belong to project {}	Tietokoneen tunnus ei kuulu projektiin {}
 The configuration is not a JSON object	Konfiguraatio ei ole JSON-objekti
 The connection point at {} has no name.	Kohdan {} liitäntäpisteellä ei ole nimeä.
@@ -2880,6 +2882,7 @@ The luminaire can hang 0 to {} mm below the ceiling	Katon valaisin voi riippua 0
 The macro box has no items left	Makrolaatikossa ei ole enää kohteita
 The maintenance factor is above 0 and at most 1	Huoltokerroin on yli 0 ja enintään 1
 The masters (stencils) of the Visio file expand to too many shapes	Visio-tiedoston perusmuodoista (kaavaimista) syntyy liian monta muotoa
+The matching key {} cannot be computed for {}: {}	Kohdistusavainta {} ei voi laskea kohteelle {}: {}
 The median illuminance outside is 0 or above	Ulkoinen mediaanivalaistusvoimakkuus on 0 tai suurempi
 The meter cabinet has no connection point zone (APZ) ({})	Mittarikeskuksessa ei ole liitäntäpistealuetta (APZ) ({})
 The meter cabinet has no field for control devices ({})	Mittarikeskuksessa ei ole kenttää ohjauslaitteille ({})

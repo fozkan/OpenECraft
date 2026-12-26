@@ -272,7 +272,7 @@ fn a_detached_head_has_no_commit_to_offer() {
 
 #[test]
 fn a_long_list_of_objects_makes_a_short_first_line() {
-    let c = |page: u64, name: &str| ObjectChange { kind: openecraft_core::compare::changes::Kind::Added, object: "Symbol", id: Some(page), name: name.into(), page: Some(page), property: String::new(), old: String::new(), new: String::new() };
+    let c = |page: u64, name: &str| ObjectChange { kind: openecraft_core::compare::changes::Kind::Added, object: "Symbol", id: Some(page), old_id: None, name: name.into(), page: Some(page), property: String::new(), old: String::new(), new: String::new() };
     let status = openecraft_git::status::Status { files: BTreeMap::from([("pages/1.json".to_string(), openecraft_git::status::FileChange::Changed)]), ..Default::default() };
     let mut found = Found { entry: "plant.oecproj".into(), status, in_commit: true, others: Default::default(), set_up: true, branches: Vec::new(), trees: Vec::new(), notes: Vec::new(), error: None, lines: Vec::new(), remotes: Default::default(), take_back: false, conflicts: None };
     assert_eq!(proposal(&found, "P"), "Change the project");

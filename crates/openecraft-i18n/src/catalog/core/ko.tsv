@@ -2162,6 +2162,8 @@ The cable of {} needs at least {} cores	{}의 케이블에는 최소 {}개의 �
 The change would change what {} stands for in another element	이 변경은 다른 요소에서 {}의 의미를 바꿉니다
 The codes set class by class for this project; a project template passes them on	이 프로젝트에서 클래스별로 설정한 코드. 프로젝트 템플릿이 이를 전달합니다
 The comment does not end	주석이 끝나지 않았습니다
+The comparison scheme {} has more than one rule for the kind {}	비교 스키마 {}에 종류 {}의 규칙이 둘 이상 있습니다
+The comparison scheme {} has no usable matching key for the kind {}	비교 스키마 {}에 종류 {}에 사용할 수 있는 일치 키가 없습니다
 The configuration is not a JSON object	구성이 JSON 개체가 아닙니다
 The connection point at {} has no name.	{}의 연결 지점에 이름이 없습니다.
 The conveyor after its first release: a released and locked revision, changes marked since, review comments with redlining, a change request, revision B in the approval workflow and a baseline to compare with.	첫 릴리스 이후의 컨베이어: 릴리스되어 잠긴 개정, 그 이후 표시된 변경 사항, 레드라인이 있는 검토 의견, 변경 요청, 승인 워크플로 중인 개정 B 및 비교할 기준선.
@@ -2210,6 +2212,7 @@ The loop does not end within a cycle	루프가 한 사이클 안에 끝나지 �
 The luminaire can hang 0 to {} mm below the ceiling	조명기구는 천장 아래 0~{} mm에 매달 수 있습니다
 The macro box has no items left	매크로 박스에 남은 항목이 없습니다
 The maintenance factor is above 0 and at most 1	보수율은 0 초과 1 이하입니다
+The matching key {} cannot be computed for {}: {}	일치 키 {}을(를) {}에 대해 계산할 수 없습니다: {}
 The median illuminance outside is 0 or above	바깥 조도의 중앙값은 0 이상입니다
 The middle of the device would not be on the rail	기기의 중심이 레일 위에 있지 않게 됩니다
 The middle of the furniture has to lie in the floor plan of {}	가구의 중심은 {}의 평면도 안에 있어야 합니다

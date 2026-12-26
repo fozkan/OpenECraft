@@ -33,11 +33,16 @@ impl Incoming {
 
 /// Verifies `incoming` against `reference` with the built-in checks; changes neither.
 pub fn verify_incoming(incoming: &Project, reference: &Project) -> Incoming {
+    verify_incoming_with(incoming, reference, changes(reference, incoming))
+}
+
+/// [`verify_incoming`] with the changes from the reference found another way (a comparison scheme).
+pub fn verify_incoming_with(incoming: &Project, reference: &Project, changes: Vec<ObjectChange>) -> Incoming {
     let an = crate::checked_analysis(incoming);
     let known: BTreeSet<String> = crate::checked_analysis(reference).issues.iter().map(Issue::finding_key).collect();
     let new_findings = an.issues.iter().filter(|i| !known.contains(&i.finding_key())).cloned().collect();
     let rules = rules::verify(incoming, &an.connections).into_iter().filter(|r| !r.failed.is_empty()).collect();
-    Incoming { changes: changes(reference, incoming), data: openecraft_core::verify::verify_with(incoming, &an), new_findings, rules }
+    Incoming { changes, data: openecraft_core::verify::verify_with(incoming, &an), new_findings, rules }
 }
 
 #[cfg(test)]

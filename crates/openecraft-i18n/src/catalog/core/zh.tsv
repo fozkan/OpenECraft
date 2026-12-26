@@ -2155,6 +2155,8 @@ The cable of {} needs at least {} cores	{} 的电缆至少需要 {} 芯
 The change would change what {} stands for in another element	此更改会改变 {} 在另一个元素中的含义
 The codes set class by class for this project; a project template passes them on	为本项目逐类设定的代码；项目模板会将其传递下去
 The comment does not end	注释没有结束
+The comparison scheme {} has more than one rule for the kind {}	比较方案 {} 对类型 {} 有多条规则
+The comparison scheme {} has no usable matching key for the kind {}	比较方案 {} 对类型 {} 没有可用的匹配键
 The configuration is not a JSON object	配置不是 JSON 对象
 The connection point at {} has no name.	位于 {} 的连接点没有名称。
 The conveyor after its first release: a released and locked revision, changes marked since, review comments with redlining, a change request, revision B in the approval workflow and a baseline to compare with.	第一次发布后的输送机：已发布并锁定的修订、此后标记的更改、带红线标注的审查注释、一个变更请求、处于审批流程中的修订 B 以及用于比较的基线。
@@ -2203,6 +2205,7 @@ The loop does not end within a cycle	循环未在一个周期内结束
 The luminaire can hang 0 to {} mm below the ceiling	灯具可悬吊在天花板下方 0 到 {} mm
 The macro box has no items left	宏边框中已没有元素
 The maintenance factor is above 0 and at most 1	维护系数大于 0 且至多为 1
+The matching key {} cannot be computed for {}: {}	匹配键 {} 无法为 {} 计算：{}
 The median illuminance outside is 0 or above	室外照度中位数为 0 或更大
 The middle of the device would not be on the rail	设备的中心将不在导轨上
 The middle of the furniture has to lie in the floor plan of {}	家具的中心必须位于 {} 的平面图内
