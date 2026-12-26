@@ -151,6 +151,12 @@ a click on its changed properties shows the old and the new values in the Compar
 shows all of them there. The pane reads the state again after every write of the folder, when the editor gets the
 focus and with *Refresh*. Reading changes nothing. Pull and push with git itself.
 
+*Page pictures* in the pane compares two commits or branches: choose or type the two revisions under *Before* and *After*
+and click *Compare*. The list names the pages that look different, also through a change of a device or a title block, and
+the new and the removed ones. A click on one shows it before and after, side by side: the mouse wheel zooms and dragging
+moves both pictures together. The two states are compared as they were committed, and changes not committed are not among
+them. *Cancel* ends a long comparison.
+
 *Set up the repository* in the pane (or *Set up git* beside *Git*, which shows it) makes a repository in the folder of the
 project where there is none, and registers in it what OpenECraft needs: the merge driver, long paths on Windows, a hook
 that checks every merge (`post-merge`) and one that writes the last changes of the editor into the files before a commit

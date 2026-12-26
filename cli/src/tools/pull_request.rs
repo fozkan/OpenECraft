@@ -6,22 +6,19 @@ use super::management::write;
 use super::{optional, param, Args, Kind, Tool};
 use crate::mcp::resolve;
 use crate::session::Session;
-use openecraft_core::analysis::Analysis;
 use openecraft_core::document::base64_encode;
 use openecraft_core::fsys::{display_path, FileSystem, Native};
 use openecraft_core::model::Project;
 use openecraft_core::plotstyle::OutputMode;
 use openecraft_core::store::{is_split_index, layout};
 use openecraft_core::structure::page_full_name;
-use openecraft_core::svg::page_svg_with;
-use openecraft_core::translation::with_language;
 use openecraft_core::xml::esc;
 use openecraft_formats::page_image;
+use openecraft_git::pages::{compare, Drawn};
 use openecraft_git::setup::{self, WorkflowState};
 use openecraft_git::{commit_of, project_at};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
-use std::collections::HashMap;
 use std::path::Path;
 
 pub static TOOLS: &[Tool] = &[Tool {
@@ -52,15 +49,6 @@ pub(super) fn write_workflow(dir: &Path, root: Option<&Path>) -> Result<Value, S
         out["note"] = tr("The workflow differs from the template of this version and was kept: remove the file and run this again for a new one").into();
     }
     Ok(out)
-}
-
-/// `f` with the project in its source language and its analysis, as the exports draw it.
-fn drawn<R>(s: &Session, prj: &Project, f: impl FnOnce(&Project, &Analysis) -> R) -> R {
-    with_language(prj, &prj.languages.source, |prj| {
-        let mut an = Analysis::build(prj);
-        an.set_reports(s.plugins.reports_of(prj));
-        f(prj, &an)
-    })
 }
 
 /// `text` as code in Markdown, where it is no link, mention or HTML, whatever it holds.
@@ -102,33 +90,28 @@ fn changed_pages(s: &mut Session, a: &Args) -> Result<Value, String> {
         Ok(before) => (before.unwrap_or_default(), None),
         Err(e) => (Project::default(), Some(tr_fmt!("The project cannot be read at {}, so every page is listed: {}", a.req("since"), e))),
     };
-    let old: HashMap<u64, String> = drawn(s, &before, |prj, an| prj.pages.iter().enumerate().map(|(i, p)| (p.id, page_svg_with(prj, an, i))).collect());
     let output = a.str("output").map(Path::new);
     let prj = s.project()?;
     let png = page_image::Style::new(page_image::Format::Png, page_image::DEFAULT_WIDTH, OutputMode::Colour, None, None)?;
-    let (changed, pictures) = drawn(s, prj, |prj, an| {
-        let (mut changed, mut pictures) = (Vec::new(), String::new());
-        for (i, page) in prj.pages.iter().enumerate() {
-            // A document page draws only the name and size of its file.
-            let document = before.pages.iter().find(|p| p.id == page.id).and_then(|p| p.graphics().document());
-            if old.get(&page.id) == Some(&page_svg_with(prj, an, i)) && document == page.graphics().document() {
-                continue;
-            }
-            let name = page_full_name(page);
-            if output.is_some() {
-                let title = esc(&name);
-                // A page that cannot be drawn does not take the others with it.
-                let picture = match page_image::picture(prj, an, i, png) {
-                    Ok(picture) => format!("<img alt=\"{title}\" src=\"data:image/png;base64,{}\">", base64_encode(&picture)),
-                    Err(e) => format!("<p>{}</p>", esc(&e)),
-                };
-                pictures.push_str(&format!("<h2>{title}</h2>\n{picture}\n"));
-            }
-            changed.push(name);
+    let [old, new] = [&before, prj].map(|prj| Drawn::new(prj, |prj| s.plugins.reports_of(prj)));
+    let (mut changed, mut removed, mut pictures) = (Vec::new(), Vec::new(), String::new());
+    for pair in compare(&old, &new, |_| true) {
+        let Some(page) = pair.after else {
+            removed.extend(pair.before.map(|page| page_full_name(&before.pages[page])));
+            continue;
+        };
+        let name = page_full_name(&new.project().pages[page]);
+        if output.is_some() {
+            let title = esc(&name);
+            // A page that cannot be drawn does not take the others with it.
+            let picture = match new.with(|prj, an| page_image::picture(prj, an, page, png)) {
+                Ok(picture) => format!("<img alt=\"{title}\" src=\"data:image/png;base64,{}\">", base64_encode(&picture)),
+                Err(e) => format!("<p>{}</p>", esc(&e)),
+            };
+            pictures.push_str(&format!("<h2>{title}</h2>\n{picture}\n"));
         }
-        (changed, pictures)
-    });
-    let removed: Vec<String> = before.pages.iter().filter(|p| !prj.pages.iter().any(|q| q.id == p.id)).map(page_full_name).collect();
+        changed.push(name);
+    }
     if let Some(folder) = output {
         let (lang, title) = (openecraft_i18n::lang().code(), esc(&changed_title(&changed)));
         let style = "body { font-family: sans-serif } img { max-width: 100%; border: 1px solid #ccc }";

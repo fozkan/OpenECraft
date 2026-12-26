@@ -4,7 +4,7 @@
 //! settings of a repository can have run here is a filter; [`programs`] names them first.
 
 use crate::foreign::own_settings;
-use crate::repo::{files_at, filtered, folder_files, git, git_path, git_status, in_work_tree, offline, project_paths, rev_parse};
+use crate::repo::{commit_of, files_at, filtered, folder_files, git, git_path, git_status, in_work_tree, offline, project_paths, rev_parse};
 use crate::setup::WORKFLOW_FILE;
 use openecraft_core::fsys::{self, FileSystem};
 use openecraft_core::model::Project;
@@ -212,6 +212,14 @@ pub fn committed(dir: &Path, entry: &str, status: &Status) -> Result<Option<Proj
         return Err(tr_fmt!("The last commit has {} only in the form of a git filter (such as large file storage), and its content is not on this computer", path));
     }
     layout::read_files(&found.name, &found.files).map(Some)
+}
+
+/// The project of the manifest or index `entry` in `dir` as the revision `rev` has it, to draw it: also from its old
+/// place there; none where the revision does not have it. Nothing is fetched and no filter is run, so a document whose
+/// content is not on this computer is as the commit has it.
+pub fn at_revision(dir: &Path, entry: &str, rev: &str) -> Result<Option<Project>, String> {
+    let read = || at_head(dir, entry, &Status { commit: Some(commit_of(dir, rev)?), ..Default::default() }, &[snapshots::DIR], &|_| true);
+    offline(read)?.map(|found| layout::read_files(&found.name, &found.files)).transpose()
 }
 
 /// The files of a project as the commit of HEAD has them.

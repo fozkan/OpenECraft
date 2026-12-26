@@ -190,6 +190,8 @@ impl GitUi {
     /// Shows the commit with the focus in its message.
     pub fn show_commit(&mut self) {
         self.commit.focus = true;
+        // The page pictures take the place of the commit.
+        self.pictures.open = false;
     }
 
     /// Does what the user asked for in the part of the commit.

@@ -172,6 +172,12 @@ dans la comparaison, et *Comparer avec le dernier commit* les y montre toutes. L
 écriture du dossier, quand l'éditeur reçoit le focus et avec *Actualiser*. La lecture ne modifie rien. Faites
 pull et push avec git lui-même.
 
+*Images des pages* dans le volet compare deux commits ou branches : choisissez ou saisissez les deux révisions sous *Avant*
+et *Après* et cliquez sur *Comparer*. La liste nomme les pages dont l'aspect diffère, aussi par la modification d'un
+appareil ou d'un cartouche, ainsi que les nouvelles et les supprimées. Un clic sur l'une d'elles la montre avant et après,
+côte à côte : la molette zoome et le glissement déplace les deux images ensemble. Les deux états sont comparés tels qu'ils
+ont été validés, sans les modifications qui ne sont dans aucun commit. *Annuler* met fin à une longue comparaison.
+
 *Configurer le dépôt* dans le volet (ou *Configurer git* à côté de *Git*, qui l'affiche) crée un dépôt dans le dossier du
 projet là où il n'y en a pas et y enregistre ce dont OpenECraft a besoin : le pilote de fusion, les chemins longs sous
 Windows, un hook qui vérifie chaque fusion (`post-merge`) et un autre qui écrit les dernières modifications de l'éditeur

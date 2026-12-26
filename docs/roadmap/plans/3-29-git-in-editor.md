@@ -5,7 +5,7 @@ Roadmap item [3.29](../phase-3-project-file.md#3-29) (desktop only). Needs 3.12 
 [plan 3.12](3-12-branches.md) (`setup_git`, the merge driver) and [plan 3.31](3-31-merge-analysis.md) (`merge_check`).
 Issue #1590.
 
-**State:** PR 1 to PR 4 are built. PR 5 to PR 9 are open.
+**State:** PR 1 to PR 4 and the pictures of PR 9 are built. PR 5 to PR 8 and the rest of PR 9 are open.
 
 ## Goal and done-when
 
@@ -17,7 +17,8 @@ property and sent as a pull request from the editor against a test repository, i
 
 - **`setup_git`** (`cli/src/tools/management.rs`) registers the merge driver `merge_project_file` and `core.longpaths`
   in the repository of a project folder; with `--workflow` it writes the GitHub workflow of 3.17.
-- **`changed_pages`** (`cli/src/tools/pull_request.rs`) draws the pages that look different since a revision.
+- **`changed_pages`** (`cli/src/tools/pull_request.rs`) draws the pages that look different since a revision. Its comparison
+  is in `openecraft_git::pages` since PR 9.
 - **`merge_check`** (`cli/src/tools/management/merge_check.rs`) lists what both sides of a merge touched, before it.
 - **`resolve_client_clash`** gives this copy a new client number before a merge when two copies took the same one.
 - **`fold_journal`** writes waiting changes into the files, for the pre-commit hook the Git pane installs (PR 3).
@@ -185,6 +186,30 @@ records its arguments, and with none installed.
 **PR 9 (M). Pictures and history.** `changed_pages` moves its comparison into the crate, and the pane shows the pages of
 two commits or branches side by side; the history of a page or device joins the lines of `history/` with the commits
 that brought them. Last, the test of the done-when: the whole way against a repository on disk and the stand-in for `gh`.
+As built, the pictures only:
+
+- `pages::compare` compares two projects page by page as drawn and gives pairs of page numbers. The pictures stay in the
+  programs (`openecraft_formats::page_image`): the crate depends on core only.
+- *Page pictures* in the pane takes the place of the changes. A revision is typed or chosen from the branches, those of the
+  remotes included, and the last 50 commits of HEAD. The pane suggests the last commit but one and the branch checked out.
+  Where a tag has the name of that branch it is suggested as `heads/<name>`: git takes the name alone for the tag.
+- The two states themselves are compared, as `changed_pages` does, not the later one with the common base of two branches.
+- `status::at_revision` reads a project, also from its old place when it was renamed since. No filter is run and nothing
+  is fetched. The list of commits is read with `--no-show-signature`: `log.showSignature` of a repository would start the
+  program its settings name for signatures.
+- The pane offers the pictures only where it shows the state, so a repository that names filters is asked about first.
+- The comparison is one job with its progress and *Cancel*. Only the page chosen is drawn as a picture, twice, in a job that
+  the next choice cancels. The two projects are kept while the pictures are shown, and given back when they are hidden.
+- The code is in `app/git_ui/pictures.rs` of `openecraft-panes`.
+
+Left of PR 9:
+
+- **The history of a page or device.** The queries exist: `journal_history::query` lists the lines of `history/` by object
+  (the tool `project_history`). Missing are the commit that brought each line (the first one that has it in its segment;
+  `git log` or `git blame` on `history/<client>/<segment>`, read offline, without textconv and signatures), the state *in no
+  commit yet*, and the list in the pane for the page or device chosen, with a click that opens *Page pictures* on that commit
+  and the one before it.
+- **The test of the done-when**, which needs PR 4 to PR 8.
 
 ## Known limits
 
@@ -201,6 +226,10 @@ that brought them. Last, the test of the done-when: the whole way against a repo
 - A file a hook adds to the commit by itself is staged with its old content afterwards, as after `git commit --only`.
 - Files in the store of git LFS are found in the git folder only, not at a place `lfs.storage` names, and not when an
   extension of git LFS changed them.
+- The page pictures compare committed states only, not the changes in the folder: `changed_pages` does that.
+- A picture on a page that a commit has only as a pointer of git LFS, and whose content is not on this computer, is missing
+  in its page picture.
+- Reading a project and building its analysis do not stop within a step: a comparison that was cancelled ends after it.
 - In a partial clone where an object of HEAD was never fetched, the changes are listed as files only.
 - The Git pane needs git 2.26 or newer, which tells whose a setting is; `git_status` needs 2.15.
 - Data that has no change record is named in the pane by its name in the files, in English.

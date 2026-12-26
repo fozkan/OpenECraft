@@ -163,6 +163,12 @@ la comparación, y *Comparar con el último commit* los muestra todos allí. El 
 escritura de la carpeta, cuando el editor recibe el foco y con *Actualizar*. Leer no cambia nada. Haga pull y push
 con git mismo.
 
+*Imágenes de páginas* en el panel compara dos commits o ramas: elija o escriba las dos revisiones en *Antes* y *Después* y
+haga clic en *Comparar*. La lista nombra las páginas que se ven distintas, también por el cambio de un aparato o de un
+cajetín, y las nuevas y las eliminadas. Un clic en una la muestra antes y después, lado a lado: la rueda del ratón amplía y
+arrastrar mueve las dos imágenes a la vez. Los dos estados se comparan tal como están en los commits, sin los cambios que
+no están en ninguno. *Cancelar* termina una comparación larga.
+
 *Configurar el repositorio* en el panel (o *Configurar git* junto a *Git*, que lo muestra) crea un repositorio en la carpeta
 del proyecto donde no lo hay y registra en él lo que OpenECraft necesita: el controlador de fusión, las rutas largas en
 Windows, un hook que comprueba cada fusión (`post-merge`) y otro que escribe los últimos cambios del editor en los archivos

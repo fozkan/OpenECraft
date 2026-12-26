@@ -1,14 +1,17 @@
 //! Git pane (roadmap 3.29): the state of the git repository of the open project folder or split project, and the
 //! changes not committed by page and object, read in a job beside the window: when the pane is shown, after the folder
 //! was written, when a window of the editor gets the focus, and on request. It sets the repository up too
-//! (`openecraft_git::setup`) and commits the project ([`commit`]). No program the repository itself names is run before
-//! the user allowed it (`openecraft_git::foreign`).
+//! (`openecraft_git::setup`), commits the project ([`commit`]) and shows the pages of two commits or branches side by
+//! side ([`pictures`]). No program the repository itself names is run before the user allowed it
+//! (`openecraft_git::foreign`).
 
 mod commit;
+mod pictures;
 
 use super::compare_ui::{kind_color, record_kind, record_title, same_object};
 use crate::session::Session;
 use egui::RichText;
+use openecraft_api::Plugins;
 use openecraft_core::compare::changes::{changes, unlisted, Kind, ObjectChange};
 use openecraft_core::compare::page_name;
 use openecraft_core::model::Project;
@@ -64,6 +67,7 @@ pub struct GitUi {
     asked: f64,
     /// The committed project being read for the Compare pane.
     comparing: Option<Handle<Result<Comparison, String>>>,
+    pictures: pictures::Pictures,
     commit: commit::CommitUi,
     /// The commits of the projects that were open before, by their manifest or index: one can run on.
     elsewhere: BTreeMap<PathBuf, commit::CommitUi>,
@@ -311,6 +315,7 @@ impl GitUi {
                     self.commit.propose(found, file);
                 }
                 self.state = Some(state);
+                self.pictures.listed = false;
             }
         }
         if self.job.is_none() && self.at != Some(now) {
@@ -381,7 +386,7 @@ fn short(status: &Status) -> &str {
     status.commit.as_deref().map_or("", |c| c.get(..8).unwrap_or(c))
 }
 
-pub fn git_pane(session: &mut Session, st: &mut GitUi, ui: &mut egui::Ui) -> GitOut {
+pub fn git_pane(session: &mut Session, plugins: &Plugins, st: &mut GitUi, ui: &mut egui::Ui) -> GitOut {
     let mut out = GitOut::default();
     if !openecraft_ui::io::has_file_system() {
         ui.label(tr("Git works in the desktop editor only"));
@@ -411,6 +416,9 @@ pub fn git_pane(session: &mut Session, st: &mut GitUi, ui: &mut egui::Ui) -> Git
         if matches!(&st.state, Some(State::Found(f)) if f.in_commit) && ui.button(tr("Compare with the last commit")).clicked() {
             compare = Some(None);
         }
+        if matches!(&st.state, Some(State::Found(f)) if f.status.commit.is_some()) {
+            st.pictures.toggle(ui);
+        }
         if st.job.is_some() || st.comparing.is_some() || st.setting_up.is_some() || st.commit.busy() {
             ui.spinner();
         }
@@ -420,7 +428,7 @@ pub fn git_pane(session: &mut Session, st: &mut GitUi, ui: &mut egui::Ui) -> Git
     }
     ui.separator();
     set_up_part(st, &file, ui);
-    let (mut allowed, mut act) = (None, None);
+    let (mut allowed, mut act, runner) = (None, None, st.runner());
     match &st.state {
         None => {}
         Some(State::NoGit) => {
@@ -436,6 +444,8 @@ pub fn git_pane(session: &mut Session, st: &mut GitUi, ui: &mut egui::Ui) -> Git
             }
         }
         Some(State::Failed(e)) => _ = ui.colored_label(crate::style::error(), e),
+        // Without a commit there is no button that hides them.
+        Some(State::Found(found)) if st.pictures.open && found.status.commit.is_some() => st.pictures.show(&file, &found.status, &runner, || plugins.report_list(), ui),
         Some(State::Found(found)) => {
             head(found, ui);
             ui.separator();

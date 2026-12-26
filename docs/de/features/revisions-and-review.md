@@ -173,6 +173,12 @@ neuen Werte im Vergleich, und *Mit dem letzten Commit vergleichen* zeigt dort al
 jedem Schreiben des Ordners neu, wenn der Editor den Fokus erhält und mit *Aktualisieren*. Das Lesen
 ändert nichts. Pull und Push machen Sie mit git selbst.
 
+*Seitenbilder* im Fenster vergleicht zwei Commits oder Zweige: Wählen oder tippen Sie die beiden Revisionen unter *Vorher*
+und *Nachher* und klicken Sie auf *Vergleichen*. Die Liste nennt die Seiten, die anders aussehen, auch durch die Änderung
+eines Geräts oder eines Schriftfelds, und die neuen und die entfernten. Ein Klick auf eine zeigt sie vorher und nachher
+nebeneinander: Das Mausrad zoomt, und Ziehen verschiebt beide Bilder gemeinsam. Verglichen werden die beiden Zustände, wie
+sie committet wurden; nicht committete Änderungen sind nicht dabei. *Abbrechen* beendet einen langen Vergleich.
+
 *Repository einrichten* im Fenster (oder *Git einrichten* neben *Git*, das es anzeigt) legt im Ordner des Projekts ein
 Repository an, wo keines ist, und registriert darin, was OpenECraft braucht: den Merge-Treiber, lange Pfade unter Windows,
 einen Hook, der jeden Merge prüft (`post-merge`), und einen, der vor einem Commit die letzten Änderungen des Editors in die

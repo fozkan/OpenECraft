@@ -637,7 +637,7 @@ impl App {
                     self.git_ui.runner = Some(crate::jobs::runner(ui.ctx()));
                     self.git_ui.program = crate::io::command_line().map(|exe| super::git_ui::Program::installed(&exe));
                 }
-                let out = super::git_ui::git_pane(&mut self.session, &mut self.git_ui, ui);
+                let out = super::git_ui::git_pane(&mut self.session, &self.plugins, &mut self.git_ui, ui);
                 let ctx = ui.ctx().clone();
                 if let Some(e) = out.error {
                     self.notify_error(&ctx, e);

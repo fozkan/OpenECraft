@@ -95,7 +95,7 @@ impl Pane {
         let mut input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1000., 700.))), events, ..Default::default() };
         input.viewports.entry(egui::ViewportId::ROOT).or_default().focused = Some(focused);
         let mut out = GitOut::default();
-        let mut full = self.ctx.clone().run_ui(input, |ui| out = git_pane(&mut self.s, &mut self.st, ui));
+        let mut full = self.ctx.clone().run_ui(input, |ui| out = git_pane(&mut self.s, &Plugins::default(), &mut self.st, ui));
         let mut at = Vec::new();
         full.shapes.iter().for_each(|c| find(&c.shape, text, &mut at));
         full.textures_delta.clear();
