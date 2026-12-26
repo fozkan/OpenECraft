@@ -769,12 +769,13 @@ impl App {
         self.page_tabs_bar(ui);
         let page = self.session.page;
         let locked_by = self.page_locked_by();
-        self.editor.read_only = locked_by.is_some() || self.view_only();
+        let outside = self.page_outside(page);
+        self.editor.read_only = locked_by.is_some() || self.view_only() || outside.is_some();
         self.editor.read_only_reason = match locked_by {
             Some(user) => tr_fmt!("Locked by {} on the project server – read only", user),
             None if self.remote.viewer() => tr("You may only view this project.").to_string(),
             None if self.edited_in_another_tab() => tr("Another tab of the browser edits this project – read only").to_string(),
-            None => String::new(),
+            None => outside.unwrap_or_default(),
         };
         self.editor.review_selected = self.review_ui.selected;
         self.editor.full_crosshair = self.shell.full_crosshair;
@@ -866,8 +867,8 @@ impl App {
             ctx.request_repaint();
             return;
         }
-        // Not on a page another user has locked meanwhile.
-        let locked: BTreeSet<u64> = (0..self.session.prj.pages.len()).filter(|i| self.page_holder(*i).is_some()).flat_map(|i| self.session.prj.pages[i].symbols.iter().map(|s| s.id)).collect();
+        // Not on a page that is read only meanwhile.
+        let locked: BTreeSet<u64> = (0..self.session.prj.pages.len()).filter(|i| self.page_read_only(*i).is_some()).flat_map(|i| self.session.prj.pages[i].symbols.iter().map(|s| s.id)).collect();
         let owners = self.editor.texts_left() - &locked;
         if drop_given_texts(&mut self.session, &owners) {
             self.editor.end_texts_left();
@@ -929,9 +930,14 @@ impl App {
                                 let name = structure::page_full_name(pg);
                                 let full = if pg.description.is_empty() { name } else { format!("{name}  {}", pg.description) };
                                 let label = dock::truncate_label(&full, 28);
-                                let mut r = ui.add(egui::Button::selectable(Some(id) == current, RichText::new(&label).small()).sense(sense));
+                                let read_only = self.page_read_only(i);
+                                let shown = if read_only.is_some() { format!("{label} 🔒") } else { label.clone() };
+                                let mut r = ui.add(egui::Button::selectable(Some(id) == current, RichText::new(shown).small()).sense(sense));
                                 if label != full {
                                     r = r.on_hover_text(&full);
+                                }
+                                if let Some(why) = read_only {
+                                    r = r.on_hover_text(why);
                                 }
                                 if turned && Some(id) == current {
                                     r.scroll_to_me(None);

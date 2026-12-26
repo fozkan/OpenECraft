@@ -418,7 +418,10 @@ con el motivo y no se almacena nada de él.
 
 Los administradores establecen estas asignaciones en el archivo de ajustes o en *Administración › Derechos de acceso*. Una
 asignación sobre una sección no puede denegar, y su rol necesita uno de los dos derechos de edición: la página rechaza
-otros ajustes, y el servidor avisa de ellos en su registro cuando arranca con un archivo que los contiene. El editor no señala lo que queda fuera de la sección; lo dice el guardado.
+otros ajustes, y el servidor avisa de ellos en su registro cuando arranca con un archivo que los contiene. El editor
+marca con 🔒 las páginas de fuera de la sección y las muestra de solo lectura con el motivo, antes de que se rechace un
+guardado ([Ramas del proyecto](features/revisions-and-review.md#ramas-del-proyecto)). Las asignaciones que cambian mientras el
+proyecto está abierto se ven allí cuando se vuelve a abrir.
 
 ## El archivo de ajustes
 

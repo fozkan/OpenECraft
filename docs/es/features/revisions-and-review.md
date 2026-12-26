@@ -138,6 +138,11 @@ que se fusione la rama; ambos rechazan cualquier otro cambio e indican el motivo
 - **En el límite:** en una página de la sección se puede mover y conectar todo lo dibujado, también el contacto de un dispositivo
   de fuera, pero allí no se añade, elimina ni renombra tal dispositivo. Renombrar un dispositivo de la sección llega a sus
   símbolos en las páginas de fuera.
+- **Lo que no se puede cambiar se muestra** antes de que se rechace un cambio: una página de fuera de la sección en la rama, o una
+  página de la sección retenida en el proyecto, lleva 🔒 en su pestaña y en la lista de páginas y es de solo lectura; la página y
+  sus *Propiedades* nombran la sección, en el proyecto también la rama que la retiene. En una página así, los textos de un
+  dispositivo que aún puede cambiar siguen editables en *Propiedades*; en una página sin marca, *Propiedades* nombra el
+  dispositivo retenido.
 - **Identificadores y números:** los identificadores automáticos siguen a partir del proyecto tal como era al crear la rama. Si el
   proyecto dio entretanto el mismo identificador a un dispositivo propio, la fusión lo nombra: renombre uno de los dos.
 - **Los datos de todo el proyecto** (artículos, formularios, ajustes, disposición del armario, comentarios) se rechazan en la rama:

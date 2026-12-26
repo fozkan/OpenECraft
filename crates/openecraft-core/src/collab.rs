@@ -71,7 +71,7 @@ mod kept;
 mod section_rights;
 pub use folders::{folder_path, folders_path, valid_folder, valid_folder_name, FolderList, FolderRename, FolderRequest, ProjectMove};
 pub use kept::{keep, kept_from_json, kept_to_json, restore, Kept, KeptReason, MAX_KEPT};
-pub use section_rights::{held, check_section_grants, section_scope, SectionRights};
+pub use section_rights::{held, check_section_grants, section_scope, ReadOnly, SectionRights};
 
 pub const API_PREFIX: &str = "/api/v1";
 pub const DEFAULT_PORT: u16 = 8091;
@@ -367,6 +367,9 @@ pub struct Opened {
     pub snapshot: Snapshot,
     /// What the user may do with the project; empty from older servers.
     pub rights: Vec<ProjectRight>,
+    /// The edit rights limited to working sections: the server refuses what is outside, the editor shows it as read only.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sections: Option<SectionRights>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]

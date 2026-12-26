@@ -232,6 +232,9 @@ impl HeldCopy {
     }
 }
 
+/// What is read only, of a committed state in a language.
+type ReadOnlyOf = ((u64, openecraft_i18n::Lang), Arc<openecraft_core::collab::ReadOnly>);
+
 pub struct Session {
     pub prj: Prj,
     /// Index of the page shown.
@@ -264,6 +267,8 @@ pub struct Session {
     /// The generation of the project and the stamp of the settings of this computer the block
     /// values were synced at.
     block_values_gen: std::cell::Cell<Option<(u64, u64)>>,
+    /// [`Session::read_only`] of the committed state and the language it was made for.
+    read_only: std::cell::RefCell<Option<ReadOnlyOf>>,
     /// The views asked for, kept to be updated when asked again ([`Session::view`]).
     views: crate::views::Views,
     /// What the event handlers of the plugins were last told of.
@@ -752,6 +757,7 @@ impl Session {
             index_rev: 0,
             block_values: Default::default(),
             block_values_gen: Default::default(),
+            read_only: Default::default(),
             views: Default::default(),
             told,
             telling: Slots::default(),
@@ -3597,6 +3603,16 @@ impl Session {
         self.prj.changed();
         self.refused.extend(self.history.redo(&mut self.prj.project));
         self.clamp_page();
+    }
+
+    /// What a commit would refuse because of working sections held by branches: made once per committed state.
+    pub fn read_only(&self) -> Arc<openecraft_core::collab::ReadOnly> {
+        let key = (self.history.state(), openecraft_i18n::lang());
+        let mut kept = self.read_only.borrow_mut();
+        match &*kept {
+            Some((of, found)) if *of == key => found.clone(),
+            _ => kept.insert((key, Arc::new(openecraft_core::collab::held::read_only(self.history.committed())))).1.clone(),
+        }
     }
 
     /// Whether the items of page `page` may be changed: not released, not generated

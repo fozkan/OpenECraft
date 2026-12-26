@@ -326,6 +326,30 @@ fn a_subproject_edits_its_section_alone_and_merges_as_one_undo_step() {
     assert_eq!(s.prj.pages[0].description, "Main", "the section is the project's again");
 }
 
+/// What the guard refuses is told before: in the project what is held, on the branch what is outside.
+#[test]
+fn what_is_read_only_ends_with_the_merge_the_release_and_the_discard() {
+    let mut s = handed_out("read-only");
+    let (front, other) = (s.prj.pages[0].id, s.prj.pages[1].id);
+    let shut = |s: &Session| [front, other].map(|id| s.read_only().page(id).is_some());
+    assert_eq!(shut(&s), [true, false]);
+    assert!(s.read_only().page(front).unwrap().contains("front (sub)"));
+    assert!(Arc::ptr_eq(&s.read_only(), &s.read_only()), "made once per state");
+    s.enter_branch("sub").unwrap();
+    assert_eq!(shut(&s), [false, true]);
+    s.leave_branch().unwrap();
+    s.merge_branch("sub", &BTreeMap::new(), false).unwrap();
+    assert_eq!(shut(&s), [false, false]);
+    s.undo();
+    assert_eq!(shut(&s), [true, false], "the undo of the merge holds it again");
+    s.release_section("sub").unwrap();
+    assert_eq!(shut(&s), [false, false]);
+    s.create_subproject("next", "front").unwrap();
+    assert_eq!(shut(&s), [true, false]);
+    s.discard_branch("next").unwrap();
+    assert_eq!(shut(&s), [false, false]);
+}
+
 #[test]
 fn a_released_or_discarded_subproject_gives_its_section_back() {
     let mut s = handed_out("release");

@@ -21,7 +21,7 @@ use openecraft_core::model::{Page, PageKind};
 
 fn opened() -> Remote {
     let mut r = Remote { user: "anna".into(), ..Default::default() };
-    let opened = Opened { session: Session { user: "anna".into(), session: "s1".into() }, first_id: 100, snapshot: Snapshot::default(), rights: Vec::new() };
+    let opened = Opened { session: Session { user: "anna".into(), session: "s1".into() }, first_id: 100, snapshot: Snapshot::default(), ..Default::default() };
     r.shared = Some(Shared::open("plant", opened).0);
     r
 }
@@ -90,6 +90,40 @@ fn rights_decide_what_may_be_changed() {
     r.poll(&ctx);
     assert_eq!(r.rights, [ProjectRight::View, ProjectRight::ManageAccess]);
     assert_eq!(r.access, Some(access));
+}
+
+/// The limits to working sections come with the opened project; what they keep is made once per state of the server.
+#[test]
+fn what_the_rights_keep_follows_the_state_of_the_server() {
+    use openecraft_core::collab::{Policy, SectionRights, Subject};
+    use openecraft_core::forms::ViewDef;
+    let rights = [ProjectRight::EditPages, ProjectRight::EditProject];
+    let access = Policy::<ProjectRight>::default().access(&Default::default(), &[Grant::new(Subject::User("anna".into()), "editor", "plant/A")]);
+    let mut project = Project { pages: vec![Page::new(1, "1", "", PageKind::Schematic), Page::new(2, "2", "", PageKind::Schematic)].into(), ..Default::default() };
+    project.forms.view_defs.push(ViewDef { name: "A".into(), filter: "page.name = \"1\"".into(), working_section: true, ..Default::default() });
+    let mut r = opened();
+    assert!(r.read_only().is_none());
+    let opened = |session: &str, sections| Opened {
+        session: Session { user: "anna".into(), session: session.into() },
+        snapshot: Snapshot { revision: 1, project: project.clone(), ..Default::default() },
+        rights: rights.into(),
+        sections,
+        ..Default::default()
+    };
+    let sections = SectionRights::of(&access, "plant");
+    let mut session = crate::session::Session::new(project.clone(), None);
+    r.take_reopened(&mut session, opened("s2", sections), String::new());
+    let shut = |r: &Remote| [1, 2].map(|id| r.read_only().unwrap().page(id).is_some());
+    assert_eq!(shut(&r), [false, true]);
+    assert!(Arc::ptr_eq(&r.read_only().unwrap(), &r.read_only().unwrap()));
+    // The section moved on the server.
+    let mut moved = project.clone();
+    moved.forms.view_defs[0].filter = "page.name = \"2\"".into();
+    r.take_snapshot(&mut session, Snapshot { revision: 2, project: moved, ..Default::default() }, None, String::new());
+    assert_eq!(shut(&r), [true, false]);
+    // An older server, or no limit any more.
+    r.take_reopened(&mut session, opened("s3", None), String::new());
+    assert!(r.read_only().is_none());
 }
 
 #[test]
@@ -218,7 +252,7 @@ impl Server {
             session: Session { user: user.into(), session: format!("s{}", self.next_session) },
             first_id: self.next_session * openecraft_core::collab::ID_BLOCK,
             snapshot: self.snapshot(),
-            rights: Vec::new(),
+            ..Default::default()
         };
         let mut r = Remote { url: "http://srv:8091".into(), user: user.into(), ..Remote::default() };
         let (shared, prj) = Shared::open("plant", opened);
@@ -782,6 +816,7 @@ impl Server {
             first_id: self.next_session * openecraft_core::collab::ID_BLOCK,
             snapshot: self.snapshot(),
             rights,
+            ..Default::default()
         }
     }
 }

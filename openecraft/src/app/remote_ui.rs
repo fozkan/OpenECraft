@@ -394,13 +394,15 @@ impl App {
         self.remote.shared.as_ref().filter(|_| self.current == crate::projects::MAIN)
     }
 
-    /// Text and colour of a page's lock in the page list.
+    /// Text and colour of a page's lock in the page list; a page working sections keep is marked as a locked one.
     pub(super) fn page_lock_mark(&self, id: u64) -> Option<(String, Color32)> {
-        let sh = self.front_shared()?;
-        if let Some(l) = sh.holder(Target::Page(id)) {
+        if let Some(l) = self.front_shared().and_then(|sh| sh.holder(Target::Page(id))) {
             return Some((format!("🔒 {}", l.user), crate::style::lock()));
         }
-        sh.owns(Target::Page(id)).then(|| ("✏".to_string(), crate::style::ok()))
+        if self.is_page_outside(id) {
+            return Some(("🔒".to_string(), crate::style::lock()));
+        }
+        self.front_shared()?.owns(Target::Page(id)).then(|| ("✏".to_string(), crate::style::ok()))
     }
 
     /// Page `page` is locked by another user of the shared project.

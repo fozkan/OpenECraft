@@ -91,19 +91,20 @@ impl App {
             Cmd::NextPage => page + 1 < pages,
             Cmd::MovePageUp => page > 0 && openecraft_core::sections::of_page(&self.session.prj, page - 1) == openecraft_core::sections::of_page(&self.session.prj, page),
             Cmd::MovePageDown => page + 1 < pages && openecraft_core::sections::of_page(&self.session.prj, page + 1) == openecraft_core::sections::of_page(&self.session.prj, page),
-            Cmd::DeletePage => self.session.may_delete_page(page, self.page_held_by_other(page)),
+            Cmd::DeletePage => self.session.may_delete_page(page, self.page_kept(page)),
             Cmd::DuplicatePage | Cmd::CopyPages => !self.chosen_pages().is_empty(),
             Cmd::PastePages => self.page_clip.is_some(),
             Cmd::CheckInVault => self.vault.origin.is_some() && self.vault.signed_in && !self.vault.busy() && self.session_of(crate::projects::MAIN).is_some_and(|s| s.branch_name().is_none()),
             Cmd::PdfInLanguage => !self.session.prj.languages.targets.is_empty(),
             Cmd::UpdateReportBlocks => !self.session.prj.report_blocks.is_empty(),
-            Cmd::RenameDevice | Cmd::PartSelection => self.selected_tag().is_some(),
+            Cmd::RenameDevice => self.selected_tag().is_some_and(|tag| !self.name_outside(&tag)),
+            Cmd::PartSelection => self.selected_tag().is_some_and(|tag| !self.device_outside(&tag)),
             Cmd::EditSymbol => self.selected_symbol().is_some(),
             Cmd::ReplaceSymbol => !self.view_only() && self.plugins.command("update_symbol").is_some() && !self.replace_targets().is_empty(),
             Cmd::PlaceInAnotherRepresentation => !self.view_only() && !self.simulation.sim.running() && self.plugins.command("place_function").is_some() && self.another_representation().is_some(),
             Cmd::CopySymbolToProject => !self.view_only() && self.plugins.command("copy_symbol_to_project").is_some() && self.selected_builtin_symbol().is_some(),
             Cmd::ExchangeConnectionEnds => !self.view_only() && self.plugins.command("exchange_connection_ends").is_some() && self.selected_connection().is_some(),
-            Cmd::RenameCable => self.selected_cable().is_some() && self.page_editable() && !self.view_only() && self.can_rename_cable(),
+            Cmd::RenameCable => self.selected_cable().is_some_and(|id| !self.cable_outside(id)) && self.page_unlocked() && !self.view_only() && self.can_rename_cable(),
             Cmd::NewTerminalStrip => !self.view_only(),
             Cmd::SyncLibrary => openecraft_ui::io::has_file_system() && !self.view_only(),
             Cmd::CheckLibraryFiles => !self.view_only() && self.session.saves_per_operation() && !self.session.on_own_file_system(),
@@ -199,6 +200,11 @@ impl App {
     /// Whether the current page can be edited by this user (no page while the
     /// simulation runs).
     pub(super) fn page_editable(&self) -> bool {
+        self.page_unlocked() && self.page_id().is_none_or(|id| !self.is_page_outside(id))
+    }
+
+    /// [`App::page_editable`] but for what working sections keep.
+    pub(super) fn page_unlocked(&self) -> bool {
         let page = self.session.page;
         !self.simulation.sim.running() && self.session.may_edit_page(page, self.page_held_by_other(page) || self.view_only())
     }

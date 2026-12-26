@@ -146,8 +146,8 @@ impl App {
                     let pg = &self.session.prj.pages[self.session.page];
                     if pg.locked {
                         icons::show(ui, Icon::Lock, 14.0).on_hover_text(tr("Released page – read only"));
-                    } else if let Some(user) = self.page_locked_by() {
-                        icons::show(ui, Icon::Lock, 14.0).on_hover_text(tr_fmt!("Locked by {} – read only", user));
+                    } else if let Some(why) = self.page_read_only(self.session.page) {
+                        icons::show(ui, Icon::Lock, 14.0).on_hover_text(why);
                     }
                 }
                 self.update_status(ui);

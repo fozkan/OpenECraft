@@ -5,7 +5,7 @@ Roadmap item [2.39](../phase-2-object-model.md#2-39) (M, needs 2.41 and 3.12), i
 [ADR 0012](../../adr/0012-sections-as-saved-filters.md); design:
 [collaboration.md](../../architecture/collaboration.md#working-sections-and-subprojects).
 
-**Status.** PRs 1 to 4 built.
+**Status.** PRs 1 to 5 built.
 
 ## Done-when
 
@@ -38,7 +38,6 @@ PR 1 gives the second half, PR 4 the first.
 - **The check** (`openecraft_core::collab::SectionRights`) runs on every save, on the project properties and on the
   inspection results. The server sees whole projects, so it judges the operations of the comparison with the stored one.
   The rules are in [access control](../../access-control.md#rights-on-a-working-section).
-- **Not built:** the editor does not show what is outside a section before the save.
 
 ## What PR 4 built
 
@@ -58,8 +57,26 @@ PR 1 gives the second half, PR 4 the first.
 - **Not built:** new parts, macros and symbols brought in on such a branch (data of the whole project; add them before the
   branch is made); taking later changes of the project into the branch; a subproject as a file of its own for another
   computer (branches are local; `extract_subproject` writes pages to a file); holds on the project server, which has no
-  branches; pages outside the section shown as read only before an edit is refused; an undo in the project that reaches a step
+  branches; an undo in the project that reaches a step
   another program made before the section was held.
+
+## What PR 5 built
+
+- **One judge.** `openecraft_core::collab::ReadOnly` holds the answers of the judge that refuses the edits, asked of one state of
+  the project: `held::read_only` (the branch shown, the sections held) and `SectionRights::read_only` (the stored project of the
+  server, against which a save is judged). A test makes each kind of edit and compares the answer with the refusal.
+- **When.** `Session::read_only` keeps it per committed state, `Remote::read_only` per state of the server. Opening a
+  project tells the client its `SectionRights` (`Opened::sections`); an older server tells none, and the save says it as before.
+- **Shown** by the read-only state of a page another user has locked: the page with the reason, its tab, the page list, the
+  status bar and *Properties*. A page that may not be deleted has *Delete page* off.
+- **Pages open in part.** On a page that is read only *Properties* stays open for an item of which some edit is accepted: the
+  texts of a symbol, the data of its device or cable, the harness of a wire. On a page that may be drawn on, *Properties* names
+  the device that is kept, and its texts are off where the judge refuses them. A further placement is asked about by its
+  function, in which its texts are edited. *Rename device* follows the right on the pages for the symbols of a device and the
+  right on the data for its row; a rename refused for other data that names the device is refused when it is made.
+- **Not built:** the lists beside the pages (devices, cables, parts, panel layout) do not mark what is kept, an edit there is
+  refused with the reason; a bulk replacement of symbols does not leave such pages out, it is refused as a whole; grants
+  changed while a project is open show once it is opened again.
 
 ## Later pull requests
 
@@ -67,6 +84,7 @@ PR 1 gives the second half, PR 4 the first.
 | --- | --- | --- | --- |
 | **3. Section table in the editor** (built) | S | A pane with the sections, their objects and overlaps, and a designer with a preview of the objects (`openecraft-panes`, `app::working_sections_ui`), written with the commands of PR 1. It does not show yet who may edit a section; PR 4 added the holders | A section is made, changed and deleted without the command line |
 | **4. Subprojects as branches** (built) | L | A branch (3.12) that fixes the objects of a section when it is made; the rest is read-only context; the merge refuses operations outside; the section is held until it is merged or released | The done-when of the item |
+| **5. Read-only state in the editor** (built) | S | What the branch, a held section or the rights on the project server refuse is shown as read only before an edit | A page outside is marked with the reason, and no edit the judge accepts is blocked |
 
 Not planned in a pull request yet: sections of functions, terminals and connections (they need the roots in the views),
 report definitions with groups and total rows made from the objects of a section, a check and a backup limited to one.
@@ -75,7 +93,8 @@ report definitions with groups and total rows made from the objects of a section
 
 - **Boundaries.** A connection between a section and the rest is listed in the sections of both its ends. For rights an object
   belongs to its page and to its device or cable (PR 2).
-- **Cost.** A list evaluates every section and each pair of them. Rights evaluate the
+- **Cost.** What is read only is one more walk of the project per step while a section limits it.
+  A list evaluates every section and each pair of them. Rights evaluate the
   granted sections twice per save, not per operation. A branch limited to a section evaluates it twice per step, and while a
   section is held every step of the project walks both of its states. A save that renames devices named in the data of the whole
   project walks the project once per rename.

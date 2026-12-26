@@ -178,7 +178,7 @@ fn a_key_the_format_cannot_write_is_refused() {
 fn a_viewer_cannot_save_a_format() {
     use openecraft_core::collab::{Opened, Session, Shared, Snapshot};
     let mut app = app();
-    let opened = Opened { session: Session { user: "anna".into(), session: "s1".into() }, first_id: 100, snapshot: Snapshot::default(), rights: Vec::new() };
+    let opened = Opened { session: Session { user: "anna".into(), session: "s1".into() }, first_id: 100, snapshot: Snapshot::default(), ..Default::default() };
     app.remote.shared = Some(Shared::open("plant", opened).0);
     app.remote.role = Some(openecraft_core::collab::ProjectRole::Viewer);
     app.open_format("user.label");

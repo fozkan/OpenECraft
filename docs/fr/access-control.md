@@ -421,8 +421,10 @@ l'enregistrement entier est refusé avec la raison, et rien n'en est stocké.
 Les administrateurs définissent ces attributions dans le fichier de paramètres ou dans *Administration › Droits
 d'accès*. Une attribution sur une section ne peut pas refuser, et son rôle doit avoir l'un des deux droits de
 modification : la page refuse les autres réglages, et le serveur les signale dans son journal lorsqu'il démarre avec un
-fichier qui en contient. L'éditeur ne signale pas ce qui est hors de la section ;
-l'enregistrement le dit.
+fichier qui en contient. L'éditeur marque par 🔒 les pages hors de la section et les affiche en lecture seule
+avec la raison, avant qu'un enregistrement ne soit refusé
+([Branches du projet](features/revisions-and-review.md#branches-du-projet)). Les attributions modifiées pendant que le projet
+est ouvert s'y voient une fois le projet rouvert.
 
 ## Le fichier de paramètres
 

@@ -1626,6 +1626,10 @@ async fn a_grant_on_a_working_section_edits_only_its_objects() {
     let (_, text) = with(&app, "POST", &format!("{path}/open"), sue, &OpenRequest::default()).await;
     let opened: Opened = serde_json::from_str(&text).unwrap();
     assert!(opened.rights.contains(&ProjectRight::EditPages) && !opened.rights.contains(&ProjectRight::Review), "{:?}", opened.rights);
+    // The editor is told what the server will refuse.
+    let outside = opened.sections.as_ref().expect("the limits to sections").read_only(&opened.snapshot.project);
+    let page = |target| if let Target::Page(id) = target { outside.page(id).is_some() } else { true };
+    assert!(!page(a) && page(b) && created.sections.is_none());
     let lock = |target| LockRequest { session: opened.session.clone(), targets: vec![target] };
     let (s, text) = with(&app, "POST", &format!("{path}/lock"), sue, &lock(b)).await;
     assert!(s == StatusCode::FORBIDDEN && text.contains("Cabinet A"), "{text}");

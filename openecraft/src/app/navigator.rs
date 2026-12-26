@@ -371,6 +371,9 @@ impl App {
             r.scroll_to_me(None);
         }
         let mut action = PageAction::None;
+        if let Some(why) = r.hovered().then(|| self.page_read_only(i)).flatten() {
+            r = r.on_hover_text(why);
+        }
         if r.clicked() {
             let m = ui.input(|input| input.modifiers);
             action = if m.shift || m.command { PageAction::Mark(i, m.shift) } else { PageAction::Goto(i) };
@@ -397,7 +400,7 @@ impl App {
                 (Cmd::DuplicatePage, copies),
                 (Cmd::CopyPages, copies),
                 (Cmd::PastePages, self.page_clip.is_some()),
-                (Cmd::DeletePage, self.session.prj.pages.len() > 1 && !pg.locked),
+                (Cmd::DeletePage, self.session.may_delete_page(i, self.page_kept(i))),
             ];
             for (cmd, enabled) in commands {
                 if ui.add_enabled(enabled, egui::Button::new(tr(def(cmd).title))).clicked() {

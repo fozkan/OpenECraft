@@ -4,7 +4,7 @@
 //! ([`crate::model::subproject::Subprojects::held`]). [`refused`] is the guard of both at the commit points, beside
 //! [`crate::model::protection::refused`].
 
-use super::{judged, Held, Judge, Limit, Scope};
+use super::{judged, Held, Judge, Limit, ReadOnly, Scope};
 use crate::error_kind::{coded, ErrorKind};
 use crate::model::Project;
 use crate::properties::keep_device_symbols;
@@ -75,8 +75,13 @@ pub fn refused(before: &Project, after: &Project, command: &str) -> Option<Strin
 /// Judges the change of a branch limited to `limit` from `before` to `after`: every object it touches has to be one that the
 /// section held when the branch was made, or a new one that the section selects.
 pub fn admit(limit: &HeldSection, before: &Project, after: &Project) -> Result<(), String> {
-    let of = |was: &Project, now: &Project| states(limit, was, now).map(|held| Some(Limit { scope: Scope::Branch, sections: vec![limit.section.clone()], held }));
-    judged(before, after, |was, now| Ok(Judge::of(was, now, of(was, now)?, of(was, now)?, false))).map(|_| ())
+    judged(before, after, |was, now| on_branch(limit, was, now)).map(|_| ())
+}
+
+/// The judge of a branch limited to `limit`.
+fn on_branch<'a>(limit: &HeldSection, was: &'a Project, now: &'a Project) -> Result<Judge<'a>, String> {
+    let of = || states(limit, was, now).map(|held| Some(Limit { scope: Scope::Branch, sections: vec![limit.section.clone()], held }));
+    Ok(Judge::of(was, now, of()?, of()?, false))
 }
 
 /// The project keeps the objects of the sections still held in `after`.
@@ -85,10 +90,26 @@ fn keep(before: &Project, after: &Project) -> Result<(), String> {
     if held.is_empty() {
         return Ok(());
     }
+    judged(before, after, |was, now| Ok(in_project(&held, was, now))).map(|_| ())
+}
+
+/// The judge of the project while the sections `held` are held.
+fn in_project<'a>(held: &[&HeldSection], was: &'a Project, now: &'a Project) -> Judge<'a> {
     let objects: BTreeSet<u64> = held.iter().flat_map(|h| &h.objects).copied().collect();
     let sections: Vec<String> = held.iter().map(|h| format!("{} ({})", h.section, h.branch)).collect();
-    let of = |was: &Project, now: &Project| Some(Limit { scope: Scope::Held, sections: sections.clone(), held: [fixed(was, &objects), fixed(now, &objects)] });
-    judged(before, after, |was, now| Ok(Judge::of(was, now, of(was, now), of(was, now), true))).map(|_| ())
+    let of = || Some(Limit { scope: Scope::Held, sections: sections.clone(), held: [fixed(was, &objects), fixed(now, &objects)] });
+    Judge::of(was, now, of(), of(), true)
+}
+
+/// What of `prj` may not be edited, as [`refused`] judges a step: on a branch limited to a working section what is outside,
+/// in the project what branches hold, each with the section and the branch it is held for.
+pub fn read_only(prj: &Project) -> ReadOnly {
+    let mut out = ReadOnly::default();
+    if let Some(limit) = prj.branch_limit() {
+        out.add(on_branch(limit, prj, prj));
+    }
+    prj.held_sections().for_each(|h| out.add(Ok(in_project(&[h], prj, prj))));
+    out
 }
 
 /// What the section named `section` selects of `prj` now, without the report pages, which follow the whole project. A

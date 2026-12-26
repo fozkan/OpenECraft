@@ -585,7 +585,7 @@ impl App {
         });
         if let Some(delete) = answer {
             self.confirm_delete_page = None;
-            if delete && self.session.may_delete_page(page, self.page_held_by_other(page)) {
+            if delete && self.session.may_delete_page(page, self.page_kept(page)) {
                 self.delete_page(ctx, page);
             }
         }
@@ -933,6 +933,7 @@ impl App {
             let sections = (!self.session.prj.sections.is_empty()).then(|| (self.section_choices(), openecraft_core::sections::of_page(&self.session.prj, pi)));
             // The same rule as the Grid size menu and `set_page --grid`.
             let grid_editable = self.page_editable();
+            let read_only = self.page_read_only(pi);
             let prj = &self.session.prj;
             let page = PageAt::of(prj, pi);
             let real = &prj.pages[pi];
@@ -945,6 +946,9 @@ impl App {
             let page_title = structure::page_full_name(pg);
             egui::ScrollArea::vertical().id_salt("page_properties").auto_shrink([false, false]).show(ui, |ui| {
                 openecraft_ui::ui_kit::identity_header(ui, Icon::PageProperties, &page_title, &pg.kind.label(), None, |_| {});
+                if let Some(why) = &read_only {
+                    super::properties_panel::lock_note(ui, why);
+                }
                 ui.add_space(6.0);
                 openecraft_ui::ui_kit::card(ui, |ui| {
                     egui::Grid::new("pgprops").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {

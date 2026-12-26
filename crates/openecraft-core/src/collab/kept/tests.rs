@@ -18,7 +18,7 @@ fn open(session: &str, project: &Project, first_id: u64) -> (Shared, Project) {
         session: Session { user: format!("user {session}"), session: session.into() },
         first_id,
         snapshot: Snapshot { revision: 3, project: project.clone(), ..Default::default() },
-        rights: Vec::new(),
+        ..Default::default()
     };
     Shared::open("plant", opened)
 }

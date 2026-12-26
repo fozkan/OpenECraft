@@ -4,13 +4,14 @@
 
 use openecraft_client::{decode, decode_failure, ehttp, ProjectEndpoint};
 use openecraft_core::collab::{
-    self, CurrentAccount, Failed, Failure, Grant, Kept, KeptReason, LoginResponse, Opened, ProjectAccess, ProjectProperties, ProjectRight, ProjectRole, ProjectSummary, Shared, Snapshot,
+    self, CurrentAccount, Failed, Failure, Grant, Kept, KeptReason, LoginResponse, Opened, ProjectAccess, ProjectProperties, ProjectRight, ProjectRole, ProjectSummary, ReadOnly, SectionRights, Shared, Snapshot,
     Status, Target,
 };
 use crate::session::Session;
 use openecraft_core::model::Project;
-use openecraft_i18n::{tr, tr_fmt};
+use openecraft_i18n::{lang, tr, tr_fmt, Lang};
 use openecraft_ui::io::Store;
+use std::cell::RefCell;
 use std::sync::{Arc, Mutex};
 use others::{over_steps, OthersSaves};
 
@@ -149,6 +150,9 @@ pub struct Answer {
     reply: Reply,
 }
 
+/// What is read only, of a revision seen by a session in a language.
+type ReadOnlyOf = ((String, u64, Lang), Arc<ReadOnly>);
+
 pub struct Remote {
     pub url: String,
     /// Access token of the server (kept in memory only).
@@ -167,6 +171,10 @@ pub struct Remote {
     pub identity: Option<String>,
     /// What the user may do with the open project; empty from older servers.
     pub rights: Vec<ProjectRight>,
+    /// The rights on the open project limited to working sections; none without such a limit or from older servers.
+    pub sections: Option<SectionRights>,
+    /// [`Remote::read_only`] of the session, the revision and the language it was made for.
+    read_only: RefCell<Option<ReadOnlyOf>>,
     /// Grants on the open project, as edited by a project manager.
     pub access: Option<ProjectAccess>,
     /// Projects on the server (last list).
@@ -245,6 +253,8 @@ impl Default for Remote {
             role: None,
             identity: None,
             rights: Vec::new(),
+            sections: None,
+            read_only: RefCell::default(),
             access: None,
             projects: Vec::new(),
             folders: None,
@@ -455,7 +465,7 @@ impl Remote {
     pub fn take_reopened(&mut self, session: &mut Session, opened: Opened, time: String) -> Taken {
         let Some(old) = self.shared.take() else { return Taken::default() };
         let clean = !session.dirty();
-        self.rights = opened.rights.clone();
+        (self.rights, self.sections) = (opened.rights.clone(), opened.sections.clone());
         self.access = None;
         let others = OthersSaves::of(&old, &opened.snapshot, false);
         let (shared, apply) = old.reopen(opened, &session.prj);
@@ -528,6 +538,18 @@ impl Remote {
     pub fn project_rights(&self) -> openecraft_core::collab::Rights {
         use openecraft_core::collab::Rights;
         if self.shared.is_none() { Rights::default() } else { Rights::of_server(&self.rights, self.role) }
+    }
+
+    /// What of the open project is outside the working sections the user may change, by the state of the server a save is
+    /// judged against: made once per state.
+    pub fn read_only(&self) -> Option<Arc<ReadOnly>> {
+        let (sh, sections) = (self.shared.as_ref()?, self.sections.as_ref()?);
+        let key = (sh.session.session.clone(), sh.revision, lang());
+        let mut kept = self.read_only.borrow_mut();
+        if kept.as_ref().is_none_or(|(of, _)| *of != key) {
+            *kept = Some((key, Arc::new(sections.read_only(&sh.base))));
+        }
+        kept.as_ref().map(|(_, found)| found.clone())
     }
 
     /// A viewer (or reviewer) may not change shared projects.
@@ -923,7 +945,7 @@ impl Remote {
                 self.accept_login(r, restored);
             }
             if let Reply::Opened(_, Ok(o)) = &reply {
-                self.rights = o.rights.clone();
+                (self.rights, self.sections) = (o.rights.clone(), o.sections.clone());
                 self.access = None;
             }
             if let Reply::Access(_, Ok(a)) = &reply {

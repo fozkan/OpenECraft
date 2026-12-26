@@ -422,8 +422,10 @@ ganze Speichern mit dem Grund abgelehnt, und nichts davon wird abgelegt.
 Administratoren setzen diese Zuweisungen in der Einstellungsdatei oder unter *Verwaltung › Zugriffsrechte*. Eine Zuweisung
 auf einen Abschnitt kann nichts verweigern, und ihre Rolle braucht eines der beiden Bearbeitungsrechte: Andere
 Einstellungen lehnt die Seite ab, und der Server warnt im Protokoll vor ihnen, wenn er mit einer Datei startet, die sie
-enthält. Der Editor kennzeichnet nicht, was außerhalb des Abschnitts liegt; das Speichern sagt
-es.
+enthält. Der Editor markiert die Seiten außerhalb des Abschnitts mit 🔒 und zeigt sie mit dem Grund
+schreibgeschützt, bevor ein Speichern abgelehnt wird
+([Projektzweige](features/revisions-and-review.md#projektzweige)). Zuweisungen, die geändert werden, während das Projekt
+geöffnet ist, zeigen sich dort, sobald es erneut geöffnet wird.
 
 ## Die Einstellungsdatei
 

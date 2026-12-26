@@ -106,6 +106,7 @@ mod simulation_ui;
 mod lighting_ui;
 mod singleline_ui;
 mod remote_ui;
+mod read_only;
 mod branches_ui;
 mod requests_ui;
 mod review_ui;

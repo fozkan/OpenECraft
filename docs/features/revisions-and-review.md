@@ -128,6 +128,10 @@ until the branch is merged; both refuse any other edit with the reason.
 - **Across the border:** on a page of the section everything drawn may be moved and connected, also the contact of a device
   outside, but such a device is not added, deleted or renamed there. Renaming a device of the section reaches its symbols on
   the pages outside.
+- **What may not be edited is shown** before an edit is refused: a page outside the section on the branch, or a page of the held
+  section in the project, has 🔒 on its tab and in the page list and is read only, and the page and its *Properties* name the
+  section, in the project also the branch that holds it. On such a page the texts of a device that may still change stay
+  editable in *Properties*; on a page that is not marked, *Properties* names the device that is kept.
 - **Tags and numbers:** automatic tags go on from the project as it was when the branch was made. If the project gave the same
   tag to a device of its own meanwhile, the merge names it: rename one of the two.
 - **Data of the whole project** (parts, forms, settings, panel layout, comments) is refused on the branch: add a new part to the

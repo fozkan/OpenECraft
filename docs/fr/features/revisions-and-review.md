@@ -146,6 +146,11 @@ telle quelle jusqu'à la fusion de la branche ; les deux refusent toute autre mo
 - **À la limite :** sur une page de la section, tout ce qui est dessiné peut être déplacé et connecté, aussi le contact d'un
   appareil extérieur, mais un tel appareil n'y est ni ajouté, ni supprimé, ni renommé. Renommer un appareil de la section
   atteint ses symboles sur les pages extérieures.
+- **Ce qui ne peut pas être modifié est affiché** avant qu'une modification ne soit refusée : une page hors de la section sur la
+  branche, ou une page de la section retenue dans le projet, porte 🔒 sur son onglet et dans la liste des pages et est en lecture
+  seule ; la page et ses *Propriétés* nomment la section, dans le projet aussi la branche qui la retient. Sur une telle page, les
+  textes d'un appareil qui peut encore changer restent modifiables dans *Propriétés* ; sur une page sans marque, *Propriétés*
+  nomme l'appareil retenu.
 - **Repères et numéros :** les repères automatiques continuent à partir du projet tel qu'il était à la création de la branche. Si
   le projet a donné entre-temps le même repère à un appareil à lui, la fusion le nomme : renommez l'un des deux.
 - **Les données du projet entier** (articles, formulaires, réglages, implantation d'armoire, commentaires) sont refusées sur la

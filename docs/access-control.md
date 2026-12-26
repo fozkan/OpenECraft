@@ -381,8 +381,10 @@ reason, and nothing of it is stored.
 
 Administrators set these grants in the settings file or in *Administration › Access rights*. A grant on a section cannot
 deny, and its role needs one of the two edit rights: the page refuses other settings, and
-the server warns of them in its log when it starts with a file that has them. The editor does not mark what is
-outside the section; the save says it.
+the server warns of them in its log when it starts with a file that has them. The editor marks the pages
+outside the section with 🔒 and shows them read only with the reason, before a save is refused
+([Project branches](features/revisions-and-review.md#project-branches)). Grants changed while the project is open show there
+once it is opened again.
 
 ## The settings file
 

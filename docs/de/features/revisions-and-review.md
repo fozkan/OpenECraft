@@ -145,6 +145,11 @@ Abschnitt, wie er ist, bis der Zweig zusammengeführt ist; beide lehnen jede and
 - **Über die Grenze:** Auf einer Seite des Abschnitts darf alles Gezeichnete verschoben und verbunden werden, auch der Kontakt
   eines Betriebsmittels außerhalb; ein solches wird dort aber nicht hinzugefügt, gelöscht oder umbenannt. Das Umbenennen
   eines Betriebsmittels des Abschnitts erreicht seine Symbole auf den Seiten außerhalb.
+- **Was nicht geändert werden darf, ist gezeigt,** bevor eine Änderung abgelehnt wird: Eine Seite außerhalb des Abschnitts auf dem
+  Zweig oder eine Seite des gehaltenen Abschnitts im Projekt hat 🔒 auf ihrer Registerkarte und in der Seitenliste und ist
+  schreibgeschützt, und die Seite und ihre *Eigenschaften* nennen den Abschnitt, im Projekt auch den Zweig, der ihn hält. Auf
+  einer solchen Seite bleiben die Texte eines Betriebsmittels, das sich noch ändern darf, in *Eigenschaften* bearbeitbar; auf
+  einer Seite ohne Markierung nennen *Eigenschaften* das Betriebsmittel, das bleiben muss.
 - **Kennzeichen und Nummern:** Automatische Kennzeichen zählen vom Projekt weiter, wie es beim Erzeugen des Zweigs war. Hat das
   Projekt inzwischen einem eigenen Betriebsmittel dasselbe Kennzeichen gegeben, nennt es das Zusammenführen: Benennen Sie eines
   der beiden um.

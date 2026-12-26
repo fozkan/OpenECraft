@@ -466,7 +466,7 @@ impl Server {
         self.store.get(name).map(|_| ()).ok_or_else(|| not_found(name))
     }
 
-    fn open(&mut self, name: &str, user: &str, rights: BTreeSet<ProjectRight>, owner: Option<String>) -> Result<Opened> {
+    fn open(&mut self, name: &str, user: &str, caller: &Caller, owner: Option<String>) -> Result<Opened> {
         if self.store.get(name).is_none() {
             return Err(not_found(name));
         }
@@ -477,7 +477,7 @@ impl Server {
         }
         log::info!("{user} opened {name}");
         let snapshot = self.snapshot(name, Some(&session.session))?;
-        Ok(Opened { session, first_id, snapshot, rights: rights.into_iter().collect() })
+        Ok(Opened { session, first_id, snapshot, rights: caller.offered(name).into_iter().collect(), sections: caller.sections(name) })
     }
 
     /// The grants on a project and the roles `caller` may give.
@@ -636,9 +636,8 @@ impl Server {
             caller.access = std::mem::take(&mut caller.access).with(Policy::default().access(&Default::default(), &[owner_grant]));
         }
         log::info!("{user} created {name}");
-        let rights = caller.offered(name);
         let owner = owner(headers, caller);
-        self.open(name, user, rights, owner)
+        self.open(name, user, caller, owner)
     }
 
     /// The project info of `name` as saved, for `caller`.
@@ -761,7 +760,7 @@ async fn open(State(state): State<AppState>, headers: HeaderMap, Path(name): Pat
     caller.see(&name)?;
     let user = caller.name(&req.user, &server.users)?;
     let owner = owner(&headers, &caller);
-    Ok(Json(server.open(&name, &user, caller.offered(&name), owner)?))
+    Ok(Json(server.open(&name, &user, &caller, owner)?))
 }
 
 /// Merges what the session has locked (and the review records) into the stored project.
