@@ -13,6 +13,8 @@ pub enum Tab {
     Stations,
     Bus,
     Descriptions,
+    /// The functions by drive (E-10-008).
+    Drives,
 }
 
 #[derive(Default)]

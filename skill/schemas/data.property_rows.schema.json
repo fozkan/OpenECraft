@@ -229,6 +229,27 @@
           "description": "Supplementary field",
           "title": "cable.supplementary"
         },
+        "^0\\.529\\[[0-9]+\\]$": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "Drive",
+          "title": "function.drive"
+        },
         "^0\\.55\\[[0-9]+\\]$": {
           "anyOf": [
             {
@@ -8302,6 +8323,53 @@
           "description": "Downward shift of the connection point designations: length in m, shown in mm",
           "title": "page.pin_label_offset_y"
         },
+        "0.527": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "text": {
+                  "enum": [
+                    "I/O",
+                    "Power supply",
+                    "Card supply",
+                    "Variable"
+                  ]
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "Function definition group",
+          "title": "plc.function_group"
+        },
+        "0.528": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "int": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "int"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "PLC subdevice: index",
+          "title": "plc.subdevice"
+        },
         "0.53": {
           "anyOf": [
             {
@@ -8327,6 +8395,27 @@
           ],
           "description": "Pollution degree",
           "title": "project.pollution"
+        },
+        "0.530": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "Drive: device type",
+          "title": "function.drive_device_type"
         },
         "0.54": {
           "anyOf": [

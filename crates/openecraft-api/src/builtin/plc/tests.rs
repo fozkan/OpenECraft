@@ -408,6 +408,108 @@ fn the_plc_structure_commands_make_typed_steps_that_undo() {
     step(&p, &prj, "number_rack", json!({ "station": "PLC1", "number": "0" }), true, &[]);
 }
 
+/// A card -A1 with two inputs, two card supply points and an input of its subdevice 2, and two motors of drives.
+fn with_supply_and_drives() -> Session {
+    with_project(supply_and_drives())
+}
+
+fn supply_and_drives() -> Project {
+    use openecraft_core::model::{DeviceData, PartRef, SymbolInst};
+    let mut prj = Project::default();
+    prj.parts.push(openecraft_core::parts::Part { number: "GEN.SERVO".into(), drive_device_type: "Synchronous motor".into(), ..Default::default() });
+    prj.devices.insert("-M1".into(), DeviceData { parts: vec![PartRef { number: "GEN.SERVO".into(), count: 1, ..Default::default() }], ..Default::default() });
+    let symbols = &mut prj.pages[0].symbols;
+    for (id, tag, sym, x) in [(10, "-M1", "motor3", 0.0), (11, "-M2", "motor3", 20.0)] {
+        symbols.push(SymbolInst { id, sym: sym.into(), tag: tag.into(), pos: openecraft_core::geom::p(x, 100.0), ..Default::default() });
+    }
+    for (id, x) in [(20, 0.0), (21, 10.0), (22, 20.0), (23, 30.0), (24, 40.0)] {
+        symbols.push(SymbolInst { id, sym: "plc_in".into(), tag: "-A1".into(), function_text: if id == 22 || id == 23 { "24 V DC".into() } else { String::new() }, pos: openecraft_core::geom::p(x, 0.0), ..Default::default() });
+    }
+    prj
+}
+
+fn point(points: &Value, id: u64) -> Value {
+    points.as_array().unwrap().iter().find(|p| p["symbol"] == id).unwrap_or_else(|| panic!("no point {id}: {points}")).clone()
+}
+
+#[test]
+fn card_supply_points_are_told_apart_and_a_point_of_a_subdevice_is_addressed_from_its_start_byte() {
+    let mut s = with_supply_and_drives();
+    run(&mut s, "set_plc_subdevice", json!({ "card": "-A1", "index": 2, "name": "Counter", "position": "2", "input_start": 20 })).unwrap();
+    for id in [22, 23] {
+        assert_eq!(run(&mut s, "set_plc_point", json!({ "symbol": id, "group": "card_supply" })).unwrap()["group"], "card_supply");
+    }
+    let set = run(&mut s, "set_plc_point", json!({ "symbol": 24, "subdevice": 2, "readdress": true })).unwrap();
+    assert_eq!((set["subdevice"].as_u64(), set["address"].as_str()), (Some(2), Some("I20.0")));
+    let points = run(&mut s, "get_plc_points", json!({})).unwrap();
+    assert_eq!([20, 21].map(|id| point(&points, id)["address"].as_str().unwrap().to_string()), ["I0.0", "I0.1"], "the card counts without its supply points");
+    for id in [22, 23] {
+        let p = point(&points, id);
+        assert_eq!((p["kind"].as_str(), p["group"].as_str(), p["input"].is_null(), p["address"].as_str(), p["comment"].as_str()), (Some("CS"), Some("card_supply"), true, Some(""), Some("24 V DC")));
+    }
+    assert_eq!((point(&points, 20)["kind"].as_str(), point(&points, 24)["subdevice"].as_u64()), (Some("DI"), Some(2)));
+    assert!(problems(&run(&mut s, "get_plc_hardware", json!({})).unwrap()).is_empty());
+
+    // Saved and read again, the points keep their group and subdevice.
+    let text = serde_json::to_string(s.project().unwrap()).unwrap();
+    let mut again = with_project(serde_json::from_str(&text).unwrap());
+    assert_eq!(run(&mut again, "get_plc_points", json!({})).unwrap(), points);
+
+    run(&mut s, "set_plc_point", json!({ "symbol": 20, "subdevice": 5 })).unwrap();
+    assert!(problems(&run(&mut s, "get_plc_hardware", json!({})).unwrap()).iter().any(|p| p.contains("names subdevice 5")));
+    run(&mut s, "set_plc_point", json!({ "symbol": 22, "group": "io" })).unwrap();
+    assert_eq!(point(&run(&mut s, "get_plc_points", json!({})).unwrap(), 22)["kind"], "DI");
+    assert!(run(&mut s, "set_plc_point", json!({ "symbol": 10, "group": "io" })).is_err(), "a motor is no PLC point");
+    assert!(run(&mut s, "set_plc_point", json!({ "symbol": 21, "group": "signal" })).unwrap_err().contains("Unknown function definition group"));
+    assert!(run(&mut s, "set_plc_point", json!({ "symbol": 21, "subdevice": 13 })).is_err());
+}
+
+#[test]
+fn a_supply_point_loses_its_address_and_a_subdevice_without_a_start_byte_counts_with_its_card() {
+    let mut s = with_supply_and_drives();
+    run(&mut s, "set_plc_subdevice", json!({ "card": "-A1", "index": 1, "name": "Inputs", "position": "1" })).unwrap();
+    run(&mut s, "set_plc_point", json!({ "symbol": 21, "subdevice": 1, "readdress": true })).unwrap();
+    let addresses = |s: &mut Session| {
+        let points = run(s, "get_plc_points", json!({})).unwrap();
+        [20, 21, 22, 23, 24].map(|id| point(&points, id)["address"].as_str().unwrap().to_string())
+    };
+    assert_eq!(addresses(&mut s), ["I0.0", "I0.1", "I0.2", "I0.3", "I0.4"], "no address twice");
+    assert_eq!(run(&mut s, "set_plc_point", json!({ "symbol": 22, "group": "card_supply" })).unwrap()["address"], "");
+    run(&mut s, "set_plc_point", json!({ "symbol": 20, "readdress": true })).unwrap();
+    assert_eq!(addresses(&mut s), ["I0.0", "I0.1", "", "I0.2", "I0.3"]);
+}
+
+#[test]
+fn functions_are_listed_by_drive_with_the_device_type_of_their_part() {
+    let mut s = with_supply_and_drives();
+    assert_eq!(run(&mut s, "set_drive", json!({ "symbol": 10, "drive": "Axis 1" })).unwrap()["device_type"], "Synchronous motor");
+    run(&mut s, "set_drive", json!({ "symbol": 11, "drive": "Axis 1", "device_type": "Encoder" })).unwrap();
+    let set = run(&mut s, "set_drive", json!({ "symbol": 10, "drive": "Axis 2" })).unwrap();
+    assert_eq!(set["drives"], json!([{ "index": 1, "drive": "Axis 1" }, { "index": 2, "drive": "Axis 2" }]));
+    assert_eq!(run(&mut s, "set_drive", json!({ "symbol": 10, "drive": "Axis 2" })).unwrap()["drives"], set["drives"], "a drive the function is in already");
+    let drives = run(&mut s, "get_drives", json!({})).unwrap();
+    let tags = |d: &Value| d["functions"].as_array().unwrap().iter().map(|f| format!("{} {}", f["tag"].as_str().unwrap(), f["device_type"].as_str().unwrap())).collect::<Vec<_>>();
+    assert_eq!(drives.as_array().unwrap().iter().map(|d| d["drive"].as_str().unwrap()).collect::<Vec<_>>(), ["Axis 1", "Axis 2"]);
+    assert_eq!(tags(&drives[0]), ["-M1 Synchronous motor", "-M2 Encoder"]);
+    assert_eq!(tags(&drives[1]), ["-M1 Synchronous motor"]);
+
+    run(&mut s, "set_drive", json!({ "symbol": 10, "index": 1, "drive": "" })).unwrap();
+    let drives = run(&mut s, "get_drives", json!({})).unwrap();
+    assert_eq!(tags(&drives[0]), ["-M2 Encoder"]);
+    assert!(run(&mut s, "set_drive", json!({ "symbol": 10, "index": 65, "drive": "x" })).is_err());
+    assert!(run(&mut s, "set_drive", json!({ "symbol": 999, "drive": "x" })).is_err());
+    assert!(run(&mut s, "set_drive", json!({ "symbol": 10, "drive": "" })).is_err(), "taken out of which drive?");
+    assert!(run(&mut s, "set_drive", json!({ "symbol": 10, "index": 2 })).is_err(), "an index without a drive");
+}
+
+#[test]
+fn the_point_and_drive_commands_make_typed_steps_that_undo() {
+    use crate::builtin::step_testing::step;
+    let (p, prj) = (crate::Plugins::new(Vec::<String>::new()), supply_and_drives());
+    let prj = step(&p, &prj, "set_plc_point", json!({ "symbol": 22, "group": "card_supply", "subdevice": 1 }), true, &[]);
+    step(&p, &prj, "set_drive", json!({ "symbol": 10, "drive": "Axis 1", "device_type": "Converter" }), true, &[]);
+}
+
 #[test]
 fn a_card_put_on_another_rack_leaves_its_place_and_only_cards_of_the_rack_are_numbered() {
     let mut s = with_boxes();

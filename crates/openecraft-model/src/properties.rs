@@ -2424,6 +2424,7 @@ pub fn part_field(p: &Part, key: &str) -> String {
         "part.fits" => p.fits.join(", "),
         "part.certificates" => p.certificates.clone(),
         "part.datasheet" => p.datasheet_url().to_string(),
+        "part.drive_device_type" => p.drive_device_type.clone(),
         _ => String::new(),
     }
 }

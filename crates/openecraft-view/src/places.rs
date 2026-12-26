@@ -92,6 +92,11 @@ impl PlcPoint {
             PlcPoint::Free(u) => return format!("{}  –", u.label),
         };
         let kind = p.io_kind();
+        // A supply point has no address.
+        if p.group.is_supply() && p.address.is_empty() {
+            let text = format!("{kind}  {}", p.function_text);
+            return if p.connected.is_empty() { text } else { format!("{text}  › {}", p.connected) };
+        }
         let mut text = format!("{}  {kind}  {}", p.address, p.function_text);
         if p.channel == p.address && !p.channel.is_empty() {
             text = format!("{} ({})  {kind}  {}", p.channel, p.terminal, p.function_text);

@@ -624,4 +624,11 @@ pub(super) const ROWS: &[Row] = &[
     r("page.pin_label_side", tr_const!("Side of the connection point designations"), Page, General, Choice, "").of(PIN_LABEL_SIDES),
     r("page.pin_label_offset_x", tr_const!("Rightward shift of the connection point designations"), Page, General, Real, "mm"),
     r("page.pin_label_offset_y", tr_const!("Downward shift of the connection point designations"), Page, General, Real, "mm"),
+    // The function definition group and the subdevice of a PLC point, the drives of a function and the device type of
+    // its part, which the function takes while it has none of its own (F10.1: E-10-006, E-10-008, E-10-157).
+    r("plc.function_group", tr_const!("Function definition group"), PlcPoint, Plc, Choice, "").of(&crate::model::plc_hw::PointGroup::VALUES),
+    r("plc.subdevice", tr_const!("PLC subdevice: index"), PlcPoint, Plc, Integer, ""),
+    r("function.drive", tr_const!("Drive"), Function, Plc, Text, "").idx(crate::model::plc_hw::MAX_DRIVES),
+    r("function.drive_device_type", tr_const!("Drive: device type"), Function, Plc, Text, "").or("part.drive_device_type"),
+    r("part.drive_device_type", tr_const!("Drive: device type"), Part, Plc, Text, "").ro(),
 ];

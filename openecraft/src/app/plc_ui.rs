@@ -78,6 +78,7 @@ impl App {
                     (Tab::Stations, tr("Stations and racks")),
                     (Tab::Bus, tr("Bus topology")),
                     (Tab::Descriptions, tr("Device descriptions")),
+                    (Tab::Drives, tr("Drives")),
                 ],
                 &mut self.plc_ui.tab,
             );
@@ -106,6 +107,7 @@ impl App {
                     Tab::Stations => self.plc_stations(ui, &mut actions),
                     Tab::Bus => self.plc_bus(ui, &mut actions),
                     Tab::Descriptions => self.plc_descriptions(ui, &mut actions),
+                    Tab::Drives => self.plc_drives(ui),
                 });
             });
         });
@@ -429,6 +431,33 @@ impl App {
         openecraft_ui::ui_kit::card(ui, |ui| {
             egui::ScrollArea::horizontal().id_salt("plctopo_scroll").auto_shrink([false, true]).show(ui, |ui| {
                 self.plc_topology(ui);
+            });
+        });
+    }
+
+    /// The functions by drive, with their device types (E-10-008).
+    fn plc_drives(&self, ui: &mut egui::Ui) {
+        let prj = &self.session.prj;
+        let drives = plc_hw::drives(prj);
+        openecraft_ui::ui_kit::card(ui, |ui| {
+            if drives.is_empty() {
+                ui.weak(tr("No drives: a function joins one with a drive name in its properties."));
+                return;
+            }
+            egui::Grid::new("plcdrives").striped(true).num_columns(4).spacing([10.0, 4.0]).show(ui, |ui| {
+                for h in [tr("Drive"), tr("Function"), tr("Drive: device type"), tr("Page")] {
+                    ui.label(RichText::new(h).strong());
+                }
+                ui.end_row();
+                let mut last = "";
+                for f in &drives {
+                    ui.label(if f.drive == last { "" } else { f.drive.as_str() });
+                    last = &f.drive;
+                    ui.label(&f.tag);
+                    ui.label(&f.device_type);
+                    ui.label(&prj.pages[f.page].name);
+                    ui.end_row();
+                }
             });
         });
     }

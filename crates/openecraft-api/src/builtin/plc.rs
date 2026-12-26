@@ -128,6 +128,34 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: set_plc_subdevice,
     },
     CtxSpec {
+        name: "set_plc_point",
+        help: tr_const!("Sets the function definition group of a PLC point and the subdevice of its card that addresses it"),
+        params: &[
+            param("symbol", Kind::Int, tr_const!("Symbol ID")),
+            optional("group", Kind::Str, tr_const!("Function definition group: io, power_supply, card_supply or variable")),
+            optional("subdevice", Kind::Int, tr_const!("Index of the subdevice of the card, 1 to 12; 0: the card itself")),
+            optional("readdress", Kind::Bool, tr_const!("Rebuild channel addresses from the card configuration")),
+        ],
+        run: set_plc_point,
+    },
+    CtxSpec {
+        name: "set_drive",
+        help: tr_const!("Puts a function into a drive or takes it out of one (drive names 1 to 64 of the function) and sets its device type"),
+        params: &[
+            param("symbol", Kind::Int, tr_const!("Symbol ID")),
+            optional("drive", Kind::Str, tr_const!("Drive name; empty: takes the function out of the drive of the index")),
+            optional("index", Kind::Int, tr_const!("Index of the drive name, 1 to 64 (default: the one of the drive, else the first free one)")),
+            optional("device_type", Kind::Str, tr_const!("Device type of the function, e.g. synchronous motor, converter, encoder (empty: that of its part)")),
+        ],
+        run: set_drive,
+    },
+    CtxSpec {
+        name: "get_drives",
+        help: tr_const!("Lists the drives with their functions and device types"),
+        params: &[],
+        run: |c, a| get_drives(c.project(), a),
+    },
+    CtxSpec {
         name: "move_plc_card",
         help: tr_const!("Moves a PLC card in the table of its rack; number_rack then numbers the slots in that order"),
         params: &[
@@ -348,7 +376,7 @@ fn get_plc_points(prj:&Project,a:&Args)->Result<Value,String> {
         let pins=p.channel_index.and_then(|i|channels.get(i)).map(|c|c.pins.clone()).unwrap_or_default();
         json!({"symbol":p.id,"channel":p.channel_index,"card":p.card,"address":p.address,"input":p.direction,
                "kind":p.io_kind(),"designation":p.channel,"terminal":p.terminal,"pins":pins,"comment":p.function_text,
-               "symbolic":p.symbolic,"data_type":p.data_type,"connected":p.connected,"page":prj.pages[p.page].name,
+               "symbolic":p.symbolic,"data_type":p.data_type,"group":p.group.code(),"subdevice":p.subdevice,"connected":p.connected,"page":prj.pages[p.page].name,
                "binding":p.channel_index.and_then(|index|prj.pages[p.page].symbols[p.sym].plc_bindings.get(&index)),
                "hardware_index":p.channel_index.and_then(|index|openecraft_core::model::plc_hw::bindings::index(prj,p.id,index))})
     }).collect::<Vec<_>>()))
@@ -596,6 +624,85 @@ fn set_plc_subdevice(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         s.output_bits = output_bits.map_or(s.output_bits, |n| n as u32);
         Ok(hardware_json(prj))
     })
+}
+
+/// The page and the symbol of an ID, refused on a released page.
+fn editable_symbol(prj: &Project, id: u64) -> Result<(usize, usize), String> {
+    let at = prj.pages.iter().enumerate().find_map(|(pi, p)| p.symbols.iter().position(|s| s.id == id).map(|si| (pi, si)));
+    let (pi, si) = at.ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No symbol with id {}", id)))?;
+    if prj.pages[pi].locked {
+        return Err(openecraft_core::model::released::Refusal::of(prj, [prj.pages[pi].id]).refuse());
+    }
+    Ok((pi, si))
+}
+
+fn set_plc_point(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let id = int_in(a, "symbol", 1, NO_LIMIT)?.unwrap_or(0) as u64;
+        let (pi, si) = editable_symbol(prj, id)?;
+        let s = &prj.pages[pi].symbols[si];
+        if !openecraft_core::plc::is_plc(&prj.symbol_table(), s) || prj.symbol(&s.sym).is_some_and(|d| !d.plc_channels.is_empty()) {
+            return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No connection point {}", id)));
+        }
+        let card = s.tag.clone();
+        let subdevice = int_in(a, "subdevice", 0, plc_hw::MAX_SUBDEVICES.into())?;
+        if let Some(code) = a.str("group").map(str::trim) {
+            let group = plc_hw::PointGroup::ALL.into_iter().find(|g| g.code() == code || code.is_empty() && *g == plc_hw::PointGroup::Io)
+                .ok_or_else(|| crate::coded(crate::ErrorKind::OutOfRange, tr_fmt!("Unknown function definition group: {}", code)))?;
+            prj.put_function_value(id, "plc.function_group", if group == plc_hw::PointGroup::Io { "" } else { group.value() });
+        }
+        if let Some(n) = subdevice {
+            prj.put_function_value(id, "plc.subdevice", &if n == 0 { String::new() } else { n.to_string() });
+        }
+        openecraft_core::plc::clear_supply_address(prj, pi, si);
+        let changed = if a.flag("readdress") { openecraft_core::plc::readdress(prj, &card) } else { 0 };
+        let s = &prj.pages[pi].symbols[si];
+        Ok(json!({"symbol": id, "card": card, "group": openecraft_core::plc::point_group(prj, s).code(),
+                  "subdevice": openecraft_core::plc::point_subdevice(prj, s), "address": s.label, "addresses_changed": changed}))
+    })
+}
+
+fn set_drive(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let id = int_in(a, "symbol", 1, NO_LIMIT)?.unwrap_or(0) as u64;
+        let (pi, si) = editable_symbol(prj, id)?;
+        let index = int_in(a, "index", 1, plc_hw::MAX_DRIVES.into())?.map(|i| i as u16);
+        let drive = a.str("drive").map(str::trim);
+        let own = |prj: &Project, i: u16| prj.pages[pi].symbols[si].own(prj, &format!("function.drive[{i}]")).map(|v| v.trim().to_string()).unwrap_or_default();
+        let index = match (index, drive) {
+            (Some(i), _) => Some(i),
+            (None, Some(d)) if !d.is_empty() => {
+                let i = (1..=plc_hw::MAX_DRIVES).find(|&i| own(prj, i) == d).or_else(|| (1..=plc_hw::MAX_DRIVES).find(|&i| own(prj, i).is_empty()));
+                Some(i.ok_or_else(|| crate::coded(crate::ErrorKind::OutOfRange, tr_fmt!("Function {} is in {} drives already", id, plc_hw::MAX_DRIVES)))?)
+            }
+            (None, Some(_)) => return Err(tr_fmt!("Missing parameter: {}", "index")),
+            (None, None) => None,
+        };
+        if index.is_some() && drive.is_none() {
+            return Err(tr_fmt!("Missing parameter: {}", "drive"));
+        }
+        if let (Some(i), Some(d)) = (index, drive) {
+            prj.put_function_value(id, &format!("function.drive[{i}]"), d);
+        }
+        if let Some(t) = a.str("device_type") {
+            prj.put_function_value(id, "function.drive_device_type", t.trim());
+        }
+        let drives: Vec<Value> = (1..=plc_hw::MAX_DRIVES).filter_map(|i| Some(own(prj, i)).filter(|d| !d.is_empty()).map(|d| json!({"index": i, "drive": d}))).collect();
+        let device_type = openecraft_core::properties::get(prj, &openecraft_core::properties::Object::Function(id), "function.drive_device_type");
+        Ok(json!({"symbol": id, "drives": drives, "device_type": device_type}))
+    })
+}
+
+fn get_drives(prj: &Project, _: &Args) -> Result<Value, String> {
+    let mut out: Vec<Value> = Vec::new();
+    for f in plc_hw::drives(prj) {
+        let row = json!({"symbol": f.function, "tag": f.tag, "index": f.index, "device_type": f.device_type, "page": prj.pages[f.page].name});
+        match out.last_mut().filter(|d| d["drive"] == f.drive.as_str()) {
+            Some(d) => d["functions"].as_array_mut().unwrap().push(row),
+            None => out.push(json!({"drive": f.drive, "functions": [row]})),
+        }
+    }
+    Ok(json!(out))
 }
 
 fn move_plc_card(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {

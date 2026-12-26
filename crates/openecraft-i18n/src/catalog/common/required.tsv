@@ -236,6 +236,9 @@ Drawing	Zeichnung	Dessin	Dibujo
 Drawings	Zeichnungen	Dessins	Dibujos
 Drilling pattern	Bohrbild	Plan de perçage	Patrón de taladrado
 Drilling pattern {}	Bohrbild {}	Plan de perçage {}	Patrón de taladrado {}
+Drive	Antrieb	Variateur	Accionamiento
+Drive: device type	Antrieb: Gerätetyp	Entraînement : type d'appareil	Accionamiento: tipo de dispositivo
+Drives	Antriebe	Entraînements	Accionamientos
 EMC clearance	EMV-Abstand	Distance CEM	Distancia CEM
 EPLAN macro	EPLAN-Makro	Macro EPLAN	Macro de EPLAN
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN, TIA Portal und andere Namen sind Marken ihrer Inhaber. OpenECraft ist ein unabhängiges Projekt.	EPLAN, TIA Portal et les autres noms sont des marques de leurs propriétaires. OpenECraft est un projet indépendant.	EPLAN, TIA Portal y otros nombres son marcas de sus propietarios. OpenECraft es un proyecto independiente.

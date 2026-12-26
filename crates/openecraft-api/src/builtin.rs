@@ -365,7 +365,7 @@ pub const TYPED: &[&str] = &[
     "list_door_crossings", "add_door_crossing", "edit_door_crossing", "remove_door_crossing",
     "freeze_routes", "show_route", "lay_route", "add_control_point", "move_control_point", "remove_control_point", "set_route_slant", "follow_route", "stack_route", "strip_cable", "set_cable_shield", "add_cable", "set_cable", "move_cable_core", "list_cable_cores", "assign_core", "set_core_spare", "add_shield", "remove_shield", "set_core_values", "unused_cores", "select_line", "generate_lines",
     // process, rooms, harnesses, sheets, plc
-    "get_plc_points", "get_plc_hardware", "list_device_descriptions", "list_hoses", "list_fluid_nets", "list_fluid_groups", "list_electro_fluid", "list_pct_loops", "list_rooms", "list_frames", "list_title_blocks", "list_page_templates", "list_reference_drawings",
+    "get_plc_points", "get_plc_hardware", "get_drives", "list_device_descriptions", "list_hoses", "list_fluid_nets", "list_fluid_groups", "list_electro_fluid", "list_pct_loops", "list_rooms", "list_frames", "list_title_blocks", "list_page_templates", "list_reference_drawings",
     "set_fluid_port_role", "set_fluid_defaults", "configure_hose", "set_fluid_group", "delete_fluid_group", "link_fluid_device", "sync_electro_fluid",
     "set_pct_loop", "delete_pct_loop",
     "add_room", "set_room", "set_room_outline", "set_room_wall", "add_inner_wall", "set_inner_wall", "place_in_room", "add_wall_profile", "add_wall_opening",
@@ -374,7 +374,7 @@ pub const TYPED: &[&str] = &[
     "set_harness_end", "set_harness_part", "set_harness_line",
     "set_frame", "delete_frame", "set_reference_drawing", "delete_reference_drawing", "insert_reference_drawing", "update_reference_drawing", "set_default_frame", "set_title_block", "rename_title_block", "delete_title_block", "set_default_title_block", "set_cover_logo", "set_stamp",
     "save_page_template", "delete_page_template", "copy_page_template", "edit_cover_layout",
-    "set_plc_channel", "configure_plc_hardware", "set_station", "remove_station", "set_plc_card", "set_plc_subdevice", "move_plc_card", "number_rack", "set_configuration_project", "set_rack", "remove_rack", "set_bus_system", "set_bus_port", "remove_bus_port", "connect_ports", "create_bus_cables",
+    "set_plc_channel", "configure_plc_hardware", "set_station", "remove_station", "set_plc_card", "set_plc_subdevice", "set_plc_point", "set_drive", "move_plc_card", "number_rack", "set_configuration_project", "set_rack", "remove_rack", "set_bus_system", "set_bus_port", "remove_bus_port", "connect_ports", "create_bus_cables",
     "disconnect_port", "import_automationml",
     // regions
     "list_regions", "get_regions_at", "add_region", "update_region", "delete_region",

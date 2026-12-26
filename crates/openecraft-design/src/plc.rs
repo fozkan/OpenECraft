@@ -30,10 +30,19 @@ pub struct Point {
     pub channel_index: Option<usize>,
     pub symbolic: String,
     pub direction: Option<bool>,
+    /// Function definition group (E-10-175): a supply point has no direction and no address.
+    pub group: crate::model::plc_hw::PointGroup,
+    /// Index of the subdevice of the card the point belongs to (E-10-157); 0: the card itself.
+    pub subdevice: u8,
 }
 
 impl Point {
     pub fn io_kind(&self) -> &'static str {
+        match self.group {
+            crate::model::plc_hw::PointGroup::PowerSupply => return "PS",
+            crate::model::plc_hw::PointGroup::CardSupply => return "CS",
+            _ => {}
+        }
         if self.direction.is_none() { return "IO"; }
         match (self.analog_type.is_some(), self.input) {
             (true, true) => "AI", (true, false) => "AO",
@@ -42,7 +51,37 @@ impl Point {
     }
 }
 
-pub(crate) fn is_plc(symbols: &crate::symlib::Symbols, s: &SymbolInst) -> bool {
+/// The function definition group of a single PLC point (`plc.function_group`).
+pub fn point_group(prj: &Project, s: &SymbolInst) -> crate::model::plc_hw::PointGroup {
+    s.own(prj, "plc.function_group").map_or_else(Default::default, |v| crate::model::plc_hw::PointGroup::of(&v))
+}
+
+/// The subdevice a single PLC point names (`plc.subdevice`, E-10-157); 0: none.
+pub fn point_subdevice(prj: &Project, s: &SymbolInst) -> u8 {
+    s.own(prj, "plc.subdevice").and_then(|v| v.trim().parse().ok()).unwrap_or(0)
+}
+
+/// The subdevice whose own start byte a single PLC point counts from; 0: it counts with the points of its card,
+/// as one of a subdevice without a start byte and one whose address names the slot (Rockwell) do.
+pub(crate) fn counted_subdevice(prj: &Project, s: &SymbolInst, input: bool) -> u8 {
+    let sub = point_subdevice(prj, s);
+    let own = prj.plc_cards.get(&s.tag).and_then(|c| c.subdevices.iter().find(|d| d.index == sub)).and_then(|d| if input { d.input_start } else { d.output_start });
+    if own.is_some() && crate::plc_hw::scheme_of(prj, &s.tag) != crate::plc_hw::Scheme::Rockwell { sub } else { 0 }
+}
+
+/// Takes the address of a supply point away, which has none; tells whether it had one.
+pub fn clear_supply_address(prj: &mut Project, page: usize, sym: usize) -> bool {
+    let s = &prj.pages[page].symbols[sym];
+    let addressed = crate::plc_hw::parse_address(&s.label).is_some() || word_address(&s.label);
+    if !addressed || !point_group(prj, s).is_supply() {
+        return false;
+    }
+    prj.pages[page].symbols[sym].label = String::new();
+    true
+}
+
+/// A PLC point or module symbol (not an overview or graphic of one).
+pub fn is_plc(symbols: &crate::symlib::Symbols, s: &SymbolInst) -> bool {
     symbols.get(&s.sym).is_some_and(|d|s.func(&d)==Func::Plc || !d.plc_channels.is_empty() && !matches!(s.func(&d),Func::Overview|Func::Graphic))
 }
 
@@ -141,6 +180,7 @@ pub fn representations(prj: &Project, nl: &Netlist) -> Vec<Point> {
                 .unwrap_or_default();
             let analog_type = analog.map(|a| a.data_type.clone()).or_else(|| def.analog_input().map(|_| word_type(&s.label)));
             let input = channel.map(|c| c.input).or_else(|| def.digital_input()).or_else(|| def.analog_input()).unwrap_or(false);
+            let group = point_group(prj, s);
             v.push(Point {
                 page: pi,
                 sym: si,
@@ -157,7 +197,9 @@ pub fn representations(prj: &Project, nl: &Netlist) -> Vec<Point> {
                 location: crate::frame::reference(prj, pi, s.pos),
                 channel_index: None,
                 symbolic: s.own(prj, "plc.symbolic").map(|v| v.into_owned()).unwrap_or_default(),
-                direction: Some(input),
+                direction: (!group.is_supply()).then_some(input),
+                group,
+                subdevice: point_subdevice(prj, s),
             });
         }
     }
@@ -235,7 +277,7 @@ pub(crate) fn convert_analog(prj: &mut Project) -> usize {
 pub(crate) fn single_points(prj: &Project, symbols: &crate::symlib::Symbols, card: &str, input: bool, analog: bool) -> Vec<(usize, usize)> {
     let mut list = Vec::new();
     for (pi, pg) in prj.pages.iter().enumerate() {
-        for (si, s) in pg.symbols.iter().enumerate().filter(|(_, s)| s.tag == card) {
+        for (si, s) in pg.symbols.iter().enumerate().filter(|(_, s)| s.tag == card && !point_group(prj, s).is_supply()) {
             let Some(def) = symbols.get(&s.sym).filter(|d| d.plc_channels.is_empty()) else { continue };
             if (if analog { def.analog_input() } else { def.digital_input() }) == Some(input) {
                 list.push((pi, si));
@@ -266,6 +308,19 @@ pub fn set_card(prj: &mut Project, card: &str, data: PlcCard) -> usize {
 pub fn readdress(prj: &mut Project, card: &str) -> usize {
     let symbols = prj.symbol_table();
     let mut changed = channels::readdress(prj,card);
+    let mut own = Vec::new();
+    for (pi, pg) in prj.pages.iter().enumerate() {
+        for (si, s) in pg.symbols.iter().enumerate() {
+            if s.tag == card && is_plc(&symbols, s) {
+                own.push((pi, si));
+            }
+        }
+    }
+    for (pi, si) in own {
+        if clear_supply_address(prj, pi, si) {
+            changed += 1;
+        }
+    }
     for (input, analog) in [(true, false), (false, false), (true, true), (false, true)] {
         let mut list = single_points(prj, &symbols, card, input, analog);
         if analog {
@@ -282,24 +337,32 @@ pub fn readdress(prj: &mut Project, card: &str) -> usize {
             let (sa, sb) = (&prj.pages[a.0].symbols[a.1], &prj.pages[b.0].symbols[b.1]);
             a.0.cmp(&b.0).then(sa.pos.x.total_cmp(&sb.pos.x)).then(sa.pos.y.total_cmp(&sb.pos.y))
         });
-        let reserved: HashSet<_> = list.iter().filter_map(|&(pi, si)| {
-            let def = symbols.get(&prj.pages[pi].symbols[si].sym)?;
-            def.plc_channel.as_ref().map(|c| u32::from(c.index))
-        }).collect();
-        let mut next = (0..).filter(|n| !reserved.contains(n));
         let prefix = list.iter().find_map(|&(pi, si)| crate::plc_hw::parse_word_address(&prj.pages[pi].symbols[si].label)).map(|(p, _)| p).filter(|p| own_prefix(p));
-        for (pi, si) in list {
-            let def = symbols.get(&prj.pages[pi].symbols[si].sym);
-            let ordinal = def.as_ref().and_then(|d| d.plc_channel.as_ref()).map_or_else(|| next.next().unwrap(), |c| u32::from(c.index));
-            let addr = if analog {
-                crate::plc_hw::card_word_address(prj, card, input, ordinal, prefix.as_deref())
-            } else {
-                crate::plc_hw::card_address(prj, card, input, ordinal)
-            };
-            let s = &mut prj.pages[pi].symbols[si];
-            if s.label != addr {
-                s.label = addr;
-                changed += 1;
+        // The points of a subdevice count from its own start byte (E-10-157).
+        let points: Vec<((usize, usize), u8)> = list.into_iter().map(|(pi, si)| ((pi, si), counted_subdevice(prj, &prj.pages[pi].symbols[si], input))).collect();
+        let mut subs: Vec<u8> = points.iter().map(|p| p.1).collect();
+        subs.sort_unstable();
+        subs.dedup();
+        for sub in subs {
+            let list: Vec<(usize, usize)> = points.iter().filter(|p| p.1 == sub).map(|p| p.0).collect();
+            let reserved: HashSet<_> = list.iter().filter_map(|&(pi, si)| {
+                let def = symbols.get(&prj.pages[pi].symbols[si].sym)?;
+                def.plc_channel.as_ref().map(|c| u32::from(c.index))
+            }).collect();
+            let mut next = (0..).filter(|n| !reserved.contains(n));
+            for (pi, si) in list {
+                let def = symbols.get(&prj.pages[pi].symbols[si].sym);
+                let ordinal = def.as_ref().and_then(|d| d.plc_channel.as_ref()).map_or_else(|| next.next().unwrap(), |c| u32::from(c.index));
+                let addr = if analog {
+                    crate::plc_hw::sub_word_address(prj, card, sub, input, ordinal, prefix.as_deref())
+                } else {
+                    crate::plc_hw::sub_address(prj, card, sub, input, ordinal)
+                };
+                let s = &mut prj.pages[pi].symbols[si];
+                if s.label != addr {
+                    s.label = addr;
+                    changed += 1;
+                }
             }
         }
     }

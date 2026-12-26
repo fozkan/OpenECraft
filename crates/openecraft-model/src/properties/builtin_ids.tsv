@@ -524,3 +524,8 @@
 524	page.pin_label_side
 525	page.pin_label_offset_x
 526	page.pin_label_offset_y
+527	plc.function_group
+528	plc.subdevice
+529	function.drive
+530	function.drive_device_type
+531	part.drive_device_type

@@ -315,6 +315,7 @@ pub fn merge(base: &Part, own_part: &Part) -> Part {
         modified,
         portal_id,
         licence,
+        drive_device_type,
     } = own_part;
     Part {
         number: number.clone(),
@@ -373,6 +374,7 @@ pub fn merge(base: &Part, own_part: &Part) -> Part {
         modified: *modified,
         portal_id: portal_id.clone(),
         licence: pick(licence, &base.licence, &d.licence),
+        drive_device_type: pick(drive_device_type, &base.drive_device_type, &d.drive_device_type),
     }
 }
 

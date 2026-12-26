@@ -2856,6 +2856,12 @@ impl PlcCard {
         if input { self.start_byte } else { self.output_byte.unwrap_or(self.start_byte) }
     }
 
+    /// First byte of the inputs or outputs of subdevice `index` (E-10-157): its own, else the card's.
+    pub fn sub_start(&self, index: u8, input: bool) -> u32 {
+        let own = self.subdevices.iter().find(|s| s.index == index).and_then(|s| if input { s.input_start } else { s.output_start });
+        own.unwrap_or_else(|| self.start(input))
+    }
+
     /// Moves the stored areas by as many bytes as the start bytes moved from those of `old`.
     pub fn follow_starts(&mut self, old: &PlcCard) {
         for input in [true, false] {

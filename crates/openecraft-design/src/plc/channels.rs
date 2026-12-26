@@ -64,7 +64,8 @@ pub(super) fn points(prj:&Project,nl:&Netlist,pi:usize,si:usize,def:&SymbolDef,c
         Point {page:pi,sym:si,id:s.id,card:s.tag.clone(),address:value(s,"address",index),input:c.input.unwrap_or(false),
             analog_type:c.analog.then_some(data_type.clone()),data_type,channel:c.designation.clone(),terminal,
             function_text:value(s,"comment",index).replace('\n'," "),connected:connected(prj,nl,pi,si,&pins,cache),
-            location:crate::frame::reference(prj,pi,position),channel_index:Some(index),symbolic:value(s,"symbol",index),direction:c.input}
+            location:crate::frame::reference(prj,pi,position),channel_index:Some(index),symbolic:value(s,"symbol",index),direction:c.input,
+            group:Default::default(),subdevice:0}
     }).collect()
 }
 

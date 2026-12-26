@@ -367,7 +367,13 @@ pub fn rows_of(prj: &Project, nl: &Netlist, open: &Netlist, connections: &[Conne
         }
         TableKind::Plc => {
             for p in crate::plc::points(prj, nl) {
-                let dir = if p.direction.is_none() {tr("Unknown")} else if p.input { tr("Input") } else { tr("Output") };
+                let dir = match p.io_kind() {
+                    "CS" => tr("Card supply"),
+                    "PS" => tr("Power supply"),
+                    _ if p.direction.is_none() => tr("Unknown"),
+                    _ if p.input => tr("Input"),
+                    _ => tr("Output"),
+                };
                 out.push(Row {
                     key: p.channel_index.map(|i|format!("{}:{i}",p.id)).unwrap_or_else(||p.id.to_string()),
                     cells: vec![p.card.clone(), p.address.clone(), dir.to_string(), p.function_text.clone(), p.connected.clone(), prj.pages[p.page].name.clone(),p.channel.clone(),p.data_type.clone(),p.symbolic.clone()],

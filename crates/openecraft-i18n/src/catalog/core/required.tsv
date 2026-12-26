@@ -33,6 +33,7 @@
 8 · Control cabinets in a line-up	8 · Schaltschränke in einer Anreihung	8 · Armoires électriques juxtaposées	8 · Armarios eléctricos en batería
 9 · Electrical room	9 · Elektroraum	9 · Local électrique	9 · Sala eléctrica
 < 10	< 10	< 10	< 10
+A PLC point of {} names subdevice {}, which its card does not have	Ein SPS-Anschluss von {} nennt das Untergerät {}, das seine Karte nicht hat	Un point API de {} désigne le sous-appareil {}, que sa carte n'a pas	Un punto PLC de {} nombra el subdispositivo {}, que su tarjeta no tiene
 A blind is lowered by 0 to 1 of its window	Ein Sonnenschutz ist um 0 bis 1 seines Fensters heruntergelassen	Un store est descendu de 0 à 1 de sa fenêtre	Una persiana está bajada de 0 a 1 de su ventana
 A building keeps at least one level	Ein Gebäude behält mindestens eine Ebene	Un bâtiment garde au moins un niveau	Un edificio conserva al menos un nivel
 A building needs a name	Ein Gebäude braucht einen Namen	Un bâtiment a besoin d'un nom	Un edificio necesita un nombre
@@ -418,6 +419,7 @@ Capacitive sensor, 3-wire	Kapazitiver Sensor, 3-Leiter	Capteur capacitif, 3 fils
 Capacitor	Kondensator	Condensateur	Condensador
 Capacitor (NFPA)	Kondensator (NFPA)	Condensateur (NFPA)	Condensador (NFPA)
 Capacitor, polarized	Kondensator, gepolt	Condensateur polarisé	Condensador polarizado
+Card supply	Kartenversorgung	Alimentation de carte	Alimentación de tarjeta
 Category tree of the part browser	Kategoriebaum der Artikelauswahl	Arborescence des catégories de l'explorateur d'articles	Árbol de categorías del explorador de artículos
 Ceiling	Decke	Plafond	Techo
 Cell temperatures: {} °C (U max), {} °C (U mean), {} °C (U min)	Zelltemperaturen: {} °C (U max), {} °C (U mittel), {} °C (U min)	Températures de cellule : {} °C (U max), {} °C (U moy.), {} °C (U min)	Temperaturas de célula: {} °C (U máx.), {} °C (U media), {} °C (U mín.)
@@ -794,11 +796,9 @@ Drawing number	Zeichnungsnummer	Numéro de plan	Número de plano
 Drill	Bohrer	Foret	Broca
 Drilling	Bohren	Perçage	Taladrado
 Drilling and milling centre	Bohr- und Fräszentrum	Centre de perçage et de fraisage	Centro de taladrado y fresado
-Drive	Antrieb	Variateur	Accionamiento
 Drive type	Antriebsart	Type d'entraînement	Tipo de transmisión
 Driven by	Angetrieben von	Entraîné par	Accionado por
 Driven machine	Angetriebene Maschine	Machine entraînée	Máquina accionada
-Drives	Antriebe	Entraînements	Accionamientos
 Drop-out time	Abfallzeit	Temps de retombée	Tiempo de desconexión
 Duct and rail totals (stock bars)	Summen Kabelkanäle und Tragschienen (Stangen)	Totaux des goulottes et rails (barres)	Totales de canaletas y carriles (barras)
 Duct fill levels	Füllgrade der Kabelkanäle	Taux de remplissage des goulottes	Grados de llenado de las canaletas
@@ -1014,6 +1014,7 @@ Fullest stretch (mm)	Vollster Abschnitt (mm)	Tronçon le plus rempli (mm)	Tramo 
 Function and device	Funktion und Gerät	Fonction et appareil	Función y equipo
 Function and location	Funktion und Ort	Fonction et emplacement	Función y ubicación
 Function category	Funktionskategorie	Catégorie de fonction	Categoría de función
+Function definition group	Funktionsdefinitionsgruppe	Groupe de définition de fonction	Grupo de definición de función
 Function definition {} does not fit the symbol {}: it is for another kind of function	Funktionsdefinition {} passt nicht zum Symbol {}: sie ist für eine andere Art von Funktion	La définition de fonction {} ne convient pas au symbole {} : elle est destinée à un autre type de fonction	La definición de función {} no es adecuada para el símbolo {}: es para otro tipo de función
 Function definition {} has the item number {} of the built-in definition {}	Die Funktionsdefinition {} hat die Elementnummer {} der mitgelieferten Definition {}	La définition de fonction {} a le numéro d'élément {} de la définition intégrée {}	La definición de función {} tiene el número de elemento {} de la definición integrada {}
 Function definition {} has {} connection points, the symbol {} only {}	Funktionsdefinition {} hat {} Anschlüsse, das Symbol {} nur {}	La définition de fonction {} a {} points de connexion, le symbole {} seulement {}	La definición de función {} tiene {} puntos de conexión, el símbolo {} solo {}
@@ -1928,6 +1929,7 @@ PLC global variables (IEC 61131-3)	Globale SPS-Variablen (IEC 61131-3)	Variables
 PLC hardware	SPS-Hardware	Matériel automate	Hardware PLC
 PLC hardware (AutomationML)	SPS-Hardware (AutomationML)	Matériel API (AutomationML)	Hardware del PLC (AutomationML)
 PLC program, line {}: {}	SPS-Programm, Zeile {}: {}	Programme d'automate, ligne {} : {}	Programa de PLC, línea {}: {}
+PLC subdevice: index	SPS-Untergerät: Index	Sous-appareil API : index	Subdispositivo PLC: índice
 PLC symbol table (CSV)	SPS-Symboltabelle (CSV)	Table de symboles API (CSV)	Tabla de símbolos del PLC (CSV)
 PLC symbol table for Siemens STEP 7 classic (SDF)	SPS-Symboltabelle für Siemens STEP 7 classic (SDF)	Table des symboles API pour Siemens STEP 7 classic (SDF)	Tabla de símbolos PLC para Siemens STEP 7 classic (SDF)
 PLC tag table for Siemens TIA Portal (Excel)	SPS-Variablentabelle für Siemens TIA Portal (Excel)	Table de variables API pour Siemens TIA Portal (Excel)	Tabla de variables PLC para Siemens TIA Portal (Excel)

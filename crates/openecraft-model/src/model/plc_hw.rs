@@ -71,6 +71,47 @@ pub struct Configuration {
 /// The most subdevices a card has (E-10-034).
 pub const MAX_SUBDEVICES: u8 = 12;
 
+/// The most drives a function belongs to (E-10-008): `function.drive[1]` to `function.drive[64]`.
+pub const MAX_DRIVES: u16 = 64;
+
+/// The function definition group of a PLC connection point (E-10-175), its `plc.function_group` value.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum PointGroup {
+    #[default]
+    Io,
+    PowerSupply,
+    /// The operating voltage of the card itself, apart from the channel supply (E-10-006).
+    CardSupply,
+    Variable,
+}
+
+impl PointGroup {
+    pub const ALL: [PointGroup; 4] = [PointGroup::Io, PointGroup::PowerSupply, PointGroup::CardSupply, PointGroup::Variable];
+    /// The values of `plc.function_group`, in the order of [`PointGroup::ALL`].
+    pub const VALUES: [&'static str; 4] = ["I/O", "Power supply", "Card supply", "Variable"];
+
+    /// The stored value, which the catalog translates where it is shown.
+    pub fn value(self) -> &'static str {
+        Self::VALUES[self as usize]
+    }
+
+    /// The name of the command line and of the JSON answers.
+    pub fn code(self) -> &'static str {
+        ["io", "power_supply", "card_supply", "variable"][self as usize]
+    }
+
+    /// The group of a stored value or a code; anything else (empty) is I/O.
+    pub fn of(text: &str) -> PointGroup {
+        let t = text.trim();
+        Self::ALL.into_iter().find(|g| g.value().eq_ignore_ascii_case(t) || g.code() == t).unwrap_or_default()
+    }
+
+    /// A supply point carries no signal: it gets no address.
+    pub fn is_supply(self) -> bool {
+        matches!(self, PointGroup::PowerSupply | PointGroup::CardSupply)
+    }
+}
+
 /// A subdevice of a PLC card (E-10-034, E-10-157): an integrated module with an address range of its own.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -376,8 +417,14 @@ pub fn word_width(prefix: &str) -> u32 {
 }
 
 pub fn card_address(prj: &super::Project, card: &str, input: bool, n: u32) -> String {
+    sub_address(prj, card, 0, input, n)
+}
+
+/// Address of channel `n` of subdevice `sub` of a card, from the start byte of the subdevice (E-10-157); 0 or
+/// a subdevice without one: from the card's.
+pub fn sub_address(prj: &super::Project, card: &str, sub: u8, input: bool, n: u32) -> String {
     let data = prj.plc_cards.get(card).cloned().unwrap_or_default();
-    let start = data.start(input);
+    let start = data.sub_start(sub, input);
     prj.plc.station_by_id(data.station).map(|s| s.scheme).unwrap_or_default().format(
         input,
         start,
@@ -389,8 +436,13 @@ pub fn card_address(prj: &super::Project, card: &str, input: bool, n: u32) -> St
 /// Address of analog channel `n` of a card: words from its start byte, or with the
 /// prefix of addresses the card already has (`AIW0`, `AIW2`; `AID0`, `AID4`).
 pub fn card_word_address(prj: &super::Project, card: &str, input: bool, n: u32, prefix: Option<&str>) -> String {
+    sub_word_address(prj, card, 0, input, n, prefix)
+}
+
+/// [`card_word_address`] of subdevice `sub` (see [`sub_address`]).
+pub fn sub_word_address(prj: &super::Project, card: &str, sub: u8, input: bool, n: u32, prefix: Option<&str>) -> String {
     let data = prj.plc_cards.get(card).cloned().unwrap_or_default();
-    let start = data.start(input);
+    let start = data.sub_start(sub, input);
     let scheme = prj.plc.station_by_id(data.station).map(|s| s.scheme).unwrap_or_default();
     match prefix.filter(|_| scheme != Scheme::Rockwell) {
         Some(prefix) => format!("{prefix}{}", start + n * word_width(prefix)),

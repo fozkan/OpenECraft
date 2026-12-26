@@ -552,6 +552,10 @@ pub struct Part {
     /// The licence or the source of the data, as whoever added the part states it.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub licence: String,
+    /// Device type of a drive part (E-10-008: synchronous motor, converter, encoder …), which a function of
+    /// the part shows while it has none of its own (`function.drive_device_type`).
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub drive_device_type: String,
 }
 
 /// The symbols of installation plans (IEC 60617-11) of the built-in symbol library:
@@ -656,6 +660,7 @@ impl Default for Part {
             modified: 0,
             portal_id: String::new(),
             licence: String::new(),
+            drive_device_type: String::new(),
         }
     }
 }

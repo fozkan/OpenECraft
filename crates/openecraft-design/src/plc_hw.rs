@@ -8,7 +8,7 @@ use crate::model::*;
 use crate::issue::{Issue, Severity};
 use openecraft_i18n::tr_fmt;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
-pub use crate::model::plc_hw::{Address, AddressArea, AreaSpace, BusConnection, BusPort, BusSystem, Configuration, Hardware, PortRef, Rack, Scheme, Station, StationKind, Subdevice, MAX_SUBDEVICES};
+pub use crate::model::plc_hw::{Address, AddressArea, AreaSpace, BusConnection, BusPort, BusSystem, Configuration, Hardware, PointGroup, PortRef, Rack, Scheme, Station, StationKind, Subdevice, MAX_DRIVES, MAX_SUBDEVICES};
 
 /// Parses `I1.7`, `E1.7`, `%IX1.7`, `Q0.0`, `A0.0`, `%QX0.0`, `Local:3:I.Data.5`.
 pub fn parse_address(addr: &str) -> Option<Address> {
@@ -232,7 +232,7 @@ pub fn scheme_of(prj: &Project, card: &str) -> Scheme {
 }
 
 /// Address of channel `n` of a card in the scheme of its station.
-pub use crate::model::plc_hw::card_address;
+pub use crate::model::plc_hw::{card_address, sub_address, sub_word_address};
 
 /// Analog (word) addresses of a card.
 pub use crate::model::plc_hw::{card_word_address, parse_word_address, word_width};
@@ -245,10 +245,11 @@ pub fn convert_addresses(prj: &mut Project) -> usize {
         for (si, s) in pg.symbols.iter().enumerate().filter(|(_, s)| !s.is_placement() && prj.symbol(&s.sym).is_some_and(|d|d.plc_channels.is_empty() && d.digital_input().is_some())) {
             let Some(a) = parse_address(&s.label) else { continue };
             let data = prj.plc_cards.get(&s.tag).cloned().unwrap_or_default();
-            let start = if a.input { data.start_byte } else { data.output_byte.unwrap_or(data.start_byte) };
-            // Channel of the card: Rockwell addresses count from the module already.
+            // Rockwell addresses count from the module already, others from the start byte of the card or subdevice.
+            let sub = if a.slot.is_some() { 0 } else { crate::plc::counted_subdevice(prj, s, a.input) };
+            let start = data.sub_start(sub, a.input);
             let n = if a.slot.is_some() { a.byte * 8 + a.bit } else { a.byte.saturating_sub(start) * 8 + a.bit };
-            let new = card_address(prj, &s.tag, a.input, n);
+            let new = sub_address(prj, &s.tag, sub, a.input, n);
             if new != s.label {
                 changes.push((pi, si, new));
             }
@@ -912,6 +913,48 @@ fn structure_problems(prj: &Project, v: &mut Vec<Issue>) {
             }
         }
     }
+    // A point is addressed from the subdevice it names (E-10-157).
+    let symbols = prj.symbol_table();
+    for s in prj.pages.iter().flat_map(|p| &p.symbols).filter(|s| crate::plc::is_plc(&symbols, s)) {
+        let sub = crate::plc::point_subdevice(prj, s);
+        if sub != 0 && !prj.plc_cards.get(&s.tag).is_some_and(|c| c.subdevices.iter().any(|d| d.index == sub)) {
+            v.push(crate::issue!(Severity::Warning, None, "A PLC point of {} names subdevice {}, which its card does not have", s.tag, sub));
+        }
+    }
+}
+
+/// A function in a drive (E-10-008, E-10-154).
+#[derive(Clone, Debug, PartialEq)]
+pub struct DriveFunction {
+    /// The name of the drive, a value of `function.drive`.
+    pub drive: String,
+    /// The index of that value, 1 to [`MAX_DRIVES`].
+    pub index: u16,
+    /// Hidden ID of the function.
+    pub function: u64,
+    pub tag: String,
+    /// `function.drive_device_type`, else that of its part.
+    pub device_type: String,
+    pub page: usize,
+}
+
+/// The functions of the drives, by drive name and then tag; a function in several drives is listed in each.
+pub fn drives(prj: &Project) -> Vec<DriveFunction> {
+    let Some(id) = crate::properties::def(prj, "function.drive").map(|d| d.id) else { return Vec::new() };
+    let mut v = Vec::new();
+    for (pi, pg) in prj.pages.iter().enumerate() {
+        for s in pg.symbols.iter().filter(|s| !s.is_placement()) {
+            let names: Vec<(u16, String)> = prj.property_rows.of_object(s.id).filter(|(p, _, _)| *p == id)
+                .map(|(_, i, value)| (i, crate::properties::rows::text_of(value).trim().to_string())).filter(|(_, t)| !t.is_empty()).collect();
+            if names.is_empty() {
+                continue;
+            }
+            let device_type = crate::properties::get(prj, &crate::properties::Object::Function(s.id), "function.drive_device_type");
+            v.extend(names.into_iter().map(|(index, drive)| DriveFunction { drive, index, function: s.id, tag: s.tag.clone(), device_type: device_type.clone(), page: pi }));
+        }
+    }
+    v.sort_by(|a, b| natural_cmp(&a.drive, &b.drive).then_with(|| natural_cmp(&a.tag, &b.tag)));
+    v
 }
 
 /// Behaviour of [`Hardware`] that needs more than the model.
