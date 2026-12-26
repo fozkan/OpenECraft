@@ -905,7 +905,10 @@ impl App {
             match openecraft_core::store::split_folder::open_tracked(std::path::Path::new(&path)) {
                 Ok((prj, conv, read)) => {
                     let (name, keep) = (path.clone(), files::Keep::Backup(path.clone(), Vec::new()));
-                    let open = Box::new(move |app: &mut App, _: &egui::Context| app.session.replace(prj, Some(path), Some(read)));
+                    let open = Box::new(move |app: &mut App, ctx: &egui::Context| {
+                        app.check_last_merge(ctx, &path);
+                        app.session.replace(prj, Some(path), Some(read));
+                    });
                     app.ask_upgrade(&cc.egui_ctx, files::Upgrade { name, conv, keep, question: String::new(), note: None, handle: None, open, decline: App::detach });
                 }
                 // A newer format, say: the copy of the last session is not attached to it.
@@ -1252,6 +1255,7 @@ impl App {
                 let merged = io::changed_note(&loaded.project, &loaded.changed);
                 let (conv, project, name, keep) = (loaded.conversion, loaded.project, path.clone(), files::Keep::Backup(path.clone(), Vec::new()));
                 let open = Box::new(move |app: &mut App, ctx: &egui::Context| {
+                    app.check_last_merge(ctx, &path);
                     if unsaved {
                         app.session.attach_store_to(project);
                     } else {

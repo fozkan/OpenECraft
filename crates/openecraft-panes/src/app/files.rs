@@ -18,6 +18,8 @@ pub enum Done {
     FloorPlan { level: u64, name: String, sheets: Result<Vec<openecraft_scan::Sheet>, String> },
     /// Drawing files read for reference drawings.
     RefDrawings(Vec<super::ref_drawings_ui::Reading>),
+    /// What both sides of the last git merge of the folder opened touched, as `openecraft-cli check_merged` lists it.
+    Merged(String),
     /// The files of the open project folder were rewritten.
     Reorganized(Result<Reorganized, String>),
 }

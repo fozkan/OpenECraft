@@ -5,7 +5,7 @@ Roadmap item [3.31](../phase-3-project-file.md#3-31), decision [D-R1](../decisio
 [object-model.md](../../architecture/object-model.md) ("Devices with the same tag are one device") and
 [versions.md](../../architecture/versions.md) ("Git").
 
-**State:** PR 1, PR 2 and PR 3 are built. PR 4 is open.
+**State:** PR 1 to PR 4 are built.
 
 ## Goal and done-when
 
@@ -84,7 +84,9 @@ stays is listed with the reason. Tests: `-K5` on both branches becomes `-K5` and
 **PR 4 (S). The check after the merge.** git runs the merge driver for one file at a time and not for files that only
 one side changed, so the driver alone cannot compare whole projects. `setup_git` registers a hook that runs the check
 when the merge is complete, and the editor runs it when it opens a merged folder. The view in the editor's git pane
-belongs to [3.29](../phase-3-project-file.md#3-29).
+belongs to [3.29](../phase-3-project-file.md#3-29). **Built:** `check_merged` compares the parents of the last commit
+(or `HEAD` with the branch of a squash merge) by `merge_check`; the hook is `post-merge`, a hook of the user is kept; the
+editor shows the list as a message, by the command line installed beside it.
 
 ## Known limits
 

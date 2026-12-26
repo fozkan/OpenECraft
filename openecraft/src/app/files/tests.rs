@@ -1221,6 +1221,30 @@ fn a_drawing_with_device_tags_is_previewed_and_its_page_shown_when_applied() {
     assert_eq!(snapshot(&app), before);
 }
 
+/// Roadmap 3.31: what the check of the last git merge of an opened folder found is told once, with the places in the detail.
+#[test]
+fn the_findings_of_the_last_merge_are_a_message() {
+    let (mut app, ctx) = app();
+    let before = app.messages.len();
+    let mut found = |text: &str| {
+        let text = text.to_string();
+        app.jobs.push(Job::start("check".to_string(), &ctx, move || Done::Merged(text)));
+        let end = std::time::Instant::now() + std::time::Duration::from_secs(60);
+        while !app.jobs.is_empty() {
+            assert!(std::time::Instant::now() < end, "the job does not end");
+            app.poll_jobs(&ctx);
+        }
+        app.messages[before..].to_vec()
+    };
+    assert!(found("").is_empty(), "nothing to tell");
+    let told = found("Both sides\n- one\n- two");
+    assert_eq!((told.len(), told[0].text.as_str(), told[0].detail.as_str(), told[0].level), (1, "Both sides", "- one\n- two", crate::style::Level::Warning));
+    assert_eq!(found("Not checked")[1].text, "Not checked");
+    // Nothing is started for a project in one file.
+    app.check_last_merge(&ctx, "plant.oec");
+    assert!(app.jobs.is_empty());
+}
+
 /// Links the folder `link` to `target` on the disk, as anybody may: a junction on Windows.
 fn link_folder(target: &std::path::Path, link: &std::path::Path) {
     #[cfg(windows)]

@@ -875,10 +875,25 @@ impl App {
                 }
                 Ok(Done::FloorPlan { sheets: Err(e), .. }) => self.notify_error(ctx, tr_fmt!("Floor plan import failed: {}", e)),
                 Ok(Done::RefDrawings(read)) => self.ref_drawings_read(ctx, read),
+                Ok(Done::Merged(found)) => {
+                    if let Some((text, detail)) = found.split_once('\n') {
+                        self.post(ctx, Message { text: text.into(), detail: detail.into(), level: crate::style::Level::Warning });
+                    } else if !found.is_empty() {
+                        self.notify_warning(ctx, found);
+                    }
+                }
                 Ok(Done::Reorganized(done)) => self.reorganized(ctx, done),
                 Err(err) => self.notify_error(ctx, tr_fmt!("{} stopped with an error: {}", job.label, err)),
             }
         }
+    }
+
+    /// Looks beside the window at the last git merge of the project folder or split project `path`, which was opened:
+    /// what both sides touched is told in a message ([`Done::Merged`]) as long as the merge is the last commit.
+    pub(super) fn check_last_merge(&mut self, ctx: &egui::Context, path: &str) {
+        let Some(program) = io::command_line().filter(|_| io::is_split(path) || openecraft_core::store::layout::is_manifest(std::path::Path::new(path))) else { return };
+        let (path, lang) = (path.to_string(), openecraft_i18n::lang().code());
+        self.jobs.push(Job::start(tr("Checking the last merge").to_string(), ctx, move || Done::Merged(io::last_merge(&program, &path, lang))));
     }
 
     /// A model read for the part the parts pane asked it for: put into a part of the project as one undo step.
@@ -1686,6 +1701,9 @@ impl App {
                         app.bring_to_front(p);
                     }
                     app.opened = tracked;
+                    if let Some(file) = &file {
+                        app.check_last_merge(ctx, file);
+                    }
                     if new_window {
                         app.open_project_window(prj, file);
                     } else {

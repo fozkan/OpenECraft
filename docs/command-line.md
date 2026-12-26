@@ -392,6 +392,9 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   ```
 
   `openecraft-cli setup_git` (in the project folder, or `--path <folder>`) sets both, and `core.longpaths`, for you.
+  It also registers a git hook, `post-merge`, which lists after every merge what both sides touched (`check_merged`, see
+  below). A hook `post-merge` that is there already is kept, and with `core.hooksPath` set to a folder outside `.git`
+  nothing is written there: `hook` in the answer then has the line to add to that hook.
 
   **Pull requests on GitHub:** `openecraft-cli setup_git --workflow` in the project folder also writes
   `.github/workflows/openecraft.yml` into the repository; commit it. On every pull request it
@@ -457,6 +460,15 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   index of git and the branches stay as they are. While a merge is under way in the folder, or after a save of the
   project that was stopped, it needs `--ours`. A file that cannot be read on one side is listed as `refused`, and no
   numbers are compared then (`numbers_compared`).
+- **Check after a merge**: `openecraft-cli check_merged` (`--path`: a project folder or a folder with several; also over
+  MCP) lists the same as text for the merge that is the last commit, between its parents, or for a squash merge not
+  committed yet; it prints nothing when the last commit is no merge. The hook of `setup_git` runs it, also after a
+  fast-forward (`git pull`) to a merge made elsewhere, and the editor runs it when it opens a project folder or split
+  project and shows the list as a message in the status bar until the next commit (it needs `openecraft-cli`
+  beside it, as the installers put it). git runs no hook for the commit that ends a merge with conflicts, nor after a
+  rebase: run the command yourself after the first, or open the project. For the editor git fetches nothing: in a
+  partial clone it says that the project could not be checked when objects are missing, and the command fetches them.
+  When both sides of a merge commit gave a tag or wire number automatically, the last line names `merge_renumber` (below).
 - **Give automatic values again after a merge**: `openecraft-cli merge_renumber --project plant/plant.oecproj` (also over
   MCP) finds the tags and wire numbers that both sides of the last git merge gave to different objects, and gives those of
   the incoming side that were given automatically the next free value: `-K5` of both branches becomes `-K5` and `-K6`.
