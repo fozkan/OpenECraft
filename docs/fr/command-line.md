@@ -272,10 +272,15 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   correspond pas au schéma de son type, qu'un autre élément du type (ou, pour une
   définition de fonction, un élément livré) possède, ou dont le segment des points de
   connexion diffère des points de connexion de l'élément est refusé, et la vérification
-  `item_numbers` signale un tel numéro écrit à la main dans les fichiers.
+  `item_numbers` signale un tel numéro écrit à la main dans les fichiers. Un projet peut
+  avoir son propre schéma pour les numéros de ses symboles ou définitions de fonction, de
+  même qu'une de ses normes :
+  `set_numbering_scheme --kind symbol --segments '[{"key":"plant","name":"Plant"},{"key":"points"},{"key":"symbol"}]'`
+  le définit et nomme les éléments dont le numéro ne correspond plus (`misfits`),
+  `--remove` revient au schéma livré.
 - **Normes** : un projet liste ses normes dans un ordre, et les cadres, les cartouches, les
   formulaires, schémas et définitions de rapport, les macros 3D, les modèles de page, la table de styles de tracé, les tables de
-  remplacement globales, les schémas de repérage, les schémas d'importation et les profils d'exportation sont cherchés par leur clé dans
+  remplacement globales, les schémas de repérage, les schémas d'importation, les profils d'exportation et les schémas de numérotation sont cherchés par leur clé dans
   la première norme qui les a, jusqu'à General. Les articles, les propriétés, les définitions de
   fonction et sept autres types restent à General seule, car ils appartiennent à l'installation
   et non à une façon de la dessiner (`general_only` de `list_standards`) ; les autres suivront. `set_standards --order "acme, nfpa"` définit la liste (`--kind

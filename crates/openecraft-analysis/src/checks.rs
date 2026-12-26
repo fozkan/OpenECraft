@@ -142,7 +142,7 @@ pub fn builtin() -> Vec<Check> {
         reading("moved_lines", tr_const!("Lines left by a move"), &[Area::Pages, Area::Rest], |prj, _| check_moved_lines(prj)),
         Check::declared("expensive_formats", tr_const!("Expensive formats"), |prj| prj.property_db.clone(), check_expensive_formats),
         Check::declared("standards", tr_const!("Items from standards further down the list"), |prj| (prj.standards.clone(), used_library_keys(prj)), |(standards, used)| check_standards(&Project { standards: standards.clone(), ..Project::default() }, used)),
-        Check::declared("item_numbers", tr_const!("Item numbers of the project's symbols and function definitions"), openecraft_core::item_numbers::stored, |found| openecraft_core::item_numbers::problems(found)).explained(tr_const!("A symbol or function definition of the project keeps an item number that does not fit the numbering scheme of its kind, that another item of its kind has, or whose connection points segment differs from its connection points. Fix: give it another number with set_item_number, or correct its connection points.")),
+        Check::declared("item_numbers", tr_const!("Item numbers of the project's symbols and function definitions"), |prj| (openecraft_core::item_numbers::schemes(prj), openecraft_core::item_numbers::stored(prj)), |(schemes, found)| openecraft_core::item_numbers::problems(schemes, found)).explained(tr_const!("A symbol or function definition of the project keeps an item number that does not fit the numbering scheme of its kind, that another item of its kind has, or whose connection points segment differs from its connection points. Fix: give it another number with set_item_number, or correct its connection points.")),
         reading("symbol_inputs", tr_const!("Inputs of symbols"), &[Area::Pages, Area::Rest], |prj, _| openecraft_core::symbol_inputs::problems(prj)).explained(tr_const!("A symbol draws by its inputs, such as the number of outlets of a socket. A placed symbol gives an input no value although it has no default, or a value the input does not take, or a condition of the symbol does not work. Everything that depends on it is drawn, so that no connection point goes missing. Fix: set the value in the properties of the placed symbol, or correct the input or condition in the symbol editor.")),
         Check::declared("values_at_disallowed_levels", tr_const!("Property values at levels no longer allowed"), openecraft_core::properties::disallowed_values, |found| check_disallowed_values(found)).explained(tr_const!("The definition of a property was narrowed to fewer levels, but values set before stay at a level it no longer allows. They no longer apply and cannot be changed; they apply again when the level is allowed again. Fix: remove them, or allow the level in the property definition again.")),
         Check::declared("property_arrangements", tr_const!("Property arrangements"), |prj| (prj.property_db.clone(), prj.scheme_usage(), prj.library_ids.get(openecraft_core::props::KIND).cloned().unwrap_or_default()), |(db, used, ids)| db.unused_schemes(used, &|name| ids.get(name).cloned().unwrap_or_else(|| Project::derived_library_id(openecraft_core::props::KIND, name))).into_iter().map(|s| openecraft_core::issue!(Severity::Info, None, "Property arrangement {} is not used", s.name)).collect()).explained(tr_const!("No object of the project uses this property arrangement. Fix: assign it where it is needed, or delete it from the project.")),
@@ -281,7 +281,8 @@ pub fn run_builtin(prj: &Project, an: &Analysis) -> Vec<Issue> {
 /// The library items a standard can hold that the project uses, by kind and key, as far as the
 /// check can tell one taken from further down: the plot frames and the title blocks of its pages, the forms, schemes
 /// and definitions of its report pages and report blocks, the replacement tables its formats name, the labeling scheme
-/// chosen. An import scheme or export profile is named by whoever imports or exports, not by the project.
+/// chosen, the numbering schemes of the kinds whose items keep a number. An import scheme or export profile is named by
+/// whoever imports or exports, not by the project.
 /// Macros and page templates are copied where they are used; the plot style table has one key, so the first
 /// standard holding it is the one it comes from.
 fn used_library_keys(prj: &Project) -> std::collections::BTreeSet<(&'static str, String)> {
@@ -303,7 +304,8 @@ fn used_library_keys(prj: &Project) -> std::collections::BTreeSet<(&'static str,
     });
     let tables = openecraft_core::block_format::tables::used_global(prj).into_iter().map(|table| ("table", table));
     let labeling = openecraft_core::marking::scheme(prj, None).map(|s| ("labeling_scheme", s.name));
-    frames.chain(title_blocks).chain(symbols).chain(reports).chain(tables).chain(labeling).collect()
+    let numbering = openecraft_core::item_numbers::stored(prj).into_iter().map(|i| ("numbering_scheme", i.kind.to_string()));
+    frames.chain(title_blocks).chain(symbols).chain(reports).chain(tables).chain(labeling).chain(numbering).collect()
 }
 
 /// Texts that cannot be read on the pages of the items (schematics, overviews, graphics), one
@@ -432,6 +434,7 @@ fn check_standards(prj: &Project, used: &std::collections::BTreeSet<(&'static st
             "report_definition" => issue!(Severity::Warning, None, "Report definition {} comes from standard {}, further down the list than {}", l.key, l.standard, l.first),
             "table" => issue!(Severity::Warning, None, "Replacement table {} comes from standard {}, further down the list than {}", l.key, l.standard, l.first),
             "labeling_scheme" => issue!(Severity::Warning, None, "Labeling scheme {} comes from standard {}, further down the list than {}", l.key, l.standard, l.first),
+            "numbering_scheme" => issue!(Severity::Warning, None, "The numbering scheme of the kind {} comes from standard {}, further down the list than {}", l.key, l.standard, l.first),
             _ => issue!(Severity::Warning, None, "Plot frame {} comes from standard {}, further down the list than {}", l.key, l.standard, l.first),
         })
         .collect()

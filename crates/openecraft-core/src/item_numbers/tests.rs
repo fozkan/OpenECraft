@@ -164,15 +164,73 @@ fn stored_numbers_are_read_with_the_points_of_their_items() {
     prj.property_db.functions[0].number = "1.10.10.10.2.990".into();
     let found = stored(&prj);
     assert_eq!(found.iter().map(|s| (s.kind, s.key.as_str(), s.points)).collect::<Vec<_>>(), [("symbol", "user:relay", Some(2)), ("function_definition", "fn.own", Some(2))]);
-    assert!(problems(&found).is_empty(), "{:?}", problems(&found));
+    assert!(found_problems(&prj).is_empty(), "{:?}", found_problems(&prj));
     // Designations of its own count instead of those of its symbol.
     prj.property_db.functions[0].pins = "A1 A2 13 14".into();
     assert_eq!(item(&prj, "function_definition", "fn.own").unwrap().points, Some(4));
     assert!(item(&prj, "symbol", "user:none").is_none() && item(&prj, "part", "user:relay").is_none());
 }
 
+/// The messages of the check for `prj`.
+fn found_problems(prj: &Project) -> Vec<String> {
+    problems(&schemes(prj), &stored(prj)).iter().map(|i| i.message()).collect()
+}
+
+/// A scheme of `kind` with these segments.
+fn scheme_of(kind: &str, keys: &[&str]) -> ItemScheme {
+    ItemScheme { kind: kind.into(), segments: keys.iter().map(|k| Segment { key: k.to_string(), ..Default::default() }).collect() }
+}
+
+#[test]
+fn a_scheme_of_the_project_decides_which_numbers_fit() {
+    let mut prj = numbered_project();
+    prj.symbols[0].number = "1.10.10.10.2.10.1.A".into();
+    prj.symbols[1].number = "7.2".into();
+    prj.property_db.functions[0].number = "1.10.10.10.2.990".into();
+    assert_eq!(found_problems(&prj), ["Item number 7.2 of symbol user:lamp does not fit the numbering scheme of symbols"]);
+    prj.numbering_schemes.push(scheme_of("symbol", &["plant", "points"]));
+    assert_eq!(found_problems(&prj), ["Item number 1.10.10.10.2.10.1.A of symbol user:relay does not fit the numbering scheme of symbols"], "the definitions keep the shipped scheme");
+    // The points are compared where the scheme has them.
+    prj.symbols[0].number = "7.3".into();
+    assert_eq!(found_problems(&prj), ["Item number 7.3 of symbol user:relay names 3 connection points, the symbol has 2"]);
+    prj.numbering_schemes[0] = scheme_of("symbol", &["plant", "count"]);
+    assert!(found_problems(&prj).is_empty(), "no segment of the scheme names the points");
+    // One without segments, from a file changed by hand, counts for none.
+    prj.numbering_schemes[0].segments.clear();
+    assert_eq!(schemes(&prj), schemes(&Project::default()));
+}
+
+#[test]
+fn a_scheme_of_a_standard_in_front_decides_before_that_of_the_project() {
+    let mut prj = numbered_project();
+    prj.symbols[0].number = "7.8.9".into();
+    prj.numbering_schemes.push(scheme_of("symbol", &["plant", "count"]));
+    prj.standards.libraries.entry("acme".into()).or_default().numbering_scheme.push(scheme_of("symbol", &["a", "b", "c"]));
+    assert_eq!(found_problems(&prj).len(), 1, "a standard outside the list decides nothing");
+    prj.standards.order = vec!["acme".into()];
+    assert!(found_problems(&prj).is_empty(), "{:?}", found_problems(&prj));
+    prj.standards.pins.entry("numbering_scheme".into()).or_default().insert("symbol".into(), "general".into());
+    assert_eq!(found_problems(&prj).len(), 1, "pinned to the project's own");
+}
+
+#[test]
+fn without_a_scheme_of_its_own_a_project_has_the_shipped_ones() {
+    let applied = schemes(&Project::default());
+    assert_eq!(applied.iter().map(|s| s.kind.as_str()).collect::<Vec<_>>(), STORED);
+    for s in &applied {
+        let shipped = item_schemes::scheme(&s.kind).unwrap();
+        assert!(s.is_valid());
+        assert_eq!(s.segments.iter().map(|g| (g.key.as_str(), segment_name(g), g.step)).collect::<Vec<_>>(), shipped.segments.iter().map(|g| (g.key, openecraft_i18n::tr(g.name), g.step)).collect::<Vec<_>>());
+    }
+    assert_eq!(segment_name(&Segment { key: "plant".into(), ..Default::default() }), "plant");
+    assert_eq!(segment_name(&Segment { key: "points".into(), name: "Pins".into(), step: 1 }), "Pins");
+    assert!(applying(&Project::default(), "part").is_none(), "the numbers of parts are derived");
+}
+
 #[test]
 fn a_number_is_parsed_by_the_scheme_of_its_kind() {
+    let shipped = schemes(&Project::default());
+    let parse_stored = |kind: &str, text: &str| super::parse_stored(&shipped, kind, text);
     assert_eq!(parse_stored("symbol", " 1. 10.10.10.2.10.1.A").unwrap().to_string(), "1.10.10.10.2.10.1.A");
     assert!(parse_stored("symbol", "1.10..10").is_err());
     let short = parse_stored("function_definition", "1.10.10").unwrap_err();
@@ -186,7 +244,7 @@ fn problems_name_misfits_twins_built_in_numbers_and_points() {
     prj.symbols[0].number = "1.10.10.10.3.10.1.A".into();
     prj.symbols[1].number = "1.10.10.10.3.10.1.A".into();
     prj.property_db.functions[0].number = "1.10.20.10.2.0".into();
-    let mut messages: Vec<String> = problems(&stored(&prj)).iter().map(|i| i.message()).collect();
+    let mut messages = found_problems(&prj);
     messages.sort();
     assert_eq!(
         messages,
@@ -201,7 +259,7 @@ fn problems_name_misfits_twins_built_in_numbers_and_points() {
     prj.symbols[0].number = "1.10".into();
     prj.symbols[1].number = "1.10.10.10.n.10.1.A".into();
     prj.property_db.functions[0].number = "1.10.10.10.2.990".into();
-    let messages: Vec<String> = problems(&stored(&prj)).iter().map(|i| i.message()).collect();
+    let messages = found_problems(&prj);
     assert_eq!(messages, ["Item number 1.10 of symbol user:relay does not fit the numbering scheme of symbols"]);
 }
 

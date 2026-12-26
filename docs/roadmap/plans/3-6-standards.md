@@ -112,6 +112,7 @@ The test: a standard is a library of items "drawn or written one way" (ADR 0006)
 | `table` | Yes | Texts a client writes differently (colour codes, names of functions). The project's own level still comes first |
 | `labeling_scheme` | Yes | Columns of the marking files, a rule of the workshop or client |
 | `import_scheme`, `export_profile` | Yes | The columns a client's system expects. They already fall back to the company library, in two places only |
+| `numbering_scheme` | Yes, built with 3.7 | A company numbers its own symbols its own way. Without one the shipped scheme applies |
 | `property_scheme` | Yes | Where texts stand at a symbol: goes with the symbols of the standard; named by ADR 0006 |
 | `check_scheme` | Yes | What a client wants checked. `CheckScheme::origin` was made to name a standard |
 | `revision_style`, `revision_index_scheme` | Yes | How changes are marked and revisions counted |

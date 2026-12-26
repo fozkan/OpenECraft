@@ -49,6 +49,7 @@ impl CatalogNode {
 
 struct CatalogKey {
     symbols: openecraft_core::symlib::Symbols,
+    schemes: Vec<openecraft_core::model::numbering_schemes::ItemScheme>,
     parts: Vec<openecraft_core::parts::Part>,
     db: PartsDb,
     query: String,
@@ -89,9 +90,10 @@ impl CatalogCache {
     pub fn get(&mut self, prj: &Project, db: &PartsDb, center: &InsertCenter) -> Arc<Vec<CatalogNode>> {
         let symbols = prj.symbol_table();
         let lang = openecraft_i18n::lang();
-        if self.key.as_ref().is_none_or(|key| !key.symbols.same_snapshot(&symbols) || key.parts != prj.parts || key.db != *db || key.query != center.query || key.lang != lang) {
+        let schemes = openecraft_core::item_numbers::schemes(prj);
+        if self.key.as_ref().is_none_or(|key| !key.symbols.same_snapshot(&symbols) || key.schemes != schemes || key.parts != prj.parts || key.db != *db || key.query != center.query || key.lang != lang) {
             self.groups = Arc::new(symbol_tree(prj, db, center));
-            self.key = Some(CatalogKey { symbols, parts: prj.parts.clone(), db: db.clone(), query: center.query.clone(), lang });
+            self.key = Some(CatalogKey { symbols, schemes, parts: prj.parts.clone(), db: db.clone(), query: center.query.clone(), lang });
         }
         self.groups.clone()
     }
@@ -137,8 +139,9 @@ pub fn symbol_tree(prj: &Project, db: &PartsDb, center: &InsertCenter) -> Vec<Ca
     let searching = !center.query.trim().is_empty();
     let mut out = Vec::new();
     let user = listed_user_symbols(prj, db);
-    // The item numbers the project's symbols keep.
-    let numbers: std::collections::HashMap<&str, ItemNumber> = prj.symbols.iter().filter(|u| !u.number.is_empty()).filter_map(|u| Some((u.key.as_str(), openecraft_core::item_numbers::parse_stored("symbol", &u.number).ok()?))).collect();
+    // The item numbers the project's symbols keep, those that fit the scheme of the project.
+    let schemes = openecraft_core::item_numbers::schemes(prj);
+    let numbers: std::collections::HashMap<&str, ItemNumber> = prj.symbols.iter().filter(|u| !u.number.is_empty()).filter_map(|u| Some((u.key.as_str(), openecraft_core::item_numbers::parse_stored(&schemes, "symbol", &u.number).ok()?))).collect();
     let mut libraries: Vec<&str> = user.iter().map(|d| d.library).collect();
     libraries.dedup();
     for lib in libraries {

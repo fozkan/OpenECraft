@@ -1397,6 +1397,7 @@ Number of sheets	Количество листов
 Number of switch positions	Число положений переключателя
 Number of symbols	Число символов
 Number of undo steps	Число шагов отмены
+Numbering schemes of the library items	Схемы нумерации элементов библиотеки
 Numbers (1, 2, 3)	Цифры (1, 2, 3)
 OK, Not OK or Not applicable	OK, Не OK или Не применимо
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	Объекты копируются только на лист схемы, обзора или графики; лист {} не относится ни к одному из них
@@ -2302,6 +2303,8 @@ The middle of the task area has to lie in the floor plan of {}	Середина 
 The netlist has no component {} with connected pins	В списке цепей нет компонента {} с подключёнными контактами
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	В списке цепей нет разъёмов (обозначения J, P, X, CN, TB): укажите компоненты, контакты которых являются подключениями платы
 The next free id is already in use	Следующий свободный идентификатор уже занят
+The numbering scheme of the kind {} comes from standard {}, further down the list than {}	Схема нумерации вида {} взята из стандарта {}, ниже по списку, чем {}
+The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Схема нумерации вида {} взята из стандарта {}: чтобы изменить схему проекта, удалите её из стандарта или уберите стандарт из списка
 The operation journal cannot be written ({}): {}	Не удаётся записать журнал операций ({}): {}
 The operation journal stopped: its lines are not written	Журнал операций остановлен: его строки не записываются
 The option needs a name	Для опции требуется имя

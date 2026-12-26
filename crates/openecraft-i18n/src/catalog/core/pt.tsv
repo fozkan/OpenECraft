@@ -1398,6 +1398,7 @@ Number of sheets	Número de folhas
 Number of switch positions	Número de posições de comutação
 Number of symbols	Número de símbolos
 Number of undo steps	Número de passos de desfazer
+Numbering schemes of the library items	Esquemas de numeração dos itens de biblioteca
 Numbers (1, 2, 3)	Números (1, 2, 3)
 OK, Not OK or Not applicable	OK, Não OK ou Não aplicável
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	Os objetos só são copiados para uma página de esquema elétrico, visão geral ou gráficos; a página {} não é nenhuma delas
@@ -2304,6 +2305,8 @@ The middle of the task area has to lie in the floor plan of {}	O centro da área
 The netlist has no component {} with connected pins	A netlist não tem nenhum componente {} com pinos conectados
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	A netlist não tem conectores (referências J, P, X, CN, TB): indique os componentes cujos pinos são as conexões da placa
 The next free id is already in use	O próximo ID livre já está em uso
+The numbering scheme of the kind {} comes from standard {}, further down the list than {}	O esquema de numeração do tipo {} vem da norma {}, mais abaixo na lista que {}
+The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	O esquema de numeração do tipo {} vem da norma {}: para alterar o do projeto, remova-o da norma ou tire a norma da lista
 The operation journal cannot be written ({}): {}	Não é possível gravar o diário de operações ({}): {}
 The operation journal stopped: its lines are not written	O diário de operações parou: as suas linhas não são gravadas
 The option needs a name	A opção precisa de um nome

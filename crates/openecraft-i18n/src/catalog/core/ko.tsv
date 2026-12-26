@@ -1326,6 +1326,7 @@ Number of sheets	시트 수
 Number of switch positions	스위치 위치 수
 Number of symbols	심볼 수
 Number of undo steps	실행 취소 단계 수
+Numbering schemes of the library items	라이브러리 항목의 번호 체계
 Numbers (1, 2, 3)	숫자(1, 2, 3)
 OK, Not OK or Not applicable	OK, 불합격 또는 해당 없음
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	개체는 회로도, 개요 또는 그래픽 페이지에만 복사됩니다. 페이지 {}은(는) 그중 어느 것도 아닙니다
@@ -2197,6 +2198,8 @@ The middle of the device would not be on the rail	기기의 중심이 레일 위
 The middle of the furniture has to lie in the floor plan of {}	가구의 중심은 {}의 평면도 안에 있어야 합니다
 The middle of the task area has to lie in the floor plan of {}	작업 영역의 중심은 {}의 평면도 안에 있어야 합니다
 The next free id is already in use	다음 사용 가능한 ID가 이미 사용 중입니다
+The numbering scheme of the kind {} comes from standard {}, further down the list than {}	종류 {}의 번호 체계는 표준 {}에서 왔으며, 목록에서 {}보다 아래에 있습니다
+The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	종류 {}의 번호 체계는 표준 {}에서 왔습니다. 프로젝트 자체의 것을 변경하려면 표준에서 제거하거나 표준을 목록에서 제외하십시오
 The operation journal cannot be written ({}): {}	작업 저널을 쓸 수 없습니다({}): {}
 The operation journal stopped: its lines are not written	작업 저널이 중지되었습니다: 해당 줄이 기록되지 않았습니다
 The option needs a name	옵션에는 이름이 필요합니다

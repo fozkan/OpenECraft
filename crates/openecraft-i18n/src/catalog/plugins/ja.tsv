@@ -10,6 +10,7 @@ A copper bar needs at least one segment	銅バーには 1 つ以上の区間が�
 A mounting plane cannot be parallel to {}	取付面は {} と平行にできません
 A new formula {} needs its formula	新しい数式 {} には式が必要です
 A new page type needs the built-in type it is based on: {}	新しいページタイプには基になる組み込みタイプが必要です：{}
+A numbering scheme needs segments, each with a key of its own and a step of 1 or more	番号体系にはセグメントが必要で、それぞれに固有のキーと 1 以上のステップが必要です
 A page type key is lower case letters, digits and _: {}	ページタイプのキーは小文字、数字、_ で構成されます：{}
 A page type that connects automatically must be analysed	自動接続するページタイプは解析対象である必要があります
 A pipe run keeps its corners: remove it and add it anew	配管ルートの角は変更できません: 削除して追加し直してください
@@ -467,6 +468,7 @@ Gives a building a lightning protection system or changes it: its class, the num
 Gives a page a type based on the built-in type of its kind; a graphic type is refused for a page with functions	ページに、その種類の組み込みタイプに基づくタイプを設定します。機能を含むページにはグラフィックタイプを設定できません
 Gives a part of the project the light distribution of its manufacturer from the text of an EULUMDAT (.ldt) or IES (.ies) file, or takes it away; the lighting calculation uses it for every luminaire with this part	プロジェクトの部品に、EULUMDAT(.ldt)または IES(.ies)ファイルのテキストからメーカーの配光を与えるか、取り除きます。照明計算は、この部品を持つすべての照明器具にそれを使います
 Gives a window in a wall or a roof window – or every window of a room – a blind for the daylight at a moment, or changes the one it has: a fabric with the share of the light it lets through and the share that is openings, or slats with their width, distance, tilt and reflectance, and how far it is lowered. A new blind is all the way down. The part of a window its blind covers lets the sun and the sky through only as the blind does and scatters the rest of what the blind passes into the room; the daylight factor is calculated without blinds	壁の窓または天窓(または部屋のすべての窓)に、ある時刻の昼光計算用のブラインドを付けるか、付いているものを変更します: 光を通す割合と開口部の割合を持つ生地、または幅、間隔、傾き、反射率を持つスラット、そしてどこまで下ろすか。新しいブラインドはいっぱいまで下ろされます。ブラインドが覆う窓の部分は、ブラインドを通した分だけ太陽と空の光を通し、ブラインドを通った光の残りは部屋に散乱します。昼光率はブラインドなしで計算されます
+Gives the item numbers of the project's symbols or function definitions a numbering scheme of the project, a library item, in place of the shipped one; with remove the shipped scheme applies again. Changes no number: answers with the items whose number does not fit the scheme	プロジェクトのシンボルまたは機能定義の項目番号に、同梱のものの代わりにプロジェクトの番号体系 (ライブラリ項目) を設定します。remove を指定すると同梱の番号体系に戻ります。番号は変更しません: 番号体系に合わない番号の項目を返します
 Gives the plot a year of weather for the daylight of the rooms over a year (calculate_daylight_year): the text of a weather file (EPW) with the radiation of the sun and of the sky in each of the 8760 hours of a year, or, where no file of the place is at hand, a year made up of clear, partly cloudy and overcast days at a latitude and a longitude, which is no weather of any place. The illuminance that half of the daylight hours of the year reach becomes that of the plot (set_daylight). Gives the daylight of the plot with the place of the year, its hours of sunshine and what it sends a plane on the ground	部屋の年間の昼光(calculate_daylight_year)のため、敷地に年間気象を与えます: 1年の8760時間それぞれの太陽と空の放射を含む気象ファイル(EPW)のテキスト、またはその場所のファイルがない場合は、緯度と経度に基づいて晴れ、薄曇り、曇りの日で作った年(どの場所の気象でもありません)。1年の昼光時間の半分が達する照度が敷地のもの(set_daylight)になります。敷地の昼光に、その年の場所、日照時間、地面の平面に当たる量を与えます
 Greatest distance of the conductor holders, mm (default 1000)	導体支持金具の最大間隔、mm (既定 1000)
 Greatest distance of the roof hooks along a rail (freestanding: of the posts along a table) in mm	レールに沿った屋根フックの最大間隔 (野立て：架台に沿った杭の最大間隔) (mm)
@@ -572,7 +574,7 @@ Key figures of the project and a list of its device tags	プロジェクトの�
 Key figures of the project: pages, symbols, wires, devices, parts, cables and check results	プロジェクトの主要指標: ページ、シンボル、電線、デバイス、部品、ケーブル、チェック結果
 Key of a project symbol (list_symbols)	プロジェクトシンボルのキー (list_symbols)
 Key of the built-in type whose pages may take it (list_page_types)	そのページがこのタイプを取れる組み込みタイプのキー (list_page_types)
-Key of the item: its name; project for the plot style table; the key of a symbol; the name of the report for its form, <report>/<scheme> for a report scheme	項目のキー: その名前。印刷スタイルテーブルは project。シンボルはそのキー。レポートのフォームはレポートの名前、レポートスキームは <report>/<scheme>
+Key of the item: its name; project for the plot style table; the key of a symbol; the name of the report for its form, <report>/<scheme> for a report scheme, the kind it numbers for a numbering scheme	項目のキー: その名前。印刷スタイルテーブルは project。シンボルはそのキー。レポートのフォームはレポートの名前、レポートスキームは <report>/<scheme>、番号体系は番号を付ける種類
 Key of the routed item: the cable tag, hose:from|to of a tube, from|to of a wire	配線済み項目のキー: ケーブルの記号、チューブは hose:始点|終点、電線は 始点|終点
 Key of the type	タイプのキー
 Key of the type (list_page_types)	タイプのキー (list_page_types)
@@ -658,7 +660,7 @@ Lists the library items of the project with kind, key, ID and content hash; the 
 Lists the lines of the project texts without a translation, for each target language, with the places they are used	プロジェクトテキストのうち翻訳のない行を、ターゲット言語ごとに使用箇所とともに一覧表示します
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	エンクロージャーの取付面を、その面、板、スペーサーとともに一覧表示します
 Lists the mounting points of the rails of an enclosure and the handles of its devices, with their places on the face, and the pair each device is mounted by	盤のレールの取付点と機器の基準点の面上の位置、および各機器の取り付けに使われた点の組を一覧表示します
-Lists the numbering schemes of the library items: kind, segments and the levels of the tree	ライブラリ項目の番号体系を一覧表示します: 種類、セグメント、ツリーのレベル
+Lists the numbering schemes of the library items: kind, segments, the levels of the tree and the standard of the open project the scheme comes from (general: the project's own, null: shipped)	ライブラリ項目の番号体系を一覧表示します: 種類、セグメント、ツリーのレベル、および番号体系の元となる開いているプロジェクトの規格 (general: プロジェクト自身のもの、null: 同梱)
 Lists the page templates (built-in and the project's own)	ページテンプレート (組み込みとプロジェクト独自のもの) を一覧表示します
 Lists the page types: the built-in ones and those of the project, with their flags	ページタイプを一覧表示します：組み込みとプロジェクトのもの、そのフラグ付き
 Lists the pages of the project	プロジェクトのページを一覧表示します
@@ -1226,6 +1228,7 @@ Seconds for the whole way (default: 1)	全行程にかかる秒数 (既定: 1)
 Segment name or id	区間名または ID
 Segment path, e.g. Plant/Area 1	セグメントパス (例: Plant/Area 1)
 Segments not to use, comma separated	使用しない区間 (カンマ区切り)
+Segments of the scheme: {}	番号体系のセグメント: {}
 Selective up to this short-circuit current in kA (0: not given)	この短絡電流 (kA) まで選択遮断 (0: 指定なし)
 Selectivity and back-up protection of device pairs from the manufacturers' tables, by part number; adds, replaces or removes an entry	メーカーの表に基づくデバイスペアの選択遮断とバックアップ保護 (部品番号ごと)。エントリを追加、置換、または削除します
 Sends symbols, texts, pictures and shapes to the back of the others of their kind	シンボル、テキスト、画像、図形を同じ種類の他のものより背面に移動します
@@ -1476,6 +1479,7 @@ The program as Structured Text	ストラクチャードテキストのプログ�
 The project has no check scheme {}, and it cannot be read as a file: {}	プロジェクトにチェックスキーム {} がなく、ファイルとしても読み取れません: {}
 The project has no letter codes: choose a scheme or set the codes of the classes	プロジェクトに英字コードがありません。スキームを選ぶか、クラスのコードを設定してください
 The project has no library item {} of the kind {}	プロジェクトにライブラリ項目 {}（種類 {}）はありません
+The project has no numbering scheme of the kind {}	プロジェクトに種類 {} の番号体系はありません
 The reference drawing {} has no layer {}	参照図面 {} にレイヤー {} はありません
 The reference point of the plot has no latitude and longitude: give both	敷地の基準点に緯度と経度がありません: 両方を指定してください
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	点またはシンボルを含む領域 (内側から順) と、そこで有効な構造
@@ -1484,6 +1488,7 @@ The report definition {} is used by {}: after this change no standard of the pro
 The report scheme {} is used by {}: after this change no standard of the project would have it	レポートスキーム {} は {} で使用されています。この変更後はプロジェクトのどの規格にも存在しなくなります
 The rotation must be 0, 90, 180 or 270	回転は 0、90、180、270 のいずれかである必要があります
 The scheme names columns the report does not have: {}	スキームにレポートにない列が指定されています: {}
+The segments in their order: objects with a key (a segment points is compared with the connection points of the item), a name shown for it (default: that of the shipped segment of the key) and the step of new numbers (default 1)	順番どおりのセグメント: キー key (セグメント points は項目の接続点と比較されます)、表示名 name (既定: そのキーの同梱セグメントの名前)、新しい番号のステップ step (既定 1) を持つオブジェクト
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	窓のガラスに汚れが残す昼光の割合、0より大きく1まで(初期値 0.9)
 The share of the wire's length must be from 0 to 1	電線の長さの割合は 0 から 1 の範囲で指定してください
 The standard to copy it from (default: the one it resolves from)	コピー元の規格 (既定: 解決元の規格)

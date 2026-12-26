@@ -1396,6 +1396,7 @@ Number of sheets	Lapok száma
 Number of switch positions	Kapcsolóállások száma
 Number of symbols	Szimbólumok száma
 Number of undo steps	Visszavonási lépések száma
+Numbering schemes of the library items	A könyvtárelemek számozási sémái
 Numbers (1, 2, 3)	Számok (1, 2, 3)
 OK, Not OK or Not applicable	OK, Nem OK vagy Nem alkalmazható
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	Objektumok csak kapcsolási rajz, áttekintő vagy grafikus oldalra másolhatók; a(z) {} oldal egyik sem ezek közül
@@ -2301,6 +2302,8 @@ The middle of the task area has to lie in the floor plan of {}	A látási felada
 The netlist has no component {} with connected pins	A hálózati listában nincs csatlakoztatott érintkezőkkel rendelkező {} alkatrész
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	A hálózati listában nincsenek csatlakozók (J, P, X, CN, TB referenciák): adja meg azokat az alkatrészeket, amelyek érintkezői a NYÁK csatlakozásai
 The next free id is already in use	A következő szabad azonosító már foglalt
+The numbering scheme of the kind {} comes from standard {}, further down the list than {}	A(z) {} fajta számozási sémája a(z) {} szabványból származik, a listában lejjebb, mint a(z) {}
+The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	A(z) {} fajta számozási sémája a(z) {} szabványból származik: a projekt sajátjának módosításához távolítsa el a szabványból, vagy vegye ki a szabványt a listából
 The operation journal cannot be written ({}): {}	A műveletnapló nem írható ({}): {}
 The operation journal stopped: its lines are not written	A műveletnapló leállt: a sorai nem íródnak ki
 The option needs a name	Az opcióhoz név szükséges

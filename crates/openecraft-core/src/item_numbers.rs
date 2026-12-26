@@ -4,10 +4,12 @@
 //! ([`COUNTED`]); the numbers of the other kinds follow from what an item is (report of a
 //! report form, product groups of a part, name of a property). The numbers of the shipped
 //! items are derived and never stored; the project's own symbols and function definitions
-//! may carry one ([`STORED`], slice 2 of plan 3.7), checked by [`problems`].
+//! may carry one ([`STORED`], slice 2 of plan 3.7), checked by [`problems`] against the scheme
+//! the project or a standard of it has for the kind, else the shipped one ([`schemes`]).
 
 use crate::issue::{Issue, Severity};
 use crate::item_number::ItemNumber;
+use crate::model::numbering_schemes::{ItemScheme, Segment};
 use crate::model::{Project, ReportKind};
 use crate::{forms, frame, functions, item_schemes, letter_codes, page_templates, panel, properties, props, symbols};
 use std::collections::HashMap;
@@ -141,6 +143,29 @@ pub fn shipped(kind: &str) -> Vec<(String, ItemNumber)> {
 /// symbols and function definitions.
 pub const STORED: &[&str] = &["symbol", "function_definition"];
 
+/// The scheme the numbers of `kind` ([`STORED`]) have to fit: that of the project or of the standard in front of it
+/// ([`Project::library_numbering_scheme`]), else the shipped one.
+pub fn applying(prj: &Project, kind: &str) -> Option<ItemScheme> {
+    let kind = STORED.iter().find(|k| **k == kind)?;
+    prj.library_numbering_scheme(kind).cloned().or_else(|| {
+        let segments = item_schemes::scheme(kind)?.segments.iter().map(|s| Segment { key: s.key.to_string(), name: String::new(), step: s.step }).collect();
+        Some(ItemScheme { kind: kind.to_string(), segments })
+    })
+}
+
+/// The scheme of every kind of [`STORED`] as it applies in the project ([`applying`]).
+pub fn schemes(prj: &Project) -> Vec<ItemScheme> {
+    STORED.iter().filter_map(|k| applying(prj, k)).collect()
+}
+
+/// The name of a segment as it is shown.
+pub fn segment_name(segment: &Segment) -> &str {
+    if !segment.name.trim().is_empty() {
+        return &segment.name;
+    }
+    item_schemes::builtin().iter().flat_map(|s| s.segments).find(|s| s.key == segment.key).map_or(&segment.key, |s| openecraft_i18n::tr(s.name))
+}
+
 /// An item of the project with the number it keeps, as [`stored`] reads it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Stored {
@@ -174,13 +199,13 @@ pub fn item(prj: &Project, kind: &str, key: &str) -> Option<Stored> {
     }
 }
 
-/// The number of an item of `kind` from its text, as the scheme of the kind reads it and with
-/// its segments; the error names what is wrong.
-pub fn parse_stored(kind: &str, text: &str) -> Result<ItemNumber, String> {
+/// The number of an item of `kind` from its text, with the segments of the scheme of the kind
+/// ([`schemes`]); the error names what is wrong.
+pub fn parse_stored(schemes: &[ItemScheme], kind: &str, text: &str) -> Result<ItemNumber, String> {
     use openecraft_i18n::tr_fmt;
-    let scheme = item_schemes::scheme(kind).ok_or_else(|| tr_fmt!("Unknown kind of library item: {}", kind))?;
+    let scheme = schemes.iter().find(|s| s.kind == kind).ok_or_else(|| tr_fmt!("Unknown kind of library item: {}", kind))?;
     let trimmed = text.split('.').map(str::trim).collect::<Vec<_>>().join(".");
-    let n = scheme.parse(&trimmed).ok_or_else(|| tr_fmt!("Invalid item number: {}", text))?;
+    let n = ItemNumber::parse(&trimmed).ok_or_else(|| tr_fmt!("Invalid item number: {}", text))?;
     if !scheme.fits(&n) {
         return Err(tr_fmt!("Item number {} has {} segments, the numbering scheme of its kind has {}", n, n.len(), scheme.segments.len()));
     }
@@ -188,16 +213,16 @@ pub fn parse_stored(kind: &str, text: &str) -> Result<ItemNumber, String> {
 }
 
 /// What is wrong with the numbers of `items` ([`stored`]): a number that does not fit the
-/// scheme of its kind, one given to two items of a kind, a function definition's number that
+/// scheme of its kind ([`schemes`]), one given to two items of a kind, a function definition's number that
 /// a built-in definition has, and a connection points segment that differs from the points of
 /// the item.
-pub fn problems(items: &[Stored]) -> Vec<Issue> {
+pub fn problems(schemes: &[ItemScheme], items: &[Stored]) -> Vec<Issue> {
     let mut out = Vec::new();
     let mut seen: HashMap<(&str, String), &str> = HashMap::new();
     let builtin: HashMap<String, &str> = functions::builtin().iter().filter_map(|d| Some((ItemNumber::parse(functions::number(&d.key)?)?.to_string(), d.key.as_str()))).collect();
     for it in items {
         let symbol = it.kind == "symbol";
-        let Ok(n) = parse_stored(it.kind, &it.number) else {
+        let Ok(n) = parse_stored(schemes, it.kind, &it.number) else {
             out.push(if symbol {
                 crate::issue!(Severity::Warning, None, "Item number {} of symbol {} does not fit the numbering scheme of symbols", it.number, it.key)
             } else {
@@ -216,7 +241,7 @@ pub fn problems(items: &[Stored]) -> Vec<Issue> {
         if let Some(other) = builtin.get(&text).filter(|_| !symbol) {
             out.push(crate::issue!(Severity::Warning, None, "Function definition {} has the item number {} of the built-in definition {}", it.key, text, other));
         }
-        let named = n.segments().get(POINTS).and_then(|p| p.parse::<usize>().ok());
+        let named = schemes.iter().find(|s| s.kind == it.kind).and_then(|s| s.points(&n));
         if let (Some(named), Some(points)) = (named, it.points) {
             if named != points {
                 out.push(if symbol {
@@ -229,10 +254,6 @@ pub fn problems(items: &[Stored]) -> Vec<Issue> {
     }
     out
 }
-
-/// The connection points segment of the numbers of symbols and function definitions; `n` (any
-/// number) and other text are not compared.
-const POINTS: usize = 4;
 
 #[cfg(test)]
 mod tests;

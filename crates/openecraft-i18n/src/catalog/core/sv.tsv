@@ -1397,6 +1397,7 @@ Number of sheets	Antal blad
 Number of switch positions	Antal kopplingslägen
 Number of symbols	Antal symboler
 Number of undo steps	Antal ångra-steg
+Numbering schemes of the library items	Numreringsscheman för biblioteksobjekten
 Numbers (1, 2, 3)	Siffror (1, 2, 3)
 OK, Not OK or Not applicable	OK, Inte OK eller Ej tillämplig
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	Objekt kopieras endast till en kretsschema-, översikts- eller grafiksida; sida {} är ingen av dem
@@ -2303,6 +2304,8 @@ The middle of the task area has to lie in the floor plan of {}	Synuppgiftsområd
 The netlist has no component {} with connected pins	Nätlistan har ingen komponent {} med anslutna stift
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	Nätlistan har inga kontaktdon (referenser J, P, X, CN, TB): ange de komponenter vars stift är kretskortets anslutningar
 The next free id is already in use	Nästa lediga ID används redan
+The numbering scheme of the kind {} comes from standard {}, further down the list than {}	Numreringsschemat för typen {} kommer från standarden {}, längre ner i listan än {}
+The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Numreringsschemat för typen {} kommer från standarden {}: för att ändra projektets eget, ta bort det från standarden eller ta bort standarden ur listan
 The operation journal cannot be written ({}): {}	Operationsjournalen kan inte skrivas ({}): {}
 The operation journal stopped: its lines are not written	Operationsjournalen har stoppats: dess rader skrivs inte
 The option needs a name	Alternativet behöver ett namn

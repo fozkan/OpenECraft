@@ -1340,6 +1340,7 @@ Number of sheets	シート数
 Number of switch positions	切替位置の数
 Number of symbols	シンボル数
 Number of undo steps	元に戻す手順の数
+Numbering schemes of the library items	ライブラリ項目の番号体系
 Numbers (1, 2, 3)	数字 (1、2、3)
 OK, Not OK or Not applicable	OK、不合格、該当なし
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	オブジェクトは回路図、概要、図形のいずれかのページにのみコピーされます。ページ {} はそのいずれでもありません
@@ -2216,6 +2217,8 @@ The middle of the device would not be on the rail	機器の中心がレール上
 The middle of the furniture has to lie in the floor plan of {}	家具の中心は {} の平面図内にある必要があります
 The middle of the task area has to lie in the floor plan of {}	作業領域の中心は {} の平面図内にある必要があります
 The next free id is already in use	次の空き ID はすでに使用されています
+The numbering scheme of the kind {} comes from standard {}, further down the list than {}	種類 {} の番号体系は規格 {} からのもので、リストで {} より下にあります
+The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	種類 {} の番号体系は規格 {} からのものです。プロジェクト自身のものを変更するには、規格から削除するか、規格をリストから外してください
 The operation journal cannot be written ({}): {}	操作ジャーナルを書き込めません（{}）：{}
 The operation journal stopped: its lines are not written	操作ジャーナルが停止しました：その行は書き込まれていません
 The option needs a name	オプションには名前が必要です

@@ -100,7 +100,7 @@ fn library_differs(before: &FieldValue, after: &FieldValue) -> bool {
         (FieldValue::electrical(a), FieldValue::electrical(b)) => a.rule_sets != b.rule_sets,
         (FieldValue::languages(a), FieldValue::languages(b)) => a.dictionary != b.dictionary,
         (FieldValue::marking(a), FieldValue::marking(b)) => a.schemes != b.schemes,
-        _ => matches!(after.name(), "parts" | "symbols" | "forms" | "property_db" | "page_templates" | "layers" | "plot_table" | "page_types" | "scripts"),
+        _ => matches!(after.name(), "parts" | "symbols" | "forms" | "property_db" | "page_templates" | "layers" | "plot_table" | "page_types" | "scripts" | "numbering_schemes"),
     }
 }
 

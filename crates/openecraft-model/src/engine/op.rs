@@ -233,6 +233,7 @@ project_fields!(
     page_templates: Vec<page_templates::PageTemplate>,
     page_types: Vec<crate::model::page_types::PageType>,
     scripts: Vec<crate::model::scripts::Script>,
+    numbering_schemes: Vec<crate::model::numbering_schemes::ItemScheme>,
     record_kinds: BTreeMap<String, crate::model::records::RecordKind>,
     records: BTreeMap<u64, crate::model::records::Record>,
     layers: Vec<graphics::Layer>,

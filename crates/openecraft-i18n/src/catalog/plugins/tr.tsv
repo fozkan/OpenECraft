@@ -10,6 +10,7 @@ A copper bar needs at least one segment	Bir bakır bara için en az bir segment 
 A mounting plane cannot be parallel to {}	Bir montaj düzlemi şuna paralel olamaz: {}
 A new formula {} needs its formula	Yeni {} formülünün bir ifadesi olmalıdır
 A new page type needs the built-in type it is based on: {}	Yeni bir sayfa tipi, dayandığı yerleşik tipe ihtiyaç duyar: {}
+A numbering scheme needs segments, each with a key of its own and a step of 1 or more	Bir numaralandırma şeması, her biri kendi anahtarına ve 1 veya daha büyük bir adıma sahip segmentler gerektirir
 A page type key is lower case letters, digits and _: {}	Bir sayfa tipi anahtarı küçük harf, rakam ve _ içerir: {}
 A page type that connects automatically must be analysed	Otomatik bağlayan bir sayfa tipi analiz edilmelidir
 A pipe run keeps its corners: remove it and add it anew	Bir boru güzergâhı köşelerini korur: kaldırıp yeniden ekleyin
@@ -472,6 +473,7 @@ Gives a building a lightning protection system or changes it: its class, the num
 Gives a page a type based on the built-in type of its kind; a graphic type is refused for a page with functions	Bir sayfaya, türünün yerleşik tipine dayanan bir tip verir; fonksiyon içeren bir sayfa için grafik tip reddedilir
 Gives a part of the project the light distribution of its manufacturer from the text of an EULUMDAT (.ldt) or IES (.ies) file, or takes it away; the lighting calculation uses it for every luminaire with this part	Projenin bir parçasına üreticisinin ışık dağılımını bir EULUMDAT (.ldt) veya IES (.ies) dosyasının metninden verir ya da kaldırır; aydınlatma hesaplaması bunu bu parçayı kullanan her armatür için kullanır
 Gives a window in a wall or a roof window – or every window of a room – a blind for the daylight at a moment, or changes the one it has: a fabric with the share of the light it lets through and the share that is openings, or slats with their width, distance, tilt and reflectance, and how far it is lowered. A new blind is all the way down. The part of a window its blind covers lets the sun and the sky through only as the blind does and scatters the rest of what the blind passes into the room; the daylight factor is calculated without blinds	Bir duvardaki pencereye veya çatı penceresine – ya da bir odanın her penceresine – bir andaki gün ışığı için bir güneşlik verir veya sahip olduğunu değiştirir: geçirdiği ışık payı ve açıklık payı olan bir kumaş ya da genişlikleri, aralıkları, eğimleri ve yansıtma oranlarıyla lameller ve ne kadar indirildiği. Yeni bir güneşlik tamamen aşağıdadır. Bir pencerenin güneşliğinin kapattığı kısım güneşi ve gökyüzünü yalnızca güneşliğin geçirdiği kadar geçirir ve güneşliğin geçirdiğinin geri kalanını odaya dağıtır; gün ışığı faktörü güneşliksiz hesaplanır
+Gives the item numbers of the project's symbols or function definitions a numbering scheme of the project, a library item, in place of the shipped one; with remove the shipped scheme applies again. Changes no number: answers with the items whose number does not fit the scheme	Projenin sembollerinin veya işlev tanımlarının öğe numaralarına, birlikte gelen şemanın yerine projenin bir numaralandırma şemasını, bir kütüphane öğesini verir; remove ile yeniden birlikte gelen şema geçerli olur. Hiçbir numarayı değiştirmez: yanıt, numarası şemaya uymayan öğeleri verir
 Gives the plot a year of weather for the daylight of the rooms over a year (calculate_daylight_year): the text of a weather file (EPW) with the radiation of the sun and of the sky in each of the 8760 hours of a year, or, where no file of the place is at hand, a year made up of clear, partly cloudy and overcast days at a latitude and a longitude, which is no weather of any place. The illuminance that half of the daylight hours of the year reach becomes that of the plot (set_daylight). Gives the daylight of the plot with the place of the year, its hours of sunshine and what it sends a plane on the ground	Arsaya odaların bir yıl boyunca gün ışığı için bir hava durumu yılı verir (calculate_daylight_year): bir yılın 8760 saatinin her birinde güneşin ve gökyüzünün ışınımını içeren bir hava durumu dosyasının (EPW) metni veya yerin dosyası elde yoksa, bir enlem ve boylamda açık, parçalı bulutlu ve kapalı günlerden oluşan, hiçbir yerin hava durumu olmayan bir yıl. Yılın gün ışığı saatlerinin yarısının ulaştığı aydınlık şiddeti arsanınki olur (set_daylight). Arsanın gün ışığını yılın yeri, güneşlenme saatleri ve yerdeki bir düzleme gönderdiği ışıkla birlikte verir
 Greatest distance of the conductor holders, mm (default 1000)	İletken tutucularının en büyük aralığı, mm (varsayılan 1000)
 Greatest distance of the roof hooks along a rail (freestanding: of the posts along a table) in mm	Bir ray boyunca çatı kancalarının en büyük aralığı (arazi tipi: bir masa boyunca direklerin), mm
@@ -579,7 +581,7 @@ Key figures of the project and a list of its device tags	Projenin temel gösterg
 Key figures of the project: pages, symbols, wires, devices, parts, cables and check results	Projenin temel göstergeleri: sayfalar, semboller, teller, cihazlar, parçalar, kablolar ve kontrol sonuçları
 Key of a project symbol (list_symbols)	Bir proje sembolünün anahtarı (list_symbols)
 Key of the built-in type whose pages may take it (list_page_types)	Sayfaları bu tipi alabilecek yerleşik tipin anahtarı (list_page_types)
-Key of the item: its name; project for the plot style table; the key of a symbol; the name of the report for its form, <report>/<scheme> for a report scheme	Öğenin anahtarı: adı; çizim stili tablosu için project; bir sembolün anahtarı; formu için raporun adı, rapor düzeni için <report>/<scheme>
+Key of the item: its name; project for the plot style table; the key of a symbol; the name of the report for its form, <report>/<scheme> for a report scheme, the kind it numbers for a numbering scheme	Öğenin anahtarı: adı; çizim stili tablosu için project; bir sembolün anahtarı; formu için raporun adı, rapor düzeni için <report>/<scheme>, numaralandırma şeması için numaraladığı tür
 Key of the routed item: the cable tag, hose:from|to of a tube, from|to of a wire	Döşenen öğenin anahtarı: kablo etiketi, tüp için hose:nereden|nereye, tel için nereden|nereye
 Key of the type	Tipin anahtarı
 Key of the type (list_page_types)	Tipin anahtarı (list_page_types)
@@ -669,7 +671,7 @@ Lists the library items of the project with kind, key, ID and content hash; the 
 Lists the lines of the project texts without a translation, for each target language, with the places they are used	Proje metinlerinin çevirisi olmayan satırlarını her hedef dil için kullanıldıkları yerlerle listeler
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	Panoların montaj düzlemlerini yüzeyleri, sacları ve mesafe parçalarıyla listeler
 Lists the mounting points of the rails of an enclosure and the handles of its devices, with their places on the face, and the pair each device is mounted by	Bir panonun raylarının montaj noktalarını ve cihazlarının tutma noktalarını yüzeydeki yerleriyle ve her cihazın monte edildiği çifti listeler
-Lists the numbering schemes of the library items: kind, segments and the levels of the tree	Kütüphane öğelerinin numaralandırma şemalarını listeler: tür, segmentler ve ağacın düzeyleri
+Lists the numbering schemes of the library items: kind, segments, the levels of the tree and the standard of the open project the scheme comes from (general: the project's own, null: shipped)	Kütüphane öğelerinin numaralandırma şemalarını listeler: tür, segmentler, ağacın düzeyleri ve şemanın geldiği açık proje standardı (general: projenin kendisininki, null: birlikte gelen)
 Lists the page templates (built-in and the project's own)	Sayfa şablonlarını listeler (yerleşik ve projenin kendi şablonları)
 Lists the page types: the built-in ones and those of the project, with their flags	Sayfa tiplerini listeler: yerleşik olanlar ve projeninkiler, işaretleriyle
 Lists the pages of the project	Projenin sayfalarını listeler
@@ -1245,6 +1247,7 @@ Seconds for the whole way (default: 1)	Tüm yolun saniye cinsinden süresi (vars
 Segment name or id	Segment adı veya kimliği
 Segment path, e.g. Plant/Area 1	Segment yolu, ör. Plant/Area 1
 Segments not to use, comma separated	Kullanılmayacak segmentler, virgülle ayrılmış
+Segments of the scheme: {}	Şemanın segmentleri: {}
 Selective up to this short-circuit current in kA (0: not given)	kA cinsinden bu kısa devre akımına kadar seçici (0: verilmemiş)
 Selectivity and back-up protection of device pairs from the manufacturers' tables, by part number; adds, replaces or removes an entry	Üretici tablolarından cihaz çiftlerinin seçicilik ve yedek koruması, parça numarasına göre; bir giriş ekler, değiştirir veya kaldırır
 Sends symbols, texts, pictures and shapes to the back of the others of their kind	Sembolleri, metinleri, resimleri ve şekilleri kendi türündeki diğerlerinin arkasına gönderir
@@ -1498,6 +1501,7 @@ The program as Structured Text	Yapılandırılmış Metin olarak program
 The project has no check scheme {}, and it cannot be read as a file: {}	Projede {} kontrol şeması yok ve dosya olarak okunamıyor: {}
 The project has no letter codes: choose a scheme or set the codes of the classes	Projenin harf kodları yok: bir düzen seçin veya sınıfların kodlarını belirleyin
 The project has no library item {} of the kind {}	Projede {} kütüphane öğesi ({} türünde) yok
+The project has no numbering scheme of the kind {}	Projede {} türünün numaralandırma şeması yok
 The project of the merge base, as the JSON of a project file (none: nothing was shared)	Birleştirme tabanının projesi, bir proje dosyasının JSON'u olarak (yok: hiçbir şey paylaşılmadı)
 The project of the other side, as the JSON of a project file	Diğer tarafın projesi, bir proje dosyasının JSON'u olarak
 The reference drawing {} has no layer {}	{} referans çiziminde {} katmanı yok
@@ -1508,6 +1512,7 @@ The report definition {} is used by {}: after this change no standard of the pro
 The report scheme {} is used by {}: after this change no standard of the project would have it	Rapor düzeni {} şunlar tarafından kullanılıyor: {}. Bu değişiklikten sonra projenin hiçbir standardında bulunmaz
 The rotation must be 0, 90, 180 or 270	Döndürme 0, 90, 180 veya 270 olmalıdır
 The scheme names columns the report does not have: {}	Düzen, raporda olmayan sütunları adlandırıyor: {}
+The segments in their order: objects with a key (a segment points is compared with the connection points of the item), a name shown for it (default: that of the shipped segment of the key) and the step of new numbers (default 1)	Sırasıyla segmentler: bir key anahtarı (points segmenti öğenin bağlantı noktalarıyla karşılaştırılır), gösterilen name adı (varsayılan: bu anahtarlı birlikte gelen segmentinki) ve yeni numaraların step adımı (varsayılan 1) olan nesneler
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	Pencerelerin camındaki kirin bıraktığı gün ışığı payı, 0'ın üzerinde 1'e kadar (varsayılan 0,9)
 The share of the wire's length must be from 0 to 1	Tel uzunluğunun payı 0 ile 1 arasında olmalıdır
 The standard to copy it from (default: the one it resolves from)	Kopyalanacağı standart (varsayılan: çözüldüğü standart)

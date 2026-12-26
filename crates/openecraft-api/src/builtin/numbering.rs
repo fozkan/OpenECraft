@@ -1,11 +1,13 @@
 //! Item numbers of the library (roadmap 3.7): the numbering schemes of the kinds of library
 //! items (`openecraft_core::item_schemes`) and the shipped items of a kind in number order
 //! (`openecraft_core::item_numbers`), derived and only read; the numbers the project's own
-//! symbols and function definitions keep (`item_numbers::STORED`), listed and set.
+//! symbols and function definitions keep (`item_numbers::STORED`), listed and set, and the
+//! numbering schemes of the project for them (library kind `numbering_scheme`).
 
 use crate::params::{optional, param, Args, Kind};
 use crate::{Info, Plugin, Registry};
 use super::{add_ctx_commands, info, CtxSpec};
+use openecraft_core::model::numbering_schemes::{ItemScheme, Segment, KIND};
 use openecraft_core::model::Project;
 use openecraft_core::{item_numbers, item_schemes, symbols};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
@@ -30,7 +32,7 @@ impl Plugin for Numbering {
     }
 }
 
-/// The commands that read only shipped data.
+/// The commands that need no project: they read shipped data, `list_numbering_schemes` also the schemes of an open one.
 const SHIPPED: &[&str] = &["list_numbering_schemes", "library_items"];
 
 const STORED_KIND: &str = tr_const!("Kind of item: symbol (a symbol of the project) or function_definition (a function definition of the project)");
@@ -38,9 +40,9 @@ const STORED_KIND: &str = tr_const!("Kind of item: symbol (a symbol of the proje
 pub static CTX_COMMANDS: &[CtxSpec] = &[
     CtxSpec {
         name: "list_numbering_schemes",
-        help: tr_const!("Lists the numbering schemes of the library items: kind, segments and the levels of the tree"),
+        help: tr_const!("Lists the numbering schemes of the library items: kind, segments, the levels of the tree and the standard of the open project the scheme comes from (general: the project's own, null: shipped)"),
         params: &[],
-        run: |_, _| Ok(schemes()),
+        run: |c, _| Ok(schemes(c.project())),
     },
     CtxSpec {
         name: "library_items",
@@ -66,6 +68,16 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             param("number", Kind::Str, tr_const!("The item number, e.g. 1.10.20.10.2.0.1.A for a symbol; empty takes it back")),
         ],
         run: |c, a| c.edit(|p| set_stored(p, a)),
+    },
+    CtxSpec {
+        name: "set_numbering_scheme",
+        help: tr_const!("Gives the item numbers of the project's symbols or function definitions a numbering scheme of the project, a library item, in place of the shipped one; with remove the shipped scheme applies again. Changes no number: answers with the items whose number does not fit the scheme"),
+        params: &[
+            param("kind", Kind::Str, STORED_KIND),
+            optional("segments", Kind::List, tr_const!("The segments in their order: objects with a key (a segment points is compared with the connection points of the item), a name shown for it (default: that of the shipped segment of the key) and the step of new numbers (default 1)")),
+            optional("remove", Kind::Bool, tr_const!("Remove the scheme instead")),
+        ],
+        run: |c, a| c.beside_pages().edit(|p| set_scheme(p, a)),
     },
 ];
 
@@ -95,15 +107,16 @@ fn set_stored(prj: &mut Project, a: &Args) -> Result<Value, String> {
         }));
     };
     let text = a.req("number").trim();
-    let number = if text.is_empty() { String::new() } else { item_numbers::parse_stored(kind, text)?.to_string() };
+    let schemes = item_numbers::schemes(prj);
+    let number = if text.is_empty() { String::new() } else { item_numbers::parse_stored(&schemes, kind, text)?.to_string() };
     if !number.is_empty() {
         // The problems the number adds to those of the others: with it last, they come last.
         let mut items = item_numbers::stored(prj);
         items.retain(|i| !(i.kind == me.kind && i.key == me.key));
-        let before = item_numbers::problems(&items).len();
+        let before = item_numbers::problems(&schemes, &items).len();
         me.number.clone_from(&number);
         items.push(me);
-        if let Some(problem) = item_numbers::problems(&items).get(before) {
+        if let Some(problem) = item_numbers::problems(&schemes, &items).get(before) {
             return Err(problem.message());
         }
     }
@@ -114,12 +127,58 @@ fn set_stored(prj: &mut Project, a: &Args) -> Result<Value, String> {
     Ok(json!({ "kind": kind, "key": key, "number": (!number.is_empty()).then_some(number) }))
 }
 
-fn schemes() -> Value {
+/// The standard the numbering scheme of `kind` comes from; `None`: the shipped one applies.
+fn standard_of<'a>(prj: &'a Project, kind: &str) -> Option<&'a str> {
+    prj.library_numbering_scheme(kind).and_then(|_| prj.resolve(KIND, kind)).map(|r| r.standard)
+}
+
+fn segments_of(scheme: &ItemScheme) -> Vec<Value> {
+    scheme.segments.iter().map(|g| json!({ "key": g.key, "name": item_numbers::segment_name(g), "step": g.step })).collect()
+}
+
+fn set_scheme(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let kind = stored_kind(a.req("kind"))?;
+    prj.refuse_shadowed(KIND, kind)?;
+    let at = prj.numbering_schemes.iter().position(|s| s.kind == kind);
+    if a.flag("remove") {
+        let i = at.ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("The project has no numbering scheme of the kind {}", kind)))?;
+        prj.numbering_schemes.remove(i);
+        prj.drop_general_pin(KIND, kind);
+    } else {
+        let mut segments: Vec<Segment> = serde_json::from_value(a.value("segments").cloned().unwrap_or_else(|| json!([]))).map_err(|e| tr_fmt!("Segments of the scheme: {}", e))?;
+        for s in &mut segments {
+            s.key = s.key.trim().to_string();
+            s.name = s.name.trim().to_string();
+        }
+        let scheme = ItemScheme { kind: kind.to_string(), segments };
+        if !scheme.is_valid() {
+            return Err(tr("A numbering scheme needs segments, each with a key of its own and a step of 1 or more").to_string());
+        }
+        match at {
+            Some(i) => prj.numbering_schemes[i] = scheme,
+            None => prj.numbering_schemes.push(scheme),
+        }
+    }
+    let schemes = item_numbers::schemes(prj);
+    let misfits: Vec<Value> = item_numbers::stored(prj)
+        .into_iter()
+        .filter(|i| i.kind == kind && item_numbers::parse_stored(&schemes, kind, &i.number).is_err())
+        .map(|i| json!({ "key": i.key, "number": i.number }))
+        .collect();
+    let segments = schemes.iter().find(|s| s.kind == kind).map(segments_of);
+    Ok(json!({ "kind": kind, "standard": standard_of(prj, kind), "segments": segments, "misfits": misfits }))
+}
+
+/// The scheme of every kind: that of the project or of a standard of it, else the shipped one.
+fn schemes(prj: &Project) -> Value {
     let list: Vec<Value> = item_schemes::builtin()
         .iter()
         .map(|s| {
-            let segments: Vec<Value> = s.segments.iter().map(|g| json!({ "key": g.key, "name": tr(g.name), "step": g.step })).collect();
-            json!({ "kind": s.kind, "segments": segments, "rest": s.rest, "open": s.open, "tree_depth": s.tree_depth })
+            let segments = match item_numbers::applying(prj, s.kind) {
+                Some(own) => segments_of(&own),
+                None => s.segments.iter().map(|g| json!({ "key": g.key, "name": tr(g.name), "step": g.step })).collect(),
+            };
+            json!({ "kind": s.kind, "segments": segments, "rest": s.rest, "open": s.open, "tree_depth": s.tree_depth, "standard": standard_of(prj, s.kind) })
         })
         .collect();
     json!({ "schemes": list })

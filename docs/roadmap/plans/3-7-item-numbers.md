@@ -82,9 +82,14 @@ tested.
   `set_item_number` and `list_item_numbers` (plugin `numbering`); the check `item_numbers` (fit, duplicates per
   kind, a function definition with a shipped definition's number, connection points); `define_function` and
   `list_function_definitions` show the number; the Insert center shows and finds the numbers of project symbols.
-- **Slice 2, part 2:** a `numbering_scheme` library kind and `set_numbering_scheme`; a `Registry` field for
-  schemes of plugins; numbers of macros (their library is the user's, not the project's); the project feature
-  `item_numbers`; setting the number in the symbol editor and the function definition dialog.
+- **Slice 2, part 2 (3.7 PR 3, #1725):** the library kind `numbering_scheme` (`Project::numbering_schemes`, a row of
+  `held_kinds!`, folder layout 28) and `set_numbering_scheme`. Only the kinds whose items keep a number can have one
+  (`symbol`, `function_definition`): the numbers of the others are derived. A new scheme changes no number; the command
+  names the items that no longer fit and the check reports them, since refusing it would leave no way to change over.
+  Without a scheme of the project or its standards the shipped one applies.
+- **Slice 2, part 3:** a `Registry` field for schemes of plugins; numbers of macros (their library is the user's, not
+  the project's); the project feature `item_numbers`; setting the number in the symbol editor and the function
+  definition dialog; editing a scheme in the generic editor of the scheme kinds (#1126).
 - **Slice 3:** the device list by product group; the Forms pane by frame and form numbers.
 - **Slice 4:** sort keys for drag-to-reorder in the tree; the item number as the key 3.6 resolves by.
 - **Slice 5:** the website's symbol pages by segment, with redirects from the old addresses.

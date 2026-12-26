@@ -289,6 +289,11 @@ another standard the kinds that belong to a standard ([plan 3.6](../roadmap/plan
   in group files by the IDs of their devices (`data/devices/0.16-31.json`, "Tables by device" below). The first save or
   commit of an older folder writes them and removes the files of a row each. Older builds refuse a folder of layout 27
   by its layout and an archive of it by its index layout, so the archive version stays 18.
+- Eleventh slice (folder layout 28): the numbering schemes of the library items (`Project::numbering_schemes`, roadmap
+  3.7) are the kind `numbering_scheme`, keyed by the kind they number, taken out of the index (`numbering_schemes`). No
+  earlier version knew them: the first save or commit of a folder of layout 27 only raises its layout, and the mark of
+  the index stays `"library": 2`. Older builds refuse a folder of layout 28 by its layout and an archive of it by the
+  archive version 19.
 - Standards (3.6): the project's ordered list of standards, the lists of single kinds, the pinned items and
   the items of the standards other than General (title blocks and report forms, schemes and definitions among them) are the field `Project::standards`, kept in the index
   (`project.json`; none while General is alone, so the layout stays); General's items stay the project's own

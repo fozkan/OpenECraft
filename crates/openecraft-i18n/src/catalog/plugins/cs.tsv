@@ -10,6 +10,7 @@ A copper bar needs at least one segment	Měděná přípojnice potřebuje alespo
 A mounting plane cannot be parallel to {}	Montážní rovina nemůže být rovnoběžná s {}
 A new formula {} needs its formula	Nový vzorec {} potřebuje svůj výraz
 A new page type needs the built-in type it is based on: {}	Nový typ stránky potřebuje vestavěný typ, ze kterého vychází: {}
+A numbering scheme needs segments, each with a key of its own and a step of 1 or more	Schéma číslování potřebuje segmenty, každý s vlastním klíčem a krokem 1 nebo více
 A page type key is lower case letters, digits and _: {}	Klíč typu stránky tvoří malá písmena, číslice a _: {}
 A page type that connects automatically must be analysed	Typ stránky, který spojuje automaticky, musí být vyhodnocován
 A pipe run keeps its corners: remove it and add it anew	Potrubní trasa si ponechává své rohy: odstraňte ji a přidejte znovu
@@ -471,6 +472,7 @@ Gives a building a lightning protection system or changes it: its class, the num
 Gives a page a type based on the built-in type of its kind; a graphic type is refused for a page with functions	Přidělí stránce typ založený na vestavěném typu jejího druhu; grafický typ je pro stránku s funkcemi odmítnut
 Gives a part of the project the light distribution of its manufacturer from the text of an EULUMDAT (.ldt) or IES (.ies) file, or takes it away; the lighting calculation uses it for every luminaire with this part	Přiřadí artiklu projektu rozložení svítivosti jeho výrobce z textu souboru EULUMDAT (.ldt) nebo IES (.ies), nebo ho odebere; výpočet osvětlení ho použije pro každé svítidlo s tímto artiklem
 Gives a window in a wall or a roof window – or every window of a room – a blind for the daylight at a moment, or changes the one it has: a fabric with the share of the light it lets through and the share that is openings, or slats with their width, distance, tilt and reflectance, and how far it is lowered. A new blind is all the way down. The part of a window its blind covers lets the sun and the sky through only as the blind does and scatters the rest of what the blind passes into the room; the daylight factor is calculated without blinds	Přiřadí oknu ve stěně nebo střešnímu oknu – nebo každému oknu místnosti – stínění pro denní světlo v určitém okamžiku, nebo změní stávající: tkaninu s podílem světla, který propouští, a podílem otvorů, nebo lamely s jejich šířkou, vzdáleností, sklonem a činitelem odrazu a s údajem, jak daleko je spuštěno. Nové stínění je zcela dole. Část okna, kterou stínění zakrývá, propouští slunce a oblohu jen tak, jak je propouští stínění, a zbytek toho, co stínění propustí, rozptyluje do místnosti; činitel denní osvětlenosti se počítá bez stínění
+Gives the item numbers of the project's symbols or function definitions a numbering scheme of the project, a library item, in place of the shipped one; with remove the shipped scheme applies again. Changes no number: answers with the items whose number does not fit the scheme	Dá číslům položek symbolů nebo definic funkcí projektu schéma číslování projektu, položku knihovny, místo dodaného; s remove platí opět dodané. Nemění žádné číslo: odpověď uvádí položky, jejichž číslo schématu neodpovídá
 Gives the plot a year of weather for the daylight of the rooms over a year (calculate_daylight_year): the text of a weather file (EPW) with the radiation of the sun and of the sky in each of the 8760 hours of a year, or, where no file of the place is at hand, a year made up of clear, partly cloudy and overcast days at a latitude and a longitude, which is no weather of any place. The illuminance that half of the daylight hours of the year reach becomes that of the plot (set_daylight). Gives the daylight of the plot with the place of the year, its hours of sunshine and what it sends a plane on the ground	Přiřadí pozemku meteorologický rok pro denní světlo místností za rok (calculate_daylight_year): text souboru počasí (EPW) se zářením slunce a oblohy v každé z 8760 hodin roku, nebo, pokud není po ruce soubor daného místa, rok složený z jasných, polojasných a zatažených dnů pro určitou zeměpisnou šířku a délku, který není počasím žádného místa. Osvětlenost, kterou dosáhne polovina denních hodin roku, se stane osvětleností pozemku (set_daylight). Vrátí denní světlo pozemku s místem roku, jeho hodinami slunečního svitu a tím, co posílá na rovinu na zemi
 Greatest distance of the conductor holders, mm (default 1000)	Největší vzdálenost podpěr vedení, mm (výchozí 1000)
 Greatest distance of the roof hooks along a rail (freestanding: of the posts along a table) in mm	Největší vzdálenost střešních háků podél lišty (pozemní pole: sloupků podél stolu) v mm
@@ -578,7 +580,7 @@ Key figures of the project and a list of its device tags	Klíčové ukazatele pr
 Key figures of the project: pages, symbols, wires, devices, parts, cables and check results	Klíčové ukazatele projektu: stránky, symboly, vodiče, přístroje, artikly, kabely a výsledky kontrol
 Key of a project symbol (list_symbols)	Klíč symbolu projektu (list_symbols)
 Key of the built-in type whose pages may take it (list_page_types)	Klíč vestavěného typu, jehož stránky ho mohou převzít (list_page_types)
-Key of the item: its name; project for the plot style table; the key of a symbol; the name of the report for its form, <report>/<scheme> for a report scheme	Klíč položky: její název; project pro tabulku stylů tisku; klíč symbolu; název výkazu pro jeho formulář, <report>/<scheme> pro schéma výkazu
+Key of the item: its name; project for the plot style table; the key of a symbol; the name of the report for its form, <report>/<scheme> for a report scheme, the kind it numbers for a numbering scheme	Klíč položky: její název; project pro tabulku stylů tisku; klíč symbolu; název výkazu pro jeho formulář, <report>/<scheme> pro schéma výkazu, číslovaný druh pro schéma číslování
 Key of the routed item: the cable tag, hose:from|to of a tube, from|to of a wire	Klíč vedeného prvku: označení kabelu, hose:od|do trubky, od|do vodiče
 Key of the type	Klíč typu
 Key of the type (list_page_types)	Klíč typu (list_page_types)
@@ -668,7 +670,7 @@ Lists the library items of the project with kind, key, ID and content hash; the 
 Lists the lines of the project texts without a translation, for each target language, with the places they are used	Vypíše řádky textů projektu bez překladu pro každý cílový jazyk s místy, kde se vyskytují
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	Vypíše montážní roviny rozváděčů s jejich plochami, plechy a distančními sloupky
 Lists the mounting points of the rails of an enclosure and the handles of its devices, with their places on the face, and the pair each device is mounted by	Vypíše montážní body lišt skříně a úchopové body jejích přístrojů s jejich polohou na ploše a dvojici, kterou je každý přístroj namontován
-Lists the numbering schemes of the library items: kind, segments and the levels of the tree	Vypíše schémata číslování položek knihovny: druh, segmenty a úrovně stromu
+Lists the numbering schemes of the library items: kind, segments, the levels of the tree and the standard of the open project the scheme comes from (general: the project's own, null: shipped)	Vypíše schémata číslování položek knihovny: druh, segmenty, úrovně stromu a normu otevřeného projektu, ze které schéma pochází (general: vlastní projektu, null: dodané)
 Lists the page templates (built-in and the project's own)	Vypíše šablony stránek (vestavěné i vlastní šablony projektu)
 Lists the page types: the built-in ones and those of the project, with their flags	Vypíše typy stránek: vestavěné a typy projektu, s jejich příznaky
 Lists the pages of the project	Vypíše stránky projektu
@@ -1242,6 +1244,7 @@ Seconds for the whole way (default: 1)	Sekundy na celou dráhu (výchozí: 1)
 Segment name or id	Název nebo ID úseku
 Segment path, e.g. Plant/Area 1	Cesta segmentu, např. Plant/Area 1
 Segments not to use, comma separated	Úseky, které se nemají použít, oddělené čárkou
+Segments of the scheme: {}	Segmenty schématu: {}
 Selective up to this short-circuit current in kA (0: not given)	Selektivní až do tohoto zkratového proudu v kA (0: neuvedeno)
 Selectivity and back-up protection of device pairs from the manufacturers' tables, by part number; adds, replaces or removes an entry	Selektivita a záložní ochrana dvojic přístrojů z tabulek výrobců podle čísla artiklu; přidá, nahradí nebo odebere položku
 Sends symbols, texts, pictures and shapes to the back of the others of their kind	Přesune symboly, texty, obrázky a tvary za ostatní stejného druhu
@@ -1495,6 +1498,7 @@ The program as Structured Text	Program jako strukturovaný text
 The project has no check scheme {}, and it cannot be read as a file: {}	Projekt nemá schéma kontroly {} a nelze ho přečíst jako soubor: {}
 The project has no letter codes: choose a scheme or set the codes of the classes	Projekt nemá písmenné kódy: zvolte systém nebo nastavte kódy tříd
 The project has no library item {} of the kind {}	Projekt nemá žádnou položku knihovny {} druhu {}
+The project has no numbering scheme of the kind {}	Projekt nemá schéma číslování druhu {}
 The project of the merge base, as the JSON of a project file (none: nothing was shared)	Projekt báze sloučení jako JSON souboru projektu (žádný: nic nebylo sdíleno)
 The project of the other side, as the JSON of a project file	Projekt druhé strany jako JSON souboru projektu
 The reference drawing {} has no layer {}	Referenční výkres {} nemá vrstvu {}
@@ -1505,6 +1509,7 @@ The report definition {} is used by {}: after this change no standard of the pro
 The report scheme {} is used by {}: after this change no standard of the project would have it	Schéma výkazu {} používají {}: po této změně by je neměla žádná norma projektu
 The rotation must be 0, 90, 180 or 270	Otočení musí být 0, 90, 180 nebo 270
 The scheme names columns the report does not have: {}	Schéma uvádí sloupce, které výkaz nemá: {}
+The segments in their order: objects with a key (a segment points is compared with the connection points of the item), a name shown for it (default: that of the shipped segment of the key) and the step of new numbers (default 1)	Segmenty v pořadí: objekty s klíčem key (segment points se porovnává s přípojnými body položky), zobrazovaným názvem name (výchozí: název dodaného segmentu s tímto klíčem) a krokem step nových čísel (výchozí 1)
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	Podíl denního světla, který znečištění ponechá na skle oken, nad 0 až po 1 (výchozí 0,9)
 The share of the wire's length must be from 0 to 1	Podíl délky vodiče musí být od 0 do 1
 The standard to copy it from (default: the one it resolves from)	Norma, ze které kopírovat (výchozí: ta, ze které se řeší)

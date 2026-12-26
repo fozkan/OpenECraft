@@ -111,7 +111,7 @@ fn header(prj: &Project) -> Project {
     let Project {
         format, info, pages: _, sections: _, parts, import_sources: _, foreign_keys: _, devices: _, layout: _, cables: _, wire_numbering, device_tags, numbering: _, potentials, wire_defaults, connection_classes, wire_colors, wire_settings,
         strips: _, plugs: _, plc_cards: _, plc: _, revisions: _, harnesses: _, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops: _, languages,
-        wiring_marks: _, mounting_marks: _, preplanning: _, structures, page_templates, page_types, scripts, record_kinds, records: _, layers, line_types, default_layers, plot_table, workflow, baselines: _, review: _, inspection: _,
+        wiring_marks: _, mounting_marks: _, preplanning: _, structures, page_templates, page_types, scripts, numbering_schemes, record_kinds, records: _, layers, line_types, default_layers, plot_table, workflow, baselines: _, review: _, inspection: _,
         electrical, grid, property_db, accept_properties_from_macros, field: _, subprojects: _, model_options, xref, check_settings, revision_marking, protection: _, integration, clients, names: _,
         stored_names: _, library_ids, standards, property_rows, simulation: _, next_id, client, id_floor, symbol_cache: _, function_places: _, extra,
     } = prj;
@@ -139,6 +139,7 @@ fn header(prj: &Project) -> Project {
         page_templates: page_templates.clone(),
         page_types: page_types.clone(),
         scripts: scripts.clone(),
+        numbering_schemes: numbering_schemes.clone(),
         record_kinds: record_kinds.clone(),
         layers: layers.clone(),
         line_types: line_types.clone(),

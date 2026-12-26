@@ -75,7 +75,7 @@ fn only_the_commands_of_shipped_numbers_need_no_project_in_a_shared_registry() {
     assert!(before > 0 && reg.commands[..before].iter().all(|c| c.needs_project), "the commands of the plugin before stay as they were");
     let free: Vec<&str> = reg.commands[before..].iter().filter(|c| !c.needs_project).map(|c| c.name.as_str()).collect();
     assert_eq!(free, ["list_numbering_schemes", "library_items"]);
-    assert_eq!(reg.commands.len() - before, 4, "the numbers of the project's items need it");
+    assert_eq!(reg.commands.len() - before, 5, "the numbers and schemes of the project need it");
 }
 
 /// Blanks around a segment, leading zeros and the case of a letter do not hide an item.
@@ -127,6 +127,66 @@ fn item_numbers_of_the_project_are_set_listed_and_taken_back() {
     let cleared = run(&mut s, "set_item_number", json!({ "kind": "symbol", "key": "user:relay", "number": " " })).unwrap();
     assert_eq!(cleared["number"], Value::Null);
     assert!(s.project().unwrap().symbols[0].number.is_empty());
+}
+
+/// The scheme `list_numbering_schemes` gives for symbols.
+fn symbol_scheme(s: &mut Session) -> Value {
+    run(s, "list_numbering_schemes", json!({})).unwrap()["schemes"].as_array().unwrap().iter().find(|v| v["kind"] == "symbol").unwrap().clone()
+}
+
+#[test]
+fn a_scheme_of_the_project_is_set_listed_and_taken_back() {
+    let mut s = session_with_items();
+    let cmd = s.plugins.command("set_numbering_scheme").unwrap();
+    assert!(crate::builtin::TYPED.contains(&"set_numbering_scheme") && cmd.ctx.is_some() && cmd.needs_project && cmd.effect == Effect::Change);
+    let shipped = symbol_scheme(&mut s);
+    assert_eq!(shipped["standard"], Value::Null);
+    run(&mut s, "set_item_number", json!({ "kind": "symbol", "key": "user:relay", "number": "1.10.10.10.2.10.1.A" })).unwrap();
+    let set = run(&mut s, "set_numbering_scheme", json!({ "kind": "symbol", "segments": [{ "key": " plant ", "name": "Plant", "step": 10 }, { "key": "points" }] })).unwrap();
+    let segments = json!([{ "key": "plant", "name": "Plant", "step": 10 }, { "key": "points", "name": "Connection points", "step": 1 }]);
+    assert_eq!(set, json!({ "kind": "symbol", "standard": "general", "segments": segments, "misfits": [{ "key": "user:relay", "number": "1.10.10.10.2.10.1.A" }] }));
+    let listed = symbol_scheme(&mut s);
+    assert_eq!((&listed["segments"], &listed["standard"]), (&segments, &json!("general")));
+    // The numbers follow it.
+    run(&mut s, "set_item_number", json!({ "kind": "symbol", "key": "user:lamp", "number": "10.2" })).unwrap();
+    assert!(run(&mut s, "set_item_number", json!({ "kind": "symbol", "key": "user:relay", "number": "10.3" })).unwrap_err().contains("names 3 connection points"));
+    assert!(run(&mut s, "set_item_number", json!({ "kind": "symbol", "key": "user:relay", "number": "1.10.10.10.2.10.1.A" })).unwrap_err().contains("has 2"));
+    let gone = run(&mut s, "set_numbering_scheme", json!({ "kind": "symbol", "remove": true })).unwrap();
+    assert_eq!((&gone["standard"], &gone["misfits"]), (&Value::Null, &json!([{ "key": "user:lamp", "number": "10.2" }])));
+    assert_eq!(symbol_scheme(&mut s), shipped);
+    assert!(s.project().unwrap().numbering_schemes.is_empty());
+}
+
+#[test]
+fn a_scheme_that_can_number_nothing_is_refused() {
+    let mut s = session_with_items();
+    let refused = |s: &mut Session, args: Value| run(s, "set_numbering_scheme", args).unwrap_err();
+    for segments in [json!([]), json!([{ "key": "a" }, { "key": "a" }]), json!([{ "key": "" }]), json!([{ "key": "a", "step": 0 }])] {
+        assert_eq!(refused(&mut s, json!({ "kind": "symbol", "segments": segments })), "A numbering scheme needs segments, each with a key of its own and a step of 1 or more");
+    }
+    assert!(refused(&mut s, json!({ "kind": "symbol", "segments": [{ "key": 5 }] })).starts_with("Segments of the scheme: "));
+    assert!(refused(&mut s, json!({ "kind": "part", "segments": [{ "key": "a" }] })).contains("not by part"));
+    assert_eq!(refused(&mut s, json!({ "kind": "symbol", "remove": true })), "The project has no numbering scheme of the kind symbol");
+    assert!(s.project().unwrap().numbering_schemes.is_empty());
+}
+
+#[test]
+fn a_scheme_of_a_standard_decides_and_is_not_edited_in_general() {
+    let mut s = session_with_items();
+    run(&mut s, "set_numbering_scheme", json!({ "kind": "symbol", "segments": [{ "key": "plant" }, { "key": "count" }] })).unwrap();
+    run(&mut s, "set_standards", json!({ "order": "acme" })).unwrap();
+    run(&mut s, "copy_library_item", json!({ "kind": "numbering_scheme", "key": "symbol", "standard": "acme" })).unwrap();
+    run(&mut s, "set_standards", json!({ "order": "" })).unwrap();
+    run(&mut s, "set_numbering_scheme", json!({ "kind": "symbol", "segments": [{ "key": "count" }] })).unwrap();
+    run(&mut s, "set_item_number", json!({ "kind": "symbol", "key": "user:relay", "number": "7" })).unwrap();
+    // The change of the list names the scheme, as a number of the project is read by it.
+    let ordered = run(&mut s, "set_standards", json!({ "order": "acme" })).unwrap();
+    assert_eq!(ordered["changed"], json!([{ "kind": "numbering_scheme", "key": "symbol", "from": "general", "to": "acme", "pages": [], "released": [], "report_blocks": [] }]));
+    assert_eq!(symbol_scheme(&mut s)["standard"], "acme");
+    run(&mut s, "set_item_number", json!({ "kind": "symbol", "key": "user:relay", "number": "7.1" })).unwrap();
+    assert!(run(&mut s, "set_item_number", json!({ "kind": "symbol", "key": "user:lamp", "number": "8" })).unwrap_err().contains("has 2"));
+    let refused = run(&mut s, "set_numbering_scheme", json!({ "kind": "symbol", "remove": true })).unwrap_err();
+    assert!(refused.starts_with("The numbering scheme of the kind symbol comes from the standard acme"), "{refused}");
 }
 
 #[test]

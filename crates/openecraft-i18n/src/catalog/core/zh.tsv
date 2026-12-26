@@ -1318,6 +1318,7 @@ Number of sheets	图纸张数
 Number of switch positions	开关挡位数
 Number of symbols	符号数
 Number of undo steps	撤销步数
+Numbering schemes of the library items	库条目的编号方案
 Numbers (1, 2, 3)	数字（1、2、3）
 OK, Not OK or Not applicable	OK、不合格或不适用
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	对象只能复制到原理图页、概览页或图形页；页 {} 不属于其中任何一种
@@ -2190,6 +2191,8 @@ The middle of the device would not be on the rail	设备的中心将不在导轨
 The middle of the furniture has to lie in the floor plan of {}	家具的中心必须位于 {} 的平面图内
 The middle of the task area has to lie in the floor plan of {}	任务区的中心必须位于 {} 的平面图内
 The next free id is already in use	下一个空闲 ID 已被占用
+The numbering scheme of the kind {} comes from standard {}, further down the list than {}	类型 {} 的编号方案来自标准 {}，在列表中位于 {} 之后
+The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	类型 {} 的编号方案来自标准 {}：要更改项目自己的，请将其从该标准中移除，或将该标准移出列表
 The operation journal cannot be written ({}): {}	无法写入操作日志（{}）：{}
 The operation journal stopped: its lines are not written	操作日志已停止：其中的行未写入
 The option needs a name	选项需要名称

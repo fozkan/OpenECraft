@@ -10,6 +10,7 @@ A copper bar needs at least one segment	Мідній шині потрібна �
 A mounting plane cannot be parallel to {}	Монтажна площина не може бути паралельна до {}
 A new formula {} needs its formula	Новій формулі {} потрібен вираз
 A new page type needs the built-in type it is based on: {}	Новому типу сторінки потрібен вбудований тип, на якому він ґрунтується: {}
+A numbering scheme needs segments, each with a key of its own and a step of 1 or more	Схемі нумерації потрібні сегменти, кожен зі своїм ключем і кроком не менше 1
 A page type key is lower case letters, digits and _: {}	Ключ типу сторінки складається з малих літер, цифр і _: {}
 A page type that connects automatically must be analysed	Тип сторінки з автоматичним з'єднанням має аналізуватися
 A pipe run keeps its corners: remove it and add it anew	Траса трубопроводу зберігає свої кути: видаліть її та додайте знову
@@ -471,6 +472,7 @@ Gives a building a lightning protection system or changes it: its class, the num
 Gives a page a type based on the built-in type of its kind; a graphic type is refused for a page with functions	Надає сторінці тип на основі вбудованого типу її виду; графічний тип для сторінки з функціями відхиляється
 Gives a part of the project the light distribution of its manufacturer from the text of an EULUMDAT (.ldt) or IES (.ies) file, or takes it away; the lighting calculation uses it for every luminaire with this part	Задає виробу проєкту світлорозподіл його виробника з тексту файлу EULUMDAT (.ldt) або IES (.ies) або забирає його; розрахунок освітлення використовує його для кожного світильника з цим виробом
 Gives a window in a wall or a roof window – or every window of a room – a blind for the daylight at a moment, or changes the one it has: a fabric with the share of the light it lets through and the share that is openings, or slats with their width, distance, tilt and reflectance, and how far it is lowered. A new blind is all the way down. The part of a window its blind covers lets the sun and the sky through only as the blind does and scatters the rest of what the blind passes into the room; the daylight factor is calculated without blinds	Задає вікну в стіні або вікну в даху – або кожному вікну приміщення – сонцезахист для денного світла в момент часу або змінює наявний: тканину з часткою світла, яку вона пропускає, і часткою, що є отворами, або ламелі з їхньою шириною, відстанню, нахилом і коефіцієнтом відбиття, і наскільки він опущений. Новий сонцезахист повністю опущений. Частина вікна, яку закриває його сонцезахист, пропускає сонце та небо лише так, як це робить сонцезахист, і розсіює в приміщення решту того, що пропускає сонцезахист; коефіцієнт денного світла розраховується без сонцезахисту
+Gives the item numbers of the project's symbols or function definitions a numbering scheme of the project, a library item, in place of the shipped one; with remove the shipped scheme applies again. Changes no number: answers with the items whose number does not fit the scheme	Задає номерам символів або визначень функцій проєкту схему нумерації проєкту, елемент бібліотеки, замість постаченої; з remove знову діє постачена. Номерів не змінює: у відповіді наведено елементи, номер яких не відповідає схемі
 Gives the plot a year of weather for the daylight of the rooms over a year (calculate_daylight_year): the text of a weather file (EPW) with the radiation of the sun and of the sky in each of the 8760 hours of a year, or, where no file of the place is at hand, a year made up of clear, partly cloudy and overcast days at a latitude and a longitude, which is no weather of any place. The illuminance that half of the daylight hours of the year reach becomes that of the plot (set_daylight). Gives the daylight of the plot with the place of the year, its hours of sunshine and what it sends a plane on the ground	Задає ділянці рік погоди для денного світла приміщень протягом року (calculate_daylight_year): текст файлу погоди (EPW) з випромінюванням сонця та неба в кожну з 8760 годин року або, коли файлу місця немає під рукою, рік із ясних, частково хмарних і похмурих днів на заданій широті та довготі, який не є погодою жодного місця. Освітленість, яку досягає половина світлових годин року, стає освітленістю ділянки (set_daylight). Виводить денне світло ділянки з місцем року, її годинами сонячного сяйва та тим, що воно посилає на поверхню на землі
 Greatest distance of the conductor holders, mm (default 1000)	Найбільша відстань між тримачами провідника, мм (типово 1000)
 Greatest distance of the roof hooks along a rail (freestanding: of the posts along a table) in mm	Найбільша відстань між покрівельними гаками вздовж рейки (наземне поле: між стійками вздовж стола) в мм
@@ -578,7 +580,7 @@ Key figures of the project and a list of its device tags	Ключові пока
 Key figures of the project: pages, symbols, wires, devices, parts, cables and check results	Ключові показники проєкту: сторінки, символи, проводи, пристрої, вироби, кабелі та результати перевірок
 Key of a project symbol (list_symbols)	Ключ символу проєкту (list_symbols)
 Key of the built-in type whose pages may take it (list_page_types)	Ключ вбудованого типу, сторінки якого можуть його прийняти (list_page_types)
-Key of the item: its name; project for the plot style table; the key of a symbol; the name of the report for its form, <report>/<scheme> for a report scheme	Ключ елемента: його назва; project для таблиці стилів друку; ключ символу; назва звіту для його форми, <report>/<scheme> для схеми звіту
+Key of the item: its name; project for the plot style table; the key of a symbol; the name of the report for its form, <report>/<scheme> for a report scheme, the kind it numbers for a numbering scheme	Ключ елемента: його назва; project для таблиці стилів друку; ключ символу; назва звіту для його форми, <report>/<scheme> для схеми звіту, нумерований вид для схеми нумерації
 Key of the routed item: the cable tag, hose:from|to of a tube, from|to of a wire	Ключ прокладеного елемента: позначення кабелю, hose:від|до для трубки, від|до для проводу
 Key of the type	Ключ типу
 Key of the type (list_page_types)	Ключ типу (list_page_types)
@@ -668,7 +670,7 @@ Lists the library items of the project with kind, key, ID and content hash; the 
 Lists the lines of the project texts without a translation, for each target language, with the places they are used	Виводить рядки текстів проєкту без перекладу для кожної цільової мови з місцями, де вони трапляються
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	Перелічує монтажні площини шаф з їхніми поверхнями, листами та стійками
 Lists the mounting points of the rails of an enclosure and the handles of its devices, with their places on the face, and the pair each device is mounted by	Показує точки монтажу рейок шафи та точки захоплення її пристроїв з їхнім місцем на поверхні, а також пару, якою змонтовано кожен пристрій
-Lists the numbering schemes of the library items: kind, segments and the levels of the tree	Перелічує схеми нумерації елементів бібліотеки: вид, сегменти й рівні дерева
+Lists the numbering schemes of the library items: kind, segments, the levels of the tree and the standard of the open project the scheme comes from (general: the project's own, null: shipped)	Перелічує схеми нумерації елементів бібліотеки: вид, сегменти, рівні дерева й стандарт відкритого проєкту, з якого походить схема (general: власна схема проєкту, null: постачена)
 Lists the page templates (built-in and the project's own)	Перелічує шаблони сторінок (вбудовані та власні шаблони проєкту)
 Lists the page types: the built-in ones and those of the project, with their flags	Виводить типи сторінок: вбудовані та типи проєкту, з їхніми ознаками
 Lists the pages of the project	Перелічує сторінки проєкту
@@ -1242,6 +1244,7 @@ Seconds for the whole way (default: 1)	Секунд на весь шлях (за
 Segment name or id	Назва або ідентифікатор ділянки
 Segment path, e.g. Plant/Area 1	Шлях сегмента, напр. Plant/Area 1
 Segments not to use, comma separated	Ділянки, яких слід уникати, через кому
+Segments of the scheme: {}	Сегменти схеми: {}
 Selective up to this short-circuit current in kA (0: not given)	Селективний до цього струму короткого замикання в kA (0: не задано)
 Selectivity and back-up protection of device pairs from the manufacturers' tables, by part number; adds, replaces or removes an entry	Селективність і резервний захист пар пристроїв із таблиць виробників за номером виробу; додає, замінює або вилучає запис
 Sends symbols, texts, pictures and shapes to the back of the others of their kind	Переміщує символи, тексти, зображення та фігури на задній план відносно інших того ж виду
@@ -1495,6 +1498,7 @@ The program as Structured Text	Програма у вигляді структу
 The project has no check scheme {}, and it cannot be read as a file: {}	У проєкті немає схеми перевірки {}, і її не можна прочитати як файл: {}
 The project has no letter codes: choose a scheme or set the codes of the classes	Проєкт не має літерних кодів: виберіть систему або задайте коди класів
 The project has no library item {} of the kind {}	У проєкті немає елемента бібліотеки {} виду {}
+The project has no numbering scheme of the kind {}	У проєкті немає схеми нумерації виду {}
 The project of the merge base, as the JSON of a project file (none: nothing was shared)	Проєкт бази злиття у вигляді JSON файлу проєкту (немає: нічого спільного не було)
 The project of the other side, as the JSON of a project file	Проєкт іншої сторони у вигляді JSON файлу проєкту
 The reference drawing {} has no layer {}	В опорного креслення {} немає шару {}
@@ -1505,6 +1509,7 @@ The report definition {} is used by {}: after this change no standard of the pro
 The report scheme {} is used by {}: after this change no standard of the project would have it	Схему звіту {} використовують {}: після цієї зміни її не матиме жоден стандарт проєкту
 The rotation must be 0, 90, 180 or 270	Поворот має бути 0, 90, 180 або 270
 The scheme names columns the report does not have: {}	Схема називає стовпці, яких немає у звіті: {}
+The segments in their order: objects with a key (a segment points is compared with the connection points of the item), a name shown for it (default: that of the shipped segment of the key) and the step of new numbers (default 1)	Сегменти за порядком: об'єкти з ключем key (сегмент points порівнюється з точками підключення елемента), показуваною назвою name (типово назва постаченого сегмента з цим ключем) і кроком step нових номерів (типово 1)
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	Частка денного світла, яку забруднення залишає на склі вікон, понад 0 до 1 (типово 0,9)
 The share of the wire's length must be from 0 to 1	Частка довжини проводу має бути від 0 до 1
 The standard to copy it from (default: the one it resolves from)	Стандарт, з якого копіювати (типово: той, з якого він знаходиться)

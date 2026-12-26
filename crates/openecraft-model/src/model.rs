@@ -34,6 +34,7 @@ pub mod page_templates;
 pub mod page_list;
 pub mod page_types;
 pub mod records;
+pub mod numbering_schemes;
 pub mod scripts;
 pub mod graphics;
 pub mod potentials;
@@ -166,8 +167,8 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// holder by its id in the store form (`{"id": 17}`, roadmap 2.2b PR 5c: symbols, wires, connection
 /// and cable definitions, the layout, harnesses, side tables). The builds before would read the ids
 /// as no tag, so they refuse the file; every project is written in it. They would also drop the
-/// routing rules ([`panel::Layout::route_rules`]) and the crossings of the doors
-/// ([`panel::Enclosure::door_crossings`]) on a save.
+/// routing rules ([`panel::Layout::route_rules`]), the crossings of the doors
+/// ([`panel::Enclosure::door_crossings`]) and the numbering schemes ([`Project::numbering_schemes`]) on a save.
 /// 2026.12.24 writes the points of routes laid by hand as steps of the routing rules (roadmap 2.27): the builds
 /// before would refuse the steps or drop them. Opening an older file converts its points
 /// ([`Project::upgrade_route_points`]). It also names the representation type of a macro box placed from a further
@@ -306,6 +307,10 @@ pub struct Project {
     /// The stored scripts of the project (roadmap 2.44), each a command `script_<name>`.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub scripts: Vec<scripts::Script>,
+    /// The numbering schemes of the project (roadmap 3.7), by the kind they number; a kind without one takes the
+    /// shipped scheme (`openecraft_core::item_numbers::schemes`).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub numbering_schemes: Vec<numbering_schemes::ItemScheme>,
     /// The kinds of the records of plugins (roadmap 2.47), by their key `<plugin>.<name>`.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub record_kinds: BTreeMap<String, records::RecordKind>,
@@ -428,7 +433,7 @@ impl Project {
     /// A copy without its pages, for the queries of the analysis that hold the pages apart.
     /// Lists every field, so a new one is a compile error here until it is copied.
     pub fn without_pages(&self) -> Project {
-        let Project { format, info, pages: _, sections, parts, import_sources, foreign_keys, devices, layout, cables, wire_numbering, device_tags, numbering, potentials, wire_defaults, connection_classes, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, page_types, scripts, record_kinds, records, layers, line_types, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, revision_marking, protection, integration, clients, names, stored_names: _, library_ids, standards, property_rows, simulation, next_id, client, id_floor, symbol_cache, function_places, extra } = self;
+        let Project { format, info, pages: _, sections, parts, import_sources, foreign_keys, devices, layout, cables, wire_numbering, device_tags, numbering, potentials, wire_defaults, connection_classes, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, page_types, scripts, numbering_schemes, record_kinds, records, layers, line_types, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, revision_marking, protection, integration, clients, names, stored_names: _, library_ids, standards, property_rows, simulation, next_id, client, id_floor, symbol_cache, function_places, extra } = self;
         Project {
             format: *format,
             info: info.clone(),
@@ -470,6 +475,7 @@ impl Project {
             page_templates: page_templates.clone(),
             page_types: page_types.clone(),
             scripts: scripts.clone(),
+            numbering_schemes: numbering_schemes.clone(),
             record_kinds: record_kinds.clone(),
             records: records.clone(),
             layers: layers.clone(),
@@ -552,6 +558,7 @@ impl Default for Project {
             page_templates: Vec::new(),
             page_types: Vec::new(),
             scripts: Vec::new(),
+            numbering_schemes: Vec::new(),
             record_kinds: Default::default(),
             records: Default::default(),
             layers: Vec::new(),

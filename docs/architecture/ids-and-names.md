@@ -227,6 +227,13 @@ the entries), the macros by their category paths.
 - **Command line and MCP:** `list_numbering_schemes` and `library_items` of the plugin `numbering`, which need no open
   project; the prefix of `library_items` is compared as text at a dot, so a printed part number or the start of one
   finds the part, and a symbol record names its set. `list_macros` gives the numbers of a macro library file.
+- **Schemes of the project (library kind `numbering_scheme`):** the project or a standard of it can have a scheme of
+  its own for the numbers its symbols or function definitions keep (`Project::numbering_schemes`,
+  `model::numbering_schemes::ItemScheme`: the kind, which is its key, and the segments with key, name and step).
+  `item_numbers::schemes` gives the scheme that applies to each kind: the one found through the standards, else the
+  shipped one. `set_item_number`, the check `item_numbers` and the Insert center read the numbers by it; the segment
+  `points` is compared with the connection points. The numbers of the shipped items stay those of the shipped schemes,
+  as do the kinds whose numbers are derived.
 - **Search:** the Insert center finds an entry by its texts, the titles of the nodes it lies in (and a symbol by the title
   of its symbol category) and, word by word, by its number: a word with a dot is the start of the number in whole
   segments (`1.10`, any case) or a pattern with `*` / `?`, so `1.10.20 nc` finds the NC contacts; a digit alone would

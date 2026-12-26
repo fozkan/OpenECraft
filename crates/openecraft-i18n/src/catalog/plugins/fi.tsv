@@ -26,6 +26,7 @@ A new formula {} needs its formula	Uusi kaava {} tarvitsee kaavalausekkeen
 A new page type needs the built-in type it is based on: {}	Uusi sivutyyppi tarvitsee sisäänrakennetun tyypin, johon se perustuu: {}
 A new segment needs its start and end node	Uusi osuus tarvitsee alku- ja loppusolmun
 A new view needs its direction (dir)	Uusi näkymä tarvitsee suuntansa (dir)
+A numbering scheme needs segments, each with a key of its own and a step of 1 or more	Numerointikaavio tarvitsee segmenttejä, joilla kullakin on oma avain ja askel vähintään 1
 A numbering scheme of the revision index needs a name	Revisioindeksin numerointikaava tarvitsee nimen
 A page type key is lower case letters, digits and _: {}	Sivutyypin avaimessa on pieniä kirjaimia, numeroita ja _: {}
 A page type that connects automatically must be analysed	Automaattisesti yhdistävä sivutyyppi on analysoitava
@@ -748,6 +749,7 @@ Gives an object the ID another system knows it by (foreign key); a key of that s
 Gives every placement (macro box) of a macro in the project the macro's new content, keeping device tags and placeholder values, and lists the pages touched	Päivittää projektin jokaiselle makron sijoitukselle (makrolaatikolle) makron uuden sisällön säilyttäen laitetunnukset ja paikkamerkkien arvot sekä luettelee muutetut sivut
 Gives symbols of the same kind the places and settings of all texts of one symbol, as Apply to selection in text mode does	Antaa saman lajin symboleille yhden symbolin kaikkien tekstien paikat ja asetukset, kuten Käytä valintaan tekstitilassa
 Gives the coordinates of a point: from x and z of the plant its easting, northing and height, or from easting and northing its place in the plant; and whether it lies on the plot	Antaa pisteen koordinaatit: laitoksen x- ja z-arvoista sen itä- ja pohjoiskoordinaatin sekä korkeuden, tai itä- ja pohjoiskoordinaatista sen sijainnin laitoksessa; sekä tiedon, sijaitseeko se tontilla
+Gives the item numbers of the project's symbols or function definitions a numbering scheme of the project, a library item, in place of the shipped one; with remove the shipped scheme applies again. Changes no number: answers with the items whose number does not fit the scheme	Antaa projektin symbolien tai toimintomäärittelyjen nimikenumeroille projektin numerointikaavion, kirjaston nimikkeen, toimitetun sijaan; valinnalla remove toimitettu kaavio on taas voimassa. Ei muuta yhtään numeroa: vastaus kertoo nimikkeet, joiden numero ei sovi kaavioon
 Gives the plot a year of weather for the daylight of the rooms over a year (calculate_daylight_year): the text of a weather file (EPW) with the radiation of the sun and of the sky in each of the 8760 hours of a year, or, where no file of the place is at hand, a year made up of clear, partly cloudy and overcast days at a latitude and a longitude, which is no weather of any place. The illuminance that half of the daylight hours of the year reach becomes that of the plot (set_daylight). Gives the daylight of the plot with the place of the year, its hours of sunshine and what it sends a plane on the ground	Antaa tontille säävuoden tilojen päivänvaloa varten vuoden aikana (calculate_daylight_year): säätiedoston (EPW) teksti, jossa auringon ja taivaan säteily vuoden jokaisena 8760 tuntina, tai, kun paikan tiedostoa ei ole saatavilla, kirkkaista, puolipilvisistä ja pilvisistä päivistä koottu vuosi tietyllä leveys- ja pituusasteella, joka ei ole minkään paikan säätä. Valaistusvoimakkuudesta, jonka vuoden päivänvalotuntien puolikas saavuttaa, tulee tontin valaistusvoimakkuus (set_daylight). Antaa tontin päivänvalon paikan vuoden mukaan, sen aurinkotunnit ja sen, mitä se lähettää maassa olevalle tasolle
 Gives the wires behind protective devices that are too thin for the device the smallest cross-section that carries its rated current (IEC 60204-1); wires of cables keep their cable	Antaa suojalaitteiden takana oleville liian ohuille johtimille pienimmän poikkipinta-alan, joka kestää suojalaitteen nimellisvirran (IEC 60204-1); kaapelien johtimet säilyttävät kaapelinsa
 Going of a step in mm	Askelman etenemä millimetreinä
@@ -937,7 +939,7 @@ Key figures of the project: pages, symbols, wires, devices, parts, cables and ch
 Key of a project symbol (list_symbols)	Projektisymbolin avain (list_symbols)
 Key of the built-in type whose pages may take it (list_page_types)	Sen sisäänrakennetun tyypin avain, jonka sivut voivat ottaa sen (list_page_types)
 Key of the connection as list_connections gives it; without it the core is freed	Yhteyden avain komennon list_connections mukaisesti; ilman tätä johdin vapautetaan
-Key of the item: its name; project for the plot style table; the key of a symbol; the name of the report for its form, <report>/<scheme> for a report scheme	Kohteen avain: sen nimi; piirtotyylitaulukolle project; symbolin avain; raportin nimi sen lomakkeelle, <report>/<scheme> raporttimallille
+Key of the item: its name; project for the plot style table; the key of a symbol; the name of the report for its form, <report>/<scheme> for a report scheme, the kind it numbers for a numbering scheme	Kohteen avain: sen nimi; piirtotyylitaulukolle project; symbolin avain; raportin nimi sen lomakkeelle, <report>/<scheme> raporttimallille, numeroitava laji numerointikaaviolle
 Key of the routed item: the cable tag, hose:from|to of a tube, from|to of a wire	Reititetyn kohteen avain: kaapelin tunnus, putken hose:mistä|mihin, johdon mistä|mihin
 Key of the segment definition to make it from	Sen segmenttimäärityksen avain, josta se luodaan
 Key of the symbol or function definition	Symbolin tai toimintomäärittelyn avain
@@ -1088,7 +1090,7 @@ Lists the lines of the project and system dictionaries that match a typed text, 
 Lists the lines of the project texts without a translation, for each target language, with the places they are used	Luettelee projektin tekstien rivit, joilla ei ole käännöstä, kullekin kohdekielelle käyttöpaikkoineen
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	Luettelee kaappien asennustasot pintoineen, levyineen ja välitappeineen
 Lists the mounting points of the rails of an enclosure and the handles of its devices, with their places on the face, and the pair each device is mounted by	Luettelee kotelon kiskojen asennuspisteet ja laitteiden tartuntapisteet paikkoineen pinnalla sekä parin, jolla kukin laite on asennettu
-Lists the numbering schemes of the library items: kind, segments and the levels of the tree	Luettelee kirjaston nimikkeiden numerointikaaviot: laji, segmentit ja puun tasot
+Lists the numbering schemes of the library items: kind, segments, the levels of the tree and the standard of the open project the scheme comes from (general: the project's own, null: shipped)	Luettelee kirjaston nimikkeiden numerointikaaviot: laji, segmentit, puun tasot ja avoimen projektin standardi, josta kaavio tulee (general: projektin oma, null: toimitettu)
 Lists the page sections in tree order; the page names start with the section number	Luettelee sivuosioita puujärjestyksessä; sivujen nimet alkavat osion numerolla
 Lists the page templates (built-in and the project's own)	Luettelee sivumallit (sisäiset ja projektin omat)
 Lists the page types: the built-in ones and those of the project, with their flags	Luettelee sivutyypit: sisäänrakennetut ja projektin omat lippuineen
@@ -2024,6 +2026,7 @@ Segment name or id	Osuuden nimi tai ID
 Segment path, e.g. Plant/Area 1	Segmentin polku, esim. Plant/Area 1
 Segment path: the parent of a segment (empty: top level), the segment of any other object	Segmenttipolku: segmentin ylätaso (tyhjä: ylin taso), minkä tahansa muun objektin segmentti
 Segments not to use, comma separated	Käyttämättä jätettävät osuudet pilkuilla erotettuina
+Segments of the scheme: {}	Kaavion segmentit: {}
 Selective up to this short-circuit current in kA (0: not given)	Selektiivinen tähän oikosulkuvirtaan asti kA (0: ei annettu)
 Selectivity and back-up protection of device pairs from the manufacturers' tables, by part number; adds, replaces or removes an entry	Laiteparien selektiivisyys ja varasuojaus valmistajien taulukoista osanumeron mukaan; lisää, korvaa tai poistaa merkinnän
 Sends symbols, texts, pictures and shapes to the back of the others of their kind	Vie symbolit, tekstit, kuvat ja muodot muiden samanlaisten taakse
@@ -2410,6 +2413,7 @@ The project has no country: set it with {}	Projektilla ei ole maata: aseta se ko
 The project has no letter codes: choose a scheme or set the codes of the classes	Projektilla ei ole kirjaintunnuksia: valitse skeema tai aseta luokkien tunnukset
 The project has no library item {} of the kind {}	Projektissa ei ole kirjastokohdetta {} lajia {}
 The project has no master library to follow: set it first (set_library_master)	Projektilla ei ole seurattavaa pääkirjastoa: aseta se ensin (set_library_master)
+The project has no numbering scheme of the kind {}	Projektilla ei ole lajin {} numerointikaaviota
 The project has no unresolved EPLAN symbols: give the symbols to read, or refresh to read its definitions again	Projektissa ei ole ratkaisemattomia EPLAN-symboleita: anna luettavat symbolit tai käytä refresh-asetusta määritysten lukemiseksi uudelleen
 The project of the merge base, as the JSON of a project file (none: nothing was shared)	Yhdistämiskannan projekti projektitiedoston JSON-muodossa (ei mitään: mitään ei jaettu)
 The project of the other side, as the JSON of a project file	Toisen puolen projekti projektitiedoston JSON-muodossa
@@ -2429,6 +2433,7 @@ The rows are numbered rungs of a ladder diagram, one ladder per column (NFPA 79)
 The rung numbers start with the page name (page 20: 2001)	Askelmanumerot alkavat sivun nimellä (sivu 20: 2001)
 The scheme as JSON: name, system, key and id (each column and convert), fields (each field description or part, column and convert), missing (leave, mark or delete); convert is an expression of the format language over value, the text of the column, e.g. upper(trim(value))	Kaavio JSON-muodossa: name, system, key ja id (kukin column ja convert), fields (kukin field description tai part, column ja convert), missing (leave, mark tai delete); convert on muotokielen lauseke arvosta value, sarakkeen tekstistä, esim. upper(trim(value))
 The scheme names columns the report does not have: {}	Malli nimeää sarakkeita, joita raportissa ei ole: {}
+The segments in their order: objects with a key (a segment points is compared with the connection points of the item), a name shown for it (default: that of the shipped segment of the key) and the step of new numbers (default 1)	Segmentit järjestyksessä: oliot, joilla on avain key (segmenttiä points verrataan nimikkeen liitäntäpisteisiin), näytettävä nimi name (oletus: saman avaimen toimitetun segmentin nimi) ja uusien numeroiden askel step (oletus 1)
 The settings of the PLC (list_plc_backends), e.g. its AMS Net ID	PLC:n asetukset (list_plc_backends), esim. sen AMS Net ID
 The shape has no size	Muodolla ei ole kokoa
 The shape would leave the page	Muoto ulottuisi sivun ulkopuolelle

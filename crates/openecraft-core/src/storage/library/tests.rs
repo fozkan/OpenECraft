@@ -97,6 +97,7 @@ fn with_every_kind() -> Project {
     with_index_schemes(&mut prj);
     with_segment_definitions(&mut prj);
     prj.scripts.push(stored_script());
+    prj.numbering_schemes.push(numbering_scheme());
     prj.normalize();
     prj.sync_library_ids(&Project::default());
     prj
@@ -191,6 +192,12 @@ fn with_index_schemes(prj: &mut Project) {
 fn stored_script() -> crate::model::scripts::Script {
     use crate::model::scripts::{Script, Step};
     Script { name: "tidy".into(), help: "Tidies".into(), steps: vec![Step { command: "sort_pages".into(), ..Default::default() }], ..Default::default() }
+}
+
+/// The kind of folder layout 28 (roadmap 3.7).
+fn numbering_scheme() -> crate::model::numbering_schemes::ItemScheme {
+    use crate::model::numbering_schemes::{ItemScheme, Segment};
+    ItemScheme { kind: "symbol".into(), segments: vec![Segment { key: "plant".into(), name: "Plant".into(), step: 10 }, Segment { key: "symbol".into(), ..Segment::default() }] }
 }
 
 /// Gives `prj` two segment definitions, the kind of folder layout 24 (roadmap 2.28), one nesting the other.
@@ -1011,6 +1018,7 @@ fn the_files_of_layout_19_hold_the_import_schemes_and_export_profiles_in_the_int
     without.library_ids.remove("revision_index_scheme");
     without.library_ids.remove("segment_definition");
     without.library_ids.remove("script");
+    without.library_ids.remove("numbering_scheme");
     assert!(read == without);
     // The next save moves them into files of their own, with the IDs derived from their names.
     let mut new = storage::split(&read).unwrap();
@@ -1132,6 +1140,7 @@ fn the_files_of_layout_10_hold_the_labeling_schemes_in_the_marking_settings() {
     without.library_ids.remove("revision_index_scheme");
     without.library_ids.remove("segment_definition");
     without.library_ids.remove("script");
+    without.library_ids.remove("numbering_scheme");
     assert!(read == without);
     let mut new = storage::split(&read).unwrap();
     extract(&mut new).unwrap();
@@ -1743,6 +1752,28 @@ fn a_stored_script_is_a_file_of_its_own_that_leaves_the_index() {
     restore(&mut back, &library_of(&files)).unwrap();
     let read = storage::join(&back).unwrap().0;
     assert_eq!((&read.scripts, &read.library_ids["script"]), (&prj.scripts, &prj.library_ids["script"]));
+}
+
+#[test]
+fn a_numbering_scheme_is_a_file_of_its_own_that_leaves_the_index() {
+    let prj = with_every_kind();
+    let mut files = storage::split(&prj).unwrap();
+    extract(&mut files).unwrap();
+    let envelope: Envelope = serde_json::from_slice(&files[&item_path("numbering_scheme", "symbol")]).unwrap();
+    assert_eq!((envelope.kind.as_str(), envelope.key.as_str()), ("numbering_scheme", "symbol"));
+    assert!(!String::from_utf8_lossy(&files[INDEX]).contains("\"Plant\""));
+    let mut back: Files = files.iter().filter(|(p, _)| !is_file(p)).map(|(p, c)| (p.clone(), c.clone())).collect();
+    restore(&mut back, &library_of(&files)).unwrap();
+    let read = storage::join(&back).unwrap().0;
+    assert_eq!((&read.numbering_schemes, &read.library_ids["numbering_scheme"]), (&prj.numbering_schemes, &prj.library_ids["numbering_scheme"]));
+}
+
+/// A project without a scheme names the kind nowhere in its files.
+#[test]
+fn a_project_without_a_numbering_scheme_writes_none() {
+    let mut files = storage::split(&crate::sample::demo_project()).unwrap();
+    extract(&mut files).unwrap();
+    assert!(files.iter().all(|(path, content)| !path.contains("numbering_scheme") && !String::from_utf8_lossy(content).contains("numbering_schemes")));
 }
 
 #[test]

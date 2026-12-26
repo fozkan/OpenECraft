@@ -11,7 +11,7 @@ use super::{add_ctx_commands, info, CtxSpec};
 use openecraft_core::model::released::Refusal;
 use openecraft_core::model::standards::{scheme_key, Library, Standards, GENERAL, GENERAL_ONLY, HELD, KINDS, SHIPPED};
 use openecraft_core::block_format::tables;
-use openecraft_core::{forms, frame, marking};
+use openecraft_core::{forms, frame, item_numbers, marking};
 use openecraft_core::model::{Page, PageKind, Project, ReportId};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
@@ -31,7 +31,7 @@ impl Plugin for StandardsPlugin {
 }
 
 const KIND: &str = tr_const!("Kind of library item a standard can hold, as can_hold of list_standards names it: e.g. plot_frame, title_block or symbol");
-const KEY: &str = tr_const!("Key of the item: its name; project for the plot style table; the key of a symbol; the name of the report for its form, <report>/<scheme> for a report scheme");
+const KEY: &str = tr_const!("Key of the item: its name; project for the plot style table; the key of a symbol; the name of the report for its form, <report>/<scheme> for a report scheme, the kind it numbers for a numbering scheme");
 
 pub static CTX_COMMANDS: &[CtxSpec] = &[
     CtxSpec {
@@ -234,7 +234,8 @@ fn drawn(prj: &Project) -> Vec<Vec<Drawn>> {
 struct Before {
     /// Of each page, then of each report block ([`drawn`]).
     users: Vec<Vec<Drawn>>,
-    /// Of the project as a whole: the global replacement tables its formats name and the labeling scheme chosen.
+    /// Of the project as a whole: the global replacement tables its formats name, the labeling scheme chosen and the
+    /// numbering schemes of the kinds whose items keep a number.
     project: Vec<Drawn>,
 }
 
@@ -242,7 +243,9 @@ impl Before {
     fn of(prj: &Project) -> Before {
         let tables = tables::used_global(prj).into_iter().map(|t| whole(prj, "table", t));
         let labeling = marking::scheme(prj, None).map(|s| whole(prj, "labeling_scheme", s.name));
-        Before { users: drawn(prj), project: tables.chain(labeling).collect() }
+        let stored = item_numbers::stored(prj);
+        let numbered = item_numbers::STORED.iter().filter(|k| stored.iter().any(|i| i.kind == **k)).map(|k| whole(prj, "numbering_scheme", k.to_string()));
+        Before { users: drawn(prj), project: tables.chain(labeling).chain(numbered).collect() }
     }
 }
 
@@ -251,6 +254,8 @@ fn whole(prj: &Project, kind: &'static str, key: String) -> Drawn {
     let standard = prj.resolve(kind, &key).map(|r| r.standard.to_string());
     let (missing, item) = match kind {
         "table" => (!tables::exists(prj, &key), serde_json::to_value(prj.library_table(&key))),
+        // Without one in the standards the shipped scheme applies.
+        "numbering_scheme" => (false, serde_json::to_value(item_numbers::applying(prj, &key))),
         _ => {
             let scheme = marking::scheme(prj, Some(&key));
             (scheme.is_none(), serde_json::to_value(scheme))

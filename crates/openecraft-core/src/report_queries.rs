@@ -84,11 +84,12 @@ fn rest(prj: &Project) -> Project {
     r.sections.clear();
     r.page_types.clear();
     r.scripts.clear();
+    r.numbering_schemes.clear();
     r.info = Default::default();
     // The frames give the columns of a cross reference (`frame::reference`).
     r.forms = crate::model::forms::Forms { frames: std::mem::take(&mut r.forms.frames), default_frame: std::mem::take(&mut r.forms.default_frame), ..Default::default() };
     // The standards hold items of the forms left out here too.
-    r.standards.forget(&["title_block", "report_form", "report_scheme", "report_definition"]);
+    r.standards.forget(&["title_block", "report_form", "report_scheme", "report_definition", "numbering_scheme"]);
     r.report_blocks.clear();
     r.revisions.clear();
     r.review = Default::default();

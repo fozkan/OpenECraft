@@ -1,5 +1,6 @@
 use super::*;
 use openecraft_core::model::frame::PlotFrame;
+use openecraft_core::model::numbering_schemes::{ItemScheme, Segment};
 use openecraft_core::sample::demo_project;
 
 fn plugins() -> Plugins {
@@ -242,6 +243,35 @@ fn a_pin_no_standard_can_serve_is_listed_with_its_standard() {
     assert_eq!((gone.standard.as_deref(), gone.pin.as_deref()), (None, Some("acme")));
     assert_eq!(standard_text(&gone), "none (pinned to acme)");
     assert_eq!(standard_text(&only), "works (pinned to acme, which does not have it)");
+}
+
+#[test]
+fn a_numbering_scheme_is_listed_like_every_held_kind() {
+    let scheme = |name: &str| ItemScheme { kind: "symbol".into(), segments: vec![Segment { key: "group".into(), name: name.into(), step: 1 }] };
+    let mut prj = project();
+    prj.numbering_schemes.push(scheme("House"));
+    prj.standards.libraries.entry("acme".into()).or_default().numbering_scheme.push(scheme("Acme"));
+    let mut p = Pane::new(Session::new(prj, None));
+    let listing = Listing::of(&p.s.prj);
+    assert!(listing.kinds.iter().any(|k| k.kind == "numbering_scheme"), "the kind can have a list of its own");
+    assert_eq!(listing.standards["acme"].items["numbering_scheme"], 1);
+    let row = item(&p.s, "numbering_scheme", "symbol");
+    assert_eq!((row.standard.as_deref(), row.found_in), (Some("acme"), names(&["acme", GENERAL])));
+    p.st.filter = "numbering".into();
+    p.at("numbering_scheme");
+    one_step(&mut p.s, &Step::Pin { kind: "numbering_scheme".into(), key: "symbol".into(), standard: Some(GENERAL.into()) });
+    assert_eq!(item(&p.s, "numbering_scheme", "symbol").standard.as_deref(), Some(GENERAL));
+}
+
+#[test]
+fn the_field_for_a_new_standard_takes_one_name() {
+    let mut p = Pane::new(session());
+    p.st.name = "din,nfpa".into();
+    p.click("dinnfpa");
+    let enter = |pressed| egui::Event::Key { key: egui::Key::Enter, physical_key: None, pressed, repeat: false, modifiers: Default::default() };
+    p.frame(vec![enter(true)], "");
+    p.frame(vec![enter(false)], "");
+    assert_eq!(p.s.prj.standards.order, names(&["acme", "works", "dinnfpa"]));
 }
 
 #[test]

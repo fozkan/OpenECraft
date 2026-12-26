@@ -79,6 +79,7 @@ pub enum Section {
     PageTemplates,
     PageTypes,
     Scripts,
+    NumberingSchemes,
     Records,
     Layers,
     Workflow,
@@ -86,7 +87,7 @@ pub enum Section {
 }
 
 impl Section {
-    const ALL: [Section; 21] = [
+    const ALL: [Section; 22] = [
         Section::Info,
         Section::WireNumbering,
         Section::Wires,
@@ -104,6 +105,7 @@ impl Section {
         Section::PageTemplates,
         Section::PageTypes,
         Section::Scripts,
+        Section::NumberingSchemes,
         Section::Records,
         Section::Layers,
         Section::Workflow,
@@ -129,6 +131,7 @@ impl Section {
             Section::PageTemplates => tr("Page templates"),
             Section::PageTypes => tr("Page types"),
             Section::Scripts => tr("Stored scripts"),
+            Section::NumberingSchemes => tr("Numbering schemes of the library items"),
             Section::Records => tr("Records of plugins"),
             Section::Layers => tr("Layers"),
             Section::Workflow => tr("Approvers"),
@@ -156,6 +159,7 @@ impl Section {
             Section::PageTemplates => a.page_templates == b.page_templates,
             Section::PageTypes => a.page_types == b.page_types,
             Section::Scripts => a.scripts == b.scripts,
+            Section::NumberingSchemes => a.numbering_schemes == b.numbering_schemes,
             Section::Records => a.record_kinds == b.record_kinds && a.records == b.records,
             Section::Layers => a.layers == b.layers && a.line_types == b.line_types && a.default_layers == b.default_layers,
             Section::Workflow => a.workflow == b.workflow,
@@ -262,6 +266,7 @@ impl Section {
             Section::PageTemplates => to.page_templates = from.page_templates.clone(),
             Section::PageTypes => to.page_types = from.page_types.clone(),
             Section::Scripts => to.scripts = from.scripts.clone(),
+            Section::NumberingSchemes => to.numbering_schemes = from.numbering_schemes.clone(),
             Section::Records => {
                 to.record_kinds = from.record_kinds.clone();
                 // `from` may be another project, whose ids name other objects here.

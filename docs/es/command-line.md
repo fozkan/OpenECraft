@@ -269,10 +269,14 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   no se ajusta al esquema de su tipo, que tiene otro elemento del tipo (o, para una
   definición de función, uno suministrado) o cuyo segmento de puntos de conexión difiere
   de los puntos de conexión del elemento, y la comprobación `item_numbers` informa de un
-  número así escrito a mano en los archivos.
+  número así escrito a mano en los archivos. Un proyecto puede tener un esquema propio para
+  los números de sus símbolos o definiciones de función, igual que una de sus normas:
+  `set_numbering_scheme --kind symbol --segments '[{"key":"plant","name":"Plant"},{"key":"points"},{"key":"symbol"}]'`
+  lo define y nombra los elementos cuyo número ya no encaja (`misfits`), `--remove` vuelve
+  al suministrado.
 - **Normas**: un proyecto lista sus normas en un orden, y los marcos, los cajetines, los
   formularios, esquemas y definiciones de informe, las macros 3D, las plantillas de página, la tabla de estilos de trazado, las tablas de
-  sustitución globales, los esquemas de marcado, los esquemas de importación y los perfiles de exportación se buscan por su clave en la
+  sustitución globales, los esquemas de marcado, los esquemas de importación, los perfiles de exportación y los esquemas de numeración se buscan por su clave en la
   primera norma que los tiene, hasta General. Los artículos, las propiedades, las definiciones
   de función y otros siete tipos siguen siendo solo de General, porque pertenecen a la
   instalación y no a una forma de dibujarla (`general_only` de `list_standards`); los demás

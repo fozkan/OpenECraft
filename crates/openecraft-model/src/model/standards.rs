@@ -1,7 +1,7 @@
 //! The standards of a project (roadmap 3.6, ADR 0006): an ordered list, first match wins
 //! down to General. The project's own fields (`forms.frames`, `forms.title_blocks`, `forms.reports`,
 //! `forms.schemes`, `forms.report_defs`, `layout.macros`, `page_templates`, `plot_table`, `property_db.replacements`,
-//! `marking.schemes`, `integration.import_schemes`, `integration.export_profiles`) are the items of General;
+//! `marking.schemes`, `integration.import_schemes`, `integration.export_profiles`, `numbering_schemes`) are the items of General;
 //! [`Standards::libraries`] holds
 //! those of the other standards. Every lookup of an item of a kind a standard can hold
 //! ([`HELD`]) walks the list ([`Project::resolve_with`]): the kind's own list if it has one,
@@ -21,6 +21,7 @@ use super::forms::{Form, ReportDef, ReportForm, ReportScheme};
 use super::frame::PlotFrame;
 use super::graphics::PlotTable;
 use super::integration::{ExportProfile, ImportScheme};
+use super::numbering_schemes::ItemScheme;
 use super::marking;
 use super::properties::ReplacementTable;
 use super::page_templates::PageTemplate;
@@ -41,7 +42,7 @@ pub const GENERAL: &str = "general";
 pub const ONE: &str = "project";
 
 /// The kinds of library items, as `Project::library_keys` and the library files name them.
-pub const KINDS: [&str; 27] = [
+pub const KINDS: [&str; 28] = [
     "part",
     "symbol",
     "title_block",
@@ -69,6 +70,7 @@ pub const KINDS: [&str; 27] = [
     "revision_index_scheme",
     "segment_definition",
     "script",
+    "numbering_scheme",
 ];
 
 /// The kinds that stay General's alone (plan 3.6, "Which kinds belong to a standard"): the plant and
@@ -288,6 +290,13 @@ impl Item for ImportScheme {
 impl Item for ExportProfile {
     fn key(&self) -> Cow<'_, str> {
         Cow::Borrowed(&self.name)
+    }
+}
+
+/// A kind of library item has one numbering scheme in a standard.
+impl Item for ItemScheme {
+    fn key(&self) -> Cow<'_, str> {
+        Cow::Borrowed(&self.kind)
     }
 }
 
@@ -535,6 +544,7 @@ held_kinds! {
     "labeling_scheme" labeling_scheme: Vec<marking::Scheme> = |p| &p.marking.schemes;
     "import_scheme" import_scheme: Vec<ImportScheme> = |p| &p.integration.import_schemes;
     "export_profile" export_profile: Vec<ExportProfile> = |p| &p.integration.export_profiles;
+    "numbering_scheme" numbering_scheme: Vec<ItemScheme> = |p| &p.numbering_schemes;
 }
 
 /// Where a key resolved from.
@@ -645,6 +655,7 @@ impl Project {
             "labeling_scheme" => tr_fmt!("The labeling scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
             "import_scheme" => tr_fmt!("The import scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
             "export_profile" => tr_fmt!("The export profile {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
+            "numbering_scheme" => tr_fmt!("The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
             _ => tr_fmt!("The plot frame {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
         })
     }
@@ -863,6 +874,12 @@ impl Project {
     /// The global replacement table `name` of the project's standards.
     pub fn library_table(&self, name: &str) -> Option<&ReplacementTable> {
         self.resolve_with("table", name, |s| s.table.iter().find(|t| t.name == name))
+    }
+
+    /// The numbering scheme the project's standards have for the items of `kind`; one that can number nothing counts for
+    /// none.
+    pub fn library_numbering_scheme(&self, kind: &str) -> Option<&ItemScheme> {
+        self.resolve_with("numbering_scheme", kind, |s| s.numbering_scheme.iter().find(|x| x.kind == kind)).filter(|s| s.is_valid())
     }
 
     /// The import scheme `name` of the project's standards.

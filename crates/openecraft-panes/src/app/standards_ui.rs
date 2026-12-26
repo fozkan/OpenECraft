@@ -377,6 +377,7 @@ fn list_card(listing: &Listing, st: &mut StandardsUi, ui: &mut egui::Ui, step: &
                 }
             });
             let field = ui.add(egui::TextEdit::singleline(&mut st.name).hint_text(tr("New standard, e.g. acme")).desired_width(180.0));
+            st.name.retain(|c| c != ','); // it separates the standards of the command: one name would add two
             let entered = field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
             let clicked = ui.add_enabled_ui(!st.name.trim().is_empty(), |ui| icons::button(ui, Icon::Plus, tr("Add"))).inner.clicked();
             if (entered || clicked) && !st.name.trim().is_empty() {

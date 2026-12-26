@@ -273,9 +273,14 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   Funktionsdefinition auch ein mitgeliefertes) hat oder deren Segment der Anschlusspunkte
   von den Anschlusspunkten des Elements abweicht, wird abgelehnt, und die Prüfung
   `item_numbers` meldet eine solche Nummer, die von Hand in die Dateien geschrieben wurde.
+  Ein Projekt kann für die Nummern seiner Symbole oder Funktionsdefinitionen ein eigenes
+  Schema haben, ebenso eine seiner Normen:
+  `set_numbering_scheme --kind symbol --segments '[{"key":"plant","name":"Plant"},{"key":"points"},{"key":"symbol"}]'`
+  legt es fest und nennt die Elemente, deren Nummer nicht mehr passt (`misfits`),
+  `--remove` kehrt zum mitgelieferten zurück.
 - **Normen**: Ein Projekt listet seine Normen in einer Reihenfolge, und Plotrahmen,
   Schriftfelder, Berichtsformulare, Auswertungsschemata, Auswertungsdefinitionen, 3D-Makros, Seitenvorlagen, die Plotstiltabelle, globale
-  Ersetzungstabellen, Beschriftungsschemata, Importschemata und Exportprofile werden über ihren Schlüssel
+  Ersetzungstabellen, Beschriftungsschemata, Importschemata, Exportprofile und Nummerierungsschemata werden über ihren Schlüssel
   in der ersten Norm gesucht, die sie hat, bis hinunter zu General. Artikel, Eigenschaften,
   Funktionsdefinitionen und sieben weitere Arten bleiben allein bei General, da sie zur Anlage
   gehören und nicht zu einer Art, sie zu zeichnen (`general_only` von `list_standards`); die

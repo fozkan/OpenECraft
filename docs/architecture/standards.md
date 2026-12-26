@@ -27,7 +27,7 @@ the client's standard only has to hold what differs, NFPA supplies the rest, and
   and the items of the standards other than General; General's items are the project's own fields. A standard
   other than General holds plot frames, title blocks, report forms,
   report schemes (key `<report>/<name>`), report definitions, 3D macros, page templates, the plot style table, global
-  replacement tables, labeling schemes, import schemes and export profiles so far
+  replacement tables, labeling schemes, import schemes, export profiles and numbering schemes so far
   (`standards::HELD`, made with `Library` and `Shelf` from the one table `held_kinds!`): every path reads them through `Project::resolve_with` and `Project::resolved_items`
   (`openecraft_model::model::standards`), the pinned standard while it is in the kind's list and has the key,
   else the first of the kind's list that has it, General last, and an edit of General's item a standard

@@ -251,10 +251,14 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   not fit the scheme of its kind, that another item of the kind (or, for a function
   definition, a shipped one) has, or whose connection points segment differs from the
   item's connection points is refused, and the check `item_numbers` reports such a number
-  written into the files by hand.
+  written into the files by hand. A project can have a scheme of its own for the numbers of
+  its symbols or function definitions, as can a standard of it:
+  `set_numbering_scheme --kind symbol --segments '[{"key":"plant","name":"Plant"},{"key":"points"},{"key":"symbol"}]'`
+  sets it and names the items whose number no longer fits (`misfits`), `--remove` goes back
+  to the shipped one.
 - **Standards**: a project lists its standards in order, and the plot frames, title blocks,
   report forms, report schemes, report definitions, 3D macros, page templates, the plot style table, global replacement tables, labeling schemes,
-  import schemes and export profiles are looked up by their key in the first
+  import schemes, export profiles and numbering schemes are looked up by their key in the first
   standard that has it, down to General. Parts, properties, function definitions and seven
   other kinds stay General's alone, since they belong to the plant and not to a way of drawing
   it (`general_only` of `list_standards`); the rest follows.
