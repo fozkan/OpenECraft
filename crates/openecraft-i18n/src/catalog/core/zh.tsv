@@ -2686,6 +2686,7 @@ yellow	黄色
 {} is selective to {} only up to {} A (short-circuit current {} A)	{} 对 {} 的选择性仅达到 {} A（短路电流 {} A）
 {} is short-circuited	{} 短路
 {} is short-circuited through {}	{} 经 {} 短路
+{} is the archive of a project folder and is only read: import it as a project folder to change the project	{} 是项目文件夹的归档，只能读取：要更改项目，请将其导入为项目文件夹
 {} is used already	{} 已被使用
 {} is used before it is defined	{} 在定义之前被使用
 {} keeps its structure: its main functions lie in different structure boxes or regions ({})	{} 保留其结构：其主功能位于不同的结构框或区域中 ({})
@@ -2724,6 +2725,7 @@ yellow	黄色
 {} takes {} values	{} 需要 {} 个值
 {} texts are not translated into {}	{} 个文本未翻译为 {}
 {} unused device data records removed	已删除 {} 条未使用的设备数据记录
+{} was changed by another program since it was read: open it again and repeat the changes	{} 在读取后已被其他程序更改：请重新打开并重复更改
 {} wiring marks belong to wires that no longer exist	{} 个接线标记属于已不存在的导线
 {} without device tag on page {}	页 {1} 上没有设备标识符的 {0}
 {} {} cannot be routed through its control point {}: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. It is laid without its control points; move the control point.	{} {} 无法经过其控制点 {} 布线：没有与一切保持半个厚度间距并以 {} mm 半径弯曲的路径。将不经过其控制点布线；请移动控制点。

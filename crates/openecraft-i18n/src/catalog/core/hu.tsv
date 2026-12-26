@@ -2818,6 +2818,7 @@ yellow	sárga
 {} is selective to {} only up to {} A (short-circuit current {} A)	{0} csak {2} A-ig szelektív ehhez képest: {1} (zárlati áram {3} A)
 {} is short-circuited	{} rövidre van zárva
 {} is short-circuited through {}	{} rövidre van zárva ezen át: {}
+{} is the archive of a project folder and is only read: import it as a project folder to change the project	{} egy projektmappa archívuma, és csak olvasható: a projekt módosításához importálja projektmappaként
 {} is used already	A(z) {} már használatban van
 {} is used before it is defined	{} a definiálása előtt van használva
 {} keeps its structure: its main functions lie in different structure boxes or regions ({})	{} megtartja a struktúráját: főfunkciói különböző struktúrakeretekben vagy tartományokban vannak ({})
@@ -2857,6 +2858,7 @@ yellow	sárga
 {} takes {} values	A(z) {} {} értéket vár
 {} texts are not translated into {}	{0} szöveg nincs lefordítva erre: {1}
 {} unused device data records removed	{} nem használt készülékadatrekord eltávolítva
+{} was changed by another program since it was read: open it again and repeat the changes	{} a beolvasás óta egy másik program által módosult: nyissa meg újra, és ismételje meg a módosításokat
 {} was not applied: {}	{} nem lett alkalmazva: {}
 {} wiring marks belong to wires that no longer exist	{} huzalozási jelölés már nem létező vezetékekhez tartozik
 {} without device tag on page {}	{0} készülékazonosító nélkül a(z) {1}. oldalon

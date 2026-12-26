@@ -743,6 +743,9 @@ set, so that two computers or branches that place it give it the same one, and t
 
 - A small `ProjectStore` interface over the files: the project folder, the single `.oec` file, the `.oecz` archive
   and memory (tests, the website). They hold the same project and convert both ways, keeping their IDs.
+  Built (3.2): memory, the split folder, the project folder and the archive (`store::ArchiveStore`: a commit writes the
+  file anew in one step and refuses one another program changed since; the archive of a project folder is only read, as
+  it holds more than the project). The `.oec` file is read and written whole, without a store.
 - Features that look like a database's (history, revisions and comparisons, branches, queries on large projects)
   are built on the files, the operation journal and in-memory indexes; the rest of the engine knows no backend.
 - One test suite runs on every backend. A database backend can be added behind the same interface if a measured need

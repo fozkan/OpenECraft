@@ -2715,6 +2715,7 @@ yellow	黄
 {} is selective to {} only up to {} A (short-circuit current {} A)	{} は {} に対して {} A までしか選択遮断されません (短絡電流 {} A)
 {} is short-circuited	{} が短絡しています
 {} is short-circuited through {}	{} が {} を経て短絡しています
+{} is the archive of a project folder and is only read: import it as a project folder to change the project	{} はプロジェクトフォルダーのアーカイブで、読み取り専用です。プロジェクトを変更するには、プロジェクトフォルダーとしてインポートしてください
 {} is used already	{} は既に使用されています
 {} is used before it is defined	{} は定義される前に使用されています
 {} keeps its structure: its main functions lie in different structure boxes or regions ({})	{} は構造を保持します: 主機能が異なる構造ボックスまたは領域にあります ({})
@@ -2753,6 +2754,7 @@ yellow	黄
 {} takes {} values	{} は {} 個の値を取ります
 {} texts are not translated into {}	{} 件のテキストが {} に翻訳されていません
 {} unused device data records removed	未使用のデバイスデータレコード {} 件を削除しました
+{} was changed by another program since it was read: open it again and repeat the changes	{} は読み取り後に別のプログラムによって変更されました。もう一度開いて変更をやり直してください
 {} wiring marks belong to wires that no longer exist	{} 個の配線マークが存在しなくなった電線に属しています
 {} without device tag on page {}	ページ {1} にデバイスタグのない {0}
 {} {} cannot be routed through its control point {}: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. It is laid without its control points; move the control point.	{} {} を経由点 {} を通して配線できません: すべてから厚さの半分の間隔を保ち、半径 {} mm で曲がる経路がありません。経由点なしで配線されます。経由点を移動してください。

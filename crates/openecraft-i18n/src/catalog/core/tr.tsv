@@ -2817,6 +2817,7 @@ yellow	sarı
 {} is selective to {} only up to {} A (short-circuit current {} A)	{}, {} ile yalnızca {} A'ya kadar seçici (kısa devre akımı {} A)
 {} is short-circuited	{} kısa devre
 {} is short-circuited through {}	{}, {} üzerinden kısa devre
+{} is the archive of a project folder and is only read: import it as a project folder to change the project	{} bir proje klasörünün arşividir ve yalnızca okunur: projeyi değiştirmek için proje klasörü olarak içe aktarın
 {} is used already	{} zaten kullanılıyor
 {} is used before it is defined	{} tanımlanmadan önce kullanılıyor
 {} keeps its structure: its main functions lie in different structure boxes or regions ({})	{} yapısını korur: ana fonksiyonları farklı yapı kutularında veya bölgelerde ({})
@@ -2856,6 +2857,7 @@ yellow	sarı
 {} takes {} values	{}, {} değer alır
 {} texts are not translated into {}	{} metin {} diline çevrilmedi
 {} unused device data records removed	Kullanılmayan {} cihaz veri kaydı kaldırıldı
+{} was changed by another program since it was read: open it again and repeat the changes	{} okunduktan sonra başka bir program tarafından değiştirildi: yeniden açın ve değişiklikleri tekrarlayın
 {} was not applied: {}	{} uygulanmadı: {}
 {} wiring marks belong to wires that no longer exist	{} kablolama işareti artık var olmayan tellere ait
 {} without device tag on page {}	{} sayfasında cihaz etiketi olmayan {}

@@ -2821,6 +2821,7 @@ yellow	giallo
 {} is selective to {} only up to {} A (short-circuit current {} A)	{} è selettivo rispetto a {} solo fino a {} A (corrente di cortocircuito {} A)
 {} is short-circuited	{} è in cortocircuito
 {} is short-circuited through {}	{} è in cortocircuito tramite {}
+{} is the archive of a project folder and is only read: import it as a project folder to change the project	{} è l'archivio di una cartella di progetto e viene solo letto: importarlo come cartella di progetto per modificare il progetto
 {} is used already	{} è già in uso
 {} is used before it is defined	{} è usato prima di essere definito
 {} keeps its structure: its main functions lie in different structure boxes or regions ({})	{} mantiene la sua struttura: le sue funzioni principali si trovano in riquadri di struttura o regioni diversi ({})
@@ -2860,6 +2861,7 @@ yellow	giallo
 {} takes {} values	{} accetta {} valori
 {} texts are not translated into {}	{} testi non sono tradotti in {}
 {} unused device data records removed	{} record di dati dei dispositivi inutilizzati rimossi
+{} was changed by another program since it was read: open it again and repeat the changes	{} è stato modificato da un altro programma dopo la lettura: aprirlo di nuovo e ripetere le modifiche
 {} was not applied: {}	{} non è stato applicato: {}
 {} wiring marks belong to wires that no longer exist	{} contrassegni di cablatura appartengono a conduttori che non esistono più
 {} without device tag on page {}	{} senza sigla dispositivo a pagina {}

@@ -44,7 +44,7 @@ fn projects_are_read_and_written_by_the_kind_of_their_file() {
     let mut ours = prj.clone();
     ours.info.name = "Ours".into();
     assert_eq!(write_project(&io, &index, &ours, &mut tracked, None), Ok(1));
-    let merged = folder::open(Path::new(&index)).unwrap().0;
+    let merged = FolderStore::open(Path::new(&index)).unwrap().load().unwrap().project;
     assert_eq!((merged.info.name.as_str(), merged.pages[0].description.as_str()), ("Ours", "Theirs"));
     let prj = merged;
     let (back, conv, archive) = read_project(&index, &std::fs::read(&index).unwrap()).unwrap();
@@ -226,7 +226,7 @@ fn a_folder_opened_in_the_browser_is_saved_back_file_by_file() {
     assert_eq!(changed, std::slice::from_ref(&page));
     assert!(folder_changed("plant/", &changed).contains(page.trim_start_matches("plant/")));
     assert!(!folder_changed("plant/", &changed).contains("plant/pages"), "names below the project folder");
-    assert_eq!(folder_changed("plant/", &["plant/.oecp-save".into()]), folder::save_stopped());
+    assert_eq!(folder_changed("plant/", &["plant/.oecp-save".into()]), picked::save_stopped());
     // A project file is written whole, an archive as an archive.
     let file = WebTarget::File { handle, archive: false, format: 8.into() };
     assert!(matches!(file.write(&edited, || Ok(Vec::new())).unwrap(), (Write::File(bytes), None) if bytes == edited.to_json().into_bytes()));
@@ -312,7 +312,7 @@ fn files_of_an_older_layout_the_project_did_not_change_are_left_as_they_are() {
     let whole = |name: &str| name.starts_with("pages/") || name == INDEX || openecraft_core::storage::group_kind(name).is_some() || name.starts_with("data/parts/");
     let named = |path: &str| if path == "p.oecp" { INDEX.to_string() } else { path.to_string() };
     assert!(writes.iter().any(|(path, _)| path == "p.oecp") && writes.iter().all(|(path, content)| whole(&named(path)) && new[&named(path)] == *content), "{writes:?}");
-    assert!(guards.iter().all(|g| g.path == folder::JOURNAL || whole(&named(&g.path))));
+    assert!(guards.iter().all(|g| g.path == picked::JOURNAL || whole(&named(&g.path))));
     for (name, content) in &old {
         assert!(after[name] == if whole(name) { new[name].clone() } else { content.clone() }, "{name}");
     }

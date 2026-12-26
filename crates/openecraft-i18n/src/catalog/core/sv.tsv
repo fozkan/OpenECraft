@@ -2820,6 +2820,7 @@ yellow	gul
 {} is selective to {} only up to {} A (short-circuit current {} A)	{} är selektiv mot {} endast upp till {} A (kortslutningsström {} A)
 {} is short-circuited	{} är kortsluten
 {} is short-circuited through {}	{} är kortsluten via {}
+{} is the archive of a project folder and is only read: import it as a project folder to change the project	{} är arkivet av en projektmapp och läses bara: importera det som projektmapp för att ändra projektet
 {} is used already	{} används redan
 {} is used before it is defined	{} används innan det definieras
 {} keeps its structure: its main functions lie in different structure boxes or regions ({})	{} behåller sin struktur: dess huvudfunktioner ligger i olika strukturrutor eller områden ({})
@@ -2859,6 +2860,7 @@ yellow	gul
 {} takes {} values	{} tar {} värden
 {} texts are not translated into {}	{} texter är inte översatta till {}
 {} unused device data records removed	{} oanvända apparatdataposter borttagna
+{} was changed by another program since it was read: open it again and repeat the changes	{} har ändrats av ett annat program sedan det lästes: öppna det igen och upprepa ändringarna
 {} was not applied: {}	{} tillämpades inte: {}
 {} wiring marks belong to wires that no longer exist	{} inkopplingsmarkeringar hör till ledningar som inte längre finns
 {} without device tag on page {}	{} utan apparatbeteckning på sida {}

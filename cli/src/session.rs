@@ -16,7 +16,7 @@ use openecraft_core::history::History;
 use openecraft_core::model::{Project, FORMAT};
 use openecraft_core::working_copy;
 use openecraft_core::store::history::Writer;
-use openecraft_core::store::{journal_history as folder_history, journal, layout, local, replay, split_folder as folder, Loaded, ProjectFolderStore, ProjectStore, Saved};
+use openecraft_core::store::{journal_history as folder_history, journal, layout, local, replay, is_split_index, FolderStore, Loaded, ProjectFolderStore, ProjectStore, Saved, Tracked};
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_core::store::parts_index::PartsIndex;
 use openecraft_parts::api::{PartQuery, SearchResult};
@@ -51,7 +51,7 @@ pub struct Session {
     /// Archive the project was read from: saving writes a project file, not the archive.
     pub archive: Option<PathBuf>,
     /// The files of a split project as they were when it was opened or last saved.
-    tracked: Option<folder::Tracked>,
+    tracked: Option<Tracked>,
     /// A working copy of a project folder or split project: what the computer's record
     /// keys it by, and whether its client number was registered when it was read and is
     /// not in the files yet ([`openecraft_core::working_copy`]).
@@ -192,7 +192,7 @@ struct Main {
     historied: u64,
     told: openecraft_api::Told,
     saved: Option<Project>,
-    tracked: Option<folder::Tracked>,
+    tracked: Option<Tracked>,
     working: Option<(String, bool)>,
     rows_checked: bool,
     older: Option<Older>,
@@ -472,13 +472,13 @@ impl Session {
     pub fn replace(&mut self, prj: Project, path: Option<PathBuf>) {
         // Not read from that folder: nothing is known of its files, so a save
         // replaces none that differs from the project.
-        let tracked = path.as_deref().filter(|p| folder::is_index(p)).map(folder::Tracked::unknown);
+        let tracked = path.as_deref().filter(|p| is_split_index(p)).map(Tracked::unknown);
         self.replace_tracked(prj, path, tracked);
         self.own_project();
     }
 
     /// Like [`Session::replace`], with the files of a split project as they were read.
-    fn replace_tracked(&mut self, mut prj: Project, path: Option<PathBuf>, tracked: Option<folder::Tracked>) {
+    fn replace_tracked(&mut self, mut prj: Project, path: Option<PathBuf>, tracked: Option<Tracked>) {
         // The folder this run hosts takes what it lacks before the project goes.
         self.leave_hosting();
         prj.normalize();
@@ -560,9 +560,10 @@ impl Session {
     fn open_read(&mut self, path: &str, upgrade: Upgrade) -> Result<Conversion, String> {
         self.changed.clear();
         let file = PathBuf::from(path);
-        let (conv, is_archive) = if folder::is_index(&file) {
-            let (prj, conv, tracked) = folder::open_tracked(&file)?;
-            self.replace_tracked(prj, Some(file.clone()), Some(tracked));
+        let (conv, is_archive) = if is_split_index(&file) {
+            let store = FolderStore::open(&file)?;
+            let Loaded { project, conversion: conv, .. } = store.load()?;
+            self.replace_tracked(project, Some(file.clone()), store.into_seen());
             self.own_project();
             (conv, false)
         } else if layout::is_manifest(&file) {
@@ -940,7 +941,7 @@ impl Session {
             self.host_folder(self.last_step());
             return Ok(path);
         }
-        if !folder::is_index(&path) {
+        if !is_split_index(&path) {
             // A file another program rewrote in a newer format is kept (D-R5).
             if let Ok(bytes) = std::fs::read(&path) {
                 archive::refuse_newer_file(&bytes)?;
@@ -953,14 +954,15 @@ impl Session {
             self.copies.check(Some(&path));
             return Ok(path);
         }
-        let saved = folder::save_tracked(&path, prj, &mut self.tracked)?;
+        let saved = FolderStore::save_to(&path, prj, &mut self.tracked)?;
         // Another program changed files of the folder meanwhile (git): they were
         // kept and are taken over into the project and its undo steps, which
         // must not take back the changes of others. Read before the ids are a step: a failure records none.
         let foreign = if saved.foreign > 0 {
             let names = self.tracked.as_ref().map(|t| t.foreign().clone()).unwrap_or_default();
-            let (disk, _, tracked) = folder::open_tracked(&path)?;
-            Some((names, disk, tracked))
+            let store = FolderStore::open(&path)?;
+            let disk = store.load()?.project;
+            Some((names, disk, store.into_seen()))
         } else {
             None
         };
@@ -970,7 +972,7 @@ impl Session {
             if let (Some(history), Some(prj)) = (&mut self.history, &mut self.project) {
                 history.rebase(prj, |p| openecraft_core::storage::take_over(p, &disk, &names));
             }
-            self.tracked = Some(tracked);
+            self.tracked = tracked;
             self.saved = self.project.clone();
         }
         self.path = Some(path.clone());

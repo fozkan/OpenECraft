@@ -18,7 +18,8 @@ fn next(dir: &Path, count: &std::cell::Cell<usize>) -> PathBuf {
     dir
 }
 
-/// One conformance suite over every store: memory, split folder and project folder.
+/// One conformance suite over every store: memory, split folder and project folder (the archive:
+/// `archive_store/tests.rs`).
 #[test]
 fn every_store_conforms() {
     let dir = temp_dir("all");
@@ -31,6 +32,11 @@ fn every_store_conforms() {
         &demo,
         |prj| FolderStore::create(&next(&split, &count).join("plant.oecp"), prj).unwrap(),
         |_| FolderStore::open(&split.join(count.get().to_string()).join("plant.oecp")).unwrap(),
+    );
+    conformance::foreign_change(
+        &demo,
+        |prj| FolderStore::create(&next(&split, &count).join("plant.oecp"), prj).unwrap(),
+        |_, page, theirs| std::fs::write(split.join(count.get().to_string()).join(page), theirs).unwrap(),
     );
 
     let (folder, count) = (dir.join("folder"), std::cell::Cell::new(0));
@@ -236,9 +242,8 @@ fn a_failed_folder_commit_leaves_the_store_as_it_was() {
     let prj = demo_project();
     let mut store = FolderStore::create(&dir.join("plant.oecp"), &prj).unwrap();
     let before = store.meta();
-    // A file where a folder of the format is needed.
-    std::fs::remove_dir_all(dir.join("pages")).unwrap();
-    std::fs::write(dir.join("pages"), b"in the way").unwrap();
+    // A folder where the new content of a page is written first.
+    std::fs::create_dir_all(dir.join(format!("pages/{}.json.tmp/in the way", prj.pages[0].id))).unwrap();
     let mut new = prj.clone();
     new.pages[0].name.push_str(" (edited)");
     assert!(store.commit(&Changeset::between(Some(&prj), &new).unwrap()).is_err());
@@ -246,6 +251,72 @@ fn a_failed_folder_commit_leaves_the_store_as_it_was() {
     assert!(store.load().unwrap().project == prj);
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// A session keeps what it saw of the files between its saves (`FolderStore::save_to`): a save
+/// keeps and counts what another program changed, and writes nothing over a file changed by both.
+#[test]
+fn a_save_of_a_session_keeps_the_changes_of_other_programs() {
+    let dir = temp_dir("seen");
+    let index = dir.join("plant.oecp");
+    let prj = demo_project();
+    drop(FolderStore::create(&index, &prj).unwrap());
+    let store = FolderStore::open(&index).unwrap();
+    let mut mine = store.load().unwrap().project;
+    let mut seen = store.into_seen();
+    let page = |i: usize| dir.join(format!("pages/{}.json", prj.pages[i].id));
+    let theirs = |i: usize| {
+        let mut other = prj.clone();
+        other.pages[i].name.push_str(" (other)");
+        let content = storage::split(&other).unwrap()[&format!("pages/{}.json", prj.pages[i].id)].clone();
+        std::fs::write(page(i), &content).unwrap();
+        content
+    };
+    let kept = theirs(0);
+    mine.pages[1].name.push_str(" (mine)");
+    let saved = FolderStore::save_to(&index, &mine, &mut seen).unwrap();
+    assert!(saved.changed > 0 && saved.foreign == 1, "{saved:?}");
+    assert_eq!(seen.as_ref().unwrap().foreign().iter().cloned().collect::<Vec<_>>(), [format!("pages/{}.json", prj.pages[0].id)]);
+    assert_eq!(std::fs::read(page(0)).unwrap(), kept);
+    // Changed by both: refused, and what was seen stays for the next try.
+    let kept = theirs(2);
+    mine.pages[2].name.push_str(" (mine)");
+    mine.pages[1].name.push_str(" again");
+    let before = (seen.clone(), std::fs::read(page(1)).unwrap());
+    assert!(FolderStore::save_to(&index, &mine, &mut seen).is_err());
+    assert_eq!(std::fs::read(page(2)).unwrap(), kept);
+    assert!((seen, std::fs::read(page(1)).unwrap()) == before, "nothing was written");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// An embedded file the project no longer uses stays while another program changed files: a page of
+/// theirs may use it.
+#[test]
+fn a_folder_commit_keeps_embedded_files_beside_changes_of_other_programs() {
+    let dir = temp_dir("embedded-kept");
+    let plain = demo_project();
+    let mut with = plain.clone();
+    let id = with.new_id();
+    let mut page = crate::model::Page::new(id, "8", "Data sheet", crate::model::PageKind::Document);
+    *page.graphics_mut().document_mut() = Some(crate::document::Document::new("sheet.pdf", b"%PDF-1.4 test"));
+    with.pages.push(page);
+    let mut without = with.clone();
+    without.pages.pop();
+    for foreign in [false, true] {
+        let folder = dir.join(foreign.to_string());
+        std::fs::create_dir_all(&folder).unwrap();
+        let mut store = FolderStore::create(&folder.join("plant.oecp"), &with).unwrap();
+        if foreign {
+            let mut other = with.clone();
+            other.pages[0].name.push_str(" (other)");
+            let name = format!("pages/{}.json", with.pages[0].id);
+            std::fs::write(folder.join(&name), &storage::split(&other).unwrap()[&name]).unwrap();
+        }
+        store.commit(&Changeset::between(Some(&with), &without).unwrap()).unwrap();
+        assert_eq!(folder.join("files").exists(), foreign);
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 #[test]
 fn the_original_is_kept_under_a_name_of_its_own() {
     let dir = temp_dir("backup-names");

@@ -3587,6 +3587,7 @@ yellow	keltainen
 {} is selective to {} only up to {} A (short-circuit current {} A)	{} on selektiivinen kohteeseen {} vain {} A:iin asti (oikosulkuvirta {} A)
 {} is short-circuited	{} on oikosulussa
 {} is short-circuited through {}	{} on oikosulussa ({} kautta)
+{} is the archive of a project folder and is only read: import it as a project folder to change the project	{} on projektikansion arkisto ja se vain luetaan: tuo se projektikansiona, jos haluat muuttaa projektia
 {} is too large for an address	{} on liian suuri osoitteeksi
 {} is used already	{} on jo käytössä
 {} is used before it is defined	{} on käytössä ennen määrittelyään
@@ -3663,6 +3664,7 @@ yellow	keltainen
 {} terminals were imported; their order on the strip comes from their designations, as the strip data of the export was not read	{} riviliitintä tuotiin; niiden järjestys riviliitinrimalla määräytyy tunnusten perusteella, koska viennin rimatietoja ei luettu
 {} texts are not translated into {}	{} tekstiä ei ole käännetty kielelle {}
 {} unused device data records removed	{} käyttämätöntä laitetietuetta poistettiin
+{} was changed by another program since it was read: open it again and repeat the changes	Toinen ohjelma on muuttanut kohdetta {} lukemisen jälkeen: avaa se uudelleen ja toista muutokset
 {} was not applied: {}	Kohdetta {} ei otettu käyttöön: {}
 {} wires crossed, {} assigned, {} free cores, {} unassigned	{} johdinta risteää, {} määritetty, {} vapaata johdinta, {} määrittämättä
 {} wires were drawn between the connection points that meet; the wires and wire numbers of the export were not read	{} johdinta piirrettiin toisensa kohtaavien liitäntäpisteiden välille; viennin johtimia ja johdinnumeroita ei luettu

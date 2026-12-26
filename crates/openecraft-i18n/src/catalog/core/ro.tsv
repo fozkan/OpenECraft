@@ -2820,6 +2820,7 @@ yellow	galben
 {} is selective to {} only up to {} A (short-circuit current {} A)	{} este selectiv față de {} doar până la {} A (curent de scurtcircuit {} A)
 {} is short-circuited	{} este scurtcircuitat
 {} is short-circuited through {}	{} este scurtcircuitat prin {}
+{} is the archive of a project folder and is only read: import it as a project folder to change the project	{} este arhiva unui dosar de proiect și este doar citită: importați-o ca dosar de proiect pentru a modifica proiectul
 {} is used already	{} este deja folosit
 {} is used before it is defined	{} este folosit înainte de a fi definit
 {} keeps its structure: its main functions lie in different structure boxes or regions ({})	{} își păstrează structura: funcțiile sale principale se află în casete de structură sau regiuni diferite ({})
@@ -2859,6 +2860,7 @@ yellow	galben
 {} takes {} values	{} acceptă {} valori
 {} texts are not translated into {}	{} texte nu sunt traduse în {}
 {} unused device data records removed	{} înregistrări neutilizate de date de dispozitiv eliminate
+{} was changed by another program since it was read: open it again and repeat the changes	{} a fost modificat de alt program de la citire: deschideți-l din nou și repetați modificările
 {} was not applied: {}	{} nu a fost aplicat: {}
 {} wiring marks belong to wires that no longer exist	{} marcaje de cablare aparțin unor conductoare care nu mai există
 {} without device tag on page {}	{} fără identificator de dispozitiv pe pagina {}

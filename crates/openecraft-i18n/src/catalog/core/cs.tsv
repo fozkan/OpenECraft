@@ -2820,6 +2820,7 @@ yellow	žlutá
 {} is selective to {} only up to {} A (short-circuit current {} A)	{} je selektivní vůči {} jen do {} A (zkratový proud {} A)
 {} is short-circuited	{}: zkrat
 {} is short-circuited through {}	{}: zkrat přes {}
+{} is the archive of a project folder and is only read: import it as a project folder to change the project	{} je archiv složky projektu a pouze se čte: chcete-li projekt změnit, importujte jej jako složku projektu
 {} is used already	{} je již použito
 {} is used before it is defined	{} se používá dříve, než je definováno
 {} keeps its structure: its main functions lie in different structure boxes or regions ({})	{} si ponechává svou strukturu: jeho hlavní funkce leží v různých rámečcích struktury nebo oblastech ({})
@@ -2859,6 +2860,7 @@ yellow	žlutá
 {} takes {} values	Počet hodnot, které přijímá {}: {}
 {} texts are not translated into {}	Nepřeložené texty do jazyka {1}: {0}
 {} unused device data records removed	Odebráno {} nepoužitých záznamů dat přístrojů
+{} was changed by another program since it was read: open it again and repeat the changes	{} od načtení změnil jiný program: otevřete jej znovu a změny zopakujte
 {} was not applied: {}	{} nebyl použit: {}
 {} wiring marks belong to wires that no longer exist	Značky zapojení ({}) patří k vodičům, které již neexistují
 {} without device tag on page {}	{} bez označení přístroje na stránce {}

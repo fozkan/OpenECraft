@@ -10,7 +10,7 @@ use crate::backup;
 use crate::folders::{self as tree, Folders};
 use openecraft_core::collab::{name_key, stored_name, CopySource, ProjectMeta, ID_BLOCK};
 use openecraft_core::model::{FileFormat, Project, NEWEST_FORMAT};
-use openecraft_core::store::split_folder::{self as folder, Tracked};
+use openecraft_core::store::{FolderStore, Loaded, ProjectStore, Tracked};
 use openecraft_core::storage::INDEX_EXT;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, VecDeque};
@@ -119,7 +119,7 @@ impl Store {
                 let mut project = Project::read_json(&text).map_err(|e| io::Error::new(io::ErrorKind::InvalidData, format!("{}: {e}", file.display())))?;
                 project.normalize();
                 let mut files = None;
-                folder::save_tracked(&path, &project, &mut files).map_err(io::Error::other)?;
+                FolderStore::save_to(&path, &project, &mut files).map_err(io::Error::other)?;
                 tracked.insert(name.clone(), files);
                 let mut kept = file.clone().into_os_string();
                 kept.push(".bak");
@@ -128,7 +128,8 @@ impl Store {
                 let format = project.file_format();
                 (project, format)
             } else {
-                let (project, _, files) = match folder::open_tracked(&path) {
+                let read = FolderStore::open(&path).and_then(|store| Ok((store.load()?, store.into_seen())));
+                let (Loaded { project, .. }, files) = match read {
                     Ok(read) => read,
                     // A project of a newer format is skipped, not a reason to stop the server.
                     Err(e) if openecraft_core::storage::refuse_newer_index(std::fs::read(&path).ok().as_deref()).is_err() => {
@@ -138,7 +139,7 @@ impl Store {
                     }
                     Err(e) => return Err(invalid(e)),
                 };
-                tracked.insert(name.clone(), Some(files));
+                tracked.insert(name.clone(), files);
                 let format = std::fs::read(&path).ok().and_then(|index| openecraft_core::storage::index_format(&index)).unwrap_or(project.format);
                 (project, format)
             };
@@ -215,14 +216,14 @@ impl Store {
             }
             let path = index(dir, name);
             let files = self.tracked.entry(name.to_string()).or_default();
-            match folder::save_tracked(&path, &entry.project, files) {
+            match FolderStore::save_to(&path, &entry.project, files) {
                 Ok(saved) if saved.foreign > 0 => log::warn!("{}: {} files were changed by another program; they are not part of the project until the server is started again", path.display(), saved.foreign),
                 Ok(_) => {}
                 // The server's project counts: files another program changed are replaced.
                 Err(e) => {
                     log::warn!("{e}; the files are replaced by the project of the server");
                     *files = None;
-                    folder::save_tracked(&path, &entry.project, files).map_err(io::Error::other)?;
+                    FolderStore::save_to(&path, &entry.project, files).map_err(io::Error::other)?;
                 }
             }
             write_state(dir, name, &entry)?;

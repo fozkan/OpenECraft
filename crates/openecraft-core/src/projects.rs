@@ -7,7 +7,8 @@ use openecraft_i18n::{tr, tr_fmt};
 use crate::archive;
 use crate::model::Project;
 use crate::properties::{self, Object};
-use crate::store::{is_split_index, FolderStore, Loaded, ProjectFolderStore, ProjectStore};
+use crate::fsys;
+use crate::store::{is_split_index, ArchiveStore, FolderStore, Loaded, ProjectFolderStore, ProjectStore};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -71,7 +72,7 @@ impl Entry {
         let file = std::path::Path::new(path);
         let failed = |error: String| Entry { path: path.into(), error, ..Default::default() };
         if is_split_index(file) {
-            return match FolderStore::open(file).and_then(|s| s.load()) {
+            return match FolderStore::open(file).and_then(|s| s.peek()) {
                 Ok(Loaded { project: prj, conversion: conv, .. }) => Entry { format: conv.from, ..Entry::of(path, &prj, verify) },
                 Err(error) => failed(error),
             };
@@ -329,7 +330,7 @@ pub fn peek_path(path: &std::path::Path) -> Result<(Project, archive::Conversion
 
 fn read(path: &std::path::Path, remember: bool) -> Result<(Project, archive::Conversion, bool), String> {
     if is_split_index(path) {
-        let Loaded { project, conversion, .. } = FolderStore::open(path)?.load()?;
+        let Loaded { project, conversion, .. } = FolderStore::open(path)?.peek()?;
         return Ok((project, conversion, false));
     }
     if crate::store::layout::is_manifest(path) {
@@ -338,8 +339,12 @@ fn read(path: &std::path::Path, remember: bool) -> Result<(Project, archive::Con
         return Ok((project, conversion, false));
     }
     let bytes = std::fs::read(path).map_err(|e| tr_fmt!("Cannot read {}: {}", path.display(), openecraft_i18n::io_error(&e)))?;
+    if archive::is_archive(&bytes) {
+        let Loaded { project, conversion, .. } = ArchiveStore::of_bytes(&fsys::native(), path, &bytes)?.load()?;
+        return Ok((project, conversion, true));
+    }
     let (project, conversion) = archive::read_project(&bytes)?;
-    Ok((project, conversion, archive::is_archive(&bytes)))
+    Ok((project, conversion, false))
 }
 
 /// Writes `prj` as a new project at `path`, stored as its extension says: a project
@@ -353,12 +358,10 @@ pub fn write_new(path: &std::path::Path, prj: &Project, opts: &archive::ArchiveO
         return ProjectFolderStore::create(path, prj).map(|_| ());
     }
     let ext = path.extension().and_then(|e| e.to_str()).unwrap_or_default();
-    let bytes = if ext.eq_ignore_ascii_case(archive::ARCHIVE_EXT) {
-        archive::archive_with(prj, opts, if opts.pdf.is_some() { reports.to_vec() } else { Vec::new() })?
-    } else {
-        prj.checked_json()?.into_bytes()
-    };
-    std::fs::write(path, bytes).map_err(|e| tr_fmt!("Cannot write {}: {}", path.display(), openecraft_i18n::io_error(&e)))
+    if ext.eq_ignore_ascii_case(archive::ARCHIVE_EXT) {
+        return ArchiveStore::write(path, prj, opts, if opts.pdf.is_some() { reports.to_vec() } else { Vec::new() }).map(|_| ());
+    }
+    std::fs::write(path, prj.checked_json()?).map_err(|e| tr_fmt!("Cannot write {}: {}", path.display(), openecraft_i18n::io_error(&e)))
 }
 
 /// The project a file or folder dropped onto the window opens: a project file

@@ -264,7 +264,7 @@ pub fn open_tracked(index: &Path) -> Result<(Project, Conversion, Tracked), Stri
     open_tracked_in(&fsys::Native, index)
 }
 
-fn open_tracked_in(fs: &dyn FileSystem, index: &Path) -> Result<(Project, Conversion, Tracked), String> {
+pub(crate) fn open_tracked_in(fs: &dyn FileSystem, index: &Path) -> Result<(Project, Conversion, Tracked), String> {
     recover(fs, index)?;
     // A read writes nothing: the stamps have no time and are hashed at the first save.
     let (listed, _) = list(fs, index)?;
@@ -304,6 +304,22 @@ pub fn read(index: &Path) -> Result<Files, String> {
 pub(crate) fn read_in(fs: &dyn FileSystem, index: &Path) -> Result<Files, String> {
     recover(fs, index)?;
     read_listed(fs, index)
+}
+
+/// Finishes a save of the project of `index` that was stopped; an error without an index to read.
+pub(crate) fn ready(fs: &dyn FileSystem, index: &Path) -> Result<(), String> {
+    recover(fs, index)?;
+    if fs.is_file(index) { Ok(()) } else { read_file(fs, index).map(|_| ()) }
+}
+
+/// The names of the files of the project of `index` ([`Files`]) as they are now.
+pub(crate) fn names(fs: &dyn FileSystem, index: &Path) -> Result<Vec<String>, String> {
+    Ok(list(fs, index)?.0.into_iter().map(|file| file.name).collect())
+}
+
+/// The path of the file `name` of the project of `index`.
+pub(crate) fn path_of(index: &Path, name: &str) -> PathBuf {
+    file_path(folder(index), index, name)
 }
 
 /// The files of the project of `index` as [`read`] lists them, read without finishing a save
@@ -357,13 +373,8 @@ pub(crate) fn save_tracked_in(fs: &dyn FileSystem, index: &Path, prj: &Project, 
     super::refuse_newer_index(fs.read(index).ok().as_deref())?;
     let Some(base) = tracked.as_ref().filter(|t| t.index == index) else {
         let files = split_in(prj, &|name| fs.is_file(&folder(index).join(name)))?;
-        // Taken before the files are compared and written: never after what it stamps.
-        let _ = fs.create_dir_all(folder(index));
-        let taken = stamps::now(fs, folder(index));
-        let changed = write_in(fs, index, &files)?;
-        let (listed, _) = list(fs, index)?;
-        let stamps = listed.into_iter().filter_map(|file| Some((file.name.clone(), file.stamp(fs, hash(&file.name, files.get(&file.name)?), taken)))).collect();
-        *tracked = Some(Tracked { index: index.to_path_buf(), files: stamps, last: Some(prj.clone()), ..Default::default() });
+        let (changed, seen) = write_whole(fs, index, &files)?;
+        *tracked = Some(Tracked { last: Some(prj.clone()), ..seen });
         return Ok(Saved { changed, foreign: 0 });
     };
     let migrated;
@@ -491,6 +502,79 @@ pub(crate) fn save_tracked_in(fs: &dyn FileSystem, index: &Path, prj: &Project, 
     let changed = writes.len() + removes.len();
     let saved = Saved { changed, foreign: foreign.len() };
     *tracked = Some(Tracked { index: index.to_path_buf(), files, last: Some(prj.clone()), foreign, ..Default::default() });
+    Ok(saved)
+}
+
+/// [`write`] with the stamps of the files written.
+pub(crate) fn write_whole(fs: &dyn FileSystem, index: &Path, files: &Files) -> Result<(usize, Tracked), String> {
+    // Taken before the files are compared and written: never after what it stamps.
+    let _ = fs.create_dir_all(folder(index));
+    let taken = stamps::now(fs, folder(index));
+    let changed = write_in(fs, index, files)?;
+    let (listed, _) = list(fs, index)?;
+    let stamps = listed.into_iter().filter_map(|file| Some((file.name.clone(), file.stamp(fs, hash(&file.name, files.get(&file.name)?), taken)))).collect();
+    Ok((changed, Tracked { index: index.to_path_buf(), files: stamps, ..Default::default() }))
+}
+
+/// Writes the files `write` and removes those named in `remove` in the folder of the index file, as
+/// one step. Without `tracked` for this index the files count as they are now. A file another program
+/// changed since stays as it is ([`Saved::foreign`]), the others are written.
+pub(crate) fn commit_tracked_in(fs: &dyn FileSystem, index: &Path, write: &[&Files], remove: &BTreeSet<String>, tracked: &mut Option<Tracked>) -> Result<Saved, String> {
+    recover(fs, index)?;
+    super::refuse_newer_index(fs.read(index).ok().as_deref())?;
+    let dir = folder(index);
+    let base = match tracked.as_ref().filter(|t| t.index == index) {
+        // A file of the stamps of a version before that differs from them counts as another program's.
+        Some(seen) if !seen.sha256.is_empty() => seen.migrated(fs, &Project::default())?,
+        Some(seen) => Tracked { last: None, ..seen.clone() },
+        None => track_in(fs, index)?,
+    };
+    let disk = on_disk(fs, index, Some(&base), stamps::now(fs, dir))?;
+    let empty_hash = stamps::hash(&graphics::empty_file());
+    let mut files = base.files.clone();
+    files.extend(disk.iter().filter(|(name, now)| base.files.get(*name).is_some_and(|was| was.hash == now.hash)).map(|(name, now)| (name.clone(), now.clone())));
+    let (mut writes, mut removes, mut foreign) = (Vec::new(), Vec::new(), BTreeSet::new());
+    let changes = write.iter().flat_map(|files| files.iter()).map(|(name, content)| (name, Some(content))).chain(remove.iter().map(|name| (name, None)));
+    for (name, content) in changes {
+        let is = disk.get(name).map(|stamp| &stamp.hash);
+        // An empty graphics file is the project's, also one without a stamp ([`save_tracked`]).
+        let was = base.files.get(name).map(|stamp| &stamp.hash).or_else(|| is.filter(|is| **is == empty_hash && graphics::page_file(name).is_some()));
+        let wanted = content.map(|content| hash(name, content));
+        if is == wanted.as_ref() {
+            match disk.get(name) {
+                Some(stamp) => files.insert(name.clone(), stamp.clone()),
+                None => files.remove(name),
+            };
+        } else if is != was {
+            foreign.insert(name.clone());
+        } else {
+            match content {
+                Some(content) => writes.push((name.as_str(), content.as_slice())),
+                None => removes.push(name.clone()),
+            }
+        }
+    }
+    // An embedded file may be used by a page another program added or changed ([`save_tracked`]).
+    if disk.iter().any(|(name, now)| base.files.get(name).is_none_or(|was| was.hash != now.hash)) {
+        removes.retain(|name| !embedded(name));
+    }
+    check_folder(fs, dir, index)?;
+    commit(fs, dir, index, &writes, &removes)?;
+    for name in &removes {
+        files.remove(name);
+    }
+    for (name, content) in &writes {
+        let path = file_path(dir, index, name);
+        let stat = fs.stat(&path).map_err(|e| cannot_read(&path, &e))?;
+        files.insert(name.to_string(), Stamp::written(&stat, hash(name, content)));
+    }
+    if !removes.is_empty() {
+        tidy(fs, dir);
+    }
+    write_attributes(fs, dir)?;
+    let saved = Saved { changed: writes.len() + removes.len(), foreign: foreign.len() };
+    let reformed = base.reformed.iter().filter(|(name, _)| !writes.iter().any(|(written, _)| written == name)).map(|(name, hash)| (name.clone(), hash.clone())).collect();
+    *tracked = Some(Tracked { index: index.to_path_buf(), files, foreign, reformed, ..Default::default() });
     Ok(saved)
 }
 

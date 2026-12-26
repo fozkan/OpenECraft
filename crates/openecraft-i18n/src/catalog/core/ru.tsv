@@ -2819,6 +2819,7 @@ yellow	жёлтый
 {} is selective to {} only up to {} A (short-circuit current {} A)	{} селективен по отношению к {} только до {} A (ток короткого замыкания {} A)
 {} is short-circuited	{}: короткое замыкание
 {} is short-circuited through {}	{}: короткое замыкание через {}
+{} is the archive of a project folder and is only read: import it as a project folder to change the project	{} — архив папки проекта, он только читается: чтобы изменить проект, импортируйте его как папку проекта
 {} is used already	{} уже используется
 {} is used before it is defined	{} используется до определения
 {} keeps its structure: its main functions lie in different structure boxes or regions ({})	{} сохраняет свою структуру: его главные функции находятся в разных рамках структуры или областях ({})
@@ -2858,6 +2859,7 @@ yellow	жёлтый
 {} takes {} values	{} принимает значений: {}
 {} texts are not translated into {}	Текстов, не переведённых на {1}: {0}
 {} unused device data records removed	Удалено неиспользуемых записей данных устройств: {}
+{} was changed by another program since it was read: open it again and repeat the changes	{} изменён другой программой после чтения: откройте его снова и повторите изменения
 {} was not applied: {}	{} не применён: {}
 {} wiring marks belong to wires that no longer exist	Отметки монтажа ({}) относятся к проводам, которых больше нет
 {} without device tag on page {}	{} без обозначения устройства на листе {}

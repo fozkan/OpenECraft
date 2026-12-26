@@ -10,7 +10,7 @@ crates/openecraft-core/src/sample/cabinets.rs 1
 crates/openecraft-core/src/sample/connectors.rs 1
 crates/openecraft-core/src/sample/metering.rs 1
 crates/openecraft-core/src/sample/star_delta.rs 1
-crates/openecraft-core/src/store.rs 1
+crates/openecraft-core/src/store/archive_store.rs 1
 crates/openecraft-core/src/tables.rs 1
 crates/openecraft-core/src/testkit.rs 2
 crates/openecraft-design/src/conndef.rs 1

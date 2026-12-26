@@ -2677,7 +2677,7 @@ impl ProjectFolderStore {
         self.last = Saved::default();
         let result = self.folder.save_with(prj, writer).and_then(|saved| {
             self.last = saved;
-            self.finished()
+            super::finished(self.last, &mut self.revision)
         });
         super::counted(result, self.saved())
     }
@@ -2733,7 +2733,7 @@ impl ProjectFolderStore {
         self.last = Saved::default();
         self.last = self.folder.commit_folded(changes, seq, retry, writer)?;
         self.folder.manifest.layout = self.folder.manifest.layout.max(FOLDER_LAYOUT);
-        let result = self.finished();
+        let result = super::finished(self.last, &mut self.revision);
         super::counted(result, self.last).map_err(fold::Stopped::from)
     }
 
@@ -2750,16 +2750,6 @@ impl ProjectFolderStore {
         set.snapshots = snapshots::fold(new, &mut set.records, &|| models_of(fs, dir), &|name| fs.is_file(&dir.join(name)))?;
         Ok(set)
     }
-
-    /// A save or commit that kept files of another program is refused as the trait says:
-    /// the other files are written, the caller reads the project again and saves what is left.
-    fn finished(&mut self) -> Result<Revision, String> {
-        if self.last.foreign > 0 {
-            return Err(tr_fmt!("{} files were changed by another program and kept as they are", self.last.foreign));
-        }
-        self.revision += 1;
-        Ok(self.revision)
-    }
 }
 
 impl ProjectStore for ProjectFolderStore {
@@ -2770,12 +2760,12 @@ impl ProjectStore for ProjectFolderStore {
         self.last = Saved::default();
         self.last = self.folder.commit(changes)?;
         self.folder.manifest.layout = self.folder.manifest.layout.max(FOLDER_LAYOUT);
-        self.finished()
+        super::finished(self.last, &mut self.revision)
     }
     fn save(&mut self, prj: &Project) -> Result<Revision, String> {
         self.last = Saved::default();
         self.last = self.folder.save(prj)?;
-        self.finished()
+        super::finished(self.last, &mut self.revision)
     }
     fn saved(&self) -> Saved {
         self.last

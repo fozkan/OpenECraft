@@ -337,12 +337,7 @@ pub fn archive_with(prj: &Project, opts: &ArchiveOptions, reports: Vec<crate::ex
     let mut files = Vec::new();
     let version = match storage::split(&prj) {
         Ok(split) => {
-            // The index first: it says what the other files are.
-            let index = split.get_key_value(storage::INDEX).into_iter();
-            for (name, content) in index.chain(split.iter().filter(|(name, _)| *name != storage::INDEX)) {
-                zip.add(name, content);
-                files.push(name.clone());
-            }
+            files = add_split(&mut zip, &split);
             SPLIT_VERSION
         }
         // Never an archive without the project: as one project file (version 1).
@@ -356,45 +351,113 @@ pub fn archive_with(prj: &Project, opts: &ArchiveOptions, reports: Vec<crate::ex
         zip.add(PDF_FILE, pdf_with(pdf, &prj, reports).as_bytes());
         files.push(PDF_FILE.to_string());
     }
-    let manifest = Manifest {
+    let manifest = describe(&prj, version, &opts.date, &opts.comment, files);
+    zip.add(MANIFEST_FILE, serde_json::to_string_pretty(&manifest).unwrap_or_default().as_bytes());
+    Ok(zip.finish())
+}
+
+/// Adds the files of a split project to an archive, the index first: it says what the other
+/// files are. Returns their names in this order.
+fn add_split(zip: &mut ZipWriter, split: &storage::Files) -> Vec<String> {
+    let index = split.get_key_value(storage::INDEX).into_iter();
+    let files = index.chain(split.iter().filter(|(name, _)| *name != storage::INDEX));
+    files
+        .map(|(name, content)| {
+            zip.add(name, content);
+            name.clone()
+        })
+        .collect()
+}
+
+/// The manifest of an archive of `prj` that holds `files`.
+fn describe(prj: &Project, version: u32, date: &str, comment: &str, files: Vec<String>) -> Manifest {
+    Manifest {
         generator: format!("OpenECraft {}", env!("CARGO_PKG_VERSION")),
         version,
         format: prj.file_format(),
         name: prj.info.name.clone(),
         description: prj.info.description.clone(),
         revision: prj.info.revision.clone(),
-        archived: opts.date.clone(),
-        comment: opts.comment.clone(),
+        archived: date.into(),
+        comment: comment.into(),
         pages: prj.pages.len(),
         files,
         keep_until: String::new(),
-    };
+    }
+}
+
+/// An archive of the files of a split project, in place of one that said `was` of itself: its date and
+/// comment stay. An error for more than an archive can be read back with.
+pub(crate) fn packed(split: &storage::Files, was: &Manifest) -> Result<(Vec<u8>, Manifest), String> {
+    let most = usize::from(u16::MAX) - 1;
+    if split.len() > most {
+        return Err(tr_fmt!("The archive would hold {} files, more than {}", split.len(), most));
+    }
+    if split.values().map(Vec::len).sum::<usize>() > crate::zip::MAX_UNPACKED {
+        return Err(tr_fmt!("The archive unpacks to more than {} MB", crate::zip::MAX_UNPACKED >> 20));
+    }
+    let (prj, _) = storage::join(split)?;
+    let mut zip = ZipWriter::new(&was.archived);
+    let files = add_split(&mut zip, split);
+    let manifest = describe(&prj, SPLIT_VERSION, &was.archived, &was.comment, files);
     zip.add(MANIFEST_FILE, serde_json::to_string_pretty(&manifest).unwrap_or_default().as_bytes());
-    Ok(zip.finish())
+    Ok((zip.finish(), manifest))
+}
+
+/// How an archive holds its project.
+pub(crate) enum Held {
+    /// One project file (version 1): its text.
+    File(String),
+    /// The files of a split project.
+    Split,
+    /// The files of a project folder: all it holds, as the snapshots of its revisions are read from it.
+    Folder(Vec<(String, Vec<u8>)>),
 }
 
 /// Reads the project of an archive.
 pub fn restore(bytes: &[u8]) -> Result<(Project, Manifest, Conversion), String> {
-    let entries = read_zip(bytes)?;
-    let get = |name: &str| entries.iter().find(|(n, _)| n == name).map(|(_, b)| b);
-    let manifest: Manifest = get(MANIFEST_FILE).and_then(|m| serde_json::from_slice(m).ok()).unwrap_or_default();
+    let (manifest, held, files) = unpacked(bytes)?;
+    let (prj, conv) = project_of(&held, &files)?;
+    Ok((prj, manifest, conv))
+}
+
+/// What an archive holds: its manifest, how it holds the project and the project's files as the split
+/// format names them (none for one project file).
+pub(crate) fn unpacked(bytes: &[u8]) -> Result<(Manifest, Held, storage::Files), String> {
+    let mut entries = read_zip(bytes)?;
+    let at = |entries: &[(String, Vec<u8>)], name: &str| entries.iter().position(|(n, _)| n == name);
+    let manifest: Manifest = at(&entries, MANIFEST_FILE).and_then(|i| serde_json::from_slice(&entries[i].1).ok()).unwrap_or_default();
     if manifest.version > ARCHIVE_VERSION {
         return Err(crate::error_kind::coded(crate::error_kind::ErrorKind::NeedsUpgrade, tr_fmt!("The archive was written by a newer version (archive version {})", manifest.version)));
     }
     let folder = folder_files(&entries)?;
-    let (prj, conv) = match get(PROJECT_FILE) {
-        Some(text) => convert(&String::from_utf8_lossy(text))?,
+    if let Some(i) = at(&entries, PROJECT_FILE) {
+        let text = String::from_utf8_lossy(&entries[i].1).into_owned();
+        return Ok((manifest, Held::File(text), storage::Files::new()));
+    }
+    if let Some((_, files)) = folder {
+        return Ok((manifest, Held::Folder(entries), files));
+    }
+    if at(&entries, storage::INDEX).is_none() {
+        return Err(tr("The archive contains no project").to_string());
+    }
+    entries.retain(|(name, _)| name != MANIFEST_FILE && name != PDF_FILE);
+    Ok((manifest, Held::Split, entries.into_iter().collect()))
+}
+
+/// The project of an archive [`unpacked`] gave.
+pub(crate) fn project_of(held: &Held, files: &storage::Files) -> Result<(Project, Conversion), String> {
+    match held {
+        Held::File(text) => convert(text),
+        Held::Split => storage::join(files),
         // The daily backup of a folder: its records name the snapshots it holds (`storage::snapshots`).
-        None if folder.is_some() => {
-            let (mut prj, conv) = storage::join(&folder.map(|f| f.1).unwrap_or_default())?;
-            let read = |name: &str| get(name).cloned();
+        Held::Folder(entries) => {
+            let (mut prj, conv) = storage::join(files)?;
+            let read = |name: &str| entries.iter().find(|(n, _)| n == name).map(|(_, content)| content.clone());
             storage::snapshots::fill(&mut prj, &read, &|files| storage::join(files).map(|(kept, _)| kept));
-            (prj, conv)
+            Ok((prj, conv))
         }
-        None if get(storage::INDEX).is_some() => storage::join(&entries.into_iter().collect())?,
-        None => return Err(tr("The archive contains no project").to_string()),
-    };
-    Ok((prj, manifest, conv))
+    }
 }
 
 /// What an archive of a project folder holds of the project: `None` without a manifest

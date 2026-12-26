@@ -33,7 +33,7 @@ fn create_save_and_reload() {
     assert_eq!(entry.project.info.name, "Plant (changed)");
     // The folder of the project is a normal split project.
     let index = dir.join("Plant 1").join("Plant 1.oecp");
-    assert_eq!(folder::open(&index).unwrap().0.info.name, "Plant (changed)");
+    assert_eq!(FolderStore::open(&index).unwrap().load().unwrap().project.info.name, "Plant (changed)");
     assert!(dir.join("Plant 1").join("pages").is_dir());
     assert!(!dir.join("Plant 1.oec").exists());
 
