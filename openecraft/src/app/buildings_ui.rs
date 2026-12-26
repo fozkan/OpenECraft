@@ -7,20 +7,6 @@ use openecraft_ui::icons::{self, Icon};
 pub(crate) use openecraft_panes::app::buildings_ui::*;
 
 impl App {
-    pub(super) fn buildings_pane(&mut self, ui: &mut egui::Ui) {
-        let folder = self.ref_folder();
-        let out = buildings_pane(&mut self.session, &self.plugins, &mut self.buildings_ui, ui, folder.as_deref());
-        if let Some(a) = out.ref_action {
-            self.ref_drawing_action(ui.ctx(), a);
-        }
-        if let Some(tool) = out.site_tool {
-            self.panel_ui.choose_site_tool(tool);
-        }
-        if let Some(level) = out.open_plan {
-            self.io.open(ui.ctx(), crate::io::Purpose::FloorPlan(level));
-        }
-    }
-
     /// Runs the clicks of a properties window, each one undo step; an error is shown in
     /// the layout's status. Gives what the steps that went through did.
     fn properties_steps(&mut self, steps: Vec<Step>) -> Vec<(&'static str, Done)> {

@@ -332,7 +332,15 @@ impl App {
             // Only the main window's stand-in while the page is in a window of its own
             // (`PaneWindows::keep_document`); dropped from stored arrangements.
             T::Start => self.start_page(ui),
-            T::Help => self.help_pane(ui),
+            T::Help => {
+                let out = super::help_pane::help_pane(&self.editor, &mut self.help, ui);
+                if out.show {
+                    self.show_pane(Pane::Tool(T::Help));
+                }
+                if out.shortcuts {
+                    self.settings.open_at(settings_ui::Node::Shortcuts);
+                }
+            }
             T::Reports => self.reports_pane(ui),
             T::Tables => {
                 let out = super::tables_ui::tables_pane(&mut self.session, &mut self.tables_ui, ui);
@@ -390,7 +398,23 @@ impl App {
                     self.ask_next_revision("edit_connection_classes", asked.refusal, move |prj| classes::apply_step(prj, &step));
                 }
             }
-            T::TerminalStrips => self.strips_pane(ui),
+            T::TerminalStrips => {
+                let can_add = self.cmd_enabled(Cmd::NewTerminalStrip);
+                let out = super::engineering::strips_pane(&mut self.session, &self.plugins, &mut self.eng, can_add, ui);
+                let ctx = ui.ctx().clone();
+                for e in out.errors {
+                    self.notify_error(&ctx, e);
+                }
+                for step in out.steps {
+                    self.engineering_step(&ctx, step);
+                }
+                if out.new_strip {
+                    self.run(&ctx, Cmd::NewTerminalStrip);
+                }
+                if let Some((page, id)) = out.jump {
+                    self.goto(page, id);
+                }
+            }
             T::Plugs => {
                 let out = super::plugs_ui::plugs_pane(&mut self.session, &self.plugins, &mut self.plugs_ui, ui);
                 if out.diagram {
@@ -404,7 +428,31 @@ impl App {
                     self.notify_error(ui.ctx(), e);
                 }
             }
-            T::PlcOverview => self.plc_overview_pane(ui),
+            T::PlcOverview => {
+                let out = super::engineering::plc_overview_pane(&mut self.session, &self.plugins, &mut self.eng, ui);
+                let ctx = ui.ctx().clone();
+                if let Some(e) = out.error {
+                    self.notify_error(&ctx, e);
+                }
+                for n in out.notes {
+                    self.notify(&ctx, n);
+                }
+                if let Some(step) = out.step {
+                    self.engineering_step(&ctx, step);
+                }
+                if let Some(csv) = out.csv {
+                    self.export(&ctx, "plc_symbols.csv".into(), ("CSV", "csv"), csv);
+                }
+                if out.import {
+                    self.io.open(&ctx, Purpose::PlcTable);
+                }
+                if let Some((page, id)) = out.jump {
+                    self.goto(page, id);
+                }
+                if let Some(p) = out.probe {
+                    self.probe_plc_point(&p);
+                }
+            }
             T::PlcHardware => self.plc_hw_pane(ui),
             T::Macros => self.macros_pane(ui),
             T::Harnesses => {
@@ -429,7 +477,19 @@ impl App {
                 }
             }
             T::FieldWiring => self.field_pane(ui),
-            T::Buildings => self.buildings_pane(ui),
+            T::Buildings => {
+                let folder = self.ref_folder();
+                let out = super::buildings_ui::buildings_pane(&mut self.session, &self.plugins, &mut self.buildings_ui, ui, folder.as_deref());
+                if let Some(a) = out.ref_action {
+                    self.ref_drawing_action(ui.ctx(), a);
+                }
+                if let Some(tool) = out.site_tool {
+                    self.panel_ui.choose_site_tool(tool);
+                }
+                if let Some(level) = out.open_plan {
+                    self.io.open(ui.ctx(), Purpose::FloorPlan(level));
+                }
+            }
             T::Revisions => {
                 let user = self.user_name();
                 let out = super::revisions_ui::revisions_pane(&mut self.session, &mut self.revisions_ui, &user, &mut self.editor.show_revision_marks, ui);
@@ -567,7 +627,23 @@ impl App {
                     self.goto(page, id);
                 }
             }
-            T::Electrical => self.electrical_pane(ui),
+            T::Electrical => {
+                let out = super::electrical_ui::electrical_pane(&mut self.session, &mut self.electrical_ui, ui);
+                let ctx = ui.ctx().clone();
+                if out.import {
+                    self.io.open(&ctx, Purpose::RuleSets);
+                }
+                if let Some(json) = out.export {
+                    self.export(&ctx, "rule_sets.json".into(), (tr("OpenECraft rule sets"), "json"), json);
+                }
+                if let Some(k) = out.report {
+                    self.report_kind = k;
+                    self.show_reports = true;
+                }
+                if let Some((page, id)) = out.jump {
+                    self.goto(page, id);
+                }
+            }
             T::Inspection => {
                 let user = self.user_name();
                 let out = super::inspection_ui::inspection_pane(&mut self.session, &mut self.inspection_ui, &user, ui);
@@ -619,8 +695,27 @@ impl App {
                 }
             }
             T::Projects => self.projects_pane(ui),
-            T::Structure => self.structure_pane(ui),
-            T::PropertyDatabase => self.property_db_pane(ui),
+            T::Structure => {
+                let out = super::structure_ui::structure_pane(&mut self.session, &self.plugins, &mut self.structure_ui, ui);
+                let ctx = ui.ctx().clone();
+                if let Some(e) = out.error {
+                    self.notify_error(&ctx, e);
+                }
+                if let Some(a) = out.action {
+                    self.structure_action(&ctx, a);
+                }
+            }
+            T::PropertyDatabase => {
+                self.properties_ui.project = self.current;
+                let out = super::properties_ui::property_db_pane(&mut self.session, &self.plugins, &mut self.properties_ui, ui);
+                let ctx = ui.ctx().clone();
+                for n in out.notices {
+                    self.notify(&ctx, n);
+                }
+                if let Some(a) = out.action {
+                    self.property_db_action(&ctx, a);
+                }
+            }
             T::SymbolEditor => self.symbol_editor_pane(ui),
             T::BulkReplace => {
                 let can_replace = !self.view_only() && self.plugins.command("update_symbol").is_some();

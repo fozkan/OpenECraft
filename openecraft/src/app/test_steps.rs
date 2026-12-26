@@ -37,3 +37,33 @@ pub(super) fn refused<R: std::fmt::Debug>(session: &mut Session, f: impl FnOnce(
     assert_eq!(session.prj.writes(), writes);
     error
 }
+
+/// The middles of the texts `text` drawn in `shape`.
+fn find(shape: &egui::Shape, text: &str, at: &mut Vec<egui::Pos2>) {
+    match shape {
+        egui::Shape::Text(t) if t.galley.text() == text => at.push(t.pos + t.galley.rect.center().to_vec2()),
+        egui::Shape::Vec(v) => v.iter().for_each(|s| find(s, text, at)),
+        _ => {}
+    }
+}
+
+/// Clicks the first text `text` of a pane drawn without a window; gives what the pane answered to the click.
+pub(super) fn click<T>(ctx: &egui::Context, text: &str, mut pane: impl FnMut(&mut egui::Ui) -> T) -> T {
+    let mut frame = |events: Vec<egui::Event>| {
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1600., 3000.))), events, ..Default::default() };
+        let mut out = None;
+        let egui::FullOutput { shapes, mut textures_delta, .. } = ctx.run_ui(input, |ui| out = Some(pane(ui)));
+        textures_delta.clear();
+        let mut at = Vec::new();
+        shapes.iter().for_each(|c| find(&c.shape, text, &mut at));
+        (out.unwrap(), at)
+    };
+    // The first frames give the grids and the scroll areas their size.
+    for _ in 0..2 {
+        frame(Vec::new());
+    }
+    let pos = *frame(Vec::new()).1.first().unwrap_or_else(|| panic!("{text} is in the pane"));
+    let button = |pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
+    frame(vec![egui::Event::PointerMoved(pos), button(true)]);
+    frame(vec![button(false)]).0
+}

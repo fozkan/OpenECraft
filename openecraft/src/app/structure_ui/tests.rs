@@ -4,7 +4,7 @@ use crate::session::Session;
 use openecraft_api::Plugins;
 use openecraft_core::model::Project;
 use openecraft_core::page_tree::Level;
-use openecraft_core::structure::{Dt, PageNumbers, WorkArea};
+use openecraft_core::structure::{Dt, PageAspectKind, PageNumbers, WorkArea, PAGE_ASPECTS};
 
 fn project(session: &Session) -> Project {
     Project::clone(&session.prj)
@@ -54,22 +54,23 @@ fn step(session: &mut Session, step: Step) -> Result<Option<String>, String> {
 #[test]
 fn drawing_the_pane_writes_nothing() {
     let ctx = egui::Context::default();
-    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
     let mut prj = demo();
     prj.structures.define(Aspect::Function, "A1", "Feed");
     prj.structures.work_areas.push(WorkArea { name: "Cabinet".into(), filter: Dt::default() });
     assert!(prj.structures.page_aspect("document").is_none());
-    app.replace_project(prj, None);
-    let (before, rev) = (project(&app.session), app.session.history.rev);
+    let mut session = Session::new(prj, None);
+    let mut st = StructureUi::default();
+    let (before, rev) = (project(&session), session.history.rev);
     for _ in 0..2 {
         ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1200., 900.))), ..Default::default() }, |ui| {
-            app.structure_pane(ui);
+            let out = structure_pane(&mut session, &plugins(), &mut st, ui);
+            assert!(out.error.is_none() && out.action.is_none());
         })
         .drop_without_applying_deltas();
-        app.session.commit(true);
+        session.commit(true);
     }
-    assert_eq!(app.session.history.rev, rev);
-    assert_eq!(project(&app.session), before);
+    assert_eq!(session.history.rev, rev);
+    assert_eq!(project(&session), before);
 }
 
 #[test]
@@ -273,4 +274,17 @@ fn switching_a_page_aspect_keeps_the_aspects_and_switching_aspects_keeps_the_pag
     one_step(&mut session, |s| step(s, Step::PageAspect(kind, false))).unwrap();
     assert!(session.prj.structures.page_aspect("document").is_none());
     assert_eq!(session.prj.structures.aspects, [Aspect::Function, Aspect::Product]);
+}
+
+#[test]
+fn a_click_is_given_back_and_writes_nothing_itself() {
+    let ctx = egui::Context::default();
+    let mut session = session();
+    let mut st = StructureUi::default();
+    let before = project(&session);
+    let mut clicked = |text: &str| super::super::test_steps::click(&ctx, text, |ui| structure_pane(&mut session, &plugins(), &mut st, ui)).action;
+    assert!(matches!(clicked(tr("Load template…")), Some(Action::LoadTemplate)));
+    assert!(matches!(clicked(tr("Save as template…")), Some(Action::SaveTemplate)));
+    assert!(matches!(clicked(tr("Apply template")), Some(Action::Edit(Step::Template(0)))));
+    assert_eq!(project(&session), before);
 }

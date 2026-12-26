@@ -102,7 +102,10 @@ fn app() -> (App, egui::Context) {
 }
 
 fn draw(app: &mut App, ctx: &egui::Context) {
-    ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1200., 900.))), ..Default::default() }, |ui| app.property_db_pane(ui)).drop_without_applying_deltas();
+    ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1200., 900.))), ..Default::default() }, |ui| {
+        let out = property_db_pane(&mut app.session, &app.plugins, &mut app.properties_ui, ui);
+        assert!(out.notices.is_empty() && out.action.is_none());
+    }).drop_without_applying_deltas();
 }
 
 #[test]
@@ -503,4 +506,18 @@ fn a_value_set_for_the_project_from_the_grid_shows_on_every_object_without_its_o
     run_steps(&mut session, &plugins(), &mut st, Out { steps: vec![Step::Project("user.note".into(), "Plant".into())], ..Default::default() });
     assert!(st.values_grid.error.is_some());
     assert_eq!((project(&session), session.history.rev), (before, rev));
+}
+
+#[test]
+fn a_click_for_the_window_is_given_back_and_a_change_is_a_step_of_the_pane() {
+    use super::super::test_steps::click;
+    let ctx = egui::Context::default();
+    let mut session = session();
+    let mut st = PropertiesUi { tab: Tab::Schemes, scheme: "Plate".into(), ..Default::default() };
+    let before = project(&session);
+    let out = click(&ctx, tr("Import library…"), |ui| property_db_pane(&mut session, &plugins(), &mut st, ui));
+    assert!(matches!(out.action, Some(Action::Import)));
+    let out = click(&ctx, tr("Export library…"), |ui| property_db_pane(&mut session, &plugins(), &mut st, ui));
+    assert!(matches!(out.action, Some(Action::Export)));
+    assert_eq!(project(&session), before);
 }

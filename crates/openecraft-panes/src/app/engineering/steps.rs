@@ -59,8 +59,6 @@ pub enum Step {
     SaveBox(BoxAt),
     /// The box is removed (its items stay).
     RemoveBox(BoxAt),
-    /// A number left typed for the terminal symbol `id` whose field is no longer shown.
-    Number { id: u64, text: String },
     /// End brackets and end plates from the parts of the terminals, or not.
     Accessories { strip: String, automatic: bool },
     /// The PE terminals contact the mounting rail, or not.
@@ -200,6 +198,11 @@ fn by_command(before: &Scheme, after: &Scheme) -> bool {
         && after.columns.iter().enumerate().all(|(i, c)| !after.columns[..i].contains(c))
 }
 
+/// Gives the terminal symbol `id` the number left typed whose field is no longer shown, as one undo step.
+pub fn number_terminal(session: &mut Session, id: u64, text: &str) -> Result<(), String> {
+    edit_copy(session, "set_terminal_number", |prj| super::commit_number(prj, id, text))
+}
+
 /// Runs the click `step` as one undo step (an edit still open, a text typed, is committed first). Gives the message to
 /// show for it, if any; a step that is refused gives the reason and changes nothing. The terminal strip clicks with a
 /// command of their own run it, so do the scheme clicks and readdressing a card; they give the reason and change
@@ -258,7 +261,6 @@ pub fn engineering_step(session: &mut Session, plugins: &Plugins, parts_db: &Par
             }
         })
         .map(|()| None),
-        Step::Number { id, text } => edit_copy(session, "set_terminal_number", |prj| super::commit_number(prj, id, &text)).map(|()| None),
         Step::Accessories { strip, automatic } => {
             terminals(plugins)?;
             run_named(session, plugins, "set_strip", json!({ "strip": strip, "automatic_accessories": automatic })).map(|_| None)
