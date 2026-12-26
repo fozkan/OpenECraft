@@ -3842,6 +3842,7 @@ Short-circuit power of the network	Kurzschlussleistung des Netzes	Puissance de c
 Shorten ferrule to {} mm	Aderendhülse auf {} mm kürzen	Raccourcir l'embout à {} mm	Acortar la puntera a {} mm
 Shortest profile	Kürzestes Profil	Profilé le plus court	Perfil más corto
 Show	Anzeigen	Afficher	Mostrar
+Show a branch first	Zeigen Sie zuerst einen Zweig an	Affichez d'abord une branche	Muestre primero una rama
 Show a row of buttons for the view settings at the top of the 3D view	Eine Reihe von Schaltflächen für die Ansichtseinstellungen oben in der 3D-Ansicht zeigen	Afficher une rangée de boutons pour les réglages d'affichage en haut de la vue 3D	Mostrar una fila de botones para los ajustes de vista en la parte superior de la vista 3D
 Show accepted messages again when their text changes	Akzeptierte Meldungen wieder zeigen, wenn sich ihr Text ändert	Afficher de nouveau les messages acceptés quand leur texte change	Volver a mostrar los mensajes aceptados cuando cambia su texto
 Show all duct covers	Alle Deckel einblenden	Afficher tous les couvercles de goulotte	Mostrar todas las tapas de canaleta
@@ -4190,6 +4191,7 @@ Take over selected ({})	Ausgewählte übernehmen ({})	Reprendre la sélection ({
 Take over {} changes	{} Änderungen übernehmen	Reprendre {} modifications	Aplicar {} cambios
 Take page out of its option	Seite aus ihrer Option nehmen	Retirer la page de son option	Sacar la página de su opción
 Take pre-planning from the selected segment	Vorplanung aus dem gewählten Segment übernehmen	Reprendre la préplanification du segment sélectionné	Tomar la preplanificación del segmento seleccionado
+Take project changes	Projektänderungen übernehmen	Reprendre les modifications du projet	Tomar los cambios del proyecto
 Take selection out of its option	Auswahl aus ihrer Option nehmen	Retirer la sélection de son option	Sacar la selección de su opción
 Take single-line from the open page	Einpolig aus der offenen Seite übernehmen	Reprendre l'unifilaire de la page ouverte	Tomar unifilar de la página abierta
 Take the acceptance back	Akzeptanz zurücknehmen	Annuler l'acceptation	Deshacer la aceptación
@@ -4199,6 +4201,8 @@ Take the merge back	Merge zurücknehmen	Annuler la fusion	Deshacer la fusión
 Take the panel layout from the open mounting layout	Schaltschrankaufbau aus dem offenen Montageplan übernehmen	Reprendre l'implantation d'armoire de l'implantation ouverte	Tomar el diseño del armario de la distribución de montaje abierta
 Take the room out of the building; it stays where it stands	Raum aus dem Gebäude nehmen; er bleibt, wo er steht	Retirer la pièce du bâtiment ; elle reste où elle est	Sacar la sala del edificio; queda donde está
 Take the selection	Auswahl übernehmen	Prendre la sélection	Tomar la selección
+Take what the project changed since into the branch as one undo step; the branch then goes on from the project as it is	Übernimmt als ein Rückgängig-Schritt in den Zweig, was das Projekt seitdem geändert hat; der Zweig geht dann vom Projekt aus, wie es jetzt ist	Reprend dans la branche, en une seule étape d'annulation, ce que le projet a modifié depuis ; la branche repart alors du projet tel qu'il est	Lleva a la rama, como un solo paso de deshacer, lo que el proyecto cambió desde entonces; la rama parte luego del proyecto tal como está
+Take with these sides	Mit diesen Seiten übernehmen	Reprendre avec ces côtés	Tomar con estos lados
 Taken into the drawing: drawn faded	In die Zeichnung übernommen: blass dargestellt	Reprise dans le dessin : affichée en pâle	Adoptada en el dibujo: se muestra atenuada
 Takes over the layers of a settings scheme, e.g. exported from another project	Übernimmt die Ebenen eines Einstellungsschemas, z. B. aus einem anderen Projekt exportiert	Reprend les calques d'un schéma de paramètres, p. ex. exporté d'un autre projet	Adopta las capas de un esquema de ajustes, p. ej. exportado de otro proyecto
 Takes the comments as function texts (matched by address)	Übernimmt die Kommentare als Funktionstexte (zugeordnet über die Adresse)	Reprend les commentaires comme textes de fonction (associés par l'adresse)	Toma los comentarios como textos de función (asignados por la dirección)
@@ -4269,6 +4273,7 @@ The branch at GitHub that gets the changes	Der Zweig bei GitHub, der die Änderu
 The branch has the pull request #{} already, and no other one was made	Der Zweig hat schon den Pull Request #{}, und es wurde kein weiterer erstellt	La branche a déjà la pull request n° {}, et aucune autre n'a été créée	La rama ya tiene el pull request n.º {}, y no se creó otro
 The branch {} and the project changed the same values	Der Zweig {} und das Projekt haben dieselben Werte geändert	La branche {} et le projet ont modifié les mêmes valeurs	La rama {} y el proyecto cambiaron los mismos valores
 The branch {} has no pull request yet. A new one goes to {}	Der Zweig {} hat noch keinen Pull Request. Ein neuer geht an {}	La branche {} n'a pas encore de pull request. Une nouvelle va à {}	La rama {} aún no tiene pull request. Uno nuevo va a {}
+The branch {} has the changes of the project	Der Zweig {} hat die Änderungen des Projekts	La branche {} a les modifications du projet	La rama {} tiene los cambios del proyecto
 The branch {} holds the working section {}	Der Zweig {} hält den Arbeitsabschnitt {}	La branche {} retient la section de travail {}	La rama {} retiene la sección de trabajo {}
 The branch {} is shown: its changes stay apart from the project	Der Zweig {} wird angezeigt: Seine Änderungen bleiben vom Projekt getrennt	La branche {} est affichée : ses modifications restent à part du projet	Se muestra la rama {}: sus cambios quedan aparte del proyecto
 The branch {} is shown; go back to the project first	Der Zweig {} wird angezeigt; kehren Sie zuerst zum Projekt zurück	La branche {} est affichée ; revenez d'abord au projet	Se muestra la rama {}; vuelva primero al proyecto
@@ -4540,6 +4545,7 @@ The project folder has a new project ID	Der Projektordner hat eine neue Projekt-
 The project folder is being reorganised	Der Projektordner wird gerade reorganisiert	Le dossier de projet est en cours de réorganisation	La carpeta del proyecto se está reorganizando
 The project folder is being reorganised: your changes are kept and written when that is done	Der Projektordner wird gerade reorganisiert: Ihre Änderungen bleiben erhalten und werden danach geschrieben	Le dossier de projet est en cours de réorganisation : vos modifications sont conservées et seront écrites ensuite	La carpeta del proyecto se está reorganizando: sus cambios se conservan y se escribirán después
 The project has changes that are not committed, and the other branch would replace them. Commit them first, or create a new branch, which takes them along	Das Projekt hat Änderungen, die nicht committet sind, und der andere Zweig würde sie ersetzen. Committen Sie sie zuerst, oder erzeugen Sie einen neuen Zweig, der sie mitnimmt	Le projet a des modifications sans commit, et l'autre branche les remplacerait. Faites-en d'abord le commit, ou créez une nouvelle branche, qui les emporte	El proyecto tiene cambios sin commit, y la otra rama los reemplazaría. Haga primero su commit, o cree una rama nueva, que se los lleva
+The project has no changes that the branch {} lacks	Das Projekt hat keine Änderungen, die dem Zweig {} fehlen	Le projet n'a aucune modification qui manque à la branche {}	El proyecto no tiene cambios que le falten a la rama {}
 The project has no reference drawings	Das Projekt hat keine Referenzzeichnungen	Le projet n'a pas de dessins de référence	El proyecto no tiene dibujos de referencia
 The project has no rooms	Das Projekt hat keine Räume	Le projet n'a pas de salles	El proyecto no tiene salas
 The project has no working sections yet: give one a title and a filter below, then save it.	Das Projekt hat noch keine Arbeitsabschnitte: Geben Sie unten einem einen Titel und einen Filter und speichern Sie ihn.	Le projet n'a pas encore de sections de travail : donnez un titre et un filtre à une section ci-dessous, puis enregistrez-la.	El proyecto aún no tiene secciones de trabajo: dé a una un título y un filtro abajo y guárdela.

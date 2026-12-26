@@ -298,3 +298,88 @@ fn a_held_section_is_kept_from_the_other_branches() {
     run(&mut s, "branch_merge", json!({ "name": "w" })).unwrap();
     assert_eq!(description(&s), "Whole");
 }
+
+#[test]
+fn a_subproject_takes_what_the_project_changed_since() {
+    let (mut s, page) = folder("branch-update");
+    let other = s.project().unwrap().pages[1].name.clone();
+    run(&mut s, "define_working_section", json!({ "name": "front", "filter": format!("page.name = \"{page}\"") })).unwrap();
+    run(&mut s, "branch_create", json!({ "name": "sub", "section": "front" })).unwrap();
+    assert!(run(&mut s, "branch_update", json!({})).is_err(), "no branch is named");
+    assert_eq!(run(&mut s, "branch_update", json!({ "name": "sub" })).unwrap(), json!({ "branch": "sub", "updated": false }));
+    run(&mut s, "set_page", json!({ "page": other, "description": "Main" })).unwrap();
+    run(&mut s, "branch_switch", json!({ "name": "sub" })).unwrap();
+    run(&mut s, "set_page", json!({ "page": page, "description": "Branch" })).unwrap();
+    let other_page = |s: &Session| s.project().unwrap().pages[1].description.clone();
+    let before = other_page(&s);
+    assert_eq!(run(&mut s, "branch_update", json!({ "dry_run": true })).unwrap(), json!({ "branch": "sub", "conflicts": [], "updated": false, "new": true }));
+    assert_eq!(other_page(&s), before, "a dry run changes nothing");
+    crate::testing::one_step(&mut s, "branch_update", json!({}), "branch_update");
+    assert_eq!((description(&s).as_str(), other_page(&s).as_str()), ("Branch", "Main"));
+    run(&mut s, "undo", json!({})).unwrap();
+    assert_eq!((description(&s), other_page(&s)), ("Branch".into(), before));
+    let kept = read(&s, "sub").unwrap().changes().unwrap().len();
+    assert_eq!(kept, 1);
+    run(&mut s, "redo", json!({})).unwrap();
+    assert_eq!(run(&mut s, "branch_changes", json!({})).unwrap()["changes"].as_array().unwrap().len(), kept);
+    let e = run(&mut s, "set_page", json!({ "page": other, "description": "x" })).unwrap_err();
+    assert!(e.contains("front"), "{e}");
+    run(&mut s, "branch_switch", json!({})).unwrap();
+    run(&mut s, "branch_merge", json!({ "name": "sub" })).unwrap();
+    assert_eq!((description(&s).as_str(), other_page(&s).as_str()), ("Branch", "Main"));
+}
+
+/// By its name from the project, as one run of the command line does it, and with a side for a conflict.
+#[test]
+fn a_branch_is_updated_by_its_name_and_a_conflict_needs_a_side() {
+    let (mut s, page) = folder("branch-update-name");
+    run(&mut s, "branch_create", json!({ "name": "b" })).unwrap();
+    run(&mut s, "branch_switch", json!({ "name": "b" })).unwrap();
+    run(&mut s, "set_page", json!({ "page": page, "description": "Branch" })).unwrap();
+    run(&mut s, "branch_switch", json!({})).unwrap();
+    run(&mut s, "set_page", json!({ "page": page, "description": "Main" })).unwrap();
+    let preview = run(&mut s, "branch_update", json!({ "name": "b", "dry_run": true })).unwrap();
+    let file = preview["conflicts"][0]["file"].as_str().unwrap().to_string();
+    let e = run(&mut s, "branch_update", json!({ "name": "b" })).unwrap_err();
+    assert!(e.contains("--take") && e.contains(&file), "{e}");
+    assert_eq!((current(&s), description(&s).as_str()), (None, "Main"), "back on the project, which is as it was");
+    let take = format!("{file}=theirs");
+    assert_eq!(run(&mut s, "branch_update", json!({ "name": "b", "take": take })).unwrap()["updated"], true);
+    assert_eq!((current(&s), description(&s).as_str()), (None, "Main"));
+    run(&mut s, "branch_merge", json!({ "name": "b" })).unwrap();
+    assert_eq!(description(&s), "Branch");
+}
+
+/// Another program changed the project while the tools worked on the branch: its folder tells what is new.
+#[test]
+fn an_update_reads_the_project_from_its_folder() {
+    let (mut s, page) = folder("branch-update-folder");
+    run(&mut s, "branch_create", json!({ "name": "b" })).unwrap();
+    run(&mut s, "branch_switch", json!({ "name": "b" })).unwrap();
+    let mut other = session();
+    run(&mut other, "open_project", json!({ "path": s.branch_manifest().unwrap() })).unwrap();
+    run(&mut other, "set_page", json!({ "page": page, "description": "Main" })).unwrap();
+    assert_eq!(run(&mut s, "branch_update", json!({})).unwrap()["updated"], true);
+    assert_eq!(description(&s), "Main");
+}
+
+/// The undo of a merge leaves the work on the branch, whatever was tried in between.
+#[test]
+fn an_update_after_a_merge_does_not_lose_the_work_of_the_branch() {
+    let (mut s, page) = folder("branch-update-merged");
+    run(&mut s, "branch_create", json!({ "name": "b" })).unwrap();
+    run(&mut s, "branch_switch", json!({ "name": "b" })).unwrap();
+    run(&mut s, "set_page", json!({ "page": page, "description": "Branch" })).unwrap();
+    run(&mut s, "branch_switch", json!({})).unwrap();
+    let before = description(&s);
+    run(&mut s, "branch_merge", json!({ "name": "b" })).unwrap();
+    let e = run(&mut s, "branch_update", json!({ "name": "b" })).unwrap_err();
+    assert!(e.contains("merged before"), "{e}");
+    run(&mut s, "undo", json!({})).unwrap();
+    assert_eq!(description(&s), before);
+    let other = s.project().unwrap().pages[1].name.clone();
+    run(&mut s, "set_page", json!({ "page": other, "description": "Main" })).unwrap();
+    assert_eq!(run(&mut s, "branch_update", json!({ "name": "b" })).unwrap()["updated"], true);
+    run(&mut s, "branch_merge", json!({ "name": "b", "again": true })).unwrap();
+    assert_eq!((description(&s).as_str(), s.project().unwrap().pages[1].description.as_str()), ("Branch", "Main"));
+}

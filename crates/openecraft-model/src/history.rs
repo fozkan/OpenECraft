@@ -453,7 +453,7 @@ impl History {
         if !self.step_back(prj) {
             return self.can_undo().then(|| self.drop_unfit());
         }
-        let reason = before.and_then(|b| crate::model::protection::refused(&b, prj, crate::model::protection::SET_PROTECTION));
+        let reason = before.and_then(|b| step_refused(&b, prj));
         if reason.is_some() {
             self.step_forward(prj);
         }
@@ -494,7 +494,7 @@ impl History {
         let state = self.new_state();
         self.redo.push(std::mem::replace(&mut self.state, state));
         self.restore(prj);
-        let reason = before.and_then(|b| crate::model::protection::refused(&b, prj, crate::model::protection::SET_PROTECTION));
+        let reason = before.and_then(|b| step_refused(&b, prj));
         if reason.is_some() {
             self.step_forward(prj);
         }
@@ -516,7 +516,7 @@ impl History {
         if !self.step_forward(prj) {
             return None;
         }
-        let reason = before.and_then(|b| crate::model::protection::refused(&b, prj, crate::model::protection::SET_PROTECTION));
+        let reason = before.and_then(|b| step_refused(&b, prj));
         if reason.is_some() {
             self.step_back(prj);
         }
@@ -589,4 +589,14 @@ impl History {
         prj.settle_device_refs();
         self.rev += 1;
     }
+}
+
+/// Why an undo or redo from `before` to `after` is refused for what is protected. One that gives a branch another start takes
+/// back or repeats an update of the branch, which brings the project with what was protected and changed there.
+fn step_refused(before: &Project, after: &Project) -> Option<String> {
+    use crate::model::protection::{refused, SET_PROTECTION};
+    if before.subprojects.start != after.subprojects.start {
+        return None;
+    }
+    refused(before, after, SET_PROTECTION)
 }

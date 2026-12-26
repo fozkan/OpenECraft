@@ -285,3 +285,180 @@ fn a_copy_with_an_id_of_its_own_holds_nothing() {
     step(&mut main, |p| page(p, A).description = "x".into()).unwrap();
     step(&mut head, |p| page(p, B).description = "x".into()).unwrap();
 }
+
+/// The branch `b` after it took over `main`, with the side `side` in every file with conflicts, and the conflicts.
+fn updated(b: &Branch, main: &mut Project, side: Side) -> (Branch, Vec<String>) {
+    let above = b.ids_end();
+    let (next, places) = match b.update(main, &BTreeMap::new(), above) {
+        Ok(next) => (next, Vec::new()),
+        Err(list) => {
+            let take = list.iter().map(|c| (c.file.clone(), side)).collect();
+            (b.update(main, &take, above).unwrap(), list.into_iter().map(|c| c.place).collect())
+        }
+    };
+    let next = next.expect("the project changed");
+    next.leave_ids(main);
+    (next, places)
+}
+
+fn nothing_new(b: &Branch, main: &Project) -> bool {
+    b.update(main, &BTreeMap::new(), 0).unwrap().is_none()
+}
+
+#[test]
+fn an_update_takes_what_is_outside_and_the_merge_brings_the_section_alone() {
+    let (mut main, mut b) = handed_out();
+    assert!(nothing_new(&b, &main), "the hold is no change");
+    change(&mut b, &main, |p| page(p, A).description = "Motors".into());
+    assert!(nothing_new(&b, &main), "a change of the branch is none of the project");
+    step(&mut main, |p| page(p, B).description = "Pumps".into()).unwrap();
+    step(&mut main, |p| p.info.company = "x".into()).unwrap();
+    step(&mut main, |p| rename_device(p, "-K9", "-K90")).unwrap();
+    let (b, conflicts) = updated(&b, &mut main, Side::Ours);
+    assert!(conflicts.is_empty(), "{conflicts:?}");
+    let head = b.project().unwrap();
+    assert_eq!((head.pages[0].description.as_str(), head.pages[0].symbols[1].tag.as_str()), ("Motors", "-K90"));
+    assert_eq!((&head.pages[1..], &head.devices, &head.info), (&main.pages[1..], &main.devices, &main.info));
+    assert_eq!(b.changes().unwrap().len(), 1, "the review shows the branch's own change alone: {:?}", b.changes());
+    assert!(nothing_new(&b, &main));
+    // Another round, then the merge.
+    step(&mut main, |p| page(p, B).description = "Pumps 2".into()).unwrap();
+    let (mut b, _) = updated(&b, &mut main, Side::Ours);
+    names(step(&mut b.project().unwrap(), |p| page(p, B).description = "x".into()), "9");
+    change(&mut b, &main, |p| page(p, A2).description = "Lights".into());
+    let merged = merge(&b, &main).unwrap();
+    let found: Vec<&str> = merged.pages.iter().map(|p| p.description.as_str()).collect();
+    assert_eq!(found, ["Motors", "Lights", "Pumps 2"]);
+    assert_eq!((&merged.info, merged.subprojects.is_empty()), (&main.info, true));
+}
+
+/// A section the project took back: the value both changed is decided once.
+#[test]
+fn a_conflict_decided_in_an_update_does_not_come_back() {
+    for (side, kept) in [(Side::Ours, "Main"), (Side::Theirs, "Branch")] {
+        let (mut main, mut b) = handed_out();
+        change(&mut b, &main, |p| page(p, A).description = "Branch".into());
+        release(&mut main.subprojects, "a");
+        // Another branch held it since, and is merged.
+        let mut other = branch(&mut main, "c", "Cabinet A").unwrap();
+        change(&mut other, &main, |p| {
+            page(p, A).description = "Main".into();
+            page(p, A).symbols[2].pos = p_at(9.0);
+        });
+        let mut main = merge(&other, &main).unwrap();
+        let (b, conflicts) = updated(&b, &mut main, side);
+        assert_eq!(conflicts.len(), 1, "{conflicts:?}");
+        let head = b.project().unwrap();
+        assert_eq!((head.pages[0].description.as_str(), head.pages[0].symbols[2].pos), (kept, p_at(9.0)));
+        assert!(nothing_new(&b, &main));
+        assert_eq!(merge(&b, &main).unwrap().pages[0].description, kept);
+    }
+}
+
+/// What the project adds to a section, or moves into it, is not held for the branch: it stays the project's.
+#[test]
+fn what_the_section_selects_since_is_not_the_branchs() {
+    let (mut main, mut b) = handed_out();
+    let mut own = 0;
+    change(&mut b, &main, |p| {
+        let mut new = Page::new(p.new_id(), "3", "", PageKind::Schematic);
+        new.location = "A1".into();
+        (own, new.symbols) = (new.id, vec![symbol(p.new_id(), "coil", "-K3")]);
+        p.pages.push(new);
+    });
+    step(&mut main, |p| page(p, B).location = "A1".into()).unwrap();
+    step(&mut main, |p| {
+        let mut new = Page::new(3000, "30", "", PageKind::Schematic);
+        new.location = "A1".into();
+        new.symbols.push(symbol(3001, "coil", "-K30"));
+        p.pages.push(new);
+    }).unwrap();
+    let (mut b, _) = updated(&b, &mut main, Side::Ours);
+    let mut head = b.head(&main).unwrap();
+    for id in [B, 3000] {
+        names(step(&mut head, |p| page(p, id).description = "x".into()), "Cabinet A");
+    }
+    names(step(&mut head, |p| p.devices.entry("-K30".into()).or_default().description = "x".into()), "-K30");
+    let shown = read_only(&head);
+    assert_eq!([A, own, B, 3000].map(|id| shown.page(id).is_some()), [false, false, true, true]);
+    step(&mut head, |p| page(p, A).description = "Motors".into()).unwrap();
+    step(&mut head, |p| page(p, own).description = "Own".into()).unwrap();
+    b.record(&head);
+    // The filter changes and goes: what the branch has stays its own, and new objects go on its pages.
+    step(&mut main, |p| p.forms.view_defs[0].filter = "page.location = \"C1\"".into()).unwrap();
+    let (b, _) = updated(&b, &mut main, Side::Ours);
+    step(&mut main, |p| p.forms.view_defs.clear()).unwrap();
+    let (mut b, _) = updated(&b, &mut main, Side::Ours);
+    let mut head = b.head(&main).unwrap();
+    let id = head.new_id();
+    step(&mut head, |p| page(p, own).symbols.push(symbol(id, "coil", "-K4"))).unwrap();
+    names(step(&mut head, |p| page(p, B).description = "x".into()), "9");
+    b.record(&head);
+    let merged = merge(&b, &main).unwrap();
+    let there = merged.pages.iter().find(|p| p.id == own).unwrap();
+    assert_eq!((there.description.as_str(), there.symbols.len(), merged.pages[0].description.as_str()), ("Own", 2, "Motors"));
+}
+
+#[test]
+fn objects_deleted_on_one_side_of_an_update() {
+    // Outside, and on the branch.
+    let (mut main, mut b) = handed_out();
+    change(&mut b, &main, |p| p.pages.retain(|pg| pg.id != A2));
+    step(&mut main, |p| p.pages.push(Page::new(3000, "30", "", PageKind::Schematic))).unwrap();
+    let (mut b, _) = updated(&b, &mut main, Side::Ours);
+    step(&mut main, |p| p.pages.retain(|pg| pg.id != 3000)).unwrap();
+    change(&mut b, &main, |p| page(p, A).description = "Motors".into());
+    let (b, conflicts) = updated(&b, &mut main, Side::Ours);
+    let ids = |p: &Project| p.pages.iter().map(|p| p.id).collect::<Vec<_>>();
+    assert_eq!((ids(&b.project().unwrap()), conflicts.len()), (vec![A, B], 0));
+    assert_eq!(ids(&merge(&b, &main).unwrap()), [A, B]);
+    // In the section taken back: deleted there and changed here is a conflict.
+    for (side, kept) in [(Side::Ours, false), (Side::Theirs, true)] {
+        let (mut main, mut b) = handed_out();
+        change(&mut b, &main, |p| page(p, A2).description = "Branch".into());
+        release(&mut main.subprojects, "a");
+        step(&mut main, |p| p.pages.retain(|pg| pg.id != A2)).unwrap();
+        let (b, conflicts) = updated(&b, &mut main, side);
+        assert!(conflicts.iter().any(|c| c == "modify/delete"), "{conflicts:?}");
+        assert!(nothing_new(&b, &main));
+        assert_eq!(ids(&b.project().unwrap()).contains(&A2), kept);
+        assert_eq!(ids(&merge(&b, &main).unwrap()).contains(&A2), kept);
+    }
+}
+
+/// The next tag of the counter goes to a device on both sides: the update names it, and goes on once one is renamed.
+#[test]
+fn a_tag_given_on_both_sides_stops_the_update_until_one_is_renamed() {
+    let (mut main, mut b) = handed_out();
+    let add = |p: &mut Project, on: u64| {
+        let (id, tag) = (p.new_id(), p.next_tag("", "K"));
+        page(p, on).symbols.push(symbol(id, "coil", &tag));
+        tag
+    };
+    let mut given = String::new();
+    change(&mut b, &main, |p| given = add(p, A));
+    step(&mut main, |p| assert_eq!(add(p, B), given)).unwrap();
+    let refused = b.update(&main, &BTreeMap::new(), 0).unwrap_err();
+    assert!(refused.iter().any(|c| c.file.is_empty() && c.place.contains(&given)), "{refused:?}");
+    change(&mut b, &main, |p| rename_device(p, &given, "-K77"));
+    let (mut b, _) = updated(&b, &mut main, Side::Ours);
+    change(&mut b, &main, |p| assert!(![given.as_str(), "-K77"].contains(&add(p, A).as_str()), "the counter goes on past both"));
+    let merged = merge(&b, &main).unwrap();
+    assert!(["-K77", given.as_str()].iter().all(|tag| merged.names.contains_key(*tag)));
+}
+
+#[test]
+fn only_an_update_brings_what_is_outside_and_what_the_project_protected() {
+    let (mut main, mut b) = handed_out();
+    change(&mut b, &main, |p| page(p, A).description = "Motors".into());
+    page(&mut main, B).description = "Pumps".into();
+    main.protection.objects.insert(B, Default::default());
+    main.info.id = "other".into();
+    let head = b.project().unwrap();
+    let (b, _) = updated(&b, &mut main, Side::Ours);
+    let after = b.project().unwrap();
+    assert!(refused(&head, &after, "edit").is_some());
+    assert_eq!(refused(&head, &after, BRANCH_UPDATE), None);
+    assert_eq!(crate::model::protection::refused(&head, &after, BRANCH_UPDATE), None);
+    assert!(after.branch_limit().is_some(), "limited under the new id of the project too");
+}

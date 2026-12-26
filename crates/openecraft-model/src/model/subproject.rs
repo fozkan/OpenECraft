@@ -4,6 +4,9 @@ use super::Project;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
+/// The command that takes what the project changed since into a branch: it brings the project as it is.
+pub const BRANCH_UPDATE: &str = "branch_update";
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
 #[serde(default)]
 pub struct Subprojects {
@@ -17,6 +20,10 @@ pub struct Subprojects {
     /// In the project of a branch: the working section it is limited to ([`Project::branch_limit`]).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub limit: Option<HeldSection>,
+    /// In the project of a branch: which of its starts it goes on from, a new one after each [`BRANCH_UPDATE`]. A state
+    /// of the history names its start this way, so that the undo of an update goes back to the start before.
+    #[serde(skip_serializing_if = "is_first")]
+    pub start: u32,
 }
 
 /// A working section handed to a branch (roadmap 2.39): the project keeps its objects as they are until the branch is
@@ -30,6 +37,10 @@ pub struct HeldSection {
     pub project: String,
     /// The ids of the pages, devices and cables the section held when the branch was made.
     pub objects: BTreeSet<u64>,
+    /// The ids of what the section selects of the project, but the branch does not hold: the project added it to the
+    /// section since the branch was made.
+    #[serde(skip_serializing_if = "BTreeSet::is_empty")]
+    pub outside: BTreeSet<u64>,
 }
 
 /// The project a subproject was taken from.
@@ -78,13 +89,17 @@ impl Subprojects {
     }
 }
 
+fn is_first(v: &u32) -> bool {
+    *v == 0
+}
+
 fn is_zero(v: &u64) -> bool {
     *v == 0
 }
 
 impl Subprojects {
     pub fn is_empty(&self) -> bool {
-        self.parent.is_none() && self.children.is_empty() && self.held.is_empty() && self.limit.is_none()
+        self.parent.is_none() && self.children.is_empty() && self.held.is_empty() && self.limit.is_none() && self.start == 0
     }
 
     pub fn child(&self, name: &str) -> Option<&Child> {

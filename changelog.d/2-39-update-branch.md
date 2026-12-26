@@ -1,0 +1,1 @@
+- **Project changes into a branch:** *Take project changes* in *Project branches* (`branch_update`) takes what the project changed since a branch was made into it, also into a branch of a working section, as one undo step of the branch. Where both changed a value you choose a side, and what was taken or decided does not come back with the next update or the merge (#1588).

@@ -36,6 +36,8 @@ pub const FORBIDDEN_COMMANDS: &[&str] = &[
     "share_deny",
     "share_confirm_host",
     "branch_merge",
+    // Its conflicts are such a decision too.
+    "branch_update",
 ];
 
 /// Returns `true` when `name` is barred from being called inside a `run_code` program.

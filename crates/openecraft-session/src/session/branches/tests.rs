@@ -373,3 +373,102 @@ fn a_released_or_discarded_subproject_gives_its_section_back() {
     s.enter_branch("whole").unwrap();
     s.discard_branch("sub").unwrap();
 }
+
+fn descriptions(s: &Session) -> [&str; 2] {
+    [&s.prj.pages[0].description, &s.prj.pages[1].description]
+}
+
+/// The subproject "sub" shown with "Branch" on its page, and "Main" on the other page of the project since.
+fn apart(tag: &str) -> Session {
+    let mut s = handed_out(tag);
+    s.prj.test_edit().pages[1].description = "Main".into();
+    s.commit(true);
+    s.enter_branch("sub").unwrap();
+    describe(&mut s, "Branch");
+    s
+}
+
+#[test]
+fn an_update_is_one_undo_step_of_the_branch() {
+    let mut s = apart("update");
+    let before = s.prj.pages[1].description.clone();
+    assert!(s.update_branch(&BTreeMap::new()).unwrap());
+    assert_eq!((descriptions(&s), s.branch_name()), (["Branch", "Main"], Some("sub")));
+    assert_eq!(s.branch_changes("sub").unwrap().len(), 1, "its own change alone");
+    assert!(!s.update_branch(&BTreeMap::new()).unwrap(), "nothing new, no step");
+    let stored = |s: &Session| {
+        let dir = s.branches_manifest().unwrap();
+        let b = Branches::new(openecraft_core::fsys::native(), dir.parent().unwrap()).open("sub").unwrap().branch;
+        (b.project().unwrap().pages[1].description.clone(), b.changes().unwrap().len())
+    };
+    assert_eq!(stored(&s), ("Main".into(), 1));
+    s.undo();
+    s.commit(true);
+    assert_eq!((descriptions(&s), stored(&s)), (["Branch", before.as_str()], (before.clone(), 1)));
+    assert_eq!(s.branch_changes("sub").unwrap().len(), 1, "what the project changed is no change of the branch");
+    s.redo();
+    s.commit(true);
+    assert_eq!(stored(&s), ("Main".into(), 1));
+    // The section is still the limit, and the merge brings the branch's change alone.
+    s.prj.test_edit().pages[1].description = "Outside".into();
+    s.commit(true);
+    assert_eq!(descriptions(&s), ["Branch", "Main"]);
+    s.leave_branch().unwrap();
+    s.merge_branch("sub", &BTreeMap::new(), false).unwrap();
+    assert_eq!(descriptions(&s), ["Branch", "Main"]);
+}
+
+#[test]
+fn an_update_with_what_the_project_protected_is_undone_and_redone() {
+    let mut s = folder("update-protected");
+    s.create_branch("b").unwrap();
+    let (id, before) = (s.prj.pages[1].id, s.prj.pages[1].description.clone());
+    s.prj.test_edit().pages[1].description = "Main".into();
+    s.commit(true);
+    s.edit(openecraft_core::engine::Origin::Editor, openecraft_core::model::protection::SET_PROTECTION, |p| p.protection.objects.insert(id, Default::default()));
+    s.enter_branch("b").unwrap();
+    assert!(s.update_branch(&BTreeMap::new()).unwrap());
+    assert!(s.prj.protection.objects.contains_key(&id));
+    s.undo();
+    assert!(s.refused.is_empty(), "{:?}", s.refused);
+    assert_eq!((s.prj.pages[1].description.as_str(), s.prj.protection.objects.len()), (before.as_str(), 0));
+    s.redo();
+    assert!(s.refused.is_empty(), "{:?}", s.refused);
+    assert_eq!((s.prj.pages[1].description.as_str(), s.prj.protection.objects.len()), ("Main", 1));
+}
+
+/// An edit still open goes into the update as a step of its own, and a page the project deleted is not shown any more.
+#[test]
+fn an_update_keeps_an_edit_not_committed_yet() {
+    let mut s = apart("update-open");
+    s.leave_branch().unwrap();
+    let last = s.prj.pages.len() - 1;
+    s.prj.test_edit().pages.remove(last);
+    s.commit(true);
+    s.enter_branch("sub").unwrap();
+    s.page = last;
+    s.prj.test_edit().pages[0].name = "Open".into();
+    assert!(s.has_open_ops());
+    assert!(s.update_branch(&BTreeMap::new()).unwrap());
+    assert_eq!((s.prj.pages[0].name.as_str(), s.prj.pages.len(), s.page), ("Open", last, last - 1));
+    s.undo();
+    assert_eq!((s.prj.pages[0].name.as_str(), s.prj.pages.len()), ("Open", last + 1));
+}
+
+#[test]
+fn an_update_asks_for_a_side_and_changes_nothing_until_then() {
+    let mut s = folder("update-sides");
+    assert!(s.update_branch(&BTreeMap::new()).is_err(), "no branch is shown");
+    s.create_branch("b").unwrap();
+    describe(&mut s, "Main");
+    s.enter_branch("b").unwrap();
+    describe(&mut s, "Branch");
+    let list = s.update_branch(&BTreeMap::new()).unwrap_err();
+    assert_eq!((list.len(), s.prj.pages[0].description.as_str()), (1, "Branch"));
+    let take = list.iter().map(|c| (c.file.clone(), Side::Theirs)).collect();
+    assert!(s.update_branch(&take).unwrap());
+    assert!(!s.update_branch(&BTreeMap::new()).unwrap(), "decided once");
+    s.leave_branch().unwrap();
+    s.merge_branch("b", &BTreeMap::new(), false).unwrap();
+    assert_eq!(s.prj.pages[0].description, "Branch");
+}

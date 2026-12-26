@@ -1012,6 +1012,14 @@ und andere), werden ihm verweigert, und `save_project`, `extract_subproject` und
 `OPENECRAFT_MCP_ROOT` und `OPENECRAFT_MCP_TOOLS`, nicht der Zweig. Einen Zweig zu erzeugen oder zu verwerfen braucht das Recht, das Projekt zu
 bearbeiten, und ein Zweig, den ein anderes Programm geändert hat, wird nicht überschrieben.
 
+`branch_update` übernimmt in den Zweig, auf dem die Werkzeuge arbeiten, was das Projekt geändert hat, seit er erzeugt oder zuletzt
+aktualisiert wurde, als ein Rückgängig-Schritt des Zweigs (mit `--name <name>` vom Projekt aus, wo es sich nicht rückgängig machen
+lässt). Es liest das Projekt, wie sein Ordner es enthält, und führt nach denselben Regeln zusammen, mit `--dry_run` und `--take` wie
+oben; `updated` ist false, wenn es nichts Neues gibt. Das Projekt, wie es jetzt ist, wird der Beginn des Zweigs: `branch_changes` listet
+daher nur die eigenen Änderungen des Zweigs, und weder die nächste Aktualisierung noch das Zusammenführen bringt dieselben Konflikte
+wieder. Nach dem Zusammenführen des Zweigs wird es abgelehnt, bis das Zusammenführen rückgängig gemacht ist, weil die Arbeit des
+Zweigs sonst dabei verloren ginge. Ein Agent, der auf einem Zweig gehalten wird, darf ihn aktualisieren, ein Programm von `run_code` nicht.
+
 `branch_create --name <name> --section <section>` beschränkt den Zweig auf einen
 [Arbeitsabschnitt](features/reports-and-checks.md): Er darf die Objekte ändern, die der Abschnitt in diesem Moment enthält, und
 neue, die dessen Filter auswählt; alles andere ist nur zum Lesen da. Das Projekt hält den Abschnitt währenddessen

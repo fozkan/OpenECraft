@@ -1,5 +1,5 @@
 //! Branches of a project folder (roadmap 3.12): `branches/<name>/` holds the project when the branch started and the
-//! branch's operations (`openecraft_core::branch`). The tools make, list, switch to, review, merge and discard them;
+//! branch's operations (`openecraft_core::branch`). The tools make, list, switch to, review, update, merge and discard them;
 //! an agent can be kept on one branch (`OPENECRAFT_MCP_BRANCH`), where it cannot merge.
 
 use super::{optional, param, Args, Kind, Tool};
@@ -54,6 +54,17 @@ pub static TOOLS: &[Tool] = &[
         run: branch_merge,
     },
     Tool {
+        name: held::BRANCH_UPDATE,
+        help: tr_const!("Takes what the project changed since a branch was made or last updated into the branch, as one undo step of the branch; a value both changed differently is a conflict, which needs a side taken for its file"),
+        params: &[
+            optional("name", Kind::Str, tr_const!("Name of the branch (default: the one the tools work on)")),
+            optional("take", Kind::Str, tr_const!("Side per file with conflicts: <file>=ours|theirs, comma separated")).no_file(),
+            optional("dry_run", Kind::Bool, tr_const!("Only lists the conflicts, changes nothing")),
+        ],
+        needs_project: true,
+        run: branch_update,
+    },
+    Tool {
         name: "branch_discard",
         help: tr_const!("Removes a branch with its changes"),
         params: &[param("name", Kind::Str, NAME)],
@@ -82,9 +93,7 @@ fn current(s: &Session) -> Option<String> {
 /// The branch `name` as stored, or the one the tools work on with its latest changes.
 fn read(s: &Session, name: &str) -> Result<Branch, String> {
     if let Some(on) = s.branch.as_ref().filter(|on| on.branch.branch.name == name) {
-        let mut b = on.branch.branch.clone();
-        b.record(s.project()?);
-        return Ok(b);
+        return on.branch.at(s.project()?);
     }
     Ok(branches(s)?.open(name)?.branch)
 }
@@ -171,6 +180,54 @@ fn sides(take: &str) -> Result<BTreeMap<String, Side>, String> {
     }).collect()
 }
 
+fn listed(conflicts: &[Conflict]) -> Vec<Value> {
+    conflicts.iter().map(|c| json!({ "file": c.file, "place": c.place })).collect()
+}
+
+/// Why the conflicts `list` of the branch `name` stop the tool. One without a file is no conflict but why the two cannot be
+/// merged.
+fn stopped(name: &str, list: Vec<Conflict>) -> String {
+    if list.iter().any(|c| c.file.is_empty()) {
+        return list.into_iter().map(|c| c.place).collect::<Vec<_>>().join(", ");
+    }
+    let places: Vec<String> = list.iter().map(|c| format!("{}: {}", c.file, c.place)).collect();
+    tr_fmt!("The branch {} has {} conflicts; take a side per file with --take: {}", name, list.len(), places.join(", "))
+}
+
+fn branch_update(s: &mut Session, a: &Args) -> Result<Value, String> {
+    let shown = current(s);
+    let name = a.str("name").filter(|n| !n.is_empty()).map(String::from).or(shown.clone()).ok_or_else(|| tr("Name the branch").to_string())?;
+    if shown.as_deref() == Some(name.as_str()) {
+        return update(s, &name, a);
+    }
+    on_project(s)?;
+    switch(s, &name, false)?;
+    let updated = update(s, &name, a);
+    // A branch that cannot be written is not left: a failure would take the project of the tool's start for its content.
+    if let Err(e) = s.leave_branch() {
+        s.warn(e);
+    }
+    updated
+}
+
+/// Updates the branch `name`, which the tools work on.
+fn update(s: &mut Session, name: &str, a: &Args) -> Result<Value, String> {
+    let take = sides(a.str("take").unwrap_or_default())?;
+    let above = branches(s)?.ids_end()?;
+    let head = match s.updated_branch(above, &take, a.flag("dry_run")) {
+        Err(list) if a.flag("dry_run") && list.iter().all(|c| !c.file.is_empty()) => return Ok(json!({ "branch": name, "conflicts": listed(&list), "updated": false })),
+        head => head.map_err(|list| stopped(name, list))?,
+    };
+    let new = head.is_some();
+    if a.flag("dry_run") {
+        return Ok(json!({ "branch": name, "conflicts": [], "updated": false, "new": new }));
+    }
+    if let Some(head) = head {
+        s.edit_typed(held::BRANCH_UPDATE, |_| Ok((head, ())))?;
+    }
+    Ok(json!({ "branch": name, "updated": new }))
+}
+
 fn branch_merge(s: &mut Session, a: &Args) -> Result<Value, String> {
     on_project(s)?;
     let name = a.str("name").unwrap_or_default();
@@ -179,7 +236,6 @@ fn branch_merge(s: &mut Session, a: &Args) -> Result<Value, String> {
         b.first_merge()?;
     }
     let take = sides(a.str("take").unwrap_or_default())?;
-    let conflicts = |list: &[Conflict]| list.iter().map(|c| json!({ "file": c.file, "place": c.place })).collect::<Vec<_>>();
     match b.merge(s.project()?, &take) {
         // A section another branch holds refuses the merge as well.
         Ok(merged) if a.flag("dry_run") => match held::refused(s.project()?, &merged, "branch_merge") {
@@ -198,13 +254,8 @@ fn branch_merge(s: &mut Session, a: &Args) -> Result<Value, String> {
             }
             Ok(json!({ "branch": name, "merged": true }))
         }
-        // Without a file it is no conflict but why the two cannot be merged.
-        Err(list) if list.iter().any(|c| c.file.is_empty()) => Err(list.into_iter().map(|c| c.place).collect::<Vec<_>>().join(", ")),
-        Err(list) if a.flag("dry_run") => Ok(json!({ "branch": name, "conflicts": conflicts(&list), "merged_before": b.merged })),
-        Err(list) => {
-            let places: Vec<String> = list.iter().map(|c| format!("{}: {}", c.file, c.place)).collect();
-            Err(tr_fmt!("The branch {} has {} conflicts; take a side per file with --take: {}", name, list.len(), places.join(", ")))
-        }
+        Err(list) if a.flag("dry_run") && list.iter().all(|c| !c.file.is_empty()) => Ok(json!({ "branch": name, "conflicts": listed(&list), "merged_before": b.merged })),
+        Err(list) => Err(stopped(name, list)),
     }
 }
 

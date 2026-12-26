@@ -75,7 +75,9 @@ phases 5 and 6. Claimed by lane C in #1244. Cited code is `master` at `063905c57
   `OPENECRAFT_MCP_BRANCH` keeps an agent on a branch, without the tools that write project files past it.
 - **`branch_diff`** is called `branch_changes`; the editor has one command, the pane *Project branches*.
 - **The start stays after a merge**, unlike in git, so that an undo of the merge takes nothing from the branch. A branch
-  remembers that it was merged; a second merge, which brings back what the project took back since, is asked about.
+  remembers that it was merged; a second merge, which brings back what the project took back since, is asked about. An
+  update (`branch_update`, plan 2.39 PR 6) makes the project as it is the start of the branch, and is
+  therefore refused while the project may hold what a merge brought from the branch.
 - **A renumbering on one side merges.** What the other side did meanwhile to a renamed device under its old name refuses
   the merge.
 - **Not built:** the editor's MCP endpoint starts no agent on a new branch.

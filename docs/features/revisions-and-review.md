@@ -118,6 +118,14 @@ is asked about first; for more work make a new branch. The title and the status 
 kept in `branches/` of the folder, not in git; the command line and MCP have the same functions (`branch_create` and
 the others), and an AI agent can be kept on a branch of its own (`OPENECRAFT_MCP_BRANCH`).
 
+*Take project changes*, on the branch shown, brings what the project changed since into the branch as one undo step of the
+branch. Where both changed the same value it lists the files as the merge does; choose a side for each, then *Take with these
+sides*. The branch then goes on from the project as it is: *Review changes* shows its own changes alone, and what was decided
+is not asked again by the next update or the merge. The project is taken as its folder holds it,
+without what another program has not saved there yet. A branch that was merged takes no project changes, since an undo of the
+merge would then lose its work: make a new branch, or undo the merge first. The undo is not enough where the project itself
+changed a value the branch changed too: make a new branch then.
+
 **A branch of a working section** hands a part of the project to one person: choose the section beside the name of the new
 branch (*Whole project* limits nothing). The branch may change only that section, and the project leaves the section as it is
 until the branch is merged; both refuse any other edit with the reason.
@@ -132,10 +140,13 @@ until the branch is merged; both refuse any other edit with the reason.
   section in the project, has 🔒 on its tab and in the page list and is read only, and the page and its *Properties* name the
   section, in the project also the branch that holds it. On such a page the texts of a device that may still change stay
   editable in *Properties*; on a page that is not marked, *Properties* names the device that is kept.
+- **Changes of the project since** reach the branch with *Take project changes*: what is outside the section is taken as it is, what
+  is inside is merged. The branch keeps its objects and those it made. What the project added to the section meanwhile stays
+  read only on the branch, since the project does not hold it, and new objects follow the filter as the project has it now.
 - **Tags and numbers:** automatic tags go on from the project as it was when the branch was made. If the project gave the same
-  tag to a device of its own meanwhile, the merge names it: rename one of the two.
+  tag to a device of its own meanwhile, the merge and *Take project changes* name it: rename one of the two.
 - **Data of the whole project** (parts, forms, settings, panel layout, comments) is refused on the branch: add a new part to the
-  project before you make the branch. Report pages follow again after the merge.
+  project, then take the project changes. Report pages follow again after the merge.
 - **Two branches** cannot hold sections that share an object. A branch of the whole project may change a held section, but
   merges such a change only after the section is given back.
 - *Release section* gives the section back without a merge. The branch stays and can still be merged, with conflicts where both

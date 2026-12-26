@@ -135,6 +135,16 @@ nennen den angezeigten Zweig. Zweige liegen in `branches/`
 des Ordners, nicht in git; die Kommandozeile und MCP haben dieselben Funktionen (`branch_create` und die anderen), und
 ein KI-Agent kann auf einem eigenen Zweig gehalten werden (`OPENECRAFT_MCP_BRANCH`).
 
+*Projektänderungen übernehmen* bringt am angezeigten Zweig als ein Rückgängig-Schritt des Zweigs hinein, was das Projekt seitdem
+geändert hat. Wo beide denselben Wert geändert haben, listet es die Dateien wie das Zusammenführen; wählen Sie je Datei eine Seite,
+dann *Mit diesen Seiten übernehmen*. Der Zweig geht danach vom Projekt aus, wie es jetzt ist: *Änderungen prüfen* zeigt nur seine
+eigenen Änderungen, und was entschieden ist, fragt weder die nächste Übernahme noch das Zusammenführen erneut. Das Projekt
+wird übernommen, wie sein Ordner es enthält, ohne das, was ein anderes Programm dort noch nicht gespeichert hat. Ein Zweig, der
+schon zusammengeführt wurde, übernimmt keine Projektänderungen, weil seine Arbeit sonst verloren ginge, wenn das Zusammenführen
+rückgängig gemacht wird: Erzeugen Sie einen neuen Zweig, oder machen Sie zuerst das Zusammenführen rückgängig.
+Das reicht nicht, wenn das Projekt selbst einen Wert geändert hat, den auch der Zweig geändert hat: Erzeugen Sie dann einen neuen
+Zweig.
+
 **Ein Zweig eines Arbeitsabschnitts** gibt einen Teil des Projekts an eine Person: Wählen Sie den Abschnitt neben dem Namen des
 neuen Zweigs (*Ganzes Projekt* beschränkt nichts). Der Zweig darf nur diesen Abschnitt ändern, und das Projekt lässt den
 Abschnitt, wie er ist, bis der Zweig zusammengeführt ist; beide lehnen jede andere Änderung mit dem Grund ab.
@@ -150,11 +160,15 @@ Abschnitt, wie er ist, bis der Zweig zusammengeführt ist; beide lehnen jede and
   schreibgeschützt, und die Seite und ihre *Eigenschaften* nennen den Abschnitt, im Projekt auch den Zweig, der ihn hält. Auf
   einer solchen Seite bleiben die Texte eines Betriebsmittels, das sich noch ändern darf, in *Eigenschaften* bearbeitbar; auf
   einer Seite ohne Markierung nennen *Eigenschaften* das Betriebsmittel, das bleiben muss.
+- **Änderungen des Projekts seitdem** erreichen den Zweig mit *Projektänderungen übernehmen*: Was außerhalb des Abschnitts liegt,
+  wird übernommen, wie es ist, was darin liegt, wird zusammengeführt. Der Zweig behält seine Objekte und die, die er erzeugt hat.
+  Was das Projekt dem Abschnitt inzwischen hinzugefügt hat, bleibt auf dem Zweig schreibgeschützt, weil das Projekt es nicht
+  hält, und neue Objekte folgen dem Filter, wie das Projekt ihn jetzt hat.
 - **Kennzeichen und Nummern:** Automatische Kennzeichen zählen vom Projekt weiter, wie es beim Erzeugen des Zweigs war. Hat das
-  Projekt inzwischen einem eigenen Betriebsmittel dasselbe Kennzeichen gegeben, nennt es das Zusammenführen: Benennen Sie eines
+  Projekt inzwischen einem eigenen Betriebsmittel dasselbe Kennzeichen gegeben, nennen es das Zusammenführen und *Projektänderungen übernehmen*: Benennen Sie eines
   der beiden um.
 - **Daten des ganzen Projekts** (Artikel, Formulare, Einstellungen, Schaltschrankaufbau, Kommentare) werden auf dem Zweig
-  abgelehnt: Nehmen Sie einen neuen Artikel ins Projekt auf, bevor Sie den Zweig erzeugen. Auswertungsseiten folgen nach dem
+  abgelehnt: Nehmen Sie einen neuen Artikel ins Projekt auf und übernehmen Sie dann die Projektänderungen. Auswertungsseiten folgen nach dem
   Zusammenführen wieder.
 - **Zwei Zweige** können keine Abschnitte halten, die ein Objekt gemeinsam haben. Ein Zweig des ganzen Projekts darf einen
   gehaltenen Abschnitt ändern, führt eine solche Änderung aber erst zusammen, wenn der Abschnitt zurückgegeben ist.

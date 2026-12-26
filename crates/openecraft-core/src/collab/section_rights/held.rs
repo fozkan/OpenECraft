@@ -13,22 +13,20 @@ use crate::working_sections::{all, find, members, Members};
 use openecraft_i18n::{tr, tr_fmt};
 use std::collections::BTreeSet;
 
-pub use crate::model::subproject::HeldSection;
+pub use crate::model::subproject::{HeldSection, BRANCH_UPDATE};
 use crate::model::subproject::Subprojects;
 
 /// The command that gives a section back without a merge.
 pub const RELEASE: &str = "release_working_section";
 /// The commands that change what is held.
-const COMMANDS: [&str; 4] = ["branch_create", "branch_merge", "branch_discard", RELEASE];
+const COMMANDS: [&str; 5] = ["branch_create", "branch_merge", "branch_discard", RELEASE, BRANCH_UPDATE];
 
 /// What the branch `branch` holds when it is limited to the section named `section` of `prj` now. Refused when another
 /// branch or a subproject taken out as a file has an object of it.
 pub fn take(prj: &Project, branch: &str, section: &str) -> Result<HeldSection, String> {
     let def = find(prj, section)?;
     let found = selected(prj, &def.name, &BTreeSet::new())?;
-    let mut objects = found.pages.clone();
-    objects.extend(found.devices.iter().filter_map(|tag| prj.device_id(tag)));
-    objects.extend(prj.cables.iter().filter(|c| found.cables.contains(&c.tag)).map(|c| c.id));
+    let objects = ids_of(prj, &found);
     if objects.is_empty() {
         return Err(tr_fmt!("The working section {} holds nothing", section));
     }
@@ -40,7 +38,29 @@ pub fn take(prj: &Project, branch: &str, section: &str) -> Result<HeldSection, S
     if let Some(c) = prj.subprojects.children.iter().find(|c| c.out && c.pages.iter().any(|p| found.pages.contains(p))) {
         return Err(tr_fmt!("Pages of subproject {} cannot be taken out again", c.name));
     }
-    Ok(HeldSection { branch: branch.into(), section: section.into(), project: prj.info.id.clone(), objects })
+    Ok(HeldSection { branch: branch.into(), section: section.into(), project: prj.info.id.clone(), objects, outside: BTreeSet::new() })
+}
+
+/// The ids of the pages, devices and cables of `held` in `prj`.
+fn ids_of(prj: &Project, held: &Held) -> BTreeSet<u64> {
+    let mut ids = held.pages.clone();
+    ids.extend(held.devices.iter().filter_map(|tag| prj.device_id(tag)));
+    ids.extend(prj.cables.iter().filter(|c| held.cables.contains(&c.tag)).map(|c| c.id));
+    ids
+}
+
+/// The limit of a branch limited to `limit`, whose changes from `start` to `head` go on from `main`: what the branch made
+/// is fixed too, whatever the section is in `main`, and what the section selects of `main` beside is not the branch's (the
+/// project does not hold it).
+pub fn carry(limit: &HeldSection, start: &Project, head: &Project, main: &Project) -> Result<HeldSection, String> {
+    let [_, own] = states(limit, start, head)?;
+    let mut objects = limit.objects.clone();
+    objects.extend(ids_of(head, &own));
+    let mut inside = Held::default();
+    inside.add(main, Members::Pages(fixed(main, &objects).pages));
+    let inside = ids_of(main, &inside);
+    let outside = ids_of(main, &selected(main, &limit.section, &BTreeSet::new())?).into_iter().filter(|id| !objects.contains(id) && !inside.contains(id)).collect();
+    Ok(HeldSection { branch: limit.branch.clone(), section: limit.section.clone(), project: main.info.id.clone(), objects, outside })
 }
 
 /// Holds `held` in its project; what a copy of another project brought goes.
@@ -65,10 +85,11 @@ fn name_of(prj: &Project, id: u64) -> String {
 // when that is felt on large projects.
 pub fn refused(before: &Project, after: &Project, command: &str) -> Option<String> {
     let (was, now) = (&before.subprojects, &after.subprojects);
-    if (&was.held, &was.limit) != (&now.held, &now.limit) && !COMMANDS.contains(&command) {
+    if (&was.held, &was.limit, was.start) != (&now.held, &now.limit, now.start) && !COMMANDS.contains(&command) {
         return Some(coded(ErrorKind::Locked, tr("Only making, merging, discarding and releasing a branch changes which working sections are held").to_string()));
     }
-    let limited = before.branch_limit().map_or(Ok(()), |limit| admit(limit, before, after));
+    // An update brings what the project changed anywhere: `Branch::update` judged what stays the branch's.
+    let limited = before.branch_limit().filter(|_| command != BRANCH_UPDATE).map_or(Ok(()), |limit| admit(limit, before, after));
     limited.and_then(|()| keep(before, after)).err().map(|e| coded(ErrorKind::Locked, e))
 }
 
@@ -113,17 +134,17 @@ pub fn read_only(prj: &Project) -> ReadOnly {
 }
 
 /// What the section named `section` selects of `prj` now, without the report pages, which follow the whole project. A
-/// section of pages holds the pages `fixed` too, with the devices and cables on them, whatever its filter tells of them now.
+/// section of pages holds the pages `fixed` too, with the devices and cables on them, whatever its filter tells of them now;
+/// one the project deleted holds them alone.
 fn selected(prj: &Project, section: &str, fixed: &BTreeSet<u64>) -> Result<Held, String> {
     let _kept = keep_device_symbols(prj);
     let mut held = Held::default();
-    if let Some(def) = all(prj).find(|d| d.name.trim() == section.trim()) {
-        let mut found = members(prj, def)?;
-        if let Members::Pages(ids) = &mut found {
-            ids.extend(fixed);
-        }
-        held.add(prj, found);
+    let def = all(prj).find(|d| d.name.trim() == section.trim());
+    let mut found = def.map_or(Ok(Members::Pages(BTreeSet::new())), |def| members(prj, def))?;
+    if let Members::Pages(ids) = &mut found {
+        ids.extend(fixed);
     }
+    held.add(prj, found);
     prj.pages.iter().filter(|p| p.report.is_some()).for_each(|p| _ = held.pages.remove(&p.id));
     Ok(held)
 }
@@ -146,6 +167,10 @@ fn states(limit: &HeldSection, was: &Project, now: &Project) -> Result<[Held; 2]
         held.pages.extend(found.pages);
         held.devices.extend(found.devices);
         held.cables.extend(found.cables);
+        let outside = fixed(prj, &limit.outside);
+        held.pages.retain(|id| !outside.pages.contains(id));
+        held.devices.retain(|tag| !outside.devices.contains(tag));
+        held.cables.retain(|tag| !outside.cables.contains(tag));
         Ok(held)
     };
     let (before, mut after) = (with(was)?, with(now)?);

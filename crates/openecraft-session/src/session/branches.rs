@@ -1,7 +1,7 @@
 //! Branches of the open project folder (roadmap 3.12, `openecraft_core::branch`). On a branch the session shows the
 //! branch's project, unattached to the folder, and writes the branch's operations after every committed step; the
 //! project stays in its folder and is read from it again when the branch is left. Merging is one undo step of the
-//! project.
+//! project, and taking what the project changed since into the branch shown is one of the branch.
 
 use super::*;
 use openecraft_core::branch::{Branch, Branches, Conflict, Side, Stored};
@@ -143,9 +143,7 @@ impl Session {
     /// The branch `name` as stored, or the one shown with its latest changes.
     pub fn read_branch(&self, name: &str) -> Result<Branch, String> {
         if let Some(on) = self.on_branch.as_ref().filter(|on| on.branch.branch.name == name) {
-            let mut b = on.branch.branch.clone();
-            b.record(&self.prj.project);
-            return Ok(b);
+            return on.branch.at(&self.prj.project);
         }
         Ok(self.branches()?.open(name)?.branch)
     }
@@ -235,6 +233,31 @@ impl Session {
         if let Err(e) = self.write_branch() {
             self.refused.push(e);
         }
+    }
+
+    /// Takes what the project changed since the start of the branch shown into it, as one undo step of the branch
+    /// (`Branch::update`): the project as its folder has it is the start of the branch from then on. Conflicts refuse it
+    /// unless `take` names a side for every file with conflicts. Gives whether there was something new.
+    pub fn update_branch(&mut self, take: &BTreeMap<String, Side>) -> Result<bool, Vec<Conflict>> {
+        let one = |place: String| vec![Conflict { file: String::new(), place }];
+        // What is still open is a step of its own, not lost.
+        self.write_branch().map_err(one)?;
+        let above = self.branches().and_then(|b| b.ids_end()).map_err(one)?;
+        let Some(on) = &mut self.on_branch else { return Err(one(tr("Show a branch first").into())) };
+        let mut main = on.left().map_err(one)?;
+        main.normalize();
+        openecraft_core::line::migrate(&mut main);
+        main.go_on_as(&self.prj.working_copy());
+        let Some(head) = on.branch.update(&self.prj, &mut main, take, above)? else { return Ok(false) };
+        let fs = on.fs.clone().unwrap_or_else(openecraft_core::fsys::native);
+        if let Some(key) = layout::project_key_in(&fs, &on.manifest) {
+            working_copy::keep_here(&main, &key).map_err(one)?;
+        }
+        // Only the floor of the ids changes, which is never compared.
+        self.prj.project.go_on_as(&head.working_copy());
+        self.edit_typed(openecraft_core::engine::Origin::Editor, held::BRANCH_UPDATE, |prj| Ok(openecraft_core::engine::diff(prj, &head))).map_err(one)?;
+        self.clamp_page();
+        Ok(true)
     }
 
     /// Merges the branch `name` into the project as one undo step. Conflicts refuse it unless `take` names a side for

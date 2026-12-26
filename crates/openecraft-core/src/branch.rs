@@ -6,7 +6,8 @@
 //! merge (an undo of the merge takes nothing from the branch), so a second merge brings back what the project changed
 //! since the first: a branch remembers that it was merged, and the front ends ask before they merge it again. A branch
 //! made of a working section (a subproject, roadmap 2.39) may change only that section, which the project holds until the
-//! branch is merged or the section released ([`crate::collab::held`]).
+//! branch is merged or the section released ([`crate::collab::held`]). What the project changed since reaches a branch by
+//! an update ([`Branch::update`]), which makes the project as it is the start of the branch.
 
 use crate::archive;
 use crate::collab::held::{self, HeldSection};
@@ -57,6 +58,22 @@ struct Ids {
     id: u64,
     #[serde(default)]
     merged: bool,
+    /// Which start the branch has ([`Branch::start`]): the other files are named by it.
+    #[serde(default)]
+    start: u32,
+}
+
+/// The name of [`BASE_FILE`] or [`OPS_FILE`] of the start `start` of a branch: that of a branch never updated is the plain one.
+fn file_of(file: &str, start: u32) -> String {
+    match file.split_once('.') {
+        Some((name, ext)) if start > 0 => format!("{name}-{start}.{ext}"),
+        _ => file.to_string(),
+    }
+}
+
+/// Whether `op` is of what a working copy keeps beside the content of the project.
+fn beside_content(op: &TypedOp) -> bool {
+    matches!(op, TypedOp::SetField { after, .. } if matches!(after.name(), "client" | "clients" | "next_id" | "format"))
 }
 
 /// A value both the project and the branch changed differently: the place in a file of the split project.
@@ -82,6 +99,7 @@ impl Branch {
         let mut base = prj.complete().into_owned();
         // Which sections are held is told in the project alone: a record here would outlive the hold.
         base.subprojects.held.clear();
+        base.subprojects.start = 0;
         Branch { name: name.to_string(), base, ops: Vec::new(), merged: false, first_id: prj.peek_id().1.max(above) + IDS, id: 0 }
     }
 
@@ -126,6 +144,11 @@ impl Branch {
         self.base.branch_limit()
     }
 
+    /// Which of its starts the branch has: 0 for the one it was made with, a new number after each update.
+    fn start(&self) -> u32 {
+        self.base.subprojects.start
+    }
+
     /// What the branch changed of its start, object by object, for a review.
     pub fn changes(&self) -> Result<Vec<ObjectChange>, String> {
         Ok(changes(&self.base, &self.project()?))
@@ -147,6 +170,7 @@ impl Branch {
         for side in [&mut start, &mut head] {
             side.subprojects.held = main.subprojects.held.clone();
             side.subprojects.limit = main.subprojects.limit.clone();
+            side.subprojects.start = main.subprojects.start;
         }
         let mut base = storage::split(&start).map_err(fail)?;
         let ours = storage::split(main).map_err(fail)?;
@@ -199,6 +223,47 @@ impl Branch {
         Ok(merged)
     }
 
+    /// The branch as it goes on from `main`: `main` is its start and what it changed is merged into that as [`Branch::merge`]
+    /// does it, with a side of `take` per file with conflicts, so that neither a later update nor the merge meets the same
+    /// changes again. Its ids start after the counter `above` of the branches there are and those of `main`. `None` when
+    /// `main` did not change since the start. Refused while `main` may have what a merge brought from the branch: that would
+    /// be of the start then, and an undo of the merge would take it from both.
+    pub fn update(&self, main: &Project, take: &BTreeMap<String, Side>, above: u64) -> Result<Option<Branch>, Vec<Conflict>> {
+        let fail = |e: String| vec![Conflict { file: String::new(), place: e }];
+        let mut next = Branch::fork(&self.name, main, above);
+        next.base.subprojects.limit = self.base.subprojects.limit.clone();
+        next.base.subprojects.start = self.start();
+        if diff(&self.base, &next.base).iter().all(beside_content) {
+            return Ok(None);
+        }
+        if self.merged && !self.taken_back(&next.base) {
+            return Err(fail(tr_fmt!("The branch {} was merged before: if it took the project changes now, an undo of that merge would lose its work. Make a new branch to go on, or undo the merge first", self.name)));
+        }
+        let mut head = self.merge(main, take)?;
+        let carried = |limit| held::carry(limit, &self.base, &self.project()?, main);
+        next.base.subprojects.limit = self.limit().map(carried).transpose().map_err(fail)?;
+        // The start as it will be read, which the changes are recorded against: not in every detail the project it is made of.
+        next.id = self.id;
+        next = Branch::from_files(&self.name, &next.to_files().map_err(fail)?).map_err(fail)?;
+        let of_branch = &next.base.subprojects;
+        (head.subprojects.held, head.subprojects.limit, head.subprojects.start) = (Vec::new(), of_branch.limit.clone(), of_branch.start);
+        // A branch that could not be merged any more is none: the update is refused instead.
+        if let Some(limit) = next.limit() {
+            held::admit(limit, &next.base, &head).map_err(fail)?;
+        }
+        next.record(&head);
+        next.merged = self.merged;
+        Ok(Some(next))
+    }
+
+    /// Whether `main` has nothing of what the branch changed: every operation finds there what it found in the start.
+    fn taken_back(&self, main: &Project) -> bool {
+        let mut main = main.clone();
+        // The counters of the names go on by themselves.
+        let counters = |op: &TypedOp| matches!(op, TypedOp::SetField { after, .. } if after.name() == "numbering");
+        self.ops.iter().filter(|op| !beside_content(op) && !counters(op)).all(|op| op.apply(&mut main).is_ok())
+    }
+
     /// Refuses to merge a branch merged before, unless the user said so.
     pub fn first_merge(&self) -> Result<(), String> {
         match self.merged {
@@ -237,16 +302,16 @@ impl Branch {
     }
 
     fn ids_file(&self) -> Result<Vec<u8>, String> {
-        serde_json::to_vec(&Ids { first: self.first_id, id: self.id, merged: self.merged }).map_err(|e| self.unwritable(e))
+        serde_json::to_vec(&Ids { first: self.first_id, id: self.id, merged: self.merged, start: self.start() }).map_err(|e| self.unwritable(e))
     }
 
-    /// Refuses a write to the branch in `folder` when it was discarded and made again since it was read: its start is
-    /// another one.
-    fn same_in(&self, fs: &Fs, folder: &Path) -> Result<(), String> {
+    /// Whether the branch in `folder` was merged, as another program may have marked it since it was read. An error when it
+    /// was discarded and made again or updated since: its start is another one.
+    fn merged_in(&self, fs: &Fs, folder: &Path) -> Result<bool, String> {
         let bytes = fs.read(&folder.join(IDS_FILE)).map_err(|e| self.unwritable(io_error(&e)))?;
         let ids: Ids = serde_json::from_slice(&bytes).map_err(|e| self.unwritable(e))?;
-        match ids.id == self.id && ids.first == self.first_id {
-            true => Ok(()),
+        match (ids.id, ids.first, ids.start) == (self.id, self.first_id, self.start()) {
+            true => Ok(ids.merged),
             false => Err(self.unwritable(tr("another program changed it"))),
         }
     }
@@ -394,6 +459,8 @@ pub struct Branches {
 #[derive(Clone, Debug)]
 pub struct Stored {
     pub branch: Branch,
+    /// The branch with each of its starts since it was read, once it was updated ([`Stored::update`]).
+    starts: Vec<Branch>,
     folder: PathBuf,
     fs: Fs,
     seen: Vec<u8>,
@@ -413,7 +480,7 @@ impl Branches {
 
     /// The stored branches, by name.
     pub fn names(&self) -> Vec<String> {
-        let stored = |name: &String| valid_name(name) && self.fs.stat(&self.dir.join(name).join(BASE_FILE)).is_ok();
+        let stored = |name: &String| valid_name(name) && self.fs.list(&self.dir.join(name)).unwrap_or_default().iter().any(|e| is_base(&e.name));
         let mut names: Vec<String> = self.fs.list(&self.dir).unwrap_or_default().into_iter().map(|e| e.name).filter(stored).collect();
         names.sort();
         names
@@ -431,6 +498,11 @@ impl Branches {
         }
     }
 
+    /// The first counter after the ids of all branches. One that cannot be read is an error: its ids may be in use.
+    pub fn ids_end(&self) -> Result<u64, String> {
+        self.names().iter().try_fold(0, |above, name| Ok(self.open(name)?.branch.ids_end().max(above)))
+    }
+
     /// Makes the branch `name` of `main`, which leaves its ids free from then on. With `limit` it may change that working
     /// section only; the caller has the project hold it ([`held::hold`]).
     pub fn create(&self, name: &str, main: &mut Project, limit: Option<HeldSection>) -> Result<(), String> {
@@ -439,12 +511,7 @@ impl Branches {
         if let Some(there) = self.names().into_iter().find(|n| n.eq_ignore_ascii_case(name)) {
             return Err(tr_fmt!("The branch {} exists already", there));
         }
-        // The ids of a branch that cannot be read may be in use: no branch is made beside it.
-        let mut above = 0;
-        for other in self.names() {
-            above = above.max(self.open(&other)?.branch.ids_end());
-        }
-        let mut branch = Branch { id: self.fs.nonce(), ..Branch::fork(name, main, above) };
+        let mut branch = Branch { id: self.fs.nonce(), ..Branch::fork(name, main, self.ids_end()?) };
         branch.base.subprojects.limit = limit;
         let mut files = branch.to_files()?;
         self.fs.create_dir_all(&folder).map_err(|e| io_error(&e))?;
@@ -463,19 +530,21 @@ impl Branches {
         if !self.exists(name) {
             return Err(tr_fmt!("There is no branch {}", name));
         }
-        let mut files = Files::new();
-        for file in [BASE_FILE, OPS_FILE, IDS_FILE] {
-            let bytes = self.fs.read(&folder.join(file)).map_err(|e| tr_fmt!("The branch {} cannot be read: {}", name, format!("{file}: {}", io_error(&e))))?;
-            files.insert(file.to_string(), bytes);
+        let read = |file: &str| self.fs.read(&folder.join(file)).map_err(|e| tr_fmt!("The branch {} cannot be read: {}", name, format!("{file}: {}", io_error(&e))));
+        let ids = read(IDS_FILE)?;
+        let start = serde_json::from_slice::<Ids>(&ids).map_err(|e| tr_fmt!("The branch {} cannot be read: {}", name, e))?.start;
+        let mut files = Files::from([(IDS_FILE.to_string(), ids)]);
+        for file in [BASE_FILE, OPS_FILE] {
+            files.insert(file.to_string(), read(&file_of(file, start))?);
         }
         let branch = Branch::from_files(name, &files)?;
-        Ok(Stored { branch, folder, fs: self.fs.clone(), seen: files.remove(OPS_FILE).unwrap_or_default() })
+        Ok(Stored { branch, starts: Vec::new(), folder, fs: self.fs.clone(), seen: files.remove(OPS_FILE).unwrap_or_default() })
     }
 
     /// Records whether `branch`, as it was read, was merged into the project ([`Branch::first_merge`]).
     pub fn mark_merged(&self, branch: &Branch, merged: bool) -> Result<(), String> {
         let folder = self.folder(&branch.name)?;
-        branch.same_in(&self.fs, &folder)?;
+        branch.merged_in(&self.fs, &folder)?;
         let ids = Branch { merged, ..branch.clone() }.ids_file()?;
         fsys::write_durable(&*self.fs, &folder.join(IDS_FILE), &ids).map_err(|e| branch.unwritable(io_error(&e)))
     }
@@ -487,8 +556,9 @@ impl Branches {
             return Err(tr_fmt!("There is no branch {}", name));
         }
         // The start goes first: what is left after a failure is no branch.
-        self.fs.remove_file(&folder.join(BASE_FILE)).map_err(|e| io_error(&e))?;
-        for entry in self.fs.list(&folder).map_err(|e| io_error(&e))? {
+        let mut files = self.fs.list(&folder).map_err(|e| io_error(&e))?;
+        files.sort_by_key(|e| !is_base(&e.name));
+        for entry in files {
             self.fs.remove_file(&entry.path).map_err(|e| io_error(&e))?;
         }
         self.fs.remove_dir(&folder).map_err(|e| io_error(&e))
@@ -496,23 +566,70 @@ impl Branches {
 }
 
 impl Stored {
-    /// Records `head` ([`Branch::record`]) and writes the operations if they differ from those on the disk. Refused when
-    /// another program changed the branch since it was read or written here: its steps would be lost.
+    /// The branch with `head` as its project, from the start that `head` names.
+    pub fn at(&self, head: &Project) -> Result<Branch, String> {
+        let known = std::iter::once(&self.branch).chain(&self.starts).find(|b| b.start() == head.subprojects.start);
+        let mut b = known.cloned().ok_or_else(|| self.branch.unwritable("start"))?;
+        // An update taken back keeps its ids: objects may have been made with them since.
+        b.first_id = b.first_id.max(self.branch.first_id);
+        b.record(head);
+        Ok(b)
+    }
+
+    /// Takes what `main` changed since the start of the branch into its project `head` ([`Branch::update`]) and gives the
+    /// project the branch has then; `None` when there is nothing new. The branch goes on from `main` once that project is
+    /// written, and from the start before when `head` is written again (an undo). `main` leaves the new ids free.
+    pub fn update(&mut self, head: &Project, main: &mut Project, take: &BTreeMap<String, Side>, above: u64) -> Result<Option<Project>, Vec<Conflict>> {
+        let fail = |e: String| vec![Conflict { file: String::new(), place: e }];
+        let mut before = self.at(head).map_err(fail)?;
+        before.merged |= self.branch.merged_in(&self.fs, &self.folder).map_err(fail)?;
+        let Some(mut next) = before.update(main, take, above)? else { return Ok(None) };
+        let used = std::iter::once(&self.branch).chain(&self.starts).map(Branch::start).max();
+        next.base.subprojects.start = used.unwrap_or(0) + 1;
+        next.leave_ids(main);
+        let project = next.head(head).map_err(fail)?;
+        self.starts.extend([before, next]);
+        Ok(Some(project))
+    }
+
+    /// Records `head` ([`Stored::at`]) and writes the operations if they differ from those on the disk, with the start when
+    /// it is another one. Refused when another program changed the branch since it was read or written here: its steps
+    /// would be lost.
     pub fn write(&mut self, head: &Project) -> Result<(), String> {
-        self.branch.record(head);
-        let ops = self.branch.ops_file()?;
-        if ops == self.seen {
+        let mut next = self.at(head)?;
+        let ops = next.ops_file()?;
+        let (was, start) = (self.branch.start(), next.start());
+        if ops == self.seen && was == start {
+            self.branch = next;
             return Ok(());
         }
-        self.branch.same_in(&self.fs, &self.folder)?;
-        let path = self.folder.join(OPS_FILE);
-        if self.fs.read(&path).map_err(|e| self.branch.unwritable(io_error(&e)))? != self.seen {
+        next.merged |= self.branch.merged_in(&self.fs, &self.folder)?;
+        if self.fs.read(&self.folder.join(file_of(OPS_FILE, was))).map_err(|e| self.branch.unwritable(io_error(&e)))? != self.seen {
             return Err(self.branch.unwritable(tr("another program changed it")));
         }
-        fsys::write_durable(&*self.fs, &path, &ops).map_err(|e| self.branch.unwritable(io_error(&e)))?;
-        self.seen = ops;
+        let write = |file: &str, bytes: &[u8]| fsys::write_durable(&*self.fs, &self.folder.join(file), bytes).map_err(|e| self.branch.unwritable(io_error(&e)));
+        if was == start {
+            write(&file_of(OPS_FILE, start), &ops)?;
+        } else {
+            // The ids name the start: until they are written the branch is as it was, from then on the new one.
+            let files = next.to_files()?;
+            for file in [BASE_FILE, OPS_FILE, IDS_FILE] {
+                let name = if file == IDS_FILE { file.to_string() } else { file_of(file, start) };
+                write(&name, &files[file])?;
+            }
+            // What is left of the start before is read by nobody.
+            for file in [BASE_FILE, OPS_FILE] {
+                _ = self.fs.remove_file(&self.folder.join(file_of(file, was)));
+            }
+        }
+        (self.branch, self.seen) = (next, ops);
         Ok(())
     }
+}
+
+/// Whether `file` holds a start of a branch ([`file_of`]).
+fn is_base(file: &str) -> bool {
+    file.starts_with("base") && file.ends_with(".oecz")
 }
 
 #[cfg(test)]

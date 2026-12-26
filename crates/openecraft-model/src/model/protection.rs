@@ -4,6 +4,7 @@
 //! protection has a source, so a state change can set and clear its own and never the
 //! user's. [`refused`] is the guard at the commit points (`Plugins::run_txn`, `Session::commit`).
 
+use super::subproject::BRANCH_UPDATE;
 use super::{Project, SymbolInst};
 use openecraft_i18n::tr_fmt;
 use serde::{Deserialize, Serialize};
@@ -43,7 +44,8 @@ impl Protections {
 
 /// Why the step from `before` to `after`, made by `command`, is refused; `None` when it may be committed.
 /// A protected page or function must stay as it was (a page with all it holds), a protected device keeps
-/// its parts and every function it has; only [`SET_PROTECTION`] changes the protections. The refusal is of the
+/// its parts and every function it has; only [`SET_PROTECTION`] changes the protections. A branch
+/// takes the project over with what was protected and changed there ([`BRANCH_UPDATE`]). The refusal is of the
 /// kind `locked` (`openecraft_base::error_kind`).
 pub fn refused(before: &Project, after: &Project, command: &str) -> Option<String> {
     use openecraft_base::error_kind::{coded, ErrorKind};
@@ -52,6 +54,9 @@ pub fn refused(before: &Project, after: &Project, command: &str) -> Option<Strin
 
 // shortcut: a scan of the symbols per protected object, fine for a few hundred; index by id when projects protect thousands.
 fn reason(before: &Project, after: &Project, command: &str) -> Option<String> {
+    if command == BRANCH_UPDATE {
+        return None;
+    }
     if before.protection != after.protection && command != SET_PROTECTION {
         return Some(tr_fmt!("Only the command {} changes what is protected", SET_PROTECTION));
     }

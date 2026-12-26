@@ -981,6 +981,14 @@ deniegan, y `save_project`, `extract_subproject` y `archive_project` no reemplaz
 de exportaciones e informes solo los limitan `OPENECRAFT_MCP_ROOT` y `OPENECRAFT_MCP_TOOLS`, no la rama. Crear y descartar una rama requiere el derecho de editar el proyecto, y una rama que otro programa cambió no
 se sobrescribe.
 
+`branch_update` lleva a la rama en la que trabajan las herramientas lo que el proyecto cambió desde que se creó o se actualizó por
+última vez, como un solo paso de deshacer de la rama (`--name <name>` desde el proyecto, donde no se puede deshacer). Lee el proyecto
+tal como lo contiene su carpeta y fusiona con las mismas reglas, con `--dry_run` y `--take` como arriba; `updated` es false cuando no
+hay nada nuevo. El proyecto tal como está pasa a ser el inicio de la rama: por eso `branch_changes` lista solo los cambios propios de la
+rama, y ni la siguiente actualización ni la fusión traen de nuevo los mismos conflictos. Tras una fusión de la rama se
+rechaza hasta que se deshaga la fusión, porque deshacerla perdería entonces el trabajo de la rama. Un agente mantenido en una rama puede
+actualizarla, un programa de `run_code` no.
+
 `branch_create --name <name> --section <section>` limita la rama a una
 [sección de trabajo](features/reports-and-checks.md): puede cambiar los objetos que la sección contiene en ese momento y los
 nuevos que selecciona su filtro; todo lo demás es de solo lectura. El proyecto retiene la sección mientras tanto

@@ -71,8 +71,9 @@ fn tool_and_parameter_names_are_unique_snake_case() {
     // 163: `changed_pages` reads another state of a project folder from git (roadmap 3.17);
     // 164: `merge_renumber` reads the sides of a merge from git and the merged files on disk (roadmap 3.31);
     // 165: `check_merged` reads the sides of the last merge from git (roadmap 3.31);
-    // 166: `git_status` reads the repository of a project folder and its files on disk (roadmap 3.29).
-    assert!(all().count() <= 166, "the project commands are plugin commands: {}", all().count());
+    // 166: `git_status` reads the repository of a project folder and its files on disk (roadmap 3.29);
+    // 167: `branch_update` writes `branches/` of a project folder like the other branch tools (roadmap 2.39).
+    assert!(all().count() <= 167, "the project commands are plugin commands: {}", all().count());
 }
 
 #[test]

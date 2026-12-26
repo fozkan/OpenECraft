@@ -101,9 +101,10 @@ fn a_program_cannot_admit_anyone_to_a_shared_folder_or_merge_a_branch() {
     let mut history = History::new(&prj);
     let mut batch = DynamicBatch::begin(&mut history, &mut prj, openecraft_core::engine::Origin::Mcp, true, false);
     let mut allow_all = |_: &Project, _name: &str, _args: &mut Map<String, Value>| Ok(());
-    let offer = Offer::new(["share_approve", "share_deny", "share_confirm_host", "branch_merge"].map(String::from).to_vec());
+    let barred = ["share_approve", "share_deny", "share_confirm_host", "branch_merge", "branch_update"];
+    let offer = Offer::new(barred.map(String::from).to_vec());
     let mut bridge = CheckedBatchBridge { plugins: &plugins, offer: &offer, batch: &mut batch, read_only: false, extra_check: &mut allow_all };
-    for name in ["share_approve", "share_deny", "share_confirm_host", "branch_merge"] {
+    for name in barred {
         let mut tool = crate::host::project_tools(&plugins).remove(0);
         tool.name = name.into();
         assert!(command_specs(&[tool], &offer).is_empty(), "{name} is shown to programs");

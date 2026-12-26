@@ -6,6 +6,7 @@ use crate::parts_server::{Http, Server};
 use crate::project_server::ProjectServer;
 use crate::vault::Vault;
 use openecraft_core::archive::{self, Conversion};
+use openecraft_core::branch::{Conflict as BranchConflict, Side};
 use openecraft_api::output::Files;
 use openecraft_api::params::Args;
 use openecraft_api::Plugins;
@@ -22,6 +23,7 @@ use openecraft_core::store::parts_index::PartsIndex;
 use openecraft_parts::api::{PartQuery, SearchResult};
 use openecraft_session::copies::{self, CopyNotice};
 use std::cell::RefCell;
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
@@ -396,11 +398,15 @@ impl Session {
         let (origin, folder) = (self.origin, self.is_folder());
         let prj = self.project.as_mut().ok_or_else(no_project)?;
         let (mut next, r) = build(prj)?;
-        if let Some(h) = &self.history {
-            // Further placements follow their function: its new device tag, or its data when it was deleted.
-            openecraft_core::placements::changes(&next, h.committed()).apply(&mut next, h.committed());
+        // An update of a branch brings the project with what followed there: what followed again here would be a change of
+        // the branch, also of what it may not change.
+        if command != openecraft_core::collab::held::BRANCH_UPDATE {
+            if let Some(h) = &self.history {
+                // Further placements follow their function: its new device tag, or its data when it was deleted.
+                openecraft_core::placements::changes(&next, h.committed()).apply(&mut next, h.committed());
+            }
+            fixups(&mut next, folder, self.history.as_ref());
         }
-        fixups(&mut next, folder, self.history.as_ref());
         // The tools of the command line are held to the rights of the commands (roadmap 4.11, `--as-role`).
         if let Some(reason) = self.plugins.rights().refused(prj, &next) {
             return Err(reason);
@@ -809,6 +815,29 @@ impl Session {
         self.simulation = None;
         self.forget_parts_index();
         Ok(Some(branch.branch.name))
+    }
+
+    /// The project of the branch the session works on with what the project changed since the start of the branch, for the
+    /// step [`openecraft_core::collab::held::BRANCH_UPDATE`] (`Branch::update`); `None` when there is nothing new. The project is
+    /// read from its folder: another program may have changed it since the branch left it. `preview`: the project will not be
+    /// used, and no ids are left free for it.
+    pub fn updated_branch(&mut self, above: u64, take: &BTreeMap<String, Side>, preview: bool) -> Result<Option<Project>, Vec<BranchConflict>> {
+        let fail = |place: String| vec![BranchConflict { file: String::new(), place }];
+        let (Some(on), Some(prj)) = (&mut self.branch, &self.project) else { return Err(fail(no_project())) };
+        let mut main = ProjectFolderStore::open(&on.manifest).and_then(|store| store.peek()).map_err(fail)?.project;
+        main.normalize();
+        openecraft_core::line::migrate(&mut main);
+        main.go_on_as(&on.main.project.working_copy());
+        let head = on.branch.update(prj, &mut main, take, above)?;
+        if preview {
+            return Ok(head);
+        }
+        // The project gives its ids after those of the branch, also in the next run.
+        on.main.project.go_on_as(&main.working_copy());
+        if let Some((key, _)) = on.main.working.as_ref().filter(|_| head.is_some() && !self.dry_run) {
+            working_copy::keep_here(&on.main.project, key).map_err(fail)?;
+        }
+        Ok(head)
     }
 
     /// Writes what the branch changed, if the session works on one.

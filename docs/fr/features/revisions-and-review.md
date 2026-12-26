@@ -136,6 +136,15 @@ Les branches sont gardées dans `branches/` du dossier, pas dans git ; la ligne 
 fonctions (`branch_create` et les autres), et un agent IA peut être gardé sur sa propre branche
 (`OPENECRAFT_MCP_BRANCH`).
 
+*Reprendre les modifications du projet*, sur la branche affichée, y apporte en une seule étape d'annulation de la branche ce que le
+projet a modifié depuis. Là où les deux ont modifié la même valeur, les fichiers sont listés comme pour la fusion ; choisissez un
+côté pour chacun, puis *Reprendre avec ces côtés*. La branche repart alors du projet tel qu'il est : *Revoir les modifications* ne
+montre que ses propres modifications, et ce qui est décidé n'est demandé de nouveau ni par la reprise suivante ni par la fusion.
+Le projet est repris tel que son dossier le contient, sans ce qu'un autre programme n'y a pas encore enregistré. Une branche déjà
+fusionnée ne reprend pas les modifications du projet, car une annulation de la fusion perdrait alors son travail : créez une
+nouvelle branche, ou annulez d'abord la fusion. L'annulation ne suffit pas si le projet a lui-même modifié une valeur que la
+branche a modifiée aussi : créez alors une nouvelle branche.
+
 **Une branche d'une section de travail** confie une partie du projet à une personne : choisissez la section à côté du nom de la
 nouvelle branche (*Projet entier* ne limite rien). La branche ne peut modifier que cette section, et le projet laisse la section
 telle quelle jusqu'à la fusion de la branche ; les deux refusent toute autre modification en indiquant la raison.
@@ -151,10 +160,14 @@ telle quelle jusqu'à la fusion de la branche ; les deux refusent toute autre mo
   seule ; la page et ses *Propriétés* nomment la section, dans le projet aussi la branche qui la retient. Sur une telle page, les
   textes d'un appareil qui peut encore changer restent modifiables dans *Propriétés* ; sur une page sans marque, *Propriétés*
   nomme l'appareil retenu.
+- **Les modifications du projet depuis** atteignent la branche avec *Reprendre les modifications du projet* : ce qui est hors de la
+  section est repris tel quel, ce qui est dedans est fusionné. La branche garde ses objets et ceux qu'elle a créés. Ce que le projet
+  a ajouté entre-temps à la section reste en lecture seule sur la branche, car le projet ne le retient pas, et les nouveaux objets
+  suivent le filtre tel que le projet l'a maintenant.
 - **Repères et numéros :** les repères automatiques continuent à partir du projet tel qu'il était à la création de la branche. Si
-  le projet a donné entre-temps le même repère à un appareil à lui, la fusion le nomme : renommez l'un des deux.
+  le projet a donné entre-temps le même repère à un appareil à lui, la fusion et *Reprendre les modifications du projet* le nomment : renommez l'un des deux.
 - **Les données du projet entier** (articles, formulaires, réglages, implantation d'armoire, commentaires) sont refusées sur la
-  branche : ajoutez un nouvel article au projet avant de créer la branche. Les pages de rapport suivent de nouveau après la
+  branche : ajoutez un nouvel article au projet, puis reprenez les modifications du projet. Les pages de rapport suivent de nouveau après la
   fusion.
 - **Deux branches** ne peuvent pas retenir des sections qui ont un objet en commun. Une branche du projet entier peut modifier
   une section retenue, mais une telle modification n'est fusionnée qu'une fois la section rendue.

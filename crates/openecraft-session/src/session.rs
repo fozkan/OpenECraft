@@ -2388,7 +2388,10 @@ impl Session {
         }
         // Further placements follow their function: its new device tag, or its data when it was deleted. Their changes
         // are ops of this step too, on pages it may not have named.
-        let touched = openecraft_core::placements::touched(&self.prj.open);
+        // An update of a branch brings the project with what followed there: what followed again here would be a change of
+        // the branch, also of what it may not change.
+        let update = command == openecraft_core::collab::held::BRANCH_UPDATE;
+        let touched = !update && openecraft_core::placements::touched(&self.prj.open);
         if touched {
             let committed = self.history.committed();
             let follow = openecraft_core::placements::changes(&self.prj, committed);
@@ -2405,7 +2408,7 @@ impl Session {
         // Placed symbols follow a library symbol whose pins changed: their designations and connection points (roadmap
         // 2.43), as ops of this step on the pages, so a pin added again later gets a new point.
         let symbols = |op: &Op| matches!(op, Op::Typed(TypedOp::SetField { after, .. }) if after.name() == "symbols");
-        if self.prj.open.iter().any(symbols) {
+        if !update && self.prj.open.iter().any(symbols) {
             let mut next = self.prj.project.clone();
             next.fit_symbol_points();
             if let Err(e) = self.apply_typed(openecraft_core::engine::diff(&self.prj, &next)) {
@@ -2428,7 +2431,9 @@ impl Session {
         // whole project that syncs the ids is left out (roadmap 1.2). Undo, redo and a rebase change the revision. Named
         // pages mean no structure boxes or regions that give identifiers, which would rename devices by their place.
         let ids_kept = named.is_some() && self.ids_synced_rev == Some(self.history.rev) && self.prj.open.iter().all(moves_symbols);
-        let kept = {
+        let kept = if update {
+            Vec::new()
+        } else {
             // Devices placed in any way get their hidden id now, so it stays the same in every save.
             let committed = self.history.committed();
             self.prj.writes += 1;
@@ -2466,7 +2471,8 @@ impl Session {
             let function = openecraft_api::builtin::right(command).and_then(|r| self.rights.function(r).err());
             function.or_else(|| self.rights.refused(self.history.committed(), &self.prj))
         };
-        let prevented = || openecraft_api::prevent::prevented(&self.prevent_checks, self.history.committed(), &self.prj);
+        // An error an update brings is one of the project already; one of both together is refused by the merge.
+        let prevented = || if update { None } else { openecraft_api::prevent::prevented(&self.prevent_checks, self.history.committed(), &self.prj) };
         if let Some(reason) = openecraft_core::model::protection::refused(self.history.committed(), &self.prj, command).or_else(placed).or_else(held).or_else(rights).or_else(prevented) {
             self.drop_open();
             return Err(reason);
@@ -2484,7 +2490,7 @@ impl Session {
             self.drop_open();
             return Err(openecraft_i18n::tr("The change could not be made an undo step and was not made").to_string());
         };
-        self.ids_synced_rev = Some(self.history.rev);
+        self.ids_synced_rev = (!update).then_some(self.history.rev);
         // A check that failed refuses nothing and is named (`Session::take_notes`).
         self.refused.extend(asked.failed);
         // Devices kept out of their structure box are shown for a step that stands only.

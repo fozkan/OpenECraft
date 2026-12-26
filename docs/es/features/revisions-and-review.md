@@ -128,6 +128,14 @@ trabajando, cree una rama nueva. El título y la barra de estado nombran la rama
 la línea de comandos y MCP tienen las mismas funciones (`branch_create` y las demás), y un agente de IA puede
 mantenerse en una rama propia (`OPENECRAFT_MCP_BRANCH`).
 
+*Tomar los cambios del proyecto*, en la rama mostrada, lleva a la rama como un solo paso de deshacer de la rama lo que el proyecto
+cambió desde entonces. Donde ambos cambiaron el mismo valor, lista los archivos como la fusión; elija un lado para cada uno y luego
+*Tomar con estos lados*. La rama parte entonces del proyecto tal como está: *Revisar los cambios* muestra solo sus propios cambios, y
+lo decidido no se vuelve a preguntar ni en la siguiente actualización ni en la fusión. El proyecto se toma tal como lo
+contiene su carpeta, sin lo que otro programa aún no ha guardado allí. Una rama ya fusionada no toma los cambios del proyecto,
+porque deshacer la fusión perdería entonces su trabajo: cree una rama nueva o deshaga primero la fusión.
+Deshacerla no basta si el propio proyecto cambió un valor que también cambió la rama: cree entonces una rama nueva.
+
 **Una rama de una sección de trabajo** entrega una parte del proyecto a una persona: elija la sección junto al nombre de la rama
 nueva (*Todo el proyecto* no limita nada). La rama solo puede cambiar esa sección, y el proyecto deja la sección como está hasta
 que se fusione la rama; ambos rechazan cualquier otro cambio e indican el motivo.
@@ -143,10 +151,14 @@ que se fusione la rama; ambos rechazan cualquier otro cambio e indican el motivo
   sus *Propiedades* nombran la sección, en el proyecto también la rama que la retiene. En una página así, los textos de un
   dispositivo que aún puede cambiar siguen editables en *Propiedades*; en una página sin marca, *Propiedades* nombra el
   dispositivo retenido.
+- **Los cambios del proyecto desde entonces** llegan a la rama con *Tomar los cambios del proyecto*: lo de fuera de la sección se toma
+  tal como está, lo de dentro se fusiona. La rama conserva sus objetos y los que creó. Lo que el proyecto añadió entretanto a la
+  sección queda de solo lectura en la rama, porque el proyecto no lo retiene, y los objetos nuevos siguen el filtro tal como lo
+  tiene ahora el proyecto.
 - **Identificadores y números:** los identificadores automáticos siguen a partir del proyecto tal como era al crear la rama. Si el
-  proyecto dio entretanto el mismo identificador a un dispositivo propio, la fusión lo nombra: renombre uno de los dos.
+  proyecto dio entretanto el mismo identificador a un dispositivo propio, la fusión y *Tomar los cambios del proyecto* lo nombran: renombre uno de los dos.
 - **Los datos de todo el proyecto** (artículos, formularios, ajustes, disposición del armario, comentarios) se rechazan en la rama:
-  añada un artículo nuevo al proyecto antes de crear la rama. Las páginas de informe siguen de nuevo tras la fusión.
+  añada un artículo nuevo al proyecto y tome después los cambios del proyecto. Las páginas de informe siguen de nuevo tras la fusión.
 - **Dos ramas** no pueden retener secciones que compartan un objeto. Una rama de todo el proyecto puede cambiar una sección
   retenida, pero ese cambio solo se fusiona cuando la sección se ha devuelto.
 - *Liberar la sección* devuelve la sección sin fusionar. La rama se queda y aún se puede fusionar, con conflictos donde ambos lados

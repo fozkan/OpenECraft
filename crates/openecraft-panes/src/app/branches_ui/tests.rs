@@ -202,3 +202,23 @@ fn a_new_branch_is_limited_to_the_section_chosen_and_the_section_is_released() {
     assert!(p.click("Release section").errors.is_empty());
     assert_eq!(p.s.prj.held_sections().count(), 0);
 }
+
+#[test]
+fn the_branch_shown_takes_the_changes_of_the_project() {
+    let mut s = branched("update");
+    write(&mut s, 0, "Main");
+    write(&mut s, 1, "Main");
+    s.enter_branch("b").unwrap();
+    let mut p = pane(s);
+    p.click("Take project changes");
+    assert_eq!((p.st.conflicts.as_ref().map(|(_, list, _)| list.len()), description(&p.s)), (Some(1), "Branch"));
+    // The list waits while the project is shown: a merge would not decide it.
+    p.s.leave_branch().unwrap();
+    assert!(p.frame(Vec::new(), "Take with these sides").1.is_empty());
+    p.s.enter_branch("b").unwrap();
+    p.click("Take the branch's");
+    let out = p.click("Take with these sides");
+    assert!(out.errors.is_empty() && out.notes.len() == 1 && p.st.conflicts.is_none(), "{:?}", out.errors);
+    assert_eq!((description(&p.s), p.s.prj.pages[1].description.as_str()), ("Branch", "Main"));
+    assert!(p.click("Take project changes").notes[0].contains("no changes"));
+}

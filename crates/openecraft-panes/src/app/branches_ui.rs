@@ -1,5 +1,6 @@
-//! Branches pane (roadmap 3.12): the branches of the open project folder, made, shown, reviewed, merged and
-//! discarded (`Session::create_branch` and the others); a merge with conflicts asks for a side per file.
+//! Branches pane (roadmap 3.12): the branches of the open project folder, made, shown, reviewed, updated,
+//! merged and discarded (`Session::create_branch` and the others); a merge or an update with conflicts asks for a side per
+//! file.
 
 use crate::session::Session;
 use egui::RichText;
@@ -20,6 +21,8 @@ pub struct BranchesUi {
     pub new_section: Option<String>,
     /// The branch whose merge stopped on conflicts, with them and the sides chosen.
     pub conflicts: Option<(String, Vec<Conflict>, BTreeMap<String, Side>)>,
+    /// The conflicts are those of an update of the branch shown, not of a merge.
+    updating: bool,
     /// The branch asked about before it is discarded.
     pub discard: Option<String>,
     /// The branch merged before that was asked to be merged again.
@@ -79,6 +82,9 @@ pub fn branches_pane(session: &mut Session, st: &mut BranchesUi, ui: &mut egui::
                 }
                 if ui.button(tr("Review changes")).clicked() {
                     out.review = Some(name.clone());
+                }
+                if ui.button(tr("Take project changes")).on_hover_text(tr("Take what the project changed since into the branch as one undo step; the branch then goes on from the project as it is")).clicked() {
+                    update(session, st, name, BTreeMap::new(), &mut out);
                 }
             });
         }
@@ -194,6 +200,30 @@ fn merge(session: &mut Session, st: &mut BranchesUi, name: &str, take: BTreeMap<
     show_merged(merged, st, name, take, out);
 }
 
+/// Takes what the project changed since into the branch shown, `name`.
+fn update(session: &mut Session, st: &mut BranchesUi, name: &str, take: BTreeMap<String, Side>, out: &mut BranchesOut) {
+    let updated = session.update_branch(&take);
+    show_updated(updated, st, name, take, out);
+}
+
+fn show_updated(updated: Result<bool, Vec<Conflict>>, st: &mut BranchesUi, name: &str, take: BTreeMap<String, Side>, out: &mut BranchesOut) {
+    let note = match updated {
+        Ok(true) => tr_fmt!("The branch {} has the changes of the project", name),
+        Ok(false) => tr_fmt!("The project has no changes that the branch {} lacks", name),
+        Err(list) => return show_stopped(list, st, name, take, true, out),
+    };
+    st.conflicts = None;
+    out.notes.push(note);
+}
+
+/// Updates with the sides `take` chosen for the conflicts `list`, as [`merge_listed`] merges.
+fn update_listed(session: &mut Session, st: &mut BranchesUi, name: &str, list: &[Conflict], take: BTreeMap<String, Side>, out: &mut BranchesOut) {
+    match session.update_branch(&BTreeMap::new()) {
+        Err(now) if now == list => update(session, st, name, take, out),
+        updated => show_updated(updated, st, name, take, out),
+    }
+}
+
 /// Merges with the sides `take` chosen for the conflicts `list`. Conflicts that came since then are shown first: a side
 /// goes for a whole file.
 fn merge_listed(session: &mut Session, st: &mut BranchesUi, name: &str, list: &[Conflict], take: BTreeMap<String, Side>, out: &mut BranchesOut) {
@@ -212,9 +242,17 @@ fn show_merged(merged: Result<(), Vec<Conflict>>, st: &mut BranchesUi, name: &st
             st.conflicts = None;
             out.notes.push(tr_fmt!("The branch {} was merged into the project", name));
         }
-        // A conflict without a file is a refusal.
-        Err(list) if list.iter().any(|c| c.file.is_empty()) => out.errors.extend(list.into_iter().map(|c| c.place)),
-        Err(list) => st.conflicts = Some((name.to_string(), list, take)),
+        Err(list) => show_stopped(list, st, name, take, false, out),
+    }
+}
+
+/// Lists the conflicts that stopped a merge or (`updating`) an update.
+fn show_stopped(list: Vec<Conflict>, st: &mut BranchesUi, name: &str, take: BTreeMap<String, Side>, updating: bool, out: &mut BranchesOut) {
+    // A conflict without a file is a refusal.
+    if list.iter().any(|c| c.file.is_empty()) {
+        out.errors.extend(list.into_iter().map(|c| c.place));
+    } else {
+        (st.conflicts, st.updating) = (Some((name.to_string(), list, take)), updating);
     }
 }
 
@@ -254,9 +292,13 @@ fn again(session: &mut Session, st: &mut BranchesUi, ui: &mut egui::Ui, out: &mu
     });
 }
 
-/// The conflicts of a merge, a side to take per file.
+/// The conflicts of a merge or an update, a side to take per file.
 fn conflicts(session: &mut Session, st: &mut BranchesUi, ui: &mut egui::Ui, out: &mut BranchesOut) {
     let Some((name, list, take)) = &mut st.conflicts else { return };
+    // Those of an update wait while another branch or the project is shown.
+    if st.updating && session.branch_name() != Some(name.as_str()) {
+        return;
+    }
     ui.separator();
     ui.label(RichText::new(tr_fmt!("The branch {} and the project changed the same values", name)).strong());
     let mut files: Vec<&String> = list.iter().map(|c| &c.file).collect();
@@ -272,7 +314,11 @@ fn conflicts(session: &mut Session, st: &mut BranchesUi, ui: &mut egui::Ui, out:
     }
     let (name, list, take) = (name.clone(), list.clone(), take.clone());
     ui.horizontal(|ui| {
-        if ui.button(tr("Merge")).clicked() {
+        if st.updating {
+            if ui.button(tr("Take with these sides")).clicked() {
+                update_listed(session, st, &name, &list, take, out);
+            }
+        } else if ui.button(tr("Merge")).clicked() {
             merge_listed(session, st, &name, &list, take, out);
         }
         if ui.button(tr("Cancel")).clicked() {

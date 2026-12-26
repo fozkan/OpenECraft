@@ -898,6 +898,13 @@ Tools that write project files on disk or set up git (`run_script`, `convert_pro
 `OPENECRAFT_MCP_ROOT` and `OPENECRAFT_MCP_TOOLS` only, not by the branch. Making and
 discarding a branch needs the right to edit the project, and a branch another program changed is not written over.
 
+`branch_update` takes what the project changed since the branch was made, or last updated, into the branch the tools work on, as one
+undo step of the branch (`--name <name>` from the project, where it cannot be undone). It reads the project as its folder holds it and
+merges by the same rules, with `--dry_run` and `--take` as above; `updated` is false when there is nothing new. The project as it is
+becomes the start of the branch, so `branch_changes` lists the branch's own changes alone and neither the next update nor the merge
+brings the same conflicts again. After a merge of the branch it is refused, since an undo of the merge would then lose the branch's
+work, until the merge is undone. An agent kept on a branch may update it, a program of `run_code` may not.
+
 `branch_create --name <name> --section <section>` limits the branch to a [working section](features/reports-and-checks.md):
 it may change the objects the section holds at that moment and new ones its filter selects, and everything else is there to
 read only. The project holds the section meanwhile (`branch_list` and `list_working_sections` name the branch): an edit of

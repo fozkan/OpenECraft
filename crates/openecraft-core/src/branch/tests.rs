@@ -395,9 +395,9 @@ fn a_branch_discarded_and_made_again_is_another_one() {
     assert_eq!(branches.open("b").unwrap().branch.project().unwrap().pages, other.pages);
 }
 
-/// A file system in memory that lists what it flushes and renames.
+/// A file system in memory that lists what it flushes and renames, and puts no ids in place while the flag is set.
 #[derive(Debug, Default)]
-struct Order(MemoryFs, std::sync::Mutex<Vec<String>>);
+struct Order(MemoryFs, std::sync::Mutex<Vec<String>>, std::sync::atomic::AtomicBool);
 
 impl Order {
     fn note(&self, what: &str, path: &Path) {
@@ -417,6 +417,9 @@ impl FileSystem for Order {
     }
     fn rename(&self, from: &Path, to: &Path) -> std::io::Result<()> {
         self.note("rename", to);
+        if self.2.load(std::sync::atomic::Ordering::Relaxed) && to.ends_with(IDS_FILE) {
+            return Err(std::io::ErrorKind::PermissionDenied.into());
+        }
         self.0.rename(from, to)
     }
     fn remove_file(&self, path: &Path) -> std::io::Result<()> {
@@ -491,4 +494,154 @@ fn a_conflict_in_the_data_of_a_device_names_its_tag() {
     main.devices.entry(tag.clone()).or_default().description = "Project".into();
     let conflicts = b.merge(&main, &BTreeMap::new()).unwrap_err();
     assert!(conflicts.iter().any(|c| c.file.starts_with("data/devices/") && c.place.contains(&tag) && !c.place.contains('~')), "{conflicts:?}");
+}
+
+/// A stored branch whose first page says "Branch", and the project, whose second page says "Main" since.
+fn apart(branches: &Branches) -> (Project, Stored, Project) {
+    let mut main = demo_project();
+    branches.create("b", &mut main, None).unwrap();
+    let mut stored = branches.open("b").unwrap();
+    let mut head = stored.branch.head(&main).unwrap();
+    head.pages[0].description = "Branch".into();
+    stored.write(&head).unwrap();
+    main.pages[1].description = "Main".into();
+    (main, stored, head)
+}
+
+fn descriptions(p: &Project) -> [&str; 2] {
+    [&p.pages[0].description, &p.pages[1].description]
+}
+
+/// A branch without a section is updated the same way. Undo and redo of the step go between the two starts, whatever is
+/// written in between.
+#[test]
+fn an_update_makes_the_project_the_start_and_its_undo_takes_it_back() {
+    let fs: Arc<MemoryFs> = MemoryFs::shared();
+    let branches = Branches::new(fs.clone(), Path::new("/plant"));
+    let (mut main, mut stored, before) = apart(&branches);
+    let start = demo_project().pages[1].description.clone();
+    let above = branches.ids_end().unwrap();
+    let mut after = stored.update(&before, &mut main, &BTreeMap::new(), above).unwrap().unwrap();
+    let kept = || branches.open("b").unwrap().branch;
+    assert_eq!(descriptions(&kept().project().unwrap()), ["Branch", &start], "nothing is written before the step");
+    stored.write(&after).unwrap();
+    assert_eq!(descriptions(&kept().base), [&demo_project().pages[0].description, "Main"]);
+    assert_eq!(descriptions(&kept().project().unwrap()), ["Branch", "Main"]);
+    assert_eq!(kept().changes().unwrap().len(), 1);
+    let files = || fs.list(Path::new("/plant/branches/b")).unwrap().len();
+    assert_eq!((files(), branches.names()), (3, vec!["b".to_string()]));
+    let mut other = branches.open("b").unwrap();
+    assert!(stored.update(&after, &mut main, &BTreeMap::new(), above).unwrap().is_none(), "nothing new");
+    // Undo, a second update in place of the one taken back, redo of neither.
+    stored.write(&before).unwrap();
+    assert_eq!((descriptions(&kept().project().unwrap()), kept().changes().unwrap().len(), files()), (["Branch", start.as_str()], 1, 3));
+    assert!(other.write(&before).is_err(), "another program goes on from a start that is gone");
+    stored.write(&after).unwrap();
+    assert_eq!(descriptions(&kept().project().unwrap()), ["Branch", "Main"]);
+    stored.write(&before).unwrap();
+    main.pages[1].description = "Later".into();
+    after = stored.update(&before, &mut main, &BTreeMap::new(), branches.ids_end().unwrap()).unwrap().unwrap();
+    stored.write(&after).unwrap();
+    assert_eq!(descriptions(&kept().project().unwrap()), ["Branch", "Later"]);
+    // Merged, it brings its own change alone; discarded, nothing is left.
+    let merged = kept().merge(&main, &BTreeMap::new()).unwrap();
+    assert_eq!(descriptions(&merged), ["Branch", "Later"]);
+    assert_eq!(merged.subprojects.start, 0);
+    branches.discard("b").unwrap();
+    assert!(branches.names().is_empty() && fs.list(Path::new("/plant/branches")).unwrap().is_empty());
+}
+
+/// The ids of the branch after an update are new to the project, which may have given ids after those it had before.
+#[test]
+fn the_ids_of_an_updated_branch_and_the_project_never_meet() {
+    let branches = Branches::new(MemoryFs::shared(), Path::new("/plant"));
+    let (mut main, mut stored, head) = apart(&branches);
+    let mut ids = vec![add(&mut main, 0, "-K901")];
+    let mut head = stored.update(&head, &mut main, &BTreeMap::new(), branches.ids_end().unwrap()).unwrap().unwrap();
+    ids.push(add(&mut head, 0, "-K902"));
+    stored.write(&head).unwrap();
+    let mut head = branches.open("b").unwrap().branch.head(&main).unwrap();
+    ids.extend([add(&mut head, 0, "-K903"), add(&mut main, 0, "-K904")]);
+    branches.create("c", &mut main, None).unwrap();
+    ids.push(branches.open("c").unwrap().branch.head(&main).unwrap().new_id());
+    assert_eq!(ids.iter().collect::<BTreeSet<_>>().len(), 5, "{ids:?}");
+}
+
+#[test]
+fn an_update_that_cannot_be_written_leaves_the_branch_as_it_was() {
+    let fs = Arc::new(Order::default());
+    let branches = Branches::new(fs.clone(), Path::new("/plant"));
+    let (mut main, mut stored, head) = apart(&branches);
+    let after = stored.update(&head, &mut main, &BTreeMap::new(), branches.ids_end().unwrap()).unwrap().unwrap();
+    fs.2.store(true, std::sync::atomic::Ordering::Relaxed);
+    assert!(stored.write(&after).is_err());
+    assert_eq!(branches.open("b").unwrap().branch.project().unwrap().pages, head.pages);
+    fs.2.store(false, std::sync::atomic::Ordering::Relaxed);
+    stored.write(&after).unwrap();
+    assert_eq!(descriptions(&branches.open("b").unwrap().branch.project().unwrap()), ["Branch", "Main"]);
+}
+
+/// What a merge brought is no start of the branch: an undo of the merge would take it from both. Once it is undone the
+/// branch is updated and still has its work.
+#[test]
+fn a_merged_branch_is_updated_only_after_an_undo_of_the_merge() {
+    let edits: [fn(&mut Project); 3] = [
+        |p| p.pages[0].description = "Branch".into(),
+        |p| _ = add(p, 0, "-K901"),
+        |p| _ = p.pages.remove(3),
+    ];
+    for edit in edits {
+        let (mut main, mut b) = branched(edit);
+        let mut merged = b.merge(&main, &BTreeMap::new()).unwrap();
+        b.merged = true;
+        for description in ["Main", "Later"] {
+            merged.pages[1].description = description.into();
+            let refused = b.update(&merged, &BTreeMap::new(), 0).unwrap_err();
+            assert!(refused[0].file.is_empty() && refused[0].place.contains("undo"), "{refused:?}");
+        }
+        // Undone, and the project went on.
+        main.pages[1].description = "Main".into();
+        let next = b.update(&main, &BTreeMap::new(), 0).unwrap().unwrap();
+        assert!(next.merged, "a second merge is asked about");
+        assert_eq!(next.changes().unwrap().len(), b.changes().unwrap().len());
+        assert_eq!(next.merge(&main, &BTreeMap::new()).unwrap().pages, next.project().unwrap().pages);
+    }
+}
+
+/// Another program merged the branch since it was read: its mark counts for an update, and stays with the new start and
+/// with the old one after an undo.
+#[test]
+fn an_update_keeps_the_mark_of_a_merge_by_another_program() {
+    // Merged before the update, or between the update and its writing.
+    for before_update in [true, false] {
+        let branches = Branches::new(MemoryFs::shared(), Path::new("/plant"));
+        let (mut main, mut stored, head) = apart(&branches);
+        let mark = || branches.mark_merged(&branches.open("b").unwrap().branch, true).unwrap();
+        let mut merged = stored.branch.merge(&main, &BTreeMap::new()).unwrap();
+        if before_update {
+            mark();
+            assert!(stored.update(&head, &mut merged, &BTreeMap::new(), 0).is_err(), "the project has the work of the branch");
+        }
+        let after = stored.update(&head, &mut main, &BTreeMap::new(), branches.ids_end().unwrap()).unwrap().unwrap();
+        if !before_update {
+            mark();
+        }
+        for state in [&after, &head, &after] {
+            stored.write(state).unwrap();
+            assert!(branches.open("b").unwrap().branch.first_merge().is_err());
+        }
+    }
+}
+
+/// A mark written from a start that is gone would name files that are not there.
+#[test]
+fn a_mark_is_refused_when_the_update_it_was_read_after_is_undone() {
+    let branches = Branches::new(MemoryFs::shared(), Path::new("/plant"));
+    let (mut main, mut stored, head) = apart(&branches);
+    let after = stored.update(&head, &mut main, &BTreeMap::new(), branches.ids_end().unwrap()).unwrap().unwrap();
+    stored.write(&after).unwrap();
+    let read = branches.open("b").unwrap().branch;
+    stored.write(&head).unwrap();
+    assert!(branches.mark_merged(&read, true).is_err());
+    assert_eq!(branches.open("b").unwrap().branch.project().unwrap().pages, head.pages);
 }
