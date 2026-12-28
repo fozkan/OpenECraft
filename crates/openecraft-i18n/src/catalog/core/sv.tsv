@@ -1920,6 +1920,7 @@ Room {}: {} lx at the darkest point of the open area in emergency operation, {} 
 Rooms and luminaires for DIALux and Relux (IFC)	Rum och armaturer för DIALux och Relux (IFC)
 Rooms and luminaires for DIALux and Relux (STF)	Rum och armaturer för DIALux och Relux (STF)
 Rooms without a level	Rum utan nivå
+Rotation	Vridning
 Round punch	Rund stans
 Route {}	Dragning {}
 Route {} has no control point {}	Dragningen {} har ingen stödpunkt {}
@@ -2934,6 +2935,7 @@ yellow	gul
 {} was changed by another program since it was read: open it again and repeat the changes	{} har ändrats av ett annat program sedan det lästes: öppna det igen och upprepa ändringarna
 {} was not applied: {}	{} tillämpades inte: {}
 {} was not sent: the master library has another state of it now	{} skickades inte: huvudbiblioteket har nu ett annat tillstånd av det
+{} wires	{} ledningar
 {} wiring marks belong to wires that no longer exist	{} inkopplingsmarkeringar hör till ledningar som inte längre finns
 {} without device tag on page {}	{} utan apparatbeteckning på sida {}
 {} {} cannot be routed through its control point {}: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. It is laid without its control points; move the control point.	{} {} kan inte dras genom sin stödpunkt {}: ingen väg som håller halva tjockleken fri från allt och böjer med radien {} mm. Den dras utan sina stödpunkter; flytta stödpunkten.

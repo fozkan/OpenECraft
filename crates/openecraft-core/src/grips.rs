@@ -337,7 +337,7 @@ pub struct Turning {
 
 #[derive(Clone, Debug, PartialEq)]
 enum Turned {
-    Shape(Shape),
+    Shape(Box<Shape>),
     Image(f32),
     Text(f32),
 }
@@ -371,7 +371,7 @@ pub fn turn_handle(page: &Page, id: u64) -> Option<(P, P)> {
 pub fn start_turn(page: &Page, id: u64) -> Option<Turning> {
     let (pivot, _) = turn_handle(page, id)?;
     let from = if let Some(s) = page.graphics().shapes().iter().find(|s| s.id == id) {
-        Turned::Shape(s.clone())
+        Turned::Shape(Box::new(s.clone()))
     } else if let Some(i) = page.graphics().images().iter().find(|i| i.id == id) {
         Turned::Image(i.angle)
     } else {

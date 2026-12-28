@@ -1916,6 +1916,7 @@ Room {}: {} lx at the darkest point of the open area in emergency operation, {} 
 Rooms and luminaires for DIALux and Relux (IFC)	Helyiségek és lámpatestek DIALuxhoz és Reluxhoz (IFC)
 Rooms and luminaires for DIALux and Relux (STF)	Helyiségek és lámpatestek DIALuxhoz és Reluxhoz (STF)
 Rooms without a level	Szint nélküli helyiségek
+Rotation	Elforgatás
 Round punch	Kerek lyukasztó
 Route {}	Nyomvonal {}
 Route {} has no control point {}	A(z) {} nyomvonalnak nincs {}. támpontja
@@ -2927,6 +2928,7 @@ yellow	sárga
 {} was changed by another program since it was read: open it again and repeat the changes	{} a beolvasás óta egy másik program által módosult: nyissa meg újra, és ismételje meg a módosításokat
 {} was not applied: {}	{} nem lett alkalmazva: {}
 {} was not sent: the master library has another state of it now	{} nem lett elküldve: a törzskönyvtárban most más állapota van
+{} wires	{} vezeték
 {} wiring marks belong to wires that no longer exist	{} huzalozási jelölés már nem létező vezetékekhez tartozik
 {} without device tag on page {}	{0} készülékazonosító nélkül a(z) {1}. oldalon
 {} {} cannot be routed through its control point {}: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. It is laid without its control points; move the control point.	{} {} nem fektethető át a(z) {}. támpontján: nincs út, amely fél vastagságnyira marad mindentől és {} mm sugárral hajlik. A támpontjai nélkül lesz fektetve; helyezze át a támpontot.

@@ -4,6 +4,7 @@
 (no structure)	(bez struktury)
 (none)	(žádný)
 (optional)	(volitelné)
+(several)	(více)
 --json needs a JSON object	--json vyžaduje objekt JSON
 3D	3D
 3D model	3D model
@@ -766,7 +767,6 @@ Roof	Střecha
 Room	Místnost
 Room (location, e.g. +ROOM1); without: every room	Místnost (umístění, např. +ROOM1); bez zadání: každá místnost
 Rooms	Místnosti
-Rotation	Otočení
 Round	Kruhový
 Route	Vést
 Routing	Vedení
@@ -1071,9 +1071,7 @@ yes	ano
 {} on page {}	{} na stránce {}
 {} parts	Artikly: {}
 {} projects	Projekty: {}
-{} symbols	Symboly: {}
 {} users	Uživatelé: {}
-{} wires	Vodiče: {}
 {} × {} × {} mm	{} × {} × {} mm
 {}, together with the wire to {}	{}, společně s vodičem do {}
 {}: {}	{}: {}

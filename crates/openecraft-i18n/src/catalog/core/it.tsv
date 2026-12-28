@@ -1921,6 +1921,7 @@ Room {}: {} lx at the darkest point of the open area in emergency operation, {} 
 Rooms and luminaires for DIALux and Relux (IFC)	Locali e apparecchi di illuminazione per DIALux e Relux (IFC)
 Rooms and luminaires for DIALux and Relux (STF)	Locali e apparecchi di illuminazione per DIALux e Relux (STF)
 Rooms without a level	Locali senza livello
+Rotation	Rotazione
 Round punch	Punzone tondo
 Route {}	Percorso {}
 Route {} has no control point {}	Il percorso {} non ha il punto di passaggio {}
@@ -2938,6 +2939,7 @@ yellow	giallo
 {} was changed by another program since it was read: open it again and repeat the changes	{} è stato modificato da un altro programma dopo la lettura: aprirlo di nuovo e ripetere le modifiche
 {} was not applied: {}	{} non è stato applicato: {}
 {} was not sent: the master library has another state of it now	{} non è stato inviato: la libreria principale ne ha ora un altro stato
+{} wires	{} conduttori
 {} wiring marks belong to wires that no longer exist	{} contrassegni di cablatura appartengono a conduttori che non esistono più
 {} without device tag on page {}	{} senza sigla dispositivo a pagina {}
 {} {} cannot be routed through its control point {}: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. It is laid without its control points; move the control point.	{} {} non può essere instradato attraverso il suo punto di passaggio {}: nessun percorso che tenga metà del suo spessore libero da tutto e curvi con il suo raggio di {} mm. Viene posato senza i suoi punti di passaggio; spostare il punto di passaggio.

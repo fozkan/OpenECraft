@@ -187,7 +187,7 @@ fn a_width_button_shows_a_width_and_leaves_it() {
         let ctx = egui::Context::default();
         let mut width = before;
         let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
-            assert!(!width_button(ui, &mut width, 0.25));
+            assert!(!width_button(ui, &mut width, (0.25, "Default"), false));
         });
         out.textures_delta.clear();
         assert_eq!(width, before);
@@ -209,7 +209,7 @@ fn the_menu_of_a_paint_switches_it_off_and_on() {
     let mut click = |label: &str, locked: Option<&str>| {
         let mut frame = |events: Vec<egui::Event>| {
             let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(600.0, 600.0))), events, ..Default::default() };
-            let mut out = ctx.run_ui(input, |ui| _ = paint_button(ui, Some(&mut on), locked, &mut color, Color32::BLACK));
+            let mut out = ctx.run_ui(input, |ui| _ = paint_button(ui, Some(&mut on), locked, &mut color, (Color32::BLACK, "Default"), false));
             out.textures_delta.clear();
             let mut all = Vec::new();
             out.shapes.iter().for_each(|s| texts(&s.shape, &mut all));
@@ -247,7 +247,7 @@ fn a_line_type_button_shows_the_types_and_takes_one() {
     let mut frame = |events: Vec<egui::Event>| {
         let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(600.0, 600.0))), events, ..Default::default() };
         let mut changed = false;
-        let mut out = ctx.run_ui(input, |ui| changed |= line_type_button(ui, &mut chosen, &types));
+        let mut out = ctx.run_ui(input, |ui| changed |= line_type_button(ui, &mut chosen, &types, false));
         out.textures_delta.clear();
         let (mut texts, mut lines) = (Vec::new(), 0);
         out.shapes.iter().for_each(|s| count(&s.shape, &mut texts, &mut lines));

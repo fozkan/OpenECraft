@@ -1932,6 +1932,7 @@ Room {}: {} lx at the darkest point of the open area in emergency operation, {} 
 Rooms and luminaires for DIALux and Relux (IFC)	Pomieszczenia i oprawy dla DIALux i Relux (IFC)
 Rooms and luminaires for DIALux and Relux (STF)	Pomieszczenia i oprawy dla DIALux i Relux (STF)
 Rooms without a level	Pomieszczenia bez poziomu
+Rotation	Obrót
 Round punch	Stempel okrągły
 Route {}	Trasa {}
 Route {} has no control point {}	Trasa {} nie ma punktu pośredniego {}
@@ -2951,6 +2952,7 @@ yellow	żółty
 {} was changed by another program since it was read: open it again and repeat the changes	{} zmienił inny program od czasu odczytu: otwórz ponownie i powtórz zmiany
 {} was not applied: {}	{} nie został zastosowany: {}
 {} was not sent: the master library has another state of it now	Nie wysłano {}: biblioteka główna ma teraz inny jego stan
+{} wires	Przewody: {}
 {} wiring marks belong to wires that no longer exist	Znaczniki okablowania należące do przewodów, które już nie istnieją: {}
 {} without device tag on page {}	{} bez oznaczenia urządzenia na stronie {}
 {} {} cannot be routed through its control point {}: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. It is laid without its control points; move the control point.	{} {} nie może zostać poprowadzony przez swój punkt pośredni {}: brak drogi, która zachowuje połowę grubości od wszystkiego i zagina się z promieniem {} mm. Jest prowadzony bez punktów pośrednich; przesuń punkt pośredni.

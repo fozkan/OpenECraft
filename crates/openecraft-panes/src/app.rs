@@ -22,6 +22,7 @@ use crate::dock::{LeftTab, Pane, ToolPane};
 pub mod arrange_ui;
 pub mod arrangement_ui;
 pub mod assistant_ui;
+pub mod attrs;
 pub mod backstage;
 pub mod cables_pane;
 pub mod cables_ui;

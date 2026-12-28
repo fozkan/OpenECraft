@@ -4,6 +4,7 @@
 (no structure)	（无结构）
 (none)	（无）
 (optional)	（可选）
+(several)	（多个）
 --json needs a JSON object	--json 需要一个 JSON 对象
 3D	3D
 3D model	3D 模型
@@ -756,7 +757,6 @@ Roof	顶板
 Room	房间
 Room (location, e.g. +ROOM1); without: every room	房间（位置，如 +ROOM1）；不给出：每个房间
 Rooms	房间
-Rotation	旋转
 Round	圆形
 Route	布线
 Routing	布线
@@ -1053,9 +1053,7 @@ yes	是
 {} on page {}	页 {1} 上的 {0}
 {} parts	{} 个部件
 {} projects	{} 个项目
-{} symbols	{} 个符号
 {} users	{} 个用户
-{} wires	{} 条导线
 {} × {} × {} mm	{} × {} × {} mm
 {}, together with the wire to {}	{}，与通往 {} 的导线共用
 {}: {}	{}：{}

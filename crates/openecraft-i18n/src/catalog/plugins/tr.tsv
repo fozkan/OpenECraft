@@ -185,6 +185,7 @@ Climate of the enclosures (IEC/TR 60890): power loss, inside temperature, fan or
 Code of a page aspect: name of the classification, e.g. IEC 61355-1 (DCC)	Bir sayfa yönünün kodu: sınıflandırmanın adı, ör. IEC 61355-1 (DCC)
 Code of a page aspect: put it before this code (the order of the codes is the order of the pages); default: at the end	Bir sayfa yönünün kodu: bu kodun önüne koy (kodların sırası sayfaların sırasıdır); varsayılan: sona
 Collision class: power, drive, control, signal, terminal, rail, duct, busbar, cutout, accessory, an own class or * for any	Çakışma sınıfı: power, drive, control, signal, terminal, rail, duct, busbar, cutout, accessory, kendi sınıfınız veya herhangi biri için *
+Colour #RRGGBB of the fill (empty: the colour of the line)	Dolgunun rengi #RRGGBB (boş: çizginin rengi)
 Colour as #RRGGBB	#RRGGBB biçiminde renk
 Colour code	Renk kodu
 Colour code, one to six letters, e.g. LBU	Renk kodu, bir ila altı harf, ör. LBU
@@ -405,6 +406,7 @@ Figure	Gösterge
 File to write (xlsx)	Yazılacak dosya (xlsx)
 Files cannot be read here: give the content instead	Burada dosya okunamaz: içeriği verin
 Files cannot be written here: leave out the path to get the content	Burada dosya yazılamaz: içeriği almak için yolu boş bırakın
+Filled shapes: with their outline (default true)	Dolu şekiller: dış çizgileriyle (varsayılan true)
 Finds and replaces text in a column of all (filtered) rows; without find the column is filled with the replacement	Tüm (filtrelenmiş) satırların bir sütunundaki metni bulur ve değiştirir; aranan metin yoksa sütun yeni değerle doldurulur
 Finds text in the whole project: pages, device tags, function texts, free texts, wire numbers, terminals, cables, parts, descriptions and the values of defined properties	Tüm projede metin arar: sayfalar, cihaz etiketleri, fonksiyon metinleri, serbest metinler, tel numaraları, klemensler, kablolar, parçalar, açıklamalar ve tanımlı özelliklerin değerleri
 Finds the smallest regular field of luminaires of a part on the ceiling of a room that reaches the illuminance asked for, by calculating fields of rows and columns: the number of luminaires, the columns, the rows and their spacing (mm), the places in the floor plan of the room (x, z in mm) and what the room gets with them: the maintained illuminance on average and at the darkest point (lx), the uniformity, whether illuminance and uniformity are reached, the share of the luminous flux that is on the working plane and the power (W, W/m²). Luminaires on the walls stay and count. Changes nothing	Sıra ve sütunlardan oluşan alanları hesaplayarak, bir odanın tavanında bir parçanın istenen aydınlık şiddetine ulaşan en küçük düzenli armatür alanını bulur: armatür sayısı, sütunlar, sıralar ve aralıkları (mm), odanın kat planındaki yerler (x, z mm cinsinden) ve odanın bunlarla elde ettiği: ortalama ve en karanlık noktadaki bakım değeri aydınlık şiddeti (lx), düzgünlük, aydınlık şiddetine ve düzgünlüğe ulaşılıp ulaşılmadığı, ışık akısının çalışma düzlemine düşen payı ve güç (W, W/m²). Duvarlardaki armatürler kalır ve hesaba katılır. Hiçbir şeyi değiştirmez

@@ -1823,6 +1823,7 @@ Room {}: {} lx at the darkest point of the open area in emergency operation, {} 
 Rooms and luminaires for DIALux and Relux (IFC)	用于 DIALux 和 Relux 的房间和灯具 (IFC)
 Rooms and luminaires for DIALux and Relux (STF)	用于 DIALux 和 Relux 的房间和灯具 (STF)
 Rooms without a level	没有楼层的房间
+Rotation	旋转
 Round punch	圆形冲头
 Route {}	布线 {}
 Route {} has no control point {}	布线 {} 没有控制点 {}
@@ -2784,6 +2785,7 @@ yellow	黄色
 {} unused device data records removed	已删除 {} 条未使用的设备数据记录
 {} was changed by another program since it was read: open it again and repeat the changes	{} 在读取后已被其他程序更改：请重新打开并重复更改
 {} was not sent: the master library has another state of it now	未发送 {}：主库中现在是它的另一个状态
+{} wires	{} 条导线
 {} wiring marks belong to wires that no longer exist	{} 个接线标记属于已不存在的导线
 {} without device tag on page {}	页 {1} 上没有设备标识符的 {0}
 {} {} cannot be routed through its control point {}: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. It is laid without its control points; move the control point.	{} {} 无法经过其控制点 {} 布线：没有与一切保持半个厚度间距并以 {} mm 半径弯曲的路径。将不经过其控制点布线；请移动控制点。

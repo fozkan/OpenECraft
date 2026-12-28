@@ -342,12 +342,14 @@ const COLORS: [[u8; 3]; 12] = [
 /// A button with the colour of an item and its name. Its menu has "Default" (none: the item is drawn in `default`), a
 /// small palette and the colour picker. Gives whether the colour changed.
 pub fn color_button(ui: &mut Ui, color: &mut Option<[u8; 3]>, default: Color32) -> bool {
-    paint_button(ui, None, None, color, default)
+    paint_button(ui, None, None, color, (default, tr("Default")), false)
 }
 
 /// A [`color_button`] for an outline or a fill, whose menu also has "None" when `drawn` is given: it is not drawn then.
-/// Any colour draws it again. `locked` says why "None" cannot be chosen now.
-pub fn paint_button(ui: &mut Ui, drawn: Option<&mut bool>, locked: Option<&str>, color: &mut Option<[u8; 3]>, default: Color32) -> bool {
+/// Any colour draws it again. `locked` says why "None" cannot be chosen now. `varies`: it stands for several items with
+/// different colours; then every choice counts as a change, also the one of the colour it is given. `default`: the colour
+/// without one of its own and what the menu calls it.
+pub fn paint_button(ui: &mut Ui, drawn: Option<&mut bool>, locked: Option<&str>, color: &mut Option<[u8; 3]>, (default, default_name): (Color32, &str), varies: bool) -> bool {
     let rgb = |c: [u8; 3]| Color32::from_rgb(c[0], c[1], c[2]);
     let swatch = |ui: &Ui, rect: egui::Rect, fill: Color32| {
         ui.painter().rect(rect, 2.0, fill, ui.visuals().widgets.noninteractive.fg_stroke, StrokeKind::Inside);
@@ -356,9 +358,11 @@ pub fn paint_button(ui: &mut Ui, drawn: Option<&mut bool>, locked: Option<&str>,
     let mut always = true;
     let drawn = drawn.unwrap_or(&mut always);
     let before = (*drawn, *color);
+    let mut picked = false;
     let name = match color {
+        _ if varies => tr("(several)").to_string(),
         _ if !*drawn => tr("None").to_string(),
-        None => tr("Default").to_string(),
+        None => default_name.to_string(),
         Some([r, g, b]) => format!("#{r:02X}{g:02X}{b:02X}"),
     };
     let size = Vec2::splat(12.0);
@@ -366,7 +370,9 @@ pub fn paint_button(ui: &mut Ui, drawn: Option<&mut bool>, locked: Option<&str>,
     let button = ui.add(egui::Button::new((egui::Atom::custom(egui::IdSalt::new("swatch"), size), name.as_str())).min_size(Vec2::new(96.0, 0.0)));
     let at = egui::pos2(button.rect.left() + ui.spacing().button_padding.x + size.x / 2.0, button.rect.center().y);
     let rect = egui::Rect::from_center_size(at, size);
-    if *drawn {
+    if varies {
+        ui.painter().text(rect.center(), egui::Align2::CENTER_CENTER, "?", egui::FontId::proportional(12.0), ui.visuals().text_color());
+    } else if *drawn {
         swatch(ui, rect, color.map_or(default, rgb));
     } else {
         swatch(ui, rect, Color32::TRANSPARENT);
@@ -376,14 +382,16 @@ pub fn paint_button(ui: &mut Ui, drawn: Option<&mut bool>, locked: Option<&str>,
     }
     egui::Popup::menu(&button).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
         if can_be_none {
-            let none = ui.add_enabled(locked.is_none(), egui::Button::selectable(!*drawn, tr("None")));
+            let none = ui.add_enabled(locked.is_none(), egui::Button::selectable(!varies && !*drawn, tr("None")));
             if none.on_disabled_hover_text(locked.unwrap_or_default()).clicked() {
                 *drawn = false;
+                picked = true;
                 ui.close();
             }
         }
-        if ui.selectable_label(*drawn && color.is_none(), tr("Default")).clicked() {
+        if ui.selectable_label(!varies && *drawn && color.is_none(), default_name).clicked() {
             (*drawn, *color) = (true, None);
+            picked = true;
             ui.close();
         }
         for row in COLORS.chunks(6) {
@@ -391,11 +399,12 @@ pub fn paint_button(ui: &mut Ui, drawn: Option<&mut bool>, locked: Option<&str>,
                 for &c in row {
                     let (rect, response) = ui.allocate_exact_size(Vec2::splat(20.0), Sense::click());
                     swatch(ui, rect, rgb(c));
-                    if (*drawn && *color == Some(c)) || response.hovered() {
+                    if (!varies && *drawn && *color == Some(c)) || response.hovered() {
                         ui.painter().rect_stroke(rect, 2.0, Stroke::new(2.0, ui.visuals().selection.bg_fill), StrokeKind::Outside);
                     }
                     if response.clicked() {
                         (*drawn, *color) = (true, Some(c));
+                        picked = true;
                         ui.close();
                     }
                 }
@@ -408,34 +417,39 @@ pub fn paint_button(ui: &mut Ui, drawn: Option<&mut bool>, locked: Option<&str>,
             }
         });
     });
-    (*drawn, *color) != before
+    (varies && picked) || (*drawn, *color) != before
 }
 
 /// The line widths of ISO 128 the menu of [`width_button`] offers, mm.
 const LINE_WIDTHS: [f32; 9] = [0.13, 0.18, 0.25, 0.35, 0.5, 0.7, 1.0, 1.4, 2.0];
 
-/// A button with the line width of an item (mm). Its menu has "Default" (0: the item is drawn `default` wide), the usual
-/// widths with a line of each and a field for any other. Gives whether the width changed.
-pub fn width_button(ui: &mut Ui, width: &mut f32, default: f32) -> bool {
+/// A button with the line width of an item (mm). Its menu has the default (0: the item is drawn that wide) by its name, the usual
+/// widths with a line of each and a field for any other. Gives whether the width changed; `varies` as in [`paint_button`].
+pub fn width_button(ui: &mut Ui, width: &mut f32, (default, default_name): (f32, &str), varies: bool) -> bool {
     let sample = |ui: &Ui, right: f32, y: f32, w: f32| {
         // 1 mm is 4 px here, so that the usual widths differ.
         ui.painter().hline(right - 36.0..=right, y, Stroke::new((w * 4.0).clamp(0.5, 8.0), ui.visuals().text_color()));
     };
     let before = *width;
-    let name = if *width > 0.0 { format!("{width} mm") } else { tr("Default").to_string() };
+    let mut picked = false;
+    let name = if varies { tr("(several)").to_string() } else if *width > 0.0 { format!("{width} mm") } else { default_name.to_string() };
     let button = ui.add(egui::Button::new(name).right_text("").min_size(Vec2::new(124.0, 0.0)));
-    sample(ui, button.rect.right() - 8.0, button.rect.center().y, if *width > 0.0 { *width } else { default });
+    if !varies {
+        sample(ui, button.rect.right() - 8.0, button.rect.center().y, if *width > 0.0 { *width } else { default });
+    }
     egui::Popup::menu(&button).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
         ui.set_min_width(140.0);
-        if ui.selectable_label(*width <= 0.0, format!("{} ({default} mm)", tr("Default"))).clicked() {
+        if ui.selectable_label(!varies && *width <= 0.0, format!("{default_name} ({default} mm)")).clicked() {
             *width = 0.0;
+            picked = true;
             ui.close();
         }
         for w in LINE_WIDTHS {
-            let row = ui.selectable_label(*width == w, format!("{w} mm"));
+            let row = ui.selectable_label(!varies && *width == w, format!("{w} mm"));
             sample(ui, row.rect.right() - 8.0, row.rect.center().y, w);
             if row.clicked() {
                 *width = w;
+                picked = true;
                 ui.close();
             }
         }
@@ -448,13 +462,13 @@ pub fn width_button(ui: &mut Ui, width: &mut f32, default: f32) -> bool {
             }
         });
     });
-    *width != before
+    (varies && picked) || *width != before
 }
 
 /// A button with the line type of an item, one of `types`: its name and its pattern in mm (strokes positive, gaps
 /// negative, a dot 0; empty: solid). The button and each row of its menu show a line of the type. Gives whether another
-/// one was chosen.
-pub fn line_type_button(ui: &mut Ui, chosen: &mut usize, types: &[(String, &[f32])]) -> bool {
+/// one was chosen; `varies` as in [`paint_button`].
+pub fn line_type_button(ui: &mut Ui, chosen: &mut usize, types: &[(String, &[f32])], varies: bool) -> bool {
     let sample = |ui: &Ui, right: f32, y: f32, pattern: &[f32]| {
         // Two patterns of the longest type fit; 1 mm is 4 px as in [`width_button`].
         let (left, stroke) = (right - 80.0, Stroke::new(1.5, ui.visuals().text_color()));
@@ -475,21 +489,25 @@ pub fn line_type_button(ui: &mut Ui, chosen: &mut usize, types: &[(String, &[f32
         }
     };
     let before = *chosen;
+    let mut picked = false;
     let Some((name, pattern)) = types.get(*chosen) else { return false };
-    let button = ui.add(egui::Button::new(name).right_text("").min_size(Vec2::new(190.0, 0.0)));
-    sample(ui, button.rect.right() - 8.0, button.rect.center().y, pattern);
+    let button = ui.add(egui::Button::new(if varies { tr("(several)") } else { name.as_str() }).right_text("").min_size(Vec2::new(190.0, 0.0)));
+    if !varies {
+        sample(ui, button.rect.right() - 8.0, button.rect.center().y, pattern);
+    }
     egui::Popup::menu(&button).show(|ui| {
         ui.set_min_width(206.0);
         for (i, (name, pattern)) in types.iter().enumerate() {
-            let row = ui.selectable_label(*chosen == i, name);
+            let row = ui.selectable_label(!varies && *chosen == i, name);
             sample(ui, row.rect.right() - 8.0, row.rect.center().y, pattern);
             if row.clicked() {
                 *chosen = i;
+                picked = true;
                 ui.close();
             }
         }
     });
-    *chosen != before
+    (varies && picked) || *chosen != before
 }
 
 #[cfg(test)]

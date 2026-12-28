@@ -5,6 +5,7 @@
 (no structure)	(keine Struktur)	(sans structure)	(sin estructura)
 (none)	(keines)	(aucun)	(ninguno)
 (optional)	(optional)	(facultatif)	(opcional)
+(several)	(mehrere)	(plusieurs)	(varios)
 --json needs a JSON object	--json erwartet ein JSON-Objekt	--json attend un objet JSON	--json necesita un objeto JSON
 2D view	2D-Ansicht	Vue 2D	Vista 2D
 3D	3D	3D	3D
@@ -874,7 +875,6 @@ Roof	Dach	Toit	Techo
 Room	Raum	Salle	Sala
 Room (location, e.g. +ROOM1); without: every room	Raum (Ort, z. B. +ROOM1); ohne: jeder Raum	Salle (emplacement, p. ex. +ROOM1) ; sans : toutes les salles	Sala (ubicación, p. ej. +ROOM1); sin ella: todas las salas
 Rooms	Räume	Salles	Salas
-Rotation	Drehung	Rotation	Rotación
 Round	Rund	Rond	Redondo
 Route	Führen	Router	Trazar
 Route {} has no stretch {} beside another route	Verlegung {} hat keinen Abschnitt {} neben einer anderen Verlegung	Le tracé {} n'a pas de tronçon {} le long d'un autre parcours	El recorrido {} no tiene tramo {} junto a otro recorrido
@@ -1246,9 +1246,7 @@ yes	ja	oui	sí
 {} on page {}	{} auf Seite {}	{} sur la page {}	{} en la página {}
 {} parts	{} Artikel	{} articles	{} artículos
 {} projects	{} Projekte	{} projets	{} proyectos
-{} symbols	{} Symbole	{} symboles	{} símbolos
 {} users	{} Benutzer	{} utilisateurs	{} usuarios
-{} wires	{} Leitungen	{} fils	{} hilos
 {} × {} × {} mm	{} × {} × {} mm	{} × {} × {} mm	{} × {} × {} mm
 {}, together with the wire to {}	{}, zusammen mit der Leitung nach {}	{}, avec le fil vers {}	{}, junto con el cable hacia {}
 {}: the project was read again from the program that has it open	{}: Das Projekt wurde erneut von dem Programm gelesen, das es geöffnet hat	{} : le projet a été relu depuis le programme qui l'a ouvert	{}: el proyecto se volvió a leer del programa que lo tiene abierto

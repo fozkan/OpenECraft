@@ -412,6 +412,7 @@ within the limit	上限内
 {} electrical symbols of the category {}, drawn by OpenECraft, the free open source electrical CAE: {}	{} 個の電気シンボル (カテゴリ {})。無料のオープンソース電気 CAE、OpenECraft が描画: {}
 {} pages	{} ページ
 {} projects that come with OpenECraft, from a lamp circuit to a whole building. Each has its sheets, its PDF and a link that opens it in the live demo.	OpenECraft に付属する {} 個のプロジェクト。ランプ回路から建物全体まであります。それぞれにシート、PDF、ライブデモで開くリンクがあります。
+{} symbols	{} 個のシンボル
 {} symbols of the category {} with their drawings, identifying letters and connection points. They come with OpenECraft, free to use in your schematics.	{} 個のシンボル (カテゴリ {}) を、図、識別文字、接続ポイントとともに。OpenECraft に付属し、回路図で自由に使えます。
 {} – example project | OpenECraft	{} – サンプルプロジェクト | OpenECraft
 {} – schematic symbols | OpenECraft	{} – 回路図シンボル | OpenECraft

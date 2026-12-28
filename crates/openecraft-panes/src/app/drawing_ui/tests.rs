@@ -9,7 +9,6 @@ fn shown(s: &mut Shape, origin: openecraft_core::geom::P) {
     let ctx = egui::Context::default();
     for _ in 0..2 {
         ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800., 900.))), ..Default::default() }, |ui| {
-            egui::Grid::new("g").show(ui, |ui| arc_angle_rows(ui, s));
             segment_table(ui, s, origin, 2.0);
         })
         .drop_without_applying_deltas();
@@ -117,7 +116,8 @@ fn a_text_and_a_dimension_are_edited_without_the_window() {
 fn a_shape_takes_a_line_type_without_the_window() {
     let mut kit = kit(|pg| pg.graphics_mut().shapes_mut().push(Shape { id: 880_003, kind: ShapeKind::Rect, b: p(30.0, 10.0), ..Default::default() }));
     let ctx = egui::Context::default();
-    click(&ctx, "From the layer", egui::Modifiers::NONE, &mut |ui| graphic(&mut kit, 880_003, ui));
+    // After the colour and the line width, which come from the layer too.
+    click_nth(&ctx, "From the layer", 2, egui::PointerButton::Primary, egui::Modifiers::NONE, &mut |ui| graphic(&mut kit, 880_003, ui));
     click(&ctx, "Dashed", egui::Modifiers::NONE, &mut |ui| graphic(&mut kit, 880_003, ui));
     let g = kit.session.prj.pages[1].graphics();
     assert_eq!(graphics::shape_line_type_key(g.shapes().iter().find(|s| s.id == 880_003).unwrap()), "dashed");

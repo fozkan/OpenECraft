@@ -1916,6 +1916,7 @@ Room {}: {} lx at the darkest point of the open area in emergency operation, {} 
 Rooms and luminaires for DIALux and Relux (IFC)	Приміщення та світильники для DIALux і Relux (IFC)
 Rooms and luminaires for DIALux and Relux (STF)	Приміщення та світильники для DIALux і Relux (STF)
 Rooms without a level	Приміщення без рівня
+Rotation	Поворот
 Round punch	Круглий пуансон
 Route {}	Траса {}
 Route {} has no control point {}	Траса {} не має опорної точки {}
@@ -2927,6 +2928,7 @@ yellow	жовтий
 {} was changed by another program since it was read: open it again and repeat the changes	{} змінено іншою програмою після читання: відкрийте його знову й повторіть зміни
 {} was not applied: {}	{} не застосовано: {}
 {} was not sent: the master library has another state of it now	{} не надіслано: основна бібліотека має тепер інший його стан
+{} wires	Проводів: {}
 {} wiring marks belong to wires that no longer exist	Позначок монтажу проводів, що належать проводам, яких більше не існує: {}
 {} without device tag on page {}	{} без позначення пристрою на сторінці {}
 {} {} cannot be routed through its control point {}: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. It is laid without its control points; move the control point.	{} {} неможливо прокласти через його опорну точку {}: немає шляху, який тримає половину товщини від усього і згинається з радіусом {} мм. Прокладається без опорних точок; перемістіть опорну точку.

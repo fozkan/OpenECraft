@@ -4,6 +4,7 @@
 (no structure)	(nincs struktúra)
 (none)	(nincs)
 (optional)	(nem kötelező)
+(several)	(több)
 --json needs a JSON object	A --json JSON-objektumot vár
 2D view	2D nézet
 3D	3D
@@ -768,7 +769,6 @@ Roof	Tető
 Room	Helyiség
 Room (location, e.g. +ROOM1); without: every room	Helyiség (hely, pl. +ROOM1); megadás nélkül: minden helyiség
 Rooms	Helyiségek
-Rotation	Elforgatás
 Round	Kerek
 Route	Elvezetés
 Routing	Nyomvonalvezetés
@@ -1074,9 +1074,7 @@ yes	igen
 {} on page {}	{}, a(z) {}. oldalon
 {} parts	{} alkatrész
 {} projects	{} projekt
-{} symbols	Szimbólumok: {}
 {} users	{} felhasználó
-{} wires	{} vezeték
 {} × {} × {} mm	{} × {} × {} mm
 {}, together with the wire to {}	{}, a(z) {} felé menő vezetékkel együtt
 {}: {}	{}: {}

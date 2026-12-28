@@ -49,6 +49,8 @@ const SHAPE_WIDTH: Param = optional("width", Kind::Num, tr_const!("Line width in
 const NEW_WIRE_COLOR: Param = optional("color", Kind::Str, tr_const!("Wire colour, e.g. BU (empty = from the potential definition)"));
 const SHAPE_COLOR: Param = optional("color", Kind::Str, tr_const!("Colour #RRGGBB (empty: the normal line colour)"));
 const SHAPE_FILL: Param = optional("fill", Kind::Bool, tr_const!("Closed shapes: filled"));
+const SHAPE_FILL_COLOR: Param = optional("fill_color", Kind::Str, tr_const!("Colour #RRGGBB of the fill (empty: the colour of the line)"));
+const SHAPE_OUTLINE: Param = optional("outline", Kind::Bool, tr_const!("Filled shapes: with their outline (default true)"));
 const SHAPE_LAYER: Param = optional("layer", Kind::Str, tr_const!("Layer name, as listed (empty: the default layer); without it a new shape lands on the layer for new shapes and a changed one keeps its layer"));
 /// The symbols to read from an EPLAN project export (shared with the file tool of the
 /// command line).
@@ -684,6 +686,8 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             SHAPE_WIDTH,
             SHAPE_COLOR,
             SHAPE_FILL,
+            SHAPE_FILL_COLOR,
+            SHAPE_OUTLINE,
             SHAPE_LAYER,
         ],
         run: |c, a| on_its_page!(c, a, add_shape),
@@ -703,6 +707,8 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             SHAPE_WIDTH,
             SHAPE_COLOR,
             SHAPE_FILL,
+            SHAPE_FILL_COLOR,
+            SHAPE_OUTLINE,
             SHAPE_LAYER,
         ],
         run: |c, a| on_its_page!(c, a, update_shape),
@@ -3066,6 +3072,12 @@ fn shape_args(prj: &Project, i: usize, s: &mut Shape, a: &Args, new: bool) -> Re
             return Err(tr("Only closed shapes can be filled").to_string());
         }
         s.fill = f;
+    }
+    if let Some(c) = a.str("fill_color") {
+        s.fill_color = if c.trim().is_empty() { None } else { Some(hex_color(c)?) };
+    }
+    if let Some(on) = a.value("outline").and_then(Value::as_bool) {
+        s.no_stroke = !on;
     }
     if let Some(l) = a.str("layer") {
         if l.trim().is_empty() {

@@ -17,7 +17,6 @@
 (repairable)	(reparierbar)	(réparable)	(reparable)
 (set in the program)	(im Programm eingestellt)	(défini dans le programme)	(definido en el programa)
 (set, type to replace)	(gesetzt, zum Ersetzen eingeben)	(défini, saisir pour remplacer)	(definida, escriba para reemplazarla)
-(several)	(mehrere)	(plusieurs)	(varios)
 (standard columns)	(Standardspalten)	(colonnes standard)	(columnas estándar)
 (top level)	(oberste Ebene)	(niveau supérieur)	(nivel superior)
 (unit of the property)	(Einheit der Eigenschaft)	(unité de la propriété)	(unidad de la propiedad)
@@ -440,6 +439,7 @@ As set for the device	Wie am Gerät eingestellt	Comme défini pour l'appareil	Se
 As set for the project	Wie im Projekt eingestellt	Comme défini pour le projet	Según el proyecto
 As the grid operator expects	Wie der Netzbetreiber erwartet	Comme le gestionnaire de réseau l'attend	Como espera la distribuidora
 As the grid operator prefers	Wie der Netzbetreiber bevorzugt	Comme le gestionnaire de réseau le préfère	Como prefiere la distribuidora
+As the line	Wie die Linie	Comme la ligne	Como la línea
 As the report form says	Wie im Berichtsformular	Comme le dit le formulaire du rapport	Como indica el formulario del informe
 As the rules say ({})	Wie die Regeln sagen ({})	Selon les règles ({})	Según las reglas ({})
 Ask	Fragen	Demander	Preguntar
@@ -1932,6 +1932,7 @@ Hook distance	Hakenabstand	Distance des crochets	Distancia de ganchos
 Horizontal	Horizontal	Horizontale	Horizontal
 Horizontal (mm)	Horizontal (mm)	Horizontal (mm)	Horizontal (mm)
 Horizontal 15 - 45 cm above the floor and below the ceiling, the middle zone of kitchens 100 - 130 cm (off), vertical 10 - 30 cm beside doors, windows and corners, the ceiling and the floor 20 - 50 cm from the walls	Waagerecht 15 - 45 cm über dem Fußboden und unter der Decke, die mittlere Zone für Küchen 100 - 130 cm (aus), senkrecht 10 - 30 cm neben Türen, Fenstern und Ecken, Decke und Fußboden 20 - 50 cm von den Wänden	Horizontales à 15 - 45 cm au-dessus du sol et sous le plafond, la zone médiane des cuisines à 100 - 130 cm (désactivée), verticales à 10 - 30 cm à côté des portes, fenêtres et angles, plafond et sol à 20 - 50 cm des murs	Horizontales a 15 - 45 cm sobre el suelo y bajo el techo, la zona media de cocinas a 100 - 130 cm (desactivada), verticales a 10 - 30 cm junto a puertas, ventanas y esquinas, techo y suelo a 20 - 50 cm de las paredes
+Horizontal alignment	Horizontale Ausrichtung	Alignement horizontal	Alineación horizontal
 Horizontal centres	Horizontale Mitten	Centres horizontaux	Centros horizontales
 Horizontal partitions	Waagerechte Zwischenböden	Cloisons horizontales	Separaciones horizontales
 Horizontal position	Horizontale Lage	Position horizontale	Posición horizontal
@@ -3258,6 +3259,7 @@ Position of the cursor from the base point, in steps of the grid ({} mm)	Positio
 Position of the cursor in steps of the grid ({} mm)	Position des Mauszeigers in Rasterschritten ({} mm)	Position du curseur en pas de grille ({} mm)	Posición del cursor en pasos de rejilla ({} mm)
 Position of the device tag (instead of the tag block)	Position des Betriebsmittelkennzeichens (anstelle des Kennzeichenblocks)	Position du repère d'appareil (au lieu du bloc de repère)	Posición de la designación del dispositivo (en lugar del bloque de designación)
 Position of the label (terminal number, address …)	Position der Beschriftung (Klemmennummer, Adresse …)	Position du libellé (numéro de borne, adresse …)	Posición de la etiqueta (número de borne, dirección …)
+Position of the selection	Position der Auswahl	Position de la sélection	Posición de la selección
 Position {}	Position {}	Position {}	Posición {}
 Position: {} %	Position: {} %	Position : {} %	Posición: {} %
 Positions are relative to the lower right corner of the symbol.	Positionen beziehen sich auf die rechte untere Ecke des Symbols.	Les positions sont relatives au coin inférieur droit du symbole.	Las posiciones son relativas a la esquina inferior derecha del símbolo.
@@ -4034,6 +4036,7 @@ Shows a second page of the project below the page, with its own zoom; the page c
 Shows a second page of the project in a window of its own, to move to another monitor	Zeigt eine zweite Seite des Projekts in einem eigenen Programmfenster, das auf einen anderen Monitor verschoben werden kann	Affiche une deuxième page du projet dans sa propre fenêtre, à déplacer sur un autre écran	Muestra una segunda página del proyecto en una ventana propia, para moverla a otro monitor
 Shows a second page of the project on the right of the page, with its own zoom; the page clicked last is the one the ribbon works on	Zeigt eine zweite Seite des Projekts rechts neben der Seite, mit eigenem Zoom; das Menüband arbeitet auf der zuletzt angeklickten Seite	Affiche une deuxième page du projet à droite de la page, avec son propre zoom ; le ruban agit sur la page cliquée en dernier	Muestra una segunda página del proyecto a la derecha de la página, con su propio zoom; la cinta de opciones actúa sobre la última página en la que se hizo clic
 Shows all rooms of the level in the lighting view	Zeigt alle Räume der Etage in der Beleuchtungsansicht	Affiche toutes les salles du niveau dans la vue d'éclairage	Muestra todas las salas del nivel en la vista de iluminación
+Shows and changes only the selected elements of one kind	Zeigt und ändert nur die ausgewählten Elemente einer Art	Affiche et modifie seulement les éléments sélectionnés d'un type	Muestra y cambia solo los elementos seleccionados de un tipo
 Shows in the Git pane how far the branch is ahead of its upstream branch and behind it, to fetch, pull and push (desktop only)	Zeigt im Git-Fenster, wie weit der Zweig vor und hinter seinem Upstream-Branch liegt, für Fetch, Pull und Push (nur Desktop)	Montre dans le volet Git l'avance et le retard de la branche sur sa branche amont, pour le fetch, le pull et le push (bureau uniquement)	Muestra en el panel Git cuánto está la rama por delante y por detrás de su rama upstream, para hacer fetch, pull y push (solo escritorio)
 Shows it in the other view: the panel layout or the schematic	Zeigt es in der anderen Ansicht: im Schaltschrankaufbau oder im Schaltplan	Le montre dans l'autre vue : l'implantation d'armoire ou le schéma	Lo muestra en la otra vista: el diseño del armario o el esquema
 Shows the 3D view of the panel layout in a window of its own, to move to another monitor and maximize	Zeigt die 3D-Ansicht des Schaltschrankaufbaus in einem eigenen Programmfenster, das auf einen anderen Monitor verschoben und maximiert werden kann	Affiche la vue 3D de l'implantation d'armoire dans sa propre fenêtre, à déplacer sur un autre écran et à agrandir	Muestra la vista 3D del montaje del armario en una ventana propia, para moverla a otro monitor y maximizarla
@@ -4782,6 +4785,8 @@ The selected device in the 3D view of its cabinet or room, seen from close by	Da
 The selected device in the layout of its cabinet or room	Das gewählte Betriebsmittel im Aufbau seines Schaltschranks oder Raums	L'appareil sélectionné dans l'implantation de son armoire ou de sa salle	El equipo seleccionado en el diseño de su armario o sala
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	Das ausgewählte Betriebsmittel wird auf allen Seiten hervorgehoben: eine Spule mit allen ihren Kontakten, die anderen Funktionen des Betriebsmittels	L'appareil sélectionné est mis en évidence sur toutes les pages : une bobine avec tous ses contacts, les autres fonctions de l'appareil	El dispositivo seleccionado se resalta en todas las páginas: una bobina con todos sus contactos, las demás funciones del dispositivo
 The selected devices side by side on the selected rail, from its left end	Die ausgewählten Geräte nebeneinander auf der ausgewählten Schiene, ab ihrem linken Ende	Les appareils sélectionnés côte à côte sur le rail sélectionné, depuis son extrémité gauche	Los aparatos seleccionados uno junto a otro en el carril seleccionado, desde su extremo izquierdo
+The selected elements have different values; a click gives all of them the value of the first	Die ausgewählten Elemente haben verschiedene Werte; ein Klick gibt allen den Wert des ersten	Les éléments sélectionnés ont des valeurs différentes ; un clic donne à tous la valeur du premier	Los elementos seleccionados tienen valores distintos; un clic da a todos el valor del primero
+The selected objects have no property in common; choose one kind in the list above.	Die ausgewählten Objekte haben keine gemeinsame Eigenschaft; wählen Sie oben in der Liste eine Art.	Les objets sélectionnés n'ont aucune propriété commune ; choisissez un type dans la liste ci-dessus.	Los objetos seleccionados no tienen ninguna propiedad en común; elija un tipo en la lista de arriba.
 The selected symbol as DXF drawing	Das ausgewählte Symbol als DXF-Zeichnung	Le symbole sélectionné en dessin DXF	El símbolo seleccionado como dibujo DXF
 The selected symbols are drawn with {} now, a symbol of the project	Die ausgewählten Symbole sind jetzt mit {} gezeichnet, einem Symbol des Projekts	Les symboles sélectionnés sont maintenant dessinés avec {}, un symbole du projet	Los símbolos seleccionados se dibujan ahora con {}, un símbolo del proyecto
 The selected symbols changed while this dialog was open. Select them again.	Die ausgewählten Symbole haben sich geändert, während dieser Dialog offen war. Wählen Sie sie erneut aus.	Les symboles sélectionnés ont changé pendant que cette boîte de dialogue était ouverte. Sélectionnez-les à nouveau.	Los símbolos seleccionados cambiaron mientras este diálogo estaba abierto. Selecciónelos de nuevo.
@@ -5081,6 +5086,7 @@ Version history	Versionsverlauf	Historique des versions	Historial de versiones
 Version {}	Version {}	Version {}	Versión {}
 Vertical	Vertikal	Verticale	Vertical
 Vertical (mm, downwards)	Vertikal (mm, nach unten)	Vertical (mm, vers le bas)	Vertical (mm, hacia abajo)
+Vertical alignment	Vertikale Ausrichtung	Alignement vertical	Alineación vertical
 Vertical centres	Vertikale Mitten	Centres verticaux	Centros verticales
 Vertical position	Vertikale Lage	Position verticale	Posición vertical
 Vertically	Vertikal	Verticalement	Verticalmente

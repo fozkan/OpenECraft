@@ -18,8 +18,10 @@ use openecraft_core::render::{self, Draw, Ink};
 use openecraft_core::netlist::{junctions, pin_designation, PinRef};
 use openecraft_core::{cabledef, conndef, forms, properties, props, references, structure, translation};
 use openecraft_ui::icons::{self, Icon};
+use super::attrs::{Attr, PlaceRows};
 use egui::RichText;
 
+mod attrs;
 pub mod steps;
 use steps::{drawing_step, same, Done, Step};
 
@@ -82,97 +84,6 @@ pub fn layer_combo(ui: &mut egui::Ui, id_source: &str, layer: &mut String, names
     });
 }
 
-/// Sizes of a shape at the drawing scale `scale` of its page: width and height of
-/// rectangles and ellipses, the length of lines and the radius of circles, arcs and
-/// sectors can be changed; the outline length of arcs, sectors, polylines, polygons and
-/// splines is shown.
-pub fn shape_size_rows(ui: &mut egui::Ui, s: &mut Shape, scale: f32) {
-    use openecraft_core::geom::{p, R};
-    let size = |ui: &mut egui::Ui, v: &mut f32| ui.add(egui::DragValue::new(v).range(0.01..=1_000_000.0).clamp_existing_to_range(false).speed(0.5 * scale).suffix(" mm")).changed();
-    let (extent, length) = graphics::shape_size(s);
-    match s.kind {
-        ShapeKind::Rect | ShapeKind::Ellipse => {
-            let r = R::from_points(s.a, s.b);
-            let (mut w, mut h) = (r.width() * scale, r.height() * scale);
-            ui.label(tr("Width"));
-            let cw = size(ui, &mut w);
-            ui.end_row();
-            ui.label(tr("Height"));
-            let ch = size(ui, &mut h);
-            ui.end_row();
-            if cw || ch {
-                // A turned shape keeps its middle.
-                let size = p(w / scale, h / scale);
-                let min = if s.angle == 0.0 { r.min } else { r.center() - size * 0.5 };
-                (s.a, s.b) = (min, min + size);
-            }
-            angle_row(ui, &mut s.angle);
-        }
-        ShapeKind::Line => {
-            let mut l = length * scale;
-            ui.label(tr("Length"));
-            if size(ui, &mut l) && length > 0.0 {
-                s.b = s.a + (s.b - s.a) * (l / scale / length);
-            }
-            ui.end_row();
-        }
-        ShapeKind::Circle => {
-            let mut r = s.a.dist(s.b) * scale;
-            ui.label(tr("Radius"));
-            if size(ui, &mut r) {
-                s.b = s.a + p(r / scale, 0.0);
-            }
-            ui.end_row();
-        }
-        ShapeKind::Arc => {
-            let mut r = s.a.dist(s.b) * scale;
-            ui.label(tr("Radius"));
-            if size(ui, &mut r) {
-                graphics::set_radius(s, r / scale);
-            }
-            ui.end_row();
-            ui.label(tr("Length"));
-            ui.label(format!("{:.1} mm", length * scale));
-            ui.end_row();
-        }
-        ShapeKind::Polyline | ShapeKind::Polygon | ShapeKind::Other(_) => {
-            ui.label(tr("Size"));
-            ui.label(format!("{:.1} × {:.1} mm", extent.x * scale, extent.y * scale));
-            ui.end_row();
-            ui.label(tr("Length"));
-            ui.label(format!("{:.1} mm", length * scale));
-            ui.end_row();
-        }
-    }
-}
-
-/// The angle an item is turned by, counter-clockwise.
-pub fn angle_row(ui: &mut egui::Ui, angle: &mut f32) {
-    ui.label(tr("Rotation"));
-    if ui.add(egui::DragValue::new(angle).range(-360.0..=360.0).clamp_existing_to_range(false).speed(1.0).suffix(" °")).changed() {
-        *angle = openecraft_core::grips::normal_angle(*angle);
-    }
-    ui.end_row();
-}
-
-/// The start and the end angle of an arc or a sector, typed; the centre, the radius and
-/// the direction stay.
-pub fn arc_angle_rows(ui: &mut egui::Ui, s: &mut Shape) {
-    use graphics::segments;
-    let Some((mut start, mut end)) = segments::arc_angles(s) else { return };
-    let angle = |ui: &mut egui::Ui, v: &mut f32| ui.add(egui::DragValue::new(v).range(0.0..=360.0).clamp_existing_to_range(false).speed(1.0).suffix(" °")).changed();
-    ui.label(tr("Start angle"));
-    if angle(ui, &mut start) {
-        segments::set_arc_angles(s, Some(start), None);
-    }
-    ui.end_row();
-    ui.label(tr("End angle"));
-    if angle(ui, &mut end) {
-        segments::set_arc_angles(s, None, Some(end));
-    }
-    ui.end_row();
-}
-
 /// The name of a point of the segment table of `s`.
 fn point_title(s: &Shape, role: graphics::segments::Role) -> String {
     use graphics::segments::Role;
@@ -185,6 +96,21 @@ fn point_title(s: &Shape, role: graphics::segments::Role) -> String {
         Role::ArcStart => tr("Start of the arc").to_string(),
         Role::ArcEnd => tr("End of the arc").to_string(),
     }
+}
+
+/// The size of a shape that cannot be given: that of its points.
+pub fn shape_size_rows(ui: &mut egui::Ui, s: &Shape, scale: f32) {
+    let (extent, length) = graphics::shape_size(s);
+    if matches!(s.kind, ShapeKind::Polyline | ShapeKind::Polygon | ShapeKind::Other(_)) {
+        ui.label(tr("Size"));
+        ui.label(format!("{:.1} × {:.1} mm", extent.x * scale, extent.y * scale));
+        ui.end_row();
+    } else if s.kind != ShapeKind::Arc {
+        return;
+    }
+    ui.label(tr("Length"));
+    ui.label(format!("{:.1} mm", length * scale));
+    ui.end_row();
 }
 
 /// The segment table of a shape ([`graphics::segments`]): its points with coordinates from
@@ -287,13 +213,14 @@ pub fn color_field(ui: &mut egui::Ui, color: &mut Option<[u8; 3]>, inherited: Op
 
 /// The button of [`color_field`] without its label.
 pub fn color_button(ui: &mut egui::Ui, color: &mut Option<[u8; 3]>, inherited: Option<[u8; 3]>) {
-    paint_button(ui, None, None, color, inherited);
+    paint_button(ui, None, None, color, (inherited, tr("Default")), false);
 }
 
-/// [`color_button`] of an outline or a fill, which can be switched off (`on`) unless `locked` says why not.
-pub fn paint_button(ui: &mut egui::Ui, on: Option<&mut bool>, locked: Option<&str>, color: &mut Option<[u8; 3]>, inherited: Option<[u8; 3]>) {
+/// [`color_button`] of an outline or a fill, which can be switched off (`on`) unless `locked` says why not; gives whether
+/// it changed (`openecraft_ui::ui_kit::paint_button`).
+pub fn paint_button(ui: &mut egui::Ui, on: Option<&mut bool>, locked: Option<&str>, color: &mut Option<[u8; 3]>, (inherited, name): (Option<[u8; 3]>, &str), varies: bool) -> bool {
     let drawn = inherited.map_or_else(|| crate::editor::Palette::new(ui.visuals().dark_mode).line, |[r, g, b]| egui::Color32::from_rgb(r, g, b));
-    openecraft_ui::ui_kit::paint_button(ui, on, locked, color, drawn);
+    openecraft_ui::ui_kit::paint_button(ui, on, locked, color, (drawn, name), varies)
 }
 
 pub fn corner_title(c: structure::BoxCorner) -> &'static str {
@@ -365,7 +292,7 @@ pub fn valign_title(v: VAnchor) -> &'static str {
 /// Properties of a free text: content with placeholders, height, rotation,
 /// alignment, wrapping, style, frame, hyperlink, layer and path function text. Gives the
 /// suggestion of the dictionaries chosen under the content, which `t` has taken.
-pub fn text_properties(ui: &mut egui::Ui, prj: &crate::session::Prj, t: &mut TextItem, names: &[String]) -> Option<translation::Suggestion> {
+pub fn text_properties(ui: &mut egui::Ui, prj: &crate::session::Prj, t: &mut TextItem) -> Option<translation::Suggestion> {
     ui.label(RichText::new(if t.path_function { tr("Path function text") } else { tr("Text") }).strong());
     let r = ui.add(egui::TextEdit::multiline(&mut t.text).desired_rows(3));
     let chosen = super::languages_ui::suggestion_popup(&r, prj, &t.text).map(|(text, chosen)| {
@@ -385,51 +312,6 @@ pub fn text_properties(ui: &mut egui::Ui, prj: &crate::session::Prj, t: &mut Tex
         .response
         .on_hover_text(tr("Special text: project and page properties such as {page} or {prop:Name} are filled in when the page is drawn"));
     egui::Grid::new("txtprops").num_columns(2).show(ui, |ui| {
-        ui.label(tr("Height (mm)"));
-        ui.add(egui::DragValue::new(&mut t.size).range(1.0..=50.0).clamp_existing_to_range(false).speed(0.1));
-        ui.end_row();
-        ui.label(tr("Angle"));
-        ui.horizontal(|ui| {
-            ui.add(egui::DragValue::new(&mut t.angle).range(0.0..=359.9).clamp_existing_to_range(false).speed(1.0).suffix(" °"));
-            for a in [0.0, 90.0, 180.0, 270.0] {
-                ui.selectable_value(&mut t.angle, a, format!("{a:.0}°"));
-            }
-        });
-        ui.end_row();
-        ui.label(tr("Alignment"));
-        ui.horizontal(|ui| {
-            egui::ComboBox::from_id_salt("talign").selected_text(anchor_title(t.align)).show_ui(ui, |ui| {
-                for a in [Anchor::Left, Anchor::Center, Anchor::Right] {
-                    ui.selectable_value(&mut t.align, a, anchor_title(a));
-                }
-            });
-            egui::ComboBox::from_id_salt("tvalign").selected_text(valign_title(t.valign)).show_ui(ui, |ui| {
-                for v in [VAnchor::Top, VAnchor::Middle, VAnchor::Bottom] {
-                    ui.selectable_value(&mut t.valign, v, valign_title(v));
-                }
-            });
-        });
-        ui.end_row();
-        ui.label(tr("Wrap width (mm)"));
-        ui.add(egui::DragValue::new(&mut t.width).range(0.0..=400.0).clamp_existing_to_range(false).speed(1.0)).on_hover_text(tr("0: no wrapping"));
-        ui.end_row();
-        ui.label(tr("Width factor"));
-        ui.add(egui::DragValue::new(&mut t.width_factor).range(openecraft_core::model::WIDTH_FACTOR).clamp_existing_to_range(false).speed(0.01).max_decimals(2))
-            .on_hover_text(tr("Width of the letters to their usual width (0.8: narrow lettering)"));
-        ui.end_row();
-        ui.label(tr("Style"));
-        ui.horizontal(|ui| {
-            ui.checkbox(&mut t.bold, tr("Bold"));
-            ui.checkbox(&mut t.italic, tr("Italic"));
-            ui.checkbox(&mut t.underline, tr("Underline"));
-        });
-        ui.end_row();
-        ui.label(tr("Frame"));
-        ui.horizontal(|ui| {
-            ui.checkbox(&mut t.frame, tr("Border"));
-            ui.checkbox(&mut t.background, tr("Background")).on_hover_text(tr("Covers what is behind the text"));
-        });
-        ui.end_row();
         ui.label(tr("Link"));
         ui.horizontal(|ui| {
             ui.add(openecraft_ui::ui_kit::text_field(ui, &mut t.link, 150.0));
@@ -442,17 +324,9 @@ pub fn text_properties(ui: &mut egui::Ui, prj: &crate::session::Prj, t: &mut Tex
             }
         });
         ui.end_row();
-        ui.label(tr("Languages"));
-        super::arrangement_ui::languages(ui, "tlanguages", &mut t.languages, &prj.languages.all());
-        ui.end_row();
-        ui.label(tr("Layer"));
-        layer_combo(ui, "tlayer", &mut t.layer, names);
-        ui.end_row();
     });
     ui.checkbox(&mut t.path_function, tr("Path function text"))
         .on_hover_text(tr("Function text of the functions in this column that have none of their own (device list, terminal, plug and PLC diagrams)"));
-    let inherited = graphics::color(prj, &t.layer);
-    color_field(ui, &mut t.color, inherited);
     chosen
 }
 
@@ -911,47 +785,30 @@ impl PropertiesState<'_> {
             self.region_properties(ui, pi, id);
             return true;
         }
-        let names = graphics::layer_names(&self.session.prj);
-        let line_types = self.session.prj.line_types.clone();
         let cables: Vec<(String, Vec<String>)> = self.session.prj.cables.iter().map(|c| (c.tag.clone(), c.core_list())).collect();
         let scale = graphics::page_scale(&self.session.prj.pages[pi]);
         let origin = self.editor.coords.origin(self.session.prj.pages[pi].id);
         let pg = &self.session.prj.pages[pi];
         if let Some(before) = pg.texts.iter().find(|t| t.id == id).cloned() {
             let mut t = before.clone();
-            let chosen = text_properties(ui, &self.session.prj, &mut t, &names);
-            self.text_object(pi, before, t, chosen);
+            let chosen = text_properties(ui, &self.session.prj, &mut t);
+            if same(&t, &before) {
+                self.object_cards(ui, pi, vec![Object::Text(Box::new(before))], &[Attr::Text(String::new())], None);
+            } else {
+                self.text_object(pi, before, t, chosen);
+            }
             return true;
         }
         if let Some(before) = pg.graphics_ready().and_then(|g| g.shapes().iter().find(|s| s.id == id).cloned()) {
             let mut drawn = before.clone();
             let s = &mut drawn;
             ui.label(RichText::new(shape_title(s)).strong());
-            egui::Grid::new("shprops").num_columns(2).show(ui, |ui| {
-                ui.label(tr("Line width"));
-                let default = render::shape_width(&Shape { width: 0.0, ..s.clone() }, graphics::Look::of(&self.session.prj, &s.layer));
-                openecraft_ui::ui_kit::width_button(ui, &mut s.width, default);
-                ui.end_row();
-                line_type_rows(ui, s, &line_types);
+            let rows: PlaceRows<'_> = Box::new(|ui: &mut egui::Ui| {
                 spline_closed_row(ui, s);
-                arrow_rows(ui, s);
-                if graphics::shape_closed(s) {
-                    ui.label(tr("Filled"));
-                    ui.checkbox(&mut s.fill, "");
-                    ui.end_row();
-                }
-                if s.kind == ShapeKind::Arc {
-                    ui.label(tr("Angle"));
-                    ui.add(egui::DragValue::new(&mut s.sweep).range(-360.0..=360.0).clamp_existing_to_range(false).suffix(" °"));
-                    ui.end_row();
-                    arc_angle_rows(ui, s);
-                }
                 shape_size_rows(ui, s, scale);
-                ui.label(tr("Layer"));
-                layer_combo(ui, "slayer", &mut s.layer, &names);
-                ui.end_row();
             });
-            color_field(ui, &mut s.color, graphics::color(&self.session.prj, &s.layer));
+            self.object_cards(ui, pi, vec![Object::Shape(Box::new(before.clone()))], &[], Some(rows));
+            let s = &mut drawn;
             if matches!(s.kind, ShapeKind::Polyline | ShapeKind::Polygon) {
                 ui.weak(if s.spline { tr_fmt!("Runs through {} points", s.pts.len()) } else { tr_fmt!("{} corner points", s.pts.len()) });
             }
@@ -959,79 +816,23 @@ impl PropertiesState<'_> {
                 ui.weak(tr_fmt!("Sizes at the scale of the page, {}", graphics::scale_text(scale)));
             }
             segment_table(ui, s, origin, scale);
-            self.open_object(pi, Object::Shape(Box::new(before)), Object::Shape(Box::new(drawn)));
+            if !same(&drawn, &before) {
+                self.open_object(pi, Object::Shape(Box::new(before)), Object::Shape(Box::new(drawn)));
+            }
             return true;
         }
         if let Some(before) = pg.graphics_ready().and_then(|g| g.dimensions().iter().find(|d| d.id == id).cloned()) {
-            let mut drawn = before.clone();
-            let d = &mut drawn;
             ui.label(RichText::new(tr("Dimension")).strong());
-            egui::Grid::new("dimprops").num_columns(2).show(ui, |ui| {
-                ui.label(tr("Direction"));
-                egui::ComboBox::from_id_salt("dimkind").selected_text(dim_title(d.kind)).show_ui(ui, |ui| {
-                    for k in [DimKind::Aligned, DimKind::Horizontal, DimKind::Vertical] {
-                        ui.selectable_value(&mut d.kind, k, dim_title(k));
-                    }
-                });
-                ui.end_row();
-                ui.label(tr("Measured"));
-                ui.label(format!("{:.2} mm", graphics::dim_length(d).abs()));
-                ui.end_row();
-                ui.label(tr("Scale"));
-                ui.add(egui::DragValue::new(&mut d.scale).range(0.001..=10000.0).clamp_existing_to_range(false).speed(0.1).prefix("× ")).on_hover_text(tr("Real length per millimetre on the page, e.g. 10 for a 1:10 drawing"));
-                ui.end_row();
-                ui.label(tr("Decimals"));
-                ui.add(egui::DragValue::new(&mut d.decimals).range(0..=4).clamp_existing_to_range(false));
-                ui.end_row();
-                ui.label(tr("Unit"));
-                ui.add(egui::TextEdit::singleline(&mut d.unit).hint_text("mm").desired_width(60.0));
-                ui.end_row();
-                ui.label(tr("Text"));
-                let measured = graphics::dim_text(&Dimension { text: String::new(), ..d.clone() });
-                ui.add(egui::TextEdit::singleline(&mut d.text).hint_text(measured).desired_width(120.0))
-                    .on_hover_text(tr("Shown instead of the measured value"));
-                ui.end_row();
-                ui.label(tr("Distance"));
-                ui.add(egui::DragValue::new(&mut d.offset).speed(0.5).suffix(" mm"));
-                ui.end_row();
-                ui.label(tr("Layer"));
-                layer_combo(ui, "dlayer", &mut d.layer, &names);
-                ui.end_row();
-            });
-            self.open_object(pi, Object::Dimension(Box::new(before)), Object::Dimension(Box::new(drawn)));
+            ui.weak(format!("{} {:.2} mm", tr("Measured"), graphics::dim_length(&before).abs()));
+            self.object_cards(ui, pi, vec![Object::Dimension(Box::new(before))], &[], None);
             return true;
         }
         if let Some(before) = pg.graphics_ready().and_then(|g| g.images().iter().find(|i| i.id == id).cloned()) {
-            let mut drawn = before.clone();
-            let img = &mut drawn;
             ui.label(RichText::new(tr("Image")).strong());
-            ui.label(RichText::new(&img.file.name).monospace());
-            ui.weak(tr_fmt!("{} × {} pixels, {}", img.px[0], img.px[1], openecraft_core::document::size_text(img.file.size())));
-            let (mut w, mut h) = (img.b.x - img.a.x, img.b.y - img.a.y);
-            egui::Grid::new("imgprops").num_columns(2).show(ui, |ui| {
-                ui.label(tr("Width"));
-                let cw = ui.add(egui::DragValue::new(&mut w).range(2.0..=1000.0).clamp_existing_to_range(false).speed(0.5).suffix(" mm")).changed();
-                ui.end_row();
-                ui.label(tr("Height"));
-                let ch = ui.add(egui::DragValue::new(&mut h).range(2.0..=1000.0).clamp_existing_to_range(false).speed(0.5).suffix(" mm")).changed();
-                ui.end_row();
-                if cw {
-                    h = graphics::image_size(img.px, w).y;
-                } else if ch && img.px[1] > 0 {
-                    w = h * img.px[0] as f32 / img.px[1] as f32;
-                }
-                if cw || ch {
-                    let size = openecraft_core::geom::p(w, h);
-                    let min = if img.angle == 0.0 { img.a } else { openecraft_core::geom::R::from_points(img.a, img.b).center() - size * 0.5 };
-                    (img.a, img.b) = (min, min + size);
-                }
-                angle_row(ui, &mut img.angle);
-                ui.label(tr("Layer"));
-                layer_combo(ui, "ilayer", &mut img.layer, &names);
-                ui.end_row();
-            });
+            ui.label(RichText::new(&before.file.name).monospace());
+            ui.weak(tr_fmt!("{} × {} pixels, {}", before.px[0], before.px[1], openecraft_core::document::size_text(before.file.size())));
+            self.object_cards(ui, pi, vec![Object::Image(Box::new(before))], &[], None);
             ui.weak(tr("The aspect ratio is kept."));
-            self.open_object(pi, Object::Image(Box::new(before)), Object::Image(Box::new(drawn)));
             return true;
         }
         if pg.conn_defs.iter().any(|c| c.id == id) {
@@ -1233,24 +1034,12 @@ impl PropertiesState<'_> {
     pub fn junction_tool_properties(&mut self, ui: &mut egui::Ui) {
         let mut j = self.editor.symbol_proto.clone();
         ui.label(RichText::new(junctions::kind_name(j.kind)).strong());
-        if j.kind == JunctionKind::Tee {
-            ui.horizontal(|ui| {
-                ui.label(tr("Direction"));
-                egui::ComboBox::from_id_salt("tjdir_tool").selected_text(junctions::side(j.dir)).show_ui(ui, |ui| {
-                    for d in TeeDir::ALL {
-                        ui.selectable_value(&mut j.dir, d, junctions::side(d));
-                    }
-                });
-            });
+        let mut tool = Object::Junction(Box::new(j.clone()));
+        let (chosen, _) = self.attr_cards(ui, self.session.page, std::slice::from_ref(&tool), &[Attr::Dot(false)], None);
+        attrs::visit(&mut tool, &attrs::On::default(), &mut super::attrs::take_from(&chosen));
+        if let Object::Junction(new) = tool {
+            j = *new;
         }
-        ui.horizontal(|ui| {
-            for c in junctions::choices(&j) {
-                if junction_preview(ui, &c, c.links() == j.links()).on_hover_text(junctions::describe(&c)).clicked() {
-                    j = c;
-                }
-            }
-        });
-        ui.weak(junctions::describe(&j));
         let keys = &self.editor.shortcuts;
         ui.weak(tr_fmt!(
             "The next symbol is placed with this routing; placed symbols keep theirs · {} next routing · {} turns it",
@@ -1268,68 +1057,16 @@ impl PropertiesState<'_> {
         let Some(before) = pg.junctions.iter().find(|j| j.id == id).cloned() else { return };
         ui.label(RichText::new(junctions::kind_name(before.kind)).strong());
         let fits = junctions::fits(&self.session.prj, pg, &before);
-        let mut j = before.clone();
-        let mut clicked = false;
-        // The orientations of a corner, crossing or bridge as previews to pick from.
-        let choices: Vec<Junction> = if j.kind == JunctionKind::Tee { Vec::new() } else { junctions::choices(&j) };
-        if !choices.is_empty() {
-            ui.label(if j.is_corner() { tr("Arms") } else { tr("Routing") });
-            ui.horizontal(|ui| {
-                for preview in choices {
-                    let same = preview.links() == j.links();
-                    if junction_preview(ui, &preview, same).on_hover_text(junctions::describe(&preview)).clicked() {
-                        j = Junction { id: j.id, pos: j.pos, dot: j.dot, ..preview };
-                        clicked = true;
-                    }
-                }
-            });
-            if j.connects() {
-                ui.checkbox(&mut j.dot, tr("Dot")).on_hover_text(tr("Drawn as a connection dot; the routing stays"));
-            }
-            ui.weak(junctions::describe(&j));
-            if !fits {
-                ui.colored_label(
-                    crate::style::warning(),
-                    if j.is_corner() {
-                        tr("Two wires must meet here at a right angle. With Auto-connect on, connection points facing its arms are wired to it.")
-                    } else {
-                        tr("Wires must leave here in all four directions. Until then the connection is chained in schematic order.")
-                    },
-                );
-            }
-        } else {
-            egui::Grid::new("tjprops").num_columns(2).show(ui, |ui| {
-                ui.label(tr("Direction"));
-                egui::ComboBox::from_id_salt("tjdir").selected_text(junctions::side(j.dir)).show_ui(ui, |ui| {
-                    for d in TeeDir::ALL {
-                        ui.selectable_value(&mut j.dir, d, junctions::side(d));
-                    }
-                });
-                ui.end_row();
-                ui.label(tr("Representation"));
-                ui.checkbox(&mut j.dot, tr("Dot")).on_hover_text(tr("Drawn as a connection dot; the routing stays"));
-                ui.end_row();
-            });
-            ui.label(tr("Routing"));
-            ui.horizontal(|ui| {
-                for v in junctions::VARIANTS {
-                    let preview = Junction { variant: v, ..j.clone() };
-                    let r = junction_preview(ui, &preview, j.variant == v).on_hover_text(junctions::describe(&preview));
-                    if r.clicked() {
-                        j.variant = v;
-                        clicked = true;
-                    }
-                }
-            });
-            ui.weak(junctions::describe(&j));
-            if !fits {
-                ui.colored_label(crate::style::warning(), tr("Three wires must meet here: one in its direction and two across. Until then the connection is chained in schematic order."));
-            }
-        }
-        if !same(&j, &before) {
-            let (before, after) = (Object::Junction(Box::new(before.clone())), Object::Junction(Box::new(j)));
-            let step = if clicked { Step::Replace { page: pi, name: "set_junction_routing", before, after } } else { Step::OpenObject { page: pi, before, after } };
-            self.drawing_steps(vec![step]);
+        self.object_cards(ui, pi, vec![Object::Junction(Box::new(before.clone()))], &[], None);
+        if !fits {
+            ui.colored_label(
+                crate::style::warning(),
+                match before.kind {
+                    JunctionKind::Tee => tr("Three wires must meet here: one in its direction and two across. Until then the connection is chained in schematic order."),
+                    JunctionKind::Corner => tr("Two wires must meet here at a right angle. With Auto-connect on, connection points facing its arms are wired to it."),
+                    JunctionKind::Crossing | JunctionKind::Bridge => tr("Wires must leave here in all four directions. Until then the connection is chained in schematic order."),
+                },
+            );
         }
         let an = &self.session.analysis;
         let conns = junctions::connections_of(&self.session.prj, &an.open, &an.connections, pi, &before);
@@ -1361,14 +1098,12 @@ impl PropertiesState<'_> {
         } else {
             ui.colored_label(crate::style::lock(), tr("Not on a wire"));
         }
-        let auto = on_wire.map(|w| openecraft_core::potentials::props_of_wire(&self.session.prj, &self.session.analysis.netlist, &self.session.analysis.open, w)).unwrap_or_default();
+        self.object_cards(ui, pi, vec![Object::ConnDef(Box::new(before.clone()))], &[], None);
         let mut cd = before.clone();
         egui::Grid::new("cdprops").num_columns(2).show(ui, |ui| {
             ui.label(tr("Wire number"));
             ui.add(egui::TextEdit::singleline(&mut cd.number).hint_text(tr("not numbered")).desired_width(90.0));
             ui.end_row();
-            super::potentials_ui::wire_fields(ui, openecraft_core::potentials::Palette::of(&self.session.prj), &mut cd.color, &mut cd.cross_section, &auto);
-            super::potentials_ui::class_field(ui, &mut cd.class, &self.session.prj.connection_classes);
             ui.label(tr("Cable"));
             let shown = if cd.cable.is_empty() { "(none)".to_string() } else { cd.cable.clone() };
             egui::ComboBox::from_id_salt("cdcable").selected_text(shown).show_ui(ui, |ui| {
@@ -1846,49 +1581,6 @@ fn spline_closed_row(ui: &mut egui::Ui, s: &mut Shape) {
         s.kind = if closed { ShapeKind::Polygon } else { ShapeKind::Polyline };
     }
     ui.end_row();
-}
-
-/// The line type of a shape (or the one of its layer) and the length of its pattern.
-fn line_type_rows(ui: &mut egui::Ui, s: &mut Shape, table: &[graphics::LineTypeDef]) {
-    ui.label(tr("Line type"));
-    let key = graphics::shape_line_type_key(s).to_string();
-    let title = |name: &str| if name.is_empty() { tr("From the layer").to_string() } else { line_type_title(name) };
-    let mut chosen = key.clone();
-    egui::ComboBox::from_id_salt("sline_type").selected_text(title(&key)).show_ui(ui, |ui| {
-        for name in std::iter::once(String::new()).chain(graphics::line_type_names(table)) {
-            let label = title(&name);
-            ui.selectable_value(&mut chosen, name, label);
-        }
-    });
-    if chosen != key {
-        graphics::set_shape_line_type(s, &chosen, table);
-    }
-    ui.end_row();
-    ui.label(tr("Pattern length"));
-    ui.horizontal(|ui| {
-        ui.add(egui::DragValue::new(&mut s.pattern_length).range(0.0..=graphics::MAX_PATTERN).clamp_existing_to_range(false).speed(0.1).suffix(" mm"));
-        if s.pattern_length == 0.0 {
-            ui.weak(tr("of the line type"));
-        }
-    });
-    ui.end_row();
-}
-
-/// The arrow heads at the start and the end of a line, an arc, a polyline or an open
-/// spline.
-fn arrow_rows(ui: &mut egui::Ui, s: &mut Shape) {
-    if !graphics::takes_arrows(s) {
-        return;
-    }
-    for (label, salt, end) in [(tr("Arrow at the start"), "sarrow_start", &mut s.start_arrow), (tr("Arrow at the end"), "sarrow_end", &mut s.end_arrow)] {
-        ui.label(label);
-        egui::ComboBox::from_id_salt(salt).selected_text(arrow_title(*end)).show_ui(ui, |ui| {
-            for e in LineEnd::KNOWN {
-                ui.selectable_value(end, e, arrow_title(e));
-            }
-        });
-        ui.end_row();
-    }
 }
 
 #[cfg(test)]

@@ -1924,6 +1924,7 @@ Room {}: {} lx at the darkest point of the open area in emergency operation, {} 
 Rooms and luminaires for DIALux and Relux (IFC)	DIALux ve Relux için odalar ve armatürler (IFC)
 Rooms and luminaires for DIALux and Relux (STF)	DIALux ve Relux için odalar ve armatürler (STF)
 Rooms without a level	Seviyesi olmayan odalar
+Rotation	Dönüş
 Round punch	Yuvarlak zımba
 Route {}	Güzergah {}
 Route {} has no control point {}	{} güzergâhında {} numaralı ara nokta yok
@@ -2939,6 +2940,7 @@ yellow	sarı
 {} was changed by another program since it was read: open it again and repeat the changes	{} okunduktan sonra başka bir program tarafından değiştirildi: yeniden açın ve değişiklikleri tekrarlayın
 {} was not applied: {}	{} uygulanmadı: {}
 {} was not sent: the master library has another state of it now	{} gönderilmedi: ana kütüphanede şimdi başka bir durumu var
+{} wires	{} tel
 {} wiring marks belong to wires that no longer exist	{} kablolama işareti artık var olmayan tellere ait
 {} without device tag on page {}	{} sayfasında cihaz etiketi olmayan {}
 {} {} cannot be routed through its control point {}: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. It is laid without its control points; move the control point.	{} {}, {} numaralı ara noktasından geçirilemiyor: her şeyden yarı kalınlığı kadar uzak kalan ve {} mm yarıçapla bükülen yol yok. Ara noktaları olmadan döşenir; ara noktayı taşıyın.

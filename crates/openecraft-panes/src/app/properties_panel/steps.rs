@@ -204,10 +204,6 @@ pub enum Open {
     PageDescription { page: PageRef, text: String },
     /// The function text of several symbols.
     FunctionText { page: PageRef, symbols: Vec<u64>, text: String },
-    /// The mirror of several symbols, written as it is (their wires stay).
-    Mirror { page: PageRef, symbols: Vec<u64>, mirror: bool },
-    /// Colour, cross-section, type and class of several wires: only the fields given, the others stay as each wire has them.
-    Wires { page: PageRef, wires: Vec<u64>, color: Option<String>, cross_section: Option<String>, wire_type: Option<String>, class: Option<String> },
     Wire { page: PageRef, wire: u64, before: Box<WireFields>, after: Box<WireFields> },
     /// The number of a connection: its wires as (page, wire id).
     WireNumber { wires: Vec<(PageRef, u64)>, number: String },
@@ -332,23 +328,6 @@ impl Open {
                 for id in symbols {
                     let (pi, si) = symbol_at(prj, page, id)?;
                     function_mut(prj, pi, si)?.function_text.clone_from(&text);
-                }
-            }
-            Open::Mirror { page, symbols, mirror } => {
-                for id in symbols {
-                    let (pi, si) = symbol_at(prj, page, id)?;
-                    prj.pages[pi].symbols[si].mirror = mirror;
-                }
-            }
-            Open::Wires { page, wires, color, cross_section, wire_type, class } => {
-                for id in wires {
-                    let (pi, wi) = wire_at(prj, page, id)?;
-                    let w = &mut prj.pages[pi].wires[wi];
-                    for (field, value) in [(&mut w.color, &color), (&mut w.cross_section, &cross_section), (&mut w.wire_type, &wire_type), (&mut w.class, &class)] {
-                        if let Some(v) = value {
-                            field.clone_from(v);
-                        }
-                    }
                 }
             }
             Open::Wire { page, wire, before, after } => {

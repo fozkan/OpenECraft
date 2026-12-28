@@ -412,6 +412,7 @@ within the limit	在限值内
 {} electrical symbols of the category {}, drawn by OpenECraft, the free open source electrical CAE: {}	{} 个电气符号，属于类别“{}”，由免费开源电气 CAE OpenECraft 绘制：{}
 {} pages	{} 页
 {} projects that come with OpenECraft, from a lamp circuit to a whole building. Each has its sheets, its PDF and a link that opens it in the live demo.	OpenECraft 自带的 {} 个项目，从照明电路到整座建筑。每个项目都有图纸、PDF 以及在在线演示中打开它的链接。
+{} symbols	{} 个符号
 {} symbols of the category {} with their drawings, identifying letters and connection points. They come with OpenECraft, free to use in your schematics.	{} 个符号，属于类别“{}”，附带图形、标识字母和连接点。它们随 OpenECraft 提供，可在您的原理图中免费使用。
 {} – example project | OpenECraft	{} – 示例项目 | OpenECraft
 {} – schematic symbols | OpenECraft	{} – 原理图符号 | OpenECraft

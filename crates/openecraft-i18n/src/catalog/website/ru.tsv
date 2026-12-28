@@ -543,6 +543,7 @@ within the limit	укладывается в предел
 {} electrical symbols of the category {}, drawn by OpenECraft, the free open source electrical CAE: {}	{} электрических символов категории {}, нарисованных в OpenECraft, бесплатной электротехнической CAE с открытым исходным кодом: {}
 {} pages	Листов: {}
 {} projects that come with OpenECraft, from a lamp circuit to a whole building. Each has its sheets, its PDF and a link that opens it in the live demo.	Проекты, входящие в OpenECraft, – всего {}: от цепи освещения до целого здания. У каждого есть свои листы, свой PDF и ссылка, которая открывает его в живой демонстрации.
+{} symbols	Символов: {}
 {} symbols of the category {} with their drawings, identifying letters and connection points. They come with OpenECraft, free to use in your schematics.	Всего символов: {}, категория {} – с изображениями, буквенными кодами и точками подключения. Они входят в OpenECraft и свободно используются в ваших схемах.
 {} – example project | OpenECraft	{} – пример проекта | OpenECraft
 {} – schematic symbols | OpenECraft	{} – символы для схем | OpenECraft

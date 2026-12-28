@@ -1,4 +1,5 @@
 use super::*;
+use openecraft_core::symbols::{Anchor, BlockAlign, FieldKind, LabelSide};
 use openecraft_core::geom::p;
 use openecraft_core::symlib::UserPin;
 
@@ -34,7 +35,8 @@ fn a_selection_has_the_attributes_all_its_elements_have() {
     let of = |prims: Vec<Prim>| {
         let mut u = symbol(prims);
         let group = all(&u);
-        shared(&mut u, &group)
+        // The coordinates have a test of their own.
+        shared(&mut u, &group).into_iter().map(|s| s.attr).filter(|a| !matches!(a, Attr::X(..) | Attr::Y(..))).collect::<Vec<_>>()
     };
     let outline = [Attr::Color(None), Attr::LineWidth(0.0), Attr::LineType(Dash::Dashed)];
     assert_eq!(of(vec![line(0.0, true), rect()]), outline, "a line has no fill");
@@ -47,7 +49,7 @@ fn a_selection_has_the_attributes_all_its_elements_have() {
     assert_eq!(of(vec![text("A", 2.0), line(0.0, false), rect()]), [Attr::Color(None)]);
 
     let mut u = symbol(vec![line(0.0, false)]);
-    assert_eq!(shared(&mut u, &[Hit::Pin(0), Hit::Pin(1)]).len(), 3);
+    assert_eq!(shared(&mut u, &[Hit::Pin(0), Hit::Pin(1)]).len(), 5, "with the two coordinates");
     assert!(shared(&mut u, &[Hit::Pin(0), Hit::Prim(0)]).is_empty(), "a line and a connection point have nothing in common");
     assert!(shared(&mut u, &[]).is_empty());
 }
@@ -73,7 +75,7 @@ fn reading_the_attributes_changes_nothing() {
     let mut u = symbol(vec![text("A", 2.0), line(0.0, true), rect(), circle(true, Paint { fill_color: BLUE, no_stroke: true })]);
     let before = u.clone();
     for hit in all(&u).into_iter().chain([Hit::Pin(0)]) {
-        let attrs = shared(&mut u, &[hit]);
+        let attrs: Vec<Attr> = shared(&mut u, &[hit]).into_iter().map(|s| s.attr).collect();
         set(&mut u, &[hit], &attrs);
     }
     assert_eq!(u, before);
@@ -91,7 +93,7 @@ fn the_size_of_a_selection_is_set_on_each() {
     let mut u = symbol(vec![rect(), rect(), line(0.0, false), line(10.0, false)]);
     set(&mut u, &[Hit::Prim(0), Hit::Prim(1)], &[Attr::Width(8.0)]);
     set(&mut u, &[Hit::Prim(2), Hit::Prim(3)], &[Attr::Length(5.0)]);
-    let shapes = shared(&mut u, &[Hit::Prim(1)]);
+    let shapes: Vec<Attr> = shared(&mut u, &[Hit::Prim(1)]).into_iter().map(|s| s.attr).collect();
     assert!(shapes.contains(&Attr::Width(8.0)) && shapes.contains(&Attr::Height(2.0)), "{shapes:?}");
     assert_eq!(u.prims[3], Prim::Line { a: p(10.0, 0.0), b: p(15.0, 0.0), dashed: Default::default(), color: None, width: 0.0 });
 }
@@ -151,4 +153,19 @@ fn the_panel_draws_every_kind_of_element_and_changes_nothing() {
         assert_eq!(u, before, "{group:?}");
     }
     assert!(!super::super::SymbolEditor::default().shows_elements(), "nothing selected: the symbol");
+}
+
+#[test]
+fn the_same_coordinate_is_given_to_several_lines() {
+    let line = |a, b| Prim::Line { a, b, dashed: Default::default(), color: None, width: 0.0 };
+    let mut u = symbol(vec![line(p(0.0, 0.0), p(5.0, 0.0)), line(p(1.0, 8.0), p(9.0, 8.0))]);
+    let group = all(&u);
+    let of = |u: &mut UserSymbol, attr: Attr| shared(u, &group).into_iter().find(|s| s.attr.same(&attr)).map(|s| s.varies);
+    assert_eq!(of(&mut u, Attr::X(Spot::End, 0.0)), Some(true));
+    set(&mut u, &group, &[Attr::X(Spot::End, 7.0)]);
+    assert_eq!(u.prims, [line(p(0.0, 0.0), p(7.0, 0.0)), line(p(1.0, 8.0), p(7.0, 8.0))]);
+    assert_eq!(of(&mut u, Attr::X(Spot::End, 0.0)), Some(false));
+    // Connection points stay on the grid.
+    set(&mut u, &[Hit::Pin(0), Hit::Pin(1)], &[Attr::Y(Spot::Position, 8.3)]);
+    assert!(u.pins.iter().all(|pin| pin.pos == symlib::snap(p(0.0, 8.3), GRID)));
 }

@@ -19,6 +19,9 @@ use serde_json::json;
 pub enum Step {
     /// An object replaced by `after`, as an edit that stays open (`before` as drawn).
     OpenObject { page: usize, before: Object, after: Object },
+    /// The properties of several objects as drawn, each before and after: an edit that stays open, or a step of its own
+    /// for the `routing` of connection symbols.
+    Several { page: usize, routing: bool, objects: Vec<(Object, Object)> },
     /// A connection definition point replaced; the wires of its connection take its values in the same edit.
     OpenConnDef { page: usize, before: Box<ConnDef>, after: Box<ConnDef> },
     /// The cables after the edit.
@@ -190,6 +193,16 @@ pub fn drawing_step(session: &mut Session, plugins: &Plugins, step: Step) -> Res
             if !same(&before, &after) {
                 let op = replace(&session.prj, page, before, after)?;
                 open(session, vec![op])?;
+            }
+            Ok(Done::Nothing)
+        }
+        Step::Several { page, routing, objects } => {
+            let ops = |prj: &Project| objects.into_iter().filter(|(a, b)| !same(a, b)).map(|(a, b)| replace(prj, page, a, b)).collect::<Result<Vec<_>, String>>();
+            if routing {
+                session.edit_typed(engine::Origin::Editor, "set_junction_routing", ops)?;
+            } else {
+                let ops = ops(&session.prj)?;
+                open(session, ops)?;
             }
             Ok(Done::Nothing)
         }

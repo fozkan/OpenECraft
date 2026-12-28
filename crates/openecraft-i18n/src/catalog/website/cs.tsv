@@ -543,6 +543,7 @@ within the limit	v rámci mezní hodnoty
 {} electrical symbols of the category {}, drawn by OpenECraft, the free open source electrical CAE: {}	{} elektrických symbolů kategorie {} nakreslených programem OpenECraft, bezplatným open source elektrotechnickým CAE: {}
 {} pages	Stránek: {}
 {} projects that come with OpenECraft, from a lamp circuit to a whole building. Each has its sheets, its PDF and a link that opens it in the live demo.	Projekty dodávané s OpenECraft, celkem {}: od obvodu svítidla po celou budovu. Každý má své listy, své PDF a odkaz, který jej otevře v živé ukázce.
+{} symbols	Symboly: {}
 {} symbols of the category {} with their drawings, identifying letters and connection points. They come with OpenECraft, free to use in your schematics.	Celkem {} symbolů kategorie {} s výkresy, kódovými písmeny a přípojnými body. Jsou součástí OpenECraft a můžete je volně používat ve svých schématech.
 {} – example project | OpenECraft	{} – ukázkový projekt | OpenECraft
 {} – schematic symbols | OpenECraft	{} – symboly pro schémata | OpenECraft

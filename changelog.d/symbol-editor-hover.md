@@ -1,0 +1,1 @@
+- **Symbol editor, selecting:** the element under the pointer is highlighted before the click, as on a page. A text, field or attribute block is taken anywhere on the text it shows, also where a line crosses it; before, only the first letter of an attribute block and the length of a sample text of a field counted.

@@ -2369,6 +2369,7 @@ Room {}: {} lx at the darkest point of the open area in emergency operation, {} 
 Rooms and luminaires for DIALux and Relux (IFC)	Tilat ja valaisimet DIALuxia ja Reluxia varten (IFC)
 Rooms and luminaires for DIALux and Relux (STF)	Tilat ja valaisimet DIALuxia ja Reluxia varten (STF)
 Rooms without a level	Tilat ilman kerrosta
+Rotation	Kierto
 Round punch	Pyöreä lävistin
 Route {}	Reitti {}
 Route {} has no control point {}	Reitillä {} ei ole ohjauspistettä {}
@@ -3748,6 +3749,7 @@ yellow	keltainen
 {} was changed by another program since it was read: open it again and repeat the changes	Toinen ohjelma on muuttanut kohdetta {} lukemisen jälkeen: avaa se uudelleen ja toista muutokset
 {} was not applied: {}	Kohdetta {} ei otettu käyttöön: {}
 {} was not sent: the master library has another state of it now	{} jäi lähettämättä: pääkirjastossa on nyt sen toinen tila
+{} wires	{} johtoa
 {} wires crossed, {} assigned, {} free cores, {} unassigned	{} johdinta risteää, {} määritetty, {} vapaata johdinta, {} määrittämättä
 {} wires were drawn between the connection points that meet; the wires and wire numbers of the export were not read	{} johdinta piirrettiin toisensa kohtaavien liitäntäpisteiden välille; viennin johtimia ja johdinnumeroita ei luettu
 {} wiring marks belong to wires that no longer exist	{} johdotusmerkintää kuuluu johtoihin, joita ei enää ole

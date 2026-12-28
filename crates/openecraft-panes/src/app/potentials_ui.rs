@@ -9,7 +9,7 @@ use super::remote_ui::{kept, kept_note};
 use super::{edit_copy, keep_refusal, show_refusal, stale_list};
 use openecraft_core::collab::ReadOnly;
 use openecraft_core::engine::{FieldValue, Op, TypedOp};
-use openecraft_core::potentials::{self, ColorCode, ConnectionClass, Palette, PotentialDef, PotentialKind, Preset, Source, WireProps};
+use openecraft_core::potentials::{self, ColorCode, ConnectionClass, Palette, PotentialDef, PotentialKind, Preset};
 use egui::{Color32, RichText};
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -50,62 +50,8 @@ pub fn color_field(ui: &mut egui::Ui, palette: Palette, value: &mut String, auto
     });
 }
 
-/// Colour and cross-section fields of the wire properties: empty fields show the
-/// automatic value; ⟲ removes a manual value.
-pub fn wire_fields(ui: &mut egui::Ui, palette: Palette, color: &mut String, cross_section: &mut String, auto: &WireProps) {
-    let hint = |value: &str, source: &Source, fallback: &str| {
-        let h = WireProps::hint(value, source);
-        if h.is_empty() { fallback.to_string() } else { h }
-    };
-    ui.label(tr("Colour"));
-    ui.horizontal(|ui| {
-        let h = hint(&auto.color, &auto.color_source, tr("e.g. BU, BK, GNYE"));
-        color_field(ui, palette, color, &auto.color, &h, 120.0);
-        if ui.add_enabled_ui(!color.is_empty(), |ui| icons::button(ui, Icon::Undo, tr("Automatic (from the potential definition)"))).inner.clicked() {
-            color.clear();
-        }
-    });
-    ui.end_row();
-    ui.label(tr("Cross-section"));
-    ui.horizontal(|ui| {
-        ui.add_space(16.0);
-        let h = hint(&auto.cross_section, &auto.cross_section_source, tr("e.g. 1.5 mm²"));
-        let resp = ui.add(egui::TextEdit::singleline(cross_section).hint_text(h.as_str()).desired_width(120.0));
-        if cross_section.is_empty() {
-            resp.on_hover_text(h);
-        }
-        if ui.add_enabled_ui(!cross_section.is_empty(), |ui| icons::button(ui, Icon::Undo, tr("Automatic (from the potential definition)"))).inner
-            .clicked()
-        {
-            cross_section.clear();
-        }
-    });
-    ui.end_row();
-}
-
-/// Connection class field of the wire properties: a menu of the classes of the project and
-/// none; a class the project lacks is shown as it is.
-pub fn class_field(ui: &mut egui::Ui, value: &mut String, classes: &[ConnectionClass]) {
-    ui.label(tr("Connection class"));
-    let shown = if value.is_empty() { tr("(none)").to_string() } else { value.clone() };
-    egui::ComboBox::from_id_salt("connection_class").selected_text(shown).show_ui(ui, |ui| {
-        if ui.selectable_label(value.is_empty(), tr("(none)")).clicked() {
-            value.clear();
-        }
-        for c in classes {
-            let r = ui.selectable_label(*value == c.name, &c.name);
-            if r.on_hover_text(class_values(c)).clicked() {
-                value.clone_from(&c.name);
-            }
-        }
-    })
-    .response
-    .on_hover_text(tr("Colour, cross-section and wire type where the wire has none (Connections › Connection classes)"));
-    ui.end_row();
-}
-
 /// The values of a class as one line: `BU  0.75 mm²  H07V-K`.
-fn class_values(c: &ConnectionClass) -> String {
+pub fn class_values(c: &ConnectionClass) -> String {
     [&c.color, &c.cross_section, &c.wire_type].into_iter().filter(|v| !v.is_empty()).map(String::as_str).collect::<Vec<_>>().join("  ")
 }
 

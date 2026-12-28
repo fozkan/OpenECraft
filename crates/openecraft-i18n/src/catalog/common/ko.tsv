@@ -4,6 +4,7 @@
 (no structure)	(구조 없음)
 (none)	(없음)
 (optional)	(선택 사항)
+(several)	(여러 개)
 --json needs a JSON object	--json에는 JSON 개체가 필요합니다
 3D	3D
 3D model	3D 모델
@@ -756,7 +757,6 @@ Roof	지붕
 Room	방
 Room (location, e.g. +ROOM1); without: every room	방 (위치, 예: +ROOM1); 없으면: 모든 방
 Rooms	방
-Rotation	회전
 Round	원형
 Route	경로 설정
 Routing	배선 경로
@@ -1053,9 +1053,7 @@ yes	예
 {} on page {}	페이지 {1}의 {0}
 {} parts	부품 {}개
 {} projects	프로젝트 {}개
-{} symbols	심볼 {}개
 {} users	사용자 {}개
-{} wires	전선 {}개
 {} × {} × {} mm	{} × {} × {} mm
 {}, together with the wire to {}	{}, {}(으)로 가는 전선과 함께
 {}: {}	{}: {}

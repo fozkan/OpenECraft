@@ -5,6 +5,7 @@
 (no structure)	(ei rakennetta)
 (none)	(ei mitään)
 (optional)	(valinnainen)
+(several)	(useita)
 --json needs a JSON object	--json vaatii JSON-objektin
 2D view	2D-näkymä
 3D	3D
@@ -841,7 +842,6 @@ Roof	Katto
 Room	Tila
 Room (location, e.g. +ROOM1); without: every room	Tila (sijainti, esim. +ROOM1); ilman: jokainen tila
 Rooms	Tilat
-Rotation	Kierto
 Round	Pyöreä
 Route	Reititä
 Routing	Reititys
@@ -1180,9 +1180,7 @@ yes	kyllä
 {} on page {}	{} sivulla {}
 {} parts	{} osaa
 {} projects	{} projektia
-{} symbols	Symboleja: {}
 {} users	{} käyttäjää
-{} wires	{} johtoa
 {} × {} × {} mm	{} × {} × {} mm
 {}, together with the wire to {}	{}, yhdessä johtimen {} kanssa
 {}: {}	{}: {}

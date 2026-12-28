@@ -807,7 +807,7 @@ pub fn symbol_properties(ui: &mut egui::Ui, prj: &Project, u: &mut UserSymbol) {
     }
     // A narrow panel makes the fields narrower instead of growing with them.
     let width = |ui: &egui::Ui| ui.available_width().clamp(60.0, 180.0);
-    attrs::property_grid(ui, "symbol", |ui| {
+    super::attrs::property_grid(ui, "symbol", |ui| {
         ui.label(tr("Name"));
         // Its own id: the warning above it must not take the focus away by moving it.
         let field = ui.add(egui::TextEdit::singleline(&mut name).id(draft_id.with("field")).desired_width(width(ui)));
@@ -1021,29 +1021,19 @@ fn element_title(prim: &Prim) -> (Icon, &'static str) {
 /// The rows of the place of the selection: the points of one graphic, the corner of several elements.
 fn place_rows(ui: &mut egui::Ui, u: &mut UserSymbol, group: &[Hit]) {
     match *group {
-        [Hit::Pin(i)] => {
-            point_edit(ui, tr("Position"), &mut u.pins[i].pos, GRID);
-            u.pins[i].pos = symlib::snap(u.pins[i].pos, GRID);
-        }
+        [Hit::Pin(_)] => {}
         [Hit::Prim(i)] => match u.prims[i].plain_mut() {
             Prim::Image { corners, .. } => {
                 for corner in corners {
                     point_edit(ui, tr("Position"), corner, 0.1);
                 }
             }
-            Prim::Line { a, b, .. } => {
-                point_edit(ui, tr("Start"), a, 0.1);
-                point_edit(ui, tr("End"), b, 0.1);
-            }
             Prim::Poly { pts, .. } | Prim::Path { pts, .. } => {
                 ui.label(tr("Points"));
                 ui.label(pts.len().to_string());
                 ui.end_row();
             }
-            Prim::Circle { c, .. } => _ = point_edit(ui, tr("Centre"), c, 0.1),
-            Prim::Text { pos, .. } | Prim::Field { pos, .. } => _ = point_edit(ui, tr("Position"), pos, 0.1),
-            Prim::PropertyBlock(block) => _ = point_edit(ui, tr("Position"), &mut block.pos, 0.1),
-            Prim::PartPicture { .. } | Prim::When { .. } => {}
+            _ => {}
         },
         _ => {
             let bounds = group.iter().filter_map(|&h| symlib::hit_bounds(u, h)).reduce(|mut a, b| {
@@ -1052,7 +1042,7 @@ fn place_rows(ui: &mut egui::Ui, u: &mut UserSymbol, group: &[Hit]) {
             });
             if let Some(b) = bounds {
                 let mut at = b.min;
-                let d = point_edit(ui, tr("Position"), &mut at, 0.1);
+                let d = point_edit(ui, tr("Position of the selection"), &mut at, 0.1);
                 translate_group(u, group, d);
             }
         }
@@ -1082,15 +1072,23 @@ pub fn element_properties(ui: &mut egui::Ui, prj: &Project, se: &mut SymbolEdito
         se.pen.cards(ui, sample);
         return None;
     }
-    let group = moved(se);
-    let (icon, title) = match group[..] {
+    let selected = moved(se);
+    let kind = |hit: &Hit| match *hit {
+        Hit::Pin(_) => tr("Connection point"),
+        Hit::Prim(i) => element_title(&u.prims[i]).1,
+    };
+    let mut kinds = std::collections::BTreeMap::<String, usize>::new();
+    selected.iter().for_each(|hit| *kinds.entry(kind(hit).to_string()).or_default() += 1);
+    let only = super::attrs::kind_filter(ui, &selected, &kinds.into_iter().collect::<Vec<_>>());
+    let group: Vec<Hit> = selected.iter().filter(|hit| only.as_deref().is_none_or(|k| k == kind(hit))).copied().collect();
+    let (icon, title) = match selected[..] {
         [] => return None,
         [Hit::Pin(i)] => (Icon::ConnectionPoint, tr_fmt!("Connection point {}", i + 1)),
         [Hit::Prim(i)] => {
             let (icon, name) = element_title(&u.prims[i]);
             (icon, name.to_string())
         }
-        _ => (Icon::SelectAll, tr_fmt!("{} elements selected", group.len())),
+        _ => (Icon::SelectAll, tr_fmt!("{} elements selected", selected.len())),
     };
     if ui_kit::identity_header(ui, icon, &title, "", None, |ui| icons::button(ui, Icon::Delete, tr("Delete")).clicked()) {
         delete_hit(se, u);
@@ -1102,7 +1100,7 @@ pub fn element_properties(ui: &mut egui::Ui, prj: &Project, se: &mut SymbolEdito
     match group[..] {
         [Hit::Pin(i)] => {
             ui_kit::card(ui, |ui| {
-                attrs::property_grid(ui, "pin", |ui| {
+                super::attrs::property_grid(ui, "pin", |ui| {
                     ui.label(tr("Designation"));
                     ui.add(ui_kit::text_field(ui, &mut u.pins[i].label, 120.0));
                     ui.end_row();
@@ -1120,7 +1118,7 @@ pub fn element_properties(ui: &mut egui::Ui, prj: &Project, se: &mut SymbolEdito
                 });
             }
             Prim::PartPicture { name, data, .. } => {
-                ui_kit::card(ui, |ui| choose = attrs::property_grid(ui, "picture", |ui| fallback_image(ui, name, data)));
+                ui_kit::card(ui, |ui| choose = super::attrs::property_grid(ui, "picture", |ui| fallback_image(ui, name, data)));
             }
             _ => {}
         },
@@ -1132,7 +1130,7 @@ pub fn element_properties(ui: &mut egui::Ui, prj: &Project, se: &mut SymbolEdito
 }
 
 /// Which part's picture a part picture shows.
-fn picture_source_edit(ui: &mut egui::Ui, source: &mut PictureSource) {
+pub fn picture_source_edit(ui: &mut egui::Ui, source: &mut PictureSource) {
     ui.label(tr("Picture of"));
     let title = |s: PictureSource| match s {
         PictureSource::Part(1) => tr("Main part of the device"),
@@ -1217,16 +1215,6 @@ pub fn field_kind_edit(ui: &mut egui::Ui, kind: &mut FieldKind) {
         }
         _ => {}
     }
-}
-
-pub fn anchor_edit(ui: &mut egui::Ui, anchor: &mut Anchor) {
-    ui.label(tr("Alignment"));
-    ui.horizontal(|ui| {
-        ui.selectable_value(anchor, Anchor::Left, tr("Left"));
-        ui.selectable_value(anchor, Anchor::Center, tr("Centre"));
-        ui.selectable_value(anchor, Anchor::Right, tr("Right"));
-    });
-    ui.end_row();
 }
 
 /// The elements a drag moves: the selected group, else the one under the pointer.
@@ -1730,6 +1718,10 @@ pub fn canvas(ui: &mut egui::Ui, se: &mut SymbolEditor, u: &mut UserSymbol, size
         let mut host = SymbolTexts { inst: symbol_preview(u), u };
         se.texts.draw(ui, &painter, &pal, rect, &screen, &mut host);
     } else {
+        let still = se.drag.is_none() && se.grip.is_none() && se.turning.is_none() && se.window.is_none();
+        if let Some(q) = ptr.filter(|_| se.tool == SymTool::Select && still) {
+            draw_hover(ui, se, u, &painter, &pal, to_screen, q);
+        }
         draw_handles(ui, se, u, &painter, &pal, to_screen, resp.hover_pos());
     }
     for (i, pin) in u.pins.iter().enumerate() {
@@ -1774,11 +1766,47 @@ pub fn draw_handles(ui: &egui::Ui, se: &SymbolEditor, u: &UserSymbol, painter: &
     h.draw(painter, (pal.selected, pal.paper), dragging.or(hover_handle), turning);
 }
 
+/// The element under the pointer: a connection point, else the text whose drawn area holds `q` (the front one), as on a
+/// page, else the nearest graphic within `tol`.
+fn element_at(u: &UserSymbol, q: P, tol: f32) -> Option<Hit> {
+    let nearest = symlib::hit(u, q, tol);
+    if matches!(nearest, Some(Hit::Pin(_))) {
+        return nearest;
+    }
+    let texts = text_fields::symbol::fields(&u.prims, &symbol_preview(u));
+    let text = texts.iter().rfind(|t| openecraft_core::geom::inside_polygon(&t.corners, q));
+    text.map(|t| Hit::Prim(t.owner as usize)).or(nearest)
+}
+
+/// Faint highlight of the element a click would select, as on a page.
+fn draw_hover(ui: &egui::Ui, se: &SymbolEditor, u: &UserSymbol, painter: &egui::Painter, pal: &Palette, to_screen: impl Fn(P) -> Pos2, q: P) {
+    let Some(hit) = element_at(u, q, 6.0 / se.zoom) else { return };
+    ui.ctx().set_cursor_icon(egui::CursorIcon::Move);
+    if se.group.contains(&hit) {
+        return;
+    }
+    let text = match hit {
+        Hit::Prim(i) => text_fields::symbol::fields(&u.prims[i..=i], &symbol_preview(u)).pop(),
+        Hit::Pin(_) => None,
+    };
+    let corners = match (text, symlib::hit_bounds(u, hit)) {
+        (Some(text), _) => text.corners.map(&to_screen),
+        (None, Some(b)) => {
+            let around = if matches!(hit, Hit::Pin(_)) { b.expand(0.8) } else { b };
+            let r = egui::Rect::from_two_pos(to_screen(around.min), to_screen(around.max)).expand(2.0);
+            [r.left_top(), r.right_top(), r.right_bottom(), r.left_bottom()]
+        }
+        (None, None) => return,
+    };
+    let color = pal.selected.gamma_multiply(0.35);
+    painter.add(egui::Shape::convex_polygon(corners.to_vec(), color.gamma_multiply(0.3), Stroke::new(1.0, color)));
+}
+
 /// The select tool and its right-click menu: a right click on an element selects it first.
 fn select_and_menu(ui: &egui::Ui, se: &mut SymbolEditor, u: &mut UserSymbol, resp: &egui::Response, to_mm: (impl Fn(Pos2) -> P + Copy, impl Fn(P) -> Pos2 + Copy), (ptr, clicked): (Option<P>, bool)) {
     select(ui, se, u, resp, to_mm, (ptr, clicked));
     if resp.secondary_clicked() {
-        if let Some(h) = ptr.and_then(|q| symlib::hit(u, q, 6.0 / se.zoom)) {
+        if let Some(h) = ptr.and_then(|q| element_at(u, q, 6.0 / se.zoom)) {
             if !se.group.contains(&h) {
                 se.group = vec![h];
             }
@@ -1801,7 +1829,7 @@ pub fn select(ui: &egui::Ui, se: &mut SymbolEditor, u: &mut UserSymbol, resp: &e
                 (Some(i), Some(Handle::Grip(g))) => se.grip = symbol_grips::grab(&u.prims[i], g).map(|g| (g, None)),
                 _ => {
                     let shift = ui.input(|i| i.modifiers.shift || i.modifiers.command);
-                    se.hit = symlib::hit(u, q, tol);
+                    se.hit = element_at(u, q, tol);
                     match se.hit {
                         Some(h) if shift => if !se.group.contains(&h) { se.group.push(h) },
                         Some(h) if !se.group.contains(&h) => se.group = vec![h],
@@ -1851,7 +1879,7 @@ pub fn select(ui: &egui::Ui, se: &mut SymbolEditor, u: &mut UserSymbol, resp: &e
         se.stop_drag();
     }
     if clicked {
-        let hit = ptr.and_then(|q| symlib::hit(u, q, tol));
+        let hit = ptr.and_then(|q| element_at(u, q, tol));
         let shift = ui.input(|i| i.modifiers.shift || i.modifiers.command);
         match (hit, shift) {
             (Some(h), true) => match se.group.iter().position(|x| *x == h) {

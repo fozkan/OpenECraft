@@ -420,6 +420,57 @@ fn a_selected_graphic_keeps_its_colour_and_its_place_in_the_order() {
 }
 
 #[test]
+fn a_text_is_taken_anywhere_on_what_it_shows() {
+    let block = PropertyBlock {
+        rows: vec![BlockRow::Text("Main contactor".into()), BlockRow::Property("part.number".into())],
+        pos: p(0.0, 20.0), step: p(0.0, 3.0), size: 2.5, anchor: Anchor::Left, angle: 0.0, align: BlockAlign::Start, color: None,
+    };
+    let field = Prim::Field { pos: p(0.0, 0.0), size: 2.5, anchor: Anchor::Left, kind: FieldKind::FunctionText, angle: Some(90.0) };
+    let line = Prim::Line { a: p(-5.0, 20.0), b: p(40.0, 20.0), dashed: Default::default(), color: None, width: 0.0 };
+    let u = UserSymbol {
+        prims: vec![field, Prim::PropertyBlock(block), line],
+        pins: vec![UserPin { pos: p(12.0, 40.0), ..Default::default() }],
+        default_function_text: "Conveyor".into(),
+        ..Default::default()
+    };
+    for (owner, field) in text_fields::symbol::fields(&u.prims, &symbol_preview(&u)).iter().enumerate() {
+        let (start, end) = ((field.corners[0] + field.corners[3]) * 0.5, (field.corners[1] + field.corners[2]) * 0.5);
+        assert!(start.dist(end) > 8.0, "{field:?}");
+        // From its first to its last letter, also where a line runs through it.
+        for k in [0.05, 0.5, 0.95] {
+            assert_eq!(element_at(&u, start + (end - start) * k, 0.1), Some(Hit::Prim(owner)), "{k} {}", field.text);
+        }
+    }
+    assert_eq!(element_at(&u, p(38.0, 20.0), 0.1), Some(Hit::Prim(2)));
+    assert_eq!(element_at(&u, p(12.0, 40.0), 0.1), Some(Hit::Pin(0)));
+    assert_eq!(element_at(&u, p(80.0, 80.0), 0.1), None);
+}
+
+#[test]
+fn the_element_under_the_pointer_is_highlighted_until_it_is_selected() {
+    let frames = |group: Vec<Hit>, at: Option<P>| {
+        let line = Prim::Line { a: p(-8.0, 0.0), b: p(8.0, 0.0), dashed: Default::default(), color: None, width: 0.0 };
+        let mut u = UserSymbol { prims: vec![line], ..Default::default() };
+        let mut se = SymbolEditor { hit: group.last().copied(), group, ..Default::default() };
+        let ctx = egui::Context::default();
+        let mut frame = |events| {
+            let mut out = ctx.run_ui(egui::RawInput { events, ..Default::default() }, |ui| canvas(ui, &mut se, &mut u, vec2(600.0, 400.0)));
+            out.textures_delta.clear();
+            out.shapes.into_iter().map(|s| s.shape).collect::<Vec<_>>()
+        };
+        // The line runs through the middle of the canvas.
+        let drawn = frame(Vec::new());
+        let middle = drawn.iter().filter_map(|s| if let egui::Shape::LineSegment { points: [a, b], .. } = s { Some((*a, *b)) } else { None }).next_back().map(|(a, b)| a + (b - a) * 0.5);
+        let pos = at.map_or(middle.unwrap(), |q| pos2(q.x, q.y));
+        frame(vec![egui::Event::PointerMoved(pos)]);
+        frame(Vec::new()).iter().filter(|s| matches!(s, egui::Shape::Path(path) if path.closed && path.points.len() == 4)).count()
+    };
+    let nothing = frames(Vec::new(), Some(p(20.0, 60.0)));
+    assert_eq!(frames(Vec::new(), None), nothing + 1);
+    assert_eq!(frames(vec![Hit::Prim(0)], None), frames(vec![Hit::Prim(0)], Some(p(20.0, 60.0))));
+}
+
+#[test]
 fn a_retired_symbol_stays_in_the_list_and_is_marked() {
     let mut prj = usage_project();
     prj.symbols.iter_mut().for_each(|u| u.retired = u.key == "user:used");

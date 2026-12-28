@@ -1922,6 +1922,7 @@ Room {}: {} lx at the darkest point of the open area in emergency operation, {} 
 Rooms and luminaires for DIALux and Relux (IFC)	Ruimtes en armaturen voor DIALux en Relux (IFC)
 Rooms and luminaires for DIALux and Relux (STF)	Ruimtes en armaturen voor DIALux en Relux (STF)
 Rooms without a level	Ruimtes zonder niveau
+Rotation	Draaiing
 Round punch	Ronde stempel
 Route {}	Route {}
 Route {} has no control point {}	Route {} heeft geen steunpunt {}
@@ -2939,6 +2940,7 @@ yellow	geel
 {} was changed by another program since it was read: open it again and repeat the changes	{} is sinds het lezen door een ander programma gewijzigd: open het opnieuw en herhaal de wijzigingen
 {} was not applied: {}	{} is niet toegepast: {}
 {} was not sent: the master library has another state of it now	{} is niet verzonden: de hoofdbibliotheek heeft er nu een andere toestand van
+{} wires	{} draden
 {} wiring marks belong to wires that no longer exist	{} bedradingsmarkeringen horen bij draden die niet meer bestaan
 {} without device tag on page {}	{} zonder apparaataanduiding op pagina {}
 {} {} cannot be routed through its control point {}: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. It is laid without its control points; move the control point.	{} {} kan niet via zijn steunpunt {} worden gerouteerd: geen weg die de halve dikte vrij houdt van alles en buigt met zijn radius van {} mm. Het wordt gelegd zonder zijn steunpunten; verplaats het steunpunt.

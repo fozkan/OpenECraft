@@ -1,0 +1,203 @@
+use super::*;
+use crate::app::properties_panel::{properties_pane, PropertiesOut};
+use crate::app::testkit::{click, click_nth, frame, PropertiesKit};
+use openecraft_core::geom::p;
+use openecraft_core::model::{Junction, ShapeKind, TeeDir, TextItem, Wire};
+use openecraft_core::symbols::Anchor;
+
+const RED: Option<[u8; 3]> = Some([255, 0, 0]);
+
+/// A page with two T-junctions (901, 902), a crossing (903), a wire (904), two lines (905, 906), a rectangle (907), two
+/// texts (908, 909) and two more wires (910, 911).
+fn kit(selection: &[u64]) -> PropertiesKit {
+    let mut prj = openecraft_core::model::Project::default();
+    let mut pg = Page::default();
+    pg.id = 100;
+    pg.junctions = vec![
+        Junction { id: 901, pos: p(40.0, 40.0), kind: JunctionKind::Tee, dir: TeeDir::Down, variant: 3, dot: false },
+        Junction { id: 902, pos: p(80.0, 40.0), kind: JunctionKind::Tee, dir: TeeDir::Up, variant: 1, dot: true },
+        Junction { id: 903, pos: p(120.0, 40.0), kind: JunctionKind::Crossing, dir: TeeDir::Up, variant: 1, dot: false },
+    ];
+    let wire = |id, y, color: &str| Wire { id, a: p(40.0, y), b: p(80.0, y), color: color.into(), wire_type: "H07V-K".into(), ..Default::default() };
+    pg.wires = vec![wire(904, 40.0, ""), wire(910, 60.0, "BK"), wire(911, 70.0, "BU")];
+    let shape = |id, kind, color| Shape { id, kind, pts: vec![p(10.0, 100.0), p(30.0, 110.0)], color, ..Default::default() };
+    *pg.graphics_mut().shapes_mut() = vec![shape(905, ShapeKind::Line, RED), shape(906, ShapeKind::Line, None), shape(907, ShapeKind::Rect, None)];
+    let text = |id, text: &str, size| TextItem { id, text: text.into(), size, pos: p(10.0, 150.0), align: Anchor::Left, ..Default::default() };
+    pg.texts = vec![text(908, "One", 2.5), text(909, "Two", 5.0)];
+    prj.pages.push(pg);
+    let page = prj.pages.len() - 1;
+    let mut kit = PropertiesKit::new(prj, page);
+    kit.editor.selection = selection.iter().copied().collect();
+    kit
+}
+
+fn pane(kit: &mut PropertiesKit, ui: &mut egui::Ui) -> PropertiesOut {
+    let idx = kit.session.index.clone();
+    properties_pane(kit.state(), &idx, ui)
+}
+
+fn page(kit: &PropertiesKit) -> &Page {
+    &kit.session.prj.pages[kit.session.page]
+}
+
+const NONE: egui::Modifiers = egui::Modifiers::NONE;
+
+#[test]
+fn showing_a_selection_changes_nothing() {
+    for ids in [&[901, 902][..], &[901, 903], &[905, 906, 907], &[908, 909], &[905, 908], &[901, 902, 903, 904, 905, 906, 907, 908, 909], &[901], &[903], &[905], &[907], &[908]] {
+        let mut kit = kit(ids);
+        let (before, ctx) = (page(&kit).clone(), egui::Context::default());
+        for _ in 0..3 {
+            frame(&ctx, Vec::new(), &mut |ui| pane(&mut kit, ui));
+        }
+        assert_eq!(*page(&kit), before, "{ids:?}");
+        assert!(!kit.session.has_open_ops(), "{ids:?}");
+    }
+}
+
+#[test]
+fn the_t_junctions_of_a_mixed_selection_are_changed_alone() {
+    let mut kit = kit(&[901, 902, 903, 904, 905, 908]);
+    let (before, ctx) = (page(&kit).clone(), egui::Context::default());
+    click(&ctx, "All (6)", NONE, &mut |ui| pane(&mut kit, ui));
+    click(&ctx, "T-junction (2)", NONE, &mut |ui| pane(&mut kit, ui));
+    // The direction is the first row that differs.
+    click(&ctx, "(several)", NONE, &mut |ui| pane(&mut kit, ui));
+    click(&ctx, junctions::side(TeeDir::Left), NONE, &mut |ui| pane(&mut kit, ui));
+    let now = page(&kit).clone();
+    assert_eq!(now.junctions.iter().map(|j| (j.dir, j.variant, j.dot)).collect::<Vec<_>>(), [(TeeDir::Left, 3, false), (TeeDir::Left, 1, true), (TeeDir::Up, 1, false)]);
+    assert_eq!((&now.wires, &now.texts), (&before.wires, &before.texts));
+    assert_eq!(kit.editor.selection.len(), 6, "the selection stays");
+    kit.one_step();
+}
+
+#[test]
+fn a_routing_is_given_to_several_t_junctions_in_one_step() {
+    let mut kit = kit(&[901, 902]);
+    let (rev, before) = (kit.session.history.rev, page(&kit).clone());
+    let objects = objects(page(&kit), &kit.editor.selection).unwrap();
+    let chosen = [routing(&Junction { kind: JunctionKind::Tee, variant: 4, ..Default::default() })];
+    let changed = objects.into_iter().map(|a| {
+        let mut b = a.clone();
+        visit(&mut b, &On::default(), &mut take_from(&chosen));
+        (a, b)
+    });
+    let step = Step::Several { page: kit.session.page, routing: true, objects: changed.collect() };
+    kit.state().drawing_steps(vec![step]);
+    let now: Vec<_> = page(&kit).junctions.iter().map(|j| (j.dir, j.variant, j.dot)).collect();
+    assert_eq!(now, [(TeeDir::Down, 4, false), (TeeDir::Up, 4, true), (TeeDir::Up, 1, false)], "each keeps its direction and its dot");
+    assert_eq!(kit.session.history.rev, rev + 1);
+    kit.session.undo();
+    assert_eq!(page(&kit).junctions, before.junctions);
+}
+
+#[test]
+fn texts_and_lines_share_their_layer_and_colour_only() {
+    let kit = kit(&[]);
+    let of = |ids: &[u64]| {
+        let objects = objects(page(&kit), &ids.iter().copied().collect()).unwrap();
+        common(objects.into_iter().map(|mut o| collect(|f| visit(&mut o, &On::default(), f)))).into_iter().map(|s| (s.attr, s.varies)).collect::<Vec<_>>()
+    };
+    assert_eq!(of(&[906, 908]), [(Attr::Color(None), false), (Attr::Layer(String::new()), false)]);
+    assert!(of(&[905, 906]).contains(&(Attr::Color(RED), true)));
+    assert!(of(&[907]).contains(&(Attr::Fill(false), false)) && !of(&[905, 907]).iter().any(|(a, _)| matches!(a, Attr::Fill(_))), "a line has no fill");
+    assert_eq!(of(&[901, 903]), [(Attr::Dot(false), false)]);
+    assert!(of(&[904, 905]).is_empty(), "a wire and a line share nothing");
+}
+
+#[test]
+fn a_line_type_goes_to_all_selected_graphics() {
+    let mut kit = kit(&[905, 906, 907]);
+    let ctx = egui::Context::default();
+    // After the line width, which comes from the layer too.
+    click_nth(&ctx, "From the layer", 1, egui::PointerButton::Primary, NONE, &mut |ui| pane(&mut kit, ui));
+    click_nth(&ctx, "Dashed", 0, egui::PointerButton::Primary, NONE, &mut |ui| pane(&mut kit, ui));
+    let graphics = page(&kit).graphics_ready().unwrap();
+    assert!(graphics.shapes().iter().all(|s| graphics::shape_line_type_key(s) == "dashed"));
+    assert_eq!(graphics.shapes()[0].color, RED, "what differs stays");
+    kit.one_step();
+}
+
+#[test]
+fn wires_take_the_same_way_as_everything_else() {
+    let mut kit = kit(&[910, 911]);
+    let ctx = egui::Context::default();
+    let (_, texts) = frame(&ctx, Vec::new(), &mut |ui| pane(&mut kit, ui));
+    assert_eq!(texts.iter().filter(|(t, _)| t == "(several)").count(), 1, "only the colour differs: {texts:?}");
+    let objects = objects(page(&kit), &kit.editor.selection).unwrap();
+    let chosen = [Attr::CrossSection("1.5".into())];
+    let changed = objects.into_iter().map(|a| {
+        let mut b = a.clone();
+        visit(&mut b, &On::default(), &mut take_from(&chosen));
+        (a, b)
+    });
+    let step = Step::Several { page: kit.session.page, routing: false, objects: changed.collect() };
+    kit.state().drawing_steps(vec![step]);
+    let now: Vec<_> = page(&kit).wires.iter().map(|w| (w.color.as_str(), w.cross_section.as_str())).collect();
+    assert_eq!(now, [("", ""), ("BK", "1.5"), ("BU", "1.5")]);
+    kit.one_step();
+}
+
+#[test]
+fn only_actions_all_objects_have_are_offered() {
+    let kit = kit(&[]);
+    let of = |ids: &[u64]| common_actions(&objects(page(&kit), &ids.iter().copied().collect()).unwrap());
+    assert_eq!(of(&[910, 911]), [Action::Cable, Action::Harness]);
+    assert!(of(&[901, 910]).is_empty() && of(&[905]).is_empty() && common_actions(&[]).is_empty());
+}
+
+#[test]
+fn closed_shapes_take_a_fill_colour_and_can_lose_their_outline() {
+    let kit = kit(&[]);
+    let mut shape = objects(page(&kit), &[907].into()).unwrap().remove(0);
+    let chosen = [Attr::Fill(true), Attr::FillColor(RED), Attr::Stroke(false)];
+    visit(&mut shape, &On::default(), &mut take_from(&chosen));
+    let Object::Shape(s) = &shape else { panic!() };
+    assert_eq!((s.fill, s.fill_color, s.no_stroke), (true, RED, true));
+    let shown = collect(|f| visit(&mut shape, &On::default(), f));
+    assert!(chosen.iter().all(|a| shown.contains(a)), "{shown:?}");
+}
+
+/// `shape` with the attributes `chosen` on a page with the scale 1:10 and the base point (100, 50).
+fn with(shape: &Shape, chosen: &[Attr]) -> Shape {
+    let mut object = Object::Shape(Box::new(shape.clone()));
+    visit(&mut object, &On { origin: p(100.0, 50.0), scale: 10.0, ..Default::default() }, &mut take_from(chosen));
+    let Object::Shape(s) = object else { panic!() };
+    *s
+}
+
+#[test]
+fn one_coordinate_or_size_is_given_and_the_other_stays() {
+    let line = |a, b| Shape { kind: ShapeKind::Line, a, b, ..Default::default() };
+    let (one, two) = (line(p(110.0, 60.0), p(140.0, 60.0)), line(p(120.0, 80.0), p(120.0, 90.0)));
+    let start = [Attr::X(Spot::Start, 5.0)];
+    assert_eq!((with(&one, &start).a, with(&one, &start).b), (p(105.0, 60.0), p(140.0, 60.0)));
+    assert_eq!((with(&two, &start).a, with(&two, &start).b), (p(105.0, 80.0), p(120.0, 90.0)));
+    assert_eq!(with(&two, &[Attr::Y(Spot::End, 10.0)]).b, p(120.0, 60.0));
+    // 200 mm at 1:10 are 20 mm on the page; the start and the direction stay.
+    let length = [Attr::Length(200.0)];
+    assert_eq!((with(&one, &length).b, with(&two, &length).b), (p(130.0, 60.0), p(120.0, 100.0)));
+    let rect = Shape { kind: ShapeKind::Rect, a: p(110.0, 60.0), b: p(130.0, 70.0), ..Default::default() };
+    let wide = with(&rect, &[Attr::Width(300.0)]);
+    assert_eq!((wide.a, wide.b), (p(110.0, 60.0), p(140.0, 70.0)));
+    let moved = with(&rect, &[Attr::X(Spot::Position, 0.0)]);
+    assert_eq!((moved.a, moved.b), (p(100.0, 60.0), p(120.0, 70.0)));
+    let circle = Shape { kind: ShapeKind::Circle, a: p(110.0, 60.0), b: p(115.0, 60.0), ..Default::default() };
+    let circle = with(&circle, &[Attr::X(Spot::Centre, 20.0), Attr::Radius(80.0)]);
+    assert_eq!((circle.a, circle.a.dist(circle.b)), (p(120.0, 60.0), 8.0));
+    let arc = Shape { kind: ShapeKind::Arc, a: p(110.0, 60.0), b: p(120.0, 60.0), sweep: 90.0, ..Default::default() };
+    let turned = graphics::segments::arc_angles(&with(&arc, &[Attr::EndAngle(180.0)])).unwrap();
+    assert!((turned.0 - graphics::segments::arc_angles(&arc).unwrap().0).abs() < 0.01 && (turned.1 - 180.0).abs() < 0.01, "{turned:?}");
+    for s in [one, two, rect, arc] {
+        assert_eq!(with(&s, &[]), s);
+    }
+}
+
+#[test]
+fn a_text_is_limited_to_a_language_like_any_other_attribute() {
+    use openecraft_core::model::arrangement::PropLanguages;
+    let mut object = Object::Text(Default::default());
+    let german = PropLanguages::One("de".into());
+    visit(&mut object, &On::default(), &mut take_from(&[Attr::Languages(german.clone())]));
+    assert!(matches!(&object, Object::Text(t) if t.languages == german));
+}

@@ -4,6 +4,7 @@
 (no structure)	(yapı yok)
 (none)	(yok)
 (optional)	(isteğe bağlı)
+(several)	(çeşitli)
 --json needs a JSON object	--json bir JSON nesnesi gerektirir
 3D	3D
 3D model	3D model
@@ -766,7 +767,6 @@ Roof	Üst
 Room	Oda
 Room (location, e.g. +ROOM1); without: every room	Oda (konum, örn. +ROOM1); verilmezse: her oda
 Rooms	Odalar
-Rotation	Dönüş
 Round	Yuvarlak
 Route	Yönlendir
 Routing	Yönlendirme
@@ -1071,9 +1071,7 @@ yes	evet
 {} on page {}	{}, {} sayfasında
 {} parts	{} parça
 {} projects	{} proje
-{} symbols	{} sembol
 {} users	{} kullanıcı
-{} wires	{} tel
 {} × {} × {} mm	{} × {} × {} mm
 {}, together with the wire to {}	{}, {} yönündeki telle birlikte
 {}: {}	{}: {}

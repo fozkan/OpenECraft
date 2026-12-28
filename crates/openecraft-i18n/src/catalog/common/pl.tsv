@@ -4,6 +4,7 @@
 (no structure)	(brak struktury)
 (none)	(brak)
 (optional)	(opcjonalnie)
+(several)	(różne)
 --json needs a JSON object	--json wymaga obiektu JSON
 3D	3D
 3D model	Model 3D
@@ -770,7 +771,6 @@ Roof	Dach
 Room	Pomieszczenie
 Room (location, e.g. +ROOM1); without: every room	Pomieszczenie (lokalizacja, np. +ROOM1); bez: każde pomieszczenie
 Rooms	Pomieszczenia
-Rotation	Obrót
 Round	Okrągły
 Route	Prowadź
 Routing	Prowadzenie
@@ -1075,9 +1075,7 @@ yes	tak
 {} on page {}	{} na stronie {}
 {} parts	Artykuły: {}
 {} projects	Projekty: {}
-{} symbols	Symbole: {}
 {} users	Użytkownicy: {}
-{} wires	Przewody: {}
 {} × {} × {} mm	{} × {} × {} mm
 {}, together with the wire to {}	{}, razem z przewodem do {}
 {}: {}	{}: {}

@@ -2233,6 +2233,9 @@ fn shapes_are_updated_by_typed_steps() {
     prj = step(&pl, &prj, "add_shape", json!({ "page": pg, "kind": "polygon", "points": [[20, 200], [60, 200], [40, 240]] }), true, &[page]);
     let poly = prj.pages[0].graphics().shapes()[2].id;
     prj = step(&pl, &prj, "update_shape", json!({ "page": pg, "id": poly, "points": [[20, 200], [60, 200], [60, 240], [20, 240]], "fill": true }), true, &[page]);
+    prj = step(&pl, &prj, "update_shape", json!({ "page": pg, "id": poly, "fill_color": "#0000FF", "outline": false }), true, &[page]);
+    let filled = prj.pages.iter().find(|pg| pg.id == page).unwrap().graphics_ready().unwrap().shapes().iter().find(|s| json!(s.id) == json!(poly)).unwrap();
+    assert_eq!((filled.fill, filled.fill_color, filled.no_stroke), (true, Some([0, 0, 255]), true));
     let s = &prj.pages[0].graphics().shapes()[2];
     assert_eq!((s.pts.len(), s.fill), (4, true));
     // A shape of no size (read from an old or imported file) still takes a new pen.

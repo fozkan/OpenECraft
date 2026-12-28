@@ -3695,12 +3695,18 @@ pub struct Shape {
     /// Line width in mm; 0 = the normal symbol line.
     #[serde(skip_serializing_if = "is_zero")]
     pub width: f32,
-    /// Line (and fill) colour; none = the normal line colour.
+    /// Colour of the line, and of the fill without one of its own; none = the normal line colour.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub color: Option<[u8; 3]>,
     /// Closed shapes are filled.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub fill: bool,
+    /// The colour of the fill; none: that of the line.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fill_color: Option<[u8; 3]>,
+    /// Only the fill is drawn. A shape without a fill keeps its outline.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub no_stroke: bool,
     #[serde(skip_serializing_if = "String::is_empty")]
     pub layer: String,
     /// Fields this version does not know, kept as they were read ([`extra::Extra`]).

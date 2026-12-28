@@ -3702,7 +3702,9 @@ impl Editor {
     /// selected symbol, drags on empty space select by window. On a page that is not
     /// `editable` only the selection changes.
     fn select_mouse(&mut self, ui: &egui::Ui, resp: &egui::Response, prj: &mut CopyOnWrite<'_>, idx: &Index, page_i: usize, rect: Rect, world: Option<P>, editable: bool, out: &mut CanvasOutput) {
-        let (mods, shift) = ui.input(|i| (i.modifiers, self.gestures.held(Role::AddToSelection, i.modifiers)));
+        let mods = ui.input(|i| i.modifiers);
+        // The key that opens links adds to the selection too where there is no link.
+        let shift = [Role::AddToSelection, Role::OpenLink].into_iter().any(|role| self.gestures.held(role, mods));
         self.rotate_while_dragging(ui, prj, page_i, world, editable);
         if resp.drag_started_by(PointerButton::Primary) {
             let origin = ui.input(|i| i.pointer.press_origin()).unwrap_or(rect.center());
@@ -3908,7 +3910,7 @@ impl Editor {
         ui.ctx().set_cursor_icon(icon);
     }
 
-    /// A click of the select tool at `q`: selects the item there (Shift toggles it).
+    /// A click of the select tool at `q`: selects the item there (Shift or Ctrl toggles it).
     fn select_at(&mut self, prj: &Project, page_i: usize, q: P, shift: bool) -> Option<u64> {
         let hit = self.hit_for_action(prj, page_i, q);
         match hit {

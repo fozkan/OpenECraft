@@ -170,7 +170,9 @@ fn several_objects_are_edited_without_the_window() {
     let out = click(&ctx, super::super::arrange_ui::align_title(openecraft_core::arrange::Align::ALL[0]), egui::Modifiers::NONE, &mut |ui| pane(&mut kit, ui));
     assert!(out.messages.is_empty(), "{:?}", out.messages);
     assert_eq!(kit.session.history.rev, rev + 1);
-    // A button of the wires is a step of its own too.
+    // A button of the wires is a step of its own too; it is there when only wires are shown.
+    click(&ctx, "All (3)", egui::Modifiers::NONE, &mut |ui| pane(&mut kit, ui));
+    click(&ctx, "Wire (1)", egui::Modifiers::NONE, &mut |ui| pane(&mut kit, ui));
     let out = click(&ctx, "Remove from cable", egui::Modifiers::NONE, &mut |ui| pane(&mut kit, ui));
     assert!(out.messages.is_empty());
     assert!(kit.session.prj.pages[pi].wires.iter().find(|w| w.id == cabled).unwrap().cable.is_empty());

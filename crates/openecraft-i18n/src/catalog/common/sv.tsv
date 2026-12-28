@@ -4,6 +4,7 @@
 (no structure)	(ingen struktur)
 (none)	(ingen)
 (optional)	(valfritt)
+(several)	(flera)
 --json needs a JSON object	--json kräver ett JSON-objekt
 3D	3D
 3D model	3D-modell
@@ -766,7 +767,6 @@ Roof	Tak
 Room	Rum
 Room (location, e.g. +ROOM1); without: every room	Rum (plats, t.ex. +ROOM1); utan: alla rum
 Rooms	Rum
-Rotation	Vridning
 Round	Rund
 Route	Dra runt
 Routing	Dragning
@@ -1071,9 +1071,7 @@ yes	ja
 {} on page {}	{} på sida {}
 {} parts	{} artiklar
 {} projects	{} projekt
-{} symbols	{} symboler
 {} users	{} användare
-{} wires	{} ledningar
 {} × {} × {} mm	{} × {} × {} mm
 {}, together with the wire to {}	{}, tillsammans med ledaren till {}
 {}: {}	{}: {}

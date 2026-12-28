@@ -3516,3 +3516,39 @@ fn a_report_page_keeps_its_group_and_its_table_with_display_languages() {
         assert_eq!(drawn(&prj), live);
     });
 }
+
+#[test]
+fn dashed_circles_ellipses_and_arcs_keep_their_gaps() {
+    let shape = |kind| Shape { kind, a: p(0.0, 0.0), b: p(10.0, 6.0), sweep: 270.0, ..Default::default() };
+    for kind in [ShapeKind::Circle, ShapeKind::Ellipse, ShapeKind::Arc] {
+        for (name, longest) in [("dashed", 1.5), ("dash_dot", 6.0)] {
+            let mut s = shape(kind);
+            graphics::set_shape_line_type(&mut s, name, &[]);
+            let mut draw = Rec::default();
+            draw_shape(&mut draw, &s, Ink::Line);
+            // Strokes across the short steps of the curve, not a pattern that starts anew at each step and closes its gaps.
+            assert!(draw.lines.is_empty(), "{kind:?} {name}");
+            let (strokes, (pts, closed)) = (stroke_lengths(&draw), graphics::outline(&s));
+            let around = pts.windows(2).map(|w| w[0].dist(w[1])).sum::<f32>() + if closed { pts[0].dist(pts[pts.len() - 1]) } else { 0.0 };
+            assert!(strokes.len() > 3 && strokes.iter().all(|l| *l < longest + 0.01), "{kind:?} {name} {strokes:?}");
+            assert!(strokes.iter().sum::<f32>() < around * 0.8, "{kind:?} {name}");
+        }
+    }
+}
+
+#[test]
+fn a_shape_of_a_page_is_filled_in_its_own_colour_with_or_without_its_outline() {
+    let (red, blue) = ([255, 0, 0], [0, 0, 255]);
+    let drawn = |s: &Shape, ink| {
+        let mut d = Painted::default();
+        draw_shape(&mut d, s, ink);
+        d.0
+    };
+    let own = Shape { kind: ShapeKind::Polygon, pts: vec![p(0.0, 0.0), p(8.0, 0.0), p(8.0, 8.0)], fill: true, fill_color: Some(blue), width: 0.5, ..Default::default() };
+    let outline = ("outline", 0.5, Ink::Color(red));
+    assert_eq!(drawn(&own, Ink::Color(red)), [("fill", 0.0, Ink::Color(blue)), outline]);
+    assert_eq!(drawn(&Shape { fill_color: None, ..own.clone() }, Ink::Color(red)), [("fill", 0.0, Ink::Color(red)), outline]);
+    assert!(drawn(&own, Ink::Selected).iter().all(|x| x.2 == Ink::Selected), "a highlight takes both");
+    assert_eq!(drawn(&Shape { no_stroke: true, ..own.clone() }, Ink::Color(red)), [("fill", 0.0, Ink::Color(blue))]);
+    assert_eq!(drawn(&Shape { no_stroke: true, fill: false, ..own }, Ink::Color(red)), [outline], "without a fill the outline stays");
+}

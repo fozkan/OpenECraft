@@ -1,0 +1,2 @@
+- **Fill colour of graphics:** a closed shape on a page takes a colour for its fill beside the one of its line, and a filled one can do without its outline, as in the symbol editor (commands `add_shape` and `update_shape`: `fill_color`, `outline`).
+- **Dashed circles, ellipses and arcs:** the line types Dashed and Dash-dot show their gaps on curves; before, the pattern started anew at every short step and the line looked solid.

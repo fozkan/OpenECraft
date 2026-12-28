@@ -543,6 +543,7 @@ within the limit	inom gränsen
 {} electrical symbols of the category {}, drawn by OpenECraft, the free open source electrical CAE: {}	{} elektriska symboler i kategorin {}, ritade av OpenECraft, det fria el-CAE-programmet med öppen källkod: {}
 {} pages	{} sidor
 {} projects that come with OpenECraft, from a lamp circuit to a whole building. Each has its sheets, its PDF and a link that opens it in the live demo.	{} projekt som följer med OpenECraft, från en lampkrets till en hel byggnad. Vart och ett har sina blad, sin PDF och en länk som öppnar det i livedemon.
+{} symbols	{} symboler
 {} symbols of the category {} with their drawings, identifying letters and connection points. They come with OpenECraft, free to use in your schematics.	{} symboler i kategorin {} med sina ritningar, bokstavskoder och anslutningspunkter. De följer med OpenECraft och är fria att använda i dina kretsscheman.
 {} – example project | OpenECraft	{} – exempelprojekt | OpenECraft
 {} – schematic symbols | OpenECraft	{} – schemasymboler | OpenECraft

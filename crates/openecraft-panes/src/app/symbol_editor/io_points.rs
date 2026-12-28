@@ -1,7 +1,7 @@
 //! The texts of the I/O points of a card in its symbol: address, description and location of the n-th one; and those of
 //! the entries of a list property, which are repeated the same way.
 
-use super::{attrs, SymbolEditor};
+use super::SymbolEditor;
 use openecraft_core::block_format::lists::MAX_ENTRIES;
 use openecraft_core::format_lang::{entry_text, split_entry, At};
 use openecraft_core::geom::{p, P};
@@ -142,7 +142,7 @@ pub fn card(ui: &mut egui::Ui, se: &mut SymbolEditor, u: &mut UserSymbol, group:
     ui_kit::card(ui, |ui| {
         ui_kit::card_header(ui, if list { tr("Entries of a list") } else { tr("I/O points") });
         let r = &mut se.io_repeat;
-        attrs::property_grid(ui, "io_repeat", |ui| {
+        crate::app::attrs::property_grid(ui, "io_repeat", |ui| {
             ui.label(if list { tr("Number of entries") } else { tr("Number of points") });
             ui.add(egui::DragValue::new(&mut r.points).range(2..=MAX).clamp_existing_to_range(false));
             ui.end_row();

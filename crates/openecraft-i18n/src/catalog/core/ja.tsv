@@ -1848,6 +1848,7 @@ Room {}: {} lx at the darkest point of the open area in emergency operation, {} 
 Rooms and luminaires for DIALux and Relux (IFC)	DIALux と Relux 用の部屋と照明器具 (IFC)
 Rooms and luminaires for DIALux and Relux (STF)	DIALux と Relux 用の部屋と照明器具 (STF)
 Rooms without a level	レベルのない部屋
+Rotation	回転
 Round punch	丸パンチ
 Route {}	配線ルート {}
 Route {} has no control point {}	ルート {} に経由点 {} はありません
@@ -2813,6 +2814,7 @@ yellow	黄
 {} unused device data records removed	未使用のデバイスデータレコード {} 件を削除しました
 {} was changed by another program since it was read: open it again and repeat the changes	{} は読み取り後に別のプログラムによって変更されました。もう一度開いて変更をやり直してください
 {} was not sent: the master library has another state of it now	{} は送信されませんでした: マスターライブラリには現在、別の状態があります
+{} wires	{} 本の電線
 {} wiring marks belong to wires that no longer exist	{} 個の配線マークが存在しなくなった電線に属しています
 {} without device tag on page {}	ページ {1} にデバイスタグのない {0}
 {} {} cannot be routed through its control point {}: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. It is laid without its control points; move the control point.	{} {} を経由点 {} を通して配線できません: すべてから厚さの半分の間隔を保ち、半径 {} mm で曲がる経路がありません。経由点なしで配線されます。経由点を移動してください。

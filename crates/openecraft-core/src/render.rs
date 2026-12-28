@@ -469,12 +469,20 @@ fn draw_shape_on_layer(d: &mut dyn Draw, s: &Shape, ink: Ink, look: graphics::Lo
         }
     }
     if s.fill && closed && ink != Ink::Ghost {
+        // A highlight takes the fill too.
+        let ink = match (s.fill_color, ink) {
+            (Some(c), Ink::Line | Ink::Color(_)) => Ink::Color(look.blend(c)),
+            _ => ink,
+        };
         if graphics::is_sector(s) {
             d.fan(pts[0], &pts[1..], ink);
         } else if !pieces.is_empty() {
             d.curve(&pieces, true, 0.0, ink, true);
         } else {
             d.poly(&pts, true, 0.0, ink, true);
+        }
+        if s.no_stroke {
+            return;
         }
     }
     let lt = look.shape_line_type(s);
@@ -484,10 +492,10 @@ fn draw_shape_on_layer(d: &mut dyn Draw, s: &Shape, ink: Ink, look: graphics::Lo
     let dotted = legacy && lt.name == "dash_dot";
     let dashed = legacy && lt.name == "dashed";
     let pattern = if legacy { None } else { lt.dashes(s.pattern_length, width) };
+    let curve = graphics::is_spline(s) || matches!(s.kind, ShapeKind::Circle | ShapeKind::Ellipse | ShapeKind::Arc);
     if let Some(pattern) = pattern {
         // Curves and outlines of the projection "continuous" run the pattern on across
         // their points; the corners of other outlines start it anew.
-        let curve = graphics::is_spline(s) || matches!(s.kind, ShapeKind::Circle | ShapeKind::Ellipse | ShapeKind::Arc);
         if curve || lt.projection == graphics::Projection::Continuous {
             patterned(d, &pts, closed, width, ink, pattern.period, &pattern.marks);
         } else {
@@ -496,7 +504,7 @@ fn draw_shape_on_layer(d: &mut dyn Draw, s: &Shape, ink: Ink, look: graphics::Lo
                 patterned(d, &[pts[i], pts[(i + 1) % pts.len()]], false, width, ink, pattern.period, &pattern.marks);
             }
         }
-    } else if (dashed || dotted) && graphics::is_spline(s) {
+    } else if (dashed || dotted) && curve {
         // The points of a curve lie close together: the pattern runs on along the whole
         // curve instead of starting again at each of them (also when it stops at a head).
         let marks: &[(f64, f64)] = if dotted { &[(0.0, 6.0), (7.2, 0.4)] } else { &[(0.0, 1.5)] };

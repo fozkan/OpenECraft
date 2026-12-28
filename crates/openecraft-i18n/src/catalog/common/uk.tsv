@@ -4,6 +4,7 @@
 (no structure)	(без структури)
 (none)	(немає)
 (optional)	(необов’язково)
+(several)	(різні)
 --json needs a JSON object	--json потребує об’єкта JSON
 3D	3D
 3D model	3D-модель
@@ -766,7 +767,6 @@ Roof	Дах
 Room	Приміщення
 Room (location, e.g. +ROOM1); without: every room	Приміщення (місце, напр. +ROOM1); без: кожне приміщення
 Rooms	Приміщення
-Rotation	Поворот
 Round	Круглий
 Route	Обхід
 Routing	Прокладання
@@ -1071,9 +1071,7 @@ yes	так
 {} on page {}	{} на сторінці {}
 {} parts	Виробів: {}
 {} projects	Проєктів: {}
-{} symbols	Символів: {}
 {} users	Користувачів: {}
-{} wires	Проводів: {}
 {} × {} × {} mm	{} × {} × {} мм
 {}, together with the wire to {}	{}, разом із проводом до {}
 {}: {}	{}: {}

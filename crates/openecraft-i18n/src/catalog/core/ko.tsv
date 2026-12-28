@@ -1832,6 +1832,7 @@ Room {}: {} lx at the darkest point of the open area in emergency operation, {} 
 Rooms and luminaires for DIALux and Relux (IFC)	DIALux 및 Relux용 방과 조명기구 (IFC)
 Rooms and luminaires for DIALux and Relux (STF)	DIALux 및 Relux용 방과 조명기구 (STF)
 Rooms without a level	레벨 없는 방
+Rotation	회전
 Round punch	원형 펀치
 Route {}	배선 경로 {}
 Route {} has no control point {}	경로 {}에 경유점 {}이(가) 없음
@@ -2794,6 +2795,7 @@ yellow	노랑
 {} unused device data records removed	사용하지 않는 장치 데이터 레코드 {}개를 제거했습니다
 {} was changed by another program since it was read: open it again and repeat the changes	{}은(는) 읽은 후 다른 프로그램에서 변경되었습니다. 다시 열고 변경을 반복하십시오
 {} was not sent: the master library has another state of it now	{}을(를) 보내지 않았습니다: 마스터 라이브러리에 이제 다른 상태가 있습니다
+{} wires	전선 {}개
 {} wiring marks belong to wires that no longer exist	배선 작업 표시 {}개가 더 이상 없는 전선에 속합니다
 {} without device tag on page {}	페이지 {1}에 장치 태그 없는 {0}
 {} {} cannot be routed through its control point {}: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. It is laid without its control points; move the control point.	{} {}을(를) 경유점 {}을(를) 지나 배선할 수 없음: 모든 것에서 두께의 절반 간격을 유지하며 반경 {} mm로 굽는 경로 없음. 경유점 없이 배선됩니다. 경유점을 이동하십시오.

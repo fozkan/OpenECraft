@@ -1,0 +1,7 @@
+- **Properties of several selected objects:** texts, graphics and connection symbols selected together on a page show the properties they all have, and a change goes to all of them in one undo step. A property with different values shows "(several)". So several T-junctions get their direction, routing and dot at once.
+- **Properties, one kind of a selection:** a list above the properties counts the selected objects by kind, on a page and in the symbol editor; choosing a kind shows and changes only its objects, the selection stays as it is.
+- **Line type of graphics:** chosen on a page from a list with a sample of each line, as in the symbol editor.
+- **Symbol editor, several elements:** a value that differs shows "(several)" instead of the one of the first element, and choosing that value now changes the other elements too.
+- **Coordinates and sizes of several objects:** the X and Y of start, end, centre or position, the length, width, height and radius and the angles of arcs are properties like the others, on a page and in the symbol editor; each is given to all selected objects alone.
+- **Ctrl + click on a page:** adds an object to the selection or takes it out, as Shift does and as in the symbol editor. On a text with a link or a cross reference it still follows the link.
+- **Colour and line width of graphics:** a page calls the value an object does not set itself "From the layer" instead of "Default", and the fill without a colour of its own "As the line".

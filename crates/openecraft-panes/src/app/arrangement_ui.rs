@@ -248,7 +248,8 @@ pub fn position_group(ui: &mut egui::Ui, i: usize, pp: &mut PlacedProp, cx: &Con
     });
 }
 
-pub fn languages(ui: &mut egui::Ui, id: impl std::hash::Hash + std::fmt::Debug, value: &mut PropLanguages, codes: &[String]) {
+/// The languages a text can be limited to, with their titles: `codes` are those of the project.
+pub fn language_options(codes: &[String]) -> Vec<(PropLanguages, String)> {
     use openecraft_core::translation::{DIALOG, DISPLAY};
     let mut options: Vec<(PropLanguages, String)> = vec![
         (PropLanguages::Source, tr("Project languages").to_string()),
@@ -259,6 +260,12 @@ pub fn languages(ui: &mut egui::Ui, id: impl std::hash::Hash + std::fmt::Debug, 
     options.extend(codes.iter().map(|c| (PropLanguages::One(c.clone()), c.clone())));
     options.push((PropLanguages::One(DIALOG.into()), tr("Language of the user interface").to_string()));
     options.extend(DISPLAY.iter().zip(1..).map(|(d, n)| (PropLanguages::One(d.to_string()), tr_fmt!("Display language {}", n))));
+    options
+}
+
+/// The choice of the languages of a text.
+pub fn languages(ui: &mut egui::Ui, id: impl std::hash::Hash + std::fmt::Debug, value: &mut PropLanguages, codes: &[String]) {
+    let options = language_options(codes);
     let shown = options.iter().find(|o| o.0 == *value).map_or_else(String::new, |o| o.1.clone());
     egui::ComboBox::from_id_salt(id).selected_text(shown).width(130.0).show_ui(ui, |ui| {
         for (v, name) in &options {
