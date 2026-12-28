@@ -112,7 +112,7 @@ la simulación los tratan como antes. Para todas las colocaciones a la vez, el e
 que usan las páginas: **Copiar en el proyecto y editar las N colocaciones** las dibuja todas con una sola copia, en un solo paso
 de deshacer (`copy_symbol_for_all`); las colocaciones en páginas liberadas, en páginas que tiene otro usuario y en páginas que retiene una sección de trabajo se quedan como
 están; el editor dice antes cuántas retiene una sección.
-**Desde dibujo o imagen…** importa un dibujo (DXF, DWG, SVG) o una imagen (PNG, JPEG): un diálogo pregunta por su
+**Importar… › Dibujo o imagen (DXF, DWG, SVG, PNG, JPEG)…** importa un dibujo (DXF, DWG, SVG) o una imagen (PNG, JPEG): un diálogo pregunta por su
 tamaño (escala, ancho o alto; las proporciones se conservan) y si se convierte en un símbolo nuevo, con el nombre del
 archivo, o se añade al abierto. Una imagen se convierte en una imagen, de 40 mm de ancho si no se cambia, un dibujo
 en sus líneas, formas y textos; la esquina superior
@@ -120,9 +120,8 @@ izquierda es el punto de inserción, y los puntos de conexión se colocan despu�
 El comando `create_symbol_from_image` hace lo mismo (salvo para DWG) con un tamaño propio y puntos de
 conexión con nombre (`pins` como `VIN:0,8;GND:40,8`, en mm desde la esquina superior
 izquierda, y hacia abajo, en la rejilla de 4 mm, cada uno con un nombre y un punto
-propios); su respuesta indica lo que aún le falta al símbolo. Las formas rellenas de un
-dibujo solo siguen rellenas si son negras o casi negras; las más claras se convierten en
-contornos. Un archivo de imagen puede ocupar hasta 4 MiB.
+propios); su respuesta indica lo que aún le falta al símbolo. Las formas de un
+dibujo conservan sus colores, anchos y tipos de línea. Un archivo de imagen puede ocupar hasta 4 MiB.
 **DXF:** *Exportar… › El símbolo seleccionado como dibujo DXF* escribe el símbolo entero
 para otros programas CAD: líneas, contornos, círculos, rellenos y textos con sus colores y anchos
 de línea, un texto dinámico y cada fila de un bloque de atributos como un texto del tipo `<LABEL>`,
@@ -136,6 +135,15 @@ programa CAD: están en la capa bloqueada `OEC_GRID` y nunca se vuelven a leer.
 dibujo de cualquier otro programa como gráfico de un símbolo nuevo; si el símbolo abierto
 tiene objetos, el editor pregunta si se añade a él. Un dibujo puede tener hasta 5 MB y
 50.000 objetos.
+**SVG:** *Exportar… › El símbolo seleccionado como dibujo SVG* escribe el símbolo para programas de dibujo
+y páginas web, con sus imágenes en el archivo. *Importar… › Dibujo o imagen (DXF, DWG, SVG, PNG, JPEG)…* vuelve a leer ese dibujo como símbolo
+entero, con sus puntos de conexión y ajustes, también si otro programa lo ha cambiado. Los textos junto a un punto de
+conexión son su designación y sus campos; al cambiarlos cambia el punto de conexión: `DESIGNATION_SIDE` (`auto`,
+`left`, `right`, `above`, `below`), `CONTACT_DIRECTION` (`all` o algunos de `up right down left`), `INTERNAL` (`yes`,
+`no`), `FLUID_PORT` (`none`, `supply`, `pressure`, `working`, `exhaust`, `return`, `pilot`, `suction`, `leakage`,
+`measuring`, `passage`) y `WHEN` (su condición). Un grupo copiado es un punto de conexión nuevo.
+Inkscape muestra las capas *Graphics*, *Bridges* y *Connection points*; una línea en *Bridges* de un punto de conexión
+a otro es un puente. Con *Puntos de la cuadrícula* la exportación añade la cuadrícula en una capa bloqueada, que no se importa.
 Un elemento seleccionado muestra **tiradores** como las formas de una página: las
 esquinas y los puntos medios de los bordes de los rectángulos, las esquinas de las
 imágenes (se conserva la relación de aspecto), los extremos y vértices de líneas y
@@ -217,6 +225,8 @@ de propiedad para una propiedad y botones para moverla o eliminarla; **Añadir p
 añade una propiedad como parte nueva, y **Añadir** ofrece textos, funciones,
 condiciones, un **Texto separador** (en un join) y variables. Los errores y los pasos
 estimados se muestran con cada cambio; un guardado es un solo paso de deshacer.
+De otros dibujos, los degradados llegan
+como contornos; la transparencia, los filtros y las máscaras no se leen.
 
 Un formato también puede definir una **lista**, por ejemplo los puntos de E/S de una tarjeta o los puntos de conexión de
 un aparato: empieza por `each point in connection_points`, y cada línea siguiente es una parte de una entrada

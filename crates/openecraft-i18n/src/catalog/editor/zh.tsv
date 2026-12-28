@@ -927,6 +927,7 @@ Draw wires in their colour (also in PDF and SVG); saved with the project	按导�
 Drawing (DXF, DWG)	图纸 (DXF, DWG)
 Drawing area {} x {} mm, column width {} mm	绘图区域 {} x {} mm，列宽 {} mm
 Drawing as new page	图纸作为新页
+Drawing or image (DXF, DWG, SVG, PNG, JPEG)…	图纸或图像 (DXF, DWG, SVG, PNG, JPEG)…
 Drawings and images (DXF, DWG, SVG, PNG, JPEG)	图纸和图像（DXF、DWG、SVG、PNG、JPEG）
 Drawn as a connection dot; the routing stays	绘制为连接点；走向保持不变
 Drawn form	绘制的表格
@@ -1156,7 +1157,6 @@ Freeze route	冻结布线
 From / to	从 / 到
 From a region that contains it	来自包含它的区域
 From a template file…	来自模板文件…
-From drawing or image…	从图纸或图像…
 From row to row; 0: free of shade in winter	行与行之间；0：冬季无遮挡
 From the arrow	由符号方向决定
 From the function definition	来自功能定义
@@ -3279,7 +3279,7 @@ Timing diagram (SVG)	时序图 (SVG)
 Title	标题
 Title block by page type	按页类型的标题栏
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	使用此图框且未选择标题栏的页的标题栏，例如 A4 纵向用较小的标题栏
-Title blocks and report schemes (JSON, DXF, DWG)	标题栏和报表方案 (JSON, DXF, DWG)
+Title blocks and report schemes (JSON, DXF, DWG, SVG)	标题栏和报表方案 (JSON, DXF, DWG, SVG)
 Title blocks, plot frames and page templates	标题栏、图框和页模板
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	零件服务器上所有项目共享的标题栏、报表方案和图框（零件 › 零件服务器）
 Title or standard, e.g. VDE 0100-600	标题或标准，例如 VDE 0100-600

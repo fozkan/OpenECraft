@@ -250,6 +250,8 @@ pub enum Action {
     Export,
     /// The title block shown as a drawing: DWG, else DXF.
     ExportDrawing { dwg: bool },
+    /// The title block shown as an SVG drawing.
+    ExportSvg,
     /// Load the company's form library of the parts server.
     LoadCompany,
     /// Store the project's own forms as the company's form library.
@@ -1271,6 +1273,10 @@ fn title_block_tab(session: &mut Session, fu: &mut FormsUi, env: &FormsEnv, ui: 
                 }
                 if ui.button(tr("The selected title block as DWG drawing")).clicked() {
                     out.action = Some(Action::ExportDrawing { dwg: true });
+                    ui.close();
+                }
+                if ui.button(tr("The selected title block as SVG drawing")).clicked() {
+                    out.action = Some(Action::ExportSvg);
                     ui.close();
                 }
             });

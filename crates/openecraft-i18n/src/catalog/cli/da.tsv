@@ -199,7 +199,6 @@ Opens the project file of another program, e.g. of Elektroplanung (.epr), as a n
 Order: Number, Manufacturer, Description, Price or Modified	Rækkefølge: Number, Manufacturer, Description, Price eller Modified
 Output file	Outputfil
 Output file (JSON)	Outputfil (JSON)
-Output file: .dwg for a DWG drawing, else DXF	Outputfil: .dwg for en DWG-tegning, ellers DXF
 Outputs report pages as fixed pages into another project file; pages output from this project before are replaced	Udskriver rapportsider som faste sider til en anden projektfil; sider, der tidligere er udskrevet fra dette projekt, erstattes
 PDF file with comments	PDF-fil med kommentarer
 Page after which the copies are inserted (default: at the end)	Side, som kopierne indsættes efter (standard: til sidst)
@@ -336,7 +335,6 @@ Who creates the project (Created by)	Hvem der opretter projektet (Oprettet af)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Beregner værdierne i en projektskabelon for de angivne parametre (mærkestrøm, indstillingsområder, artikler) uden at starte et projekt
 Workspace file (JSON, exported by the editor)	Fil med arbejdsområder (JSON, eksporteret af editoren)
 Workspace file to take the workspaces of	Fil med arbejdsområder, hvis arbejdsområder overtages
-Writes a title block as a DXF or DWG drawing to change in a CAD program; title_block_from_file reads it back	Skriver et tegningshoved som DXF- eller DWG-tegning til ændring i et CAD-program; title_block_from_file læser den tilbage
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Skriver intet: viser de filer, der ikke er i kanonisk form, og fejler, hvis der er nogen
 Writes the check scheme of the project (checks switched off, message levels) to a file	Skriver projektets kontrolskema (kontroller, der er slået fra, meddelelsesniveauer) til en fil
 Writes the embedded file of a document page	Skriver den integrerede fil fra en dokumentside

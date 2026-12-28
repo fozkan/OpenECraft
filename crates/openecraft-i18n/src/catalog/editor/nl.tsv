@@ -954,6 +954,7 @@ Draw wires in their colour (also in PDF and SVG); saved with the project	Draden 
 Drawing (DXF, DWG)	Tekening (DXF, DWG)
 Drawing area {} x {} mm, column width {} mm	Tekengebied {} x {} mm, kolombreedte {} mm
 Drawing as new page	Tekening als nieuwe pagina
+Drawing or image (DXF, DWG, SVG, PNG, JPEG)…	Tekening of afbeelding (DXF, DWG, SVG, PNG, JPEG)…
 Drawings and images (DXF, DWG, SVG, PNG, JPEG)	Tekeningen en afbeeldingen (DXF, DWG, SVG, PNG, JPEG)
 Drawn as a connection dot; the routing stays	Getekend als verbindingspunt; de routering blijft
 Drawn form	Getekend formulier
@@ -1191,7 +1192,6 @@ Freeze route	Route bevriezen
 From / to	Van / naar
 From a region that contains it	Van een gebied dat het bevat
 From a template file…	Uit een sjabloonbestand…
-From drawing or image…	Uit tekening of afbeelding…
 From row to row; 0: free of shade in winter	Van rij tot rij; 0: schaduwvrij in de winter
 From the 3D routing	Uit de 3D-routering
 From the arrow	Volgens de pijl
@@ -3394,7 +3394,7 @@ Timing diagram (SVG)	Tijddiagram (SVG)
 Title	Titel
 Title block by page type	Titelblok per paginatype
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	Titelblok van de pagina's met dit kader die er geen kiezen, bijv. een smaller voor A4 staand
-Title blocks and report schemes (JSON, DXF, DWG)	Titelblokken en rapportschema's (JSON, DXF, DWG)
+Title blocks and report schemes (JSON, DXF, DWG, SVG)	Titelblokken en rapportschema's (JSON, DXF, DWG, SVG)
 Title blocks, plot frames and page templates	Titelblokken, plotkaders en paginasjablonen
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Titelblokken, rapportschema's en plotkaders die alle projecten op de onderdelenserver delen (Onderdelen › Onderdelenserver)
 Title or standard, e.g. VDE 0100-600	Titel of norm, bijv. VDE 0100-600

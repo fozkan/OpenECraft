@@ -108,7 +108,7 @@ die Simulation sie wie zuvor behandeln. Für alle Platzierungen auf einmal liste
 die die Seiten verwenden: **In das Projekt kopieren und alle N Platzierungen bearbeiten** zeichnet jede von ihnen mit einer
 Kopie, ein Rückgängig-Schritt (`copy_symbol_for_all`); Platzierungen auf freigegebenen Seiten, auf Seiten, die ein anderer
 Benutzer hält, und auf Seiten, die ein Arbeitsabschnitt behält, bleiben, wie sie sind; der Editor nennt vorher, wie viele ein Abschnitt behält.
-**Aus Zeichnung oder Bild…** importiert eine Zeichnung (DXF, DWG, SVG) oder ein Bild (PNG, JPEG): ein Dialog
+**Importieren… › Zeichnung oder Bild (DXF, DWG, SVG, PNG, JPEG)…** importiert eine Zeichnung (DXF, DWG, SVG) oder ein Bild (PNG, JPEG): ein Dialog
 fragt nach der Größe (Maßstab, Breite oder Höhe; die Proportionen bleiben) und ob daraus ein neues, nach der Datei
 benanntes Symbol wird oder ob sie an das geöffnete angehängt wird. Ein Bild wird zu einem Bild von 40 mm Breite,
 wenn nichts anderes gewählt ist, eine Zeichnung zu ihren Linien, Formen und Texten; die linke obere
@@ -116,8 +116,8 @@ Ecke ist der Einfügepunkt, die Anschlusspunkte werden danach darauf gesetzt. De
 `create_symbol_from_image` tut dasselbe (nicht für DWG) mit einer eigenen Größe und benannten
 Anschlusspunkten (`pins` als `VIN:0,8;GND:40,8`, in mm von der linken oberen Ecke, y nach
 unten, im 4-mm-Raster, jeder mit eigenem Namen und eigenem Punkt); er antwortet mit dem,
-was dem Symbol noch fehlt. Gefüllte Formen einer Zeichnung bleiben nur gefüllt, wenn sie
-schwarz oder fast schwarz sind; hellere werden zu Umrissen. Eine Bilddatei darf bis zu
+was dem Symbol noch fehlt. Die Formen einer Zeichnung behalten
+ihre Farben, Linienbreiten und Linienarten. Eine Bilddatei darf bis zu
 4 MiB groß sein.
 **DXF:** *Exportieren… › Das ausgewählte Symbol als DXF-Zeichnung* schreibt das ganze
 Symbol für andere CAD-Programme: Linien, Umrisse, Kreise, Füllungen und Texte mit ihren Farben und
@@ -132,6 +132,16 @@ liest eine solche Zeichnung zurück, auch nach Änderungen in einem CAD-Programm
 Zeichnung jedes anderen Programms als Grafik eines neuen Symbols; enthält das geöffnete
 Symbol Objekte, fragt der Editor, ob die Zeichnung daran angehängt wird. Eine Zeichnung
 darf bis zu 5 MB und 50.000 Objekte haben.
+**SVG:** *Exportieren… › Das ausgewählte Symbol als SVG-Zeichnung* schreibt das Symbol für Zeichenprogramme
+und Webseiten, seine Bilder in der Datei. *Importieren… › Zeichnung oder Bild (DXF, DWG, SVG, PNG, JPEG)…* liest eine solche Zeichnung als ganzes
+Symbol zurück, mit Anschlusspunkten und Einstellungen, auch wenn ein anderes Programm sie geändert hat. Die Texte
+neben einem Anschlusspunkt sind seine Bezeichnung und seine Felder; wer sie ändert, ändert den Anschlusspunkt:
+`DESIGNATION_SIDE` (`auto`, `left`, `right`, `above`, `below`), `CONTACT_DIRECTION` (`all` oder einige von
+`up right down left`), `INTERNAL` (`yes`, `no`), `FLUID_PORT` (`none`, `supply`, `pressure`, `working`, `exhaust`,
+`return`, `pilot`, `suction`, `leakage`, `measuring`, `passage`) und `WHEN` (seine Bedingung). Eine kopierte Gruppe
+ist ein neuer Anschlusspunkt. Inkscape zeigt die Ebenen *Graphics*, *Bridges* und *Connection points*; eine Linie auf
+*Bridges* von einem Anschlusspunkt zu einem anderen ist eine Brücke. Mit *Rasterpunkte* kommt das
+Raster als gesperrte Ebene dazu, die nicht importiert wird.
 Ein ausgewähltes Element zeigt **Griffe** wie die Formen einer Seite: die Ecken und
 Kantenmitten von Rechtecken, die Ecken von Bildern (das Seitenverhältnis bleibt), die
 Enden und Eckpunkte von Linien und Polylinien, Enden und Mitte eines Bogens, vier Punkte eines Kreises für seinen
@@ -214,6 +224,8 @@ eine Eigenschaftsauswahl für eine Eigenschaft und Knöpfe zum Verschieben und L
 **Eigenschaft hinzufügen** fügt eine Eigenschaft als neuen Teil an, und **Hinzufügen** bietet
 Texte, Funktionen, Bedingungen, einen **Trenntext** (in einem Join) und Variablen. Fehler und
 die geschätzten Schritte erscheinen bei jeder Änderung; ein Speichern ist ein Rückgängig-Schritt.
+Aus anderen Zeichnungen
+kommen Verläufe als Umrisse; Transparenz, Filter und Masken werden nicht gelesen.
 
 Ein Format kann auch eine **Liste** definieren, etwa die E/A-Punkte einer Karte oder die Anschlusspunkte eines
 Betriebsmittels: Es beginnt mit `each point in connection_points`, und jede weitere Zeile ist ein Teil eines Eintrags

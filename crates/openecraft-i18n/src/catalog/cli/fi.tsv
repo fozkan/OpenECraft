@@ -180,7 +180,7 @@ Macro library file (JSON, exported by the editor)	Makrokirjastotiedosto (JSON, e
 Macro library file (JSON; created if missing)	Makrokirjastotiedosto (JSON; luodaan, jos puuttuu)
 Macro {} holds a whole page	Makro {} sisältää koko sivun
 Macro {} holds items of a page	Makro {} sisältää sivun kohteita
-Makes a title block of the project from a DXF or DWG file (as title_block_from_dxf, which takes the content of a DXF file)	Luo projektille nimiön DXF- tai DWG-tiedostosta (kuten title_block_from_dxf, joka ottaa DXF-tiedoston sisällön)
+Makes a title block of the project from a DXF or DWG file, or an SVG file title_block_to_file wrote (as title_block_from_dxf, which takes the content of a DXF or SVG file)	Luo projektille nimiön DXF- tai DWG-tiedostosta tai title_block_to_file-komennon kirjoittamasta SVG-tiedostosta (kuten title_block_from_dxf, joka ottaa DXF- tai SVG-tiedoston sisällön)
 Manifest of the project folder (.oecproj; default: the open project)	Projektikansion manifesti (.oecproj; oletus: avoin projekti)
 Manufacturer (wildcards); default * (everything)	Valmistaja (yleismerkit); oletus * (kaikki)
 Manufacturer whose parts a manufacturer user maintains	Valmistaja, jonka osia valmistajakäyttäjä ylläpitää
@@ -240,7 +240,7 @@ Opens the project file of another program, e.g. of Elektroplanung (.epr), as a n
 Order: Number, Manufacturer, Description, Price or Modified	Järjestys: Number, Manufacturer, Description, Price tai Modified
 Output file	Tulostiedosto
 Output file (JSON)	Tulostetiedosto (JSON)
-Output file: .dwg for a DWG drawing, else DXF	Tulostiedosto: .dwg DWG-piirustukselle, muuten DXF
+Output file: .dwg for a DWG drawing, .svg for an SVG drawing (pictures inside, no guides), else DXF	Tulostiedosto: .dwg DWG-piirustukselle, .svg SVG-piirustukselle (kuvat mukana, ei apuviivoja), muuten DXF
 Outputs report pages as fixed pages into another project file; pages output from this project before are replaced	Tulostaa raporttisivut kiinteinä sivuina toiseen projektitiedostoon; tästä projektista aiemmin tulostetut sivut korvataan
 PDF file with comments	PDF-tiedosto kommentteineen
 Page after which the copies are inserted (default: at the end)	Sivu, jonka jälkeen kopiot lisätään (oletus: loppuun)
@@ -430,7 +430,7 @@ Workspace file (JSON, exported by the editor)	Työtilatiedosto (JSON, editorin v
 Workspace file to take the workspaces of	Työtilatiedosto, jonka työtilat otetaan
 Write no project: the changes of the steps are dropped and listed for each object	Älä kirjoita projektia: vaiheiden muutokset hylätään ja luetellaan objekteittain
 Writes a JSON Schema (draft 2020-12) for each kind of file of a project folder or split project into a folder, <kind>.schema.json: the frame of the file with the records learnt from the demo and every example project, the property values with the built-in definitions. The agent skill set holds them in skill/schemas/. With project instead of path, the schemas of that project with its own property definitions too, in its .cache/schemas/, and a .vscode/settings.json that gives each file its schema if the folder has none	Kirjoittaa JSON-skeeman (draft 2020-12) jokaiselle projektikansion tai jaetun projektin tiedostotyypille kansioon muodossa <kind>.schema.json: tiedostokehyksen demo- ja esimerkkiprojekteista opituilla tietueilla sekä ominaisuusarvot sisäänrakennetuilla määrityksillä. Agentin taitopaketti säilyttää ne polussa skill/schemas/. Käyttämällä parametria project polun path sijaan kirjoitetaan kyseisen projektin skeemat myös sen omilla ominaisuusmäärityksillä kansioon .cache/schemas/ sekä tiedosto .vscode/settings.json, joka liittää kullekin tiedostolle sen skeeman, jos kansiossa ei vielä ole asetustiedostoa
-Writes a title block as a DXF or DWG drawing to change in a CAD program; title_block_from_file reads it back	Kirjoittaa nimiön DXF- tai DWG-piirustuksena muokattavaksi CAD-ohjelmassa; title_block_from_file lukee sen takaisin
+Writes a title block as a DXF, DWG or SVG drawing to change in another program; title_block_from_file reads it back	Kirjoittaa nimiön DXF-, DWG- tai SVG-piirustuksena muokattavaksi toisessa ohjelmassa; title_block_from_file lukee sen takaisin
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Ei kirjoita mitään: luettelee tiedostot, jotka eivät ole kanonisessa muodossa, ja epäonnistuu, jos niitä on
 Writes the check scheme of the project (checks switched off, message levels) to a file	Kirjoittaa projektin tarkistusskeeman (käytöstä poistetut tarkistukset, ilmoitustasot) tiedostoon
 Writes the embedded file of a document page	Kirjoittaa dokumenttisivun upotetun tiedoston

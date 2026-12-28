@@ -199,7 +199,6 @@ Opens the project file of another program, e.g. of Elektroplanung (.epr), as a n
 Order: Number, Manufacturer, Description, Price or Modified	Ordem: Number, Manufacturer, Description, Price ou Modified
 Output file	Arquivo de saída
 Output file (JSON)	Arquivo de saída (JSON)
-Output file: .dwg for a DWG drawing, else DXF	Arquivo de saída: .dwg para um desenho DWG, senão DXF
 Outputs report pages as fixed pages into another project file; pages output from this project before are replaced	Emite páginas de relatório como páginas fixas para outro arquivo de projeto; as páginas emitidas anteriormente a partir deste projeto são substituídas
 PDF file with comments	Arquivo PDF com comentários
 Page after which the copies are inserted (default: at the end)	Página após a qual as cópias são inseridas (padrão: no final)
@@ -336,7 +335,6 @@ Who creates the project (Created by)	Quem cria o projeto (Criado por)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Calcula os valores de um modelo de projeto para os parâmetros informados (corrente nominal, faixas de ajuste, peças) sem iniciar um projeto
 Workspace file (JSON, exported by the editor)	Arquivo de espaços de trabalho (JSON, exportado pelo editor)
 Workspace file to take the workspaces of	Arquivo de espaços de trabalho cujos espaços de trabalho são usados
-Writes a title block as a DXF or DWG drawing to change in a CAD program; title_block_from_file reads it back	Grava um selo como desenho DXF ou DWG para alterar em um programa CAD; title_block_from_file o lê de volta
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Não grava nada: lista os arquivos que não estão na forma canônica e falha se houver algum
 Writes the check scheme of the project (checks switched off, message levels) to a file	Grava o esquema de verificação do projeto (verificações desativadas, níveis de mensagem) em um arquivo
 Writes the embedded file of a document page	Grava o arquivo incorporado de uma página de documento

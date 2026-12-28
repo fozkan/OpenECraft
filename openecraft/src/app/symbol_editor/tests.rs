@@ -595,8 +595,12 @@ fn the_pane_runs_its_clicks_without_the_app_and_gives_back_the_rest() {
     let (before, rev) = (project(&session), session.history.rev);
     let out = click(&ctx, tr("Place in schematic"), |ui| symbol_editor_pane(&mut session, &mut se, &mut Default::default(), &[], ui));
     assert_eq!(out.place, Some(key.clone()));
-    let out = click(&ctx, tr("Import…"), |ui| symbol_editor_pane(&mut session, &mut se, &mut Default::default(), &[], ui));
-    assert_eq!(out.open, Some(Purpose::Symbols));
+    for (entry, purpose) in [(tr("Symbol library file…"), Purpose::Symbols), (tr("Drawing or image (DXF, DWG, SVG, PNG, JPEG)…"), Purpose::SymbolImage)] {
+        let out = click(&ctx, tr("Import…"), |ui| symbol_editor_pane(&mut session, &mut se, &mut Default::default(), &[], ui));
+        assert_eq!(out.open, None, "a menu");
+        let out = click(&ctx, entry, |ui| symbol_editor_pane(&mut session, &mut se, &mut Default::default(), &[], ui));
+        assert_eq!(out.open, Some(purpose));
+    }
     assert_eq!((project(&session), session.history.rev), (before, rev), "the window places and imports");
     one_step(&mut session, "remove_user_symbol", |s| click(&ctx, tr("Delete"), |ui| symbol_editor_pane(s, &mut se, &mut Default::default(), &[], ui)));
     assert!(session.prj.symbols.iter().all(|u| u.key != key));

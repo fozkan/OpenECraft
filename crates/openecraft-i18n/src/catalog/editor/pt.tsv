@@ -954,6 +954,7 @@ Draw wires in their colour (also in PDF and SVG); saved with the project	Desenha
 Drawing (DXF, DWG)	Desenho (DXF, DWG)
 Drawing area {} x {} mm, column width {} mm	Área de desenho {} x {} mm, largura da coluna {} mm
 Drawing as new page	Desenho como nova página
+Drawing or image (DXF, DWG, SVG, PNG, JPEG)…	Desenho ou imagem (DXF, DWG, SVG, PNG, JPEG)…
 Drawings and images (DXF, DWG, SVG, PNG, JPEG)	Desenhos e imagens (DXF, DWG, SVG, PNG, JPEG)
 Drawn as a connection dot; the routing stays	Desenhada como ponto de conexão; o encaminhamento permanece
 Drawn form	Formulário desenhado
@@ -1191,7 +1192,6 @@ Freeze route	Congelar rota
 From / to	De / para
 From a region that contains it	De uma região que o contém
 From a template file…	A partir de um arquivo de modelo…
-From drawing or image…	De desenho ou imagem…
 From row to row; 0: free of shade in winter	De fileira a fileira; 0: sem sombra no inverno
 From the 3D routing	Do roteamento 3D
 From the arrow	Pela seta
@@ -3394,7 +3394,7 @@ Timing diagram (SVG)	Diagrama de tempo (SVG)
 Title	Título
 Title block by page type	Selo por tipo de página
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	Selo das páginas com esta moldura que não escolhem nenhum, p. ex. um mais estreito para A4 retrato
-Title blocks and report schemes (JSON, DXF, DWG)	Legendas e esquemas de relatório (JSON, DXF, DWG)
+Title blocks and report schemes (JSON, DXF, DWG, SVG)	Legendas e esquemas de relatório (JSON, DXF, DWG, SVG)
 Title blocks, plot frames and page templates	Selos, molduras de plotagem e modelos de página
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Selos, esquemas de relatório e molduras compartilhados por todos os projetos no servidor de peças (Peças › Servidor de peças)
 Title or standard, e.g. VDE 0100-600	Título ou norma, p. ex. VDE 0100-600

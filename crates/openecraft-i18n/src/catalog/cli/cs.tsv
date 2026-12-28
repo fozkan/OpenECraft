@@ -199,7 +199,6 @@ Opens the project file of another program, e.g. of Elektroplanung (.epr), as a n
 Order: Number, Manufacturer, Description, Price or Modified	Pořadí: Number, Manufacturer, Description, Price nebo Modified
 Output file	Výstupní soubor
 Output file (JSON)	Výstupní soubor (JSON)
-Output file: .dwg for a DWG drawing, else DXF	Výstupní soubor: .dwg pro výkres DWG, jinak DXF
 Outputs report pages as fixed pages into another project file; pages output from this project before are replaced	Vydá stránky výkazů jako pevné stránky do jiného souboru projektu; stránky dříve vydané z tohoto projektu se nahradí
 PDF file with comments	Soubor PDF s komentáři
 Page after which the copies are inserted (default: at the end)	Stránka, za kterou se kopie vloží (výchozí: na konec)
@@ -336,7 +335,6 @@ Who creates the project (Created by)	Kdo projekt vytváří (Vytvořil)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Vypočítá hodnoty šablony projektu pro zadané parametry (jmenovitý proud, rozsahy nastavení, artikly), aniž by založil projekt
 Workspace file (JSON, exported by the editor)	Soubor pracovních prostorů (JSON, exportovaný editorem)
 Workspace file to take the workspaces of	Soubor pracovních prostorů, jehož pracovní prostory se převezmou
-Writes a title block as a DXF or DWG drawing to change in a CAD program; title_block_from_file reads it back	Zapíše rohové razítko jako výkres DXF nebo DWG k úpravě v programu CAD; title_block_from_file jej načte zpět
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Nic nezapisuje: vypíše soubory, které nejsou v kanonickém tvaru, a selže, pokud nějaké jsou
 Writes the check scheme of the project (checks switched off, message levels) to a file	Zapíše schéma kontroly projektu (vypnuté kontroly, úrovně hlášení) do souboru
 Writes the embedded file of a document page	Zapíše vložený soubor stránky dokumentu

@@ -3,6 +3,7 @@ use super::App;
 use openecraft_core::dxf::Guides;
 use openecraft_core::forms::{self, FormLibrary};
 use openecraft_core::model::Project;
+use openecraft_core::title_block_svg;
 use crate::io::Purpose;
 pub(crate) use openecraft_panes::app::forms_ui::*;
 
@@ -40,6 +41,11 @@ impl App {
             Some(Action::PublishCompany) | None => {}
             // The pane asks for the pictures and guides first (`FormsOut::export_drawing`).
             Some(Action::ExportDrawing { dwg }) => self.forms_ui.export_ask = Some(dwg),
+            Some(Action::ExportSvg) => {
+                let form = forms::find(&self.session.prj, &self.forms_ui.form).into_owned();
+                let name = format!("{}.svg", openecraft_panes::app::symbol_editor::drawing_stem(&form.name));
+                self.export(ctx, name, (tr("SVG drawing"), "svg"), title_block_svg::title_block_svg(&form.name, &form.items));
+            }
             Some(Action::Import) => self.io.open(ctx, Purpose::Forms),
             Some(Action::Export) => {
                 let lib = FormLibrary::of(&self.session.prj);
@@ -70,11 +76,15 @@ impl App {
         });
     }
 
-    /// Imports the DXF or DWG drawing `bytes` of the file `file`, an export changed in a CAD program, as a new title block
+    /// Imports the DXF, DWG or SVG drawing `bytes` of the file `file`, an export changed in a CAD program, as a new title block
     /// and shows it.
     pub(super) fn import_title_block_drawing(&mut self, ctx: &egui::Context, file: &str, bytes: &[u8]) {
         use openecraft_dwg::dwg;
         use openecraft_dxf::dxf_import::title_block;
+        if file.to_lowercase().ends_with(".svg") {
+            let read = title_block_svg::title_block_items(&String::from_utf8_lossy(bytes));
+            return self.take_drawn_title_block(ctx, file, read.map(|tb| (tb.items, tb.skipped)));
+        }
         let text = if dwg::is_dwg(bytes) { dwg::to_dxf(bytes) } else { Ok(dwg::dxf_text(bytes).into_owned()) };
         let beside = |picture: &str| openecraft_ui::io::read_beside(file, picture, openecraft_core::symbol_image::MAX_BYTES);
         let read = text.and_then(|text| {
@@ -83,11 +93,17 @@ impl App {
             }
             title_block::read_beside(&text, None, &Default::default(), None, 1.0, &beside)
         });
+        self.take_drawn_title_block(ctx, file, read.map(|tb| (tb.items, tb.skipped)));
+    }
+
+    /// Adds the title block read from the drawing `file` (its elements and what was left out), or asks whether it replaces
+    /// the one shown.
+    fn take_drawn_title_block(&mut self, ctx: &egui::Context, file: &str, read: Result<(Vec<forms::FormItem>, Vec<String>), String>) {
         match read {
-            Ok(tb) => {
+            Ok((items, skipped)) => {
                 let short = crate::io::short_name(file);
                 let name = short.rsplit_once('.').map_or(short.as_ref(), |(stem, _)| stem).trim().to_string();
-                let drawn = DrawnTitleBlock { name, items: tb.items, skipped: tb.skipped };
+                let drawn = DrawnTitleBlock { name, items, skipped };
                 // The built-in ones cannot be replaced.
                 if is_own_title_block(&self.session.prj, &self.forms_ui.form) {
                     self.forms_ui.import_ask = Some(drawn);

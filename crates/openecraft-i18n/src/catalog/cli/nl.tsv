@@ -199,7 +199,6 @@ Opens the project file of another program, e.g. of Elektroplanung (.epr), as a n
 Order: Number, Manufacturer, Description, Price or Modified	Volgorde: Number, Manufacturer, Description, Price of Modified
 Output file	Uitvoerbestand
 Output file (JSON)	Uitvoerbestand (JSON)
-Output file: .dwg for a DWG drawing, else DXF	Uitvoerbestand: .dwg voor een DWG-tekening, anders DXF
 Outputs report pages as fixed pages into another project file; pages output from this project before are replaced	Voert rapportpagina's als vaste pagina's uit naar een ander projectbestand; pagina's die eerder vanuit dit project zijn uitgevoerd, worden vervangen
 PDF file with comments	PDF-bestand met opmerkingen
 Page after which the copies are inserted (default: at the end)	Pagina waarna de kopieën worden ingevoegd (standaard: aan het einde)
@@ -336,7 +335,6 @@ Who creates the project (Created by)	Wie het project maakt (Gemaakt door)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Berekent de waarden van een projectsjabloon voor de opgegeven parameters (nominale stroom, instelbereiken, artikelen) zonder een project te starten
 Workspace file (JSON, exported by the editor)	Werkruimtebestand (JSON, geëxporteerd door de editor)
 Workspace file to take the workspaces of	Werkruimtebestand waarvan de werkruimten worden overgenomen
-Writes a title block as a DXF or DWG drawing to change in a CAD program; title_block_from_file reads it back	Schrijft een titelblok als DXF- of DWG-tekening om in een CAD-programma te wijzigen; title_block_from_file leest het terug
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Schrijft niets: somt de bestanden op die niet in de canonieke vorm zijn en mislukt als er zijn
 Writes the check scheme of the project (checks switched off, message levels) to a file	Schrijft het controleschema van het project (uitgeschakelde controles, meldingsniveaus) naar een bestand
 Writes the embedded file of a document page	Schrijft het ingesloten bestand van een documentpagina

@@ -187,9 +187,6 @@ fn svg_view_is_the_drawing_not_its_page() {
     // White with an outline is an outline; another fill stays one without a stroke.
     let fills = parse_svg(r##"<svg viewBox="0 0 10 10"><rect width="10" height="10" fill="#fff" stroke="black"/><g stroke="none" fill="red"><circle cx="5" cy="5" r="2"/></g></svg>"##).unwrap();
     assert_eq!(fills.prims, [Prim2d::Rect { min: [0.0, 0.0], max: [10.0, 10.0], fill: false }, Prim2d::Circle { c: [5.0, 5.0], r: 2.0, fill: true }]);
-    // Fills not kept are outlines, also without a stroke.
-    let outlined = parse_svg_with(r##"<svg viewBox="0 0 10 10"><rect width="10" height="10" fill="#eee" stroke="none"/><circle cx="5" cy="5" r="2" fill="black"/></svg>"##, |f| f == "black").unwrap();
-    assert_eq!(outlined.prims, [Prim2d::Rect { min: [0.0, 0.0], max: [10.0, 10.0], fill: false }, Prim2d::Circle { c: [5.0, 5.0], r: 2.0, fill: true }]);
     // Nothing visible is no drawing.
     assert!(parse_svg(r#"<svg viewBox="0 0 10 10"><rect width="10" height="10" fill="none" stroke="none"/></svg>"#).is_err());
 }
@@ -205,6 +202,40 @@ fn svg_curves_are_drawn_with_short_lines() {
     let quadratic = &path_polylines("M 0 0 Q 5 10 10 0 T 20 0 L 30 0")[0].0;
     assert_eq!(quadratic.len(), 2 + 2 * CURVE_STEPS);
     assert!(close_2d(quadratic[CURVE_STEPS / 2], [5.0, 5.0]) && close_2d(quadratic[CURVE_STEPS + CURVE_STEPS / 2], [15.0, -5.0]), "{quadratic:?}");
+}
+
+#[test]
+fn svg_arcs_rounded_corners_and_lengths_are_read() {
+    // A half circle over 10 / 0, its flags without a separator; then on from the start of the closed ring.
+    let arc = path_polylines("M0 0a10 10 0 0120 0zL0 5");
+    assert!(close_2d(arc[0].0[6], [10.0, -10.0]) && close_2d(*arc[0].0.last().unwrap(), [20.0, 0.0]) && arc[0].1, "{arc:?}");
+    assert_eq!(arc[1].0, [[0.0, 0.0], [0.0, 5.0]]);
+    let svg = read_svg(r#"<svg viewBox="0 0 200 100" font-size="10"><rect x="10%" y="10%" width="25.4mm" height="2em" rx="4"/></svg>"#).unwrap();
+    let SvgShape::Prim(Prim2d::Polyline { pts, closed: true, .. }) = &svg.elements[0].shape else { panic!("{:?}", svg.elements) };
+    assert!(pts.len() == 28 && close_2d(pts[0], [112.0, 10.0]) && close_2d(pts[6], [116.0, 14.0]) && close_2d(pts[14], [24.0, 30.0]), "{pts:?}");
+}
+
+#[test]
+fn svg_copies_styles_and_hidden_elements_are_read() {
+    let svg = read_svg(
+        r##"<svg viewBox="0 0 100 100"><style>/* a */ .a, #none { fill: red } rect.a { fill: blue; stroke: CurrentColor }</style>
+        <defs><g id="g"><rect class="a" width="5" height="5"/><use href="#g"/></g><symbol id="s" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5"/></symbol></defs>
+        <g color="green"><use xlink:href="#g" x="20" y="30"/></g>
+        <use href="#s" width="20" height="20"/>
+        <g display="none"><g/><line x2="9"/></g><path visibility="hidden" d="M0 0h9"/>
+        <text x="1" y="2" font-size="4">One<tspan x="1" dy="5" fill="red">Two <tspan>x</tspan></tspan></text></svg>"##,
+    )
+    .unwrap();
+    let [rect, circle, one, two] = &svg.elements[..] else { panic!("{:?}", svg.elements) };
+    assert_eq!(rect.shape, SvgShape::Prim(Prim2d::Rect { min: [20.0, 30.0], max: [25.0, 35.0], fill: true }));
+    assert_eq!((rect.fill.as_deref(), rect.stroke.as_deref()), (Some("blue"), Some("green")));
+    assert_eq!(circle.shape, SvgShape::Prim(Prim2d::Circle { c: [10.0, 10.0], r: 10.0, fill: true }));
+    assert_eq!(one.shape, SvgShape::Prim(Prim2d::Text { pos: [1.0, 2.0], text: "One".into(), size: 4.0 }));
+    assert_eq!(two.shape, SvgShape::Prim(Prim2d::Text { pos: [1.0, 7.0], text: "Two x".into(), size: 4.0 }));
+    assert_eq!(two.fill.as_deref(), Some("red"));
+    // Copies of copies do not fill the memory.
+    let many: String = (0..40).map(|i| format!("<g id=\"g{}\">{}</g>", i + 1, format!("<use href=\"#g{i}\"/>").repeat(10))).collect();
+    read_svg(&format!("<svg><g id=\"g0\"><line x2=\"1\"/></g>{many}</svg>")).unwrap();
 }
 
 #[test]

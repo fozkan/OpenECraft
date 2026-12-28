@@ -1264,6 +1264,7 @@ Draw with the graphics card	Piirrä näytönohjaimella
 Drawing (DXF, DWG)	Piirustus (DXF, DWG)
 Drawing area {} x {} mm, column width {} mm	Piirustusalue {} x {} mm, sarakkeen leveys {} mm
 Drawing as new page	Piirustus uutena sivuna
+Drawing or image (DXF, DWG, SVG, PNG, JPEG)…	Piirustus tai kuva (DXF, DWG, SVG, PNG, JPEG)…
 Drawings and images (DXF, DWG, SVG, PNG, JPEG)	Piirustukset ja kuvat (DXF, DWG, SVG, PNG, JPEG)
 Drawn as a connection dot; the routing stays	Piirretään liitospisteenä; reititys säilyy
 Drawn form	Piirretty lomake
@@ -1574,7 +1575,6 @@ Freeze the value of the format as a value of its own	Kiinnitä muodon arvo omaks
 From / to	Mistä / mihin
 From a region that contains it	Sen sisältävältä alueelta
 From a template file…	Mallitiedostosta…
-From drawing or image…	Piirustuksesta tai kuvasta…
 From page	Sivulta
 From row to row; 0: free of shade in winter	Rivistä riviin; 0: varjoton talvella
 From the 3D routing	3D-reitityksestä
@@ -4355,7 +4355,7 @@ Title bar	Otsikkopalkki
 Title block by page type	Nimiö sivutyypin mukaan
 Title block height (mm)	Nimiön korkeus (mm)
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	Tämän kehyksen sivujen nimiö, kun ne eivät valitse omaa, esim. kapeampi A4-pystylle
-Title blocks and report schemes (JSON, DXF, DWG)	Otsikkotaulut ja raporttikaaviot (JSON, DXF, DWG)
+Title blocks and report schemes (JSON, DXF, DWG, SVG)	Otsikkotaulut ja raporttikaaviot (JSON, DXF, DWG, SVG)
 Title blocks, plot frames and page templates	Nimiöt, piirustuskehykset ja sivumallit
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Kaikkien projektien jakamat nimiöt, raporttimallit ja piirustuskehykset osapalvelimella (Osat › Osapalvelin)
 Title or standard, e.g. VDE 0100-600	Otsikko tai standardi, esim. VDE 0100-600

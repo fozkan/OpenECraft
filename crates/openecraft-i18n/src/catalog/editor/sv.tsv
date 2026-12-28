@@ -954,6 +954,7 @@ Draw wires in their colour (also in PDF and SVG); saved with the project	Rita le
 Drawing (DXF, DWG)	Ritning (DXF, DWG)
 Drawing area {} x {} mm, column width {} mm	Ritområde {} x {} mm, kolumnbredd {} mm
 Drawing as new page	Ritning som ny sida
+Drawing or image (DXF, DWG, SVG, PNG, JPEG)…	Ritning eller bild (DXF, DWG, SVG, PNG, JPEG)…
 Drawings and images (DXF, DWG, SVG, PNG, JPEG)	Ritningar och bilder (DXF, DWG, SVG, PNG, JPEG)
 Drawn as a connection dot; the routing stays	Ritas som en förbindelsepunkt; dragningen behålls
 Drawn form	Ritat formulär
@@ -1191,7 +1192,6 @@ Freeze route	Frys dragning
 From / to	Från / till
 From a region that contains it	Från ett område som innehåller det
 From a template file…	Från en mallfil…
-From drawing or image…	Från ritning eller bild…
 From row to row; 0: free of shade in winter	Från rad till rad; 0: skuggfritt på vintern
 From the 3D routing	Från 3D-dragningen
 From the arrow	Enligt pilen
@@ -3394,7 +3394,7 @@ Timing diagram (SVG)	Tidsdiagram (SVG)
 Title	Rubrik
 Title block by page type	Namnruta per sidtyp
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	Namnruta för sidor med denna ram som inte väljer någon, t.ex. en smalare för A4 stående
-Title blocks and report schemes (JSON, DXF, DWG)	Ritningshuvuden och rapportscheman (JSON, DXF, DWG)
+Title blocks and report schemes (JSON, DXF, DWG, SVG)	Ritningshuvuden och rapportscheman (JSON, DXF, DWG, SVG)
 Title blocks, plot frames and page templates	Namnrutor, ritningsramar och sidmallar
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Namnrutor, rapportscheman och ritningsramar som alla projekt delar på artikelservern (Artiklar › Artikelserver)
 Title or standard, e.g. VDE 0100-600	Titel eller standard, t.ex. VDE 0100-600

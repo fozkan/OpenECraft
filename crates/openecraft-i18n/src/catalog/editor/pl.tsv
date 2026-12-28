@@ -954,6 +954,7 @@ Draw wires in their colour (also in PDF and SVG); saved with the project	Rysuj p
 Drawing (DXF, DWG)	Rysunek (DXF, DWG)
 Drawing area {} x {} mm, column width {} mm	Obszar rysunku {} x {} mm, szerokość kolumny {} mm
 Drawing as new page	Rysunek jako nowa strona
+Drawing or image (DXF, DWG, SVG, PNG, JPEG)…	Rysunek lub obraz (DXF, DWG, SVG, PNG, JPEG)…
 Drawings and images (DXF, DWG, SVG, PNG, JPEG)	Rysunki i obrazy (DXF, DWG, SVG, PNG, JPEG)
 Drawn as a connection dot; the routing stays	Rysowany jako punkt połączenia; prowadzenie pozostaje
 Drawn form	Formularz rysowany
@@ -1191,7 +1192,6 @@ Freeze route	Zamroź trasę
 From / to	Od / do
 From a region that contains it	Z obszaru, który go zawiera
 From a template file…	Z pliku szablonu…
-From drawing or image…	Z rysunku lub obrazu…
 From row to row; 0: free of shade in winter	Od rzędu do rzędu; 0: bez zacienienia zimą
 From the 3D routing	Z trasowania 3D
 From the arrow	Według strzałki
@@ -3396,7 +3396,7 @@ Title	Tytuł
 Title block by page type	Tabliczka według typu strony
 Title block height (mm)	Wysokość tabliczki (mm)
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	Tabliczka stron z tą ramką, które żadnej nie wybierają, np. węższa dla A4 pionowo
-Title blocks and report schemes (JSON, DXF, DWG)	Tabliczki rysunkowe i schematy raportów (JSON, DXF, DWG)
+Title blocks and report schemes (JSON, DXF, DWG, SVG)	Tabliczki rysunkowe i schematy raportów (JSON, DXF, DWG, SVG)
 Title blocks, plot frames and page templates	Tabliczki rysunkowe, ramki rysunku i szablony stron
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Tabliczki, schematy raportów i ramki wspólne dla wszystkich projektów na serwerze części (Części › Serwer części)
 Title or standard, e.g. VDE 0100-600	Tytuł lub norma, np. VDE 0100-600

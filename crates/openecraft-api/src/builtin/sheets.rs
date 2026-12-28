@@ -138,7 +138,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Makes a title block of the project from a DXF drawing: the lines and texts of a block (or of the drawing) inside a rectangle, attributes as placeholders, layers not plotted left out; a rectangle lower than the title block area sits at its bottom, a higher one needs the height as title_height of the plot frames (set_frame)"),
         params: &[
             param("name", Kind::Str, tr_const!("Name of the title block (one of the project's own is replaced)")),
-            param("content", Kind::Str, tr_const!("The DXF drawing: the content of a .dxf file")).no_file(),
+            param("content", Kind::Str, tr_const!("The DXF drawing: the content of a .dxf file, or of an .svg file title_block_to_file wrote")).no_file(),
             optional("block", Kind::Str, tr_const!("Block of the drawing that holds the title block (default: the drawing itself)")),
             optional("map", Kind::Str, tr_const!("Attribute tags or texts with their placeholders: TAG={placeholder};… (attributes without one are left out)")),
             optional("area", Kind::Str, tr_const!("Rectangle of the title block in drawing units: x1,y1,x2,y2 (default: the extents of what is read)")),
@@ -544,9 +544,17 @@ pub fn title_block_from_dxf(prj: &mut Project, a: &Args) -> Result<Value, String
 
 /// [`title_block_from_dxf`] with the pictures next to the drawing ([`title_block::read_beside`]).
 pub fn title_block_from_dxf_beside(prj: &mut Project, a: &Args, beside: &dyn Fn(&str) -> Option<Vec<u8>>) -> Result<Value, String> {
+    let content = a.req("content");
+    if content.trim_start_matches('\u{feff}').trim_start().starts_with('<') {
+        let tb = openecraft_core::title_block_svg::title_block_items(content)?;
+        let args = json!({ "name": a.req("name"), "items": { "items": tb.items } });
+        let mut v = set_title_block_in(prj, &Args(args.as_object().expect("an object")))?;
+        v["not_imported"] = json!(tb.skipped);
+        return Ok(v);
+    }
     let area = a.str("area").filter(|x| !x.trim().is_empty()).map(title_block::area).transpose()?;
     let block = a.str("block").filter(|b| !b.trim().is_empty());
-    let tb = title_block::read_beside(a.req("content"), block, &title_block::mapping(a.str("map").unwrap_or_default()), area, a.num("scale").unwrap_or(1.0), beside)?;
+    let tb = title_block::read_beside(content, block, &title_block::mapping(a.str("map").unwrap_or_default()), area, a.num("scale").unwrap_or(1.0), beside)?;
     let args = json!({ "name": a.req("name"), "items": { "items": tb.items } });
     let mut v = set_title_block_in(prj, &Args(args.as_object().expect("an object")))?;
     v["width"] = json!(tb.width);

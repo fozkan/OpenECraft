@@ -2322,6 +2322,7 @@ The file is damaged or not a project of Elektroplanung	Dosya bozuk veya bir Elek
 The file is empty	Dosya boş
 The file is named after client {}, which has no file {}	Dosya, {1} dosyası olmayan {0} istemcisinin adını taşıyor
 The file is no weather file (EPW): its first line does not start with LOCATION	Dosya bir hava durumu dosyası (EPW) değil: ilk satırı LOCATION ile başlamıyor
+The file is not an SVG drawing	Dosya bir SVG çizimi değil
 The file {} is outside the folder that may be used	{} dosyası izin verilen klasörün dışında
 The first column must be Key	İlk sütun Key olmalıdır
 The first value of a variable has to be a constant	Bir değişkenin başlangıç değeri sabit olmalıdır
@@ -2470,6 +2471,7 @@ Thermistor (PTC)	Termistör (PTC)
 Thermistor NTC	Termistör NTC
 Thermistor PTC	Termistör PTC
 Thermometer / pyrometer	Termometre / pirometre
+This SVG drawing is no exported title block. Export one as SVG first, change it in a drawing program and import that file.	Bu SVG çizimi dışa aktarılmış bir antet değil. Önce bir anteti SVG olarak dışa aktarın, bir çizim programında değiştirin ve o dosyayı içe aktarın.
 This computer has no ID in the project	Bu bilgisayarın projede kimliği yok
 This computer is registered in the client table of neither side	Bu bilgisayar iki tarafın da istemci tablosunda kayıtlı değil
 This computer keeps no record of its working copies	Bu bilgisayar çalışma kopyalarının kaydını tutmuyor

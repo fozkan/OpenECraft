@@ -199,7 +199,6 @@ Opens the project file of another program, e.g. of Elektroplanung (.epr), as a n
 Order: Number, Manufacturer, Description, Price or Modified	Ordning: Number, Manufacturer, Description, Price eller Modified
 Output file	Utdatafil
 Output file (JSON)	Utdatafil (JSON)
-Output file: .dwg for a DWG drawing, else DXF	Utdatafil: .dwg för en DWG-ritning, annars DXF
 Outputs report pages as fixed pages into another project file; pages output from this project before are replaced	Matar ut rapportsidor som fasta sidor till en annan projektfil; sidor som tidigare matats ut från det här projektet ersätts
 PDF file with comments	PDF-fil med kommentarer
 Page after which the copies are inserted (default: at the end)	Sida som kopiorna infogas efter (standard: i slutet)
@@ -336,7 +335,6 @@ Who creates the project (Created by)	Vem som skapar projektet (Skapad av)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Beräknar värdena i en projektmall för de angivna parametrarna (märkström, inställningsområden, artiklar) utan att starta ett projekt
 Workspace file (JSON, exported by the editor)	Fil med arbetsytor (JSON, exporterad av redigeraren)
 Workspace file to take the workspaces of	Fil med arbetsytor vars arbetsytor tas över
-Writes a title block as a DXF or DWG drawing to change in a CAD program; title_block_from_file reads it back	Skriver en namnruta som DXF- eller DWG-ritning att ändra i ett CAD-program; title_block_from_file läser tillbaka den
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Skriver ingenting: listar filerna som inte är i kanonisk form och misslyckas om det finns några
 Writes the check scheme of the project (checks switched off, message levels) to a file	Skriver projektets kontrollschema (avstängda kontroller, meddelandenivåer) till en fil
 Writes the embedded file of a document page	Skriver den inbäddade filen för en dokumentsida

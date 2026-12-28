@@ -954,6 +954,7 @@ Draw wires in their colour (also in PDF and SVG); saved with the project	Desenar
 Drawing (DXF, DWG)	Desen (DXF, DWG)
 Drawing area {} x {} mm, column width {} mm	Zonă de desen {} x {} mm, lățime coloană {} mm
 Drawing as new page	Desen ca pagină nouă
+Drawing or image (DXF, DWG, SVG, PNG, JPEG)…	Desen sau imagine (DXF, DWG, SVG, PNG, JPEG)…
 Drawings and images (DXF, DWG, SVG, PNG, JPEG)	Desene și imagini (DXF, DWG, SVG, PNG, JPEG)
 Drawn as a connection dot; the routing stays	Desenată ca punct de conexiune; traseul rămâne
 Drawn form	Formular desenat
@@ -1191,7 +1192,6 @@ Freeze route	Fixare traseu
 From / to	De la / la
 From a region that contains it	Dintr-o regiune care îl conține
 From a template file…	Dintr-un fișier șablon…
-From drawing or image…	Din desen sau imagine…
 From row to row; 0: free of shade in winter	De la rând la rând; 0: fără umbrire iarna
 From the 3D routing	Din traseul 3D
 From the arrow	După săgeată
@@ -3393,7 +3393,7 @@ Timing diagram (SVG)	Diagramă de timp (SVG)
 Title	Titlu
 Title block by page type	Cartuș după tipul paginii
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	Cartușul paginilor cu acest chenar care nu aleg unul, de ex. unul mai îngust pentru A4 portret
-Title blocks and report schemes (JSON, DXF, DWG)	Indicatoare și scheme de rapoarte (JSON, DXF, DWG)
+Title blocks and report schemes (JSON, DXF, DWG, SVG)	Indicatoare și scheme de rapoarte (JSON, DXF, DWG, SVG)
 Title blocks, plot frames and page templates	Cartușe, chenare și șabloane de pagină
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Cartușe, scheme de rapoarte și chenare partajate de toate proiectele pe serverul de piese (Piese › Server de piese)
 Title or standard, e.g. VDE 0100-600	Titlu sau standard, de ex. VDE 0100-600

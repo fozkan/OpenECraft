@@ -377,6 +377,68 @@ pub fn parse_mesh(name: &str, bytes: &[u8]) -> Result<Mesh3d, String> {
 
 // ---------------------------------------------------------------------- SVG
 
+/// A text of an XML file with its entities read.
+fn unescaped(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    let mut rest = s;
+    while let Some(at) = rest.find('&') {
+        out.push_str(&rest[..at]);
+        rest = &rest[at..];
+        let known = rest.find(';').and_then(|end| {
+            let name = &rest[1..end];
+            let c = match name {
+                "lt" => '<',
+                "gt" => '>',
+                "amp" => '&',
+                "quot" => '"',
+                "apos" => '\'',
+                _ => {
+                    let code = name.strip_prefix('#')?;
+                    char::from_u32(code.strip_prefix(['x', 'X']).map_or_else(|| code.parse().ok(), |hex| u32::from_str_radix(hex, 16).ok())?)?
+                }
+            };
+            Some((c, end + 1))
+        });
+        let (c, len) = known.unwrap_or(('&', 1));
+        out.push(c);
+        rest = &rest[len..];
+    }
+    out + rest
+}
+
+/// Where the tag at the start of `s` ends (its `>`); one in a quoted attribute is no end.
+fn tag_end(s: &str) -> Option<usize> {
+    let mut quote = None;
+    for (i, b) in s.bytes().enumerate() {
+        match (quote, b) {
+            (Some(q), b) if q == b => quote = None,
+            (None, b'"' | b'\'') => quote = Some(b),
+            (None, b'>') => return Some(i),
+            _ => {}
+        }
+    }
+    None
+}
+
+/// What follows the end of the element `name` whose content starts `s`.
+fn after_element<'a>(s: &'a str, name: &str) -> &'a str {
+    let (mut rest, mut depth) = (s, 1);
+    while let Some(lt) = rest.find('<') {
+        let Some(gt) = tag_end(&rest[lt..]) else { return "" };
+        let tag = &rest[lt + 1..lt + gt];
+        rest = &rest[lt + gt + 1..];
+        match tag.split_whitespace().next() {
+            Some(end) if end.strip_prefix('/') == Some(name) => depth -= 1,
+            Some(start) if start == name && !tag.ends_with('/') => depth += 1,
+            _ => {}
+        }
+        if depth == 0 {
+            return rest;
+        }
+    }
+    ""
+}
+
 /// Attributes of an SVG element.
 fn attributes(tag: &str) -> HashMap<String, String> {
     let mut map = HashMap::new();
@@ -405,7 +467,7 @@ fn attributes(tag: &str) -> HashMap<String, String> {
             while i < chars.len() && chars[i] != q {
                 i += 1;
             }
-            map.insert(name, chars[vs..i].iter().collect());
+            map.insert(name, unescaped(&chars[vs..i].iter().collect::<String>()));
             i += 1;
         } else if !name.is_empty() {
             map.insert(name, String::new());
@@ -462,7 +524,70 @@ fn length_mm(s: &str) -> Option<(f32, bool)> {
 /// Lines a Bézier curve of a path is drawn with.
 const CURVE_STEPS: usize = 8;
 
-/// Path data → polylines (Bézier curves as short lines, arcs as their chord).
+/// The numbers of an arc command; its flags may stand without a separator (`a1 1 0 01.5.5`).
+fn arc_numbers(s: &str) -> Vec<f32> {
+    let mut out = Vec::new();
+    let mut rest = s;
+    loop {
+        rest = rest.trim_start_matches(|c: char| c.is_whitespace() || c == ',');
+        if matches!(out.len() % 7, 3 | 4) && rest.starts_with(['0', '1']) {
+            out.push(if rest.starts_with('1') { 1.0 } else { 0.0 });
+            rest = &rest[1..];
+            continue;
+        }
+        let (mut dot, mut exponent, mut before) = (false, false, ' ');
+        let end = rest.find(|c: char| {
+            let goes_on = match c {
+                '0'..='9' => true,
+                '.' => !std::mem::replace(&mut dot, true) && !exponent,
+                'e' | 'E' => !std::mem::replace(&mut exponent, true),
+                '-' | '+' => matches!(before, ' ' | 'e' | 'E'),
+                _ => false,
+            };
+            before = c;
+            !goes_on
+        });
+        let (number, after) = rest.split_at(end.unwrap_or(rest.len()));
+        let Ok(v) = number.parse() else { return out };
+        out.push(v);
+        rest = after;
+    }
+}
+
+/// The points of an arc of a path behind its start `from`, by its `rx ry turn large sweep` and its end.
+fn arc_points(from: [f32; 2], arc: &[f32], end: [f32; 2]) -> Vec<[f32; 2]> {
+    let (mut rx, mut ry) = (arc[0].abs(), arc[1].abs());
+    if rx == 0.0 || ry == 0.0 || from == end {
+        return vec![end];
+    }
+    let (sin, cos) = arc[2].to_radians().sin_cos();
+    let (dx, dy) = ((from[0] - end[0]) / 2.0, (from[1] - end[1]) / 2.0);
+    let (x, y) = (cos * dx + sin * dy, cos * dy - sin * dx);
+    // Radii too small for the distance grow to it.
+    let grown = ((x / rx).powi(2) + (y / ry).powi(2)).sqrt().max(1.0);
+    rx *= grown;
+    ry *= grown;
+    let far = (rx * y).powi(2) + (ry * x).powi(2);
+    let side = if (arc[3] != 0.0) == (arc[4] != 0.0) { -1.0 } else { 1.0 };
+    let k = side * (((rx * ry).powi(2) - far) / far).max(0.0).sqrt();
+    let (cx, cy) = (k * rx * y / ry, -k * ry * x / rx);
+    let centre = [cos * cx - sin * cy + (from[0] + end[0]) / 2.0, sin * cx + cos * cy + (from[1] + end[1]) / 2.0];
+    let first = ((y - cy) / ry).atan2((x - cx) / rx);
+    let mut sweep = ((-y - cy) / ry).atan2((-x - cx) / rx) - first;
+    if arc[4] != 0.0 && sweep < 0.0 {
+        sweep += std::f32::consts::TAU;
+    } else if arc[4] == 0.0 && sweep > 0.0 {
+        sweep -= std::f32::consts::TAU;
+    }
+    let steps = (sweep.abs() / 15f32.to_radians()).ceil().max(1.0) as usize;
+    let point = |i: usize| {
+        let (s, c) = (first + sweep * i as f32 / steps as f32).sin_cos();
+        [centre[0] + cos * rx * c - sin * ry * s, centre[1] + sin * rx * c + cos * ry * s]
+    };
+    (1..steps).map(point).chain([end]).collect()
+}
+
+/// Path data → polylines (Bézier curves and arcs as short lines).
 fn path_polylines(d: &str) -> Vec<(Vec<[f32; 2]>, bool)> {
     let mut out = Vec::new();
     let mut cur: Vec<[f32; 2]> = Vec::new();
@@ -474,10 +599,11 @@ fn path_polylines(d: &str) -> Vec<(Vec<[f32; 2]>, bool)> {
     let mut cmds: Vec<(char, Vec<f32>)> = Vec::new();
     let mut buf = String::new();
     let mut cmd: Option<char> = None;
+    let values = |k: char, s: &str| if k.eq_ignore_ascii_case(&'A') { arc_numbers(s) } else { numbers(s) };
     for c in d.chars() {
         if c.is_ascii_alphabetic() && c != 'e' && c != 'E' {
             if let Some(k) = cmd {
-                cmds.push((k, numbers(&buf)));
+                cmds.push((k, values(k, &buf)));
             }
             cmd = Some(c);
             buf.clear();
@@ -486,7 +612,7 @@ fn path_polylines(d: &str) -> Vec<(Vec<[f32; 2]>, bool)> {
         }
     }
     if let Some(k) = cmd {
-        cmds.push((k, numbers(&buf)));
+        cmds.push((k, values(k, &buf)));
     }
     let finish = |cur: &mut Vec<[f32; 2]>, closed: bool, out: &mut Vec<(Vec<[f32; 2]>, bool)>| {
         if cur.len() >= 2 {
@@ -524,6 +650,10 @@ fn path_polylines(d: &str) -> Vec<(Vec<[f32; 2]>, bool)> {
                         break;
                     }
                     let (ox, oy) = if rel { (x, y) } else { (ox, oy) };
+                    // Behind a closed ring the line goes on from its start.
+                    if cur.is_empty() && upper != 'M' {
+                        cur.push([x, y]);
+                    }
                     if matches!(upper, 'C' | 'S' | 'Q' | 'T') {
                         let from = [x, y];
                         let point = |k: usize| [chunk[k] + ox, chunk[k + 1] + oy];
@@ -555,6 +685,12 @@ fn path_polylines(d: &str) -> Vec<(Vec<[f32; 2]>, bool)> {
                     match upper {
                         'H' => x = chunk[0] + ox,
                         'V' => y = chunk[0] + oy,
+                        'A' => {
+                            let end = [chunk[5] + ox, chunk[6] + oy];
+                            cur.extend(arc_points([x, y], chunk, end));
+                            [x, y] = end;
+                            continue;
+                        }
                         _ => {
                             x = chunk[step - 2] + ox;
                             y = chunk[step - 1] + oy;
@@ -570,6 +706,32 @@ fn path_polylines(d: &str) -> Vec<(Vec<[f32; 2]>, bool)> {
         }
     }
     finish(&mut cur, false, &mut out);
+    out
+}
+
+/// For every line of a filled path the rings its fill leaves out (their indices), none for such a ring itself: it is
+/// part of the outline around it. A fill closes every line. `even_odd`: the fill rule, otherwise a ring is left out when it runs the other way round.
+fn ring_holes(lines: &[(Vec<[f32; 2]>, bool)], even_odd: bool) -> Vec<Option<Vec<usize>>> {
+    let area = |pts: &[[f32; 2]]| pts.iter().zip(pts.iter().cycle().skip(1)).map(|(a, b)| a[0] * b[1] - b[0] * a[1]).sum::<f32>();
+    let areas: Vec<f32> = lines.iter().map(|(pts, _)| area(pts)).collect();
+    let inside = |q: [f32; 2], pts: &[[f32; 2]]| {
+        let crossed = pts.iter().zip(pts.iter().cycle().skip(1)).filter(|(a, b)| (a[1] > q[1]) != (b[1] > q[1]) && q[0] < a[0] + (q[1] - a[1]) / (b[1] - a[1]) * (b[0] - a[0]));
+        crossed.count() % 2 == 1
+    };
+    let around: Vec<Vec<usize>> = (0..lines.len())
+        .map(|i| (0..lines.len()).filter(|&k| areas[i] != 0.0 && areas[k].abs() > areas[i].abs() && lines[i].0.iter().all(|q| inside(*q, &lines[k].0))).collect())
+        .collect();
+    let is_hole = |i: usize| match even_odd {
+        true => around[i].len() % 2 == 1,
+        false => !around[i].is_empty() && around[i].iter().map(|&k| areas[k].signum()).sum::<f32>() + areas[i].signum() == 0.0,
+    };
+    let mut out: Vec<Option<Vec<usize>>> = (0..lines.len()).map(|i| (!is_hole(i)).then(Vec::new)).collect();
+    for i in (0..lines.len()).filter(|&i| is_hole(i)) {
+        let holder = around[i].iter().copied().filter(|&k| !is_hole(k)).min_by(|a, b| areas[*a].abs().total_cmp(&areas[*b].abs()));
+        if let Some(held) = holder.and_then(|k| out[k].as_mut()) {
+            held.push(i);
+        }
+    }
     out
 }
 
@@ -615,28 +777,220 @@ fn transform(value: &str) -> Affine {
 fn paint(attributes: &HashMap<String, String>, name: &str) -> Option<String> {
     let style = attributes.get("style").map(String::as_str).unwrap_or_default();
     let styled = style.split(';').find_map(|entry| entry.split_once(':').filter(|(key, _)| key.trim() == name).map(|(_, value)| value));
-    styled.or_else(|| attributes.get(name).map(String::as_str)).map(|value| value.trim().to_ascii_lowercase())
+    styled.or_else(|| attributes.get(name).map(String::as_str)).map(|value| value.trim().trim_end_matches("!important").trim_end().to_ascii_lowercase())
+}
+
+/// A rule of a `<style>` element for elements by their name, `#id` and `.class`; other selectors are not read.
+struct StyleRule {
+    name: String,
+    id: Option<String>,
+    classes: Vec<String>,
+    style: String,
+}
+
+impl StyleRule {
+    fn weight(&self) -> (bool, usize, bool) {
+        (self.id.is_some(), self.classes.len(), !self.name.is_empty())
+    }
+}
+
+fn without_comments(s: &str) -> String {
+    let mut parts = s.split("/*");
+    let first = parts.next().unwrap_or_default().to_string();
+    parts.fold(first, |out, part| out + part.split_once("*/").map_or("", |(_, after)| after))
+}
+
+fn style_rules(text: &str) -> Vec<StyleRule> {
+    let mut out = Vec::new();
+    for part in text.split("<style").skip(1) {
+        let Some(start) = tag_end(part) else { continue };
+        let sheet = without_comments(part[start + 1..].split("</style").next().unwrap_or_default());
+        for rule in sheet.replace("<![CDATA[", "").split('}') {
+            let Some((selectors, style)) = rule.split_once('{') else { continue };
+            for selector in selectors.split(',').map(str::trim).filter(|s| !s.is_empty() && !s.contains([' ', '>', ':', '[', '+', '~', '@', '\n'])) {
+                let mut found = StyleRule { name: String::new(), id: None, classes: Vec::new(), style: style.to_string() };
+                for piece in selector.split_inclusive(|_: char| true).fold(Vec::<String>::new(), |mut pieces, c| {
+                    match pieces.last_mut() {
+                        Some(last) if c != "." && c != "#" => last.push_str(c),
+                        _ => pieces.push(c.to_string()),
+                    }
+                    pieces
+                }) {
+                    match piece.split_at(1) {
+                        (".", class) => found.classes.push(class.to_string()),
+                        ("#", id) => found.id = Some(id.to_string()),
+                        _ if piece == "*" => {}
+                        _ => found.name = piece,
+                    }
+                }
+                out.push(found);
+            }
+        }
+    }
+    // Of rules of one weight the last one holds; a style takes its first entry of a name.
+    out.reverse();
+    out.sort_by_key(|rule| std::cmp::Reverse(rule.weight()));
+    out
+}
+
+/// The attributes of an element with the rules for it behind its own style.
+fn styled_attributes(tag: &str, rules: &[StyleRule]) -> HashMap<String, String> {
+    let mut a = attributes(tag);
+    let name = tag.split_whitespace().next().unwrap_or("").trim_end_matches('/');
+    let has_class = |class: &String| a.get("class").is_some_and(|own| own.split_whitespace().any(|c| c == class));
+    let fits = |rule: &&StyleRule| (rule.name.is_empty() || rule.name == name) && rule.id.as_ref().is_none_or(|id| a.get("id") == Some(id)) && rule.classes.iter().all(has_class);
+    let more: String = rules.iter().filter(fits).map(|rule| format!(";{}", rule.style)).collect();
+    if !more.is_empty() || a.get("style").is_some_and(|s| s.contains("/*")) {
+        let own = without_comments(a.get("style").map(String::as_str).unwrap_or_default());
+        a.insert("style".into(), own + &more);
+    }
+    a
+}
+
+/// A length in user units; `per_mm`: user units of a millimetre, `whole`: what 100 % are.
+fn user_length(s: &str, per_mm: f32, em: f32, whole: f32) -> Option<f32> {
+    let s = s.trim();
+    if let Ok(v) = s.parse() {
+        return Some(v);
+    }
+    let (number, unit) = s.split_at(s.trim_end_matches(|c: char| c.is_alphabetic() || c == '%').len());
+    let v: f32 = number.trim().parse().ok()?;
+    Some(match unit {
+        "px" => v,
+        "em" | "rem" => v * em,
+        "ex" => v * em / 2.0,
+        "%" => v * whole / 100.0,
+        "pc" => v * per_mm * 25.4 / 6.0,
+        _ => length_mm(s)?.0 * per_mm,
+    })
+}
+
+/// The look an element has by its own attributes and the group around it ([`INHERITED`]), its font size in user units.
+fn inherited(around: &Look, a: &HashMap<String, String>, per_mm: f32) -> Look {
+    let mut look = around.clone();
+    for (own, name) in look.iter_mut().zip(INHERITED) {
+        let Some(value) = paint(a, name).filter(|v| v != "inherit") else { continue };
+        if name == "font-size" {
+            let em = own.as_ref().and_then(|v| v.parse().ok()).unwrap_or(EM);
+            if let Some(size) = user_length(&value, per_mm, em, em) {
+                *own = Some(size.to_string());
+            }
+        } else {
+            *own = Some(value);
+        }
+    }
+    look
+}
+
+/// Where a `<symbol>` or an inner `<svg>` of the size `w` × `h` draws its `viewBox`: in the middle, as large as it fits.
+fn view_map(a: &HashMap<String, String>, w: f32, h: f32) -> Affine {
+    let [vx, vy, vw, vh] = numbers(a.get("viewBox").map(String::as_str).unwrap_or_default())[..] else { return [1.0, 0.0, 0.0, 1.0, 0.0, 0.0] };
+    if vw <= 0.0 || vh <= 0.0 {
+        return [1.0, 0.0, 0.0, 1.0, 0.0, 0.0];
+    }
+    let (mut kx, mut ky) = (w / vw, h / vh);
+    if a.get("preserveAspectRatio").is_none_or(|v| !v.trim().starts_with("none")) {
+        kx = kx.min(ky);
+        ky = kx;
+    }
+    [kx, 0.0, 0.0, ky, (w - vw * kx) / 2.0 - vx * kx, (h - vh * ky) / 2.0 - vy * ky]
+}
+
+/// Where the elements with an `id` start.
+fn elements_by_id(text: &str) -> HashMap<String, usize> {
+    let (mut out, mut at) = (HashMap::new(), 0);
+    while let Some(lt) = text[at..].find('<').map(|i| at + i) {
+        let Some(gt) = tag_end(&text[lt..]) else { break };
+        if let Some(id) = attributes(&text[lt + 1..lt + gt]).remove("id") {
+            out.entry(id).or_insert(lt);
+        }
+        at = lt + gt + 1;
+    }
+    out
 }
 
 /// Elements whose content is not drawn where it stands.
-const NOT_DRAWN: [&str; 6] = ["defs", "clipPath", "mask", "pattern", "marker", "symbol"];
+const NOT_DRAWN: [&str; 7] = ["style", "defs", "clipPath", "mask", "pattern", "marker", "symbol"];
 
-/// Reads the drawing elements of an SVG file (`line`, `rect`, `circle`, `ellipse`,
-/// `polyline`, `polygon`, `path`, `text`), placed by their transforms and those of the
-/// groups around them. Bézier curves become short lines, arcs their chord. Lengths are
-/// millimetres by `width` / `height` and the `viewBox`, otherwise one user unit is one
-/// millimetre. The view is the extent of the drawing, not the page it lies on (a
-/// drawing exported from a CAD program lies somewhere on a sheet). Elements that are
-/// not visible are left out: without a stroke and without a fill, or with a white one.
-pub fn parse_svg(text: &str) -> Result<Model2d, String> {
-    parse_svg_with(text, |_| true)
+/// What the groups around an element give it when it has none of its own.
+const INHERITED: [&str; 9] = ["fill", "stroke", "stroke-width", "stroke-dasharray", "font-size", "text-anchor", "color", "visibility", "fill-rule"];
+/// The values of [`INHERITED`].
+type Look = [Option<String>; 9];
+/// The font size where a drawing gives none, for lengths that are measured by it.
+const EM: f32 = 16.0;
+/// How deep copies (`<use>`) hold copies, and how much of a drawing they repeat in all, in bytes.
+const MAX_COPY_DEPTH: usize = 16;
+const MAX_COPIED: usize = 20 << 20;
+
+/// The attributes OpenECraft writes the data of a symbol in that SVG has no element for: a graphic, a connection point.
+pub const SVG_GRAPHIC: &str = "data-oec-graphic";
+pub const SVG_PIN: &str = "data-oec-pin";
+/// The attribute of a group that names the layer of OpenECraft it is.
+pub const SVG_LAYER: &str = "data-oec-layer";
+
+/// What an element of an SVG drawing shows, in mm.
+#[derive(Clone, Debug, PartialEq)]
+pub enum SvgShape {
+    Prim(Prim2d),
+    /// A picture (`href` as written) with its corners, the top left one first, clockwise.
+    Image { corners: [[f32; 2]; 4], href: String },
+    /// A group with [`SVG_GRAPHIC`] or [`SVG_PIN`], moved by `at`; `inner`: its content as written.
+    Data { at: [f32; 2], inner: String },
 }
 
-/// [`parse_svg`], keeping only the fills whose paint (lower case, as written: `#eee`,
-/// `black`, `rgb(…)`) `solid` accepts; the other filled shapes become their outlines.
-pub fn parse_svg_with(text: &str, solid: impl Fn(&str) -> bool) -> Result<Model2d, String> {
+/// An element of an SVG drawing with its look.
+#[derive(Clone, Debug, PartialEq)]
+pub struct SvgElement {
+    pub shape: SvgShape,
+    /// The paints in lower case, as written (`#eee`, `black`, `none`); none: not given.
+    pub fill: Option<String>,
+    pub stroke: Option<String>,
+    /// Line width in mm; none: not given.
+    pub width: Option<f32>,
+    /// Strokes and gaps in mm.
+    pub dash: Vec<f32>,
+    /// `text-anchor` of a text, its angle in degrees (clockwise) and the width of its letters by their height.
+    pub anchor: Option<String>,
+    pub angle: f32,
+    pub stretch: f32,
+    /// The rings inside a filled outline that its fill leaves out.
+    pub holes: Vec<Vec<[f32; 2]>>,
+    /// The layer ([`SVG_LAYER`]) it lies in.
+    pub layer: Option<String>,
+    /// Its attributes `data-…`.
+    pub data: HashMap<String, String>,
+}
+
+impl SvgElement {
+    /// Has a fill that is not the paper.
+    pub fn filled(&self) -> bool {
+        self.fill.as_deref().is_some_and(|f| !matches!(f, "none" | "transparent" | "white" | "#fff" | "#ffffff"))
+    }
+
+    /// Something of it is seen on paper.
+    pub fn visible(&self) -> bool {
+        !matches!(self.shape, SvgShape::Prim(_)) || self.stroke.as_deref() != Some("none") || self.filled()
+    }
+}
+
+/// An SVG drawing ([`read_svg`]).
+pub struct Svg {
+    /// The attributes of the `<svg>` element.
+    pub root: HashMap<String, String>,
+    /// The top left corner of the view and its size, in mm.
+    pub origin: [f32; 2],
+    pub page: [f32; 2],
+    pub elements: Vec<SvgElement>,
+}
+
+/// Reads the drawing elements of an SVG file (`line`, `rect`, `circle`, `ellipse`, `polyline`, `polygon`, `path`, `text`,
+/// `image`) and their copies (`use`), placed by their transforms and those of the groups around them, in the coordinates
+/// of the drawing, with the rules of its `<style>`. What is hidden is left out, except on a layer of OpenECraft. Bézier
+/// curves and arcs become short lines. Lengths are millimetres by `width` / `height` and the `viewBox`,
+/// otherwise one user unit is one millimetre.
+pub fn read_svg(text: &str) -> Result<Svg, String> {
     let svg_start = text.find("<svg").ok_or("not an SVG file")?;
-    let svg_end = text[svg_start..].find('>').ok_or("broken <svg> element")? + svg_start;
+    let svg_end = tag_end(&text[svg_start..]).ok_or("broken <svg> element")? + svg_start;
     let root = attributes(&text[svg_start + 1..svg_end]);
     let view: Vec<f32> = root.get("viewBox").map(|v| numbers(v)).unwrap_or_default();
     let w = root.get("width").and_then(|v| length_mm(v));
@@ -652,23 +1006,39 @@ pub fn parse_svg_with(text: &str, solid: impl Fn(&str) -> bool) -> Result<Model2
         _ => (vw, vh),
     };
     let (sx, sy) = if vw > 0.0 && vh > 0.0 { (mw / vw, mh / vh) } else { (1.0, 1.0) };
-    let num = |a: &HashMap<String, String>, k: &str| a.get(k).and_then(|v| length_mm(v)).map(|x| x.0).unwrap_or(0.0);
-    /// What the groups around an element give it: the map to millimetres and the paints.
+    // A drawing without a view box that has its size in millimetres is drawn in them.
+    let per_mm = if view.len() != 4 && w.is_some_and(|w| w.1) { 1.0 } else { 96.0 / 25.4 };
+    let rules = style_rules(text);
+    let mut ids: Option<HashMap<String, usize>> = None;
+    /// What the groups around an element give it: the map to millimetres, the look ([`INHERITED`]) and the layer.
     struct Group {
         map: Affine,
-        fill: Option<String>,
-        stroke: Option<String>,
+        look: Look,
+        layer: Option<String>,
     }
-    let mut groups = vec![Group { map: [sx, 0.0, 0.0, sy, -vx * sx, -vy * sy], fill: paint(&root, "fill"), stroke: paint(&root, "stroke") }];
+    let mut groups = vec![Group { map: [sx, 0.0, 0.0, sy, 0.0, 0.0], look: inherited(&Look::default(), &styled_attributes(&text[svg_start + 1..svg_end], &rules), per_mm), layer: None }];
 
-    let mut prims = Vec::new();
+    let mut elements = Vec::new();
     let mut rest = &text[svg_end + 1..];
-    while let Some(lt) = rest.find('<') {
-        let gt = rest[lt..].find('>').ok_or("unterminated element")? + lt;
+    // What follows the copies that are being read, how many groups were open there and where their originals are.
+    let mut copies: Vec<(&str, usize, usize)> = Vec::new();
+    let mut copied = 0;
+    loop {
+        let Some(lt) = rest.find('<') else {
+            let Some((after, open, _)) = copies.pop() else { break };
+            rest = after;
+            groups.truncate(open);
+            continue;
+        };
+        if rest[lt..].starts_with("<!--") {
+            rest = rest[lt..].find("-->").map_or("", |end| &rest[lt + end + 3..]);
+            continue;
+        }
+        let gt = tag_end(&rest[lt..]).ok_or("unterminated element")? + lt;
         let (tag, after) = (&rest[lt + 1..gt], &rest[gt + 1..]);
         rest = after;
         let name = tag.split_whitespace().next().unwrap_or("").trim_end_matches('/');
-        if name == "/g" {
+        if matches!(name, "/g" | "/a" | "/svg") {
             if groups.len() > 1 {
                 groups.pop();
             }
@@ -679,22 +1049,96 @@ pub fn parse_svg_with(text: &str, solid: impl Fn(&str) -> bool) -> Result<Model2
             continue;
         }
         let Some(group) = groups.last() else { break };
-        let a = attributes(tag);
-        let m = a.get("transform").map_or(group.map, |t| compose(&group.map, &transform(t)));
-        let fill = paint(&a, "fill").or_else(|| group.fill.clone());
-        let stroke = paint(&a, "stroke").or_else(|| group.stroke.clone());
-        if name == "g" {
+        let a = styled_attributes(tag, &rules);
+        let on_layer = group.layer.is_some() || a.contains_key(SVG_LAYER);
+        if !on_layer && paint(&a, "display").is_some_and(|v| v == "none") {
             if !tag.ends_with('/') {
-                groups.push(Group { map: m, fill, stroke });
+                rest = after_element(after, name);
             }
             continue;
         }
-        // White is the paper.
-        let filled = fill.as_deref().is_some_and(|f| !matches!(f, "none" | "transparent" | "white" | "#fff" | "#ffffff"));
-        if stroke.as_deref() == Some("none") && !filled {
+        let m = a.get("transform").map_or(group.map, |t| compose(&group.map, &transform(t)));
+        let look = inherited(&group.look, &a, per_mm);
+        let em = look[4].as_ref().and_then(|v| v.parse().ok()).unwrap_or(EM);
+        let length = |a: &HashMap<String, String>, k: &str| {
+            let whole = match k {
+                "x" | "x1" | "x2" | "cx" | "rx" | "dx" | "width" => vw,
+                "y" | "y1" | "y2" | "cy" | "ry" | "dy" | "height" => vh,
+                _ => vw.hypot(vh) / std::f32::consts::SQRT_2,
+            };
+            // Of a list (the places of the letters of a text) the first.
+            a.get(k).and_then(|v| user_length(v, per_mm, em, whole).or_else(|| numbers(v).first().copied()))
+        };
+        let num = |a: &HashMap<String, String>, k: &str| length(a, k).unwrap_or(0.0);
+        let scale = (m[0] * m[3] - m[1] * m[2]).abs().sqrt();
+        let element_of = |shape: SvgShape, look: &Look| {
+            let [fill, stroke, width, dash, _, anchor, color, ..] = look.clone();
+            let color = color.unwrap_or_else(|| "black".into());
+            let [fill, stroke] = [fill, stroke].map(|paint| paint.map(|v| if v == "currentcolor" { color.clone() } else { v }));
+            SvgElement {
+                shape,
+                fill,
+                stroke,
+                width: width.and_then(|v| user_length(&v, per_mm, em, vw.hypot(vh) / std::f32::consts::SQRT_2)).map(|v| v * scale),
+                dash: dash.map(|v| numbers(&v).iter().map(|v| v * scale).collect()).unwrap_or_default(),
+                anchor,
+                angle: 0.0,
+                stretch: 1.0,
+                holes: Vec::new(),
+                layer: group.layer.clone(),
+                data: a.iter().filter(|(k, _)| k.starts_with("data-")).map(|(k, v)| (k.clone(), v.clone())).collect(),
+            }
+        };
+        let element = |shape: SvgShape| element_of(shape, &look);
+        if matches!(name, "a" | "svg") {
+            if !tag.ends_with('/') {
+                let inner = if name == "svg" { compose(&[1.0, 0.0, 0.0, 1.0, num(&a, "x"), num(&a, "y")], &view_map(&a, length(&a, "width").unwrap_or(vw), length(&a, "height").unwrap_or(vh))) } else { [1.0, 0.0, 0.0, 1.0, 0.0, 0.0] };
+                groups.push(Group { map: compose(&m, &inner), look, layer: group.layer.clone() });
+            }
             continue;
         }
-        let filled = filled && fill.as_deref().is_some_and(&solid);
+        if name == "use" {
+            let id = a.get("href").or_else(|| a.get("xlink:href")).and_then(|v| v.trim().strip_prefix('#'));
+            let Some(&start) = id.and_then(|id| ids.get_or_insert_with(|| elements_by_id(text)).get(id)) else { continue };
+            let Some(end) = tag_end(&text[start..]) else { continue };
+            let (tag, content) = (&text[start + 1..start + end], &text[start + end + 1..]);
+            let kind = tag.split_whitespace().next().unwrap_or("").trim_end_matches('/');
+            let content_end = if tag.ends_with('/') { content } else { after_element(content, kind) };
+            let mut source = &text[start..text.len() - content_end.len()];
+            copied += source.len();
+            if copies.len() >= MAX_COPY_DEPTH || copied > MAX_COPIED || copies.iter().any(|(_, _, original)| *original == start) {
+                continue;
+            }
+            let mut map = compose(&m, &[1.0, 0.0, 0.0, 1.0, num(&a, "x"), num(&a, "y")]);
+            let mut look = look;
+            if kind == "symbol" {
+                let symbol = styled_attributes(tag, &rules);
+                let size = |k: &str, whole: f32| length(&a, k).or_else(|| length(&symbol, k)).unwrap_or(whole);
+                map = compose(&map, &view_map(&symbol, size("width", vw), size("height", vh)));
+                look = inherited(&look, &symbol, per_mm);
+                source = source.get(end + 1..).unwrap_or_default();
+                source = &source[..source.rfind("</").unwrap_or(0)];
+            }
+            copies.push((rest, groups.len(), start));
+            groups.push(Group { map, look, layer: group.layer.clone() });
+            rest = source;
+            continue;
+        }
+        if name == "g" {
+            // One turned or stretched in another program is read as it is drawn.
+            let moved_only = m[..4].iter().zip([sx, 0.0, 0.0, sy]).all(|(v, own)| (v - own).abs() < 1e-5);
+            if a.contains_key(SVG_PIN) || (a.contains_key(SVG_GRAPHIC) && moved_only) {
+                if !tag.ends_with('/') {
+                    rest = after_element(after, "g");
+                }
+                let inner = after[..after.len() - rest.len()].to_string();
+                elements.push(element(SvgShape::Data { at: [m[4], m[5]], inner }));
+            } else if !tag.ends_with('/') {
+                let layer = a.get(SVG_LAYER).cloned().or_else(|| group.layer.clone());
+                groups.push(Group { map: m, look, layer });
+            }
+            continue;
+        }
         let at = |x: f32, y: f32| apply(&m, [x, y]);
         // Lengths along the axes of the element; equal ones at a right angle keep circles round.
         let (scale_x, scale_y) = (m[0].hypot(m[1]), m[2].hypot(m[3]));
@@ -708,66 +1152,159 @@ pub fn parse_svg_with(text: &str, solid: impl Fn(&str) -> bool) -> Result<Model2
                 })
                 .collect()
         };
+        let fill = true;
+        let before = elements.len();
+        let mut push = |prim: Prim2d| elements.push(element(SvgShape::Prim(prim)));
         match name {
-            "line" => prims.push(Prim2d::Line { a: at(num(&a, "x1"), num(&a, "y1")), b: at(num(&a, "x2"), num(&a, "y2")) }),
+            "line" => push(Prim2d::Line { a: at(num(&a, "x1"), num(&a, "y1")), b: at(num(&a, "x2"), num(&a, "y2")) }),
             "rect" => {
                 let (x, y, w, h) = (num(&a, "x"), num(&a, "y"), num(&a, "width"), num(&a, "height"));
-                if straight {
-                    prims.push(Prim2d::Rect { min: at(x, y), max: at(x + w, y + h), fill: filled });
+                // A radius that is not given is the other one.
+                let radius = |k: &str| length(&a, k).filter(|r| *r >= 0.0);
+                let rx = radius("rx").or(radius("ry")).unwrap_or(0.0).min(w / 2.0);
+                let ry = radius("ry").or(radius("rx")).unwrap_or(0.0).min(h / 2.0);
+                if w <= 0.0 || h <= 0.0 {
+                    // Not drawn.
+                } else if rx > 0.0 && ry > 0.0 {
+                    let corners = [(x + w - rx, y + ry, -90.0f32), (x + w - rx, y + h - ry, 0.0), (x + rx, y + h - ry, 90.0), (x + rx, y + ry, 180.0)];
+                    let pts = corners.iter().flat_map(|&(cx, cy, from)| (0..=6).map(move |i| (cx, cy, (from + i as f32 * 15.0).to_radians())));
+                    push(Prim2d::Polyline { pts: pts.map(|(cx, cy, t)| at(cx + rx * t.cos(), cy + ry * t.sin())).collect(), closed: true, fill });
+                } else if straight {
+                    push(Prim2d::Rect { min: at(x, y), max: at(x + w, y + h), fill });
                 } else {
-                    prims.push(Prim2d::Polyline { pts: vec![at(x, y), at(x + w, y), at(x + w, y + h), at(x, y + h)], closed: true, fill: filled });
+                    push(Prim2d::Polyline { pts: vec![at(x, y), at(x + w, y), at(x + w, y + h), at(x, y + h)], closed: true, fill });
                 }
             }
-            "circle" if round => prims.push(Prim2d::Circle { c: at(num(&a, "cx"), num(&a, "cy")), r: num(&a, "r") * scale_x, fill: filled }),
-            "circle" => prims.push(Prim2d::Polyline { pts: ellipse(num(&a, "cx"), num(&a, "cy"), num(&a, "r"), num(&a, "r")), closed: true, fill: filled }),
-            "ellipse" => prims.push(Prim2d::Polyline { pts: ellipse(num(&a, "cx"), num(&a, "cy"), num(&a, "rx"), num(&a, "ry")), closed: true, fill: filled }),
+            "circle" if num(&a, "r") <= 0.0 => {}
+            "circle" if round => push(Prim2d::Circle { c: at(num(&a, "cx"), num(&a, "cy")), r: num(&a, "r") * scale_x, fill }),
+            "circle" => push(Prim2d::Polyline { pts: ellipse(num(&a, "cx"), num(&a, "cy"), num(&a, "r"), num(&a, "r")), closed: true, fill }),
+            "ellipse" => {
+                let radius = |k: &str| length(&a, k).filter(|r| *r >= 0.0);
+                let (rx, ry) = (radius("rx").or(radius("ry")).unwrap_or(0.0), radius("ry").or(radius("rx")).unwrap_or(0.0));
+                if rx > 0.0 && ry > 0.0 {
+                    push(Prim2d::Polyline { pts: ellipse(num(&a, "cx"), num(&a, "cy"), rx, ry), closed: true, fill });
+                }
+            }
             "polyline" | "polygon" => {
                 let n = numbers(a.get("points").map(String::as_str).unwrap_or(""));
                 let pts: Vec<[f32; 2]> = n.as_chunks::<2>().0.iter().map(|c| at(c[0], c[1])).collect();
                 if pts.len() >= 2 {
-                    prims.push(Prim2d::Polyline { pts, closed: name == "polygon", fill: filled && name == "polygon" });
+                    push(Prim2d::Polyline { pts, closed: name == "polygon", fill: name == "polygon" });
                 }
             }
             "path" => {
-                for (pts, closed) in path_polylines(a.get("d").map(String::as_str).unwrap_or("")) {
-                    let pts = pts.into_iter().map(|p| at(p[0], p[1])).collect();
-                    prims.push(Prim2d::Polyline { pts, closed, fill: filled && closed });
+                let lines = path_polylines(a.get("d").map(String::as_str).unwrap_or("")).into_iter();
+                let lines: Vec<_> = lines.map(|(pts, closed)| (pts.into_iter().map(|p| at(p[0], p[1])).collect::<Vec<_>>(), closed)).collect();
+                let filled = look[0].as_deref() != Some("none");
+                let even_odd = look[8].as_deref() == Some("evenodd");
+                let holes = if filled { ring_holes(&lines, even_odd) } else { vec![Some(Vec::new()); lines.len()] };
+                for ((pts, closed), held) in lines.iter().zip(holes) {
+                    let Some(held) = held else { continue };
+                    let mut e = element(SvgShape::Prim(Prim2d::Polyline { pts: pts.clone(), closed: *closed, fill: *closed }));
+                    e.holes = held.into_iter().map(|i| lines[i].0.clone()).collect();
+                    elements.push(e);
                 }
             }
-            "text" => {
-                let end = after.find("</text>").unwrap_or(0);
-                let content: String = after[..end].split('<').next().unwrap_or("").trim().to_string();
-                let size = a.get("font-size").and_then(|v| length_mm(v)).map(|x| x.0).unwrap_or(3.0) * scale_y;
-                if !content.is_empty() {
-                    prims.push(Prim2d::Text { pos: at(num(&a, "x"), num(&a, "y")), text: content, size });
+            "text" if !tag.ends_with('/') => {
+                let mut inner = &after[..after.find("</text>").unwrap_or(0)];
+                // The text, and a further one from every part (`tspan`) that has a place of its own.
+                let mut runs = vec![([num(&a, "x") + num(&a, "dx"), num(&a, "y") + num(&a, "dy")], String::new(), look.clone())];
+                let mut looks = vec![look.clone()];
+                loop {
+                    let lt = inner.find('<').unwrap_or(inner.len());
+                    let (place, content, shown) = runs.last_mut().expect("the text itself");
+                    content.push_str(&inner[..lt]);
+                    let Some(gt) = tag_end(&inner[lt..]) else { break };
+                    let part = &inner[lt + 1..lt + gt];
+                    inner = &inner[lt + gt + 1..];
+                    match part.split_whitespace().next() {
+                        Some("/tspan") if looks.len() > 1 => {
+                            looks.pop();
+                        }
+                        Some("tspan") if !part.ends_with('/') => {
+                            let b = styled_attributes(part, &rules);
+                            let own = inherited(&looks[looks.len() - 1], &b, per_mm);
+                            looks.push(own.clone());
+                            let next = [length(&b, "x").unwrap_or(place[0]) + num(&b, "dx"), length(&b, "y").unwrap_or(place[1]) + num(&b, "dy")];
+                            if content.trim().is_empty() {
+                                (*place, *shown) = (next, own);
+                            } else if b.contains_key("x") || b.contains_key("y") {
+                                runs.push((next, String::new(), own));
+                            }
+                        }
+                        _ => {}
+                    }
                 }
+                let keep = a.get("xml:space").is_some_and(|v| v == "preserve");
+                let single = runs.len() == 1;
+                for ([x, y], content, look) in runs {
+                    let content = unescaped(&content);
+                    let content = if keep { content } else { content.split_whitespace().collect::<Vec<_>>().join(" ") };
+                    if content.is_empty() || (!single && content.trim().is_empty()) {
+                        continue;
+                    }
+                    let size = look[4].as_ref().and_then(|v| v.parse().ok()).unwrap_or(3.0) * scale_y;
+                    let mut text = element_of(SvgShape::Prim(Prim2d::Text { pos: at(x, y), text: content, size }), &look);
+                    text.angle = m[1].atan2(m[0]).to_degrees();
+                    text.stretch = if scale_y > 0.0 { scale_x / scale_y } else { 1.0 };
+                    elements.push(text);
+                }
+            }
+            "image" => {
+                let (x, y, w, h) = (num(&a, "x"), num(&a, "y"), num(&a, "width"), num(&a, "height"));
+                let href = a.get("href").or_else(|| a.get("xlink:href")).cloned().unwrap_or_default();
+                elements.push(element(SvgShape::Image { corners: [at(x, y), at(x + w, y), at(x + w, y + h), at(x, y + h)], href }));
             }
             _ => {}
         }
+        if !on_layer && look[7].as_deref().is_some_and(|v| v != "visible") {
+            elements.truncate(before);
+        }
+    }
+    Ok(Svg { root, origin: [vx * sx, vy * sy], page: [mw, mh], elements })
+}
+
+/// The lines, shapes and texts of an SVG file ([`read_svg`]). The view is the extent of the drawing, not the page it lies
+/// on (a drawing exported from a CAD program lies somewhere on a sheet). Elements that are not visible are left out:
+/// without a stroke and without a fill, or with a white one.
+pub fn parse_svg(text: &str) -> Result<Model2d, String> {
+    let svg = read_svg(text)?;
+    let mut prims = Vec::new();
+    for element in svg.elements.iter().filter(|e| e.visible()) {
+        let SvgShape::Prim(prim) = &element.shape else { continue };
+        let mut prim = prim.clone();
+        if let Prim2d::Rect { fill, .. } | Prim2d::Circle { fill, .. } | Prim2d::Polyline { fill, .. } = &mut prim {
+            *fill &= element.filled();
+        }
+        prims.push(prim);
+        prims.extend(element.holes.iter().map(|pts| Prim2d::Polyline { pts: pts.clone(), closed: true, fill: element.filled() }));
     }
     if prims.is_empty() {
         return Err("no drawing elements found".into());
     }
     let (min, max) = bounds_2d(&prims);
     let (width, height) = (max[0] - min[0], max[1] - min[1]);
-    if width > 0.0 && height > 0.0 {
-        if min != [0.0, 0.0] {
-            let moved = |p: &mut [f32; 2]| *p = [p[0] - min[0], p[1] - min[1]];
-            for prim in &mut prims {
-                match prim {
-                    Prim2d::Line { a, b } | Prim2d::Rect { min: a, max: b, .. } => {
-                        moved(a);
-                        moved(b);
-                    }
-                    Prim2d::Circle { c: p, .. } | Prim2d::Text { pos: p, .. } => moved(p),
-                    Prim2d::Polyline { pts, .. } => pts.iter_mut().for_each(moved),
+    // A drawing without an extent (a single straight line) keeps its page.
+    let sized = width > 0.0 && height > 0.0;
+    let by = if sized { min } else { svg.origin };
+    if by != [0.0, 0.0] {
+        let moved = |p: &mut [f32; 2]| *p = [p[0] - by[0], p[1] - by[1]];
+        for prim in &mut prims {
+            match prim {
+                Prim2d::Line { a, b } | Prim2d::Rect { min: a, max: b, .. } => {
+                    moved(a);
+                    moved(b);
                 }
+                Prim2d::Circle { c: p, .. } | Prim2d::Text { pos: p, .. } => moved(p),
+                Prim2d::Polyline { pts, .. } => pts.iter_mut().for_each(moved),
             }
         }
+    }
+    if sized {
         return Ok(Model2d { width, height, prims });
     }
-    // A drawing without an extent (a single straight line) keeps its page.
-    let (width, height) = if mw > 0.0 && mh > 0.0 { (mw, mh) } else { (max[0].max(0.0), max[1].max(0.0)) };
+    let [mw, mh] = svg.page;
+    let (width, height) = if mw > 0.0 && mh > 0.0 { (mw, mh) } else { ((max[0] - by[0]).max(0.0), (max[1] - by[1]).max(0.0)) };
     Ok(Model2d { width, height, prims })
 }
 

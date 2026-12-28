@@ -953,6 +953,7 @@ Draw wires in their colour (also in PDF and SVG); saved with the project	Рис�
 Drawing (DXF, DWG)	Чертёж (DXF, DWG)
 Drawing area {} x {} mm, column width {} mm	Область чертежа {} x {} мм, ширина столбца {} мм
 Drawing as new page	Чертёж как новый лист
+Drawing or image (DXF, DWG, SVG, PNG, JPEG)…	Чертёж или изображение (DXF, DWG, SVG, PNG, JPEG)…
 Drawings and images (DXF, DWG, SVG, PNG, JPEG)	Чертежи и изображения (DXF, DWG, SVG, PNG, JPEG)
 Drawn as a connection dot; the routing stays	Рисуется как точка соединения; маршрут сохраняется
 Drawn form	Нарисованная форма
@@ -1190,7 +1191,6 @@ Freeze route	Зафиксировать трассу
 From / to	От / к
 From a region that contains it	Из содержащей его области
 From a template file…	Из файла шаблона…
-From drawing or image…	Из чертежа или изображения…
 From row to row; 0: free of shade in winter	От ряда к ряду; 0: без затенения зимой
 From the 3D routing	Из 3D-трассировки
 From the arrow	По стрелке
@@ -3393,7 +3393,7 @@ Timing diagram (SVG)	Временная диаграмма (SVG)
 Title	Заголовок
 Title block by page type	Основная надпись по типу листа
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	Основная надпись листов с этой рамкой, которые не выбирают свою, например более узкая для A4 книжной
-Title blocks and report schemes (JSON, DXF, DWG)	Основные надписи и схемы отчётов (JSON, DXF, DWG)
+Title blocks and report schemes (JSON, DXF, DWG, SVG)	Основные надписи и схемы отчётов (JSON, DXF, DWG, SVG)
 Title blocks, plot frames and page templates	Основные надписи, рамки листов и шаблоны листов
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Основные надписи, схемы отчётов и рамки, общие для всех проектов на сервере изделий (Изделия › Сервер изделий)
 Title or standard, e.g. VDE 0100-600	Название или стандарт, например VDE 0100-600

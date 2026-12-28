@@ -74,7 +74,7 @@ pub use ifc::parse_ifc;
 pub use link::{apply_archive_links, archive_links_to_text, check_links, is_http_url, links_from_text, links_to_text, percent_encode, LinkKind, PartLink, COLLECTED, MAX_LINKS, MAX_LINK_LEN, MAX_LINK_TITLE_LEN};
 pub use localized::{text_in, ListPrice};
 pub use mounting::{cutout_outline, cutouts_text, parse_cutouts, Cutout, DrillingPattern, MountingData, PartPoint, PlacedCutout, PointRole, RailMount, RestrictedArea, Restriction, ENCLOSURE_FACES, MOUNTING_KEYS};
-pub use graphics::{parse_mesh, parse_obj, parse_obj_in, parse_stl, parse_stl_in, parse_svg, parse_svg_with, Mesh3d, MeshBuilder, Model2d, Prim2d, DOOR_PAINT, MAX_TRIANGLES, UNPAINTED};
+pub use graphics::{parse_mesh, parse_obj, parse_obj_in, parse_stl, parse_stl_in, parse_svg, read_svg, Svg, SvgElement, SvgShape, SVG_GRAPHIC, SVG_LAYER, SVG_PIN, Mesh3d, MeshBuilder, Model2d, Prim2d, DOOR_PAINT, MAX_TRIANGLES, UNPAINTED};
 pub use part::*;
 pub use parts_db::{Loader, PartsDb};
 pub use photometry::{parse_photometry, Photometry};

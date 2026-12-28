@@ -501,4 +501,13 @@ fn an_imported_drawing_replaces_the_title_block_shown_or_is_a_new_one() {
     // Any other drawing is refused.
     app.import_title_block_drawing(&ctx, "other.dxf", dxf.replace("OEC_TITLE_BLOCK", "OTHER").as_bytes());
     assert!(app.forms_ui.import_ask.is_none() && names(&app).len() == 3);
+
+    // An SVG drawing goes the same way.
+    let svg = title_block_svg::title_block_svg("Firm", &drawing);
+    app.import_title_block_drawing(&ctx, "draw.svg", b"<svg><line x2=\"9\"/></svg>");
+    assert!(app.forms_ui.import_ask.is_none());
+    app.import_title_block_drawing(&ctx, "draw.svg", svg.as_bytes());
+    let drawn = app.forms_ui.import_ask.take().expect("asks");
+    assert_eq!(drawn.name, "draw");
+    assert_eq!(drawn.items, drawing);
 }

@@ -953,6 +953,7 @@ Draw wires in their colour (also in PDF and SVG); saved with the project	Мал�
 Drawing (DXF, DWG)	Креслення (DXF, DWG)
 Drawing area {} x {} mm, column width {} mm	Область креслення {} x {} мм, ширина стовпця {} мм
 Drawing as new page	Креслення як нова сторінка
+Drawing or image (DXF, DWG, SVG, PNG, JPEG)…	Креслення або зображення (DXF, DWG, SVG, PNG, JPEG)…
 Drawings and images (DXF, DWG, SVG, PNG, JPEG)	Креслення та зображення (DXF, DWG, SVG, PNG, JPEG)
 Drawn as a connection dot; the routing stays	Малюється як точка з'єднання; маршрут зберігається
 Drawn form	Накреслена форма
@@ -1190,7 +1191,6 @@ Freeze route	Зафіксувати трасу
 From / to	Від / до
 From a region that contains it	З області, що його містить
 From a template file…	Із файлу шаблону…
-From drawing or image…	З креслення або зображення…
 From row to row; 0: free of shade in winter	Від ряду до ряду; 0: без затінення взимку
 From the 3D routing	З 3D-трасування
 From the arrow	За стрілкою
@@ -3393,7 +3393,7 @@ Timing diagram (SVG)	Часова діаграма (SVG)
 Title	Заголовок
 Title block by page type	Основний напис за типом сторінки
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	Основний напис сторінок із цією рамкою, які не вибирають власний, наприклад вужчий для A4 книжкової
-Title blocks and report schemes (JSON, DXF, DWG)	Основні написи та схеми звітів (JSON, DXF, DWG)
+Title blocks and report schemes (JSON, DXF, DWG, SVG)	Основні написи та схеми звітів (JSON, DXF, DWG, SVG)
 Title blocks, plot frames and page templates	Основні написи, рамки аркушів і шаблони сторінок
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Основні написи, схеми звітів і рамки, спільні для всіх проєктів на сервері виробів (Вироби › Сервер виробів)
 Title or standard, e.g. VDE 0100-600	Назва або стандарт, наприклад VDE 0100-600

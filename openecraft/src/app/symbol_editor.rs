@@ -42,9 +42,7 @@ impl App {
     /// Exports the symbol `key` as a DXF drawing, its pictures as chosen in the pane.
     fn export_symbol_dxf(&mut self, ctx: &egui::Context, key: &str) {
         let Some(u) = self.session.prj.symbols.iter().find(|u| u.key == key).cloned() else { return };
-        // A name such as "Motor 3/4" is no file name.
-        let stem: String = u.name.trim().chars().map(|c| if c.is_control() || "<>:\"/\\|?*".contains(c) { '_' } else { c }).collect();
-        let name = format!("{}.dxf", if stem.is_empty() { "symbol" } else { stem.as_str() });
+        let name = format!("{}.dxf", drawing_stem(&u.name));
         let choice = self.shell.drawing_export;
         self.export_with_files(ctx, name, (tr("DXF drawing"), "dxf"), |stem, taken| symbol_dxf_files(&u, choice, stem, taken));
     }
@@ -87,6 +85,31 @@ impl App {
         }
     }
 
+    /// Imports an SVG drawing: one of a symbol as the whole symbol in its size, any other in the size asked for.
+    fn import_svg_symbol(&mut self, ctx: &egui::Context, name: &str, text: &str) {
+        match openecraft_core::symbol_svg::symbol_parts(text) {
+            Ok(mut parts) => {
+                if parts.skipped > 0 {
+                    self.notify(ctx, tr_fmt!("Not imported: {} objects", parts.skipped));
+                }
+                let whole = !parts.settings.is_empty();
+                let width = parts.size().x;
+                if !whole && width > 0.0 {
+                    parts.scale(openecraft_core::symbol_image::WIDTH / width);
+                }
+                let ask = DrawingAsk::new(name, self.open_symbol_with_objects(), parts, "create_symbol_from_image");
+                if ask.open.is_some() || !whole {
+                    self.symed.open = true;
+                    self.symed.drawing_ask = Some(ask);
+                } else {
+                    let told = add_drawing_symbol(&mut self.session, &mut self.symed, ask);
+                    self.tell(ctx, told);
+                }
+            }
+            Err(e) => self.notify_error(ctx, tr_fmt!("SVG import failed: {}", e)),
+        }
+    }
+
     /// Makes the bitmap `file` the fallback image of the part picture that was selected when the dialog was opened
     /// (`SymbolEditor::picture_target`); a picture gone meanwhile is refused and said.
     pub(super) fn symbol_picture_loaded(&mut self, ctx: &egui::Context, file: openecraft_core::document::Document) {
@@ -100,6 +123,9 @@ impl App {
     /// shown whole, its connection points are added in the symbol editor.
     pub(super) fn symbol_image_loaded(&mut self, ctx: &egui::Context, file: &str, bytes: &[u8]) {
         let name = file.rsplit_once('.').map_or(file, |(stem, _)| stem);
+        if openecraft_core::symbol_svg::is_svg(bytes) {
+            return self.import_svg_symbol(ctx, name, &String::from_utf8_lossy(bytes));
+        }
         match openecraft_core::symbol_image::symbol(&self.session.prj.symbols, name, file, bytes, openecraft_core::symbol_image::WIDTH, None, Vec::new()) {
             Ok(u) => {
                 self.symed.open = true;

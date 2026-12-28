@@ -97,15 +97,15 @@ symbols of the project, draws the selected symbols with the copy and opens it in
 the simulation treat them as before. For all placements at once, the symbol editor lists the built-in symbols the
 pages use: **Copy into project and edit all N placements** draws every one of them with one copy, one undo step
 (`copy_symbol_for_all`); placements on released pages, on pages another user holds and on pages that a working section keeps stay as they are; the editor says before how many a section keeps.
-**From drawing or image…** imports a drawing (DXF, DWG, SVG) or a picture (PNG, JPEG): a dialog
+**Import… › Drawing or image (DXF, DWG, SVG, PNG, JPEG)…** imports a drawing (DXF, DWG, SVG) or a picture (PNG, JPEG): a dialog
 asks for its size (scale, width or height; the proportions stay) and whether it becomes a new symbol, named after
 the file, or is appended to the open one. A picture becomes an image, 40 mm wide unless changed, a drawing its
 lines, shapes and texts; the top left corner is the insertion point, and the connection
 points are then set on it. The command `create_symbol_from_image` does the same (not for DWG) with a
 size of its own and named connection points (`pins` as `VIN:0,8;GND:40,8`, in mm from
 the top left corner, y downwards, on the 4 mm grid, each with a name and a point of its
-own); it answers with what the symbol still lacks. Filled shapes of a drawing stay
-filled only when they are black or nearly so; lighter ones become outlines. A picture
+own); it answers with what the symbol still lacks. The shapes of a
+drawing keep their colours, line widths and line types. A picture
 file may hold up to 4 MiB.
 **DXF:** *Export… › The selected symbol as DXF drawing* writes the whole symbol for other CAD
 programs: lines, outlines, circles, fills and texts with their colours and line widths, a dynamic
@@ -118,6 +118,15 @@ program: they are on the locked layer `OEC_GRID` and never read back. *Import…
 also after it was changed in a CAD program, and the drawing of any other program as the
 graphics of a new symbol; when the open symbol has objects, the editor asks whether to
 append the drawing to it. A drawing may have up to 5 MB and 50,000 objects.
+**SVG:** *Export… › The selected symbol as SVG drawing* writes the symbol for drawing programs and web
+pages, its pictures in the file. *Import… › Drawing or image (DXF, DWG, SVG, PNG, JPEG)…* reads such a drawing back as the whole symbol, with
+its connection points and settings, also after another program changed it. The texts beside a connection point are
+its designation and its fields, and changing them changes the connection point: `DESIGNATION_SIDE` (`auto`, `left`,
+`right`, `above`, `below`), `CONTACT_DIRECTION` (`all` or some of `up right down left`), `INTERNAL` (`yes`, `no`),
+`FLUID_PORT` (`none`, `supply`, `pressure`, `working`, `exhaust`, `return`, `pilot`, `suction`, `leakage`, `measuring`,
+`passage`) and `WHEN` (its condition). A copied group is a new connection point.
+Inkscape shows the layers *Graphics*, *Bridges* and *Connection points*; a line on *Bridges* from one connection point
+to another is a bridge. With *Grid points* the export adds the grid as a locked layer, which is not imported.
 A selected element shows **grips** like the shapes of a page: the corners and edge
 middles of rectangles, the corners of images (the aspect ratio is kept), the ends and
 corner points of lines and polylines, the ends and middle of an arc, four points on a circle for its radius. Its round
@@ -191,6 +200,8 @@ buttons to move or delete it; **Add property** adds a property as a new part, an
 **Add** offers texts, functions, conditions, a **Separator text** (in a join) and
 variables. Errors and the estimated steps show as it changes; one save is one undo
 step.
+Of other drawings, gradients come as
+outlines; transparency, filters and masks are not read.
 
 A format can also define a **list**, such as the I/O points of a card or the connection points of a device: it begins
 with `each point in connection_points`, and every further line is a part of an entry (`name: point.name`). Every entry

@@ -812,16 +812,16 @@ fn look(color: Option<[u8; 3]>) -> Ink {
 }
 
 /// A TEXT object of a symbol.
-struct SymbolText {
-    pos: P,
-    text: String,
-    style: TextStyle,
-    color: Option<[u8; 3]>,
+pub(crate) struct SymbolText {
+    pub pos: P,
+    pub text: String,
+    pub style: TextStyle,
+    pub color: Option<[u8; 3]>,
 }
 
 /// The TEXT objects of a graphic: a text, the token of a dynamic text, the rows of an attribute block. They have the
 /// angle and anchor the model holds: no turn to upright as the page drawing makes.
-fn texts_of(prim: &Prim) -> Vec<SymbolText> {
+pub(crate) fn texts_of(prim: &Prim) -> Vec<SymbolText> {
     let of = |pos, text, size, anchor, angle: f32, color| SymbolText { pos, text, style: TextStyle { angle, ..TextStyle::plain(size, anchor, VAnchor::Middle) }, color };
     match prim {
         Prim::Text { pos, text, size, anchor, angle, color, width_factor } => {
@@ -839,7 +839,7 @@ fn texts_of(prim: &Prim) -> Vec<SymbolText> {
 }
 
 /// The corners of the box of a text: its width along the baseline, its capitals above and its descenders below it.
-fn text_corners(t: &SymbolText) -> [P; 4] {
+pub(crate) fn text_corners(t: &SymbolText) -> [P; 4] {
     let (start, size) = (text_start(t.pos, &t.text, &t.style), t.style.size);
     let width = t.style.width * crate::text::drawn_width(&t.text, size, false);
     [p(0.0, -size), p(width, -size), p(width, 0.3 * size), p(0.0, 0.3 * size)].map(|q| start + crate::text::rotate(q, t.style.angle))
@@ -889,6 +889,36 @@ fn marker(name: &str, x: f32, y: f32) -> String {
     out
 }
 
+/// The values of [`SYMBOL_FIELDS`]; `graphics` and `images`: what the drawing cannot hold as objects.
+pub(crate) fn symbol_values(u: &UserSymbol, graphics: &str, images: &str) -> [String; 20] {
+    [
+        setting_text(&u.name), setting_text(&u.library), setting_text(&u.sort_key), setting_text(&u.letter), setting_text(&u.number),
+        setting_text(&u.class), setting_text(&u.func), setting_text(&u.domain), setting_text(&u.show_tag), setting_text(&u.show_pin_labels),
+        setting_text(&u.default_label), setting_text(&u.default_function_text), setting_text(&u.single_line), setting_text(&u.latching),
+        setting_text(&u.directed_junction), setting_text(&u.category), setting_text(&u.function_kind),
+        setting_text(&crate::model::symlib::SymbolProperties {
+            default_values: u.default_values.clone(), auto_number: u.auto_number, plc_point: u.plc_point, plc_channel: u.plc_channel.clone(),
+            plc_channels: u.plc_channels.clone(), based_on: u.based_on.clone(), ema_revision: u.ema_revision.clone(), source_data: u.source_data.clone(),
+            inputs: u.inputs.clone(), bridges: u.bridges.clone(),
+        }),
+        graphics.to_string(),
+        images.to_string(),
+    ]
+}
+
+/// The values of [`PIN_FIELDS`] of the connection point `i`.
+pub(crate) fn pin_values(u: &UserSymbol, i: usize, pin: &crate::model::symlib::UserPin) -> [String; 7] {
+    [
+        pin.label.clone(),
+        u.pin_label_sides.get(&i).map_or(String::new(), setting_text),
+        u.pin_directions.get(&i).map_or(String::new(), |v| v.to_string()),
+        if pin.internal { "1" } else { "0" }.to_string(),
+        u.fluid_ports.get(&i).map_or(String::new(), setting_text),
+        pin.when.clone(),
+        i.to_string(),
+    ]
+}
+
 /// The settings, connection points and bridges of a symbol as DXF objects. A connection point is an `OEC_PIN` INSERT at its
 /// position with ATTRIB fields ([`PIN_FIELDS`]); a bridge is a LINE on [`BRIDGE_LAYER`] between the connection points it
 /// links.
@@ -919,19 +949,7 @@ fn logic_objects(d: &mut DxfDraw, u: &UserSymbol, graphics: &str, images: &str) 
             d.defs.push((name.to_string(), def));
         }
     }
-    let settings = [
-        setting_text(&u.name), setting_text(&u.library), setting_text(&u.sort_key), setting_text(&u.letter), setting_text(&u.number),
-        setting_text(&u.class), setting_text(&u.func), setting_text(&u.domain), setting_text(&u.show_tag), setting_text(&u.show_pin_labels),
-        setting_text(&u.default_label), setting_text(&u.default_function_text), setting_text(&u.single_line), setting_text(&u.latching),
-        setting_text(&u.directed_junction), setting_text(&u.category), setting_text(&u.function_kind),
-        setting_text(&crate::model::symlib::SymbolProperties {
-            default_values: u.default_values.clone(), auto_number: u.auto_number, plc_point: u.plc_point, plc_channel: u.plc_channel.clone(),
-            plc_channels: u.plc_channels.clone(), based_on: u.based_on.clone(), ema_revision: u.ema_revision.clone(), source_data: u.source_data.clone(),
-            inputs: u.inputs.clone(), bridges: u.bridges.clone(),
-        }),
-        graphics.to_string(),
-        images.to_string(),
-    ];
+    let settings = symbol_values(u, graphics, images);
     let _ = write!(d.out, "0\nINSERT\n8\n{LOGIC_LAYER}\n2\nOEC_SYMBOL\n10\n{cx:.4}\n20\n{cy:.4}\n66\n1\n");
     for (i, (tag, value)) in SYMBOL_FIELDS.iter().zip(settings).enumerate() {
         let (x, y) = stack(i);
@@ -941,18 +959,7 @@ fn logic_objects(d: &mut DxfDraw, u: &UserSymbol, graphics: &str, images: &str) 
     let at = |q: P| (q.x, -q.y);
     for (i, pin) in u.pins.iter().enumerate() {
         let (x, y) = at(pin.pos);
-        let side = u.pin_label_sides.get(&i).map_or(String::new(), setting_text);
-        let direction = u.pin_directions.get(&i).map_or(String::new(), |v| v.to_string());
-        let fluid = u.fluid_ports.get(&i).map_or(String::new(), setting_text);
-        let values = [
-            pin.label.clone(),
-            side,
-            direction,
-            if pin.internal { "1" } else { "0" }.to_string(),
-            fluid,
-            pin.when.clone(),
-            i.to_string(),
-        ];
+        let values = pin_values(u, i, pin);
         let _ = write!(d.out, "0\nINSERT\n8\n{LOGIC_LAYER}\n2\nOEC_PIN\n10\n{x:.4}\n20\n{y:.4}\n66\n1\n");
         for (j, (tag, value)) in PIN_FIELDS.iter().zip(values).enumerate() {
             d.out.push_str(&attribs(tag, &value, x + PIN_FIELD_X, y + PIN_FIELD_Y - j as f32 * FIELD_STEP));

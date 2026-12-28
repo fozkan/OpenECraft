@@ -199,7 +199,6 @@ Opens the project file of another program, e.g. of Elektroplanung (.epr), as a n
 Order: Number, Manufacturer, Description, Price or Modified	Порядок: Number, Manufacturer, Description, Price или Modified
 Output file	Выходной файл
 Output file (JSON)	Выходной файл (JSON)
-Output file: .dwg for a DWG drawing, else DXF	Выходной файл: .dwg для чертежа DWG, иначе DXF
 Outputs report pages as fixed pages into another project file; pages output from this project before are replaced	Выводит листы отчётов как постоянные листы в другой файл проекта; листы, ранее выведенные из этого проекта, заменяются
 PDF file with comments	Файл PDF с комментариями
 Page after which the copies are inserted (default: at the end)	Лист, после которого вставляются копии (по умолчанию: в конце)
@@ -336,7 +335,6 @@ Who creates the project (Created by)	Кто создаёт проект (Соз�
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Вычисляет значения шаблона проекта для заданных параметров (номинальный ток, диапазоны уставок, изделия), не создавая проект
 Workspace file (JSON, exported by the editor)	Файл рабочих пространств (JSON, экспортированный редактором)
 Workspace file to take the workspaces of	Файл рабочих пространств, из которого берутся рабочие пространства
-Writes a title block as a DXF or DWG drawing to change in a CAD program; title_block_from_file reads it back	Записывает основную надпись как чертёж DXF или DWG для изменения в программе CAD; title_block_from_file читает её обратно
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Ничего не записывает: перечисляет файлы не в канонической форме и завершается с ошибкой, если они есть
 Writes the check scheme of the project (checks switched off, message levels) to a file	Записывает схему проверки проекта (отключённые проверки, уровни сообщений) в файл
 Writes the embedded file of a document page	Записывает встроенный файл листа документа

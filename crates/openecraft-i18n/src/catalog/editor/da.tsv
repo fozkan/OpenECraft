@@ -954,6 +954,7 @@ Draw wires in their colour (also in PDF and SVG); saved with the project	Tegn le
 Drawing (DXF, DWG)	Tegning (DXF, DWG)
 Drawing area {} x {} mm, column width {} mm	Tegneområde {} x {} mm, kolonnebredde {} mm
 Drawing as new page	Tegning som ny side
+Drawing or image (DXF, DWG, SVG, PNG, JPEG)…	Tegning eller billede (DXF, DWG, SVG, PNG, JPEG)…
 Drawings and images (DXF, DWG, SVG, PNG, JPEG)	Tegninger og billeder (DXF, DWG, SVG, PNG, JPEG)
 Drawn as a connection dot; the routing stays	Tegnes som et forbindelsespunkt; føringen bevares
 Drawn form	Tegnet formular
@@ -1191,7 +1192,6 @@ Freeze route	Fastlås føring
 From / to	Fra / til
 From a region that contains it	Fra et område, der indeholder det
 From a template file…	Fra en skabelonfil…
-From drawing or image…	Fra tegning eller billede…
 From row to row; 0: free of shade in winter	Fra række til række; 0: skyggefrit om vinteren
 From the 3D routing	Fra 3D-føringen
 From the arrow	Efter pilen
@@ -3394,7 +3394,7 @@ Timing diagram (SVG)	Tidsdiagram (SVG)
 Title	Titel
 Title block by page type	Tegningshoved pr. sidetype
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	Tegningshoved for sider med denne ramme, der ikke vælger et, f.eks. et smallere til A4 stående
-Title blocks and report schemes (JSON, DXF, DWG)	Tegningshoveder og rapportskemaer (JSON, DXF, DWG)
+Title blocks and report schemes (JSON, DXF, DWG, SVG)	Tegningshoveder og rapportskemaer (JSON, DXF, DWG, SVG)
 Title blocks, plot frames and page templates	Tegningshoveder, plotrammer og sideskabeloner
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Tegningshoveder, rapportskemaer og tegningsrammer, som alle projekter deler på komponentserveren (Komponenter › Komponentserver)
 Title or standard, e.g. VDE 0100-600	Titel eller standard, f.eks. VDE 0100-600

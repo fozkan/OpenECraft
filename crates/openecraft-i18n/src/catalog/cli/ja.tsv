@@ -191,7 +191,6 @@ Opens the project file of another program, e.g. of Elektroplanung (.epr), as a n
 Order: Number, Manufacturer, Description, Price or Modified	並び順: Number、Manufacturer、Description、Price または Modified
 Output file	出力ファイル
 Output file (JSON)	出力ファイル (JSON)
-Output file: .dwg for a DWG drawing, else DXF	出力ファイル: DWG 図面は .dwg、それ以外は DXF
 Outputs report pages as fixed pages into another project file; pages output from this project before are replaced	レポートページを固定ページとして別のプロジェクトファイルに出力します。以前にこのプロジェクトから出力したページは置き換えられます
 PDF file with comments	コメント付き PDF ファイル
 Page after which the copies are inserted (default: at the end)	コピーを挿入する位置の直前のページ（既定: 末尾）
@@ -323,7 +322,6 @@ Who creates the project (Created by)	プロジェクトの作成者 (作成者)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	プロジェクトを開始せずに、指定したパラメーターでのプロジェクトテンプレートの値 (定格電流、設定範囲、部品) を計算します
 Workspace file (JSON, exported by the editor)	ワークスペースのファイル (JSON、エディターでエクスポート)
 Workspace file to take the workspaces of	ワークスペースを取り込むワークスペースのファイル
-Writes a title block as a DXF or DWG drawing to change in a CAD program; title_block_from_file reads it back	表題欄を CAD プログラムで変更するための DXF または DWG 図面として書き込みます。title_block_from_file で読み込めます
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	何も書き込みません: 正規の形式でないファイルを一覧表示し、ある場合は失敗します
 Writes the check scheme of the project (checks switched off, message levels) to a file	プロジェクトのチェックスキーム (オフにしたチェック、メッセージレベル) をファイルに書き込みます
 Writes the embedded file of a document page	ドキュメントページの埋め込みファイルを書き出します

@@ -199,7 +199,6 @@ Opens the project file of another program, e.g. of Elektroplanung (.epr), as a n
 Order: Number, Manufacturer, Description, Price or Modified	Ordine: Number, Manufacturer, Description, Price o Modified
 Output file	File di output
 Output file (JSON)	File di output (JSON)
-Output file: .dwg for a DWG drawing, else DXF	File di uscita: .dwg per un disegno DWG, altrimenti DXF
 Outputs report pages as fixed pages into another project file; pages output from this project before are replaced	Emette le pagine di report come pagine fisse in un altro file di progetto; le pagine emesse in precedenza da questo progetto vengono sostituite
 PDF file with comments	File PDF con commenti
 Page after which the copies are inserted (default: at the end)	Pagina dopo la quale vengono inserite le copie (predefinito: alla fine)
@@ -336,7 +335,6 @@ Who creates the project (Created by)	Chi crea il progetto (Creato da)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Calcola i valori di un modello di progetto per i parametri indicati (corrente nominale, campi di regolazione, articoli) senza avviare un progetto
 Workspace file (JSON, exported by the editor)	File di aree di lavoro (JSON, esportato dall'editor)
 Workspace file to take the workspaces of	File di aree di lavoro di cui prendere le aree di lavoro
-Writes a title block as a DXF or DWG drawing to change in a CAD program; title_block_from_file reads it back	Scrive un cartiglio come disegno DXF o DWG da modificare in un programma CAD; title_block_from_file lo rilegge
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Non scrive nulla: elenca i file che non sono nella forma canonica e fallisce se ce ne sono
 Writes the check scheme of the project (checks switched off, message levels) to a file	Scrive lo schema di verifica del progetto (verifiche disattivate, livelli dei messaggi) in un file
 Writes the embedded file of a document page	Scrive il file incorporato di una pagina documento

@@ -954,6 +954,7 @@ Draw wires in their colour (also in PDF and SVG); saved with the project	Kreslit
 Drawing (DXF, DWG)	Výkres (DXF, DWG)
 Drawing area {} x {} mm, column width {} mm	Kreslicí plocha {} x {} mm, šířka sloupce {} mm
 Drawing as new page	Výkres jako nová stránka
+Drawing or image (DXF, DWG, SVG, PNG, JPEG)…	Výkres nebo obrázek (DXF, DWG, SVG, PNG, JPEG)…
 Drawings and images (DXF, DWG, SVG, PNG, JPEG)	Výkresy a obrázky (DXF, DWG, SVG, PNG, JPEG)
 Drawn as a connection dot; the routing stays	Kreslen jako spojovací bod; vedení zůstává
 Drawn form	Kreslený formulář
@@ -1191,7 +1192,6 @@ Freeze route	Zmrazit trasu
 From / to	Od / do
 From a region that contains it	Z oblasti, která jej obsahuje
 From a template file…	Ze souboru šablony…
-From drawing or image…	Z výkresu nebo obrázku…
 From row to row; 0: free of shade in winter	Od řady k řadě; 0: bez zastínění v zimě
 From the 3D routing	Z 3D trasování
 From the arrow	Podle šipky
@@ -3394,7 +3394,7 @@ Timing diagram (SVG)	Časový diagram (SVG)
 Title	Název
 Title block by page type	Razítko podle typu stránky
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	Razítko stránek s tímto rámečkem, které žádné nevybírají, např. užší pro A4 na výšku
-Title blocks and report schemes (JSON, DXF, DWG)	Razítka a schémata sestav (JSON, DXF, DWG)
+Title blocks and report schemes (JSON, DXF, DWG, SVG)	Razítka a schémata sestav (JSON, DXF, DWG, SVG)
 Title blocks, plot frames and page templates	Rohová razítka, rámečky výkresů a šablony stránek
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Razítka, schémata sestav a rámečky sdílené všemi projekty na serveru dílů (Díly › Server dílů)
 Title or standard, e.g. VDE 0100-600	Název nebo norma, např. VDE 0100-600

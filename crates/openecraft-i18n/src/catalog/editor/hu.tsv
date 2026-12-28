@@ -955,6 +955,7 @@ Draw wires in their colour (also in PDF and SVG); saved with the project	Vezeté
 Drawing (DXF, DWG)	Rajz (DXF, DWG)
 Drawing area {} x {} mm, column width {} mm	Rajzterület {} x {} mm, oszlopszélesség {} mm
 Drawing as new page	Rajz új oldalként
+Drawing or image (DXF, DWG, SVG, PNG, JPEG)…	Rajz vagy kép (DXF, DWG, SVG, PNG, JPEG)…
 Drawings and images (DXF, DWG, SVG, PNG, JPEG)	Rajzok és képek (DXF, DWG, SVG, PNG, JPEG)
 Drawn as a connection dot; the routing stays	Csatlakozási pontként rajzolva; az útvonal megmarad
 Drawn form	Rajzolt űrlap
@@ -1194,7 +1195,6 @@ Freeze route	Nyomvonal rögzítése
 From / to	Forrás / cél
 From a region that contains it	Az őt tartalmazó tartományból
 From a template file…	Sablonfájlból…
-From drawing or image…	Rajzból vagy képből…
 From row to row; 0: free of shade in winter	Sortól sorig; 0: télen árnyékmentes
 From the 3D routing	A 3D-nyomvonalból
 From the arrow	A nyíl szerint
@@ -3399,7 +3399,7 @@ Timing diagram (SVG)	Idődiagram (SVG)
 Title	Cím
 Title block by page type	Szövegmező oldaltípus szerint
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	Az e kerettel rendelkező, saját szövegmezőt nem választó oldalak szövegmezője, pl. keskenyebb A4 állóhoz
-Title blocks and report schemes (JSON, DXF, DWG)	Szövegmezők és jelentéssémák (JSON, DXF, DWG)
+Title blocks and report schemes (JSON, DXF, DWG, SVG)	Szövegmezők és jelentéssémák (JSON, DXF, DWG, SVG)
 Title blocks, plot frames and page templates	Szövegmezők, rajzkeretek és oldalsablonok
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Az összes projekt által megosztott szövegmezők, jelentéssémák és rajzkeretek az alkatrészkiszolgálón (Alkatrészek › Alkatrészkiszolgáló)
 Title or standard, e.g. VDE 0100-600	Cím vagy szabvány, pl. VDE 0100-600

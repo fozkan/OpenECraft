@@ -192,6 +192,9 @@ donnés pour leurs étiquettes (`DRAWINGTITLE1={page.description}`), les blocs i
 décomposés, les calques non tracés omis. Un rectangle moins haut que la zone du
 cartouche se place en bas à droite de celle-ci ; un plus haut demande sa hauteur comme
 hauteur du cartouche du cadre (`set_frame title_height=…`).
+**Cartouches en SVG :** *Exporter… › Le cartouche sélectionné en dessin SVG* écrit le cartouche affiché pour les programmes de dessin, ses images dans le fichier.
+*Importer…* le relit avec ses conditions et ses espaces réservés (`{page.description}`) et prend ce qui y a été modifié ou ajouté ;
+il n'a pas de repères. `title_block_to_file` et `title_block_from_file` font de même pour les fichiers en `.svg`.
 **Cartouches en dessins :** *Formulaires et cadres › Cartouches › Exporter…* écrit le cartouche
 affiché en dessin DXF ou DWG à modifier dans un logiciel de CAO, et *Importer…* le relit, même avec
 votre propre cartouche placé dedans (`title_block_to_file` et `title_block_from_file` en ligne de

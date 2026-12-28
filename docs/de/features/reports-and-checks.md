@@ -196,6 +196,9 @@ angegebenen Platzhalter (`DRAWINGTITLE1={page.description}`), verschachtelte Bl�
 aufgelöst, nicht geplottete Layer ausgelassen. Ein Rechteck, das niedriger als der
 Schriftfeldbereich ist, sitzt unten rechts darin; ein höheres braucht seine Höhe als
 *Höhe des Schriftfelds* des Plotrahmens (`set_frame title_height=…`).
+**Schriftfelder als SVG:** *Exportieren… › Das ausgewählte Schriftfeld als SVG-Zeichnung* schreibt das angezeigte Schriftfeld für Zeichenprogramme, seine Bilder in der Datei.
+*Importieren…* liest es mit Bedingungen und Platzhaltern (`{page.description}`) zurück und übernimmt, was dort geändert oder ergänzt wurde;
+Hilfslinien gibt es keine. `title_block_to_file` und `title_block_from_file` tun dasselbe für Dateien mit der Endung `.svg`.
 **Schriftfelder als Zeichnungen:** *Formulare und Rahmen › Schriftfelder › Exportieren…* schreibt
 das angezeigte Schriftfeld als DXF- oder DWG-Zeichnung zum Ändern in einem CAD-Programm, und
 *Importieren…* liest sie zurück, auch mit einem eigenen, darin eingesetzten Schriftfeld

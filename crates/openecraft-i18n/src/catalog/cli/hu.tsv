@@ -200,7 +200,6 @@ Opens the project file of another program, e.g. of Elektroplanung (.epr), as a n
 Order: Number, Manufacturer, Description, Price or Modified	Sorrend: Number, Manufacturer, Description, Price vagy Modified
 Output file	Kimeneti fájl
 Output file (JSON)	Kimeneti fájl (JSON)
-Output file: .dwg for a DWG drawing, else DXF	Kimeneti fájl: .dwg DWG-rajzhoz, különben DXF
 Outputs report pages as fixed pages into another project file; pages output from this project before are replaced	Rögzített oldalakként egy másik projektfájlba adja ki a kimutatásoldalakat; az ebből a projektből korábban kiadott oldalak lecserélődnek
 PDF file with comments	PDF-fájl megjegyzésekkel
 Page after which the copies are inserted (default: at the end)	Az oldal, amely után a másolatok bekerülnek (alapértelmezés: a végére)
@@ -337,7 +336,6 @@ Who creates the project (Created by)	Ki hozza létre a projektet (Létrehozta)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Kiszámítja egy projektsablon értékeit a megadott paraméterekhez (névleges áram, beállítási tartományok, cikkek) projekt indítása nélkül
 Workspace file (JSON, exported by the editor)	Munkaterület-fájl (JSON, a szerkesztő exportálta)
 Workspace file to take the workspaces of	A munkaterület-fájl, amelynek munkaterületeit átveszi
-Writes a title block as a DXF or DWG drawing to change in a CAD program; title_block_from_file reads it back	Szövegmezőt ír DXF- vagy DWG-rajzként, hogy CAD-programban módosítható legyen; a title_block_from_file olvassa vissza
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Nem ír semmit: felsorolja a nem kanonikus formájú fájlokat, és hibával áll le, ha van ilyen
 Writes the check scheme of the project (checks switched off, message levels) to a file	Fájlba írja a projekt ellenőrzési sémáját (kikapcsolt ellenőrzések, üzenetszintek)
 Writes the embedded file of a document page	Kiírja egy dokumentumoldal beágyazott fájlját

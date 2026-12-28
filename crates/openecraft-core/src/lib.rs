@@ -72,6 +72,8 @@ pub mod subproject;
 pub mod transfer;
 pub mod svg;
 pub mod symbol_image;
+pub mod symbol_svg;
+pub mod title_block_svg;
 pub mod tables;
 pub mod text_fields;
 pub mod verify;

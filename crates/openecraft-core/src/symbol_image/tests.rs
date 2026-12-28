@@ -58,21 +58,18 @@ fn a_stretched_drawing_stretches_its_circles() {
 }
 
 #[test]
-fn only_dark_fills_stay_filled() {
-    // A light grey board body would be a solid block of the line ink.
+fn the_fills_of_a_drawing_keep_their_colours() {
     let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 10">
         <rect x="0" y="0" width="20" height="10" fill="#eee" stroke="none"/>
         <rect x="2" y="2" width="4" height="4" fill="green"/>
         <circle cx="10" cy="5" r="1" fill="black"/>
-        <circle cx="14" cy="5" r="1" fill="#111"/>
-        <circle cx="18" cy="5" r="1" style="fill: rgb(10, 10, 10)"/>
+        <circle cx="14" cy="5" r="1" fill="none" stroke="rgb(100%, 0%, 0%)"/>
     </svg>"##;
     let u = symbol(&[], "", "board.svg", svg.as_bytes(), 40.0, None, Vec::new()).unwrap();
-    let fills: Vec<bool> = u.prims.iter().map(|g| matches!(g, Prim::Poly { fill: true, .. } | Prim::Circle { fill: true, .. })).collect();
-    assert_eq!(fills, [false, false, true, true, true], "{:?}", u.prims);
-    assert!(matches!(&u.prims[0], Prim::Poly { pts, closed: true, .. } if pts.contains(&p(40.0, 20.0))));
-    assert!(dark("#000") && dark("rgb(0%, 0%, 0%)") && dark("currentcolor"));
-    assert!(!dark("#eeeeee") && !dark("lightgrey") && !dark("rgb(200 200 200)") && !dark("#12"));
+    assert!(matches!(&u.prims[0], Prim::Poly { pts, fill: true, color: Some([238, 238, 238]), paint, .. } if paint.no_stroke && pts.contains(&p(40.0, 20.0))), "{:?}", u.prims);
+    assert!(matches!(&u.prims[1], Prim::Poly { fill: true, color: Some([0, 128, 0]), paint, .. } if paint.no_stroke), "{:?}", u.prims);
+    assert!(matches!(&u.prims[2], Prim::Circle { fill: true, color: None, paint, .. } if paint.no_stroke));
+    assert!(matches!(&u.prims[3], Prim::Circle { fill: false, color: Some([255, 0, 0]), .. }));
 }
 
 #[test]

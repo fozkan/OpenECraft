@@ -201,7 +201,7 @@ Opens the project file of another program, e.g. of Elektroplanung (.epr), as a n
 Order: Number, Manufacturer, Description, Price or Modified	Sıralama: Number, Manufacturer, Description, Price veya Modified
 Output file	Çıktı dosyası
 Output file (JSON)	Çıktı dosyası (JSON)
-Output file: .dwg for a DWG drawing, else DXF	Çıktı dosyası: DWG çizimi için .dwg, yoksa DXF
+Output file: .dwg for a DWG drawing, .svg for an SVG drawing (pictures inside, no guides), else DXF	Çıktı dosyası: DWG çizimi için .dwg, SVG çizimi için .svg (resimler içinde, kılavuzsuz), yoksa DXF
 Outputs report pages as fixed pages into another project file; pages output from this project before are replaced	Rapor sayfalarını sabit sayfalar olarak başka bir proje dosyasına çıktı olarak verir; bu projeden daha önce çıktısı alınan sayfalar değiştirilir
 PDF file with comments	Yorumlu PDF dosyası
 Page after which the copies are inserted (default: at the end)	Kopyaların arkasına ekleneceği sayfa (varsayılan: sonda)
@@ -338,7 +338,7 @@ Who creates the project (Created by)	Projeyi kimin oluşturduğu (Oluşturan)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Bir proje başlatmadan, verilen parametreler için bir proje şablonunun değerlerini (anma akımı, ayar aralıkları, parçalar) hesaplar
 Workspace file (JSON, exported by the editor)	Çalışma alanı dosyası (JSON, düzenleyici tarafından dışa aktarılan)
 Workspace file to take the workspaces of	Çalışma alanları alınacak çalışma alanı dosyası
-Writes a title block as a DXF or DWG drawing to change in a CAD program; title_block_from_file reads it back	Bir anteti CAD programında değiştirmek üzere DXF veya DWG çizimi olarak yazar; title_block_from_file geri okur
+Writes a title block as a DXF, DWG or SVG drawing to change in another program; title_block_from_file reads it back	Bir anteti başka bir programda değiştirmek üzere DXF, DWG veya SVG çizimi olarak yazar; title_block_from_file geri okur
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Hiçbir şey yazmaz: kanonik biçimde olmayan dosyaları listeler ve varsa başarısız olur
 Writes the check scheme of the project (checks switched off, message levels) to a file	Projenin kontrol şemasını (kapatılan kontroller, mesaj seviyeleri) bir dosyaya yazar
 Writes the embedded file of a document page	Bir belge sayfasının gömülü dosyasını yazar

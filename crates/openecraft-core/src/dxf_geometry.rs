@@ -765,8 +765,8 @@ impl Tf {
 }
 
 /// The most objects of the drawing of a symbol, those of its blocks counted at every reference, and the most bytes of one.
-pub const MAX_OBJECTS: usize = 50_000;
-const MAX_SYMBOL_BYTES: usize = 5 << 20;
+pub(crate) const MAX_OBJECTS: usize = 50_000;
+pub(crate) const MAX_SYMBOL_BYTES: usize = 5 << 20;
 
 /// The keys of the two ends of a line.
 type Ends = [(i64, i64); 2];
@@ -1042,7 +1042,7 @@ pub struct SymbolParts {
     /// How many objects of the drawing are not read (types such as `HATCH`, `SPLINE` …).
     pub skipped: usize,
     /// Where the connection points are now, by their index when the symbol was exported.
-    places: HashMap<usize, usize>,
+    pub(crate) places: HashMap<usize, usize>,
 }
 
 /// The ATTRIB fields that follow the INSERT at `k`; `k` moves past them.
@@ -1099,7 +1099,7 @@ fn read_setting<T: serde::de::DeserializeOwned>(s: &str) -> Option<T> {
 
 /// [`read_setting`] of a value with measures: none when one is not finite, which a project file cannot hold (JSON reads
 /// `1e300` as infinite and writes it as `null`).
-fn read_measures<T: serde::Serialize + serde::de::DeserializeOwned>(s: &str) -> Option<T> {
+pub(crate) fn read_measures<T: serde::Serialize + serde::de::DeserializeOwned>(s: &str) -> Option<T> {
     let value: T = read_setting(s)?;
     serde_json::from_str(&serde_json::to_string(&value).ok()?).ok()
 }
@@ -1126,6 +1126,35 @@ impl SymbolParts {
         self.prims.iter_mut().for_each(|prim| symlib::scale(prim, k));
         for pin in &mut self.pins {
             pin.pos = pin.pos * k;
+        }
+    }
+
+    /// Takes the connection points `objs`: their index when the symbol was exported (`usize::MAX`: new), place and fields.
+    pub(crate) fn take_pins(&mut self, mut objs: Vec<(usize, P, HashMap<String, String>)>) {
+        objs.sort_by_key(|(i, _, _)| *i);
+        for (i, (index, at, attribs)) in objs.iter().enumerate() {
+            if *index != usize::MAX {
+                self.places.entry(*index).or_insert(i);
+            }
+            let text = |tag: &str| field(attribs, tag);
+            self.pins.push(UserPin { pos: *at, label: text("DESIGNATION"), internal: text("INTERNAL") == "1", when: text("WHEN") });
+            if let Ok(v) = text("CONTACT_DIRECTION").parse() {
+                self.pin_directions.insert(i, v);
+            }
+            if let Some(v) = read_setting(&text("DESIGNATION_SIDE")) {
+                self.pin_label_sides.insert(i, v);
+            }
+            if let Some(v) = read_setting(&text("FLUID_PORT")) {
+                self.fluid_ports.insert(i, v);
+            }
+        }
+    }
+
+    /// The fields that show connection points follow them.
+    pub(crate) fn follow_pins(&mut self) {
+        // Connection points taken out in the CAD program: the fields that show the others follow them.
+        if self.places.iter().any(|(old, new)| old != new) {
+            self.prims = self.prims.iter().filter_map(|prim| moved_fields(prim, &|i| self.places.get(&i).copied())).collect();
         }
     }
 
@@ -1216,7 +1245,7 @@ impl SymbolParts {
 }
 
 /// The exact extent of graphics and connection points (`bounds_of` adds a margin).
-fn extent(prims: &[Prim], pins: &[UserPin]) -> R {
+pub(crate) fn extent(prims: &[Prim], pins: &[UserPin]) -> R {
     let mut out = R::nothing();
     for bounds in prims.iter().map(crate::symbols::prim_bounds).filter(R::is_valid) {
         out.union(bounds);
@@ -1456,24 +1485,8 @@ pub fn symbol_parts_beside(text: &str, beside: impl Fn(&str) -> Option<Vec<u8>>)
     if symbols > 1 {
         return Err(tr("The drawing has more than one symbol (block OEC_SYMBOL)").to_string());
     }
-    pin_objs.sort_by_key(|(i, _, _)| *i);
     let mut out = SymbolParts { settings, ..Default::default() };
-    for (i, (index, at, attribs)) in pin_objs.iter().enumerate() {
-        if *index != usize::MAX {
-            out.places.entry(*index).or_insert(i);
-        }
-        let text = |tag: &str| field(attribs, tag);
-        out.pins.push(UserPin { pos: *at, label: text("DESIGNATION"), internal: text("INTERNAL") == "1", when: text("WHEN") });
-        if let Ok(v) = text("CONTACT_DIRECTION").parse() {
-            out.pin_directions.insert(i, v);
-        }
-        if let Some(v) = read_setting(&text("DESIGNATION_SIDE")) {
-            out.pin_label_sides.insert(i, v);
-        }
-        if let Some(v) = read_setting(&text("FLUID_PORT")) {
-            out.fluid_ports.insert(i, v);
-        }
-    }
+    out.take_pins(pin_objs);
     // A bridge LINE whose ends both lie on connection points is a bridge; any other line is a graphic. Of several points
     // in one place (each with its condition) the bridges of the exported symbol say which ones it links.
     let mut points: HashMap<(i64, i64), Vec<usize>> = HashMap::new();
@@ -1538,10 +1551,7 @@ pub fn symbol_parts_beside(text: &str, beside: impl Fn(&str) -> Option<Vec<u8>>)
     }
     // After the graphics above: their positions count the outlines too.
     merge_fills(&mut out.prims);
-    // Connection points taken out in the CAD program: the fields that show the others follow them.
-    if out.places.iter().any(|(old, new)| old != new) {
-        out.prims = out.prims.iter().filter_map(|prim| moved_fields(prim, &|i| out.places.get(&i).copied())).collect();
-    }
+    out.follow_pins();
     let least = extent(&out.prims, &out.pins);
     if symbols == 0 && out.pins.is_empty() && least.is_valid() {
         for prim in &mut out.prims {

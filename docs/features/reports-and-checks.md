@@ -172,6 +172,9 @@ for their tags (`DRAWINGTITLE1={page.description}`), nested blocks exploded, lay
 are not plotted left out. A rectangle lower than the title block area sits at its bottom
 right; a higher one needs its height as the title block height of the plot frame
 (`set_frame title_height=…`).
+**Title blocks as SVG:** *Export… › The selected title block as SVG drawing* writes the title block shown for drawing programs, its pictures in the file.
+*Import…* reads it back with its conditions and placeholders (`{page.description}`) and takes what was changed or added there; it has
+no guides. `title_block_to_file` and `title_block_from_file` do the same for files ending in `.svg`.
 **Title blocks as drawings:** *Forms and frames › Title blocks › Export…* writes the title block
 shown as a DXF or DWG drawing to change in a CAD program, and *Import…* reads it back, also with a
 title block of your own placed in it (`title_block_to_file` and `title_block_from_file` on the

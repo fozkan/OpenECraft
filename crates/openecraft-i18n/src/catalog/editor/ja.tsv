@@ -929,6 +929,7 @@ Draw wires in their colour (also in PDF and SVG); saved with the project	電線�
 Drawing (DXF, DWG)	図面 (DXF、DWG)
 Drawing area {} x {} mm, column width {} mm	描画領域 {} x {} mm、列幅 {} mm
 Drawing as new page	図面を新しいページとして
+Drawing or image (DXF, DWG, SVG, PNG, JPEG)…	図面または画像 (DXF, DWG, SVG, PNG, JPEG)…
 Drawings and images (DXF, DWG, SVG, PNG, JPEG)	図面と画像（DXF、DWG、SVG、PNG、JPEG）
 Drawn as a connection dot; the routing stays	接続点として描かれます。経路は保たれます
 Drawn form	描画フォーム
@@ -1159,7 +1160,6 @@ Freeze route	ルートを固定
 From / to	接続元 / 接続先
 From a region that contains it	それを含む領域から
 From a template file…	テンプレートファイルから…
-From drawing or image…	図面または画像から…
 From row to row; 0: free of shade in winter	列から列まで。0：冬に影ができない
 From the arrow	矢印に従う
 From the function definition	機能定義から
@@ -3285,7 +3285,7 @@ Timing diagram (SVG)	タイムチャート (SVG)
 Title	タイトル
 Title block by page type	ページの種類ごとの表題欄
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	この図枠で表題欄を選んでいないページの表題欄（例: A4 縦用の小さいもの）
-Title blocks and report schemes (JSON, DXF, DWG)	表題欄とレポート形式 (JSON, DXF, DWG)
+Title blocks and report schemes (JSON, DXF, DWG, SVG)	表題欄とレポート形式 (JSON, DXF, DWG, SVG)
 Title blocks, plot frames and page templates	表題欄、図枠、ページテンプレート
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	部品サーバー上ですべてのプロジェクトが共有する表題欄、レポートスキーム、図枠（部品 › 部品サーバー）
 Title or standard, e.g. VDE 0100-600	タイトルまたは規格 (例: VDE 0100-600)

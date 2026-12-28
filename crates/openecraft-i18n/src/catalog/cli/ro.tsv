@@ -199,7 +199,6 @@ Opens the project file of another program, e.g. of Elektroplanung (.epr), as a n
 Order: Number, Manufacturer, Description, Price or Modified	Ordine: Number, Manufacturer, Description, Price sau Modified
 Output file	Fișier de ieșire
 Output file (JSON)	Fișier de ieșire (JSON)
-Output file: .dwg for a DWG drawing, else DXF	Fișier de ieșire: .dwg pentru un desen DWG, altfel DXF
 Outputs report pages as fixed pages into another project file; pages output from this project before are replaced	Transmite paginile de raport ca pagini fixe într-un alt fișier de proiect; paginile transmise anterior din acest proiect sunt înlocuite
 PDF file with comments	Fișier PDF cu comentarii
 Page after which the copies are inserted (default: at the end)	Pagina după care se inserează copiile (implicit: la sfârșit)
@@ -336,7 +335,6 @@ Who creates the project (Created by)	Cine creează proiectul (Creat de)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Calculează valorile unui șablon de proiect pentru parametrii dați (curent nominal, domenii de reglaj, articole) fără a porni un proiect
 Workspace file (JSON, exported by the editor)	Fișier de spații de lucru (JSON, exportat de editor)
 Workspace file to take the workspaces of	Fișierul de spații de lucru din care se preiau spațiile de lucru
-Writes a title block as a DXF or DWG drawing to change in a CAD program; title_block_from_file reads it back	Scrie un cartuș ca desen DXF sau DWG pentru a fi modificat într-un program CAD; title_block_from_file îl citește înapoi
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Nu scrie nimic: listează fișierele care nu sunt în forma canonică și eșuează dacă există
 Writes the check scheme of the project (checks switched off, message levels) to a file	Scrie schema de verificare a proiectului (verificări dezactivate, niveluri de mesaj) într-un fișier
 Writes the embedded file of a document page	Scrie fișierul încorporat al unei pagini de document

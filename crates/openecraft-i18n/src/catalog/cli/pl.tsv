@@ -199,7 +199,6 @@ Opens the project file of another program, e.g. of Elektroplanung (.epr), as a n
 Order: Number, Manufacturer, Description, Price or Modified	Kolejność: Number, Manufacturer, Description, Price lub Modified
 Output file	Plik wyjściowy
 Output file (JSON)	Plik wyjściowy (JSON)
-Output file: .dwg for a DWG drawing, else DXF	Plik wyjściowy: .dwg dla rysunku DWG, w przeciwnym razie DXF
 Outputs report pages as fixed pages into another project file; pages output from this project before are replaced	Wyprowadza strony raportów jako stałe strony do innego pliku projektu; strony wcześniej wyprowadzone z tego projektu są zastępowane
 PDF file with comments	Plik PDF z komentarzami
 Page after which the copies are inserted (default: at the end)	Strona, po której wstawiane są kopie (domyślnie: na końcu)
@@ -336,7 +335,6 @@ Who creates the project (Created by)	Kto tworzy projekt (Utworzone przez)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Oblicza wartości szablonu projektu dla podanych parametrów (prąd znamionowy, zakresy nastawy, artykuły) bez rozpoczynania projektu
 Workspace file (JSON, exported by the editor)	Plik obszarów roboczych (JSON, wyeksportowany przez edytor)
 Workspace file to take the workspaces of	Plik obszarów roboczych, z którego pobierane są obszary robocze
-Writes a title block as a DXF or DWG drawing to change in a CAD program; title_block_from_file reads it back	Zapisuje tabliczkę rysunkową jako rysunek DXF lub DWG do zmiany w programie CAD; title_block_from_file wczytuje ją z powrotem
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Niczego nie zapisuje: wypisuje pliki, które nie są w postaci kanonicznej, i kończy się błędem, jeśli takie są
 Writes the check scheme of the project (checks switched off, message levels) to a file	Zapisuje schemat kontroli projektu (wyłączone kontrole, poziomy komunikatów) do pliku
 Writes the embedded file of a document page	Zapisuje osadzony plik strony dokumentu

@@ -927,6 +927,7 @@ Draw wires in their colour (also in PDF and SVG); saved with the project	전선�
 Drawing (DXF, DWG)	도면(DXF, DWG)
 Drawing area {} x {} mm, column width {} mm	도면 영역 {} x {} mm, 열 너비 {} mm
 Drawing as new page	도면을 새 페이지로
+Drawing or image (DXF, DWG, SVG, PNG, JPEG)…	도면 또는 이미지 (DXF, DWG, SVG, PNG, JPEG)…
 Drawings and images (DXF, DWG, SVG, PNG, JPEG)	도면 및 이미지(DXF, DWG, SVG, PNG, JPEG)
 Drawn as a connection dot; the routing stays	연결점으로 그려집니다. 경로는 유지됩니다
 Drawn form	그린 양식
@@ -1157,7 +1158,6 @@ Freeze route	경로 고정
 From / to	시작 / 끝
 From a region that contains it	그것을 포함하는 영역에서
 From a template file…	템플릿 파일에서…
-From drawing or image…	도면 또는 이미지에서…
 From row to row; 0: free of shade in winter	열에서 열까지; 0: 겨울에 그늘 없음
 From the arrow	화살표 기준
 From the function definition	기능 정의에서
@@ -3281,7 +3281,7 @@ Timing diagram (SVG)	타임 차트(SVG)
 Title	제목
 Title block by page type	페이지 유형별 표제란
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	이 프레임을 쓰고 표제란을 선택하지 않은 페이지의 표제란(예: A4 세로용 좁은 표제란)
-Title blocks and report schemes (JSON, DXF, DWG)	표제란 및 보고서 구성 (JSON, DXF, DWG)
+Title blocks and report schemes (JSON, DXF, DWG, SVG)	표제란 및 보고서 구성 (JSON, DXF, DWG, SVG)
 Title blocks, plot frames and page templates	표제란, 플롯 프레임 및 페이지 템플릿
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	부품 서버에서 모든 프로젝트가 공유하는 표제란, 보고서 체계, 플롯 프레임(부품 › 부품 서버)
 Title or standard, e.g. VDE 0100-600	제목 또는 표준 (예: VDE 0100-600)

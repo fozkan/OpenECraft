@@ -191,7 +191,6 @@ Opens the project file of another program, e.g. of Elektroplanung (.epr), as a n
 Order: Number, Manufacturer, Description, Price or Modified	정렬: Number, Manufacturer, Description, Price 또는 Modified
 Output file	출력 파일
 Output file (JSON)	출력 파일(JSON)
-Output file: .dwg for a DWG drawing, else DXF	출력 파일: DWG 도면은 .dwg, 그 외에는 DXF
 Outputs report pages as fixed pages into another project file; pages output from this project before are replaced	보고서 페이지를 고정 페이지로 다른 프로젝트 파일에 출력합니다. 이전에 이 프로젝트에서 출력된 페이지는 교체됩니다
 PDF file with comments	주석이 있는 PDF 파일
 Page after which the copies are inserted (default: at the end)	복사본을 삽입할 위치 앞의 페이지(기본값: 끝)
@@ -323,7 +322,6 @@ Who creates the project (Created by)	프로젝트를 만드는 사람(작성자)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	프로젝트를 시작하지 않고 주어진 매개 변수에 대한 프로젝트 템플릿의 값(정격 전류, 설정 범위, 부품)을 계산합니다
 Workspace file (JSON, exported by the editor)	작업 공간 파일 (JSON, 편집기에서 내보냄)
 Workspace file to take the workspaces of	작업 공간을 가져올 작업 공간 파일
-Writes a title block as a DXF or DWG drawing to change in a CAD program; title_block_from_file reads it back	표제란을 CAD 프로그램에서 변경할 DXF 또는 DWG 도면으로 저장합니다. title_block_from_file로 다시 읽습니다
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	아무것도 쓰지 않습니다: 정규 형식이 아닌 파일을 나열하고 있으면 실패합니다
 Writes the check scheme of the project (checks switched off, message levels) to a file	프로젝트의 검사 스키마(꺼진 검사, 메시지 수준)를 파일에 씁니다
 Writes the embedded file of a document page	문서 페이지의 포함된 파일을 씁니다

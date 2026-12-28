@@ -2311,7 +2311,6 @@ Text while a revision is a draft or nothing is released yet (placeholders allowe
 Text while a revision is in review or was rejected	Teksti, kun revisio on tarkastettavana tai se hylättiin
 Text; placeholders such as {page} or {prop:Name} are filled in when drawn	Teksti; paikkamerkit, kuten {page} tai {prop:Name}, täytetään piirrettäessä
 The 3D model of {} is {} mm, the enclosure {} mm: it is not used, the 3D view shows plain walls	Kohteen {} 3D-malli on {} mm, kotelo {} mm: sitä ei käytetä, 3D-näkymä näyttää pelkät seinät
-The DXF drawing: the content of a .dxf file	DXF-piirustus: .dxf-tiedoston sisältö
 The ID this computer has in the project, as its entry in the client table holds it	Tämän tietokoneen tunnus projektissa sellaisena kuin sen rivi asiakastaulukossa sen sisältää
 The PLC cannot run in lockstep with the simulation, only on its own clock	PLC ei voi toimia tahdistettuna simulaation kanssa, vain omalla kellollaan
 The PLC cannot run on its own clock, only in lockstep with the simulation	PLC ei voi toimia omalla kellollaan, vain tahdistettuna simulaation kanssa

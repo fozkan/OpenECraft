@@ -184,6 +184,11 @@ fn title_blocks_are_written_as_drawings_and_read_back() {
     assert_eq!(std::fs::read(dir.join("out_1.png")).unwrap(), b"other");
     assert_eq!(std::fs::read(dir.join("out_2.png")).unwrap(), png);
 
+    let svg = dir.join("out.svg");
+    run(&mut s, "title_block_to_file", json!({ "name": "Company", "path": svg.to_str().unwrap() })).unwrap();
+    run(&mut s, "title_block_from_file", json!({ "name": "Back", "path": svg.to_str().unwrap() })).unwrap();
+    assert_eq!(items(&s, "Back"), before, "svg");
+
     let one = dir.join("one.dxf");
     let v = run(&mut s, "title_block_to_file", json!({ "name": "Company", "path": one.to_str().unwrap(), "single_file": true, "frame": false })).unwrap();
     assert_eq!(v["pictures"], json!([]));
