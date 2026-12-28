@@ -37,6 +37,10 @@ fn drawing_commands_make_only_typed_ops() {
     go(&mut prj, "align_items", json!({"page": pg, "ids": [sym, text], "align": "left"}));
     go(&mut prj, "bring_to_front", json!({"page": pg, "ids": [sym]}));
     go(&mut prj, "send_to_back", json!({"page": pg, "ids": [sym]}));
+    // A copy over it: a step passes only what overlaps.
+    go(&mut prj, "copy_items", json!({"page": pg, "ids": [sym], "dx": 2, "dy": 0}));
+    go(&mut prj, "bring_forward", json!({"page": pg, "ids": [sym]}));
+    go(&mut prj, "send_backward", json!({"page": pg, "ids": [sym]}));
     go(&mut prj, "add_cable_definition", json!({"page": pg, "points": [[50, 0], [50, 20]]}));
     go(&mut prj, "add_connection_definition", json!({"page": pg, "x": 70, "y": 10}));
     go(&mut prj, "place_definition_point", json!({"page": pg, "line": wire, "t": 0.25}));
