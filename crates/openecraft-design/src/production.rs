@@ -143,7 +143,7 @@ pub fn item_holes(it: &PanelItem, parts: &[Part]) -> Vec<Hole> {
 /// fitted with (which may have none), otherwise the part's own, with their thread and their
 /// places on the face, turned with the item. `None` for a part without such data.
 pub fn part_hole_places(it: &PanelItem, parts: &[Part]) -> Option<(String, Vec<P>)> {
-    let part = parts.iter().find(|x| x.number == it.part).or_else(|| crate::parts::catalog().iter().find(|x| x.number == it.part))?;
+    let part = part_of(it, parts)?;
     let (thread, places) = match part.drilling_pattern(&it.pattern) {
         Some(dp) => {
             let thread = if dp.hole_thread.is_empty() { &part.mounting_data.hole_thread } else { &dp.hole_thread };
@@ -151,14 +151,21 @@ pub fn part_hole_places(it: &PanelItem, parts: &[Part]) -> Option<(String, Vec<P
         }
         None => part_holes(part)?,
     };
+    Some((thread, places.into_iter().map(|q| turned_with(it, part, q)).collect()))
+}
+
+/// The part of an item: one of `parts`, else of the catalog.
+pub fn part_of<'a>(it: &PanelItem, parts: &'a [Part]) -> Option<&'a Part> {
+    parts.iter().find(|x| x.number == it.part).or_else(|| crate::parts::catalog().iter().find(|x| x.number == it.part))
+}
+
+/// The place on the face of a point of the front view of the item's part, turned with the item.
+pub fn turned_with(it: &PanelItem, part: &Part, q: P) -> P {
     // Turned devices (width and height swapped) turn their pattern.
     let swapped = (part.width - part.height).abs() > 0.5 && (it.w - part.height).abs() < 0.5 && (it.h - part.width).abs() < 0.5;
     let rotation = it.rotation.unwrap_or(if swapped { PanelRotation::Deg90 } else { PanelRotation::Deg0 });
-    let turned = |q: P| {
-        let [x, y] = rotation.map([q.x, q.y], [part.width, part.height]);
-        p(it.x + x, it.y + y)
-    };
-    Some((thread, places.into_iter().map(turned).collect()))
+    let [x, y] = rotation.map([q.x, q.y], [part.width, part.height]);
+    p(it.x + x, it.y + y)
 }
 
 /// Fixing points of an item as tapped holes (the pattern, independent of the

@@ -462,6 +462,7 @@ Give the latitude and the longitude together	Ange latitud och longitud tillsamma
 Give the latitude and the longitude: the reference point of the plot has none	Ange latitud och longitud: tomtens referenspunkt har ingen
 Give the month and the day together	Ange månad och dag tillsammans
 Give the name and the text of the file, or remove	Ange filens namn och text, eller remove
+Give the segments or the scheme of a plugin, not both	Ange segmenten eller schemat från ett plugin, inte båda
 Give the text of a weather file (epw), synthetic or remove	Ange texten i en väderfil (epw), synthetic eller remove
 Give the window (id) or the room	Ange fönstret (id) eller rummet
 Give x and y or a symbol	Ange x och y eller en symbol
@@ -797,6 +798,7 @@ Name both the building and the roof, or neither for a freestanding PV array	Ange
 Name in the list of templates	Namn i listan över mallar
 Name of a revision or checkpoint of the project to compare with instead	Namn på en revision eller kontrollpunkt i projektet att jämföra med i stället
 Name of a scenario of the project to play	Namn på ett scenario i projektet som ska spelas upp
+Name of a scheme a plugin offers for the kind (offered of list_numbering_schemes), copied into the project in place of segments	Namn på ett schema som ett plugin erbjuder för typen (offered i list_numbering_schemes), kopieras till projektet i stället för segments
 Name of the assembly	Byggruppens namn
 Name of the bar, e.g. L1 -Q1	Skenans namn, t.ex. L1 -Q1
 Name of the block	Blockets namn
@@ -876,6 +878,7 @@ No page template named {}	Ingen sidmall med namnet {}
 No page type {}	Ingen sidtyp {}
 No panel item with id {}	Inget layoutobjekt med ID {}
 No plot frame named {}	Ingen ritningsram med namnet {}
+No plugin offers a numbering scheme {} for the kind {}	Inget plugin erbjuder numreringsschemat {} för typen {}
 No potential definition {}	Ingen potentialdefinition {}
 No project function definition {}	Ingen funktionsdefinition {} i projektet
 No reference drawing {}	Ingen referensritning {}
@@ -1771,6 +1774,7 @@ z of the foot of the rod in the floor plan of the building, mm	z för stavens fo
 {} has no enclosure bayed to its right side	{} har ingen kapsling sammanbyggd på sin högra sida
 {} has no enclosure system; give one	{} har inget kapslingssystem; ange ett
 {} has no mounting plane {}	{} har inget monteringsplan {}
+{} has no price in {}	{} har inget pris i {}
 {} has no window to the sky	{} har inget fönster mot himlen
 {} is a built-in frame; give the frame a new name	{} är en inbyggd ram; ge ramen ett nytt namn
 {} is a built-in title block; give the title block a new name	{} är en inbyggd namnruta; ge namnrutan ett nytt namn
@@ -1802,4 +1806,3 @@ z of the foot of the rod in the floor plan of the building, mm	z för stavens fo
 {}: part {} is discontinued	{}: artikel {} har utgått
 {}: part {} is discontinued, successor {}	{}: artikel {} har utgått, efterföljare {}
 {}: the program to run is missing	{}: programmet som ska köras saknas
-{}: {} is too large	{}: {} är för stort

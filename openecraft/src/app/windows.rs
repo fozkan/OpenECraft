@@ -65,6 +65,14 @@ impl App {
         if let Some((name, csv)) = out.csv {
             self.export(ctx, name, ("CSV", "csv"), csv);
         }
+        if let Some((kind, section, excel)) = out.later {
+            let key = format!("{} {} {section}", if excel { "xlsx" } else { "csv" }, kind.as_str());
+            self.when_analysed(ctx, key, tables_to_export(kind, &section), move |app, ctx| {
+                let mut out = ReportsOut::default();
+                export_report(&mut app.session, &app.plugins, kind, &section, excel, &mut out);
+                app.reports_asked(ctx, out);
+            });
+        }
         if let Some(kind) = out.add_page {
             self.add_page(PageKind::Report(kind));
         }
@@ -167,6 +175,7 @@ impl App {
         self.upgrade_window(ctx);
         self.text_heights_window(ctx);
         self.raised_window(ctx);
+        self.changed_file_window(ctx);
         // One question at a time: Escape answers one of them.
         if !asked {
             self.repair_window(ctx);
@@ -325,7 +334,7 @@ impl App {
     pub(super) fn discard_cancelled(&mut self, ctx: &egui::Context) {
         self.discard.cancel();
         // What was read for the cancelled open belongs to no project.
-        self.opened = None;
+        (self.opened, self.opened_file) = (None, None);
         // The start's project is not opened: its page waits no more.
         self.pending_page = None;
         // A close that stopped reading the folder of the last session again: it is read again.
@@ -393,6 +402,36 @@ impl App {
                 self.notify_warning(ctx, tr("The project was not saved."));
             }
             None => {}
+        }
+    }
+
+    /// Asks what a save is to do with a project file another program changed; Cancel leaves the project unsaved.
+    fn changed_file_window(&mut self, ctx: &egui::Context) {
+        while self.changed_files.first().is_some_and(|c| self.session_of(c.project).is_none()) {
+            self.changed_files.remove(0);
+        }
+        let Some(changed) = self.changed_files.first() else { return };
+        let (question, copy) = (changed.question.clone(), format!("{}.replaced-1", io::short_name(&changed.path)));
+        let mut answer = None;
+        egui::Modal::new(egui::Id::unique("confirm_changed_file")).show(ctx, |ui| {
+            ui.set_width(420.0);
+            ui.label(question);
+            ui.label(tr_fmt!("Overwrite keeps the version of the other program beside the file, as {} or with the next free number.", copy));
+            ui.add_space(8.0);
+            ui.horizontal(|ui| {
+                if ui.button(tr("Save under another name…")).clicked() {
+                    answer = Some(files::ChangedAnswer::SaveAs);
+                }
+                if ui.button(tr("Overwrite")).clicked() {
+                    answer = Some(files::ChangedAnswer::Overwrite);
+                }
+                if ui.button(tr("Cancel")).clicked() || ui.input(|i| i.key_pressed(egui::Key::Escape)) {
+                    answer = Some(files::ChangedAnswer::Cancel);
+                }
+            });
+        });
+        if let Some(answer) = answer {
+            self.answer_changed(ctx, answer);
         }
     }
 

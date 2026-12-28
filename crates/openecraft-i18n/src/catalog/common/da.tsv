@@ -140,6 +140,7 @@ Connector	Stikforbinder
 Contact image	Kontaktspejl
 Contact voltage UB (V)	Berøringsspænding UB (V)
 Contactor	Kontaktor
+Contacts	Kontakter
 Contacts bounce when they close	Kontakterne preller, når de slutter
 Content	Indhold
 Control	Styring
@@ -176,6 +177,7 @@ Date	Dato
 Daylight factor	Dagslysfaktor
 Default	Standard
 Default value	Standardværdi
+Definition	Definition
 Degree of protection	Kapslingsklasse
 Delete	Slet
 Density	Densitet
@@ -221,6 +223,7 @@ Drive	Drev
 Drives	Drev
 EMC clearance	EMC-afstand
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN, TIA Portal og andre navne er varemærker tilhørende deres ejere. OpenECraft er et uafhængigt projekt.
+ERP number	ERP-nummer
 Earth electrode resistance RA (Ω)	Jordelektrodemodstand RA (Ω)
 Edit	Rediger
 Editor	Redaktør
@@ -408,6 +411,7 @@ Machine	Maskine
 Macro	Makro
 Macro name	Makronavn
 Macro of the library (default: its only macro)	Bibliotekets makro (standard: dets eneste makro)
+Macros	Makroer
 Main	Hoved
 Main earthing busbar (device) it is connected to; empty: none	Hovedjordskinne (apparat), som den er tilsluttet; tom: ingen
 Main earthing terminal	Hovedjordskinne
@@ -537,6 +541,7 @@ Not a valid rule set file: {}	Ikke en gyldig regelsætfil: {}
 Not applicable	Ikke relevant
 Not in the schematic	Ikke i diagrammet
 Not passed	Ikke godkendt
+Not placed	Ikke placeret
 Not rated	Ikke vurderet
 Not signed	Ikke underskrevet
 Not tested	Ikke afprøvet
@@ -574,6 +579,7 @@ Overview	Oversigt
 Own item of the visual inspection	Eget punkt i den visuelle kontrol
 PCT loop	PCT-sløjfe
 PCT loop overview	Oversigt over PCT-sløjfer
+PDM number	PDM-nummer
 PELV	PELV
 PL	PL
 PLC	PLC
@@ -903,6 +909,7 @@ The part number must not be empty	Artikelnummeret må ikke være tomt
 The plugin Project management is switched off	Pluginet Projektstyring er slået fra
 The plugin Sheets is switched off	Pluginet Ark er slået fra
 The plugin of the lighting calculation is switched off	Plugin'et til belysningsberegningen er slået fra
+The price refers to this many units	Prisen gælder for dette antal enheder
 The project changed: the simulation starts at rest again	Projektet er ændret: simuleringen starter i hvile igen
 The project has no circuits fed from the mains	Projektet har ingen kredse forsynet fra nettet
 The project has no collected file {}	Projektet har ingen indsamlet fil {}
@@ -1070,4 +1077,5 @@ yes	ja
 {}, together with the wire to {}	{}, sammen med lederen til {}
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} står ikke på gulvet, vælg en gulvstående artikel
+{}: {} is too large	{}: {} er for stort
 ➕ Add accessory	➕ Tilføj tilbehør

@@ -81,7 +81,7 @@ fn connection_points_in_csv() {
     ];
     let csv = to_csv(std::slice::from_ref(&part));
     let header = csv.lines().next().unwrap();
-    assert!(header.contains(";Connection points;Catalog;Lifecycle;Successor;Clearance top;") && header.ends_with(";Terminal type;Wall mounting;Floor mounting;Restricted areas;Components;Accessory;Accessory mounting;Fits;Links;Required accessories;Variant of;Variant;Archive links;Accessory list"));
+    assert!(header.contains(";Connection points;Catalog;Lifecycle;Successor;Clearance top;") && header.ends_with(";Terminal type;Wall mounting;Floor mounting;Restricted areas;Mounting points;Components;Accessory;Accessory mounting;Fits;Links;Required accessories;Variant of;Variant;Archive links;Accessory list;Descriptions;Notes;Prices;Variant rule"));
     assert!(csv.contains("A1:5.5/0/60/up|14:40/74/55.25/down"));
     assert_eq!(from_csv(&csv).unwrap()[0].connection_points, part.connection_points);
     // Files without the column (older exports) have no points.
@@ -242,4 +242,16 @@ fn a_whole_variant_comes_back_whole() {
     assert_eq!((back[1].variant_of.as_str(), back[1].variant.as_str()), ("OWN.K1", "24V"));
     let whole = crate::variant::resolve(&back[1], &|n| back.iter().find(|p| p.number == n));
     assert!(whole.accessories.is_empty() && whole.weight == 0.0, "nothing is taken from the base");
+}
+
+#[test]
+fn erp_and_pdm_numbers_have_columns_only_when_a_part_has_one() {
+    let plain = Part { number: "ACME.1".into(), ..Default::default() };
+    assert!(!to_csv(std::slice::from_ref(&plain)).contains("ERP number"), "a file without them is written as before");
+    let numbered = Part { number: "ACME.2".into(), erp_number: "100-200".into(), pdm_number: "D 7".into(), ..Default::default() };
+    let back = from_csv(&to_csv(&[plain.clone(), numbered.clone()])).unwrap();
+    assert_eq!(back.iter().map(|p| (p.erp_number.as_str(), p.pdm_number.as_str())).collect::<Vec<_>>(), [("", ""), ("100-200", "D 7")]);
+    let json = serde_json::to_string(&plain).unwrap();
+    assert!(!json.contains("erp_number") && !json.contains("pdm_number"), "{json}");
+    assert_eq!(serde_json::from_str::<Part>(&serde_json::to_string(&numbered).unwrap()).unwrap(), numbered);
 }

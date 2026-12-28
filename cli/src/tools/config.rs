@@ -5,7 +5,7 @@ use super::{common, edit_copy, optional, param, Args, Kind, Tool};
 use crate::session::Session;
 use openecraft_core::config::{self};
 use openecraft_core::preplanning;
-use openecraft_core::macros::{self, Macro, MacroKind, MacroLibrary, FIRST_VARIANT};
+use openecraft_core::macros::{self, Macro, MacroExt, MacroKind, MacroLibrary, FIRST_VARIANT};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use std::collections::BTreeSet;
 use serde_json::{json, Value};

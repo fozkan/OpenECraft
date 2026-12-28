@@ -107,3 +107,11 @@ fn rittal_macro() {
         assert!((got - want).abs() < 0.01, "{min:?} {max:?}");
     }
 }
+
+#[test]
+fn a_size_that_is_not_finite_is_none() {
+    assert_eq!(size2("10/20.5"), Some([10.0, 20.5]));
+    for text in ["nan/1", "1/inf", "1e39/1"] {
+        assert_eq!(size2(text), None, "{text}");
+    }
+}

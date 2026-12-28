@@ -92,7 +92,7 @@ impl<'a> Assembly<'a> {
 /// Terminal strips and devices without parts with dimensions have none.
 pub fn assembly<'a>(prj: &'a Project, tag: &str) -> Option<Assembly<'a>> {
     let data = prj.devices.get(tag)?;
-    let all: Vec<(Cow<Part>, u32)> = data.parts.iter().filter(|r|r.quantity()>0).filter_map(|r| super::project_part(prj, &r.number).map(|p| (p, r.quantity()))).collect();
+    let all: Vec<(Cow<Part>, u32)> = data.parts.iter().filter(|r| r.of_device() && r.quantity() > 0).filter_map(|r| super::project_part(prj, &r.number).map(|p| (p, r.quantity()))).collect();
     let parts: Vec<(Cow<Part>, [f32; 3], u32)> = all.iter().filter_map(|(p, n)| p.size().map(|s| (p.clone(), s, *n))).collect();
     let (main, size, _) = parts.iter().find(|(p, _, _)| !p.accessory).or(parts.first())?.clone();
     let listed: Vec<(&Part, u32)> = all.iter().map(|(p, n)| (&**p, *n)).collect();

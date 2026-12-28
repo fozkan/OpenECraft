@@ -60,7 +60,7 @@ fn the_page_uses_known_texts_only() {
     // Titles the scripts translate from tables (facets, tabs, field labels).
     let titles = ["Product top group", "Product group", "Product subgroup", "Manufacturer", "Catalog", "Lifecycle", "Overview", "Users", "Access rights", "Catalogs", "Import parts"];
     let labels = ["Storage", "Status", "Revision", "Signed in", "Defined roles", "Grants", "Directories", "Without sign-in", "Directory", "User name", "Role", "Groups"];
-    let more = ["New password", "Password", "Repeat password", "Identifier", "Name", "Version", "Description", "Install", "Install again", "Update", "Licence or source",
+    let more = ["New password", "Password", "Repeat password", "Identifier", "Name", "Version", "Description", "Install", "Install again", "Update", "Licence or source", "ERP number", "PDM number",
         "Where the data comes from and under which terms, e.g. manufacturer's datasheet, CC BY 4.0"];
     for title in titles.into_iter().chain(labels).chain(more) {
         assert!(known.contains(&title), "{title}");

@@ -9,7 +9,9 @@ use super::replace_symbol::Outside;
 use openecraft_api::Plugins;
 use openecraft_core::collab::{kept_boxes, ReadOnly};
 use crate::insert_center::{CatalogNode, Entry};
+use openecraft_core::macro_class::MacroClassExt;
 use openecraft_core::macros::{self, Macro, MacroKind, MacroLibrary};
+use openecraft_core::store::library_sync;
 use openecraft_core::properties::PropDef;
 use openecraft_core::model::*;
 use openecraft_core::ops::Clip;
@@ -131,7 +133,7 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                 });
                 let boxes: Vec<(usize, u64, String, macro_boxes::State)> = macro_boxes::all(&session.prj)
                     .into_iter()
-                    .map(|(pi, b)| (pi, b.id, b.name.clone(), macro_boxes::state(lib, b)))
+                    .map(|(pi, b)| (pi, b.id, b.name.clone(), macro_boxes::state(&session.prj, lib, b)))
                     .collect();
                 let at = |pi: usize, id: u64| steps::BoxAt { page: pi, page_id: session.prj.pages[pi].id, id };
                 // Counted only while the text is shown.
@@ -170,7 +172,15 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                                     out.action = Some(MacroAction::GotoBox(*pi, *id));
                                 }
                                 ui.label(tr_fmt!("Page {}: {}", page, name));
-                                ui.colored_label(color, state);
+                                let label = ui.colored_label(color, state);
+                                let kept = macros::kept(&session.prj, name).zip(lib.get(name)).filter(|(kept, m)| *st == macro_boxes::State::Outdated && kept != m);
+                                if let Some((kept, m)) = kept {
+                                    label.on_hover_ui(|ui| {
+                                        // A tooltip does not scroll.
+                                        let fields = library_sync::macro_diff(kept, m);
+                                        super::library_sync_ui::diff_grid(ui, &fields[..fields.len().min(20)], [tr("Project"), tr("Source")]);
+                                    });
+                                }
                                 let update = (*st == macro_boxes::State::Outdated).then(|| icons::button(ui, Icon::Download, tr("Update every placement of this macro")));
                                 if update.is_some_and(|b| told(b, lib, Some(name)).clicked()) {
                                     out.action = Some(MacroAction::UpdateBoxes(Some(name.clone())));
@@ -920,6 +930,8 @@ pub struct PlcOverviewOut {
     pub step: Option<Step>,
     /// The symbol table to save (CSV).
     pub csv: Option<String>,
+    /// The symbol table waits for the analysis of the project as it is now ([`symbol_table`]).
+    pub csv_later: bool,
     /// A symbol table is to be opened.
     pub import: bool,
     /// The page and the object to show.
@@ -1074,8 +1086,14 @@ pub fn plc_overview_pane(session: &mut Session, plugins: &Plugins, st: &mut Engi
         out.step = Some(Step::Readdress(card));
     }
     if export {
-        session.analysis_now(plugins);
-        out.csv = Some(plc::symbol_table(&session.prj, &session.analysis.netlist));
+        out.csv_later = !session.reports_ready(&[]);
+        out.csv = (!out.csv_later).then(|| symbol_table(session, plugins));
     }
     out
+}
+
+/// The symbol table (CSV) of the project as it is now.
+pub fn symbol_table(session: &mut Session, plugins: &Plugins) -> String {
+    session.analysis_now(plugins);
+    plc::symbol_table(&session.prj, &session.analysis.netlist)
 }

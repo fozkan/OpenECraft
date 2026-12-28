@@ -13,8 +13,10 @@ Accessory list: {}	Accessoirelijst: {}
 Accessory lists	Accessoirelijsten
 Accessory, mounted: {}	Toebehoren, gemonteerd: {}
 Add connection point	Aansluitpunt toevoegen
+Add currency	Valuta toevoegen
 Add cutout	Uitsparing toevoegen
 Add function	Functie toevoegen
+Add language	Taal toevoegen
 Add marked parts to the parts database ({})	Gemarkeerde artikelen toevoegen aan de artikeldatabase ({})
 Add restricted area	Verboden zone toevoegen
 Add to the parts database	Toevoegen aan de artikeldatabase
@@ -64,6 +66,7 @@ Floor mounting	Vloermontage
 Front cutout	Frontuitsparing
 Front cutouts	Frontuitsparingen
 Functions the part provides. Used for device selection, the contact image (reserve contacts), the project check and to assign connection designations. Designations are listed in symbol connection order, separated by blanks.	Functies die het artikel biedt. Gebruikt voor de apparaatselectie, het contactbeeld (reservecontacten), de projectcontrole en het toekennen van aansluitbenamingen. Benamingen worden vermeld in de aansluitvolgorde van het symbool, gescheiden door spaties.
+Further prices	Overige prijzen
 Generate from function template	Genereren uit functiesjabloon
 Group by	Groeperen op
 Hides this form and takes a screenshot of the window as it is now	Verbergt dit formulier en maakt een schermafbeelding van het venster zoals het nu is
@@ -108,6 +111,7 @@ Open in the browser	Openen in de browser
 OpenECraft uses no tracking and no analytics. Your projects stay where you save them; nothing is sent to the makers of OpenECraft.	OpenECraft gebruikt geen tracking en geen analyse. Uw projecten blijven waar u ze opslaat; er wordt niets naar de makers van OpenECraft verzonden.
 Opens your browser and copies the report for you to paste into the GitHub issue form.	Opent de browser en kopieert het rapport zodat u het in het GitHub-issueformulier kunt plakken.
 Opens your browser with the report filled in and copies it. Review and submit it on GitHub.	Opent de browser met het ingevulde rapport en kopieert het. Controleer en verstuur het op GitHub.
+Other languages	Andere talen
 Outside the face	Buiten het vlak
 Pan and zoom together	Tegelijk verschuiven en zoomen
 Pan only	Alleen verschuiven
@@ -122,6 +126,8 @@ Remember sign-in	Aanmelding onthouden
 Remove all	Alles verwijderen
 Remove picture	Afbeelding verwijderen
 Remove screenshot	Schermafbeelding verwijderen
+Remove the price	Prijs verwijderen
+Remove the texts of this language	Teksten van deze taal verwijderen
 Removing the file…	Bestand verwijderen…
 Replaces the connection points by the IEC convention: odd designations at the top, even ones at the bottom	Vervangt de aansluitpunten volgens de IEC-conventie: oneven benamingen boven, even benamingen onder
 Report copied. Keep it to submit on GitHub when you are online.	Rapport gekopieerd. Bewaar het om het op GitHub te versturen zodra u online bent.
@@ -166,7 +172,6 @@ The one exception is the preset parts server: the public parts server of the Ope
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	Het artikelbeheer plaatst geen cookies. Het bewaart het adres van de server en uw instellingen in de opslag van uw browser; het wissen van de sitegegevens in de browser verwijdert ze. Het toegangstoken en uw wachtwoord worden niet opgeslagen.
 The parts manager uses no tracking and no analytics; nothing is sent to the makers of OpenECraft.	Het artikelbeheer gebruikt geen tracking en geen analyse; er wordt niets naar de makers van OpenECraft verzonden.
 The parts server has no library {} yet	De onderdelenserver heeft nog geen bibliotheek {}
-The price refers to this many units	De prijs geldt voor dit aantal eenheden
 The report includes the version, the system and counts of what the open project holds, but no project contents. Review the details before sharing them.	Het rapport bevat de versie, het systeem en aantallen van wat het open project bevat, maar geen projectinhoud. Controleer de gegevens voordat u ze deelt.
 The screenshot is not attached by itself: copy or save it, then add it to the GitHub issue form.	De schermafbeelding wordt niet vanzelf bijgevoegd: kopieer of bewaar haar en voeg haar dan toe aan het GitHub-issueformulier.
 The successor is not in this parts list	De opvolger staat niet in deze artikellijst
@@ -184,6 +189,7 @@ Uploading {} parts…	{} artikelen uploaden…
 Use generated connection points again	Weer gegenereerde aansluitpunten gebruiken
 Use macros	Macro's overnemen
 Use model size as mounting data	Modelgrootte als montagegegevens overnemen
+Variant rule	Variantregel
 Voltage / current	Spanning / stroom
 WALL	WAND
 Wall mounting	Wandmontage

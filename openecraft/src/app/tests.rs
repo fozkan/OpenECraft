@@ -438,7 +438,7 @@ fn a_folder_that_fails_to_open_at_the_start_is_detached() {
 
 /// The storage of eframe in memory.
 #[derive(Default)]
-struct Memory(HashMap<String, String>);
+pub(super) struct Memory(HashMap<String, String>);
 
 impl eframe::Storage for Memory {
     fn get_string(&self, key: &str) -> Option<String> {

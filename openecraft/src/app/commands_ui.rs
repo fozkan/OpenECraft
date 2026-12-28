@@ -431,6 +431,42 @@ impl App {
         self.session.refresh_analysis(&self.plugins);
     }
 
+    /// The reports the report pages among `pages` show.
+    pub(super) fn reports_on(&self, pages: &[usize]) -> Vec<openecraft_core::model::ReportId> {
+        let mut out: Vec<_> = pages
+            .iter()
+            .filter_map(|&i| self.session.prj.pages.get(i))
+            .filter(|p| p.report.as_ref().is_none_or(|r| r.frozen.is_none()))
+            .filter_map(|p| match p.kind {
+                PageKind::Report(kind) => Some(kind),
+                _ => None,
+            })
+            .collect();
+        out.sort();
+        out.dedup();
+        out
+    }
+
+    /// Prints the page `id`, or `all` pages with that one as the current page.
+    fn print(&mut self, ctx: &egui::Context, all: bool, id: u64) {
+        self.session.analysis_now(&self.plugins);
+        let (prj, an) = (&self.session.prj, &self.session.analysis);
+        let page = prj.pages.iter().position(|p| p.id == id);
+        let sel: Vec<usize> = if all { (0..prj.pages.len()).collect() } else { page.into_iter().collect() };
+        if sel.is_empty() {
+            return;
+        }
+        let svg = |i: usize| drawings_read(|| (openecraft_core::svg::page_svg_with(prj, an, i), openecraft_core::frame::of_page(prj, i).size()));
+        let pdf = || drawings_read(|| openecraft_pdf::pdf::document_pages_with(prj, an, &sel, Default::default()).into_bytes());
+        let html = || drawings_read(|| openecraft_core::svg::print_document_pages(prj, an, &sel, Default::default()));
+        let current = sel.iter().position(|&i| Some(i) == page).unwrap_or(0);
+        let title = if prj.info.name.is_empty() { "OpenECraft".to_string() } else { prj.info.name.clone() };
+        let job = openecraft_ui::io::PrintJob { title, pages: sel.clone(), current, svg: &svg, pdf: &pdf, html: &html };
+        if let Err(e) = self.io.print(ctx, &job) {
+            self.notify_error(ctx, tr_fmt!("Printing failed: {}", e));
+        }
+    }
+
     /// Redoes a step, analysed like [`Self::undo`].
     pub(super) fn redo(&mut self) {
         self.editor.cancel();
@@ -557,18 +593,10 @@ impl App {
                 if !self.may_export(ctx) {
                     return;
                 }
-                let sel: Vec<usize> = if cmd == Cmd::PrintAll { (0..self.session.prj.pages.len()).collect() } else { vec![page] };
-                self.session.analysis_now(&self.plugins);
-                let (prj, an) = (&self.session.prj, &self.session.analysis);
-                let svg = |i: usize| drawings_read(|| (openecraft_core::svg::page_svg_with(prj, an, i), openecraft_core::frame::of_page(prj, i).size()));
-                let pdf = || drawings_read(|| openecraft_pdf::pdf::document_pages_with(prj, an, &sel, Default::default()).into_bytes());
-                let html = || drawings_read(|| openecraft_core::svg::print_document_pages(prj, an, &sel, Default::default()));
-                let current = sel.iter().position(|&i| i == page).unwrap_or(0);
-                let title = if prj.info.name.is_empty() { "OpenECraft".to_string() } else { prj.info.name.clone() };
-                let job = openecraft_ui::io::PrintJob { title, pages: sel.clone(), current, svg: &svg, pdf: &pdf, html: &html };
-                if let Err(e) = self.io.print(ctx, &job) {
-                    self.notify_error(ctx, tr_fmt!("Printing failed: {}", e));
-                }
+                let (all, id) = (cmd == Cmd::PrintAll, self.session.prj.pages[page].id);
+                let pages: Vec<usize> = if all { (0..self.session.prj.pages.len()).collect() } else { vec![page] };
+                let reports = self.reports_on(&pages);
+                self.when_analysed(ctx, format!("print {all} {id}"), reports, move |app, ctx| app.print(ctx, all, id));
             }
             Cmd::ProjectProperties => self.show_project = true,
             Cmd::ProjectMaintenance => self.open_maintenance(),

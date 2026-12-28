@@ -5,7 +5,7 @@ use crate::jobs::{Ctx, Job};
 use openecraft_api::output::RUN_CODE;
 use openecraft_api::{coded, kind_of, ErrorKind, Plugins};
 use openecraft_assistant::endpoint::Incoming;
-use openecraft_assistant::host::{names_file, project_tools, Offer};
+use openecraft_assistant::host::{check_program_call, project_tools, Offer};
 use openecraft_core::branch::Branch;
 use openecraft_core::model::Project;
 use openecraft_i18n::tr;
@@ -118,12 +118,11 @@ impl Programs {
         let base = prj.clone();
         // Its objects get ids the user's edits meanwhile do not reach.
         prj.id_floor.0 = prj.id_floor.0.max(prj.peek_id().1 + IDS);
+        prj.id_floor.2 = prj.id_floor.apart();
         let job = Job::start_with(tr("Program of the AI agent").to_string(), ctx, move |job: &Ctx| {
             let tools = project_tools(&plugins);
             let mut check = |_: &Project, name: &str, args: &mut Map<String, Value>| -> Result<(), String> {
-                if names_file(name, args) {
-                    return Err(coded(ErrorKind::Refused, format!("{name} reads and writes no files here")));
-                }
+                check_program_call(name, args)?;
                 let asks = plugins.command(name).is_some_and(|c| c.effect != openecraft_api::Effect::Read && plugins.runs_external(c));
                 if asks && !allowed(name) {
                     return Err(coded(ErrorKind::Refused, format!("{name} is a command of an external plugin: call it on its own, so that the user can allow it")));

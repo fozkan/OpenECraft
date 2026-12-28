@@ -1619,7 +1619,6 @@ Macro boxes	Makródobozok
 Macro boxes ({})	Makródobozok ({})
 Macro saved to the library	Makró mentve a könyvtárba
 Macro {} saved	A(z) {} makró mentve
-Macros	Makrók
 Macros ({})	Makrók ({})
 Macro…	Makró…
 Main earthing busbar	Fő földelősín
@@ -1887,7 +1886,6 @@ No parts: assign the housings in the properties of a pin (parts with the functio
 No pin layout in the technical data of the part: the pins are shown in a row (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).	Az alkatrész műszaki adataiban nincs lábelrendezés: a lábak egy sorban jelennek meg (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).
 No placement to replace is checked	Nincs bejelölve cserélendő elhelyezés
 No plugin adds a pane.	Egyetlen bővítmény sem ad hozzá panelt.
-No plugs: place plug pins (symbol group Plugs) in a schematic first.	Nincsenek csatlakozódugók: először helyezzen el csatlakozódugó-tűket (Csatlakozódugók szimbólumcsoport) egy kapcsolási rajzon.
 No problems found	Nem található probléma
 No program: the outputs are what is set by hand.	Nincs program: a kimenetek értéke az, amit kézzel beállítanak.
 No projects. Add a folder with project files.	Nincsenek projektek. Adjon hozzá egy projektfájlokat tartalmazó mappát.
@@ -1936,7 +1934,6 @@ Not known until the project is checked again	Nem ismert, amíg a projektet újra
 Not led through its control points: see the messages	Nem halad át a támpontjain: lásd az üzeneteket
 Not on a wire	Nincs vezetéken
 Not paired, the matching key is not unique ({})	Nincs párosítva, a kulcs nem egyértelmű ({})
-Not placed	Nincs elhelyezve
 Not saved yet	Még nincs mentve
 Not saved, locked or changed by another user	Nincs mentve, egy másik felhasználó zárolta vagy módosította
 Not set	Nincs beállítva
@@ -2167,6 +2164,7 @@ Part of the device by position	Az eszköz alkatrésze pozíció szerint
 Part of the page designation only (=A1+CAB1&EFS/3): devices do not inherit it. Switching it off removes its codes	Csak az oldaljelölés része (=A1+CAB1&EFS/3): a készülékek nem öröklik. Kikapcsolása eltávolítja a kódjait
 Part of the profile: generic types or parts from the parts store	A profil alkatrésze: általános típusok vagy alkatrészek az alkatrész-törzsadatbázisból
 Part of this function	Ennek a funkciónak az alkatrésze
+Part prices	Cikkárak
 Part selection from the parts database	Alkatrész kiválasztása az alkatrész-adatbázisból
 Part selection – {}	Alkatrész kiválasztása – {}
 Part selection…	Alkatrész kiválasztása…

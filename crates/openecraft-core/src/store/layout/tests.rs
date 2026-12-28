@@ -412,8 +412,8 @@ fn library_files(dir: &Path) -> Vec<String> {
 }
 
 fn disk(dir: &Path) -> BTreeMap<String, Vec<u8>> {
-    // The daily backup is no file of the project.
-    walk(&fsys::Native, dir).iter().map(|p| (rel_path(dir, p), std::fs::read(p).unwrap())).filter(|(rel, _)| rel != integrity::BACKUP).collect()
+    // The daily backup and the lock of the writers are no files of the project.
+    walk(&fsys::Native, dir).iter().map(|p| (rel_path(dir, p), std::fs::read(p).unwrap())).filter(|(rel, _)| rel != integrity::BACKUP && rel != fold::TURN).collect()
 }
 
 /// Makes the folder look as an older version wrote it: the items in the data files.
@@ -4308,4 +4308,131 @@ fn a_standard_another_program_added_stays_named_in_the_manifest() {
     assert_eq!(manifest_of(&memory_files(&fs, &dir)).standards, ["acme", "general"]);
     let next = ProjectFolder::open_in(&fs, &manifest).unwrap().load().unwrap().project;
     assert_eq!(next.standards.libraries["acme"].title_block[0].name, "Pulled");
+}
+
+#[test]
+fn every_writer_of_a_folder_waits_until_another_program_has_written_it() {
+    let dir = temp_dir("turns").join("plant");
+    let prj = demo_project();
+    ProjectFolder::create(&dir, &prj).unwrap();
+    let manifest = manifest_in(&dir);
+    let edited = |name: &str| {
+        let mut next = prj.clone();
+        next.info.name = name.into();
+        next
+    };
+    let commit = || {
+        let mut store = ProjectFolderStore::open(&manifest).unwrap();
+        let read = store.load().unwrap().project;
+        let changes = store.changes(Some(&read), &edited("Commit"), false).unwrap();
+        store.commit(&changes).map(|_| ())
+    };
+    let save = || ProjectFolder::open(&manifest).unwrap().save(&edited("Save")).map(|_| ());
+    let renew = || renew_id(&manifest).map(|_| ());
+    type Write<'a> = &'a dyn Fn() -> Result<(), String>;
+    let writers: [(&str, Write); 3] = [("commit", &commit), ("save", &save), ("new id", &renew)];
+    for (name, write) in writers {
+        let held = fold::turn(&fsys::Native, &dir).unwrap();
+        let written = std::sync::atomic::AtomicBool::new(false);
+        let before = disk(&dir);
+        std::thread::scope(|scope| {
+            scope.spawn(|| {
+                std::thread::sleep(std::time::Duration::from_millis(300));
+                assert!(!written.load(std::sync::atomic::Ordering::SeqCst) && disk(&dir) == before, "{name} did not wait");
+                drop(held);
+            });
+            write().unwrap();
+            written.store(true, std::sync::atomic::Ordering::SeqCst);
+        });
+        assert!(disk(&dir) != before, "{name}");
+    }
+    let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+}
+
+#[test]
+fn a_commit_of_a_project_as_read_sees_every_file_another_program_changed() {
+    let dir = temp_dir("as-read").join("plant");
+    ProjectFolder::create(&dir, &demo_project()).unwrap();
+    // A file no reader takes was there before: no change.
+    std::fs::write(dir.join("pages/1.json.orig"), "left by a merge tool").unwrap();
+    let manifest = manifest_in(&dir);
+    let commit = |theirs: &dyn Fn()| {
+        let mut store = ProjectFolderStore::open(&manifest).unwrap().whole().as_read();
+        let read = store.load().unwrap().project;
+        theirs();
+        let mut next = read.clone();
+        next.info.name.push('+');
+        let changes = store.changes(Some(&read), &next, false).unwrap();
+        store.commit_with(&changes, None).map(|_| next.info.name).map_err(|e| crate::error_kind::kind_of(&e))
+    };
+    let name = || ProjectFolder::open(&manifest).unwrap().peek().unwrap().project.info.name;
+    let first = commit(&|| ()).unwrap();
+    assert_eq!(name(), first);
+    // Another page, which no file of this commit names.
+    let other = || {
+        let folder = ProjectFolder::open(&manifest).unwrap();
+        let mut prj = folder.peek().unwrap().project;
+        let id = prj.next_id;
+        let mut page = prj.pages[0].clone();
+        (page.id, page.name) = (id, "Another".into());
+        prj.pages.push(page);
+        for (rel, content) in storage::split(&prj).unwrap().into_iter().filter(|(rel, _)| rel.contains(&format!("{id}"))) {
+            std::fs::create_dir_all(dir.join(&rel).parent().unwrap()).unwrap();
+            std::fs::write(dir.join(rel), content).unwrap();
+        }
+    };
+    let before = library_files(&dir).len();
+    assert_eq!(commit(&other), Err(crate::error_kind::ErrorKind::ChangedElsewhere));
+    assert_eq!((name(), library_files(&dir).len()), (first, before), "nothing is written");
+    // Read again, it goes.
+    commit(&|| ()).unwrap();
+    let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+}
+
+#[test]
+fn a_folder_that_was_moved_away_is_not_made_again_by_a_commit() {
+    let dir = temp_dir("moved-away").join("plant");
+    ProjectFolder::create(&dir, &demo_project()).unwrap();
+    let manifest = manifest_in(&dir);
+    let mut store = ProjectFolderStore::open(&manifest).unwrap();
+    let read = store.load().unwrap().project;
+    let mut next = read.clone();
+    next.info.name = "Next".into();
+    let changes = store.changes(Some(&read), &next, false).unwrap();
+    let moved = dir.with_file_name("moved");
+    std::fs::rename(&dir, &moved).unwrap();
+    let e = store.commit(&changes).unwrap_err();
+    assert_eq!(crate::error_kind::kind_of(&e), crate::error_kind::ErrorKind::ChangedElsewhere, "{e}");
+    assert!(!dir.exists(), "{:?}", walk(&fsys::Native, &dir));
+    let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+}
+
+/// A program that opened a shared folder before the host took its lease writes without one.
+#[test]
+fn a_host_under_a_lease_waits_for_a_program_without_one_but_not_for_long() {
+    use super::super::lease;
+    let dir = temp_dir("host-turn").join("plant");
+    ProjectFolder::create(&dir, &demo_project()).unwrap();
+    let fs = fsys::native();
+    let now = || std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis() as u64;
+    let lease::Claim::Host(taken) = lease::claim(fs.clone(), &dir, lease::SessionFile::default(), now(), lease::Times::default()).unwrap() else { panic!("hosts") };
+    let mut store = ProjectFolderStore::open(&manifest_in(&dir)).unwrap();
+    store.stage_under(lease::Held::with_clock(taken, now));
+    let name = || first_page_name(&fs, &dir);
+    let before = name();
+    let held = fold::turn(&*fs, &dir).unwrap();
+    std::thread::scope(|scope| {
+        scope.spawn(|| {
+            std::thread::sleep(std::time::Duration::from_millis(300));
+            assert_eq!(name(), before, "it did not wait");
+            drop(held);
+        });
+        renamed(&mut store, "Host").unwrap();
+    });
+    assert_eq!(name(), "Host");
+    // One that hangs does not stop the host.
+    let _held = fold::turn(&*fs, &dir).unwrap();
+    renamed(&mut store, "Host again").unwrap();
+    assert_eq!(name(), "Host again");
+    let _ = std::fs::remove_dir_all(dir.parent().unwrap());
 }

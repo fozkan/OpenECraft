@@ -1616,7 +1616,6 @@ Macro boxes	Macrokaders
 Macro boxes ({})	Macrokaders ({})
 Macro saved to the library	Macro opgeslagen in de bibliotheek
 Macro {} saved	Macro {} opgeslagen
-Macros	Macro's
 Macros ({})	Macro's ({})
 Macro…	Macro…
 Main earthing busbar	Hoofdaardrail
@@ -1883,7 +1882,6 @@ No parts: assign the housings in the properties of a pin (parts with the functio
 No pin layout in the technical data of the part: the pins are shown in a row (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).	Geen pinindeling in de technische gegevens van het artikel: de pinnen worden in een rij getoond (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).
 No placement to replace is checked	Er is geen te vervangen plaatsing aangevinkt
 No plugin adds a pane.	Geen plug-in voegt een paneel toe.
-No plugs: place plug pins (symbol group Plugs) in a schematic first.	Geen stekkers: plaats eerst stekkerpennen (symboolgroep Stekkers) in een schema.
 No problems found	Geen problemen gevonden
 No program: the outputs are what is set by hand.	Geen programma: de uitgangen zijn wat handmatig is ingesteld.
 No projects. Add a folder with project files.	Geen projecten. Voeg een map met projectbestanden toe.
@@ -1931,7 +1929,6 @@ Not known until the project is checked again	Onbekend tot het project opnieuw wo
 Not led through its control points: see the messages	Niet via zijn steunpunten gelegd: zie de meldingen
 Not on a wire	Niet op een draad
 Not paired, the matching key is not unique ({})	Niet gekoppeld, de sleutel is niet uniek ({})
-Not placed	Niet geplaatst
 Not saved yet	Nog niet opgeslagen
 Not saved, locked or changed by another user	Niet opgeslagen, vergrendeld of gewijzigd door een andere gebruiker
 Not set	Niet ingesteld
@@ -2162,6 +2159,7 @@ Part of the device by position	Artikel van het apparaat op positie
 Part of the page designation only (=A1+CAB1&EFS/3): devices do not inherit it. Switching it off removes its codes	Alleen deel van de pagina-aanduiding (=A1+CAB1&EFS/3): apparaten erven het niet. Uitschakelen verwijdert de codes ervan
 Part of the profile: generic types or parts from the parts store	Artikel van het profiel: generieke typen of artikelen uit het artikelbestand
 Part of this function	Artikel van deze functie
+Part prices	Artikelprijzen
 Part selection from the parts database	Artikelselectie uit de artikeldatabase
 Part selection – {}	Artikelselectie – {}
 Part selection…	Artikelkeuze…

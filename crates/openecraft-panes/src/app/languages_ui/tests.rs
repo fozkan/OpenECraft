@@ -91,3 +91,45 @@ fn numbered_texts_are_one_line_of_the_grid_and_its_translation_covers_them() {
     session.undo();
     assert!(drawn(&mut session, &mut st).contains(&open), "one undo step");
 }
+
+#[test]
+fn the_display_languages_change_in_one_step_and_go_with_their_language() {
+    let mut prj = openecraft_core::model::Project::default();
+    prj.languages.targets = vec!["de".into(), "fr".into()];
+    let mut session = Session::new(prj, None);
+    let mut st = LanguagesUi::default();
+    let on_one_line = |out: &[String]| out.iter().any(|t| t == tr("On one line, separated by"));
+    assert!(!on_one_line(&drawn(&mut session, &mut st)));
+    let rev = session.history.rev;
+    languages_step(&mut session, &mut st, Step::Display(vec!["fr".into(), "de".into()])).unwrap();
+    assert_eq!(session.history.rev, rev + 1);
+    assert_eq!(session.prj.languages.display, ["fr", "de"]);
+    assert!(on_one_line(&drawn(&mut session, &mut st)));
+    languages_step(&mut session, &mut st, Step::RemoveTarget("fr".into())).unwrap();
+    assert_eq!(session.prj.languages.display, ["de"]);
+    session.undo();
+    session.undo();
+    assert!(session.prj.languages.display.is_empty());
+}
+
+#[test]
+fn the_separator_can_be_emptied_to_type_another() {
+    let mut prj = openecraft_core::model::Project::default();
+    prj.languages.targets = vec!["de".into(), "fr".into()];
+    prj.languages.display = prj.languages.targets.clone();
+    prj.languages.separator = "/".into();
+    let mut session = Session::new(prj, None);
+    let mut st = LanguagesUi::default();
+    let ctx = egui::Context::default();
+    let mut frame = |events: Vec<egui::Event>| {
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900.0, 700.0))), events, ..Default::default() };
+        ctx.run_ui(input, |ui| _ = languages_pane(&mut session, &mut st, &[], ui)).drop_without_applying_deltas();
+        session.prj.languages.separator.clone()
+    };
+    frame(Vec::new());
+    ctx.memory_mut(|m| m.request_focus(egui::Id::unique("languages_separator_edit")));
+    frame(Vec::new());
+    let backspace = egui::Event::Key { key: egui::Key::Backspace, physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::NONE };
+    assert_eq!(frame(vec![backspace]), "/", "the languages stay on one line");
+    assert_eq!(frame(vec![egui::Event::Text("|".into())]), "|");
+}

@@ -136,6 +136,7 @@ Connector	コネクター
 Contact image	接点イメージ
 Contact voltage UB (V)	接触電圧 UB (V)
 Contactor	電磁接触器
+Contacts	接点
 Contacts bounce when they close	接点は閉じるときにバウンスする
 Content	内容
 Control	制御
@@ -172,6 +173,7 @@ Date	日付
 Daylight factor	昼光率
 Default	既定
 Default value	既定値
+Definition	定義
 Degree of protection	保護等級
 Delete	削除
 Density	密度
@@ -216,6 +218,7 @@ Drive	ドライブ
 Drives	駆動
 EMC clearance	EMC クリアランス
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN、TIA Portal、その他の名称は各所有者の商標です。OpenECraft は独立したプロジェクトです。
+ERP number	ERP 番号
 Earth electrode resistance RA (Ω)	接地極抵抗 RA (Ω)
 Edit	編集
 Editor	編集者
@@ -402,6 +405,7 @@ Machine	機械
 Macro	マクロ
 Macro name	マクロ名
 Macro of the library (default: its only macro)	ライブラリのマクロ (既定: ライブラリ内の 1 つだけのマクロ)
+Macros	マクロ
 Main	メイン
 Main earthing busbar (device) it is connected to; empty: none	接続先の主接地ブスバー (デバイス)。空欄: なし
 Main earthing terminal	主接地端子
@@ -530,6 +534,7 @@ Not a valid rule set file: {}	有効なルールセットファイルではあ�
 Not applicable	該当なし
 Not in the schematic	回路図にありません
 Not passed	不合格
+Not placed	未配置
 Not rated	評価なし
 Not signed	未サイン
 Not tested	未試験
@@ -567,6 +572,7 @@ Overview	概要
 Own item of the visual inspection	目視点検の独自項目
 PCT loop	計装ループ
 PCT loop overview	計装ループ概要
+PDM number	PDM 番号
 PELV	PELV
 PL	PL
 PLC	PLC
@@ -893,6 +899,7 @@ The part number must not be empty	部品番号は空にできません
 The plugin Project management is switched off	プラグイン プロジェクト管理はオフです
 The plugin Sheets is switched off	プラグイン シートはオフです
 The plugin of the lighting calculation is switched off	照明計算のプラグインがオフになっています
+The price refers to this many units	価格はこの数量に対するものです
 The project changed: the simulation starts at rest again	プロジェクトが変更されました: シミュレーションは初期状態から再開します
 The project has no circuits fed from the mains	プロジェクトに電源から給電される回路がありません
 The project has no collected file {}	取り込んだファイル {} はプロジェクトにありません
@@ -1053,4 +1060,5 @@ yes	はい
 {}, together with the wire to {}	{}、{} への電線と共用
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} は床置きではありません。床置き部品を選択してください
+{}: {} is too large	{}: {} は大きすぎます
 ➕ Add accessory	➕ 付属品を追加

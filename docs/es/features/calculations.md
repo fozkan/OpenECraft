@@ -43,6 +43,11 @@ un valor que no es un número mayor que 0; los cálculos toman entonces el del a
 Si los artículos de un dispositivo no tienen plantillas de función, protege su artículo
 principal; la comprobación notifica un dispositivo dibujado como dispositivo de
 protección del que ningún artículo lo es con una corriente nominal.
+Un fusible y un interruptor automático de característica B, C, D, K o Z no se pueden
+ajustar: conservan la corriente nominal de su artículo, y la comprobación notifica otra
+definida para el dispositivo.
+Si el artículo no dice si se puede ajustar (sin característica ni rango de ajuste), cuenta
+la mayor de las dos corrientes, con un mensaje.
 
 ## Cálculos eléctricos y verificación
 

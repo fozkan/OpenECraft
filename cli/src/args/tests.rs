@@ -102,6 +102,10 @@ fn upgrade_is_a_flag_and_gives_way_to_a_command() {
     assert!(inv.options.upgrade && inv.command.as_deref() == Some("number_wires") && inv.params.is_empty());
     let inv = parse_for(&argv("number_wires -p a.oec --upgrade"), &[]).unwrap();
     assert!(inv.options.upgrade && inv.params.is_empty());
+    for flag in ["--overwrite_changed", "--overwrite-changed"] {
+        let inv = parse_for(&argv(&format!("number_wires {flag} -p a.oec")), &[]).unwrap();
+        assert!(inv.options.overwrite_changed && inv.params.is_empty() && inv.options.project.as_deref() == Some("a.oec"));
+    }
     let inv = parse_for(&argv("open_project --upgrade --path a.oec"), &["path", "upgrade"]).unwrap();
     assert!(!inv.options.upgrade);
     assert_eq!(inv.params, [("upgrade".to_string(), None), ("path".to_string(), Some("a.oec".to_string()))]);

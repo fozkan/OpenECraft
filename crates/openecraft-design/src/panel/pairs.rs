@@ -5,6 +5,7 @@
 //! left clipped onto it ([`PanelItem::seated_on`]), so all that reads rail devices sees it like
 //! any other.
 
+use super::part_points::{self, PointRole};
 use super::types::{self, AutoPlane, PointKind};
 use super::{can_mount, carry_mounts, mounting::carried_by, mounting_area, snap_to_rail, support, tech_number, Enclosure, Face, ItemKind, PanelItem};
 use crate::geom::{P, R};
@@ -41,6 +42,9 @@ pub fn kind_of(key: &str) -> Option<PointKind> {
     if SURFACE.contains(&key) {
         return Some(PointKind::Surface);
     }
+    if part_points::is_key(key) {
+        return Some(PointKind::Hole);
+    }
     key.strip_prefix(HOLE)?.parse::<usize>().is_ok_and(|n| n > 0).then_some(PointKind::Hole)
 }
 
@@ -64,7 +68,7 @@ fn along(key: &str, len: f32) -> Option<f32> {
 }
 
 /// The nine points of a rectangle at the height `z`.
-fn surface_points(r: R, z: f32) -> Vec<MountPoint> {
+pub(super) fn surface_points(r: R, z: f32) -> Vec<MountPoint> {
     let (c, x, y) = (r.center(), [r.min.x, r.max.x], [r.min.y, r.max.y]);
     let places = [y[0], c.y, y[1]].into_iter().flat_map(|y| [x[0], c.x, x[1]].map(|x| [x, y, z]));
     SURFACE.into_iter().zip(places).map(|(key, at)| MountPoint { key: key.into(), at, to: None }).collect()
@@ -77,7 +81,7 @@ fn hole_points(item: &PanelItem, parts: &[Part], z: f32) -> Vec<MountPoint> {
 }
 
 /// The handles of an item: those of its rail clip on a rail that runs `vertical` or across
-/// (devices), the nine points of its back and the drill holes of its part.
+/// (devices), the nine points of its back, the drill holes and the handles of its part.
 pub fn handles(item: &PanelItem, vertical: bool, parts: &[Part]) -> Vec<MountPoint> {
     let has = types::item_type(item.kind).handles;
     let mut points = Vec::new();
@@ -95,12 +99,13 @@ pub fn handles(item: &PanelItem, vertical: bool, parts: &[Part]) -> Vec<MountPoi
     }
     if has.contains(&PointKind::Hole) {
         points.extend(hole_points(item, parts, item.z));
+        points.extend(part_points::of(item, parts, PointRole::Handle));
     }
     points
 }
 
 /// The mounting points of an item: those along a rail, the nine points of the front of a
-/// mounting plate, a device or an accessory and the drill holes of its part.
+/// mounting plate, a device or an accessory, the drill holes and the mounting points of its part.
 pub fn receivers(item: &PanelItem, parts: &[Part]) -> Vec<MountPoint> {
     let has = types::item_type(item.kind).receivers;
     let z = item.z + item.d;
@@ -118,6 +123,7 @@ pub fn receivers(item: &PanelItem, parts: &[Part]) -> Vec<MountPoint> {
     }
     if has.contains(&PointKind::Hole) {
         points.extend(hole_points(item, parts, z));
+        points.extend(part_points::of(item, parts, PointRole::Receiver));
     }
     points
 }
@@ -343,14 +349,17 @@ fn on_face(e: &Enclosure, item: &PanelItem, parts: &[Part]) -> f32 {
 }
 
 /// The item with its handle on the mounting point of the item `support`, or of its face at the
-/// height `on_face`; `None` where its middle would not be in the `area` of the support.
+/// height `on_face`; `None` where its middle would not be in the `area` of the support, except on
+/// a point its part has there for it.
 fn placed(mut item: PanelItem, support: Option<u64>, area: R, on_face: f32, handle: &MountPoint, receiver: &MountPoint) -> Option<PanelItem> {
     item.x += receiver.at[0] - handle.at[0];
     item.y += receiver.at[1] - handle.at[1];
-    if !area.expand(TOLERANCE).contains(item.center()) {
+    if !part_points::is_key(&receiver.key) && !area.expand(TOLERANCE).contains(item.center()) {
         return None;
     }
-    item.z = if support.is_some() { receiver.at[2] } else { on_face };
+    // A handle in front of the back of the item says how far that is let in.
+    let depth = handle.at[2] - item.z;
+    item.z = if support.is_some() { receiver.at[2] - depth } else if depth.abs() > TOLERANCE { -depth } else { on_face };
     item.mounted_on = support.unwrap_or(0);
     item.mounting_explicit = support.is_some();
     (item.seated_on_rail, item.rail_vertical) = (false, false);
@@ -461,12 +470,15 @@ fn on_surfaces(e: &Enclosure, parts: &[Part], item: &PanelItem, handle: &str, at
     let mut found = Vec::new();
     let Some(handle) = handles(item, false, parts).into_iter().find(|h| h.key == handle) else { return found };
     let on_face = on_face(e, item, parts);
+    // The points a part brings may lie beside its item.
+    let beside = parts.iter().any(|p| !p.mounting_data.points.is_empty());
     for plane in types::auto_planes(e, item.face) {
         let (on, area) = match plane {
             AutoPlane::Face(face) => (None, mounting_area(e, face)),
             AutoPlane::Front(s) => (Some(s), s.rect()),
         };
-        if !area.expand(reach).contains(crate::geom::p(at[0], at[1])) || on.is_some_and(|s| !types::carries(s, PointKind::Surface, item) || carried_by(e, s.id, item.id)) {
+        let near = area.expand(reach).contains(crate::geom::p(at[0], at[1])) || beside && on.is_some();
+        if !near || on.is_some_and(|s| !types::carries(s, PointKind::Surface, item) || carried_by(e, s.id, item.id)) {
             continue;
         }
         for point in on.map_or_else(|| face_points(e, item.face), |s| receivers(s, parts)) {
@@ -475,7 +487,7 @@ fn on_surfaces(e: &Enclosure, parts: &[Part], item: &PanelItem, handle: &str, at
                 continue;
             }
             let Some(it) = placed(item.clone(), on.map(|s| s.id), area, on_face, &handle, &point) else { continue };
-            let z = if on.is_some() { point.at[2] } else { on_face };
+            let z = it.z + handle.at[2] - item.z;
             found.push(Candidate { support: it.mounted_on, receiver: point.key, offset: None, at: [point.at[0], point.at[1], z], distance, place: [it.x, it.y, it.z] });
         }
     }

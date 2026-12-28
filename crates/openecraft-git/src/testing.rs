@@ -30,7 +30,7 @@ impl Repo {
             return None;
         }
         // Nothing of the user's own settings: name, signature and hooks.
-        for (key, value) in [("user.name", "Test"), ("user.email", "test@example.com"), ("commit.gpgsign", "false"), ("core.hooksPath", "no-hooks"), ("core.autocrlf", "false")] {
+        for (key, value) in [("user.name", "Test"), ("user.email", "test@example.com"), ("commit.gpgsign", "false"), ("tag.gpgsign", "false"), ("gpg.format", "openpgp"), ("core.hooksPath", "no-hooks"), ("core.autocrlf", "false")] {
             repo.git(&["config", key, value]);
         }
         repo.git(&["checkout", "-q", "-b", "start"]);

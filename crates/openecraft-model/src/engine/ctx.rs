@@ -6,6 +6,7 @@
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 
+use crate::finite::{first_brought, first_not_finite};
 use crate::model::shared_list::same;
 use crate::model::{Page, PageList, Project};
 
@@ -66,6 +67,9 @@ impl<'a> Ctx<'a> {
 
     /// Applies `op` and records it.
     pub fn apply(&mut self, op: TypedOp) -> Result<(), String> {
+        if let Some(odd) = not_finite([&op]) {
+            return Err(not_finite_message(&self.prj.pages, &odd));
+        }
         op.apply(self.prj).map_err(|e| e.to_string())?;
         self.ops.push(Op::Typed(op));
         // A names op that gives a tag another id binds the texts the command set so far (no walk for other ops).
@@ -142,6 +146,9 @@ impl<'a> Ctx<'a> {
         // A walk of `f` may have copied pages it left as they were: they are the shared ones again.
         stats::read(after.pages.share_same(&self.prj.pages, |_| true));
         let typed = diff(self.prj, &after);
+        if let Some(odd) = not_finite(&typed).filter(|odd| odd.page == PROJECT) {
+            return Err(not_finite_message(&after.pages, &odd));
+        }
         if typed.iter().any(TypedOp::is_whole_objects) {
             return Err(refusal(&self.prj.pages, &after.pages));
         }
@@ -183,8 +190,12 @@ impl<'a> Ctx<'a> {
                 };
                 #[cfg(debug_assertions)]
                 debug_assert!(same_pages(&self.prj.pages, &rest.pages), "a step beside the pages changed pages");
-                let typed = super::tables::table_ops(&rest, self.prj).into_iter().chain(beside_ops(changed_beside_objects(&rest, self.prj)));
-                self.ops.extend(typed.map(Op::Typed));
+                let typed: Vec<TypedOp> = super::tables::table_ops(&rest, self.prj).into_iter().chain(beside_ops(changed_beside_objects(&rest, self.prj))).collect();
+                if let Some(odd) = not_finite(&typed) {
+                    self.put_fields(*rest);
+                    return Err(not_finite_message(&self.prj.pages, &odd));
+                }
+                self.ops.extend(typed.into_iter().map(Op::Typed));
                 Ok(result)
             }
             Saved::Pages { ids, saved, next_id, numbering, count, #[cfg(debug_assertions)] full } => {
@@ -304,41 +315,68 @@ fn same_page(a: &Page, b: &Page) -> bool {
     }
 }
 
-/// The first page and object ([`PROJECT`] for the page itself) that `ops` would give a value that is not a number, which no
-/// file can hold. One that held such a value before may keep it, so that the rest of it can be changed.
-#[allow(clippy::eq_op)]
-pub(super) fn no_number<'a>(ops: impl IntoIterator<Item = &'a TypedOp>) -> Option<(u64, u64)> {
-    let place = |page: u64, object: u64| if page == PROJECT { (object, PROJECT) } else { (page, object) };
-    ops.into_iter().find_map(|op| match op {
-        TypedOp::Create { at, object } if object != object => Some(place(at.parent, object.id())),
-        TypedOp::Update { object, page, before, after } if after != after && before == before => Some(place(*page, *object)),
-        TypedOp::SetProp { object, page, before, after, .. } if after != after && before == before => Some(place(*page, *object)),
-        _ => None,
+/// Where a step would bring a number that is not finite: an object of a page (or a page, `object` is [`PROJECT`]), or the
+/// field `path` beside the pages (`page` and `object` are [`PROJECT`]).
+pub(super) struct Odd {
+    page: u64,
+    object: u64,
+    path: String,
+}
+
+/// The first place where `ops` would bring a number that is not finite, which no file can hold. What held such a number
+/// before may keep it, so that the rest of it can be changed. The cost follows what the ops write, not the project.
+pub(super) fn not_finite<'a>(ops: impl IntoIterator<Item = &'a TypedOp>) -> Option<Odd> {
+    let on = |page: u64, object: u64, path: Option<String>| path.map(|path| if page == PROJECT { Odd { page: object, object: PROJECT, path } } else { Odd { page, object, path } });
+    let beside = |path: Option<String>| path.map(|path| Odd { page: PROJECT, object: PROJECT, path });
+    let row = |name: &str, path: Option<String>| beside(path.map(|path| format!("{name}: {path}")));
+    // The content of a file is no number: a writer it is handed to is not asked.
+    crate::model::document::with_writer(Box::new(|_| Some(String::new())), || {
+        ops.into_iter().find_map(|op| match op {
+            TypedOp::Create { at, object } => on(at.parent, object.id(), first_not_finite(object)),
+            TypedOp::Update { object, page, before, after } => on(*page, *object, first_brought(Some(before), after)),
+            TypedOp::SetProp { object, page, before, after, .. } => on(*page, *object, first_brought(Some(before), after)),
+            TypedOp::Device { tag, before, after: Some(after), .. } => row(tag, first_brought(before.as_ref(), after)),
+            TypedOp::PartRow { before, after: Some(after), .. } => row(&after.number, first_brought(before.as_ref(), after)),
+            TypedOp::Record { before, after: Some(after), .. } => beside(first_brought(before.as_ref(), after)),
+            TypedOp::SetField { before, after } => match (&**before, &**after) {
+                (FieldValue::pages(before), FieldValue::pages(after)) => odd_on_pages(before.iter(), after.iter()),
+                (before, after) => beside(first_brought(Some(before), after)),
+            },
+            _ => None,
+        })
     })
 }
 
-/// Why a step that gives `object` on `page` ([`no_number`]) a value that is not a number is refused; `pages` hold them.
-pub(super) fn no_number_message<'a>(pages: impl IntoIterator<Item = &'a Page>, (page, object): (u64, u64)) -> String {
-    let pg = pages.into_iter().find(|pg| pg.id == page);
-    let name = pg.map(Page::full_name).unwrap_or_default();
-    if object == PROJECT {
-        return openecraft_i18n::tr_fmt!("The change gives page {} a value that is not a number", name);
+/// Why a step that brings a number that is not finite ([`not_finite`]) is refused; `pages` hold the page.
+pub(super) fn not_finite_message<'a>(pages: impl IntoIterator<Item = &'a Page>, odd: &Odd) -> String {
+    if odd.page == PROJECT {
+        return openecraft_i18n::tr_fmt!("The change gives {} a value that is not a finite number", odd.path);
     }
-    let tag = pg.and_then(|pg| pg.symbols.iter().find(|s| s.id == object)).map(|s| s.tag.as_str()).filter(|t| !t.is_empty());
-    let object = tag.map_or_else(|| object.to_string(), |tag| format!("{tag} ({object})"));
-    openecraft_i18n::tr_fmt!("The change gives object {} on page {} a value that is not a number", object, name)
+    let pg = pages.into_iter().find(|pg| pg.id == odd.page);
+    let name = pg.map(Page::full_name).unwrap_or_default();
+    if odd.object == PROJECT {
+        return openecraft_i18n::tr_fmt!("The change gives page {} a value that is not a finite number", name);
+    }
+    let tag = pg.and_then(|pg| pg.symbols.iter().find(|s| s.id == odd.object)).map(|s| s.tag.as_str()).filter(|t| !t.is_empty());
+    let object = tag.map_or_else(|| odd.object.to_string(), |tag| format!("{tag} ({})", odd.object));
+    openecraft_i18n::tr_fmt!("The change gives object {} on page {} a value that is not a finite number", object, name)
 }
 
-/// Why no typed ops turn the pages `before` into `after`: a value that is not a number, else ids that repeat.
-#[allow(clippy::eq_op)]
+/// The first number that is not finite on the pages `after` and not on the pages `before`, with its object where the ids
+/// tell it. Only pages that are not the same shared ones are read.
+fn odd_on_pages<'a>(before: impl Iterator<Item = &'a Page>, after: impl Iterator<Item = &'a Page>) -> Option<Odd> {
+    let was: HashMap<u64, &Page> = before.map(|pg| (pg.id, pg)).collect();
+    after.filter(|pg| !was.get(&pg.id).is_some_and(|was| std::ptr::eq(*was, *pg))).find_map(|now| {
+        let path = first_brought(was.get(&now.id).copied(), now)?;
+        let ops = was.get(&now.id).and_then(|pg| Some([page_ops(pg, now)?, page_props(pg, now)].concat()));
+        ops.and_then(|ops| not_finite(&ops)).or(Some(Odd { page: now.id, object: PROJECT, path }))
+    })
+}
+
+/// Why no typed ops turn the pages `before` into `after`: a number that is not finite, else ids that repeat.
 fn refusal(before: &PageList, after: &PageList) -> String {
-    let was: HashMap<u64, &Page> = before.iter().map(|pg| (pg.id, pg)).collect();
-    let odd = after.iter().filter(|pg| pg != pg).find_map(|now| {
-        let Some(pg) = was.get(&now.id) else { return Some((now.id, PROJECT)) };
-        let ops = page_ops(pg, now)?;
-        no_number(ops.iter().chain(&page_props(pg, now))).or_else(|| (pg == pg).then_some((now.id, PROJECT)))
-    });
-    odd.map_or_else(|| openecraft_i18n::tr("The change gives objects ids that repeat").to_string(), |odd| no_number_message(after, odd))
+    let odd = odd_on_pages(before.iter(), after.iter());
+    odd.map_or_else(|| openecraft_i18n::tr("The change gives objects ids that repeat").to_string(), |odd| not_finite_message(after, &odd))
 }
 
 fn same_pages(a: &PageList, b: &PageList) -> bool {
@@ -444,7 +482,7 @@ fn object_ops(before: &Project, after: &Project) -> Option<Vec<TypedOp>> {
         .map(|(index, pg)| TypedOp::Create { at: Place { parent: PROJECT, index }, object: Object::Page(Box::new(pg.clone())) })
         .collect();
     let ops: Vec<TypedOp> = [deletes, reorders, moves, pages, creates, changes, super::tables::table_ops(before, after)].concat();
-    if no_number(&ops).is_some() {
+    if not_finite(&ops).is_some() {
         return None;
     }
     // The ops touch only the objects: they are checked on a project of those alone. When the list of
@@ -544,7 +582,7 @@ fn page_set_ops_of(was: &HashMap<u64, &Page>, now: &HashMap<u64, &Page>, ids: &[
         }
     }
     let ops: Vec<TypedOp> = [deletes, moves, creates, changes].concat();
-    if no_number(&ops).is_some() {
+    if not_finite(&ops).is_some() {
         return None;
     }
     // The ops are checked on the pages they touch alone.

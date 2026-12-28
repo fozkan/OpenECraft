@@ -282,6 +282,34 @@ fn a_row_out_of_date_gives_no_colour_below_the_funnel() {
 /// The connections, the cable and core each wire shows and the colour each wire is drawn in.
 type Shown = (Vec<crate::netlist::Connection>, Vec<(u64, String, String)>, Vec<(u64, String)>);
 
+/// A connection beside that of a wire, on the net of the wire, has a core of another cable from its row alone: a step
+/// that draws something else leaves that row.
+#[test]
+fn a_drawn_step_leaves_the_rows_no_wire_names() {
+
+    let def = Project::default().symbol("lamp").unwrap().clone();
+    let lamp = |id: u64, x: f32| crate::model::SymbolInst { id, sym: "lamp".into(), tag: format!("-P{id}"), pos: p(x, 10.0) - def.pins[0].pos, pins: vec!["1".into(), "2".into()], ..Default::default() };
+    let wire = |id: u64, a: f32, b: f32, cable: &str, core: &str| Wire { id, a: p(a, 10.0), b: p(b, 10.0), cable: cable.into(), core: core.into(), ..Default::default() };
+    let mut prj = Project { next_id: 1000, ..Default::default() };
+    prj.pages[0].symbols = vec![lamp(1, 10.0), lamp(2, 50.0), lamp(3, 90.0), lamp(4, 150.0), lamp(5, 190.0)];
+    prj.pages[0].wires = vec![wire(11, 10.0, 50.0, "-W1", "1"), wire(13, 150.0, 190.0, "-W3", "1")];
+    prj.cables = serde_json::from_value(serde_json::json!([{"id": 21, "tag": "-W1", "cores": "1 2"}, {"id": 22, "tag": "-W2", "cores": "1 2"}, {"id": 23, "tag": "-W3", "cores": "1 2"}])).unwrap();
+    follow(&mut prj, &Project::default(), None);
+    prj.pages[0].wires.push(wire(12, 50.0, 90.0, "", ""));
+    prj.cables[1].core_row_mut("2", || 900).unwrap().connection = Some(ConnectionKey::new((2, 0), (3, 0)));
+    let rows = |prj: &Project| prj.cables.iter().flat_map(|c| c.core_rows.iter().map(|r| (c.id, r.name.clone(), r.connection))).filter(|r| r.2.is_some()).collect::<Vec<_>>();
+    let start = rows(&prj);
+    assert_eq!(start.len(), 3);
+    let (first, mut was) = (prj.clone(), prj.clone());
+    let shown = show_cores(&mut was);
+    let mut next = was.clone();
+    next.pages[0].wires.iter_mut().find(|w| w.id == 13).unwrap().core = "2".into();
+    follow_drawn(&mut next, &was, &shown);
+    assert_eq!(rows(&next)[..2], start[..2]);
+    assert_eq!(cores_of(&next, "-W3")[0].2, "2");
+    assert_eq!(next.pages[0].wires[0], first.pages[0].wires[0]);
+}
+
 /// What a project shows of its cores ([`Shown`]).
 fn shown(prj: &Project) -> Shown {
     let (nl, open) = (Netlist::build(prj, true), Netlist::build(prj, false));

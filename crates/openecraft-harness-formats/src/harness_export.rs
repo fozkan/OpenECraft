@@ -8,7 +8,7 @@
 use crate::analysis::Analysis;
 use crate::export3d::{EnclosureScene, Solid};
 use crate::harness::topology::{self, Topology};
-use crate::harness::{self, Harness, HarnessWire};
+use crate::harness::{self, Harness, HarnessWire, Wired};
 use crate::model::{natural_cmp, Project};
 use openecraft_parts::vec3::{add, box_triangles, cross, dist, norm, sub, Tri, V3};
 use serde_json::{json, Value};
@@ -57,9 +57,8 @@ pub fn cut_length(prj: &Project, length: f32) -> f32 {
 
 /// The data of one harness.
 pub fn harness_data(prj: &Project, an: &Analysis, h: &Harness) -> Value {
-    let ws = harness::wires(prj, an, &h.tag);
+    let (ws, t) = (an.harness_wires(prj, h), an.harness_topology(prj, h));
     let cons = harness::connectors(&ws);
-    let t = topology::build(prj, an, h, &ws);
     let plugs = crate::plugs::plug_tags(prj);
     let end = |dev: &str, pin: &str, cs: &str| {
         let (terminal, seal, strip) = harness::end_parts(prj, h, dev, pin, cs);
@@ -80,7 +79,7 @@ pub fn harness_data(prj: &Project, an: &Analysis, h: &Harness) -> Value {
                 .collect();
             json!({
                 "device": c.device,
-                "part": prj.devices.get(&c.device).and_then(|d| d.parts.first()).map(|r| r.number.clone()).unwrap_or_default(),
+                "part": prj.devices.get(&c.device).and_then(|d| d.first_part()).map(|r| r.number.clone()).unwrap_or_default(),
                 "description": prj.devices.get(&c.device).map(|d| d.description.clone()).unwrap_or_default(),
                 "plug": plugs.contains(&c.device),
                 "usage": device_end.map(|e| e.usage.clone()).unwrap_or_default(),
@@ -215,7 +214,7 @@ pub fn wire_id(prj: &Project, w: &HarnessWire) -> String {
 pub fn processing_rows_with_ids(prj: &Project, an: &Analysis, tag: Option<&str>) -> Result<Vec<Vec<String>>, String> {
     let mut rows: Vec<ProcessingRow> = Vec::new();
     for h in selected(prj, tag)? {
-        for w in harness::wires(prj, an, &h.tag) {
+        for w in an.harness_wires(prj, h).iter() {
             let a = harness::end_parts(prj, h, &w.from.0, &w.from.1, &w.cross_section);
             let b = harness::end_parts(prj, h, &w.to.0, &w.to.1, &w.cross_section);
             let cs = crate::production::cross_section_mm2(&w.cross_section).unwrap_or(0.0);
@@ -238,7 +237,7 @@ pub fn processing_rows_with_ids(prj: &Project, an: &Analysis, tag: Option<&str>)
                 b.0.clone(),
                 b.1.clone(),
                 w.number.clone(),
-                wire_id(prj, &w),
+                wire_id(prj, w),
             ];
             rows.push((cs, w.color.clone(), (a.0, a.1, b.0, b.1), cut, fields));
         }
@@ -309,8 +308,7 @@ fn cube(at: V3, size: f32) -> Vec<Tri> {
 /// The solids of a harness: the segments as tubes of their bundle diameter, the
 /// protections over them, fixings, connectors and branch points.
 pub fn solids(prj: &Project, an: &Analysis, h: &Harness) -> Vec<Solid> {
-    let ws = harness::wires(prj, an, &h.tag);
-    let t = topology::build(prj, an, h, &ws);
+    let t = an.harness_topology(prj, h);
     let solid = |name: String, color: [u8; 3], triangles: Vec<Tri>| Solid { name, color, transparent: false, triangles, colors: Vec::new() };
     let mut out = Vec::new();
     for s in &t.segments {

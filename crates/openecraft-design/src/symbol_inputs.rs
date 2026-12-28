@@ -175,23 +175,65 @@ struct Change {
 /// its connection points at the same places of its list. Nothing changes when one is refused. Returns
 /// the numbers and designations of the connection points that went.
 fn redraw(prj: &mut Project, placed: Vec<(usize, u64, String)>, old: &UserSymbol, new: UserSymbol) -> Result<Vec<(u32, String)>, String> {
-    let mut changes = Vec::new();
-    let mut lost = Vec::new();
-    for (page, id, key) in placed {
-        let Some((sym, s)) = prj.pages[page].symbols.iter().enumerate().find(|(_, s)| s.id == id) else { continue };
-        let (had, was) = inputs::resolve(old, &inputs::values_of(&s.sym));
-        let (has, is) = inputs::resolve(&new, &inputs::values_of(&key));
-        let map = matched(old, &was, &new, &is);
-        lost.extend((0..was.len()).filter(|i| !map.contains(&Some(*i))).map(|pin| PinRef { page, sym, pin }));
-        let at = |u: &UserSymbol, factor: f32| u.pins.iter().map(|x| s.pos + (x.pos * factor).transform(s.rot, s.mirror)).collect::<Vec<P>>();
-        changes.push(Change { page, id, map, old: at(&had, scale_of(&s.sym).1), new: at(&has, scale_of(&key).1), labels: has.pins.iter().map(|x| x.label.clone()).collect(), key });
+    let (changes, lost) = planned(prj, placed, old, &new);
+    if let Some(refused) = wired(prj, &lost).into_iter().next() {
+        return Err(refused);
     }
-    refuse_wired(prj, &lost)?;
     if let Some(u) = prj.symbols.iter_mut().find(|u| u.key == new.key) {
         if *u != new {
             *u = new;
         }
     }
+    Ok(apply(prj, changes))
+}
+
+/// Several placed symbols of one page drawn with other values ([`plan`]).
+pub(crate) struct Plan {
+    changes: Vec<Change>,
+    /// The connection points that go: ask [`wired`] before [`Plan::apply`].
+    pub lost: Vec<PinRef>,
+}
+
+/// How the placed symbols `keys` of page `page` are drawn with their new keys, each a key of the library symbol
+/// it has.
+pub(crate) fn plan(prj: &Project, page: usize, keys: &[(u64, String)]) -> Result<Plan, String> {
+    let mut all = Plan { changes: Vec::new(), lost: Vec::new() };
+    for (id, key) in keys {
+        let s = prj.pages[page].symbols.iter().find(|s| s.id == *id).ok_or_else(|| tr_fmt!("No symbol with id {}", id))?;
+        let u = library_symbol(prj, key).ok_or_else(|| tr_fmt!("Unknown symbol: {}", key))?;
+        let values = inputs::checked(&u.inputs, &inputs::values_of(key))?;
+        keeps_points(s, u, &values)?;
+        let (changes, lost) = planned(prj, vec![(page, *id, inputs::with_values(key, &values))], u, u);
+        all.changes.extend(changes);
+        all.lost.extend(lost);
+    }
+    Ok(all)
+}
+
+impl Plan {
+    pub fn apply(self, prj: &mut Project) {
+        apply(prj, self.changes);
+    }
+}
+
+/// What [`redraw`] changes, with the connection points that go.
+fn planned(prj: &Project, placed: Vec<(usize, u64, String)>, old: &UserSymbol, new: &UserSymbol) -> (Vec<Change>, Vec<PinRef>) {
+    let mut changes = Vec::new();
+    let mut lost = Vec::new();
+    for (page, id, key) in placed {
+        let Some((sym, s)) = prj.pages[page].symbols.iter().enumerate().find(|(_, s)| s.id == id) else { continue };
+        let (had, was) = inputs::resolve(old, &inputs::values_of(&s.sym));
+        let (has, is) = inputs::resolve(new, &inputs::values_of(&key));
+        let map = matched(old, &was, new, &is);
+        lost.extend((0..was.len()).filter(|i| !map.contains(&Some(*i))).map(|pin| PinRef { page, sym, pin }));
+        let at = |u: &UserSymbol, factor: f32| u.pins.iter().map(|x| s.pos + (x.pos * factor).transform(s.rot, s.mirror)).collect::<Vec<P>>();
+        changes.push(Change { page, id, map, old: at(&had, scale_of(&s.sym).1), new: at(&has, scale_of(&key).1), labels: has.pins.iter().map(|x| x.label.clone()).collect(), key });
+    }
+    (changes, lost)
+}
+
+/// Draws the planned changes and returns the numbers and designations of the connection points that went.
+fn apply(prj: &mut Project, changes: Vec<Change>) -> Vec<(u32, String)> {
     let mut gone = Vec::new();
     for c in changes {
         let moves: Vec<(P, P)> = c.map.iter().zip(&c.new).filter_map(|(from, to)| Some((c.old[(*from)?], *to))).filter(|(a, b)| !a.same(*b)).collect();
@@ -204,7 +246,7 @@ fn redraw(prj: &mut Project, placed: Vec<(usize, u64, String)>, old: &UserSymbol
         }
         crate::ops::drop_misfits(prj, c.page, c.id);
     }
-    Ok(gone)
+    gone
 }
 
 /// For each of the shown connection points `is` of `new` the place in `was` of the one of `old` it
@@ -221,34 +263,35 @@ fn matched(old: &UserSymbol, was: &[usize], new: &UserSymbol, is: &[usize]) -> V
     map
 }
 
-/// Refuses to take away connection points that something is connected to.
-fn refuse_wired(prj: &Project, lost: &[PinRef]) -> Result<(), String> {
-    if lost.is_empty() {
-        return Ok(());
+/// Why the connection points `lost` cannot be taken away: something is connected to them. One message for each.
+pub(crate) fn wired(prj: &Project, lost: &[PinRef]) -> Vec<String> {
+    if lost.is_empty() || crate::netlist::plainly_free(prj, lost) {
+        return Vec::new();
     }
     let open = Netlist::build(prj, false);
     let free: HashSet<(u64, usize)> = open.unconnected.iter().map(|(_, id, pin)| (*id, *pin)).collect();
-    let mut wired = None;
-    for &pin in lost {
+    let is_wired = |pin: &PinRef| {
         let s: &SymbolInst = &prj.pages[pin.page].symbols[pin.sym];
-        let Some(at) = pin.world(prj) else { continue };
+        let Some(at) = pin.world(prj) else { return false };
         let ends = prj.pages[pin.page].wires.iter().any(|w| w.a.same(at) || w.b.same(at));
-        if ends || (open.pin_net.contains_key(&(s.id, pin.pin)) && !free.contains(&(s.id, pin.pin))) {
-            wired = Some(pin);
-            break;
-        }
-    }
-    let connected = wired.map_or_else(|| lost.to_vec(), |pin| vec![pin]);
-    let connections = crate::netlist::connections(prj, &Netlist::build(prj, true), &open);
-    if let Some(c) = connections.iter().find(|c| connected.contains(&c.a) || connected.contains(&c.b)) {
-        let pin = if connected.contains(&c.a) { c.a } else { c.b };
-        let (a, b, at) = (pin_designation(prj, c.a), pin_designation(prj, c.b), pin_designation(prj, pin));
-        return Err(match c.number.is_empty() {
+        ends || (open.pin_net.contains_key(&(s.id, pin.pin)) && !free.contains(&(s.id, pin.pin)))
+    };
+    let connected: Vec<PinRef> = lost.iter().copied().filter(is_wired).collect();
+    let nets: HashSet<usize> = lost.iter().filter_map(|pin| open.pin_net.get(&(prj.pages[pin.page].symbols[pin.sym].id, pin.pin))).copied().collect();
+    let connections = crate::netlist::connections_of(prj, &Netlist::build(prj, true), &open, |net| nets.contains(&net));
+    let message = |pin: PinRef| {
+        let at = pin_designation(prj, pin);
+        let c = connections.iter().find(|c| c.a == pin || c.b == pin)?;
+        let (a, b) = (pin_designation(prj, c.a), pin_designation(prj, c.b));
+        Some(match c.number.is_empty() {
             true => tr_fmt!("Connection point {} has a wire: {} – {}. Remove the wire first", at, a, b),
             false => tr_fmt!("Connection point {} has a wire: {} – {} (wire {}). Remove the wire first", at, a, b, c.number),
-        });
+        })
+    };
+    if connected.is_empty() {
+        return lost.iter().filter_map(|pin| message(*pin)).collect();
     }
-    wired.map_or(Ok(()), |pin| Err(tr_fmt!("Connection point {} has a wire. Remove the wire first", pin_designation(prj, pin))))
+    connected.into_iter().map(|pin| message(pin).unwrap_or_else(|| tr_fmt!("Connection point {} has a wire. Remove the wire first", pin_designation(prj, pin)))).collect()
 }
 
 /// The issues of the check `symbol_inputs`: placed symbols with an input without a value or a value

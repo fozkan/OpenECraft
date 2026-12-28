@@ -360,12 +360,16 @@ fn read(path: &std::path::Path, remember: bool) -> Result<(Project, archive::Con
         let Loaded { project, conversion, .. } = if remember { store.load_to_save()? } else { store.peek()? };
         return Ok((project, conversion, false));
     }
-    let bytes = std::fs::read(path).map_err(|e| tr_fmt!("Cannot read {}: {}", path.display(), openecraft_i18n::io_error(&e)))?;
-    if archive::is_archive(&bytes) {
-        let Loaded { project, conversion, .. } = ArchiveStore::of_bytes(&fsys::native(), path, &bytes).and_then(|store| store.load()).map_err(|e| archive::with_copies(path, e))?;
+    read_file(path, &std::fs::read(path).map_err(|e| tr_fmt!("Cannot read {}: {}", path.display(), openecraft_i18n::io_error(&e)))?)
+}
+
+/// The project of the project file or archive `path` with the content `bytes`.
+pub fn read_file(path: &std::path::Path, bytes: &[u8]) -> Result<(Project, archive::Conversion, bool), String> {
+    if archive::is_archive(bytes) {
+        let Loaded { project, conversion, .. } = ArchiveStore::of_bytes(&fsys::native(), path, bytes).and_then(|store| store.load()).map_err(|e| archive::with_copies(path, e))?;
         return Ok((project, conversion, true));
     }
-    let (project, conversion) = archive::read_project(&bytes).map_err(|e| archive::with_copies(path, e))?;
+    let (project, conversion) = archive::read_project(bytes).map_err(|e| archive::with_copies(path, e))?;
     Ok((project, conversion, false))
 }
 

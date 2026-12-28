@@ -617,6 +617,34 @@ fn next_choice_cycles_through_every_routing_of_a_kind() {
     assert!(choices(&t).iter().all(|c| c.dir == TeeDir::Left));
 }
 
+#[test]
+fn the_arms_of_many_places_are_those_of_each() {
+    let mut seed = 5u32;
+    let mut below = |n: u32| {
+        seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+        (seed >> 16) % n
+    };
+    let (mut found, mut slanted) = (0, 0);
+    for _ in 0..200 {
+        let mut page = Page::new(1, "1", "", PageKind::Schematic);
+        // Some places are a little off the grid, about as far as a wire reaches.
+        let mut place = || p(4.0 * below(8) as f32, 4.0 * below(8) as f32) + p([0.0, 0.0, 0.004, -0.009][below(4) as usize], 0.0);
+        let at: Vec<P> = (0..40).map(|_| place()).collect();
+        for id in 1..=20 {
+            let (a, b) = (place(), place());
+            let b = [p(b.x, a.y), p(a.x, b.y), b][if id == 20 { 2 } else { id as usize % 2 }];
+            let bend = (id % 7 == 0).then_some([p(2.0, 0.0), p(0.0, 2.0)]);
+            page.wires.push(Wire { id, a, b, bend, ..Default::default() });
+        }
+        let each: Vec<_> = at.iter().map(|q| arms(&page, *q)).collect();
+        assert_eq!(arms_at(&page, &at), each);
+        found += each.iter().flatten().filter(|a| a.len() > 1).count();
+        slanted += each.iter().filter(|a| a.is_none()).count();
+    }
+    assert!(found > 500 && slanted > 50, "{found} {slanted}");
+    assert!(arms_at(&Page::new(1, "1", "", PageKind::Schematic), &[]).is_empty());
+}
+
 /// Two coils on each of three pages, joined by interruption points named by `names`:
 /// from page 1 to page 2 and to page 3, from the first page or on from the second one.
 fn arrows_over_three_pages(names: [&str; 2], chained: bool) -> Project {

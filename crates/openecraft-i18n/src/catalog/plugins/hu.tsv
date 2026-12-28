@@ -461,6 +461,7 @@ Give the latitude and the longitude together	Adja meg együtt a szélességet é
 Give the latitude and the longitude: the reference point of the plot has none	Adja meg a szélességet és a hosszúságot: a telek vonatkoztatási pontjának nincs
 Give the month and the day together	Adja meg együtt a hónapot és a napot
 Give the name and the text of the file, or remove	Adja meg a fájl nevét és szövegét, vagy remove
+Give the segments or the scheme of a plugin, not both	Adja meg a szegmenseket vagy egy bővítmény sémáját, ne mindkettőt
 Give the text of a weather file (epw), synthetic or remove	Adja meg egy időjárási fájl szövegét (epw), synthetic vagy remove
 Give the window (id) or the room	Adja meg az ablakot (id) vagy a helyiséget
 Give x and y or a symbol	Adja meg x-et és y-t vagy egy szimbólumot
@@ -796,6 +797,7 @@ Name both the building and the roof, or neither for a freestanding PV array	Adja
 Name in the list of templates	Név a sablonok listájában
 Name of a revision or checkpoint of the project to compare with instead	A projekt egy revíziójának vagy ellenőrzőpontjának neve, amellyel helyette össze kell hasonlítani
 Name of a scenario of the project to play	A projekt lejátszandó forgatókönyvének neve
+Name of a scheme a plugin offers for the kind (offered of list_numbering_schemes), copied into the project in place of segments	Egy bővítmény által a fajtához kínált séma neve (list_numbering_schemes: offered), a segments helyett ez másolódik a projektbe
 Name of the assembly	A szerelvény neve
 Name of the bar, e.g. L1 -Q1	A sín neve, pl. L1 -Q1
 Name of the block	A blokk neve
@@ -875,6 +877,7 @@ No page template named {}	Nincs {} nevű oldalsablon
 No page type {}	Nincs {} oldaltípus
 No panel item with id {}	Nincs {} azonosítójú elrendezési elem
 No plot frame named {}	Nincs {} nevű rajzkeret
+No plugin offers a numbering scheme {} for the kind {}	Egyetlen bővítmény sem kínál {} számozási sémát a(z) {} fajtához
 No potential definition {}	Nincs {} potenciáldefiníció
 No project function definition {}	Nincs ilyen projektfunkció-definíció: {}
 No reference drawing {}	Nincs {} referenciarajz
@@ -1770,6 +1773,7 @@ z of the foot of the rod in the floor plan of the building, mm	A rúd talppontj�
 {} has no enclosure bayed to its right side	{} jobb oldalához nincs szekrény sorolva
 {} has no enclosure system; give one	{} nem rendelkezik szekrényrendszerrel; adjon meg egyet
 {} has no mounting plane {}	{} nem tartalmaz {} szerelősíkot
+{} has no price in {}	{}: nincs ár ebben: {}
 {} has no window to the sky	A(z) {} nem rendelkezik égre néző ablakkal
 {} is a built-in frame; give the frame a new name	{} beépített keret; adjon a keretnek új nevet
 {} is a built-in title block; give the title block a new name	{} beépített szövegmező; adjon új nevet a szövegmezőnek
@@ -1801,4 +1805,3 @@ z of the foot of the rod in the floor plan of the building, mm	A rúd talppontj�
 {}: part {} is discontinued	{}: a(z) {} alkatrész megszűnt
 {}: part {} is discontinued, successor {}	{}: a(z) {} alkatrész megszűnt, utódja: {}
 {}: the program to run is missing	{}: hiányzik a futtatandó program
-{}: {} is too large	{}: a(z) {} túl nagy

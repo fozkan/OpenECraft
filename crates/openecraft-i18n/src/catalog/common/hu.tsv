@@ -141,6 +141,7 @@ Connector	Csatlakozó
 Contact image	Érintkezőtükör
 Contact voltage UB (V)	Érintési feszültség UB (V)
 Contactor	Mágneskapcsoló
+Contacts	Érintkezők
 Contacts bounce when they close	Az érintkezők záráskor peregnek
 Content	Tartalom
 Control	Vezérlés
@@ -177,6 +178,7 @@ Date	Dátum
 Daylight factor	Nappali fénytényező
 Default	Alapértelmezett
 Default value	Alapértelmezett érték
+Definition	Definíció
 Degree of protection	Védettségi fokozat
 Delete	Törlés
 Density	Sűrűség
@@ -223,6 +225,7 @@ Drives	Hajtások
 EMC clearance	EMC-távolság
 EPLAN macro	EPLAN makró
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	Az EPLAN, a TIA Portal és más nevek a tulajdonosaik védjegyei. Az OpenECraft független projekt.
+ERP number	ERP-szám
 Earth electrode resistance RA (Ω)	Földelési ellenállás RA (Ω)
 Edit	Szerkesztés
 Editor	Szerkesztő
@@ -410,6 +413,7 @@ Machine	Gép
 Macro	Makró
 Macro name	Makrónév
 Macro of the library (default: its only macro)	A könyvtár makrója (alapértelmezés: egyetlen makrója)
+Macros	Makrók
 Main	Fő
 Main earthing busbar (device) it is connected to; empty: none	Fő földelősín (eszköz), amelyhez csatlakozik; üres: nincs
 Main earthing terminal	Fő földelősín
@@ -539,6 +543,7 @@ Not a valid rule set file: {}	Nem érvényes szabálykészletfájl: {}
 Not applicable	Nem alkalmazható
 Not in the schematic	Nincs a kapcsolási rajzon
 Not passed	Nem felelt meg
+Not placed	Nincs elhelyezve
 Not rated	Nincs értékelve
 Not signed	Nincs aláírva
 Not tested	Nincs vizsgálva
@@ -576,6 +581,7 @@ Overview	Áttekintés
 Own item of the visual inspection	A szemrevételezés saját pontja
 PCT loop	PCT-kör
 PCT loop overview	PCT-kör-áttekintés
+PDM number	PDM-szám
 PELV	PELV
 PL	PL
 PLC	PLC
@@ -906,6 +912,7 @@ The part number must not be empty	A cikkszám nem lehet üres
 The plugin Project management is switched off	A Projektkezelés bővítmény ki van kapcsolva
 The plugin Sheets is switched off	A Rajzlapok bővítmény ki van kapcsolva
 The plugin of the lighting calculation is switched off	A világításszámítás bővítménye ki van kapcsolva
+The price refers to this many units	Az ár ennyi egységre vonatkozik
 The project changed: the simulation starts at rest again	A projekt megváltozott: a szimuláció újra nyugalmi állapotból indul
 The project has no circuits fed from the mains	A projektben nincs hálózatról táplált áramkör
 The project has no collected file {}	A projektben nincs ilyen összegyűjtött fájl: {}
@@ -1074,4 +1081,5 @@ yes	igen
 {}, together with the wire to {}	{}, a(z) {} felé menő vezetékkel együtt
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} nem a padlón áll, válasszon padlón álló alkatrészt
+{}: {} is too large	{}: a(z) {} túl nagy
 ➕ Add accessory	➕ Tartozék hozzáadása

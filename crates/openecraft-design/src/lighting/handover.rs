@@ -92,7 +92,7 @@ pub struct Fixture {
 
 /// The kind of luminaire `l` is.
 pub fn fixture(prj: &Project, l: &Luminaire) -> Fixture {
-    let part = installation::find_part(prj, &l.part);
+    let part = installation::find_part(prj, &l.part).map(|p| crate::parts::shown(prj, p));
     let part = part.as_deref();
     let text = |f: fn(&crate::parts::Part) -> &str| part.map(f).map(|t| t.trim().to_string()).unwrap_or_default();
     let clause = text(|p| p.description.split(',').next().unwrap_or_default());

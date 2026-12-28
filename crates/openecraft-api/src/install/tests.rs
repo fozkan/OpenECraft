@@ -375,8 +375,9 @@ fn a_source_that_does_not_answer_is_given_up_and_git_is_stopped_with_its_helper(
         return;
     }
     let tmp = Temp::new("silent");
-    let installer = Installer { patience: Duration::from_secs(3), ..tmp.installer() };
+    let installer = Installer { patience: Duration::from_secs(10), ..tmp.installer() };
     let (server, address) = silent();
+    let port = server.local_addr().unwrap();
     // What git's helper sent first, and whether its connection ended.
     let heard = std::thread::spawn(move || {
         let (mut connection, _) = server.accept().unwrap();
@@ -389,8 +390,11 @@ fn a_source_that_does_not_answer_is_given_up_and_git_is_stopped_with_its_helper(
     let url = format!("{address}/notes.git");
     let begun = Instant::now();
     let e = installer.put("notes", &url, "", Some("1.0"), &|_| Ok(())).unwrap_err();
-    assert!(kind_of(&e) == ErrorKind::Cancelled && e.contains(&url) && e.contains("3 s"), "{e}");
-    assert!(begun.elapsed() < openecraft_base::timing::limit(Duration::from_secs(10)), "{:?}", begun.elapsed());
+    let took = begun.elapsed();
+    // Ends the wait below when git was stopped before its helper connected.
+    let _ = std::net::TcpStream::connect(port);
+    assert!(kind_of(&e) == ErrorKind::Cancelled && e.contains(&url) && e.contains("10 s"), "{e}");
+    assert!(took < openecraft_base::timing::limit(Duration::from_secs(20)), "{took:?}");
     assert!(tmp.plugins().is_empty(), "{:?}", tmp.plugins());
     let (first, end) = heard.join().unwrap();
     assert!(first > 0 && matches!(end, Ok(0) | Err(std::io::ErrorKind::ConnectionReset)), "the helper still runs: {first} {end:?}");

@@ -1616,7 +1616,6 @@ Macro boxes	Rámečky maker
 Macro boxes ({})	Rámečky maker ({})
 Macro saved to the library	Makro uloženo do knihovny
 Macro {} saved	Makro {} uloženo
-Macros	Makra
 Macros ({})	Makra ({})
 Macro…	Makro…
 Main earthing busbar	Hlavní uzemňovací přípojnice
@@ -1883,7 +1882,6 @@ No parts: assign the housings in the properties of a pin (parts with the functio
 No pin layout in the technical data of the part: the pins are shown in a row (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).	V technických datech dílu chybí rozložení pinů: piny jsou zobrazeny v řadě (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).
 No placement to replace is checked	Není zaškrtnuto žádné umístění k nahrazení
 No plugin adds a pane.	Žádný plugin nepřidává panel.
-No plugs: place plug pins (symbol group Plugs) in a schematic first.	Žádné konektory: nejprve umístěte do schématu kolíky konektorů (skupina symbolů Konektory).
 No problems found	Nebyly nalezeny žádné problémy
 No program: the outputs are what is set by hand.	Žádný program: výstupy jsou takové, jak jsou nastaveny ručně.
 No projects. Add a folder with project files.	Žádné projekty. Přidejte složku s projektovými soubory.
@@ -1931,7 +1929,6 @@ Not known until the project is checked again	Není známo, dokud nebude projekt 
 Not led through its control points: see the messages	Nevede přes své průchozí body: viz zprávy
 Not on a wire	Neleží na vodiči
 Not paired, the matching key is not unique ({})	Nespárováno, párovací klíč není jednoznačný ({})
-Not placed	Neumístěno
 Not saved yet	Ještě neuloženo
 Not saved, locked or changed by another user	Neuloženo, uzamčeno nebo změněno jiným uživatelem
 Not set	Nenastaveno
@@ -2162,6 +2159,7 @@ Part of the device by position	Artikl zařízení podle pozice
 Part of the page designation only (=A1+CAB1&EFS/3): devices do not inherit it. Switching it off removes its codes	Pouze součást označení stránky (=A1+CAB1&EFS/3): přístroje jej nedědí. Vypnutí odstraní jeho kódy
 Part of the profile: generic types or parts from the parts store	Artikl profilu: obecné typy nebo artikly z kmene artiklů
 Part of this function	Artikl této funkce
+Part prices	Ceny artiklů
 Part selection from the parts database	Výběr artiklu z databáze artiklů
 Part selection – {}	Výběr artiklu – {}
 Part selection…	Výběr artiklu…

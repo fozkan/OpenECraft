@@ -367,7 +367,6 @@ Contactor coil KM (GOST)	접촉기 코일 KM(GOST)
 Contactor main contacts KM (GB)	접촉기 주접점 KM(GB)
 Contactor main contacts KM (GOST)	접촉기 주접점 KM(GOST)
 Contactor main contacts MC (JIS)	접촉기 주접점 MC(JIS)
-Contacts	접점
 Contacts of relays, contactors and timers	릴레이, 접촉기 및 타이머의 접점
 Contents	내용
 Continued on the next page	다음 페이지에 계속
@@ -470,7 +469,6 @@ Daylight {} lx, {} lx at the darkest point	주광 {} lx, 가장 어두운 점 {}
 Daylight: no window to the sky	주광: 하늘로 난 창문 없음
 Daylight: the room has no window to the sky, asked for {}	주광: 방에 하늘로 난 창문이 없으며 {}이(가) 요구됩니다
 Default {} ({})	기본값 {} ({})
-Definition	정의
 Definition points on no line	선 위에 없는 정의점
 Definition points that contradict each other	서로 모순되는 정의점
 Degree	도
@@ -582,7 +580,6 @@ EMC cable gland	EMC 케이블 글랜드
 EMC environment	EMC 환경
 ERP	ERP
 ERP item master and bill of materials (CSV)	ERP 품목 마스터 및 부품 목록(CSV)
-ERP number	ERP 번호
 ETIM class	ETIM 클래스
 Earth electrode	접지극
 Earth rod	접지봉

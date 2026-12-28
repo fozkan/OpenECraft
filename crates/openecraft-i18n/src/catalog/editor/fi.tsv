@@ -737,10 +737,10 @@ Click to insert · Esc cancel	Napsauta lisätäksesi · Esc peruuttaa
 Click to place a comment	Napsauta sijoittaaksesi kommentin
 Click to place a text · Esc or right click to finish	Napsauta sijoittaaksesi tekstin · Esc tai oikea napsautus lopettaa
 Click to place an attribute block with flowing property rows	Napsauta sijoittaaksesi ominaisuuslohkon, jossa on dynaamiset ominaisuusrivit
-Click to place for device {} · {} rotate · {} mirror · Esc or right click to finish	Napsauta sijoittaaksesi laitteelle {} · {} kierrä · {} peilaa · Esc tai oikea napsautus lopettaa
+Click to place for device {}, drag to place a row · {} rotate · {} mirror · Esc or right click to finish	Napsauta sijoittaaksesi laitteelle {}, vedä sijoittaaksesi rivin · {} kierrä · {} peilaa · Esc tai oikea napsautus lopettaa
 Click to place the markup text	Napsauta sijoittaaksesi korjausmerkinnän tekstin
 Click to place the text from the field below	Napsauta sijoittaaksesi alla olevan kentän tekstin
-Click to place · {} rotate · {} mirror · Esc or right click to finish	Napsauta sijoittaaksesi · {} kierrä · {} peilaa · Esc tai oikea napsautus lopettaa
+Click to place, drag to place a row · {} rotate · {} mirror · Esc or right click to finish	Napsauta sijoittaaksesi, vedä sijoittaaksesi rivin · {} kierrä · {} peilaa · Esc tai oikea napsautus lopettaa
 Click to put new rooms on this level; drop rooms onto it to move them here	Napsauta, niin uudet tilat tulevat tähän kerrokseen; pudota tiloja tähän siirtääksesi ne tänne
 Click to select, drag to move, drag on empty space for window selection (from right to left: crossing). Drag the tag or a property text of a selected symbol to place it. Right/middle drag pans, wheel zooms.	Napsauta valitaksesi, vedä siirtääksesi, vedä tyhjällä alueella ikkunavalintaa varten (oikealta vasemmalle: leikkaava). Vedä valitun symbolin laitetunnusta tai ominaisuustekstiä sijoittaaksesi sen. Oikea-/keskiveto panoroi, rulla zoomaa.
 Click to show	Napsauta näyttääksesi
@@ -2099,7 +2099,6 @@ Macro boxes	Makrolaatikot
 Macro boxes ({})	Makrolaatikot ({})
 Macro saved to the library	Makro tallennettiin kirjastoon
 Macro {} saved	Makro {} tallennettu
-Macros	Makrot
 Macros ({})	Makrot ({})
 Macro…	Makro…
 Main earthing busbar	Päämaadoituskisko
@@ -2430,7 +2429,6 @@ No parts: assign the housings in the properties of a pin (parts with the functio
 No pin layout in the technical data of the part: the pins are shown in a row (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).	Osan teknisissä tiedoissa ei ole nastajärjestystä: nastat näytetään rivissä (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).
 No placement to replace is checked	Yhtään korvattavaa sijoitusta ei ole valittu
 No plugin adds a pane.	Mikään laajennus ei lisää ruutua.
-No plugs: place plug pins (symbol group Plugs) in a schematic first.	Ei pistoliittimiä: sijoita ensin pistoliittimen nastoja (symboliryhmä Pistoliittimet) piirikaavioon.
 No problems found	Ongelmia ei löytynyt
 No program: the outputs are what is set by hand.	Ei ohjelmaa: lähdöt ovat sitä, mitä käsin asetetaan.
 No project is open	Yhtään projektia ei ole auki
@@ -2496,7 +2494,6 @@ Not on a page	Ei sivulla
 Not on a page: shows it in its pane	Ei sivulla: näytetään omassa ruudussaan
 Not on a wire	Ei johdolla
 Not paired, the matching key is not unique ({})	Ei yhdistetty, avain ei ole yksiselitteinen ({})
-Not placed	Ei sijoitettu
 Not saved yet	Ei vielä tallennettu
 Not saved, locked or changed by another user	Ei tallennettu, toinen käyttäjä on lukinnut tai muuttanut
 Not saved: sign in to the project server again. Your changes are kept.	Ei tallennettu: kirjaudu projektipalvelimelle uudelleen. Muutoksesi säilyvät.
@@ -2773,6 +2770,7 @@ Part of the device by position	Laitteen osa sijainnin mukaan
 Part of the page designation only (=A1+CAB1&EFS/3): devices do not inherit it. Switching it off removes its codes	Vain osa sivun tunnusta (=A1+CAB1&EFS/3): laitteet eivät peri sitä. Poiskytkentä poistaa sen koodit
 Part of the profile: generic types or parts from the parts store	Profiilin osa: yleiset tyypit tai osarekisterin osat
 Part of this function	Tämän toiminnon osa
+Part prices	Osien hinnat
 Part selection from the parts database	Osan valinta osatietokannasta
 Part selection – {}	Osan valinta – {}
 Part selection…	Osan valinta…
@@ -2974,7 +2972,6 @@ Project file…	Projektitiedosto…
 Project folder	Projektikansio
 Project folders you open in the browser are kept here.	Selaimessa avaamasi projektikansiot säilytetään täällä.
 Project information	Projektin tiedot
-Project language	Projektin kieli
 Project maintenance	Projektin ylläpito
 Project maintenance…	Projektin ylläpito…
 Project margin	Projektin marginaali
@@ -4247,7 +4244,6 @@ The share of the working plane where the daylight alone is enough in at least ha
 The side of {} is open	Kohteen {} puoli on avoin
 The simulation is to start this program to reach a PLC outside it:	Simulaation tulee käynnistää tämä ohjelma tavoittaakseen ulkopuolisen PLC:n:
 The simulation is {} ms behind the clock	Simulaatio on {} ms jäljessä kelloa
-The source language changed meanwhile	Lähdekieli on muuttunut sillä välin
 The standard {} has a template of this name: choose another name	Standardissa {} on tämänniminen malli: valitse toinen nimi
 The state of the save shows in the status bar and in the Project server pane: saved, not saved yet, saving, waiting for the server, failed or partly saved. The local recovery copy is kept besides; it is no save on the project server.	Tallennuksen tila näkyy tilarivillä ja Projektipalvelin-ruudussa: tallennettu, ei vielä tallennettu, tallennetaan, odotetaan palvelinta, epäonnistui tai tallennettu osittain. Paikallista palautuskopiota pidetään lisäksi; se ei ole tallennus projektipalvelimelle.
 The states of the devices and the values at the probes over the time of the simulation	Laitteiden tilat ja mittauspisteiden arvot simulaation ajan kuluessa
@@ -4954,7 +4950,6 @@ x {} mm, z {} mm	x {} mm, z {} mm
 {} is not a project file: drop a project file (.oec, .oecz) to open it, a folder opens with File › Open	{} ei ole projektitiedosto: avaa projektitiedosto (.oec, .oecz) pudottamalla se; kansio avataan kohdasta Tiedosto › Avaa
 {} is not a project kept in the browser	{} ei ole selaimessa säilytettävä projekti
 {} is not a project: drop a project file or folder to open it	{} ei ole projekti: avaa projekti pudottamalla projektitiedosto tai -kansio
-{} is not a target language of the project	{} ei ole projektin kohdekieli
 {} is not an OpenECraft project template.	{} ei ole OpenECraft-projektimalli.
 {} is not an enclosure: only enclosures can be dropped here	{} ei ole kotelo: tähän voi pudottaa vain koteloita
 {} is not available now	{} ei ole nyt käytettävissä

@@ -9,7 +9,7 @@ use openecraft_api::params::{self, optional, param, Args, Kind, Param};
 use openecraft_api::{coded, Batch, Command, Effect, ErrorKind, Origin, Plugins};
 use openecraft_api::builtin::devices;
 use openecraft_api::builtin::history as history_tools;
-use openecraft_api::builtin::languages::MACHINE_TRANSLATE;
+use openecraft_api::builtin::languages::{asks_translator, MACHINE_TRANSLATE};
 use openecraft_api::builtin::library::{self as library_tools, FolderTool};
 use openecraft_core::analysis::Analysis;
 use openecraft_core::fsys::Fs;
@@ -514,13 +514,8 @@ impl Workspace for Project {
 
     fn run_code(&mut self, plugins: &Plugins, code: &str, dry_run: bool, offer: &Offer, read_only: bool) -> Result<Value, String> {
         let tools = project_tools(plugins);
-        let mut no_files = |_: &Project, name: &str, args: &mut Map<String, Value>| -> Result<(), String> {
-            if names_file(name, args) {
-                return Err(coded(ErrorKind::Refused, format!("{name} reads and writes no files here")));
-            }
-            Ok(())
-        };
-        crate::codemode::run_on_project(code, dry_run, plugins, &tools, offer, self, read_only, &mut no_files, &|| false)
+        let mut check = |_: &Project, name: &str, args: &mut Map<String, Value>| check_program_call(name, args);
+        crate::codemode::run_on_project(code, dry_run, plugins, &tools, offer, self, read_only, &mut check, &|| false)
     }
 
     fn change(&mut self, _: &str, f: &mut dyn FnMut(&mut Project) -> Result<Value, String>) -> Result<Value, String> {
@@ -969,15 +964,27 @@ pub fn editor_effect(plugins: &Plugins, prj: &Project, name: &str, args: &Map<St
     project_effect(plugins, prj, name, args)
 }
 
-const TRANSLATOR_IN_THE_EDITOR: &str = "machine_translate waits for the translation service of a plugin, which the editor does not \
-do on its window's thread: the user starts it in the Languages pane (Machine translation), or translate the lines of missing_words \
+const TRANSLATOR_IN_THE_EDITOR: &str = "machine_translate and run_translation with a translator wait for the translation service of a plugin, which the editor does not \
+do on its window's thread: the user starts it in the Languages pane (Machine translation, Preview translation), or translate the lines of missing_words \
 yourself and fill them in with fill_translations";
 
-/// Whether a call runs a translator of a plugin (`machine_translate`), also as a step of a batch.
+/// Whether a call runs a translator of a plugin (`machine_translate`, `run_translation` naming one), also as a step of a batch.
 fn runs_a_translator(name: &str, args: &Map<String, Value>) -> bool {
-    name == MACHINE_TRANSLATE
-        || (name == output::BATCH.name
-            && args.get("steps").and_then(Value::as_array).into_iter().flatten().any(|s| s.get("command").and_then(Value::as_str) == Some(MACHINE_TRANSLATE)))
+    let none = Map::new();
+    let step = |s: &Value| asks_translator(s.get("command").and_then(Value::as_str).unwrap_or_default(), s.get("args").and_then(Value::as_object).unwrap_or(&none));
+    asks_translator(name, args) || (name == output::BATCH.name && args.get("steps").and_then(Value::as_array).into_iter().flatten().any(step))
+}
+
+/// Refuses a call inside a program (`run_code`) of the editor's agents that a call of its own is refused too: one that
+/// names a file or a translator.
+pub fn check_program_call(name: &str, args: &Map<String, Value>) -> Result<(), String> {
+    if names_file(name, args) {
+        return Err(coded(ErrorKind::Refused, format!("{name} reads and writes no files here")));
+    }
+    if runs_a_translator(name, args) {
+        return Err(coded(ErrorKind::Refused, TRANSLATOR_IN_THE_EDITOR.into()));
+    }
+    Ok(())
 }
 
 /// The page `page` and the items `ids` on it, as the model reads them.

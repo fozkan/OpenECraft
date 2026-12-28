@@ -154,6 +154,24 @@ signale les broches placées deux fois et plus de broches que les articles du co
 n'en ont ; l'export KBL nomme l'article de boîtier des connecteurs avec toutes les
 alvéoles de l'article.
 
+**Définition d'un connecteur.** Un connecteur peut être défini avant qu'une broche soit placée : saisissez son repère sous
+*Nouveau connecteur* dans la fenêtre des connecteurs (`define_plug`), ou appuyez sur *Définir* pour un connecteur qui a des
+broches placées, que la définition reprend. La définition dit s'il s'agit d'un connecteur, d'un prolongateur ou d'une
+embase et si ses broches sont mâles, femelles ou les deux, et contient un texte de fonction et les broches
+(`add_plug_pins`, `remove_plug_pins`, `rename_plug_pin`). Un boîtier ajouté apporte les broches de ses définitions de
+fonction ; son `Gender` donne leur côté. Les broches sans symbole sont listées comme non placées dans la fenêtre des
+connecteurs, dans le navigateur de borniers et de connecteurs et sous *Non placés* : cliquez sur l'une d'elles ou
+faites-la glisser dans la page. Une broche placée avec le repère du connecteur prend la première qui convient, sinon elle
+est une broche de plus du connecteur. Supprimer la dernière broche placée laisse le connecteur ; supprimer l'appareil
+le retire. La copie d'une broche est un nouveau connecteur avec toute la définition ; une broche coupée reprend sa place.
+
+Les contacts sont des articles sur des broches (`set_plug_contacts`, ou la colonne *Contacts* de la fenêtre des
+connecteurs). La nomenclature compte le boîtier une fois et chaque contact une fois par broche, que les broches soient
+placées ou non. Des connecteurs définis avec des broches du même côté, tous deux mâles ou tous deux femelles, ne peuvent
+pas être couplés, et la vérification signale plus de broches définies que le boîtier n'en a. Les connecteurs sans
+définition fonctionnent comme avant. *Supprimer* dans la fenêtre des connecteurs (`delete_device`) supprime le connecteur
+avec ses symboles et ses articles.
+
 ## Brochages des connecteurs et câbles plats
 
 **Brochage** (fenêtre des connecteurs, export *Brochages des connecteurs (SVG)*

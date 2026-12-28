@@ -68,7 +68,10 @@ buffers: 420 KB for a page of the benchmark project (1.7 MB the largest), 183 MB
 estimate of [9](#9-memory-browsers-phones-and-tablets): such a page is not kept when another one is shown. With the
 budget of a drag above, the canvas of a drag takes 5 ms on the 1,000 pages and 10 ms on the 5,000 pages. On the 100,000
 entities, measured before it, a drag frame takes 223 s (258), and the page about as long to record once when it is opened. PR 5 is not needed for the memory of ordinary
-pages. Still open of the plan: the drag on the 100,000 entities, the GL test in both contexts, the GPU time in `frame_stats`.
+pages. After that the drag on the 100,000 entities no longer compares all pairs of wires in every step, and drawing a page
+finds the wires and symbols near a symbol through a lookup of the page (`model/lookup.rs`): the median canvas part of a
+frame went from 167 s (a busy Windows desktop) to 1.0 s (a Linux server). What is left is recording the whole page in every
+frame (PR 7). Still open of the plan: this drag under 16 ms, the GL test in both contexts, the GPU time in `frame_stats`.
 
 ## Goal and done-when
 

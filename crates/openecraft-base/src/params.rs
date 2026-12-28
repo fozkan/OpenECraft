@@ -296,8 +296,24 @@ impl Kind {
     }
 }
 
+/// The first number in the parameter `name` with the value `v`, at any depth, that no field of the project can hold
+/// (`1e39` would become infinite, and a project with it could not be opened again), with the name it stands under.
+fn unheld<'a>(name: &'a str, v: &'a Value) -> Option<(&'a str, &'a Value)> {
+    match v {
+        Value::Number(n) => n.as_f64().is_some_and(|n| !(n as f32).is_finite()).then_some((name, v)),
+        Value::Array(a) => a.iter().find_map(|v| unheld(name, v)),
+        Value::Object(o) => o.iter().find_map(|(name, v)| unheld(name, v)),
+        _ => None,
+    }
+}
+
+/// The refusal of the number `value` under `name`, finite as JSON but too large to be kept (an infinite `f32`).
+fn too_large(name: &str, value: &Value) -> String {
+    crate::error_kind::coded(crate::error_kind::ErrorKind::OutOfRange, tr_fmt!("{}: {} is too large", name, value))
+}
+
 /// Checks JSON arguments against the parameters: no unknown ones (`not_found`), all required ones,
-/// each of the declared type, value set and range. An optional parameter may be left out or null.
+/// each of the declared type, value set and range, and no number too large to be kept. An optional parameter may be left out or null.
 pub fn check(params: &[Param], values: &Map<String, Value>) -> Result<(), String> {
     for name in values.keys() {
         if !params.iter().any(|p| p.name == name.as_str()) {
@@ -318,6 +334,9 @@ pub fn check(params: &[Param], values: &Map<String, Value>) -> Result<(), String
                 return Err(tr_fmt!("Parameter {} must be {} (got {})", p.name, p.kind.type_name(), type_name(v)));
             }
             Some(v) => {
+                if let Some((name, n)) = unheld(&p.name, v) {
+                    return Err(too_large(name, n));
+                }
                 if let (Some(allowed), Some(given)) = (&p.values, v.as_str()) {
                     if !allowed.contains(given) {
                         return Err(crate::error_kind::coded(

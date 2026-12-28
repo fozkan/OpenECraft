@@ -425,7 +425,7 @@ pub fn components_from_text(s: &str) -> Vec<Component> {
         .map(str::trim)
         .filter(|x| !x.is_empty())
         .map(|x| match x.rsplit_once(':') {
-            Some((n, q)) if q.trim().replace(',', ".").parse::<f32>().is_ok() => Component { number: n.trim().to_string(), quantity: q.trim().replace(',', ".").parse().unwrap_or(1.0) },
+            Some((n, q)) if q.trim().replace(',', ".").parse::<f32>().is_ok_and(f32::is_finite) => Component { number: n.trim().to_string(), quantity: q.trim().replace(',', ".").parse().unwrap_or(1.0) },
             _ => Component { number: x.to_string(), quantity: 1.0 },
         })
         .collect()
@@ -443,16 +443,32 @@ pub struct Part {
     pub supplier: String,
     pub description: String,
     pub note: String,
+    /// The description and the note in further languages, by language code (`de`, `pt-br`), roadmap
+    /// 4.4: `description` and `note` are the texts of every language without one ([`crate::localized`]).
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub descriptions: BTreeMap<String, String>,
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub notes: BTreeMap<String, String>,
     pub top_group: TopGroup,
     pub group: String,
     pub subgroup: String,
     /// Identifying letter of devices using this part (device selection).
     pub identifier: String,
+    /// The number of the part in the ERP system (roadmap F13.9); one number belongs to one part.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub erp_number: String,
+    /// The number of the part in the PDM system; one number belongs to one part.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub pdm_number: String,
     // Commercial
     pub price: f32,
     pub currency: String,
     /// The price refers to this many units.
     pub price_unit: u32,
+    /// The prices of the lists in further currencies, by currency (`CHF`); never converted from
+    /// one another (roadmap 4.4).
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub prices: BTreeMap<String, crate::ListPrice>,
     pub pack_quantity: u32,
     pub quantity_unit: String,
     // Technical
@@ -494,6 +510,11 @@ pub struct Part {
     /// Portable EPLAN representations including the native graphics and conversion diagnostics.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub eplan_variants: Vec<Shared<serde_json::Value>>,
+    /// The maker's macro of the part (roadmap 4.5), a macro of this program (`openecraft_design::macros`)
+    /// as JSON: what is drawn when the part is placed on a page and, as its panel layout
+    /// representation, its 3D macro: the items that come with the part in an enclosure.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub native_macro: Option<Shared<serde_json::Value>>,
     /// Product picture: a small JPEG in base64 ([`crate::base64`]), shown with the
     /// part's data (imported from the picture of an EDZ file).
     #[serde(skip_serializing_if = "String::is_empty")]
@@ -557,6 +578,10 @@ pub struct Part {
     /// `SIE.3RT2015-V2`).
     #[serde(skip_serializing_if = "String::is_empty")]
     pub variant: String,
+    /// When this variant is the one to take (roadmap 4.4): an expression of the format language read
+    /// at the device the base is selected for; empty: only when it is chosen itself.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub variant_rule: String,
     /// Files stored on the parts server (datasheets, images, models, macros).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub attachments: Vec<Attachment>,
@@ -632,13 +657,18 @@ impl Default for Part {
             supplier: String::new(),
             description: String::new(),
             note: String::new(),
+            descriptions: BTreeMap::new(),
+            notes: BTreeMap::new(),
             top_group: TopGroup::Electrical,
             group: String::new(),
             subgroup: String::new(),
             identifier: String::new(),
+            erp_number: String::new(),
+            pdm_number: String::new(),
             price: 0.0,
             currency: "EUR".into(),
             price_unit: 1,
+            prices: BTreeMap::new(),
             pack_quantity: 1,
             quantity_unit: "pcs".into(),
             voltage: String::new(),
@@ -660,6 +690,7 @@ impl Default for Part {
             source_data: None,
             eplan_macro: String::new(),
             eplan_variants: Vec::new(),
+            native_macro: None,
             picture: String::new(),
             accessories: Vec::new(),
             required_accessories: Vec::new(),
@@ -677,6 +708,7 @@ impl Default for Part {
             successor: String::new(),
             variant_of: String::new(),
             variant: String::new(),
+            variant_rule: String::new(),
             attachments: Vec::new(),
             revision: 0,
             modified: 0,
@@ -831,6 +863,10 @@ pub struct PartRef {
     /// The id of the row this accessory accompanies; 0 for none.
     #[serde(skip_serializing_if = "is_no_id")]
     pub accessory_of: u64,
+    /// The pins of a plug the part is on, by their designations (a contact, F08.15): it is
+    /// counted once for each. Empty for a part of the whole device.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub pins: Vec<String>,
 }
 
 fn is_no_id(id: &u64) -> bool {
@@ -867,7 +903,7 @@ impl PartRole {
 
 impl Default for PartRef {
     fn default() -> Self {
-        PartRef { number: String::new(), count: 1, total: false, id: 0, role: PartRole::Main, accessory_of: 0 }
+        PartRef { number: String::new(), count: 1, total: false, id: 0, role: PartRole::Main, accessory_of: 0, pins: Vec::new() }
     }
 }
 
@@ -879,7 +915,17 @@ impl PartRef {
     }
 
     pub fn quantity(&self)->u32 {
-        if self.total {self.count} else {self.count.max(1)}
+        if self.total {self.pieces()} else {self.pieces().max(1)}
+    }
+
+    /// The count as entered, of a part on the pins of a plug times the pins.
+    pub fn pieces(&self) -> u32 {
+        self.count.saturating_mul(self.pins.len().max(1) as u32)
+    }
+
+    /// Whether the part belongs to the device as a whole, not to pins of a plug.
+    pub fn of_device(&self) -> bool {
+        self.pins.is_empty()
     }
 }
 

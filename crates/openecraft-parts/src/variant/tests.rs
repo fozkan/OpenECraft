@@ -121,6 +121,23 @@ fn a_variant_follows_the_fields_it_had_from_its_base() {
     assert_eq!((kept.width, kept.picture.as_str()), (45.0, "aa"));
 }
 
+/// Roadmap 4.4: a translation or a list price of the base says nothing about the variant's own text or price.
+#[test]
+fn a_variant_with_its_own_text_or_price_leaves_the_lists_of_its_base() {
+    let list = |price| std::collections::BTreeMap::from([("USD".to_string(), crate::ListPrice { price, price_unit: 1 })]);
+    let old = Part { descriptions: std::collections::BTreeMap::from([("de".to_string(), "Schütz".to_string())]), prices: list(14.0), ..base() };
+    let parts = vec![old.clone(), Part { number: "T.OWN".into(), variant_of: "T.BASE".into(), description: "Other".into(), price: 1.0, ..Default::default() }, Part { number: "T.SAME".into(), variant_of: "T.BASE".into(), ..Default::default() }];
+    let own = resolve(&parts[1], &find(&parts));
+    assert_eq!((own.description_in("de"), own.price_in("USD")), ("Other", None));
+    let same = resolve(&parts[2], &find(&parts));
+    assert_eq!((same.description_in("de"), same.price_in("USD").map(|p| p.price)), ("Schütz", Some(14.0)));
+    let new = Part { prices: list(15.0), ..old.clone() };
+    let v = Part { number: "V".into(), variant_of: "T.BASE".into(), variant: "2".into(), ..old.clone() };
+    assert_eq!(follow(&old, &new, &v, &|_| false).prices, list(15.0));
+    let priced = Part { price: 1.0, prices: Default::default(), ..v };
+    assert!(follow(&old, &new, &priced, &|_| false).prices.is_empty());
+}
+
 /// Roadmap F13.4: a part copied without its accessory list would look like it lacks an accessory of it.
 #[test]
 fn pushing_a_part_brings_its_accessory_lists() {
@@ -134,4 +151,12 @@ fn pushing_a_part_brings_its_accessory_lists() {
 
 fn part_named(number: &str) -> Part {
     Part { number: number.into(), ..Default::default() }
+}
+
+#[test]
+fn a_variant_has_erp_and_pdm_numbers_of_its_own() {
+    let base = Part { number: "T.A".into(), voltage: "24 V".into(), erp_number: "100".into(), pdm_number: "7".into(), ..Default::default() };
+    let variant = Part { number: "T.B".into(), variant_of: "T.A".into(), ..Default::default() };
+    let whole = resolve(&variant, &|n| (n == "T.A").then_some(&base));
+    assert_eq!((whole.voltage.as_str(), whole.erp_number.as_str(), whole.pdm_number.as_str()), ("24 V", "", ""));
 }

@@ -119,7 +119,8 @@ pub fn save_stopped() -> String {
 /// Files that another program changed in the folder and the open project changed too.
 pub fn changed_by_both(names: &[&str]) -> String {
     let more = if names.len() > 5 { ", \u{2026}" } else { "" };
-    tr_fmt!("Changed in the project folder by another program and also in the open project: {}{}. Save the project under another name, or open it again and repeat the changes", names.iter().take(5).copied().collect::<Vec<_>>().join(", "), more)
+    let text = tr_fmt!("Changed in the project folder by another program and also in the open project: {}{}. Save the project under another name, or open it again and repeat the changes", names.iter().take(5).copied().collect::<Vec<_>>().join(", "), more);
+    crate::error_kind::coded(crate::error_kind::ErrorKind::ChangedElsewhere, text)
 }
 
 /// The files this version writes of the project of `files` if they differ from them in their

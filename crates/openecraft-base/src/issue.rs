@@ -91,6 +91,9 @@ pub struct Issue {
     /// The objects the finding is about besides the item of its target, as ids: with that item
     /// they are part of its key ([`Issue::finding_key`]).
     pub objects: Vec<u64>,
+    /// The numbers of the project's parts the finding is about (roadmap F13.9): the part tree marks them and
+    /// a click on the message opens the first; not part of its key.
+    pub parts: Vec<String>,
     /// What tells findings of one check about the same objects apart in the key; none: the
     /// arguments of the message (or its text).
     pub discriminator: Option<String>,
@@ -107,12 +110,12 @@ impl Issue {
     /// An issue with a translatable message (`key` is an English catalog entry, see the
     /// [`issue!`](crate::issue!) macro).
     pub fn new(severity: Severity, key: &'static str, args: Vec<String>, target: Option<(usize, u64)>) -> Issue {
-        Issue { severity, text: IssueText::Template { key, args }, target, check: String::new(), accepted: false, objects: Vec::new(), discriminator: None, fix: None }
+        Issue { severity, text: IssueText::Template { key, args }, target, check: String::new(), accepted: false, objects: Vec::new(), parts: Vec::new(), discriminator: None, fix: None }
     }
 
     /// An issue with a finished text.
     pub fn plain(severity: Severity, message: impl Into<String>, target: Option<(usize, u64)>) -> Issue {
-        Issue { severity, text: IssueText::Plain(message.into()), target, check: String::new(), accepted: false, objects: Vec::new(), discriminator: None, fix: None }
+        Issue { severity, text: IssueText::Plain(message.into()), target, check: String::new(), accepted: false, objects: Vec::new(), parts: Vec::new(), discriminator: None, fix: None }
     }
 
     /// Code of the kind of message, e.g. `wires.3f9a1c`: the check and a hash of the
@@ -129,6 +132,12 @@ impl Issue {
     /// The finding is also about the objects `ids` (a duplicate names every object that has the name).
     pub fn about(mut self, ids: impl IntoIterator<Item = u64>) -> Issue {
         self.objects.extend(ids);
+        self
+    }
+
+    /// The finding is about the project's parts of the numbers `numbers`.
+    pub fn of_parts(mut self, numbers: impl IntoIterator<Item = String>) -> Issue {
+        self.parts.extend(numbers);
         self
     }
 

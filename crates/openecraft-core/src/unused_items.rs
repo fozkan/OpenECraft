@@ -38,8 +38,8 @@ pub const JUDGED: [&str; 15] = [
 
 /// The kinds a person starts by hand, which leaves no trace of the item in the project: one nothing
 /// mentions may be in use all the same. It stays and is named.
-pub const BY_HAND: [&str; 9] =
-    ["macro", "page_template", "report_form", "report_definition", "view_definition", "import_scheme", "export_profile", "script", "comparison_scheme"];
+pub const BY_HAND: [&str; 10] =
+    ["macro", "component_class", "page_template", "report_form", "report_definition", "view_definition", "import_scheme", "export_profile", "script", "comparison_scheme"];
 
 /// The kinds this module leaves alone: [`crate::maintenance::compress`] judges the parts, the property
 /// arrangements and the dictionary; the plot style table is in effect for every page, a numbering scheme for
@@ -101,6 +101,7 @@ pub fn title(kind: &str) -> &'static str {
         "revision_style" => tr("Revision styles"),
         "revision_index_scheme" => tr("Numbering schemes of the revision index"),
         "macro" => tr("3D macros"),
+        "component_class" => tr("Macros"),
         "page_template" => tr("Page templates"),
         "report_form" => tr("Report forms"),
         "report_definition" => tr("Report definitions"),
@@ -179,6 +180,7 @@ fn items(prj: &Project) -> Result<Vec<Item>, String> {
     let own = preplanning::builtin_definitions();
     prj.preplanning.definitions.iter().try_for_each(|x| l.add("segment_definition", &x.key, &[], own.iter().any(|b| b.key == x.key), x))?;
     prj.layout.macros.iter().try_for_each(|x| l.add("macro", &x.name, &[], false, x))?;
+    prj.component_classes.iter().try_for_each(|x| l.add("component_class", &x.name, &[], false, &**x))?;
     prj.page_templates.iter().try_for_each(|x| l.add("page_template", &x.name, &[], false, x))?;
     forms.reports.iter().try_for_each(|(report, x)| l.add("report_form", report.as_str(), &[], false, x))?;
     forms.report_defs.iter().try_for_each(|x| l.add("report_definition", &x.name, &[], false, x))?;
@@ -213,6 +215,7 @@ fn without_items(prj: &mut Project) {
     prj.revision_marking.index_schemes.clear();
     prj.preplanning.definitions.clear();
     prj.layout.macros.clear();
+    prj.component_classes.clear();
     prj.page_templates.clear();
     prj.integration.import_schemes.clear();
     prj.integration.export_profiles.clear();

@@ -85,7 +85,7 @@ fn portable_device_and_catalog_placeholders_resolve_together() {
     let m: Macro = serde_json::from_value(serde_json::json!({
         "clip": {
             "devices": {"-K{UNIT}": {"description": "{LOAD}", "parts": [{"number": "{ARTICLE}", "quantity": 1}]}},
-            "parts": [{"number": "{ARTICLE}", "description": "{LOAD}"}]
+            "parts": [{"number": "{ARTICLE}", "description": "{LOAD}", "descriptions": {"de": "{LOAD} de"}}]
         }
     })).unwrap();
     assert_eq!(m.placeholders(), ["ARTICLE", "LOAD", "UNIT"]);
@@ -95,6 +95,7 @@ fn portable_device_and_catalog_placeholders_resolve_together() {
     assert_eq!(clip.devices["-K7"].parts[0].number, "A123");
     assert_eq!(clip.devices["-K7"].description, "Pump");
     assert_eq!((clip.parts[0].number.as_str(), clip.parts[0].description.as_str()), ("A123", "Pump"));
+    assert_eq!(clip.parts[0].descriptions["de"], "Pump de");
 }
 
 /// Window macro of the motor feeder on page 2 with placeholders.

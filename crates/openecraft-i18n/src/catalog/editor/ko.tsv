@@ -1568,7 +1568,6 @@ Macro boxes	매크로 박스
 Macro boxes ({})	매크로 박스({})
 Macro saved to the library	매크로를 라이브러리에 저장했습니다
 Macro {} saved	매크로 {} 저장됨
-Macros	매크로
 Macros ({})	매크로 ({})
 Macro…	매크로…
 Main earthing busbar	주 접지 부스바
@@ -1828,7 +1827,6 @@ No parts of the product group Marking in the parts database.	부품 데이터베
 No parts: assign the housings in the properties of a pin (parts with the function Plug pin give the pin count).	부품 없음: 핀의 속성에서 하우징을 지정하세요(기능이 플러그 핀인 부품이 핀 수를 결정함).
 No pin layout in the technical data of the part: the pins are shown in a row (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).	부품의 기술 데이터에 핀 배치가 없습니다: 핀이 한 줄로 표시됩니다 (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).
 No plugin adds a pane.	창을 추가하는 플러그인이 없습니다.
-No plugs: place plug pins (symbol group Plugs) in a schematic first.	플러그 없음: 먼저 회로도에 플러그 핀(심볼 그룹 플러그)을 배치하세요.
 No problems found	문제가 없습니다
 No program: the outputs are what is set by hand.	프로그램 없음: 출력은 수동으로 설정한 값이 됩니다.
 No projects. Add a folder with project files.	프로젝트가 없습니다. 프로젝트 파일이 있는 폴더를 추가하세요.
@@ -1872,7 +1870,6 @@ Not known until the project is checked again	프로젝트를 다시 검사할 �
 Not led through its control points: see the messages	경유점을 지나지 않음: 메시지를 확인하십시오
 Not on a wire	전선 위에 없음
 Not paired, the matching key is not unique ({})	연결되지 않음, 키가 고유하지 않음 ({})
-Not placed	배치 안 됨
 Not saved yet	아직 저장되지 않음
 Not saved, locked or changed by another user	다른 사용자가 잠그거나 변경하여 저장되지 않음
 Not set	설정 안 함

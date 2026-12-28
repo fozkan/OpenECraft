@@ -472,6 +472,7 @@ Give the latitude and the longitude together	Enlemi ve boylamı birlikte verin
 Give the latitude and the longitude: the reference point of the plot has none	Enlemi ve boylamı verin: arsanın referans noktasında yok
 Give the month and the day together	Ayı ve günü birlikte verin
 Give the name and the text of the file, or remove	Dosyanın adını ve metnini verin veya remove
+Give the segments or the scheme of a plugin, not both	Segmentleri veya bir eklentinin şemasını verin, ikisini birden değil
 Give the text of a weather file (epw), synthetic or remove	Bir hava durumu dosyasının (epw) metnini, synthetic veya remove verin
 Give the window (id) or the room	Pencereyi (id) veya odayı verin
 Give x and y or a symbol	x ve y ya da bir sembol verin
@@ -810,6 +811,7 @@ Name both the building and the roof, or neither for a freestanding PV array	Hem 
 Name in the list of templates	Şablon listesindeki ad
 Name of a revision or checkpoint of the project to compare with instead	Bunun yerine karşılaştırılacak, projenin bir revizyonunun veya kontrol noktasının adı
 Name of a scenario of the project to play	Oynatılacak proje senaryosunun adı
+Name of a scheme a plugin offers for the kind (offered of list_numbering_schemes), copied into the project in place of segments	Bir eklentinin tür için sunduğu şemanın adı (list_numbering_schemes içindeki offered); segments yerine projeye kopyalanır
 Name of the assembly	Montaj grubunun adı
 Name of the bar, e.g. L1 -Q1	Baranın adı, ör. L1 -Q1
 Name of the block	Bloğun adı
@@ -891,6 +893,7 @@ No page template named {}	{} adlı sayfa şablonu yok
 No page type {}	Sayfa tipi {} yok
 No panel item with id {}	{} kimlikli pano öğesi yok
 No plot frame named {}	{} adlı çizim çerçevesi yok
+No plugin offers a numbering scheme {} for the kind {}	Hiçbir eklenti {} numaralandırma şemasını {} türü için sunmuyor
 No potential definition {}	{} potansiyel tanımı yok
 No project function definition {}	{} proje fonksiyon tanımı yok
 No reference drawing {}	{} referans çizimi yok
@@ -1795,6 +1798,7 @@ z of the foot of the rod in the floor plan of the building, mm	Çubuğun ayağı
 {} has no enclosure bayed to its right side	{} panosunun sağ tarafına yan yana bağlı pano yok
 {} has no enclosure system; give one	{} için pano sistemi yok; bir tane belirtin
 {} has no mounting plane {}	{} içinde {} montaj düzlemi yok
+{} has no price in {}	{} için {} cinsinden fiyat yok
 {} has no window to the sky	{} öğesinin gökyüzüne bakan penceresi yok
 {} is a built-in frame; give the frame a new name	{} yerleşik bir çerçevedir; çerçeveye yeni bir ad verin
 {} is a built-in title block; give the title block a new name	{} yerleşik bir antettir; antede yeni bir ad verin
@@ -1827,4 +1831,3 @@ z of the foot of the rod in the floor plan of the building, mm	Çubuğun ayağı
 {}: part {} is discontinued	{}: {} parçasının üretimi durduruldu
 {}: part {} is discontinued, successor {}	{}: {} parçasının üretimi durduruldu, halefi {}
 {}: the program to run is missing	{}: çalıştırılacak program eksik
-{}: {} is too large	{}: {} çok büyük

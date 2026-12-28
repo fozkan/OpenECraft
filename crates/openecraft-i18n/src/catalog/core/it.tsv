@@ -132,6 +132,7 @@ Analog input module	Modulo di ingressi analogici
 Analog output module	Modulo di uscite analogiche
 Analysis	Analisi
 Another program changed library items of the master library during the send: the contents before that are in {}	Un altro programma ha modificato elementi della libreria master durante l'invio: i contenuti precedenti sono in {}
+Another program is writing the project folder {} and does not finish: nothing was written. Try again	Un altro programma sta scrivendo la cartella di progetto {} e non termina: non è stato scritto nulla. Riprovare
 Another program that has the project open has changes in the operation journal that are not in the files yet: they are left to it	Un altro programma che ha aperto il progetto ha modifiche nel giornale delle operazioni che non sono ancora nei file: vengono lasciate a esso
 Another section here has this number	Un'altra sezione qui ha già questo numero
 Antenna outlet	Presa d'antenna
@@ -391,7 +392,6 @@ Contactor coil KM (GOST)	Bobina contattore KM (GOST)
 Contactor main contacts KM (GB)	Contatti principali contattore KM (GB)
 Contactor main contacts KM (GOST)	Contatti principali contattore KM (GOST)
 Contactor main contacts MC (JIS)	Contatti principali contattore MC (JIS)
-Contacts	Contatti
 Contacts of relays, contactors and timers	Contatti di relè, contattori e temporizzatori
 Contents	Contenuto
 Continued on the next page	Continua alla pagina successiva
@@ -452,6 +452,7 @@ Cross-section {} carries {} A, less than the {} A of {}	La sezione {} porta {} A
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	L'incrocio a pagina {} non corrisponde ai suoi conduttori: serve un conduttore nelle quattro direzioni e nessun punto di collegamento lì
 Cubic metre per hour	Metro cubo all'ora
 Cubic metre per second	Metro cubo al secondo
+Currency of the part prices	Valuta dei prezzi degli articoli
 Current capacity (A)	Portata (A)
 Current consumption	Assorbimento di corrente
 Current of the mains and delta contactor	Corrente del contattore di rete e di triangolo
@@ -499,7 +500,6 @@ Default folder of libraries	Cartella predefinita delle librerie
 Default folder of projects	Cartella predefinita dei progetti
 Default folder of templates	Cartella predefinita dei modelli
 Default {} ({})	Predefinito {} ({})
-Definition	Definizione
 Definition points on no line	Punti di definizione su nessuna linea
 Definition points that contradict each other	Punti di definizione in contraddizione
 Degree	Grado
@@ -613,7 +613,6 @@ EMC cable gland	Pressacavo EMC
 EMC environment	Ambiente EMC
 ERP	ERP
 ERP item master and bill of materials (CSV)	Anagrafica articoli ERP e distinta base (CSV)
-ERP number	Numero ERP
 ETIM class	Classe ETIM
 Earth electrode	Dispersore di terra
 Earth rod	Dispersore a picchetto
@@ -2275,8 +2274,9 @@ The assembly manufacturer must be named (IEC 61439-1, 6.1)	Il costruttore del qu
 The board has no outline on the layer Edge.Cuts	La scheda non ha un contorno sul livello Edge.Cuts
 The cabinet line-up in its room: L-shaped floor plan, inner wall, door and window, the line-up at its place, a mounting rail with a socket outlet on a wall, a wall-mounted emergency light and a cable tray under the ceiling.	Gli armadi affiancati nel loro locale: pianta a L, parete interna, porta e finestra, gli armadi al loro posto, una guida con una presa su una parete, una lampada di emergenza a parete e una passerella portacavi sotto il soffitto.
 The cable of {} needs at least {} cores	Il cavo di {} richiede almeno {} anime
-The change gives object {} on page {} a value that is not a number	La modifica dà all'oggetto {} della pagina {} un valore che non è un numero
-The change gives page {} a value that is not a number	La modifica dà alla pagina {} un valore che non è un numero
+The change gives object {} on page {} a value that is not a finite number	La modifica dà all'oggetto {} della pagina {} un valore che non è un numero finito
+The change gives page {} a value that is not a finite number	La modifica dà alla pagina {} un valore che non è un numero finito
+The change gives {} a value that is not a finite number	La modifica dà a {} un valore che non è un numero finito
 The change would change what {} stands for in another element	La modifica cambierebbe ciò che {} rappresenta in un altro elemento
 The check scheme chosen is in no standard of the project any more and does not apply: choose another one, or restore its file	Lo schema di controllo scelto non è più in nessuna norma del progetto e non si applica: scegline un altro o ripristina il suo file
 The codes set class by class for this project; a project template passes them on	I codici impostati classe per classe per questo progetto; un modello di progetto li trasmette
@@ -2869,6 +2869,7 @@ yellow	giallo
 {} is no ID: an ID is a whole number of a client and a counter	{} non è un ID: un ID è un numero intero formato da un client e un contatore
 {} is no cabinet: only cabinets have mounting planes	{} non è un armadio: solo gli armadi hanno piani di montaggio
 {} is no input of the symbol	{} non è un ingresso del simbolo
+{} is no longer there, another program renamed, moved or removed it: nothing was written	{} non c'è più, un altro programma l'ha rinominato, spostato o rimosso: non è stato scritto nulla
 {} is no luminaire for the ceiling	{} non è un apparecchio di illuminazione per soffitto
 {} is no name of an input: lowercase letters, digits and _, not a word of the format language	{} non è un nome di ingresso: lettere minuscole, cifre e _, non una parola del linguaggio di formato
 {} is no valid library item of the kind {}: it was not applied	{} non è un elemento di libreria valido del tipo {}: non è stato applicato

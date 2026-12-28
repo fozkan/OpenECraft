@@ -15,7 +15,7 @@ pub struct IssueRow {
     pub issue: Issue,
     /// The full name of the page of its target; empty without one.
     pub page: String,
-    /// The tag of the symbol of its target.
+    /// The tag of the symbol of its target; without a target the parts it is about.
     pub object: String,
     /// The title of the check that found it; its name when the check has none, its code when the
     /// title is empty.
@@ -57,7 +57,7 @@ pub fn issue_rows(prj: &Project, issues: &[Issue], checks: &HashMap<String, Stri
                     let page = prj.pages.get(p);
                     (page.map(structure::page_full_name).unwrap_or_default(), page.and_then(|pg| pg.symbols.iter().find(|s| s.id == id)).map(|s| s.tag.clone()).unwrap_or_default())
                 }
-                None => (String::new(), String::new()),
+                None => (String::new(), i.parts.join(", ")),
             };
             let check = checks.get(&i.check).cloned().unwrap_or_else(|| i.check.clone());
             let check = if check.is_empty() { i.code() } else { check };

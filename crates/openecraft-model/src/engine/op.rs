@@ -34,8 +34,8 @@ pub enum EngineError {
     Missing(u64),
     /// The op cannot be applied to this project whatever it holds (a clash of ids, a place that is not there, a value of the wrong type).
     Invalid(String),
-    /// The step would give a page or an object a value that is not a number: the message names it (translated).
-    NoNumber(String),
+    /// The step would bring a number that is not finite, which no file can hold: the message names its place (translated).
+    NotFinite(String),
 }
 
 impl fmt::Display for EngineError {
@@ -43,7 +43,7 @@ impl fmt::Display for EngineError {
         match self {
             EngineError::Stale(n) => write!(f, "project field {n} changed meanwhile"),
             EngineError::Missing(id) => write!(f, "object {id} does not exist"),
-            EngineError::Invalid(m) | EngineError::NoNumber(m) => write!(f, "{m}"),
+            EngineError::Invalid(m) | EngineError::NotFinite(m) => write!(f, "{m}"),
         }
     }
 }
@@ -246,6 +246,7 @@ project_fields!(
     numbering_schemes: Vec<crate::model::numbering_schemes::ItemScheme>,
     comparison_schemes: Vec<crate::model::comparison::ComparisonScheme>,
     collected_files: Vec<Document>,
+    component_classes: Vec<openecraft_parts::Shared<crate::model::macros::Macro>>,
     record_kinds: BTreeMap<String, crate::model::records::RecordKind>,
     records: BTreeMap<u64, crate::model::records::Record>,
     layers: Vec<graphics::Layer>,

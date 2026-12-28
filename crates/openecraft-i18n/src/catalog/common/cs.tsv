@@ -140,6 +140,7 @@ Connector	Konektor
 Contact image	Zrcadlo kontaktů
 Contact voltage UB (V)	Dotykové napětí UB (V)
 Contactor	Stykač
+Contacts	Kontakty
 Contacts bounce when they close	Kontakty při sepnutí zakmitávají
 Content	Obsah
 Control	Řízení
@@ -176,6 +177,7 @@ Date	Datum
 Daylight factor	Činitel denní osvětlenosti
 Default	Výchozí
 Default value	Výchozí hodnota
+Definition	Definice
 Degree of protection	Stupeň krytí
 Delete	Odstranit
 Density	Hustota
@@ -221,6 +223,7 @@ Drive	Pohon
 Drives	Pohony
 EMC clearance	Odstup EMC
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN, TIA Portal a další názvy jsou ochranné známky svých vlastníků. OpenECraft je nezávislý projekt.
+ERP number	Číslo ERP
 Earth electrode resistance RA (Ω)	Odpor uzemnění RA (Ω)
 Edit	Úpravy
 Editor	Editor
@@ -408,6 +411,7 @@ Machine	Stroj
 Macro	Makro
 Macro name	Název makra
 Macro of the library (default: its only macro)	Makro knihovny (výchozí: její jediné makro)
+Macros	Makra
 Main	Hlavní
 Main earthing busbar (device) it is connected to; empty: none	Hlavní uzemňovací přípojnice (zařízení), ke které je připojen; prázdné: žádná
 Main earthing terminal	Hlavní uzemňovací svorka
@@ -537,6 +541,7 @@ Not a valid rule set file: {}	Neplatný soubor sady pravidel: {}
 Not applicable	Nehodí se
 Not in the schematic	Není ve schématu
 Not passed	Nevyhovuje
+Not placed	Neumístěno
 Not rated	Nehodnoceno
 Not signed	Nepodepsáno
 Not tested	Nezkoušeno
@@ -574,6 +579,7 @@ Overview	Přehled
 Own item of the visual inspection	Vlastní bod prohlídky
 PCT loop	Smyčka MaR
 PCT loop overview	Přehled smyček MaR
+PDM number	Číslo PDM
 PELV	PELV
 PL	PL
 PLC	PLC
@@ -903,6 +909,7 @@ The part number must not be empty	Číslo artiklu nesmí být prázdné
 The plugin Project management is switched off	Zásuvný modul Správa projektů je vypnutý
 The plugin Sheets is switched off	Zásuvný modul Listy je vypnutý
 The plugin of the lighting calculation is switched off	Plugin výpočtu osvětlení je vypnutý
+The price refers to this many units	Cena se vztahuje na tento počet jednotek
 The project changed: the simulation starts at rest again	Projekt se změnil: simulace začíná znovu v klidu
 The project has no circuits fed from the mains	Projekt nemá žádné obvody napájené ze sítě
 The project has no collected file {}	Projekt nemá shromážděný soubor {}
@@ -1071,4 +1078,5 @@ yes	ano
 {}, together with the wire to {}	{}, společně s vodičem do {}
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} nestojí na podlaze, zvolte artikl stojící na podlaze
+{}: {} is too large	{}: {} je příliš velké
 ➕ Add accessory	➕ Přidat příslušenství

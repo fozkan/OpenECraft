@@ -46,6 +46,8 @@ pub struct Copied {
     pub layers: Vec<String>,
     /// Names of the line types that came along with shapes and layers that use them.
     pub line_types: Vec<String>,
+    /// Names of the macros with parameters that came along with their macro boxes.
+    pub macros: Vec<String>,
     /// Names of the connection classes that came along with wires of the class.
     pub connection_classes: Vec<String>,
     /// Names of the project options that came along with content of the pages.
@@ -68,7 +70,7 @@ pub struct Copied {
 impl Copied {
     /// How many definitions were copied because the target lacked them.
     pub fn definitions(&self) -> usize {
-        self.symbols.len() + self.parts.len() + self.frames.len() + self.title_blocks.len() + self.schemes.len() + self.report_defs.len() + self.page_types.len() + self.layers.len() + self.line_types.len() + self.connection_classes.len() + self.options.len() + self.networks.len() + self.properties.len()
+        self.symbols.len() + self.parts.len() + self.frames.len() + self.title_blocks.len() + self.schemes.len() + self.report_defs.len() + self.page_types.len() + self.layers.len() + self.line_types.len() + self.macros.len() + self.connection_classes.len() + self.options.len() + self.networks.len() + self.properties.len()
     }
 }
 
@@ -125,6 +127,18 @@ fn copy_classes<'a>(from: &Project, to: &mut Project, used: impl Iterator<Item =
         if let Some(class) = from.connection_class(name) {
             to.connection_classes.push(class.clone());
             copied.connection_classes.push(name.clone());
+        }
+    }
+}
+
+/// Copies the macros with parameters of `from` placed on `page` that `to` lacks.
+fn copy_macros(from: &Project, to: &mut Project, page: &Page, copied: &mut Copied) {
+    for b in &page.macro_boxes {
+        if !to.component_classes.iter().any(|m| m.name == b.name) {
+            if let Some(m) = from.component_classes.iter().find(|m| m.name == b.name) {
+                to.component_classes.push(m.clone());
+                copied.macros.push(b.name.clone());
+            }
         }
     }
 }
@@ -564,6 +578,7 @@ pub fn copy_pages_at(from: &Project, chosen: &[usize], to: &mut Project, at: usi
         copy_page_type(&stage, to, pg, &mut copied);
         copy_layers(&stage, to, page_layers(pg), &mut copied);
         copy_line_types(&stage, to, pg.graphics().shapes().iter().map(|s| &s.line_type), &mut copied);
+        copy_macros(&stage, to, pg, &mut copied);
         copy_classes(&stage, to, pg.wires.iter().map(|w| &w.class).chain(pg.conn_defs.iter().map(|c| &c.class)), &mut copied);
         let mut page = pg.clone();
         new.clear();
@@ -580,6 +595,7 @@ pub fn copy_pages_at(from: &Project, chosen: &[usize], to: &mut Project, at: usi
         for b in &mut page.macro_boxes {
             b.id = to.new_id();
             b.items = b.items.iter().filter_map(|id| new.get(id)).copied().collect();
+            b.children.retain(|_, c| new.get(&c.item).map(|id| c.item = *id).is_some());
         }
         page.macro_boxes.retain(|b| !b.items.is_empty());
         // Those take the new ids with the placements below (`placements::remap`).

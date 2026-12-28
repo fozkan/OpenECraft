@@ -141,7 +141,7 @@ impl StripsPane {
                             let shut = why_kept(sections, |l| l.symbols(plug));
                             for p in pins {
                                 if p.place.is_none() {
-                                    let payload = PlacePayload { symbol: "plug_pair", tag: plug.clone(), label: p.label.clone(), pins: Vec::new() };
+                                    let payload = PlacePayload { symbol: p.symbol, tag: plug.clone(), label: p.label.clone(), pins: Vec::new() };
                                     if free_entry(ui, ("plug_free", plug, &p.label), payload.clone(), p.title(), shut) {
                                         places.place = Some(payload);
                                     }
@@ -159,9 +159,8 @@ impl StripsPane {
 }
 
 /// The strips and plugs of the views. A strip without a terminal has no row in the view, but
-/// takes spare terminals: it is listed empty, at its place among the strips of the shipped order,
-/// else after the groups; not in a view with a filter, which cannot tell whether it keeps it. With
-/// them the first message of a format that failed.
+/// takes spare terminals, and a plug is defined before it has a pin: they are listed empty
+/// ([`with_empty`]). With them the first message of a format that failed.
 fn kept(session: &mut Session, plugins: &Plugins, [of_strips, of_plugs]: &[ViewDef; 2]) -> Result<(Kept, Option<String>), String> {
     let (tree, rows) = session.view(plugins, &of_strips.name, &ViewParams::default())?;
     let groups = pane_views::groups(of_strips, &tree, &["strip.tag"]);
@@ -169,20 +168,30 @@ fn kept(session: &mut Session, plugins: &Plugins, [of_strips, of_plugs]: &[ViewD
     let failed = rows.error.clone();
     let (tree, rows) = session.view(plugins, &of_plugs.name, &ViewParams::default())?;
     let groups = pane_views::groups(of_plugs, &tree, &["plug.tag"]);
-    let plugs = groups.into_iter().map(|(heading, at)| (heading, by_tag(at.into_iter().filter_map(|i| rows.rows[i].plug_contact().cloned()), |p: &PlugContact| &p.plug))).collect();
+    let mut plugs: Groups<_> = groups.into_iter().map(|(heading, at)| (heading, by_tag(at.into_iter().filter_map(|i| rows.rows[i].plug_contact().cloned()), |p: &PlugContact| &p.plug))).collect();
     let failed = failed.or_else(|| rows.error.clone());
     if of_strips.filter.trim().is_empty() {
-        let listed: std::collections::HashSet<String> = strips.iter().flat_map(|g| &g.1).map(|s| s.0.clone()).collect();
-        if strips.last().is_none_or(|g| !g.0.is_empty()) {
-            strips.push(Default::default());
-        }
-        let last = &mut strips.last_mut().expect("pushed above").1;
-        for (i, tag) in strips::strip_tags(&session.prj).into_iter().enumerate().filter(|(_, tag)| !listed.contains(tag)) {
-            last.insert(i.min(last.len()), (tag, Vec::new()));
-        }
-        strips.retain(|g| !g.1.is_empty());
+        with_empty(&mut strips, strips::strip_tags(&session.prj));
+    }
+    if of_plugs.filter.trim().is_empty() {
+        with_empty(&mut plugs, openecraft_core::plugs::plug_tags(&session.prj));
     }
     Ok((Kept { strips, plugs }, failed))
+}
+
+/// Lists those of `tags` the groups lack without entries, at their places among the tags of the
+/// shipped order, else after the groups; not for a view with a filter, which cannot tell whether it
+/// keeps them.
+fn with_empty<T>(groups: &mut Groups<T>, tags: Vec<String>) {
+    let listed: std::collections::HashSet<String> = groups.iter().flat_map(|g| &g.1).map(|s| s.0.clone()).collect();
+    if groups.last().is_none_or(|g| !g.0.is_empty()) {
+        groups.push((String::new(), Vec::new()));
+    }
+    let last = &mut groups.last_mut().expect("pushed above").1;
+    for (i, tag) in tags.into_iter().enumerate().filter(|(_, tag)| !listed.contains(tag)) {
+        last.insert(i.min(last.len()), (tag, Vec::new()));
+    }
+    groups.retain(|g| !g.1.is_empty());
 }
 
 #[cfg(test)]

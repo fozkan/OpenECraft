@@ -80,8 +80,9 @@ impl SymbolFields {
     fn put(self, before: &SymbolFields, prj: &mut Project, pi: usize, si: usize) -> Result<(), String> {
         if self.label != before.label || self.function_text != before.function_text {
             let f = function_mut(prj, pi, si)?;
-            f.label = self.label;
+            let (id, label) = (f.id, std::mem::replace(&mut f.label, self.label));
             f.function_text = self.function_text;
+            openecraft_core::model::plugs::relabelled(prj, id, &label);
         }
         let s = &mut prj.pages[pi].symbols[si];
         s.pins = self.pins;

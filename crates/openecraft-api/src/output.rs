@@ -527,6 +527,7 @@ pub fn check_run_json(plugins: &Plugins, prj: &Project, run: &CheckRun) -> Value
                 "args": i.args(),
                 "page": i.target.map(|(pg, _)| prj.pages[pg].name.clone()),
                 "id": i.target.map(|(_, id)| id).filter(|id| *id != 0),
+                "parts": i.parts,
                 "fix": i.fix.as_ref().map(|f| json!({ "title": f.title(), "command": f.command, "args": f.args })),
                 "explanation": plugins.explanation(i),
             })
@@ -977,9 +978,9 @@ pub fn export_content(plugins: &Plugins, fs: Option<&dyn FileSystem>, prj: &Proj
     let lang = match language {
         Some(l) => {
             let code = translation::normalize_code(l).filter(|c| prj.languages.all().contains(c));
-            code.ok_or_else(|| tr_fmt!("{} is not a language of the project", l))?
+            Some(code.ok_or_else(|| tr_fmt!("{} is not a language of the project", l))?)
         }
-        None => prj.languages.source.clone(),
+        None => None,
     };
     let takes = |n: &str| e.params.iter().any(|p| p.name == n);
     let mut args = match profile {
@@ -1013,11 +1014,17 @@ pub fn export_content(plugins: &Plugins, fs: Option<&dyn FileSystem>, prj: &Proj
     if let Some(c) = charset.filter(|_| e.accepts.is_some()) {
         args.insert(interchange::CHARSET.into(), c);
     }
-    translation::with_language(prj, &lang, |prj| {
+    // Such an exporter reads the source texts, not those of the display languages.
+    let lang = if e.source_texts { Some(prj.languages.source.clone()) } else { lang };
+    let run = |prj: &Project| {
         let mut an = Analysis::build(prj);
         an.set_reports(plugins.reports_of(prj));
         (e.run)(prj, &an, &Args(&args))
-    })
+    };
+    match lang {
+        Some(lang) => translation::with_language(prj, &lang, run),
+        None => translation::with_own_languages(prj, run),
+    }
 }
 
 fn add_page(plugins: &Plugins, prj: Option<&mut Project>, a: &Args, _: &mut dyn Files) -> Result<Value, String> {

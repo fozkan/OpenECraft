@@ -146,14 +146,23 @@ impl App {
                 if name.is_empty() {
                     return self.notify(ctx, tr_fmt!("Missing parameter: {}", tr("File name")));
                 }
-                match self.vault_content(&what) {
+                let (folder, comment) = (self.vault.folder(), self.vault_ui.comment.clone());
+                let key = format!("vault_upload {folder} {what:?} {name}");
+                let upload = move |app: &mut App, ctx: &egui::Context| match app.vault_content(&what) {
                     Ok(data) => {
-                        self.vault_ui.saving_rev = self.session.history.rev;
-                        let folder = self.vault.folder();
-                        let comment = std::mem::take(&mut self.vault_ui.comment);
-                        self.vault.upload(&folder, &name, data, &comment, what == What::Project);
+                        app.vault_ui.saving_rev = app.session.history.rev;
+                        if app.vault_ui.comment == comment {
+                            app.vault_ui.comment.clear();
+                        }
+                        app.vault.upload(&folder, &name, data, &comment, what == What::Project);
                     }
-                    Err(e) => self.notify_error(ctx, tr_fmt!("Export failed: {}", e)),
+                    Err(e) => app.notify_error(ctx, tr_fmt!("Export failed: {}", e)),
+                };
+                match self.vault_ui.what {
+                    // The file of the project needs no analysis.
+                    What::Project => upload(self, ctx),
+                    What::Export(_) => self.when_analysed(ctx, key, Vec::new(), upload),
+                    What::Connector(_) => self.when_analysed_edit(ctx, key, Vec::new(), upload),
                 }
             }
             Action::CheckIn => {

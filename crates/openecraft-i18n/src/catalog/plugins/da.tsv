@@ -462,6 +462,7 @@ Give the latitude and the longitude together	Angiv breddegrad og længdegrad sam
 Give the latitude and the longitude: the reference point of the plot has none	Angiv breddegrad og længdegrad: grundens referencepunkt har ingen
 Give the month and the day together	Angiv måned og dag sammen
 Give the name and the text of the file, or remove	Angiv filens navn og tekst, eller remove
+Give the segments or the scheme of a plugin, not both	Angiv segmenterne eller skemaet fra et plugin, ikke begge
 Give the text of a weather file (epw), synthetic or remove	Angiv teksten i en vejrfil (epw), synthetic eller remove
 Give the window (id) or the room	Angiv vinduet (id) eller rummet
 Give x and y or a symbol	Angiv x og y eller et symbol
@@ -797,6 +798,7 @@ Name both the building and the roof, or neither for a freestanding PV array	Angi
 Name in the list of templates	Navn på listen over skabeloner
 Name of a revision or checkpoint of the project to compare with instead	Navn på en revision eller et kontrolpunkt i projektet, der i stedet skal sammenlignes med
 Name of a scenario of the project to play	Navnet på et scenarie i projektet, der skal afspilles
+Name of a scheme a plugin offers for the kind (offered of list_numbering_schemes), copied into the project in place of segments	Navn på et skema, som et plugin tilbyder for typen (offered i list_numbering_schemes), kopieres til projektet i stedet for segments
 Name of the assembly	Samlingens navn
 Name of the bar, e.g. L1 -Q1	Skinnens navn, f.eks. L1 -Q1
 Name of the block	Blokkens navn
@@ -876,6 +878,7 @@ No page template named {}	Ingen sideskabelon med navnet {}
 No page type {}	Ingen sidetype {}
 No panel item with id {}	Intet layoutelement med id {}
 No plot frame named {}	Ingen plotramme med navnet {}
+No plugin offers a numbering scheme {} for the kind {}	Intet plugin tilbyder nummereringsskemaet {} for typen {}
 No potential definition {}	Ingen potentialedefinition {}
 No project function definition {}	Ingen funktionsdefinition {} i projektet
 No reference drawing {}	Ingen referencetegning {}
@@ -1771,6 +1774,7 @@ z of the foot of the rod in the floor plan of the building, mm	z for stangens fo
 {} has no enclosure bayed to its right side	{} har ingen kapsling sammenbygget på sin højre side
 {} has no enclosure system; give one	{} har intet kapslingssystem; angiv et
 {} has no mounting plane {}	{} har intet monteringsplan {}
+{} has no price in {}	{} har ingen pris i {}
 {} has no window to the sky	{} har intet vindue mod himlen
 {} is a built-in frame; give the frame a new name	{} er en indbygget ramme; giv rammen et nyt navn
 {} is a built-in title block; give the title block a new name	{} er et indbygget tegningshoved; giv tegningshovedet et nyt navn
@@ -1802,4 +1806,3 @@ z of the foot of the rod in the floor plan of the building, mm	z for stangens fo
 {}: part {} is discontinued	{}: artikel {} er udgået
 {}: part {} is discontinued, successor {}	{}: artikel {} er udgået, efterfølger {}
 {}: the program to run is missing	{}: programmet, der skal køres, mangler
-{}: {} is too large	{}: {} er for stort

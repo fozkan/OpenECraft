@@ -182,6 +182,7 @@ pub fn kind_title(k: Kind) -> &'static str {
         Kind::PlcStation => tr("Station"),
         Kind::PlcNetwork => tr("Bus system"),
         Kind::PlcModule => tr("Module"),
+        Kind::Text => tr("Text"),
     }
 }
 
@@ -636,11 +637,12 @@ pub fn import_preview_pane(session: &mut Session, st: &mut ImportPreviewUi, ui: 
                             ui.label(key).on_hover_text(if r.foreign.is_empty() { String::new() } else { tr_fmt!("ID {}", r.foreign) });
                             ui.vertical(|ui| {
                                 for c in &r.changes {
+                                    let field = if r.kind == Kind::Text { openecraft_core::translation::language_name(&c.field) } else { field_title(&c.field) };
                                     let old = if c.old.is_empty() { "-" } else { c.old.as_str() };
                                     if c.conflict {
-                                        ui.colored_label(crate::style::warning(), tr_fmt!("{}: {} stays, the file has {} (changed on both sides since the last export)", field_title(&c.field), old, c.new));
+                                        ui.colored_label(crate::style::warning(), tr_fmt!("{}: {} stays, the file has {} (changed on both sides since the last export)", field, old, c.new));
                                     } else {
-                                        ui.label(tr_fmt!("{}: {} becomes {}", field_title(&c.field), old, c.new));
+                                        ui.label(tr_fmt!("{}: {} becomes {}", field, old, c.new));
                                     }
                                 }
                                 if !r.reason.is_empty() {

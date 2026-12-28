@@ -13,8 +13,10 @@ Accessory list: {}	Seznam příslušenství: {}
 Accessory lists	Seznamy příslušenství
 Accessory, mounted: {}	Příslušenství, montáž: {}
 Add connection point	Přidat přípojný bod
+Add currency	Přidat měnu
 Add cutout	Přidat výřez
 Add function	Přidat funkci
+Add language	Přidat jazyk
 Add marked parts to the parts database ({})	Přidat označené artikly do databáze artiklů ({})
 Add restricted area	Přidat zakázanou oblast
 Add to the parts database	Přidat do databáze artiklů
@@ -64,6 +66,7 @@ Floor mounting	Montáž na podlahu
 Front cutout	Čelní výřez
 Front cutouts	Čelní výřezy
 Functions the part provides. Used for device selection, the contact image (reserve contacts), the project check and to assign connection designations. Designations are listed in symbol connection order, separated by blanks.	Funkce, které artikl poskytuje. Používají se pro výběr přístroje, zrcadlo kontaktů (rezervní kontakty), kontrolu projektu a přidělování označení přípojů. Označení se uvádějí v pořadí přípojů symbolu, oddělená mezerami.
+Further prices	Další ceny
 Generate from function template	Vytvořit ze šablony funkce
 Group by	Seskupit podle
 Hides this form and takes a screenshot of the window as it is now	Skryje tento formulář a pořídí snímek okna v jeho nynějším stavu
@@ -108,6 +111,7 @@ Open in the browser	Otevřít v prohlížeči
 OpenECraft uses no tracking and no analytics. Your projects stay where you save them; nothing is sent to the makers of OpenECraft.	OpenECraft nepoužívá žádné sledování ani analytiku. Vaše projekty zůstávají tam, kam je uložíte; tvůrcům OpenECraft se nic neodesílá.
 Opens your browser and copies the report for you to paste into the GitHub issue form.	Otevře prohlížeč a zkopíruje hlášení, abyste ho vložili do formuláře issue na GitHubu.
 Opens your browser with the report filled in and copies it. Review and submit it on GitHub.	Otevře prohlížeč s vyplněným hlášením a zkopíruje ho. Zkontrolujte ho a odešlete na GitHubu.
+Other languages	Další jazyky
 Outside the face	Mimo plochu
 Pan and zoom together	Posouvat a přibližovat současně
 Pan only	Jen posouvat
@@ -122,6 +126,8 @@ Remember sign-in	Zapamatovat přihlášení
 Remove all	Odebrat vše
 Remove picture	Odebrat obrázek
 Remove screenshot	Odebrat snímek obrazovky
+Remove the price	Odebrat cenu
+Remove the texts of this language	Odebrat texty tohoto jazyka
 Removing the file…	Odebírání souboru…
 Replaces the connection points by the IEC convention: odd designations at the top, even ones at the bottom	Nahradí přípojné body podle konvence IEC: lichá označení nahoře, sudá dole
 Report copied. Keep it to submit on GitHub when you are online.	Hlášení zkopírováno. Uschovejte si ho a odešlete na GitHubu, až budete online.
@@ -166,7 +172,6 @@ The one exception is the preset parts server: the public parts server of the Ope
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	Správce artiklů neukládá žádné soubory cookie. Adresu serveru a vaše nastavení uchovává v úložišti vašeho prohlížeče; vymazáním dat webu v prohlížeči je odstraníte. Přístupový token a vaše heslo se neukládají.
 The parts manager uses no tracking and no analytics; nothing is sent to the makers of OpenECraft.	Správce artiklů nepoužívá žádné sledování ani analytiku; tvůrcům OpenECraft se nic neodesílá.
 The parts server has no library {} yet	Server dílů zatím nemá knihovnu {}
-The price refers to this many units	Cena se vztahuje na tento počet jednotek
 The report includes the version, the system and counts of what the open project holds, but no project contents. Review the details before sharing them.	Hlášení obsahuje verzi, systém a počty toho, co otevřený projekt obsahuje, ale žádný obsah projektu. Před sdílením údaje zkontrolujte.
 The screenshot is not attached by itself: copy or save it, then add it to the GitHub issue form.	Snímek obrazovky se nepřipojí sám: zkopírujte ho nebo uložte a pak ho přidejte do formuláře issue na GitHubu.
 The successor is not in this parts list	Nástupce není v tomto seznamu artiklů
@@ -184,6 +189,7 @@ Uploading {} parts…	Nahrávání artiklů ({})…
 Use generated connection points again	Znovu použít vygenerované přípojné body
 Use macros	Použít makra
 Use model size as mounting data	Převzít velikost modelu jako montážní data
+Variant rule	Pravidlo varianty
 Voltage / current	Napětí / proud
 WALL	STĚNA
 Wall mounting	Montáž na stěnu

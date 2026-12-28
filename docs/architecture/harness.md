@@ -43,6 +43,8 @@ Today a harness is stored data of the project with its own commands and exports;
 
 - `crates/openecraft-design/src/harness.rs` and `harness/`: harness model, protection kinds, fixing kinds, part kinds,
   wire assignment by device and pin, stale-assignment query.
+- `crates/openecraft-design/src/harness/queries.rs`: the wires and the topology of each harness as queries, read by
+  the commands, the check, the report, the nailboard, the exports and the harness window.
 - `crates/openecraft-harness-formats/src/harness_export.rs`: wire processing list and the harness JSON format
   (`openecraft.harness`).
 - `crates/openecraft-harness-formats/src/kbl.rs`: KBL 2.4 SR-1 writer.

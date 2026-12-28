@@ -41,11 +41,12 @@ struct Faulty {
     held: Mutex<(String, usize)>,
     writes_fail_from: Mutex<Option<usize>>,
     renames: Mutex<usize>,
+    no_locks: bool,
 }
 
 impl Faulty {
     fn new(fs: &Arc<MemoryFs>) -> Faulty {
-        Faulty { fs: fs.clone(), fail_after: Mutex::new(None), held: Mutex::new((String::new(), 0)), writes_fail_from: Mutex::new(None), renames: Mutex::new(0) }
+        Faulty { fs: fs.clone(), fail_after: Mutex::new(None), held: Mutex::new((String::new(), 0)), writes_fail_from: Mutex::new(None), renames: Mutex::new(0), no_locks: false }
     }
 
     /// Counts a write of `writes_fail_from`.
@@ -61,6 +62,9 @@ impl Faulty {
 }
 
 impl FileSystem for Faulty {
+    fn try_hold(&self, _path: &Path) -> io::Result<Option<Box<dyn Send>>> {
+        if self.no_locks { Err(io::ErrorKind::Unsupported.into()) } else { Ok(Some(Box::new(()))) }
+    }
     fn read(&self, path: &Path) -> io::Result<Vec<u8>> {
         self.fs.read(path)
     }
@@ -874,4 +878,129 @@ fn a_file_behind_a_linked_folder_is_not_removed_by_a_step() {
     assert!(recover(&*fsys::native(), &project, &quick()).is_err_and(|e| e.contains("leads out")));
     assert!(outside.join("thesis.txt").exists());
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// A folder on the disk of this computer, where locks hold.
+fn on_disk(name: &str) -> PathBuf {
+    let dir = std::env::temp_dir().join(format!("openecraft-fold-{name}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("pages")).unwrap();
+    dir
+}
+
+#[test]
+fn only_one_program_at_a_time_has_the_turn() {
+    let dir = on_disk("turn");
+    let fs = &crate::fsys::Native;
+    let held = turn(fs, &dir).unwrap();
+    let e = turn_within(fs, &dir, (2, Duration::from_millis(1))).map(|_| ()).unwrap_err();
+    assert_eq!(crate::error_kind::kind_of(&e), ErrorKind::Locked);
+    drop(held);
+    turn_within(fs, &dir, (1, Duration::ZERO)).unwrap();
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn a_step_leaves_a_file_that_changed_since_it_was_looked_at() {
+    for (rel, at) in [("pages/1.json", "old 1"), ("pages/3.json", "old 3"), ("project.json", "")] {
+        let (fs, dir) = folder();
+        let (writes, removes) = step();
+        let looked: Looked = [(rel.to_string(), if at.is_empty() { String::new() } else { stamps::hash(at.as_bytes()) })].into();
+        fs.write(&dir.join(rel), b"theirs").unwrap();
+        let stopped = apply_over(&*fs, &dir, &writes, &removes, &looked, &quick()).unwrap_err();
+        assert_eq!(crate::error_kind::kind_of(&stopped.error), ErrorKind::ChangedElsewhere, "{rel}");
+        assert!(!stopped.journaled && !fs.exists(&dir.join(JOURNAL)) && leftovers(&fs).is_empty());
+        assert_eq!(read(&*fs, &dir, rel).as_deref(), Some("theirs"));
+        assert_eq!(read(&*fs, &dir, "data/devices.json"), None, "nothing of the step is written");
+    }
+}
+
+/// Programs that find a stopped step at the same time: one finishes it, the others wait for it, and all go on.
+#[test]
+fn programs_that_find_a_stopped_step_together_finish_it_once() {
+    let dir = on_disk("together");
+    let fs = &crate::fsys::Native;
+    let (writes, _) = step();
+    for (rel, content) in &writes {
+        std::fs::create_dir_all(dir.join(rel).parent().unwrap()).unwrap();
+        std::fs::write(tmp_path(&dir.join(rel)), content).unwrap();
+    }
+    let entry = super::Entry { write: writes.iter().map(|(rel, _)| rel.clone()).collect(), blake3: writes.iter().map(|(_, content)| stamps::hash(content)).collect(), before: vec![String::new(); writes.len()], ..super::Entry::default() };
+    std::fs::create_dir_all(dir.join(DIR)).unwrap();
+    std::fs::write(dir.join(JOURNAL), serde_json::to_vec(&entry).unwrap()).unwrap();
+    let start = std::sync::Barrier::new(8);
+    let finished: usize = std::thread::scope(|scope| {
+        let programs: Vec<_> = (0..8)
+            .map(|_| {
+                scope.spawn(|| {
+                    start.wait();
+                    let found = recover(fs, &dir, &quick()).unwrap();
+                    let _turn = turn(fs, &dir).unwrap();
+                    usize::from(found.is_some())
+                })
+            })
+            .collect();
+        programs.into_iter().map(|program| program.join().unwrap()).sum()
+    });
+    assert_eq!(finished, 1);
+    for (rel, content) in &writes {
+        assert_eq!(&std::fs::read(dir.join(rel)).unwrap(), content, "{rel}");
+    }
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn a_staged_step_leaves_a_file_that_changed_since_it_was_looked_at() {
+    let one = (vec![("pages/2.json".to_string(), b"new 2".to_vec())], Vec::new());
+    for (rel, at, (writes, removes)) in [("pages/1.json", "old 1", step()), ("pages/3.json", "old 3", step()), ("pages/2.json", "old 2", one)] {
+        let (fs, dir) = leased();
+        let looked: Looked = [(rel.to_string(), stamps::hash(at.as_bytes()))].into();
+        fs.write(&dir.join(rel), b"theirs").unwrap();
+        let stopped = apply_staged_over(&*fs, &dir, 1, &writes, &removes, &looked, &quick()).unwrap_err();
+        assert_eq!(crate::error_kind::kind_of(&stopped.error), ErrorKind::ChangedElsewhere, "{rel}");
+        assert!(!stopped.journaled && !fs.exists(&dir.join(STAGED)) && entries(&fs, &lease::fence(&dir, 1)).is_empty());
+        assert_eq!(read(&*fs, &dir, rel).as_deref(), Some("theirs"));
+    }
+}
+
+/// The journal of a program that is making its step is no stopped step: a host that does not get the turn leaves it.
+#[test]
+fn a_host_does_not_finish_the_step_of_a_program_that_is_making_it() {
+    let dir = on_disk("live-step");
+    let fs = &crate::fsys::Native;
+    let held = turn(fs, &dir).unwrap();
+    let without = turn_of_host(fs, &dir).unwrap();
+    std::fs::write(tmp_path(&dir.join("project.json")), "new").unwrap();
+    let entry = super::Entry { write: vec!["project.json".into()], blake3: vec![stamps::hash(b"new")], before: vec![String::new()], ..super::Entry::default() };
+    std::fs::write(dir.join(JOURNAL), serde_json::to_vec(&entry).unwrap()).unwrap();
+    assert_eq!(without.recover_as(fs, &dir, None, &quick()).unwrap(), None);
+    assert!(dir.join(JOURNAL).is_file() && !dir.join("project.json").exists());
+    let e = turn_of_host(fs, &dir).map(|_| ()).unwrap_err();
+    assert_eq!(crate::error_kind::kind_of(&e), ErrorKind::Locked);
+    // The program died: the step is finished.
+    drop(held);
+    assert!(turn_of_host(fs, &dir).unwrap().recover_as(fs, &dir, None, &quick()).unwrap().is_some());
+    assert!(!dir.join(JOURNAL).exists() && dir.join("project.json").is_file());
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Where the file system has no locks the age of the journal tells a program that is writing from one that died.
+#[test]
+fn without_locks_a_journal_made_just_now_is_left_alone() {
+    let (fs, dir) = folder();
+    let faulty = Faulty { no_locks: true, ..Faulty::new(&fs) };
+    drop(turn_within(&faulty, &dir, (1, Duration::ZERO)).unwrap());
+    fs.create_dir_all(&dir.join(DIR)).unwrap();
+    fs.write(&dir.join(JOURNAL), b"{}").unwrap();
+    let e = turn_within(&faulty, &dir, (2, Duration::ZERO)).map(|_| ()).unwrap_err();
+    assert_eq!(crate::error_kind::kind_of(&e), ErrorKind::Locked);
+
+    let dir = on_disk("journal-age");
+    std::fs::create_dir_all(dir.join(DIR)).unwrap();
+    assert!(!fresh_journal(&crate::fsys::Native, &dir));
+    let journal = std::fs::File::create(dir.join(JOURNAL)).unwrap();
+    assert!(fresh_journal(&crate::fsys::Native, &dir));
+    journal.set_modified(std::time::SystemTime::now() - 2 * FRESH).unwrap();
+    assert!(!fresh_journal(&crate::fsys::Native, &dir));
+    let _ = std::fs::remove_dir_all(dir);
 }

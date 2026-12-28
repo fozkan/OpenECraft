@@ -430,9 +430,21 @@ pub fn level_notice(designation: &str, done: &report_blocks::Generated) -> Strin
 }
 
 /// Generates the pages of every report block again as one undo step; gives how many. When one block cannot be
-/// generated nothing changes and no step is made.
+/// generated nothing changes and no step is made. The analysis shown is read where it is of the project as it is now
+/// and has the reports of the blocks; otherwise one is built here.
 pub fn generate_all(session: &mut Session) -> Result<usize, String> {
     let mut n = 0;
+    let has = |id: &ReportId| session.analysis.reports().iter().any(|r| r.name == id.as_str());
+    if session.analysis_current() && session.analysis.id != 0 && session.prj.report_blocks.iter().all(|b| has(&b.kind)) {
+        // The analysis is only read; it is moved out while the session commits.
+        let analysis = std::mem::take(&mut session.analysis);
+        let done = edit_copy(session, "generate_report_blocks", |prj| {
+            n = report_blocks::generate_all_from(prj, &analysis)?;
+            Ok(())
+        });
+        session.analysis = analysis;
+        return done.map(|()| n);
+    }
     // The reports of the plugins (with the code steps of report definitions), then those the analysis may not know yet.
     let known = session.analysis.reports().to_vec();
     edit_copy(session, "generate_report_blocks", |prj| {

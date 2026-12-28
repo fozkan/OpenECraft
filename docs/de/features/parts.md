@@ -136,6 +136,29 @@ wird, so öffnet sich auch eine große Datenbank schnell.
   seinen `<variant>`, mit ihren Zubehörpositionen, sodass importierte Artikel so
   zurückgelesen werden, wie sie waren; eine Variante, deren Basisartikel nicht im Export ist,
   ist ein eigener `<part>`.
+- **Varianten nach Regel**: Die *Variantenregel* einer Variante (Registerkarte *Data Portal*) sagt,
+  wann sie zu nehmen ist, als Ausdruck der Formatsprache, der am Gerät gelesen wird
+  (`device.location = "A1"`). Wird der Basisartikel für ein Gerät gewählt oder ihm zugewiesen, wird
+  die Variante genommen, deren Regel zutrifft, oder der Basisartikel, wenn keine zutrifft; treffen
+  die Regeln mehrerer zu, wird die Auswahl abgelehnt und nennt sie. `select_variants`
+  (Kommandozeile / MCP) folgt den Regeln erneut, nachdem sich das Projekt geändert hat; eine
+  Variante ohne Regel wurde von Hand gewählt und bleibt. Der Basisartikel und seine Varianten mit
+  Regel kommen gemeinsam in das Projekt. CSV-Spalte `Variant rule`.
+- **Texte je Sprache**: Beschreibung und Hinweis können für jede Sprache einen Text haben
+  (Registerkarte *Allgemein*, *Weitere Sprachen*). Auswertungen, die Stückliste und Exporte zeigen
+  den der Quellsprache des Projekts, eine Ausgabe in einer anderen Sprache den ihrer Sprache; ohne
+  einen stehen Beschreibung und Hinweis des Artikels dafür. Seiten mit Anzeigesprachen zeigen den Text
+  in jeder davon, einen, den der Artikel nicht hat, aus dem Übersetzungswörterbuch. EPLAN-XML- und EDZ-Dateien bringen und
+  behalten alle ihre Sprachen. CSV-Spalten `Descriptions` und `Notes` (ein JSON-Objekt nach
+  Sprachcode).
+- **Preise in mehreren Währungen**: Neben seinem Preis kann ein Artikel für jede weitere Währung
+  einen haben, jeweils mit eigener Preiseinheit (Registerkarte *Preise / Sonstiges*, *Weitere Preise*).
+  Die Projekteinstellung `project.part_currency` (*Währung der Artikelpreise* in den Einstellungen)
+  wählt den, den Auswertungen, die Stückliste und Exporte zeigen; ohne sie zeigt jeder Artikel
+  seinen eigenen. Preise werden nie umgerechnet: Ein Artikel ohne Preis in der gewählten Währung
+  zeigt `?`, ebenso die Summen, zu denen er gehört. CSV-Spalte `Prices` (ein JSON-Objekt nach
+  Währung). Auf der Kommandozeile / MCP setzt `set_part_data` die Texte, die Preise und die
+  Variantenregel eines Projektartikels.
 - **Typisierte Montagedaten** je Artikel (Registerkarte *Montage*): Abstände (oben, unten,
   links, rechts, vorne, EMV, Serviceraum), Befestigungsbohrungen mit Gewinde, Tür-, Front- und
   Flächenausschnitte (mehrere je Artikel, jeder rund oder rechteckig mit seiner Mitte ab
@@ -148,6 +171,17 @@ wird, so öffnet sich auch eine große Datenbank schnell.
   funktionieren weiterhin; Importe und der mitgelieferte Katalog verschieben solche
   Zeilen in die typisierten Felder, der Artikeleditor bietet es für vorhandene Artikel
   an.
+- **Montagepunkte und Platzierungsflächen** des Herstellers (Registerkarte *Montage*, *Montagepunkte*;
+  CSV-Spalte `Mounting points`): `handle foot 10/95/0; receiver front 0/0/60 45 x 90`. Ein `handle` ist ein
+  Anfasspunkt, an dem der Artikel gehalten wird, ein `receiver` ein Montagepunkt, der den Anfasspunkt eines anderen
+  Artikels aufnimmt, jeweils mit einem Namen und dem Ort von der linken oberen Kante der Rückseite des Artikels
+  (x nach rechts, y nach unten, z nach vorn, mm); einer mit einer Größe ist eine Platzierungsfläche mit ihren Ecken,
+  Kantenmitten und ihrer Mitte. Der Schaltschrankaufbau bietet sie neben den eingebauten Punkten an (Befehl
+  `set_part_mounting`).
+- **Makro des Herstellers** (Registerkarte *Grafik*, *Makro*): eine Makrodatei mit einem Fenstermakro. Wird der
+  Artikel auf einer Seite platziert, wird das Makro gezeichnet, als neues Gerät mit dem Artikel und seinem
+  erforderlichen Zubehör. Hat das Makro einen Schaltschrankaufbau, sind dessen Elemente das 3D-Makro des Artikels: In ein
+  Gehäuse platziert, bringt der Artikel die übrigen in einer Gruppe mit (Befehl `set_part_macro`).
 - **Anschlusspunkte** je Artikel (Bezeichnung, Position in der Frontansicht, die
   Richtung, in der der Draht abgeht); Artikel ohne eigene erhalten sie aus den
   Funktionsvorlagen nach der IEC-Konvention (ungerade Bezeichnungen oben, gerade unten,
@@ -260,6 +294,13 @@ importierte nehmen die Farbe, die die 3D-Ansicht dem Betriebsmittel gibt. Bodens
   Schaltplanreihenfolge.
 - **Artikelnummern, die sich nur in der Groß-/Kleinschreibung unterscheiden**
   (`SIE.3RT2015` und `Sie.3rt2015`): die Prüfung `part_number_case` warnt vor ihnen.
+- **Prüfungen der Artikel:** die Projektprüfung sieht jeden Artikel des Projekts an, ob verwendet oder nicht: eine
+  doppelt vergebene Artikelnummer (`part_number_twice`), eine fehlende oder fehlerhafte Eigenschaft wie ein negatives
+  Maß oder eine Spannung ohne Einheit (`part_properties`), eine *ERP-Nummer* oder *PDM-Nummer* an mehreren Artikeln
+  (`part_system_numbers`; auch die Nummer, die ein ERP-Import dem Artikel gab, zählt) und abgekündigte Artikel mit
+  ihrem Nachfolger (`part_lifecycle`). Das Prüfschema sagt, welche davon laufen und mit welcher Stufe, und eine als
+  geprüft akzeptierte Meldung bleibt beim nächsten Lauf akzeptiert. Der Artikelbaum der Projektartikel markiert die
+  Artikel mit offenen Meldungen, und ein Klick auf die Meldung im Bereich Meldungen öffnet den Artikel.
 
 ## Import und Export
 

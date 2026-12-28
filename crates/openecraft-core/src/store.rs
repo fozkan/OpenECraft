@@ -7,6 +7,7 @@
 
 use crate::archive::Conversion;
 use crate::changes::{ChangeSet, Input};
+use crate::error_kind::{coded, ErrorKind};
 use crate::fsys::{self, Fs};
 use crate::model::{FileFormat, Page, Project, FORMAT, NEWEST_FORMAT};
 use crate::storage::{self, folder, Files};
@@ -415,7 +416,7 @@ pub trait ProjectStore {
 /// [`ProjectStore::commit_counted`] says, any other is a new revision.
 fn finished(saved: Saved, revision: &mut Revision) -> Result<Revision, String> {
     if saved.foreign > 0 {
-        return Err(tr_fmt!("{} files were changed by another program and kept as they are", saved.foreign));
+        return Err(kept_as_they_are(saved.foreign));
     }
     *revision += 1;
     Ok(*revision)
@@ -424,6 +425,11 @@ fn finished(saved: Saved, revision: &mut Revision) -> Result<Revision, String> {
 /// An error for a save that is recorded but not finished.
 fn pending(seen: Option<&Tracked>) -> Result<(), String> {
     seen.and_then(Tracked::pending).map_or(Ok(()), |error| Err(folder::recorded(error)))
+}
+
+/// The error for `n` files of another program a save or commit kept.
+fn kept_as_they_are(n: usize) -> String {
+    coded(ErrorKind::ChangedElsewhere, tr_fmt!("{} files were changed by another program and kept as they are", n))
 }
 
 fn counted(result: Result<Revision, String>, saved: Saved) -> Result<Saved, String> {

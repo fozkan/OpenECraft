@@ -13,8 +13,10 @@ Accessory list: {}	Listă de accesorii: {}
 Accessory lists	Liste de accesorii
 Accessory, mounted: {}	Accesoriu, montat: {}
 Add connection point	Adăugare punct de conexiune
+Add currency	Adaugă monedă
 Add cutout	Adăugare decupaj
 Add function	Adăugare funcție
+Add language	Adaugă limbă
 Add marked parts to the parts database ({})	Adăugare articole marcate în baza de date de articole ({})
 Add restricted area	Adăugare zonă interzisă
 Add to the parts database	Adăugare în baza de date de articole
@@ -64,6 +66,7 @@ Floor mounting	Montaj pe pardoseală
 Front cutout	Decupaj frontal
 Front cutouts	Decupaje frontale
 Functions the part provides. Used for device selection, the contact image (reserve contacts), the project check and to assign connection designations. Designations are listed in symbol connection order, separated by blanks.	Funcțiile pe care le oferă articolul. Folosite pentru selecția dispozitivului, imaginea contactelor (contacte de rezervă), verificarea proiectului și atribuirea denumirilor de conexiuni. Denumirile se listează în ordinea conexiunilor simbolului, separate prin spații.
+Further prices	Alte prețuri
 Generate from function template	Generare din șablonul de funcție
 Group by	Grupare după
 Hides this form and takes a screenshot of the window as it is now	Ascunde acest formular și face o captură a ferestrei așa cum este acum
@@ -108,6 +111,7 @@ Open in the browser	Deschidere în browser
 OpenECraft uses no tracking and no analytics. Your projects stay where you save them; nothing is sent to the makers of OpenECraft.	OpenECraft nu folosește nici urmărire, nici analiză a utilizării. Proiectele dumneavoastră rămân acolo unde le salvați; nimic nu este trimis autorilor OpenECraft.
 Opens your browser and copies the report for you to paste into the GitHub issue form.	Deschide browserul și copiază raportul ca să îl lipiți în formularul de issue GitHub.
 Opens your browser with the report filled in and copies it. Review and submit it on GitHub.	Deschide browserul cu raportul completat și îl copiază. Verificați-l și trimiteți-l pe GitHub.
+Other languages	Alte limbi
 Outside the face	În afara feței
 Pan and zoom together	Deplasare și mărire împreună
 Pan only	Doar deplasare
@@ -122,6 +126,8 @@ Remember sign-in	Ține minte autentificarea
 Remove all	Eliminare toate
 Remove picture	Eliminare imagine
 Remove screenshot	Elimină captura de ecran
+Remove the price	Elimină prețul
+Remove the texts of this language	Elimină textele acestei limbi
 Removing the file…	Se elimină fișierul…
 Replaces the connection points by the IEC convention: odd designations at the top, even ones at the bottom	Înlocuiește punctele de conexiune conform convenției IEC: denumirile impare sus, cele pare jos
 Report copied. Keep it to submit on GitHub when you are online.	Raport copiat. Păstrați-l ca să îl trimiteți pe GitHub când sunteți online.
@@ -166,7 +172,6 @@ The one exception is the preset parts server: the public parts server of the Ope
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	Gestionarul de articole nu setează cookie-uri. Păstrează adresa serverului și setările dumneavoastră în spațiul de stocare al browserului; ștergerea datelor site-ului din browser le elimină. Tokenul de acces și parola dumneavoastră nu sunt stocate.
 The parts manager uses no tracking and no analytics; nothing is sent to the makers of OpenECraft.	Gestionarul de articole nu folosește nici urmărire, nici analiză a utilizării; nimic nu este trimis autorilor OpenECraft.
 The parts server has no library {} yet	Serverul de piese nu are încă biblioteca {}
-The price refers to this many units	Prețul se referă la acest număr de unități
 The report includes the version, the system and counts of what the open project holds, but no project contents. Review the details before sharing them.	Raportul include versiunea, sistemul și numărul elementelor din proiectul deschis, dar niciun conținut al proiectului. Verificați detaliile înainte de a le partaja.
 The screenshot is not attached by itself: copy or save it, then add it to the GitHub issue form.	Captura de ecran nu se atașează singură: copiați-o sau salvați-o, apoi adăugați-o în formularul de issue GitHub.
 The successor is not in this parts list	Succesorul nu se află în această listă de articole
@@ -184,6 +189,7 @@ Uploading {} parts…	Se încarcă {} articole…
 Use generated connection points again	Utilizare din nou a punctelor de conexiune generate
 Use macros	Utilizare macro-uri
 Use model size as mounting data	Preluare dimensiune model ca date de montaj
+Variant rule	Regula variantei
 Voltage / current	Tensiune / curent
 WALL	PERETE
 Wall mounting	Montaj pe perete

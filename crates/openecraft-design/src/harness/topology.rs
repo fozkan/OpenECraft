@@ -222,7 +222,7 @@ fn finish(source: Source, nodes: Vec<Node>, mut segments: Vec<Segment>, routes: 
     Topology { source, nodes, segments, routes }
 }
 
-fn stored(h: &Harness, wires: &[HarnessWire]) -> Topology {
+pub(super) fn stored(h: &Harness, wires: &[HarnessWire]) -> Topology {
     let nodes: Vec<Node> = h.nodes.iter().map(|n| Node { id: n.id.clone(), pos: n.pos, connectors: n.connectors.iter().map(|d| d.to_string()).collect(), bend_radius: n.bend_radius }).collect();
     let at = |id: &str| nodes.iter().position(|n| n.id == id);
     let segments: Vec<Segment> = h
@@ -298,17 +298,25 @@ pub fn shortest(nodes: &[Node], segments: &[Segment], from: usize, to: usize) ->
 /// The 3D route of a harness wire in the panel layout, from its first to its second
 /// end (cable cores: the route of their cable).
 fn layout_points(an: &dyn Wired, w: &HarnessWire) -> Option<Vec<V3>> {
-    let (a, b) = (super::joined(&w.from), super::joined(&w.to));
-    let item = if w.cable.is_empty() {
-        let (i, rw) = an.wiring().iter().enumerate().find(|(_, rw)| (rw.from == a && rw.to == b) || (rw.from == b && rw.to == a))?;
-        let it = an.routing().items.iter().find(|it| it.wire == Some(i) && it.routed())?;
-        (it, rw.from != a)
+    if w.cable.is_empty() {
+        let (a, b) = (super::joined(&w.from), super::joined(&w.to));
+        let i = an.wiring().iter().position(|rw| (rw.from == a && rw.to == b) || (rw.from == b && rw.to == a))?;
+        points_of(an, w, Some(i), an.routing().items.iter().position(|it| it.wire == Some(i) && it.routed())?)
     } else {
-        let it = an.routing().items.iter().find(|it| it.wire.is_none() && it.key == w.cable && it.routed())?;
-        (it, it.ends[0].tag != w.from.0)
+        points_of(an, w, None, an.routing().items.iter().position(|it| it.wire.is_none() && it.key == w.cable && it.routed())?)
+    }
+}
+
+/// The points of the route `item` of the 3D routing from the first to the second end of the harness wire `w`, which is
+/// the wire `wire` of the panel wiring or a core of the cable of the route.
+pub(super) fn points_of(an: &dyn Wired, w: &HarnessWire, wire: Option<usize>, item: usize) -> Option<Vec<V3>> {
+    let it = &an.routing().items[item];
+    let turned = match wire {
+        Some(i) => an.wiring()[i].from != super::joined(&w.from),
+        None => it.ends[0].tag != w.from.0,
     };
-    let mut points = item.0.points.clone();
-    if item.1 {
+    let mut points = it.points.clone();
+    if turned {
         points.reverse();
     }
     (points.len() >= 2).then_some(points)
@@ -359,12 +367,17 @@ fn connector_positions(devices: &[String], wires: &[HarnessWire], polys: &[Optio
 }
 
 pub fn derive(prj: &Project, an: &dyn Wired, wires: &[HarnessWire]) -> Topology {
+    let ways: Vec<Option<Vec<V3>>> = wires.iter().map(|w| layout_points(an, w)).collect();
+    along(prj.layout.routing.grid, &ways, wires)
+}
+
+/// The topology along the 3D routes `polys` of the wires in a layout with the routing grid `grid` ([`derive`]).
+pub(super) fn along(grid: f32, polys: &[Option<Vec<V3>>], wires: &[HarnessWire]) -> Topology {
     let mut devices: Vec<String> = wires.iter().flat_map(|w| [w.from.0.clone(), w.to.0.clone()]).collect();
     devices.sort_by(|a, b| natural_cmp(a, b));
     devices.dedup();
     let at = |d: &str| devices.iter().position(|x| x == d).unwrap_or(0);
-    let polys: Vec<Option<Vec<V3>>> = wires.iter().map(|w| layout_points(an, w)).collect();
-    let (placed, hub, in_layout) = connector_positions(&devices, wires, &polys);
+    let (placed, hub, in_layout) = connector_positions(&devices, wires, polys);
     // Connectors outside the layout: around the common node, as on the nailboard.
     let pairs: Vec<(usize, usize, f32)> = wires.iter().map(|w| (at(&w.from.0), at(&w.to.0), w.length)).collect();
     let lengths = branch_lengths(devices.len(), &pairs);
@@ -384,7 +397,7 @@ pub fn derive(prj: &Project, an: &dyn Wired, wires: &[HarnessWire]) -> Topology 
     }
     let lines: Vec<Vec<V3>> = wires
         .iter()
-        .zip(&polys)
+        .zip(polys)
         .map(|(w, p)| {
             let (a, b) = (pos[at(&w.from.0)], pos[at(&w.to.0)]);
             match p {
@@ -394,7 +407,7 @@ pub fn derive(prj: &Project, an: &dyn Wired, wires: &[HarnessWire]) -> Topology 
             }
         })
         .collect();
-    let cell = prj.layout.routing.grid.max(5.0);
+    let cell = grid.max(5.0);
     let key = |q: V3| -> Key { [0, 1, 2].map(|i| (q[i] / cell).round() as i32) };
     let keys: Vec<Vec<Key>> = lines.iter().map(|l| cells(l, cell)).collect();
     // Edges between neighbouring cells and the wires along them.
@@ -596,9 +609,13 @@ pub enum Problem {
 
 /// Problems of the stored topology of a harness and of its protections and fixings.
 pub fn problems(prj: &Project, an: &dyn Wired, h: &Harness) -> Vec<Problem> {
-    let mut v = Vec::new();
     let ws = super::wires(prj, an, &h.tag);
-    let t = build(prj, an, h, &ws);
+    problems_in(prj, h, &ws, &build(prj, an, h, &ws))
+}
+
+/// [`problems`] for the wires and the topology of the harness.
+pub fn problems_in(prj: &Project, h: &Harness, ws: &[HarnessWire], t: &Topology) -> Vec<Problem> {
+    let mut v = Vec::new();
     let mut ids: BTreeSet<&str> = BTreeSet::new();
     for id in h.nodes.iter().map(|n| &n.id).chain(h.segments.iter().map(|s| &s.id)).chain(h.protections.iter().map(|p| &p.id)).chain(h.fixings.iter().map(|f| &f.id)) {
         if !id.is_empty() && !ids.insert(id) {

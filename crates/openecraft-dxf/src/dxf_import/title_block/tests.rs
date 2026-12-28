@@ -368,3 +368,10 @@ fn codes_on_one_place_all_get_their_box() {
     let codes = with_boxes(items);
     assert!(matches!(codes.as_slice(), [FormItem::Qr { .. }, FormItem::Qr { .. }]), "{codes:?}");
 }
+
+#[test]
+fn an_area_with_a_corner_that_is_not_finite_is_refused() {
+    for text in ["nan,0,400,35", "0,0,inf,35", "0,0,400,1e39"] {
+        assert!(area(text).is_err(), "{text}");
+    }
+}

@@ -140,6 +140,7 @@ Connector	Conector
 Contact image	Imaginea contactelor
 Contact voltage UB (V)	Tensiune de atingere UB (V)
 Contactor	Contactor
+Contacts	Contacte
 Contacts bounce when they close	Contactele vibrează la închidere
 Content	Conținut
 Control	Comandă
@@ -176,6 +177,7 @@ Date	Dată
 Daylight factor	Factor de lumină naturală
 Default	Implicit
 Default value	Valoare implicită
+Definition	Definiție
 Degree of protection	Grad de protecție
 Delete	Ștergere
 Density	Densitate
@@ -221,6 +223,7 @@ Drive	Acționare
 Drives	Acționări
 EMC clearance	Distanță CEM
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN, TIA Portal și alte denumiri sunt mărci ale proprietarilor lor. OpenECraft este un proiect independent.
+ERP number	Număr ERP
 Earth electrode resistance RA (Ω)	Rezistența prizei de pământ RA (Ω)
 Edit	Editare
 Editor	Editor
@@ -408,6 +411,7 @@ Machine	Mașină
 Macro	Macro
 Macro name	Nume macro
 Macro of the library (default: its only macro)	Macro-ul bibliotecii (implicit: singurul ei macro)
+Macros	Macro-uri
 Main	Principal
 Main earthing busbar (device) it is connected to; empty: none	Bara principală de împământare (aparat) la care este conectată; gol: niciuna
 Main earthing terminal	Bornă principală de împământare
@@ -537,6 +541,7 @@ Not a valid rule set file: {}	Nu este un fișier valid de set de reguli: {}
 Not applicable	Nu se aplică
 Not in the schematic	Nu este în schemă
 Not passed	Respins
+Not placed	Neplasat
 Not rated	Neevaluat
 Not signed	Nesemnat
 Not tested	Neverificat
@@ -574,6 +579,7 @@ Overview	Prezentare generală
 Own item of the visual inspection	Punct propriu al examinării vizuale
 PCT loop	Buclă AMC
 PCT loop overview	Prezentare bucle AMC
+PDM number	Număr PDM
 PELV	PELV
 PL	PL
 PLC	PLC
@@ -903,6 +909,7 @@ The part number must not be empty	Numărul de articol nu poate fi gol
 The plugin Project management is switched off	Pluginul Gestionarea proiectelor este dezactivat
 The plugin Sheets is switched off	Pluginul Foi este dezactivat
 The plugin of the lighting calculation is switched off	Pluginul calculului iluminatului este dezactivat
+The price refers to this many units	Prețul se referă la acest număr de unități
 The project changed: the simulation starts at rest again	Proiectul s-a modificat: simularea pornește din nou din repaus
 The project has no circuits fed from the mains	Proiectul nu are circuite alimentate din rețea
 The project has no collected file {}	Proiectul nu are niciun fișier colectat {}
@@ -1071,4 +1078,5 @@ yes	da
 {}, together with the wire to {}	{}, împreună cu conductorul spre {}
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} nu stă pe pardoseală, alegeți un articol care stă pe pardoseală
+{}: {} is too large	{}: {} este prea mare
 ➕ Add accessory	➕ Adăugare accesoriu

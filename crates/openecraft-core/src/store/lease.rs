@@ -338,7 +338,8 @@ fn take_fences(fs: &Fs, project_dir: &Path, n: u64) -> io::Result<Option<usize>>
     }
     // The step a host before left half done is finished before this host or anyone reads the
     // files; a failure leaves it to the first save.
-    Ok(Some(super::fold::recover_as(&**fs, project_dir, Some(n), &super::fold::Retry::default()).ok().flatten().map_or(0, |done| done.damaged.len())))
+    let repaired = super::fold::turn_of_host(&**fs, project_dir).and_then(|turn| turn.recover_as(&**fs, project_dir, Some(n), &super::fold::Retry::default()));
+    Ok(Some(repaired.ok().flatten().map_or(0, |done| done.damaged.len())))
 }
 
 /// The lease of the host of a project folder on a share: see the module.

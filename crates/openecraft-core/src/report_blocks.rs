@@ -221,6 +221,43 @@ fn shorten_tags(cell: &str, parts: &crate::model::TagParts) -> String {
     out
 }
 
+/// The columns (English headers) whose cells are project texts, shown in the display languages.
+const TEXT_COLUMNS: [&str; 2] = ["Function text", "Description"];
+
+/// The title of a report page in `lang`: that of its form or kind with its group.
+fn title_in(prj: &Project, form: Option<&ReportForm>, kind: &ReportId, group: Option<&str>, lang: &str) -> String {
+    let base = form.map(|f| f.title.as_str()).filter(|t| !t.is_empty()).map_or_else(|| kind.title(), |t| prj.languages.translate(t, lang));
+    match group {
+        Some(g) if !g.is_empty() => format!("{base} {g}"),
+        _ => base,
+    }
+}
+
+/// Puts the project texts of the rows (`shown` and `cols`: the rows and columns of `table` they have) in the display
+/// languages; the description of the part a row names is in the texts of that part.
+fn show_texts(prj: &Project, table: &Table, (shown, cols): (&[usize], &[usize]), rows: &mut [Vec<String>]) {
+    let langs = &prj.languages;
+    if langs.display.is_empty() {
+        return;
+    }
+    let numbers: std::collections::HashSet<&str> = prj.parts.iter().filter(|p| !p.descriptions.is_empty() || p.inherits()).map(|p| p.number.as_str()).collect();
+    // Behind the quantity: `2× NUMBER`.
+    let number = |cell: &String| numbers.get(cell.split_once("× ").map_or(cell.as_str(), |(_, n)| n)).or_else(|| numbers.get(cell.as_str())).copied();
+    let texts: Vec<usize> = (0..cols.len()).filter(|&i| TEXT_COLUMNS.iter().any(|k| *table.headers[cols[i]] == **k)).collect();
+    for (row, &at) in rows.iter_mut().zip(shown) {
+        let part = if numbers.is_empty() { None } else { table.rows[at].iter().find_map(number) };
+        let described = || part.and_then(|n| prj.part_description(n));
+        for &i in &texts {
+            let Some(cell) = row.get_mut(i) else { continue };
+            *cell = if described().is_some_and(|d| d == *cell) {
+                langs.one_line(&|_| described().unwrap_or_default())
+            } else {
+                langs.one_line(&|lang| langs.translate(cell, lang))
+            };
+        }
+    }
+}
+
 /// Content of a report page; `None` for other pages.
 pub fn page_table(prj: &Project, an: &Analysis, page_i: usize) -> Option<PageTable> {
     let page = prj.pages.get(page_i)?;
@@ -328,12 +365,13 @@ pub fn page_table(prj: &Project, an: &Analysis, page_i: usize) -> Option<PageTab
             }
         }
     }
-    let kind_title = kind.title();
-    let base = form.map(|f| f.title.as_str()).filter(|t| !t.is_empty()).unwrap_or(&kind_title);
-    let title = match part.group.as_deref() {
-        Some(g) if !g.is_empty() => format!("{base} {g}"),
-        _ => base.to_string(),
-    };
+    let langs = &prj.languages;
+    let title_in = |lang: &str| title_in(prj, form, &kind, part.group.as_deref(), lang);
+    // Graphical and drawn forms have room for one line of title and place the header texts themselves.
+    let stacks = !graphic && layout.is_none();
+    let title = if stacks { langs.compose(&crate::model::PropLanguages::Source, &title_in) } else { langs.one_line(&title_in) };
+    let header = |c: usize| if stacks { langs.compose(&crate::model::PropLanguages::Source, &|_| table.header_text(c).to_string()) } else { table.header_text(c).to_string() };
+    show_texts(prj, &table, (&shown, &cols), &mut out_rows);
     let lineup = if kind == ReportId::from(ReportKind::TerminalLineup) { lineup_boxes(&table, &shown) } else { Vec::new() };
     let table_form = form.filter(|_| !graphic && layout.is_none());
     let totals = match table_form {
@@ -356,7 +394,7 @@ pub fn page_table(prj: &Project, an: &Analysis, page_i: usize) -> Option<PageTab
     Some(PageTable {
         title,
         // A column the graphic leaves out has no header either.
-        headers: cols.iter().enumerate().map(|(i, &c)| if blank.contains(&i) { String::new() } else { table.header_text(c).to_string() }).collect(),
+        headers: cols.iter().enumerate().map(|(i, &c)| if blank.contains(&i) { String::new() } else { header(c) }).collect(),
         widths: cols.iter().map(|&c| width(c)).collect(),
         rows: out_rows,
         targets: shown.iter().map(|&i| table.targets[i]).collect(),
@@ -1201,14 +1239,21 @@ pub fn rename_block_at(prj: &mut Project, block: usize, new: &str) -> bool {
 pub fn generate_all_with(prj: &mut Project, reports: Vec<crate::ext::Report>) -> Result<usize, String> {
     let mut an = Analysis::build(prj);
     an.set_reports(reports);
-    tables_first(prj, &an, |b| !b.frozen);
+    generate_all_from(prj, &an)
+}
+
+/// Generates all report blocks but the frozen ones from `an`, the analysis of `prj` with its reports.
+pub fn generate_all_from(prj: &mut Project, an: &Analysis) -> Result<usize, String> {
+    let routed = an.routes_pending.then(|| complete(prj, an));
+    let an = routed.as_ref().unwrap_or(an);
+    tables_first(prj, an, |b| !b.frozen);
     let live: Vec<usize> = (0..prj.report_blocks.len()).filter(|&i| !prj.report_blocks[i].frozen).collect();
     let before = report_pages_now(prj);
     let mut n = 0;
     for &i in &live {
-        n += generate_pages(prj, &an, i)?;
+        n += generate_pages(prj, an, i)?;
     }
-    keep_results(prj, &an, &live, &before);
+    keep_results(prj, an, &live, &before);
     Ok(n)
 }
 

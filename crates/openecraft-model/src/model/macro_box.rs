@@ -1,5 +1,6 @@
 //! Data of `crate::macro_boxes` that the project file holds (see `docs/architecture.md`).
 
+use super::macro_class::Children;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -23,6 +24,10 @@ pub struct MacroBox {
     /// Ids of the items the macro placed (items deleted since are left out).
     #[serde(skip_serializing_if = "crate::model::stored_default")]
     pub items: Vec<u64>,
+    /// Of a macro with parameters: the symbols and texts of the page by the key of the child of its drawing each is
+    /// (one deleted since names an item that is gone).
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub children: Children,
     /// Fingerprint of the macro content when it was placed or updated.
     #[serde(skip_serializing_if = "crate::model::stored_default")]
     pub source: u64,

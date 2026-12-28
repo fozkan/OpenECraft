@@ -223,3 +223,29 @@ fn power_loss_from_the_mounting_data_or_the_tech_data() {
     assert_eq!(p.power_loss(), Some(13.0));
     assert_eq!(Part::default().power_loss(), None);
 }
+
+#[test]
+fn mounting_points_round_trip_through_text_json_and_csv() {
+    let text = "handle rail foot 10/95/-2; receiver front 0/0/60 45 x 90";
+    let mut m = MountingData::default();
+    assert!(m.set("Mounting points", "Handle rail foot 10/95/-2 ; receiver front 0/0/60 45x90 mm;"));
+    assert_eq!(m.get("mounting points").as_deref(), Some(text));
+    assert_eq!((m.points[0].role, m.points[0].name.as_str(), m.points[1].size), (PointRole::Handle, "rail foot", Some([45.0, 90.0])));
+    for bad in ["hole a 0/0", "handle 0/0", "handle a", "handle a 0/0/0/0", "handle a:b 0/0", "receiver a 0/0 0 x 9", "receiver a 0/0 9", "handle a 0/0; receiver a 1/1", "handle a nan/0"] {
+        assert!(!m.set("Mounting points", bad), "{bad}");
+    }
+    assert_eq!(m.points.len(), 2, "a bad list leaves the points");
+    let p = Part { number: "P.1".into(), mounting_data: m.clone(), native_macro: Some(serde_json::json!({ "name": "M" }).into()), ..Default::default() };
+    let csv = crate::csv::to_csv(std::slice::from_ref(&p));
+    assert_eq!(crate::csv::from_csv(&csv).unwrap()[0].mounting_data.points, m.points);
+    let json = serde_json::to_string(&p).unwrap();
+    assert_eq!(serde_json::from_str::<Part>(&json).unwrap(), p);
+    // A variant has the points and the macro of its base.
+    let variant = Part { number: "P.2".into(), variant_of: "P.1".into(), ..Default::default() };
+    let whole = crate::variant::resolve(&variant, &|n| (n == "P.1").then_some(&p));
+    assert_eq!((&whole.mounting_data.points, &whole.native_macro), (&m.points, &p.native_macro));
+    // Data without them is written as before.
+    let old = serde_json::to_string(&Part { number: "P.3".into(), ..Default::default() }).unwrap();
+    assert!(!old.contains("points") && !old.contains("native_macro"));
+    assert!(m.set("Mounting points", "") && m.points.is_empty());
+}

@@ -140,6 +140,7 @@ Connector	Conector
 Contact image	Espelho de contatos
 Contact voltage UB (V)	Tensão de contato UB (V)
 Contactor	Contator
+Contacts	Contatos
 Contacts bounce when they close	Os contatos repicam ao fechar
 Content	Conteúdo
 Control	Comando
@@ -176,6 +177,7 @@ Date	Data
 Daylight factor	Fator de luz do dia
 Default	Padrão
 Default value	Valor padrão
+Definition	Definição
 Degree of protection	Grau de proteção
 Delete	Excluir
 Density	Densidade
@@ -221,6 +223,7 @@ Drive	Acionamento
 Drives	Acionamentos
 EMC clearance	Distância EMC
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN, TIA Portal e outros nomes são marcas de seus proprietários. O OpenECraft é um projeto independente.
+ERP number	Número ERP
 Earth electrode resistance RA (Ω)	Resistência do eletrodo de aterramento RA (Ω)
 Edit	Editar
 Editor	Editor
@@ -408,6 +411,7 @@ Machine	Máquina
 Macro	Macro
 Macro name	Nome da macro
 Macro of the library (default: its only macro)	Macro da biblioteca (padrão: sua única macro)
+Macros	Macros
 Main	Principal
 Main earthing busbar (device) it is connected to; empty: none	Barramento de equipotencialização principal (dispositivo) ao qual está ligado; vazio: nenhum
 Main earthing terminal	Barramento de aterramento principal
@@ -537,6 +541,7 @@ Not a valid rule set file: {}	Não é um arquivo de conjunto de regras válido: 
 Not applicable	Não aplicável
 Not in the schematic	Não está no esquema elétrico
 Not passed	Reprovado
+Not placed	Não posicionado
 Not rated	Não avaliado
 Not signed	Não assinado
 Not tested	Não verificado
@@ -574,6 +579,7 @@ Overview	Visão geral
 Own item of the visual inspection	Item próprio da inspeção visual
 PCT loop	Malha de instrumentação
 PCT loop overview	Visão geral das malhas de instrumentação
+PDM number	Número PDM
 PELV	PELV
 PL	PL
 PLC	CLP
@@ -903,6 +909,7 @@ The part number must not be empty	O número da peça não pode ficar vazio
 The plugin Project management is switched off	O plug-in Gerenciamento de projetos está desativado
 The plugin Sheets is switched off	O plugin Folhas está desativado
 The plugin of the lighting calculation is switched off	O plug-in do cálculo de iluminação está desativado
+The price refers to this many units	O preço se refere a esta quantidade de unidades
 The project changed: the simulation starts at rest again	O projeto foi alterado: a simulação recomeça em repouso
 The project has no circuits fed from the mains	O projeto não tem circuitos alimentados pela rede
 The project has no collected file {}	O projeto não tem nenhum arquivo coletado {}
@@ -1071,4 +1078,5 @@ yes	sim
 {}, together with the wire to {}	{}, junto com o fio para {}
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} não fica no piso, escolha uma peça apoiada no piso
+{}: {} is too large	{}: {} é grande demais
 ➕ Add accessory	➕ Adicionar acessório

@@ -69,14 +69,14 @@ pub enum PropVAlign {
 /// Which languages of the project a placed text shows.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum PropLanguages {
-    /// The project's source language.
+    /// As the project says: its display languages, without any its source language.
     #[default]
     Source,
-    /// The source language and every further language, one below the other.
+    /// The display languages, without any the source language and every further language, one below the other.
     Stacked,
     /// The same, one beside the other.
     SideBySide,
-    /// One language of the project (code).
+    /// One language of the project: its code, or a variable language (`crate::translation::DIALOG`, `DISPLAY`).
     One(String),
     /// The value as stored, no translation and no property name.
     Neutral,

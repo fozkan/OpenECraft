@@ -400,10 +400,11 @@ pub fn placeholder(prj: &Project, page_i: usize, name: &str) -> Option<String> {
     let info = &prj.info;
     let page = &prj.pages[page_i];
     let rev = crate::revision::last_released(prj);
+    let langs = &prj.languages;
     let v = match name {
         "project" => info.name.clone(),
-        "project.description" => info.description.clone(),
-        "project.description.line" => info.description.lines().collect::<Vec<_>>().join(" "),
+        "project.description" => langs.shown(&info.description),
+        "project.description.line" => langs.one_line(&|l| langs.translate(&info.description, l).lines().collect::<Vec<_>>().join(" ")),
         "company" => info.company.clone(),
         "creator" => info.creator.clone(),
         "date" => info.date.clone(),
@@ -411,7 +412,7 @@ pub fn placeholder(prj: &Project, page_i: usize, name: &str) -> Option<String> {
         "software" => "OpenECraft".into(),
         "page" => crate::structure::page_full_name(page),
         "page.name" => page.name.clone(),
-        "page.description" => page.description.clone(),
+        "page.description" => langs.shown(&page.description),
         "page.structure" => crate::structure::page_structure(page),
         "page.function" => page.function.clone(),
         "page.location" => page.location.clone(),
@@ -447,7 +448,7 @@ pub fn placeholder(prj: &Project, page_i: usize, name: &str) -> Option<String> {
         "rev.name" => rev.map(|r| r.name.clone()).unwrap_or_default(),
         "rev.date" => rev.map(|r| r.date.clone()).unwrap_or_default(),
         "rev.author" => rev.map(|r| r.author.clone()).unwrap_or_default(),
-        "rev.description" => rev.map(|r| r.description.clone()).unwrap_or_default(),
+        "rev.description" => rev.map(|r| langs.shown(&r.description)).unwrap_or_default(),
         "rev.status" => revision_status(prj),
         "rev.approved_by" | "rev.approved_date" => revision_placeholder(prj, &format!("1.{}", &name[4..]))?,
         _ => match name.strip_prefix("prop:") {
@@ -476,7 +477,7 @@ fn revision_placeholder(prj: &Project, name: &str) -> Option<String> {
         "name" => v(|r| &r.name),
         "date" => v(|r| &r.date),
         "author" => v(|r| &r.author),
-        "description" => v(|r| &r.description),
+        "description" => prj.languages.shown(&v(|r| &r.description)),
         "approved_by" => i.map(|i| approvals(prj, i).0).unwrap_or_default(),
         "approved_date" => i.map(|i| approvals(prj, i).1).unwrap_or_default(),
         _ => return None,
@@ -548,9 +549,13 @@ fn prop_placeholder(prj: &Project, page: &crate::model::Page, key: &str) -> Stri
     // A free project property of that name wins over a short name of the registry.
     let by_short = |class| if prj.info.properties.contains_key(key) { None } else { Schema::of(prj).by_short_name(class, key).ok().flatten() };
     let def = properties::valid_key(prj, key).or_else(|| by_short(ObjectClass::Project)).or_else(|| by_short(ObjectClass::Page));
+    let shown = |d: &properties::PropDef, object: &Object| {
+        let value = properties::display(prj, object, &d.key);
+        if d.is_project_text() { prj.languages.shown(&value) } else { value }
+    };
     match def {
-        Some(d) if applies(d, ObjectClass::Project) => properties::display(prj, &Object::Project, &d.key),
-        Some(d) if applies(d, ObjectClass::Page) => properties::display(prj, &Object::Page(page.id), &d.key),
+        Some(d) if applies(d, ObjectClass::Project) => shown(d, &Object::Project),
+        Some(d) if applies(d, ObjectClass::Page) => shown(d, &Object::Page(page.id)),
         _ => prj.info.properties.get(key).cloned().unwrap_or_default(),
     }
 }
@@ -613,7 +618,44 @@ pub fn draw(d: &mut dyn Draw, form: &Form, prj: &Project, page_i: usize) {
 /// Draws a title block with its top left corner at `o`, scaled by `k`.
 pub fn draw_at(d: &mut dyn Draw, form: &Form, prj: &Project, page_i: usize, o: P, k: f32) {
     let page_type = Some(page_type(prj.pages[page_i].kind));
-    draw_items(d, &form.items, o, k, &Context { logo: prj.info.logo.as_ref(), page_type, value: &|text| fill(text, prj, page_i) });
+    let value = |text: &str| fill(text, prj, page_i);
+    let items = in_languages(&form.items, prj, &value);
+    draw_items(d, &items, o, k, &Context { logo: prj.info.logo.as_ref(), page_type, value: &|text| prj.languages.first(&|_| value(text)) });
+}
+
+/// The texts of a form a field of the project fills (`value`) in the display languages. They keep to the place of the one
+/// line there was: smaller and one below the other around it, or on one line, which shrinks to the width of its field.
+fn in_languages<'a>(items: &'a [FormItem], prj: &Project, value: &dyn Fn(&str) -> String) -> Cow<'a, [FormItem]> {
+    let langs = &prj.languages;
+    if langs.display.len() < 2 {
+        return Cow::Borrowed(items);
+    }
+    let mut out = items.to_vec();
+    for item in &mut out {
+        let FormItem::Text { pos, text, size, angle, .. } = item else { continue };
+        if !text.contains('{') {
+            continue;
+        }
+        let versions = langs.versions(&crate::model::PropLanguages::Source, &|_| value(text));
+        if versions.len() < 2 {
+            continue;
+        }
+        let shown = if langs.separator.is_empty() {
+            let count = |t: &str| t.lines().count().max(1) as f32;
+            let small = (*size * 1.25 / versions.len() as f32).max(1.0).min(*size);
+            let shown = versions.join("\n");
+            // The middle of the lines stays where it was.
+            let down = ((count(&versions[0]) - 1.0) * *size - (count(&shown) - 1.0) * small) * 0.7;
+            let (sin, cos) = angle.to_radians().sin_cos();
+            *pos = *pos + p(down * sin, down * cos);
+            *size = small;
+            shown
+        } else {
+            langs.one_line(&|_| value(text))
+        };
+        *text = shown.replace('{', "{{").replace('}', "}}");
+    }
+    Cow::Owned(out)
 }
 
 /// What the elements of a form are drawn with.
@@ -777,11 +819,12 @@ pub fn fill_row(text: &str, keys: &[String], headers: &[String], row: &[String])
 pub fn draw_layout(d: &mut dyn Draw, layout: &FormLayout, t: &crate::model::report_blocks::PageTable, prj: &Project, page_i: usize, o: P) {
     let page_value = |text: &str| fill(&text.replace("{report}", &t.title.replace('{', "{{").replace('}', "}}")), prj, page_i);
     let (logo, page_type) = (prj.info.logo.as_ref(), Some(page_type(prj.pages[page_i].kind)));
-    draw_items(d, &layout.header, o, 1.0, &Context { logo, page_type, value: &page_value });
+    let first = |text: &str| prj.languages.first(&|_| page_value(text));
+    draw_items(d, &in_languages(&layout.header, prj, &page_value), o, 1.0, &Context { logo, page_type, value: &first });
     let bounds = items_bounds(&layout.row);
     for (ri, row) in t.rows.iter().enumerate() {
         let at = o + layout.first_row + layout.step * ri as f32;
-        draw_items(d, &layout.row, at, 1.0, &Context { logo, page_type, value: &|text| page_value(&fill_row(text, &t.keys, &t.headers, row)) });
+        draw_items(d, &layout.row, at, 1.0, &Context { logo, page_type, value: &|text| prj.languages.one_line(&|_| page_value(&fill_row(text, &t.keys, &t.headers, row))) });
         if let (Some(Some((page, _))), Some((a, b))) = (t.targets.get(ri), bounds) {
             d.link(at + a, at + b, *page);
         }

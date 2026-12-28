@@ -6,7 +6,7 @@
 //! sides since (conflicts). Imports never change the project directly: they give a
 //! list of [`Change`]s that is reviewed and then applied.
 
-use crate::model::{natural_cmp, PartRef, Project};
+use crate::model::{natural_cmp, Project};
 use crate::analysis::Analysis;
 use crate::issue::{Issue, Severity};
 use crate::wiring::{self, Mark};
@@ -387,7 +387,7 @@ pub fn part_mut<'a>(prj: &'a mut Project, number: &str) -> Option<&'a mut crate:
         let p = crate::parts::catalog().iter().find(|p| p.number == number)?.clone();
         prj.parts.push(p);
     }
-    prj.parts.iter_mut().find(|p| p.number == number)
+    crate::parts::part_to_edit(prj, number)
 }
 
 fn wire_key(w: &crate::panel::RoutedWire) -> String {
@@ -412,7 +412,7 @@ pub fn current(prj: &Project, an: &Analysis, target: Target, key: &str, field: F
     let link = || prj.integration.items.get(key).cloned().unwrap_or_default();
     Some(match target {
         Target::Part => {
-            let part = crate::parts::find_part(prj, None, key)?;
+            let part = crate::parts::shown_part(prj, key)?;
             match field {
                 Field::ErpNumber => link().erp_number,
                 Field::ItemId => link().item_id,
@@ -424,7 +424,9 @@ pub fn current(prj: &Project, an: &Analysis, target: Target, key: &str, field: F
                 Field::Ordered => opt_number(link().ordered),
                 Field::Delivery => link().delivery,
                 Field::Description => part.description.clone(),
-                Field::Price => fmt_number(part.price),
+                Field::Price if crate::parts::price_missing(prj, &part) => String::new(),
+                // Of a single unit, as the files have it.
+                Field::Price => fmt_number(part.total_price(1.0)),
                 Field::Currency => part.currency.clone(),
                 Field::OrderNumber => part.order_number.clone(),
                 Field::Supplier => part.supplier.clone(),
@@ -434,7 +436,7 @@ pub fn current(prj: &Project, an: &Analysis, target: Target, key: &str, field: F
         Target::Device => {
             let d = prj.devices.get(key)?;
             match field {
-                Field::PartNumber => d.parts.first().map(|r| r.number.clone()).unwrap_or_default(),
+                Field::PartNumber => d.first_part().map(|r| r.number.clone()).unwrap_or_default(),
                 Field::Description => d.description.clone(),
                 _ => return None,
             }
@@ -746,7 +748,8 @@ pub fn import(prj: &Project, an: &Analysis, c: &Connector, text: &str, mapping: 
     Ok(out)
 }
 
-fn set(prj: &mut Project, an: &Analysis, ch: &Change) -> bool {
+/// `priced`: the currency the changes name for the part and whether they change its price too.
+fn set(prj: &mut Project, an: &Analysis, ch: &Change, priced: (Option<&str>, bool)) -> bool {
     let num = || number(&ch.new);
     match ch.target {
         Target::Part => {
@@ -766,10 +769,26 @@ fn set(prj: &mut Project, an: &Analysis, ch: &Change) -> bool {
                 }
                 return true;
             }
+            let (lang, currency) = (prj.languages.source.clone(), crate::parts::currency(prj));
             let Some(p) = part_mut(prj, &ch.key) else { return false };
             match ch.field {
-                Field::Description => p.description = ch.new.clone(),
-                Field::Price => p.price = num().unwrap_or(p.price),
+                // What the export wrote: the text of the project's language, the price in its currency (roadmap 4.4).
+                Field::Description => p.set_description_in(&lang, &ch.new),
+                Field::Price if !currency.is_empty() => {
+                    let Some(price) = num() else { return false };
+                    p.set_single_price_in(priced.0.unwrap_or(&currency), price);
+                }
+                // The price goes to the list of the currency it came with; alone, the currency restates the price shown.
+                Field::Currency if !currency.is_empty() => {
+                    if let Some(shown) = p.price_in(&currency).filter(|_| !priced.1) {
+                        p.set_price_in(&ch.new, shown.price);
+                        p.set_price_unit_in(&ch.new, shown.price_unit);
+                    }
+                }
+                Field::Price => {
+                    let Some(price) = num() else { return false };
+                    p.set_single_price_in(&p.currency.clone(), price);
+                }
                 Field::Currency => p.currency = ch.new.clone(),
                 Field::OrderNumber => p.order_number = ch.new.clone(),
                 Field::Supplier => p.supplier = ch.new.clone(),
@@ -780,10 +799,7 @@ fn set(prj: &mut Project, an: &Analysis, ch: &Change) -> bool {
         Target::Device => {
             let Some(d) = prj.devices.get_mut(&ch.key) else { return false };
             match ch.field {
-                Field::PartNumber => match d.parts.first_mut() {
-                    Some(r) => r.number = ch.new.clone(),
-                    None => d.parts.push(PartRef { number: ch.new.clone(), count: 1, total:false, ..Default::default() }),
-                },
+                Field::PartNumber => d.set_first_part(&ch.new),
                 Field::Description => d.description = ch.new.clone(),
                 _ => return false,
             }
@@ -932,7 +948,9 @@ pub fn apply(prj: &mut Project, an: &Analysis, c: &Connector, changes: &[Change]
             conflicts += 1;
             continue;
         }
-        if set(prj, an, ch) {
+        let of_part = |f: Field| changes.iter().find(|c| ch.target == Target::Part && c.target == ch.target && c.key == ch.key && c.field == f && (overwrite || !c.conflict));
+        let priced = (of_part(Field::Currency).map(|c| c.new.as_str()), of_part(Field::Price).is_some());
+        if set(prj, an, ch, priced) {
             n += 1;
             if ch.target == Target::Document {
                 if let Ok(Some(i)) = crate::structure::find_page(prj, &ch.key) {

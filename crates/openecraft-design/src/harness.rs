@@ -9,8 +9,10 @@ use crate::model::{natural_cmp, Project};
 use crate::netlist::{pin_designation, PinRef};
 use crate::netlist::ConnectionKey;
 use std::collections::{BTreeSet, HashMap, HashSet};
+use std::sync::Arc;
 pub use crate::model::harness::{sort_ends, End, ExtraPart, Fixing, FixingKind, Harness, PartKind, Protection, ProtectionKind};
 
+pub mod queries;
 pub mod topology;
 
 /// KBL connector usages ([`End::usage`]).
@@ -191,6 +193,10 @@ pub trait Wired {
     fn wiring(&self) -> &[crate::panel::RoutedWire];
     /// The 3D routing of the cables.
     fn routing(&self) -> &crate::routing3d::Routing;
+    /// The wires of the harness `h` of `prj`: [`wires`], kept while nothing they read changes ([`queries`]).
+    fn harness_wires(&self, prj: &Project, h: &Harness) -> Arc<Vec<HarnessWire>>;
+    /// The topology of the harness `h` of `prj` with these wires: [`topology::build`], kept likewise.
+    fn harness_topology(&self, prj: &Project, h: &Harness) -> Arc<topology::Topology>;
 }
 
 /// Assigned connections that do not exist in the schematic (any more): (harness, ends). The
@@ -278,22 +284,28 @@ pub fn joined(e: &(String, String)) -> String {
 
 /// Wires of a harness, in wire number order.
 pub fn wires(prj: &Project, an: &dyn Wired, tag: &str) -> Vec<HarnessWire> {
-    let default = prj.harnesses.iter().find(|h| h.tag == tag).map(|h| h.length * 1000.0).unwrap_or(0.0);
-    let mut v: Vec<HarnessWire> = an
-        .connections()
-        .iter()
-        .filter(|c| c.harness == tag)
+    let routed = |a: &str, b: &str| an.wiring().iter().find(|w| (w.from == a && w.to == b) || (w.from == b && w.to == a)).map(|w| w.length);
+    let wires = listed(prj, an.connections().iter().filter(|c| c.harness == tag), &routed);
+    match prj.harnesses.iter().find(|h| h.tag == tag) {
+        Some(h) => measured(h, wires),
+        None => wires,
+    }
+}
+
+/// The wires of the connections `conns` in wire number order, those the panel layout routes with their length
+/// (`routed`: of the wire between two connection points), the others without one.
+fn listed<'a>(prj: &Project, conns: impl Iterator<Item = &'a crate::netlist::Connection>, routed: &dyn Fn(&str, &str) -> Option<f32>) -> Vec<HarnessWire> {
+    let mut v: Vec<HarnessWire> = conns
         .map(|c| {
             let (from, to) = (end(prj, c.a), end(prj, c.b));
-            let (fa, fb) = (pin_designation(prj, c.a), pin_designation(prj, c.b));
-            let routed = an.wiring().iter().find(|w| (w.from == fa && w.to == fb) || (w.from == fb && w.to == fa)).map(|w| w.length);
+            let routed = routed(&pin_designation(prj, c.a), &pin_designation(prj, c.b));
             HarnessWire {
                 number: c.number.clone(),
                 from,
                 to,
                 color: c.color.clone(),
                 cross_section: c.cross_section.clone(),
-                length: routed.unwrap_or(default),
+                length: routed.unwrap_or(0.0),
                 routed: routed.is_some(),
                 target: Some((c.a.page, prj.pages[c.a.page].symbols[c.a.sym].id)),
                 net: c.net.clone(),
@@ -304,9 +316,15 @@ pub fn wires(prj: &Project, an: &dyn Wired, tag: &str) -> Vec<HarnessWire> {
         })
         .collect();
     v.sort_by(|a, b| natural_cmp(&a.number, &b.number).then(natural_cmp(&joined(&a.from), &joined(&b.from))));
-    // Wires outside the panel layout: along the stored topology, if it routes them.
-    if let Some(h) = prj.harnesses.iter().find(|h| h.tag == tag && !h.nodes.is_empty()) {
-        let t = topology::build(prj, an, h, &v);
+    v
+}
+
+/// The wires of the harness `h` with the lengths of those outside the panel layout: along the stored topology, if it
+/// routes them, otherwise the length of the harness.
+fn measured(h: &Harness, mut v: Vec<HarnessWire>) -> Vec<HarnessWire> {
+    v.iter_mut().filter(|w| !w.routed).for_each(|w| w.length = h.length * 1000.0);
+    if !h.nodes.is_empty() {
+        let t = topology::stored(h, &v);
         for (i, w) in v.iter_mut().enumerate().filter(|(_, w)| !w.routed) {
             if let Some(l) = t.wire_length(i).filter(|l| *l > 0.0) {
                 w.length = l;

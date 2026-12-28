@@ -107,7 +107,7 @@ pub(super) fn panel_legend(prj: &Project, idx: &Index) -> Table {
         for (n, it) in devices.into_iter().chain(profiles).enumerate() {
             let part = find(&it.part);
             let part = part.as_deref();
-            let part_text = || part.map(|p| p.description.clone()).filter(|d| !d.is_empty());
+            let part_text = || part.map(|p| p.description_in(&prj.languages.source).to_string()).filter(|d| !d.is_empty());
             let (description, target, size, length) = if it.kind == ItemKind::Device {
                 let data = prj.devices.get(&it.tag);
                 let description = data.map(|d| d.description.clone()).filter(|d| !d.is_empty()).or_else(part_text).unwrap_or_default();

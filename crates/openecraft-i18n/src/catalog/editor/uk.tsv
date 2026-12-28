@@ -1615,7 +1615,6 @@ Macro boxes	Рамки макросів
 Macro boxes ({})	Рамки макросів ({})
 Macro saved to the library	Макрос збережено в бібліотеці
 Macro {} saved	Макрос {} збережено
-Macros	Макроси
 Macros ({})	Макроси ({})
 Macro…	Макрос…
 Main earthing busbar	Головна заземлювальна шина
@@ -1882,7 +1881,6 @@ No parts: assign the housings in the properties of a pin (parts with the functio
 No pin layout in the technical data of the part: the pins are shown in a row (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).	У технічних даних виробу немає розташування контактів: контакти показано в ряд (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).
 No placement to replace is checked	Не позначено жодного розміщення для заміни
 No plugin adds a pane.	Жоден плагін не додає панель.
-No plugs: place plug pins (symbol group Plugs) in a schematic first.	Немає штекерів: спочатку розмістіть штирі штекерів (група символів «Штекери») на схемі.
 No problems found	Проблем не знайдено
 No program: the outputs are what is set by hand.	Програми немає: виходи набувають значень, заданих вручну.
 No projects. Add a folder with project files.	Немає проєктів. Додайте папку з файлами проєктів.
@@ -1930,7 +1928,6 @@ Not known until the project is checked again	Невідомо, доки проє
 Not led through its control points: see the messages	Не проходить через свої опорні точки: див. повідомлення
 Not on a wire	Не на проводі
 Not paired, the matching key is not unique ({})	Не зіставлено, ключ не унікальний ({})
-Not placed	Не розміщено
 Not saved yet	Ще не збережено
 Not saved, locked or changed by another user	Не збережено, заблоковано або змінено іншим користувачем
 Not set	Не задано
@@ -2161,6 +2158,7 @@ Part of the device by position	Виріб пристрою за позицією
 Part of the page designation only (=A1+CAB1&EFS/3): devices do not inherit it. Switching it off removes its codes	Лише частина позначення сторінки (=A1+CAB1&EFS/3): пристрої його не успадковують. Вимкнення видаляє його коди
 Part of the profile: generic types or parts from the parts store	Вироби профілю: загальні типи або вироби з довідника виробів
 Part of this function	Виріб цієї функції
+Part prices	Ціни виробів
 Part selection from the parts database	Вибір виробу з бази даних виробів
 Part selection – {}	Вибір виробу – {}
 Part selection…	Вибір виробу…

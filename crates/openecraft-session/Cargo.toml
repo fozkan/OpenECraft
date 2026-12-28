@@ -6,6 +6,7 @@ description = "The open project of an OpenECraft application: undo history, anal
 license = "MIT OR Apache-2.0"
 
 [dependencies]
+log = { workspace = true }
 openecraft-core = { path = "../openecraft-core" }
 openecraft-api = { path = "../openecraft-api" }
 openecraft-jobs = { path = "../openecraft-jobs" }

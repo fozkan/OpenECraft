@@ -478,6 +478,7 @@ pub fn assign_part(session: &mut Session, db: &openecraft_core::parts::PartsDb, 
     }
     edit_copy(session, "assign_part", |prj| {
         let had: Vec<u64> = prj.devices.get(tag).map(|d| d.parts.iter().map(|r| r.id).collect()).unwrap_or_default();
+        let number = &openecraft_core::variant_rules::by_rule(prj, Some(db), tag, number)?;
         parts::assign_part(prj, db, tag, number, 1)?;
         // Lists first: an accessory chosen that came with one is there already.
         let (lists, single): (Vec<&String>, Vec<&String>) = accessories.iter().partition(|a| parts::find_part(prj, Some(db), a).is_some_and(|p| p.is_accessory_list()));
@@ -773,6 +774,7 @@ pub fn page_step(session: &mut Session, page: PageAt, step: PageStep) -> Result<
 /// `closed`: no project is open.
 pub fn parts_pane(session: &mut Session, copy: &mut ViewCopy, parts_ui: &mut PartsUi, db: &mut PartsDb, closed: bool, ui: &mut egui::Ui) -> (Vec<PartsAction>, Option<String>) {
     parts_ui.no_project = closed;
+    parts_ui.marks = crate::parts_ui::part_marks(&session.analysis.issues);
     // Built only for a search, so that an edit does not read the part files.
     // Kept per state, built again when the pane edited the text of a part between commits.
     let narrowing = if parts_ui.filters_project_text() { session.parts_narrowing() } else { None };
@@ -815,6 +817,9 @@ pub struct ReportsOut {
     /// File name and content.
     pub csv: Option<(String, String)>,
     pub xlsx: Option<(String, Vec<u8>)>,
+    /// The file that waits for the table of its report: the report, the working section and whether it is an Excel file
+    /// ([`export_report`]).
+    pub later: Option<(ReportId, String, bool)>,
     /// Why a file could not be made.
     pub failure: Option<String>,
 }
@@ -826,6 +831,35 @@ pub fn report_to_export(session: &mut Session, plugins: &openecraft_api::Plugins
     // A section deleted meanwhile is shown as the entire project.
     let Ok(section) = openecraft_core::working_sections::find(prj, section) else { return Ok(an.report(prj, kind)) };
     openecraft_core::working_sections::limited_report(prj, an, &plugins.reports_of(prj), kind, section).map(|t| Some(std::sync::Arc::new(t)))
+}
+
+/// The reports whose tables a file of `kind` limited to `section` is made from ([`report_to_export`] limits a table itself).
+pub fn tables_to_export(kind: ReportId, section: &str) -> Vec<ReportId> {
+    if section.is_empty() { vec![kind] } else { Vec::new() }
+}
+
+/// Makes the file of report `kind`, limited to `section`, once its table is there; until then the window waits
+/// ([`ReportsOut::later`]).
+pub fn export_report(session: &mut Session, plugins: &openecraft_api::Plugins, kind: ReportId, section: &str, excel: bool, out: &mut ReportsOut) {
+    if !session.reports_ready(&tables_to_export(kind, section)) {
+        out.later = Some((kind, section.to_string(), excel));
+        return;
+    }
+    let table = match report_to_export(session, plugins, kind, section) {
+        Ok(Some(t)) => t,
+        Ok(None) => return,
+        Err(e) => {
+            out.failure = Some(e);
+            return;
+        }
+    };
+    let title = report_title(session, plugins, kind);
+    let name = title.replace(' ', "_").to_lowercase();
+    if excel {
+        out.xlsx = Some((format!("{name}.xlsx"), openecraft_core::xlsx::write(&[(title, table.sheet_rows())])));
+    } else {
+        out.csv = Some((format!("{name}.csv"), table.to_csv_bom()));
+    }
 }
 
 /// The Reports pane: the reports of the registry on the left, the table on the right. `section`: the working section
@@ -925,22 +959,10 @@ pub fn reports_pane(session: &mut Session, plugins: &openecraft_api::Plugins, fi
         });
     });
     if let Some(kind) = export_xlsx {
-        match report_to_export(session, plugins, kind, section) {
-            Ok(Some(t)) => {
-                let title = report_title(session, plugins, kind);
-                let bytes = openecraft_core::xlsx::write(&[(title.clone(), t.sheet_rows())]);
-                out.xlsx = Some((format!("{}.xlsx", title.replace(' ', "_").to_lowercase()), bytes));
-            }
-            Ok(None) => {}
-            Err(e) => out.failure = Some(e),
-        }
+        export_report(session, plugins, kind, section, true, &mut out);
     }
     if let Some(kind) = export {
-        match report_to_export(session, plugins, kind, section) {
-            Ok(Some(t)) => out.csv = Some((format!("{}.csv", report_title(session, plugins, kind).replace(' ', "_").to_lowercase()), t.to_csv_bom())),
-            Ok(None) => {}
-            Err(e) => out.failure = Some(e),
-        }
+        export_report(session, plugins, kind, section, false, &mut out);
     }
     out
 }

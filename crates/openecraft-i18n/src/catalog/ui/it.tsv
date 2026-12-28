@@ -13,8 +13,10 @@ Accessory list: {}	Elenco accessori: {}
 Accessory lists	Elenchi accessori
 Accessory, mounted: {}	Accessorio, montato: {}
 Add connection point	Aggiungi punto di connessione
+Add currency	Aggiungi valuta
 Add cutout	Aggiungi apertura
 Add function	Aggiungi funzione
+Add language	Aggiungi lingua
 Add marked parts to the parts database ({})	Aggiungi gli articoli contrassegnati al database articoli ({})
 Add restricted area	Aggiungi area interdetta
 Add to the parts database	Aggiungi al database articoli
@@ -64,6 +66,7 @@ Floor mounting	Montaggio a pavimento
 Front cutout	Foratura frontale
 Front cutouts	Forature frontali
 Functions the part provides. Used for device selection, the contact image (reserve contacts), the project check and to assign connection designations. Designations are listed in symbol connection order, separated by blanks.	Funzioni fornite dall'articolo. Utilizzate per la selezione dei dispositivi, l'immagine contatti (contatti di riserva), la verifica del progetto e l'assegnazione delle designazioni delle connessioni. Le designazioni sono elencate nell'ordine delle connessioni del simbolo, separate da spazi.
+Further prices	Altri prezzi
 Generate from function template	Genera dal modello di funzione
 Group by	Raggruppa per
 Hides this form and takes a screenshot of the window as it is now	Nasconde questo modulo e fa uno screenshot della finestra com'è ora
@@ -108,6 +111,7 @@ Open in the browser	Apri nel browser
 OpenECraft uses no tracking and no analytics. Your projects stay where you save them; nothing is sent to the makers of OpenECraft.	OpenECraft non utilizza né tracciamento né analisi. I Suoi progetti restano dove Lei li salva; nulla viene inviato agli autori di OpenECraft.
 Opens your browser and copies the report for you to paste into the GitHub issue form.	Apre il browser e copia la segnalazione da incollare nel modulo delle issue di GitHub.
 Opens your browser with the report filled in and copies it. Review and submit it on GitHub.	Apre il browser con la segnalazione compilata e la copia. Controllala e inviala su GitHub.
+Other languages	Altre lingue
 Outside the face	Al di fuori della faccia
 Pan and zoom together	Spostare e zoomare insieme
 Pan only	Solo spostare
@@ -122,6 +126,8 @@ Remember sign-in	Ricorda l'accesso
 Remove all	Rimuovi tutto
 Remove picture	Rimuovi immagine
 Remove screenshot	Rimuovi lo screenshot
+Remove the price	Rimuovi il prezzo
+Remove the texts of this language	Rimuovi i testi di questa lingua
 Removing the file…	Rimozione del file…
 Replaces the connection points by the IEC convention: odd designations at the top, even ones at the bottom	Sostituisce i punti di connessione secondo la convenzione IEC: designazioni dispari in alto, pari in basso
 Report copied. Keep it to submit on GitHub when you are online.	Segnalazione copiata. Conservala per inviarla su GitHub quando sei online.
@@ -166,7 +172,6 @@ The one exception is the preset parts server: the public parts server of the Ope
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	La gestione articoli non imposta cookie. Conserva l'indirizzo del server e le Sue impostazioni nella memoria del Suo browser; la cancellazione dei dati del sito nel browser li rimuove. Il token di accesso e la Sua password non vengono memorizzati.
 The parts manager uses no tracking and no analytics; nothing is sent to the makers of OpenECraft.	La gestione articoli non utilizza né tracciamento né analisi; nulla viene inviato agli autori di OpenECraft.
 The parts server has no library {} yet	Il server articoli non ha ancora la libreria {}
-The price refers to this many units	Il prezzo si riferisce a questo numero di unità
 The report includes the version, the system and counts of what the open project holds, but no project contents. Review the details before sharing them.	La segnalazione contiene la versione, il sistema e il numero degli elementi del progetto aperto, ma nessun contenuto del progetto. Controlla i dettagli prima di condividerli.
 The screenshot is not attached by itself: copy or save it, then add it to the GitHub issue form.	Lo screenshot non viene allegato da solo: copialo o salvalo, poi aggiungilo al modulo delle issue di GitHub.
 The successor is not in this parts list	Il successore non è in questo elenco di articoli
@@ -184,6 +189,7 @@ Uploading {} parts…	Caricamento di {} articoli in corso…
 Use generated connection points again	Usa di nuovo i punti di connessione generati
 Use macros	Usa macro
 Use model size as mounting data	Usa le dimensioni del modello come dati di montaggio
+Variant rule	Regola della variante
 Voltage / current	Tensione / corrente
 WALL	PARETE
 Wall mounting	Montaggio a parete

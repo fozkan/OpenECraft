@@ -136,7 +136,9 @@ pub fn place_in_panel(prj: &mut Project, id: u64, enclosure: usize, face: Face, 
     if let Some((e, _)) = panel::locate(prj, &tag).filter(|(_, it)| it.tag != tag) {
         return Err(tr_fmt!("{}: the function is already placed as {} in enclosure {}", tag, ty.key, prj.layout.enclosures[e].name));
     }
-    panel::place_device_on(prj, enclosure, &tag, at, face).ok_or_else(|| tr_fmt!("No enclosure {}", enclosure + 1))
+    let item = panel::place_device_on(prj, enclosure, &tag, at, face).ok_or_else(|| tr_fmt!("No enclosure {}", enclosure + 1))?;
+    crate::part_macros::place_panel_items(prj, enclosure, item);
+    Ok(item)
 }
 
 /// Removes the device item `id` from the panel layout; what is mounted on it stays. Gives its tag and the function it showed.
@@ -203,12 +205,14 @@ pub fn retag(prj: &mut Project, id: u64, new: &str) -> Result<bool, String> {
     }
     let moved = with_points(prj, page, &BTreeSet::from([function]));
     let shared = placements::every(prj).any(|s| s.tag == old && !moved.contains(&s.id) && s.function != function);
-    if !shared && ops::rename_problem(prj, &old, new).is_none() {
+    // A plug with other pins in its definition stays with them: the pin leaves it.
+    let defined = crate::model::plugs::definition(prj, &old).is_some_and(|d| d.pins.keys().any(|l| *l != s.label));
+    if !shared && !defined && ops::rename_problem(prj, &old, new).is_none() {
         ops::rename_device(prj, &old, new);
         return Ok(true);
     }
     // A function whose tag is cleared belongs to no device: nothing goes with it.
-    let main = !new.is_empty() && main_candidates(prj, &old).first() == Some(&function);
+    let main = !new.is_empty() && !defined && main_candidates(prj, &old).first() == Some(&function);
     let items: Vec<(usize, u64)> = match main {
         true => prj.layout.enclosures.iter().enumerate().flat_map(|(e, enc)| enc.items.iter().map(move |it| (e, it))).filter(|(_, it)| it.tag == old && placements::item_function(prj, it) == Some(function)).map(|(e, it)| (e, it.id)).collect(),
         false => Vec::new(),

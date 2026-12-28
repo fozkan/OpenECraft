@@ -133,10 +133,35 @@ Platzhaltern, und der Konfigurator gibt seine Werte ebenso weiter; die Vorplanun
 geöffnet wird; eine über ein solches Makro gespeicherte Auswahl behält seine Parameter.
 OpenECraft 0.1.7 und älter lassen sie beim Speichern der Bibliothek weg.
 
-Ein platzierter Makrokasten behält die angegebenen Werte. Ändert sich das Makro, gibt die
-Aktualisierung seinen Betriebsmitteln den Artikel und die gebundenen Eigenschaften, die
-jetzt folgen, auch anstelle von Hand geänderter; ein Kasten, dessen Werte das Makro nicht
-mehr annimmt, bleibt unverändert und wird genannt.
+Das Projekt behält jedes Makro mit Parametern, das es verwendet, als Element der Art
+`component_class` seiner Bibliothek: auch auf einem Rechner ohne die Makrobibliothek lassen
+sich Kästen aktualisieren und zurückspeichern, und `sync_library` übernimmt ein
+neueres aus einem anderen Projekt. Hat die Makrobibliothek eine andere Fassung eines solchen
+Makros, gilt der Kasten als in der Bibliothek geändert; der Mauszeiger auf diesem Text zeigt
+die Unterschiede, ebenso `update_macro` mit `dry_run` (`differences`), das nichts ändert. Die
+Aktualisierung übernimmt die neue Fassung in das Projekt.
+
+Ein platzierter Makrokasten behält die angegebenen Werte, und `set_macro_values` ändert sie an
+Ort und Stelle, auch die Variante: Aus einer einfachen Steckdose wird eine dreifache mit USB,
+die ihr Betriebsmittelkennzeichen, ihre Drähte und die von Hand geänderten Texte behält. Auch
+eine aus einem Seitenmakro mit Parametern eingefügte Seite hat einen Makrokasten. Geschrieben
+wird nur, was die Werte ändern, auch über eine Änderung von Hand, die die Antwort dann nennt.
+Die Änderung wird abgelehnt, wenn ein Draht, der nicht zum Makro gehört, seinen Anschluss
+verlöre; die Meldung nennt den Draht. *Geänderte Makros aktualisieren* geht ebenso vor, wenn
+sich das Makro ändert; ein Kasten, dessen Werte das Makro nicht mehr annimmt oder dessen
+Drähte im Weg sind, bleibt unverändert und wird genannt. Eine Eingabe, die das Makro einem
+Symbol vorgibt, wird am Makro geändert, nicht am Symbol. Die Prüfung *Werte platzierter Makros*
+(`macro_values`) nennt Makros, deren Werte nicht mehr passen oder deren Symbole gelöscht wurden.
+
+**EPLAN-Makros**: Eine Fenstermakrodatei (`.ema`, `.ems`), in der Symbolbibliothek geöffnet
+oder mit `import_ema` gelesen, ergibt ein Makro je Darstellungsart. Seine Varianten A, B, …
+sind die Werte von `variant`. Ein Platzhalterobjekt wird zu einem Parameter, der seinen
+Wertesatz wählt, und einem Parameter je Variable; die Wertesätze sind die Kombinationen und
+auch die Voreinstellungen, und der gespeicherte Satz ist die Vorgabe. Was es zuweist, wird
+zu Bindungen: Funktionstext, Montageort, technische Kenngrößen und erste Artikelnummer einer
+Funktion, freie Texte und jeder Text, der eine zugewiesene Eigenschaft zeigt. Andere
+Zuweisungen stehen bei den Warnungen der Variante und behalten den gespeicherten Wert. Die
+Kanäle einer SPS-Karte bleiben Symbole, die beim Platzieren ihre Karte finden.
 
 ## Konfigurator
 

@@ -193,6 +193,8 @@ pub struct PlugContact {
     pub connected: String,
     /// The page and the symbol of its first placement; none for an unused pin.
     pub place: Option<(usize, u64)>,
+    /// The symbol an unused one is placed with.
+    pub symbol: &'static str,
 }
 
 /// The names a view of plug pins reads: plug, designation, connected connection points and whether
@@ -221,7 +223,7 @@ impl PlugContact {
 pub fn plug_contacts(prj: &Project, an: &Analysis) -> Vec<PlugContact> {
     let contact = |plug: &str, r: plugs::Row| {
         let connected = [r.socket.as_str(), r.pin.as_str()].into_iter().filter(|s| !s.is_empty()).collect::<Vec<_>>().join(" | ");
-        PlugContact { plug: plug.to_string(), label: r.label, connected, place: r.pins.first().map(|p| (p.page, p.id)) }
+        PlugContact { plug: plug.to_string(), label: r.label, connected, place: r.pins.first().map(|p| (p.page, p.id)), symbol: plugs::pin_symbol(r.open.unwrap_or_default()) }
     };
     plugs::all_rows(prj, &an.netlist, &an.open).into_iter().flat_map(|(plug, rows)| rows.into_iter().map(move |r| contact(&plug, r)).collect::<Vec<_>>()).collect()
 }
@@ -230,7 +232,7 @@ pub fn plug_contacts(prj: &Project, an: &Analysis) -> Vec<PlugContact> {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum UnplacedKind {
     PlcChannel,
-    /// A function of a part of a device.
+    /// A function of a part of a device, or a pin defined on a plug.
     Function,
     Potential,
 }
@@ -270,19 +272,19 @@ impl UnplacedRow {
         let u = &self.item;
         match self.kind {
             UnplacedKind::PlcChannel => keys.object("plc", &u.tag, &u.label),
-            UnplacedKind::Function => keys.object("function", &u.tag, &format!("{} {}", u.symbol, u.pins.join("-"))),
+            UnplacedKind::Function => keys.object("function", &u.tag, &format!("{} {}", u.symbol, if u.label.is_empty() { u.pins.join("-") } else { u.label.clone() })),
             UnplacedKind::Potential => keys.object("potential", &u.tag, &u.label),
         }
     }
 }
 
-/// The free PLC channels, the functions of the parts of the devices (`db`: the parts database the
+/// The free PLC channels, the functions of the parts of the devices and the pins defined on the plugs (`db`: the parts database the
 /// parts missing in the project are read from) and the potentials of `prj` that no symbol stands for.
 pub fn unplaced_rows(prj: &Project, db: Option<&PartsDb>) -> Vec<UnplacedRow> {
     // Linked channels are read by the ids and tags of their symbols.
     let _kept = keep_device_symbols(prj);
     let of = |kind, items: Vec<Unplaced>| items.into_iter().map(move |item| UnplacedRow { kind, item });
-    of(UnplacedKind::PlcChannel, unplaced::plc_channels(prj)).chain(of(UnplacedKind::Function, unplaced::device_functions(prj, db))).chain(of(UnplacedKind::Potential, unplaced::potentials(prj))).collect()
+    of(UnplacedKind::PlcChannel, unplaced::plc_channels(prj)).chain(of(UnplacedKind::Function, unplaced::device_functions(prj, db))).chain(of(UnplacedKind::Function, unplaced::plug_pins(prj))).chain(of(UnplacedKind::Potential, unplaced::potentials(prj))).collect()
 }
 
 /// Gives the objects of the rows of places by their keys ([`Object::Place`]); the second place of

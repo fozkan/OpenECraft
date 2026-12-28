@@ -152,6 +152,8 @@ pub fn level_title(l: Level) -> &'static str {
 
 pub enum Action {
     Jump(usize, u64),
+    /// A message about a part of the project: the part opens in the parts management.
+    Part(String),
     /// A message of the panel layout checks: the layout view comes to the front.
     ShowLayout,
     /// Accepts the message (`true`, with a reason) or takes the acceptance back: the user and the date come when it is handled.
@@ -347,6 +349,8 @@ pub struct CheckOut {
     pub errors: Vec<String>,
     /// The page and the item of a message.
     pub jump: Option<(usize, u64)>,
+    /// The number of the project part a message is about.
+    pub part: Option<String>,
     /// The layout view comes to the front.
     pub show_layout: bool,
     /// The messages to save as a file.
@@ -513,22 +517,24 @@ pub fn check_pane(session: &mut Session, plugins: &Plugins, st: &mut CheckUi, se
                     ui.end_row();
                     // The full text too: the column may be narrower than the message.
                     let layout = issue.target.is_none() && issue.check == "panel_layout";
-                    let how = if issue.target.is_some() || layout { tr("Click to show, right click for more") } else { tr("Right click for more") };
+                    let show = match (issue.target, issue.parts.first()) {
+                        (Some((pg, id)), _) => Some(Action::Jump(pg, id)),
+                        (None, Some(number)) => Some(Action::Part(number.clone())),
+                        (None, None) => layout.then_some(Action::ShowLayout),
+                    };
+                    let how = if show.is_some() { tr("Click to show, right click for more") } else { tr("Right click for more") };
                     let accepted = acceptance_text(&prj.check_settings, issue).map(|t| format!("\n\n{t}")).unwrap_or_default();
                     let explained = explanations.get(issue.check.as_str()).map(|t| format!("\n\n{t}")).unwrap_or_default();
                     let r = r.on_hover_text(format!("{}{explained}{accepted}\n\n{}", issue.message(), how));
                     if r.clicked() {
-                        if let Some((pg, id)) = issue.target {
-                            action = Some(Action::Jump(pg, id));
-                        } else if layout {
-                            action = Some(Action::ShowLayout);
-                        }
+                        action = show;
                     }
                     r.context_menu(|ui| {
-                        if issue.target.is_some() && ui.button(tr("Show")).clicked() {
-                            if let Some((pg, id)) = issue.target {
-                                action = Some(Action::Jump(pg, id));
-                            }
+                        if (issue.target.is_some() || !issue.parts.is_empty()) && ui.button(tr("Show")).clicked() {
+                            action = match issue.target {
+                                Some((pg, id)) => Some(Action::Jump(pg, id)),
+                                None => issue.parts.first().cloned().map(Action::Part),
+                            };
                             ui.close();
                         }
                         if let Some(fix) = issue.fix.as_ref().filter(|_| !issue.accepted) {
@@ -592,6 +598,7 @@ pub fn check_pane(session: &mut Session, plugins: &Plugins, st: &mut CheckUi, se
     }
     match action {
         Some(Action::Jump(pg, id)) => out.jump = Some((pg, id)),
+        Some(Action::Part(number)) => out.part = Some(number),
         Some(Action::ShowLayout) => out.show_layout = true,
         Some(Action::Edit(step)) => out.errors.extend(check_step(session, plugins, step).err()),
         Some(Action::Accept(issue, on, note)) => {

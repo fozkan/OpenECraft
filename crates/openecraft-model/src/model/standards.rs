@@ -47,7 +47,7 @@ pub const GENERAL: &str = "general";
 pub const ONE: &str = "project";
 
 /// The kinds of library items, as `Project::library_keys` and the library files name them.
-pub const KINDS: [&str; 29] = [
+pub const KINDS: [&str; 30] = [
     "part",
     "symbol",
     "title_block",
@@ -77,6 +77,7 @@ pub const KINDS: [&str; 29] = [
     "script",
     "numbering_scheme",
     "comparison_scheme",
+    "component_class",
 ];
 
 /// The kinds that stay General's alone (plan 3.6, "Which kinds belong to a standard"): the plant and

@@ -181,3 +181,10 @@ fn a_connection_point_may_be_entered_at_an_angle() {
     // To the front, tilted to the right.
     assert_eq!(at(Exit::Front, 90.0, 30.0), [0.5, 0.0, 0.866]);
 }
+
+#[test]
+fn a_point_with_a_number_that_is_not_finite_is_none() {
+    for text in ["1:nan/0/40/up", "1:1/inf/40/up", "1:1/0/1e39/up", "1:5/0/40/up/0.2/nan/1"] {
+        assert!(points_from_text(text).is_empty(), "{text}");
+    }
+}

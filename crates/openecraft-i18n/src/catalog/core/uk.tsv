@@ -390,7 +390,6 @@ Contactor coil KM (GOST)	Котушка контактора KM (ГОСТ)
 Contactor main contacts KM (GB)	Головні контакти контактора KM (GB)
 Contactor main contacts KM (GOST)	Головні контакти контактора KM (ГОСТ)
 Contactor main contacts MC (JIS)	Головні контакти контактора MC (JIS)
-Contacts	Контакти
 Contacts of relays, contactors and timers	Контакти реле, контакторів і реле часу
 Contents	Вміст
 Continued on the next page	Продовження на наступній сторінці
@@ -451,6 +450,7 @@ Cross-section {} carries {} A, less than the {} A of {}	Переріз {} вит
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Перехрестя на сторінці {} не відповідає своїм проводам: потрібен провід у всіх чотирьох напрямках і жодної точки підключення там
 Cubic metre per hour	Кубічний метр за годину
 Cubic metre per second	Кубічний метр за секунду
+Currency of the part prices	Валюта цін виробів
 Current capacity (A)	Допустимий струм (A)
 Current consumption	Споживаний струм
 Current of the mains and delta contactor	Струм мережевого контактора та контактора трикутника
@@ -498,7 +498,6 @@ Default folder of libraries	Тека бібліотек за замовчува�
 Default folder of projects	Тека проєктів за замовчуванням
 Default folder of templates	Тека шаблонів за замовчуванням
 Default {} ({})	Типово {} ({})
-Definition	Визначення
 Definition points on no line	Точки визначення поза лінією
 Definition points that contradict each other	Суперечливі точки визначення
 Degree	Градус
@@ -612,7 +611,6 @@ EMC cable gland	Кабельний ввід ЕМС
 EMC environment	Середовище ЕМС
 ERP	ERP
 ERP item master and bill of materials (CSV)	Довідник номенклатури ERP і специфікація (CSV)
-ERP number	Номер ERP
 ETIM class	Клас ETIM
 Earth electrode	Заземлювач
 Earth rod	Вертикальний заземлювач

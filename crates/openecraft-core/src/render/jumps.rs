@@ -3,8 +3,7 @@
 //! gap; the dots of T-connections follow the style of the project.
 
 use crate::geom::{on_segment_interior, p, P};
-use crate::model::{JumpStyle, JumpWire, Page, TeeStyle, Wire};
-use crate::netlist;
+use crate::model::{JumpStyle, JumpWire, Page, TeeDir, TeeStyle, Wire};
 use std::collections::{HashMap, HashSet};
 
 /// Half the width of a jump, and the height of an arc or a bridge (mm).
@@ -31,10 +30,17 @@ pub fn crossings(page: &Page, connected: &[P]) -> Vec<(P, u64, u64)> {
     let mut taken: HashSet<(i64, i64)> = page.wires.iter().flat_map(|w| [w.a.key(), w.b.key()]).collect();
     taken.extend(page.junctions.iter().map(|j| j.pos.key()));
     taken.extend(connected.iter().map(|q| q.key()));
-    let uprights: Vec<&Wire> = page.wires.iter().filter(|w| upright(w)).collect();
+    // The vertical wires from left to right, each with its place on the page.
+    let mut uprights: Vec<(usize, &Wire)> = page.wires.iter().filter(|w| upright(w)).enumerate().collect();
+    uprights.sort_by(|a, b| a.1.a.x.total_cmp(&b.1.a.x));
     let mut out = Vec::new();
     for h in page.wires.iter().filter(|w| level(w)) {
-        for v in &uprights {
+        // Only those within reach of the horizontal one (its ends have a tolerance of 0.01 mm), in the order of the page.
+        let (left, right) = (h.a.x.min(h.b.x) - 0.05, h.a.x.max(h.b.x) + 0.05);
+        let from = uprights.partition_point(|(_, v)| v.a.x < left);
+        let mut near: Vec<_> = uprights[from..].iter().take_while(|(_, v)| v.a.x <= right).filter(|(_, v)| v.a.y.min(v.b.y) - 0.05 <= h.a.y && v.a.y.max(v.b.y) + 0.05 >= h.a.y).collect();
+        near.sort_unstable_by_key(|(at, _)| *at);
+        for (_, v) in near {
             let q = p(v.a.x, h.a.y);
             if on_segment_interior(q, h.a, h.b) && on_segment_interior(q, v.a, v.b) && !taken.contains(&q.key()) {
                 out.push((q, h.id, v.id));
@@ -111,12 +117,13 @@ pub fn strokes(w: &Wire, at: &[P], style: JumpStyle) -> Vec<Vec<P>> {
     out
 }
 
-/// Radius of the dot at the connection point `q`, None for no dot. A T-connection
+/// Radius of the dot at a connection point where wires leave in the directions `arms`
+/// ([`netlist::junctions::arms`]), None for no dot. A T-connection
 /// (up to three wire directions) follows `style`; four or more directions always get
 /// a dot, so that they differ from a crossing.
-pub fn dot_radius(page: &Page, q: P, style: TeeStyle) -> Option<f32> {
+pub fn dot_radius(arms: Option<&[TeeDir]>, style: TeeStyle) -> Option<f32> {
     let large = style == TeeStyle::LargeDot;
-    let tee = netlist::junctions::arms(page, q).is_some_and(|a| a.len() <= 3);
+    let tee = arms.is_some_and(|a| a.len() <= 3);
     match style {
         TeeStyle::None if tee => None,
         _ if large => Some(LARGE_DOT_R),

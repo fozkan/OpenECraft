@@ -3,7 +3,7 @@
 //! property arrangement, a function definition, a property definition, a replacement
 //! table, a page template, a layer, the form of a report kind, a rule set, the plot style
 //! table, the dictionary, a labeling scheme, a page type, a report definition, a check scheme, a view definition, a revision style, an
-//! import scheme, an export profile, a numbering scheme of the revision index, a segment definition, a stored script, a numbering scheme of the library items, a comparison scheme) in a minimal envelope (format version, ID, kind, standard, key,
+//! import scheme, an export profile, a numbering scheme of the revision index, a segment definition, a stored script, a numbering scheme of the library items, a comparison scheme, a macro with parameters) in a minimal envelope (format version, ID, kind, standard, key,
 //! name, the item). The form of a report kind is keyed by its report (`parts_list`); the
 //! plot style table and the dictionary are one item each, keyed `project`; a labeling scheme,
 //! keyed by its name, is taken out of the marking settings of the index (`marking/schemes`); a
@@ -18,7 +18,8 @@
 //! pre-planning (`data/preplanning.json`, `definitions`, roadmap 2.28); a stored script, keyed by its name,
 //! out of the index (`scripts`, roadmap 2.44); a numbering scheme, keyed by the kind it numbers, out of the
 //! index (`numbering_schemes`, roadmap 3.7); a comparison scheme, keyed by its name, out of the index
-//! (`comparison_schemes`, roadmap 2.25). The
+//! (`comparison_schemes`, roadmap 2.25); a macro with parameters, keyed by its name, too
+//! (`component_classes`, roadmap 2.49). The
 //! file is written by `storage::canonical`, as the split files are: one property per
 //! line, the keys of the item in its own order, so that it is the same bytes under
 //! every save and merges as text. The order of the items
@@ -71,9 +72,9 @@ pub const VERSION: u32 = 1;
 
 /// The version of the library files the index of a project folder names (its field `library`): 1
 /// from folder layout 11, whose labeling schemes are files; 2 from layout 13, whose report
-/// definitions are files; none before. Layouts 15 to 30 kept 2: no version wrote its view definitions,
+/// definitions are files; none before. Layouts 15 to 31 kept 2: no version wrote its view definitions,
 /// its revision styles, its import schemes, its export profiles, its numbering schemes of the revision index, its
-/// segment definitions, its stored scripts, its numbering schemes or its comparison schemes into a record of a folder. Reading takes a record item
+/// segment definitions, its stored scripts, its numbering schemes, its comparison schemes or its macros with parameters into a record of a folder. Reading takes a record item
 /// that differs from the file of its key for a conflict only beside an index of the version the kind is
 /// in files from ([`filed_from`]): beside an older one the record is that of an upgrade save that
 /// stopped after the library files, and the files win.
@@ -135,7 +136,7 @@ const PROPERTY_DB: &str = "data/property_db.json";
 const ONE: &str = "project";
 
 /// The kinds, with the names of `Project::library_keys`.
-const KINDS: [Kind; 29] = [
+const KINDS: [Kind; 30] = [
     Kind { name: "part", source: Source::List { folder: "parts", key: "number", nested: true }, read: None, traced: false },
     Kind { name: "symbol", source: Source::List { folder: "symbols", key: "key", nested: false }, read: None, traced: false },
     Kind { name: "title_block", source: Source::Whole { file: FORMS, field: "title_blocks", key: "name" }, read: Some(read::<crate::model::forms::Form> as Read), traced: false },
@@ -165,6 +166,7 @@ const KINDS: [Kind; 29] = [
     Kind { name: "script", source: Source::Whole { file: INDEX, field: "scripts", key: "name" }, read: Some(read::<crate::model::scripts::Script> as Read), traced: false },
     Kind { name: "numbering_scheme", source: Source::Whole { file: INDEX, field: "numbering_schemes", key: "kind" }, read: Some(read::<crate::model::numbering_schemes::ItemScheme> as Read), traced: false },
     Kind { name: "comparison_scheme", source: Source::Whole { file: INDEX, field: "comparison_schemes", key: "name" }, read: Some(read::<crate::model::comparison::ComparisonScheme> as Read), traced: false },
+    Kind { name: "component_class", source: Source::Whole { file: INDEX, field: "component_classes", key: "name" }, read: Some(read::<crate::model::macros::Macro> as Read), traced: false },
 ];
 
 /// The kinds of a folder of layout 9 and before (the first slice of 3.4).
@@ -1194,6 +1196,7 @@ fn take_kind(out: &mut Project, from: &Project, kind: &str) {
         "script" => out.scripts = from.scripts.clone(),
         "numbering_scheme" => out.numbering_schemes = from.numbering_schemes.clone(),
         "comparison_scheme" => out.comparison_schemes = from.comparison_schemes.clone(),
+        "component_class" => out.component_classes = from.component_classes.clone(),
         _ => {
             debug_assert!(false, "a library sync does not take the kind {kind}");
             return;

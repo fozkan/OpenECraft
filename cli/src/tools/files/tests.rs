@@ -61,6 +61,18 @@ fn fmt_makes_hand_edited_files_canonical_and_is_idempotent() {
     let again = run(&mut s, "fmt", json!({ "path": path })).unwrap();
     assert_eq!(again["changed"], json!([]));
 
+    // Another program writes the folder: the files are read once it has.
+    let held = fold::turn(&fsys::Native, &dir).unwrap();
+    std::thread::scope(|scope| {
+        scope.spawn(|| {
+            std::thread::sleep(std::time::Duration::from_millis(300));
+            std::fs::write(&page, serde_json::to_vec(&serde_json::from_slice::<Value>(&originals[0]).unwrap()).unwrap()).unwrap();
+            drop(held);
+        });
+        let out = run(&mut s, "fmt", json!({ "path": path })).unwrap();
+        assert_eq!(out["changed"], json!(["pages/3.json"]));
+    });
+
     // One file given by itself.
     std::fs::write(&page, serde_json::to_vec(&serde_json::from_slice::<Value>(&originals[0]).unwrap()).unwrap()).unwrap();
     let out = run(&mut s, "fmt", json!({ "files": page.to_str().unwrap() })).unwrap();

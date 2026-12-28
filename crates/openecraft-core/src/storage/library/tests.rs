@@ -99,6 +99,7 @@ fn with_every_kind() -> Project {
     prj.scripts.push(stored_script());
     prj.numbering_schemes.push(numbering_scheme());
     prj.comparison_schemes.push(comparison_scheme());
+    prj.component_classes.push(socket_macro().into());
     prj.normalize();
     prj.sync_library_ids(&Project::default());
     prj
@@ -205,6 +206,25 @@ fn numbering_scheme() -> crate::model::numbering_schemes::ItemScheme {
 fn comparison_scheme() -> crate::model::comparison::ComparisonScheme {
     use crate::model::comparison::ComparisonScheme;
     ComparisonScheme { name: "Retrofit".into(), ..ComparisonScheme::standard() }
+}
+
+/// A macro with a parameter, two variants and the tag of a device of the demo project: the kind of folder layout 31
+/// (roadmap 2.49).
+fn socket_macro() -> crate::model::macros::Macro {
+    serde_json::from_value(serde_json::json!({
+        "name": "Socket",
+        "clip": {
+            "symbols": [{"id": 1, "sym": "inst_socket_outlet", "tag": "-K1", "pos": {"x": 10, "y": 10}, "pins": ["1"]}],
+            "parts": [{"number": "SO-1"}],
+            "symbol_defs": [{"key": "user:own", "name": "Own"}]
+        },
+        "value_sets": [{"name": "Triple", "values": {"outlets": "3"}}],
+        "parameters": [{"name": "outlets", "kind": "number", "default": "1", "values": ["1", "3"]}],
+        "combinations": [{"values": {"outlets": "1"}, "part": "SO-1"}],
+        "bindings": [{"child": "x1", "property": "function.function_text", "value": "outlets"}],
+        "children": {"x1": {"kind": "symbol", "item": 1}},
+        "variants": [{"name": "B", "clip": {"symbols": [{"id": 1, "sym": "inst_socket_outlet", "tag": "-K1", "pos": {"x": 10, "y": 10}, "pins": ["1"]}]}}]
+    })).unwrap()
 }
 
 /// Gives `prj` two segment definitions, the kind of folder layout 24 (roadmap 2.28), one nesting the other.
@@ -1027,6 +1047,7 @@ fn the_files_of_layout_19_hold_the_import_schemes_and_export_profiles_in_the_int
     without.library_ids.remove("script");
     without.library_ids.remove("numbering_scheme");
     without.library_ids.remove("comparison_scheme");
+    without.library_ids.remove("component_class");
     assert!(read == without);
     // The next save moves them into files of their own, with the IDs derived from their names.
     let mut new = storage::split(&read).unwrap();
@@ -1150,6 +1171,7 @@ fn the_files_of_layout_10_hold_the_labeling_schemes_in_the_marking_settings() {
     without.library_ids.remove("script");
     without.library_ids.remove("numbering_scheme");
     without.library_ids.remove("comparison_scheme");
+    without.library_ids.remove("component_class");
     assert!(read == without);
     let mut new = storage::split(&read).unwrap();
     extract(&mut new).unwrap();
@@ -1799,6 +1821,36 @@ fn a_project_without_a_numbering_or_comparison_scheme_writes_none() {
     for kind in ["numbering_scheme", "comparison_scheme"] {
         assert!(files.iter().all(|(path, content)| !path.contains(kind) && !String::from_utf8_lossy(content).contains(&format!("{kind}s"))), "{kind}");
     }
+}
+
+#[test]
+fn a_macro_with_parameters_is_a_file_of_its_own_that_names_no_device_of_the_project() {
+    let prj = with_every_kind();
+    assert!(prj.devices.keys().any(|t| t == "-K1"));
+    let mut files = storage::split(&prj).unwrap();
+    extract(&mut files).unwrap();
+    let envelope: Envelope = serde_json::from_slice(&files[&item_path("component_class", "Socket")]).unwrap();
+    assert_eq!((envelope.kind.as_str(), envelope.key.as_str(), envelope.id), ("component_class", "Socket", prj.library_id("component_class", "Socket")));
+    let item: serde_json::Value = serde_json::from_str(envelope.item.get()).unwrap();
+    assert_eq!(item["clip"]["symbols"][0]["tag"], "-K1");
+    assert!(!String::from_utf8_lossy(&files[INDEX]).contains("component_classes"));
+    let mut back: Files = files.iter().filter(|(p, _)| !is_file(p)).map(|(p, c)| (p.clone(), c.clone())).collect();
+    restore(&mut back, &library_of(&files)).unwrap();
+    let read = storage::join(&back).unwrap().0;
+    assert!(read == prj);
+    // The one file and the archive hold it too.
+    let text = prj.to_json();
+    assert_eq!(Project::from_json(&text).unwrap().component_classes, prj.component_classes);
+    let bytes = crate::archive::archive_with(&prj, &Default::default(), Vec::new()).unwrap();
+    assert_eq!(crate::archive::read_project(&bytes).unwrap().0.component_classes, prj.component_classes);
+    // A project without one is written as before.
+    let mut none = prj.clone();
+    none.component_classes.clear();
+    none.sync_library_ids(&prj);
+    let mut files = storage::split(&none).unwrap();
+    extract(&mut files).unwrap();
+    assert!(!none.library_ids.contains_key("component_class") && !files.keys().any(|p| p.contains("component_class")));
+    assert!(!none.to_json().contains("component_class") && !files.values().any(|c| String::from_utf8_lossy(c).contains("component_class")));
 }
 
 #[test]

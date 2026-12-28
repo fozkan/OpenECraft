@@ -244,3 +244,13 @@ fn templates_are_kept_in_a_folder() {
     assert!(remove_from_folder(&dir, "Motor starter direct on line").unwrap_err().contains("No template"));
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn a_template_leaves_the_placeholders_of_the_macros_it_keeps() {
+    let mut t = builtin("Motor starter direct on line").unwrap();
+    let text = format!("{{{}}}", t.template.parameters[0].name);
+    let m: crate::macros::Macro = serde_json::from_value(serde_json::json!({"name": "Socket", "description": text, "parameters": [{"name": "outlets"}]})).unwrap();
+    t.component_classes.push(m.into());
+    let new = instantiate(&t, "Line 1", "2026-12-20", &BTreeMap::new()).unwrap();
+    assert_eq!(new.component_classes, t.component_classes);
+}

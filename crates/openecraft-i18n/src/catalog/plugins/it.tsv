@@ -462,6 +462,7 @@ Give the latitude and the longitude together	Indicare insieme latitudine e longi
 Give the latitude and the longitude: the reference point of the plot has none	Indicare latitudine e longitudine: il punto di riferimento del lotto non ne ha
 Give the month and the day together	Indicare insieme mese e giorno
 Give the name and the text of the file, or remove	Indicare il nome e il testo del file, oppure remove
+Give the segments or the scheme of a plugin, not both	Indicare i segmenti o lo schema di un plugin, non entrambi
 Give the text of a weather file (epw), synthetic or remove	Indicare il testo di un file meteo (epw), synthetic o remove
 Give the window (id) or the room	Indicare la finestra (id) o il locale
 Give x and y or a symbol	Indicare x e y o un simbolo
@@ -797,6 +798,7 @@ Name both the building and the roof, or neither for a freestanding PV array	Indi
 Name in the list of templates	Nome nell'elenco dei modelli
 Name of a revision or checkpoint of the project to compare with instead	Nome di una revisione o di un punto di controllo del progetto con cui confrontare invece
 Name of a scenario of the project to play	Nome di uno scenario del progetto da eseguire
+Name of a scheme a plugin offers for the kind (offered of list_numbering_schemes), copied into the project in place of segments	Nome di uno schema che un plugin offre per il tipo (offered di list_numbering_schemes), copiato nel progetto al posto di segments
 Name of the assembly	Nome dell'assieme
 Name of the bar, e.g. L1 -Q1	Nome della barra, ad es. L1 -Q1
 Name of the block	Nome del blocco
@@ -876,6 +878,7 @@ No page template named {}	Nessun modello di pagina denominato {}
 No page type {}	Nessun tipo di pagina {}
 No panel item with id {}	Nessun elemento del layout con ID {}
 No plot frame named {}	Nessuna cornice di stampa denominata {}
+No plugin offers a numbering scheme {} for the kind {}	Nessun plugin offre uno schema di numerazione {} per il tipo {}
 No potential definition {}	Nessuna definizione di potenziale {}
 No project function definition {}	Nessuna definizione di funzione di progetto {}
 No reference drawing {}	Nessun disegno di riferimento {}
@@ -1771,6 +1774,7 @@ z of the foot of the rod in the floor plan of the building, mm	z del piede dell'
 {} has no enclosure bayed to its right side	{} non ha alcun armadio affiancato sul lato destro
 {} has no enclosure system; give one	{} non ha un sistema di armadi; indicane uno
 {} has no mounting plane {}	{} non ha alcun piano di montaggio {}
+{} has no price in {}	{} non ha un prezzo in {}
 {} has no window to the sky	{} non ha finestre verso il cielo
 {} is a built-in frame; give the frame a new name	{} è una cornice integrata; assegna alla cornice un nuovo nome
 {} is a built-in title block; give the title block a new name	{} è un cartiglio integrato; assegna un nuovo nome al cartiglio
@@ -1802,4 +1806,3 @@ z of the foot of the rod in the floor plan of the building, mm	z del piede dell'
 {}: part {} is discontinued	{}: l'articolo {} è fuori produzione
 {}: part {} is discontinued, successor {}	{}: l'articolo {} è fuori produzione, successore {}
 {}: the program to run is missing	{}: manca il programma da eseguire
-{}: {} is too large	{}: {} è troppo grande

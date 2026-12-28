@@ -392,7 +392,6 @@ Contactor coil KM (GOST)	Kontaktör bobini KM (GOST)
 Contactor main contacts KM (GB)	Kontaktör ana kontakları KM (GB)
 Contactor main contacts KM (GOST)	Kontaktör ana kontakları KM (GOST)
 Contactor main contacts MC (JIS)	Kontaktör ana kontakları MC (JIS)
-Contacts	Kontaklar
 Contacts of relays, contactors and timers	Rölelerin, kontaktörlerin ve zaman rölelerinin kontakları
 Contents	İçerik
 Continued on the next page	Sonraki sayfada devam ediyor
@@ -453,6 +452,7 @@ Cross-section {} carries {} A, less than the {} A of {}	{} kesiti {} A taşıyor
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Sayfa {} üzerindeki kesişme tellerine uymuyor: dört yönde de tel gerekir ve orada bağlantı noktası olmamalı
 Cubic metre per hour	Saatte metreküp
 Cubic metre per second	Saniyede metreküp
+Currency of the part prices	Parça fiyatlarının para birimi
 Current capacity (A)	Akım taşıma kapasitesi (A)
 Current consumption	Akım tüketimi
 Current of the mains and delta contactor	Şebeke ve üçgen kontaktörünün akımı
@@ -503,7 +503,6 @@ Default folder of libraries	Kütüphanelerin varsayılan klasörü
 Default folder of projects	Projelerin varsayılan klasörü
 Default folder of templates	Şablonların varsayılan klasörü
 Default {} ({})	Varsayılan {} ({})
-Definition	Tanım
 Definition points on no line	Hiçbir hat üzerinde olmayan tanım noktaları
 Definition points that contradict each other	Birbiriyle çelişen tanım noktaları
 Degree	Derece
@@ -617,7 +616,6 @@ EMC cable gland	EMC kablo rakoru
 EMC environment	EMC ortamı
 ERP	ERP
 ERP item master and bill of materials (CSV)	ERP malzeme ana verileri ve malzeme listesi (CSV)
-ERP number	ERP numarası
 ETIM class	ETIM sınıfı
 Earth electrode	Topraklama elektrodu
 Earth rod	Topraklama kazığı

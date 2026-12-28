@@ -55,9 +55,10 @@ impl ContactKind {
 }
 
 /// Side of a plug pin symbol.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum PinKind {
     /// Mated pin and socket: socket side (connection point 1) and pin side (2).
+    #[default]
     Pair,
     Male,
     Female,

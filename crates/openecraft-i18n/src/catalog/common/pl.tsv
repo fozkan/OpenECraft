@@ -140,6 +140,7 @@ Connector	Złącze
 Contact image	Obraz styków
 Contact voltage UB (V)	Napięcie dotykowe UB (V)
 Contactor	Stycznik
+Contacts	Styki
 Contacts bounce when they close	Styki drgają przy zamykaniu
 Content	Zawartość
 Control	Sterowanie
@@ -177,6 +178,7 @@ Date	Data
 Daylight factor	Współczynnik światła dziennego
 Default	Domyślne
 Default value	Wartość domyślna
+Definition	Definicja
 Degree of protection	Stopień ochrony
 Delete	Usuń
 Density	Gęstość
@@ -224,6 +226,7 @@ Drive	Napęd
 Drives	Napędy
 EMC clearance	Odstęp EMC
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN, TIA Portal i inne nazwy są znakami towarowymi ich właścicieli. OpenECraft jest niezależnym projektem.
+ERP number	Numer ERP
 Earth electrode resistance RA (Ω)	Rezystancja uziemienia RA (Ω)
 Edit	Edycja
 Editor	Redaktor
@@ -412,6 +415,7 @@ Machine	Maszyna
 Macro	Makro
 Macro name	Nazwa makra
 Macro of the library (default: its only macro)	Makro z biblioteki (domyślnie: jej jedyne makro)
+Macros	Makra
 Main	Główny
 Main earthing busbar (device) it is connected to; empty: none	Główna szyna uziemiająca (urządzenie), do której jest podłączony; puste: brak
 Main earthing terminal	Główna szyna uziemiająca
@@ -541,6 +545,7 @@ Not a valid rule set file: {}	To nie jest prawidłowy plik zestawu reguł: {}
 Not applicable	Nie dotyczy
 Not in the schematic	Nie na schemacie
 Not passed	Negatywny
+Not placed	Nie umieszczono
 Not rated	Nieoceniane
 Not signed	Niepodpisany
 Not tested	Nie badano
@@ -578,6 +583,7 @@ Overview	Przegląd
 Own item of the visual inspection	Własny punkt oględzin
 PCT loop	Pętla AKPiA
 PCT loop overview	Przegląd pętli AKPiA
+PDM number	Numer PDM
 PELV	PELV
 PL	PL
 PLC	PLC
@@ -907,6 +913,7 @@ The part number must not be empty	Numer artykułu nie może być pusty
 The plugin Project management is switched off	Wtyczka Zarządzanie projektami jest wyłączona
 The plugin Sheets is switched off	Wtyczka Arkusze jest wyłączona
 The plugin of the lighting calculation is switched off	Wtyczka obliczeń oświetlenia jest wyłączona
+The price refers to this many units	Cena odnosi się do tej liczby jednostek
 The project changed: the simulation starts at rest again	Projekt się zmienił: symulacja ponownie zaczyna od stanu spoczynku
 The project has no circuits fed from the mains	Projekt nie ma obwodów zasilanych z sieci
 The project has no collected file {}	Projekt nie ma zebranego pliku {}
@@ -1075,4 +1082,5 @@ yes	tak
 {}, together with the wire to {}	{}, razem z przewodem do {}
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} nie stoi na podłodze, wybierz artykuł stojący na podłodze
+{}: {} is too large	{}: {} jest za duże
 ➕ Add accessory	➕ Dodaj akcesorium

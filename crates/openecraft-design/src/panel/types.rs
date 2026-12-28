@@ -13,7 +13,7 @@ pub enum PointKind {
     Rail,
     /// A surface: a face, the front of an item, or the back of one.
     Surface,
-    /// A drill hole of a part.
+    /// A drill hole or a mounting point of a part.
     Hole,
 }
 

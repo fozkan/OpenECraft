@@ -165,6 +165,8 @@ struct Description {
     mergers: Vec<ImporterDesc>,
     /// Data only: the codes of the object classes, no requests.
     letter_schemes: Vec<LetterScheme>,
+    /// Data only: numbering schemes of item numbers, no requests.
+    numbering_schemes: Vec<crate::NumberingScheme>,
     /// Data only: navigators and lists of objects the host evaluates, no requests.
     views: Vec<openecraft_core::forms::ViewDef>,
     prompts: Vec<PromptDesc>,
@@ -1078,6 +1080,9 @@ struct IssueDesc {
     /// Further objects of the finding and what tells it apart: both make its key.
     #[serde(default)]
     objects: Vec<u64>,
+    /// The numbers of the project's parts it is about.
+    #[serde(default)]
+    parts: Vec<String>,
     discriminator: Option<String>,
     /// A command of the plugins that removes the finding.
     fix: Option<FixDesc>,
@@ -1096,7 +1101,7 @@ struct FixDesc {
 fn issue(d: IssueDesc, pages: usize) -> Issue {
     let severity = Severity::from_key(&d.severity).unwrap_or(Severity::Warning);
     let target = d.page.filter(|p| *p < pages).map(|p| (p, d.item.unwrap_or(0)));
-    let mut found = Issue::plain(severity, d.message, target).about(d.objects);
+    let mut found = Issue::plain(severity, d.message, target).about(d.objects).of_parts(d.parts);
     found.fix = d.fix.map(|f| Box::new(Fix { text: IssueText::Plain(f.title), command: f.command, args: f.args }));
     match d.discriminator {
         Some(by) => found.discriminated(by),
@@ -1253,6 +1258,9 @@ impl Plugin for External {
         }
         for s in desc.letter_schemes {
             reg.letter_scheme(s);
+        }
+        for s in desc.numbering_schemes {
+            reg.numbering_scheme(s);
         }
         for v in desc.views {
             openecraft_view::check(&v)?;

@@ -1269,6 +1269,7 @@ fn an_old_macro_inserted_twice_keeps_the_order_of_each_copy() {
     clip.strips.entry("-X1".into()).or_default().order = vec!["3".into(), "1".into(), "2".into()];
     clip.plugs.entry("-X10".into()).or_default().order = vec!["2".into(), "3".into(), "1".into()];
     assert!(clip.symbols.iter().all(|s| s.sort_key.is_empty()));
+    use openecraft_core::macros::MacroExt;
     let m = openecraft_core::macros::Macro { name: "Motor".into(), clip, ..Default::default() };
     let m: openecraft_core::macros::Macro = serde_json::from_str(&serde_json::to_string(&m).unwrap()).unwrap();
     let mut prj = Project::default();

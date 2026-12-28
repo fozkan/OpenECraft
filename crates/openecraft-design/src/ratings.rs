@@ -69,6 +69,23 @@ fn rank(kind: FnKind) -> u8 {
     }
 }
 
+/// The protective part `p` with the ratings set for its device, except one that cannot be set (a fuse, a circuit
+/// breaker of characteristic B, C, D, K or Z): its own current counts. Where the part does not tell whether it can be
+/// set, the larger of the two currents counts. Of one whose current cannot be read the one set for the device counts.
+/// The check tells all of it ([`problems`]).
+pub(crate) fn settable(own: OwnRatings, p: Cow<Part>, kind: FnKind) -> Option<Cow<Part>> {
+    let Some(rated) = crate::protection::stated_current(&p) else { return own.on(Some(p)) };
+    let fixed = crate::protection::is_fixed(&p, kind);
+    if !fixed && (crate::protection::is_adjustable(&p, kind) || own.current.is_none_or(|set| set >= rated)) {
+        return own.on(Some(p));
+    }
+    if parse_current(&p.current) == Some(rated) {
+        return Some(p);
+    }
+    // A range the other readers do not know.
+    Some(Cow::Owned(Part { current: format!("{rated} A"), ..p.into_owned() }))
+}
+
 /// The device is drawn with a function of this kind.
 pub(crate) fn drawn_as(prj: &Project, tag: &str, kind: FnKind) -> bool {
     properties::placed_symbols(prj, tag).into_iter().any(|s| kind_of(prj, s) == Some(kind))
@@ -167,7 +184,8 @@ pub fn rated_part<'a>(prj: &'a Project, tag: &str, kind: FnKind) -> Option<Cow<'
     OwnRatings::of(prj, tag, kind).on(part_of(prj, tag, kind))
 }
 
-/// Check messages: ratings set for a device that are no number above 0, which the calculations cannot use.
+/// Check messages: ratings set for a device that are no number above 0, which the calculations cannot use, and
+/// currents its protective parts cannot be set to.
 pub(crate) fn problems(prj: &Project) -> Vec<Issue> {
     let mut out = Vec::new();
     for tag in prj.devices.keys() {
@@ -180,6 +198,26 @@ pub(crate) fn problems(prj: &Project) -> Vec<Issue> {
             } else {
                 crate::issue!(Severity::Warning, target, "{}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part", tag, text)
             });
+        }
+        let Some(set) = own_current(prj, tag) else { continue };
+        let mut told = std::collections::BTreeSet::new();
+        for (p, kind) in crate::sizing::protecting_parts(prj, tag) {
+            // The same part in two rows is told once.
+            if !told.insert(p.number.clone()) {
+                continue;
+            }
+            let target = prj.pages.iter().enumerate().find_map(|(pi, pg)| pg.symbols.iter().find(|s| s.tag == *tag).map(|s| (pi, s.id)));
+            if crate::protection::is_unreadable(&p) {
+                out.push(crate::issue!(Severity::Warning, target, "{}: the current \"{}\" of its part {} cannot be read (expected as 63 A), the calculations take the {} A set for the device: a lower current than that of the part can hide errors", tag, p.current, p.number, set));
+                continue;
+            }
+            let Some(rated) = crate::protection::stated_current(&p).filter(|r| (set - r).abs() > 0.005 * r) else { continue };
+            if crate::protection::is_fixed(&p, kind) {
+                out.push(crate::issue!(Severity::Warning, target, "{}: {} A set for the device, but its part {} is rated {} A and cannot be set to that: the calculations take {} A", tag, set, p.number, rated, rated));
+            } else if !crate::protection::is_adjustable(&p, kind) {
+                let larger = set.max(rated);
+                out.push(crate::issue!(Severity::Warning, target, "{}: {} A set for the device, but its part {} states {} A and not whether it can be set: the calculations take the larger, {} A", tag, set, p.number, rated, larger));
+            }
         }
     }
     out

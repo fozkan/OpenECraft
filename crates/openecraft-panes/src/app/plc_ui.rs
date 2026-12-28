@@ -155,6 +155,8 @@ pub struct PlcOut {
     pub told: Vec<Result<String, String>>,
     /// A file to export: its name, the kind of file and the text.
     pub export: Option<(String, (&'static str, &'static str), String)>,
+    /// The export that waits for the analysis of the project as it is now: [`plc_action`] runs it then.
+    pub later: Option<Action>,
     /// A file to choose and import.
     pub open: Option<Purpose>,
 }
@@ -913,6 +915,10 @@ fn plc_run(session: &mut Session, plugins: &Plugins, out: &mut PlcOut, name: &st
 #[allow(clippy::too_many_lines)]
 pub fn plc_action(session: &mut Session, plugins: &Plugins, state: &mut PlcUi, a: Action, out: &mut PlcOut) {
     let count = |v: &serde_json::Value, key: &str| v[key].as_u64().unwrap_or(0);
+    if matches!(a, Action::ExportAml | Action::ExportIec) && !session.reports_ready(&[]) {
+        out.later = Some(a);
+        return;
+    }
     match a {
         Action::Auto => {
             if let Some(v) = plc_run(session, plugins, out, "configure_plc_hardware", json!({ "cables": !state.no_cables })) {

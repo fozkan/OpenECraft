@@ -136,6 +136,7 @@ fn what_cannot_run_is_refused_with_its_step() {
         (&|d| d["steps"] = json!([]), "no steps"),
         (&|d| d["steps"][0]["command"] = json!("no_such"), "Step 0"),
         (&|d| d["steps"][0]["command"] = json!("machine_translate"), "Step 0"),
+        (&|d| d["steps"][0] = json!({ "command": "run_translation", "args": { "translator": "deepl" } }), "Step 0"),
         (&|d| d["steps"][0]["command"] = json!("script_describe"), "Step 0"),
         (&|d| d["steps"][1]["args"]["page"] = json!(7), "Step 1"),
         (&|d| d["steps"][1]["args"] = json!({ "description": "x" }), "page"),
@@ -275,7 +276,9 @@ fn marking() -> Value {
 }
 
 fn place(p: &Plugins, prj: &mut Project, h: &mut History) -> u64 {
-    let args = json!({ "page": "11", "symbol": "coil", "x": 40, "y": 40 });
+    // Beside the ones placed before.
+    let x = 40 + 20 * prj.pages.iter().find(|pg| pg.name == "11").unwrap().symbols.iter().filter(|s| s.sym == "coil" && s.pos.y == 40.0).count();
+    let args = json!({ "page": "11", "symbol": "coil", "x": x, "y": 40 });
     p.run_txn(p.command("place_symbol").unwrap(), h, prj, Origin::Cli, true, args.as_object().unwrap()).unwrap().0["id"].as_u64().unwrap()
 }
 
@@ -334,7 +337,7 @@ fn a_script_runs_by_itself_only_where_the_user_allows_it() {
 #[test]
 fn scripts_that_set_each_other_off_are_stopped() {
     // Each run writes something new.
-    let other = |name: &str| json!({ "name": name, "on": {}, "steps": [{ "command": "place_symbol", "args": { "page": "11", "symbol": "coil", "x": 40, "y": 40 } }] });
+    let other = |name: &str| json!({ "name": name, "on": {}, "steps": [{ "command": "add_text", "args": { "page": "11", "text": "Again", "x": 40, "y": 40 } }] });
     let (mut p, mut prj, _) = setup(other("one"));
     prj.scripts.push(script(other("two")));
     let mut h = History::new(&prj);

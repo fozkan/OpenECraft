@@ -255,11 +255,11 @@ impl<'a> DynamicBatch<'a> {
         }
         if !ops.is_empty() {
             let own = std::mem::replace(&mut self.history.origin, self.origin);
-            let done = self.history.track_ops(self.prj, ops, name);
+            let done = self.history.track_told(self.prj, ops, name);
             self.history.origin = own;
-            if !done {
+            if let Err(e) = done {
                 *self.prj = before;
-                return Err(openecraft_i18n::tr("The change could not be made an undo step and was not made").to_string());
+                return Err(e);
             }
         }
         if self.history.state() != state {
@@ -312,6 +312,8 @@ pub struct Plugins {
     translators: crate::builtin::languages::Translators,
     /// The property gallery of the enabled plugins, for the built-in commands of it.
     gallery: crate::builtin::properties::Gallery,
+    /// The numbering schemes the enabled plugins offer, for the built-in commands of item numbers.
+    numbering: crate::builtin::numbering::Offered,
     /// The commands of the enabled plugins, for the built-in `define_script`.
     known: crate::builtin::scripts::Commands,
     /// The record kinds of the enabled plugins, for the built-in commands of records.
@@ -352,7 +354,7 @@ impl Plugins {
         // A format can read them before anything builds an index.
         openecraft_core::references::install();
         let mut p = Plugins { reserved: reserved.into_iter().map(Into::into).collect(), ..Default::default() };
-        for plugin in crate::builtin::plugins_with(p.models.clone(), p.reports.clone(), p.translators.clone(), p.known.clone(), p.record_kinds.clone(), p.gallery.clone()) {
+        for plugin in crate::builtin::plugins_with(p.models.clone(), p.reports.clone(), p.translators.clone(), p.known.clone(), p.record_kinds.clone(), p.gallery.clone(), p.numbering.clone()) {
             if let Err(e) = p.add(plugin.as_ref(), Origin::BuiltIn) {
                 p.errors.push(e);
             }
@@ -413,6 +415,9 @@ impl Plugins {
                 return Err(tr_fmt!("Plugin {}: the name '{}' is invalid or already taken", info.id, bad));
             }
         }
+        for s in &registry.numbering_schemes {
+            crate::builtin::numbering::check(&s.scheme).map_err(|e| tr_fmt!("Plugin {}: {}", info.id, e))?;
+        }
         for s in &registry.symbols {
             let taken = registry.symbols.iter().filter(|o| o.key == s.key).count() > 1 || self.loaded.iter().any(|l| l.registry.symbols.iter().any(|o| o.key == s.key));
             // A key like `user:lamp@2` is the symbol `user:lamp` drawn larger.
@@ -461,6 +466,9 @@ impl Plugins {
         }
         if let Ok(mut gallery) = self.gallery.write() {
             *gallery = self.gallery().cloned().collect();
+        }
+        if let Ok(mut numbering) = self.numbering.write() {
+            *numbering = self.numbering_schemes().cloned().collect();
         }
         if let Ok(mut kinds) = self.record_kinds.write() {
             *kinds = self.loaded.iter().filter(|l| l.enabled).flat_map(|l| l.registry.record_kinds.iter().map(|(name, kind)| (format!("{}.{name}", l.info.id), kind.clone()))).collect();
@@ -882,6 +890,11 @@ impl Plugins {
         self.letter_schemes().find(|s| s.name == name)
     }
 
+    /// The numbering schemes of item numbers the plugins offer.
+    pub fn numbering_schemes(&self) -> impl Iterator<Item = &crate::NumberingScheme> {
+        self.enabled().flat_map(|r| &r.numbering_schemes)
+    }
+
     /// The views the plugins register (the built-in ones first).
     pub fn views(&self) -> impl Iterator<Item = &ViewDef> {
         self.enabled().flat_map(|r| &r.views)
@@ -1237,17 +1250,17 @@ impl Plugins {
         let undo: Vec<_> = ops.iter().rev().map(openecraft_core::engine::Op::inverse).collect();
         let own = std::mem::replace(&mut history.origin, origin);
         history.operation = command.operation.as_ref().map(|o| openecraft_core::engine::Operation { kind: o.key.clone(), params: args.clone() });
-        let done = ops.is_empty() || history.track_ops(prj, ops, &command.name);
+        let done = if ops.is_empty() { Ok(()) } else { history.track_told(prj, ops, &command.name) };
         history.operation = None;
         history.origin = own;
-        // The ops do not fit the committed project (an edit still pending, which the front ends commit first): the
-        // command is taken back, so that no change is left without a step.
-        if !done {
+        // The ops do not fit the committed project (an edit still pending, which the front ends commit first) or bring a number
+        // no file can hold: the command is taken back, so that no change is left without a step.
+        if let Err(e) = done {
             match before {
                 Some(before) => *prj = before,
                 None => prj.apply_step(&undo).map_err(|e| e.to_string())?,
             }
-            return Err(openecraft_i18n::tr("The change could not be made an undo step and was not made").to_string());
+            return Err(e);
         }
         Ok((value, kept))
     }

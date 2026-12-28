@@ -381,3 +381,13 @@ fn a_number_too_large_to_be_stored_is_not_imported() {
     let text = format!("part_number;price;stock;lead_time_days\n{};{huge};{huge};{huge}\n", prj.parts[0].number);
     assert!(import(&prj, &an, connector("erp").unwrap(), &text, &BTreeMap::new()).unwrap().changes.is_empty());
 }
+
+#[test]
+fn an_imported_part_of_a_plug_is_its_housing_and_not_its_contact() {
+    let mut prj = Project::default();
+    let contact = crate::model::PartRef { number: "T.PIN".into(), pins: vec!["1".into()], ..Default::default() };
+    prj.devices.entry("-X10".into()).or_default().parts.push(contact);
+    let change = Change { target: Target::Device, key: "-X10".into(), field: Field::PartNumber, old: String::new(), new: "T.HOUSING".into(), conflict: false };
+    assert!(set(&mut prj, &Analysis::default(), &change, (None, false)));
+    assert_eq!(prj.devices["-X10"].parts.iter().map(|r| (r.number.as_str(), r.pins.len())).collect::<Vec<_>>(), [("T.HOUSING", 0), ("T.PIN", 1)]);
+}

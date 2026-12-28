@@ -697,7 +697,8 @@ impl Entry {
         let mut out = vec![("variant".to_string(), Node::Value(part.variant.clone().into())), ("number".to_string(), Node::Value(part.number.clone().into()))];
         for (key, value) in &mine {
             let named = ["variant", "number", "variant_of"].contains(&key.as_str());
-            if !named && (variant::OWN.contains(&key.as_str()) || find(&theirs, key).as_ref() != Some(value)) {
+            let goes_with = variant::follows(key).iter().any(|k| find(&theirs, k) != find(&mine, k));
+            if !named && (goes_with || variant::OWN.contains(&key.as_str()) || find(&theirs, key).as_ref() != Some(value)) {
                 out.push((key.clone(), value.clone()));
             }
         }

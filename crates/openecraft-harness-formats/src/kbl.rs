@@ -13,7 +13,7 @@
 use openecraft_core::production::FerruleCodeExt;
 use crate::analysis::Analysis;
 use crate::harness::topology;
-use crate::harness::{self, Harness, HarnessWire};
+use crate::harness::{self, Harness, HarnessWire, Wired};
 use crate::model::{natural_cmp, Project};
 use crate::parts::{FnKind, Part};
 use openecraft_parts::vec3::{cross, norm, V3};
@@ -148,7 +148,7 @@ fn find_part<'a>(prj: &'a Project, number: &str) -> Option<std::borrow::Cow<'a, 
 fn part_fields(x: X, prj: &Project, number: &str, fallback: &str) -> X {
     let p = find_part(prj, number);
     let p = p.as_deref();
-    let description = p.map(|p| p.description.as_str()).filter(|d| !d.is_empty()).unwrap_or(fallback);
+    let description = p.map(|p| p.description_in(&prj.languages.source)).filter(|d| !d.is_empty()).unwrap_or(fallback);
     let x = x
         .k(t("Part_number", number))
         .k(t("Company_name", p.map(|p| p.manufacturer.as_str()).unwrap_or("")))
@@ -296,9 +296,8 @@ struct WireEnd<'a> {
 /// The KBL container of one harness.
 #[allow(clippy::too_many_lines)]
 pub fn container(prj: &Project, an: &Analysis, h: &Harness) -> String {
-    let ws = harness::wires(prj, an, &h.tag);
+    let (ws, topo) = (an.harness_wires(prj, h), an.harness_topology(prj, h));
     let cons = harness::connectors(&ws);
-    let topo = topology::build(prj, an, h, &ws);
     let mut points = Points::default();
     let mut wires_cat = Catalog::new("GW");
     let mut housings = Catalog::new("CH");
@@ -317,7 +316,7 @@ pub fn container(prj: &Project, an: &Analysis, h: &Harness) -> String {
     // ------------------------------------------------------------ wires and cables
     let general_key = |w: &HarnessWire| format!("{} {}", w.cross_section, w.color).trim().to_string();
     let mut cables: Vec<&str> = Vec::new();
-    for w in &ws {
+    for w in ws.iter() {
         if w.cable.is_empty() {
             wires_cat.id(&general_key(w));
         } else if !cables.contains(&w.cable.as_str()) {
@@ -370,7 +369,7 @@ pub fn container(prj: &Project, an: &Analysis, h: &Harness) -> String {
 
     // ------------------------------------------------------------ connector housings
     let plug_tags = crate::plugs::plug_tags(prj);
-    let housing_number = |dev: &str| prj.devices.get(dev).and_then(|d| d.parts.first()).map(|r| r.number.clone()).filter(|n| !n.is_empty()).unwrap_or_else(|| dev.to_string());
+    let housing_number = |dev: &str| prj.devices.get(dev).and_then(|d| d.first_part()).map(|r| r.number.clone()).filter(|n| !n.is_empty()).unwrap_or_else(|| dev.to_string());
     let housing_of: Vec<String> = cons.iter().map(|con| housings.id(&housing_number(&con.device))).collect();
     // Cavities of a housing: the pins of its parts and every pin used at it.
     let mut cavities: BTreeMap<String, Vec<String>> = BTreeMap::new();
@@ -712,7 +711,7 @@ pub fn container(prj: &Project, an: &Analysis, h: &Harness) -> String {
     let housing_mass: f32 = cons
         .iter()
         .filter(|c| plug_tags.contains(&c.device))
-        .filter_map(|c| prj.devices.get(&c.device)?.parts.first())
+        .filter_map(|c| prj.devices.get(&c.device)?.first_part())
         .filter_map(|r| find_part(prj, &r.number))
         .map(|p| p.weight * 1000.0)
         .sum();

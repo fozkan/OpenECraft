@@ -186,9 +186,10 @@ pub fn items(prj: &Project, conns: &[Connection], scope: Scope) -> Vec<Item> {
                     let mut it = Item { label: s.tag.clone(), target: Some((pi, s.id)), ..Default::default() };
                     it.set("tag", s.tag.clone());
                     it.set("description", d.map(|d| d.description.clone()).unwrap_or_default());
-                    it.set("part", parts.first().copied().unwrap_or(""));
+                    let first = d.and_then(|d| d.first_part()).map(|r| r.number.as_str());
+                    it.set("part", first.unwrap_or(""));
                     it.set("parts", parts.len().to_string());
-                    it.set("manufacturer", parts.first().and_then(|n| crate::sizing::part(prj, n)).map(|p| p.manufacturer.clone()).unwrap_or_default());
+                    it.set("manufacturer", first.and_then(|n| crate::sizing::part(prj, n)).map(|p| p.manufacturer.clone()).unwrap_or_default());
                     out.push(it);
                 }
             }

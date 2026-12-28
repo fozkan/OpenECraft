@@ -22,8 +22,8 @@ remaining writer of derived state is placed (the "Hidden derived state" risk bel
 - An open edit that a rebase lands under (changes of others, `Session::sync` and `take_over`) is made again of the
   ops between the new committed project and the project, so it still fits. Ops that still do not fit at a commit
   are not compared whole any more: the change and its fixups are taken back and the user is told, as on the command
-  line. The same holds for an op that would bring a value that is not a number, which no project file can hold (JSON has
-  no NaN); an object that already has one can be edited, repaired and deleted.
+  line. The same holds for an op that would bring a number that is not finite, which no project file can hold (JSON has
+  no NaN and no infinity); an object that already has one can be edited, repaired and deleted.
 
 Tests set up a project before the session is made, write through ops, or use `Prj::test_edit()` and `Session::edit`
 (feature `test-support` of `openecraft-session`, module `session/test_support.rs`, enabled only by dev-dependencies): a guard that records what it

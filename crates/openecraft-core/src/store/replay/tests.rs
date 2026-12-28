@@ -414,3 +414,25 @@ fn the_lines_after_a_cut_that_cannot_be_read_now_do_not_count() {
     fs.failing.lock().unwrap().clear();
     assert_eq!(pending(&fs, &dir).unwrap().seqs().collect::<Vec<_>>(), [2]);
 }
+
+/// An external plugin counts the ids of its objects itself, so two programs may still give the same one.
+#[test]
+fn a_new_object_under_an_id_the_files_have_for_another_is_a_conflict() {
+    let before = crate::sample::demo_project();
+    let id = before.clone().new_id();
+    let with = |page: usize, text: &str| {
+        let mut prj = before.clone();
+        prj.pages[page].texts.push(crate::model::TextItem { id, text: text.into(), ..Default::default() });
+        prj.fix_next_id();
+        prj
+    };
+    for page in [0, 1] {
+        let files = with(0, "Theirs");
+        let (next, report) = redo(&files, &before, &with(page, "Ours"), 0);
+        assert_eq!(report.conflicts.iter().map(|c| c.target.clone()).collect::<Vec<_>>(), [id.to_string()], "page {page}");
+        assert!(next.pages[0].texts.iter().any(|t| t.text == "Theirs"));
+    }
+    // The same object made twice is one.
+    let (next, report) = redo(&with(0, "Both"), &before, &with(0, "Both"), 0);
+    assert!(report.conflicts.is_empty() && next.pages[0].texts.iter().filter(|t| t.id == id).count() == 1);
+}

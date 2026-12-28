@@ -267,6 +267,7 @@ impl Plan {
     pub fn apply(&self) -> Result<PathBuf, String> {
         let (fs, dir) = (&*self.fs, folder_of(&self.manifest));
         refuse_open_elsewhere(fs, dir)?;
+        let turn = fold::turn(fs, dir)?;
         for (rel, before) in &self.before {
             let now = match fs.read(&dir.join(rel)) {
                 Ok(content) => Some(stamps::hash(&content)),
@@ -295,6 +296,7 @@ impl Plan {
             writes.push((integrity::HASHES.to_string(), integrity::hashes_json(hashes, blake3).into_bytes()));
         }
         fold::apply(fs, dir, &writes, &self.removes, &fold::Retry::default()).map_err(|stopped| with_copies(stopped.error, &kept))?;
+        drop(turn);
         layout::forget_record(&self.fs, &self.manifest);
         ProjectFolder::open_in(&self.fs, &self.manifest).and_then(|folder| folder.peek()).map_err(|e| with_copies(e, &kept))?;
         Ok(kept)

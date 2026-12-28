@@ -284,6 +284,10 @@ fn delete(prj: &mut Project, tags: &BTreeSet<String>, mut items: BTreeSet<(usize
         let used = switched_off || prj.pages.iter().flat_map(|p| &p.symbols).any(|s| &s.tag == tag) || prj.layout.enclosures.iter().flat_map(|e| &e.items).any(|it| &it.tag == tag);
         if !used {
             prj.devices.remove(tag);
+            // A plug with a definition would stay without its pins.
+            if prj.plugs.get(tag).is_some_and(|d| d.definition.is_some()) {
+                prj.plugs.remove(tag);
+            }
         }
     }
     done

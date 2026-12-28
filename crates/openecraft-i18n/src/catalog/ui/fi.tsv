@@ -14,8 +14,10 @@ Accessory list: {}	Lisävarusteluettelo: {}
 Accessory lists	Lisävarusteluettelot
 Accessory, mounted: {}	Lisävaruste, asennus: {}
 Add connection point	Lisää liitäntäpiste
+Add currency	Lisää valuutta
 Add cutout	Lisää aukko
 Add function	Lisää toiminto
+Add language	Lisää kieli
 Add marked parts to the parts database ({})	Lisää merkityt osat osatietokantaan ({})
 Add restricted area	Lisää kielletty alue
 Add to the parts database	Lisää osatietokantaan
@@ -72,6 +74,7 @@ Forget saved token	Poista tallennettu tunniste
 Front cutout	Etuaukko
 Front cutouts	Etuaukot
 Functions the part provides. Used for device selection, the contact image (reserve contacts), the project check and to assign connection designations. Designations are listed in symbol connection order, separated by blanks.	Osan tarjoamat toiminnot. Käytetään laitevalintaan, kosketinkuvaan (varakoskettimet), projektin tarkistukseen ja liitäntämerkintöjen määrittämiseen. Merkinnät luetellaan symbolin liitäntäjärjestyksessä välilyönneillä erotettuina.
+Further prices	Muut hinnat
 Generate from function template	Luo toimintomallista
 Group by	Ryhmittelyperuste
 Hides this form and takes a screenshot of the window as it is now	Piilottaa tämän lomakkeen ja ottaa kuvakaappauksen ikkunasta sellaisena kuin se nyt on
@@ -118,6 +121,7 @@ Open in the browser	Avaa selaimessa
 OpenECraft uses no tracking and no analytics. Your projects stay where you save them; nothing is sent to the makers of OpenECraft.	OpenECraft ei käytä seurantaa eikä analytiikkaa. Projektisi pysyvät siellä, minne tallennat ne; OpenECraftin tekijöille ei lähetetä mitään.
 Opens your browser and copies the report for you to paste into the GitHub issue form.	Avaa selaimen ja kopioi raportin, jotta voit liittää sen GitHubin issue-lomakkeeseen.
 Opens your browser with the report filled in and copies it. Review and submit it on GitHub.	Avaa selaimen täytetyn raportin kanssa ja kopioi raportin. Tarkista ja lähetä se GitHubissa.
+Other languages	Muut kielet
 Outside the face	Pinnan ulkopuolella
 Pan and zoom together	Panoroi ja zoomaa yhdessä
 Pan only	Vain panorointi
@@ -134,6 +138,8 @@ Remember token on this computer	Muista tunniste tällä tietokoneella
 Remove all	Poista kaikki
 Remove picture	Poista kuva
 Remove screenshot	Poista kuvakaappaus
+Remove the price	Poista hinta
+Remove the texts of this language	Poista tämän kielen tekstit
 Removing the file…	Poistetaan tiedostoa…
 Replaces the connection points by the IEC convention: odd designations at the top, even ones at the bottom	Korvaa liitäntäpisteet IEC-käytännön mukaan: parittomat merkinnät ylhäällä, parilliset alhaalla
 Report copied. Keep it to submit on GitHub when you are online.	Raportti kopioitu. Säilytä se lähettääksesi sen GitHubissa, kun olet verkossa.
@@ -184,7 +190,6 @@ The part does not work without it: selecting the part for a device adds it, and 
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	Osien hallinta ei aseta evästeitä. Se säilyttää palvelimen osoitteen ja asetuksesi selaimesi tallennustilassa; selaimen sivustotietojen tyhjentäminen poistaa ne. Käyttöoikeustokenia ja salasanaasi ei tallenneta.
 The parts manager uses no tracking and no analytics; nothing is sent to the makers of OpenECraft.	Osien hallinta ei käytä seurantaa eikä analytiikkaa; OpenECraftin tekijöille ei lähetetä mitään.
 The parts server has no library {} yet	Osapalvelimella ei ole vielä kirjastoa {}
-The price refers to this many units	Hinta koskee tätä yksikkömäärää
 The report includes the version, the system and counts of what the open project holds, but no project contents. Review the details before sharing them.	Raportissa on versio, järjestelmä ja avoimen projektin sisältämien kohteiden määrät, mutta ei projektin sisältöä. Tarkista tiedot ennen niiden jakamista.
 The screenshot is not attached by itself: copy or save it, then add it to the GitHub issue form.	Kuvakaappausta ei liitetä itsestään: kopioi tai tallenna se ja lisää se sitten GitHubin issue-lomakkeeseen.
 The successor is not in this parts list	Seuraaja ei ole tässä osaluettelossa
@@ -206,6 +211,7 @@ Use macros	Käytä makroja
 Use model size as mounting data	Käytä mallin kokoa asennustietoina
 Variant ID	Variantin tunnus
 Variant of	Muunnos osasta
+Variant rule	Varianttisääntö
 Voltage / current	Jännite / virta
 WALL	SEINÄ
 Wall mounting	Seinäasennus

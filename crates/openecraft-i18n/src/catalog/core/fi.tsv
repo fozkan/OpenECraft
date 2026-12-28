@@ -530,7 +530,6 @@ Contactor coil KM (GOST)	Kontaktorin kela KM (GOST)
 Contactor main contacts KM (GB)	Kontaktorin pääkoskettimet KM (GB)
 Contactor main contacts KM (GOST)	Kontaktorin pääkoskettimet KM (GOST)
 Contactor main contacts MC (JIS)	Kontaktorin pääkoskettimet MC (JIS)
-Contacts	Koskettimet
 Contacts of relays, contactors and timers	Releiden, kontaktorien ja aikareleiden koskettimet
 Contents	Sisältö
 Continued on the next page	Jatkuu seuraavalla sivulla
@@ -600,6 +599,7 @@ Cross-section {} carries {} A, less than the {} A of {}	Poikkipinta-ala {0} kest
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Sivun {} risteys ei sovi johtimiinsa: se tarvitsee johtimen kaikkiin neljään suuntaan eikä liitäntäpistettä siinä
 Cubic metre per hour	Kuutiometri tunnissa
 Cubic metre per second	Kuutiometri sekunnissa
+Currency of the part prices	Osien hintojen valuutta
 Current capacity (A)	Virrankestoisuus (A)
 Current consumption	Virrankulutus
 Current of the mains and delta contactor	Verkko- ja kolmiokontaktorin virta
@@ -651,7 +651,6 @@ Default folder of libraries	Kirjastojen oletuskansio
 Default folder of projects	Projektien oletuskansio
 Default folder of templates	Mallien oletuskansio
 Default {} ({})	Oletus {} ({})
-Definition	Määritelmä
 Definition points on no line	Määrityspisteet ilman johtoa
 Definition points that contradict each other	Toisensa kanssa ristiriitaiset määrityspisteet
 Degree	Aste
@@ -783,7 +782,6 @@ EMC environment	EMC-ympäristö
 EPLAN project export (.epj)	EPLAN-projektivienti (.epj)
 ERP	ERP
 ERP item master and bill of materials (CSV)	ERP-nimikerekisteri ja osaluettelo (CSV)
-ERP number	ERP-numero
 ETIM class	ETIM-luokka
 Earth electrode	Maadoituselektrodi
 Earth rod	Maadoitussauva
@@ -1983,6 +1981,20 @@ Part variants that are their own base	Osamuunnelmat, jotka ovat oma kantansa
 Part {} contains itself: {}	Osa {} sisältää itsensä: {}
 Part {} is a variant of itself: {}	Osa {} on oman itsensä muunnelma: {}
 Part {} is {} in the PLM system (used by {})	Osa {} on PLM-järjestelmässä tilassa {} (käyttäjä: {})
+Part {}: the current '{}' is far above power over voltage (about {} A): an inrush current?	Osa {}: virta '{}' on selvästi suurempi kuin teho jaettuna jännitteellä (noin {} A): kytkentävirtasysäys?
+Part {}: the current '{}' needs its unit, e.g. {}	Osa {}: virta '{}' tarvitsee yksikkönsä, esim. {}
+Part {}: the datasheet '{}' is neither a web address nor a file of the part	Osa {}: tietolehti '{}' ei ole verkko-osoite eikä osan tiedosto
+Part {}: the depth {} is not plausible	Osa {}: syvyys {} ei ole uskottava
+Part {}: the description is missing	Osa {}: kuvaus puuttuu
+Part {}: the height {} is not plausible	Osa {}: korkeus {} ei ole uskottava
+Part {}: the manufacturer '{}' is spelled '{}' in the other parts	Osa {}: valmistaja '{}' on kirjoitettu muissa osissa muodossa '{}'
+Part {}: the manufacturer is missing	Osa {}: valmistaja puuttuu
+Part {}: the part number is missing	Osa {}: osanumero puuttuu
+Part {}: the power '{}' needs its unit, e.g. {}	Osa {}: teho '{}' tarvitsee yksikkönsä, esim. {}
+Part {}: the price {} is not plausible	Osa {}: hinta {} ei ole uskottava
+Part {}: the voltage '{}' needs its unit, e.g. {}	Osa {}: jännite '{}' tarvitsee yksikkönsä, esim. {}
+Part {}: the weight {} is not plausible	Osa {}: paino {} ei ole uskottava
+Part {}: the width {} is not plausible	Osa {}: leveys {} ei ole uskottava
 Partial	Osittainen
 Partition {}	Väliseinä {}
 Partly cloudy sky	Puolipilvinen taivas

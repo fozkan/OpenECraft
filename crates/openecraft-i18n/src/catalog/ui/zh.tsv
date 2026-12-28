@@ -161,7 +161,6 @@ The one exception is the preset parts server: the public parts server of the Ope
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	部件管理器不设置任何 Cookie。它将服务器的地址和您的设置保存在浏览器的存储中；清除浏览器的网站数据会将其删除。访问令牌和您的密码不会被存储。
 The parts manager uses no tracking and no analytics; nothing is sent to the makers of OpenECraft.	部件管理器不使用跟踪，也不使用分析；不会向 OpenECraft 的开发者发送任何内容。
 The parts server has no library {} yet	零件服务器上还没有库 {}
-The price refers to this many units	价格对应的单位数量
 The report includes the version, the system and counts of what the open project holds, but no project contents. Review the details before sharing them.	报告包含版本、系统以及打开的项目中各类内容的数量，但不包含项目内容。分享前请检查这些信息。
 The screenshot is not attached by itself: copy or save it, then add it to the GitHub issue form.	屏幕截图不会自动附加：请复制或保存它，然后将其添加到 GitHub 的问题表单中。
 The successor is not in this parts list	后续产品不在此部件列表中

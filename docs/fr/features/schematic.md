@@ -618,6 +618,20 @@ peut contourner les symboles et les autres fils
 (A) ; les tronçons de fil colinéaires peuvent être réunis. Aussi sous forme de commandes
 `route` / `autoconnect`.
 
+Faire glisser avec un symbole au curseur place une rangée : des copies suivent le pointeur
+en travers ou le long de la page, à l'écartement de la largeur du symbole par pas de 8 mm
+(les bornes à 8 mm, comme les pôles d'un appareil), et au relâchement toutes sont placées et
+reliées en une seule étape d'annulation. Les bornes continuent la numérotation de leur
+bornier, les contacts celle de leur appareil, les appareils prennent le repère suivant. La
+rangée s'arrête au bord de la page ; Échap l'abandonne et garde l'outil. Un symbole n'est pas
+placé sur le point d'insertion d'un autre symbole, ni là où un point de connexion tomberait
+sur un autre de même direction : un message nomme le symbole présent, et rien de la rangée
+n'est placé. Des points de connexion qui se font face peuvent se toucher et relient leurs
+symboles. Une pompe, une vanne ou un autre symbole à deux ports placé sur un tuyau se tourne
+dans le sens de l'écoulement, d'une pompe ou d'une alimentation vers un orifice
+d'aspiration ; si la page n'indique pas l'écoulement, il se tourne seulement dans la ligne.
+Commande : `place_symbol` (`count`, `pitch`, `down`).
+
 ## Placement des propriétés
 
 Faites glisser le bloc de repère d'un symbole sélectionné ; placez d'autres propriétés
@@ -759,7 +773,7 @@ tracer une définition de câble), calques et le contrôle.
 L'onglet *Non placés* liste ce que les données du projet possèdent mais pas le schéma :
 les canaux des cartes API ayant une description d'appareil qui n'ont pas de symbole
 d'entrée / de sortie (avec leur adresse), les fonctions des articles affectés qu'aucun
-symbole n'utilise (bobines, contacts avec leurs désignations), et les potentiels définis
+symbole n'utilise (bobines, contacts avec leurs désignations), les broches définies des connecteurs sans symbole, et les potentiels définis
 dans le projet qu'aucun point de connexion de potentiel ne porte encore ; faites-en
 glisser un dans la page (ou cliquez dessus, puis dans la page) pour le placer avec
 repère, adresse et désignations. Commande :
@@ -795,6 +809,18 @@ par langue – les textes du projet à partir du dictionnaire, les rapports et l
 cartouches dans cette langue (anglais, allemand, français, espagnol ; les autres langues
 reçoivent des titres de rapport en anglais).
 
+**Les langues d'affichage** montrent un projet en plusieurs langues à la fois : choisissez-les dans *Données de projet ›
+Langues du projet…*, dans l'ordre des pages (ligne de commande : `set_project_languages` avec `display`).
+Les textes de fonction, les textes libres, les descriptions de page et de projet, les champs du cartouche et les titres
+des rapports sont alors dans la première langue, les autres en dessous, ou sur une ligne avec un séparateur. Un texte
+sans traduction s'affiche dans la langue source, des textes égaux une seule fois ; les repères d'appareils et les autres
+désignations restent tels quels. Un champ du cartouche garde sa place : ses langues sont écrites plus petit autour de la
+ligne d'origine. Un texte libre ou une propriété placée peut n'afficher qu'une langue (*Langues* dans ses propriétés) :
+une du projet, la langue de l'interface ou la langue d'affichage 1 à 5, qui suit l'ordre choisi. Un export dans une
+langue omet les autres, sauf dans les textes limités à une autre langue et sur les pages de rapport figées, qui gardent
+ce qu'elles montrent. Les mots qu'un rapport écrit dans ses lignes (types, états) restent dans la langue de l'interface,
+dans un export dans la langue de celui-ci. Sans langue d'affichage, les pages montrent la langue source comme avant.
+
 Une entrée couvre tous les textes qui ne diffèrent que par leurs nombres : dans la ligne
 source et sa traduction, `%0` à `%99` représentent chacun une suite de chiffres. `Motor %0`
 traduit « Motor 1 » et « Motor 40 », et « 1.3kw » est `%0.%1kw`, un nombre décimal en étant
@@ -810,6 +836,14 @@ Les noms de produits, références et autres textes qui restent tels quels vont 
 dictionnaire et *Ne pas traduire*) ; `OEC-%0` représente chaque numéro d'une série. Un texte
 de la liste reste inchangé dans chaque langue, même si le dictionnaire en a une traduction,
 n'est pas signalé comme manquant et n'est pas envoyé à une traduction automatique.
+
+Une partie du projet se traduit par ses pages (ou une section de travail) dans la même fenêtre :
+*Aperçu de la traduction* cherche les textes ouverts dans le dictionnaire système, demande le
+reste au traducteur d'un plugin et montre le résultat ; *Appliquer* le reprend en une étape
+d'annulation. Un texte utilisé aussi sur d'autres pages y est traduit également, et l'aperçu le
+dit. Pour un traducteur externe, les mots manquants de ces pages sortent en CSV ou Excel avec une
+colonne par langue, et *Importer la liste…* montre ce que la liste remplie changerait. La
+corbeille à côté d'une langue cible la retire avec toutes ses traductions.
 
 ## Modèles de projet
 

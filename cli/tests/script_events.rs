@@ -101,15 +101,15 @@ fn held_back(answer: &str) -> bool {
 #[test]
 fn an_event_starts_a_stored_script_on_the_command_line() {
     let plant = Plant::new("cli");
-    let place = ["place_symbol", "--page", "1", "--symbol", "coil", "--x", "40", "--y", "40"];
+    let place = |x| ["place_symbol", "--page", "1", "--symbol", "coil", "--x", x, "--y", "40"];
     let before = plant.description("plant.oec");
     plant.run(None, &["define_script", "--definition", &marking().to_string()]);
 
-    let placed = plant.run(None, &place);
+    let placed = plant.run(None, &place("40"));
     assert!(held_back(&placed.to_string()), "{placed}");
     assert_eq!(plant.description("plant.oec"), before);
 
-    let placed = plant.run(Some("mark"), &place);
+    let placed = plant.run(Some("mark"), &place("80"));
     assert_eq!(plant.description("plant.oec"), format!("Symbol {}", placed["id"]), "{placed}");
     // Another change does not start it.
     plant.run(Some("mark"), &["set_page", "--page", "1", "--description", "By hand"]);

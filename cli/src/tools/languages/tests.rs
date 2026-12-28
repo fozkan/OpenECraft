@@ -61,3 +61,36 @@ fn an_import_that_names_a_placeholder_its_line_lacks_changes_nothing() {
     let dict = openecraft_client::places::read_dictionary(std::path::Path::new(file)).unwrap();
     assert_eq!((dict.len(), dict["Motor %0"]["de"].as_str()), (1, "Antrieb %0"));
 }
+
+#[test]
+fn the_missing_words_of_two_pages_go_out_per_language_and_come_back_as_one_step() {
+    let dir = temp_dir("missing-words");
+    let mut s = demo();
+    run(&mut s, "set_project_languages", json!({ "source": "en", "targets": "de fr" })).unwrap();
+    let pages = s.project().unwrap().pages.iter().filter(|p| p.symbols.iter().any(|s| !s.function_text.is_empty())).take(2).map(openecraft_core::structure::page_full_name).collect::<Vec<_>>().join("; ");
+    let open = |s: &mut Session, lang: &str| run(s, "missing_words", json!({ "language": lang, "pages": pages })).unwrap()[0]["words"].as_array().unwrap().len();
+    let (german, french) = (open(&mut s, "de"), open(&mut s, "fr"));
+    assert!(german > 0);
+    let export = json!({ "format": "missing_words", "page": pages, "options": "target=de" });
+    let csv = run(&mut s, "export", export.clone()).unwrap().as_str().unwrap().to_string();
+    assert_eq!(csv.lines().next(), Some("\u{feff}en;used_in;de"));
+    let mut in_german = export;
+    in_german["language"] = "de".into();
+    assert_eq!(run(&mut s, "export", in_german).unwrap().as_str(), Some(csv.as_str()), "the texts stay in the source language whatever language is asked for");
+    let xlsx = dir.join("words.xlsx");
+    run(&mut s, "export", json!({ "format": "missing_words_xlsx", "page": pages, "options": "target=de", "path": xlsx.to_str().unwrap() })).unwrap();
+    let mut rows = openecraft_core::xlsx::read(&std::fs::read(&xlsx).unwrap()).unwrap().remove(0).1;
+    assert_eq!(rows.len(), german + 1);
+    for r in rows.iter_mut().skip(1) {
+        let text = r[0].clone();
+        r.resize(3, String::new());
+        r[2] = format!("[de] {text}");
+    }
+    std::fs::write(&xlsx, openecraft_core::xlsx::write_exact(&[("Sheet1".into(), rows)])).unwrap();
+    let before = s.project().unwrap().clone();
+    let dry = run(&mut s, "import_into", json!({ "path": xlsx.to_str().unwrap() })).unwrap();
+    assert_eq!((dry["merger"].as_str(), dry["applied"].as_bool(), dry["changed"].as_u64()), (Some("missing_words"), Some(false), Some(german as u64)));
+    assert_eq!(s.project().unwrap(), &before);
+    one_step(&mut s, "import_into", json!({ "path": xlsx.to_str().unwrap(), "dry_run": false }), "import_into");
+    assert_eq!((open(&mut s, "de"), open(&mut s, "fr")), (0, french));
+}

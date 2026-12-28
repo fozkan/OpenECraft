@@ -45,17 +45,9 @@ impl Workspace for Tools<'_> {
             return self.take_program(ran);
         }
         let tools = openecraft_assistant::host::project_tools(plugins);
-        let mut no_files = |_: &Project, name: &str, args: &mut Map<String, Value>| -> Result<(), String> {
-            if openecraft_assistant::host::names_file(name, args) {
-                return Err(openecraft_api::coded(
-                    openecraft_api::ErrorKind::Refused,
-                    format!("{name} reads and writes no files here"),
-                ));
-            }
-            Ok(())
-        };
+        let mut check = |_: &Project, name: &str, args: &mut Map<String, Value>| openecraft_assistant::host::check_program_call(name, args);
         self.0.with_dynamic_batch(openecraft_core::engine::Origin::Mcp, RUN_CODE.name, |batch| {
-            openecraft_assistant::codemode::run_in_batch(code, dry_run, plugins, &tools, offer, batch, read_only, &mut no_files, &|| false)
+            openecraft_assistant::codemode::run_in_batch(code, dry_run, plugins, &tools, offer, batch, read_only, &mut check, &|| false)
         })
     }
 

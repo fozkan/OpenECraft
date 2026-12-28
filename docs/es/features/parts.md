@@ -142,6 +142,28 @@ rápido.
   sus `<variant>`, con sus posiciones de accesorios, de modo que los artículos importados se
   vuelven a leer tal como eran; una variante cuyo artículo base no está en la exportación es
   un `<part>` propio.
+- **Variantes elegidas por regla**: la *Regla de variante* de una variante (pestaña *Portal de
+  datos*) dice cuándo se toma, como expresión del lenguaje de formato leída en el dispositivo
+  (`device.location = "A1"`). Al elegir o asignar el artículo base a un dispositivo se toma la
+  variante cuya regla se cumple, o el artículo base si no se cumple ninguna; cuando se cumplen las
+  reglas de varias, la selección se rechaza y las nombra. `select_variants` (línea de comandos /
+  MCP) vuelve a seguir las reglas tras un cambio del proyecto; una variante sin regla se eligió a
+  mano y se queda. El artículo base y sus variantes con regla entran juntos en el proyecto. Columna
+  CSV `Variant rule`.
+- **Textos por idioma**: la descripción y la nota pueden tener un texto para cada idioma (pestaña
+  *General*, *Otros idiomas*). Los informes, la lista de materiales y las exportaciones muestran el
+  del idioma de origen del proyecto, una salida en otro idioma el de su idioma; si no lo hay, valen
+  la descripción y la nota del artículo. Las páginas con idiomas de visualización muestran el texto
+  de cada uno; el que el artículo no tiene se toma del diccionario de traducción. Los archivos XML de EPLAN y EDZ traen y conservan todos sus
+  idiomas. Columnas CSV `Descriptions` y `Notes` (un objeto JSON por código de idioma).
+- **Precios en varias monedas**: además de su precio, un artículo puede tener uno para cada otra
+  moneda, cada uno con su propia unidad de precio (pestaña *Precios / otros*, *Otros precios*). El ajuste
+  del proyecto `project.part_currency` (*Moneda de los precios de los artículos* en los ajustes)
+  elige el que muestran los informes, la lista de materiales y las exportaciones; sin él, cada
+  artículo muestra el suyo. Los precios nunca se convierten: un artículo sin precio en la moneda
+  elegida muestra `?`, igual que las sumas de las que forma parte. Columna CSV `Prices` (un objeto
+  JSON por moneda). En la línea de comandos / MCP, `set_part_data` define los textos, los precios y
+  la regla de variante de un artículo del proyecto.
 - **Datos de montaje tipificados** por artículo (pestaña *Montaje*): distancias (arriba,
   abajo, izquierda, derecha, frente, CEM, espacio de servicio), taladros de montaje con
   rosca, recortes de puerta, frontales y de cara (varios por artículo, cada uno redondo o
@@ -154,6 +176,17 @@ rápido.
   más antiguos con estos valores como líneas `Key: value` en los datos técnicos siguen
   funcionando; las importaciones y el catálogo integrado pasan tales líneas a los campos
   tipificados, y el editor de artículos lo ofrece para los artículos existentes.
+- **Puntos de montaje y superficies de colocación** del fabricante (pestaña *Montaje*, *Puntos de montaje*;
+  columna CSV `Mounting points`): `handle foot 10/95/0; receiver front 0/0/60 45 x 90`. Un `handle` es un punto de
+  agarre por el que se sujeta el artículo, un `receiver` un punto de montaje que recibe el punto de agarre de otro
+  artículo, cada uno con un nombre y su lugar desde la arista superior izquierda del dorso del artículo (x a la
+  derecha, y hacia abajo, z hacia delante, mm); uno con tamaño es una superficie de colocación con sus esquinas, los
+  centros de sus bordes y su centro. El diseño del armario los ofrece junto a los puntos integrados (comando
+  `set_part_mounting`).
+- **Macro del fabricante** (pestaña *Gráficos*, *Macro*): un archivo de macro con una macro de ventana. Al
+  colocar el artículo en una página se dibuja la macro, como dispositivo nuevo con el artículo y sus accesorios
+  obligatorios. Si la macro tiene una disposición de armario, sus elementos son la macro 3D del artículo: colocado en un
+  armario, el artículo trae los demás en un grupo (comando `set_part_macro`).
 - **Puntos de conexión** por artículo (designación, posición en la vista frontal, la
   dirección por la que sale el hilo); los artículos que no tienen propios los reciben de
   las plantillas de función según la convención IEC (designaciones impares arriba, pares
@@ -270,6 +303,13 @@ una sala.
   en el orden del esquema.
 - **Números de artículo que solo difieren en mayúsculas y minúsculas** (`SIE.3RT2015` y
   `Sie.3rt2015`): la comprobación `part_number_case` avisa de ellos.
+- **Comprobaciones de los artículos:** la comprobación del proyecto examina cada artículo del proyecto, usado o no: un
+  número de artículo asignado dos veces (`part_number_twice`), una propiedad que falta o es errónea, como una medida
+  negativa o una tensión sin unidad (`part_properties`), un *Número ERP* o *Número PDM* en varios artículos
+  (`part_system_numbers`; también cuenta el número que una importación ERP dio al artículo) y los artículos
+  descatalogados con su sucesor (`part_lifecycle`). El esquema de comprobación dice cuáles se ejecutan y con qué
+  nivel, y un mensaje aceptado como comprobado sigue aceptado en la siguiente ejecución. El árbol de artículos del
+  proyecto marca los que tienen mensajes abiertos, y un clic en el mensaje del panel Mensajes abre el artículo.
 
 ## Importación y exportación
 

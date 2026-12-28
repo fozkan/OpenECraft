@@ -26,6 +26,8 @@
 //! new may take the place of an item the project uses: such a row is not taken by default ([`ask_for_used`]).
 
 use crate::fsys::FileSystem;
+use crate::model::macros::Macro;
+use crate::model::ops::Clip;
 use crate::model::Project;
 use crate::storage::library::{self, Item};
 use crate::storage::{self, Files};
@@ -506,6 +508,26 @@ pub fn diff(before: &Value, after: &Value) -> Vec<Field> {
     let mut out = Vec::new();
     walk(String::new(), Some(before), Some(after), &mut out);
     out
+}
+
+/// The fields `after` changes in the macro `before` ([`diff`]), a drawing as one field: what it holds and its hash.
+pub fn macro_diff(before: &Macro, after: &Macro) -> Vec<Field> {
+    let drawing = |clip: &Clip| {
+        let holds = Macro { clip: clip.clone(), ..Default::default() }.summary();
+        json!(format!("{holds} ({})", &library::item_hash(&json!(clip))[..8]))
+    };
+    let shown = |m: &Macro| {
+        let mut value = json!(m);
+        value["clip"] = drawing(&m.clip);
+        for (i, v) in m.variants.iter().enumerate() {
+            value["variants"][i]["clip"] = drawing(&v.clip);
+        }
+        for (i, r) in m.representations.iter().enumerate().filter(|(_, r)| !r.clip.is_empty()) {
+            value["representations"][i]["clip"] = drawing(&r.clip);
+        }
+        value
+    };
+    diff(&shown(before), &shown(after))
 }
 
 /// The fields a take of `row` changes in the project's item ([`diff`]): every field added for a new

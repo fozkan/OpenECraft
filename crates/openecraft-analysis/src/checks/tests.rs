@@ -606,6 +606,7 @@ fn on_the_whole_project(name: &str, prj: &Project, an: &Analysis) -> Vec<Issue> 
         "routing_3d" => check_routing(&an.routing),
         "harnesses" => check_harnesses(prj, an),
         "moved_lines" => check_moved_lines(prj),
+        "part_properties" => super::parts::check_properties(prj),
         _ => unreachable!("{name}"),
     }
 }
@@ -619,6 +620,7 @@ fn on_the_whole_project(name: &str, prj: &Project, an: &Analysis) -> Vec<Issue> 
 /// for a wire that does not exist and a crossing of a door leaf that does not exist.
 fn odd_demo() -> Project {
     let mut odd = demo_project();
+    odd.parts.push(openecraft_core::model::Part { number: "ODD.1".into(), width: -1.0, ..Default::default() });
     let an = Analysis::build(&odd);
     let at = an.ends.points().find(|p| an.ends.wires_at(p).len() == 2).expect("a point with two wires").to_string();
     odd.layout.ferrules = true;
@@ -1772,6 +1774,7 @@ fn every_built_in_check_has_its_trade_and_fluid_power_is_no_electrical_check() {
     assert_eq!((trade("devices"), trade("fluid_and_process"), trade("installation"), trade("duct_fill"), trade("page_numbers")), ("electrical", "fluid", "installation", "mechanical", ""));
     assert_eq!(trade("plot_frame_areas"), "", "plot frames are shared by all trades");
     assert_eq!(trade("symbol_inputs"), "", "symbols of every trade can have inputs");
+    assert_eq!(trade("macro_values"), "", "macros of every trade can have parameters");
     assert!(checks.iter().all(|c| c.trade == trade_of(&c.name)));
 }
 
@@ -1844,7 +1847,7 @@ fn a_record_that_names_a_deleted_object_is_reported() {
 #[test]
 fn the_safety_checks_are_all_on_the_list_of_the_sign_offs() {
     use openecraft_core::signoff::{SAFETY_CHECKS, SAFETY_TRADE};
-    let source = include_str!("../checks.rs");
+    let source = include_str!("../checks.rs").replace("\r\n", "\n");
     let body = &source[source.find("pub fn builtin()").unwrap()..];
     let body = &body[..body.find("\n}\n").unwrap()];
     let checks = builtin();

@@ -13,8 +13,10 @@ Accessory list: {}	Tillbehörslista: {}
 Accessory lists	Tillbehörslistor
 Accessory, mounted: {}	Tillbehör, monterat: {}
 Add connection point	Lägg till anslutningspunkt
+Add currency	Lägg till valuta
 Add cutout	Lägg till urtag
 Add function	Lägg till funktion
+Add language	Lägg till språk
 Add marked parts to the parts database ({})	Lägg till markerade artiklar i artikeldatabasen ({})
 Add restricted area	Lägg till spärrat område
 Add to the parts database	Lägg till i artikeldatabasen
@@ -64,6 +66,7 @@ Floor mounting	Golvmontage
 Front cutout	Frontutskärning
 Front cutouts	Frontutskärningar
 Functions the part provides. Used for device selection, the contact image (reserve contacts), the project check and to assign connection designations. Designations are listed in symbol connection order, separated by blanks.	Funktioner som artikeln tillhandahåller. Används för apparatval, kontaktbilden (reservkontakter), projektkontrollen och för att tilldela anslutningsbeteckningar. Beteckningarna anges i symbolens anslutningsordning, åtskilda med blanksteg.
+Further prices	Fler priser
 Generate from function template	Generera från funktionsmall
 Group by	Gruppera efter
 Hides this form and takes a screenshot of the window as it is now	Döljer formuläret och tar en skärmbild av fönstret som det ser ut nu
@@ -108,6 +111,7 @@ Open in the browser	Öppna i webbläsaren
 OpenECraft uses no tracking and no analytics. Your projects stay where you save them; nothing is sent to the makers of OpenECraft.	OpenECraft använder ingen spårning och ingen analys. Dina projekt stannar där du sparar dem; ingenting skickas till utvecklarna av OpenECraft.
 Opens your browser and copies the report for you to paste into the GitHub issue form.	Öppnar webbläsaren och kopierar rapporten så att du kan klistra in den i GitHubs ärendeformulär.
 Opens your browser with the report filled in and copies it. Review and submit it on GitHub.	Öppnar webbläsaren med rapporten ifylld och kopierar den. Granska och skicka den på GitHub.
+Other languages	Andra språk
 Outside the face	Utanför ytan
 Pan and zoom together	Panorera och zooma samtidigt
 Pan only	Endast panorera
@@ -122,6 +126,8 @@ Remember sign-in	Kom ihåg inloggning
 Remove all	Ta bort alla
 Remove picture	Ta bort bild
 Remove screenshot	Ta bort skärmbilden
+Remove the price	Ta bort priset
+Remove the texts of this language	Ta bort texterna på detta språk
 Removing the file…	Tar bort filen…
 Replaces the connection points by the IEC convention: odd designations at the top, even ones at the bottom	Ersätter anslutningspunkterna enligt IEC-konventionen: udda beteckningar upptill, jämna nedtill
 Report copied. Keep it to submit on GitHub when you are online.	Rapporten har kopierats. Spara den för att skicka den på GitHub när du är online.
@@ -166,7 +172,6 @@ The one exception is the preset parts server: the public parts server of the Ope
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	Artikelhanteraren sätter inga cookies. Den lagrar serverns adress och dina inställningar i webbläsarens lagringsutrymme; om du rensar webbplatsdata i webbläsaren tas de bort. Åtkomsttoken och ditt lösenord sparas inte.
 The parts manager uses no tracking and no analytics; nothing is sent to the makers of OpenECraft.	Artikelhanteraren använder ingen spårning och ingen analys; ingenting skickas till utvecklarna av OpenECraft.
 The parts server has no library {} yet	Artikelservern har inget bibliotek {} än
-The price refers to this many units	Priset avser så här många enheter
 The report includes the version, the system and counts of what the open project holds, but no project contents. Review the details before sharing them.	Rapporten innehåller versionen, systemet och antal av det som det öppna projektet innehåller, men inget projektinnehåll. Granska uppgifterna innan du delar dem.
 The screenshot is not attached by itself: copy or save it, then add it to the GitHub issue form.	Skärmbilden bifogas inte av sig själv: kopiera eller spara den och lägg sedan till den i GitHubs ärendeformulär.
 The successor is not in this parts list	Efterföljaren finns inte i den här artikellistan
@@ -184,6 +189,7 @@ Uploading {} parts…	Laddar upp {} artiklar…
 Use generated connection points again	Använd genererade anslutningspunkter igen
 Use macros	Använd makron
 Use model size as mounting data	Använd modellens storlek som monteringsdata
+Variant rule	Variantregel
 Voltage / current	Spänning / ström
 WALL	VÄGG
 Wall mounting	Väggmontage

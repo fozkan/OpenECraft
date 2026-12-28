@@ -66,7 +66,7 @@ pub fn find_description(prj: &Project, id: &str) -> Option<DeviceDescription> {
         .iter()
         .find(|d| d.id == id)
         .cloned()
-        .or_else(|| crate::parts::project_part(prj, id).and_then(|p| crate::devdesc::from_part(&p)))
+        .or_else(|| crate::parts::project_part(prj, id).and_then(|p| crate::devdesc::from_part(&crate::parts::shown(prj, p))))
         .or_else(|| crate::devdesc::builtin().into_iter().find(|d| d.id == id))
         .or_else(|| catalog(id).and_then(|p| crate::devdesc::from_part(&crate::parts::variant::resolve(p, &catalog))))
 }
@@ -82,7 +82,7 @@ pub fn description_of(prj: &Project, tag: &str) -> Option<DeviceDescription> {
     let dev = prj.devices.get(tag)?;
     dev.parts.iter().find_map(|r| {
         let part = crate::parts::find_part(prj, None, &r.number)?;
-        crate::devdesc::from_part(&part)
+        crate::devdesc::from_part(&crate::parts::shown(prj, part))
     })
 }
 

@@ -239,3 +239,39 @@ fn a_placeholder_is_typed_digit_by_digit_and_one_the_line_lacks_is_refused_when_
     assert!(errors.len() == 1 && errors[0].contains("%3"), "{errors:?}");
     assert_eq!(frame("").1, Vec::<String>::new(), "told once");
 }
+
+#[test]
+fn a_run_is_shown_first_and_applied_as_one_step() {
+    let mut session = session_with_dictionary();
+    let before = project(&session);
+    let rev = session.history.rev;
+    let args = serde_json::json!({ "pages": openecraft_core::structure::page_full_name(&session.prj.pages[session.page]) });
+    let mut plan = start_run(&session, args.as_object().unwrap(), None, &egui::Context::default()).unwrap();
+    assert!(plan.job.is_none(), "without a translator nothing is waited for");
+    let open = plan.plan.open(&session.prj, "de");
+    assert!(!open.is_empty());
+    plan.plan.add_machine(&session.prj, "de", open.iter().map(|l| (l.clone(), format!("[de] {l}"))).collect());
+    let mut st = LanguagesUi { run: Some(plan), ..Default::default() };
+    // Drawn, not applied.
+    frame(&mut session, &mut st);
+    assert_eq!((project(&session), session.history.rev), (before.clone(), rev));
+    let notice = apply_run(&mut session, &mut st).unwrap();
+    assert!(notice.starts_with(&format!("{} ", open.len())), "{notice}");
+    assert!(st.run.is_none());
+    session.commit(true);
+    assert_eq!(session.history.rev, rev + 1, "one undo step");
+    assert!(start_run(&session, args.as_object().unwrap(), None, &egui::Context::default()).unwrap().plan.open(&session.prj, "de").is_empty());
+    session.undo();
+    assert_eq!(project(&session), before);
+    assert!(apply_run(&mut session, &mut st).is_err());
+}
+
+#[test]
+fn a_language_removed_with_its_translations_is_one_step() {
+    let mut session = session_with_dictionary();
+    let mut st = LanguagesUi::default();
+    let told = one_step_of_any_name(&mut session, |s| languages_step(s, &mut st, Step::DeleteLanguage("de".into()))).unwrap();
+    assert_eq!(told, Some(tr_fmt!("{} translations into {} removed", 1, translation::language_name("de"))));
+    assert!(session.prj.languages.targets.is_empty() && session.prj.languages.dictionary["Unused line"].is_empty());
+    assert!(languages_step(&mut session, &mut st, Step::DeleteLanguage("de".into())).is_err());
+}

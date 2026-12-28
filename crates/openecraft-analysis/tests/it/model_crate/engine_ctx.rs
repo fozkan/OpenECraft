@@ -672,13 +672,13 @@ fn an_edit_that_brings_a_value_that_is_no_number_is_refused_by_name() {
     let tagged = prj.pages[at].symbols.iter().position(|s| !s.tag.is_empty()).unwrap();
     let (page, symbol) = (page_full_name(&prj.pages[at]), prj.pages[at].symbols[tagged].clone());
     let id = prj.pages[at].id;
-    let object = format!("The change gives object {} ({}) on page {page} a value that is not a number", symbol.tag, symbol.id);
+    let object = format!("The change gives object {} ({}) on page {page} a value that is not a finite number", symbol.tag, symbol.id);
     let twin = prj.pages[odd].symbols[0].clone();
     let fresh = prj.next_id + 1000;
     let cases: [(String, Change); 3] = [
         (object.clone(), &|p| p.pages[at].symbols[tagged].pos.y = f32::NAN),
-        (format!("The change gives page {page} a value that is not a number"), &|p| p.pages[at].scale = f32::NAN),
-        (format!("The change gives object {fresh} on page {page} a value that is not a number"), &|p| p.pages[at].symbols.push(openecraft_core::model::SymbolInst { id: fresh, tag: String::new(), ..twin.clone() })),
+        (format!("The change gives page {page} a value that is not a finite number"), &|p| p.pages[at].scale = f32::NAN),
+        (format!("The change gives object {fresh} on page {page} a value that is not a finite number"), &|p| p.pages[at].symbols.push(openecraft_core::model::SymbolInst { id: fresh, tag: String::new(), ..twin.clone() })),
     ];
     for (message, f) in cases {
         for scoped in [false, true] {
@@ -694,11 +694,15 @@ fn an_edit_that_brings_a_value_that_is_no_number_is_refused_by_name() {
             assert!(ctx.ops().is_empty() && copied(h.committed(), &prj) == 0);
         }
     }
-    // An op set by itself is refused when it is made a step.
-    let mut ctx = Ctx::new(&mut prj);
-    ctx.set(symbol.id, PropRef::SymbolPos, Value::Pos(openecraft_core::geom::p(f32::NAN, 1.0))).unwrap();
-    let ops = ctx.into_ops();
-    assert_eq!(h.try_track_ops(&prj, ops, "move").map_err(|e| e.to_string()), Err(object));
+    // An op by itself is refused as well, by the command and, made past it, as a step.
+    for x in [f32::NAN, f32::INFINITY] {
+        let to = Value::Pos(openecraft_core::geom::p(x, 1.0));
+        assert_eq!(Ctx::new(&mut prj).set(symbol.id, PropRef::SymbolPos, to.clone()), Err(object.clone()));
+        let op = TypedOp::set(&prj, symbol.id, PropRef::SymbolPos, to).unwrap();
+        op.apply(&mut prj).unwrap();
+        assert_eq!(h.try_track_ops(&prj, vec![Op::Typed(op)], "move").map_err(|e| e.to_string()), Err(object.clone()));
+        h.revert(&mut prj);
+    }
     assert!(!h.can_undo() && h.committed().pages[at] == *{
         h.revert(&mut prj);
         &prj.pages[at]

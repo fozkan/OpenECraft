@@ -509,6 +509,7 @@ fn run_on_project(run: &mut Session, file: &Path, steps: &[Step], upgrade: bool)
         if !run.dry_run && run.unsaved() {
             run.write_back()?;
             log.push("written".into());
+            log.extend(run.take_warnings());
         }
         Ok(())
     };
@@ -668,6 +669,8 @@ fn convert_project(s: &mut Session, a: &Args) -> Result<Value, String> {
         (None, None) if is_archive => path.with_extension("oec"),
         (None, None) => path.to_path_buf(),
     };
+    // What is open here is what the output will hold, but for its format: only when the open file, unchanged, is written again.
+    let known = crate::session::same_file(&output, path) && s.knows_file(path);
     // In place the same project is written again; another file is never written over by an agent.
     if !crate::session::same_file(&output, path) {
         s.may_replace_other(&output)?;
@@ -716,7 +719,7 @@ fn convert_project(s: &mut Session, a: &Args) -> Result<Value, String> {
         _ => write(&output, prj.checked_json()?.as_bytes())?,
     }
     // The open project read from that file no longer writes over an older format.
-    s.converted_on_disk(&output);
+    s.converted_on_disk(&output, known);
     Ok(with_left_out(json!({ "from": conv.from.shown(), "to": prj.format.shown(), "steps": conv.steps, "output": output.display().to_string() }), &left_out))
 }
 
@@ -921,7 +924,7 @@ fn copy_pages_from_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     let prj = s.project()?;
     let names: Vec<String> = r.pages.iter().filter_map(|id| prj.pages.iter().find(|p| p.id == *id)).map(|p| p.name.clone()).collect();
     let renamed: Vec<Value> = r.renamed.iter().map(|(from, to)| json!({ "from": from, "to": to })).collect();
-    Ok(json!({ "pages": names, "skipped": skipped, "objects": r.objects.len(), "renamed": renamed, "unlinked_reference_drawings": r.unlinked, "unconditioned_options": r.unconditioned, "copied_definitions": { "symbols": r.symbols, "parts": r.parts, "frames": r.frames, "title_blocks": r.title_blocks, "schemes": r.schemes, "report_definitions": r.report_defs, "page_types": r.page_types, "layers": r.layers, "line_types": r.line_types, "connection_classes": r.connection_classes, "options": r.options, "networks": r.networks, "properties": r.properties } }))
+    Ok(json!({ "pages": names, "skipped": skipped, "objects": r.objects.len(), "renamed": renamed, "unlinked_reference_drawings": r.unlinked, "unconditioned_options": r.unconditioned, "copied_definitions": { "macros": r.macros, "symbols": r.symbols, "parts": r.parts, "frames": r.frames, "title_blocks": r.title_blocks, "schemes": r.schemes, "report_definitions": r.report_defs, "page_types": r.page_types, "layers": r.layers, "line_types": r.line_types, "connection_classes": r.connection_classes, "options": r.options, "networks": r.networks, "properties": r.properties } }))
 }
 
 #[cfg(test)]

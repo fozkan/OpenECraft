@@ -43,7 +43,7 @@
 use crate::cabledef;
 use crate::frame::{self, Paper, PlotFrame};
 use crate::geom::p;
-use crate::macros;
+use crate::macros::{self, MacroExt};
 use crate::model::Project;
 use crate::parts::{self, PartsDb};
 use crate::routing;

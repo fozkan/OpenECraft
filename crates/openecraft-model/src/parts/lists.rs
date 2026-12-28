@@ -57,7 +57,7 @@ pub fn missing_required_accessories(prj: &Project, db: Option<&PartsDb>, tag: &s
             };
             for (number, count, choose) in lacks {
                 if !out.iter().any(|m| m.of == r.id && m.number == number) {
-                    out.push(MissingAccessory { of: r.id, number, count: count.saturating_mul(r.count.max(1)), choose });
+                    out.push(MissingAccessory { of: r.id, number, count: count.saturating_mul(r.pieces().max(1)), choose });
                 }
             }
         }

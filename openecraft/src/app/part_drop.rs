@@ -87,6 +87,10 @@ impl App {
     /// Places the main function of a local part as a new device with the part.
     fn place_dropped(&mut self, ctx: &egui::Context, page_i: usize, number: &str, at: P, imported: bool) {
         let Some(page) = self.session.prj.pages.get(page_i).map(|p| p.id) else { return };
+        // The macro of its maker follows the pointer: the next click places it.
+        if openecraft_core::part_macros::schematic(&self.session.prj, &self.parts_db, number).is_some() {
+            return self.arm_part(ctx, number, None);
+        }
         let id = match place_part_step(&mut self.session, &mut self.editor, &self.parts_db, (page_i, page), number, at) {
             Ok(id) => id,
             Err(PlaceError::NoSymbol) => return self.notify_warning(ctx, tr_fmt!("{} has no function with a symbol; assign it to a device in its properties", number)),
@@ -146,9 +150,11 @@ fn place_part_step(session: &mut Session, editor: &mut Editor, db: &parts::Parts
             missed = Some(PlaceError::NoSymbol);
             return Err(String::new());
         };
-        placed = editor.place_part_at(prj, page_i, symbol, pins, number, at).placed;
+        let out = editor.place_part_at(prj, page_i, symbol, pins, number, at);
+        placed = out.placed;
         let Some(id) = placed else {
-            missed = Some(PlaceError::Nothing);
+            // The message names the symbol that lies there.
+            missed = Some(out.message.map_or(PlaceError::Nothing, PlaceError::Refused));
             return Err(String::new());
         };
         parts::assign_placed_function_part(prj, db, page_i, id, number);

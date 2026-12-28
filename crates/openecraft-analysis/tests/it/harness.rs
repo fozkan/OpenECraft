@@ -1,4 +1,6 @@
+use openecraft_core::analysis::{Analysis, QueryDb};
 use openecraft_core::harness::*;
+use openecraft_core::model::Project;
 use openecraft_core::netlist::ConnectionKey;
 use openecraft_core::sample::demo_project;
 
@@ -138,4 +140,91 @@ fn the_connections_of_a_deleted_cable_stay_in_its_harness() {
     let h = prj.harnesses.iter().find(|h| h.tag == "-WH1").unwrap();
     assert!(h.lines.is_empty());
     assert!(!keys.is_empty() && keys.iter().all(|k| h.wires.contains(k)));
+}
+
+/// `prj` with two more harnesses, each of up to twelve of its connections; the topology of the second is stored.
+fn with_harnesses(mut prj: Project) -> Project {
+    let keys: Vec<ConnectionKey> = Analysis::build(&prj).connections.iter().filter(|c| c.harness.is_empty()).map(|c| c.key).collect();
+    for (tag, keys) in ["-WH98", "-WH99"].into_iter().zip(keys.chunks(12)) {
+        let id = prj.new_id();
+        prj.harnesses.push(Harness { id, tag: tag.into(), length: 2.5, ..Default::default() });
+        keys.iter().for_each(|&key| assign(&mut prj, key, tag));
+    }
+    let an = Analysis::build(&prj);
+    topology::store(&mut prj, &an, "-WH99");
+    prj
+}
+
+/// The queries of the harnesses of `prj` against the functions.
+fn assert_queries(prj: &Project, an: &Analysis, what: &str) {
+    for h in &prj.harnesses {
+        let ws = wires(prj, an, &h.tag);
+        assert_eq!(*an.harness_wires(prj, h), ws, "{what}: wires of {}", h.tag);
+        assert_eq!(*an.harness_topology(prj, h), topology::build(prj, an, h, &ws), "{what}: topology of {}", h.tag);
+    }
+}
+
+#[test]
+fn the_queries_give_what_the_functions_give_in_every_example() {
+    assert_queries(&demo_project(), &Analysis::build(&demo_project()), "the demo as it is");
+    let mut sources = std::collections::BTreeSet::new();
+    for (key, prj) in std::iter::once(("demo", demo_project())).chain(openecraft_core::sample::EXAMPLES.iter().map(|e| (e.key, (e.build)()))) {
+        let prj = with_harnesses(prj);
+        let an = Analysis::build(&prj);
+        assert_queries(&prj, &an, key);
+        sources.extend(prj.harnesses.iter().filter(|h| !an.harness_wires(&prj, h).is_empty()).map(|h| an.harness_topology(&prj, h).source.key()));
+    }
+    assert_eq!(sources.into_iter().collect::<Vec<_>>(), ["generated", "layout", "stored"]);
+}
+
+/// The edits of one harness, each with the change set of its step in the history, as the session gives them to the
+/// queries: no page and no enclosure is compared.
+#[test]
+fn an_edit_of_a_harness_computes_no_other_one_and_no_wiring() {
+    let mut prj = with_harnesses(demo_project());
+    prj.normalize();
+    let mut h = openecraft_core::history::History::new(&prj);
+    let mut step = |prj: &mut Project, db: &mut QueryDb| {
+        let rev = h.rev;
+        assert!(crate::model_crate::commit(&mut h, prj));
+        db.set_changes(h.changes_since(rev));
+        let an = db.analyse(prj);
+        assert_eq!(db.compared(), 0, "the change set names the harnesses only");
+        an
+    };
+    let at = prj.harnesses.iter().position(|h| h.tag == "-WH99").unwrap();
+    let mut db = QueryDb::default();
+    let first = db.analyse(&prj);
+    assert_queries(&prj, &first, "the start");
+    let (wiring, connections) = (first.wiring.clone(), first.connections.clone());
+    let mut routes = openecraft_core::routing3d::Cache::default();
+    openecraft_core::routing3d::analyse_cached(&prj, &mut first.wiring.clone(), &connections, &first.open, &mut routes, &|_, _| ());
+    type Edit = (&'static str, usize, fn(&mut Harness));
+    let edits: [Edit; 6] = [
+        ("a moved node", 1, |h| h.nodes[0].pos[0] += 40.0),
+        ("a set length", 1, |h| h.segments[0].length = 777.0),
+        ("a description", 0, |h| h.description.push('x')),
+        ("an end", 0, |h| h.ends.push(openecraft_core::model::harness::End { device: "-K1".into(), terminal: "RING-M4".into(), ..Default::default() })),
+        ("a protection", 0, |h| h.protections.push(Protection { id: "P1".into(), end: 1.0, ..Default::default() })),
+        ("a longer field length", 1, |h| h.length += 1.0),
+    ];
+    let elsewhere = ["page_scan", "netlist", "assigned", "page_conns", "connections", "wire_conns", "wiring_of", "wiring", "ends", "enclosure_weight", "field_plan"];
+    for (what, runs, edit) in edits {
+        let counts = |db: &QueryDb| (elsewhere.map(|n| db.recomputed(n)), db.recomputed("harness_wires"), db.recomputed("harness_topology"));
+        let (others, ws, ts) = counts(&db);
+        edit(&mut prj.harnesses[at]);
+        let an = step(&mut prj, &mut db);
+        assert_queries(&prj, &an, what);
+        assert_eq!(counts(&db), (others, ws + runs, ts + runs), "{what}");
+        assert!(std::sync::Arc::ptr_eq(&an.connections, &connections) && an.wiring == wiring, "{what}");
+        assert!(openecraft_core::routing3d::kept(&prj, &mut wiring.clone(), &connections, &first.open, &routes).is_some(), "{what}: the 3D routing is kept");
+    }
+    // A connection taken from another harness is read by the connections, and by the data of these two only.
+    let key = Analysis::build(&prj).connections.iter().find(|c| c.harness == "-WH98").unwrap().key;
+    let (ws, wired) = (db.recomputed("harness_wires"), db.recomputed("wiring_of"));
+    assign(&mut prj, key, "-WH99");
+    let an = step(&mut prj, &mut db);
+    assert_queries(&prj, &an, "an assigned connection");
+    assert_eq!((db.recomputed("harness_wires"), db.recomputed("wiring_of")), (ws + 2, wired));
+    assert!(an.connections.iter().any(|c| c.key == key && c.harness == "-WH99"));
 }

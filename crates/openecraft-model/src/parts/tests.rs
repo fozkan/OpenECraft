@@ -450,3 +450,84 @@ fn the_reserve_of_all_devices_reads_the_pages_a_fixed_number_of_times() {
     assert_eq!(walks(&prj), one);
     assert_eq!(all_reserve_functions(&prj, None)[4].1, vec![FunctionTemplate::new(FnKind::Nc, "21 22")]);
 }
+
+/// A contact on pins of a plug (roadmap F08.15) is no main part: the housing chosen gets a row of its own.
+#[test]
+fn selecting_a_part_leaves_the_contacts_on_pins() {
+    let db = PartsDb::default();
+    let mut prj = Project::default();
+    let pin = Part { number: "T.PIN".into(), functions: vec![FunctionTemplate::new(FnKind::PlugPin, "1")], ..Default::default() };
+    prj.parts.extend([pin, Part { number: "T.HOUSING".into(), ..Default::default() }, Part { number: "T.LID".into(), ..Default::default() }]);
+    let contact = PartRef { number: "T.PIN".into(), role: PartRole::Further, pins: vec!["1".into(), "2".into()], ..Default::default() };
+    prj.devices.entry("-X10".into()).or_default().parts.push(contact);
+    prj.settle_part_refs();
+    let rows = |prj: &Project| prj.devices["-X10"].parts.iter().map(|r| (r.number.clone(), r.role, r.pins.len())).collect::<Vec<_>>();
+    assert_eq!(main_part(&prj, None, "-X10"), None);
+    assert!(available_functions(&prj, None, "-X10").is_empty(), "a contact brings no functions");
+    select_part(&mut prj, &db, "-X10", "T.HOUSING", true).unwrap();
+    let contact = ("T.PIN".to_string(), PartRole::Further, 2);
+    assert_eq!(rows(&prj), [("T.HOUSING".to_string(), PartRole::Main, 0), contact.clone()]);
+    assert_eq!(main_part(&prj, None, "-X10"), Some("T.HOUSING"));
+    // The part of the contacts as the main part takes no contact away, and a further part comes before them.
+    select_part(&mut prj, &db, "-X10", "T.PIN", true).unwrap();
+    add_to_device(&mut prj, &db, "-X10", "T.LID", 1);
+    assert_eq!(rows(&prj), [("T.PIN".to_string(), PartRole::Main, 0), ("T.LID".to_string(), PartRole::Further, 0), contact]);
+}
+
+/// Roadmap 4.4: the variants chosen by rule and their base come together, so that the rules can be followed later.
+#[test]
+fn the_variants_chosen_by_rule_come_with_their_base_and_stay() {
+    let variant = |n: &str, rule: &str| Part { number: n.into(), variant_of: "T.K".into(), variant: n.into(), variant_rule: rule.into(), ..Default::default() };
+    let mut db = PartsDb::default();
+    for p in [Part { number: "T.K".into(), ..Default::default() }, variant("T.K-A", "true"), variant("T.K-B", "false"), variant("T.K-H", "")] {
+        db.upsert(p);
+    }
+    for start in ["T.K", "T.K-B"] {
+        let mut prj = Project::default();
+        add_to_device(&mut prj, &db, "-K1", start, 1);
+        let mut numbers: Vec<&str> = prj.parts.iter().map(|p| p.number.as_str()).collect();
+        numbers.sort();
+        assert_eq!(numbers, ["T.K", "T.K-A", "T.K-B"], "{start}");
+        assert!(unused(&prj).is_empty(), "{start}");
+        let done = crate::variant_rules::select_variants(&mut prj, &PartsDb::default(), &["-K1".to_string()], false);
+        assert_eq!((done.changed.len(), done.problems.len(), prj.devices["-K1"].parts[0].number.as_str()), (1, 0, "T.K-A"));
+    }
+    // A base that is known nowhere is named, the variant stays.
+    let mut prj = Project::default();
+    prj.parts.push(variant("T.K-B", "false"));
+    add_to_device(&mut prj, &PartsDb::default(), "-K1", "T.K-B", 1);
+    let done = crate::variant_rules::select_variants(&mut prj, &PartsDb::default(), &["-K1".to_string()], false);
+    assert!(done.changed.is_empty() && done.problems.len() == 1 && done.problems[0].contains("T.K"), "{done:?}");
+}
+
+/// Roadmap 4.4: a price given to a variant that stores only what differs keeps its currency.
+#[test]
+fn a_price_of_a_sparse_variant_keeps_its_currency() {
+    let mut prj = Project::default();
+    prj.parts.push(Part { number: "T.K".into(), description: "Contactor".into(), price: 9.0, currency: "USD".into(), ..Default::default() });
+    prj.parts.push(Part { number: "T.K-A".into(), variant_of: "T.K".into(), ..Default::default() });
+    part_to_edit(&mut prj, "T.K-A").unwrap().set_price_in("EUR", 5.0);
+    let part = find_part(&prj, None, "T.K-A").unwrap();
+    assert_eq!((part.price_in("EUR").map(|p| p.price), part.price_in("USD").map(|p| p.price)), (Some(5.0), Some(9.0)));
+}
+
+/// Roadmap 4.4: the properties of a device and its parts have the chosen currency; without a price of every part
+/// in it there is no total.
+#[test]
+fn the_price_properties_are_in_the_chosen_currency_or_empty() {
+    use crate::properties::{get, Object};
+    let mut prj = Project::default();
+    for (number, price) in [("A", 5.0), ("B", 7.0)] {
+        prj.parts.push(Part { number: number.into(), price, ..Default::default() });
+        add_to_device(&mut prj, &PartsDb::default(), "-K1", number, 2);
+    }
+    prj.parts[0].prices.insert("CHF".into(), ListPrice { price: 60.0, price_unit: 10 });
+    let device = Object::Device("-K1".into());
+    let part = |prj: &Project, n: &str, key: &str| get(prj, &Object::Part(n.into()), key);
+    assert_eq!(get(&prj, &device, "device.price"), "24");
+    prj.info.properties.insert(crate::settings::PART_CURRENCY.into(), "CHF".into());
+    assert_eq!((part(&prj, "A", "part.price").as_str(), part(&prj, "A", "part.price_unit").as_str(), part(&prj, "B", "part.price").as_str()), ("60", "10", ""));
+    assert_eq!(get(&prj, &device, "device.price"), "", "B has no price in it");
+    prj.parts[1].prices.insert("CHF".into(), ListPrice { price: 1.0, price_unit: 1 });
+    assert_eq!(get(&prj, &device, "device.price"), "14");
+}

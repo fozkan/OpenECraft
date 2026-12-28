@@ -298,3 +298,22 @@ fn a_rebase_and_a_cherry_pick_are_not_offered() {
         repo.git(&abort);
     }
 }
+
+#[test]
+fn a_merge_is_written_after_another_program_has_written_the_folder() {
+    let Some((repo, entry)) = repo("turn") else { return };
+    merge(&repo, &entry, |prj| describe(prj, 0, "Ours"), |prj| describe(prj, 0, "Theirs"));
+    let seen = found(&repo, &entry);
+    let page = repo.folder().join(&seen.items[0].conflict.file);
+    let before = std::fs::read(&page).unwrap();
+    let held = fold::turn(&fsys::Native, &repo.folder()).unwrap();
+    std::thread::scope(|scope| {
+        scope.spawn(|| {
+            std::thread::sleep(Duration::from_secs(2));
+            assert_eq!(std::fs::read(&page).unwrap(), before, "it did not wait");
+            drop(held);
+        });
+        done(&repo, &entry, &seen, &all(&seen, Side::Theirs));
+    });
+    assert_ne!(std::fs::read(&page).unwrap(), before);
+}

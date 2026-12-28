@@ -13,8 +13,10 @@ Accessory list: {}	Список принадлежностей: {}
 Accessory lists	Списки принадлежностей
 Accessory, mounted: {}	Принадлежность, монтаж: {}
 Add connection point	Добавить точку подключения
+Add currency	Добавить валюту
 Add cutout	Добавить вырез
 Add function	Добавить функцию
+Add language	Добавить язык
 Add marked parts to the parts database ({})	Добавить отмеченные изделия в базу данных изделий ({})
 Add restricted area	Добавить запретную зону
 Add to the parts database	Добавить в базу данных изделий
@@ -64,6 +66,7 @@ Floor mounting	Напольный монтаж
 Front cutout	Фронтальный вырез
 Front cutouts	Фронтальные вырезы
 Functions the part provides. Used for device selection, the contact image (reserve contacts), the project check and to assign connection designations. Designations are listed in symbol connection order, separated by blanks.	Функции, которые предоставляет изделие. Используются для выбора устройства, зеркала контактов (резервные контакты), проверки проекта и назначения обозначений подключений. Обозначения перечисляются в порядке подключений символа через пробел.
+Further prices	Другие цены
 Generate from function template	Создать из шаблона функций
 Group by	Группировать по
 Hides this form and takes a screenshot of the window as it is now	Скрывает эту форму и делает снимок окна в его текущем виде
@@ -108,6 +111,7 @@ Open in the browser	Открыть в браузере
 OpenECraft uses no tracking and no analytics. Your projects stay where you save them; nothing is sent to the makers of OpenECraft.	OpenECraft не использует отслеживание и аналитику. Ваши проекты остаются там, где вы их сохраняете; разработчикам OpenECraft ничего не отправляется.
 Opens your browser and copies the report for you to paste into the GitHub issue form.	Открывает браузер и копирует отчёт, чтобы вы вставили его в форму issue на GitHub.
 Opens your browser with the report filled in and copies it. Review and submit it on GitHub.	Открывает браузер с заполненным отчётом и копирует его. Проверьте и отправьте его на GitHub.
+Other languages	Другие языки
 Outside the face	За пределами поверхности
 Pan and zoom together	Сдвиг и масштабирование вместе
 Pan only	Только сдвиг
@@ -122,6 +126,8 @@ Remember sign-in	Запомнить вход
 Remove all	Удалить все
 Remove picture	Удалить изображение
 Remove screenshot	Удалить снимок экрана
+Remove the price	Удалить цену
+Remove the texts of this language	Удалить тексты этого языка
 Removing the file…	Удаление файла…
 Replaces the connection points by the IEC convention: odd designations at the top, even ones at the bottom	Заменяет точки подключения по правилу IEC: нечётные обозначения сверху, чётные снизу
 Report copied. Keep it to submit on GitHub when you are online.	Отчёт скопирован. Сохраните его, чтобы отправить на GitHub, когда появится сеть.
@@ -166,7 +172,6 @@ The one exception is the preset parts server: the public parts server of the Ope
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	Управление изделиями не устанавливает файлы cookie. Адрес сервера и ваши настройки хранятся в хранилище вашего браузера; очистка данных сайта в браузере удаляет их. Маркер доступа и ваш пароль не сохраняются.
 The parts manager uses no tracking and no analytics; nothing is sent to the makers of OpenECraft.	Управление изделиями не использует отслеживание и аналитику; разработчикам OpenECraft ничего не отправляется.
 The parts server has no library {} yet	На сервере изделий ещё нет библиотеки {}
-The price refers to this many units	Цена относится к этому количеству единиц
 The report includes the version, the system and counts of what the open project holds, but no project contents. Review the details before sharing them.	Отчёт содержит версию, систему и количество элементов открытого проекта, но не содержимое проекта. Проверьте данные, прежде чем делиться ими.
 The screenshot is not attached by itself: copy or save it, then add it to the GitHub issue form.	Снимок экрана не прикрепляется сам: скопируйте или сохраните его, а затем добавьте в форму issue на GitHub.
 The successor is not in this parts list	Преемника нет в этом списке изделий
@@ -184,6 +189,7 @@ Uploading {} parts…	Выгрузка изделий ({})…
 Use generated connection points again	Снова использовать созданные точки подключения
 Use macros	Добавить макросы
 Use model size as mounting data	Принять размер модели как монтажные данные
+Variant rule	Правило варианта
 Voltage / current	Напряжение / ток
 WALL	СТЕНА
 Wall mounting	Настенный монтаж

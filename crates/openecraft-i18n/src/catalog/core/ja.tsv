@@ -366,7 +366,6 @@ Contactor coil KM (GOST)	電磁接触器コイル KM (GOST)
 Contactor main contacts KM (GB)	電磁接触器主接点 KM (GB)
 Contactor main contacts KM (GOST)	電磁接触器主接点 KM (GOST)
 Contactor main contacts MC (JIS)	電磁接触器主接点 MC (JIS)
-Contacts	接点
 Contacts of relays, contactors and timers	リレー、電磁接触器、タイマーの接点
 Contents	内容
 Continued on the next page	次のページに続く
@@ -471,7 +470,6 @@ Daylight {} lx, {} lx at the darkest point	昼光 {} lx、最も暗い点 {} lx
 Daylight: no window to the sky	昼光: 空に面する窓なし
 Daylight: the room has no window to the sky, asked for {}	昼光: 部屋に空に面する窓がありません。求められた値 {}
 Default {} ({})	既定値 {} ({})
-Definition	定義
 Definition points on no line	線上にない定義ポイント
 Definition points that contradict each other	互いに矛盾する定義ポイント
 Degree	度
@@ -585,7 +583,6 @@ EMC cable gland	EMC ケーブルグランド
 EMC environment	EMC 環境
 ERP	ERP
 ERP item master and bill of materials (CSV)	ERP 品目マスターと部品表 (CSV)
-ERP number	ERP 番号
 ETIM class	ETIM クラス
 Earth electrode	接地極
 Earth rod	接地棒

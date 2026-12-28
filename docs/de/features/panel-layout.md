@@ -71,7 +71,7 @@ Anreihungen, Räume des Gebäudes mit ihren bodenstehenden Geräten und Rohrtras
 - **Anfasspunkt und Montagepunkt.** Ein einzeln gezogenes oder platziertes Element wird an
   einem seiner Punkte gehalten, dem *Anfasspunkt* (rot): den Kanten und der Mitte der
   Schienenrastung eines Betriebsmittels, den Ecken, Kantenmitten und der Mitte seiner
-  Rückseite oder den Bohrungen seines Artikels. `A` nimmt den nächsten (*Einstellungen ›
+  Rückseite oder den Bohrungen und Anfasspunkten seines Artikels. `A` nimmt den nächsten (*Einstellungen ›
   Tasten und Gesten*). Die Montagepunkte in Reichweite (blau) werden markiert: die Enden und
   die Mitte einer Schiene, die Punkte einer Fläche, einer Montageplatte oder der Vorderseite
   eines Elements, Bohrungen. Auf einem abgelegt, wird das Element dort montiert; was darauf

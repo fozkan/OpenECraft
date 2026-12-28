@@ -44,7 +44,7 @@ pub fn mapping(text: &str) -> HashMap<String, String> {
 
 /// A rectangle `x1,y1,x2,y2`.
 pub fn area(text: &str) -> Result<[f32; 4], String> {
-    let v: Vec<f32> = text.split(',').filter_map(|x| x.trim().parse().ok()).collect();
+    let v: Vec<f32> = text.split(',').filter_map(|x| x.trim().parse().ok()).filter(|x: &f32| x.is_finite()).collect();
     match v[..] {
         [x1, y1, x2, y2] if x1 != x2 && y1 != y2 => Ok([x1, y1, x2, y2]),
         _ => Err(tr("The area needs two corners: x1,y1,x2,y2").into()),
@@ -209,7 +209,7 @@ impl Walk<'_> {
         let h = num(e, 40, 2.5);
         let style = get(e, 7).unwrap_or("STANDARD").to_uppercase();
         // 41 of a multiline text is the width of its frame, not a width factor.
-        let own = get(e, 41).filter(|_| kind != "MTEXT").and_then(|w| w.parse().ok());
+        let own = get(e, 41).filter(|_| kind != "MTEXT").and_then(|w| w.parse().ok()).filter(|w: &f32| w.is_finite());
         let width = own.or_else(|| self.widths.get(&style).copied()).unwrap_or(1.0);
         let mut fit = 0.0;
         let (pos, anchor, up) = if kind == "MTEXT" {

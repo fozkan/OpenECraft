@@ -1,0 +1,1 @@
+- **Numbering schemes from plugins:** a plugin, built in or external, can offer numbering schemes for the item numbers of symbols and function definitions (`numbering_schemes` of `describe`). `list_numbering_schemes` lists them under `offered`, and `set_numbering_scheme` with `scheme` copies one into the project, which then no longer needs the plugin.

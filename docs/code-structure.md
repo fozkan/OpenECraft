@@ -39,6 +39,8 @@ Where the code of each feature lives. [architecture.md](architecture.md) describ
 | `crates/openecraft-model/src/mounting.rs` | Mounting assistant: mounting order, mounted / problem marks, progress, CSV |
 | `crates/openecraft-integration/src/integration.rs` | Integration layer: neutral fields, connectors (ERP, PDM, PLM, ECAD, MCAD, procurement, wiring machine), profiles, import preview, conflicts, exchange log |
 | `crates/openecraft-design/src/fluid.rs` | Hoses and pipes between fluid ports: media, defaults, configuration, fluid netlist (port and line kinds), tube routing, tubing, checks |
+| `crates/openecraft-design/src/flow.rs` | Direction of a pipe on a page from the ports on it, rotation of a symbol put on it |
+| `crates/openecraft-design/src/placing.rs` | Placing aids: pitch and points of a row of symbols, refusal of a symbol on the points of another |
 | `crates/openecraft-design/src/electrofluid.rs` | Fluid device groups and the links between fluid and electrical devices: cross references, checks, synchronization |
 | `crates/openecraft-core/src/process.rs` | Pre-planning: PCT loops, P&ID instruments, engineering status |
 | `crates/openecraft-core/src/preplanning.rs` | Pre-planning: segments, planned devices, templates, power budget, page generation, CSV / Excel |

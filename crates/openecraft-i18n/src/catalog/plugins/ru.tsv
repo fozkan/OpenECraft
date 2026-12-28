@@ -461,6 +461,7 @@ Give the latitude and the longitude together	Задайте широту и до
 Give the latitude and the longitude: the reference point of the plot has none	Задайте широту и долготу: у опорной точки участка их нет
 Give the month and the day together	Задайте месяц и день вместе
 Give the name and the text of the file, or remove	Задайте имя и текст файла или удалите
+Give the segments or the scheme of a plugin, not both	Укажите сегменты или схему плагина, но не то и другое
 Give the text of a weather file (epw), synthetic or remove	Задайте текст файла погоды (epw), synthetic или remove
 Give the window (id) or the room	Задайте окно (id) или помещение
 Give x and y or a symbol	Укажите x и y или символ
@@ -796,6 +797,7 @@ Name both the building and the roof, or neither for a freestanding PV array	Ук
 Name in the list of templates	Имя в списке шаблонов
 Name of a revision or checkpoint of the project to compare with instead	Имя ревизии или контрольной точки проекта, с которой нужно сравнить вместо этого
 Name of a scenario of the project to play	Имя сценария проекта для воспроизведения
+Name of a scheme a plugin offers for the kind (offered of list_numbering_schemes), copied into the project in place of segments	Имя схемы, которую плагин предлагает для вида (offered в list_numbering_schemes); копируется в проект вместо segments
 Name of the assembly	Имя сборки
 Name of the bar, e.g. L1 -Q1	Имя шины, например L1 -Q1
 Name of the block	Имя блока
@@ -875,6 +877,7 @@ No page template named {}	Нет шаблона листа с именем {}
 No page type {}	Нет типа листа {}
 No panel item with id {}	Нет элемента компоновки с идентификатором {}
 No plot frame named {}	Нет рамки листа с именем {}
+No plugin offers a numbering scheme {} for the kind {}	Ни один плагин не предлагает схему нумерации {} для вида {}
 No potential definition {}	Нет определения потенциала {}
 No project function definition {}	Нет определения функции проекта {}
 No reference drawing {}	Нет опорного чертежа {}
@@ -1770,6 +1773,7 @@ z of the foot of the rod in the floor plan of the building, mm	z основан�
 {} has no enclosure bayed to its right side	К {} справа не пристыкован ни один шкаф
 {} has no enclosure system; give one	У {} нет системы корпусов; укажите её
 {} has no mounting plane {}	У {} нет монтажной плоскости {}
+{} has no price in {}	{} не имеет цены в {}
 {} has no window to the sky	У {} нет окна на небо
 {} is a built-in frame; give the frame a new name	{} – встроенная рамка; задайте рамке новое имя
 {} is a built-in title block; give the title block a new name	{} — встроенная основная надпись; дайте надписи новое имя
@@ -1801,4 +1805,3 @@ z of the foot of the rod in the floor plan of the building, mm	z основан�
 {}: part {} is discontinued	{}: изделие {} снято с производства
 {}: part {} is discontinued, successor {}	{}: изделие {} снято с производства, преемник {}
 {}: the program to run is missing	{}: отсутствует запускаемая программа
-{}: {} is too large	{}: {} слишком велико

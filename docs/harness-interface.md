@@ -89,7 +89,10 @@ The rows are in processing order: by cross-section, colour and the terminals and
 seals of both ends (fewest changeovers), longest wire first. Terminals and stripping
 lengths come from the end treatment of the harness (`set_harness_end`, harness window
 › *End treatment of the connectors*); device ends without one get the ferrule of
-their cross-section when the panel layout uses ferrules.
+their cross-section when the panel layout uses ferrules. The report *Harness data*
+shows the same terminals and stripping lengths where the harness sets them, and
+otherwise the end treatment of the panel wiring, which also knows twin ferrules, a
+termination chosen for one wire and ferrules fitted to the opening.
 
 ## Wire machine formats
 

@@ -8,7 +8,7 @@
 
 use crate::analysis::Analysis;
 use crate::geom::{p, P};
-use crate::harness::{self, HarnessWire};
+use crate::harness::{self, HarnessWire, Wired};
 use crate::model::{natural_cmp, Project};
 use crate::render::{Draw, Ink, VAnchor};
 use crate::symbols::Anchor;
@@ -52,12 +52,9 @@ pub struct Nailboard {
 
 /// The nailboard of a harness; `None` if it has no wires.
 pub fn layout(prj: &Project, an: &Analysis, tag: &str) -> Option<Nailboard> {
-    let wires = harness::wires(prj, an, tag);
-    if wires.is_empty() {
-        return None;
-    }
-    let h = prj.harnesses.iter().find(|h| h.tag == tag);
-    Some(from_wires(tag, h.map(|h| h.description.as_str()).unwrap_or(""), h.map(|h| h.part.as_str()).unwrap_or(""), &wires))
+    let h = prj.harnesses.iter().find(|h| h.tag == tag)?;
+    let wires = an.harness_wires(prj, h);
+    (!wires.is_empty()).then(|| from_wires(tag, &h.description, &h.part, &wires))
 }
 
 pub fn from_wires(tag: &str, description: &str, part: &str, wires: &[HarnessWire]) -> Nailboard {

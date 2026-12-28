@@ -95,8 +95,8 @@ fn a_renamed_property_keeps_its_id_and_values() {
 #[test]
 fn queries_find_objects_by_path_with_and_without_a_comparison() {
     let mut s = new_session();
-    for tag in ["-Q1", "-Q2"] {
-        run(&mut s, "place_symbol", json!({"page":"1","symbol":"coil","tag":tag,"x":40,"y":40})).unwrap();
+    for (tag, x) in [("-Q1", 40), ("-Q2", 60)] {
+        run(&mut s, "place_symbol", json!({"page":"1","symbol":"coil","tag":tag,"x":x,"y":40})).unwrap();
     }
     run(&mut s, "set_properties", json!({"object":"device:-Q1","values":{"device.rated_voltage":"400"}})).unwrap();
     let has = run(&mut s, "query_property", json!({"path":"device.rated_voltage"})).unwrap();

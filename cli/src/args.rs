@@ -30,6 +30,8 @@ pub struct Options {
     pub trust: Option<String>,
     /// `--upgrade`: a project of an older file format may be written over.
     pub upgrade: bool,
+    /// `--overwrite_changed`: a project file another program changed is written over.
+    pub overwrite_changed: bool,
     pub help: bool,
     /// `--version` / `-V`.
     pub version: bool,
@@ -50,9 +52,10 @@ pub fn parse(argv: &[String]) -> Result<Invocation, String> {
 }
 
 /// The options a command may have a parameter of the same name for: `parts_connect
-/// --token`, `vault_download --version`, `import_pdf_comments --author`, `save_project --upgrade`. No other option gives way to a command, so a
+/// --token`, `vault_download --version`, `import_pdf_comments --author`, `save_project --upgrade`,
+/// `save_project --overwrite_changed`. No other option gives way to a command, so a
 /// plugin command cannot take `--project` or `--lang` away from the command line.
-const SHARED_NAMES: [&str; 4] = ["token", "version", "author", "upgrade"];
+const SHARED_NAMES: [&str; 5] = ["token", "version", "author", "upgrade", "overwrite_changed"];
 
 /// Like [`parse`], for a command whose parameters are `command_params`: after the
 /// command word, `--token` and `--version` are parameters of the command when it has
@@ -62,7 +65,7 @@ const SHARED_NAMES: [&str; 4] = ["token", "version", "author", "upgrade"];
 /// itself (`--version -h` asks for help).
 pub fn parse_for(argv: &[String], command_params: &[&str]) -> Result<Invocation, String> {
     let mut inv = Invocation::default();
-    let mut words = cli_words(argv, &["help", "version", "upgrade"], &["p"]).into_iter().peekable();
+    let mut words = cli_words(argv, &["help", "version", "upgrade", "overwrite_changed", "overwrite-changed"], &["p"]).into_iter().peekable();
     while let Some(word) = words.next() {
         if inv.command.is_some() {
             if let CliWord::Pair(name, value) = &word {
@@ -104,6 +107,10 @@ pub fn parse_for(argv: &[String], command_params: &[&str]) -> Result<Invocation,
             }
             "upgrade" => {
                 inv.options.upgrade = value.as_deref() != Some("false");
+                continue;
+            }
+            "overwrite_changed" | "overwrite-changed" => {
+                inv.options.overwrite_changed = value.as_deref() != Some("false");
                 continue;
             }
             "p" | "project" => &mut inv.options.project,

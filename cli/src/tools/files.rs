@@ -13,7 +13,7 @@ use openecraft_core::model::Project;
 use openecraft_core::sample;
 use openecraft_core::storage::{self, file_check, library, merge, schema};
 use openecraft_core::store::cache::DIR as CACHE;
-use openecraft_core::store::{is_split_index, journal, layout, repair, replay, split_files, split_stopped_save, FolderStore, ProjectFolderStore, ProjectStore};
+use openecraft_core::store::{fold, is_split_index, journal, layout, repair, replay, split_files, split_stopped_save, FolderStore, ProjectFolderStore, ProjectStore};
 use openecraft_core::structure::Dt;
 use openecraft_git::merge_check::names;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
@@ -354,6 +354,9 @@ fn fmt(s: &mut Session, a: &Args) -> Result<Value, String> {
             on.check_current()?;
         }
     }
+    // Nobody writes the folders between the read of a file and its write.
+    let folders: BTreeSet<&PathBuf> = files.iter().filter(|(on, _)| layout::is_manifest(&on.opener) && !a.flag("check")).map(|(on, _)| &on.dir).collect();
+    let _turns = folders.into_iter().map(|dir| fold::turn(&fsys::Native, dir)).collect::<Result<Vec<_>, _>>()?;
     // Every file is read before one is written: a file that cannot be read writes none.
     let (mut changed, mut untyped) = (Vec::new(), Vec::new());
     for (on, file) in &files {

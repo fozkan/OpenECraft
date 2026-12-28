@@ -1142,7 +1142,7 @@ fn adopt(prj: &mut Project, tag: &str, id: u64, old: Option<(usize, u64)>) -> Re
     let catalogs = |n: &str| crate::parts::catalog().iter().find(|p| p.number == n).or_else(|| bundled_part(n)).cloned();
     crate::parts::copy_with_bases(prj, &part, &catalogs);
     if prj.devices.get(tag).is_none_or(|d| d.parts.is_empty()) {
-        let description = find_part(prj, &part).map(|x| x.description.clone()).unwrap_or_default();
+        let description = find_part(prj, &part).map(|x| x.description_in(&prj.languages.source).to_string()).unwrap_or_default();
         let data = prj.devices.entry(tag.to_string()).or_default();
         data.parts.push(crate::parts::PartRef { number: part, ..Default::default() });
         if data.description.is_empty() {
@@ -1388,7 +1388,7 @@ fn travel_of(sym: &str, part: Option<&Part>) -> bool {
 
 /// The part of device `tag`.
 fn part_of_device<'a>(prj: &'a Project, tag: &str) -> Option<std::borrow::Cow<'a, Part>> {
-    prj.devices.get(tag).and_then(|d| d.parts.first()).and_then(|r| find_part(prj, &r.number))
+    prj.devices.get(tag).and_then(|d| d.first_part()).and_then(|r| find_part(prj, &r.number))
 }
 
 /// The switches of the two-way circuit before `tag` (itself first, back to the one fed

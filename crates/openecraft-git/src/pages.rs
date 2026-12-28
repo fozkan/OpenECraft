@@ -6,12 +6,11 @@ use openecraft_core::analysis::Analysis;
 use openecraft_core::ext::Report;
 use openecraft_core::model::Project;
 use openecraft_core::svg::page_svg_with;
-use openecraft_core::translation::translated;
 use openecraft_i18n::{with_lang, Lang};
 use std::collections::HashMap;
 use std::path::Path;
 
-/// A project in its source language with its analysis, as the exports draw it.
+/// A project in its own languages with its analysis, as the exports draw it.
 pub struct Drawn {
     prj: Project,
     an: Analysis,
@@ -22,7 +21,7 @@ impl Drawn {
     /// `reports`: those of the project, from the registry of the program.
     pub fn new(prj: &Project, reports: impl FnOnce(&Project) -> Vec<Report>) -> Drawn {
         let lang = Lang::from_code(&prj.languages.source).unwrap_or(Lang::En);
-        let prj = translated(prj, &prj.languages.source);
+        let prj = prj.clone();
         let an = with_lang(lang, || {
             let mut an = Analysis::build(&prj);
             an.set_reports(reports(&prj));

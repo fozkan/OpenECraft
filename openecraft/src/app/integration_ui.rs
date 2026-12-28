@@ -5,30 +5,33 @@ use openecraft_i18n::tr_fmt;
 use std::collections::BTreeSet;
 pub(crate) use openecraft_panes::app::integration_ui::*;
 
+/// The key of the command that takes the checked changes of the review over.
+const APPLY: &str = "integration_apply";
+
 impl App {
     pub(super) fn integration_action(&mut self, ctx: &egui::Context, a: Action) {
         let c = &CONNECTORS[self.integration_ui.connector.min(CONNECTORS.len() - 1)];
         match a {
-            Action::Export => {
-                let today = self.today();
-                let text = match integration_step(&mut self.session, &self.plugins, Step::Export(c, today)) {
+            Action::Export => self.when_analysed_edit(ctx, format!("integration {}", c.id), Vec::new(), move |app, ctx| {
+                let today = app.today();
+                let text = match integration_step(&mut app.session, &app.plugins, Step::Export(c, today)) {
                     Ok(Done::Text(text)) => text,
                     Ok(_) => return,
-                    Err(e) => return self.notify_error(ctx, e),
+                    Err(e) => return app.notify_error(ctx, e),
                 };
-                let name = format!("{}_{}.{}", self.session.prj.info.name, c.id, c.extension);
+                let name = format!("{}_{}.{}", app.session.prj.info.name, c.id, c.extension);
                 let filter = match c.extension {
                     "csv" => "CSV",
                     "json" => "JSON",
                     _ => c.system.title(),
                 };
-                self.export(ctx, name, (filter, c.extension), text);
-            }
-            Action::ExportExchange => {
-                self.session.analysis_now(&self.plugins);
-                let text = integration::exchange(&self.session.prj, &self.session.analysis);
-                self.export(ctx, format!("{}_exchange.json", self.session.prj.info.name), ("JSON", "json"), text);
-            }
+                app.export(ctx, name, (filter, c.extension), text);
+            }),
+            Action::ExportExchange => self.when_analysed(ctx, "exchange", Vec::new(), |app, ctx| {
+                app.session.analysis_now(&app.plugins);
+                let text = integration::exchange(&app.session.prj, &app.session.analysis);
+                app.export(ctx, format!("{}_exchange.json", app.session.prj.info.name), ("JSON", "json"), text);
+            }),
             Action::Import => self.io.open(ctx, Purpose::Integration),
             Action::Apply => {
                 let Some(imp) = &self.integration_ui.import else { return };
@@ -36,18 +39,25 @@ impl App {
                 let picked: Vec<_> = imp.checked.iter().filter_map(|&i| p.changes.get(i).cloned()).collect();
                 let connector = &CONNECTORS[imp.connector];
                 // Checked conflicts were chosen to overwrite the project's values.
-                let today = self.today();
-                // The review stays when the step fails: the file, the mapping and the checked changes are not lost.
-                match integration_step(&mut self.session, &self.plugins, Step::Apply(connector, picked, today)) {
-                    Ok(Done::Count(n)) => {
-                        self.integration_ui.import = None;
-                        self.notify(ctx, tr_fmt!("{} values taken over", n));
+                // Clicked again while it waits: what is checked now counts.
+                self.forget_waiting(APPLY);
+                self.when_analysed_edit(ctx, APPLY, Vec::new(), move |app, ctx| {
+                    let today = app.today();
+                    // The review stays when the step fails: the file, the mapping and the checked changes are not lost.
+                    match integration_step(&mut app.session, &app.plugins, Step::Apply(connector, picked, today)) {
+                        Ok(Done::Count(n)) => {
+                            app.integration_ui.import = None;
+                            app.notify(ctx, tr_fmt!("{} values taken over", n));
+                        }
+                        Ok(_) => app.integration_ui.import = None,
+                        Err(e) => app.notify_error(ctx, e),
                     }
-                    Ok(_) => self.integration_ui.import = None,
-                    Err(e) => self.notify_error(ctx, e),
-                }
+                });
             }
-            Action::Discard => self.integration_ui.import = None,
+            Action::Discard => {
+                self.forget_waiting(APPLY);
+                self.integration_ui.import = None;
+            }
             Action::AddProfile => {
                 let name = self.integration_ui.new_profile.trim().to_string();
                 match integration_step(&mut self.session, &self.plugins, Step::AddProfile(name.clone(), c.id)) {
@@ -89,6 +99,7 @@ impl App {
     }
 
     fn integration_text_loaded(&mut self, name: &str, text: String) {
+        self.forget_waiting(APPLY);
         let ui_state = &mut self.integration_ui;
         let connector = ui_state.connector.min(CONNECTORS.len() - 1);
         let mapping = self.session.prj.integration.profile(&ui_state.profile).map(|p| p.mapping.clone()).unwrap_or_default();

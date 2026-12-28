@@ -1,11 +1,12 @@
 //! Project language commands: source and target languages of the project texts and the
 //! translation dictionary. Output per language: `export` with `language`.
 
-use crate::params::{optional, param, Args, Kind};
+use crate::params::{optional, param, Args, Kind, Param};
 use crate::{Ctx, Info, Plugin, Registry, Translator};
 use super::{add_ctx_commands, info, CtxSpec};
-use openecraft_core::model::Project;
-use openecraft_core::translation::{self, normalize_code};
+use openecraft_core::exporters::missing_words::scope;
+use openecraft_core::model::{Project, PropLanguages};
+use openecraft_core::translation::{self, normalize_code, run::Run};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Map, Value};
 use std::collections::BTreeMap;
@@ -13,6 +14,14 @@ use std::sync::{Arc, RwLock};
 
 /// The command that sends the open lines to a translator: a front end with a window runs it beside the window.
 pub const MACHINE_TRANSLATE: &str = "machine_translate";
+
+/// The command that translates some pages or the project with the system dictionary and, when it names one, a translator.
+pub const RUN: &str = "run_translation";
+
+/// Whether a call of `command` waits for a translator of a plugin, which may ask a service.
+pub fn asks_translator(command: &str, args: &Map<String, Value>) -> bool {
+    command == MACHINE_TRANSLATE || (command == RUN && args.get("translator").is_some_and(|t| t.as_str().is_none_or(|n| !n.trim().is_empty())))
+}
 
 /// The translators of the enabled plugins of a host, kept current by `Plugins`.
 pub type Translators = Arc<RwLock<Vec<Translator>>>;
@@ -48,9 +57,28 @@ impl Plugin for Languages {
                 machine_translate(c, a, &list)
             },
         );
+        let t = self.translators.clone();
+        reg.command_ctx(
+            RUN,
+            tr_const!("Translates the open texts of some pages, a working section or the project as one undo step: with the system dictionary first, then with the translator it names, whose answers are marked as machine-made; with dry_run it only lists the translations. A text used on other pages too is translated there as well"),
+            vec![
+                optional("language", Kind::Str, tr_const!("Target language code (default: every target language)")),
+                PAGES,
+                WORKING_SECTION,
+                optional("translator", Kind::Str, tr_const!("Name of the translator of a plugin that gets the texts the system dictionary lacks (default: none, nothing leaves this computer)")),
+                optional("dry_run", Kind::Bool, tr_const!("Only list the translations, change nothing")),
+            ],
+            move |c, a| {
+                let list = t.read().map(|l| l.clone()).unwrap_or_default();
+                run_translation(c, a, &list)
+            },
+        );
         Ok(())
     }
 }
+
+const PAGES: Param = optional("pages", Kind::Str, tr_const!("Only the texts of these pages and of the devices and cables on them: names and ranges, e.g. 1-3, 5 (default: the whole project)"));
+const WORKING_SECTION: Param = optional("working_section", Kind::Str, tr_const!("Only the texts of the pages of this working section (list_working_sections) and of the devices and cables on them"));
 
 /// The commands of the area, run through a [`Ctx`]: those that read take `ctx.project()`, the
 /// others change the project as typed ops.
@@ -74,7 +102,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     CtxSpec {
         name: "missing_words",
         help: tr_const!("Lists the lines of the project texts without a translation, for each target language, with the places they are used"),
-        params: &[optional("language", Kind::Str, tr_const!("Target language code"))],
+        params: &[optional("language", Kind::Str, tr_const!("Target language code")), PAGES, WORKING_SECTION],
         run: |c, a| missing_words(c.project(), a),
     },
     CtxSpec {
@@ -112,6 +140,8 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         params: &[
             optional("source", Kind::Str, tr_const!("Language the project texts are written in, e.g. en")),
             optional("targets", Kind::Str, tr_const!("Target languages separated by commas or blanks, e.g. de, fr")),
+            optional("display", Kind::Str, tr_const!("Languages of the project the pages show together, in this order, separated by commas or blanks; empty: the source language alone")),
+            optional("separator", Kind::Str, tr_const!("Puts the display languages of a text on one line with this text between them, e.g. \" / \"; empty: one below the other")),
         ],
         run: set_languages,
     },
@@ -128,8 +158,14 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     CtxSpec {
         name: "collect_texts",
         help: tr_const!("Adds all lines of the project texts to the dictionary, optionally removing entries no longer used"),
-        params: &[optional("remove_unused", Kind::Bool, tr_const!("Also remove entries the project no longer uses"))],
+        params: &[optional("remove_unused", Kind::Bool, tr_const!("Also remove entries the project no longer uses")), PAGES, WORKING_SECTION],
         run: collect_texts,
+    },
+    CtxSpec {
+        name: "remove_project_language",
+        help: tr_const!("Removes a target language with all its translations from the project; the lines in the source language stay in the dictionary"),
+        params: &[param("language", Kind::Str, tr_const!("Target language code"))],
+        run: remove_language,
     },
     CtxSpec {
         name: "list_do_not_translate",
@@ -159,7 +195,7 @@ fn code(raw: &str) -> Result<String, String> {
 
 pub fn list(prj: &Project) -> Result<Value, String> {
     let targets: Vec<Value> = translation::missing_counts(prj).into_iter().map(|(l, n)| json!({ "code": l, "untranslated": n })).collect();
-    Ok(json!({ "source": prj.languages.source, "targets": targets, "dictionary_entries": prj.languages.dictionary.len() }))
+    Ok(json!({ "source": prj.languages.source, "targets": targets, "display": prj.languages.display, "separator": prj.languages.separator, "dictionary_entries": prj.languages.dictionary.len() }))
 }
 
 fn list_languages(prj: &Project, _: &Args) -> Result<Value, String> {
@@ -168,8 +204,9 @@ fn list_languages(prj: &Project, _: &Args) -> Result<Value, String> {
 
 fn set_languages(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
+        let codes = |name: &str| a.str(name).map(|t| crate::builtin::common::words(t).into_iter().map(code).collect::<Result<Vec<_>, _>>()).transpose();
         let source = a.str("source").map(code).transpose()?;
-        let targets = a.str("targets").map(|t| crate::builtin::common::words(t).into_iter().map(code).collect::<Result<Vec<_>, _>>()).transpose()?;
+        let (targets, display) = (codes("targets")?, codes("display")?);
         if let Some(src) = source {
             prj.languages.source = src;
         }
@@ -179,8 +216,51 @@ fn set_languages(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         }
         let src = prj.languages.source.clone();
         prj.languages.targets.retain(|l| *l != src);
+        if let Some(chosen) = display {
+            let all = prj.languages.all();
+            if let Some(l) = chosen.iter().find(|l| !all.contains(l)) {
+                return Err(tr_fmt!("{} is not a language of the project", l));
+            }
+            prj.languages.display.clear();
+            for l in chosen {
+                if !prj.languages.display.contains(&l) {
+                    prj.languages.display.push(l);
+                }
+            }
+        }
+        prj.languages.retain_display();
+        if let Some(s) = a.str("separator") {
+            prj.languages.separator = s.to_string();
+        }
         list(prj)
     })
+}
+
+/// Help of the parameter [`text_languages`] reads.
+pub const TEXT_LANGUAGES: &str = tr_const!("Languages shown: source (as the project says: its display languages), stacked, side_by_side, neutral, a language code, dialog (the language of the user interface) or display1 to display5 (a display language)");
+
+/// The languages a text shows, from the parameter `languages`.
+pub fn text_languages(raw: &str) -> PropLanguages {
+    let raw = raw.trim();
+    match raw.to_ascii_lowercase().as_str() {
+        "" | "source" => PropLanguages::Source,
+        "stacked" => PropLanguages::Stacked,
+        "side_by_side" => PropLanguages::SideBySide,
+        "neutral" => PropLanguages::Neutral,
+        l if l == translation::DIALOG || translation::DISPLAY.contains(&l) => PropLanguages::One(l.into()),
+        _ => PropLanguages::One(raw.into()),
+    }
+}
+
+/// What [`text_languages`] reads as `l`.
+pub fn text_languages_name(l: &PropLanguages) -> &str {
+    match l {
+        PropLanguages::Source => "source",
+        PropLanguages::Stacked => "stacked",
+        PropLanguages::SideBySide => "side_by_side",
+        PropLanguages::Neutral => "neutral",
+        PropLanguages::One(code) => code,
+    }
 }
 
 fn list_dictionary(prj: &Project, a: &Args) -> Result<Value, String> {
@@ -216,13 +296,14 @@ fn suggest(prj: &Project, a: &Args) -> Result<Value, String> {
 /// The missing-word query of each target language (or of `language`).
 fn missing_words(prj: &Project, a: &Args) -> Result<Value, String> {
     let only = a.str("language").map(code).transpose()?;
+    let scope = scope(prj, a)?;
     let langs = prj.languages.targets.iter().filter(|l| only.as_ref().is_none_or(|o| o == *l));
     Ok(Value::Array(
         langs
             .map(|l| {
-                let words: Vec<Value> = translation::missing_words(prj, l)
+                let words: Vec<Value> = translation::missing_words_in(prj, l, scope.as_ref())
                     .into_iter()
-                    .map(|m| json!({ "text": m.text, "system": m.system, "places": m.places.iter().map(|p| json!({ "kind": p.kind, "page": p.page, "object": p.object, "field": p.field })).collect::<Vec<_>>() }))
+                    .map(|m| json!({ "text": m.text, "system": m.system, "elsewhere": m.elsewhere, "places": m.places.iter().map(|p| json!({ "kind": p.kind, "page": p.page, "object": p.object, "field": p.field })).collect::<Vec<_>>() }))
                     .collect();
                 json!({ "language": l, "words": words })
             })
@@ -296,6 +377,50 @@ fn machine_translate(ctx: &mut Ctx, a: &Args, list: &[Translator]) -> Result<Val
     Ok(v)
 }
 
+fn run_translation(ctx: &mut Ctx, a: &Args, list: &[Translator]) -> Result<Value, String> {
+    let prj = ctx.project();
+    let langs = match a.str("language").map(code).transpose()? {
+        Some(l) if prj.languages.targets.contains(&l) => vec![l],
+        Some(l) => return Err(tr_fmt!("{} is not a target language of the project", l)),
+        None => prj.languages.targets.clone(),
+    };
+    let t = a.str("translator").map(str::trim).filter(|n| !n.is_empty()).map(|n| translator(list, Some(n))).transpose()?;
+    let mut run = Run::from_system(prj, &langs, scope(prj, a)?);
+    if let Some(t) = t {
+        for lang in &langs {
+            let lines = run.open(prj, lang);
+            if !lines.is_empty() {
+                run.add_machine(prj, lang, t.translate(&lines, &prj.languages.source, lang)?);
+            }
+        }
+    }
+    let open: Map<String, Value> = langs.iter().map(|l| (l.clone(), run.open(prj, l).len().into())).collect();
+    let dry_run = a.flag("dry_run");
+    if !dry_run && !run.lines.is_empty() {
+        ctx.edit(|prj| run.apply(prj))?;
+    }
+    let lines: Vec<Value> = run.lines.iter().map(|l| json!({ "language": l.language, "text": l.text, "translation": l.translation, "machine": l.machine, "elsewhere": l.elsewhere })).collect();
+    Ok(json!({ "dry_run": dry_run, "translations": lines, "open": open }))
+}
+
+fn remove_language(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let lang = code(a.req("language"))?;
+    let langs = &ctx.project().languages;
+    if lang == langs.source {
+        return Err(tr_fmt!("{} is the source language", lang));
+    }
+    // The translations of a language taken off the targets before may still be there.
+    if !langs.targets.contains(&lang) && !langs.dictionary.values().any(|t| t.contains_key(&lang)) {
+        return Err(tr_fmt!("{} is not a language of the project", lang));
+    }
+    ctx.edit(|prj| {
+        let removed = translation::remove_language(prj, &lang);
+        let mut v = list(prj)?;
+        v["removed"] = removed.into();
+        Ok(v)
+    })
+}
+
 /// Changes the list of the texts that are not translated by `f`: the answer of `list` with the count `f` gives as `key`.
 fn keep(ctx: &mut Ctx, key: &str, f: impl FnOnce(&mut translation::Languages) -> usize) -> Result<Value, String> {
     ctx.edit(|prj| {
@@ -307,8 +432,9 @@ fn keep(ctx: &mut Ctx, key: &str, f: impl FnOnce(&mut translation::Languages) ->
 }
 
 fn collect_texts(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let scope = scope(ctx.project(), a)?;
     ctx.edit(|prj| {
-        let added = translation::collect(prj);
+        let added = translation::collect_in(prj, scope.as_ref());
         let removed = if a.flag("remove_unused") { translation::remove_unused(prj) } else { 0 };
         let mut v = list(prj)?;
         v["added"] = added.into();

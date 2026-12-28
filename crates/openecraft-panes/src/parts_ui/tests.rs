@@ -211,6 +211,32 @@ fn the_confirmation_of_a_bulk_delete_is_drawn_in_the_pane() {
 }
 
 #[test]
+fn the_tree_marks_the_parts_of_the_project_with_findings() {
+    use openecraft_core::issue::Severity;
+    let part = |number: &str| Part { number: number.into(), group: "Relays, contactors".into(), ..Default::default() };
+    let (mut prj, mut db) = (Project { parts: vec![part("ACME.1"), part("ACME.2")], ..Default::default() }, PartsDb::new(vec![part("ACME.1")]));
+    let color = format!("{:?}", crate::style::warning());
+    let mut marked = |source, marks: &[&str]| {
+        let mut ui = PartsUi { source, marks: marks.iter().map(|n| (n.to_string(), (Severity::Warning, vec!["Faulty".to_string()]))).collect(), ..Default::default() };
+        // A filter opens the groups.
+        ui.filter.text = "ACME".into();
+        let ctx = egui::Context::default();
+        let mut shapes = 0;
+        for _ in 0..3 {
+            let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, vec2(1400., 900.))), ..Default::default() };
+            let mut out = ctx.run_ui(input, |root| _ = ui.manager(root, &mut db, &mut prj, None));
+            assert!(text_at(&out.shapes, "ACME.1").is_some() || shapes == 0);
+            shapes = out.shapes.iter().filter(|s| format!("{:?}", s.shape).contains(&color)).count();
+            out.textures_delta.clear();
+        }
+        shapes
+    };
+    let (none, one, two) = (marked(Source::Project, &[]), marked(Source::Project, &["ACME.1"]), marked(Source::Project, &["ACME.1", "ACME.2"]));
+    assert!(none < one && one < two, "{none} {one} {two}");
+    assert_eq!(marked(Source::Database, &["ACME.1"]), marked(Source::Database, &[]), "the findings are about the parts of the project");
+}
+
+#[test]
 fn a_collected_datasheet_opens_for_a_part_of_the_project_and_not_for_one_of_the_database() {
     let (mut prj, mut db) = (demo_project(), PartsDb::default());
     let part = Part { number: "TEST.SHEET".into(), datasheet: "document:manual.pdf".into(), ..Default::default() };

@@ -64,6 +64,7 @@ impl Pane {
             &["config", "user.name", "Test"],
             &["config", "user.email", "test@example.com"],
             &["config", "commit.gpgsign", "false"],
+            &["config", "tag.gpgsign", "false"],
             &["config", "core.hooksPath", "no-hooks"],
             &["config", "core.autocrlf", "false"],
             &["checkout", "-q", "-b", "start"],

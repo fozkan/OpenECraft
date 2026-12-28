@@ -4,13 +4,15 @@
 //! the issues the host's checks found.
 
 use crate::ext::Report;
+use crate::harness::queries::HarnessQueries;
+use crate::harness::{topology::Topology, Harness, HarnessWire};
 use crate::index::Index;
 pub use crate::issue::{Issue, Severity};
 pub use crate::parallel::{join, par_map, par_map_n, threads};
 use crate::model::{Project, ReportId};
 use crate::netlist::{Connection, NetQueries, Netlist};
 use crate::panel::{self, OpenWire, RoutedWire};
-use crate::report_queries::{Reader, ReportDb};
+use crate::report_queries::{Area, Reader, ReportDb};
 use crate::table::Table;
 pub use queries::PanelQueries;
 use openecraft_i18n::tr;
@@ -19,6 +21,8 @@ use std::sync::{Arc, Mutex, OnceLock};
 
 /// A wire, its cable and its core.
 type OwnCore = (u64, String, String);
+/// The queries of the harnesses, shared by the analyses built one after the other.
+type HarnessDb = Arc<Mutex<HarnessQueries>>;
 
 /// Everything derived from the project that is expensive enough to cache. The report
 /// tables are generated when they are first asked for ([`Analysis::report`]).
@@ -65,15 +69,27 @@ pub struct Analysis {
     reports: Vec<Report>,
     /// The report tables as queries, kept with the [`QueryDb`] from analysis to analysis.
     report_db: ReportDb,
+    /// The wires and topologies of the harnesses as queries, kept likewise.
+    harnesses: HarnessDb,
     /// The tables [`Analysis::make_report`] made, given before the queries, which hold those of later analyses.
     made: Vec<(String, Arc<Table>)>,
     /// The project has changed since the analysis was built: its page and symbol numbers do not fit it any more, so
     /// [`Analysis::report`] computes no table and gives the last one. Set by a window while it draws.
     pub behind: bool,
+    /// The tables of [`Analysis::hold_report`].
+    held: Vec<Held>,
     /// Findings of the layout checks per enclosure.
     layout: Mutex<HashMap<usize, Arc<Vec<panel::Finding>>>>,
     /// The connections and nets as external plugins get them, made when first asked for.
     pub(crate) sent: crate::report_queries::sent::Made,
+}
+
+/// A table of [`Analysis::hold_report`]: given while the language and the number `stamp` gives are those it was taken with.
+struct Held {
+    name: String,
+    table: Arc<Table>,
+    stamp: fn() -> u64,
+    with: (openecraft_i18n::Lang, u64),
 }
 
 /// Id of the next analysis built.
@@ -119,7 +135,7 @@ pub struct Progress {
 /// netlists and connections (a page is scanned again only when it or the symbol
 /// library changed) and the 3D routing while nothing it depends on changed are
 /// reused (see [`QueryDb::analyse`]). A clone is a snapshot of the query databases (it
-/// keeps their results and goes on on its own), except the report tables, which the clone shares
+/// keeps their results and goes on on its own), except the report tables and the harnesses, which the clone shares
 /// (a table computed by an analysis of either is kept for both).
 #[derive(Clone, Default)]
 pub struct QueryDb {
@@ -128,6 +144,7 @@ pub struct QueryDb {
     index: crate::index::IndexDb,
     panels: PanelQueries,
     reports: ReportDb,
+    harnesses: HarnessDb,
     checks: crate::ext::CheckQueries,
     /// What changed in the project since the build before, for the next build only.
     changes: Option<crate::changes::ChangeSet>,
@@ -146,10 +163,10 @@ impl QueryDb {
     }
 
     /// How often the query of this name ran its function since the first build (the
-    /// queries of the index, the netlists and the panels; names are unique), for tests
+    /// queries of the index, the netlists, the panels and the harnesses; names are unique), for tests
     /// and the profile of the session.
     pub fn recomputed(&self, name: &str) -> usize {
-        self.queries.recomputed(name) + self.index.recomputed(name) + self.panels.recomputed(name)
+        self.queries.recomputed(name) + self.index.recomputed(name) + self.panels.recomputed(name) + self.harnesses.lock().map_or(0, |h| h.recomputed(name))
     }
 
     /// Another project comes: a report page of it does not show the last table of the one before ([`Analysis::behind`]).
@@ -259,7 +276,7 @@ impl Analysis {
             let ids: std::collections::BTreeSet<u64> = prj.pages.iter().map(|p| p.id).collect();
             ids.len() == prj.pages.len() && !ids.contains(&0)
         });
-        let QueryDb { queries, routing: kept, index: queried, panels, reports: kept_reports, .. } = cache;
+        let QueryDb { queries, routing: kept, index: queried, panels, reports: kept_reports, harnesses, .. } = cache;
         queries.sync_changed(prj, changes.as_ref());
         let (netlist, open) = queries.netlists(prj);
         let idx = queried.build_changed(prj, changes.as_ref());
@@ -302,8 +319,10 @@ impl Analysis {
             field,
             reports: Vec::new(),
             report_db: kept_reports.share(),
+            harnesses: harnesses.clone(),
             made: Vec::new(),
             behind: false,
+            held: Vec::new(),
             layout: Mutex::default(),
             sent: Default::default(),
         }
@@ -332,8 +351,10 @@ impl Analysis {
             field: self.field.clone(),
             reports: self.reports.clone(),
             report_db: ReportDb::default(),
+            harnesses: HarnessDb::default(),
             made: Vec::new(),
             behind: false,
+            held: Vec::new(),
             layout: Mutex::default(),
             sent: Default::default(),
         }
@@ -361,6 +382,7 @@ impl Analysis {
     pub fn set_reports(&mut self, reports: impl IntoIterator<Item = Report>) {
         self.reports = reports.into_iter().collect();
         self.made.clear();
+        self.held.clear();
         self.report_db.register(&self.reports);
     }
 
@@ -374,12 +396,25 @@ impl Analysis {
         if let Some((_, table)) = self.made.iter().find(|(name, _)| *name == r.name) {
             return Some(table.clone());
         }
+        if let Some(h) = self.held.iter().find(|h| h.name == r.name && h.with == (openecraft_i18n::lang(), (h.stamp)())) {
+            self.report_db.keep_last(id, &h.table);
+            return Some(h.table.clone());
+        }
         if self.behind {
             return self.report_db.last(id);
         }
         let table = crate::frame::with_column_offsets(prj, || self.report_db.table(prj, self, r).unwrap_or_else(|| Arc::new((r.run)(prj, self).unwrap_or_default())));
         self.report_db.keep_last(id, &table);
         Some(table)
+    }
+
+    /// Takes `table` as the one of report `id` for as long as this analysis is shown: made beside the window from
+    /// the project the analysis was built from. It is no longer given once the language or `stamp`, a number for the
+    /// settings of this computer, changed.
+    pub fn hold_report(&mut self, id: impl Into<ReportId>, table: Arc<Table>, stamp: fn() -> u64) {
+        let id = id.into();
+        self.held.retain(|h| h.name != id.as_str());
+        self.held.push(Held { name: id.as_str().to_string(), table, stamp, with: (openecraft_i18n::lang(), stamp()) });
     }
 
     /// Makes the table of report `id`, which declares its reads, for a window that is to find it: outside the
@@ -454,6 +489,16 @@ impl crate::harness::Wired for Analysis {
     fn routing(&self) -> &crate::routing3d::Routing {
         &self.routing
     }
+
+    fn harness_wires(&self, prj: &Project, h: &Harness) -> Arc<Vec<HarnessWire>> {
+        let kept = self.harnesses.lock().ok().and_then(|mut q| q.wires(prj, self, self.id, h));
+        kept.unwrap_or_else(|| Arc::new(crate::harness::wires(prj, self, &h.tag)))
+    }
+
+    fn harness_topology(&self, prj: &Project, h: &Harness) -> Arc<Topology> {
+        let kept = self.harnesses.lock().ok().and_then(|mut q| q.topology(prj, self, self.id, h));
+        kept.unwrap_or_else(|| Arc::new(crate::harness::topology::build(prj, self, h, &crate::harness::wires(prj, self, &h.tag))))
+    }
 }
 
 /// The harness functions run in a report or a check that declares its reads: what they take is recorded.
@@ -472,6 +517,19 @@ impl crate::harness::Wired for Reader<'_> {
 
     fn routing(&self) -> &crate::routing3d::Routing {
         Reader::routing(self)
+    }
+
+    fn harness_wires(&self, _: &Project, h: &Harness) -> Arc<Vec<HarnessWire>> {
+        let prj = self.project(&[Area::Pages, Area::Rest, Area::Connections, Area::Wiring]);
+        self.analysis().harness_wires(prj, h)
+    }
+
+    fn harness_topology(&self, _: &Project, h: &Harness) -> Arc<Topology> {
+        let prj = self.project(&[Area::Pages, Area::Rest, Area::Connections, Area::Wiring]);
+        if h.nodes.is_empty() {
+            self.project(&[Area::Routing]);
+        }
+        self.analysis().harness_topology(prj, h)
     }
 }
 

@@ -801,3 +801,15 @@ fn light_distributions_are_stored_with_the_models() {
         assert!(store.search(&brief).unwrap().parts[0].photometry.is_none());
     }
 }
+
+#[test]
+fn the_macro_of_a_part_is_stored() {
+    let full = Part { native_macro: Some(serde_json::json!({ "name": "M" }).into()), ..part("MACRO.1") };
+    for mut store in stores() {
+        store.put_parts("u", vec![full.clone(), part("PLAIN.1")]).unwrap();
+        assert_eq!(store.get("MACRO.1").unwrap().unwrap().native_macro, full.native_macro);
+    }
+    // A part without one stores no key for it.
+    let plain = Part { eplan_variants: vec![serde_json::json!({ "symbol": "S" }).into()], ..part("PLAIN.1") };
+    assert!(!serde_json::to_string(&split_models(&plain).1).unwrap().contains("native_macro"));
+}

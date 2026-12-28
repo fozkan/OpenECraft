@@ -526,3 +526,20 @@ fn a_file_of_a_base_that_does_not_read_is_neither_removed_nor_written_over() {
         assert_eq!(fs.read(&path).unwrap(), bad.as_bytes());
     }
 }
+
+/// Roadmap 4.4: a variant with a text or a price of its own keeps the lists it has, also those equal to its base's.
+#[test]
+fn the_texts_prices_and_rule_of_a_variant_survive_its_part_file() {
+    let list = |price| [("USD".to_string(), openecraft_parts::ListPrice { price, price_unit: 1 })].into();
+    let k1 = Part { descriptions: [("de".to_string(), "Schütz".to_string())].into(), prices: list(14.0), ..family().remove(0) };
+    let of = |id: &str, p: &Part| Part { number: format!("ACME.K1-V{id}"), order_number: format!("K1-V{id}"), type_number: format!("K1-V{id}"), variant_of: "ACME.K1".into(), variant: id.into(), variant_rule: "true".into(), ..p.clone() };
+    let same = of("2", &k1);
+    let own = Part { description: "Other".into(), price: 1.0, ..of("3", &k1) };
+    let without = Part { description: "Other".into(), descriptions: Default::default(), price: 1.0, prices: Default::default(), ..of("4", &k1) };
+    let all = vec![k1, same, own, without];
+    let (fs, dir) = folder(&all);
+    assert_eq!(by_number(read(&fs, dir)), by_number(all));
+    let file = raw(&fs, dir, "parts/ACME/K1.json");
+    assert!(file["variants"][0].get("prices").is_none(), "the same as the base");
+    assert_eq!(file["variants"].as_array().unwrap().len(), 3, "none has to be a file of its own");
+}

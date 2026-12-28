@@ -537,7 +537,9 @@ fn the_window_goes_on_while_a_branch_is_written_and_the_newest_state_is_next() {
     s.on_branch.as_ref().unwrap().writing.as_ref().unwrap().job.wait();
     assert_eq!(stored(&gated), ["First".to_string(), before[1].clone()]);
     s.commit(true);
-    assert_eq!(s.on_branch.as_ref().unwrap().writing.as_ref().unwrap().state, s.history.state(), "the steps between are not written alone");
+    // The write may be over already: its state is then the one written.
+    let on = s.on_branch.as_ref().unwrap();
+    assert_eq!(on.writing.as_ref().map(|w| w.state).or(on.written), Some(s.history.state()), "the steps between are not written alone");
     s.finish_fold();
     assert_eq!(stored(&gated), ["First", "Third"]);
     assert!(!s.dirty() && !s.is_folding() && s.take_notes().is_empty());
@@ -672,8 +674,9 @@ fn a_branch_that_cannot_be_written_is_told_once_when_another_one_is_entered() {
     s.create_branch("b").unwrap();
     s.create_branch("c").unwrap();
     s.enter_branch("b").unwrap();
-    rename_page(&mut s, 0, "First");
+    // Before the step: the write begins with it.
     gated.set(|g| g.killed = true);
+    rename_page(&mut s, 0, "First");
     s.commit(true);
     assert!(s.enter_branch("c").is_err() && s.branch_name() == Some("b"));
     assert!(s.take_notes().is_empty(), "the caller tells it");

@@ -462,6 +462,7 @@ Give the latitude and the longitude together	Zadejte zeměpisnou šířku a dél
 Give the latitude and the longitude: the reference point of the plot has none	Zadejte zeměpisnou šířku a délku: vztažný bod pozemku je nemá
 Give the month and the day together	Zadejte měsíc a den společně
 Give the name and the text of the file, or remove	Zadejte název a text souboru, nebo remove
+Give the segments or the scheme of a plugin, not both	Zadejte segmenty, nebo schéma pluginu, ne obojí
 Give the text of a weather file (epw), synthetic or remove	Zadejte text souboru počasí (epw), synthetic nebo remove
 Give the window (id) or the room	Zadejte okno (id) nebo místnost
 Give x and y or a symbol	Zadejte x a y nebo symbol
@@ -797,6 +798,7 @@ Name both the building and the roof, or neither for a freestanding PV array	Zade
 Name in the list of templates	Název v seznamu šablon
 Name of a revision or checkpoint of the project to compare with instead	Název revize nebo kontrolního bodu projektu, se kterým se má místo toho porovnat
 Name of a scenario of the project to play	Název scénáře projektu, který se má přehrát
+Name of a scheme a plugin offers for the kind (offered of list_numbering_schemes), copied into the project in place of segments	Název schématu, které plugin nabízí pro druh (offered z list_numbering_schemes), zkopírovaného do projektu místo segments
 Name of the assembly	Název sestavy
 Name of the bar, e.g. L1 -Q1	Název přípojnice, např. L1 -Q1
 Name of the block	Název bloku
@@ -876,6 +878,7 @@ No page template named {}	Žádná šablona stránky s názvem {}
 No page type {}	Žádný typ stránky {}
 No panel item with id {}	Žádný prvek rozváděče s ID {}
 No plot frame named {}	Žádný rámeček výkresu s názvem {}
+No plugin offers a numbering scheme {} for the kind {}	Žádný plugin nenabízí schéma číslování {} pro druh {}
 No potential definition {}	Žádná definice potenciálu {}
 No project function definition {}	Žádná projektová definice funkce {}
 No reference drawing {}	Žádný referenční výkres {}
@@ -1771,6 +1774,7 @@ z of the foot of the rod in the floor plan of the building, mm	z paty tyče v p�
 {} has no enclosure bayed to its right side	K pravé straně {} není připojena žádná skříň
 {} has no enclosure system; give one	{} nemá systém skříní; zadejte jej
 {} has no mounting plane {}	{} nemá montážní rovinu {}
+{} has no price in {}	{} nemá cenu v {}
 {} has no window to the sky	{} nemá okno k obloze
 {} is a built-in frame; give the frame a new name	{} je vestavěný rámeček; dejte rámečku nový název
 {} is a built-in title block; give the title block a new name	{} je vestavěné rohové razítko; dejte razítku nový název
@@ -1802,4 +1806,3 @@ z of the foot of the rod in the floor plan of the building, mm	z paty tyče v p�
 {}: part {} is discontinued	{}: výroba artiklu {} je ukončena
 {}: part {} is discontinued, successor {}	{}: výroba artiklu {} je ukončena, nástupce {}
 {}: the program to run is missing	{}: chybí program ke spuštění
-{}: {} is too large	{}: {} je příliš velké

@@ -941,3 +941,26 @@ fn a_shadowed_title_block_is_not_edited_and_a_pin_follows_its_name() {
     assert!(prj.standards.pins.is_empty());
     assert_eq!((prj.pages[1].title_block.as_str(), text_of(&title_block(&prj, 1))), ("Client", "acme"));
 }
+
+#[test]
+fn a_field_of_the_title_block_keeps_two_languages_in_the_place_of_its_line() {
+    let mut prj = Project::default();
+    prj.pages[0].description = "Pump".into();
+    prj.languages.targets = vec!["de".into()];
+    prj.languages.set("Pump", "de", "Pumpe");
+    let item = FormItem::text(p(10.0, 20.0), "{page.description}", 4.0, Anchor::Left);
+    let value = |t: &str| fill(t, &prj, 0);
+    assert_eq!(in_languages(std::slice::from_ref(&item), &prj, &value)[0], item);
+    let mut prj = prj.clone();
+    prj.languages.display = vec!["en".into(), "de".into()];
+    let value = |t: &str| fill(t, &prj, 0);
+    let FormItem::Text { pos, text, size, .. } = in_languages(std::slice::from_ref(&item), &prj, &value)[0].clone() else { panic!() };
+    assert_eq!((text.as_str(), size), ("Pump\nPumpe", 2.5));
+    let last = pos.y + size * 1.4;
+    assert!(((pos.y + last) / 2.0 - 20.0).abs() < 1e-4 && last - pos.y + size <= 4.0 * 1.5, "around the line there was: {pos:?}");
+    let mut prj = prj.clone();
+    prj.languages.separator = " / ".into();
+    let value = |t: &str| fill(t, &prj, 0);
+    let FormItem::Text { pos, text, size, .. } = in_languages(std::slice::from_ref(&item), &prj, &value)[0].clone() else { panic!() };
+    assert_eq!((pos, text.as_str(), size), (p(10.0, 20.0), "Pump / Pumpe", 4.0));
+}

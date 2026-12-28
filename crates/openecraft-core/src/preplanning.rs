@@ -6,6 +6,7 @@
 
 use crate::index::Index;
 use crate::issue::{Issue, Severity};
+use crate::macro_class::MacroClassExt;
 use crate::macros::MacroLibrary;
 use crate::model::Project;
 use crate::structure::Dt;
@@ -378,7 +379,7 @@ fn device_value(prj: &Project, tag: &str, property: &str) -> String {
     let Some(data) = prj.devices.get(tag) else { return String::new() };
     match property {
         "description" => data.description.clone(),
-        _ => data.parts.first().map(|p| p.number.clone()).unwrap_or_else(|| data.part.clone()),
+        _ => data.first_part().map(|p| p.number.clone()).unwrap_or_else(|| data.part.clone()),
     }
 }
 
@@ -389,17 +390,13 @@ fn set_device_value(prj: &mut Project, tag: &str, property: &str, value: &str) {
         "description" => data.description = value.to_string(),
         // A part cleared in the planning leaves no part reference without a number.
         _ if value.is_empty() => {
-            if data.parts.is_empty() {
-                data.part.clear();
-            } else {
-                data.parts.remove(0);
+            match data.first_part_at() {
+                Some(i) => drop(data.parts.remove(i)),
+                None => data.part.clear(),
             }
         }
-        _ => match data.parts.first_mut() {
-            Some(p) => p.number = value.to_string(),
-            None if data.part.is_empty() => data.parts.push(crate::model::PartRef { number: value.to_string(), ..Default::default() }),
-            None => data.part = value.to_string(),
-        },
+        _ if data.first_part().is_none() && !data.part.is_empty() => data.part = value.to_string(),
+        _ => data.set_first_part(value),
     }
     if new_row {
         prj.adopt_device_ids();

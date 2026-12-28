@@ -17,6 +17,7 @@ use openecraft_core::geom::{p, P};
 use openecraft_core::model::panel::MountPair;
 use openecraft_core::model::Project;
 use openecraft_core::panel::pairs::{self, Candidate};
+use openecraft_core::panel::part_points;
 use openecraft_core::panel::types::{self, PointKind};
 use openecraft_core::panel::{self, Enclosure, EnclosureExt, Face, ItemKind, PanelItem, PlaneKind, SitePose};
 use openecraft_core::parts::vec3::{norm, sub, V3};
@@ -103,6 +104,13 @@ fn point_title(key: &str) -> String {
         "bottom_left" => tr("Bottom left corner"),
         "bottom" => tr("Middle of the bottom edge"),
         "bottom_right" => tr("Bottom right corner"),
+        key if part_points::is_key(key) => {
+            return match part_points::named(key) {
+                Some((name, Some(at))) => format!("{name}: {}", point_title(at)),
+                Some((name, None)) => name.into(),
+                None => String::new(),
+            }
+        }
         hole => return tr_fmt!("Drill hole {}", hole.trim_start_matches(|c: char| !c.is_ascii_digit())),
     }
     .into()
@@ -415,6 +423,7 @@ impl PanelUi {
             if let Some(hung) = hung {
                 self.mount_placed(prj, ei, id, hung);
             }
+            openecraft_core::part_macros::place_panel_items(prj, ei, id);
             self.select_item(id);
             let e = &prj.layout.enclosures[ei];
             if e.item(id).is_some_and(|it| !panel::mount_ok(prj, e, it)) {

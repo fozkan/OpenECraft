@@ -62,7 +62,7 @@ line-ups, rooms of the building with their floor-standing equipment and pipe run
   spares) and snapped onto rails; rotate, delete.
 - **Handle and mounting point.** An item dragged alone or placed is held by one of its
   points, the *handle* (red): the edges and the middle of the rail clip of a device, the
-  corners, edge middles and middle of its back, or the drill holes of its part. `A` takes the next
+  corners, edge middles and middle of its back, or the drill holes and handles of its part. `A` takes the next
   one (*Settings › Keys and gestures*). The mounting points in reach (blue) are marked: the ends and
   the middle of a rail, the points of a face, a mounting plate or the front of an item, drill holes.
   Dropped on one, the item is mounted there; what is mounted on it moves along. This works in the

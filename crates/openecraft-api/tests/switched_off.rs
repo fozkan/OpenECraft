@@ -1,7 +1,7 @@
 //! Roadmap 2.23 (D-AG05): the content of a switched-off option stays on its page, and every check, report and exporter
 //! gives what it gives for a project from which that content was deleted.
 
-use openecraft_api::{Args, Plugins};
+use openecraft_api::{Args, Param, Plugins};
 use openecraft_core::analysis::{Analysis, QueryDb};
 use openecraft_core::ext::Exporter;
 use openecraft_core::model::Project;
@@ -49,12 +49,19 @@ fn tables(p: &Plugins, prj: &Project, an: &mut Analysis) -> Vec<(String, Vec<u8>
     out
 }
 
-/// What the exporters `which` give for `prj`, those of one page for `page`: the content, or the message of a refusal.
+/// What the exporters `which` give for `prj`, those of one page for `page` and those of one harness for the first: the content, or the message of a refusal.
 fn exports(p: &Plugins, prj: &Project, page: &str, which: &[String]) -> Vec<Result<Vec<u8>, String>> {
     let mut an = Analysis::build(prj);
     an.set_reports(p.reports_of(prj));
     let run = |e: &Exporter| {
-        let args = e.params.iter().filter(|a| a.name == "page").map(|a| (a.name.to_string(), page.into())).collect();
+        // An exporter of one harness needs its tag, one of all harnesses gets none.
+        let harness = prj.harnesses.first().map(|h| h.tag.clone());
+        let given = |a: &Param| match &*a.name {
+            "page" => Some(page.to_string()),
+            "harness" if a.required => harness.clone(),
+            _ => None,
+        };
+        let args = e.params.iter().filter_map(|a| Some((a.name.to_string(), given(a)?.into()))).collect();
         (e.run)(prj, &an, &Args(&args)).map(|x| x.into_bytes())
     };
     which.iter().map(|name| run(p.exporter(name).unwrap())).collect()

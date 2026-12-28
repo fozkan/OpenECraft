@@ -70,7 +70,7 @@ tuyaux. Les projets d'exemple `conveyor`, `cabinet_lineup`, `electrical_room` et
   leurs bornes et leurs réserves) et accrochés sur les rails ; rotation, suppression.
 - **Point d'accroche et point de montage.** Un élément glissé seul ou placé est tenu par l'un
   de ses points, le *point d'accroche* (rouge) : les bords et le milieu du clip de rail d'un
-  appareil, les coins, les milieux des bords et le milieu de son dos, ou les perçages de son
+  appareil, les coins, les milieux des bords et le milieu de son dos, ou les perçages et les points d'accroche de son
   article. `A` prend le suivant (*Paramètres › Touches et gestes*). Les points de montage à
   portée (bleus) sont marqués : les extrémités et le milieu d'un rail, les points d'une face,
   d'une plaque de montage ou de l'avant d'un élément, les perçages. Déposé sur l'un d'eux,

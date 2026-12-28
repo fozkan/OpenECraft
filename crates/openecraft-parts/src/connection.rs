@@ -283,7 +283,7 @@ pub fn points_from_text(text: &str) -> Vec<ConnectionPoint> {
         .filter_map(|entry| {
             let (pin, rest) = entry.trim().rsplit_once(':')?;
             let fields: Vec<&str> = rest.split('/').map(str::trim).collect();
-            let num = |s: &str| s.replace(',', ".").parse::<f32>().ok();
+            let num = |s: &str| s.replace(',', ".").parse::<f32>().ok().filter(|v| v.is_finite());
             let (place, limits) = fields.split_at(fields.len().min(4));
             let [x, y, z, exit] = place else { return None };
             let mut c = ConnectionPoint { pin: pin.trim().into(), pos: [num(x)?, num(y)?, num(z)?], exit: Exit::from_code(exit)?, ..Default::default() };

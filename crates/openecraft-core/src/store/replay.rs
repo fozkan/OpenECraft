@@ -221,9 +221,18 @@ pub fn redo(files: &Project, before: &Project, now: &Project, seq: u64) -> (Proj
     if let Some(own) = now.clients.get(now.client).filter(|_| next.clients.get(now.client).is_none()) {
         next.clients.add(own.clone());
     }
+    // A new object under an id the files have for another one: never taken for the same, as a line replayed twice is.
+    let taken = |op: &LineOp| match op {
+        LineOp::Typed(create @ TypedOp::Create { object, .. }) if engine::object::find(files, object.id()).is_some_and(|(_, theirs)| theirs != *object) => {
+            Some(replay::Conflict { seq, target: object.id().to_string(), property: "id".into(), ours: None, line: create.clone() })
+        }
+        _ => None,
+    };
+    let taken: Vec<replay::Conflict> = line.ops.iter().filter_map(taken).collect();
     let mut report = Report::default();
     replay::replay(&mut next, &line, &mut report);
     report.settle(&next);
+    report.conflicts.extend(taken);
     (next, report)
 }
 

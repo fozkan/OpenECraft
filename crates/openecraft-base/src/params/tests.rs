@@ -118,3 +118,21 @@ fn a_typed_number_is_finite() {
         assert_eq!(Kind::Points.parse(&format!("1,{raw}")), None, "{raw}");
     }
 }
+
+#[test]
+fn a_number_no_field_can_hold_is_refused_wherever_it_stands() {
+    use crate::error_kind::{kind_of, ErrorKind};
+    let params = [optional("x", Kind::Num, ""), optional("points", Kind::Points, ""), optional("set", Kind::Object, ""), optional("rows", Kind::List, "")];
+    for (args, name) in [
+        (json!({ "x": 1e39 }), "x"),
+        (json!({ "x": -1e39 }), "x"),
+        (json!({ "points": [[0, 0], [1, 1e39]] }), "points"),
+        (json!({ "set": { "supply": { "ik_max": 1e39 } } }), "ik_max"),
+        (json!({ "rows": [{ "length": [1, 1e39] }] }), "length"),
+    ] {
+        let e = check(&params, &map(args)).unwrap_err();
+        assert!(e.contains(&format!("{name}: ")) && e.contains("1e+39 is too large"), "{e}");
+        assert_eq!(kind_of(&e), ErrorKind::OutOfRange);
+    }
+    assert!(check(&params, &map(json!({ "x": f32::MAX, "points": [[-1e38, 1e-300]], "set": { "id": u64::MAX, "text": "1e39" } }))).is_ok());
+}

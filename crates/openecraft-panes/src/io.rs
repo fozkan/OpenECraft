@@ -4,6 +4,7 @@
 pub use openecraft_ui::io::{short_name, FileSet};
 use openecraft_core::archive::{self, Conversion};
 use openecraft_core::model::Project;
+use openecraft_core::seen_file::SeenFile;
 use openecraft_core::engine::Origin;
 use openecraft_core::store::history::Writer;
 use openecraft_core::store::layout::{self, ProjectFolderStore};
@@ -54,6 +55,8 @@ pub enum Purpose {
     Table(openecraft_core::tables::TableKind),
     /// Translation dictionary (CSV) of the project texts.
     Dictionary,
+    /// The missing words of the project texts filled in by a translator (CSV, Excel).
+    MissingWords,
     /// Another project that gets report pages of this one.
     OutputTarget,
     /// PLC hardware configuration (AutomationML).
@@ -155,11 +158,11 @@ impl FileKind for Purpose {
             Purpose::Image | Purpose::FormImage | Purpose::Logo | Purpose::SymbolPicture => (tr("Images (PNG, JPEG)"), &["png", "jpg", "jpeg"]),
             Purpose::SymbolImage => (tr("Drawings and images (DXF, DWG, SVG, PNG, JPEG)"), &["dxf", "dwg", "svg", "png", "jpg", "jpeg"]),
             Purpose::Document => (tr("Documents"), &["pdf", "docx", "doc", "xlsx", "xls", "pptx", "odt", "ods", "png", "jpg", "jpeg", "txt", "*"]),
-            Purpose::Table(_) => (tr("CSV or Excel"), &["csv", "txt", "xlsx"]),
+            Purpose::Table(_) | Purpose::MissingWords => (tr("CSV or Excel"), &["csv", "txt", "xlsx"]),
             Purpose::Dictionary => ("CSV", &["csv", "txt"]),
             // The importers of plugins read further files.
             Purpose::ImportProject => (tr("Project of another program"), &["epr", "epj", "*"]),
-            Purpose::ImportInto => (tr("File of another system (device list)"), &["csv", "json", "net", "FCStd", "fcstd", "*"]),
+            Purpose::ImportInto => (tr("File of another system (device list)"), &["csv", "xlsx", "json", "net", "FCStd", "fcstd", "*"]),
             Purpose::Drawing | Purpose::InsertDrawing | Purpose::RefDrawing(_) => (tr("Drawing (DXF, DWG)"), &["dxf", "dwg"]),
             Purpose::KicadBoard => (tr("KiCad netlist"), &["net"]),
             Purpose::FloorPlan(_) => (tr("Floor plan (PDF, PNG, JPEG, TIFF)"), &["pdf", "png", "jpg", "jpeg", "tif", "tiff", "gif", "webp", "bmp"]),
@@ -296,6 +299,8 @@ pub struct Opened {
     pub archive: bool,
     /// The files of a split project as they were read, for saving it.
     pub tracked: Option<Tracked>,
+    /// The project file as it was read, for saving it.
+    pub seen: Option<SeenFile>,
     /// Files of a project folder changed since this app last wrote it (a merge, a pull).
     pub changed: Vec<String>,
     /// What the user has to know of the files: a stopped save, copies of unsaved content.
@@ -323,11 +328,13 @@ fn open_as(name: &str, bytes: &[u8], edit: bool) -> Result<Opened, String> {
         }
         let store = ProjectFolderStore::open(Path::new(name))?;
         let loaded = if edit { store.load()? } else { store.peek()? };
-        return Ok(Opened { project: loaded.project, conversion: loaded.conversion, archive: false, tracked: None, changed: loaded.changed, notes: Vec::new() });
+        return Ok(Opened { project: loaded.project, conversion: loaded.conversion, archive: false, tracked: None, seen: None, changed: loaded.changed, notes: Vec::new() });
     }
     if !is_split(name) {
         let (project, conversion) = archive::read_project(bytes).map_err(|e| archive::with_copies(Path::new(name), e))?;
-        return Ok(Opened { project, conversion, archive: archive::is_archive(bytes), tracked: None, changed: Vec::new(), notes: archive::copies_note(Path::new(name)).into_iter().collect() });
+        let archive = archive::is_archive(bytes);
+        let seen = (!archive && openecraft_ui::io::has_file_system()).then(|| SeenFile::of(Path::new(name), bytes));
+        return Ok(Opened { project, conversion, archive, tracked: None, seen, changed: Vec::new(), notes: archive::copies_note(Path::new(name)) });
     }
     if !openecraft_ui::io::has_file_system() {
         return Err(tr("A split project is a folder of files: the browser cannot open it. Convert it to a project file (.oec) or an archive (.oecz) first.").into());
@@ -336,7 +343,7 @@ fn open_as(name: &str, bytes: &[u8], edit: bool) -> Result<Opened, String> {
     let store::Loaded { project, conversion, .. } = store.load()?;
     let tracked = store.into_seen();
     let notes = tracked.as_ref().map(|seen| seen.notes().to_vec()).unwrap_or_default();
-    Ok(Opened { project, conversion, archive: false, tracked, changed: Vec::new(), notes })
+    Ok(Opened { project, conversion, archive: false, tracked, seen: None, changed: Vec::new(), notes })
 }
 
 /// The note for a project folder whose files changed since this app last wrote them (a
@@ -518,12 +525,22 @@ pub fn folder_files(index: &str, paths: &[String]) -> Vec<usize> {
     }
 }
 
+/// What came of [`write_project`].
+#[derive(Debug, Default, PartialEq)]
+pub struct Saved {
+    /// The files of the folder another program changed meanwhile, which were kept.
+    pub foreign: usize,
+    /// What the user has to know: where another program's version of the file is kept.
+    pub note: Option<String>,
+}
+
 /// Writes the project to `path`: a project file, or for an index file the changes
 /// to the folder of a split project (`tracked`: its files as the project was read,
 /// see [`FolderStore::save_to`]). Returns the number of files of the folder another
 /// program changed meanwhile: they were kept and are not in `prj`. A project folder saved
-/// over gives its library revisions to `writer` (`store::history`), as a `save`.
-pub fn write_project(io: &FileIo, path: &str, prj: &Project, tracked: &mut Option<Tracked>, writer: Option<&mut Writer>) -> Result<usize, String> {
+/// over gives its library revisions to `writer` (`store::history`), as a `save`. A project file another program changed
+/// since `seen` is written over only with `overwrite` ([`openecraft_core::seen_file::write`]).
+pub fn write_project(path: &str, prj: &Project, tracked: &mut Option<Tracked>, seen: &mut Option<SeenFile>, overwrite: bool, writer: Option<&mut Writer>) -> Result<Saved, String> {
     if layout::is_manifest(Path::new(path)) {
         let file = Path::new(path);
         let mut writer = writer;
@@ -535,16 +552,15 @@ pub fn write_project(io: &FileIo, path: &str, prj: &Project, tracked: &mut Optio
         }
         // A manifest that is not there yet makes a project folder.
         let saved = ProjectFolderStore::save_to(file, prj, writer)?;
-        Ok(saved.foreign)
+        Ok(Saved { foreign: saved.foreign, note: None })
     } else if is_split(path) {
-        FolderStore::save_to(Path::new(path), prj, tracked).map(|saved| saved.foreign)
+        FolderStore::save_to(Path::new(path), prj, tracked).map(|saved| Saved { foreign: saved.foreign, note: None })
     } else {
-        // A file another program rewrote in a newer format is kept (D-R5).
-        if let Ok(bytes) = std::fs::read(path) {
-            openecraft_core::archive::refuse_newer_file(&bytes)?;
-        }
-        keep_backup(path, openecraft_core::settings::auto_backup())?;
-        io.save_to(path, &prj.checked_json()?).map(|_| 0)
+        let backup = || keep_backup(path, openecraft_core::settings::auto_backup()).map(|_| ());
+        let written = openecraft_core::seen_file::write(Path::new(path), prj.checked_json()?.as_bytes(), seen.as_ref(), overwrite, backup)?;
+        let note = written.note();
+        *seen = Some(written.seen);
+        Ok(Saved { foreign: 0, note })
     }
 }
 

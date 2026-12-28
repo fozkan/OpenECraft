@@ -9,7 +9,7 @@ use crate::session::Session;
 use openecraft_api::Plugins;
 use openecraft_core::engine::{FieldValue, Op, TypedOp};
 use openecraft_core::harness::topology::{self, Source, Topology};
-use openecraft_core::harness::{self, FixingKind, Harness, ProtectionKind};
+use openecraft_core::harness::{self, FixingKind, Harness, ProtectionKind, Wired};
 use openecraft_core::model::harness::End;
 use openecraft_core::model::Project;
 use openecraft_core::structure;
@@ -124,7 +124,7 @@ pub fn harness_pane(session: &mut Session, plugins: &Plugins, st: &mut HarnessUi
             .harnesses
             .iter()
             .map(|h| {
-                let ws = harness::wires(&session.prj, an, &h.tag);
+                let ws = an.harness_wires(&session.prj, h);
                 (ws.len(), harness::connectors(&ws).len(), harness::bundle_diameter(&ws))
             })
             .collect();
@@ -171,7 +171,8 @@ pub fn harness_pane(session: &mut Session, plugins: &Plugins, st: &mut HarnessUi
             // Connectors of the selected harness
             if let Some(tag) = st.sel.clone().filter(|t| session.prj.harnesses.iter().any(|h| &h.tag == t)) {
                 ui.add_space(6.0);
-                let ws = harness::wires(&session.prj, an, &tag);
+                let hi = session.prj.harnesses.iter().position(|h| h.tag == tag).unwrap_or(0);
+                let ws = an.harness_wires(&session.prj, &session.prj.harnesses[hi]);
                 let total: f32 = ws.iter().map(|w| w.length).sum();
                 openecraft_ui::ui_kit::card(ui, |ui| {
                     ui.horizontal_wrapped(|ui| {
@@ -192,7 +193,6 @@ pub fn harness_pane(session: &mut Session, plugins: &Plugins, st: &mut HarnessUi
                     if ws.iter().any(|w| w.length <= 0.0) {
                         ui.colored_label(crate::style::lock(), tr("Some wires have no length: place their devices in the panel layout or set the field length."));
                     }
-                    let hi = session.prj.harnesses.iter().position(|h| h.tag == tag).unwrap_or(0);
                     let at = At { row: hi, id: session.prj.harnesses[hi].id, commands };
                     let stale = harness::stale(&session.prj, an);
                     let h = &session.prj.harnesses[hi];
@@ -223,8 +223,8 @@ pub fn harness_pane(session: &mut Session, plugins: &Plugins, st: &mut HarnessUi
                             }
                         });
                     });
-                    let t = topology::build(&session.prj, an, &session.prj.harnesses[hi], &ws);
-                    let problems = topology::problems(&session.prj, an, &session.prj.harnesses[hi]).len();
+                    let t = an.harness_topology(&session.prj, h);
+                    let problems = topology::problems_in(&session.prj, h, &ws, &t).len();
                     let devices: Vec<String> = harness::connectors(&ws).into_iter().map(|c| c.device).collect();
                     let h = &mut after[hi];
                     ui.collapsing(tr("3D topology"), |ui| topology_section(ui, &mut st.view, h, &t, problems, at, &mut steps));

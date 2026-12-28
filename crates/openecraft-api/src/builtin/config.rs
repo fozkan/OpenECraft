@@ -151,7 +151,7 @@ fn list_macro_boxes(prj: &Project, _: &Args) -> Result<Value, String> {
         .into_iter()
         .map(|(pi, b)| {
             let items = openecraft_core::macro_boxes::live_items(&prj.pages[pi], b).len();
-            json!({ "page": prj.pages[pi].name, "macro": b.name, "variant": b.variant, "values": b.values, "items": items })
+            json!({ "id": b.id, "page": prj.pages[pi].name, "macro": b.name, "variant": b.variant, "values": b.values, "items": items })
         })
         .collect();
     Ok(Value::Array(boxes))

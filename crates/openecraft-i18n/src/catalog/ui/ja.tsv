@@ -162,7 +162,6 @@ The one exception is the preset parts server: the public parts server of the Ope
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	部品マネージャーは Cookie を設定しません。サーバーのアドレスと設定はブラウザーのストレージに保持され、ブラウザーのサイトデータを消去すると削除されます。アクセストークンとパスワードは保存されません。
 The parts manager uses no tracking and no analytics; nothing is sent to the makers of OpenECraft.	部品マネージャーはトラッキングもアクセス解析も使用しません。OpenECraft の開発者には何も送信されません。
 The parts server has no library {} yet	部品サーバーにはまだライブラリ {} がありません
-The price refers to this many units	価格はこの数量に対するものです
 The report includes the version, the system and counts of what the open project holds, but no project contents. Review the details before sharing them.	報告にはバージョン、システム、開いているプロジェクトの項目数が含まれますが、プロジェクトの内容は含まれません。共有する前に詳細を確認してください。
 The screenshot is not attached by itself: copy or save it, then add it to the GitHub issue form.	スクリーンショットは自動では添付されません。コピーまたは保存してから、GitHub の Issue フォームに追加してください。
 The successor is not in this parts list	後継品がこの部品リストにありません

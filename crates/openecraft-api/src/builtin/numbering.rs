@@ -4,8 +4,8 @@
 //! symbols and function definitions keep (`item_numbers::STORED`), listed and set, and the
 //! numbering schemes of the project for them (library kind `numbering_scheme`).
 
-use crate::params::{optional, param, Args, Kind};
-use crate::{Info, Plugin, Registry};
+use crate::params::{optional, param, Args, Kind, Param};
+use crate::{Info, NumberingScheme, Plugin, Registry};
 use super::{add_ctx_commands, info, CtxSpec};
 use openecraft_core::model::numbering_schemes::{ItemScheme, Segment, KIND};
 use openecraft_core::model::Project;
@@ -14,7 +14,19 @@ use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
 use std::collections::HashMap;
 
-pub struct Numbering;
+/// The numbering schemes the enabled plugins of a host offer, kept current by `Plugins`.
+pub type Offered = std::sync::Arc<std::sync::RwLock<Vec<NumberingScheme>>>;
+
+#[derive(Default)]
+pub struct Numbering {
+    offered: Offered,
+}
+
+impl Numbering {
+    pub fn new(offered: Offered) -> Numbering {
+        Numbering { offered }
+    }
+}
 
 impl Plugin for Numbering {
     fn info(&self) -> Info {
@@ -22,7 +34,13 @@ impl Plugin for Numbering {
     }
 
     fn register(&self, reg: &mut Registry) -> Result<(), String> {
+        // These two also read what the plugins offer.
+        let read = |o: &Offered| o.read().map(|o| o.clone()).unwrap_or_default();
+        let o = self.offered.clone();
+        reg.command_ctx("list_numbering_schemes", LIST_HELP, Vec::new(), move |c, _| Ok(schemes(c.project(), &read(&o))));
         add_ctx_commands(reg, CTX_COMMANDS)?;
+        let o = self.offered.clone();
+        reg.command_ctx("set_numbering_scheme", SET_HELP, SET_PARAMS.to_vec(), move |c, a| c.beside_pages().edit(|p| set_scheme(p, a, &read(&o))));
         // These read only shipped data: they run before a project is open. Only this plugin's
         // commands: a registry shared by several plugins keeps the others as they are.
         for c in reg.commands.iter_mut().filter(|c| SHIPPED.contains(&c.name.as_str())) {
@@ -37,13 +55,18 @@ const SHIPPED: &[&str] = &["list_numbering_schemes", "library_items"];
 
 const STORED_KIND: &str = tr_const!("Kind of item: symbol (a symbol of the project) or function_definition (a function definition of the project)");
 
+const LIST_HELP: &str = tr_const!("Lists the numbering schemes of the library items: kind, segments, the levels of the tree and the standard of the open project the scheme comes from (general: the project's own, null: shipped)");
+
+const SET_HELP: &str = tr_const!("Gives the item numbers of the project's symbols or function definitions a numbering scheme of the project, a library item, in place of the shipped one; with remove the shipped scheme applies again. Changes no number: answers with the items whose number does not fit the scheme");
+
+const SET_PARAMS: &[Param] = &[
+    param("kind", Kind::Str, STORED_KIND),
+    optional("segments", Kind::List, tr_const!("The segments in their order: objects with a key (a segment points is compared with the connection points of the item), a name shown for it (default: that of the shipped segment of the key) and the step of new numbers (default 1)")),
+    optional("scheme", Kind::Str, tr_const!("Name of a scheme a plugin offers for the kind (offered of list_numbering_schemes), copied into the project in place of segments")),
+    optional("remove", Kind::Bool, tr_const!("Remove the scheme instead")),
+];
+
 pub static CTX_COMMANDS: &[CtxSpec] = &[
-    CtxSpec {
-        name: "list_numbering_schemes",
-        help: tr_const!("Lists the numbering schemes of the library items: kind, segments, the levels of the tree and the standard of the open project the scheme comes from (general: the project's own, null: shipped)"),
-        params: &[],
-        run: |c, _| Ok(schemes(c.project())),
-    },
     CtxSpec {
         name: "library_items",
         help: tr_const!("Lists the shipped library items of a kind with their item numbers, in number order"),
@@ -68,16 +91,6 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             param("number", Kind::Str, tr_const!("The item number, e.g. 1.10.20.10.2.0.1.A for a symbol; empty takes it back")),
         ],
         run: |c, a| c.edit(|p| set_stored(p, a)),
-    },
-    CtxSpec {
-        name: "set_numbering_scheme",
-        help: tr_const!("Gives the item numbers of the project's symbols or function definitions a numbering scheme of the project, a library item, in place of the shipped one; with remove the shipped scheme applies again. Changes no number: answers with the items whose number does not fit the scheme"),
-        params: &[
-            param("kind", Kind::Str, STORED_KIND),
-            optional("segments", Kind::List, tr_const!("The segments in their order: objects with a key (a segment points is compared with the connection points of the item), a name shown for it (default: that of the shipped segment of the key) and the step of new numbers (default 1)")),
-            optional("remove", Kind::Bool, tr_const!("Remove the scheme instead")),
-        ],
-        run: |c, a| c.beside_pages().edit(|p| set_scheme(p, a)),
     },
 ];
 
@@ -136,7 +149,28 @@ fn segments_of(scheme: &ItemScheme) -> Vec<Value> {
     scheme.segments.iter().map(|g| json!({ "key": g.key, "name": item_numbers::segment_name(g), "step": g.step })).collect()
 }
 
-fn set_scheme(prj: &mut Project, a: &Args) -> Result<Value, String> {
+/// Whether projects can take a scheme: its kind keeps numbers ([`item_numbers::STORED`]) and it can number something.
+pub fn check(scheme: &ItemScheme) -> Result<(), String> {
+    stored_kind(&scheme.kind)?;
+    if !scheme.is_valid() {
+        return Err(tr("A numbering scheme needs segments, each with a key of its own and a step of 1 or more").to_string());
+    }
+    Ok(())
+}
+
+/// The segments `set_numbering_scheme` is given, or those of the scheme of a plugin it names.
+fn given_segments(a: &Args, kind: &str, offered: &[NumberingScheme]) -> Result<Vec<Segment>, String> {
+    if let Some(name) = a.str("scheme").map(str::trim).filter(|n| !n.is_empty()) {
+        if a.value("segments").is_some_and(|v| !v.is_null()) {
+            return Err(tr("Give the segments or the scheme of a plugin, not both").to_string());
+        }
+        let found = offered.iter().find(|s| s.name == name && s.scheme.kind.trim() == kind);
+        return found.map(|s| s.scheme.segments.clone()).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No plugin offers a numbering scheme {} for the kind {}", name, kind)));
+    }
+    serde_json::from_value(a.value("segments").cloned().unwrap_or_else(|| json!([]))).map_err(|e| tr_fmt!("Segments of the scheme: {}", e))
+}
+
+fn set_scheme(prj: &mut Project, a: &Args, offered: &[NumberingScheme]) -> Result<Value, String> {
     let kind = stored_kind(a.req("kind"))?;
     prj.refuse_shadowed(KIND, kind)?;
     let at = prj.numbering_schemes.iter().position(|s| s.kind == kind);
@@ -145,15 +179,13 @@ fn set_scheme(prj: &mut Project, a: &Args) -> Result<Value, String> {
         prj.numbering_schemes.remove(i);
         prj.drop_general_pin(KIND, kind);
     } else {
-        let mut segments: Vec<Segment> = serde_json::from_value(a.value("segments").cloned().unwrap_or_else(|| json!([]))).map_err(|e| tr_fmt!("Segments of the scheme: {}", e))?;
+        let mut segments: Vec<Segment> = given_segments(a, kind, offered)?;
         for s in &mut segments {
             s.key = s.key.trim().to_string();
             s.name = s.name.trim().to_string();
         }
         let scheme = ItemScheme { kind: kind.to_string(), segments };
-        if !scheme.is_valid() {
-            return Err(tr("A numbering scheme needs segments, each with a key of its own and a step of 1 or more").to_string());
-        }
+        check(&scheme)?;
         match at {
             Some(i) => prj.numbering_schemes[i] = scheme,
             None => prj.numbering_schemes.push(scheme),
@@ -169,8 +201,8 @@ fn set_scheme(prj: &mut Project, a: &Args) -> Result<Value, String> {
     Ok(json!({ "kind": kind, "standard": standard_of(prj, kind), "segments": segments, "misfits": misfits }))
 }
 
-/// The scheme of every kind: that of the project or of a standard of it, else the shipped one.
-fn schemes(prj: &Project) -> Value {
+/// The scheme of every kind: that of the project or of a standard of it, else the shipped one; and those the plugins offer.
+fn schemes(prj: &Project, offered: &[NumberingScheme]) -> Value {
     let list: Vec<Value> = item_schemes::builtin()
         .iter()
         .map(|s| {
@@ -181,7 +213,8 @@ fn schemes(prj: &Project) -> Value {
             json!({ "kind": s.kind, "segments": segments, "rest": s.rest, "open": s.open, "tree_depth": s.tree_depth, "standard": standard_of(prj, s.kind) })
         })
         .collect();
-    json!({ "schemes": list })
+    let offered: Vec<Value> = offered.iter().map(|s| json!({ "name": s.name, "title": s.title, "description": s.description, "kind": s.scheme.kind, "segments": segments_of(&s.scheme) })).collect();
+    json!({ "schemes": list, "offered": offered })
 }
 
 fn items(a: &Args) -> Result<Value, String> {

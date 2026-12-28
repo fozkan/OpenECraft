@@ -13,8 +13,10 @@ Accessory list: {}	Tartozéklista: {}
 Accessory lists	Tartozéklisták
 Accessory, mounted: {}	Tartozék, szerelés: {}
 Add connection point	Csatlakozási pont hozzáadása
+Add currency	Pénznem hozzáadása
 Add cutout	Kivágás hozzáadása
 Add function	Funkció hozzáadása
+Add language	Nyelv hozzáadása
 Add marked parts to the parts database ({})	Megjelölt alkatrészek felvétele az alkatrész-adatbázisba ({})
 Add restricted area	Tiltott terület hozzáadása
 Add to the parts database	Felvétel az alkatrész-adatbázisba
@@ -64,6 +66,7 @@ Floor mounting	Padlóra szerelés
 Front cutout	Előlapi kivágás
 Front cutouts	Előlapi kivágások
 Functions the part provides. Used for device selection, the contact image (reserve contacts), the project check and to assign connection designations. Designations are listed in symbol connection order, separated by blanks.	Az alkatrész által biztosított funkciók. A készülékválasztáshoz, az érintkezőtükörhöz (tartalék érintkezők), a projektellenőrzéshez és a csatlakozásmegnevezések kiosztásához használatos. A megnevezések a szimbólum csatlakozási sorrendjében, szóközzel elválasztva szerepelnek.
+Further prices	További árak
 Generate from function template	Generálás funkciósablonból
 Group by	Csoportosítás e szerint
 Hides this form and takes a screenshot of the window as it is now	Elrejti ezt az űrlapot, és képernyőképet készít az ablak mostani állapotáról
@@ -108,6 +111,7 @@ Open in the browser	Megnyitás a böngészőben
 OpenECraft uses no tracking and no analytics. Your projects stay where you save them; nothing is sent to the makers of OpenECraft.	Az OpenECraft nem használ nyomkövetést és analitikát. Az Ön projektjei ott maradnak, ahová menti őket; az OpenECraft készítőinek semmi sem kerül elküldésre.
 Opens your browser and copies the report for you to paste into the GitHub issue form.	Megnyitja a böngészőt, és kimásolja a jelentést, hogy beillessze a GitHub issue-űrlapjába.
 Opens your browser with the report filled in and copies it. Review and submit it on GitHub.	Megnyitja a böngészőt a kitöltött jelentéssel, és kimásolja azt. Ellenőrizze, és küldje be a GitHubon.
+Other languages	További nyelvek
 Outside the face	A felületen kívül
 Pan and zoom together	Mozgatás és nagyítás együtt
 Pan only	Csak mozgatás
@@ -122,6 +126,8 @@ Remember sign-in	Bejelentkezés megjegyzése
 Remove all	Összes eltávolítása
 Remove picture	Kép eltávolítása
 Remove screenshot	Képernyőkép eltávolítása
+Remove the price	Ár eltávolítása
+Remove the texts of this language	A nyelv szövegeinek eltávolítása
 Removing the file…	A fájl eltávolítása…
 Replaces the connection points by the IEC convention: odd designations at the top, even ones at the bottom	A csatlakozási pontokat az IEC-konvenció szerint cseréli le: páratlan megnevezések felül, párosak alul
 Report copied. Keep it to submit on GitHub when you are online.	Jelentés kimásolva. Őrizze meg, hogy a GitHubon beküldhesse, amikor újra online lesz.
@@ -166,7 +172,6 @@ The one exception is the preset parts server: the public parts server of the Ope
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	Az alkatrészkezelő nem helyez el sütiket. A szerver címét és az Ön beállításait a böngészője tárhelyén tartja; a böngészőben a webhelyadatok törlése eltávolítja őket. A hozzáférési token és az Ön jelszava nem kerül tárolásra.
 The parts manager uses no tracking and no analytics; nothing is sent to the makers of OpenECraft.	Az alkatrészkezelő nem használ nyomkövetést és analitikát; az OpenECraft készítőinek semmi sem kerül elküldésre.
 The parts server has no library {} yet	Az alkatrészkiszolgálón még nincs {} könyvtár
-The price refers to this many units	Az ár ennyi egységre vonatkozik
 The report includes the version, the system and counts of what the open project holds, but no project contents. Review the details before sharing them.	A jelentés tartalmazza a verziót, a rendszert és a nyitott projekt elemeinek számát, de a projekt tartalmát nem. Megosztás előtt ellenőrizze az adatokat.
 The screenshot is not attached by itself: copy or save it, then add it to the GitHub issue form.	A képernyőkép nem csatolódik magától: másolja ki vagy mentse el, majd adja hozzá a GitHub issue-űrlapjához.
 The successor is not in this parts list	Az utód nem szerepel ebben az alkatrészlistában
@@ -184,6 +189,7 @@ Uploading {} parts…	{} alkatrész feltöltése…
 Use generated connection points again	Ismét a generált csatlakozási pontok használata
 Use macros	Makrók átvétele
 Use model size as mounting data	Modellméret átvétele szerelési adatként
+Variant rule	Változatszabály
 Voltage / current	Feszültség / áram
 WALL	FAL
 Wall mounting	Falra szerelés

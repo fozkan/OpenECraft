@@ -3,6 +3,7 @@
 //! project in memory instead.
 
 use crate::session::{Session, Upgrade};
+use crate::tools::Entry;
 use crate::{args, mcp, parts_server, tools, vault};
 use openecraft_i18n::{tr, tr_fmt, Lang};
 use serde_json::json;
@@ -99,6 +100,7 @@ fn run_named(argv: &[String], name: &mut Option<String>) -> Result<String, Strin
     if let Ok(names) = std::env::var("OPENECRAFT_SCRIPT_TRIGGERS") {
         session.plugins.allow_triggers(&names.split(',').map(str::trim).filter(|n| !n.is_empty()).collect::<Vec<_>>());
     }
+    session.overwrite_changed = inv.options.overwrite_changed;
     match command {
         "help" => match inv.words.first().map(String::as_str) {
             None | Some("help") => Ok(usage(&session)),
@@ -141,11 +143,33 @@ fn run_named(argv: &[String], name: &mut Option<String>) -> Result<String, Strin
             if tool.needs_project() && session.project().is_err() {
                 open(&mut session, &inv.options)?;
             }
-            // A folder changed since this app wrote it (a merge, a pull): the files and
-            // the data check as read, before the command writes the folder.
-            let mut changed = json!({});
-            tools::project::add_changed(&session, &mut changed)?;
-            let mut result = tools::call(&mut session, tool, &params)?;
+            // A command on the project alone runs again when another program wrote the folder meanwhile: as if it had been started
+            // after it. One that also runs another program, and the tools of the session, which may write other files, do not.
+            let alone = match &tool {
+                Entry::Plugin(command) => !session.plugins.runs_external(command),
+                Entry::Output(_) => true,
+                Entry::Tool(_) => false,
+            };
+            let again = alone && inv.options.project_server.is_none();
+            let mut runs = 0;
+            let (mut result, mut changed) = loop {
+                // A folder changed since this app wrote it (a merge, a pull): the files and
+                // the data check as read, before the command writes the folder.
+                let mut changed = json!({});
+                tools::project::add_changed(&session, &mut changed)?;
+                runs += 1;
+                session.runs_again = again;
+                let mut result = tools::call(&mut session, tool.clone(), &params);
+                if again && result.is_ok() {
+                    // A folder copied by hand, unless the command gave it an ID or kept it.
+                    tools::project::add_copy(&session, &mut changed);
+                    result = result.and_then(|value| session.write_back().map(|()| value));
+                }
+                if !session.take_outdated() || runs == RUNS {
+                    break (result?, changed);
+                }
+                open(&mut session, &inv.options)?;
+            };
             if name == "export" {
                 result = file_content(result);
             }
@@ -156,9 +180,14 @@ fn run_named(argv: &[String], name: &mut Option<String>) -> Result<String, Strin
                 let summary = tr_fmt!("{} of {} projects failed", result["failed"], result["projects"]);
                 return Err(format!("{summary}\n{}", serde_json::to_string_pretty(&result).unwrap_or_default()));
             }
-            // A folder copied by hand, unless the command gave it an ID or kept it.
-            tools::project::add_copy(&session, &mut changed);
-            session.write_back()?;
+            if !again {
+                tools::project::add_copy(&session, &mut changed);
+                session.write_back()?;
+            }
+            // What the write found is no part of the answer of the tool, which ran before it.
+            for note in session.take_warnings() {
+                eprintln!("{note}");
+            }
             add_found_changes(&mut result, changed);
             tools::tidy(&mut result);
             Ok(match result {
@@ -168,6 +197,9 @@ fn run_named(argv: &[String], name: &mut Option<String>) -> Result<String, Strin
         }
     }
 }
+
+/// How often a command runs at most for a project folder other programs keep writing; then it ends with `changed_elsewhere`.
+const RUNS: u32 = 30;
 
 /// Asks at the terminal whether the person completes what the command would complete (`openecraft_core::signoff`).
 fn ask_sign_off(reason: &str) -> bool {
@@ -270,6 +302,7 @@ fn usage(session: &Session) -> String {
         out.push_str(&format!("  {:<width$}{}{mark}\n", tool.name(), tool.help_text()));
     }
     out.push_str(&format!("\n{}. {}\n", tr("With --project, --upgrade agrees to write a project of an older file format in the newer one it needs; the original is kept beside it"), crate::session::older_versions()));
+    out.push_str(&format!("{}.\n", tr("With --project, --overwrite_changed writes a project file (.oec) over although another program changed it after this command read it; what that program had written is kept beside it")));
     out
 }
 

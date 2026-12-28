@@ -147,21 +147,17 @@ impl Obstacles {
         }
         let bounds = s.bounds(def);
         let near = bounds.expand(8.0);
-        let Some(page) = prj.pages.get(page_i) else { return o };
-        for wire in &page.wires {
+        if page_i >= prj.pages.len() {
+            return o;
+        }
+        let page = crate::model::lookup::of(prj, page_i);
+        for wire in page.wires_near(&near) {
             for (a,b) in wire.sheet_segments() {
                 if R::from_points(a,b).expand(0.01).overlaps(&near) { o.segments.push((a,b)); }
             }
         }
-        let symbols = prj.symbol_table();
-        for other in page.symbols.iter().filter(|x| x.id != s.id && (x.pos.x - s.pos.x).abs() < 60.0 && (x.pos.y - s.pos.y).abs() < 60.0) {
-            if let Some(od) = symbols.get(&other.sym) {
-                let ob = other.bounds(&od);
-                if ob.overlaps(&near) {
-                    o.boxes.push(ob);
-                }
-            }
-        }
+        let others = page.symbols_in(&near).filter(|(x, _)| x.id != s.id && (x.pos.x - s.pos.x).abs() < 60.0 && (x.pos.y - s.pos.y).abs() < 60.0);
+        o.boxes.extend(others.map(|(_, bounds)| bounds));
         o.boxes.extend(tag_block_bounds(prj, idx, page_i, def, s));
         o.boxes.extend(props_bounds(prj, page_i, s, Some(def)));
         o

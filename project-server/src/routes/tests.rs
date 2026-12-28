@@ -1747,6 +1747,48 @@ async fn names_of_failed_sign_ins_cannot_forge_log_lines() {
     assert_eq!(lines(), [r"failed sign-in of 'x\n[INFO] forged-login'"]);
 }
 
+/// A number too large for its field, which no file can hold: read as infinity by `create`, and by a save where the field is
+/// one of a tagged value (a part drawing); elsewhere a save is refused as it is read.
+#[tokio::test]
+async fn a_project_with_a_number_that_is_not_finite_is_refused_and_named() {
+    let dir = std::env::temp_dir().join(format!("oec-not-finite-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let app = app_of(Store::open(&dir).unwrap(), None, false);
+    let anna = create(&app, "anna").await;
+    let mut project = anna.snapshot.project.clone();
+    project.pages[1].symbols.push(openecraft_core::model::SymbolInst { id: 900, sym: "coil".into(), tag: "-K7".into(), ..Default::default() });
+    let mut json = serde_json::to_value(&project).unwrap();
+    json["pages"][1]["symbols"][0]["pos"]["x"] = serde_json::json!(1e39);
+    let page = openecraft_core::structure::page_full_name(&project.pages[1]);
+    let named = |text: &str| text.contains("-K7") && text.contains(&page) && text.contains("pages[1].symbols[0].pos.x");
+
+    let save = |project: &serde_json::Value| serde_json::json!({ "session": anna.session, "project": project, "base_revision": 1 }).to_string();
+    let (status, text) = call(&app, "PUT", "/api/v1/projects/Plant%201", None, save(&json)).await;
+    assert!(status.is_client_error() && text.contains("pages[1].symbols[0].pos.x"), "{status} {text}");
+    let mut drawn = anna.snapshot.project.clone();
+    let line = openecraft_parts::Prim2d::Line { a: [0.0; 2], b: [1.0; 2] };
+    drawn.parts.push(openecraft_parts::Part { number: "P-1".into(), model_2d: Some(openecraft_parts::Shared::new(openecraft_parts::Model2d { prims: vec![line], ..Default::default() })), ..Default::default() });
+    let mut drawn = serde_json::to_value(&drawn).unwrap();
+    let part = drawn["parts"].as_array().unwrap().len() - 1;
+    drawn["parts"][part]["model_2d"]["prims"][0]["b"][1] = serde_json::json!(1e39);
+    let (status, text) = call(&app, "PUT", "/api/v1/projects/Plant%201", None, save(&drawn)).await;
+    assert!(status == StatusCode::UNPROCESSABLE_ENTITY && text.contains(&format!("(parts[{part}].model_2d.prims[0].b[1])")), "{status} {text}");
+    let body = serde_json::json!({ "name": "Plant 2", "user": "anna", "project": json });
+    let (status, text) = call(&app, "POST", "/api/v1/projects", None, body.to_string()).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{text}");
+    assert!(named(&text), "{text}");
+    let mut supply = serde_json::to_value(&anna.snapshot.project).unwrap();
+    supply["electrical"]["supply"]["ik_max"] = serde_json::json!(1e39);
+    let body = serde_json::json!({ "name": "Plant 2", "user": "anna", "project": supply });
+    let (status, text) = call(&app, "POST", "/api/v1/projects", None, body.to_string()).await;
+    assert!(status == StatusCode::UNPROCESSABLE_ENTITY && text.contains("(electrical.supply.ik_max)"), "{status} {text}");
+
+    let again = Store::open(&dir).unwrap();
+    assert_eq!(again.projects.keys().collect::<Vec<_>>(), ["Plant 1"]);
+    assert_eq!(again.get("Plant 1").unwrap().revision, 1, "what is stored is as it was and opens");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// Holds a write of a project where the tests want it.
 struct Held {
     reached: tokio::sync::mpsc::UnboundedReceiver<()>,

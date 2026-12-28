@@ -3,10 +3,11 @@
 
 use crate::cabledef;
 use crate::conndef;
+use crate::flow;
 use crate::geom::{dist_to_segment, on_segment_interior, p, P, R, GRID};
 use crate::ops;
 use crate::symlib::Symbols;
-use crate::symbols::Func;
+use crate::symbols::{Func, SymbolDef};
 use crate::model::*;
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet, BinaryHeap, HashMap, HashSet};
@@ -19,38 +20,49 @@ const TOUCH: f32 = 0.01;
 /// direction.
 fn pins(symbols: &Symbols, page: &Page) -> Vec<(u64, P, P)> {
     let mut v: Vec<(u64, P, P)> = crate::netlist::junctions::free_arms(page).into_iter().map(|(id, q, d)| (id, q, d.vector())).collect();
+    v.extend(symbol_pins(symbols, page));
+    v
+}
+
+/// [`pins`] without the arms of the connection symbols.
+fn symbol_pins(symbols: &Symbols, page: &Page) -> Vec<(u64, P, P)> {
+    let mut v = Vec::new();
     for s in &page.symbols {
-        let Some(def) = symbols.get(&s.sym) else { continue };
-        if def.func == Func::Graphic {
+        let Some(def) = symbols.get(&s.sym).filter(|d| d.func != Func::Graphic) else { continue };
+        v.extend(pins_of(&def, s).into_iter().map(|(q, dir)| (s.id, q, dir)));
+    }
+    v
+}
+
+/// The connection points of `s` with their outward direction, one entry for each direction.
+pub(crate) fn pins_of(def: &SymbolDef, s: &SymbolInst) -> Vec<(P, P)> {
+    let mut v = Vec::new();
+    let r = s.bounds(def);
+    let c = r.center();
+    for i in 0..def.pins.len() {
+        if def.pins[i].internal {continue;}
+        let q = def.pin_world(i, s.pos, s.rot, s.mirror);
+        if def.pin_directions.contains_key(&i) {
+            let mask=def.pin_connection_directions(i,s.rot,s.mirror);
+            if mask==0 {v.push((q,p(0.,0.)));}
+            for (bit,dir) in [(1,p(0.,-1.)),(2,p(1.,0.)),(4,p(0.,1.)),(8,p(-1.,0.))] {
+                if mask&bit!=0 {v.push((q,dir));}
+            }
             continue;
         }
-        let r = s.bounds(&def);
-        let c = r.center();
-        for i in 0..def.pins.len() {
-            if def.pins[i].internal {continue;}
-            let q = def.pin_world(i, s.pos, s.rot, s.mirror);
-            if def.pin_directions.contains_key(&i) {
-                let mask=def.pin_connection_directions(i,s.rot,s.mirror);
-                if mask==0 {v.push((s.id,q,p(0.,0.)));}
-                for (bit,dir) in [(1,p(0.,-1.)),(2,p(1.,0.)),(4,p(0.,1.)),(8,p(-1.,0.))] {
-                    if mask&bit!=0 {v.push((s.id,q,dir));}
-                }
-                continue;
-            }
-            // Towards the nearest edge of the symbol (a corner up or down): the outer
-            // poles of a wide contact face up and down like the middle one.
-            let d = q - c;
-            let to_edge = |v: f32, lo: f32, hi: f32| (v - lo).min(hi - v);
-            let vertical = d.y.abs() >= 1e-3 && to_edge(q.y, r.min.y, r.max.y) <= to_edge(q.x, r.min.x, r.max.x) + 1e-3;
-            let dir = if d.x.abs() < 1e-3 && d.y.abs() < 1e-3 {
-                p(0.0, 0.0)
-            } else if vertical {
-                p(0.0, d.y.signum())
-            } else {
-                p(d.x.signum(), 0.0)
-            };
-            v.push((s.id, q, dir));
-        }
+        // Towards the nearest edge of the symbol (a corner up or down): the outer
+        // poles of a wide contact face up and down like the middle one.
+        let d = q - c;
+        let to_edge = |v: f32, lo: f32, hi: f32| (v - lo).min(hi - v);
+        let vertical = d.y.abs() >= 1e-3 && to_edge(q.y, r.min.y, r.max.y) <= to_edge(q.x, r.min.x, r.max.x) + 1e-3;
+        let dir = if d.x.abs() < 1e-3 && d.y.abs() < 1e-3 {
+            p(0.0, 0.0)
+        } else if vertical {
+            p(0.0, d.y.signum())
+        } else {
+            p(d.x.signum(), 0.0)
+        };
+        v.push((q, dir));
     }
     v
 }
@@ -164,9 +176,15 @@ pub const AUTOCONNECT_REACH: f32 = 400.0;
 
 /// The wires [`autoconnect`] would draw for `inst` once placed on `page`.
 pub fn autoconnect_placed(symbols: &Symbols, page: &Page, inst: SymbolInst) -> Vec<(P, P)> {
+    autoconnect_row(symbols, page, vec![inst])
+}
+
+/// The wires [`autoconnect`] would draw for the symbols `row`, each with an id of its own, once
+/// placed on `page` together.
+pub fn autoconnect_row(symbols: &Symbols, page: &Page, row: Vec<SymbolInst>) -> Vec<(P, P)> {
     let mut page = page.clone();
-    let sel = BTreeSet::from([inst.id]);
-    page.symbols.push(inst);
+    let sel = row.iter().map(|s| s.id).collect();
+    page.symbols.extend(row);
     autoconnect(symbols, &page, &sel, AUTOCONNECT_REACH)
 }
 
@@ -190,7 +208,8 @@ pub fn apply_autoconnect_to(prj: &mut Project, page: usize, sel: &BTreeSet<u64>,
 /// Inserts the symbols of `ids` put onto a straight wire into it: a wire running across
 /// two of a symbol's connection points that face along it is cut there, its pieces end
 /// at the two points and the piece between them goes. A wire that something else
-/// connects to between the two points stays as it is. The added piece keeps the
+/// connects to between the two points stays as it is. A pipe also runs through a pump whose
+/// outlet lies beside it: a short piece leads there. The added piece keeps the
 /// properties of the wire, not its number, cable core or labels; the wire keeps only a
 /// number set by hand. Returns the number of wires cut.
 pub fn insert_into_wires(prj: &mut Project, page: usize, ids: &BTreeSet<u64>) -> usize {
@@ -199,6 +218,8 @@ pub fn insert_into_wires(prj: &mut Project, page: usize, ids: &BTreeSet<u64>) ->
     let all = pins(&symbols, pg);
     let mut cuts: Vec<(u64, P, P)> = Vec::new();
     let mut added_to: Vec<(u64, u64)> = Vec::new();
+    // A wire, a point on it and the connection point beside it that point leads to.
+    let mut beside: Vec<(u64, P, P)> = Vec::new();
     for s in pg.symbols.iter().filter(|s| ids.contains(&s.id)) {
         let own: Vec<(P, P)> = all.iter().filter(|(id, _, _)| *id == s.id).map(|&(_, q, d)| (q, d)).collect();
         let faces = |q: P, to: P| own.iter().any(|&(o, d)| o.same(q) && (to - q).x * d.x + (to - q).y * d.y > TOUCH);
@@ -206,14 +227,16 @@ pub fn insert_into_wires(prj: &mut Project, page: usize, ids: &BTreeSet<u64>) ->
             if cuts.iter().any(|c| c.0 == w.id) {
                 continue;
             }
-            let mut on: Vec<P> = own.iter().map(|(q, _)| *q).filter(|q| q.same(w.a) || q.same(w.b) || w.contact_inside(*q)).collect();
+            let feet = symbols.get(&s.sym).filter(|_| own.len() == 2).and_then(|def| flow::fit(&def, s, w, TOUCH)).map(|(i, o)| [i, o]);
+            let feet = feet.filter(|f| !f.iter().all(|f| own.iter().any(|(q, _)| q.same(*f))));
+            let mut on: Vec<P> = feet.map(Vec::from).unwrap_or_else(|| own.iter().map(|(q, _)| *q).filter(|q| q.same(w.a) || q.same(w.b) || w.contact_inside(*q)).collect());
             if !on.iter().any(|q| w.contact_inside(*q)) {
                 continue;
             }
             on.sort_by(|x, y| w.a.dist(*x).total_cmp(&w.a.dist(*y)));
             let (first, last) = (on[0], on[on.len() - 1]);
             let open = |q: P, end: P| q.same(end) || faces(q, end);
-            if first.same(last) || !open(first, w.a) || !open(last, w.b) {
+            if first.same(last) || (feet.is_none() && (!open(first, w.a) || !open(last, w.b))) {
                 continue;
             }
             let between = |q: P| on_segment_interior(q, first, last);
@@ -222,6 +245,10 @@ pub fn insert_into_wires(prj: &mut Project, page: usize, ids: &BTreeSet<u64>) ->
                 || all.iter().any(|&(id, q, _)| id != s.id && between(q));
             if !busy {
                 cuts.push((w.id, first, last));
+                if feet.is_some() {
+                    let near = |f: P| own.iter().map(|(q, _)| *q).min_by(|x, y| x.dist(f).total_cmp(&y.dist(f)));
+                    beside.extend(on.iter().filter_map(|&f| Some((w.id, f, near(f)?))).filter(|(_, f, q)| !f.same(*q)));
+                }
             }
         }
     }
@@ -231,7 +258,8 @@ pub fn insert_into_wires(prj: &mut Project, page: usize, ids: &BTreeSet<u64>) ->
         if let Some(kept) = prj.pages[page].wires.iter_mut().find(|x| x.id == id) {
             (kept.a, kept.b) = pieces.next().unwrap_or((w.a, first));
         }
-        if let Some((a, b)) = pieces.next() {
+        let beside = beside.iter().filter(|x| x.0 == id).map(|x| (x.1, x.2));
+        for (a, b) in pieces.chain(beside) {
             let nid = prj.new_id();
             let added = Wire {
                 id: nid,
@@ -243,7 +271,7 @@ pub fn insert_into_wires(prj: &mut Project, page: usize, ids: &BTreeSet<u64>) ->
                 core: String::new(),
                 core_offset: None,
                 cable_offset: None,
-                ..w
+                ..w.clone()
             };
             prj.pages[page].wires.push(added);
             added_to.push((id, nid));
@@ -521,8 +549,9 @@ impl Moving {
     pub fn step(&mut self, prj: &mut Project, page: usize, sel: &BTreeSet<u64>, d: P) {
         let pg = &mut prj.pages[page];
         std::mem::swap(&mut pg.wires, &mut self.stretched);
+        let spots: HashMap<u64, P> = self.spots.iter().copied().collect();
         for j in pg.junctions.iter_mut() {
-            if let Some((_, q)) = self.spots.iter().find(|(id, _)| *id == j.id) {
+            if let Some(q) = spots.get(&j.id) {
                 j.pos = *q;
             }
         }
@@ -605,7 +634,7 @@ fn point_at(symbols: &Symbols, page: &Page, q: P, among: impl Fn(u64) -> bool) -
 /// Ends of the selected wires at what does not move: connection points of symbols
 /// not selected, and wires not selected running through.
 fn held_ends(symbols: &Symbols, page: &Page, sel: &BTreeSet<u64>) -> Vec<HeldEnd> {
-    let points: Vec<(u64, P, P)> = pins(symbols, page).into_iter().filter(|(id, _, _)| !sel.contains(id) && !page.junctions.iter().any(|j| j.id == *id)).collect();
+    let points: Vec<(u64, P, P)> = symbol_pins(symbols, page).into_iter().filter(|(id, _, _)| !sel.contains(id)).collect();
     let mut out = Vec::new();
     for w in page.wires.iter().filter(|w| sel.contains(&w.id)) {
         for (is_a, at) in [(true, w.a), (false, w.b)] {
@@ -630,7 +659,7 @@ fn hold_ends(prj: &mut Project, page_i: usize, before: &Before, held: &[HeldEnd]
     }
     let symbols = prj.symbol_table();
     let page = &prj.pages[page_i];
-    let all: Vec<(u64, P, P)> = pins(&symbols, page).into_iter().filter(|(id, _, _)| !page.junctions.iter().any(|j| j.id == *id)).collect();
+    let all = symbol_pins(&symbols, page);
     for h in held {
         let page = &mut prj.pages[page_i];
         let (Some(o), Some(w)) = (before.wires.iter().find(|o| o.id == h.wire), page.wires.iter().find(|w| w.id == h.wire).cloned()) else { continue };
@@ -806,14 +835,19 @@ fn place_points(page: &mut Page, before: &Before, bent: &HashMap<u64, (Vec<P>, V
 /// longer form it where it is goes to where the wire ends that met at it are now and
 /// form it again (a T-junction slides along the rail with its drop).
 fn place_junctions(page: &mut Page, before: &Before) {
-    for h in &before.junctions {
+    let at: Vec<P> = page.junctions.iter().map(|j| j.pos).collect();
+    let formed = crate::netlist::junctions::arms_at(page, &at);
+    let stay = page.junctions.iter().zip(formed).filter(|(j, formed)| {
+        let mut want = j.arms();
+        want.sort();
+        formed.as_ref() == Some(&want)
+    });
+    let stay: HashSet<u64> = stay.map(|(j, _)| j.id).collect();
+    for h in before.junctions.iter().filter(|h| !stay.contains(&h.id)) {
         let Some(j) = page.junctions.iter().find(|j| j.id == h.id) else { continue };
         let mut want = j.arms();
         want.sort();
         let forms = |q: P| crate::netlist::junctions::arms(page, q).is_some_and(|a| a == want);
-        if forms(j.pos) {
-            continue;
-        }
         let ends = h.ends.iter().filter_map(|&(id, is_a)| page.wires.iter().find(|w| w.id == id).map(|w| if is_a { w.a } else { w.b }));
         let Some(to) = ends.filter(|q| !q.same(j.pos)).find(|q| forms(*q)) else { continue };
         if let Some(j) = page.junctions.iter_mut().find(|j| j.id == h.id) {
@@ -1054,14 +1088,18 @@ pub fn square_wires(prj: &mut Project, page_i: usize, before: &Before) {
     let was = |id: u64| before.wires.iter().find(|o| o.id == id);
     let mut bent = Vec::new();
     for w in &prj.pages[page_i].wires {
-        if let Some(o) = was(w.id).filter(|o| upright(o) != level(o) && !upright(w) && !level(w)) {
+        // Few wires of a page are slanted: only those are looked up.
+        if upright(w) || level(w) {
+            continue;
+        }
+        if let Some(o) = was(w.id).filter(|o| upright(o) != level(o)) {
             bent.push((w.id, !w.a.same(o.a), upright(o)));
         }
     }
     let mut pending: BTreeSet<u64> = bent.iter().map(|b| b.0).collect();
     // Connection symbols do not hold the wires: they follow them afterwards.
     let pg = &prj.pages[page_i];
-    let all: Vec<(u64, P, P)> = pins(&symbols, pg).into_iter().filter(|(id, _, _)| !pg.junctions.iter().any(|j| j.id == *id)).collect();
+    let all = symbol_pins(&symbols, pg);
     let cx = Ctx { symbols: &symbols, area, all: &all, before };
     let mut splits = Splits::default();
     let mut folded = Vec::new();
@@ -1140,7 +1178,7 @@ pub fn square_wires(prj: &mut Project, page_i: usize, before: &Before) {
     ops::cleanup_wires(&mut prj.pages[page_i]);
     place_junctions(&mut prj.pages[page_i], before);
     place_lines(&mut prj.pages[page_i], before, &splits.lines);
-    merge_collinear_where(&symbols, &mut prj.pages[page_i], |w, v| folded.contains(&w.id) || folded.contains(&v.id));
+    merge_collinear_where(&symbols, &mut prj.pages[page_i], |w| folded.contains(&w.id));
     // Points moved with the selection, and those whose wire the clean-up took.
     prj.pages[page_i].bind_points();
 }
@@ -1269,7 +1307,7 @@ pub fn search(symbols: &Symbols, page: &Page, area: R, a: P, b: P, costs: Costs)
 /// Joins collinear wires that meet end to end where nothing else connects. Returns
 /// the number of wires removed.
 pub fn merge_collinear(symbols: &Symbols, page: &mut Page) -> usize {
-    merge_collinear_where(symbols, page, |_, _| true).len()
+    merge_collinear_where(symbols, page, |_| true).len()
 }
 
 /// A wire's id and ends, to find the wires an edit changed ([`join_changed`]).
@@ -1284,8 +1322,8 @@ pub fn shapes(page: &Page) -> Vec<Shape> {
 /// since `before`: a wire drawn in line with another or a straightened step becomes
 /// one wire. Returns the wires removed with the wire each was joined to.
 pub fn join_changed(symbols: &Symbols, page: &mut Page, before: &[Shape]) -> Vec<(u64, u64)> {
-    let changed = |w: &Wire| !before.iter().any(|&(id, a, b)| id == w.id && a.same(w.a) && b.same(w.b));
-    merge_collinear_where(symbols, page, |w, v| changed(w) || changed(v))
+    let before: HashSet<_> = before.iter().map(|&(id, a, b)| (id, a.key(), b.key())).collect();
+    merge_collinear_where(symbols, page, |w| !before.contains(&(w.id, w.a.key(), w.b.key())))
 }
 
 /// The wire `id` is part of after the joins of [`join_changed`].
@@ -1296,30 +1334,45 @@ pub fn joined_into(joins: &[(u64, u64)], mut id: u64) -> u64 {
     id
 }
 
-/// [`merge_collinear`] for the pairs of wires `pick` accepts.
-fn merge_collinear_where(symbols: &Symbols, page: &mut Page, pick: impl Fn(&Wire, &Wire) -> bool) -> Vec<(u64, u64)> {
+/// [`merge_collinear`] for the pairs of wires of which `pick` accepts at least one.
+fn merge_collinear_where(symbols: &Symbols, page: &mut Page, pick: impl Fn(&Wire) -> bool) -> Vec<(u64, u64)> {
     let mut removed = Vec::new();
     loop {
-        let all = pins(symbols, page);
-        let mut merged = None;
-        'outer: for i in 0..page.wires.len() {
-            for j in i + 1..page.wires.len() {
-                let (w, v) = (&page.wires[i], &page.wires[j]);
-                let shared = [(w.a, w.b, v.a, v.b), (w.a, w.b, v.b, v.a), (w.b, w.a, v.a, v.b), (w.b, w.a, v.b, v.a)]
-                    .into_iter()
-                    .find(|(m, _, n, _)| m.same(*n));
-                let Some((m, far_w, _, far_v)) = shared else { continue };
-                let collinear = (far_w.x == m.x && far_v.x == m.x) || (far_w.y == m.y && far_v.y == m.y);
-                let opposite = (far_w - m).x * (far_v - m).x + (far_w - m).y * (far_v - m).y < 0.0;
-                let alone = page.wires.iter().filter(|x| x.a.same(m) || x.b.same(m) || on_segment_interior(m, x.a, x.b)).count() == 2
-                    && !all.iter().any(|(_, q, _)| q.same(m));
-                let same_props = w.same_properties(v);
-                if collinear && opposite && alone && same_props && pick(w, v) {
-                    merged = Some((i, j, far_w, far_v));
-                    break 'outer;
+        // The wires by the places where a picked one ends: only wires that meet there can join.
+        let picked: Vec<bool> = page.wires.iter().map(&pick).collect();
+        let mut at: HashMap<(i64, i64), Vec<usize>> = HashMap::new();
+        for (w, _) in page.wires.iter().zip(&picked).filter(|(_, picked)| **picked) {
+            at.entry(w.a.key()).or_default();
+            at.entry(w.b.key()).or_default();
+        }
+        if at.is_empty() {
+            break;
+        }
+        for (i, w) in page.wires.iter().enumerate() {
+            for q in [w.a, w.b] {
+                if let Some(wires) = at.get_mut(&q.key()) {
+                    wires.push(i);
                 }
             }
         }
+        let mut pairs: Vec<(usize, usize)> = Vec::new();
+        for wires in at.values() {
+            for (n, &i) in wires.iter().enumerate() {
+                pairs.extend(wires[n + 1..].iter().filter(|&&j| i != j && (picked[i] || picked[j])).map(|&j| (i, j)));
+            }
+        }
+        // In the order of the page, whatever the order of the places.
+        pairs.sort_unstable();
+        let all = std::cell::OnceCell::new();
+        let merged = pairs.into_iter().find_map(|(i, j)| {
+            let (w, v) = (&page.wires[i], &page.wires[j]);
+            let (m, far_w, _, far_v) = [(w.a, w.b, v.a, v.b), (w.a, w.b, v.b, v.a), (w.b, w.a, v.a, v.b), (w.b, w.a, v.b, v.a)].into_iter().find(|(m, _, n, _)| m.same(*n))?;
+            let collinear = (far_w.x == m.x && far_v.x == m.x) || (far_w.y == m.y && far_v.y == m.y);
+            let opposite = (far_w - m).x * (far_v - m).x + (far_w - m).y * (far_v - m).y < 0.0;
+            let alone = || page.wires.iter().filter(|x| x.a.same(m) || x.b.same(m) || on_segment_interior(m, x.a, x.b)).count() == 2
+                && !all.get_or_init(|| pins(symbols, page)).iter().any(|(_, q, _)| q.same(m));
+            (collinear && opposite && w.same_properties(v) && alone()).then_some((i, j, far_w, far_v))
+        });
         let Some((i, j, a, b)) = merged else { break };
         let mut labels = Vec::new();
         for wire in [&page.wires[i], &page.wires[j]] {

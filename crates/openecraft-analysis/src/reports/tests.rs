@@ -846,3 +846,28 @@ fn a_variant_shows_the_data_of_its_base_in_the_reports() {
     let line = t.rows.iter().find(|r| r[3] == "T.24V").unwrap();
     assert_eq!([line[4].as_str(), line[5].as_str(), line[6].as_str(), line[9].as_str()], ["C-9", "Maker", "Contactor 24 V", "12.50"]);
 }
+
+/// Roadmap 4.4: the bill of materials in the language of the project and the currency chosen for it.
+#[test]
+fn the_bom_shows_the_chosen_currency_and_never_another_price() {
+    use openecraft_core::parts::{ListPrice, Part};
+    let list = |price, price_unit| BTreeMap::from([("CHF".to_string(), ListPrice { price, price_unit })]);
+    let mut prj = Project::default();
+    prj.marking.cable_material.clear();
+    prj.languages.source = "de".into();
+    prj.parts.push(Part { number: "A".into(), description: "Cable".into(), descriptions: BTreeMap::from([("de".to_string(), "Kabel".to_string())]), price: 8.0, prices: list(90.0, 10), ..Default::default() });
+    prj.parts.push(Part { number: "B".into(), price: 5.0, ..Default::default() });
+    prj.cables = ["A", "B"].iter().enumerate().map(|(i, p)| Cable { id: i as u64 + 1, tag: format!("-W{}", i + 1), part: p.to_string(), ..Default::default() }).collect();
+    let rows = |prj: &Project| bom(prj, &Index::build(prj), &[], &[]).rows;
+    assert!(rows(&prj).iter().any(|r| r[3] == "A" && r[9] == "8.00"), "each part in its own currency");
+    prj.info.properties.insert(openecraft_core::settings::PART_CURRENCY.into(), "chf".into());
+    let chf = rows(&prj);
+    let row = |n: &str| chf.iter().find(|r| r[3] == n).unwrap().clone();
+    assert!(row("A").contains(&"Kabel".to_string()), "{:?}", row("A"));
+    assert_eq!((row("A")[9].as_str(), row("B")[8].as_str(), row("B")[9].as_str()), ("9.00", "? CHF", "?"));
+    assert!(chf.last().unwrap()[9].starts_with("9.00") && chf.last().unwrap()[9].contains('?'), "{:?}", chf.last());
+    assert!(chf.iter().flatten().all(|c| c != "5.00" && c != "8.00"));
+    // A part the project lacks has no price in it either, and none in another currency.
+    prj.parts.pop();
+    assert!(rows(&prj).iter().any(|r| r[3] == "B" && r[8] == "? CHF") && rows(&prj).iter().flatten().all(|c| !c.contains("EUR")));
+}

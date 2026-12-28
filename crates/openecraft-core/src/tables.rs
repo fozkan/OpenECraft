@@ -7,7 +7,6 @@ use openecraft_i18n::{tr, tr_const, tr_fmt};
 use crate::index::Index;
 use crate::model::*;
 use crate::netlist::{pin_designation, Connection, Net, Netlist};
-use crate::parts::PartRef;
 use crate::symbols::Func;
 use crate::xlsx::{self, Cell};
 use std::collections::HashMap;
@@ -266,7 +265,7 @@ pub fn rows_of(prj: &Project, nl: &Netlist, open: &Netlist, connections: &[Conne
                         tag.clone(),
                         target.and_then(|t| symbol(prj, t)).map(|s| s.function_text.clone()).unwrap_or_default(),
                         data.map(|d| d.description.clone()).unwrap_or_default(),
-                        data.and_then(|d| d.parts.first()).map(|r| r.number.clone()).unwrap_or_default(),
+                        data.and_then(|d| d.first_part()).map(|r| r.number.clone()).unwrap_or_default(),
                         pages_text(prj, locs.iter().map(|l| l.page)),
                     ],
                     target,
@@ -393,7 +392,8 @@ pub fn rows_of(prj: &Project, nl: &Netlist, open: &Netlist, connections: &[Conne
             }
         }
         TableKind::Parts => {
-            for part in &prj.parts {
+            for stored in &prj.parts {
+                let part = crate::parts::shown(prj, std::borrow::Cow::Borrowed(stored));
                 let used = prj.devices.values().filter(|d| d.parts.iter().any(|r| r.number == part.number)).count();
                 out.push(Row {
                     key: part.number.clone(),
@@ -549,18 +549,17 @@ fn set(prj: &mut Project, open: &Netlist, kind: TableKind, key: &str, column: us
                 }
                 _ => {
                     let d = prj.devices.entry(key.to_string()).or_default();
-                    match (d.parts.first().map(|r| r.number.as_str()), value.is_empty()) {
-                        (Some(n), _) if n == value => return Ok(false),
+                    match (d.first_part_at().map(|i| (i, d.parts[i].number.as_str())), value.is_empty()) {
+                        (Some((_, n)), _) if n == value => return Ok(false),
                         (None, true) => return Ok(false),
-                        (Some(_), true) => {
+                        (Some((i, _)), true) => {
                             // The row goes with its accessories (roadmap 2.22).
-                            match d.parts[0].id {
-                                0 => drop(d.parts.remove(0)),
+                            match d.parts[i].id {
+                                0 => drop(d.parts.remove(i)),
                                 id => drop(crate::model::part_refs::remove(&mut d.parts, id)),
                             }
                         }
-                        (Some(_), false) => d.parts[0].number = value.to_string(),
-                        (None, false) => d.parts.push(PartRef { number: value.to_string(), count: 1, total:false, ..Default::default() }),
+                        (_, false) => d.set_first_part(value),
                     }
                 }
             }
@@ -768,16 +767,23 @@ fn set(prj: &mut Project, open: &Netlist, kind: TableKind, key: &str, column: us
             return Ok(if column == 0 { set_text(&mut pg.name, value) } else { set_text(&mut pg.description, value) });
         }
         TableKind::Parts => {
-            let Some(part) = prj.parts.iter_mut().find(|p| p.number == key) else { return Err(tr_fmt!("No part {}", key)) };
+            let (lang, currency) = (prj.languages.source.clone(), crate::parts::currency(prj));
+            let Some(part) = crate::parts::part_to_edit(prj, key) else { return Err(tr_fmt!("No part {}", key)) };
             return Ok(match column {
-                1 => set_text(&mut part.description, value),
+                // In the language and the currency the table shows (roadmap 4.4).
+                1 => {
+                    let changed = part.description_in(&lang) != value;
+                    part.set_description_in(&lang, value);
+                    changed
+                }
                 2 => set_text(&mut part.manufacturer, value),
                 3 => set_text(&mut part.supplier, value),
                 4 => set_text(&mut part.order_number, value),
                 5 => {
                     let v = number(value)?;
-                    let changed = (part.price - v).abs() > f32::EPSILON;
-                    part.price = v;
+                    let currency = if currency.is_empty() { part.currency.clone() } else { currency };
+                    let changed = (part.price_in(&currency).unwrap_or_default().price - v).abs() > f32::EPSILON;
+                    part.set_price_in(&currency, v);
                     changed
                 }
                 // Rated voltage and current as the sizing reads them ("400 V AC", "16 A").

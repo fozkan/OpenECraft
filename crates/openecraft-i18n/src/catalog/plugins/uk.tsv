@@ -461,6 +461,7 @@ Give the latitude and the longitude together	Вкажіть широту та д
 Give the latitude and the longitude: the reference point of the plot has none	Вкажіть широту та довготу: опорна точка ділянки їх не має
 Give the month and the day together	Вкажіть місяць і день разом
 Give the name and the text of the file, or remove	Вкажіть назву та текст файлу або remove
+Give the segments or the scheme of a plugin, not both	Вкажіть сегменти або схему плагіна, але не обидва
 Give the text of a weather file (epw), synthetic or remove	Вкажіть текст файлу погоди (epw), synthetic або remove
 Give the window (id) or the room	Вкажіть вікно (id) або приміщення
 Give x and y or a symbol	Вкажіть x і y або символ
@@ -796,6 +797,7 @@ Name both the building and the roof, or neither for a freestanding PV array	Ук
 Name in the list of templates	Назва у списку шаблонів
 Name of a revision or checkpoint of the project to compare with instead	Назва ревізії або контрольної точки проєкту, з якою потрібно порівняти замість цього
 Name of a scenario of the project to play	Назва сценарію проєкту для відтворення
+Name of a scheme a plugin offers for the kind (offered of list_numbering_schemes), copied into the project in place of segments	Назва схеми, яку плагін пропонує для виду (offered у list_numbering_schemes); копіюється в проєкт замість segments
 Name of the assembly	Назва збірки
 Name of the bar, e.g. L1 -Q1	Назва шини, напр. L1 -Q1
 Name of the block	Назва блоку
@@ -875,6 +877,7 @@ No page template named {}	Немає шаблону сторінки з назв
 No page type {}	Немає типу сторінки {}
 No panel item with id {}	Немає елемента компонування з ідентифікатором {}
 No plot frame named {}	Немає рамки аркуша з назвою {}
+No plugin offers a numbering scheme {} for the kind {}	Жоден плагін не пропонує схему нумерації {} для виду {}
 No potential definition {}	Немає визначення потенціалу {}
 No project function definition {}	Немає визначення функції проєкту {}
 No reference drawing {}	Немає опорного креслення {}
@@ -1770,6 +1773,7 @@ z of the foot of the rod in the floor plan of the building, mm	z основи с
 {} has no enclosure bayed to its right side	До {} праворуч не приєднано жодного корпусу
 {} has no enclosure system; give one	{} не має системи корпусів; укажіть її
 {} has no mounting plane {}	{} не має монтажної площини {}
+{} has no price in {}	{} не має ціни в {}
 {} has no window to the sky	{} не має вікна, що виходить на небо
 {} is a built-in frame; give the frame a new name	{} – вбудована рамка; дайте рамці нову назву
 {} is a built-in title block; give the title block a new name	{} — вбудований основний напис; дайте напису нову назву
@@ -1801,4 +1805,3 @@ z of the foot of the rod in the floor plan of the building, mm	z основи с
 {}: part {} is discontinued	{}: виріб {} знято з виробництва
 {}: part {} is discontinued, successor {}	{}: виріб {} знято з виробництва, наступник {}
 {}: the program to run is missing	{}: відсутня програма для запуску
-{}: {} is too large	{}: {} завелике

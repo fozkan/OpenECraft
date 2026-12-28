@@ -471,6 +471,8 @@ fn check_part(part: &Part) -> Result<()> {
         ("product group", &part.group),
         ("product subgroup", &part.subgroup),
         ("identifier", &part.identifier),
+        ("ERP number", &part.erp_number),
+        ("PDM number", &part.pdm_number),
         ("currency", &part.currency),
         ("quantity unit", &part.quantity_unit),
         ("voltage", &part.voltage),
@@ -485,6 +487,11 @@ fn check_part(part: &Part) -> Result<()> {
         if let Some((name, _)) = fields.iter().find(|(_, v)| v.chars().count() > max) {
             return Err(bad(format!("the {name} of part '{}' is longer than {max} characters", part.number)));
         }
+    }
+    let more = part.descriptions.iter().chain(&part.notes).map(|(k, t)| ("text", k, t.chars().count()));
+    let more = more.chain(part.prices.keys().map(|k| ("price", k, 0))).chain([("variant rule", &part.variant, part.variant_rule.chars().count())]);
+    if let Some((name, ..)) = more.into_iter().find(|(_, k, n)| k.chars().count() > MAX_FIELD_LEN || *n > MAX_TEXT_LEN) {
+        return Err(bad(format!("a {name} of part '{}' is too long", part.number)));
     }
     openecraft_parts::check_links(&part.links).map_err(|e| bad(format!("part '{}': {e}", part.number)))
 }

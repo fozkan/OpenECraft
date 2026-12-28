@@ -118,3 +118,26 @@ fn the_time_for_the_channels_grows_with_the_number_of_cards_only() {
     assert!(plc_channels(&prj).len() > 50_000);
     assert!(start.elapsed() < openecraft_base::timing::limit(std::time::Duration::from_secs(3)), "{:?}", start.elapsed());
 }
+
+/// The pins of a plug's definition are unplaced functions until a symbol shows them; the plug is no
+/// leftover of the data check, and goes with its device alone.
+#[test]
+fn defined_pins_are_unplaced_functions_and_the_plug_is_kept() {
+    use crate::plugs::{add_pins, define, Definition};
+    let mut prj = demo_project();
+    let (before, issues) = (plug_pins(&prj), crate::verify::verify_data(&prj).findings.len());
+    assert!(before.is_empty(), "plugs without a definition have none");
+    define(&mut prj, "-X90", Definition { side: Some(crate::symbols::PinKind::Male), ..Default::default() }).unwrap();
+    add_pins(&mut prj, "-X90", &["1".into(), "10".into(), "2".into()], None).unwrap();
+    prj.devices.entry("-X90".into()).or_default().description = "Motor".into();
+    prj.sync_device_ids();
+    let list = plug_pins(&prj);
+    assert_eq!(list.iter().map(|u| (u.tag.as_str(), u.symbol, u.label.as_str())).collect::<Vec<_>>(), [("-X90", "plug_m", "1"), ("-X90", "plug_m", "2"), ("-X90", "plug_m", "10")]);
+    let found = crate::verify::verify_data(&prj).findings;
+    assert_eq!(found.len(), issues, "{:?}", found.iter().map(|f| &f.message).collect::<Vec<_>>());
+    crate::verify::repair(&mut prj);
+    assert!(prj.plugs.contains_key("-X90") && prj.devices.contains_key("-X90"));
+    crate::cross_select::delete_device(&mut prj, "-X90");
+    assert!(!prj.plugs.contains_key("-X90") && !prj.devices.contains_key("-X90"));
+    assert!(plug_pins(&prj).is_empty());
+}

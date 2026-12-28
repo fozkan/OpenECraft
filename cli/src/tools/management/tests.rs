@@ -1056,9 +1056,42 @@ fn an_agent_saves_no_file_a_person_changed_since_it_was_opened() {
     run(&mut s, "set_project_info", json!({ "description": "x" })).unwrap();
     run(&mut s, "save_project", json!({})).unwrap();
     run(&mut s, "save_project", json!({})).unwrap();
+    let unsigned = std::fs::read(&now).unwrap();
     std::fs::copy(&old, &now).unwrap();
     let e = run(&mut s, "save_project", json!({})).unwrap_err();
-    assert!(e.contains("open it again"), "{e}");
+    assert_eq!(openecraft_api::kind_of(&e), openecraft_api::ErrorKind::ChangedElsewhere, "{e}");
+    // Neither is a signature or a policy taken away by writing over it on purpose, nor brought back.
+    let overwrite = json!({ "overwrite_changed": true });
+    let signed = std::fs::read(&old).unwrap();
+    let refused = |s: &mut Session, there: &[u8]| {
+        let e = run(s, "save_project", overwrite.clone()).unwrap_err();
+        assert_eq!(openecraft_api::kind_of(&e), openecraft_api::ErrorKind::Refused, "{e}");
+        assert!(std::fs::read(&now).unwrap() == there && std::fs::read_dir(&dir).unwrap().count() == 2, "nothing is written, no copy is left");
+    };
+    refused(&mut s, &signed);
+    run(&mut s, "open_project", json!({ "path": now, "discard": true })).unwrap();
+    std::fs::write(&now, &unsigned).unwrap();
+    refused(&mut s, &unsigned);
+    // Nor is what a person accepted meanwhile, or was to decide.
+    use openecraft_core::model::checks::{Accepted, Suggestion};
+    let mut decided = |change: &dyn Fn(&mut Project)| {
+        run(&mut s, "open_project", json!({ "path": now, "discard": true })).unwrap();
+        let (mut theirs, _, _) = crate::session::read_project(&now).unwrap();
+        change(&mut theirs);
+        std::fs::write(&now, theirs.to_json()).unwrap();
+        refused(&mut s, theirs.to_json().as_bytes());
+    };
+    decided(&|p| p.check_settings.accepted.push(Accepted { id: "wires.1a:2:3".into(), user: "Kim".into(), ..Default::default() }));
+    decided(&|p| p.check_settings.accepted[0].note = "Seen on site".into());
+    decided(&|p| p.check_settings.suggestions.push(Suggestion { id: 7, command: "set_check".into(), by: "MCP".into(), ..Default::default() }));
+    // A change of the content alone is written over, and kept.
+    run(&mut s, "open_project", json!({ "path": now, "discard": true })).unwrap();
+    let (mut theirs, _, _) = crate::session::read_project(&now).unwrap();
+    theirs.info.description = "Theirs".into();
+    std::fs::write(&now, theirs.to_json()).unwrap();
+    run(&mut s, "save_project", overwrite.clone()).unwrap();
+    assert_eq!(std::fs::read(dir.join("wp.oec.replaced-1")).unwrap(), theirs.to_json().as_bytes());
+    as_the_person_left_it(&now);
     let _ = std::fs::remove_dir_all(&dir);
 }
 

@@ -155,3 +155,15 @@ fn the_context_commands_of_the_area_are_typed() {
     let name = "coordination_table";
     assert!(crate::builtin::TYPED.contains(&name) && p.command(name).unwrap().ctx.is_some(), "{name}");
 }
+
+/// Read as infinity, such a number made a project that could not be opened again.
+#[test]
+fn a_supply_value_too_large_to_be_kept_is_refused() {
+    let mut s = demo_session();
+    let before = run(&mut s, "electrical_settings", json!({})).unwrap();
+    for name in ["voltage", "frequency", "ik_max", "ik_min", "rated_current", "ambient", "diversity", "transformer_kva"] {
+        let e = run(&mut s, "electrical_settings", json!({ name: 1e39 })).unwrap_err();
+        assert!(e.contains(name) && e.contains("too large"), "{e}");
+    }
+    assert_eq!(run(&mut s, "electrical_settings", json!({})).unwrap(), before);
+}

@@ -866,7 +866,7 @@ fn positions_are_named_as_given_and_items_stay_on_the_page() {
     let err = run(&mut s, "add_wire", json!({ "page": "1", "points": [[10, 10], [900, 10]] })).unwrap_err();
     assert!(err.contains("900 / 10 mm"), "{err}");
     let err = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "coil", "x": 1e308, "y": 100 })).unwrap_err();
-    assert!(err.contains("1e308") && !err.contains("inf"), "{err}");
+    assert!(err.contains("x: 1e+308 is too large"), "{err}");
     let coil = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "coil", "x": 100, "y": 100 })).unwrap();
     let ids = json!([coil["id"]]);
     let before = s.project().unwrap().clone();
@@ -2262,7 +2262,7 @@ fn shape_commands_refuse_invalid_input_without_a_change() {
         ("add_shape", add(json!({ "points": [] })), "Two points needed"),
         ("add_shape", add(json!({ "points": [[20, 40]] })), "Two points needed"),
         ("add_shape", add(json!({ "points": [[20, 40], [21, 41]] })), "no size"),
-        ("add_shape", add(json!({ "points": [[20, 40], [1e39, 80]] })), "outside the page"),
+        ("add_shape", add(json!({ "points": [[20, 40], [1e39, 80]] })), "too large"),
         ("add_shape", add(json!({ "points": [[20, 40], [500, 80]] })), "outside the page"),
         ("add_shape", add(json!({ "kind": "polyline", "points": [[20, 40], [20, 40]] })), "at least two points"),
         ("add_shape", add(json!({ "kind": "polygon", "points": [[20, 40], [40, 40]] })), "at least three points"),
@@ -3477,6 +3477,16 @@ fn a_macro_with_parameters_is_defined_and_inserted() {
     }
     assert!(run(&mut s, "insert_macro", json!({"page": page, "macro": m, "preset": "Quad"})).unwrap_err().contains("Quad"));
     assert_eq!(*s.project().unwrap(), before);
+    // The project keeps the macro once; a dry run tells what a newer one changes and leaves the project alone.
+    assert_eq!(before.component_classes.iter().map(|m| m.name.as_str()).collect::<Vec<_>>(), ["Socket"]);
+    let newer = m.replace("SO-3U", "SO-3V");
+    let dry = run(&mut s, "update_macro", json!({"macro": newer, "dry_run": true})).unwrap();
+    assert_eq!((dry["updated"].clone(), dry["differences"][0]["path"].clone()), (json!(2), json!("combinations[1].part")), "{dry}");
+    assert_eq!(*s.project().unwrap(), before);
+    let done = run(&mut s, "update_macro", json!({"macro": newer})).unwrap();
+    assert_eq!(done["differences"], dry["differences"]);
+    assert_eq!(s.project().unwrap().component_classes[0].combinations[1].part, "SO-3V");
+    assert_eq!(run(&mut s, "update_macro", json!({"macro": newer, "dry_run": true})).unwrap()["differences"], json!([]));
 }
 
 #[test]
@@ -3501,6 +3511,90 @@ fn added_symbols_of_a_name_in_use_are_named() {
 }
 
 #[test]
+fn place_symbol_places_a_row() {
+    let mut s = new_session();
+    let place = |s: &mut Session, args: Value| {
+        let mut all = json!({ "page": "1", "symbol": "term", "x": 100, "y": 100 });
+        all.as_object_mut().unwrap().extend(args.as_object().unwrap().clone());
+        run(s, "place_symbol", all)
+    };
+    let of = |v: &Value, key: &str| v["symbols"].as_array().unwrap().iter().map(|s| s[key].clone()).collect::<Vec<_>>();
+    // Terminals of one strip side by side, joined by the command for it.
+    let row = place(&mut s, json!({ "count": 3 })).unwrap();
+    assert_eq!((of(&row, "label"), of(&row, "tag")), (vec![json!("1"), json!("2"), json!("3")], vec![json!("-X1"); 3]));
+    let at: Vec<P> = s.project().unwrap().pages[0].symbols.iter().map(|s| s.pos).collect();
+    assert_eq!(at, [p(100.0, 100.0), p(108.0, 100.0), p(116.0, 100.0)]);
+    // Devices number on, down the page at the pitch given.
+    let coils = place(&mut s, json!({ "symbol": "coil", "count": 2, "pitch": 20, "down": true, "x": 200 })).unwrap();
+    assert_eq!(of(&coils, "tag"), [json!("-K1"), json!("-K2")]);
+    assert_eq!(s.project().unwrap().pages[0].symbols.last().unwrap().pos, p(200.0, 120.0));
+    // Contacts of one device.
+    let contacts = place(&mut s, json!({ "symbol": "no", "count": 2, "x": 240, "tag": "-K1" })).unwrap();
+    assert_eq!(of(&contacts, "tag"), vec![json!("-K1"); 2]);
+
+    // All or none: a taken point, the edge of the page, and what a row does not take.
+    let before = s.project().unwrap().to_json();
+    assert!(place(&mut s, json!({ "x": 84, "count": 3 })).unwrap_err().contains("-X1"));
+    assert!(place(&mut s, json!({ "x": 400, "y": 200, "count": 9 })).unwrap_err().contains("outside the page"));
+    for bad in [json!({ "count": 0 }), json!({ "count": 2, "label": "7" }), json!({ "count": 2, "pins": "1,2" }), json!({ "count": 2, "pitch": 6 }), json!({ "count": 2, "pitch": 0 }), json!({ "pitch": 8 })] {
+        let mut args = bad.clone();
+        args["y"] = json!(200);
+        assert!(place(&mut s, args).is_err(), "{bad}");
+    }
+    assert_eq!(s.project().unwrap().to_json(), before);
+}
+
+/// A card in one symbol is a device of its own, and a full card is followed by the next.
+#[test]
+fn place_symbol_gives_a_row_of_plc_symbols_new_cards() {
+    use openecraft_core::symbols::{PlcChannel, PlcChannelDef};
+    use openecraft_core::symlib::UserSymbol;
+    let symbol = |key: &str| UserSymbol { key: format!("user:{key}"), letter: "K".into(), func: Func::Plc, ..Default::default() };
+    let channel = |index: u16| UserSymbol {
+        plc_channel: Some(PlcChannel { family: "two".into(), input: true, index, designation: String::new(), address: String::new(), function_text: String::new(), analog: None, digital_terminal: None }),
+        ..symbol(&format!("c{index}"))
+    };
+    let card = UserSymbol { plc_channels: vec![PlcChannelDef { key: "c0".into(), input: Some(true), ..Default::default() }], ..symbol("card") };
+    let mut prj = Project::new_default();
+    *prj.symbols = vec![card, channel(0), channel(1)];
+    let mut s = crate::builtin::testing::with_project(prj);
+    let mut tags = |symbol: &str, y: i32, tag: Option<&str>| {
+        let row = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": symbol, "x": 100, "y": y, "count": 3, "tag": tag })).unwrap();
+        row["symbols"].as_array().unwrap().iter().map(|s| s["tag"].as_str().unwrap().to_string()).collect::<Vec<_>>()
+    };
+    let cards = tags("user:card", 60, None);
+    assert_eq!(cards.iter().collect::<BTreeSet<_>>().len(), 3, "{cards:?}");
+    let row = tags("user:c0", 120, None);
+    assert!(row[0] == row[1] && row[1] != row[2], "{row:?}");
+    let given = tags("user:c0", 180, Some("-K20"));
+    assert!(given[..2] == ["-K20", "-K20"] && given[2] != "-K20", "{given:?}");
+    let row: Vec<_> = s.project().unwrap().pages[0].symbols[3..].iter().map(|s| s.sym.clone()).collect();
+    assert_eq!(row[..3], ["user:c0", "user:c1", "user:c0"]);
+}
+
+#[test]
+fn place_symbol_refuses_a_taken_point_and_follows_a_pipe() {
+    let mut s = new_session();
+    let place = |s: &mut Session, symbol: &str, x: i32, y: i32, rotation: Option<i32>| run(s, "place_symbol", json!({ "page": "1", "symbol": symbol, "x": x, "y": y, "rotation": rotation }));
+    place(&mut s, "coil", 100, 60, None).unwrap();
+    assert!(place(&mut s, "no", 100, 60, None).unwrap_err().contains("-K1"));
+    // In line it touches the point that faces it: a direct connection.
+    place(&mut s, "no", 100, 68, None).unwrap();
+
+    // A pipe drawn from the supply to the right, then from right to left.
+    for (y, from, to) in [(120, 100, 240), (160, 240, 100)] {
+        place(&mut s, "fl_source", from, y - 4, None).unwrap();
+        run(&mut s, "add_wire", json!({ "page": "1", "points": [[from, y], [to, y]] })).unwrap();
+        place(&mut s, "pid_pump", 160, y, None).unwrap();
+        let rot = s.project().unwrap().pages[0].symbols.last().unwrap().rot;
+        assert_eq!(rot, if from < to { 0 } else { 2 });
+    }
+    // A rotation given stays.
+    place(&mut s, "pid_valve", 200, 120, Some(180)).unwrap();
+    assert_eq!(s.project().unwrap().pages[0].symbols.last().unwrap().rot, 2);
+}
+
+#[test]
 fn new_wires_take_a_colour() {
     let mut s = new_session();
     run(&mut s, "add_wire", json!({ "page": "1", "points": [[40, 40], [80, 40]], "color": "BU" })).unwrap();
@@ -3521,4 +3615,70 @@ fn own_symbols_are_renamed_and_deleted_while_not_placed() {
     run(&mut s, "delete_symbol_definition", json!({ "symbol": "user:a" })).unwrap();
     assert!(s.project().unwrap().symbols.is_empty());
     assert!(run(&mut s, "delete_symbol_definition", json!({ "symbol": "coil" })).is_err(), "a built-in symbol stays");
+}
+
+#[test]
+fn the_values_of_a_placed_macro_are_changed_by_command() {
+    let mut s = demo_session();
+    let page = s.project().unwrap().pages[1].name.clone();
+    let m = json!({
+        "name": "Socket",
+        "clip": {
+            "symbols": [{"id": 1, "sym": "inst_socket_outlet", "tag": "-X90", "pins": ["1"]}],
+            "parts": [{"number": "SO-1"}, {"number": "SO-3U"}]
+        },
+        "parameters": [{"name": "outlets", "kind": "number", "default": "1", "values": ["1", "3"]}, {"name": "usb", "kind": "bool", "default": "false"}],
+        "combinations": [{"values": {"outlets": "1", "usb": "false"}, "part": "SO-1"}, {"values": {"outlets": "3", "usb": "true"}, "part": "SO-3U"}]
+    });
+    let placed = run(&mut s, "insert_macro", json!({"page": page, "macro": m.to_string(), "x": 40, "y": 40})).unwrap();
+    let (id, symbol) = (placed["macro_box"].clone(), placed["ids"][0].clone());
+    let find = |s: &Session| s.project().unwrap().pages[1].symbols.iter().find(|x| json!(x.id) == symbol).unwrap().clone();
+    let (first, before) = (find(&s), s.project().unwrap().clone());
+    let done = run(&mut s, "set_macro_values", json!({"macro_box": id, "values": {"outlets": 3}})).unwrap();
+    let now = find(&s);
+    assert_eq!((&now.tag, now.sym.as_str()), (&first.tag, "inst_socket_outlet?outlets=3&usb=true"));
+    assert_eq!(s.project().unwrap().devices[&now.tag].parts[0].number, "SO-3U");
+    assert_eq!((&done["values"], &done["overwritten"]), (&json!({"outlets": "3"}), &json!([])));
+    let listed = run(&mut s, "list_macro_boxes", json!({})).unwrap();
+    assert!(listed.as_array().unwrap().iter().any(|b| b["id"] == id && b["values"] == done["values"]), "{listed}");
+    // The macro gives its inputs: they are not set at the symbol.
+    let e = run(&mut s, "set_symbol_inputs", json!({"id": symbol, "values": {"usb": false}})).unwrap_err();
+    assert!(e.contains("Socket"), "{e}");
+    run(&mut s, "set_symbol_inputs", json!({"id": symbol, "values": {"ip44": true}})).unwrap();
+    // One step, which undo takes back whole.
+    let (p, _) = crate::builtin::step_testing::setup();
+    crate::builtin::step_testing::step(&p, &before, "set_macro_values", json!({"macro_box": id, "values": {"outlets": 3}}), true, &[before.pages[1].id]);
+    assert!(run(&mut s, "set_macro_values", json!({"macro_box": 999_999, "values": {}})).is_err());
+    // The page is that of the box, whatever others are called.
+    let prj = s.project_mut().unwrap();
+    prj.pages[0].name = prj.pages[1].name.clone();
+    prj.pages[0].locked = true;
+    run(&mut s, "set_macro_values", json!({"macro_box": id, "values": {"outlets": 1}})).unwrap();
+    s.project_mut().unwrap().pages[1].locked = true;
+    assert!(run(&mut s, "set_macro_values", json!({"macro_box": id, "values": {"outlets": 3}})).is_err());
+}
+
+#[test]
+fn the_variants_and_value_sets_of_an_eplan_macro_are_inserted_by_value() {
+    let mut s = new_session();
+    let drawing = |id: u32| {
+        format!(
+            r#"<MacroVariant MacroFuncType="1" VariantId="{id}" ReferencePoint="0/0/0"><ESymLib ID="0" Name="SPECIAL"/>
+<O17 A1="17/1" A185="1" A1261="0" A1262="13" A1263="0"><P11 P20006="-K1" P20100_1="F.1"/><S61x183 A1061="1"/><S40x1201 A762="{id}/-8"/></O17>
+<O106 A1="106/1" A1892="Load" A1896="Number"><P11 P19301="Fan"/><S114x1894 A2011="Pump" A2012="P.1"/><S114x1894 A2011="Fan" A2012="F.1"/>
+<S109x1895 R1906="17/1"><S115x1904 A1911="20100" A1912="1" A1913="&lt;Number&gt;"/></S109x1895></O106></MacroVariant>"#
+        )
+    };
+    let xml = format!(r#"<EplanPxfRoot Name="Motor" Type="WindowMacro">{}</EplanPxfRoot>"#, (0..4).map(drawing).collect::<String>());
+    let imported = run(&mut s, "import_ema", json!({"xml": xml})).unwrap();
+    let macros = imported["macros"].as_array().unwrap();
+    assert_eq!((macros.len(), macros[0]["combinations"].as_array().unwrap().len()), (1, 2));
+    let text = macros[0].to_string();
+    let listed = run(&mut s, "define_macro", json!({"macro": text})).unwrap();
+    assert_eq!(listed["parameters"][0]["values"], json!(["A", "B", "C", "D"]));
+    let inserted = run(&mut s, "insert_macro", json!({"page": "1", "macro": text, "values": {"variant": "C", "load": "Pump"}, "x": 80, "y": 80})).unwrap();
+    assert_eq!(inserted["variant"], "C");
+    let prj = s.project().unwrap();
+    let placed = &prj.pages[0].symbols[0];
+    assert_eq!((placed.sym.as_str(), prj.devices[&placed.tag].parts[0].number.as_str()), ("user:ema:Motor:1:2", "P.1"));
 }

@@ -170,6 +170,32 @@ pub struct PropDef {
     pub extra: crate::model::extra::Extra,
 }
 
+impl PropDef {
+    /// Whether its values are project texts, which the display languages translate: the built-in texts the
+    /// dictionary collects and those with the Translate flag, never a designation.
+    pub fn is_project_text(&self) -> bool {
+        const TEXTS: [&str; 11] = [
+            "project.description",
+            "part.description",
+            "part.note",
+            "page.description",
+            "device.description",
+            "device.function_text",
+            "device.shown_function_text",
+            "function.function_text",
+            "function.automatic_text",
+            "function.io_description",
+            "cable.description",
+        ];
+        self.translate || TEXTS.contains(&self.key.as_str())
+    }
+
+    /// Whether its values are texts of a part, which has them per language itself (`crate::parts::shown`).
+    pub fn is_part_text(&self) -> bool {
+        matches!(self.key.as_str(), "part.description" | "part.note")
+    }
+}
+
 /// The format of a block property: its text in the format language and the properties
 /// its names are bound to, so that renaming a property keeps the format's meaning
 /// (`block_format`). Plain data: the model does not know the language.

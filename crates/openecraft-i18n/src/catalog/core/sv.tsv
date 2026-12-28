@@ -132,6 +132,7 @@ Analog input module	Analog ingångsmodul
 Analog output module	Analog utgångsmodul
 Analysis	Analys
 Another program changed library items of the master library during the send: the contents before that are in {}	Ett annat program ändrade objekt i huvudbiblioteket under sändningen: innehållet före det finns i {}
+Another program is writing the project folder {} and does not finish: nothing was written. Try again	Ett annat program skriver projektmappen {} och blir inte klart: inget skrevs. Försök igen
 Another program that has the project open has changes in the operation journal that are not in the files yet: they are left to it	Ett annat program som har projektet öppet har ändringar i operationsjournalen som ännu inte finns i filerna: de lämnas åt det
 Another section here has this number	Ett annat avsnitt här har redan detta nummer
 Antenna outlet	Antennuttag
@@ -391,7 +392,6 @@ Contactor coil KM (GOST)	Kontaktorspole KM (GOST)
 Contactor main contacts KM (GB)	Kontaktorns huvudkontakter KM (GB)
 Contactor main contacts KM (GOST)	Kontaktorns huvudkontakter KM (GOST)
 Contactor main contacts MC (JIS)	Kontaktorns huvudkontakter MC (JIS)
-Contacts	Kontakter
 Contacts of relays, contactors and timers	Kontakter på reläer, kontaktorer och tidreläer
 Contents	Innehåll
 Continued on the next page	Fortsätter på nästa sida
@@ -452,6 +452,7 @@ Cross-section {} carries {} A, less than the {} A of {}	Tvärsnitt {} klarar {} 
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Korsningen på sida {} passar inte sina ledare: den behöver en ledare i alla fyra riktningar och ingen anslutningspunkt där
 Cubic metre per hour	Kubikmeter per timme
 Cubic metre per second	Kubikmeter per sekund
+Currency of the part prices	Valuta för artikelpriserna
 Current capacity (A)	Strömbelastningsförmåga (A)
 Current consumption	Strömförbrukning
 Current of the mains and delta contactor	Ström för nät- och triangelkontaktorn
@@ -499,7 +500,6 @@ Default folder of libraries	Standardmapp för bibliotek
 Default folder of projects	Standardmapp för projekt
 Default folder of templates	Standardmapp för mallar
 Default {} ({})	Standard {} ({})
-Definition	Definition
 Definition points on no line	Definitionspunkter utan ledning
 Definition points that contradict each other	Definitionspunkter som motsäger varandra
 Degree	Grad
@@ -613,7 +613,6 @@ EMC cable gland	EMC-kabelförskruvning
 EMC environment	EMC-miljö
 ERP	ERP
 ERP item master and bill of materials (CSV)	ERP-artikelregister och stycklista (CSV)
-ERP number	ERP-nummer
 ETIM class	ETIM-klass
 Earth electrode	Jordelektrod
 Earth rod	Jordspett
@@ -2866,6 +2865,7 @@ yellow	gul
 {} is no ID: an ID is a whole number of a client and a counter	{} är inget ID: ett ID är ett heltal av en klient och en räknare
 {} is no cabinet: only cabinets have mounting planes	{} är inget skåp: bara skåp har monteringsplan
 {} is no input of the symbol	{} är ingen ingång i symbolen
+{} is no longer there, another program renamed, moved or removed it: nothing was written	{} finns inte längre, ett annat program har bytt namn på, flyttat eller tagit bort det: inget skrevs
 {} is no luminaire for the ceiling	{} är ingen takarmatur
 {} is no name of an input: lowercase letters, digits and _, not a word of the format language	{} är inget namn på en ingång: små bokstäver, siffror och _, inte ett ord i formatspråket
 {} is no valid library item of the kind {}: it was not applied	{} är inget giltigt biblioteksobjekt av typen {}: det tillämpades inte

@@ -33,14 +33,15 @@ pub mod sent;
 pub enum Area {
     /// The panel layout (`Project::layout`), with the standards its macros resolve through (`Project::standards`).
     Layout,
-    /// The parts of the project (`Project::parts`).
+    /// The parts of the project (`Project::parts`) with the language and the currency they are shown in
+    /// (`Languages::source`, `settings::PART_CURRENCY`).
     Parts,
     /// The pages and the sections of the project, with the page types that say how their pages are analysed.
     Pages,
     /// The project without its pages and sections, without what only presents it (info, the forms but
     /// the plot frames and the default frame, General's and those of the standards, report blocks, revisions, review, baselines, workflow,
     /// templates, layers, subprojects, imported sources, check settings) and without the counter of new
-    /// ids: [`Reader::view`] gives these empty. The plot frames stay: they place the cross references.
+    /// ids: [`Reader::view`] gives these empty, but for the currency of the part prices. The plot frames stay: they place the cross references.
     Rest,
     /// `Analysis::netlist`.
     Netlist,
@@ -93,7 +94,9 @@ fn rest(prj: &Project) -> Project {
     r.numbering_schemes.clear();
     r.comparison_schemes.clear();
     r.collected_files.clear();
+    r.component_classes.clear();
     r.info = Default::default();
+    keep_currency(&mut r, prj);
     // The frames give the columns of a cross reference (`frame::reference`).
     r.forms = crate::model::forms::Forms { frames: std::mem::take(&mut r.forms.frames), default_frame: std::mem::take(&mut r.forms.default_frame), ..Default::default() };
     // The standards hold items of the kinds left out here too.
@@ -113,6 +116,14 @@ fn rest(prj: &Project) -> Project {
     r.revision_marking = Default::default();
     r.next_id = 0;
     r
+}
+
+/// Gives `view` the currency `prj` shows its prices in: a view without it would show each part's own.
+fn keep_currency(view: &mut Project, prj: &Project) {
+    let currency = crate::parts::currency(prj);
+    if !currency.is_empty() {
+        view.info.properties.insert(crate::settings::PART_CURRENCY.into(), currency);
+    }
 }
 
 /// What a report that declares its reads gets: the project and its analysis, with the reads recorded.
@@ -202,7 +213,11 @@ impl<'a> Reader<'a> {
         for a in areas {
             match a {
                 Area::Layout => (view.layout, view.standards) = (self.prj.layout.clone(), self.prj.standards.clone()),
-                Area::Parts => view.parts = self.prj.parts.clone(),
+                Area::Parts => {
+                    view.parts = self.prj.parts.clone();
+                    view.languages.source.clone_from(&self.prj.languages.source);
+                    keep_currency(&mut view, self.prj);
+                }
                 Area::Pages => (view.pages, view.sections, view.page_types) = (self.prj.pages.clone(), self.prj.sections.clone(), self.prj.page_types.clone()),
                 Area::Forms => (view.forms, view.standards) = (self.prj.forms.clone(), self.prj.standards.clone()),
                 Area::Template => view.template = self.prj.template.clone(),
@@ -217,6 +232,11 @@ impl<'a> Reader<'a> {
             }
         }
         view
+    }
+
+    /// The analysis, for its kept results; the caller names the areas they read ([`Reader::project`]).
+    pub(crate) fn analysis(&self) -> &'a Analysis {
+        self.an
     }
 
     /// The netlist of the analysis.
@@ -384,7 +404,7 @@ struct Copies {
     // The macros of the layout, the plot frames and the title blocks of the forms resolve through the standards
     // (`Project::resolve_with`): they are compared with them.
     layout: Option<Arc<(Layout, Standards)>>,
-    parts: Option<Arc<Vec<Part>>>,
+    parts: Option<Arc<(Vec<Part>, String, String)>>,
     pages: Option<Arc<Pages>>,
     rest: Option<Arc<Project>>,
     netlist: Option<Arc<Netlist>>,
@@ -455,7 +475,10 @@ impl Areas {
             }
             let new = match area {
                 Area::Layout => keep(&mut c.layout, |(l, s)| *l == prj.layout && *s == prj.standards, || (prj.layout.clone(), prj.standards.clone())),
-                Area::Parts => keep(&mut c.parts, |p| *p == prj.parts, || prj.parts.clone()),
+                Area::Parts => {
+                    let currency = crate::parts::currency(prj);
+                    keep(&mut c.parts, |(p, l, c)| *p == prj.parts && *l == prj.languages.source && *c == currency, || (prj.parts.clone(), prj.languages.source.clone(), currency.clone()))
+                }
                 Area::Pages => keep(&mut c.pages, |(p, s, t)| *p == prj.pages && *s == prj.sections && *t == prj.page_types, || (prj.pages.clone(), prj.sections.clone(), prj.page_types.clone())),
                 Area::Rest => {
                     let now = rest(prj);

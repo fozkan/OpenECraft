@@ -8,7 +8,7 @@ const PART_FIELDS = [
   ["General", [
     ["description", "Description", "text"], ["manufacturer", "Manufacturer", "maker"], ["type_number", "Type number", "text"], ["order_number", "Order number", "text"],
     ["supplier", "Supplier", "text"], ["catalog", "Catalog", "catalog"], ["top_group", "Product top group", "top_group"], ["group", "Product group", "group"],
-    ["subgroup", "Product subgroup", "subgroup"], ["identifier", "Identifier", "text"], ["lifecycle", "Lifecycle", "lifecycle"], ["successor", "Successor", "text"], ["note", "Note", "area"],
+    ["subgroup", "Product subgroup", "subgroup"], ["identifier", "Identifier", "text"], ["erp_number", "ERP number", "text"], ["pdm_number", "PDM number", "text"], ["lifecycle", "Lifecycle", "lifecycle"], ["successor", "Successor", "text"], ["note", "Note", "area"],
     ["licence", "Licence or source", "text"],
   ]],
   ["Technical data", [

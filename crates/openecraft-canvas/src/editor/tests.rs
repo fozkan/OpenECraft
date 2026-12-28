@@ -1699,12 +1699,12 @@ fn a_dropped_symbol_is_placed_once_and_the_tool_stays() {
     assert_eq!(ed.tool, Tool::Select);
     assert_eq!(ed.selection, out.placed.into_iter().collect());
     // Another tool stays in use with its settings; the drop is not turned like it.
-    for tool in [Tool::Wire, Tool::Place("coil")] {
+    for (tool, y) in [(Tool::Wire, 300.), (Tool::Place("coil"), 340.)] {
         let mut ed = Editor::default();
         ed.set_tool(tool.clone());
         ed.place_rot = 1;
         let before = terminals(&prj);
-        let out = drop_symbol(&mut ed, &ctx, &mut prj, page, payload(), pos2(700., 300.));
+        let out = drop_symbol(&mut ed, &ctx, &mut prj, page, payload(), pos2(700., y));
         let placed = out.placed.expect("dropped symbol placed");
         assert_eq!(terminals(&prj), before + 1);
         assert_eq!(prj.pages[page].symbols.iter().find(|s| s.id == placed).map(|s| s.rot), Some(0));
@@ -4295,16 +4295,22 @@ fn a_click_asks_for_the_armed_function_in_another_representation() {
     };
     arm(&mut ed);
     let mut out = CanvasOutput::default();
-    ed.place_at(&mut prj, 1, "sl_cb", p(60.0, 60.0), &mut out);
+    ed.place_at(&mut prj, 1, "sl_cb", &[p(60.0, 60.0)], &mut out);
     let asked = out.place_function.expect("a placement is asked for");
     assert_eq!((asked.function, asked.page, asked.symbol.as_str(), asked.at), (100, 1, "sl_cb", p(60.0, 60.0)));
     assert_eq!((ed.tool.clone(), ed.place_function), (Tool::Select, None), "one placement, then Select");
     assert_eq!(prj, before, "the command makes the change");
     arm(&mut ed);
     let mut out = CanvasOutput::default();
-    ed.place_at(&mut prj, 2, "sl_cb", p(60.0, 60.0), &mut out);
+    ed.place_at(&mut prj, 2, "sl_cb", &[p(60.0, 60.0)], &mut out);
     assert_eq!(out.place_function.map(|a| a.symbol).as_deref(), Some("cb3"), "an overview page draws the function's own symbol");
+    // On the point of another symbol it is refused like any other, and stays armed.
+    prj.pages[1].symbols.push(coil(200, p(60.0, 60.0), "-K1"));
     arm(&mut ed);
+    let mut out = CanvasOutput::default();
+    ed.place_at(&mut prj, 1, "sl_cb", &[p(60.0, 60.0)], &mut out);
+    assert!(out.place_function.is_none() && out.message.is_some_and(|m| m.contains("-K1")));
+    assert_eq!((ed.tool.clone(), ed.place_function), (Tool::Place("sl_cb"), Some(100)));
     let payload = PlacePayload { symbol: "coil", tag: String::new(), label: String::new(), pins: Vec::new() };
     let mut out = CanvasOutput::default();
     ed.drop_at(&mut prj, 1, &payload, None, p(120.0, 60.0), &mut out);
@@ -4641,4 +4647,264 @@ fn spikes_on_an_outline_do_not_fill_its_notch() {
         ((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)).abs() / 2.0
     }).sum();
     assert!((filled - 4344.0).abs() < 1.0, "{filled}");
+}
+
+/// Six coils at y = 60, 8 mm apart, each with its connection points up and down.
+fn six_coils() -> Project {
+    let mut prj = Project::default();
+    prj.pages[0].symbols = (0..6).map(|i| coil(i + 1, p(100.0 + 8.0 * i as f32, 60.0), &format!("-K{}", i + 1))).collect();
+    prj.fix_next_id();
+    prj
+}
+
+/// Place, tag and label of the symbols `key` of the first page.
+fn placed(prj: &Project, key: &str) -> Vec<(P, String, String)> {
+    prj.pages[0].symbols.iter().filter(|s| s.sym == key).map(|s| (s.pos, s.tag.clone(), s.label.clone())).collect()
+}
+
+#[test]
+fn a_drag_with_the_place_tool_places_and_joins_a_row_of_terminals() {
+    let mut prj = six_coils();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    ed.set_tool(Tool::Place("term"));
+    drag(&mut ed, &ctx, &mut prj, 0, p(100.0, 100.0), p(133.0, 102.0));
+    let xs = [100.0, 108.0, 116.0, 124.0, 132.0];
+    let want: Vec<_> = xs.iter().enumerate().map(|(i, x)| (p(*x, 100.0), "-X1".to_string(), (i + 1).to_string())).collect();
+    assert_eq!(placed(&prj, "term"), want);
+    // Each is joined with the coil above it, the sixth coil stays open.
+    let mut wires: Vec<(f32, f32, f32, f32)> = prj.pages[0].wires.iter().map(|w| (w.a.x, w.b.x, w.a.y.min(w.b.y), w.a.y.max(w.b.y))).collect();
+    wires.sort_by(|a, b| a.0.total_cmp(&b.0));
+    assert_eq!(wires, xs.map(|x| (x, x, 64.0, 96.0)));
+    // The tool goes on; a click places one with the next number.
+    assert_eq!((ed.tool.clone(), ed.busy()), (Tool::Place("term"), false));
+    click(&mut ed, &ctx, &mut prj, 0, p(200.0, 100.0));
+    assert_eq!(placed(&prj, "term")[5..], [(p(200.0, 100.0), "-X1".to_string(), "6".to_string())]);
+}
+
+#[test]
+fn a_row_is_one_step_to_undo() {
+    let mut d = Dragged::new(&six_coils());
+    d.windows.iter_mut().for_each(|(w, ..)| w.ed.set_tool(Tool::Place("term")));
+    let before = d.windows[0].1.prj.to_json();
+    d.frame("over the page", false, &[Dragged::moved(p(100.0, 100.0))]);
+    d.frame("the press", true, &[Dragged::button(p(100.0, 100.0), true)]);
+    for x in [112.0, 124.0] {
+        assert!(d.frame("the ghosts", true, &[Dragged::moved(p(x, 100.0))]), "the ghosts follow");
+        assert_eq!(d.windows[0].1.prj.to_json(), before, "nothing is placed before the button is let go");
+    }
+    d.frame("the drop", false, &[Dragged::button(p(124.0, 100.0), false)]);
+    d.frame("after the drop", false, &[]);
+    for (_, session, _) in &mut d.windows {
+        assert_eq!(placed(&session.prj, "term").len(), 4);
+        session.undo();
+        assert!(placed(&session.prj, "term").is_empty() && session.prj.pages[0].wires.is_empty());
+    }
+}
+
+#[test]
+fn a_row_of_devices_numbers_on_and_contacts_stay_with_their_device() {
+    let mut prj = Project::default();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    ed.set_tool(Tool::Place("coil"));
+    drag(&mut ed, &ctx, &mut prj, 0, p(100.0, 60.0), p(132.0, 60.0));
+    let tags = |prj: &Project, key: &str| placed(prj, key).into_iter().map(|s| s.1).collect::<Vec<_>>();
+    assert_eq!(tags(&prj, "coil"), ["-K1", "-K2", "-K3"]);
+    // Contacts of -K1, down the page: joined with each other.
+    ed.set_tool(Tool::Place("no"));
+    ed.place_tag = Some("-K1".into());
+    drag(&mut ed, &ctx, &mut prj, 0, p(200.0, 60.0), p(200.0, 92.0));
+    assert_eq!(tags(&prj, "no"), ["-K1"; 3]);
+    let pins: Vec<_> = prj.pages[0].symbols.iter().filter(|s| s.sym == "no").map(|s| s.pins.join("/")).collect();
+    assert_eq!(pins, ["13/14", "23/24", "33/34"]);
+    assert_eq!(prj.pages[0].wires.len(), 2);
+    // A device placed for a tag gives it to the first only; the next free number was counted for it.
+    ed.set_tool(Tool::Place("coil"));
+    ed.place_tag = Some("-K9".into());
+    drag(&mut ed, &ctx, &mut prj, 0, p(100.0, 160.0), p(116.0, 160.0));
+    assert_eq!((tags(&prj, "coil")[3..].to_vec(), ed.place_tag.as_deref()), (vec!["-K9".to_string(), "-K5".to_string()], Some("-K9")));
+}
+
+/// A project opened anew: no device was placed that the contacts could go to.
+#[test]
+fn a_row_of_contacts_or_terminals_is_of_one_device_or_strip() {
+    let mut prj = Project::default();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    ed.set_tool(Tool::Place("no"));
+    drag(&mut ed, &ctx, &mut prj, 0, p(100.0, 60.0), p(132.0, 60.0));
+    let row: Vec<_> = prj.pages[0].symbols.iter().map(|s| (s.tag.as_str(), s.pins.join("/"))).collect();
+    assert_eq!(row, [("-K1", "13/14".to_string()), ("-K1", "23/24".to_string()), ("-K1", "33/34".to_string())]);
+    assert_eq!(ed.place_tag, None);
+    // The next row is of a device of its own, as two clicks are.
+    drag(&mut ed, &ctx, &mut prj, 0, p(200.0, 60.0), p(216.0, 60.0));
+    assert!(prj.pages[0].symbols[3..].iter().all(|s| s.tag == "-K2"));
+    // A strip given numbers on in itself, not in the one placed last.
+    ed.set_tool(Tool::Place("term"));
+    drag(&mut ed, &ctx, &mut prj, 0, p(100.0, 120.0), p(116.0, 120.0));
+    ed.place_tag = Some("-X9".into());
+    drag(&mut ed, &ctx, &mut prj, 0, p(200.0, 120.0), p(208.0, 120.0));
+    let strip: Vec<_> = placed(&prj, "term")[3..].iter().map(|s| (s.1.clone(), s.2.clone())).collect();
+    assert_eq!(strip, [("-X9".to_string(), "1".to_string()), ("-X9".to_string(), "2".to_string())]);
+    // With a search direction each contact takes the device above it, the last one that of the first.
+    prj.pages[0].values.insert(ops::PAGE_SEARCH_DIRECTION.into(), "Up".into());
+    prj.pages[0].symbols = vec![coil(900, p(100.0, 60.0), "-K7"), coil(901, p(116.0, 60.0), "-K8")];
+    prj.fix_next_id();
+    ed.place_tag = None;
+    ed.set_tool(Tool::Place("no"));
+    drag(&mut ed, &ctx, &mut prj, 0, p(100.0, 160.0), p(132.0, 160.0));
+    assert_eq!(placed(&prj, "no").into_iter().map(|s| s.1).collect::<Vec<_>>(), ["-K7", "-K8", "-K7"]);
+}
+
+#[test]
+fn a_row_of_plc_cards_or_channels_takes_new_cards() {
+    let mut prj = Project::default();
+    *prj.symbols = plc_symbols();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    let (card, channel) = (prj.symbol("user:card").unwrap().key, prj.symbol("user:c0").unwrap().key);
+    ed.set_tool(Tool::Place(card));
+    ed.place_tag = Some("-K5".into());
+    drag(&mut ed, &ctx, &mut prj, 0, p(100.0, 60.0), p(116.0, 60.0));
+    let tags = |prj: &Project, from: usize| prj.pages[0].symbols[from..].iter().map(|s| s.tag.clone()).collect::<Vec<_>>();
+    let cards = tags(&prj, 0);
+    assert!(cards.len() == 2 && cards[0] == "-K5" && cards[1] != "-K5", "{cards:?}");
+    // Two channels on a card: the third goes to the next one.
+    ed.set_tool(Tool::Place(channel));
+    ed.place_tag = Some("-K20".into());
+    drag(&mut ed, &ctx, &mut prj, 0, p(100.0, 120.0), p(132.0, 120.0));
+    let row = tags(&prj, 2);
+    assert!(row.len() == 3 && row[..2] == ["-K20", "-K20"] && row[2] != "-K20", "{row:?}");
+    assert_eq!(prj.pages[0].symbols[2..].iter().map(|s| s.sym.as_str()).collect::<Vec<_>>(), ["user:c0", "user:c1", "user:c0"]);
+}
+
+/// A PLC card in one symbol, and one of two channels with a symbol each.
+fn plc_symbols() -> Vec<openecraft_core::symlib::UserSymbol> {
+    use openecraft_core::symbols::{PlcChannel, PlcChannelDef};
+    use openecraft_core::symlib::UserSymbol;
+    let symbol = |key: &str| UserSymbol { key: format!("user:{key}"), letter: "K".into(), func: Func::Plc, ..Default::default() };
+    let channel = |index: u16| UserSymbol {
+        plc_channel: Some(PlcChannel { family: "two".into(), input: true, index, designation: String::new(), address: String::new(), function_text: String::new(), analog: None, digital_terminal: None }),
+        ..symbol(&format!("c{index}"))
+    };
+    let card = UserSymbol { plc_channels: vec![PlcChannelDef { key: "c0".into(), input: Some(true), ..Default::default() }], ..symbol("card") };
+    vec![card, channel(0), channel(1)]
+}
+
+#[test]
+fn a_turned_row_runs_down_and_each_wire_across_it_takes_a_symbol() {
+    let mut prj = Project::default();
+    for (id, y) in [(1, 100.0), (2, 108.0), (3, 116.0)] {
+        prj.pages[0].wires.push(Wire { id, a: p(40.0, y), b: p(200.0, y), ..Default::default() });
+    }
+    prj.fix_next_id();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    ed.set_tool(Tool::Place("term"));
+    (ed.place_rot, ed.place_mirror) = (1, true);
+    drag(&mut ed, &ctx, &mut prj, 0, p(120.0, 100.0), p(120.0, 116.0));
+    assert_eq!(placed(&prj, "term").iter().map(|s| s.0).collect::<Vec<_>>(), [100.0, 108.0, 116.0].map(|y| p(120.0, y)));
+    assert!(prj.pages[0].symbols.iter().all(|s| s.rot == 1 && s.mirror));
+    assert_eq!(prj.pages[0].wires.len(), 6, "every wire is cut: {:?}", prj.pages[0].wires);
+}
+
+#[test]
+fn a_symbol_on_a_taken_point_is_refused_alone_and_in_a_row() {
+    let mut prj = six_coils();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    ed.set_tool(Tool::Place("term"));
+    let before = prj.to_json();
+    let at = ed.w2s(SCREEN, p(100.0, 60.0));
+    frame(&mut ed, &ctx, &mut prj, 0, vec![Event::PointerMoved(at)]);
+    frame(&mut ed, &ctx, &mut prj, 0, vec![button(at, true)]);
+    let out = frame(&mut ed, &ctx, &mut prj, 0, vec![button(at, false)]);
+    assert!(out.message.is_some_and(|m| m.contains("-K1")) && out.placed.is_none());
+    assert_eq!(prj.to_json(), before);
+    // The third of the row lies on -K1.
+    drag(&mut ed, &ctx, &mut prj, 0, p(84.0, 60.0), p(100.0, 60.0));
+    assert_eq!(prj.to_json(), before, "no part of the row is placed");
+    // Beside it, the row ends before.
+    drag(&mut ed, &ctx, &mut prj, 0, p(84.0, 60.0), p(92.0, 60.0));
+    assert_eq!(placed(&prj, "term").len(), 2);
+}
+
+#[test]
+fn escape_ends_the_row_and_keeps_the_tool() {
+    let mut prj = six_coils();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    ed.set_tool(Tool::Place("term"));
+    let (from, to) = (ed.w2s(SCREEN, p(100.0, 100.0)), ed.w2s(SCREEN, p(132.0, 100.0)));
+    frame(&mut ed, &ctx, &mut prj, 0, vec![Event::PointerMoved(from)]);
+    frame(&mut ed, &ctx, &mut prj, 0, vec![button(from, true)]);
+    frame(&mut ed, &ctx, &mut prj, 0, vec![Event::PointerMoved(to)]);
+    assert!(ed.busy());
+    frame(&mut ed, &ctx, &mut prj, 0, vec![key(Key::Escape)]);
+    frame(&mut ed, &ctx, &mut prj, 0, vec![Event::PointerMoved(from)]);
+    frame(&mut ed, &ctx, &mut prj, 0, vec![button(from, false)]);
+    assert!(placed(&prj, "term").is_empty() && prj.pages[0].wires.is_empty());
+    assert_eq!((ed.tool.clone(), ed.busy()), (Tool::Place("term"), false));
+    frame(&mut ed, &ctx, &mut prj, 0, vec![key(Key::Escape)]);
+    assert_eq!(ed.tool, Tool::Select);
+}
+
+#[test]
+fn a_row_ends_at_the_edge_of_the_page_and_places_nothing_on_a_released_one() {
+    let mut prj = six_coils();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    ed.set_tool(Tool::Place("term"));
+    prj.pages[0].locked = true;
+    drag(&mut ed, &ctx, &mut prj, 0, p(100.0, 100.0), p(132.0, 100.0));
+    assert!(placed(&prj, "term").is_empty() && !ed.busy());
+    prj.pages[0].locked = false;
+    let width = ed.frame.width();
+    drag(&mut ed, &ctx, &mut prj, 0, p(width - 20.0, 100.0), p(width + 12.0, 100.0));
+    let row = placed(&prj, "term");
+    assert!(row.len() == 3 && row.iter().all(|s| s.0.x < width), "{row:?}");
+}
+
+#[test]
+fn a_function_or_part_that_is_placed_once_makes_no_row() {
+    let mut prj = Project::default();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    ed.set_tool(Tool::Place("coil"));
+    ed.place_once = Some((String::new(), Vec::new()));
+    drag(&mut ed, &ctx, &mut prj, 0, p(100.0, 100.0), p(180.0, 100.0));
+    assert_eq!(placed(&prj, "coil").iter().map(|s| s.0).collect::<Vec<_>>(), [p(100.0, 100.0)]);
+    assert_eq!(ed.tool, Tool::Select);
+}
+
+#[test]
+fn a_pump_dropped_on_a_pipe_turns_to_its_flow() {
+    // The pipe leads left, to the suction port of a pump.
+    let mut prj = Project::default();
+    let id = prj.new_id();
+    prj.pages[0].symbols.push(SymbolInst { id, sym: "pid_pump".into(), pos: p(60.0, 100.0), rot: 2, tag: "-GP1".into(), pins: vec!["S".into(), "P".into()], ..Default::default() });
+    let id = prj.new_id();
+    prj.pages[0].wires.push(Wire { id, a: p(68.0, 100.0), b: p(240.0, 100.0), ..Default::default() });
+    let mut ed = Editor::default();
+    let mut out = CanvasOutput::default();
+    ed.drop_at(&mut prj, 0, &PlacePayload { symbol: "pid_pump", tag: String::new(), label: String::new(), pins: Vec::new() }, None, p(160.0, 100.0), &mut out);
+    let s = prj.pages[0].symbols.last().unwrap();
+    assert_eq!((Some(s.id), s.rot), (out.placed, 2));
+    assert_eq!(prj.pages[0].wires.len(), 3, "cut, with the step to the outlet: {:?}", prj.pages[0].wires);
+    // The tool does the same.
+    let ctx = egui::Context::default();
+    ready(&mut ed, &ctx, &mut prj);
+    ed.set_tool(Tool::Place("pid_check_valve"));
+    click(&mut ed, &ctx, &mut prj, 0, p(108.0, 100.0));
+    assert_eq!(prj.pages[0].symbols.last().unwrap().rot, 2);
 }

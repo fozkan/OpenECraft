@@ -38,10 +38,14 @@ pub fn refresh_in_project(prj: &mut Project, new: &Part) -> bool {
         }
     };
     text(&mut old.description, &new.description);
+    old.descriptions.extend(new.descriptions.clone());
+    old.notes.extend(new.notes.clone());
     text(&mut old.tech_data, &new.tech_data);
     text(&mut old.picture, &new.picture);
     text(&mut old.eplan_macro, &new.eplan_macro);
     text(&mut old.licence, &new.licence);
+    text(&mut old.erp_number, &new.erp_number);
+    text(&mut old.pdm_number, &new.pdm_number);
     if new.width > 0.0 && new.height > 0.0 {
         (old.width, old.height, old.depth) = (new.width, new.height, new.depth);
     }
@@ -68,6 +72,9 @@ pub fn refresh_in_project(prj: &mut Project, new: &Part) -> bool {
     }
     if !new.components.is_empty() {
         old.components.clone_from(&new.components);
+    }
+    if new.native_macro.is_some() {
+        old.native_macro.clone_from(&new.native_macro);
     }
     if new.has_eplan_representations() {
         old.eplan_variants.clone_from(&new.eplan_variants);
@@ -123,6 +130,21 @@ fn ensure_with(prj: &mut Project, db: &PartsDb, number: &str, seen: &mut Vec<Str
     if part.inherits() {
         ensure_with(prj, db, &part.variant_of, seen);
     }
+    // The base and the variants chosen by rule come together, so that the rules can be followed
+    // where the database is not at hand (roadmap 4.4).
+    if has_rule(&part) {
+        ensure_with(prj, db, &part.variant_of, seen);
+    }
+    for v in db.summaries().iter().filter(|v| v.variant_of == number) {
+        if has_rule(db.whole(v)) {
+            ensure_with(prj, db, &v.number, seen);
+        }
+    }
+}
+
+/// Whether `part` is a variant chosen by rule (roadmap 4.4).
+fn has_rule(part: &Part) -> bool {
+    !part.variant_of.is_empty() && !part.variant_rule.trim().is_empty()
 }
 
 /// Adds `count` units of a part to a device; the part is copied from the database
@@ -130,9 +152,11 @@ fn ensure_with(prj: &mut Project, db: &PartsDb, number: &str, seen: &mut Vec<Str
 pub fn add_to_device(prj: &mut Project, db: &PartsDb, tag: &str, number: &str, count: u32) {
     ensure_in_project(prj, db, number);
     let dev = prj.devices.entry(tag.to_string()).or_default();
-    match dev.parts.iter_mut().find(|r| r.number == number && !r.total) {
+    match dev.parts.iter_mut().find(|r| r.number == number && !r.total && r.of_device()) {
         Some(r) => r.count += count,
-        None => dev.parts.push(PartRef { number: number.into(), count, total:false, ..Default::default() }),
+        None => {
+            dev.add_part(PartRef { number: number.into(), count, total:false, ..Default::default() });
+        }
     }
     // The new row gets its id and role now (roadmap 2.22).
     prj.settle_part_refs();
@@ -205,7 +229,7 @@ fn replace_rows(prj: &mut Project, db: &PartsDb, tag: &str, old: &str, part: &Pa
                 (r.role, r.accessory_of) = (PartRole::Further, 0);
             }
         }
-        match rows.iter_mut().find(|x| x.number == r.number && x.total == r.total) {
+        match rows.iter_mut().find(|x| x.number == r.number && x.total == r.total && x.of_device() && r.of_device()) {
             Some(x) => {
                 x.count += r.count;
                 if r.id != 0 {
@@ -475,12 +499,12 @@ pub fn unused_and_shown(prj: &Project) -> (Vec<String>, Vec<String>) {
 }
 
 /// `used` with what its parts name (accessories, components of an assembly, the successor, the base
-/// of a variant), at any depth.
+/// of a variant, the variants of a base that are chosen by rule), at any depth.
 fn with_named(prj: &Project, mut used: std::collections::BTreeSet<String>) -> std::collections::BTreeSet<String> {
     let mut todo: Vec<&str> = prj.parts.iter().filter(|p| used.contains(&p.number)).map(|p| p.number.as_str()).collect();
     while let Some(n) = todo.pop() {
         for p in prj.parts.iter().filter(|p| p.number == n) {
-            let named = p.accessories.iter().map(String::as_str).chain(p.components.iter().map(|c| c.number.as_str())).chain((!p.successor.is_empty()).then_some(p.successor.as_str())).chain(p.inherits().then_some(p.variant_of.as_str()));
+            let named = p.accessories.iter().map(String::as_str).chain(p.components.iter().map(|c| c.number.as_str())).chain((!p.successor.is_empty()).then_some(p.successor.as_str())).chain((p.inherits() || has_rule(p)).then_some(p.variant_of.as_str())).chain(prj.parts.iter().filter(|v| v.variant_of == n && has_rule(v)).map(|v| v.number.as_str()));
             for m in named {
                 if used.insert(m.to_string()) {
                     todo.push(m);
@@ -517,6 +541,64 @@ pub fn project_part<'a>(prj: &'a Project, number: &str) -> Option<Cow<'a, Part>>
 pub fn part_in<'a>(parts: &'a [Part], number: &str) -> Option<Cow<'a, Part>> {
     let find = |n: &str| parts.iter().find(|p| p.number == n).or_else(|| catalog().iter().find(|p| p.number == n));
     parts.iter().find(|p| p.number == number).map(|p| variant::resolve(p, &find))
+}
+
+/// The currency the prices are put out in, in capitals; empty: each part in its own.
+pub fn currency(prj: &Project) -> String {
+    crate::settings::resolve(prj, crate::settings::PART_CURRENCY).0.trim().to_uppercase()
+}
+
+/// `part` as the project puts it out: its texts in the project's language, inside a text made in another
+/// language ([`crate::translation::Languages::versions`]) in that one, and its price in the chosen currency
+/// (roadmap 4.4). For output only, never to be stored.
+pub fn shown<'a>(prj: &Project, part: Cow<'a, Part>) -> Cow<'a, Part> {
+    let langs = &prj.languages;
+    let part = match langs.making() {
+        Some((lang, limited)) => {
+            // Output in one language has the texts of the others aside.
+            let stored = if limited { part_in(&langs.part_texts, &part.number) } else { None };
+            let texts = stored.as_deref().unwrap_or(&part);
+            // Its own text wins over the dictionary.
+            let text = |own: &str, all: &BTreeMap<String, String>| match text_in(all, &lang) {
+                Some(t) => t.to_string(),
+                None => langs.translate(text_in(all, &langs.source).unwrap_or(own), &lang),
+            };
+            let (description, note) = (text(&texts.description, &texts.descriptions), text(&texts.note, &texts.notes));
+            Cow::Owned(Part { description, note, descriptions: BTreeMap::new(), notes: BTreeMap::new(), ..part.into_owned() })
+        }
+        None => part,
+    };
+    match part.shown(&prj.languages.source, &currency(prj)) {
+        Some(p) => Cow::Owned(p),
+        None => part,
+    }
+}
+
+/// [`find_part`] without a database, as the project puts it out ([`shown`]).
+pub fn shown_part<'a>(prj: &'a Project, number: &str) -> Option<Cow<'a, Part>> {
+    find_part(prj, None, number).map(|p| shown(prj, p))
+}
+
+impl Project {
+    /// The description of the part `number` as the project puts it out ([`shown`]).
+    pub fn part_description(&self, number: &str) -> Option<String> {
+        shown_part(self, number).map(|p| p.description.clone())
+    }
+}
+
+/// Whether a part from [`shown`] has no price in the currency chosen for the project.
+pub fn price_missing(prj: &Project, shown: &Part) -> bool {
+    shown.price <= 0.0 && !currency(prj).is_empty()
+}
+
+/// Part `number` of the project to write its texts or prices to: one that takes fields from a base gets
+/// them first, so that a value is not taken for its default (its currency would be the one of the base).
+pub fn part_to_edit<'a>(prj: &'a mut Project, number: &str) -> Option<&'a mut Part> {
+    let at = prj.parts.iter().position(|p| p.number == number)?;
+    if prj.parts[at].inherits() {
+        prj.parts[at] = project_part(prj, number)?.into_owned();
+    }
+    Some(&mut prj.parts[at])
 }
 
 /// Copies part `number` into the project as it is stored, a variant with its bases along the chain
@@ -591,7 +673,7 @@ type PlacedRow<'a> = (&'a str, FnKind, Vec<String>, u64, Option<usize>);
 fn all_placed_functions<'a>(prj:&'a Project,tag:Option<&str>,on:Option<&'a [usize]>)->Vec<PlacedRow<'a>> {
     let mut v=Vec::new();
     for pi in prj.device_pages(tag,on) {
-        for s in prj.pages[pi].symbols.iter().filter(|s|!s.is_placement() && tag.is_none_or(|tag|s.tag==tag)) {
+        for (_,s) in crate::model::lookup::tagged(prj,pi,tag).into_iter().filter(|(_,s)|!s.is_placement()) {
             if prj.symbol(&s.sym).is_some_and(|d|!d.plc_channels.is_empty()) {continue;}
             if let Some(k) = placed_kind(prj, &s.sym) {
                 v.push((s.tag.as_str(),k, s.pins.clone(), s.id, None));
@@ -611,11 +693,12 @@ fn all_placed_functions<'a>(prj:&'a Project,tag:Option<&str>,on:Option<&'a [usiz
     v
 }
 
-/// Functions available from the parts of a device (templates × count).
+/// Functions available from the parts of a device (templates × count); contacts on pins of a plug
+/// bring none.
 pub fn available_functions(prj: &Project, db: Option<&PartsDb>, tag: &str) -> Vec<FunctionTemplate> {
     let Some(dev) = prj.devices.get(tag) else { return Vec::new() };
     let mut v = Vec::new();
-    for r in &dev.parts {
+    for r in dev.parts.iter().filter(|r| r.of_device()) {
         // A variant fills the functions of its base (roadmap 2.22); the parts read stay those of
         // the project and the database, so the numbers of kept templates do not shift.
         if let Some(p) = lookup(prj, db, &r.number).map(|p| variant::resolve(p, &|n| stored_part(prj, db, n))) {
@@ -698,7 +781,7 @@ fn placed_by_device<'a>(prj: &'a Project, only: Option<&str>, on: Option<&'a [us
     WALKS.with(|n| n.set(n.get() + 1));
     let mut at: HashMap<(&str, u64), SymbolPlace> = HashMap::new();
     for pi in prj.device_pages(only, on) {
-        for s in prj.pages[pi].symbols.iter().filter(|s| only.is_none_or(|t| s.tag == t) && !s.is_placement()) {
+        for (_, s) in crate::model::lookup::tagged(prj, pi, only).into_iter().filter(|(_, s)| !s.is_placement()) {
             // A PLC channel of a card counts its own connection points, not the card's.
             let points = kind_of_symbol(&s.sym).and_then(|_| prj.symbol(&s.sym)).map(|d| d.pins.len());
             at.entry((s.tag.as_str(), s.id)).or_insert((pi, s.pos.x, s.pos.y, points, s.template));
@@ -893,10 +976,16 @@ pub struct Selection {
     pub replaced: Vec<(u64, Vec<String>)>,
 }
 
-/// The main part of device `tag`: its first part that is not an accessory or counted in total.
+/// Whether the row can be the main part of its device: not an accessory, counted in total or on
+/// pins of a plug.
+fn is_main_row(prj: &Project, db: Option<&PartsDb>, r: &PartRef) -> bool {
+    !r.total && r.of_device() && !find_part(prj, db, &r.number).is_some_and(|p| p.accessory)
+}
+
+/// The main part of device `tag`: its first part that is not an accessory, counted in total or on pins.
 pub fn main_part<'a>(prj: &'a Project, db: Option<&PartsDb>, tag: &str) -> Option<&'a str> {
     let refs = prj.devices.get(tag)?.parts.as_slice();
-    refs.iter().find(|r| !r.total && !find_part(prj, db, &r.number).is_some_and(|p| p.accessory)).map(|r| r.number.as_str())
+    refs.iter().find(|r| is_main_row(prj, db, r)).map(|r| r.number.as_str())
 }
 
 /// Device selection: makes `number` the main part of device `tag` (in place of its first
@@ -912,8 +1001,8 @@ pub fn select_part(prj: &mut Project, db: &PartsDb, tag: &str, number: &str, req
     ensure_in_project(prj, db, number);
     // Accessories of the device, wherever their part data is (project, database, catalog).
     let refs = prj.devices.get(tag).map(|d| d.parts.as_slice()).unwrap_or_default();
-    let main = refs.iter().position(|r| !r.total && !find_part(prj, Some(db), &r.number).is_some_and(|p| p.accessory));
-    let again = refs.iter().position(|r| !r.total && r.number == number);
+    let main = refs.iter().position(|r| is_main_row(prj, Some(db), r));
+    let again = refs.iter().position(|r| !r.total && r.of_device() && r.number == number);
     let dev = prj.devices.entry(tag.to_string()).or_default();
     // The replaced part keeps its place and quantity; a part assigned already is not
     // assigned twice.

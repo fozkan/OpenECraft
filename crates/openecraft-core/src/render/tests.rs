@@ -3144,10 +3144,8 @@ fn a_symbol_text_is_drawn_with_its_width_factor_upright_and_turned() {
     }
 }
 
-/// A card whose symbol shows the texts of its I/O points: they are drawn, the locations lead to the exact points and
-/// are not listed a second time beside the symbol.
-#[test]
-fn the_io_point_texts_of_a_card_are_drawn_with_links_to_their_points() {
+/// A card whose symbol shows the texts of its I/O points, which are on the second page.
+fn card_with_points() -> Project {
     use crate::symbols::{BlockAlign, BlockRow, PropertyBlock};
     let mut prj = Project::default();
     let id = prj.new_id();
@@ -3160,6 +3158,13 @@ fn the_io_point_texts_of_a_card_are_drawn_with_links_to_their_points() {
     for (id, x, label, text) in [(11, 200., "I0.1", "Stop"), (12, 60., "I0.0", "Start")] {
         prj.pages[1].symbols.push(SymbolInst { id, sym: "plc_in".into(), tag: "-A1".into(), label: label.into(), function_text: text.into(), pos: p(x, 180.), ..Default::default() });
     }
+    prj
+}
+
+/// They are drawn, the locations lead to the exact points and are not listed a second time beside the symbol.
+#[test]
+fn the_io_point_texts_of_a_card_are_drawn_with_links_to_their_points() {
+    let prj = card_with_points();
     let an = Analysis::build(&prj);
     let mut d = Rec::default();
     draw_page(&mut d, &prj, &an.index, &an, 0, &Opts::default());
@@ -3227,4 +3232,212 @@ fn a_legend_plate_is_as_wide_as_its_drawn_text() {
     let (a, b) = d.rects[0];
     let drawn = crate::text::drawn_width(text, LEGEND_TEXT, false);
     assert!((b.x - a.x).abs() > drawn + 1.0, "{} for a text of {drawn}", (b.x - a.x).abs());
+}
+
+/// A page with a function text, free texts and a description in a project shown in `display`.
+fn in_display_languages(display: &[&str]) -> Project {
+    let mut prj = Project::default();
+    prj.languages.targets = vec!["de".into(), "fr".into()];
+    prj.languages.display = display.iter().map(|l| l.to_string()).collect();
+    for (line, de, fr) in [("Pump", "Pumpe", "Pompe"), ("Cooling", "Kuehlung", "Refroidissement"), ("Page {page.name}", "Seite {page.name}", "Feuille {page.name}"), ("K1", "WRONG", "WRONG")] {
+        prj.languages.set(line, "de", de);
+        prj.languages.set(line, "fr", fr);
+    }
+    let page = &mut prj.pages[0];
+    page.name = "7".into();
+    page.description = "Cooling".into();
+    page.symbols.push(SymbolInst { id: 10, sym: "coil".into(), pos: p(100., 100.), tag: "K1".into(), function_text: "Pump".into(), ..Default::default() });
+    page.texts.push(TextItem { id: 11, pos: p(200., 100.), text: "Pump".into(), size: 3., ..Default::default() });
+    page.texts.push(TextItem { id: 12, pos: p(200., 150.), text: "Pump".into(), languages: PropLanguages::One("fr".into()), ..Default::default() });
+    page.texts.push(TextItem { id: 13, pos: p(200., 180.), text: "Page {page.name}".into(), ..Default::default() });
+    prj
+}
+
+fn page_in_languages(prj: &Project) -> Rec {
+    let mut d = Rec::default();
+    draw_page(&mut d, prj, &Index::build(prj), &Analysis::build(prj), 0, &Opts::default());
+    d
+}
+
+#[test]
+fn a_page_shows_two_display_languages_stacked_in_their_order() {
+    let at = |d: &Rec, x: f32, y: std::ops::Range<f32>| -> Vec<(String, f32)> { d.texts.iter().filter(|t| t.0.x == x && y.contains(&t.0.y)).map(|t| (t.1.clone(), t.0.y)).collect() };
+    let names = |v: Vec<(String, f32)>| v.into_iter().map(|t| t.0).collect::<Vec<_>>();
+    for (display, pump, sheet, cooling) in [
+        (&[][..], &["Pump"][..], &["Page 7"][..], &["Cooling"][..]),
+        (&["de", "fr"], &["Pumpe", "Pompe"], &["Seite 7", "Feuille 7"], &["Kuehlung", "Refroidissement"]),
+        (&["fr", "de"], &["Pompe", "Pumpe"], &["Feuille 7", "Seite 7"], &["Refroidissement", "Kuehlung"]),
+    ] {
+        let d = page_in_languages(&in_display_languages(display));
+        let free = at(&d, 200., 95.0..140.0);
+        assert_eq!(names(free.clone()), pump, "{display:?}");
+        assert!(free.windows(2).all(|w| (w[1].1 - w[0].1 - 3. * text::LINE).abs() < 1e-3), "one line below the other");
+        assert_eq!(names(at(&d, 200., 145.0..170.0)), ["Pompe"], "the text limited to French");
+        assert_eq!(names(at(&d, 200., 175.0..200.0)), sheet, "a text with a special text");
+        // The function text in the tag block and the description in the title block.
+        let block: Vec<&str> = d.texts.iter().filter(|t| t.0.x != 200. && pump.contains(&t.1.as_str())).map(|t| t.1.as_str()).collect();
+        assert_eq!(block, pump);
+        assert_eq!(d.texts.iter().filter(|t| cooling.contains(&t.1.as_str())).map(|t| t.1.as_str()).collect::<Vec<_>>(), cooling);
+        assert!(d.texts.iter().any(|t| t.1 == "K1") && !d.texts.iter().any(|t| t.1 == "WRONG"), "a device tag is never translated");
+    }
+}
+
+#[test]
+fn stacked_languages_turn_with_their_text_and_its_area_covers_them() {
+    let mut prj = in_display_languages(&["de", "fr"]);
+    prj.pages[0].texts[0] = TextItem { angle: 90., align: Anchor::Center, valign: VAnchor::Middle, ..prj.pages[0].texts[0].clone() };
+    let mut d = Rec::default();
+    let t = &prj.pages[0].texts[0];
+    draw_text_item(&mut d, &prj, 0, t, Ink::Text);
+    assert_eq!(d.texts.iter().map(|t| t.1.as_str()).collect::<Vec<_>>(), ["Pumpe", "Pompe"]);
+    let half = 3. * text::LINE / 2.;
+    assert!(d.texts[0].0.dist(p(200. - half, 100.)) < 1e-3 && d.texts[1].0.dist(p(200. + half, 100.)) < 1e-3, "{:?}", d.texts);
+    assert!(d.styled.iter().all(|s| s.2.angle == 90. && s.2.h == Anchor::Center));
+    let area = text_bounds(&prj, 0, t);
+    assert!(d.texts.iter().all(|t| area.contains(t.0)));
+}
+
+#[test]
+fn a_function_text_field_of_a_symbol_shows_the_languages_on_lines_of_their_own() {
+    let prj = in_display_languages(&["de", "fr"]);
+    for angle in [None, Some(0.)] {
+        let def = SymbolDef { prims: vec![Prim::Field { kind: FieldKind::FunctionText, pos: p(5., 0.), size: 2., anchor: Anchor::Left, angle }], show_tag: false, ..(*prj.symbol("coil").unwrap()).clone() };
+        let mut d = Rec::default();
+        let s = &prj.pages[0].symbols[0];
+        draw_page_symbol(&mut d, &prj, &Index::build(&prj), 0, false, true, false, &def, s, Ink::Line);
+        let lines: Vec<(&str, P)> = d.texts.iter().filter(|t| t.1.starts_with('P')).map(|t| (t.1.as_str(), t.0)).collect();
+        assert_eq!(lines, [("Pumpe", p(105., 100.)), ("Pompe", p(105., 100. + 2. * text::LINE))], "{angle:?}");
+    }
+}
+
+#[test]
+fn report_headings_and_texts_are_in_the_display_languages() {
+    let mut reg = crate::ext::Registry::default();
+    reg.report("device_list", "Device list", |_: &Project, _: &Analysis| {
+        let mut t = crate::table::Table::new(["Device", "Function text"]);
+        t.push(vec!["K1".into(), "Pump".into()], None);
+        Ok(t)
+    });
+    let mut prj = in_display_languages(&["de", "fr"]);
+    prj.pages[0] = Page::new(5, "1", "", PageKind::Report(crate::model::ReportKind::DeviceList.into()));
+    let shown = |prj: &Project| {
+        let mut an = Analysis::build(prj);
+        an.set_reports(reg.reports.clone());
+        let mut d = Rec::default();
+        draw_page(&mut d, prj, &Index::build(prj), &an, 0, &Opts::default());
+        d
+    };
+    let d = shown(&prj);
+    let at = |text: &str| d.texts.iter().find(|t| t.1 == text).unwrap_or_else(|| panic!("no {text}: {:?}", d.texts)).0;
+    use openecraft_i18n::{translate, Lang};
+    for heading in ["Device list", "Function text"] {
+        let (de, fr) = (at(translate(heading, Lang::De)), at(translate(heading, Lang::Fr)));
+        assert!(de.x == fr.x && de.y < fr.y, "{heading}: {de:?} {fr:?}");
+    }
+    assert!(at("Pumpe / Pompe").y > at(translate("Function text", Lang::Fr)).y, "the table starts below its headings");
+    assert_eq!(at("K1").y, at("Pumpe / Pompe").y);
+    assert!(!d.texts.iter().any(|t| t.1 == "WRONG"));
+    prj.languages.display.clear();
+    assert!(shown(&prj).texts.iter().any(|t| t.1 == "Pump"));
+}
+
+#[test]
+fn a_report_shows_the_texts_of_the_part_of_a_row_in_the_display_languages() {
+    let mut reg = crate::ext::Registry::default();
+    reg.report("device_list", "Device list", |prj: &Project, _: &Analysis| {
+        let mut t = crate::table::Table::new(["Part number", "Description"]);
+        for (cell, number) in [("A", "A"), ("2× B", "B"), ("C", "C")] {
+            t.push(vec![cell.into(), crate::parts::shown_part(prj, number).unwrap().description.clone()], None);
+        }
+        t.push(vec!["A".into(), "Cooling".into()], None);
+        Ok(t)
+    });
+    let mut prj = in_display_languages(&["de", "fr"]);
+    // Two parts of one description have texts of their own; one without takes the dictionary.
+    let part = |number: &str, texts: &[(&str, &str)]| crate::parts::Part { number: number.into(), description: "Pump".into(), descriptions: texts.iter().map(|(l, t)| (l.to_string(), t.to_string())).collect(), ..Default::default() };
+    prj.parts = vec![part("A", &[("de", "Tauchpumpe"), ("fr", "Pompe immergee")]), part("B", &[("de", "Kreiselpumpe")]), part("C", &[])];
+    prj.pages[0] = Page::new(5, "1", "", PageKind::Report(crate::model::ReportKind::DeviceList.into()));
+    let mut an = Analysis::build(&prj);
+    an.set_reports(reg.reports.clone());
+    let table = crate::report_blocks::page_table(&prj, &an, 0).unwrap();
+    let texts: Vec<&str> = table.rows.iter().map(|r| r[1].as_str()).collect();
+    assert_eq!(texts, ["Tauchpumpe / Pompe immergee", "Kreiselpumpe / Pompe", "Pumpe / Pompe", "Kuehlung / Refroidissement"]);
+}
+
+#[test]
+fn the_function_texts_a_symbol_shows_of_other_functions_are_in_the_display_languages() {
+    let mut prj = card_with_points();
+    prj.languages = in_display_languages(&["de", "fr"]).languages;
+    prj.pages[1].symbols[1].function_text = "Pump".into();
+    let point = &mut prj.pages[1].symbols[0];
+    point.function_text = "Cooling".into();
+    point.props.push(crate::model::PlacedProp { key: "function.automatic_text".into(), offset: p(20., 0.), ..Default::default() });
+    let texts = |page: usize| {
+        let mut d = Rec::default();
+        let an = Analysis::build(&prj);
+        draw_page(&mut d, &prj, &an.index, &an, page, &Opts::default());
+        d.texts.into_iter().map(|t| t.1).collect::<Vec<_>>()
+    };
+    let card = texts(0);
+    for text in ["Pumpe", "Pompe", "Kuehlung", "Refroidissement", "I0.0"] {
+        assert!(card.iter().any(|t| t == text), "{text}: {card:?}");
+    }
+    assert!(!card.iter().any(|t| t == "Pump"), "{card:?}");
+    // The function text in the tag block and the automatic one placed at the symbol.
+    let points = texts(1);
+    assert_eq!(points.iter().filter(|t| *t == "Refroidissement").count(), 2, "{points:?}");
+}
+
+#[test]
+fn a_text_limited_to_a_language_is_filled_in_that_language_in_output_in_another() {
+    let mut prj = in_display_languages(&["de", "fr"]);
+    prj.pages[0].texts = [(20, PropLanguages::One("fr".into())), (21, PropLanguages::Neutral), (22, PropLanguages::Source), (23, PropLanguages::One("en".into()))]
+        .map(|(id, languages)| TextItem { id, text: "{page.description}".into(), languages, ..Default::default() })
+        .into();
+    let shown = |prj: &Project| (0..4).map(|i| text_shown(prj, 0, &prj.pages[0].texts[i])).collect::<Vec<_>>();
+    assert_eq!(shown(&prj), ["Refroidissement", "Cooling", "Kuehlung\nRefroidissement", "Cooling"]);
+    assert_eq!(shown(&crate::translation::translated(&prj, "de")), ["Refroidissement", "Cooling", "Kuehlung", "Cooling"]);
+}
+
+/// Pages name their group, and the panes ask the report, in the language of the user interface.
+#[test]
+fn a_report_page_keeps_its_group_and_its_table_with_display_languages() {
+    use openecraft_i18n::{tr, with_lang, Lang};
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::Arc;
+    let runs = Arc::new(AtomicUsize::new(0));
+    let mut reg = crate::ext::Registry::default();
+    let count = runs.clone();
+    reg.report("device_list", "Device list", move |_: &Project, _: &Analysis| {
+        count.fetch_add(1, Ordering::Relaxed);
+        let mut t = crate::table::Table::new(["Type", "Device"]);
+        t.push(vec![tr("Cover").into(), "K1".into()], None);
+        t.push(vec![tr("Report").into(), "K2".into()], None);
+        Ok(t)
+    });
+    let mut prj = in_display_languages(&["de", "en"]);
+    let kind = crate::model::ReportKind::DeviceList;
+    prj.pages[0] = Page::new(5, "1", "", PageKind::Report(kind.into()));
+    with_lang(Lang::En, || {
+        prj.pages[0].report = Some(crate::model::report_blocks::ReportPart { group: Some(tr("Cover").into()), ..Default::default() });
+        let mut an = Analysis::build(&prj);
+        an.set_reports(reg.reports.clone());
+        let drawn = |prj: &Project| {
+            let mut d = Rec::default();
+            draw_page(&mut d, prj, &an.index, &an, 0, &Opts::default());
+            d.texts.into_iter().map(|t| t.1).collect::<Vec<_>>()
+        };
+        let live = drawn(&prj);
+        assert!(live.iter().any(|t| t == "K1") && !live.iter().any(|t| t == "K2"), "{live:?}");
+        assert!(live.iter().any(|t| t == openecraft_i18n::translate("Device", Lang::De)), "the headings are in the first display language: {live:?}");
+        for _ in 0..3 {
+            an.report(&prj, kind);
+            drawn(&prj);
+        }
+        assert_eq!(runs.load(Ordering::Relaxed), 1, "the pane and the page share the table");
+        // A frozen page keeps what it shows.
+        let table = crate::report_blocks::page_table(&prj, &an, 0);
+        prj.pages[0].report.as_mut().unwrap().frozen = table;
+        assert_eq!(drawn(&prj), live);
+    });
 }

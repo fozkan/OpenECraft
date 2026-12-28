@@ -150,6 +150,22 @@ como reserva). La comprobación notifica los pines colocados dos veces y más pi
 que tienen los artículos del conector; la exportación KBL nombra el artículo de carcasa
 de los conectores con todas las cavidades del artículo.
 
+**Definición de un conector.** Un conector se puede definir antes de colocar un pin: escriba su identificador en
+*Nuevo conector* en la ventana de conectores (`define_plug`), o pulse *Definir* en un conector con pines colocados, que la
+definición recoge. La definición dice si es un conector, un acoplador o una base, y si sus pines son macho, hembra o
+ambos, y contiene un texto de función y los pines (`add_plug_pins`, `remove_plug_pins`, `rename_plug_pin`). Una carcasa
+añadida aporta los pines de sus definiciones de función; su `Gender` da el lado. Los pines sin símbolo aparecen como no
+colocados en la ventana de conectores, en el navegador de regletas y conectores y en *No colocados*: haga clic en uno o
+arrástrelo a la página. Un pin colocado con el identificador del conector toma el primero que encaja; si no hay ninguno,
+es un pin más del conector. Al borrar el último pin colocado el conector se queda; al borrar el dispositivo desaparece.
+La copia de un pin es un conector nuevo con toda la definición; un pin cortado vuelve a ocupar su lugar.
+
+Los contactos son artículos en pines sueltos (`set_plug_contacts`, o la columna *Contactos* de la ventana de conectores).
+La lista de artículos cuenta la carcasa una vez y cada contacto una vez por pin, estén o no colocados los pines. Los
+conectores definidos con pines del mismo lado, los dos macho o los dos hembra, no se pueden acoplar, y la comprobación
+notifica más pines definidos de los que tiene la carcasa. Los conectores sin definición funcionan como antes. *Eliminar* en la
+ventana de conectores (`delete_device`) elimina el conector con sus símbolos y artículos.
+
 ## Asignación de pines de conectores y cables planos
 
 **Asignación de pines** (ventana de conectores, exportación *Asignación de pines de

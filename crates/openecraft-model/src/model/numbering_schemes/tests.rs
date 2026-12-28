@@ -19,6 +19,7 @@ fn a_scheme_needs_segments_with_keys_of_their_own_and_a_step() {
     assert!(of(vec![segment("a"), segment("b")]).is_valid());
     assert!(!of(vec![]).is_valid());
     assert!(!of(vec![segment("a"), segment("a")]).is_valid());
+    assert!(!of(vec![segment("a"), segment(" a ")]).is_valid(), "blanks around a key are no part of it");
     assert!(!of(vec![segment(" ")]).is_valid());
     assert!(!of(vec![Segment { step: 0, ..segment("a") }]).is_valid());
 }

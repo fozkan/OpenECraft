@@ -249,13 +249,16 @@ pub fn position_group(ui: &mut egui::Ui, i: usize, pp: &mut PlacedProp, cx: &Con
 }
 
 pub fn languages(ui: &mut egui::Ui, id: impl std::hash::Hash + std::fmt::Debug, value: &mut PropLanguages, codes: &[String]) {
+    use openecraft_core::translation::{DIALOG, DISPLAY};
     let mut options: Vec<(PropLanguages, String)> = vec![
-        (PropLanguages::Source, tr("Project language").to_string()),
+        (PropLanguages::Source, tr("Project languages").to_string()),
         (PropLanguages::Stacked, tr("Stacked").to_string()),
         (PropLanguages::SideBySide, tr("Side by side").to_string()),
         (PropLanguages::Neutral, tr("Language-neutral").to_string()),
     ];
     options.extend(codes.iter().map(|c| (PropLanguages::One(c.clone()), c.clone())));
+    options.push((PropLanguages::One(DIALOG.into()), tr("Language of the user interface").to_string()));
+    options.extend(DISPLAY.iter().zip(1..).map(|(d, n)| (PropLanguages::One(d.to_string()), tr_fmt!("Display language {}", n))));
     let shown = options.iter().find(|o| o.0 == *value).map_or_else(String::new, |o| o.1.clone());
     egui::ComboBox::from_id_salt(id).selected_text(shown).width(130.0).show_ui(ui, |ui| {
         for (v, name) in &options {

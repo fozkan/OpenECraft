@@ -1,6 +1,6 @@
 //! Speed budgets of `docs/architecture.md` ("Benchmarks"): measures opening (also of a project
 //! folder from its files and from its open cache, with the memory of the open project, and one page of a drawn copy of it shown from the cache: the page and graphics files read, the drawings loaded and memory), an edit with
-//! the analysis refresh, drawing and switching a page and the full checks on the benchmark projects of
+//! the analysis refresh, the longest frame while the analysis, the checks and a report run beside the window, drawing and switching a page and the full checks on the benchmark projects of
 //! `sample::scale_project` (the projects of the upstream `scale` example, decision 0.12) and fails when one is over its CI limit; before them an own edit on 500 pages
 //! (with `all`, `2000` and `scaling` also on 2,000, which fails when its time grows with the project); and the device
 //! view on the structured variant of the project (`sample::structured_bench_project`, roadmap 2.41): opened, brought
@@ -23,7 +23,7 @@ use openecraft_core::geom::P;
 use openecraft_core::history::History;
 use openecraft_core::model::prop_value::PropValue;
 use openecraft_core::interchange;
-use openecraft_core::model::{DeviceData, Project, Shape, SymbolInst};
+use openecraft_core::model::{DeviceData, Project, ReportId, ReportKind, Shape, SymbolInst};
 use openecraft_core::phases;
 use openecraft_core::render::{draw_page, Draw, Ink, Opts, VAnchor};
 use openecraft_core::symbols::Anchor;
@@ -80,6 +80,11 @@ const FOLDER_SAVE: Budget = Budget { name: "save folder, cache written", target_
 const EDIT: Budget = Budget { name: "edit + analysis refresh", target_ms: Some(100.0), limit_ms: [53.0, 440.0, 4900.0] };
 const EDIT_PARTS: Budget = Budget { name: "parts edit + analysis refresh", target_ms: Some(100.0), limit_ms: [44.0, 340.0, 1000.0] };
 const EDIT_FRAME_WORKER: Budget = Budget { name: "edit frame, analysis on worker", target_ms: Some(100.0), limit_ms: [12.0, 180.0, 180.0] };
+/// The longest frame while a command (print, export, report pages) waits for the tables of [`REPORTS`]
+/// (`Session::reports_ready`, roadmap 1.3), and the time the same run takes where it holds up the window.
+const REPORT_FRAME_WORKER: Budget = Budget { name: "report run frame, on worker", target_ms: Some(100.0), limit_ms: [120.0, 200_000.0, 200_000.0] };
+const REPORT_FRAME_INLINE: Budget = Budget { name: "report run frame, inline", target_ms: None, limit_ms: [20_000.0, 400_000.0, 400_000.0] };
+const REPORTS: [ReportKind; 4] = [ReportKind::DeviceList, ReportKind::BillOfMaterials, ReportKind::TerminalDiagram, ReportKind::ConnectionList];
 const EDIT_FRAME_INLINE: Budget = Budget { name: "edit frame, analysis inline", target_ms: None, limit_ms: [2_900.0, 61_000.0, 400_000.0] };
 const SNAPSHOT: Budget = Budget { name: "snapshot (project + queries)", target_ms: Some(10.0), limit_ms: [2.1, 31.0, 64.0] };
 const COMMIT: Budget = Budget { name: "commit one edit (tracked)", target_ms: Some(10.0), limit_ms: [1.0, 1.0, 2.6] };
@@ -509,6 +514,52 @@ fn longest_frame(s: &mut Session, plugins: &Plugins, edits: usize, checks_on_wor
     longest
 }
 
+/// Moves one symbol and has a command wait for the tables of [`REPORTS`] of the edited project, as the editor does before
+/// it prints, exports or generates report pages; on every second run another edit comes while they are made, which
+/// cancels the run. Gives the longest time the UI thread spent in one frame, the reading of the tables at the end
+/// included; without `on_worker` that frame builds the analysis and makes the tables.
+fn longest_report_frame(s: &mut Session, plugins: &Plugins, edits: usize, on_worker: bool) -> f64 {
+    s.set_runner(on_worker.then(|| Runner::new(|work| drop(std::thread::spawn(work)), || {})));
+    let ids: Vec<ReportId> = REPORTS.iter().map(|k| (*k).into()).collect();
+    let (page, mut longest) = (s.prj.pages.len() / 2, 0.0f64);
+    let sym = s.prj.pages[page].symbols[3].id;
+    let mut x = 200.0;
+    let mut edit = |s: &mut Session| {
+        x += 2.0;
+        let op = Op::Typed(TypedOp::set(&s.prj, sym, PropRef::SymbolPos, Value::Pos(P { x, y: 7.0 })).expect("symbol"));
+        s.edit_ops(openecraft_core::engine::Origin::default(), "move", vec![op]).expect("op");
+    };
+    for k in 0..edits {
+        let (mut waited, mut again) = (0, on_worker && k % 2 == 1);
+        let mut at = Instant::now();
+        edit(s);
+        loop {
+            s.refresh(plugins, false);
+            if s.reports_ready(&ids) {
+                break;
+            }
+            waited += 1;
+            // The tables are being made (the analysis is there): an edit starts over.
+            let interrupt = again && s.analysis_current();
+            if interrupt {
+                again = false;
+                edit(s);
+            }
+            longest = longest.max(at.elapsed().as_secs_f64() * 1000.0);
+            std::thread::sleep(std::time::Duration::from_millis(2));
+            at = Instant::now();
+        }
+        for id in &ids {
+            assert!(!s.analysis.report(&s.prj, *id).expect("report").rows.is_empty(), "{id:?} has rows");
+        }
+        longest = longest.max(at.elapsed().as_secs_f64() * 1000.0);
+        assert!(!on_worker || waited > 0, "the reports never ran beside the window");
+        assert!(!again, "no edit came while the tables were made");
+        assert!(s.analysis_current(), "the tables are of the project as it is now");
+    }
+    longest
+}
+
 /// The grouping of the Devices navigator today, on every frame: the tags whose tag or further designations
 /// hold `text`, grouped by structure.
 fn today(prj: &Project, idx: &Index, text: &str) -> usize {
@@ -885,6 +936,8 @@ fn main() {
         ok &= report(pages, size, &SNAPSHOT, median_ms(runs(5), || drop((session.prj.clone(), session.queries().clone(), session.analysis.routing.clone()))));
         ok &= report(pages, size, &EDIT_FRAME_WORKER, longest_frame(&mut session, &plugins, runs(5), true));
         ok &= report(pages, size, &EDIT_FRAME_INLINE, longest_frame(&mut session, &plugins, runs(3), false));
+        ok &= report(pages, size, &REPORT_FRAME_WORKER, longest_report_frame(&mut session, &plugins, runs(5), true));
+        ok &= report(pages, size, &REPORT_FRAME_INLINE, longest_report_frame(&mut session, &plugins, runs(3), false));
         drop(session);
 
         // What the history costs to commit one small edit of one symbol, apart from the analysis: the edit names its page

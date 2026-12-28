@@ -141,16 +141,17 @@ impl<'a> PartData<'a> {
     /// follows (`None`: an enclosure).
     fn values(&self, tag: &str, number: &str, item: Option<&PanelItem>) -> Vec<(&'static str, String)> {
         // A device placed without a part has the first one of the device.
-        let number = if number.trim().is_empty() { self.prj.devices.get(tag).and_then(|d| d.parts.first()).map_or("", |r| r.number.as_str()) } else { number };
+        let number = if number.trim().is_empty() { self.prj.devices.get(tag).and_then(|d| d.first_part()).map_or("", |r| r.number.as_str()) } else { number };
         let part = self.parts.get(number).map(|p| variant::resolve(p, &|n| self.parts.get(n).copied()));
         let part = part.as_deref();
+        let description = part.map_or("", |p| p.description_in(&self.prj.languages.source));
         let of = |field: fn(&Part) -> &String| part.map_or("", |p| field(p).as_str());
         let mut values: Vec<(&str, String)> = [
             ("DeviceTag", "IFCIDENTIFIER", tag),
             ("PartNumber", "IFCIDENTIFIER", number),
             ("Manufacturer", "IFCLABEL", of(|p| &p.manufacturer)),
             ("TypeNumber", "IFCLABEL", of(|p| &p.type_number)),
-            ("Description", "IFCTEXT", of(|p| &p.description)),
+            ("Description", "IFCTEXT", description),
         ]
         .into_iter()
         .filter(|(_, _, v)| !v.trim().is_empty())

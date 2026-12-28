@@ -1,6 +1,7 @@
 //! Typed mounting and placement data of a part (EPLAN: mounting data, drilling
 //! pattern): clearances, mounting holes, cutouts (with their place, turn and corner
-//! radius, [`PlacedCutout`]), power loss, fastening, the faces accessories fit on and
+//! radius, [`PlacedCutout`]), power loss, fastening, the faces accessories fit on,
+//! the mounting points and placement areas ([`PartPoint`]) and
 //! the restricted areas of enclosures ([`RestrictedArea`]). Older parts keep these values as `Key: value` lines in the
 //! technical data; [`Part::data_value`] reads either, [`Part::migrate_tech_data`]
 //! moves such lines into the typed fields.
@@ -10,7 +11,7 @@ use serde::{Deserialize, Deserializer, Serialize};
 
 /// Keys of the typed values (also the column names of the CSV export and the keys of
 /// the technical data they replace).
-pub const MOUNTING_KEYS: [&str; 20] = [
+pub const MOUNTING_KEYS: [&str; 21] = [
     "Clearance top",
     "Clearance bottom",
     "Clearance left",
@@ -31,6 +32,7 @@ pub const MOUNTING_KEYS: [&str; 20] = [
     "Wall mounting",
     "Floor mounting",
     "Restricted areas",
+    "Mounting points",
 ];
 
 /// Face keys of enclosures restricted areas lie on (the faces of the panel layout).
@@ -95,6 +97,80 @@ impl RestrictedArea {
         let n = |v: &str| v.trim().trim_end_matches("mm").trim().replace(',', ".").parse::<f32>().ok().filter(|v| v.is_finite());
         let area = RestrictedArea { kind, face, x: n(x)?, y: n(y)?, w: n(&w)?, h: n(&h)? };
         (area.w > 0.0 && area.h > 0.0).then_some(area)
+    }
+}
+
+/// What a mounting point of a part is for.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum PointRole {
+    /// The part is held by it: it comes to lie on a mounting point of what carries the part.
+    #[default]
+    Handle,
+    /// It takes the handle of another part.
+    Receiver,
+}
+
+impl PointRole {
+    pub fn key(self) -> &'static str {
+        match self {
+            PointRole::Handle => "handle",
+            PointRole::Receiver => "receiver",
+        }
+    }
+}
+
+/// A mounting point of a part, or a placement area with its corners, edge middles and middle as
+/// points (roadmap 4.5).
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct PartPoint {
+    pub role: PointRole,
+    /// Names it on the part: no two of a part share one.
+    pub name: String,
+    /// From the left top edge of the back of the part: x to the right, y down, z to the front, mm. Of
+    /// an area its left top corner.
+    pub at: [f32; 3],
+    /// Width and height of a placement area, mm.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub size: Option<[f32; 2]>,
+}
+
+impl PartPoint {
+    /// `handle foot 10/95/0`, a placement area `receiver front 0/0/60 45 x 90`.
+    pub fn text(&self) -> String {
+        let [x, y, z] = self.at.map(fmt);
+        let size = self.size.map(|[w, h]| format!(" {} x {}", fmt(w), fmt(h))).unwrap_or_default();
+        format!("{} {} {x}/{y}/{z}{size}", self.role.key(), self.name)
+    }
+
+    /// Reads [`PartPoint::text`], the depth left out: 0; `None` without a name or for a size that is
+    /// not positive. A name has no `/`, `:` or `;`: those separate it from what follows.
+    pub fn parse(text: &str) -> Option<PartPoint> {
+        let n = |v: &str| v.trim().trim_end_matches("mm").trim().replace(',', ".").parse::<f32>().ok().filter(|v| v.is_finite());
+        let words: Vec<&str> = text.split_whitespace().collect();
+        let role = match words.first()?.to_ascii_lowercase().as_str() {
+            "handle" => PointRole::Handle,
+            "receiver" => PointRole::Receiver,
+            _ => return None,
+        };
+        let place = words.iter().position(|w| w.contains('/')).filter(|k| *k > 1)?;
+        let name = words[1..place].join(" ");
+        let at: Vec<f32> = words[place].split('/').map(n).collect::<Option<_>>()?;
+        let at = match at[..] {
+            [x, y] => [x, y, 0.0],
+            [x, y, z] => [x, y, z],
+            _ => return None,
+        };
+        let size = match words[place + 1..].concat().to_ascii_lowercase() {
+            s if s.is_empty() => None,
+            s => {
+                let (w, h) = s.split_once('x')?;
+                Some([n(w)?, n(h)?])
+            }
+        };
+        let fits = !name.contains(':') && size.is_none_or(|s| s.iter().all(|v| *v > 0.0));
+        fits.then_some(PartPoint { role, name, at, size })
     }
 }
 
@@ -385,6 +461,9 @@ pub struct MountingData {
     /// for rear connection, turned by 90°, further cutouts).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub patterns: Vec<DrillingPattern>,
+    /// The mounting points and placement areas of the maker, besides those every item has.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub points: Vec<PartPoint>,
 }
 
 /// A further drilling pattern of a part: its name, the size and places of its holes and
@@ -471,6 +550,7 @@ impl MountingData {
             "front cutout" if !self.front_cutouts.is_empty() => Some(cutouts_text(&self.front_cutouts)),
             "cutout" if !self.cutouts.is_empty() => Some(cutouts_text(&self.cutouts)),
             "restricted areas" if !self.restricted.is_empty() => Some(self.restricted.iter().map(RestrictedArea::text).collect::<Vec<_>>().join("; ")),
+            "mounting points" if !self.points.is_empty() => Some(self.points.iter().map(PartPoint::text).collect::<Vec<_>>().join("; ")),
             "wall mounting" => self.wall_mount.then(|| "yes".to_string()),
             "floor mounting" => self.floor_mount.then(|| "yes".to_string()),
             _ => None,
@@ -542,6 +622,17 @@ impl MountingData {
                 match list {
                     Some(list) => {
                         self.restricted = list;
+                        true
+                    }
+                    None => false,
+                }
+            }
+            "mounting points" => {
+                let list: Option<Vec<PartPoint>> = value.split(';').filter(|t| !t.trim().is_empty()).map(PartPoint::parse).collect();
+                let named_once = |l: &Vec<PartPoint>| l.iter().enumerate().all(|(i, p)| l[..i].iter().all(|q| q.name != p.name));
+                match list.filter(named_once) {
+                    Some(list) => {
+                        self.points = list;
                         true
                     }
                     None => false,

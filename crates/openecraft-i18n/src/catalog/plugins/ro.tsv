@@ -461,6 +461,7 @@ Give the latitude and the longitude together	Indicați latitudinea și longitudi
 Give the latitude and the longitude: the reference point of the plot has none	Indicați latitudinea și longitudinea: punctul de referință al terenului nu are
 Give the month and the day together	Indicați luna și ziua împreună
 Give the name and the text of the file, or remove	Indicați numele și textul fișierului, sau remove
+Give the segments or the scheme of a plugin, not both	Indicați segmentele sau schema unui plugin, nu ambele
 Give the text of a weather file (epw), synthetic or remove	Indicați textul unui fișier meteo (epw), synthetic sau remove
 Give the window (id) or the room	Indicați fereastra (id) sau încăperea
 Give x and y or a symbol	Indicați x și y sau un simbol
@@ -796,6 +797,7 @@ Name both the building and the roof, or neither for a freestanding PV array	Indi
 Name in the list of templates	Numele din lista de șabloane
 Name of a revision or checkpoint of the project to compare with instead	Numele unei revizii sau al unui punct de control al proiectului cu care să se compare în schimb
 Name of a scenario of the project to play	Numele unui scenariu al proiectului de redat
+Name of a scheme a plugin offers for the kind (offered of list_numbering_schemes), copied into the project in place of segments	Numele unei scheme pe care un plugin o oferă pentru tip (offered din list_numbering_schemes), copiată în proiect în locul segments
 Name of the assembly	Numele ansamblului
 Name of the bar, e.g. L1 -Q1	Numele barei, de ex. L1 -Q1
 Name of the block	Numele blocului
@@ -875,6 +877,7 @@ No page template named {}	Niciun șablon de pagină cu numele {}
 No page type {}	Niciun tip de pagină {}
 No panel item with id {}	Niciun element de tablou cu ID-ul {}
 No plot frame named {}	Niciun chenar cu numele {}
+No plugin offers a numbering scheme {} for the kind {}	Niciun plugin nu oferă o schemă de numerotare {} pentru tipul {}
 No potential definition {}	Nicio definiție de potențial {}
 No project function definition {}	Nu există definiția de funcție a proiectului {}
 No reference drawing {}	Niciun desen de referință {}
@@ -1770,6 +1773,7 @@ z of the foot of the rod in the floor plan of the building, mm	z al bazei tijei 
 {} has no enclosure bayed to its right side	{} nu are nicio carcasă alăturată în partea dreaptă
 {} has no enclosure system; give one	{} nu are sistem de carcase; indicați unul
 {} has no mounting plane {}	{} nu are niciun plan de montaj {}
+{} has no price in {}	{} nu are preț în {}
 {} has no window to the sky	{} nu are nicio fereastră către cer
 {} is a built-in frame; give the frame a new name	{} este un chenar integrat; dați chenarului un nume nou
 {} is a built-in title block; give the title block a new name	{} este un cartuș încorporat; dați cartușului un nume nou
@@ -1801,4 +1805,3 @@ z of the foot of the rod in the floor plan of the building, mm	z al bazei tijei 
 {}: part {} is discontinued	{}: articolul {} este scos din fabricație
 {}: part {} is discontinued, successor {}	{}: articolul {} este scos din fabricație, succesor {}
 {}: the program to run is missing	{}: lipsește programul de executat
-{}: {} is too large	{}: {} este prea mare

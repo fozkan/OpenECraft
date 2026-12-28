@@ -1616,7 +1616,6 @@ Macro boxes	Casete macro
 Macro boxes ({})	Casete macro ({})
 Macro saved to the library	Macro salvat în bibliotecă
 Macro {} saved	Macro-ul {} a fost salvat
-Macros	Macro-uri
 Macros ({})	Macro-uri ({})
 Macro…	Macro…
 Main earthing busbar	Bara principală de împământare
@@ -1883,7 +1882,6 @@ No parts: assign the housings in the properties of a pin (parts with the functio
 No pin layout in the technical data of the part: the pins are shown in a row (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).	Nicio dispunere a pinilor în datele tehnice ale piesei: pinii sunt afișați pe un rând (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).
 No placement to replace is checked	Nu este bifată nicio amplasare de înlocuit
 No plugin adds a pane.	Niciun plugin nu adaugă un panou.
-No plugs: place plug pins (symbol group Plugs) in a schematic first.	Fără conectori: plasați mai întâi pini de conector (grupa de simboluri Conectori) într-o schemă.
 No problems found	Nu s-au găsit probleme
 No program: the outputs are what is set by hand.	Niciun program: ieșirile sunt cele setate manual.
 No projects. Add a folder with project files.	Niciun proiect. Adăugați un folder cu fișiere de proiect.
@@ -1931,7 +1929,6 @@ Not known until the project is checked again	Necunoscut până când proiectul e
 Not led through its control points: see the messages	Nu trece prin punctele sale de trecere: vedeți mesajele
 Not on a wire	Nu se află pe un conductor
 Not paired, the matching key is not unique ({})	Neasociate, cheia nu este unică ({})
-Not placed	Neplasat
 Not saved yet	Încă nesalvat
 Not saved, locked or changed by another user	Nesalvat, blocat sau modificat de alt utilizator
 Not set	Nesetat
@@ -2162,6 +2159,7 @@ Part of the device by position	Articolul echipamentului după poziție
 Part of the page designation only (=A1+CAB1&EFS/3): devices do not inherit it. Switching it off removes its codes	Doar parte din denumirea paginii (=A1+CAB1&EFS/3): dispozitivele nu îl moștenesc. Dezactivarea lui îi elimină codurile
 Part of the profile: generic types or parts from the parts store	Articolul profilului: tipuri generice sau articole din catalogul de articole
 Part of this function	Articolul acestei funcții
+Part prices	Prețurile articolelor
 Part selection from the parts database	Selecție articol din baza de date de articole
 Part selection – {}	Selecție articol – {}
 Part selection…	Selecție articol…

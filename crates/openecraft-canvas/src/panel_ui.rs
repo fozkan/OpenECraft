@@ -4928,6 +4928,7 @@ impl PanelUi {
                         if let Some(hung) = &hung {
                             self.mount_placed(prj, ei, id, hung);
                         }
+                        openecraft_core::part_macros::place_panel_items(prj, ei, id);
                         if self.in_room {
                             self.put_into_schematic(prj, &part, id);
                         }

@@ -124,8 +124,36 @@ fn touches(w: &Wire, q: P) -> bool {
 /// Directions in which wires of the page leave `q` (a wire passing through counts
 /// in both); None when a diagonal wire touches the point.
 pub fn arms(page: &Page, q: P) -> Option<Vec<TeeDir>> {
+    arms_of(page.wires.iter().filter(|w| touches(w, q)), q)
+}
+
+/// [`arms`] at each of the places `at`, with one look at the wires of the page.
+pub fn arms_at(page: &Page, at: &[P]) -> Vec<Option<Vec<TeeDir>>> {
+    /// Larger than the distance at which a wire still touches a place.
+    const NEAR: f32 = 0.05;
+    if at.is_empty() {
+        return Vec::new();
+    }
+    let mut order: Vec<usize> = (0..at.len()).collect();
+    order.sort_unstable_by(|a, b| at[*a].x.total_cmp(&at[*b].x));
+    let mut wires: Vec<Vec<&Wire>> = vec![Vec::new(); at.len()];
+    for w in &page.wires {
+        let (left, right) = (w.a.x.min(w.b.x) - NEAR, w.a.x.max(w.b.x) + NEAR);
+        let (top, bottom) = (w.a.y.min(w.b.y) - NEAR, w.a.y.max(w.b.y) + NEAR);
+        let from = order.partition_point(|i| at[*i].x < left);
+        for &i in order[from..].iter().take_while(|i| at[**i].x <= right) {
+            if at[i].y >= top && at[i].y <= bottom && touches(w, at[i]) {
+                wires[i].push(w);
+            }
+        }
+    }
+    wires.into_iter().zip(at).map(|(wires, q)| arms_of(wires.into_iter(), *q)).collect()
+}
+
+/// The directions in which `wires`, which all touch `q`, leave it ([`arms`]).
+fn arms_of<'a>(wires: impl Iterator<Item = &'a Wire>, q: P) -> Option<Vec<TeeDir>> {
     let mut v = Vec::new();
-    for w in page.wires.iter().filter(|w| touches(w, q)) {
+    for w in wires {
         if w.a.same(q) {
             v.push(dir_of(q, w.leaving_towards(q, w.b))?);
         } else if w.b.same(q) {
@@ -162,8 +190,9 @@ pub fn corner_of(arms: &[TeeDir]) -> Option<(TeeDir, TeeDir)> {
 /// yet, for the automatic connections.
 pub fn free_arms(page: &Page) -> Vec<(u64, P, TeeDir)> {
     let mut v = Vec::new();
-    for j in &page.junctions {
-        let have = arms(page, j.pos).unwrap_or_default();
+    let at: Vec<P> = page.junctions.iter().map(|j| j.pos).collect();
+    for (j, have) in page.junctions.iter().zip(arms_at(page, &at)) {
+        let have = have.unwrap_or_default();
         v.extend(j.arms().into_iter().filter(|d| !have.contains(d)).map(|d| (j.id, j.pos, d)));
     }
     v

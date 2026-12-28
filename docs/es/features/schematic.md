@@ -610,6 +610,20 @@ puede trazar rodeando símbolos y otros hilos
 (A); los tramos de hilo colineales se pueden unir. También como comandos `route` /
 `autoconnect`.
 
+Arrastrar con un símbolo en el cursor coloca una fila: las copias siguen al puntero a lo
+ancho o a lo largo de la página, separadas por el ancho del símbolo en pasos de 8 mm (los
+bornes a 8 mm, como los polos de un equipo), y al soltar se colocan y se unen todas en un
+solo paso de deshacer. Los bornes siguen la numeración de su regletero, los contactos la de
+su equipo, y los equipos toman el siguiente identificador. La fila termina en el borde de la
+página; Esc la abandona y conserva la herramienta. Un símbolo no se coloca sobre el punto de
+inserción de otro símbolo ni donde un punto de conexión quedaría sobre otro de la misma
+dirección: un mensaje nombra el símbolo que hay allí, y de una fila no se coloca nada. Los
+puntos de conexión enfrentados pueden tocarse y conectan sus símbolos. Una bomba, una válvula
+u otro símbolo con dos conexiones puesto sobre una tubería se gira según el sentido del
+flujo, de una bomba o una alimentación hacia una conexión de aspiración; si la página no
+indica el flujo, solo se gira para quedar en la línea. Comando: `place_symbol` (`count`,
+`pitch`, `down`).
+
 ## Colocación de propiedades
 
 Arrastre el bloque de identificador de un símbolo seleccionado; coloque junto a él otras
@@ -754,7 +768,7 @@ dibujar una definición de cable), capas y la comprobación.
 La pestaña *No colocados* lista lo que los datos del proyecto tienen y el esquema no:
 los canales de las tarjetas de PLC con descripción de dispositivo que no tienen símbolo
 de entrada / salida (con su dirección), las funciones de los artículos asignados que
-ningún símbolo usa (bobinas, contactos con sus designaciones) y los potenciales
+ningún símbolo usa (bobinas, contactos con sus designaciones), los pines definidos de los conectores sin símbolo y los potenciales
 definidos en el proyecto que ningún punto de conexión de potencial lleva todavía;
 arrastre uno a la página (o haga clic en él y después en la página) para colocarlo con
 identificador, dirección y designaciones. Comando:
@@ -789,6 +803,19 @@ por idioma – los textos del proyecto a partir del diccionario, los informes y 
 cajetines en ese idioma (inglés, alemán, francés, español; los demás idiomas reciben
 los encabezados de informe en inglés).
 
+**Los idiomas de visualización** muestran un proyecto en varios idiomas a la vez: elíjalos en *Datos de proyecto ›
+Idiomas del proyecto…*, en el orden de las páginas (línea de comandos: `set_project_languages` con `display`).
+Los textos de función, los textos libres, las descripciones de página y de proyecto, los campos del cajetín y los
+encabezados de los informes aparecen entonces en el primer idioma con los demás debajo, o en una línea con un separador.
+Un texto sin traducción se muestra en el idioma de origen, los textos iguales una sola vez; las marcas de dispositivos y
+otras designaciones quedan como están. Un campo del cajetín conserva su sitio: sus idiomas se escriben más pequeños
+alrededor de la línea que había. Un texto libre o una propiedad colocada puede mostrar un solo idioma (*Idiomas* en
+sus propiedades): uno del proyecto, el idioma de la interfaz o el idioma de visualización 1 a 5, que sigue el orden
+elegido. Una exportación en un idioma omite los demás, salvo en los textos limitados a otro idioma y en las
+páginas de informe congeladas, que conservan lo que muestran. Las palabras que un informe escribe en sus filas (tipos,
+estados) quedan en el idioma de la interfaz, en una exportación en el de esta. Sin idiomas de visualización, las páginas muestran el idioma de
+origen como antes.
+
 Una entrada cubre todos los textos que solo difieren en sus números: en la línea de origen
 y su traducción, `%0` a `%99` representan cada uno una serie de dígitos. `Motor %0` traduce
 «Motor 1» y «Motor 40», y «1.3kw» es `%0.%1kw`, pues un número decimal son dos; así el texto
@@ -804,6 +831,14 @@ Los nombres de productos, las referencias y similares que quedan tal cual van a 
 y *No traducir*); `OEC-%0` representa cada número de una serie. Un texto de la lista queda sin
 cambios en todos los idiomas, aunque el diccionario tenga una traducción, no se señala como
 pendiente y no se envía a una traducción automática.
+
+Una parte del proyecto se traduce por sus páginas (o una sección de trabajo) en la misma ventana:
+*Vista previa de la traducción* busca los textos pendientes en el diccionario del sistema, pide el
+resto al traductor de un plugin y muestra el resultado; *Aplicar* lo toma como un paso de
+deshacer. Un texto usado también en otras páginas se traduce allí también, y la vista previa lo
+dice. Para un traductor externo, las palabras que faltan en estas páginas salen como CSV o Excel
+con una columna por idioma, e *Importar lista…* muestra lo que cambiaría la lista rellenada. La
+papelera junto a un idioma de destino lo quita con todas sus traducciones.
 
 ## Plantillas de proyecto
 

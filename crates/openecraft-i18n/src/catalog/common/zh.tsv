@@ -135,6 +135,7 @@ Connector	连接器
 Contact image	触点映像
 Contact voltage UB (V)	接触电压 UB (V)
 Contactor	接触器
+Contacts	触点
 Contacts bounce when they close	触点闭合时弹跳
 Content	内容
 Control	控制
@@ -171,6 +172,7 @@ Date	日期
 Daylight factor	采光系数
 Default	默认
 Default value	默认值
+Definition	定义
 Degree of protection	防护等级
 Delete	删除
 Density	密度
@@ -215,6 +217,7 @@ Drive	驱动器
 Drives	驱动
 EMC clearance	EMC 间距
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN、TIA Portal 和其他名称是其所有者的商标。OpenECraft 是一个独立项目。
+ERP number	ERP 编号
 Earth electrode resistance RA (Ω)	接地电极电阻 RA (Ω)
 Edit	编辑
 Editor	编辑者
@@ -401,6 +404,7 @@ Machine	机器
 Macro	宏
 Macro name	宏名称
 Macro of the library (default: its only macro)	库中的宏（默认：库中仅有的宏）
+Macros	宏
 Main	主
 Main earthing busbar (device) it is connected to; empty: none	所连接的总接地母线（设备）；空：无
 Main earthing terminal	总接地端子
@@ -529,6 +533,7 @@ Not a valid rule set file: {}	不是有效的规则集文件：{}
 Not applicable	不适用
 Not in the schematic	不在原理图中
 Not passed	未通过
+Not placed	未放置
 Not rated	未评定
 Not signed	未签名
 Not tested	未测试
@@ -566,6 +571,7 @@ Overview	概览
 Own item of the visual inspection	目视检查的自定义项目
 PCT loop	PCT 回路
 PCT loop overview	PCT 回路概览
+PDM number	PDM 编号
 PELV	PELV
 PL	PL
 PLC	PLC
@@ -892,6 +898,7 @@ The part number must not be empty	部件编号不能为空
 The plugin Project management is switched off	项目管理插件已关闭
 The plugin Sheets is switched off	插件图纸已关闭
 The plugin of the lighting calculation is switched off	照明计算的插件已关闭
+The price refers to this many units	价格对应的单位数量
 The project changed: the simulation starts at rest again	项目已更改：仿真重新从初始状态开始
 The project has no circuits fed from the mains	项目中没有由电网供电的回路
 The project has no collected file {}	项目中没有已收集的文件 {}
@@ -1053,4 +1060,5 @@ yes	是
 {}, together with the wire to {}	{}，与通往 {} 的导线共用
 {}: {}	{}：{}
 {}: {} does not stand on the floor, choose a floor-standing part	{}：{} 不是落地式，请选择落地式部件
+{}: {} is too large	{}：{} 过大
 ➕ Add accessory	➕ 添加附件

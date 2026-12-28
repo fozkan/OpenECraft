@@ -117,7 +117,7 @@ fn parse_body(text: &str) -> PlotTable {
         .into_iter()
         .map(|(_, mut s, w)| {
             // Weight 0 is "use the object's weight".
-            s.weight = w.and_then(|i| weights.get(i).copied()).filter(|w| *w > 0.0);
+            s.weight = w.and_then(|i| weights.get(i).copied()).filter(|w| *w > 0.0 && w.is_finite());
             s
         })
         .collect();

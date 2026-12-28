@@ -392,6 +392,23 @@ fn a_kept_strip_is_neither_sorted_nor_renumbered() {
     }
 }
 
+/// The definition of a plug with pins outside the section is shown, not changed: *Delete* does nothing there.
+#[test]
+fn a_kept_plug_is_not_defined_or_deleted() {
+    use crate::app::plugs_ui::plugs_pane;
+    let mut prj = engineered();
+    openecraft_core::plugs::define(&mut prj, "-XP1", Default::default()).unwrap();
+    let mut branch = prj.clone();
+    branch.subprojects.limit = Some(held::take(&prj, "sub", "Cabinet A").unwrap());
+    for (prj, left) in [(prj, 0), (branch, 1)] {
+        let (mut app, ctx) = app(prj);
+        app.session.analysis_now(&app.plugins);
+        let sections = app.sections();
+        let out = crate::app::test_steps::click(&ctx, "Delete", |ui| plugs_pane(&mut app.session, &app.plugins, &mut app.plugs_ui, &sections, ui));
+        assert_eq!((out.error, openecraft_core::plugs::plug_tags(&app.session.prj).len()), (None, left));
+    }
+}
+
 #[test]
 fn a_file_read_into_a_table_leaves_out_the_kept_cells_after_asking() {
     use openecraft_core::tables::TableKind;
@@ -412,6 +429,26 @@ fn a_file_read_into_a_table_leaves_out_the_kept_cells_after_asking() {
     app.import_table(&ctx, TableKind::Devices, b"Key;Description\n-K1;Pump 2\n");
     assert!(app.import_kept.is_none());
     assert_eq!(description(&app, "-K1"), "Pump 2");
+}
+
+#[test]
+fn the_answer_reads_the_file_into_the_project_it_was_asked_for() {
+    use openecraft_core::tables::TableKind;
+    let mut prj = listed();
+    prj.subprojects.limit = Some(held::take(&prj, "sub", "Cabinet A").unwrap());
+    let (mut app, ctx) = app(prj);
+    let first = app.current;
+    app.import_table(&ctx, TableKind::Devices, b"Key;Description\n-K1;Pump\n-K9;Fan\n");
+    assert!(app.import_kept.is_some());
+    app.open_project_window(listed(), None);
+    let second = *app.projects.ids().last().unwrap();
+    app.activate(second);
+    crate::app::test_steps::click(&ctx, "Import the other cells", |ui| app.import_kept_window(ui.ctx()));
+    assert!(app.import_kept.is_none() && app.current == second);
+    let description = |app: &App| app.session.prj.devices.get("-K1").map_or(String::new(), |d| d.description.clone());
+    assert_eq!(description(&app), "");
+    app.activate(first);
+    assert_eq!(description(&app), "Pump");
 }
 
 #[test]

@@ -2,7 +2,7 @@ use openecraft_core::ops::ClipExt;
 use openecraft_core::macro_boxes::*;
 // uses of the module
 use openecraft_core::geom::p;
-use openecraft_core::macros::{Macro, MacroLibrary};
+use openecraft_core::macros::{Macro, MacroExt, MacroLibrary};
 use openecraft_core::model::Project;
 use openecraft_core::ops::{self, Clip};
 
@@ -33,21 +33,21 @@ fn placed_macros_are_recorded_and_updated_from_the_library() {
     assert_eq!(ids.len(), 2);
     let b = prj.pages[pi].macro_boxes[0].clone();
     assert_eq!(b.items.len(), 2);
-    assert_eq!(state(&lib, &b), State::Current);
+    assert_eq!(state(&prj, &lib, &b), State::Current);
     let area = bounds(&prj, pi, &b).unwrap();
     assert!(area.min.x > 80.0 && area.min.y > 80.0, "{area:?}");
     // The library macro changes: the box is outdated and updated in place.
     let mut changed = m.clone();
     changed.clip.texts.push(openecraft_core::model::TextItem { id: 1, pos: m.clip.bounds().min, text: "NEW".into(), size: 3.0, ..Default::default() });
     lib.upsert(changed);
-    assert_eq!(state(&lib, &prj.pages[pi].macro_boxes[0]), State::Outdated);
+    assert_eq!(state(&prj, &lib, &prj.pages[pi].macro_boxes[0]), State::Outdated);
     let res = update(&mut prj, &lib);
     assert_eq!(res.updated, 1);
     assert!(prj.pages[pi].texts.iter().any(|t| t.text == "NEW"));
     let b = &prj.pages[pi].macro_boxes[0];
     assert_eq!(b.items.len(), 3);
     assert!(ids.iter().all(|i| !b.items.contains(i)), "old items replaced");
-    assert_eq!(state(&lib, b), State::Current);
+    assert_eq!(state(&prj, &lib, b), State::Current);
     assert_eq!(update(&mut prj, &lib).updated, 0);
 }
 
@@ -62,7 +62,7 @@ fn boxes_edited_on_the_page_are_saved_back() {
     prj.pages[pi].symbols.iter_mut().find(|s| s.id == sym).unwrap().function_text = "Edited".into();
     save_to_library(&mut prj, pi, b.id, &mut lib).unwrap();
     assert!(lib.get("Unit").unwrap().clip.symbols.iter().any(|s| s.function_text == "Edited"));
-    assert_eq!(state(&lib, &prj.pages[pi].macro_boxes[0]), State::Current);
+    assert_eq!(state(&prj, &lib, &prj.pages[pi].macro_boxes[0]), State::Current);
 }
 
 #[test]
@@ -72,7 +72,7 @@ fn missing_macros_locked_pages_and_empty_boxes() {
     let m = lib.get("Unit").unwrap().clone();
     let ids = place(&mut prj, pi, &m, &BTreeMap::new(), p(50.0, 50.0)).unwrap();
     let empty = MacroLibrary::default();
-    assert_eq!(state(&empty, &prj.pages[pi].macro_boxes[0]), State::Missing);
+    assert_eq!(state(&prj, &empty, &prj.pages[pi].macro_boxes[0]), State::Missing);
     assert_eq!(update(&mut prj, &empty).missing, vec!["Unit".to_string()]);
     let mut other = lib.clone();
     let mut changed = m.clone();
@@ -299,16 +299,16 @@ fn a_box_of_a_further_representation_type_is_updated_from_that_type() {
     place(&mut prj, pi, &placed, &BTreeMap::new(), p(100.0, 100.0)).unwrap();
     assert_eq!(prj.pages[pi].texts.len(), 1);
     let b = prj.pages[pi].macro_boxes[0].clone();
-    assert_eq!((b.representation.as_str(), state(&lib, &b)), ("single_line", State::Current));
+    assert_eq!((b.representation.as_str(), state(&prj, &lib, &b)), ("single_line", State::Current));
     // A change of the multi-line drawing leaves it current; one of the single-line drawing reaches it.
     m.clip.texts.push(openecraft_core::model::TextItem { id: 2, text: "MULTI".into(), size: 3.0, ..Default::default() });
     lib.upsert(m.clone());
-    assert_eq!(state(&lib, &b), State::Current);
+    assert_eq!(state(&prj, &lib, &b), State::Current);
     let mut changed = single;
     changed.texts[0].text = "SINGLE 2".into();
     m.set_representation(MacroRepresentation { kind: "single_line".into(), clip: changed, ..Default::default() }).unwrap();
     lib.upsert(m);
-    assert_eq!(state(&lib, &b), State::Outdated);
+    assert_eq!(state(&prj, &lib, &b), State::Outdated);
     assert_eq!(update(&mut prj, &lib).updated, 1);
     assert_eq!(prj.pages[pi].texts.iter().map(|t| t.text.as_str()).collect::<Vec<_>>(), ["SINGLE 2"]);
 }
@@ -333,7 +333,7 @@ fn a_box_of_a_further_representation_type_is_saved_back_to_that_type() {
     assert_eq!(saved.clip, m.clip);
     assert_eq!(saved.representation_keys(), ["multi_line", "single_line"]);
     assert_eq!(saved.representations[0].clip.texts[0].text, "EDITED");
-    assert_eq!(state(&lib, &prj.pages[pi].macro_boxes[0]), State::Current);
+    assert_eq!(state(&prj, &lib, &prj.pages[pi].macro_boxes[0]), State::Current);
     // A box of the macro's own items leaves the further type.
     place(&mut prj, pi - 1, &m, &BTreeMap::new(), p(50.0, 50.0)).unwrap();
     let b = prj.pages[pi - 1].macro_boxes[0].id;

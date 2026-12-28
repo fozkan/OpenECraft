@@ -363,7 +363,6 @@ Contactor coil KM (GOST)	接触器线圈 KM (GOST)
 Contactor main contacts KM (GB)	接触器主触点 KM (GB)
 Contactor main contacts KM (GOST)	接触器主触点 KM (GOST)
 Contactor main contacts MC (JIS)	接触器主触点 MC (JIS)
-Contacts	触点
 Contacts of relays, contactors and timers	继电器、接触器和时间继电器的触点
 Contents	内容
 Continued on the next page	下页续
@@ -468,7 +467,6 @@ Daylight {} lx, {} lx at the darkest point	日光 {} lx，最暗点 {} lx
 Daylight: no window to the sky	日光：没有通向天空的窗
 Daylight: the room has no window to the sky, asked for {}	日光：房间没有通向天空的窗，要求 {}
 Default {} ({})	默认 {} ({})
-Definition	定义
 Definition points on no line	不在线上的定义点
 Definition points that contradict each other	相互矛盾的定义点
 Degree	度
@@ -580,7 +578,6 @@ EMC cable gland	EMC 电缆密封接头
 EMC environment	EMC 环境
 ERP	ERP
 ERP item master and bill of materials (CSV)	ERP 物料主数据和物料清单 (CSV)
-ERP number	ERP 编号
 ETIM class	ETIM 类别
 Earth electrode	接地极
 Earth rod	垂直接地极

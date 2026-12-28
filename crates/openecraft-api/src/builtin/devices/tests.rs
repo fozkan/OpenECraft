@@ -402,7 +402,7 @@ fn new_devices_take_their_tags_by_the_format_of_the_project() {
     assert_eq!(run(&mut s, "next_device_tag", json!({ "letter": "Q", "page": page, "x": x, "y": y })).unwrap()["tag"], format!("-Q{page}01"));
     assert_eq!(run(&mut s, "next_device_tag", json!({ "letter": "K" })).unwrap()["tag"], "-K1");
     run(&mut s, "place_symbol", json!({ "page": page, "symbol": "coil", "x": x, "y": y })).unwrap();
-    run(&mut s, "place_symbol", json!({ "page": page, "symbol": "coil", "x": x, "y": y + 1.0 })).unwrap();
+    run(&mut s, "place_symbol", json!({ "page": page, "symbol": "coil", "x": x, "y": y + 4.0 })).unwrap();
     let tags: Vec<String> = s.project().unwrap().pages[0].symbols.iter().map(|s| s.tag.clone()).collect();
     assert_eq!(tags[tags.len() - 2..], [format!("-K{padded}.2B"), format!("-K{padded}.2B.2")]);
     // The offline run takes the project's format when none is given, and widths in a format given.
@@ -904,6 +904,88 @@ fn a_24_channel_knx_actuator_spans_pages_as_one_device_and_is_counted_once() {
     assert_eq!(run(&mut s, "unpaired_functions", json!({ "tag": "-K5" })).unwrap(), json!([{ "id": extra }]));
 }
 
+/// Roadmap 4.4: a base with two variants chosen by the location of the device.
+fn ruled() -> Session {
+    use openecraft_core::parts::Part;
+    let mut s = new_session();
+    let variant = |n: &str, rule: &str| Part { number: n.into(), variant_of: "T.K".into(), variant: n.into(), variant_rule: rule.into(), ..Default::default() };
+    let prj = s.project_mut().unwrap();
+    prj.parts.extend([Part { number: "T.K".into(), description: "Contactor".into(), price: 5.0, ..Default::default() }, variant("T.K-A", "device.location = \"A1\""), variant("T.K-B", "device.location = \"B1\""), variant("T.K-H", "")]);
+    for (tag, x) in [("+A1-K1", 10.0), ("+C1-K2", 50.0)] {
+        let id = prj.new_id();
+        prj.pages[0].symbols.push(SymbolInst { id, sym: "coil".into(), tag: tag.into(), pos: openecraft_core::geom::p(x, 50.0), ..Default::default() });
+    }
+    s
+}
+
+fn main_of(s: &Session, tag: &str) -> String {
+    s.project().unwrap().devices[tag].parts[0].number.clone()
+}
+
+#[test]
+fn selecting_a_base_takes_the_variant_whose_rule_holds() {
+    let mut s = ruled();
+    let r = run(&mut s, "select_part", json!({ "tag": "+A1-K1", "part": "T.K" })).unwrap();
+    assert_eq!((r["part"].as_str(), main_of(&s, "+A1-K1").as_str()), (Some("T.K-A"), "T.K-A"));
+    run(&mut s, "select_part", json!({ "tag": "+C1-K2", "part": "T.K" })).unwrap();
+    assert_eq!(main_of(&s, "+C1-K2"), "T.K", "no rule holds");
+    run(&mut s, "select_part", json!({ "tag": "+C1-K2", "part": "T.K-B" })).unwrap();
+    assert_eq!(main_of(&s, "+C1-K2"), "T.K-B", "a variant that was asked for itself");
+    // Two rules that hold, and one that cannot be read, are refused with the variants named.
+    run(&mut s, "set_part_data", json!({ "part": "T.K-B", "variant_rule": "device.location = \"A1\"" })).unwrap();
+    let e = run(&mut s, "select_part", json!({ "tag": "+A1-K1", "part": "T.K" })).unwrap_err();
+    assert!(e.contains("T.K-A") && e.contains("T.K-B"), "{e}");
+    assert!(run(&mut s, "set_part_data", json!({ "part": "T.K-B", "variant_rule": "device.location = " })).is_err());
+    assert!(run(&mut s, "set_part_data", json!({ "part": "T.K", "variant_rule": "true" })).is_err(), "no variant");
+}
+
+#[test]
+fn select_variants_follows_the_rules_and_keeps_what_was_chosen_by_hand() {
+    let mut s = ruled();
+    for (tag, part) in [("+A1-K1", "T.K-B"), ("+C1-K2", "T.K-H")] {
+        run(&mut s, "select_part", json!({ "tag": tag, "part": part })).unwrap();
+    }
+    let id = s.project().unwrap().devices["+A1-K1"].parts[0].id;
+    let r = run(&mut s, "select_variants", json!({})).unwrap();
+    assert_eq!(r, json!({ "changed": [{ "tag": "+A1-K1", "old": "T.K-B", "part": "T.K-A" }], "problems": [] }));
+    assert_eq!((main_of(&s, "+A1-K1").as_str(), main_of(&s, "+C1-K2").as_str()), ("T.K-A", "T.K-H"));
+    assert_eq!(s.project().unwrap().devices["+A1-K1"].parts[0].id, id);
+    // Its rule holds no longer: the base again.
+    run(&mut s, "set_part_data", json!({ "part": "T.K-A", "variant_rule": "false" })).unwrap();
+    run(&mut s, "select_variants", json!({ "tag": "+A1-K1" })).unwrap();
+    assert_eq!(main_of(&s, "+A1-K1"), "T.K");
+}
+
+#[test]
+fn part_data_is_set_per_language_and_currency() {
+    let mut s = ruled();
+    run(&mut s, "set_part_data", json!({ "part": "T.K", "language": "DE", "description": "Schütz", "currency": "chf", "price": 6.5, "price_unit": 10 })).unwrap();
+    let prj = s.project_mut().unwrap();
+    let p = prj.parts.iter().find(|p| p.number == "T.K").unwrap();
+    assert_eq!((p.description.as_str(), p.description_in("de"), p.price), ("Contactor", "Schütz", 5.0));
+    assert_eq!(p.price_in("CHF").map(|l| (l.price, l.price_unit)), Some((6.5, 10)));
+    prj.languages.source = "de".into();
+    prj.info.properties.insert(openecraft_core::settings::PART_CURRENCY.into(), "CHF".into());
+    let shown = openecraft_core::parts::shown_part(prj, "T.K").unwrap();
+    assert_eq!((shown.description.as_str(), shown.price, shown.currency.as_str()), ("Schütz", 6.5, "CHF"));
+    assert!(run(&mut s, "set_part_data", json!({ "part": "T.K", "currency": "USD", "price_unit": 5 })).is_err());
+    run(&mut s, "set_part_data", json!({ "part": "T.K", "language": "de", "description": "", "currency": "CHF", "price": 0 })).unwrap();
+    let p = s.project().unwrap().parts.iter().find(|p| p.number == "T.K").unwrap();
+    assert!(p.descriptions.is_empty() && p.prices.is_empty());
+}
+
+#[test]
+fn the_part_data_commands_undo() {
+    use crate::builtin::step_testing::{setup, step};
+    let (p, mut prj) = setup();
+    let row = prj.devices["-K1"].parts[0].clone();
+    let base = prj.parts.iter().find(|q| q.number == row.number).unwrap().clone();
+    prj.parts.push(openecraft_core::parts::Part { number: "T.V".into(), variant_of: base.number.clone(), variant: "V".into(), variant_rule: "true".into(), ..base });
+    step(&p, &prj, "set_part_data", json!({ "part": row.number, "language": "de", "description": "Schütz" }), true, &[]);
+    let after = step(&p, &prj, "select_variants", json!({ "tag": "-K1" }), true, &[]);
+    assert_eq!(after.devices["-K1"].parts[0].number, "T.V");
+}
+
 /// Roadmap F13.4: a placed part brings its required accessories in the same undo step and names the optional ones;
 /// a shared list is made and edited by commands.
 #[test]
@@ -975,6 +1057,129 @@ fn devices_only_their_data_is_left_of_are_listed_until_deleted() {
     prj.devices.insert("-Q96".into(), DeviceData { description: "Fan".into(), ..Default::default() });
     prj.field.places.push(openecraft_core::model::field::Place { tag: "-Q96".into(), ..Default::default() });
     assert_eq!(tags(&mut s), before);
+}
+
+#[test]
+fn a_part_brings_its_schematic_and_3d_macros_and_snaps_by_its_mounting_points() {
+    use crate::builtin::step_testing::{setup, step};
+    use openecraft_core::macros::Macro;
+    use openecraft_core::ops::Clip;
+    use openecraft_core::panel::{ItemKind, PanelItem, PanelMacro};
+    let (p, mut prj) = setup();
+    let part = |number: &str, w: f32, h: f32, d: f32| parts::Part { number: number.into(), width: w, height: h, depth: d, ..Default::default() };
+    prj.parts.push(parts::Part { required_accessories: vec!["T.CAP".into()], ..part("T.DRIVE", 60.0, 120.0, 100.0) });
+    prj.parts.push(parts::Part { accessory: true, fits: vec!["T.DRIVE".into()], ..part("T.CAP", 40.0, 30.0, 10.0) });
+    prj.parts.push(part("T.CHOKE", 50.0, 80.0, 60.0));
+    // The maker's macros: two symbols of a device, and the drive with a cap on it and a choke beside it.
+    let symbol = |id, sym: &str, y| SymbolInst { id, sym: sym.into(), tag: "-K1".into(), pos: openecraft_core::geom::p(0.0, y), ..Default::default() };
+    let m = Macro { name: "Drive".into(), clip: Clip { symbols: vec![symbol(1, "coil", 0.0), symbol(2, "no", 40.0)], ..Default::default() }, ..Default::default() };
+    let item = |id, kind, part: &str, x, z, (w, h, d), on| PanelItem { id, kind, part: part.into(), x, z, w, h, d, mounted_on: on, ..Default::default() };
+    let items = vec![
+        item(1, ItemKind::Device, "T.DRIVE", 0.0, 0.0, (60.0, 120.0, 100.0), 0),
+        item(2, ItemKind::Accessory, "T.CAP", 10.0, 100.0, (40.0, 30.0, 10.0), 1),
+        item(3, ItemKind::Device, "T.CHOKE", 80.0, 0.0, (50.0, 80.0, 60.0), 0),
+    ];
+    prj.layout.macros.push(PanelMacro { name: "Drive 3D".into(), items, ..Default::default() });
+    prj.normalize();
+
+    // The commands of the part, each one undo step.
+    let prj = step(&p, &prj, "set_part_mounting", json!({ "part": "T.DRIVE", "points": "handle foot 30/120/0; receiver front 0/0/100 60 x 120" }), true, &[]);
+    let prj = step(&p, &prj, "set_part_macro", json!({ "part": "T.DRIVE", "macro": serde_json::to_string(&m).unwrap(), "panel_macro": "Drive 3D" }), true, &[]);
+
+    // Its schematic macro is drawn on a page, for a new device with the part and its accessory.
+    let page = prj.pages.iter().find(|p| p.is_editable()).unwrap().name.clone();
+    let count = |prj: &Project| prj.pages.iter().map(|p| p.symbols.len()).sum::<usize>();
+    let placed = step(&p, &prj, "place_part", json!({ "page": page, "part": "T.DRIVE", "x": 100, "y": 100 }), true, &[]);
+    assert_eq!(count(&placed), count(&prj) + 2);
+    let tag = placed.devices.iter().find(|(_, d)| d.parts.iter().any(|r| r.number == "T.DRIVE")).unwrap().0.clone();
+    assert_eq!(placed.pages.iter().flat_map(|p| &p.symbols).filter(|s| s.tag == tag).count(), 2);
+    assert_eq!(placed.devices[&tag].parts.iter().map(|r| r.number.as_str()).collect::<Vec<_>>(), ["T.DRIVE", "T.CAP"]);
+
+    // Its 3D macro comes with it into the enclosure: what the device has is billed once.
+    let mut s = with_project(placed);
+    let e = run(&mut s, "add_enclosure", json!({ "name": "+T1", "width": 600, "height": 800, "depth": 300 })).unwrap()["name"].as_str().unwrap().to_string();
+    let it = run(&mut s, "place_cabinet_device", json!({ "enclosure": e, "tag": tag, "x": 200, "y": 300 })).unwrap();
+    let (id, brought) = (it["id"].as_u64().unwrap(), it["macro_items"].as_array().unwrap().iter().map(|v| v.as_u64().unwrap()).collect::<Vec<_>>());
+    let find = |s: &Session, id: u64| s.project().unwrap().layout.enclosures.iter().find_map(|e| e.item(id)).unwrap().clone();
+    let (drive, cap, choke) = (find(&s, id), find(&s, brought[0]), find(&s, brought[1]));
+    assert_eq!((cap.part.as_str(), cap.x - drive.x, cap.z - drive.z, cap.mounted_on, cap.bom_excluded), ("T.CAP", 10.0, 100.0, id, true));
+    assert_eq!((choke.part.as_str(), choke.x - drive.x, choke.y - drive.y, choke.bom_excluded), ("T.CHOKE", 80.0, 0.0, false));
+    assert!(drive.group != 0 && drive.group == cap.group && drive.group == choke.group);
+
+    // Placing it again moves it and brings nothing twice.
+    let n = s.project().unwrap().layout.enclosures.iter().map(|e| e.items.len()).sum::<usize>();
+    let it = run(&mut s, "place_cabinet_device", json!({ "enclosure": e, "tag": tag, "x": 200, "y": 320 })).unwrap();
+    assert!(it.get("macro_items").is_none());
+    let (id, moved) = (it["id"].as_u64().unwrap(), find(&s, cap.id));
+    assert_eq!((moved.mounted_on, moved.y - cap.y, find(&s, id).group), (id, 20.0, cap.group));
+    assert_eq!(s.project().unwrap().layout.enclosures.iter().map(|e| e.items.len()).sum::<usize>(), n);
+
+    // It snaps by its own handle, and takes others on its placement area.
+    let plate = run(&mut s, "place_mounting_plate", json!({ "enclosure": e, "x": 50, "y": 400, "width": 200, "height": 200, "thickness": 3 })).unwrap()["id"].clone();
+    let it = run(&mut s, "mount_panel_item", json!({ "enclosure": e, "id": id, "support": plate, "handle": "point:foot", "receiver": "middle" })).unwrap();
+    assert_eq!((it["x"].as_f64(), it["y"].as_f64(), it["handle"].as_str()), (Some(120.0), Some(380.0), Some("point:foot")));
+    let points = run(&mut s, "list_mounting_points", json!({ "enclosure": e, "id": id })).unwrap();
+    assert!(points[0]["receivers"].as_array().unwrap().iter().any(|r| r["key"] == "area:front:top_left"), "{points}");
+    let on = run(&mut s, "mount_panel_item", json!({ "enclosure": e, "id": choke.id, "support": id, "handle": "top_left", "receiver": "area:front:top_left" })).unwrap();
+    assert_eq!((on["x"].as_f64(), on["y"].as_f64(), on["mounted_on"].as_u64()), (Some(120.0), Some(380.0), Some(id)));
+
+    // The project keeps them, and refuses what does not fit the part.
+    let prj = s.project().unwrap();
+    let again = Project::from_json(&prj.to_json()).unwrap();
+    assert_eq!(again.parts.iter().find(|p| p.number == "T.DRIVE"), prj.parts.iter().find(|p| p.number == "T.DRIVE"));
+    let before = prj.to_json();
+    for (name, bad) in [
+        ("set_part_mounting", json!({ "part": "T.DRIVE", "points": "handle foot" })),
+        ("set_part_mounting", json!({ "part": "T.NONE" })),
+        ("set_part_macro", json!({ "part": "T.CAP2", "panel_macro": "Drive 3D" })),
+        ("set_part_macro", json!({ "part": "T.DRIVE", "panel_macro": "None" })),
+        ("set_part_macro", json!({ "part": "T.DRIVE", "macro": "{}" })),
+    ] {
+        assert!(run(&mut s, name, bad.clone()).is_err(), "{name} {bad}");
+    }
+    assert_eq!(s.project().unwrap().to_json(), before);
+    assert!(run(&mut s, "set_part_macro", json!({ "part": "T.DRIVE" })).unwrap()["macro"].is_null());
+}
+
+#[test]
+fn a_variant_keeps_what_it_inherits_when_it_gets_mounting_points() {
+    let (_, mut prj) = crate::builtin::step_testing::setup();
+    let mut base = parts::Part { number: "T.B".into(), description: "Base".into(), native_macro: Some(json!({ "name": "M" }).into()), ..Default::default() };
+    assert!(base.mounting_data.set("Mounting points", "handle foot 1/2/3") && base.mounting_data.set("Power loss", "7"));
+    prj.parts.push(base);
+    prj.parts.push(parts::Part { number: "T.V".into(), variant_of: "T.B".into(), ..Default::default() });
+    prj.normalize();
+    let mut s = with_project(prj);
+    let own = |s: &Session| s.project().unwrap().parts.iter().find(|p| p.number == "T.V").unwrap().clone();
+    let before = own(&s);
+    // Only shown: the points of the base, and the variant still takes them from it.
+    assert_eq!(run(&mut s, "set_part_mounting", json!({ "part": "T.V" })).unwrap()["points"], "handle foot 1/2/3");
+    assert_eq!(own(&s), before);
+    let set = run(&mut s, "set_part_mounting", json!({ "part": "T.V", "points": "receiver top 1/1/1" })).unwrap();
+    assert_eq!((set["points"].as_str(), set["handles"].as_array().unwrap().len()), (Some("receiver top 1/1/1"), 0));
+    let v = own(&s);
+    assert_eq!((v.description.as_str(), v.native_macro.is_none(), v.mounting_data.get("Power loss").as_deref()), ("", true, Some("7")));
+    // Its own macro away, it has that of its base again.
+    assert_eq!(run(&mut s, "set_part_macro", json!({ "part": "T.V" })).unwrap()["macro"], "M");
+    assert_eq!(own(&s).description, "");
+}
+
+#[test]
+fn a_device_placed_on_another_face_leaves_what_was_on_it() {
+    let (_, mut prj) = crate::builtin::step_testing::setup();
+    prj.parts.push(parts::Part { number: "T.D".into(), width: 60.0, height: 90.0, depth: 50.0, ..Default::default() });
+    prj.parts.push(parts::Part { number: "T.C".into(), accessory: true, width: 10.0, height: 10.0, depth: 5.0, ..Default::default() });
+    prj.devices.entry("-T9".into()).or_default().parts.push(parts::PartRef { number: "T.D".into(), count: 1, ..Default::default() });
+    prj.normalize();
+    let mut s = with_project(prj);
+    let e = run(&mut s, "add_enclosure", json!({ "name": "+T1", "width": 600, "height": 800, "depth": 300 })).unwrap()["name"].clone();
+    let at = |face: &str| json!({ "enclosure": e, "tag": "-T9", "x": 100, "y": 100, "face": face });
+    let id = run(&mut s, "place_cabinet_device", at("plate")).unwrap()["id"].clone();
+    let cap = run(&mut s, "place_accessory", json!({ "enclosure": e, "part": "T.C", "face": "plate", "x": 110, "y": 110 })).unwrap()["id"].as_u64().unwrap();
+    run(&mut s, "mount_panel_item", json!({ "enclosure": e, "id": cap, "support": id, "handle": "middle", "receiver": "middle" })).unwrap();
+    run(&mut s, "place_cabinet_device", at("door")).unwrap();
+    let it = s.project().unwrap().layout.enclosures.iter().find_map(|e| e.item(cap)).unwrap().clone();
+    assert_eq!((it.mounted_on, it.pair.is_empty()), (0, true));
 }
 
 #[test]

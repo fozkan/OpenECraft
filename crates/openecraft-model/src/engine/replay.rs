@@ -248,6 +248,9 @@ pub struct Report {
     /// Ops of whole fields whose values a line does not hold (written by the fold at once): not replayed.
     pub lost: usize,
     pub conflicts: Vec<Conflict>,
+    /// The ids of new objects of a line that the project has for an object of another kind, or in another place: counted in
+    /// `already`, as an object moved since is in another place too.
+    pub other: Vec<u64>,
 }
 
 impl Report {
@@ -322,7 +325,13 @@ fn replay_with(p: &mut Project, line: &Line, report: &mut Report, theirs: bool) 
     let mut done = Vec::new();
     for op in &line.ops {
         let op = match op {
-            LineOp::Typed(op) => op,
+            LineOp::Typed(op) => {
+                if let TypedOp::Create { at, object } = op {
+                    let other = |(there, now): (Place, Object)| now.kind() != object.kind() || there.parent != at.parent;
+                    report.other.extend(find(p, object.id()).is_some_and(other).then(|| object.id()));
+                }
+                op
+            }
             LineOp::Fields(_) => {
                 report.lost += 1;
                 continue;

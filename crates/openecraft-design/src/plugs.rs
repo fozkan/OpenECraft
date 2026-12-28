@@ -1,13 +1,14 @@
 //! Plugs: pin order, the two sides of each pin (socket and pin side), unused pins
 //! of the plug parts, counterpart plugs (E-08-098) and placement problems (pins placed
-//! twice, more pins than the parts have, couplings that do not hold).
+//! twice, more pins than the parts have, couplings that do not hold); the definition of a plug
+//! (F08.15): its pins with the contacts on them, made and changed without a placed pin.
 
-use openecraft_i18n::tr_fmt;
+use openecraft_i18n::{tr, tr_fmt};
 use crate::model::*;
 use crate::netlist::{pin_designation, Netlist};
-use crate::parts::FnKind;
+use crate::parts::{self, FnKind, PartRef, PartsDb};
 use crate::symbols::{Func, PinKind};
-pub use crate::model::plugs::{counterpart, coupled, Pin, PlugData};
+pub use crate::model::plugs::{counterpart, coupled, definition, rename_defined, Pin, PlugData, PlugDef, PlugKind};
 
 fn pin_kind(prj: &Project, s: &SymbolInst) -> Option<PinKind> {
     match prj.symbol(&s.sym).map(|d| s.func(&d)) {
@@ -16,7 +17,7 @@ fn pin_kind(prj: &Project, s: &SymbolInst) -> Option<PinKind> {
     }
 }
 
-/// Tags of all plugs.
+/// Tags of all plugs: those with a placed pin and those with a definition.
 pub fn plug_tags(prj: &Project) -> Vec<String> {
     let mut v: Vec<String> = prj
         .pages
@@ -25,6 +26,7 @@ pub fn plug_tags(prj: &Project) -> Vec<String> {
         .flat_map(|p| p.symbols.iter())
         .filter(|s| pin_kind(prj, s).is_some() && !s.tag.is_empty())
         .map(|s| s.tag.clone())
+        .chain(prj.plugs.iter().filter(|(_, d)| d.definition.is_some()).map(|(t, _)| t.clone()))
         .collect();
     v.sort_by(|a, b| natural_cmp(a, b));
     v.dedup();
@@ -127,6 +129,9 @@ pub fn couple(prj: &mut Project, plug: &str, other: &str) -> Result<(), String> 
     if plug == other {
         return Err(tr_fmt!("Plug {} cannot be its own counterpart", plug));
     }
+    if same_side(prj, plug, other) {
+        return Err(tr_fmt!("Plugs {} and {} are of the same side and cannot be coupled", plug, other));
+    }
     if prj.device_id(plug).is_none() || prj.device_id(other).is_none() {
         prj.sync_device_ids();
     }
@@ -139,6 +144,15 @@ pub fn couple(prj: &mut Project, plug: &str, other: &str) -> Result<(), String> 
     prj.plugs.entry(plug.to_string()).or_default().mate = Some(b);
     prj.plugs.entry(other.to_string()).or_default().mate = Some(a);
     Ok(())
+}
+
+/// Whether the definitions of both plugs say pins alone, or both sockets alone: they do not mate.
+/// The defined pins count, without any the side given; a plug without a definition says nothing.
+fn same_side(prj: &Project, plug: &str, other: &str) -> bool {
+    match (definition(prj, plug), definition(prj, other)) {
+        (Some(a), Some(b)) => side_of(a) == side_of(b) && side_of(a) != PinKind::Pair,
+        _ => false,
+    }
 }
 
 /// Uncouples `plug` from its counterpart, on both rows; the tag of the counterpart it had
@@ -160,15 +174,20 @@ pub fn uncouple(prj: &mut Project, plug: &str) -> Option<String> {
 }
 
 /// Number of pins of the plug's parts (the part with the most `Plug pin` functions,
-/// as male and female housings each carry all pins); `None` without such parts.
+/// as male and female housings each carry all pins); `None` without such parts. A plug with defined
+/// pins has all those its housings name: inserts of a modular plug carry pins of their own.
 pub fn capacity(prj: &Project, plug: &str) -> Option<usize> {
     let data = prj.devices.get(plug)?;
-    data.parts
+    let most = data
+        .parts
         .iter()
+        .filter(|r| r.of_device())
         .filter_map(|r| crate::parts::find_part(prj, None, &r.number))
         .map(|p| p.functions.iter().filter(|f| f.kind == FnKind::PlugPin).count())
         .filter(|n| *n > 0)
-        .max()
+        .max()?;
+    let named = definition(prj, plug).filter(|d| !d.pins.is_empty()).map_or(0, |d| part_pins(prj, plug, d.side).len());
+    Some(most.max(named))
 }
 
 /// One pin designation of a plug with what is connected on both sides.
@@ -177,6 +196,8 @@ pub struct Row {
     pub label: String,
     /// Placed symbols of this pin; empty for unused pins of the plug parts.
     pub pins: Vec<Pin>,
+    /// What no symbol shows yet of a pin of the definition.
+    pub open: Option<PinKind>,
     /// Connection points wired to the socket side (female) and to the pin side (male).
     pub socket: String,
     pub pin: String,
@@ -198,8 +219,8 @@ fn targets(prj: &Project, open: &Netlist, ends: &[(u64, usize)], own: &[(usize, 
     v.join(", ")
 }
 
-/// Plug diagram rows: one per pin designation in plug order, then the unused pins of
-/// the plug parts. `nl`: potentials, `open`: plug sides apart.
+/// Plug diagram rows: one per pin designation in plug order, those of the definition no symbol
+/// shows among them; for a plug without defined pins then the unused pins of the plug parts. `nl`: potentials, `open`: plug sides apart.
 pub fn rows(prj: &Project, plug: &str, nl: &Netlist, open: &Netlist) -> Vec<Row> {
     let mates = mate(&coupled(prj), plug).map(|o| pins(prj, o)).unwrap_or_default();
     rows_of(prj, plug, &pins(prj, plug), &mates, nl, open)
@@ -236,7 +257,8 @@ fn mate<'a>(coupled: &'a [(String, String)], plug: &str) -> Option<&'a str> {
 fn rows_of(prj: &Project, plug: &str, all: &[Pin], mates: &[Pin], nl: &Netlist, open: &Netlist) -> Vec<Row> {
     let own: Vec<(usize, usize)> = all.iter().chain(mates).map(|p| (p.page, p.sym)).collect();
     let mut out = Vec::new();
-    for label in labels(all) {
+    let open_pins = open_of(prj, plug, all);
+    for label in labels_with(prj, all, &open_pins) {
         let pins: Vec<Pin> = all.iter().filter(|p| p.label == label).cloned().collect();
         let (mut socket, mut pin) = (Vec::new(), Vec::new());
         for p in pins.iter().chain(mates.iter().filter(|p| p.label == label)) {
@@ -249,24 +271,30 @@ fn rows_of(prj: &Project, plug: &str, all: &[Pin], mates: &[Pin], nl: &Netlist, 
                 PinKind::Male => pin.push((p.id, 0)),
             }
         }
-        let first = &prj.pages[pins[0].page].symbols[pins[0].sym];
+        let first = pins.first().map(|p| &prj.pages[p.page].symbols[p.sym]);
+        let open_kind = open_pins.iter().find(|(l, _)| *l == label).map(|(_, k)| *k);
         let mut locations: Vec<String> = pins.iter().map(|p| crate::frame::reference(prj, p.page, prj.pages[p.page].symbols[p.sym].pos)).collect();
         locations.dedup();
         out.push(Row {
             socket: targets(prj, open, &socket, &own),
             pin: targets(prj, open, &pin, &own),
-            potential: nl.pin_net.get(&(first.id, 0)).map(|&n| crate::potentials::name_at(prj, nl, n)).unwrap_or_default(),
+            potential: first.and_then(|s| nl.pin_net.get(&(s.id, 0))).map(|&n| crate::potentials::name_at(prj, nl, n)).unwrap_or_default(),
             location: locations.join(", "),
-            function_text: crate::text::function_text(prj, pins[0].page, first).replace('\n', " "),
+            function_text: match first {
+                Some(s) => crate::text::function_text(prj, pins[0].page, s).replace('\n', " "),
+                None => tr("Not placed").to_string(),
+            },
             label,
             pins,
+            open: open_kind,
         });
     }
-    if let Some(n) = capacity(prj, plug) {
+    // A definition with pins says itself which ones the plug has.
+    if let Some(n) = capacity(prj, plug).filter(|_| definition(prj, plug).is_none_or(|d| d.pins.is_empty())) {
         for i in 1..=n {
             let label = i.to_string();
             if !out.iter().any(|r| r.label == label) {
-                out.push(Row { label, pins: Vec::new(), socket: String::new(), pin: String::new(), potential: String::new(), location: String::new(), function_text: "spare".into() });
+                out.push(Row { label, pins: Vec::new(), open: None, socket: String::new(), pin: String::new(), potential: String::new(), location: String::new(), function_text: "spare".into() });
             }
         }
     }
@@ -292,10 +320,14 @@ pub fn problems(prj: &Project) -> Vec<(String, Option<(usize, u64)>)> {
                 v.push((tr_fmt!("{}: pin {} placed {} times", plug, p.label, males.max(females)), target));
             }
         }
-        if let Some(n) = capacity(prj, &plug).filter(|n| labels.len() > *n) {
+        let defined = definition(prj, &plug).map_or(0, |d| d.pins.keys().filter(|l| !labels.contains(&l.as_str())).count());
+        if let Some(n) = capacity(prj, &plug).filter(|n| labels.len() + defined > *n) {
             let target = all.first().map(|x| (x.page, x.id));
-            v.push((tr_fmt!("{}: {} pins used, the plug parts have {}", plug, labels.len(), n), target));
+            v.push(if defined > 0 { (tr_fmt!("{}: {} pins defined, the plug parts have {}", plug, labels.len() + defined, n), target) } else { (tr_fmt!("{}: {} pins used, the plug parts have {}", plug, labels.len(), n), target) });
         }
+    }
+    for (plug, other) in coupled(prj).iter().filter(|(a, b)| same_side(prj, a, b)) {
+        v.push((tr_fmt!("Plugs {} and {} are of the same side and cannot be coupled", plug, other), pins(prj, plug).first().map(|x| (x.page, x.id))));
     }
     let tags = plug_tags(prj);
     // The row of a deleted plug is left out: its counterpart reports it.
@@ -312,3 +344,258 @@ pub fn problems(prj: &Project) -> Vec<(String, Option<(usize, u64)>)> {
     }
     v
 }
+
+/// Side `a` and side `b` together.
+fn joined(a: PinKind, b: PinKind) -> PinKind {
+    if a == b { a } else { PinKind::Pair }
+}
+
+/// What the symbols `placed` leave of a pin of the kind `kind`; `None` when they show all of it.
+fn remaining(kind: PinKind, placed: impl Iterator<Item = PinKind>) -> Option<PinKind> {
+    let (mut male, mut female) = (kind != PinKind::Female, kind != PinKind::Male);
+    for k in placed {
+        male &= k == PinKind::Female;
+        female &= k == PinKind::Male;
+    }
+    match (male, female) {
+        (true, true) => Some(PinKind::Pair),
+        (true, false) => Some(PinKind::Male),
+        (false, true) => Some(PinKind::Female),
+        (false, false) => None,
+    }
+}
+
+/// The pins of the definition of `plug` that the symbols `placed` do not show, by designation.
+fn open_of(prj: &Project, plug: &str, placed: &[Pin]) -> Vec<(String, PinKind)> {
+    let Some(def) = definition(prj, plug) else { return Vec::new() };
+    let mut v: Vec<(String, PinKind)> =
+        def.pins.iter().filter_map(|(l, k)| remaining(*k, placed.iter().filter(|p| p.label == *l).map(|p| p.kind)).map(|k| (l.clone(), k))).collect();
+    v.sort_by(|a, b| natural_cmp(&a.0, &b.0));
+    v
+}
+
+/// The designations of the pins `placed` and `open` in plug order (each once): one no symbol shows
+/// goes by its designation among the placed ones, as a pin without a key does ([`pins`]).
+fn labels_with(prj: &Project, placed: &[Pin], open: &[(String, PinKind)]) -> Vec<String> {
+    if open.is_empty() {
+        return labels(placed);
+    }
+    let mut v: Vec<(&str, &str)> = placed.iter().map(|p| (prj.pages[p.page].symbols[p.sym].sort_key.as_str(), p.label.as_str())).collect();
+    v.extend(open.iter().map(|(l, _)| ("", l.as_str())));
+    terminal_order::sort(&mut v, |x| x.0, |x| x.1, |a, b| natural_cmp(a.1, b.1));
+    let mut out: Vec<String> = Vec::new();
+    for (_, label) in v {
+        if !out.iter().any(|l| l == label) {
+            out.push(label.to_string());
+        }
+    }
+    out
+}
+
+/// The pins of the definition of `plug` no symbol shows yet: designation and what is missing.
+pub fn open_pins(prj: &Project, plug: &str) -> Vec<(String, PinKind)> {
+    if definition(prj, plug).is_none_or(|d| d.pins.is_empty()) { Vec::new() } else { open_of(prj, plug, &pins(prj, plug)) }
+}
+
+/// The symbol a pin of this kind is placed with.
+pub fn pin_symbol(kind: PinKind) -> &'static str {
+    match kind {
+        PinKind::Pair => "plug_pair",
+        PinKind::Male => "plug_m",
+        PinKind::Female => "plug_f",
+    }
+}
+
+/// What [`define`] sets; `None` leaves it.
+#[derive(Clone, Debug, Default)]
+pub struct Definition {
+    pub kind: Option<PlugKind>,
+    pub side: Option<PinKind>,
+    pub text: Option<String>,
+}
+
+/// Defines `plug`, or changes its definition. A new one takes over the pins placed so far, and the
+/// side they are of when none is given; no pin has to be placed. The pins of the side the
+/// definition had get the new one with it. Refused for the tag of something else.
+pub fn define(prj: &mut Project, plug: &str, set: Definition) -> Result<(), String> {
+    let plug = plug.trim();
+    if definition(prj, plug).is_none() {
+        let placed = pins(prj, plug);
+        if placed.is_empty() {
+            crate::ops::check_tag(plug)?;
+            let other = prj.all_tags().iter().any(|t| t == plug) || prj.strips.contains_key(plug) || prj.plc_cards.contains_key(plug);
+            if other || prj.cable(plug).is_some() || prj.harnesses.iter().any(|h| h.tag == plug) {
+                return Err(tr_fmt!("Device {} already exists", plug));
+            }
+        }
+        let mut def = PlugDef::default();
+        for p in placed.iter().filter(|p| !p.label.is_empty()) {
+            def.pins.entry(p.label.clone()).and_modify(|k| *k = joined(*k, p.kind)).or_insert(p.kind);
+        }
+        def.side = side_of(&def);
+        prj.plugs.entry(plug.to_string()).or_default().definition = Some(def);
+        prj.sync_device_ids();
+    }
+    let Some(def) = prj.plugs.get_mut(plug).and_then(|d| d.definition.as_mut()) else { return Ok(()) };
+    if let Some(kind) = set.kind {
+        def.kind = kind;
+    }
+    if let Some(side) = set.side {
+        let old = std::mem::replace(&mut def.side, side);
+        def.pins.values_mut().filter(|k| **k == old).for_each(|k| *k = side);
+    }
+    if let Some(text) = set.text {
+        def.text = text;
+    }
+    Ok(())
+}
+
+/// The side all pins of a definition are of, both when they differ; without pins the one it says.
+fn side_of(def: &PlugDef) -> PinKind {
+    def.pins.values().copied().reduce(joined).unwrap_or(def.side)
+}
+
+fn defined<'a>(prj: &'a mut Project, plug: &str) -> Result<&'a mut PlugDef, String> {
+    prj.plugs.get_mut(plug).and_then(|d| d.definition.as_mut()).ok_or_else(|| tr_fmt!("Plug {} has no definition", plug))
+}
+
+/// Adds the pins `labels` to the definition of `plug`, of the kind `kind` (`None`: its side).
+pub fn add_pins(prj: &mut Project, plug: &str, labels: &[String], kind: Option<PinKind>) -> Result<(), String> {
+    let def = defined(prj, plug)?;
+    if let Some(l) = labels.iter().find(|l| def.pins.contains_key(*l)) {
+        return Err(tr_fmt!("Plug {} already has a pin {}", plug, l));
+    }
+    let kind = kind.unwrap_or(def.side);
+    def.pins.extend(labels.iter().map(|l| (l.clone(), kind)));
+    Ok(())
+}
+
+/// The pins the function definitions of the housings of `plug` name, each of the side its housing is
+/// of (`Gender` of the technical data), else `side`; one the function definition does not name has
+/// its place in the part as its number.
+fn part_pins(prj: &Project, plug: &str, side: PinKind) -> Vec<(String, PinKind)> {
+    let mut found: Vec<(String, PinKind)> = Vec::new();
+    for r in prj.devices.get(plug).into_iter().flat_map(|d| &d.parts).filter(|r| r.of_device()) {
+        let Some(part) = parts::find_part(prj, None, &r.number) else { continue };
+        let kind = match part.tech_value("Gender") {
+            Some("male") => PinKind::Male,
+            Some("female") => PinKind::Female,
+            _ => side,
+        };
+        for (i, f) in part.functions.iter().filter(|f| f.kind == FnKind::PlugPin).enumerate() {
+            let label = if f.pins.trim().is_empty() { (i + 1).to_string() } else { f.pins.trim().to_string() };
+            match found.iter_mut().find(|(l, _)| *l == label) {
+                Some((_, k)) => *k = joined(*k, kind),
+                None => found.push((label, kind)),
+            }
+        }
+    }
+    found
+}
+
+/// Adds the pins the housings name ([`part_pins`]) that the definition of `plug` lacks. Gives how
+/// many were added; the side of a definition that had no pins follows them.
+pub fn add_part_pins(prj: &mut Project, plug: &str) -> Result<usize, String> {
+    let side = defined(prj, plug)?.side;
+    let found = part_pins(prj, plug, side);
+    let def = defined(prj, plug)?;
+    let (first, before) = (def.pins.is_empty(), def.pins.len());
+    for (label, kind) in found {
+        def.pins.entry(label).or_insert(kind);
+    }
+    if first && !def.pins.is_empty() {
+        def.side = side_of(def);
+    }
+    Ok(def.pins.len() - before)
+}
+
+/// The pins `labels` of the definition of `plug`, or why one is none.
+fn check_defined(prj: &Project, plug: &str, labels: &[String]) -> Result<(), String> {
+    let def = definition(prj, plug).ok_or_else(|| tr_fmt!("Plug {} has no definition", plug))?;
+    match labels.iter().find(|l| !def.pins.contains_key(*l)) {
+        Some(l) => Err(tr_fmt!("Plug {} has no defined pin {}", plug, l)),
+        None => Ok(()),
+    }
+}
+
+/// Takes the pins `labels` out of the definition of `plug`, with the contacts on them; their
+/// symbols stay.
+pub fn remove_pins(prj: &mut Project, plug: &str, labels: &[String]) -> Result<(), String> {
+    check_defined(prj, plug, labels)?;
+    drop_contacts(prj, plug, labels);
+    defined(prj, plug)?.pins.retain(|l, _| !labels.contains(l));
+    Ok(())
+}
+
+/// Takes the contacts off the pins `labels`; a contact on no pin any more goes. A row emptied must
+/// not stay: one without pins is a part of the whole plug.
+fn drop_contacts(prj: &mut Project, plug: &str, labels: &[String]) {
+    if !prj.devices.get(plug).is_some_and(|d| d.parts.iter().any(|r| r.pins.iter().any(|p| labels.contains(p)))) {
+        return;
+    }
+    let Some(data) = prj.devices.get_mut(plug) else { return };
+    data.parts.retain_mut(|r| {
+        let contact = !r.of_device();
+        r.pins.retain(|p| !labels.contains(p));
+        !contact || !r.pins.is_empty()
+    });
+}
+
+/// Gives the pin `old` of the definition of `plug` the designation `new`, on its symbols and its
+/// contacts too.
+pub fn rename_pin(prj: &mut Project, plug: &str, old: &str, new: &str) -> Result<(), String> {
+    check_defined(prj, plug, &[old.to_string()])?;
+    let new = new.trim();
+    if new == old {
+        return Ok(());
+    }
+    if new.is_empty() {
+        return Err(tr("A pin needs a designation").to_string());
+    }
+    let placed = pins(prj, plug);
+    if definition(prj, plug).is_some_and(|d| d.pins.contains_key(new)) || placed.iter().any(|p| p.label == new) {
+        return Err(tr_fmt!("Plug {} already has a pin {}", plug, new));
+    }
+    let own: Vec<&Pin> = placed.iter().filter(|p| p.label == old).collect();
+    crate::placement_ops::released(prj, own.iter().map(|p| p.page).collect::<Vec<_>>())?;
+    for p in own {
+        prj.pages[p.page].symbols[p.sym].label = new.to_string();
+    }
+    rename_defined(prj, plug, old, new);
+    Ok(())
+}
+
+/// Puts the parts `contacts` on each of the pins `labels` of the definition of `plug`, in the place
+/// of those there; none takes them off. They are parts of the device with the pins they are on.
+pub fn set_contacts(prj: &mut Project, db: &PartsDb, plug: &str, labels: &[String], contacts: &[String]) -> Result<(), String> {
+    check_defined(prj, plug, labels)?;
+    if let Some(n) = contacts.iter().find(|n| parts::find_part(prj, Some(db), n).is_none()) {
+        return Err(tr_fmt!("Unknown part: {}", n));
+    }
+    drop_contacts(prj, plug, labels);
+    for number in contacts {
+        parts::ensure_in_project(prj, db, number);
+        let rows = &mut prj.devices.entry(plug.to_string()).or_default().parts;
+        let at = rows.iter().position(|r| r.number == *number && !r.of_device()).unwrap_or_else(|| {
+            rows.push(PartRef { number: number.clone(), role: parts::PartRole::Further, ..Default::default() });
+            rows.len() - 1
+        });
+        let pins = &mut rows[at].pins;
+        for l in labels {
+            if !pins.contains(l) {
+                pins.push(l.clone());
+            }
+        }
+        pins.sort_by(|a, b| natural_cmp(a, b));
+    }
+    prj.settle_part_refs();
+    Ok(())
+}
+
+/// The contacts on pin `label` of `plug`.
+pub fn contacts<'a>(prj: &'a Project, plug: &str, label: &str) -> Vec<&'a str> {
+    prj.devices.get(plug).into_iter().flat_map(|d| &d.parts).filter(|r| r.pins.iter().any(|p| p == label)).map(|r| r.number.as_str()).collect()
+}
+
+#[cfg(test)]
+mod tests;

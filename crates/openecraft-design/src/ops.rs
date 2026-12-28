@@ -113,14 +113,20 @@ fn next_terminal(prj: &Project, strip: &str) -> String {
     (max + 1).to_string()
 }
 
-/// Next free pin number of a plug for pins of this kind (a pair counts as both).
+/// Next free pin number of a plug for pins of this kind (a pair counts as both): the first pin of
+/// its definition no symbol shows, else the number after the highest one.
 fn next_plug_pin(prj: &Project, plug: &str, kind: PinKind) -> String {
+    if let Some((label, _)) = crate::plugs::open_pins(prj, plug).into_iter().find(|(_, k)| *k == kind || *k == PinKind::Pair) {
+        return label;
+    }
+    let defined = crate::model::plugs::definition(prj, plug).into_iter().flat_map(|d| d.pins.keys()).filter_map(|l| l.parse::<u32>().ok()).max();
     let max = symbols_with_tag(prj, plug)
         .filter(|s| match prj.symbol(&s.sym).map(|d| s.func(&d)) {
             Some(Func::Plug(k)) => k == kind || k == PinKind::Pair || kind == PinKind::Pair,
             _ => false,
         })
         .filter_map(|s| s.label.parse::<u32>().ok())
+        .chain(defined)
         .max()
         .unwrap_or(0);
     (max + 1).to_string()
@@ -1379,7 +1385,7 @@ fn paste_cables(prj:&mut Project,clip:&Clip,source:&crate::structure::Dt,target:
 }
 
 /// Whether an item of a page refers to cable `tag`, switched off or not.
-fn cable_in_use(prj:&Project,tag:&str)->bool {
+pub(crate) fn cable_in_use(prj:&Project,tag:&str)->bool {
     prj.whole_project().pages.iter().any(|pg| pg.wires.iter().any(|w|w.cable==tag) || pg.conn_defs.iter().any(|x|x.cable==tag)
         || pg.cable_defs.iter().any(|x|x.cable==tag) || pg.symbols.iter().any(|s|s.tag==tag || s.values.get("function.cable").is_some_and(|c|c==tag)))
 }
@@ -1463,6 +1469,29 @@ struct Relabeled {
     tags: HashMap<String, String>,
 }
 
+/// The defined plugs of the target the clip was cut from, or that wait for its pins: the pins join
+/// them instead of making a plug of their own. Each pin of the clip has to be missing there: an open
+/// pin of the definition or, where the clip holds the same definition, one no symbol shows.
+fn joined_plugs(prj: &Project, clip: &Clip, source: &crate::structure::Dt, target: &crate::structure::Dt) -> BTreeSet<String> {
+    if clip.plugs.is_empty() && !prj.plugs.values().any(|d| d.definition.is_some()) {
+        return BTreeSet::new();
+    }
+    let mut pins: BTreeMap<String, Vec<(&str, PinKind)>> = BTreeMap::new();
+    for s in &clip.symbols {
+        if let Some(Func::Plug(kind)) = clip.symbol(prj, &s.sym).map(|d| s.func(&d)) {
+            pins.entry(target.complete(&source.relative(&s.tag))).or_default().push((s.label.as_str(), kind));
+        }
+    }
+    let fits = |tag: &str, pins: &[(&str, PinKind)]| {
+        let Some(definition) = crate::plugs::definition(prj, tag) else { return false };
+        let same = clip.plugs.iter().any(|(t, d)| d.definition.as_ref() == Some(definition) && target.complete(&source.relative(t)) == tag);
+        let (open, placed) = (crate::plugs::open_pins(prj, tag), crate::plugs::pins(prj, tag));
+        let shown = |label: &str, kind: PinKind| placed.iter().any(|p| p.label == label && (p.kind == kind || p.kind == PinKind::Pair || kind == PinKind::Pair));
+        pins.iter().all(|(label, kind)| open.iter().any(|(l, k)| l == label && (k == kind || *k == PinKind::Pair)) || (same && !shown(label, *kind)))
+    };
+    pins.into_iter().filter(|(tag, pins)| fits(tag, pins)).map(|(tag, _)| tag).collect()
+}
+
 /// Next free tag with the letters of `tag` (`-X10` → `-X11`), reserved for the paste.
 fn new_tag(prj: &mut Project, tag: &str, letter: &str, reserved: &mut BTreeSet<String>) -> String {
     let dt = crate::structure::Dt::parse(tag);
@@ -1509,6 +1538,12 @@ fn paste_strip_plug_and_plc_data(prj: &mut Project, clip: &Clip, pasted: &Relabe
     // The pasted terminals and pins come after those there, in the order of the clip.
     for tag in pasted.tags.keys() {
         crate::model::terminal_order::order_pasted(prj, &to(tag), new_ids);
+    }
+    for (tag, data) in clip.plugs.iter().filter(|(_, d)| d.definition.is_some()) {
+        let to = to(tag);
+        if !existing.contains(&to) && crate::model::plugs::definition(prj, &to).is_none() {
+            prj.plugs.entry(to).or_default().definition.clone_from(&data.definition);
+        }
     }
     for (tag, card) in &clip.plc_cards {
         let to = to(tag);
@@ -1626,9 +1661,11 @@ pub fn paste_mapped(prj: &mut Project, page_i: usize, clip: &Clip, at: P) -> Pas
         new_ids.push((old, x.id));
         prj.pages[page_i].regions.push(x);
     }
+    let joins = joined_plugs(prj, clip, &source, &target);
     let mut symbols_out = Vec::new();
     let mut terminal_numbers = PastedTerminals::default();
-    let placed: BTreeSet<String> = prj.all_tags().into_iter().collect();
+    // A plug is there with a placed pin or with a definition.
+    let placed: BTreeSet<String> = prj.all_tags().into_iter().chain(prj.plugs.iter().filter(|(_, d)| d.definition.is_some()).map(|(t, _)| t.clone())).collect();
     // Tags and designations the clip's terminals, pins and PLC points got.
     let mut pasted = Relabeled::default();
     for s in &clip.symbols {
@@ -1667,12 +1704,13 @@ pub fn paste_mapped(prj: &mut Project, page_i: usize, clip: &Clip, at: P) -> Pas
                 }
                 Func::Plug(kind) => {
                     // A plug is one device: a plug the target has already gets a new tag.
-                    if placed.contains(&s.tag) && !continuing.contains(&s.tag) && !rename.contains_key(&s.tag) {
+                    if placed.contains(&s.tag) && !joins.contains(&s.tag) && !continuing.contains(&s.tag) && !rename.contains_key(&s.tag) {
                         let n = new_tag(prj, &s.tag, def.letter, &mut reserved);
                         rename.insert(s.tag.clone(), n.clone());
                         s.set_tag(n);
                     }
-                    if s.label.chars().all(|c| c.is_ascii_digit()) {
+                    // The pins of a definition keep their designations: it comes with them, or they fill it.
+                    if clip.plugs.get(&clip_tag).is_none_or(|d| d.definition.is_none()) && !joins.contains(&s.tag) && s.label.chars().all(|c| c.is_ascii_digit()) {
                         s.label = next_plug_pin(prj, &s.tag, kind);
                     }
                 }

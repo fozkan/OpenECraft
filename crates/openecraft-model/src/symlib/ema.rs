@@ -42,6 +42,19 @@ pub struct Variant {
     /// structure boxes as native objects ([`crate::macros::eplan_window`] places them).
     #[serde(default, skip_serializing_if = "Connections::is_empty")]
     pub connections: Connections,
+    /// The device tag of a variant read as one symbol; known only where the file is read.
+    #[serde(skip)]
+    pub sole_device: String,
+    /// The drawn texts the placeholder objects assign, also in the symbols; known only where the file is read.
+    #[serde(skip)]
+    pub bound_texts: Vec<BoundText>,
+}
+
+/// A drawn text a placeholder object assigns ([`placeholder::Binding::place`]), in the coordinates of the variant.
+#[derive(Debug)]
+pub struct BoundText {
+    pub place: placeholder::Place,
+    pub prim: Prim,
 }
 
 /// The kind of the connection marker that stops automatic connections.
@@ -255,6 +268,8 @@ struct Reader<'a> {
     interruption_directions: Vec<Vec<crate::model::TeeDir>>,
     /// The plug designations drawn (field 20406): text index, plug, connection point.
     plug_texts: Vec<(usize, String, String)>,
+    /// What the placeholder objects of a window macro assign.
+    bound: BTreeSet<placeholder::Place>,
 }
 
 impl Reader<'_> {
@@ -780,6 +795,7 @@ impl Reader<'_> {
                         return Ok(());
                     }
                     let g = self.styled(el, g);
+                    self.bound_text(placeholder::text_of(el), &g);
                     self.result.symbol.prims.push(g);
                 } else {
                     self.result.warnings.insert(el.name.clone());
@@ -799,6 +815,13 @@ impl Reader<'_> {
             }
         }
         Ok(())
+    }
+
+    /// Keeps the text `drawn` when a placeholder object assigns what it shows.
+    fn bound_text(&mut self, place: placeholder::Place, drawn: &Prim) {
+        if matches!(drawn, Prim::Text { .. }) && self.bound.contains(&place) {
+            self.result.bound_texts.push(BoundText { place, prim: drawn.clone() });
+        }
     }
 
     fn property(&mut self, owner: &Element, field: &Element, f: Frame, pins: std::ops::Range<usize>) {
@@ -844,10 +867,15 @@ impl Reader<'_> {
             (None, "20029", _) => nth(owner.attribute("A186"), sub),
             _ => None,
         };
-        if let (Some(pos), Some(value)) = (pos, stored.or(source)) {
+        // The automatic function text (20031) shows the one that is assigned (20011).
+        let shown = if id == "20031" { "20011" } else { id };
+        let place = (owner.attribute("A1").unwrap_or("").to_string(), shown.to_string(), sub.to_string());
+        // The saved value set can leave it blank where another one does not. A tag has a field of its own.
+        let blank = (id != "20010" && self.bound.contains(&place)).then_some("");
+        if let (Some(pos), Some(value)) = (pos, stored.or(source).or(blank)) {
             let text = display_text(value);
             let text = if stored.is_none() && matches!(id, "20038" | "20039") { text.split(';').collect::<Vec<_>>().join("\n") } else { text };
-            if !text.trim().is_empty() {
+            if !text.trim().is_empty() || blank.is_some() {
                 // Turned as its style says (the vertical function texts of Siemens' terminals).
                 let style = field.child("S54x505");
                 let turn = style.and_then(|s| s.attribute("A962")).and_then(number).unwrap_or_default();
@@ -856,7 +884,12 @@ impl Reader<'_> {
                 let pos = f.at(pos) + p(-axis.y, axis.x) * (below * size / axis.len().max(f32::EPSILON));
                 let degrees = (-axis.y).atan2(axis.x).to_degrees();
                 let angle = (degrees.abs() > 0.01).then_some(degrees);
+                let blank = text.trim().is_empty();
                 let g = self.styled(field, Prim::Text { pos, text, size, anchor, angle, color: None, width_factor: 1.0 });
+                self.bound_text(place, &g);
+                if blank {
+                    return;
+                }
                 if id == "20406" {
                     self.plug_texts.push((self.result.symbol.prims.len(), plug(owner).into(), terminal_name(owner)));
                 }
@@ -986,6 +1019,10 @@ pub fn decode_variant(v: &Element, source: &Source, which: Which) -> Result<Vari
     });
     let mut files = Vec::new();
     v.descendants("ExternalFile", &mut files);
+    let mut controls = Vec::new();
+    if !source.per_function {
+        v.descendants("O106", &mut controls);
+    }
     let mut r = Reader {
         definitions: defs.into_iter().filter_map(|e| Some((e.attribute("A1")?, e))).collect(),
         files: files.into_iter().filter_map(|e| Some((e.attribute("Path")?, e))).collect(),
@@ -1007,11 +1044,14 @@ pub fn decode_variant(v: &Element, source: &Source, which: Which) -> Result<Vari
             placeholders: Vec::new(),
             cable_lines: Vec::new(),
             connections: Connections::default(),
+            sole_device: String::new(),
+            bound_texts: Vec::new(),
         },
         budget: 250_000,
         logic: Default::default(),
         interruption_directions: Vec::new(),
         plug_texts: Vec::new(),
+        bound: controls.into_iter().flat_map(|el| placeholder::read(el).bindings).map(|b| b.place()).collect(),
     };
     let mut channel_pins = Vec::new();
     if function_type == 1 && !r.split_devices {
@@ -1028,6 +1068,9 @@ pub fn decode_variant(v: &Element, source: &Source, which: Which) -> Result<Vari
         r.walk(v, Frame { origin: p(-origin.x, origin.y), x: p(1., 0.), y: p(0., -1.) }, 0)?;
         once_per_plug(&mut r.result.symbol, std::mem::take(&mut r.plug_texts));
         connections::orient(&mut r.result, &r.interruption_directions);
+        if !source.per_function {
+            placeholder::link(&mut r.result, &functions, r.split_devices);
+        }
     } else {
         r.result.warnings.insert(format!("representation {function_type}"));
     }

@@ -199,7 +199,8 @@ fn turn(frames: &[Frame], d: V3) -> V3 {
 
 fn size2(s: &str) -> Option<[f32; 2]> {
     let (w, h) = s.split_once('/')?;
-    Some([w.trim().parse().ok()?, h.trim().parse().ok()?])
+    let size: [f32; 2] = [w.trim().parse().ok()?, h.trim().parse().ok()?];
+    size.iter().all(|v| v.is_finite()).then_some(size)
 }
 
 fn property<'a>(el: &'a Element, name: &str) -> Option<&'a str> {

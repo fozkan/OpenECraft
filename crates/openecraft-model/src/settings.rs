@@ -37,6 +37,10 @@ pub const SEARCH_DIRECTION: &str = "project.search_direction";
 /// Selecting a part for a device does not add its required accessories (roadmap 2.22).
 pub const SKIP_REQUIRED_ACCESSORIES: &str = "project.skip_required_accessories";
 
+/// The currency the prices of the parts are put out in (roadmap 4.4, [`crate::parts::shown`]);
+/// none: each part in its own.
+pub const PART_CURRENCY: &str = "project.part_currency";
+
 /// The report blocks that are out of date are generated again at the end of a batch of commands, in its undo step
 /// (roadmap 2.33, AG-15).
 pub const REGENERATE_REPORT_BLOCKS: &str = "project.regenerate_report_blocks";

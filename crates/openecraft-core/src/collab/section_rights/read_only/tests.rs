@@ -597,6 +597,115 @@ fn an_update_of_macro_boxes_leaves_out_the_kept_ones() {
     }
 }
 
+/// The project with a macro with a parameter around each symbol of the pages 1 and 9, which it keeps, and those macros.
+fn with_parameters() -> (Project, crate::macros::MacroLibrary) {
+    use crate::macros::{from_selection, MacroKind, MacroLibrary};
+    let (mut prj, mut lib) = (wired(), MacroLibrary::default());
+    for page in [0, 2] {
+        for id in prj.pages[page].symbols.iter().map(|s| s.id).collect::<Vec<_>>() {
+            let mut m = from_selection(&prj.pages[page], &[id].into(), &format!("Box {id}"));
+            m.kind = MacroKind::Window;
+            m.parameters = serde_json::from_value(serde_json::json!([{ "name": "size", "default": "1" }])).unwrap();
+            crate::macro_boxes::record(&mut prj, page, &m, &Default::default(), &[id].into());
+            lib.upsert(m);
+        }
+    }
+    prj.sync_device_ids();
+    (prj, lib)
+}
+
+/// A branch may not change the macros the project keeps, which are data of the whole project.
+#[test]
+fn a_branch_leaves_the_macros_the_project_keeps() {
+    use crate::macro_boxes;
+    let (prj, mut lib) = with_parameters();
+    let update = |prj: &Project, lib: &crate::macros::MacroLibrary| {
+        let (kept, told) = kept_boxes(prj, lib, None, &[&held::read_only(prj)]);
+        let mut next = prj.clone();
+        let done = macro_boxes::update_except(&mut next, lib, None, &kept);
+        next.sync_device_ids();
+        assert_eq!(held::refused(prj, &next, "edit"), None);
+        (done.held, done.updated, told.map(|t| t.0), next.component_classes != prj.component_classes)
+    };
+    // A description changes no box.
+    lib.macros[0].description = "Newer".into();
+    assert_eq!(update(&prj, &lib), (0, 0, None, true));
+    assert_eq!(update(&on_branch(prj.clone()), &lib), (0, 0, None, false));
+    lib.macros[0].clip.symbols[0].rot = 1;
+    assert_eq!(update(&prj, &lib), (0, 1, None, true));
+    assert_eq!(update(&on_branch(prj), &lib), (1, 0, Some(1), false));
+}
+
+/// The macros of [`with_parameters`] change in place, so less is kept than when a box is drawn anew: again exactly what the
+/// guard refuses.
+#[test]
+fn an_update_in_place_leaves_out_the_kept_boxes() {
+    use crate::macro_boxes;
+    use crate::macro_class::MacroClassExt;
+    use crate::macros::Macro;
+    use crate::model::macro_class::{Binding, ChildKind};
+    let (mut prj, old) = with_parameters();
+    // The coil of -K2 is shown a second time on the page outside.
+    let again = SymbolInst { id: 999, function: 13, pos: crate::geom::p(200.0, 200.0), ..prj.pages[0].symbols[2].clone() };
+    prj.pages[2].symbols.push(again);
+    prj.next_id = 5000;
+    prj.normalize();
+    prj.sync_device_ids();
+    let mut held = prj.clone();
+    held_by(&mut held, "b", "Cabinet A");
+    let mut held_device = prj.clone();
+    held_device.forms.view_defs.push(section("K9", ReportRoot::Device, "device.tag = \"-K9\""));
+    held_by(&mut held_device, "b", "K9");
+    let bind = |m: &mut Macro, property: &str| {
+        m.name_children();
+        let child = m.children.iter().find(|(_, c)| c.kind == ChildKind::Symbol).unwrap().0.clone();
+        m.bindings.push(Binding { child, property: property.into(), value: "\"new\"".into() });
+    };
+    let turned = |m: &mut Macro| m.clip.symbols[0].rot = 1;
+    let described = |m: &mut Macro| bind(m, "device.description");
+    let texts = |m: &mut Macro| m.clip.symbols[0].function_text = "new".into();
+    let more = |m: &mut Macro| {
+        let mut other = m.clip.symbols[0].clone();
+        (other.id, other.tag, other.pos) = (70, "-K70".into(), crate::geom::p(300.0, 0.0));
+        m.clip.symbols.push(other);
+        m.name_children();
+    };
+    type Change<'a> = (&'a str, &'a dyn Fn(&mut Macro));
+    let changes: [Change; 4] = [("turned", &turned), ("described", &described), ("texts", &texts), ("a symbol more", &more)];
+    for (what, change) in changes {
+        let mut lib = old.clone();
+        lib.macros.iter_mut().for_each(change);
+        for (scope, prj) in [("branch", on_branch(prj.clone())), ("held", held.clone()), ("held device", held_device.clone())] {
+            // As the project has it once it took the macros elsewhere: a branch may not take them itself.
+            let mut taken = prj.clone();
+            lib.macros.iter().for_each(|m| crate::macros::keep(&mut taken, m));
+            for (kept_new, prj) in [(false, &prj), (true, &taken)] {
+                let found = held::read_only(prj);
+                let (kept, told) = kept_boxes(prj, &lib, None, &[&found]);
+                let boxes: Vec<u64> = macro_boxes::all(prj).iter().map(|(_, b)| b.id).collect();
+                assert_eq!(told.map_or(0, |t| t.0), boxes.iter().filter(|id| kept.contains(id)).count());
+                for (_, b) in macro_boxes::all(prj) {
+                    let mut next = prj.clone();
+                    assert_eq!(macro_boxes::update_macro(&mut next, &lib, Some(&b.name)).updated, 1);
+                    next.sync_device_ids();
+                    let refused = held::refused(prj, &next, "edit");
+                    assert_eq!(kept.contains(&b.id), refused.is_some(), "{what}, {scope}, {kept_new}: {} {refused:?}", b.name);
+                }
+                let mut next = prj.clone();
+                let done = macro_boxes::update_except(&mut next, &lib, None, &kept);
+                next.sync_device_ids();
+                assert_eq!(held::refused(prj, &next, "edit"), None, "{what}, {scope}, {kept_new}");
+                assert_eq!(done.held + done.updated, boxes.len());
+                let redrawn = |id: u64| prj.pages.iter().zip(&next.pages).any(|(a, b)| a != b && a.symbols.iter().any(|s| s.id == id));
+                // Changed in place, the function shown on the page outside stays that function.
+                if what == "turned" && scope == "branch" && kept_new {
+                    assert!(redrawn(13) && next.pages[2] == prj.pages[2], "{kept:?}");
+                }
+            }
+        }
+    }
+}
+
 #[test]
 fn a_file_read_into_a_table_is_accepted_without_the_kept_cells() {
     let prj = on_branch(engineered());

@@ -84,7 +84,7 @@ pub static TOOLS: &[Tool] = &[
     Tool {
         name: "save_project",
         help: tr_const!("Saves the project to its file or to a new path"),
-        params: &[optional("path", Kind::Str, tr_const!("New file name (save as)")), optional("upgrade", Kind::Bool, tr_const!("Agree that a project of an older file format is written over in the current one; the original is kept beside it; older versions of OpenECraft, also those of colleagues, cannot open the upgraded project"))],
+        params: &[optional("path", Kind::Str, tr_const!("New file name (save as)")), optional("upgrade", Kind::Bool, tr_const!("Agree that a project of an older file format is written over in the current one; the original is kept beside it; older versions of OpenECraft, also those of colleagues, cannot open the upgraded project")), optional("overwrite_changed", Kind::Bool, tr_const!("Write over a project file (.oec) although another program changed it after it was opened here; what that program had written is kept beside it as <file>.replaced-<n>"))],
         needs_project: true,
         run: save_project,
     },
@@ -407,7 +407,11 @@ fn save_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     if a.str("path").is_some_and(|p| s.path.as_deref() != Some(std::path::Path::new(p))) {
         s.plugins.may_export()?;
     }
-    let path = s.save(a.str("path"))?;
+    let before = s.overwrite_changed;
+    s.overwrite_changed |= a.flag("overwrite_changed");
+    let saved = s.save(a.str("path"));
+    s.overwrite_changed = before;
+    let path = saved?;
     let mut out = json!({ "path": path.display().to_string() });
     // Files another program changed meanwhile were kept and read in.
     add_changed(s, &mut out)?;

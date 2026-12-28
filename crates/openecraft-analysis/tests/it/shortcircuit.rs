@@ -265,6 +265,25 @@ fn the_pole_pairs_of_a_breaker_change_no_fault() {
 }
 
 #[test]
+fn a_current_set_by_hand_hides_no_error_of_a_breaker_that_cannot_be_set() {
+    // Without a characteristic C is assumed, and it is not known whether the breaker can be set.
+    for tech in ["Characteristic: C\nBreaking capacity: 10 kA", "Breaking capacity: 10 kA"] {
+        hides_no_error(feeder((FnKind::Breaker1, "63 A", tech), "2.5 mm²", 60.0));
+    }
+}
+
+fn hides_no_error(mut k: Kit) {
+    k.part("-E1", FnKind::Heater, "1 2", |p| (p.current, p.voltage) = ("8 A".into(), "230 V AC".into()));
+    let errors = |k: &Kit| openecraft_analysis::checked_analysis(&k.prj).issues.into_iter().filter(|i| i.severity == Severity::Error).map(|i| i.message()).collect::<Vec<_>>();
+    let before = errors(&k);
+    assert!(before.iter().any(|m| m == "Cross-section 2.5 mm² carries 18.3 A, less than the 63 A of -F1"), "{before:?}");
+    assert!(before.iter().any(|m| m.starts_with("-F1: fault current ") && m.contains("does not disconnect")), "{before:?}");
+    openecraft_core::properties::set(&mut k.prj, &openecraft_core::properties::Object::Device("-F1".into()), "device.rated_current", "10").unwrap();
+    assert_eq!(errors(&k), before);
+    assert!(messages(&k).iter().any(|m| m.starts_with("-F1: 10 A set for the device, but its part ")), "{:?}", messages(&k));
+}
+
+#[test]
 fn a_device_that_does_not_disconnect_names_what_would() {
     let hint = |tech: &str, length: f32| {
         let k = feeder((FnKind::Breaker1, "16 A", tech), "1.5 mm²", length);

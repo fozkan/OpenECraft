@@ -1,0 +1,1 @@
+- **Faster drawing and dragging on very large pages:** a page with tens of thousands of wires and symbols opens faster, and dragging on it takes about a second per step instead of minutes.

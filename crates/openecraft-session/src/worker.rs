@@ -166,6 +166,8 @@ struct Sent {
     /// The objects of the finding besides its target's item and its discriminator: part of its key.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     objects: Vec<u64>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    parts: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     discriminator: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -213,7 +215,7 @@ pub fn write_issues(issues: &[Issue]) -> Result<String, String> {
                 let (key, args) = sent_text(&f.text);
                 SentFix { key, args, command: f.command.clone(), command_args: f.args.clone() }
             });
-            Sent { severity: i.severity.key().to_string(), key, args, target: i.target, check: i.check.clone(), accepted: i.accepted, objects: i.objects.clone(), discriminator: i.discriminator.clone(), fix }
+            Sent { severity: i.severity.key().to_string(), key, args, target: i.target, check: i.check.clone(), accepted: i.accepted, objects: i.objects.clone(), parts: i.parts.clone(), discriminator: i.discriminator.clone(), fix }
         })
         .collect();
     serde_json::to_string(&sent).map_err(|e| e.to_string())
@@ -226,7 +228,7 @@ pub fn read_issues(text: &str) -> Result<Vec<Issue>, String> {
         .map(|s| {
             let severity = Severity::from_key(&s.severity).ok_or_else(|| format!("unknown severity: {}", s.severity))?;
             let fix = s.fix.map(|f| Box::new(Fix { text: read_text(f.key, f.args), command: f.command, args: f.command_args }));
-            Ok(Issue { severity, text: read_text(s.key, s.args), target: s.target, check: s.check, accepted: s.accepted, objects: s.objects, discriminator: s.discriminator, fix })
+            Ok(Issue { severity, text: read_text(s.key, s.args), target: s.target, check: s.check, accepted: s.accepted, objects: s.objects, parts: s.parts, discriminator: s.discriminator, fix })
         })
         .collect()
 }

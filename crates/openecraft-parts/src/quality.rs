@@ -331,7 +331,8 @@ fn texts(part: &Part, manufacturers: &[String], shared: bool) -> Vec<(&'static s
         out.push((SPELLING, vec![part.manufacturer.clone(), known.to_string()]));
     }
     let numbers = [(WIDTH, part.width, MAX_SIZE), (HEIGHT, part.height, MAX_SIZE), (DEPTH, part.depth, MAX_SIZE), (WEIGHT, part.weight, MAX_WEIGHT), (PRICE, part.price, f32::MAX)];
-    for (text, value, max) in numbers {
+    let listed = part.prices.values().map(|p| (PRICE, p.price, f32::MAX));
+    for (text, value, max) in numbers.into_iter().chain(listed) {
         if !(0.0..=max).contains(&value) {
             out.push((text, vec![value.to_string()]));
         }

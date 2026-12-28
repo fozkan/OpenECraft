@@ -2561,9 +2561,10 @@ pub fn part_value(prj: &Project, obj: &Object, key: &str) -> String {
         Object::Function(id) => find_symbol(prj, *id).and_then(|(_, s)| selected_part_number(prj, s)).and_then(|number| project_part(prj, number)).into_iter().collect(),
         _ => Vec::new(),
     };
+    let own = matches!(key, "part.description" | "part.note" | "part.price" | "part.currency" | "part.price_unit");
     // An accessory list is shown by its name, not by its key (roadmap F13.4).
-    let shown = |n: &String| find_part(prj, n).filter(|l| l.is_accessory_list()).map_or_else(|| n.clone(), |l| l.description.clone());
-    let values: Vec<String> = parts.iter().map(|p| if key == "part.accessories" { p.accessories.iter().map(shown).collect::<Vec<_>>().join(", ") } else { part_field(p, key) }).collect();
+    let listed = |n: &String| find_part(prj, n).filter(|l| l.is_accessory_list()).map_or_else(|| n.clone(), |l| l.description.clone());
+    let values: Vec<String> = parts.into_iter().map(|p| if own { crate::parts::shown(prj, p) } else { p }).map(|p| if key == "part.accessories" { p.accessories.iter().map(listed).collect::<Vec<_>>().join(", ") } else { part_field(&p, key) }).collect();
     join(values.iter().map(String::as_str).collect())
 }
 
@@ -2581,6 +2582,8 @@ pub fn part_field(p: &Part, key: &str) -> String {
         "part.group" => p.group.clone(),
         "part.subgroup" => p.subgroup.clone(),
         "part.identifier" => p.identifier.clone(),
+        "part.erp_number" => p.erp_number.clone(),
+        "part.pdm_number" => p.pdm_number.clone(),
         "part.price" => n(p.price),
         "part.currency" => p.currency.clone(),
         "part.price_unit" => p.price_unit.to_string(),
@@ -2603,6 +2606,13 @@ pub fn part_field(p: &Part, key: &str) -> String {
         "part.drive_device_type" => p.drive_device_type.clone(),
         _ => String::new(),
     }
+}
+
+/// The price of the parts of a device in the currency of the project; none when one of them has no
+/// price in the chosen currency: a sum without it would be a wrong price.
+fn device_price(prj: &Project, parts: Vec<(std::borrow::Cow<crate::parts::Part>, u32)>) -> Option<f64> {
+    let price = |(p, n)| Some(crate::parts::shown(prj, p)).filter(|p| !crate::parts::price_missing(prj, p)).map(|p| p.total_price(n as f32) as f64);
+    parts.into_iter().map(price).sum()
 }
 
 pub fn computed(prj: &Project, obj: &Object, key: &str) -> Option<String> {
@@ -2671,13 +2681,13 @@ pub fn computed(prj: &Project, obj: &Object, key: &str) -> Option<String> {
                 let losses = dev.into_iter().flat_map(|d| &d.parts).filter_map(|r| Some((part(&r.number)?.power_loss()? * r.quantity() as f32) as f64));
                 return Some(losses.reduce(|a, b| a + b).map(num).unwrap_or_default());
             }
-            let parts: Vec<(std::borrow::Cow<Part>, u32)> = dev.map(|d| d.parts.iter().filter_map(|r| project_part(prj, &r.number).map(|p| (p, r.count))).collect()).unwrap_or_default();
+            let parts: Vec<(std::borrow::Cow<Part>, u32)> = dev.map(|d| d.parts.iter().filter_map(|r| project_part(prj, &r.number).map(|p| (p, r.pieces()))).collect()).unwrap_or_default();
             let syms = device_symbols(prj, tag);
             let dt = crate::structure::Dt::parse(tag);
             Some(match key {
                 "device.tag" => tag.clone(),
                 "device.description" => dev.map(|d| d.description.clone()).unwrap_or_default(),
-                "device.function_text" => syms.first().map(|(_, s)| s.function_text.clone()).unwrap_or_default(),
+                "device.function_text" => syms.first().map(|(_, s)| s.function_text.clone()).or_else(|| crate::model::plugs::definition(prj, tag).map(|d| d.text.clone())).unwrap_or_default(),
                 "device.letter" => dt.name.trim_start_matches('-').chars().take_while(|c| c.is_alphabetic()).collect(),
                 "device.structure" => dt.structure(),
                 "device.assignment" => dt.assignment.clone(),
@@ -2702,8 +2712,8 @@ pub fn computed(prj: &Project, obj: &Object, key: &str) -> Option<String> {
                 "device.order_numbers" => join(parts.iter().map(|(p, _)| p.order_number.as_str()).collect()),
                 "device.manufacturers" => join(parts.iter().map(|(p, _)| p.manufacturer.as_str()).collect()),
                 "device.suppliers" => join(parts.iter().map(|(p, _)| p.supplier.as_str()).collect()),
-                "device.part_count" => dev.map(|d| d.parts.iter().map(|r| r.count).sum::<u32>().to_string()).unwrap_or_else(|| "0".into()),
-                "device.price" => num(parts.iter().map(|(p, n)| p.total_price(*n as f32) as f64).sum()),
+                "device.part_count" => dev.map(|d| d.parts.iter().map(|r| r.pieces()).sum::<u32>().to_string()).unwrap_or_else(|| "0".into()),
+                "device.price" => device_price(prj, parts).map(num).unwrap_or_default(),
                 "device.total_weight" => num(parts.iter().map(|(p, n)| (p.weight * *n as f32) as f64).sum()),
                 _ => return None,
             })
@@ -2937,7 +2947,13 @@ fn set_field(prj: &mut Project, obj: &Object, key: &str, v: &str) -> Result<(), 
                 prj.devices.entry(tag.clone()).or_default().description = v;
             }
             "device.function_text" => {
-                let id = device_symbols(prj, tag).first().map(|(_, s)| s.id).ok_or_else(missing)?;
+                let first = device_symbols(prj, tag).first().map(|(_, s)| s.id);
+                // A plug without a placed pin has the text on its definition.
+                if let (None, Some(d)) = (first, crate::model::plugs::definition(prj, tag).is_some().then(|| prj.plugs.get_mut(tag)).flatten().and_then(|d| d.definition.as_mut())) {
+                    d.text = v;
+                    return Ok(());
+                }
+                let id = first.ok_or_else(missing)?;
                 find_symbol_mut(prj, id).ok_or_else(missing)?.function_text = v;
             }
             _ => return Err(missing()),
@@ -2962,7 +2978,10 @@ fn set_field(prj: &mut Project, obj: &Object, key: &str, v: &str) -> Result<(), 
                         _ => return Err(tr_fmt!("{}: a terminal number with a level is set by set_terminal, the terminals table or the properties of the editor", v)),
                     }
                 }
-                "function.label" | "terminal.number" | "plc.address" => s.label = v,
+                "function.label" | "terminal.number" | "plc.address" => {
+                    let old = std::mem::replace(&mut s.label, v);
+                    crate::model::plugs::relabelled(prj, *id, &old);
+                }
                 "function.function_text" => s.function_text = v,
                 _ => return Err(missing()),
             }

@@ -84,7 +84,7 @@ pub fn devices(prj: &Project) -> Vec<Device> {
             address: Address::parse(&address_text),
             address_text,
             parts: knx.iter().map(|p| p.number.clone()).collect(),
-            description: knx.first().map(|p| p.description.clone()).unwrap_or_default(),
+            description: knx.first().map(|p| p.description_in(&prj.languages.source).to_string()).unwrap_or_default(),
             bus_current: if knx.is_empty() { data::DEFAULT_BUS_CURRENT_MA } else { currents.iter().map(|c| c.unwrap_or(data::DEFAULT_BUS_CURRENT_MA)).sum() },
             current_known: !knx.is_empty() && currents.iter().all(Option::is_some),
             supply,

@@ -568,6 +568,328 @@ fn a_save_that_keeps_files_another_program_changed_keeps_the_runs_steps_in_the_h
     assert_eq!(kept_history(&plant), [("cli".to_string(), "rename".to_string())]);
 }
 
+/// Two programs that have the project file `a.oec` in a folder of the test `name` open, the second an MCP server.
+fn two_on_one_file(name: &str) -> (PathBuf, Session, Session) {
+    let file = temp_dir(name).join("a.oec");
+    std::fs::write(&file, openecraft_core::sample::demo_project().to_json()).unwrap();
+    let open = |hosts: bool| {
+        let mut s = session();
+        s.hosts = hosts;
+        s.open(file.to_str().unwrap()).unwrap();
+        s
+    };
+    (file.clone(), open(false), open(true))
+}
+
+#[test]
+fn a_project_file_the_other_of_two_programs_saved_is_not_written_over() {
+    let (file, mut one, mut mcp) = two_on_one_file("session-two-files");
+    let name = || crate::session::read_project(&file).unwrap().0.info.name;
+    rename_in_run(&mut one, "One").unwrap();
+    one.write_back().unwrap();
+    rename_in_run(&mut mcp, "Two").unwrap();
+    let e = mcp.save(None).unwrap_err();
+    assert_eq!(openecraft_api::kind_of(&e).exit_code(), 18, "{e}");
+    assert!(e.contains("Not saved: rename") && e.contains("a.oec"), "{e}");
+    assert_eq!(name(), "One");
+    assert!(mcp.unsaved() && mcp.project().unwrap().info.name == "Two", "it stays open with the change");
+    // Saved as another file, the next save goes to that one and is no question.
+    let other = file.with_file_name("b.oec");
+    mcp.save(Some(other.to_str().unwrap())).unwrap();
+    rename_in_run(&mut mcp, "Three").unwrap();
+    assert_eq!(mcp.save(None).unwrap(), other);
+    assert_eq!((name(), crate::session::read_project(&other).unwrap().0.info.name), ("One".into(), "Three".into()));
+    // The first program knows its own save.
+    rename_in_run(&mut one, "One again").unwrap();
+    one.write_back().unwrap();
+    assert_eq!(name(), "One again");
+}
+
+#[test]
+fn a_run_that_may_overwrite_keeps_what_the_other_program_wrote() {
+    let (file, mut run, mut mcp) = two_on_one_file("session-overwrite");
+    rename_in_run(&mut mcp, "Theirs").unwrap();
+    mcp.save(None).unwrap();
+    let theirs = std::fs::read(&file).unwrap();
+    rename_in_run(&mut run, "Ours").unwrap();
+    let e = run.write_back().unwrap_err();
+    assert!(e.contains("Not saved: rename") && e.contains("--overwrite_changed"), "{e}");
+    run.overwrite_changed = true;
+    run.write_back().unwrap();
+    let kept = file.with_file_name("a.oec.replaced-1");
+    assert!(run.take_warnings().iter().any(|w| w.contains("a.oec.replaced-1")));
+    assert_eq!(std::fs::read(&kept).unwrap(), theirs);
+    // The next open names it.
+    let mut later = session();
+    later.open(file.to_str().unwrap()).unwrap();
+    assert_eq!(later.project().unwrap().info.name, "Ours");
+    assert!(later.take_warnings().iter().any(|w| w.contains("a.oec.replaced-1")));
+    // The parameter of the tool of the MCP server.
+    rename_in_run(&mut mcp, "Theirs again").unwrap();
+    assert!(crate::testing::run(&mut mcp, "save_project", serde_json::json!({})).is_err());
+    let answer = crate::testing::run(&mut mcp, "save_project", serde_json::json!({ "overwrite_changed": true })).unwrap();
+    assert!(answer["warning"].as_str().unwrap().contains("a.oec.replaced-2") && !mcp.overwrite_changed, "{answer}");
+}
+
+/// Changes the description of the first page and the name of the project in a run, as a tool does.
+fn describe_in_run(s: &mut Session, text: &str) {
+    s.edit_typed("describe", |prj| {
+        let mut next = prj.clone();
+        next.pages[0].description = text.into();
+        next.info.name = text.into();
+        Ok((next, ()))
+    })
+    .unwrap();
+    s.commit();
+}
+
+/// The first page of the project folder `file` as another program writes it.
+fn page_of_another(file: &Path, change: impl FnOnce(&mut openecraft_core::model::Page)) {
+    let store = ProjectFolderStore::open(file).unwrap();
+    let mut prj = store.peek().unwrap().project;
+    let before = prj.clone();
+    change(&mut prj.pages[0]);
+    let changes = store.changes(Some(&before), &prj, false).unwrap();
+    for (name, content) in &changes.pages {
+        std::fs::write(file.parent().unwrap().join(name), content).unwrap();
+    }
+}
+
+#[test]
+fn a_run_makes_its_change_on_a_page_another_program_changed_meanwhile() {
+    let dir = temp_dir("session-both-changed");
+    let file = demo_folder(&dir);
+    let mut s = session();
+    s.open(file.to_str().unwrap()).unwrap();
+    page_of_another(&file, |pg| pg.name = "Theirs".into());
+    describe_in_run(&mut s, "Ours");
+    s.write_back().unwrap();
+    let prj = ProjectFolder::open(&file).unwrap().load().unwrap().project;
+    assert_eq!((prj.pages[0].name.as_str(), prj.pages[0].description.as_str(), prj.info.name.as_str()), ("Theirs", "Ours", "Ours"));
+    assert!(!s.unsaved());
+}
+
+#[test]
+fn a_run_that_changed_a_value_another_program_changed_too_writes_nothing_and_says_so() {
+    let dir = temp_dir("session-same-value");
+    let file = demo_folder(&dir);
+    let name = ProjectFolder::open(&file).unwrap().load().unwrap().project.info.name;
+    let mut s = session();
+    s.open(file.to_str().unwrap()).unwrap();
+    page_of_another(&file, |pg| pg.description = "Theirs".into());
+    describe_in_run(&mut s, "Ours");
+    let e = s.write_back().unwrap_err();
+    assert_eq!(openecraft_api::kind_of(&e).code(), "changed_elsewhere", "{e}");
+    assert!(e.contains("Ours") && e.contains("Theirs"), "names the change that is not saved: {e}");
+    let prj = ProjectFolder::open(&file).unwrap().load().unwrap().project;
+    assert_eq!((prj.pages[0].description.as_str(), &prj.info.name), ("Theirs", &name), "the run can be made again");
+}
+
+/// What a person decided meanwhile holds for the change of an agent that is made again on their files.
+#[test]
+fn a_change_made_again_is_judged_by_what_the_files_say_now() {
+    use openecraft_core::engine::Origin;
+    use openecraft_core::model::checks::AgentPolicy;
+    let dir = temp_dir("session-judged-again");
+    let file = demo_folder(&dir);
+    let person = |change: &dyn Fn(&mut Project)| {
+        let store = ProjectFolderStore::open(&file).unwrap();
+        let before = store.peek().unwrap().project;
+        let mut after = before.clone();
+        change(&mut after);
+        let changes = store.changes(Some(&before), &after, false).unwrap();
+        for (name, content) in changes.pages.iter().chain(&changes.records) {
+            let name = if name == openecraft_core::storage::INDEX { "project.json" } else { name };
+            std::fs::write(dir.join("plant").join(name), content).unwrap();
+        }
+    };
+    let open = || {
+        let mut s = session();
+        s.open(file.to_str().unwrap()).unwrap();
+        s.origin = Origin::Mcp;
+        s
+    };
+    let stored = || ProjectFolder::open(&file).unwrap().load().unwrap().project;
+    // An agent switches a check off, a person lets programs change none.
+    let mut s = open();
+    s.edit("set_check", |p| p.check_settings.set_enabled("wires", false)).unwrap();
+    person(&|p| p.check_settings.agents = AgentPolicy::None);
+    let e = s.write_back().unwrap_err();
+    assert_eq!(openecraft_api::kind_of(&e), openecraft_api::ErrorKind::Refused, "{e}");
+    let now = stored();
+    assert_eq!((now.check_settings.agents, now.check_settings.agent_changes.len()), (AgentPolicy::None, 0));
+    assert!(e.contains("Another program changed files"), "{e}");
+    // A person releases the page an agent changes; a change of another page goes.
+    for (page, goes) in [(1, false), (2, true)] {
+        let mut s = open();
+        s.edit("set_page", |p| p.pages[page].description = "Agent".into()).unwrap();
+        person(&|p| {
+            p.pages[1].locked = true;
+            p.pages[2].function = "Theirs".into();
+        });
+        let written = s.write_back();
+        let now = stored();
+        assert!(now.pages[1].locked && now.pages[1].description != "Agent");
+        if goes {
+            written.unwrap();
+            assert_eq!((now.pages[2].description.as_str(), now.pages[2].function.as_str()), ("Agent", "Theirs"));
+        } else {
+            let e = written.unwrap_err();
+            assert!(openecraft_api::kind_of(&e) == openecraft_api::ErrorKind::Locked && e.contains(&now.pages[1].name), "{e}");
+        }
+        person(&|p| {
+            p.pages[1].locked = false;
+            p.pages[2].function.clear();
+        });
+    }
+}
+
+/// The files of a stopped save are finished later: whoever repeats the command would make its change twice.
+#[test]
+fn an_error_after_a_recorded_save_says_that_the_changes_are_kept() {
+    for recorded in [true, false] {
+        let dir = temp_dir(&format!("session-recorded-{recorded}"));
+        let file = demo_folder(&dir);
+        let mut s = session();
+        s.open(file.to_str().unwrap()).unwrap();
+        s.edit("rename", |prj| prj.info.name = "Mine".into()).unwrap();
+        s.recorded = recorded;
+        let index = dir.join("plant/project.json");
+        std::fs::remove_file(&index).unwrap();
+        std::fs::create_dir(&index).unwrap();
+        let e = s.write_back().unwrap_err();
+        assert_eq!(e.contains("do not make them again"), recorded, "{e}");
+    }
+}
+
+#[test]
+fn a_conflict_shows_the_beginning_of_a_long_value() {
+    let dir = temp_dir("session-long-value");
+    let file = demo_folder(&dir);
+    let mut s = session();
+    s.open(file.to_str().unwrap()).unwrap();
+    page_of_another(&file, |pg| pg.description = "Theirs ".repeat(50));
+    describe_in_run(&mut s, &"Ours ".repeat(100));
+    let e = s.write_back().unwrap_err();
+    assert!(e.contains("Ours Ours") && e.contains("Theirs Theirs") && e.contains('\u{2026}'), "{e}");
+    assert!(e.chars().count() < 600, "{e}");
+}
+
+#[test]
+fn a_run_does_not_make_a_folder_again_that_was_moved_away() {
+    let dir = temp_dir("session-moved-away");
+    let file = demo_folder(&dir);
+    let mut s = session();
+    s.open(file.to_str().unwrap()).unwrap();
+    std::fs::rename(dir.join("plant"), dir.join("moved")).unwrap();
+    s.edit("rename", |prj| prj.info.name = "Mine".into()).unwrap();
+    let e = s.write_back().unwrap_err();
+    assert_eq!(openecraft_api::kind_of(&e).code(), "changed_elsewhere", "{e}");
+    assert!(!dir.join("plant").exists());
+}
+
+#[test]
+fn a_project_file_converted_on_disk_is_still_the_other_programs() {
+    let (file, mut one, mut mcp) = two_on_one_file("session-convert");
+    rename_in_run(&mut mcp, "Ours").unwrap();
+    rename_in_run(&mut one, "Theirs").unwrap();
+    one.write_back().unwrap();
+    assert!(mcp.save(None).is_err());
+    let convert = |mcp: &mut Session| crate::testing::run(mcp, "convert_project", serde_json::json!({ "path": file.to_str().unwrap() })).unwrap();
+    convert(&mut mcp);
+    // The conversion wrote what it read, not what is open here.
+    let e = mcp.save(None).unwrap_err();
+    assert_eq!(openecraft_api::kind_of(&e).code(), "changed_elsewhere", "{e}");
+    assert_eq!(crate::session::read_project(&file).unwrap().0.info.name, "Theirs");
+    // A file that is as this program knows it stays known.
+    let (file, _, mut mcp) = two_on_one_file("session-convert-own");
+    rename_in_run(&mut mcp, "Ours").unwrap();
+    crate::testing::run(&mut mcp, "convert_project", serde_json::json!({ "path": file.to_str().unwrap() })).unwrap();
+    mcp.save(None).unwrap();
+}
+
+/// Converted to another file the open one is as it was, and what is known of it too.
+#[test]
+fn a_project_file_converted_to_another_one_is_looked_at_as_before() {
+    for to in ["output", "format"] {
+        let (file, mut one, mut mcp) = two_on_one_file(&format!("session-convert-{to}"));
+        rename_in_run(&mut mcp, "Ours").unwrap();
+        let (path, other) = (file.to_str().unwrap(), file.with_file_name("x.oec"));
+        let args = if to == "output" { serde_json::json!({ "path": path, "output": other.to_str().unwrap() }) } else { serde_json::json!({ "path": path, "format": "oecz" }) };
+        crate::testing::run(&mut mcp, "convert_project", args).unwrap();
+        rename_in_run(&mut one, "Theirs").unwrap();
+        one.write_back().unwrap();
+        let e = mcp.save(None).unwrap_err();
+        assert_eq!(openecraft_api::kind_of(&e).code(), "changed_elsewhere", "{to}: {e}");
+        assert_eq!(crate::session::read_project(&file).unwrap().0.info.name, "Theirs");
+        // Another project converted over the open file is not what is open.
+        std::fs::write(&other, Project::new_default().to_json()).unwrap();
+        crate::testing::run(&mut mcp, "convert_project", serde_json::json!({ "path": other.to_str().unwrap(), "output": path })).unwrap();
+        assert!(mcp.save(None).is_err(), "{to}");
+    }
+}
+
+/// A save that stops after its journal, as when a virus scanner holds a file, is finished by the next one: run again the
+/// command would make its change twice.
+#[test]
+fn a_command_whose_save_stopped_does_not_run_again() {
+    use openecraft_api::{coded, ErrorKind};
+    let mut s = session();
+    for (error, again) in [(coded(ErrorKind::ChangedElsewhere, "changed".into()), true), (coded(ErrorKind::Locked, "in use".into()), true), ("Cannot write pages/3.json: access denied".into(), false)] {
+        s.runs_again = true;
+        s.may_run_again(&Err::<(), _>(error));
+        assert_eq!(s.runs_again, again);
+    }
+    s.runs_again = true;
+    s.may_run_again(&Ok(()));
+    assert!(!s.runs_again);
+}
+
+/// A script that answers the change of a command writes too: another program between the two writes.
+#[test]
+fn a_command_runs_again_only_while_nothing_of_it_is_written() {
+    let dir = temp_dir("session-runs-again");
+    let file = demo_folder(&dir);
+    let mut s = session();
+    s.open(file.to_str().unwrap()).unwrap();
+    s.runs_again = true;
+    describe_in_run(&mut s, "First");
+    page_of_another(&file, |pg| pg.name = "Theirs".into());
+    s.edit("rename", |prj| prj.pages[0].function = "Second".into()).unwrap();
+    s.commit();
+    s.write_back().unwrap();
+    assert!(!s.take_outdated(), "the first change would be made twice");
+    let page = ProjectFolder::open(&file).unwrap().load().unwrap().project.pages[0].clone();
+    assert_eq!((page.name.as_str(), page.description.as_str(), page.function.as_str()), ("Theirs", "First", "Second"));
+
+    // Nothing is written of a command that finds the folder changed, and no script answers it.
+    let script = serde_json::json!({
+        "name": "mark", "on": { "kinds": ["created"], "objects": ["symbol"] },
+        "params": [{ "name": "created", "kind": "ids", "required": true, "help": "" }],
+        "steps": [{ "command": "set_page", "for_each": "created", "args": { "page": "2", "description": { "=": "\"Symbol \" & item" } } }]
+    });
+    crate::testing::run(&mut s, "define_script", serde_json::json!({ "definition": script })).unwrap();
+    s.plugins.allow_triggers(&["mark"]);
+    let place = |s: &mut Session, x: u32| crate::testing::run(s, "place_symbol", serde_json::json!({ "page": "2", "symbol": "coil", "x": x, "y": 40 }));
+    let marked = |s: &Session| s.project().unwrap().pages[1].description.clone();
+    place(&mut s, 40).unwrap();
+    let first = marked(&s);
+    assert!(first.starts_with("Symbol "), "the script answers: {first}");
+    s.runs_again = true;
+    page_of_another(&file, |pg| pg.name = "Theirs again".into());
+    _ = place(&mut s, 80);
+    assert!(s.take_outdated());
+    assert_eq!(marked(&s), first, "the script did not hear of it");
+}
+
+#[test]
+fn a_run_over_several_projects_may_overwrite_when_the_command_line_says_so() {
+    let mut s = session();
+    assert!(!s.lend().overwrite_changed);
+    s.overwrite_changed = true;
+    assert!(s.lend().overwrite_changed);
+}
+
 #[test]
 fn steps_the_history_could_not_keep_are_kept_with_the_next_write() {
     let dir = temp_dir("session-history-retry");
@@ -908,11 +1230,11 @@ fn a_failed_tool_keeps_the_undo_steps_of_a_project_with_a_value_that_is_no_numbe
     use crate::testing::run;
     use serde_json::json;
     let mut s = session();
-    run(&mut s, "new_project", json!({ "demo": true })).unwrap();
+    // No command takes a value that is no number, an old project may hold one.
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.cables[0].length = f32::NAN;
+    s.replace(prj, None);
     run(&mut s, "store_harness_topology", json!({ "harness": "-WH1" })).unwrap();
-    run(&mut s, "set_harness_node", json!({ "harness": "-WH1", "id": "NX", "x": 10.0, "y": 20.0, "z": 30.0 })).unwrap();
-    // A point that is no number: the project never equals itself again.
-    run(&mut s, "set_harness_segment", json!({ "harness": "-WH1", "id": "SX", "start": "NX", "end": "NX", "points": "nan,0,0; 10,0,0" })).unwrap();
     assert!(s.project().unwrap() != s.project().unwrap() && s.can_undo());
     let steps = s.steps();
     let missing = temp_dir("session-nan-failed-tool").join("missing.oec");
@@ -970,7 +1292,7 @@ fn a_file_of_the_format_before_ids_is_written_only_with_upgrade() {
     let dir = temp_dir("session-raise");
     let file = dir.join("plant.oec");
     let path = file.to_str().unwrap();
-    let on_disk = || archive::file_format(&std::fs::read(&file).unwrap());
+    let on_disk = || openecraft_core::archive::file_format(&std::fs::read(&file).unwrap());
     let mut prj = Project::default();
     prj.pages[0].symbols.push(SymbolInst { id: 900_001, sym: "coil".into(), tag: "-K1".into(), ..Default::default() });
     prj.sync_device_ids();

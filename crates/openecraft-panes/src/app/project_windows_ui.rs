@@ -14,4 +14,6 @@ pub struct Parked {
     pub editor: Editor,
     /// The selection and the typed reply of the Review pane belong to the project.
     pub review_ui: super::review_ui::ReviewUi,
+    /// The translations being worked out or shown belong to the project.
+    pub languages_ui: super::languages_ui::LanguagesUi,
 }

@@ -468,7 +468,7 @@ pub fn fittings(prj: &Project, ri: usize) -> Vec<Fitting> {
         match out.iter_mut().find(|f| f.part == l.part) {
             Some(f) => f.count += 1,
             None => out.push(Fitting {
-                description: installation::find_part(prj, &l.part).map_or(String::new(), |p| p.description.clone()),
+                description: installation::find_part(prj, &l.part).map_or(String::new(), |p| p.description_in(&prj.languages.source).to_string()),
                 part: l.part,
                 count: 1,
                 flux: l.flux,

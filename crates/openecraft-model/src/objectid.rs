@@ -56,6 +56,16 @@ pub fn given_counter(id: u64) -> Option<u64> {
     Some(counter_of(id)).filter(|counter| counter & DERIVED == 0)
 }
 
+/// The counters of a client that one program of a computer has for itself (`working_copy::Reserved`).
+pub trait Numbers: std::fmt::Debug + Send + Sync {
+    /// The first counter of `client` from `n` on that is this program's.
+    fn fit(&self, client: u16, n: u64) -> u64;
+    /// Counters of the same client for a project edited beside this one.
+    fn apart(&self) -> std::sync::Arc<dyn Numbers>;
+    /// Makes sure that every counter given is this program's: before a file with them is written.
+    fn settle(&self) -> Result<(), String>;
+}
+
 /// Who a client number stands for.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Client {

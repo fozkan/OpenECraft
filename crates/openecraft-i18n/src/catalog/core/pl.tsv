@@ -132,6 +132,7 @@ Analog input module	Moduł wejść analogowych
 Analog output module	Moduł wyjść analogowych
 Analysis	Analiza
 Another program changed library items of the master library during the send: the contents before that are in {}	Inny program zmienił elementy biblioteki głównej podczas wysyłania: wcześniejsza zawartość jest w {}
+Another program is writing the project folder {} and does not finish: nothing was written. Try again	Inny program zapisuje folder projektu {} i nie kończy: nic nie zapisano. Spróbuj ponownie
 Another program that has the project open has changes in the operation journal that are not in the files yet: they are left to it	Inny program, w którym projekt jest otwarty, ma w dzienniku operacji zmiany, których jeszcze nie ma w plikach: pozostawia się je jemu
 Another section here has this number	Inna sekcja tutaj ma już ten numer
 Antenna outlet	Gniazdo antenowe
@@ -394,7 +395,6 @@ Contactor coil KM (GOST)	Cewka stycznika KM (GOST)
 Contactor main contacts KM (GB)	Styki główne stycznika KM (GB)
 Contactor main contacts KM (GOST)	Styki główne stycznika KM (GOST)
 Contactor main contacts MC (JIS)	Styki główne stycznika MC (JIS)
-Contacts	Styki
 Contacts of relays, contactors and timers	Styki przekaźników, styczników i przekaźników czasowych
 Contents	Zawartość
 Continued on the next page	Ciąg dalszy na następnej stronie
@@ -458,6 +458,7 @@ Cross-section {} carries {} A, less than the {} A of {}	Przekrój {} przenosi {}
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Skrzyżowanie na stronie {} nie pasuje do swoich przewodów: potrzebuje przewodu we wszystkich czterech kierunkach i braku punktu przyłączenia w tym miejscu
 Cubic metre per hour	Metr sześcienny na godzinę
 Cubic metre per second	Metr sześcienny na sekundę
+Currency of the part prices	Waluta cen artykułów
 Current capacity (A)	Obciążalność prądowa (A)
 Current consumption	Pobór prądu
 Current of the mains and delta contactor	Prąd stycznika sieciowego i stycznika trójkąta
@@ -506,7 +507,6 @@ Default folder of libraries	Domyślny folder bibliotek
 Default folder of projects	Domyślny folder projektów
 Default folder of templates	Domyślny folder szablonów
 Default {} ({})	Domyślnie {} ({})
-Definition	Definicja
 Definition points on no line	Punkty definicji poza linią
 Definition points that contradict each other	Sprzeczne punkty definicji
 Degree	Stopień
@@ -620,7 +620,6 @@ EMC cable gland	Dławik kablowy EMC
 EMC environment	Środowisko EMC
 ERP	ERP
 ERP item master and bill of materials (CSV)	Kartoteka artykułów ERP i zestawienie materiałów (CSV)
-ERP number	Numer ERP
 ETIM class	Klasa ETIM
 Earth electrode	Uziom
 Earth rod	Uziom pionowy
@@ -2883,6 +2882,7 @@ yellow	żółty
 {} is no ID: an ID is a whole number of a client and a counter	{} nie jest ID: ID to liczba całkowita złożona z klienta i licznika
 {} is no cabinet: only cabinets have mounting planes	{} nie jest szafą: tylko szafy mają płaszczyzny montażowe
 {} is no input of the symbol	{} nie jest wejściem symbolu
+{} is no longer there, another program renamed, moved or removed it: nothing was written	{} już nie istnieje, inny program zmienił nazwę, przeniósł lub usunął: nic nie zapisano
 {} is no luminaire for the ceiling	{} nie jest oprawą sufitową
 {} is no name of an input: lowercase letters, digits and _, not a word of the format language	{} nie jest nazwą wejścia: małe litery, cyfry i _, nie słowo języka formatów
 {} is no valid library item of the kind {}: it was not applied	{} nie jest prawidłowym elementem biblioteki rodzaju {}: nie został zastosowany

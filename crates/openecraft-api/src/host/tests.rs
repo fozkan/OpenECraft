@@ -1046,6 +1046,142 @@ fn a_command_whose_ops_do_not_fit_the_committed_project_is_taken_back() {
     assert!(prj == pending && h.undo_steps() == 0, "the command is taken back, no step");
 }
 
+/// A plugin whose command writes a number that is not finite into the project in place.
+struct Infinite;
+
+impl Plugin for Infinite {
+    fn info(&self) -> Info {
+        Info { id: "infinite".into(), name: Text::Borrowed("Infinite"), version: "1".into(), description: Text::Borrowed("") }
+    }
+
+    fn register(&self, reg: &mut Registry) -> Result<(), String> {
+        reg.command("stretch_cable", "Stretches the first cable", vec![], |prj, _| {
+            prj.cables[0].length = f32::INFINITY;
+            Ok(json!(null))
+        })
+        .command("stretch_page", "Moves the first symbol away", vec![], |prj, _| {
+            let page = prj.pages.iter().position(|p| !p.symbols.is_empty()).unwrap();
+            prj.pages[page].symbols[0].pos.x = f32::NEG_INFINITY;
+            Ok(json!(null))
+        });
+        Ok(())
+    }
+}
+
+/// No file holds such a number, so the project could not be opened again: by whatever command it would come, alone or in a
+/// batch, the step is refused with its place and nothing of it stays.
+#[test]
+fn a_step_that_brings_a_number_that_is_not_finite_is_refused_and_named() {
+    let mut p = Plugins::new(Vec::<String>::new());
+    p.add(&Infinite, Origin::External("infinite".into())).unwrap();
+    let mut prj = demo_project();
+    prj.normalize();
+    let mut h = History::new(&prj);
+    let run = |prj: &mut Project, h: &mut History, name: &str, args: Value| p.run_txn(p.command(name).unwrap(), h, prj, EngineOrigin::Cli, true, args.as_object().unwrap());
+    run(&mut prj, &mut h, "add_room", json!({ "name": "+ROOM1" })).unwrap();
+    let e = prj.layout.enclosures.iter().find(|e| !e.items.is_empty()).unwrap();
+    let (cabinet, item) = (e.name.clone(), e.items[0].id);
+    let (before, steps) = (prj.clone(), h.undo_steps());
+    let svg = r#"<svg viewBox="0 0 10 10"><path d="M 0 0 L 1e39 5 L 5 5" stroke="black"/></svg>"#;
+    let cases = [
+        ("set_panel_item", json!({ "enclosure": cabinet, "id": item, "anchor_x": "start:inf" }), "layout.enclosures"),
+        ("set_panel_item", json!({ "enclosure": cabinet, "id": item, "anchor_x": "start:1e39" }), "layout.enclosures"),
+        ("place_accessory", json!({ "enclosure": cabinet, "part": "GEN.GLAND-M25", "face": "bottom", "anchor_x": "center:inf", "y": 60 }), "layout.enclosures"),
+        ("set_room_outline", json!({ "room": "+ROOM1", "corners": "-3e38,0; 3e38,0; 3e38,6000; -3e38,6000" }), "layout."),
+        ("create_symbol_from_image", json!({ "name": "Far", "file": "far.svg", "data": svg, "width": 20 }), "symbols"),
+        ("stretch_cable", json!({}), "cables[0].length"),
+        ("stretch_page", json!({}), "on page"),
+    ];
+    for (name, args, place) in cases {
+        let e = run(&mut prj, &mut h, name, args.clone()).unwrap_err();
+        assert!(e.contains("not a finite number") && e.contains(place), "{name} {args}: {e}");
+        assert!(prj == before && h.undo_steps() == steps, "{name}: nothing of it stays");
+        let mut batch = DynamicBatch::begin(&mut h, &mut prj, EngineOrigin::Mcp, true, false);
+        batch.step_command(&p, p.command("add_strip").unwrap(), json!({ "strip": "-X77" }).as_object().unwrap()).unwrap();
+        assert!(batch.step_command(&p, p.command(name).unwrap(), args.as_object().unwrap()).is_err(), "{name} in a batch");
+        batch.rollback();
+        assert!(prj == before && h.undo_steps() == steps, "{name}: nothing of the batch stays");
+    }
+    // A batch that goes on after the refusal is the one without the refused command, the values that follow an edit too.
+    let strips = |name: Option<&str>| {
+        let (mut prj, mut h) = (before.clone(), History::new(&before));
+        let mut batch = DynamicBatch::begin(&mut h, &mut prj, EngineOrigin::Mcp, true, false);
+        batch.step_command(&p, p.command("add_strip").unwrap(), json!({ "strip": "-X77" }).as_object().unwrap()).unwrap();
+        if let Some(name) = name {
+            assert!(batch.step_command(&p, p.command(name).unwrap(), &Map::new()).is_err());
+        }
+        batch.step_command(&p, p.command("add_strip").unwrap(), json!({ "strip": "-X78" }).as_object().unwrap()).unwrap();
+        batch.commit("batch");
+        assert_eq!(h.undo_steps(), 1);
+        assert!(*h.committed() == prj);
+        prj.to_json()
+    };
+    let plain = strips(None);
+    for name in ["stretch_cable", "stretch_page"] {
+        assert!(strips(Some(name)) == plain, "{name}");
+    }
+}
+
+/// Every built-in command that changes the project, with a value at the edge of what a field holds, or a text that reads as
+/// one beyond it, in one parameter after the other: whether it runs or refuses, the project can be saved and opened again.
+#[test]
+fn no_command_brings_a_number_that_is_not_finite() {
+    use openecraft_core::params::Kind;
+    let p = Plugins::new(Vec::<String>::new());
+    let mut demo = demo_project();
+    demo.normalize();
+    let (page, symbol) = demo.pages.iter().find_map(|pg| Some((pg, pg.symbols.iter().find(|s| s.tag == "-K1")?))).unwrap();
+    let cabinet = demo.layout.enclosures.iter().find(|e| !e.items.is_empty()).unwrap();
+    // What the other parameters get: something of the demo project, by the name of the parameter.
+    let fitting = |a: &openecraft_core::params::Param| match (a.name.as_ref(), a.kind) {
+        ("page", Kind::Str) => json!(openecraft_core::structure::page_full_name(page)),
+        ("enclosure" | "cabinet", _) => json!(cabinet.name),
+        ("tag" | "device" | "from" | "to", Kind::Str) => json!("-K1"),
+        ("cable", Kind::Str) => json!(demo.cables[0].tag),
+        ("symbol", Kind::Str) => json!("coil"),
+        ("part", Kind::Str) => json!(demo.parts[0].number),
+        ("id", Kind::Int) if a.help.contains("panel") => json!(cabinet.items[0].id),
+        ("id", Kind::Int) => json!(symbol.id),
+        (_, Kind::Str) => json!(a.values.as_ref().map_or("New", |v| v.list()[0])),
+        (_, Kind::Int | Kind::Num) => json!(a.minimum.unwrap_or(1).max(1)),
+        (_, Kind::Bool) => json!(true),
+        (_, Kind::Ids) => json!([symbol.id]),
+        (_, Kind::Points) => json!([[40, 40], [80, 80]]),
+        (_, Kind::Object) => json!({}),
+        (_, Kind::List) => json!([]),
+    };
+    let odd = |kind: Kind| match kind {
+        Kind::Num | Kind::Int => vec![json!(3.3e38), json!(-3.3e38)],
+        Kind::Str => vec![json!("inf"), json!("start:1e39"), json!("NaN,0; 1e39,0; 3e38,3e38")],
+        Kind::Points => vec![json!([[-3.3e38, 40], [3.3e38, 80], [3.3e38, 3.3e38]])],
+        _ => vec![],
+    };
+    let (mut ran, mut refused, mut panicked) = (0, 0, std::collections::BTreeSet::new());
+    for c in p.commands().filter(|c| c.effect == crate::Effect::Change) {
+        for a in &c.params {
+            for value in odd(a.kind) {
+                for all in [false, true] {
+                    let mut args: Map<String, Value> = c.params.iter().filter(|b| all || b.required).map(|b| (b.name.to_string(), fitting(b))).collect();
+                    args.insert(a.name.to_string(), value.clone());
+                    let (mut prj, mut h) = (demo.clone(), History::new(&demo));
+                    let done = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| p.run_txn(c, &mut h, &mut prj, EngineOrigin::Cli, true, &args)));
+                    match done {
+                        Ok(Ok(_)) => ran += 1,
+                        Ok(Err(_)) => refused += 1,
+                        // An overflow a debug build stops at: no step, and nothing this test is about.
+                        Err(_) => {
+                            panicked.insert(c.name.to_string());
+                            continue;
+                        }
+                    }
+                    assert_eq!(openecraft_core::finite::first_not_finite(&prj), None, "{} {args:?}", c.name);
+                }
+            }
+        }
+    }
+    assert!(ran > 500, "{ran} ran, {refused} refused, stopped: {panicked:?}");
+}
+
 /// A value that is not a number on a page stands in the way of no command, neither one that gives devices of that page
 /// another tag and id nor one that places a symbol, and undo gives back what was there.
 #[test]
@@ -1206,20 +1342,20 @@ fn a_symbol_of_a_plugin_goes_into_the_project_library_with_its_first_placement()
     let page = prj.pages.iter().find(|pg| pg.kind == openecraft_core::model::PageKind::Schematic).unwrap().name.clone();
     let mut h = History::new(&prj);
     let before = prj.clone();
-    let place = |p: &Plugins, h: &mut History, prj: &mut Project| {
-        p.run_txn(p.command("place_symbol").unwrap(), h, prj, EngineOrigin::Mcp, false, &args(json!({ "page": page, "symbol": "user:plugin_lamp", "x": 40, "y": 40 })))
+    let place = |p: &Plugins, h: &mut History, prj: &mut Project, x: i32| {
+        p.run_txn(p.command("place_symbol").unwrap(), h, prj, EngineOrigin::Mcp, false, &args(json!({ "page": page, "symbol": "user:plugin_lamp", "x": x, "y": 40 })))
     };
-    place(&p, &mut h, &mut prj).unwrap();
+    place(&p, &mut h, &mut prj, 40).unwrap();
     assert!(prj.symbols.iter().any(|s| s.key == "user:plugin_lamp") && h.undo_steps() == 1, "the definition and the symbol in one step");
     assert!(p.symbols_to_add(&prj, None).is_empty());
-    place(&p, &mut h, &mut prj).unwrap();
+    place(&p, &mut h, &mut prj, 80).unwrap();
     assert_eq!(prj.symbols.iter().filter(|s| s.key == "user:plugin_lamp").count(), 1, "copied once");
     h.undo(&mut prj);
     h.undo(&mut prj);
     assert_eq!(prj, before);
     // Without the plugin the key is unknown again.
     p.set_enabled("lamps", false);
-    assert!(place(&p, &mut h, &mut prj).is_err());
+    assert!(place(&p, &mut h, &mut prj, 40).is_err());
 }
 
 /// A plugin with a symbol that was ordered by hand in the project it was saved from.
@@ -2020,7 +2156,7 @@ mod rights {
     fn a_built_in_command_needs_its_right_per_function() {
         let mut p = Plugins::new(Vec::<String>::new());
         let of_command = |p: &Plugins, name: &str| p.command(name)?.right.as_deref().and_then(FunctionRight::from_name);
-        for (name, right) in [("pin_library_item", FunctionRight::EditLibrary), ("select_part", FunctionRight::EditParts), ("generate_meter_cabinet", FunctionRight::Generate), ("set_revision_marking", FunctionRight::Release), ("export_grid_profiles", FunctionRight::Export)] {
+        for (name, right) in [("pin_library_item", FunctionRight::EditLibrary), ("select_part", FunctionRight::EditParts), ("select_variants", FunctionRight::EditParts), ("set_part_data", FunctionRight::EditParts), ("generate_meter_cabinet", FunctionRight::Generate), ("set_revision_marking", FunctionRight::Release), ("export_grid_profiles", FunctionRight::Export)] {
             assert_eq!((crate::builtin::right(name), of_command(&p, name)), (Some(right), Some(right)), "{name}");
             p.set_rights(Rights { project: None, functions: Some(Default::default()) });
             let e = p.allowed(p.command(name).unwrap()).unwrap_err();

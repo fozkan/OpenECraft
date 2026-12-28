@@ -311,6 +311,12 @@ another standard the kinds that belong to a standard ([plan 3.6](../roadmap/plan
   before leaves such files alone but does not read them, so it would draw the shipped symbols and save an archive without
   the company's: it refuses a folder of layout 30 by its layout and an archive of it by the archive version 21. The first
   save or commit of an older folder only raises its layout.
+- Thirteenth slice (folder layout 31, roadmap 2.49): the macros with parameters the project uses
+  (`Project::component_classes`) are the kind `component_class`, keyed by their name, taken out of the index
+  (`component_classes`). They are written as the macro library has them, tags as text, so their hash is that of the same
+  macro in any other project. The first save or commit of a folder of layout 30 only raises its layout; a project
+  without such a macro gets no other file or key. Older builds refuse a folder of layout 31 by its layout and an archive
+  of it by the archive version 22.
 - Standards (3.6): the project's ordered list of standards, the lists of single kinds and the pinned items are the field
   `Project::standards`, kept in the index
   (`project.json`; none while General is alone); General's items stay the project's own
@@ -953,6 +959,27 @@ The other ways to write a project:
   written in place, one program at a time and read back, while a copy of the new content lies beside it
   (`<file>.unsaved-copy-<n>`) until it is on the disk. A crash then can leave the project file damaged; the message of an
   open that fails names the copy. In a folder that lets the user make no file, it is written in place without a copy.
+  A save compares the hash of the file with the one it had when this program read or last wrote it (`seen_file`, kept
+  between runs of the editor), again just before the new content takes its place. A file another program changed is not
+  written over: the editor asks, the command line and the MCP server end with `changed_elsewhere`. Overwriting on purpose
+  keeps the other content as `<file>.replaced-<n>` first. A change in the instant between the last look and the rename
+  is not noticed.
+- **One program at a time writes a project folder:** a commit, a save, a new project ID, a repair, `fmt`, the end of a git
+  merge and the finish of a stopped step hold the lock `.save/turn` of the operating system (`fold::turn`) from their
+  look at the files to the last rename. Others wait up to 10 s, then end with `locked`; the lock goes with a program
+  that dies. A host of a share takes it too, as programs without a lease write under it, but waits 1 s at most: its
+  lease keeps other hosts out. When that program stands in the middle of its step (`.save/fold.json`), the host writes
+  nothing and tries again with the next fold. The git merge driver writes only the file git gives it. For programs that
+  know nothing of the lock (git, a file service), and on file systems without locks, the hash of every file to be
+  written or removed is compared once more right before the journal (`fold::apply_over`, `apply_staged_over`); a change
+  in the instant after it is not noticed.
+- **A command on a project folder** whose files another program changed meanwhile writes everything or nothing
+  (`ProjectFolderStore::whole`). One that works on the project alone runs again on the folder read anew, also when only
+  files changed that it would not write (`ProjectFolderStore::as_read`): a name another program gave meanwhile is taken.
+  Once something of it is written, as when a script answers its change with another one, it does not run again. The
+  other tools, `run_script` and an MCP session make their changes again on the folder (`replay::redo`); where both
+  changed one value, or the files have a new object under the same ID, they write nothing and end with
+  `changed_elsewhere`. The programs of one computer give no ID twice ([ADR 0001](../adr/0001-object-ids.md)).
 
 Not flushed: the daily backup of a folder on a local disk, the copies made before an upgrade or a reorganize, the
 revision lines of library items in `history/` and `.cache/`; a power cut can cost the last of them, not the project.

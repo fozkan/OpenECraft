@@ -130,6 +130,7 @@ impl Branch {
             prj.use_client(main.client);
         }
         prj.id_floor.0 = prj.id_floor.0.max(self.first_id);
+        prj.id_floor.2 = main.id_floor.apart();
         Ok(prj)
     }
 

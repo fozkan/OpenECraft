@@ -3,7 +3,8 @@
 //!
 //! Inputs are the pages (by key), the list of them, the symbol library, the jumpers of the
 //! terminal strips, the coupled plugs, the rows of the device table (by the id of the device) with
-//! the list of their ids and the rest of the project ([`rest`] without what only the panel layout reads).
+//! the list of their ids, the wires and lines of each harness and the rest of the project ([`rest`] without what only
+//! the panel layout reads).
 //! On them:
 //!
 //! - `page_scan(page, bridge)`: what [`PageScan::new`] finds on one schematic page; reads the
@@ -24,8 +25,8 @@
 //!   strips and the enclosures.
 //! - `places` and `owner_places(page)`: where the panel layout has the devices of the connection points
 //!   ([`place_of`], the one read of the parts of a device), all of them and those of the nets a page owns.
-//! - `scan_paths`, `assigned`, `joints`: the drawn routes, the connections assigned to a harness and the terminals
-//!   joined without a wire (the jumpers of the strips, [`crate::strips::Joints`]).
+//! - `scan_paths`, `assigned`, `joints`: the drawn routes, the connections assigned to a harness (all that is read of
+//!   the harnesses, [`crate::harness::queries`] has their data) and the terminals joined without a wire (the jumpers of the strips, [`crate::strips::Joints`]).
 //! - `net_owners`: the nets of each page that owns some, the first page a net runs over ([`owner`]).
 //! - `page_nets(page)`: the nets the page owns with what their connections read of both netlists ([`Nets`]), by
 //!   their place among the nets of the page and without the names the netlist makes up (`N14`): those and the indexes
@@ -43,6 +44,7 @@
 
 use super::*;
 use crate::changes::ChangeSet;
+use crate::harness::Harness;
 use crate::model::by_device::{is_pending, ByDevice};
 use crate::model::{Cable, DeviceData};
 use std::collections::{BTreeMap, BTreeSet};
@@ -79,7 +81,7 @@ const PAGE_CONNS: Query<u64, Vec<(usize, Vec<Connection>)>> = Query { name: "pag
 const CONNECTIONS: Query<(), Vec<Connection>> = Query { name: "connections", run: connections_query };
 
 /// What the connections and the panel layout can read of a project beside its pages and its device table: not what only
-/// presents or administers it, the names of the devices, the property values of the project and its devices, or the
+/// presents or administers it, the harnesses, the names of the devices, the property values of the project and its devices, or the
 /// length and description of a cable, so that an edit of those is no change of it.
 pub fn rest(prj: &Project) -> Project {
     let mut r = prj.without_pages();
@@ -87,11 +89,13 @@ pub fn rest(prj: &Project) -> Project {
     // Object 0 is the project.
     r.property_rows.remove_where(|object| object == 0 || prj.names.row(object).is_some());
     r.names = Default::default();
+    r.harnesses.clear();
     r.info = Default::default();
     r.sections.clear();
     r.scripts.clear();
     r.numbering_schemes.clear();
     r.comparison_schemes.clear();
+    r.component_classes.clear();
     r.collected_files.clear();
     r.forms = Default::default();
     r.report_blocks.clear();
@@ -247,7 +251,8 @@ fn scan_paths(db: &Db, (): ()) -> Result<paths::Paths, Error> {
 }
 
 fn assigned(db: &Db, (): ()) -> Result<HashMap<ConnectionKey, String>, Error> {
-    Ok(crate::harness::assigned(&*db.input::<(), Project>("rest", &())?))
+    let (members, rest) = (db.input::<(), Vec<Harness>>("harness_members", &())?, db.input::<(), Project>("rest", &())?);
+    Ok(crate::harness::assigned(&Project { harnesses: Vec::clone(&members), cables: rest.cables.clone(), ..Project::default() }))
 }
 
 fn joints(db: &Db, (): ()) -> Result<crate::strips::Joints, Error> {
@@ -507,6 +512,8 @@ impl NetQueries {
             rest.strips.values_mut().for_each(|d| (d.spares, d.manual_accessories, d.external_below) = (0, false, false));
             rest.cables.iter_mut().for_each(|c| c.diameter = 0.0);
             self.db.set_input("rest", &(), rest, Durability::High);
+            let members: Vec<Harness> = prj.harnesses.iter().map(|h| Harness { tag: h.tag.clone(), lines: h.lines.clone(), wires: h.wires.clone(), ..Harness::default() }).collect();
+            self.db.set_input("harness_members", &(), members, Durability::High);
         }
         if changes.is_none_or(ChangeSet::beyond_pages) {
             self.db.set_input("plug_mates", &(), crate::model::plugs::coupled(prj), Durability::High);

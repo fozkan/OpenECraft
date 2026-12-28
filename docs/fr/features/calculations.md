@@ -42,6 +42,11 @@ supérieur à 0 ; les calculs prennent alors celle de l'article. Quand les artic
 appareil n'ont pas de modèles de fonction, c'est son article principal qui protège ; le
 contrôle signale un appareil dessiné comme appareil de protection dont aucun article
 n'en est un avec un courant assigné.
+Un fusible et un disjoncteur de caractéristique B, C, D, K ou Z ne se règlent pas : ils
+gardent le courant assigné de leur article, et le contrôle signale un autre courant défini
+pour l'appareil.
+Lorsque l'article ne dit pas s'il est réglable (ni caractéristique, ni plage de réglage),
+le plus grand des deux courants compte, avec un message.
 
 ## Calculs électriques et vérification
 

@@ -313,7 +313,7 @@ pub fn type_designation(prj: &Project, tag: &str) -> Option<String> {
 /// The type of the part of a device as type designation: the type number of its first
 /// part, else its part number; None without a part.
 pub fn part_type(prj: &Project, tag: &str) -> Option<String> {
-    let number = &prj.devices.get(tag)?.parts.first()?.number;
+    let number = &prj.devices.get(tag)?.first_part()?.number;
     // A variant takes the type number of its base (roadmap 2.22).
     let find = |n: &str| prj.parts.iter().find(|p| p.number == n);
     let part = find(number).map(|p| openecraft_parts::variant::resolve(p, &find));

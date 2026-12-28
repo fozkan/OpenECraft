@@ -75,7 +75,7 @@ fn round_trip_through_eplan_xml() {
     let mut parts = from_eplan_xml(SAMPLE).unwrap();
     parts[1].accessory = true;
     let xml = to_eplan_xml(&parts);
-    assert!(xml.contains("P_ARTICLE_DESCR1=\"en_US@Power contactor;\""));
+    assert!(xml.contains("P_ARTICLE_DESCR1=\"de_DE@Leistungsschütz;en_US@Power contactor;\""), "{xml}");
     assert!(xml.contains("P_ARTICLE_PRODUCTTOPGROUP=\"1\""));
     let back = from_eplan_xml(&xml).unwrap();
     assert_eq!(back.len(), parts.len());
@@ -619,6 +619,24 @@ fn part_variants_are_written_as_the_variants_of_one_part() {
     assert!(!find("ACME.LOST").is_variant(), "its part is not in the export");
 }
 
+/// Roadmap 4.4: a part keeps every language of its texts.
+#[test]
+fn the_texts_of_every_language_are_read_and_written() {
+    let xml = r#"<partsmanagement><part P_ARTICLE_PARTNR="A" P_ARTICLE_DESCR1="de_DE@Schütz;en_US@Contactor;??_??@K;"
+        P_ARTICLE_DESCR2="de_DE@Zeile 2;en_US@Line 2;" P_ARTICLE_NOTE="de_DE@Notiz;"/>
+        <part P_ARTICLE_PARTNR="B" P_ARTICLE_DESCR1="de_DE@Schütz;"/><part P_ARTICLE_PARTNR="C" P_ARTICLE_DESCR1="Plain"/></partsmanagement>"#;
+    let parts = from_eplan_xml(xml).unwrap();
+    assert_eq!((parts[0].description.as_str(), parts[0].description_in("de"), parts[0].description_in("fr")), ("Contactor", "Schütz", "Contactor"));
+    assert_eq!((parts[0].note_in("en"), parts[0].note_in("de")), ("Line 2\nNotiz", "Zeile 2\nNotiz"));
+    assert!(parts[1].descriptions.is_empty() && parts[2].descriptions.is_empty(), "one text needs no list");
+    let mut own = parts[0].clone();
+    own.description = "K1".into();
+    own.descriptions.insert("ja".into(), "J".into());
+    let written = to_eplan_xml(&[own]);
+    assert!(written.contains("P_ARTICLE_DESCR1=\"??_??@K1;de_DE@Schütz;en_US@Contactor;ja_JP@J;\""), "{written}");
+    assert_eq!(from_eplan_xml(&written).unwrap()[0].descriptions.len(), 3);
+}
+
 #[test]
 fn an_accessory_list_is_exported_as_the_accessories_of_its_parts() {
     let list = |key: &str, member: &str, how| Part { accessory_list: how, components: vec![crate::Component { number: member.into(), quantity: 1.0 }], ..crate::accessory::new_list(key.into(), "Contacts") };
@@ -631,4 +649,24 @@ fn an_accessory_list_is_exported_as_the_accessories_of_its_parts() {
     let flat = without_lists(&parts);
     // One of the list to choose from is not required by itself.
     assert_eq!((flat.len(), flat[0].accessories.join(" "), flat[0].required_accessories.join(" ")), (3, "A B".into(), "A".into()));
+}
+
+#[test]
+fn the_erp_number_goes_out_and_comes_back() {
+    let back = |part: Part| from_eplan_xml(&to_eplan_xml(&[part])).unwrap().remove(0);
+    let numbered = back(Part { number: "ACME.1".into(), identifier: "K".into(), erp_number: "4711".into(), ..Default::default() });
+    assert_eq!((numbered.erp_number.as_str(), numbered.identifier.as_str()), ("4711", ""));
+    // A file of an earlier version holds the identifying letter there.
+    let lettered = back(Part { number: "ACME.2".into(), identifier: "K".into(), ..Default::default() });
+    assert_eq!((lettered.erp_number.as_str(), lettered.identifier.as_str()), ("", "K"));
+}
+
+#[test]
+fn the_erp_number_of_a_part_with_variants_is_the_one_of_its_base() {
+    // The attributes of the `<part>` count for every variant; one ERP number belongs to one part.
+    let xml = r#"<r><part P_ARTICLE_PARTNR="ACME.1" P_ARTICLE_ERPNR="4711"><variant P_ARTICLE_VARIANT="1"/><variant P_ARTICLE_VARIANT="2"/><variant P_ARTICLE_VARIANT="3" P_ARTICLE_ERPNR="4713"/></part></r>"#;
+    let numbers = |parts: &[Part]| parts.iter().map(|p| p.erp_number.clone()).collect::<Vec<_>>();
+    let parts = from_eplan_xml(xml).unwrap();
+    assert_eq!(numbers(&parts), ["4711", "", "4713"]);
+    assert_eq!(numbers(&from_eplan_xml(&to_eplan_xml(&parts)).unwrap()), ["4711", "", "4713"]);
 }

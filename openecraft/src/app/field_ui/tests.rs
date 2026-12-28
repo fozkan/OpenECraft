@@ -389,28 +389,39 @@ fn typing_and_dragging_are_one_step_when_they_end() {
 }
 
 #[test]
-fn a_number_typed_that_is_no_number_does_not_break_undo() {
+fn a_number_typed_that_is_no_number_is_refused_and_one_of_before_does_not_break_undo() {
     let (mut session, [cab, ..]) = plant();
-    let (before, rev) = (project(&session), session.history.rev);
+    let (before, steps) = (project(&session), session.history.undo_steps());
     let mut field = session.prj.field.clone();
     field.nodes.iter_mut().find(|n| n.id == cab).unwrap().x = f32::NAN;
     open_field(&mut session, field.clone()).unwrap();
     // Drawn again with the value in the project: no new write.
     open_field(&mut session, field).unwrap();
     session.commit(true);
-    assert_eq!(session.history.rev, rev + 1);
-    assert!(session.prj.field.node(cab).unwrap().x.is_nan());
-    // Another frame of the pane with it is no edit.
+    assert_eq!((session.history.undo_steps(), session.take_notes().len()), (steps, 1), "refused and told");
+    assert_eq!(project(&session), before);
+    // One that others brought: another frame of the pane with it is no edit.
+    session.sync(|prj| {
+        let mut prj = prj.clone();
+        prj.field.nodes.iter_mut().find(|n| n.id == cab).unwrap().x = f32::NAN;
+        prj
+    });
     let writes = session.prj.writes();
     let same = session.prj.field.clone();
     open_field(&mut session, same).unwrap();
     assert_eq!((session.prj.writes(), session.has_open_ops()), (writes, false));
+    let (before, steps) = (format!("{:?}", session.prj.field), session.history.undo_steps());
+    let mut field = session.prj.field.clone();
+    field.rules.reserve = 3.0;
+    open_field(&mut session, field).unwrap();
+    session.commit(true);
+    assert_eq!((session.history.undo_steps(), session.take_notes().len()), (steps + 1, 0));
     session.undo();
-    assert_eq!(project(&session), before);
+    assert_eq!(format!("{:?}", session.prj.field), before);
     session.redo();
-    assert!(session.prj.field.node(cab).unwrap().x.is_nan());
+    assert!(session.prj.field.node(cab).unwrap().x.is_nan() && session.prj.field.rules.reserve == 3.0);
     session.undo();
-    assert_eq!(project(&session), before);
+    assert_eq!(format!("{:?}", session.prj.field), before);
 }
 
 #[test]

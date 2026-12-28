@@ -385,3 +385,15 @@ fn a_part_cleared_in_the_planning_leaves_no_blank_part_reference() {
     assert!(prj.devices.get("=A9-M60").unwrap().parts.is_empty(), "no part reference without a number");
     assert!(refinement_diff(&prj, seg, 0).is_empty());
 }
+
+#[test]
+fn a_transferred_part_leaves_the_contacts_of_a_plug() {
+    let mut prj = Project::default();
+    let contact = crate::model::PartRef { number: "T.PIN".into(), pins: vec!["1".into()], ..Default::default() };
+    prj.devices.entry("-X10".into()).or_default().parts.push(contact.clone());
+    assert_eq!(device_value(&prj, "-X10", "part"), "");
+    set_device_value(&mut prj, "-X10", "part", "T.HOUSING");
+    assert_eq!((device_value(&prj, "-X10", "part").as_str(), prj.devices["-X10"].parts.len()), ("T.HOUSING", 2));
+    set_device_value(&mut prj, "-X10", "part", "");
+    assert_eq!(prj.devices["-X10"].parts, [contact]);
+}

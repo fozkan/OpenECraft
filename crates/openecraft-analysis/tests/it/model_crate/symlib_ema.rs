@@ -408,6 +408,7 @@ fn referenced_devices_stay_separate_and_keep_the_macro_origin() {
     assert_eq!(list[0].devices[0].position, p(8., 8.));
     let m = openecraft_core::macros::eplan_window(&list[0]).unwrap();
     let stored = openecraft_core::macros::MacroLibrary::from_json(&serde_json::to_string(&m).unwrap()).unwrap();
+    use openecraft_core::macros::MacroExt;
     let clip = stored.macros[0].resolve(&Default::default());
     let mut target = openecraft_core::model::Project::new_default();
     openecraft_core::ops::paste(&mut target, 0, &clip, p(24., 24.));

@@ -77,13 +77,13 @@ fn close_jumps_merge_into_one() {
 fn tee_dots_follow_the_style_and_four_way_connections_keep_theirs() {
     let mut tee = cross();
     tee.wires[1].b = p(40.0, 40.0);
-    let q = p(40.0, 40.0);
-    assert_eq!(dot_radius(&tee, q, TeeStyle::Dot), Some(DOT_R));
-    assert_eq!(dot_radius(&tee, q, TeeStyle::LargeDot), Some(LARGE_DOT_R));
-    assert_eq!(dot_radius(&tee, q, TeeStyle::None), None);
+    let dot = |page: &Page, style| dot_radius(crate::netlist::junctions::arms(page, p(40.0, 40.0)).as_deref(), style);
+    assert_eq!(dot(&tee, TeeStyle::Dot), Some(DOT_R));
+    assert_eq!(dot(&tee, TeeStyle::LargeDot), Some(LARGE_DOT_R));
+    assert_eq!(dot(&tee, TeeStyle::None), None);
     let mut four = cross();
     four.wires = vec![wire(1, p(20.0, 40.0), p(40.0, 40.0)), wire(2, p(40.0, 40.0), p(60.0, 40.0)), wire(3, p(40.0, 20.0), p(40.0, 60.0))];
-    assert_eq!(dot_radius(&four, q, TeeStyle::None), Some(DOT_R));
+    assert_eq!(dot(&four, TeeStyle::None), Some(DOT_R));
 }
 
 /// Wire strokes and filled dots drawn.
@@ -134,4 +134,37 @@ fn pages_draw_jumps_and_dots_in_the_style_of_the_project() {
     // The setting is kept in the project file.
     let back = Project::from_json(&prj.to_json()).unwrap();
     assert_eq!(back.wire_settings, prj.wire_settings);
+}
+
+#[test]
+fn crossings_are_those_of_every_pair_of_wires() {
+    let mut seed = 3u32;
+    let mut below = |n: u32| {
+        seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+        (seed >> 16) % n
+    };
+    let mut found = 0;
+    for _ in 0..200 {
+        let mut page = cross();
+        page.wires.clear();
+        for id in 1..=30 {
+            // Some places are a little off the grid, about as far as a wire end reaches.
+            let mut at = || 4.0 * below(8) as f32 + [0.0, 0.0, 0.004, -0.008, 0.012][below(5) as usize];
+            let (a, x, y) = (p(at(), at()), at(), at());
+            page.wires.push(wire(id, a, if id % 2 == 0 { p(x, a.y) } else { p(a.x, y) }));
+        }
+        let mut pairs = Vec::new();
+        let ends: HashSet<_> = page.wires.iter().flat_map(|w| [w.a.key(), w.b.key()]).collect();
+        for h in page.wires.iter().filter(|w| level(w)) {
+            for v in page.wires.iter().filter(|w| upright(w)) {
+                let q = p(v.a.x, h.a.y);
+                if on_segment_interior(q, h.a, h.b) && on_segment_interior(q, v.a, v.b) && !ends.contains(&q.key()) {
+                    pairs.push((q, h.id, v.id));
+                }
+            }
+        }
+        assert_eq!(crossings(&page, &[]), pairs);
+        found += pairs.len();
+    }
+    assert!(found > 1000, "{found}");
 }

@@ -462,6 +462,7 @@ Give the latitude and the longitude together	Geef de breedtegraad en de lengtegr
 Give the latitude and the longitude: the reference point of the plot has none	Geef de breedtegraad en de lengtegraad op: het referentiepunt van het perceel heeft er geen
 Give the month and the day together	Geef de maand en de dag samen op
 Give the name and the text of the file, or remove	Geef de naam en de tekst van het bestand op, of verwijder
+Give the segments or the scheme of a plugin, not both	Geef de segmenten of het schema van een plugin op, niet beide
 Give the text of a weather file (epw), synthetic or remove	Geef de tekst van een weerbestand (epw), synthetisch of verwijder
 Give the window (id) or the room	Geef het raam (id) of de ruimte op
 Give x and y or a symbol	Geef x en y of een symbool op
@@ -797,6 +798,7 @@ Name both the building and the roof, or neither for a freestanding PV array	Geef
 Name in the list of templates	Naam in de lijst van sjablonen
 Name of a revision or checkpoint of the project to compare with instead	Naam van een revisie of controlepunt van het project om in plaats daarvan mee te vergelijken
 Name of a scenario of the project to play	Naam van een scenario van het project dat wordt afgespeeld
+Name of a scheme a plugin offers for the kind (offered of list_numbering_schemes), copied into the project in place of segments	Naam van een schema dat een plugin voor de soort aanbiedt (offered van list_numbering_schemes), in plaats van segments naar het project gekopieerd
 Name of the assembly	Naam van het samenstel
 Name of the bar, e.g. L1 -Q1	Naam van de rail, bijv. L1 -Q1
 Name of the block	Naam van het blok
@@ -876,6 +878,7 @@ No page template named {}	Geen paginasjabloon met de naam {}
 No page type {}	Geen paginatype {}
 No panel item with id {}	Geen element met de ID {}
 No plot frame named {}	Geen plotkader met de naam {}
+No plugin offers a numbering scheme {} for the kind {}	Geen plugin biedt een nummeringsschema {} voor de soort {}
 No potential definition {}	Geen potentiaaldefinitie {}
 No project function definition {}	Geen projectfunctiedefinitie {}
 No reference drawing {}	Geen referentietekening {}
@@ -1771,6 +1774,7 @@ z of the foot of the rod in the floor plan of the building, mm	z van de voet van
 {} has no enclosure bayed to its right side	Aan de rechterzijde van {} is geen behuizing gekoppeld
 {} has no enclosure system; give one	{} heeft geen behuizingssysteem; geef er een op
 {} has no mounting plane {}	{} heeft geen montagevlak {}
+{} has no price in {}	{} heeft geen prijs in {}
 {} has no window to the sky	{} heeft geen raam naar de hemel
 {} is a built-in frame; give the frame a new name	{} is een ingebouwd kader; geef het kader een nieuwe naam
 {} is a built-in title block; give the title block a new name	{} is een ingebouwd titelblok; geef het titelblok een nieuwe naam
@@ -1802,4 +1806,3 @@ z of the foot of the rod in the floor plan of the building, mm	z van de voet van
 {}: part {} is discontinued	{}: artikel {} is niet meer leverbaar
 {}: part {} is discontinued, successor {}	{}: artikel {} is niet meer leverbaar, opvolger {}
 {}: the program to run is missing	{}: het uit te voeren programma ontbreekt
-{}: {} is too large	{}: {} is te groot

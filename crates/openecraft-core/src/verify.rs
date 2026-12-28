@@ -58,11 +58,13 @@ fn ids(prj: &Project) -> Vec<(u64, Option<usize>)> {
     v
 }
 
-/// Device tags something in the project refers to.
+/// Device tags something in the project refers to, and those of the plugs with a definition, which
+/// need no symbol.
 fn used_tags(prj: &Project) -> BTreeSet<String> {
     let mut tags: BTreeSet<String> = prj.pages.iter().flat_map(|p| p.symbols.iter()).map(|s| s.tag.clone()).collect();
     tags.extend(prj.switched_off().flat_map(|item| item.symbols()).map(|s| s.tag.clone()));
     tags.extend(prj.layout.enclosures.iter().flat_map(|e| e.items.iter()).map(|i| i.tag.clone()));
+    tags.extend(prj.plugs.iter().filter(|(_, d)| d.definition.is_some()).map(|(t, _)| t.clone()));
     tags.remove("");
     tags
 }
@@ -249,12 +251,13 @@ pub fn repair(prj: &mut Project) -> Vec<String> {
     let mut renumbered = 0;
     // The new ids of renumbered symbols, for their further placements.
     let mut new = std::collections::BTreeMap::new();
-    let client = prj.client;
+    let (client, floor) = (prj.client, prj.id_floor.clone());
     for pi in 0..prj.pages.len() {
         let mut fresh = |id: &mut u64, next: &mut u64| {
             if !seen.insert(*id) {
-                *id = crate::objectid::make(client, *next);
-                *next += 1;
+                let n = floor.fit(client, *next);
+                *id = crate::objectid::make(client, n);
+                *next = n + 1;
                 seen.insert(*id);
                 renumbered += 1;
             }

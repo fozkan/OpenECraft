@@ -390,7 +390,6 @@ Contactor coil KM (GOST)	Mágneskapcsoló tekercse KM (GOST)
 Contactor main contacts KM (GB)	Mágneskapcsoló főérintkezői KM (GB)
 Contactor main contacts KM (GOST)	Mágneskapcsoló főérintkezői KM (GOST)
 Contactor main contacts MC (JIS)	Mágneskapcsoló főérintkezői MC (JIS)
-Contacts	Érintkezők
 Contacts of relays, contactors and timers	Relék, mágneskapcsolók és időrelék érintkezői
 Contents	Tartalom
 Continued on the next page	Folytatás a következő oldalon
@@ -451,6 +450,7 @@ Cross-section {} carries {} A, less than the {} A of {}	A(z) {} keresztmetszet {
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	A(z) {}. lapon lévő kereszteződés nem illik a vezetékeihez: mind a négy irányban vezeték kell, és nem lehet ott csatlakozási pont
 Cubic metre per hour	Köbméter óránként
 Cubic metre per second	Köbméter másodpercenként
+Currency of the part prices	A cikkárak pénzneme
 Current capacity (A)	Áramterhelhetőség (A)
 Current consumption	Áramfelvétel
 Current of the mains and delta contactor	A hálózati és a delta mágneskapcsoló árama
@@ -498,7 +498,6 @@ Default folder of libraries	A könyvtárak alapértelmezett mappája
 Default folder of projects	A projektek alapértelmezett mappája
 Default folder of templates	A sablonok alapértelmezett mappája
 Default {} ({})	Alapértelmezés {} ({})
-Definition	Definíció
 Definition points on no line	Vezetéken kívüli definíciós pontok
 Definition points that contradict each other	Egymásnak ellentmondó definíciós pontok
 Degree	Fok
@@ -612,7 +611,6 @@ EMC cable gland	EMC-kábeltömszelence
 EMC environment	EMC-környezet
 ERP	ERP
 ERP item master and bill of materials (CSV)	ERP-cikktörzs és anyagjegyzék (CSV)
-ERP number	ERP-szám
 ETIM class	ETIM-osztály
 Earth electrode	Földelő
 Earth rod	Rúdföldelő

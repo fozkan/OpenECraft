@@ -15,7 +15,8 @@ pub struct SharedList<T>(Vec<Arc<T>>);
 
 /// Whether `a` and `b` hold the same, a value that is not a number too (`==` never finds such a value equal to itself):
 /// those that are not equal to themselves are compared by their text, which costs nothing for the others. As in `==` the
-/// ids a text is bound to (`DeviceRef`, `CableRef`) are left out, and 0.0 is -0.0.
+/// ids a text is bound to (`DeviceRef`, `CableRef`) are left out, and 0.0 is -0.0. So a `Debug` written by hand for data of a
+/// page may leave nothing else out: two different values would count as the same.
 #[allow(clippy::eq_op)]
 pub(crate) fn same<T: PartialEq + std::fmt::Debug + ?Sized>(a: &T, b: &T) -> bool {
     a == b || (a != a && b != b && compared(&format!("{a:?}")) == compared(&format!("{b:?}")))

@@ -59,7 +59,12 @@ fn objects(rows: &[Row]) -> Value {
 }
 
 fn part(prj: &Project, number: &str) -> Option<Part> {
-    crate::parts::find_part(prj, None, number).map(std::borrow::Cow::into_owned)
+    crate::parts::shown_part(prj, number).map(std::borrow::Cow::into_owned)
+}
+
+/// A price of a part from [`part`]; empty when it has none in the currency chosen for the project.
+fn priced(prj: &Project, p: &Part, text: String) -> String {
+    if crate::parts::price_missing(prj, p) { String::new() } else { text }
 }
 
 fn page_kind(k: PageKind) -> &'static str {
@@ -99,14 +104,14 @@ fn items(prj: &Project, an: &Analysis) -> Vec<Row> {
                 (Field::ItemId, link.item_id),
                 (Field::Revision, link.revision),
                 (Field::Lifecycle, link.lifecycle),
-                (Field::Description, p.description),
-                (Field::Manufacturer, p.manufacturer),
-                (Field::TypeNumber, p.type_number),
-                (Field::OrderNumber, p.order_number),
-                (Field::Supplier, p.supplier),
+                (Field::Description, p.description.clone()),
+                (Field::Manufacturer, p.manufacturer.clone()),
+                (Field::TypeNumber, p.type_number.clone()),
+                (Field::OrderNumber, p.order_number.clone()),
+                (Field::Supplier, p.supplier.clone()),
                 (Field::Quantity, fmt_number(l.quantity)),
                 (Field::Unit, l.unit),
-                (Field::Price, fmt_number(p.price / p.price_unit.max(1) as f32)),
+                (Field::Price, priced(prj, &p, fmt_number(p.price / p.price_unit.max(1) as f32))),
                 (Field::Currency, p.currency),
                 (Field::Stock, link.stock.map(fmt_number).unwrap_or_default()),
                 (Field::LeadTime, link.lead_time.map(|d| d.to_string()).unwrap_or_default()),
@@ -120,7 +125,7 @@ fn devices(prj: &Project) -> Vec<Row> {
     prj.devices
         .iter()
         .map(|(tag, d)| {
-            let number = d.parts.first().map(|r| r.number.clone()).unwrap_or_default();
+            let number = d.first_part().map(|r| r.number.clone()).unwrap_or_default();
             let p = part(prj, &number).unwrap_or_default();
             vec![
                 (Field::Tag, tag.clone()),
@@ -363,9 +368,9 @@ pub fn procurement(prj: &Project, an: &Analysis) -> String {
                 (Field::Stock, link.stock.map(fmt_number).unwrap_or_default()),
                 (Field::ToOrder, fmt_number(to_order)),
                 (Field::Unit, l.unit),
-                (Field::Price, fmt_number(p.price / p.price_unit.max(1) as f32)),
+                (Field::Price, priced(prj, &p, fmt_number(p.price / p.price_unit.max(1) as f32))),
                 (Field::Currency, p.currency.clone()),
-                (Field::Total, format!("{:.2}", p.total_price(to_order))),
+                (Field::Total, priced(prj, &p, format!("{:.2}", p.total_price(to_order)))),
                 (Field::OrderStatus, link.order_status),
                 (Field::Ordered, link.ordered.map(fmt_number).unwrap_or_default()),
                 (Field::Delivery, link.delivery),

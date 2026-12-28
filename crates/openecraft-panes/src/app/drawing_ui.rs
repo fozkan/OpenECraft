@@ -442,6 +442,9 @@ pub fn text_properties(ui: &mut egui::Ui, prj: &crate::session::Prj, t: &mut Tex
             }
         });
         ui.end_row();
+        ui.label(tr("Languages"));
+        super::arrangement_ui::languages(ui, "tlanguages", &mut t.languages, &prj.languages.all());
+        ui.end_row();
         ui.label(tr("Layer"));
         layer_combo(ui, "tlayer", &mut t.layer, names);
         ui.end_row();

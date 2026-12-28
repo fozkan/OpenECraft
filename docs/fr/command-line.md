@@ -766,6 +766,23 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   (l'annulation ne reprend pas ce que l'autre programme a modifié) et mémorise les fichiers
   d'une exécution à l'autre : un pull fait pendant qu'il était fermé est donc traité de la
   même façon.
+  Dans un dossier de projet, des commandes lancées en même temps écrivent l'une après
+  l'autre : celle qui trouve le dossier modifié depuis sa lecture le relit et s'exécute de
+  nouveau, comme si elle avait été lancée en dernier. `batch`, `run_script`, les outils qui ont
+  besoin de la session ou de fichiers, les commandes de plugins qui lancent un autre programme
+  et une session MCP ne s'exécutent pas de nouveau : ils refont leurs modifications sur les
+  pages telles qu'elles sont maintenant. Là où les deux ont modifié la même valeur, rien n'est
+  écrit : la commande se termine par `changed_elsewhere` et nomme les valeurs. De même si le
+  dossier a été renommé ou déplacé entre-temps ; un programme qui ne finit pas d'écrire en 10
+  secondes la termine par `locked`.
+- **Un fichier de projet (`.oec`) modifié par un autre programme** après son ouverture n'est
+  pas écrasé. L'éditeur demande : enregistrer sous un autre nom, écraser ou annuler. Une
+  commande se termine par `changed_elsewhere` (code de sortie 18) et dit ce qui n'est pas
+  enregistré ; relancez-la, ou avec `--overwrite_changed`. Dans une session MCP, le projet
+  reste ouvert avec les modifications ; `save_project --overwrite_changed` écrase le fichier.
+  Ce que l'autre programme avait écrit est alors conservé à côté du fichier sous
+  `<file>.replaced-<n>` ; l'ouverture suivante nomme la copie. Un agent IA n'écrase
+  pas des validations ou des réglages de vérification autres que ceux de son projet.
 - Les paramètres s'écrivent `--name value` (aussi `--name=value`, ou tous à la fois avec
   `--json '{…}'`) ; les listes comme `--ids 3,4` et les points comme `--points "0,0 40,0"` ;
   les listes de codes, de repères ou de langues sont séparées par des virgules ou des
@@ -1066,7 +1083,7 @@ plugin le nomme dans sa réponse (`"code"`, voir [plugins](plugins.md#protocole)
 | Code | Code de sortie | Signification |
 | --- | --- | --- |
 | `failed` | 1 | toute autre erreur |
-| `locked` | 10 | pages et objets libérés, protégés ou générés, une page verrouillée par un autre utilisateur |
+| `locked` | 10 | pages et objets libérés, protégés ou générés, une page verrouillée par un autre utilisateur, un dossier de projet qu'un autre programme est en train d'écrire |
 | `name_conflict` | 11 | le nom est déjà pris |
 | `not_found` | 12 | aucun objet, élément, commande ou outil de ce nom ou de cet identifiant, ou un paramètre ou une valeur de paramètre inconnus |
 | `refused` | 13 | non autorisé : les droits de l'utilisateur (un serveur a répondu 401 ou 403), un fichier hors du dossier du serveur MCP, une modification en mode *Demander* de l'éditeur, un appel que l'utilisateur de l'éditeur n'a pas autorisé |
@@ -1074,6 +1091,7 @@ plugin le nomme dans sa réponse (`"code"`, voir [plugins](plugins.md#protocole)
 | `needs_upgrade` | 15 | le fichier ou le plugin a été écrit pour une version plus récente |
 | `cancelled` | 16 | arrêté avant d'être terminé : un plugin qui n'a pas répondu à temps, une requête que l'utilisateur de l'éditeur a arrêtée |
 | `conflict` | 17 | la modification produit un message d'un type que le schéma de vérification règle sur empêcher les erreurs (`set_message_type`) |
+| `changed_elsewhere` | 18 | un autre programme a modifié le fichier, ou les mêmes valeurs d'un dossier de projet, après leur lecture : rien n'a été écrit |
 
 `OPENECRAFT_LOG` nomme un fichier journal de la ligne de commande et du serveur MCP : il
 reçoit le nom et le code de chaque commande échouée et les paniques (aussi les debug

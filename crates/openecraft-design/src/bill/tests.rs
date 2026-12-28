@@ -3,7 +3,7 @@ use crate::model::PartRef;
 use crate::parts::{Component, Part, PartRole};
 
 fn row(number: &str, id: u64, role: PartRole, accessory_of: u64) -> PartRef {
-    PartRef { number: number.into(), count: 1, total: true, id, role, accessory_of }
+    PartRef { number: number.into(), count: 1, total: true, id, role, accessory_of, ..Default::default() }
 }
 
 /// An accessory is a row of its own, an accessory of an accessory too, each with its own id; a

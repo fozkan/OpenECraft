@@ -13,7 +13,7 @@ use openecraft_core::fsys::{self, display_path, FileSystem};
 use openecraft_core::model::Project;
 use openecraft_core::storage::merge::{bring_back, resolve, Change, Choices, Conflict, Resolved};
 use openecraft_core::storage::{snapshots, Files};
-use openecraft_core::store::{journal_history, layout};
+use openecraft_core::store::{fold, journal_history, layout};
 use openecraft_i18n::{io_error, tr, tr_fmt};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -230,8 +230,10 @@ pub fn finish(order: &Order, seen: &Conflicts, choices: &Choices, agreed: &[Numb
     if cancelled() {
         return Err(crate::sync::cancelled_text());
     }
+    // Until the files are written, not longer: a hook of the commit may write the folder too.
+    let turn = turn(dir, entry)?;
     as_git_left_them(dir, &merge.prefix, &files)?;
-    commit(&work, &merge.prefix, &files).map(|done| Asked::Done(Finished::Done(done)))
+    commit(&work, &merge.prefix, &files, turn, entry).map(|done| Asked::Done(Finished::Done(done)))
 }
 
 /// Puts `files` into the index of `work`; the tree of it.
@@ -305,9 +307,14 @@ fn write(path: &Path, content: Option<&[u8]>) -> Result<(), String> {
     done.map_err(|e| crate::run::cannot_write(path, &e))
 }
 
-/// Writes `files` into the folder and commits the index of `work`, which has them, as the merge; without a commit the files
-/// are put back.
-fn commit(work: &Work, prefix: &str, files: &Changed) -> Result<Done, String> {
+/// The right to write the project folder; none for a split project, which has no such lock.
+fn turn(dir: &Path, entry: &str) -> Result<Option<fold::Turn>, String> {
+    if layout::is_manifest(&dir.join(entry)) { fold::turn(&fsys::Native, dir).map(Some) } else { Ok(None) }
+}
+
+/// Writes `files` into the folder, which `held` is for until then, and commits the index of `work`, which has them, as the
+/// merge; without a commit the files are put back.
+fn commit(work: &Work, prefix: &str, files: &Changed, held: Option<fold::Turn>, entry: &str) -> Result<Done, String> {
     let head = commit_of(work.dir, "HEAD")?;
     let mut before = Vec::new();
     let mut written = Ok(());
@@ -322,11 +329,13 @@ fn commit(work: &Work, prefix: &str, files: &Changed) -> Result<Done, String> {
             break;
         }
     }
+    drop(held);
     let ran = written.and_then(|()| work.run(work.top, true, &["commit", "-q", "--no-edit", "--cleanup=strip"], b""));
     let mut note = None;
     if let Err(e) = ran {
         // Also an error can come after the commit, as when a hook that runs after it is stopped.
         if commit_of(work.dir, "HEAD")? == head {
+            let _turn = turn(work.dir, entry);
             // One that fails keeps no other from being put back.
             let left: Vec<String> = before.iter().filter_map(|(path, was)| write(path, was.as_deref()).err()).collect();
             return Err(if left.is_empty() { e } else { tr_fmt!("The merge was not finished, and not every file could be put back: {}", left.join("; ")) });

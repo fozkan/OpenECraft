@@ -94,13 +94,20 @@ fn a_further_representation_type_takes_the_values_and_not_the_bindings() {
     let mut lib = MacroLibrary::default();
     lib.upsert(m);
     let b = &prj.pages[0].macro_boxes[0];
-    assert_eq!((b.representation.as_str(), macro_boxes::state(&lib, b)), (SINGLE_LINE, State::Current));
+    assert_eq!((b.representation.as_str(), macro_boxes::state(&prj, &lib, b)), (SINGLE_LINE, State::Current));
     let id = b.id;
     prj.pages[0].texts[0].text = "changed".into();
     macro_boxes::save_to_library(&mut prj, 0, id, &mut lib).unwrap();
     let m = lib.get("Socket").unwrap();
     assert_eq!((m.representations[0].clip.texts[0].text.as_str(), m.clip.texts[0].text.as_str()), ("changed", "{ROOM}"));
     assert!(m.children.contains_key(&child) && m.combinations.len() == 2);
+    // So it does in a library without the macro, from the one the project keeps.
+    let id = prj.pages[0].macro_boxes[0].id;
+    prj.pages[0].texts[0].text = "again".into();
+    let mut empty = MacroLibrary::default();
+    macro_boxes::save_to_library(&mut prj, 0, id, &mut empty).unwrap();
+    let m = empty.get("Socket").unwrap();
+    assert_eq!((m.representations[0].clip.texts[0].text.as_str(), m.clip.texts[0].text.as_str()), ("again", "{ROOM}"));
 }
 
 #[test]
@@ -265,9 +272,13 @@ fn a_box_keeps_the_values_given_and_is_updated_with_them() {
     let mut lib = MacroLibrary { macros: vec![with_variant()] };
     macro_boxes::place(&mut prj, 0, &lib.macros[0], &values(&[("outlets", "3"), ("usb", "")]), p(50.0, 50.0)).unwrap();
     assert_eq!(prj.pages[0].macro_boxes[0].values, values(&[("outlets", "3")]));
-    assert_eq!(macro_boxes::state(&lib, &prj.pages[0].macro_boxes[0]), State::Current);
+    // A placeholder left blank is no parameter: an update must not show its name again.
+    let mut other = Project::default();
+    macro_boxes::place(&mut other, 0, &lib.macros[0], &values(&[("outlets", "3"), ("ROOM", "")]), p(50.0, 50.0)).unwrap();
+    assert_eq!(other.pages[0].macro_boxes[0].values, values(&[("outlets", "3"), ("ROOM", "")]));
+    assert_eq!(macro_boxes::state(&prj, &lib, &prj.pages[0].macro_boxes[0]), State::Current);
     lib.macros[0].combinations[1].part = "SO-3V".into();
-    assert_eq!(macro_boxes::state(&lib, &prj.pages[0].macro_boxes[0]), State::Outdated);
+    assert_eq!(macro_boxes::state(&prj, &lib, &prj.pages[0].macro_boxes[0]), State::Outdated);
     assert_eq!(macro_boxes::update(&mut prj, &lib).updated, 1);
     let tag = prj.pages[0].symbols[0].tag.clone();
     let main = |prj: &Project| prj.devices[&tag].parts.iter().map(|p| p.number.clone()).collect::<Vec<_>>();
@@ -312,8 +323,54 @@ fn an_update_reaches_a_bound_property_stored_as_a_row_and_leaves_released_pages(
     prj.pages.push(other);
     lib.macros[0].combinations[1].part = "SO-3V".into();
     assert_eq!(macro_boxes::update(&mut prj, &lib).updated, 1);
-    assert_eq!(current(&prj).as_deref(), Some("3"));
     assert_eq!(prj.pages[1].symbols[0].template, 2, "a released page stays");
+    // The value set by hand stays until its binding gives another.
+    assert_eq!(current(&prj).as_deref(), Some("7"));
+    lib.macros[0].bindings.last_mut().unwrap().value = "outlets & \"0\"".into();
+    assert_eq!(macro_boxes::update(&mut prj, &lib).updated, 1);
+    assert_eq!(current(&prj).as_deref(), Some("30"));
+}
+
+#[test]
+fn the_project_keeps_a_macro_with_parameters_and_works_without_the_library() {
+    let none = MacroLibrary::default();
+    let mut prj = Project::default();
+    let plain = Macro { name: "Plain".into(), clip: socket().clip, ..Default::default() };
+    macro_boxes::place(&mut prj, 0, &plain, &Values::new(), p(50.0, 50.0)).unwrap();
+    assert!(prj.component_classes.is_empty());
+    // As the library has it, whatever variant was asked for.
+    let m = with_variant();
+    macro_boxes::place(&mut prj, 0, &m.with_variant("").unwrap(), &values(&[("outlets", "3")]), p(90.0, 50.0)).unwrap();
+    assert_eq!(prj.component_classes, [m.clone().into()]);
+    let kept = prj.component_classes.clone();
+    macro_boxes::place(&mut prj, 0, &m, &values(&[("outlets", "1")]), p(130.0, 50.0)).unwrap();
+    assert_eq!(prj.component_classes, kept);
+    let state = |prj: &Project, lib: &MacroLibrary, i: usize| macro_boxes::state(prj, lib, &prj.pages[0].macro_boxes[i]);
+    assert_eq!((state(&prj, &none, 0), state(&prj, &none, 1)), (State::Missing, State::Current));
+    // A newer one of the library is taken with the update.
+    let mut lib = MacroLibrary { macros: vec![m] };
+    lib.macros[0].combinations[1].part = "SO-3V".into();
+    assert_eq!(state(&prj, &lib, 1), State::Outdated);
+    assert_eq!(macro_boxes::update(&mut prj, &lib).updated, 2);
+    assert_eq!((prj.component_classes.len(), &*prj.component_classes[0]), (1, &lib.macros[0]));
+    assert_eq!((state(&prj, &lib, 1), state(&prj, &none, 1)), (State::Current, State::Current));
+    // Also one that changes no box.
+    lib.macros[0].description = "Newer".into();
+    assert_eq!(macro_boxes::update(&mut prj, &lib).updated, 0);
+    assert_eq!(*prj.component_classes[0], lib.macros[0]);
+    // Saving a box back into a library without the macro keeps its parameters.
+    let (id, mut empty) = (prj.pages[0].macro_boxes[1].id, MacroLibrary::default());
+    macro_boxes::save_to_library(&mut prj, 0, id, &mut empty).unwrap();
+    assert_eq!((&empty.macros[0].parameters, &empty.macros[0].combinations), (&lib.macros[0].parameters, &lib.macros[0].combinations));
+    assert_eq!(*prj.component_classes[0], empty.macros[0]);
+    // The page of a page macro has a box: the project keeps the macro with it, and takes the newer one.
+    let mut page = Macro { name: "Page".into(), kind: crate::macros::MacroKind::Page, ..socket() };
+    crate::macros::insert_page(&mut prj, 0, &page, &Values::new()).unwrap();
+    assert_eq!(prj.pages[1].macro_boxes[0].children.len(), 2);
+    assert_eq!(crate::macros::kept(&prj, "Page"), Some(&page));
+    page.description = "Newer".into();
+    macro_boxes::update(&mut prj, &MacroLibrary { macros: vec![page.clone()] });
+    assert_eq!(crate::macros::kept(&prj, "Page"), Some(&page));
 }
 
 #[test]
@@ -333,7 +390,7 @@ fn saving_a_box_keeps_the_parameters_and_the_other_variants() {
         assert_eq!((&saved.variants, &saved.parameters, &saved.combinations, &saved.value_sets), (&m.variants, &m.parameters, &m.combinations, &m.value_sets));
         let key = saved.children["x1"];
         assert!(saved.clip.symbols.iter().any(|s| s.id == key.item), "the key goes to the new item");
-        assert_eq!(macro_boxes::state(&lib, &prj.pages[0].macro_boxes[0]), State::Current);
+        assert_eq!(macro_boxes::state(&prj, &lib, &prj.pages[0].macro_boxes[0]), State::Current);
         // The parts of the combinations that are not drawn stay in the library.
         assert_eq!(saved.clip.parts.iter().any(|p| p.number == "SO-3U"), m.is_class());
     }

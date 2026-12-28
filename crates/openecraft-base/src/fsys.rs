@@ -397,7 +397,13 @@ pub fn held(e: &io::Error) -> bool {
 /// on the disk. In a folder that lets this user make no file at all, it is written in place without a copy. An access
 /// list set on the file itself is not kept by a rename.
 pub fn save_file(path: &Path, bytes: &[u8]) -> io::Result<()> {
-    save_with(path, bytes, give_owner, rename_held)
+    save_with(path, bytes, give_owner, rename_held, |_| Ok(()))
+}
+
+/// [`save_file`] that asks `ready` with the file it writes, links followed, when the new content is on the disk and is to
+/// take its place: after an error of it the file is as it was.
+pub fn save_file_if(path: &Path, bytes: &[u8], ready: impl FnOnce(&Path) -> io::Result<()>) -> io::Result<()> {
+    save_with(path, bytes, give_owner, rename_held, ready)
 }
 
 /// What the name of the temporary file of [`save_file`] begins with, before 16 digits and `.tmp`.
@@ -442,12 +448,12 @@ fn is_own(_: &std::fs::Metadata) -> bool {
     true
 }
 
-fn save_with(path: &Path, bytes: &[u8], own: impl FnOnce(&std::fs::File, &std::fs::Metadata) -> io::Result<()>, rename: impl FnOnce(&Path, &Path) -> io::Result<()>) -> io::Result<()> {
+fn save_with(path: &Path, bytes: &[u8], own: impl FnOnce(&std::fs::File, &std::fs::Metadata) -> io::Result<()>, rename: impl FnOnce(&Path, &Path) -> io::Result<()>, ready: impl FnOnce(&Path) -> io::Result<()>) -> io::Result<()> {
     let path = &written_path(&Native, path);
     let old = std::fs::metadata(path).ok();
     if old.as_ref().is_some_and(|old| !old.is_file()) {
         // A device or a pipe takes no rename.
-        return std::fs::write(path, bytes);
+        return ready(path).and_then(|()| std::fs::write(path, bytes));
     }
     if old.is_some() {
         std::fs::OpenOptions::new().write(true).open(path)?;
@@ -463,7 +469,7 @@ fn save_with(path: &Path, bytes: &[u8], own: impl FnOnce(&std::fs::File, &std::f
     // Closed before it is renamed.
     let kept = match options.open(&tmp) {
         Ok(mut file) => io::Write::write_all(&mut file, bytes).map(|()| old.as_ref().map_or(Ok(()), |old| own(&file, old))),
-        Err(e) if old.is_some() && matches!(e.kind(), ErrorKind::PermissionDenied | ErrorKind::ReadOnlyFilesystem) => return write_in_place(path, bytes),
+        Err(e) if old.is_some() && matches!(e.kind(), ErrorKind::PermissionDenied | ErrorKind::ReadOnlyFilesystem) => return ready(path).and_then(|()| write_in_place(path, bytes)),
         Err(e) => return Err(e),
     };
     let kept = match kept.and_then(|kept| Native.flush(&tmp).map(|()| kept)) {
@@ -473,6 +479,10 @@ fn save_with(path: &Path, bytes: &[u8], own: impl FnOnce(&std::fs::File, &std::f
             return Err(e);
         }
     };
+    if let Err(e) = ready(path) {
+        let _ = std::fs::remove_file(&tmp);
+        return Err(e);
+    }
     if let Err(e) = kept.and_then(|()| rename(&tmp, path)) {
         let Some(old) = old else {
             let _ = std::fs::remove_file(&tmp);
@@ -492,10 +502,51 @@ fn save_with(path: &Path, bytes: &[u8], own: impl FnOnce(&std::fs::File, &std::f
 /// What the name of a copy of unsaved content adds to that of its file, before a number.
 const UNSAVED: &str = ".unsaved-copy-";
 
+/// What the name of a copy of content that was overwritten adds to that of its file, before a number.
+const REPLACED: &str = ".replaced-";
+
 /// The copies of content that did not reach the file `path`, because writing it in place was stopped ([`save_file`]).
 pub fn unsaved_copies(path: &Path) -> Vec<PathBuf> {
+    copies_named(path, UNSAVED)
+}
+
+/// The copies of what other programs had written to the file `path` before it was overwritten ([`keep_replaced`]).
+pub fn replaced_copies(path: &Path) -> Vec<PathBuf> {
+    copies_named(path, REPLACED)
+}
+
+/// Keeps the content `bytes` of the file `path`, which is to be overwritten, beside it as `<file>.replaced-<n>`, flushed and
+/// for those who may read the file.
+pub fn keep_replaced(path: &Path, bytes: &[u8]) -> io::Result<PathBuf> {
     let path = &written_path(&Native, path);
-    let Some(name) = path.file_name().map(|name| format!("{}{UNSAVED}", name.to_string_lossy())) else { return Vec::new() };
+    let old = std::fs::metadata(path)?;
+    for n in 1..1000 {
+        let mut name = path.file_name().unwrap_or_default().to_owned();
+        name.push(format!("{REPLACED}{n}"));
+        let copy = path.with_file_name(name);
+        let mut options = std::fs::OpenOptions::new();
+        options.write(true).create_new(true);
+        #[cfg(unix)]
+        std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
+        let written = match options.open(&copy) {
+            Ok(mut file) => io::Write::write_all(&mut file, bytes),
+            Err(e) if e.kind() == ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(e),
+        };
+        if let Err(e) = written.and_then(|()| Native.flush(&copy)) {
+            let _ = std::fs::remove_file(&copy);
+            return Err(e);
+        }
+        share_with_group(&copy, &old);
+        let _ = Native.flush(parent_of(path));
+        return Ok(copy);
+    }
+    Err(ErrorKind::AlreadyExists.into())
+}
+
+fn copies_named(path: &Path, kind: &str) -> Vec<PathBuf> {
+    let path = &written_path(&Native, path);
+    let Some(name) = path.file_name().map(|name| format!("{}{kind}", name.to_string_lossy())) else { return Vec::new() };
     let mut copies: Vec<PathBuf> = std::fs::read_dir(parent_of(path)).into_iter().flatten().flatten().filter(|e| e.file_name().to_string_lossy().starts_with(&name)).map(|e| e.path()).collect();
     copies.sort();
     copies

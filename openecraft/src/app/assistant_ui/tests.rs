@@ -734,6 +734,16 @@ fn a_program_ends_without_a_result_when_another_project_takes_the_place_of_its_o
     assert!(!app.assistant.programs.is_running() && !app.session.prj.strips.contains_key("-X9"));
 }
 
+/// A program runs beside the window, but only the user sends the texts of the project to the service of a plugin.
+#[test]
+fn a_program_asks_no_translator() {
+    for code in ["oec.run_translation({ translator: 'deepl', dry_run: true })", "oec.machine_translate({ language: 'de' })"] {
+        let (mut app, ctx, answer) = app_running(code);
+        let result = finish(&mut app, &ctx, &answer);
+        assert_eq!((result["isError"].clone(), result["structuredContent"]["code"].clone()), (json!(true), json!("refused")), "{result}");
+    }
+}
+
 /// What stays with a person (`openecraft_core::signoff`) by the assistant and the agents at the endpoint of the editor.
 #[test]
 fn an_agent_in_the_editor_completes_no_sign_off() {

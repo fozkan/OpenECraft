@@ -699,6 +699,10 @@ pub struct ProjectFolder {
     graphics: Option<std::sync::Arc<FolderGraphics>>,
     /// Takes the daily backup ([`ProjectFolderStore::without_copies`]).
     backup: bool,
+    /// Writes everything or nothing ([`ProjectFolderStore::whole`]).
+    whole: bool,
+    /// Writes nothing when another program changed any file since it was read ([`ProjectFolderStore::as_read`]).
+    as_read: bool,
 }
 
 thread_local! {
@@ -797,7 +801,7 @@ impl ProjectFolder {
         // ([`id_at`]). Nothing of the working copy it was.
         let id = if prj.info.id.is_empty() { new_id(&**fs, dir, &prj.info.name) } else { prj.info.id.clone() };
         let manifest = Manifest { id, standards: vec!["general".into()], ..Default::default() };
-        let folder = ProjectFolder { fs: fs.clone(), manifest_path: manifest_path.to_path_buf(), manifest, cache: CacheFor::None, backup: true, lease: None, writer: None, graphics: None };
+        let folder = ProjectFolder { fs: fs.clone(), manifest_path: manifest_path.to_path_buf(), manifest, cache: CacheFor::None, backup: true, whole: false, as_read: false, lease: None, writer: None, graphics: None };
         folder.save(&prj.as_new_project())?;
         ProjectFolder::open_in(fs, manifest_path)
     }
@@ -823,7 +827,7 @@ impl ProjectFolder {
         if data.layout > FOLDER_LAYOUT || data.layout == DB_LAYOUT {
             return Err(crate::error_kind::coded(crate::error_kind::ErrorKind::NeedsUpgrade, tr_fmt!("The project was written by a newer version (file layout {})", data.layout)));
         }
-        Ok(ProjectFolder { fs: fs.clone(), manifest_path: manifest.to_path_buf(), manifest: data, cache: CacheFor::opened(), backup: true, lease: None, writer: None, graphics: None })
+        Ok(ProjectFolder { fs: fs.clone(), manifest_path: manifest.to_path_buf(), manifest: data, cache: CacheFor::opened(), backup: true, whole: false, as_read: false, lease: None, writer: None, graphics: None })
     }
 
     /// The manifest on disk: none when there is none, an error when it is damaged or
@@ -838,6 +842,7 @@ impl ProjectFolder {
     /// Gives the folder a new project ID (a copy made by hand becomes a project of its
     /// own); the project files stay as they are. Returns the new ID.
     pub fn renew_id(&mut self) -> Result<String, String> {
+        let _turn = self.turn()?;
         let base = self.disk_manifest()?.unwrap_or_else(|| self.manifest.clone());
         let id = new_id(&*self.fs, self.dir(), &base.name);
         let manifest = Manifest { id: id.clone(), ..base };
@@ -1611,9 +1616,11 @@ impl ProjectFolder {
 
     fn save_touching(&self, prj: &Project, touched: &mut Touched) -> Result<Saved, fold::Stopped> {
         let under = self.lease.as_ref().map(lease::Held::may_save).transpose().map_err(|e| e.to_string())?;
+        // A new folder is nobody else's yet.
+        let turn = self.fs.is_file(&self.manifest_path).then(|| self.turn()).transpose()?.unwrap_or_default();
         // A step a crash or a refused rename stopped is finished first, also a staged one of this
         // host: later it would take its files over those of this save.
-        let repaired = fold::recover_as(&*self.fs, self.dir(), under, &fold::Retry::default())?;
+        let repaired = turn.recover_as(&*self.fs, self.dir(), under, &fold::Retry::default())?;
         self.step_finished();
         let theirs = repaired.as_ref().map_or(0, |done| done.damaged.len()) + self.lease.as_ref().map_or(0, lease::Held::take_damaged);
         let marked = self.index_marked()?;
@@ -1628,6 +1635,7 @@ impl ProjectFolder {
         let over = !there.is_empty() || fs.is_file(&self.manifest_path) || fs.is_file(&dir.join(INDEX_FILE));
         // shortcut: a folder this process did not read is taken as it is now, so a save over it keeps nothing of others
         let mut seen = self.step();
+        self.nothing_since_read(repaired.as_ref(), &seen)?;
         // The files of the step finished are no other program's.
         if let Some(done) = &repaired {
             see_again(fs, dir, &mut seen, &done.changed, &self.named());
@@ -1665,7 +1673,7 @@ impl ProjectFolder {
             // A damaged manifest is not raised: no file of this layout is written beside it.
             self.disk_manifest()?;
         }
-        let mut staged = Staged { writes: Vec::new(), written: Vec::new(), touched };
+        let mut staged = Staged { writes: Vec::new(), written: Vec::new(), looked: fold::Looked::new(), touched };
         // The snapshots before the records that name them, each list after its files: a list on disk
         // names files that are there. Named by their content, never changed.
         for (name, content) in snapshots::in_write_order(&snapshots) {
@@ -1701,7 +1709,7 @@ impl ProjectFolder {
                 }
                 if (top == DOCUMENTS || rel.ends_with(".json")) && !files.contains_key(&named) && !stay_drawn.contains(&rel) {
                     let mut old = None;
-                    let known = same.contains(&rel)
+                    let known = same.contains_key(&rel)
                         || match seen.stamp(&rel) {
                             Some(s) if top == DOCUMENTS => s.hash.is_empty(),
                             Some(_) => {
@@ -1718,6 +1726,7 @@ impl ProjectFolder {
                         if top == LIBRARY {
                             staged.touched.file(&rel, old.as_deref(), None);
                         }
+                        staged.looked.extend(same.get(&rel).or_else(|| seen.stamp(&rel).map(|stamp| &stamp.hash)).filter(|hash| !hash.is_empty()).map(|hash| (rel.clone(), hash.clone())));
                         seen.remove(&rel);
                         gone.push(rel);
                     } else if known {
@@ -1745,7 +1754,8 @@ impl ProjectFolder {
                 }
             }
         }
-        let Staged { mut writes, written, .. } = staged;
+        self.nothing_of_others(saved)?;
+        let Staged { mut writes, written, looked, .. } = staged;
         // The record is a cache: a folder of the journal that cannot be made leaves it out.
         let record = self.record_change(&seen).filter(|_| fs.create_dir_all(&dir.join(super::journal::DIR)).is_ok());
         // Before the files of a raised layout or of a standard it names now, as by a commit.
@@ -1759,7 +1769,7 @@ impl ProjectFolder {
             write_new_folder(fs, dir, &std::mem::take(&mut writes), manifest.as_ref())?;
         }
         saved.changed += gone.len();
-        let seen = self.put_in_place(Places { under, backed, writes, written, gone, record }, seen, &fold::Retry::default())?;
+        let seen = self.put_in_place(Places { under, backed, writes, written, looked, gone, record }, seen, &fold::Retry::default())?;
         // The open cache shows the folder as this save left it: not when files of another
         // program stayed, nor a file of the project that could not be removed.
         if let Some(ctx) = self.cache.context().filter(|_| saved.foreign == 0 && !stayed) {
@@ -1838,10 +1848,14 @@ impl ProjectFolder {
     fn commit_touching(&self, changes: &Changeset, seq: Option<u64>, retry: &fold::Retry, touched: &mut Touched) -> Result<Saved, fold::Stopped> {
         let (dir, fs) = (self.dir(), &*self.fs);
         let under = self.lease.as_ref().map(lease::Held::may_save).transpose().map_err(|e| e.to_string())?;
+        if !fs.is_file(&self.manifest_path) {
+            return Err(gone_folder(&self.manifest_path).into());
+        }
+        let turn = self.turn()?;
         // A step a crash stopped is finished first; files another program changed since, and
         // files whose staged bytes lost their hash, stay as they were, counted as another
         // program's, as those the takeover left.
-        let repaired = fold::recover_as(fs, dir, under, retry)?;
+        let repaired = turn.recover_as(fs, dir, under, retry)?;
         self.step_finished();
         let theirs = repaired.as_ref().map_or(0, |done| done.damaged.len()) + self.lease.as_ref().map_or(0, lease::Held::take_damaged);
         // A link made since the open that leads out of the folder: neither written through nor its file removed.
@@ -1854,6 +1868,7 @@ impl ProjectFolder {
         let mut first: Vec<(String, Vec<u8>)> = Vec::new();
         let backed = self.backup_for(under, &mut first);
         let mut seen = self.step();
+        self.nothing_since_read(repaired.as_ref(), &seen)?;
         // The files the repair put in place or removed are seen as they are now: they are no
         // other program's, and the record of this commit names their hashes.
         if let Some(done) = &repaired {
@@ -1905,7 +1920,7 @@ impl ProjectFolder {
             }
         }
         let drawing = self.graphics();
-        let mut staged = Staged { writes: Vec::new(), written: Vec::new(), touched };
+        let mut staged = Staged { writes: Vec::new(), written: Vec::new(), looked: fold::Looked::new(), touched };
         // The snapshots before the records that name them; named by their content, never changed.
         for (name, content) in snapshots::in_write_order(&changes.snapshots).into_iter().filter(|(name, _)| !fs.is_file(&dir.join(name))) {
             staged.writes.push((name.clone(), content.clone()));
@@ -1918,7 +1933,8 @@ impl ProjectFolder {
                 continue;
             }
             // A group file another program changed: merged record by record.
-            if let Some(merged) = merged_group(fs, dir, name, content, &seen, changes.bases.get(name)) {
+            if let Some((merged, theirs)) = merged_group(fs, dir, name, content, &seen, changes.bases.get(name)) {
+                staged.looked.insert(disk_name(name), theirs);
                 staged.writes.push((disk_name(name), merged));
                 saved.changed += 1;
                 continue;
@@ -1932,7 +1948,7 @@ impl ProjectFolder {
             let path = dir.join(&rel);
             // The old content is read for the writer only (a library file).
             let old = if staged.touched.wants(&rel) { fs.read(&path).ok() } else { None };
-            let known = same.contains(&rel) || old.as_ref().map_or_else(|| fs.read(&path).is_ok_and(|old| seen.holds(&rel, &old)), |old| seen.holds(&rel, old));
+            let known = same.contains_key(&rel) || old.as_ref().map_or_else(|| fs.read(&path).is_ok_and(|old| seen.holds(&rel, &old)), |old| seen.holds(&rel, old));
             if known {
                 // A damaged graphics file of a page still held stays (`drawn`).
                 if !drawing.before_change(&rel) {
@@ -1945,9 +1961,11 @@ impl ProjectFolder {
             }
         }
         for rel in &gone {
+            staged.looked.extend(same.get(rel).or_else(|| seen.stamp(rel).map(|stamp| &stamp.hash)).filter(|hash| !hash.is_empty()).map(|hash| (rel.clone(), hash.clone())));
             seen.remove(rel);
         }
         self.stage_manifest(changes, &naming.standards, &mut manifest, &mut staged.writes, &mut saved)?;
+        self.nothing_of_others(saved)?;
         // The record of the hashes, and the folded number, after the files: in the same step. The
         // record is a cache: a folder of the journal that cannot be made (a file in its place) leaves
         // both out instead of failing the step.
@@ -1955,15 +1973,42 @@ impl ProjectFolder {
         let record = self.record_change(&seen).filter(|_| journal_dir);
         // Without the changes to a file kept as another program's the lines are not folded: they stay to be replayed.
         let seq = seq.filter(|_| journal_dir && saved.foreign == 0);
-        let Staged { writes: mut files, written, .. } = staged;
+        let Staged { writes: mut files, written, looked, .. } = staged;
         if let Some(seq) = seq {
             files.push((format!("{}/{}", super::journal::DIR, super::journal::SEQ_FILE), super::journal::seq_json(seq)));
         }
         // Under a lease; without one the manifest was raised already.
         let raised = manifest.map(|m| manifest_json(&m).map(|json| (rel_path(dir, &self.manifest_path), json.into_bytes()))).transpose()?;
         saved.changed += gone.len();
-        self.put_in_place(Places { under, backed, writes: first.into_iter().chain(raised).chain(files).collect(), written, gone, record }, seen, retry)?;
+        self.put_in_place(Places { under, backed, writes: first.into_iter().chain(raised).chain(files).collect(), written, looked, gone, record }, seen, retry)?;
         Ok(saved)
+    }
+
+    /// The turn to write the folder, held until it is written ([`fold::turn`], under a lease [`fold::turn_of_host`]).
+    fn turn(&self) -> Result<fold::Turn, String> {
+        if self.lease.is_some() { fold::turn_of_host(&*self.fs, self.dir()) } else { fold::turn(&*self.fs, self.dir()) }
+    }
+
+    /// Ends a save or commit of what was made on the project as read ([`ProjectFolderStore::as_read`]) when another program
+    /// changed, added or removed a file of it since `seen`, or its stopped step was `repaired` just now.
+    fn nothing_since_read(&self, repaired: Option<&fold::Repaired>, seen: &Step) -> Result<(), fold::Stopped> {
+        if !self.as_read {
+            return Ok(());
+        }
+        let (dir, fs) = (self.dir(), &*self.fs);
+        let documents = format!("{DOCUMENTS}/");
+        let known: Table = seen.before.stamps.iter().filter(|(rel, _)| !rel.starts_with(&documents)).map(|(rel, stamp)| (rel.clone(), stamp.clone())).collect();
+        let now = stamps::check(fs, &listed_files(fs, dir, &self.named_for_list())?, &known, None, &|_| true)?;
+        let gone = known.keys().filter(|rel| !now.contains_key(*rel)).count();
+        let changed = now.iter().filter(|(rel, stamp)| known.get(*rel).is_none_or(|old| old.hash != stamp.hash)).count();
+        let changed = gone + changed + repaired.map_or(0, |done| done.changed.len());
+        if changed > 0 { Err(super::kept_as_they_are(changed).into()) } else { Ok(()) }
+    }
+
+    /// Ends a save or commit that writes everything or nothing ([`ProjectFolderStore::whole`]) before its files take their
+    /// places when it would keep files of another program.
+    fn nothing_of_others(&self, saved: Saved) -> Result<(), fold::Stopped> {
+        if self.whole && saved.foreign > 0 { Err(super::kept_as_they_are(saved.foreign).into()) } else { Ok(()) }
     }
 
     /// Takes the daily backup before a save or commit. Under a lease nothing is written outside the
@@ -1985,13 +2030,13 @@ impl ProjectFolder {
     /// hashes after them, and remembers them.
     fn put_in_place(&self, places: Places, mut seen: Step, retry: &fold::Retry) -> Result<Arc<Seen>, fold::Stopped> {
         let (dir, fs) = (self.dir(), &*self.fs);
-        let Places { under, backed, mut writes, written, gone, record } = places;
+        let Places { under, backed, mut writes, written, looked, gone, record } = places;
         if let Some((_, json)) = &record {
             writes.push((integrity::HASHES.to_string(), json.clone().into_bytes()));
         }
         let done = match under {
             Some(n) => {
-                let done = fold::apply_staged(fs, dir, n, &writes, &gone, retry);
+                let done = fold::apply_staged_over(fs, dir, n, &writes, &gone, &looked, retry);
                 // The backup of the day was not written: tried again at the next commit.
                 if done.is_err() && backed {
                     if let Ok(mut b) = BACKED.lock() {
@@ -2003,7 +2048,7 @@ impl ProjectFolder {
                 }
                 done
             }
-            None => fold::apply(fs, dir, &writes, &gone, retry),
+            None => fold::apply_over(fs, dir, &writes, &gone, &looked, retry),
         };
         if done.as_ref().err().is_none_or(|stopped| stopped.journaled) {
             if let (Some((key, json)), Ok(mut r)) = (record, RECORDED.lock()) {
@@ -2521,10 +2566,10 @@ pub fn files_of(manifest: &Path) -> Result<Files, String> {
 /// ids of their devices (split layout 10, plan 3.25 PR 5); 28 the library files of the numbering schemes of the
 /// library items (roadmap 3.7); 29 those of the items of the standards other than General, whose folders the manifest
 /// names (roadmap 3.6 PR 3); 30 the library files of the comparison schemes (roadmap 2.25) and the symbols of those
-/// standards (roadmap 3.6 PR 8). A save or
+/// standards (roadmap 3.6 PR 8); 31 the library files of the macros with parameters (roadmap 2.49 PR 2). A save or
 /// commit of an older folder raises it and writes every file: the versions before do not take
 /// the files of this one.
-pub const FOLDER_LAYOUT: u32 = 30;
+pub const FOLDER_LAYOUT: u32 = 31;
 
 /// Makes the project folder of `manifest`, written by this version for `prj`, one of folder layout 25
 /// (split layout 8, [`storage::to_layout_8`]): the maps keyed by device or route by their texts.
@@ -2603,6 +2648,7 @@ struct Places {
     writes: Vec<(String, Vec<u8>)>,
     /// As [`Staged::written`].
     written: Vec<(String, String, Vec<u8>)>,
+    looked: fold::Looked,
     gone: Vec<String>,
     record: Option<(Key, String)>,
 }
@@ -2612,6 +2658,8 @@ struct Places {
 struct Staged<'a> {
     writes: Vec<(String, Vec<u8>)>,
     written: Vec<(String, String, Vec<u8>)>,
+    /// The files in their places as this look found them ([`fold::apply_over`]).
+    looked: fold::Looked,
     /// The library files among them and among those that go, for the revision line of the commit.
     touched: &'a mut Touched,
 }
@@ -2648,7 +2696,9 @@ fn stage_file(fs: &dyn FileSystem, dir: &Path, name: &str, content: &[u8], seen:
         }
         Ok(old) if !seen.holds(&rel, &old) => saved.foreign += 1,
         old => {
-            staged.touched.file(&rel, old.ok().as_deref(), Some(content));
+            let old = old.ok();
+            staged.looked.insert(rel.clone(), old.as_deref().map(stamps::hash).unwrap_or_default());
+            staged.touched.file(&rel, old.as_deref(), Some(content));
             staged.writes.push((rel.clone(), content.to_vec()));
             saved.changed += 1;
             // Known by its hash for the record now, by its stamp once it is in place.
@@ -2665,10 +2715,10 @@ fn stage_file(fs: &dyn FileSystem, dir: &Path, name: &str, content: &[u8], seen:
 /// leaves as they are, as one such file holds a record with other values than its group file (or
 /// the part file of its number) would (removing the old file would lose them, keeping it beside
 /// the new file would leave the record in two files), and the files that hold what their new
-/// file holds (removed as if they were known). The files of the kinds held back count as foreign
+/// file holds, with their hashes (removed as if they were known). The files of the kinds held back count as foreign
 /// in `saved`.
-fn ungrouped_foreign<'a>(fs: &dyn FileSystem, dir: &Path, seen: &Step, names: impl Iterator<Item = &'a String>, files: &Files, saved: &mut Saved) -> (BTreeSet<&'static str>, BTreeSet<String>) {
-    let (mut held, mut same) = (BTreeSet::new(), BTreeSet::new());
+fn ungrouped_foreign<'a>(fs: &dyn FileSystem, dir: &Path, seen: &Step, names: impl Iterator<Item = &'a String>, files: &Files, saved: &mut Saved) -> (BTreeSet<&'static str>, fold::Looked) {
+    let (mut held, mut same) = (BTreeSet::new(), fold::Looked::new());
     for name in names.filter(|name| storage::ungrouped_file(name) || storage::old_part_file(name) || library::old_part_file(name)) {
         let Ok(content) = fs.read(&dir.join(disk_name(name))) else { continue };
         if seen.holds(name, &content) {
@@ -2676,7 +2726,7 @@ fn ungrouped_foreign<'a>(fs: &dyn FileSystem, dir: &Path, seen: &Step, names: im
         }
         match storage::ungrouped(name, &content, files).or_else(|| library::old_part(name, &content, files)) {
             Some(storage::Ungrouped::Same) => {
-                same.insert(name.clone());
+                same.insert(name.clone(), stamps::hash(&content));
             }
             Some(storage::Ungrouped::Other) => {
                 held.extend(held_kind(name));
@@ -2697,8 +2747,8 @@ fn held_kind(name: &str) -> Option<&'static str> {
 /// The group file `name` merged record by record (`storage::merge`) when another program changed
 /// it since this process saw it: ours (`content`) and theirs (on disk) from `base` (the file as
 /// the store held it). None: not changed by another program, or one record changed on both sides
-/// (the file is kept as theirs and counted, as every file of another program).
-fn merged_group(fs: &dyn FileSystem, dir: &Path, name: &str, content: &[u8], seen: &Step, base: Option<&Vec<u8>>) -> Option<Vec<u8>> {
+/// (the file is kept as theirs and counted, as every file of another program). With the hash of theirs.
+fn merged_group(fs: &dyn FileSystem, dir: &Path, name: &str, content: &[u8], seen: &Step, base: Option<&Vec<u8>>) -> Option<(Vec<u8>, String)> {
     storage::group_kind(name)?;
     let rel = disk_name(name);
     let theirs = fs.read(&dir.join(&rel)).ok()?;
@@ -2706,7 +2756,7 @@ fn merged_group(fs: &dyn FileSystem, dir: &Path, name: &str, content: &[u8], see
         return None;
     }
     let merged = storage::merge::merge_file(name, base.map(Vec::as_slice).unwrap_or_default(), content, &theirs).ok()?;
-    merged.conflicts.is_empty().then_some(merged.content)
+    merged.conflicts.is_empty().then(|| (merged.content, stamps::hash(&theirs)))
 }
 
 /// Whether `name` is the graphics file of a page whose file another program changed (and the
@@ -2900,6 +2950,11 @@ fn write_new_folder(fs: &dyn FileSystem, dir: &Path, files: &[(String, Vec<u8>)]
     Ok(())
 }
 
+/// The error for a project folder whose manifest is no longer there: it was renamed, moved or removed.
+pub fn gone_folder(manifest: &Path) -> String {
+    crate::error_kind::coded(crate::error_kind::ErrorKind::ChangedElsewhere, tr_fmt!("{} is no longer there, another program renamed, moved or removed it: nothing was written", manifest.display()))
+}
+
 /// Why no project folder is made in `dir`, which holds `found`.
 fn not_empty(dir: &Path, found: &[fsys::Entry]) -> String {
     if found.iter().any(|entry| entry.name.ends_with(SAVING)) {
@@ -3007,6 +3062,21 @@ impl ProjectFolderStore {
     pub fn without_copies(mut self) -> ProjectFolderStore {
         self.folder.backup = false;
         self.folder.cache = CacheFor::None;
+        self
+    }
+
+    /// Commits and saves of this store write everything or nothing: when another program changed a file they would write
+    /// or remove, they are an error of the kind [`crate::error_kind::ErrorKind::ChangedElsewhere`] instead of keeping that
+    /// file and writing the others.
+    pub fn whole(mut self) -> ProjectFolderStore {
+        self.folder.whole = true;
+        self
+    }
+
+    /// Commits and saves of this store are such an error when another program changed any file of the project since it was read, also one
+    /// they would not write: what they hold was made on what the files no longer say.
+    pub fn as_read(mut self) -> ProjectFolderStore {
+        self.folder.as_read = true;
         self
     }
 

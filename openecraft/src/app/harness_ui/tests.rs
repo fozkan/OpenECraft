@@ -269,10 +269,14 @@ fn typing_in_the_sections_is_one_step_when_it_ends() {
 #[test]
 fn a_length_that_is_not_a_number_neither_stops_the_edits_nor_the_steps() {
     let mut session = session();
-    let other = Harness { id: 77, tag: "-WH7".into(), length: f32::NAN, ..Default::default() };
-    session.prj.test_edit().harnesses.push(other);
-    session.prj.test_edit().harnesses[0].nodes.push(openecraft_core::model::harness::Node { id: "N1".into(), pos: [f32::NAN, 1.0, 2.0], ..Default::default() });
     session.commit(true);
+    // Others brought them: an edit made here cannot.
+    session.sync(|prj| {
+        let mut prj = prj.clone();
+        prj.harnesses.push(Harness { id: 77, tag: "-WH7".into(), length: f32::NAN, ..Default::default() });
+        prj.harnesses[0].nodes.push(openecraft_core::model::harness::Node { id: "N1".into(), pos: [f32::NAN, 1.0, 2.0], ..Default::default() });
+        prj
+    });
     let rev = session.history.rev;
     // Drawn and handed back as it is: nothing to write.
     let same = session.prj.harnesses.clone();

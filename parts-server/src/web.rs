@@ -81,6 +81,8 @@ const TEXTS: &[&str] = &[
     tr_const!("Back to the results"),
     tr_const!("Type number"),
     tr_const!("Order number"),
+    tr_const!("ERP number"),
+    tr_const!("PDM number"),
     tr_const!("Supplier"),
     tr_const!("Note"),
     tr_const!("Voltage"),

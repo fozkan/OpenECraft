@@ -579,6 +579,17 @@ fn the_diff_lists_changed_added_and_removed_fields_by_their_paths() {
 }
 
 #[test]
+fn a_changed_drawing_of_a_macro_is_one_field_of_its_diff() {
+    let m: Macro = serde_json::from_value(json!({"name": "M", "clip": {"texts": [{"id": 1, "text": "a"}]}, "parameters": [{"name": "power"}], "variants": [{"name": "B"}]})).unwrap();
+    assert!(macro_diff(&m, &m).is_empty());
+    let mut n = m.clone();
+    n.clip.texts[0].text = "b".into();
+    n.description = "Newer".into();
+    let paths: Vec<String> = macro_diff(&m, &n).into_iter().map(|f| f.path).collect();
+    assert_eq!(paths, ["clip", "description"]);
+}
+
+#[test]
 fn a_newer_item_of_the_master_is_offered_with_its_diff_and_a_new_one_with_every_field() {
     let (p, prj) = pair("diff");
     let c_dir = p.copy.parent().unwrap().to_path_buf();
@@ -600,6 +611,29 @@ fn a_newer_item_of_the_master_is_offered_with_its_diff_and_a_new_one_with_every_
     assert!(fields.iter().any(|f| f.path == "key" && f.after == Some(json!("user:y"))) && fields.iter().all(|f| f.before.is_none()), "{fields:?}");
     // The plan and its diff change nothing.
     assert_eq!(load(&p.fs, &p.original), prj);
+}
+
+#[test]
+fn a_macro_with_parameters_opens_from_its_folder_and_a_new_and_a_newer_one_are_taken() {
+    let (p, prj) = pair("macros");
+    let class = |text: &str| -> Macro { serde_json::from_value(json!({"name": "Socket", "description": text, "parameters": [{"name": "outlets"}]})).unwrap() };
+    let with = |prj: &Project, text: &str| {
+        let mut prj = prj.clone();
+        crate::macros::keep(&mut prj, &class(text));
+        prj
+    };
+    let (mut w, mut wc) = (writer(&p.rec, || 1_000), writer(&p.rec, || 2_000));
+    let first = with(&prj, "one");
+    commit(&p.fs, &p.copy, &prj, &first, &mut wc);
+    assert_eq!(load(&p.fs, &p.copy).component_classes, first.component_classes);
+    let (answer, taken) = sync_and_save(&p.fs, &p.original, &prj, &p.copy, &[], &mut w);
+    assert_eq!(row(&answer, "Socket").unwrap()["case"], "new", "{answer}");
+    assert_eq!(taken.component_classes, first.component_classes);
+    let copy = load(&p.fs, &p.copy);
+    commit(&p.fs, &p.copy, &copy, &with(&copy, "two"), &mut wc);
+    let (answer, taken) = sync_and_save(&p.fs, &p.original, &taken, &p.copy, &[], &mut w);
+    assert_eq!(row(&answer, "Socket").unwrap()["case"], "source_newer", "{answer}");
+    assert_eq!(taken.component_classes[0].description, "two");
 }
 
 #[test]

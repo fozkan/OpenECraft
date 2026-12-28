@@ -142,3 +142,11 @@ fn a_plc_template_keeps_its_channel_data_and_one_without_writes_none() {
     let plain = serde_json::to_string(&FunctionTemplate::new(FnKind::PlcInput, "1")).unwrap();
     assert!(!plain.contains("signal") && !plain.contains("channel"), "{plain}");
 }
+
+#[test]
+fn a_component_has_no_quantity_that_is_not_finite() {
+    for text in ["A:nan", "A:inf", "A:1e39"] {
+        let read = components_from_text(text);
+        assert!(read.len() == 1 && read[0].quantity == 1.0 && read[0].number == text, "{text}");
+    }
+}

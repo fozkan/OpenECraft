@@ -462,6 +462,7 @@ Give the latitude and the longitude together	Podaj szerokość i długość geog
 Give the latitude and the longitude: the reference point of the plot has none	Podaj szerokość i długość geograficzną: punkt odniesienia działki ich nie ma
 Give the month and the day together	Podaj miesiąc i dzień razem
 Give the name and the text of the file, or remove	Podaj nazwę i tekst pliku lub remove
+Give the segments or the scheme of a plugin, not both	Podaj segmenty albo schemat wtyczki, nie oba
 Give the text of a weather file (epw), synthetic or remove	Podaj tekst pliku pogodowego (epw), synthetic lub remove
 Give the window (id) or the room	Podaj okno (id) lub pomieszczenie
 Give x and y or a symbol	Podaj x i y albo symbol
@@ -798,6 +799,7 @@ Name both the building and the roof, or neither for a freestanding PV array	Poda
 Name in the list of templates	Nazwa na liście szablonów
 Name of a revision or checkpoint of the project to compare with instead	Nazwa rewizji lub punktu kontrolnego projektu, z którym należy porównać zamiast tego
 Name of a scenario of the project to play	Nazwa scenariusza projektu do odtworzenia
+Name of a scheme a plugin offers for the kind (offered of list_numbering_schemes), copied into the project in place of segments	Nazwa schematu, który wtyczka oferuje dla rodzaju (offered z list_numbering_schemes), kopiowanego do projektu zamiast segments
 Name of the assembly	Nazwa zespołu
 Name of the bar, e.g. L1 -Q1	Nazwa szyny, np. L1 -Q1
 Name of the block	Nazwa bloku
@@ -877,6 +879,7 @@ No page template named {}	Brak szablonu strony o nazwie {}
 No page type {}	Brak typu strony {}
 No panel item with id {}	Brak elementu zabudowy o identyfikatorze {}
 No plot frame named {}	Brak ramki rysunku o nazwie {}
+No plugin offers a numbering scheme {} for the kind {}	Żadna wtyczka nie oferuje schematu numeracji {} dla rodzaju {}
 No potential definition {}	Brak definicji potencjału {}
 No project function definition {}	Brak definicji funkcji projektu {}
 No reference drawing {}	Brak rysunku referencyjnego {}
@@ -1774,6 +1777,7 @@ z of the foot of the rod in the floor plan of the building, mm	z podstawy iglicy
 {} has no enclosure bayed to its right side	{} nie ma obudowy szeregowanej z prawej strony
 {} has no enclosure system; give one	{} nie ma systemu obudów; podaj go
 {} has no mounting plane {}	{} nie ma płaszczyzny montażowej {}
+{} has no price in {}	{} nie ma ceny w {}
 {} has no window to the sky	{} nie ma okna skierowanego na niebo
 {} is a built-in frame; give the frame a new name	{} jest ramką wbudowaną; nadaj ramce nową nazwę
 {} is a built-in title block; give the title block a new name	{} jest wbudowaną tabliczką rysunkową; nadaj tabliczce nową nazwę
@@ -1805,4 +1809,3 @@ z of the foot of the rod in the floor plan of the building, mm	z podstawy iglicy
 {}: part {} is discontinued	{}: artykuł {} jest wycofany
 {}: part {} is discontinued, successor {}	{}: artykuł {} jest wycofany, następca {}
 {}: the program to run is missing	{}: brak programu do uruchomienia
-{}: {} is too large	{}: {} jest za duże

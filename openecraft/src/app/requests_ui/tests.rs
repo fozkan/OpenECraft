@@ -126,7 +126,14 @@ fn a_comment_at_a_position_that_is_not_a_number_does_not_stop_the_edits() {
     let id = requests_step(&mut session, Step::Add("tester".into(), "2026-01-01".into())).unwrap();
     let (row, page) = (session.page, session.prj.pages[session.page].id);
     let comment = requests_step(&mut session, Step::Comment { request: id, page_row: row, page, user: "t".into(), date: String::new() }).unwrap();
-    session.edit(Origin::Editor, "test", |prj| prj.review.comment_mut(comment).unwrap().pos = openecraft_core::geom::p(f32::NAN, 1.0));
+    // Others brought it: an edit made here cannot.
+    session.sync(|prj| {
+        let mut prj = prj.clone();
+        if let Some(c) = prj.review.comment_mut(comment) {
+            c.pos = openecraft_core::geom::p(f32::NAN, 1.0);
+        }
+        prj
+    });
     let rev = session.history.rev;
     let mut st = RequestsUi { selected: Some(id), ..Default::default() };
     let out = frame(&mut session, &mut st);

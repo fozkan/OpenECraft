@@ -70,7 +70,7 @@ los muestran.
 - **Punto de agarre y punto de montaje.** Un elemento arrastrado solo o colocado se sujeta por
   uno de sus puntos, el *punto de agarre* (rojo): los bordes y el centro del clip de carril de
   un dispositivo, las esquinas, los centros de los bordes y el centro de su parte trasera, o
-  los taladros de su artículo. `A` toma el siguiente (*Ajustes › Teclas y gestos*). Los puntos
+  los taladros y puntos de agarre de su artículo. `A` toma el siguiente (*Ajustes › Teclas y gestos*). Los puntos
   de montaje al alcance (azules) se marcan: los extremos y el centro de un carril, los puntos
   de una cara, de una placa de montaje o del frente de un elemento, los taladros. Soltado
   sobre uno, el elemento se monta allí; lo que está montado en él se mueve con él. Funciona en

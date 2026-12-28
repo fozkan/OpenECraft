@@ -459,8 +459,15 @@ fn the_editor_host_runs_no_translator() {
     let e = host.call("machine_translate", &args(json!({ "language": "de" }))).unwrap_err();
     assert_eq!(openecraft_api::kind_of(&e), openecraft_api::ErrorKind::Refused);
     assert!(e.contains("Languages pane"), "{e}");
+    assert!(host.call("run_translation", &args(json!({ "translator": "never" }))).unwrap_err().contains("fill_translations"));
     let batch = args(json!({ "steps": [{ "command": "machine_translate", "args": { "language": "de" } }] }));
     assert_eq!(openecraft_api::kind_of(&host.call("batch", &batch).unwrap_err()), openecraft_api::ErrorKind::Refused);
+    // Nor in a program, whose other calls stay allowed.
+    for code in ["oec.run_translation({ translator: 'never', dry_run: true })", "oec.machine_translate({ language: 'de' })"] {
+        let e = host.call("run_code", &args(json!({ "code": code }))).unwrap_err();
+        assert!(openecraft_api::kind_of(&e) == openecraft_api::ErrorKind::Refused && e.contains("Languages pane"), "{e}");
+    }
+    host.call("run_code", &args(json!({ "code": "oec.run_translation({ dry_run: true })" }))).unwrap();
 }
 
 /// Only the user says which plugins start: an agent has no tool that answers the question or opens it, also not as a step.

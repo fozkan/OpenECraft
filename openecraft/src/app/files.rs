@@ -49,7 +49,23 @@ pub(super) struct Raised {
     pub(super) question: String,
 }
 
+/// A project whose file another program changed: it is written over once the user says so.
+pub(super) struct ChangedFile {
+    pub(super) project: u32,
+    pub(super) path: String,
+    pub(super) question: String,
+}
+
+/// What a save does with a file another program changed.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) enum ChangedAnswer {
+    SaveAs,
+    Overwrite,
+    Cancel,
+}
+
 use super::edit_step as step;
+use openecraft_core::error_kind::{kind_of, ErrorKind};
 use openecraft_dxf::dxf_import;
 
 impl App {
@@ -192,7 +208,7 @@ impl App {
         let result = match (&self.session.file_name, save_as) {
             (Some(path), false) if FileIo::can_save_in_place() => {
                 let path = path.clone();
-                self.write_with_id(&path).map(|foreign| Some((path, foreign)))
+                self.write_with_id(&path, false).map(|foreign| Some((path, foreign)))
             }
             // On the desktop the file name decides: an index file saves a split project.
             _ if FileIo::can_save_in_place() => match self.io.pick_save_in(io::projects_folder().as_deref(), &self.save_name(ext), filter) {
@@ -207,7 +223,7 @@ impl App {
                 },
                 None => Ok(None),
             },
-            _ => self.session.prj.checked_json().and_then(|json| self.io.save_as(&self.save_name(ext), filter, &json)).map(|path| path.map(|p| (p, 0))),
+            _ => self.session.prj.checked_json().and_then(|json| self.io.save_as(&self.save_name(ext), filter, &json)).map(|path| path.map(|p| (p, io::Saved::default()))),
         };
         self.saved(ctx, result);
     }
@@ -398,7 +414,7 @@ impl App {
 
     /// Writes the project to a path the user chose; returns where it went (a split
     /// project chosen among other files gets a folder of its own).
-    pub(super) fn write_project_as(&mut self, path: String) -> Result<(String, usize), String> {
+    pub(super) fn write_project_as(&mut self, path: String) -> Result<(String, io::Saved), String> {
         let path = self.place_for(path)?;
         self.write_to(path)
     }
@@ -425,24 +441,25 @@ impl App {
     }
 
     /// Writes the project to the place `path` ([`App::place_for`]).
-    fn write_to(&mut self, path: String) -> Result<(String, usize), String> {
+    fn write_to(&mut self, path: String) -> Result<(String, io::Saved), String> {
         // Chosen again as the place to save to: the original is kept as Save does.
         if self.session.file_name.as_deref() == Some(path.as_str()) {
             if let Some(from) = self.session.raised_from() {
                 openecraft_core::store::keep_original(std::path::Path::new(&path), from)?;
             }
         }
-        self.write_with_id(&path).map(|foreign| (path, foreign))
+        self.write_with_id(&path, false).map(|foreign| (path, foreign))
     }
 
     /// Writes the project to `path` ([`io::write_project`]) with the project ID it has there:
     /// saved as another file, a project of its own with a new ID; a project without one gets
     /// one with its first file. A failed write keeps the ID of before.
-    fn write_with_id(&mut self, path: &str) -> Result<usize, String> {
+    /// `overwrite`: also when another program changed the project file, whose version is kept beside it.
+    fn write_with_id(&mut self, path: &str, overwrite: bool) -> Result<io::Saved, String> {
         // Changes made while the place was picked may be written to the folder of before.
         self.session.finish_fold();
         let before = self.session.id_for_save(path);
-        let written = io::write_project(&self.io, path, &self.session.prj, &mut self.session.tracked, Some(&mut self.session.writer));
+        let written = io::write_project(path, &self.session.prj, &mut self.session.tracked, &mut self.session.seen_file, overwrite, Some(&mut self.session.writer));
         if written.is_err() {
             self.session.take_project_id(before);
         }
@@ -452,9 +469,9 @@ impl App {
     /// The project was saved to a file (none: the user cancelled). With files of a
     /// split project that another program changed meanwhile (git), the project is
     /// read again: it then holds their changes next to those just saved.
-    pub(super) fn saved(&mut self, ctx: &egui::Context, result: Result<Option<(String, usize)>, String>) {
+    pub(super) fn saved(&mut self, ctx: &egui::Context, result: Result<Option<(String, io::Saved)>, String>) {
         match result {
-            Ok(Some((path, foreign))) => {
+            Ok(Some((path, io::Saved { foreign, note }))) => {
                 self.remember_recent(&path);
                 let folder = openecraft_core::store::layout::is_manifest(std::path::Path::new(&path));
                 let new = self.session.file_name.as_deref() != Some(path.as_str());
@@ -471,6 +488,9 @@ impl App {
                     self.session.agree_raise();
                 }
                 self.moved_to_file();
+                if let Some(note) = note {
+                    return self.notify_warning(ctx, note);
+                }
                 if foreign == 0 {
                     self.notify_ok(ctx, tr_fmt!("Saved {}", io::short_name(&path)));
                     return;
@@ -493,8 +513,39 @@ impl App {
                 }
             }
             Ok(None) => {}
+            Err(e) if kind_of(&e) == ErrorKind::ChangedElsewhere && self.on_seen_file() => self.ask_changed(e),
             Err(e) => self.notify_error(ctx, tr_fmt!("Saving failed: {}", e)),
         }
+    }
+
+    /// Whether the project is that of a project file, known as it was read or last saved.
+    fn on_seen_file(&self) -> bool {
+        let path = self.session.file_name.as_deref().map(std::path::Path::new);
+        self.session.seen_file.as_ref().zip(path).is_some_and(|(seen, path)| seen.is_for(path))
+    }
+
+    /// Asks what to do with the file of the project, which another program changed (`question`): nothing was written.
+    fn ask_changed(&mut self, question: String) {
+        let (project, path) = (self.current, self.session.file_name.clone().unwrap_or_default());
+        if !self.changed_files.iter().any(|c| c.project == project) {
+            self.changed_files.push(ChangedFile { project, path, question });
+        }
+    }
+
+    /// The answer to the first question of [`App::ask_changed`].
+    pub(super) fn answer_changed(&mut self, ctx: &egui::Context, answer: ChangedAnswer) {
+        if self.changed_files.is_empty() {
+            return;
+        }
+        let ChangedFile { project, path, .. } = self.changed_files.remove(0);
+        self.with_project(project, |app| match answer {
+            ChangedAnswer::SaveAs => app.save(ctx, true),
+            ChangedAnswer::Overwrite => {
+                let written = app.write_with_id(&path, true).map(|saved| Some((path, saved)));
+                app.saved(ctx, written);
+            }
+            ChangedAnswer::Cancel => app.notify_warning(ctx, tr("The project was not saved.")),
+        });
     }
 
     /// The project in front was saved to its file: what it was opened from takes no more of it.
@@ -1245,6 +1296,12 @@ impl App {
         }
     }
 
+    /// The filled list of missing words in the import preview, read by its own import.
+    fn missing_words_loaded(&mut self, ctx: &egui::Context, loaded: &Loaded) {
+        self.import_into_loaded(ctx, loaded);
+        self.import_preview.choose_merger("missing_words");
+    }
+
     /// A file read for `loaded.purpose`: opened, or imported into the open project as one undo step.
     pub(super) fn file_loaded(&mut self, ctx: &egui::Context, loaded: Loaded) {
         if matches!(loaded.purpose, Purpose::ProjectTemplate | Purpose::Compare | Purpose::Subproject) {
@@ -1302,6 +1359,7 @@ impl App {
             Purpose::Forms => self.import_forms(ctx, &loaded.text()),
             Purpose::ImportProject => self.import_project(ctx, &loaded),
             Purpose::ImportInto => self.import_into_loaded(ctx, &loaded),
+            Purpose::MissingWords => self.missing_words_loaded(ctx, &loaded),
             Purpose::Drawing => self.import_drawing(ctx, &loaded),
             Purpose::RefDrawing(target) => self.ref_drawing_file(ctx, target, &loaded),
             Purpose::KicadBoard => self.import_kicad_board(ctx, &loaded),
@@ -1319,7 +1377,7 @@ impl App {
                 Ok(n) => self.notify(ctx, tr_fmt!("{} translations imported", n)),
                 Err(e) => self.notify_error(ctx, tr_fmt!("Import failed: {}", e)),
             },
-            Purpose::OutputTarget => self.output_reports(ctx, &loaded),
+            Purpose::OutputTarget => self.output_reports(ctx, loaded),
             Purpose::Aml | Purpose::DeviceDescription => self.plc_file_loaded(ctx, loaded.purpose, &loaded.name, &loaded.text()),
             Purpose::Weather => self.weather_file_loaded(ctx, &loaded.name, &loaded.text()),
             Purpose::StructureTemplate => match structure::Structures::from_json(&loaded.text()) {
@@ -1588,7 +1646,7 @@ impl App {
                     // A folder picked in the browser has no place beside it for a copy.
                     let keep = if target.is_some() { Keep::Overwrites } else { Keep::Stays };
                     let open = Box::new(move |app: &mut App, _: &egui::Context| {
-                        app.opened = None;
+                        (app.opened, app.opened_file) = (None, None);
                         app.replace_project(prj, None);
                         if target.is_some() {
                             app.session.file_name = Some(io::short_name(&name).to_string());
@@ -1758,7 +1816,7 @@ impl App {
         let AfterReading::Loaded { handle, bytes, new_window, target } = then else { return };
         let loaded_name = name;
         match result {
-            Ok(io::Opened { project: prj, conversion: conv, archive: is_archive, tracked, changed, notes }) => {
+            Ok(io::Opened { project: prj, conversion: conv, archive: is_archive, tracked, seen, changed, notes }) => {
                 let merged = io::changed_note(&prj, &changed);
                 let format = conv.from;
                 let keep = match handle {
@@ -1774,7 +1832,7 @@ impl App {
                     if let Some(p) = target {
                         app.bring_to_front(p);
                     }
-                    app.opened = tracked;
+                    (app.opened, app.opened_file) = (tracked, seen);
                     if let Some(file) = &file {
                         app.check_last_merge(ctx, file);
                     }
@@ -1888,8 +1946,8 @@ impl App {
         }
     }
 
-    /// The 2D window macro variants of an EPLAN file (.ema) as user symbols by the command `import_ema`, and their
-    /// window macros in the macro library.
+    /// The 2D window macro variants of an EPLAN file (.ema) as user symbols by the command `import_ema`, and its
+    /// macros in the macro library.
     fn import_ema(&mut self, ctx: &egui::Context, loaded: &Loaded) {
         let xml = openecraft_edz::decode_text(&loaded.bytes);
         // Read here for the macro library and the warnings; the command reads it again into the project.
@@ -1914,7 +1972,7 @@ impl App {
             Ok(answer) => answer["added"].as_u64().unwrap_or_default(),
             Err(e) => return self.notify_error(ctx, e),
         };
-        for m in variants.iter().filter_map(openecraft_core::macros::eplan_window) {
+        for m in openecraft_core::macros::eplan_macros(&variants) {
             match self.macro_lib.macros.iter_mut().find(|old| old.name == m.name) {
                 Some(old) if old.clip.symbol_defs.is_empty() => old.clip.symbol_defs = m.clip.symbol_defs,
                 None => self.macro_lib.upsert(m),

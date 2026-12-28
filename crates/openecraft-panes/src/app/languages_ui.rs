@@ -10,8 +10,9 @@ use crate::session::Session;
 use openecraft_api::Translator;
 use std::collections::{BTreeMap, BTreeSet};
 use openecraft_core::engine::{FieldValue, Op, TypedOp};
-use openecraft_core::translation::{self, language_name, normalize_code};
+use openecraft_core::translation::{self, language_name, normalize_code, run::Run};
 use egui::RichText;
+use serde_json::{Map, Value};
 
 #[derive(Default)]
 pub struct LanguagesUi {
@@ -27,6 +28,31 @@ pub struct LanguagesUi {
     /// A machine translation the command `machine_translate` asked for (Plugin commands): the target language and the
     /// name of the translator (empty: the first one). The pane starts it when it is drawn next.
     pub asked: Option<(String, String)>,
+    /// The pages a run and the missing-word list are limited to (names and ranges; empty: all).
+    pub pages: String,
+    /// The working section they are limited to (empty: none).
+    pub section: String,
+    /// The translation run being worked out or shown.
+    pub run: Option<PreviewRun>,
+    /// A run the command `run_translation` asked for with a translator (Plugin commands): its arguments.
+    pub asked_run: Option<Map<String, Value>>,
+}
+
+impl LanguagesUi {
+    /// Forgets what was typed, asked of a translator and shown: another project came into the window.
+    pub fn forget_project(&mut self) {
+        *self = LanguagesUi { open: self.open, ..Default::default() };
+    }
+}
+
+/// The answers of a translator for each language, by text.
+type Answers = Vec<(String, BTreeMap<String, String>)>;
+
+/// A translation run that is shown before it is applied.
+pub struct PreviewRun {
+    pub plan: Run,
+    /// The translator working on what the system dictionary lacks.
+    pub job: Option<Job<Result<Answers, String>>>,
 }
 
 /// A translator working beside the window: the translations by line.
@@ -50,6 +76,10 @@ pub struct LanguagesOut {
     pub csv: Option<String>,
     /// Ask for a CSV file to import.
     pub import_csv: bool,
+    /// Export the missing words as this export of the registry, with its arguments.
+    pub missing_words: Option<(&'static str, Map<String, Value>)>,
+    /// Ask for a filled list of missing words to import.
+    pub import_missing: bool,
     /// Export all pages as PDF in this language.
     pub pdf: Option<String>,
     /// Reasons a click could not be done.
@@ -63,6 +93,10 @@ pub enum Step {
     AddTarget(String),
     /// Removes the language from the target languages (its translations stay in the dictionary).
     RemoveTarget(String),
+    /// Shows the pages in these languages, in this order.
+    Display(Vec<String>),
+    /// Removes the language with all its translations.
+    DeleteLanguage(String),
     /// Puts a text on the list of the texts that are not translated.
     Keep(String),
     /// Takes a text off that list.
@@ -81,6 +115,7 @@ pub fn languages_pane(session: &mut Session, st: &mut LanguagesUi, translators: 
     // shortcut: the first translator only, offer a choice when plugins bring several.
     let translator = translators.first();
     let (mut steps, mut errors) = (Vec::new(), Vec::new());
+    let mut clicked = ScopeClicks::default();
     let missing = translation::missing_counts(&session.prj);
     let mut langs = session.prj.languages.clone();
     ui.scope(|ui| {
@@ -100,6 +135,7 @@ pub fn languages_pane(session: &mut Session, st: &mut LanguagesUi, translators: 
                 if resp.changed() {
                     if let Some(c) = normalize_code(&src) {
                         langs.source = c;
+                        langs.retain_display();
                     }
                 }
                 ui.separator();
@@ -120,6 +156,9 @@ pub fn languages_pane(session: &mut Session, st: &mut LanguagesUi, translators: 
                     if icons::button(ui, Icon::Close, tr("Remove the language (its translations stay in the dictionary)")).clicked() {
                         steps.push(Step::RemoveTarget(l.clone()));
                     }
+                    if icons::button(ui, Icon::Delete, tr("Remove the language and all its translations")).clicked() {
+                        steps.push(Step::DeleteLanguage(l.clone()));
+                    }
                 }
                 ui.add(egui::TextEdit::singleline(&mut st.new_lang).hint_text(tr("e.g. de, fr, it")).desired_width(90.0));
                 let code = normalize_code(&st.new_lang).filter(|c| *c != langs.source && !langs.targets.contains(c));
@@ -127,6 +166,7 @@ pub fn languages_pane(session: &mut Session, st: &mut LanguagesUi, translators: 
                     steps.extend(code.map(Step::AddTarget));
                 }
             });
+            ui.horizontal_wrapped(|ui| display_languages(ui, &mut langs, &mut steps));
             ui.horizontal_wrapped(|ui| {
                 if ui.button(tr("Collect texts from the project")).on_hover_text(tr("Adds all lines of the project texts to the dictionary")).clicked() {
                     steps.push(Step::Collect);
@@ -155,6 +195,10 @@ pub fn languages_pane(session: &mut Session, st: &mut LanguagesUi, translators: 
                 });
             });
         });
+        if !langs.targets.is_empty() {
+            clicked = scope_bar(session, st, ui);
+            run_preview(ui, st, &mut clicked);
+        }
         keep_list(ui, st, &langs, &mut steps);
         if langs.targets.is_empty() {
             ui.weak(tr("Add a target language to translate the project texts."));
@@ -190,10 +234,193 @@ pub fn languages_pane(session: &mut Session, st: &mut LanguagesUi, translators: 
             Err(error) => out.errors.push(error),
         }
     }
+    scope_clicks(session, st, clicked, translator, translators, ui.ctx(), &mut out);
     if export_csv {
         out.csv = Some(translation::to_csv(&session.prj));
     }
     out
+}
+
+/// The display languages in the order of the pages, each with buttons that move it forward and take it off, a list to add
+/// one, and whether they share a line.
+fn display_languages(ui: &mut egui::Ui, langs: &mut translation::Languages, steps: &mut Vec<Step>) {
+    ui.label(tr("Display languages")).on_hover_text(tr("The languages the pages show the project texts in, in this order; without any the source language alone"));
+    for (i, l) in langs.display.iter().enumerate() {
+        ui.label(RichText::new(language_name(l)).strong());
+        if i > 0 && icons::button(ui, Icon::Upload, tr("Move up")).clicked() {
+            let mut display = langs.display.clone();
+            display.swap(i, i - 1);
+            steps.push(Step::Display(display));
+        }
+        if icons::button(ui, Icon::Close, tr("Do not show this language on the pages")).clicked() {
+            steps.push(Step::Display(langs.display.iter().filter(|d| *d != l).cloned().collect()));
+        }
+    }
+    let free: Vec<String> = langs.all().into_iter().filter(|l| !langs.display.contains(l)).collect();
+    ui.add_enabled_ui(!free.is_empty(), |ui| {
+        egui::ComboBox::from_id_salt("display_add").selected_text(tr("Add")).show_ui(ui, |ui| {
+            for l in &free {
+                if ui.selectable_label(false, language_name(l)).clicked() {
+                    steps.push(Step::Display(langs.display.iter().chain([l]).cloned().collect()));
+                }
+            }
+        });
+    });
+    if langs.display.len() > 1 {
+        let mut one_line = !langs.separator.is_empty();
+        if ui.checkbox(&mut one_line, tr("On one line, separated by")).on_hover_text(tr("Otherwise the languages are one below the other")).changed() {
+            langs.separator = if one_line { " / ".into() } else { String::new() };
+        }
+        if one_line {
+            // An emptied field is no separator yet: the last one stays until another is typed.
+            let id = egui::Id::unique("languages_separator_edit");
+            let mut typed = ui.data(|d| d.get_temp::<String>(id)).unwrap_or_else(|| langs.separator.clone());
+            let resp = ui.add(egui::TextEdit::singleline(&mut typed).id(id).desired_width(40.0));
+            if resp.changed() && !typed.is_empty() {
+                langs.separator = typed.clone();
+            }
+            if resp.has_focus() {
+                ui.data_mut(|d| d.insert_temp(id, typed));
+            } else {
+                ui.data_mut(|d| d.remove_temp::<String>(id));
+            }
+        }
+    }
+}
+
+/// The clicks of the row of the pages to translate and of the preview of a run.
+#[derive(Default)]
+struct ScopeClicks {
+    preview: bool,
+    export: Option<&'static str>,
+    import: bool,
+    apply: bool,
+    discard: bool,
+}
+
+/// The pages or the working section to translate, the run on them and their missing-word list as a file.
+fn scope_bar(session: &Session, st: &mut LanguagesUi, ui: &mut egui::Ui) -> ScopeClicks {
+    let mut c = ScopeClicks::default();
+    ui.horizontal_wrapped(|ui| {
+        ui.label(tr("Pages"));
+        ui.add(egui::TextEdit::singleline(&mut st.pages).hint_text(tr("all, or e.g. 1-3, 5")).desired_width(120.0));
+        if let Some(page) = session.prj.pages.get(session.page) {
+            if ui.button(tr("This page")).clicked() {
+                st.pages = openecraft_core::structure::page_full_name(page);
+            }
+        }
+        ui.label(tr("Working section"));
+        super::files::section_combo(ui, &session.prj, &mut st.section);
+        ui.separator();
+        let hint = tr("Looks up the open texts of these pages and of the devices and cables on them in the system dictionary, then asks the translator of a plugin for the rest; nothing changes before you apply it");
+        c.preview = ui.add_enabled(st.run.as_ref().is_none_or(|r| r.job.is_none()), egui::Button::new(tr("Preview translation"))).on_hover_text(hint).clicked();
+        ui.separator();
+        ui.label(tr("Missing words"));
+        let hint = tr("The open texts of these pages for a translator: where each is used and a column for every target language");
+        if ui.button(tr("Export CSV…")).on_hover_text(hint).clicked() {
+            c.export = Some("missing_words");
+        }
+        if ui.button(tr("Export Excel…")).on_hover_text(hint).clicked() {
+            c.export = Some("missing_words_xlsx");
+        }
+        c.import = ui.button(tr("Import list…")).on_hover_text(tr("Reads the list filled in by a translator and shows what it would change")).clicked();
+    });
+    c
+}
+
+/// The translations of the run, to be applied or discarded.
+fn run_preview(ui: &mut egui::Ui, st: &LanguagesUi, c: &mut ScopeClicks) {
+    let Some(run) = &st.run else { return };
+    openecraft_ui::ui_kit::card(ui, |ui| {
+        ui.horizontal_wrapped(|ui| {
+            ui.label(RichText::new(tr_fmt!("{} translations", run.plan.lines.len())).strong());
+            if run.job.is_some() {
+                ui.spinner();
+            }
+            c.apply = ui.add_enabled(run.job.is_none() && !run.plan.lines.is_empty(), egui::Button::new(tr("Apply"))).on_hover_text(tr("Takes the translations into the dictionary as one step that can be undone")).clicked();
+            c.discard = ui.button(tr("Discard")).clicked();
+        });
+        let height = ui.text_style_height(&egui::TextStyle::Body);
+        egui::ScrollArea::vertical().id_salt("translation_run").max_height(160.0).auto_shrink([false, true]).show_rows(ui, height, run.plan.lines.len(), |ui, rows| {
+            for l in &run.plan.lines[rows] {
+                ui.horizontal(|ui| {
+                    ui.weak(&l.language);
+                    let text = RichText::new(tr_fmt!("{} becomes {}", l.text, l.translation));
+                    let label = ui.label(if l.machine { text.color(crate::style::warning()) } else { text });
+                    if l.machine {
+                        label.on_hover_text(tr("Machine translation: editing it marks it reviewed"));
+                    }
+                    if l.elsewhere > 0 {
+                        ui.weak(tr_fmt!("also in {} places outside these pages", l.elsewhere));
+                    }
+                });
+            }
+        });
+    });
+}
+
+/// Does what was clicked in [`scope_bar`] and [`run_preview`], starts a run asked for by a command and takes the answers
+/// of a translator.
+fn scope_clicks(session: &mut Session, st: &mut LanguagesUi, c: ScopeClicks, first: Option<&Translator>, translators: &[Translator], ctx: &egui::Context, out: &mut LanguagesOut) {
+    let args = || -> Map<String, Value> { [("pages", &st.pages), ("working_section", &st.section)].into_iter().filter(|(_, v)| !v.trim().is_empty()).map(|(k, v)| (k.to_string(), Value::String(v.trim().to_string()))).collect() };
+    if let Some(name) = c.export {
+        out.missing_words = Some((name, args()));
+    }
+    out.import_missing = c.import;
+    let mut start = c.preview.then(|| Ok((args(), first)));
+    if let Some(asked) = st.asked_run.take() {
+        let name = asked.get("translator").and_then(Value::as_str).map(str::trim);
+        start = Some(openecraft_api::builtin::languages::translator(translators, name).map(|t| (asked, Some(t))));
+    }
+    if let Some(run) = start.map(|s| s.and_then(|(args, t)| start_run(session, &args, t, ctx))) {
+        match run {
+            Ok(run) => st.run = Some(run),
+            Err(error) => out.errors.push(error),
+        }
+    }
+    if let Some(run) = &mut st.run {
+        if let Some(done) = run.job.as_ref().and_then(|j| j.take()) {
+            run.job = None;
+            match done.and_then(|made| made) {
+                Ok(made) => made.into_iter().for_each(|(lang, made)| run.plan.add_machine(&session.prj, &lang, made)),
+                Err(error) => out.errors.push(error),
+            }
+        }
+    }
+    if c.apply {
+        match apply_run(session, st) {
+            Ok(notice) => out.notice = Some(notice),
+            Err(error) => out.errors.push(error),
+        }
+    }
+    if c.discard {
+        st.run = None;
+    }
+}
+
+/// Works out a run with the arguments of `run_translation`: the system dictionary at once, the translator beside the
+/// window.
+pub fn start_run(session: &Session, args: &Map<String, Value>, t: Option<&Translator>, ctx: &egui::Context) -> Result<PreviewRun, String> {
+    let (prj, a) = (&session.prj, openecraft_api::Args(args));
+    let langs = match a.str("language").map(str::trim).filter(|l| !l.is_empty()) {
+        Some(l) => vec![normalize_code(l).filter(|l| prj.languages.targets.contains(l)).ok_or_else(|| tr_fmt!("{} is not a target language of the project", l))?],
+        None => prj.languages.targets.clone(),
+    };
+    let plan = Run::from_system(prj, &langs, openecraft_core::exporters::missing_words::scope(prj, &a)?);
+    let asks: Vec<(String, Vec<String>)> = t.iter().flat_map(|_| langs.iter().map(|l| (l.clone(), plan.open(prj, l)))).filter(|(_, lines)| !lines.is_empty()).collect();
+    let job = t.filter(|_| !asks.is_empty()).map(|t| {
+        let (t, source) = (t.clone(), prj.languages.source.clone());
+        Job::start(tr("Machine translation").to_string(), ctx, move || asks.into_iter().map(|(lang, lines)| t.translate(&lines, &source, &lang).map(|made| (lang, made))).collect())
+    });
+    Ok(PreviewRun { plan, job })
+}
+
+/// Applies the run shown as one undo step named `run_translation`; gives the message.
+pub fn apply_run(session: &mut Session, st: &mut LanguagesUi) -> Result<String, String> {
+    let Some(run) = st.run.as_ref().filter(|r| r.job.is_none()) else { return Err(tr("There is nothing to apply").to_string()) };
+    let n = super::edit_step(session, openecraft_api::builtin::languages::RUN, |prj| run.plan.apply(prj))?;
+    st.run = None;
+    Ok(tr_fmt!("{} translations taken into the dictionary", n))
 }
 
 /// The list of the texts that are not translated: each with a button that takes it off, and the field of a new one.
@@ -361,9 +588,25 @@ pub fn languages_step(session: &mut Session, st: &mut LanguagesUi, step: Step) -
                 return Err(tr("The target languages changed meanwhile").to_string());
             }
             prj.languages.targets.retain(|x| *x != code);
+            prj.languages.retain_display();
             Ok(())
         })
         .map(|()| None),
+        Step::Display(display) => edit_copy(session, "set_project_languages", |prj| {
+            prj.languages.display = display;
+            prj.languages.retain_display();
+            Ok(())
+        })
+        .map(|()| None),
+        Step::DeleteLanguage(code) => {
+            let n = super::edit_step(session, "remove_project_language", |prj| {
+                if !prj.languages.targets.contains(&code) {
+                    return Err(tr("The target languages changed meanwhile").to_string());
+                }
+                Ok(translation::remove_language(prj, &code))
+            })?;
+            Ok(Some(tr_fmt!("{} translations into {} removed", n, language_name(&code))))
+        }
         Step::Keep(text) => {
             edit_copy(session, "add_do_not_translate", |prj| {
                 prj.languages.add_keep(&text);

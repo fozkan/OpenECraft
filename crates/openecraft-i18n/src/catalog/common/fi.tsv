@@ -156,6 +156,7 @@ Connector	Liitin
 Contact image	Kosketinkuvio
 Contact voltage UB (V)	Kosketusjännite UB (V)
 Contactor	Kontaktori
+Contacts	Koskettimet
 Contacts bounce when they close	Koskettimet värähtelevät sulkeutuessaan
 Content	Sisältö
 Control	Ohjaus
@@ -193,6 +194,7 @@ Date	Päivämäärä
 Daylight factor	Päivänvalokerroin
 Default	Oletus
 Default value	Oletusarvo
+Definition	Määritelmä
 Degree of protection	Kotelointiluokka
 Delete	Poista
 Density	Tiheys
@@ -244,6 +246,7 @@ Drives	Käytöt
 EMC clearance	EMC-etäisyys
 EPLAN macro	EPLAN-makro
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN, TIA Portal ja muut nimet ovat omistajiensa tavaramerkkejä. OpenECraft on itsenäinen projekti.
+ERP number	ERP-numero
 Earth electrode resistance RA (Ω)	Maadoituselektrodin resistanssi RA (Ω)
 Edit	Muokkaa
 Editor	Muokkaaja
@@ -453,6 +456,7 @@ Machine	Kone
 Macro	Makro
 Macro name	Makron nimi
 Macro of the library (default: its only macro)	Kirjaston makro (oletus: sen ainoa makro)
+Macros	Makrot
 Main	Pää
 Main earthing busbar (device) it is connected to; empty: none	Päämaadoituskisko (laite), johon se on liitetty; tyhjä: ei mitään
 Main earthing terminal	Päämaadoituskisko
@@ -603,6 +607,7 @@ Not applicable	Ei sovellu
 Not in the file	Ei tiedostossa
 Not in the schematic	Ei piirikaaviossa
 Not passed	Hylätty
+Not placed	Ei sijoitettu
 Not rated	Ei arvioitu
 Not signed	Ei allekirjoitettu
 Not tested	Ei testattu
@@ -642,6 +647,7 @@ Overview	Yleiskatsaus
 Own item of the visual inspection	Oma silmämääräisen tarkastuksen kohta
 PCT loop	Instrumentointipiiri
 PCT loop overview	Instrumentointipiirien yleiskatsaus
+PDM number	PDM-numero
 PELV	PELV
 PL	PL
 PLC	PLC
@@ -989,6 +995,7 @@ The part number must not be empty	Osanumero ei saa olla tyhjä
 The plugin Project management is switched off	Liitännäinen Projektinhallinta on poistettu käytöstä
 The plugin Sheets is switched off	Liitännäinen Arkit on poistettu käytöstä
 The plugin of the lighting calculation is switched off	Valaistuslaskennan laajennus on poistettu käytöstä
+The price refers to this many units	Hinta koskee tätä yksikkömäärää
 The project changed: the simulation starts at rest again	Projekti muuttui: simulaatio alkaa uudelleen lepotilasta
 The project has no circuits fed from the mains	Projektissa ei ole verkosta syötettyjä virtapiirejä
 The project has no collected file {}	Projektissa ei ole koottua tiedostoa {}
@@ -1003,6 +1010,7 @@ The required values are reached	Vaaditut arvot saavutetaan
 The ridge (or the slope of a shed roof) runs along z instead of x	Harja (tai pulpettikaton kallistus) kulkee z-akselin suuntaisesti x-akselin sijaan
 The selected symbols are drawn with different symbols	Valitut symbolit on piirretty eri symboleilla
 The sign-in was cancelled	Kirjautuminen peruttiin
+The source language changed meanwhile	Lähdekieli on muuttunut sillä välin
 The symbol is placed in the project	Symbolia käytetään projektissa
 The template has no parameter {}	Mallissa ei ole parametria {}
 There is a connection symbol at this point already	Tässä pisteessä on jo liitossymboli
@@ -1162,6 +1170,7 @@ yes	kyllä
 {} is not a PNG or JPEG image	{} ei ole PNG- tai JPEG-kuva
 {} is not a number	{} ei ole luku
 {} is not a room	{} ei ole huone
+{} is not a target language of the project	{} ei ole projektin kohdekieli
 {} is not defined	{} ei ole määritetty
 {} is used by: {}	Kohdetta {} käyttää: {}
 {} lx	{} lx
@@ -1178,4 +1187,5 @@ yes	kyllä
 {}, together with the wire to {}	{}, yhdessä johtimen {} kanssa
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} ei seiso lattialla, valitse lattialle sijoitettava osa
+{}: {} is too large	{}: {} on liian suuri
 ➕ Add accessory	➕ Lisää tarvike

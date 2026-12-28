@@ -39,8 +39,9 @@ pub const ARCHIVE_EXT: &str = "oecz";
 /// (folder layout 25), which version 17 would read without them; 19 the numbering schemes of the library items
 /// (folder layout 28), which version 18 would read without them; 20 the items of the standards other than General
 /// (folder layout 29), which version 19 would read without them; 21 the comparison schemes and the symbols of those
-/// standards (folder layout 30), which version 20 would read without them.
-pub const ARCHIVE_VERSION: u32 = 21;
+/// standards (folder layout 30), which version 20 would read without them; 22 the macros with parameters
+/// (folder layout 31), which version 21 would read without them.
+pub const ARCHIVE_VERSION: u32 = 22;
 /// The first version of the archives of a project folder.
 pub const FOLDER_ARCHIVE: u32 = 3;
 /// Version of the archives of a project without a folder: the files of a split project.
@@ -154,10 +155,14 @@ pub fn with_copies(path: &std::path::Path, error: String) -> String {
     tr_fmt!("{}. A save was stopped; its content is kept in {}: rename the copy to open it", error, copies.join(", "))
 }
 
-/// Tells the copies of unsaved content beside the project file `path`, which holds an older state than they do.
-pub fn copies_note(path: &std::path::Path) -> Option<String> {
-    let copies: Vec<String> = crate::fsys::unsaved_copies(path).iter().map(|copy| copy.display().to_string()).collect();
-    (!copies.is_empty()).then(|| tr_fmt!("A save of {} was stopped. Beside it lies content that may not be in it: {}. Compare it, then delete the copy", path.display(), copies.join(", ")))
+/// Tells the copies beside the project file `path`: of unsaved content, which is newer than the file, and of what other
+/// programs had written before it was overwritten.
+pub fn copies_note(path: &std::path::Path) -> Vec<String> {
+    let names = |copies: Vec<std::path::PathBuf>| copies.iter().map(|copy| copy.display().to_string()).collect::<Vec<_>>();
+    let (copies, replaced) = (names(crate::fsys::unsaved_copies(path)), names(crate::fsys::replaced_copies(path)));
+    let unsaved = (!copies.is_empty()).then(|| tr_fmt!("A save of {} was stopped. Beside it lies content that may not be in it: {}. Compare it, then delete the copy", path.display(), copies.join(", ")));
+    let replaced = (!replaced.is_empty()).then(|| tr_fmt!("{} was once written over although another program had changed it. What that program had written is kept in {}. Compare it, then delete the copy", path.display(), replaced.join(", ")));
+    unsaved.into_iter().chain(replaced).collect()
 }
 
 /// Where the original `bytes` of the file `path` of the format `from` are kept:

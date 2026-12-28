@@ -2,6 +2,7 @@
 //! command of the plugins run in one [`DynamicBatch`]. A script is data: it calls commands with literals and expressions
 //! of the format language over its parameters and the answers of earlier steps, nothing else.
 
+use crate::builtin::languages::{asks_translator, MACHINE_TRANSLATE};
 use crate::params::{self, Param};
 use crate::{coded, is_snake_case, kind_of, DynamicBatch, ErrorKind, Plugins};
 use openecraft_core::format_lang::{self, Expr, Kind, Options, Resolve, ResolveError, Seg};
@@ -22,14 +23,14 @@ pub const MAX_KEPT: usize = 32_000_000;
 pub const MAX_NAME: usize = 57;
 
 /// Commands no script calls: a translation may ask a service, and a script changes no scripts.
-const REFUSED: [&str; 3] = [crate::builtin::languages::MACHINE_TRANSLATE, "define_script", "delete_script"];
+const REFUSED: [&str; 3] = [MACHINE_TRANSLATE, "define_script", "delete_script"];
 
 /// The command that can run a PLC outside the simulation (its parameter `plc`).
 const SIMULATE: &str = "simulate";
 
 /// Whether `command` is kept from a caller nobody watches: a stored script and an event handler.
 pub(crate) fn refused(plugins: &Plugins, command: &str, args: &Map<String, Value>) -> bool {
-    REFUSED.contains(&command) || outside_plc(plugins, command, args).is_some()
+    REFUSED.contains(&command) || asks_translator(command, args) || outside_plc(plugins, command, args).is_some()
 }
 
 /// The PLC outside the simulation that `command` would run.
@@ -85,7 +86,7 @@ pub fn validate(script: &Script, find: &dyn Fn(&str) -> Option<Vec<Param>>) -> R
     }
     for (i, step) in script.steps.iter().enumerate() {
         let of_step = |e: String| coded(kind_of(&e), tr_fmt!("Step {} of the script ({}): {}", i, step.command, e));
-        let params = find(&step.command).filter(|_| !REFUSED.contains(&step.command.as_str())).ok_or_else(|| coded(ErrorKind::NotFound, tr_fmt!("Step {} of the script: a script cannot call the command {}", i, step.command)))?;
+        let params = find(&step.command).filter(|_| !REFUSED.contains(&step.command.as_str()) && !asks_translator(&step.command, &step.args)).ok_or_else(|| coded(ErrorKind::NotFound, tr_fmt!("Step {} of the script: a script cannot call the command {}", i, step.command)))?;
         if !step.for_each.is_empty() {
             uses(&list_path(&step.for_each).map_err(of_step)?, &known).map_err(of_step)?;
             name(step.element(), &known).map_err(of_step)?;

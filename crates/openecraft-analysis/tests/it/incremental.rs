@@ -163,6 +163,12 @@ fn assert_same(prj: &Project, a: &mut Analysis, b: &mut Analysis, what: &str) {
     assert!(a.field == b.field, "field plan after {what}");
     assert!(a.changes == b.changes, "revision changes after {what}");
     assert!(a.routing == b.routing, "routing after {what}");
+    for h in &prj.harnesses {
+        use openecraft_core::harness::{topology, wires, Wired};
+        let ws = wires(prj, b, &h.tag);
+        assert!(*a.harness_topology(prj, h) == topology::build(prj, b, h, &ws), "topology of {} after {what}", h.tag);
+        assert!(*a.harness_wires(prj, h) == ws, "wires of {} after {what}", h.tag);
+    }
     let all = reports::builtin();
     a.set_reports(all.iter().cloned());
     b.set_reports(all.iter().cloned());

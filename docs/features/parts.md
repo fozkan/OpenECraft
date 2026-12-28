@@ -121,6 +121,26 @@ used, so a large database opens quickly.
   The EPLAN XML export writes a part and its variants as one `<part>` with its `<variant>`s,
   with their accessory positions, so that imported parts read back as they were; a variant
   whose base is not in the export is a `<part>` of its own.
+- **Variants chosen by rule**: *Variant rule* of a variant (tab *Data portal*) says when it is the
+  one to take, as an expression of the format language read at the device
+  (`device.location = "A1"`). Selecting or assigning the base part to a device takes the variant
+  whose rule holds, or the base part when none does; when the rules of several hold, the selection
+  is refused and names them. `select_variants` (command line / MCP) follows the rules again after
+  the project changed; a variant without a rule was chosen by hand and stays. The base part and its variants
+  with a rule come into the project together. CSV column `Variant rule`.
+- **Texts per language**: description and note can have a text for every language (tab *General*,
+  *Other languages*). Reports, the bill of materials and exports show that of the source language
+  of the project, an output in another language that of its language; without one the description
+  and the note of the part stand for it. Pages with display languages show the text of each of them,
+  one the part does not have from the translation dictionary. EPLAN XML and EDZ files bring and keep all their
+  languages. CSV columns `Descriptions` and `Notes` (a JSON object by language code).
+- **Prices in several currencies**: besides its price a part can have one for every further
+  currency, each with its own price unit (tab *Prices / other*, *Further prices*). The project setting
+  `project.part_currency` (*Currency of the part prices* in the settings) chooses the one that
+  reports, the bill of materials and exports show; without it each part shows its own. Prices are
+  never converted: a part without a price in the chosen currency shows `?`, and so do the sums it
+  is part of. CSV column `Prices` (a JSON object by currency). On the command line / MCP
+  `set_part_data` sets the texts, the prices and the variant rule of a part of the project.
 - **Typed mounting data** per part (tab *Mounting*): clearances (top, bottom, left,
   right, front, EMC, service space), mounting holes with thread, door, front and face cutouts
   (several per part, each round or rectangular with its centre from the middle of the
@@ -131,6 +151,16 @@ used, so a large database opens quickly.
   parts with these values as `Key: value` lines in the technical data still work;
   imports and the built-in catalog move such lines into the typed fields, the part
   editor offers it for existing parts.
+- **Mounting points and placement areas** of the manufacturer (tab *Mounting*, *Mounting points*;
+  CSV column `Mounting points`): `handle foot 10/95/0; receiver front 0/0/60 45 x 90`. A `handle` is a point the
+  part is held by, a `receiver` one that takes the handle of another part, each with a name and its place from the
+  left top edge of the back of the part (x to the right, y down, z to the front, mm); one with a size is a placement
+  area with its corners, edge middles and middle. The panel layout offers them beside the built-in points (command
+  `set_part_mounting`).
+- **Macro of the manufacturer** (tab *Graphics*, *Macro*): a macro file with one window macro. Placing the part on a
+  page draws the macro, as a new device with the part and its required accessories. When the macro has a panel
+  layout, its items are the 3D macro of the part: placed in an enclosure, the part brings the other items of it in one
+  group (command `set_part_macro`).
 - **Connection points** per part (designation, position in the front view, the
   direction the wire leaves); parts without their own get them from the function
   templates by the IEC convention (odd designations at the top, even at the bottom, door
@@ -234,6 +264,13 @@ other imported ones take the colour the 3D view gives the device. Floor-standing
   schematic order.
 - **Part numbers that differ only in case** (`SIE.3RT2015` and `Sie.3rt2015`): the check
   `part_number_case` warns about them.
+- **Checks of the parts:** the project check looks at every part of the project, used or not: a part number given
+  twice (`part_number_twice`), a missing or faulty property such as a negative size or a voltage without its
+  unit (`part_properties`), one *ERP number* or *PDM number* on several parts (`part_system_numbers`; the number an
+  ERP import gave the part counts too) and discontinued parts with their successor (`part_lifecycle`). The check
+  scheme says which of them run and at what level, and a message accepted as checked stays accepted in the next run.
+  The part tree of the project parts marks the parts with open messages, and a click on the message in the
+  Messages pane opens the part.
 
 ## Import and export
 

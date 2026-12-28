@@ -13,8 +13,10 @@ Accessory list: {}	Список приладдя: {}
 Accessory lists	Списки приладдя
 Accessory, mounted: {}	Приладдя, монтаж: {}
 Add connection point	Додати точку підключення
+Add currency	Додати валюту
 Add cutout	Додати виріз
 Add function	Додати функцію
+Add language	Додати мову
 Add marked parts to the parts database ({})	Додати позначені вироби до бази даних виробів ({})
 Add restricted area	Додати заборонену зону
 Add to the parts database	Додати до бази даних виробів
@@ -64,6 +66,7 @@ Floor mounting	Монтаж на підлогу
 Front cutout	Фронтальний виріз
 Front cutouts	Фронтальні вирізи
 Functions the part provides. Used for device selection, the contact image (reserve contacts), the project check and to assign connection designations. Designations are listed in symbol connection order, separated by blanks.	Функції, які надає виріб. Використовуються для вибору пристрою, зображення контактів (резервні контакти), перевірки проєкту та призначення позначень підключень. Позначення перелічуються в порядку підключень символу, розділені пробілами.
+Further prices	Інші ціни
 Generate from function template	Створити із шаблону функцій
 Group by	Групувати за
 Hides this form and takes a screenshot of the window as it is now	Ховає цю форму й робить знімок вікна в його теперішньому вигляді
@@ -108,6 +111,7 @@ Open in the browser	Відкрити в браузері
 OpenECraft uses no tracking and no analytics. Your projects stay where you save them; nothing is sent to the makers of OpenECraft.	OpenECraft не використовує відстеження та аналітику. Ваші проєкти залишаються там, де ви їх зберігаєте; розробникам OpenECraft нічого не надсилається.
 Opens your browser and copies the report for you to paste into the GitHub issue form.	Відкриває браузер і копіює звіт, щоб ви вставили його у форму issue на GitHub.
 Opens your browser with the report filled in and copies it. Review and submit it on GitHub.	Відкриває браузер із заповненим звітом і копіює його. Перевірте й надішліть його на GitHub.
+Other languages	Інші мови
 Outside the face	Поза гранню
 Pan and zoom together	Зсув і масштабування разом
 Pan only	Лише зсув
@@ -122,6 +126,8 @@ Remember sign-in	Запам'ятати вхід
 Remove all	Вилучити все
 Remove picture	Вилучити зображення
 Remove screenshot	Вилучити знімок екрана
+Remove the price	Видалити ціну
+Remove the texts of this language	Видалити тексти цієї мови
 Removing the file…	Вилучення файлу…
 Replaces the connection points by the IEC convention: odd designations at the top, even ones at the bottom	Замінює точки підключення за правилом IEC: непарні позначення вгорі, парні внизу
 Report copied. Keep it to submit on GitHub when you are online.	Звіт скопійовано. Збережіть його, щоб надіслати на GitHub, коли з'явиться мережа.
@@ -166,7 +172,6 @@ The one exception is the preset parts server: the public parts server of the Ope
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	Керування виробами не встановлює файли cookie. Адреса сервера та ваші параметри зберігаються у сховищі вашого браузера; очищення даних сайту в браузері видаляє їх. Токен доступу та ваш пароль не зберігаються.
 The parts manager uses no tracking and no analytics; nothing is sent to the makers of OpenECraft.	Керування виробами не використовує відстеження та аналітику; розробникам OpenECraft нічого не надсилається.
 The parts server has no library {} yet	На сервері виробів ще немає бібліотеки {}
-The price refers to this many units	Ціна стосується такої кількості одиниць
 The report includes the version, the system and counts of what the open project holds, but no project contents. Review the details before sharing them.	Звіт містить версію, систему й кількість елементів відкритого проєкту, але не вміст проєкту. Перевірте дані, перш ніж ділитися ними.
 The screenshot is not attached by itself: copy or save it, then add it to the GitHub issue form.	Знімок екрана не додається сам: скопіюйте або збережіть його, а потім додайте у форму issue на GitHub.
 The successor is not in this parts list	Наступника немає в цьому списку виробів
@@ -184,6 +189,7 @@ Uploading {} parts…	Вивантаження виробів: {}…
 Use generated connection points again	Знову використовувати згенеровані точки підключення
 Use macros	Використати макроси
 Use model size as mounting data	Використати розмір моделі як дані монтажу
+Variant rule	Правило варіанта
 Voltage / current	Напруга / струм
 WALL	СТІНА
 Wall mounting	Настінний монтаж

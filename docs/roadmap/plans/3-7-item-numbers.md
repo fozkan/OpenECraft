@@ -87,7 +87,10 @@ tested.
   (`symbol`, `function_definition`): the numbers of the others are derived. A new scheme changes no number; the command
   names the items that no longer fit and the check reports them, since refusing it would leave no way to change over.
   Without a scheme of the project or its standards the shipped one applies.
-- **Slice 2, part 3:** a `Registry` field for schemes of plugins; numbers of macros (their library is the user's, not
+- **Slice 2, part 3 (built):** `Registry::numbering_schemes` (`numbering_schemes` of `describe`): schemes of plugins,
+  data only, listed by `list_numbering_schemes` under `offered` and copied into the project by `set_numbering_scheme`
+  with `scheme`, so that no project depends on a plugin for its numbers.
+- **Slice 2, part 4:** numbers of macros (their library is the user's, not
   the project's); the project feature `item_numbers`; setting the number in the symbol editor and the function
   definition dialog; editing a scheme in the generic editor of the scheme kinds (#1126).
 - **Slice 3:** the device list by product group; the Forms pane by frame and form numbers.

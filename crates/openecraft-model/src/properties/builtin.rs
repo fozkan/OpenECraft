@@ -642,4 +642,8 @@ pub(super) const ROWS: &[Row] = &[
     r("project.regenerate_report_blocks", tr_const!("Generate report blocks that are out of date again after a batch"), Project, General, Bool, "").setting(),
     // The channel designation of a PLC point (F10.2, E-10-011); without one the point shows that of its template.
     r("plc.channel_designation", tr_const!("Channel designation"), PlcPoint, Plc, Text, ""),
+    // The prices are never converted: a part without one in this currency has none (roadmap 4.4).
+    r("project.part_currency", tr_const!("Currency of the part prices"), Project, Commercial, Text, "").setting(),
+    r("part.erp_number", tr_const!("ERP number"), Part, Commercial, Text, "").ro(),
+    r("part.pdm_number", tr_const!("PDM number"), Part, Commercial, Text, "").ro(),
 ];

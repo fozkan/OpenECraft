@@ -391,7 +391,6 @@ Contactor coil KM (GOST)	Bobină de contactor KM (GOST)
 Contactor main contacts KM (GB)	Contacte principale de contactor KM (GB)
 Contactor main contacts KM (GOST)	Contacte principale de contactor KM (GOST)
 Contactor main contacts MC (JIS)	Contacte principale de contactor MC (JIS)
-Contacts	Contacte
 Contacts of relays, contactors and timers	Contacte de relee, contactoare și relee de timp
 Contents	Conținut
 Continued on the next page	Continuare pe pagina următoare
@@ -452,6 +451,7 @@ Cross-section {} carries {} A, less than the {} A of {}	Secțiunea {} suportă {
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Încrucișarea de pe pagina {} nu se potrivește firelor sale: are nevoie de un fir în toate cele patru direcții și niciun punct de conexiune acolo
 Cubic metre per hour	Metru cub pe oră
 Cubic metre per second	Metru cub pe secundă
+Currency of the part prices	Moneda prețurilor articolelor
 Current capacity (A)	Capacitate de curent (A)
 Current consumption	Consum de curent
 Current of the mains and delta contactor	Curentul contactorului de rețea și al celui de triunghi
@@ -499,7 +499,6 @@ Default folder of libraries	Folderul implicit al bibliotecilor
 Default folder of projects	Folderul implicit al proiectelor
 Default folder of templates	Folderul implicit al șabloanelor
 Default {} ({})	Implicit {} ({})
-Definition	Definiție
 Definition points on no line	Puncte de definire în afara unei linii
 Definition points that contradict each other	Puncte de definire care se contrazic
 Degree	Grad
@@ -613,7 +612,6 @@ EMC cable gland	Presetupă CEM
 EMC environment	Mediu CEM
 ERP	ERP
 ERP item master and bill of materials (CSV)	Date de bază ale articolelor ERP și listă de materiale (CSV)
-ERP number	Număr ERP
 ETIM class	Clasă ETIM
 Earth electrode	Electrod de pământare
 Earth rod	Electrod vertical de pământ

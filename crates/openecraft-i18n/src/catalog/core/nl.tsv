@@ -132,6 +132,7 @@ Analog input module	Analoge ingangsmodule
 Analog output module	Analoge uitgangsmodule
 Analysis	Analyse
 Another program changed library items of the master library during the send: the contents before that are in {}	Een ander programma heeft tijdens het verzenden items van de hoofdbibliotheek gewijzigd: de inhoud van daarvoor staat in {}
+Another program is writing the project folder {} and does not finish: nothing was written. Try again	Een ander programma schrijft de projectmap {} en komt niet klaar: er is niets geschreven. Probeer het opnieuw
 Another program that has the project open has changes in the operation journal that are not in the files yet: they are left to it	Een ander programma dat het project geopend heeft, heeft wijzigingen in het bewerkingsjournaal die nog niet in de bestanden staan: die worden aan dat programma overgelaten
 Another section here has this number	Een andere sectie hier heeft dit nummer al
 Antenna outlet	Antennecontactdoos
@@ -391,7 +392,6 @@ Contactor coil KM (GOST)	Magneetschakelaarspoel KM (GOST)
 Contactor main contacts KM (GB)	Hoofdcontacten magneetschakelaar KM (GB)
 Contactor main contacts KM (GOST)	Hoofdcontacten magneetschakelaar KM (GOST)
 Contactor main contacts MC (JIS)	Hoofdcontacten magneetschakelaar MC (JIS)
-Contacts	Contacten
 Contacts of relays, contactors and timers	Contacten van relais, magneetschakelaars en tijdrelais
 Contents	Inhoud
 Continued on the next page	Vervolg op de volgende pagina
@@ -452,6 +452,7 @@ Cross-section {} carries {} A, less than the {} A of {}	Doorsnede {} voert {} A,
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	De kruising op pagina {} past niet bij zijn draden: hij heeft een draad in alle vier richtingen en geen aansluitpunt daar nodig
 Cubic metre per hour	Kubieke meter per uur
 Cubic metre per second	Kubieke meter per seconde
+Currency of the part prices	Valuta van de artikelprijzen
 Current capacity (A)	Stroombelastbaarheid (A)
 Current consumption	Stroomopname
 Current of the mains and delta contactor	Stroom van de net- en driehoekmagneetschakelaar
@@ -499,7 +500,6 @@ Default folder of libraries	Standaardmap van bibliotheken
 Default folder of projects	Standaardmap van projecten
 Default folder of templates	Standaardmap van sjablonen
 Default {} ({})	Standaard {} ({})
-Definition	Definitie
 Definition points on no line	Definitiepunten op geen lijn
 Definition points that contradict each other	Tegenstrijdige definitiepunten
 Degree	Graad
@@ -613,7 +613,6 @@ EMC cable gland	EMC-kabelwartel
 EMC environment	EMC-omgeving
 ERP	ERP
 ERP item master and bill of materials (CSV)	ERP-artikelstamgegevens en stuklijst (CSV)
-ERP number	ERP-nummer
 ETIM class	ETIM-klasse
 Earth electrode	Aardelektrode
 Earth rod	Aardpen
@@ -2276,8 +2275,9 @@ The assembly manufacturer must be named (IEC 61439-1, 6.1)	De fabrikant van de v
 The board has no outline on the layer Edge.Cuts	De printplaat heeft geen contour op de laag Edge.Cuts
 The cabinet line-up in its room: L-shaped floor plan, inner wall, door and window, the line-up at its place, a mounting rail with a socket outlet on a wall, a wall-mounted emergency light and a cable tray under the ceiling.	De kastenrij in haar ruimte: L-vormige plattegrond, binnenwand, deur en raam, de kastenrij op haar plaats, een montagerail met een wandcontactdoos, een op de wand gemonteerde noodverlichting en een kabelgoot onder het plafond.
 The cable of {} needs at least {} cores	De kabel van {} heeft minstens {} aders nodig
-The change gives object {} on page {} a value that is not a number	De wijziging geeft object {} op pagina {} een waarde die geen getal is
-The change gives page {} a value that is not a number	De wijziging geeft pagina {} een waarde die geen getal is
+The change gives object {} on page {} a value that is not a finite number	De wijziging geeft object {} op pagina {} een waarde die geen eindig getal is
+The change gives page {} a value that is not a finite number	De wijziging geeft pagina {} een waarde die geen eindig getal is
+The change gives {} a value that is not a finite number	De wijziging geeft {} een waarde die geen eindig getal is
 The change would change what {} stands for in another element	De wijziging zou veranderen waar {} in een ander element voor staat
 The check scheme chosen is in no standard of the project any more and does not apply: choose another one, or restore its file	Het gekozen controleschema staat in geen enkele norm van het project meer en geldt niet: kies een ander of herstel het bestand
 The codes set class by class for this project; a project template passes them on	De codes die klasse voor klasse voor dit project zijn ingesteld; een projectsjabloon geeft ze door
@@ -2870,6 +2870,7 @@ yellow	geel
 {} is no ID: an ID is a whole number of a client and a counter	{} is geen ID: een ID is een geheel getal uit een client en een teller
 {} is no cabinet: only cabinets have mounting planes	{} is geen kast: alleen kasten hebben montagevlakken
 {} is no input of the symbol	{} is geen invoer van het symbool
+{} is no longer there, another program renamed, moved or removed it: nothing was written	{} is er niet meer, een ander programma heeft het hernoemd, verplaatst of verwijderd: er is niets geschreven
 {} is no luminaire for the ceiling	{} is geen armatuur voor het plafond
 {} is no name of an input: lowercase letters, digits and _, not a word of the format language	{} is geen naam van een invoer: kleine letters, cijfers en _, geen woord van de opmaaktaal
 {} is no valid library item of the kind {}: it was not applied	{} is geen geldig bibliotheekitem van de soort {}: het is niet toegepast

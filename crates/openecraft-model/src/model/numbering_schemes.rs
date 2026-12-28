@@ -48,7 +48,7 @@ impl ItemScheme {
     /// Whether it can number anything: it has segments, each with a key of its own and a step.
     pub fn is_valid(&self) -> bool {
         let mut seen = HashSet::new();
-        !self.segments.is_empty() && self.segments.iter().all(|s| !s.key.trim().is_empty() && s.step > 0 && seen.insert(s.key.as_str()))
+        !self.segments.is_empty() && self.segments.iter().all(|s| !s.key.trim().is_empty() && s.step > 0 && seen.insert(s.key.trim()))
     }
 
     /// Whether a number has the segments of the scheme.

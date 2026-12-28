@@ -152,3 +152,29 @@ fn a_line_member_makes_the_connections_of_its_cores_wires_of_the_harness() {
     assert!(run(&mut s, "set_harness_line", json!({ "harness": "-WH1", "line": "-W99" })).unwrap_err().contains("No cable -W99"));
     assert!(run(&mut s, "set_harness_line", json!({ "harness": "-WH9", "line": "-W1" })).unwrap_err().contains("-WH9"));
 }
+
+#[test]
+fn a_terminal_of_a_harness_is_in_the_report_and_in_the_processing_list() {
+    let mut s = demo_session();
+    let lists = |s: &mut Session| {
+        let prj = s.project().unwrap();
+        let an = openecraft_analysis::checked_analysis(prj);
+        let rows = an.report(prj, openecraft_core::model::ReportKind::HarnessData).unwrap().rows.clone();
+        (rows, openecraft_harness_formats::harness_export::processing_list(prj, &an, Some("-WH1")).unwrap())
+    };
+    let (rows, list) = lists(&mut s);
+    assert!(!list.contains("RING-M4") && rows.iter().flatten().all(|c| !c.contains("RING-M4")));
+    run(&mut s, "set_harness_end", json!({ "harness": "-WH1", "device": "-S1", "terminal": "RING-M4", "strip": 6.0 })).unwrap();
+    let (rows, list) = lists(&mut s);
+    let at_s1: Vec<_> = rows.iter().filter(|r| r[2].starts_with("-S1:")).collect();
+    assert!(!at_s1.is_empty() && at_s1.iter().all(|r| r[7].starts_with("strip 6 mm, RING-M4 / ")), "{at_s1:?}");
+    assert_eq!(list.matches("RING-M4").count(), rows.iter().flatten().map(|c| c.matches("RING-M4").count()).sum::<usize>(), "the same ends");
+}
+
+#[test]
+fn a_point_of_a_harness_is_finite() {
+    assert_eq!(parse_points("1,2; 3,4,5").unwrap(), [[1.0, 2.0, 0.0], [3.0, 4.0, 5.0]]);
+    for text in ["nan,2", "1,2,inf", "1,1e39"] {
+        assert!(parse_points(text).unwrap_err().contains("Not a point"), "{text}");
+    }
+}

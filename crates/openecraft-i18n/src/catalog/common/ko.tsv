@@ -135,6 +135,7 @@ Connector	커넥터
 Contact image	접점 이미지
 Contact voltage UB (V)	접촉 전압 UB (V)
 Contactor	접촉기
+Contacts	접점
 Contacts bounce when they close	접점을 닫을 때 바운스함
 Content	내용
 Control	제어
@@ -171,6 +172,7 @@ Date	날짜
 Daylight factor	주광률
 Default	기본
 Default value	기본값
+Definition	정의
 Degree of protection	보호 등급
 Delete	삭제
 Density	밀도
@@ -215,6 +217,7 @@ Drive	드라이브
 Drives	드라이브
 EMC clearance	EMC 이격 거리
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN, TIA Portal 및 기타 이름은 해당 소유자의 상표입니다. OpenECraft는 독립적인 프로젝트입니다.
+ERP number	ERP 번호
 Earth electrode resistance RA (Ω)	접지 전극 저항 RA (Ω)
 Edit	편집
 Editor	편집자
@@ -401,6 +404,7 @@ Machine	기계
 Macro	매크로
 Macro name	매크로 이름
 Macro of the library (default: its only macro)	라이브러리의 매크로(기본값: 유일한 매크로)
+Macros	매크로
 Main	주
 Main earthing busbar (device) it is connected to; empty: none	연결된 주 접지 부스바 (장치); 비어 있음: 없음
 Main earthing terminal	주 접지 단자
@@ -529,6 +533,7 @@ Not a valid rule set file: {}	유효한 규칙 세트 파일이 아님: {}
 Not applicable	해당 없음
 Not in the schematic	회로도에 없음
 Not passed	불합격
+Not placed	배치 안 됨
 Not rated	평가 안 함
 Not signed	서명 안 됨
 Not tested	시험 안 함
@@ -566,6 +571,7 @@ Overview	개요
 Own item of the visual inspection	외관 검사의 자체 항목
 PCT loop	PCT 루프
 PCT loop overview	PCT 루프 개요
+PDM number	PDM 번호
 PELV	PELV
 PL	PL
 PLC	PLC
@@ -892,6 +898,7 @@ The part number must not be empty	부품 번호는 비워 둘 수 없습니다
 The plugin Project management is switched off	플러그인 프로젝트 관리가 꺼져 있습니다
 The plugin Sheets is switched off	플러그인 시트가 꺼져 있습니다
 The plugin of the lighting calculation is switched off	조명 계산 플러그인이 꺼져 있습니다
+The price refers to this many units	가격 기준 단위 수량
 The project changed: the simulation starts at rest again	프로젝트가 변경되었습니다: 시뮬레이션이 초기 상태에서 다시 시작됩니다
 The project has no circuits fed from the mains	프로젝트에 전원에서 공급되는 회로가 없습니다
 The project has no collected file {}	프로젝트에 수집된 파일 {}이(가) 없습니다
@@ -1053,4 +1060,5 @@ yes	예
 {}, together with the wire to {}	{}, {}(으)로 가는 전선과 함께
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {}은(는) 바닥 설치형이 아닙니다. 바닥 설치형 부품을 선택하십시오
+{}: {} is too large	{}: {}이(가) 너무 큽니다
 ➕ Add accessory	➕ 부속품 추가

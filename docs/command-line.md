@@ -684,6 +684,21 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   editor keeps the undo steps (undo does not take back what the other program
   changed) and remembers the files between runs, so a pull made while it was closed
   is treated the same way.
+  In a project folder, commands started at the same time write one after the other: one that
+  finds the folder changed since it was read reads it again and runs again, as if it had been
+  started last. `batch`, `run_script`, the tools that need the session or files, commands of
+  plugins that start another program and an MCP session do not run again: they make their
+  changes again on the pages as they are now. Where both changed the same value nothing is
+  written: the command ends with `changed_elsewhere` and names the values. So it does when the
+  folder was renamed or moved meanwhile; a program that does not finish writing within 10
+  seconds ends it with `locked`.
+- **A project file (`.oec`) another program changed** after it was opened is not written
+  over. The editor asks: save under another name, overwrite or cancel. A command ends with
+  `changed_elsewhere` (exit status 18) and says what is not saved; run it again, or with
+  `--overwrite_changed`. In an MCP session the project stays open with the changes;
+  `save_project --overwrite_changed` writes the file over. Overwriting keeps what the other
+  program had written beside the file as `<file>.replaced-<n>`; the next open names the copy.
+  An AI agent overwrites no other sign-offs or check settings than its project has.
 - Parameters are `--name value` (also `--name=value`, or all at once with `--json '{…}'`);
   lists as `--ids 3,4` and points as `--points "0,0 40,0"`; lists of codes, tags or
   languages are separated by commas or blanks. Values outside their range are refused
@@ -955,7 +970,7 @@ plugin names it in its answer (`"code"`, see [plugins](plugins.md#protocol)).
 | Code | Exit status | Meaning |
 | --- | --- | --- |
 | `failed` | 1 | any other error |
-| `locked` | 10 | released, protected or generated pages and objects, a page locked by another user |
+| `locked` | 10 | released, protected or generated pages and objects, a page locked by another user, a project folder another program keeps writing |
 | `name_conflict` | 11 | the name is taken |
 | `not_found` | 12 | no object, item, command or tool of that name or id, or an unknown parameter or value of one |
 | `refused` | 13 | not allowed: the rights of the user (a server answered 401 or 403), a file outside the folder of the MCP server, a change in the editor's *Ask* mode, a call the user of the editor did not allow |
@@ -963,6 +978,7 @@ plugin names it in its answer (`"code"`, see [plugins](plugins.md#protocol)).
 | `needs_upgrade` | 15 | the file or plugin was written for a newer version |
 | `cancelled` | 16 | stopped before it was done: a plugin that did not answer in time, a request the user of the editor stopped |
 | `conflict` | 17 | the change makes a message of a kind the check scheme sets to prevent errors (`set_message_type`) |
+| `changed_elsewhere` | 18 | another program changed the file, or the same values of a project folder, after they were read: nothing was written |
 
 `OPENECRAFT_LOG` names a log file of the command line and the MCP server: it gets the
 name and code of every failed command and the panics (failed debug asserts too), one line

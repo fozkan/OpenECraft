@@ -60,12 +60,14 @@ fn a_session_registers_its_client_number_with_the_first_write_and_keeps_its_coun
     assert!(std::fs::read_to_string(&file).unwrap().contains(&format!("\"number\": {client}")));
     let key = layout::project_key(&manifest).unwrap();
     let (record, seen) = written().unwrap();
-    assert_eq!(record.next(&key, client), counter_of(id) + 1);
+    // The block the id is of.
+    let next = record.next(&key, client);
+    assert!(next > counter_of(id));
     assert_eq!(seen, ["0.json"], "the record was written before the client file");
-    // The next session on the folder is the same client and goes on after that id.
+    // The next session on the folder is the same client and goes on after that block.
     let again = open(&manifest);
     assert_eq!(again.prj.client, client);
-    assert_eq!(Project::clone(&again.prj).new_id(), id + 1);
+    assert_eq!(counter_of(Project::clone(&again.prj).new_id()), next);
     let _ = std::fs::remove_dir_all(&dir);
 }
 

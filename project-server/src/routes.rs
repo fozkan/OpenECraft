@@ -21,8 +21,10 @@ use openecraft_core::collab::{
     InspectionSheet, InspectionUpdate, OpenRequest, Opened, Owned, Policy, ProjectAccess, ProjectProperties, ProjectRight, ProjectRole, ProjectSummary, ProjectUser, PropertiesUpdate, Right, SaveRequest, SectionRights, ServerInfo, Session, SessionList, Settings, Snapshot, Status, Subject,
     Target, UserUpdate, API_PREFIX, SERVER,
 };
+use openecraft_core::finite::first_not_finite;
 use openecraft_core::inspection;
 use openecraft_core::model::{FileFormat, Project};
+use openecraft_core::structure::page_full_name;
 use openecraft_parts::api::error_codes;
 use openecraft_parts::api::{bearer_token, token_matches, ApiError, DirectoryTest};
 use openecraft_view::ProjectView;
@@ -672,11 +674,29 @@ async fn move_project(State(state): State<AppState>, headers: HeaderMap, Path(na
     server.change_folders(|f| f.place(&name, &req.folder))
 }
 
+/// Refuses a project with a number that is not finite (one too large for its field is read as infinity): stored it would
+/// be a project that cannot be opened again. The answer names the page, the symbol and the field.
+fn refuse_not_finite(project: &Project) -> Result<()> {
+    let Some(path) = first_not_finite(project) else { return Ok(()) };
+    let index = |list: &str| path.split_once(&format!("{list}["))?.1.split_once(']')?.0.parse::<usize>().ok();
+    let page = index("pages").filter(|_| path.starts_with("pages[")).and_then(|i| project.pages.get(i));
+    let symbol = page.zip(index("].symbols")).and_then(|(page, i)| page.symbols.get(i)).filter(|s| !s.tag.is_empty());
+    let on = page.map(|page| format!(" on page {}", page_full_name(page))).unwrap_or_default();
+    let of = symbol.map(|s| format!(" of {}", s.tag)).unwrap_or_default();
+    Err(not_finite(&format!("{of}{on}"), &path))
+}
+
+fn not_finite(at: &str, path: &str) -> AppError {
+    AppError::new(StatusCode::UNPROCESSABLE_ENTITY, format!("not saved: a number{at} is not finite or too large ({path})"))
+}
+
 async fn create(State(state): State<AppState>, headers: HeaderMap, Json(body): Json<serde_json::Value>) -> Result<(StatusCode, Json<Opened>)> {
     if body.get("project").is_none_or(serde_json::Value::is_null) {
         return Err(bad("the request needs the project"));
     }
     let req: CreateRequest = serde_json::from_value(body).map_err(|e| AppError::new(StatusCode::UNPROCESSABLE_ENTITY, format!("invalid request: {e}")))?;
+    // Before anything is held: a refused project keeps nobody waiting.
+    let req = blocking(move || refuse_not_finite(&req.project).map(|()| req)).await??;
     let project = req.name.clone();
     alone(&state, &project, |state| async move {
         let (caller, user) = {
@@ -758,6 +778,9 @@ async fn properties(State(state): State<AppState>, headers: HeaderMap, Path(name
 /// it. Refused while a session has locked the project data, or if the info was changed
 /// since the revision it was loaded at.
 async fn save_properties(State(state): State<AppState>, headers: HeaderMap, Path(name): Path<String>, Json(req): Json<PropertiesUpdate>) -> Result<Json<ProjectProperties>> {
+    if let Some(path) = first_not_finite(&req.info) {
+        return Err(not_finite("", &format!("info.{path}")));
+    }
     let project = name.clone();
     alone(&state, &project, |state| async move {
         let (name, caller, user, entry) = {
@@ -960,7 +983,9 @@ async fn compared(state: &AppState) {
 /// Merges what the session has locked (and the review records) into the stored project.
 /// With the base revision of the request, free targets it changed are locked for it
 /// first; the changes left out are listed in the answer (`ignored`).
-async fn save(State(state): State<AppState>, headers: HeaderMap, Path(name): Path<String>, Json(mut req): Json<SaveRequest>) -> Result<Json<Snapshot>> {
+async fn save(State(state): State<AppState>, headers: HeaderMap, Path(name): Path<String>, Json(req): Json<SaveRequest>) -> Result<Json<Snapshot>> {
+    // Before anything is held: a refused project keeps nobody waiting.
+    let mut req = blocking(move || refuse_not_finite(&req.project).map(|()| req)).await??;
     let project = name.clone();
     alone(&state, &project, |state| async move {
         // Rights, revision and page locks are taken while nobody else changes the project, so they hold until it is stored:
@@ -1302,6 +1327,7 @@ async fn save_inspection(
                 return Ok(None);
             }
             caller.admit(&of, &entry.project, &mut project)?;
+            refuse_not_finite(&project)?;
             Ok(Some(Prepared::save(&of, &entry, project, &by, openecraft_auth::unix_now())?))
         });
         if let Some(prepared) = prepared.await?? {

@@ -140,6 +140,7 @@ Connector	Konnektör
 Contact image	Kontak görüntüsü
 Contact voltage UB (V)	Dokunma gerilimi UB (V)
 Contactor	Kontaktör
+Contacts	Kontaklar
 Contacts bounce when they close	Kontaklar kapanırken sıçrar
 Content	İçerik
 Control	Kumanda
@@ -176,6 +177,7 @@ Date	Tarih
 Daylight factor	Gün ışığı faktörü
 Default	Varsayılan
 Default value	Varsayılan değer
+Definition	Tanım
 Degree of protection	Koruma derecesi
 Delete	Sil
 Density	Yoğunluk
@@ -221,6 +223,7 @@ Drive	Sürücü
 Drives	Sürücüler
 EMC clearance	EMC mesafesi
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN, TIA Portal ve diğer adlar sahiplerinin ticari markalarıdır. OpenECraft bağımsız bir projedir.
+ERP number	ERP numarası
 Earth electrode resistance RA (Ω)	Topraklama elektrodu direnci RA (Ω)
 Edit	Düzen
 Editor	Düzenleyici
@@ -408,6 +411,7 @@ Machine	Makine
 Macro	Makro
 Macro name	Makro adı
 Macro of the library (default: its only macro)	Kütüphanenin makrosu (varsayılan: tek makrosu)
+Macros	Makrolar
 Main	Ana
 Main earthing busbar (device) it is connected to; empty: none	Bağlı olduğu ana topraklama barası (cihaz); boş: yok
 Main earthing terminal	Ana topraklama barası
@@ -537,6 +541,7 @@ Not a valid rule set file: {}	Geçerli bir kural seti dosyası değil: {}
 Not applicable	Uygulanamaz
 Not in the schematic	Şemada değil
 Not passed	Geçmedi
+Not placed	Yerleştirilmedi
 Not rated	Değerlendirilmedi
 Not signed	İmzalanmadı
 Not tested	Test edilmedi
@@ -574,6 +579,7 @@ Overview	Genel bakış
 Own item of the visual inspection	Gözle muayenenin kendi maddesi
 PCT loop	PCT döngüsü
 PCT loop overview	PCT döngüsü genel bakışı
+PDM number	PDM numarası
 PELV	PELV
 PL	PL
 PLC	PLC
@@ -903,6 +909,7 @@ The part number must not be empty	Parça numarası boş olamaz
 The plugin Project management is switched off	Proje yönetimi eklentisi kapalı
 The plugin Sheets is switched off	Paftalar eklentisi kapalı
 The plugin of the lighting calculation is switched off	Aydınlatma hesaplamasının eklentisi kapalı
+The price refers to this many units	Fiyat bu sayıda birim için geçerlidir
 The project changed: the simulation starts at rest again	Proje değişti: simülasyon yeniden durağan durumda başlıyor
 The project has no circuits fed from the mains	Projede şebekeden beslenen devre yok
 The project has no collected file {}	Projede toplanan {} dosyası yok
@@ -1071,4 +1078,5 @@ yes	evet
 {}, together with the wire to {}	{}, {} yönündeki telle birlikte
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} zemine konmaz, zemine konan bir parça seçin
+{}: {} is too large	{}: {} çok büyük
 ➕ Add accessory	➕ Aksesuar ekle

@@ -18,6 +18,9 @@ impl App {
         if let Some((pg, id)) = out.jump {
             self.goto(pg, id);
         }
+        if let Some(number) = out.part {
+            self.parts_ui.show_part(&number, true);
+        }
         if out.show_layout {
             self.show_pane(crate::dock::Pane::LayoutView);
         }

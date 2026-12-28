@@ -50,7 +50,14 @@ impl App {
             self.plugins_ui.result = Some(result);
             return;
         }
-        let result = form_args(&c.params, texts).and_then(|args| {
+        let args = form_args(&c.params, texts);
+        if let Some(args) = args.as_ref().ok().filter(|args| openecraft_api::builtin::languages::asks_translator(&c.name, args)) {
+            self.languages_ui.asked_run = Some(args.clone());
+            self.languages_ui.open = true;
+            self.plugins_ui.result = Some(Ok(tr("The translation runs beside the window; the Languages pane shows it before it is applied").to_string()));
+            return;
+        }
+        let result = args.and_then(|args| {
             let done = self.session.run_command(&self.plugins, c, openecraft_core::engine::Origin::Editor, &args)?;
             // The user named this master here: it is read without asking.
             if let (true, Some(folder)) = (c.name == "set_library_master", args.get("folder").and_then(|v| v.as_str())) {
@@ -68,13 +75,13 @@ impl App {
         }));
     }
 
-    fn show_plugin_report(&mut self, name: String, title: String) {
-        self.session.analysis_now(&self.plugins);
-        let table = match self.plugins.report(&name) {
-            Some(r) => (r.run)(&self.session.prj, &self.session.analysis),
-            None => return,
-        };
-        self.plugins_ui.report = Some((name, title, table));
+    fn show_plugin_report(&mut self, ctx: &egui::Context, name: String, title: String) {
+        self.when_analysed(ctx, format!("plugin_report {name}"), Vec::new(), move |app, _| {
+            app.session.analysis_now(&app.plugins);
+            let Some(r) = app.plugins.report(&name) else { return };
+            let table = (r.run)(&app.session.prj, &app.session.analysis);
+            app.plugins_ui.report = Some((name, title, table));
+        });
     }
 
     /// Plugins whose checks, reports or menu entries changed: the analysis is rebuilt.
@@ -274,10 +281,11 @@ impl App {
         if let Some((pg, id)) = jump {
             self.goto(pg, id);
         }
+        if open || refresh {
+            self.plugins_ui.report = Some((name.clone(), title.clone(), table));
+        }
         if refresh {
-            self.show_plugin_report(name, title);
-        } else if open {
-            self.plugins_ui.report = Some((name, title, table));
+            self.show_plugin_report(ctx, name, title);
         }
     }
 }

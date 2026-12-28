@@ -194,10 +194,15 @@ pub fn builtin() -> Vec<Exporter> {
         Ok(Export::Binary(crate::marking::xlsx(&crate::marking::markers(prj, &an.index, &an.connections), &scheme)))
     })
     .exporter_with("device_list", tr_const!("Device list (CSV): tag, ID, description, part"), "csv", false, vec![SYSTEM], text(|prj, _, a| Ok(crate::interchange::device_list_csv(prj, a.str("system").unwrap_or_default()))))
-    .exporter_with("dictionary", tr_const!("Translation dictionary (CSV)"), "csv", false, vec![], text(|prj, _, _| Ok(crate::translation::to_csv(prj))));
+    .exporter_with("dictionary", tr_const!("Translation dictionary (CSV)"), "csv", false, vec![], text(|prj, _, _| Ok(crate::translation::to_csv(prj))))
+    .exporter_with("missing_words", tr_const!("Missing words for a translator (CSV)"), "csv", false, vec![missing_words::TARGET, PAGES, WORKING_SECTION], text(|prj, _, a| Ok(missing_words::csv(&missing_words::rows(prj, a)?))))
+    .source_texts()
+    .exporter_with("missing_words_xlsx", tr_const!("Missing words for a translator (Excel)"), "xlsx", true, vec![missing_words::TARGET, PAGES, WORKING_SECTION], |prj, _, a| Ok(Export::Binary(missing_words::workbook(missing_words::rows(prj, a)?))))
+    .source_texts();
     reg.exporters
 }
 
+pub mod missing_words;
 pub mod wire_list;
 
 #[cfg(test)]

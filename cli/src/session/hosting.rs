@@ -532,11 +532,11 @@ impl Session {
         (h.told_only, h.cause, h.operation, h.sent) = (true, txn.cause.clone(), txn.operation.clone(), txn.sent.clone());
         let done = with_origin(h, txn.origin, |h| {
             h.set_known(true);
-            h.track_ops(&next, txn.ops.clone(), command)
+            h.track_told(&next, txn.ops.clone(), command)
         });
         (h.told_only, h.cause, h.operation, h.sent) = (false, None, None, String::new());
-        if !done {
-            return local::Answer::Refused(tr("The change could not be made an undo step and was not made").to_string());
+        if let Err(e) = done {
+            return local::Answer::Refused(e);
         }
         *prj = next;
         self.forget_parts_index();

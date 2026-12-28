@@ -71,7 +71,7 @@ fn only_the_commands_of_shipped_numbers_need_no_project_in_a_shared_registry() {
     let mut reg = Registry::default();
     crate::builtin::management::Management.register(&mut reg).unwrap();
     let before = reg.commands.len();
-    Numbering.register(&mut reg).unwrap();
+    Numbering::default().register(&mut reg).unwrap();
     assert!(before > 0 && reg.commands[..before].iter().all(|c| c.needs_project), "the commands of the plugin before stay as they were");
     let free: Vec<&str> = reg.commands[before..].iter().filter(|c| !c.needs_project).map(|c| c.name.as_str()).collect();
     assert_eq!(free, ["list_numbering_schemes", "library_items"]);

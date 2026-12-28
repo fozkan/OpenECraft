@@ -46,6 +46,17 @@ fn a_list_two_parts_share_is_edited_once() {
     assert_eq!(missing_required_accessories(&prj, None, "-K1")[0].number, "B");
 }
 
+/// A contact on three pins of a plug is there three times (roadmap F08.15), and so is what it requires.
+#[test]
+fn a_contact_lacks_its_accessories_once_for_each_pin() {
+    let (mut prj, _) = project(true);
+    let contact = PartRef { number: "M1".into(), role: PartRole::Further, pins: vec!["1".into(), "2".into(), "3".into()], ..Default::default() };
+    prj.devices.entry("-X10".into()).or_default().parts.push(contact);
+    prj.settle_part_refs();
+    let missing = missing_required_accessories(&prj, None, "-X10");
+    assert_eq!(missing.iter().map(|m| (m.number.as_str(), m.count)).collect::<Vec<_>>(), [("A", 6)]);
+}
+
 #[test]
 fn of_a_required_list_to_choose_from_one_accessory_is_enough() {
     let (mut prj, key) = project(false);

@@ -37,7 +37,7 @@ pub fn placed(prj:&Project)->Vec<(usize,usize,usize)> {
 pub fn placed_for(prj:&Project,tag:Option<&str>,on:Option<&[usize]>)->Vec<(usize,usize,usize)> {
     let mut result=Vec::new();let mut groups=std::collections::BTreeMap::new();
     for pi in prj.device_pages(tag,on).into_iter().filter(|pi|prj.analysed(&prj.pages[*pi])) {
-        for (si,s) in prj.pages[pi].symbols.iter().enumerate().filter(|(_,s)|tag.is_none_or(|tag|s.tag==tag)) {
+        for (si,s) in crate::model::lookup::tagged(prj,pi,tag) {
             let Some(def)=prj.symbol(&s.sym).filter(|d|!matches!(s.func(d),crate::symbols::Func::Overview|crate::symbols::Func::Graphic)) else {continue;};
             for index in 0..def.plc_channels.len() {
                 let at=(pi,si,index);

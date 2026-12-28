@@ -34,6 +34,7 @@ fn stocked() -> Project {
     prj.revision_marking.index_schemes.push(crate::model::revision_index::IndexScheme { name: "Own index".into(), ..Default::default() });
     prj.preplanning.definitions.push(crate::model::preplanning::SegmentDefinition { key: "own_segment".into(), ..Default::default() });
     prj.layout.macros.push(crate::model::panel::PanelMacro { name: "Own assembly".into(), ..Default::default() });
+    prj.component_classes.push(crate::model::macros::Macro { name: "Own component".into(), ..Default::default() }.into());
     prj.page_templates.push(crate::model::page_templates::PageTemplate { name: "Own page".into(), ..Default::default() });
     prj.forms.reports.insert(crate::model::ReportId::new("cable_list"), Default::default());
     prj.forms.report_defs.push(crate::model::forms::ReportDef { name: "own_report".into(), ..Default::default() });

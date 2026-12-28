@@ -361,6 +361,41 @@ impl PageScan {
     }
 }
 
+/// Whether nothing can be connected to any of `points`, seen without a netlist: `false` where only one tells, as for a
+/// terminal, a potential or a device point shown again.
+pub(crate) fn plainly_free(prj: &Project, points: &[PinRef]) -> bool {
+    let own: HashSet<(u64, usize)> = points.iter().filter_map(|x| Some((prj.pages[x.page].symbols.get(x.sym)?.id, x.pin))).collect();
+    let mut tags: HashSet<&str> = HashSet::new();
+    for (pi, page) in prj.pages.iter().enumerate() {
+        let here: Vec<&PinRef> = points.iter().filter(|x| x.page == pi).collect();
+        if here.is_empty() {
+            continue;
+        }
+        if contacts::enabled(prj, page) {
+            return false;
+        }
+        let mut at: HashMap<(i64, i64), usize> = HashMap::new();
+        for s in &page.symbols {
+            let Some(def) = prj.symbol(&s.sym) else { continue };
+            for i in 0..def.pins.len() {
+                *at.entry(def.pin_world(i, s.pos, s.rot, s.mirror).key()).or_default() += 1;
+            }
+        }
+        for x in here {
+            let (Some(s), Some(q)) = (page.symbols.get(x.sym), x.world(prj)) else { return false };
+            let plain = prj.symbol(&s.sym).is_some_and(|d| matches!(s.func(&d), Func::Main { .. } | Func::Aux(_) | Func::Auxiliary) && !d.pins[x.pin].internal);
+            let touched = page.wires.iter().any(|w| crate::geom::dist_to_segment(q, w.a, w.b) < 0.1) || page.junctions.iter().any(|j| j.pos.same(q));
+            if !plain || s.is_placement() || touched || at.get(&q.key()) != Some(&1) {
+                return false;
+            }
+            tags.insert(&s.tag);
+        }
+    }
+    let shown = |s: &SymbolInst| tags.contains(s.tag.as_str()) && (s.is_placement() || prj.symbol(&s.sym).is_none_or(|d| s.func(&d) == Func::Connection));
+    let planned = |c: &crate::model::ConnDef| c.planned().is_some_and(|(a, b)| own.contains(&(a.0, a.1)) || own.contains(&(b.0, b.1)));
+    !prj.pages.iter().any(|pg| pg.symbols.iter().any(shown) || pg.conn_defs.iter().any(planned))
+}
+
 /// End points of all wires on a page plus the number of wires ending at each point.
 pub fn wire_ends(page: &Page) -> HashMap<(i64, i64), (P, usize)> {
     let mut ends: HashMap<(i64, i64), (P, usize)> = HashMap::new();
@@ -455,22 +490,32 @@ fn end_counts(prj: &Project, page: &Page) -> HashMap<(i64, i64), (P, usize)> {
     let mut count: HashMap<(i64, i64), (P, usize)> = ends.clone();
     // Ends by their x and y key: a horizontal or vertical wire (the usual case) only
     // passes through ends in its own row or column (±1 key for the 0.01 mm tolerance
-    // of `on_segment_interior`), so only those are tested against it.
-    let mut by_x: HashMap<i64, Vec<(i64, i64)>> = HashMap::new();
-    let mut by_y: HashMap<i64, Vec<(i64, i64)>> = HashMap::new();
+    // of `on_segment_interior`) and between its own ends, so only those are tested against it.
+    // Each list is in the order of the other key.
+    let mut by_x: HashMap<i64, Vec<i64>> = HashMap::new();
+    let mut by_y: HashMap<i64, Vec<i64>> = HashMap::new();
     for k in ends.keys() {
-        by_x.entry(k.0).or_default().push(*k);
-        by_y.entry(k.1).or_default().push(*k);
+        by_x.entry(k.0).or_default().push(k.1);
+        by_y.entry(k.1).or_default().push(k.0);
     }
+    by_x.values_mut().chain(by_y.values_mut()).for_each(|line| line.sort_unstable());
     let all: Vec<(i64, i64)> = ends.keys().copied().collect();
     let pins_only = device_points(prj, page);
-    let near =|by: &HashMap<i64, Vec<(i64, i64)>>, c: i64| (c - 1..=c + 1).flat_map(|c| by.get(&c).into_iter().flatten().copied()).collect::<Vec<_>>();
+    let near = |by: &HashMap<i64, Vec<i64>>, c: i64, from: i64, to: i64| {
+        let (from, to) = (from.min(to) - 2, from.max(to) + 2);
+        let mut out = Vec::new();
+        for c in c - 1..=c + 1 {
+            let line = by.get(&c).map_or(&[][..], Vec::as_slice);
+            out.extend(line[line.partition_point(|o| *o < from)..].iter().take_while(|o| **o <= to).map(|o| (c, *o)));
+        }
+        out
+    };
     for w in &page.wires {
         let (a, b) = (w.a.key(), w.b.key());
         let candidates = if a.0 == b.0 {
-            near(&by_x, a.0)
+            near(&by_x, a.0, a.1, b.1)
         } else if a.1 == b.1 {
-            near(&by_y, a.1)
+            near(&by_y, a.1, a.0, b.0).into_iter().map(|(y, x)| (x, y)).collect()
         } else {
             all.clone()
         };

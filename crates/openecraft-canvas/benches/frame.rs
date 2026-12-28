@@ -56,7 +56,7 @@ struct Budget {
 /// The 95th percentile of the processor time of a frame of the canvas.
 const PAN: Budget = Budget { name: "pan, canvas", unit: "ms", target: Some(16.0), limit: [5.0, 5.0, 16.0] };
 const ZOOM: Budget = Budget { name: "zoom, canvas", unit: "ms", target: Some(16.0), limit: [5.0, 5.0, 30.0] };
-const DRAG: Budget = Budget { name: "drag, canvas", unit: "ms", target: Some(16.0), limit: [35.0, 35.0, 35_000.0] };
+const DRAG: Budget = Budget { name: "drag, canvas", unit: "ms", target: Some(16.0), limit: [35.0, 35.0, 5_000.0] };
 /// The session's commit and refresh of a drag frame; on 5,000 pages its history and analysis
 /// grow with the project (plan question 1), so that limit stays wide until measured nightly.
 const DRAG_SESSION: Budget = Budget { name: "drag, session", unit: "ms", target: None, limit: [60.0, 10_000.0, 100.0] };

@@ -22,6 +22,19 @@ pub struct Languages {
     /// branches that add texts merge.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub keep: BTreeMap<String, Kept>,
+    /// Languages the pages show the project texts in, in this order; empty: the source language alone.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub display: Vec<String>,
+    /// Between the display languages of a text on one line, such as ` / `; empty: they are one below the other.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub separator: String,
+    /// Translated line → the source line it stands for, in a project made for output in one language
+    /// (`crate::translation::translated`): the texts limited to another language are made from the source line.
+    #[serde(skip)]
+    pub origin: BTreeMap<String, String>,
+    /// The parts with their texts per language in such a project, whose own parts have those of the output alone.
+    #[serde(skip)]
+    pub part_texts: Vec<openecraft_parts::Part>,
 }
 
 /// An entry of [`Languages::keep`].

@@ -85,7 +85,7 @@ impl Hop {
                 Object::Part(number.unwrap_or_default().into())
             }
             (Hop::Part, Object::Device(tag)) => {
-                let number = prj.devices.get(tag).and_then(|d| d.parts.first()).map(|p| p.number.clone());
+                let number = prj.devices.get(tag).and_then(|d| d.first_part()).map(|p| p.number.clone());
                 Object::Part(number.unwrap_or_default())
             }
             (Hop::Device, Object::Function(id)) => Object::Device(properties::find_symbol(prj, *id).map(|(_, s)| s.tag.clone()).unwrap_or_default()),

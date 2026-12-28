@@ -140,6 +140,7 @@ Connector	Connector
 Contact image	Contactspiegel
 Contact voltage UB (V)	Aanraakspanning UB (V)
 Contactor	Magneetschakelaar
+Contacts	Contacten
 Contacts bounce when they close	Contacten denderen bij het sluiten
 Content	Inhoud
 Control	Besturing
@@ -176,6 +177,7 @@ Date	Datum
 Daylight factor	Daglichtfactor
 Default	Standaard
 Default value	Standaardwaarde
+Definition	Definitie
 Degree of protection	Beschermingsgraad
 Delete	Verwijderen
 Density	Dichtheid
@@ -221,6 +223,7 @@ Drive	Aandrijving
 Drives	Aandrijvingen
 EMC clearance	EMC-afstand
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN, TIA Portal en andere namen zijn handelsmerken van hun eigenaren. OpenECraft is een onafhankelijk project.
+ERP number	ERP-nummer
 Earth electrode resistance RA (Ω)	Aardingsweerstand RA (Ω)
 Edit	Bewerken
 Editor	Bewerker
@@ -408,6 +411,7 @@ Machine	Machine
 Macro	Macro
 Macro name	Macronaam
 Macro of the library (default: its only macro)	Macro van de bibliotheek (standaard: de enige macro)
+Macros	Macro's
 Main	Hoofd
 Main earthing busbar (device) it is connected to; empty: none	Hoofdaardrail (apparaat) waarop hij is aangesloten; leeg: geen
 Main earthing terminal	Hoofdaardrail
@@ -537,6 +541,7 @@ Not a valid rule set file: {}	Geen geldig regelsetbestand: {}
 Not applicable	Niet van toepassing
 Not in the schematic	Niet in het schema
 Not passed	Afgekeurd
+Not placed	Niet geplaatst
 Not rated	Niet beoordeeld
 Not signed	Niet ondertekend
 Not tested	Niet getest
@@ -574,6 +579,7 @@ Overview	Overzicht
 Own item of the visual inspection	Eigen punt van de visuele inspectie
 PCT loop	PCT-lus
 PCT loop overview	Overzicht PCT-lussen
+PDM number	PDM-nummer
 PELV	PELV
 PL	PL
 PLC	PLC
@@ -903,6 +909,7 @@ The part number must not be empty	Het artikelnummer mag niet leeg zijn
 The plugin Project management is switched off	De plugin Projectbeheer is uitgeschakeld
 The plugin Sheets is switched off	De plugin Bladen is uitgeschakeld
 The plugin of the lighting calculation is switched off	De plugin van de verlichtingsberekening is uitgeschakeld
+The price refers to this many units	De prijs geldt voor dit aantal eenheden
 The project changed: the simulation starts at rest again	Het project is gewijzigd: de simulatie begint weer in rust
 The project has no circuits fed from the mains	Het project heeft geen stroomkringen die door het net worden gevoed
 The project has no collected file {}	Het project heeft geen verzameld bestand {}
@@ -1070,4 +1077,5 @@ yes	ja
 {}, together with the wire to {}	{}, samen met de draad naar {}
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} staat niet op de vloer, kies een vloerstaand artikel
+{}: {} is too large	{}: {} is te groot
 ➕ Add accessory	➕ Toebehoren toevoegen

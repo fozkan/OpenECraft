@@ -140,6 +140,7 @@ Connector	Разъём
 Contact image	Зеркало контактов
 Contact voltage UB (V)	Напряжение прикосновения UB (В)
 Contactor	Контактор
+Contacts	Контакты
 Contacts bounce when they close	Контакты дребезжат при замыкании
 Content	Содержимое
 Control	Управление
@@ -176,6 +177,7 @@ Date	Дата
 Daylight factor	Коэффициент естественной освещённости
 Default	По умолчанию
 Default value	Значение по умолчанию
+Definition	Определение
 Degree of protection	Степень защиты
 Delete	Удалить
 Density	Плотность
@@ -221,6 +223,7 @@ Drive	Привод
 Drives	Приводы
 EMC clearance	Зазор ЭМС
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN, TIA Portal и другие названия являются товарными знаками их владельцев. OpenECraft — независимый проект.
+ERP number	Номер ERP
 Earth electrode resistance RA (Ω)	Сопротивление заземлителя RA (Ом)
 Edit	Правка
 Editor	Редактор
@@ -408,6 +411,7 @@ Machine	Машина
 Macro	Макрос
 Macro name	Имя макроса
 Macro of the library (default: its only macro)	Макрос библиотеки (по умолчанию: её единственный макрос)
+Macros	Макросы
 Main	Главн.
 Main earthing busbar (device) it is connected to; empty: none	Главная заземляющая шина (устройство), к которой он подключён; пусто: нет
 Main earthing terminal	Главная заземляющая шина
@@ -537,6 +541,7 @@ Not a valid rule set file: {}	Недопустимый файл набора п�
 Not applicable	Не применимо
 Not in the schematic	Нет на схеме
 Not passed	Не пройдено
+Not placed	Не размещено
 Not rated	Не оценивается
 Not signed	Не подписано
 Not tested	Не проверено
@@ -574,6 +579,7 @@ Overview	Обзор
 Own item of the visual inspection	Собственный пункт осмотра
 PCT loop	Контур КИПиА
 PCT loop overview	Обзор контуров КИПиА
+PDM number	Номер PDM
 PELV	ЗСНН
 PL	PL
 PLC	ПЛК
@@ -903,6 +909,7 @@ The part number must not be empty	Номер изделия не может бы
 The plugin Project management is switched off	Плагин «Управление проектами» отключён
 The plugin Sheets is switched off	Плагин «Оформление листов» отключён
 The plugin of the lighting calculation is switched off	Плагин расчёта освещения выключен
+The price refers to this many units	Цена относится к этому количеству единиц
 The project changed: the simulation starts at rest again	Проект изменён: симуляция снова начинается из состояния покоя
 The project has no circuits fed from the mains	В проекте нет цепей, питаемых от сети
 The project has no collected file {}	В проекте нет собранного файла {}
@@ -1071,4 +1078,5 @@ yes	да
 {}, together with the wire to {}	{}, вместе с проводом к {}
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} не устанавливается на пол, выберите напольное изделие
+{}: {} is too large	{}: {} слишком велико
 ➕ Add accessory	➕ Добавить принадлежность

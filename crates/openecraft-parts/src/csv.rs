@@ -1,6 +1,7 @@
 //! CSV / JSON import and export of parts.
 
 use crate::{points_from_text, points_to_text, FnKind, FunctionTemplate, Part, PartsDb, TopGroup};
+use std::collections::BTreeMap;
 
 const CSV_FIELDS: [&str; 33] = [
     "Part number",
@@ -62,13 +63,23 @@ fn numbers_from_text(text: &str) -> Vec<String> {
     text.split(separator).map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect()
 }
 
+/// The texts per language or the prices per currency in one cell, as a JSON object; empty without any.
+fn json_cell<T: serde::Serialize>(map: &BTreeMap<String, T>) -> String {
+    if map.is_empty() { String::new() } else { serde_json::to_string(map).unwrap_or_default() }
+}
+
 pub fn to_csv(parts: &[Part]) -> String {
     let mut out = CSV_FIELDS.join(";");
     for key in crate::MOUNTING_KEYS {
         out.push(';');
         out.push_str(key);
     }
-    out.push_str(";Components;Accessory;Accessory mounting;Fits;Links;Required accessories;Variant of;Variant;Archive links;Accessory list");
+    out.push_str(";Components;Accessory;Accessory mounting;Fits;Links;Required accessories;Variant of;Variant;Archive links;Accessory list;Descriptions;Notes;Prices;Variant rule");
+    // Written only when a part has one, so that a file without them stays as it was.
+    let system_numbers = parts.iter().any(|p| !p.erp_number.is_empty() || !p.pdm_number.is_empty());
+    if system_numbers {
+        out.push_str(";ERP number;PDM number");
+    }
     out.push('\n');
     for p in parts {
         let functions = p
@@ -123,8 +134,9 @@ pub fn to_csv(parts: &[Part]) -> String {
             p.successor.clone(),
         ];
         let typed = crate::MOUNTING_KEYS.iter().map(|k| p.mounting_data.get(k).unwrap_or_default());
-        let components = [crate::components_to_text(&p.components), if p.accessory { "yes".into() } else { String::new() }, if p.accessory_mount.is_auto() { String::new() } else { p.accessory_mount.key().into() }, numbers_to_text(&p.fits), crate::links_to_text(&p.links, " | "), numbers_to_text(&p.required_accessories), p.variant_of.clone(), p.variant.clone(), crate::archive_links_to_text(&p.links, " | "), p.accessory_list.key().into()];
-        out.push_str(&row.into_iter().chain(typed).chain(components).map(|c| csv_escape(&c)).collect::<Vec<_>>().join(";"));
+        let components = [crate::components_to_text(&p.components), if p.accessory { "yes".into() } else { String::new() }, if p.accessory_mount.is_auto() { String::new() } else { p.accessory_mount.key().into() }, numbers_to_text(&p.fits), crate::links_to_text(&p.links, " | "), numbers_to_text(&p.required_accessories), p.variant_of.clone(), p.variant.clone(), crate::archive_links_to_text(&p.links, " | "), p.accessory_list.key().into(), json_cell(&p.descriptions), json_cell(&p.notes), json_cell(&p.prices), p.variant_rule.clone()];
+        let numbers = [&p.erp_number, &p.pdm_number].into_iter().filter(|_| system_numbers).cloned();
+        out.push_str(&row.into_iter().chain(typed).chain(components).chain(numbers).map(|c| csv_escape(&c)).collect::<Vec<_>>().join(";"));
         out.push('\n');
     }
     out
@@ -186,6 +198,8 @@ pub fn from_csv(text: &str) -> Result<Vec<Part>, String> {
     let links_col = col("Links");
     let archive_links_col = col("Archive links");
     let list_col = col("Accessory list");
+    let localized_cols = [col("Descriptions"), col("Notes"), col("Prices"), col("Variant rule")];
+    let number_cols = [col("ERP number"), col("PDM number")];
     let variant_cols = [col("Required accessories"), col("Variant of"), col("Variant")];
     let mut parts = Vec::new();
     for r in data {
@@ -275,6 +289,12 @@ pub fn from_csv(text: &str) -> Result<Vec<Part>, String> {
             let [required, base, variant] = variant_cols.map(|c| c.and_then(|c| r.get(c)).map(|s| s.trim()).unwrap_or_default());
             part.variant_of = base.to_string();
             part.variant = if base.is_empty() { String::new() } else { variant.to_string() };
+            let [descriptions, notes, prices, rule] = localized_cols.map(|c| c.and_then(|c| r.get(c)).map(|s| s.trim()).unwrap_or_default());
+            part.descriptions = serde_json::from_str(descriptions).unwrap_or_default();
+            part.notes = serde_json::from_str(notes).unwrap_or_default();
+            part.prices = serde_json::from_str(prices).unwrap_or_default();
+            part.variant_rule = rule.to_string();
+            [part.erp_number, part.pdm_number] = number_cols.map(|c| c.and_then(|c| r.get(c)).map(|s| s.trim().to_string()).unwrap_or_default());
             // A required accessory is an accessory too; a variant with no accessories of its own
             // takes them from its base, which has to list them.
             let inherits = part.inherits() && part.accessories.is_empty();

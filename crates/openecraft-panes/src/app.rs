@@ -131,6 +131,8 @@ pub mod whats_new;
 pub const RECENT_KEY: &str = "recent_projects";
 /// The files of the open split project as they were read (`Session::tracked`).
 pub const TRACKED_KEY: &str = "split_project_files";
+/// The open project file as it was read or last saved (`Session::seen_file`).
+pub const SEEN_FILE_KEY: &str = "project_file_seen";
 pub const UI_KEY: &str = "shell";
 /// The server project of the last session (open or as a local copy).
 pub const SERVER_PROJECT_KEY: &str = "project_server_project";

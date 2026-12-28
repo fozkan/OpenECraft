@@ -48,7 +48,11 @@ fn no_step<T>(app: &mut App, f: impl FnOnce(&mut App) -> T) -> T {
 }
 
 fn place(app: &mut App, page: (usize, u64), number: &str) -> Result<u64, PlaceError> {
-    place_part_step(&mut app.session, &mut app.editor, &app.parts_db, page, number, p(120.0, 80.0))
+    place_at(app, page, number, p(120.0, 80.0))
+}
+
+fn place_at(app: &mut App, page: (usize, u64), number: &str, at: P) -> Result<u64, PlaceError> {
+    place_part_step(&mut app.session, &mut app.editor, &app.parts_db, page, number, at)
 }
 
 #[test]
@@ -101,7 +105,21 @@ X.NAN;NaN
     assert_eq!(nan.weight, 0.0);
     app.parts_db.upsert(nan);
     assert!(place(&mut app, at, "X.NAN").is_ok());
-    assert!(place(&mut app, at, &number).is_ok());
+    assert!(place_at(&mut app, at, &number, p(160.0, 80.0)).is_ok());
+}
+
+#[test]
+fn a_part_dropped_on_a_symbol_is_refused_with_its_name() {
+    let (mut app, number) = app();
+    let at = page(&app);
+    let id = place(&mut app, at, &number).unwrap();
+    let tag = app.session.prj.pages[0].symbols.iter().find(|s| s.id == id).unwrap().tag.clone();
+    let before = project(&app);
+    match place(&mut app, at, &number) {
+        Err(PlaceError::Refused(why)) => assert!(why.contains(&tag), "{why}"),
+        other => panic!("{other:?}"),
+    }
+    assert_eq!(project(&app), before);
 }
 
 #[test]
