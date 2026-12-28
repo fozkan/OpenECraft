@@ -15,6 +15,7 @@ A page type key is lower case letters, digits and _: {}	페이지 유형 키는 
 A page type that connects automatically must be analysed	자동으로 연결하는 페이지 유형은 분석되어야 합니다
 A pipe run keeps its corners: remove it and add it anew	배관 경로의 모서리는 변경할 수 없습니다: 제거한 후 다시 추가하십시오
 A report definition named {} exists already	{}라는 이름의 보고서 정의가 이미 있습니다
+A routing rule needs a cable duct, routing path or door crossing to run through or to avoid	배선 경로 규칙에는 통과하거나 피할 케이블 덕트, 배선 경로 또는 도어 통과부가 필요합니다
 A segment cannot be moved below itself	세그먼트를 자기 자신 아래로 이동할 수 없습니다
 A segment needs two different nodes	구간에는 서로 다른 두 노드가 필요합니다
 A standard cannot hold {} yet: only {}	표준에는 아직 {}을(를) 넣을 수 없습니다: {}만 가능
@@ -33,7 +34,7 @@ Adds a PV array to a roof: rows of modules on rails and roof hooks parallel to a
 Adds a bent and drilled copper bar (or replaces the one of the same name in the enclosure)	굽힘 및 드릴 가공된 동바를 추가합니다(또는 외함에서 같은 이름의 동바를 대체합니다)
 Adds a cable gland of its size for every cable that leaves an enclosure and finds no free gland: in the roof for a device in the room, in the bottom for the field or a cabinet hanging on the wall	외함을 나가면서 빈 글랜드를 찾지 못한 각 케이블에 크기에 맞는 케이블 글랜드를 추가합니다: 실내 기기는 천장면, 필드 또는 벽걸이 외함은 바닥면
 Adds a cable passage to the right neighbour: round cutouts facing each other in both side walls; wires between the enclosures run through it	오른쪽 인접 외함으로의 케이블 통로를 추가합니다: 양쪽 측벽에 서로 마주 보는 원형 컷아웃. 외함 사이의 전선이 이를 통과합니다
-Adds a configurator rule: insert a page macro when the condition holds	컨피규레이터 규칙을 추가합니다: 조건이 충족되면 페이지 매크로 삽입
+Adds a configurator rule: insert a macro when the condition holds	컨피규레이터 규칙을 추가합니다: 조건이 충족되면 매크로 삽입
 Adds a node of the field route network (junction, penetration, where an enclosure or device is reached)	필드 경로 네트워크의 노드(분기점, 관통부, 외함 또는 장치 도달 지점)를 추가합니다
 Adds a page	페이지를 추가합니다
 Adds a planned device to a segment or changes it	세그먼트에 계획된 장치를 추가하거나 변경합니다
@@ -526,6 +527,8 @@ Identifier, e.g. A1 or CAB1	식별자(예: A1 또는 CAB1)
 Ids of interruption points	중단점 ID
 Ids of page items	페이지 항목의 ID
 Ids of symbols and connection symbols (default: all symbols of the page)	기호와 연결 기호의 id (기본: 페이지의 모든 기호)
+Ids of the cable ducts and routing paths to run through, in order, and of the door crossings to take, comma separated	순서대로 통과할 케이블 덕트와 배선 경로, 그리고 사용할 도어 통과부의 ID(쉼표로 구분)
+Ids of the cable ducts, routing paths and door crossings to avoid, comma separated	피할 케이블 덕트, 배선 경로 및 도어 통과부의 ID(쉼표로 구분)
 Ids of the kept content (default: all of it)	보관된 내용의 id(기본값: 전체)
 Illuminance on the working plane the field is to reach, in lx; without: what the room asks for	필드가 도달해야 하는 작업면의 조도(lx); 없으면: 방이 요구하는 값
 Illuminance outside that half of the daylight hours of a year reach, in lx; 0: not known	한 해 주광 시간의 절반이 도달하는 바깥 조도(lx); 0: 알 수 없음
@@ -536,7 +539,7 @@ Inner height in mm (0 = no limit)	내부 높이(mm, 0 = 제한 없음)
 Inner radius as a multiple of the thickness	두께의 배수로 나타낸 내측 반경
 Inner width in mm (0 = no limit)	내부 폭(mm, 0 = 제한 없음)
 Inserts a 3D macro as an assembly: anchored items at their place, the others relative to x / y on the face	3D 매크로를 어셈블리로 삽입합니다: 앵커가 있는 항목은 제자리에, 나머지는 면의 x / y를 기준으로
-Inserts a native macro with its symbol definitions: a window macro on a page as a macro box, a page macro as a new page after it	고유 형식 매크로를 심볼 정의와 함께 삽입합니다. 창 매크로는 페이지에 매크로 박스로, 페이지 매크로는 그 뒤의 새 페이지로 삽입합니다
+Inserts a native macro with its symbol definitions: on a page as a macro box, or as a new page after it if it holds a whole page	고유 형식 매크로를 심볼 정의와 함께 삽입합니다. 페이지에 매크로 박스로 삽입하거나, 페이지 전체를 포함하면 그 뒤의 새 페이지로 삽입합니다
 Installation plan: the aspects of the device tags shown, comma separated (assignment, function, installation, location, other, product or ==, =, ++, +, #, -); all: the full tag	설치 평면도: 표시할 장치 태그의 측면, 쉼표로 구분(assignment, function, installation, location, other, product 또는 ==, =, ++, +, #, -). all: 전체 태그
 Installation site (++) the region gives; empty = inherited	영역이 주는 설치 장소(++). 비우면 상속
 Installation site aspect (++) of the page; the devices on the page move along	페이지의 설치 장소 측면(++). 페이지의 장치가 함께 이동합니다
@@ -660,6 +663,7 @@ Lists the labeling schemes for marking programs (built-in and of the project) an
 Lists the letter-code classes with the letters of their symbols and their code in the project's scheme	문자 코드 클래스를 기호의 문자 및 프로젝트 스키마의 코드와 함께 나열합니다
 Lists the library items of the project with kind, key, ID and content hash; the hash changes with every change of the item, a rename included where the item holds its name	프로젝트의 라이브러리 항목을 종류, 키, ID, 내용 해시와 함께 나열합니다. 해시는 항목이 이름을 가진 경우 이름 변경을 포함해 항목이 변경될 때마다 달라집니다
 Lists the lines of the project texts without a translation, for each target language, with the places they are used	프로젝트 텍스트 중 번역이 없는 줄을 대상 언어별로 사용 위치와 함께 나열합니다
+Lists the macros placed on the pages (macro boxes) with macro, variant, placeholder values and number of items	페이지에 배치된 매크로(매크로 박스)를 매크로, 변형, 자리 표시자 값 및 항목 수와 함께 나열합니다
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	외함의 장착면을 면, 판, 스페이서와 함께 나열합니다
 Lists the mounting points of an enclosure (faces, rails, mounting plates), the handles of the rail clips of its devices and the pairs items are mounted by, with places on the face; with id every handle and mounting point of that item	외함의 장착점(면, 레일, 장착판), 기기의 레일 장착부의 기준점, 항목이 장착된 점의 쌍을 면에서의 위치와 함께 나열합니다. id를 지정하면 해당 항목의 모든 기준점과 장착점을 표시합니다
 Lists the numbering schemes of the library items: kind, segments, the levels of the tree and the standard of the open project the scheme comes from (general: the project's own, null: shipped)	라이브러리 항목의 번호 체계를 나열합니다: 종류, 세그먼트, 트리 수준 및 번호 체계가 온 열린 프로젝트의 표준(general: 프로젝트 자체의 것, null: 제공된 것)
@@ -694,7 +698,6 @@ Lists the title blocks (built-in and the project's own) with their elements, the
 Lists the translation dictionary of the project texts (source line and translations)	프로젝트 텍스트의 번역 사전(원본 줄 및 번역)을 나열합니다
 Lists the uses a room can have for the lighting calculation, with the illuminance (lx), the uniformity and the limit of the glare rating (UGR) each asks for	조명 계산에서 방이 가질 수 있는 용도를 각각이 요구하는 조도(lx), 균제도, 눈부심 등급(UGR) 한계와 함께 나열합니다
 Lists the views (navigators and lists of objects, built-in, of plugins and of the project): name for run_view, title and inputs	보기를 나열합니다 (기본 제공, 플러그인 및 프로젝트의 탐색기와 객체 목록): run_view의 이름, 제목 및 입력
-Lists the window macros placed on the pages (macro boxes) with macro, variant, placeholder values and number of items	페이지에 배치된 창 매크로(매크로 박스)를 매크로, 변형, 자리 표시자 값 및 항목 수와 함께 나열합니다
 Lists what the circuit moves in the simulation: the motions of the project and those made for the cylinders of the fluid plan, with the devices that move them and their position switches	시뮬레이션에서 회로가 움직이는 대상을 나열합니다: 프로젝트의 모션과 유체 회로도의 실린더용으로 만들어진 모션, 이를 움직이는 장치 및 위치 스위치
 Lists what the lighting calculation knows of the rooms: use, required illuminance (lx), uniformity, working plane, reflectances, and the luminaires with their place in the floor plan of the room (x, z in mm), height above the floor, luminous flux (lm), power (W) and where their light distribution comes from (file, flux: only the luminous flux is known, none)	조명 계산이 방에 대해 아는 것을 나열합니다: 용도, 요구 조도(lx), 균제도, 작업면, 반사율, 그리고 조명기구와 방 평면도에서의 위치(x, z, mm), 바닥에서의 높이, 광속(lm), 전력(W), 배광의 출처(file, flux: 광속만 알려짐, none)
 Lists where a device appears: its symbols on pages and its items in the panel layout, each with its representation type (multi_line, single_line, overview, panel_2d, layout_3d …)	장치가 나타나는 위치를 나열합니다. 페이지의 심볼과 패널 레이아웃의 항목을 각각 표현 유형과 함께 보여 줍니다 (multi_line, single_line, overview, panel_2d, layout_3d …)
@@ -729,6 +732,7 @@ Machine of that face (empty: the sheet machine)	해당 면의 기계(비워 두�
 Machine of the copper bars	동바의 기계
 Machine of the sheet metal faces	판금 면의 기계
 Machine {} is in use	기계 {}이(가) 사용 중입니다
+Macro that generates its schematic	회로도를 생성하는 매크로
 Maintenance factor: the share of the light that is left with aged lamps and dirty surfaces, above 0 up to 1 (default 0.8)	보수율: 노후한 램프와 더러워진 표면에서 남는 빛의 비율, 0 초과 1 이하 (기본값 0.8)
 Makes a function the main function of its device: its other symbols of a main function become auxiliary	기능을 해당 장치의 주 기능으로 만듭니다. 장치의 다른 주 기능 심볼은 보조 기능이 됩니다
 Makes pages or page items content of a project option	페이지 또는 페이지 항목을 프로젝트 옵션의 내용으로 지정합니다
@@ -839,6 +843,7 @@ No air-termination rod {} on building {}	건물 {1}에 피뢰침 {0}이(가) 없
 No built-in check is named {}: it applies to a check of a plugin of that name (list_checks)	{}(이)라는 기본 제공 검사가 없습니다: 이 설정은 같은 이름의 플러그인 검사에 적용됩니다(list_checks)
 No built-in page type {}	기본 제공 페이지 유형 {}이(가) 없습니다
 No bus system {}	버스 시스템 {} 없음
+No cable duct, routing path or door crossing {}	케이블 덕트, 배선 경로 또는 도어 통과부 {} 없음
 No comparison scheme {}	비교 스키마 {}이(가) 없습니다
 No connection class {}	연결 클래스 {} 없음
 No connection point {} on this page	이 페이지에 연결 지점 {}이(가) 없습니다
@@ -983,15 +988,12 @@ PNG or JPEG file of the project logo (cover page, title blocks); empty removes i
 PV arrays on roofs are mounted parallel, tilted or east_west	지붕의 태양광 어레이는 parallel, tilted 또는 east_west로 설치됩니다
 Page (in the editor: default the page shown)	페이지(편집기에서: 기본값은 표시된 페이지)
 Page (svg: required, dxf, dwg: default all pages)	페이지(svg: 필수, dxf, dwg: 기본값 모든 페이지)
-Page macro name	페이지 매크로 이름
-Page macro that generates its schematic	회로도를 생성하는 페이지 매크로
 Page name (default: all pages)	페이지 이름 (기본: 모든 페이지)
 Page name (default: next number)	페이지 이름(기본값: 다음 번호)
 Page template (list_page_templates) instead of kind	kind 대신 페이지 템플릿(list_page_templates)
 Page to move it to (default: its page)	이동할 대상 페이지(기본값: 심볼이 있는 페이지)
 Page {} cannot take the page type {}: it is not based on the type of its kind ({})	페이지 {0}은(는) 페이지 유형 {1}을(를) 가질 수 없습니다: 그 종류의 유형({2})을 기반으로 하지 않습니다
 Page {} holds functions, which a graphic page type does not take: {}	페이지 {}에 그래픽 페이지 유형이 받지 않는 기능이 있습니다: {}
-Page {} is generated and cannot be edited	페이지 {}은(는) 생성된 페이지이므로 편집할 수 없습니다
 Pages with a suffix (3.a) stay sub-pages of the page before (default true)	접미사(3.a)가 있는 페이지는 이전 페이지의 하위 페이지로 유지(기본값 true)
 Panel layout checks	패널 레이아웃 검사
 Panel manufacturing	패널 제조
@@ -1194,7 +1196,7 @@ Required illuminance on the working plane in lx; 0: that of the use	작업면의
 Required uniformity (smallest over average illuminance), 0 to 1; 0: that of the use	필요 균제도(최소 조도 대 평균 조도), 0~1; 0: 용도의 값
 Reserves space over the mounting plate: kept free of routes, or for one class only	장착 플레이트 위에 공간을 예약합니다: 경로가 지나지 않도록 비워 두거나 한 클래스 전용
 Rest (mm)	잔량(mm)
-Returns a native macro made of items of a page (window macro) or of the whole page (page macro), with the symbol definitions, devices, cables and parts it uses	페이지의 항목(창 매크로) 또는 페이지 전체(페이지 매크로)로 만든 고유 형식 매크로를 사용하는 심볼 정의, 장치, 케이블 및 부품과 함께 반환합니다
+Returns a native macro made of items of a page or of the whole page, with the symbol definitions, devices, cables and parts it uses	페이지의 항목 또는 페이지 전체로 만든 고유 형식 매크로를 사용하는 심볼 정의, 장치, 케이블 및 부품과 함께 반환합니다
 Returns the program the PLC runs in the simulation (Structured Text), its cycle time, the inputs and outputs it can name and what is wrong with it	시뮬레이션에서 PLC가 실행하는 프로그램(구조화 텍스트), 사이클 타임, 프로그램에서 지정할 수 있는 입력과 출력 및 프로그램의 문제점을 반환합니다
 Reuse failed searches during one routing calculation	하나의 배선 경로 계산 내에서 실패한 검색 결과 재사용
 Review the project	프로젝트 검토
@@ -1438,7 +1440,7 @@ The copies would leave the page	복사본이 페이지 밖으로 나갑니다
 The counting step must be at least 1	번호 증가 단계는 1 이상이어야 합니다
 The cross references (default: shown)	상호 참조(기본값: 표시)
 The cycle time has to be between 1 and 10000 ms	사이클 타임은 1에서 10000 ms 사이여야 합니다
-The definition as JSON with its name (snake_case) and title: root (device, page, cable, wire_unit, issue, comment, plc_point, strip_terminal, plug_contact, unplaced), filter, levels (by: structure, type, page_tree, section, panel_layout or {\"format\": \"…\"}), leaf (the title of an object as a format), sorts (format, descending), columns (header, format, width) and inputs (name, label, of: the formats searched)	이름 (snake_case)과 제목이 있는 JSON 정의: root (device, page, cable, wire_unit, issue, comment, plc_point, strip_terminal, plug_contact, unplaced), filter, levels (by: structure, type, page_tree, section, panel_layout 또는 {\"format\": \"…\"}), leaf (객체 제목의 형식), sorts (format, descending), columns (header, format, width) 및 inputs (name, label, of: 검색할 형식)
+The definition as JSON with its name (snake_case) and title: root (device, page, cable, wire_unit, issue, comment, plc_point, strip_terminal, plug_contact, plug_side, unplaced), filter, levels (by: structure, type, page_tree, section, panel_layout or {\"format\": \"…\"}), leaf (the title of an object as a format), sorts (format, descending), columns (header, format, width) and inputs (name, label, of: the formats searched)	이름 (snake_case)과 제목이 있는 JSON 정의: root (device, page, cable, wire_unit, issue, comment, plc_point, strip_terminal, plug_contact, plug_side, unplaced), filter, levels (by: structure, type, page_tree, section, panel_layout 또는 {\"format\": \"…\"}), leaf (객체 제목의 형식), sorts (format, descending), columns (header, format, width) 및 inputs (name, label, of: 검색할 형식)
 The definition as JSON with its name (snake_case) and title: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety, rule_check, inspection_circuit, inspection_source, inspection_item, load, power_supply_load or assembly), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total, code (a step of list_report_steps)	이름(snake_case)과 제목을 가진 JSON 형식의 정의: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety, rule_check, inspection_circuit, inspection_source, inspection_item, load, power_supply_load 또는 assembly), filter, each, sorts (format, descending) 및 columns (header, format, width, optional, aggregate, tags, device_links), groups, total, code (list_report_steps의 단계)
 The definition as JSON: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety, rule_check, inspection_circuit, inspection_source, inspection_item, load, power_supply_load or assembly), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total	JSON 형식의 정의: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety, rule_check, inspection_circuit, inspection_source, inspection_item, load, power_supply_load 또는 assembly), filter, each, sorts (format, descending) 및 columns (header, format, width, optional, aggregate, tags, device_links), groups, total
 The devices do not fit onto rail {}	장치가 레일 {}에 맞지 않습니다

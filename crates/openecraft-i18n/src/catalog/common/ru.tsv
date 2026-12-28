@@ -141,7 +141,6 @@ Connector	Разъём
 Contact image	Зеркало контактов
 Contact voltage UB (V)	Напряжение прикосновения UB (В)
 Contactor	Контактор
-Contacts	Контакты
 Contacts bounce when they close	Контакты дребезжат при замыкании
 Content	Содержимое
 Control	Управление
@@ -155,6 +154,7 @@ Cores	Жилы
 Corner	Угол
 Cost of running closer than the segregation distance	Штраф за прохождение ближе расстояния разделения
 Count	Количество
+Counterpart	Ответная часть
 Cover sheet	Титульный лист
 Created by	Создал
 Cross reference text	Текст перекрёстной ссылки
@@ -186,7 +186,7 @@ Deny	Запретить
 Depth	Глубина
 Descending	По убыванию
 Description	Описание
-Description (page macros: default the page description)	Описание (макросы листов: по умолчанию описание листа)
+Description (for a whole page: default the page description)	Описание (для всего листа: по умолчанию описание листа)
 Designation	Обозначение
 Device	Устройство
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Устройство (фотоэлектрический генератор), к которому относятся модули; его изделия тогда учитывают их в спецификации
@@ -348,7 +348,7 @@ Invalid item number: {}	Недопустимый номер элемента: {}
 Invalid segment name: {}	Недопустимое имя сегмента: {}
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	Он не связан с владельцами этих названий, не одобрен и не спонсируется ими.
 Italic	Курсив
-Item ids (default: the whole page as a page macro)	ID элементов (по умолчанию: весь лист как макрос листа)
+Item ids (default: the whole page)	ID элементов (по умолчанию: весь лист)
 Items	Элементы
 Its MPP tracker (input), from 1	Его MPP-трекер (вход), с 1
 Job	Задание
@@ -602,6 +602,7 @@ Page templates	Шаблоны листов
 Page to put it under	Страница, под которую его поместить
 Page type	Тип листа
 Page {}	Страница {}
+Page {} is generated and cannot be edited	Лист {} создаётся автоматически и не может быть изменён
 Page {} of {}	Страница {} из {}
 Page {}: {}	Лист {}: {}
 Pages	Листы
@@ -630,8 +631,8 @@ Picture	Изображение
 Pieces	Штук
 Pin	Контакт разъёма
 Pin layout: {}	Расположение контактов: {}
-Pin side	Сторона штырей
 Place	Место
+Placed	Размещено
 Placement	Размещение
 Placement scheme	Схема размещения
 Plate on stand-offs	Панель на стойках
@@ -834,7 +835,6 @@ Site plan	Генплан
 Size	Размер
 Slot	Паз
 Smallest illuminance	Наименьшая освещённость
-Socket side	Сторона гнёзд
 Solenoid not linked	Катушка не связана
 Sort by	Сортировать по
 Source	Источник
@@ -1019,18 +1019,20 @@ Wires	Провода
 Wiring	Монтаж проводов
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Там выполняется работа, опасная в темноте: зона сохраняет в аварийном режиме десятую часть своей освещённости, не менее 15 lx
 Working plane	Рабочая плоскость
-X position in mm (window macros)	Положение по X в мм (макросы окон)
-Y position in mm, downwards (window macros)	Положение по Y в мм, вниз (макросы окон)
+X position in mm (not for a whole page)	Положение по X в мм (не для всего листа)
+Y position in mm, downwards (not for a whole page)	Положение по Y в мм, вниз (не для всего листа)
 Yes	Да
 Yes / no	Да / нет
 Zs max (Ω)	Zs макс. (Ом)
 access denied	доступ запрещён
 approved	утверждено
 bonded	подключён
+female	гнездо
 file or folder not found	файл или папка не найдены
 git {} failed: {}	git {} завершился с ошибкой: {}
 landscape	альбомная
 left	влево
+male	штырь
 missing	отсутствует
 mm	мм
 none	нет

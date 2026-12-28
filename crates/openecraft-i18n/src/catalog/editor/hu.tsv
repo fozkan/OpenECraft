@@ -104,6 +104,7 @@ A new release is shown in the status bar; Install update downloads and installs 
 A numbered section that holds pages like a directory; the page names start with its number (2.3.1)	Számozott szakasz, amely mappaként tartalmazza az oldalakat; az oldalnevek a számával kezdődnek (2.3.1)
 A page for every level that has none yet	Egy oldal minden olyan szinthez, amelynek még nincs
 A page without rows while no group has any	Egy oldal sorok nélkül, amíg egyik csoportnak sincs sora
+A part of the history is damaged or cannot be read, so who deleted an object is uncertain	Az előzmények egy része sérült vagy nem olvasható, ezért bizonytalan, ki törölt egy objektumot
 A picture kept in the form, e.g. the company logo	Az űrlapban tárolt kép, pl. a cég logója
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	A profil a semleges mezőket egy adott rendszer oszlopneveihez rendeli (pl. MATNR az ERP-számhoz SAP-ban). Hozzárendelés nélkül a szokásos angol és német nevek felismerésre kerülnek.
 A profile needs a name that no other profile has	A profilnak olyan névre van szüksége, amilyen más profilnak nincs
@@ -117,7 +118,7 @@ A row for	Egy sor ennek:
 A row per element of	Egy sor a következő minden elemére:
 A scenario operates devices, lets time pass and says what is expected; the project check plays every scenario.	A forgatókönyv készülékeket működtet, időt hagy eltelni, és megadja, mi az elvárt; a projektellenőrzés minden forgatókönyvet lejátszik.
 A schematic page 3.1, 3.2, … after the current page, kept as sub-page when renumbering	Egy 3.1, 3.2, … kapcsolásirajz-oldal az aktuális oldal után, amely újraszámozáskor aloldal marad
-A schematic page per planned device with a page macro that is not in the schematic yet (selected segment, otherwise all)	Oldalmakróval rendelkező, a kapcsolási rajzon még nem szereplő tervezett készülékenként egy kapcsolásirajz-oldal (a kijelölt szegmens, különben mind)
+A schematic page per planned device with a macro that is not in the schematic yet (selected segment, otherwise all)	Makróval rendelkező, a kapcsolási rajzon még nem szereplő tervezett készülékenként egy kapcsolásirajz-oldal (a kijelölt szegmens, különben mind)
 A set of each object, such as connection_points or device_parts; empty: a row per object	Minden objektum egy halmaza, például connection_points vagy device_parts; üres: egy sor objektumonként
 A sheet that divides the cabinet: click a wall, the roof or the bottom in the 3D view (or the face shown) to put it parallel to it, then drag its grips to move it	A szekrényt felosztó lemez: kattintson a 3D nézetben egy falra, a tetőre vagy a fenékre (vagy a megjelenített felületre), hogy azzal párhuzamosan kerüljön be, majd a fogantyúk húzásával mozgassa
 A split project (.oecp) is a folder with one small file per page, device, part and embedded file, for version control such as git: File › Save as split project.	A felosztott projekt (.oecp) egy mappa, amely oldalanként, készülékenként, cikkenként és beágyazott fájlonként egy kis fájlt tartalmaz, verziókezeléshez, például githez: Fájl › Mentés felosztott projektként.
@@ -275,7 +276,6 @@ Approving needs an approver; you are \"{}\".	Jóváhagyni csak jóváhagyó tud;
 Arc	Ív
 Archive and version	Archívum és verzió
 Archive project…	Projekt archiválása…
-Arms	Karok
 Arrange	Elrendezés
 Array	Mező
 Arrow at the end	Nyíl a végén
@@ -444,6 +444,7 @@ Changes	Változások
 Changes not saved on the project server yet: finished changes are saved automatically within {} s	A módosítások még nincsenek mentve a projektszerverre: a befejezett módosítások {} mp-en belül automatikusan mentésre kerülnek
 Changes not saved on the project server: save them when the server answers again.	A módosítások nincsenek mentve a projektszerverre: mentse őket, amikor a szerver újra válaszol.
 Changes not saved on the project server: they are saved as soon as the server answers again.	A módosítások nincsenek mentve a projektszerverre: mentésre kerülnek, amint a szerver újra válaszol.
+Changes not written	Módosítások nincsenek kiírva
 Changes of agents run without asking	Az ügynökök módosításainak végrehajtása kérdés nélkül
 Changes since revision {}	Változások a(z) {} revízió óta
 Changes the page order; the name stays	Megváltoztatja az oldalak sorrendjét; a név marad
@@ -454,6 +455,8 @@ Check ({} errors)	Ellenőrzés ({} hiba)
 Check again	Újraellenőrzés
 Check all	Összes bejelölése
 Check cancelled: the results shown are those of an earlier state	Ellenőrzés megszakítva: a megjelenített eredmények egy korábbi állapotra vonatkoznak
+Check findings that this project does not have: {}	Ellenőrzési üzenetek, amelyek ebben a projektben nincsenek: {}
+Check findings: {}	Ellenőrzési üzenetek: {}
 Check for updates	Frissítések keresése
 Check in project as new version of {}	Projekt beadása {} új verziójaként
 Check in to Vault	Bejelentkeztetés a Vaultba
@@ -467,6 +470,7 @@ Check settings: checks, message levels, accepted messages	Ellenőrzési beállí
 Check settings…	Ellenőrzési beállítások…
 Check the entire project	A teljes projekt ellenőrzése
 Check the project as it is now	A projekt ellenőrzése a jelenlegi állapotában
+Check the project of the file	A fájl projektjének ellenőrzése
 Check the selection	A kijelölés ellenőrzése
 Check this page	Ennek az oldalnak az ellenőrzése
 Checked in {} as version {}	{} beadva {} verzióként
@@ -475,6 +479,7 @@ Checklist	Ellenőrzőlista
 Checklist with the mounting state	Ellenőrzőlista a szerelési állapottal
 Checklist with the wiring state	Ellenőrzőlista a huzalozás állapotával
 Checks switched off and message levels as a file for other projects	Kikapcsolt ellenőrzések és üzenetszintek fájlként más projektek számára
+Checks the data of the project in the file and lists its check findings that this project does not have and the planning rules it violates. Neither project is changed.	Ellenőrzi a fájlban lévő projekt adatait, és felsorolja azokat az ellenőrzési üzeneteit, amelyek ebben a projektben nincsenek, valamint a megsértett tervezési szabályokat. Egyik projekt sem változik.
 Checks the project data (ids, references, device data, options, subprojects) together with the engineering checks.	Ellenőrzi a projektadatokat (azonosítók, hivatkozások, készülékadatok, opciók, alprojektek) a mérnöki ellenőrzésekkel együtt.
 Choices	Választható értékek
 Choices (separated by commas)	Választható értékek (vesszővel elválasztva)
@@ -746,6 +751,7 @@ DXF imported as page {}: {} drawing elements, {} texts	DXF importálva {}. oldal
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF importálva {}. oldalként: {} rajzelem, {} szöveg (nem importált: {})
 Dash-dot	Pontvonalas
 Dashed	Szaggatott
+Data of the project: {}	A projekt adatai: {}
 Day	Nap
 Daylight	Nappali fény
 Daylight at the moment	Nappali fény az időpontban
@@ -798,8 +804,10 @@ Delete this workspace	A munkaterület törlése
 Delete variant	Változat törlése
 Delete zone	Zóna törlése
 Deleted	Törölve
+Deleted by {} on {}	Törölte: {}, {}
 Deleted completely: {} items of the layout, {} functions on the pages	Teljesen törölve: az elrendezés {} eleme, az oldalak {} funkciója
 Deleted completely: {} items of the layout, {} functions on the pages; {} functions stay on pages that cannot be edited	Teljesen törölve: az elrendezés {} eleme, az oldalak {} funkciója; {} funkció marad a nem szerkeszthető oldalakon
+Deleted on {}	Törölve: {}
 Deletes the report blocks at and below this level with the pages they generated	Törli a kimutatásblokkokat ezen a szinten és alatta az általuk létrehozott oldalakkal együtt
 Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone	Törli a kijelölt eszközöket az egész projektből: funkcióikat minden oldalon, helyüket a szekrényelrendezésben és a 3D nézetben, eszközadataikat; egy kijelölt sorkapocs egyedül törlődik
 Deletes this copy of your changes for good	Véglegesen törli a módosításai e másolatát
@@ -1216,7 +1224,7 @@ Gap between devices	Készülékek közötti távolság
 Gather windows	Ablakok összegyűjtése
 Generate all	Összes generálása
 Generate pages	Oldalak generálása
-Generate pages from page macros by options and rules	Oldalak generálása oldalmakrókból opciók és szabályok alapján
+Generate pages from macros by options and rules	Oldalak generálása makrókból opciók és szabályok alapján
 Generate report pages per strip, plug, cable or device	Kimutatásoldalak generálása lécenként, csatlakozódugónként, kábelenként vagy készülékenként
 Generate schematic from this page	Kapcsolási rajz generálása erről az oldalról
 Generate single-line diagram	Egyvonalas rajz generálása
@@ -1276,7 +1284,6 @@ Header row	Fejlécsor
 Heat map	Hőtérkép
 Heated to {} % of what trips it	A kioldási határ {} %-áig melegedett
 Heating elements, heating circuit manifolds and control boxes	Fűtőelemek, fűtőköri osztók és szabályozódobozok
-Height (mm)	Magasság (mm)
 Height above sea level	Tengerszint feletti magasság
 Height above the floor	Padló feletti magasság
 Height above the plate	Magasság a lap fölött
@@ -1617,8 +1624,11 @@ Luminous flux this luminaire gives in emergency operation with an emergency unit
 Macro boxes	Makródobozok
 Macro boxes ({})	Makródobozok ({})
 Macro saved to the library	Makró mentve a könyvtárba
+Macro {} inserted as page {}	A(z) {} makró beszúrva {}. oldalként
 Macro {} saved	A(z) {} makró mentve
 Macros ({})	Makrók ({})
+Macros inserted from now on are recorded as macro boxes.	A mostantól beszúrt makrók makródobozként kerülnek rögzítésre.
+Macros placed on the pages (not printed)	Az oldalakon elhelyezett makrók (nem nyomtatódnak)
 Macro…	Makró…
 Main earthing busbar	Fő földelősín
 Main part of the device	Az eszköz fő alkatrésze
@@ -1941,6 +1951,7 @@ Not taken: the left button alone selects, draws and moves; hold a modifier or us
 Not the shared project: changes are saved locally until it is opened on the project server again	Nem a megosztott projekt: a módosítások helyben mentődnek, amíg újra meg nem nyitják a projektkiszolgálón
 Not this time	Most nem
 Not working	Nem üzemel
+Nothing can be written to the project folder: the changes are only in the memory of this program. Keep it open and free space on the drive, allow writing to the folder or restore the connection to it: the program tries again by itself. Or save the project in another place with Save as; if a drawing cannot be read for that, keep the program open until the folder is back.	A projektmappába semmi sem írható: a módosítások csak ennek a programnak a memóriájában vannak. Hagyja nyitva, és szabadítson fel helyet a meghajtón, engedélyezze az írást a mappába, vagy állítsa helyre a kapcsolatot vele: a program magától újra próbálkozik. Vagy mentse a projektet máshová a Mentés másként paranccsal; ha ehhez egy rajz nem olvasható, hagyja nyitva a programot, amíg a mappa újra elérhető nem lesz.
 Nothing exchanged yet.	Még nem történt adatcsere.
 Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on the page to follow its voltage or current.	Még semmi sem változott. Működtessen egy készüléket, vagy Alt+kattintással válasszon egy vezetéket vagy szimbólumot az oldalon a feszültsége vagy árama követéséhez.
 Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	A projektben semmi sem hivatkozik ezekre az elemekre, de kézzel használják őket, vagy beépített elemet helyettesítenek.
@@ -2122,9 +2133,6 @@ Page graphics	Oldalgrafika
 Page heading	Oldalcím
 Page in new window	Oldal új ablakban
 Page list, devices, parts, panel layout and settings	Oldallista, készülékek, alkatrészek, szekrényelrendezés és beállítások
-Page macro	Oldalmakró
-Page macro {} inserted as page {}	A(z) {} oldalmakró beszúrva {}. oldalként
-Page macro: {}	Oldalmakró: {}
 Page name / number	Oldalnév / -szám
 Page numbers count	Oldalszámozás
 Page of the target	A cél oldala
@@ -2226,7 +2234,6 @@ Place in the site plan	Elhelyezés a helyszínrajzon
 Place text	Szöveg elhelyezése
 Place the georeferenced point everything is measured from	A georeferált pont elhelyezése, amelytől minden mérés indul
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	A létesítmény georeferált pontjának elhelyezése a helyszínrajzon; koordinátái az Épületek panelre kerülnek, minden pontot tőle mérnek
-Placed	Elhelyezve
 Placed by hand	Kézzel elhelyezve
 Placed by hand; choosing a side places them anew.	Kézzel elhelyezve; egy oldal választása újra elhelyezi őket.
 Placed here: {}	Itt elhelyezve: {}
@@ -2489,7 +2496,7 @@ Replace with	Csere erre
 Replace {}	{} cseréje
 Replace {} symbols	{} szimbólum cseréje
 Replaced by the version on the project server: {}. Your version is kept in the Project server pane.	Lecserélve a projektszerveren lévő változatra: {}. Az Ön változata megmarad a Projektszerver panelen.
-Replaced when the configurator generates again; switch off to keep the page	A konfigurátor következő generálásakor lecserélődik; kapcsolja ki az oldal megtartásához
+Replaced when the configurator generates again and its rule gives something else; switch off to keep the page	A konfigurátor következő generálásakor lecserélődik, ha a szabálya mást ad; kapcsolja ki az oldal megtartásához
 Replaced while you held no lock	Lecserélve, amikor nem volt zárolása
 Replaces in free texts, function texts, page, device and cable descriptions; released pages stay	Csere a szabad szövegekben, funkciószövegekben, valamint az oldal-, készülék- és kábelleírásokban; a kiadott oldalak változatlanok maradnak
 Replaces the GEN.* parts in the database with the current example catalog (including models)	Lecseréli az adatbázis GEN.* alkatrészeit az aktuális példakatalógusra (a modellekkel együtt)
@@ -2524,6 +2531,7 @@ Reset	Alaphelyzet
 Reset all to the defaults	Az összes visszaállítása alapértelmezésre
 Reset base point	Bázispont visszaállítása
 Reset pane layout	A panelek elrendezésének visszaállítása
+Reset text position	Szövegpozíció visszaállítása
 Reset the ribbon	A menüszalag visszaállítása
 Reset to automatic placement	Automatikus elhelyezés visszaállítása
 Reset to level above	Visszaállítás a fölötte lévő szintre
@@ -2609,7 +2617,7 @@ Rule libraries	Szabálykönyvtárak
 Rule set {}	{} szabálykészlet
 Rule sets and verification	Szabálykészletek és ellenőrzés
 Rules	Szabályok
-Rules insert page macros when their condition holds. Generating replaces the pages generated before; option values fill {OPTION} placeholders.	A szabályok oldalmakrókat szúrnak be, ha a feltételük teljesül. A generálás lecseréli a korábban generált oldalakat; az opcióértékek kitöltik az {OPTION} helyőrzőket.
+Rules insert macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	A szabályok makrókat szúrnak be, ha a feltételük teljesül. A generálás lecseréli azokat a generált oldalakat, amelyek szabálya most mást ad; az opcióértékek kitöltik az {OPTION} helyőrzőket.
 Run	Futtatás
 Run every change of the assistant without asking	Az asszisztens minden módosításának végrehajtása kérdés nélkül
 Run the simulation first	Előbb indítsa el a szimulációt
@@ -2743,6 +2751,7 @@ Select on this page	Kijelölés ezen az oldalon
 Select wire	Vezeték kiválasztása
 Select wires on this page	Vezetékek kijelölése ezen az oldalon
 Selection ({})	Kijelölés ({})
+Selection: {}	Kijelölés: {}
 Selective up to (kA)	Szelektív eddig (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	Készülékpárok szelektivitása és tartalékvédelme a gyártó vizsgálatai szerint, cikkszám alapján. Ezek felváltják az idő-áram jelleggörbékből készült becslést.
 Semicircle	Félkör
@@ -3068,6 +3077,7 @@ Text contrast	Szövegkontraszt
 Text offset	Szöveg eltolása
 Text size	Szövegméret
 Texts in the page scale	Szövegek az oldal méretarányában
+That project was changed while this question was open.	Az a projekt megváltozott, amíg ez a kérdés nyitva volt.
 The EPLAN Data Portal only offers searching and reading parts: open the data portal window to add its parts.	Az EPLAN Data Portal csak alkatrészek keresését és olvasását kínálja: alkatrészeinek hozzáadásához nyissa meg az adatportál ablakát.
 The EPLAN master data could not be read: {}	Az EPLAN-törzsadatok nem olvashatók: {}
 The Insert center finds symbols, macros, devices and unplaced functions; favorites and recently used ones come first.	A beszúrási központ szimbólumokat, makrókat, készülékeket és el nem helyezett funkciókat talál; a kedvencek és a legutóbb használtak kerülnek előre.
@@ -3083,11 +3093,16 @@ The assistant sends your requests, what goes along with them (page, selection, m
 The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project.	Az asszisztens az Ön által csatlakoztatott MI-szolgáltatást használja, az Ön saját kulcsával. A kulcsok a rendszer hitelesítőadat-tárolójában (Windows) vagy csak erre a munkamenetre maradnak meg; soha nem a beállításokban vagy a projektben.
 The assistant wants to change the project: {}	Az asszisztens módosítani szeretné a projektet: {}
 The band of 500 mm around the task area, as far as it lies in the room	Az 500 mm-es sáv a látási feladat területe körül, amennyire a helyiségben fekszik
+The browser cannot store the project any more, and it is not tried again: the changes are only in the memory of this page. Keep it open and use Save, which downloads the project as a file.	A böngésző már nem tudja menteni a projektet, és nem próbálja újra: a módosítások csak ennek az oldalnak a memóriájában vannak. Hagyja nyitva, és használja a Mentés parancsot, amely fájlként letölti a projektet.
 The browser keeps no settings file: the environment keeps the program default.	A böngészőnek nincs beállításfájlja: a környezet a program alapértékét tartja meg.
 The browser keeps no settings file: the name and the recent projects keep the program default; the number of undo steps comes from the project or the program default.	A böngésző nem tárol beállításfájlt: a név és a legutóbbi projektek a program alapértelmezését tartják meg; a visszavonási lépések száma a projektből vagy a program alapértelmezéséből jön.
 The browser's file system cannot be used	A böngésző fájlrendszere nem használható
 The change request is gone	A módosítási kérelem már nincs meg
 The changes are written in English.	A változások angolul vannak leírva.
+The check failed: {}	Az ellenőrzés nem sikerült: {}
+The check found errors in the project of the file	Az ellenőrzés hibákat talált a fájl projektjében
+The check found no errors in the project of the file	Az ellenőrzés nem talált hibát a fájl projektjében
+The check found no new errors in the project of the file	Az ellenőrzés nem talált új hibát a fájl projektjében
 The check warns about cable ducts filled above this level	Az ellenőrzés figyelmeztet az e szint fölött telített kábelcsatornákra
 The checkpoints changed meanwhile	Az ellenőrzőpontok időközben megváltoztak
 The checks keep the distances between classes and let classes overlap as set in Layout checks	Az ellenőrzések betartják az osztályok közötti távolságokat, és az Elrendezési ellenőrzésekben beállítottak szerint engedik az osztályok átfedését
@@ -3136,6 +3151,7 @@ The form comes from the standard {}: make a new scheme of it to change it	Az űr
 The format changed while this dialog was open. Reopen it to edit the format.	A formátum megváltozott, amíg ez az ablak nyitva volt. Nyissa meg újra a formátum szerkesztéséhez.
 The format is empty: add its first part.	A formátum üres: adja hozzá az első részét.
 The glare rating of the luminaires at the seat where they glare most	A lámpatestek káprázási értéke azon az ülésen, ahol a legjobban kápráztatnak
+The history could not be read: {}	Az előzmények nem olvashatók: {}
 The horizontal wire	A vízszintes vezeték
 The hours of a year the room is in use, by its use	Az évnek azok az órái, amikor a helyiség használatban van, a használata szerint
 The hours of a year the sun shines on the working plane through the bare windows: on average over its points, and at the point with the most	Az évnek azok az órái, amikor a nap a szabad ablakokon át a munkasíkra süt: a pontjai átlagában és a legtöbbel rendelkező pontnál
@@ -3170,8 +3186,9 @@ The lock was refused	A zárolást elutasították
 The logo is fitted into this area keeping its aspect ratio	A logó a méretarány megtartásával illeszkedik erre a területre
 The logo of the project properties, e.g. the customer's	A projekt tulajdonságaiban megadott logó, pl. az ügyfélé
 The logos of the manufacturers' catalogs on the parts server, beside the details of a part	A gyártói katalógusok logói az alkatrész-kiszolgálón, egy alkatrész részletei mellett
-The macro library has no page macros (Macros › Save page as macro…).	A makrókönyvtárban nincsenek oldalmakrók (Makrók › Oldal mentése makróként…).
-The macro {} is not a page macro	A(z) {} makró nem oldalmakró
+The macro library has no macro of a whole page (Macros › Save page as macro…).	A makrókönyvtárban nincs teljes oldalt tartalmazó makró (Makrók › Oldal mentése makróként…).
+The macro wrote over values changed by hand: {}	A makró felülírt kézzel módosított értékeket: {}
+The macro {} does not hold a whole page	A(z) {} makró nem tartalmaz teljes oldalt
 The main project is closed: nothing can be copied into it.	A fő projekt be van zárva: semmi sem másolható bele.
 The messages are those of an earlier state: check the project again before exporting them	Az üzenetek egy korábbi állapotra vonatkoznak: exportálás előtt ellenőrizze újra a projektet
 The messages of the project check go along with the request	A projektellenőrzés üzenetei a kéréssel együtt mennek
@@ -3196,6 +3213,7 @@ The open project is a local recovery copy of this project. Its changes are not o
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	A megnyitott projekt helyi helyreállítási másolat. A módosításai nincsenek mentve a projektkiszolgálón; mielőtt a megosztott projekt megnyílik, eldöntheti, hogy helyben menti vagy elveti őket.
 The open project keeps its own number of undo steps: {}	A megnyitott projektnek saját visszavonási lépésszáma van: {}
 The open symbol has objects: import the drawing as a new symbol or append it to the open symbol?	A megnyitott szimbólum objektumokat tartalmaz: új szimbólumként importálja a rajzot, vagy hozzáfűzi a megnyitott szimbólumhoz?
+The operation journal of the project cannot be written, and the files of the project wait: for your answer about the newest file format, or for the end of a job or a merge in the folder. The changes are only in the memory of this program until then. Keep it open; Save says what the files wait for.	A projekt műveletnaplója nem írható, és a projekt fájljai várnak: az Ön válaszára a legújabb fájlformátumról, vagy egy feladat vagy egyesítés végére a mappában. Addig a módosítások csak ennek a programnak a memóriájában vannak. Hagyja nyitva; a Mentés megmondja, mire várnak a fájlok.
 The ordered standards the library items of the project are looked up in, the lists of single kinds, and every item with its standard and pin	A rendezett szabványok, amelyekben a projekt könyvtárelemeit keresik, az egyes fajták listái és minden elem a szabványával és rögzítésével
 The page belongs to a switched-off option – read only	Az oldal egy kikapcsolt opcióhoz tartozik – csak olvasható
 The page has changed	Az oldal megváltozott
@@ -3256,6 +3274,7 @@ The project of the last session is now kept in the browser's file system.	Az uto
 The project server does not answer: changes are not saved on it until the connection is back	A projektkiszolgáló nem válaszol: a módosítások nem kerülnek oda mentésre, amíg a kapcsolat helyre nem áll
 The project server has confirmed no save of this session yet	A projektszerver még nem erősítette meg ennek a munkamenetnek egyetlen mentését sem
 The project server {} could not open {}.	A(z) {} projektkiszolgáló nem tudta megnyitni ezt: {}.
+The project would be saved as {}. There is a project already, which would be replaced.	A projekt ide kerülne mentésre: {}. Ott már van egy projekt, amely felül lenne írva.
 The project's list; a change here gives the kind a list of its own.	A projekt listája; egy itteni módosítás saját listát ad a fajtának.
 The project's own page templates as a file	A projekt saját oldalsablonjai fájlként
 The project's own title blocks	A projekt saját szövegmezői
@@ -3320,6 +3339,7 @@ The text has an error: correct it on the Text tab to edit its elements.	A szöve
 The time on the clocks of the place: drag it through the day	A hely óráin mért idő: húzza végig a napon
 The timing diagram follows this value now	Az idődiagram mostantól ezt az értéket követi
 The title block comes from the standard {}: copy it to change it	A szövegmező a(z) {} szabványból származik: a módosításhoz másolja le
+The two projects have no IDs in common, so the check findings are not compared: all of the project of the file are listed	A két projektnek nincs közös azonosítója, ezért az ellenőrzési üzenetek nincsenek összehasonlítva: a fájl projektjének összes üzenete látható
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	A lámpatestek egységes káprázási értéke (UGR) azon az ülésen, ahol a legjobban kápráztatnak
 The unified glare rating (UGR) of the luminaires the observer sees, as new	A megfigyelő által látott lámpatestek egységes káprázási értéke (UGR), újállapotban
 The update failed	A frissítés nem sikerült
@@ -3354,6 +3374,7 @@ This page contains schematic content which is not evaluated on non-schematic pag
 This page in the simulated state (SVG)	Ez az oldal szimulált állapotban (SVG)
 This plugin is not started before you allow it. What it says about itself is not proven.	Ez a bővítmény nem indul el, amíg Ön nem engedélyezi. Amit magáról állít, nem bizonyított.
 This project folder looks like a copy of {}. Give it a new project ID?	Ez a projektmappa a következő másolatának tűnik: {}. Kapjon új projektazonosítót?
+This project has changed since the check	Ez a projekt az ellenőrzés óta megváltozott
 This project is subproject {} of {} (taken out {}). Save it and insert it into the main project when the work is done.	Ez a projekt a(z) {} alprojekt, szülőprojekt: {} (kiemelve: {}). Mentse, és a munka végeztével illessze be a főprojektbe.
 This project was made before text sizes were heights of the capitals (ISO 3098): its texts now print about 11 % larger. What becomes of its text sizes?	Ez a projekt azelőtt készült, hogy a szövegméretek a nagybetűk magasságai lettek volna (ISO 3098): szövegei most kb. 11 %-kal nagyobban nyomtatódnak. Mi legyen a szövegméreteivel?
 This value is no longer followed	Ennek az értéknek a követése megszűnt
@@ -3493,6 +3514,7 @@ View back	Előző nézet
 View buttons	Nézetgombok
 View forward	Következő nézet
 View {}	{}. nézet
+Violated planning rules: {}	Megsértett tervezési szabályok: {}
 Visible	Látható
 Voltage (line to line)	Feszültség (vonali)
 Voltage at maximum power	Feszültség maximális teljesítménynél
@@ -3542,9 +3564,12 @@ Where the wire starts and ends: a connection point from the part data, one gener
 Whether the columns start again on every page or continue over the pages of the project or of the same structure	Az oszlopok minden oldalon újrakezdődnek-e, vagy folytatódnak a projekt vagy ugyanazon struktúra oldalain
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	Amíg egy eszköz pontra vár: írja be mm-ben x y-ként a bázisponttól, @dx dy vagy @hossz<szög alakban az utolsó ponttól, vagy !x y-ként a lapon; kattintásként hat
 Who created the project on the project server and when; not the drawing author below	Ki és mikor hozta létre a projektet a projektszerveren; nem a lenti rajz szerzője
+Who deleted an object is shown once the changes are saved	Az, hogy ki törölt egy objektumot, a módosítások mentése után látható
 Whole accessory list: {}	Teljes tartozéklista: {}
 Whole building	Egész épület
 Whole line-up	Teljes sor
+Whole page	Teljes oldal
+Whole page: {}	Teljes oldal: {}
 Whole words	Csak teljes szavak
 Width / going	Szélesség / fellépő
 Width / height (mm)	Szélesség / magasság (mm)
@@ -3555,9 +3580,6 @@ Width × depth	Szélesség × mélység
 Width × height	Szélesség × magasság
 Width × height (mm)	Szélesség × magasság (mm)
 Width × height × depth	Szélesség × magasság × mélység
-Window macro: {}	Ablakmakró: {}
-Window macros inserted from now on are recorded as macro boxes.	A mostantól beszúrt ablakmakrók makródobozként kerülnek rögzítésre.
-Window macros placed on the pages (not printed)	Az oldalakon elhelyezett ablakmakrók (nem nyomtatódnak)
 Window {}	{}. ablak
 Windows	Ablakok
 Windows of the room	A helyiség ablakai
@@ -3679,7 +3701,6 @@ e.g. light blue	pl. világoskék
 e.g. round(POWER_KW * 2, 1)	pl. round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	pl. túl rövid a vezeték, hiányzik a sorkapocs
 empty	üres
-female	hüvely
 from the definition point on page {}	a(z) {} oldal definíciós pontjáról
 from the parts	az alkatrészekből
 from the wire	a vezetékről
@@ -3696,7 +3717,6 @@ kW	kW
 known	ismert
 low side at the rear	alacsony oldal hátul
 macOS does not let OpenECraft replace {}: allow OpenECraft in System Settings › Privacy & Security › App Management, or install the downloaded version by hand	A macOS nem engedi, hogy az OpenECraft lecserélje ezt: {}. Engedélyezze az OpenECraftot a Rendszerbeállítások › Adatvédelem és biztonság › Alkalmazáskezelés alatt, vagy telepítse kézzel a letöltött verziót
-male	tű
 manual	kézi
 max. {} °C	max. {} °C
 may overlap	átfedhetik egymást
@@ -3780,6 +3800,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (standard {})	{} ({} szabvány)
 {} (subproject of {})	{} ({} alprojektje)
 {} (template of the user)	{} (felhasználói sablon)
+{} (uncertain)	{} (bizonytalan)
 {} ({} open)	{} ({} nyitott)
 {} / {} mm  (column {})	{} / {} mm  ({}. oszlop)
 {} EPLAN symbol definitions read, {} not in the file. Import the parts again to use them.	{} EPLAN-szimbólumdefiníció beolvasva, {} nincs a fájlban. Importáld újra az alkatrészeket, hogy használják őket.
@@ -3862,7 +3883,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} found	{} találat
 {} from {} to {} o'clock: {} lx	{} {}–{} óra között: {} lx
 {} function texts copied	{} funkciószöveg másolva
-{} generated pages in the project (changes on them are replaced)	{} generált oldal a projektben (a rajtuk végzett módosítások lecserélődnek)
+{} generated pages in the project (one whose rule gives something else now is replaced, with the changes on it)	{} generált oldal a projektben (az az oldal, amelynek szabálya most mást ad, a rajta végzett módosításokkal együtt lecserélődik)
 {} grants on the project	{} hozzárendelés a projekten
 {} h	{} h
 {} h of sunshine, {} kWh/m² a year on the ground	{} h napsütés, {} kWh/m² évente a talajon
@@ -3947,7 +3968,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} pages copied to {}, with 1 definition it lacked	{} oldal átmásolva ide: {}, 1 ott hiányzó definícióval együtt
 {} pages copied to {}, with {} definitions it lacked	{} oldal átmásolva ide: {}, {} ott hiányzó definícióval együtt
 {} pages generated	{} oldal generálva
-{} pages generated; page macros not found: {}	{} oldal generálva; nem található oldalmakrók: {}
+{} pages generated; macros not found: {}	{} oldal generálva; nem található makrók: {}
 {} pages get a new name	{} oldal kap új nevet
 {} pages removed, {} pages generated	{} oldal eltávolítva, {} oldal generálva
 {} pages renamed	{} oldal átnevezve

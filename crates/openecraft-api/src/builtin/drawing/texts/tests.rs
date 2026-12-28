@@ -44,6 +44,28 @@ fn a_text_is_moved_formatted_and_reset_as_one_step_each() {
     assert_eq!(s.tag_offset, prj.pages[0].symbols.iter().find(|s| s.id == k1).unwrap().tag_offset, "back to its automatic place");
 }
 
+/// The number of a terminal, a text in its graphics: moved and, without a field, taken back with
+/// the places of the page file.
+#[test]
+fn the_places_of_the_texts_of_a_terminal_are_reset_together_as_one_step() {
+    let (p, mut prj, page, k1) = k1();
+    let page_id = prj.pages[0].id;
+    let mut twin = prj.pages[0].symbols.iter().find(|s| s.id == k1).unwrap().clone();
+    (twin.id, twin.sym, twin.label, twin.pos.x, twin.tag_offset) = (900_001, "term".into(), "5".into(), twin.pos.x + 80.0, None);
+    prj.pages[0].symbols.push(twin);
+    prj.fix_next_id();
+    let list = |prj: &openecraft_core::model::Project| read(&p, prj, "list_text_fields", json!({"page": page, "id": 900_001})).unwrap();
+    let was = list(&prj);
+    let number = was["fields"].as_array().unwrap().iter().find(|f| f["text"] == "5").unwrap()["field"].clone();
+    let mut moved = step(&p, &prj, "move_text", json!({"page": page, "id": 900_001, "field": number, "dx": 8, "dy": -4}), true, &[page_id]);
+    moved.pages[0].symbols.iter_mut().find(|s| s.id == 900_001).unwrap().tag_offset = Some(openecraft_core::geom::p(-20.0, 10.0));
+    let tag = |list: &Value| list["fields"].as_array().unwrap().iter().find(|f| f["text"] == "-K1").unwrap()["x"].as_f64().unwrap();
+    assert!(tag(&list(&moved)) < tag(&was) - 5.0, "listed where it is drawn");
+    let reset = step(&p, &moved, "reset_text", json!({"page": page, "id": 900_001}), true, &[page_id]);
+    assert_eq!(list(&reset), was);
+    assert!(refused(&p, &prj, "reset_text", json!({"page": page, "id": 999_999})).contains("999999"));
+}
+
 #[test]
 fn unknown_fields_and_settings_are_refused() {
     let (p, prj, page, k1) = k1();

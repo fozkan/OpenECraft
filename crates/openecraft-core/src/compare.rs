@@ -5,6 +5,7 @@
 //! parts, potentials, strips, plugs, PLC cards); everything else is compared per
 //! section.
 
+use crate::model::config::ConfigInstance;
 use crate::model::structure::StructureSegment;
 use crate::model::report_blocks::ReportBlock;
 use crate::model::{natural_cmp, ByDevice, Page, Project};
@@ -262,7 +263,9 @@ impl Section {
                 to.report_blocks = blocks;
                 to.settle_report_blocks();
             }
-            Section::Configuration => to.configuration = from.configuration.clone(),
+            Section::Configuration => {
+                take_configurations(to, from, &[]);
+            }
             Section::Marking => to.marking = from.marking.clone(),
             Section::Fluid => {
                 to.fluid = from.fluid.clone();
@@ -343,6 +346,63 @@ fn block_here(to: &Project, from: &Project, id: u64, name: &str) -> Option<u64> 
 /// `to` will not give `id` later: it is of another client, or below the counter of its own.
 fn given(to: &Project, id: u64) -> bool {
     crate::objectid::client_of(id) != to.client || crate::objectid::given_counter(id).is_none_or(|n| n < to.next_id.max(to.id_floor.0))
+}
+
+/// Whether `a` and `b`, of the same id, are one configuration, renamed or moved at most: in another project the id
+/// can be that of any other. Two without structure identifiers are told by their names alone.
+fn same_configuration(a: &ConfigInstance, b: &ConfigInstance) -> bool {
+    let placed = a.structure.values().any(|v| !v.is_empty());
+    a.macro_name == b.macro_name && (a.name == b.name || placed && a.structure == b.structure)
+}
+
+/// The same for one that has another id here, taken before.
+fn equal_configuration(a: &ConfigInstance, b: &ConfigInstance) -> bool {
+    (&a.macro_name, &a.name, &a.structure) == (&b.macro_name, &b.name, &b.structure)
+}
+
+/// Takes the configurator over. Returns the ids the configurations of `from` have in `to`: one that `to` has keeps its
+/// id there, also when it had to get another one before; the others get a free one where theirs is taken.
+/// An id that a page of a configuration replaced before still names is taken too, unless `from` has a page like it: its
+/// configuration comes back. The pages `taken` now name those of `from`.
+fn take_configurations(to: &mut Project, from: &Project, taken: &[u64]) -> BTreeMap<u64, u64> {
+    let mut here = std::mem::take(&mut to.configuration.instances);
+    let mut used: BTreeSet<u64> = to.object_ids().into_iter().chain(here.iter().map(|h| h.id)).collect();
+    let named: Vec<(&Page, u64)> = to.whole_pages().filter(|p| !taken.contains(&p.id)).filter_map(|p| Some((p, p.made_by.as_ref()?.instance))).collect();
+    let theirs: BTreeMap<u64, &Page> = from.whole_pages().map(|p| (p.id, p)).collect();
+    let back: BTreeSet<u64> = named.iter().filter(|(p, _)| theirs.get(&p.id) == Some(p)).map(|(_, id)| *id).collect();
+    used.extend(named.into_iter().map(|(_, id)| id).filter(|id| !back.contains(id)));
+    let mut configuration = from.configuration.clone();
+    let mut ids: BTreeMap<u64, u64> = BTreeMap::new();
+    let mut kept = BTreeSet::new();
+    for i in &configuration.instances {
+        if let Some(k) = here.iter().position(|h| h.id == i.id && same_configuration(h, i)) {
+            ids.insert(i.id, here.remove(k).id);
+            kept.insert(i.id);
+        }
+    }
+    for i in &configuration.instances {
+        if ids.contains_key(&i.id) {
+            continue;
+        }
+        let new = match here.iter().position(|h| equal_configuration(h, i)) {
+            Some(k) => here.remove(k).id,
+            None if !used.contains(&i.id) => i.id,
+            None => std::iter::repeat_with(|| to.new_id()).find(|id| !used.contains(id) && from.configuration.instance(*id).is_none()).unwrap_or_default(),
+        };
+        used.insert(new);
+        ids.insert(i.id, new);
+    }
+    for i in &mut configuration.instances {
+        // Of another project the section is one of the same number, or none.
+        let number = |prj: &Project| prj.sections.iter().find(|s| s.id == i.section).map(|s| s.number.clone());
+        if !kept.contains(&i.id) && (number(from).is_none() || number(from) != number(to)) {
+            i.section = 0;
+        }
+        i.id = ids[&i.id];
+    }
+    to.configuration = configuration;
+    to.fix_next_id();
+    ids
 }
 
 fn is_setting(key: &str) -> bool {

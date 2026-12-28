@@ -14,5 +14,5 @@ mod tree;
 pub use messages::*;
 pub use places::*;
 pub use project::*;
-pub use shipped::shipped;
+pub use shipped::{shipped, side_columns};
 pub use tree::*;

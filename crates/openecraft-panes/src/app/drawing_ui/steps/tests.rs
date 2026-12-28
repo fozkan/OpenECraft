@@ -258,6 +258,24 @@ fn a_connection_definition_point_is_one_step_and_its_values_go_to_the_wires_with
 }
 
 #[test]
+fn the_shared_properties_of_a_connection_definition_point_go_to_its_wires() {
+    let mut session = session();
+    let (page, _, _, wire) = crossing(&session);
+    let Done::Id(id) = one_step(&mut session, "add_connection_definition", |s| run(s, Step::NewConnDef(page, wire))) else { panic!("an id") };
+    let start = project(&session);
+    let before = session.prj.pages[page].conn_defs.iter().find(|c| c.id == id).unwrap().clone();
+    let after = ConnDef { cross_section: "95".into(), ..before.clone() };
+    let objects = vec![(Object::ConnDef(Box::new(before)), Object::ConnDef(Box::new(after)))];
+    run(&mut session, Step::Several { page, routing: false, objects });
+    session.commit(true);
+    let pg = &session.prj.pages[page];
+    assert_eq!(pg.conn_defs.iter().find(|c| c.id == id).unwrap().cross_section, "95");
+    assert_eq!(pg.wires.iter().find(|w| w.id == wire).unwrap().cross_section, "95", "the wire under the point took it");
+    session.undo();
+    assert_eq!(project(&session), start);
+}
+
+#[test]
 fn rows_that_changed_since_the_frame_are_refused() {
     let mut session = session();
     let (page, id, tag) = cable_definition(&mut session);

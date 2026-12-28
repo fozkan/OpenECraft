@@ -261,8 +261,35 @@ fn macro_tree_is_cached_until_the_library_or_the_search_changes() {
     lib.macros[0].category = "Pumps".into();
     let renamed = cache.macros(&lib, &center);
     assert_eq!(renamed.children[0].title, "Pumps");
+    lib.macros[0].value_sets.push(openecraft_core::macros::ValueSet { name: "Small".into(), ..Default::default() });
+    assert_eq!(entries(&cache.macros(&lib, &center)).len(), 2);
+    lib.macros[0].value_sets[0].name = "Large".into();
+    assert!(entries(&cache.macros(&lib, &center)).contains(&Entry::Preset("Fan".into(), "Large".into())));
     center.query = "nothing".into();
     assert_eq!(cache.macros(&lib, &center).count, 0);
+}
+
+#[test]
+fn the_presets_of_a_macro_are_listed_below_it() {
+    use openecraft_core::macros::{Macro, MacroLibrary, ValueSet};
+    let m = |name: &str, category: &str, presets: &[&str]| {
+        let value_sets = presets.iter().map(|p| ValueSet { name: p.to_string(), ..Default::default() }).collect();
+        Macro { name: name.into(), category: category.into(), value_sets, ..Default::default() }
+    };
+    let lib = MacroLibrary { macros: vec![m("Socket", "Outlets", &["Triple", " ", "Double"]), m("Switch", "Outlets", &[]), m("Loose", "", &["Red"])] };
+    let find = |query: &str| {
+        let root = macro_tree(&lib, &InsertCenter { query: query.into(), ..Default::default() });
+        (root.count, entries(&root))
+    };
+    let (socket, switch) = (Entry::Macro("Socket".into()), Entry::Macro("Switch".into()));
+    let preset = |name: &str| Entry::Preset("Socket".into(), name.into());
+    let root = macro_tree(&lib, &InsertCenter::default());
+    assert_eq!((root.count, entries(&root.children[0])), (3, vec![socket.clone(), preset("Triple"), preset("Double"), switch]), "presets are not counted");
+    assert_eq!(root.items.iter().map(|(_, e)| e.clone()).collect::<Vec<_>>(), [Entry::Macro("Loose".into()), Entry::Preset("Loose".into(), "Red".into())]);
+    // Found by its preset the macro is there with that one, found by itself with all.
+    assert_eq!(find("double"), (1, vec![socket.clone(), preset("Double")]));
+    assert_eq!(find("socket triple"), (1, vec![socket.clone(), preset("Triple")]));
+    assert_eq!(find("socket"), (1, vec![socket, preset("Triple"), preset("Double")]));
 }
 
 #[test]
@@ -349,7 +376,7 @@ fn card_variants_form_one_loose_entry_or_one_catalog_device() {
 
 #[test]
 fn keys_round_trip() {
-    for e in [Entry::Symbol("coil".into()), Entry::Macro("Motor star-delta".into()), Entry::Part("3RT2016:1BB41".into())] {
+    for e in [Entry::Symbol("coil".into()), Entry::Macro("Motor star-delta".into()), Entry::Preset("Pump: 2".into(), "1.5 kW: DOL".into()), Entry::Part("3RT2016:1BB41".into())] {
         assert_eq!(Entry::from_key(&e.key()), Some(e));
     }
     assert_eq!(Entry::from_key("symbol:"), None);

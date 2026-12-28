@@ -152,6 +152,12 @@ la fenêtre indique que la liste n'est pas complète.
 Pour un projet dans un dossier de projet, `list_deletions` (ligne de commande, MCP) nomme, d'après
 l'historique du dossier, qui a supprimé les objets qu'une révision ou un point de contrôle possède
 encore, et quand.
+La fenêtre de comparaison affiche la même chose à côté de chaque objet supprimé, dès que les modifications sont enregistrées.
+Si une partie de l'historique est endommagée, la fenêtre indique que les noms sont incertains.
+
+Pour une comparaison avec un fichier de projet, la fenêtre propose *Vérifier le projet du fichier* : elle vérifie ce projet comme
+`verify_incoming`, avec le projet ouvert comme référence et sans modifier l'un ni l'autre.
+Si les deux projets n'ont aucun ID en commun, les messages de contrôle ne sont pas comparés : tous ceux du fichier sont listés.
 
 ## Revue : commentaires et annotations redline
 
@@ -166,7 +172,8 @@ Les **commentaires PDF** qu'un relecteur a faits dans un export PDF (Acrobat ou 
 autre visionneuse : notes, zones de texte, surlignages, formes, réponses) sont importés
 dans le calque de revue (*Révision › Importer des commentaires PDF…*, commande
 `import_pdf_comments`) ; les rectangles et les lignes deviennent aussi des annotations
-redline, les commentaires déjà importés sont ignorés.
+redline, les commentaires déjà importés sont ignorés. Un commentaire va sur la page où il a été fait, même
+si seules certaines pages ont été exportées, ou si des pages ont été déplacées depuis.
 
 Le nom des commentaires, réponses, annotations, approbations et nouvelles révisions, qui
 est aussi le nom comparé aux approbateurs, est un nom que le serveur de projets connaît

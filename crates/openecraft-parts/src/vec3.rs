@@ -394,6 +394,10 @@ pub fn fillet(points: &[V3], radius: f32, steps: usize) -> Vec<V3> {
 /// Corners turning less than this (radians) stay sharp ([`fillet`]).
 const SHARP: f32 = 0.2;
 
+/// Corners turning more than this (radians) lead back beside the way before them: there is no arc into that, and the
+/// way goes on to the corner. (A step shorter than the bend itself is rounded off as any other.)
+const BACK: f32 = 3.0;
+
 /// [`fillet`] with a radius for each corner (`radii[i]` for `points[i]`; missing or
 /// zero ones keep their corner).
 pub fn fillet_each(points: &[V3], radii: &[f32], steps: usize) -> Vec<V3> {
@@ -422,7 +426,8 @@ pub fn fillet_each(points: &[V3], radii: &[f32], steps: usize) -> Vec<V3> {
                 return 0.0;
             }
             let t = dot(dir(i - 1), dir(i)).clamp(-1.0, 1.0).acos();
-            if t < SHARP { 0.0 } else { t.min(3.0) }
+            let back = t > BACK && len(i - 1).min(len(i)) > 2.0 * radii[i];
+            if t < SHARP || back { 0.0 } else { t.min(BACK) }
         })
         .collect();
     // How far the arc of each corner reaches along the stretches on both sides of it:

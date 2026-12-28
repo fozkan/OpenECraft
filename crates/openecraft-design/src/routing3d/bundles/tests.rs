@@ -321,6 +321,21 @@ fn strands_through_each_other_are_pushed_apart() {
 }
 
 #[test]
+fn a_wire_pushed_aside_has_no_hook() {
+    // Two wires on each other and one across them in a flat duct, a device in it beside them:
+    // one stuck at the device while the next piece of it was pushed on, and turned back there.
+    let ways = [[[0.0, 21.0, 1.5], [200.0, 20.0, 1.5]], [[110.0, 0.0, 1.5], [120.0, 60.0, 1.5]], [[0.0, 20.0, 1.5], [200.0, 21.0, 1.5]]];
+    let strands = ways.each_ref().map(|points| Strand { points, diameter: 3.0, rest: [0.0; 3], below: f32::INFINITY, tails: [0.0; 2], held: false });
+    let device = ([50.0, 27.0, 0.0], [70.0, 47.0, 50.0]);
+    let duct = Channel { inside: ([-10.0, 0.0, 0.0], [210.0, 60.0, 5.4]), floor: [0.0, 0.0, 1.0], rim: 0.0, wall: 0.0, from_floor: true };
+    for way in separate(&strands, &[device], &[duct], &[]) {
+        let along: Vec<V3> = way.windows(2).map(|s| norm(sub(s[1], s[0]))).collect();
+        let sharp = along.windows(2).map(|d| dot(d[0], d[1])).fold(1.0, f32::min);
+        assert!(sharp > 0.5, "{sharp}: {way:?}");
+    }
+}
+
+#[test]
 fn wires_on_terminals_closer_than_they_are_thick_leave_them_straight() {
     // Three wires 10 mm thick on terminals 6 mm apart at the front (z 100): straight back
     // to z 20, along y to 400 and forward to terminals as close at the other end.
@@ -619,6 +634,11 @@ fn a_way_laid_out_moves_its_corner_behind_its_ferrule_only_into_free_space() {
     let duct = |y: f32| Channel { inside: ([-20.0, y, 0.0], [20.0, y + 60.0, 60.0]), floor: [0.0, 0.0, 1.0], rim: 18.0, wall: 2.0, from_floor: true };
     assert!(furthest(&[], &[duct(24.0)]) <= 20.0 + 1e-3);
     assert!(furthest(&[], &[duct(28.0)]) <= 20.0 + 1e-3);
+    // Behind a longer ferrule there is room for a narrower bend only: it moves on as far as that needs.
+    let longer = Way { straight: [18.0, 0.0], ..ways[0] };
+    let laid = lay_out(&[longer], 8.0, &[([-5.0, 26.0, 0.0], [5.0, 40.0, 60.0])], &[], &[], &|_, _| true).expect("not stopped");
+    let corner = laid[0].iter().filter(|q| q[0].abs() < 1.0).map(|q| q[1]).fold(0.0, f32::max);
+    assert!((corner - 24.0).abs() < 0.1, "{corner}: {laid:?}");
 }
 
 #[test]

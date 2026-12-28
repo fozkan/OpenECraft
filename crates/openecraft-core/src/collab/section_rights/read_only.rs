@@ -4,6 +4,7 @@
 use super::*;
 use crate::engine::PROJECT;
 use crate::macro_boxes;
+use crate::macro_class::instances;
 use crate::macros::MacroLibrary;
 
 mod cells;
@@ -414,8 +415,10 @@ pub fn kept_boxes(prj: &Project, lib: &MacroLibrary, name: Option<&str>, limits:
         ids.insert(b.id);
         told.get_or_insert((0, why)).0 += 1;
     }
-    let newer = |k: &crate::macros::Macro| name.is_none_or(|n| k.name == n) && lib.get(&k.name).is_some_and(|m| m != k);
-    if limits.iter().any(|l| l.macros().is_some()) && prj.component_classes.iter().any(|k| newer(k)) {
+    let newer = |k: &crate::macros::Macro| name.is_none_or(|n| k.name == n) && lib.get(&k.name).is_some_and(|m| crate::macros::as_kept(m) != *k);
+    // An update also brings the macros a configuration can contain and the project lacks.
+    let lacks = || prj.configuration.instances.iter().flat_map(|i| instances::missing(prj, i)).any(|n| lib.get(&n).is_some());
+    if limits.iter().any(|l| l.macros().is_some()) && (prj.component_classes.iter().any(|k| newer(k)) || lacks()) {
         ids.insert(PROJECT);
     }
     (ids, told)

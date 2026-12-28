@@ -121,6 +121,7 @@ fn the_panes_draw_a_view_of_the_project_with_its_groups() {
         (ReportRoot::PlcPoint, "channel.card"),
         (ReportRoot::StripTerminal, "strip.tag"),
         (ReportRoot::PlugContact, "plug.tag"),
+        (ReportRoot::PlugSide, "plug.pin"),
         (ReportRoot::Unplaced, "unplaced.title"),
         (ReportRoot::Issue, "issue.message"),
         (ReportRoot::Comment, "comment.author"),

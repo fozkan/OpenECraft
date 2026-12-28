@@ -103,7 +103,8 @@ Folder with project files	Projektfájlokat tartalmazó mappa
 Folder with project files (instead of a database; default: the current folder)	Projektfájlokat tartalmazó mappa (adatbázis helyett; alapértelmezés: az aktuális mappa)
 Further parameters of the export as name=value, separated by commas	Az export további paraméterei név=érték formában, vesszővel elválasztva
 GSDML or ESI file	GSDML- vagy ESI-fájl
-Generates a schematic page per planned device that has a page macro and is not in the schematic yet	Oldalmakróval rendelkező, a kapcsolási rajzon még nem szereplő tervezett készülékenként generál egy kapcsolásirajz-oldalt
+Generates a schematic page per planned device that has a macro and is not in the schematic yet	Makróval rendelkező, a kapcsolási rajzon még nem szereplő tervezett készülékenként generál egy kapcsolásirajz-oldalt
+Generates the pages of the configurator rules whose condition holds: a generated page whose rule still gives the same stays as it is, the others are replaced or removed	Létrehozza azon konfigurátorszabályok oldalait, amelyek feltétele teljesül: az a generált oldal, amelynek szabálya továbbra is ugyanazt adja, változatlan marad, a többi lecserélődik vagy törlődik
 Git revision of the other side (default: the upstream branch of the current one)	A másik oldal git-revíziója (alapértelmezés: az aktuális ág upstream ága)
 Give a device tag	Adjon meg egy készülékazonosítót
 Give either template or path	Adja meg vagy a template, vagy a path paramétert
@@ -126,7 +127,7 @@ Imports device descriptions from a GSDML (PROFINET) or ESI (EtherCAT) file into 
 Imports nothing: says what to know before the import (e.g. how many sheets do not fit their page) and which parameters the importer has	Semmit sem importál: megmondja, mit kell tudni az importálás előtt (pl. hány lap nem fér el az oldalán), és milyen paraméterei vannak az importálónak
 Imports pre-planning segments and planned devices from CSV or Excel (columns Segment, Tag, Kind, Description, Power (kW), Voltage, Part, Macro)	Előtervezési szegmenseket és tervezett készülékeket importál CSV-ből vagy Excelből (Segment, Tag, Kind, Description, Power (kW), Voltage, Part, Macro oszlopok)
 Imports the comments a reviewer made in a PDF export of the project (notes, text boxes, highlights, shapes, replies) into the review layer; comments imported before are skipped	A véleményezési rétegbe importálja azokat a megjegyzéseket, amelyeket egy véleményező a projekt PDF-exportjában készített (jegyzetek, szövegdobozok, kiemelések, alakzatok, válaszok); a korábban importált megjegyzéseket kihagyja
-Inserts a macro of a macro library file: a window macro on a page as a macro box, a page macro as a new page after it	Makrót szúr be egy makrókönyvtár-fájlból: ablakmakrót egy oldalra makródobozként, oldalmakrót új oldalként utána
+Inserts a macro of a macro library file: on a page as a macro box, or as a new page after it if it holds a whole page	Makrót szúr be egy makrókönyvtár-fájlból: egy oldalra makródobozként, vagy új oldalként utána, ha teljes oldalt tartalmaz
 Inserts an edited subproject: its pages replace the pages taken out	Beilleszt egy szerkesztett alprojektet: oldalai felváltják a kiemelt oldalakat
 Keep the file checked out after the check-in	A fájl a beadás után is kivett állapotban marad
 Keep the pictures in the drawing with a box in place of each instead of writing them as files beside it (default false)	A képek a rajzban maradnak, mindegyik helyén egy kerettel, ahelyett hogy fájlként mellé kerülnének (alapértelmezés: false)
@@ -151,8 +152,8 @@ Local file to put into the vault	A vaultba helyezendő helyi fájl
 Local groups of the user, separated by commas	A felhasználó helyi csoportjai, vesszővel elválasztva
 Macro library file (JSON, exported by the editor)	Makrókönyvtár-fájl (JSON, a szerkesztő exportálta)
 Macro library file (JSON; created if missing)	Makrókönyvtár-fájl (JSON; létrejön, ha hiányzik)
-Macro {} is a page macro	A(z) {} makró oldalmakró
-Macro {} is a window macro	A(z) {} makró ablakmakró
+Macro {} holds a whole page	A(z) {} makró teljes oldalt tartalmaz
+Macro {} holds items of a page	A(z) {} makró egy oldal elemeit tartalmazza
 Manufacturer (wildcards); default * (everything)	Gyártó (helyettesítő karakterek); alapértelmezés: * (minden)
 Manufacturer whose parts a manufacturer user maintains	Gyártó, amelynek alkatrészeit egy gyártói felhasználó kezeli
 Maximum number of hits (default 50)	Találatok maximális száma (alapértelmezés: 50)
@@ -252,7 +253,6 @@ Replace the file at path if it exists	A path helyén lévő fájl cseréje, ha l
 Replace the project parts by their newer server versions	A projektalkatrészek lecserélése újabb szerververzióikra
 Replacement text	Csereszöveg
 Replaces the content of the macro boxes whose macro changed in a macro library file	Lecseréli azoknak a makródobozoknak a tartalmát, amelyek makrója megváltozott egy makrókönyvtár-fájlban
-Replaces the pages generated before by the page macros of the rules whose condition holds	A korábban generált oldalakat azon szabályok oldalmakróira cseréli, amelyek feltétele teljesül
 Return all part data instead of a summary	Az összes alkatrészadat visszaadása összefoglaló helyett
 Revision of the change; returns the part as it was	A módosítás revíziója; az alkatrészt az akkori állapotában adja vissza
 Rights separated by commas: read, edit_parts, delete_parts, edit_catalogs, administer	Jogosultságok vesszővel elválasztva: read, edit_parts, delete_parts, edit_catalogs, administer
@@ -260,7 +260,7 @@ Role name	Szerepkör neve
 Role of requests without sign-in; none: sign-in needed for reading	A bejelentkezés nélküli kérések szerepköre; none: az olvasáshoz bejelentkezés szükséges
 Role: reader, manufacturer, editor, admin or a defined role	Szerepkör: reader, manufacturer, editor, admin vagy egy definiált szerepkör
 Saves a workspace in a workspace file (created if missing): a new one, or one of the file overwritten, in the arrangement of a built-in workspace as its template	Munkaterületet ment egy munkaterület-fájlba (ha hiányzik, létrehozza): újat vagy a fájlban lévőt felülírva, egy beépített munkaterület elrendezésével mint sablonnal
-Saves items of a page (window macro) or the whole page (page macro) with the project data they use as a macro or a variant of one in a macro library file	Egy oldal elemeit (ablakmakró) vagy a teljes oldalt (oldalmakró) az általuk használt projektadatokkal együtt makróként vagy egy makró változataként menti egy makrókönyvtár-fájlba
+Saves items of a page or the whole page with the project data they use as a macro or a variant of one in a macro library file	Egy oldal elemeit vagy a teljes oldalt az általuk használt projektadatokkal együtt makróként vagy egy makró változataként menti egy makrókönyvtár-fájlba
 Saves the project as a template in the templates folder, with its parameters, formulas and page conditions; a template of the user with the name of a bundled one takes its place	Sablonként menti a projektet a sablonmappába a paramétereivel, képleteivel és oldalfeltételeivel; a felhasználó egy mellékelt sablon nevét viselő sablonja annak helyébe lép
 Saves the project to its file or to a new path	A projektet a saját fájljába vagy új elérési útra menti
 Scale drawings down that do not fit on the page (default: true)	Az oldalra el nem férő rajzok kicsinyítése (alapértelmezés: true)
@@ -357,6 +357,7 @@ openecraft-cli version\n\nShows the version of the command line (also --version 
 undo and redo work in an MCP session only: the command line opens the project anew for every command	Az undo és a redo csak MCP-munkamenetben működik: a parancssor minden parancshoz újra megnyitja a projektet
 user or group	user vagy group
 user, workstation or company	user, workstation vagy company
+{} exists already: give an output to write over it or to choose another file	{} már létezik: adja meg az output értékét a felülíráshoz vagy másik fájl választásához
 {} is a shared project: the command line does not send changes to the project server, nothing was changed. Change it in the editor	{} megosztott projekt: a parancssor nem küld módosításokat a projektkiszolgálónak, semmi sem változott. Módosítsa a szerkesztőben
 {} is an archive and stays unchanged: save the project as a project file (save_project --path <file>.oec) or convert the archive (convert_project)	A(z) {} archívum, és nem változik: mentse a projektet projektfájlként (save_project --path <file>.oec), vagy alakítsa át az archívumot (convert_project)
 {} is an archive: pass a path to save the project as a project file	A(z) {} archívum: adjon meg egy elérési utat a projekt projektfájlként való mentéséhez

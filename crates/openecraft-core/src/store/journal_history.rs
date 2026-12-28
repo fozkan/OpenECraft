@@ -221,13 +221,17 @@ fn is_library_line(text: &[u8]) -> bool {
     serde_json::from_slice::<serde_json::Value>(text).is_ok_and(|v| v.get("library").is_some() || v.get("copied").is_some())
 }
 
+fn is_segment(entry: &crate::fsys::Entry) -> bool {
+    !entry.stat.is_dir && Path::new(&entry.name).extension().is_some_and(|x| x == journal::SEGMENT_EXT)
+}
+
 /// The segment files of a folder by name, sorted, each with its bytes or the error of reading it.
 fn segment_files(fs: &dyn FileSystem, folder: &Path) -> Vec<(String, io::Result<Vec<u8>>)> {
     let mut files: Vec<(String, io::Result<Vec<u8>>)> = fs
         .list(folder)
         .unwrap_or_default()
         .into_iter()
-        .filter(|e| !e.stat.is_dir && Path::new(&e.name).extension().is_some_and(|x| x == journal::SEGMENT_EXT))
+        .filter(is_segment)
         .map(|e| (e.name, fs.read(&e.path)))
         .collect();
     files.sort_by(|a, b| a.0.cmp(&b.0));
@@ -238,6 +242,37 @@ fn segment_files(fs: &dyn FileSystem, folder: &Path) -> Vec<(String, io::Result<
 /// A segment that cannot be read is left out ([`check`] names it as missing where one follows it).
 pub fn read(fs: &dyn FileSystem, project_dir: &Path) -> Vec<Segment> {
     files(fs, project_dir).map(|(client, name, bytes)| parse(&client, &name, &bytes)).collect()
+}
+
+/// [`read`] for a job, which ends early once `cancelled` says so; and whether all of the history could be read: false
+/// when a file cannot be, or [`check`] finds something wrong with one.
+pub(crate) fn read_checked(fs: &dyn FileSystem, project_dir: &Path, cancelled: &dyn Fn() -> bool) -> (Vec<Segment>, bool) {
+    let root = project_dir.join(DIR);
+    let (mut segments, mut whole) = (Vec::new(), true);
+    let mut entries = |folder: &Path| {
+        fs.list(folder).unwrap_or_else(|e| {
+            whole &= e.kind() == io::ErrorKind::NotFound;
+            Vec::new()
+        })
+    };
+    let clients: Vec<(String, Vec<(String, PathBuf)>)> = entries(&root)
+        .into_iter()
+        .filter(|e| e.stat.is_dir)
+        .map(|client| (client.name, entries(&client.path).into_iter().filter(is_segment).map(|e| (e.name, e.path)).collect()))
+        .collect();
+    for (client, paths) in clients {
+        let mut files = BTreeMap::new();
+        for (name, path) in paths {
+            if cancelled() {
+                return (segments, whole);
+            }
+            files.insert(name, fs.read(&path));
+        }
+        let (broken, read) = check_client(&client, &files);
+        whole &= broken.is_empty() && files.values().all(Result::is_ok);
+        segments.extend(read);
+    }
+    (segments, whole)
 }
 
 /// The files of [`read`]: client, name and content.
@@ -323,34 +358,41 @@ pub fn check(fs: &dyn FileSystem, project_dir: &Path) -> Vec<Broken> {
     clients.sort();
     for client in clients {
         let folder = project_dir.join(DIR).join(&client);
-        let files: BTreeMap<String, io::Result<Vec<u8>>> = segment_files(fs, &folder).into_iter().collect();
-        let replaced: Vec<Follow> = files.values().filter_map(|b| header_of(b.as_ref().ok()?)).flat_map(|h| h.replaced).collect();
-        for (name, bytes) in &files {
-            let id = format!("{client}/{name}");
-            let Ok(bytes) = bytes else { continue };
-            let segment = parse(&client, name, bytes);
-            match segment.error {
-                Some((1, _)) => broken.push(Broken::Header { segment: id.clone() }),
-                Some((line, message)) => broken.push(Broken::Line { segment: id.clone(), line, message }),
-                None => {}
-            }
-            for follow in &segment.follows {
-                let followed = format!("{client}/{}", follow.segment);
-                let held = files.get(&follow.segment).and_then(|b| b.as_ref().ok());
-                match held {
-                    None if dropped(&replaced, follow) => {}
-                    None => broken.push(Broken::Missing { segment: followed, by: id.clone() }),
-                    Some(other) => {
-                        let prefix = usize::try_from(follow.bytes).ok().and_then(|n| other.get(..n));
-                        if prefix.is_none_or(|p| blake3::hash(p).to_hex().as_str() != follow.blake3) {
-                            broken.push(Broken::Changed { segment: followed, by: id.clone() });
-                        }
+        broken.extend(check_client(&client, &segment_files(fs, &folder).into_iter().collect()).0);
+    }
+    broken
+}
+
+/// What is wrong with the segment `files` of one client, and the segments of those that could be read.
+fn check_client(client: &str, files: &BTreeMap<String, io::Result<Vec<u8>>>) -> (Vec<Broken>, Vec<Segment>) {
+    let (mut broken, mut segments) = (Vec::new(), Vec::new());
+    let replaced: Vec<Follow> = files.values().filter_map(|b| header_of(b.as_ref().ok()?)).flat_map(|h| h.replaced).collect();
+    for (name, bytes) in files {
+        let id = format!("{client}/{name}");
+        let Ok(bytes) = bytes else { continue };
+        let segment = parse(client, name, bytes);
+        match &segment.error {
+            Some((1, _)) => broken.push(Broken::Header { segment: id.clone() }),
+            Some((line, message)) => broken.push(Broken::Line { segment: id.clone(), line: *line, message: message.clone() }),
+            None => {}
+        }
+        for follow in &segment.follows {
+            let followed = format!("{client}/{}", follow.segment);
+            let held = files.get(&follow.segment).and_then(|b| b.as_ref().ok());
+            match held {
+                None if dropped(&replaced, follow) => {}
+                None => broken.push(Broken::Missing { segment: followed, by: id.clone() }),
+                Some(other) => {
+                    let prefix = usize::try_from(follow.bytes).ok().and_then(|n| other.get(..n));
+                    if prefix.is_none_or(|p| blake3::hash(p).to_hex().as_str() != follow.blake3) {
+                        broken.push(Broken::Changed { segment: followed, by: id.clone() });
                     }
                 }
             }
         }
+        segments.push(segment);
     }
-    broken
+    (broken, segments)
 }
 
 /// Drops the segments of the days before `before` (`YYYY-MM-DD`) from the history of `project_dir`

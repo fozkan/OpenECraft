@@ -1548,6 +1548,49 @@ fn texts_that_are_not_translated_survive_the_folder_and_two_branches_that_add_so
     assert_eq!(merged.languages.keep.keys().collect::<Vec<_>>(), ["OEC-%0", "Phoenix"]);
 }
 
+/// A project with the configuration `name` of a station, made as `client`.
+fn with_configuration(prj: &Project, client: u16, name: &str) -> Project {
+    let lib = serde_json::from_str(r#"{"macros": [{"name": "Station", "parameters": [{"name": "pumps", "kind": "number", "default": "2"}], "components": [{"key": "pump", "macro": "Pump", "count": "pumps"}]},
+        {"name": "Pump", "kind": "Page", "clip": {"texts": [{"id": 1, "text": "P", "size": 2.5}]}}]}"#).unwrap();
+    let mut prj = prj.clone();
+    prj.client = client;
+    crate::macro_class::instances::create(&mut prj, &lib, name, "Station").unwrap();
+    prj
+}
+
+#[test]
+fn configurations_added_on_both_sides_are_both_there_and_resolve() {
+    // Also where the base has a configuration already, and options.
+    let mut later = with_configuration(&demo_project(), 0, "First");
+    later.sync_library_ids(&Project::default());
+    let mut without = later.clone();
+    without.configuration = Default::default();
+    later.configuration.options.push(crate::config::ConfigOption { name: "LINE".into(), ..Default::default() });
+    for base in [without, later] {
+        let (ours, theirs) = (with_configuration(&base, 5, "Ours"), with_configuration(&base, 6, "Theirs"));
+        let files = |prj: &Project| {
+            let mut files = split(prj).unwrap();
+            crate::storage::library::extract(&mut files).unwrap();
+            files
+        };
+        assert_eq!(files(&base).contains_key("data/configuration.json"), !base.configuration.is_empty());
+        let (mut out, conflicts) = merge_files(&files(&base), &files(&ours), &files(&theirs));
+        // The counters of the two clients aside.
+        let conflicts: Vec<_> = conflicts.iter().filter(|c| !c.ends_with(": client") && !c.contains("next_id")).collect();
+        assert!(conflicts.is_empty(), "{conflicts:?}");
+        let library = out.iter().filter(|(p, _)| crate::storage::library::is_file(p)).map(|(p, c)| (p.clone(), c.clone())).collect();
+        out.retain(|p, _| !crate::storage::library::is_file(p));
+        crate::storage::library::restore(&mut out, &library).unwrap();
+        let merged = join(&out).unwrap().0;
+        let names: Vec<&str> = merged.configuration.instances.iter().map(|i| i.name.as_str()).collect();
+        assert_eq!((names.len(), names.contains(&"Ours"), names.contains(&"Theirs")), (base.configuration.instances.len() + 2, true, true));
+        assert_eq!((merged.component_classes.len(), merged.configuration.options.len()), (2, base.configuration.options.len()));
+        for i in &merged.configuration.instances {
+            assert_eq!(crate::macro_class::instances::tree(&merged, i).unwrap().len(), 3);
+        }
+    }
+}
+
 #[test]
 fn crossings_two_branches_change_on_one_door_merge_by_their_id() {
     use crate::routing3d::DoorCrossing;

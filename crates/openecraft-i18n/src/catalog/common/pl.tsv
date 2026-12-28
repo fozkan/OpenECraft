@@ -141,7 +141,6 @@ Connector	Złącze
 Contact image	Obraz styków
 Contact voltage UB (V)	Napięcie dotykowe UB (V)
 Contactor	Stycznik
-Contacts	Styki
 Contacts bounce when they close	Styki drgają przy zamykaniu
 Content	Zawartość
 Control	Sterowanie
@@ -156,6 +155,7 @@ Corner	Narożnik
 Cost of running closer than the segregation distance	Koszt prowadzenia bliżej niż odległość separacji
 Count	Liczba
 Count once for the whole device or terminal strip	Licz raz dla całego aparatu lub listwy zaciskowej
+Counterpart	Odpowiednik
 Cover sheet	Strona tytułowa
 Created by	Utworzone przez
 Cross reference text	Tekst odsyłacza
@@ -187,7 +187,7 @@ Deny	Odmów
 Depth	Głębokość
 Descending	Malejąco
 Description	Opis
-Description (page macros: default the page description)	Opis (makra stron: domyślnie opis strony)
+Description (for a whole page: default the page description)	Opis (dla całej strony: domyślnie opis strony)
 Designation	Oznaczenie
 Device	Urządzenie
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Urządzenie (generator PV), do którego należą moduły; jego części liczą je wtedy w zestawieniu materiałów
@@ -352,7 +352,7 @@ Invalid item number: {}	Nieprawidłowy numer elementu: {}
 Invalid segment name: {}	Nieprawidłowa nazwa segmentu: {}
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	Nie jest powiązany z właścicielami tych nazw ani przez nich zatwierdzony lub sponsorowany.
 Italic	Kursywa
-Item ids (default: the whole page as a page macro)	Identyfikatory elementów (domyślnie: cała strona jako makro strony)
+Item ids (default: the whole page)	Identyfikatory elementów (domyślnie: cała strona)
 Items	Elementy
 Its MPP tracker (input), from 1	Jego tracker MPP (wejście), od 1
 Job	Zlecenie
@@ -606,6 +606,7 @@ Page templates	Szablony stron
 Page to put it under	Strona, pod którą go umieścić
 Page type	Typ strony
 Page {}	Strona {}
+Page {} is generated and cannot be edited	Strona {} jest generowana i nie można jej edytować
 Page {} of {}	Strona {} z {}
 Page {}: {}	Strona {}: {}
 Pages	Strony
@@ -634,8 +635,8 @@ Picture	Obraz
 Pieces	Sztuki
 Pin	Pin
 Pin layout: {}	Układ pinów: {}
-Pin side	Strona pinu
 Place	Miejsce
+Placed	Umieszczone
 Placement	Umieszczenie
 Placement scheme	Schemat rozmieszczenia
 Plate on stand-offs	Płyta na kołkach dystansowych
@@ -838,7 +839,6 @@ Site plan	Plan sytuacyjny
 Size	Rozmiar
 Slot	Szczelina
 Smallest illuminance	Najmniejsze natężenie oświetlenia
-Socket side	Strona gniazda
 Solenoid not linked	Cewka niepowiązana
 Sort by	Sortuj według
 Source	Źródło
@@ -1023,18 +1023,20 @@ Wires	Przewody
 Wiring	Okablowanie
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Wykonuje się tam pracę niebezpieczną w ciemności: obszar zachowuje podczas pracy awaryjnej jedną dziesiątą swojego natężenia oświetlenia, co najmniej 15 lx
 Working plane	Płaszczyzna robocza
-X position in mm (window macros)	Położenie X w mm (makra okien)
-Y position in mm, downwards (window macros)	Położenie Y w mm, w dół (makra okien)
+X position in mm (not for a whole page)	Położenie X w mm (nie dla całej strony)
+Y position in mm, downwards (not for a whole page)	Położenie Y w mm, w dół (nie dla całej strony)
 Yes	Tak
 Yes / no	Tak / nie
 Zs max (Ω)	Zs maks. (Ω)
 access denied	odmowa dostępu
 approved	zatwierdzona
 bonded	przyłączone
+female	żeński
 file or folder not found	nie znaleziono pliku ani folderu
 git {} failed: {}	git {} nie powiódł się: {}
 landscape	poziomo
 left	w lewo
+male	męski
 missing	brak
 mm	mm
 none	brak

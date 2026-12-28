@@ -1,0 +1,1 @@
+- **Large projects with many T-junctions open faster:** the search for what the arms of a T-junction lead to is done once for a net instead of again at every junction on every way; the connections found are the same.

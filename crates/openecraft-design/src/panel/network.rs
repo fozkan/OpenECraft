@@ -63,6 +63,11 @@ pub fn class_of_cable(prj: &Project, c: &Cable, conns: &[&Connection]) -> Class 
     conns.iter().map(|x| class_of_net(prj, &x.net)).min().unwrap_or(Class::Control)
 }
 
+/// The potential all cores of a cable carry; empty for several.
+pub fn potential_of_cable<'a>(cores: &[&'a Connection]) -> &'a str {
+    cores.first().map(|x| x.potential.as_str()).filter(|p| cores.iter().all(|x| x.potential == *p)).unwrap_or_default()
+}
+
 /// A duct or path run along on the way: its nodes, each with the edge to it from the one before,
 /// and where it was entered for each node it is left at.
 struct Along {
@@ -688,7 +693,7 @@ impl<'a> Network<'a> {
         if !path.iter().any(|s| matches!(s.1, Way::Path(..))) {
             space.clear();
         }
-        Route { points, plate_length, via_ducts: true, runs, space, looped: false }
+        Route { points, plate_length, via_ducts: true, runs, space, looped: false, lift: 0.0 }
     }
 }
 
@@ -712,6 +717,11 @@ impl<'a> Networks<'a> {
     /// The network on the door of an enclosure.
     pub fn door(&self, enclosure: usize) -> &Network<'a> {
         self.doors[enclosure].get_or_init(|| Network::of_face(&self.layout.enclosures[enclosure], Face::Door))
+    }
+
+    /// The way of what is `carried` between two points on the door of the enclosure: over the network there.
+    pub fn along_door(&self, enclosure: usize, from: P, to: P, carried: Option<Carried>) -> Route {
+        self.door(enclosure).route(WireEnd::at(from), WireEnd::at(to), carried, &|_, _, _| 1.0)
     }
 }
 

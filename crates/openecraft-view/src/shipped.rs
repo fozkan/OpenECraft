@@ -1,7 +1,7 @@
 //! The views OpenECraft ships: the devices by structure and by type, the pages by section and by
 //! the page tree, the connections (numbering units), the cables, the messages of the check by
 //! category, the comments of the review, the channels of the PLC cards, the terminals of the strips,
-//! the pins of the plugs and what is not placed yet.
+//! the pins of the plugs, by plug and with a row for each side, and what is not placed yet.
 
 use openecraft_core::forms::{LevelKey, ReportColumn, ReportRoot, ViewDef, ViewInput, ViewLevel};
 use openecraft_core::structure::FURTHER_DESIGNATIONS;
@@ -64,6 +64,15 @@ pub fn shipped() -> Vec<ViewDef> {
         places("terminal_strips", tr_const!("Terminal strips"), ReportRoot::StripTerminal, "strip.tag"),
         places("plugs", tr_const!("Plugs"), ReportRoot::PlugContact, "plug.tag"),
         ViewDef {
+            name: "plug_sides".into(),
+            title: tr_const!("Plug sides").into(),
+            root: ReportRoot::PlugSide,
+            // The counterpart and whether a side is placed are offered, not shown at first.
+            columns: side_columns().into_iter().take(10).collect(),
+            inputs: vec![ViewInput { name: "text".into(), label: tr_const!("Filter pins…").into(), of: crate::SIDE_NAMES.iter().filter(|n| !["plug.side", "plug.placed"].contains(n)).map(|n| n.to_string()).collect() }],
+            ..Default::default()
+        },
+        ViewDef {
             name: "unplaced".into(),
             title: tr_const!("Unplaced").into(),
             root: ReportRoot::Unplaced,
@@ -71,6 +80,28 @@ pub fn shipped() -> Vec<ViewDef> {
             ..Default::default()
         },
     ]
+}
+
+/// The columns a view of the sides of plug pins can show without a format of its own, in their order.
+pub fn side_columns() -> Vec<ReportColumn> {
+    [
+        (tr_const!("Plug"), 0.8),
+        (tr_const!("Pin"), 0.6),
+        (tr_const!("Side"), 0.7),
+        (tr_const!("Housing part"), 1.4),
+        (tr_const!("Contacts"), 1.6),
+        (tr_const!("Connected to"), 1.4),
+        (tr_const!("Potential"), 0.9),
+        (tr_const!("Cable core"), 0.9),
+        (tr_const!("Function text"), 1.4),
+        (tr_const!("Location"), 1.4),
+        (tr_const!("Counterpart"), 1.0),
+        (tr_const!("Placed"), 0.7),
+    ]
+    .into_iter()
+    .zip(crate::SIDE_NAMES)
+    .map(|((header, width), format)| ReportColumn { width, ..column(header, format) })
+    .collect()
 }
 
 /// A column of a shipped view.

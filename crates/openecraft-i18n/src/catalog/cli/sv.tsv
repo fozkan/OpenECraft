@@ -102,7 +102,8 @@ Folder with project files	Mapp med projektfiler
 Folder with project files (instead of a database; default: the current folder)	Mapp med projektfiler (i stället för en databas; standard: aktuell mapp)
 Further parameters of the export as name=value, separated by commas	Ytterligare parametrar för exporten som namn=värde, kommaavgränsade
 GSDML or ESI file	GSDML- eller ESI-fil
-Generates a schematic page per planned device that has a page macro and is not in the schematic yet	Genererar en schemasida för varje planerad apparat som har ett sidmakro och ännu inte finns i kretsschemat
+Generates a schematic page per planned device that has a macro and is not in the schematic yet	Genererar en schemasida för varje planerad apparat som har ett makro och ännu inte finns i kretsschemat
+Generates the pages of the configurator rules whose condition holds: a generated page whose rule still gives the same stays as it is, the others are replaced or removed	Genererar sidorna för de konfiguratorregler vars villkor är uppfyllt: en genererad sida vars regel fortfarande ger samma resultat förblir som den är, de andra ersätts eller tas bort
 Git revision of the other side (default: the upstream branch of the current one)	Git-revision för den andra sidan (standard: uppströmsgrenen för den aktuella)
 Give a device tag	Ange en apparatbeteckning
 Give either template or path	Ange antingen template eller path
@@ -125,7 +126,7 @@ Imports device descriptions from a GSDML (PROFINET) or ESI (EtherCAT) file into 
 Imports nothing: says what to know before the import (e.g. how many sheets do not fit their page) and which parameters the importer has	Importerar ingenting: säger vad man bör veta före importen (t.ex. hur många blad som inte får plats på sin sida) och vilka parametrar importören har
 Imports pre-planning segments and planned devices from CSV or Excel (columns Segment, Tag, Kind, Description, Power (kW), Voltage, Part, Macro)	Importerar förplaneringssegment och planerade apparater från CSV eller Excel (kolumnerna Segment, Tag, Kind, Description, Power (kW), Voltage, Part, Macro)
 Imports the comments a reviewer made in a PDF export of the project (notes, text boxes, highlights, shapes, replies) into the review layer; comments imported before are skipped	Importerar de kommentarer som en granskare gjort i en PDF-export av projektet (anteckningar, textrutor, markeringar, former, svar) till granskningslagret; kommentarer som importerats tidigare hoppas över
-Inserts a macro of a macro library file: a window macro on a page as a macro box, a page macro as a new page after it	Infogar ett makro från en makrobiblioteksfil: ett fönstermakro på en sida som makroruta, ett sidmakro som en ny sida efter den
+Inserts a macro of a macro library file: on a page as a macro box, or as a new page after it if it holds a whole page	Infogar ett makro från en makrobiblioteksfil: på en sida som makroruta, eller som en ny sida efter den om det innehåller en hel sida
 Inserts an edited subproject: its pages replace the pages taken out	Infogar ett redigerat delprojekt: dess sidor ersätter de utlyfta sidorna
 Keep the file checked out after the check-in	Behåll filen utcheckad efter incheckningen
 Keep the pictures in the drawing with a box in place of each instead of writing them as files beside it (default false)	Behåll bilderna i ritningen, med en ruta i stället för varje, i stället för att skriva dem som filer bredvid (standard false)
@@ -150,8 +151,8 @@ Local file to put into the vault	Lokal fil som ska läggas i valvet
 Local groups of the user, separated by commas	Användarens lokala grupper, åtskilda med kommatecken
 Macro library file (JSON, exported by the editor)	Makrobiblioteksfil (JSON, exporterad av redigeraren)
 Macro library file (JSON; created if missing)	Makrobiblioteksfil (JSON; skapas om den saknas)
-Macro {} is a page macro	Makro {} är ett sidmakro
-Macro {} is a window macro	Makro {} är ett fönstermakro
+Macro {} holds a whole page	Makro {} innehåller en hel sida
+Macro {} holds items of a page	Makro {} innehåller objekt på en sida
 Manufacturer (wildcards); default * (everything)	Tillverkare (jokertecken); standard * (allt)
 Manufacturer whose parts a manufacturer user maintains	Tillverkare vars artiklar en tillverkaranvändare underhåller
 Maximum number of hits (default 50)	Maximalt antal träffar (standard 50)
@@ -251,7 +252,6 @@ Replace the file at path if it exists	Ersätt filen på path om den finns
 Replace the project parts by their newer server versions	Ersätt projektartiklarna med deras nyare serverversioner
 Replacement text	Ersättningstext
 Replaces the content of the macro boxes whose macro changed in a macro library file	Ersätter innehållet i de makrorutor vars makro har ändrats i en makrobiblioteksfil
-Replaces the pages generated before by the page macros of the rules whose condition holds	Ersätter de tidigare genererade sidorna med sidmakrona från de regler vars villkor är uppfyllt
 Return all part data instead of a summary	Returnera alla artikeldata i stället för en sammanfattning
 Revision of the change; returns the part as it was	Ändringens revision; returnerar artikeln som den var då
 Rights separated by commas: read, edit_parts, delete_parts, edit_catalogs, administer	Behörigheter åtskilda med kommatecken: read, edit_parts, delete_parts, edit_catalogs, administer
@@ -259,7 +259,7 @@ Role name	Rollnamn
 Role of requests without sign-in; none: sign-in needed for reading	Roll för begäranden utan inloggning; none: inloggning krävs för läsning
 Role: reader, manufacturer, editor, admin or a defined role	Roll: reader, manufacturer, editor, admin eller en definierad roll
 Saves a workspace in a workspace file (created if missing): a new one, or one of the file overwritten, in the arrangement of a built-in workspace as its template	Sparar en arbetsyta i en fil med arbetsytor (skapas om den saknas): en ny, eller en i filen som skrivs över, i en inbyggd arbetsytas uppställning som mall
-Saves items of a page (window macro) or the whole page (page macro) with the project data they use as a macro or a variant of one in a macro library file	Sparar objekt på en sida (fönstermakro) eller hela sidan (sidmakro) med de projektdata de använder som ett makro eller en variant av ett makro i en makrobiblioteksfil
+Saves items of a page or the whole page with the project data they use as a macro or a variant of one in a macro library file	Sparar objekt på en sida eller hela sidan med de projektdata de använder som ett makro eller en variant av ett makro i en makrobiblioteksfil
 Saves the project as a template in the templates folder, with its parameters, formulas and page conditions; a template of the user with the name of a bundled one takes its place	Sparar projektet som en mall i mallmappen, med dess parametrar, formler och sidvillkor; en av användarens mallar med samma namn som en medföljande mall ersätter denna
 Saves the project to its file or to a new path	Sparar projektet i dess fil eller till en ny sökväg
 Scale drawings down that do not fit on the page (default: true)	Skala ned ritningar som inte får plats på sidan (standard: true)
@@ -356,6 +356,7 @@ openecraft-cli version\n\nShows the version of the command line (also --version 
 undo and redo work in an MCP session only: the command line opens the project anew for every command	undo och redo fungerar bara i en MCP-session: kommandoraden öppnar projektet på nytt för varje kommando
 user or group	user eller group
 user, workstation or company	user, workstation eller company
+{} exists already: give an output to write over it or to choose another file	{} finns redan: ange output för att skriva över den eller välja en annan fil
 {} is a shared project: the command line does not send changes to the project server, nothing was changed. Change it in the editor	{} är ett delat projekt: kommandoraden skickar inga ändringar till projektservern, inget ändrades. Ändra det i redigeraren
 {} is an archive and stays unchanged: save the project as a project file (save_project --path <file>.oec) or convert the archive (convert_project)	{} är ett arkiv och lämnas oförändrat: spara projektet som projektfil (save_project --path <file>.oec) eller konvertera arkivet (convert_project)
 {} is an archive: pass a path to save the project as a project file	{} är ett arkiv: ange en sökväg för att spara projektet som projektfil

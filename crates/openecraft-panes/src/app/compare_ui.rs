@@ -3,22 +3,30 @@
 //! objects paired by id, so a renamed device is changed); selected rows are taken over.
 //! Projects without a common history are compared by a comparison scheme (`compare::matching`): their ids say nothing
 //! about each other, so nothing can be taken over then.
+//! In a project folder an object only the other state has is shown with who deleted it and when
+//! (`object_history::deletions`), once the changes are saved.
+//! The project of a file is checked as an incoming one on request ([`incoming`]).
 //! The comparison runs as a job beside the window, one kind of object after the other,
 //! and can be stopped. Checkpoints are created and deleted here.
 
 use openecraft_ui::icons::{self, Icon};
 use super::edit_copy;
+use super::library_items_ui::time_text;
+use super::library_sync_ui::folder_of;
 use crate::session::Session;
 use openecraft_core::compare::changes::{self as records, Kind, ObjectChange};
 use openecraft_core::compare::matching::{self, Ambiguous};
 use openecraft_core::compare::{self, Difference, Item};
 use openecraft_core::model::Project;
+use openecraft_core::object_history::{deletions, Deletion, Deletions};
 use openecraft_core::revision::ChangeKind;
 use egui::{Color32, RichText};
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_jobs::{Ctx, Handle, Outcome, Progress, Runner};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
+
+pub mod incoming;
 
 /// The comparison running beside the window, with the change records as partial results; an error is why its scheme cannot
 /// be used.
@@ -35,11 +43,24 @@ struct Found {
     paired: Vec<(&'static str, usize)>,
 }
 
+/// Who deleted the objects only the source has, read from the history of the project folder after the comparison.
+#[derive(Default)]
+struct Deleted {
+    /// It was looked up for what the comparison found.
+    asked: bool,
+    job: Option<Handle<Deletions>>,
+    told: Deletions,
+    error: Option<String>,
+}
+
+/// The state of the pane, of one open project ([`CompareUi::project_replaced`]).
 #[derive(Default)]
 pub struct CompareUi {
     pub open: bool,
     /// Name and project compared with.
     pub source: Option<(String, Arc<Project>)>,
+    /// The source is a state of the open project, whatever its project id (Save as gives a new one).
+    own: bool,
     /// The name of the comparison scheme that pairs the objects; none: by their ids ([`CompareUi::set_scheme`]).
     scheme: Option<String>,
     /// By a scheme: the objects not paired for a key several of them have, and how many of each kind were paired.
@@ -58,6 +79,9 @@ pub struct CompareUi {
     job: Option<(u64, Running)>,
     /// The revision whose comparison was stopped or failed, with the error: not started again by itself.
     stopped: Option<(u64, String)>,
+    deleted: Deleted,
+    /// The check of the project of a file.
+    pub incoming: incoming::Incoming,
     /// The rows with the differences their ticks take over, built once per state of `changes` and `diffs`.
     layout: Option<Vec<(At, Vec<Item>)>>,
     /// The differences ticked, by the element: a tick follows its difference when the differences are found again.
@@ -86,12 +110,26 @@ impl CompareUi {
     pub fn set_state(&mut self, name: String, prj: Project) {
         self.scheme = None;
         self.set_source(name, prj);
+        self.own = true;
     }
 
     pub fn set_source(&mut self, name: String, prj: Project) {
         self.source = Some((name, Arc::new(prj)));
+        self.own = false;
+        self.incoming = Default::default();
         self.show = None;
         self.forget();
+    }
+
+    /// Another project was opened in place of the one shown: what it was compared with goes, unless it is the `same` one
+    /// read again.
+    pub fn project_replaced(&mut self, same: bool) {
+        self.forget();
+        // A check took the project before as its reference.
+        self.incoming = Default::default();
+        if !same {
+            (self.source, self.own, self.scheme, self.show) = (None, false, None, None);
+        }
     }
 
     /// The comparison scheme the objects are paired by; none: by their ids.
@@ -117,9 +155,54 @@ impl CompareUi {
         self.paired.clear();
         self.layout = None;
         self.stopped = None;
+        self.forget_deleted();
         if let Some((_, job)) = self.job.take() {
             job.cancel();
         }
+    }
+
+    fn forget_deleted(&mut self) {
+        if let Some(job) = std::mem::take(&mut self.deleted).job {
+            job.cancel();
+        }
+    }
+
+    /// Whether the history of the project folder can say who deleted the objects of the comparison: it is over, went by
+    /// id, and an object is only in the source, a state of the same project `prj` (the ids of another one say nothing here).
+    fn has_deleted(&self, prj: &Project) -> bool {
+        let same = |other: &Project| !prj.info.id.is_empty() && other.info.id == prj.info.id;
+        (self.own || self.source.as_ref().is_some_and(|(_, other)| same(other))) && self.scheme.is_none() && self.job.is_none() && self.stopped.is_none() && self.changes.iter().any(|c| deleted_id(c).is_some())
+    }
+
+    /// Looks up who deleted the objects only the source has, once per comparison and beside the window. Not before the
+    /// changes are saved: the history of the folder lacks a deletion until then, and could name an earlier one.
+    fn follow_deleted(&mut self, session: &Session) {
+        if !self.deleted.asked && self.diff_rev == session.history.rev && self.has_deleted(&session.prj) && !session.dirty() {
+            let Some(dir) = folder_of(session) else { return };
+            self.deleted.asked = true;
+            let removed: Vec<(u64, &'static str)> = self.changes.iter().filter_map(|c| Some((deleted_id(c)?, c.object))).collect();
+            let runner = self.runner.clone().unwrap_or_else(Runner::inline);
+            let fs = session.file_system();
+            self.deleted.job = Some(runner.start(tr("Reading the history"), move |ctx: &Ctx<()>| deletions(&*fs, &dir, removed, &|| ctx.cancelled())));
+        }
+        let Some(outcome) = self.deleted.job.as_ref().and_then(Handle::take) else { return };
+        self.deleted.job = None;
+        match outcome {
+            Outcome::Done(told) => self.deleted.told = told,
+            Outcome::Failed(e) => self.deleted.error = Some(e),
+            Outcome::Cancelled => {}
+        }
+    }
+
+    /// Who deleted the object of `c`, and when; none when the history of the project folder does not say so.
+    pub fn deletion(&self, c: &ObjectChange) -> Option<&Deletion> {
+        self.deleted.told.found.get(&deleted_id(c)?)
+    }
+
+    /// The day before which a clean-up dropped the history, when that can be why an object is without its deletion.
+    fn cleaned_before(&self) -> Option<String> {
+        let day = self.deleted.told.cleaned.as_ref()?;
+        self.changes.iter().any(|c| deleted_id(c).is_some() && self.deletion(c).is_none()).then(|| day.clone())
     }
 
     /// Starts the comparison of `current` at history revision `rev` when there is none of it, and takes
@@ -137,6 +220,7 @@ impl CompareUi {
             self.ambiguous.clear();
             self.paired.clear();
             self.layout = None;
+            self.forget_deleted();
             let scheme = self.scheme.clone();
             let work = move |ctx: &Ctx<Vec<ObjectChange>>| match &scheme {
                 None => Ok(Found { diffs: compare_job(ctx, &current, &other), ..Default::default() }),
@@ -323,6 +407,22 @@ fn scheme_job(ctx: &Ctx<Vec<ObjectChange>>, current: &Project, other: &Project, 
     Ok(Found { ambiguous: done.ambiguous, paired: done.paired, ..Default::default() })
 }
 
+/// The id of an object only the source has.
+fn deleted_id(c: &ObjectChange) -> Option<u64> {
+    c.id.filter(|_| c.kind == Kind::Removed)
+}
+
+/// A deletion as shown beside its object; `uncertain`: a part of the history is missing ([`Deletions::incomplete`]).
+pub fn deletion_text(d: &Deletion, uncertain: bool) -> String {
+    let time = time_text(&d.time);
+    let text = if d.author.is_empty() { tr_fmt!("Deleted on {}", time) } else { tr_fmt!("Deleted by {} on {}", d.author, time) };
+    if uncertain {
+        tr_fmt!("{} (uncertain)", text)
+    } else {
+        text
+    }
+}
+
 /// The page of the project a row leads to, by id: that of its object, or the page it is itself. By a scheme an object only
 /// the other project has leads nowhere: its ids are of that project, where they can be those of another page here.
 pub fn page_of(c: &ObjectChange, by_scheme: bool) -> Option<u64> {
@@ -419,6 +519,7 @@ pub enum Step {
 #[allow(clippy::too_many_lines)]
 pub fn compare_pane(session: &mut Session, st: &mut CompareUi, user: &str, ui: &mut egui::Ui) -> CompareOut {
     st.update(&session.prj, session.history.rev);
+    st.follow_deleted(session);
     let mut source = None;
     let mut scheme = None;
     let mut open_file = false;
@@ -499,11 +600,14 @@ pub fn compare_pane(session: &mut Session, st: &mut CompareUi, user: &str, ui: &
             });
         });
         ui.add_space(6.0);
-        let Some((name, _)) = &st.source else {
+        let Some((name, other)) = &st.source else {
             ui.weak(tr("Choose a revision, a checkpoint or a project file to compare the project with."));
             return;
         };
         let name = name.clone();
+        if !st.own {
+            st.incoming.show(other, &session.prj, session.history.rev, st.runner.as_ref(), ui);
+        }
         if let Some(p) = st.progress() {
             ui.horizontal_wrapped(|ui| {
                 ui.add(egui::ProgressBar::new(p.fraction).desired_width(160.0).text(p.label));
@@ -540,6 +644,8 @@ pub fn compare_pane(session: &mut Session, st: &mut CompareUi, user: &str, ui: &
                 });
             });
         }
+        let unsaved = !st.deleted.asked && st.has_deleted(&session.prj) && folder_of(session).is_some();
+        let cleaned = st.cleaned_before();
         st.lay_out();
         let rows = shown(st.layout.as_deref().unwrap_or_default(), &st.changes, &st.diffs);
         if rows.is_empty() {
@@ -577,6 +683,20 @@ pub fn compare_pane(session: &mut Session, st: &mut CompareUi, user: &str, ui: &
                     }
                 });
             });
+            if let Some(e) = &st.deleted.error {
+                ui.colored_label(crate::style::error(), tr_fmt!("The history could not be read: {}", e));
+            }
+            if st.deleted.job.is_some() {
+                ui.weak(tr("Reading the history"));
+            } else if unsaved {
+                ui.weak(tr("Who deleted an object is shown once the changes are saved"));
+            }
+            if st.deleted.told.incomplete {
+                ui.colored_label(crate::style::warning(), tr("A part of the history is damaged or cannot be read, so who deleted an object is uncertain"));
+            }
+            if let Some(day) = &cleaned {
+                ui.weak(tr_fmt!("The changes before {} were dropped by a clean-up of the history", day));
+            }
             egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
                 for (i, (row, items)) in rows.iter().enumerate() {
                     let (kind, object, name, page, title) = match row {
@@ -585,6 +705,10 @@ pub fn compare_pane(session: &mut Session, st: &mut CompareUi, user: &str, ui: &
                             (record_kind(c.kind), tr(c.object), c.name.as_str(), page_of(c, by_scheme), record_title(c.kind))
                         }
                         Row::Difference(d) => (d.kind, d.item.kind_title(), d.name.as_str(), None, d.kind.title()),
+                    };
+                    let deletion = match row {
+                        Row::Object(records) => deleted_id(records[0]).and_then(|id| st.deleted.told.found.get(&id)),
+                        Row::Difference(_) => None,
                     };
                     let found = matches!((row, &st.show), (Row::Object(records), Some((object, id, name))) if (records[0].object, records[0].id, &records[0].name) == (object, *id, name));
                     let line = ui.horizontal(|ui| {
@@ -606,6 +730,9 @@ pub fn compare_pane(session: &mut Session, st: &mut CompareUi, user: &str, ui: &
                             None => {
                                 ui.label(name);
                             }
+                        }
+                        if let Some(d) = deletion {
+                            ui.weak(deletion_text(d, st.deleted.told.incomplete)).on_hover_text(&d.command);
                         }
                     });
                     let lines: Vec<String> = match row {

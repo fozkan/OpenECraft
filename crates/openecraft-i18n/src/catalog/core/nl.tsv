@@ -392,6 +392,7 @@ Contactor coil KM (GOST)	Magneetschakelaarspoel KM (GOST)
 Contactor main contacts KM (GB)	Hoofdcontacten magneetschakelaar KM (GB)
 Contactor main contacts KM (GOST)	Hoofdcontacten magneetschakelaar KM (GOST)
 Contactor main contacts MC (JIS)	Hoofdcontacten magneetschakelaar MC (JIS)
+Contacts	Contacten
 Contacts of relays, contactors and timers	Contacten van relais, magneetschakelaars en tijdrelais
 Contents	Inhoud
 Continued on the next page	Vervolg op de volgende pagina
@@ -731,6 +732,7 @@ File name written into the file header	Bestandsnaam die in de bestandskop wordt 
 Fill level (%)	Vullingsgraad (%)
 Filled area	Gevuld vlak
 Filter fan with outlet filter	Filterventilator met uitblaasfilter
+Filter pins…	Pinnen filteren…
 Filter rating	Filterfijnheid
 Fire barriers and protection against thermal effects	Brandscheidingen en bescherming tegen thermische effecten
 Firmware version	Firmwareversie
@@ -927,6 +929,7 @@ Hour meter	Bedrijfsurenteller
 House connection box	Huisaansluitkast
 Housing colour	Kleur behuizing
 Housing material	Materiaal behuizing
+Housing part	Artikel van de behuizing
 Hydraulic motor	Hydromotor
 Hydraulic oil	Hydraulische olie
 Hydraulic power unit	Hydraulisch aggregaat
@@ -1624,8 +1627,10 @@ Pilot lamp PL (JIS)	Signaallamp PL (JIS)
 Pilot light (NFPA)	Signaallamp (NFPA)
 Pilot line	Stuurleiding
 Pin connection diagram	Pinaansluitschema
+Pin side	Penzijde
 Pin side (male)	Pinzijde (mannelijk)
 Pin terminal	Penkabelschoen
+Pin {} of plug {} has only the other side	Pin {} van stekker {} heeft alleen de andere zijde
 Pipe	Pijpleiding
 Piston diameter	Zuigerdiameter
 Piston rod diameter	Zuigerstangdiameter
@@ -1646,6 +1651,7 @@ Plug male pin	Stekkerpen
 Plug pin and socket	Stekkerpen en -bus
 Plug pin {}	Stekkerpen {}
 Plug pins	Stekkerpennen
+Plug sides	Stekkerzijden
 Plug tag, e.g. -X10 (default: all plugs)	Connectorcode, bijv. -X10 (standaard: alle connectoren)
 Plug, socket outlet	Stekker, wandcontactdoos
 Plug-in jumper	Insteekbrug
@@ -1927,6 +1933,9 @@ Round punch	Ronde stempel
 Route {}	Route {}
 Route {} has no control point {}	Route {} heeft geen steunpunt {}
 Routing list (3D)	Routeringslijst (3D)
+Routing rule {}: nothing it applies to runs over the door hinge of the {}, step {} is skipped	Routeringsregel {}: niets waarvoor hij geldt loopt over het scharnier bij: {}. Stap {} wordt overgeslagen
+Routing rule {}: the cable duct, routing path or door crossing of step {} is gone, the step is skipped	Routeringsregel {}: de kabelgoot, het routeringspad of de deurovergang van stap {} bestaat niet meer, de stap wordt overgeslagen
+Routing rule {}: the wire {} does not run over the door hinge of the {}, step {} is skipped	Routeringsregel {}: de draad {} loopt niet over het scharnier bij: {}. Stap {} wordt overgeslagen
 Row {} not found	Rij {} niet gevonden
 Row {}: no job	Rij {}: geen opdracht
 Row {}: unknown status {}	Rij {}: onbekende status {}
@@ -1935,9 +1944,9 @@ Rule checks	Regelcontroles
 Rule set verification	Verificatie volgens regelsets
 Rule sets	Regelsets
 Rule {}: no macro {}	Regel {}: geen macro {}
+Rule {}: the macro {} does not hold a whole page	Regel {}: macro {} bevat geen hele pagina
 Rule {}: {}	Regel {}: {}
 Rule {}: {} has no variant {}	Regel {}: {} heeft geen variant {}
-Rule {}: {} is no page macro	Regel {}: {} is geen paginamacro
 Run-up time	Aanlooptijd
 SELV, PELV, Electrical separation or none	SELV, PELV, Elektrische scheiding of geen
 SVG image (one page)	SVG-afbeelding (één pagina)
@@ -2087,6 +2096,7 @@ Socket outlet	Wandcontactdoos
 Socket outlet three-phase	Wandcontactdoos driefasig
 Socket outlet, 1 to 4 outlets	Wandcontactdoos, 1- tot 4-voudig
 Socket outlets and power	Wandcontactdozen en krachtstroom
+Socket side	Buszijde
 Socket side (female)	Buszijde (vrouwelijk)
 Soft starter	Softstarter
 Solar charge controller	Zonnelaadregelaar
@@ -2707,6 +2717,7 @@ direct (no ducts)	direct (geen goten)
 disturbing	storend
 does not contain	bevat niet
 does not equal	is niet gelijk aan
+door crossing {} ({})	deurovergang {} ({})
 draft	concept
 enclosures not bayed	behuizingen niet gekoppeld
 equals	is gelijk aan

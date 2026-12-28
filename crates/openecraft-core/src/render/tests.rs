@@ -1876,6 +1876,31 @@ fn the_door_shows_its_hinges_on_the_hinge_side() {
 }
 
 #[test]
+fn the_door_shows_its_crossings_with_their_names() {
+    let prj = Project::default();
+    let mut e = Enclosure { width: 600.0, height: 800.0, ..Default::default() };
+    e.door_crossings.push(crate::model::routing3d::DoorCrossing { id: 5, name: "Signals".into(), y: 300.0, width: 60.0, ..Default::default() });
+    let drawn = |e: &Enclosure, face: Face, inside: bool, selected: &[u64]| {
+        let mut d = Rec::default();
+        draw_enclosure(&mut d, e, face, inside, p(0.0, 0.0), 1.0, &selected.iter().copied().collect(), &BTreeSet::new(), &prj);
+        d
+    };
+    for hinge in [panel::DoorHinge::Left, panel::DoorHinge::Right] {
+        e.door_hinge = hinge;
+        for inside in [false, true] {
+            let d = drawn(&e, Face::Door, inside, &[]);
+            let at = d.texts.iter().find(|t| t.1 == "Signals").map(|t| t.0).expect("its name");
+            assert!((at.y - 300.0).abs() < 1.0 && (at.x < 60.0) == (hinge == panel::DoorHinge::Left), "{at:?}");
+            // Its edges along the hinge.
+            let edge = if hinge == panel::DoorHinge::Left { 0.0 } else { 600.0 };
+            assert!(d.line_positions.iter().any(|(a, b)| a.x == edge && b.x == edge && (a.y - b.y).abs() == 60.0), "{hinge:?}");
+        }
+    }
+    assert!(drawn(&e, Face::Door, false, &[5]).lines.contains(&Ink::Selected));
+    assert!(drawn(&e, Face::Plate, false, &[]).texts.iter().all(|t| t.1 != "Signals"));
+}
+
+#[test]
 fn curve_dash_phase_continues_over_short_segments() {
     let path: Vec<_> = (0..=16).map(|i| p(i as f32 * 0.25, 0.)).collect();
     let mut record = Rec::default();
@@ -3231,9 +3256,9 @@ fn the_mating_pin_follows_a_moved_tag() {
     }
     prj.next_id = 100;
     crate::plugs::couple(&mut prj, "-A1-X1", "-X5").unwrap();
-    let drawn = |set: crate::model::TextSettings| {
+    let drawn = |place: &dyn Fn(&mut SymbolInst)| {
         let mut prj = prj.clone();
-        prj.pages[0].symbols[0].user_defined.texts.insert("TAG".into(), set);
+        place(&mut prj.pages[0].symbols[0]);
         let mut d = Rec::default();
         let an = Analysis::build(&prj);
         draw_page(&mut d, &prj, &an.index, &an, 0, &Opts::default());
@@ -3243,14 +3268,23 @@ fn the_mating_pin_follows_a_moved_tag() {
     };
     // To the right, aligned left and larger: under it, with the link there.
     let set = crate::model::TextSettings { offset: Some(p(8.0, -15.0)), anchor: Some(Anchor::Left), size: Some(4.0), ..Default::default() };
-    let (tag, at, style, links) = drawn(set.clone());
+    let texts = |set: crate::model::TextSettings| {
+        drawn(&|s| {
+            s.user_defined.texts.insert("TAG".into(), set.clone());
+        })
+    };
+    let (tag, at, style, links) = texts(set.clone());
     assert_eq!((tag, style.h), (p(68.0, 85.0), Anchor::Left));
     assert!((at - p(68.0, 89.05)).len() < 0.01, "{at:?}");
     assert!(links.iter().any(|(a, b, page)| *page == 1 && a.x <= at.x && b.x > at.x && a.y < at.y && b.y > at.y), "{links:?}");
     // Turned upright: beside it, turned with it.
-    let (tag, at, style, _) = drawn(crate::model::TextSettings { angle: Some(90.0), ..set });
+    let (tag, at, style, _) = texts(crate::model::TextSettings { angle: Some(90.0), ..set });
     assert_eq!(style.angle, 90.0);
     assert!((at - tag - p(4.05, 0.0)).len() < 0.01, "{tag:?} {at:?}");
+    // Placed by the offset of the tag: under it too.
+    let (tag, at, style, _) = drawn(&|s| s.tag_offset = Some(p(8.0, -15.0)));
+    assert_eq!((tag.x, style.h), (68.0, Anchor::Left));
+    assert!(tag.y > 85.0 && tag.y < 88.0 && at.x == 68.0 && at.y > tag.y && at.y - tag.y < 4.1, "{tag:?} {at:?}");
 }
 
 #[test]

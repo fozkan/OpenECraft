@@ -202,12 +202,29 @@ fn enclosure_sources(prj: &Project, e: &Enclosure) -> Vec<(Source, Solid)> {
     out
 }
 
-/// The solids of an enclosure in the coordinates of its 3D view; with `lineup` those of
-/// the enclosures bayed with it beside it, as they stand in the line-up.
+/// Colour of the crossings at the hinges of a door.
+pub const CROSSING: [u8; 3] = [64, 132, 214];
+
+/// The solids of an enclosure as a 3D view shows them: with the crossings at the hinges of its door, which are places
+/// and no parts, so that the exchange files leave them out. They go with the door: like it they are see-through solids,
+/// which a view without doors leaves out.
+fn shown_solids(prj: &Project, e: &Enclosure) -> Vec<Solid> {
+    let up = |y: f32| e.height - y;
+    let mut out = enclosure_solids(prj, e);
+    out.extend(e.door_crossings.iter().filter_map(|c| {
+        let (lo, hi) = panel::crossings::place(e, c)?;
+        let triangles = box_triangles([lo[0], up(hi[1]), lo[2]], [hi[0], up(lo[1]), hi[2]]);
+        Some(Solid { name: format!("Door crossing {}", c.name), color: CROSSING, transparent: true, triangles, colors: Vec::new() })
+    }));
+    out
+}
+
+/// The solids of an enclosure in the coordinates of its 3D view, with its door crossings; with
+/// `lineup` those of the enclosures bayed with it beside it, as they stand in the line-up.
 pub fn lineup_solids(prj: &Project, e: &Enclosure, lineup: bool) -> Vec<Solid> {
     let layout = &prj.layout;
     let Some(ei) = layout.enclosures.iter().position(|x| x.id == e.id).filter(|_| lineup) else {
-        return enclosure_solids(prj, e);
+        return shown_solids(prj, e);
     };
     let pos = panel::positions(layout);
     let base = [pos[ei][0], e.build.plinth, pos[ei][2]];
@@ -215,7 +232,7 @@ pub fn lineup_solids(prj: &Project, e: &Enclosure, lineup: bool) -> Vec<Solid> {
     for i in panel::lineup_of(layout, ei) {
         let x = &layout.enclosures[i];
         let o = [pos[i][0] - base[0], x.build.plinth - base[1], pos[i][2] - base[2]];
-        for mut s in enclosure_solids(prj, x) {
+        for mut s in shown_solids(prj, x) {
             for t in &mut s.triangles {
                 *t = t.map(|q| [q[0] + o[0], q[1] + o[1], q[2] + o[2]]);
             }

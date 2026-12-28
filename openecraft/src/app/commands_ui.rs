@@ -177,6 +177,7 @@ impl App {
                 let view = self.panel_ui.view;
                 ((view == crate::panel_ui::View::Front && !self.panel_ui.in_room) || (view == crate::panel_ui::View::Plan && self.panel_ui.in_room)) && !self.closed
             }
+            Cmd::ResetTextPosition => self.active_doc.is_page() && self.session.prj.pages.get(page).is_some_and(|pg| pg.symbols.iter().any(|s| self.editor.selection.contains(&s.id) && openecraft_core::text_fields::has_places(s))),
             Cmd::TextMode => pages > 0 && self.active_doc.is_page() && !self.closed,
             _ => true,
         }
@@ -839,6 +840,12 @@ impl App {
             }
             Cmd::TextMode => {
                 self.editor.set_text_mode(!self.editor.text_mode);
+            }
+            Cmd::ResetTextPosition => {
+                let ids = self.editor.selection.clone();
+                if let Err(e) = step(&mut self.session, "reset_text", |prj| Ok(openecraft_core::text_fields::reset_places(prj, page, &ids))) {
+                    self.notify_error(ctx, e);
+                }
             }
             Cmd::KeepConnections => self.editor.keep_connections = !self.editor.keep_connections,
             Cmd::Route => {

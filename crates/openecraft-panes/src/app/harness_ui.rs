@@ -330,11 +330,34 @@ fn command_tag(prj: &Project, row: usize, id: u64) -> Result<String, String> {
     Ok(h.tag.clone())
 }
 
+/// The command that does the same as `step`, for a new harness, deleting one and taking a member out; none where it would
+/// reach something else.
+fn own_command(prj: &Project, step: &Step) -> Option<(&'static str, serde_json::Value)> {
+    match step {
+        Step::Add(structure) => Some(("create_harness", json!({ "structure": structure }))),
+        Step::Remove(row, id) => Some(("delete_harness", json!({ "harness": command_tag(prj, *row, *id).ok()? }))),
+        Step::Unassign(row, id, Member::Wire(key)) => {
+            let only = at_ref(prj, *row, *id).ok()?.wires.contains(key) && prj.harnesses.iter().filter(|h| h.wires.contains(key)).count() == 1;
+            let carried = prj.cables.iter().any(|c| c.core_of(*key).is_some());
+            (only && !carried).then(|| ("assign_harness", json!({ "harness": "", "connections": key.to_string() })))
+        }
+        Step::Unassign(row, id, Member::Line(line)) => {
+            let member = at_ref(prj, *row, *id).ok()?.lines.contains(line);
+            let tag = &prj.cables.iter().find(|c| c.id == *line)?.tag;
+            let only = tag == tag.trim() && prj.cables.iter().filter(|c| c.tag == *tag).count() == 1;
+            let harness = command_tag(prj, *row, *id).ok()?;
+            (member && only).then(|| ("set_harness_line", json!({ "harness": harness, "line": tag, "remove": true })))
+        }
+        _ => None,
+    }
+}
+
 /// Runs the click `step` as one undo step (an edit still open, a name typed, is committed first). Storing and dropping
 /// the topology and adding a protection or a fixing run the commands of the harness plugin; with the plugin switched
 /// off they give [`plugin_off`] and change nothing (the pane disables them); so does removing a protection or a fixing
-/// ([`by_command`]). The rest has no command that acts on a row (the commands find a harness by its tag, a protection by
-/// its id) and is a step of the pane. Gives the tag of the harness a step added.
+/// ([`by_command`]). A new harness, deleting one and taking a member out run their commands where these do the same; with
+/// the plugin off, or in a row no command finds (they find a harness by its tag, a protection by its id), they are steps
+/// of the pane. Gives the tag of the harness a step added.
 pub fn harness_step(session: &mut Session, plugins: &Plugins, step: Step) -> Result<Option<String>, String> {
     // Removing an entry runs a command only where the command does the same (`by_command`).
     let command_step = match &step {
@@ -354,6 +377,12 @@ pub fn harness_step(session: &mut Session, plugins: &Plugins, step: Step) -> Res
         }
         super::plugins_ui::run_named(session, plugins, name, args).map(|_| None)
     };
+    if commands_on(plugins) {
+        if let Some((name, args)) = own_command(&session.prj, &step) {
+            let made = super::plugins_ui::run_named(session, plugins, name, args)?;
+            return Ok(made["harness"].as_str().filter(|_| name == "create_harness").map(String::from));
+        }
+    }
     match step {
         Step::Add(structure) => {
             let mut added = None;

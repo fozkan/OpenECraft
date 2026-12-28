@@ -103,6 +103,7 @@ A new release is shown in the status bar; Install update downloads and installs 
 A numbered section that holds pages like a directory; the page names start with its number (2.3.1)	Нумерований розділ, що містить сторінки як тека; імена сторінок починаються з його номера (2.3.1)
 A page for every level that has none yet	Сторінка для кожного рівня, який її ще не має
 A page without rows while no group has any	Сторінка без рядків, поки в жодній групі їх немає
+A part of the history is damaged or cannot be read, so who deleted an object is uncertain	Частина історії пошкоджена або не читається, тому невідомо напевно, хто видалив об'єкт
 A picture kept in the form, e.g. the company logo	Зображення, збережене у формі, наприклад логотип компанії
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	Профіль зіставляє нейтральні поля з назвами стовпців певної системи (напр. MATNR для номера ERP у SAP). Без зіставлення розпізнаються поширені англійські та німецькі назви.
 A profile needs a name that no other profile has	Профілю потрібна назва, якої немає в жодного іншого профілю
@@ -116,7 +117,7 @@ A row for	Рядок для
 A row per element of	Рядок на елемент множини
 A scenario operates devices, lets time pass and says what is expected; the project check plays every scenario.	Сценарій приводить пристрої в дію, вичікує час і задає, що очікується; перевірка проєкту відтворює кожен сценарій.
 A schematic page 3.1, 3.2, … after the current page, kept as sub-page when renumbering	Сторінка схеми 3.1, 3.2, … після поточної сторінки, що залишається підсторінкою під час перенумерування
-A schematic page per planned device with a page macro that is not in the schematic yet (selected segment, otherwise all)	Сторінка схеми для кожного запланованого пристрою з макросом сторінки, якого ще немає на схемі (вибраний сегмент, інакше всі)
+A schematic page per planned device with a macro that is not in the schematic yet (selected segment, otherwise all)	Сторінка схеми для кожного запланованого пристрою з макросом, якого ще немає на схемі (вибраний сегмент, інакше всі)
 A set of each object, such as connection_points or device_parts; empty: a row per object	Множина кожного об'єкта, наприклад connection_points або device_parts; порожньо: рядок на об'єкт
 A sheet that divides the cabinet: click a wall, the roof or the bottom in the 3D view (or the face shown) to put it parallel to it, then drag its grips to move it	Лист, що розділяє шафу: клацніть у 3D-вигляді по стінці, даху або дну (або по показаній поверхні), щоб розмістити його паралельно їй, потім перетягніть маркери, щоб перемістити
 A split project (.oecp) is a folder with one small file per page, device, part and embedded file, for version control such as git: File › Save as split project.	Розділений проєкт (.oecp) — це папка з одним невеликим файлом на кожну сторінку, пристрій, виріб і вбудований файл, для систем керування версіями, як-от git: Файл › Зберегти як розділений проєкт.
@@ -274,7 +275,6 @@ Approving needs an approver; you are \"{}\".	Погоджувати може л�
 Arc	Дуга
 Archive and version	Архів і версія
 Archive project…	Архівувати проєкт…
-Arms	Плечі
 Arrange	Розташувати
 Array	Поле
 Arrow at the end	Стрілка в кінці
@@ -443,6 +443,7 @@ Changes	Зміни
 Changes not saved on the project server yet: finished changes are saved automatically within {} s	Зміни ще не збережено на сервері проєктів: завершені зміни зберігаються автоматично протягом {} с
 Changes not saved on the project server: save them when the server answers again.	Зміни не збережено на сервері проєктів: збережіть їх, коли сервер знову відповість.
 Changes not saved on the project server: they are saved as soon as the server answers again.	Зміни не збережено на сервері проєктів: їх буде збережено, щойно сервер знову відповість.
+Changes not written	Зміни не записано
 Changes of agents run without asking	Виконувати зміни агентів без запиту
 Changes since revision {}	Зміни після ревізії {}
 Changes the page order; the name stays	Змінює порядок сторінок; ім'я залишається
@@ -453,6 +454,8 @@ Check ({} errors)	Перевірка (помилок: {})
 Check again	Перевірити знову
 Check all	Позначити все
 Check cancelled: the results shown are those of an earlier state	Перевірку скасовано: показано результати для попереднього стану
+Check findings that this project does not have: {}	Повідомлення перевірок, яких немає в цьому проєкті: {}
+Check findings: {}	Повідомлення перевірок: {}
 Check for updates	Перевірити оновлення
 Check in project as new version of {}	Повернути проєкт як нову версію {}
 Check in to Vault	Помістити у Vault
@@ -466,6 +469,7 @@ Check settings: checks, message levels, accepted messages	Параметри п�
 Check settings…	Параметри перевірки…
 Check the entire project	Перевірити весь проєкт
 Check the project as it is now	Перевірити проєкт у поточному стані
+Check the project of the file	Перевірити проєкт із файлу
 Check the selection	Перевірити виділення
 Check this page	Перевірити цю сторінку
 Checked in {} as version {}	{} повернуто як версію {}
@@ -474,6 +478,7 @@ Checklist	Контрольний список
 Checklist with the mounting state	Контрольний список зі станом монтажу
 Checklist with the wiring state	Контрольний список зі станом монтажу проводів
 Checks switched off and message levels as a file for other projects	Вимкнені перевірки та рівні повідомлень у вигляді файлу для інших проєктів
+Checks the data of the project in the file and lists its check findings that this project does not have and the planning rules it violates. Neither project is changed.	Перевіряє дані проєкту у файлі та показує його повідомлення перевірок, яких немає в цьому проєкті, і порушені правила проєктування. Жоден із проєктів не змінюється.
 Checks the project data (ids, references, device data, options, subprojects) together with the engineering checks.	Перевіряє дані проєкту (ідентифікатори, посилання, дані пристроїв, опції, підпроєкти) разом з інженерними перевірками.
 Choices	Варіанти вибору
 Choices (separated by commas)	Варіанти вибору (через кому)
@@ -744,6 +749,7 @@ DXF imported as page {}: {} drawing elements, {} texts	DXF імпортован�
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF імпортовано як сторінку {}: елементів креслення – {}, текстів – {} (не імпортовано: {})
 Dash-dot	Штрихпунктирна
 Dashed	Штрихова
+Data of the project: {}	Дані проєкту: {}
 Day	День
 Daylight	Денне світло
 Daylight at the moment	Денне світло в момент часу
@@ -796,8 +802,10 @@ Delete this workspace	Видалити цей робочий простір
 Delete variant	Видалити варіант
 Delete zone	Видалити зону
 Deleted	Видалено
+Deleted by {} on {}	Видалив(-ла) {} {}
 Deleted completely: {} items of the layout, {} functions on the pages	Видалено повністю: {} елементів компонування, {} функцій на сторінках
 Deleted completely: {} items of the layout, {} functions on the pages; {} functions stay on pages that cannot be edited	Видалено повністю: {} елементів компонування, {} функцій на сторінках; {} функцій залишаються на сторінках, які не можна редагувати
+Deleted on {}	Видалено {}
 Deletes the report blocks at and below this level with the pages they generated	Видаляє блоки звітів на цьому рівні та нижче разом зі створеними ними сторінками
 Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone	Видаляє вибрані пристрої з усього проєкту: їхні функції на всіх сторінках, їхні місця в компонуванні шафи та в 3D-вигляді, їхні дані пристрою; вибрана клема видаляється окремо
 Deletes this copy of your changes for good	Остаточно видаляє цю копію ваших змін
@@ -1212,7 +1220,7 @@ Gap between devices	Проміжок між пристроями
 Gather windows	Зібрати вікна
 Generate all	Згенерувати всі
 Generate pages	Генерувати сторінки
-Generate pages from page macros by options and rules	Створювати сторінки з макросів сторінок за параметрами та правилами
+Generate pages from macros by options and rules	Створювати сторінки з макросів за параметрами та правилами
 Generate report pages per strip, plug, cable or device	Генерувати сторінки звітів для кожної колодки, штекера, кабелю або пристрою
 Generate schematic from this page	Генерувати схему з цієї сторінки
 Generate single-line diagram	Генерувати однолінійну схему
@@ -1272,7 +1280,6 @@ Header row	Рядок заголовка
 Heat map	Теплова карта
 Heated to {} % of what trips it	Нагрів: {} % від порога спрацювання
 Heating elements, heating circuit manifolds and control boxes	Нагрівальні елементи, розподільники опалення та регулювальні коробки
-Height (mm)	Висота (мм)
 Height above sea level	Висота над рівнем моря
 Height above the floor	Висота над підлогою
 Height above the plate	Висота над панеллю
@@ -1613,8 +1620,11 @@ Luminous flux this luminaire gives in emergency operation with an emergency unit
 Macro boxes	Рамки макросів
 Macro boxes ({})	Рамки макросів ({})
 Macro saved to the library	Макрос збережено в бібліотеці
+Macro {} inserted as page {}	Макрос {} вставлено як сторінку {}
 Macro {} saved	Макрос {} збережено
 Macros ({})	Макроси ({})
+Macros inserted from now on are recorded as macro boxes.	Макроси, вставлені відтепер, записуються як рамки макросів.
+Macros placed on the pages (not printed)	Макроси, розміщені на сторінках (не друкуються)
 Macro…	Макрос…
 Main earthing busbar	Головна заземлювальна шина
 Main part of the device	Основний виріб пристрою
@@ -1935,6 +1945,7 @@ Not taken: the left button alone selects, draws and moves; hold a modifier or us
 Not the shared project: changes are saved locally until it is opened on the project server again	Це не спільний проєкт: зміни зберігаються локально, доки його знову не відкрито на сервері проєктів
 Not this time	Не зараз
 Not working	Не працює
+Nothing can be written to the project folder: the changes are only in the memory of this program. Keep it open and free space on the drive, allow writing to the folder or restore the connection to it: the program tries again by itself. Or save the project in another place with Save as; if a drawing cannot be read for that, keep the program open until the folder is back.	До папки проєкту нічого не можна записати: зміни є лише в пам'яті цієї програми. Не закривайте її та звільніть місце на диску, дозвольте запис у папку або відновіть з'єднання з нею: програма сама повторює спроби. Або збережіть проєкт в іншому місці командою «Зберегти як»; якщо для цього не вдається прочитати креслення, не закривайте програму, доки папка знову не стане доступною.
 Nothing exchanged yet.	Обміну ще не було.
 Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on the page to follow its voltage or current.	Поки що нічого не змінилося. Приведіть пристрій у дію або клацніть з Alt по проводу чи символу на сторінці, щоб відстежувати його напругу або струм.
 Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	Ніщо в проєкті не посилається на ці елементи, але вони використовуються вручну або замінюють вбудований елемент.
@@ -2116,9 +2127,6 @@ Page graphics	Графіка сторінки
 Page heading	Заголовок сторінки
 Page in new window	Сторінка в новому вікні
 Page list, devices, parts, panel layout and settings	Список сторінок, пристрої, вироби, компонування шафи та параметри
-Page macro	Макрос сторінки
-Page macro {} inserted as page {}	Макрос сторінки {} вставлено як сторінку {}
-Page macro: {}	Макрос сторінки: {}
 Page name / number	Назва / номер сторінки
 Page numbers count	Нумерація сторінок
 Page of the target	Сторінка цілі
@@ -2220,7 +2228,6 @@ Place in the site plan	Розмістити на генплані
 Place text	Розмістити текст
 Place the georeferenced point everything is measured from	Розмістити геоприв'язану точку, від якої все вимірюється
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	Розмістити геоприв'язану точку установки на генплані; її координати вводяться на панелі Будівлі, кожна точка вимірюється від неї
-Placed	Розміщено
 Placed by hand	Розміщено вручну
 Placed by hand; choosing a side places them anew.	Розміщено вручну; вибір сторони розміщує їх заново.
 Placed here: {}	Розміщено тут: {}
@@ -2483,7 +2490,7 @@ Replace with	Замінити на
 Replace {}	Замінити {}
 Replace {} symbols	Замінити символи: {}
 Replaced by the version on the project server: {}. Your version is kept in the Project server pane.	Замінено версією із сервера проєктів: {}. Вашу версію збережено на панелі «Сервер проєктів».
-Replaced when the configurator generates again; switch off to keep the page	Замінюється під час наступного генерування конфігуратором; вимкніть, щоб зберегти сторінку
+Replaced when the configurator generates again and its rule gives something else; switch off to keep the page	Замінюється під час наступного генерування конфігуратором, якщо правило сторінки дає інший результат; вимкніть, щоб зберегти сторінку
 Replaced while you held no lock	Замінено, коли у вас не було блокування
 Replaces in free texts, function texts, page, device and cable descriptions; released pages stay	Замінює у вільних текстах, текстах функцій, описах сторінок, пристроїв і кабелів; затверджені сторінки не змінюються
 Replaces the GEN.* parts in the database with the current example catalog (including models)	Замінює вироби GEN.* у базі даних поточним прикладом каталогу (разом із моделями)
@@ -2518,6 +2525,7 @@ Reset	Скинути
 Reset all to the defaults	Скинути все до стандартних значень
 Reset base point	Скинути базову точку
 Reset pane layout	Скинути розташування панелей
+Reset text position	Скинути положення тексту
 Reset the ribbon	Скинути стрічку
 Reset to automatic placement	Повернути автоматичне розміщення
 Reset to level above	Скинути до рівня вище
@@ -2603,7 +2611,7 @@ Rule libraries	Бібліотеки правил
 Rule set {}	Набір правил {}
 Rule sets and verification	Набори правил і перевірка
 Rules	Правила
-Rules insert page macros when their condition holds. Generating replaces the pages generated before; option values fill {OPTION} placeholders.	Правила вставляють макроси сторінок, коли їхня умова виконується. Генерування замінює раніше згенеровані сторінки; значення параметрів заповнюють заповнювачі {OPTION}.
+Rules insert macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	Правила вставляють макроси, коли їхня умова виконується. Генерування замінює згенеровані сторінки, правило яких тепер дає інший результат; значення параметрів заповнюють заповнювачі {OPTION}.
 Run	Виконати
 Run every change of the assistant without asking	Виконувати кожну зміну помічника без запиту
 Run the simulation first	Спочатку запустіть симуляцію
@@ -2737,6 +2745,7 @@ Select on this page	Вибрати на цій сторінці
 Select wire	Вибрати провід
 Select wires on this page	Вибрати проводи на цій сторінці
 Selection ({})	Виділення ({})
+Selection: {}	Вибір: {}
 Selective up to (kA)	Селективний до (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	Селективність і резервний захист пар пристроїв, перевірені виробником, за номером виробу. Вони замінюють оцінку за час-струмовими характеристиками.
 Semicircle	Півколо
@@ -3062,6 +3071,7 @@ Text contrast	Контраст тексту
 Text offset	Зміщення тексту
 Text size	Розмір тексту
 Texts in the page scale	Тексти в масштабі сторінки
+That project was changed while this question was open.	Той проєкт було змінено, поки це запитання було відкрите.
 The EPLAN Data Portal only offers searching and reading parts: open the data portal window to add its parts.	EPLAN Data Portal пропонує лише пошук і читання виробів: відкрийте вікно порталу даних, щоб додати його вироби.
 The Insert center finds symbols, macros, devices and unplaced functions; favorites and recently used ones come first.	Центр вставлення знаходить символи, макроси, пристрої та нерозміщені функції; вибрані й нещодавні йдуть першими.
 The PLC runs: {} cycles of {} ms	ПЛК працює: {} циклів по {} ms
@@ -3076,11 +3086,16 @@ The assistant sends your requests, what goes along with them (page, selection, m
 The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project.	Помічник використовує підключену вами ШІ-службу з вашим власним ключем. Ключі зберігаються у сховищі облікових даних системи (Windows) або лише протягом цього сеансу; ніколи в параметрах чи в проєкті.
 The assistant wants to change the project: {}	Помічник хоче змінити проєкт: {}
 The band of 500 mm around the task area, as far as it lies in the room	Смуга 500 mm навколо зони зорової задачі, наскільки вона лежить у приміщенні
+The browser cannot store the project any more, and it is not tried again: the changes are only in the memory of this page. Keep it open and use Save, which downloads the project as a file.	Браузер більше не може зберегти проєкт, і спроби не повторюються: зміни є лише в пам'яті цієї сторінки. Не закривайте її та скористайтеся командою «Зберегти», яка завантажує проєкт як файл.
 The browser keeps no settings file: the environment keeps the program default.	Браузер не зберігає файл налаштувань: середовище зберігає типові значення програми.
 The browser keeps no settings file: the name and the recent projects keep the program default; the number of undo steps comes from the project or the program default.	Браузер не зберігає файл налаштувань: ім’я та нещодавні проєкти зберігають значення програми за замовчуванням; кількість кроків скасування береться з проєкту або зі значення програми за замовчуванням.
 The browser's file system cannot be used	Файлову систему браузера не можна використати
 The change request is gone	Запиту на зміни більше немає
 The changes are written in English.	Зміни описано англійською мовою.
+The check failed: {}	Перевірка не вдалася: {}
+The check found errors in the project of the file	Перевірка знайшла помилки в проєкті з файлу
+The check found no errors in the project of the file	Перевірка не знайшла помилок у проєкті з файлу
+The check found no new errors in the project of the file	Перевірка не знайшла нових помилок у проєкті з файлу
 The check warns about cable ducts filled above this level	Перевірка попереджає про кабельні канали, заповнені понад цей рівень
 The checkpoints changed meanwhile	Контрольні точки тим часом змінилися
 The checks keep the distances between classes and let classes overlap as set in Layout checks	Перевірки дотримуються відстаней між класами й дозволяють класам перекриватися, як задано в розділі «Перевірки компонування»
@@ -3129,6 +3144,7 @@ The form comes from the standard {}: make a new scheme of it to change it	Фор
 The format changed while this dialog was open. Reopen it to edit the format.	Формат змінився, поки це вікно було відкрите. Відкрийте його знову, щоб змінити формат.
 The format is empty: add its first part.	Формат порожній: додайте його першу частину.
 The glare rating of the luminaires at the seat where they glare most	Оцінка засліплення від світильників на місці, де вони засліплюють найбільше
+The history could not be read: {}	Не вдалося прочитати історію: {}
 The horizontal wire	Горизонтальний провід
 The hours of a year the room is in use, by its use	Години року, у які приміщення використовується, за його призначенням
 The hours of a year the sun shines on the working plane through the bare windows: on average over its points, and at the point with the most	Години року, у які сонце світить на робочу площину через відкриті вікна: у середньому по її точках і в точці з найбільшим значенням
@@ -3163,8 +3179,9 @@ The lock was refused	Блокування відхилено
 The logo is fitted into this area keeping its aspect ratio	Логотип вписується в цю область зі збереженням пропорцій
 The logo of the project properties, e.g. the customer's	Логотип із властивостей проєкту, наприклад логотип замовника
 The logos of the manufacturers' catalogs on the parts server, beside the details of a part	Логотипи каталогів виробників на сервері виробів, поруч із відомостями про виріб
-The macro library has no page macros (Macros › Save page as macro…).	Бібліотека макросів не містить макросів сторінок (Макроси › Зберегти сторінку як макрос…).
-The macro {} is not a page macro	Макрос {} — не макрос сторінки
+The macro library has no macro of a whole page (Macros › Save page as macro…).	Бібліотека макросів не містить макросу всієї сторінки (Макроси › Зберегти сторінку як макрос…).
+The macro wrote over values changed by hand: {}	Макрос перезаписав значення, змінені вручну: {}
+The macro {} does not hold a whole page	Макрос {} не містить усієї сторінки
 The main project is closed: nothing can be copied into it.	Основний проєкт закрито: до нього нічого не можна скопіювати.
 The messages are those of an earlier state: check the project again before exporting them	Повідомлення стосуються попереднього стану: перед експортом перевірте проєкт знову
 The messages of the project check go along with the request	Повідомлення перевірки проєкту додаються до запиту
@@ -3189,6 +3206,7 @@ The open project is a local recovery copy of this project. Its changes are not o
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	Відкритий проєкт – локальна копія відновлення. Його зміни не збережено на сервері проєктів; перед відкриттям спільного проєкту ви вирішуєте, зберегти їх локально чи відкинути.
 The open project keeps its own number of undo steps: {}	Відкритий проєкт має власну кількість кроків скасування: {}
 The open symbol has objects: import the drawing as a new symbol or append it to the open symbol?	Відкритий символ містить об'єкти: імпортувати креслення як новий символ чи додати його до відкритого символу?
+The operation journal of the project cannot be written, and the files of the project wait: for your answer about the newest file format, or for the end of a job or a merge in the folder. The changes are only in the memory of this program until then. Keep it open; Save says what the files wait for.	Журнал операцій проєкту не можна записати, а файли проєкту чекають: на вашу відповідь про найновіший формат файлу або на завершення завдання чи злиття в папці. До того часу зміни є лише в пам'яті цієї програми. Не закривайте її; команда «Зберегти» повідомляє, на що чекають файли.
 The ordered standards the library items of the project are looked up in, the lists of single kinds, and every item with its standard and pin	Упорядковані стандарти, у яких шукаються елементи бібліотеки проєкту, списки окремих видів і кожен елемент з його стандартом і закріпленням
 The page belongs to a switched-off option – read only	Сторінка належить до вимкненої опції – лише читання
 The page has changed	Сторінка змінилася
@@ -3250,6 +3268,7 @@ The project of the last session is now kept in the browser's file system.	Про
 The project server does not answer: changes are not saved on it until the connection is back	Сервер проєктів не відповідає: зміни не зберігаються на ньому, доки з'єднання не відновиться
 The project server has confirmed no save of this session yet	Сервер проєктів ще не підтвердив жодного збереження в цьому сеансі
 The project server {} could not open {}.	Сервер проєктів {} не зміг відкрити {}.
+The project would be saved as {}. There is a project already, which would be replaced.	Проєкт буде збережено як {}. Там уже є проєкт, його буде замінено.
 The project's list; a change here gives the kind a list of its own.	Список проєкту; зміна тут дає виду власний список.
 The project's own page templates as a file	Власні шаблони сторінок проєкту як файл
 The project's own title blocks	Власні основні написи проєкту
@@ -3314,6 +3333,7 @@ The text has an error: correct it on the Text tab to edit its elements.	У те�
 The time on the clocks of the place: drag it through the day	Час за годинниками місця: перетягуйте його протягом дня
 The timing diagram follows this value now	Часова діаграма тепер відстежує це значення
 The title block comes from the standard {}: copy it to change it	Основний напис походить зі стандарту {}: скопіюйте його, щоб змінити
+The two projects have no IDs in common, so the check findings are not compared: all of the project of the file are listed	Два проєкти не мають спільних ID, тому повідомлення перевірок не порівнюються: показано всі повідомлення проєкту з файлу
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	Уніфікована оцінка засліплення (UGR) від світильників на місці, де вони засліплюють найбільше
 The unified glare rating (UGR) of the luminaires the observer sees, as new	Уніфікована оцінка засліплення (UGR) від світильників, які бачить спостерігач, у новому стані
 The update failed	Не вдалося виконати оновлення
@@ -3348,6 +3368,7 @@ This page contains schematic content which is not evaluated on non-schematic pag
 This page in the simulated state (SVG)	Ця сторінка зі станом симуляції (SVG)
 This plugin is not started before you allow it. What it says about itself is not proven.	Цей плагін не запускається, доки ви не дозволите. Те, що він повідомляє про себе, не підтверджено.
 This project folder looks like a copy of {}. Give it a new project ID?	Ця папка проєкту схожа на копію {}. Призначити їй новий ID проєкту?
+This project has changed since the check	Цей проєкт змінився після перевірки
 This project is subproject {} of {} (taken out {}). Save it and insert it into the main project when the work is done.	Цей проєкт є підпроєктом {} проєкту {} (винесено {}). Після завершення роботи збережіть його та вставте в основний проєкт.
 This project was made before text sizes were heights of the capitals (ISO 3098): its texts now print about 11 % larger. What becomes of its text sizes?	Цей проєкт створено до того, як розміри текстів стали висотами великих літер (ISO 3098): його тексти тепер друкуються приблизно на 11 % більшими. Що зробити з розмірами його текстів?
 This value is no longer followed	Це значення більше не відстежується
@@ -3487,6 +3508,7 @@ View back	Попередній вигляд
 View buttons	Кнопки вигляду
 View forward	Наступний вигляд
 View {}	Вигляд {}
+Violated planning rules: {}	Порушені правила проєктування: {}
 Visible	Видимий
 Voltage (line to line)	Напруга (лінійна)
 Voltage at maximum power	Напруга за максимальної потужності
@@ -3536,9 +3558,12 @@ Where the wire starts and ends: a connection point from the part data, one gener
 Whether the columns start again on every page or continue over the pages of the project or of the same structure	Чи починаються стовпці заново на кожній сторінці, чи продовжуються сторінками проєкту або тієї самої структури
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	Поки інструмент чекає на точку: введіть її в мм як x y від базової точки, @dx dy або @довжина<кут від останньої точки чи !x y на сторінці; діє як клацання
 Who created the project on the project server and when; not the drawing author below	Хто і коли створив проєкт на сервері проєктів; це не автор креслення нижче
+Who deleted an object is shown once the changes are saved	Хто видалив об'єкт, показується після збереження змін
 Whole accessory list: {}	Увесь список приладдя: {}
 Whole building	Уся будівля
 Whole line-up	Увесь ряд
+Whole page	Уся сторінка
+Whole page: {}	Уся сторінка: {}
 Whole words	Цілі слова
 Width / going	Ширина / проступ
 Width / height (mm)	Ширина / висота (мм)
@@ -3549,9 +3574,6 @@ Width × depth	Ширина × глибина
 Width × height	Ширина × висота
 Width × height (mm)	Ширина × висота (мм)
 Width × height × depth	Ширина × висота × глибина
-Window macro: {}	Макрос вікна: {}
-Window macros inserted from now on are recorded as macro boxes.	Віконні макроси, вставлені відтепер, записуються як рамки макросів.
-Window macros placed on the pages (not printed)	Віконні макроси, розміщені на сторінках (не друкуються)
 Window {}	Вікно {}
 Windows	Вікна
 Windows of the room	Вікна приміщення
@@ -3673,7 +3695,6 @@ e.g. light blue	напр. блакитний
 e.g. round(POWER_KW * 2, 1)	наприклад round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	напр. провід закороткий, бракує клеми
 empty	порожньо
-female	гніздо
 from the definition point on page {}	з точки визначення на сторінці {}
 from the parts	з виробів
 from the wire	з проводу
@@ -3690,7 +3711,6 @@ kW	kW
 known	відома
 low side at the rear	низький бік ззаду
 macOS does not let OpenECraft replace {}: allow OpenECraft in System Settings › Privacy & Security › App Management, or install the downloaded version by hand	macOS не дозволяє OpenECraft замінити {}: дозвольте OpenECraft у Системних параметрах › Приватність і безпека › Керування програмами або встановіть завантажену версію вручну
-male	штир
 manual	вручну
 max. {} °C	макс. {} °C
 may overlap	можуть перекриватися
@@ -3774,6 +3794,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (standard {})	{} (стандарт {})
 {} (subproject of {})	{} (підпроєкт {})
 {} (template of the user)	{} (шаблон користувача)
+{} (uncertain)	{} (неточно)
 {} ({} open)	{} ({} відкрито)
 {} / {} mm  (column {})	{} / {} мм  (стовпець {})
 {} PLC function texts updated	Оновлено текстів функцій ПЛК: {}
@@ -3855,7 +3876,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} found	Знайдено: {}
 {} from {} to {} o'clock: {} lx	{} з {} до {} год: {} lx
 {} function texts copied	Скопійовано текстів функцій: {}
-{} generated pages in the project (changes on them are replaced)	Згенерованих сторінок у проєкті: {} (зміни в них буде замінено)
+{} generated pages in the project (one whose rule gives something else now is replaced, with the changes on it)	Згенерованих сторінок у проєкті: {} (сторінку, правило якої тепер дає інший результат, буде замінено разом зі змінами на ній)
 {} grants on the project	Призначень для проєкту: {}
 {} h	{} h
 {} h of sunshine, {} kWh/m² a year on the ground	{} h сонячного сяйва, {} kWh/m² на рік на землі
@@ -3940,7 +3961,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} pages copied to {}, with 1 definition it lacked	Сторінки ({}) скопійовано до {} разом з 1 визначенням, якого там не було
 {} pages copied to {}, with {} definitions it lacked	Сторінки ({}) скопійовано до {} разом з визначеннями, яких там не було ({})
 {} pages generated	Згенеровано сторінок: {}
-{} pages generated; page macros not found: {}	Згенеровано сторінок: {}; не знайдено макросів сторінок: {}
+{} pages generated; macros not found: {}	Згенеровано сторінок: {}; не знайдено макросів: {}
 {} pages get a new name	Сторінок, що отримають нову назву: {}
 {} pages removed, {} pages generated	Вилучено сторінок: {}, згенеровано сторінок: {}
 {} pages renamed	Перейменовано сторінок: {}

@@ -392,6 +392,7 @@ Contactor coil KM (GOST)	Kontaktorspole KM (GOST)
 Contactor main contacts KM (GB)	Kontaktorns huvudkontakter KM (GB)
 Contactor main contacts KM (GOST)	Kontaktorns huvudkontakter KM (GOST)
 Contactor main contacts MC (JIS)	Kontaktorns huvudkontakter MC (JIS)
+Contacts	Kontakter
 Contacts of relays, contactors and timers	Kontakter på reläer, kontaktorer och tidreläer
 Contents	Innehåll
 Continued on the next page	Fortsätter på nästa sida
@@ -731,6 +732,7 @@ File name written into the file header	Filnamn som skrivs i filhuvudet
 Fill level (%)	Fyllnadsgrad (%)
 Filled area	Fylld yta
 Filter fan with outlet filter	Filterfläkt med utloppsfilter
+Filter pins…	Filtrera stift…
 Filter rating	Filterfinhet
 Fire barriers and protection against thermal effects	Brandavskiljningar och skydd mot termisk påverkan
 Firmware version	Firmwareversion
@@ -927,6 +929,7 @@ Hour meter	Drifttidsmätare
 House connection box	Anslutningsskåp
 Housing colour	Kapslingens färg
 Housing material	Kapslingens material
+Housing part	Artikel för kapsling
 Hydraulic motor	Hydraulmotor
 Hydraulic oil	Hydraulolja
 Hydraulic power unit	Hydraulaggregat
@@ -1622,8 +1625,10 @@ Pilot lamp PL (JIS)	Signallampa PL (JIS)
 Pilot light (NFPA)	Signallampa (NFPA)
 Pilot line	Styrledning
 Pin connection diagram	Stiftanslutningsschema
+Pin side	Stiftsida
 Pin side (male)	Stiftsida (hane)
 Pin terminal	Stiftkabelsko
+Pin {} of plug {} has only the other side	Stift {} på kontaktdonet {} har bara den andra sidan
 Pipe	Rörledning
 Piston diameter	Kolvdiameter
 Piston rod diameter	Kolvstångsdiameter
@@ -1644,6 +1649,7 @@ Plug male pin	Kontaktdon hanstift
 Plug pin and socket	Kontaktdonsstift och hylsa
 Plug pin {}	Kontaktstift {}
 Plug pins	Kontaktstift
+Plug sides	Kontaktdonens sidor
 Plug tag, e.g. -X10 (default: all plugs)	Kontaktbeteckning, t.ex. -X10 (standard: alla kontakter)
 Plug, socket outlet	Kontaktdon, vägguttag
 Plug-in jumper	Insticksbygel
@@ -1925,6 +1931,9 @@ Round punch	Rund stans
 Route {}	Dragning {}
 Route {} has no control point {}	Dragningen {} har ingen stödpunkt {}
 Routing list (3D)	Dragningslista (3D)
+Routing rule {}: nothing it applies to runs over the door hinge of the {}, step {} is skipped	Dragningsregel {}: inget som den gäller för går över gångjärnet vid: {}. Steg {} hoppas över
+Routing rule {}: the cable duct, routing path or door crossing of step {} is gone, the step is skipped	Dragningsregel {}: kabelkanalen, dragningsvägen eller dörrövergången i steg {} finns inte längre, steget hoppas över
+Routing rule {}: the wire {} does not run over the door hinge of the {}, step {} is skipped	Dragningsregel {}: ledaren {} går inte över gångjärnet vid: {}. Steg {} hoppas över
 Row {} not found	Raden {} hittades inte
 Row {}: no job	Rad {}: ingen order
 Row {}: unknown status {}	Rad {}: okänd status {}
@@ -1933,9 +1942,9 @@ Rule checks	Regelkontroller
 Rule set verification	Kontroll mot regelverk
 Rule sets	Regeluppsättningar
 Rule {}: no macro {}	Regel {}: inget makro {}
+Rule {}: the macro {} does not hold a whole page	Regel {}: makro {} innehåller inte en hel sida
 Rule {}: {}	Regel {}: {}
 Rule {}: {} has no variant {}	Regel {}: {} har ingen variant {}
-Rule {}: {} is no page macro	Regel {}: {} är inget sidmakro
 Run-up time	Uppstartstid
 SELV, PELV, Electrical separation or none	SELV, PELV, Elektrisk separation eller ingen
 SVG image (one page)	SVG-bild (en sida)
@@ -2085,6 +2094,7 @@ Socket outlet	Vägguttag
 Socket outlet three-phase	Vägguttag trefas
 Socket outlet, 1 to 4 outlets	Uttag, 1 till 4 uttag
 Socket outlets and power	Uttag och kraft
+Socket side	Hylssida
 Socket side (female)	Hylssida (hona)
 Soft starter	Mjukstartare
 Solar charge controller	Solladdningsregulator
@@ -2702,6 +2712,7 @@ direct (no ducts)	direkt (inga kanaler)
 disturbing	störande
 does not contain	innehåller inte
 does not equal	är inte lika med
+door crossing {} ({})	dörrövergång {} ({})
 draft	utkast
 enclosures not bayed	kapslingar inte sammanbyggda
 equals	är lika med

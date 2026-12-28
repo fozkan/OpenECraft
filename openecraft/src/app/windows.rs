@@ -174,8 +174,13 @@ impl App {
         self.discard_window(ctx);
         self.upgrade_window(ctx);
         self.text_heights_window(ctx);
+        // One question after the other: Escape answers both otherwise.
+        let other = !self.raised.is_empty() || !self.changed_files.is_empty();
         self.raised_window(ctx);
         self.changed_file_window(ctx);
+        if !other {
+            self.replaces_window(ctx);
+        }
         // One question at a time: Escape answers one of them.
         if !asked {
             self.repair_window(ctx);
@@ -402,6 +407,39 @@ impl App {
                 self.notify_warning(ctx, tr("The project was not saved."));
             }
             None => {}
+        }
+    }
+
+    /// Asks before Save as writes over a project the file dialog did not ask about; Cancel leaves both as they are.
+    fn replaces_window(&mut self, ctx: &egui::Context) {
+        // Its window was closed meanwhile.
+        while self.replaces.first().is_some_and(|r| self.session_of(r.project).is_none()) {
+            self.replaces.remove(0);
+        }
+        let Some((path, again)) = self.replaces.first().map(|r| (r.path.clone(), r.again)) else { return };
+        let mut answer = None;
+        egui::Modal::new(egui::Id::unique("confirm_replaces")).show(ctx, |ui| {
+            ui.set_width(380.0);
+            ui.label(tr_fmt!("The project would be saved as {}. There is a project already, which would be replaced.", path));
+            if again {
+                ui.label(tr("That project was changed while this question was open."));
+            }
+            ui.add_space(8.0);
+            ui.horizontal(|ui| {
+                if ui.button(tr("Replace")).clicked() {
+                    answer = Some(true);
+                }
+                if ui.button(tr("Cancel")).clicked() || ui.input(|i| i.key_pressed(egui::Key::Escape)) {
+                    answer = Some(false);
+                }
+            });
+        });
+        let Some(yes) = answer else { return };
+        let r = self.replaces.remove(0);
+        if yes {
+            self.agree_replaces(ctx, r);
+        } else {
+            self.notify_warning(ctx, tr("The project was not saved."));
         }
     }
 

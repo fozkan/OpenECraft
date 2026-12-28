@@ -141,7 +141,6 @@ Connector	Conector
 Contact image	Imaginea contactelor
 Contact voltage UB (V)	Tensiune de atingere UB (V)
 Contactor	Contactor
-Contacts	Contacte
 Contacts bounce when they close	Contactele vibrează la închidere
 Content	Conținut
 Control	Comandă
@@ -155,6 +154,7 @@ Cores	Fire
 Corner	Colț
 Cost of running closer than the segregation distance	Costul trecerii mai aproape decât distanța de separare
 Count	Număr
+Counterpart	Contrapiesă
 Cover sheet	Pagină de copertă
 Created by	Creat de
 Cross reference text	Textul referinței încrucișate
@@ -186,7 +186,7 @@ Deny	Refuzare
 Depth	Adâncime
 Descending	Descrescător
 Description	Descriere
-Description (page macros: default the page description)	Descriere (macro-uri de pagină: implicit descrierea paginii)
+Description (for a whole page: default the page description)	Descriere (pentru o pagină întreagă: implicit descrierea paginii)
 Designation	Denumire
 Device	Dispozitiv
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Dispozitivul (generator fotovoltaic) căruia îi aparțin modulele; piesele lui le numără atunci în lista de materiale
@@ -348,7 +348,7 @@ Invalid item number: {}	Număr de element nevalid: {}
 Invalid segment name: {}	Nume de segment nevalid: {}
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	Nu este afiliat, aprobat sau sponsorizat de proprietarii acestor denumiri.
 Italic	Cursiv
-Item ids (default: the whole page as a page macro)	ID-uri elemente (implicit: întreaga pagină ca macro de pagină)
+Item ids (default: the whole page)	ID-uri elemente (implicit: întreaga pagină)
 Items	Elemente
 Its MPP tracker (input), from 1	Urmăritorul său MPP (intrare), de la 1
 Job	Comandă de lucru
@@ -602,6 +602,7 @@ Page templates	Șabloane de pagină
 Page to put it under	Pagina sub care se plasează
 Page type	Tip pagină
 Page {}	Pagina {}
+Page {} is generated and cannot be edited	Pagina {} este generată și nu poate fi editată
 Page {} of {}	Pagina {} din {}
 Page {}: {}	Pagina {}: {}
 Pages	Pagini
@@ -630,8 +631,8 @@ Picture	Imagine
 Pieces	Bucăți
 Pin	Pin
 Pin layout: {}	Dispunerea pinilor: {}
-Pin side	Partea pinului
 Place	Loc
+Placed	Plasat
 Placement	Plasare
 Placement scheme	Schemă de plasare
 Plate on stand-offs	Placă pe distanțiere
@@ -834,7 +835,6 @@ Site plan	Plan de situație
 Size	Dimensiune
 Slot	Fantă
 Smallest illuminance	Cea mai mică iluminare
-Socket side	Partea mufei
 Solenoid not linked	Bobină nelegată
 Sort by	Sortare după
 Source	Sursă
@@ -1019,18 +1019,20 @@ Wires	Conductoare
 Wiring	Cablare
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Acolo se desfășoară o muncă periculoasă în întuneric: zona păstrează o zecime din iluminarea ei, cel puțin 15 lx, în funcționare de siguranță
 Working plane	Plan util
-X position in mm (window macros)	Poziția X în mm (macro-uri de fereastră)
-Y position in mm, downwards (window macros)	Poziția Y în mm, în jos (macro-uri de fereastră)
+X position in mm (not for a whole page)	Poziția X în mm (nu pentru o pagină întreagă)
+Y position in mm, downwards (not for a whole page)	Poziția Y în mm, în jos (nu pentru o pagină întreagă)
 Yes	Da
 Yes / no	Da / nu
 Zs max (Ω)	Zs max (Ω)
 access denied	acces refuzat
 approved	avizat
 bonded	legat
+female	mamă
 file or folder not found	fișierul sau folderul nu a fost găsit
 git {} failed: {}	git {} a eșuat: {}
 landscape	vedere
 left	spre stânga
+male	tată
 missing	lipsește
 mm	mm
 none	niciuna

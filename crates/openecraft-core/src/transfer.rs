@@ -591,6 +591,7 @@ pub fn copy_pages_at(from: &Project, chosen: &[usize], to: &mut Project, at: usi
         crate::options::item_ids_mut(&mut page, renew);
         let (name, given) = page_name(to, at, crate::sections::local_name(from, i), &page);
         page.name = name;
+        page.drop_provenance();
         // The boxes of window macros and the open line ends name the items by their ids.
         for b in &mut page.macro_boxes {
             b.id = to.new_id();
@@ -604,7 +605,6 @@ pub fn copy_pages_at(from: &Project, chosen: &[usize], to: &mut Project, at: usi
             (l.symbol, l.point) = (0, 0);
         }
         page.locked = false;
-        page.generated = false;
         // A fixed number the target uses already (a copy within the project) would name two
         // potentials: it goes, as with pasted objects; an automatic one goes anyway.
         page.conn_defs.retain(|c| !c.hidden || (c.fixes_number() && !numbers.contains(&c.number)));

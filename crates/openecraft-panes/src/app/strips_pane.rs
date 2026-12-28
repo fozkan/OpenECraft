@@ -1,17 +1,18 @@
 //! The Strips / plugs pane (roadmap 2.41 PR 6, `docs/roadmap/plans/2-41-views.md`): the terminal
-//! strips and the plugs from the views chosen ([`PaneViews`]) of [`Session::view`].
+//! strips and the plugs, as a tree or as a list of the sides of their pins, from the views chosen ([`PaneViews`]) of [`Session::view`].
 //! The views are asked again only when the project or its analysis changed
 //! ([`StripsPane::update`]), so an idle frame evaluates no row.
 
 use super::navigator::free_entry;
 use super::plc_pane::{by_tag, kept_device, PlacesOut};
 use super::pane_views::{self, PaneViews};
+use super::plug_sides_ui::SidesList;
 use super::remote_ui::kept as why_kept;
 use super::*;
 use crate::editor::PlacePayload;
 use openecraft_api::Plugins;
 use openecraft_core::collab::ReadOnly;
-use openecraft_core::forms::{ReportRoot, ViewDef};
+use openecraft_core::forms::{ReportColumn, ReportRoot, ViewDef};
 use openecraft_core::strips;
 use openecraft_view::{PlugContact, StripTerminal, ViewParams};
 use std::sync::Arc;
@@ -38,6 +39,9 @@ pub struct StripsPane {
     asked: Option<(u64, u64)>,
     kept: Kept,
     error: Option<String>,
+    /// The plugs are listed with a line for each side of a pin, not as a tree.
+    pub as_list: bool,
+    pub sides: SidesList,
 }
 
 /// What a click in the pane asks for.
@@ -48,6 +52,8 @@ pub struct StripsOut {
     pub new_strip: bool,
     /// The strip that gets a spare terminal.
     pub spare: Option<String>,
+    /// The view of the list of plugs with other columns.
+    pub columns: Option<(ViewDef, Vec<ReportColumn>)>,
 }
 
 impl StripsPane {
@@ -58,6 +64,7 @@ impl StripsPane {
 
     /// Brings the strips and plugs up to date, if the pane was drawn since the last call.
     pub fn update(&mut self, session: &mut Session, plugins: &Plugins, views: &PaneViews) {
+        self.sides.update(session, plugins, views);
         if !std::mem::take(&mut self.shown) {
             return;
         }
@@ -129,7 +136,17 @@ impl StripsPane {
                 });
             }
             ui.add_space(6.0);
-            ui.label(RichText::new(tr("Plugs")).strong());
+            ui.horizontal(|ui| {
+                ui.label(RichText::new(tr("Plugs")).strong());
+                ui.checkbox(&mut self.as_list, tr("Show as list"));
+            });
+            if self.as_list {
+                let listed = self.sides.ui(ui, session, sections);
+                out.columns = listed.columns;
+                places.jump = places.jump.or(listed.places.jump);
+                places.place = places.place.take().or(listed.places.place);
+                return;
+            }
             if self.kept.plugs.is_empty() {
                 ui.weak(tr("(no entries)"));
             }

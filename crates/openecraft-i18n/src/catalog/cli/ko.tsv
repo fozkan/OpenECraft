@@ -96,7 +96,8 @@ Folder with project files	프로젝트 파일이 있는 폴더
 Folder with project files (instead of a database; default: the current folder)	프로젝트 파일이 있는 폴더(데이터베이스 대신, 기본값: 현재 폴더)
 Further parameters of the export as name=value, separated by commas	name=value 형식의 추가 내보내기 매개 변수(쉼표로 구분)
 GSDML or ESI file	GSDML 또는 ESI 파일
-Generates a schematic page per planned device that has a page macro and is not in the schematic yet	페이지 매크로가 있고 아직 회로도에 없는 계획된 장치마다 회로도 페이지를 생성합니다
+Generates a schematic page per planned device that has a macro and is not in the schematic yet	매크로가 있고 아직 회로도에 없는 계획된 장치마다 회로도 페이지를 생성합니다
+Generates the pages of the configurator rules whose condition holds: a generated page whose rule still gives the same stays as it is, the others are replaced or removed	조건이 충족되는 컨피규레이터 규칙의 페이지를 생성합니다. 규칙의 결과가 같은 생성 페이지는 그대로 유지되고 다른 페이지는 교체되거나 제거됩니다
 Give a device tag	장치 태그를 지정하십시오
 Give either template or path	template 또는 path 중 하나를 지정하세요
 Give the folder the copies go into	사본이 저장될 폴더를 지정하세요
@@ -118,7 +119,7 @@ Imports device descriptions from a GSDML (PROFINET) or ESI (EtherCAT) file into 
 Imports nothing: says what to know before the import (e.g. how many sheets do not fit their page) and which parameters the importer has	아무것도 가져오지 않습니다: 가져오기 전에 알아야 할 내용(예: 페이지에 맞지 않는 시트 수)과 가져오기 도구의 매개 변수를 알려 줍니다
 Imports pre-planning segments and planned devices from CSV or Excel (columns Segment, Tag, Kind, Description, Power (kW), Voltage, Part, Macro)	CSV 또는 Excel에서 사전 계획 세그먼트와 계획된 장치를 가져옵니다(열 Segment, Tag, Kind, Description, Power (kW), Voltage, Part, Macro)
 Imports the comments a reviewer made in a PDF export of the project (notes, text boxes, highlights, shapes, replies) into the review layer; comments imported before are skipped	검토자가 프로젝트의 PDF 내보내기에 작성한 주석(메모, 텍스트 상자, 강조 표시, 도형, 회신)을 검토 레이어로 가져옵니다. 이전에 가져온 주석은 건너뜁니다
-Inserts a macro of a macro library file: a window macro on a page as a macro box, a page macro as a new page after it	매크로 라이브러리 파일의 매크로를 삽입합니다. 창 매크로는 페이지에 매크로 박스로, 페이지 매크로는 그 뒤의 새 페이지로 삽입합니다
+Inserts a macro of a macro library file: on a page as a macro box, or as a new page after it if it holds a whole page	매크로 라이브러리 파일의 매크로를 삽입합니다. 페이지에 매크로 박스로 삽입하거나, 페이지 전체를 포함하면 그 뒤의 새 페이지로 삽입합니다
 Inserts an edited subproject: its pages replace the pages taken out	편집된 하위 프로젝트를 삽입합니다. 해당 페이지가 반출된 페이지를 대체합니다
 Keep the file checked out after the check-in	체크 인 후에도 파일을 체크 아웃 상태로 유지
 Keep the pictures in the drawing with a box in place of each instead of writing them as files beside it (default false)	이미지를 옆에 파일로 저장하지 않고 상자로 표시하여 도면 안에 유지 (기본값 false)
@@ -143,8 +144,8 @@ Local file to put into the vault	Vault에 넣을 로컬 파일
 Local groups of the user, separated by commas	사용자의 로컬 그룹(쉼표로 구분)
 Macro library file (JSON, exported by the editor)	매크로 라이브러리 파일(JSON, 편집기에서 내보냄)
 Macro library file (JSON; created if missing)	매크로 라이브러리 파일(JSON, 없으면 생성됨)
-Macro {} is a page macro	매크로 {}은(는) 페이지 매크로입니다
-Macro {} is a window macro	매크로 {}은(는) 창 매크로입니다
+Macro {} holds a whole page	매크로 {}에는 페이지 전체가 있습니다
+Macro {} holds items of a page	매크로 {}에는 페이지의 항목이 있습니다
 Manufacturer (wildcards); default * (everything)	제조업체(와일드카드). 기본값 *(모두)
 Manufacturer whose parts a manufacturer user maintains	제조업체 사용자가 관리하는 부품의 제조업체
 Maximum number of hits (default 50)	최대 결과 수(기본값 50)
@@ -240,7 +241,6 @@ Replace the file at path if it exists	path에 파일이 있으면 바꾸기
 Replace the project parts by their newer server versions	프로젝트 부품을 최신 서버 버전으로 대체
 Replacement text	대체 텍스트
 Replaces the content of the macro boxes whose macro changed in a macro library file	매크로 라이브러리 파일에서 매크로가 변경된 매크로 박스의 내용을 대체합니다
-Replaces the pages generated before by the page macros of the rules whose condition holds	이전에 생성된 페이지를 조건이 충족되는 규칙의 페이지 매크로로 교체합니다
 Return all part data instead of a summary	요약 대신 모든 부품 데이터 반환
 Revision of the change; returns the part as it was	변경의 개정. 해당 시점의 부품을 반환합니다
 Rights separated by commas: read, edit_parts, delete_parts, edit_catalogs, administer	쉼표로 구분된 권한: read, edit_parts, delete_parts, edit_catalogs, administer
@@ -248,7 +248,7 @@ Role name	역할 이름
 Role of requests without sign-in; none: sign-in needed for reading	로그인하지 않은 요청의 역할. none: 읽으려면 로그인 필요
 Role: reader, manufacturer, editor, admin or a defined role	역할: reader, manufacturer, editor, admin 또는 정의된 역할
 Saves a workspace in a workspace file (created if missing): a new one, or one of the file overwritten, in the arrangement of a built-in workspace as its template	작업 공간을 작업 공간 파일에 저장합니다(없으면 새로 생성). 새로 만들거나 파일의 작업 공간을 덮어쓰며, 기본 작업 공간의 배치를 템플릿으로 사용합니다
-Saves items of a page (window macro) or the whole page (page macro) with the project data they use as a macro or a variant of one in a macro library file	페이지의 항목(창 매크로) 또는 페이지 전체(페이지 매크로)를 사용하는 프로젝트 데이터와 함께 매크로 또는 매크로의 변형으로 매크로 라이브러리 파일에 저장합니다
+Saves items of a page or the whole page with the project data they use as a macro or a variant of one in a macro library file	페이지의 항목 또는 페이지 전체를 사용하는 프로젝트 데이터와 함께 매크로 또는 매크로의 변형으로 매크로 라이브러리 파일에 저장합니다
 Saves the project as a template in the templates folder, with its parameters, formulas and page conditions; a template of the user with the name of a bundled one takes its place	프로젝트를 매개 변수, 수식 및 페이지 조건과 함께 템플릿 폴더에 템플릿으로 저장합니다. 기본 제공 템플릿과 이름이 같은 사용자 템플릿은 그 템플릿을 대신합니다
 Saves the project to its file or to a new path	프로젝트를 해당 파일 또는 새 경로에 저장합니다
 Scale drawings down that do not fit on the page (default: true)	페이지에 맞지 않는 도면 축소(기본값: true)
@@ -342,6 +342,7 @@ openecraft-cli version\n\nShows the version of the command line (also --version 
 undo and redo work in an MCP session only: the command line opens the project anew for every command	undo와 redo는 MCP 세션에서만 작동합니다: 명령줄은 명령마다 프로젝트를 새로 엽니다
 user or group	user 또는 group
 user, workstation or company	user, workstation 또는 company
+{} exists already: give an output to write over it or to choose another file	{}이(가) 이미 있습니다: 덮어쓰거나 다른 파일을 선택하려면 output을 지정하십시오
 {} is a shared project: the command line does not send changes to the project server, nothing was changed. Change it in the editor	{}은(는) 공유 프로젝트입니다: 명령줄은 변경 내용을 프로젝트 서버로 보내지 않으며, 아무것도 변경되지 않았습니다. 편집기에서 변경하세요
 {} is an archive and stays unchanged: save the project as a project file (save_project --path <file>.oec) or convert the archive (convert_project)	{}은(는) 아카이브이므로 변경되지 않습니다: 프로젝트를 프로젝트 파일로 저장(save_project --path <file>.oec)하거나 아카이브를 변환(convert_project)하십시오
 {} is an archive: pass a path to save the project as a project file	{}은(는) 아카이브입니다: 프로젝트를 프로젝트 파일로 저장하려면 경로를 지정하십시오

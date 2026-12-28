@@ -92,7 +92,7 @@ pub fn preplanning_pane(session: &mut Session, plugins: &Plugins, st: &mut Prepl
                 if ui.button(tr("Export Excel…")).clicked() {
                     export = Some(true);
                 }
-                if ui.button(tr("Generate pages")).on_hover_text(tr("A schematic page per planned device with a page macro that is not in the schematic yet (selected segment, otherwise all)")).clicked() {
+                if ui.button(tr("Generate pages")).on_hover_text(tr("A schematic page per planned device with a macro that is not in the schematic yet (selected segment, otherwise all)")).clicked() {
                     actions.push(Action::Generate(sel));
                 }
             });
@@ -297,7 +297,7 @@ fn generate(session: &mut Session, macros: &MacroLibrary, root: Option<u64>) -> 
     Ok(if missing.is_empty() {
         tr_fmt!("{} pages generated", pages.len())
     } else {
-        tr_fmt!("{} pages generated; page macros not found: {}", pages.len(), missing.join(", "))
+        tr_fmt!("{} pages generated; macros not found: {}", pages.len(), missing.join(", "))
     })
 }
 
@@ -396,7 +396,7 @@ pub fn preplanning_segment(session: &Session, st: &mut PreplanningUi, macros: &M
         openecraft_ui::ui_kit::card(ui, |ui| {
             egui::ScrollArea::horizontal().id_salt("pp_devices").auto_shrink([false, true]).show(ui, |ui| {
                 egui::Grid::new("pp_dev").striped(true).num_columns(11).spacing([6.0, 3.0]).show(ui, |ui| {
-                    for h in [tr("Planning object"), tr("Level of detail"), tr("Tag"), tr("Kind"), tr("Description"), tr("kW"), tr("Voltage"), tr("Part"), tr("Page macro"), tr("State"), ""] {
+                    for h in [tr("Planning object"), tr("Level of detail"), tr("Tag"), tr("Kind"), tr("Description"), tr("kW"), tr("Voltage"), tr("Part"), tr("Macro"), tr("State"), ""] {
                         ui.label(RichText::new(h).strong());
                     }
                     ui.end_row();

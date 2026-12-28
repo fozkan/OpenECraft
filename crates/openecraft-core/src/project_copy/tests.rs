@@ -369,3 +369,25 @@ fn a_project_that_starts_anew_takes_no_record_of_programs_along() {
         assert!(!made.checks().is_enabled("safety"));
     }
 }
+
+#[test]
+fn configurations_are_saved_and_copied_with_their_macros() {
+    use crate::macro_class::instances;
+    let mut prj = project();
+    let before = prj.to_json();
+    assert!(!before.contains("\"instances\""));
+    let lib = serde_json::from_str(r#"{"macros": [{"name": "Station", "components": [{"key": "pump", "macro": "Pump"}]}, {"name": "Pump", "kind": "Page"}]}"#).unwrap();
+    let id = instances::create(&mut prj, &lib, "North", "Station").unwrap();
+    instances::pin(&mut prj, id, "pump", Some(crate::model::config::Pin::Detached)).unwrap();
+    assert!(prj.object_ids().contains(&id));
+    // No option and no rule: the configurations alone are written, in one file and in many.
+    let read = Project::from_json(&prj.to_json()).unwrap();
+    let split = crate::storage::join(&crate::storage::split(&prj).unwrap()).unwrap().0;
+    for made in [read, split, copy(&prj, Scope::Full), copy(&prj, Scope::HeaderOnly)] {
+        assert_eq!(made.configuration, prj.configuration);
+        assert_eq!(instances::tree(&made, &made.configuration.instances[0]).unwrap().len(), 2);
+    }
+    // One with options and rules alone is written as before.
+    prj.configuration.instances.clear();
+    assert!(prj.configuration.is_empty() && !serde_json::to_string(&prj.configuration).unwrap().contains("instances"));
+}

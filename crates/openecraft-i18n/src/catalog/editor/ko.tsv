@@ -102,6 +102,7 @@ A new release is shown in the status bar; Install update downloads and installs 
 A numbered section that holds pages like a directory; the page names start with its number (2.3.1)	폴더처럼 페이지를 담는 번호 매긴 구역입니다. 페이지 이름은 그 번호로 시작합니다 (2.3.1)
 A page for every level that has none yet	아직 페이지가 없는 층마다 한 페이지
 A page without rows while no group has any	어느 그룹에도 행이 없는 동안 행 없는 페이지
+A part of the history is damaged or cannot be read, so who deleted an object is uncertain	기록의 일부가 손상되었거나 읽을 수 없어 개체를 삭제한 사람이 확실하지 않습니다
 A picture kept in the form, e.g. the company logo	양식에 저장되는 이미지(예: 회사 로고)
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	프로필은 중립 필드를 특정 시스템의 열 이름에 매핑합니다(예: SAP에서 ERP 번호의 MATNR). 매핑이 없으면 일반적인 영어 및 독일어 이름이 인식됩니다.
 A profile needs a name that no other profile has	프로필에는 다른 프로필에 없는 이름이 필요합니다
@@ -115,7 +116,7 @@ A row for	다음을 위한 행
 A row per element of	다음의 요소마다 한 행
 A scenario operates devices, lets time pass and says what is expected; the project check plays every scenario.	시나리오는 장치를 조작하고, 시간을 경과시키며, 예상 결과를 지정합니다. 프로젝트 검사는 모든 시나리오를 실행합니다.
 A schematic page 3.1, 3.2, … after the current page, kept as sub-page when renumbering	현재 페이지 다음의 회로도 페이지 3.1, 3.2, …(번호를 다시 매길 때 하위 페이지로 유지됨)
-A schematic page per planned device with a page macro that is not in the schematic yet (selected segment, otherwise all)	페이지 매크로가 있고 아직 회로도에 없는 계획된 장치마다 회로도 페이지 한 개(선택한 세그먼트, 없으면 모두)
+A schematic page per planned device with a macro that is not in the schematic yet (selected segment, otherwise all)	매크로가 있고 아직 회로도에 없는 계획된 장치마다 회로도 페이지 한 개(선택한 세그먼트, 없으면 모두)
 A set of each object, such as connection_points or device_parts; empty: a row per object	각 객체의 집합(예: connection_points 또는 device_parts). 비어 있음: 객체마다 한 행
 A sheet that divides the cabinet: click a wall, the roof or the bottom in the 3D view (or the face shown) to put it parallel to it, then drag its grips to move it	캐비닛을 나누는 판: 3D 보기에서 벽, 지붕 또는 바닥(또는 표시된 면)을 클릭하여 평행하게 배치한 다음 그립을 끌어 이동하십시오
 A split project (.oecp) is a folder with one small file per page, device, part and embedded file, for version control such as git: File › Save as split project.	분할 프로젝트(.oecp)는 페이지, 장치, 부품 및 포함된 파일마다 작은 파일이 하나 있는 폴더로, git과 같은 버전 관리용입니다: 파일 › 분할 프로젝트로 저장.
@@ -266,7 +267,6 @@ Approving needs an approver; you are \"{}\".	승인자만 승인할 수 있습�
 Arc	호
 Archive and version	아카이브 및 버전
 Archive project…	프로젝트 아카이브…
-Arms	가지
 Arrange	배치
 Array	어레이
 Arrow at the end	끝 화살표
@@ -430,6 +430,7 @@ Changes	변경 내용
 Changes not saved on the project server yet: finished changes are saved automatically within {} s	변경 내용이 아직 프로젝트 서버에 저장되지 않았습니다: 완료된 변경 내용은 {}초 안에 자동으로 저장됩니다
 Changes not saved on the project server: save them when the server answers again.	변경 내용이 프로젝트 서버에 저장되지 않았습니다: 서버가 다시 응답하면 저장하십시오.
 Changes not saved on the project server: they are saved as soon as the server answers again.	변경 내용이 프로젝트 서버에 저장되지 않았습니다: 서버가 다시 응답하면 바로 저장됩니다.
+Changes not written	변경 내용이 기록되지 않음
 Changes of agents run without asking	에이전트의 변경을 묻지 않고 실행
 Changes since revision {}	개정 {} 이후 변경 내용
 Changes the page order; the name stays	페이지 순서를 바꿉니다. 이름은 그대로입니다
@@ -440,6 +441,8 @@ Check ({} errors)	검사(오류 {}개)
 Check again	다시 검사
 Check all	모두 선택
 Check cancelled: the results shown are those of an earlier state	검사가 취소되었습니다: 표시된 결과는 이전 상태의 것입니다
+Check findings that this project does not have: {}	이 프로젝트에 없는 검사 결과: {}
+Check findings: {}	검사 결과: {}
 Check for updates	업데이트 확인
 Check in project as new version of {}	프로젝트를 {}의 새 버전으로 체크 인
 Check in to Vault	Vault에 체크인
@@ -453,6 +456,7 @@ Check settings: checks, message levels, accepted messages	검사 설정: 검사,
 Check settings…	검사 설정…
 Check the entire project	전체 프로젝트 검사
 Check the project as it is now	현재 상태의 프로젝트 검사
+Check the project of the file	파일의 프로젝트 검사
 Check the selection	선택 항목 검사
 Check this page	이 페이지 검사
 Checked in {} as version {}	{}을(를) 버전 {}(으)로 체크 인했습니다
@@ -461,6 +465,7 @@ Checklist	체크리스트
 Checklist with the mounting state	장착 상태가 포함된 체크리스트
 Checklist with the wiring state	배선 작업 상태가 포함된 체크리스트
 Checks switched off and message levels as a file for other projects	다른 프로젝트용 파일로 저장한 꺼진 검사 및 메시지 수준
+Checks the data of the project in the file and lists its check findings that this project does not have and the planning rules it violates. Neither project is changed.	파일에 있는 프로젝트의 데이터를 검사하고 이 프로젝트에 없는 검사 결과와 위반한 설계 규칙을 표시합니다. 두 프로젝트 모두 변경되지 않습니다.
 Checks the project data (ids, references, device data, options, subprojects) together with the engineering checks.	프로젝트 데이터(ID, 참조, 장치 데이터, 옵션, 하위 프로젝트)를 엔지니어링 검사와 함께 검사합니다.
 Choices	선택 항목
 Choices (separated by commas)	선택 항목(쉼표로 구분)
@@ -724,6 +729,7 @@ DXF imported as page {}: {} drawing elements, {} texts	DXF를 페이지 {}(으)�
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF를 페이지 {}(으)로 가져옴: 도면 요소 {}개, 텍스트 {}개(가져오지 않음: {})
 Dash-dot	일점쇄선
 Dashed	파선
+Data of the project: {}	프로젝트 데이터: {}
 Day	일
 Daylight	주광
 Daylight at the moment	특정 시점의 주광
@@ -773,8 +779,10 @@ Delete this workspace	이 작업 공간 삭제
 Delete variant	변형 삭제
 Delete zone	구역 삭제
 Deleted	삭제됨
+Deleted by {} on {}	{}이(가) 삭제함: {}
 Deleted completely: {} items of the layout, {} functions on the pages	완전히 삭제됨: 레이아웃 요소 {}개, 페이지의 기능 {}개
 Deleted completely: {} items of the layout, {} functions on the pages; {} functions stay on pages that cannot be edited	완전히 삭제됨: 레이아웃 요소 {}개, 페이지의 기능 {}개. 기능 {}개는 편집할 수 없는 페이지에 남습니다
+Deleted on {}	삭제됨: {}
 Deletes the report blocks at and below this level with the pages they generated	이 수준과 그 하위의 보고서 블록을 생성한 페이지와 함께 삭제합니다
 Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone	선택한 장치를 전체 프로젝트에서 삭제합니다: 모든 페이지의 기능, 패널 레이아웃과 3D 뷰의 위치, 장치 데이터. 선택한 단자는 그것만 삭제됩니다
 Deletes this copy of your changes for good	이 변경 내용의 사본을 영구히 삭제합니다
@@ -1178,7 +1186,7 @@ Gap between devices	장치 간 간격
 Gather windows	창 모으기
 Generate all	모두 생성
 Generate pages	페이지 생성
-Generate pages from page macros by options and rules	옵션과 규칙에 따라 페이지 매크로에서 페이지 생성
+Generate pages from macros by options and rules	옵션과 규칙에 따라 매크로에서 페이지 생성
 Generate report pages per strip, plug, cable or device	단자대, 플러그, 케이블 또는 장치별로 보고서 페이지 생성
 Generate schematic from this page	이 페이지에서 회로도 생성
 Generate single-line diagram	단선도 생성
@@ -1238,7 +1246,6 @@ Header row	머리글 행
 Heat map	열 지도
 Heated to {} % of what trips it	트립 수준의 {} %까지 가열됨
 Heating elements, heating circuit manifolds and control boxes	발열체, 난방 분배기 및 제어 박스
-Height (mm)	높이(mm)
 Height above sea level	해발 고도
 Height above the floor	바닥으로부터의 높이
 Height above the plate	플레이트 위 높이
@@ -1566,8 +1573,11 @@ Luminous flux this luminaire gives in emergency operation with an emergency unit
 Macro boxes	매크로 박스
 Macro boxes ({})	매크로 박스({})
 Macro saved to the library	매크로를 라이브러리에 저장했습니다
+Macro {} inserted as page {}	매크로 {0}이(가) 페이지 {1}(으)로 삽입됨
 Macro {} saved	매크로 {} 저장됨
 Macros ({})	매크로 ({})
+Macros inserted from now on are recorded as macro boxes.	지금부터 삽입되는 매크로는 매크로 박스로 기록됩니다.
+Macros placed on the pages (not printed)	페이지에 배치된 매크로(인쇄되지 않음)
 Macro…	매크로…
 Main earthing busbar	주 접지 부스바
 Main part of the device	장치의 주 부품
@@ -1876,6 +1886,7 @@ Not taken: the left button alone selects, draws and moves; hold a modifier or us
 Not the shared project: changes are saved locally until it is opened on the project server again	공유 프로젝트가 아닙니다: 프로젝트 서버에서 다시 열 때까지 변경 사항은 로컬에 저장됩니다
 Not this time	이번에는 안 함
 Not working	동작 안 함
+Nothing can be written to the project folder: the changes are only in the memory of this program. Keep it open and free space on the drive, allow writing to the folder or restore the connection to it: the program tries again by itself. Or save the project in another place with Save as; if a drawing cannot be read for that, keep the program open until the folder is back.	프로젝트 폴더에 아무것도 쓸 수 없습니다. 변경 내용은 이 프로그램의 메모리에만 있습니다. 프로그램을 열어 두고 드라이브의 공간을 확보하거나 폴더에 쓰기를 허용하거나 연결을 복원하십시오. 프로그램이 자동으로 다시 시도합니다. 또는 다른 이름으로 저장을 사용하여 프로젝트를 다른 위치에 저장하십시오. 이때 도면을 읽을 수 없으면 폴더를 다시 사용할 수 있을 때까지 프로그램을 열어 두십시오.
 Nothing exchanged yet.	아직 교환된 내용이 없습니다.
 Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on the page to follow its voltage or current.	아직 변경된 것이 없습니다. 장치를 조작하거나, 페이지의 전선 또는 심볼을 Alt+클릭하여 전압이나 전류를 추적하세요.
 Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	프로젝트에서 이 항목을 참조하는 것은 없지만 수동으로 사용되거나 기본 제공 항목을 대신합니다.
@@ -2053,9 +2064,6 @@ Page graphics	페이지 그래픽
 Page heading	페이지 제목
 Page in new window	새 창에서 페이지
 Page list, devices, parts, panel layout and settings	페이지 목록, 장치, 부품, 패널 레이아웃 및 설정
-Page macro	페이지 매크로
-Page macro {} inserted as page {}	페이지 매크로 {0}이(가) 페이지 {1}(으)로 삽입됨
-Page macro: {}	페이지 매크로: {}
 Page name / number	페이지 이름 / 번호
 Page numbers count	페이지 번호 매기기
 Page properties…	페이지 속성…
@@ -2152,7 +2160,6 @@ Place in the room	공간 내 위치
 Place in the site plan	배치도에 배치
 Place the georeferenced point everything is measured from	모든 측정의 기준이 되는 지리 참조점을 배치합니다
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	설비의 지리 참조점을 배치도에 배치합니다. 좌표는 건물 창에 입력하며 모든 점은 이 점에서 측정됩니다
-Placed	배치됨
 Placed by hand	수동 배치
 Placed by hand; choosing a side places them anew.	수동으로 배치됨. 방향을 선택하면 다시 배치됩니다.
 Placed here: {}	여기에 배치됨: {}
@@ -2402,7 +2409,7 @@ Replace text	텍스트 바꾸기
 Replace with	바꿀 텍스트
 Replace {}	{} 바꾸기
 Replaced by the version on the project server: {}. Your version is kept in the Project server pane.	프로젝트 서버의 버전으로 교체됨: {}. 내 버전은 프로젝트 서버 창에 보관됩니다.
-Replaced when the configurator generates again; switch off to keep the page	컨피규레이터가 다시 생성하면 교체됩니다. 페이지를 유지하려면 끄세요
+Replaced when the configurator generates again and its rule gives something else; switch off to keep the page	컨피규레이터가 다시 생성할 때 규칙의 결과가 달라지면 교체됩니다. 페이지를 유지하려면 끄세요
 Replaced while you held no lock	잠금이 없는 동안 교체됨
 Replaces in free texts, function texts, page, device and cable descriptions; released pages stay	자유 텍스트, 기능 텍스트, 페이지, 장치 및 케이블 설명에서 바꿉니다. 릴리스된 페이지는 그대로 유지됩니다
 Replaces the GEN.* parts in the database with the current example catalog (including models)	데이터베이스의 GEN.* 부품을 현재 예제 카탈로그로 교체합니다(모델 포함)
@@ -2435,6 +2442,7 @@ Reset	재설정
 Reset all to the defaults	모두 기본값으로 재설정
 Reset base point	기준점 초기화
 Reset pane layout	창 배치 재설정
+Reset text position	텍스트 위치 초기화
 Reset the ribbon	리본 초기화
 Reset to automatic placement	자동 배치로 되돌리기
 Reset to level above	위 수준으로 재설정
@@ -2519,7 +2527,7 @@ Rule libraries	규칙 라이브러리
 Rule set {}	규칙 세트 {}
 Rule sets and verification	규칙 세트 및 검증
 Rules	규칙
-Rules insert page macros when their condition holds. Generating replaces the pages generated before; option values fill {OPTION} placeholders.	규칙은 조건이 충족되면 페이지 매크로를 삽입합니다. 생성하면 이전에 생성된 페이지가 교체되며, 옵션 값이 {OPTION} 자리 표시자를 채웁니다.
+Rules insert macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	규칙은 조건이 충족되면 매크로를 삽입합니다. 생성하면 규칙의 결과가 달라진 생성 페이지가 교체되며, 옵션 값이 {OPTION} 자리 표시자를 채웁니다.
 Run	실행
 Run every change of the assistant without asking	어시스턴트의 모든 변경을 묻지 않고 실행
 Run the simulation first	먼저 시뮬레이션을 시작하세요
@@ -2648,6 +2656,7 @@ Select on this page	이 페이지에서 선택
 Select wire	전선 선택
 Select wires on this page	이 페이지에서 전선 선택
 Selection ({})	선택({})
+Selection: {}	선택: {}
 Selective up to (kA)	선택 차단 한계(kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	제조업체가 시험한 장치 쌍의 선택 차단 및 백업 보호(부품 번호별). 시간-전류 곡선에 따른 추정을 대체합니다.
 Semicircle	반원
@@ -2963,6 +2972,7 @@ Test joints	시험 단자
 Text contrast	텍스트 대비
 Text offset	텍스트 오프셋
 Text size	텍스트 크기
+That project was changed while this question was open.	이 질문이 열려 있는 동안 해당 프로젝트가 변경되었습니다.
 The EPLAN Data Portal only offers searching and reading parts: open the data portal window to add its parts.	EPLAN Data Portal은 부품 검색 및 읽기만 제공합니다. 부품을 추가하려면 데이터 포털 창을 여세요.
 The Insert center finds symbols, macros, devices and unplaced functions; favorites and recently used ones come first.	삽입 센터는 심볼, 매크로, 장치, 배치되지 않은 기능을 찾습니다. 즐겨찾기와 최근 사용한 항목이 먼저 표시됩니다.
 The PLC runs: {} cycles of {} ms	PLC 실행 중: {} 사이클(각 {} ms)
@@ -2977,10 +2987,15 @@ The assistant sends your requests, what goes along with them (page, selection, m
 The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project.	어시스턴트는 사용자가 연결한 AI 서비스를 사용자 자신의 키로 사용합니다. 키는 시스템 자격 증명 저장소(Windows)에 보관되거나 이 세션 동안만 유지되며, 설정이나 프로젝트에는 절대 저장되지 않습니다.
 The assistant wants to change the project: {}	어시스턴트가 프로젝트를 변경하려고 합니다: {}
 The band of 500 mm around the task area, as far as it lies in the room	작업 영역 둘레 500 mm 띠, 방 안에 있는 만큼
+The browser cannot store the project any more, and it is not tried again: the changes are only in the memory of this page. Keep it open and use Save, which downloads the project as a file.	브라우저가 프로젝트를 더 이상 저장할 수 없으며 다시 시도하지 않습니다. 변경 내용은 이 페이지의 메모리에만 있습니다. 페이지를 열어 두고 저장을 사용하십시오. 프로젝트가 파일로 다운로드됩니다.
 The browser keeps no settings file: the environment keeps the program default.	브라우저에는 설정 파일이 없습니다. 환경은 프로그램 기본값을 유지합니다.
 The browser keeps no settings file: the name and the recent projects keep the program default; the number of undo steps comes from the project or the program default.	브라우저는 설정 파일을 보관하지 않습니다: 이름과 최근 프로젝트는 프로그램 기본값을 유지하고, 실행 취소 단계 수는 프로젝트 또는 프로그램 기본값에서 가져옵니다.
 The change request is gone	변경 요청이 더 이상 없습니다
 The changes are written in English.	변경 내용은 영어로 작성되어 있습니다.
+The check failed: {}	검사에 실패했습니다: {}
+The check found errors in the project of the file	파일의 프로젝트에서 오류를 찾았습니다
+The check found no errors in the project of the file	파일의 프로젝트에서 오류를 찾지 못했습니다
+The check found no new errors in the project of the file	파일의 프로젝트에서 새 오류를 찾지 못했습니다
 The check warns about cable ducts filled above this level	이 한계를 초과하여 채워진 케이블 덕트에 대해 검사가 경고합니다
 The checkpoints changed meanwhile	그동안 체크포인트가 변경되었습니다
 The checks keep the distances between classes and let classes overlap as set in Layout checks	검사는 레이아웃 검사에 설정된 대로 클래스 간 거리를 유지하고 클래스 간 겹침을 허용합니다
@@ -3026,6 +3041,7 @@ The form comes from the standard {}: make a new scheme of it to change it	양식
 The format changed while this dialog was open. Reopen it to edit the format.	이 대화 상자가 열려 있는 동안 형식이 변경되었습니다. 형식을 편집하려면 다시 여십시오.
 The format is empty: add its first part.	형식이 비어 있습니다. 첫 부분을 추가하십시오.
 The glare rating of the luminaires at the seat where they glare most	조명기구가 가장 눈부신 좌석의 눈부심 등급
+The history could not be read: {}	기록을 읽을 수 없습니다: {}
 The horizontal wire	가로 전선
 The hours of a year the room is in use, by its use	방이 사용되는 연간 시간, 용도에 따름
 The hours of a year the sun shines on the working plane through the bare windows: on average over its points, and at the point with the most	블라인드 없는 창문을 통해 작업면에 햇빛이 드는 연간 시간: 점 평균과 가장 많은 점
@@ -3060,8 +3076,9 @@ The lock was refused	잠금이 거부됨
 The logo is fitted into this area keeping its aspect ratio	로고는 가로세로 비율을 유지하며 이 영역에 맞춰집니다
 The logo of the project properties, e.g. the customer's	프로젝트 속성의 로고(예: 고객의 로고)
 The logos of the manufacturers' catalogs on the parts server, beside the details of a part	부품 서버에 있는 제조업체 카탈로그의 로고를 부품 세부 정보 옆에 표시
-The macro library has no page macros (Macros › Save page as macro…).	매크로 라이브러리에 페이지 매크로가 없습니다(매크로 › 페이지를 매크로로 저장…).
-The macro {} is not a page macro	매크로 {}은(는) 페이지 매크로가 아닙니다
+The macro library has no macro of a whole page (Macros › Save page as macro…).	매크로 라이브러리에 페이지 전체의 매크로가 없습니다(매크로 › 페이지를 매크로로 저장…).
+The macro wrote over values changed by hand: {}	매크로가 직접 변경한 값을 덮어씁니다: {}
+The macro {} does not hold a whole page	매크로 {}에는 페이지 전체가 없습니다
 The main project is closed: nothing can be copied into it.	기본 프로젝트가 닫힘 상태입니다. 아무것도 복사할 수 없습니다.
 The messages are those of an earlier state: check the project again before exporting them	메시지는 이전 상태의 것입니다. 내보내기 전에 프로젝트를 다시 검사하십시오
 The messages of the project check go along with the request	프로젝트 검사 메시지를 요청과 함께 보냅니다
@@ -3085,6 +3102,7 @@ The open project has changes that are not saved on the project server yet. You a
 The open project is a local recovery copy of this project. Its changes are not on the project server and not part of the copy.	열린 프로젝트는 이 프로젝트의 로컬 복구 사본입니다. 그 변경 내용은 프로젝트 서버에 없으며 사본에 포함되지 않습니다.
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	열린 프로젝트는 로컬 복구 사본입니다. 변경 사항은 프로젝트 서버에 저장되지 않았습니다. 공유 프로젝트를 열기 전에 로컬에 저장할지 버릴지 결정합니다.
 The open project keeps its own number of undo steps: {}	열린 프로젝트에는 자체 실행 취소 단계 수가 있습니다: {}
+The operation journal of the project cannot be written, and the files of the project wait: for your answer about the newest file format, or for the end of a job or a merge in the folder. The changes are only in the memory of this program until then. Keep it open; Save says what the files wait for.	프로젝트의 작업 저널을 쓸 수 없으며 프로젝트 파일은 대기 중입니다. 최신 파일 형식에 대한 답변을 기다리거나 폴더에서 작업 또는 병합이 끝나기를 기다립니다. 그때까지 변경 내용은 이 프로그램의 메모리에만 있습니다. 프로그램을 열어 두십시오. 저장을 사용하면 파일이 무엇을 기다리는지 표시됩니다.
 The ordered standards the library items of the project are looked up in, the lists of single kinds, and every item with its standard and pin	프로젝트의 라이브러리 항목을 찾는 순서 있는 표준, 종류별 목록, 그리고 각 항목의 표준과 고정
 The page belongs to a switched-off option – read only	이 페이지는 비활성 옵션에 속합니다 – 읽기 전용
 The page has changed	페이지가 변경되었습니다
@@ -3140,6 +3158,7 @@ The project keeps its revision of this item: unpin it to take the source's	프�
 The project server does not answer: changes are not saved on it until the connection is back	프로젝트 서버가 응답하지 않습니다: 연결이 돌아올 때까지 변경 사항이 서버에 저장되지 않습니다
 The project server has confirmed no save of this session yet	프로젝트 서버가 이 세션의 저장을 아직 확인하지 않았습니다
 The project server {} could not open {}.	프로젝트 서버 {}에서 {}을(를) 열 수 없습니다.
+The project would be saved as {}. There is a project already, which would be replaced.	프로젝트가 {}(으)로 저장됩니다. 그곳에 이미 프로젝트가 있으며, 해당 프로젝트는 바뀝니다.
 The project's list; a change here gives the kind a list of its own.	프로젝트 목록입니다. 여기서 변경하면 이 종류에 자체 목록이 생깁니다.
 The project's own page templates as a file	프로젝트 고유 페이지 템플릿(파일)
 The project's own title blocks	프로젝트 고유 표제란
@@ -3203,6 +3222,7 @@ The text has an error: correct it on the Text tab to edit its elements.	텍스�
 The time on the clocks of the place: drag it through the day	그 장소 시계의 시각: 하루 동안 끌어서 이동합니다
 The timing diagram follows this value now	이제 타임 차트에서 이 값을 추적합니다
 The title block comes from the standard {}: copy it to change it	표제란은 표준 {}에서 왔습니다. 변경하려면 복사하십시오
+The two projects have no IDs in common, so the check findings are not compared: all of the project of the file are listed	두 프로젝트에 공통 ID가 없어 검사 결과를 비교하지 않습니다. 파일의 프로젝트에 있는 모든 결과를 표시합니다
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	조명기구가 가장 눈부신 좌석의 통일 눈부심 등급(UGR)
 The unified glare rating (UGR) of the luminaires the observer sees, as new	관찰자가 보는 조명기구의 통일 눈부심 등급(UGR), 새로
 The update failed	업데이트에 실패했습니다
@@ -3236,6 +3256,7 @@ This page contains schematic content which is not evaluated on non-schematic pag
 This page in the simulated state (SVG)	시뮬레이션 상태의 이 페이지(SVG)
 This plugin is not started before you allow it. What it says about itself is not proven.	이 플러그인은 허용하기 전에는 시작되지 않습니다. 플러그인이 자신에 대해 밝힌 내용은 증명되지 않았습니다.
 This project folder looks like a copy of {}. Give it a new project ID?	이 프로젝트 폴더는 {}의 복사본으로 보입니다. 새 프로젝트 ID를 부여할까요?
+This project has changed since the check	검사 이후 이 프로젝트가 변경되었습니다
 This project is subproject {} of {} (taken out {}). Save it and insert it into the main project when the work is done.	이 프로젝트는 {1}의 하위 프로젝트 {0}입니다({2}에 반출). 작업이 끝나면 저장한 후 주 프로젝트에 삽입하세요.
 This project was made before text sizes were heights of the capitals (ISO 3098): its texts now print about 11 % larger. What becomes of its text sizes?	이 프로젝트는 텍스트 크기가 대문자 높이(ISO 3098)가 되기 전에 만든 것입니다. 이제 텍스트가 약 11 % 더 크게 인쇄됩니다. 텍스트 크기 처리 방법을 선택하십시오.
 This value is no longer followed	이 값은 더 이상 추적되지 않습니다
@@ -3373,6 +3394,7 @@ View back	이전 보기
 View buttons	보기 버튼
 View forward	다음 보기
 View {}	뷰 {}
+Violated planning rules: {}	위반한 설계 규칙: {}
 Visible	표시
 Voltage (line to line)	전압(선간)
 Voltage at maximum power	최대 전력 시 전압
@@ -3422,8 +3444,11 @@ Where the wire starts and ends: a connection point from the part data, one gener
 Whether the columns start again on every page or continue over the pages of the project or of the same structure	열을 페이지마다 다시 시작할지, 프로젝트 또는 같은 구조의 페이지에 걸쳐 이어갈지 여부
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	도구가 점을 기다리는 동안: mm 로 기준점에서 x y, 마지막 점에서 @dx dy 또는 @길이<각도, 페이지에서 !x y 를 입력; 클릭처럼 작동
 Who created the project on the project server and when; not the drawing author below	프로젝트 서버에서 프로젝트를 만든 사람과 시간입니다. 아래의 도면 작성자가 아닙니다
+Who deleted an object is shown once the changes are saved	변경 사항을 저장하면 개체를 삭제한 사람이 표시됩니다
 Whole building	건물 전체
 Whole line-up	전체 열
+Whole page	페이지 전체
+Whole page: {}	페이지 전체: {}
 Whole words	단어 단위로
 Width / going	폭 / 발판
 Width / height (mm)	너비 / 높이(mm)
@@ -3434,9 +3459,6 @@ Width × depth	너비 × 깊이
 Width × height	너비 × 높이
 Width × height (mm)	폭 × 높이(mm)
 Width × height × depth	너비 × 높이 × 깊이
-Window macro: {}	창 매크로: {}
-Window macros inserted from now on are recorded as macro boxes.	지금부터 삽입되는 창 매크로는 매크로 박스로 기록됩니다.
-Window macros placed on the pages (not printed)	페이지에 배치된 창 매크로(인쇄되지 않음)
 Window {}	창 {}
 Windows	창
 Windows of the room	방의 창문
@@ -3554,7 +3576,6 @@ e.g. light blue	예: 하늘색
 e.g. round(POWER_KW * 2, 1)	예: round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	예: 전선이 너무 짧음, 단자 누락
 empty	비어 있음
-female	암
 from the definition point on page {}	{} 페이지의 정의점에서
 from the parts	부품에서
 from the wire	전선에서
@@ -3570,7 +3591,6 @@ kW	kW
 known	알려짐
 low side at the rear	낮은 쪽 뒤
 macOS does not let OpenECraft replace {}: allow OpenECraft in System Settings › Privacy & Security › App Management, or install the downloaded version by hand	macOS가 OpenECraft의 {} 교체를 허용하지 않습니다: 시스템 설정 › 개인정보 보호 및 보안 › 앱 관리에서 OpenECraft를 허용하거나 다운로드한 버전을 직접 설치하십시오
-male	수
 manual	수동
 max. {} °C	최대 {} °C
 may overlap	겹침 허용
@@ -3649,6 +3669,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (standard {})	{} (표준 {})
 {} (subproject of {})	{}({}의 하위 프로젝트)
 {} (template of the user)	{}(사용자 템플릿)
+{} (uncertain)	{} (불확실)
 {} ({} open)	{}(미번역 {}개)
 {} / {} mm  (column {})	{} / {} mm  (열 {})
 {} PLC function texts updated	PLC 기능 텍스트 {}개 업데이트됨
@@ -3728,7 +3749,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} found	{}개 찾음
 {} from {} to {} o'clock: {} lx	{} {}시부터 {}시까지: {} lx
 {} function texts copied	기능 텍스트 {}개를 복사했습니다
-{} generated pages in the project (changes on them are replaced)	프로젝트에 생성된 페이지 {}개(해당 페이지의 변경 내용은 교체됨)
+{} generated pages in the project (one whose rule gives something else now is replaced, with the changes on it)	프로젝트에 생성된 페이지 {}개(규칙의 결과가 달라진 페이지는 변경 내용과 함께 교체됨)
 {} grants on the project	프로젝트에 대한 권한 부여 {}개
 {} h	{} h
 {} h of sunshine, {} kWh/m² a year on the ground	일조 {} h, 지상 {} kWh/m² 연간
@@ -3807,7 +3828,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} pages copied to {}, with 1 definition it lacked	페이지 {}개를 {}에 복사하고 누락된 정의 1개를 추가했습니다
 {} pages copied to {}, with {} definitions it lacked	페이지 {}개를 {}에 복사하고 누락된 정의 {}개를 추가했습니다
 {} pages generated	페이지 {}개를 생성했습니다
-{} pages generated; page macros not found: {}	페이지 {}개를 생성했습니다. 찾을 수 없는 페이지 매크로: {}
+{} pages generated; macros not found: {}	페이지 {}개를 생성했습니다. 찾을 수 없는 매크로: {}
 {} pages get a new name	페이지 {}개에 새 이름이 지정됩니다
 {} pages removed, {} pages generated	페이지 {}개 제거됨, 페이지 {}개 생성됨
 {} pages renamed	페이지 {}개의 이름을 바꿨습니다

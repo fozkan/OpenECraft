@@ -1,0 +1,1 @@
+- **Parameters of a macro in the macros pane:** the parameters, combinations and bindings of a macro are edited below its preview, without JSON. The preview shows what the values below *Insert with* insert, or why they are refused, and the eye beside a combination shows that one (#1556).

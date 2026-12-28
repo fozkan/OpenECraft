@@ -118,7 +118,7 @@ impl Views {
                 self.evaluated += match def.root {
                     ReportRoot::Page => prj.pages.len(),
                     ReportRoot::Cable => prj.cables.len(),
-                    ReportRoot::WireUnit | ReportRoot::Issue | ReportRoot::Comment | ReportRoot::PlcPoint | ReportRoot::StripTerminal | ReportRoot::PlugContact | ReportRoot::Unplaced => rows.rows.len(),
+                    ReportRoot::WireUnit | ReportRoot::Issue | ReportRoot::Comment | ReportRoot::PlcPoint | ReportRoot::StripTerminal | ReportRoot::PlugContact | ReportRoot::PlugSide | ReportRoot::Unplaced => rows.rows.len(),
                     _ => idx.devices.len(),
                 };
                 let issues = read.map(|lang| (an.issues.clone(), lang));

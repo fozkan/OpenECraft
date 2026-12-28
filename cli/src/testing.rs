@@ -599,8 +599,9 @@ impl Repo {
             return None;
         }
         let repo = Repo { manifest: dir.join("P").join("P.oecproj"), dir };
-        // Nothing of the user's own settings: name, signature and hooks.
-        for (key, value) in [("user.name", "Test"), ("user.email", "test@example.com"), ("commit.gpgsign", "false"), ("core.hooksPath", "no-hooks"), ("core.autocrlf", "false")] {
+        // Nothing of the user's own settings: name, signature and hooks. No upkeep of git in the background after a
+        // commit either: it changes the files of `.git` while a test compares them.
+        for (key, value) in [("maintenance.auto", "false"), ("gc.auto", "0"), ("user.name", "Test"), ("user.email", "test@example.com"), ("commit.gpgsign", "false"), ("core.hooksPath", "no-hooks"), ("core.autocrlf", "false")] {
             repo.git(&["config", key, value]);
         }
         repo.git(&["checkout", "-q", "-b", "start"]);

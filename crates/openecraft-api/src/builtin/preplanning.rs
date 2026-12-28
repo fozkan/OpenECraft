@@ -75,7 +75,7 @@ impl Plugin for Preplanning {
                     optional("power", Kind::Num, tr_const!("Planned power in kW")),
                     optional("voltage", Kind::Str, tr_const!("Voltage")),
                     optional("part", Kind::Str, tr_const!("Planned part number")),
-                    optional("macro", Kind::Str, tr_const!("Page macro that generates its schematic")),
+                    optional("macro", Kind::Str, tr_const!("Macro that generates its schematic")),
                 ],
                 plan_device,
             )

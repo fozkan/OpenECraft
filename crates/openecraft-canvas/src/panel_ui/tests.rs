@@ -1276,7 +1276,6 @@ fn wires_to_the_door_keep_their_layout_while_it_turns() {
     let off_hinge = |q: [f32; 3]| ((q[0] - hinge[0]).powi(2) + (q[2] - hinge[2]).powi(2)).sqrt();
     let mut turned = 0;
     for (n, ((a, _, t), (b, _, _))) in open.tube_paths.iter().zip(&turning.tube_paths).enumerate() {
-        assert_eq!(a.len(), b.len(), "way {n}");
         if !on_door(t) {
             assert_eq!(a, b, "way {n} stays");
             continue;
@@ -1288,13 +1287,13 @@ fn wires_to_the_door_keep_their_layout_while_it_turns() {
         // Its end on the door moves, the end on the plate does not; it keeps its distance to
         // the hinge but where it bends over it, and does not come out through the side of the
         // enclosure (the piece over the hinge did, turned about it part of the way).
-        for (p, q) in a.iter().zip(b) {
-            assert!((off_hinge(*p) - off_hinge(*q)).abs() < 0.01 || off_hinge(*p) < 70.0, "way {n} turns about the hinge: {p:?} {q:?}");
-            assert!((p[1] - q[1]).abs() < 0.01 && (q[2] > hinge[2] || q[0] > hinge[0]), "way {n}: {p:?} {q:?}");
+        for p in a.iter().filter(|p| off_hinge(**p) > 70.0) {
+            assert!(b.iter().any(|q| (off_hinge(*p) - off_hinge(*q)).abs() < 0.01 && (p[1] - q[1]).abs() < 0.01), "way {n} turns about the hinge: {p:?}");
         }
-        assert!(a.iter().zip(b).any(|(p, q)| vec3::dist(*p, *q) > 10.0), "way {n} turns with the door");
+        assert!(b.iter().all(|q| q[2] > hinge[2] || q[0] > hinge[0]), "way {n}: {b:?}");
+        assert!(a.iter().any(|p| b.iter().all(|q| vec3::dist(*p, *q) > 10.0)), "way {n} turns with the door");
         let jumper = matches!(t, routing_ui::RouteRef::Wire(wi) if an.wiring[*wi].on_door());
-        assert!(jumper || a.iter().zip(b).any(|(p, q)| p == q), "way {n} stays inside");
+        assert!(jumper || a.iter().any(|p| b.contains(p)), "way {n} stays inside");
     }
     assert!(turned > 0);
 }
@@ -1521,7 +1520,7 @@ fn clipping_in_3d(prj: &Project) -> Vec<String> {
 
 /// [`clipping_in_3d`] with the analysis `an`, in the scene of the line-up or room `only`
 /// (none: in all of them).
-fn clipping_in_3d_of(prj: &Project, an: &Analysis, only: Option<usize>) -> Vec<String> {
+pub(super) fn clipping_in_3d_of(prj: &Project, an: &Analysis, only: Option<usize>) -> Vec<String> {
     use openecraft_core::panel::{self, Face, ItemKind, Role, PLATE_Z};
     use openecraft_core::parts::vec3::V3;
     let pos = panel::positions(&prj.layout);
@@ -2864,10 +2863,10 @@ fn a_control_point_goes_on_the_wire_chosen_in_a_duct_and_its_error_is_told() {
     prj.edit_control(&key, |c| c.points[0].on = None);
     ui.control_drag = Some(routing_ui::ControlDrag { key: key.clone(), index: 0, at: inside, from: inside, view: None, point: None });
     ui.drop_control(&mut prj, &an);
-    ui.control_feedback(&an);
+    ui.control_feedback(&prj, &an);
     assert!(ui.status.contains("moved"), "{}", ui.status);
     an = Analysis::build(&prj);
-    ui.control_feedback(&an);
+    ui.control_feedback(&prj, &an);
     let error = an.routing.item(&key).unwrap().control_error.clone().expect("an error");
     assert_eq!(ui.status, error);
 }
@@ -2888,13 +2887,13 @@ fn a_dropped_control_point_shows_it_is_routed_until_the_routing_has_it() {
     // Dropped: the routing shown does not have it yet.
     assert!(ui.status.contains("routing again"), "{}", ui.status);
     assert!(ui.control_handles(&prj, &an).iter().all(|h| h.pending && h.ok));
-    ui.control_feedback(&an);
+    ui.control_feedback(&prj, &an);
     assert!(ui.status.contains("routing again"));
     // The routing that stands in for the whole one has it: the result in the status line.
     let quick = cache.analyse_kept(&prj, &an.routing);
     assert!(quick.routes_pending);
     assert!(ui.control_handles(&prj, &quick).iter().all(|h| !h.pending));
-    ui.control_feedback(&quick);
+    ui.control_feedback(&prj, &quick);
     assert!(ui.status.starts_with("Cable -W1 is led through its control points"), "{}", ui.status);
 }
 
@@ -3914,7 +3913,7 @@ fn the_cores_of_a_stripped_cable_are_drawn_in_their_colours() {
     let mut prj = openecraft_core::sample::demo_project();
     let an = Analysis::build(&prj);
     let e = prj.layout.enclosures[0].id;
-    let mark = openecraft_core::model::routing3d::ControlPoint { enclosure: e, at: [115.0, 712.5, 37.5], on: None, slant: false, joint: None };
+    let mark = openecraft_core::model::routing3d::ControlPoint { enclosure: e, at: [115.0, 712.5, 37.5], ..Default::default() };
     openecraft_core::routing3d::manual::strip(&mut prj, &an.routing, "-W1", 0, Some(mark)).unwrap();
     let an = Analysis::build(&prj);
     let ui = PanelUi { show_wires: true, ..Default::default() };

@@ -687,6 +687,16 @@ campos propios; su bloque de identificador contiene su texto de función y se co
 arrastra y se ajusta en *Colocación de propiedades* (*Presentación* en las propiedades)
 como el de los demás símbolos.
 
+El identificador de regleta y el número de un borne, y el identificador de tarjeta y la
+dirección de un punto de PLC, se arrastran como el identificador de una bobina: seleccione el
+símbolo y arrastre el texto. *Edición › Restablecer la posición del texto* (también en el menú
+contextual) devuelve el identificador, la designación o el nombre y la referencia cruzada de los
+símbolos seleccionados a su posición automática, y un texto del símbolo a su campo; comandos:
+`move_text`, `reset_text`. En el archivo de página, `tag_offset` y `label_place` colocan también
+estos textos. Si el bloque de identificador de un punto de PLC muestra un texto de función,
+`tag_offset` coloca ese bloque y el identificador de tarjeta queda en su campo; entonces se mueve
+arrastrándolo o con `move_text`.
+
 ## Modo de texto
 
 *Edición › Modo de texto* (Mayús + T) muestra cada texto de los símbolos y conexiones

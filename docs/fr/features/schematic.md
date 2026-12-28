@@ -694,6 +694,15 @@ Les entrées et sorties API écrivent leur repère de carte et leur adresse dans
 se règle dans *Placement des propriétés* (*Affichage* dans les propriétés) comme celui
 des autres symboles.
 
+Le repère de bornier et le numéro d'une borne, le repère de carte et l'adresse d'un point API
+se font glisser comme le repère d'une bobine : sélectionnez le symbole, puis faites glisser le
+texte. *Édition › Réinitialiser la position du texte* (aussi dans le menu contextuel) remet le
+repère, la désignation ou le nom et la référence croisée des symboles sélectionnés à leur place
+automatique, un texte du symbole dans son champ ; commandes : `move_text`, `reset_text`. Dans
+le fichier de page, `tag_offset` et `label_place` placent aussi ces textes. Quand le bloc de
+repère d'un point API montre un texte de fonction, `tag_offset` place ce bloc et le repère de
+carte reste dans son champ ; on le déplace alors en le faisant glisser ou avec `move_text`.
+
 ## Mode texte
 
 *Édition › Mode texte* (Maj + T) affiche chaque texte des symboles et fils sélectionnés

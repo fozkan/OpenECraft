@@ -79,6 +79,12 @@ impl App {
                 let can_add = self.cmd_enabled(Cmd::NewTerminalStrip);
                 let out = self.strips_pane.ui(ui, &self.session, can_add, &sections);
                 self.places_action(out.places);
+                if let Some((def, columns)) = out.columns {
+                    match pane_views::set_columns(&mut self.session, &self.plugins, &def, columns) {
+                        Ok(name) => self.shell.pane_views.choose(&def.root, &name),
+                        Err(e) => self.notify_error(ui.ctx(), e),
+                    }
+                }
                 if out.new_strip {
                     self.run(&ui.ctx().clone(), Cmd::NewTerminalStrip);
                 }
@@ -145,7 +151,11 @@ impl App {
         ui.menu_button(tr("Choose view"), |ui| {
             for root in &roots {
                 if roots.len() > 1 {
-                    ui.weak(if *root == ReportRoot::PlugContact { tr("Plugs") } else { tr("Terminal strips") });
+                    ui.weak(match root {
+                        ReportRoot::PlugContact => tr("Plugs"),
+                        ReportRoot::PlugSide => root.title(),
+                        _ => tr("Terminal strips"),
+                    });
                 }
                 let shown = self.shell.pane_views.shown(&self.plugins, &self.session.prj, root.clone());
                 for def in pane_views::offered(&self.plugins, &self.session.prj, root) {

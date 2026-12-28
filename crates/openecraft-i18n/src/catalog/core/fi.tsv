@@ -530,6 +530,7 @@ Contactor coil KM (GOST)	Kontaktorin kela KM (GOST)
 Contactor main contacts KM (GB)	Kontaktorin pääkoskettimet KM (GB)
 Contactor main contacts KM (GOST)	Kontaktorin pääkoskettimet KM (GOST)
 Contactor main contacts MC (JIS)	Kontaktorin pääkoskettimet MC (JIS)
+Contacts	Koskettimet
 Contacts of relays, contactors and timers	Releiden, kontaktorien ja aikareleiden koskettimet
 Contents	Sisältö
 Continued on the next page	Jatkuu seuraavalla sivulla
@@ -910,6 +911,7 @@ Filled area	Täytetty alue
 Filling the cable ducts	Täytetään kaapelikouruja
 Fills	Täytöt
 Filter fan with outlet filter	Suodatintuuletin poistosuodattimella
+Filter pins…	Suodata nastat…
 Filter rating	Suodatustarkkuus
 Fire barriers and protection against thermal effects	Palokatkot ja suojaus lämpövaikutuksilta
 Firmware version	Laiteohjelmistoversio
@@ -1151,6 +1153,7 @@ Hour meter	Käyttötuntimittari
 House connection box	Liittymiskaappi
 Housing colour	Kotelon väri
 Housing material	Kotelon materiaali
+Housing part	Kotelon osa
 Hybrid inverter (PV, battery, AC)	Hybridi-invertteri (PV, akku, AC)
 Hydraulic motor	Hydraulimoottori
 Hydraulic oil	Hydrauliöljy
@@ -2029,8 +2032,10 @@ Pilot lamp PL (JIS)	Merkkivalo PL (JIS)
 Pilot light (NFPA)	Merkkivalo (NFPA)
 Pilot line	Ohjauslinja
 Pin connection diagram	Pistoliittimen liitäntäkaavio
+Pin side	Nastapuoli
 Pin side (male)	Nastapuoli (uros)
 Pin terminal	Tappikaapelikenkä
+Pin {} of plug {} has only the other side	Pistoliittimen {1} nastalla {0} on vain toinen puoli
 Pipe	Putkisto
 Pipe connection (in / out)	Putkiliitäntä (tulo / lähtö)
 Pipe runs go on the walls, the ceiling or the floor inside the room	Putkireitit kulkevat tilan sisällä seinillä, katossa tai lattiassa
@@ -2060,6 +2065,7 @@ Plug male pin	Pistoliittimen urosnasta
 Plug pin and socket	Pistoliittimen nasta ja holkki
 Plug pin {}	Pistoliittimen nasta {}
 Plug pins	Pistoliittimen nastat
+Plug sides	Pistoliittimien puolet
 Plug tag, e.g. -X10 (default: all plugs)	Liittimen tunnus, esim. -X10 (oletus: kaikki liittimet)
 Plug {} cannot be its own counterpart	Pistoke {} ei voi olla oma vastakappaleensa
 Plug, socket outlet	Pistoliitin, pistorasia
@@ -2375,6 +2381,9 @@ Route {}	Reitti {}
 Route {} has no control point {}	Reitillä {} ei ole ohjauspistettä {}
 Routing cables and pipes in 3D	Reititetään kaapeleita ja putkia 3D-tilassa
 Routing list (3D)	Reititysluettelo (3D)
+Routing rule {}: nothing it applies to runs over the door hinge of the {}, step {} is skipped	Reitityssääntö {}: mikään, jota se koskee, ei kulje saranan yli kohdassa: {}. Vaihe {} ohitetaan
+Routing rule {}: the cable duct, routing path or door crossing of step {} is gone, the step is skipped	Reitityssääntö {}: vaiheen {} johtokourua, reitityspolkua tai oven ylitystä ei enää ole, vaihe ohitetaan
+Routing rule {}: the wire {} does not run over the door hinge of the {}, step {} is skipped	Reitityssääntö {}: johdin {} ei kulje saranan yli kohdassa: {}. Vaihe {} ohitetaan
 Row {} not found	Riviä {} ei löytynyt
 Row {}: no job	Rivi {}: ei työtä
 Row {}: unknown status {}	Rivi {}: tuntematon tila {}
@@ -2385,9 +2394,9 @@ Rule checks	Sääntötarkastukset
 Rule set verification	Sääntökokoelmien validointi
 Rule sets	Sääntöjoukot
 Rule {}: no macro {}	Sääntö {}: ei makroa {}
+Rule {}: the macro {} does not hold a whole page	Sääntö {}: makro {} ei sisällä koko sivua
 Rule {}: {}	Sääntö {}: {}
 Rule {}: {} has no variant {}	Sääntö {}: kohteella {} ei ole muunnelmaa {}
-Rule {}: {} is no page macro	Sääntö {}: {} ei ole sivumakro
 Run-up time	Kiihdytysaika
 SELV, PELV, Electrical separation or none	SELV, PELV, Sähköinen erotus tai ei mitään
 SVG image (one page)	SVG-kuva (yksi sivu)
@@ -2562,6 +2571,7 @@ Socket outlets and power	Pistorasiat ja voima
 Socket outlets office	Toimiston pistorasiat
 Socket outlets workshop	Työpajan pistorasiat
 Socket outlets {}	Pistorasiat {}
+Socket side	Holkkipuoli
 Socket side (female)	Holkkipuoli (naaras)
 Sockets {}	Pistorasiat {}
 Soft starter	Pehmokäynnistin
@@ -3376,6 +3386,7 @@ direct (no ducts)	suora (ei kouruja)
 disturbing	häiritsevä
 does not contain	ei sisällä
 does not equal	ei ole yhtä kuin
+door crossing {} ({})	oven ylitys {} ({})
 draft	luonnos
 eHZ on BKE-I	eHZ BKE-I-alustalla
 enclosures not bayed	koteloita ei ole rivitetty

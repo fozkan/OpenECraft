@@ -15,6 +15,7 @@ use openecraft_core::properties;
 use openecraft_core::symbols::Func;
 use openecraft_core::{device_boxes, harness, ops, panel, routing, strips, tables, wirenum};
 use openecraft_i18n::{tr, tr_fmt};
+use std::collections::BTreeMap;
 
 use super::super::{edit_copy, open_copy};
 use super::super::plugins_ui::run_named;
@@ -243,6 +244,9 @@ pub enum Step {
     /// Sets the value of an input of the symbol (none: its default) by the command `set_symbol_inputs` of the
     /// drawing plugin.
     SymbolInput { symbol: u64, name: String, value: Option<String> },
+    /// Changes the values of a placed macro in place (none: not given any more) by the command `set_macro_values` of
+    /// the drawing plugin.
+    MacroValues { macro_box: u64, values: BTreeMap<String, Option<String>> },
     /// Moves the function to the device with the complete tag.
     MoveToDevice { page: PageRef, symbol: u64, tag: String },
     RenumberContact { page: PageRef, symbol: u64 },
@@ -458,7 +462,13 @@ pub fn properties_step(session: &mut Session, plugins: &Plugins, parts_db: &Part
         })
         .map(|()| None),
         Step::Harness { ends, tag } => {
-            edit_copy(session, "assign_connections_to_harness", |prj| assign_harness(prj, &ends, &tag))?;
+            // The command trims the tag: a harness with blanks around its own is out of its reach.
+            if tag == tag.trim() && plugins.command("assign_harness").is_some() {
+                let keys = openecraft_core::netlist::keys_of(&session.prj, &ends).into_iter().map(|k| k.map(|k| k.to_string())).collect::<Option<Vec<_>>>().ok_or_else(|| tr("Unknown connection").to_string())?;
+                run_named(session, plugins, "assign_harness", serde_json::json!({ "harness": tag, "connections": keys.join(";") }))?;
+            } else {
+                edit_copy(session, "assign_connections_to_harness", |prj| assign_harness(prj, &ends, &tag))?;
+            }
             Ok(Some(if tag.is_empty() { tr_fmt!("{} connections removed from their harness", ends.len()) } else { tr_fmt!("{} connections assigned to {}", ends.len(), tag) }))
         }
         Step::ResetCoreLabels { page, wire } => edit_copy(session, "reset_core_labels", |prj| {
@@ -510,6 +520,21 @@ pub fn properties_step(session: &mut Session, plugins: &Plugins, parts_db: &Part
         })
         .map(|()| None),
         Step::SymbolInput { symbol, name, value } => run_named(session, plugins, "set_symbol_inputs", serde_json::json!({ "id": symbol, "values": { name: value } })).map(|_| None),
+        Step::MacroValues { macro_box, values } => {
+            let done = run_named(session, plugins, "set_macro_values", serde_json::json!({ "macro_box": macro_box, "values": values }))?;
+            let title = |key: &str| properties::valid_key(&session.prj, key).map_or(key.to_string(), |d| d.title().to_string());
+            let text = |o: &serde_json::Value, key: &str| o[key].as_str().unwrap_or_default().to_string();
+            let lost: Vec<String> = done["overwritten"].as_array().into_iter().flatten().map(|o| format!("{} {}: {}", text(o, "device"), title(&text(o, "property")), text(o, "value")).trim().to_string()).collect();
+            let mut notes = Vec::new();
+            if !lost.is_empty() {
+                notes.push(tr_fmt!("The macro wrote over values changed by hand: {}", lost.join("; ")));
+            }
+            let left: Vec<u64> = done["left"].as_array().into_iter().flatten().filter_map(serde_json::Value::as_u64).collect();
+            if !left.is_empty() {
+                notes.push(tr_fmt!("Did not follow the new values, check them: {}", left_items(&session.prj, &left)));
+            }
+            Ok((!notes.is_empty()).then(|| notes.join("\n")))
+        }
         Step::RenameDevice { symbol, tag } => run_named(session, plugins, "rename_symbol_device", serde_json::json!({ "id": symbol, "new_tag": tag })).map(|_| None),
         Step::FunctionDefinition { symbol, key } => run_named(session, plugins, "assign_function_definition", serde_json::json!({ "id": symbol, "function": key })).map(|_| None),
         Step::Command { name, args } => run_named(session, plugins, name, args).map(|_| None),
@@ -520,6 +545,18 @@ pub fn properties_step(session: &mut Session, plugins: &Plugins, parts_db: &Part
         })
         .map(|()| None),
     }
+}
+
+/// What `left` of `set_macro_values` lists, to read: the symbols by their designations, wires and
+/// graphics by their number.
+fn left_items(prj: &Project, left: &[u64]) -> String {
+    let symbols = prj.pages.iter().flat_map(|p| &p.symbols).filter(|s| left.contains(&s.id));
+    let mut out: Vec<String> = symbols.map(|s| if s.label.is_empty() { s.tag.to_string() } else { format!("{}:{}", s.tag, s.label) }).collect();
+    let others = left.len() - out.len();
+    if others > 0 {
+        out.push(tr_fmt!("wires and graphics changed by hand ({})", others));
+    }
+    out.join("; ")
 }
 
 /// Writes what the pane collected: the open edits, then the steps. Every refusal is an error of

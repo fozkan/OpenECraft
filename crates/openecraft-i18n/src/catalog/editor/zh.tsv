@@ -102,6 +102,7 @@ A new release is shown in the status bar; Install update downloads and installs 
 A numbered section that holds pages like a directory; the page names start with its number (2.3.1)	像目录一样包含页的编号分节；页名称以其编号开头 (2.3.1)
 A page for every level that has none yet	为每个还没有页的楼层添加一页
 A page without rows while no group has any	所有组都没有行时保留一个空页
+A part of the history is damaged or cannot be read, so who deleted an object is uncertain	部分历史记录已损坏或无法读取，因此无法确定是谁删除了对象
 A picture kept in the form, e.g. the company logo	保存在表单中的图像，例如公司标志
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	配置文件将中性字段映射到特定系统的列名（例如 SAP 中 ERP 编号对应的 MATNR）。没有映射时，可识别常见的英文和德文名称。
 A profile needs a name that no other profile has	配置文件需要一个其他配置文件没有使用的名称
@@ -115,7 +116,7 @@ A row for	一行对应
 A row per element of	每个元素一行，元素来自
 A scenario operates devices, lets time pass and says what is expected; the project check plays every scenario.	场景会操作设备、等待时间经过并说明预期结果；项目检查会运行每个场景。
 A schematic page 3.1, 3.2, … after the current page, kept as sub-page when renumbering	当前页之后的原理图页 3.1、3.2 …，重新编号时保持为子页
-A schematic page per planned device with a page macro that is not in the schematic yet (selected segment, otherwise all)	为每个具有页宏且尚未在原理图中的已规划设备生成一个原理图页（所选规划段，否则全部）
+A schematic page per planned device with a macro that is not in the schematic yet (selected segment, otherwise all)	为每个具有宏且尚未在原理图中的已规划设备生成一个原理图页（所选规划段，否则全部）
 A set of each object, such as connection_points or device_parts; empty: a row per object	每个对象的集合，如 connection_points 或 device_parts；留空：每个对象一行
 A sheet that divides the cabinet: click a wall, the roof or the bottom in the 3D view (or the face shown) to put it parallel to it, then drag its grips to move it	分隔机柜的板：在 3D 视图中单击侧壁、顶板或底板（或当前显示的面），将其平行放置，然后拖动夹点移动
 A split project (.oecp) is a folder with one small file per page, device, part and embedded file, for version control such as git: File › Save as split project.	拆分项目（.oecp）是一个文件夹，每个页面、设备、部件和嵌入文件各有一个小文件，用于 git 等版本控制：文件 › 另存为拆分项目。
@@ -266,7 +267,6 @@ Approving needs an approver; you are \"{}\".	只有审批人才能批准；你�
 Arc	圆弧
 Archive and version	归档和版本
 Archive project…	归档项目…
-Arms	分支
 Arrange	排列
 Array	阵列
 As a click on the page: a switch changes over, a push button is pressed for a moment	如同在页上单击：开关切换，按钮被短时按下
@@ -429,6 +429,7 @@ Changes	更改
 Changes not saved on the project server yet: finished changes are saved automatically within {} s	更改尚未保存到项目服务器：已完成的更改会在 {} 秒内自动保存
 Changes not saved on the project server: save them when the server answers again.	更改未保存到项目服务器：请在服务器恢复响应后保存。
 Changes not saved on the project server: they are saved as soon as the server answers again.	更改未保存到项目服务器：服务器恢复响应后将立即保存。
+Changes not written	更改未写入
 Changes of agents run without asking	不经询问执行智能体的更改
 Changes since revision {}	自修订 {} 以来的更改
 Changes the page order; the name stays	更改页顺序；名称不变
@@ -439,6 +440,8 @@ Check ({} errors)	检查（{} 个错误）
 Check again	重新检查
 Check all	全部勾选
 Check cancelled: the results shown are those of an earlier state	检查已取消：显示的结果属于较早的状态
+Check findings that this project does not have: {}	此项目没有的检查结果：{}
+Check findings: {}	检查结果：{}
 Check for updates	检查更新
 Check in project as new version of {}	将项目签入为 {} 的新版本
 Check in to Vault	签入到 Vault
@@ -452,6 +455,7 @@ Check settings: checks, message levels, accepted messages	检查设置：检查�
 Check settings…	检查设置…
 Check the entire project	检查整个项目
 Check the project as it is now	按当前状态检查项目
+Check the project of the file	检查文件中的项目
 Check the selection	检查选择
 Check this page	检查此页
 Checked in {} as version {}	已将 {} 签入为版本 {}
@@ -460,6 +464,7 @@ Checklist	检查清单
 Checklist with the mounting state	带安装状态的检查清单
 Checklist with the wiring state	包含接线状态的检查清单
 Checks switched off and message levels as a file for other projects	已关闭的检查和消息级别，保存为文件供其他项目使用
+Checks the data of the project in the file and lists its check findings that this project does not have and the planning rules it violates. Neither project is changed.	检查文件中项目的数据，并列出此项目没有的检查结果和违反的设计规则。两个项目都不会更改。
 Checks the project data (ids, references, device data, options, subprojects) together with the engineering checks.	校验项目数据（ID、引用、设备数据、选项、子项目），并同时运行工程检查。
 Choices	选项值
 Choices (separated by commas)	选项值（以逗号分隔）
@@ -723,6 +728,7 @@ DXF imported as page {}: {} drawing elements, {} texts	已将 DXF 导入为页 {
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	已将 DXF 导入为页 {}：{} 个图形元素，{} 个文本（未导入：{}）
 Dash-dot	点划线
 Dashed	虚线
+Data of the project: {}	项目数据：{}
 Day	日
 Daylight	日光
 Daylight at the moment	当前时刻的日光
@@ -772,8 +778,10 @@ Delete this workspace	删除此工作区
 Delete variant	删除变体
 Delete zone	删除安装区
 Deleted	已删除
+Deleted by {} on {}	由 {} 删除：{}
 Deleted completely: {} items of the layout, {} functions on the pages	已完全删除：布局中的 {} 个元素，页面上的 {} 个功能
 Deleted completely: {} items of the layout, {} functions on the pages; {} functions stay on pages that cannot be edited	已完全删除：布局中的 {} 个元素，页面上的 {} 个功能；{} 个功能保留在无法编辑的页面上
+Deleted on {}	删除时间：{}
 Deletes the report blocks at and below this level with the pages they generated	删除此层级及其下层的报表块及其生成的页面
 Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone	从整个项目中删除所选设备：它们在所有页面上的功能、在柜体布局和3D视图中的位置以及设备数据；所选端子单独删除
 Deletes this copy of your changes for good	永久删除你的更改的此副本
@@ -1177,7 +1185,7 @@ Gap between devices	设备间距
 Gather windows	集中窗口
 Generate all	全部生成
 Generate pages	生成页
-Generate pages from page macros by options and rules	按选项和规则从页宏生成页
+Generate pages from macros by options and rules	按选项和规则从宏生成页
 Generate report pages per strip, plug, cable or device	按端子排、插头、电缆或设备生成报表页
 Generate schematic from this page	从此页生成原理图
 Generate single-line diagram	生成单线图
@@ -1237,7 +1245,6 @@ Header row	标题行
 Heat map	热分布图
 Heated to {} % of what trips it	已发热至脱扣值的 {} %
 Heating elements, heating circuit manifolds and control boxes	加热元件、供暖分配器和控制盒
-Height (mm)	高度 (mm)
 Height above sea level	海拔高度
 Height above the floor	离地高度
 Height above the plate	板以上高度
@@ -1565,8 +1572,11 @@ Luminous flux this luminaire gives in emergency operation with an emergency unit
 Macro boxes	宏边框
 Macro boxes ({})	宏边框 ({})
 Macro saved to the library	宏已保存到库
+Macro {} inserted as page {}	已将宏 {} 插入为页 {}
 Macro {} saved	已保存宏 {}
 Macros ({})	宏 ({})
+Macros inserted from now on are recorded as macro boxes.	此后插入的宏将被记录为宏边框。
+Macros placed on the pages (not printed)	页上放置的宏（不打印）
 Macro…	宏…
 Main earthing busbar	总接地母线
 Main part of the device	设备的主部件
@@ -1874,6 +1884,7 @@ Not taken: the left button alone selects, draws and moves; hold a modifier or us
 Not the shared project: changes are saved locally until it is opened on the project server again	不是共享项目：在项目服务器上重新打开之前，更改将保存在本地
 Not this time	这次不安装
 Not working	未工作
+Nothing can be written to the project folder: the changes are only in the memory of this program. Keep it open and free space on the drive, allow writing to the folder or restore the connection to it: the program tries again by itself. Or save the project in another place with Save as; if a drawing cannot be read for that, keep the program open until the folder is back.	无法向项目文件夹写入任何内容：更改仅保存在本程序的内存中。请保持程序打开，并释放驱动器上的空间、允许写入该文件夹或恢复与它的连接：程序会自动重试。或者用“另存为”将项目保存到其他位置；如果为此无法读取某个图纸，请保持程序打开，直到该文件夹恢复可用。
 Nothing exchanged yet.	尚未进行任何交换。
 Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on the page to follow its voltage or current.	尚无任何变化。操作一个设备，或在页上的导线或符号上按 Alt+单击，以跟踪其电压或电流。
 Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	项目中没有任何内容引用这些项目，但它们由人工使用或替换了内置项目。
@@ -2050,9 +2061,6 @@ Page graphics	页图形
 Page heading	页标题
 Page in new window	在新窗口中显示页面
 Page list, devices, parts, panel layout and settings	页列表、设备、部件、安装板布局和设置
-Page macro	页宏
-Page macro {} inserted as page {}	已将页宏 {} 插入为页 {}
-Page macro: {}	页宏：{}
 Page name / number	页名 / 页码
 Page numbers count	页码计数
 Page properties…	页属性…
@@ -2150,7 +2158,6 @@ Place in the site plan	在总平面图中放置
 Place text	放置文本
 Place the georeferenced point everything is measured from	放置用于测量一切的地理参考点
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	在总平面图中放置设施的地理参考点；其坐标在建筑窗格中输入，所有点都从它测量
-Placed	已放置
 Placed by hand	手动放置
 Placed by hand; choosing a side places them anew.	已手动放置；选择一侧会重新放置它们。
 Placed here: {}	放置在此处：{}
@@ -2400,7 +2407,7 @@ Replace text	替换文本
 Replace with	替换为
 Replace {}	替换 {}
 Replaced by the version on the project server: {}. Your version is kept in the Project server pane.	已被项目服务器上的版本替换：{}。你的版本保留在项目服务器窗格中。
-Replaced when the configurator generates again; switch off to keep the page	配置器再次生成时将被替换；关闭此选项可保留该页
+Replaced when the configurator generates again and its rule gives something else; switch off to keep the page	配置器再次生成且其规则结果改变时将被替换；关闭此选项可保留该页
 Replaced while you held no lock	在你没有锁定时被替换
 Replaces in free texts, function texts, page, device and cable descriptions; released pages stay	在自由文本、功能文本、页描述、设备描述和电缆描述中替换；已发布页保持不变
 Replaces the GEN.* parts in the database with the current example catalog (including models)	用当前示例目录（包括模型）替换数据库中的 GEN.* 部件
@@ -2433,6 +2440,7 @@ Reset	重置
 Reset all to the defaults	全部恢复为默认值
 Reset base point	重置基点
 Reset pane layout	重置窗口布局
+Reset text position	重置文本位置
 Reset the ribbon	重置功能区
 Reset to automatic placement	恢复自动放置
 Reset to level above	重置为上一级别
@@ -2517,7 +2525,7 @@ Rule libraries	规则库
 Rule set {}	规则集 {}
 Rule sets and verification	规则集和验证
 Rules	规则
-Rules insert page macros when their condition holds. Generating replaces the pages generated before; option values fill {OPTION} placeholders.	规则在条件成立时插入页宏。生成操作会替换之前生成的页；选项值填充 {OPTION} 占位符。
+Rules insert macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	规则在条件成立时插入宏。生成操作会替换规则结果已改变的生成页；选项值填充 {OPTION} 占位符。
 Run	运行
 Run every change of the assistant without asking	不经询问执行助手的每项更改
 Run the simulation first	请先运行仿真
@@ -2645,6 +2653,7 @@ Select on this page	在此页上选择
 Select wire	选择导线
 Select wires on this page	选择此页上的导线
 Selection ({})	选择（{}）
+Selection: {}	选择：{}
 Selective up to (kA)	选择性至 (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	经制造商测试的设备对选择性和后备保护，按部件编号。它们将替代根据时间-电流曲线所作的估算。
 Semicircle	半圆
@@ -2960,6 +2969,7 @@ Test joints	测试接头
 Text contrast	文字对比度
 Text offset	文本偏移
 Text size	文本大小
+That project was changed while this question was open.	此问题打开期间，该项目已被更改。
 The EPLAN Data Portal only offers searching and reading parts: open the data portal window to add its parts.	EPLAN Data Portal 仅支持搜索和读取部件：请打开“数据门户”窗口以添加其部件。
 The Insert center finds symbols, macros, devices and unplaced functions; favorites and recently used ones come first.	插入中心可查找符号、宏、设备和未放置的功能；收藏和最近使用的排在前面。
 The PLC runs: {} cycles of {} ms	PLC 正在运行：{} 个周期，每个 {} ms
@@ -2974,10 +2984,15 @@ The assistant sends your requests, what goes along with them (page, selection, m
 The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project.	助手使用您连接的 AI 服务和您自己的密钥。密钥保存在系统的安全存储中（Windows）或仅在本次会话中保留；绝不会保存在设置或项目中。
 The assistant wants to change the project: {}	助手请求更改项目：{}
 The band of 500 mm around the task area, as far as it lies in the room	任务区周围 500 mm 的带，只计其位于房间内的部分
+The browser cannot store the project any more, and it is not tried again: the changes are only in the memory of this page. Keep it open and use Save, which downloads the project as a file.	浏览器无法再保存项目，也不会重试：更改仅保存在本页面的内存中。请保持页面打开，并使用“保存”，它会将项目下载为文件。
 The browser keeps no settings file: the environment keeps the program default.	浏览器没有设置文件：环境保持程序默认值。
 The browser keeps no settings file: the name and the recent projects keep the program default; the number of undo steps comes from the project or the program default.	浏览器不保存设置文件：名称和最近的项目保持程序默认值；撤销步数来自项目或程序默认值。
 The change request is gone	变更请求已不存在
 The changes are written in English.	更改内容用英文编写。
+The check failed: {}	检查失败：{}
+The check found errors in the project of the file	检查发现文件中的项目有错误
+The check found no errors in the project of the file	检查未发现文件中的项目有错误
+The check found no new errors in the project of the file	检查未发现文件中的项目有新错误
 The check warns about cable ducts filled above this level	线槽填充率超过此值时检查会发出警告
 The checkpoints changed meanwhile	检查点在此期间已更改
 The checks keep the distances between classes and let classes overlap as set in Layout checks	检查会保持类别之间的距离，并按“布局检查”中的设置允许类别重叠
@@ -3023,6 +3038,7 @@ The form comes from the standard {}: make a new scheme of it to change it	表单
 The format changed while this dialog was open. Reopen it to edit the format.	此对话框打开期间格式已更改。请重新打开以编辑格式。
 The format is empty: add its first part.	格式为空：请添加第一部分。
 The glare rating of the luminaires at the seat where they glare most	灯具在眩光最强的座位处的眩光评级
+The history could not be read: {}	无法读取历史记录：{}
 The horizontal wire	水平导线
 The hours of a year the room is in use, by its use	房间一年中的使用小时数，按其用途
 The hours of a year the sun shines on the working plane through the bare windows: on average over its points, and at the point with the most	一年中阳光通过无遮阳的窗照到工作面的小时数：其各点的平均值，以及最多处的点
@@ -3057,8 +3073,9 @@ The lock was refused	锁定被拒绝
 The logo is fitted into this area keeping its aspect ratio	标志按原比例缩放到此区域中
 The logo of the project properties, e.g. the customer's	项目属性中的标志，例如客户的标志
 The logos of the manufacturers' catalogs on the parts server, beside the details of a part	部件服务器上制造商目录的标志，显示在部件详细信息旁边
-The macro library has no page macros (Macros › Save page as macro…).	宏库没有页宏（宏 › 将页另存为宏…）。
-The macro {} is not a page macro	宏 {} 不是页宏
+The macro library has no macro of a whole page (Macros › Save page as macro…).	宏库没有整页的宏（宏 › 将页另存为宏…）。
+The macro wrote over values changed by hand: {}	宏覆盖了手动更改的值：{}
+The macro {} does not hold a whole page	宏 {} 不包含整页
 The main project is closed: nothing can be copied into it.	主项目已关闭：无法向其中复制任何内容。
 The messages are those of an earlier state: check the project again before exporting them	这些消息属于较早的状态：导出前请重新检查项目
 The messages of the project check go along with the request	项目检查的消息随请求一起发送
@@ -3082,6 +3099,7 @@ The open project has changes that are not saved on the project server yet. You a
 The open project is a local recovery copy of this project. Its changes are not on the project server and not part of the copy.	打开的项目是此项目的本地恢复副本。其更改不在项目服务器上，也不包含在副本中。
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	打开的项目是本地恢复副本。其更改未保存在项目服务器上；在打开共享项目之前，由您决定将其保存到本地还是放弃。
 The open project keeps its own number of undo steps: {}	打开的项目有自己的撤销步数：{}
+The operation journal of the project cannot be written, and the files of the project wait: for your answer about the newest file format, or for the end of a job or a merge in the folder. The changes are only in the memory of this program until then. Keep it open; Save says what the files wait for.	无法写入项目的操作日志，项目文件正在等待：等待您对最新文件格式的答复，或等待文件夹中的任务或合并结束。在此之前，更改仅保存在本程序的内存中。请保持程序打开；“保存”会说明文件在等待什么。
 The ordered standards the library items of the project are looked up in, the lists of single kinds, and every item with its standard and pin	查找项目库项的有序标准、各类型的列表，以及每个项及其标准和固定
 The page belongs to a switched-off option – read only	该页属于未激活的选项 – 只读
 The page has changed	页面已更改
@@ -3137,6 +3155,7 @@ The project keeps its revision of this item: unpin it to take the source's	项�
 The project server does not answer: changes are not saved on it until the connection is back	项目服务器无响应：在连接恢复之前，更改不会保存到服务器上
 The project server has confirmed no save of this session yet	项目服务器尚未确认本次会话的任何保存
 The project server {} could not open {}.	项目服务器 {} 无法打开 {}。
+The project would be saved as {}. There is a project already, which would be replaced.	项目将保存为 {}。那里已有一个项目，它将被替换。
 The project's list; a change here gives the kind a list of its own.	项目的列表；在此更改会为该类型建立自己的列表。
 The project's own page templates as a file	项目自己的页模板，作为文件
 The project's own title blocks	项目自己的标题栏
@@ -3200,6 +3219,7 @@ The text has an error: correct it on the Text tab to edit its elements.	文本�
 The time on the clocks of the place: drag it through the day	当地时钟的时间：拖动它即可贯穿一天
 The timing diagram follows this value now	时序图现在跟踪此值
 The title block comes from the standard {}: copy it to change it	标题栏来自标准 {}：复制后再更改
+The two projects have no IDs in common, so the check findings are not compared: all of the project of the file are listed	两个项目没有共同的 ID，因此不比较检查结果：列出文件中项目的所有检查结果
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	灯具在眩光最强的座位处的统一眩光评级 (UGR)
 The unified glare rating (UGR) of the luminaires the observer sees, as new	观察者所见灯具的统一眩光评级 (UGR)，新灯具时
 The update failed	更新失败
@@ -3234,6 +3254,7 @@ This page contains schematic content which is not evaluated on non-schematic pag
 This page in the simulated state (SVG)	仿真状态下的此页 (SVG)
 This plugin is not started before you allow it. What it says about itself is not proven.	在您允许之前，此插件不会启动。它对自身的说明未经证实。
 This project folder looks like a copy of {}. Give it a new project ID?	此项目文件夹可能是 {} 的副本。是否为其分配新的项目 ID？
+This project has changed since the check	此项目在检查后已更改
 This project is subproject {} of {} (taken out {}). Save it and insert it into the main project when the work is done.	此项目是 {1} 的子项目 {0}（移出于 {2}）。完成工作后，请保存并将其插入主项目。
 This project was made before text sizes were heights of the capitals (ISO 3098): its texts now print about 11 % larger. What becomes of its text sizes?	此项目创建于文本尺寸采用大写字母高度 (ISO 3098) 之前：其文本现在打印时约大 11 %。如何处理其文本尺寸？
 This value is no longer followed	不再跟踪此值
@@ -3371,6 +3392,7 @@ View back	上一视图
 View buttons	视图按钮
 View forward	下一视图
 View {}	视图 {}
+Violated planning rules: {}	违反的设计规则：{}
 Visible	可见
 Voltage (line to line)	电压（线电压）
 Voltage at maximum power	最大功率点电压
@@ -3419,8 +3441,11 @@ Where the wire starts and ends: a connection point from the part data, one gener
 Whether the columns start again on every page or continue over the pages of the project or of the same structure	列是在每页重新开始，还是在项目或同一结构的页面上连续编号
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	工具等待点时：以 mm 输入相对基点的 x y、相对上一点的 @dx dy 或 @长度<角度，或页面上的 !x y；效果同单击
 Who created the project on the project server and when; not the drawing author below	谁在何时在项目服务器上创建了该项目；不是下方的图纸作者
+Who deleted an object is shown once the changes are saved	保存更改后会显示是谁删除了对象
 Whole building	整个建筑
 Whole line-up	整排
+Whole page	整页
+Whole page: {}	整页：{}
 Whole words	全字匹配
 Width / going	宽度 / 踏步
 Width / height (mm)	宽度 / 高度 (mm)
@@ -3431,9 +3456,6 @@ Width × depth	宽度 × 深度
 Width × height	宽 × 高
 Width × height (mm)	宽 × 高 (mm)
 Width × height × depth	宽 × 高 × 深
-Window macro: {}	窗口宏：{}
-Window macros inserted from now on are recorded as macro boxes.	此后插入的窗口宏将被记录为宏边框。
-Window macros placed on the pages (not printed)	页上放置的窗口宏（不打印）
 Window {}	窗口 {}
 Windows	窗口
 Windows of the room	房间的窗
@@ -3551,7 +3573,6 @@ e.g. light blue	例如 浅蓝色
 e.g. round(POWER_KW * 2, 1)	例如 round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	例如导线太短、缺少端子
 empty	空
-female	插孔
 from the definition point on page {}	来自第 {} 页的定义点
 from the parts	取自部件
 from the wire	来自导线
@@ -3567,7 +3588,6 @@ kW	kW
 known	已知
 low side at the rear	低侧在后
 macOS does not let OpenECraft replace {}: allow OpenECraft in System Settings › Privacy & Security › App Management, or install the downloaded version by hand	macOS 不允许 OpenECraft 替换 {}：请在“系统设置 › 隐私与安全性 › App 管理”中允许 OpenECraft，或手动安装已下载的版本
-male	插针
 manual	手动
 max. {} °C	最高 {} °C
 may overlap	允许重叠
@@ -3646,6 +3666,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (standard {})	{}（标准 {}）
 {} (subproject of {})	{}（{} 的子项目）
 {} (template of the user)	{}（用户模板）
+{} (uncertain)	{}（不确定）
 {} ({} open)	{}（{} 个待翻译）
 {} / {} mm  (column {})	{} / {} mm  （列 {}）
 {} PLC function texts updated	已更新 {} 个 PLC 功能文本
@@ -3725,7 +3746,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} found	找到 {} 个
 {} from {} to {} o'clock: {} lx	{}，{} 点到 {} 点：{} lx
 {} function texts copied	已复制 {} 个功能文本
-{} generated pages in the project (changes on them are replaced)	项目中有 {} 个生成的页（对其所做的更改将被替换）
+{} generated pages in the project (one whose rule gives something else now is replaced, with the changes on it)	项目中有 {} 个生成的页（规则结果已改变的页将连同对其所做的更改一起被替换）
 {} grants on the project	项目上的 {} 项授权
 {} h	{} h
 {} h of sunshine, {} kWh/m² a year on the ground	日照 {} h，地面全年 {} kWh/m²
@@ -3805,7 +3826,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} pages copied to {}, with 1 definition it lacked	已将 {} 页复制到 {}，并添加了 1 个缺少的定义
 {} pages copied to {}, with {} definitions it lacked	已将 {} 页复制到 {}，并添加了 {} 个缺少的定义
 {} pages generated	已生成 {} 页
-{} pages generated; page macros not found: {}	已生成 {} 页；未找到页宏：{}
+{} pages generated; macros not found: {}	已生成 {} 页；未找到宏：{}
 {} pages get a new name	{} 页将获得新名称
 {} pages removed, {} pages generated	已移除 {} 页，已生成 {} 页
 {} pages renamed	已重命名 {} 页

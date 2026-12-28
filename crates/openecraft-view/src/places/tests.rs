@@ -116,3 +116,76 @@ fn a_function_of_a_part_is_read_from_the_parts_database() {
     db.upsert(Part { number: "T.RELAY".into(), functions: vec![FunctionTemplate::new(FnKind::No, "13 14")], ..Default::default() });
     assert_eq!(has(&db), Some(Object::Place("function:-K99:no 13-14".into())));
 }
+
+/// Two pins of a plug wired on both sides, one of them open on its female side.
+fn sided() -> Project {
+    use openecraft_core::plugs::{add_pins, define, Definition};
+    let mut prj = demo_project();
+    define(&mut prj, "-XP9", Definition { side: Some(openecraft_core::symbols::PinKind::Pair), ..Default::default() }).unwrap();
+    add_pins(&mut prj, "-XP9", &["1".into(), "2".into()], None).unwrap();
+    let page = prj.pages.iter().position(|p| !p.symbols.is_empty()).unwrap();
+    let id = prj.new_id();
+    prj.pages[page].symbols.push(SymbolInst { id, sym: "plug_m".into(), tag: "-XP9".into(), label: "2".into(), function_text: "Valve".into(), ..Default::default() });
+    prj.sync_device_ids();
+    prj
+}
+
+#[test]
+fn a_side_of_a_pin_is_a_row_with_the_columns_of_the_view() {
+    let prj = sided();
+    let def = shipped().into_iter().find(|v| v.name == "plug_sides").unwrap();
+    assert_eq!(def.columns.len(), 10);
+    let all = lines(&prj, &view("plug_sides", &SIDE_NAMES));
+    let (_, title, cells, place) = line(&all, "side:-XP9:2 male");
+    assert_eq!((title.as_str(), cells[0].as_str(), cells[1].as_str(), cells[2].as_str(), cells[8].as_str()), ("-XP9:2 (male)", "-XP9", "2", "male", "Valve"));
+    assert!(place.is_some());
+    let (_, _, open, place) = line(&all, "side:-XP9:2 female");
+    assert_eq!((open[2].as_str(), open[8].as_str(), *place), ("female", "", None));
+    assert_ne!(open[11], cells[11], "placed");
+    // A property of the placed symbol, or of the plug for a side without one.
+    let of = lines(&prj, &view("plug_sides", &["function.function_text", "device.tag"]));
+    assert_eq!(line(&of, "side:-XP9:2 male").2, ["Valve", "-XP9"]);
+    assert_eq!(line(&of, "side:-XP9:1 female").2, ["", "-XP9"]);
+}
+
+#[test]
+fn a_property_of_a_symbol_is_empty_at_a_side_without_one() {
+    use openecraft_core::forms::{LevelKey, ReportSort, ViewLevel};
+    use openecraft_core::model::properties::PropDef;
+    use openecraft_core::properties::{define, set_value, ObjectClass, PropValue};
+    let mut prj = sided();
+    define(&mut prj, PropDef { key: "user.tap".into(), name: "Tap".into(), class: ObjectClass::Function, indices: 3, ..Default::default() }).unwrap();
+    let id = prj.pages.iter().flat_map(|p| p.symbols.iter()).find(|s| s.tag == "-XP9").unwrap().id;
+    set_value(&mut prj, &Object::Function(id), "user.tap[2]", &PropValue::Text("T2".into())).unwrap();
+    let formats = ["function.function_text", "tap[2]", "user.tap[2]", "user.tap[ 2 ] & \"/\" & device.tag", "if function.function_text = empty { \"open\" } else { \"used\" }"];
+    let mut def = view("plug_sides", &formats);
+    // As a level, a sort and an input too, whose failures the view reports (`lines` expects none).
+    def.levels = vec![ViewLevel { by: LevelKey::Format("user.tap[2]".into()) }];
+    def.sorts = vec![ReportSort { format: "function.function_text".into(), ..Default::default() }];
+    def.inputs[0].of.push("function.function_text".into());
+    let of = lines(&prj, &def);
+    assert_eq!(line(&of, "side:-XP9:2 male").2, ["Valve", "T2", "T2", "T2/-XP9", "used"]);
+    for side in ["1 male", "1 female", "2 female"] {
+        assert_eq!(line(&of, &format!("side:-XP9:{side}")).2, ["", "", "", "/-XP9", "open"], "{side}");
+    }
+    // A name no property has stays an error.
+    def.columns[0].format = "function.no_such_name".into();
+    assert_eq!(line(&lines(&prj, &def), "side:-XP9:1 male").2[0], openecraft_core::block_format::ERROR_TEXT);
+}
+
+#[test]
+fn the_sides_are_filtered_by_a_stored_filter_the_inputs_and_sorted() {
+    let prj = sided();
+    let (an, idx) = (Analysis::build(&prj), Index::build(&prj));
+    let mut def = view("plug_sides", &["plug.pin", "plug.side"]);
+    def.filter = "plug.side = \"female\"".into();
+    def.sorts = vec![openecraft_core::forms::ReportSort { format: "plug.pin".into(), descending: true }];
+    let found = rows_in(&prj, &idx, Some(&an), &def).unwrap();
+    assert_eq!(found.error, None);
+    let shown = tree(&prj, &def, &found, &ViewParams { inputs: [("text".to_string(), "xp9".to_string())].into(), ..Default::default() }).unwrap();
+    assert_eq!(shown.rows.iter().map(|i| cells(&prj, &def, &found.rows[*i])).collect::<Vec<_>>(), [["2", "female"], ["1", "female"]]);
+    // With other names and a property of the format language, as a filter of a dialog writes it.
+    def.filter = "contains(lower(plug.function_text), \"valve\") and not plug.side = \"female\" and plug.placed and device.tag = \"-XP9\"".into();
+    let found = rows_in(&prj, &idx, Some(&an), &def).unwrap();
+    assert_eq!((found.error.as_deref(), found.rows.len()), (None, 1));
+}

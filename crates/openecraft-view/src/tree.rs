@@ -4,16 +4,17 @@
 //! cells of rows are made one by one for those shown ([`row_title`], [`cells`]).
 
 use crate::messages::{comment_rows, issue_rows, CommentRow, IssueRow};
-use crate::places::{plc_points, plug_contacts, strip_terminals, unplaced_rows, Keys, PlcPoint, PlugContact, StripTerminal, UnplacedRow};
+use crate::places::{pair_sides, plc_points, plug_contacts, plug_sides, strip_terminals, unplaced_rows, Keys, PlcPoint, PlugContact, PlugSide, StripTerminal, UnplacedRow};
 use crate::project::{device_title, sort_groups, structure_tree, Node};
 use openecraft_core::analysis::Analysis;
 use openecraft_core::block_format::{self, compare, describe, evaluate_text, Dep, ERROR_TEXT};
-use openecraft_core::format_lang::Value;
+use openecraft_core::format_lang::{parse, paths, print, Expr, Kind, Span, Value};
 use openecraft_core::forms::{LevelKey, ReportRoot, ViewDef};
 use openecraft_core::index::Index;
 use openecraft_core::model::{natural_cmp, Project};
 use openecraft_core::parts::PartsDb;
-use openecraft_core::properties::{keep_device_symbols, Object};
+use openecraft_core::properties::{keep_device_symbols, Object, ObjectClass};
+use openecraft_core::schema::path::naming;
 use openecraft_core::sections;
 use openecraft_core::netlist::pin_designation;
 use openecraft_core::structure::{self, Dt, WorkArea};
@@ -50,6 +51,8 @@ pub enum Item {
     StripTerminal(StripTerminal),
     /// Root `plug_contact`.
     PlugContact(PlugContact),
+    /// Root `plug_side`.
+    PlugSide(PlugSide),
     /// Root `unplaced`.
     Unplaced(UnplacedRow),
 }
@@ -66,6 +69,7 @@ impl Item {
             Item::PlcPoint(p) => p.value(text),
             Item::StripTerminal(t) => t.value(text),
             Item::PlugContact(c) => c.value(text),
+            Item::PlugSide(s) => s.value(text),
             Item::Unplaced(u) => u.value(text),
         }
     }
@@ -78,6 +82,7 @@ impl Item {
             Item::PlcPoint(p) => p.title(),
             Item::StripTerminal(t) => t.title(),
             Item::PlugContact(c) => c.title(),
+            Item::PlugSide(s) => s.title(),
             Item::Unplaced(u) => u.item.title.clone(),
         }
     }
@@ -128,6 +133,14 @@ impl Row {
     pub fn plug_contact(&self) -> Option<&PlugContact> {
         match self.item.as_deref() {
             Some(Item::PlugContact(c)) => Some(c),
+            _ => None,
+        }
+    }
+
+    /// The side of a pin of a row of the root `plug_side`.
+    pub fn plug_side(&self) -> Option<&PlugSide> {
+        match self.item.as_deref() {
+            Some(Item::PlugSide(s)) => Some(s),
             _ => None,
         }
     }
@@ -268,7 +281,7 @@ impl TreeNode {
 pub fn check(def: &ViewDef) -> Result<(), String> {
     let listed = matches!(
         def.root,
-        ReportRoot::Device | ReportRoot::Page | ReportRoot::Cable | ReportRoot::WireUnit | ReportRoot::Issue | ReportRoot::Comment | ReportRoot::PlcPoint | ReportRoot::StripTerminal | ReportRoot::PlugContact | ReportRoot::Unplaced
+        ReportRoot::Device | ReportRoot::Page | ReportRoot::Cable | ReportRoot::WireUnit | ReportRoot::Issue | ReportRoot::Comment | ReportRoot::PlcPoint | ReportRoot::StripTerminal | ReportRoot::PlugContact | ReportRoot::PlugSide | ReportRoot::Unplaced
     );
     if !listed {
         return Err(tr("A view cannot list this kind of object yet").into());
@@ -372,7 +385,7 @@ pub fn rows(prj: &Project, idx: &Index, def: &ViewDef) -> Result<ViewRows, Strin
 /// channels of the PLC cards and the pins of the plugs (what they are connected to) and the messages
 /// of its check ([`Analysis::issues`]).
 pub fn needs_analysis(def: &ViewDef) -> bool {
-    matches!(def.root, ReportRoot::WireUnit | ReportRoot::Issue | ReportRoot::PlcPoint | ReportRoot::PlugContact)
+    matches!(def.root, ReportRoot::WireUnit | ReportRoot::Issue | ReportRoot::PlcPoint | ReportRoot::PlugContact | ReportRoot::PlugSide)
 }
 
 /// [`rows`] with the analysis `an` of `prj`, which a view of numbering units, PLC
@@ -404,6 +417,10 @@ pub fn rows_with(prj: &Project, idx: &Index, an: Option<&Analysis>, checks: &Has
         ReportRoot::PlcPoint => plc_points(prj, connected()?).into_iter().map(|p| (keys.object("plc", p.card(), p.address()), item(Item::PlcPoint(p)))).collect(),
         ReportRoot::StripTerminal => strip_terminals(prj).into_iter().map(|t| (keys.object("terminal", &t.strip, &t.label), item(Item::StripTerminal(t)))).collect(),
         ReportRoot::PlugContact => plug_contacts(prj, connected()?).into_iter().map(|c| (keys.object("pin", &c.plug, &c.label), item(Item::PlugContact(c)))).collect(),
+        ReportRoot::PlugSide => {
+            let an = connected()?;
+            side_objects(plug_sides(prj, an, |_| true), &mut keys).map(|(object, s)| (object, item(Item::PlugSide(s)))).collect()
+        }
         ReportRoot::Unplaced => unplaced_rows(prj, db).into_iter().map(|u| (u.object(&mut keys), item(Item::Unplaced(u)))).collect(),
         ReportRoot::Cable => prj.cables.iter().map(|c| (Object::Cable(c.tag.clone()), None)).collect(),
         ReportRoot::Page => prj.pages.iter().map(|p| (Object::Page(p.id), None)).collect(),
@@ -423,14 +440,14 @@ pub fn rows_with(prj: &Project, idx: &Index, an: Option<&Analysis>, checks: &Has
 /// designations of a device.
 fn reads_formats(def: &ViewDef) -> bool {
     let levels = def.levels.iter().any(|l| matches!(&l.by, LevelKey::Format(_)));
-    matches!(def.root, ReportRoot::Device | ReportRoot::Page | ReportRoot::Cable) && !is_local(def) && (levels || !def.filter.trim().is_empty() || !def.sorts.is_empty() || !def.inputs.is_empty())
+    matches!(def.root, ReportRoot::Device | ReportRoot::Page | ReportRoot::Cable | ReportRoot::PlugSide) && !is_local(def) && (levels || !def.filter.trim().is_empty() || !def.sorts.is_empty() || !def.inputs.is_empty())
 }
 
 /// The row of `object` with its sort values; none when the filter leaves it out. The first failure
 /// of a format goes to `error`; `own` turns false when a format read beyond the device ([`value`]).
 fn row(prj: &Project, def: &ViewDef, object: Object, item: Option<Box<Item>>, error: &mut Option<String>, own: &mut bool) -> Option<(Row, Vec<Value>)> {
     let mut read = |object: &Object, text: &str| -> Value {
-        let v = item.as_ref().and_then(|u| u.value(text)).unwrap_or_else(|| value(prj, object, text, own));
+        let v = item_value(prj, object, item.as_deref(), text, own);
         if let (Value::Error(message), None) = (&v, &*error) {
             *error = Some(message.clone());
         }
@@ -714,7 +731,81 @@ pub fn cells(prj: &Project, def: &ViewDef, row: &Row) -> Vec<String> {
 /// The value of a format at a row: the names of a numbering unit, a message, a comment or a place
 /// from its [`Item`].
 fn value_of(prj: &Project, row: &Row, text: &str) -> Value {
-    row.item.as_ref().and_then(|u| u.value(text)).unwrap_or_else(|| value(prj, &row.object, text, &mut true))
+    item_value(prj, &row.object, row.item.as_deref(), text, &mut true)
+}
+
+/// The value of a format at a row: one name of its item is read without the interpreter, those in a longer
+/// format are replaced by their values.
+fn item_value(prj: &Project, object: &Object, item: Option<&Item>, text: &str, own: &mut bool) -> Value {
+    let Some(item) = item else { return value(prj, object, text, own) };
+    if let Some(v) = item.value(text) {
+        return v;
+    }
+    let at = reads_at(Some(item));
+    value(prj, at.as_ref().unwrap_or(object), &with_values(prj, item, text), own)
+}
+
+/// The format `text` with the names of `item` in it written as their values (`plug.side = "male"`), and the
+/// properties of a function as `empty` for a side of a plug pin without a symbol, which is read at its plug.
+fn with_values(prj: &Project, item: &Item, text: &str) -> String {
+    let mut out = text.to_string();
+    let Ok(expr) = parse(text) else { return out };
+    let unplaced = matches!(item, Item::PlugSide(s) if s.place().is_none());
+    let mut names: Vec<(Span, Value)> = paths(&expr)
+        .into_iter()
+        .filter_map(|segs| {
+            let (last, before) = segs.split_last()?;
+            if before.iter().any(|s| s.index.is_some()) {
+                return None;
+            }
+            let path: Vec<String> = segs.iter().map(|s| s.name.clone()).collect();
+            let named = if last.index.is_none() { item.value(&path.join(".")) } else { None };
+            let v = named.or_else(|| (unplaced && only_of_functions(prj, &path)).then_some(Value::Empty))?;
+            let end = match &last.index {
+                Some(i) => i.span.end + text[i.span.end..].find(']')? + 1,
+                None => last.span.end,
+            };
+            Some((Span { start: segs[0].span.start, end }, v))
+        })
+        .collect();
+    names.sort_by_key(|n| std::cmp::Reverse(n.0.start));
+    for (span, v) in names {
+        let kind = match v {
+            Value::Bool(b) => Kind::Bool(b),
+            Value::Num(n) => Kind::Num(n),
+            Value::Empty => Kind::Empty,
+            v => Kind::Text(v.text().to_string()),
+        };
+        out.replace_range(span.start..span.end, &print(&Expr { kind, span }));
+    }
+    out
+}
+
+/// Whether the names denote a property that a placed plug pin has and a device has not.
+fn only_of_functions(prj: &Project, names: &[String]) -> bool {
+    // Without a hop: `function.` counts as one from a device too, but leads nowhere there.
+    let has = |class| naming(prj, &[class, ObjectClass::Part], names).map(|found| matches!(found, Some((0, _))));
+    has(ObjectClass::Function) == Ok(true) && has(ObjectClass::Device) == Ok(false)
+}
+
+/// The object whose properties the formats of a row read, when it is not its own: a side of a plug pin reads
+/// its placed symbol, or the plug.
+fn reads_at(item: Option<&Item>) -> Option<Object> {
+    match item {
+        Some(Item::PlugSide(s)) => Some(s.reads()),
+        _ => None,
+    }
+}
+
+/// The sides with their objects, `side:<plug>:<pin> <side>`.
+fn side_objects<'a>(sides: Vec<PlugSide>, keys: &'a mut Keys) -> impl Iterator<Item = (Object, PlugSide)> + 'a {
+    sides.into_iter().map(|s| (keys.object("side", &s.row.plug, &format!("{} {}", s.row.label, s.row.side.name())), s))
+}
+
+/// The rows of the pins of `plug` and of the plug coupled with it, a row for each side, in plug order and with
+/// no view applied: what the plug window shows.
+pub fn side_rows(prj: &Project, an: &Analysis, plug: &str) -> Vec<Row> {
+    side_objects(pair_sides(prj, an, plug), &mut Keys::default()).map(|(object, s)| Row { object, item: Some(Box::new(Item::PlugSide(s))), keys: Vec::new(), search: Vec::new() }).collect()
 }
 
 /// The wires of each cable by tag: page index, wire id and core.
@@ -733,6 +824,7 @@ pub fn target(idx: &Index, cables: &CableWires, row: &Row) -> Option<(usize, u64
         Some(Item::PlcPoint(p)) => return p.place(),
         Some(Item::StripTerminal(t)) => return t.place,
         Some(Item::PlugContact(c)) => return c.place,
+        Some(Item::PlugSide(s)) => return s.place(),
         None => {}
     }
     let tag = match &row.object {

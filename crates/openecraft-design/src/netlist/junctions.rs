@@ -361,7 +361,7 @@ pub fn trace(prj: &Project, net: &Net, tees: &[(usize, &Junction)]) -> Traced {
             }
         }
     }
-    let ctx = Ctx { tees, port_comp, ports_of, pins_of };
+    let ctx = Ctx::new(tees, port_comp, ports_of, pins_of);
     let mut out = Traced::default();
     let mut seen: HashSet<(PinRef, PinRef)> = HashSet::new();
     let mut push = |found: &mut Vec<([PinRef; 2], bool)>, a: PinRef, b: PinRef, handed: bool| {
@@ -371,11 +371,11 @@ pub fn trace(prj: &Project, net: &Net, tees: &[(usize, &Junction)]) -> Traced {
     };
     let mut found = Vec::new();
     for k in 0..tees.len() {
-        for (from, to) in ctx.links(k) {
+        for &(from, to) in &ctx.links[k] {
             let sources = ctx.beyond(k, from, &mut vec![k]);
             for &(b, to_handed) in &ctx.beyond(k, to, &mut vec![k]) {
                 for &(a, from_handed) in &sources {
-                    push(&mut found, a, b, ctx.sourceless(k) || to_handed || from_handed);
+                    push(&mut found, a, b, ctx.sourceless[k] || to_handed || from_handed);
                 }
             }
         }
@@ -413,13 +413,36 @@ struct Ctx<'a> {
     port_comp: HashMap<(usize, TeeDir), usize>,
     ports_of: HashMap<usize, Vec<(usize, TeeDir)>>,
     pins_of: HashMap<usize, Vec<PinRef>>,
+    // Found once for the net: [`Ctx::beyond`] asks for them at every symbol of every way.
+    /// The arms that lead to a device ([`Ctx::find_device`]).
+    reaching: HashSet<(usize, TeeDir)>,
+    /// The links of each symbol ([`Ctx::find_links`]).
+    links: Vec<Vec<(TeeDir, TeeDir)>>,
+    /// Whether the arm several links of a symbol meet at leads to no device.
+    sourceless: Vec<bool>,
+    /// The wires a symbol leads a device to ([`Ctx::find_fed`]).
+    fed: HashSet<usize>,
 }
 
-impl Ctx<'_> {
+impl<'a> Ctx<'a> {
+    fn new(tees: &'a [(usize, &'a Junction)], port_comp: HashMap<(usize, TeeDir), usize>, ports_of: HashMap<usize, Vec<(usize, TeeDir)>>, pins_of: HashMap<usize, Vec<PinRef>>) -> Self {
+        let mut ctx = Ctx { tees, port_comp, ports_of, pins_of, reaching: HashSet::new(), links: Vec::new(), sourceless: Vec::new(), fed: HashSet::new() };
+        let arms = |k: usize| tees[k].1.arms().into_iter().map(move |arm| (k, arm));
+        ctx.reaching = (0..tees.len()).flat_map(arms).filter(|&(k, arm)| ctx.find_device(k, arm)).collect();
+        ctx.links = (0..tees.len()).map(|k| ctx.find_links(k)).collect();
+        ctx.sourceless = (0..tees.len()).map(|k| arms(k).any(|(k, arm)| ctx.is_source(k, arm) && !ctx.reaches_device(k, arm))).collect();
+        ctx.fed = ctx.ports_of.keys().copied().filter(|&c| ctx.find_fed(c)).collect();
+        ctx
+    }
+
+    fn reaches_device(&self, k: usize, arm: TeeDir) -> bool {
+        self.reaching.contains(&(k, arm))
+    }
+
     /// The links of symbol `k` between the arms that lead to a device. An arm without
     /// one hands its place over to the first arm linked with it, so that a T-junction
     /// whose source is a wire end still joins its two targets.
-    fn links(&self, k: usize) -> Vec<(TeeDir, TeeDir)> {
+    fn find_links(&self, k: usize) -> Vec<(TeeDir, TeeDir)> {
         let j = self.tees[k].1;
         let mut links = j.links();
         for arm in j.arms().into_iter().filter(|&arm| !self.reaches_device(k, arm)) {
@@ -432,12 +455,6 @@ impl Ctx<'_> {
         links
     }
 
-    /// Whether the arm several links of symbol `k` meet at leads to no device.
-    fn sourceless(&self, k: usize) -> bool {
-        let j = self.tees[k].1;
-        j.arms().into_iter().any(|arm| self.is_source(k, arm) && !self.reaches_device(k, arm))
-    }
-
     /// Whether several links of symbol `k` meet at arm `arm`.
     fn is_source(&self, k: usize, arm: TeeDir) -> bool {
         self.tees[k].1.links().iter().filter(|&&(a, b)| a == arm || b == arm).count() > 1
@@ -445,15 +462,15 @@ impl Ctx<'_> {
 
     /// Whether a symbol leads a device to the wires `c` through a target arm: the
     /// source of every symbol whose source arm lies on them.
-    fn fed(&self, c: usize) -> bool {
+    fn find_fed(&self, c: usize) -> bool {
         self.ports_of.get(&c).into_iter().flatten().any(|&(k, arm)| {
-            !self.is_source(k, arm) && self.links(k).into_iter().any(|(a, b)| (a == arm && self.reaches_device(k, b)) || (b == arm && self.reaches_device(k, a)))
+            !self.is_source(k, arm) && self.links[k].iter().any(|&(a, b)| (a == arm && self.reaches_device(k, b)) || (b == arm && self.reaches_device(k, a)))
         })
     }
 
     /// Whether a device lies on the wires beyond arm `arm` of symbol `k`, over any
     /// arms of the other symbols.
-    fn reaches_device(&self, k: usize, arm: TeeDir) -> bool {
+    fn find_device(&self, k: usize, arm: TeeDir) -> bool {
         let mut stack: Vec<usize> = self.port_comp.get(&(k, arm)).copied().into_iter().collect();
         let mut visited = HashSet::new();
         while let Some(c) = stack.pop() {
@@ -486,8 +503,8 @@ impl Ctx<'_> {
                 continue;
             }
             path.push(k2);
-            let handed = self.sourceless(k2) || (self.is_source(k, arm) && self.is_source(k2, arm2) && self.fed(c));
-            for (a, b) in self.links(k2) {
+            let handed = self.sourceless[k2] || (self.is_source(k, arm) && self.is_source(k2, arm2) && self.fed.contains(&c));
+            for &(a, b) in &self.links[k2] {
                 let on = if a == arm2 { b } else if b == arm2 { a } else { continue };
                 out.extend(self.beyond(k2, on, path).into_iter().map(|(pin, over)| (pin, over || handed)));
             }

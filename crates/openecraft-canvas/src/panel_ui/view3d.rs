@@ -583,7 +583,7 @@ impl PanelUi {
         if dropped {
             self.drop_control(prj.write(), an);
         }
-        self.control_feedback(an);
+        self.control_feedback(prj, an);
         if placing.is_none() {
             egui::Popup::context_menu(&resp).show(|ui| self.menu_3d(ui, prj, an));
         }
@@ -597,7 +597,7 @@ impl PanelUi {
                 self.pick_plane_3d(prj, ei, cab, under(ptr));
             }
         }
-        let help = if self.hand_tool() { self.hand_help(an) } else { self.help_3d(ui, &resp, placing.is_some(), hanging) };
+        let help = if self.hand_tool() { self.hand_line(an) } else { self.help_3d(ui, &resp, placing.is_some(), hanging).to_string() };
         if (self.hand_tool() || self.hand_marker()) && (resp.hovered() || self.keys_active) && ui.input(|i| i.key_pressed(egui::Key::Escape)) && !egui::Popup::is_any_open(ui.ctx()) {
             self.stop_hand();
         }

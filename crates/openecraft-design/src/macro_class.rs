@@ -2,7 +2,9 @@
 //! ([`Parameter`]) is inserted with values. They choose its drawing, reach the properties of its
 //! children through bindings and the inputs of its symbols by name, and have to be one of its
 //! combinations when it lists some, which also gives the part. [`MacroClassExt::placed`] makes the plain
-//! items of it. A macro without any of these is inserted as it always was.
+//! items of it. A macro without any of these is inserted as it always was. The macros a macro contains
+//! are in [`components`], the changes of single values in [`choice`], the configurations made
+//! of it in [`instances`].
 
 use crate::geom::P;
 use crate::macros::{fill, Macro, MacroExt, MacroVariant};
@@ -16,6 +18,10 @@ use openecraft_base::format_lang::{self, Options, Resolve, ResolveError, Step, V
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_parts::PartRef;
 use std::collections::{BTreeMap, BTreeSet};
+
+pub mod choice;
+pub mod components;
+pub mod instances;
 
 /// The parameter, or the property of the macro, that chooses the drawing.
 pub const VARIANT: &str = "variant";
@@ -66,10 +72,12 @@ fn listed(values: &Values) -> String {
     values.iter().map(|(name, value)| format!("{name}={value}")).collect::<Vec<_>>().join(", ")
 }
 
-/// The parameters with their values, asked by the bindings.
+/// The parameters with their values, asked by the bindings and the rules of components.
 struct Scope<'a> {
     parameters: &'a [Parameter],
     values: &'a Completed,
+    /// The number of the component the rule is for.
+    index: Option<usize>,
 }
 
 impl Resolve for Scope<'_> {
@@ -77,6 +85,9 @@ impl Resolve for Scope<'_> {
         let [Step { name, index: None, .. }] = steps else { return Err(ResolveError::Unknown) };
         if *name == PART {
             return Ok(if self.values.part.is_empty() { Value::Empty } else { Value::Text(self.values.part.clone()) });
+        }
+        if let Some(index) = self.index.filter(|_| name == components::INDEX) {
+            return Ok(Value::Num(index as f64));
         }
         let parameter = self.parameters.iter().find(|p| p.name == *name).ok_or(ResolveError::Unknown)?;
         let text = self.values.values.get(name).ok_or_else(|| ResolveError::Message(tr_fmt!("The parameter {} has no value", name)))?;
@@ -86,10 +97,15 @@ impl Resolve for Scope<'_> {
 
 /// The text the expression `value` gives.
 fn evaluate(value: &str, parameters: &[Parameter], values: &Completed) -> Result<String, String> {
+    result(value, &mut Scope { parameters, values, index: None }).map(|v| v.text())
+}
+
+/// What the expression `value` gives.
+fn result(value: &str, scope: &mut Scope) -> Result<Value, String> {
     let expr = format_lang::parse(value).map_err(|e| tr_fmt!("Expression {}: {}", value, e))?;
-    match format_lang::evaluate(&expr, &mut Scope { parameters, values }, &Options::default()).value {
+    match format_lang::evaluate(&expr, scope, &Options::default()).value {
         Value::Error(e) => Err(tr_fmt!("Expression {}: {}", value, e)),
-        value => Ok(value.text()),
+        value => Ok(value),
     }
 }
 
@@ -113,6 +129,9 @@ pub trait MacroClassExt {
     /// The names of the values to ask for when it is inserted, the variant left out: its parameters, then its
     /// placeholders that are none.
     fn value_names(&self) -> Vec<String>;
+
+    /// Whether the macro reads a value `name`: a parameter, or a placeholder of any of its variants.
+    fn takes(&self, name: &str) -> bool;
 
     /// The values `given` with those that follow: from the one combination that has them, else from the
     /// defaults. Blank values and names that are no parameters are passed over. Refused for a value the parameter
@@ -150,6 +169,10 @@ impl MacroClassExt for Macro {
         let more: Vec<String> = self.placeholders().into_iter().filter(|p| !names.contains(p) && !(self.is_class() && [VARIANT, PART].contains(&p.as_str()))).collect();
         names.extend(more);
         names
+    }
+
+    fn takes(&self, name: &str) -> bool {
+        self.parameter_list().iter().any(|p| p.name == name) || self.variant_names().iter().any(|v| self.drawn(v).is_some_and(|m| m.placeholders().iter().any(|p| p == name)))
     }
 
     fn complete(&self, given: &Values) -> Result<Completed, String> {
@@ -236,6 +259,9 @@ impl MacroClassExt for Macro {
             let free = Parameter { values: Vec::new(), ..p.clone() };
             out.extend(p.values.iter().filter_map(|v| free.check(v).err()));
             out.extend(p.default.as_ref().and_then(|v| p.check(v).err()));
+            if p.kind == ParameterKind::Macro && p.values.is_empty() {
+                out.push(tr_fmt!("The parameter {} chooses a macro and has to list its values", p.name));
+            }
             if p.name == VARIANT {
                 let names = self.variant_names();
                 out.extend(p.values.iter().filter(|v| !names.contains(v)).map(|v| tr_fmt!("There is no variant {}", v)));

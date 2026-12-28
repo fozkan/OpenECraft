@@ -948,6 +948,9 @@ fn list_devices(prj: &Project, _: &Args) -> Result<Value, String> {
                         let mut v = json!({ "id": r.id, "number": r.number, "count": r.count, "total": r.total, "role": r.role.name() });
                         if !r.of_device() {
                             v["pins"] = json!(r.pins);
+                            if let Some(side) = r.side {
+                                v["side"] = json!(side.name());
+                            }
                         }
                         if let Some(main) = d.parts.iter().find(|m| r.role == parts::PartRole::Accessory && m.id == r.accessory_of) {
                             v["accessory_of"] = main.number.clone().into();

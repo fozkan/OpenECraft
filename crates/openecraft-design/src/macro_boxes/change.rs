@@ -157,7 +157,11 @@ struct Change<'a> {
 
 impl<'a> Change<'a> {
     /// Finds the items of the page and of the two drawings that are the same child.
-    fn plan(prj: &Project, page_i: usize, b: &'a MacroBox, live: BTreeSet<u64>, was: Placed, is: Placed, how: How<'a>) -> Result<Self, String> {
+    fn plan(prj: &Project, page_i: usize, b: &'a MacroBox, live: BTreeSet<u64>, mut was: Placed, mut is: Placed, how: How<'a>) -> Result<Self, String> {
+        // An older macro names the symbols of a DXF import by keys the project has no more; a paste repairs them as well.
+        for clip in [&mut was.clip, &mut is.clip].into_iter().filter(|c| c.has_old_dxf_keys()) {
+            clip.repair_dxf_keys(prj);
+        }
         let page = &prj.pages[page_i];
         let there = |c: &Child| match c.kind {
             ChildKind::Symbol => page.symbols.iter().any(|s| s.id == c.item),

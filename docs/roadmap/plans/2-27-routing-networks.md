@@ -218,8 +218,8 @@ the graph built once (2.1 s before, 0.31 s with the new search and the graph bui
   duct. A door without crossings keeps the present way.
   In steps: the crossings are stored on the enclosure (`Enclosure::door_crossings`), with commands and the check
   `door_crossings`; then wires, cables and the calculated length of hoses go through them, first through one for their
-  kind or class, then the nearest. The rules that name one, their place in the front and 3D view and the way of a hose
-  in 3D follow.
+  kind or class, then the nearest; then the rules that name one and their place in the front and 3D view. The way of a
+  hose in 3D follows.
 - **Points as steps** (after PR 3 and #1564): the points on surfaces move into the list of rules, and a wire can mix ducts and
   points. Planned below, in [Points as steps](#points-as-steps).
 

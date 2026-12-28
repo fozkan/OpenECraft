@@ -484,8 +484,10 @@ pub(super) fn pick() -> f32 {
 /// A control point of the selected cable or tube as shown ([`PanelUi::control_handles`]).
 #[derive(Clone, Debug)]
 pub(super) struct Handle {
-    /// Its number along the route, from 0.
+    /// Its place along the route, from 0.
     pub index: usize,
+    /// The number it is shown with ([`PanelUi::number_of`]).
+    pub number: usize,
     /// Where it is shown (layout coordinates).
     pub at: [f32; 3],
     /// The enclosure it is relative to, and the leaf of its door it lies on.
@@ -612,9 +614,9 @@ pub(super) fn draw_handle(painter: &egui::Painter, s: Pos2, h: &Handle) {
     let fill = if h.moving || h.selected { color } else { Color32::WHITE };
     painter.circle(s, crate::env::grip_size() * 0.8, fill, Stroke::new(2.0, color));
     let number = match h.joint {
-        None => (h.index + 1).to_string(),
-        Some(Joint::From) => tr_fmt!("{} · follows from here", h.index + 1),
-        Some(Joint::To) => tr_fmt!("{} · follows up to here", h.index + 1),
+        None => h.number.to_string(),
+        Some(Joint::From) => tr_fmt!("{} · follows from here", h.number),
+        Some(Joint::To) => tr_fmt!("{} · follows up to here", h.number),
     };
     painter.text(s + egui::vec2(8.0, -8.0), egui::Align2::LEFT_BOTTOM, number, egui::FontId::proportional(11.0), color);
     if h.pending {
@@ -852,15 +854,19 @@ impl PanelUi {
         let missed = item.map(|i| i.missed.clone()).unwrap_or_default();
         let shown = passed.len() == c.points.len();
         let pending = self.control_pending(an, key);
+        let back = self.counted_back(prj, an, key);
         c.points
             .iter()
             .enumerate()
             .filter_map(|(index, p)| {
+                let drag = self.control_drag.as_ref().filter(|d| d.key == key && d.index == index);
+                let moved = drag.map(|d| d.at);
+                // (Moved from the door into the cabinet it no longer turns with that.)
+                let p = &drag.and_then(|d| d.point).unwrap_or(*p);
                 let enclosure = prj.layout.enclosures.iter().position(|e| e.id == p.enclosure)?;
-                let moved = self.control_drag.as_ref().filter(|d| d.key == key && d.index == index).map(|d| d.at);
                 let at = moved.or_else(|| (shown && !pending).then(|| passed[index])).or_else(|| routing3d::manual::shown_at(prj, p, half))?;
                 let selected = self.hand.marker == Some(index);
-                Some(Handle { index, at, enclosure, leaf: leaf_of(prj, p), ok: pending || (shown && !missed.contains(&index)), moving: moved.is_some(), pending, selected, joint: p.joint })
+                Some(Handle { index, number: if back { c.points.len() - index } else { index + 1 }, at, enclosure, leaf: leaf_of(prj, p), ok: pending || (shown && !missed.contains(&index)), moving: moved.is_some(), pending, selected, joint: p.joint })
             })
             .collect()
     }
@@ -889,8 +895,8 @@ impl PanelUi {
                         self.hand.kept.remove(n);
                     }
                     self.control_watch = Some((menu.key.clone(), an.id));
-                    self.hand.marker = Some(n);
-                    tr_fmt!("Control point {} added to {}: routing again…", n + 1, menu.key)
+                    self.select_marker(prj, an, &menu.key, n);
+                    tr_fmt!("Control point {} added to {}: routing again…", self.number_of(prj, an, &menu.key, n), menu.key)
                 }
                 Err(e) => e,
             };
@@ -916,11 +922,11 @@ impl PanelUi {
             self.drop_marker(prj, an, &d, point);
             return;
         }
-        self.hand.marker = Some(d.index);
+        self.select_marker(prj, an, &d.key, d.index);
         self.status = match routing3d::move_control(prj, &d.key, d.index, d.at) {
             Ok(()) => {
                 self.control_watch = Some((d.key.clone(), an.id));
-                tr_fmt!("Control point {} of {} moved: routing again…", d.index + 1, d.key)
+                tr_fmt!("Control point {} of {} moved: routing again…", self.number_of(prj, an, &d.key, d.index), d.key)
             }
             Err(e) => e,
         };
@@ -937,7 +943,7 @@ impl PanelUi {
     /// Once the route of a control point just added or moved is searched again (the
     /// routing that stands in for the whole one has it): in the status line whether it is
     /// led through its control points, or why not.
-    pub(super) fn control_feedback(&mut self, an: &Analysis) {
+    pub(super) fn control_feedback(&mut self, prj: &Project, an: &Analysis) {
         let Some((key, before)) = self.control_watch.clone() else { return };
         if an.id == before || (an.routes_pending && !an.routing.rerouted.contains(&key)) {
             return;
@@ -953,6 +959,7 @@ impl PanelUi {
             None if !it.controls.is_empty() => tr_fmt!("{} {} is led through its control points: {} mm", it.kind.title(), it.label, format!("{:.0}", it.length)),
             None => return,
         };
+        self.start_and_target(prj, an, it);
     }
 
     /// Selects a cable or tube: the properties show it, the status its length.

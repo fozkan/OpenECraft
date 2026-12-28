@@ -13,8 +13,8 @@ pub(crate) const REF_FIELDS: [&str; 13] = ["pages", "layout", "harnesses", "fiel
 impl Project {
     /// Every hidden id stored in the project: pages and the objects on them, the
     /// panel layout, cables, harnesses, field wiring, the content of inactive options,
-    /// the devices, the levels of the structure identifiers, the pre-planning and the bus systems
-    /// and stations of the PLC hardware.
+    /// the devices, the levels of the structure identifiers, the pre-planning, the bus systems
+    /// and stations of the PLC hardware and the configurations.
     pub fn object_ids(&self) -> Vec<u64> {
         let mut ids = Vec::new();
         for pg in &self.pages {
@@ -61,6 +61,7 @@ impl Project {
         ids.extend(self.plc.configurations.iter().map(|c| c.id).filter(|id| *id != 0));
         // Report blocks (roadmap 2.33).
         ids.extend(self.report_blocks.iter().map(|b| b.id).filter(|id| *id != 0));
+        ids.extend(self.configuration.instances.iter().map(|i| i.id));
         ids
     }
 

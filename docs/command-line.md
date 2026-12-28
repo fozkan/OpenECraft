@@ -350,7 +350,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   or checkpoint (`--revision B1`, else the last released revision) or an earlier copy of the
   project (`--other @file`) has and the project no longer has: each with its ID, name and page,
   and with the time (UTC), author, client, session, front end and command of its deletion from
-  `history/`. These are `null` when the history does not tell: the line was cleaned up,
+  `history/`. `incomplete` is `true` when a part of the history is damaged or cannot be read: a later
+  deletion can be missing then, so those named are uncertain. The time, author and the rest are `null` when the history does not tell: the line was cleaned up,
   the object went without a deletion of its own, as when a model option is switched off, or
   a later step replaced the project or all objects of the kind. They are also `null` for a
   terminal strip, plug or PLC card that was removed while its device stays. A deleted page
@@ -391,7 +392,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   `data/cables/0.16-31.json`, which hold few cables while every kind takes its IDs from one counter, and one larger than 64 KB in a file of its own; a part in the folder of its manufacturer prefix, named by its part number, `data/parts/SIE/3RT2015-1BB41.json`: the file holds the exact number, the name is ASCII: every character other than letters, digits and a few signs is written as `%` and two hex digits per byte, and a number with lower-case letters gets a short hash in its name, so that two numbers that differ only in case get two files) and `files` (embedded
   documents and images as plain files) next to it. It holds the same project as the
   `.oec` file: `convert_project --path plant.oec --format oecp` writes
-  `plant/plant.oecp`, `--format oec` or `--format oecz` convert back, and `--project
+  `plant/plant.oecp` (a project or file that is there already is written over only when `--output` names it), `--format oec` or `--format oecz` convert back, and `--project
   plant/plant.oecp` works on it like on a project file – a change rewrites only the
   files it concerns. Every file is JSON with one property per line (a point stays on
   one line) and depends only on the content of the project, so saving an unchanged project changes nothing. The first save or commit after

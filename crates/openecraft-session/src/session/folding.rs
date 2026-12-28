@@ -16,14 +16,18 @@
 //! - A fold that fails, or whose job panics, leaves the journal as it was and is tried again.
 //! - An explicit Save is such a job too ([`Session::save_beside`]): the fold, then a save of the whole
 //!   project it was of.
-//! - A Save as another project folder ([`Session::save_as_beside`]) takes the same place: no fold is
+//! - A Save as ([`Session::save_as_beside`]), and the Save of a project in a file, takes the same place: no fold is
 //!   written while its job runs.
 
 use super::*;
 use openecraft_core::changes::ChangeSet;
+use openecraft_core::error_kind::{kind_of, ErrorKind};
 use openecraft_core::store::Saved;
 use openecraft_jobs::Handle;
 use std::path::PathBuf;
+
+/// How often a Save is started again for files another program changed just before they were written.
+const SAVE_TRIES: u32 = 3;
 
 /// What a fold writes and how, taken from the session as it starts.
 struct Fold {
@@ -64,13 +68,17 @@ struct Lines {
 
 /// What came of a fold.
 pub(super) struct Folded {
-    /// The folder as written, with the mark of its changes (`FileSystem::barrier`).
-    pub(super) result: Result<(ProjectFolderStore, Saved, u64), fold::Stopped>,
+    /// The folder as written, with the mark of its changes (`FileSystem::barrier`); none after a Save as.
+    pub(super) result: Result<Option<(ProjectFolderStore, Saved, u64)>, fold::Stopped>,
     /// The folded number, if it was to be written.
     pub(super) seq: Option<u64>,
     pub(super) writer: Writer,
     /// The save of the whole project after it wrote everything and kept no file of another program.
     pub(super) saved: bool,
+    /// Why an explicit Save was not made and of what kind that is, which the job's thread knows.
+    pub(super) failed: Option<(ErrorKind, String)>,
+    /// What a Save as wrote.
+    pub(super) placed: saving_as::Written,
 }
 
 /// A fold being written, with the state of the session it is of.
@@ -86,7 +94,7 @@ pub(super) struct Folding {
     /// [`Fold::due`] and [`Fold::save`].
     due: bool,
     save: bool,
-    /// No fold, but a Save as into this new folder.
+    /// No fold, but a Save as to this place.
     place: Option<saving_as::Place>,
 }
 
@@ -143,6 +151,7 @@ impl Fold {
             }
             (store, saved, mark)
         });
+        let mut failed = result.as_ref().err().map(|stopped| (kind_of(&stopped.error), stopped.error.clone()));
         let saved = match &mut result {
             Ok((store, folded, mark)) if self.save && folded.foreign == 0 => {
                 // The user's, whatever the last step was.
@@ -150,11 +159,12 @@ impl Fold {
                 self.writer.command = "save".into();
                 let saved = store.save_with(&self.committed, Some(&mut self.writer));
                 *mark = self.fs.barrier();
+                failed = saved.as_ref().err().map(|why| (kind_of(why), why.clone()));
                 saved.is_ok_and(|saved| saved.foreign == 0)
             }
             _ => false,
         };
-        Folded { result, seq, writer: self.writer, saved }
+        Folded { result: result.map(Some), seq, writer: self.writer, saved, failed: failed.filter(|_| self.save), placed: Default::default() }
     }
 
     fn commit(&mut self, seq: Option<u64>) -> Result<(ProjectFolderStore, Saved), fold::Stopped> {
@@ -210,17 +220,24 @@ impl Session {
     /// file is compared with the project, as [`Session::fold_now`] and a whole save do. It starts once
     /// the fold being written is over; [`Session::take_saved`] tells what came of it. False, with
     /// nothing done, where the caller has to save itself: without a runner or a folder this session
-    /// writes, with an edit still open, and where the project or the user's answer is needed first
+    /// writes, and where the project or the user's answer is needed first
     /// (files another program changed, a newer file format), and while a job or a merge of git
-    /// changes the folder.
+    /// changes the folder. An edit still open ends here, as it does for a Save on the window's thread that reads files
+    /// another program changed: what is shown is saved, and what the user goes on typing is the next step.
     pub fn save_beside(&mut self) -> bool {
         self.take_merged();
         let here = self.runner.is_some() && self.stored.is_some() && self.on_branch.is_none() && self.guest.is_none();
         let own = self.stored_at.as_deref() == self.file_name.as_deref().map(std::path::Path::new);
-        if !here || !own || self.files_held() || self.lost || self.foreign.is_some() || self.has_open_ops() || self.raised_from().is_some() {
+        if !here || !own || self.files_held() || self.lost || self.foreign.is_some() {
+            return false;
+        }
+        self.commit(true);
+        // The edit may need the newest file format.
+        if self.raised_from().is_some() {
             return false;
         }
         (self.raise.held, self.raise.told, self.discarded) = (false, false, false);
+        (self.save_tries, self.save_refused) = (0, None);
         self.save_due = true;
         self.start_save();
         true
@@ -253,11 +270,48 @@ impl Session {
         self.saved_beside == Some(false)
     }
 
+    /// After a save beside the window that kept files another program changed ([`Session::take_saved`]): takes them in and
+    /// starts the save again. False where none waits to be read, or it cannot run beside the window.
+    pub fn save_again_beside(&mut self) -> bool {
+        if self.foreign.is_none() {
+            return false;
+        }
+        self.fold_now();
+        self.save_beside()
+    }
+
     /// What came of [`Session::save_beside`], once: true when the files have the project as it was
     /// then; false when it failed or kept files another program changed: the caller saves again
     /// itself, which settles such files and tells the error.
     pub fn take_saved(&mut self) -> Option<bool> {
         self.saved_beside.take()
+    }
+
+    /// After a false of [`Session::take_saved`]: why the save is not to be made again by the caller, whose window would wait
+    /// for the other program that writes the folder (`fold::turn`).
+    pub fn take_save_refused(&mut self) -> Option<String> {
+        self.save_refused.take()
+    }
+
+    /// What follows from a Save that was not made: another try, the reason to tell, or the caller makes it again. True when
+    /// the error is dealt with.
+    fn save_failed(&mut self, failed: Option<(ErrorKind, String)>) -> bool {
+        match failed {
+            // Changed at the last look before the write: the next try finds the files so and keeps them.
+            Some((ErrorKind::ChangedElsewhere, _)) if self.save_tries < SAVE_TRIES => {
+                self.save_tries += 1;
+                self.save_due = true;
+                true
+            }
+            Some((ErrorKind::ChangedElsewhere | ErrorKind::Locked, why)) => {
+                (self.saved_beside, self.save_refused) = (Some(false), Some(why));
+                true
+            }
+            _ => {
+                self.saved_beside = Some(false);
+                false
+            }
+        }
     }
 
     fn start_fold(&mut self, runner: &Runner, save: bool) {
@@ -375,21 +429,26 @@ impl Session {
         if let Some(drawings) = &self.drawings {
             drawings.set_folding(false);
         }
-        let Folded { result, seq, writer, saved: written } = match outcome {
+        let Folded { result, seq, writer, saved: written, failed, placed } = match outcome {
             Outcome::Done(folded) => folded,
-            Outcome::Cancelled => Folded { result: Err(String::new().into()), seq: None, writer: self.writer.lend(), saved: false },
+            Outcome::Cancelled => Folded { result: Err(String::new().into()), seq: None, writer: self.writer.lend(), saved: false, failed: None, placed: Default::default() },
             Outcome::Failed(why) => {
                 // How far it came is not known: the next one compares the whole project.
                 (self.folded_rev, self.stored_checked) = (None, false);
-                Folded { result: Err(why.into()), seq: None, writer: self.writer.lend(), saved: false }
+                Folded { result: Err(why.into()), seq: None, writer: self.writer.lend(), saved: false, failed: None, placed: Default::default() }
             }
         };
         self.writer.take_back(writer);
         if let Some(place) = place {
-            return self.placed(place, committed, rev, result.map(|_| ()).map_err(|stopped| stopped.error));
+            return self.placed(place, committed, rev, placed, result.map(|_| ()).map_err(|stopped| stopped.error));
         }
+        let mut told = false;
         if save {
-            self.saved_beside = Some(written);
+            if written {
+                self.saved_beside = Some(true);
+            } else {
+                told = self.save_failed(failed);
+            }
             if !due && !written {
                 // Nothing was to fold: the folder is no more compared with the project than before.
                 self.unfolded_since = since.or(self.unfolded_since);
@@ -397,7 +456,8 @@ impl Session {
             }
         }
         let (store, saved, mark) = match result {
-            Ok(written) => written,
+            Ok(Some(written)) => written,
+            Ok(None) => return,
             Err(fold::Stopped { error, journaled }) => {
                 // The next fold finishes this step first: its changes count from here, also when
                 // an undo takes these back meanwhile.
@@ -407,6 +467,9 @@ impl Session {
                 }
                 self.unfolded_since = since.or(self.unfolded_since);
                 self.retry_fold(error);
+                if told {
+                    self.save_error = None;
+                }
                 return;
             }
         };
@@ -445,7 +508,7 @@ impl Session {
 }
 
 #[cfg(test)]
-pub(super) use tests::{gated, lines, manifest, names, open, rarely, rename_page, threads, Gate, Gated};
+pub(super) use tests::{gated, lines, manifest, names, open, rarely, rename_page, root, threads, Gate, Gated};
 
 #[cfg(test)]
 mod tests;

@@ -126,6 +126,13 @@ pub(super) fn format_text(prj: &mut Project, a: &Args) -> Result<Value, String> 
 
 pub(super) fn reset_text(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let i = editable(prj, a.req("page"))?;
+    if a.str("field").is_none() {
+        let id = a.int("id").unwrap_or_default() as u64;
+        if !prj.pages[i].symbols.iter().any(|s| s.id == id) {
+            return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No symbol with id {}", id)));
+        }
+        return Ok(json!({ "reset": text_fields::reset_places(prj, i, &BTreeSet::from([id])) > 0 }));
+    }
     let f = field_of(prj, i, a)?;
     let reset = text_fields::reset(prj, i, f.owner, f.key);
     let now = field_of(prj, i, a)?;

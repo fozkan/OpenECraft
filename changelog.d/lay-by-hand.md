@@ -1,0 +1,11 @@
+- **Route by hand goes on from the points clicked:** the route starts at the device with the shorter way to the first point, runs through the points in the order they were set and on to the other device, and no longer turns back along the way it had. Between the points and behind the last one the automatic routing lays it through the cable ducts. The line at the bottom of the view names start and target, and the points are numbered from the start.
+- **Laid on later:** *Route by hand* chosen again leaves the points set before in place; a new one goes into the stretch it is nearest to. Backspace takes back click by click.
+- **Dragged across the hinge:** a control point dragged along a ray goes from the open door into the cabinet and from the cabinet onto the door.
+- **Cables stay in the cabinet when its door closes:** the 3D view draws the arc of a cable that runs from the cabinet to the door round the hinge, no longer out through the side of the enclosure.
+- **The arc over the hinge has no knots:** wires and cables run on into it in the direction they come from, on the door and in the cabinet.
+- **Wires on the door stay behind its leaf:** a wire beside a thick cable is no longer drawn through the door.
+- **Cables between ducts on the door and in the cabinet:** a cable that crosses the hinge between two cable ducts goes on through one of them. Some cables to the door the automatic routing found no way for are laid now.
+- **Following on the door:** a route that follows another one over the hinge keeps its place beside it there and leaves it through the cable ducts.
+- **Cores without hooks:** the 3D view no longer draws a sharp hook where a core of a stripped cable, or a wire, gives way to the one beside it, and bends it behind its ferrule where there is too little room for its whole bend radius.
+- **Cores beside the hinge of the door:** those of a cable whose sheath ends between the cable duct on the door and the hinge go straight on to the hinge and not back into the duct first.
+- **Commands:** `lay_route` takes `auto` at a point and `auto_end`, for stretches the automatic routing lays between the points, and the answers show them.

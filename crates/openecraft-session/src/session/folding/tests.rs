@@ -108,6 +108,14 @@ impl Gated {
     }
 }
 
+impl Drop for Gated {
+    fn drop(&mut self) {
+        if !std::thread::panicking() {
+            assert!(!root().exists(), "a test in memory wrote to the disk: {}", root().display());
+        }
+    }
+}
+
 impl FileSystem for Gated {
     fn read(&self, path: &Path) -> io::Result<Vec<u8>> {
         // Poisoned by one of the tests.
@@ -188,8 +196,14 @@ pub(in crate::session) fn threads() -> Runner {
     Runner::new(|work| drop(std::thread::spawn(work)), || {})
 }
 
+/// Where the projects of the tests in memory lie. A session that takes the computer's disk by mistake writes below the
+/// temporary folder, and the test that ends next fails ([`Gated`]).
+pub(in crate::session) fn root() -> PathBuf {
+    std::env::temp_dir().join(format!("openecraft-in-memory-{}", std::process::id()))
+}
+
 pub(in crate::session) fn manifest() -> PathBuf {
-    PathBuf::from("/projects/plant/plant.oecproj")
+    root().join("plant").join("plant.oecproj")
 }
 
 fn read(fs: &Fs) -> Project {
@@ -601,20 +615,46 @@ fn a_kill_at_any_change_of_a_save_beside_the_window_loses_nothing() {
 
 #[test]
 fn a_save_is_left_to_the_caller_where_it_cannot_run_beside_the_window() {
-    let (_, mut s) = gated();
+    let (gated, mut s) = gated();
     rarely(&mut s);
     s.set_runner(None);
     assert!(!s.save_beside(), "no runner");
     s.set_runner(Some(threads()));
     let op = TypedOp::set(&s.prj, s.prj.pages[0].id, PropRef::PageName, Value::Text("Typed".into())).unwrap();
     s.apply_typed(vec![op]).unwrap();
-    assert!(!s.save_beside(), "an edit is open");
-    s.commit(true);
-    assert!(s.save_beside());
+    assert!(s.save_beside() && !s.has_open_ops(), "an edit still open is saved");
     let file = s.file_name.take();
     s.finish_fold();
+    assert_eq!((s.take_saved(), read(&(gated.fs.clone() as Fs)).pages[0].name.as_str()), (Some(true), "Typed"));
     assert!(!s.save_beside(), "no folder of its own");
     s.file_name = file;
+}
+
+/// What is typed on after a Save is a step of its own.
+#[test]
+fn an_edit_that_goes_on_during_a_save_is_the_next_step() {
+    let (gated, mut s) = gated();
+    rarely(&mut s);
+    let name = s.prj.pages[0].name.clone();
+    let typed = |s: &mut Session, text: &str| {
+        let op = TypedOp::set(&s.prj, s.prj.pages[0].id, PropRef::PageName, Value::Text(text.into())).unwrap();
+        s.apply_typed(vec![op]).unwrap();
+    };
+    typed(&mut s, "Ty");
+    gated.set(|g| g.pass = Some(0));
+    assert!(s.save_beside() && gated.stopped(&s));
+    typed(&mut s, "Typed");
+    s.commit(true);
+    gated.open();
+    s.wait_folded();
+    s.take_folded();
+    let files: Fs = gated.fs.clone();
+    assert_eq!((s.take_saved(), read(&files).pages[0].name.as_str(), s.dirty()), (Some(true), "Ty", true));
+    s.undo();
+    assert_eq!(s.prj.pages[0].name, "Ty");
+    s.undo();
+    s.fold_now();
+    assert_eq!((s.prj.pages[0].name.as_str(), read(&files).pages[0].name.as_str()), (name.as_str(), name.as_str()));
 }
 
 /// The state of the app is stored without waiting for a fold: the journal has the edits, and the next

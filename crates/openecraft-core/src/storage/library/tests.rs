@@ -1897,3 +1897,22 @@ fn item_numbers_are_kept_in_the_files_of_their_items() {
     let shipped = crate::symlib::shipped_symbol(&prj, "user:acme_lamp", None, "general", Some(crate::symbols::Category::Loads), None).unwrap();
     assert!(shipped.number.is_empty());
 }
+
+/// A library file an older version wrote gives the symbol the key it has in the project (#2156).
+#[test]
+fn a_symbol_file_with_the_older_key_of_a_dxf_symbol_is_repaired() {
+    let mut prj = demo_project();
+    prj.symbols.push(crate::model::symlib::UserSymbol { key: "user:dxf:demo".into(), name: "DEMO".into(), ..Default::default() });
+    let mut changed = 0;
+    let next = with_files(&prj, &BTreeSet::from(["symbol".to_string()]), |files| {
+        for content in files.values_mut() {
+            let text = String::from_utf8(content.clone()).unwrap();
+            changed += text.matches("\"user:dxf:demo\"").count();
+            *content = text.replace("\"user:dxf:demo\"", "\"dxf_demo\"").into_bytes();
+        }
+        Ok(())
+    })
+    .unwrap();
+    assert!(changed > 0);
+    assert!(next.symbols == prj.symbols);
+}

@@ -94,7 +94,7 @@ fn what_goes_to_the_door_takes_the_crossing_meant_for_it_then_the_nearest() {
         DoorCrossing { leaf: 2, ..of(6, 300.0, PathKind::Any, &[]) },
     ];
     let wire = Carried { kind: RouteKind::Wire, class: Class::Power };
-    let at = |x: f32, y: f32, carried, led| taken(&e, x, y, carried, led).map(|(c, y)| (c.id, y));
+    let at = |x: f32, y: f32, carried: Carried, led| taken(&e, x, y, carried.into(), led).0.map(|(c, y)| (c.id, y));
     // The nearest one, at the edge that is nearer or where it comes to it.
     assert_eq!(at(100.0, 200.0, wire, false), Some((1, 125.0)));
     assert_eq!(at(100.0, 510.0, wire, false), Some((2, 510.0)));
@@ -107,12 +107,60 @@ fn what_goes_to_the_door_takes_the_crossing_meant_for_it_then_the_nearest() {
     assert_eq!(at(100.0, 200.0, wire, true), None);
     assert_eq!(at(100.0, 110.0, wire, true), Some((1, 110.0)));
     e.door_crossings.retain(|c| c.id == 3);
-    assert!(taken(&e, 100.0, 200.0, wire, false).is_none(), "none admits it");
+    assert!(taken(&e, 100.0, 200.0, wire.into(), false).0.is_none(), "none admits it");
     // What reaches beyond the leaf ends at its edge; one all beyond it takes nothing.
     e.door_crossings = vec![crossing(7, 0, 990.0, 50.0)];
-    assert_eq!(taken(&e, 100.0, 1000.0, wire, false).map(|t| t.1), Some(1000.0));
+    assert_eq!(taken(&e, 100.0, 1000.0, wire.into(), false).0.map(|t| t.1), Some(1000.0));
     e.door_crossings[0].y = 1100.0;
-    assert!(taken(&e, 100.0, 1000.0, wire, false).is_none());
+    assert!(taken(&e, 100.0, 1000.0, wire.into(), false).0.is_none());
+}
+
+#[test]
+fn the_routing_rules_choose_among_the_crossings_that_admit_it() {
+    let mut e = Enclosure { width: 800.0, height: 1000.0, ..Default::default() };
+    assert!(doors::set(&mut e, "2"));
+    let cables = DoorCrossing { kind: PathKind::Cables, ..crossing(4, 0, 900.0, 50.0) };
+    e.door_crossings = vec![crossing(1, 0, 100.0, 50.0), crossing(2, 0, 500.0, 50.0), crossing(3, 0, 700.0, 50.0), cables, crossing(5, 1, 100.0, 50.0)];
+    let (yes, no) = (Take::Through, Take::Avoid);
+    // The steps as (rule, take, crossing): the crossing taken, the crossings of the steps that decided it, and those of the
+    // steps skipped with the rule above.
+    let by = |steps: &[(u64, Take, u64)], y: f32, led: bool| {
+        let steps: Vec<Step> = steps.iter().map(|&(rule, take, object)| Step { rule, index: 0, take, object, at: 0.0, below: false }).collect();
+        let who = Crosser { carried: Carried { kind: RouteKind::Wire, class: Class::Power }, steps: &steps };
+        let (taken, ruled) = taken(&e, 100.0, y, who, led);
+        assert!(!ruled.led, "nothing about its way in the cabinet");
+        (taken.map(|t| t.0.id), ruled.crossings.iter().map(|s| s.object).collect::<Vec<_>>(), ruled.skipped.iter().map(|(s, by)| (s.object, *by)).collect::<Vec<_>>())
+    };
+    assert_eq!(by(&[], 100.0, false), (Some(1), vec![], vec![]));
+    assert_eq!(by(&[(9, yes, 2)], 100.0, false), (Some(2), vec![2], vec![]));
+    assert_eq!(by(&[(9, no, 1)], 100.0, false), (Some(2), vec![1], vec![]), "round it to the next one");
+    // Of several one rule takes the nearest.
+    assert_eq!(by(&[(9, yes, 2), (9, yes, 3)], 900.0, false), (Some(3), vec![3], vec![]));
+    // The higher rule wins; one below may choose among what it leaves.
+    assert_eq!(by(&[(8, yes, 2), (9, yes, 3)], 100.0, false), (Some(2), vec![2], vec![(3, Some(8))]));
+    assert_eq!(by(&[(8, no, 2), (9, yes, 2)], 500.0, false), (Some(3), vec![2], vec![(2, Some(8))]));
+    assert_eq!(by(&[(8, yes, 2), (9, no, 2)], 100.0, false), (Some(2), vec![2], vec![(2, Some(8))]));
+    assert_eq!(by(&[(8, yes, 2), (8, yes, 3), (9, no, 2)], 500.0, false), (Some(3), vec![3, 2], vec![]));
+    // One that does not admit it, and one of the other leaf, which is no matter of this one.
+    assert_eq!(by(&[(9, yes, 4)], 100.0, false), (Some(1), vec![], vec![(4, None)]));
+    assert_eq!(by(&[(9, yes, 5)], 100.0, false), (Some(1), vec![], vec![]));
+    assert_eq!(by(&[(9, no, 4)], 100.0, false), (Some(1), vec![], vec![]), "not open to it anyway");
+    // All avoided: as on a door without crossings.
+    assert_eq!(by(&[(9, no, 1), (9, no, 2), (9, no, 3)], 100.0, false), (None, vec![1, 2, 3], vec![]));
+    // Laid by hand it crosses where it is laid.
+    assert_eq!(by(&[(9, yes, 2)], 100.0, true), (Some(1), vec![], vec![(2, None)]));
+    assert_eq!(by(&[(9, no, 1)], 100.0, true), (Some(1), vec![], vec![(1, None)]));
+}
+
+#[test]
+fn a_crossing_is_drawn_at_the_hinge_of_its_leaf() {
+    let mut e = Enclosure { width: 800.0, height: 1000.0, depth: 300.0, ..Default::default() };
+    assert!(doors::set(&mut e, "2"));
+    let at = |c: &DoorCrossing| place(&e, c).map(|(lo, hi)| (lo[0], hi[0], lo[1], hi[1]));
+    assert_eq!(at(&crossing(1, 0, 100.0, 50.0)), Some((0.0, HINGE_RADIUS, 75.0, 125.0)));
+    assert_eq!(at(&crossing(2, 1, 990.0, 50.0)), Some((800.0 - HINGE_RADIUS, 800.0, 965.0, 1000.0)), "not beyond the door");
+    assert_eq!(at(&crossing(3, 2, 100.0, 50.0)), None, "no such leaf");
+    assert_eq!(at(&crossing(4, 0, 1100.0, 50.0)), None);
 }
 
 #[test]

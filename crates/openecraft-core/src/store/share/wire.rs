@@ -249,7 +249,7 @@ fn read_by(stream: &mut TcpStream, buf: &mut [u8], left: &dyn Fn() -> Duration, 
         if left.is_zero() {
             return Err(io::Error::new(io::ErrorKind::TimedOut, "the other side took too long"));
         }
-        stream.set_read_timeout(Some(if cut.is_some() { left.min(CUT_CHECK) } else { left }))?;
+        open_or_closed(stream.set_read_timeout(Some(if cut.is_some() { left.min(CUT_CHECK) } else { left })))?;
         match stream.read(&mut buf[filled..]) {
             Ok(0) => return Err(io::Error::from(io::ErrorKind::UnexpectedEof)),
             Ok(n) => filled += n,
@@ -260,12 +260,22 @@ fn read_by(stream: &mut TcpStream, buf: &mut [u8], left: &dyn Fn() -> Duration, 
     Ok(())
 }
 
+/// What setting an option of a connection gave. macOS refuses every option (`EINVAL`) once the other side closed the
+/// connection. That is no error of its own: what the other side sent before can still be read, and the next read or
+/// write tells that it closed.
+fn open_or_closed(set: io::Result<()>) -> io::Result<()> {
+    match set {
+        Err(e) if e.kind() == io::ErrorKind::InvalidInput && e.raw_os_error().is_some() => Ok(()),
+        set => set,
+    }
+}
+
 /// Sends every message of the connection at once. Otherwise the system keeps a small one back until the
 /// other side acknowledged the one before, which waits for more to come (some 40 ms on Linux, 200 on
 /// Windows): two messages of one side after each other would hold up every handshake, and with it a
 /// place of the host's ([`super::super::local::HANDSHAKES_PER_ADDRESS`]). Whole messages are written, so nothing is lost by it.
 fn at_once(stream: &TcpStream) -> io::Result<()> {
-    stream.set_nodelay(true)
+    open_or_closed(stream.set_nodelay(true))
 }
 
 /// The guest's side of the handshake on `stream`: [`io::ErrorKind::PermissionDenied`] when the
@@ -280,7 +290,7 @@ pub fn connect(stream: TcpStream, secret: &Secret, device: &super::peer::Device)
 fn connect_within(mut stream: TcpStream, secret: &Secret, device: &super::peer::Device, limit: Duration) -> io::Result<Sealed> {
     let left = deadline(limit);
     at_once(&stream)?;
-    stream.set_write_timeout(Some(limit))?;
+    open_or_closed(stream.set_write_timeout(Some(limit)))?;
     stream.write_all(MAGIC)?;
     stream.flush()?;
     let mut number = [0u8; 32];
@@ -315,7 +325,7 @@ pub(crate) fn accept_unless(stream: TcpStream, secret: &Secret, device: &super::
 fn accept_within(mut stream: TcpStream, secret: &Secret, device: &super::peer::Device, limit: Duration, cut: &AtomicBool) -> io::Result<Sealed> {
     let left = deadline(limit);
     at_once(&stream)?;
-    stream.set_write_timeout(Some(limit))?;
+    open_or_closed(stream.set_write_timeout(Some(limit)))?;
     let mut hello = [0u8; 12];
     read_by(&mut stream, &mut hello, &left, Some(cut))?;
     if &hello != MAGIC {
@@ -359,9 +369,14 @@ impl Sealed {
 
     /// The connection with the waits of messages in place of the deadline of the handshake.
     fn settled(self) -> io::Result<Sealed> {
-        self.stream.set_read_timeout(Some(IDLE))?;
-        self.stream.set_write_timeout(Some(IDLE))?;
+        self.wait_at_most(IDLE)?;
+        open_or_closed(self.stream.set_write_timeout(Some(IDLE)))?;
         Ok(self)
+    }
+
+    /// Gives a read of the connection `wait` at most.
+    pub(crate) fn wait_at_most(&self, wait: Duration) -> io::Result<()> {
+        open_or_closed(self.stream.set_read_timeout(Some(wait)))
     }
 
     /// The connection the messages go over (timeouts).

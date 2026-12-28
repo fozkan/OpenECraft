@@ -103,6 +103,7 @@ A new release is shown in the status bar; Install update downloads and installs 
 A numbered section that holds pages like a directory; the page names start with its number (2.3.1)	Нумерованный раздел, содержащий листы как папка; имена листов начинаются с его номера (2.3.1)
 A page for every level that has none yet	Лист для каждого уровня, у которого его ещё нет
 A page without rows while no group has any	Лист без строк, пока ни в одной группе их нет
+A part of the history is damaged or cannot be read, so who deleted an object is uncertain	Часть истории повреждена или не читается, поэтому неясно, кто удалил объект
 A picture kept in the form, e.g. the company logo	Изображение, хранящееся в форме, например логотип компании
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	Профиль сопоставляет нейтральные поля с именами столбцов конкретной системы (например, MATNR для номера ERP в SAP). Без сопоставления распознаются распространенные английские и немецкие имена.
 A profile needs a name that no other profile has	Профилю нужно имя, которого нет ни у одного другого профиля
@@ -116,7 +117,7 @@ A row for	Строка для
 A row per element of	Строка на элемент множества
 A scenario operates devices, lets time pass and says what is expected; the project check plays every scenario.	Сценарий приводит устройства в действие, выжидает время и задаёт, что ожидается; проверка проекта воспроизводит каждый сценарий.
 A schematic page 3.1, 3.2, … after the current page, kept as sub-page when renumbering	Лист схемы 3.1, 3.2, … после текущего листа, при перенумерации остаётся подлистом
-A schematic page per planned device with a page macro that is not in the schematic yet (selected segment, otherwise all)	Лист схемы для каждого запланированного устройства с макросом листа, которого ещё нет на схеме (выбранный сегмент, иначе все)
+A schematic page per planned device with a macro that is not in the schematic yet (selected segment, otherwise all)	Лист схемы для каждого запланированного устройства с макросом, которого ещё нет на схеме (выбранный сегмент, иначе все)
 A set of each object, such as connection_points or device_parts; empty: a row per object	Множество каждого объекта, например connection_points или device_parts; пусто: строка на объект
 A sheet that divides the cabinet: click a wall, the roof or the bottom in the 3D view (or the face shown) to put it parallel to it, then drag its grips to move it	Лист, разделяющий шкаф: щёлкните в 3D-виде по стенке, крыше или дну (или по показанной поверхности), чтобы разместить его параллельно ей, затем перетащите маркеры, чтобы переместить
 A split project (.oecp) is a folder with one small file per page, device, part and embedded file, for version control such as git: File › Save as split project.	Разделённый проект (.oecp) — это папка с одним небольшим файлом на каждую страницу, устройство, изделие и встроенный файл, для систем контроля версий, таких как git: Файл › Сохранить как разделённый проект.
@@ -274,7 +275,6 @@ Approving needs an approver; you are \"{}\".	Утверждать может т�
 Arc	Дуга
 Archive and version	Архив и версия
 Archive project…	Архивировать проект…
-Arms	Плечи
 Arrange	Расставить
 Array	Поле
 Arrow at the end	Стрелка в конце
@@ -443,6 +443,7 @@ Changes	Изменения
 Changes not saved on the project server yet: finished changes are saved automatically within {} s	Изменения ещё не сохранены на сервере проектов: завершённые изменения сохраняются автоматически в течение {} с
 Changes not saved on the project server: save them when the server answers again.	Изменения не сохранены на сервере проектов: сохраните их, когда сервер снова ответит.
 Changes not saved on the project server: they are saved as soon as the server answers again.	Изменения не сохранены на сервере проектов: они будут сохранены, как только сервер снова ответит.
+Changes not written	Изменения не записаны
 Changes of agents run without asking	Выполнять изменения агентов без запроса
 Changes since revision {}	Изменения с ревизии {}
 Changes the page order; the name stays	Меняет порядок листов; имя сохраняется
@@ -453,6 +454,8 @@ Check ({} errors)	Проверка (ошибок: {})
 Check again	Проверить снова
 Check all	Отметить все
 Check cancelled: the results shown are those of an earlier state	Проверка отменена: показаны результаты для более раннего состояния
+Check findings that this project does not have: {}	Сообщения проверок, которых нет в этом проекте: {}
+Check findings: {}	Сообщения проверок: {}
 Check for updates	Проверить обновления
 Check in project as new version of {}	Вернуть проект как новую версию {}
 Check in to Vault	Поместить в Vault
@@ -466,6 +469,7 @@ Check settings: checks, message levels, accepted messages	Настройки п�
 Check settings…	Настройки проверки…
 Check the entire project	Проверить весь проект
 Check the project as it is now	Проверить проект в текущем состоянии
+Check the project of the file	Проверить проект из файла
 Check the selection	Проверить выделение
 Check this page	Проверить этот лист
 Checked in {} as version {}	{} возвращён как версия {}
@@ -474,6 +478,7 @@ Checklist	Контрольный список
 Checklist with the mounting state	Контрольный список с состоянием монтажа
 Checklist with the wiring state	Контрольный список с состоянием монтажа
 Checks switched off and message levels as a file for other projects	Отключённые проверки и уровни сообщений в виде файла для других проектов
+Checks the data of the project in the file and lists its check findings that this project does not have and the planning rules it violates. Neither project is changed.	Проверяет данные проекта в файле и показывает его сообщения проверок, которых нет в этом проекте, и нарушенные правила проектирования. Ни один из проектов не изменяется.
 Checks the project data (ids, references, device data, options, subprojects) together with the engineering checks.	Проверяет данные проекта (идентификаторы, ссылки, данные устройств, опции, подпроекты) вместе с инженерными проверками.
 Choices	Варианты выбора
 Choices (separated by commas)	Варианты выбора (через запятую)
@@ -744,6 +749,7 @@ DXF imported as page {}: {} drawing elements, {} texts	DXF импортиров�
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF импортирован как лист {}: элементов чертежа – {}, текстов – {} (не импортировано: {})
 Dash-dot	Штрихпунктирная
 Dashed	Штриховая
+Data of the project: {}	Данные проекта: {}
 Day	День
 Daylight	Дневной свет
 Daylight at the moment	Дневной свет в момент времени
@@ -796,8 +802,10 @@ Delete this workspace	Удалить это рабочее пространст�
 Delete variant	Удалить вариант
 Delete zone	Удалить зону
 Deleted	Удалено
+Deleted by {} on {}	Удалил(а) {} {}
 Deleted completely: {} items of the layout, {} functions on the pages	Удалено полностью: {} элементов компоновки, {} функций на страницах
 Deleted completely: {} items of the layout, {} functions on the pages; {} functions stay on pages that cannot be edited	Удалено полностью: {} элементов компоновки, {} функций на страницах; {} функций остаются на страницах, которые нельзя редактировать
+Deleted on {}	Удалено {}
 Deletes the report blocks at and below this level with the pages they generated	Удаляет блоки отчётов на этом уровне и ниже вместе с созданными ими страницами
 Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone	Удаляет выбранные устройства из всего проекта: их функции на всех страницах, их места в компоновке шкафа и в 3D-виде, их данные устройства; выбранная клемма удаляется отдельно
 Deletes this copy of your changes for good	Окончательно удаляет эту копию ваших изменений
@@ -1212,7 +1220,7 @@ Gap between devices	Зазор между устройствами
 Gather windows	Собрать окна
 Generate all	Создать все
 Generate pages	Создать листы
-Generate pages from page macros by options and rules	Создание листов из макросов листов по параметрам и правилам
+Generate pages from macros by options and rules	Создание листов из макросов по параметрам и правилам
 Generate report pages per strip, plug, cable or device	Создание листов отчёта для каждой колодки, штекера, кабеля или устройства
 Generate schematic from this page	Создать схему из этого листа
 Generate single-line diagram	Создать однолинейную схему
@@ -1272,7 +1280,6 @@ Header row	Строка заголовка
 Heat map	Тепловая карта
 Heated to {} % of what trips it	Нагрев: {} % от порога срабатывания
 Heating elements, heating circuit manifolds and control boxes	Нагревательные элементы, распределители отопления и регулирующие коробки
-Height (mm)	Высота (мм)
 Height above sea level	Высота над уровнем моря
 Height above the floor	Высота над полом
 Height above the plate	Высота над панелью
@@ -1613,8 +1620,11 @@ Luminous flux this luminaire gives in emergency operation with an emergency unit
 Macro boxes	Рамки макросов
 Macro boxes ({})	Рамки макросов ({})
 Macro saved to the library	Макрос сохранён в библиотеке
+Macro {} inserted as page {}	Макрос {} вставлен как лист {}
 Macro {} saved	Макрос {} сохранён
 Macros ({})	Макросы ({})
+Macros inserted from now on are recorded as macro boxes.	Макросы, вставленные с этого момента, записываются как рамки макросов.
+Macros placed on the pages (not printed)	Макросы, размещённые на листах (не печатаются)
 Macro…	Макрос…
 Main earthing busbar	Главная заземляющая шина
 Main part of the device	Основное изделие устройства
@@ -1935,6 +1945,7 @@ Not taken: the left button alone selects, draws and moves; hold a modifier or us
 Not the shared project: changes are saved locally until it is opened on the project server again	Это не общий проект: изменения сохраняются локально, пока он снова не будет открыт на сервере проектов
 Not this time	Не сейчас
 Not working	Не работает
+Nothing can be written to the project folder: the changes are only in the memory of this program. Keep it open and free space on the drive, allow writing to the folder or restore the connection to it: the program tries again by itself. Or save the project in another place with Save as; if a drawing cannot be read for that, keep the program open until the folder is back.	В папку проекта ничего нельзя записать: изменения есть только в памяти этой программы. Не закрывайте её и освободите место на диске, разрешите запись в папку или восстановите соединение с ней: программа сама повторяет попытки. Или сохраните проект в другом месте командой «Сохранить как»; если для этого не удаётся прочитать чертёж, не закрывайте программу, пока папка снова не станет доступна.
 Nothing exchanged yet.	Обмена ещё не было.
 Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on the page to follow its voltage or current.	Пока ничего не изменилось. Приведите устройство в действие или щёлкните с Alt по проводу или символу на листе, чтобы отслеживать его напряжение или ток.
 Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	Ничто в проекте не ссылается на эти элементы, но они используются вручную или заменяют встроенный элемент.
@@ -2116,9 +2127,6 @@ Page graphics	Графика листа
 Page heading	Заголовок листа
 Page in new window	Лист в новом окне
 Page list, devices, parts, panel layout and settings	Список листов, устройства, изделия, компоновка шкафа и настройки
-Page macro	Макрос листа
-Page macro {} inserted as page {}	Макрос листа {} вставлен как лист {}
-Page macro: {}	Макрос листа: {}
 Page name / number	Имя / номер листа
 Page numbers count	Нумерация листов
 Page of the target	Страница цели
@@ -2220,7 +2228,6 @@ Place in the site plan	Разместить на генплане
 Place text	Разместить текст
 Place the georeferenced point everything is measured from	Разместить геопривязанную точку, от которой всё измеряется
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	Разместить геопривязанную точку установки на генплане; её координаты вводятся на панели Здания, каждая точка измеряется от неё
-Placed	Размещено
 Placed by hand	Размещено вручную
 Placed by hand; choosing a side places them anew.	Размещены вручную; выбор стороны размещает их заново.
 Placed here: {}	Размещено здесь: {}
@@ -2483,7 +2490,7 @@ Replace with	Заменить на
 Replace {}	Заменить {}
 Replace {} symbols	Заменить символы: {}
 Replaced by the version on the project server: {}. Your version is kept in the Project server pane.	Заменено версией с сервера проектов: {}. Ваша версия сохранена на панели «Сервер проектов».
-Replaced when the configurator generates again; switch off to keep the page	Заменяется при следующем создании конфигуратором; выключите, чтобы сохранить лист
+Replaced when the configurator generates again and its rule gives something else; switch off to keep the page	Заменяется при следующем создании конфигуратором, если правило листа даёт другой результат; выключите, чтобы сохранить лист
 Replaced while you held no lock	Заменено, пока у вас не было блокировки
 Replaces in free texts, function texts, page, device and cable descriptions; released pages stay	Заменяет в свободных текстах, текстах функций, описаниях листов, устройств и кабелей; выпущенные листы не изменяются
 Replaces the GEN.* parts in the database with the current example catalog (including models)	Заменяет изделия GEN.* в базе данных текущим примером каталога (включая модели)
@@ -2518,6 +2525,7 @@ Reset	Сбросить
 Reset all to the defaults	Сбросить все к значениям по умолчанию
 Reset base point	Сбросить базовую точку
 Reset pane layout	Сбросить расположение панелей
+Reset text position	Сбросить положение текста
 Reset the ribbon	Сбросить ленту
 Reset to automatic placement	Вернуть автоматическое размещение
 Reset to level above	Сбросить к уровню выше
@@ -2603,7 +2611,7 @@ Rule libraries	Библиотеки правил
 Rule set {}	Набор правил {}
 Rule sets and verification	Наборы правил и проверка
 Rules	Правила
-Rules insert page macros when their condition holds. Generating replaces the pages generated before; option values fill {OPTION} placeholders.	Правила вставляют макросы листов, если их условие выполнено. Создание заменяет ранее созданные листы; значения параметров заполняют заполнители {OPTION}.
+Rules insert macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	Правила вставляют макросы, если их условие выполнено. Создание заменяет созданные листы, правило которых теперь даёт другой результат; значения параметров заполняют заполнители {OPTION}.
 Run	Выполнить
 Run every change of the assistant without asking	Выполнять каждое изменение помощника без запроса
 Run the simulation first	Сначала запустите симуляцию
@@ -2737,6 +2745,7 @@ Select on this page	Выделить на этом листе
 Select wire	Выбрать провод
 Select wires on this page	Выделить провода на этом листе
 Selection ({})	Выделение ({})
+Selection: {}	Выделение: {}
 Selective up to (kA)	Селективно до (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	Селективность и резервная защита пар устройств, проверенные производителем, по номеру изделия. Они заменяют оценку по время-токовым характеристикам.
 Semicircle	Полуокружность
@@ -3062,6 +3071,7 @@ Text contrast	Контраст текста
 Text offset	Смещение текста
 Text size	Размер текста
 Texts in the page scale	Тексты в масштабе страницы
+That project was changed while this question was open.	Тот проект был изменён, пока этот вопрос был открыт.
 The EPLAN Data Portal only offers searching and reading parts: open the data portal window to add its parts.	EPLAN Data Portal позволяет только искать и читать изделия: откройте окно портала данных, чтобы добавить его изделия.
 The Insert center finds symbols, macros, devices and unplaced functions; favorites and recently used ones come first.	Центр вставки находит символы, макросы, устройства и неразмещённые функции; избранные и недавно использованные идут первыми.
 The PLC runs: {} cycles of {} ms	ПЛК работает: {} циклов по {} ms
@@ -3076,11 +3086,16 @@ The assistant sends your requests, what goes along with them (page, selection, m
 The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project.	Помощник использует подключённую вами ИИ-службу с вашим собственным ключом. Ключи хранятся в хранилище учётных данных системы (Windows) или только в течение этого сеанса; никогда в настройках или в проекте.
 The assistant wants to change the project: {}	Помощник хочет изменить проект: {}
 The band of 500 mm around the task area, as far as it lies in the room	Полоса 500 mm вокруг рабочей зоны, насколько она лежит в помещении
+The browser cannot store the project any more, and it is not tried again: the changes are only in the memory of this page. Keep it open and use Save, which downloads the project as a file.	Браузер больше не может сохранить проект, и попытки не повторяются: изменения есть только в памяти этой страницы. Не закрывайте её и используйте команду «Сохранить», которая скачивает проект как файл.
 The browser keeps no settings file: the environment keeps the program default.	Браузер не хранит файл настроек: среда сохраняет значения программы по умолчанию.
 The browser keeps no settings file: the name and the recent projects keep the program default; the number of undo steps comes from the project or the program default.	Браузер не хранит файл настроек: имя и последние проекты сохраняют значение программы по умолчанию; число шагов отмены берётся из проекта или из значения программы по умолчанию.
 The browser's file system cannot be used	Файловую систему браузера нельзя использовать
 The change request is gone	Запроса на изменение больше нет
 The changes are written in English.	Изменения описаны на английском языке.
+The check failed: {}	Проверка не удалась: {}
+The check found errors in the project of the file	Проверка нашла ошибки в проекте из файла
+The check found no errors in the project of the file	Проверка не нашла ошибок в проекте из файла
+The check found no new errors in the project of the file	Проверка не нашла новых ошибок в проекте из файла
 The check warns about cable ducts filled above this level	Проверка предупреждает о кабельных каналах, заполненных сверх этого уровня
 The checkpoints changed meanwhile	Контрольные точки тем временем изменились
 The checks keep the distances between classes and let classes overlap as set in Layout checks	Проверки соблюдают расстояния между классами и допускают перекрытие классов, как задано в «Проверках компоновки»
@@ -3129,6 +3144,7 @@ The form comes from the standard {}: make a new scheme of it to change it	Фор
 The format changed while this dialog was open. Reopen it to edit the format.	Формат изменился, пока это окно было открыто. Откройте его снова, чтобы изменить формат.
 The format is empty: add its first part.	Формат пуст: добавьте его первую часть.
 The glare rating of the luminaires at the seat where they glare most	Оценка блескости светильников на месте, где они слепят сильнее всего
+The history could not be read: {}	Не удалось прочитать историю: {}
 The horizontal wire	Горизонтальный провод
 The hours of a year the room is in use, by its use	Часы года, в которые помещение используется, по его назначению
 The hours of a year the sun shines on the working plane through the bare windows: on average over its points, and at the point with the most	Часы года, в которые солнце светит на рабочую плоскость через голые окна: в среднем по её точкам и в точке с наибольшим значением
@@ -3163,8 +3179,9 @@ The lock was refused	Блокировка отклонена
 The logo is fitted into this area keeping its aspect ratio	Логотип вписывается в эту область с сохранением пропорций
 The logo of the project properties, e.g. the customer's	Логотип из свойств проекта, например логотип заказчика
 The logos of the manufacturers' catalogs on the parts server, beside the details of a part	Логотипы каталогов производителей на сервере изделий, рядом со сведениями об изделии
-The macro library has no page macros (Macros › Save page as macro…).	В библиотеке макросов нет макросов листов (Макросы › Сохранить лист как макрос…).
-The macro {} is not a page macro	Макрос {} — не макрос листа
+The macro library has no macro of a whole page (Macros › Save page as macro…).	В библиотеке макросов нет макроса всего листа (Макросы › Сохранить лист как макрос…).
+The macro wrote over values changed by hand: {}	Макрос перезаписал значения, изменённые вручную: {}
+The macro {} does not hold a whole page	Макрос {} не содержит весь лист
 The main project is closed: nothing can be copied into it.	Основной проект закрыт: в него ничего нельзя скопировать.
 The messages are those of an earlier state: check the project again before exporting them	Сообщения относятся к более раннему состоянию: перед экспортом проверьте проект снова
 The messages of the project check go along with the request	Сообщения проверки проекта прилагаются к запросу
@@ -3189,6 +3206,7 @@ The open project is a local recovery copy of this project. Its changes are not o
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	Открытый проект – локальная копия восстановления. Его изменения не сохранены на сервере проектов; перед открытием общего проекта вы решаете, сохранить их локально или отбросить.
 The open project keeps its own number of undo steps: {}	Открытый проект хранит собственное число шагов отмены: {}
 The open symbol has objects: import the drawing as a new symbol or append it to the open symbol?	Открытый символ содержит объекты: импортировать чертёж как новый символ или добавить его к открытому символу?
+The operation journal of the project cannot be written, and the files of the project wait: for your answer about the newest file format, or for the end of a job or a merge in the folder. The changes are only in the memory of this program until then. Keep it open; Save says what the files wait for.	Журнал операций проекта нельзя записать, а файлы проекта ждут: вашего ответа о новейшем формате файла или окончания задания либо слияния в папке. До тех пор изменения есть только в памяти этой программы. Не закрывайте её; команда «Сохранить» сообщает, чего ждут файлы.
 The ordered standards the library items of the project are looked up in, the lists of single kinds, and every item with its standard and pin	Упорядоченные стандарты, в которых ищутся элементы библиотеки проекта, списки отдельных видов и каждый элемент с его стандартом и закреплением
 The page belongs to a switched-off option – read only	Лист относится к отключённой опции – только чтение
 The page has changed	Страница изменилась
@@ -3250,6 +3268,7 @@ The project of the last session is now kept in the browser's file system.	Про
 The project server does not answer: changes are not saved on it until the connection is back	Сервер проектов не отвечает: изменения не сохраняются на нём, пока соединение не восстановится
 The project server has confirmed no save of this session yet	Сервер проектов ещё не подтвердил ни одного сохранения в этом сеансе
 The project server {} could not open {}.	Сервер проектов {} не смог открыть {}.
+The project would be saved as {}. There is a project already, which would be replaced.	Проект будет сохранён как {}. Там уже есть проект, он будет заменён.
 The project's list; a change here gives the kind a list of its own.	Список проекта; изменение здесь даёт виду собственный список.
 The project's own page templates as a file	Собственные шаблоны листов проекта в виде файла
 The project's own title blocks	Собственные основные надписи проекта
@@ -3314,6 +3333,7 @@ The text has an error: correct it on the Text tab to edit its elements.	В те�
 The time on the clocks of the place: drag it through the day	Время по часам места: перетащите его по дню
 The timing diagram follows this value now	Временная диаграмма теперь отслеживает это значение
 The title block comes from the standard {}: copy it to change it	Основная надпись взята из стандарта {}: скопируйте её, чтобы изменить
+The two projects have no IDs in common, so the check findings are not compared: all of the project of the file are listed	У двух проектов нет общих ID, поэтому сообщения проверок не сравниваются: показаны все сообщения проекта из файла
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	Унифицированная оценка блескости (UGR) светильников на месте, где они слепят сильнее всего
 The unified glare rating (UGR) of the luminaires the observer sees, as new	Унифицированная оценка блескости (UGR) светильников, которые видит наблюдатель, как новая
 The update failed	Не удалось выполнить обновление
@@ -3348,6 +3368,7 @@ This page contains schematic content which is not evaluated on non-schematic pag
 This page in the simulated state (SVG)	Этот лист с состоянием симуляции (SVG)
 This plugin is not started before you allow it. What it says about itself is not proven.	Этот плагин не запускается, пока вы не разрешите. То, что он сообщает о себе, не подтверждено.
 This project folder looks like a copy of {}. Give it a new project ID?	Эта папка проекта похожа на копию {}. Присвоить ей новый ID проекта?
+This project has changed since the check	Этот проект изменился после проверки
 This project is subproject {} of {} (taken out {}). Save it and insert it into the main project when the work is done.	Этот проект – подпроект {} проекта {} (вынесен {}). Сохраните его и после завершения работы вставьте в основной проект.
 This project was made before text sizes were heights of the capitals (ISO 3098): its texts now print about 11 % larger. What becomes of its text sizes?	Этот проект создан до того, как размеры текстов стали высотами прописных букв (ISO 3098): его тексты теперь печатаются примерно на 11 % крупнее. Что сделать с размерами его текстов?
 This value is no longer followed	Это значение больше не отслеживается
@@ -3487,6 +3508,7 @@ View back	Предыдущий вид
 View buttons	Кнопки вида
 View forward	Следующий вид
 View {}	Вид {}
+Violated planning rules: {}	Нарушенные правила проектирования: {}
 Visible	Видимый
 Voltage (line to line)	Напряжение (линейное)
 Voltage at maximum power	Напряжение при максимальной мощности
@@ -3536,9 +3558,12 @@ Where the wire starts and ends: a connection point from the part data, one gener
 Whether the columns start again on every page or continue over the pages of the project or of the same structure	Начинаются ли столбцы заново на каждой странице или продолжаются по страницам проекта или одной структуры
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	Пока инструмент ждёт точку: введите её в мм как x y от базовой точки, @dx dy или @длина<угол от последней точки либо !x y на странице; действует как щелчок
 Who created the project on the project server and when; not the drawing author below	Кто и когда создал проект на сервере проектов; это не автор чертежа ниже
+Who deleted an object is shown once the changes are saved	Кто удалил объект, показывается после сохранения изменений
 Whole accessory list: {}	Весь список принадлежностей: {}
 Whole building	Всё здание
 Whole line-up	Весь ряд
+Whole page	Весь лист
+Whole page: {}	Весь лист: {}
 Whole words	Слова целиком
 Width / going	Ширина / проступь
 Width / height (mm)	Ширина / высота (мм)
@@ -3549,9 +3574,6 @@ Width × depth	Ширина × глубина
 Width × height	Ширина × высота
 Width × height (mm)	Ширина × высота (мм)
 Width × height × depth	Ширина × высота × глубина
-Window macro: {}	Макрос окна: {}
-Window macros inserted from now on are recorded as macro boxes.	Оконные макросы, вставленные с этого момента, записываются как рамки макросов.
-Window macros placed on the pages (not printed)	Оконные макросы, размещённые на листах (не печатаются)
 Window {}	Окно {}
 Windows	Окна
 Windows of the room	Окна помещения
@@ -3673,7 +3695,6 @@ e.g. light blue	например голубой
 e.g. round(POWER_KW * 2, 1)	например round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	например, провод слишком короткий, нет клеммы
 empty	пусто
-female	гнездо
 from the definition point on page {}	из точки определения на странице {}
 from the parts	из изделий
 from the wire	из провода
@@ -3690,7 +3711,6 @@ kW	kW
 known	известна
 low side at the rear	низкая сторона сзади
 macOS does not let OpenECraft replace {}: allow OpenECraft in System Settings › Privacy & Security › App Management, or install the downloaded version by hand	macOS не позволяет OpenECraft заменить {}: разрешите OpenECraft в Системных настройках › Конфиденциальность и безопасность › Управление приложениями или установите загруженную версию вручную
-male	штырь
 manual	вручную
 max. {} °C	макс. {} °C
 may overlap	могут перекрываться
@@ -3774,6 +3794,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (standard {})	{} (стандарт {})
 {} (subproject of {})	{} (подпроект {})
 {} (template of the user)	{} (пользовательский шаблон)
+{} (uncertain)	{} (неточно)
 {} ({} open)	{} (открыто: {})
 {} / {} mm  (column {})	{} / {} мм  (столбец {})
 {} PLC function texts updated	Обновлено текстов функций ПЛК: {}
@@ -3855,7 +3876,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} found	Найдено: {}
 {} from {} to {} o'clock: {} lx	{} с {} до {} ч: {} lx
 {} function texts copied	Скопировано текстов функций: {}
-{} generated pages in the project (changes on them are replaced)	Созданных листов в проекте: {} (изменения на них будут заменены)
+{} generated pages in the project (one whose rule gives something else now is replaced, with the changes on it)	Созданных листов в проекте: {} (лист, правило которого теперь даёт другой результат, будет заменён вместе с изменениями на нём)
 {} grants on the project	Назначений для проекта: {}
 {} h	{} h
 {} h of sunshine, {} kWh/m² a year on the ground	{} h солнечного сияния, {} kWh/m² в год на земле
@@ -3940,7 +3961,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} pages copied to {}, with 1 definition it lacked	Листы ({}) скопированы в {} вместе с 1 определением, которого там не было
 {} pages copied to {}, with {} definitions it lacked	Листы ({}) скопированы в {} вместе с определениями, которых там не было ({})
 {} pages generated	Создано листов: {}
-{} pages generated; page macros not found: {}	Создано листов: {}; макросы листов не найдены: {}
+{} pages generated; macros not found: {}	Создано листов: {}; макросы не найдены: {}
 {} pages get a new name	Листов с новым именем: {}
 {} pages removed, {} pages generated	Удалено листов: {}, создано листов: {}
 {} pages renamed	Переименовано листов: {}

@@ -182,6 +182,15 @@ mit Pins derselben Seite definiert sind, beide mit Stiften oder beide mit Buchse
 Prüfung meldet mehr definierte Pins, als das Gehäuse hat. Stecker ohne Definition arbeiten wie bisher.
 *Löschen* im Steckerfenster (`delete_device`) löscht den Stecker mit seinen Symbolen und Artikeln.
 
+**Eine Zeile je Seite.** Das Steckerfenster listet jede Seite eines Pins in einer eigenen Zeile auf, Stift und Buchse,
+mit Gehäuse, Kontakten, Ziel, Potenzial, Kabelader und Funktionstext dieser Seite; die Pins eines gekoppelten Steckers
+stehen neben denen des Steckers. *Kontakte* in einer Zeile setzt die Kontakte ihrer Seite (`set_plug_contacts` mit
+`side`); die der anderen Seite bleiben. Ein für beide Seiten gesetzter Kontakt steht auf der Seite, die sein `Gender`
+nennt, ohne Angabe auf der Stiftseite, und wird einmal gezählt. *Spalten* wählt die Spalten, *Eigenschaft hinzufügen*
+eine Eigenschaft des Pins oder des Steckers als weitere. Die Wahl wird mit einer Ansicht des Projekts gespeichert
+(`plug_sides`), als ein Schritt zum Rückgängigmachen: Eine eingebaute Ansicht wird zuerst ins Projekt kopiert.
+Eine Eigenschaft des Pins ist bei einer Seite ohne Symbol leer.
+
 ## Steckerbelegungen und Flachbandkabel
 
 **Pinbelegung** (Steckerfenster, Export *Steckerbelegungen (SVG)* `pinouts`, Befehl
@@ -245,6 +254,11 @@ Element, Reserven und unbenutzte Pins werden in die Seite gezogen. Die Schaltfl�
 Leistenliste des Fensters Klemmenleisten) legt eine Leiste ohne Klemmen an;
 **Reserveklemme hinzufügen** im Menü einer Leiste fügt an ihrem Ende eine hinzu, die
 sich in die Seite ziehen lässt.
+
+*Als Liste anzeigen* neben *Stecker* listet statt des Baums die Seiten der Pins aller Stecker auf: Das Feld darüber
+filtert sie, ein Klick auf eine Überschrift sortiert, *Spalten* wählt die Spalten, und *Ansicht wählen* nimmt eine andere
+Ansicht der Wurzel `plug_side` mit eigenem Filter, eigener Sortierung und eigenen Gruppen. Die Liste und das
+Steckerfenster zeigen dieselben Spalten.
 
 ## SPS-Navigator
 

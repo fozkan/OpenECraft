@@ -15,7 +15,9 @@ use openecraft_core::strips::{self, ElementKind};
 use openecraft_core::symbols::Func;
 use openecraft_core::unplaced::{self, Unplaced};
 use openecraft_core::plugs;
-use openecraft_i18n::tr_fmt;
+use openecraft_core::{netlist, pinout};
+use openecraft_core::parts::PinSide;
+use openecraft_i18n::{tr, tr_fmt};
 use std::collections::{BTreeSet, HashMap};
 
 /// The value of a name among `names`, which stand in the order of `values`.
@@ -226,6 +228,82 @@ pub fn plug_contacts(prj: &Project, an: &Analysis) -> Vec<PlugContact> {
         PlugContact { plug: plug.to_string(), label: r.label, connected, place: r.pins.first().map(|p| (p.page, p.id)), symbol: plugs::pin_symbol(r.open.unwrap_or_default()) }
     };
     plugs::all_rows(prj, &an.netlist, &an.open).into_iter().flat_map(|(plug, rows)| rows.into_iter().map(move |r| contact(&plug, r)).collect::<Vec<_>>()).collect()
+}
+
+/// One side of a pin of a plug.
+#[derive(Clone, Debug, PartialEq)]
+pub struct PlugSide {
+    pub row: plugs::SideRow,
+    /// Cable and core of the wire at it.
+    pub core: String,
+}
+
+/// The names a view of the sides of plug pins reads: plug, designation, side (`male`, `female`), part numbers of
+/// the housings and of the contacts, connected connection points, potential, cable core, function text, place,
+/// the plug coupled with it and whether the side is placed. Every other name is a property of the placed
+/// symbol; for a side without one, one of the plug, and a property only a symbol has is empty.
+pub const SIDE_NAMES: [&str; 12] = [
+    "plug.tag", "plug.pin", "plug.side", "plug.housing", "plug.contacts", "plug.connected", "plug.potential", "plug.core", "plug.function_text", "plug.location",
+    "plug.counterpart", "plug.placed",
+];
+
+impl PlugSide {
+    /// The value of one of [`SIDE_NAMES`].
+    pub(crate) fn value(&self, name: &str) -> Option<Value> {
+        let r = &self.row;
+        named(SIDE_NAMES, name, [
+            &|| text(&r.plug),
+            &|| text(&r.label),
+            &|| text(r.side.name()),
+            &|| text(&r.housing.join(", ")),
+            &|| text(&r.contacts.join(", ")),
+            &|| text(&r.connected),
+            &|| text(&r.potential),
+            &|| text(&self.core),
+            &|| text(&r.text),
+            &|| text(&r.location),
+            &|| text(r.counterpart.as_deref().unwrap_or_default()),
+            &|| Value::Bool(!r.pins.is_empty()),
+        ])
+    }
+
+    /// The page and the symbol of its first placement.
+    pub fn place(&self) -> Option<(usize, u64)> {
+        self.row.pins.first().map(|p| (p.page, p.id))
+    }
+
+    /// The object whose properties its formats read.
+    pub(crate) fn reads(&self) -> Object {
+        self.place().map_or_else(|| Object::Device(self.row.plug.clone()), |(_, id)| Object::Function(id))
+    }
+
+    pub fn title(&self) -> String {
+        format!("{}:{} ({})", self.row.plug, self.row.label, side_title(self.row.side))
+    }
+}
+
+/// The name of a side as it is shown.
+pub fn side_title(side: PinSide) -> &'static str {
+    match side {
+        PinSide::Male => tr("male"),
+        PinSide::Female => tr("female"),
+    }
+}
+
+/// The sides of the pins of the plugs `keep` takes, plug by plug in plug order ([`plugs::sides`]).
+pub fn plug_sides(prj: &Project, an: &Analysis, keep: impl Fn(&str) -> bool) -> Vec<PlugSide> {
+    with_cores(prj, an, plugs::sides(prj, &an.netlist, &an.open, keep))
+}
+
+/// The sides of the pins of `plug` and of the plug coupled with it, those of one designation together.
+pub(crate) fn pair_sides(prj: &Project, an: &Analysis, plug: &str) -> Vec<PlugSide> {
+    with_cores(prj, an, plugs::pair_sides(prj, &an.netlist, &an.open, plug))
+}
+
+fn with_cores(prj: &Project, an: &Analysis, rows: Vec<plugs::SideRow>) -> Vec<PlugSide> {
+    let cores = netlist::wire_cores(&an.connections);
+    let core = |r: &plugs::SideRow| pinout::core_at(prj, &cores, &r.pins, if r.side == PinSide::Male { pinout::Side::Pin } else { pinout::Side::Socket });
+    rows.into_iter().map(|row| PlugSide { core: core(&row), row }).collect()
 }
 
 /// The kinds of what is not placed yet.

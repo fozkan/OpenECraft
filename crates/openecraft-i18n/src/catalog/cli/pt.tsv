@@ -102,7 +102,8 @@ Folder with project files	Pasta com arquivos de projeto
 Folder with project files (instead of a database; default: the current folder)	Pasta com arquivos de projeto (em vez de um banco de dados; padrão: a pasta atual)
 Further parameters of the export as name=value, separated by commas	Outros parâmetros da exportação como nome=valor, separados por vírgulas
 GSDML or ESI file	Arquivo GSDML ou ESI
-Generates a schematic page per planned device that has a page macro and is not in the schematic yet	Gera uma página de esquema elétrico por dispositivo planejado que tem uma macro de página e ainda não está no esquema elétrico
+Generates a schematic page per planned device that has a macro and is not in the schematic yet	Gera uma página de esquema elétrico por dispositivo planejado que tem uma macro e ainda não está no esquema elétrico
+Generates the pages of the configurator rules whose condition holds: a generated page whose rule still gives the same stays as it is, the others are replaced or removed	Gera as páginas das regras do configurador cuja condição é atendida: uma página gerada cuja regra ainda dá o mesmo resultado permanece como está, as outras são substituídas ou removidas
 Git revision of the other side (default: the upstream branch of the current one)	Revisão git do outro lado (padrão: o ramo upstream do atual)
 Give a device tag	Indique um identificador de dispositivo
 Give either template or path	Informe template ou path
@@ -125,7 +126,7 @@ Imports device descriptions from a GSDML (PROFINET) or ESI (EtherCAT) file into 
 Imports nothing: says what to know before the import (e.g. how many sheets do not fit their page) and which parameters the importer has	Não importa nada: diz o que é preciso saber antes da importação (p. ex., quantas folhas não cabem na sua página) e quais parâmetros o importador tem
 Imports pre-planning segments and planned devices from CSV or Excel (columns Segment, Tag, Kind, Description, Power (kW), Voltage, Part, Macro)	Importa segmentos de pré-planejamento e dispositivos planejados de CSV ou Excel (colunas Segment, Tag, Kind, Description, Power (kW), Voltage, Part, Macro)
 Imports the comments a reviewer made in a PDF export of the project (notes, text boxes, highlights, shapes, replies) into the review layer; comments imported before are skipped	Importa os comentários que um revisor fez em uma exportação PDF do projeto (notas, caixas de texto, realces, formas, respostas) para a camada de análise; comentários importados antes são ignorados
-Inserts a macro of a macro library file: a window macro on a page as a macro box, a page macro as a new page after it	Insere uma macro de um arquivo de biblioteca de macros: uma macro de janela em uma página como caixa de macro, uma macro de página como nova página após ela
+Inserts a macro of a macro library file: on a page as a macro box, or as a new page after it if it holds a whole page	Insere uma macro de um arquivo de biblioteca de macros: em uma página como caixa de macro, ou como nova página após ela se contiver uma página inteira
 Inserts an edited subproject: its pages replace the pages taken out	Insere um subprojeto editado: suas páginas substituem as páginas retiradas
 Keep the file checked out after the check-in	Manter o arquivo com check-out após o check-in
 Keep the pictures in the drawing with a box in place of each instead of writing them as files beside it (default false)	Manter as imagens no desenho, com uma caixa no lugar de cada uma, em vez de gravá-las como arquivos ao lado (padrão false)
@@ -150,8 +151,8 @@ Local file to put into the vault	Arquivo local a colocar no vault
 Local groups of the user, separated by commas	Grupos locais do usuário, separados por vírgulas
 Macro library file (JSON, exported by the editor)	Arquivo de biblioteca de macros (JSON, exportado pelo editor)
 Macro library file (JSON; created if missing)	Arquivo de biblioteca de macros (JSON; criado se não existir)
-Macro {} is a page macro	A macro {} é uma macro de página
-Macro {} is a window macro	A macro {} é uma macro de janela
+Macro {} holds a whole page	A macro {} contém uma página inteira
+Macro {} holds items of a page	A macro {} contém itens de uma página
 Manufacturer (wildcards); default * (everything)	Fabricante (curingas); padrão * (tudo)
 Manufacturer whose parts a manufacturer user maintains	Fabricante cujas peças um usuário fabricante mantém
 Maximum number of hits (default 50)	Número máximo de resultados (padrão 50)
@@ -251,7 +252,6 @@ Replace the file at path if it exists	Substituir o arquivo em path se existir
 Replace the project parts by their newer server versions	Substituir as peças do projeto por suas versões mais recentes do servidor
 Replacement text	Texto de substituição
 Replaces the content of the macro boxes whose macro changed in a macro library file	Substitui o conteúdo das caixas de macro cuja macro foi alterada em um arquivo de biblioteca de macros
-Replaces the pages generated before by the page macros of the rules whose condition holds	Substitui as páginas geradas anteriormente pelas macros de página das regras cuja condição é atendida
 Return all part data instead of a summary	Retornar todos os dados da peça em vez de um resumo
 Revision of the change; returns the part as it was	Revisão da alteração; retorna a peça como ela era
 Rights separated by commas: read, edit_parts, delete_parts, edit_catalogs, administer	Direitos separados por vírgulas: read, edit_parts, delete_parts, edit_catalogs, administer
@@ -259,7 +259,7 @@ Role name	Nome da função
 Role of requests without sign-in; none: sign-in needed for reading	Função das solicitações sem entrada; none: é preciso entrar para ler
 Role: reader, manufacturer, editor, admin or a defined role	Função: reader, manufacturer, editor, admin ou uma função definida
 Saves a workspace in a workspace file (created if missing): a new one, or one of the file overwritten, in the arrangement of a built-in workspace as its template	Salva um espaço de trabalho em um arquivo de espaços de trabalho (criado se não existir): um novo, ou um do arquivo sobrescrito, na disposição de um espaço de trabalho integrado como modelo
-Saves items of a page (window macro) or the whole page (page macro) with the project data they use as a macro or a variant of one in a macro library file	Salva itens de uma página (macro de janela) ou a página inteira (macro de página), com os dados do projeto que usam, como macro ou como variante de uma macro em um arquivo de biblioteca de macros
+Saves items of a page or the whole page with the project data they use as a macro or a variant of one in a macro library file	Salva itens de uma página ou a página inteira, com os dados do projeto que usam, como macro ou como variante de uma macro em um arquivo de biblioteca de macros
 Saves the project as a template in the templates folder, with its parameters, formulas and page conditions; a template of the user with the name of a bundled one takes its place	Salva o projeto como modelo na pasta de modelos, com seus parâmetros, fórmulas e condições de página; um modelo do usuário com o nome de um incluído toma o lugar dele
 Saves the project to its file or to a new path	Salva o projeto em seu arquivo ou em um novo caminho
 Scale drawings down that do not fit on the page (default: true)	Reduzir os desenhos que não cabem na página (padrão: true)
@@ -356,6 +356,7 @@ openecraft-cli version\n\nShows the version of the command line (also --version 
 undo and redo work in an MCP session only: the command line opens the project anew for every command	undo e redo só funcionam em uma sessão MCP: a linha de comando abre o projeto de novo a cada comando
 user or group	user ou group
 user, workstation or company	user, workstation ou company
+{} exists already: give an output to write over it or to choose another file	{} já existe: indique output para o substituir ou escolher outro ficheiro
 {} is a shared project: the command line does not send changes to the project server, nothing was changed. Change it in the editor	{} é um projeto compartilhado: a linha de comando não envia alterações ao servidor de projetos, nada foi alterado. Altere-o no editor
 {} is an archive and stays unchanged: save the project as a project file (save_project --path <file>.oec) or convert the archive (convert_project)	{} é um arquivo compactado e permanece inalterado: salve o projeto como arquivo de projeto (save_project --path <file>.oec) ou converta o arquivo (convert_project)
 {} is an archive: pass a path to save the project as a project file	{} é um arquivo compactado: informe um caminho para salvar o projeto como arquivo de projeto

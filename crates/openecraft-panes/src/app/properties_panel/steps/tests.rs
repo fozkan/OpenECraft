@@ -38,6 +38,13 @@ fn find_wire(session: &Session, page: PageRef, id: u64) -> &Wire {
     session.prj.pages[page.index].wires.iter().find(|w| w.id == id).unwrap()
 }
 
+/// The ends of a connection of `prj` that no line carries.
+fn free_connection(prj: &Project) -> (String, String) {
+    let an = openecraft_analysis::checked_analysis(prj);
+    let mut ends = an.connections.iter().filter(|c| c.harness.is_empty() && prj.cables.iter().all(|l| l.core_of(c.key).is_none())).map(|c| (c.key, openecraft_core::harness::ends_of(prj, c.key)));
+    ends.find_map(|(key, [a, b])| (openecraft_core::netlist::keys_of(prj, &[(a.clone(), b.clone())]) == [Some(key)]).then_some((a, b))).unwrap()
+}
+
 /// The fields of a wire as the pane draws them: with the core it shows (plan 2.29 PR 3b-2).
 fn shown_fields(session: &Session, page: PageRef, id: u64) -> WireFields {
     WireFields::shown(&session.prj, page.index, session.prj.pages[page.index].wires.iter().position(|w| w.id == id).unwrap())
@@ -86,13 +93,21 @@ fn connections_go_to_a_harness_and_back() {
     let mut prj = openecraft_core::sample::demo_project();
     prj.harnesses.push(Harness { tag: "-WH1".into(), ..Default::default() });
     let mut session = Session::new(prj, None);
-    let ends = vec![("-K1:1".to_string(), "-X1:1".to_string())];
-    let message = one_step(&mut session, "assign_connections_to_harness", |s| step(s, Step::Harness { ends: ends.clone(), tag: "-WH1".into() })).unwrap();
+    let ends = vec![free_connection(&session.prj)];
+    let message = one_step(&mut session, "assign_harness", |s| step(s, Step::Harness { ends: ends.clone(), tag: "-WH1".into() })).unwrap();
     assert_eq!(message.as_deref(), Some("1 connections assigned to -WH1"));
-    assert_eq!(openecraft_core::harness::of(&session.prj, openecraft_core::netlist::keys_of(&session.prj, &[("-X1:1".into(), "-K1:1".into())])[0].unwrap()), "-WH1");
-    let message = one_step(&mut session, "assign_connections_to_harness", |s| step(s, Step::Harness { ends: ends.clone(), tag: String::new() })).unwrap();
+    assert_eq!(openecraft_core::harness::of(&session.prj, openecraft_core::netlist::keys_of(&session.prj, &ends)[0].unwrap()), "-WH1");
+    let message = one_step(&mut session, "assign_harness", |s| step(s, Step::Harness { ends: ends.clone(), tag: String::new() })).unwrap();
     assert_eq!(message.as_deref(), Some("1 connections removed from their harness"));
     refused(&mut session, |s| step(s, Step::Harness { ends: ends.clone(), tag: "-WH9".into() }));
+    // With the plugin of the harnesses switched off it is a step of the panel.
+    let mut off = plugins();
+    off.set_enabled("harnesses", false);
+    one_step(&mut session, "assign_connections_to_harness", |s| properties_step(s, &off, &PartsDb::default(), Step::Harness { ends: ends.clone(), tag: "-WH1".into() })).unwrap();
+    // So is a harness with blanks around its tag, which the command does not find.
+    session.prj.test_edit().harnesses.push(Harness { tag: "-WH2 ".into(), ..Default::default() });
+    session.commit(true);
+    one_step(&mut session, "assign_connections_to_harness", |s| step(s, Step::Harness { ends: ends.clone(), tag: "-WH2 ".into() })).unwrap();
 }
 
 #[test]
@@ -293,7 +308,7 @@ fn the_open_edits_of_a_frame_apply_one_by_one_and_the_refused_one_is_reported() 
     let rev = session.history.rev;
     let edits = Edits {
         opens: vec![Open::PageDescription { page: GONE, text: "x".into() }, Open::PageDescription { page, text: "Motor".into() }, Open::Scale { page, symbol: 999_999, factor: 2.0 }],
-        steps: vec![Step::ResetCoreLabels { page, wire: 999_999 }, Step::Harness { ends: vec![("-K1:1".into(), "-X1:1".into())], tag: String::new() }],
+        steps: vec![Step::ResetCoreLabels { page, wire: 999_999 }, Step::Harness { ends: vec![free_connection(&session.prj)], tag: String::new() }],
     };
     let done = apply(&mut session, &plugins(), &PartsDb::default(), edits);
     assert_eq!(done.errors.len(), 2, "{:?}", done.errors);
@@ -595,4 +610,30 @@ fn the_value_of_a_symbol_input_is_one_step_of_the_command() {
     assert!(step(&mut session, Step::SymbolInput { symbol: sid, name: "gone".into(), value: None }).is_err());
     step(&mut session, Step::SymbolInput { symbol: sid, name: "usb".into(), value: None }).unwrap();
     assert_eq!(find_symbol(&session, page, sid).sym, "user:inputs");
+}
+
+/// A terminal keeps the number the insertion gave it: the values of the macro say another one, so it is named.
+#[test]
+fn what_does_not_follow_the_values_of_a_macro_is_named() {
+    let mut prj = openecraft_core::sample::demo_project();
+    let mut m: openecraft_core::macros::Macro = serde_json::from_value(serde_json::json!({
+        "name": "Strip",
+        "clip": {"symbols": [{"id": 1, "sym": "term", "tag": "-X90", "label": "1", "pos": {"x": 10, "y": 10}, "pins": ["1", "2"]}]},
+        "parameters": [{"name": "first", "kind": "number", "default": "1"}],
+        "bindings": [{"child": "x90_1", "property": "terminal.number", "value": "first"}]
+    }))
+    .unwrap();
+    openecraft_core::macro_class::MacroClassExt::name_children(&mut m);
+    m.bindings[0].child = m.children.keys().next().unwrap().clone();
+    let place = |prj: &mut Project, x| openecraft_core::macro_boxes::place(prj, 1, &m, &Default::default(), openecraft_core::geom::p(x, 250.0)).unwrap();
+    place(&mut prj, 40.0);
+    place(&mut prj, 90.0);
+    let kept = prj.pages[1].symbols.last().unwrap().clone();
+    assert_ne!(kept.label, "1");
+    let id = prj.pages[1].macro_boxes.last().unwrap().id;
+    let mut session = Session::new(prj, None);
+    let values = [("first".to_string(), Some("10".to_string()))].into();
+    let note = step(&mut session, Step::MacroValues { macro_box: id, values }).unwrap().expect("a notice");
+    assert_eq!(session.prj.pages[1].symbols.last().unwrap().label, kept.label);
+    assert!(note.contains(&format!("{}:{}", kept.tag, kept.label)), "{note}");
 }

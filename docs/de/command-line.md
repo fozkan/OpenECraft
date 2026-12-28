@@ -387,7 +387,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   Revision oder ein Zwischenstand (`--revision B1`, sonst die letzte freigegebene Revision)
   oder eine frühere Kopie des Projekts (`--other @file`) hat und das Projekt nicht mehr: jedes
   mit ID, Name und Seite sowie mit Zeit (UTC), Autor, Client, Sitzung, Oberfläche und Befehl
-  seiner Löschung aus `history/`. Diese sind `null`, wenn der Verlauf sie nicht nennt: Die
+  seiner Löschung aus `history/`. `incomplete` ist `true`, wenn ein Teil des Verlaufs beschädigt oder nicht
+  lesbar ist: Dann kann eine spätere Löschung fehlen, und die genannten sind unsicher. Zeit, Autor und die übrigen Angaben sind `null`, wenn der Verlauf sie nicht nennt: Die
   Zeile wurde bereinigt, das Objekt verschwand ohne eigene Löschung, etwa wenn eine
   Modelloption ausgeschaltet wird, oder ein späterer Schritt ersetzte das Projekt oder alle
   Objekte der Art. `null` sind sie auch bei einer Klemmenleiste, einem Stecker oder einer
@@ -434,7 +435,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   zu groß wird; Kabel und Kabelbäume in Dateien nach Bereichen von 16 IDs,
   `data/cables/0.16-31.json`, die wenige Kabel enthalten, solange jede Art ihre IDs aus einem Zähler nimmt, und eines über 64 KB in einer eigenen Datei; ein Artikel im Ordner seines Herstellerpräfixes, benannt nach seiner Artikelnummer, `data/parts/SIE/3RT2015-1BB41.json`: Die Datei enthält die genaue Nummer, der Name ist ASCII: Jedes Zeichen außer Buchstaben, Ziffern und einigen Zeichen wird je Byte als `%` und zwei Hexziffern geschrieben, und eine Nummer mit Kleinbuchstaben erhält einen kurzen Hash im Namen, sodass zwei Nummern, die sich nur in der Groß- und Kleinschreibung unterscheiden, zwei Dateien erhalten) und `files` (eingebettete Dokumente und Bilder als gewöhnliche Dateien)
   daneben. Es enthält dasselbe Projekt wie die `.oec`-Datei:
-  `convert_project --path plant.oec --format oecp` schreibt `plant/plant.oecp`,
+  `convert_project --path plant.oec --format oecp` schreibt `plant/plant.oecp` (ein Projekt oder eine Datei, die es dort schon gibt, wird nur überschrieben, wenn `--output` sie nennt),
   `--format oec` oder `--format oecz` wandeln zurück, und
   `--project plant/plant.oecp` arbeitet darauf wie auf einer
   Projektdatei – eine Änderung schreibt nur die Dateien neu, die sie betrifft. Jede

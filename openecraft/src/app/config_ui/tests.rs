@@ -22,7 +22,7 @@ fn option(name: &str, choices: &[&str], value: &str) -> ConfigOption {
 }
 
 fn rule(m: &str, values: &str, condition: &str) -> Rule {
-    Rule { macro_name: m.into(), variant: String::new(), values: values.into(), condition: condition.into() }
+    Rule { macro_name: m.into(), variant: String::new(), values: values.into(), condition: condition.into(), ..Default::default() }
 }
 
 fn configured() -> Session {
@@ -30,6 +30,7 @@ fn configured() -> Session {
     prj.configuration = Configuration {
         options: vec![option("STARTER", &["DOL", "SD"], "DOL"), option("LINE", &[], "L3")],
         rules: vec![rule("Motor", "NAME=Conveyor {LINE}", "STARTER=DOL"), rule("Control", "", "")],
+        ..Default::default()
     };
     Session::new(prj, None)
 }
@@ -123,7 +124,7 @@ fn rules_are_added_and_removed_by_the_commands() {
     let plugins = Plugins::new(Vec::<String>::new());
     let mut session = configured();
     one_step(&mut session, "add_rule", |s| config_step(s, &plugins, Step::AddRule("Motor".into()))).unwrap();
-    assert_eq!(session.prj.configuration.rules.last().unwrap(), &rule("Motor", "", ""));
+    assert_eq!(session.prj.configuration.rules.last().unwrap(), &Rule { key: "rule1".into(), ..rule("Motor", "", "") });
     let shown = session.prj.configuration.rules[1].clone();
     one_step(&mut session, "delete_rule", |s| config_step(s, &plugins, Step::RemoveRule(1, shown.clone()))).unwrap();
     assert!(session.prj.configuration.rules.iter().all(|r| r != &shown));

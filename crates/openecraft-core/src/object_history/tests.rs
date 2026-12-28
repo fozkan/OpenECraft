@@ -161,7 +161,7 @@ fn a_deletion_is_told_with_its_author_and_time() {
         line(3, vec![TypedOp::Delete { at: at(PROJECT), object: Object::Page(Box::new(page(20, Vec::new()))) }, id_of("-K9", Some(99), None)]),
     ];
     keep(&fs, dir(), &lines).unwrap();
-    let found = deletions(&fs, dir(), [(20, "Page"), (21, "Symbol"), (99, "Device"), (11, "Symbol"), (12345, "Symbol")]);
+    let found = deletions(&fs, dir(), [(20, "Page"), (21, "Symbol"), (99, "Device"), (11, "Symbol"), (12345, "Symbol")], &|| false);
     let ids: Vec<u64> = found.found.keys().copied().collect();
     // The page, the symbol deleted before it and the device; 11 is there and nothing knows 12345.
     assert_eq!((ids, found.cleaned.clone()), (vec![20, 21, 99], None));
@@ -181,9 +181,9 @@ fn a_deletion_is_told_with_its_author_and_time() {
         line(4, vec![TypedOp::Create { at: at(PROJECT), object: Object::Page(Box::new(page_of(50, 51))) }]),
     ];
     keep(&fs, dir(), &lines).unwrap();
-    let found = deletions(&fs, dir(), [(30, "Page"), (31, "Symbol"), (40, "Cable"), (41, "Cable"), (42, "Cable"), (50, "Page"), (51, "Symbol")]);
+    let found = deletions(&fs, dir(), [(30, "Page"), (31, "Symbol"), (40, "Cable"), (41, "Cable"), (42, "Cable"), (50, "Page"), (51, "Symbol")], &|| false);
     assert_eq!(found.found.keys().copied().collect::<Vec<_>>(), [30, 31, 40]);
-    assert_eq!(deletions(&MemoryFs::default(), dir(), [(30, "Page")]), Deletions::default());
+    assert_eq!(deletions(&MemoryFs::default(), dir(), [(30, "Page")], &|| false), Deletions::default());
 }
 
 /// A line without its values may have put an object back or taken it away: nobody is named for a deletion before it.
@@ -199,7 +199,7 @@ fn nobody_is_named_for_a_deletion_before_a_line_without_values() {
         whole.ops = vec![other];
         let fs = MemoryFs::default();
         keep(&fs, dir(), &if last { [gone, whole] } else { [whole, gone] }).unwrap();
-        deletions(&fs, dir(), [(30, "Page"), (31, "Symbol"), (40, "Cable"), (99, "Device")]).found.into_keys().collect()
+        deletions(&fs, dir(), [(30, "Page"), (31, "Symbol"), (40, "Cable"), (99, "Device")], &|| false).found.into_keys().collect()
     };
     let fields = |name: &str| LineOp::Fields(vec![name.into()]);
     assert_eq!(told(fields("pages"), true), [40, 99]);
@@ -244,4 +244,38 @@ fn a_changed_property_value_is_of_its_object_and_its_page() {
     let found = of(Subject::Device(77));
     assert_eq!(seqs(&found), [2, 1]);
     assert_eq!(found.entries.iter().map(|e| (e.changes[0].what, e.changes[0].name.as_str())).collect::<Vec<_>>(), [(What::Device, "-K1"), (What::Object(ObjectKind::Symbol), "-K1")]);
+}
+
+/// Roadmap 2.25: the deletion a damaged part of the history held is missing, so an earlier one may be named in its place.
+#[test]
+fn deletions_from_a_damaged_history_are_told_to_be_uncertain() {
+    let gone = || vec![TypedOp::Delete { at: at(PROJECT), object: Object::Page(Box::new(page_of(30, 31))) }];
+    let mut ben = line(4, gone());
+    (ben.author, ben.client) = ("Ben".into(), "13".into());
+    let fs = MemoryFs::default();
+    keep(&fs, dir(), &[line(1, gone()), ben.clone()]).unwrap();
+    let ask = |stop: bool| deletions(&fs, dir(), [(30, "Page")], &|| stop);
+    assert_eq!((ask(false).found[&30].author.as_str(), ask(false).incomplete), ("Ben", false));
+    assert!(ask(true).found.is_empty(), "stopped before the first segment");
+    let path = dir().join(segment_path("13", ben.date(), &ben.session));
+    let mut content = fs.read(&path).unwrap();
+    let start = content.iter().position(|b| *b == b'\n').unwrap() + 1;
+    content[start] = b'#';
+    fs.write(&path, &content).unwrap();
+    assert_eq!((ask(false).found[&30].author.as_str(), ask(false).incomplete), ("Ann", true));
+}
+
+/// After a merge the numbers of two computers say nothing about which line was last: their times do.
+#[test]
+fn the_last_of_two_merged_deletions_is_the_later_one() {
+    let gone = |seq: u64| line(seq, vec![TypedOp::Delete { at: at(PROJECT), object: Object::Page(Box::new(page_of(30, 31))) }]);
+    let (ann, mut ben) = (gone(5), gone(2));
+    (ben.author, ben.client) = ("Ben".into(), "13".into());
+    let mut told = |time: &str| {
+        ben.time = time.into();
+        let fs = MemoryFs::default();
+        keep(&fs, dir(), &[ann.clone(), ben.clone()]).unwrap();
+        deletions(&fs, dir(), [(30, "Page")], &|| false).found[&30].author.clone()
+    };
+    assert_eq!([told("2999-01-01T00:00:00.000Z"), told("2001-01-01T00:00:00.000Z")], ["Ben", "Ann"]);
 }

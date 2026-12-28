@@ -135,6 +135,12 @@ chosen. If a comparison ends early, the window says that its list is not complet
 
 For a project in a project folder, `list_deletions` (command line, MCP) names who deleted the
 objects a revision or checkpoint still has, and when, from the history of the folder.
+The Compare window shows the same beside each deleted object once the changes are saved.
+When a part of the history is damaged, the window says that the names are uncertain.
+
+Compared with a project file, the window has *Check the project of the file*: it checks that project as `verify_incoming` does,
+with the open project as the reference and without changing either.
+Two projects without a common id are not compared by their check findings; all of the file's are listed then.
 
 ## Review: comments and redlining
 
@@ -147,7 +153,8 @@ locked. On the project server they are merged record by record without locks.
 **PDF comments** a reviewer made in a PDF export (Acrobat or another viewer: notes,
 text boxes, highlights, shapes, replies) are imported into the review layer
 (*Review › Import PDF comments…*, command `import_pdf_comments`); rectangles and
-lines also become redline markup, comments imported before are skipped.
+lines also become redline markup, comments imported before are skipped. A comment goes to the page it was made on, also when
+only some pages were exported, or pages were moved since.
 
 The name on comments, replies, markups, approvals and new revisions, which is also the
 name checked against the approvers, is a name the project server knows (the user of the

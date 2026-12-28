@@ -407,3 +407,9 @@ fn quaternions_turn_as_the_axes_they_are_made_of() {
     }
     assert!(close(quat_turn(quat_about_y(1.5f32.to_radians() * 60.0), z), x));
 }
+
+#[test]
+fn a_way_that_turns_back_goes_on_to_where_it_turns() {
+    let out = fillet(&[[0.0; 3], [400.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 200.0, 0.0]], 24.0, 4);
+    assert!(out.contains(&[400.0, 0.0, 0.0]), "{out:?}");
+}

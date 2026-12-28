@@ -643,6 +643,9 @@ fn convert_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     let format = a.str("format");
     // A project folder converted in place is saved over next; any other source is only read.
     let in_place = layout::is_manifest(path) && matches!(format, None | Some(layout::EXT)) && a.str("output").is_none_or(|o| Path::new(o) == path);
+    if in_place && s.hosted_elsewhere(path) {
+        return Err(tr_fmt!("{} is open in another program: close it there or choose another place", path.display()));
+    }
     // The folder this MCP server hosts is read with the steps of its journal.
     s.files_current(path)?;
     let (prj, conv, is_archive) = if in_place { crate::session::read_project_to_write(path)? } else { crate::session::read_project(path)? };
@@ -674,6 +677,10 @@ fn convert_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     // In place the same project is written again; another file is never written over by an agent.
     if !crate::session::same_file(&output, path) {
         s.may_replace_other(&output)?;
+        // Nor by anybody who did not name it.
+        if a.str("output").is_none() && output.exists() {
+            return Err(openecraft_api::coded(openecraft_api::ErrorKind::NameConflict, tr_fmt!("{} exists already: give an output to write over it or to choose another file", output.display())));
+        }
     }
     // The converted file may replace the original: keep that as a backup (an archive
     // only when it is written over in place).

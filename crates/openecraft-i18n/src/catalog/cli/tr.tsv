@@ -103,7 +103,8 @@ Folder with project files	Proje dosyalarını içeren klasör
 Folder with project files (instead of a database; default: the current folder)	Proje dosyalarını içeren klasör (veritabanı yerine; varsayılan: geçerli klasör)
 Further parameters of the export as name=value, separated by commas	Dışa aktarımın ek parametreleri ad=değer biçiminde, virgülle ayrılmış
 GSDML or ESI file	GSDML veya ESI dosyası
-Generates a schematic page per planned device that has a page macro and is not in the schematic yet	Sayfa makrosu olan ve henüz şemada bulunmayan her planlanmış cihaz için bir şema sayfası oluşturur
+Generates a schematic page per planned device that has a macro and is not in the schematic yet	Makrosu olan ve henüz şemada bulunmayan her planlanmış cihaz için bir şema sayfası oluşturur
+Generates the pages of the configurator rules whose condition holds: a generated page whose rule still gives the same stays as it is, the others are replaced or removed	Koşulu sağlanan yapılandırıcı kurallarının sayfalarını oluşturur: kuralı hâlâ aynı sonucu veren oluşturulmuş sayfa olduğu gibi kalır, diğerleri değiştirilir veya kaldırılır
 Git revision of the other side (default: the upstream branch of the current one)	Diğer tarafın git revizyonu (varsayılan: geçerli dalın upstream dalı)
 Give a device tag	Bir cihaz etiketi belirtin
 Give either template or path	template veya path parametrelerinden birini verin
@@ -126,7 +127,7 @@ Imports device descriptions from a GSDML (PROFINET) or ESI (EtherCAT) file into 
 Imports nothing: says what to know before the import (e.g. how many sheets do not fit their page) and which parameters the importer has	Hiçbir şeyi içe aktarmaz: içe aktarmadan önce bilinmesi gerekenleri (ör. kaç sayfanın çizim alanına sığmadığını) ve içe aktarıcının hangi parametreleri olduğunu söyler
 Imports pre-planning segments and planned devices from CSV or Excel (columns Segment, Tag, Kind, Description, Power (kW), Voltage, Part, Macro)	Ön planlama segmentlerini ve planlanmış cihazları CSV veya Excel'den içe aktarır (Segment, Tag, Kind, Description, Power (kW), Voltage, Part, Macro sütunları)
 Imports the comments a reviewer made in a PDF export of the project (notes, text boxes, highlights, shapes, replies) into the review layer; comments imported before are skipped	Bir incelemecinin projenin PDF dışa aktarımına eklediği yorumları (notlar, metin kutuları, vurgular, şekiller, yanıtlar) inceleme katmanına içe aktarır; daha önce içe aktarılmış yorumlar atlanır
-Inserts a macro of a macro library file: a window macro on a page as a macro box, a page macro as a new page after it	Bir makro kütüphanesi dosyasındaki makroyu ekler: pencere makrosunu bir sayfaya makro kutusu olarak, sayfa makrosunu ondan sonra yeni bir sayfa olarak
+Inserts a macro of a macro library file: on a page as a macro box, or as a new page after it if it holds a whole page	Bir makro kütüphanesi dosyasındaki makroyu ekler: bir sayfaya makro kutusu olarak veya sayfanın tamamını içeriyorsa ondan sonra yeni bir sayfa olarak
 Inserts an edited subproject: its pages replace the pages taken out	Düzenlenmiş bir alt projeyi ekler: sayfaları dışarı alınan sayfaların yerini alır
 Keep the file checked out after the check-in	İadeden sonra dosyayı kullanımda tut
 Keep the pictures in the drawing with a box in place of each instead of writing them as files beside it (default false)	Resimleri yanına dosya olarak yazmak yerine, her birinin yerinde bir kutuyla çizimin içinde tut (varsayılan false)
@@ -151,8 +152,8 @@ Local file to put into the vault	Kasaya konacak yerel dosya
 Local groups of the user, separated by commas	Kullanıcının yerel grupları, virgülle ayrılmış
 Macro library file (JSON, exported by the editor)	Makro kütüphanesi dosyası (JSON, düzenleyici tarafından dışa aktarılmış)
 Macro library file (JSON; created if missing)	Makro kütüphanesi dosyası (JSON; yoksa oluşturulur)
-Macro {} is a page macro	{} makrosu bir sayfa makrosudur
-Macro {} is a window macro	{} makrosu bir pencere makrosudur
+Macro {} holds a whole page	{} makrosu sayfanın tamamını içerir
+Macro {} holds items of a page	{} makrosu bir sayfanın öğelerini içerir
 Manufacturer (wildcards); default * (everything)	Üretici (joker karakterler); varsayılan * (tümü)
 Manufacturer whose parts a manufacturer user maintains	Üretici kullanıcısının parçalarını yönettiği üretici
 Maximum number of hits (default 50)	En fazla isabet sayısı (varsayılan 50)
@@ -253,7 +254,6 @@ Replace the file at path if it exists	path konumundaki dosya varsa değiştir
 Replace the project parts by their newer server versions	Proje parçalarını daha yeni sunucu sürümleriyle değiştir
 Replacement text	Yeni metin
 Replaces the content of the macro boxes whose macro changed in a macro library file	Makrosu bir makro kütüphanesi dosyasında değişen makro kutularının içeriğini değiştirir
-Replaces the pages generated before by the page macros of the rules whose condition holds	Daha önce oluşturulan sayfaları, koşulu sağlanan kuralların sayfa makrolarıyla değiştirir
 Return all part data instead of a summary	Özet yerine tüm parça verilerini döndür
 Revision of the change; returns the part as it was	Değişikliğin revizyonu; parçayı o andaki haliyle döndürür
 Rights separated by commas: read, edit_parts, delete_parts, edit_catalogs, administer	Virgülle ayrılmış haklar: read, edit_parts, delete_parts, edit_catalogs, administer
@@ -261,7 +261,7 @@ Role name	Rol adı
 Role of requests without sign-in; none: sign-in needed for reading	Oturum açılmadan yapılan isteklerin rolü; none: okumak için oturum açmak gerekir
 Role: reader, manufacturer, editor, admin or a defined role	Rol: reader, manufacturer, editor, admin veya tanımlanmış bir rol
 Saves a workspace in a workspace file (created if missing): a new one, or one of the file overwritten, in the arrangement of a built-in workspace as its template	Bir çalışma alanını bir çalışma alanı dosyasına kaydeder (yoksa oluşturulur): yeni bir tane veya dosyadakinin üzerine yazarak, şablon olarak yerleşik bir çalışma alanının düzeninde
-Saves items of a page (window macro) or the whole page (page macro) with the project data they use as a macro or a variant of one in a macro library file	Bir sayfanın öğelerini (pencere makrosu) veya sayfanın tamamını (sayfa makrosu), kullandıkları proje verileriyle birlikte bir makro kütüphanesi dosyasına makro veya bir makronun varyantı olarak kaydeder
+Saves items of a page or the whole page with the project data they use as a macro or a variant of one in a macro library file	Bir sayfanın öğelerini veya sayfanın tamamını, kullandıkları proje verileriyle birlikte bir makro kütüphanesi dosyasına makro veya bir makronun varyantı olarak kaydeder
 Saves the project as a template in the templates folder, with its parameters, formulas and page conditions; a template of the user with the name of a bundled one takes its place	Projeyi parametreleri, formülleri ve sayfa koşullarıyla birlikte şablon klasörüne şablon olarak kaydeder; birlikte gelen bir şablonla aynı ada sahip kullanıcı şablonu onun yerini alır
 Saves the project to its file or to a new path	Projeyi kendi dosyasına veya yeni bir yola kaydeder
 Scale drawings down that do not fit on the page (default: true)	Sayfaya sığmayan çizimleri küçült (varsayılan: true)
@@ -358,6 +358,7 @@ openecraft-cli version\n\nShows the version of the command line (also --version 
 undo and redo work in an MCP session only: the command line opens the project anew for every command	undo ve redo yalnızca bir MCP oturumunda çalışır: komut satırı projeyi her komut için yeniden açar
 user or group	user veya group
 user, workstation or company	user, workstation veya company
+{} exists already: give an output to write over it or to choose another file	{} zaten var: üzerine yazmak veya başka bir dosya seçmek için output değerini verin
 {} is a shared project: the command line does not send changes to the project server, nothing was changed. Change it in the editor	{} paylaşılan bir proje: komut satırı proje sunucusuna değişiklik göndermez, hiçbir şey değiştirilmedi. Düzenleyicide değiştirin
 {} is an archive and stays unchanged: save the project as a project file (save_project --path <file>.oec) or convert the archive (convert_project)	{} bir arşiv ve değişmeden kalır: projeyi proje dosyası olarak kaydedin (save_project --path <file>.oec) veya arşivi dönüştürün (convert_project)
 {} is an archive: pass a path to save the project as a project file	{} bir arşiv: projeyi proje dosyası olarak kaydetmek için bir yol belirtin

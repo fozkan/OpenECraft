@@ -1853,6 +1853,9 @@ impl Editor {
             if symbol_text_usable(prj, s, FieldKey::ContactImage) && render::contact_image(prj, idx, page_i, &def, s).is_some_and(|c| c.bounds().expand(0.3).contains(q)) {
                 return Some(PropHandle(s.id, FieldKey::ContactImage));
             }
+            if let Some((key, _)) = text_fields::tag_and_label(prj, page_i, &def, s).into_iter().find(|(_, r)| r.expand(0.3).contains(q)) {
+                return Some(PropHandle(s.id, key));
+            }
         }
         None
     }
@@ -2422,6 +2425,7 @@ impl Editor {
                     if symbol_text_usable(prj, s, FieldKey::ContactImage) {
                         boxes.extend(render::contact_image(prj, idx, page_i, &def, s).map(|c| c.bounds()));
                     }
+                    boxes.extend(text_fields::tag_and_label(prj, page_i, &def, s).into_iter().map(|(_, r)| r));
                 }
             }
             if let Some(w) = page.wires.iter().find(|w| self.selection.contains(&w.id)) {
@@ -2656,7 +2660,7 @@ impl Editor {
                     for s in &clip.symbols {
                         if let Some(def) = clip.symbol(prj,&s.sym) {
                             let inst = SymbolInst { pos: s.pos + d, ..s.clone() };
-                            render::draw_symbol(g, &def, &inst, Ink::Ghost);
+                            render::draw_placed_symbol(g, prj, &def, &inst, Ink::Ghost);
                         }
                     }
                     for w in &clip.wires {
@@ -3773,7 +3777,11 @@ impl Editor {
                     }
                 }
                 Drag::End { moving, .. } => { moving.finish(prj.write(), page_i); }
-                Drag::Prop { moving, last: Some(_), .. } => self.reattach_labels(prj, page_i, &moving),
+                Drag::Prop { moving, last: Some(_), .. } => {
+                    // Dropped where it was, a text of the graphics is not user defined.
+                    self.text_seen.extend(moving.iter().filter(|(h, _)| matches!(h.1, FieldKey::Symbol(_))).map(|(h, _)| h.0));
+                    self.reattach_labels(prj, page_i, &moving);
+                }
                 Drag::Prop { .. } | Drag::FieldTurn { .. } | Drag::FieldWidth { .. } | Drag::Grip { .. } | Drag::Turn { .. } | Drag::Bend { .. } | Drag::Row { .. } | Drag::None => {}
             }
         }

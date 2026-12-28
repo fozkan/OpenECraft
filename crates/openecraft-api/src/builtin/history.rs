@@ -69,7 +69,7 @@ pub const DELETIONS: FolderTool = FolderTool {
 pub fn deletions(fs: &dyn FileSystem, dir: &Path, prj: &Project, a: &Args) -> Result<Value, String> {
     let (revision, other) = management::earlier_state(prj, a)?;
     let removed: Vec<_> = changes(&other, prj).into_iter().filter(|c| c.kind == ChangeKind::Removed && c.id.is_some()).collect();
-    let told = object_history::deletions(fs, dir, removed.iter().filter_map(|c| Some((c.id?, c.object))));
+    let told = object_history::deletions(fs, dir, removed.iter().filter_map(|c| Some((c.id?, c.object))), &|| false);
     let page = |id: Option<u64>| id.and_then(|id| prj.pages.iter().chain(&other.pages).find(|p| p.id == id)).map(|p| p.name.clone());
     let list: Vec<Value> = removed
         .iter()
@@ -86,7 +86,7 @@ pub fn deletions(fs: &dyn FileSystem, dir: &Path, prj: &Project, a: &Args) -> Re
     let revision = Some(revision).filter(|r| !r.is_empty());
     // Such a revision is compared with the devices, cables, harnesses and enclosures of now.
     let pages_only = revision.as_deref().and_then(|name| by_name(prj, name)).is_some_and(|i| kept_project(prj, i).is_none());
-    Ok(json!({ "revision": revision, "pages_only": pages_only, "deleted": list, "cleaned_before": told.cleaned }))
+    Ok(json!({ "revision": revision, "pages_only": pages_only, "deleted": list, "cleaned_before": told.cleaned, "incomplete": told.incomplete }))
 }
 
 #[cfg(test)]

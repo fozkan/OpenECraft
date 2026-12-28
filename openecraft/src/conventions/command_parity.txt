@@ -16,7 +16,7 @@ add_config_option	command	set_option
 add_device_accessory	command	add_accessory
 add_form_element	gap	set_title_block for title blocks; the drawn standard form of a report has no command	crates/openecraft-panes/src/app/form_layout_ui.rs crates/openecraft-panes/src/app/forms_ui.rs
 add_function_default	gap	define_function sets the defaults of the project's own definitions; not certain for built-in functions	crates/openecraft-panes/src/app/properties_ui.rs
-add_harness	gap	harnesses: no command makes one, the set_harness_ commands need one	crates/openecraft-panes/src/app/harness_ui.rs
+add_harness	command	create_harness
 add_installation_page	command	add_installation_plan_pages
 add_layer	gap	layers: only made on the way by commands that name a new one	crates/openecraft-panes/src/app/drawing_ui/steps.rs
 add_markup	gap	reviews	crates/openecraft-panes/src/app/review_ui.rs
@@ -39,7 +39,7 @@ align_wire_core_labels	command	align_core_labels
 apply_connection_definitions	gap	applies every definition point again	openecraft/src/app/commands_ui.rs
 apply_part_designations	gap	select_part applies them with a part; not certain for the parts already chosen	crates/openecraft-panes/src/app/properties_panel/steps.rs
 apply_settings_to_schemes	command	edit_property_schemes
-assign_connections_to_harness	gap	harnesses: set_harness_line takes a whole cable, not single connections	crates/openecraft-panes/src/app/properties_panel/steps.rs
+assign_connections_to_harness	command	assign_harness
 assign_model	gap	3D or 2D model of a part of the project; parts_attach is for the parts server	crates/openecraft-panes/src/app/vault_ui.rs openecraft/src/app/files.rs
 assign_wires_to_cable	command	update_wire assign_core
 change_project_properties	gap	batch_project_properties changes project files, not the open project	crates/openecraft-panes/src/app/projects_ui.rs
@@ -142,7 +142,7 @@ remove_config_option	command	delete_option
 remove_earth_electrode	command	set_earth_electrode
 remove_floor_plan	command	set_floor_plan
 remove_function_default	gap	as add_function_default	crates/openecraft-panes/src/app/properties_ui.rs
-remove_harness	gap	harnesses	crates/openecraft-panes/src/app/harness_ui.rs
+remove_harness	command	delete_harness
 remove_harness_fixing	command	set_harness_fixing
 remove_harness_protection	command	set_harness_protection
 remove_integration_profile	command	set_integration_profile
@@ -230,7 +230,7 @@ take_over_differences	gap	project comparison	crates/openecraft-panes/src/app/com
 take_room_off_level	gap	place_on_level puts a room on a level, it does not take it off	crates/openecraft-panes/src/app/buildings_ui.rs openecraft/src/app/commands_ui.rs
 take_translation_suggestion	command	set_translation
 turn_floor_plan	command	set_floor_plan
-unassign_harness_connection	gap	harnesses: as assign_connections_to_harness	crates/openecraft-panes/src/app/harness_ui.rs
+unassign_harness_connection	command	assign_harness set_harness_line
 withdraw_revision	gap	revision workflow	crates/openecraft-panes/src/app/revisions_ui.rs
 write_cable_lengths	command	write_circuit_cables
 
@@ -306,7 +306,7 @@ crates/openecraft-panes/src/app/electrical_ui.rs::open_electrical	command	electr
 crates/openecraft-panes/src/app/engineering/steps.rs::open_edit	gap	set_strip, set_terminal, set_plc_point and set_marking_scheme; not certain for every field
 crates/openecraft-panes/src/app/field_ui/steps.rs::open_field	gap	the field_ commands; not certain for moving nodes and outlines
 crates/openecraft-panes/src/app/forms_ui.rs::forms_edit	gap	set_title_block, set_report_scheme and set_stamp; not certain for every form
-crates/openecraft-panes/src/app/harness_ui.rs::open_harnesses	gap	harnesses: the set_harness_ commands do not change the name and data of a harness
+crates/openecraft-panes/src/app/harness_ui.rs::open_harnesses	command	edit_harness set_harness_node set_harness_segment set_harness_protection set_harness_fixing set_harness_end
 crates/openecraft-panes/src/app/integration_ui.rs::open_profile	command	set_integration_profile
 crates/openecraft-panes/src/app/languages_ui.rs::open_languages	command	set_translation set_project_languages
 crates/openecraft-panes/src/app/layout_panes.rs::layout_properties_pane	gap	the commands of the panel layout; not checked field by field

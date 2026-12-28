@@ -1615,10 +1615,11 @@ pub struct Pasted {
 /// [`paste`], telling which item became which and which tags changed.
 pub fn paste_mapped(prj: &mut Project, page_i: usize, clip: &Clip, at: P) -> Pasted {
     let clip = &*with_main_functions(prj, clip);
-    // An older clip or macro holds the order of its strips and plugs by designation.
+    // An older clip or macro holds the order of its strips and plugs by designation, or the older keys of imported symbols.
     let upgraded;
-    let clip = if clip.has_legacy_order() {
+    let clip = if clip.has_legacy_order() || clip.has_old_dxf_keys() {
         let mut c = clip.clone();
+        c.repair_dxf_keys(prj);
         c.upgrade_terminal_order(prj);
         upgraded = c;
         &upgraded

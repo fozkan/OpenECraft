@@ -392,8 +392,11 @@ jobs:
       - run: node openecraft/jobs-test.js
       - run: trunk build --release --public-url ./ --dist "$GITHUB_WORKSPACE/target/website-editor"
         working-directory: openecraft
+      # Two crates at a time: four of the largest need more memory than the runner has.
       - run: trunk build --release
         working-directory: parts-manager
+        env:
+          CARGO_BUILD_JOBS: 2
       # The screen recording of the website: an asset of the release website-media. The
       # days its pages last changed come from pages.tsv of the site that is online: the
       # repository variable OPENECRAFT_SITE_URL (https://…/), else openecraft.org.
@@ -402,6 +405,8 @@ jobs:
           OPENECRAFT_PAGES_URL=${{ vars.OPENECRAFT_SITE_URL || 'https://openecraft.org/' }}pages.tsv sh installer/web/pages.sh
       - run: trunk build --release
         working-directory: website
+        env:
+          CARGO_BUILD_JOBS: 2
       - uses: actions/upload-artifact@v7
         with:
           name: openecraft-web

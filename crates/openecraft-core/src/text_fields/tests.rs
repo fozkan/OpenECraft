@@ -584,3 +584,198 @@ fn copied_settings_go_from_each_text_of_a_property_to_the_one_of_the_same_rank()
     copy_settings(&mut prj, 0, 7, &BTreeSet::from([8]));
     assert_eq!(sizes(&prj), [(4.0, ys[0])]);
 }
+
+/// One symbol `sym` (id 7) with the tag `-X1` and the label `77` in the orientation given.
+fn placed(sym: &str, rot: u8, mirror: bool) -> Project {
+    let mut prj = Project::default();
+    prj.pages[0].symbols.push(SymbolInst { id: 7, sym: sym.into(), pos: p(100.0, 100.0), rot, mirror, tag: "-X1".into(), label: "77".into(), ..Default::default() });
+    prj.fix_next_id();
+    prj
+}
+
+/// The tag and the label drawn, each once: the anchor point of its line and its alignment.
+fn tag_and_label_drawn(prj: &Project) -> [(P, f32); 2] {
+    let drawn = drawn_baselines(prj);
+    ["-X1", "77"].map(|text| {
+        let at: Vec<_> = drawn.iter().filter(|(t, _)| t == text).collect();
+        assert_eq!(at.len(), 1, "{text} once in {drawn:?}");
+        at[0].1
+    })
+}
+
+const FIELD_SYMBOLS: [&str; 5] = ["term", "plc_in", "plc_out", "plc_ai", "plug_m"];
+const TURNS: [(u8, bool); 5] = [(0, false), (1, false), (2, true), (3, false), (3, true)];
+
+#[test]
+fn a_tag_and_a_label_in_fields_are_drawn_where_they_were_placed_whatever_the_orientation() {
+    for sym in FIELD_SYMBOLS {
+        for (rot, mirror) in TURNS {
+            let mut prj = placed(sym, rot, mirror);
+            let given = tag_and_label_drawn(&prj);
+            let s = &mut prj.pages[0].symbols[0];
+            s.tag_offset = Some(p(-20.0, -12.0));
+            s.label_place = Some(TextPlace { offset: p(14.0, 9.0), anchor: Anchor::Right, angle: 90.0 });
+            let [tag, label] = tag_and_label_drawn(&prj);
+            // The offset is on the page and is the top left corner of the tag, as at a coil.
+            let size = format_of(&prj, 0, 7, graphic(&prj, 7, "-X1").key).size.unwrap();
+            let want = baseline_of(p(80.0, 88.0 + size * 0.675), &TextStyle::plain(size, Anchor::Left, VAnchor::Middle)).0;
+            assert!(tag.0.dist(want) < 1e-3 && tag.1 == 0.0, "{sym} {rot} {mirror}: {tag:?} {want:?}");
+            let f = format_of(&prj, 0, 7, graphic(&prj, 7, "77").key);
+            assert_eq!((f.anchor, f.angle), (Some(Anchor::Right), Some(90.0)));
+            let style = TextStyle { angle: 90.0, ..TextStyle::plain(f.size.unwrap(), Anchor::Right, VAnchor::Middle) };
+            assert!(label.0.dist(baseline_of(p(114.0, 109.0), &style).0) < 1e-3, "{sym} {rot} {mirror}: {label:?}");
+            // Found where they are drawn, and taken back to the fields of the symbol.
+            assert!(graphic(&prj, 7, "-X1").baseline.dist(tag.0) < 1e-3 && graphic(&prj, 7, "77").baseline.dist(label.0) < 1e-3);
+            assert_eq!(reset_places(&mut prj, 0, &BTreeSet::from([7])), 1);
+            assert_eq!(tag_and_label_drawn(&prj), given, "{sym} {rot} {mirror}");
+            assert_eq!(prj.pages[0].symbols, placed(sym, rot, mirror).pages[0].symbols);
+            assert_eq!(reset_places(&mut prj, 0, &BTreeSet::from([7])), 0, "nothing left");
+        }
+    }
+}
+
+#[test]
+fn a_placed_tag_and_label_are_moved_where_they_are_kept_reset_and_discarded() {
+    for (rot, mirror) in TURNS {
+        let mut prj = placed("term", rot, mirror);
+        let plain = prj.pages[0].symbols.clone();
+        let place_of_label = TextPlace { offset: p(14.0, 9.0), anchor: Anchor::Center, angle: 0.0 };
+        let s = &mut prj.pages[0].symbols[0];
+        (s.tag_offset, s.label_place) = (Some(p(-20.0, -12.0)), Some(place_of_label));
+        let before = tag_and_label_drawn(&prj);
+        let snap = Snapshot::take(&prj, 0, &BTreeSet::from([7]));
+        let (tag, label) = (graphic(&prj, 7, "-X1").key, graphic(&prj, 7, "77").key);
+        for key in [tag, label] {
+            move_by(&mut prj, 0, 7, key, p(4.0, -2.0));
+            assert!(snap.changed(&prj, 0, 7, key));
+        }
+        let s = &prj.pages[0].symbols[0];
+        assert!(s.tag_offset.unwrap().dist(p(-16.0, -14.0)) < 1e-3 && s.label_place.unwrap().offset.dist(p(18.0, 7.0)) < 1e-3, "{s:?}");
+        assert!(s.user_defined.is_empty(), "one place each: {:?}", s.user_defined);
+        // A height of its own leaves the text at its place.
+        let at = graphic(&prj, 7, "-X1").baseline;
+        set_format(&mut prj, 0, 7, tag, &Format { bold: Some(true), ..Format::default() });
+        assert!(graphic(&prj, 7, "-X1").baseline.dist(at) < 1e-3);
+        for key in [tag, label] {
+            assert!(snap.discard(&mut prj, 0, 7, key));
+        }
+        let now = tag_and_label_drawn(&prj);
+        assert!(now[0].0.dist(before[0].0) < 1e-3 && now[1].0.dist(before[1].0) < 1e-3, "{now:?} {before:?}");
+        for key in [tag, label] {
+            assert!(reset(&mut prj, 0, 7, key));
+            assert!(snap.discard(&mut prj, 0, 7, key), "back after a reset too");
+            assert!(reset(&mut prj, 0, 7, key));
+        }
+        assert_eq!(prj.pages[0].symbols, plain);
+    }
+}
+
+/// The tag block of a PLC point with a function text is placed alone, as it always was: the pages
+/// drawn so keep their look.
+#[test]
+fn a_placed_block_with_a_function_text_leaves_the_tag_in_its_field() {
+    let mut prj = placed("plc_in", 0, false);
+    prj.pages[0].symbols[0].function_text = "Start".into();
+    let given = tag_and_label_drawn(&prj);
+    prj.pages[0].symbols[0].tag_offset = Some(p(20.0, -12.0));
+    assert_eq!(tag_and_label_drawn(&prj), given);
+    let text = drawn_baselines(&prj).into_iter().find(|(t, _)| t == "Start").unwrap().1 .0;
+    let want = baseline_of(p(120.0, 88.0 + 2.0 * 0.675), &TextStyle::plain(2.0, Anchor::Left, VAnchor::Middle)).0;
+    assert!(text.dist(want) < 1e-3, "{text:?} {want:?}");
+    // The tag is still moved by itself.
+    let tag = graphic(&prj, 7, "-X1").key;
+    move_by(&mut prj, 0, 7, tag, p(5.0, 5.0));
+    assert!(tag_and_label_drawn(&prj)[0].0.dist(given[0].0 + p(5.0, 5.0)) < 1e-3);
+    assert_eq!(prj.pages[0].symbols[0].tag_offset, Some(p(20.0, -12.0)));
+}
+
+/// The block with the function text was moved, then the text is taken away: the tag does not jump
+/// to where the block was.
+#[test]
+fn a_tag_stays_in_its_field_when_the_function_text_of_a_moved_block_is_cleared() {
+    let mut prj = placed("plc_in", 0, false);
+    prj.pages[0].symbols[0].function_text = "Start".into();
+    let (given, plain) = (tag_and_label_drawn(&prj), prj.pages[0].symbols.clone());
+    move_by(&mut prj, 0, 7, FieldKey::Tag, p(20.0, -12.0));
+    drop_given(&mut prj, &BTreeSet::from([7]));
+    prj.pages[0].symbols[0].function_text.clear();
+    let now = tag_and_label_drawn(&prj);
+    assert!(now[0].0.dist(given[0].0) < 1e-3, "{now:?} {given:?}");
+    prj.pages[0].symbols[0].function_text = "Start".into();
+    assert!(reset(&mut prj, 0, 7, FieldKey::Tag));
+    assert_eq!(prj.pages[0].symbols, plain, "without a trace");
+}
+
+/// A PLC point whose tag block holds only the cross reference to its card.
+#[test]
+fn the_cross_reference_of_a_plc_point_follows_below_its_placed_tag_and_is_dragged_alone() {
+    let mut prj = placed("plc_in", 0, false);
+    let id = prj.new_id();
+    prj.pages.push(Page::new(id, "2", "", PageKind::Schematic));
+    prj.pages[1].symbols.push(SymbolInst { id: 50, sym: "plcbox_di8".into(), pos: p(100.0, 100.0), tag: "-X1".into(), ..Default::default() });
+    prj.fix_next_id();
+    let block = |prj: &Project| page_fields(prj, 0, None).into_iter().find(|f| f.key == FieldKey::Tag).expect("the cross reference");
+    let (given, was) = (tag_and_label_drawn(&prj), block(&prj));
+    let plain = prj.pages[0].symbols.clone();
+    // Dragged alone: the tag stays in its field.
+    move_by(&mut prj, 0, 7, FieldKey::Tag, p(-10.0, 4.0));
+    let now = tag_and_label_drawn(&prj);
+    assert!(now[0].0.dist(given[0].0) < 1e-3, "{now:?} {given:?}");
+    assert!((block(&prj).bounds.min - was.bounds.min).dist(p(-10.0, 4.0)) < 0.01, "{:?} {:?}", was.bounds, block(&prj).bounds);
+    drop_given(&mut prj, &BTreeSet::from([7]));
+    assert_eq!(tag_and_label_drawn(&prj), now, "the end of text mode draws nothing differently");
+    assert!(reset(&mut prj, 0, 7, FieldKey::Tag));
+    assert_eq!(prj.pages[0].symbols, plain, "without a trace");
+    // Placed by the offset alone, the tag is the first line and the reference the next.
+    prj.pages[0].symbols[0].tag_offset = Some(p(-20.0, -12.0));
+    let (tag, reference) = (graphic(&prj, 7, "-X1"), block(&prj));
+    assert!((tag.baseline.x - 80.0).abs() < 1e-3 && (reference.baseline.x - 80.0).abs() < 1e-3);
+    assert!(reference.baseline.y > tag.baseline.y + 1.8, "{:?} {:?}", tag.baseline, reference.baseline);
+}
+
+#[test]
+fn copied_settings_take_a_placed_tag_to_the_same_side_of_a_turned_symbol() {
+    let mut prj = placed("term", 0, false);
+    prj.pages[0].symbols[0].tag_offset = Some(p(-20.0, -12.0));
+    prj.pages[0].symbols.push(SymbolInst { id: 8, sym: "term".into(), pos: p(200.0, 100.0), rot: 1, tag: "-X1".into(), label: "78".into(), ..Default::default() });
+    prj.fix_next_id();
+    let from = graphic(&prj, 7, "-X1").bounds.center() - p(100.0, 100.0);
+    assert_eq!(copy_settings(&mut prj, 0, 7, &BTreeSet::from([8])), 0);
+    let to = graphic(&prj, 8, "-X1").bounds.center() - p(200.0, 100.0);
+    assert!(to.dist(from.transform(1, false)) < 0.01, "{from:?} {to:?}");
+}
+
+/// A further placement keeps no function text of its own: that of its function decides.
+#[test]
+fn the_function_text_of_a_further_placement_leaves_its_tag_in_the_field() {
+    let mut prj = placed("plc_in", 0, false);
+    prj.pages[0].symbols[0].function_text = "Level high".into();
+    let mut more = prj.pages[0].symbols[0].clone();
+    (more.id, more.function, more.pos) = (8, 7, p(200.0, 100.0));
+    more.function_text.clear();
+    prj.pages[0].symbols.push(more);
+    prj.fix_next_id();
+    assert!(prj.pages[0].symbols[1].is_placement());
+    let was = graphic(&prj, 8, "-X1").bounds;
+    let tags = |prj: &Project| drawn_baselines(prj).into_iter().filter(|(t, _)| t == "-X1").collect::<Vec<_>>();
+    let drawn = tags(&prj);
+    assert_eq!(drawn.len(), 2);
+    prj.pages[0].symbols[1].tag_offset = Some(p(-30.0, 12.0));
+    assert_eq!(tags(&prj), drawn);
+    assert_eq!(graphic(&prj, 8, "-X1").bounds, was);
+}
+
+/// The offsets the demo and the examples hold place tag blocks only: their pages look as before.
+#[test]
+fn no_text_of_the_demo_and_the_examples_is_placed_anew() {
+    let projects = std::iter::once(crate::sample::demo_project()).chain(crate::sample::EXAMPLES.iter().map(|e| (e.build)()));
+    for prj in projects {
+        for (i, page) in prj.pages.iter().enumerate() {
+            for s in page.symbols.iter().filter(|s| s.tag_offset.is_some() || s.label_place.is_some()) {
+                let Some(def) = prj.symbol(&s.sym) else { continue };
+                let moved = render::symbol_fields::symbol_fields(&prj, i, &def, s).into_iter().find(|f| f.by_hand);
+                assert!(moved.is_none(), "{} on page {}: {moved:?}", s.tag, page.name);
+            }
+        }
+    }
+}

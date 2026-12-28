@@ -98,7 +98,7 @@ pub fn insert_center_step(session: &mut Session, step: Step) -> Result<Done, Str
             let mut at = 0;
             edit_copy(session, "insert_macro", |prj| {
                 if m.kind != MacroKind::Page {
-                    return Err(tr_fmt!("The macro {} is not a page macro", m.name));
+                    return Err(tr_fmt!("The macro {} does not hold a whole page", m.name));
                 }
                 if accept {
                     macros::accept_properties(prj, &m);
@@ -195,6 +195,11 @@ impl Entries<'_> {
         !matches!(e, Entry::Symbol(k) if openecraft_core::symlib::project_symbol(self.prj, k).is_some_and(|u| u.retired))
     }
 
+    /// The values of a preset of the macro library.
+    fn preset(&self, name: &str, preset: &str) -> Option<&BTreeMap<String, String>> {
+        self.macro_lib.get(name)?.value_sets.iter().find(|v| v.name == preset).map(|v| &v.values)
+    }
+
     /// Title, further texts to search and icon of an entry.
     fn entry_texts(&self, e: &Entry) -> Option<(String, String, Icon)> {
         match e {
@@ -203,6 +208,7 @@ impl Entries<'_> {
                 (tr(title).to_string(), format!("{} {} {}", d.name, d.letter, d.category.title()), Icon::Symbol)
             }),
             Entry::Macro(n) => self.macro_lib.get(n).map(|m| (m.name.clone(), format!("{} {}", m.category, m.description), Icon::Macro)),
+            Entry::Preset(m, p) => self.preset(m, p).map(|_| (format!("{m}: {p}"), String::new(), Icon::Macro)),
             Entry::Part(n) => parts::lookup(self.prj, Some(self.parts_db), n).map(|p| (p.number.clone(), format!("{} {} {}", p.description, p.manufacturer, p.group), Icon::Parts)),
         }
     }
@@ -251,6 +257,9 @@ impl Entries<'_> {
             let (e, number) = entry(index);
             let Some((title, _, icon)) = self.entry_texts(e) else { return };
             ui.horizontal(|ui| {
+                if matches!(e, Entry::Preset(..)) {
+                    ui.add_space(22.0);
+                }
                 let preview = match e {
                     Entry::Symbol(k) => symbol_icon(ui, self.prj, k, egui::vec2(36.0, 26.0)),
                     _ => icons::show(ui, icon, 22.0).interact(egui::Sense::click()),
@@ -261,6 +270,10 @@ impl Entries<'_> {
                     Entry::Symbol(k) => (self.prj.symbol(k).map(|d| d.letter.to_string()).unwrap_or_default(), String::new()),
                     Entry::Part(n) => (String::new(), parts::lookup(self.prj, Some(self.parts_db), n).map(|p| p.description.clone()).unwrap_or_default()),
                     Entry::Macro(n) => (String::new(), self.macro_lib.get(n).map(|m| m.description.clone()).unwrap_or_default()),
+                    Entry::Preset(m, p) => {
+                        let values = self.preset(m, p).into_iter().flatten().filter(|(_, v)| !v.trim().is_empty());
+                        (String::new(), values.map(|(name, v)| format!("{name}={v}")).collect::<Vec<_>>().join(", "))
+                    }
                 };
                 let mut full = if about.is_empty() { title.clone() } else { format!("{title} – {about}") };
                 // The abbreviations and synonyms the search finds the entry by.
@@ -269,7 +282,8 @@ impl Entries<'_> {
                     full = format!("{full}
 {}", tr_fmt!("Keywords: {}", keywords));
                 }
-                let text = title.clone();
+                // Below its macro a preset needs no name of it.
+                let text = if let Entry::Preset(_, preset) = e { preset.clone() } else { title.clone() };
                 let selected = active.as_ref() == Some(e);
                 // Star and letter stay at the right edge; a long title is shortened
                 // (the whole text shows on hover).

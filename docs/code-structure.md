@@ -70,7 +70,7 @@ Where the code of each feature lives. [architecture.md](architecture.md) describ
 | `crates/openecraft-core/src/tables.rs` | Editing devices, connections and terminals in tables, CSV round trip |
 | `crates/openecraft-core/src/config.rs` | Configurator: options, rules, page generation from macros |
 | `crates/openecraft-design/src/wirenum.rs` | Wire numbers per connection and automatic numbering |
-| `crates/openecraft-design/src/macros.rs` | Window / page macros, placeholders and value sets |
+| `crates/openecraft-design/src/macros.rs` | Macros of a selection or a whole page, placeholders and value sets |
 | `crates/openecraft-pdf/src/pdf_comments.rs` | Import of PDF comments (annotations) into the review layer; minimal PDF object reader |
 | `crates/openecraft-core/src/marking.rs` | Device, terminal, wire and cable markers, labeling schemes, marking CSV / Excel |
 | `crates/openecraft-design/src/strips.rs` | Terminal strips: order, renumbering, jumpers, spare terminals, part per terminal, strip layout with accessories, jumper parts |

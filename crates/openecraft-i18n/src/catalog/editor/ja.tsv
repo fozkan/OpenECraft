@@ -102,6 +102,7 @@ A new release is shown in the status bar; Install update downloads and installs 
 A numbered section that holds pages like a directory; the page names start with its number (2.3.1)	フォルダーのようにページを含む番号付きセクション。ページ名はその番号で始まります (2.3.1)
 A page for every level that has none yet	まだページがないレベルごとに 1 ページ
 A page without rows while no group has any	どのグループにも行がない間、行のないページ
+A part of the history is damaged or cannot be read, so who deleted an object is uncertain	履歴の一部が破損しているか読み込めないため、オブジェクトを削除した人は確実ではありません
 A picture kept in the form, e.g. the company logo	フォームに保存される画像（例: 会社のロゴ）
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	プロファイルは、ニュートラルフィールドを特定のシステムの列名に対応付けます (例: SAP の ERP 番号には MATNR)。マッピングがない場合は、一般的な英語名とドイツ語名が認識されます。
 A profile needs a name that no other profile has	プロファイルには、他のプロファイルにない名前が必要です
@@ -115,7 +116,7 @@ A row for	次のための行
 A row per element of	次の要素ごとに 1 行
 A scenario operates devices, lets time pass and says what is expected; the project check plays every scenario.	シナリオはデバイスを操作し、時間を進め、期待する結果を指定します。プロジェクトチェックはすべてのシナリオを実行します。
 A schematic page 3.1, 3.2, … after the current page, kept as sub-page when renumbering	現在のページの後に作成される回路図ページ 3.1、3.2、…。再番号付け時もサブページとして維持されます
-A schematic page per planned device with a page macro that is not in the schematic yet (selected segment, otherwise all)	ページマクロを持ち、まだ回路図にない計画済みデバイスごとの回路図ページ (選択したセグメント、選択がない場合はすべて)
+A schematic page per planned device with a macro that is not in the schematic yet (selected segment, otherwise all)	マクロを持ち、まだ回路図にない計画済みデバイスごとの回路図ページ (選択したセグメント、選択がない場合はすべて)
 A set of each object, such as connection_points or device_parts; empty: a row per object	各オブジェクトの集合（connection_points や device_parts など）。空: オブジェクトごとに 1 行
 A sheet that divides the cabinet: click a wall, the roof or the bottom in the 3D view (or the face shown) to put it parallel to it, then drag its grips to move it	キャビネットを仕切る板: 3D ビューで壁、天板または底板（または表示中の面）をクリックして平行に配置し、グリップをドラッグして移動します
 A split project (.oecp) is a folder with one small file per page, device, part and embedded file, for version control such as git: File › Save as split project.	分割プロジェクト（.oecp）は、ページ、機器、部品、埋め込みファイルごとに小さなファイルを持つフォルダーで、git などのバージョン管理用です: ファイル › 分割プロジェクトとして保存。
@@ -266,7 +267,6 @@ Approving needs an approver; you are \"{}\".	承認できるのは承認者の�
 Arc	円弧
 Archive and version	アーカイブとバージョン
 Archive project…	プロジェクトをアーカイブ…
-Arms	側
 Arrange	配置
 Array	アレイ
 Arrow at the end	終点の矢印
@@ -431,6 +431,7 @@ Changes	変更
 Changes not saved on the project server yet: finished changes are saved automatically within {} s	変更はまだプロジェクトサーバーに保存されていません: 完了した変更は {} 秒以内に自動保存されます
 Changes not saved on the project server: save them when the server answers again.	変更はプロジェクトサーバーに保存されていません: サーバーが再び応答したら保存してください。
 Changes not saved on the project server: they are saved as soon as the server answers again.	変更はプロジェクトサーバーに保存されていません: サーバーが再び応答するとただちに保存されます。
+Changes not written	変更は未書き込み
 Changes of agents run without asking	エージェントの変更を確認なしで実行
 Changes since revision {}	リビジョン {} 以降の変更
 Changes the page order; the name stays	ページの順序を変更します。名前は変わりません
@@ -441,6 +442,8 @@ Check ({} errors)	チェック ({} 件のエラー)
 Check again	再チェック
 Check all	すべて選択
 Check cancelled: the results shown are those of an earlier state	チェックを取り消しました：表示中の結果は以前の状態のものです
+Check findings that this project does not have: {}	このプロジェクトにないチェック結果: {}
+Check findings: {}	チェック結果: {}
 Check for updates	更新を確認
 Check in project as new version of {}	プロジェクトを {} の新しいバージョンとしてチェックイン
 Check in to Vault	Vault にチェックイン
@@ -454,6 +457,7 @@ Check settings: checks, message levels, accepted messages	チェックの設定:
 Check settings…	チェックの設定…
 Check the entire project	プロジェクト全体をチェック
 Check the project as it is now	現在の状態でプロジェクトをチェック
+Check the project of the file	ファイルのプロジェクトをチェック
 Check the selection	選択をチェック
 Check this page	このページをチェック
 Checked in {} as version {}	{} をバージョン {} としてチェックインしました
@@ -462,6 +466,7 @@ Checklist	チェックリスト
 Checklist with the mounting state	取付状況付きのチェックリスト
 Checklist with the wiring state	配線状態付きのチェックリスト
 Checks switched off and message levels as a file for other projects	オフにしたチェックとメッセージレベルを他のプロジェクト用のファイルとして保存
+Checks the data of the project in the file and lists its check findings that this project does not have and the planning rules it violates. Neither project is changed.	ファイル内のプロジェクトのデータをチェックし、このプロジェクトにないチェック結果と、違反している設計ルールを一覧表示します。どちらのプロジェクトも変更されません。
 Checks the project data (ids, references, device data, options, subprojects) together with the engineering checks.	プロジェクトデータ (ID、参照、デバイスデータ、オプション、サブプロジェクト) をエンジニアリングチェックとともにチェックします。
 Choices	選択肢
 Choices (separated by commas)	選択肢 (カンマ区切り)
@@ -725,6 +730,7 @@ DXF import failed: {}	DXF のインポートに失敗しました: {}
 DXF imported as page {}: {} drawing elements, {} texts	DXF をページ {} としてインポートしました: 図形要素 {} 個、テキスト {} 個
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF をページ {} としてインポートしました: 図形要素 {} 個、テキスト {} 個 (インポートされなかったもの: {})
 Dashed	破線
+Data of the project: {}	プロジェクトのデータ: {}
 Day	日
 Daylight	昼光
 Daylight at the moment	その時刻の昼光
@@ -774,8 +780,10 @@ Delete this workspace	このワークスペースを削除
 Delete variant	バリアントを削除
 Delete zone	ゾーンを削除
 Deleted	削除
+Deleted by {} on {}	{} が削除しました: {}
 Deleted completely: {} items of the layout, {} functions on the pages	完全に削除しました：レイアウトの要素 {} 個、ページ上の機能 {} 個
 Deleted completely: {} items of the layout, {} functions on the pages; {} functions stay on pages that cannot be edited	完全に削除しました：レイアウトの要素 {} 個、ページ上の機能 {} 個。{} 個の機能は編集できないページに残ります
+Deleted on {}	削除日時: {}
 Deletes the report blocks at and below this level with the pages they generated	このレベルとその下位のレポートブロックを、生成したページと共に削除します
 Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone	選択したデバイスをプロジェクト全体から削除します：すべてのページ上の機能、盤レイアウトと3Dビューでの位置、デバイスデータ。選択した端子はそれだけが削除されます
 Deletes this copy of your changes for good	この変更のコピーを完全に削除します
@@ -1180,7 +1188,7 @@ Gap between devices	デバイス間の間隔
 Gather windows	ウィンドウを集める
 Generate all	すべて生成
 Generate pages	ページを生成
-Generate pages from page macros by options and rules	オプションとルールに基づいてページマクロからページを生成
+Generate pages from macros by options and rules	オプションとルールに基づいてマクロからページを生成
 Generate report pages per strip, plug, cable or device	端子台、プラグ、ケーブル、またはデバイスごとにレポートページを生成
 Generate schematic from this page	このページから回路図を生成
 Generate single-line diagram	単線結線図を生成
@@ -1240,7 +1248,6 @@ Header row	ヘッダー行
 Heat map	ヒートマップ
 Heated to {} % of what trips it	トリップレベルの {} % まで加熱
 Heating elements, heating circuit manifolds and control boxes	発熱体、暖房ヘッダーと制御ボックス
-Height (mm)	高さ (mm)
 Height above sea level	標高
 Height above the floor	床面からの高さ
 Height above the plate	板からの高さ
@@ -1568,8 +1575,11 @@ Luminous flux this luminaire gives in emergency operation with an emergency unit
 Macro boxes	マクロボックス
 Macro boxes ({})	マクロボックス ({})
 Macro saved to the library	マクロをライブラリに保存しました
+Macro {} inserted as page {}	マクロ {} をページ {} として挿入しました
 Macro {} saved	マクロ {} を保存しました
 Macros ({})	マクロ ({})
+Macros inserted from now on are recorded as macro boxes.	今後挿入するマクロはマクロボックスとして記録されます。
+Macros placed on the pages (not printed)	ページに配置されたマクロ (印刷されません)
 Macro…	マクロ…
 Main earthing busbar	主接地ブスバー
 Main part of the device	機器の主部品
@@ -1878,6 +1888,7 @@ Not taken: the left button alone selects, draws and moves; hold a modifier or us
 Not the shared project: changes are saved locally until it is opened on the project server again	共有プロジェクトではありません：プロジェクトサーバーで再度開くまで変更はローカルに保存されます
 Not this time	今回はしない
 Not working	非動作
+Nothing can be written to the project folder: the changes are only in the memory of this program. Keep it open and free space on the drive, allow writing to the folder or restore the connection to it: the program tries again by itself. Or save the project in another place with Save as; if a drawing cannot be read for that, keep the program open until the folder is back.	プロジェクトフォルダーに何も書き込めません。変更はこのプログラムのメモリにのみあります。プログラムを開いたままにして、ドライブの空き容量を増やすか、フォルダーへの書き込みを許可するか、接続を回復してください。プログラムは自動的に再試行します。または「名前を付けて保存」でプロジェクトを別の場所に保存してください。そのための図面を読み込めない場合は、フォルダーが使えるようになるまでプログラムを開いたままにしてください。
 Nothing exchanged yet.	まだ何も交換されていません。
 Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on the page to follow its voltage or current.	まだ何も変化していません。デバイスを操作するか、ページ上の電線またはシンボルを Alt+クリックして電圧や電流を追跡してください。
 Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	プロジェクト内でこれらの項目を参照するものはありませんが、手動で使用されるか、組み込みの項目を置き換えています。
@@ -2055,9 +2066,6 @@ Page graphics	ページのグラフィック
 Page heading	ページ見出し
 Page in new window	新しいウィンドウでページ
 Page list, devices, parts, panel layout and settings	ページリスト、デバイス、部品、盤レイアウト、設定
-Page macro	ページマクロ
-Page macro {} inserted as page {}	ページマクロ {} をページ {} として挿入しました
-Page macro: {}	ページマクロ: {}
 Page name / number	ページ名 / 番号
 Page numbers count	ページ番号の付け方
 Page properties…	ページプロパティ…
@@ -2155,7 +2163,6 @@ Place in the site plan	配置図に配置
 Place text	テキストを配置
 Place the georeferenced point everything is measured from	すべての測定の基準となるジオリファレンス点を配置します
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	設備のジオリファレンス点を配置図に配置します。座標は建物ペインで入力し、すべての点はそこから測定されます
-Placed	配置済み
 Placed by hand	手動で配置
 Placed by hand; choosing a side places them anew.	手動で配置済み。側を選ぶと配置し直します。
 Placed here: {}	ここに配置: {}
@@ -2405,7 +2412,7 @@ Replace text	テキストを置換
 Replace with	置換後の文字列
 Replace {}	{} を置換
 Replaced by the version on the project server: {}. Your version is kept in the Project server pane.	プロジェクトサーバーの版に置き換えられました: {}。あなたの版はプロジェクトサーバーのペインに保管されています。
-Replaced when the configurator generates again; switch off to keep the page	コンフィギュレーターで再生成すると置き換えられます。ページを保持するにはオフにしてください
+Replaced when the configurator generates again and its rule gives something else; switch off to keep the page	コンフィギュレーターで再生成したときにルールの結果が変わっていると置き換えられます。ページを保持するにはオフにしてください
 Replaced while you held no lock	ロックを持っていない間に置き換えられました
 Replaces in free texts, function texts, page, device and cable descriptions; released pages stay	フリーテキスト、機能テキスト、ページ・デバイス・ケーブルの説明を置換します。リリース済みのページは変更されません
 Replaces the GEN.* parts in the database with the current example catalog (including models)	データベース内の GEN.* 部品を現在のサンプルカタログで置換します (モデルを含む)
@@ -2438,6 +2445,7 @@ Reset	リセット
 Reset all to the defaults	すべて既定値にリセット
 Reset base point	基点をリセット
 Reset pane layout	パネル配置をリセット
+Reset text position	テキスト位置をリセット
 Reset the ribbon	リボンをリセット
 Reset to automatic placement	自動配置に戻す
 Reset to level above	上のレベルに戻す
@@ -2522,7 +2530,7 @@ Rule libraries	ルールライブラリ
 Rule set {}	ルールセット {}
 Rule sets and verification	ルールセットと検証
 Rules	ルール
-Rules insert page macros when their condition holds. Generating replaces the pages generated before; option values fill {OPTION} placeholders.	ルールは条件が満たされたときにページマクロを挿入します。生成すると以前に生成されたページが置き換えられます。オプションの値は {OPTION} プレースホルダーに入ります。
+Rules insert macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	ルールは条件が満たされたときにマクロを挿入します。生成すると、ルールの結果が変わった生成ページが置き換えられます。オプションの値は {OPTION} プレースホルダーに入ります。
 Run	実行
 Run every change of the assistant without asking	アシスタントのすべての変更を確認なしで実行
 Run the simulation first	先にシミュレーションを開始してください
@@ -2651,6 +2659,7 @@ Select on this page	このページで選択
 Select wire	電線を選択
 Select wires on this page	このページの電線を選択
 Selection ({})	選択 ({})
+Selection: {}	選択: {}
 Selective up to (kA)	選択遮断の上限 (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	メーカーが試験したデバイスペアの選択遮断とバックアップ保護 (部品番号ごと)。時間-電流特性曲線からの推定に代わって使用されます。
 Semicircle	半円
@@ -2966,6 +2975,7 @@ Test joints	試験用接続端子
 Text contrast	文字のコントラスト
 Text offset	テキストのオフセット
 Text size	テキストサイズ
+That project was changed while this question was open.	この確認を表示している間に、そのプロジェクトが変更されました。
 The EPLAN Data Portal only offers searching and reading parts: open the data portal window to add its parts.	EPLAN Data Portal では部品の検索と読み取りのみ可能です。部品を追加するには、データポータルのウィンドウを開いてください。
 The Insert center finds symbols, macros, devices and unplaced functions; favorites and recently used ones come first.	挿入センターはシンボル、マクロ、デバイス、未配置の機能を検索します。お気に入りと最近使用したものが先頭に来ます。
 The PLC runs: {} cycles of {} ms	PLC は実行中です: {} サイクル (各 {} ms)
@@ -2980,10 +2990,15 @@ The assistant sends your requests, what goes along with them (page, selection, m
 The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project.	アシスタントは、接続した AI サービスをご自身のキーで使用します。キーはシステムの資格情報ストア (Windows) に保存されるか、このセッションの間だけ保持されます。設定やプロジェクトには保存されません。
 The assistant wants to change the project: {}	アシスタントがプロジェクトを変更しようとしています: {}
 The band of 500 mm around the task area, as far as it lies in the room	作業領域の周囲500 mmの帯で、部屋の中にある範囲
+The browser cannot store the project any more, and it is not tried again: the changes are only in the memory of this page. Keep it open and use Save, which downloads the project as a file.	ブラウザーはプロジェクトを保存できなくなり、再試行もされません。変更はこのページのメモリにのみあります。ページを開いたままにして「保存」を使用してください。プロジェクトがファイルとしてダウンロードされます。
 The browser keeps no settings file: the environment keeps the program default.	ブラウザーには設定ファイルがありません。環境はプログラムの既定値のままです。
 The browser keeps no settings file: the name and the recent projects keep the program default; the number of undo steps comes from the project or the program default.	ブラウザーは設定ファイルを保持しません: 名前と最近のプロジェクトはプログラムの既定値のままです。元に戻す回数はプロジェクトまたはプログラムの既定値から取られます。
 The change request is gone	変更依頼はもうありません
 The changes are written in English.	変更内容は英語で書かれています。
+The check failed: {}	チェックに失敗しました: {}
+The check found errors in the project of the file	ファイルのプロジェクトにエラーが見つかりました
+The check found no errors in the project of the file	ファイルのプロジェクトにエラーは見つかりませんでした
+The check found no new errors in the project of the file	ファイルのプロジェクトに新しいエラーは見つかりませんでした
 The check warns about cable ducts filled above this level	この充填率を超えた配線ダクトについてチェックで警告します
 The checkpoints changed meanwhile	その間にチェックポイントが変更されました
 The checks keep the distances between classes and let classes overlap as set in Layout checks	チェックでは、レイアウトチェックの設定に従ってクラス間の距離を確保し、クラスの重なりを許可します
@@ -3029,6 +3044,7 @@ The form comes from the standard {}: make a new scheme of it to change it	フォ
 The format changed while this dialog was open. Reopen it to edit the format.	このダイアログを開いている間に書式が変更されました。書式を編集するには開き直してください。
 The format is empty: add its first part.	書式は空です。最初の部分を追加してください。
 The glare rating of the luminaires at the seat where they glare most	照明器具が最もまぶしい席でのグレア評価
+The history could not be read: {}	履歴を読み込めませんでした: {}
 The horizontal wire	水平の配線
 The hours of a year the room is in use, by its use	部屋が使われる1年の時間数(用途による)
 The hours of a year the sun shines on the working plane through the bare windows: on average over its points, and at the point with the most	窓がむき出しのとき太陽が作業面に当たる1年の時間数: その点の平均と、最も多い点
@@ -3063,8 +3079,9 @@ The lock was refused	ロックが拒否されました
 The logo is fitted into this area keeping its aspect ratio	ロゴは縦横比を保ってこの領域に収まります
 The logo of the project properties, e.g. the customer's	プロジェクトのプロパティのロゴ（例: 顧客のロゴ）
 The logos of the manufacturers' catalogs on the parts server, beside the details of a part	部品サーバーにあるメーカーのカタログのロゴを、部品の詳細の横に表示します
-The macro library has no page macros (Macros › Save page as macro…).	マクロライブラリにページマクロがありません (マクロ › ページをマクロとして保存…)。
-The macro {} is not a page macro	マクロ {} はページマクロではありません
+The macro library has no macro of a whole page (Macros › Save page as macro…).	マクロライブラリにページ全体のマクロがありません (マクロ › ページをマクロとして保存…)。
+The macro wrote over values changed by hand: {}	手動で変更した値がマクロによって上書きされました: {}
+The macro {} does not hold a whole page	マクロ {} はページ全体を含みません
 The main project is closed: nothing can be copied into it.	メインプロジェクトは閉じています。ここには何もコピーできません。
 The messages are those of an earlier state: check the project again before exporting them	メッセージは以前の状態のものです。エクスポートする前にプロジェクトを再チェックしてください
 The messages of the project check go along with the request	プロジェクトチェックのメッセージがリクエストに添付されます
@@ -3088,6 +3105,7 @@ The open project has changes that are not saved on the project server yet. You a
 The open project is a local recovery copy of this project. Its changes are not on the project server and not part of the copy.	開いているプロジェクトは、このプロジェクトのローカル復元コピーです。その変更はプロジェクトサーバーになく、コピーにも含まれません。
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	開いているプロジェクトはローカル復元コピーです。その変更はプロジェクトサーバーに保存されていません。共有プロジェクトを開く前に、ローカルに保存するか破棄するかを決めます。
 The open project keeps its own number of undo steps: {}	開いているプロジェクトは独自の元に戻す回数を持っています: {}
+The operation journal of the project cannot be written, and the files of the project wait: for your answer about the newest file format, or for the end of a job or a merge in the folder. The changes are only in the memory of this program until then. Keep it open; Save says what the files wait for.	プロジェクトの操作ジャーナルを書き込めません。プロジェクトのファイルは、最新のファイル形式についての回答、またはフォルダー内のジョブかマージの終了を待っています。それまで変更はこのプログラムのメモリにのみあります。プログラムを開いたままにしてください。「保存」を使用すると、ファイルが何を待っているかが表示されます。
 The ordered standards the library items of the project are looked up in, the lists of single kinds, and every item with its standard and pin	プロジェクトのライブラリ項目を探す順序付き規格、種類ごとのリスト、および各項目の規格と固定
 The page belongs to a switched-off option – read only	このページは無効なオプションに属しています – 読み取り専用
 The page has changed	ページが変更されました
@@ -3143,6 +3161,7 @@ The project keeps its revision of this item: unpin it to take the source's	プ�
 The project server does not answer: changes are not saved on it until the connection is back	プロジェクトサーバーが応答しません：接続が戻るまで変更はサーバーに保存されません
 The project server has confirmed no save of this session yet	プロジェクトサーバーはこのセッションの保存をまだ確認していません
 The project server {} could not open {}.	プロジェクトサーバー {} は {} を開けませんでした。
+The project would be saved as {}. There is a project already, which would be replaced.	プロジェクトは {} として保存されます。そこには既にプロジェクトがあり、置き換えられます。
 The project's list; a change here gives the kind a list of its own.	プロジェクトのリストです。ここで変更すると、この種類に独自のリストができます。
 The project's own page templates as a file	プロジェクト独自のページテンプレート (ファイル)
 The project's own title blocks	プロジェクト独自の表題欄
@@ -3206,6 +3225,7 @@ The text has an error: correct it on the Text tab to edit its elements.	テキ�
 The time on the clocks of the place: drag it through the day	その場所の時計の時刻: 1日の中でドラッグして動かします
 The timing diagram follows this value now	タイムチャートでこの値の追跡を開始しました
 The title block comes from the standard {}: copy it to change it	表題欄は規格 {} からのものです: 変更するにはコピーしてください
+The two projects have no IDs in common, so the check findings are not compared: all of the project of the file are listed	2つのプロジェクトに共通のIDがないため、チェック結果は比較されません。ファイルのプロジェクトの結果をすべて表示します
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	照明器具が最もまぶしい席での統一グレア評価(UGR)
 The unified glare rating (UGR) of the luminaires the observer sees, as new	観測者に見える照明器具の統一グレア評価(UGR)、新規として
 The update failed	更新に失敗しました
@@ -3240,6 +3260,7 @@ This page contains schematic content which is not evaluated on non-schematic pag
 This page in the simulated state (SVG)	シミュレーション状態のこのページ (SVG)
 This plugin is not started before you allow it. What it says about itself is not proven.	このプラグインは、許可するまで起動しません。プラグイン自身の説明は証明されていません。
 This project folder looks like a copy of {}. Give it a new project ID?	このプロジェクトフォルダーは {} のコピーのようです。新しいプロジェクト ID を付けますか？
+This project has changed since the check	このプロジェクトはチェック後に変更されました
 This project is subproject {} of {} (taken out {}). Save it and insert it into the main project when the work is done.	このプロジェクトは {1} のサブプロジェクト {0} です ({2} に切り出し)。作業が完了したら保存して、メインプロジェクトに挿入してください。
 This project was made before text sizes were heights of the capitals (ISO 3098): its texts now print about 11 % larger. What becomes of its text sizes?	このプロジェクトは、テキストサイズが大文字の高さ (ISO 3098) になる前に作成されました。そのテキストは現在、約 11 % 大きく印刷されます。テキストサイズをどうしますか？
 This value is no longer followed	この値は追跡されなくなりました
@@ -3377,6 +3398,7 @@ View back	前のビュー
 View buttons	表示ボタン
 View forward	次のビュー
 View {}	ビュー {}
+Violated planning rules: {}	違反している設計ルール: {}
 Visible	表示
 Voltage (line to line)	電圧 (線間)
 Voltage at maximum power	最大出力時の電圧
@@ -3426,8 +3448,11 @@ Where the wire starts and ends: a connection point from the part data, one gener
 Whether the columns start again on every page or continue over the pages of the project or of the same structure	列をページごとに最初から数えるか、プロジェクトまたは同じ構造のページにわたって続けるか
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	ツールが点を待っている間：mm で基点からの x y、前の点からの @dx dy または @長さ<角度、ページ上の !x y を入力；クリックと同じ働き
 Who created the project on the project server and when; not the drawing author below	プロジェクトサーバーでプロジェクトを作成したユーザーと日時。下の図面作成者ではありません
+Who deleted an object is shown once the changes are saved	オブジェクトを削除した人は、変更を保存すると表示されます
 Whole building	建物全体
 Whole line-up	列全体
+Whole page	ページ全体
+Whole page: {}	ページ全体: {}
 Whole words	単語単位
 Width / going	幅 / 踏面
 Width / height (mm)	幅 / 高さ (mm)
@@ -3438,9 +3463,6 @@ Width × depth	幅 × 奥行
 Width × height	幅 × 高さ
 Width × height (mm)	幅 × 高さ (mm)
 Width × height × depth	幅 × 高さ × 奥行き
-Window macro: {}	ウィンドウマクロ: {}
-Window macros inserted from now on are recorded as macro boxes.	今後挿入するウィンドウマクロはマクロボックスとして記録されます。
-Window macros placed on the pages (not printed)	ページに配置されたウィンドウマクロ (印刷されません)
 Window {}	ウィンドウ {}
 Windows	ウィンドウ
 Windows of the room	部屋の窓
@@ -3558,7 +3580,6 @@ e.g. light blue	例: 水色
 e.g. round(POWER_KW * 2, 1)	例: round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	例: 電線が短すぎる、端子がない
 empty	空
-female	メス
 from the definition point on page {}	ページ {} の定義ポイントから
 from the parts	部品から
 from the wire	電線から
@@ -3574,7 +3595,6 @@ kW	kW
 known	既知
 low side at the rear	低い側を後ろに
 macOS does not let OpenECraft replace {}: allow OpenECraft in System Settings › Privacy & Security › App Management, or install the downloaded version by hand	macOS により OpenECraft は {} を置き換えられません：「システム設定 › プライバシーとセキュリティ › App の管理」で OpenECraft を許可するか、ダウンロードしたバージョンを手動でインストールしてください
-male	オス
 manual	手動
 max. {} °C	最大 {} °C
 may overlap	重なり可
@@ -3653,6 +3673,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (standard {})	{}（規格 {}）
 {} (subproject of {})	{} ({} のサブプロジェクト)
 {} (template of the user)	{} (ユーザーテンプレート)
+{} (uncertain)	{} (不確実)
 {} ({} open)	{} (未翻訳 {})
 {} / {} mm  (column {})	{} / {} mm  (列 {})
 {} PLC function texts updated	{} 件の PLC 機能テキストを更新しました
@@ -3732,7 +3753,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} found	{} 件見つかりました
 {} from {} to {} o'clock: {} lx	{} {} ～ {} 時: {} lx
 {} function texts copied	機能テキストを {} 件コピーしました
-{} generated pages in the project (changes on them are replaced)	プロジェクト内の生成されたページ {} 件 (ページ上の変更は置き換えられます)
+{} generated pages in the project (one whose rule gives something else now is replaced, with the changes on it)	プロジェクト内の生成されたページ {} 件 (ルールの結果が変わったページは、ページ上の変更も含めて置き換えられます)
 {} grants on the project	プロジェクトに対する付与 {} 件
 {} h	{} 時間
 {} h of sunshine, {} kWh/m² a year on the ground	日照 {} 時間、地面で年間 {} kWh/m²
@@ -3812,7 +3833,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} pages copied to {}, with 1 definition it lacked	{} ページを {} にコピーし、不足していた定義を 1 個追加しました
 {} pages copied to {}, with {} definitions it lacked	{} ページを {} にコピーし、不足していた定義を {} 個追加しました
 {} pages generated	{} ページを生成しました
-{} pages generated; page macros not found: {}	{} ページを生成しました。見つからなかったページマクロ: {}
+{} pages generated; macros not found: {}	{} ページを生成しました。見つからなかったマクロ: {}
 {} pages get a new name	{} ページに新しい名前が付きます
 {} pages removed, {} pages generated	{} ページを削除、{} ページを生成しました
 {} pages renamed	{} ページの名前を変更しました

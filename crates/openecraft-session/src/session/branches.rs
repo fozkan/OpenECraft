@@ -17,7 +17,7 @@ use std::path::PathBuf;
 pub struct OnBranch {
     branch: Arc<Stored>,
     manifest: PathBuf,
-    fs: Option<Fs>,
+    pub(super) fs: Option<Fs>,
     /// The state of the history the branch was last written at; none after a write that failed: what the disk holds is
     /// not known then.
     pub(super) written: Option<u64>,
@@ -205,6 +205,11 @@ impl Session {
     /// Back on the project the branch left, read from its folder; the branch is written once more. Stays on a branch
     /// that cannot be written (its last changes would be lost) or whose project cannot be read. Gives the branch's name.
     pub fn leave_branch(&mut self) -> Result<Option<String>, String> {
+        if self.saving_to().is_some() {
+            // The branch is saved as a project: shown from then on.
+            self.finish_fold();
+            self.not_moving()?;
+        }
         self.write_branch()?;
         let Some(on) = &self.on_branch else { return Ok(None) };
         let (name, manifest, fs) = (on.branch.branch.name.clone(), on.manifest.clone(), on.fs.clone());

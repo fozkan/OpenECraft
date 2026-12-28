@@ -340,3 +340,22 @@ fn a_box_of_a_further_representation_type_is_saved_back_to_that_type() {
     save_to_library(&mut prj, pi - 1, b, &mut lib).unwrap();
     assert_eq!(lib.get("Unit").unwrap().representations[0].clip.texts[0].text, "EDITED");
 }
+
+#[test]
+fn the_box_of_a_generated_page_is_left_to_the_generator() {
+    let mut prj = demo_project();
+    let mut m = openecraft_core::macros::from_page(&prj.pages[1], "Motor page");
+    let mut lib = MacroLibrary { macros: vec![m.clone()] };
+    prj.configuration.rules.push(openecraft_core::config::Rule { macro_name: m.name.clone(), ..Default::default() });
+    openecraft_core::config::generate(&mut prj, &lib).unwrap();
+    let pi = prj.pages.len() - 1;
+    let id = prj.pages[pi].macro_boxes[0].id;
+    m.clip.texts.push(openecraft_core::model::TextItem { id: 1, text: "NEW".into(), ..Default::default() });
+    lib.macros = vec![m];
+    let (before, library) = (prj.clone(), lib.clone());
+    assert!(all(&prj).is_empty());
+    assert_eq!(update(&mut prj, &lib), Updated::default());
+    assert!(save_to_library(&mut prj, pi, id, &mut lib).is_err() && !remove(&mut prj, pi, id));
+    assert_eq!(remove_empty(&mut prj), 0);
+    assert!(prj == before && lib == library);
+}

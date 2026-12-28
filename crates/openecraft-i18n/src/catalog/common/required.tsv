@@ -168,7 +168,6 @@ Connector	Steckverbinder	Connecteur	Conector
 Contact image	Kontaktspiegel	Image de contacts	Imagen de contactos
 Contact voltage UB (V)	Berührungsspannung UB (V)	Tension de contact UB (V)	Tensión de contacto UB (V)
 Contactor	Schütz	Contacteur	Contactor
-Contacts	Kontakte	Contacts	Contactos
 Contacts bounce when they close	Kontakte prellen beim Schließen	Les contacts rebondissent à la fermeture	Los contactos rebotan al cerrarse
 Content	Inhalt	Contenu	Contenido
 Control	Steuerung	Commande	Control
@@ -183,6 +182,7 @@ Corner	Ecke	Coin	Esquina
 Cost of running closer than the segregation distance	Kosten für einen Verlauf näher als der Trennabstand	Coût d'un passage plus proche que la distance de séparation	Coste de pasar más cerca que la distancia de separación
 Count	Anzahl	Nombre	Cantidad
 Count once for the whole device or terminal strip	Einmal für das gesamte Gerät oder die Klemmenleiste zählen	Compter une seule fois pour tout l’appareil ou bornier	Contar una vez para todo el dispositivo o regleta de bornes
+Counterpart	Gegenstecker	Contre-connecteur	Conector complementario
 Cover sheet	Deckblatt	Page de garde	Portada
 Created by	Erstellt von	Créé par	Creado por
 Cross reference text	Querverweistext	Texte du renvoi	Texto de la referencia cruzada
@@ -215,7 +215,7 @@ Deny	Verweigern	Refuser	Denegar
 Depth	Tiefe	Profondeur	Profundidad
 Descending	Absteigend	Décroissant	Descendente
 Description	Beschreibung	Description	Descripción
-Description (page macros: default the page description)	Beschreibung (Seitenmakros: Standard die Seitenbeschreibung)	Description (macros de page : par défaut la description de la page)	Descripción (macros de página: por defecto la descripción de la página)
+Description (for a whole page: default the page description)	Beschreibung (für eine ganze Seite: Standard die Seitenbeschreibung)	Description (pour une page entière : par défaut la description de la page)	Descripción (para una página entera: por defecto la descripción de la página)
 Designation	Bezeichnung	Désignation	Designación
 Device	Betriebsmittel	Appareil	Dispositivo
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Betriebsmittel (PV-Generator), zu dem die Module gehören; seine Artikel zählen sie dann in der Stückliste	Appareil (générateur photovoltaïque) auquel appartiennent les modules ; ses articles les comptent alors dans la nomenclature	Dispositivo (generador fotovoltaico) al que pertenecen los módulos; sus artículos los cuentan entonces en la lista de materiales
@@ -376,6 +376,7 @@ Inch	Zoll	Pouce	Pulgada
 Incomplete	Unvollständig	Incomplet	Incompleto
 Infer panel rotation from part dimensions	Drehung aus Artikelabmessungen ableiten	Déduire la rotation des dimensions de l’article	Deducir la rotación de las dimensiones del artículo
 Input	Eingang	Entrée	Entrada
+Input {} is given by the macro {}. Change the values of the macro	Die Eingabe {} gibt das Makro {} vor. Die Werte des Makros ändern	L'entrée {} est donnée par la macro {}. Modifier les valeurs de la macro	La entrada {} la da la macro {}. Cambie los valores de la macro
 Insert after this page (default: at the end)	Nach dieser Seite einfügen (Standard: am Ende)	Insérer après cette page (par défaut : à la fin)	Insertar después de esta página (por defecto: al final)
 Inspection and test report	Prüfprotokoll	Rapport de vérification	Informe de inspección y ensayo
 Inspector	Prüfer	Vérificateur	Inspector
@@ -402,7 +403,7 @@ Invalid segment name: {}	Ungültiger Segmentname: {}	Nom de segment non valide :
 Inverter	Wechselrichter	Onduleur	Inversor
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	Es steht in keiner Verbindung zu den Inhabern dieser Namen und wird von ihnen weder unterstützt noch gefördert.	Il n'est ni affilié aux propriétaires de ces noms, ni approuvé ou parrainé par eux.	No está afiliado a los propietarios de estos nombres ni cuenta con su aprobación o patrocinio.
 Italic	Kursiv	Italique	Cursiva
-Item ids (default: the whole page as a page macro)	Element-IDs (Standard: die ganze Seite als Seitenmakro)	ID des éléments (par défaut : la page entière comme macro de page)	ID de los elementos (por defecto: la página entera como macro de página)
+Item ids (default: the whole page)	Element-IDs (Standard: die ganze Seite)	ID des éléments (par défaut : la page entière)	ID de los elementos (por defecto: la página entera)
 Items	Elemente	Éléments	Elementos
 Its MPP tracker (input), from 1	Sein MPP-Tracker (Eingang), ab 1	Son tracker MPP (entrée), à partir de 1	Su seguidor MPP (entrada), desde 1
 Job	Auftrag	Ordre	Trabajo
@@ -700,6 +701,7 @@ Page templates	Seitenvorlagen	Modèles de page	Plantillas de página
 Page to put it under	Seite, unter die sie gelegt wird	Page sous laquelle le placer	Página bajo la que se coloca
 Page type	Seitentyp	Type de page	Tipo de página
 Page {}	Seite {}	Page {}	Página {}
+Page {} is generated and cannot be edited	Seite {} wird erzeugt und kann nicht bearbeitet werden	La page {} est générée et ne peut pas être modifiée	La página {} se genera y no se puede editar
 Page {} is no report page	Seite {} ist keine Berichtsseite	La page {} n'est pas une page de rapport	La página {} no es una página de informe
 Page {} of {}	Seite {} von {}	Page {} sur {}	Página {} de {}
 Page {}: {}	Seite {}: {}	Page {} : {}	Página {}: {}
@@ -731,8 +733,8 @@ Picture	Bild	Image	Imagen
 Pieces	Stück	Pièces	Piezas
 Pin	Stift	Broche	Pin
 Pin layout: {}	Pinbild: {}	Disposition des broches : {}	Disposición de pines: {}
-Pin side	Stiftseite	Côté broche	Lado macho
 Place	Platz	Emplacement	Posición
+Placed	Platziert	Placé	Colocado
 Placed wire labels	Platzierte Aderbeschriftungen	Étiquettes de fils placées	Etiquetas de cables colocadas
 Placement	Platzierung	Placement	Ubicación
 Placement scheme	Platzierungsschema	Schéma de placement	Esquema de colocación
@@ -952,7 +954,6 @@ Site plan	Lageplan	Plan de masse	Plano de situación
 Size	Größe	Taille	Tamaño
 Slot	Schlitz	Fente	Ranura
 Smallest illuminance	Kleinste Beleuchtungsstärke	Éclairement minimal	Iluminancia mínima
-Socket side	Buchsenseite	Côté douille	Lado hembra
 Solenoid not linked	Magnetspule nicht verknüpft	Bobine non liée	Bobina no vinculada
 Sort by	Sortieren nach	Trier par	Ordenar por
 Source	Quelle	Source	Origen
@@ -1036,6 +1037,7 @@ The month is 1 to 12 and the day one of that month	Der Monat ist 1 bis 12 und de
 The mounting layout shows no enclosure	Der Montageplan zeigt keinen Schaltschrank	L'implantation ne montre aucune armoire	La distribución de montaje no muestra ningún armario
 The operation journal cannot be read: {}	Das Operationsjournal kann nicht gelesen werden: {}	Le journal des transactions ne peut pas être lu : {}	No se puede leer el diario de operaciones: {}
 The overall width and height dimensioned (the depth in a top view; not in an isometric view)	Gesamtbreite und -höhe bemaßt (die Tiefe in einer Draufsicht; nicht in einer isometrischen Ansicht)	La largeur et la hauteur hors tout cotées (la profondeur dans une vue de dessus ; pas dans une vue isométrique)	El ancho y el alto totales acotados (la profundidad en una vista superior; no en una vista isométrica)
+The parameter {} is there twice	Den Parameter {} gibt es zweimal	Le paramètre {} existe deux fois	El parámetro {} existe dos veces
 The part number must not be empty	Die Artikelnummer darf nicht leer sein	Le numéro d'article ne doit pas être vide	El número de artículo no puede estar vacío
 The plugin Project management is switched off	Das Plugin Projektverwaltung ist ausgeschaltet	Le plugin Gestion de projets est désactivé	El plugin Gestión de proyectos está desactivado
 The plugin Sheets is switched off	Das Plugin Blätter ist ausgeschaltet	Le plugin Feuilles est désactivé	El plugin Hojas está desactivado
@@ -1178,9 +1180,9 @@ Working plane	Nutzebene	Plan utile	Plano de trabajo
 Working section the branch is limited to: it changes nothing else, and the project leaves the section as it is until the branch is merged or the section released	Arbeitsabschnitt, auf den der Zweig beschränkt ist: Er ändert nichts anderes, und das Projekt lässt den Abschnitt, wie er ist, bis der Zweig zusammengeführt oder der Abschnitt freigegeben wird	Section de travail à laquelle la branche est limitée : elle ne modifie rien d'autre, et le projet laisse la section telle quelle jusqu'à la fusion de la branche ou la libération de la section	Sección de trabajo a la que se limita la rama: no cambia nada más, y el proyecto deja la sección como está hasta que se fusione la rama o se libere la sección
 Working sections	Arbeitsabschnitte	Sections de travail	Secciones de trabajo
 X (mm)	X (mm)	X (mm)	X (mm)
-X position in mm (window macros)	X-Position in mm (Fenstermakros)	Position X en mm (macros de fenêtre)	Posición X en mm (macros de ventana)
+X position in mm (not for a whole page)	X-Position in mm (nicht für eine ganze Seite)	Position X en mm (pas pour une page entière)	Posición X en mm (no para una página entera)
 Y (mm)	Y (mm)	Y (mm)	Y (mm)
-Y position in mm, downwards (window macros)	Y-Position in mm, nach unten (Fenstermakros)	Position Y en mm, vers le bas (macros de fenêtre)	Posición Y en mm, hacia abajo (macros de ventana)
+Y position in mm, downwards (not for a whole page)	Y-Position in mm, nach unten (nicht für eine ganze Seite)	Position Y en mm, vers le bas (pas pour une page entière)	Posición Y en mm, hacia abajo (no para una página entera)
 Yes	Ja	Oui	Sí
 Yes / no	Ja / nein	Oui / non	Sí / no
 Your company decides about this plugin: your answer would change nothing	Über dieses Plugin entscheidet Ihre Firma: Ihre Antwort würde nichts ändern	Votre entreprise décide de ce plugin : votre réponse ne changerait rien	Su empresa decide sobre este plugin: su respuesta no cambiaría nada
@@ -1192,11 +1194,13 @@ another program changed it	ein anderes Programm hat ihn geändert	un autre progr
 approved	genehmigt	approuvé	aprobado
 bonded	angeschlossen	relié	conectado
 deleted	gelöscht	supprimé	eliminado
+female	Buchse	femelle	hembra
 file or folder not found	Datei oder Ordner nicht gefunden	fichier ou dossier introuvable	archivo o carpeta no encontrado
 git {} failed: {}	git {} ist fehlgeschlagen: {}	git {} a échoué : {}	git {} ha fallado: {}
 k / c / d / x	k / c / d / x	k / c / d / x	k / c / d / x
 landscape	quer	paysage	horizontal
 left	nach links	vers la gauche	hacia la izquierda
+male	Stift	mâle	macho
 missing	fehlt	manquant	falta
 mm	mm	mm	mm
 none	keins	aucun	ninguno
@@ -1231,12 +1235,14 @@ yes	ja	oui	sí
 {} is missing at this revision	{} fehlt in dieser Revision	{} manque dans cette révision	{} falta en esta revisión
 {} is no 19-inch rack	{} ist kein 19-Zoll-Rack	{} n'est pas une baie 19 pouces	{} no es un rack de 19 pulgadas
 {} is no list	{} ist keine Liste	{} n'est pas une liste	{} no es una lista
+{} is no name of a parameter: lowercase letters, digits and _, not part and not a word of the format language	{} ist kein Name eines Parameters: Kleinbuchstaben, Ziffern und _, nicht part und kein Wort der Formatsprache	{} n'est pas un nom de paramètre : lettres minuscules, chiffres et _, ni part ni un mot du langage de format	{} no es un nombre de parámetro: letras minúsculas, dígitos y _, ni part ni una palabra del lenguaje de formato
 {} is no parameter of the macro	{} ist kein Parameter des Makros	{} n'est pas un paramètre de la macro	{} no es un parámetro de la macro
 {} is not a PNG or JPEG image	{} ist kein PNG- oder JPEG-Bild	{} n'est pas une image PNG ou JPEG	{} no es una imagen PNG o JPEG
 {} is not a number	{} ist keine Zahl	{} n'est pas un nombre	{} no es un número
 {} is not a room	{} ist kein Raum	{} n'est pas une salle	{} no es una sala
 {} is not a target language of the project	{} ist keine Zielsprache des Projekts	{} n'est pas une langue cible du projet	{} no es un idioma de destino del proyecto
 {} is not defined	{} ist nicht definiert	{} n'est pas défini	{} no está definido
+{} is open in another program: close it there or choose another place	{} ist in einem anderen Programm geöffnet: Schließen Sie es dort oder wählen Sie einen anderen Ort	{} est ouvert dans un autre programme : fermez-le là-bas ou choisissez un autre emplacement	{} está abierto en otro programa: ciérrelo allí o elija otro lugar
 {} is used by: {}	{} wird verwendet von: {}	{} est utilisé par : {}	{} lo usan: {}
 {} lx	{} lx	{} lx	{} lx
 {} lx, uniformity {}	{} lx, Gleichmäßigkeit {}	{} lx, uniformité {}	{} lx, uniformidad {}

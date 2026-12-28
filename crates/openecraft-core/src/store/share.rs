@@ -444,6 +444,7 @@ pub fn taken_over_lines(fs: &dyn FileSystem, project_dir: &Path, host: &Host) ->
 }
 
 /// What a host answers the transaction of a guest ([`confirmed`]).
+#[cfg(test)]
 #[derive(Clone, Debug, PartialEq)]
 pub enum Confirmed {
     /// Applied and on the share under this number, the lease held before and after.
@@ -461,7 +462,9 @@ pub enum Confirmed {
 /// the share; its number, or why it is refused) between two checks of the lease of the host
 /// (`lease` on `state`): what the guest is answered. A check that fails, also for a moment, is
 /// no refusal: a refused step is gone for the guest, while the share may come back with the
-/// lease still held.
+/// lease still held. The session makes the second check beside its window, once the line is on the disk
+/// (`Hosting::checker`).
+#[cfg(test)]
 pub fn confirmed<S>(state: &mut S, lease: impl Fn(&S) -> Result<(), LeaseError>, apply: impl FnOnce(&mut S) -> Result<u64, String>) -> Confirmed {
     if lease(state).is_err() {
         return Confirmed::Unanswered;
@@ -538,9 +541,31 @@ impl Hosting {
         self.folded.store(seq, Ordering::SeqCst);
     }
 
+    /// Whether the host may confirm a transaction now ([`Checker::confirm`]).
+    pub fn confirm(&self) -> Result<(), LeaseError> {
+        self.checker().confirm()
+    }
+
+    /// The check of the lease for another thread.
+    pub(crate) fn checker(&self) -> Checker {
+        Checker { held: self.held.clone(), folded: Arc::clone(&self.folded), lost: Arc::clone(&self.lost), off: Arc::clone(&self.off), check_clock: self.check_clock }
+    }
+}
+
+/// Checks the lease of a host ([`Hosting::checker`]).
+#[derive(Clone)]
+pub(crate) struct Checker {
+    held: Held,
+    folded: Arc<AtomicU64>,
+    lost: Arc<AtomicBool>,
+    off: Arc<AtomicU64>,
+    check_clock: bool,
+}
+
+impl Checker {
     /// Whether the host may confirm a transaction now: it renews when due and holds the lease,
     /// and its clock was not far off the share's at the last renewal ([`Options::check_clock`]).
-    pub fn confirm(&self) -> Result<(), LeaseError> {
+    pub(crate) fn confirm(&self) -> Result<(), LeaseError> {
         let checked = self.held.renew_if_due(self.folded.load(Ordering::SeqCst)).and_then(|renewed| {
             if renewed && self.check_clock {
                 self.off.store(self.held.off_clock().unwrap_or(0), Ordering::SeqCst);

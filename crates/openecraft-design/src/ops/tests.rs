@@ -120,6 +120,18 @@ fn a_replaced_symbol_keeps_its_wires_at_the_points_of_the_same_designation() {
     assert_eq!(prj.pages[0].symbols[0].pins, ["1", "2"]);
 }
 
+/// A macro made before the keys of imported DXF symbols had their prefix names the symbol the project has (#2156).
+#[test]
+fn a_macro_with_the_older_key_of_a_dxf_symbol_places_the_repaired_one() {
+    let mut prj = Project::default();
+    prj.symbols.push(crate::symlib::UserSymbol { key: crate::symlib::dxf_keys::block_key("DEMO"), ..Default::default() });
+    let mut clip = Clip::new();
+    clip.symbols.push(SymbolInst { id: 1, sym: "dxf_demo".into(), ..Default::default() });
+    paste(&mut prj, 0, &clip, pt(40.0, 40.0));
+    assert_eq!(prj.pages[0].symbols[0].sym, "user:dxf:demo");
+    assert_eq!(prj.symbols.len(), 1);
+}
+
 #[test]
 fn the_offered_replacements_have_no_more_points_and_none_is_retired() {
     use crate::symlib::{UserPin, UserSymbol};

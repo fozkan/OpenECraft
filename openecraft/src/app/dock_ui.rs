@@ -452,7 +452,7 @@ impl App {
             }
             T::Plugs => {
                 let sections = self.sections();
-                let out = super::plugs_ui::plugs_pane(&mut self.session, &self.plugins, &mut self.plugs_ui, &sections, ui);
+                let out = super::plugs_ui::plugs_pane(&mut self.session, &self.plugins, &mut self.shell.pane_views, &mut self.plugs_ui, &sections, ui);
                 if out.diagram {
                     self.report_kind = ReportKind::PlugDiagram.into();
                     self.show_reports = true;
@@ -1242,6 +1242,9 @@ impl App {
             }
             if editable && self.cmd_enabled(Cmd::TextMode) {
                 self.cmd_button(ui, Cmd::TextMode);
+                if self.cmd_enabled(Cmd::ResetTextPosition) {
+                    self.cmd_button(ui, Cmd::ResetTextPosition);
+                }
                 ui.separator();
             }
             if self.cmd_enabled(Cmd::ExchangeConnectionEnds) {

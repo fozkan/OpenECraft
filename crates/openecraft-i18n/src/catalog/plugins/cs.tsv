@@ -15,6 +15,7 @@ A page type key is lower case letters, digits and _: {}	Klíč typu stránky tvo
 A page type that connects automatically must be analysed	Typ stránky, který spojuje automaticky, musí být vyhodnocován
 A pipe run keeps its corners: remove it and add it anew	Potrubní trasa si ponechává své rohy: odstraňte ji a přidejte znovu
 A report definition named {} exists already	Definice výkazu s názvem {} již existuje
+A routing rule needs a cable duct, routing path or door crossing to run through or to avoid	Pravidlo vedení potřebuje kabelový kanál, trasu vedení nebo přechod dveří, kterým má vést nebo kterému se má vyhnout
 A segment cannot be moved below itself	Segment nelze přesunout pod sebe sama
 A segment needs two different nodes	Úsek potřebuje dva různé uzly
 A standard cannot hold {} yet: only {}	Norma zatím nemůže obsahovat {}: pouze {}
@@ -34,7 +35,7 @@ Adds a bent and drilled copper bar (or replaces the one of the same name in the 
 Adds a board designed in KiCad as a device: a device box on a new schematic page with a connection point for every pin of its connectors (J1.1), named with the nets of the board, and a part for it	Přidá desku navrženou v KiCadu jako přístroj: box zařízení na nové stránce schématu s připojovacím bodem pro každý pin jejích konektorů (J1.1), pojmenovaným podle sítí desky, a artikl pro ni
 Adds a cable gland of its size for every cable that leaves an enclosure and finds no free gland: in the roof for a device in the room, in the bottom for the field or a cabinet hanging on the wall	Přidá kabelovou vývodku příslušné velikosti pro každý kabel, který opouští skříň a nenajde volnou vývodku: ve stropě pro přístroj v místnosti, ve dně pro pole nebo skříň zavěšenou na stěně
 Adds a cable passage to the right neighbour: round cutouts facing each other in both side walls; wires between the enclosures run through it	Přidá kabelovou průchodku k pravému sousedovi: kruhové výřezy proti sobě v obou bočních stěnách; vodiče mezi skříněmi jí procházejí
-Adds a configurator rule: insert a page macro when the condition holds	Přidá pravidlo konfigurátoru: vložit makro stránky, je-li splněna podmínka
+Adds a configurator rule: insert a macro when the condition holds	Přidá pravidlo konfigurátoru: vložit makro, je-li splněna podmínka
 Adds a mounting plane to a cabinet: a plate on stand-offs, a partition, a barrier or a swing frame that carries devices, rails and cable ducts on both sides (faces plane1a, plane1b, ...); partitions and barriers divide it into compartments	Přidá do rozváděče montážní rovinu: desku na distančních sloupcích, přepážku, kryt nebo výklopný rám, který na obou stranách nese přístroje, lišty a kabelové žlaby (plochy plane1a, plane1b, ...); přepážky a kryty jej dělí na oddíly
 Adds a node of the field route network (junction, penetration, where an enclosure or device is reached)	Přidá uzel sítě tras v poli (odbočení, průchodka, místo, kde trasa dosáhne skříně nebo přístroje)
 Adds a page	Přidá stránku
@@ -532,6 +533,8 @@ Identifier, e.g. A1 or CAB1	Identifikátor, např. A1 nebo CAB1
 Ids of interruption points	ID bodů přerušení
 Ids of page items	ID prvků stránky
 Ids of symbols and connection symbols (default: all symbols of the page)	Id symbolů a symbolů spojení (výchozí: všechny symboly strany)
+Ids of the cable ducts and routing paths to run through, in order, and of the door crossings to take, comma separated	ID kabelových kanálů a tras vedení, kterými má v tomto pořadí vést, a přechodů dveří, které má použít, oddělená čárkou
+Ids of the cable ducts, routing paths and door crossings to avoid, comma separated	ID kabelových kanálů, tras vedení a přechodů dveří, kterým se má vyhnout, oddělená čárkou
 Ids of the kept content (default: all of it)	Id uchovaného obsahu (výchozí: veškerý)
 Illuminance on the working plane the field is to reach, in lx; without: what the room asks for	Osvětlenost na pracovní rovině, kterou má pole dosáhnout, v lx; bez zadání: co místnost požaduje
 Illuminance outside that half of the daylight hours of a year reach, in lx; 0: not known	Venkovní osvětlenost, kterou dosáhne polovina denních hodin roku, v lx; 0: neznámá
@@ -542,7 +545,7 @@ Inner height in mm (0 = no limit)	Vnitřní výška v mm (0 = bez omezení)
 Inner radius as a multiple of the thickness	Vnitřní poloměr jako násobek tloušťky
 Inner width in mm (0 = no limit)	Vnitřní šířka v mm (0 = bez omezení)
 Inserts a 3D macro as an assembly: anchored items at their place, the others relative to x / y on the face	Vloží 3D makro jako sestavu: ukotvené prvky na své místo, ostatní relativně k x / y na ploše
-Inserts a native macro with its symbol definitions: a window macro on a page as a macro box, a page macro as a new page after it	Vloží nativní makro s jeho definicemi symbolů: makro okna na stránku jako rámeček makra, makro stránky jako novou stránku za ní
+Inserts a native macro with its symbol definitions: on a page as a macro box, or as a new page after it if it holds a whole page	Vloží nativní makro s jeho definicemi symbolů: na stránku jako rámeček makra, nebo jako novou stránku za ni, pokud obsahuje celou stránku
 Installation plan: the aspects of the device tags shown, comma separated (assignment, function, installation, location, other, product or ==, =, ++, +, #, -); all: the full tag	Instalační plán: zobrazené aspekty označení přístrojů, oddělené čárkami (assignment, function, installation, location, other, product nebo ==, =, ++, +, #, -); all: celé označení
 Installation site (++) the region gives; empty = inherited	Místo instalace (++), které oblast dává; prázdné = zděděno
 Installation site aspect (++) of the page; the devices on the page move along	Aspekt místa instalace (++) stránky; přístroje na stránce se přesunou s ním
@@ -672,6 +675,7 @@ Lists the labeling schemes for marking programs (built-in and of the project) an
 Lists the letter-code classes with the letters of their symbols and their code in the project's scheme	Vypíše třídy písmenných kódů s písmeny jejich symbolů a jejich kódem v systému projektu
 Lists the library items of the project with kind, key, ID and content hash; the hash changes with every change of the item, a rename included where the item holds its name	Vypíše položky knihovny projektu s druhem, klíčem, ID a hashem obsahu; hash se mění s každou změnou položky, včetně přejmenování, pokud položka obsahuje svůj název
 Lists the lines of the project texts without a translation, for each target language, with the places they are used	Vypíše řádky textů projektu bez překladu pro každý cílový jazyk s místy, kde se vyskytují
+Lists the macros placed on the pages (macro boxes) with macro, variant, placeholder values and number of items	Vypíše makra umístěná na stránkách (rámečky maker) s makrem, variantou, hodnotami zástupných symbolů a počtem prvků
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	Vypíše montážní roviny rozváděčů s jejich plochami, plechy a distančními sloupky
 Lists the mounting points of an enclosure (faces, rails, mounting plates), the handles of the rail clips of its devices and the pairs items are mounted by, with places on the face; with id every handle and mounting point of that item	Vypíše montážní body skříně (plochy, lišty, montážní desky), úchopové body lištových úchytů jejích přístrojů a dvojice, kterými jsou prvky namontovány, s polohou na ploše; s id všechny úchopové a montážní body daného prvku
 Lists the numbering schemes of the library items: kind, segments, the levels of the tree and the standard of the open project the scheme comes from (general: the project's own, null: shipped)	Vypíše schémata číslování položek knihovny: druh, segmenty, úrovně stromu a normu otevřeného projektu, ze které schéma pochází (general: vlastní projektu, null: dodané)
@@ -706,7 +710,6 @@ Lists the title blocks (built-in and the project's own) with their elements, the
 Lists the translation dictionary of the project texts (source line and translations)	Vypíše překladový slovník textů projektu (zdrojový řádek a překlady)
 Lists the uses a room can have for the lighting calculation, with the illuminance (lx), the uniformity and the limit of the glare rating (UGR) each asks for	Vypíše využití, která může místnost mít pro výpočet osvětlení, s osvětleností (lx), rovnoměrností a mezní hodnotou hodnocení oslnění (UGR), které každé požaduje
 Lists the views (navigators and lists of objects, built-in, of plugins and of the project): name for run_view, title and inputs	Vypíše pohledy (navigátory a seznamy objektů, vestavěné, z pluginů a z projektu): název pro run_view, titulek a vstupy
-Lists the window macros placed on the pages (macro boxes) with macro, variant, placeholder values and number of items	Vypíše okenní makra umístěná na stránkách (rámečky maker) s makrem, variantou, hodnotami zástupných symbolů a počtem prvků
 Lists what the circuit moves in the simulation: the motions of the project and those made for the cylinders of the fluid plan, with the devices that move them and their position switches	Vypíše, čím obvod v simulaci pohybuje: pohyby projektu a pohyby vytvořené pro válce tekutinového schématu, s přístroji, které jimi pohybují, a jejich polohovými spínači
 Lists what the lighting calculation knows of the rooms: use, required illuminance (lx), uniformity, working plane, reflectances, and the luminaires with their place in the floor plan of the room (x, z in mm), height above the floor, luminous flux (lm), power (W) and where their light distribution comes from (file, flux: only the luminous flux is known, none)	Vypíše, co výpočet osvětlení ví o místnostech: využití, požadovanou osvětlenost (lx), rovnoměrnost, pracovní rovinu, činitele odrazu a svítidla s jejich místem v půdorysu místnosti (x, z v mm), výškou nad podlahou, světelným tokem (lm), příkonem (W) a původem jejich rozložení svítivosti (file, flux: je znám pouze světelný tok, none)
 Lists where a device appears: its symbols on pages and its items in the panel layout, each with its representation type (multi_line, single_line, overview, panel_2d, layout_3d …)	Vypíše, kde se zařízení vyskytuje: jeho symboly na stránkách a jeho prvky v sestavě rozváděče, každý s typem zobrazení (multi_line, single_line, overview, panel_2d, layout_3d …)
@@ -741,6 +744,7 @@ Machine of that face (empty: the sheet machine)	Stroj této plochy (prázdné: s
 Machine of the copper bars	Stroj pro měděné přípojnice
 Machine of the sheet metal faces	Stroj pro plechové plochy
 Machine {} is in use	Stroj {} se používá
+Macro that generates its schematic	Makro, které generuje jeho schéma
 Maintenance factor: the share of the light that is left with aged lamps and dirty surfaces, above 0 up to 1 (default 0.8)	Udržovací činitel: podíl světla, který zbývá při zestárlých zdrojích a znečištěných plochách, nad 0 až po 1 (výchozí 0,8)
 Makes a function the main function of its device: its other symbols of a main function become auxiliary	Učiní funkci hlavní funkcí jejího přístroje: jeho ostatní symboly hlavní funkce se stanou pomocnými
 Makes pages or page items content of a project option	Udělá ze stránek nebo prvků stránek obsah projektové volby
@@ -853,6 +857,7 @@ No air-termination rod {} on building {}	Žádná jímací tyč {} na budově {}
 No built-in check is named {}: it applies to a check of a plugin of that name (list_checks)	Žádná vestavěná kontrola se nejmenuje {}: nastavení platí pro kontrolu pluginu s tímto názvem (list_checks)
 No built-in page type {}	Žádný vestavěný typ stránky {}
 No bus system {}	Žádný sběrnicový systém {}
+No cable duct, routing path or door crossing {}	Žádný kabelový kanál, trasa vedení ani přechod dveří {}
 No checkpoint {}	Žádný kontrolní bod {}
 No comparison scheme {}	Žádné schéma porovnání {}
 No connection class {}	Žádná třída spojení {}
@@ -999,8 +1004,6 @@ PNG or JPEG file of the project logo (cover page, title blocks); empty removes i
 PV arrays on roofs are mounted parallel, tilted or east_west	FV pole na střechách se montují parallel, tilted nebo east_west
 Page (in the editor: default the page shown)	Stránka (v editoru: výchozí zobrazená stránka)
 Page (svg: required, dxf, dwg: default all pages)	Stránka (svg: povinné, dxf, dwg: výchozí všechny stránky)
-Page macro name	Název makra stránky
-Page macro that generates its schematic	Makro stránky, které generuje jeho schéma
 Page name (default: all pages)	Název strany (výchozí: všechny strany)
 Page name (default: next number)	Název stránky (výchozí: další číslo)
 Page of the target: full (default) or local (number within the section if both pages are in the same section)	Stránka cíle: full (výchozí) nebo local (číslo v oddílu, pokud jsou obě stránky ve stejném oddílu)
@@ -1008,7 +1011,6 @@ Page template (list_page_templates) instead of kind	Šablona stránky (list_page
 Page to move it to (default: its page)	Stránka, na kterou se má přesunout (výchozí: jeho stránka)
 Page {} cannot take the page type {}: it is not based on the type of its kind ({})	Stránka {} nemůže převzít typ stránky {}: není založen na typu jejího druhu ({})
 Page {} holds functions, which a graphic page type does not take: {}	Stránka {} obsahuje funkce, které grafický typ stránky nepřijímá: {}
-Page {} is generated and cannot be edited	Stránka {} je generovaná a nelze ji upravit
 Pages with a suffix (3.a) stay sub-pages of the page before (default true)	Stránky s příponou (3.a) zůstanou podstránkami předchozí stránky (výchozí true)
 Panel layout checks	Kontroly rozvržení rozváděče
 Panel manufacturing	Výroba rozváděčů
@@ -1214,7 +1216,7 @@ Required uniformity (smallest over average illuminance), 0 to 1; 0: that of the 
 Reserves space over the mounting plate: kept free of routes, or for one class only	Rezervuje prostor nad montážní deskou: bez tras, nebo jen pro jednu třídu
 Resolves a clash of client numbers before a merge: when the other side of the merge took the client number of this working copy too, this copy takes a new number and renumbers its objects and custom properties the merge base does not have, with every reference to them; the number given up is recorded on this computer, so that the programs still working as it stop saving (not for split projects); the result lists the ids that changed (resolve_client_clash of the command line reads both sides from git)	Řeší kolizi čísel klientů před sloučením: pokud druhá strana vzala také číslo klienta této pracovní kopie, tato kopie vezme nové číslo a přečísluje své objekty a vlastní vlastnosti, které báze sloučení nemá, se všemi odkazy na ně; opuštěné číslo se zapíše na tomto počítači, aby programy, které s ním ještě pracují, přestaly ukládat (ne pro dělené projekty); výsledek uvádí změněná ID (resolve_client_clash příkazové řádky čte obě strany z gitu)
 Rest (mm)	Zbytek (mm)
-Returns a native macro made of items of a page (window macro) or of the whole page (page macro), with the symbol definitions, devices, cables and parts it uses	Vrátí nativní makro složené z prvků stránky (makro okna) nebo z celé stránky (makro stránky) s definicemi symbolů, přístroji, kabely a artikly, které používá
+Returns a native macro made of items of a page or of the whole page, with the symbol definitions, devices, cables and parts it uses	Vrátí nativní makro složené z prvků stránky nebo z celé stránky s definicemi symbolů, přístroji, kabely a artikly, které používá
 Returns the program the PLC runs in the simulation (Structured Text), its cycle time, the inputs and outputs it can name and what is wrong with it	Vrátí program, který PLC v simulaci vykonává (strukturovaný text), jeho dobu cyklu, vstupy a výstupy, které může jmenovat, a co je v něm špatně
 Reuse failed searches during one routing calculation	Znovu použít neúspěšná hledání během jednoho výpočtu tras
 Review the project	Zkontrolovat projekt
@@ -1460,7 +1462,7 @@ The counters this computer kept for the project, by client number	Čítače, kte
 The counting step must be at least 1	Krok číslování musí být alespoň 1
 The cross references (default: shown)	Křížové odkazy (výchozí: zobrazeny)
 The cycle time has to be between 1 and 10000 ms	Doba cyklu musí být mezi 1 a 10000 ms
-The definition as JSON with its name (snake_case) and title: root (device, page, cable, wire_unit, issue, comment, plc_point, strip_terminal, plug_contact, unplaced), filter, levels (by: structure, type, page_tree, section, panel_layout or {\"format\": \"…\"}), leaf (the title of an object as a format), sorts (format, descending), columns (header, format, width) and inputs (name, label, of: the formats searched)	Definice jako JSON s názvem (snake_case) a titulkem: root (device, page, cable, wire_unit, issue, comment, plc_point, strip_terminal, plug_contact, unplaced), filter, levels (by: structure, type, page_tree, section, panel_layout nebo {\"format\": \"…\"}), leaf (titulek objektu jako formát), sorts (format, descending), columns (header, format, width) a inputs (name, label, of: prohledávané formáty)
+The definition as JSON with its name (snake_case) and title: root (device, page, cable, wire_unit, issue, comment, plc_point, strip_terminal, plug_contact, plug_side, unplaced), filter, levels (by: structure, type, page_tree, section, panel_layout or {\"format\": \"…\"}), leaf (the title of an object as a format), sorts (format, descending), columns (header, format, width) and inputs (name, label, of: the formats searched)	Definice jako JSON s názvem (snake_case) a titulkem: root (device, page, cable, wire_unit, issue, comment, plc_point, strip_terminal, plug_contact, plug_side, unplaced), filter, levels (by: structure, type, page_tree, section, panel_layout nebo {\"format\": \"…\"}), leaf (titulek objektu jako formát), sorts (format, descending), columns (header, format, width) a inputs (name, label, of: prohledávané formáty)
 The definition as JSON with its name (snake_case) and title: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety, rule_check, inspection_circuit, inspection_source, inspection_item, load, power_supply_load or assembly), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total, code (a step of list_report_steps)	Definice jako JSON s názvem (snake_case) a titulkem: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety, rule_check, inspection_circuit, inspection_source, inspection_item, load, power_supply_load nebo assembly), filter, each, sorts (format, descending) a columns (header, format, width, optional, aggregate, tags, device_links), groups, total, code (krok z list_report_steps)
 The definition as JSON: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety, rule_check, inspection_circuit, inspection_source, inspection_item, load, power_supply_load or assembly), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total	Definice jako JSON: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety, rule_check, inspection_circuit, inspection_source, inspection_item, load, power_supply_load nebo assembly), filter, each, sorts (format, descending) a columns (header, format, width, optional, aggregate, tags, device_links), groups, total
 The devices do not fit onto rail {}	Přístroje se nevejdou na lištu {}

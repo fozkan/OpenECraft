@@ -15,6 +15,7 @@ A page type key is lower case letters, digits and _: {}	ページタイプのキ
 A page type that connects automatically must be analysed	自動接続するページタイプは解析対象である必要があります
 A pipe run keeps its corners: remove it and add it anew	配管ルートの角は変更できません: 削除して追加し直してください
 A report definition named {} exists already	{} という名前のレポート定義は既に存在します
+A routing rule needs a cable duct, routing path or door crossing to run through or to avoid	配線ルールには、通過または回避する配線ダクト、配線経路または扉の渡り部が必要です
 A segment cannot be moved below itself	セグメントをそれ自身の下に移動することはできません
 A segment needs two different nodes	区間には異なる 2 つのノードが必要です
 A standard cannot hold {} yet: only {}	規格にはまだ {} を含められません: {} のみ
@@ -33,7 +34,7 @@ Adds a PV array to a roof: rows of modules on rails and roof hooks parallel to a
 Adds a bent and drilled copper bar (or replaces the one of the same name in the enclosure)	曲げと穴あけを施した銅バーを追加します (またはエンクロージャー内の同名の銅バーを置き換えます)
 Adds a cable gland of its size for every cable that leaves an enclosure and finds no free gland: in the roof for a device in the room, in the bottom for the field or a cabinet hanging on the wall	盤から出て空いているグランドが見つからないケーブルごとに、そのサイズのケーブルグランドを追加します：室内の機器には天井面、フィールドまたは壁掛けの盤には底面
 Adds a cable passage to the right neighbour: round cutouts facing each other in both side walls; wires between the enclosures run through it	右隣へのケーブル貫通口を追加します: 両側板に向かい合う円形の切り欠き。エンクロージャー間の電線はここを通ります
-Adds a configurator rule: insert a page macro when the condition holds	コンフィギュレータールールを追加します: 条件が満たされたときにページマクロを挿入
+Adds a configurator rule: insert a macro when the condition holds	コンフィギュレータールールを追加します: 条件が満たされたときにマクロを挿入
 Adds a node of the field route network (junction, penetration, where an enclosure or device is reached)	フィールドルートネットワークのノード (分岐点、貫通部、エンクロージャーまたはデバイスへの到達点) を追加します
 Adds a page	ページを追加します
 Adds a planned device to a segment or changes it	セグメントに計画済みデバイスを追加または変更します
@@ -526,6 +527,8 @@ Identifier, e.g. A1 or CAB1	識別子 (例: A1 または CAB1)
 Ids of interruption points	中断ポイントの ID
 Ids of page items	ページアイテムの ID
 Ids of symbols and connection symbols (default: all symbols of the page)	シンボルおよび接続シンボルの id（既定：ページのすべてのシンボル）
+Ids of the cable ducts and routing paths to run through, in order, and of the door crossings to take, comma separated	順に通過する配線ダクトと配線経路、および使用する扉の渡り部の ID (カンマ区切り)
+Ids of the cable ducts, routing paths and door crossings to avoid, comma separated	回避する配線ダクト、配線経路および扉の渡り部の ID (カンマ区切り)
 Ids of the kept content (default: all of it)	保持されている内容の id (既定: すべて)
 Illuminance on the working plane the field is to reach, in lx; without: what the room asks for	フィールドが達するべき作業面の照度(lx)。省略時: 部屋が求める値
 Illuminance outside that half of the daylight hours of a year reach, in lx; 0: not known	1年の昼光時間の半分が達する屋外照度(lx)。0: 不明
@@ -536,7 +539,7 @@ Inner height in mm (0 = no limit)	内高 (mm) (0 = 制限なし)
 Inner radius as a multiple of the thickness	板厚に対する内側半径の倍率
 Inner width in mm (0 = no limit)	内幅 (mm) (0 = 制限なし)
 Inserts a 3D macro as an assembly: anchored items at their place, the others relative to x / y on the face	3D マクロをアセンブリとして挿入します: アンカー付きのアイテムは所定の位置に、その他は面上の x / y を基準に配置
-Inserts a native macro with its symbol definitions: a window macro on a page as a macro box, a page macro as a new page after it	ネイティブマクロをシンボル定義とともに挿入します。ウィンドウマクロはページ上にマクロボックスとして、ページマクロはその後の新しいページとして挿入されます
+Inserts a native macro with its symbol definitions: on a page as a macro box, or as a new page after it if it holds a whole page	ネイティブマクロをシンボル定義とともに挿入します。ページ上にマクロボックスとして、またはページ全体を含む場合はその後の新しいページとして挿入されます
 Installation plan: the aspects of the device tags shown, comma separated (assignment, function, installation, location, other, product or ==, =, ++, +, #, -); all: the full tag	設置図: 表示するデバイスタグのアスペクト (カンマ区切り: assignment、function、installation、location、other、product または ==、=、++、+、#、-)。all: 完全なタグ
 Installation site (++) the region gives; empty = inherited	領域が与える設置場所 (++)。空 = 継承
 Installation site aspect (++) of the page; the devices on the page move along	ページの設置場所アスペクト (++)。ページ上のデバイスも一緒に移動します
@@ -660,6 +663,7 @@ Lists the labeling schemes for marking programs (built-in and of the project) an
 Lists the letter-code classes with the letters of their symbols and their code in the project's scheme	英字コードのクラスを、シンボルの文字とプロジェクトのスキームでのコードとともに一覧表示します
 Lists the library items of the project with kind, key, ID and content hash; the hash changes with every change of the item, a rename included where the item holds its name	プロジェクトのライブラリ項目を種類、キー、ID、コンテンツハッシュとともに一覧表示します。ハッシュは、項目が名前を持つ場合は名前の変更を含め、項目が変更されるたびに変わります
 Lists the lines of the project texts without a translation, for each target language, with the places they are used	プロジェクトテキストのうち翻訳のない行を、ターゲット言語ごとに使用箇所とともに一覧表示します
+Lists the macros placed on the pages (macro boxes) with macro, variant, placeholder values and number of items	ページに配置されたマクロ (マクロボックス) を、マクロ、バリアント、プレースホルダー値、アイテム数とともに一覧表示します
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	エンクロージャーの取付面を、その面、板、スペーサーとともに一覧表示します
 Lists the mounting points of an enclosure (faces, rails, mounting plates), the handles of the rail clips of its devices and the pairs items are mounted by, with places on the face; with id every handle and mounting point of that item	盤の取付点 (面、レール、取付板)、機器のレール取付部の基準点、および部品の取り付けに使われた点の組を面上の位置とともに一覧表示します。id を指定するとその部品のすべての基準点と取付点を表示します
 Lists the numbering schemes of the library items: kind, segments, the levels of the tree and the standard of the open project the scheme comes from (general: the project's own, null: shipped)	ライブラリ項目の番号体系を一覧表示します: 種類、セグメント、ツリーのレベル、および番号体系の元となる開いているプロジェクトの規格 (general: プロジェクト自身のもの、null: 同梱)
@@ -694,7 +698,6 @@ Lists the title blocks (built-in and the project's own) with their elements, the
 Lists the translation dictionary of the project texts (source line and translations)	プロジェクトテキストの翻訳辞書 (ソース行と翻訳) を一覧表示します
 Lists the uses a room can have for the lighting calculation, with the illuminance (lx), the uniformity and the limit of the glare rating (UGR) each asks for	照明計算で部屋が持てる用途を、それぞれが求める照度(lx)、均斉度、グレア評価の上限(UGR)とともに一覧にします
 Lists the views (navigators and lists of objects, built-in, of plugins and of the project): name for run_view, title and inputs	ビュー (組み込み、プラグイン、プロジェクトのナビゲーターとオブジェクトの一覧) を一覧表示します: run_view の名前、タイトル、入力
-Lists the window macros placed on the pages (macro boxes) with macro, variant, placeholder values and number of items	ページに配置されたウィンドウマクロ (マクロボックス) を、マクロ、バリアント、プレースホルダー値、アイテム数とともに一覧表示します
 Lists what the circuit moves in the simulation: the motions of the project and those made for the cylinders of the fluid plan, with the devices that move them and their position switches	シミュレーションで回路が動かすものを一覧表示します: プロジェクトのモーションと流体回路図のシリンダー用に作成されたモーション、それらを動かすデバイスと位置スイッチ
 Lists what the lighting calculation knows of the rooms: use, required illuminance (lx), uniformity, working plane, reflectances, and the luminaires with their place in the floor plan of the room (x, z in mm), height above the floor, luminous flux (lm), power (W) and where their light distribution comes from (file, flux: only the luminous flux is known, none)	照明計算が部屋について把握している内容を一覧にします: 用途、必要照度(lx)、均斉度、作業面、反射率、そして照明器具について部屋の平面図での位置(x、z、mm)、床からの高さ、光束(lm)、電力(W)、配光の出所(file、flux: 光束のみ既知、none)
 Lists where a device appears: its symbols on pages and its items in the panel layout, each with its representation type (multi_line, single_line, overview, panel_2d, layout_3d …)	機器が現れる場所を一覧表示します。ページ上のシンボルと盤レイアウト内のアイテムを、それぞれ表現タイプとともに示します (multi_line, single_line, overview, panel_2d, layout_3d …)
@@ -729,6 +732,7 @@ Machine of that face (empty: the sheet machine)	その面の機械 (空欄: 板�
 Machine of the copper bars	銅バーの機械
 Machine of the sheet metal faces	板金面の機械
 Machine {} is in use	機械 {} は使用中です
+Macro that generates its schematic	回路図を生成するマクロ
 Maintenance factor: the share of the light that is left with aged lamps and dirty surfaces, above 0 up to 1 (default 0.8)	保守率: ランプの劣化と表面の汚れの後に残る光の割合、0より大きく1まで(初期値 0.8)
 Makes a function the main function of its device: its other symbols of a main function become auxiliary	機能をそのデバイスの主機能にします。デバイスの他の主機能のシンボルは補助機能になります
 Makes pages or page items content of a project option	ページまたはページアイテムをプロジェクトオプションの内容にします
@@ -839,6 +843,7 @@ No air-termination rod {} on building {}	建物 {1} に突針 {0} はありま�
 No built-in check is named {}: it applies to a check of a plugin of that name (list_checks)	{} という名前の組み込みチェックはありません: 設定は同じ名前のプラグインのチェックに適用されます (list_checks)
 No built-in page type {}	組み込みページタイプ {} がありません
 No bus system {}	バスシステム {} はありません
+No cable duct, routing path or door crossing {}	配線ダクト、配線経路または扉の渡り部 {} はありません
 No comparison scheme {}	比較スキーム {} はありません
 No connection class {}	接続クラス {} はありません
 No connection point {} on this page	このページに接続ポイント {} はありません
@@ -983,15 +988,12 @@ PNG or JPEG file of the project logo (cover page, title blocks); empty removes i
 PV arrays on roofs are mounted parallel, tilted or east_west	屋根上のPVアレイは parallel、tilted または east_west で取り付けます
 Page (in the editor: default the page shown)	ページ（エディターでは既定で表示中のページ）
 Page (svg: required, dxf, dwg: default all pages)	ページ (svg: 必須、dxf、dwg: 既定はすべてのページ)
-Page macro name	ページマクロ名
-Page macro that generates its schematic	回路図を生成するページマクロ
 Page name (default: all pages)	ページ名（既定：すべてのページ）
 Page name (default: next number)	ページ名 (既定: 次の番号)
 Page template (list_page_templates) instead of kind	kind の代わりのページテンプレート (list_page_templates)
 Page to move it to (default: its page)	移動先のページ (既定: シンボルのあるページ)
 Page {} cannot take the page type {}: it is not based on the type of its kind ({})	ページ {0} はページタイプ {1} を取れません：その種類のタイプ ({2}) に基づいていません
 Page {} holds functions, which a graphic page type does not take: {}	ページ {} には、グラフィックページタイプが受け付けない機能があります：{}
-Page {} is generated and cannot be edited	ページ {} は生成されたページのため編集できません
 Pages with a suffix (3.a) stay sub-pages of the page before (default true)	サフィックス付きのページ (3.a) は前のページのサブページのままにする (既定 true)
 Panel layout checks	盤レイアウトチェック
 Panel manufacturing	盤製造
@@ -1194,7 +1196,7 @@ Required illuminance on the working plane in lx; 0: that of the use	作業面に
 Required uniformity (smallest over average illuminance), 0 to 1; 0: that of the use	必要均斉度(最小照度/平均照度)、0～1。0: 用途の値
 Reserves space over the mounting plate: kept free of routes, or for one class only	取付板上の空間を予約します: ルートを通さない、または 1 つのクラス専用
 Rest (mm)	残り (mm)
-Returns a native macro made of items of a page (window macro) or of the whole page (page macro), with the symbol definitions, devices, cables and parts it uses	ページのアイテム (ウィンドウマクロ) またはページ全体 (ページマクロ) から作成したネイティブマクロを、使用するシンボル定義、デバイス、ケーブル、部品とともに返します
+Returns a native macro made of items of a page or of the whole page, with the symbol definitions, devices, cables and parts it uses	ページのアイテムまたはページ全体から作成したネイティブマクロを、使用するシンボル定義、デバイス、ケーブル、部品とともに返します
 Returns the program the PLC runs in the simulation (Structured Text), its cycle time, the inputs and outputs it can name and what is wrong with it	シミュレーションで PLC が実行するプログラム (ストラクチャードテキスト)、サイクルタイム、プログラムで指定できる入力と出力、およびプログラムの問題点を返します
 Reuse failed searches during one routing calculation	同じ配線経路計算内で失敗した検索結果を再利用する
 Review the project	プロジェクトをレビュー
@@ -1438,7 +1440,7 @@ The copies would leave the page	コピーがページの外に出てしまいま
 The counting step must be at least 1	カウントの増分は 1 以上である必要があります
 The cross references (default: shown)	相互参照（既定：表示）
 The cycle time has to be between 1 and 10000 ms	サイクルタイムは 1 から 10000 ms の範囲である必要があります
-The definition as JSON with its name (snake_case) and title: root (device, page, cable, wire_unit, issue, comment, plc_point, strip_terminal, plug_contact, unplaced), filter, levels (by: structure, type, page_tree, section, panel_layout or {\"format\": \"…\"}), leaf (the title of an object as a format), sorts (format, descending), columns (header, format, width) and inputs (name, label, of: the formats searched)	名前 (snake_case) とタイトルを含む JSON の定義: root (device, page, cable, wire_unit, issue, comment, plc_point, strip_terminal, plug_contact, unplaced)、filter、levels (by: structure, type, page_tree, section, panel_layout または {\"format\": \"…\"})、leaf (オブジェクトのタイトルの書式)、sorts (format, descending)、columns (header, format, width)、inputs (name, label, of: 検索する書式)
+The definition as JSON with its name (snake_case) and title: root (device, page, cable, wire_unit, issue, comment, plc_point, strip_terminal, plug_contact, plug_side, unplaced), filter, levels (by: structure, type, page_tree, section, panel_layout or {\"format\": \"…\"}), leaf (the title of an object as a format), sorts (format, descending), columns (header, format, width) and inputs (name, label, of: the formats searched)	名前 (snake_case) とタイトルを含む JSON の定義: root (device, page, cable, wire_unit, issue, comment, plc_point, strip_terminal, plug_contact, plug_side, unplaced)、filter、levels (by: structure, type, page_tree, section, panel_layout または {\"format\": \"…\"})、leaf (オブジェクトのタイトルの書式)、sorts (format, descending)、columns (header, format, width)、inputs (name, label, of: 検索する書式)
 The definition as JSON with its name (snake_case) and title: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety, rule_check, inspection_circuit, inspection_source, inspection_item, load, power_supply_load or assembly), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total, code (a step of list_report_steps)	名前 (snake_case) とタイトルを持つ JSON での定義: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety, rule_check, inspection_circuit, inspection_source, inspection_item, load, power_supply_load または assembly), filter, each, sorts (format, descending) と columns (header, format, width, optional, aggregate, tags, device_links), groups, total、code (list_report_steps のステップ)
 The definition as JSON: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety, rule_check, inspection_circuit, inspection_source, inspection_item, load, power_supply_load or assembly), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total	JSON での定義: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety, rule_check, inspection_circuit, inspection_source, inspection_item, load, power_supply_load または assembly), filter, each, sorts (format, descending) と columns (header, format, width, optional, aggregate, tags, device_links), groups, total
 The devices do not fit onto rail {}	デバイスがレール {} に収まりません

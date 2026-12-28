@@ -363,6 +363,7 @@ Contactor coil KM (GOST)	接触器线圈 KM (GOST)
 Contactor main contacts KM (GB)	接触器主触点 KM (GB)
 Contactor main contacts KM (GOST)	接触器主触点 KM (GOST)
 Contactor main contacts MC (JIS)	接触器主触点 MC (JIS)
+Contacts	触点
 Contacts of relays, contactors and timers	继电器、接触器和时间继电器的触点
 Contents	内容
 Continued on the next page	下页续
@@ -694,6 +695,7 @@ File name written into the file header	写入文件头的文件名
 Fill level (%)	填充率 (%)
 Filled area	填充区域
 Filter fan with outlet filter	带出风过滤器的过滤风扇
+Filter pins…	筛选插针…
 Filter rating	过滤精度
 Firmware version	固件版本
 First column of the page (continues over the project or the structure)	页面的第一列（在项目或结构中连续）
@@ -882,6 +884,7 @@ Hour meter	运行小时计
 House connection box	进户箱
 Housing colour	外壳颜色
 Housing material	外壳材料
+Housing part	外壳部件
 Hydraulic motor	液压马达
 Hydraulic oil	液压油
 Hydraulic power unit	液压动力单元
@@ -1529,8 +1532,10 @@ Pilot lamp PL (JIS)	指示灯 PL (JIS)
 Pilot light (NFPA)	指示灯 (NFPA)
 Pilot line	先导管路
 Pin connection diagram	插针连接图
+Pin side	插针侧
 Pin side (male)	插针侧（公）
 Pin terminal	针形端子
+Pin {} of plug {} has only the other side	插头 {1} 的插针 {0} 只有另一侧
 Pipe	管道
 Piston diameter	活塞直径
 Piston rod diameter	活塞杆直径
@@ -1551,6 +1556,7 @@ Plug male pin	插头插针
 Plug pin and socket	插头插针和插孔
 Plug pin {}	插头插针 {}
 Plug pins	插头插针
+Plug sides	插头侧
 Plug tag, e.g. -X10 (default: all plugs)	插头标识，例如 -X10（默认：所有插头）
 Plug, socket outlet	插头、插座
 Plug-in jumper	插入式跳线
@@ -1828,6 +1834,9 @@ Round punch	圆形冲头
 Route {}	布线 {}
 Route {} has no control point {}	布线 {} 没有控制点 {}
 Routing list (3D)	布线列表 (3D)
+Routing rule {}: nothing it applies to runs over the door hinge of the {}, step {} is skipped	布线规则 {}：其适用的对象均不经过此处的铰链：{}。跳过步骤 {}
+Routing rule {}: the cable duct, routing path or door crossing of step {} is gone, the step is skipped	布线规则 {}：步骤 {} 的线槽、布线路径或柜门过线处已不存在，跳过该步骤
+Routing rule {}: the wire {} does not run over the door hinge of the {}, step {} is skipped	布线规则 {}：导线 {} 不经过此处的铰链：{}。跳过步骤 {}
 Row {} not found	未找到行 {}
 Row {}: no job	第 {} 行：无作业
 Row {}: unknown status {}	第 {} 行：未知状态 {}
@@ -1836,9 +1845,9 @@ Rule checks	规则检查
 Rule set verification	规则集验证
 Rule sets	规则集
 Rule {}: no macro {}	规则 {}：没有宏 {}
+Rule {}: the macro {} does not hold a whole page	规则 {}：宏 {} 不包含整页
 Rule {}: {}	规则 {}：{}
 Rule {}: {} has no variant {}	规则 {}：{} 没有变体 {}
-Rule {}: {} is no page macro	规则 {}：{} 不是页宏
 Run-up time	启动时间
 SELV, PELV, Electrical separation or none	SELV、PELV、电气隔离或无
 SVG image (one page)	SVG 图像（一页）
@@ -1987,6 +1996,7 @@ Smoke detector	烟雾探测器
 Socket outlet	插座
 Socket outlet three-phase	三相插座
 Socket outlets and power	插座与动力
+Socket side	插孔侧
 Socket side (female)	插孔侧（母）
 Soft starter	软启动器
 Solar charge controller	太阳能充电控制器
@@ -2568,6 +2578,7 @@ direct (no ducts)	直接（无线槽）
 disturbing	干扰
 does not contain	不包含
 does not equal	不等于
+door crossing {} ({})	柜门过线处 {}（{}）
 draft	草稿
 enclosures not bayed	机柜未并柜
 equals	等于

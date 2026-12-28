@@ -634,6 +634,9 @@ pub enum ReportRoot {
     /// The pins of the plugs and the unused pins of their parts, what the Strips / plugs pane
     /// lists. Views only.
     PlugContact,
+    /// The sides of the pins of the plugs, one row for the male and one for the female side, what the
+    /// list of the Strips / plugs pane and the plug window show. Views only.
+    PlugSide,
     /// What the project defines and no symbol stands for yet: free PLC channels, functions of the
     /// parts, potentials (keyed by [`crate::properties::Object::Place`]), what the Unplaced pane
     /// lists. Views only.
@@ -688,6 +691,7 @@ impl ReportRoot {
             ReportRoot::PlcPoint => tr("PLC channels"),
             ReportRoot::StripTerminal => tr("Terminals"),
             ReportRoot::PlugContact => tr("Plug pins"),
+            ReportRoot::PlugSide => tr("Plug sides"),
             ReportRoot::Unplaced => tr("Unplaced"),
             ReportRoot::Unknown(name) => name,
         }
@@ -724,6 +728,7 @@ impl ReportRoot {
             | ReportRoot::PlcPoint
             | ReportRoot::StripTerminal
             | ReportRoot::PlugContact
+            | ReportRoot::PlugSide
             | ReportRoot::Unplaced
             | ReportRoot::Unknown(_) => return None,
         })

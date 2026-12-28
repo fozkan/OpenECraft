@@ -2,6 +2,7 @@ use super::*;
 use super::super::PartsDb;
 use egui::{pos2, vec2, PointerButton};
 use openecraft_core::panel::EnclosureExt;
+use openecraft_core::parts::vec3::dist;
 use openecraft_core::sample::demo_project;
 
 /// The panel layout of the demo with its front or its 3D view run frame by frame.
@@ -186,12 +187,15 @@ fn a_route_follows_the_one_clicked() {
     b.ui.select_key(&b.an, OTHER);
     // It has no control points of its own to show.
     assert!(b.ui.control_handles(&b.prj, &b.an).is_empty());
-    let far = |b: &Bench| b.an.routing.item(OTHER).unwrap().points.iter().map(|q| q[0]).fold(0.0, f32::max);
-    let before = far(&b);
+    let far = |b: &Bench, key: &str| b.an.routing.item(key).unwrap().points.iter().map(|q| q[0]).fold(0.0, f32::max);
+    let before = far(&b, LEAD);
+    assert!((far(&b, OTHER) - before).abs() < 15.0, "{before} {}", far(&b, OTHER));
     // The one followed is moved: it goes along.
     b.prj.edit_control(LEAD, |c| c.points.iter_mut().skip(1).for_each(|p| p.at[0] = 400.0));
     b.route();
-    assert!((far(&b) - before - 100.0).abs() < 5.0, "{before} {}", far(&b));
+    let after = far(&b, LEAD);
+    assert!(after - before > 80.0, "{before} {after}");
+    assert!((far(&b, OTHER) - after).abs() < 15.0, "{after} {}", far(&b, OTHER));
 }
 
 #[test]
@@ -353,6 +357,96 @@ fn a_wire_to_the_door_is_laid_on_the_open_door() {
     b.drag(from, to);
     let q = b.points(DOOR);
     assert!(q.len() == p.len() && near(&q[n], 250.0, 620.0), "{} {q:?}", b.ui.status);
+}
+
+/// A route whose first point is on the door is laid from the device there, and its points are counted from there as they
+/// were set: from the hinge on, too, and on into the cabinet. Backspace takes the last one back.
+#[test]
+fn backspace_restores_the_way_before_the_click() {
+    const DOOR: &str = "-S3:14|-Q1:21";
+    let mut b = Bench::new(View::Front);
+    b.ui.select_key(&b.an, DOOR);
+    b.ui.choose_tool(Tool::RouteByHand);
+    // (Which of its ends -S3 on the door is.)
+    let from_end = b.an.routing.item(DOOR).unwrap().ends[1].tag.starts_with("-S3");
+    let e = b.prj.layout.enclosures[0].id;
+    let point = |face: Face, x: f32, y: f32| ControlPoint { enclosure: e, at: [x, y, 0.0], on: Some(Surface::Face(face)), ..Default::default() };
+    for p in [point(Face::Door, 100.0, 500.0), point(Face::Door, 250.0, 500.0)] {
+        b.ui.set_marker(&mut b.prj, &b.an, DOOR, p);
+        b.route();
+    }
+    let was = (b.points(DOOR), b.ui.hand.marker, b.ui.hand.back);
+    let numbers = |b: &Bench| b.ui.control_handles(&b.prj, &b.an).iter().map(|h| h.number).collect::<Vec<_>>();
+    assert_eq!((was.0.len(), was.2, numbers(&b)), (2, from_end, if from_end { vec![2, 1] } else { vec![1, 2] }));
+    b.ui.set_marker(&mut b.prj, &b.an, DOOR, point(Face::Plate, 60.0, 400.0));
+    b.route();
+    assert_eq!((b.points(DOOR).len(), b.ui.hand.back, numbers(&b)), (3, from_end, if from_end { vec![3, 2, 1] } else { vec![1, 2, 3] }));
+    b.key(Key::Backspace, false);
+    assert_eq!((b.points(DOOR), b.ui.hand.marker, b.ui.hand.back), was);
+}
+
+/// Laid on after the tool was left, the points set before stay in the order they were set, whichever end of the route
+/// is on the door.
+#[test]
+fn a_route_laid_on_later_keeps_the_order_of_its_points() {
+    let b = Bench::new(View::Front);
+    let on_door = |tag: &str| ["-S", "-P"].iter().any(|t| tag.starts_with(t));
+    let over = |end: usize| b.an.routing.items.iter().find(|i| i.routed() && on_door(&i.ends[end].tag) && !on_door(&i.ends[1 - end].tag)).map(|i| i.key.clone());
+    for (from_end, key) in [(false, over(0).unwrap()), (true, over(1).unwrap())] {
+        let mut b = Bench::new(View::Front);
+        b.ui.select_key(&b.an, &key);
+        b.ui.choose_tool(Tool::RouteByHand);
+        let e = b.prj.layout.enclosures[0].id;
+        let point = |face: Face, x: f32, y: f32| ControlPoint { enclosure: e, at: [x, y, 0.0], on: Some(Surface::Face(face)), ..Default::default() };
+        for p in [point(Face::Door, 100.0, 500.0), point(Face::Door, 100.0, 700.0)] {
+            b.ui.set_marker(&mut b.prj, &b.an, &key, p);
+            b.route();
+        }
+        let door = |b: &Bench| b.points(&key).iter().filter(|p| p.on_door()).map(|p| p.at).collect::<Vec<_>>();
+        let was = door(&b);
+        b.ui.stop_hand();
+        b.ui.choose_tool(Tool::RouteByHand);
+        b.ui.set_marker(&mut b.prj, &b.an, &key, point(Face::Plate, 60.0, 600.0));
+        b.route();
+        assert_eq!(door(&b), was, "{key}");
+        let numbers: Vec<usize> = b.ui.control_handles(&b.prj, &b.an).iter().map(|h| h.number).collect();
+        assert_eq!(numbers, if from_end { [3, 2, 1] } else { [1, 2, 3] }, "{key}");
+    }
+}
+
+/// Chosen again the tool begins anew at the device nearer to the next point, the points set before stay; from a control
+/// point selected before it goes on from there.
+#[test]
+fn a_route_laid_on_later_starts_anew_or_from_the_point_selected() {
+    let b = Bench::new(View::Front);
+    let on_door = |tag: &str| ["-S", "-P"].iter().any(|t| tag.starts_with(t));
+    let key = b.an.routing.items.iter().find(|i| i.routed() && on_door(&i.ends[1].tag) && !on_door(&i.ends[0].tag)).unwrap().key.clone();
+    let e = b.prj.layout.enclosures[0].id;
+    let point = |face: Face, x: f32, y: f32| ControlPoint { enclosure: e, at: [x, y, 0.0], on: Some(Surface::Face(face)), ..Default::default() };
+    let laid = |select: bool| {
+        let mut b = Bench::new(View::Front);
+        b.ui.select_key(&b.an, &key);
+        b.ui.choose_tool(Tool::RouteByHand);
+        let set = |b: &mut Bench, p: ControlPoint| {
+            b.ui.set_marker(&mut b.prj, &b.an, &key, p);
+            b.route();
+        };
+        set(&mut b, point(Face::Door, 100.0, 500.0));
+        set(&mut b, point(Face::Door, 100.0, 700.0));
+        b.key(Key::Enter, false);
+        assert_eq!(b.ui.hand.marker, None);
+        if select {
+            let two = b.ui.control_handles(&b.prj, &b.an).into_iter().find(|h| h.number == 2).unwrap();
+            b.ui.click_marker(Some(&two), &b.prj, &b.an);
+        }
+        b.ui.choose_tool(Tool::RouteByHand);
+        set(&mut b, point(Face::Plate, 60.0, 640.0));
+        set(&mut b, point(Face::Plate, 60.0, 560.0));
+        // (In the order of the wire, from the device in the cabinet on.)
+        b.points(&key).iter().map(|p| (p.on_door(), p.at[1].round())).collect::<Vec<_>>()
+    };
+    assert_eq!(laid(false), [(false, 640.0), (false, 560.0), (true, 700.0), (true, 500.0)]);
+    assert_eq!(laid(true), [(false, 560.0), (false, 640.0), (true, 700.0), (true, 500.0)]);
 }
 
 #[test]

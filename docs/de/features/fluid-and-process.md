@@ -52,10 +52,10 @@ jede Stelle geplant, in Bearbeitung oder im Schaltplan projektiert ist.
 **Vorplanung** (*Betriebsmittel › Vorplanung…*): die Anlage als Baum von Segmenten
 (Anlage, Bereich, Einheit, …) mit Funktion und Ort, die im Baum nach unten vererbt
 werden, und den darin geplanten Geräten (Kennzeichen, Art, Beschreibung, Leistung,
-Spannung, Artikel, Seitenmakro); die geplante Leistung je Segment, Segmentvorlagen, der
+Spannung, Artikel, Makro); die geplante Leistung je Segment, Segmentvorlagen, der
 Zustand jedes geplanten Geräts gegenüber dem Schaltplan (geplant, projektiert, Artikel
 abweichend; auch eine Prüfung und die Auswertung *Vorplanung*), Schaltplanseiten, die
-aus den Seitenmakros der noch nicht projektierten Geräte erzeugt werden, und der
+aus den Makros der noch nicht projektierten Geräte erzeugt werden, und der
 Austausch als CSV / Excel (Befehle `preplanning`, `add_segment`, `plan_device`, …;
 Werkzeuge `import_preplanning`, `generate_preplanning_pages`). Ein erzeugtes Gerät
 oder eines, das der Befehl `refine_planned_device` nennt, ist die Detaillierung seines

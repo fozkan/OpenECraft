@@ -141,7 +141,6 @@ Connector	Kontaktdon
 Contact image	Kontaktavbildning
 Contact voltage UB (V)	Beröringsspänning UB (V)
 Contactor	Kontaktor
-Contacts	Kontakter
 Contacts bounce when they close	Kontakterna studsar när de sluter
 Content	Innehåll
 Control	Styrning
@@ -155,6 +154,7 @@ Cores	Ledare
 Corner	Hörn
 Cost of running closer than the segregation distance	Kostnad för att gå närmare än separationsavståndet
 Count	Antal
+Counterpart	Motstycke
 Cover sheet	Försättsblad
 Created by	Skapad av
 Cross reference text	Korsreferenstext
@@ -186,7 +186,7 @@ Deny	Neka
 Depth	Djup
 Descending	Fallande
 Description	Beskrivning
-Description (page macros: default the page description)	Beskrivning (sidmakron: standard är sidbeskrivningen)
+Description (for a whole page: default the page description)	Beskrivning (för en hel sida: standard är sidbeskrivningen)
 Designation	Beteckning
 Device	Apparat
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Enhet (solcellsgenerator) som modulerna tillhör; dess artiklar räknar dem då i materiallistan
@@ -348,7 +348,7 @@ Invalid item number: {}	Ogiltigt objektnummer: {}
 Invalid segment name: {}	Ogiltigt segmentnamn: {}
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	Det är inte anslutet till, godkänt av eller sponsrat av ägarna till dessa namn.
 Italic	Kursiv
-Item ids (default: the whole page as a page macro)	Objekt-ID:n (standard: hela sidan som sidmakro)
+Item ids (default: the whole page)	Objekt-ID:n (standard: hela sidan)
 Items	Objekt
 Its MPP tracker (input), from 1	Dess MPP-spårare (ingång), från 1
 Job	Order
@@ -602,6 +602,7 @@ Page templates	Sidmallar
 Page to put it under	Sida som den läggs under
 Page type	Sidtyp
 Page {}	Sida {}
+Page {} is generated and cannot be edited	Sida {} genereras och kan inte redigeras
 Page {} of {}	Sida {} av {}
 Page {}: {}	Sida {}: {}
 Pages	Sidor
@@ -630,8 +631,8 @@ Picture	Bild
 Pieces	Antal
 Pin	Stift
 Pin layout: {}	Stiftlayout: {}
-Pin side	Stiftsida
 Place	Plats
+Placed	Placerad
 Placement	Placering
 Placement scheme	Placeringsschema
 Plate on stand-offs	Plåt på distanser
@@ -834,7 +835,6 @@ Site plan	Situationsplan
 Size	Storlek
 Slot	Kortplats
 Smallest illuminance	Minsta belysningsstyrka
-Socket side	Hylssida
 Solenoid not linked	Magnetspole inte länkad
 Sort by	Sortera efter
 Source	Källa
@@ -1019,18 +1019,20 @@ Wires	Ledningar
 Wiring	Inkoppling
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Arbete som är farligt i mörker utförs där: området behåller en tiondel av sin belysningsstyrka, minst 15 lx, vid nöddrift
 Working plane	Arbetsplan
-X position in mm (window macros)	X-position i mm (fönstermakron)
-Y position in mm, downwards (window macros)	Y-position i mm, nedåt (fönstermakron)
+X position in mm (not for a whole page)	X-position i mm (inte för en hel sida)
+Y position in mm, downwards (not for a whole page)	Y-position i mm, nedåt (inte för en hel sida)
 Yes	Ja
 Yes / no	Ja / nej
 Zs max (Ω)	Zs max (Ω)
 access denied	åtkomst nekad
 approved	godkänd
 bonded	ansluten
+female	hona
 file or folder not found	filen eller mappen hittades inte
 git {} failed: {}	git {} misslyckades: {}
 landscape	liggande
 left	vänster
+male	hane
 missing	saknas
 mm	mm
 none	inget

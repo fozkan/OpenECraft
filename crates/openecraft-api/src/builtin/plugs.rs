@@ -6,6 +6,7 @@ use crate::{Ctx, Info, Plugin, Registry};
 use super::{add_ctx_commands, info, CtxSpec};
 use openecraft_core::model::Project;
 use openecraft_core::netlist::Netlist;
+use openecraft_core::parts::PinSide;
 use openecraft_core::pinout::{self, Side};
 use openecraft_core::plugs;
 use openecraft_core::symbols::PinKind;
@@ -184,11 +185,13 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             param("plug", Kind::Str, tr_const!("Plug tag, e.g. -X10")),
             PINS,
             optional("parts", Kind::Str, tr_const!("Part numbers of the contacts on each pin, separated by commas; none takes the contacts off")),
+            optional("side", Kind::Str, tr_const!("The side of pins that have both: male or female; the contacts of the other side stay (default: both)")),
         ],
         run: |c, a| {
+            let contact_side = side(a)?.and_then(|k| PinSide::ALL.into_iter().find(|s| s.name() == kind(k)));
             c.edit(|prj| {
                 require_plug(prj, a.req("plug"))?;
-                plugs::set_contacts(prj, &super::devices::accessory_db(), a.req("plug"), &labels(a), &list(a.str("parts")))?;
+                plugs::set_contacts(prj, &super::devices::accessory_db(), a.req("plug"), &labels(a), &list(a.str("parts")), contact_side)?;
                 get_plug(prj, a)
             })
         },

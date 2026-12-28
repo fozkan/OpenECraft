@@ -6,8 +6,9 @@
 use openecraft_i18n::{tr, tr_fmt};
 use crate::model::*;
 use crate::netlist::{pin_designation, Netlist};
-use crate::parts::{self, FnKind, PartRef, PartsDb};
+use crate::parts::{self, FnKind, Part, PartRef, PartRole, PartsDb, PinSide};
 use crate::symbols::{Func, PinKind};
+use std::collections::HashMap;
 pub use crate::model::plugs::{counterpart, coupled, definition, mating_plug, rename_defined, Pin, PlugData, PlugDef, PlugKind};
 
 fn pin_kind(prj: &Project, s: &SymbolInst) -> Option<PinKind> {
@@ -228,15 +229,7 @@ pub fn rows(prj: &Project, plug: &str, nl: &Netlist, open: &Netlist) -> Vec<Row>
 
 /// The rows of every plug by tag, each as [`rows`] gives them: the pages are read once for all plugs.
 pub fn all_rows(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<(String, Vec<Row>)> {
-    let mut by_plug: std::collections::HashMap<&str, Vec<Pin>> = std::collections::HashMap::new();
-    for (pi, pg) in prj.pages.iter().enumerate().filter(|(_, p)| prj.analysed(p)) {
-        for (si, s) in pg.symbols.iter().enumerate() {
-            if let Some(kind) = pin_kind(prj, s) {
-                by_plug.entry(s.tag.as_str()).or_default().push(Pin { page: pi, sym: si, id: s.id, label: s.label.clone(), kind });
-            }
-        }
-    }
-    by_plug.values_mut().for_each(|v| sort_pins(prj, v));
+    let by_plug = pins_by_plug(prj);
     let of = |plug: &str| by_plug.get(plug).map(Vec::as_slice).unwrap_or_default();
     plug_tags(prj)
         .into_iter()
@@ -245,6 +238,164 @@ pub fn all_rows(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<(String, Vec
             (plug, rows)
         })
         .collect()
+}
+
+/// The pins of every plug in plug order ([`pins`]) by its tag.
+fn pins_by_plug(prj: &Project) -> HashMap<&str, Vec<Pin>> {
+    let mut by_plug: HashMap<&str, Vec<Pin>> = HashMap::new();
+    for (pi, pg) in prj.pages.iter().enumerate().filter(|(_, p)| prj.analysed(p)) {
+        for (si, s) in pg.symbols.iter().enumerate() {
+            if let Some(kind) = pin_kind(prj, s) {
+                by_plug.entry(s.tag.as_str()).or_default().push(Pin { page: pi, sym: si, id: s.id, label: s.label.clone(), kind });
+            }
+        }
+    }
+    by_plug.values_mut().for_each(|v| sort_pins(prj, v));
+    by_plug
+}
+
+/// One side of a pin of a plug (F08.17): a line of the plug window and of the list of the navigator.
+#[derive(Clone, Debug, PartialEq)]
+pub struct SideRow {
+    pub plug: String,
+    pub label: String,
+    pub side: PinSide,
+    /// The pin has the other side under the same tag too.
+    pub both: bool,
+    /// It is a pin of the definition of the plug.
+    pub defined: bool,
+    /// The placed symbols that show this side.
+    pub pins: Vec<Pin>,
+    /// What no symbol shows yet of a pin of the definition, when this side is of it.
+    pub open: Option<PinKind>,
+    /// The part numbers of the housings, and of the contacts on the pin.
+    pub housing: Vec<String>,
+    pub contacts: Vec<String>,
+    /// The connection points wired to it.
+    pub connected: String,
+    pub potential: String,
+    pub text: String,
+    pub location: String,
+    /// The plug coupled with its plug.
+    pub counterpart: Option<String>,
+}
+
+/// The sides of the pins of the plugs `keep` takes, plug by plug in plug order, the male side of a pin
+/// first; the unused pins of the plug parts among them. The pages are read once for all plugs.
+pub fn sides(prj: &Project, nl: &Netlist, open: &Netlist, keep: impl Fn(&str) -> bool) -> Vec<SideRow> {
+    let by_plug = pins_by_plug(prj);
+    let of = |plug: &str| by_plug.get(plug).map(Vec::as_slice).unwrap_or_default();
+    let mut out = Vec::new();
+    for plug in plug_tags(prj).into_iter().filter(|t| keep(t)) {
+        let (all, other) = (of(&plug), mating_plug(prj, &plug));
+        let mates = other.as_deref().map(of).unwrap_or_default();
+        let own: Vec<(usize, usize)> = all.iter().chain(mates).map(|p| (p.page, p.sym)).collect();
+        let kinds = PinKinds::of(prj, &plug, all);
+        let housings = housings(prj, &plug);
+        for r in rows_of(prj, &plug, all, mates, nl, open) {
+            let kind = kinds.get(&r.label);
+            for side in PinSide::ALL.into_iter().filter(|s| kind == PinKind::Pair || kind == pin_kind_of(*s)) {
+                let pins: Vec<Pin> = r.pins.iter().filter(|p| shows(p.kind, side)).cloned().collect();
+                let ends: Vec<(u64, usize)> = pins.iter().map(|p| (p.id, usize::from(p.kind == PinKind::Pair && side == PinSide::Male))).collect();
+                let first = pins.first().map(|p| (p.page, &prj.pages[p.page].symbols[p.sym]));
+                let mut locations: Vec<String> = pins.iter().map(|p| crate::frame::reference(prj, p.page, prj.pages[p.page].symbols[p.sym].pos)).collect();
+                locations.dedup();
+                out.push(SideRow {
+                    plug: plug.clone(),
+                    side,
+                    both: kind == PinKind::Pair,
+                    defined: kinds.defined.is_some_and(|d| d.pins.contains_key(&r.label)),
+                    open: r.open.filter(|k| shows(*k, side)),
+                    housing: housings.iter().filter(|(_, g)| kind != PinKind::Pair || g.is_none_or(|g| g == side)).map(|(n, _)| n.clone()).collect(),
+                    contacts: contacts_on(prj, &plug, &r.label).filter(|c| contact_side(prj, c, kind) == side).map(|c| c.number.clone()).collect(),
+                    connected: targets(prj, open, &ends, &own),
+                    potential: ends.first().and_then(|e| nl.pin_net.get(e)).map(|&n| crate::potentials::name_at(prj, nl, n)).unwrap_or_default(),
+                    text: first.map(|(page, s)| crate::text::function_text(prj, page, s).replace('\n', " ")).unwrap_or_default(),
+                    location: locations.join(", "),
+                    counterpart: other.clone(),
+                    label: r.label.clone(),
+                    pins,
+                });
+            }
+        }
+    }
+    out
+}
+
+/// The sides of the pins of `plug` and of the plug coupled with it, those of one designation together:
+/// the pins of `plug` in plug order, then those only the other one has.
+pub fn pair_sides(prj: &Project, nl: &Netlist, open: &Netlist, plug: &str) -> Vec<SideRow> {
+    let other = mating_plug(prj, plug);
+    let (mut own, others): (Vec<SideRow>, Vec<SideRow>) = sides(prj, nl, open, |t| t == plug || Some(t) == other.as_deref()).into_iter().partition(|s| s.plug == plug);
+    for s in others {
+        let at = own.iter().rposition(|o| o.label == s.label).map_or(own.len(), |i| i + 1);
+        own.insert(at, s);
+    }
+    own
+}
+
+fn pin_kind_of(side: PinSide) -> PinKind {
+    match side {
+        PinSide::Male => PinKind::Male,
+        PinSide::Female => PinKind::Female,
+    }
+}
+
+/// Whether a pin or symbol of the kind `kind` has the side `side`.
+fn shows(kind: PinKind, side: PinSide) -> bool {
+    kind == PinKind::Pair || kind == pin_kind_of(side)
+}
+
+/// What the pins of a plug are: as the definition says and the symbols show together; an unused pin of
+/// a part as its housing says, else as the others are.
+struct PinKinds<'a> {
+    defined: Option<&'a PlugDef>,
+    kinds: HashMap<String, PinKind>,
+    others: PinKind,
+}
+
+impl PinKinds<'_> {
+    fn of<'a>(prj: &'a Project, plug: &str, placed: &[Pin]) -> PinKinds<'a> {
+        let defined = definition(prj, plug);
+        let mut kinds: HashMap<String, PinKind> = defined.map(|d| d.pins.iter().map(|(l, k)| (l.clone(), *k)).collect()).unwrap_or_default();
+        for p in placed {
+            kinds.entry(p.label.clone()).and_modify(|k| *k = joined(*k, p.kind)).or_insert(p.kind);
+        }
+        let others = placed.iter().map(|p| p.kind).reduce(joined).unwrap_or(defined.map_or(PinKind::Pair, |d| d.side));
+        for (label, kind) in part_pins(prj, plug, others) {
+            kinds.entry(label).or_insert(kind);
+        }
+        PinKinds { defined, kinds, others }
+    }
+
+    fn get(&self, label: &str) -> PinKind {
+        self.kinds.get(label).copied().unwrap_or(self.others)
+    }
+}
+
+/// The side a part is of (`Gender` of the technical data).
+fn gender(part: &Part) -> Option<PinSide> {
+    PinSide::ALL.into_iter().find(|s| part.tech_value("Gender") == Some(s.name()))
+}
+
+/// The housings of a plug, its parts but accessories and contacts, with their sides.
+fn housings(prj: &Project, plug: &str) -> Vec<(String, Option<PinSide>)> {
+    let rows = prj.devices.get(plug).into_iter().flat_map(|d| &d.parts).filter(|r| r.of_device() && r.role != PartRole::Accessory);
+    rows.map(|r| (r.number.clone(), parts::find_part(prj, None, &r.number).and_then(|p| gender(&p)))).collect()
+}
+
+fn contacts_on<'a, 'l>(prj: &'a Project, plug: &str, label: &'l str) -> impl Iterator<Item = &'a PartRef> + use<'a, 'l> {
+    prj.devices.get(plug).into_iter().flat_map(|d| &d.parts).filter(move |r| r.pins.iter().any(|p| p == label))
+}
+
+/// The side of the contact `r` on a pin of the kind `kind`: that of a pin with one side, else the one it was
+/// put on, else its `Gender`. One that says none stands on one side only, since it is counted once.
+fn contact_side(prj: &Project, r: &PartRef, kind: PinKind) -> PinSide {
+    match kind {
+        PinKind::Male => PinSide::Male,
+        PinKind::Female => PinSide::Female,
+        PinKind::Pair => r.side.or_else(|| gender(&*parts::find_part(prj, None, &r.number)?)).unwrap_or(PinSide::Male),
+    }
 }
 
 /// [`rows`] of a plug with the pins `all` and those of its counterpart (`mates`), both in plug order.
@@ -471,11 +622,7 @@ fn part_pins(prj: &Project, plug: &str, side: PinKind) -> Vec<(String, PinKind)>
     let mut found: Vec<(String, PinKind)> = Vec::new();
     for r in prj.devices.get(plug).into_iter().flat_map(|d| &d.parts).filter(|r| r.of_device()) {
         let Some(part) = parts::find_part(prj, None, &r.number) else { continue };
-        let kind = match part.tech_value("Gender") {
-            Some("male") => PinKind::Male,
-            Some("female") => PinKind::Female,
-            _ => side,
-        };
+        let kind = gender(&part).map_or(side, pin_kind_of);
         for (i, f) in part.functions.iter().filter(|f| f.kind == FnKind::PlugPin).enumerate() {
             let label = if f.pins.trim().is_empty() { (i + 1).to_string() } else { f.pins.trim().to_string() };
             match found.iter_mut().find(|(l, _)| *l == label) {
@@ -516,21 +663,27 @@ fn check_defined(prj: &Project, plug: &str, labels: &[String]) -> Result<(), Str
 /// symbols stay.
 pub fn remove_pins(prj: &mut Project, plug: &str, labels: &[String]) -> Result<(), String> {
     check_defined(prj, plug, labels)?;
-    drop_contacts(prj, plug, labels);
+    drop_contacts(prj, plug, labels, None);
     defined(prj, plug)?.pins.retain(|l, _| !labels.contains(l));
     Ok(())
 }
 
-/// Takes the contacts off the pins `labels`; a contact on no pin any more goes. A row emptied must
-/// not stay: one without pins is a part of the whole plug.
-fn drop_contacts(prj: &mut Project, plug: &str, labels: &[String]) {
-    if !prj.devices.get(plug).is_some_and(|d| d.parts.iter().any(|r| r.pins.iter().any(|p| labels.contains(p)))) {
+/// Takes the contacts off the pins `labels`, those of `side` alone when one is given; a contact on no
+/// pin any more goes. A row emptied must not stay: one without pins is a part of the whole plug.
+fn drop_contacts(prj: &mut Project, plug: &str, labels: &[String], side: Option<PinSide>) {
+    let Some(data) = prj.devices.get(plug) else { return };
+    let kinds = side.map(|s| (s, PinKinds::of(prj, plug, &pins(prj, plug))));
+    let on = |r: &PartRef, label: &String| labels.contains(label) && kinds.as_ref().is_none_or(|(s, k)| contact_side(prj, r, k.get(label)) == *s);
+    let dropped: Vec<Vec<String>> = data.parts.iter().map(|r| r.pins.iter().filter(|p| on(r, p)).cloned().collect()).collect();
+    if dropped.iter().all(Vec::is_empty) {
         return;
     }
     let Some(data) = prj.devices.get_mut(plug) else { return };
+    let mut dropped = dropped.into_iter();
     data.parts.retain_mut(|r| {
         let contact = !r.of_device();
-        r.pins.retain(|p| !labels.contains(p));
+        let gone = dropped.next().unwrap_or_default();
+        r.pins.retain(|p| !gone.contains(p));
         !contact || !r.pins.is_empty()
     });
 }
@@ -561,17 +714,24 @@ pub fn rename_pin(prj: &mut Project, plug: &str, old: &str, new: &str) -> Result
 
 /// Puts the parts `contacts` on each of the pins `labels` of the definition of `plug`, in the place
 /// of those there; none takes them off. They are parts of the device with the pins they are on.
-pub fn set_contacts(prj: &mut Project, db: &PartsDb, plug: &str, labels: &[String], contacts: &[String]) -> Result<(), String> {
+/// With `side` they are put on that side of the pins, and those of the other side stay.
+pub fn set_contacts(prj: &mut Project, db: &PartsDb, plug: &str, labels: &[String], contacts: &[String], side: Option<PinSide>) -> Result<(), String> {
     check_defined(prj, plug, labels)?;
     if let Some(n) = contacts.iter().find(|n| parts::find_part(prj, Some(db), n).is_none()) {
         return Err(tr_fmt!("Unknown part: {}", n));
     }
-    drop_contacts(prj, plug, labels);
+    if let Some(side) = side {
+        let kinds = PinKinds::of(prj, plug, &pins(prj, plug));
+        if let Some(l) = labels.iter().find(|l| !shows(kinds.get(l), side)) {
+            return Err(tr_fmt!("Pin {} of plug {} has only the other side", l, plug));
+        }
+    }
+    drop_contacts(prj, plug, labels, side);
     for number in contacts {
         parts::ensure_in_project(prj, db, number);
         let rows = &mut prj.devices.entry(plug.to_string()).or_default().parts;
-        let at = rows.iter().position(|r| r.number == *number && !r.of_device()).unwrap_or_else(|| {
-            rows.push(PartRef { number: number.clone(), role: parts::PartRole::Further, ..Default::default() });
+        let at = rows.iter().position(|r| r.number == *number && !r.of_device() && r.side == side).unwrap_or_else(|| {
+            rows.push(PartRef { number: number.clone(), role: PartRole::Further, side, ..Default::default() });
             rows.len() - 1
         });
         let pins = &mut rows[at].pins;
@@ -588,7 +748,7 @@ pub fn set_contacts(prj: &mut Project, db: &PartsDb, plug: &str, labels: &[Strin
 
 /// The contacts on pin `label` of `plug`.
 pub fn contacts<'a>(prj: &'a Project, plug: &str, label: &str) -> Vec<&'a str> {
-    prj.devices.get(plug).into_iter().flat_map(|d| &d.parts).filter(|r| r.pins.iter().any(|p| p == label)).map(|r| r.number.as_str()).collect()
+    contacts_on(prj, plug, label).map(|r| r.number.as_str()).collect()
 }
 
 #[cfg(test)]

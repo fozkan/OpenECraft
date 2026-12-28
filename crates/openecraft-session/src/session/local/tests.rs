@@ -397,6 +397,52 @@ fn follow_first(first: &mut Session, second: &mut Session) {
     serve_until(&mut [first, second], |s| s[1].prj.pages[2].name == "Followed");
 }
 
+type Held = Arc<std::sync::Mutex<Vec<Box<dyn FnOnce() + Send>>>>;
+
+/// A runner whose jobs wait until [`run`].
+fn held() -> (Runner, Held) {
+    let jobs = Held::default();
+    let later = jobs.clone();
+    (Runner::new(move |work| later.lock().unwrap().push(work), || {}), jobs)
+}
+
+fn run(jobs: &Held) {
+    let jobs = std::mem::take(&mut *jobs.lock().unwrap());
+    jobs.into_iter().for_each(|job| job());
+}
+
+/// The window waits neither for the disk nor for the share: the guests hear of a step, and get their answers, once the
+/// job beside it is done, in the order they were given.
+#[test]
+fn the_guests_hear_of_the_steps_of_the_host_beside_the_window_and_in_their_order() {
+    let (_dir, manifest) = project_folder("told-beside");
+    let mut first = open_folder(&manifest);
+    let mut second = open_folder(&manifest);
+    follow_first(&mut first, &mut second);
+    let (runner, jobs) = held();
+    first.set_runner(Some(runner));
+    let name = second.prj.pages[1].name.clone();
+    first.edit(Origin::Editor, "rename", |p| p.pages[1].name = "From the first".into());
+    second.edit(Origin::Editor, "rename", |p| p.pages[0].name = "From the second".into());
+    second.serve_clients(true);
+    serve_host_until(&mut first, "From the second");
+    for _ in 0..20 {
+        second.serve_clients(true);
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    assert!(second.dirty() && second.prj.pages[1].name == name, "not told before its line is on the disk");
+    assert!(!first.to_guests.is_over());
+    run(&jobs);
+    serve_until(&mut [&mut second], |s| s[0].prj.pages[1].name == "From the first" && !s[0].dirty());
+    assert!(first.to_guests.is_over());
+    assert_eq!(second.prj.pages[0].name, "From the second");
+    // A host that goes tells what waits first.
+    first.edit(Origin::Editor, "rename", |p| p.pages[1].name = "The last one".into());
+    first.to_guests.finish();
+    serve_until(&mut [&mut second], |s| s[0].prj.pages[1].name == "The last one");
+    first.set_runner(None);
+}
+
 #[test]
 fn closing_a_guest_whose_host_is_in_the_same_program_neither_waits_for_it_nor_loses_its_edit() {
     let (_dir, manifest) = project_folder("inprocess");

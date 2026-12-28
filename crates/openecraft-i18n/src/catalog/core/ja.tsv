@@ -366,6 +366,7 @@ Contactor coil KM (GOST)	電磁接触器コイル KM (GOST)
 Contactor main contacts KM (GB)	電磁接触器主接点 KM (GB)
 Contactor main contacts KM (GOST)	電磁接触器主接点 KM (GOST)
 Contactor main contacts MC (JIS)	電磁接触器主接点 MC (JIS)
+Contacts	接点
 Contacts of relays, contactors and timers	リレー、電磁接触器、タイマーの接点
 Contents	内容
 Continued on the next page	次のページに続く
@@ -699,6 +700,7 @@ File name written into the file header	ファイルヘッダーに書き込む�
 Fill level (%)	充填率 (%)
 Filled area	塗りつぶし領域
 Filter fan with outlet filter	排気フィルター付きフィルターファン
+Filter pins…	ピンをフィルター…
 Filter rating	ろ過精度
 Firmware version	ファームウェアバージョン
 First column of the page (continues over the project or the structure)	ページの最初の列 (プロジェクトまたは構造にわたって続く)
@@ -887,6 +889,7 @@ Hour meter	稼働時間計
 House connection box	引込盤
 Housing colour	筐体の色
 Housing material	筐体の材質
+Housing part	筐体の部品
 Hydraulic motor	油圧モーター
 Hydraulic oil	作動油
 Hydraulic power unit	油圧ユニット
@@ -1552,8 +1555,10 @@ Pilot lamp PL (JIS)	表示灯 PL (JIS)
 Pilot light (NFPA)	パイロットランプ (NFPA)
 Pilot line	パイロットライン
 Pin connection diagram	ピン接続図
+Pin side	ピン側
 Pin side (male)	ピン側 (オス)
 Pin terminal	棒形端子
+Pin {} of plug {} has only the other side	プラグ {1} のピン {0} には反対側しかありません
 Pipe	配管
 Piston diameter	ピストン径
 Piston rod diameter	ピストンロッド径
@@ -1574,6 +1579,7 @@ Plug male pin	プラグ オスピン
 Plug pin and socket	プラグピンとソケット
 Plug pin {}	プラグピン {}
 Plug pins	プラグピン
+Plug sides	プラグの側
 Plug tag, e.g. -X10 (default: all plugs)	プラグのタグ、例: -X10 (既定: すべてのプラグ)
 Plug, socket outlet	プラグ、コンセント
 Plug-in jumper	プラグインジャンパー
@@ -1853,6 +1859,9 @@ Round punch	丸パンチ
 Route {}	配線ルート {}
 Route {} has no control point {}	ルート {} に経由点 {} はありません
 Routing list (3D)	配線リスト (3D)
+Routing rule {}: nothing it applies to runs over the door hinge of the {}, step {} is skipped	配線ルール {}: 適用対象のいずれも次の位置のヒンジを通りません: {}。ステップ {} は省略されます
+Routing rule {}: the cable duct, routing path or door crossing of step {} is gone, the step is skipped	配線ルール {}: ステップ {} の配線ダクト、配線経路または扉の渡り部がなくなったため、このステップは省略されます
+Routing rule {}: the wire {} does not run over the door hinge of the {}, step {} is skipped	配線ルール {}: 電線 {} は次の位置のヒンジを通りません: {}。ステップ {} は省略されます
 Row {} not found	行 {} が見つかりません
 Row {}: no job	行 {}: ジョブなし
 Row {}: unknown status {}	行 {}: 不明なステータス {}
@@ -1861,9 +1870,9 @@ Rule checks	ルールチェック
 Rule set verification	ルールセットの検証
 Rule sets	ルールセット
 Rule {}: no macro {}	ルール {}: マクロ {} はありません
+Rule {}: the macro {} does not hold a whole page	ルール {}: マクロ {} はページ全体を含みません
 Rule {}: {}	ルール {}: {}
 Rule {}: {} has no variant {}	ルール {}: {} にバリアント {} はありません
-Rule {}: {} is no page macro	ルール {}: {} はページマクロではありません
 Run-up time	始動時間
 SELV, PELV, Electrical separation or none	SELV、PELV、電気的分離、なし
 SVG image (one page)	SVG 画像 (1 ページ)
@@ -2012,6 +2021,7 @@ Smoke detector	煙感知器
 Socket outlet	コンセント
 Socket outlet three-phase	三相コンセント
 Socket outlets and power	コンセントと動力
+Socket side	ソケット側
 Socket side (female)	ソケット側 (メス)
 Soft starter	ソフトスターター
 Solar charge controller	ソーラー充電コントローラ
@@ -2597,6 +2607,7 @@ direct (no ducts)	直接 (ダクトなし)
 disturbing	気になる
 does not contain	を含まない
 does not equal	と等しくない
+door crossing {} ({})	扉の渡り部 {} ({})
 draft	ドラフト
 enclosures not bayed	エンクロージャーが連結されていません
 equals	と等しい

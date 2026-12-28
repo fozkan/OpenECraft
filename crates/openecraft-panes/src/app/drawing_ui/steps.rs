@@ -20,7 +20,7 @@ pub enum Step {
     /// An object replaced by `after`, as an edit that stays open (`before` as drawn).
     OpenObject { page: usize, before: Object, after: Object },
     /// The properties of several objects as drawn, each before and after: an edit that stays open, or a step of its own
-    /// for the `routing` of connection symbols.
+    /// for the `routing` of connection symbols. The wires of a connection definition point among them take its values.
     Several { page: usize, routing: bool, objects: Vec<(Object, Object)> },
     /// A connection definition point replaced; the wires of its connection take its values in the same edit.
     OpenConnDef { page: usize, before: Box<ConnDef>, after: Box<ConnDef> },
@@ -138,19 +138,35 @@ fn page_name(prj: &Project, page: usize) -> Result<String, String> {
     Ok(full)
 }
 
-/// The point `before` as drawn replaced by `after`, and the wires of its connection take its values but the number (read from the point), as an open edit.
-fn open_conn_def(session: &mut Session, page: usize, before: &ConnDef, after: &ConnDef) -> Result<(), String> {
+/// The connection definition points (and the wires changed with them) as drawn, each replaced by the second, and the wires
+/// of their connections take the values of the points but the number (read from the point), as an open edit.
+fn open_conn_defs(session: &mut Session, page: usize, objects: Vec<(Object, Object)>) -> Result<(), String> {
     let prj: &Project = &session.prj;
-    let now = check(prj, page, before.id, |pg| pg.conn_defs.as_slice(), |c| c.id)?;
-    if !same(now, before) {
-        return Err(EngineError::Stale(format!("connection definition {}", before.id)).to_string());
-    }
     let mut next = prj.clone();
-    if let Some(c) = next.pages[page].conn_defs.iter_mut().find(|c| c.id == before.id) {
-        *c = after.clone();
+    let mut points = Vec::new();
+    for (before, after) in objects {
+        // Refuses an object that changed since the frame.
+        replace(prj, page, before, after.clone())?;
+        let pg = &mut next.pages[page];
+        match after {
+            Object::ConnDef(after) => {
+                points.push(after.id);
+                if let Some(c) = pg.conn_defs.iter_mut().find(|c| c.id == after.id) {
+                    *c = *after;
+                }
+            }
+            Object::Wire(after) => {
+                if let Some(w) = pg.wires.iter_mut().find(|w| w.id == after.id) {
+                    *w = *after;
+                }
+            }
+            other => return Err(EngineError::Invalid(format!("object {} has no values of a wire", other.id())).to_string()),
+        }
     }
     let open_net = Netlist::build(&next, false);
-    conndef::apply(&mut next, &open_net, page, after.id);
+    for id in points {
+        conndef::apply(&mut next, &open_net, page, id);
+    }
     let ops = engine::diff(prj, &next);
     open(session, ops)
 }
@@ -197,7 +213,12 @@ pub fn drawing_step(session: &mut Session, plugins: &Plugins, step: Step) -> Res
             Ok(Done::Nothing)
         }
         Step::Several { page, routing, objects } => {
-            let ops = |prj: &Project| objects.into_iter().filter(|(a, b)| !same(a, b)).map(|(a, b)| replace(prj, page, a, b)).collect::<Result<Vec<_>, String>>();
+            let changed: Vec<(Object, Object)> = objects.into_iter().filter(|(a, b)| !same(a, b)).collect();
+            if changed.iter().any(|(a, _)| matches!(a, Object::ConnDef(_))) {
+                open_conn_defs(session, page, changed)?;
+                return Ok(Done::Nothing);
+            }
+            let ops = |prj: &Project| changed.into_iter().map(|(a, b)| replace(prj, page, a, b)).collect::<Result<Vec<_>, String>>();
             if routing {
                 session.edit_typed(engine::Origin::Editor, "set_junction_routing", ops)?;
             } else {
@@ -208,7 +229,7 @@ pub fn drawing_step(session: &mut Session, plugins: &Plugins, step: Step) -> Res
         }
         Step::OpenConnDef { page, before, after } => {
             if !same(&before, &after) {
-                open_conn_def(session, page, &before, &after)?;
+                open_conn_defs(session, page, vec![(Object::ConnDef(before), Object::ConnDef(after))])?;
             }
             Ok(Done::Nothing)
         }

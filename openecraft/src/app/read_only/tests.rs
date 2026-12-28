@@ -352,7 +352,7 @@ fn pane_locks(app: &mut App, ctx: &egui::Context) -> [usize; 6] {
     app.eng.card = "-A1".into();
     [
         locks(&texts(ctx, |ui| _ = engineering::strips_pane(&mut app.session, &app.plugins, &mut app.eng, true, &sections, ui))),
-        locks(&texts(ctx, |ui| _ = plugs_ui::plugs_pane(&mut app.session, &app.plugins, &mut app.plugs_ui, &sections, ui))),
+        locks(&texts(ctx, |ui| _ = plugs_ui::plugs_pane(&mut app.session, &app.plugins, &mut app.shell.pane_views, &mut app.plugs_ui, &sections, ui))),
         locks(&texts(ctx, |ui| _ = engineering::plc_overview_pane(&mut app.session, &app.plugins, &mut app.eng, &sections, ui))),
         locks(&texts(ctx, |ui| _ = plc_ui::plc_hw_pane(&mut app.session, &app.plugins, &mut app.plc_ui, &sections, ui))),
         locks(&texts(ctx, |ui| _ = potentials_ui::potentials_pane(&mut app.session, &sections, ui))),
@@ -392,19 +392,36 @@ fn a_kept_strip_is_neither_sorted_nor_renumbered() {
     }
 }
 
-/// The definition of a plug with pins outside the section is shown, not changed: *Delete* does nothing there.
+/// The definition of a plug with pins outside the section is shown, not changed: *Delete* does nothing there, and
+/// the lines of its pins take no contact and give no pin to place.
 #[test]
 fn a_kept_plug_is_not_defined_or_deleted() {
     use crate::app::plugs_ui::plugs_pane;
     let mut prj = engineered();
     openecraft_core::plugs::define(&mut prj, "-XP1", Default::default()).unwrap();
+    openecraft_core::plugs::add_pins(&mut prj, "-XP1", &["3".into()], None).unwrap();
+    let part = "T.CONTACT".to_string();
+    prj.parts.push(openecraft_core::parts::Part { number: part.clone(), ..Default::default() });
+    openecraft_core::plugs::set_contacts(&mut prj, &Default::default(), "-XP1", &["3".into()], std::slice::from_ref(&part), None).unwrap();
     let mut branch = prj.clone();
     branch.subprojects.limit = Some(held::take(&prj, "sub", "Cabinet A").unwrap());
     for (prj, left) in [(prj, 0), (branch, 1)] {
         let (mut app, ctx) = app(prj);
         app.session.analysis_now(&app.plugins);
         let sections = app.sections();
-        let out = crate::app::test_steps::click(&ctx, "Delete", |ui| plugs_pane(&mut app.session, &app.plugins, &mut app.plugs_ui, &sections, ui));
+        let mut draw = |events: Vec<egui::Event>, on: &str| {
+            let mut pane = |ui: &mut egui::Ui| plugs_pane(&mut app.session, &app.plugins, &mut app.shell.pane_views, &mut app.plugs_ui, &sections, ui);
+            let out = crate::app::test_steps::click(&ctx, on, &mut pane);
+            let (input, mut typed) = (egui::RawInput { events, ..Default::default() }, None);
+            ctx.run_ui(input, |ui| typed = Some(pane(ui))).drop_without_applying_deltas();
+            (out, typed.unwrap())
+        };
+        assert_eq!(draw(Vec::new(), if left == 0 { "Not placed: female" } else { "🔒 Not placed: female" }).0.place.is_some(), left == 0);
+        let enter = egui::Event::Key { key: egui::Key::Enter, physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::NONE };
+        // A number nobody knows is refused, so that the part stays either way.
+        assert_eq!(draw(vec![egui::Event::Text("x".into()), enter], &part).1.error.is_some(), left == 0);
+        assert_eq!(openecraft_core::plugs::contacts(&app.session.prj, "-XP1", "3"), [part.as_str()]);
+        let out = crate::app::test_steps::click(&ctx, "Delete", |ui| plugs_pane(&mut app.session, &app.plugins, &mut app.shell.pane_views, &mut app.plugs_ui, &sections, ui));
         assert_eq!((out.error, openecraft_core::plugs::plug_tags(&app.session.prj).len()), (None, left));
     }
 }

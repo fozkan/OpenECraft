@@ -15,6 +15,7 @@ A page type key is lower case letters, digits and _: {}	Ключ типу сто
 A page type that connects automatically must be analysed	Тип сторінки з автоматичним з'єднанням має аналізуватися
 A pipe run keeps its corners: remove it and add it anew	Траса трубопроводу зберігає свої кути: видаліть її та додайте знову
 A report definition named {} exists already	Визначення звіту з назвою {} уже існує
+A routing rule needs a cable duct, routing path or door crossing to run through or to avoid	Правилу прокладання потрібен кабельний канал, траса прокладання або дверний перехід, через який іти або який обминати
 A segment cannot be moved below itself	Сегмент не можна перемістити під самого себе
 A segment needs two different nodes	Ділянці потрібні два різні вузли
 A standard cannot hold {} yet: only {}	Стандарт поки не може містити {}: лише {}
@@ -34,7 +35,7 @@ Adds a bent and drilled copper bar (or replaces the one of the same name in the 
 Adds a board designed in KiCad as a device: a device box on a new schematic page with a connection point for every pin of its connectors (J1.1), named with the nets of the board, and a part for it	Додає плату, розроблену в KiCad, як пристрій: блок пристрою на новій сторінці схеми з точкою підключення для кожного контакту її роз’ємів (J1.1), названою за мережами плати, і виріб для неї
 Adds a cable gland of its size for every cable that leaves an enclosure and finds no free gland: in the roof for a device in the room, in the bottom for the field or a cabinet hanging on the wall	Додає кабельний ввід потрібного розміру для кожного кабелю, що виходить із шафи й не знаходить вільного вводу: у даху для пристрою в приміщенні, у днищі для поля або шафи, що висить на стіні
 Adds a cable passage to the right neighbour: round cutouts facing each other in both side walls; wires between the enclosures run through it	Додає кабельний прохід до сусіда праворуч: круглі вирізи один навпроти одного в обох бічних стінках; проводи між корпусами проходять крізь нього
-Adds a configurator rule: insert a page macro when the condition holds	Додає правило конфігуратора: вставити макрос сторінки, коли умова виконується
+Adds a configurator rule: insert a macro when the condition holds	Додає правило конфігуратора: вставити макрос, коли умова виконується
 Adds a mounting plane to a cabinet: a plate on stand-offs, a partition, a barrier or a swing frame that carries devices, rails and cable ducts on both sides (faces plane1a, plane1b, ...); partitions and barriers divide it into compartments	Додає до шафи монтажну площину: панель на стійках, перегородку, огородження або поворотну раму, що несе з обох боків пристрої, рейки та кабельні канали (поверхні plane1a, plane1b, ...); перегородки та огородження ділять її на відсіки
 Adds a node of the field route network (junction, penetration, where an enclosure or device is reached)	Додає вузол мережі трас (відгалуження, прохід, точка підходу до шафи чи пристрою)
 Adds a page	Додає сторінку
@@ -531,6 +532,8 @@ Identifier, e.g. A1 or CAB1	Позначення, напр. A1 або CAB1
 Ids of interruption points	ID точок розриву
 Ids of page items	Ідентифікатори елементів сторінок
 Ids of symbols and connection symbols (default: all symbols of the page)	Id символів і символів з'єднань (типово: усі символи сторінки)
+Ids of the cable ducts and routing paths to run through, in order, and of the door crossings to take, comma separated	ID кабельних каналів і трас прокладання, які проходять по порядку, та дверних переходів, які використовують, через кому
+Ids of the cable ducts, routing paths and door crossings to avoid, comma separated	ID кабельних каналів, трас прокладання та дверних переходів, яких слід уникати, через кому
 Ids of the kept content (default: all of it)	Id збереженого вмісту (типово: увесь)
 Illuminance on the working plane the field is to reach, in lx; without: what the room asks for	Освітленість на робочій площині, яку має досягати поле, в lx; без: що вимагає приміщення
 Illuminance outside that half of the daylight hours of a year reach, in lx; 0: not known	Зовнішня освітленість, яку досягає половина світлових годин року, в lx; 0: невідомо
@@ -541,7 +544,7 @@ Inner height in mm (0 = no limit)	Внутрішня висота в мм (0 = �
 Inner radius as a multiple of the thickness	Внутрішній радіус як кратне товщини
 Inner width in mm (0 = no limit)	Внутрішня ширина в мм (0 = без обмежень)
 Inserts a 3D macro as an assembly: anchored items at their place, the others relative to x / y on the face	Вставляє 3D-макрос як збірку: прив’язані елементи – на їхнє місце, інші – відносно x / y на грані
-Inserts a native macro with its symbol definitions: a window macro on a page as a macro box, a page macro as a new page after it	Вставляє нативний макрос із його визначеннями символів: макрос вікна — на сторінку як рамку макросу, макрос сторінки — як нову сторінку після неї
+Inserts a native macro with its symbol definitions: on a page as a macro box, or as a new page after it if it holds a whole page	Вставляє нативний макрос із його визначеннями символів: на сторінку як рамку макросу або, якщо він містить усю сторінку, як нову сторінку після неї
 Installation plan: the aspects of the device tags shown, comma separated (assignment, function, installation, location, other, product or ==, =, ++, +, #, -); all: the full tag	План електроустановки: показувані аспекти позначень пристроїв через кому (assignment, function, installation, location, other, product або ==, =, ++, +, #, -); all: повне позначення
 Installation site (++) the region gives; empty = inherited	Місце встановлення (++), яке задає область; порожньо = успадковується
 Installation site aspect (++) of the page; the devices on the page move along	Аспект місця встановлення (++) сторінки; пристрої сторінки переміщуються разом із нею
@@ -671,6 +674,7 @@ Lists the labeling schemes for marking programs (built-in and of the project) an
 Lists the letter-code classes with the letters of their symbols and their code in the project's scheme	Виводить класи літерних кодів з літерами їхніх символів і їхнім кодом у системі проєкту
 Lists the library items of the project with kind, key, ID and content hash; the hash changes with every change of the item, a rename included where the item holds its name	Виводить елементи бібліотеки проєкту з видом, ключем, ID та хешем вмісту; хеш змінюється з кожною зміною елемента, зокрема з перейменуванням, якщо елемент містить свою назву
 Lists the lines of the project texts without a translation, for each target language, with the places they are used	Виводить рядки текстів проєкту без перекладу для кожної цільової мови з місцями, де вони трапляються
+Lists the macros placed on the pages (macro boxes) with macro, variant, placeholder values and number of items	Перелічує макроси, розміщені на сторінках (рамки макросів), з макросом, варіантом, значеннями заповнювачів і кількістю елементів
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	Перелічує монтажні площини шаф з їхніми поверхнями, листами та стійками
 Lists the mounting points of an enclosure (faces, rails, mounting plates), the handles of the rail clips of its devices and the pairs items are mounted by, with places on the face; with id every handle and mounting point of that item	Показує точки монтажу шафи (поверхні, рейки, монтажні плати), точки захоплення рейкових кріплень її пристроїв і пари, якими змонтовано елементи, з їхнім місцем на поверхні; з id усі точки захоплення й монтажу цього елемента
 Lists the numbering schemes of the library items: kind, segments, the levels of the tree and the standard of the open project the scheme comes from (general: the project's own, null: shipped)	Перелічує схеми нумерації елементів бібліотеки: вид, сегменти, рівні дерева й стандарт відкритого проєкту, з якого походить схема (general: власна схема проєкту, null: постачена)
@@ -705,7 +709,6 @@ Lists the title blocks (built-in and the project's own) with their elements, the
 Lists the translation dictionary of the project texts (source line and translations)	Перелічує словник перекладів текстів проєкту (рядок оригіналу та переклади)
 Lists the uses a room can have for the lighting calculation, with the illuminance (lx), the uniformity and the limit of the glare rating (UGR) each asks for	Перелічує призначення, які може мати приміщення для розрахунку освітлення, з освітленістю (lx), рівномірністю та межею оцінки засліплення (UGR), які вимагає кожне
 Lists the views (navigators and lists of objects, built-in, of plugins and of the project): name for run_view, title and inputs	Виводить подання (навігатори та списки об'єктів, вбудовані, з плагінів і з проєкту): назва для run_view, заголовок і поля введення
-Lists the window macros placed on the pages (macro boxes) with macro, variant, placeholder values and number of items	Перелічує віконні макроси, розміщені на сторінках (рамки макросів), з макросом, варіантом, значеннями заповнювачів і кількістю елементів
 Lists what the circuit moves in the simulation: the motions of the project and those made for the cylinders of the fluid plan, with the devices that move them and their position switches	Перелічує те, що схема переміщує в симуляції: рухи проєкту та створені для циліндрів гідропневматичної схеми, з пристроями, які їх рухають, та їхніми кінцевими вимикачами
 Lists what the lighting calculation knows of the rooms: use, required illuminance (lx), uniformity, working plane, reflectances, and the luminaires with their place in the floor plan of the room (x, z in mm), height above the floor, luminous flux (lm), power (W) and where their light distribution comes from (file, flux: only the luminous flux is known, none)	Перелічує, що розрахунок освітлення знає про приміщення: призначення, потрібну освітленість (lx), рівномірність, робочу площину, коефіцієнти відбиття та світильники з їхнім місцем на плані приміщення (x, z у mm), висотою над підлогою, світловим потоком (lm), потужністю (W) і походженням їхнього світлорозподілу (file, flux: відомий лише світловий потік, none)
 Lists where a device appears: its symbols on pages and its items in the panel layout, each with its representation type (multi_line, single_line, overview, panel_2d, layout_3d …)	Показує, де трапляється пристрій: його символи на сторінках і його елементи в компонуванні шафи, кожен із типом подання (multi_line, single_line, overview, panel_2d, layout_3d …)
@@ -740,6 +743,7 @@ Machine of that face (empty: the sheet machine)	Верстат для цієї �
 Machine of the copper bars	Верстат для мідних шин
 Machine of the sheet metal faces	Верстат для граней з листового металу
 Machine {} is in use	Верстат {} використовується
+Macro that generates its schematic	Макрос, що генерує його схему
 Maintenance factor: the share of the light that is left with aged lamps and dirty surfaces, above 0 up to 1 (default 0.8)	Коефіцієнт обслуговування: частка світла, що залишається зі старішими лампами та забрудненими поверхнями, понад 0 до 1 (типово 0,8)
 Makes a function the main function of its device: its other symbols of a main function become auxiliary	Робить функцію головною функцією її пристрою: інші його символи головної функції стають допоміжними
 Makes pages or page items content of a project option	Робить сторінки або елементи сторінок вмістом опції проєкту
@@ -852,6 +856,7 @@ No air-termination rod {} on building {}	Немає блискавкоприйм
 No built-in check is named {}: it applies to a check of a plugin of that name (list_checks)	Вбудованої перевірки з назвою {} немає: налаштування стосується перевірки плагіна з цією назвою (list_checks)
 No built-in page type {}	Немає вбудованого типу сторінки {}
 No bus system {}	Немає шинної системи {}
+No cable duct, routing path or door crossing {}	Немає кабельного каналу, траси прокладання або дверного переходу {}
 No checkpoint {}	Немає контрольної точки {}
 No comparison scheme {}	Немає схеми порівняння {}
 No connection class {}	Немає класу з’єднання {}
@@ -998,8 +1003,6 @@ PNG or JPEG file of the project logo (cover page, title blocks); empty removes i
 PV arrays on roofs are mounted parallel, tilted or east_west	Фотоелектричні поля на дахах монтуються parallel, tilted або east_west
 Page (in the editor: default the page shown)	Сторінка (у редакторі: типово показана сторінка)
 Page (svg: required, dxf, dwg: default all pages)	Сторінка (svg: обов’язково, dxf, dwg: за замовчуванням всі сторінки)
-Page macro name	Назва макросу сторінки
-Page macro that generates its schematic	Макрос сторінки, що генерує його схему
 Page name (default: all pages)	Назва сторінки (типово: усі сторінки)
 Page name (default: next number)	Назва сторінки (за замовчуванням: наступний номер)
 Page of the target: full (default) or local (number within the section if both pages are in the same section)	Сторінка цілі: full (за замовчуванням) або local (номер у розділі, якщо обидві сторінки в одному розділі)
@@ -1007,7 +1010,6 @@ Page template (list_page_templates) instead of kind	Шаблон сторінк�
 Page to move it to (default: its page)	Сторінка, на яку перемістити (за замовчуванням: його сторінка)
 Page {} cannot take the page type {}: it is not based on the type of its kind ({})	Сторінка {} не може прийняти тип сторінки {}: він не ґрунтується на типі її виду ({})
 Page {} holds functions, which a graphic page type does not take: {}	Сторінка {} містить функції, яких графічний тип сторінки не приймає: {}
-Page {} is generated and cannot be edited	Сторінка {} генерується, її не можна редагувати
 Pages with a suffix (3.a) stay sub-pages of the page before (default true)	Сторінки із суфіксом (3.a) залишаються підсторінками попередньої сторінки (за замовчуванням true)
 Panel layout checks	Перевірки компонування шафи
 Panel manufacturing	Виготовлення шаф
@@ -1213,7 +1215,7 @@ Required uniformity (smallest over average illuminance), 0 to 1; 0: that of the 
 Reserves space over the mounting plate: kept free of routes, or for one class only	Резервує простір над монтажною панеллю: вільний від трас або лише для одного класу
 Resolves a clash of client numbers before a merge: when the other side of the merge took the client number of this working copy too, this copy takes a new number and renumbers its objects and custom properties the merge base does not have, with every reference to them; the number given up is recorded on this computer, so that the programs still working as it stop saving (not for split projects); the result lists the ids that changed (resolve_client_clash of the command line reads both sides from git)	Розв'язує конфлікт номерів клієнтів перед злиттям: якщо інша сторона теж узяла номер клієнта цієї робочої копії, ця копія бере новий номер і перенумеровує свої об'єкти та власні властивості, яких немає в базі злиття, з усіма посиланнями на них; відданий номер позначається на цьому комп'ютері, щоб програми, які ще працюють з ним, перестали зберігати (не для розділених проєктів); результат перелічує змінені ID (resolve_client_clash командного рядка читає обидві сторони з git)
 Rest (mm)	Залишок (мм)
-Returns a native macro made of items of a page (window macro) or of the whole page (page macro), with the symbol definitions, devices, cables and parts it uses	Повертає нативний макрос з елементів сторінки (макрос вікна) або всієї сторінки (макрос сторінки) з визначеннями символів, пристроями, кабелями й виробами, які він використовує
+Returns a native macro made of items of a page or of the whole page, with the symbol definitions, devices, cables and parts it uses	Повертає нативний макрос з елементів сторінки або всієї сторінки з визначеннями символів, пристроями, кабелями й виробами, які він використовує
 Returns the program the PLC runs in the simulation (Structured Text), its cycle time, the inputs and outputs it can name and what is wrong with it	Повертає програму, яку ПЛК виконує в симуляції (структурований текст), час її циклу, входи та виходи, які вона може називати, і помилки в ній
 Reuse failed searches during one routing calculation	Повторно використовувати невдалі пошуки в межах одного розрахунку трас
 Review the project	Перевірити проєкт
@@ -1459,7 +1461,7 @@ The counters this computer kept for the project, by client number	Лічильн
 The counting step must be at least 1	Крок лічби має бути щонайменше 1
 The cross references (default: shown)	Перехресні посилання (типово: показані)
 The cycle time has to be between 1 and 10000 ms	Час циклу має бути від 1 до 10000 ms
-The definition as JSON with its name (snake_case) and title: root (device, page, cable, wire_unit, issue, comment, plc_point, strip_terminal, plug_contact, unplaced), filter, levels (by: structure, type, page_tree, section, panel_layout or {\"format\": \"…\"}), leaf (the title of an object as a format), sorts (format, descending), columns (header, format, width) and inputs (name, label, of: the formats searched)	Визначення у форматі JSON з назвою (snake_case) і заголовком: root (device, page, cable, wire_unit, issue, comment, plc_point, strip_terminal, plug_contact, unplaced), filter, levels (by: structure, type, page_tree, section, panel_layout або {\"format\": \"…\"}), leaf (заголовок об'єкта як формат), sorts (format, descending), columns (header, format, width) та inputs (name, label, of: формати, у яких ведеться пошук)
+The definition as JSON with its name (snake_case) and title: root (device, page, cable, wire_unit, issue, comment, plc_point, strip_terminal, plug_contact, plug_side, unplaced), filter, levels (by: structure, type, page_tree, section, panel_layout or {\"format\": \"…\"}), leaf (the title of an object as a format), sorts (format, descending), columns (header, format, width) and inputs (name, label, of: the formats searched)	Визначення у форматі JSON з назвою (snake_case) і заголовком: root (device, page, cable, wire_unit, issue, comment, plc_point, strip_terminal, plug_contact, plug_side, unplaced), filter, levels (by: structure, type, page_tree, section, panel_layout або {\"format\": \"…\"}), leaf (заголовок об'єкта як формат), sorts (format, descending), columns (header, format, width) та inputs (name, label, of: формати, у яких ведеться пошук)
 The definition as JSON with its name (snake_case) and title: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety, rule_check, inspection_circuit, inspection_source, inspection_item, load, power_supply_load or assembly), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total, code (a step of list_report_steps)	Визначення у форматі JSON з назвою (snake_case) і заголовком: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety, rule_check, inspection_circuit, inspection_source, inspection_item, load, power_supply_load або assembly), filter, each, sorts (format, descending) і columns (header, format, width, optional, aggregate, tags, device_links), groups, total, code (крок із list_report_steps)
 The definition as JSON: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety, rule_check, inspection_circuit, inspection_source, inspection_item, load, power_supply_load or assembly), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total	Визначення у форматі JSON: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety, rule_check, inspection_circuit, inspection_source, inspection_item, load, power_supply_load або assembly), filter, each, sorts (format, descending) і columns (header, format, width, optional, aggregate, tags, device_links), groups, total
 The devices do not fit onto rail {}	Пристрої не вміщуються на рейці {}

@@ -1,0 +1,1 @@
+- **Make harnesses by command:** `create_harness`, `edit_harness` and `delete_harness` make, change and delete a harness, and `assign_harness` puts connections into it, each named by its two ends, or takes them out. Scripts and AI agents can now make a harness from nothing; the harness window and the properties run the same commands.

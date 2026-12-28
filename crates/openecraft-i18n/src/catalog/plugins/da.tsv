@@ -15,6 +15,7 @@ A page type key is lower case letters, digits and _: {}	En sidetypenøgle bestå
 A page type that connects automatically must be analysed	En sidetype, der forbinder automatisk, skal analyseres
 A pipe run keeps its corners: remove it and add it anew	Et rørtracé beholder sine hjørner: fjern det, og tilføj det igen
 A report definition named {} exists already	Der findes allerede en rapportdefinition med navnet {}
+A routing rule needs a cable duct, routing path or door crossing to run through or to avoid	En føringsregel kræver en kabelkanal, føringsvej eller dørovergang, der skal bruges eller undgås
 A segment cannot be moved below itself	Et segment kan ikke flyttes ind under sig selv
 A segment needs two different nodes	Et afsnit skal have to forskellige knuder
 A standard cannot hold {} yet: only {}	En standard kan endnu ikke indeholde {}: kun {}
@@ -34,7 +35,7 @@ Adds a bent and drilled copper bar (or replaces the one of the same name in the 
 Adds a board designed in KiCad as a device: a device box on a new schematic page with a connection point for every pin of its connectors (J1.1), named with the nets of the board, and a part for it	Tilføjer et printkort designet i KiCad som enhed: en enhedsboks på en ny diagramside med et tilslutningspunkt for hvert ben på dets stik (J1.1), navngivet efter printkortets net, og en artikel til det
 Adds a cable gland of its size for every cable that leaves an enclosure and finds no free gland: in the roof for a device in the room, in the bottom for the field or a cabinet hanging on the wall	Tilføjer en kabelforskruning i passende størrelse for hvert kabel, der forlader et skab og ikke finder nogen ledig forskruning: i taget for en enhed i rummet, i bunden for feltet eller et skab, der hænger på væggen
 Adds a cable passage to the right neighbour: round cutouts facing each other in both side walls; wires between the enclosures run through it	Tilføjer en kabelgennemføring til højre nabo: runde udskæringer over for hinanden i begge sidevægge; ledninger mellem kapslingerne føres igennem den
-Adds a configurator rule: insert a page macro when the condition holds	Tilføjer en konfiguratorregel: Indsæt en sidemakro, når betingelsen er opfyldt
+Adds a configurator rule: insert a macro when the condition holds	Tilføjer en konfiguratorregel: Indsæt en makro, når betingelsen er opfyldt
 Adds a mounting plane to a cabinet: a plate on stand-offs, a partition, a barrier or a swing frame that carries devices, rails and cable ducts on both sides (faces plane1a, plane1b, ...); partitions and barriers divide it into compartments	Føjer et monteringsplan til et skab: en plade på afstandsbolte, en skillevæg, en afdækning eller en svingramme, der bærer apparater, skinner og kabelkanaler på begge sider (flader plane1a, plane1b, ...); skillevægge og afdækninger deler det i rum
 Adds a node of the field route network (junction, penetration, where an enclosure or device is reached)	Tilføjer en knude i føringsnettet (forgrening, gennemføring, hvor en kapsling eller en enhed nås)
 Adds a page	Tilføjer en side
@@ -532,6 +533,8 @@ Identifier, e.g. A1 or CAB1	Betegnelse, f.eks. A1 eller CAB1
 Ids of interruption points	Id'er for afbrydelsespunkter
 Ids of page items	Id'er for sideelementer
 Ids of symbols and connection symbols (default: all symbols of the page)	Id'er for symboler og forbindelsessymboler (standard: alle symboler på siden)
+Ids of the cable ducts and routing paths to run through, in order, and of the door crossings to take, comma separated	ID'er på kabelkanaler og føringsveje, der skal gennemløbes i rækkefølge, og på dørovergange, der skal bruges, kommasepareret
+Ids of the cable ducts, routing paths and door crossings to avoid, comma separated	ID'er på kabelkanaler, føringsveje og dørovergange, der skal undgås, kommasepareret
 Ids of the kept content (default: all of it)	Id'er for det bevarede indhold (standard: det hele)
 Illuminance on the working plane the field is to reach, in lx; without: what the room asks for	Belysningsstyrke på arbejdsplanet, som feltet skal nå, i lx; uden: det, rummet kræver
 Illuminance outside that half of the daylight hours of a year reach, in lx; 0: not known	Belysningsstyrke udenfor, som halvdelen af et års dagslystimer når, i lx; 0: ikke kendt
@@ -542,7 +545,7 @@ Inner height in mm (0 = no limit)	Indvendig højde i mm (0 = ingen grænse)
 Inner radius as a multiple of the thickness	Indvendig radius som et multiplum af tykkelsen
 Inner width in mm (0 = no limit)	Indvendig bredde i mm (0 = ingen grænse)
 Inserts a 3D macro as an assembly: anchored items at their place, the others relative to x / y on the face	Indsætter en 3D-makro som en samling: forankrede elementer på deres plads, de andre i forhold til x / y på fladen
-Inserts a native macro with its symbol definitions: a window macro on a page as a macro box, a page macro as a new page after it	Indsætter en nativ makro med dens symboldefinitioner: en vinduesmakro på en side som makroboks, en sidemakro som en ny side efter den
+Inserts a native macro with its symbol definitions: on a page as a macro box, or as a new page after it if it holds a whole page	Indsætter en nativ makro med dens symboldefinitioner: på en side som makroboks eller som en ny side efter den, hvis den indeholder en hel side
 Installation plan: the aspects of the device tags shown, comma separated (assignment, function, installation, location, other, product or ==, =, ++, +, #, -); all: the full tag	Installationsplan: de viste aspekter af enhedsmærkningerne, kommasepareret (assignment, function, installation, location, other, product eller ==, =, ++, +, #, -); all: hele mærkningen
 Installation site (++) the region gives; empty = inherited	Installationssted (++), som området giver; tom = arvet
 Installation site aspect (++) of the page; the devices on the page move along	Aspektet opstillingssted (++) for siden; enhederne på siden flytter med
@@ -672,6 +675,7 @@ Lists the labeling schemes for marking programs (built-in and of the project) an
 Lists the letter-code classes with the letters of their symbols and their code in the project's scheme	Viser bogstavkodeklasserne med deres symbolers bogstaver og deres kode i projektets skema
 Lists the library items of the project with kind, key, ID and content hash; the hash changes with every change of the item, a rename included where the item holds its name	Viser projektets bibliotekselementer med type, nøgle, ID og indholdshash; hashen ændres ved hver ændring af elementet, også ved omdøbning, hvor elementet indeholder sit navn
 Lists the lines of the project texts without a translation, for each target language, with the places they are used	Viser linjerne i projektteksterne uden oversættelse for hvert målsprog med de steder, hvor de bruges
+Lists the macros placed on the pages (macro boxes) with macro, variant, placeholder values and number of items	Viser de makroer, der er placeret på siderne (makrobokse), med makro, variant, pladsholderværdier og antal elementer
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	Viser skabenes monteringsplaner med deres flader, plader og afstandsbolte
 Lists the mounting points of an enclosure (faces, rails, mounting plates), the handles of the rail clips of its devices and the pairs items are mounted by, with places on the face; with id every handle and mounting point of that item	Viser monteringspunkterne i et skab (flader, skinner, montageplader), grebspunkterne på apparaternes skinneclips og de par, elementerne er monteret med, med deres plads på fladen; med id alle elementets grebs- og monteringspunkter
 Lists the numbering schemes of the library items: kind, segments, the levels of the tree and the standard of the open project the scheme comes from (general: the project's own, null: shipped)	Viser nummereringsskemaerne for bibliotekselementerne: type, segmenter, træets niveauer og den standard i det åbne projekt, som skemaet kommer fra (general: projektets eget, null: medleveret)
@@ -706,7 +710,6 @@ Lists the title blocks (built-in and the project's own) with their elements, the
 Lists the translation dictionary of the project texts (source line and translations)	Viser oversættelsesordbogen for projektteksterne (kildelinje og oversættelser)
 Lists the uses a room can have for the lighting calculation, with the illuminance (lx), the uniformity and the limit of the glare rating (UGR) each asks for	Viser de anvendelser, et rum kan have i belysningsberegningen, med den belysningsstyrke (lx), jævnhed og grænse for blændingsvurderingen (UGR), som hver kræver
 Lists the views (navigators and lists of objects, built-in, of plugins and of the project): name for run_view, title and inputs	Viser visningerne (navigatorer og lister over objekter, indbyggede, fra plugins og i projektet): navn til run_view, titel og input
-Lists the window macros placed on the pages (macro boxes) with macro, variant, placeholder values and number of items	Viser de vinduesmakroer, der er placeret på siderne (makrobokse), med makro, variant, pladsholderværdier og antal elementer
 Lists what the circuit moves in the simulation: the motions of the project and those made for the cylinders of the fluid plan, with the devices that move them and their position switches	Viser, hvad kredsløbet bevæger i simuleringen: projektets bevægelser og dem, der er dannet for fluidskemaets cylindre, med de enheder, der bevæger dem, og deres positionsafbrydere
 Lists what the lighting calculation knows of the rooms: use, required illuminance (lx), uniformity, working plane, reflectances, and the luminaires with their place in the floor plan of the room (x, z in mm), height above the floor, luminous flux (lm), power (W) and where their light distribution comes from (file, flux: only the luminous flux is known, none)	Viser, hvad belysningsberegningen ved om rummene: anvendelse, krævet belysningsstyrke (lx), jævnhed, arbejdsplan, reflektanser og armaturerne med deres placering i rummets plantegning (x, z i mm), højde over gulvet, lysstrøm (lm), effekt (W) og hvor deres lysfordeling kommer fra (file, flux: kun lysstrømmen er kendt, none)
 Lists where a device appears: its symbols on pages and its items in the panel layout, each with its representation type (multi_line, single_line, overview, panel_2d, layout_3d …)	Viser, hvor en enhed forekommer: dens symboler på sider og dens elementer i tavlelayoutet, hver med sin repræsentationstype (multi_line, single_line, overview, panel_2d, layout_3d …)
@@ -741,6 +744,7 @@ Machine of that face (empty: the sheet machine)	Maskine til denne flade (tom: pl
 Machine of the copper bars	Maskine til kobberskinnerne
 Machine of the sheet metal faces	Maskine til pladefladerne
 Machine {} is in use	Maskine {} er i brug
+Macro that generates its schematic	Makro, der genererer dens diagram
 Maintenance factor: the share of the light that is left with aged lamps and dirty surfaces, above 0 up to 1 (default 0.8)	Vedligeholdelsesfaktor: den andel af lyset, der er tilbage med ældede lamper og snavsede flader, over 0 op til 1 (standard 0.8)
 Makes a function the main function of its device: its other symbols of a main function become auxiliary	Gør en funktion til hovedfunktion for sin enhed: enhedens andre symboler for en hovedfunktion bliver hjælpefunktioner
 Makes pages or page items content of a project option	Gør sider eller sideelementer til indhold i en projektoption
@@ -853,6 +857,7 @@ No air-termination rod {} on building {}	Ingen fangstang {} på bygning {}
 No built-in check is named {}: it applies to a check of a plugin of that name (list_checks)	Ingen indbygget kontrol hedder {}: indstillingen gælder en kontrol i et plugin med det navn (list_checks)
 No built-in page type {}	Ingen indbygget sidetype {}
 No bus system {}	Intet bussystem {}
+No cable duct, routing path or door crossing {}	Ingen kabelkanal, føringsvej eller dørovergang {}
 No checkpoint {}	Intet kontrolpunkt {}
 No comparison scheme {}	Intet sammenligningsskema {}
 No connection class {}	Ingen forbindelsesklasse {}
@@ -999,8 +1004,6 @@ PNG or JPEG file of the project logo (cover page, title blocks); empty removes i
 PV arrays on roofs are mounted parallel, tilted or east_west	Solcellefelter på tage monteres parallel, tilted eller east_west
 Page (in the editor: default the page shown)	Side (i editoren: som standard den viste side)
 Page (svg: required, dxf, dwg: default all pages)	Side (svg: påkrævet, dxf, dwg: standard alle sider)
-Page macro name	Navn på sidemakro
-Page macro that generates its schematic	Sidemakro, der genererer dens diagram
 Page name (default: all pages)	Sidenavn (standard: alle sider)
 Page name (default: next number)	Sidenavn (standard: næste nummer)
 Page of the target: full (default) or local (number within the section if both pages are in the same section)	Målets side: full (standard) eller local (nummer i afsnittet, hvis begge sider er i samme afsnit)
@@ -1008,7 +1011,6 @@ Page template (list_page_templates) instead of kind	Sideskabelon (list_page_temp
 Page to move it to (default: its page)	Side, det skal flyttes til (standard: dets side)
 Page {} cannot take the page type {}: it is not based on the type of its kind ({})	Side {} kan ikke tage sidetypen {}: den bygger ikke på typen for sidens art ({})
 Page {} holds functions, which a graphic page type does not take: {}	Side {} indeholder funktioner, som en grafisk sidetype ikke tager: {}
-Page {} is generated and cannot be edited	Side {} genereres og kan ikke redigeres
 Pages with a suffix (3.a) stay sub-pages of the page before (default true)	Sider med suffiks (3.a) forbliver undersider af den forrige side (standard true)
 Panel layout checks	Kontroller af tavlelayout
 Panel manufacturing	Tavleproduktion
@@ -1214,7 +1216,7 @@ Required uniformity (smallest over average illuminance), 0 to 1; 0: that of the 
 Reserves space over the mounting plate: kept free of routes, or for one class only	Reserverer plads over monteringspladen: holdt fri for føringer eller kun til én klasse
 Resolves a clash of client numbers before a merge: when the other side of the merge took the client number of this working copy too, this copy takes a new number and renumbers its objects and custom properties the merge base does not have, with every reference to them; the number given up is recorded on this computer, so that the programs still working as it stop saving (not for split projects); the result lists the ids that changed (resolve_client_clash of the command line reads both sides from git)	Løser en kollision af klientnumre før en fletning: hvis den anden side også tog denne arbejdskopis klientnummer, tager kopien et nyt nummer og omnummererer sine objekter og egne egenskaber, som fletningsbasen ikke har, med alle referencer til dem; det opgivne nummer noteres på denne computer, så programmer, der stadig arbejder med det, holder op med at gemme (ikke for opdelte projekter); resultatet viser de ID'er, der blev ændret (resolve_client_clash på kommandolinjen læser begge sider fra git)
 Rest (mm)	Rest (mm)
-Returns a native macro made of items of a page (window macro) or of the whole page (page macro), with the symbol definitions, devices, cables and parts it uses	Returnerer en nativ makro af elementer på en side (vinduesmakro) eller af hele siden (sidemakro) med de symboldefinitioner, enheder, kabler og artikler, den bruger
+Returns a native macro made of items of a page or of the whole page, with the symbol definitions, devices, cables and parts it uses	Returnerer en nativ makro af elementer på en side eller af hele siden med de symboldefinitioner, enheder, kabler og artikler, den bruger
 Returns the program the PLC runs in the simulation (Structured Text), its cycle time, the inputs and outputs it can name and what is wrong with it	Returnerer programmet, som PLC'en kører i simuleringen (struktureret tekst), dets cyklustid, de indgange og udgange, det kan navngive, og hvad der er galt med det
 Reuse failed searches during one routing calculation	Genbrug mislykkede søgninger under én ruteberegning
 Review the project	Gennemgå projektet
@@ -1460,7 +1462,7 @@ The counters this computer kept for the project, by client number	Tællerne, som
 The counting step must be at least 1	Tællesteget skal være mindst 1
 The cross references (default: shown)	Krydsreferencerne (standard: vist)
 The cycle time has to be between 1 and 10000 ms	Cyklustiden skal være mellem 1 og 10000 ms
-The definition as JSON with its name (snake_case) and title: root (device, page, cable, wire_unit, issue, comment, plc_point, strip_terminal, plug_contact, unplaced), filter, levels (by: structure, type, page_tree, section, panel_layout or {\"format\": \"…\"}), leaf (the title of an object as a format), sorts (format, descending), columns (header, format, width) and inputs (name, label, of: the formats searched)	Definitionen som JSON med navn (snake_case) og titel: root (device, page, cable, wire_unit, issue, comment, plc_point, strip_terminal, plug_contact, unplaced), filter, levels (by: structure, type, page_tree, section, panel_layout eller {\"format\": \"…\"}), leaf (et objekts titel som format), sorts (format, descending), columns (header, format, width) og inputs (name, label, of: de formater, der søges i)
+The definition as JSON with its name (snake_case) and title: root (device, page, cable, wire_unit, issue, comment, plc_point, strip_terminal, plug_contact, plug_side, unplaced), filter, levels (by: structure, type, page_tree, section, panel_layout or {\"format\": \"…\"}), leaf (the title of an object as a format), sorts (format, descending), columns (header, format, width) and inputs (name, label, of: the formats searched)	Definitionen som JSON med navn (snake_case) og titel: root (device, page, cable, wire_unit, issue, comment, plc_point, strip_terminal, plug_contact, plug_side, unplaced), filter, levels (by: structure, type, page_tree, section, panel_layout eller {\"format\": \"…\"}), leaf (et objekts titel som format), sorts (format, descending), columns (header, format, width) og inputs (name, label, of: de formater, der søges i)
 The definition as JSON with its name (snake_case) and title: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety, rule_check, inspection_circuit, inspection_source, inspection_item, load, power_supply_load or assembly), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total, code (a step of list_report_steps)	Definitionen som JSON med dens navn (snake_case) og titel: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety, rule_check, inspection_circuit, inspection_source, inspection_item, load, power_supply_load eller assembly), filter, each, sorts (format, descending) og columns (header, format, width, optional, aggregate, tags, device_links), groups, total, code (et trin fra list_report_steps)
 The definition as JSON: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety, rule_check, inspection_circuit, inspection_source, inspection_item, load, power_supply_load or assembly), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total	Definitionen som JSON: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety, rule_check, inspection_circuit, inspection_source, inspection_item, load, power_supply_load eller assembly), filter, each, sorts (format, descending) og columns (header, format, width, optional, aggregate, tags, device_links), groups, total
 The devices do not fit onto rail {}	Enhederne passer ikke på skinnen {}

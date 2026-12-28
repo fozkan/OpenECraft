@@ -141,7 +141,6 @@ Connector	Konektor
 Contact image	Zrcadlo kontaktů
 Contact voltage UB (V)	Dotykové napětí UB (V)
 Contactor	Stykač
-Contacts	Kontakty
 Contacts bounce when they close	Kontakty při sepnutí zakmitávají
 Content	Obsah
 Control	Řízení
@@ -155,6 +154,7 @@ Cores	Žíly
 Corner	Roh
 Cost of running closer than the segregation distance	Cena za vedení blíže, než je vzdálenost oddělení
 Count	Počet
+Counterpart	Protikus
 Cover sheet	Titulní list
 Created by	Vytvořil
 Cross reference text	Text křížového odkazu
@@ -186,7 +186,7 @@ Deny	Odepřít
 Depth	Hloubka
 Descending	Sestupně
 Description	Popis
-Description (page macros: default the page description)	Popis (makra stránek: výchozí je popis stránky)
+Description (for a whole page: default the page description)	Popis (pro celou stránku: výchozí je popis stránky)
 Designation	Označení
 Device	Přístroj
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Zařízení (FV generátor), ke kterému moduly patří; jeho díly je pak počítají v kusovníku
@@ -348,7 +348,7 @@ Invalid item number: {}	Neplatné číslo položky: {}
 Invalid segment name: {}	Neplatný název segmentu: {}
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	Není spojen s vlastníky těchto názvů ani jimi není schválen nebo sponzorován.
 Italic	Kurzíva
-Item ids (default: the whole page as a page macro)	ID prvků (výchozí: celá stránka jako makro stránky)
+Item ids (default: the whole page)	ID prvků (výchozí: celá stránka)
 Items	Prvky
 Its MPP tracker (input), from 1	Jeho MPP tracker (vstup), od 1
 Job	Zakázka
@@ -602,6 +602,7 @@ Page templates	Šablony stránek
 Page to put it under	Stránka, pod kterou se umístí
 Page type	Typ stránky
 Page {}	Stránka {}
+Page {} is generated and cannot be edited	Stránka {} je generovaná a nelze ji upravit
 Page {} of {}	Stránka {} z {}
 Page {}: {}	Stránka {}: {}
 Pages	Stránky
@@ -630,8 +631,8 @@ Picture	Obrázek
 Pieces	Kusy
 Pin	Kolík
 Pin layout: {}	Rozložení pinů: {}
-Pin side	Strana kolíků
 Place	Místo
+Placed	Umístěno
 Placement	Umístění
 Placement scheme	Schéma umístění
 Plate on stand-offs	Deska na distančních sloupcích
@@ -834,7 +835,6 @@ Site plan	Situační plán
 Size	Velikost
 Slot	Drážka
 Smallest illuminance	Nejmenší osvětlenost
-Socket side	Strana zdířek
 Solenoid not linked	Cívka není propojena
 Sort by	Seřadit podle
 Source	Zdroj
@@ -1019,18 +1019,20 @@ Wires	Vodiče
 Wiring	Zapojování
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Provádí se tam práce, která je ve tmě nebezpečná: oblast v nouzovém provozu udrží desetinu své osvětlenosti, nejméně 15 lx
 Working plane	Pracovní rovina
-X position in mm (window macros)	Poloha X v mm (makra oken)
-Y position in mm, downwards (window macros)	Poloha Y v mm, směrem dolů (makra oken)
+X position in mm (not for a whole page)	Poloha X v mm (ne pro celou stránku)
+Y position in mm, downwards (not for a whole page)	Poloha Y v mm, směrem dolů (ne pro celou stránku)
 Yes	Ano
 Yes / no	Ano / ne
 Zs max (Ω)	Zs max (Ω)
 access denied	přístup odepřen
 approved	schváleno
 bonded	pospojeno
+female	zdířka
 file or folder not found	soubor nebo složka nenalezeny
 git {} failed: {}	git {} selhal: {}
 landscape	na šířku
 left	doleva
+male	kolík
 missing	chybí
 mm	mm
 none	žádná

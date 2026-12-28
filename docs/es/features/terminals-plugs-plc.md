@@ -176,6 +176,15 @@ conectores definidos con pines del mismo lado, los dos macho o los dos hembra, n
 notifica más pines definidos de los que tiene la carcasa. Los conectores sin definición funcionan como antes. *Eliminar* en la
 ventana de conectores (`delete_device`) elimina el conector con sus símbolos y artículos.
 
+**Una línea por lado.** La ventana de conectores muestra cada lado de un pin en una línea propia, macho y hembra, con la
+carcasa, los contactos, el destino, el potencial, el hilo de cable y el texto de función de ese lado; los pines de un
+conector acoplado están junto a los del conector. *Contactos* en una línea fija los contactos de su lado
+(`set_plug_contacts` con `side`); los del otro lado se conservan. Un contacto fijado para ambos lados aparece en el lado
+que indica su `Gender`, sin indicación en el lado macho, y se cuenta una vez. *Columnas* elige las columnas, y *Añadir
+propiedad* añade una con una propiedad del pin o del conector. La elección se guarda con una vista del proyecto
+(`plug_sides`), en un solo paso de deshacer: una vista integrada se copia primero al proyecto.
+Una propiedad del pin queda vacía en un lado sin símbolo.
+
 ## Asignación de pines de conectores y cables planos
 
 **Asignación de pines** (ventana de conectores, exportación *Asignación de pines de
@@ -230,6 +239,11 @@ pines no usados se arrastran a la página. El botón junto a *Regletas de bornes
 **Nueva regleta de bornes…** en Dispositivos › Bornes y en la lista de regletas de la
 ventana de regletas) crea una regleta sin bornes; **Añadir un borne de reserva** en el
 menú de una regleta añade uno al final, listo para arrastrarlo a la página.
+
+*Mostrar como lista* junto a *Conectores* muestra los lados de los pines de todos los conectores en lugar del árbol: el
+campo de arriba los filtra, un clic en un encabezado ordena, *Columnas* elige las columnas y *Elegir vista* toma otra
+vista de la raíz `plug_side`, con su propio filtro, orden y grupos. La lista y la ventana de conectores muestran las
+mismas columnas.
 
 ## Navegador de PLC
 

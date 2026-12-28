@@ -2554,6 +2554,37 @@ impl Space {
         })
     }
 
+    /// The bend radii of the corners of a way laid with `least` where it has no room for `radius` somewhere: at each
+    /// corner as much of `radius` as it has room for, clear of everything and no farther out of the cable ducts.
+    pub(super) fn bend_radii(&self, points: &[V3], least: f32, radius: f32, req: &Request) -> Vec<f32> {
+        let mut radii = corner_radii(points, least);
+        let last = points.len().saturating_sub(1);
+        // How much of the stretches beside it a bend takes for each mm of its radius.
+        let turns: Vec<f32> = (0..=last).map(|i| if i == 0 || i >= last { 0.0 } else { (dot(norm(sub(points[i], points[i - 1])), norm(sub(points[i + 1], points[i]))).clamp(-1.0, 1.0).acos() / 2.0).tan() }).collect();
+        for share in [0.5, 0.75, 1.0] {
+            let wide = share * radius;
+            for i in 1..last {
+                let room = |j: usize| {
+                    let straight = if j == 0 { req.straight[0] } else if j == last { req.straight[1] } else { radii[j] * turns[j] };
+                    dist(points[i], points[j]) - straight
+                };
+                let off = wide * turns[i];
+                if wide <= radii[i] || turns[i] < 1e-3 || turns[i] > 5.0 || off > room(i - 1).min(room(i + 1)) {
+                    continue;
+                }
+                let [a, b] = [i - 1, i + 1].map(|j| add(points[i], scale(norm(sub(points[j], points[i])), off)));
+                let arc = |n: f32| (0..=6).map(|k| k as f32 / 6.0).map(|s| add(add(scale(a, (1.0 - s).powf(n)), scale(points[i], 1.0 - (1.0 - s).powf(n) - s.powf(n))), scale(b, s.powf(n)))).collect::<Vec<V3>>();
+                // (Nearly a circle.)
+                let arc = arc(1.75);
+                let bare = |way: &[V3]| length(way) - self.in_ducts(way);
+                if bare(&arc) <= bare(&[a, points[i], b]) + 1.0 && self.line_clear(&arc, [false; 2], req) {
+                    radii[i] = wide;
+                }
+            }
+        }
+        radii
+    }
+
     /// Where a route (half thickness `half`) from `a` to `b` may pass what stands between
     /// them along `axis`: in front of it or behind it, and in a cable duct over the rim of
     /// its walls. Nearest to them first.
@@ -2598,6 +2629,16 @@ impl Space {
     /// Both points lie in the same cable duct.
     pub(super) fn in_one_duct(&self, a: V3, b: V3) -> bool {
         self.ducts.iter().any(|d| d.holds(a, -0.1) && d.holds(b, -0.1))
+    }
+
+    /// How far a route along `points` runs in cable ducts.
+    pub(super) fn in_ducts(&self, points: &[V3]) -> f32 {
+        let inside = |s: &[V3]| {
+            let n = (dist(s[0], s[1]) / self.cell).ceil().max(1.0) as usize;
+            let within = |i: &usize| { let q = add(s[0], scale(sub(s[1], s[0]), (*i as f32 + 0.5) / n as f32)); self.ducts.iter().any(|d| d.holds(q, 0.0)) };
+            dist(s[0], s[1]) * (0..n).filter(within).count() as f32 / n as f32
+        };
+        points.windows(2).map(inside).sum()
     }
 
     /// Where a route (half thickness `half`) from `from` goes into the cable duct its point `q`

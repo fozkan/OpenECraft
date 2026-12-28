@@ -146,9 +146,9 @@ impl App {
         self.project_with_folder(name, None).map(|_| tr("This editor has the project open: close it, then try again").to_string())
     }
 
-    /// Whether a question about unsaved changes or the file format of a project is open.
+    /// Whether a question about unsaved changes, the file format or the place of a project is open.
     pub(super) fn project_asked(&self) -> bool {
-        self.discard.pending().is_some() || self.upgrade.pending().is_some() || !self.raised.is_empty()
+        self.discard.pending().is_some() || self.upgrade.pending().is_some() || !self.raised.is_empty() || !self.replaces.is_empty()
     }
 
     /// Whether the copy of the last session can go on in its folder once everything in that is

@@ -102,7 +102,8 @@ Folder with project files	Folder cu fișiere de proiect
 Folder with project files (instead of a database; default: the current folder)	Folder cu fișiere de proiect (în locul unei baze de date; implicit: folderul curent)
 Further parameters of the export as name=value, separated by commas	Alți parametri ai exportului ca nume=valoare, separați prin virgule
 GSDML or ESI file	Fișier GSDML sau ESI
-Generates a schematic page per planned device that has a page macro and is not in the schematic yet	Generează o pagină de schemă pentru fiecare dispozitiv planificat care are un macro de pagină și nu este încă în schemă
+Generates a schematic page per planned device that has a macro and is not in the schematic yet	Generează o pagină de schemă pentru fiecare dispozitiv planificat care are un macro și nu este încă în schemă
+Generates the pages of the configurator rules whose condition holds: a generated page whose rule still gives the same stays as it is, the others are replaced or removed	Generează paginile regulilor configuratorului a căror condiție este îndeplinită: o pagină generată a cărei regulă dă în continuare același rezultat rămâne neschimbată, celelalte sunt înlocuite sau eliminate
 Git revision of the other side (default: the upstream branch of the current one)	Revizia git a celeilalte părți (implicit: ramura upstream a celei curente)
 Give a device tag	Indicați un identificator de dispozitiv
 Give either template or path	Indicați fie template, fie path
@@ -125,7 +126,7 @@ Imports device descriptions from a GSDML (PROFINET) or ESI (EtherCAT) file into 
 Imports nothing: says what to know before the import (e.g. how many sheets do not fit their page) and which parameters the importer has	Nu importă nimic: spune ce trebuie știut înainte de import (de ex. câte foi nu încap pe pagina lor) și ce parametri are importatorul
 Imports pre-planning segments and planned devices from CSV or Excel (columns Segment, Tag, Kind, Description, Power (kW), Voltage, Part, Macro)	Importă segmente de preplanificare și dispozitive planificate din CSV sau Excel (coloanele Segment, Tag, Kind, Description, Power (kW), Voltage, Part, Macro)
 Imports the comments a reviewer made in a PDF export of the project (notes, text boxes, highlights, shapes, replies) into the review layer; comments imported before are skipped	Importă comentariile făcute de un examinator într-un export PDF al proiectului (note, casete de text, evidențieri, forme, răspunsuri) în stratul de examinare; comentariile importate anterior sunt omise
-Inserts a macro of a macro library file: a window macro on a page as a macro box, a page macro as a new page after it	Inserează un macro dintr-un fișier de bibliotecă de macro-uri: un macro de fereastră pe o pagină ca casetă macro, un macro de pagină ca pagină nouă după aceasta
+Inserts a macro of a macro library file: on a page as a macro box, or as a new page after it if it holds a whole page	Inserează un macro dintr-un fișier de bibliotecă de macro-uri: pe o pagină ca casetă macro sau ca pagină nouă după aceasta, dacă conține o pagină întreagă
 Inserts an edited subproject: its pages replace the pages taken out	Inserează un subproiect editat: paginile sale înlocuiesc paginile extrase
 Keep the file checked out after the check-in	Păstrarea fișierului în check-out după check-in
 Keep the pictures in the drawing with a box in place of each instead of writing them as files beside it (default false)	Păstrează imaginile în desen, cu un cadru în locul fiecăreia, în loc să le scrie ca fișiere alături (implicit false)
@@ -150,8 +151,8 @@ Local file to put into the vault	Fișierul local de plasat în vault
 Local groups of the user, separated by commas	Grupurile locale ale utilizatorului, separate prin virgule
 Macro library file (JSON, exported by the editor)	Fișier de bibliotecă de macro-uri (JSON, exportat de editor)
 Macro library file (JSON; created if missing)	Fișier de bibliotecă de macro-uri (JSON; creat dacă lipsește)
-Macro {} is a page macro	Macro-ul {} este un macro de pagină
-Macro {} is a window macro	Macro-ul {} este un macro de fereastră
+Macro {} holds a whole page	Macro-ul {} conține o pagină întreagă
+Macro {} holds items of a page	Macro-ul {} conține elemente ale unei pagini
 Manufacturer (wildcards); default * (everything)	Producător (metacaractere); implicit * (tot)
 Manufacturer whose parts a manufacturer user maintains	Producătorul ale cărui articole sunt întreținute de un utilizator producător
 Maximum number of hits (default 50)	Număr maxim de rezultate (implicit 50)
@@ -251,7 +252,6 @@ Replace the file at path if it exists	Înlocuiește fișierul din path dacă exi
 Replace the project parts by their newer server versions	Înlocuirea articolelor proiectului cu versiunile lor mai noi de pe server
 Replacement text	Text de înlocuire
 Replaces the content of the macro boxes whose macro changed in a macro library file	Înlocuiește conținutul casetelor macro al căror macro s-a modificat într-un fișier de bibliotecă de macro-uri
-Replaces the pages generated before by the page macros of the rules whose condition holds	Înlocuiește paginile generate anterior cu macro-urile de pagină ale regulilor a căror condiție este îndeplinită
 Return all part data instead of a summary	Returnează toate datele articolului în locul unui rezumat
 Revision of the change; returns the part as it was	Revizia modificării; returnează articolul așa cum era atunci
 Rights separated by commas: read, edit_parts, delete_parts, edit_catalogs, administer	Drepturi separate prin virgule: read, edit_parts, delete_parts, edit_catalogs, administer
@@ -259,7 +259,7 @@ Role name	Nume rol
 Role of requests without sign-in; none: sign-in needed for reading	Rolul cererilor fără conectare; none: citirea necesită conectare
 Role: reader, manufacturer, editor, admin or a defined role	Rol: reader, manufacturer, editor, admin sau un rol definit
 Saves a workspace in a workspace file (created if missing): a new one, or one of the file overwritten, in the arrangement of a built-in workspace as its template	Salvează un spațiu de lucru într-un fișier de spații de lucru (creat dacă lipsește): unul nou sau unul din fișier suprascris, în aranjamentul unui spațiu de lucru integrat ca șablon
-Saves items of a page (window macro) or the whole page (page macro) with the project data they use as a macro or a variant of one in a macro library file	Salvează elemente ale unei pagini (macro de fereastră) sau întreaga pagină (macro de pagină), cu datele de proiect pe care le folosesc, ca macro sau ca variantă a unui macro într-un fișier de bibliotecă de macro-uri
+Saves items of a page or the whole page with the project data they use as a macro or a variant of one in a macro library file	Salvează elemente ale unei pagini sau întreaga pagină, cu datele de proiect pe care le folosesc, ca macro sau ca variantă a unui macro într-un fișier de bibliotecă de macro-uri
 Saves the project as a template in the templates folder, with its parameters, formulas and page conditions; a template of the user with the name of a bundled one takes its place	Salvează proiectul ca șablon în folderul de șabloane, cu parametrii, formulele și condițiile sale de pagină; un șablon al utilizatorului cu numele unuia integrat îi ia locul
 Saves the project to its file or to a new path	Salvează proiectul în fișierul său sau într-o cale nouă
 Scale drawings down that do not fit on the page (default: true)	Micșorează desenele care nu încap pe pagină (implicit: true)
@@ -356,6 +356,7 @@ openecraft-cli version\n\nShows the version of the command line (also --version 
 undo and redo work in an MCP session only: the command line opens the project anew for every command	undo și redo funcționează doar într-o sesiune MCP: linia de comandă redeschide proiectul pentru fiecare comandă
 user or group	user sau group
 user, workstation or company	user, workstation sau company
+{} exists already: give an output to write over it or to choose another file	{} există deja: indicați output pentru a-l suprascrie sau a alege alt fișier
 {} is a shared project: the command line does not send changes to the project server, nothing was changed. Change it in the editor	{} este un proiect partajat: linia de comandă nu trimite modificări la serverul de proiecte, nimic nu a fost modificat. Modificați-l în editor
 {} is an archive and stays unchanged: save the project as a project file (save_project --path <file>.oec) or convert the archive (convert_project)	{} este o arhivă și rămâne neschimbată: salvați proiectul ca fișier de proiect (save_project --path <file>.oec) sau convertiți arhiva (convert_project)
 {} is an archive: pass a path to save the project as a project file	{} este o arhivă: indicați o cale pentru a salva proiectul ca fișier de proiect

@@ -606,3 +606,28 @@ fn a_handshake_does_not_wait_between_two_messages_of_one_side() {
     let quickest = took.iter().min().unwrap();
     assert!(*quickest < openecraft_base::timing::limit(Duration::from_millis(30)), "{took:?}");
 }
+
+/// macOS refuses the options of a connection the other side closed: what it sent before is read all the same.
+#[test]
+fn what_a_peer_sent_before_it_closed_is_read() {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let mut near = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+    let (mut far, _) = listener.accept().unwrap();
+    far.write_all(b"last word").unwrap();
+    drop(far);
+    std::thread::sleep(Duration::from_millis(100));
+    at_once(&near).unwrap();
+    let left = deadline(Duration::from_secs(5));
+    let mut word = [0u8; 9];
+    read_by(&mut near, &mut word, &left, None).unwrap();
+    assert_eq!(&word, b"last word");
+    assert_eq!(read_by(&mut near, &mut word, &left, None).unwrap_err().kind(), io::ErrorKind::UnexpectedEof);
+}
+
+#[test]
+fn only_the_refusal_of_the_system_means_that_the_peer_closed() {
+    let refused = io::Error::from_raw_os_error(if cfg!(windows) { 10022 } else { 22 });
+    assert!(open_or_closed(Err(refused)).is_ok());
+    assert!(open_or_closed(Err(io::Error::from(io::ErrorKind::InvalidInput))).is_err(), "an error of this program");
+    assert!(open_or_closed(Err(io::Error::from(io::ErrorKind::ConnectionReset))).is_err());
+}

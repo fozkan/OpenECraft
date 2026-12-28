@@ -103,6 +103,7 @@ A new release is shown in the status bar; Install update downloads and installs 
 A numbered section that holds pages like a directory; the page names start with its number (2.3.1)	Uma seção numerada que contém páginas como um diretório; os nomes das páginas começam com o seu número (2.3.1)
 A page for every level that has none yet	Uma página para cada nível que ainda não tem
 A page without rows while no group has any	Uma página sem linhas enquanto nenhum grupo tiver alguma
+A part of the history is damaged or cannot be read, so who deleted an object is uncertain	Uma parte do histórico está danificada ou não pode ser lida, por isso não é certo quem eliminou um objeto
 A picture kept in the form, e.g. the company logo	Uma imagem guardada no formulário, p. ex. o logotipo da empresa
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	Um perfil mapeia os campos neutros para os nomes de coluna de um sistema específico (por exemplo, MATNR para o número ERP no SAP). Sem mapeamento, nomes comuns em inglês e alemão são reconhecidos.
 A profile needs a name that no other profile has	Um perfil precisa de um nome que nenhum outro perfil tenha
@@ -116,7 +117,7 @@ A row for	Uma linha para
 A row per element of	Uma linha por elemento de
 A scenario operates devices, lets time pass and says what is expected; the project check plays every scenario.	Um cenário aciona dispositivos, deixa o tempo passar e diz o que é esperado; a verificação do projeto executa cada cenário.
 A schematic page 3.1, 3.2, … after the current page, kept as sub-page when renumbering	Uma página de esquema elétrico 3.1, 3.2, … após a página atual, mantida como subpágina ao renumerar
-A schematic page per planned device with a page macro that is not in the schematic yet (selected segment, otherwise all)	Uma página de esquema elétrico por dispositivo planejado com macro de página que ainda não está no esquema elétrico (segmento selecionado, caso contrário todos)
+A schematic page per planned device with a macro that is not in the schematic yet (selected segment, otherwise all)	Uma página de esquema elétrico por dispositivo planejado com macro que ainda não está no esquema elétrico (segmento selecionado, caso contrário todos)
 A set of each object, such as connection_points or device_parts; empty: a row per object	Um conjunto de cada objeto, como connection_points ou device_parts; vazio: uma linha por objeto
 A sheet that divides the cabinet: click a wall, the roof or the bottom in the 3D view (or the face shown) to put it parallel to it, then drag its grips to move it	Chapa que divide o armário: clique numa parede, no teto ou no fundo na vista 3D (ou na face mostrada) para colocá-la em paralelo e depois arraste as alças para movê-la
 A split project (.oecp) is a folder with one small file per page, device, part and embedded file, for version control such as git: File › Save as split project.	Um projeto dividido (.oecp) é uma pasta com um arquivo pequeno por página, dispositivo, artigo e arquivo incorporado, para controle de versão como o git: Arquivo › Salvar como projeto dividido.
@@ -274,7 +275,6 @@ Approving needs an approver; you are \"{}\".	A aprovação requer um aprovador; 
 Arc	Arco
 Archive and version	Arquivo compactado e versão
 Archive project…	Arquivar projeto…
-Arms	Braços
 Arrange	Organizar
 Array	Arranjo
 Arrow at the end	Seta no fim
@@ -443,6 +443,7 @@ Changes	Alterações
 Changes not saved on the project server yet: finished changes are saved automatically within {} s	Alterações ainda não salvas no servidor de projetos: as alterações concluídas são salvas automaticamente em até {} s
 Changes not saved on the project server: save them when the server answers again.	Alterações não salvas no servidor de projetos: salve-as quando o servidor voltar a responder.
 Changes not saved on the project server: they are saved as soon as the server answers again.	Alterações não salvas no servidor de projetos: elas serão salvas assim que o servidor voltar a responder.
+Changes not written	Alterações não gravadas
 Changes of agents run without asking	Executar as alterações dos agentes sem perguntar
 Changes since revision {}	Alterações desde a revisão {}
 Changes the page order; the name stays	Muda a ordem das páginas; o nome permanece
@@ -453,6 +454,8 @@ Check ({} errors)	Verificação ({} erros)
 Check again	Verificar novamente
 Check all	Marcar todos
 Check cancelled: the results shown are those of an earlier state	Verificação cancelada: os resultados exibidos são de um estado anterior
+Check findings that this project does not have: {}	Mensagens de verificação que este projeto não tem: {}
+Check findings: {}	Mensagens de verificação: {}
 Check for updates	Verificar atualizações
 Check in project as new version of {}	Fazer check-in do projeto como nova versão de {}
 Check in to Vault	Fazer check-in no Vault
@@ -466,6 +469,7 @@ Check settings: checks, message levels, accepted messages	Configurações de ver
 Check settings…	Configurações de verificação…
 Check the entire project	Verificar o projeto inteiro
 Check the project as it is now	Verificar o projeto no estado atual
+Check the project of the file	Verificar o projeto do ficheiro
 Check the selection	Verificar a seleção
 Check this page	Verificar esta página
 Checked in {} as version {}	Check-in de {} feito como versão {}
@@ -474,6 +478,7 @@ Checklist	Lista de verificação
 Checklist with the mounting state	Lista de verificação com o estado da montagem
 Checklist with the wiring state	Lista de verificação com o estado da fiação
 Checks switched off and message levels as a file for other projects	Verificações desativadas e níveis de mensagem como arquivo para outros projetos
+Checks the data of the project in the file and lists its check findings that this project does not have and the planning rules it violates. Neither project is changed.	Verifica os dados do projeto no ficheiro e lista as suas mensagens de verificação que este projeto não tem e as regras de projeto que viola. Nenhum dos projetos é alterado.
 Checks the project data (ids, references, device data, options, subprojects) together with the engineering checks.	Verifica os dados do projeto (IDs, referências, dados de dispositivo, opções, subprojetos) junto com as verificações de engenharia.
 Choices	Opções
 Choices (separated by commas)	Opções (separadas por vírgulas)
@@ -745,6 +750,7 @@ DXF imported as page {}: {} drawing elements, {} texts	DXF importado como págin
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF importado como página {}: {} elementos de desenho, {} textos (não importado: {})
 Dash-dot	Traço-ponto
 Dashed	Tracejado
+Data of the project: {}	Dados do projeto: {}
 Day	Dia
 Daylight	Luz do dia
 Daylight at the moment	Luz do dia no momento
@@ -797,8 +803,10 @@ Delete this workspace	Excluir este espaço de trabalho
 Delete variant	Excluir variante
 Delete zone	Excluir zona
 Deleted	Excluído
+Deleted by {} on {}	Eliminado por {} em {}
 Deleted completely: {} items of the layout, {} functions on the pages	Excluído por completo: {} itens do layout, {} funções nas páginas
 Deleted completely: {} items of the layout, {} functions on the pages; {} functions stay on pages that cannot be edited	Excluído por completo: {} itens do layout, {} funções nas páginas; {} funções ficam em páginas que não podem ser editadas
+Deleted on {}	Eliminado em {}
 Deletes the report blocks at and below this level with the pages they generated	Exclui os blocos de relatório deste nível e dos níveis abaixo com as páginas que geraram
 Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone	Exclui os dispositivos selecionados de todo o projeto: suas funções em todas as páginas, suas posições no layout do painel e na vista 3D, seus dados de dispositivo; um borne selecionado é excluído sozinho
 Deletes this copy of your changes for good	Exclui definitivamente esta cópia das suas alterações
@@ -1213,7 +1221,7 @@ Gap between devices	Espaço entre dispositivos
 Gather windows	Reunir as janelas
 Generate all	Gerar tudo
 Generate pages	Gerar páginas
-Generate pages from page macros by options and rules	Gerar páginas a partir de macros de página por opções e regras
+Generate pages from macros by options and rules	Gerar páginas a partir de macros por opções e regras
 Generate report pages per strip, plug, cable or device	Gerar páginas de relatório por régua, plugue, cabo ou dispositivo
 Generate schematic from this page	Gerar esquema elétrico a partir desta página
 Generate single-line diagram	Gerar diagrama unifilar
@@ -1273,7 +1281,6 @@ Header row	Linha de cabeçalho
 Heat map	Mapa de calor
 Heated to {} % of what trips it	Aquecido a {} % do disparo
 Heating elements, heating circuit manifolds and control boxes	Elementos de aquecimento, coletores de aquecimento e caixas de regulação
-Height (mm)	Altura (mm)
 Height above sea level	Altitude
 Height above the floor	Altura acima do piso
 Height above the plate	Altura acima da placa
@@ -1614,8 +1621,11 @@ Luminous flux this luminaire gives in emergency operation with an emergency unit
 Macro boxes	Caixas de macro
 Macro boxes ({})	Caixas de macro ({})
 Macro saved to the library	Macro salva na biblioteca
+Macro {} inserted as page {}	Macro {} inserida como página {}
 Macro {} saved	Macro {} salva
 Macros ({})	Macros ({})
+Macros inserted from now on are recorded as macro boxes.	Macros inseridas a partir de agora são registradas como caixas de macro.
+Macros placed on the pages (not printed)	Macros posicionadas nas páginas (não impressas)
 Macro…	Macro…
 Main earthing busbar	Barramento de equipotencialização principal
 Main part of the device	Peça principal do equipamento
@@ -1936,6 +1946,7 @@ Not taken: the left button alone selects, draws and moves; hold a modifier or us
 Not the shared project: changes are saved locally until it is opened on the project server again	Não é o projeto compartilhado: as alterações são salvas localmente até ele ser aberto novamente no servidor de projetos
 Not this time	Agora não
 Not working	Sem funcionar
+Nothing can be written to the project folder: the changes are only in the memory of this program. Keep it open and free space on the drive, allow writing to the folder or restore the connection to it: the program tries again by itself. Or save the project in another place with Save as; if a drawing cannot be read for that, keep the program open until the folder is back.	Não é possível gravar nada na pasta do projeto: as alterações estão apenas na memória deste programa. Mantenha-o aberto e libere espaço na unidade, permita a gravação na pasta ou restabeleça a conexão com ela: o programa tenta novamente por conta própria. Ou salve o projeto em outro lugar com Salvar como; se um desenho não puder ser lido para isso, mantenha o programa aberto até a pasta voltar.
 Nothing exchanged yet.	Nada foi trocado ainda.
 Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on the page to follow its voltage or current.	Nada mudou ainda. Acione um dispositivo ou use Alt+clique em um fio ou símbolo da página para acompanhar sua tensão ou corrente.
 Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	Nada no projeto se refere a estes itens, mas eles são usados manualmente ou substituem um item integrado.
@@ -2117,9 +2128,6 @@ Page graphics	Gráficos da página
 Page heading	Título da página
 Page in new window	Página em nova janela
 Page list, devices, parts, panel layout and settings	Lista de páginas, dispositivos, peças, layout do painel e configurações
-Page macro	Macro de página
-Page macro {} inserted as page {}	Macro de página {} inserida como página {}
-Page macro: {}	Macro de página: {}
 Page name / number	Nome / número da página
 Page numbers count	Numeração das páginas
 Page of the target	Página do destino
@@ -2221,7 +2229,6 @@ Place in the site plan	Colocar na planta de situação
 Place text	Posicionar texto
 Place the georeferenced point everything is measured from	Colocar o ponto georreferenciado a partir do qual tudo é medido
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	Colocar o ponto georreferenciado da instalação na planta de situação; suas coordenadas vão para o painel Edifícios e cada ponto é medido a partir dele
-Placed	Posicionado
 Placed by hand	Posicionado manualmente
 Placed by hand; choosing a side places them anew.	Posicionados manualmente; escolher um lado os posiciona de novo.
 Placed here: {}	Posicionado aqui: {}
@@ -2484,7 +2491,7 @@ Replace with	Substituir por
 Replace {}	Substituir {}
 Replace {} symbols	Substituir {} símbolos
 Replaced by the version on the project server: {}. Your version is kept in the Project server pane.	Substituído pela versão do servidor de projetos: {}. Sua versão fica guardada no painel Servidor de projetos.
-Replaced when the configurator generates again; switch off to keep the page	Substituída quando o configurador gerar novamente; desative para manter a página
+Replaced when the configurator generates again and its rule gives something else; switch off to keep the page	Substituída quando o configurador gerar novamente e a regra der outro resultado; desative para manter a página
 Replaced while you held no lock	Substituído enquanto você não tinha bloqueio
 Replaces in free texts, function texts, page, device and cable descriptions; released pages stay	Substitui em textos livres, textos de função, descrições de páginas, dispositivos e cabos; páginas liberadas permanecem
 Replaces the GEN.* parts in the database with the current example catalog (including models)	Substitui as peças GEN.* do banco de dados pelo catálogo de exemplo atual (incluindo modelos)
@@ -2519,6 +2526,7 @@ Reset	Redefinir
 Reset all to the defaults	Redefinir tudo para os padrões
 Reset base point	Redefinir ponto base
 Reset pane layout	Redefinir disposição dos painéis
+Reset text position	Redefinir posição do texto
 Reset the ribbon	Redefinir a faixa de opções
 Reset to automatic placement	Voltar ao posicionamento automático
 Reset to level above	Voltar ao nível acima
@@ -2604,7 +2612,7 @@ Rule libraries	Bibliotecas de regras
 Rule set {}	Conjunto de regras {}
 Rule sets and verification	Conjuntos de regras e verificação
 Rules	Regras
-Rules insert page macros when their condition holds. Generating replaces the pages generated before; option values fill {OPTION} placeholders.	As regras inserem macros de página quando sua condição é atendida. A geração substitui as páginas geradas anteriormente; os valores das opções preenchem os espaços reservados {OPTION}.
+Rules insert macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	As regras inserem macros quando sua condição é atendida. A geração substitui as páginas geradas cuja regra agora dá outro resultado; os valores das opções preenchem os espaços reservados {OPTION}.
 Run	Executar
 Run every change of the assistant without asking	Executar todas as alterações do assistente sem perguntar
 Run the simulation first	Inicie a simulação primeiro
@@ -2738,6 +2746,7 @@ Select on this page	Selecionar nesta página
 Select wire	Selecionar fio
 Select wires on this page	Selecionar fios nesta página
 Selection ({})	Seleção ({})
+Selection: {}	Seleção: {}
 Selective up to (kA)	Seletivo até (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	Seletividade e proteção back-up de pares de dispositivos conforme testado pelo fabricante, por número de peça. Elas substituem a estimativa a partir das curvas tempo-corrente.
 Semicircle	Semicírculo
@@ -3063,6 +3072,7 @@ Text contrast	Contraste do texto
 Text offset	Deslocamento do texto
 Text size	Tamanho do texto
 Texts in the page scale	Textos na escala da página
+That project was changed while this question was open.	Esse projeto foi alterado enquanto esta pergunta estava aberta.
 The EPLAN Data Portal only offers searching and reading parts: open the data portal window to add its parts.	O EPLAN Data Portal oferece somente pesquisa e leitura de peças: abra a janela do portal de dados para adicionar suas peças.
 The Insert center finds symbols, macros, devices and unplaced functions; favorites and recently used ones come first.	A central de inserção encontra símbolos, macros, dispositivos e funções não posicionadas; favoritos e usados recentemente vêm primeiro.
 The PLC runs: {} cycles of {} ms	O CLP está em execução: {} ciclos de {} ms
@@ -3077,11 +3087,16 @@ The assistant sends your requests, what goes along with them (page, selection, m
 The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project.	O assistente usa o serviço de IA que você conectar, com sua própria chave. As chaves ficam no armazenamento de credenciais do sistema (Windows) ou apenas nesta sessão; nunca nas configurações ou no projeto.
 The assistant wants to change the project: {}	O assistente quer alterar o projeto: {}
 The band of 500 mm around the task area, as far as it lies in the room	A faixa de 500 mm ao redor da área de tarefa, na medida em que fica na sala
+The browser cannot store the project any more, and it is not tried again: the changes are only in the memory of this page. Keep it open and use Save, which downloads the project as a file.	O navegador não consegue mais salvar o projeto e não há nova tentativa: as alterações estão apenas na memória desta página. Mantenha-a aberta e use Salvar, que baixa o projeto como arquivo.
 The browser keeps no settings file: the environment keeps the program default.	O navegador não guarda arquivo de configurações: o ambiente mantém o padrão do programa.
 The browser keeps no settings file: the name and the recent projects keep the program default; the number of undo steps comes from the project or the program default.	O navegador não guarda arquivo de configurações: o nome e os projetos recentes mantêm o padrão do programa; o número de etapas de desfazer vem do projeto ou do padrão do programa.
 The browser's file system cannot be used	O sistema de arquivos do navegador não pode ser usado
 The change request is gone	A solicitação de alteração não existe mais
 The changes are written in English.	As alterações estão escritas em inglês.
+The check failed: {}	A verificação falhou: {}
+The check found errors in the project of the file	A verificação encontrou erros no projeto do ficheiro
+The check found no errors in the project of the file	A verificação não encontrou erros no projeto do ficheiro
+The check found no new errors in the project of the file	A verificação não encontrou erros novos no projeto do ficheiro
 The check warns about cable ducts filled above this level	A verificação avisa sobre canaletas ocupadas acima deste nível
 The checkpoints changed meanwhile	Os pontos de verificação mudaram entretanto
 The checks keep the distances between classes and let classes overlap as set in Layout checks	As verificações mantêm as distâncias entre classes e permitem que classes se sobreponham conforme definido em Verificações de layout
@@ -3130,6 +3145,7 @@ The form comes from the standard {}: make a new scheme of it to change it	O form
 The format changed while this dialog was open. Reopen it to edit the format.	O formato mudou enquanto esta caixa de diálogo estava aberta. Abra-a novamente para editá-lo.
 The format is empty: add its first part.	O formato está vazio: adicione a primeira parte.
 The glare rating of the luminaires at the seat where they glare most	O índice de ofuscamento das luminárias no assento onde mais ofuscam
+The history could not be read: {}	Não foi possível ler o histórico: {}
 The horizontal wire	O fio horizontal
 The hours of a year the room is in use, by its use	As horas de um ano em que a sala está em uso, conforme seu uso
 The hours of a year the sun shines on the working plane through the bare windows: on average over its points, and at the point with the most	As horas de um ano em que o sol brilha sobre o plano de trabalho através das janelas sem proteção: em média sobre seus pontos e no ponto com mais horas
@@ -3164,8 +3180,9 @@ The lock was refused	O bloqueio foi recusado
 The logo is fitted into this area keeping its aspect ratio	O logotipo é ajustado a esta área mantendo a proporção
 The logo of the project properties, e.g. the customer's	O logotipo das propriedades do projeto, p. ex. o do cliente
 The logos of the manufacturers' catalogs on the parts server, beside the details of a part	Os logotipos dos catálogos dos fabricantes no servidor de peças, ao lado dos detalhes de uma peça
-The macro library has no page macros (Macros › Save page as macro…).	A biblioteca de macros não tem macros de página (Macros › Salvar página como macro…).
-The macro {} is not a page macro	A macro {} não é uma macro de página
+The macro library has no macro of a whole page (Macros › Save page as macro…).	A biblioteca de macros não tem macro de uma página inteira (Macros › Salvar página como macro…).
+The macro wrote over values changed by hand: {}	A macro sobrescreveu valores alterados manualmente: {}
+The macro {} does not hold a whole page	A macro {} não contém uma página inteira
 The main project is closed: nothing can be copied into it.	O projeto principal está fechado: nada pode ser copiado para ele.
 The messages are those of an earlier state: check the project again before exporting them	As mensagens são de um estado anterior: verifique o projeto novamente antes de exportá-las
 The messages of the project check go along with the request	As mensagens da verificação do projeto acompanham a solicitação
@@ -3190,6 +3207,7 @@ The open project is a local recovery copy of this project. Its changes are not o
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	O projeto aberto é uma cópia de recuperação local. Suas alterações não estão salvas no servidor de projetos; antes de o projeto compartilhado abrir, você decide se as salva localmente ou as descarta.
 The open project keeps its own number of undo steps: {}	O projeto aberto tem seu próprio número de etapas de desfazer: {}
 The open symbol has objects: import the drawing as a new symbol or append it to the open symbol?	O símbolo aberto contém objetos: importar o desenho como um novo símbolo ou anexá-lo ao símbolo aberto?
+The operation journal of the project cannot be written, and the files of the project wait: for your answer about the newest file format, or for the end of a job or a merge in the folder. The changes are only in the memory of this program until then. Keep it open; Save says what the files wait for.	Não é possível gravar o diário de operações do projeto, e os arquivos do projeto aguardam: a sua resposta sobre o formato de arquivo mais recente, ou o fim de uma tarefa ou de uma mesclagem na pasta. Até lá, as alterações estão apenas na memória deste programa. Mantenha-o aberto; Salvar informa o que os arquivos aguardam.
 The ordered standards the library items of the project are looked up in, the lists of single kinds, and every item with its standard and pin	As normas ordenadas em que os itens de biblioteca do projeto são procurados, as listas de tipos individuais e cada item com sua norma e fixação
 The page belongs to a switched-off option – read only	A página pertence a uma opção desativada – somente leitura
 The page has changed	A página foi alterada
@@ -3251,6 +3269,7 @@ The project of the last session is now kept in the browser's file system.	O proj
 The project server does not answer: changes are not saved on it until the connection is back	O servidor de projetos não responde: as alterações não são salvas nele até a conexão voltar
 The project server has confirmed no save of this session yet	O servidor de projetos ainda não confirmou nenhum salvamento desta sessão
 The project server {} could not open {}.	O servidor de projetos {} não conseguiu abrir {}.
+The project would be saved as {}. There is a project already, which would be replaced.	O projeto seria guardado como {}. Já existe aí um projeto, que seria substituído.
 The project's list; a change here gives the kind a list of its own.	A lista do projeto; uma alteração aqui dá ao tipo uma lista própria.
 The project's own page templates as a file	Os modelos de página próprios do projeto como arquivo
 The project's own title blocks	Os selos próprios do projeto
@@ -3315,6 +3334,7 @@ The text has an error: correct it on the Text tab to edit its elements.	O texto 
 The time on the clocks of the place: drag it through the day	A hora nos relógios do local: arraste-a ao longo do dia
 The timing diagram follows this value now	O diagrama de tempo agora acompanha este valor
 The title block comes from the standard {}: copy it to change it	O selo vem da norma {}: copie-o para alterá-lo
+The two projects have no IDs in common, so the check findings are not compared: all of the project of the file are listed	Os dois projetos não têm ID em comum, por isso as mensagens de verificação não são comparadas: são listadas todas as do projeto do ficheiro
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	O índice unificado de ofuscamento (UGR) das luminárias no assento onde mais ofuscam
 The unified glare rating (UGR) of the luminaires the observer sees, as new	O índice unificado de ofuscamento (UGR) das luminárias que o observador vê, como novas
 The update failed	A atualização falhou
@@ -3349,6 +3369,7 @@ This page contains schematic content which is not evaluated on non-schematic pag
 This page in the simulated state (SVG)	Esta página no estado simulado (SVG)
 This plugin is not started before you allow it. What it says about itself is not proven.	Este plug-in não é iniciado antes que você permita. O que ele diz sobre si mesmo não está comprovado.
 This project folder looks like a copy of {}. Give it a new project ID?	Esta pasta de projeto parece uma cópia de {}. Dar a ela um novo ID de projeto?
+This project has changed since the check	Este projeto mudou desde a verificação
 This project is subproject {} of {} (taken out {}). Save it and insert it into the main project when the work is done.	Este projeto é o subprojeto {} de {} (retirado {}). Salve-o e insira-o no projeto principal quando o trabalho estiver concluído.
 This project was made before text sizes were heights of the capitals (ISO 3098): its texts now print about 11 % larger. What becomes of its text sizes?	Este projeto foi criado antes de os tamanhos dos textos serem alturas das maiúsculas (ISO 3098): os seus textos agora são impressos cerca de 11 % maiores. O que acontece com os seus tamanhos de texto?
 This value is no longer followed	Este valor não é mais acompanhado
@@ -3488,6 +3509,7 @@ View back	Visualização anterior
 View buttons	Botões de visualização
 View forward	Próxima visualização
 View {}	Vista {}
+Violated planning rules: {}	Regras de projeto violadas: {}
 Visible	Visível
 Voltage (line to line)	Tensão (entre fases)
 Voltage at maximum power	Tensão na potência máxima
@@ -3537,9 +3559,12 @@ Where the wire starts and ends: a connection point from the part data, one gener
 Whether the columns start again on every page or continue over the pages of the project or of the same structure	Se as colunas recomeçam em cada página ou continuam pelas páginas do projeto ou da mesma estrutura
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	Enquanto uma ferramenta espera um ponto: digite-o em mm como x y a partir do ponto base, @dx dy ou @comprimento<ângulo a partir do último ponto, ou !x y na página; atua como um clique
 Who created the project on the project server and when; not the drawing author below	Quem criou o projeto no servidor de projetos e quando; não é o autor do desenho abaixo
+Who deleted an object is shown once the changes are saved	Quem eliminou um objeto é mostrado assim que as alterações são guardadas
 Whole accessory list: {}	Lista de acessórios inteira: {}
 Whole building	Edifício inteiro
 Whole line-up	Fila inteira
+Whole page	Página inteira
+Whole page: {}	Página inteira: {}
 Whole words	Palavras inteiras
 Width / going	Largura / piso
 Width / height (mm)	Largura / altura (mm)
@@ -3550,9 +3575,6 @@ Width × depth	Largura × profundidade
 Width × height	Largura × altura
 Width × height (mm)	Largura × altura (mm)
 Width × height × depth	Largura × altura × profundidade
-Window macro: {}	Macro de janela: {}
-Window macros inserted from now on are recorded as macro boxes.	Macros de janela inseridas a partir de agora são registradas como caixas de macro.
-Window macros placed on the pages (not printed)	Macros de janela posicionadas nas páginas (não impressas)
 Window {}	Janela {}
 Windows	Janelas
 Windows of the room	Janelas da sala
@@ -3674,7 +3696,6 @@ e.g. light blue	ex.: azul-claro
 e.g. round(POWER_KW * 2, 1)	p. ex. round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	ex.: fio curto demais, borne ausente
 empty	vazia
-female	fêmea
 from the definition point on page {}	do ponto de definição na página {}
 from the parts	das peças
 from the wire	do fio
@@ -3691,7 +3712,6 @@ kW	kW
 known	conhecida
 low side at the rear	lado baixo atrás
 macOS does not let OpenECraft replace {}: allow OpenECraft in System Settings › Privacy & Security › App Management, or install the downloaded version by hand	O macOS não permite que o OpenECraft substitua {}: permita o OpenECraft em Ajustes do Sistema › Privacidade e Segurança › Gerenciamento de Apps ou instale a versão baixada manualmente
-male	macho
 manual	manual
 max. {} °C	máx. {} °C
 may overlap	podem se sobrepor
@@ -3775,6 +3795,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (standard {})	{} (norma {})
 {} (subproject of {})	{} (subprojeto de {})
 {} (template of the user)	{} (modelo do usuário)
+{} (uncertain)	{} (incerto)
 {} ({} open)	{} ({} abertos)
 {} / {} mm  (column {})	{} / {} mm  (coluna {})
 {} PLC function texts updated	{} textos de função de CLP atualizados
@@ -3856,7 +3877,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} found	{} encontrados
 {} from {} to {} o'clock: {} lx	{} das {} às {} horas: {} lx
 {} function texts copied	{} textos de função copiados
-{} generated pages in the project (changes on them are replaced)	{} páginas geradas no projeto (as alterações nelas são substituídas)
+{} generated pages in the project (one whose rule gives something else now is replaced, with the changes on it)	{} páginas geradas no projeto (uma página cuja regra agora dá outro resultado é substituída, com as alterações nela)
 {} grants on the project	{} concessões no projeto
 {} h	{} h
 {} h of sunshine, {} kWh/m² a year on the ground	{} h de insolação, {} kWh/m² por ano no solo
@@ -3941,7 +3962,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} pages copied to {}, with 1 definition it lacked	{} páginas copiadas para {}, com 1 definição que faltava
 {} pages copied to {}, with {} definitions it lacked	{} páginas copiadas para {}, com {} definições que faltavam
 {} pages generated	{} páginas geradas
-{} pages generated; page macros not found: {}	{} páginas geradas; macros de página não encontradas: {}
+{} pages generated; macros not found: {}	{} páginas geradas; macros não encontradas: {}
 {} pages get a new name	{} páginas recebem um novo nome
 {} pages removed, {} pages generated	{} páginas removidas, {} páginas geradas
 {} pages renamed	{} páginas renomeadas

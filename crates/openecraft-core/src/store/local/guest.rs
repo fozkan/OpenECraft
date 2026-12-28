@@ -183,7 +183,7 @@ impl Guest {
     pub fn start(client: Client, manifest: &Path, resend: Vec<(u64, Txn)>, wake: Wake) -> std::io::Result<Guest> {
         let (jobs, todo) = mpsc::channel();
         let (tell, events) = mpsc::channel();
-        let in_process = (super::PROGRAM.get() == Some(&client.host.pid)).then(|| client.awaited_name());
+        let in_process = client.is_of_this_program().then(|| client.awaited_name());
         let stop = Arc::new(AtomicBool::new(false));
         for (id, txn) in resend {
             _ = jobs.send((id, txn, in_process.as_deref().map(Awaited::new)));

@@ -1234,7 +1234,7 @@ pub enum Object {
     /// A place of a PLC card, a terminal strip or a plug, with or without a symbol: the kind, the tag and what the
     /// place is called there (`plc:-A1:I0.3`, `terminal:-X1:5`, `pin:-XP1:4`), so that a free channel keeps its key
     /// when it is placed; also a function of a part or a potential not placed yet (`function:-K1:no 13-14`,
-    /// `potential::+48V`). A view keys its rows so (roots `plc_point`, `strip_terminal`, `plug_contact`, `unplaced`).
+    /// `potential::+48V`). A view keys its rows so (roots `plc_point`, `strip_terminal`, `plug_contact`, `plug_side`, `unplaced`).
     /// It has no properties.
     Place(String),
     /// An object of an analysis (a net, a PLC channel, a hose, a PCT loop, a marker, a connection, a terminal, a plug pin, a connection point, a core, a route, a bundle, a field cable, a bonding conductor or point, a row of the safety functions, a rule check, a circuit, source or item of the inspection and test report, a row of the load calculation or of a power supply, a switchgear assembly): its kind and its index among the rows of one

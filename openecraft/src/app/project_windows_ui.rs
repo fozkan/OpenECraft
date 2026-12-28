@@ -30,6 +30,9 @@ impl App {
         std::mem::swap(&mut self.session, &mut p.session);
         std::mem::swap(&mut self.editor, &mut p.editor);
         std::mem::swap(&mut self.review_ui, &mut p.review_ui);
+        std::mem::swap(&mut self.compare_ui, &mut p.compare_ui);
+        // Whether the pane is open is not one of the project.
+        std::mem::swap(&mut self.compare_ui.open, &mut p.compare_ui.open);
         std::mem::swap(&mut self.languages_ui, &mut p.languages_ui);
         // A pane asked for opens whichever project is in front.
         self.languages_ui.open |= std::mem::take(&mut p.languages_ui.open);
@@ -164,7 +167,7 @@ impl App {
         editor.share_graphics_card(&self.editor);
         editor.fit_pending = true;
         let n = self.projects.add();
-        self.parked.push(Parked { project: n, session, editor, review_ui: Default::default(), languages_ui: Default::default() });
+        self.parked.push(Parked { project: n, session, editor, review_ui: Default::default(), compare_ui: Default::default(), languages_ui: Default::default() });
         if let Some(id) = self.shell.windows.open(&mut self.dock, Pane::Project(n)) {
             self.raise_window = Some(id);
         }

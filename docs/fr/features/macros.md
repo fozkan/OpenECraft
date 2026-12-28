@@ -4,10 +4,10 @@ Réutilisation de circuits sous forme de macros avec variantes et espaces réser
 
 ## Macros
 
-Enregistrez une sélection (macro de fenêtre) ou une page entière (macro de page) dans
-une bibliothèque de macros (enregistrée avec l'application, import / export JSON). Les
-macros de fenêtre se placent à la souris (aperçu fantôme, les appareils reçoivent de
-nouveaux repères), les macros de page insèrent une page.
+Enregistrez une sélection ou une page entière dans
+une bibliothèque de macros (enregistrée avec l'application, import / export JSON). La
+macro
+d'une sélection se place à la souris (aperçu fantôme, les appareils reçoivent de nouveaux repères), celle d'une page entière insère une page.
 Les macros copiées emportent les définitions de symboles personnalisés, les affectations
 d'appareils et les articles de catalogue référencés, et pour leurs bornes, broches de
 connecteur et points API l'ordre, les ponts et les niveaux du bornier, l'ordre des
@@ -22,8 +22,7 @@ fonction et les désignations sont remplis à partir de **jeux de valeurs** lors
 l'insertion. **Variantes** : une macro peut contenir la même fonction en plusieurs
 versions (A, B, … – par exemple démarrage direct et étoile-triangle) ; enregistrez une
 sélection sous le nom d'une macro existante avec une autre variante, choisissez la
-variante lors de l'insertion. **Boîtes de macro** : les macros de fenêtre placées
-retiennent leur macro, leur variante, les valeurs des espaces réservés et leurs éléments
+variante lors de l'insertion. **Boîtes de macro** : les macros placées retiennent leur macro, leur variante, les valeurs des espaces réservés et leurs éléments
 (cadre en pointillé à l'écran, *Affichage › Boîtes de macro*) ;
 *Macros › Boîtes de macro › Mettre à jour les macros modifiées* remplace le contenu des
 boîtes dont la macro a changé dans la bibliothèque, une boîte modifiée sur la page est
@@ -65,9 +64,9 @@ ou la page entière comme macro ou autre variante (`variant`) d'une macro dans u
 fichier de bibliothèque de macros, avec les données de projet qu'elle utilise, comme
 l'éditeur ; `list_macros` et `delete_macro` affichent et suppriment les macros et les
 variantes du fichier. `insert_library_macro` insère la macro `name` du fichier dans sa
-variante (`variant`) avec les valeurs des espaces réservés (`values`) : une macro de
-fenêtre est placée en `x` / `y` comme boîte de macro, une macro de page devient une
-nouvelle page après `page`. Sans fichier, `make_macro` renvoie une macro en JSON et
+variante (`variant`) avec les valeurs des espaces réservés (`values`) : elle est
+placée en
+`x` / `y` comme boîte de macro, ou devient une nouvelle page après `page` si elle contient une page entière. Sans fichier, `make_macro` renvoie une macro en JSON et
 `insert_macro` la prend, ou une bibliothèque, sous forme de texte.
 
 **Types de représentation :** une macro peut contenir des éléments multifilaires,
@@ -133,6 +132,13 @@ comme bibliothèque de macros ; une sélection enregistrée sur une telle macro 
 paramètres. OpenECraft 0.1.7 et les versions antérieures les perdent en enregistrant la
 bibliothèque.
 
+Tout cela se modifie dans le volet des macros, sous l'aperçu de la macro choisie : *Ajouter
+un paramètre*, *Ajouter une combinaison* et *Ajouter une liaison*. L'aperçu montre la macro
+avec les valeurs sous *Insérer avec*, et l'œil à côté d'une combinaison y reprend ses valeurs.
+Une cellule vide d'une combinaison laisse le paramètre libre. Ce qui ne convient pas est
+listé sous *Paramètres*, et la macro n'est pas insérée ainsi. Un nouveau nom d'un paramètre
+passe aussi dans les combinaisons, jeux de valeurs, liaisons et espaces réservés.
+
 Le projet garde chaque macro à paramètres qu'il utilise, comme élément du type
 `component_class` de sa bibliothèque : sur un ordinateur sans la bibliothèque de macros, la
 mise à jour des boîtes et leur enregistrement fonctionnent toujours, et `sync_library`
@@ -140,10 +146,11 @@ en reprend une plus récente d'un autre projet. Quand la bibliothèque de macros
 version d'une telle macro, la boîte est signalée comme modifiée dans la bibliothèque ; le
 pointeur sur ce texte montre les différences, tout comme `update_macro` avec `dry_run`
 (`differences`), qui ne change rien. La mise à jour reprend la nouvelle version dans le projet.
+Le projet garde aussi chaque macro qu'une configuration (ci-dessous) peut contenir.
 
 Une boîte de macro placée garde les valeurs données, et `set_macro_values` les modifie sur place,
 la variante aussi : une prise simple devient triple avec USB et garde son repère d'appareil, ses
-fils et les textes modifiés à la main. Une page insérée depuis une macro de page avec des
+fils et les textes modifiés à la main. Une page insérée depuis une macro avec des
 paramètres a aussi une boîte de macro. Seul ce que les valeurs changent est écrit, aussi par-dessus
 une modification manuelle, que la réponse nomme. La modification est refusée quand un fil qui
 n'est pas de la macro perdrait son point de connexion, et le message nomme le fil. La mise à jour
@@ -152,6 +159,63 @@ que ses fils empêchent de changer, reste telle quelle et est nommée. Une entr�
 à un symbole se modifie dans la macro, pas dans le symbole. La vérification *Valeurs des macros
 placées* (`macro_values`) liste les macros dont les valeurs ne conviennent plus et celles dont des
 symboles ont été supprimés.
+
+*Propriétés* montre ces valeurs comme champs quand un élément d'une macro placée est sélectionné,
+ou rien sur une page issue d'une macro. Seules les valeurs qui ont une combinaison sont proposées.
+Une valeur donnée auparavant qui ne va pas avec la nouvelle cède : trois socles amènent USB, même
+si USB était désactivé. La flèche à côté d'un champ retire la valeur donnée. Le *Centre
+d'insertion* liste les préréglages d'une macro sous celle-ci et l'insère avec leurs valeurs.
+
+**Composants** : une macro peut contenir d'autres macros. Une station de pompage a une
+alimentation, une page par pompe et peut-être un chauffage :
+
+```json
+{
+  "parameters": [
+    {"name": "pumps", "kind": "number", "default": "2", "values": ["1", "2", "3", "4"]},
+    {"name": "power", "kind": "number", "default": "4"},
+    {"name": "heater", "kind": "bool", "default": "false"}
+  ],
+  "components": [
+    {"key": "supply", "macro": "Supply"},
+    {"key": "pump", "macro": "Pump feeder", "count": "pumps",
+     "values": {"number": "index", "variant": "if(power > 5.5, \"SD\", \"DOL\")"},
+     "structure": {"location": "join(\"\", \"P\", index)"}},
+    {"key": "heater", "macro": "Heater", "enable": "heater"}
+  ]
+}
+```
+
+`count`, `enable`, `values` et `structure` (les identifiants de structure `assignment`,
+`function`, `installation`, `location`, `other` et `product`) sont des expressions sur les
+paramètres de la macro ; `index` est le numéro du composant, à partir de 1. Un composant ne
+connaît que les valeurs qu'il reçoit, et prend de la macro qui l'entoure les identifiants de
+structure qu'il ne fixe pas. `macro` peut aussi être `{name}`, le choix d'un paramètre du type
+`macro`, qui liste les macros possibles. Un composant est une macro d'une page entière, ou une macro
+sans dessin qui ne fait qu'en contenir d'autres.
+
+`define_macro` prend aussi les `components`. Donnez-lui la bibliothèque qui contient leurs
+macros ; elle refuse les macros et paramètres inconnus, et une macro qui se contient
+elle-même, aussi à travers d'autres. `show_component_tree` (`macro`, `name`, `values`) liste
+ce que la macro contient avec ces valeurs : chaque composant avec son chemin (`pump[2]`), sa
+macro, ses valeurs, ses identifiants de structure et son état. Celui dont une règle échoue est
+un `error` avec la raison, et les autres sont tout de même résolus ; une macro de plus de
+1 000 composants est refusée. Insérer la macro insère son propre dessin sans les composants.
+
+Une **configuration** est une telle macro avec ses valeurs, gardée dans le projet.
+`create_config_instance` (`name`, `macro`, `library`, `values`, `structure`, `section`) en
+crée une et enregistre dans le projet chaque macro qu'elle peut contenir, aussi celles
+qu'une autre valeur choisirait ; elle est ainsi résolue également sur un ordinateur sans la
+bibliothèque de macros. `structure` donne les identifiants de structure autour de tous ses
+composants. `set_config_values` modifie les valeurs, les identifiants de structure et la
+section ; les valeurs sont vérifiées comme à l'insertion d'une macro. `pin_component` décide
+pour un composant, quoi que dise sa règle : `on`, `off` (avec tout ce qui est dessous) ou
+`detached` (sa page est à vous). `list_config_instances` liste les configurations avec leurs
+erreurs, `show_component_tree` avec `instance` en montre une en entier, et
+`delete_config_instance` la supprime. `update_macro` reprend dans le projet une version plus
+récente d'une de leurs macros. La vérification des données du projet nomme une macro
+manquante, un composant fixé qui n'existe plus et une page dont la configuration n'existe
+plus. Les pages ne sont pas encore générées à partir d'une configuration.
 
 **Macros EPLAN** : un fichier de macro de fenêtre (`.ema`, `.ems`) ouvert dans la
 bibliothèque de symboles, ou lu avec `import_ema`, donne une macro par type de
@@ -167,12 +231,19 @@ carte API restent des symboles, qui trouvent leur carte au placement.
 ## Configurateur
 
 **Configurateur** (*Données de projet › Configurateur…*) : des options avec leurs choix
-(par exemple `STARTER` = DOL / SD) et des règles qui insèrent une macro de page dans une
+(par exemple `STARTER` = DOL / SD) et des règles qui insèrent une macro d'une page entière dans une
 variante avec des valeurs d'espaces réservés (`NAME=Pump; POWER={POWER}`) quand leur
-condition est remplie (`STARTER=DOL & LINE!=2`, `LINE=1|2`). *Générer les pages* remplace
-les pages générées auparavant (marquées dans les propriétés de la page, à désactiver pour
-en garder une) ; les valeurs des options remplissent les espaces réservés `{OPTION}` ;
+condition est remplie (`STARTER=DOL & LINE!=2`, `LINE=1|2`). *Générer les pages* garde
+une page générée, avec ce qui y a été modifié, tant que sa règle donne la même macro, la même
+variante et les mêmes valeurs et que la macro est la même dans la bibliothèque ; les autres
+sont remplacées, et celles qu'aucune règle ne demande plus supprimées (les pages générées sont
+marquées dans les propriétés de la page, à désactiver pour en garder une) ; les valeurs des options remplissent les espaces réservés `{OPTION}` ;
 les problèmes (macro, variante ou option inconnue) l'arrêtent.
+
+Chaque règle a une clé (`get_configuration`) qui reste quand d'autres règles sont ajoutées ou
+supprimées. Une page générée et ses éléments nomment leur règle : la commande `made_by` donne
+la règle d'une page (`page`), d'un élément (`id`) ou d'un appareil (`device`), ou tout ce
+qu'une règle a généré (`rule`). La copie d'une telle page est une page à vous.
 
 ## Édition en tableaux
 

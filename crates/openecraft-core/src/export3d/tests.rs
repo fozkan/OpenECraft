@@ -89,6 +89,25 @@ fn a_makers_enclosure_is_exported_with_its_model() {
 }
 
 #[test]
+fn a_view_shows_the_door_crossings_and_an_exchange_file_does_not() {
+    let mut prj = crate::sample::demo_project();
+    let without = lineup_solids(&prj, &prj.layout.enclosures[0], true);
+    let id = prj.new_id();
+    prj.layout.enclosures[0].door_crossings.push(crate::model::routing3d::DoorCrossing { id, name: "C1".into(), y: 100.0, width: 50.0, ..Default::default() });
+    let e = &prj.layout.enclosures[0];
+    let with = lineup_solids(&prj, e, true);
+    let new: Vec<&Solid> = with.iter().filter(|s| s.color == CROSSING && s.name == "Door crossing C1").collect();
+    assert!(with.len() == without.len() + 1 && new.len() == 1);
+    let ys: Vec<f32> = new[0].triangles.iter().flatten().map(|q| q[1]).collect();
+    assert_eq!((ys.iter().copied().fold(f32::MAX, f32::min), ys.iter().copied().fold(f32::MIN, f32::max)), (e.height - 125.0, e.height - 75.0));
+    assert!(new[0].triangles.iter().flatten().all(|q| q[2] <= e.depth), "on the inside of the door");
+    // Without the doors a view leaves it out too.
+    let drawn = |doors: bool| crate::modelview::shown(&with, &crate::model::ModelView::default(), doors).iter().filter(|s| s.color == CROSSING).count();
+    assert_eq!((drawn(false), drawn(true)), (0, 1));
+    assert!(scene(&prj).iter().flat_map(|s| &s.solids).all(|s| !s.name.starts_with("Door crossing")));
+}
+
+#[test]
 fn a_line_up_brings_the_enclosures_bayed_beside_it() {
     let mut prj = crate::sample::demo_project();
     let mut second = prj.layout.enclosures[0].clone();

@@ -276,12 +276,12 @@ Definition – die Betriebsmittel (weitere Arten von Objekten folgen), die ein F
 gruppiert: nach der Struktur (`structure`), ein Betriebsmittel auch unter seinen weiteren Kennzeichen, nach dem Typ
 (`type`) oder nach dem Wert eines Formats wie `{"format": "device.location"}`. Ohne Ebenen ist die Ansicht eine
 Liste. `leaf` gibt den Titel eines Objekts an, `sorts` die Reihenfolge und `columns` weitere Texte, alle als
-Formate; jede der `inputs` ist ein Text, der die Objekte behält, die ihn enthalten. Zwölf Ansichten sind
+Formate; jede der `inputs` ist ein Text, der die Objekte behält, die ihn enthalten. Dreizehn Ansichten sind
 eingebaut, `devices_by_structure`, `devices_by_type`, `pages`, `pages_by_structure`, `connections` (die Nummerierungseinheiten der Verbindungen,
 Wurzel `wire_unit`, aus der Analyse), `cables`, `messages` (die Meldungen der Prüfung, Wurzel `issue`),
 `comments` (die Kommentare des Reviews, Wurzel `comment`), `plc` (die Kanäle der SPS-Karten, platziert und frei,
 Wurzel `plc_point`), `terminal_strips` (Klemmen und Reserveklemmen, Wurzel `strip_terminal`), `plugs` (Stifte und
-unbenutzte Stifte, Wurzel `plug_contact`) und `unplaced` (was noch kein Symbol hat, Wurzel `unplaced`), und Plugins können weitere mitbringen. `define_view`
+unbenutzte Stifte, Wurzel `plug_contact`), `plug_sides` (die Seiten der Stifte, Wurzel `plug_side`) und `unplaced` (was noch kein Symbol hat, Wurzel `unplaced`), und Plugins können weitere mitbringen. `define_view`
 speichert eine Ansicht im Projekt (eine gleichen Namens wird ersetzt, der Name einer eingebauten Ansicht wird
 abgelehnt), und `delete_view` löscht eine; der Projektordner hält jede in einer eigenen Datei. `list_views` listet
 alle Ansichten auf, und `run_view` zeigt eine Gruppe einer Ansicht, auch einer als JSON angegebenen, ohne sie zu

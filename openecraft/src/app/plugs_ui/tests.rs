@@ -9,7 +9,7 @@ fn frame(session: &mut Session, st: &mut PlugsUi) -> PlugsOut {
     let ctx = egui::Context::default();
     let mut out = PlugsOut::default();
     ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900., 700.))), ..Default::default() }, |ui| {
-        out = plugs_pane(session, &Plugins::new(Vec::<String>::new()), st, &[], ui);
+        out = plugs_pane(session, &Plugins::new(Vec::<String>::new()), &mut Default::default(), st, &[], ui);
     })
     .drop_without_applying_deltas();
     out

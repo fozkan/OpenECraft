@@ -157,6 +157,8 @@ the `Specified_…` occurrences of assembly parts.
 | Command | Does |
 | --- | --- |
 | `list_harnesses` | harnesses with wires, connectors, length, bundle diameter, topology source |
+| `create_harness`, `edit_harness`, `delete_harness` | make a harness (with the next free tag unless one is given), change its tag, description, part number and field length, delete it |
+| `assign_harness` | puts connections into a harness, each by its two ends (`-S1:13\|-K1:A1`) or its key, separated by semicolons; with an empty `harness` takes them out |
 | `harness_data` | the harness interface document (one or all harnesses) |
 | `harness_topology` | nodes, segments, the way of each wire, problems |
 | `store_harness_topology`, `clear_harness_topology` | store the derived topology for editing, drop it |

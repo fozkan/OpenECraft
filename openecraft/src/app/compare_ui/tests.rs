@@ -404,3 +404,121 @@ fn an_object_only_the_other_project_has_leads_to_no_page_by_a_scheme() {
     let changed = changes.iter().find(|c| c.object == "Page" && c.kind == Kind::Changed && c.old == "Rebuilt").unwrap();
     assert_eq!(page_of(changed, true), Some(a.pages[1].id));
 }
+
+/// Roadmap 2.25: the pane names who deleted an object, from the history of the project folder.
+#[test]
+fn a_deleted_object_is_shown_with_who_deleted_it_once_it_is_saved() {
+    use openecraft_core::settings::{self, Levels};
+    use openecraft_core::store::{layout, ProjectFolder};
+    let dir = std::env::temp_dir().join(format!("openecraft-compare-deleted-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    // With a project id, which every project of a user has and the sample does not.
+    let mut plant = openecraft_core::sample::demo_project();
+    plant.renew_id();
+    ProjectFolder::create(&dir.join("plant"), &plant).unwrap();
+    let manifest = std::fs::read_dir(dir.join("plant")).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap();
+    let mut session = Session::new(Project::default(), None);
+    // The history names the identity set when the project is opened.
+    let mut levels = Levels::default();
+    settings::set_in(&mut levels.user, settings::IDENTITY, "Ann").unwrap();
+    let plant = ProjectFolder::open(&manifest).unwrap().load().unwrap().project;
+    settings::with_levels(levels, || session.replace(plant, Some(manifest.display().to_string()), None));
+    assert!(!session.dirty(), "as the folder has it");
+    let before = project(&session);
+    assert!(!before.info.id.is_empty());
+    let gone = before.pages[before.pages.len() - 1].id;
+
+    session.edit_typed(openecraft_core::engine::Origin::Editor, "delete_page", |prj| {
+        let mut next = prj.clone();
+        next.pages.pop();
+        Ok(openecraft_core::engine::diff(prj, &next))
+    }).unwrap();
+    session.commit(true);
+    assert!(session.dirty(), "not saved yet");
+    let mut st = CompareUi::default();
+    st.set_kept("before".into(), before.clone());
+    frame(&mut session, &mut st);
+    let page = |st: &CompareUi| st.changes.iter().find(|c| c.object == "Page" && c.id == Some(gone)).cloned().unwrap();
+    assert_eq!((page(&st).kind, st.deletion(&page(&st))), (Kind::Removed, None));
+
+    // Saved, without another comparison.
+    let rev = st.diff_rev;
+    assert!(session.fold_committed() && !session.dirty());
+    frame(&mut session, &mut st);
+    let told = st.deletion(&page(&st)).cloned().unwrap();
+    assert_eq!((told.author.as_str(), told.command.as_str(), st.diff_rev), ("Ann", "delete_page", rev));
+    assert!(deletion_text(&told, false).contains("Ann") && deletion_text(&told, true).contains(&deletion_text(&told, false)));
+    assert_ne!(deletion_text(&told, true), deletion_text(&told, false));
+    assert!(!deletion_text(&openecraft_core::object_history::Deletion { author: String::new(), ..told }, false).contains("Ann"));
+    // By a scheme the ids say nothing, and another comparison forgets what was told.
+    st.set_scheme(Some("standard".into()));
+    frame(&mut session, &mut st);
+    assert!(st.changes.iter().all(|c| st.deletion(c).is_none()));
+    st.set_scheme(None);
+    // A file is one of this project by its project id; the ids of another project say nothing either.
+    for (id, told) in [(before.info.id.clone(), true), (Project::new_with_id().info.id, false)] {
+        let mut file = before.clone();
+        file.info.id = id;
+        st.set_file("plant.oec", file);
+        frame(&mut session, &mut st);
+        assert_eq!((page(&st).kind, st.deletion(&page(&st)).is_some()), (Kind::Removed, told));
+    }
+    drop(session);
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+/// Roadmap 2.25: the project of a file is checked with the open project as its reference, and neither changes.
+#[test]
+fn the_project_of_a_file_is_checked_against_the_open_one() {
+    use openecraft_core::issue::Severity;
+    use openecraft_core::model::{DeviceData, TextItem};
+    let prj = openecraft_core::sample::demo_project();
+    let mut file = prj.clone();
+    // Data without a device, an id used twice and a page name used twice.
+    let id = file.pages[1].symbols[0].id;
+    file.devices.insert("-Q99".into(), DeviceData { description: "gone".into(), ..Default::default() });
+    file.pages[2].texts.push(TextItem { id, text: "dup".into(), ..Default::default() });
+    let name = file.pages[1].name.clone();
+    file.pages[2].name = name;
+    let mut session = Session::new(prj, None);
+    let (before, rev) = (project(&session), session.history.rev);
+    let mut st = CompareUi::default();
+    st.set_file("sound.oec", before.clone());
+    frame(&mut session, &mut st);
+    assert!(st.incoming.report.is_none(), "only when it is asked for");
+    let check = |st: &mut CompareUi, session: &Session| {
+        let source = st.source.clone().unwrap().1;
+        st.incoming.start(&source, &session.prj, session.history.rev, &openecraft_jobs::Runner::inline());
+        st.incoming.report.clone().unwrap()
+    };
+    let (of, sound) = check(&mut st, &session);
+    assert!(of == rev && sound.passed && sound.compared && sound.findings.is_empty(), "{sound:?}");
+
+    st.set_file("broken.oec", file.clone());
+    assert!(st.incoming.report.is_none(), "another file, nothing checked yet");
+    check(&mut st, &session);
+    st.project_replaced(true);
+    assert!(st.incoming.report.is_none() && st.source.is_some(), "checked against the project before");
+    let (_, broken) = check(&mut st, &session);
+    assert!(!broken.passed && broken.data.iter().any(|l| l.severity == Severity::Error), "{broken:?}");
+    assert!(broken.data.iter().any(|l| l.text.contains("-Q99")), "{:?}", broken.data);
+    assert!(!broken.findings.is_empty());
+    frame(&mut session, &mut st);
+    assert_eq!((project(&session), session.history.rev, &*st.source.as_ref().unwrap().1), (before.clone(), rev, &file));
+
+    // The faults are those of the file: with the broken project open, a sound file passes.
+    let mut session = Session::new(file, None);
+    st.set_file("sound.oec", before);
+    frame(&mut session, &mut st);
+    assert!(check(&mut st, &session).1.passed);
+
+    // Without an id in common no finding could be recognised: all are listed, and the report says so.
+    let (a, b) = (unrelated(3), unrelated(7));
+    let all = openecraft_analysis::checked_analysis(&b).issues.len();
+    let mut session = Session::new(a, None);
+    st.set_file("unrelated.oec", b);
+    frame(&mut session, &mut st);
+    let (_, report) = check(&mut st, &session);
+    assert_eq!((report.compared, report.findings.len()), (false, all));
+    frame(&mut session, &mut st);
+}

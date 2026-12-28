@@ -36,6 +36,8 @@ fn job(key: &str, core: Option<CoreOf>) -> Job {
         laying: Laying::Surface,
         core,
         steps: Vec::new(),
+        crossing: Vec::new(),
+        crossed: Default::default(),
     }
 }
 

@@ -7,17 +7,21 @@
 //! step of a general rule holds where its duct or path is in the line-up (or room) the wire or
 //! cable runs through; the others have nothing to do with it. A rule that lays a route by hand
 //! ([`by_hand`]) stands alone: those below it add nothing, unless one above it leads the route.
+//!
+//! A step may also name a crossing of a door hinge ([`DoorCrossing`]). It is no part of the way through the ducts: it
+//! chooses where what goes to that leaf of the door crosses ([`super::crossings::taken`]), also for what is laid by hand
+//! in the cabinet.
 
 use super::network::{class_of_net, Steps};
-use super::{item_box, lineup_of, lineups, positions, Enclosure, Face, ItemKind, Layout, RoutedWire};
+use super::{doors, item_box, lineup_of, lineups, positions, Enclosure, Face, ItemKind, Layout, RoutedWire};
 use crate::geom::P;
 use crate::issue::{Issue, Severity};
-use crate::model::routing3d::{same_wire, Class, RouteKind, RouteRule, RouteStep, RuleTarget, Take};
+use crate::model::routing3d::{same_wire, Class, DoorCrossing, PathKind, RouteKind, RouteRule, RouteStep, RuleTarget, Take};
 use crate::model::Project;
 use crate::panel::EnclosureExt;
 use crate::parts::vec3::{add, dist, dot, scale, sub, V3};
 use openecraft_i18n::{tr, tr_fmt};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 /// A step of a rule for one wire or cable.
 #[derive(Clone, Copy, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -44,11 +48,21 @@ pub struct Ruled {
     pub led: bool,
     /// The steps that do not, with the rule that overrules them (`None`: there is no such way).
     pub skipped: Vec<(Step, Option<u64>)>,
+    /// The steps that decided which crossings of a door it takes.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub crossings: Vec<Step>,
 }
 
 impl Ruled {
     pub fn is_empty(&self) -> bool {
-        !self.led && self.skipped.is_empty()
+        !self.led && self.skipped.is_empty() && self.crossings.is_empty()
+    }
+
+    /// With what the rules made of another part of its way.
+    pub fn add(&mut self, other: Ruled) {
+        self.led |= other.led;
+        self.skipped.extend(other.skipped);
+        self.crossings.extend(other.crossings);
     }
 }
 
@@ -62,6 +76,17 @@ pub struct WireRules<'a> {
     places: Places,
     lineup: Vec<usize>,
     pos: Vec<V3>,
+    /// The door crossings a rule names.
+    crossings: HashSet<u64>,
+}
+
+/// What crosses a door hinge, for [`WireRules::crossing_steps`].
+#[derive(Clone, Copy)]
+pub enum Laying<'a> {
+    /// A wire between these ends.
+    Wire(&'a str, &'a str),
+    /// A cable, or a core of one.
+    Cable,
 }
 
 /// A wire the rules are asked for.
@@ -120,7 +145,10 @@ impl<'a> WireRules<'a> {
                 }
             }
         }
-        let mut rules = WireRules { layout, of, general, places: Places::default(), lineup: Vec::new(), pos: Vec::new() };
+        let on_doors = || layout.enclosures.iter().flat_map(|e| &e.door_crossings);
+        let named = |id: &u64| on_doors().any(|c| c.id == *id);
+        let crossings = if on_doors().next().is_none() { HashSet::new() } else { layout.route_rules.iter().flat_map(|r| r.objects()).map(|(.., object)| object).filter(named).collect() };
+        let mut rules = WireRules { layout, of, general, places: Places::default(), lineup: Vec::new(), pos: Vec::new(), crossings };
         if !rules.general.is_empty() {
             rules.places = Places::new(layout, layout.route_rules.iter().flat_map(|r| r.objects()).map(|(.., object)| object));
             rules.lineup = vec![0; layout.enclosures.len()];
@@ -146,8 +174,25 @@ impl<'a> WireRules<'a> {
         }
     }
 
-    /// The steps for the wire, those of the highest rule first; a rule written for the wire
-    /// the other way round has its steps turned round too.
+    /// The steps that name door crossings for what is laid (`potential` of a cable: the one all its cores carry, empty
+    /// for several), those of the highest rule first.
+    pub fn crossing_steps(&self, what: Laying, potential: &str, class: Class) -> Vec<Step> {
+        if self.crossings.is_empty() {
+            return Vec::new();
+        }
+        let (kind, own) = match what {
+            Laying::Wire(from, to) => (RouteKind::Wire, self.of.get(&ends(from, to))),
+            Laying::Cable => (RouteKind::Cable, None),
+        };
+        let rules = &self.layout.route_rules;
+        let mut list: Vec<usize> = own.into_iter().flatten().copied().collect();
+        list.extend(self.general.iter().copied().filter(|&n| names(&rules[n], kind, potential, class)));
+        list.sort_unstable();
+        list.into_iter().flat_map(|n| steps_of(&rules[n])).filter(|s| self.crossings.contains(&s.object)).collect()
+    }
+
+    /// The steps for the wire on its way through the ducts and paths, those of the highest rule first; a rule written
+    /// for the wire the other way round has its steps turned round too.
     pub fn steps(&self, w: &RuledWire) -> Vec<Step> {
         if self.is_empty() {
             return Vec::new();
@@ -168,6 +213,7 @@ impl<'a> WireRules<'a> {
                 _ => out.extend(steps_of(r)),
             }
         }
+        out.retain(|s| !self.crossings.contains(&s.object));
         mark_below(self.layout, &format!("{}|{}", w.from, w.to), &mut out);
         if !mixed {
             return out;
@@ -303,11 +349,11 @@ pub struct Laid<'a> {
     pub ruled: &'a Ruled,
 }
 
-/// The steps that decided the way of a wire or cable, those of the highest rule first: all that
-/// concern it but those skipped. Empty when no rule led it.
+/// The steps that decided the way of a wire or cable, those of the highest rule first: of those for
+/// ducts and paths all that concern it but those skipped. Empty when no rule led it.
 pub fn held(layout: &Layout, laid: &Laid) -> Vec<Step> {
     if !laid.ruled.led {
-        return Vec::new();
+        return laid.ruled.crossings.clone();
     }
     let near: Vec<usize> = laid.enclosures.iter().flat_map(|&ei| lineup_of(layout, ei)).collect();
     let mut out: Vec<Step> = Vec::new();
@@ -318,7 +364,7 @@ pub fn held(layout: &Layout, laid: &Laid) -> Vec<Step> {
         }
         for s in steps_of(r) {
             let skipped = laid.ruled.skipped.iter().any(|(x, _)| x.rule == s.rule && x.index == s.index);
-            let concerns = object(layout, s.object).is_some_and(|(ei, _)| own || near.contains(&ei));
+            let concerns = object(layout, s.object).is_some_and(|(ei, _)| own || near.contains(&ei)) || laid.ruled.crossings.contains(&s);
             if !skipped && concerns && out.iter().all(|h| h.object != s.object) {
                 out.push(s);
             }
@@ -327,7 +373,7 @@ pub fn held(layout: &Layout, laid: &Laid) -> Vec<Step> {
     out
 }
 
-/// Sets what rule `id` does with the duct or path `object`: a further step, or the step there is.
+/// Sets what rule `id` does with the duct, path or door crossing `object`: a further step, or the step there is.
 pub fn set_step(layout: &mut Layout, id: u64, take: Take, object: u64) {
     let Some(r) = layout.route_rules.iter_mut().find(|r| r.id == id) else { return };
     match r.steps.iter_mut().find_map(|s| match s {
@@ -339,7 +385,7 @@ pub fn set_step(layout: &mut Layout, id: u64, take: Take, object: u64) {
     }
 }
 
-/// Leads the wire `key` (of this potential and class) through or round the duct or path `object`:
+/// Leads the wire `key` (of this potential and class) through or round the duct, path or door crossing `object`:
 /// a step of its first rule, or a new one at the head of the list, before the general rules. Where
 /// a rule above disagrees about the object, its rule moves to the head too. Returns the id of the rule.
 pub fn lead_wire(prj: &mut Project, key: &str, (potential, class): (&str, Class), take: Take, object: u64) -> u64 {
@@ -378,6 +424,32 @@ fn object(layout: &Layout, id: u64) -> Option<(usize, Vec<V3>)> {
     })
 }
 
+/// The door crossing `id` with its enclosure.
+fn crossing(layout: &Layout, id: u64) -> Option<(usize, &DoorCrossing)> {
+    layout.enclosures.iter().enumerate().find_map(|(ei, e)| e.door_crossings.iter().find(|c| c.id == id).map(|c| (ei, c)))
+}
+
+/// The path or door crossing `id` does not admit what is of this kind and class.
+fn refuses(layout: &Layout, id: u64, kind: RouteKind, class: Class) -> bool {
+    let no = |k: PathKind, classes: &[Class]| !k.accepts(kind) || !(classes.is_empty() || classes.contains(&class));
+    let path = || layout.enclosures.iter().flat_map(|e| &e.paths).find(|x| x.id == id);
+    crossing(layout, id).map(|(_, c)| no(c.kind, &c.classes)).or_else(|| path().map(|x| no(x.kind, &x.classes))).unwrap_or(false)
+}
+
+/// The wire goes over the hinge the crossing `c` of the enclosure `ei` is at.
+fn crosses(layout: &Layout, w: &RoutedWire, ei: usize, c: &DoorCrossing) -> bool {
+    let e = &layout.enclosures[ei];
+    let there = |k: usize, at: Option<V3>| k == ei && at.is_some_and(|q| doors::leaf_index(e, q[0]) == c.leaf);
+    !w.on_door() && (there(w.enclosure, w.door.0) || there(w.last_enclosure(), w.door.1))
+}
+
+/// Something the rule `r` applies to runs over the hinge of this leaf (`at`: enclosure, leaf) of a door: where one does,
+/// a step of the rule for a crossing there decided it or was skipped.
+fn crossed(r: &RouteRule, at: (usize, usize), layout: &Layout, ruled: &[&Ruled]) -> bool {
+    let there: Vec<usize> = steps_of(r).filter(|s| s.take == Take::Through && crossing(layout, s.object).is_some_and(|(ei, c)| (ei, c.leaf) == at)).map(|s| s.index).collect();
+    ruled.iter().any(|x| x.crossings.iter().chain(x.skipped.iter().map(|(s, _)| s)).any(|s| s.rule == r.id && there.contains(&s.index)))
+}
+
 fn duct_line(e: &Enclosure, duct: &super::PanelItem) -> [V3; 2] {
     let (lo, hi) = item_box(e, duct);
     let middle = scale(add(lo, hi), 0.5);
@@ -390,11 +462,14 @@ fn duct_line(e: &Enclosure, duct: &super::PanelItem) -> [V3; 2] {
     [end(lo), end(hi)]
 }
 
-/// The duct or path `id`: its enclosure and how it is named in a message.
+/// The duct, path or door crossing `id`: its enclosure and how it is named in a message.
 pub fn object_name(layout: &Layout, id: u64) -> Option<(usize, String)> {
     layout.enclosures.iter().enumerate().find_map(|(ei, e)| {
         if let Some(path) = e.paths.iter().find(|x| x.id == id) {
             return Some((ei, tr_fmt!("routing path {} ({})", path.name, e.name)));
+        }
+        if let Some(c) = e.door_crossings.iter().find(|c| c.id == id) {
+            return Some((ei, tr_fmt!("door crossing {} ({})", c.name, e.name)));
         }
         e.items.iter().find(|i| i.id == id && i.kind == ItemKind::Duct).map(|d| {
             let c = d.center();
@@ -428,6 +503,8 @@ pub fn problems(prj: &Project, wiring: &[RoutedWire], cables: &[RuledCable], lea
         let mut say = |issue: Issue, what: String| out.push(issue.about([r.id]).discriminated(what));
         let wire = key.as_str().split_once('|').and_then(|(a, b)| wires.get(&ends(a, b)).copied());
         let label = key.as_str().replace('|', " – ");
+        // It names a duct or path there is, and none of its door crossings holds.
+        let inside = steps_of(r).any(|s| object(layout, s.object).is_some()) && wire.is_some_and(|w| w.ruled.crossings.iter().all(|s| s.rule != r.id));
         match wire {
             None => say(crate::issue!(Severity::Warning, None, "Routing rule {}: the wire {} is not in the panel wiring", n, label), "wire".into()),
             Some(w) if !w.cable.is_empty() => {
@@ -435,7 +512,7 @@ pub fn problems(prj: &Project, wiring: &[RoutedWire], cables: &[RuledCable], lea
                 continue;
             }
             // Not laid in the ducts at all: every step is skipped for that.
-            Some(w) if !w.ruled.led && !r.steps.is_empty() && (w.on_door() && w.legs.is_empty() || runs_between_points(layout, (w.enclosure, w.last_enclosure()), w.items)) => {
+            Some(w) if !w.ruled.led && inside && (w.on_door() && w.legs.is_empty() || runs_between_points(layout, (w.enclosure, w.last_enclosure()), w.items)) => {
                 say(crate::issue!(Severity::Warning, None, "Routing rule {}: the wire {} is not laid through the cable ducts of the mounting plate, the rule does not lead it", n, label), "wire".into());
                 continue;
             }
@@ -447,19 +524,23 @@ pub fn problems(prj: &Project, wiring: &[RoutedWire], cables: &[RuledCable], lea
             let step = index + 1;
             let what = format!("step {step}");
             let Some((ei, name)) = object_name(layout, s.object) else {
-                say(crate::issue!(Severity::Warning, None, "Routing rule {}: the cable duct or routing path of step {} is gone, the step is skipped", n, step), what);
+                say(crate::issue!(Severity::Warning, None, "Routing rule {}: the cable duct, routing path or door crossing of step {} is gone, the step is skipped", n, step), what);
                 continue;
             };
             let Some(w) = wire else { continue };
+            if s.take == Take::Through && crossing(layout, s.object).is_some_and(|(ei, c)| !crosses(layout, w, ei, c)) {
+                say(crate::issue!(Severity::Warning, None, "Routing rule {}: the wire {} does not run over the door hinge of the {}, step {} is skipped", n, label, name, step), what);
+                continue;
+            }
             let Some((_, by)) = w.ruled.skipped.iter().find(|(x, _)| x.rule == r.id && x.index == index) else { continue };
             let e = &layout.enclosures[ei];
             let path = e.paths.iter().find(|x| x.id == s.object);
             let closed = path.map_or_else(|| e.item(s.object).is_some_and(|i| i.closed), |x| x.closed);
-            let issue = match (by.and_then(|id| number.get(&id)), s.take, path) {
-                (Some(higher), ..) => crate::issue!(Severity::Info, None, "Routing rule {}: step {} is overruled by routing rule {}", n, step, higher),
-                (_, Take::Avoid, _) => crate::issue!(Severity::Warning, None, "Routing rule {}: the wire {} finds no way that avoids the {}, step {} is skipped", n, label, name, step),
+            let issue = match (by.and_then(|id| number.get(&id)), s.take) {
+                (Some(higher), _) => crate::issue!(Severity::Info, None, "Routing rule {}: step {} is overruled by routing rule {}", n, step, higher),
+                (_, Take::Avoid) => crate::issue!(Severity::Warning, None, "Routing rule {}: the wire {} finds no way that avoids the {}, step {} is skipped", n, label, name, step),
                 _ if closed => crate::issue!(Severity::Warning, None, "Routing rule {}: the {} is closed, step {} is skipped", n, name, step),
-                (_, _, Some(x)) if !x.kind.accepts(RouteKind::Wire) || !(x.classes.is_empty() || x.classes.contains(&class_of_net(prj, &w.net))) => {
+                _ if refuses(layout, s.object, RouteKind::Wire, class_of_net(prj, &w.net)) => {
                     crate::issue!(Severity::Warning, None, "Routing rule {}: the {} does not admit the wire {}, step {} is skipped", n, name, label, step)
                 }
                 _ => crate::issue!(Severity::Warning, None, "Routing rule {}: the wire {} finds no way through the {}, step {} is skipped", n, label, name, step),
@@ -489,10 +570,10 @@ enum Why {
     NoWay,
 }
 
-/// The highest rule that leads the wire.
+/// The highest rule that leads the wire through ducts or paths.
 fn first_led(prj: &Project, w: &RoutedWire) -> Option<u64> {
     let (key, enclosures) = (format!("{}|{}", w.from, w.to), [w.enclosure, w.last_enclosure()]);
-    held(&prj.layout, &Laid { kind: RouteKind::Wire, key: &key, potential: &w.potential, class: class_of_net(prj, &w.net), enclosures: &enclosures, ruled: &w.ruled }).first().map(|s| s.rule)
+    held(&prj.layout, &Laid { kind: RouteKind::Wire, key: &key, potential: &w.potential, class: class_of_net(prj, &w.net), enclosures: &enclosures, ruled: &w.ruled }).iter().find(|s| object(&prj.layout, s.object).is_some()).map(|s| s.rule)
 }
 
 /// The problems of the rules that lay a route by hand: the route is gone (`exists`), or the duct a point lies in.
@@ -564,7 +645,7 @@ fn general_problems(prj: &Project, (n, r): (usize, &RouteRule), number: &HashMap
     let mut hand: Vec<String> = wires.iter().filter(|w| near.contains(&w.enclosure) && above(&format!("{}|{}", w.from, w.to), &w.ruled)).map(|w| format!("{} – {}", w.from, w.to)).collect();
     hand.extend(of_cables().filter(|c| above(c.tag, c.ruled)).map(|c| c.tag.to_string()));
     let mut unused: Vec<String> = wires.iter().filter(|w| by_hand(layout, &format!("{}|{}", w.from, w.to)).is_some() && first_led(prj, w) == Some(r.id)).map(|w| format!("{} – {}", w.from, w.to)).collect();
-    let leads = |c: &RuledCable| c.ruled.led && by_hand(layout, c.tag).is_some_and(|h| h > place) && steps_of(r).any(|s| c.ruled.skipped.iter().all(|(x, _)| (x.rule, x.index) != (s.rule, s.index)));
+    let leads = |c: &RuledCable| c.ruled.led && by_hand(layout, c.tag).is_some_and(|h| h > place) && steps_of(r).filter(|s| object(layout, s.object).is_some()).any(|s| c.ruled.skipped.iter().all(|(x, _)| (x.rule, x.index) != (s.rule, s.index)));
     unused.extend(of_cables().filter(|c| leads(c)).map(|c| c.tag.to_string()));
     if !unused.is_empty() {
         say(crate::issue!(Severity::Warning, None, "Routing rule {}: it leads routes laid by hand, whose control points are not used: {}", n, some(&unused)), "control points".into());
@@ -578,23 +659,28 @@ fn general_problems(prj: &Project, (n, r): (usize, &RouteRule), number: &HashMap
         .chain(cables.iter().map(|c| (c.tag.to_string(), RouteKind::Cable, c.class, c.ruled)))
         .filter(|l| !l.3.skipped.is_empty())
         .collect();
+    let ruled: Vec<&Ruled> = wires.iter().map(|w| &w.ruled).chain(cables.iter().map(|c| c.ruled)).collect();
     for s in steps_of(r) {
         let index = s.index;
         let step = index + 1;
         let Some((ei, name)) = object_name(layout, s.object) else {
-            say(crate::issue!(Severity::Warning, None, "Routing rule {}: the cable duct or routing path of step {} is gone, the step is skipped", n, step), format!("step {step}"));
+            say(crate::issue!(Severity::Warning, None, "Routing rule {}: the cable duct, routing path or door crossing of step {} is gone, the step is skipped", n, step), format!("step {step}"));
             continue;
         };
+        if known && s.take == Take::Through && crossing(layout, s.object).is_some_and(|(_, c)| !crossed(r, (ei, c.leaf), layout, &ruled)) {
+            say(crate::issue!(Severity::Warning, None, "Routing rule {}: nothing it applies to runs over the door hinge of the {}, step {} is skipped", n, name, step), format!("step {step} hinge"));
+            continue;
+        }
         let path = layout.enclosures[ei].paths.iter().find(|x| x.id == s.object);
         let closed = path.map_or_else(|| layout.enclosures[ei].item(s.object).is_some_and(|i| i.closed), |x| x.closed);
         let mut reasons: Vec<(Why, Vec<String>)> = Vec::new();
         for (label, kind, class, ruled) in &led {
             let Some((_, by)) = ruled.skipped.iter().find(|(x, _)| x.rule == r.id && x.index == index) else { continue };
-            let why = match (by.and_then(|id| number.get(&id)), s.take, path) {
-                (Some(&higher), ..) => Why::Overruled(higher),
-                (_, Take::Avoid, _) => Why::Avoid,
+            let why = match (by.and_then(|id| number.get(&id)), s.take) {
+                (Some(&higher), _) => Why::Overruled(higher),
+                (_, Take::Avoid) => Why::Avoid,
                 _ if closed => Why::Closed,
-                (_, _, Some(x)) if !x.kind.accepts(*kind) || !(x.classes.is_empty() || x.classes.contains(class)) => Why::Refused,
+                _ if refuses(layout, s.object, *kind, *class) => Why::Refused,
                 _ => Why::NoWay,
             };
             match reasons.iter_mut().find(|x| x.0 == why) {

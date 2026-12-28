@@ -111,13 +111,14 @@ fn lead(prj: &mut Project, pick: &RulePick, object: u64) {
     }
 }
 
-/// The cable ducts and routing paths of the line-up of enclosure `ei` a rule can name.
+/// The cable ducts, routing paths and door crossings of the line-up of enclosure `ei` a rule can name.
 fn objects(prj: &Project, ei: usize) -> Vec<(u64, String)> {
     let named = |id: u64| route_rules::object_name(&prj.layout, id).map(|(_, name)| (id, name));
     let of = |k: usize| {
         let e = &prj.layout.enclosures[k];
         let ducts = e.items.iter().filter(|i| i.kind == ItemKind::Duct && i.face == Face::Plate).map(|i| i.id);
-        ducts.chain(e.paths.iter().filter(|x| x.face.is_none()).map(|x| x.id)).filter_map(named).collect::<Vec<_>>()
+        let paths = e.paths.iter().filter(|x| x.face.is_none()).map(|x| x.id);
+        ducts.chain(paths).chain(e.door_crossings.iter().map(|c| c.id)).filter_map(named).collect::<Vec<_>>()
     };
     panel::lineup_of(&prj.layout, ei).into_iter().flat_map(of).collect()
 }

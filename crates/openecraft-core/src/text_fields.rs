@@ -224,8 +224,7 @@ pub fn origin(prj: &Project, idx: &Index, page_i: usize, owner: u64, key: FieldK
         FieldKey::OnlyPin => offset(pin(0).map(|l| l.pos - s.pos - s.pin_text.as_ref().map_or_else(P::default, |a| a.offset)).unwrap_or_default()),
         FieldKey::Intr(t) => offset(def.as_deref().map(|d| intr_place(d, s, t).offset).unwrap_or_default()),
         FieldKey::ContactImage => offset(def.as_deref().and_then(|d| render::contact_image(prj, idx, page_i, d, s)).map(|c| c.origin - s.pos).unwrap_or_default()),
-        // In the orientation of the symbol, as it is kept.
-        FieldKey::Symbol(i) => offset(def.as_deref().and_then(|d| symbol_field(prj, page_i, d, s, i)).map(|f| (f.pos - s.pos).untransform(s.rot, s.mirror)).unwrap_or_default()),
+        FieldKey::Symbol(i) => offset(def.as_deref().map(|d| origin_of_symbol_field(prj, page_i, d, s, i)).unwrap_or_default()),
         FieldKey::Label(_) | FieldKey::Core(_) | FieldKey::ItemLabel | FieldKey::Element => Origin::default(),
     }
 }
@@ -248,11 +247,45 @@ pub fn edit_symbol_field(prj: &mut Project, page_i: usize, owner: u64, i: usize,
     let Some(s) = prj.pages[page_i].symbols.iter().find(|s| s.id == owner) else { return };
     let Some(field) = prj.symbol(&s.sym).and_then(|d| symbol_field(prj, page_i, &d, s, i)) else { return };
     let Some(s) = prj.pages[page_i].symbols.iter_mut().find(|s| s.id == owner) else { return };
-    let mut t = s.user_defined.texts.remove(&field.key).unwrap_or_default();
+    let mut t = field.set.clone();
     edit(&mut t);
-    if t != TextSettings::default() {
-        s.user_defined.texts.insert(field.key, t);
+    render::symbol_fields::write(s, &field, t);
+}
+
+/// The fields for the tag and the label in the graphics of a placed symbol that show a text, with
+/// their areas: what is dragged at a selected symbol outside text mode.
+pub fn tag_and_label(prj: &Project, page_i: usize, def: &SymbolDef, s: &SymbolInst) -> Vec<(FieldKey, R)> {
+    use render::symbol_fields::{draw, symbol_fields, LABEL, TAG};
+    let shown = symbol_fields(prj, page_i, def, s).into_iter().enumerate().filter(|(_, f)| f.key == TAG || f.key == LABEL);
+    shown
+        .filter_map(|(i, f)| {
+            let corners = render::readability::drawn_frame(|d| draw(d, (f.pos, f.style), &f.text, render::Ink::Text))?;
+            let mut area = R::nothing();
+            corners.into_iter().for_each(|q| area.extend(q));
+            Some((FieldKey::Symbol(i), area))
+        })
+        .collect()
+}
+
+/// Whether [`reset_places`] has something to take back at `s`.
+pub fn has_places(s: &SymbolInst) -> bool {
+    s.tag_offset.is_some() || s.label_place.is_some() || s.xref_place.is_some() || s.user_defined.texts.values().any(|t| t.offset.is_some())
+}
+
+/// Takes the tag, the label or name, the cross reference and the texts of the graphics of the
+/// symbols `owners` back to their automatic places; their other settings stay. Returns how many
+/// symbols changed.
+pub fn reset_places(prj: &mut Project, page_i: usize, owners: &BTreeSet<u64>) -> usize {
+    let mut changed = 0;
+    for s in prj.pages[page_i].symbols.iter_mut().filter(|s| owners.contains(&s.id) && has_places(s)) {
+        (s.tag_offset, s.label_place, s.xref_place) = (None, None, None);
+        s.user_defined.texts.retain(|_, t| {
+            t.offset = None;
+            *t != TextSettings::default()
+        });
+        changed += 1;
     }
+    changed
 }
 
 /// The user defined settings of the symbols `owners` without those that are as the symbol gives
@@ -308,6 +341,11 @@ pub fn copy_settings(prj: &mut Project, page_i: usize, from: u64, to: &BTreeSet<
     // The middle of each text, relative to the symbol: a place kept on the page is turned by it, so
     // that the text comes to lie on the same side of a turned symbol without being turned itself.
     let middles: Vec<(FieldKey, P)> = page_fields(prj, page_i, Some(&BTreeSet::from([from]))).into_iter().map(|f| (f.key, f.bounds.center() - src.pos)).collect();
+    // The field of the graphics that is placed by hand, else the tag block or the name.
+    let by_hand = prj.symbol(&src.sym).map_or_else(Vec::new, |d| render::symbol_fields::symbol_fields(prj, page_i, &d, &src));
+    let field = |name: &str, other: FieldKey| by_hand.iter().position(|f| f.by_hand && f.key == name).map_or(other, FieldKey::Symbol);
+    let tag = field(render::symbol_fields::TAG, FieldKey::Tag);
+    let label = field(render::symbol_fields::LABEL, FieldKey::Intr(IntrText::Label));
     let mut taken = 0;
     for s in prj.pages[page_i].symbols.iter_mut().filter(|s| s.id != from && to.contains(&s.id) && s.sym == src.sym) {
         let (rot, mirror) = (s.rot, s.mirror);
@@ -318,12 +356,12 @@ pub fn copy_settings(prj: &mut Project, page_i: usize, from: u64, to: &BTreeSet<
         let placed = |key: FieldKey, t: Option<TextPlace>| t.map(|t| TextPlace { offset: place(key, t.offset), ..t });
         // A device box drawn to a size has no texts of the graphics to set.
         s.user_defined.texts = if s.size.is_none() { src.user_defined.texts.clone() } else { Default::default() };
-        s.tag_offset = src.tag_offset.map(|o| place(FieldKey::Tag, o));
+        s.tag_offset = src.tag_offset.map(|o| place(tag, o));
         s.tag_text = src.tag_text.clone();
         s.pin_placements = src.pin_placements.clone();
         s.pin_label = src.pin_label.map(|l| PinLabel { offset: place(FieldKey::OnlyPin, l.offset), ..l });
         s.pin_text = src.pin_text.clone();
-        s.label_place = placed(FieldKey::Intr(IntrText::Label), src.label_place);
+        s.label_place = placed(label, src.label_place);
         s.xref_place = placed(FieldKey::Intr(IntrText::Xref), src.xref_place);
         s.contact_image_offset = src.contact_image_offset.map(|o| place(FieldKey::ContactImage, o));
         s.contact_text = src.contact_text.clone();
@@ -372,6 +410,9 @@ pub fn place(prj: &mut Project, idx: &Index, page_i: usize, owner: u64, key: Fie
             edit_symbol_field(prj, page_i, owner, i, |t| t.offset = Some(to));
         }
         _ => {
+            if key == FieldKey::Tag {
+                keep_tag_field(prj, page_i, owner);
+            }
             let Some(s) = prj.pages[page_i].symbols.iter_mut().find(|s| s.id == owner) else { return };
             match key {
                 FieldKey::Tag => s.tag_offset = Some(to),
@@ -394,6 +435,23 @@ pub fn place(prj: &mut Project, idx: &Index, page_i: usize, owner: u64, key: Fie
             }
         }
     }
+}
+
+/// Before the tag block of a symbol that writes its tag in a field is first placed by hand: the
+/// field keeps its place, so that only the block (function text, cross references) moves.
+fn keep_tag_field(prj: &mut Project, page_i: usize, owner: u64) {
+    let Some(s) = prj.pages[page_i].symbols.iter().find(|s| s.id == owner && s.tag_offset.is_none()) else { return };
+    let Some(def) = prj.symbol(&s.sym) else { return };
+    let tag = render::symbol_fields::symbol_fields(prj, page_i, &def, s).into_iter().position(|f| f.key == render::symbol_fields::TAG && f.set.offset.is_none());
+    if let Some(i) = tag {
+        let from = origin_of_symbol_field(prj, page_i, &def, s, i);
+        edit_symbol_field(prj, page_i, owner, i, |t| t.offset = Some(from));
+    }
+}
+
+/// The place of text `i` of the graphics of `s` in the orientation of the symbol, as it is kept.
+fn origin_of_symbol_field(prj: &Project, page_i: usize, def: &SymbolDef, s: &SymbolInst, i: usize) -> P {
+    symbol_field(prj, page_i, def, s, i).map(|f| (f.pos - s.pos).untransform(s.rot, s.mirror)).unwrap_or_default()
 }
 
 fn wire_mut(prj: &mut Project, page_i: usize, id: u64) -> Option<&mut Wire> {
@@ -630,6 +688,10 @@ pub fn reset(prj: &mut Project, page_i: usize, owner: u64, key: FieldKey) -> boo
             }
         }
     }
+    // The tag field that stayed when the block was placed ([`keep_tag_field`]) follows its symbol again.
+    if key == FieldKey::Tag {
+        drop_given(prj, &BTreeSet::from([owner]));
+    }
     let page = &prj.pages[page_i];
     before != (page.symbols.iter().find(|s| s.id == owner).cloned(), page.wires.iter().find(|w| w.id == owner).cloned())
 }
@@ -769,8 +831,8 @@ pub struct Snapshot {
     page: usize,
     symbols: Vec<SymbolInst>,
     wires: Vec<Wire>,
-    /// The names of the texts of the graphics of each symbol.
-    symbol_keys: Vec<(u64, Vec<String>)>,
+    /// The texts of the graphics of each symbol.
+    graphics: Vec<(u64, Vec<render::symbol_fields::SymbolField>)>,
     /// The texts of the fields that take one.
     values: Vec<(u64, FieldKey, String)>,
 }
@@ -794,13 +856,17 @@ impl Snapshot {
             for i in 0..s.props.len() {
                 self.values.push((s.id, FieldKey::Prop(i), value_of(prj, page_i, s.id, FieldKey::Prop(i))));
             }
-            let keys = prj.symbol(&s.sym).map(|d| render::symbol_fields::symbol_fields(prj, page_i, &d, s).into_iter().map(|f| f.key).collect());
-            self.symbol_keys.push((s.id, keys.unwrap_or_default()));
+            let texts = prj.symbol(&s.sym).map(|d| render::symbol_fields::symbol_fields(prj, page_i, &d, s));
+            self.graphics.push((s.id, texts.unwrap_or_default()));
             self.symbols.push(s.clone());
         }
         for w in page.wires.iter().filter(|w| owners.contains(&w.id) && !kept.contains(&w.id)) {
             self.wires.push(w.clone());
         }
+    }
+
+    fn graphic(&self, owner: u64, i: usize) -> Option<&render::symbol_fields::SymbolField> {
+        self.graphics.iter().find(|(o, _)| *o == owner).and_then(|(_, texts)| texts.get(i))
     }
 
     /// The field as it was kept: its place and look in the form the project keeps them.
@@ -822,7 +888,7 @@ impl Snapshot {
             FieldKey::Intr(IntrText::Label) => Kept::Intr(s.label_place),
             FieldKey::Intr(IntrText::Xref) => Kept::Intr(s.xref_place),
             FieldKey::ContactImage => Kept::Contact(s.contact_image_offset, s.contact_text.clone()),
-            FieldKey::Symbol(i) => Kept::Symbol(self.symbol_keys.iter().find(|(o, _)| *o == owner).and_then(|(_, keys)| keys.get(i)).and_then(|k| s.user_defined.texts.get(k)).cloned().unwrap_or_default()),
+            FieldKey::Symbol(i) => Kept::Symbol(self.graphic(owner, i).map(|f| f.set.clone()).unwrap_or_default()),
             _ => return None,
         })
     }
@@ -865,7 +931,21 @@ impl Snapshot {
                     edit_prop(prj, page_i, owner, key_index(key), |x| *x = pp);
                 }
             }
-            Kept::Symbol(t) => edit_symbol_field(prj, page_i, owner, key_index(key), |x| *x = t),
+            Kept::Symbol(t) => {
+                // A place by hand taken back meanwhile is given again as it was.
+                let kept = self.graphic(owner, key_index(key)).filter(|f| f.by_hand).zip(self.symbols.iter().find(|s| s.id == owner));
+                if let (Some((f, was)), Some(s)) = (kept, prj.pages[page_i].symbols.iter_mut().find(|s| s.id == owner)) {
+                    if let Some(own) = s.user_defined.texts.get_mut(&f.key) {
+                        own.offset = None;
+                    }
+                    if f.key == render::symbol_fields::TAG {
+                        s.tag_offset = was.tag_offset;
+                    } else {
+                        s.label_place = was.label_place;
+                    }
+                }
+                edit_symbol_field(prj, page_i, owner, key_index(key), |x| *x = t);
+            }
             other => {
                 let Some(s) = prj.pages[page_i].symbols.iter_mut().find(|s| s.id == owner) else { return false };
                 match (other, key) {

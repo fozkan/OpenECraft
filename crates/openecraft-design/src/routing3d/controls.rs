@@ -308,7 +308,7 @@ pub fn move_control(prj: &mut Project, key: &str, index: usize, at: V3) -> Resul
         Some(_) => super::manual::point_at(prj, k, at, 0.0, 0.5),
         None => ControlPoint { enclosure: prj.layout.enclosures[k].id, at: sub(at, pos[k]), ..Default::default() },
     };
-    prj.edit_control(key, |own| own.points[index] = ControlPoint { slant: c.slant, joint: c.joint, ..point });
+    prj.edit_control(key, |own| own.points[index] = ControlPoint { slant: c.slant, auto: c.auto, joint: c.joint, ..point });
     Ok(())
 }
 
@@ -326,11 +326,13 @@ pub fn remove_control(prj: &mut Project, key: &str, index: Option<usize>) -> Res
     let n = match index {
         Some(i) if i < c.points.len() => {
             // The stretches on both of its sides become one: slanted where both were.
-            let slant = c.points[i].slant;
-            match c.points.get_mut(i + 1) {
-                Some(next) => next.slant &= slant,
-                None => c.slant_end &= slant,
-            }
+            // (And the automatic routing lays it where that laid one of them.)
+            let ControlPoint { slant, auto, .. } = c.points[i];
+            let (slants, autos) = match c.points.get_mut(i + 1) {
+                Some(next) => (&mut next.slant, &mut next.auto),
+                None => (&mut c.slant_end, &mut c.auto_end),
+            };
+            (*slants, *autos) = (*slants && slant, *autos || auto);
             let mut stretches = joint_stretches(&c.points);
             let (stretch, joint) = (stretches.remove(i), c.points.remove(i).joint);
             let before = c.points.len();
@@ -349,7 +351,7 @@ pub fn remove_control(prj: &mut Project, key: &str, index: Option<usize>) -> Res
             // Beside the other route all its way again: no points of its own.
             if joined && !c.joined() {
                 c.points.clear();
-                c.slant_end = false;
+                (c.slant_end, c.auto_end) = (false, false);
             }
             gone
         }
@@ -357,6 +359,7 @@ pub fn remove_control(prj: &mut Project, key: &str, index: Option<usize>) -> Res
         None => {
             let followed = usize::from(c.follow.take().is_some());
             c.then.clear();
+            (c.slant_end, c.auto_end) = (false, false);
             std::mem::take(&mut c.points).len().max(followed)
         }
     };

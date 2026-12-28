@@ -9,7 +9,7 @@ use super::replace_symbol::Outside;
 use openecraft_api::Plugins;
 use openecraft_core::collab::{kept_boxes, ReadOnly};
 use crate::insert_center::{CatalogNode, Entry};
-use openecraft_core::macro_class::MacroClassExt;
+use openecraft_core::macro_class::{MacroClassExt, VARIANT};
 use openecraft_core::macros::{self, Macro, MacroKind, MacroLibrary};
 use openecraft_core::store::library_sync;
 use openecraft_core::properties::PropDef;
@@ -36,6 +36,8 @@ pub struct EngineeringUi {
     pub macro_sel: Option<String>,
     /// Placeholder values for the next insertion.
     pub macro_values: BTreeMap<String, String>,
+    /// The selected macro with those values.
+    pub macro_checked: super::macro_class_ui::Checked,
     /// Macro waiting for its name (save dialog) and the variant to save it as.
     pub saving: Option<Macro>,
     /// Macro to insert once the question about its missing property definitions is answered.
@@ -76,6 +78,8 @@ pub struct MacrosOut {
     pub action: Option<MacroAction>,
     /// The macro of the library to take a further representation type into, and the type.
     pub take: Option<(usize, &'static str)>,
+    /// Why changes of the parameters, combinations or bindings of the macro were refused.
+    pub refused: Vec<String>,
 }
 
 /// A category of the macro list and the levels below it.
@@ -112,6 +116,8 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
     let (mut delete, mut delete_variant) = (None, None);
     // The library changes without the project: the answers are those of one time over a button.
     let (mut answers, mut asked) = (std::mem::take(&mut st.boxes_kept), false);
+    // The macro clicked in the list and the changes of the one shown.
+    let (mut pick, mut changes) = (None, None);
     let can_save_selection = selection && session.prj.pages[session.page].kind == PageKind::Schematic;
     ui.scope(|ui| {
         toolbar(ui, |ui| {
@@ -157,7 +163,7 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                     }
                     ui.separator();
                     if boxes.is_empty() {
-                        ui.weak(tr("Window macros inserted from now on are recorded as macro boxes."));
+                        ui.weak(tr("Macros inserted from now on are recorded as macro boxes."));
                     }
                     egui::ScrollArea::vertical().max_height(320.0).show(ui, |ui| {
                         for (pi, id, name, st) in &boxes {
@@ -205,7 +211,6 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                     let search = crate::insert_center::InsertCenter { query: st.macro_filter.clone(), ..Default::default() };
                     let tree = st.macro_tree.macros(lib, &search);
                     let searching = !search.query.trim().is_empty();
-                    let mut pick = None;
                     for node in &tree.children {
                         macro_node(ui, lib, st.macro_sel.as_deref(), node, searching, &mut pick);
                     }
@@ -219,11 +224,6 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                     }
                     if lib.macros.is_empty() {
                         ui.weak(tr("No macros yet. Select items in a schematic and save them as a macro."));
-                    }
-                    if let Some(name) = pick {
-                        st.macro_sel = Some(name);
-                        st.macro_values.clear();
-                        st.macro_variant.clear();
                     }
                 });
             });
@@ -241,12 +241,18 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
             if m.with_variant(variant).is_none() {
                 variant.clear();
             }
-            let shown = m.drawn(variant).unwrap_or_else(|| m.clone());
+            let checked = &mut st.macro_checked;
+            checked.update(&session.prj, session.prj.generation(), m, variant, values);
+            // Of a macro with parameters the drawing its values choose.
+            let placed = checked.placed.as_ref().and_then(|p| p.as_ref().ok());
+            let shown = m.drawn(placed.map_or(variant.as_str(), |p| &p.variant)).unwrap_or_else(|| m.clone());
             egui::ScrollArea::vertical().id_salt("macrodetail").auto_shrink([false, false]).show(ui, |ui| {
                 card(ui, |ui| {
                     ui.horizontal_wrapped(|ui| {
                         ui.heading(&m.name);
-                        ui.weak(if m.kind == MacroKind::Page { "page macro" } else { "window macro" });
+                        if m.kind == MacroKind::Page {
+                            ui.weak(tr("Whole page"));
+                        }
                     });
                     egui::Grid::new("macroprops").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
                         ui.label(tr("Category"));
@@ -268,6 +274,9 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                             for n in &names {
                                 if ui.selectable_label(shown.main_variant() == n, n).clicked() {
                                     *variant = n.clone();
+                                    if m.is_class() {
+                                        values.remove(VARIANT);
+                                    }
                                 }
                             }
                         });
@@ -284,8 +293,13 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                 });
                 ui.add_space(6.0);
                 card(ui, |ui| {
-                    clip_preview(ui, &session.prj, &shown.clip, vec2(ui.available_width().clamp(180.0, 420.0), 200.0));
+                    clip_preview(ui, &session.prj, placed.map_or(&shown.clip, |p| &p.clip), vec2(ui.available_width().clamp(180.0, 420.0), 200.0));
+                    if let Some(Err(refused)) = &checked.placed {
+                        ui.colored_label(crate::style::warning(), refused);
+                    }
                 });
+                ui.add_space(6.0);
+                changes = Some((i, super::macro_class_ui::class_cards(ui, &session.prj, m, &checked.problems)));
                 let names_of_values = shown.value_names();
                 let label = |name: &String| if m.parameters.iter().any(|p| p.name == *name) { name.clone() } else { format!("{{{name}}}") };
                 let labels: Vec<(&String, String)> = names_of_values.iter().map(|n| (n, label(n))).collect();
@@ -337,7 +351,9 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                         egui::Grid::new("insertvalues").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
                             for (ph, label) in &labels {
                                 ui.label(label);
-                                ui.text_edit_singleline(values.entry(ph.to_string()).or_default());
+                                // What follows from the other values is shown until one is typed.
+                                let follows = checked.values.get(*ph).map_or("", String::as_str);
+                                ui.add(egui::TextEdit::singleline(values.entry(ph.to_string()).or_default()).hint_text(follows));
                                 ui.end_row();
                             }
                         });
@@ -356,6 +372,15 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
             });
         });
     });
+    // Before the click that left the field: it may insert the macro or show another one.
+    if let Some((i, changes)) = changes {
+        out.refused.extend(changes.into_iter().filter_map(|c| super::macro_class_ui::apply(&mut lib.macros[i], &mut st.macro_values, &mut st.macro_variant, c).err()));
+    }
+    if let Some(name) = pick {
+        st.macro_sel = Some(name);
+        st.macro_values.clear();
+        st.macro_variant.clear();
+    }
     if let (Some(name), Some(m)) = (delete_variant, st.macro_sel.as_ref().and_then(|n| lib.macros.iter_mut().find(|m| &m.name == n))) {
         m.remove_variant(&name);
         st.macro_variant.clear();
@@ -390,7 +415,7 @@ pub fn clip_preview(ui: &mut egui::Ui, prj: &Project, clip: &Clip, size: egui::V
     }
     for s in &clip.symbols {
         if let Some(def) = clip.symbol(prj,&s.sym) {
-            render::draw_symbol(&mut d, &def, s, Ink::Line);
+            render::draw_placed_symbol(&mut d, prj, &def, s, Ink::Line);
         }
     }
     for t in &clip.texts {

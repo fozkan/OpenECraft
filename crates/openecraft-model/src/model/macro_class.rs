@@ -1,6 +1,6 @@
 //! What makes a macro a component class (roadmap 2.49, ADR 0017): its parameters, the
-//! bindings that carry them to its children, and the combinations it allows. Evaluated in
-//! `crate::macro_class`.
+//! bindings that carry them to its children, and the combinations it allows; and the components it
+//! contains, which are macros again (roadmap 2.24). Evaluated in `crate::macro_class`.
 
 use super::symlib::{InputKind, SymbolInput};
 use serde::{Deserialize, Serialize};
@@ -21,6 +21,8 @@ pub enum ParameterKind {
     Text,
     /// A part number.
     Part,
+    /// The name of a macro a [`Component`] can be; the parameter lists the ones there are.
+    Macro,
 }
 
 /// A parameter of a macro.
@@ -44,7 +46,7 @@ impl Parameter {
         let kind = match self.kind {
             ParameterKind::Bool => InputKind::Bool,
             ParameterKind::Number => InputKind::Number,
-            ParameterKind::Text | ParameterKind::Part => InputKind::Text,
+            ParameterKind::Text | ParameterKind::Part | ParameterKind::Macro => InputKind::Text,
         };
         SymbolInput { name: self.name.clone(), kind, default: self.default.clone(), values: self.values.clone() }
     }
@@ -81,6 +83,31 @@ pub struct Combination {
     pub values: Values,
     #[serde(skip_serializing_if = "String::is_empty")]
     pub part: String,
+}
+
+/// A macro inside another one (roadmap 2.24). Its rules are expressions of the format language over the parameters of
+/// the containing macro and `index`, the number of the component from 1.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Component {
+    /// Its name in the paths of the tree: `pump[2]/starter`.
+    pub key: String,
+    /// The name of its macro, or `{name}` for the choice of a parameter of the kind `macro`.
+    #[serde(rename = "macro")]
+    pub macro_name: String,
+    /// How many there are, without `index`; empty: one, whose path has no number.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub count: String,
+    /// Whether it is used; empty: always.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub enable: String,
+    /// The rules of the values it is given, by parameter or placeholder of its macro.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub values: Values,
+    /// The rules of its structure identifiers by aspect (`function`, `location`); one it does not set is that of
+    /// the macro around it.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub structure: Values,
 }
 
 /// The kind of a child: the IDs of a clip are unique within a kind only.

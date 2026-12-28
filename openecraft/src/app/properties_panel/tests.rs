@@ -190,3 +190,110 @@ fn the_pane_with_the_devices_and_properties_plugins_off_writes_nothing_and_draws
     assert!(!app.session.has_open_ops() && !app.session.can_undo());
     assert_eq!(Project::clone(&app.session.prj), before);
 }
+/// The middles of the texts `text` in a frame of the pane with `events`.
+fn frame(app: &mut App, ctx: &egui::Context, events: Vec<egui::Event>, text: &str) -> Vec<egui::Pos2> {
+    fn find(shape: &egui::Shape, text: &str, at: &mut Vec<egui::Pos2>) {
+        match shape {
+            egui::Shape::Text(t) if t.galley.text() == text => at.push(t.pos + t.galley.rect.center().to_vec2()),
+            egui::Shape::Vec(v) => v.iter().for_each(|s| find(s, text, at)),
+            _ => {}
+        }
+    }
+    let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(600., 1600.))), events, ..Default::default() };
+    let mut full = ctx.clone().run_ui(input, |ui| {
+        let idx = std::mem::take(&mut app.session.index);
+        let out = properties_pane(app.properties_state(), &idx, ui);
+        app.session.index = idx;
+        app.properties_asked(ui.ctx(), out);
+    });
+    let mut at = Vec::new();
+    full.shapes.iter().for_each(|c| find(&c.shape, text, &mut at));
+    full.textures_delta.clear();
+    at
+}
+
+/// Clicks the first text `text` of the pane, or in an open list the last one: the list is drawn above the pane.
+fn click(app: &mut App, ctx: &egui::Context, text: &str, list: bool) {
+    for _ in 0..3 {
+        frame(app, ctx, Vec::new(), text);
+    }
+    let found = frame(app, ctx, Vec::new(), text);
+    let pos = *if list { found.last() } else { found.first() }.unwrap_or_else(|| panic!("{text} is not in the pane"));
+    let button = |pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
+    frame(app, ctx, vec![egui::Event::PointerMoved(pos), button(true)], text);
+    frame(app, ctx, vec![button(false)], text);
+    frame(app, ctx, Vec::new(), text);
+}
+
+/// The first part of what is asked of roadmap 2.49: another value in Properties, with tag and wires kept.
+#[test]
+fn a_placed_single_outlet_becomes_a_triple_one_with_usb() {
+    use openecraft_core::geom::p;
+    use openecraft_core::macro_boxes;
+    use openecraft_core::model::{SymbolInst, Wire};
+    let mut prj = openecraft_core::sample::demo_project();
+    let mut m: openecraft_core::macros::Macro = serde_json::from_value(serde_json::json!({
+        "name": "Socket outlet",
+        "clip": {
+            "symbols": [{"id": 1, "sym": "user:tap", "tag": "-X90", "pos": {"x": 10, "y": 10}, "pins": ["1", "2"]}],
+            "symbol_defs": [{
+                "key": "user:tap", "name": "Tap", "letter": "X", "func": {"Main": {"mirror": false}},
+                "inputs": [{"name": "outlets", "kind": "number", "default": "1"}, {"name": "usb", "kind": "bool", "default": "false"}],
+                "pins": [{"label": "1", "pos": {"x": 0, "y": 0}}, {"label": "2", "pos": {"x": 10, "y": 0}, "when": "usb"}]
+            }],
+            "parts": [{"number": "SO-1"}, {"number": "SO-3U"}]
+        },
+        "parameters": [{"name": "outlets", "kind": "number", "default": "1", "values": ["1", "2", "3", "4"]}, {"name": "usb", "kind": "bool", "default": "false"}],
+        "combinations": [{"values": {"outlets": "1", "usb": "false"}, "part": "SO-1"}, {"values": {"outlets": "3", "usb": "true"}, "part": "SO-3U"}]
+    }))
+    .unwrap();
+    openecraft_core::macro_class::MacroClassExt::name_children(&mut m);
+    // Both values were given: one of them alone has no combination with the other as it is.
+    let given = [("outlets".to_string(), "1".to_string()), ("usb".to_string(), "false".to_string())].into();
+    macro_boxes::place(&mut prj, 1, &m, &given, p(40.0, 250.0)).unwrap();
+    let s = prj.pages[1].symbols.last().unwrap().clone();
+    assert_eq!(s.sym, "user:tap?outlets=1&usb=false");
+    let ids = (prj.new_id(), prj.new_id(), prj.new_id());
+    prj.pages[1].wires.push(Wire { id: ids.0, a: s.pos, b: s.pos + p(0.0, 20.0), ..Default::default() });
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    app.session = crate::session::Session::new(prj, None);
+    app.session.page = 1;
+    select(&mut app, &[s.id]);
+    for _ in 0..3 {
+        // The outlets that have no combination are not offered, and what is shown is not written.
+        assert_eq!(frame(&mut app, &ctx, Vec::new(), "2"), []);
+    }
+    assert!(!app.session.can_undo());
+    let before = Project::clone(&app.session.prj);
+    let rev = app.session.history.rev;
+
+    click(&mut app, &ctx, "1", false);
+    assert_eq!((frame(&mut app, &ctx, Vec::new(), "2").len(), frame(&mut app, &ctx, Vec::new(), "4").len()), (0, 0));
+    click(&mut app, &ctx, "3", true);
+
+    let now = app.session.prj.pages[1].symbols.iter().find(|x| x.id == s.id).unwrap().clone();
+    assert_eq!((now.sym.as_str(), &now.tag), ("user:tap?outlets=3&usb=true", &s.tag));
+    assert_eq!(app.session.prj.devices[&s.tag].parts[0].number, "SO-3U");
+    assert_eq!(app.session.prj.pages[1].wires, before.pages[1].wires);
+    assert_eq!(app.session.history.rev, rev + 1, "one step");
+    assert_eq!(app.editor.selection, [s.id].into());
+    assert_eq!(frame(&mut app, &ctx, Vec::new(), "SO-3U").len(), 1);
+    app.session.undo();
+    assert_eq!(Project::clone(&app.session.prj), before);
+    app.session.redo();
+
+    // The way back is refused while a wire ends at the point that would go.
+    let mut prj = Project::clone(&app.session.prj);
+    let at = s.pos + p(10.0, 0.0);
+    prj.pages[1].symbols.push(SymbolInst { id: ids.1, sym: "lamp".into(), tag: "-P90".into(), pos: at + p(0.0, 40.0), pins: vec!["1".into(), "2".into()], ..Default::default() });
+    prj.pages[1].wires.push(Wire { id: ids.2, a: at, b: at + p(0.0, 20.0), ..Default::default() });
+    app.session = crate::session::Session::new(prj, None);
+    app.session.page = 1;
+    let (before, told) = (Project::clone(&app.session.prj), app.messages.len());
+    click(&mut app, &ctx, "3", false);
+    click(&mut app, &ctx, "1", true);
+    assert!(Project::clone(&app.session.prj) == before, "refused: nothing changes");
+    assert_eq!(app.messages.len(), told + 1);
+    assert!(app.messages.last().unwrap().text.contains(&format!("{}:2", s.tag)), "{}", app.messages.last().unwrap().text);
+}

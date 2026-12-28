@@ -1150,6 +1150,8 @@ pub fn with_files(prj: &Project, kinds: &BTreeSet<String>, change: impl FnOnce(&
     for kind in kinds {
         take_kind(&mut out, &read, kind);
     }
+    // Symbols a file of an older version holds without the prefix of user symbols, as when a project is opened.
+    out.repair_dxf_keys();
     Ok(out)
 }
 

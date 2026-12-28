@@ -96,7 +96,8 @@ Folder with project files	包含项目文件的文件夹
 Folder with project files (instead of a database; default: the current folder)	包含项目文件的文件夹（代替数据库；默认：当前文件夹）
 Further parameters of the export as name=value, separated by commas	导出的其他参数，格式为 name=value，以逗号分隔
 GSDML or ESI file	GSDML 或 ESI 文件
-Generates a schematic page per planned device that has a page macro and is not in the schematic yet	为每个具有页宏且尚未在原理图中的已规划设备生成一个原理图页
+Generates a schematic page per planned device that has a macro and is not in the schematic yet	为每个具有宏且尚未在原理图中的已规划设备生成一个原理图页
+Generates the pages of the configurator rules whose condition holds: a generated page whose rule still gives the same stays as it is, the others are replaced or removed	生成条件成立的配置器规则的页：规则结果相同的生成页保持不变，其他页将被替换或删除
 Give a device tag	请指定设备标识符
 Give either template or path	请指定 template 或 path 之一
 Give the folder the copies go into	请指定副本所在的文件夹
@@ -118,7 +119,7 @@ Imports device descriptions from a GSDML (PROFINET) or ESI (EtherCAT) file into 
 Imports nothing: says what to know before the import (e.g. how many sheets do not fit their page) and which parameters the importer has	不导入：说明导入前需要了解的信息（例如有多少页的图超出绘图区域）以及导入器有哪些参数
 Imports pre-planning segments and planned devices from CSV or Excel (columns Segment, Tag, Kind, Description, Power (kW), Voltage, Part, Macro)	从 CSV 或 Excel 导入预规划段和已规划设备（列 Segment, Tag, Kind, Description, Power (kW), Voltage, Part, Macro）
 Imports the comments a reviewer made in a PDF export of the project (notes, text boxes, highlights, shapes, replies) into the review layer; comments imported before are skipped	将审阅者在项目 PDF 导出中添加的批注（注释、文本框、突出显示、形状、回复）导入审阅层；跳过之前已导入的批注
-Inserts a macro of a macro library file: a window macro on a page as a macro box, a page macro as a new page after it	插入宏库文件中的宏：窗口宏作为宏边框插入到页上，页宏作为其后的新页插入
+Inserts a macro of a macro library file: on a page as a macro box, or as a new page after it if it holds a whole page	插入宏库文件中的宏：作为宏边框插入到页上；如果包含整页，则作为其后的新页插入
 Inserts an edited subproject: its pages replace the pages taken out	插入已编辑的子项目：其页替换已移出的页
 Keep the file checked out after the check-in	签入后保持文件签出
 Keep the pictures in the drawing with a box in place of each instead of writing them as files beside it (default false)	将图片保留在图纸中，并在每个图片的位置放一个框，而不是写为旁边的文件（默认 false）
@@ -143,8 +144,8 @@ Local file to put into the vault	要放入 Vault 的本地文件
 Local groups of the user, separated by commas	用户的本地组，以逗号分隔
 Macro library file (JSON, exported by the editor)	宏库文件（JSON，由编辑器导出）
 Macro library file (JSON; created if missing)	宏库文件（JSON；不存在时创建）
-Macro {} is a page macro	宏 {} 是页宏
-Macro {} is a window macro	宏 {} 是窗口宏
+Macro {} holds a whole page	宏 {} 包含整页
+Macro {} holds items of a page	宏 {} 包含页上的元素
 Manufacturer (wildcards); default * (everything)	制造商（可用通配符）；默认 *（全部）
 Manufacturer whose parts a manufacturer user maintains	制造商用户所维护部件的制造商
 Maximum number of hits (default 50)	最大命中数（默认 50）
@@ -240,7 +241,6 @@ Replace the file at path if it exists	如果 path 处的文件已存在则替换
 Replace the project parts by their newer server versions	用服务器上的更新版本替换项目部件
 Replacement text	替换文本
 Replaces the content of the macro boxes whose macro changed in a macro library file	替换其宏在宏库文件中已更改的宏边框的内容
-Replaces the pages generated before by the page macros of the rules whose condition holds	用条件成立的规则的页宏替换之前生成的页
 Return all part data instead of a summary	返回全部部件数据而不是摘要
 Revision of the change; returns the part as it was	更改的修订；返回该部件当时的状态
 Rights separated by commas: read, edit_parts, delete_parts, edit_catalogs, administer	权限，以逗号分隔：read, edit_parts, delete_parts, edit_catalogs, administer
@@ -248,7 +248,7 @@ Role name	角色名称
 Role of requests without sign-in; none: sign-in needed for reading	未登录请求的角色；none：读取需要登录
 Role: reader, manufacturer, editor, admin or a defined role	角色：reader, manufacturer, editor, admin 或已定义的角色
 Saves a workspace in a workspace file (created if missing): a new one, or one of the file overwritten, in the arrangement of a built-in workspace as its template	将工作区保存到工作区文件（不存在时创建）：新建或覆盖文件中的工作区，以内置工作区的布局为模板
-Saves items of a page (window macro) or the whole page (page macro) with the project data they use as a macro or a variant of one in a macro library file	将页上的元素（窗口宏）或整页（页宏）连同其使用的项目数据作为宏或宏的变体保存到宏库文件中
+Saves items of a page or the whole page with the project data they use as a macro or a variant of one in a macro library file	将页上的元素或整页连同其使用的项目数据作为宏或宏的变体保存到宏库文件中
 Saves the project as a template in the templates folder, with its parameters, formulas and page conditions; a template of the user with the name of a bundled one takes its place	将项目作为模板保存到模板文件夹中，包括其参数、公式和页条件；与内置模板同名的用户模板将取代该内置模板
 Saves the project to its file or to a new path	将项目保存到其文件或新路径
 Scale drawings down that do not fit on the page (default: true)	缩小不适合页面的图纸（默认：true）
@@ -342,6 +342,7 @@ openecraft-cli version\n\nShows the version of the command line (also --version 
 undo and redo work in an MCP session only: the command line opens the project anew for every command	undo 和 redo 仅在 MCP 会话中有效：命令行会为每个命令重新打开项目
 user or group	user 或 group
 user, workstation or company	user、workstation 或 company
+{} exists already: give an output to write over it or to choose another file	{} 已存在：请指定 output 以覆盖它或选择其他文件
 {} is a shared project: the command line does not send changes to the project server, nothing was changed. Change it in the editor	{} 是共享项目：命令行不会将更改发送到项目服务器，未作任何更改。请在编辑器中更改
 {} is an archive and stays unchanged: save the project as a project file (save_project --path <file>.oec) or convert the archive (convert_project)	{} 是归档文件，保持不变：请将项目另存为项目文件 (save_project --path <file>.oec) 或转换归档 (convert_project)
 {} is an archive: pass a path to save the project as a project file	{} 是归档文件：请指定路径以将项目另存为项目文件

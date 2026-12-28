@@ -150,6 +150,12 @@ Fenster, dass die Liste nicht vollständig ist.
 Bei einem Projekt in einem Projektordner nennt `list_deletions` (Befehlszeile, MCP) aus dem
 Verlauf des Ordners, wer die Objekte gelöscht hat, die eine Revision oder ein Zwischenstand noch
 hat, und wann.
+Das Fenster Vergleichen zeigt dasselbe neben jedem gelöschten Objekt, sobald die Änderungen gespeichert sind.
+Ist ein Teil des Verlaufs beschädigt, sagt das Fenster, dass die Namen unsicher sind.
+
+Beim Vergleich mit einer Projektdatei bietet das Fenster *Projekt der Datei prüfen*: Es prüft dieses Projekt wie
+`verify_incoming`, mit dem geöffneten Projekt als Referenz und ohne eines der beiden zu ändern.
+Haben die Projekte keine ID gemeinsam, werden die Prüfmeldungen nicht verglichen, sondern alle des Projekts der Datei gelistet.
 
 ## Kommentierung: Kommentare und Redlining
 
@@ -165,7 +171,8 @@ Sperren zusammengeführt.
 anderer Viewer: Notizen, Textfelder, Hervorhebungen, Formen, Antworten), werden in die
 Kommentarebene importiert (*Kommentare › PDF-Kommentare importieren…*, Befehl
 `import_pdf_comments`); Rechtecke und Linien werden zusätzlich zu Redline-Markierungen,
-bereits importierte Kommentare werden übersprungen.
+bereits importierte Kommentare werden übersprungen. Ein Kommentar kommt auf die Seite, auf der er
+gemacht wurde, auch wenn nur einige Seiten exportiert oder Seiten seither verschoben wurden.
 
 Der Name an Kommentaren, Antworten, Markierungen, Freigaben und neuen Revisionen, der
 auch mit den Freigebenden verglichen wird, ist ein Name, den der Projektserver kennt

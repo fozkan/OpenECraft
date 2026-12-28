@@ -141,7 +141,6 @@ Connector	Konnektör
 Contact image	Kontak görüntüsü
 Contact voltage UB (V)	Dokunma gerilimi UB (V)
 Contactor	Kontaktör
-Contacts	Kontaklar
 Contacts bounce when they close	Kontaklar kapanırken sıçrar
 Content	İçerik
 Control	Kumanda
@@ -155,6 +154,7 @@ Cores	Damarlar
 Corner	Köşe
 Cost of running closer than the segregation distance	Ayırma mesafesinden daha yakın geçmenin maliyeti
 Count	Adet
+Counterpart	Karşı parça
 Cover sheet	Kapak sayfası
 Created by	Oluşturan
 Cross reference text	Çapraz referans metni
@@ -186,7 +186,7 @@ Deny	Reddet
 Depth	Derinlik
 Descending	Azalan
 Description	Açıklama
-Description (page macros: default the page description)	Açıklama (sayfa makroları: varsayılan sayfa açıklaması)
+Description (for a whole page: default the page description)	Açıklama (sayfanın tamamı için: varsayılan sayfa açıklaması)
 Designation	Tanım
 Device	Cihaz
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Modüllerin ait olduğu cihaz (PV jeneratörü); parçaları onları malzeme listesinde sayar
@@ -348,7 +348,7 @@ Invalid item number: {}	Geçersiz öğe numarası: {}
 Invalid segment name: {}	Geçersiz segment adı: {}
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	Bu adların sahipleriyle bağlantılı değildir, onlar tarafından onaylanmamış ve desteklenmemiştir.
 Italic	İtalik
-Item ids (default: the whole page as a page macro)	Öğe kimlikleri (varsayılan: sayfa makrosu olarak sayfanın tamamı)
+Item ids (default: the whole page)	Öğe kimlikleri (varsayılan: sayfanın tamamı)
 Items	Öğeler
 Its MPP tracker (input), from 1	MPP izleyicisi (giriş), 1'den itibaren
 Job	İş emri
@@ -602,6 +602,7 @@ Page templates	Sayfa şablonları
 Page to put it under	Altına konulacak sayfa
 Page type	Sayfa tipi
 Page {}	Sayfa {}
+Page {} is generated and cannot be edited	Sayfa {} otomatik oluşturulur ve düzenlenemez
 Page {} of {}	Sayfa {} / {}
 Page {}: {}	Sayfa {}: {}
 Pages	Sayfalar
@@ -630,8 +631,8 @@ Picture	Resim
 Pieces	Adet
 Pin	Pin
 Pin layout: {}	Pin düzeni: {}
-Pin side	Pin tarafı
 Place	Yer
+Placed	Yerleştirildi
 Placement	Yerleştirme
 Placement scheme	Yerleştirme şeması
 Plate on stand-offs	Mesafe parçalı plaka
@@ -834,7 +835,6 @@ Site plan	Vaziyet planı
 Size	Boyut
 Slot	Yuva
 Smallest illuminance	En küçük aydınlık şiddeti
-Socket side	Soket tarafı
 Solenoid not linked	Solenoid ilişkilendirilmemiş
 Sort by	Sıralama ölçütü
 Source	Kaynak
@@ -1019,18 +1019,20 @@ Wires	Teller
 Wiring	Kablolama
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Orada karanlıkta tehlikeli olan bir iş yapılır: alan acil durum işletiminde aydınlık şiddetinin onda birini, en az 15 lx'i korur
 Working plane	Çalışma düzlemi
-X position in mm (window macros)	mm cinsinden X konumu (pencere makroları)
-Y position in mm, downwards (window macros)	mm cinsinden Y konumu, aşağı doğru (pencere makroları)
+X position in mm (not for a whole page)	mm cinsinden X konumu (sayfanın tamamı için değil)
+Y position in mm, downwards (not for a whole page)	mm cinsinden Y konumu, aşağı doğru (sayfanın tamamı için değil)
 Yes	Evet
 Yes / no	Evet / hayır
 Zs max (Ω)	Zs maks. (Ω)
 access denied	erişim reddedildi
 approved	onaylandı
 bonded	kuşaklandı
+female	dişi
 file or folder not found	dosya veya klasör bulunamadı
 git {} failed: {}	git {} başarısız oldu: {}
 landscape	yatay
 left	sola
+male	erkek
 missing	eksik
 mm	mm
 none	yok

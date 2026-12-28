@@ -48,6 +48,9 @@ fn rich_project(nan: bool) -> Project {
     prj.info.cover_logo = Some(openecraft_core::model::CoverLogo { x: if nan { f32::NAN } else { 15.0 }, y: 20.0, width: 40.0, height: 20.0 });
     prj.info.properties.insert("Drawing number".into(), "12345".into());
     prj.grid.country = "DE".into();
+    prj.configuration.rules.push(openecraft_core::config::Rule { macro_name: "Motor".into(), ..Default::default() });
+    let lib = openecraft_core::macros::MacroLibrary { macros: vec![openecraft_core::macros::from_page(&prj.pages[1], "Motor")] };
+    openecraft_core::config::generate(&mut prj, &lib).unwrap();
     let enclosure = prj.layout.enclosures.first().map_or(1, |e| e.id);
     for kind in [PageKind::Model(enclosure), PageKind::InstallationPlan(77), PageKind::Graphic] {
         let end = prj.pages.len() - 1;
@@ -240,9 +243,10 @@ fn every_click_and_choice_of_the_page_properties_is_one_named_step() {
     assert_eq!(session.prj.pages[1].frame, frame);
     one_step(&mut session, "set_page_scale", |s| page_step(s, page, PageStep::Scale(50.0)));
     assert_eq!(session.prj.pages[1].scale, 50.0);
-    let generated = PageAt::of(&session.prj, session.prj.pages.iter().position(|p| p.generated).unwrap());
+    let generated = PageAt::of(&session.prj, session.prj.pages.iter().position(|p| p.made_by.is_some()).unwrap());
     one_step(&mut session, "set_page_generated", |s| page_step(s, generated, PageStep::Generated(false)));
-    assert!(!session.prj.pages[generated.index].generated);
+    let kept = &session.prj.pages[generated.index];
+    assert!(!kept.generated && kept.made_by.is_none() && kept.macro_boxes.is_empty() && !kept.symbols.is_empty());
     let dt = openecraft_core::structure::Dt { function: "A9".into(), location: "CAB2".into(), ..Default::default() };
     one_step(&mut session, "set_page_structure", |s| page_step(s, page, PageStep::Structure(dt.clone(), true)));
     assert_eq!(openecraft_core::structure::Dt::of_page(&session.prj.pages[1]), dt);

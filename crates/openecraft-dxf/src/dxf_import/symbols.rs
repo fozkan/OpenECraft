@@ -119,9 +119,8 @@ fn definition(d: &Drawing, name: &str, scale: f32) -> UserSymbol {
     entities(d, ents, tf, 0, "0", &mut geo, &mut BTreeSet::new());
     let local = |q: P| p(q.x * scale, -q.y * scale);
     let prims = geo.into_iter().map(|(_, g)| symbol_prim(g, local, scale)).collect();
-    let key: String = name.chars().map(|c| if c.is_ascii_alphanumeric() { c.to_ascii_lowercase() } else { '_' }).collect();
     UserSymbol {
-        key: format!("dxf_{key}"),
+        key: crate::symlib::dxf_keys::block_key(name),
         name: name.to_string(),
         library: "DXF".into(),
         func: Func::Main { mirror: false },

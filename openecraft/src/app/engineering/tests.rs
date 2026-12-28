@@ -246,3 +246,176 @@ fn a_macro_with_parameters_is_armed_with_the_values_of_the_list_or_refused() {
     app.insert_listed_macro(&ctx, 0);
     assert_eq!(app.editor.insert.as_ref().unwrap().symbols[0].sym, "inst_socket_outlet?outlets=3&usb=true");
 }
+
+/// The macros pane used with the mouse and the keyboard.
+struct Pane {
+    ctx: egui::Context,
+    app: App,
+}
+
+impl Pane {
+    /// One frame; gives the middles of the texts `text` in it.
+    fn frame(&mut self, events: Vec<egui::Event>, text: &str) -> Vec<egui::Pos2> {
+        fn find(shape: &egui::Shape, text: &str, at: &mut Vec<egui::Pos2>) {
+            match shape {
+                egui::Shape::Text(t) if t.galley.text() == text => at.push(t.pos + t.galley.rect.center().to_vec2()),
+                egui::Shape::Vec(v) => v.iter().for_each(|s| find(s, text, at)),
+                _ => {}
+            }
+        }
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1600., 2400.))), events, ..Default::default() };
+        let app = &mut self.app;
+        let source = app.representation_source();
+        let mut full = self.ctx.clone().run_ui(input, |ui| {
+            let out = macros_pane(&app.session, &mut app.macro_lib, &mut app.eng, false, &source, &[], ui);
+            app.macros_asked(ui.ctx(), out);
+        });
+        let mut at = Vec::new();
+        full.shapes.iter().for_each(|c| find(&c.shape, text, &mut at));
+        full.textures_delta.clear();
+        at
+    }
+
+    /// Clicks the text `text` that `after` others like it follow (the first one if there are fewer), `right` of its middle.
+    fn click_at(&mut self, text: &str, after: usize, right: f32) {
+        for _ in 0..3 {
+            self.frame(Vec::new(), text);
+        }
+        let found = self.frame(Vec::new(), text);
+        assert!(!found.is_empty(), "{text} is in the pane");
+        let pos = found[(found.len() - 1).saturating_sub(after)] + egui::vec2(right, 0.0);
+        let button = |pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
+        self.frame(vec![egui::Event::PointerMoved(pos), button(true)], text);
+        self.frame(vec![button(false)], text);
+        self.frame(Vec::new(), text);
+    }
+
+    fn click(&mut self, text: &str) {
+        self.click_at(text, 0, 0.0);
+    }
+
+    fn key(&mut self, key: egui::Key, modifiers: egui::Modifiers) {
+        self.frame(vec![egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers }], "");
+    }
+
+    /// Types `new` over the text of the field that was clicked and leaves the cursor in it.
+    fn type_in(&mut self, new: &str) {
+        self.key(egui::Key::A, egui::Modifiers::COMMAND);
+        self.frame(vec![egui::Event::Text(new.into())], "");
+    }
+
+    /// [`Self::type_in`], and leaves the field.
+    fn type_over(&mut self, new: &str) {
+        self.type_in(new);
+        self.key(egui::Key::Enter, egui::Modifiers::NONE);
+        self.frame(Vec::new(), "");
+    }
+
+    /// Clicks the field that shows `old` (its hint when it is empty) and types `new`.
+    fn retype(&mut self, old: &str, new: &str) {
+        self.click(old);
+        self.type_over(new);
+    }
+
+    /// Names the parameter `old`: its field is the first text, the lists below show the name too.
+    fn name(&mut self, old: &str, new: &str) {
+        self.click_at(old, usize::MAX, 0.0);
+        self.type_over(new);
+    }
+
+    /// Chooses `new` in the last list that shows `old`.
+    fn choose(&mut self, old: &str, new: &str) {
+        self.click(old);
+        self.click(new);
+    }
+}
+
+#[test]
+fn the_socket_outlet_with_its_parameters_is_made_in_the_pane() {
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    app.replace_project(openecraft_core::sample::demo_project(), None);
+    let clip = serde_json::json!({"symbols": [{"id": 1, "sym": "inst_socket_outlet", "tag": "-X1", "pins": ["1"]}]});
+    app.macro_lib.macros = vec![serde_json::from_value(serde_json::json!({"name": "Socket outlet", "clip": clip})).unwrap()];
+    app.eng.macro_sel = Some("Socket outlet".into());
+    let plain = app.macro_lib.to_json();
+    let mut p = Pane { ctx, app };
+    p.frame(Vec::new(), "");
+    p.frame(Vec::new(), "");
+    assert_eq!(p.app.macro_lib.to_json(), plain, "showing a macro without parameters changes nothing");
+
+    p.click("Add parameter");
+    p.name("parameter1", "outlets");
+    p.choose("Yes / no", "Number");
+    p.retype("Any", "1; 2; 3; 4");
+    p.choose("None", "1");
+    p.click("Add parameter");
+    p.name("parameter1", "usb");
+    p.click("Add combination");
+    p.retype("None", "SO-1");
+    p.click("Add combination");
+    p.retype("None", "SO-3U");
+    p.choose("1", "3");
+    p.choose("no", "yes");
+    p.click("Add binding");
+    p.retype("Expression", "if(usb, \"Socket with USB\", \"Socket\")");
+    // The preset gives the outlets alone: the rest follows from the one combination that has them.
+    p.click_at("outlets", 0, 120.0);
+    p.type_over("3");
+    p.click("Value set");
+    p.retype("Set 1", "Triple with USB");
+
+    let made: serde_json::Value = serde_json::to_value(&p.app.macro_lib.macros[0]).unwrap();
+    assert_eq!(made["parameters"], serde_json::json!([
+        {"name": "outlets", "kind": "number", "default": "1", "values": ["1", "2", "3", "4"]},
+        {"name": "usb", "kind": "bool", "default": "false"}
+    ]));
+    assert_eq!(made["children"], serde_json::json!({"x1": {"kind": "symbol", "item": 1}}));
+    assert_eq!(made["bindings"], serde_json::json!([{"child": "x1", "property": "function.function_text", "value": "if(usb, \"Socket with USB\", \"Socket\")"}]));
+    assert_eq!(made["combinations"], serde_json::json!([
+        {"values": {"outlets": "1", "usb": "false"}, "part": "SO-1"},
+        {"values": {"outlets": "3", "usb": "true"}, "part": "SO-3U"}
+    ]));
+    let preset = p.app.macro_lib.macros[0].value_sets[0].clone();
+    assert_eq!((preset.name.as_str(), serde_json::to_value(&preset.values).unwrap()), ("Triple with USB", serde_json::json!({"outlets": "3", "usb": ""})));
+    let m = &p.app.macro_lib.macros[0];
+    assert_eq!(m.problems(&p.app.session.prj), [""; 0]);
+    // The preview is what is inserted.
+    let ctx = p.ctx.clone();
+    p.app.insert_listed_macro(&ctx, 0);
+    let inserted = p.app.editor.insert.as_ref().unwrap();
+    let previewed = &p.app.eng.macro_checked.placed.as_ref().unwrap().as_ref().unwrap().clip;
+    assert_eq!(previewed.symbols[0].sym, "inst_socket_outlet?outlets=3&usb=true");
+    assert_eq!((&inserted.symbols[0].sym, &inserted.symbols[0].function_text), (&previewed.symbols[0].sym, &"Socket with USB".to_string()));
+    assert_eq!(inserted.devices["-X1"].parts[0].number, "SO-3U");
+
+    // Values without a combination show why they are refused, and a wrong name is refused with a message.
+    p.click_at("outlets", 0, 120.0);
+    p.type_over("2");
+    assert!(p.app.eng.macro_checked.placed.as_ref().unwrap().is_err());
+    let told = p.app.messages.len();
+    let before = p.app.macro_lib.to_json();
+    p.name("usb", "USB C");
+    assert_eq!((p.app.messages.len(), p.app.macro_lib.to_json()), (told + 1, before));
+
+    // Text still in its field counts when a button is clicked next: another change, and the insertion.
+    let old = "if(usb, \"Socket with USB\", \"Socket\")";
+    p.click(old);
+    p.type_in("\"Outlet\"");
+    p.click("Add binding");
+    let bindings = |p: &Pane| p.app.macro_lib.macros[0].bindings.iter().map(|b| b.value.clone()).collect::<Vec<_>>();
+    assert_eq!(bindings(&p), ["\"Outlet\"", ""]);
+    p.app.macro_lib.macros[0].bindings.pop();
+    p.app.eng.macro_values.insert("outlets".into(), "3".into());
+    p.click("\"Outlet\"");
+    p.type_in("\"Triple\"");
+    p.click(tr("➕ Insert (click into the page)"));
+    assert_eq!(bindings(&p), ["\"Triple\""]);
+    assert_eq!(p.app.editor.insert.as_ref().unwrap().symbols[0].function_text, "Triple");
+    p.click("\"Triple\"");
+    p.type_in("\"Socket\"");
+    let row = p.app.macro_lib.macros[0].clone();
+    p.app.macro_lib.macros.push(Macro { name: "Other".into(), ..row });
+    p.click("☐ Other");
+    assert_eq!((bindings(&p), p.app.eng.macro_sel.as_deref()), (vec!["\"Socket\"".to_string()], Some("Other")));
+}

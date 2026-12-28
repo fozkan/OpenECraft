@@ -147,6 +147,12 @@ ventana indica que la lista no está completa.
 En un proyecto de una carpeta de proyecto, `list_deletions` (línea de comandos, MCP) nombra, según
 el historial de la carpeta, quién eliminó los objetos que una revisión o un punto de control aún
 tiene, y cuándo.
+La ventana de comparación muestra lo mismo junto a cada objeto eliminado en cuanto se guardan los cambios.
+Si una parte del historial está dañada, la ventana indica que los nombres son inciertos.
+
+Al comparar con un archivo de proyecto, la ventana ofrece *Comprobar el proyecto del archivo*: comprueba ese proyecto como
+`verify_incoming`, con el proyecto abierto como referencia y sin cambiar ninguno de los dos.
+Si los proyectos no tienen ningún ID en común, los avisos de comprobación no se comparan: se listan todos los del archivo.
 
 ## Revisión: comentarios y marcado en rojo
 
@@ -161,7 +167,8 @@ Los **comentarios PDF** que un revisor ha hecho en una exportación PDF (Acrobat
 visor: notas, cuadros de texto, resaltados, formas, respuestas) se importan en la capa de
 comentarios (*Comentarios › Importar comentarios PDF…*, comando `import_pdf_comments`);
 los rectángulos y las líneas se convierten además en marcado redline, y los comentarios
-importados anteriormente se omiten.
+importados anteriormente se omiten. Un comentario va a la página en la que se hizo, también si solo se
+exportaron algunas páginas, o si desde entonces se movieron páginas.
 
 El nombre de los comentarios, respuestas, marcas, aprobaciones y revisiones nuevas, que
 también se compara con los aprobadores, es un nombre que el servidor de proyectos conoce

@@ -186,6 +186,9 @@ fn blocks_become_symbols_and_attributes_tags() {
     let def = prj.symbols.iter().find(|s| s.name == "MOTOR").unwrap();
     assert_eq!(prj.symbols.len(), 1);
     assert_eq!(def.prims.len(), 2);
+    // With the prefix of user symbols the project finds it again (#2156).
+    assert_eq!(def.key, "user:dxf:motor");
+    assert!(prj.symbol(&def.key).is_some());
     assert!(def.prims.iter().any(|q| matches!(q, crate::symbols::Prim::Circle { .. })));
     assert!(def.prims.iter().any(|q| matches!(q, crate::symbols::Prim::Line { .. })));
     let page = &prj.pages[r.page];

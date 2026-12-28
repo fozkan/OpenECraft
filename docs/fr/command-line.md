@@ -383,7 +383,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   révision ou un point de contrôle (`--revision B1`, sinon la dernière révision diffusée) ou une
   copie antérieure du projet (`--other @file`) possède et que le projet n'a plus : chacun avec
   son ID, son nom et sa page, et avec l'heure (UTC), l'auteur, le client, la session,
-  l'interface et la commande de sa suppression d'après `history/`. Ces valeurs sont `null`
+  l'interface et la commande de sa suppression d'après `history/`. `incomplete` vaut `true` quand une partie de
+  l'historique est endommagée ou illisible : une suppression ultérieure peut alors manquer, et celles qui sont nommées sont incertaines. L'heure, l'auteur et les autres indications sont `null`
   quand l'historique ne les nomme pas : la ligne a été nettoyée, l'objet a disparu sans
   suppression propre, par exemple quand une option de modèle est désactivée, ou une étape
   ultérieure a remplacé le projet ou tous les objets du type. Elles sont aussi `null` pour un
@@ -433,7 +434,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   `data/cables/0.16-31.json`, qui contiennent peu de câbles tant que chaque type prend ses ID d'un seul compteur, et celui de plus de 64 Ko dans un fichier à lui ; un article dans le dossier de son préfixe de fabricant, nommé d'après sa référence, `data/parts/SIE/3RT2015-1BB41.json` : le fichier contient la référence exacte, le nom est en ASCII : tout caractère autre que les lettres, les chiffres et quelques signes est écrit, octet par octet, `%` suivi de deux chiffres hexadécimaux, et une référence avec des minuscules reçoit un court hachage dans son nom, de sorte que deux références qui ne diffèrent que par la casse ont deux fichiers) et `files` (les documents et images
   intégrés comme fichiers ordinaires). Il contient le même projet que le fichier
   `.oec` : `convert_project --path plant.oec --format oecp` écrit
-  `plant/plant.oecp`, `--format oec` ou `--format oecz` reconvertissent, et `--project
+  `plant/plant.oecp` (un projet ou un fichier qui s'y trouve déjà n'est écrasé que si `--output` le nomme), `--format oec` ou `--format oecz` reconvertissent, et `--project
   plant/plant.oecp` y travaille comme sur un fichier de projet – une modification ne réécrit
   que les fichiers qu'elle concerne. Chaque fichier est du JSON avec une propriété par
   ligne (un point reste sur une ligne) et ne dépend que du contenu du projet, de sorte qu'enregistrer un projet inchangé ne modifie rien. Le premier

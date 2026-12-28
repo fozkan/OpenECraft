@@ -1562,6 +1562,17 @@ franchit à la hauteur de son dernier point sur celle-ci. Les passages des tuyau
 leur longueur calculée ; le trajet d'un tuyau en 3D ne les suit pas encore (feuille de route
 2.27).
 
+Une règle de routage peut nommer un passage comme une goulotte : *par* lui ou *pas par* lui, pour
+un fil, un potentiel, une classe, tous les câbles ou tous les fils. Elle choisit parmi les
+passages du vantail qui admettent le fil ou le câble : de plusieurs dans une règle, celui prévu
+pour lui ou le plus proche est pris, et la règle la plus haute l'emporte. Si une règle évite tous
+les passages, le fil franchit la charnière comme sur une porte sans passages. Les conducteurs
+d'un câble suivent les règles de leur câble, et un trajet mené à la main sur la porte la franchit
+là où il est posé. Le contrôle *Règles de routage* nomme une étape qui n'a pas pu être suivie. La
+vue de face de la porte montre chaque passage comme une zone hachurée à la charnière avec son nom,
+en tirets parce qu'il se trouve à l'intérieur ; la vue 3D, les pages imprimées et les vues du
+modèle 3D avec portes le montrent aussi. Les modèles 3D exportés (STEP, IFC et autres) omettent les passages.
+
 Les fils d'une armoire ayant des goulottes sur sa plaque de montage passent par les
 goulottes (le paramètre d'implantation *Router les fils en 3D* les route plutôt comme
 des câbles). Dans une armoire sans goulottes, et dans une salle, il n'y a rien pour
@@ -1783,10 +1794,15 @@ parcours font de la place. Cela vaut pour les fils, les câbles, les flexibles
 pneumatiques et les tuyaux hydrauliques, dans les armoires et dans les salles. *Espace de
 montage › Cheminement › Router à la main* pose les points de passage l'un après l'autre,
 dans la vue de face et dans la vue 3D : sélectionnez le fil, câble ou tube (ou cliquez
-d'abord dessus), puis cliquez sur les surfaces où il passe. Le tracé automatique avant le
-premier et après le dernier de ces points reste, maintenu par des points à ses angles ;
-ceux que les nouveaux points font contourner disparaissent. *Router automatiquement* les
-retire tous.
+d'abord dessus), puis cliquez sur les surfaces où il passe. Le parcours est posé à partir de
+l'appareil dont le chemin jusqu'au premier point est le plus court, par les points dans leur
+ordre, puis jusqu'à l'autre appareil ; la ligne en bas de la vue nomme les deux (*Départ*,
+*arrivée*), et les points sont numérotés à partir de cet appareil. Entre les points et à partir
+du dernier, le routage automatique pose le parcours à nouveau, par les goulottes là où il les
+prend et tout droit à la sortie de chaque point, sans revenir sur l'ancien tracé. Choisi de
+nouveau, l'outil laisse en place les points posés avant : le suivant va dans le tronçon dont il
+est le plus proche, et le départ et l'arrivée sont les points ou les appareils aux deux
+extrémités de ce tronçon. *Router automatiquement* les retire tous.
 
 - **Sur une surface :** un point de passage est sur une face de l'enveloppe, sur un plan
   de montage, sur le fond d'une goulotte ou dans une fente de sa paroi, et suit quand le
@@ -1796,7 +1812,9 @@ retire tous.
   fente la plus proche. La vue 3D dessine le parcours là où sont ses points de passage ; les
   parcours posés par le programme lui font place. En sortant par le côté d'une goulotte, il
   passe au-dessus du bord fermé de la paroi.
-- **Entre deux points de passage**, le parcours va à angle droit avec deux courbures au
+- **Entre deux points de passage** posés l'un après l'autre, le routage automatique pose le
+  parcours. Entre des points donnés par une commande ou ajoutés sur le parcours (*Ajouter un
+  point de passage*), il va à angle droit avec deux courbures au
   plus, garde son rayon de courbure et reste à l'écart des appareils. Avec *Espace de
   montage › Cheminement › En biais* (ou *Tronçon en biais* dans le menu contextuel), un
   tronçon va droit sous un angle quelconque. Si un tronçon ne trouve pas un tel chemin,
@@ -1841,7 +1859,8 @@ combien le point en est écarté) ou `duct` et `side`, `add_control_point` aussi
 `leader`, sur tout son chemin ou de `from` à `to` (ses propres points de passage avant et après restent), et, sans ces indications, l'en détache. `show_route` montre coin par coin comment passe un
 parcours, avec les faces et les goulottes où ses points peuvent se trouver ; `lay_route`
 le pose en une étape par une liste de `points`, avec des `followers` à côté, sur la grille
-des points de passage sauf avec `exact`. Chacune de ces commandes répond avec la `route`
+des points de passage sauf avec `exact` ; avec `auto` à un point et `auto_end`, le routage
+automatique pose le tronçon jusqu'à lui et celui jusqu'à l'extrémité, comme *Router à la main*. Chacune de ces commandes répond avec la `route`
 obtenue : longueur et chemin, `missed_points`, `automatic_stretches`, `in_front` (points sur
 une face où se trouve un appareil : le parcours passe devant) et `problem`.
 `list_routing` avec `by_hand` ne liste que les parcours posés à la main et ceux qui en

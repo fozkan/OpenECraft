@@ -93,7 +93,7 @@ impl TubeWay {
     /// Its [`DoorPoint`]s; those of a way along the plate do not turn.
     fn door_points(&self) -> Vec<DoorPoint> {
         match self.door.is_empty() {
-            true => self.points.iter().map(|&at| DoorPoint { at, share: 0.0, hinge: at, axis: [0.0, 1.0, 0.0], looped: false }).collect(),
+            true => self.points.iter().map(|&at| DoorPoint { at, share: 0.0, hinge: at, axis: [0.0, 1.0, 0.0], out: [0.0; 3], looped: false }).collect(),
             false => self.door.clone(),
         }
     }
@@ -109,6 +109,8 @@ struct DoorPoint {
     share: f32,
     hinge: V3,
     axis: V3,
+    /// Out of the door (a unit vector) as it is open at [`DOOR_OPEN_ANGLE`].
+    out: V3,
     /// Its way runs in a loop round the hinge ([`panel::Route::looped`]).
     looped: bool,
 }
@@ -125,21 +127,21 @@ fn open_doors(prj: &Project, shown: &[(usize, SitePose)], line: &mut super::rout
         let leaves = panel::doors::leaves(e);
         let leaf = leaves.get(leaf)?;
         let right = leaf.hinge == panel::DoorHinge::Right;
-        Some((pose.apply([leaf.hinge_x(), 0.0, e.depth]), pose.turn([0.0, if right { 1.0 } else { -1.0 }, 0.0])))
+        Some((pose.apply([leaf.hinge_x(), 0.0, e.depth]), pose.turn([0.0, if right { 1.0 } else { -1.0 }, 0.0]), pose.turn([0.0, 0.0, 1.0])))
     };
     let mut out = Vec::with_capacity(line.points.len());
     let last = line.points.len().saturating_sub(1);
     for (i, t) in line.turns.iter().enumerate() {
         let q = line.points[i];
-        let Some((at, axis)) = Some(t).filter(|t| t.share > 0.0).and_then(|t| hinge(t.enclosure, t.leaf)) else {
-            out.push(DoorPoint { at: q, share: 0.0, hinge: q, axis: [0.0, 1.0, 0.0], looped });
+        let Some((at, axis, front)) = Some(t).filter(|t| t.share > 0.0).and_then(|t| hinge(t.enclosure, t.leaf)) else {
+            out.push(DoorPoint { at: q, share: 0.0, hinge: q, axis: [0.0, 1.0, 0.0], out: [0.0; 3], looped });
             continue;
         };
         line.points[i] = turn_about(q, at, axis, DOOR_OPEN_ANGLE * t.share);
         for k in [(0, 0), (last, 1)].into_iter().filter(|k| k.0 == i).map(|k| k.1) {
             line.leave[k] = turn_about(line.leave[k], [0.0; 3], axis, DOOR_OPEN_ANGLE * t.share);
         }
-        out.push(DoorPoint { at: line.points[i], share: t.share, hinge: at, axis, looped });
+        out.push(DoorPoint { at: line.points[i], share: t.share, hinge: at, axis, out: turn_about(front, [0.0; 3], axis, DOOR_OPEN_ANGLE), looped });
     }
     out
 }
@@ -152,104 +154,397 @@ fn turn_about(q: V3, at: V3, axis: V3, angle: f32) -> V3 {
     vec3::add(at, r)
 }
 
-/// The way `points` of a wire to a door, laid out with the door open, with the door
-/// turned by `delta` from there: each point turns as far as the nearest stretch of the
-/// way as routed (`door`), so that the part on the door turns with it, the part inside
-/// stays and the piece between them bends, or runs in a loop round the hinge
-/// ([`round_hinge`]). As the door closes, the piece without a loop goes over into the same
-/// arc ([`arc_at`]) inside the cabinet: turned part of the way it would stick out through
-/// the side.
-fn with_door(points: &[V3], door: &[DoorPoint], delta: f32) -> Vec<V3> {
-    let looped = door.iter().any(|d| d.looped);
-    if door.is_empty() || (delta == 0.0 && !looped) {
-        return points.to_vec();
-    }
-    let turned = |q: V3, share: f32, at: &DoorPoint| if share > 0.0 { turn_about(q, at.hinge, at.axis, share * delta) } else { q };
-    let turns: Vec<(V3, f32, DoorPoint, V3)> = points
-        .iter()
-        .map(|&q| {
-            let mut best = (f32::INFINITY, door[0].share, door[0]);
-            let mut aside = [0.0; 3];
-            for (i, a) in door.iter().enumerate() {
-                let b = door.get(i + 1).unwrap_or(a);
-                let ab = sub(b.at, a.at);
-                let t = (dot(sub(q, a.at), ab) / dot(ab, ab).max(1e-9)).clamp(0.0, 1.0);
-                let d = vec3::dist(q, vec3::add(a.at, vec3::scale(ab, t)));
-                if d < best.0 {
-                    best = (d, a.share + (b.share - a.share) * t, if b.share > a.share { *b } else { *a });
-                    aside = [0.0; 3];
-                    if !looped && delta < 0.0 && a.share != b.share {
-                        let on = |from: V3, to: V3| add(from, vec3::scale(sub(to, from), t));
-                        let ends = if a.share > b.share { (a, b) } else { (b, a) };
-                        let straight = on(turned(a.at, a.share, a), turned(b.at, b.share, b));
-                        let arc = arc_at(ends.0, ends.1, best.1, delta).unwrap_or(straight);
-                        let to = add(straight, vec3::scale(sub(arc, straight), (-delta / DOOR_OPEN_ANGLE).min(1.0)));
-                        aside = sub(to, turned(on(a.at, b.at), best.1, &best.2));
-                    }
-                }
-            }
-            (q, best.1, best.2, aside)
-        })
-        .collect();
-    let over = door.windows(2).find(|w| looped && (w[0].share - w[1].share).abs() > 0.5).map(|w| if w[0].share > w[1].share { (w[0], w[1]) } else { (w[1], w[0]) });
-    let place = |q: V3, share: f32, at: &DoorPoint| {
-        let q = turned(q, share, at);
-        match &over {
-            Some((a, b)) if share > 0.0 && share < 1.0 => add(q, round_hinge(a, b, share, delta)),
-            _ => q,
-        }
+/// The way `points` of a wire to a door (its radius `half`), laid out with the door open: where
+/// the others pushed it through the door leaf, back behind it, as far as it was routed there.
+fn behind_door(points: &[V3], door: &[DoorPoint], half: f32) -> Vec<V3> {
+    let before = |q: V3, d: &DoorPoint| dot(sub(q, d.hinge), d.out) + half;
+    let flat = |q: V3, d: &DoorPoint| { let v = sub(q, d.hinge); sub(v, vec3::scale(d.axis, dot(v, d.axis))) };
+    let on_door: Vec<&[DoorPoint]> = door.windows(2).filter(|w| w.iter().all(|d| d.share == 1.0)).collect();
+    let nearest = |q: V3| {
+        on_door.iter().map(|w| {
+            let ab = sub(w[1].at, w[0].at);
+            let t = (dot(sub(q, w[0].at), ab) / dot(ab, ab).max(1e-9)).clamp(0.0, 1.0);
+            let at = add(w[0].at, vec3::scale(ab, t));
+            (vec3::dist(q, at), at, w[0])
+        }).min_by(|a, b| a.0.total_cmp(&b.0))
     };
-    let mut out = Vec::with_capacity(points.len());
-    for (i, &(q, share, at, aside)) in turns.iter().enumerate() {
-        out.push(add(place(q, share, &at), aside));
-        if let Some(&(next, to, ..)) = turns.get(i + 1).filter(|_| looped) {
-            let steps = ((to - share).abs() * 16.0).ceil() as usize;
-            out.extend((1..steps).map(|k| {
-                let s = k as f32 / steps as f32;
-                place(add(q, vec3::scale(sub(next, q), s)), share + (to - share) * s, &at)
-            }));
+    let mut out = points.to_vec();
+    for q in &mut out {
+        let Some((_, routed, d)) = nearest(*q) else { break };
+        let over = before(*q, &d) - before(routed, &d).max(0.0);
+        // (Not what lies in the cabinet, on the other side of the hinge.)
+        if over > 0.0 && dot(flat(*q, &d), flat(routed, &d)) > 0.0 {
+            *q = sub(*q, vec3::scale(d.out, over));
         }
     }
     out
 }
 
-/// How far the loop round the hinge from `a` on the door to `b` in the cabinet lies beside
-/// the straight way between them that the wires are laid out along, where it turns with the
-/// door as far as `share`, with the door turned by `delta` from there: the loop is as far
-/// from the axis of the hinge as the two are. All wires of a loop are moved alike and stay
-/// beside each other; it leaves both ends the way it was laid out.
-fn round_hinge(a: &DoorPoint, b: &DoorPoint, share: f32, delta: f32) -> V3 {
-    // The part of the loop at each end over which it goes over from the straight way: at its
-    // ends the wires lie closest to others that are not moved.
-    const EASE: f32 = 0.35;
-    let Some(round) = arc_at(a, b, share, delta) else { return [0.0; 3] };
-    let straight = turn_about(add(b.at, vec3::scale(sub(a.at, b.at), share)), a.hinge, a.axis, share * delta);
-    let t = (share.min(1.0 - share) / EASE).min(1.0);
-    vec3::scale(sub(round, straight), t * t * (3.0 - 2.0 * t))
+/// The way `points` of a wire to a door, laid out with the door open, with the door
+/// turned by `delta` from there: its part on the door turns with it, the part in the cabinet
+/// stays, and over the hinge it runs in a curve that goes on from both in the direction they
+/// have there, or, with the loop, in a circle round the hinge ([`HingeLoop`]).
+fn with_door(points: &[V3], door: &[DoorPoint], delta: f32) -> Vec<V3> {
+    let looped = door.iter().any(|d| d.looped);
+    if door.is_empty() || (delta == 0.0 && !looped) {
+        return points.to_vec();
+    }
+    if let Some(round) = looped.then(|| with_loops(points, door, delta)).flatten() {
+        return round;
+    }
+    let apart = (delta.abs() / DOOR_OPEN_ANGLE).min(1.0);
+    // How far along `door` each point lies.
+    let along: Vec<f32> = points.iter().map(|&q| door_place(q, door)).collect();
+    let turned = |q: V3, d: &DoorPoint| if d.share > 0.5 { turn_about(q, d.hinge, d.axis, delta) } else { q };
+    let off_turned = |v: V3, d: &DoorPoint| if d.share > 0.5 { turn_about(v, [0.0; 3], d.axis, delta) } else { v };
+    let mut out: Vec<V3> = Vec::with_capacity(points.len() + 2 * HINGE_STEPS);
+    let mut next = 0;
+    for (w, ends) in door.windows(2).enumerate().filter(|(_, w)| (w[0].share > 0.5) != (w[1].share > 0.5)) {
+        // The last point before the hinge and the first behind it.
+        let Some(v) = (next..points.len()).find(|&i| along[i] >= w as f32 + 1.0 - 1e-3) else { continue };
+        let Some(u) = (next..v).rev().find(|&i| along[i] <= w as f32 + 1e-3) else { continue };
+        let mut before: Vec<V3> = points[next..=u].to_vec();
+        let mut behind: Vec<V3> = points[v..].iter().rev().copied().collect();
+        before.push(nearest_on(points[u], points[u + 1], ends[0].at));
+        behind.push(nearest_on(points[v], points[v - 1], ends[1].at));
+        // How far beside the straight line over the hinge it was laid, clear of the ways beside it.
+        let (first, last) = (before[before.len() - 1], behind[behind.len() - 1]);
+        let mut beside: Vec<(f32, V3)> = (u + 1..v).map(|i| (along[i] - w as f32, i)).map(|(t, i)| (t, sub(points[i], add(first, vec3::scale(sub(last, first), t))))).collect();
+        beside.sort_by(|a, b| a.0.total_cmp(&b.0));
+        // (Of those beside one place, as in a bend, the first.)
+        let mut place = 0.0;
+        beside.retain(|b| {
+            let on = b.0 > place + 1.0 / HINGE_STEPS as f32 && b.0 < 1.0 - 1.0 / HINGE_STEPS as f32;
+            place = if on { b.0 } else { place };
+            on
+        });
+        let (Some(laid0), Some(laid1)) = (heading(&before), heading(&behind)) else { continue };
+        // As laid out (with the door open) the curve is that of the way as routed, so that ways side
+        // by side stay so; the further the door turns from there, the more it is its own.
+        let from_far = |end: V3, d: &DoorPoint| Some(sub(end, d.at)).filter(|v| dot(*v, *v) > 1.0).map(norm);
+        let come = door[..w].iter().rev().find_map(|d| from_far(ends[0].at, d)).filter(|d| dot(*d, laid0) > 0.9);
+        let go = door[w + 2..].iter().find_map(|d| from_far(ends[1].at, d)).filter(|d| dot(*d, laid1) > 0.9);
+        let part = |routed: V3, own: V3| add(routed, vec3::scale(sub(own, routed), apart));
+        let (mut a, mut b) = come.zip(go).map_or(((first, laid0), (last, laid1)), |(d0, d1)| ((part(ends[0].at, first), norm(part(d0, laid0))), (part(ends[1].at, last), norm(part(d1, laid1)))));
+        let at = |(q, d): (V3, V3), end: &DoorPoint, delta: f32| if end.share > 0.5 { (turn_about(q, end.hinge, end.axis, delta), turn_about(d, [0.0; 3], end.axis, delta)) } else { (q, d) };
+        // Room for the curve with the door closed, where both run into the corner between them.
+        let shut = -DOOR_OPEN_ANGLE;
+        let room = HINGE_BEND * (delta / shut).clamp(0.0, 1.0);
+        if let Some((s, t)) = meeting(at(a, &ends[0], shut), at(b, &ends[1], shut)) {
+            for (way, end, to_corner) in [(&mut before, &mut a, s), (&mut behind, &mut b, t)] {
+                let by = (room - to_corner).clamp(0.0, room);
+                cut_back(way, by);
+                end.0 = sub(end.0, vec3::scale(end.1, by));
+            }
+        }
+        let (from, to) = (before[before.len() - 1], behind[behind.len() - 1]);
+        let (off0, off1) = (off_turned(sub(from, a.0), &ends[0]), off_turned(sub(to, b.0), &ends[1]));
+        let (a, b) = (at(a, &ends[0], delta), at(b, &ends[1], delta));
+        let ((p0, d0), (p3, d1)) = (a, b);
+        // A quarter circle with the door closed; wider round the hinge the further it is open. Not
+        // past the corner between the two: that lies in the cabinet, further on may be outside.
+        let wide = (delta / (std::f32::consts::PI - DOOR_OPEN_ANGLE)).clamp(0.0, 1.0);
+        let gap = vec3::dist(p0, p3);
+        let most = gap * (0.39 + 0.25 * wide);
+        let reach = |to_corner: f32| if to_corner > 0.0 && delta < 0.0 { (0.6 * to_corner).clamp(0.2 * gap, most) } else { most };
+        let (s, t) = meeting(a, b).unwrap_or_default();
+        let (p1, p2) = (add(p0, vec3::scale(d0, reach(s))), add(p3, vec3::scale(d1, reach(t))));
+        out.extend(before.iter().map(|q| turned(*q, &ends[0])));
+        let mut steps: Vec<f32> = (1..HINGE_STEPS).map(|k| k as f32 / HINGE_STEPS as f32).chain(beside.iter().map(|b| b.0)).collect();
+        steps.sort_by(f32::total_cmp);
+        out.extend(steps.into_iter().map(|t| {
+            let u = 1.0 - t;
+            let off = vec3::scale(beside_at(&beside, t), 1.0 - apart);
+            let (o0, o1) = (off_turned(off, &ends[0]), off_turned(off, &ends[1]));
+            [0, 1, 2].map(|k| u * u * u * p0[k] + 3.0 * u * u * t * p1[k] + 3.0 * u * t * t * p2[k] + t * t * t * p3[k] + u * (off0[k] + o0[k]) + t * (off1[k] + o1[k]))
+        }));
+        out.push(turned(to, &ends[1]));
+        // (What was cut back behind the hinge is left out.)
+        next = points.len() + 1 - behind.len();
+    }
+    let side = |i: usize| door[(along[i].round() as usize).min(door.len() - 1)];
+    out.extend((next..points.len()).map(|i| turned(points[i], &side(i))));
+    out.dedup_by(|a, b| vec3::dist(*a, *b) < 1e-3);
+    out
 }
 
-/// Where the arc round the hinge from `a` on the door to `b` in the cabinet runs as far as it
-/// turns with the door by `share`, with the door turned by `delta` from [`DOOR_OPEN_ANGLE`]:
-/// as far from the axis of the hinge as the two are. `None` where one of them lies on it.
-fn arc_at(a: &DoorPoint, b: &DoorPoint, share: f32, delta: f32) -> Option<V3> {
-    let split = |q: V3| {
-        let v = sub(q, a.hinge);
-        let up = dot(v, a.axis);
-        (sub(v, vec3::scale(a.axis, up)), up)
+/// [`with_door`] of a way that runs in a loop round each hinge it crosses.
+fn with_loops(points: &[V3], door: &[DoorPoint], delta: f32) -> Option<Vec<V3>> {
+    let over = (1..door.len()).filter(|&w| (door[w - 1].share > 0.5) != (door[w].share > 0.5));
+    let loops: Vec<HingeLoop> = over.map(|w| HingeLoop::new(door, w - 1, delta)).collect::<Option<_>>()?;
+    let place = |q: V3| {
+        let along = door_place(q, door);
+        match loops.iter().find(|l| along > l.along[0] && along < l.along[1]) {
+            Some(l) => l.place(q).unwrap_or(q),
+            None => {
+                let d = &door[(along.round() as usize).min(door.len() - 1)];
+                if d.share > 0.5 { turn_about(q, d.hinge, d.axis, delta) } else { q }
+            }
+        }
     };
-    // With the door closed the two lie a part of a turn apart.
-    let ((from, up), (to, up_to)) = (split(turn_about(a.at, a.hinge, a.axis, -DOOR_OPEN_ANGLE)), split(b.at));
-    let (r, r_to) = (vec3::length(from), vec3::length(to));
-    if r < 1e-3 || r_to < 1e-3 {
-        return None;
+    let mut out = Vec::with_capacity(points.len() + 64);
+    for (i, &q) in points.iter().enumerate() {
+        out.push(place(q));
+        let Some(&next) = points.get(i + 1) else { break };
+        let near = |l: &HingeLoop| {
+            let off = |q: V3| vec3::length(cross(sub(q, l.hinge), l.axis));
+            off(q).min(off(next)) < l.reach + vec3::dist(q, next)
+        };
+        if loops.iter().any(near) {
+            let n = (vec3::dist(q, next) / 4.0).ceil() as usize;
+            out.extend((1..n).map(|k| place(add(q, vec3::scale(sub(next, q), k as f32 / n as f32)))));
+        }
     }
-    let x = norm(from);
-    let y = cross(a.axis, x);
-    let turn = dot(to, y).atan2(dot(to, x));
-    let mix = |a: f32, b: f32| a * share + b * (1.0 - share);
-    let ((sin, cos), r) = (mix(0.0, turn).sin_cos(), mix(r, r_to));
-    let v = add(add(vec3::scale(x, r * cos), vec3::scale(y, r * sin)), vec3::scale(a.axis, mix(up, up_to)));
-    Some(turn_about(add(a.hinge, v), a.hinge, a.axis, share * (DOOR_OPEN_ANGLE + delta)))
+    out.dedup_by(|a, b| vec3::dist(*a, *b) < 1e-3);
+    Some(out)
+}
+
+/// The loop of the ways over a hinge: along a tangent from the door onto a circle round the
+/// hinge and along another one from there into the cabinet; where the door is closed so far
+/// that the tangents meet before the circle, round the corner there. It is the same for all
+/// ways routed alike, each keeps its place beside the others on it.
+struct HingeLoop {
+    hinge: V3,
+    axis: V3,
+    /// How far from the axis it begins and ends.
+    reach: f32,
+    /// Where on the way as routed ([`door_place`]) it begins and ends.
+    along: [f32; 2],
+    /// From the hinge, the way as routed (with the door open) and the loop.
+    laid: Vec<V3>,
+    round: Vec<V3>,
+    /// The side of the way the inside of the cabinet is on, about the axis.
+    inside: f32,
+    /// The directions into the cabinet at both ends of the loop, across the way.
+    across: [V3; 2],
+}
+
+impl HingeLoop {
+    /// That between the points `w` and `w + 1` of `door`, the door turned by `delta`.
+    fn new(door: &[DoorPoint], w: usize, delta: f32) -> Option<HingeLoop> {
+        let (a, b) = (&door[w], &door[w + 1]);
+        let leaf = if a.share > 0.5 { a } else { b };
+        let (hinge, axis) = (leaf.hinge, leaf.axis);
+        let flat = |q: V3| { let v = sub(q, hinge); sub(v, vec3::scale(axis, dot(v, axis))) };
+        let (pa, pb) = (flat(a.at), flat(b.at));
+        let far = (vec3::length(pa) + vec3::length(pb)) / 2.0;
+        // Where the way leaves the door or the side of the cabinet for the tangent: `most` from
+        // the end, or at its last corner if that is nearer. (A small step aside, up or down on
+        // the way is none, the loop makes up for it.)
+        let most = 1.2 * far;
+        let up = |q: V3| dot(sub(q, hinge), axis);
+        let leave = |from: usize, way: &mut dyn Iterator<Item = usize>| {
+            let mut line = vec![sub(door[from].at, hinge)];
+            let (mut place, mut run) = (from as f32, 0.0);
+            let mut dir: Option<V3> = None;
+            // The last place before a step the way does not go on from yet.
+            let mut step: Option<(usize, f32)> = None;
+            for k in way.take_while(|&k| (door[k].share > 0.5) == (door[from].share > 0.5)) {
+                let at = *line.last().unwrap_or(&[0.0; 3]);
+                let q = sub(door[k].at, hinge);
+                let v = flat(add(hinge, sub(q, at)));
+                let long = vec3::length(v);
+                if long < HINGE_BEND / 2.0 {
+                    if (up(add(hinge, q)) - up(add(hinge, at))).abs() > 2.0 * HINGE_BEND {
+                        break;
+                    }
+                    step.get_or_insert((line.len(), place));
+                    line.push(q);
+                    place = k as f32;
+                    continue;
+                }
+                let v = vec3::scale(v, 1.0 / long);
+                if dir.is_some_and(|d| dot(d, v) < 0.99) || dot(v, norm(flat(door[from].at))) < 0.5 {
+                    break;
+                }
+                (dir, step) = (Some(v), None);
+                let on = (most - run).min(long);
+                run += on;
+                line.push(add(at, vec3::scale(sub(q, at), on / long)));
+                if run >= most - 1e-3 {
+                    return (line, place + (k as f32 - place) * on / long, dir, true);
+                }
+                place = k as f32;
+            }
+            if let Some((n, before)) = step {
+                line.truncate(n);
+                place = before;
+            }
+            (line, place, dir, false)
+        };
+        let (mut before, from, dir0, free0) = leave(w, &mut (0..w).rev());
+        let (behind, to, dir1, free1) = leave(w + 1, &mut (w + 2..door.len()));
+        let ends = [&before, &behind].map(|l| l.last().copied().unwrap_or_default());
+        let ups = ends.map(|q| dot(q, axis));
+        let [c, d] = ends.map(|q| flat(add(hinge, q)));
+        let (off_c, off_d) = (vec3::length(c), vec3::length(d));
+        let r = far.min(0.8 * off_c).min(0.8 * off_d);
+        if r < 1.0 {
+            return None;
+        }
+        // The loop itself lies between c and d, with room to bend into the tangents where it can.
+        let bend = |q: V3, dir: Option<V3>, free: bool| match dir.filter(|_| free) {
+            Some(v) => (sub(q, vec3::scale(v, HINGE_BEND)), 2.0 * HINGE_BEND),
+            None => (q, 0.0),
+        };
+        let ((c1, bend0), (d1, bend1)) = (bend(c, dir0, free0), bend(d, dir1, free1));
+        let turned = |v: V3, on_door: bool, angle: f32| if on_door { turn_about(v, [0.0; 3], axis, angle) } else { v };
+        let (door0, door1) = (a.share > 0.5, b.share > 0.5);
+        let shut = -DOOR_OPEN_ANGLE;
+        let (s0, s1) = (turned(c1, door0, shut), turned(d1, door1, shut));
+        let closed = dot(s1, cross(axis, norm(s0))).atan2(dot(s1, norm(s0)));
+        let inside = closed.signum();
+        let turn = closed.abs() + DOOR_OPEN_ANGLE + delta;
+        let (n0, n1) = (turned(c1, door0, delta), turned(d1, door1, delta));
+        let (x, y) = (norm(n0), cross(axis, norm(n0)));
+        let at = |angle: f32, far: f32| {
+            let (sin, cos) = (inside * angle).sin_cos();
+            add(vec3::scale(x, far * cos), vec3::scale(y, far * sin))
+        };
+        let (out_of, into) = ((r / vec3::length(n0)).min(1.0).acos(), (r / vec3::length(n1)).min(1.0).acos());
+        let on = turn - out_of - into;
+        let (mut line, mut radii) = (vec![turned(c, door0, delta), n0], vec![0.0, bend0]);
+        if on > 0.0 {
+            let n = ((on / 0.12).ceil() as usize).max(1);
+            line.extend((0..=n).map(|k| at(out_of + on * k as f32 / n as f32, r)));
+            radii.resize(line.len(), 0.0);
+        } else if -on / 2.0 < out_of.min(into) {
+            line.push(at(out_of + on / 2.0, r / (on / 2.0).cos()));
+            radii.push(r);
+        }
+        line.extend([n1, turned(d, door1, delta)]);
+        radii.extend([bend1, 0.0]);
+        before.reverse();
+        before.extend(behind);
+        before.dedup_by(|a, b| vec3::dist(*a, *b) < 1e-3);
+        // (Its small steps rounded, as they are on the ways laid out.)
+        let small = |i: usize| before.get(i + 1).is_some_and(|q| vec3::dist(before[i], *q) < HINGE_BEND / 2.0);
+        let steps: Vec<f32> = (0..before.len()).map(|i| if small(i) || (i > 0 && small(i - 1)) { HINGE_BEND } else { 0.0 }).collect();
+        let laid = vec3::fillet_each(&before, &steps, 6);
+        let mut round = vec3::fillet_each(&line, &radii, 8);
+        // From the height of the one end to that of the other, level at both.
+        let (long, mut run) = (vec3::path_length(&round).max(1e-3), 0.0);
+        for i in 0..round.len() {
+            let step = round.get(i + 1).map_or(0.0, |q| vec3::dist(round[i], *q));
+            let t = run / long;
+            round[i] = add(round[i], vec3::scale(axis, ups[0] + (ups[1] - ups[0]) * t * t * (3.0 - 2.0 * t)));
+            run += step;
+        }
+        let side = |v: V3| vec3::scale(cross(axis, norm(v)), inside);
+        // Across the way at its ends: away from the leaf of the door and from the side of the cabinet.
+        let end = |way: Option<V3>, back: V3, on_door: bool| turned(way.unwrap_or(back), on_door, delta);
+        let across = [side(end(dir0.map(|v| vec3::scale(v, -1.0)), sub(pb, pa), door0)), side(end(dir1, sub(pb, pa), door1))];
+        Some(HingeLoop { hinge, axis, reach: off_c.max(off_d), along: [from, to], laid, round, inside, across })
+    }
+
+    /// Where the point `q` of a way as laid out lies on the loop.
+    fn place(&self, q: V3) -> Option<V3> {
+        let v = sub(q, self.hinge);
+        // Across the way; along the axis none.
+        let side = |s: &[V3]| Some(cross(self.axis, sub(s[1], s[0]))).filter(|v| dot(*v, *v) > 0.01).map(|v| vec3::scale(norm(v), self.inside));
+        // The nearest place on the way as routed, and how far beside and above it.
+        let (mut best, mut run) = ((f32::INFINITY, 0.0, 0.0, 0.0), 0.0);
+        let mut across = self.laid.windows(2).find_map(side)?;
+        for s in self.laid.windows(2) {
+            across = side(s).unwrap_or(across);
+            let on = nearest_on(s[0], s[1], v);
+            let off = sub(v, on);
+            if vec3::length(off) < best.0 {
+                // (Round the outside of a corner as far from it as beside the way.)
+                let above = dot(off, self.axis);
+                let beside = vec3::length(sub(off, vec3::scale(self.axis, above))).copysign(dot(off, across));
+                best = (vec3::length(off), run + vec3::dist(s[0], on), beside, above);
+            }
+            run += vec3::dist(s[0], s[1]);
+        }
+        let share = best.1 / run.max(1e-3);
+        let long = vec3::path_length(&self.round);
+        let (to, mut run) = (share * long, 0.0);
+        for (k, s) in self.round.windows(2).enumerate() {
+            let len = vec3::dist(s[0], s[1]);
+            if to <= run + len || k + 2 == self.round.len() {
+                let mut across = side(s).unwrap_or(across);
+                // At its ends as it lies beside the others there.
+                for (end, by) in [(self.across[0], to), (self.across[1], long - to)] {
+                    let t = (by / HINGE_BEND).clamp(0.0, 1.0);
+                    across = norm(add(vec3::scale(across, t), vec3::scale(end, 1.0 - t)));
+                }
+                let on = add(s[0], vec3::scale(sub(s[1], s[0]), ((to - run) / len.max(1e-6)).clamp(0.0, 1.0)));
+                return Some(add(add(self.hinge, on), add(vec3::scale(across, best.2), vec3::scale(self.axis, best.3))));
+            }
+            run += len;
+        }
+        None
+    }
+}
+
+/// Points of the curve of a way over the hinge.
+const HINGE_STEPS: usize = 16;
+
+/// Room (mm) for the curve over the hinge on both sides of the corner there, with the door closed.
+const HINGE_BEND: f32 = 20.0;
+
+/// How far the straight lines from `a` and `b` (a point and a direction) run until they are
+/// nearest to each other. `None`: they are nearly parallel.
+fn meeting(a: (V3, V3), b: (V3, V3)) -> Option<(f32, f32)> {
+    let (gap, along) = (sub(b.0, a.0), dot(a.1, b.1));
+    let square = 1.0 - along * along;
+    let (x, y) = (dot(gap, a.1), dot(gap, b.1));
+    (square > 0.05).then(|| ((x - along * y) / square, (along * x - y) / square))
+}
+
+/// What `beside` (how far along, and how far off there) says at `t`, nothing at both ends (0, 1).
+fn beside_at(beside: &[(f32, V3)], t: f32) -> V3 {
+    let after = beside.iter().position(|b| b.0 >= t).unwrap_or(beside.len());
+    let a = if after == 0 { (0.0, [0.0; 3]) } else { beside[after - 1] };
+    let b = beside.get(after).copied().unwrap_or((1.0, [0.0; 3]));
+    let share = ((t - a.0) / (b.0 - a.0).max(1e-6)).clamp(0.0, 1.0);
+    add(a.1, vec3::scale(sub(b.1, a.1), share))
+}
+
+/// How far along the points `door` the nearest place to `q` lies (1.5: half way from the second
+/// to the third).
+fn door_place(q: V3, door: &[DoorPoint]) -> f32 {
+    let mut best = (f32::INFINITY, 0.0);
+    for (i, w) in door.windows(2).enumerate() {
+        let ab = sub(w[1].at, w[0].at);
+        let t = (dot(sub(q, w[0].at), ab) / dot(ab, ab).max(1e-9)).clamp(0.0, 1.0);
+        let d = vec3::dist(q, add(w[0].at, vec3::scale(ab, t)));
+        if d < best.0 {
+            best = (d, i as f32 + t);
+        }
+    }
+    best.1
+}
+
+/// The point between `a` and `b` nearest to `q`.
+fn nearest_on(a: V3, b: V3, q: V3) -> V3 {
+    let ab = sub(b, a);
+    add(a, vec3::scale(ab, (dot(sub(q, a), ab) / dot(ab, ab).max(1e-9)).clamp(0.0, 1.0)))
+}
+
+/// Cuts `by` mm off the end of `way`, but leaves its first stretch.
+fn cut_back(way: &mut Vec<V3>, mut by: f32) {
+    while let [.., a, b] = way[..] {
+        let long = vec3::dist(a, b);
+        if long > by {
+            let last = way.len() - 1;
+            way[last] = add(b, vec3::scale(sub(a, b), by / long));
+            return;
+        }
+        if way.len() == 2 {
+            return;
+        }
+        by -= long;
+        way.pop();
+    }
+}
+
+/// The direction (a unit vector) `way` has at its end, over its last 5 mm.
+fn heading(way: &[V3]) -> Option<V3> {
+    let end = *way.last()?;
+    let back = way.iter().rev().find(|q| vec3::dist(**q, end) > 5.0)?;
+    Some(norm(sub(end, *back)))
 }
 
 /// How the end of a wire or core at its connection point looks: the pieces of the
@@ -2034,6 +2329,11 @@ impl PanelUi {
                     }
                 }
             }
+            // The crossings at the hinges of the door, on the inside of their leaves.
+            for (c, bx) in e.door_crossings.iter().filter_map(|c| Some((c, panel::crossings::place(e, c)?))) {
+                let ((min, max), [r, g, b]) = (up_box(bx), openecraft_core::export3d::CROSSING);
+                add_box(&mut s, EQUIPMENT, None, None, min, max, Color32::from_rgb(r, g, b), None, Some(c.leaf), false);
+            }
             // The restricted areas of the enclosure (its maker's data), seen through: on
             // the walls they go with the wall, on the door with the door.
             for (kind, face, corners) in panel::restricted_quads(prj, e) {
@@ -2555,7 +2855,7 @@ impl PanelUi {
                 for (i, path, shares, leave, connected) in &paths {
                     let looped = [&wire.door_routes.0, &wire.door_routes.1].into_iter().flatten().any(|r| r.looped);
                     let door: Vec<DoorPoint> = match shares.iter().any(|s| s.0 > 0.0) {
-                        true => path.iter().zip(shares).map(|(q, &(share, leaf))| DoorPoint { at: pose.apply(*q), share, hinge: hinge(leaf).0, axis: hinge(leaf).1, looped }).collect(),
+                        true => path.iter().zip(shares).map(|(q, &(share, leaf))| DoorPoint { at: pose.apply(*q), share, hinge: hinge(leaf).0, axis: hinge(leaf).1, out: turn_about(pose.turn([0.0, 0.0, 1.0]), [0.0; 3], hinge(leaf).1, DOOR_OPEN_ANGLE), looped }).collect(),
                         false => Vec::new(),
                     };
                     let (rest, below) = match on_plate {
@@ -2725,7 +3025,7 @@ impl PanelUi {
         };
         let mut laid = laid.iter();
         for t in &pending {
-            let points = &into_openings(with_door(laid.next().unwrap_or(&t.points), &t.door, delta), t.into);
+            let points = &into_openings(with_door(&behind_door(laid.next().unwrap_or(&t.points), &t.door, t.diameter / 2.0), &t.door, delta), t.into);
             tube_ways.push((points.clone(), t.diameter / 2.0));
             s.tube_paths.push((points.clone(), t.diameter / 2.0, t.target.clone()));
             s.straight_ends.push(t.ends.each_ref().map(|e| e.straight));

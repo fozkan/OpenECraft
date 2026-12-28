@@ -56,10 +56,10 @@ le schéma.
 **Préplanification** (*Appareils › Préplanification…*) : l'installation sous forme
 d'arborescence de segments (installation, zone, unité, …) avec la fonction et le lieu
 hérités le long de l'arborescence et les appareils qui y sont planifiés (repère, type,
-description, puissance, tension, article, macro de page) ; la puissance planifiée par
+description, puissance, tension, article, macro) ; la puissance planifiée par
 segment, des modèles de segments, l'état de chaque appareil planifié par rapport au
 schéma (planifié, étudié, article différent ; également un contrôle et le rapport
-*Préplanification*), des pages de schéma générées à partir des macros de page des
+*Préplanification*), des pages de schéma générées à partir des macros des
 appareils non encore étudiés, et l'échange en CSV / Excel (commandes
 `preplanning`, `add_segment`, `plan_device`, … ; outils `import_preplanning`,
 `generate_preplanning_pages`). Un appareil généré, ou celui que nomme la commande

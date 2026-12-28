@@ -1617,8 +1617,20 @@ const TURNED_BACK: f32 = 1.5;
 /// Overlap (mm) [`separate`] leaves more with every round.
 const SLACK_GROWTH: f32 = 0.002;
 
+/// The cosine of the turn from which a strand pushed aside has a spike there (60°).
+const SPIKE: f32 = 0.5;
+
+/// Overlap (mm) of two strands up to which one is drawn out straight beside the other.
+const MOST_OVERLAP: f32 = 1.0;
+
+/// Rounds at most in which [`separate`] draws the spikes out.
+const SMOOTH_ROUNDS: usize = 100;
+
 /// Parts the segments of a round of [`separate`] are searched in (on the threads there are).
 const PUSH_PARTS: usize = 16;
+
+/// The shares of its bend radius [`lay_out`] tries to bend a way with behind its ferrule.
+const BENDS: [f32; 3] = [1.0, 0.5, 0.25];
 
 /// How far a strand is pushed from where it was routed at most ([`separate`]): this many
 /// times its thickness and [`MOST_MOVE_EXTRA`] mm more.
@@ -1648,14 +1660,20 @@ pub fn lay_out(ways: &[Way], cell: f32, obstacles: &[(V3, V3)], channels: &[Chan
         // (Not the slant out of a sheath, which may lead back a little already.)
         let back = |p: &[V3]| -> Vec<usize> { p.windows(3).take(2).enumerate().filter(|(_, s)| dot(sub(s[1], s[0]), sub(s[2], s[1])) < -1e-3).map(|(k, _)| k).collect() };
         for k in 0..2 {
-            let (mut p, mut r) = (points.clone(), radii.clone());
-            straight_out(&mut p, &mut r, w.straight[k], w.leave[k] != [0.0; 3]);
             let (before, turned) = (hits(points), back(points));
-            if !back(&p).iter().all(|k| turned.contains(k)) || !hits(&p).iter().all(|o| before.contains(o)) {
-                (p, r) = (points.clone(), radii.clone());
+            // Less wide where there is no room for the whole bend behind what does not bend (but
+            // not where it turns back there, into itself).
+            let moved = BENDS.iter().filter(|share| w.leave[k] != [0.0; 3] && (**share == 1.0 || turned.is_empty())).find_map(|share| {
+                let (mut p, mut r) = (points.clone(), radii.clone());
+                r.iter_mut().skip(1).take(1).for_each(|r| *r *= share);
+                straight_out(&mut p, &mut r, w.straight[k], true);
+                (back(&p).iter().all(|k| turned.contains(k)) && hits(&p).iter().all(|o| before.contains(o))).then_some((p, r))
+            });
+            (*points, *radii) = moved.unwrap_or_else(|| {
+                let (mut p, mut r) = (points.clone(), radii.clone());
                 straight_out(&mut p, &mut r, w.straight[k], false);
-            }
-            (*points, *radii) = (p, r);
+                (p, r)
+            });
             points.reverse();
             radii.reverse();
         }
@@ -1797,6 +1815,7 @@ pub fn separate_with(strands: &[Strand], obstacles: &[(V3, V3)], channels: &[Cha
     let flat = if channels.iter().any(|c| c.from_floor) { 0.05 } else { 0.2 };
     let Samples { mut at, owner, mut fixed, arc, spans } = samples(strands, obstacles);
     let was = at.clone();
+    let stays = fixed.clone();
     // The boxes a sample stays in (where it was in one) and those it keeps out of, by the
     // cells of a grid they reach into (the obstacles grown by the thickest strand).
     let walls: Vec<(V3, V3)> = channels.iter().map(|c| c.inside).chain(insides.iter().copied()).collect();
@@ -1910,6 +1929,28 @@ pub fn separate_with(strands: &[Strand], obstacles: &[(V3, V3)], channels: &[Cha
             grids[level(r)].entry(c).or_default().push(i as u32);
         }
     }
+    // The grid follows the segments of a sample that moved.
+    let follow = |grids: &mut [HashMap<[i32; 3], Vec<u32>>; 2], placed: &mut [([i32; 3], [i32; 3])], at: &[V3], i: usize| {
+        for j in [i.wrapping_sub(1), i] {
+            if j == usize::MAX || !segment(j) {
+                continue;
+            }
+            let r = radius[owner[j]];
+            let l = level(r);
+            let now = reach(l, at[j], at[j + 1], r);
+            if now != placed[j] {
+                for c in cells(placed[j]) {
+                    if let Some(list) = grids[l].get_mut(&c) {
+                        list.retain(|&x| x as usize != j);
+                    }
+                }
+                for c in cells(now) {
+                    grids[l].entry(c).or_default().push(j as u32);
+                }
+                placed[j] = now;
+            }
+        }
+    };
     // Sums of the pushes and moves of each sample in a round (and which have one).
     let mut pushes: Vec<(V3, f32)> = vec![([0.0; 3], 0.0); at.len()];
     let mut spread: Vec<(V3, f32)> = vec![([0.0; 3], 0.0); at.len()];
@@ -2057,32 +2098,75 @@ pub fn separate_with(strands: &[Strand], obstacles: &[(V3, V3)], channels: &[Cha
         // them are checked again.
         let mut next: Vec<usize> = Vec::new();
         for &i in &changed {
-            for j in [i.wrapping_sub(1), i] {
-                if j == usize::MAX || !segment(j) {
-                    continue;
-                }
-                let r = radius[owner[j]];
-                let l = level(r);
-                let now = reach(l, at[j], at[j + 1], r);
-                if now != placed[j] {
-                    for c in cells(placed[j]) {
-                        if let Some(list) = grids[l].get_mut(&c) {
-                            list.retain(|&x| x as usize != j);
-                        }
-                    }
-                    for c in cells(now) {
-                        grids[l].entry(c).or_default().push(j as u32);
-                    }
-                    placed[j] = now;
-                }
-            }
+            follow(&mut grids, &mut placed, &at, i);
             next.extend([i.wrapping_sub(1), i, i + 1].into_iter().filter(|&m| m < at.len() && owner[m] == owner[i] && !fixed[m]));
         }
         next.sort_unstable();
         next.dedup();
         active = next;
     }
+    // Where one sample stuck and the next was pushed on, the strand has a spike: it is drawn out
+    // straight again, over what is left to push apart there.
+    // How far the segment `a`-`b` of strand `s` lies in each of the others.
+    let overlaps = |grids: &[HashMap<[i32; 3], Vec<u32>>; 2], at: &[V3], s: usize, a: V3, b: V3| -> Vec<(usize, f32)> {
+        let near = grids.iter().enumerate().flat_map(|(l, grid)| cells(reach(l, a, b, radius[s])).filter_map(|c| grid.get(&c)).flatten());
+        near.map(|&j| j as usize)
+            .filter(|&j| owner[j] != s)
+            .map(|j| {
+                let (own, other) = (sub(b, a), sub(at[j + 1], at[j]));
+                let (u, t) = segments_closest(a, own, at[j], other);
+                (owner[j], radius[s] + radius[owner[j]] - dist(add(a, scale(own, u)), add(at[j], scale(other, t))))
+            })
+            .collect()
+    };
+    for (s, span) in spans.iter().enumerate().filter(|(s, _)| !strands[*s].held) {
+        for _ in 0..SMOOTH_ROUNDS {
+            let sharp = spikes(&at[span.clone()], &was[span.clone()], 2.0 * strands[s].diameter);
+            let mut eased = false;
+            for k in sharp.into_iter().map(|k| k + span.start).filter(|&k| !stays[k]) {
+                let t = (arc[k] - arc[k - 1]) / (arc[k + 1] - arc[k - 1]).max(1e-6);
+                let to = keep(k, add(at[k - 1], scale(sub(at[k + 1], at[k - 1]), t)));
+                if dist(to, at[k]) <= 0.01 || cuts(&at, k, to) {
+                    continue;
+                }
+                // (Not into another strand.)
+                let over = |q: V3| [overlaps(&grids, &at, s, at[k - 1], q), overlaps(&grids, &at, s, q, at[k + 1])].concat();
+                let was_in = over(at[k]);
+                let before = |other: usize| was_in.iter().filter(|o| o.0 == other).map(|o| o.1).fold(MOST_OVERLAP, f32::max);
+                if over(to).iter().any(|&(other, by)| by > before(other)) {
+                    continue;
+                }
+                at[k] = to;
+                eased = true;
+                follow(&mut grids, &mut placed, &at, k);
+            }
+            if !eased {
+                break;
+            }
+        }
+    }
     Some(spans.into_iter().map(|span| straighten(&at[span], 0.05)).collect())
+}
+
+/// The samples (not the first and the last) of the strand `at` where it turns within `reach` by
+/// more than [`SPIKE`], and by more than it did as `was`.
+fn spikes(at: &[V3], was: &[V3], reach: f32) -> Vec<usize> {
+    let way = |p: &[V3], i: usize| norm(sub(p[i + 1], p[i]));
+    let mut out = vec![false; at.len()];
+    for i in 0..at.len().saturating_sub(2) {
+        let mut along = 0.0;
+        for j in i + 1..at.len() - 1 {
+            let turn = |p: &[V3]| dot(way(p, i), way(p, j));
+            if turn(at) < SPIKE && turn(at) < turn(was) - 0.1 {
+                out[i + 1..=j].fill(true);
+            }
+            along += dist(at[j], at[j + 1]);
+            if along > reach {
+                break;
+            }
+        }
+    }
+    (0..at.len()).filter(|&k| out[k]).collect()
 }
 
 /// Boxes by the cells of a grid they reach into, to find those around a point.

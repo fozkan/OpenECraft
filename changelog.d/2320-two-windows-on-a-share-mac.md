@@ -1,0 +1,1 @@
+- **Two windows on one project folder on a share, on a Mac:** closing the window that follows the other no longer waits for an answer the other could not give meanwhile. The program did not recognise its own window there, as macOS does not tell it the name of the computer.

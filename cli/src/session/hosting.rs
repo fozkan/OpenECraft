@@ -583,6 +583,13 @@ impl Session {
         folder_of(path).is_some_and(|dir| local::is_hosted(&Native, &dir) || local::is_leased(&Native, &dir))
     }
 
+    /// Whether another program has the project folder of the manifest `path` open now, also when this run works in it
+    /// through that program: nobody else may write its files.
+    pub(crate) fn hosted_elsewhere(&self, path: &Path) -> bool {
+        let dir = folder_of(path).filter(|_| layout::is_manifest(path) && path.is_file() && !self.hosts_path(path));
+        dir.is_some_and(|dir| local::is_hosted(&Native, &dir) || local::is_leased(&Native, &dir))
+    }
+
     /// The next lines of the journal name the author the revision lines name now ([`Session::follow_author`]).
     pub(super) fn follow_journal_author(&mut self) {
         if let Some(h) = &mut self.hosting {

@@ -1,0 +1,1 @@
+- **Who deleted what in the Compare window:** in a project folder, an object that only the compared state still has is shown with who deleted it and when, from the history of the folder, once the changes are saved (#1796).

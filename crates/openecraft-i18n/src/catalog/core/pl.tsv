@@ -395,6 +395,7 @@ Contactor coil KM (GOST)	Cewka stycznika KM (GOST)
 Contactor main contacts KM (GB)	Styki główne stycznika KM (GB)
 Contactor main contacts KM (GOST)	Styki główne stycznika KM (GOST)
 Contactor main contacts MC (JIS)	Styki główne stycznika MC (JIS)
+Contacts	Styki
 Contacts of relays, contactors and timers	Styki przekaźników, styczników i przekaźników czasowych
 Contents	Zawartość
 Continued on the next page	Ciąg dalszy na następnej stronie
@@ -738,6 +739,7 @@ File name written into the file header	Nazwa pliku zapisywana w nagłówku pliku
 Fill level (%)	Stopień wypełnienia (%)
 Filled area	Wypełniony obszar
 Filter fan with outlet filter	Wentylator z filtrem i filtrem wylotowym
+Filter pins…	Filtruj piny…
 Filter rating	Dokładność filtracji
 Fire barriers and protection against thermal effects	Przegrody ogniowe i ochrona przed skutkami cieplnymi
 Firmware version	Wersja oprogramowania układowego
@@ -937,6 +939,7 @@ Hour meter	Licznik godzin pracy
 House connection box	Złącze kablowe
 Housing colour	Kolor obudowy
 Housing material	Materiał obudowy
+Housing part	Artykuł obudowy
 Hydraulic motor	Silnik hydrauliczny
 Hydraulic oil	Olej hydrauliczny
 Hydraulic power unit	Zasilacz hydrauliczny
@@ -1634,8 +1637,10 @@ Pilot lamp PL (JIS)	Lampka sygnalizacyjna PL (JIS)
 Pilot light (NFPA)	Lampka sygnalizacyjna (NFPA)
 Pilot line	Przewód sterujący
 Pin connection diagram	Schemat podłączeń pinów
+Pin side	Strona pinu
 Pin side (male)	Strona pinów (męska)
 Pin terminal	Końcówka sztyftowa
+Pin {} of plug {} has only the other side	Pin {} wtyku {} ma tylko drugą stronę
 Pipe	Rurociąg
 Piston diameter	Średnica tłoka
 Piston rod diameter	Średnica tłoczyska
@@ -1656,6 +1661,7 @@ Plug male pin	Pin męski wtyku
 Plug pin and socket	Pin i gniazdo wtyku
 Plug pin {}	Pin wtyku {}
 Plug pins	Piny wtyków
+Plug sides	Strony wtyków
 Plug tag, e.g. -X10 (default: all plugs)	Oznaczenie złącza, np. -X10 (domyślnie: wszystkie złącza)
 Plug, socket outlet	Wtyczka, gniazdo wtyczkowe
 Plug-in jumper	Mostek wtykowy
@@ -1937,6 +1943,9 @@ Round punch	Stempel okrągły
 Route {}	Trasa {}
 Route {} has no control point {}	Trasa {} nie ma punktu pośredniego {}
 Routing list (3D)	Lista prowadzenia (3D)
+Routing rule {}: nothing it applies to runs over the door hinge of the {}, step {} is skipped	Reguła prowadzenia {}: nic, czego dotyczy, nie przechodzi przez zawias, przy którym jest: {}. Krok {} zostaje pominięty
+Routing rule {}: the cable duct, routing path or door crossing of step {} is gone, the step is skipped	Reguła prowadzenia {}: kanał kablowy, ścieżka prowadzenia lub przejście drzwiowe kroku {} już nie istnieje, krok zostaje pominięty
+Routing rule {}: the wire {} does not run over the door hinge of the {}, step {} is skipped	Reguła prowadzenia {}: przewód {} nie przechodzi przez zawias, przy którym jest: {}. Krok {} zostaje pominięty
 Row {} not found	Nie znaleziono wiersza {}
 Row {}: no job	Wiersz {}: brak zlecenia
 Row {}: unknown status {}	Wiersz {}: nieznany status {}
@@ -1945,9 +1954,9 @@ Rule checks	Kontrole reguł
 Rule set verification	Weryfikacja zgodności z zestawami reguł
 Rule sets	Zestawy reguł
 Rule {}: no macro {}	Reguła {}: brak makra {}
+Rule {}: the macro {} does not hold a whole page	Reguła {}: makro {} nie zawiera całej strony
 Rule {}: {}	Reguła {}: {}
 Rule {}: {} has no variant {}	Reguła {}: {} nie ma wariantu {}
-Rule {}: {} is no page macro	Reguła {}: {} nie jest makrem strony
 Run-up time	Czas rozruchu
 SELV, PELV, Electrical separation or none	SELV, PELV, Separacja elektryczna lub brak
 SVG image (one page)	Obraz SVG (jedna strona)
@@ -2100,6 +2109,7 @@ Socket outlet	Gniazdo wtyczkowe
 Socket outlet three-phase	Gniazdo wtyczkowe trójfazowe
 Socket outlet, 1 to 4 outlets	Gniazdo, 1- do 4-krotne
 Socket outlets and power	Gniazda wtyczkowe i zasilanie
+Socket side	Strona gniazda
 Socket side (female)	Strona gniazd (żeńska)
 Soft starter	Układ łagodnego rozruchu
 Solar charge controller	Regulator ładowania solarnego
@@ -2720,6 +2730,7 @@ direct (no ducts)	bezpośrednio (bez kanałów)
 disturbing	przeszkadzające
 does not contain	nie zawiera
 does not equal	nie jest równe
+door crossing {} ({})	przejście drzwiowe {} ({})
 draft	wersja robocza
 enclosures not bayed	obudowy nie są szeregowane
 equals	jest równe

@@ -390,6 +390,7 @@ Contactor coil KM (GOST)	Котушка контактора KM (ГОСТ)
 Contactor main contacts KM (GB)	Головні контакти контактора KM (GB)
 Contactor main contacts KM (GOST)	Головні контакти контактора KM (ГОСТ)
 Contactor main contacts MC (JIS)	Головні контакти контактора MC (JIS)
+Contacts	Контакти
 Contacts of relays, contactors and timers	Контакти реле, контакторів і реле часу
 Contents	Вміст
 Continued on the next page	Продовження на наступній сторінці
@@ -729,6 +730,7 @@ File name written into the file header	Назва файлу, що запису�
 Fill level (%)	Ступінь заповнення (%)
 Filled area	Залита область
 Filter fan with outlet filter	Вентилятор із фільтром і вихідним фільтром
+Filter pins…	Фільтр штирів…
 Filter rating	Тонкість фільтрації
 Fire barriers and protection against thermal effects	Протипожежні перегородки та захист від теплових впливів
 Firmware version	Версія мікропрограми
@@ -925,6 +927,7 @@ Hour meter	Лічильник мотогодин
 House connection box	Вступний щит
 Housing colour	Колір корпусу
 Housing material	Матеріал корпусу
+Housing part	Виріб корпусу
 Hydraulic motor	Гідромотор
 Hydraulic oil	Гідравлічна олива
 Hydraulic power unit	Гідравлічна станція
@@ -1618,8 +1621,10 @@ Pilot lamp PL (JIS)	Сигнальна лампа PL (JIS)
 Pilot light (NFPA)	Сигнальна лампа (NFPA)
 Pilot line	Лінія керування
 Pin connection diagram	Схема підключення штекерів
+Pin side	Сторона штирів
 Pin side (male)	Бік штирів (вилка)
 Pin terminal	Штировий наконечник
+Pin {} of plug {} has only the other side	Штир {} штекера {} має лише інший бік
 Pipe	Трубопровід
 Piston diameter	Діаметр поршня
 Piston rod diameter	Діаметр штока
@@ -1640,6 +1645,7 @@ Plug male pin	Штир штекера
 Plug pin and socket	Штир і гніздо штекера
 Plug pin {}	Штир штекера {}
 Plug pins	Штирі штекерів
+Plug sides	Сторони штекерів
 Plug tag, e.g. -X10 (default: all plugs)	Позначення роз'єму, напр. -X10 (типово: усі роз'єми)
 Plug, socket outlet	Вилка, штепсельна розетка
 Plug-in jumper	Вставна перемичка
@@ -1921,6 +1927,9 @@ Round punch	Круглий пуансон
 Route {}	Траса {}
 Route {} has no control point {}	Траса {} не має опорної точки {}
 Routing list (3D)	Перелік прокладання (3D)
+Routing rule {}: nothing it applies to runs over the door hinge of the {}, step {} is skipped	Правило прокладання {}: ніщо з того, до чого воно застосовується, не проходить через петлю, де розташовано: {}. Крок {} пропускається
+Routing rule {}: the cable duct, routing path or door crossing of step {} is gone, the step is skipped	Правило прокладання {}: кабельного каналу, траси прокладання або дверного переходу кроку {} більше немає, крок пропускається
+Routing rule {}: the wire {} does not run over the door hinge of the {}, step {} is skipped	Правило прокладання {}: провід {} не проходить через петлю, де розташовано: {}. Крок {} пропускається
 Row {} not found	Рядок {} не знайдено
 Row {}: no job	Рядок {}: немає завдання
 Row {}: unknown status {}	Рядок {}: невідомий стан {}
@@ -1929,9 +1938,9 @@ Rule checks	Перевірки правил
 Rule set verification	Перевірка за наборами правил
 Rule sets	Набори правил
 Rule {}: no macro {}	Правило {}: немає макросу {}
+Rule {}: the macro {} does not hold a whole page	Правило {}: макрос {} не містить усієї сторінки
 Rule {}: {}	Правило {}: {}
 Rule {}: {} has no variant {}	Правило {}: {} не має варіанта {}
-Rule {}: {} is no page macro	Правило {}: {} не є макросом сторінки
 Run-up time	Час розгону
 SELV, PELV, Electrical separation or none	БННН, ЗННН, Електричне розділення або немає
 SVG image (one page)	Зображення SVG (одна сторінка)
@@ -2081,6 +2090,7 @@ Socket outlet	Штепсельна розетка
 Socket outlet three-phase	Штепсельна розетка трифазна
 Socket outlet, 1 to 4 outlets	Розетка, від 1 до 4 місць
 Socket outlets and power	Розетки та силова мережа
+Socket side	Сторона гнізд
 Socket side (female)	Бік гнізд (розетка)
 Soft starter	Пристрій плавного пуску
 Solar charge controller	Сонячний контролер заряду
@@ -2698,6 +2708,7 @@ direct (no ducts)	напряму (без каналів)
 disturbing	заважаюче
 does not contain	не містить
 does not equal	не дорівнює
+door crossing {} ({})	дверний перехід {} ({})
 draft	чернетка
 enclosures not bayed	корпуси не з’єднано в ряд
 equals	дорівнює

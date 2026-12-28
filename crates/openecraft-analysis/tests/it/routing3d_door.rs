@@ -3,7 +3,7 @@
 use openecraft_core::analysis::{Analysis, QueryDb};
 use openecraft_core::model::connection::ConnectionKey;
 use openecraft_core::model::line::Core;
-use openecraft_core::model::routing3d::{Class, ControlPoint, DoorCrossing, Joint, PathKind, Surface};
+use openecraft_core::model::routing3d::{Class, ControlPoint, DoorCrossing, Joint, PathKind, RouteRule, RouteStep, RuleTarget, Surface, Take};
 use openecraft_core::model::{Cable, Project};
 use openecraft_core::panel::{self, doors, Face, ItemKind, PanelItem};
 use openecraft_core::parts::vec3::{dist, V3};
@@ -18,19 +18,23 @@ const OTHER: &str = "-S3:13|-K1:13";
 /// The demo with the connections between two of its devices in a cable.
 fn with_cable(from: &str, to: &str) -> Project {
     let mut prj = demo_project();
-    let an = Analysis::build(&prj);
+    add_cable(&mut prj, CABLE, 987_000, from, to);
+    prj
+}
+
+fn add_cable(prj: &mut Project, cable: &str, id: u64, from: &str, to: &str) {
+    let an = Analysis::build(prj);
     let tag = |p: openecraft_core::netlist::PinRef| prj.pages[p.page].symbols[p.sym].tag.to_string();
     let pin = |p: openecraft_core::netlist::PinRef| (prj.pages[p.page].symbols[p.sym].id, p.pin);
     let keys: Vec<ConnectionKey> = an.connections.iter().filter(|c| [tag(c.a), tag(c.b)] == [from, to] || [tag(c.b), tag(c.a)] == [from, to]).map(|c| ConnectionKey::new(pin(c.a), pin(c.b))).collect();
     assert!(!keys.is_empty(), "no connection {from} – {to}");
     let names = ["BN", "BU", "BK", "GY"];
-    let core_rows = keys.into_iter().zip(names).enumerate().map(|(n, (key, name))| Core { id: 987_001 + n as u64, name: name.into(), connection: Some(key), ..Default::default() }).collect();
-    prj.cables.push(Cable { id: 987_000, tag: CABLE.into(), cores: names.join(" "), cross_section: "0.75 mm²".into(), core_rows, ..Default::default() });
-    prj
+    let core_rows = keys.into_iter().zip(names).enumerate().map(|(n, (key, name))| Core { id: id + 1 + n as u64, name: name.into(), connection: Some(key), ..Default::default() }).collect();
+    prj.cables.push(Cable { id, tag: cable.into(), cores: names.join(" "), cross_section: "0.75 mm²".into(), core_rows, ..Default::default() });
 }
 
 fn door(prj: &Project, x: f32, y: f32) -> ControlPoint {
-    ControlPoint { enclosure: prj.layout.enclosures[0].id, at: [x, y, 0.0], on: Some(Surface::Face(Face::Door)), slant: false, joint: None }
+    ControlPoint { enclosure: prj.layout.enclosures[0].id, at: [x, y, 0.0], on: Some(Surface::Face(Face::Door)), slant: false, auto: false, joint: None }
 }
 
 fn lay(prj: &mut Project, key: &str, points: Vec<ControlPoint>) -> Analysis {
@@ -118,7 +122,7 @@ fn a_cable_and_a_wire_are_led_through_points_on_the_door() {
 fn the_way_between_two_points_on_the_door_does_not_turn_back() {
     let e = demo_project().layout.enclosures[0].clone();
     let p = openecraft_core::geom::p;
-    let r = panel::route_door_through(&e, p(400.0, 200.0), true, &[(p(300.0, 600.0), false), (p(300.0, 640.0), false), (p(200.0, 500.0), false)], 0.0);
+    let r = panel::route_door_through(&e, p(400.0, 200.0), true, &[(300.0, 600.0), (300.0, 640.0), (200.0, 500.0)].map(|(x, y)| panel::DoorStep { to: p(x, y), slant: false, auto: false }), 0.0);
     for w in r.points.windows(3) {
         let (a, b) = ((w[1].x - w[0].x, w[1].y - w[0].y), (w[2].x - w[1].x, w[2].y - w[1].y));
         assert!(a.0 * b.0 + a.1 * b.1 > -0.1, "{:?}", r.points);
@@ -130,7 +134,7 @@ fn points_a_little_off_a_line_make_no_hook_on_the_door() {
     let e = demo_project().layout.enclosures[0].clone();
     let p = openecraft_core::geom::p;
     let way = |points: &[(f32, f32)]| {
-        let through: Vec<_> = points.iter().map(|q| (p(q.0, q.1), false)).collect();
+        let through: Vec<_> = points.iter().map(|q| panel::DoorStep { to: p(q.0, q.1), slant: false, auto: false }).collect();
         panel::route_door_through(&e, p(300.0, 140.0), true, &through, 9.5).points
     };
     // Where two cable ducts meet: the second point a few millimetres higher and aside, or the
@@ -361,6 +365,25 @@ fn the_cores_of_a_cable_stripped_in_a_duct_on_the_door_stay_under_its_cover() {
     }
 }
 
+/// Where the sheath ends between the duct on the door and the hinge, the cores go on to the hinge
+/// and not back into the duct first.
+#[test]
+fn the_cores_of_a_cable_stripped_beside_the_hinge_do_not_turn_back() {
+    let mut prj = with_cable("-K1", "-P1");
+    let an = Analysis::build(&prj);
+    let it = an.routing.item(CABLE).unwrap();
+    let end = usize::from(it.ends[1].tag == "-K1");
+    let hinge = on_door(&prj, it).into_iter().min_by(|a, b| a[0].total_cmp(&b[0])).unwrap();
+    let mark = manual::joint_at(&prj, &an.routing, CABLE, [hinge[0] + 20.0, hinge[1], hinge[2]]).unwrap();
+    manual::strip(&mut prj, &an.routing, CABLE, end, Some(mark)).unwrap();
+    let an = Analysis::build(&prj);
+    let cores: Vec<Vec<V3>> = an.routing.items.iter().filter(|i| i.core.is_some()).map(|i| on_door(&prj, i)).collect();
+    assert_eq!(cores.len(), 2);
+    for way in &cores {
+        assert!(way.windows(2).all(|s| s[1][0] <= s[0][0] + 0.5), "{way:?}");
+    }
+}
+
 #[test]
 fn a_slot_of_a_duct_on_the_door_goes_along_with_its_device_and_the_duct() {
     let mut prj = with_cable("-K1", "-P1");
@@ -545,6 +568,164 @@ fn a_wire_between_two_devices_on_the_door_joins_another_one_at_a_place() {
     assert!(manual::join(&mut prj, &an.routing, key, Joint::To, Some(inside), 0).is_err());
 }
 
+/// What follows a cable over the hinge stays on the side of it it has on the door, side by side with it in the cabinet, and
+/// comes to its device in right angles, bent no tighter than it may.
+#[test]
+fn a_cable_that_follows_another_one_over_the_hinge_stays_on_its_side() {
+    const NEXT: &str = "-W8";
+    let mut prj = with_cable("-K1", "-P1");
+    add_cable(&mut prj, NEXT, 988_000, "-S3", "-Q1");
+    // Both above the lower cable duct.
+    for (tag, x) in [("-K1", 340.0), ("-Q1", 260.0)] {
+        let it = prj.layout.enclosures[0].items.iter_mut().find(|i| i.kind == ItemKind::Device && i.tag == tag).unwrap();
+        (it.x, it.y) = (x, 578.0);
+    }
+    let mut points = vec![door(&prj, 50.0, 366.0), door(&prj, 50.0, 724.0)];
+    let an = Analysis::build(&prj);
+    if an.routing.item(CABLE).unwrap().ends[1].tag == "-P1" {
+        points.reverse();
+    }
+    manual::lay(&mut prj, &an.routing, CABLE, points, false).unwrap();
+    prj.edit_control(CABLE, |c| {
+        c.auto_end = true;
+        c.points.iter_mut().for_each(|p| p.auto = true);
+    });
+    let an = Analysis::build(&prj);
+    manual::follow(&mut prj, &an.routing, &an.wiring, NEXT, CABLE).unwrap();
+    let an = Analysis::build(&prj);
+    let [lead, next] = [CABLE, NEXT].map(|k| an.routing.item(k).unwrap());
+    assert!(next.control_error.is_none() && next.bend_radius == lead.bend_radius, "{:?}", next.control_error);
+    let hinge = |it: &RoutedItem| if on_door(&prj, it).is_empty() { panic!("{} is not on the door", it.key) } else { it.points.iter().copied().max_by(|a, b| a[2].total_cmp(&b[2])).unwrap() };
+    let (from, to) = (hinge(lead), hinge(next));
+    let pitch = (lead.diameter + next.diameter) / 2.0;
+    // As far apart behind the hinge as in front of it, down to the cable duct.
+    let level = |it: &RoutedItem, z: f32| it.points.windows(2).find(|s| (s[0][2] - z) * (s[1][2] - z) < 0.0).map(|s| s[0][1] + (s[1][1] - s[0][1]) * (z - s[0][2]) / (s[1][2] - s[0][2])).unwrap();
+    for z in [200.0, 150.0, 100.0] {
+        let apart = level(next, z) - level(lead, z);
+        assert!((apart - (to[1] - from[1])).abs() < 1.0, "{apart} at {z}, {} on the door: {:?} {:?}", to[1] - from[1], lead.points, next.points);
+    }
+    // Never in each other, and beside it as long as both run along the cable duct.
+    let steps = |it: &RoutedItem| it.points.windows(2).flat_map(|s| (0..20).map(|n| [0, 1, 2].map(|k| s[0][k] + (s[1][k] - s[0][k]) * n as f32 / 20.0)).collect::<Vec<V3>>()).collect::<Vec<V3>>();
+    let gaps: Vec<f32> = steps(next).iter().map(|q| off(&lead.points, *q)).collect();
+    assert!(gaps.iter().all(|g| *g > pitch - 0.1), "{gaps:?}");
+    assert!(steps(next).iter().filter(|q| q[1] > 760.0 && q[0] < 340.0).all(|q| off(&lead.points, *q) < 2.0 * pitch), "{:?} {:?}", lead.points, next.points);
+}
+
+/// A wire follows another one that follows a cable itself: from the cabinet it goes over the hinge at the place set on
+/// that, not where that would go over it without the cable.
+#[test]
+fn a_wire_from_the_cabinet_goes_over_to_its_leader_on_the_door_at_the_place_set() {
+    const FIRST: &str = "-S3:14|-Q1:21";
+    const NEXT: &str = "-A2:Q0.1|-P2:X1";
+    let mut prj = with_cable("-K1", "-P1");
+    let an = Analysis::build(&prj);
+    let mut points = vec![door(&prj, 50.0, 366.0), door(&prj, 50.0, 724.0)];
+    if an.routing.item(CABLE).unwrap().ends[1].tag == "-P1" {
+        points.reverse();
+    }
+    let mut an = lay(&mut prj, CABLE, points);
+    for (key, leader, y) in [(FIRST, CABLE, 516.0), (NEXT, FIRST, 700.0)] {
+        let place = on_door(&prj, an.routing.item(leader).unwrap()).windows(2).find(|s| s[0][0] < 65.0 && (s[0][0] - s[1][0]).abs() < 1.0 && (s[0][1] - y) * (s[1][1] - y) < 0.0).map(|s| [s[0][0], y, s[0][2]]).unwrap();
+        manual::follow_along(&mut prj, &an.routing, &an.wiring, key, None, &[manual::Along { leader: leader.into(), from: Some(place), to: None }]).unwrap();
+        an = Analysis::build(&prj);
+        let it = an.routing.item(key).unwrap();
+        let on = on_door(&prj, it);
+        assert!(it.control_error.is_none() && off(&on, place) < 25.0, "{key} {:?} {place:?} {on:?}", it.control_error);
+    }
+}
+
+/// Over the hinge at the height of its device, where the cable duct its point lies in would be a long way round.
+#[test]
+fn a_cable_led_into_a_cable_duct_goes_on_through_it_wherever_it_crosses_the_hinge() {
+    for y in [560.0, 580.0, 600.0] {
+        let mut prj = with_cable("-K1", "-P1");
+        let contactor = prj.layout.enclosures[0].items.iter_mut().find(|i| i.kind == ItemKind::Device && i.tag == "-K1").unwrap();
+        (contactor.x, contactor.y) = (240.0, 578.0);
+        let an = Analysis::build(&prj);
+        let in_duct = ControlPoint { at: [171.0, 741.0, 23.0], on: Some(Surface::Face(Face::Plate)), ..door(&prj, 0.0, 0.0) };
+        let mut points = vec![door(&prj, 50.0, y), in_duct];
+        if an.routing.item(CABLE).unwrap().ends[1].tag == "-P1" {
+            points.reverse();
+        }
+        manual::lay(&mut prj, &an.routing, CABLE, points, false).unwrap();
+        prj.edit_control(CABLE, |c| {
+            c.auto_end = true;
+            c.points.iter_mut().for_each(|p| p.auto = true);
+        });
+        let an = Analysis::build(&prj);
+        let it = an.routing.item(CABLE).unwrap();
+        // Down in the cable duct on the left (x 25 to 65), not beside it.
+        let down = it.points.windows(2).any(|s| s.iter().all(|q| (25.0..65.0).contains(&q[0]) && q[2] < 80.0) && (s[0][1] - s[1][1]).abs() > 50.0);
+        assert!(it.control_error.is_none() && down, "{y}: {:?} {:?}", it.control_error, it.points);
+    }
+}
+
+/// Over the hinge a little beside the lane in the cable duct of the cabinet: that is made up for on its way down to
+/// it, the bends keep the whole radius.
+#[test]
+fn a_cable_that_crosses_the_hinge_a_little_beside_a_cable_duct_keeps_its_bend_radius() {
+    let mut prj = with_cable("-K1", "-P1");
+    let contactor = prj.layout.enclosures[0].items.iter_mut().find(|i| i.kind == ItemKind::Device && i.tag == "-K1").unwrap();
+    (contactor.x, contactor.y) = (320.0, 578.0);
+    let an = Analysis::build(&prj);
+    let point = door(&prj, 50.0, 700.0);
+    manual::lay(&mut prj, &an.routing, CABLE, vec![point], false).unwrap();
+    prj.edit_control(CABLE, |c| {
+        c.auto_end = true;
+        c.points.iter_mut().for_each(|p| p.auto = true);
+    });
+    let an = Analysis::build(&prj);
+    let it = an.routing.item(CABLE).unwrap();
+    // In the cable duct at the bottom (y 735 to 775).
+    let along: f32 = it.points.windows(2).filter(|s| s.iter().all(|q| (735.0..775.0).contains(&q[1]) && q[2] < 80.0)).map(|s| (s[0][0] - s[1][0]).abs()).sum();
+    assert!(it.control_error.is_none() && along > 200.0, "{:?} {along} {:?}", it.control_error, it.points);
+}
+
+/// Over the hinge half way between two cable ducts of the cabinet: through one of them, though that is a long way round for
+/// what is left there, and not across in front of the plate.
+#[test]
+fn a_cable_that_crosses_the_hinge_between_two_cable_ducts_goes_on_through_one_of_them() {
+    for (y, x) in [(580.0, 180.0), (600.0, 180.0), (620.0, 240.0), (640.0, 240.0), (660.0, 180.0)] {
+        let mut prj = with_cable("-K1", "-P1");
+        let contactor = prj.layout.enclosures[0].items.iter_mut().find(|i| i.kind == ItemKind::Device && i.tag == "-K1").unwrap();
+        (contactor.x, contactor.y) = (x, 560.0);
+        let an = Analysis::build(&prj);
+        let point = door(&prj, 50.0, y);
+        manual::lay(&mut prj, &an.routing, CABLE, vec![point], false).unwrap();
+        prj.edit_control(CABLE, |c| {
+            c.auto_end = true;
+            c.points.iter_mut().for_each(|p| p.auto = true);
+        });
+        let an = Analysis::build(&prj);
+        let it = an.routing.item(CABLE).unwrap();
+        // Right in the cabinet at the height of the ducts (z 20 to 80) only, up to in front of the device.
+        let across = |s: &[V3]| (s[0][0] - s[1][0]).abs() > 100.0 && s.iter().all(|q| q[2] > 80.0);
+        let inside: Vec<V3> = it.ways(&prj.layout, &panel::positions(&prj.layout)).into_iter().filter(|w| w.door.is_none()).flat_map(|w| w.points.to_vec()).collect();
+        assert!(it.control_error.is_none() && !inside.windows(2).any(across), "{y}: {:?} {inside:?}", it.control_error);
+    }
+}
+
+/// Where the hinge is crossed so low that no bend of the whole radius leads into them, too.
+#[test]
+fn a_cable_led_down_the_door_goes_on_through_the_cable_ducts_of_the_cabinet() {
+    let mut prj = with_cable("-K1", "-P1");
+    let contactor = prj.layout.enclosures[0].items.iter_mut().find(|i| i.kind == ItemKind::Device && i.tag == "-K1").unwrap();
+    (contactor.x, contactor.y) = (340.0, 578.0);
+    let an = Analysis::build(&prj);
+    let mut points = vec![door(&prj, 56.0, 366.0), door(&prj, 56.0, 690.0)];
+    if an.routing.item(CABLE).unwrap().ends[1].tag == "-P1" {
+        points.reverse();
+    }
+    manual::lay(&mut prj, &an.routing, CABLE, points, false).unwrap();
+    prj.edit_control(CABLE, |c| {
+        c.auto_end = true;
+        c.points.iter_mut().for_each(|p| p.auto = true);
+    });
+    let an = Analysis::build(&prj);
+    let it = an.routing.item(CABLE).unwrap();
+    assert!(it.missed.is_empty() && it.free < 400.0, "{} mm of {} outside of the cable ducts", it.free, it.length);
+}
+
 /// A crossing of the one leaf of the demo's door, 40 mm wide.
 fn crossing(prj: &mut Project, y: f32, kind: PathKind, length: f32) {
     let id = prj.new_id();
@@ -679,6 +860,113 @@ fn the_cores_of_a_mixed_cable_take_the_crossing_of_the_cable() {
     // Without the cable the wire of the signal goes to its own crossing.
     prj.cables.clear();
     assert!((crosses(&Analysis::build(&prj), LEAD).0 - (height - 60.0)).abs() <= 20.1);
+}
+
+/// A rule with one step for the crossing `n` of the door, at the end of the list.
+fn rule(prj: &mut Project, applies_to: RuleTarget, take: Take, n: usize) -> u64 {
+    let (id, object) = (prj.new_id(), prj.layout.enclosures[0].door_crossings[n].id);
+    prj.layout.route_rules.push(RouteRule { id, applies_to, steps: vec![RouteStep::Object { take, object }], ..Default::default() });
+    id
+}
+
+#[test]
+fn routing_rules_lead_wires_and_cables_through_the_crossings_they_name() {
+    let mut prj = with_cable("-K1", "-P1");
+    let height = prj.layout.enclosures[0].height;
+    let (low, high) = (height - 60.0, 60.0);
+    crossing(&mut prj, low, PathKind::Any, 0.0);
+    crossing(&mut prj, high, PathKind::Any, 0.0);
+    let mut cache = QueryDb::default();
+    let plain = laid(&cache.analyse(&prj));
+    let hinge = |an: &Analysis| {
+        let it = an.routing.item(CABLE).unwrap();
+        if it.ends[0].door.is_some() { on_door(&prj, it).last().copied() } else { on_door(&prj, it).first().copied() }.unwrap()[1]
+    };
+    let near = |y: f32, at: f32| (y - at).abs() <= 20.1;
+    let cores = |an: &Analysis| an.wiring.iter().filter(|w| w.cable == CABLE).map(|w| crosses(an, &openecraft_core::routing3d::wire_key(w)).0).collect::<Vec<_>>();
+    let mut led = prj.clone();
+    for (n, at) in [(0, low), (1, high)] {
+        led.layout.route_rules.clear();
+        rule(&mut led, RuleTarget::Route(LEAD.into()), Take::Through, n);
+        rule(&mut led, RuleTarget::Cables, Take::Through, n);
+        rule(&mut led, RuleTarget::Wires, Take::Avoid, n);
+        let an = cache.analyse(&led);
+        assert!(laid(&an) == laid(&Analysis::build(&led)), "the results kept are those of a new analysis");
+        assert!(near(crosses(&an, LEAD).0, at) && near(hinge(&an), at), "{} {}", crosses(&an, LEAD).0, hinge(&an));
+        assert!(!cores(&an).is_empty() && cores(&an).iter().all(|y| near(*y, at)), "with their cable: {:?}", cores(&an));
+        // The general rule holds for the others, the wire has its own one above it.
+        assert!(near(crosses(&an, OTHER).0, if n == 0 { high } else { low }));
+        let told: Vec<String> = manual::rule_problems(&led, &an.wiring, &an.routing).iter().map(|i| i.message()).collect();
+        assert!(told.len() == 1 && told[0].starts_with("Routing rule 3: step 1 is overruled by routing rule 1"), "{told:?}");
+        // No rule for ducts: its way in the cabinet is laid as without one.
+        assert!(an.wiring.iter().all(|w| !w.ruled.led));
+    }
+    led.layout.route_rules.clear();
+    assert!(laid(&cache.analyse(&led)) == plain);
+    // What the crossing does not admit goes elsewhere, and the rule says so.
+    led.layout.enclosures[0].door_crossings[0].kind = PathKind::Wires;
+    rule(&mut led, RuleTarget::Cables, Take::Through, 0);
+    let an = cache.analyse(&led);
+    assert!(near(hinge(&an), high));
+    let told: Vec<String> = manual::rule_problems(&led, &an.wiring, &an.routing).iter().map(|i| i.message()).collect();
+    assert!(told.len() == 1 && told[0].contains("does not admit them, step 1 is skipped for -W9"), "{told:?}");
+}
+
+/// What the check of the routing rules says.
+fn told(prj: &Project) -> Vec<String> {
+    let an = Analysis::build(prj);
+    manual::rule_problems(prj, &an.wiring, &an.routing).iter().map(|i| i.message()).collect()
+}
+
+#[test]
+fn a_rule_of_a_wire_between_points_says_that_its_crossing_is_gone() {
+    let mut prj = demo_project();
+    // Without cable ducts on the mounting plate wires are laid from connection point to connection point.
+    prj.layout.enclosures[0].items.retain(|i| i.kind != ItemKind::Duct || i.face != Face::Plate);
+    crossing(&mut prj, 100.0, PathKind::Any, 0.0);
+    rule(&mut prj, RuleTarget::Route(LEAD.into()), Take::Through, 0);
+    assert!((crosses(&Analysis::build(&prj), LEAD).0 - 100.0).abs() <= 20.1);
+    assert_eq!(told(&prj), Vec::<String>::new());
+    prj.layout.enclosures[0].door_crossings.clear();
+    assert_eq!(told(&prj), ["Routing rule 1: the cable duct, routing path or door crossing of step 1 is gone, the step is skipped"]);
+}
+
+#[test]
+fn a_general_rule_says_that_nothing_runs_over_the_hinge_of_its_crossing() {
+    let mut prj = with_cable("-K1", "-P1");
+    assert!(doors::set(&mut prj.layout.enclosures[0], "2"));
+    let e = &prj.layout.enclosures[0];
+    let there = doors::leaf_index(e, e.items.iter().find(|i| i.tag == "-P1").unwrap().center().x);
+    let name = e.name.clone();
+    crossing(&mut prj, 100.0, PathKind::Any, 0.0);
+    let id = prj.layout.enclosures[0].door_crossings[0].id;
+    rule(&mut prj, RuleTarget::Cables, Take::Through, 0);
+    prj.layout.enclosures[0].door_crossings[0].leaf = there;
+    assert_eq!(told(&prj), Vec::<String>::new());
+    prj.layout.enclosures[0].door_crossings[0].leaf = 1 - there;
+    assert_eq!(told(&prj), [format!("Routing rule 1: nothing it applies to runs over the door hinge of the door crossing C{id} ({name}), step 1 is skipped")]);
+    // To keep off it there is nothing to say.
+    prj.layout.route_rules.clear();
+    rule(&mut prj, RuleTarget::Cables, Take::Avoid, 0);
+    assert_eq!(told(&prj), Vec::<String>::new());
+}
+
+#[test]
+fn a_wire_that_follows_a_cable_over_the_door_crosses_with_it_whatever_a_rule_says() {
+    let mut prj = with_cable("-K1", "-P1");
+    let points = vec![door(&prj, 300.0, 560.0), door(&prj, 120.0, 560.0)];
+    let last = Analysis::build(&prj).routing.item(CABLE).unwrap().ends[1].tag == "-P1";
+    let an = lay(&mut prj, CABLE, if last { points.into_iter().rev().collect() } else { points });
+    manual::follow(&mut prj, &an.routing, &an.wiring, OTHER, CABLE).unwrap();
+    let beside = crosses(&Analysis::build(&prj), OTHER);
+    crossing(&mut prj, 100.0, PathKind::Any, 0.0);
+    rule(&mut prj, RuleTarget::Route(OTHER.into()), Take::Through, 0);
+    let an = Analysis::build(&prj);
+    assert_eq!(crosses(&an, OTHER), beside, "where the cable does");
+    let w = an.wiring.iter().find(|w| openecraft_core::routing3d::wire_key(w) == OTHER).unwrap();
+    assert!(w.ruled.crossings.is_empty() && w.ruled.skipped.len() == 1, "told once: {:?}", w.ruled);
+    let said = told(&prj);
+    assert!(said.iter().filter(|m| m.contains("finds no way through the door crossing")).count() == 1, "{said:?}");
 }
 
 #[test]

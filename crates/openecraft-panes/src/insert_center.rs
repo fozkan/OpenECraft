@@ -30,7 +30,7 @@ pub struct CatalogNode {
     /// The entries with their item numbers; user symbols and macros without a name have none.
     pub items: Vec<(Option<ItemNumber>, Entry)>,
     pub initially_open: bool,
-    /// The entries in the node and below it.
+    /// The entries in the node and below it, without the presets of macros.
     pub count: usize,
 }
 
@@ -58,14 +58,14 @@ struct CatalogKey {
 
 /// The texts of the macros the macro tree is made of, the search and the language.
 struct MacroKey {
-    macros: Vec<(String, String, String)>,
+    macros: Vec<(String, String, String, Vec<String>)>,
     query: String,
     lang: openecraft_i18n::Lang,
 }
 
 impl MacroKey {
     fn of(lib: &openecraft_core::macros::MacroLibrary, center: &InsertCenter) -> MacroKey {
-        MacroKey { macros: lib.macros.iter().map(|m| (m.name.clone(), m.category.clone(), m.description.clone())).collect(), query: center.query.clone(), lang: openecraft_i18n::lang() }
+        MacroKey { macros: lib.macros.iter().map(|m| (m.name.clone(), m.category.clone(), m.description.clone(), m.value_sets.iter().map(|v| v.name.clone()).collect())).collect(), query: center.query.clone(), lang: openecraft_i18n::lang() }
     }
 
     /// Compared without copies, so a frame that changes nothing allocates nothing.
@@ -73,7 +73,7 @@ impl MacroKey {
         self.query == center.query
             && self.lang == openecraft_i18n::lang()
             && self.macros.len() == lib.macros.len()
-            && self.macros.iter().zip(&lib.macros).all(|((name, category, description), m)| *name == m.name && *category == m.category && *description == m.description)
+            && self.macros.iter().zip(&lib.macros).all(|((name, category, description, presets), m)| *name == m.name && *category == m.category && *description == m.description && presets.iter().eq(m.value_sets.iter().map(|v| &v.name)))
     }
 }
 
@@ -98,7 +98,7 @@ impl CatalogCache {
         self.groups.clone()
     }
 
-    /// The macro tree of `lib`, built again when a macro's name, category or description,
+    /// The macro tree of `lib`, built again when a macro's name, category, description or presets,
     /// the search or the language changes.
     pub fn macros(&mut self, lib: &openecraft_core::macros::MacroLibrary, center: &InsertCenter) -> Arc<CatalogNode> {
         if let (Some(key), Some(tree)) = (&self.macro_key, &self.macros) {
@@ -218,16 +218,24 @@ pub fn builtin_symbol_tree(center: &InsertCenter, copies: &[openecraft_core::sym
 
 /// The macros of a library the search finds, as the tree of their category paths
 /// (`openecraft_core::item_numbers::macro_number`); a macro without a name has no number and
-/// stays at the top.
+/// stays at the top. The presets of a macro follow it: those the search finds, all of them when it finds the macro
+/// without them. They are not counted.
 pub fn macro_tree(lib: &openecraft_core::macros::MacroLibrary, center: &InsertCenter) -> CatalogNode {
     use openecraft_core::item_numbers::macro_number;
     let searching = !center.query.trim().is_empty();
     let mut numbered = Vec::new();
     let mut loose = Vec::new();
+    let mut presets = std::collections::HashMap::new();
     for m in &lib.macros {
         let number = macro_number(&m.category, &m.name);
-        if searching && !center.matches_entry(&[&m.name, &m.category, &m.description], number.as_ref()) {
+        let found = !searching || center.matches_entry(&[&m.name, &m.category, &m.description], number.as_ref());
+        let named = m.value_sets.iter().map(|v| v.name.as_str()).filter(|v| !v.trim().is_empty());
+        let shown: Vec<&str> = named.filter(|v| found || center.matches_entry(&[&m.name, &m.category, &m.description, v], number.as_ref())).collect();
+        if !found && shown.is_empty() {
             continue;
+        }
+        if !shown.is_empty() {
+            presets.insert(m.name.as_str(), shown);
         }
         let entry = Entry::Macro(m.name.clone());
         match number {
@@ -241,15 +249,39 @@ pub fn macro_tree(lib: &openecraft_core::macros::MacroLibrary, center: &InsertCe
     };
     let mut items = root.items;
     items.extend(loose);
-    CatalogNode::new(root.prefix, root.title, root.children, items, true)
+    let mut root = CatalogNode::new(root.prefix, root.title, root.children, items, true);
+    if !presets.is_empty() {
+        add_presets(&mut root, &presets);
+    }
+    root
 }
 
-/// What an entry inserts; its key (`symbol:coil`, `macro:Motor`, `part:3RT2016`) is
+/// Puts the presets of the macros below `node` behind their macros.
+fn add_presets(node: &mut CatalogNode, presets: &std::collections::HashMap<&str, Vec<&str>>) {
+    for child in &mut node.children {
+        add_presets(child, presets);
+    }
+    for (number, entry) in std::mem::take(&mut node.items) {
+        let of = match &entry {
+            Entry::Macro(name) => presets.get(name.as_str()).map(|list| (name.clone(), list)),
+            _ => None,
+        };
+        node.items.push((number, entry));
+        if let Some((name, list)) = of {
+            node.items.extend(list.iter().map(|preset| (None, Entry::Preset(name.clone(), preset.to_string()))));
+        }
+    }
+}
+
+/// What an entry inserts; its key (`symbol:coil`, `macro:Motor`, `part:3RT2016`, `preset:` with the macro and the
+/// preset on a line each) is
 /// stored in the favorites and the recent list.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum Entry {
     Symbol(String),
     Macro(String),
+    /// A macro with the values of its preset (macro, preset).
+    Preset(String, String),
     Part(String),
 }
 
@@ -258,6 +290,7 @@ impl Entry {
         match self {
             Entry::Symbol(k) => format!("symbol:{k}"),
             Entry::Macro(n) => format!("macro:{n}"),
+            Entry::Preset(m, p) => format!("preset:{m}\n{p}"),
             Entry::Part(n) => format!("part:{n}"),
         }
     }
@@ -270,6 +303,7 @@ impl Entry {
         Some(match kind {
             "symbol" => Entry::Symbol(name.into()),
             "macro" => Entry::Macro(name.into()),
+            "preset" => name.split_once('\n').map(|(m, p)| Entry::Preset(m.into(), p.into()))?,
             "part" => Entry::Part(name.into()),
             _ => return None,
         })

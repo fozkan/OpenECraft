@@ -141,7 +141,6 @@ Connector	Роз’єм
 Contact image	Відображення контактів
 Contact voltage UB (V)	Напруга дотику UB (В)
 Contactor	Контактор
-Contacts	Контакти
 Contacts bounce when they close	Контакти брязкотять під час замикання
 Content	Вміст
 Control	Керування
@@ -155,6 +154,7 @@ Cores	Жили
 Corner	Кут
 Cost of running closer than the segregation distance	Вартість проходження ближче за відстань розділення
 Count	Кількість
+Counterpart	Відповідна частина
 Cover sheet	Титульний аркуш
 Created by	Створено
 Cross reference text	Текст перехресного посилання
@@ -186,7 +186,7 @@ Deny	Заборонити
 Depth	Глибина
 Descending	За спаданням
 Description	Опис
-Description (page macros: default the page description)	Опис (макроси сторінок: за замовчуванням опис сторінки)
+Description (for a whole page: default the page description)	Опис (для всієї сторінки: за замовчуванням опис сторінки)
 Designation	Позначення
 Device	Пристрій
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Пристрій (фотоелектричний генератор), до якого належать модулі; його вироби тоді враховують їх у специфікації
@@ -348,7 +348,7 @@ Invalid item number: {}	Неприпустимий номер елемента: 
 Invalid segment name: {}	Недійсна назва сегмента: {}
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	Він не пов'язаний із власниками цих назв, не схвалений і не спонсорується ними.
 Italic	Курсив
-Item ids (default: the whole page as a page macro)	Ідентифікатори елементів (за замовчуванням: уся сторінка як макрос сторінки)
+Item ids (default: the whole page)	Ідентифікатори елементів (за замовчуванням: уся сторінка)
 Items	Елементи
 Its MPP tracker (input), from 1	Його MPP-трекер (вхід), з 1
 Job	Завдання
@@ -602,6 +602,7 @@ Page templates	Шаблони сторінок
 Page to put it under	Сторінка, під яку його розмістити
 Page type	Тип сторінки
 Page {}	Сторінка {}
+Page {} is generated and cannot be edited	Сторінка {} генерується, її не можна редагувати
 Page {} of {}	Сторінка {} з {}
 Page {}: {}	Сторінка {}: {}
 Pages	Сторінки
@@ -630,8 +631,8 @@ Picture	Зображення
 Pieces	Штук
 Pin	Штир
 Pin layout: {}	Розташування контактів: {}
-Pin side	Сторона штирів
 Place	Місце
+Placed	Розміщено
 Placement	Розміщення
 Placement scheme	Схема розміщення
 Plate on stand-offs	Панель на стійках
@@ -834,7 +835,6 @@ Site plan	Генплан
 Size	Розмір
 Slot	Паз
 Smallest illuminance	Найменша освітленість
-Socket side	Сторона гнізд
 Solenoid not linked	Котушку не пов’язано
 Sort by	Сортувати за
 Source	Джерело
@@ -1019,18 +1019,20 @@ Wires	Проводи
 Wiring	Монтаж проводів
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Там виконують роботу, небезпечну в темряві: зона зберігає в аварійному режимі десяту частину своєї освітленості, щонайменше 15 lx
 Working plane	Робоча площина
-X position in mm (window macros)	Положення X у мм (макроси вікон)
-Y position in mm, downwards (window macros)	Положення Y у мм, донизу (макроси вікон)
+X position in mm (not for a whole page)	Положення X у мм (не для всієї сторінки)
+Y position in mm, downwards (not for a whole page)	Положення Y у мм, донизу (не для всієї сторінки)
 Yes	Так
 Yes / no	Так / ні
 Zs max (Ω)	Zs макс. (Ом)
 access denied	доступ заборонено
 approved	погоджено
 bonded	підключено
+female	гніздо
 file or folder not found	файл або папку не знайдено
 git {} failed: {}	git {} завершився з помилкою: {}
 landscape	альбомна
 left	ліворуч
+male	штир
 missing	відсутній
 mm	мм
 none	немає

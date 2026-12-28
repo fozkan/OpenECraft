@@ -181,6 +181,15 @@ pas être couplés, et la vérification signale plus de broches définies que le
 définition fonctionnent comme avant. *Supprimer* dans la fenêtre des connecteurs (`delete_device`) supprime le connecteur
 avec ses symboles et ses articles.
 
+**Une ligne par côté.** La fenêtre des connecteurs liste chaque côté d'une broche sur sa propre ligne, mâle et femelle,
+avec le boîtier, les contacts, la cible, le potentiel, le conducteur de câble et le texte de fonction de ce côté ; les
+broches d'un connecteur couplé se trouvent à côté de celles du connecteur. *Contacts* dans une ligne définit les contacts
+de son côté (`set_plug_contacts` avec `side`) ; ceux de l'autre côté restent. Un contact défini pour les deux côtés est
+listé du côté que nomme son `Gender`, sans indication du côté mâle, et compté une fois. *Colonnes* choisit les colonnes,
+et *Ajouter une propriété* en ajoute une avec une propriété de la broche ou du connecteur. Le choix est enregistré avec
+une vue du projet (`plug_sides`), en une seule étape d'annulation : une vue intégrée est d'abord copiée dans le projet.
+Une propriété de la broche est vide pour un côté sans symbole.
+
 ## Brochages des connecteurs et câbles plats
 
 **Brochage** (fenêtre des connecteurs, export *Brochages des connecteurs (SVG)*
@@ -237,6 +246,11 @@ réserves et les broches inutilisées se glissent dans la page. Le bouton à cô
 borniers de la fenêtre des borniers) crée un bornier sans bornes ; **Ajouter une borne
 de réserve** dans le menu d'un bornier en ajoute une à sa fin, prête à être glissée
 dans la page.
+
+*Afficher en liste* à côté de *Connecteurs* liste les côtés des broches de tous les connecteurs au lieu de l'arborescence :
+le champ au-dessus les filtre, un clic sur un en-tête trie, *Colonnes* choisit les colonnes et *Choisir la vue* prend une
+autre vue de la racine `plug_side`, avec son filtre, son tri et ses groupes. La liste et la fenêtre des connecteurs
+montrent les mêmes colonnes.
 
 ## Navigateur API
 

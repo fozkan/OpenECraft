@@ -7,14 +7,14 @@ use crate::dock::LeftTab;
 use crate::session::Session;
 use openecraft_api::params::text;
 use openecraft_api::Plugins;
-use openecraft_core::forms::{LevelKey, ReportRoot, ViewDef};
+use openecraft_core::forms::{LevelKey, ReportColumn, ReportRoot, ViewDef};
 use openecraft_core::model::Project;
 use openecraft_i18n::tr_fmt;
 use openecraft_view::TreeNode;
 use std::collections::BTreeMap;
 
 /// The kinds of objects the panes list, each with the shipped view shown until another is chosen.
-const SHIPPED: [(LeftTab, ReportRoot, &str); 10] = [
+const SHIPPED: [(LeftTab, ReportRoot, &str); 11] = [
     (LeftTab::Pages, ReportRoot::Page, "pages"),
     (LeftTab::Devices, ReportRoot::Device, "devices_by_structure"),
     (LeftTab::Connections, ReportRoot::WireUnit, "connections"),
@@ -24,6 +24,7 @@ const SHIPPED: [(LeftTab, ReportRoot, &str); 10] = [
     (LeftTab::Plc, ReportRoot::PlcPoint, "plc"),
     (LeftTab::Strips, ReportRoot::StripTerminal, "terminal_strips"),
     (LeftTab::Strips, ReportRoot::PlugContact, "plugs"),
+    (LeftTab::Strips, ReportRoot::PlugSide, "plug_sides"),
     (LeftTab::Unplaced, ReportRoot::Unplaced, "unplaced"),
 ];
 
@@ -84,6 +85,19 @@ pub fn copy_to_project(session: &mut Session, plugins: &Plugins, def: &ViewDef) 
         Ok(())
     })?;
     Ok(name)
+}
+
+/// Gives a view other columns, one undo step: a view of the project keeps them, the program's or a plugin's stays
+/// as it is and a copy in the project gets them, as a working section does. Gives the name of the view with them.
+pub fn set_columns(session: &mut Session, plugins: &Plugins, def: &ViewDef, columns: Vec<ReportColumn>) -> Result<String, String> {
+    let Some(at) = session.prj.forms.view_defs.iter().position(|d| d.name == def.name && !d.working_section) else {
+        return copy_to_project(session, plugins, &ViewDef { columns, working_section: false, ..def.clone() });
+    };
+    super::edit_copy(session, "define_view", |prj| {
+        prj.forms.view_defs[at].columns = columns;
+        Ok(())
+    })?;
+    Ok(def.name.clone())
 }
 
 /// The text of the filter box for the first input of a view; none for a view without inputs.

@@ -390,6 +390,7 @@ Contactor coil KM (GOST)	Mágneskapcsoló tekercse KM (GOST)
 Contactor main contacts KM (GB)	Mágneskapcsoló főérintkezői KM (GB)
 Contactor main contacts KM (GOST)	Mágneskapcsoló főérintkezői KM (GOST)
 Contactor main contacts MC (JIS)	Mágneskapcsoló főérintkezői MC (JIS)
+Contacts	Érintkezők
 Contacts of relays, contactors and timers	Relék, mágneskapcsolók és időrelék érintkezői
 Contents	Tartalom
 Continued on the next page	Folytatás a következő oldalon
@@ -729,6 +730,7 @@ File name written into the file header	A fájlfejlécbe írt fájlnév
 Fill level (%)	Töltöttség (%)
 Filled area	Kitöltött terület
 Filter fan with outlet filter	Szűrős ventilátor kilépő szűrővel
+Filter pins…	Érintkezőtűk szűrése…
 Filter rating	Szűrési finomság
 Fire barriers and protection against thermal effects	Tűzgátak és védelem a hőhatások ellen
 Firmware version	Firmware-verzió
@@ -925,6 +927,7 @@ Hour meter	Üzemóra-számláló
 House connection box	Csatlakozószekrény
 Housing colour	Ház színe
 Housing material	Ház anyaga
+Housing part	Ház alkatrésze
 Hydraulic motor	Hidromotor
 Hydraulic oil	Hidraulikaolaj
 Hydraulic power unit	Hidraulikus tápegység
@@ -1618,8 +1621,10 @@ Pilot lamp PL (JIS)	Jelzőlámpa PL (JIS)
 Pilot light (NFPA)	Jelzőlámpa (NFPA)
 Pilot line	Vezérlővezeték
 Pin connection diagram	Csatlakozódugó-bekötési terv
+Pin side	Tűoldal
 Pin side (male)	Tüske oldal (apa)
 Pin terminal	Csapos saru
+Pin {} of plug {} has only the other side	A(z) {} érintkezőtűnek a(z) {} csatlakozódugón csak a másik oldala van meg
 Pipe	Csővezeték
 Piston diameter	Dugattyúátmérő
 Piston rod diameter	Dugattyúrúd-átmérő
@@ -1640,6 +1645,7 @@ Plug male pin	Csatlakozódugó-tű
 Plug pin and socket	Csatlakozódugó tűvel és hüvellyel
 Plug pin {}	{}. csatlakozódugó-érintkező
 Plug pins	Csatlakozódugó-érintkezők
+Plug sides	Csatlakozódugók oldalai
 Plug tag, e.g. -X10 (default: all plugs)	Csatlakozó jelölése, pl. -X10 (alapértelmezés: minden csatlakozó)
 Plug, socket outlet	Csatlakozódugó, dugaszolóaljzat
 Plug-in jumper	Dugaszolható áthidaló
@@ -1921,6 +1927,9 @@ Round punch	Kerek lyukasztó
 Route {}	Nyomvonal {}
 Route {} has no control point {}	A(z) {} nyomvonalnak nincs {}. támpontja
 Routing list (3D)	Nyomvonallista (3D)
+Routing rule {}: nothing it applies to runs over the door hinge of the {}, step {} is skipped	{}. nyomvonalvezetési szabály: semmi, amire vonatkozik, nem halad át azon a zsanéron, ahol ez van: {}. A(z) {}. lépés kimarad
+Routing rule {}: the cable duct, routing path or door crossing of step {} is gone, the step is skipped	{}. nyomvonalvezetési szabály: a(z) {}. lépés kábelcsatornája, fektetési útja vagy ajtóátvezetése már nem létezik, a lépés kimarad
+Routing rule {}: the wire {} does not run over the door hinge of the {}, step {} is skipped	{}. nyomvonalvezetési szabály: a(z) {} vezeték nem halad át azon a zsanéron, ahol ez van: {}. A(z) {}. lépés kimarad
 Row {} not found	A(z) {} sor nem található
 Row {}: no job	{}. sor: nincs megbízás
 Row {}: unknown status {}	{}. sor: ismeretlen állapot: {}
@@ -1929,9 +1938,9 @@ Rule checks	Szabályellenőrzések
 Rule set verification	Ellenőrzés szabálykészletek alapján
 Rule sets	Szabálykészletek
 Rule {}: no macro {}	{}. szabály: nincs {} makró
+Rule {}: the macro {} does not hold a whole page	{}. szabály: a(z) {} makró nem tartalmaz teljes oldalt
 Rule {}: {}	{}. szabály: {}
 Rule {}: {} has no variant {}	{}. szabály: a(z) {} makrónak nincs {} változata
-Rule {}: {} is no page macro	{}. szabály: a(z) {} nem oldalmakró
 Run-up time	Felfutási idő
 SELV, PELV, Electrical separation or none	SELV, PELV, Villamos elválasztás vagy nincs
 SVG image (one page)	SVG-kép (egy oldal)
@@ -2081,6 +2090,7 @@ Socket outlet	Csatlakozóaljzat
 Socket outlet three-phase	Háromfázisú csatlakozóaljzat
 Socket outlet, 1 to 4 outlets	Dugaszolóaljzat, 1–4 aljzat
 Socket outlets and power	Dugaszolóaljzatok és erősáram
+Socket side	Hüvelyoldal
 Socket side (female)	Hüvely oldal (anya)
 Soft starter	Lágyindító
 Solar charge controller	Napelemes töltésszabályozó
@@ -2698,6 +2708,7 @@ direct (no ducts)	közvetlen (csatornák nélkül)
 disturbing	zavaró
 does not contain	nem tartalmazza
 does not equal	nem egyenlő
+door crossing {} ({})	{} ajtóátvezetés ({})
 draft	piszkozat
 enclosures not bayed	a szekrények nincsenek sorolva
 equals	egyenlő

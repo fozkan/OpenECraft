@@ -102,7 +102,8 @@ Folder with project files	Map met projectbestanden
 Folder with project files (instead of a database; default: the current folder)	Map met projectbestanden (in plaats van een database; standaard: de huidige map)
 Further parameters of the export as name=value, separated by commas	Verdere parameters van de export als naam=waarde, gescheiden door komma's
 GSDML or ESI file	GSDML- of ESI-bestand
-Generates a schematic page per planned device that has a page macro and is not in the schematic yet	Genereert een schemapagina per gepland apparaat dat een paginamacro heeft en nog niet in het schema staat
+Generates a schematic page per planned device that has a macro and is not in the schematic yet	Genereert een schemapagina per gepland apparaat dat een macro heeft en nog niet in het schema staat
+Generates the pages of the configurator rules whose condition holds: a generated page whose rule still gives the same stays as it is, the others are replaced or removed	Genereert de pagina's van de configuratorregels waarvan aan de voorwaarde is voldaan: een gegenereerde pagina waarvan de regel nog hetzelfde oplevert, blijft zoals ze is, de andere worden vervangen of verwijderd
 Git revision of the other side (default: the upstream branch of the current one)	Git-revisie van de andere kant (standaard: de upstream-branch van de huidige)
 Give a device tag	Geef een apparaataanduiding op
 Give either template or path	Geef template of path op
@@ -125,7 +126,7 @@ Imports device descriptions from a GSDML (PROFINET) or ESI (EtherCAT) file into 
 Imports nothing: says what to know before the import (e.g. how many sheets do not fit their page) and which parameters the importer has	Importeert niets: zegt wat u vóór het importeren moet weten (bijv. hoeveel bladen niet op hun pagina passen) en welke parameters de importeerder heeft
 Imports pre-planning segments and planned devices from CSV or Excel (columns Segment, Tag, Kind, Description, Power (kW), Voltage, Part, Macro)	Importeert segmenten en geplande apparaten van de voorplanning uit CSV of Excel (kolommen Segment, Tag, Kind, Description, Power (kW), Voltage, Part, Macro)
 Imports the comments a reviewer made in a PDF export of the project (notes, text boxes, highlights, shapes, replies) into the review layer; comments imported before are skipped	Importeert de opmerkingen die een reviewer in een PDF-export van het project heeft gemaakt (notities, tekstvakken, markeringen, vormen, antwoorden) in de reviewlaag; eerder geïmporteerde opmerkingen worden overgeslagen
-Inserts a macro of a macro library file: a window macro on a page as a macro box, a page macro as a new page after it	Voegt een macro uit een macrobibliotheekbestand in: een venstermacro op een pagina als macrokader, een paginamacro als nieuwe pagina erna
+Inserts a macro of a macro library file: on a page as a macro box, or as a new page after it if it holds a whole page	Voegt een macro uit een macrobibliotheekbestand in: op een pagina als macrokader, of als nieuwe pagina erna als hij een hele pagina bevat
 Inserts an edited subproject: its pages replace the pages taken out	Voegt een bewerkt deelproject in: de pagina's ervan vervangen de afgesplitste pagina's
 Keep the file checked out after the check-in	Het bestand na het inchecken uitgecheckt laten
 Keep the pictures in the drawing with a box in place of each instead of writing them as files beside it (default false)	De afbeeldingen in de tekening houden, met een vak op de plaats van elk, in plaats van ze als bestanden ernaast te schrijven (standaard false)
@@ -150,8 +151,8 @@ Local file to put into the vault	Lokaal bestand dat in de vault wordt geplaatst
 Local groups of the user, separated by commas	Lokale groepen van de gebruiker, gescheiden door komma's
 Macro library file (JSON, exported by the editor)	Macrobibliotheekbestand (JSON, geëxporteerd door de editor)
 Macro library file (JSON; created if missing)	Macrobibliotheekbestand (JSON; wordt aangemaakt als het ontbreekt)
-Macro {} is a page macro	Macro {} is een paginamacro
-Macro {} is a window macro	Macro {} is een venstermacro
+Macro {} holds a whole page	Macro {} bevat een hele pagina
+Macro {} holds items of a page	Macro {} bevat elementen van een pagina
 Manufacturer (wildcards); default * (everything)	Fabrikant (jokertekens); standaard * (alles)
 Manufacturer whose parts a manufacturer user maintains	Fabrikant waarvan een fabrikantgebruiker de artikelen onderhoudt
 Maximum number of hits (default 50)	Maximaal aantal resultaten (standaard 50)
@@ -251,7 +252,6 @@ Replace the file at path if it exists	Het bestand op path vervangen als het best
 Replace the project parts by their newer server versions	De projectartikelen vervangen door hun nieuwere serverversies
 Replacement text	Vervangende tekst
 Replaces the content of the macro boxes whose macro changed in a macro library file	Vervangt de inhoud van de macrokaders waarvan de macro in een macrobibliotheekbestand is gewijzigd
-Replaces the pages generated before by the page macros of the rules whose condition holds	Vervangt de eerder gegenereerde pagina's door de paginamacro's van de regels waarvan aan de voorwaarde is voldaan
 Return all part data instead of a summary	Alle artikelgegevens retourneren in plaats van een samenvatting
 Revision of the change; returns the part as it was	Revisie van de wijziging; retourneert het artikel zoals het toen was
 Rights separated by commas: read, edit_parts, delete_parts, edit_catalogs, administer	Rechten gescheiden door komma's: read, edit_parts, delete_parts, edit_catalogs, administer
@@ -259,7 +259,7 @@ Role name	Rolnaam
 Role of requests without sign-in; none: sign-in needed for reading	Rol van aanvragen zonder aanmelding; none: aanmelden vereist om te lezen
 Role: reader, manufacturer, editor, admin or a defined role	Rol: reader, manufacturer, editor, admin of een gedefinieerde rol
 Saves a workspace in a workspace file (created if missing): a new one, or one of the file overwritten, in the arrangement of a built-in workspace as its template	Slaat een werkruimte op in een werkruimtebestand (aangemaakt als het ontbreekt): een nieuwe, of een van het bestand overschreven, in de indeling van een ingebouwde werkruimte als sjabloon
-Saves items of a page (window macro) or the whole page (page macro) with the project data they use as a macro or a variant of one in a macro library file	Slaat elementen van een pagina (venstermacro) of de hele pagina (paginamacro) met de projectgegevens die ze gebruiken op als macro of als variant van een macro in een macrobibliotheekbestand
+Saves items of a page or the whole page with the project data they use as a macro or a variant of one in a macro library file	Slaat elementen van een pagina of de hele pagina met de projectgegevens die ze gebruiken op als macro of als variant van een macro in een macrobibliotheekbestand
 Saves the project as a template in the templates folder, with its parameters, formulas and page conditions; a template of the user with the name of a bundled one takes its place	Slaat het project op als sjabloon in de sjablonenmap, met de parameters, formules en paginavoorwaarden; een sjabloon van de gebruiker met de naam van een meegeleverde neemt de plaats daarvan in
 Saves the project to its file or to a new path	Slaat het project op in zijn bestand of op een nieuw pad
 Scale drawings down that do not fit on the page (default: true)	Tekeningen die niet op de pagina passen verkleinen (standaard: true)
@@ -356,6 +356,7 @@ openecraft-cli version\n\nShows the version of the command line (also --version 
 undo and redo work in an MCP session only: the command line opens the project anew for every command	undo en redo werken alleen in een MCP-sessie: de opdrachtregel opent het project voor elke opdracht opnieuw
 user or group	user of group
 user, workstation or company	user, workstation of company
+{} exists already: give an output to write over it or to choose another file	{} bestaat al: geef output op om het te overschrijven of een ander bestand te kiezen
 {} is a shared project: the command line does not send changes to the project server, nothing was changed. Change it in the editor	{} is een gedeeld project: de opdrachtregel stuurt geen wijzigingen naar de projectserver, er is niets gewijzigd. Wijzig het in de editor
 {} is an archive and stays unchanged: save the project as a project file (save_project --path <file>.oec) or convert the archive (convert_project)	{} is een archief en blijft ongewijzigd: sla het project op als projectbestand (save_project --path <file>.oec) of converteer het archief (convert_project)
 {} is an archive: pass a path to save the project as a project file	{} is een archief: geef een pad op om het project als projectbestand op te slaan

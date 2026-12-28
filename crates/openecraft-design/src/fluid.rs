@@ -184,8 +184,8 @@ pub fn route(prj: &Project, a: PinRef, b: PinRef) -> Option<TubeRoute> {
     let encs = &prj.layout.enclosures;
     let networks = panel::Networks::new(&prj.layout);
     let carried = Some(panel::Carried::TUBE);
-    let end = |k: usize, it| panel::wiring_end_by(&encs[k], it, None, (&[], carried), prj.layout.routing.hinge_loop, 0.0, &|s, t| networks.door(k).route(panel::WireEnd::at(s), panel::WireEnd::at(t), carried, &|_, _, _| 1.0));
-    let ((wa, la, _), (wb, lb, _)) = (end(ea, ia), end(eb, ib));
+    let end = |k: usize, it| panel::wiring_end_by(&encs[k], it, None, (&panel::DoorLead::default(), carried.map(Into::into)), prj.layout.routing.hinge_loop, 0.0, &|s, t| networks.along_door(k, s, t, carried));
+    let ((wa, la, ..), (wb, lb, ..)) = (end(ea, ia), end(eb, ib));
     let bends = |r: &panel::Route| r.points.len().saturating_sub(2);
     let (plate, n, enclosure) = if ea == eb {
         let r = networks.of(ea).route(wa, wb, carried, &|_, _, _| 1.0);

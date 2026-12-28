@@ -54,10 +54,10 @@ PCT* muestra si cada lazo está planificado, en ingeniería o diseñado en el es
 **Preplanificación** (*Dispositivos › Preplanificación…*): la planta como árbol de
 segmentos (planta, área, unidad, …) con la función y el lugar heredados árbol abajo y los
 dispositivos planificados en ellos (designación, tipo, descripción, potencia, tensión,
-artículo, macro de página); la potencia planificada por segmento, plantillas de
+artículo, macro); la potencia planificada por segmento, plantillas de
 segmentos, el estado de cada dispositivo planificado frente al esquema (planificado,
 diseñado, artículo distinto; también una comprobación y el informe *Preplanificación*),
-páginas de esquema generadas a partir de las macros de página de los dispositivos aún no
+páginas de esquema generadas a partir de las macros de los dispositivos aún no
 diseñados, y el intercambio como CSV / Excel (comandos `preplanning`, `add_segment`,
 `plan_device`, …; herramientas `import_preplanning`, `generate_preplanning_pages`).
 Un dispositivo generado, o el que nombra el comando `refine_planned_device`, es el

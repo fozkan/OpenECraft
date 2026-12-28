@@ -924,6 +924,7 @@ impl Page {
             designation,
             locked,
             generated,
+            made_by,
             condition,
             title_block,
             frame,
@@ -968,6 +969,7 @@ impl Page {
             && *designation == other.designation
             && *locked == other.locked
             && *generated == other.generated
+            && *made_by == other.made_by
             && *condition == other.condition
             && *title_block == other.title_block
             && *frame == other.frame

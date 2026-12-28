@@ -116,7 +116,8 @@ Folder with project files (instead of a database; default: the current folder)	P
 Function kind for parts and function templates, e.g. Coil, No or Motor3 (default: that of the symbol or of the built-in symbol it copies)	Toimintolaji komponenteille ja toimintomalleille, esim. Coil, No tai Motor3 (oletus: symbolin tai sen kopioiman sisäänrakennetun symbolin laji)
 Further parameters of the export as name=value, separated by commas	Viennin muut parametrit muodossa nimi=arvo pilkuilla erotettuina
 GSDML or ESI file	GSDML- tai ESI-tiedosto
-Generates a schematic page per planned device that has a page macro and is not in the schematic yet	Luo piirikaaviosivun jokaiselle suunnitellulle laitteelle, jolla on sivumakro ja joka ei vielä ole piirikaaviossa
+Generates a schematic page per planned device that has a macro and is not in the schematic yet	Luo piirikaaviosivun jokaiselle suunnitellulle laitteelle, jolla on makro ja joka ei vielä ole piirikaaviossa
+Generates the pages of the configurator rules whose condition holds: a generated page whose rule still gives the same stays as it is, the others are replaced or removed	Luo niiden konfiguraattorin sääntöjen sivut, joiden ehto täyttyy: luotu sivu, jonka sääntö tuottaa yhä saman, pysyy ennallaan, muut korvataan tai poistetaan
 Git revision of the other side (default: the upstream branch of the current one)	Toisen puolen git-revisio (oletus: nykyisen haaran upstream-haara)
 Give a device tag	Anna laitetunnus
 Give either path or project	Anna joko path tai project
@@ -145,7 +146,7 @@ Imports nothing: says what to know before the import (e.g. how many sheets do no
 Imports only the rows of these keys (device tags, part numbers, pages), separated by commas (default: all but deletions; a device is deleted only when its tag is named here)	Tuo vain näiden pilkuilla erotettujen avainten (laitetunnukset, osanumerot, sivut) rivit (oletus: kaikki paitsi poistot; laite poistetaan vain, jos sen tunnus on mainittu tässä)
 Imports pre-planning segments and planned devices from CSV or Excel (columns Segment, Tag, Kind, Description, Power (kW), Voltage, Part, Macro)	Tuo esisuunnittelun segmentit ja suunnitellut laitteet CSV- tai Excel-tiedostosta (sarakkeet Segment, Tag, Kind, Description, Power (kW), Voltage, Part, Macro)
 Imports the comments a reviewer made in a PDF export of the project (notes, text boxes, highlights, shapes, replies) into the review layer; comments imported before are skipped	Tuo tarkastajan projektin PDF-vientiin tekemät kommentit (huomautukset, tekstiruudut, korostukset, muodot, vastaukset) tarkastustasolle; aiemmin tuodut kommentit ohitetaan
-Inserts a macro of a macro library file: a window macro on a page as a macro box, a page macro as a new page after it	Lisää makron makrokirjastotiedostosta: ikkunamakron sivulle makrolaatikkona, sivumakron uutena sivuna sen jälkeen
+Inserts a macro of a macro library file: on a page as a macro box, or as a new page after it if it holds a whole page	Lisää makron makrokirjastotiedostosta: sivulle makrolaatikkona tai uutena sivuna sen jälkeen, jos se sisältää koko sivun
 Inserts an edited subproject: its pages replace the pages taken out	Liittää muokatun aliprojektin takaisin: sen sivut korvaavat irrotetut sivut
 Keep the file checked out after the check-in	Pidä tiedosto uloskirjattuna sisäänkirjauksen jälkeen
 Keep the pictures in the drawing with a box in place of each instead of writing them as files beside it (default false)	Pidä kuvat piirustuksessa, laatikko kunkin paikalla, sen sijaan että ne kirjoitetaan tiedostoina sen viereen (oletus false)
@@ -177,8 +178,8 @@ Local file to put into the vault	Vaultiin tallennettava paikallinen tiedosto
 Local groups of the user, separated by commas	Käyttäjän paikalliset ryhmät pilkuilla erotettuina
 Macro library file (JSON, exported by the editor)	Makrokirjastotiedosto (JSON, editorin viemä)
 Macro library file (JSON; created if missing)	Makrokirjastotiedosto (JSON; luodaan, jos puuttuu)
-Macro {} is a page macro	Makro {} on sivumakro
-Macro {} is a window macro	Makro {} on ikkunamakro
+Macro {} holds a whole page	Makro {} sisältää koko sivun
+Macro {} holds items of a page	Makro {} sisältää sivun kohteita
 Makes a title block of the project from a DXF or DWG file (as title_block_from_dxf, which takes the content of a DXF file)	Luo projektille nimiön DXF- tai DWG-tiedostosta (kuten title_block_from_dxf, joka ottaa DXF-tiedoston sisällön)
 Manifest of the project folder (.oecproj; default: the open project)	Projektikansion manifesti (.oecproj; oletus: avoin projekti)
 Manufacturer (wildcards); default * (everything)	Valmistaja (yleismerkit); oletus * (kaikki)
@@ -303,7 +304,6 @@ Replace the project parts by their newer server versions	Korvaa projektin osat n
 Replacement text	Korvaava teksti
 Replaces the content of the macro boxes whose macro changed in a macro library file	Korvaa niiden makrolaatikoiden sisällön, joiden makro on muuttunut makrokirjastotiedostossa
 Replaces the open project with the project the design specification of a file yields (JSON, CSV or an Excel workbook, as generate_from_specification); one step to undo	Korvaa avoimen projektin tiedoston suunnittelumäärittelyn tuottamalla projektilla (JSON, CSV tai Excel-työkirja, kuten generate_from_specification); kumottavissa yhdellä askeleella
-Replaces the pages generated before by the page macros of the rules whose condition holds	Korvaa aiemmin luodut sivut niiden sääntöjen sivumakroilla, joiden ehto täyttyy
 Return all part data instead of a summary	Palauta kaikki osan tiedot yhteenvedon sijaan
 Revision of the change; returns the part as it was	Muutoksen revisio; palauttaa osan sellaisena kuin se oli
 Rewrites every file of a project folder in the current layout after keeping a copy of the folder beside it, removes the files of pages and records the project no longer has, and checks the project data	Kirjoittaa projektikansion jokaisen tiedoston uudelleen nykyisessä rakenteessa säilyttäen kansiosta kopion sen vieressä, poistaa sellaisten sivujen ja tietueiden tiedostot, joita projektissa ei enää ole, ja tarkistaa projektin tiedot
@@ -314,7 +314,7 @@ Role: reader, manufacturer, editor, admin or a defined role	Rooli: reader, manuf
 Runs the same steps on several projects one after another, unattended: opens each project, runs the steps on it and writes it back, with a result and a log for each project. A failed project stops the run unless on_error is continue; the command line then ends with a non-zero exit status	Suorittaa samat vaiheet valvomatta peräkkäin usealle projektille: avaa kunkin projektin, suorittaa vaiheet sille ja kirjoittaa sen takaisin, tuottaen tuloksen ja lokin jokaiselle projektille. Epäonnistunut projekti pysäyttää ajon, ellei on_error ole continue; komentorivi päättyy tällöin nollasta poikkeavaan paluukoodiin
 Saves a symbol of the project as a shipped symbol file: the file a project folder writes for it, in the folder of its standard below the library folder of the shipped symbols (crates/openecraft-model/library of a checkout)	Tallentaa projektin symbolin toimitettuna symbolitiedostona: saman tiedoston, jonka projektikansio kirjoittaa sille, sen standardin kansioon toimitettujen symbolien kirjastokansion alle (kloonatun repon crates/openecraft-model/library)
 Saves a workspace in a workspace file (created if missing): a new one, or one of the file overwritten, in the arrangement of a built-in workspace as its template	Tallentaa työtilan työtilatiedostoon (luodaan, jos puuttuu): uuden tai tiedoston työtilan korvattuna, sisäänrakennetun työtilan järjestyksessä mallina
-Saves items of a page (window macro) or the whole page (page macro) with the project data they use as a macro or a variant of one in a macro library file	Tallentaa sivun kohteet (ikkunamakro) tai koko sivun (sivumakro) niiden käyttämine projektitietoineen makrona tai makron muunnelmana makrokirjastotiedostoon
+Saves items of a page or the whole page with the project data they use as a macro or a variant of one in a macro library file	Tallentaa sivun kohteet tai koko sivun niiden käyttämine projektitietoineen makrona tai makron muunnelmana makrokirjastotiedostoon
 Saves the project as a template in the templates folder, with its parameters, formulas and page conditions; a template of the user with the name of a bundled one takes its place	Tallentaa projektin mallina mallikansioon parametreineen, kaavoineen ja sivuehtoineen; käyttäjän malli, jolla on mukana tulevan mallin nimi, korvaa sen
 Saves the project to its file or to a new path	Tallentaa projektin sen tiedostoon tai uuteen polkuun
 Scale drawings down that do not fit on the page (default: true)	Pienennä piirustukset, jotka eivät mahdu sivulle (oletus: true)
@@ -471,6 +471,7 @@ undo and redo work in an MCP session only: the command line opens the project an
 user or group	user tai group
 user, workstation or company	user, workstation tai company
 {} error: {} ({})	{} virhe: {} ({})
+{} exists already: give an output to write over it or to choose another file	{} on jo olemassa: anna output, jos haluat korvata sen tai valita toisen tiedoston
 {} is a shared project: the command line does not send changes to the project server, nothing was changed. Change it in the editor	{} on jaettu projekti: komentorivi ei lähetä muutoksia projektipalvelimelle, mitään ei muutettu. Muuta se editorissa
 {} is an archive and stays unchanged: save the project as a project file (save_project --path <file>.oec) or convert the archive (convert_project)	{} on arkisto eikä muutu: tallenna projekti projektitiedostona (save_project --path <file>.oec) tai muunna arkisto (convert_project)
 {} is an archive: pass a path to save the project as a project file	{} on arkisto: anna polku tallentaaksesi projektin projektitiedostona

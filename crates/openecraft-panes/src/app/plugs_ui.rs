@@ -1,15 +1,18 @@
 //! Plugs window: the pin-out of a plug on the mating faces of its pin and socket side,
-//! the pins in plug order with both sides, the pin count of the plug parts and unused
+//! the pins in plug order with a line for each side, the pin count of the plug parts and unused
 //! pins, the definition of the plug with its pins and contacts.
 
 use openecraft_ui::icons::{self, Icon};
-use openecraft_i18n::{tr, tr_fmt};
-use super::remote_ui::kept;
+use openecraft_i18n::{tr, tr_fmt, Lang};
+use super::pane_views::{self, PaneViews};
+use super::plc_pane::PlacesOut;
+use super::plug_sides_ui::{can_store, columns_menu, columns_of, Lines};
+use super::remote_ui::{kept, Answers};
 use crate::session::Session;
 use openecraft_api::Plugins;
 use crate::editor::{EguiDraw, Palette, PlacePayload};
-use super::navigator::free_entry;
 use openecraft_core::collab::ReadOnly;
+use openecraft_core::forms::{ReportColumn, ReportRoot};
 use openecraft_core::model::Project;
 use openecraft_core::pinout::{self, Pinout, Side};
 use openecraft_core::plugs;
@@ -29,6 +32,8 @@ pub struct PlugsUi {
     pub new_pins: String,
     /// The number of a housing to add.
     pub housing: String,
+    shown: Option<Arc<Shown>>,
+    answers: Answers,
 }
 
 /// A command of the pane with its arguments.
@@ -268,186 +273,247 @@ fn pinout_card(ui: &mut egui::Ui, po: &pinout::Pinout, highlight: Option<usize>)
     (hover, jump)
 }
 
-/// The cells of a pin of the definition without a symbol, which can be dragged into the page.
-fn open_row(ui: &mut egui::Ui, prj: &Project, plug: &str, r: &plugs::Row, kind: PinKind, shut: Option<&str>) -> (Option<Command>, Option<PlacePayload>) {
-    let (mut edit, mut place) = (None, None);
-    ui.label("");
-    if let Some(new) = ui.add_enabled_ui(shut.is_none(), |ui| text_field(ui, ("plug_pin", plug, &r.label), &r.label, 50.0)).inner {
-        edit = Some(("rename_plug_pin", serde_json::json!({ "plug": plug, "pin": r.label, "new": new })));
+/// What the pane shows of a plug, made once for each state of the project ([`Shown::is_of`]).
+struct Shown {
+    /// The generation of the project, its analysis, the language, the plug asked for and the columns.
+    of: (u64, u64, Lang, String, Vec<ReportColumn>),
+    /// The tags of all plugs.
+    tags: Vec<String>,
+    /// The plug shown; empty without one.
+    plug: String,
+    rows: Vec<plugs::Row>,
+    /// The sides of its pins and of those of the plug coupled with it.
+    lines: Lines,
+    /// The placed pins in plug order, which alone are moved.
+    order: Vec<String>,
+    po: Pinout,
+    capacity: Option<usize>,
+    definition: Option<plugs::PlugDef>,
+}
+
+impl Shown {
+    fn new(session: &Session, plug: &str, columns: &[ReportColumn]) -> Shown {
+        let (prj, an) = (&session.prj, &session.analysis);
+        let tags = plugs::plug_tags(prj);
+        let of = (prj.generation(), an.id, openecraft_i18n::lang(), plug.to_string(), columns.to_vec());
+        let plug = if tags.iter().any(|t| t == plug) { plug.to_string() } else { tags.first().cloned().unwrap_or_default() };
+        Shown {
+            of,
+            rows: plugs::rows(prj, &plug, &an.netlist, &an.open),
+            lines: Lines::new(prj, columns, &openecraft_view::side_rows(prj, an, &plug)),
+            order: plugs::designations(prj, &plug),
+            po: pinout::pinout(prj, &plug, &an.netlist, &an.open, &an.connections),
+            capacity: plugs::capacity(prj, &plug),
+            definition: plugs::definition(prj, &plug).cloned(),
+            tags,
+            plug,
+        }
     }
-    let payload = PlacePayload { symbol: plugs::pin_symbol(kind), tag: plug.to_string(), label: r.label.clone(), pins: Vec::new() };
-    if free_entry(ui, ("plug_open", plug, &r.label), payload.clone(), tr_fmt!("Not placed: {}", kind_text(&[kind])), shut) {
-        place = Some(payload);
+
+    fn is_of(&self, session: &Session, plug: &str, columns: &[ReportColumn]) -> bool {
+        (self.of.0, self.of.1, self.of.2) == (session.prj.generation(), session.analysis.id, openecraft_i18n::lang()) && self.of.3 == plug && self.of.4 == columns
     }
-    for text in [&r.socket, &r.pin, &r.potential] {
-        ui.label(text);
+
+    /// Whether line `i` is the first of its pin, which holds what is asked of the whole pin.
+    fn first_of_pin(&self, i: usize) -> bool {
+        let of = |s: &openecraft_view::PlugSide| (s.row.plug.clone(), s.row.label.clone());
+        !self.lines.sides[..i].iter().rev().take(2).any(|s| of(s) == of(&self.lines.sides[i]))
     }
-    for _ in 0..3 {
-        ui.label("");
-    }
-    let edit = edit.or(contact_cells(ui, prj, plug, &r.label, shut));
-    (edit, place)
 }
 
 /// Why the pins of a plug, whose rows are `rows`, may not be sorted, and why each may not be moved: a new place is written on
-/// the page of its symbols, and on those of pins without one. Nothing is asked without `sections`.
-fn kept_order(prj: &Project, rows: &[plugs::Row], sections: &[Arc<ReadOnly>]) -> (Option<String>, Vec<Option<String>>) {
-    if sections.is_empty() {
-        return Default::default();
-    }
+/// the page of its symbols, and on those of pins without one. The first answer is that of sorting.
+fn kept_order(prj: &Project, rows: &[plugs::Row], sections: &[Arc<ReadOnly>]) -> Vec<Option<String>> {
     let pins: Vec<((usize, usize), usize)> = rows.iter().enumerate().flat_map(|(i, r)| r.pins.iter().map(move |p| ((p.page, p.sym), i))).collect();
     let (places, units): (Vec<_>, Vec<_>) = pins.into_iter().unzip();
-    let mut moves = vec![None; rows.len()];
+    let mut moves = vec![None; rows.len() + 1];
     for l in sections {
         for (why, i) in l.moves(prj, &places, &units).into_iter().zip(&units).filter_map(|(why, i)| Some((why?, *i))) {
-            moves[i].get_or_insert_with(|| why.to_string());
+            moves[i + 1].get_or_insert_with(|| why.to_string());
         }
     }
-    (kept(sections, |l| l.sorts(prj, &places)).map(str::to_string), moves)
+    moves[0] = kept(sections, |l| l.sorts(prj, &places)).map(str::to_string);
+    moves
 }
 
-/// `sections`: what working sections keep off the project, with the reason.
-pub fn plugs_pane(session: &mut Session, plugins: &Plugins, st: &mut PlugsUi, sections: &[Arc<ReadOnly>], ui: &mut egui::Ui) -> PlugsOut {
-    let tags = plugs::plug_tags(&session.prj);
-    if !tags.contains(&st.plug) {
-        st.plug = tags.first().cloned().unwrap_or_default();
+/// What the lines of the pins ask for.
+#[derive(Default)]
+struct LinesOut {
+    hover: Option<String>,
+    /// The pin at a place among the placed ones, up or down.
+    moved: Option<(usize, bool)>,
+    edit: Option<Command>,
+    places: PlacesOut,
+}
+
+/// The lines of the pins, one for each side, with the columns `columns`: pins are moved, renamed and placed and
+/// their contacts set in them. `no_move`: why each row may not be moved.
+fn pin_lines(ui: &mut egui::Ui, shown: &Shown, columns: &[ReportColumn], hovered: Option<&str>, no_move: &[Option<String>], sections: &[Arc<ReadOnly>]) -> LinesOut {
+    let mut out = LinesOut::default();
+    super::plug_sides_ui::table(ui, "plugpins_scroll", columns, None, 84.0, shown.lines.sides.len(), &mut |ui, line, c| {
+        let s = &shown.lines.sides[line].row;
+        // The plug coupled with this one can be in another working section.
+        let shut = kept(sections, |l| l.device(&s.plug).or_else(|| l.symbols(&s.plug)));
+        let Some(c) = c else {
+            if shown.first_of_pin(line) {
+                order_cell(ui, shown, s, no_move, shut, &mut out);
+            }
+            return;
+        };
+        let text = &shown.lines.cells[line][c];
+        match columns[c].format.trim() {
+            "plug.pin" if s.defined && s.pins.is_empty() && s.open.is_some() => {
+                if let Some(new) = ui.add_enabled_ui(shut.is_none(), |ui| text_field(ui, ("plug_pin", &s.plug, &s.label, s.side.name()), &s.label, 50.0)).inner {
+                    out.edit = Some(("rename_plug_pin", serde_json::json!({ "plug": s.plug, "pin": s.label, "new": new })));
+                }
+            }
+            "plug.pin" => {
+                let name = RichText::new(text).monospace();
+                let spare = s.pins.is_empty();
+                if ui.label(if hovered == Some(s.label.as_str()) { name.strong().underline() } else if spare { name.weak() } else { name }).hovered() {
+                    out.hover = Some(s.label.clone());
+                }
+            }
+            "plug.contacts" if s.defined => {
+                let width = ui.available_width();
+                if let Some(parts) = ui.add_enabled_ui(shut.is_none(), |ui| text_field(ui, ("plug_contacts", &s.plug, &s.label, s.side.name()), text, width)).inner {
+                    let mut args = serde_json::json!({ "plug": s.plug, "pins": s.label, "parts": parts });
+                    if s.both {
+                        args["side"] = s.side.name().into();
+                    }
+                    out.edit = Some(("set_plug_contacts", args));
+                }
+            }
+            "plug.location" => super::plug_sides_ui::place_cell(ui, &shown.lines.sides[line], text, shut, &mut out.places),
+            _ => super::plug_sides_ui::text_cell(ui, text),
+        }
+    });
+    out
+}
+
+/// The buttons of a pin in front of its first line: its place in the order of the plug, and out of the definition.
+fn order_cell(ui: &mut egui::Ui, shown: &Shown, s: &plugs::SideRow, no_move: &[Option<String>], shut: Option<&str>, out: &mut LinesOut) {
+    ui.spacing_mut().item_spacing.x = 2.0;
+    let own = s.plug == shown.plug;
+    if let Some(i) = shown.order.iter().position(|l| own && *l == s.label) {
+        let at = shown.rows.iter().position(|r| r.label == s.label);
+        if let Some(why) = at.and_then(|at| no_move.get(at)?.as_ref()) {
+            ui.label(RichText::new("🔒").color(crate::style::lock())).on_hover_text(why);
+        } else {
+            if ui.add_enabled_ui(i > 0, |ui| icons::button(ui, Icon::ChevronUp, tr("Move up"))).inner.clicked() {
+                out.moved = Some((i, true));
+            }
+            if ui.add_enabled_ui(i + 1 < shown.order.len(), |ui| icons::button(ui, Icon::ChevronDown, tr("Move down"))).inner.clicked() {
+                out.moved = Some((i, false));
+            }
+        }
     }
-    let plug = st.plug.clone();
-    let rows = plugs::rows(&session.prj, &plug, &session.analysis.netlist, &session.analysis.open);
-    let (no_sort, no_move) = kept_order(&session.prj, &rows, sections);
-    let shut = kept(sections, |l| l.device(&plug).or_else(|| l.symbols(&plug)));
-    let po = pinout::pinout(&session.prj, &plug, &session.analysis.netlist, &session.analysis.open, &session.analysis.connections);
-    let capacity = plugs::capacity(&session.prj, &plug);
-    let used = rows.iter().filter(|r| !r.pins.is_empty()).count();
-    let highlight = st.hover.as_ref().and_then(|l| po.pins.iter().position(|p| &p.label == l));
-    let definition = plugs::definition(&session.prj, &plug).cloned();
-    let (mut sort, mut moved, mut jump, mut diagram, mut hover, mut place) = (false, None, None, false, None, None);
-    let mut edit: Option<Command> = None;
+    if s.defined && ui.add_enabled_ui(shut.is_none(), |ui| icons::button(ui, Icon::Delete, tr("Remove the pin from the definition"))).inner.clicked() {
+        out.edit = Some(("remove_plug_pins", serde_json::json!({ "plug": s.plug, "pins": s.label })));
+    }
+}
+
+/// The plug shown, its counterpart, sorting its pins and its diagram, and what is used of its parts: whether to sort, whether to show the diagram, the command
+/// of another counterpart.
+fn plug_toolbar(ui: &mut egui::Ui, prj: &Project, st: &mut PlugsUi, shown: &Shown, no_sort: Option<&str>, sections: &[Arc<ReadOnly>]) -> (bool, bool, Option<Command>) {
+    let (mut sort, mut diagram, mut mate) = (false, false, None);
+    openecraft_ui::ui_kit::toolbar(ui, |ui| {
+        ui.horizontal_wrapped(|ui| {
+            ui.label(tr("Plug"));
+            egui::ComboBox::from_id_salt("plug").selected_text(&shown.plug).show_ui(ui, |ui| {
+                for t in &shown.tags {
+                    ui.selectable_value(&mut st.plug, t.clone(), t);
+                }
+            });
+            ui.separator();
+            mate = counterpart_box(ui, prj, &shown.tags, &shown.plug, sections);
+            ui.separator();
+            sort = ui.add_enabled(no_sort.is_none(), egui::Button::new(tr("Sort by designation"))).on_disabled_hover_text(no_sort.unwrap_or_default()).clicked();
+            diagram = icons::text_button(ui, Icon::Report, tr("Plug diagram")).clicked();
+        });
+        ui.horizontal_wrapped(|ui| {
+            let used = shown.rows.iter().filter(|r| !r.pins.is_empty()).count();
+            ui.label(match shown.capacity {
+                Some(n) => tr_fmt!("{} of {} pins used", used, n),
+                None => tr_fmt!("{} pins used", used),
+            });
+            ui.separator();
+            if shown.po.parts.is_empty() {
+                ui.weak(tr("No parts: assign the housings in the properties of a pin (parts with the function Plug pin give the pin count)."));
+            } else {
+                ui.label(tr_fmt!("Parts: {}", shown.po.parts.iter().map(|p| p.0.as_str()).collect::<Vec<_>>().join(", ")));
+            }
+        });
+    });
+    (sort, diagram, mate)
+}
+
+/// `views`: the view chosen for the sides of the plugs, whose columns the pins are listed with; its filter and sorting are for
+/// the list of all plugs, here every pin stands in plug order. `sections`: what working sections keep off the project,
+/// with the reason.
+pub fn plugs_pane(session: &mut Session, plugins: &Plugins, views: &mut PaneViews, st: &mut PlugsUi, sections: &[Arc<ReadOnly>], ui: &mut egui::Ui) -> PlugsOut {
+    let def = views.shown(plugins, &session.prj, ReportRoot::PlugSide);
+    let columns = columns_of(&def);
+    let shown = match st.shown.take().filter(|s| s.is_of(session, &st.plug, &columns)) {
+        Some(shown) => shown,
+        None => Arc::new(Shown::new(session, &st.plug, &columns)),
+    };
+    st.plug.clone_from(&shown.plug);
+    let orders = if sections.is_empty() { Vec::new() } else { st.answers.of(session, sections, &shown.plug, || kept_order(&session.prj, &shown.rows, sections)).to_vec() };
+    let no_sort = orders.first().and_then(Option::as_deref);
+    let shut = kept(sections, |l| l.device(&shown.plug).or_else(|| l.symbols(&shown.plug)));
+    let highlight = st.hover.as_ref().and_then(|l| shown.po.pins.iter().position(|p| &p.label == l));
+    let (mut sort, mut diagram, mut chosen) = (false, false, None);
+    let (mut lines, mut edit) = (LinesOut::default(), None);
     ui.scope(|ui| {
         edit = new_plug(ui, st);
-        if tags.is_empty() {
+        if shown.tags.is_empty() {
             ui.weak(tr("No plugs: define one here or place plug pins (symbol group Plugs) in a schematic."));
             return;
         }
-        openecraft_ui::ui_kit::toolbar(ui, |ui| {
-            ui.horizontal_wrapped(|ui| {
-                ui.label(tr("Plug"));
-                egui::ComboBox::from_id_salt("plug").selected_text(&plug).show_ui(ui, |ui| {
-                    for t in &tags {
-                        ui.selectable_value(&mut st.plug, t.clone(), t);
-                    }
-                });
-                ui.separator();
-                edit = edit.take().or(counterpart_box(ui, &session.prj, &tags, &plug, sections));
-                ui.separator();
-                sort = ui.add_enabled(no_sort.is_none(), egui::Button::new(tr("Sort by designation"))).on_disabled_hover_text(no_sort.as_deref().unwrap_or_default()).clicked();
-                diagram = icons::text_button(ui, Icon::Report, tr("Plug diagram")).clicked();
-            });
-            ui.horizontal_wrapped(|ui| {
-                ui.label(match capacity {
-                    Some(n) => tr_fmt!("{} of {} pins used", used, n),
-                    None => tr_fmt!("{} pins used", used),
-                });
-                ui.separator();
-                if po.parts.is_empty() {
-                    ui.weak(tr("No parts: assign the housings in the properties of a pin (parts with the function Plug pin give the pin count)."));
-                } else {
-                    ui.label(tr_fmt!("Parts: {}", po.parts.iter().map(|p| p.0.as_str()).collect::<Vec<_>>().join(", ")));
-                }
-            });
-        });
+        let mate;
+        (sort, diagram, mate) = plug_toolbar(ui, &session.prj, st, &shown, no_sort, sections);
+        edit = edit.take().or(mate);
         egui::ScrollArea::vertical().id_salt("plugs_pane").auto_shrink([false, false]).show(ui, |ui| {
             openecraft_ui::ui_kit::card(ui, |ui| {
-                let card = ui.add_enabled_ui(shut.is_none(), |ui| definition_card(ui, st, definition.as_ref(), &plug));
+                let card = ui.add_enabled_ui(shut.is_none(), |ui| definition_card(ui, st, shown.definition.as_ref(), &shown.plug));
                 card.response.on_disabled_hover_text(shut.unwrap_or_default());
                 edit = edit.take().or(card.inner);
             });
             ui.add_space(6.0);
-            (hover, jump) = pinout_card(ui, &po, highlight);
+            let (hover, jump) = pinout_card(ui, &shown.po, highlight);
             ui.add_space(6.0);
             openecraft_ui::ui_kit::card(ui, |ui| {
-                egui::ScrollArea::horizontal().id_salt("plugpins_scroll").auto_shrink([false, true]).show(ui, |ui| {
-                    egui::Grid::new("plugpins").striped(true).num_columns(if definition.is_some() { 11 } else { 9 }).spacing([10.0, 4.0]).show(ui, |ui| {
-                        for h in ["", tr("Pin"), tr("Symbols"), tr("Socket side"), tr("Pin side"), tr("Potential"), tr("Cable core"), tr("Function text"), tr("Location")] {
-                            ui.label(RichText::new(h).strong());
-                        }
-                        if definition.is_some() {
-                            ui.label(RichText::new(tr("Contacts")).strong());
-                        }
-                        ui.end_row();
-                        // The place among the placed pins, which alone are moved.
-                        let order = plugs::designations(&session.prj, &plug);
-                        let placed = order.len();
-                        for (at, r) in rows.iter().enumerate() {
-                            let i = order.iter().position(|l| *l == r.label).unwrap_or_default();
-                            let defined = definition.as_ref().is_some_and(|d| d.pins.contains_key(&r.label));
-                            let emphasised = st.hover.as_deref() == Some(r.label.as_str());
-                            let label = if emphasised { RichText::new(&r.label).monospace().strong().underline() } else { RichText::new(&r.label).monospace() };
-                            if let (true, Some(kind)) = (r.pins.is_empty(), r.open) {
-                                let (command, dragged) = open_row(ui, &session.prj, &plug, r, kind, shut);
-                                edit = edit.take().or(command);
-                                place = place.take().or(dragged);
-                                ui.end_row();
-                                continue;
-                            }
-                            if r.pins.is_empty() {
-                                ui.label("");
-                                if ui.label(label.weak()).hovered() {
-                                    hover = Some(r.label.clone());
-                                }
-                                ui.label("");
-                                ui.weak(tr("spare"));
-                                ui.end_row();
-                                continue;
-                            }
-                            ui.horizontal(|ui| {
-                                if let Some(why) = no_move.get(at).and_then(Option::as_ref) {
-                                    ui.label(RichText::new("🔒").color(crate::style::lock())).on_hover_text(why);
-                                    return;
-                                }
-                                if ui.add_enabled_ui(i > 0, |ui| icons::button(ui, Icon::ChevronUp, tr("Move up"))).inner.clicked() {
-                                    moved = Some((i, true));
-                                }
-                                if ui.add_enabled_ui(i + 1 < placed, |ui| icons::button(ui, Icon::ChevronDown, tr("Move down"))).inner.clicked() {
-                                    moved = Some((i, false));
-                                }
-                            });
-                            if ui.label(label).hovered() {
-                                hover = Some(r.label.clone());
-                            }
-                            ui.label(kind_text(&r.pins.iter().map(|p| p.kind).collect::<Vec<_>>()));
-                            ui.label(&r.socket);
-                            ui.label(&r.pin);
-                            ui.label(&r.potential);
-                            let cores: Vec<&str> = po.pins.iter().filter(|p| p.label == r.label).flat_map(|p| [p.pin.core.as_str(), p.socket.core.as_str()]).filter(|c| !c.is_empty()).collect();
-                            ui.label(cores.join(", "));
-                            ui.label(&r.function_text);
-                            if ui.link(&r.location).clicked() {
-                                jump = r.pins.first().map(|p| (p.page, p.id));
-                            }
-                            if defined {
-                                edit = edit.take().or(contact_cells(ui, &session.prj, &plug, &r.label, shut));
-                            }
-                            ui.end_row();
-                        }
-                    });
-                });
+                ui.horizontal(|ui| chosen = columns_menu(ui, &session.prj, &columns, can_store(plugins, &session.prj, &def)));
+                lines = pin_lines(ui, &shown, &columns, st.hover.as_deref(), orders.get(1..).unwrap_or_default(), sections);
             });
+            lines.hover = lines.hover.take().or(hover);
+            lines.places.jump = lines.places.jump.or(jump);
         });
     });
-    st.hover = hover;
+    st.hover = lines.hover;
+    // The plug chosen in the toolbar is made in the next frame.
+    st.shown = Some(shown);
+    let mut error = None;
+    if let Some(columns) = chosen {
+        match pane_views::set_columns(session, plugins, &def, columns) {
+            Ok(name) => views.choose(&def.root, &name),
+            Err(e) => error = Some(e),
+        }
+    }
     // Through the commands, so the steps are typed; the designations as they are, no
     // `before` for the end.
-    let command = if let Some(edit) = edit {
+    let plug = st.shown.as_ref().map_or("", |s| s.plug.as_str());
+    let command = if let Some(edit) = edit.or(lines.edit) {
         Some(edit)
     } else if sort {
         Some(("sort_plug_pins", serde_json::json!({ "plug": plug })))
     } else {
-        moved
-            .and_then(|(i, up)| plugs::step(&session.prj, &plug, i, up))
+        lines
+            .moved
+            .and_then(|(i, up)| plugs::step(&session.prj, plug, i, up))
             .map(|(pin, before)| ("move_plug_pin", super::plugins_ui::move_args(serde_json::json!({ "plug": plug, "pin": pin }), before)))
     };
-    let mut error = None;
     if let Some((name, args)) = command {
         match super::plugins_ui::run_named(session, plugins, name, args.clone()) {
             // What was typed is used up; the plug defined is shown.
@@ -461,21 +527,7 @@ pub fn plugs_pane(session: &mut Session, plugins: &Plugins, st: &mut PlugsUi, se
             Err(e) => error = Some(e),
         }
     }
-    PlugsOut { diagram, jump, place, error }
-}
-
-/// The contacts on a defined pin, their numbers separated by commas, and a button that takes the
-/// pin out of the definition.
-fn contact_cells(ui: &mut egui::Ui, prj: &Project, plug: &str, label: &str, shut: Option<&str>) -> Option<Command> {
-    let mut command = None;
-    let contacts = plugs::contacts(prj, plug, label).join(", ");
-    if let Some(parts) = ui.add_enabled_ui(shut.is_none(), |ui| text_field(ui, ("plug_contacts", plug, label), &contacts, 140.0)).inner {
-        command = Some(("set_plug_contacts", serde_json::json!({ "plug": plug, "pins": label, "parts": parts })));
-    }
-    if ui.add_enabled_ui(shut.is_none(), |ui| icons::button(ui, Icon::Delete, tr("Remove the pin from the definition"))).inner.clicked() {
-        command = Some(("remove_plug_pins", serde_json::json!({ "plug": plug, "pins": label })));
-    }
-    command
+    PlugsOut { diagram, jump: lines.places.jump, place: lines.places.place, error }
 }
 
 #[cfg(test)]

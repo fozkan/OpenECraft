@@ -1,0 +1,1 @@
+- **Checking an incoming project in the Compare window:** compared with a project file, *Check the project of the file* lists the faults in its data, the check findings the open project does not have and the planning rules it violates, without changing either project (#1796).

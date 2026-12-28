@@ -1,5 +1,7 @@
 use super::*;
 use crate::testing::*;
+use openecraft_core::model::compare::Stored;
+use openecraft_core::model::revision::{Revision, Snapshot};
 
 #[test]
 fn pages_are_added_renamed_and_deleted() {
@@ -310,6 +312,63 @@ fn a_dry_run_shows_what_a_drawing_would_add() {
     refused(&mut s, "import_dxf", json!({ "path": dxf.to_str().unwrap(), "after": "Nope", "dry_run": true }));
     std::fs::write(&dxf, "not a drawing").unwrap();
     refused(&mut s, "import_dxf", json!({ "path": dxf.to_str().unwrap(), "dry_run": true }));
+}
+
+/// The user symbols the project of `file` lists for the block of [`TAGGED_DXF`], and whether its check knows them all.
+fn motors(file: &std::path::Path) -> (Vec<String>, bool) {
+    let mut s = session();
+    run(&mut s, "open_project", json!({ "path": file.to_str().unwrap() })).unwrap();
+    let found = run(&mut s, "list_symbols", json!({ "query": "motor" })).unwrap();
+    let check = run(&mut s, "check", json!({})).unwrap().to_string();
+    (found.as_array().unwrap().iter().map(|f| f["key"].as_str().unwrap().to_string()).filter(|k| k.starts_with("user:")).collect(), !check.contains("Unknown symbol"))
+}
+
+#[test]
+fn symbols_of_a_drawing_are_known_after_the_project_is_opened_again() {
+    let dir = temp_dir("dxf-symbols");
+    let dxf = dir.join("plant.dxf");
+    std::fs::write(&dxf, TAGGED_DXF).unwrap();
+    let known = (vec!["user:dxf:motor".to_string()], true);
+    for file in [dir.join("new.oec"), dir.join("new").join("new.oecproj")] {
+        let mut s = new_session();
+        run(&mut s, "import_dxf", json!({ "path": dxf.to_str().unwrap(), "symbols": true })).unwrap();
+        run(&mut s, "save_project", json!({ "path": file.to_str().unwrap() })).unwrap();
+        let mut old = s.project().unwrap().clone();
+        drop(s);
+        assert_eq!(motors(&file), known, "{}", file.display());
+
+        // The same project as version 0.1.7 left it: with keys without the prefix of user symbols (#2156).
+        old.symbols.iter_mut().for_each(|u| u.key = "dxf_motor".into());
+        old.pages.iter_mut().flat_map(|p| &mut p.symbols).for_each(|s| s.sym = "dxf_motor".into());
+        // With a release that keeps its project.
+        let then = std::sync::Arc::new(old.clone());
+        old.revisions.push(Revision { name: "A".into(), pages: Snapshot(std::sync::Arc::new(then.pages.clone())), project: Stored(then), ..Default::default() });
+        let file = file.with_file_name("old").join(file.file_name().unwrap());
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        if openecraft_core::store::layout::is_manifest(&file) {
+            openecraft_core::store::ProjectFolderStore::create(&file, &old).unwrap();
+        } else {
+            std::fs::write(&file, old.to_json()).unwrap();
+        }
+        let files = || walk_files(file.parent().unwrap()).into_iter().filter(|f| f.extension().is_some_and(|e| e == "json" || e == "oec")).map(|f| (std::fs::read_to_string(&f).unwrap(), f)).collect::<Vec<_>>();
+        let named = |key: &str| files().iter().filter(|(text, _)| text.contains(&format!("\"{key}\""))).count();
+        assert!(named("dxf_motor") > 0);
+        let before = files();
+        assert_eq!(motors(&file), known, "{}", file.display());
+        assert!(files() == before, "opening writes nothing");
+        // An edit of another page saves it; it opens again.
+        let mut s = session();
+        run(&mut s, "open_project", json!({ "path": file.to_str().unwrap() })).unwrap();
+        run(&mut s, "set_page", json!({ "page": "1", "description": "Edited" })).unwrap();
+        run(&mut s, "save_project", json!({})).unwrap();
+        drop(s);
+        assert_eq!(motors(&file), known, "{}", file.display());
+        let mut s = session();
+        run(&mut s, "open_project", json!({ "path": file.to_str().unwrap() })).unwrap();
+        let release = &s.project().unwrap().revisions[0];
+        assert!(*release.pages.0 == release.project.0.pages, "{}", file.display());
+        assert!(release.pages.0.iter().flat_map(|p| &p.symbols).all(|s| release.project.0.symbol(&s.sym).is_some()));
+    }
 }
 
 /// Numbers that are finite in the drawing and no longer once they are placed: no file holds them.

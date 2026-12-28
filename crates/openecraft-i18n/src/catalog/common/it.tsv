@@ -141,7 +141,6 @@ Connector	Connettore
 Contact image	Immagine dei contatti
 Contact voltage UB (V)	Tensione di contatto UB (V)
 Contactor	Contattore
-Contacts	Contatti
 Contacts bounce when they close	I contatti rimbalzano alla chiusura
 Content	Contenuto
 Control	Comando
@@ -155,6 +154,7 @@ Cores	Anime
 Corner	Angolo
 Cost of running closer than the segregation distance	Costo di un passaggio più vicino della distanza di separazione
 Count	Numero
+Counterpart	Controparte
 Cover sheet	Pagina di copertina
 Created by	Creato da
 Cross reference text	Testo del riferimento incrociato
@@ -186,7 +186,7 @@ Deny	Nega
 Depth	Profondità
 Descending	Decrescente
 Description	Descrizione
-Description (page macros: default the page description)	Descrizione (macro di pagina: predefinita la descrizione della pagina)
+Description (for a whole page: default the page description)	Descrizione (per una pagina intera: predefinita la descrizione della pagina)
 Designation	Designazione
 Device	Dispositivo
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Dispositivo (generatore fotovoltaico) a cui appartengono i moduli; i suoi articoli li contano allora nella distinta base
@@ -348,7 +348,7 @@ Invalid item number: {}	Numero di elemento non valido: {}
 Invalid segment name: {}	Nome del segmento non valido: {}
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	Non è affiliato, approvato o sponsorizzato dai proprietari di questi nomi.
 Italic	Corsivo
-Item ids (default: the whole page as a page macro)	ID elementi (predefinito: l'intera pagina come macro di pagina)
+Item ids (default: the whole page)	ID elementi (predefinito: l'intera pagina)
 Items	Elementi
 Its MPP tracker (input), from 1	Il suo inseguitore MPP (ingresso), da 1
 Job	Commessa
@@ -602,6 +602,7 @@ Page templates	Modelli di pagina
 Page to put it under	Pagina sotto cui posizionarlo
 Page type	Tipo di pagina
 Page {}	Pagina {}
+Page {} is generated and cannot be edited	La pagina {} è generata e non può essere modificata
 Page {} of {}	Pagina {} di {}
 Page {}: {}	Pagina {}: {}
 Pages	Pagine
@@ -630,8 +631,8 @@ Picture	Immagine
 Pieces	Pezzi
 Pin	Pin
 Pin layout: {}	Disposizione dei pin: {}
-Pin side	Lato maschio
 Place	Posto
+Placed	Posizionato
 Placement	Posizionamento
 Placement scheme	Schema di posizionamento
 Plate on stand-offs	Piastra su distanziali
@@ -834,7 +835,6 @@ Site plan	Planimetria
 Size	Dimensione
 Slot	Asola
 Smallest illuminance	Illuminamento minimo
-Socket side	Lato femmina
 Solenoid not linked	Bobina non collegata
 Sort by	Ordina per
 Source	Fonte
@@ -1019,18 +1019,20 @@ Wires	Conduttori
 Wiring	Cablatura
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Vi si svolge un lavoro pericoloso al buio: l'area mantiene un decimo del suo illuminamento, almeno 15 lx, in funzionamento di emergenza
 Working plane	Piano di lavoro
-X position in mm (window macros)	Posizione X in mm (macro finestra)
-Y position in mm, downwards (window macros)	Posizione Y in mm, verso il basso (macro finestra)
+X position in mm (not for a whole page)	Posizione X in mm (non per una pagina intera)
+Y position in mm, downwards (not for a whole page)	Posizione Y in mm, verso il basso (non per una pagina intera)
 Yes	Sì
 Yes / no	Sì / no
 Zs max (Ω)	Zs max (Ω)
 access denied	accesso negato
 approved	approvato
 bonded	collegato
+female	femmina
 file or folder not found	file o cartella non trovati
 git {} failed: {}	git {} non riuscito: {}
 landscape	orizzontale
 left	verso sinistra
+male	maschio
 missing	mancante
 mm	mm
 none	nessuno

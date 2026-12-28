@@ -3,6 +3,16 @@ use super::*;
 use openecraft_core::parts::Part;
 
 #[test]
+fn a_preset_the_library_has_no_more_is_not_offered() {
+    let value_sets = vec![macros::ValueSet { name: "Triple".into(), ..Default::default() }];
+    let macro_lib = MacroLibrary { macros: vec![Macro { name: "Socket".into(), value_sets, ..Default::default() }] };
+    let (prj, parts_db, center) = (Project::default(), PartsDb::default(), InsertCenter::default());
+    let entries = Entries { prj: &prj, macro_lib: &macro_lib, parts_db: &parts_db, center: &center, placing: None };
+    let title = |preset: &str| entries.entry_texts(&Entry::Preset("Socket".into(), preset.into())).map(|t| t.0);
+    assert_eq!((title("Triple").as_deref(), title("Quad")), (Some("Socket: Triple"), None));
+}
+
+#[test]
 fn a_click_on_an_entry_is_asked_of_the_window_and_a_favorite_kept_by_the_pane() {
     let mut prj = openecraft_core::sample::demo_project();
     let functions = prj.parts.iter().find(|p| !p.functions.is_empty()).expect("a part with functions").functions.clone();

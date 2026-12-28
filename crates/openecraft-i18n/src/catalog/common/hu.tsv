@@ -142,7 +142,6 @@ Connector	Csatlakozó
 Contact image	Érintkezőtükör
 Contact voltage UB (V)	Érintési feszültség UB (V)
 Contactor	Mágneskapcsoló
-Contacts	Érintkezők
 Contacts bounce when they close	Az érintkezők záráskor peregnek
 Content	Tartalom
 Control	Vezérlés
@@ -156,6 +155,7 @@ Cores	Erek
 Corner	Sarok
 Cost of running closer than the segregation distance	Az elkülönítési távolságnál közelebbi vezetés költsége
 Count	Darabszám
+Counterpart	Ellendarab
 Cover sheet	Fedlap
 Created by	Létrehozta
 Cross reference text	Kereszthivatkozás szövege
@@ -187,7 +187,7 @@ Deny	Megtagadás
 Depth	Mélység
 Descending	Csökkenő
 Description	Leírás
-Description (page macros: default the page description)	Leírás (oldalmakrók: alapértelmezés az oldalleírás)
+Description (for a whole page: default the page description)	Leírás (teljes oldalnál: alapértelmezés az oldalleírás)
 Designation	Megnevezés
 Device	Készülék
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Eszköz (PV-generátor), amelyhez a modulok tartoznak; alkatrészei ekkor számolják őket az anyagjegyzékben
@@ -350,7 +350,7 @@ Invalid item number: {}	Érvénytelen tételszám: {}
 Invalid segment name: {}	Érvénytelen szegmensnév: {}
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	Nem áll kapcsolatban e nevek tulajdonosaival, azok nem hagyták jóvá és nem támogatják.
 Italic	Dőlt
-Item ids (default: the whole page as a page macro)	Elemazonosítók (alapértelmezés: a teljes oldal oldalmakróként)
+Item ids (default: the whole page)	Elemazonosítók (alapértelmezés: a teljes oldal)
 Items	Elemek
 Its MPP tracker (input), from 1	Az MPP-követője (bemenet), 1-től
 Job	Megbízás
@@ -604,6 +604,7 @@ Page templates	Oldalsablonok
 Page to put it under	Az oldal, amely alá kerül
 Page type	Oldaltípus
 Page {}	Oldal {}
+Page {} is generated and cannot be edited	A(z) {} oldal generált, nem szerkeszthető
 Page {} of {}	{}. oldal (összesen: {})
 Page {}: {}	{} oldal: {}
 Pages	Oldalak
@@ -632,8 +633,8 @@ Picture	Kép
 Pieces	Darab
 Pin	Érintkezőtű
 Pin layout: {}	Lábelrendezés: {}
-Pin side	Tűoldal
 Place	Hely
+Placed	Elhelyezve
 Placement	Elhelyezés
 Placement scheme	Elhelyezési séma
 Plate on stand-offs	Lap távtartókon
@@ -837,7 +838,6 @@ Site plan	Helyszínrajz
 Size	Méret
 Slot	Hasíték
 Smallest illuminance	Legkisebb megvilágítás
-Socket side	Hüvelyoldal
 Solenoid not linked	A mágnestekercs nincs kapcsolva
 Sort by	Rendezés
 Source	Forrás
@@ -1022,18 +1022,20 @@ Wires	Vezetékek
 Wiring	Huzalozás
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Ott sötétben veszélyes munkát végeznek: a terület biztonsági üzemben megtartja megvilágításának egytizedét, legalább 15 lx-et
 Working plane	Munkasík
-X position in mm (window macros)	X pozíció mm-ben (ablakmakrók)
-Y position in mm, downwards (window macros)	Y pozíció mm-ben, lefelé (ablakmakrók)
+X position in mm (not for a whole page)	X pozíció mm-ben (teljes oldalnál nem)
+Y position in mm, downwards (not for a whole page)	Y pozíció mm-ben, lefelé (teljes oldalnál nem)
 Yes	Igen
 Yes / no	Igen / nem
 Zs max (Ω)	Zs max. (Ω)
 access denied	hozzáférés megtagadva
 approved	jóváhagyva
 bonded	bekötve
+female	hüvely
 file or folder not found	a fájl vagy mappa nem található
 git {} failed: {}	A git {} sikertelen: {}
 landscape	fekvő
 left	balra
+male	tű
 missing	hiányzik
 mm	mm
 none	nincs

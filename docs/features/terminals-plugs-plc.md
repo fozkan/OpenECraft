@@ -164,6 +164,14 @@ the housing once and each contact once per pin, whether the pins are placed or n
 side, both male or both female, cannot be coupled, and the check reports more defined pins than the housing has. Plugs
 without a definition work as before. *Delete* in the plug window (`delete_device`) deletes the plug with its symbols and parts.
 
+**A line for each side.** The plug window lists each side of a pin in a line of its own, male and female, with the
+housing, the contacts, the target, the potential, the cable core and the function text of that side; the pins of a
+coupled plug stand beside those of the plug. *Contacts* in a line sets the contacts of its side (`set_plug_contacts`
+with `side`); those of the other side stay. A contact set for both sides is listed on the side its `Gender` names,
+without one on the male side, and is counted once. *Columns* chooses the columns, and *Add property* a property of the
+pin or the plug as one more. The choice is stored with a view of the project (`plug_sides`), as one undo step: a
+built-in view is copied into the project first. A property of the pin is empty for a side without a symbol.
+
 ## Connector pin-outs and flat cables
 
 **Pin-out** (plug window, export *Connector pin-outs (SVG)* `pinouts`, command
@@ -212,6 +220,10 @@ one, spares and unused pins are dragged into the page. The button beside *Termin
 strips* (or **New terminal strip…** in Devices › Terminals and in the strip list of the
 terminal strip window) makes a strip without terminals; **Add a spare terminal** in the
 menu of a strip adds one at its end, ready to be dragged into the page.
+
+*Show as list* beside *Plugs* lists the sides of the pins of all plugs instead of the tree: the box above it filters
+them, a click on a header sorts, *Columns* chooses the columns, and *Choose view* takes another view of the root
+`plug_side`, with a filter, sorting and groups of its own. The list and the plug window show the same columns.
 
 ## PLC navigator
 

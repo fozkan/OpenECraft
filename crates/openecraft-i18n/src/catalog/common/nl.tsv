@@ -141,7 +141,6 @@ Connector	Connector
 Contact image	Contactspiegel
 Contact voltage UB (V)	Aanraakspanning UB (V)
 Contactor	Magneetschakelaar
-Contacts	Contacten
 Contacts bounce when they close	Contacten denderen bij het sluiten
 Content	Inhoud
 Control	Besturing
@@ -155,6 +154,7 @@ Cores	Aders
 Corner	Hoek
 Cost of running closer than the segregation distance	Kosten van een verloop dichter dan de scheidingsafstand
 Count	Aantal
+Counterpart	Tegenstuk
 Cover sheet	Voorblad
 Created by	Gemaakt door
 Cross reference text	Kruisverwijzingstekst
@@ -186,7 +186,7 @@ Deny	Weigeren
 Depth	Diepte
 Descending	Aflopend
 Description	Beschrijving
-Description (page macros: default the page description)	Beschrijving (paginamacro's: standaard de paginabeschrijving)
+Description (for a whole page: default the page description)	Beschrijving (voor een hele pagina: standaard de paginabeschrijving)
 Designation	Benaming
 Device	Apparaat
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	Apparaat (PV-generator) waartoe de modules behoren; zijn artikelen tellen ze dan in de stuklijst
@@ -348,7 +348,7 @@ Invalid item number: {}	Ongeldig itemnummer: {}
 Invalid segment name: {}	Ongeldige segmentnaam: {}
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	Het is niet verbonden met, goedgekeurd door of gesponsord door de eigenaren van deze namen.
 Italic	Cursief
-Item ids (default: the whole page as a page macro)	Element-id's (standaard: de hele pagina als paginamacro)
+Item ids (default: the whole page)	Element-id's (standaard: de hele pagina)
 Items	Elementen
 Its MPP tracker (input), from 1	Zijn MPP-tracker (ingang), vanaf 1
 Job	Opdracht
@@ -602,6 +602,7 @@ Page templates	Paginasjablonen
 Page to put it under	Pagina waaronder hij wordt geplaatst
 Page type	Paginatype
 Page {}	Pagina {}
+Page {} is generated and cannot be edited	Pagina {} wordt gegenereerd en kan niet worden bewerkt
 Page {} of {}	Pagina {} van {}
 Page {}: {}	Pagina {}: {}
 Pages	Pagina's
@@ -630,8 +631,8 @@ Picture	Afbeelding
 Pieces	Stuks
 Pin	Pen
 Pin layout: {}	Pinindeling: {}
-Pin side	Penzijde
 Place	Plaats
+Placed	Geplaatst
 Placement	Plaatsing
 Placement scheme	Plaatsingsschema
 Plate on stand-offs	Plaat op afstandsbouten
@@ -834,7 +835,6 @@ Site plan	Situatietekening
 Size	Grootte
 Slot	Sleuf
 Smallest illuminance	Kleinste verlichtingssterkte
-Socket side	Buszijde
 Solenoid not linked	Magneetspoel niet gekoppeld
 Sort by	Sorteren op
 Source	Bron
@@ -1018,18 +1018,20 @@ Wires	Draden
 Wiring	Bedrading
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Hier wordt werk gedaan dat in het donker gevaarlijk is: het gebied behoudt in noodbedrijf een tiende van zijn verlichtingssterkte, minstens 15 lx
 Working plane	Werkvlak
-X position in mm (window macros)	X-positie in mm (venstermacro's)
-Y position in mm, downwards (window macros)	Y-positie in mm, naar beneden (venstermacro's)
+X position in mm (not for a whole page)	X-positie in mm (niet voor een hele pagina)
+Y position in mm, downwards (not for a whole page)	Y-positie in mm, naar beneden (niet voor een hele pagina)
 Yes	Ja
 Yes / no	Ja / nee
 Zs max (Ω)	Zs max (Ω)
 access denied	toegang geweigerd
 approved	goedgekeurd
 bonded	aangesloten
+female	bus
 file or folder not found	bestand of map niet gevonden
 git {} failed: {}	git {} mislukt: {}
 landscape	liggend
 left	naar links
+male	pen
 missing	ontbreekt
 mm	mm
 none	geen

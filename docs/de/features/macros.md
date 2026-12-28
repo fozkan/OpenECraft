@@ -4,10 +4,10 @@ Wiederverwendung von Schaltungen als Makros mit Varianten und Platzhaltern, vom 
 
 ## Makros
 
-Eine Auswahl (Fenstermakro) oder eine ganze Seite (Seitenmakro) in einer
+Eine Auswahl oder eine ganze Seite in einer
 Makrobibliothek speichern (mit der Anwendung gespeichert, JSON-Import / -Export).
-Fenstermakros werden mit der Maus platziert (Geistervorschau, Betriebsmittel erhalten
-neue Kennzeichen), Seitenmakros fügen eine Seite ein.
+Ein Makro einer Auswahl wird mit der Maus platziert (Geistervorschau, Betriebsmittel
+erhalten neue Kennzeichen), das einer ganzen Seite fügt eine Seite ein.
 Kopierte Makros führen eigene Symboldefinitionen, Betriebsmittelzuordnungen und
 referenzierte Katalogartikel mit, für ihre Klemmen, Steckerstifte und SPS-Punkte
 auch die Reihenfolge, Brücken und Ebenen der Klemmenleiste, die Reihenfolge der Stifte
@@ -22,7 +22,7 @@ werden beim Einfügen aus **Wertesätzen** gefüllt. **Varianten**: Ein Makro ka
 Funktion in mehreren Ausführungen enthalten (A, B, … – z. B. Direktanlauf und
 Stern-Dreieck); eine
 Auswahl unter dem Namen eines vorhandenen Makros mit einer anderen Variante speichern, die
-Variante beim Einfügen wählen. **Makrokästen**: Platzierte Fenstermakros merken sich ihr
+Variante beim Einfügen wählen. **Makrokästen**: Platzierte Makros merken sich ihr
 Makro, ihre Variante, Platzhalterwerte und Elemente (gestrichelter Rahmen auf dem
 Bildschirm, *Ansicht › Makrokästen*);
 *Makros › Makrokästen › Geänderte Makros aktualisieren* ersetzt den Inhalt der Kästen,
@@ -68,8 +68,8 @@ ganze Seite als Makro oder weitere Variante (`variant`) eines Makros in einer
 Makrobibliotheksdatei, mit den Projektdaten, die es verwendet, wie der Editor;
 `list_macros` und `delete_macro` zeigen und entfernen Makros und Varianten der Datei.
 `insert_library_macro` fügt das Makro `name` der Datei in seiner Variante (`variant`)
-mit den Platzhalterwerten (`values`) ein: ein Fenstermakro wird bei `x` / `y` als
-Makrokasten platziert, ein Seitenmakro wird eine neue Seite nach `page`. Ohne Datei
+mit den Platzhalterwerten (`values`) ein: es wird bei `x` / `y` als Makrokasten
+platziert oder, wenn es eine ganze Seite enthält, eine neue Seite nach `page`. Ohne Datei
 gibt `make_macro` ein Makro als JSON zurück, und `insert_macro` nimmt es oder eine
 Bibliothek als Text.
 
@@ -133,6 +133,13 @@ Platzhaltern, und der Konfigurator gibt seine Werte ebenso weiter; die Vorplanun
 geöffnet wird; eine über ein solches Makro gespeicherte Auswahl behält seine Parameter.
 OpenECraft 0.1.7 und älter lassen sie beim Speichern der Bibliothek weg.
 
+Das alles wird im Fenster Makros unter der Vorschau des gewählten Makros bearbeitet:
+*Parameter hinzufügen*, *Kombination hinzufügen* und *Bindung hinzufügen*. Die Vorschau zeigt
+das Makro mit den Werten unter *Einfügen mit*, und das Auge neben einer Kombination übernimmt
+deren Werte dorthin. Eine leere Zelle einer Kombination lässt den Parameter frei. Was nicht
+passt, steht unter *Parameter*, und das Makro wird damit nicht eingefügt. Ein neuer Name eines
+Parameters gilt auch in den Kombinationen, Wertesätzen, Bindungen und Platzhaltern.
+
 Das Projekt behält jedes Makro mit Parametern, das es verwendet, als Element der Art
 `component_class` seiner Bibliothek: auch auf einem Rechner ohne die Makrobibliothek lassen
 sich Kästen aktualisieren und zurückspeichern, und `sync_library` übernimmt ein
@@ -140,11 +147,12 @@ neueres aus einem anderen Projekt. Hat die Makrobibliothek eine andere Fassung e
 Makros, gilt der Kasten als in der Bibliothek geändert; der Mauszeiger auf diesem Text zeigt
 die Unterschiede, ebenso `update_macro` mit `dry_run` (`differences`), das nichts ändert. Die
 Aktualisierung übernimmt die neue Fassung in das Projekt.
+Das Projekt behält auch jedes Makro, das eine Konfiguration (unten) enthalten kann.
 
 Ein platzierter Makrokasten behält die angegebenen Werte, und `set_macro_values` ändert sie an
 Ort und Stelle, auch die Variante: Aus einer einfachen Steckdose wird eine dreifache mit USB,
 die ihr Betriebsmittelkennzeichen, ihre Drähte und die von Hand geänderten Texte behält. Auch
-eine aus einem Seitenmakro mit Parametern eingefügte Seite hat einen Makrokasten. Geschrieben
+eine aus einem Makro mit Parametern eingefügte Seite hat einen Makrokasten. Geschrieben
 wird nur, was die Werte ändern, auch über eine Änderung von Hand, die die Antwort dann nennt.
 Die Änderung wird abgelehnt, wenn ein Draht, der nicht zum Makro gehört, seinen Anschluss
 verlöre; die Meldung nennt den Draht. *Geänderte Makros aktualisieren* geht ebenso vor, wenn
@@ -152,6 +160,64 @@ sich das Makro ändert; ein Kasten, dessen Werte das Makro nicht mehr annimmt od
 Drähte im Weg sind, bleibt unverändert und wird genannt. Eine Eingabe, die das Makro einem
 Symbol vorgibt, wird am Makro geändert, nicht am Symbol. Die Prüfung *Werte platzierter Makros*
 (`macro_values`) nennt Makros, deren Werte nicht mehr passen oder deren Symbole gelöscht wurden.
+
+*Eigenschaften* zeigt diese Werte als Felder, wenn etwas von einem platzierten Makro ausgewählt
+ist oder auf einer Seite aus einem Makro nichts. Angeboten werden nur Werte, für die es eine
+Kombination gibt. Ein früher angegebener Wert, der nicht zum neuen passt, weicht: Drei
+Steckdosen bringen USB mit, auch wenn USB ausgeschaltet war. Der Pfeil neben einem Feld nimmt
+den angegebenen Wert zurück. Das *Einfügezentrum* listet die Voreinstellungen eines Makros
+darunter auf und fügt das Makro mit ihren Werten ein.
+
+**Komponenten**: Ein Makro kann andere Makros enthalten. Eine Pumpstation hat eine
+Einspeisung, eine Seite je Pumpe und vielleicht eine Heizung:
+
+```json
+{
+  "parameters": [
+    {"name": "pumps", "kind": "number", "default": "2", "values": ["1", "2", "3", "4"]},
+    {"name": "power", "kind": "number", "default": "4"},
+    {"name": "heater", "kind": "bool", "default": "false"}
+  ],
+  "components": [
+    {"key": "supply", "macro": "Supply"},
+    {"key": "pump", "macro": "Pump feeder", "count": "pumps",
+     "values": {"number": "index", "variant": "if(power > 5.5, \"SD\", \"DOL\")"},
+     "structure": {"location": "join(\"\", \"P\", index)"}},
+    {"key": "heater", "macro": "Heater", "enable": "heater"}
+  ]
+}
+```
+
+`count`, `enable`, `values` und `structure` (die Strukturkennzeichen `assignment`,
+`function`, `installation`, `location`, `other` und `product`) sind Ausdrücke über die
+Parameter des Makros; `index` ist die Nummer der Komponente, ab 1. Eine Komponente kennt nur
+die Werte, die sie bekommt, und übernimmt Strukturkennzeichen, die sie nicht setzt, vom
+Makro um sie herum. `macro` kann auch `{name}` sein, die Wahl eines Parameters der Art `macro`,
+der die möglichen Makros auflistet. Eine Komponente ist ein Makro einer ganzen Seite oder ein Makro ohne
+Zeichnung, das nur andere enthält.
+
+`define_macro` nimmt auch die `components` an. Geben Sie ihm die Bibliothek mit deren Makros;
+es lehnt unbekannte Makros und Parameter ab und ein Makro, das sich selbst enthält, auch über
+andere. `show_component_tree` (`macro`, `name`, `values`) listet auf, was das Makro mit
+diesen Werten enthält: jede Komponente mit Pfad (`pump[2]`), Makro, Werten,
+Strukturkennzeichen und Zustand. Eine, deren Regel fehlschlägt, ist ein `error` mit dem
+Grund, und die anderen werden trotzdem aufgelöst; ein Makro mit mehr als 1.000 Komponenten
+wird abgelehnt. Einfügen fügt die eigene Zeichnung des Makros ohne die Komponenten ein.
+
+Eine **Konfiguration** ist ein solches Makro mit seinen Werten, im Projekt gespeichert.
+`create_config_instance` (`name`, `macro`, `library`, `values`, `structure`, `section`) legt
+eine an und speichert jedes Makro, das sie enthalten kann, im Projekt, auch die, die ein
+anderer Wert wählen würde; so wird sie auch auf einem Rechner ohne die Makrobibliothek
+aufgelöst. `structure` gibt die Strukturkennzeichen um alle Komponenten an.
+`set_config_values` ändert Werte, Strukturkennzeichen und den Abschnitt; Werte werden wie
+beim Einfügen eines Makros geprüft. `pin_component` legt eine Komponente unabhängig von
+ihrer Regel fest: `on`, `off` (mit allem darunter) oder `detached` (die Seite gehört Ihnen).
+`list_config_instances` listet die Konfigurationen mit ihren Fehlern auf,
+`show_component_tree` mit `instance` zeigt eine vollständig, und `delete_config_instance`
+löscht sie. `update_macro` übernimmt eine neuere Fassung eines ihrer Makros in das Projekt.
+Die Prüfung der Projektdaten nennt ein fehlendes Makro, eine festgelegte Komponente, die es
+nicht mehr gibt, und eine Seite, deren Konfiguration nicht mehr existiert. Seiten werden aus
+einer Konfiguration noch nicht erzeugt.
 
 **EPLAN-Makros**: Eine Fenstermakrodatei (`.ema`, `.ems`), in der Symbolbibliothek geöffnet
 oder mit `import_ema` gelesen, ergibt ein Makro je Darstellungsart. Seine Varianten A, B, …
@@ -166,13 +232,21 @@ Kanäle einer SPS-Karte bleiben Symbole, die beim Platzieren ihre Karte finden.
 ## Konfigurator
 
 **Konfigurator** (*Projektdaten › Konfigurator…*): Optionen mit ihren Auswahlwerten (z. B.
-`STARTER` = DOL / SD) und Regeln, die ein Seitenmakro in einer Variante mit
+`STARTER` = DOL / SD) und Regeln, die ein Makro einer ganzen Seite in einer Variante mit
 Platzhalterwerten (`NAME=Pump; POWER={POWER}`) einfügen, wenn ihre Bedingung zutrifft
-(`STARTER=DOL & LINE!=2`, `LINE=1|2`). *Seiten erzeugen* ersetzt die zuvor erzeugten
-Seiten (in den Seiteneigenschaften markiert, abschalten, um eine zu behalten);
-Optionswerte füllen
+(`STARTER=DOL & LINE!=2`, `LINE=1|2`). *Seiten erzeugen* behält eine erzeugte
+Seite mit dem, was darauf geändert wurde, solange ihre Regel dasselbe Makro, dieselbe
+Variante und dieselben Werte ergibt und das Makro in der Bibliothek dasselbe ist; die
+anderen werden ersetzt, und Seiten, die keine Regel mehr verlangt, entfernt (erzeugte Seiten
+sind in den Seiteneigenschaften markiert, abschalten, um eine zu behalten); Optionswerte füllen
 `{OPTION}`-Platzhalter; Probleme (unbekanntes Makro, unbekannte Variante oder Option)
 halten es an.
+
+Jede Regel hat einen Schlüssel (`get_configuration`), der bleibt, wenn andere Regeln
+hinzukommen oder entfernt werden. Eine erzeugte Seite und ihre Elemente nennen ihre Regel:
+Der Befehl `made_by` gibt die Regel einer Seite (`page`), eines Elements (`id`) oder eines
+Betriebsmittels (`device`) an oder alles, was eine Regel erzeugt hat (`rule`). Eine Kopie
+einer solchen Seite ist eine eigene Seite.
 
 ## Bearbeiten in Tabellen
 

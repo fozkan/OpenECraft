@@ -103,6 +103,7 @@ A new release is shown in the status bar; Install update downloads and installs 
 A numbered section that holds pages like a directory; the page names start with its number (2.3.1)	O secțiune numerotată care conține pagini ca un director; numele paginilor încep cu numărul ei (2.3.1)
 A page for every level that has none yet	O pagină pentru fiecare nivel care nu are încă una
 A page without rows while no group has any	O pagină fără rânduri cât timp nicio grupă nu are
+A part of the history is damaged or cannot be read, so who deleted an object is uncertain	O parte a istoricului este deteriorată sau nu poate fi citită, deci nu este sigur cine a șters un obiect
 A picture kept in the form, e.g. the company logo	O imagine păstrată în formular, de ex. sigla firmei
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	Un profil mapează câmpurile neutre la numele de coloane ale unui anumit sistem (de ex. MATNR pentru numărul ERP în SAP). Fără mapare, sunt recunoscute numele uzuale în engleză și germană.
 A profile needs a name that no other profile has	Un profil are nevoie de un nume pe care nu îl are niciun alt profil
@@ -116,7 +117,7 @@ A row for	Un rând pentru
 A row per element of	Un rând pentru fiecare element al
 A scenario operates devices, lets time pass and says what is expected; the project check plays every scenario.	Un scenariu acționează dispozitive, lasă timpul să treacă și spune ce se așteaptă; verificarea proiectului redă fiecare scenariu.
 A schematic page 3.1, 3.2, … after the current page, kept as sub-page when renumbering	O pagină de schemă 3.1, 3.2, … după pagina curentă, păstrată ca subpagină la renumerotare
-A schematic page per planned device with a page macro that is not in the schematic yet (selected segment, otherwise all)	O pagină de schemă pentru fiecare dispozitiv planificat cu macro de pagină care nu este încă în schemă (segmentul selectat, altfel toate)
+A schematic page per planned device with a macro that is not in the schematic yet (selected segment, otherwise all)	O pagină de schemă pentru fiecare dispozitiv planificat cu macro care nu este încă în schemă (segmentul selectat, altfel toate)
 A set of each object, such as connection_points or device_parts; empty: a row per object	Un set al fiecărui obiect, de exemplu connection_points sau device_parts; gol: un rând pe obiect
 A sheet that divides the cabinet: click a wall, the roof or the bottom in the 3D view (or the face shown) to put it parallel to it, then drag its grips to move it	Tablă care împarte dulapul: faceți clic în vederea 3D pe un perete, pe plafon sau pe bază (sau pe fața afișată) pentru a o așeza paralel cu aceasta, apoi glisați mânerele pentru a o muta
 A split project (.oecp) is a folder with one small file per page, device, part and embedded file, for version control such as git: File › Save as split project.	Un proiect divizat (.oecp) este un dosar cu câte un fișier mic pentru fiecare pagină, dispozitiv, articol și fișier încorporat, pentru controlul versiunilor precum git: Fișier › Salvare ca proiect divizat.
@@ -274,7 +275,6 @@ Approving needs an approver; you are \"{}\".	Doar un avizator poate aviza; sunte
 Arc	Arc
 Archive and version	Arhivă și versiune
 Archive project…	Arhivare proiect…
-Arms	Brațe
 Arrange	Aranjare
 Array	Câmp
 Arrow at the end	Săgeată la sfârșit
@@ -443,6 +443,7 @@ Changes	Modificări
 Changes not saved on the project server yet: finished changes are saved automatically within {} s	Modificările nu sunt încă salvate pe serverul de proiecte: modificările încheiate sunt salvate automat în cel mult {} s
 Changes not saved on the project server: save them when the server answers again.	Modificările nu sunt salvate pe serverul de proiecte: salvați-le când serverul răspunde din nou.
 Changes not saved on the project server: they are saved as soon as the server answers again.	Modificările nu sunt salvate pe serverul de proiecte: vor fi salvate de îndată ce serverul răspunde din nou.
+Changes not written	Modificări nescrise
 Changes of agents run without asking	Execută modificările agenților fără a întreba
 Changes since revision {}	Modificări de la revizia {}
 Changes the page order; the name stays	Schimbă ordinea paginilor; numele rămâne
@@ -453,6 +454,8 @@ Check ({} errors)	Verificare ({} erori)
 Check again	Verifică din nou
 Check all	Bifare totală
 Check cancelled: the results shown are those of an earlier state	Verificare anulată: rezultatele afișate sunt ale unei stări anterioare
+Check findings that this project does not have: {}	Mesaje de verificare pe care acest proiect nu le are: {}
+Check findings: {}	Mesaje de verificare: {}
 Check for updates	Caută actualizări
 Check in project as new version of {}	Check-in proiect ca versiune nouă a {}
 Check in to Vault	Depunere în Vault
@@ -466,6 +469,7 @@ Check settings: checks, message levels, accepted messages	Setări de verificare:
 Check settings…	Setări de verificare…
 Check the entire project	Verificare a întregului proiect
 Check the project as it is now	Verifică proiectul în starea actuală
+Check the project of the file	Verifică proiectul din fișier
 Check the selection	Verificare a selecției
 Check this page	Verificare a acestei pagini
 Checked in {} as version {}	{} a fost înregistrat (check-in) ca versiunea {}
@@ -474,6 +478,7 @@ Checklist	Listă de verificare
 Checklist with the mounting state	Listă de verificare cu stadiul montajului
 Checklist with the wiring state	Listă de verificare cu starea cablării
 Checks switched off and message levels as a file for other projects	Verificările dezactivate și nivelurile de mesaj ca fișier pentru alte proiecte
+Checks the data of the project in the file and lists its check findings that this project does not have and the planning rules it violates. Neither project is changed.	Verifică datele proiectului din fișier și afișează mesajele de verificare pe care acest proiect nu le are și regulile de proiectare încălcate. Niciunul dintre proiecte nu este modificat.
 Checks the project data (ids, references, device data, options, subprojects) together with the engineering checks.	Verifică datele proiectului (ID-uri, referințe, date de dispozitiv, opțiuni, subproiecte) împreună cu verificările de inginerie.
 Choices	Opțiuni de alegere
 Choices (separated by commas)	Opțiuni de alegere (separate prin virgule)
@@ -745,6 +750,7 @@ DXF imported as page {}: {} drawing elements, {} texts	DXF importat ca pagina {}
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF importat ca pagina {}: {} elemente de desen, {} texte (neimportate: {})
 Dash-dot	Linie-punct
 Dashed	Întrerupt
+Data of the project: {}	Datele proiectului: {}
 Day	Zi
 Daylight	Lumină naturală
 Daylight at the moment	Lumina naturală la momentul ales
@@ -797,8 +803,10 @@ Delete this workspace	Ștergerea acestui spațiu de lucru
 Delete variant	Ștergere variantă
 Delete zone	Ștergeți zona
 Deleted	Șters
+Deleted by {} on {}	Șters de {} la {}
 Deleted completely: {} items of the layout, {} functions on the pages	Șters complet: {} elemente ale dispunerii, {} funcții pe pagini
 Deleted completely: {} items of the layout, {} functions on the pages; {} functions stay on pages that cannot be edited	Șters complet: {} elemente ale dispunerii, {} funcții pe pagini; {} funcții rămân pe pagini care nu pot fi editate
+Deleted on {}	Șters la {}
 Deletes the report blocks at and below this level with the pages they generated	Șterge blocurile de raport de pe acest nivel și de sub el, împreună cu paginile generate de ele
 Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone	Șterge dispozitivele selectate din întregul proiect: funcțiile lor de pe toate paginile, locurile lor în dispunerea dulapului și în vederea 3D, datele lor de dispozitiv; o clemă selectată este ștearsă singură
 Deletes this copy of your changes for good	Șterge definitiv această copie a modificărilor dvs.
@@ -1213,7 +1221,7 @@ Gap between devices	Distanță între dispozitive
 Gather windows	Adună ferestrele
 Generate all	Generare toate
 Generate pages	Generare pagini
-Generate pages from page macros by options and rules	Generare pagini din macro-uri de pagină după opțiuni și reguli
+Generate pages from macros by options and rules	Generare pagini din macro-uri după opțiuni și reguli
 Generate report pages per strip, plug, cable or device	Generare pagini de raport pe șir, conector, cablu sau dispozitiv
 Generate schematic from this page	Generare schemă din această pagină
 Generate single-line diagram	Generare schemă monofilară
@@ -1273,7 +1281,6 @@ Header row	Rând de antet
 Heat map	Hartă termică
 Heated to {} % of what trips it	Încălzit la {} % din pragul de declanșare
 Heating elements, heating circuit manifolds and control boxes	Elemente de încălzire, distribuitoare de încălzire și cutii de reglare
-Height (mm)	Înălțime (mm)
 Height above sea level	Altitudine
 Height above the floor	Înălțime deasupra podelei
 Height above the plate	Înălțime deasupra plăcii
@@ -1614,8 +1621,11 @@ Luminous flux this luminaire gives in emergency operation with an emergency unit
 Macro boxes	Casete macro
 Macro boxes ({})	Casete macro ({})
 Macro saved to the library	Macro salvat în bibliotecă
+Macro {} inserted as page {}	Macro-ul {} a fost inserat ca pagina {}
 Macro {} saved	Macro-ul {} a fost salvat
 Macros ({})	Macro-uri ({})
+Macros inserted from now on are recorded as macro boxes.	Macro-urile inserate de acum înainte sunt înregistrate ca casete macro.
+Macros placed on the pages (not printed)	Macro-uri plasate pe pagini (netipărite)
 Macro…	Macro…
 Main earthing busbar	Bara principală de împământare
 Main part of the device	Articolul principal al echipamentului
@@ -1936,6 +1946,7 @@ Not taken: the left button alone selects, draws and moves; hold a modifier or us
 Not the shared project: changes are saved locally until it is opened on the project server again	Nu este proiectul partajat: modificările sunt salvate local până când este redeschis pe serverul de proiecte
 Not this time	Nu de data aceasta
 Not working	Nu funcționează
+Nothing can be written to the project folder: the changes are only in the memory of this program. Keep it open and free space on the drive, allow writing to the folder or restore the connection to it: the program tries again by itself. Or save the project in another place with Save as; if a drawing cannot be read for that, keep the program open until the folder is back.	Nu se poate scrie nimic în dosarul proiectului: modificările sunt doar în memoria acestui program. Lăsați-l deschis și eliberați spațiu pe unitate, permiteți scrierea în dosar sau restabiliți conexiunea cu el: programul încearcă din nou singur. Sau salvați proiectul în alt loc cu Salvare ca; dacă un desen nu poate fi citit pentru aceasta, lăsați programul deschis până când dosarul este din nou disponibil.
 Nothing exchanged yet.	Încă nu s-a schimbat nimic.
 Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on the page to follow its voltage or current.	Încă nu s-a schimbat nimic. Acționați un dispozitiv sau faceți Alt+clic pe un conductor sau pe un simbol din pagină pentru a-i urmări tensiunea sau curentul.
 Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	Nimic din proiect nu face referire la aceste elemente, dar sunt folosite manual sau înlocuiesc un element încorporat.
@@ -2117,9 +2128,6 @@ Page graphics	Grafica paginii
 Page heading	Titlul paginii
 Page in new window	Pagină în fereastră nouă
 Page list, devices, parts, panel layout and settings	Lista de pagini, dispozitive, articole, amplasare în tablou și setări
-Page macro	Macro de pagină
-Page macro {} inserted as page {}	Macro-ul de pagină {} a fost inserat ca pagina {}
-Page macro: {}	Macro de pagină: {}
 Page name / number	Nume / număr pagină
 Page numbers count	Numerotarea paginilor
 Page of the target	Pagina țintei
@@ -2221,7 +2229,6 @@ Place in the site plan	Plasați în planul de situație
 Place text	Plasare text
 Place the georeferenced point everything is measured from	Plasați punctul georeferențiat de la care se măsoară totul
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	Plasați punctul georeferențiat al instalației în planul de situație; coordonatele lui se introduc în panoul Clădiri, fiecare punct se măsoară de la el
-Placed	Plasat
 Placed by hand	Plasat manual
 Placed by hand; choosing a side places them anew.	Plasate manual; alegerea unei laturi le plasează din nou.
 Placed here: {}	Plasat aici: {}
@@ -2484,7 +2491,7 @@ Replace with	Înlocuire cu
 Replace {}	Înlocuire {}
 Replace {} symbols	Înlocuiește {} simboluri
 Replaced by the version on the project server: {}. Your version is kept in the Project server pane.	Înlocuit cu versiunea de pe serverul de proiecte: {}. Versiunea dvs. este păstrată în panoul Server de proiecte.
-Replaced when the configurator generates again; switch off to keep the page	Se înlocuiește când configuratorul generează din nou; dezactivați pentru a păstra pagina
+Replaced when the configurator generates again and its rule gives something else; switch off to keep the page	Se înlocuiește când configuratorul generează din nou și regula ei dă altceva; dezactivați pentru a păstra pagina
 Replaced while you held no lock	Înlocuit în timp ce nu dețineați nicio blocare
 Replaces in free texts, function texts, page, device and cable descriptions; released pages stay	Înlocuiește în textele libere, textele de funcție, descrierile paginilor, dispozitivelor și cablurilor; paginile aprobate rămân neschimbate
 Replaces the GEN.* parts in the database with the current example catalog (including models)	Înlocuiește articolele GEN.* din baza de date cu catalogul exemplu actual (inclusiv modelele)
@@ -2519,6 +2526,7 @@ Reset	Resetare
 Reset all to the defaults	Resetare totală la valorile implicite
 Reset base point	Resetați punctul de bază
 Reset pane layout	Resetare aranjare panouri
+Reset text position	Resetați poziția textului
 Reset the ribbon	Resetarea panglicii
 Reset to automatic placement	Revenire la plasarea automată
 Reset to level above	Resetează la nivelul de deasupra
@@ -2604,7 +2612,7 @@ Rule libraries	Biblioteci de reguli
 Rule set {}	Setul de reguli {}
 Rule sets and verification	Seturi de reguli și verificare
 Rules	Reguli
-Rules insert page macros when their condition holds. Generating replaces the pages generated before; option values fill {OPTION} placeholders.	Regulile inserează macro-uri de pagină când condiția lor este îndeplinită. Generarea înlocuiește paginile generate anterior; valorile opțiunilor completează substituenții {OPTION}.
+Rules insert macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	Regulile inserează macro-uri când condiția lor este îndeplinită. Generarea înlocuiește paginile generate a căror regulă dă acum altceva; valorile opțiunilor completează substituenții {OPTION}.
 Run	Executare
 Run every change of the assistant without asking	Execută fiecare modificare a asistentului fără a întreba
 Run the simulation first	Porniți mai întâi simularea
@@ -2738,6 +2746,7 @@ Select on this page	Selectare pe această pagină
 Select wire	Selectează firul
 Select wires on this page	Selectare conductoare pe această pagină
 Selection ({})	Selecție ({})
+Selection: {}	Selecție: {}
 Selective up to (kA)	Selectiv până la (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	Selectivitatea și protecția de rezervă a perechilor de dispozitive, așa cum au fost testate de producător, după numărul de articol. Acestea înlocuiesc estimarea din caracteristicile timp-curent.
 Semicircle	Semicerc
@@ -3063,6 +3072,7 @@ Text contrast	Contrastul textului
 Text offset	Decalaj text
 Text size	Dimensiune text
 Texts in the page scale	Texte la scara paginii
+That project was changed while this question was open.	Acel proiect a fost modificat în timp ce această întrebare era deschisă.
 The EPLAN Data Portal only offers searching and reading parts: open the data portal window to add its parts.	EPLAN Data Portal oferă numai căutarea și citirea articolelor: deschideți fereastra portalului de date pentru a adăuga articolele sale.
 The Insert center finds symbols, macros, devices and unplaced functions; favorites and recently used ones come first.	Centrul de inserare găsește simboluri, macro-uri, dispozitive și funcții neplasate; favoritele și cele folosite recent apar primele.
 The PLC runs: {} cycles of {} ms	PLC-ul rulează: {} cicluri de {} ms
@@ -3077,11 +3087,16 @@ The assistant sends your requests, what goes along with them (page, selection, m
 The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project.	Asistentul folosește serviciul IA pe care îl conectați, cu propria dvs. cheie. Cheile sunt păstrate în depozitul de acreditări al sistemului (Windows) sau doar pentru această sesiune; niciodată în setări sau în proiect.
 The assistant wants to change the project: {}	Asistentul vrea să modifice proiectul: {}
 The band of 500 mm around the task area, as far as it lies in the room	Banda de 500 mm din jurul zonei de lucru, în măsura în care se află în încăpere
+The browser cannot store the project any more, and it is not tried again: the changes are only in the memory of this page. Keep it open and use Save, which downloads the project as a file.	Browserul nu mai poate salva proiectul și nu se încearcă din nou: modificările sunt doar în memoria acestei pagini. Lăsați-o deschisă și folosiți Salvează, care descarcă proiectul ca fișier.
 The browser keeps no settings file: the environment keeps the program default.	Browserul nu păstrează un fișier de setări: mediul păstrează valoarea implicită a programului.
 The browser keeps no settings file: the name and the recent projects keep the program default; the number of undo steps comes from the project or the program default.	Browserul nu păstrează un fișier de setări: numele și proiectele recente păstrează valoarea implicită a programului; numărul de pași de anulare vine din proiect sau din valoarea implicită a programului.
 The browser's file system cannot be used	Sistemul de fișiere al browserului nu poate fi folosit
 The change request is gone	Cererea de modificare nu mai există
 The changes are written in English.	Modificările sunt scrise în engleză.
+The check failed: {}	Verificarea a eșuat: {}
+The check found errors in the project of the file	Verificarea a găsit erori în proiectul din fișier
+The check found no errors in the project of the file	Verificarea nu a găsit erori în proiectul din fișier
+The check found no new errors in the project of the file	Verificarea nu a găsit erori noi în proiectul din fișier
 The check warns about cable ducts filled above this level	Verificarea avertizează despre canalele de cablu umplute peste acest nivel
 The checkpoints changed meanwhile	Punctele de control s-au schimbat între timp
 The checks keep the distances between classes and let classes overlap as set in Layout checks	Verificările respectă distanțele dintre clase și permit suprapunerea claselor conform setărilor din Verificări de amplasare
@@ -3130,6 +3145,7 @@ The form comes from the standard {}: make a new scheme of it to change it	Formul
 The format changed while this dialog was open. Reopen it to edit the format.	Formatul s-a schimbat cât timp această fereastră era deschisă. Redeschideți-o pentru a edita formatul.
 The format is empty: add its first part.	Formatul este gol: adăugați prima lui parte.
 The glare rating of the luminaires at the seat where they glare most	Indicele de orbire al corpurilor de iluminat la locul unde orbesc cel mai tare
+The history could not be read: {}	Istoricul nu a putut fi citit: {}
 The horizontal wire	Firul orizontal
 The hours of a year the room is in use, by its use	Orele dintr-un an în care încăperea este utilizată, după utilizarea ei
 The hours of a year the sun shines on the working plane through the bare windows: on average over its points, and at the point with the most	Orele dintr-un an în care soarele luminează planul util prin ferestrele libere: în medie pe punctele sale și în punctul cu cele mai multe
@@ -3164,8 +3180,9 @@ The lock was refused	Blocarea a fost refuzată
 The logo is fitted into this area keeping its aspect ratio	Sigla este încadrată în această zonă păstrând proporțiile
 The logo of the project properties, e.g. the customer's	Sigla din proprietățile proiectului, de ex. cea a clientului
 The logos of the manufacturers' catalogs on the parts server, beside the details of a part	Logourile cataloagelor producătorilor de pe serverul de articole, lângă detaliile unui articol
-The macro library has no page macros (Macros › Save page as macro…).	Biblioteca de macro-uri nu are macro-uri de pagină (Macro-uri › Salvare pagină ca macro…).
-The macro {} is not a page macro	Macro-ul {} nu este un macro de pagină
+The macro library has no macro of a whole page (Macros › Save page as macro…).	Biblioteca de macro-uri nu are niciun macro al unei pagini întregi (Macro-uri › Salvare pagină ca macro…).
+The macro wrote over values changed by hand: {}	Macro-ul a suprascris valori modificate manual: {}
+The macro {} does not hold a whole page	Macro-ul {} nu conține o pagină întreagă
 The main project is closed: nothing can be copied into it.	Proiectul principal este închis: nu se poate copia nimic în el.
 The messages are those of an earlier state: check the project again before exporting them	Mesajele sunt ale unei stări anterioare: verificați din nou proiectul înainte de a le exporta
 The messages of the project check go along with the request	Mesajele verificării proiectului însoțesc cererea
@@ -3190,6 +3207,7 @@ The open project is a local recovery copy of this project. Its changes are not o
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	Proiectul deschis este o copie locală de recuperare. Modificările sale nu sunt salvate pe serverul de proiecte; înainte ca proiectul partajat să se deschidă, decideți dacă le salvați local sau le renunțați.
 The open project keeps its own number of undo steps: {}	Proiectul deschis are propriul număr de pași de anulare: {}
 The open symbol has objects: import the drawing as a new symbol or append it to the open symbol?	Simbolul deschis conține obiecte: importați desenul ca simbol nou sau îl adăugați la simbolul deschis?
+The operation journal of the project cannot be written, and the files of the project wait: for your answer about the newest file format, or for the end of a job or a merge in the folder. The changes are only in the memory of this program until then. Keep it open; Save says what the files wait for.	Jurnalul operațiilor proiectului nu poate fi scris, iar fișierele proiectului așteaptă: răspunsul dvs. despre cel mai nou format de fișier sau sfârșitul unei sarcini ori al unei îmbinări în dosar. Până atunci modificările sunt doar în memoria acestui program. Lăsați-l deschis; Salvează spune ce așteaptă fișierele.
 The ordered standards the library items of the project are looked up in, the lists of single kinds, and every item with its standard and pin	Standardele ordonate în care sunt căutate elementele de bibliotecă ale proiectului, listele tipurilor individuale și fiecare element cu standardul și fixarea lui
 The page belongs to a switched-off option – read only	Pagina aparține unei opțiuni dezactivate – doar citire
 The page has changed	Pagina s-a schimbat
@@ -3250,6 +3268,7 @@ The project of the last session is now kept in the browser's file system.	Proiec
 The project server does not answer: changes are not saved on it until the connection is back	Serverul de proiecte nu răspunde: modificările nu sunt salvate pe el până nu revine conexiunea
 The project server has confirmed no save of this session yet	Serverul de proiecte nu a confirmat încă nicio salvare a acestei sesiuni
 The project server {} could not open {}.	Serverul de proiecte {} nu a putut deschide {}.
+The project would be saved as {}. There is a project already, which would be replaced.	Proiectul ar fi salvat ca {}. Acolo există deja un proiect, care ar fi înlocuit.
 The project's list; a change here gives the kind a list of its own.	Lista proiectului; o modificare aici dă tipului o listă proprie.
 The project's own page templates as a file	Șabloanele de pagină proprii ale proiectului ca fișier
 The project's own title blocks	Cartușele proprii ale proiectului
@@ -3314,6 +3333,7 @@ The text has an error: correct it on the Text tab to edit its elements.	Textul a
 The time on the clocks of the place: drag it through the day	Ora de pe ceasurile locului: trageți-o de-a lungul zilei
 The timing diagram follows this value now	Diagrama de timp urmărește acum această valoare
 The title block comes from the standard {}: copy it to change it	Cartușul provine din standardul {}: copiați-l pentru a-l modifica
+The two projects have no IDs in common, so the check findings are not compared: all of the project of the file are listed	Cele două proiecte nu au ID-uri comune, deci mesajele de verificare nu sunt comparate: sunt afișate toate cele ale proiectului din fișier
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	Indicele unificat de orbire (UGR) al corpurilor de iluminat la locul unde orbesc cel mai tare
 The unified glare rating (UGR) of the luminaires the observer sees, as new	Indicele unificat de orbire (UGR) al corpurilor de iluminat pe care le vede observatorul, în stare nouă
 The update failed	Actualizarea a eșuat
@@ -3348,6 +3368,7 @@ This page contains schematic content which is not evaluated on non-schematic pag
 This page in the simulated state (SVG)	Această pagină în starea simulată (SVG)
 This plugin is not started before you allow it. What it says about itself is not proven.	Acest plugin nu este pornit înainte să permiteți. Ceea ce spune despre sine nu este dovedit.
 This project folder looks like a copy of {}. Give it a new project ID?	Acest dosar de proiect pare o copie a {}. Îi dați un ID de proiect nou?
+This project has changed since the check	Acest proiect s-a schimbat de la verificare
 This project is subproject {} of {} (taken out {}). Save it and insert it into the main project when the work is done.	Acest proiect este subproiectul {} al {} (extras la {}). Salvați-l și inserați-l în proiectul principal când lucrul este terminat.
 This project was made before text sizes were heights of the capitals (ISO 3098): its texts now print about 11 % larger. What becomes of its text sizes?	Acest proiect a fost creat înainte ca dimensiunile textelor să fie înălțimi ale majusculelor (ISO 3098): textele sale se tipăresc acum cu aproximativ 11 % mai mari. Ce se întâmplă cu dimensiunile textelor sale?
 This value is no longer followed	Această valoare nu mai este urmărită
@@ -3487,6 +3508,7 @@ View back	Vizualizarea anterioară
 View buttons	Butoane de vizualizare
 View forward	Vizualizarea următoare
 View {}	Vedere {}
+Violated planning rules: {}	Reguli de proiectare încălcate: {}
 Visible	Vizibil
 Voltage (line to line)	Tensiune (între faze)
 Voltage at maximum power	Tensiune la putere maximă
@@ -3536,9 +3558,12 @@ Where the wire starts and ends: a connection point from the part data, one gener
 Whether the columns start again on every page or continue over the pages of the project or of the same structure	Dacă coloanele reîncep pe fiecare pagină sau continuă pe paginile proiectului sau ale aceleiași structuri
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	Cât timp un instrument așteaptă un punct: tastați-l în mm ca x y de la punctul de bază, @dx dy sau @lungime<unghi de la ultimul punct, ori !x y pe pagină; acționează ca un clic
 Who created the project on the project server and when; not the drawing author below	Cine a creat proiectul pe serverul de proiecte și când; nu autorul desenului de mai jos
+Who deleted an object is shown once the changes are saved	Cine a șters un obiect se afișează după salvarea modificărilor
 Whole accessory list: {}	Întreaga listă de accesorii: {}
 Whole building	Întreaga clădire
 Whole line-up	Tot rândul
+Whole page	Pagină întreagă
+Whole page: {}	Pagină întreagă: {}
 Whole words	Cuvinte întregi
 Width / going	Lățime / treaptă
 Width / height (mm)	Lățime / înălțime (mm)
@@ -3549,9 +3574,6 @@ Width × depth	Lățime × adâncime
 Width × height	Lățime × înălțime
 Width × height (mm)	Lățime × înălțime (mm)
 Width × height × depth	Lățime × înălțime × adâncime
-Window macro: {}	Macro de fereastră: {}
-Window macros inserted from now on are recorded as macro boxes.	Macro-urile de fereastră inserate de acum înainte sunt înregistrate ca casete macro.
-Window macros placed on the pages (not printed)	Macro-uri de fereastră plasate pe pagini (netipărite)
 Window {}	Fereastra {}
 Windows	Ferestre
 Windows of the room	Ferestrele încăperii
@@ -3673,7 +3695,6 @@ e.g. light blue	de ex. albastru deschis
 e.g. round(POWER_KW * 2, 1)	de ex. round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	de ex. conductor prea scurt, bornă lipsă
 empty	goală
-female	mamă
 from the definition point on page {}	de la punctul de definire de pe pagina {}
 from the parts	din articole
 from the wire	de la conductor
@@ -3690,7 +3711,6 @@ kW	kW
 known	cunoscută
 low side at the rear	latura joasă în spate
 macOS does not let OpenECraft replace {}: allow OpenECraft in System Settings › Privacy & Security › App Management, or install the downloaded version by hand	macOS nu permite OpenECraft să înlocuiască {}: permiteți OpenECraft în Configurări sistem › Confidențialitate și securitate › Gestionare aplicații sau instalați manual versiunea descărcată
-male	tată
 manual	manual
 max. {} °C	max. {} °C
 may overlap	se pot suprapune
@@ -3774,6 +3794,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (standard {})	{} (standard {})
 {} (subproject of {})	{} (subproiect al {})
 {} (template of the user)	{} (șablon al utilizatorului)
+{} (uncertain)	{} (nesigur)
 {} ({} open)	{} ({} deschise)
 {} / {} mm  (column {})	{} / {} mm  (coloana {})
 {} PLC function texts updated	S-au actualizat {} texte de funcție PLC
@@ -3855,7 +3876,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} found	{} găsite
 {} from {} to {} o'clock: {} lx	{} de la {} la {}: {} lx
 {} function texts copied	{} texte de funcție copiate
-{} generated pages in the project (changes on them are replaced)	{} pagini generate în proiect (modificările de pe ele se înlocuiesc)
+{} generated pages in the project (one whose rule gives something else now is replaced, with the changes on it)	{} pagini generate în proiect (o pagină a cărei regulă dă acum altceva se înlocuiește, cu modificările de pe ea)
 {} grants on the project	{} atribuiri pentru proiect
 {} h	{} h
 {} h of sunshine, {} kWh/m² a year on the ground	{} h de strălucire a soarelui, {} kWh/m² pe an la sol
@@ -3940,7 +3961,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} pages copied to {}, with 1 definition it lacked	{} pagini copiate în {}, cu 1 definiție care lipsea
 {} pages copied to {}, with {} definitions it lacked	{} pagini copiate în {}, cu {} definiții care lipseau
 {} pages generated	{} pagini generate
-{} pages generated; page macros not found: {}	{} pagini generate; macro-uri de pagină negăsite: {}
+{} pages generated; macros not found: {}	{} pagini generate; macro-uri negăsite: {}
 {} pages get a new name	{} pagini primesc un nume nou
 {} pages removed, {} pages generated	{} pagini eliminate, {} pagini generate
 {} pages renamed	{} pagini redenumite

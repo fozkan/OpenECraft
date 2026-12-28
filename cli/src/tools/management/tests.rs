@@ -85,6 +85,30 @@ fn projects_are_archived_converted_and_verified() {
 }
 
 #[test]
+fn a_conversion_replaces_no_project_nobody_named() {
+    let dir = temp_dir("mgmt-convert-taken");
+    let mut s = session();
+    let file = dir.join("plant.oec");
+    std::fs::write(&file, openecraft_core::sample::demo_project().to_json()).unwrap();
+    let mut old = openecraft_core::sample::demo_project();
+    old.info.name = "Old".into();
+    let index = dir.join("plant").join("plant.oecp");
+    openecraft_core::store::FolderStore::create(&index, &old).unwrap();
+    let archive = dir.join("plant.oecz");
+    std::fs::write(&archive, "theirs").unwrap();
+    let path = file.display().to_string();
+    for (format, there) in [("oecp", &index), ("oecz", &archive)] {
+        let before = std::fs::read(there).unwrap();
+        let refused = run(&mut s, "convert_project", json!({ "path": path, "format": format })).unwrap_err();
+        assert!(refused.contains(&there.display().to_string()), "{refused}");
+        assert_eq!(std::fs::read(there).unwrap(), before);
+    }
+    // One the user names is written over as before.
+    run(&mut s, "convert_project", json!({ "path": path, "output": index.display().to_string() })).unwrap();
+    assert_eq!(openecraft_core::store::FolderStore::open(&index).unwrap().load().unwrap().project.info.name, "Demo conveyor");
+}
+
+#[test]
 fn projects_are_converted_between_file_folder_split_and_archive() {
     let dir = temp_dir("mgmt-split");
     let mut s = session();

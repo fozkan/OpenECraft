@@ -275,6 +275,9 @@ pub struct RouteControl {
     /// The stretch from the last control point to the end runs straight, at any angle.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub slant_end: bool,
+    /// The automatic routing lays that stretch ([`ControlPoint::auto`]).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub auto_end: bool,
     /// Key of the route this one runs beside: all its way, or from and to where its own
     /// `points` say ([`ControlPoint::joint`]); those before and after lead it there. Without
     /// such a point its own ones lead it only where that route is gone and had no control
@@ -293,6 +296,10 @@ pub struct RouteControl {
     /// cores run one by one, each a route of its own; without it they part at the device.
     #[serde(skip_serializing_if = "unstripped")]
     pub strip: [Option<ControlPoint>; 2],
+    /// How far (mm) it runs over the middle of the cable ducts on the door, away from that: worked out
+    /// for one that runs beside another route there, not kept in the project.
+    #[serde(skip)]
+    pub lift: f32,
 }
 
 fn unstripped(strip: &[Option<ControlPoint>; 2]) -> bool {
@@ -386,9 +393,10 @@ impl super::panel::Layout {
     fn put_together(&self, rule: Option<&RouteRule>, setting: Option<&RouteSetting>) -> Option<RouteControl> {
         let key = rule.and_then(|r| r.route()).or(setting.map(|s| &s.key))?.clone();
         let (points, slant_end, follow) = rule.map(RouteRule::laid).unwrap_or_default();
+        let auto_end = rule.is_some_and(|r| r.auto_end);
         let then = rule.map_or(Vec::new(), |r| r.leaders().skip(1).cloned().collect());
         let (layer, strip) = setting.map_or((0, [None; 2]), |s| (s.layer, s.strip));
-        Some(RouteControl { key, points, slant_end, follow, then, layer, strip })
+        Some(RouteControl { key, points, slant_end, auto_end, follow, then, layer, strip, lift: 0.0 })
     }
 
     /// Whether a route is laid by hand at all.
@@ -425,6 +433,7 @@ impl super::panel::Layout {
         };
         let stood_alone = rule.stands_alone();
         rule.lay(c.points, c.slant_end, c.follow, c.then);
+        rule.auto_end = c.auto_end;
         if at.is_some() && !leads && rule.steps.is_empty() {
             self.route_rules.remove(at.unwrap_or(0));
             return;
@@ -510,6 +519,9 @@ pub struct RouteRule {
     /// The stretch from its last point to the end runs straight, at any angle.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub slant_end: bool,
+    /// The automatic routing lays that stretch ([`ControlPoint::auto`]).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub auto_end: bool,
 }
 
 /// What a routing rule applies to.
@@ -728,6 +740,10 @@ pub struct ControlPoint {
     /// The stretch that leads to it runs straight, at any angle, not in right angles.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub slant: bool,
+    /// The automatic routing lays the stretch that leads to it, through the cable ducts where
+    /// it takes them.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub auto: bool,
     /// The route goes over to the one it follows, or leaves it, where that one comes nearest
     /// to this point ([`RouteControl::follow`]).
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -1085,15 +1101,15 @@ impl RouteControl {
 
     /// Turned round: the last control point first, each stretch as it ran.
     pub fn turn(&mut self) {
-        let mut slants: Vec<bool> = self.points.iter().map(|p| p.slant).collect();
-        slants.push(self.slant_end);
-        slants.reverse();
+        let mut runs: Vec<(bool, bool)> = self.points.iter().map(|p| (p.slant, p.auto)).collect();
+        runs.push((self.slant_end, self.auto_end));
+        runs.reverse();
         self.points.reverse();
-        for (p, s) in self.points.iter_mut().zip(&slants) {
-            p.slant = *s;
+        for (p, run) in self.points.iter_mut().zip(&runs) {
+            (p.slant, p.auto) = *run;
             p.joint = p.joint.map(Joint::turned);
         }
-        self.slant_end = slants[slants.len() - 1];
+        (self.slant_end, self.auto_end) = runs[runs.len() - 1];
         self.strip.swap(0, 1);
         // The routes it runs beside come the other way round too.
         if !self.then.is_empty() {

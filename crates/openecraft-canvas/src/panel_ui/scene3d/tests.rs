@@ -155,39 +155,113 @@ fn ways_to_the_door_turn_with_it_and_bend_over_the_hinge() {
     let right = panel::DoorLeaf { hinge: panel::DoorHinge::Right, ..left };
     let open = |q: V3| door_swing_dir(&left, DOOR_OPEN_ANGLE, q);
     let at = [open([300.0, 500.0, -15.0]), open([20.0, 500.0, -15.0]), [20.0, 400.0, -45.0], [60.0, 400.0, -200.0]];
-    let door: Vec<DoorPoint> = at.iter().zip([1.0, 1.0, 0.0, 0.0]).map(|(&at, share)| DoorPoint { at, share, hinge: [0.0; 3], axis: [0.0, -1.0, 0.0], looped: true }).collect();
-    // Closed: the part on the door where the closed door has it, the part inside stays.
+    let door: Vec<DoorPoint> = at.iter().zip([1.0, 1.0, 0.0, 0.0]).map(|(&at, share)| DoorPoint { at, share, hinge: [0.0; 3], axis: [0.0, -1.0, 0.0], out: open([0.0, 0.0, 1.0]), looped: true }).collect();
+    // Closed: the part on the door where the closed door has it, the part inside stays (but for
+    // the room of the curve).
     let closed = with_door(&at, &door, -DOOR_OPEN_ANGLE);
     let n = closed.len();
-    for (q, want) in [closed[0], closed[1], closed[n - 2], closed[n - 1]].iter().zip([[300.0, 500.0, -15.0], [20.0, 500.0, -15.0], at[2], at[3]]) {
-        assert!(vec3::dist(*q, want) < 1e-3, "{q:?} {want:?}");
-    }
-    // Round the hinge between them, however far the door is open: not much nearer to its axis
-    // than its ends are, and in front of the cabinet, not through its side.
+    assert!(vec3::dist(closed[0], [300.0, 500.0, -15.0]) < 1e-3 && closed[n - 1] == at[3], "{closed:?}");
+    assert!((closed[1][1] - 500.0).abs() < 1e-3 && (closed[1][2] + 15.0).abs() < 1e-3, "{closed:?}");
+    // Between them clear of the axis of the hinge, however far the door is open, and in front of
+    // the cabinet, not through its side.
     for open in [0.0, DOOR_OPEN_ANGLE, std::f32::consts::PI] {
         let round = with_door(&at, &door, open - DOOR_OPEN_ANGLE);
         let round = &round[1..round.len() - 1];
-        assert!(round.iter().all(|q| q[0].hypot(q[2]) > 20.0 && q[0].hypot(q[2]) < 49.3), "{round:?}");
+        assert!(round.iter().all(|q| q[0].hypot(q[2]) > 12.0), "{round:?}");
         assert!(round.iter().all(|q| q[0] > 0.0 || q[2] > 0.0), "{round:?}");
     }
-    // Over the hinge loop it turns part of the way.
-    let mid = vec3::scale(vec3::add(at[1], at[2]), 0.5);
-    let bent = with_door(&[mid], &door, -DOOR_OPEN_ANGLE)[0];
-    assert!((bent[0].hypot(bent[2]) - (25.0 + 2425.0_f32.sqrt()) / 2.0).abs() < 1e-2 && (bent[1] - 450.0).abs() < 1e-3, "{bent:?}");
-    // Without the loop only the points it has: between door and cabinet straight.
+    // It goes on in the direction of the way at both ends, without a corner anywhere.
+    for open in [0.0, 0.5, DOOR_OPEN_ANGLE, std::f32::consts::PI] {
+        let round = with_door(&at, &door, open - DOOR_OPEN_ANGLE);
+        assert!(round.windows(3).all(|q| dot(norm(sub(q[1], q[0])), norm(sub(q[2], q[1]))) > 0.85), "{open}: {round:?}");
+    }
+    // Without the loop as laid out, but bent round its corner at the hinge as the door closes.
     let door: Vec<DoorPoint> = door.iter().map(|d| DoorPoint { looped: false, ..*d }).collect();
-    assert_eq!((with_door(&at, &door, 0.0), with_door(&at, &door, -DOOR_OPEN_ANGLE).len()), (at.to_vec(), at.len()));
-    let bent = with_door(&[mid], &door, -DOOR_OPEN_ANGLE)[0];
-    // Closed in an arc round the hinge, on the side of the cabinet.
-    assert!((bent[0].hypot(bent[2]) - (25.0 + 2425.0_f32.sqrt()) / 2.0).abs() < 1e-2 && bent[0] > 0.0 && bent[2] < 0.0, "{bent:?}");
-    // Opened further it turns part of the way.
-    let bent = with_door(&[mid], &door, 0.4)[0];
-    assert!(vec3::dist(bent, door_swing_dir(&left, 0.2, mid)) < 1e-3, "{bent:?}");
+    assert_eq!(with_door(&at, &door, 0.0), at.to_vec());
+    let closed = with_door(&at, &door, -DOOR_OPEN_ANGLE);
+    assert!(vec3::dist(closed[0], [300.0, 500.0, -15.0]) < 1e-3 && closed.last() == at.last(), "{closed:?}");
+    assert!(closed.windows(3).all(|q| dot(norm(sub(q[1], q[0])), norm(sub(q[2], q[1]))) > 0.8), "{closed:?}");
     // Right hinge: mirrored.
     let q = door_swing_dir(&right, 0.5, [-100.0, 0.0, -10.0]);
     let m = door_swing_dir(&left, 0.5, [100.0, 0.0, -10.0]);
     assert!(vec3::dist(q, [-m[0], m[1], m[2]]) < 1e-4);
     assert!(vec3::dist(turn_about([-100.0, 0.0, -10.0], [0.0; 3], [0.0, 1.0, 0.0], 0.5), q) < 1e-3);
+}
+
+#[test]
+fn a_bundle_of_twenty_wires_stays_side_by_side_over_the_hinge() {
+    // Four layers of five wires each, that come along the door or out of a duct up and down it.
+    let leaf = panel::DoorLeaf { x: 0.0, w: 600.0, hinge: panel::DoorHinge::Left };
+    let open = |q: V3| door_swing_dir(&leaf, DOOR_OPEN_ANGLE, q);
+    let out = open([0.0, 0.0, 1.0]);
+    let gap = 2.6;
+    let apart = |s: &[V3], t: &[V3]| {
+        let (d, e) = (sub(s[1], s[0]), sub(t[1], t[0]));
+        let (u, v) = vec3::segments_closest(s[0], d, t[0], e);
+        vec3::dist(vec3::add(s[0], vec3::scale(d, u)), vec3::add(t[0], vec3::scale(e, v)))
+    };
+    for upright in [false, true] {
+        let way = |up: f32, deep: f32| {
+            // (Out of the duct the outer one of two turns further down.)
+            let over = if upright { 500.0 - up } else { 500.0 + up };
+            let start = if upright { [50.0 + up, 700.0, -15.0 - deep] } else { [300.0, 500.0 + up, -15.0 - deep] };
+            let corner = [if upright { 50.0 + up } else { 100.0 }, over, -15.0 - deep];
+            [open(start), open(corner), open([32.0, over, -15.0 - deep]), [15.0 + deep, over, -32.0], [15.0 + deep, over, -200.0]]
+        };
+        let routed = way(0.0, 0.0);
+        let door: Vec<DoorPoint> = routed.iter().zip([1.0, 1.0, 1.0, 0.0, 0.0]).map(|(&at, share)| DoorPoint { at, share, hinge: [0.0; 3], axis: [0.0, -1.0, 0.0], out, looped: true }).collect();
+        for angle in [0.0, 0.4, 0.8, 1.2, DOOR_OPEN_ANGLE, 2.4] {
+            let ways: Vec<Vec<V3>> = (0..20).map(|i| with_door(&way((i % 5) as f32 * gap, (i / 5) as f32 * gap), &door, angle - DOOR_OPEN_ANGLE)).collect();
+            for (i, a) in ways.iter().enumerate() {
+                for b in &ways[..i] {
+                    let near = a.windows(2).flat_map(|s| b.windows(2).map(move |t| apart(s, t))).fold(f32::INFINITY, f32::min);
+                    assert!(near > 2.0, "{upright} {angle}: {i} {near}");
+                }
+                // No loop: seen along the axis it turns one way only, never back over itself.
+                let flat: Vec<V3> = a.iter().map(|q| [q[0], 0.0, q[2]]).collect();
+                let crosses = |s: &[V3], t: &[V3]| {
+                    let side = |a: V3, b: V3, c: V3| (b[0] - a[0]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[0] - a[0]);
+                    side(s[0], s[1], t[0]) * side(s[0], s[1], t[1]) < -1e-3 && side(t[0], t[1], s[0]) * side(t[0], t[1], s[1]) < -1e-3
+                };
+                let segments: Vec<&[V3]> = flat.windows(2).collect();
+                assert!(segments.iter().enumerate().all(|(k, s)| segments.iter().skip(k + 2).all(|t| !crosses(s, t))), "{upright} {angle}: {a:?}");
+            }
+        }
+    }
+}
+
+#[test]
+fn a_cable_turns_about_the_hinge_whichever_way_it_runs() {
+    // Of a cable only the points on the door know the hinge.
+    let leaf = panel::DoorLeaf { x: 0.0, w: 600.0, hinge: panel::DoorHinge::Left };
+    let open = |q: V3| door_swing_dir(&leaf, DOOR_OPEN_ANGLE, q);
+    let mut at = [[12.0, 560.0, -163.0], [15.0, 555.0, -32.0], open([32.0, 555.0, -15.0]), open([300.0, 555.0, -15.0])];
+    let mut door: Vec<DoorPoint> = at.iter().zip([0.0, 0.0, 1.0, 1.0]).map(|(&at, share)| match share {
+        0.0 => DoorPoint { at, share, hinge: at, axis: [0.0, 1.0, 0.0], out: [0.0; 3], looped: true },
+        _ => DoorPoint { at, share, hinge: [0.0; 3], axis: [0.0, -1.0, 0.0], out: open([0.0, 0.0, 1.0]), looped: true },
+    }).collect();
+    for angle in [0.0, 0.5, 1.2] {
+        let there = with_door(&at, &door, angle - DOOR_OPEN_ANGLE);
+        assert!(there.iter().all(|q| q[0] > 5.0 || q[2] > 0.0), "{angle}: {there:?}");
+        at.reverse();
+        door.reverse();
+        let back = with_door(&at, &door, angle - DOOR_OPEN_ANGLE);
+        assert!(there.iter().zip(back.iter().rev()).all(|(a, b)| vec3::dist(*a, *b) < 1e-2), "{angle}: {there:?} {back:?}");
+        at.reverse();
+        door.reverse();
+    }
+}
+
+#[test]
+fn a_way_pushed_through_the_door_leaf_goes_back_behind_it() {
+    let leaf = panel::DoorLeaf { x: 0.0, w: 600.0, hinge: panel::DoorHinge::Left };
+    let open = |q: V3| door_swing_dir(&leaf, DOOR_OPEN_ANGLE, q);
+    let at = [[15.0, 500.0, -230.0], [15.0, 500.0, -32.0], open([32.0, 500.0, -15.0]), open([300.0, 500.0, -15.0])];
+    let door: Vec<DoorPoint> = at.iter().zip([0.0, 0.0, 1.0, 1.0]).map(|(&at, share)| DoorPoint { at, share, hinge: [0.0; 3], axis: [0.0, -1.0, 0.0], out: open([0.0, 0.0, 1.0]), looped: true }).collect();
+    let pushed = [at[0], [6.0, 505.0, -45.0], open([60.0, 505.0, -8.0]), open([100.0, 505.0, 2.0])];
+    let now = behind_door(&pushed, &door, 1.5);
+    assert_eq!(now[..3], pushed[..3]);
+    assert!(vec3::dist(now[3], open([100.0, 505.0, -1.5])) < 1e-2, "{now:?}");
 }
 
 #[test]
@@ -197,7 +271,7 @@ fn a_way_without_a_loop_stays_in_the_cabinet_as_the_door_closes() {
     let right = panel::DoorLeaf { x: -600.0, w: 600.0, hinge: panel::DoorHinge::Right };
     for (leaf, side) in [(left, 1.0), (right, -1.0)] {
         let at = [door_swing_dir(&leaf, DOOR_OPEN_ANGLE, [side * 48.0, 500.0, -14.0]), [side * 10.0, 500.0, -45.0], [side * 10.0, 500.0, -190.0]];
-        let door: Vec<DoorPoint> = at.iter().zip([1.0, 0.0, 0.0]).map(|(&at, share)| DoorPoint { at, share, hinge: [0.0; 3], axis: [0.0, -side, 0.0], looped: false }).collect();
+        let door: Vec<DoorPoint> = at.iter().zip([1.0, 0.0, 0.0]).map(|(&at, share)| DoorPoint { at, share, hinge: [0.0; 3], axis: [0.0, -side, 0.0], out: [0.0; 3], looped: false }).collect();
         let way: Vec<V3> = (0..=20).map(|i| vec3::add(at[0], vec3::scale(vec3::sub(at[1], at[0]), i as f32 / 20.0))).chain([at[2]]).collect();
         for angle in [0.0, 0.2, 0.5, 0.8] {
             let now = with_door(&way, &door, angle - DOOR_OPEN_ANGLE);
@@ -458,7 +532,7 @@ fn an_earthing_line_selected_takes_the_selection_colour_without_a_new_scene() {
 fn the_cores_of_a_stripped_cable_come_out_of_its_sheath() {
     let mut prj = openecraft_core::sample::demo_project();
     let an = Analysis::build(&prj);
-    let mark = openecraft_core::model::routing3d::ControlPoint { enclosure: prj.layout.enclosures[0].id, at: [100.0, 755.0, 40.0], on: None, slant: false, joint: None };
+    let mark = openecraft_core::model::routing3d::ControlPoint { enclosure: prj.layout.enclosures[0].id, at: [100.0, 755.0, 40.0], ..Default::default() };
     openecraft_core::routing3d::manual::strip(&mut prj, &an.routing, "-W1", 0, Some(mark)).unwrap();
     let an = Analysis::build(&prj);
     let mut ui = PanelUi { show_wires: true, ..Default::default() };
@@ -473,4 +547,27 @@ fn the_cores_of_a_stripped_cable_come_out_of_its_sheath() {
         starts.push(way[0]);
     }
     assert_eq!(starts.len(), 4);
+}
+
+#[test]
+fn a_door_crossing_turns_with_its_door() {
+    let mut prj = openecraft_core::sample::demo_project();
+    let an = Analysis::build(&prj);
+    // Without the wires: led over the crossing, they pass through other fingers of the ducts, which are left out.
+    let mut ui = PanelUi { show_wires: false, ..Default::default() };
+    let before = scene_of(&mut ui, &prj, &an, 0).0.faces.len();
+    let id = prj.new_id();
+    prj.layout.enclosures[0].door_crossings.push(openecraft_core::routing3d::DoorCrossing { id, name: "C1".into(), y: 100.0, width: 50.0, ..Default::default() });
+    let an = Analysis::build(&prj);
+    let points = |ui: &mut PanelUi, angle: f32| {
+        ui.door_angle = angle;
+        scene_of(ui, &prj, &an, 0).0.faces.iter().flat_map(|f| f.pts).collect::<Vec<_>>()
+    };
+    let (closed, open) = (points(&mut ui, 0.0), points(&mut ui, DOOR_OPEN_ANGLE));
+    assert_eq!(closed.len() / 4, before + 6, "one box more");
+    // The farthest corner from the hinge, on the inside of the closed door and away from it on the open one.
+    let e = &prj.layout.enclosures[0];
+    let corner = [panel::HINGE_RADIUS, e.height - 75.0, e.depth];
+    let there = |all: &[V3]| all.iter().any(|q| vec3::dist(*q, corner) < 0.01);
+    assert!(there(&closed) && !there(&open));
 }

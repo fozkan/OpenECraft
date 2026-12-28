@@ -96,7 +96,8 @@ Folder with project files	プロジェクトファイルのあるフォルダー
 Folder with project files (instead of a database; default: the current folder)	プロジェクトファイルのあるフォルダー (データベースの代わり、既定: 現在のフォルダー)
 Further parameters of the export as name=value, separated by commas	エクスポートの追加パラメーター (名前=値、カンマ区切り)
 GSDML or ESI file	GSDML または ESI ファイル
-Generates a schematic page per planned device that has a page macro and is not in the schematic yet	ページマクロを持ち、まだ回路図にない計画済みデバイスごとに回路図ページを生成します
+Generates a schematic page per planned device that has a macro and is not in the schematic yet	マクロを持ち、まだ回路図にない計画済みデバイスごとに回路図ページを生成します
+Generates the pages of the configurator rules whose condition holds: a generated page whose rule still gives the same stays as it is, the others are replaced or removed	条件が満たされたコンフィギュレーターのルールのページを生成します。ルールの結果が同じ生成ページはそのまま残り、他のページは置き換えまたは削除されます
 Give a device tag	デバイスタグを指定してください
 Give either template or path	template または path のいずれかを指定してください
 Give the folder the copies go into	コピーの保存先フォルダーを指定してください
@@ -118,7 +119,7 @@ Imports device descriptions from a GSDML (PROFINET) or ESI (EtherCAT) file into 
 Imports nothing: says what to know before the import (e.g. how many sheets do not fit their page) and which parameters the importer has	インポートは行いません: インポート前に知っておくべきこと (例: ページに収まらないシートの数) とインポーターのパラメーターを表示します
 Imports pre-planning segments and planned devices from CSV or Excel (columns Segment, Tag, Kind, Description, Power (kW), Voltage, Part, Macro)	事前計画のセグメントと計画済みデバイスを CSV または Excel からインポートします (列 Segment、Tag、Kind、Description、Power (kW)、Voltage、Part、Macro)
 Imports the comments a reviewer made in a PDF export of the project (notes, text boxes, highlights, shapes, replies) into the review layer; comments imported before are skipped	レビュー担当者がプロジェクトの PDF エクスポートに付けたコメント (注釈、テキストボックス、ハイライト、図形、返信) をレビューレイヤーにインポートします。インポート済みのコメントはスキップされます
-Inserts a macro of a macro library file: a window macro on a page as a macro box, a page macro as a new page after it	マクロライブラリファイルのマクロを挿入します。ウィンドウマクロはページ上にマクロボックスとして、ページマクロはその後の新しいページとして挿入されます
+Inserts a macro of a macro library file: on a page as a macro box, or as a new page after it if it holds a whole page	マクロライブラリファイルのマクロを挿入します。ページ上にマクロボックスとして、またはページ全体を含む場合はその後の新しいページとして挿入されます
 Inserts an edited subproject: its pages replace the pages taken out	編集済みのサブプロジェクトを挿入します。そのページで切り出されたページが置き換えられます
 Keep the file checked out after the check-in	チェックイン後もファイルをチェックアウトしたままにする
 Keep the pictures in the drawing with a box in place of each instead of writing them as files beside it (default false)	画像を横のファイルに書き込まず、枠で示して図面の中に保持する (既定 false)
@@ -143,8 +144,8 @@ Local file to put into the vault	Vault に格納するローカルファイル
 Local groups of the user, separated by commas	ユーザーのローカルグループ (カンマ区切り)
 Macro library file (JSON, exported by the editor)	マクロライブラリファイル (JSON、エディターでエクスポート)
 Macro library file (JSON; created if missing)	マクロライブラリファイル (JSON、存在しない場合は作成)
-Macro {} is a page macro	マクロ {} はページマクロです
-Macro {} is a window macro	マクロ {} はウィンドウマクロです
+Macro {} holds a whole page	マクロ {} はページ全体を含みます
+Macro {} holds items of a page	マクロ {} はページのアイテムを含みます
 Manufacturer (wildcards); default * (everything)	メーカー (ワイルドカード可)。既定は * (すべて)
 Manufacturer whose parts a manufacturer user maintains	メーカーユーザーが部品を管理するメーカー
 Maximum number of hits (default 50)	最大ヒット数 (既定値 50)
@@ -240,7 +241,6 @@ Replace the file at path if it exists	path のファイルが存在する場合�
 Replace the project parts by their newer server versions	プロジェクト部品をサーバーの新しいバージョンに置き換える
 Replacement text	置換後のテキスト
 Replaces the content of the macro boxes whose macro changed in a macro library file	マクロライブラリファイル内でマクロが変更されたマクロボックスの内容を置き換えます
-Replaces the pages generated before by the page macros of the rules whose condition holds	以前に生成されたページを、条件が満たされたルールのページマクロで置き換えます
 Return all part data instead of a summary	概要ではなくすべての部品データを返す
 Revision of the change; returns the part as it was	変更のリビジョン。その時点の部品を返します
 Rights separated by commas: read, edit_parts, delete_parts, edit_catalogs, administer	権限 (カンマ区切り): read、edit_parts、delete_parts、edit_catalogs、administer
@@ -248,7 +248,7 @@ Role name	ロール名
 Role of requests without sign-in; none: sign-in needed for reading	サインインなしのリクエストのロール。none: 読み取りにはサインインが必要
 Role: reader, manufacturer, editor, admin or a defined role	ロール: reader、manufacturer、editor、admin または定義済みのロール
 Saves a workspace in a workspace file (created if missing): a new one, or one of the file overwritten, in the arrangement of a built-in workspace as its template	ワークスペースをワークスペースのファイルに保存します (ない場合は作成)。新しいもの、またはファイル内のものを上書きし、組み込みワークスペースの配置をテンプレートとして使います
-Saves items of a page (window macro) or the whole page (page macro) with the project data they use as a macro or a variant of one in a macro library file	ページのアイテム (ウィンドウマクロ) またはページ全体 (ページマクロ) を、使用するプロジェクトデータとともに、マクロまたはマクロのバリアントとしてマクロライブラリファイルに保存します
+Saves items of a page or the whole page with the project data they use as a macro or a variant of one in a macro library file	ページのアイテムまたはページ全体を、使用するプロジェクトデータとともに、マクロまたはマクロのバリアントとしてマクロライブラリファイルに保存します
 Saves the project as a template in the templates folder, with its parameters, formulas and page conditions; a template of the user with the name of a bundled one takes its place	プロジェクトを、パラメーター、数式、ページ条件とともにテンプレートとしてテンプレートフォルダーに保存します。組み込みテンプレートと同じ名前のユーザーテンプレートはその代わりになります
 Saves the project to its file or to a new path	プロジェクトを既存のファイルまたは新しいパスに保存します
 Scale drawings down that do not fit on the page (default: true)	ページに収まらない図面を縮小する (既定: true)
@@ -342,6 +342,7 @@ openecraft-cli version\n\nShows the version of the command line (also --version 
 undo and redo work in an MCP session only: the command line opens the project anew for every command	undo と redo は MCP セッションでのみ機能します: コマンドラインはコマンドごとにプロジェクトを開き直します
 user or group	user または group
 user, workstation or company	user、workstation または company
+{} exists already: give an output to write over it or to choose another file	{} は既に存在します: 上書きするか別のファイルを選ぶには output を指定してください
 {} is a shared project: the command line does not send changes to the project server, nothing was changed. Change it in the editor	{} は共有プロジェクトです: コマンドラインは変更をプロジェクトサーバーに送信しません。何も変更されていません。エディターで変更してください
 {} is an archive and stays unchanged: save the project as a project file (save_project --path <file>.oec) or convert the archive (convert_project)	{} はアーカイブのため変更されません: プロジェクトをプロジェクトファイルとして保存する (save_project --path <file>.oec) か、アーカイブを変換してください (convert_project)
 {} is an archive: pass a path to save the project as a project file	{} はアーカイブです: プロジェクトをプロジェクトファイルとして保存するにはパスを指定してください

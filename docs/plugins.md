@@ -277,7 +277,8 @@ for; names `channel.card`, `channel.address`, `channel.name`, `channel.terminal`
 `channel.connected`, `channel.location`, `channel.placed`), `terminal_strips` (root `strip_terminal`: terminals and
 spare terminals; `strip.tag`, `strip.terminal`, `strip.spare`) and `plugs` (root `plug_contact`: pins and unused
 pins of the plug parts; `plug.tag`, `plug.pin`, `plug.connected`, `plug.placed`) are those of the PLC and the
-Strips / plugs pane, and `unplaced` (root `unplaced`: free channels, functions of the parts and defined potentials
+Strips / plugs pane, `plug_sides` (root `plug_side`: a row for each side of a pin; `plug.tag`, `plug.pin`, `plug.side`, `plug.housing`, `plug.contacts`, `plug.connected`,
+`plug.potential`, `plug.core`, `plug.function_text`, `plug.location`, `plug.counterpart`, `plug.placed`) is the list of that pane and gives the plug window its columns (a formula such as a `filter` can read these names too: `plug.side = "female" and plug.placed`), and `unplaced` (root `unplaced`: free channels, functions of the parts and defined potentials
 without a symbol; `unplaced.kind`, `unplaced.device`, `unplaced.title`, `unplaced.label`, `unplaced.symbol`) that of
 the Unplaced pane and the insert center; each of their rows is the object `place:<kind>:<tag>:<designation>`, the same before and after
 it is placed. A project keeps views of its own (`forms.view_defs`), which `define_view`
@@ -1018,6 +1019,9 @@ A harness owns lines (D-AG26): its `lines` (IDs of lines) and its single `wires`
 replace the `connections` of an older file, which are moved onto them when it is opened. `set_harness_line`
 (`harness`, `line`, `remove`) makes a line a member, so that the connections its cores carry are wires of the harness;
 `list_harnesses` lists its `lines`. A connection a core carries goes to a harness with its whole line.
+`create_harness` (`tag`, or the next free one in `structure`), `edit_harness` (`tag`, `description`, `part`, `length`) and
+`delete_harness` make, change and delete a harness; `assign_harness` (`harness`, `connections`) puts connections into it,
+each by its two ends (`-S1:13|-K1:A1`) or by its key and separated by semicolons, and with an empty `harness` takes them out.
 The number of a connection is on its definition points (placed points first: on a
 connection between two connection points the one nearer its source along the wires, else
 the lowest ID), never on its wires; the check `conflicting_definition_points` reports a
@@ -1264,9 +1268,9 @@ available through the shared registry in every frontend.
 
 `macro` may also be a macro library (the editor's JSON export): `name` picks the
 macro, which may be left out when the library holds only one, and `variant` one of its
-variants (default the first). A window macro is pasted at `x` / `y` and recorded as a
-macro box (the answer's `macro_box`), as when placing it in the editor; a page macro is
-inserted as a new page after `page` (the answer's `page`). `make_macro` returns the
+variants (default the first). It is pasted at `x` / `y` and recorded as a
+macro box (the answer's `macro_box`), as when placing it in the editor; a macro of a
+whole page is inserted as a new page after `page` (the answer's `page`). `make_macro` returns the
 macro of items of a page (`ids`) or of the whole page with the symbol definitions,
 devices, cables and parts it uses, without changing the project.
 
@@ -1297,6 +1301,23 @@ one step; null takes a value back, those not named stay. It returns the ids `add
 `id` or `device`, `property` and the former `value`) and `left` (wires and graphics changed by
 hand that stay as they are; terminals, plug pins and PLC points that keep their number or
 address where the macro has another one now). `set_symbol_inputs` refuses an input that a macro gives.
+
+`define_macro` also takes `components`, the macros a macro contains, in an `items` array
+with `key`, `macro`, `count`, `enable`, `values` and `structure`; `macro` then has to be the
+library with their macros, unless the project keeps them. `show_component_tree` resolves
+them for the given `values` and returns `components`, a list from the top with `path`,
+`macro`, `values`, `structure`, `page`, `state` (`on`, `off` or `error`), `error` and `pin`. It
+changes nothing.
+
+`create_config_instance` (`name`, `macro`: the name of a macro, `library`: the macro library that
+has it and those it contains, optional when the project keeps them, `values`, `structure`,
+`section`) makes a configuration. `set_config_values` (`instance`: name or id, `values`,
+`structure`, `section`) changes it; null takes a value back, those not named stay.
+`pin_component` (`instance`, `path`, `pin`: `on`, `off`, `detached` or `none`) decides for one
+component. These commands and `list_config_instances` answer with `id`, `name`, `macro`,
+`values`, `structure`, `section`, `pins`, `components` (how many are on) and `errors` (`path` and
+`error`); `show_component_tree` with `instance` in place of the macro gives the whole tree.
+`delete_config_instance` deletes the configuration. Each is one step.
 
 The `parallel_cable_cores` host feature confirms that physical connection consumers
 retain distinct authored parallel core routes. Importers must check the running
@@ -1608,7 +1629,7 @@ Placements in the panel layout (roadmap 2.19): a panel item of a whole device is
 
 Plug counterparts (roadmap 2.21): a row of `project.plugs` may have `mate`, the hidden id of the device of its counterpart plug (its tag is the key of that id in `device_ids`); the pins of a plug and its counterpart of the same designation mate when both rows name each other. The built-in plugin `plugs` has the commands `couple_plugs` (`plug`, `counterpart`; a plug coupled before is uncoupled from its former counterpart, a tag that is no plug is refused) and `uncouple_plugs` (`plug`), each one undo step for both plugs, and `get_plug` shows `counterpart` (`id` and `plug`, `null` without one). The plug rows changed, so `API_VERSION` is 2; a plugin written for 1 still runs, and a project it answers with keeps `mate` as it got it.
 
-Plug definitions (roadmap F08.15): a row of `project.plugs` may have `definition` with `kind` (`plug`, `coupling`, `receptacle`), `side` (`Pair`, `Male`, `Female`), `function_text` and `pins`, a map of the designations with the side of each; the plug then exists without a placed pin. A row of the parts of a device may have `pins`, the designations of the plug pins it is on: it is counted once for each. The plugin `plugs` has the commands `define_plug` (`plug`, optional `kind`, `side`, `function_text`, `part`), `add_plug_pins` (`plug`, optional `pins`, `side`; without `pins` those of the housings), `remove_plug_pins` (`plug`, `pins`), `rename_plug_pin` (`plug`, `pin`, `new`) and `set_plug_contacts` (`plug`, `pins`, optional `parts`). For a defined plug `get_plug` also shows `definition` and for its pins `defined`, `not_placed` and `contacts`; `list_plugs` shows `definition` and `pins_defined`, `list_devices` the `pins` of a part. The additions are backwards compatible; `API_VERSION` is unchanged.
+Plug definitions (roadmap F08.15): a row of `project.plugs` may have `definition` with `kind` (`plug`, `coupling`, `receptacle`), `side` (`Pair`, `Male`, `Female`), `function_text` and `pins`, a map of the designations with the side of each; the plug then exists without a placed pin. A row of the parts of a device may have `pins`, the designations of the plug pins it is on: it is counted once for each. The plugin `plugs` has the commands `define_plug` (`plug`, optional `kind`, `side`, `function_text`, `part`), `add_plug_pins` (`plug`, optional `pins`, `side`; without `pins` those of the housings), `remove_plug_pins` (`plug`, `pins`), `rename_plug_pin` (`plug`, `pin`, `new`) and `set_plug_contacts` (`plug`, `pins`, optional `parts`, optional `side`: `male` or `female`, whose contacts are replaced while those of the other side stay; `list_devices` shows it as the `side` of the part). For a defined plug `get_plug` also shows `definition` and for its pins `defined`, `not_placed` and `contacts`; `list_plugs` shows `definition` and `pins_defined`, `list_devices` the `pins` of a part. The additions are backwards compatible; `API_VERSION` is unchanged.
 
 ### Ordered standards
 
@@ -1630,7 +1651,7 @@ The command `edit_routing_path` (plugin `routing`; `enclosure`, `id`, and option
 
 `preferred` of `edit_routing_path` and `closed` and `preferred` of `set_panel_item` (cable ducts only) set the ways the routing keeps off or takes a detour for; `add_routing_path` and `edit_routing_path` take a `face` (such as `door`, `left` or `plane1a`) on which `points` and `height` are given, the mounting plate by default. The three fields `RoutingPath::preferred`, `PanelItem::closed` and `PanelItem::preferred` are left out of the project file when false (format 2026.12.27).
 
-The commands `add_route_rule` (plugin `routing`; `wire` as `from|to`, `through` and `avoid` with IDs of cable ducts and routing paths, optionally `position`), `edit_route_rule` (`id`), `move_route_rule` (`id`, `position`) and `remove_route_rule` (`id`) change the ordered list of routing rules, one undo step each; `list_route_rules` gives the rules with their steps and problems (roadmap 2.27). The first rule has the highest priority. The check `route_rules` reports each step that is skipped. `route_rules` is a new field of the layout in the project file, left out when empty (it needs format 2026.12.27, in which every project is written): `{"id": 7, "applies_to": {"Route": "-K1:2|-X1:1"}, "steps": [{"take": "Through", "object": 12}]}`. Instead of `wire` a general rule has `potential` (a name), `class` (`power`, `control` or `signal`) or `all` (`cables` or `wires`), exactly one of them; `list_route_rules` gives the same key back, and the project file has `{"Potential": "24V"}`, `{"Class": "Signal"}`, `"Cables"` or `"Wires"` in `applies_to`. Since format 2026.12.27 the list also holds how a route is laid by hand: a rule with the target `{"Route": "<route>"}` (which `{"Wire": …}` is still read as) whose steps are `{"point": {…}}` and `{"beside": {"route": …, "from": {…}, "to": {…}}}`. The layout field `controls` keeps only the layer and the stripped ends of a route; its older `points`, `slant_end` and `follow` are read and become such rules. The commands for routes keep their names, parameters and answers; `list_route_rules` gives these rules under the key `route`, and `edit_route_rule` refuses them. Such a rule may hold several `beside` steps, in order: the route runs beside each between its `from` and `to`, and the automatic routing lays the way between two of them; `follow_route` takes `stretch` (from 1) for a further one and answers the routes it follows further on under `further`. The additions are backwards compatible; `API_VERSION` is unchanged.
+The commands `add_route_rule` (plugin `routing`; `wire` as `from|to`, `through` and `avoid` with IDs of cable ducts, routing paths and door crossings, optionally `position`), `edit_route_rule` (`id`), `move_route_rule` (`id`, `position`) and `remove_route_rule` (`id`) change the ordered list of routing rules, one undo step each; `list_route_rules` gives the rules with their steps and problems (roadmap 2.27). The first rule has the highest priority. The check `route_rules` reports each step that is skipped. `route_rules` is a new field of the layout in the project file, left out when empty (it needs format 2026.12.27, in which every project is written): `{"id": 7, "applies_to": {"Route": "-K1:2|-X1:1"}, "steps": [{"take": "Through", "object": 12}]}`. Instead of `wire` a general rule has `potential` (a name), `class` (`power`, `control` or `signal`) or `all` (`cables` or `wires`), exactly one of them; `list_route_rules` gives the same key back, and the project file has `{"Potential": "24V"}`, `{"Class": "Signal"}`, `"Cables"` or `"Wires"` in `applies_to`. Since format 2026.12.27 the list also holds how a route is laid by hand: a rule with the target `{"Route": "<route>"}` (which `{"Wire": …}` is still read as) whose steps are `{"point": {…}}` and `{"beside": {"route": …, "from": {…}, "to": {…}}}`. The layout field `controls` keeps only the layer and the stripped ends of a route; its older `points`, `slant_end` and `follow` are read and become such rules. The commands for routes keep their names, parameters and answers; `list_route_rules` gives these rules under the key `route`, and `edit_route_rule` refuses them. Such a rule may hold several `beside` steps, in order: the route runs beside each between its `from` and `to`, and the automatic routing lays the way between two of them; `follow_route` takes `stretch` (from 1) for a further one and answers the routes it follows further on under `further`. The additions are backwards compatible; `API_VERSION` is unchanged.
 
 The commands `add_door_crossing` (plugin `routing`; `enclosure`, `y`, and optionally `leaf`, `width`, `length`, `kind`, `classes`, `name`), `edit_door_crossing` (`enclosure`, `id` and what changes) and `remove_door_crossing` (`enclosure`, `id`) change the crossings of the door leaves, one undo step each; `list_door_crossings` gives them with their problems, which the check `door_crossings` reports too (roadmap 2.27). Wires, cables and the calculated length of hoses go through them: first through one for their kind or class, then the nearest. `leaf` counts from 1 in the commands. `door_crossings` is a new field of an enclosure in the project file, left out when empty (it needs format 2026.12.27, in which every project is written), where `leaf` counts from 0: `{"id": 7, "name": "C1", "leaf": 0, "y": 700, "width": 50, "kind": "Wires"}`. The additions are backwards compatible; `API_VERSION` is unchanged.
 

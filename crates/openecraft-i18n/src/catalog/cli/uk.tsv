@@ -102,7 +102,8 @@ Folder with project files	Папка з файлами проєктів
 Folder with project files (instead of a database; default: the current folder)	Папка з файлами проєктів (замість бази даних; типово: поточна папка)
 Further parameters of the export as name=value, separated by commas	Додаткові параметри експорту у вигляді назва=значення через кому
 GSDML or ESI file	Файл GSDML або ESI
-Generates a schematic page per planned device that has a page macro and is not in the schematic yet	Генерує сторінку схеми для кожного запланованого пристрою, що має макрос сторінки й ще не є на схемі
+Generates a schematic page per planned device that has a macro and is not in the schematic yet	Генерує сторінку схеми для кожного запланованого пристрою, що має макрос і ще не є на схемі
+Generates the pages of the configurator rules whose condition holds: a generated page whose rule still gives the same stays as it is, the others are replaced or removed	Генерує сторінки правил конфігуратора, умова яких виконується: згенерована сторінка, правило якої дає той самий результат, лишається без змін, інші замінюються або вилучаються
 Git revision of the other side (default: the upstream branch of the current one)	Ревізія git іншої сторони (типово: upstream-гілка поточної)
 Give a device tag	Вкажіть позначення пристрою
 Give either template or path	Вкажіть або template, або path
@@ -125,7 +126,7 @@ Imports device descriptions from a GSDML (PROFINET) or ESI (EtherCAT) file into 
 Imports nothing: says what to know before the import (e.g. how many sheets do not fit their page) and which parameters the importer has	Нічого не імпортує: повідомляє, що треба знати перед імпортом (наприклад, скільки аркушів не вміщується на свою сторінку) і які параметри має імпортер
 Imports pre-planning segments and planned devices from CSV or Excel (columns Segment, Tag, Kind, Description, Power (kW), Voltage, Part, Macro)	Імпортує сегменти попереднього планування та заплановані пристрої з CSV або Excel (стовпці Segment, Tag, Kind, Description, Power (kW), Voltage, Part, Macro)
 Imports the comments a reviewer made in a PDF export of the project (notes, text boxes, highlights, shapes, replies) into the review layer; comments imported before are skipped	Імпортує коментарі, які рецензент зробив в експорті проєкту у PDF (нотатки, текстові поля, виділення, фігури, відповіді), у шар рецензування; раніше імпортовані коментарі пропускаються
-Inserts a macro of a macro library file: a window macro on a page as a macro box, a page macro as a new page after it	Вставляє макрос із файлу бібліотеки макросів: макрос вікна — на сторінку як рамку макросу, макрос сторінки — як нову сторінку після неї
+Inserts a macro of a macro library file: on a page as a macro box, or as a new page after it if it holds a whole page	Вставляє макрос із файлу бібліотеки макросів: на сторінку як рамку макросу або, якщо він містить усю сторінку, як нову сторінку після неї
 Inserts an edited subproject: its pages replace the pages taken out	Вставляє відредагований підпроєкт: його сторінки замінюють винесені сторінки
 Keep the file checked out after the check-in	Залишити файл отриманим для редагування після повернення
 Keep the pictures in the drawing with a box in place of each instead of writing them as files beside it (default false)	Залишити зображення в кресленні, з рамкою на місці кожного, замість запису файлами поруч (типово false)
@@ -150,8 +151,8 @@ Local file to put into the vault	Локальний файл для поміще
 Local groups of the user, separated by commas	Локальні групи користувача через кому
 Macro library file (JSON, exported by the editor)	Файл бібліотеки макросів (JSON, експортований редактором)
 Macro library file (JSON; created if missing)	Файл бібліотеки макросів (JSON; створюється, якщо відсутній)
-Macro {} is a page macro	Макрос {} — макрос сторінки
-Macro {} is a window macro	Макрос {} — макрос вікна
+Macro {} holds a whole page	Макрос {} містить усю сторінку
+Macro {} holds items of a page	Макрос {} містить елементи сторінки
 Manufacturer (wildcards); default * (everything)	Виробник (символи узагальнення); за замовчуванням * (усе)
 Manufacturer whose parts a manufacturer user maintains	Виробник, вироби якого веде користувач-виробник
 Maximum number of hits (default 50)	Максимальна кількість результатів (за замовчуванням 50)
@@ -251,7 +252,6 @@ Replace the file at path if it exists	Замінити файл path, якщо �
 Replace the project parts by their newer server versions	Замінити вироби проєкту їхніми новішими версіями із сервера
 Replacement text	Текст заміни
 Replaces the content of the macro boxes whose macro changed in a macro library file	Замінює вміст рамок макросів, макрос яких змінився у файлі бібліотеки макросів
-Replaces the pages generated before by the page macros of the rules whose condition holds	Замінює раніше згенеровані сторінки макросами сторінок тих правил, умова яких виконується
 Return all part data instead of a summary	Повертати всі дані виробу замість зведення
 Revision of the change; returns the part as it was	Ревізія зміни; повертає виріб у тому стані
 Rights separated by commas: read, edit_parts, delete_parts, edit_catalogs, administer	Права через кому: read, edit_parts, delete_parts, edit_catalogs, administer
@@ -259,7 +259,7 @@ Role name	Назва ролі
 Role of requests without sign-in; none: sign-in needed for reading	Роль запитів без входу; none: для читання потрібен вхід
 Role: reader, manufacturer, editor, admin or a defined role	Роль: reader, manufacturer, editor, admin або визначена роль
 Saves a workspace in a workspace file (created if missing): a new one, or one of the file overwritten, in the arrangement of a built-in workspace as its template	Зберігає робочий простір у файлі робочих просторів (створюється, якщо його немає): новий або перезаписаний з файлу, у розташуванні вбудованого робочого простору як шаблону
-Saves items of a page (window macro) or the whole page (page macro) with the project data they use as a macro or a variant of one in a macro library file	Зберігає елементи сторінки (макрос вікна) або всю сторінку (макрос сторінки) разом із даними проєкту, які вони використовують, як макрос або варіант макросу у файлі бібліотеки макросів
+Saves items of a page or the whole page with the project data they use as a macro or a variant of one in a macro library file	Зберігає елементи сторінки або всю сторінку разом із даними проєкту, які вони використовують, як макрос або варіант макросу у файлі бібліотеки макросів
 Saves the project as a template in the templates folder, with its parameters, formulas and page conditions; a template of the user with the name of a bundled one takes its place	Зберігає проєкт як шаблон у папці шаблонів разом з його параметрами, формулами та умовами сторінок; шаблон користувача з назвою вбудованого займає його місце
 Saves the project to its file or to a new path	Зберігає проєкт у його файл або за новим шляхом
 Scale drawings down that do not fit on the page (default: true)	Зменшувати креслення, які не вміщуються на сторінці (за замовчуванням: true)
@@ -356,6 +356,7 @@ openecraft-cli version\n\nShows the version of the command line (also --version 
 undo and redo work in an MCP session only: the command line opens the project anew for every command	undo і redo працюють лише в сеансі MCP: командний рядок відкриває проєкт заново для кожної команди
 user or group	user або group
 user, workstation or company	user, workstation або company
+{} exists already: give an output to write over it or to choose another file	{} уже існує: вкажіть output, щоб перезаписати його або вибрати інший файл
 {} is a shared project: the command line does not send changes to the project server, nothing was changed. Change it in the editor	{} – спільний проєкт: командний рядок не надсилає зміни на сервер проєктів, нічого не змінено. Змініть його в редакторі
 {} is an archive and stays unchanged: save the project as a project file (save_project --path <file>.oec) or convert the archive (convert_project)	{} — це архів, він не змінюється: збережіть проєкт як файл проєкту (save_project --path <file>.oec) або перетворіть архів (convert_project)
 {} is an archive: pass a path to save the project as a project file	{} — це архів: вкажіть шлях, щоб зберегти проєкт як файл проєкту

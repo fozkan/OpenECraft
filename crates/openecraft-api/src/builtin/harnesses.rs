@@ -1,4 +1,5 @@
-//! Harness commands: the harnesses with their figures, the harness interface data, the
+//! Harness commands: the harnesses with their figures, making, changing and deleting one
+//! and putting connections into it, the harness interface data, the
 //! 3D topology (stored or derived) and its editing (nodes, segments, protections,
 //! fixings), the end treatment of the connectors and the further parts.
 
@@ -10,6 +11,7 @@ use openecraft_core::harness::topology::{self, Problem};
 use openecraft_core::harness::{self, End, ExtraPart, Fixing, FixingKind, Harness, PartKind, Protection, ProtectionKind, Wired};
 use openecraft_core::model::harness::{Node, Segment};
 use openecraft_core::model::Project;
+use openecraft_core::netlist::ConnectionKey;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
 
@@ -26,12 +28,43 @@ impl Plugin for Harnesses {
 }
 
 const HARNESS: Param = param("harness", Kind::Str, tr_const!("Harness tag, e.g. -WH1"));
+const DESCRIPTION: Param = optional("description", Kind::Str, tr_const!("Description"));
+const PART: Param = optional("part", Kind::Str, tr_const!("Part number"));
+const LENGTH: Param = optional("length", Kind::Num, tr_const!("Length of wires that are not routed in the panel layout, m"));
 const REMOVE: Param = optional("remove", Kind::Bool, tr_const!("Remove it"));
 
 /// The commands of the area, run through a [`Ctx`]: those that read take `ctx.project()`, the
 /// others change the project through it.
 pub static CTX_COMMANDS: &[CtxSpec] = &[
     CtxSpec { name: "list_harnesses", help: tr_const!("Lists the harnesses with wires, connectors, wire length, bundle diameter and where their 3D topology comes from"), params: &[], run: |c, a| list_harnesses(c.project(), a) },
+    CtxSpec {
+        name: "create_harness",
+        help: tr_const!("Makes a harness without wires (assign_harness puts connections into it)"),
+        params: &[
+            optional("tag", Kind::Str, tr_const!("Harness tag, e.g. -WH1 (default: the next free one)")),
+            optional("structure", Kind::Str, tr_const!("Structure the next free tag is given in, e.g. =A1+C1 (only without tag)")),
+            DESCRIPTION,
+            PART,
+            LENGTH,
+        ],
+        run: create,
+    },
+    CtxSpec {
+        name: "edit_harness",
+        help: tr_const!("Changes the tag, description, part number or field length of a harness"),
+        params: &[HARNESS, optional("tag", Kind::Str, tr_const!("New tag")), DESCRIPTION, PART, LENGTH],
+        run: edit,
+    },
+    CtxSpec { name: "delete_harness", help: tr_const!("Deletes a harness; its connections and lines stay and belong to no harness"), params: &[HARNESS], run: delete },
+    CtxSpec {
+        name: "assign_harness",
+        help: tr_const!("Puts connections into a harness, or takes them out of theirs. A connection a line carries takes its whole line along"),
+        params: &[
+            param("harness", Kind::Str, tr_const!("Harness tag, e.g. -WH1 (empty: takes them out)")),
+            param("connections", Kind::Str, tr_const!("Connections separated by semicolons, each by its two ends (-S1:13|-K1:A1) or by the key of list_connections")),
+        ],
+        run: assign,
+    },
     CtxSpec {
         name: "harness_data",
         help: tr_const!("Harness interface for machines and tools: connectors with end treatment, wires with lengths and cut lengths, 3D topology, protections, fixings and parts (JSON format openecraft.harness)"),
@@ -163,6 +196,107 @@ fn list_harnesses(prj: &Project, _: &Args) -> Result<Value, String> {
         })
         .collect();
     Ok(json!({ "harnesses": list }))
+}
+
+/// The new tag of a harness; `own` is the id of the harness that has it already.
+fn new_tag(prj: &Project, tag: &str, own: Option<u64>) -> Result<String, String> {
+    let tag = tag.trim();
+    if tag.is_empty() {
+        return Err(tr("A harness needs a tag").into());
+    }
+    if prj.harnesses.iter().any(|h| h.tag.trim() == tag && Some(h.id) != own) {
+        return Err(tr_fmt!("Harness {} already exists", tag));
+    }
+    Ok(tag.into())
+}
+
+/// Writes the description, part number and field length given.
+fn put_data(h: &mut Harness, a: &Args) -> Result<Value, String> {
+    if let Some(v) = a.str("description") {
+        h.description = v.trim().into();
+    }
+    if let Some(v) = a.str("part") {
+        h.part = v.trim().into();
+    }
+    if let Some(v) = num_in(a, "length", 0.0, 1000.0)? {
+        h.length = v;
+    }
+    Ok(json!({ "harness": h.tag, "description": h.description, "part": h.part, "field_length_m": h.length }))
+}
+
+fn create(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let tag = match a.str("tag") {
+            Some(tag) => new_tag(prj, tag, None)?,
+            None => prj.allocate_tag(a.str("structure").unwrap_or_default().trim(), "WH"),
+        };
+        let mut h = Harness { id: prj.new_id(), tag, ..Default::default() };
+        let made = put_data(&mut h, a)?;
+        prj.harnesses.push(h);
+        Ok(made)
+    })
+}
+
+fn edit(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let id = harness_mut(prj, a.req("harness"))?.id;
+        let tag = a.str("tag").map(|t| new_tag(prj, t, Some(id))).transpose()?;
+        let h = harness_mut(prj, a.req("harness"))?;
+        if let Some(tag) = tag {
+            h.tag = tag;
+        }
+        put_data(h, a)
+    })
+}
+
+fn delete(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let tag = harness_mut(prj, a.req("harness"))?.tag.clone();
+        let at = prj.harnesses.iter().position(|h| h.tag == tag);
+        at.map(|i| prj.harnesses.remove(i));
+        Ok(json!({ "deleted": tag }))
+    })
+}
+
+/// The connections named in `list`, each once. Those to put into a harness are connections of the schematic; one to take
+/// out may also be a wire of a harness the schematic no longer has.
+fn connections(prj: &Project, list: &str, out: bool) -> Result<Vec<ConnectionKey>, String> {
+    let names: Vec<&str> = list.split(';').map(str::trim).filter(|c| !c.is_empty()).collect();
+    let pair = |name: &str| name.split_once('|').map(|(a, b)| (a.trim().to_string(), b.trim().to_string())).unwrap_or_default();
+    let drawn: std::collections::HashSet<ConnectionKey> = openecraft_analysis::checked_analysis(prj).connections.iter().map(|c| c.key).collect();
+    let by_ends = openecraft_core::netlist::keys_of(prj, &names.iter().map(|n| pair(n)).collect::<Vec<_>>());
+    let wires: Vec<ConnectionKey> = if out { prj.harnesses.iter().flat_map(|h| h.wires.iter().copied()).collect() } else { Vec::new() };
+    let mut keys = Vec::new();
+    for (name, by_ends) in names.iter().zip(by_ends) {
+        let (a, b) = pair(name);
+        let ends = harness::key(&a, &b);
+        let wire = || wires.iter().copied().find(|k| {
+            let [x, y] = harness::ends_of(prj, *k);
+            harness::key(&x, &y) == ends
+        });
+        let key = name.parse().ok().or(by_ends.filter(|_| name.contains('|'))).filter(|k| drawn.contains(k) || wires.contains(k)).or_else(wire);
+        let key = key.ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No connection {}", name)))?;
+        if !keys.contains(&key) {
+            keys.push(key);
+        }
+    }
+    if keys.is_empty() {
+        return Err(tr("No connection given").into());
+    }
+    Ok(keys)
+}
+
+fn assign(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let tag = a.req("harness").trim().to_string();
+        if !tag.is_empty() {
+            harness_mut(prj, &tag)?;
+        }
+        let keys = connections(prj, a.req("connections"), tag.is_empty())?;
+        let lines: Vec<String> = prj.cables.iter().filter(|c| keys.iter().any(|k| c.core_of(*k).is_some())).map(|c| c.tag.clone()).collect();
+        keys.iter().for_each(|k| harness::assign(prj, *k, &tag));
+        Ok(json!({ "harness": tag, "connections": keys.len(), "lines": lines }))
+    })
 }
 
 fn harness_data(prj: &Project, a: &Args) -> Result<Value, String> {

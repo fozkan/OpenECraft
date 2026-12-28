@@ -392,6 +392,7 @@ Contactor coil KM (GOST)	Cívka stykače KM (GOST)
 Contactor main contacts KM (GB)	Hlavní kontakty stykače KM (GB)
 Contactor main contacts KM (GOST)	Hlavní kontakty stykače KM (GOST)
 Contactor main contacts MC (JIS)	Hlavní kontakty stykače MC (JIS)
+Contacts	Kontakty
 Contacts of relays, contactors and timers	Kontakty relé, stykačů a časových relé
 Contents	Obsah
 Continued on the next page	Pokračování na další stránce
@@ -731,6 +732,7 @@ File name written into the file header	Název souboru zapsaný do záhlaví soub
 Fill level (%)	Zaplnění (%)
 Filled area	Vyplněná plocha
 Filter fan with outlet filter	Filtrační ventilátor s výstupním filtrem
+Filter pins…	Filtrovat kolíky…
 Filter rating	Jemnost filtrace
 Fire barriers and protection against thermal effects	Protipožární přepážky a ochrana před tepelnými účinky
 Firmware version	Verze firmwaru
@@ -927,6 +929,7 @@ Hour meter	Počítadlo provozních hodin
 House connection box	Přípojková skříň
 Housing colour	Barva pouzdra
 Housing material	Materiál pouzdra
+Housing part	Artikl skříně
 Hydraulic motor	Hydromotor
 Hydraulic oil	Hydraulický olej
 Hydraulic power unit	Hydraulický agregát
@@ -1621,8 +1624,10 @@ Pilot lamp PL (JIS)	Signálka PL (JIS)
 Pilot light (NFPA)	Signálka (NFPA)
 Pilot line	Řídicí vedení
 Pin connection diagram	Schéma připojení kolíků
+Pin side	Strana kolíků
 Pin side (male)	Strana kolíků (samec)
 Pin terminal	Kolíkové oko
+Pin {} of plug {} has only the other side	Kolík {} konektoru {} má jen druhou stranu
 Pipe	Potrubí
 Piston diameter	Průměr pístu
 Piston rod diameter	Průměr pístnice
@@ -1643,6 +1648,7 @@ Plug male pin	Kolík konektoru
 Plug pin and socket	Kolík a zdířka konektoru
 Plug pin {}	Kolík konektoru {}
 Plug pins	Kolíky konektorů
+Plug sides	Strany konektorů
 Plug tag, e.g. -X10 (default: all plugs)	Označení konektoru, např. -X10 (výchozí: všechny konektory)
 Plug, socket outlet	Zástrčka, zásuvka
 Plug-in jumper	Zásuvná propojka
@@ -1924,6 +1930,9 @@ Round punch	Kruhový razník
 Route {}	Trasa {}
 Route {} has no control point {}	Trasa {} nemá průchozí bod {}
 Routing list (3D)	Seznam vedení (3D)
+Routing rule {}: nothing it applies to runs over the door hinge of the {}, step {} is skipped	Pravidlo vedení {}: nic, pro co platí, nevede přes závěs, u kterého je: {}. Krok {} se přeskočí
+Routing rule {}: the cable duct, routing path or door crossing of step {} is gone, the step is skipped	Pravidlo vedení {}: kabelový kanál, trasa vedení nebo přechod dveří kroku {} už neexistuje, krok se přeskočí
+Routing rule {}: the wire {} does not run over the door hinge of the {}, step {} is skipped	Pravidlo vedení {}: vodič {} nevede přes závěs, u kterého je: {}. Krok {} se přeskočí
 Row {} not found	Řádek {} nenalezen
 Row {}: no job	Řádek {}: žádná zakázka
 Row {}: unknown status {}	Řádek {}: neznámý stav {}
@@ -1932,9 +1941,9 @@ Rule checks	Kontroly pravidel
 Rule set verification	Ověření podle sad pravidel
 Rule sets	Sady pravidel
 Rule {}: no macro {}	Pravidlo {}: žádné makro {}
+Rule {}: the macro {} does not hold a whole page	Pravidlo {}: makro {} neobsahuje celou stránku
 Rule {}: {}	Pravidlo {}: {}
 Rule {}: {} has no variant {}	Pravidlo {}: {} nemá variantu {}
-Rule {}: {} is no page macro	Pravidlo {}: {} není makro stránky
 Run-up time	Doba rozběhu
 SELV, PELV, Electrical separation or none	SELV, PELV, Elektrické oddělení nebo žádné
 SVG image (one page)	Obrázek SVG (jedna stránka)
@@ -2084,6 +2093,7 @@ Socket outlet	Zásuvka
 Socket outlet three-phase	Zásuvka třífázová
 Socket outlet, 1 to 4 outlets	Zásuvka, 1 až 4 zásuvky
 Socket outlets and power	Zásuvky a silnoproud
+Socket side	Strana zdířek
 Socket side (female)	Strana zdířek (samice)
 Soft starter	Softstartér
 Solar charge controller	Solární regulátor nabíjení
@@ -2701,6 +2711,7 @@ direct (no ducts)	přímo (bez kanálů)
 disturbing	rušivé
 does not contain	neobsahuje
 does not equal	nerovná se
+door crossing {} ({})	přechod dveří {} ({})
 draft	koncept
 enclosures not bayed	skříně nejsou spojeny do řady
 equals	rovná se

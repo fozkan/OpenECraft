@@ -279,7 +279,7 @@ fn beside_two() -> (Project, [&'static str; 3]) {
     use openecraft_core::routing3d::manual;
     let (lead, first, second) = ("-K1:2|-X1:1", "-K1:4|-X1:2", "-K1:6|-X1:3");
     let mut prj = openecraft_core::sample::demo_project();
-    let plate = |prj: &Project, x: f32, y: f32| ControlPoint { enclosure: prj.layout.enclosures[0].id, at: [x, y, 0.0], on: Some(Surface::Face(panel::Face::Plate)), slant: false, joint: None };
+    let plate = |prj: &Project, x: f32, y: f32| ControlPoint { enclosure: prj.layout.enclosures[0].id, at: [x, y, 0.0], on: Some(Surface::Face(panel::Face::Plate)), slant: false, auto: false, joint: None };
     for (key, points) in [(lead, &[(140.0, 460.0), (300.0, 460.0), (300.0, 560.0)][..]), (second, &[(420.0, 460.0), (420.0, 560.0)])] {
         let an = Analysis::build(&prj);
         for (n, &(x, y)) in points.iter().enumerate() {

@@ -132,6 +132,7 @@ fn every_page_field_has_a_side() {
         designation: "engineering",
         locked: "engineering",
         generated: "engineering",
+        made_by: "engineering",
         condition: "engineering",
         title_block: "engineering",
         frame: "engineering",

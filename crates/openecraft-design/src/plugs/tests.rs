@@ -42,8 +42,8 @@ fn defined_plug() -> Project {
     define(&mut prj, "-X10", Definition { kind: Some(PlugKind::Coupling), text: Some("Sensor".into()), ..Default::default() }).unwrap();
     parts::add_to_device(&mut prj, &db(), "-X10", "T.HOUSING", 1);
     assert_eq!(add_part_pins(&mut prj, "-X10"), Ok(4));
-    set_contacts(&mut prj, &db(), "-X10", &names(&["1", "2"]), &names(&["T.PIN"])).unwrap();
-    set_contacts(&mut prj, &db(), "-X10", &names(&["PE"]), &names(&["T.PE"])).unwrap();
+    set_contacts(&mut prj, &db(), "-X10", &names(&["1", "2"]), &names(&["T.PIN"]), None).unwrap();
+    set_contacts(&mut prj, &db(), "-X10", &names(&["PE"]), &names(&["T.PE"]), None).unwrap();
     prj
 }
 
@@ -178,15 +178,15 @@ fn contacts_follow_their_pins() {
     let mut prj = defined_plug();
     assert_eq!(contacts(&prj, "-X10", "2"), ["T.PIN"]);
     // Two contacts on one pin, then none.
-    set_contacts(&mut prj, &db(), "-X10", &names(&["2"]), &names(&["T.PIN", "T.PE"])).unwrap();
+    set_contacts(&mut prj, &db(), "-X10", &names(&["2"]), &names(&["T.PIN", "T.PE"]), None).unwrap();
     assert_eq!(contacts(&prj, "-X10", "2"), ["T.PIN", "T.PE"]);
-    set_contacts(&mut prj, &db(), "-X10", &names(&["2"]), &[]).unwrap();
+    set_contacts(&mut prj, &db(), "-X10", &names(&["2"]), &[], None).unwrap();
     assert_eq!(bill(&prj), [row("T.HOUSING", 1.0), row("T.PIN", 1.0), row("T.PE", 1.0)]);
     // The last pin takes the row along: it would be a part of the whole plug.
     remove_pins(&mut prj, "-X10", &names(&["1"])).unwrap();
     assert_eq!(bill(&prj), [row("T.HOUSING", 1.0), row("T.PE", 1.0)]);
-    assert!(set_contacts(&mut prj, &db(), "-X10", &names(&["1"]), &names(&["T.PIN"])).is_err());
-    assert!(set_contacts(&mut prj, &db(), "-X10", &names(&["2"]), &names(&["T.NONE"])).is_err());
+    assert!(set_contacts(&mut prj, &db(), "-X10", &names(&["1"]), &names(&["T.PIN"]), None).is_err());
+    assert!(set_contacts(&mut prj, &db(), "-X10", &names(&["2"]), &names(&["T.NONE"]), None).is_err());
     assert!(add_pins(&mut prj, "-X10", &names(&["2"]), None).is_err());
 }
 
@@ -357,4 +357,73 @@ fn contacts_have_no_place_in_the_panel() {
     size(&mut prj, "T.HOUSING", 40.0);
     let found = crate::panel::device_size(&prj, "-X10").unwrap();
     assert_eq!((found.part.as_str(), found.w), ("T.HOUSING", 40.0));
+}
+
+/// The lines of `plug`: tag, pin, side, housings and contacts.
+fn lines(prj: &Project, plug: &str) -> Vec<String> {
+    let (nl, open) = (Netlist::build(prj, true), Netlist::build(prj, false));
+    let line = |s: SideRow| format!("{}:{} {} [{}] [{}]", s.plug, s.label, s.side.name(), s.housing.join(","), s.contacts.join(","));
+    pair_sides(prj, &nl, &open, plug).into_iter().map(line).collect()
+}
+
+/// Contacts put on one side of a pin that has both stay there and are counted once each; those of the other
+/// side stay, and one whose side nobody names stands on the first line alone.
+#[test]
+fn each_side_of_a_pin_has_contacts_of_its_own() {
+    let mut prj = Project::default();
+    prj.parts.extend([housing("T.HM", &["1", "2"], "male"), housing("T.HF", &["1", "2"], "female")]);
+    let socket = Part { number: "T.SOCKET".into(), tech_data: "Gender: female".into(), ..Default::default() };
+    let db = PartsDb::new(vec![socket, Part { number: "T.PIN".into(), ..Default::default() }, Part { number: "T.SEAL".into(), ..Default::default() }]);
+    define(&mut prj, "-X1", Definition { side: Some(PinKind::Pair), ..Default::default() }).unwrap();
+    for h in ["T.HM", "T.HF"] {
+        parts::add_to_device(&mut prj, &db, "-X1", h, 1);
+    }
+    add_pins(&mut prj, "-X1", &names(&["1", "2"]), None).unwrap();
+    set_contacts(&mut prj, &db, "-X1", &names(&["1", "2"]), &names(&["T.PIN", "T.SOCKET"]), None).unwrap();
+    assert_eq!(lines(&prj, "-X1"), ["-X1:1 male [T.HM] [T.PIN]", "-X1:1 female [T.HF] [T.SOCKET]", "-X1:2 male [T.HM] [T.PIN]", "-X1:2 female [T.HF] [T.SOCKET]"]);
+    // Several on one side, one of them the part of the other side too.
+    set_contacts(&mut prj, &db, "-X1", &names(&["1"]), &names(&["T.PIN", "T.SEAL"]), Some(PinSide::Female)).unwrap();
+    assert_eq!(lines(&prj, "-X1")[..2], ["-X1:1 male [T.HM] [T.PIN]", "-X1:1 female [T.HF] [T.PIN,T.SEAL]"]);
+    let count = |part: &str| bill(&prj).into_iter().filter(|r| r.1 == part).map(|r| r.2).sum::<f32>();
+    assert_eq!([count("T.PIN"), count("T.SEAL"), count("T.SOCKET"), count("T.HM")], [3.0, 1.0, 1.0, 1.0]);
+    // Taking those of one side off leaves the other.
+    set_contacts(&mut prj, &db, "-X1", &names(&["1"]), &[], Some(PinSide::Male)).unwrap();
+    assert_eq!(lines(&prj, "-X1")[..2], ["-X1:1 male [T.HM] []", "-X1:1 female [T.HF] [T.PIN,T.SEAL]"]);
+    // A pin that lost its other side shows all of its contacts, and takes none there.
+    define(&mut prj, "-X1", Definition { side: Some(PinKind::Male), ..Default::default() }).unwrap();
+    assert_eq!(lines(&prj, "-X1")[0], "-X1:1 male [T.HM,T.HF] [T.PIN,T.SEAL]");
+    assert!(set_contacts(&mut prj, &db, "-X1", &names(&["1"]), &names(&["T.PIN"]), Some(PinSide::Female)).unwrap_err().contains("other side"));
+    let saved = serde_json::to_value(&prj.devices).unwrap().to_string();
+    assert!(saved.contains(r#""side":"female""#) && !saved.contains(r#""side":null"#), "{saved}");
+}
+
+/// Two tags coupled as one connector, with pins only one of them has: the lines of one designation stand together.
+#[test]
+fn the_lines_of_a_coupled_pair_stand_together() {
+    let mut prj = Project::default();
+    for (tag, side, pins) in [("-X1", PinKind::Male, &["1", "2", "10"][..]), ("-X2", PinKind::Female, &["1", "10", "PE"][..])] {
+        define(&mut prj, tag, Definition { side: Some(side), ..Default::default() }).unwrap();
+        add_pins(&mut prj, tag, &names(pins), None).unwrap();
+    }
+    assert_eq!(lines(&prj, "-X1").len(), 3, "not coupled");
+    couple(&mut prj, "-X1", "-X2").unwrap();
+    assert_eq!(lines(&prj, "-X1"), ["-X1:1 male [] []", "-X2:1 female [] []", "-X1:2 male [] []", "-X1:10 male [] []", "-X2:10 female [] []", "-X2:PE female [] []"]);
+    let (nl, open) = (Netlist::build(&prj, true), Netlist::build(&prj, false));
+    let all = sides(&prj, &nl, &open, |_| true);
+    assert_eq!((all.len(), all[0].counterpart.as_deref(), all[3].counterpart.as_deref()), (6, Some("-X2"), Some("-X1")), "each plug once in the list of all");
+}
+
+/// A plug nobody defined has the sides its symbols show; an unused pin of its part has them too.
+#[test]
+fn a_plug_without_a_definition_has_the_sides_of_its_symbols() {
+    let mut prj = Project::default();
+    prj.parts.push(housing("T.H", &["1", "2", "3"], ""));
+    place(&mut prj, "plug_m", 100.0, "-X1");
+    let id = place(&mut prj, "plug_pair", 120.0, "-X1");
+    parts::add_to_device(&mut prj, &db(), "-X1", "T.H", 1);
+    let (nl, open) = (Netlist::build(&prj, true), Netlist::build(&prj, false));
+    let found = pair_sides(&prj, &nl, &open, "-X1");
+    let shown: Vec<(&str, &str, bool, bool)> = found.iter().map(|s| (s.label.as_str(), s.side.name(), s.pins.is_empty(), s.defined)).collect();
+    assert_eq!(shown, [("1", "male", false, false), ("2", "male", false, false), ("2", "female", false, false), ("3", "male", true, false), ("3", "female", true, false)]);
+    assert!(found[1].pins[0].id == id && found[2].pins[0].id == id && found.iter().all(|s| s.open.is_none()));
 }

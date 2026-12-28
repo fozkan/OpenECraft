@@ -265,7 +265,8 @@ también los que no tienen símbolo; nombres `channel.card`, `channel.address`, 
 `channel.kind`, `channel.text`, `channel.connected`, `channel.location`, `channel.placed`), `terminal_strips` (raíz
 `strip_terminal`: bornes y bornes de reserva; `strip.tag`, `strip.terminal`, `strip.spare`) y `plugs` (raíz
 `plug_contact`: pines y pines sin usar de los artículos de conector; `plug.tag`, `plug.pin`, `plug.connected`,
-`plug.placed`) son las de los paneles PLC y Regletas / conectores, y `unplaced` (raíz `unplaced`:
+`plug.placed`) son las de los paneles PLC y Regletas / conectores, `plug_sides` (raíz `plug_side`: una fila por cada lado de un pin; `plug.tag`, `plug.pin`, `plug.side`, `plug.housing`, `plug.contacts`, `plug.connected`,
+`plug.potential`, `plug.core`, `plug.function_text`, `plug.location`, `plug.counterpart`, `plug.placed`) es la lista de ese panel y da sus columnas a la ventana de conectores, y fórmulas como un `filter` pueden leer estos nombres de un objeto (`plug.side = "female" and plug.placed`), y `unplaced` (raíz `unplaced`:
 canales libres, funciones de los artículos y potenciales definidos sin símbolo; `unplaced.kind`, `unplaced.device`,
 `unplaced.title`, `unplaced.label`, `unplaced.symbol`) la del panel No colocados y del centro de inserción; cada una de sus filas es el objeto
 `place:<kind>:<tag>:<designation>`, el mismo antes y después de colocarlo. Un proyecto guarda vistas
@@ -1061,7 +1062,10 @@ Un mazo posee líneas (D-AG26): sus `lines` (ID de líneas) y sus `wires` suelto
 lleva) sustituyen las `connections` de un archivo más antiguo, que se trasladan a ellos al abrirlo. `set_harness_line`
 (`harness`, `line`, `remove`) hace de una línea un miembro, de modo que las conexiones que llevan sus conductores son
 hilos del mazo; `list_harnesses` lista sus `lines`. Una conexión que lleva un conductor entra en un mazo con toda su
-línea.
+línea. `create_harness` (`tag`, o el siguiente identificador libre en `structure`), `edit_harness` (`tag`, `description`,
+`part`, `length`) y `delete_harness` crean, cambian y eliminan un mazo; `assign_harness` (`harness`, `connections`) pone
+conexiones en él, cada una por sus dos extremos (`-S1:13|-K1:A1`) o por su clave, separadas por punto y coma, y las saca
+con un `harness` vacío.
 El número de una conexión está en sus puntos de definición (los puntos colocados primero:
 en una conexión entre dos puntos de conexión el más cercano a su origen a lo largo de los
 hilos, si no el ID más bajo); la comprobación `conflicting_definition_points` informa de
@@ -1337,9 +1341,9 @@ disponible mediante el registro compartido en todas las interfaces.
 
 `macro` también puede ser una biblioteca de macros (la exportación JSON del editor):
 `name` elige la macro, que puede omitirse cuando la biblioteca solo contiene una, y
-`variant` una de sus variantes (por defecto la primera). Una macro de ventana se pega en
+`variant` una de sus variantes (por defecto la primera). Se pega en
 `x` / `y` y se registra como caja de macro (`macro_box` de la respuesta), como al
-colocarla en el editor; una macro de página se inserta como página nueva tras `page`
+colocarla en el editor; una macro de una página entera se inserta como página nueva tras `page`
 (`page` de la respuesta). `make_macro` devuelve la macro de elementos de una página
 (`ids`) o de la página entera con las definiciones de símbolos, dispositivos, cables y
 artículos que usa, sin cambiar el proyecto.
@@ -1375,6 +1379,23 @@ la macro sobrescribió, con `id` o `device`, `property` y el `value` anterior) y
 gráficos cambiados a mano que quedan como están; bornes, pines de conector y puntos de PLC que
 conservan su número o dirección donde la macro tiene ahora otro). `set_symbol_inputs` rechaza una entrada que da
 una macro.
+
+`define_macro` toma también `components`, las macros que contiene una macro, en una matriz
+`items` con `key`, `macro`, `count`, `enable`, `values` y `structure`; `macro` tiene que ser
+entonces la biblioteca con sus macros, salvo que el proyecto las conserve.
+`show_component_tree` los resuelve para los `values` indicados y devuelve `components`, una
+lista desde arriba con `path`, `macro`, `values`, `structure`, `page`, `state` (`on`, `off` o
+`error`), `error` y `pin`. No cambia nada.
+
+`create_config_instance` (`name`, `macro`: el nombre de una macro, `library`: la biblioteca de
+macros que la tiene con las que contiene, opcional cuando el proyecto las conserva, `values`,
+`structure`, `section`) crea una configuración. `set_config_values` (`instance`: nombre o
+identificador, `values`, `structure`, `section`) la cambia; null retira un valor, los no nombrados
+se conservan. `pin_component` (`instance`, `path`, `pin`: `on`, `off`, `detached` o `none`) decide
+para un componente. Estos comandos y `list_config_instances` responden con `id`, `name`, `macro`,
+`values`, `structure`, `section`, `pins`, `components` (cuántos están activos) y `errors` (`path` y
+`error`); `show_component_tree` con `instance` en lugar de la macro da el árbol entero.
+`delete_config_instance` elimina la configuración. Cada uno es un paso.
 
 La característica de anfitrión `parallel_cable_cores` confirma que los consumidores de
 conexiones físicas conservan los caminos distintos de núcleos paralelos dibujados. Los
@@ -1723,7 +1744,7 @@ Colocaciones en el diseño del armario (hoja de ruta 2.19): un elemento de un di
 
 Conectores complementarios (hoja de ruta 2.21): una fila de `project.plugs` puede tener `mate`, el id oculto del dispositivo de su conector complementario (su identificación es la clave de ese id en `device_ids`); los pines de un conector y de su complementario con la misma designación se acoplan cuando ambas filas se nombran mutuamente. El plugin integrado `plugs` tiene los comandos `couple_plugs` (`plug`, `counterpart`; un conector acoplado antes se desacopla de su complementario anterior, una identificación que no es un conector se rechaza) y `uncouple_plugs` (`plug`), cada uno un paso de deshacer para ambos conectores, y `get_plug` muestra `counterpart` (`id` y `plug`, `null` sin complementario). Las filas de los conectores cambiaron, así que `API_VERSION` es 2; un plugin escrito para 1 sigue funcionando, y un proyecto con el que responde conserva `mate` tal como lo recibió.
 
-Definiciones de conectores (hoja de ruta F08.15): una fila de `project.plugs` puede tener `definition` con `kind` (`plug`, `coupling`, `receptacle`), `side` (`Pair`, `Male`, `Female`), `function_text` y `pins`, las designaciones con el lado de cada una; el conector existe entonces sin un pin colocado. Una fila de los artículos de un dispositivo puede tener `pins`, las designaciones de los pines que la llevan: cuenta una vez por cada uno. El plugin `plugs` tiene los comandos `define_plug` (`plug`, opcionales `kind`, `side`, `function_text`, `part`), `add_plug_pins` (`plug`, opcionales `pins`, `side`; sin `pins`, los de las carcasas), `remove_plug_pins` (`plug`, `pins`), `rename_plug_pin` (`plug`, `pin`, `new`) y `set_plug_contacts` (`plug`, `pins`, opcional `parts`). De un conector definido `get_plug` muestra también `definition` y, en sus pines, `defined`, `not_placed` y `contacts`; `list_plugs` muestra `definition` y `pins_defined`, `list_devices` los `pins` de un artículo. Las adiciones son compatibles hacia atrás; `API_VERSION` no cambia.
+Definiciones de conectores (hoja de ruta F08.15): una fila de `project.plugs` puede tener `definition` con `kind` (`plug`, `coupling`, `receptacle`), `side` (`Pair`, `Male`, `Female`), `function_text` y `pins`, las designaciones con el lado de cada una; el conector existe entonces sin un pin colocado. Una fila de los artículos de un dispositivo puede tener `pins`, las designaciones de los pines que la llevan: cuenta una vez por cada uno. El plugin `plugs` tiene los comandos `define_plug` (`plug`, opcionales `kind`, `side`, `function_text`, `part`), `add_plug_pins` (`plug`, opcionales `pins`, `side`; sin `pins`, los de las carcasas), `remove_plug_pins` (`plug`, `pins`), `rename_plug_pin` (`plug`, `pin`, `new`) y `set_plug_contacts` (`plug`, `pins`, opcional `parts`, opcional `side`: `male` o `female`, cuyos contactos se sustituyen mientras los del otro lado se conservan; `list_devices` lo muestra como `side` del artículo). De un conector definido `get_plug` muestra también `definition` y, en sus pines, `defined`, `not_placed` y `contacts`; `list_plugs` muestra `definition` y `pins_defined`, `list_devices` los `pins` de un artículo. Las adiciones son compatibles hacia atrás; `API_VERSION` no cambia.
 
 ### Normas ordenadas
 
@@ -1743,7 +1764,7 @@ El comando `edit_routing_path` (plugin `routing`; `enclosure`, `id` y, opcionalm
 
 `preferred` de `edit_routing_path`, y `closed` y `preferred` de `set_panel_item` (solo canaletas), fijan las vías que el tendido evita o por las que da un rodeo; `add_routing_path` y `edit_routing_path` admiten una `face` (por ejemplo `door`, `left` o `plane1a`) en la que se indican `points` y `height`, por defecto la placa de montaje. Los tres campos `RoutingPath::preferred`, `PanelItem::closed` y `PanelItem::preferred` se omiten en el archivo del proyecto cuando son falsos (formato 2026.12.27).
 
-Los comandos `add_route_rule` (plugin `routing`; `wire` como `from|to`, `through` y `avoid` con ID de canaletas y rutas de tendido, opcionalmente `position`), `edit_route_rule` (`id`), `move_route_rule` (`id`, `position`) y `remove_route_rule` (`id`) cambian la lista ordenada de reglas de tendido, un paso de deshacer cada uno; `list_route_rules` da las reglas con sus pasos y problemas (hoja de ruta 2.27). La primera regla tiene la prioridad más alta. La comprobación `route_rules` notifica cada paso omitido. `route_rules` es un campo nuevo de la disposición en el archivo del proyecto, omitido cuando está vacío (necesita el formato 2026.12.27, en el que se escribe todo proyecto): `{"id": 7, "applies_to": {"Route": "-K1:2|-X1:1"}, "steps": [{"take": "Through", "object": 12}]}`. En lugar de `wire`, una regla general tiene `potential` (un nombre), `class` (`power`, `control` o `signal`) o `all` (`cables` o `wires`), exactamente uno de ellos; `list_route_rules` devuelve la misma clave, y el archivo del proyecto tiene `{"Potential": "24V"}`, `{"Class": "Signal"}`, `"Cables"` o `"Wires"` en `applies_to`. Desde el formato 2026.12.27 la lista contiene también cómo se tiende un recorrido a mano: una regla con el destino `{"Route": "<route>"}` (`{"Wire": …}` se sigue leyendo como tal), cuyos pasos son `{"point": {…}}` y `{"beside": {"route": …, "from": {…}, "to": {…}}}`. El campo `controls` de la disposición conserva solo la capa y los extremos pelados de un recorrido; sus antiguos `points`, `slant_end` y `follow` se leen y se convierten en tales reglas. Los comandos de recorridos conservan sus nombres, parámetros y respuestas; `list_route_rules` da estas reglas con la clave `route`, y `edit_route_rule` las rechaza. Una regla así puede tener varios pasos `beside`, en su orden: el recorrido va junto a cada uno entre su `from` y su `to`, y el tendido automático tiende el camino entre dos de ellos; `follow_route` toma `stretch` (desde 1) para uno más y devuelve en `further` los recorridos que sigue más adelante. Las adiciones son compatibles con versiones anteriores; `API_VERSION` no cambia.
+Los comandos `add_route_rule` (plugin `routing`; `wire` como `from|to`, `through` y `avoid` con ID de canaletas, rutas de tendido y pasos de puerta, opcionalmente `position`), `edit_route_rule` (`id`), `move_route_rule` (`id`, `position`) y `remove_route_rule` (`id`) cambian la lista ordenada de reglas de tendido, un paso de deshacer cada uno; `list_route_rules` da las reglas con sus pasos y problemas (hoja de ruta 2.27). La primera regla tiene la prioridad más alta. La comprobación `route_rules` notifica cada paso omitido. `route_rules` es un campo nuevo de la disposición en el archivo del proyecto, omitido cuando está vacío (necesita el formato 2026.12.27, en el que se escribe todo proyecto): `{"id": 7, "applies_to": {"Route": "-K1:2|-X1:1"}, "steps": [{"take": "Through", "object": 12}]}`. En lugar de `wire`, una regla general tiene `potential` (un nombre), `class` (`power`, `control` o `signal`) o `all` (`cables` o `wires`), exactamente uno de ellos; `list_route_rules` devuelve la misma clave, y el archivo del proyecto tiene `{"Potential": "24V"}`, `{"Class": "Signal"}`, `"Cables"` o `"Wires"` en `applies_to`. Desde el formato 2026.12.27 la lista contiene también cómo se tiende un recorrido a mano: una regla con el destino `{"Route": "<route>"}` (`{"Wire": …}` se sigue leyendo como tal), cuyos pasos son `{"point": {…}}` y `{"beside": {"route": …, "from": {…}, "to": {…}}}`. El campo `controls` de la disposición conserva solo la capa y los extremos pelados de un recorrido; sus antiguos `points`, `slant_end` y `follow` se leen y se convierten en tales reglas. Los comandos de recorridos conservan sus nombres, parámetros y respuestas; `list_route_rules` da estas reglas con la clave `route`, y `edit_route_rule` las rechaza. Una regla así puede tener varios pasos `beside`, en su orden: el recorrido va junto a cada uno entre su `from` y su `to`, y el tendido automático tiende el camino entre dos de ellos; `follow_route` toma `stretch` (desde 1) para uno más y devuelve en `further` los recorridos que sigue más adelante. Las adiciones son compatibles con versiones anteriores; `API_VERSION` no cambia.
 
 Los comandos `add_door_crossing` (plugin `routing`; `enclosure`, `y` y, opcionalmente, `leaf`, `width`, `length`, `kind`, `classes`, `name`), `edit_door_crossing` (`enclosure`, `id` y lo que cambia) y `remove_door_crossing` (`enclosure`, `id`) cambian los pasos de las hojas de puerta, un paso de deshacer cada uno; `list_door_crossings` los da con sus problemas, que también notifica la comprobación `door_crossings` (hoja de ruta 2.27). Los hilos, los cables y la longitud calculada de los tubos pasan por ellos: primero por uno para su tipo o clase, luego por el más cercano. `leaf` cuenta desde 1 en los comandos. `door_crossings` es un campo nuevo de un armario en el archivo del proyecto, omitido cuando está vacío (necesita el formato 2026.12.27, en el que se escribe todo proyecto), donde `leaf` cuenta desde 0: `{"id": 7, "name": "C1", "leaf": 0, "y": 700, "width": 50, "kind": "Wires"}`. Las adiciones son compatibles con versiones anteriores; `API_VERSION` no cambia.
 

@@ -392,6 +392,7 @@ Contactor coil KM (GOST)	Bobina de contator KM (GOST)
 Contactor main contacts KM (GB)	Contatos principais do contator KM (GB)
 Contactor main contacts KM (GOST)	Contatos principais do contator KM (GOST)
 Contactor main contacts MC (JIS)	Contatos principais do contator MC (JIS)
+Contacts	Contatos
 Contacts of relays, contactors and timers	Contatos de relés, contatores e temporizadores
 Contents	Conteúdo
 Continued on the next page	Continua na próxima página
@@ -731,6 +732,7 @@ File name written into the file header	Nome do arquivo gravado no cabeçalho do 
 Fill level (%)	Grau de ocupação (%)
 Filled area	Área preenchida
 Filter fan with outlet filter	Ventilador com filtro e filtro de saída
+Filter pins…	Filtrar pinos…
 Filter rating	Grau de filtragem
 Fire barriers and protection against thermal effects	Barreiras corta-fogo e proteção contra efeitos térmicos
 Firmware version	Versão de firmware
@@ -927,6 +929,7 @@ Hour meter	Horímetro
 House connection box	Caixa de entrada de energia
 Housing colour	Cor do invólucro
 Housing material	Material do invólucro
+Housing part	Peça do invólucro
 Hydraulic motor	Motor hidráulico
 Hydraulic oil	Óleo hidráulico
 Hydraulic power unit	Unidade hidráulica
@@ -1623,8 +1626,10 @@ Pilot lamp PL (JIS)	Lâmpada piloto PL (JIS)
 Pilot light (NFPA)	Lâmpada piloto (NFPA)
 Pilot line	Linha de pilotagem
 Pin connection diagram	Diagrama de conexões de pinos
+Pin side	Lado do pino
 Pin side (male)	Lado dos pinos (macho)
 Pin terminal	Terminal pino
+Pin {} of plug {} has only the other side	O pino {} do plugue {} só tem o outro lado
 Pipe	Tubulação
 Piston diameter	Diâmetro do pistão
 Piston rod diameter	Diâmetro da haste do pistão
@@ -1645,6 +1650,7 @@ Plug male pin	Pino macho de plugue
 Plug pin and socket	Pino e soquete de plugue
 Plug pin {}	Pino de plugue {}
 Plug pins	Pinos de plugue
+Plug sides	Lados dos plugues
 Plug tag, e.g. -X10 (default: all plugs)	Identificação do conector, p. ex. -X10 (padrão: todos os conectores)
 Plug, socket outlet	Plugue, tomada
 Plug-in jumper	Ponte de encaixe
@@ -1926,6 +1932,9 @@ Round punch	Punção redondo
 Route {}	Rota {}
 Route {} has no control point {}	A rota {} não tem ponto de passagem {}
 Routing list (3D)	Lista de roteamento (3D)
+Routing rule {}: nothing it applies to runs over the door hinge of the {}, step {} is skipped	Regra de roteamento {}: nada a que ela se aplica passa pela dobradiça de: {}. O passo {} é ignorado
+Routing rule {}: the cable duct, routing path or door crossing of step {} is gone, the step is skipped	Regra de roteamento {}: a canaleta, o caminho de roteamento ou a passagem de porta do passo {} não existe mais, o passo é ignorado
+Routing rule {}: the wire {} does not run over the door hinge of the {}, step {} is skipped	Regra de roteamento {}: o fio {} não passa pela dobradiça de: {}. O passo {} é ignorado
 Row {} not found	Linha {} não encontrada
 Row {}: no job	Linha {}: nenhuma ordem
 Row {}: unknown status {}	Linha {}: status desconhecido {}
@@ -1934,9 +1943,9 @@ Rule checks	Verificações de regras
 Rule set verification	Verificação de conjuntos de regras
 Rule sets	Conjuntos de regras
 Rule {}: no macro {}	Regra {}: nenhuma macro {}
+Rule {}: the macro {} does not hold a whole page	Regra {}: a macro {} não contém uma página inteira
 Rule {}: {}	Regra {}: {}
 Rule {}: {} has no variant {}	Regra {}: {} não tem variante {}
-Rule {}: {} is no page macro	Regra {}: {} não é uma macro de página
 Run-up time	Tempo de partida
 SELV, PELV, Electrical separation or none	SELV, PELV, Separação elétrica ou nenhuma
 SVG image (one page)	Imagem SVG (uma página)
@@ -2086,6 +2095,7 @@ Socket outlet	Tomada
 Socket outlet three-phase	Tomada trifásica
 Socket outlet, 1 to 4 outlets	Tomada, 1 a 4 tomadas
 Socket outlets and power	Tomadas e força
+Socket side	Lado do soquete
 Socket side (female)	Lado dos soquetes (fêmea)
 Soft starter	Soft-starter
 Solar charge controller	Controlador de carga solar
@@ -2706,6 +2716,7 @@ direct (no ducts)	direto (sem canaletas)
 disturbing	perturbador
 does not contain	não contém
 does not equal	não é igual a
+door crossing {} ({})	passagem de porta {} ({})
 draft	rascunho
 enclosures not bayed	gabinetes não acoplados
 equals	é igual a

@@ -188,9 +188,11 @@ fn merge_recorded(path: &str, base: &[u8], ours: &[u8], theirs: &[u8], taken: &B
     let through = through_of(path);
     let typed = read_typed(through, base_bytes.zip(base_node.as_mut()).into_iter().chain([(ours, &mut ours_node), (theirs, &mut theirs_node)]).collect());
     // A group file new on both sides holds the records each side added to its range; the file of a
-    // library item of which a project has one (the dictionary) is the same item on both sides.
+    // library item of which a project has one (the dictionary) is the same item on both sides, and so is
+    // that of the configurator, which both sides may write with their first configuration.
     let group = group_file(path);
-    let base_node = base_node.or_else(|| (group || super::library::one_item_file(path)).then(|| Node::Map(Vec::new())));
+    let one = super::library::one_item_file(path) || path.replace('\\', "/").ends_with("data/configuration.json");
+    let base_node = base_node.or_else(|| (group || one).then(|| Node::Map(Vec::new())));
     let (mut base, mut ours, mut theirs) = (base_node, ours_node, theirs_node);
     // The order of a grouped kind of a side before layout 5 names the records by the number of
     // their id: in the form of this layout (`client.counter`) for the merge.

@@ -267,7 +267,8 @@ die ohne Symbol; Namen `channel.card`, `channel.address`, `channel.name`, `chann
 `channel.text`, `channel.connected`, `channel.location`, `channel.placed`), `terminal_strips` (Wurzel
 `strip_terminal`: Klemmen und Reserveklemmen; `strip.tag`, `strip.terminal`, `strip.spare`) und `plugs` (Wurzel
 `plug_contact`: Stifte und unbenutzte Stifte der Steckerartikel; `plug.tag`, `plug.pin`, `plug.connected`,
-`plug.placed`) sind die der Bereiche SPS und Klemmleisten / Stecker, und `unplaced` (Wurzel
+`plug.placed`) sind die der Bereiche SPS und Klemmleisten / Stecker, `plug_sides` (Wurzel `plug_side`: eine Zeile je Seite eines Stifts; `plug.tag`, `plug.pin`, `plug.side`, `plug.housing`, `plug.contacts`, `plug.connected`,
+`plug.potential`, `plug.core`, `plug.function_text`, `plug.location`, `plug.counterpart`, `plug.placed`) ist die Liste dieses Bereichs und gibt dem Steckerfenster seine Spalten, wobei Formeln wie ein `filter` diese Namen eines Objekts lesen können (`plug.side = "female" and plug.placed`), und `unplaced` (Wurzel
 `unplaced`: freie Kanäle, Funktionen der Artikel und definierte Potenziale ohne Symbol; `unplaced.kind`,
 `unplaced.device`, `unplaced.title`, `unplaced.label`, `unplaced.symbol`) die des Bereichs Nicht platziert und des
 Einfügezentrums; jede ihrer Zeilen ist das Objekt
@@ -1062,7 +1063,10 @@ Ein Kabelbaum besitzt Leitungen (D-AG26): seine `lines` (IDs von Leitungen) und 
 Verbindungen, die keine Leitung führt) ersetzen die `connections` einer älteren Datei, die beim Öffnen auf sie verschoben
 werden. `set_harness_line` (`harness`, `line`, `remove`) macht eine Leitung zum Mitglied, sodass die Verbindungen ihrer
 Adern Leitungen des Kabelbaums sind; `list_harnesses` listet seine `lines`. Eine Verbindung, die eine Ader führt, kommt
-mit ihrer ganzen Leitung in einen Kabelbaum.
+mit ihrer ganzen Leitung in einen Kabelbaum. `create_harness` (`tag`, sonst das nächste freie Kennzeichen in `structure`),
+`edit_harness` (`tag`, `description`, `part`, `length`) und `delete_harness` legen einen Kabelbaum an, ändern und löschen
+ihn; `assign_harness` (`harness`, `connections`) nimmt Verbindungen in ihn auf, jede mit ihren beiden Enden
+(`-S1:13|-K1:A1`) oder ihrem Schlüssel und durch Semikolon getrennt, und nimmt sie mit leerem `harness` heraus.
 Die Nummer einer Verbindung steht auf ihren Definitionspunkten (gesetzte Punkte zuerst: auf
 einer Verbindung zwischen zwei Anschlüssen der entlang der Leiter näher an ihrer Quelle,
 sonst die kleinste ID); die Prüfung `conflicting_definition_points` meldet eine Verbindung,
@@ -1338,9 +1342,9 @@ ist über die gemeinsame Registry in jedem Frontend verfügbar.
 
 `macro` kann auch eine Makrobibliothek sein (der JSON-Export des Editors): `name` wählt
 das Makro, das entfallen kann, wenn die Bibliothek nur eines enthält, und `variant` eine
-seiner Varianten (Standard die erste). Ein Fenstermakro wird bei `x` / `y` eingefügt und
+seiner Varianten (Standard die erste). Es wird bei `x` / `y` eingefügt und
 als Makrokasten festgehalten (`macro_box` der Antwort), wie beim Platzieren im Editor;
-ein Seitenmakro wird als neue Seite nach `page` eingefügt (`page` der Antwort).
+ein Makro einer ganzen Seite wird als neue Seite nach `page` eingefügt (`page` der Antwort).
 `make_macro` gibt das Makro aus Elementen einer Seite (`ids`) oder der ganzen Seite mit
 den Symboldefinitionen, Betriebsmitteln, Kabeln und Artikeln zurück, die es verwendet,
 ohne das Projekt zu ändern.
@@ -1376,6 +1380,23 @@ bleiben. Die Antwort enthält die Kennungen `added` und `removed`, `removed_devi
 `property` und dem früheren `value`) und `left` (von Hand geänderte Drähte und Grafiken, die
 bleiben, wie sie sind; Klemmen, Steckerstifte und SPS-Punkte, die ihre Nummer oder Adresse
 behalten, wo das Makro nun eine andere hat). `set_symbol_inputs` lehnt eine Eingabe ab, die ein Makro vorgibt.
+
+`define_macro` nimmt auch `components` an, die Makros, die ein Makro enthält, in einem
+`items`-Array mit `key`, `macro`, `count`, `enable`, `values` und `structure`; `macro` muss
+dann die Bibliothek mit deren Makros sein, wenn das Projekt sie nicht behält.
+`show_component_tree` löst sie für die angegebenen `values` auf und gibt `components` zurück,
+eine Liste von oben mit `path`, `macro`, `values`, `structure`, `page`, `state` (`on`, `off`
+oder `error`), `error` und `pin`. Es ändert nichts.
+
+`create_config_instance` (`name`, `macro`: der Name eines Makros, `library`: die Makrobibliothek
+mit ihm und denen, die es enthält, nicht nötig, wenn das Projekt sie behält, `values`,
+`structure`, `section`) legt eine Konfiguration an. `set_config_values` (`instance`: Name oder
+Kennung, `values`, `structure`, `section`) ändert sie; null nimmt einen Wert zurück, nicht
+genannte bleiben. `pin_component` (`instance`, `path`, `pin`: `on`, `off`, `detached` oder `none`)
+entscheidet für eine Komponente. Diese Befehle und `list_config_instances` antworten mit `id`,
+`name`, `macro`, `values`, `structure`, `section`, `pins`, `components` (wie viele eingeschaltet
+sind) und `errors` (`path` und `error`); `show_component_tree` mit `instance` anstelle des Makros
+gibt den ganzen Baum. `delete_config_instance` löscht die Konfiguration. Jeder ist ein Schritt.
 
 Das Host-Merkmal `parallel_cable_cores` bestätigt, dass Verbraucher physischer
 Verbindungen getrennte gestaltete parallele Aderwege behalten. Importer müssen den
@@ -1717,7 +1738,7 @@ Platzierungen im Schaltschrankaufbau (Roadmap 2.19): ein Element eines ganzen Be
 
 Gegenstecker (Roadmap 2.21): eine Zeile von `project.plugs` kann `mate` haben, die verborgene ID des Betriebsmittels ihres Gegensteckers (sein Kennzeichen ist der Schlüssel dieser ID in `device_ids`); die Pins eines Steckers und seines Gegensteckers mit derselben Bezeichnung sind gesteckt, wenn beide Zeilen einander nennen. Das eingebaute Plugin `plugs` hat die Befehle `couple_plugs` (`plug`, `counterpart`; ein zuvor gekoppelter Stecker wird von seinem bisherigen Gegenstecker gelöst, ein Kennzeichen, das kein Stecker ist, wird abgelehnt) und `uncouple_plugs` (`plug`), jeder ein Rückgängig-Schritt für beide Stecker, und `get_plug` zeigt `counterpart` (`id` und `plug`, `null` ohne Gegenstecker). Die Steckerzeilen haben sich geändert, daher ist `API_VERSION` 2; ein für 1 geschriebenes Plugin läuft weiter, und ein Projekt, mit dem es antwortet, behält `mate`, wie es es bekam.
 
-Steckerdefinitionen (Roadmap F08.15): eine Zeile von `project.plugs` kann `definition` haben mit `kind` (`plug`, `coupling`, `receptacle`), `side` (`Pair`, `Male`, `Female`), `function_text` und `pins`, den Bezeichnungen mit der Seite jedes Pins; der Stecker besteht dann ohne platzierten Pin. Eine Zeile der Artikel eines Betriebsmittels kann `pins` haben, die Bezeichnungen der Steckerpins, an denen sie sitzt: Sie zählt für jeden einmal. Das Plugin `plugs` hat die Befehle `define_plug` (`plug`, optional `kind`, `side`, `function_text`, `part`), `add_plug_pins` (`plug`, optional `pins`, `side`; ohne `pins` die der Gehäuse), `remove_plug_pins` (`plug`, `pins`), `rename_plug_pin` (`plug`, `pin`, `new`) und `set_plug_contacts` (`plug`, `pins`, optional `parts`). Für einen definierten Stecker zeigt `get_plug` auch `definition` und an seinen Pins `defined`, `not_placed` und `contacts`; `list_plugs` zeigt `definition` und `pins_defined`, `list_devices` die `pins` eines Artikels. Die Ergänzungen sind abwärtskompatibel; `API_VERSION` bleibt gleich.
+Steckerdefinitionen (Roadmap F08.15): eine Zeile von `project.plugs` kann `definition` haben mit `kind` (`plug`, `coupling`, `receptacle`), `side` (`Pair`, `Male`, `Female`), `function_text` und `pins`, den Bezeichnungen mit der Seite jedes Pins; der Stecker besteht dann ohne platzierten Pin. Eine Zeile der Artikel eines Betriebsmittels kann `pins` haben, die Bezeichnungen der Steckerpins, an denen sie sitzt: Sie zählt für jeden einmal. Das Plugin `plugs` hat die Befehle `define_plug` (`plug`, optional `kind`, `side`, `function_text`, `part`), `add_plug_pins` (`plug`, optional `pins`, `side`; ohne `pins` die der Gehäuse), `remove_plug_pins` (`plug`, `pins`), `rename_plug_pin` (`plug`, `pin`, `new`) und `set_plug_contacts` (`plug`, `pins`, optional `parts`, optional `side`: `male` oder `female`, deren Kontakte ersetzt werden, während die der anderen Seite bleiben; `list_devices` zeigt sie als `side` des Artikels). Für einen definierten Stecker zeigt `get_plug` auch `definition` und an seinen Pins `defined`, `not_placed` und `contacts`; `list_plugs` zeigt `definition` und `pins_defined`, `list_devices` die `pins` eines Artikels. Die Ergänzungen sind abwärtskompatibel; `API_VERSION` bleibt gleich.
 
 ### Geordnete Normen
 
@@ -1737,7 +1758,7 @@ Der Befehl `edit_routing_path` (Plugin `routing`; `enclosure`, `id` und wahlweis
 
 `preferred` von `edit_routing_path` sowie `closed` und `preferred` von `set_panel_item` (nur Kabelkanäle) legen fest, welche Wege die Verlegung meidet oder für welche sie einen Umweg nimmt; `add_routing_path` und `edit_routing_path` nehmen eine `face` (etwa `door`, `left` oder `plane1a`), auf der `points` und `height` angegeben sind, sonst die Montageplatte. Die drei Felder `RoutingPath::preferred`, `PanelItem::closed` und `PanelItem::preferred` fehlen in der Projektdatei, wenn sie falsch sind (Format 2026.12.27).
 
-Die Befehle `add_route_rule` (Plugin `routing`; `wire` als `from|to`, `through` und `avoid` mit IDs von Kabelkanälen und Verlegewegen, wahlweise `position`), `edit_route_rule` (`id`), `move_route_rule` (`id`, `position`) und `remove_route_rule` (`id`) ändern die geordnete Liste der Verlegeregeln, je ein Rückgängig-Schritt; `list_route_rules` gibt die Regeln mit ihren Schritten und Problemen (Roadmap 2.27). Die erste Regel hat den höchsten Vorrang. Die Prüfung `route_rules` meldet jeden übersprungenen Schritt. `route_rules` ist ein neues Feld des Layouts in der Projektdatei, weggelassen, wenn es leer ist (es braucht das Format 2026.12.27, in dem jedes Projekt geschrieben wird): `{"id": 7, "applies_to": {"Route": "-K1:2|-X1:1"}, "steps": [{"take": "Through", "object": 12}]}`. Statt `wire` hat eine allgemeine Regel `potential` (ein Name), `class` (`power`, `control` oder `signal`) oder `all` (`cables` oder `wires`), genau eines davon; `list_route_rules` gibt denselben Schlüssel zurück, und in der Projektdatei steht `{"Potential": "24V"}`, `{"Class": "Signal"}`, `"Cables"` oder `"Wires"` in `applies_to`. Seit dem Format 2026.12.27 steht in der Liste auch, wie ein Weg von Hand verlegt ist: eine Regel mit dem Ziel `{"Route": "<route>"}` (als das `{"Wire": …}` weiterhin gelesen wird), deren Schritte `{"point": {…}}` und `{"beside": {"route": …, "from": {…}, "to": {…}}}` sind. Das Feld `controls` des Layouts behält nur die Lage und die abgesetzten Enden eines Wegs; seine älteren `points`, `slant_end` und `follow` werden gelesen und zu solchen Regeln. Die Befehle für Wege behalten Namen, Parameter und Antworten; `list_route_rules` gibt diese Regeln unter dem Schlüssel `route`, und `edit_route_rule` lehnt sie ab. Eine solche Regel kann mehrere Schritte `beside` haben, in ihrer Reihenfolge: Die Verlegung verläuft neben jeder zwischen deren `from` und `to`, und die automatische Verlegung legt den Weg zwischen zweien; `follow_route` nimmt `stretch` (ab 1) für einen weiteren und gibt die Verlegungen, denen sie weiter folgt, unter `further` zurück. Die Ergänzungen sind abwärtskompatibel; `API_VERSION` bleibt unverändert.
+Die Befehle `add_route_rule` (Plugin `routing`; `wire` als `from|to`, `through` und `avoid` mit IDs von Kabelkanälen, Verlegewegen und Türübergängen, wahlweise `position`), `edit_route_rule` (`id`), `move_route_rule` (`id`, `position`) und `remove_route_rule` (`id`) ändern die geordnete Liste der Verlegeregeln, je ein Rückgängig-Schritt; `list_route_rules` gibt die Regeln mit ihren Schritten und Problemen (Roadmap 2.27). Die erste Regel hat den höchsten Vorrang. Die Prüfung `route_rules` meldet jeden übersprungenen Schritt. `route_rules` ist ein neues Feld des Layouts in der Projektdatei, weggelassen, wenn es leer ist (es braucht das Format 2026.12.27, in dem jedes Projekt geschrieben wird): `{"id": 7, "applies_to": {"Route": "-K1:2|-X1:1"}, "steps": [{"take": "Through", "object": 12}]}`. Statt `wire` hat eine allgemeine Regel `potential` (ein Name), `class` (`power`, `control` oder `signal`) oder `all` (`cables` oder `wires`), genau eines davon; `list_route_rules` gibt denselben Schlüssel zurück, und in der Projektdatei steht `{"Potential": "24V"}`, `{"Class": "Signal"}`, `"Cables"` oder `"Wires"` in `applies_to`. Seit dem Format 2026.12.27 steht in der Liste auch, wie ein Weg von Hand verlegt ist: eine Regel mit dem Ziel `{"Route": "<route>"}` (als das `{"Wire": …}` weiterhin gelesen wird), deren Schritte `{"point": {…}}` und `{"beside": {"route": …, "from": {…}, "to": {…}}}` sind. Das Feld `controls` des Layouts behält nur die Lage und die abgesetzten Enden eines Wegs; seine älteren `points`, `slant_end` und `follow` werden gelesen und zu solchen Regeln. Die Befehle für Wege behalten Namen, Parameter und Antworten; `list_route_rules` gibt diese Regeln unter dem Schlüssel `route`, und `edit_route_rule` lehnt sie ab. Eine solche Regel kann mehrere Schritte `beside` haben, in ihrer Reihenfolge: Die Verlegung verläuft neben jeder zwischen deren `from` und `to`, und die automatische Verlegung legt den Weg zwischen zweien; `follow_route` nimmt `stretch` (ab 1) für einen weiteren und gibt die Verlegungen, denen sie weiter folgt, unter `further` zurück. Die Ergänzungen sind abwärtskompatibel; `API_VERSION` bleibt unverändert.
 
 Die Befehle `add_door_crossing` (Plugin `routing`; `enclosure`, `y` und wahlweise `leaf`, `width`, `length`, `kind`, `classes`, `name`), `edit_door_crossing` (`enclosure`, `id` und was sich ändert) und `remove_door_crossing` (`enclosure`, `id`) ändern die Übergänge der Türflügel, je ein Rückgängig-Schritt; `list_door_crossings` gibt sie mit ihren Problemen, die auch die Prüfung `door_crossings` meldet (Roadmap 2.27). Drähte, Kabel und die berechnete Länge der Schläuche gehen durch sie: zuerst durch einen für ihre Art oder Klasse, dann durch den nächsten. `leaf` zählt in den Befehlen ab 1. `door_crossings` ist ein neues Feld eines Schranks in der Projektdatei, weggelassen, wenn es leer ist (es braucht das Format 2026.12.27, in dem jedes Projekt geschrieben wird); dort zählt `leaf` ab 0: `{"id": 7, "name": "C1", "leaf": 0, "y": 700, "width": 50, "kind": "Wires"}`. Die Ergänzungen sind abwärtskompatibel; `API_VERSION` bleibt unverändert.
 

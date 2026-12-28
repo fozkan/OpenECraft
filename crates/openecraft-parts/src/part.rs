@@ -867,6 +867,29 @@ pub struct PartRef {
     /// counted once for each. Empty for a part of the whole device.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub pins: Vec<String>,
+    /// The side of the pins it is on, of pins that have both (F08.17); `None`: what its `Gender` says.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub side: Option<PinSide>,
+}
+
+/// One side of a plug pin.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PinSide {
+    Male,
+    Female,
+}
+
+impl PinSide {
+    pub const ALL: [PinSide; 2] = [PinSide::Male, PinSide::Female];
+
+    /// The name of the side in files, commands and views.
+    pub fn name(self) -> &'static str {
+        match self {
+            PinSide::Male => "male",
+            PinSide::Female => "female",
+        }
+    }
 }
 
 fn is_no_id(id: &u64) -> bool {
@@ -903,7 +926,7 @@ impl PartRole {
 
 impl Default for PartRef {
     fn default() -> Self {
-        PartRef { number: String::new(), count: 1, total: false, id: 0, role: PartRole::Main, accessory_of: 0, pins: Vec::new() }
+        PartRef { number: String::new(), count: 1, total: false, id: 0, role: PartRole::Main, accessory_of: 0, pins: Vec::new(), side: None }
     }
 }
 

@@ -447,6 +447,27 @@ fn drawing_project() -> (Project, usize) {
 }
 
 #[test]
+fn reset_text_position_is_one_step_and_offered_where_a_text_was_placed() {
+    let (mut prj, page) = drawing_project();
+    let p = openecraft_core::geom::p;
+    for (id, sym) in [(9101, "term"), (9102, "coil")] {
+        prj.pages[page].symbols.push(openecraft_core::model::SymbolInst { id, sym: sym.into(), pos: p(id as f32 - 9001.0, 100.0), tag: format!("-T{id}"), label: "1".into(), ..Default::default() });
+    }
+    prj.fix_next_id();
+    let plain = prj.pages[page].symbols.clone();
+    prj.pages[page].symbols.iter_mut().for_each(|s| s.tag_offset = Some(p(-20.0, 4.0)));
+    let (mut app, ctx) = app_with(prj);
+    app.session.page = page;
+    app.active_doc = Pane::Page;
+    assert!(!app.cmd_enabled(Cmd::ResetTextPosition), "nothing selected");
+    app.editor.selection = std::collections::BTreeSet::from([9101, 9102]);
+    assert!(app.cmd_enabled(Cmd::ResetTextPosition));
+    one_named_step(&mut app, "reset_text", |app| app.exec(&ctx, Cmd::ResetTextPosition));
+    assert!(app.session.prj.pages[page].symbols.iter().zip(&plain).all(|(s, was)| s.tag_offset == was.tag_offset && s.user_defined == was.user_defined));
+    assert!(!app.cmd_enabled(Cmd::ResetTextPosition), "all at their automatic place");
+}
+
+#[test]
 fn the_drawing_commands_are_one_named_step_each() {
     let (prj, page) = drawing_project();
     let (mut app, ctx) = app_with(prj);

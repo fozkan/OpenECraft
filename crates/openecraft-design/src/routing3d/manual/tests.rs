@@ -2,7 +2,7 @@ use super::*;
 use crate::model::panel::{MountingPlane, PanelItem};
 
 fn point(x: f32, slant: bool) -> ControlPoint {
-    ControlPoint { enclosure: 1, at: [x, 0.0, 0.0], on: Some(Surface::Face(Face::Plate)), slant, joint: None }
+    ControlPoint { enclosure: 1, at: [x, 0.0, 0.0], on: Some(Surface::Face(Face::Plate)), slant, auto: false, joint: None }
 }
 
 fn led(key: &str, xs: &[f32], follow: Option<&str>) -> RouteControl {
@@ -82,6 +82,25 @@ fn a_point_lies_in_front_of_what_is_there() {
 }
 
 #[test]
+fn a_point_clicked_in_a_duct_lies_in_its_middle() {
+    let prj = cabinet();
+    let floor = shown_at(&prj, &point_in(&prj, [200.0, 320.0, 0.0]), 2.0).unwrap();
+    let p = surface_point(&prj, 0, 2.0, floor);
+    assert_eq!((p.on, p.at), (Some(Surface::Face(Face::Plate)), [201.0, 321.0, 25.0]));
+    // On the outer side of a wall: a slot of it, but not where the side of the enclosure is close.
+    let mut prj = prj;
+    let duct = PanelItem { x: 400.0, y: 20.0, w: 40.0, h: 400.0, id: 90, ..prj.layout.enclosures[0].items[0].clone() };
+    let plate = panel::point_on_face(&prj.layout.enclosures[0], Face::Plate, [prj.layout.enclosures[0].width, 0.0, 0.0])[0];
+    let by_side = PanelItem { x: plate - 60.0, id: 91, ..duct.clone() };
+    prj.layout.enclosures[0].items = vec![duct, by_side.clone()];
+    let clicked = |x: f32| surface_point(&prj, 0, 2.0, add(panel::face_point(&prj.layout.enclosures[0], Face::Plate, [x, 200.0, 30.0]), panel::positions(&prj.layout)[0])).on;
+    assert_eq!([clicked(440.0), clicked(by_side.x + 40.0)], [Some(Surface::Duct(90, 1)), Some(Surface::Face(Face::Plate))]);
+    // Beside it on the plate.
+    let q = shown_at(&prj, &point_in(&prj, [200.0, 500.0, 0.0]), 2.0).unwrap();
+    assert_eq!(surface_point(&prj, 0, 2.0, q).at, [201.0, 501.0, 0.0]);
+}
+
+#[test]
 fn a_point_goes_with_the_duct_and_is_gone_with_it() {
     let mut prj = cabinet();
     let duct = prj.layout.enclosures[0].items[0].id;
@@ -101,7 +120,7 @@ fn a_point_goes_with_the_duct_and_is_gone_with_it() {
 }
 
 fn point_in(prj: &Project, at: V3) -> ControlPoint {
-    ControlPoint { enclosure: prj.layout.enclosures[0].id, at, on: Some(Surface::Face(Face::Plate)), slant: false, joint: None }
+    ControlPoint { enclosure: prj.layout.enclosures[0].id, at, on: Some(Surface::Face(Face::Plate)), ..Default::default() }
 }
 
 #[test]
@@ -187,6 +206,8 @@ fn a_lane_stays_beside_the_route_round_its_corners() {
 fn parts_of_a_polyline_are_measured_along_it() {
     let line = [[0.0, 0.0, 0.0], [100.0, 0.0, 0.0], [100.0, 50.0, 0.0]];
     assert_eq!(nearest_along(&line, [98.0, 20.0, 0.0]), 120.0);
+    let point = [[7.0, 752.0, 0.0]; 2];
+    assert_eq!(nearest_on(&point, [251.0, 752.0, 0.0]), point[0], "seen from the front, a stretch into the depth is a point");
     assert_eq!(between(&line, 50.0, 120.0), vec![[50.0, 0.0, 0.0], [100.0, 0.0, 0.0], [100.0, 20.0, 0.0]]);
 }
 
@@ -273,9 +294,25 @@ fn laid_in(prj: &Project, ends: [V3; 2], leave: [V3; 2], straight: f32, half: f3
     let mut space = Space::build(prj, &[0], &panel::positions(&prj.layout), &rules);
     let req = Request { kind: RouteKind::Wire, class: Default::default(), ignore: &[200], at: ends, leave, out: [0.0; 2], straight: [0.0, straight], area: 9.6, turn: radius, half, avoid: &[] };
     space.keep_ways_out(ends[0], ends[1], &req);
-    let stops: Vec<Stop> = stops.iter().enumerate().map(|(number, at)| Stop { number, at: *at, slant: false, joint: None }).collect();
+    let stops: Vec<Stop> = stops.iter().enumerate().map(|(number, at)| Stop { number, at: *at, slant: false, auto: false, joint: None }).collect();
     let others: Vec<Laid> = beside.iter().map(|b| Laid { points: b.line.clone(), half: b.half }).collect();
-    Laying { space: &space, req: &req, radius, rules: &rules, others: &others }.best_through(ends[0], ends[1], &stops, false, beside.map_or(&[][..], std::slice::from_ref)).unwrap()
+    Laying { space: &space, req: &req, radius, rules: &rules, automatic: &rules, others: &others, ducts: None, door: [false; 2] }.best_through(ends[0], ends[1], &stops, [false; 2], beside.map_or(&[][..], std::slice::from_ref)).unwrap()
+}
+
+/// One corner without room makes the others of a cable no tighter.
+#[test]
+fn a_corner_keeps_as_much_of_the_bend_radius_as_it_has_room_for() {
+    let prj = duct_frame();
+    let space = Space::build(&prj, &[0], &panel::positions(&prj.layout), &RoutingRules::default());
+    let radii = |way: &[V3]| {
+        let req = Request { kind: RouteKind::Cable, class: Default::default(), ignore: &[], at: [way[0], way[way.len() - 1]], leave: [[0.0; 3]; 2], out: [0.0; 2], straight: [0.0; 2], area: 9.6, turn: 8.0, half: 1.5, avoid: &[] };
+        space.bend_radii(way, 8.0, 40.0, &req)
+    };
+    let free = [[100.0, 100.0, 300.0], [500.0, 100.0, 300.0], [500.0, 130.0, 300.0], [800.0, 130.0, 300.0], [800.0, 400.0, 300.0]];
+    assert_eq!(radii(&free), [0.0, 20.0, 8.0, 40.0, 0.0]);
+    // Close round the device.
+    let round = radii(&[[200.0, 295.0, 60.0], [385.0, 295.0, 60.0], [385.0, 380.0, 60.0]]);
+    assert!((8.0..40.0).contains(&round[1]), "{round:?}");
 }
 
 /// From a slot to a terminal beside it: where the bend has no room for its radius behind the
@@ -305,7 +342,7 @@ fn a_wire_runs_straight_through_the_duct_to_a_slot_beside_its_terminal() {
 fn a_wire_joins_the_one_it_follows_in_the_duct() {
     let line = [[472.0, 446.0, 68.0], [472.0, 420.0, 68.0], [470.0, 396.0, 68.0], [536.0, 396.0, 69.0], [624.0, 396.0, 70.0], [624.0, 101.0, 70.0], [597.0, 101.0, 70.0], [467.0, 100.0, 70.0]];
     for (half, leave) in [(1.0, [0.0; 3]), (1.25, [0.0; 3]), (1.25, [0.0, 0.0, 1.0]), (1.5, [0.0, 0.0, 1.0]), (2.0, [0.0; 3])] {
-        let beside = Beside { line: line.to_vec(), half, before: 0, from: None, to: None };
+        let beside = Beside { line: line.to_vec(), half, before: 0, from: None, to: None, auto: [false; 2] };
         let (l, r) = laid_beside([[68.0, 483.0, 168.0], [467.0, 100.0, 90.0]], [[0.0, 0.0, 1.0], leave], 0.0, half, 8.0 * half, &[], Some(&beside));
         let points = &l.way.points;
         assert!(l.beside && r == 8.0 * half, "{half}: {l:?}");
@@ -393,8 +430,46 @@ fn a_way_onto_a_lane_from_its_own_start_needs_no_bend() {
     let space = Space::build(&prj, &[0], &panel::positions(&prj.layout), &rules);
     let (start, end) = ([1000.0, 300.0, 200.0], [1040.0, 300.0, 200.0]);
     let req = Request { kind: RouteKind::Wire, class: Default::default(), ignore: &[], at: [start, end], leave: [[0.0; 3]; 2], out: [0.0; 2], straight: [0.0; 2], area: 9.6, turn: 11.8, half: 1.5, avoid: &[] };
-    let laying = Laying { space: &space, req: &req, radius: 11.8, rules: &rules, others: &[] };
+    let laying = Laying { space: &space, req: &req, radius: 11.8, rules: &rules, automatic: &rules, others: &[], ducts: None, door: [false; 2] };
     for i in [0, 1] {
-        assert!(laying.join(i, start, false, &[start, end], 0.0).is_none_or(|w| w.2 == 0.0));
+        assert!(laying.join(i, start, (false, false, false), &[start, end], 0.0).is_none_or(|w| w.2 == 0.0));
     }
+}
+
+/// A step too short for two bends is left out where the way stays in the cable ducts, not where it would run across the
+/// mounting plate beside them.
+#[test]
+fn a_step_down_into_a_cable_duct_is_kept() {
+    // Ducts from x 25 to 65 and from y 735 to 775.
+    let within = |line: &[V3]| line.windows(2).filter(|s| s.iter().all(|q| q[0] < 65.0) || s.iter().all(|q| q[1] > 735.0)).map(|s| dist(s[0], s[1])).sum::<f32>();
+    let down = vec![[15.0, 702.0, 50.0], [45.0, 702.0, 50.0], [45.0, 755.0, 50.0], [363.0, 755.0, 50.0], [363.0, 640.0, 50.0]];
+    assert_eq!(unjogged(down.clone(), 60.0, [true; 2], &within), down);
+    let aside = vec![[45.0, 100.0, 50.0], [45.0, 755.0, 50.0], [200.0, 755.0, 50.0], [200.0, 745.0, 50.0], [363.0, 745.0, 50.0], [363.0, 640.0, 50.0]];
+    assert_eq!(unjogged(aside, 60.0, [true; 2], &within), vec![[45.0, 100.0, 50.0], [45.0, 755.0, 50.0], [363.0, 755.0, 50.0], [363.0, 640.0, 50.0]]);
+}
+
+/// Clicked on another route with one place only, the automatic routing lays both of its ends; without a place none.
+#[test]
+fn an_end_beside_another_route_without_a_place_is_laid_as_the_one_with_a_place() {
+    let lead = Laid { points: vec![[0.0; 3], [500.0, 0.0, 0.0]], half: 5.0 };
+    let auto = |joint: Option<Joint>, end: bool| {
+        let points: Vec<ControlPoint> = joint.map(|j| ControlPoint { joint: Some(j), auto: j == Joint::From && end, ..point(100.0, false) }).into_iter().collect();
+        let mut stops: Vec<Stop> = points.iter().map(|p| Stop { number: 0, at: p.at, slant: false, auto: p.auto, joint: p.joint }).collect();
+        let hand = Hand { points, leader: Some("-W1".into()), auto_end: joint == Some(Joint::To) && end, ..Default::default() };
+        Beside::of(&lead, &hand, 0, &mut stops, [true; 2]).unwrap().auto
+    };
+    for joint in [Joint::From, Joint::To] {
+        assert_eq!((auto(Some(joint), true), auto(Some(joint), false)), ([true; 2], [false; 2]), "{joint:?}");
+    }
+    assert_eq!(auto(None, true), [false; 2]);
+}
+
+/// Two routes that come together right in front of the hinge only go over it side by side all the same.
+#[test]
+fn a_lane_is_taken_however_short_it_is_in_front_of_the_hinge() {
+    let lanes = Lanes(vec![(0, vec![[44.0, 295.0, 0.0], [44.0, 753.5, 0.0], [32.0, 753.5, 0.0]], 1.0, 0.0)]);
+    let to_the_hinge = |x: f32| [[40.5, 753.5, 0.0], [x, 753.5, 0.0]];
+    assert!(!lanes.clear(0, &to_the_hinge(32.0), 1.0, 0.0));
+    // Past it for a moment within the door: that is no lane.
+    assert!(lanes.clear(0, &to_the_hinge(36.0), 1.0, 0.0));
 }

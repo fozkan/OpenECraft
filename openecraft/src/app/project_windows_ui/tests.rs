@@ -483,6 +483,26 @@ fn the_rights_of_a_shared_project_are_those_of_its_window_only() {
     assert!(!app.cmd_enabled(Cmd::PrintAll) && !app.cmd_enabled(Cmd::SaveAs));
 }
 
+/// Roadmap 2.25: what the Compare pane compares with belongs to a project, not to the pane.
+#[test]
+fn each_project_is_compared_with_its_own_source() {
+    let (mut app, _ctx) = app();
+    let n = second(&mut app, "Second");
+    app.compare_ui.open = true;
+    let revision = (*app.session.prj).clone();
+    app.compare_ui.set_state("Revision A".into(), revision);
+    app.activate(n);
+    assert!(app.compare_ui.source.is_none() && app.compare_ui.open, "the pane stays open and has nothing of the first project");
+    app.activate(MAIN);
+    assert_eq!(app.compare_ui.source.as_ref().map(|s| s.0.as_str()), Some("Revision A"));
+    // Another project in place of it.
+    let mut other = Project::new_with_id();
+    other.info.name = "Third".into();
+    app.replace_project(other, None);
+    assert_eq!(app.session.prj.info.name, "Third");
+    assert!(app.compare_ui.source.is_none());
+}
+
 /// A translation run shown for one project is never applied to another, and waits for its own.
 #[test]
 fn a_translation_run_stays_with_its_project() {

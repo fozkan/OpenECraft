@@ -20,6 +20,7 @@ use std::hash::{Hash, Hasher};
 use std::sync::{Arc, Mutex, OnceLock};
 pub use crate::model::symlib::{order_cmp, InputKind, SymbolInput, UserPin, UserSymbol};
 pub use inputs::library_key;
+pub mod dxf_keys;
 pub mod ema;
 mod front_view;
 pub mod inputs;

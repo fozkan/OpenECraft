@@ -392,6 +392,7 @@ Contactor coil KM (GOST)	Kontaktör bobini KM (GOST)
 Contactor main contacts KM (GB)	Kontaktör ana kontakları KM (GB)
 Contactor main contacts KM (GOST)	Kontaktör ana kontakları KM (GOST)
 Contactor main contacts MC (JIS)	Kontaktör ana kontakları MC (JIS)
+Contacts	Kontaklar
 Contacts of relays, contactors and timers	Rölelerin, kontaktörlerin ve zaman rölelerinin kontakları
 Contents	İçerik
 Continued on the next page	Sonraki sayfada devam ediyor
@@ -734,6 +735,7 @@ File name written into the file header	Dosya başlığına yazılan dosya adı
 Fill level (%)	Doluluk oranı (%)
 Filled area	Dolu alan
 Filter fan with outlet filter	Çıkış filtreli filtreli fan
+Filter pins…	Pimleri filtrele…
 Filter rating	Filtre inceliği
 Fire barriers and protection against thermal effects	Yangın bariyerleri ve termal etkilere karşı koruma
 Firmware version	Donanım yazılımı sürümü
@@ -930,6 +932,7 @@ Hour meter	Çalışma saati sayacı
 House connection box	Bina bağlantı kutusu
 Housing colour	Gövde rengi
 Housing material	Gövde malzemesi
+Housing part	Gövde parçası
 Hydraulic motor	Hidrolik motor
 Hydraulic oil	Hidrolik yağ
 Hydraulic power unit	Hidrolik güç ünitesi
@@ -1626,8 +1629,10 @@ Pilot lamp PL (JIS)	Sinyal lambası PL (JIS)
 Pilot light (NFPA)	Sinyal lambası (NFPA)
 Pilot line	Pilot hattı
 Pin connection diagram	Pin bağlantı şeması
+Pin side	Pin tarafı
 Pin side (male)	Pin tarafı (erkek)
 Pin terminal	Pin kablo pabucu
+Pin {} of plug {} has only the other side	{1} fişinin {0} pininin yalnızca diğer tarafı var
 Pipe	Boru
 Piston diameter	Piston çapı
 Piston rod diameter	Piston kolu çapı
@@ -1648,6 +1653,7 @@ Plug male pin	Fiş erkek pini
 Plug pin and socket	Fiş pini ve soketi
 Plug pin {}	Fiş pini {}
 Plug pins	Fiş pinleri
+Plug sides	Fiş tarafları
 Plug tag, e.g. -X10 (default: all plugs)	Konnektör etiketi, ör. -X10 (varsayılan: tüm konnektörler)
 Plug, socket outlet	Fiş, priz
 Plug-in jumper	Geçme köprü
@@ -1929,6 +1935,9 @@ Round punch	Yuvarlak zımba
 Route {}	Güzergah {}
 Route {} has no control point {}	{} güzergâhında {} numaralı ara nokta yok
 Routing list (3D)	Yönlendirme listesi (3D)
+Routing rule {}: nothing it applies to runs over the door hinge of the {}, step {} is skipped	Yönlendirme kuralı {}: uygulandığı hiçbir şey şuradaki menteşenin üzerinden geçmiyor: {}. Adım {} atlanıyor
+Routing rule {}: the cable duct, routing path or door crossing of step {} is gone, the step is skipped	Yönlendirme kuralı {}: {}. adımın kablo kanalı, yönlendirme yolu veya kapı geçişi artık yok, adım atlanıyor
+Routing rule {}: the wire {} does not run over the door hinge of the {}, step {} is skipped	Yönlendirme kuralı {}: {} teli şuradaki menteşenin üzerinden geçmiyor: {}. Adım {} atlanıyor
 Row {} not found	{} satırı bulunamadı
 Row {}: no job	Satır {}: iş emri yok
 Row {}: unknown status {}	Satır {}: bilinmeyen durum {}
@@ -1937,9 +1946,9 @@ Rule checks	Kural denetimleri
 Rule set verification	Kural seti doğrulaması
 Rule sets	Kural kümeleri
 Rule {}: no macro {}	Kural {}: {} makrosu yok
+Rule {}: the macro {} does not hold a whole page	Kural {}: {} makrosu sayfanın tamamını içermiyor
 Rule {}: {}	Kural {}: {}
 Rule {}: {} has no variant {}	Kural {}: {} makrosunun {} varyantı yok
-Rule {}: {} is no page macro	Kural {}: {} bir sayfa makrosu değil
 Run-up time	Yol alma süresi
 SELV, PELV, Electrical separation or none	SELV, PELV, Elektriksel ayırma veya yok
 SVG image (one page)	SVG görüntüsü (tek sayfa)
@@ -2089,6 +2098,7 @@ Socket outlet	Priz
 Socket outlet three-phase	Üç fazlı priz
 Socket outlet, 1 to 4 outlets	Priz, 1 ila 4 çıkışlı
 Socket outlets and power	Prizler ve güç
+Socket side	Soket tarafı
 Socket side (female)	Soket tarafı (dişi)
 Soft starter	Yumuşak yolverici
 Solar charge controller	Güneş şarj kontrol cihazı
@@ -2709,6 +2719,7 @@ direct (no ducts)	doğrudan (kanal yok)
 disturbing	rahatsız edici
 does not contain	içermez
 does not equal	eşit değildir
+door crossing {} ({})	kapı geçişi {} ({})
 draft	taslak
 enclosures not bayed	panolar yan yana bağlı değil
 equals	eşittir

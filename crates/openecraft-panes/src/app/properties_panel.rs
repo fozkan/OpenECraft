@@ -232,7 +232,11 @@ pub fn pin_column_widths(texts: &[f32], padding: f32, cap: f32) -> Vec<f32> {
 pub fn properties_pane(mut st: PropertiesState<'_>, idx: &Index, ui: &mut egui::Ui) -> PropertiesOut {
     let mut edits = Edits::default();
     st.properties_draw(ui, idx, &mut edits);
+    let changed_macro = edits.steps.iter().find_map(|s| if let Step::MacroValues { macro_box, .. } = s { Some(*macro_box) } else { None });
     let done = steps::apply(st.session, st.plugins, st.parts_db, edits);
+    if let Some(id) = changed_macro.filter(|_| !st.editor.selection.is_empty()) {
+        st.reselect_macro(id);
+    }
     let mut asked = st.asked;
     asked.messages.extend(done.notices.into_iter().map(|text| Message { text, ..Default::default() }));
     // A refusal that stays while the user drags (a size) is told once, not at every frame.
@@ -247,6 +251,16 @@ pub fn properties_pane(mut st: PropertiesState<'_>, idx: &Index, ui: &mut egui::
 }
 
 impl PropertiesState<'_> {
+    /// Leaves what is gone out of the selection after the macro `id` changed; the macro is selected if nothing is left.
+    fn reselect_macro(&mut self, id: u64) {
+        let page = &self.session.prj.pages[self.session.page];
+        let all = ops::all_ids(page);
+        self.editor.selection.retain(|item| all.contains(item));
+        if let Some(b) = page.macro_boxes.iter().find(|b| b.id == id).filter(|_| self.editor.selection.is_empty()) {
+            self.editor.selection = openecraft_core::macro_boxes::live_items(page, b);
+        }
+    }
+
     #[allow(clippy::too_many_lines)]
     fn properties_draw(&mut self, ui: &mut egui::Ui, idx: &Index, out: &mut Edits) {
         // The pane's tab and the window are titled Properties already.
@@ -263,6 +277,12 @@ impl PropertiesState<'_> {
             if nothing {
                 ui.disable();
             }
+        }
+        if let Some((b, m)) = super::macro_values_ui::placed_macro(&self.session.prj, pi, &self.editor.selection) {
+            if let Some(values) = super::macro_values_ui::values_card(ui, b, m) {
+                out.steps.push(Step::MacroValues { macro_box: b.id, values });
+            }
+            ui.add_space(6.0);
         }
         if sel.is_empty() {
             let pg = &self.session.prj.pages[pi];
@@ -819,7 +839,12 @@ impl PropertiesState<'_> {
                     for (input, value) in openecraft_core::symbol_inputs::inputs_of(&self.session.prj, &s.sym) {
                         ui.label(&input.name);
                         let id = egui::Id::unique(("symbol_input_value", s.id, &input.name));
-                        if let Some(value) = super::symbol_inputs_ui::value_field(ui, id, &input, value.as_deref()) {
+                        let giver = super::macro_values_ui::giver(&self.session.prj, pi, s.id, &input.name);
+                        let field = ui.add_enabled_ui(giver.is_none(), |ui| super::symbol_inputs_ui::value_field(ui, id, &input, value.as_deref()));
+                        if let Some(of) = giver {
+                            field.response.on_hover_text(tr_fmt!("Input {} is given by the macro {}. Change the values of the macro", input.name, of));
+                        }
+                        if let Some(value) = field.inner {
                             out.steps.push(Step::SymbolInput { symbol: s.id, name: input.name.clone(), value });
                         }
                         ui.end_row();

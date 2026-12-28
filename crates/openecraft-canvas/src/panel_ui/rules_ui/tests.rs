@@ -247,3 +247,13 @@ fn the_network_and_the_rules_of_a_large_cabinet_are_shown_in_time() {
     an.id = id + 1;
     assert!(!Rc::ptr_eq(&before, &ui.drawing(&prj, &an, 0)));
 }
+
+#[test]
+fn a_rule_can_be_given_a_door_crossing_from_the_menu() {
+    let mut prj = demo_project();
+    let id = prj.new_id();
+    prj.layout.enclosures[0].door_crossings.push(openecraft_core::routing3d::DoorCrossing { id, name: "C1".into(), y: 100.0, width: 50.0, ..Default::default() });
+    let name = format!("door crossing C1 ({})", prj.layout.enclosures[0].name);
+    assert!(objects(&prj, 0).contains(&(id, name.clone())));
+    assert_eq!(step_text(&prj, Take::Avoid, id), format!("not through: {name}"));
+}

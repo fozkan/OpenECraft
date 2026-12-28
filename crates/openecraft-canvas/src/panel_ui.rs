@@ -4783,7 +4783,7 @@ impl PanelUi {
         let sc = crate::shortcuts::get(ui.ctx());
         let enter = !ui.ctx().egui_wants_keyboard_input() && ui.input(|i| sc.action_pressed(i, Action::FinishPolyline));
         self.hand_asked(prj, an);
-        self.control_feedback(an);
+        self.control_feedback(prj, an);
         let hung = plate.filter(|_| matches!(self.tool, Tool::PlaceDevice(_) | Tool::Accessory(_))).and_then(|q| self.hang_on(ui, &resp, prj, db, ei, self.face, q, self.zoom));
         if self.tool == Tool::Select && self.double_click_other && gestures.double_clicked(MouseAction::OpenProperties, &resp, mods) && !self.pick().is_empty() {
             self.show_schematic = true;

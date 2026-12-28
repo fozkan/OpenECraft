@@ -44,7 +44,7 @@ use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, Shutdown, SocketAddr, TcpListener, Tc
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU8, AtomicUsize, Ordering};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
-use std::collections::{BTreeMap, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::sync::{Arc, Condvar, Mutex, OnceLock};
 use std::thread::JoinHandle;
 use std::time::{Duration, SystemTime};
@@ -167,6 +167,11 @@ impl std::fmt::Debug for Announcement {
 /// system.
 static PROGRAM: OnceLock<u32> = OnceLock::new();
 
+/// The hosts of this program that run now, by the name of their key ([`wire::Secret::name`]): a guest
+/// knows by it a host that is a session of the same program, also on a computer that does not know
+/// its name ([`share::computer`]).
+static HOSTS: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
+
 pub(crate) fn program_number(fs: &dyn FileSystem) -> u32 {
     *PROGRAM.get_or_init(|| fs.nonce() as u32)
 }
@@ -238,6 +243,58 @@ struct Published {
 }
 
 type Shared = Arc<(Mutex<Published>, Condvar)>;
+
+/// Tells the guests of a host what is on the disk by now, from any thread ([`Host::teller`]).
+#[derive(Clone)]
+pub struct Teller {
+    published: Shared,
+    /// None on this computer: its host needs no lease.
+    lease: Option<share::Checker>,
+}
+
+impl Teller {
+    /// Gives the guests the transaction `txn` the journal holds under `seq`, on the disk
+    /// already. One that sets whole fields, whose values the journal does not hold, makes
+    /// them read the files again ([`Teller::reset`]).
+    pub fn publish(&self, seq: u64, txn: &Txn) {
+        if txn.ops.iter().any(|op| !matches!(op, Op::Typed(t) if !t.is_whole_objects())) {
+            return self.reset(seq);
+        }
+        self.change(|p| {
+            p.txns.push_back((seq, txn.clone()));
+            while p.txns.len() > KEPT {
+                if let Some((dropped, _)) = p.txns.pop_front() {
+                    p.floor = dropped;
+                }
+            }
+        });
+    }
+
+    /// The guests read the files again for what the host has up to `seq` (a change the
+    /// journal holds no values of, a line it could not take, a replay).
+    pub fn reset(&self, seq: u64) {
+        self.change(|p| {
+            p.epoch += 1;
+            p.floor = seq;
+            p.txns.clear();
+        });
+    }
+
+    fn change(&self, f: impl FnOnce(&mut Published)) {
+        let (lock, published) = &*self.published;
+        if let Ok(mut p) = lock.lock() {
+            f(&mut p);
+        }
+        published.notify_all();
+    }
+
+    /// Whether the host may confirm a transaction now, on the disk already: always on this
+    /// computer; on a share while it holds the lease ([`share::Hosting::confirm`]), so that a
+    /// host that woke after a takeover confirms nothing the new host does not replay.
+    pub fn confirm(&self) -> Result<(), LeaseError> {
+        self.lease.as_ref().map_or(Ok(()), share::Checker::confirm)
+    }
+}
 
 /// Answers [`Request::Since`] from what the host published, waiting up to `wait` for a transaction after `after`.
 fn since(shared: &Shared, after: u64, epoch: u64, wait: Duration) -> Answer {
@@ -517,6 +574,7 @@ impl Host {
         let connections = Arc::new(AtomicUsize::new(0));
         let serving = Arc::clone(&connections);
         let thread = std::thread::Builder::new().name("local-host".into()).spawn(move || listen(&listener, &mode, &tx, &wake, &stopped, &shared, wait, &serving))?;
+        HOSTS.lock().unwrap_or_else(std::sync::PoisonError::into_inner).insert(key.clone());
         Ok(Host { incoming, port, wake_at, stop, thread: Some(thread), guard, published, key, connections, approvals })
     }
 
@@ -535,39 +593,23 @@ impl Host {
         self.incoming.try_iter().collect()
     }
 
-    /// Gives the guests the transaction `txn` the journal holds under `seq`, on the disk
-    /// already. One that sets whole fields, whose values the journal does not hold, makes
-    /// them read the files again ([`Host::reset`]).
+    /// Tells the guests of this host, also from a job.
+    pub fn teller(&self) -> Teller {
+        let lease = match &self.guard {
+            Guard::Lease(hosting) => Some(hosting.checker()),
+            Guard::Lock { .. } => None,
+        };
+        Teller { published: Arc::clone(&self.published), lease }
+    }
+
+    /// [`Teller::publish`].
     pub fn publish(&self, seq: u64, txn: &Txn) {
-        if txn.ops.iter().any(|op| !matches!(op, Op::Typed(t) if !t.is_whole_objects())) {
-            return self.reset(seq);
-        }
-        self.change(|p| {
-            p.txns.push_back((seq, txn.clone()));
-            while p.txns.len() > KEPT {
-                if let Some((dropped, _)) = p.txns.pop_front() {
-                    p.floor = dropped;
-                }
-            }
-        });
+        self.teller().publish(seq, txn);
     }
 
-    /// The guests read the files again for what the host has up to `seq` (a change the
-    /// journal holds no values of, a line it could not take, a replay).
+    /// [`Teller::reset`].
     pub fn reset(&self, seq: u64) {
-        self.change(|p| {
-            p.epoch += 1;
-            p.floor = seq;
-            p.txns.clear();
-        });
-    }
-
-    fn change(&self, f: impl FnOnce(&mut Published)) {
-        let (lock, published) = &*self.published;
-        if let Ok(mut p) = lock.lock() {
-            f(&mut p);
-        }
-        published.notify_all();
+        self.teller().reset(seq);
     }
 
     /// Whether a guest follows the host now: its transactions then reach the disk before it
@@ -607,14 +649,9 @@ impl Host {
         }
     }
 
-    /// Whether the host may confirm a transaction now, on the disk already: always on this
-    /// computer; on a share while it holds the lease ([`share::Hosting::confirm`]), so that a
-    /// host that woke after a takeover confirms nothing the new host does not replay.
+    /// [`Teller::confirm`].
     pub fn confirm(&self) -> Result<(), LeaseError> {
-        match &self.guard {
-            Guard::Lease(hosting) => hosting.confirm(),
-            Guard::Lock { .. } => Ok(()),
-        }
+        self.teller().confirm()
     }
 
     /// Whether another program took over the folder of this host on a share: it writes and
@@ -636,6 +673,7 @@ impl Host {
 
 impl Drop for Host {
     fn drop(&mut self) {
+        HOSTS.lock().unwrap_or_else(std::sync::PoisonError::into_inner).remove(&self.key);
         self.stop.store(true, Ordering::SeqCst);
         // Wakes the listener from its wait for a connection. One that cannot be woken (no socket
         // is left to this program, its queue of connections is full) is left to end at its next
@@ -1307,7 +1345,7 @@ impl Client {
         share::peer::device_key(&file.device)?;
         let device = share::peer::device().ok()?;
         let port = file.address.rsplit_once(':').and_then(|(_, port)| port.parse().ok())?;
-        // Of this program only on this computer (two windows): the host answers on its thread then.
+        // The number says nothing of a program of another computer.
         let pid = if share::same_computer(&file.computer, here) { file.pid } else { 0 };
         let host = Announcement { v: VERSION, port, key: String::new(), device: file.device.clone(), client: file.client, session: file.session.clone(), app: file.app.clone(), pid, computer: file.computer.clone() };
         Some(Client { host: Box::new(host), author: String::new(), via: Via::Share { address: file.address.clone(), secret, admission: admission.map(Box::new) }, admissions: None, peers: Peers::of(device) })
@@ -1323,6 +1361,11 @@ impl Client {
         match &self.via {
             Via::Local { secret, .. } | Via::Share { secret, .. } => secret.name(),
         }
+    }
+
+    /// Whether the host is a session of this program (two of its windows): it answers on its thread then.
+    pub(crate) fn is_of_this_program(&self) -> bool {
+        HOSTS.lock().unwrap_or_else(std::sync::PoisonError::into_inner).contains(&self.awaited_name())
     }
 
     fn ask(&self, request: Request) -> Result<Answer, Failed> {
@@ -1348,7 +1391,7 @@ impl Client {
             if share::peer::device_key(&self.host.device).as_deref() != Some(host.key.as_str()) {
                 return Err(Failed::OtherKey(tr("Another computer or user than the one of the session file answers as the host of the project: nothing is sent to it").to_string()));
             }
-            sealed.stream().set_read_timeout(Some(wait)).map_err(no_answer)?;
+            sealed.wait_at_most(wait).map_err(no_answer)?;
             if let Ok(mut met) = self.peers.met.lock() {
                 *met = Some(host.clone());
             }

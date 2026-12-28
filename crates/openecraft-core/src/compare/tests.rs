@@ -615,3 +615,30 @@ fn a_page_taken_from_another_project_joins_its_block_and_no_other() {
         }
     }
 }
+
+#[test]
+fn configurations_taken_from_another_project_repeat_no_id() {
+    use crate::model::config::ConfigInstance;
+    let mut to = demo_project();
+    let mut from = to.clone();
+    let (page, far) = (to.pages[0].id, to.peek_id().0 + 50);
+    let instance = |id, name: &str, section| ConfigInstance { id, name: name.into(), section, ..Default::default() };
+    from.sections = vec![crate::model::Section { id: 900, number: "1".into(), ..Default::default() }, crate::model::Section { id: 901, number: "2".into(), ..Default::default() }];
+    to.sections = vec![crate::model::Section { id: 900, number: "1".into(), ..Default::default() }, crate::model::Section { id: 901, number: "9".into(), ..Default::default() }];
+    to.fix_next_id();
+    let own = to.new_id();
+    to.configuration.instances = vec![instance(own, "old", 0)];
+    from.configuration.instances = vec![instance(own, "new", 900), instance(page, "B", 901), instance(far + 1000, "C", 0)];
+    // Renamed, it is known by its structure identifiers.
+    for prj in [&mut to, &mut from] {
+        prj.configuration.instances[0].structure = [("function".to_string(), "PU1".to_string())].into();
+    }
+    take(&mut to, &from, &Item::Section(Section::Configuration));
+    let got: Vec<(&str, u64)> = to.configuration.instances.iter().map(|i| (i.name.as_str(), i.section)).collect();
+    assert_eq!(got, [("new", 900), ("B", 0), ("C", 0)]);
+    assert_eq!(to.configuration.instances[0].id, own, "one it has keeps its id");
+    let ids = to.object_ids();
+    assert_eq!(ids.iter().collect::<std::collections::BTreeSet<_>>().len(), ids.len());
+    let next = to.new_id();
+    assert!(!ids.contains(&next) && next > far + 1000);
+}

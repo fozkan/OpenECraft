@@ -92,6 +92,36 @@ fn split_projects_are_saved_in_place() {
 }
 
 #[test]
+fn a_project_folder_moved_into_a_folder_of_its_own_replaces_no_project_there() {
+    let dir = temp_dir("session-place-taken");
+    std::fs::write(dir.join("notes.txt"), "other files").unwrap();
+    let there = dir.join("plant").join("plant.oecproj");
+    ProjectFolderStore::create(&there, &openecraft_core::sample::demo_project()).unwrap();
+    let files = || {
+        let (mut files, mut dirs) = (std::collections::BTreeMap::new(), vec![dir.clone()]);
+        while let Some(next) = dirs.pop() {
+            for path in std::fs::read_dir(next).unwrap().flatten().map(|e| e.path()) {
+                if path.is_dir() {
+                    dirs.push(path);
+                } else {
+                    files.insert(path.clone(), std::fs::read(&path).unwrap());
+                }
+            }
+        }
+        files
+    };
+    let before = files();
+    for origin in [engine::Origin::Cli, engine::Origin::Mcp] {
+        let mut s = session();
+        s.origin = origin;
+        s.replace(Project::new_default(), None);
+        let refused = s.save(Some(dir.join("plant.oecproj").to_str().unwrap())).unwrap_err();
+        assert!(refused.contains(there.parent().unwrap().to_str().unwrap()), "{refused}");
+        assert!(files() == before && s.path.is_none(), "nothing of the project there changes");
+    }
+}
+
+#[test]
 fn a_save_keeps_the_changes_another_program_made_to_a_split_project() {
     let dir = temp_dir("session-foreign");
     let index = dir.join("demo.oecp");

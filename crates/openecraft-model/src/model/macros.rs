@@ -3,7 +3,7 @@
 //! ([`super::Project::component_classes`], roadmap 2.49); the functions on it are in `crate::macros`
 //! and `crate::macro_class` of `openecraft-design`.
 
-use super::macro_class::{Binding, Children, Combination, Parameter};
+use super::macro_class::{Binding, Children, Combination, Component, Parameter};
 use super::ops::Clip;
 use super::{Page, PageKind};
 use openecraft_i18n::tr_fmt;
@@ -103,6 +103,9 @@ pub struct Macro {
     /// The values that can be inserted together; empty: all.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub combinations: Vec<Combination>,
+    /// The macros it contains, in their order.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub components: Vec<Component>,
     /// The items of `clip` its bindings and the other variants know by key.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub children: Children,
@@ -135,9 +138,9 @@ pub struct Macro {
 }
 
 impl Macro {
-    /// Whether the macro has parameters, bindings or combinations; one without is inserted as its items are.
+    /// Whether the macro has parameters, bindings, combinations or components; one without is inserted as its items are.
     pub fn is_class(&self) -> bool {
-        !self.parameters.is_empty() || !self.bindings.is_empty() || !self.combinations.is_empty()
+        !self.parameters.is_empty() || !self.bindings.is_empty() || !self.combinations.is_empty() || !self.components.is_empty()
     }
 
     /// Key of the representation type of the macro's own items, or of the one asked for

@@ -63,6 +63,12 @@ impl NewFolder {
         NewFolder { fs, manifest: manifest.to_path_buf(), aside: aside.into(), made: Mutex::default() }
     }
 
+    /// Why nothing is written into its folder, which is not empty.
+    pub(super) fn not_empty(&self) -> String {
+        let dir = self.manifest.parent().unwrap_or(Path::new(""));
+        layout::not_empty(dir, &self.fs.list(dir).unwrap_or_default())
+    }
+
     fn made(&self) -> MutexGuard<'_, Made> {
         self.made.lock().unwrap_or_else(|e| e.into_inner())
     }

@@ -11,6 +11,7 @@
 //! host's journal holds that it lacks, numbers its lines after every number it saw and
 //! journals what the old host never confirmed; or it follows the program that took over first.
 
+use super::telling::Word;
 use super::Session;
 use openecraft_core::engine::journal::{Line, LineOp};
 use openecraft_core::engine::{self, log, replay as engine_replay, Op, Txn};
@@ -18,6 +19,7 @@ use openecraft_core::model::Project;
 use openecraft_core::store::local::guest::{Event, Guest};
 use openecraft_core::store::{journal, journal_history, layout, local, replay, share, ProjectFolderStore, ProjectStore};
 use openecraft_i18n::{tr, tr_fmt};
+use openecraft_jobs::Runner;
 use std::collections::{BTreeMap, VecDeque};
 use std::path::Path;
 use std::sync::Arc;
@@ -386,6 +388,7 @@ impl Session {
     /// the old host's lines it did not read as folded) and hands the lease back.
     fn give_up_share(&mut self, resend: Vec<(u64, Txn)>, seen: u64, why: String) {
         self.requests.clear();
+        self.to_guests.finish();
         self.host = None;
         self.lease = None;
         self.replayed.clear();
@@ -443,16 +446,37 @@ impl Session {
     /// read the files again. On a share the host also checks its lease after the flush: one
     /// that lost it publishes nothing (the new host does not replay what it wrote then), and a
     /// check that failed for a moment (the share) makes the guests read the files again, as a
-    /// line not published would leave a gap in what they follow.
+    /// line not published would leave a gap in what they follow. The window waits for neither: they hear it once both are done
+    /// ([`super::telling`]).
     pub(super) fn publish(&mut self, recorded: Vec<(u64, Txn)>, refused: bool) {
         let (Some(host), Some(journal)) = (&self.host, &mut self.journal) else { return };
-        let guests = host.has_guests();
-        if refused || (guests && journal.flush().is_err()) || (guests && host.confirm().is_err()) {
-            return host.reset(journal.seq());
+        if refused {
+            let seq = journal.seq();
+            return self.tell(Word::Reset(seq));
         }
-        for (seq, txn) in &recorded {
-            host.publish(*seq, txn);
+        // Nobody follows and nobody waits for an answer: the next guest reads them from the disk.
+        if !host.has_guests() && self.to_guests.is_over() {
+            for (seq, txn) in &recorded {
+                host.publish(*seq, txn);
+            }
+            return;
         }
+        let (flush, seq) = (journal.flush_beside(), journal.seq());
+        self.tell(Word::Lines { lines: recorded, flush, seq });
+    }
+
+    /// Tells the guests `word` after what they are still to hear, beside the window where the session has a runner.
+    fn tell(&self, word: Word) {
+        if let Some(host) = &self.host {
+            self.to_guests.tell(&self.runner.clone().unwrap_or_else(Runner::inline), host.teller(), word);
+        }
+    }
+
+    /// The answer to a request, after the lines the guests are still to hear.
+    fn tell_answer(&mut self, reply: local::Reply, answer: local::Answer) {
+        let applied = matches!(answer, local::Answer::Applied { .. } | local::Answer::AppliedBefore { .. });
+        let flush = self.journal.as_mut().filter(|_| applied).map(journal::Journal::flush_beside);
+        self.tell(Word::Answer { reply, answer, flush });
     }
 
     /// Takes what the host this session follows answered and published: confirmations,
@@ -944,7 +968,7 @@ impl Session {
             changed |= matches!(answer, Some(local::Answer::Applied { .. })) || self.history.rev != rev;
             // Without an answer the connection closes: the guest hears none ([`local::Failed::Unanswered`]).
             if let Some(answer) = answer {
-                reply.answer(answer);
+                self.tell_answer(reply, answer);
             }
         }
         self.serving = false;
@@ -977,6 +1001,7 @@ impl Session {
             // A Save as ended with it: the project left this host with its folder.
             return;
         }
+        self.to_guests.finish();
         let Some(host) = self.host.take() else { return };
         self.keep_approvals(&host);
         drop(host);
@@ -1027,6 +1052,7 @@ impl Session {
             }
         }
         self.requests.clear();
+        self.to_guests.finish();
         // The lease of a share went with the host (handed over, unless lost): nothing fences a
         // write from here, and what that fold left stays in the journal.
         if let Some(host) = self.host.take() {
@@ -1151,8 +1177,8 @@ impl Session {
         self.journaled = self.history.log().entries().last().map_or(0, |e| e.seq);
         let now = (self.clock)();
         (self.unfolded_since, self.last_edit) = (Some(now), now);
-        if let (Some(host), Some(journal)) = (&self.host, &self.journal) {
-            host.reset(journal.seq());
+        if let Some(seq) = self.journal.as_ref().map(journal::Journal::seq) {
+            self.tell(Word::Reset(seq));
         }
         if found > 0 || list.len() != listed {
             self.replay_list = super::next_list();
@@ -1234,21 +1260,22 @@ impl Session {
         }
     }
 
-    /// Applies a transaction of another program as one step, journaled and flushed before
-    /// it is confirmed (others act on it), its line naming `author`. An op whose value changed here meanwhile refuses it
-    /// whole. On a share only while this session holds the lease (`share::confirmed`): one that
+    /// Applies a transaction of another program as one step, journaled, and flushed before
+    /// it is confirmed (others act on it: [`Session::tell_answer`]), its line naming `author`. An op whose value changed here meanwhile refuses it
+    /// whole. On a share only while this session holds the lease: one that
     /// lost it, or cannot check it for a moment (the share), answers nothing (none), and the
     /// guest sends it again, to this host or the new one. A check of the lease that fails after
     /// the line is written answers nothing either: whether the new host read the line is not
     /// known. A transaction sent again that is in the project already is known by its name and
     /// not applied a second time ([`journal::Journal::number_of`]).
     fn apply_for_client(&mut self, txn: openecraft_core::engine::Txn, author: &str) -> Option<local::Answer> {
-        let lease = |s: &Self| s.host.as_ref().map_or(Ok(()), local::Host::confirm);
+        if self.host.as_ref().is_some_and(|host| host.confirm().is_err()) {
+            return None;
+        }
         let mut before_now = false;
-        let apply = |s: &mut Self| {
-            if let Some((j, seq)) = s.journal.as_mut().and_then(|j| j.number_of(&txn.sent).map(|seq| (j, seq))) {
+        let apply = |s: &mut Self| -> Result<u64, String> {
+            if let Some(seq) = s.journal.as_ref().and_then(|j| j.number_of(&txn.sent)) {
                 before_now = true;
-                _ = j.flush();
                 return Ok(seq);
             }
             let last = |s: &Self| s.history.log().entries().last().map_or(0, |e| e.seq);
@@ -1268,20 +1295,15 @@ impl Session {
             applied.map_err(|e| e.to_string())?;
             // The guest's step, not this session's own ([`Session::leave_lost_host`]).
             s.own_lines.retain(|(seq, own, _)| *seq <= before || *own <= made);
-            // A journal that cannot write keeps the line in memory and the folds write the change: applied all the same.
-            let seq = s.journal.as_mut().map_or(0, |j| {
-                _ = j.flush();
-                j.seq()
-            });
+            let seq = s.journal.as_ref().map_or(0, journal::Journal::seq);
             s.confirmed.extend(before + 1..=seq);
             Ok(seq)
         };
-        match share::confirmed(self, lease, apply) {
-            share::Confirmed::Applied(seq) if before_now => Some(local::Answer::AppliedBefore { seq }),
-            share::Confirmed::Applied(seq) => Some(local::Answer::Applied { seq }),
-            share::Confirmed::Refused(why) => Some(local::Answer::Refused(why)),
-            share::Confirmed::Unanswered => None,
-        }
+        Some(match apply(self) {
+            Ok(seq) if before_now => local::Answer::AppliedBefore { seq },
+            Ok(seq) => local::Answer::Applied { seq },
+            Err(why) => local::Answer::Refused(why),
+        })
     }
 
     /// The window has the focus (`focused`) in this frame. When it loses it (another program

@@ -144,3 +144,27 @@ fn a_page_repeated_with_its_ids_keeps_the_lines_a_move_left_from_its_own_symbols
     assert_eq!(line(last), (last.wires[0].id, last.symbols[0].id));
     assert_ne!(line(last), (wire, symbol));
 }
+
+#[test]
+fn what_a_configuration_lacks_is_named() {
+    use openecraft_core::macro_class::instances;
+    use openecraft_core::model::config::Pin;
+    let mut prj = demo_project();
+    let lib = serde_json::from_str(r#"{"macros": [{"name": "Station", "components": [{"key": "pump", "macro": "Pump"}]}, {"name": "Pump", "kind": "Page"}]}"#).unwrap();
+    let id = instances::create(&mut prj, &lib, "North", "Station").unwrap();
+    instances::pin(&mut prj, id, "pump", Some(Pin::Off)).unwrap();
+    prj.pages[1].made_by = Some(macro_box::MadeBy { instance: id, path: "pump".into() });
+    // What the configurator generated has no configuration.
+    prj.pages[2].made_by = Some(macro_box::MadeBy { instance: 0, path: "rule1".into() });
+    assert_eq!(verify_data(&prj).findings, verify_data(&demo_project()).findings);
+    let found = |prj: &Project, severity: Severity| -> Vec<String> { verify_data(prj).findings.into_iter().filter(|f| f.severity == severity).map(|f| f.message).collect() };
+    let mut lost = prj.clone();
+    lost.component_classes.retain(|m| m.name != "Pump");
+    assert_eq!(found(&lost, Severity::Error), ["Configuration North: the project does not have the macro Pump"]);
+    let mut pinned = prj.clone();
+    pinned.configuration.instances[0].pins.insert("motor".into(), Pin::On);
+    assert_eq!(found(&pinned, Severity::Warning), ["Configuration North: there is no component motor any more, but it is pinned"]);
+    prj.configuration.instances.clear();
+    let page = &prj.pages[1].name;
+    assert_eq!(found(&prj, Severity::Warning), [format!("Page {page} was generated as pump by a configuration that no longer exists")]);
+}

@@ -264,12 +264,12 @@ d'objets sous forme de définition – les appareils (d'autres types d'objets su
 niveau par niveau : selon la structure (`structure`), un appareil figurant aussi sous ses autres désignations, selon
 le type (`type`) ou selon la valeur d'un format comme `{"format": "device.location"}`. Sans niveaux, la vue est une
 liste. `leaf` donne le titre d'un objet, `sorts` l'ordre et `columns` d'autres textes, tous sous forme de formats ;
-chacune des `inputs` est un texte qui garde les objets qui le contiennent. Douze vues sont intégrées,
+chacune des `inputs` est un texte qui garde les objets qui le contiennent. Treize vues sont intégrées,
 `devices_by_structure`, `devices_by_type`, `pages`, `pages_by_structure`, `connections` (les unités de numérotation des liaisons, racine
 `wire_unit`, issues de l'analyse), `cables`, `messages` (les messages de la vérification, racine `issue`),
 `comments` (les commentaires de la revue, racine `comment`), `plc` (les canaux des cartes API, placés et libres,
 racine `plc_point`), `terminal_strips` (bornes et bornes de réserve, racine `strip_terminal`), `plugs` (broches et
-broches inutilisées, racine `plug_contact`) et `unplaced` (ce qui n'a pas encore de symbole, racine `unplaced`), et les plugins peuvent en apporter d'autres. `define_view` enregistre
+broches inutilisées, racine `plug_contact`), `plug_sides` (les côtés des broches, racine `plug_side`) et `unplaced` (ce qui n'a pas encore de symbole, racine `unplaced`), et les plugins peuvent en apporter d'autres. `define_view` enregistre
 une vue dans le projet (celle du même nom est remplacée, le nom d'une vue intégrée est refusé) et `delete_view` en
 supprime une ; le dossier du projet garde chacune dans son propre fichier. `list_views` liste toutes les vues, et
 `run_view` affiche un groupe d'une vue, même d'une vue donnée en JSON sans l'enregistrer : les groupes qu'il contient

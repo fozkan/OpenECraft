@@ -1024,6 +1024,7 @@ fn whole_ids(item: &Item) -> Vec<u64> {
 fn renew(prj: &mut Project, item: &mut Item) {
     match item {
         Item::Page(pg) => {
+            pg.drop_provenance();
             pg.id = prj.new_id();
             // In effect while they get them, so that a point keeps its wire whichever of them is off.
             let off: Vec<u64> = pg.switched_off.iter().map(|s| s.item.id()).collect();

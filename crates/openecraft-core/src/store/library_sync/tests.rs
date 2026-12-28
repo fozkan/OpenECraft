@@ -877,6 +877,31 @@ fn a_source_without_items_of_the_standard_is_named() {
     assert!(e.contains("acme"), "{e}");
 }
 
+/// A master of an older version holds the symbol of a DXF block by its older key (#2156).
+#[test]
+fn a_dxf_symbol_of_an_older_master_is_taken_by_its_key_of_today_once() {
+    let mut master = demo_project();
+    master.symbols.push(UserSymbol { key: "dxf_demo".into(), name: "DEMO".into(), ..Default::default() });
+    let memory = MemoryFs::new();
+    let fs: Fs = Arc::new(memory);
+    let (from, to) = (PathBuf::from("/m/m.oecproj"), PathBuf::from("/p/p.oecproj"));
+    ProjectFolderStore::create_in(&fs, &from, &master).unwrap();
+    ProjectFolderStore::create_in(&fs, &to, &demo_project()).unwrap();
+    let rec = Arc::new(Mutex::new(Computer::default()));
+    let mut w = writer(&rec, || 1_000);
+    let prj = load(&fs, &to);
+    let (_, next) = sync_and_save(&fs, &to, &prj, Path::new("/m"), &[], &mut w);
+    for prj in [next, load(&fs, &to)] {
+        let keys: Vec<&str> = prj.symbols.iter().filter(|u| u.name == "DEMO").map(|u| u.key.as_str()).collect();
+        assert_eq!(keys, ["user:dxf:demo"]);
+        assert_eq!(prj.library_id("symbol", "user:dxf:demo"), Project::derived_library_id("symbol", "dxf_demo"));
+        assert!(!prj.library_ids.get("symbol").is_some_and(|ids| ids.contains_key("dxf_demo")));
+        // Nothing to take again.
+        let again = sync(&*fs, &prj, to.parent(), Path::new("/m"), true, &[]).unwrap().answer;
+        assert_eq!(again["taken"], 0, "{again}");
+    }
+}
+
 #[test]
 fn a_symbol_retired_in_the_master_is_retired_in_the_project_that_places_it() {
     let (p, prj) = pair("retired");

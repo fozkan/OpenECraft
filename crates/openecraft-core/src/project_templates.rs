@@ -241,7 +241,7 @@ pub fn values(def: &TemplateDefinition, given: &BTreeMap<String, String>) -> Res
 
 fn holds(condition: &str, values: &[(String, String)]) -> Result<bool, String> {
     let options = values.iter().map(|(n, v)| ConfigOption { name: n.clone(), choices: Vec::new(), value: v.clone() }).collect();
-    Configuration { options, rules: Vec::new() }.holds(condition)
+    Configuration { options, ..Default::default() }.holds(condition)
 }
 
 /// Mistakes in the definition of a template: names, defaults, formulas and page

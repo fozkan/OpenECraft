@@ -697,6 +697,16 @@ Felder; ihr Kennzeichenblock enthält ihren Funktionstext und wird wie der der a
 Symbole platziert, gezogen und in *Eigenschaftsplatzierung* (*Darstellung* in den
 Eigenschaften) eingestellt.
 
+Leistenkennzeichen und Nummer einer Klemme sowie Kartenkennzeichen und Adresse eines
+SPS-Punkts werden wie das Kennzeichen einer Spule gezogen: das Symbol wählen, dann den Text
+ziehen. *Bearbeiten › Textposition zurücksetzen* (auch im Kontextmenü) bringt das
+Kennzeichen, die Bezeichnung oder den Namen und den Querverweis der gewählten Symbole an
+ihren automatischen Platz zurück, einen Text des Symbols in sein Feld; Befehle: `move_text`,
+`reset_text`. In der Seitendatei platzieren `tag_offset` und `label_place` auch diese Texte.
+Zeigt der Kennzeichenblock eines SPS-Punkts einen Funktionstext, platziert `tag_offset`
+diesen Block, und das Kartenkennzeichen bleibt in seinem Feld; es wird dann durch Ziehen oder
+mit `move_text` verschoben.
+
 ## Textmodus
 
 *Bearbeiten › Textmodus* (Umschalt + T) zeigt jeden Text der gewählten Symbole und

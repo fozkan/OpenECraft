@@ -617,6 +617,14 @@ PLC inputs and outputs write their card tag and their address in fields of their
 their tag block holds their function text and is placed, dragged and set in *Property
 placement* (*Display* in the properties) like that of the other symbols.
 
+The strip tag and number of a terminal and the card tag and address of a PLC point are dragged
+like the tag of a coil: select the symbol, then drag the text. *Edit › Reset text position*
+(also in the context menu) takes the tag, the label or name and the cross reference of the
+selected symbols back to their automatic place, a text of the symbol to its field; commands:
+`move_text`, `reset_text`. In the page file `tag_offset` and `label_place` place these texts too.
+Where the tag block of a PLC point shows a function text, `tag_offset` places that block and the
+card tag stays in its field; it is then moved by dragging it or with `move_text`.
+
 ## Text mode
 
 *Edit › Text mode* (Shift + T) shows every text of the selected symbols and wires in a

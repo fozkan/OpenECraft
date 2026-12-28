@@ -10,7 +10,7 @@
 
 use crate::compare::changes::{fields, Kind};
 use crate::compare::page_name;
-use crate::engine::journal::LineOp;
+use crate::engine::journal::{Line, LineOp};
 use crate::engine::object::{Object, ObjectKind, Place, PropRef, Value};
 use crate::engine::op::FieldValue;
 use crate::engine::{objects_on, Origin, TypedOp};
@@ -19,7 +19,8 @@ use crate::model::structure::{Aspect, Dt};
 use crate::model::structure_levels::{at_or_below, renamed};
 use crate::model::{Page, Project, SymbolInst};
 use crate::revision::{symbol_details, text_details, wire_details};
-use crate::store::journal_history::{files, order, ordered, parse, read, touches, Segment};
+use crate::store::history::parse_time;
+use crate::store::journal_history::{files, order, ordered, parse, read_checked, touches, Segment};
 use openecraft_i18n::tr_const;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::Path;
@@ -415,6 +416,24 @@ pub struct Deletions {
     pub found: BTreeMap<u64, Deletion>,
     /// The day before which a clean-up dropped the lines.
     pub cleaned: Option<String>,
+    /// A part of the history is damaged or cannot be read: a later deletion can be in it, so the ones found are uncertain.
+    pub incomplete: bool,
+}
+
+/// The lines in the order of their times: two computers number their lines alike, so after a merge the number does not
+/// say which was last. The lines of one computer stay in their order, whatever its clock did, and a line without a time
+/// stays behind the one before it.
+fn by_time(lines: Vec<&Line>) -> Vec<&Line> {
+    let (mut latest, mut last) = (HashMap::new(), i64::MIN);
+    let mut timed: Vec<(i64, &Line)> = Vec::with_capacity(lines.len());
+    for line in lines {
+        let of_client = latest.entry(line.client.as_str()).or_insert(i64::MIN);
+        last = parse_time(&line.time).unwrap_or(last).max(*of_client);
+        *of_client = last;
+        timed.push((last, line));
+    }
+    timed.sort_by_key(|(time, _)| *time);
+    timed.into_iter().map(|(_, line)| line).collect()
 }
 
 /// The ids an op takes out of the project and those it puts in: a page with everything on it. An op that sets a list
@@ -463,13 +482,13 @@ fn fields_of(object: &str) -> &'static [&'static str] {
 /// [`crate::compare::changes::ObjectChange::object`]), and when: the last line of the history of `project_dir` that took
 /// it away. An object is left out when the history does not say so: its line was cleaned up, a later line put the object
 /// back, so that something else took it away, or a later line set the field that holds it whole or replaced the project,
-/// which may have done either.
-pub fn deletions<'a>(fs: &dyn FileSystem, project_dir: &Path, removed: impl IntoIterator<Item = (u64, &'a str)>) -> Deletions {
+/// which may have done either. Once `cancelled` says so, the history is read no further and what is given means nothing.
+pub fn deletions<'a>(fs: &dyn FileSystem, project_dir: &Path, removed: impl IntoIterator<Item = (u64, &'a str)>, cancelled: &dyn Fn() -> bool) -> Deletions {
     let mut wanted: HashMap<u64, &[&str]> = removed.into_iter().map(|(id, object)| (id, fields_of(object))).collect();
-    let segments = read(fs, project_dir);
-    let mut out = Deletions { cleaned: segments.iter().map(|s| &s.cleaned).filter(|day| !day.is_empty()).max().cloned(), ..Default::default() };
-    for line in ordered(&segments).into_iter().rev() {
-        if wanted.is_empty() {
+    let (segments, whole) = read_checked(fs, project_dir, cancelled);
+    let mut out = Deletions { cleaned: segments.iter().map(|s| &s.cleaned).filter(|day| !day.is_empty()).max().cloned(), incomplete: !whole, ..Default::default() };
+    for line in by_time(ordered(&segments)).into_iter().rev() {
+        if wanted.is_empty() || cancelled() {
             break;
         }
         // Conflicts kept for the user, no change of the project.
