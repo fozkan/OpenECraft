@@ -1308,7 +1308,6 @@ Digits	Stellen	Chiffres	Dígitos
 Dimension	Bemaßung	Cotation	Cota
 Directed T-junction: where three wires meet, names the device the two wires of the connection start from and the order of their targets	Gerichtetes T-Stück: wo drei Verbindungslinien zusammentreffen, benennt es das Gerät, von dem die beiden Drähte der Verbindung ausgehen, und die Reihenfolge ihrer Ziele	Pièce en T dirigée : là où trois fils se rejoignent, elle nomme l'appareil d'où partent les deux fils de la liaison et l'ordre de leurs cibles	Pieza en T dirigida: donde se unen tres cables, indica el dispositivo del que parten los dos hilos de la conexión y el orden de sus destinos
 Directed crossing: connects the two wires crossing there; each end of its line is wired straight on first and across second	Gerichtete Kreuzung: verbindet die beiden sich dort kreuzenden Verbindungslinien; jedes Ende ihrer Linie wird zuerst geradeaus und dann quer verdrahtet	Croisement dirigé : relie les deux fils qui s'y croisent ; chaque extrémité de sa ligne est câblée tout droit d'abord, puis en travers	Cruce dirigido: conecta los dos cables que se cruzan allí; cada extremo de su línea se cablea primero en línea recta y después transversalmente
-Direction in a chain	Richtung in der Kette	Sens dans la chaîne	Dirección en la cadena
 Direction of grid north, counter-clockwise seen from above from the rear of the plant (-z)	Richtung von Gitternord, von oben gesehen gegen den Uhrzeigersinn ab der Rückseite der Anlage (-z)	Direction du nord du quadrillage, dans le sens antihoraire vu de dessus depuis l'arrière de l'installation (-z)	Dirección del norte de cuadrícula, en sentido antihorario visto desde arriba desde la parte trasera de la instalación (-z)
 Direction of view	Blickrichtung	Direction du regard	Dirección de la mirada
 Direction the modules face, counter-clockwise seen from above (0: towards the front)	Richtung, in die die Module zeigen, von oben gesehen gegen den Uhrzeigersinn (0: nach vorn)	Direction vers laquelle les modules sont orientés, dans le sens antihoraire vu de dessus (0 : vers l'avant)	Dirección hacia la que miran los módulos, en sentido antihorario visto desde arriba (0: hacia delante)
@@ -2066,7 +2065,6 @@ In the middle of the front or right slope, on a flat roof tilted towards the fro
 In the project	Im Projekt	Dans le projet	En el proyecto
 In the structure of the current page	In der Struktur der aktuellen Seite	Dans la structure de la page actuelle	En la estructura de la página actual
 Include manually set numbers	Manuell gesetzte Nummern einbeziehen	Inclure les numéros définis manuellement	Incluir los números definidos manualmente
-Incoming point	Ankommender Punkt	Point entrant	Punto entrante
 Increment	Schrittweite	Incrément	Incremento
 Index	Index	Indice	Índice
 Index in file	Index in der Datei	Index dans le fichier	Índice en el archivo
@@ -3018,7 +3016,6 @@ Otherwise the languages are one below the other	Sonst stehen die Sprachen untere
 Out since {} (pages locked)	Ausgelagert seit {} (Seiten gesperrt)	Extrait depuis le {} (pages verrouillées)	Extraído desde {} (páginas bloqueadas)
 Outer diameter (e.g. 8 mm) or DN	Außendurchmesser (z. B. 8 mm) oder DN	Diamètre extérieur (p. ex. 8 mm) ou DN	Diámetro exterior (p. ej. 8 mm) o DN
 Outer walls	Außenwände	Murs extérieurs	Paredes exteriores
-Outgoing point	Abgehender Punkt	Point sortant	Punto saliente
 Outlets	Dosen	Prises	Tomas
 Outlets, switches, heating	Dosen, Schalter, Heizung	Prises, interrupteurs, chauffage	Tomas, interruptores, calefacción
 Outlines	Konturen	Contours	Contornos
@@ -3268,6 +3265,7 @@ Point at a project to see where it is kept.	Zeigen Sie auf ein Projekt, um zu se
 Point {}	Punkt {}	Point {}	Punto {}
 Points	Punkte	Points	Puntos
 Points of the centre line	Punkte der Mittellinie	Points de l'axe	Puntos del eje
+Points with the same name are connected	Punkte mit demselben Namen sind verbunden	Les points de même nom sont reliés	Los puntos con el mismo nombre están conectados
 Points without symbol	Anschlüsse ohne Symbol	Points sans symbole	Puntos sin símbolo
 Polygon	Polygon	Polygone	Polígono
 Polyline	Polylinie	Polyligne	Polilínea
@@ -4659,6 +4657,7 @@ The nearest of 255 colours instead of the exact one; black and white become the 
 The new features of every version of OpenECraft, one page per version	Die neuen Funktionen jeder Version von OpenECraft, eine Seite je Version	Les nouvelles fonctions de chaque version d'OpenECraft, une page par version	Las nuevas funciones de cada versión de OpenECraft, una página por versión
 The new symbol cuts {} wires	Das neue Symbol trennt {} Verbindungen	Le nouveau symbole coupe {} fils	El nuevo símbolo corta {} cables
 The next click or typed point becomes the base point of this page: the status bar shows the coordinates relative to it and typed x y start from it; !x y types a page point	Der nächste Klick oder eingegebene Punkt wird Basispunkt dieser Seite: Die Statusleiste zeigt die Koordinaten relativ zu ihm, eingegebene x y beginnen bei ihm; !x y gibt einen Punkt der Seite ein	Le prochain clic ou point saisi devient le point de base de cette page : la barre d'état affiche les coordonnées par rapport à lui et les x y saisis partent de lui ; !x y saisit un point de la page	El siguiente clic o punto escrito pasa a ser el punto base de esta página: la barra de estado muestra las coordenadas respecto a él y los x y escritos parten de él; !x y escribe un punto de la página
+The next point is placed with this type; placed points keep theirs · {} other type · {} turns it	Der nächste Unterbrechungspunkt wird mit diesem Typ platziert; platzierte behalten ihren · {} anderer Typ · {} dreht ihn	Le prochain point est placé avec ce type ; les points placés gardent le leur · {} autre type · {} le tourne	El siguiente punto se coloca con este tipo; los colocados conservan el suyo · {} otro tipo · {} lo gira
 The next symbol is placed with this routing; placed symbols keep theirs · {} next routing · {} turns it	Das nächste Symbol wird mit dieser Verlegung platziert; platzierte Symbole behalten ihre · {} nächste Verlegung · {} dreht es	Le prochain symbole est placé avec ce cheminement ; les symboles placés gardent le leur · {} cheminement suivant · {} le tourne	El siguiente símbolo se coloca con este tendido; los símbolos colocados conservan el suyo · {} siguiente tendido · {} lo gira
 The object belongs to option {}, which is switched off.	Das Objekt gehört zur Option {}, die ausgeschaltet ist.	L'objet appartient à l'option {}, qui est désactivée.	El objeto pertenece a la opción {}, que está desactivada.
 The object has changed in the meantime	Das Objekt hat sich inzwischen geändert	L'objet a changé entre-temps	El objeto ha cambiado entretanto
@@ -5410,6 +5409,7 @@ given	vorgegeben	imposée	fijada
 gone	fehlt	disparu	ya no existe
 horizontal	waagerecht	horizontale	horizontal
 if	wenn	si	si
+incoming	ankommend	entrant	entrante
 inherited	geerbt	hérité	heredado
 inherited from region {}	von der Region {} geerbt	hérité de la région {}	heredado de la región {}
 inherited from structure box {}	vom Strukturkasten {} geerbt	hérité du cadre de structure {}	heredado del recuadro de estructura {}
@@ -5458,6 +5458,7 @@ only at {}, as of the last fetch	nur bei {}, Stand des letzten Fetch	seulement s
 only here: taking over removes it	nur hier: Übernehmen entfernt es	seulement ici : la reprise le supprime	solo aquí: adoptar lo elimina
 only there: taking over adds it	nur dort: Übernehmen fügt es hinzu	seulement là-bas : la reprise l'ajoute	solo allí: adoptar lo añade
 or an earlier commit that is not on this computer	oder ein früherer Commit, der nicht auf diesem Computer ist	ou un commit antérieur qui n'est pas sur cet ordinateur	o un commit anterior que no está en este ordenador
+outgoing	abgehend	sortant	saliente
 own class	eigene Klasse	classe propre	clase propia
 pad_digits(page, 2) writes page 9 as 09, pad(n, 3) the counter with three digits.	pad_digits(page, 2) schreibt Seite 9 als 09, pad(n, 3) den Zähler mit drei Ziffern.	pad_digits(page, 2) écrit la page 9 comme 09, pad(n, 3) le compteur sur trois chiffres.	pad_digits(page, 2) escribe la página 9 como 09, pad(n, 3) el contador con tres cifras.
 part number	Artikelnummer	numéro d'article	número de artículo

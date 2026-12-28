@@ -312,6 +312,9 @@ impl PropertiesState<'_> {
             if matches!(self.editor.tool, Tool::Junction(_)) {
                 ui_kit::card(ui, |ui| self.junction_tool_properties(ui));
                 ui.add_space(6.0);
+            } else if self.editor.places_point() {
+                ui_kit::card(ui, |ui| self.point_tool_properties(ui));
+                ui.add_space(6.0);
             }
             ui.weak(self.editor.hint());
             return;
@@ -342,8 +345,17 @@ impl PropertiesState<'_> {
             let prj = &self.session.prj;
             let is_interruption = |s: &SymbolInst| prj.symbol(&s.sym).is_some_and(|d| d.func == Func::Interruption);
             let interruptions: Vec<usize> = prj.pages[pi].symbols.iter().enumerate().filter(|(_, s)| shown.contains(&s.id) && is_interruption(s)).map(|(i, _)| i).collect();
-            if !interruptions.is_empty() {
-                ui_kit::card(ui, |ui| self.interruption_texts(ui, pi, &interruptions));
+            // What only interruption points have is shown for them alone.
+            if !interruptions.is_empty() && interruptions.len() == shown.len() {
+                ui_kit::card(ui, |ui| {
+                    if let Some(step) = super::drawing_ui::interruption_direction(ui, &self.session.prj, pi, &interruptions) {
+                        self.drawing_steps(vec![step]);
+                    }
+                    if interruptions.len() > 1 {
+                        self.interruption_names(ui, pi, &interruptions);
+                    }
+                    self.interruption_texts(ui, pi, &interruptions);
+                });
             }
             return;
         }
@@ -624,6 +636,7 @@ impl PropertiesState<'_> {
             .then(|| openecraft_core::strips::terminals(&self.session.prj, &s.tag).into_iter().find(|t| t.id == s.id).map(|t| t.level))
             .flatten();
         let mut level_set: Option<u8> = None;
+        let mut direction = None;
         let mut typed: Option<String> = None;
         // A number left typed for another symbol goes to it first, not lost.
         if let Some((id, text)) = super::engineering::pending_number(ui, egui::Id::unique("terminal_number"), |id| id == s.id) {
@@ -658,6 +671,9 @@ impl PropertiesState<'_> {
         if tab == PropTab::Device {
             let can_assign = self.plugins.command("assign_function_definition").is_some();
             ui_kit::card(ui, |ui| {
+                if intr {
+                    direction = super::drawing_ui::interruption_direction(ui, &self.session.prj, pi, &[si]);
+                }
                 egui::Grid::new("sprops").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
                     if def.func.has_tag() {
                         let (label, tip) = match def.func {
@@ -886,6 +902,9 @@ impl PropertiesState<'_> {
         // step: every change of it can change the blocks of the strip.
         if let Some(key) = typed {
             out.opens.push(Open::TerminalKey { page: page_id, symbol: s.id, tag: s.tag.clone(), key });
+        }
+        if let Some(step) = direction {
+            self.drawing_steps(vec![step]);
         }
         if let Some(level) = level_set {
             out.opens.push(Open::TerminalLevel { page: page_id, symbol: s.id, tag: s.tag.clone(), level });

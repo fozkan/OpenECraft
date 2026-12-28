@@ -2349,10 +2349,10 @@ impl App {
 }
 
 impl eframe::App for App {
-    /// Tab picks the next routing of the connection symbol tool while no widget has
+    /// Tab picks the next routing of the connection symbol tool, or the other type of the interruption point tool, while no widget has
     /// the keyboard focus, instead of moving the focus to the first widget.
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw_input: &mut egui::RawInput) {
-        if matches!(self.editor.tool, crate::editor::Tool::Junction(_)) && ctx.memory(|m| m.focused().is_none()) {
+        if (matches!(self.editor.tool, crate::editor::Tool::Junction(_)) || self.editor.places_point()) && ctx.memory(|m| m.focused().is_none()) {
             for _ in 0..self.editor.shortcuts.take_tab(raw_input, crate::shortcuts::Action::NextRouting) {
                 self.editor.next_routing();
             }

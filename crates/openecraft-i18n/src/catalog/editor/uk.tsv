@@ -863,7 +863,6 @@ Digits	Цифри
 Dimension	Розмір
 Directed T-junction: where three wires meet, names the device the two wires of the connection start from and the order of their targets	Спрямований Т-подібний вузол: де сходяться три проводи, задає пристрій, від якого йдуть два проводи з'єднання, і порядок їхніх цілей
 Directed crossing: connects the two wires crossing there; each end of its line is wired straight on first and across second	Спрямоване перехрестя: з'єднує два проводи, що там перехрещуються; кожен кінець його лінії з'єднується спочатку прямо, потім упоперек
-Direction in a chain	Напрямок у ланцюжку
 Direction of grid north, counter-clockwise seen from above from the rear of the plant (-z)	Напрямок півночі сітки, проти годинникової стрілки при погляді згори від задньої сторони установки (-z)
 Direction of view	Напрямок погляду
 Direction the modules face, counter-clockwise seen from above (0: towards the front)	Напрямок, у який спрямовані модулі, проти годинникової стрілки при погляді згори (0: вперед)
@@ -1405,7 +1404,6 @@ In the middle of the front or right slope, on a flat roof tilted towards the fro
 In the project	У проєкті
 In the structure of the current page	У структурі поточної сторінки
 Include manually set numbers	Враховувати вручну задані номери
-Incoming point	Вхідна точка
 Increment	Крок переміщення
 Index	Індекс
 Indices	Індекси
@@ -2089,7 +2087,6 @@ Otherwise from the plant layout, or next to the other line-ups	Інакше – 
 Out since {} (pages locked)	Винесено з {} (сторінки заблоковано)
 Outer diameter (e.g. 8 mm) or DN	Зовнішній діаметр (напр. 8 мм) або DN
 Outer walls	Зовнішні стіни
-Outgoing point	Вихідна точка
 Outlets	Розетки
 Outlets, switches, heating	Розетки, вимикачі, опалення
 Outlines	Контури

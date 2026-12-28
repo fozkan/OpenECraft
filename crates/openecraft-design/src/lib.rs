@@ -18,6 +18,7 @@ pub mod harness;
 pub mod index;
 pub mod installation;
 pub mod interchange;
+pub mod interruption;
 pub mod knx;
 pub mod letter_codes;
 pub mod lighting;

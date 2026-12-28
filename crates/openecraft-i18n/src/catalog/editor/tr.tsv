@@ -873,7 +873,6 @@ Digits	Basamak
 Dimension	Ölçü
 Directed T-junction: where three wires meet, names the device the two wires of the connection start from and the order of their targets	Yönlü T parçası: üç telin birleştiği yerde bağlantının iki telinin çıktığı cihazı ve hedeflerinin sırasını belirler
 Directed crossing: connects the two wires crossing there; each end of its line is wired straight on first and across second	Yönlü kesişme: orada kesişen iki teli bağlar; çizgisinin her ucu önce düz, sonra enine bağlanır
-Direction in a chain	Zincirdeki yön
 Direction of grid north, counter-clockwise seen from above from the rear of the plant (-z)	Grid kuzeyinin yönü, üstten bakıldığında tesisin arkasından (-z) saat yönünün tersine
 Direction of view	Bakış yönü
 Direction the modules face, counter-clockwise seen from above (0: towards the front)	Modüllerin baktığı yön, yukarıdan bakıldığında saat yönünün tersine (0: öne doğru)
@@ -1418,7 +1417,6 @@ In the middle of the front or right slope, on a flat roof tilted towards the fro
 In the project	Projede
 In the structure of the current page	Geçerli sayfanın yapısında
 Include manually set numbers	Manuel olarak ayarlanan numaraları dahil et
-Incoming point	Gelen nokta
 Increment	Artış
 Index	Dizin
 Indices	İndeksler
@@ -2104,7 +2102,6 @@ Otherwise from the plant layout, or next to the other line-ups	Aksi halde tesis 
 Out since {} (pages locked)	{} tarihinden beri dışarıda (sayfalar kilitli)
 Outer diameter (e.g. 8 mm) or DN	Dış çap (ör. 8 mm) veya DN
 Outer walls	Dış duvarlar
-Outgoing point	Çıkan nokta
 Outlets	Prizler
 Outlets, switches, heating	Prizler, anahtarlar, ısıtma
 Outlines	Dış hatlar
@@ -2289,6 +2286,7 @@ Point	Nokta
 Point {}	Nokta {}
 Points	Noktalar
 Points of the centre line	Orta çizginin noktaları
+Points with the same name are connected	Aynı adlı noktalar bağlıdır
 Polygon	Çokgen
 Polyline	Çoklu çizgi
 Port	Bağlantı noktası
@@ -3224,6 +3222,7 @@ The nearest of 255 colours instead of the exact one; black and white become the 
 The new features of every version of OpenECraft, one page per version	OpenECraft'ın her sürümünün yeni özellikleri, sürüm başına bir sayfa
 The new symbol cuts {} wires	Yeni sembol {} teli kesiyor
 The next click or typed point becomes the base point of this page: the status bar shows the coordinates relative to it and typed x y start from it; !x y types a page point	Sonraki tıklama veya yazılan nokta bu sayfanın temel noktası olur: durum çubuğu koordinatları ona göre gösterir ve yazılan x y ondan başlar; !x y sayfa noktası yazar
+The next point is placed with this type; placed points keep theirs · {} other type · {} turns it	Sonraki nokta bu tiple yerleştirilir; yerleştirilenler kendi tipini korur · {} öbür tip · {} döndürür
 The object belongs to option {}, which is switched off.	Nesne, kapalı olan {} seçeneğine ait.
 The object has changed in the meantime	Nesne bu arada değişti
 The open project already has your version	Açık projede zaten sizin sürümünüz var
@@ -3733,6 +3732,7 @@ from the wire	telden
 given	verilmiş
 horizontal	yatay
 if	eğer
+incoming	gelen
 inherited	devralınır
 inherited from region {}	{} bölgesinden devralındı
 inherited from structure box {}	{} yapı kutusundan devralındı
@@ -3764,6 +3764,7 @@ not on it any more	artık üzerinde değil
 not translated into {}	{} diline çevrilmedi
 only here: taking over removes it	yalnızca burada: aktarmak onu kaldırır
 only there: taking over adds it	yalnızca orada: aktarmak onu ekler
+outgoing	giden
 own class	kendi sınıfı
 pad_digits(page, 2) writes page 9 as 09, pad(n, 3) the counter with three digits.	pad_digits(page, 2) sayfa 9'u 09 olarak, pad(n, 3) sayacı üç basamakla yazar.
 part number	parça numarası

@@ -837,7 +837,6 @@ Digits	位数
 Dimension	尺寸标注
 Directed T-junction: where three wires meet, names the device the two wires of the connection start from and the order of their targets	有向T型节点：在三条连接线相交处指定连接的两条导线从哪个设备出发以及目标的顺序
 Directed crossing: connects the two wires crossing there; each end of its line is wired straight on first and across second	有向交叉：连接在此交叉的两条连接线；其直线的每一端先直通再横向接线
-Direction in a chain	链中方向
 Direction of grid north, counter-clockwise seen from above from the rear of the plant (-z)	坐标北的方向，从上方看自设施后方 (-z) 逆时针
 Direction of view	视线方向
 Direction the modules face, counter-clockwise seen from above (0: towards the front)	组件朝向的方向，从上方看逆时针（0：朝前）
@@ -1367,7 +1366,6 @@ In the middle of the front or right slope, on a flat roof tilted towards the fro
 In the project	项目中
 In the structure of the current page	在当前页的结构中
 Include manually set numbers	包括手动设置的编号
-Incoming point	进入点
 Increment	步长
 Index	索引
 Indices	索引
@@ -2023,7 +2021,6 @@ Otherwise from the plant layout, or next to the other line-ups	否则根据工�
 Out since {} (pages locked)	自 {} 起已移出（页已锁定）
 Outer diameter (e.g. 8 mm) or DN	外径（例如 8 mm）或 DN
 Outer walls	外墙
-Outgoing point	引出点
 Outlets	插座
 Outlets, switches, heating	插座、开关、供暖
 Outlines	轮廓

@@ -4967,3 +4967,27 @@ fn ctrl_click_adds_to_the_selection_and_takes_out_of_it() {
     drag_with(&mut ed, &ctx, &mut prj, 0, p(30.0, 140.0), p(70.0, 180.0), Modifiers::COMMAND);
     assert_eq!(ed.selection, BTreeSet::from([6, 7]));
 }
+
+#[test]
+fn incoming_and_outgoing_points_with_arrows_to_the_right_connect() {
+    let mut prj = Project::default();
+    prj.pages.push(openecraft_core::model::Page::default());
+    let page = prj.pages.len() - 1;
+    let mut editor = Editor { autoconnect: true, ..Default::default() };
+    // Turned for the symbol before; the arrow of a point starts to the right.
+    editor.place_rot = 2;
+    editor.set_tool(Tool::Place(interruption::POINT));
+    assert!(editor.places_point() && editor.place_outgoing);
+    editor.next_routing();
+    assert!(!editor.place_outgoing);
+    let mut out = CanvasOutput::default();
+    editor.place_at(&mut prj, page, interruption::POINT, &[p(40.0, 40.0)], &mut out);
+    editor.next_routing();
+    editor.place_at(&mut prj, page, interruption::POINT, &[p(200.0, 40.0)], &mut out);
+    let types: Vec<_> = prj.pages[page].symbols.iter().map(|s| references::chain_direction(&prj, s)).collect();
+    assert_eq!(types, [Some(false), Some(true)]);
+    let away: Vec<f32> = prj.pages[page].symbols.iter().map(|s| p(0.0, 1.0).transform(s.rot, s.mirror).x).collect();
+    assert!(away[0] < -0.5 && away[1] > 0.5, "{away:?}");
+    let [wire] = &prj.pages[page].wires[..] else { panic!("{:?}", prj.pages[page].wires) };
+    assert_eq!((wire.a.x.min(wire.b.x), wire.a.x.max(wire.b.x)), (40.0, 200.0));
+}
