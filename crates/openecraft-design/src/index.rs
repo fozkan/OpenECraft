@@ -5,7 +5,7 @@ use crate::model::page_types::DeviceScope;
 use crate::model::{natural_cmp, InterruptionMode, Page, Project, SymbolInst};
 use crate::properties::{by_place, device_role, DeviceRole};
 use crate::structure;
-use crate::symbols::Func;
+use crate::symbols::{Func, PinKind};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::Weak;
 
@@ -79,18 +79,27 @@ impl DeviceEntry {
 /// conductor lands on, for one page.
 pub(crate) type Landings = HashMap<u64, (usize, usize)>;
 
-/// The landings worked out so far, page -> landings. A cache of what the project
-/// gives: it takes no part in comparison, and a clone starts empty.
-#[derive(Debug, Default)]
-pub(crate) struct LandingCache(pub(crate) std::sync::Mutex<HashMap<usize, Landings>>);
+/// The placed pins of a plug by designation, with what each is.
+pub(crate) type PlugPins = HashMap<String, Vec<(Loc, PinKind)>>;
 
-impl Clone for LandingCache {
-    fn clone(&self) -> Self {
-        LandingCache::default()
+/// What was worked out so far, by page or tag. A cache of what the project
+/// gives: it takes no part in comparison, and a clone starts empty.
+#[derive(Debug)]
+pub(crate) struct Cache<K, V>(pub(crate) std::sync::Mutex<HashMap<K, V>>);
+
+impl<K, V> Default for Cache<K, V> {
+    fn default() -> Self {
+        Cache(Default::default())
     }
 }
 
-impl PartialEq for LandingCache {
+impl<K, V> Clone for Cache<K, V> {
+    fn clone(&self) -> Self {
+        Cache::default()
+    }
+}
+
+impl<K, V> PartialEq for Cache<K, V> {
     fn eq(&self, _: &Self) -> bool {
         true
     }
@@ -166,7 +175,9 @@ pub struct Index {
     /// Where the conductors of the interruption points of a page land, filled when a
     /// cross reference text asks for it: page -> symbol id -> (symbol index, pin)
     /// (see [`crate::references::landing`]).
-    pub(crate) landings: LandingCache,
+    pub(crate) landings: Cache<usize, Landings>,
+    /// The pins of the plugs a counterpart refers to, by the tag of the plug (see [`crate::references`]).
+    pub(crate) plug_pins: Cache<String, PlugPins>,
     /// The pages of each tag, read when a contact image asks for them ([`Index::pages_of`]).
     tag_pages: TagPages,
 }

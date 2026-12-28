@@ -876,3 +876,23 @@ fn a_source_without_items_of_the_standard_is_named() {
     let e = sides(&*p.fs, &prj, p.original.parent(), p.copy.parent().unwrap(), "acme").unwrap_err();
     assert!(e.contains("acme"), "{e}");
 }
+
+#[test]
+fn a_symbol_retired_in_the_master_is_retired_in_the_project_that_places_it() {
+    let (p, prj) = pair("retired");
+    let c_dir = p.copy.parent().unwrap().to_path_buf();
+    let mut wo = writer(&p.rec, || 2_000);
+    let mut placed = prj.clone();
+    let id = placed.new_id();
+    placed.pages[0].symbols.push(crate::model::SymbolInst { id, sym: "user:x".into(), tag: "-A99".into(), ..Default::default() });
+    commit(&p.fs, &p.original, &prj, &placed, &mut wo);
+    let placed = load(&p.fs, &p.original);
+    let mut master = prj.clone();
+    master.symbols.iter_mut().find(|s| s.key == "user:x").unwrap().retired = true;
+    commit(&p.fs, &p.copy, &prj, &master, &mut writer(&p.rec, || 1_000));
+    let (_, taken) = sync_and_save(&p.fs, &p.original, &placed, &c_dir, &[], &mut wo);
+    assert_eq!(crate::symlib::retired_keys(&taken), ["user:x"].into());
+    assert_eq!(taken.pages, placed.pages, "what is placed stays");
+    let saved = load(&p.fs, &p.original);
+    assert!(saved.symbol("user:x").is_some() && crate::symlib::retired_keys(&saved).contains("user:x"));
+}

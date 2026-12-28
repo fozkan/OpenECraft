@@ -1,1 +1,0 @@
-- **Page tabs dragged to another monitor:** a page tab dragged out of its window, or with `Ctrl` held, opens its page in a window of its own where it is let go; let go over another window of the project, the page opens beside the page shown there. The tab stays where it was (#1609).

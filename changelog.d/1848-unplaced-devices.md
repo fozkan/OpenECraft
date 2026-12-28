@@ -1,1 +1,0 @@
-- Command line and MCP server: `list_unplaced_devices` lists the devices that have data but no symbol and no place in the panel layout, such as those left after their page was deleted (#1848)

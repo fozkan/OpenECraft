@@ -1898,6 +1898,7 @@ No stations: add one or use the automatic configuration.	Станций нет: 
 No string yet: the modules are not connected.	Строк ещё нет: модули не соединены.
 No subprojects were taken out of this project.	Из этого проекта не выносилось подпроектов.
 No symbol found	Символ не найден
+No symbol found. Change the search or switch a filter off.	Символ не найден. Измените поиск или отключите фильтр.
 No symbol that can be replaced is placed in the project.	В проекте не размещено ни одного заменяемого символа.
 No terminal strips: place terminals in a schematic first.	Нет клеммных колодок: сначала разместите клеммы на схеме.
 No user symbols yet. Create one or copy a built-in symbol.	Пользовательских символов пока нет. Создайте символ или скопируйте встроенный.
@@ -1983,6 +1984,7 @@ Only devices on the current page	Только устройства на теку
 Only frames no page uses can be deleted	Удалять можно только рамки, которые не используются ни одним листом
 Only in the project	Только в проекте
 Only messages of the current page	Только сообщения текущего листа
+Only of the same function category	Только той же категории функций
 Only on pages of these types (none ticked: on all)	Только на листах этих типов (ничего не отмечено: на всех)
 Only parts whose function template provides the device's main function	Только изделия, шаблон функций которых предоставляет главную функцию устройства
 Only rows that pass all filters are shown	Показываются только строки, удовлетворяющие всем фильтрам
@@ -2531,6 +2533,7 @@ Restored; whether later changes are missing is not known	Восстановле�
 Resulting: {} · {} · {} · {} m	Итог: {} · {} · {} · {} м
 Results of an earlier state: the project changed since it was last checked	Результаты более раннего состояния: проект изменился после последней проверки
 Results of the project check	Результаты проверки проекта
+Retired: not offered for new placements	Выведен из употребления: не предлагается для новых размещений
 Retry connection	Повторить подключение
 Return path	Обратный проводник
 Reverse	Обратное вращение
@@ -3767,6 +3770,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (pinned)	{} (закреплён)
 {} (profile of the standard {})	{} (профиль стандарта {})
 {} (project server, revision {})	{} (сервер проектов, ревизия {})
+{} (retired)	{} (выведен из употребления)
 {} (revision {})	{} (ревизия {})
 {} (standard {})	{} (стандарт {})
 {} (subproject of {})	{} (подпроект {})

@@ -1,1 +1,0 @@
-- Command line and MCP server: `place_symbol --untagged` places a symbol without a tag, `delete_page` deletes the continuation pages of a report with its first page, and `merge_symbol_definitions` names added symbols whose name is already in use (#1845)

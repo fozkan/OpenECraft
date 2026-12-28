@@ -1,1 +1,0 @@
-- **Visio `.vsdx` export writes shared masters and native Bézier curves:** repeated symbols are exported once into `visio/masters/` and referenced via `Master="..."` (keeping per-instance texts in each placed group), and spline curves are exported as native `RelCubBezTo` rows.

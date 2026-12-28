@@ -1,10 +1,10 @@
 //! Live function references shared by property fields, drawing and extension queries.
 
-use crate::index::{DeviceEntry, Index, Loc};
+use crate::index::{DeviceEntry, Index, Loc, PlugPins};
 use crate::model::{ContactImageForm, Project, SymbolInst, DEFAULT_INTERRUPTION_TEXT};
 use crate::netlist::PinRef;
 use crate::representation;
-use crate::symbols::{BlockRow, ContactKind, Func, Prim, SymbolDef};
+use crate::symbols::{BlockRow, ContactKind, Func, PinKind, Prim, SymbolDef};
 use std::cell::OnceCell;
 
 pub const PROPERTY: &str = crate::properties::CROSS_REFERENCES;
@@ -369,6 +369,7 @@ fn references(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, symbol
             refs.extend(others.iter().map(|loc| Reference { text: interruption_text(prj, idx, page_i, symbol, loc), page: Some(loc.page), sym_id: loc.sym_id }));
             if refs.is_empty() { refs.push(Reference::missing()); }
         }
+        Func::Plug(kind) => refs.extend(mating_pins(prj, idx, page_i, symbol, kind, true)),
         _ => {}
     }
     if matches!(symbol.func(def), Func::Main { .. }) && !symbol.tag.is_empty() {
@@ -379,6 +380,58 @@ fn references(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, symbol
         refs.extend(placed.into_iter().map(|loc| Reference { text: loc.reference_from(prj, page_i), page: Some(loc.page), sym_id: loc.sym_id }));
     }
     refs
+}
+
+/// The pins a plug pin mates with in the counterpart plug of another tag (E-08-100): the tag of the counterpart and the
+/// place of its pin of the same designation, the tag alone for one its definition has and no page shows. None without a
+/// coupling, for a coupling on one side only and for a pin the counterpart does not have. Without `named` a place has no tag.
+fn mating_pins(prj: &Project, idx: &Index, page_i: usize, symbol: &SymbolInst, kind: PinKind, named: bool) -> Vec<Reference> {
+    let Some(other) = crate::model::plugs::mating_plug(prj, &symbol.tag) else { return Vec::new() };
+    let tag = prj.structures.notation.show(&crate::structure::relative_at(&prj.pages[page_i], symbol.pos, &other));
+    let mut cache = idx.plug_pins.0.lock().unwrap_or_else(|e| e.into_inner());
+    let Some(pins) = cache.entry(other.clone()).or_insert_with(|| placed_pins(prj, idx, &other)).get(&symbol.label) else {
+        let defined = crate::model::plugs::definition(prj, &other).is_some_and(|d| d.pins.contains_key(&symbol.label));
+        return if defined { vec![Reference { text: tag, page: None, sym_id: 0 }] } else { Vec::new() };
+    };
+    // A counterpart drawn with both sides mates with its opposite one.
+    let fits = |k: PinKind| k != kind || k == PinKind::Pair;
+    let any = !pins.iter().any(|(_, k)| fits(*k));
+    let mut locs: Vec<&Loc> = pins.iter().filter(|(_, k)| any || fits(*k)).map(|(l, _)| l).collect();
+    locs.sort_by_cached_key(|l| l.order(prj));
+    let text = |l: &Loc| {
+        let place = l.reference_from(prj, page_i);
+        if named { format!("{tag} {place}") } else { place }
+    };
+    per_type(prj, locs.into_iter()).into_iter().map(|l| Reference { text: text(l), page: Some(l.page), sym_id: l.sym_id }).collect()
+}
+
+/// The references to the mating pins drawn beside the tag of a plug pin whose symbol has no tag block ([`in_tag_block`]);
+/// `before` gives the pin before it in its row. Like the tag of the plug, that of the counterpart is written once in a row:
+/// after a pin that names it the place stands alone.
+pub fn at_pin<'a>(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, symbol: &SymbolInst, before: impl FnOnce() -> Option<&'a SymbolInst>) -> Vec<Reference> {
+    let Func::Plug(kind) = symbol.func(def) else { return Vec::new() };
+    if def.show_tag || symbol.is_placement() || has_field(def, symbol) {
+        return Vec::new();
+    }
+    let drawn = |s: &SymbolInst, named| if display(prj, s) == Display::Never { Vec::new() } else { mating_pins(prj, idx, page_i, s, kind, named) };
+    let refs = drawn(symbol, true);
+    if !refs.is_empty() && before().is_some_and(|b| !drawn(b, true).is_empty()) { drawn(symbol, false) } else { refs }
+}
+
+/// The placed pins of a plug by designation: its pages are read once for all pins that refer to it.
+fn placed_pins(prj: &Project, idx: &Index, plug: &str) -> PlugPins {
+    let mut pages: Vec<usize> = idx.devices.get(plug).into_iter().flat_map(|d| &d.others).map(|l| l.page).collect();
+    pages.sort_unstable();
+    pages.dedup();
+    let mut found = PlugPins::new();
+    for page in pages {
+        for s in prj.pages.get(page).into_iter().flat_map(|p| &p.symbols).filter(|s| s.tag == plug) {
+            if let Some(Func::Plug(kind)) = prj.symbol(&s.sym).map(|d| s.func(&d)) {
+                found.entry(s.label.clone()).or_default().push((Loc { page, sym_id: s.id, pos: s.pos }, kind));
+            }
+        }
+    }
+    found
 }
 
 /// Whether the contact image of a main function with one (`mirror`) has a row for the auxiliary function `symbol`: for

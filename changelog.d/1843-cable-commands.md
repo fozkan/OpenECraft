@@ -1,1 +1,0 @@
-- Command line and MCP server: `delete_cable` deletes a cable and leaves its wires; `set_cable` with fewer cores removes the data of the cores taken away and names those still in use; `add_cable` no longer makes up cores and a cross-section nobody gave (#1843)

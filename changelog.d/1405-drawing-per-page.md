@@ -1,1 +1,0 @@
-- **A DXF or DWG file per page:** *File › Export* and the command line write the chosen pages as a ZIP archive with a DXF or DWG file per page named after it (`dxf_zip`, `dwg_zip`), on request in a folder per structure identifier of the page tree (`folders`).

@@ -43,8 +43,9 @@ fn the_search_and_the_connection_points_filter_the_choices() {
     let mut picker = Picker::new(&prj, 0, &[all[0], all[1]].into()).unwrap();
     assert!(picker.same_pins);
     assert!(picker.shown().iter().all(|c| c.pins == 2));
-    picker.same_pins = false;
-    assert!(picker.shown().iter().any(|c| c.pins != 2), "all numbers of connection points when the filter is off");
+    (picker.same_pins, picker.same_category) = (false, false);
+    assert!(picker.shown().iter().any(|c| c.pins < 2), "fewer connection points when the filter is off");
+    assert!(picker.choices.iter().all(|c| c.pins <= 2), "more are never offered");
     picker.query = "coil_o?".into();
     let keys: Vec<&str> = picker.shown().iter().map(|c| c.key.as_str()).collect();
     assert!(keys.contains(&"coil_on") && keys.contains(&"coil_off"), "{keys:?}");
@@ -57,10 +58,9 @@ fn the_search_and_the_connection_points_filter_the_choices() {
 fn the_note_says_what_happens_at_the_connection_points() {
     let prj = project();
     let picker = Picker::new(&prj, 0, &[ids(&prj)[0]].into()).unwrap();
-    let choice = |pins| Choice { key: "x".into(), name: "x", category: Category::Coils, letter: String::new(), pins };
+    let choice = |pins| Choice { key: "x".into(), name: "x", category: Category::Coils, letter: String::new(), pins, same_category: true };
     assert_eq!(picker.pins_note(&choice(2)), None);
     assert!(picker.pins_note(&choice(1)).unwrap().contains("stay open"));
-    assert!(picker.pins_note(&choice(4)).unwrap().contains("in addition: 2"));
 }
 
 #[test]
@@ -274,4 +274,56 @@ fn replacing_all_leaves_out_what_a_section_keeps_and_says_why() {
     session.prj.test_edit().pages.retain(|p| p.name != "3");
     let err = replace_all_step(&mut session, &plugins, &picker, "coil_on", &held, &sections).unwrap_err();
     assert!(err.contains("Kept (sub)"), "{err}");
+}
+
+#[test]
+fn a_symbol_is_exchanged_for_one_of_its_function_category_and_back() {
+    let mut prj = project();
+    let mut old = openecraft_core::symlib::from_def(openecraft_core::symbols::builtin("coil").unwrap(), &prj.symbols);
+    old.retired = true;
+    let retired = old.key.clone();
+    prj.symbols.push(old);
+    let id = ids(&prj)[0];
+    prj.pages[0].symbols[0].sym = retired.clone();
+    let mut session = Session::new(prj, None);
+    let plugins = Plugins::new(Vec::<String>::new());
+    let before = Project::clone(&session.prj);
+    let mut picker = Picker::new(&session.prj, 0, &[id].into()).unwrap();
+    assert!(picker.same_category && picker.same_pins);
+    let coils = |p: &Picker| p.shown().iter().any(|c| c.key == "coil_on") && !p.shown().iter().any(|c| c.key == "heater");
+    assert!(coils(&picker), "the copy is of the category of the symbol it copies");
+    picker.same_category = false;
+    assert!(picker.shown().iter().any(|c| c.key == "heater"));
+    replace_step(&mut session, &plugins, &picker, "coil").unwrap();
+    // The way back: undo, or the command by the key; the picker does not offer the retired symbol again.
+    let back = Picker::new(&session.prj, 0, &[id].into()).unwrap();
+    assert!(back.choices.iter().all(|c| c.key != retired));
+    assert_eq!(replace_step(&mut session, &plugins, &back, &retired).unwrap(), 1);
+    assert_eq!(session.prj.pages[0].symbols[0].sym, retired);
+    session.undo();
+    session.undo();
+    assert_eq!(Project::clone(&session.prj), before);
+}
+
+#[test]
+fn a_symbol_with_fewer_points_leaves_its_wire_open_until_the_exchange_is_undone() {
+    use openecraft_core::symlib::{UserPin, UserSymbol};
+    let mut prj = project();
+    prj.symbols.push(UserSymbol { key: "user:one".into(), name: "One".into(), pins: vec![UserPin { label: "A1".into(), pos: p(0.0, -8.0), ..Default::default() }], ..Default::default() });
+    let a2 = prj.symbol("coil").unwrap().pin_world(1, p(60.0, 100.0), 0, false);
+    let id = prj.new_id();
+    prj.pages[0].wires.push(Wire { id, a: a2, b: a2 + p(0.0, 20.0), ..Default::default() });
+    let mut session = Session::new(prj, None);
+    let plugins = Plugins::new(Vec::<String>::new());
+    let before = Project::clone(&session.prj);
+    let mut picker = Picker::new(&session.prj, 0, &[ids(&before)[0]].into()).unwrap();
+    assert!(picker.shown().iter().all(|c| c.key != "user:one"), "only as many points at first");
+    picker.same_pins = false;
+    let one = picker.shown().into_iter().find(|c| c.key == "user:one").unwrap().clone();
+    assert!(picker.pins_note(&one).unwrap().contains("stay open: 1"));
+    replace_step(&mut session, &plugins, &picker, "user:one").unwrap();
+    assert_eq!(session.prj.pages[0].symbols[0].pins.len(), 1);
+    assert!(session.prj.pages[0].wires.iter().any(|w| w.id == id && w.a.same(a2)), "the wire stays where it was, open");
+    session.undo();
+    assert_eq!(Project::clone(&session.prj), before);
 }

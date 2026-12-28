@@ -1,1 +1,0 @@
-- **Sharp prints on Windows:** *File › Print* sends lines, fills and texts to the printer as vectors instead of a picture of the page, so they are as sharp as the printer allows. Pictures on a page stay pictures.

@@ -1,1 +1,0 @@
-- **Page templates of a standard and the file format:** a project whose newer data (connection numbers on points, further placements, regions, symbols with inputs) is only in an item of a standards library, or in the device data of a page template, is now written in the file format that holds it. Before, an older version opened such a file and lost that data on a save.

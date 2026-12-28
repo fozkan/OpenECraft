@@ -162,6 +162,31 @@ fn plugs_are_coupled_and_uncoupled_by_commands() {
     assert!(run(&mut s, "uncouple_plugs", json!({ "plug": "-X99" })).unwrap_err().contains("No plug"));
 }
 
+/// F08.16: the plug `-A1-X1` of the device `-A1` mates the connector `-X5` on another page.
+#[test]
+fn the_plug_of_a_device_mates_a_connector_of_another_tag() {
+    let mut s = new_session();
+    let prj = s.project_mut().unwrap();
+    let id = prj.new_id();
+    prj.pages.push(openecraft_core::model::Page::new(id, "2", "", openecraft_core::model::PageKind::Schematic));
+    let mut place = |page: &str, symbol: &str, y: i32, tag: &str, label: &str| run(&mut s, "place_symbol", json!({ "page": page, "symbol": symbol, "x": 100, "y": y, "tag": tag, "label": label })).unwrap()["id"].as_u64().unwrap();
+    place("1", "box2", 60, "-A1", "");
+    place("1", "pot_24", 92, "", "+24V");
+    let socket = place("1", "plug_f", 100, "-A1-X1", "1");
+    let pin = place("2", "plug_m", 100, "-X5", "1");
+    let references = |s: &mut _, page: &str, id: u64| run(s, "list_cross_references", json!({ "page": page, "id": id })).unwrap()[0]["references"].clone();
+    assert_eq!((references(&mut s, "1", socket), references(&mut s, "2", pin)), (json!([]), json!([])));
+    run(&mut s, "couple_plugs", json!({ "plug": "-A1-X1", "counterpart": "-X5" })).unwrap();
+    assert_eq!(run(&mut s, "get_plug", json!({ "plug": "-X5" })).unwrap()["pins"][0]["potential"], "+24V");
+    let (there, back) = (references(&mut s, "1", socket), references(&mut s, "2", pin));
+    assert_eq!((&there[0]["page"], &there[0]["id"], &back[0]["page"], &back[0]["id"]), (&json!("2"), &json!(pin), &json!("1"), &json!(socket)));
+    assert!(there[0]["text"].as_str().unwrap().starts_with("-X5 /2.") && back[0]["text"].as_str().unwrap().starts_with("-A1-X1 /1."), "{there} {back}");
+    run(&mut s, "rename_device", json!({ "tag": "-A1-X1", "new_tag": "-A2-X1" })).unwrap();
+    assert!(references(&mut s, "2", pin)[0]["text"].as_str().unwrap().starts_with("-A2-X1 "), "a new tag keeps the coupling");
+    run(&mut s, "uncouple_plugs", json!({ "plug": "-X5" })).unwrap();
+    assert_eq!(references(&mut s, "2", pin), json!([]));
+}
+
 #[test]
 fn a_plug_whose_counterpart_was_deleted_is_uncoupled() {
     let mut s = two_plugs();

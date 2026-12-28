@@ -1,1 +1,0 @@
-- **Batches:** `batch` takes `add_page` and `set_project_info` as steps too, and on the command line and in the MCP server the steps from a JSON file (`script`) (#1851).

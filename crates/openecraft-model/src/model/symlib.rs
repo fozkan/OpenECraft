@@ -82,7 +82,7 @@ impl SymbolList {
 
 impl UserSymbol {
     /// Becomes `new`, its definition read again, and keeps its place in the library it stays in
-    /// and the item number the project gave it when `new` brings none (roadmap 3.7).
+    /// and the item number the project gave it when `new` brings none (roadmap 3.7). A retired one stays retired.
     pub fn replace_with(&mut self, mut new: UserSymbol) {
         if new.library == self.library {
             new.sort_key = std::mem::take(&mut self.sort_key);
@@ -90,6 +90,7 @@ impl UserSymbol {
         if new.number.is_empty() {
             new.number = std::mem::take(&mut self.number);
         }
+        new.retired |= self.retired;
         *self = new;
     }
 }
@@ -192,6 +193,10 @@ pub struct UserSymbol {
     /// A hand-operated switch that stays in its position ([`crate::symbols::latching`]).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub latching: bool,
+    /// No longer offered for new placements (F05.4); what is placed stays drawn. No part of its drawing: left out of
+    /// `crate::symlib::fingerprint`, so that an imported definition stays unedited.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub retired: bool,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -256,6 +261,7 @@ impl super::Project {
         let next = self
             .symbols
             .iter()
+            .filter(|s| !s.retired || s.key == key)
             .filter_map(|s| {
                 let point = s.plc_channel.as_ref().filter(|point| point.family == c.family)?;
                 Some(((used.contains(&(point.input, point.index)), point.index), s))

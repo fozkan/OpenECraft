@@ -4121,7 +4121,7 @@ checksum = "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
 
 [[package]]
 name = "openecraft"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "cc",
  "digest",
@@ -4175,7 +4175,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-aml"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "openecraft-core",
  "openecraft-i18n",
@@ -4185,7 +4185,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-analysis"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "openecraft-api",
  "openecraft-base",
@@ -4203,7 +4203,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-api"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "openecraft-aml",
  "openecraft-analysis",
@@ -4225,7 +4225,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-assistant"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "openecraft-api",
  "openecraft-codemode",
@@ -4238,7 +4238,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-auth"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "argon2",
  "axum",
@@ -4262,7 +4262,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-base"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "epaint_default_fonts",
  "fancy-regex",
@@ -4281,7 +4281,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-canvas"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "egui",
  "egui_glow",
@@ -4304,7 +4304,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-cli"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "getrandom 0.4.3",
  "log",
@@ -4335,7 +4335,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-client"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "axum",
  "ehttp",
@@ -4360,7 +4360,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-codemode"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "boa_engine",
  "getrandom 0.3.4",
@@ -4371,7 +4371,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-core"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "blake3",
  "ed25519-dalek",
@@ -4396,7 +4396,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-design"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "openecraft-base",
  "openecraft-i18n",
@@ -4409,7 +4409,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-dwg"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "acadrust",
  "openecraft-analysis",
@@ -4421,7 +4421,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-dxf"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "openecraft-core",
  "openecraft-i18n",
@@ -4429,7 +4429,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-edz"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "image",
  "openecraft-core",
@@ -4442,7 +4442,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-epj"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "openecraft-core",
  "openecraft-i18n",
@@ -4451,7 +4451,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-epr"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "openecraft-core",
  "openecraft-i18n",
@@ -4461,11 +4461,11 @@ dependencies = [
 
 [[package]]
 name = "openecraft-fonts"
-version = "0.1.7"
+version = "0.1.8"
 
 [[package]]
 name = "openecraft-formats"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "epaint_default_fonts",
  "gif",
@@ -4493,7 +4493,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-freecad"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "openecraft-core",
  "openecraft-i18n",
@@ -4504,7 +4504,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-git"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "openecraft-base",
  "openecraft-core",
@@ -4515,7 +4515,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-harness-formats"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "openecraft-core",
  "openecraft-i18n",
@@ -4525,11 +4525,11 @@ dependencies = [
 
 [[package]]
 name = "openecraft-i18n"
-version = "0.1.7"
+version = "0.1.8"
 
 [[package]]
 name = "openecraft-integration"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "openecraft-core",
  "openecraft-freecad",
@@ -4542,11 +4542,11 @@ dependencies = [
 
 [[package]]
 name = "openecraft-jobs"
-version = "0.1.7"
+version = "0.1.8"
 
 [[package]]
 name = "openecraft-jt"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "miniz_oxide 0.9.1",
  "openecraft-parts",
@@ -4554,7 +4554,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-kicad"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "openecraft-core",
  "openecraft-i18n",
@@ -4564,7 +4564,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-model"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "openecraft-base",
  "openecraft-i18n",
@@ -4578,7 +4578,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-panes"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "axum",
  "eframe",
@@ -4616,7 +4616,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-parts"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "blake3",
  "ron",
@@ -4626,7 +4626,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-parts-manager"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "eframe",
  "egui",
@@ -4647,7 +4647,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-parts-server"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "axum",
  "base64",
@@ -4673,7 +4673,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-pdf"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "epaint_default_fonts",
  "miniz_oxide 0.9.1",
@@ -4686,7 +4686,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-plugin-trust"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "base64",
  "ed25519-dalek",
@@ -4699,7 +4699,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-project-server"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "axum",
  "base64",
@@ -4724,11 +4724,11 @@ dependencies = [
 
 [[package]]
 name = "openecraft-query"
-version = "0.1.7"
+version = "0.1.8"
 
 [[package]]
 name = "openecraft-remote"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "egui",
  "log",
@@ -4743,7 +4743,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-scan"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "fax",
  "image",
@@ -4754,7 +4754,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-session"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "log",
  "openecraft-api",
@@ -4769,7 +4769,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-shell"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "egui",
  "egui_tiles",
@@ -4782,7 +4782,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-site"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "epaint_default_fonts",
  "openecraft-analysis",
@@ -4799,7 +4799,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-step"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "cadmpeg-codec-iges",
  "cadmpeg-ir",
@@ -4816,7 +4816,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-ui"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "chrono",
  "egui",
@@ -4852,7 +4852,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-view"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "openecraft-core",
  "openecraft-i18n",
@@ -4862,7 +4862,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-visio"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "openecraft-analysis",
  "openecraft-core",
@@ -4871,7 +4871,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-wasm"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "wasmi",
  "wat",
@@ -4879,7 +4879,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-web"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "axum",
  "openecraft-i18n",
@@ -4891,7 +4891,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-website"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "eframe",
  "egui",
@@ -4920,7 +4920,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-xt"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
  "parasolid-core",
 ]

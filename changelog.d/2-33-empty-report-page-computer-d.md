@@ -1,1 +1,0 @@
-- **A page for an empty report:** a report block with pages for every group can keep one page without rows while no group has any (*A page without rows while no group has any* in the *Report blocks* pane, `set_report_block empty_page=true`); the page keeps its name and place when rows come.

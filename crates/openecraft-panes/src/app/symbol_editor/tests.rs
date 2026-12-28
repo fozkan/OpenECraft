@@ -418,3 +418,13 @@ fn a_selected_graphic_keeps_its_colour_and_its_place_in_the_order() {
     assert!(plain.len() >= 2, "{plain:?}");
     assert_eq!(drawn(Some(Hit::Prim(0))), plain);
 }
+
+#[test]
+fn a_retired_symbol_stays_in_the_list_and_is_marked() {
+    let mut prj = usage_project();
+    prj.symbols.iter_mut().for_each(|u| u.retired = u.key == "user:used");
+    let counts = symlib::usage_counts(&prj);
+    let all = list_groups(&prj, &counts, UsageFilter::All, "");
+    let marked: Vec<_> = all.iter().flat_map(|(_, rows)| rows).map(|r| (r.key.as_str(), r.retired)).collect();
+    assert_eq!(marked, [("user:used", true), ("user:spare", false), ("heater", false)]);
+}

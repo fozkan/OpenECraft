@@ -1,1 +1,0 @@
-- **Projects with a panel layout copy faster:** the undo history, the checks and the reports share the enclosures instead of keeping copies of their own.

@@ -202,6 +202,35 @@ fn definition_card(ui: &mut egui::Ui, st: &mut PlugsUi, def: Option<&plugs::Plug
     command
 }
 
+/// The plug of another tag `plug` mates with: another choice couples it, *none* uncouples it. Both plugs change, so
+/// one that working sections keep off is not offered.
+fn counterpart_box(ui: &mut egui::Ui, prj: &Project, tags: &[String], plug: &str, sections: &[Arc<ReadOnly>]) -> Option<Command> {
+    let now = plugs::counterpart(prj, plug);
+    let coupled = prj.plugs.get(plug).is_some_and(|d| d.mate.is_some());
+    let why = |tag: &str| kept(sections, |l| l.device(tag));
+    let why_pair = |tag: &str, other: Option<&str>| why(tag).or_else(|| other.and_then(why));
+    let shut = why_pair(plug, now.as_deref());
+    let mut command = None;
+    ui.label(tr("Counterpart"));
+    let shown = now.as_deref().unwrap_or(if coupled { "?" } else { tr("none") });
+    let field = ui.add_enabled_ui(shut.is_none(), |ui| {
+        egui::ComboBox::from_id_salt("plug_counterpart").selected_text(shown).show_ui(ui, |ui| {
+            if ui.selectable_label(!coupled, tr("none")).clicked() && coupled {
+                command = Some(("uncouple_plugs", serde_json::json!({ "plug": plug })));
+            }
+            for t in tags.iter().filter(|t| *t != plug) {
+                let shut = why_pair(t, plugs::counterpart(prj, t).as_deref());
+                let choice = ui.add_enabled(shut.is_none(), egui::Button::selectable(now.as_ref() == Some(t), t)).on_disabled_hover_text(shut.unwrap_or_default());
+                if choice.clicked() {
+                    command = Some(("couple_plugs", serde_json::json!({ "plug": plug, "counterpart": t })));
+                }
+            }
+        });
+    });
+    field.response.on_hover_text(tr("The plug with another tag whose pins of the same designation mate with those of this plug")).on_disabled_hover_text(shut.unwrap_or_default());
+    command
+}
+
 /// The mating faces of the plug: the pin under the pointer and the place of the one clicked.
 fn pinout_card(ui: &mut egui::Ui, po: &pinout::Pinout, highlight: Option<usize>) -> (Option<String>, Option<(usize, u64)>) {
     let (mut hover, mut jump) = (None, None);
@@ -308,6 +337,8 @@ pub fn plugs_pane(session: &mut Session, plugins: &Plugins, st: &mut PlugsUi, se
                         ui.selectable_value(&mut st.plug, t.clone(), t);
                     }
                 });
+                ui.separator();
+                edit = edit.take().or(counterpart_box(ui, &session.prj, &tags, &plug, sections));
                 ui.separator();
                 sort = ui.add_enabled(no_sort.is_none(), egui::Button::new(tr("Sort by designation"))).on_disabled_hover_text(no_sort.as_deref().unwrap_or_default()).clicked();
                 diagram = icons::text_button(ui, Icon::Report, tr("Plug diagram")).clicked();

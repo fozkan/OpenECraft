@@ -1,1 +1,0 @@
-- **Connection points inside a wire:** on pages with explicit wire junctions, an interruption arrow in the middle of a wire keeps its connection when the net has a T-junction. It was missing from the connection list and from every report made from it.

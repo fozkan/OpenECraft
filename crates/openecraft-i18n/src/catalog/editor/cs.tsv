@@ -1899,6 +1899,7 @@ No stations: add one or use the automatic configuration.	Žádné stanice: přid
 No string yet: the modules are not connected.	Zatím žádný string: moduly nejsou zapojeny.
 No subprojects were taken out of this project.	Z tohoto projektu nebyly vyčleněny žádné podprojekty.
 No symbol found	Nenalezen žádný symbol
+No symbol found. Change the search or switch a filter off.	Nebyl nalezen žádný symbol. Změňte hledání nebo vypněte filtr.
 No symbol that can be replaced is placed in the project.	V projektu není umístěn žádný symbol, který lze nahradit.
 No terminal strips: place terminals in a schematic first.	Žádné svorkovnice: nejprve umístěte svorky do schématu.
 No user symbols yet. Create one or copy a built-in symbol.	Zatím žádné uživatelské symboly. Vytvořte nový nebo zkopírujte vestavěný symbol.
@@ -1984,6 +1985,7 @@ Only devices on the current page	Pouze přístroje na aktuální stránce
 Only frames no page uses can be deleted	Odstranit lze jen rámečky, které nepoužívá žádná stránka
 Only in the project	Jen v projektu
 Only messages of the current page	Pouze hlášení aktuální stránky
+Only of the same function category	Pouze ze stejné kategorie funkcí
 Only on pages of these types (none ticked: on all)	Jen na stránkách těchto typů (nic nezaškrtnuto: na všech)
 Only parts whose function template provides the device's main function	Jen artikly, jejichž šablona funkce poskytuje hlavní funkci přístroje
 Only rows that pass all filters are shown	Zobrazí se jen řádky, které splňují všechny filtry
@@ -2532,6 +2534,7 @@ Restored; whether later changes are missing is not known	Obnoveno; není známo,
 Resulting: {} · {} · {} · {} m	Výsledek: {} · {} · {} · {} m
 Results of an earlier state: the project changed since it was last checked	Výsledky dřívějšího stavu: projekt se od poslední kontroly změnil
 Results of the project check	Výsledky kontroly projektu
+Retired: not offered for new placements	Vyřazený: nenabízí se pro nová umístění
 Retry connection	Zkusit připojení znovu
 Return path	Zpětný vodič
 Reverse	Chod vlevo
@@ -3768,6 +3771,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (pinned)	{} (připnuto)
 {} (profile of the standard {})	{} (profil normy {})
 {} (project server, revision {})	{} (projektový server, revize {})
+{} (retired)	{} (vyřazený)
 {} (revision {})	{} (revize {})
 {} (standard {})	{} (norma {})
 {} (subproject of {})	{} (podprojekt projektu {})

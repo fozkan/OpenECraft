@@ -1899,6 +1899,7 @@ No stations: add one or use the automatic configuration.	Inga stationer: lägg t
 No string yet: the modules are not connected.	Ingen sträng ännu: modulerna är inte anslutna.
 No subprojects were taken out of this project.	Inga delprojekt har lyfts ut ur det här projektet.
 No symbol found	Ingen symbol hittades
+No symbol found. Change the search or switch a filter off.	Ingen symbol hittades. Ändra sökningen eller stäng av ett filter.
 No symbol that can be replaced is placed in the project.	Ingen symbol som kan ersättas är placerad i projektet.
 No terminal strips: place terminals in a schematic first.	Inga plintrader: placera först plintar i ett schema.
 No user symbols yet. Create one or copy a built-in symbol.	Inga användarsymboler ännu. Skapa en eller kopiera en inbyggd symbol.
@@ -1984,6 +1985,7 @@ Only devices on the current page	Endast apparater på den aktuella sidan
 Only frames no page uses can be deleted	Endast ramar som ingen sida använder kan tas bort
 Only in the project	Endast i projektet
 Only messages of the current page	Endast meddelanden för den aktuella sidan
+Only of the same function category	Endast av samma funktionskategori
 Only on pages of these types (none ticked: on all)	Endast på sidor av dessa typer (ingen markerad: på alla)
 Only parts whose function template provides the device's main function	Endast artiklar vars funktionsmall tillhandahåller apparatens huvudfunktion
 Only rows that pass all filters are shown	Endast rader som klarar alla filter visas
@@ -2532,6 +2534,7 @@ Restored; whether later changes are missing is not known	Återställd; det är i
 Resulting: {} · {} · {} · {} m	Resultat: {} · {} · {} · {} m
 Results of an earlier state: the project changed since it was last checked	Resultat från ett tidigare tillstånd: projektet har ändrats sedan den senaste kontrollen
 Results of the project check	Resultat av projektkontrollen
+Retired: not offered for new placements	Utgången: erbjuds inte för nya placeringar
 Retry connection	Försök ansluta igen
 Return path	Återledare
 Reverse	Bakåt
@@ -3768,6 +3771,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (pinned)	{} (fäst)
 {} (profile of the standard {})	{} (profil i standarden {})
 {} (project server, revision {})	{} (projektserver, revision {})
+{} (retired)	{} (utgången)
 {} (revision {})	{} (revision {})
 {} (standard {})	{} (standard {})
 {} (subproject of {})	{} (delprojekt av {})

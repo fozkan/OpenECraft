@@ -1899,6 +1899,7 @@ No stations: add one or use the automatic configuration.	Ingen stationer: Tilfø
 No string yet: the modules are not connected.	Ingen streng endnu: modulerne er ikke forbundet.
 No subprojects were taken out of this project.	Der er ikke udtaget delprojekter fra dette projekt.
 No symbol found	Intet symbol fundet
+No symbol found. Change the search or switch a filter off.	Intet symbol fundet. Skift søgningen, eller slå et filter fra.
 No symbol that can be replaced is placed in the project.	Der er ikke placeret noget symbol i projektet, som kan erstattes.
 No terminal strips: place terminals in a schematic first.	Ingen klemrækker: Placer først klemmer i et diagram.
 No user symbols yet. Create one or copy a built-in symbol.	Endnu ingen brugersymboler. Opret et, eller kopiér et indbygget symbol.
@@ -1984,6 +1985,7 @@ Only devices on the current page	Kun enheder på den aktuelle side
 Only frames no page uses can be deleted	Kun rammer, som ingen side bruger, kan slettes
 Only in the project	Kun i projektet
 Only messages of the current page	Kun meddelelser for den aktuelle side
+Only of the same function category	Kun af samme funktionskategori
 Only on pages of these types (none ticked: on all)	Kun på sider af disse typer (ingen markeret: på alle)
 Only parts whose function template provides the device's main function	Kun artikler, hvis funktionsskabelon leverer enhedens hovedfunktion
 Only rows that pass all filters are shown	Kun rækker, der opfylder alle filtre, vises
@@ -2532,6 +2534,7 @@ Restored; whether later changes are missing is not known	Gendannet; det vides ik
 Resulting: {} · {} · {} · {} m	Resultat: {} · {} · {} · {} m
 Results of an earlier state: the project changed since it was last checked	Resultater fra en tidligere tilstand: projektet er ændret siden sidste kontrol
 Results of the project check	Resultater af projektkontrollen
+Retired: not offered for new placements	Udgået: tilbydes ikke til nye placeringer
 Retry connection	Prøv forbindelsen igen
 Return path	Returleder
 Reverse	Baglæns
@@ -3768,6 +3771,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (pinned)	{} (fastgjort)
 {} (profile of the standard {})	{} (profil i standarden {})
 {} (project server, revision {})	{} (projektserver, revision {})
+{} (retired)	{} (udgået)
 {} (revision {})	{} (revision {})
 {} (standard {})	{} (standard {})
 {} (subproject of {})	{} (delprojekt af {})

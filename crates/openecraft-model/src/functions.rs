@@ -576,6 +576,45 @@ pub fn default_for_symbol(prj: &Project, sym: &str) -> &'static FunctionDef {
     &builtin()[i.unwrap_or_else(generic)]
 }
 
+/// The category of the functions a symbol stands for: that of its built-in definition, for a user symbol that of its
+/// kind of function or of the built-in symbol it is a copy of; `None` for one that says nothing about it.
+pub fn category_of_symbol(prj: &Project, sym: &str) -> Option<FnCategory> {
+    let own = default_for_symbol(prj, sym);
+    if own.key != "fn.generic" {
+        return Some(own.category);
+    }
+    let u = crate::symlib::library_symbol(prj, sym)?;
+    if let Some(row) = u.function_kind.filter(|k| *k != FnKind::Generic).and_then(|k| ROWS.iter().find(|r| r.3 == k)) {
+        return Some(row.2);
+    }
+    // Not asked for its own category in turn: the symbol of a standard can have the key of the one it is a copy of.
+    if symbols::builtin(&u.based_on).is_some_and(|d| d.func == u.func) {
+        let base = default_for_symbol(prj, &u.based_on);
+        if base.key != "fn.generic" {
+            return Some(base.category);
+        }
+    }
+    matches!(u.func, Func::Aux(_)).then_some(FnCategory::Contacts)
+}
+
+/// The category of the function of the placed symbol `s`: that of the definition assigned to it, else that of its symbol
+/// ([`category_of_symbol`]).
+pub fn category_of_function(prj: &Project, s: &SymbolInst) -> Option<FnCategory> {
+    let assigned = of_symbol(prj, s).filter(|d| d.key != "fn.generic").map(|d| d.category);
+    assigned.or_else(|| category_of_symbol(prj, &prj.function_of(s).sym))
+}
+
+/// Whether a function ([`category_of_function`]) is of the category of a symbol ([`category_of_symbol`]). One that says
+/// nothing about its category stands for any device function, not for a contact, terminal, plug pin, PLC connection
+/// point or potential (they follow from the kind of the symbol).
+pub fn same_category(function: Option<FnCategory>, symbol: Option<FnCategory>) -> bool {
+    match (function, symbol) {
+        (Some(a), Some(b)) => a == b,
+        (Some(c), None) | (None, Some(c)) => !matches!(c, FnCategory::Contacts | FnCategory::Terminals | FnCategory::Plugs | FnCategory::Plc | FnCategory::Potentials),
+        (None, None) => true,
+    }
+}
+
 /// The definition of a placed symbol: the one assigned to it, otherwise the
 /// symbol's built-in one; of a further placement that of its function.
 pub fn of_symbol<'a>(prj: &'a Project, s: &SymbolInst) -> Option<&'a FunctionDef> {

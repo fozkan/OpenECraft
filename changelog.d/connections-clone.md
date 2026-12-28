@@ -1,1 +1,0 @@
-- **Faster connection lists on large projects:** the point-to-point connections of a potential that runs over thousands of pages (+24V, 0V) are found in linear time and share the wire list of their net, instead of copying it for each connection: about 60 times faster and 50 times less memory on a 1,000-page project.

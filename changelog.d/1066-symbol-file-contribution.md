@@ -1,1 +1,0 @@
-- **Contribute a symbol without code:** *Export as shipped symbol…* in the symbol editor and the command `export_symbol_file` save a symbol of a project as a shipped symbol file, ready to be put into the folder of its standard in the source code; with its item number and the translations of its name it is a complete contribution of a symbol, no code change needed.

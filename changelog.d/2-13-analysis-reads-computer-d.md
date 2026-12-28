@@ -1,1 +1,0 @@
-- **Plugins read connections and nets:** a check, report or report step of a plugin can name `connections` and `nets` in `reads`; it gets them from the analysis, with device and connection point names, and is asked again only when one of them changes. Programs and WASM plugins alike (2.13, #1598).

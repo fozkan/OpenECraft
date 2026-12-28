@@ -1,1 +1,0 @@
-- **Windows zip:** the files of `OpenECraft-<version>-windows-x64-portable.zip` are stored with `/` in their paths, as the zip format asks, so ArtCraft Launcher and the unzip tools of every platform unpack it; the zip of 0.1.7 named them with `\`.

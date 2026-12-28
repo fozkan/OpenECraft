@@ -1,1 +1,0 @@
-- **Snap Store:** OpenECraft installs from the Snap Store with `sudo snap install openecraft` and updates itself from there; every new release is uploaded to it.

@@ -687,7 +687,7 @@ Lists the simulation scenarios of the project with their steps	프로젝트의 �
 Lists the source and target languages of the project texts with the number of untranslated lines	미번역 줄 수와 함께 프로젝트 텍스트의 원본 언어와 대상 언어를 나열합니다
 Lists the structure management: aspects of the pages, defined and used identifiers, work areas	구조 관리를 나열합니다: 페이지의 측면, 정의된 식별자와 사용된 식별자, 작업 영역
 Lists the subprojects taken out of the project, or the project it was taken from	프로젝트에서 반출된 하위 프로젝트 또는 이 프로젝트를 반출한 원본 프로젝트를 나열합니다
-Lists the symbols that can be placed, with their connection points relative to the insertion point	삽입점을 기준으로 한 연결 지점과 함께 배치 가능한 심볼을 나열합니다
+Lists the symbols offered for placing, with their connection points relative to the insertion point; a retired one only when the query is its key or name	삽입점을 기준으로 한 연결 지점과 함께 배치 가능한 심볼을 나열합니다. 사용 중지된 심볼은 검색어가 해당 키 또는 이름일 때만 나열합니다
 Lists the terminal strips with their number of terminals and length on the rail	단자대를 단자 수 및 레일 위 길이와 함께 나열합니다
 Lists the terminations chosen for wire ends and the kinds there are	전선 끝단에 선택한 마감 방식과 사용 가능한 종류를 나열합니다
 Lists the title blocks (built-in and the project's own) with their elements, the project default and the placeholders	표제란(기본 제공 및 프로젝트 자체)을 요소, 프로젝트 기본값, 자리 표시자와 함께 나열합니다

@@ -711,7 +711,7 @@ Lists the simulation scenarios of the project with their steps	Projenin simülas
 Lists the source and target languages of the project texts with the number of untranslated lines	Proje metinlerinin kaynak ve hedef dillerini çevrilmemiş satır sayısıyla listeler
 Lists the structure management: aspects of the pages, defined and used identifiers, work areas	Yapı yönetimini listeler: sayfaların yönleri, tanımlı ve kullanılan tanımlayıcılar, çalışma alanları
 Lists the subprojects taken out of the project, or the project it was taken from	Projeden dışarı alınan alt projeleri veya alındığı projeyi listeler
-Lists the symbols that can be placed, with their connection points relative to the insertion point	Yerleştirilebilen sembolleri, ekleme noktasına göre bağlantı noktalarıyla birlikte listeler
+Lists the symbols offered for placing, with their connection points relative to the insertion point; a retired one only when the query is its key or name	Yerleştirme için sunulan sembolleri, ekleme noktasına göre bağlantı noktalarıyla birlikte listeler; kullanımdan kaldırılmış olanı yalnızca sorgu onun anahtarı veya adı olduğunda
 Lists the terminal strips with their number of terminals and length on the rail	Klemens şeritlerini klemens sayıları ve ray üzerindeki uzunluklarıyla birlikte listeler
 Lists the terminations chosen for wire ends and the kinds there are	Tel uçları için seçilen sonlandırmaları ve mevcut türleri listeler
 Lists the title blocks (built-in and the project's own) with their elements, the project default and the placeholders	Antetleri (yerleşik ve projeye ait) öğeleriyle, projenin varsayılanını ve yer tutucuları listeler

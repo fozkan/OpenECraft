@@ -157,6 +157,14 @@ als die Steckerartikel
 haben; der KBL-Export nennt den Gehäuseartikel von Steckverbindern mit allen
 Kammern des Artikels.
 
+**Gegenstecker mit anderem Kennzeichen.** Er wird im Steckerfenster unter *Gegenstecker* gewählt (*keins* löst ihn) oder
+mit `couple_plugs`. Der Stecker eines Betriebsmittels hat dessen Kennzeichen vor seinem eigenen (`-A1-X1`) und wird
+ebenso mit einem Steckverbinder wie `-X5` gekoppelt. Jeder Pin zeigt das Kennzeichen des Gegensteckers und den Ort des
+Pins, mit dem er gesteckt ist (`-X5 /2.4`), im Editor und im PDF als Link. Einen Pin, den die Definition des
+Gegensteckers hat und keine Seite zeigt, nennt nur das Kennzeichen; ein Pin ohne Partner zeigt nichts. In einer Reihe
+von Pins nennt der erste den Gegenstecker, wie das Kennzeichen, und die übrigen zeigen nur den Ort (`/2.4`). Anzeige und Aussehen des Verweises folgen den
+Einstellungen der übrigen Querverweise. Stift und Buchse eines Kennzeichens zeigen keinen.
+
 **Definition eines Steckers.** Ein Stecker kann definiert werden, bevor ein Pin platziert ist: sein Kennzeichen unter
 *Neuer Stecker* im Steckerfenster eingeben (`define_plug`) oder bei einem Stecker mit platzierten Pins *Definieren* drücken;
 die Definition übernimmt sie dann. Die Definition sagt, ob es ein Stecker, eine Kupplung oder eine Einbaudose ist und ob

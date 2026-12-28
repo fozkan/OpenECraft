@@ -698,7 +698,7 @@ Lists the simulation scenarios of the project with their steps	Выводит с
 Lists the source and target languages of the project texts with the number of untranslated lines	Выводит исходный и целевые языки текстов проекта с числом непереведённых строк
 Lists the structure management: aspects of the pages, defined and used identifiers, work areas	Выводит управление структурой: аспекты листов, определённые и используемые идентификаторы, рабочие области
 Lists the subprojects taken out of the project, or the project it was taken from	Выводит список подпроектов, вынесенных из проекта, или проект, из которого он был вынесен
-Lists the symbols that can be placed, with their connection points relative to the insertion point	Выводит список символов, которые можно разместить, с их точками подключения относительно точки вставки
+Lists the symbols offered for placing, with their connection points relative to the insertion point; a retired one only when the query is its key or name	Выводит список символов, предлагаемых для размещения, с их точками подключения относительно точки вставки; выведенный из употребления только тогда, когда запрос равен его ключу или имени
 Lists the terminal strips with their number of terminals and length on the rail	Выводит список клеммных колодок с числом клемм и длиной на рейке
 Lists the terminations chosen for wire ends and the kinds there are	Перечисляет выбранные оконцевания концов проводов и доступные виды
 Lists the title blocks (built-in and the project's own) with their elements, the project default and the placeholders	Перечисляет основные надписи (встроенные и собственные проекта) с их элементами, надпись по умолчанию и заполнители

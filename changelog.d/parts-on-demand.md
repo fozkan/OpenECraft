@@ -1,1 +1,0 @@
-- **Parts read when they are used:** the editor opens its parts folder from the folder's search index and reads a part file only when the part is shown, edited or used, so a large parts database opens quickly and takes less memory; deleting the index rebuilds it. A save compares and writes only the parts read since the last one (#1185, #1071).

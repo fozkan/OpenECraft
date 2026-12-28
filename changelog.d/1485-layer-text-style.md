@@ -1,1 +1,0 @@
-- **Text style of layers:** placed property texts of symbols, wire labels, connection point designations and contact images on a layer are drawn with its text height, bold, italic and transparency, as free texts are (#1485). Drawings with such texts on a layer that has these settings look different.

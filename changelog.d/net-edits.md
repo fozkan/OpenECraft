@@ -1,1 +1,0 @@
-- **Faster edits of the wiring in large projects with a panel layout:** moving a symbol off its wires, or changing a cable or a terminal strip, only connects and wires again what the edit reaches: about 2 seconds instead of up to half a minute on a project of 2,000 pages and 170 full enclosures. Opening such a project is faster too.

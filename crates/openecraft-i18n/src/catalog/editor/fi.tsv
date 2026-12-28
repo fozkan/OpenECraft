@@ -861,7 +861,6 @@ Connection point designations	Liitäntäpisteiden merkinnät
 Connection points 1 and 2 are connected inside	Liitäntäpisteet 1 ja 2 on yhdistetty sisäisesti
 Connection points not on the new symbol, their wires stay open: {}	Liitäntäpisteet, joita uudessa symbolissa ei ole; niiden johtimet jäävät avoimiksi: {}
 Connection points shown	Näytetyt liitäntäpisteet
-Connection points the new symbol has in addition: {}	Uuden symbolin lisäliitäntäpisteet: {}
 Connection to the project server restored	Yhteys projektipalvelimeen palautui
 Connection to the project server restored. The last save failed: save again.	Yhteys projektipalvelimeen palautui. Viimeisin tallennus epäonnistui: tallenna uudelleen.
 Connection:	Yhteys:
@@ -2456,7 +2455,7 @@ No stations: add one or use the automatic configuration.	Ei asemia: lisää asem
 No string yet: the modules are not connected.	Ei vielä ketjua: moduuleja ei ole kytketty.
 No subprojects were taken out of this project.	Tästä projektista ei ole irrotettu aliprojekteja.
 No symbol found	Symbolia ei löytynyt
-No symbol found. Change the search, or show the symbols with other numbers of connection points.	Symbolia ei löytynyt. Muuta hakua tai näytä symbolit, joilla on eri määrä liitäntäpisteitä.
+No symbol found. Change the search or switch a filter off.	Symbolia ei löytynyt. Muuta hakua tai poista suodatin käytöstä.
 No symbol is placed in the project	Projektiin ei ole sijoitettu yhtään symbolia
 No symbol that can be replaced is placed in the project.	Projektiin ei ole sijoitettu korvattavaa symbolia.
 No terminal strips: place terminals in a schematic first.	Ei riviliitinrimoja: sijoita ensin riviliittimiä piirikaavioon.
@@ -2567,6 +2566,7 @@ Only devices on the current page	Vain nykyisen sivun laitteet
 Only frames no page uses can be deleted	Vain kehykset, joita mikään sivu ei käytä, voi poistaa
 Only in the project	Vain projektissa
 Only messages of the current page	Vain nykyisen sivun ilmoitukset
+Only of the same function category	Vain samasta toimintoluokasta
 Only on pages of these types (none ticked: on all)	Vain näiden tyyppien sivuilla (ei valintaa: kaikilla)
 Only parts whose function template provides the device's main function	Vain osat, joiden toimintomalli tarjoaa laitteen päätoiminnon
 Only rows that pass all filters are shown	Vain rivit, jotka läpäisevät kaikki suodattimet, näytetään
@@ -3258,6 +3258,7 @@ Restored; whether later changes are missing is not known	Palautettu; ei tiedetä
 Resulting: {} · {} · {} · {} m	Tulos: {} · {} · {} · {} m
 Results of an earlier state: the project changed since it was last checked	Aiemman tilan tulokset: projekti on muuttunut viimeisen tarkistuksen jälkeen
 Results of the project check	Projektin tarkistuksen tulokset
+Retired: not offered for new placements	Poistettu käytöstä: ei tarjota uusiin sijoituksiin
 Retry connection	Yritä yhteyttä uudelleen
 Return path	Paluujohdin
 Reverse	Taaksepäin
@@ -4819,6 +4820,7 @@ x {} mm, z {} mm	x {} mm, z {} mm
 {} (profile of the standard {})	{} (standardin {} profiili)
 {} (profile)	{} (profiili)
 {} (project server, revision {})	{} (projektipalvelin, revisio {})
+{} (retired)	{} (poistettu käytöstä)
 {} (revision {})	{} (revisio {})
 {} (several pages)	{} (useita sivuja)
 {} (standard {})	{} (standardi {})

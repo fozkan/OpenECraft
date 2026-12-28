@@ -1,1 +1,0 @@
-- **Duct covers in the context menu:** the context menu of a cable duct in the 3D view hides the covers of all cable ducts and shows them again (*Hide all duct covers*, *Show all duct covers*), so the wires in them are seen without going to *Open cable ducts* in the ribbon.

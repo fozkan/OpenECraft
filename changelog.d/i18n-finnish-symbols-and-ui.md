@@ -1,1 +1,0 @@
-- **Finnish translations (100% coverage):** completed all remaining Finnish catalog entries across all 8 areas (`cli`, `common`, `core`, `editor`, `parts`, `plugins`, `ui`, `website`) and all 352 built-in symbols; standardized grounded socket labels (*Maadoitettu pistorasia*), single-line symbol suffixes (*yksiviivakaavio*), and solar PV string terminology (*paneeliketju*).

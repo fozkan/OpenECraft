@@ -687,7 +687,7 @@ Lists the simulation scenarios of the project with their steps	列出项目的�
 Lists the source and target languages of the project texts with the number of untranslated lines	列出项目文本的源语言和目标语言以及未翻译的行数
 Lists the structure management: aspects of the pages, defined and used identifiers, work areas	列出结构标识符管理：页的方面、已定义和已使用的标识符、工作区
 Lists the subprojects taken out of the project, or the project it was taken from	列出从项目中移出的子项目，或其来源项目
-Lists the symbols that can be placed, with their connection points relative to the insertion point	列出可放置的符号及其相对于插入点的连接点
+Lists the symbols offered for placing, with their connection points relative to the insertion point; a retired one only when the query is its key or name	列出可放置的符号及其相对于插入点的连接点；已停用的符号仅在查询为其键或名称时列出
 Lists the terminal strips with their number of terminals and length on the rail	列出端子排及其端子数量和在导轨上的长度
 Lists the terminations chosen for wire ends and the kinds there are	列出为导线端头选择的端接方式及可用类型
 Lists the title blocks (built-in and the project's own) with their elements, the project default and the placeholders	列出标题栏（内置和项目自有）及其元素、项目默认标题栏和占位符

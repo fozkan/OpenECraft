@@ -457,8 +457,9 @@ fn a_page_tab_let_go_outside_the_window_opens_its_page_in_a_window_there() {
 #[test]
 fn a_page_tab_let_go_over_another_window_opens_its_page_there() {
     let (ctx, mut app, id) = app_with_window();
-    // Pixel 2700: in points of the main window (1800) left of the other window's 2400.
-    drag_page_tab(&mut app, &ctx, egui::pos2(1800.0, 300.0), egui::Modifiers::NONE, &[]);
+    // Pixel 2700: in points of the main window (1800) left of the other window's 2400. macOS places windows in points.
+    let x = if openecraft_ui::io::screens_in_points() { 2700.0 } else { 1800.0 };
+    drag_page_tab(&mut app, &ctx, egui::pos2(x, 300.0), egui::Modifiers::NONE, &[]);
     assert_eq!(app.shell.windows.find(Pane::PageView(1)), Some(id));
     assert_eq!(app.shell.windows.list.len(), 1, "no new window");
     assert_eq!(dock::visible(&app.shell.windows.get(id).unwrap().tree), [Pane::LayoutView, Pane::PageView(1)]);

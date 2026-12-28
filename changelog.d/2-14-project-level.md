@@ -1,1 +1,0 @@
-- **Property values for the whole project from the panel:** right-click the name of a property in the properties panel to set the value shown for the whole project or to clear the project value, one undo step each; offered where the definition allows the project level. The marker of an overridden value names the level it overrides.

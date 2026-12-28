@@ -1,1 +1,0 @@
-- **Wires between terminals of one strip are wired:** a wire jumper, or a line between two terminals of one strip without a jumper, is in the wiring checklist and the panel wiring report with its length, as a link of the strip that is not laid through the ducts. Plug-in and saddle jumpers still take no wire.

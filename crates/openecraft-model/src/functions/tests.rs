@@ -390,3 +390,41 @@ fn the_symbols_of_protective_devices_have_the_pole_pairs_of_their_definition() {
     assert_eq!(builtin_def("fn.rcd").unwrap().through_effective(), ("1:2 3:4 5:6 N:N'", true));
     assert_eq!(builtin_def("fn.coil").unwrap().through_effective(), ("", false));
 }
+
+#[test]
+fn the_category_of_a_symbol_follows_its_definition_its_kind_or_the_symbol_it_copies() {
+    use crate::symlib::UserSymbol;
+    let mut prj = Project::default();
+    let own = |key: &str, func, based_on: &str, kind| UserSymbol { key: key.into(), func, based_on: based_on.into(), function_kind: kind, ..Default::default() };
+    let main = Func::Main { mirror: false };
+    prj.symbols.extend([
+        own("user:contact", Func::Aux(symbols::ContactKind::No), "", None),
+        own("user:lamp", symbols::builtin("lamp").unwrap().func, "lamp", None),
+        own("user:kind", main, "", Some(FnKind::Coil)),
+        own("user:plain", main, "", None),
+    ]);
+    let of = |key: &str| category_of_symbol(&prj, key);
+    assert_eq!((of("no"), of("co"), of("coil")), (Some(FnCategory::Contacts), Some(FnCategory::Contacts), Some(FnCategory::Relays)));
+    assert_eq!((of("user:contact"), of("user:lamp"), of("user:kind"), of("user:plain")), (Some(FnCategory::Contacts), of("lamp"), Some(FnCategory::Relays), None));
+    let fits = |s: &SymbolInst, sym: &str| same_category(category_of_function(&prj, s), category_of_symbol(&prj, sym));
+    let placed = |sym: &str| SymbolInst { id: 1, sym: sym.into(), tag: "-K1".into(), ..Default::default() };
+    assert!(fits(&placed("no"), "nc") && fits(&placed("no"), "user:contact"));
+    assert!(!fits(&placed("no"), "coil") && !fits(&placed("no"), "user:plain"));
+    assert!(fits(&placed("coil"), "user:plain") && fits(&placed("user:plain"), "coil"));
+    // The definition assigned to the function decides, not the symbol it is drawn with.
+    let assigned = SymbolInst { function_def: "fn.coil".into(), ..placed("user:plain") };
+    assert!(fits(&assigned, "coil") && !fits(&assigned, "lamp"));
+}
+
+#[test]
+fn a_symbol_of_a_standard_based_on_its_own_key_has_no_category_of_its_own() {
+    let mut prj = Project::default();
+    let plain = |d: &&symbols::SymbolDef| matches!(d.func, Func::Main { .. }) && symbols::alias(d.key).is_none() && default_for_symbol(&Project::default(), d.key).key == "fn.generic";
+    let shipped = symbols::library().iter().find(plain).expect("a shipped symbol without a definition");
+    let mut own = crate::model::standards::Library::default();
+    own.symbol.push(crate::symlib::UserSymbol { key: shipped.key.into(), based_on: shipped.key.into(), func: shipped.func, ..Default::default() });
+    prj.standards.libraries.insert("acme".into(), own);
+    prj.standards.order = vec!["acme".into()];
+    assert!(crate::symlib::library_symbol(&prj, shipped.key).is_some());
+    assert_eq!(category_of_symbol(&prj, shipped.key), None);
+}

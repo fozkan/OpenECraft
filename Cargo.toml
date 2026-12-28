@@ -5,7 +5,7 @@ resolver = "2"
 
 # The version of every crate and of the installers (installer/*/build.*).
 [workspace.package]
-version = "0.1.7"
+version = "0.1.8"
 
 # The dependencies several crates take, each with its version once: a crate names them with
 # `{ workspace = true }` and the features only it needs. A dependency of one crate stays in its manifest.

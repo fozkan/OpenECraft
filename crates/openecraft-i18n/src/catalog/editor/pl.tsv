@@ -1900,6 +1900,7 @@ No stations: add one or use the automatic configuration.	Brak stacji: dodaj stac
 No string yet: the modules are not connected.	Brak stringu: moduły nie są połączone.
 No subprojects were taken out of this project.	Z tego projektu nie wydzielono żadnych podprojektów.
 No symbol found	Nie znaleziono symbolu
+No symbol found. Change the search or switch a filter off.	Nie znaleziono symbolu. Zmień wyszukiwanie lub wyłącz filtr.
 No symbol that can be replaced is placed in the project.	W projekcie nie umieszczono żadnego symbolu, który można zastąpić.
 No terminal strips: place terminals in a schematic first.	Brak listew zaciskowych: najpierw umieść zaciski na schemacie.
 No user symbols yet. Create one or copy a built-in symbol.	Brak symboli użytkownika. Utwórz nowy lub skopiuj symbol wbudowany.
@@ -1985,6 +1986,7 @@ Only devices on the current page	Tylko urządzenia na bieżącej stronie
 Only frames no page uses can be deleted	Można usuwać tylko ramki, których nie używa żadna strona
 Only in the project	Tylko w projekcie
 Only messages of the current page	Tylko komunikaty bieżącej strony
+Only of the same function category	Tylko z tej samej kategorii funkcji
 Only on pages of these types (none ticked: on all)	Tylko na stronach tych typów (żaden nie zaznaczony: na wszystkich)
 Only parts whose function template provides the device's main function	Tylko artykuły, których szablon funkcji zapewnia funkcję główną urządzenia
 Only rows that pass all filters are shown	Wyświetlane są tylko wiersze spełniające wszystkie filtry
@@ -2533,6 +2535,7 @@ Restored; whether later changes are missing is not known	Przywrócono; nie wiado
 Resulting: {} · {} · {} · {} m	Wynik: {} · {} · {} · {} m
 Results of an earlier state: the project changed since it was last checked	Wyniki wcześniejszego stanu: projekt zmienił się od ostatniego sprawdzenia
 Results of the project check	Wyniki kontroli projektu
+Retired: not offered for new placements	Wycofany: nieoferowany do nowych umieszczeń
 Retry connection	Ponów połączenie
 Return path	Przewód powrotny
 Reverse	Obroty w lewo
@@ -3772,6 +3775,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (pinned)	{} (przypięty)
 {} (profile of the standard {})	{} (profil normy {})
 {} (project server, revision {})	{} (serwer projektów, rewizja {})
+{} (retired)	{} (wycofany)
 {} (revision {})	{} (rewizja {})
 {} (several pages)	{} (kilka stron)
 {} (standard {})	{} (norma {})

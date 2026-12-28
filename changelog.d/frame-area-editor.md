@@ -1,1 +1,0 @@
-- **Path areas in the plot frame tab:** *Set one by one* turns the even columns and rows of a plot frame into path areas whose edges and sizes are edited in a table and drawn over the preview; *Even* goes back to the grid. Each change is one undo step.

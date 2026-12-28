@@ -1,1 +1,0 @@
-- **Who deleted what:** the command line and MCP tool `list_deletions` lists the objects deleted since a revision, a checkpoint or an earlier copy of a project in a project folder, each with the time, author and command of its deletion from the history of the folder; the editor's MCP endpoint offers it too (#1892).

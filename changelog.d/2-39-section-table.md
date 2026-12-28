@@ -1,1 +1,0 @@
-- **Working sections in the editor:** *Project data › Reports › Working sections* lists the working sections with the number of their objects and their overlaps, and makes, changes and deletes one with a preview of the objects its filter selects (#1588).

@@ -1,1 +1,0 @@
-- **Shipped symbols as files:** the built-in IEC, NFPA, fluid power and P&ID symbols are now one readable JSON library file each, in the folder of their standard and in the same form a project folder writes its symbols, so a new or corrected symbol is a file that can be reviewed in git. They draw exactly as before.

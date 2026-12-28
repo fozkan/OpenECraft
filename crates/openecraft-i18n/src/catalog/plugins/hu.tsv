@@ -698,7 +698,7 @@ Lists the simulation scenarios of the project with their steps	Felsorolja a proj
 Lists the source and target languages of the project texts with the number of untranslated lines	Felsorolja a projektszövegek forrás- és célnyelveit a le nem fordított sorok számával
 Lists the structure management: aspects of the pages, defined and used identifiers, work areas	Felsorolja a struktúrakezelés adatait: az oldalak aspektusai, definiált és használt azonosítók, munkaterületek
 Lists the subprojects taken out of the project, or the project it was taken from	Felsorolja a projektből kiemelt alprojekteket, vagy azt a projektet, amelyből kiemelték
-Lists the symbols that can be placed, with their connection points relative to the insertion point	Felsorolja az elhelyezhető szimbólumokat a beszúrási ponthoz viszonyított csatlakozási pontjaikkal
+Lists the symbols offered for placing, with their connection points relative to the insertion point; a retired one only when the query is its key or name	Felsorolja az elhelyezésre felkínált szimbólumokat a beszúrási ponthoz viszonyított csatlakozási pontjaikkal; a kivontat csak akkor, ha a keresés a kulcsa vagy a neve
 Lists the terminal strips with their number of terminals and length on the rail	Felsorolja a sorkapocsléceket a sorkapcsok számával és a sínen elfoglalt hosszal
 Lists the terminations chosen for wire ends and the kinds there are	Felsorolja a vezetékvégekhez választott lezárásokat és a meglévő fajtákat
 Lists the title blocks (built-in and the project's own) with their elements, the project default and the placeholders	Felsorolja a szövegmezőket (beépített és a projekt saját) elemeikkel, a projekt alapértelmezését és a helyőrzőket

@@ -1,1 +1,0 @@
-- **Explained check messages:** a check can explain what its messages mean and how to fix them; the Messages pane shows the explanation with each message and in the check settings, the tools `check` and `list_checks` return it, and plugins can give one for their checks. Seven built-in checks are explained so far.

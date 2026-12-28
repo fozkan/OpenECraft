@@ -126,15 +126,18 @@ pub fn counterpart(prj: &Project, plug: &str) -> Option<String> {
     prj.names.tag_of(id).map(String::from)
 }
 
+/// The plug whose pins mate with those of `plug` of the same designation: its counterpart, when that one names it back.
+pub fn mating_plug(prj: &Project, plug: &str) -> Option<String> {
+    counterpart(prj, plug).filter(|other| other != plug && counterpart(prj, other).as_deref() == Some(plug))
+}
+
 /// The plugs coupled both ways, each pair once (the smaller tag first): their pins of the same
 /// designation mate.
 pub fn coupled(prj: &Project) -> Vec<(String, String)> {
     let mut v = Vec::new();
     for (tag, _) in prj.plugs.iter() {
-        if let Some(other) = counterpart(prj, tag) {
-            if natural_cmp(tag, &other).is_lt() && counterpart(prj, &other).as_deref() == Some(tag.as_str()) {
-                v.push((tag.clone(), other));
-            }
+        if let Some(other) = mating_plug(prj, tag).filter(|other| natural_cmp(tag, other).is_lt()) {
+            v.push((tag.clone(), other));
         }
     }
     v

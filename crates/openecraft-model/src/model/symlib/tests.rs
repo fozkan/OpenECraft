@@ -57,3 +57,40 @@ fn a_step_among_the_shown_symbols_passes_only_the_shown_one() {
     // Below the last symbol of the library: the end.
     assert_eq!(list.move_step("user:C", &["user:C", "user:D"], false), Some(("user:C".into(), None)));
 }
+
+#[test]
+fn a_retired_symbol_is_marked_in_the_file_and_stays_retired_when_its_definition_is_read_again() {
+    let mut old = sym("user:a", "A", "L");
+    assert!(serde_json::to_value(&old).unwrap().get("retired").is_none(), "left out of the file when it is not");
+    let edited = crate::symlib::fingerprint(std::slice::from_ref(&old));
+    old.retired = true;
+    assert_eq!(serde_json::from_value::<UserSymbol>(serde_json::to_value(&old).unwrap()).unwrap(), old);
+    assert_eq!(crate::symlib::fingerprint(std::slice::from_ref(&old)), edited, "its drawing is not edited: an import still refreshes it");
+    old.replace_with(sym("user:a", "A 2", "L"));
+    assert_eq!((old.name.as_str(), old.retired), ("A 2", true));
+}
+
+#[test]
+fn a_symbol_retired_in_a_standard_in_front_is_retired_in_the_project() {
+    let mut prj = crate::model::Project::default();
+    prj.symbols.push(sym("user:a", "A", "L"));
+    let mut own = crate::model::standards::Library::default();
+    own.symbol.push(UserSymbol { retired: true, ..sym("user:a", "A", "L") });
+    own.symbol.push(UserSymbol { retired: true, ..sym("coil", "Coil", "L") });
+    prj.standards.libraries.insert("acme".into(), own);
+    assert!(crate::symlib::retired_keys(&prj).is_empty(), "a standard not in the list draws nothing");
+    prj.standards.order = vec!["acme".into()];
+    assert_eq!(crate::symlib::retired_keys(&prj), ["user:a", "coil"].into());
+}
+
+#[test]
+fn a_retired_channel_of_a_card_is_not_the_next_one_to_place() {
+    let mut prj = crate::model::Project::default();
+    for i in 0..2 {
+        let channel = crate::symbols::PlcChannel { family: "F".into(), input: true, index: i, designation: String::new(), address: String::new(), function_text: String::new(), analog: None, digital_terminal: None };
+        prj.symbols.push(UserSymbol { func: Func::Plc, plc_channel: Some(channel), ..sym(&format!("user:c{i}"), "C", "L") });
+    }
+    assert_eq!(prj.next_picker_symbol("user:c1"), Some("user:c0"));
+    prj.symbols[0].retired = true;
+    assert_eq!(prj.next_picker_symbol("user:c1"), Some("user:c1"));
+}

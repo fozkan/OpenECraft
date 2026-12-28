@@ -145,8 +145,9 @@ imported symbols fit the drawing; the wires at its connection points follow.
 A placed symbol can be **replaced** by another symbol of the library: **Replace symbol…**
 in the right-click menu of the selected symbols, or the button beside the name in their
 properties, opens a picker with a preview of every symbol that fits, those of the same
-category first and, unless switched off, those with as many connection points; a
-search with `*` and `?` narrows it, a double click or Enter replaces, all selected
+category first and, unless switched off, those with as many connection points and of the
+same function category (contacts for a contact); symbols with more connection points
+and retired ones are not offered; a search with `*` and `?` narrows it, a double click or Enter replaces, all selected
 symbols in one undo step (`update_symbol` with `symbol`, `list_symbol_replacements`
 lists the symbols that fit). Its device tag,
 designation (PLC address, terminal number), function text, connection point
@@ -157,6 +158,12 @@ symbol does not have leave their wires open; a function definition that does not
 the new symbol is cleared. Potentials, interruption points, junctions and graphics are
 only exchanged with symbols of their own kind, since their designation names the net;
 device boxes and symbols whose own library symbol is missing are not exchanged.
+A symbol that is not to be used any more is **retired**: **Retired: not offered for new placements** in its
+properties in the symbol editor (command `retire_symbol_definition`, with `retired` false to offer it again). The Insert
+center, its favorites and Replace symbol leave it out, also when its exact name is searched; the symbol editor still
+lists it. The pages that place it stay as they are and are copied and pasted, a command that names its key places it, and
+so do the parts and macros that use it. `list_symbols` names it only when asked for its exact key or name, with `retired`. A symbol retired in the
+master library is retired in a project with the next sync; its own copy of it (*Duplicate*) is not retired.
 **Replace all N symbols of this type** in that picker replaces every placement of
 that symbol type in the project instead (a scale factor is passed over), each
 keeping its scale, in one undo step (`replace_symbol_for_all`); placements on released pages, on pages

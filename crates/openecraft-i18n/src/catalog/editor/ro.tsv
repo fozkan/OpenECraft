@@ -1899,6 +1899,7 @@ No stations: add one or use the automatic configuration.	Nu există stații: ad�
 No string yet: the modules are not connected.	Încă niciun șir: modulele nu sunt conectate.
 No subprojects were taken out of this project.	Din acest proiect nu a fost extras niciun subproiect.
 No symbol found	Nu a fost găsit niciun simbol
+No symbol found. Change the search or switch a filter off.	Nu s-a găsit niciun simbol. Modificați căutarea sau dezactivați un filtru.
 No symbol that can be replaced is placed in the project.	În proiect nu este amplasat niciun simbol care poate fi înlocuit.
 No terminal strips: place terminals in a schematic first.	Fără șiruri de borne: plasați mai întâi borne într-o schemă.
 No user symbols yet. Create one or copy a built-in symbol.	Încă nu există simboluri ale utilizatorului. Creați unul sau copiați un simbol integrat.
@@ -1984,6 +1985,7 @@ Only devices on the current page	Numai dispozitivele de pe pagina curentă
 Only frames no page uses can be deleted	Pot fi șterse doar chenarele pe care nu le folosește nicio pagină
 Only in the project	Numai în proiect
 Only messages of the current page	Numai mesajele paginii curente
+Only of the same function category	Doar din aceeași categorie de funcții
 Only on pages of these types (none ticked: on all)	Doar pe paginile acestor tipuri (niciunul bifat: pe toate)
 Only parts whose function template provides the device's main function	Doar articolele al căror șablon de funcție oferă funcția principală a dispozitivului
 Only rows that pass all filters are shown	Se afișează doar rândurile care trec de toate filtrele
@@ -2532,6 +2534,7 @@ Restored; whether later changes are missing is not known	Restaurat; nu se știe 
 Resulting: {} · {} · {} · {} m	Rezultat: {} · {} · {} · {} m
 Results of an earlier state: the project changed since it was last checked	Rezultatele unei stări anterioare: proiectul s-a schimbat de la ultima verificare
 Results of the project check	Rezultatele verificării proiectului
+Retired: not offered for new placements	Retras: nu este oferit pentru plasări noi
 Retry connection	Reîncearcă conexiunea
 Return path	Conductor de întoarcere
 Reverse	Sens invers
@@ -3767,6 +3770,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (pinned)	{} (fixat)
 {} (profile of the standard {})	{} (profil al standardului {})
 {} (project server, revision {})	{} (server de proiecte, revizia {})
+{} (retired)	{} (retras)
 {} (revision {})	{} (revizia {})
 {} (standard {})	{} (standard {})
 {} (subproject of {})	{} (subproiect al {})

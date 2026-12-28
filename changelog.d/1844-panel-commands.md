@@ -1,1 +1,0 @@
-- Command line and MCP server: `place_profile` places rails, ducts and busbar systems, `delete_panel_items` deletes items of the panel layout, `rename_enclosure` renames an enclosure with what refers to it; a quarter turn with `set_panel_item --rotation` turns the area an item covers too, so that collisions are found (#1844)

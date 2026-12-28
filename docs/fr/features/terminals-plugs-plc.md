@@ -154,6 +154,15 @@ signale les broches placées deux fois et plus de broches que les articles du co
 n'en ont ; l'export KBL nomme l'article de boîtier des connecteurs avec toutes les
 alvéoles de l'article.
 
+**Contre-connecteur d'un autre repère.** Choisissez-le sous *Contre-connecteur* dans la fenêtre des connecteurs (*aucun*
+le découple) ou avec `couple_plugs`. Le connecteur d'un appareil porte le repère de l'appareil devant le sien
+(`-A1-X1`) et s'accouple de la même façon à un connecteur tel que `-X5`. Chaque broche montre le repère du
+contre-connecteur et l'emplacement de la broche avec laquelle elle est accouplée (`-X5 /2.4`), un lien dans l'éditeur et
+dans le PDF. Une broche que la définition du contre-connecteur possède et qu'aucune page ne montre est nommée par le
+seul repère ; une broche sans partenaire ne montre rien. Dans une rangée de broches, la
+première nomme le contre-connecteur, comme le repère, et les autres montrent le seul emplacement (`/2.4`). L'affichage et l'aspect du renvoi suivent les réglages des autres références croisées. Les
+broches mâles et femelles d'un même repère n'en montrent pas.
+
 **Définition d'un connecteur.** Un connecteur peut être défini avant qu'une broche soit placée : saisissez son repère sous
 *Nouveau connecteur* dans la fenêtre des connecteurs (`define_plug`), ou appuyez sur *Définir* pour un connecteur qui a des
 broches placées, que la définition reprend. La définition dit s'il s'agit d'un connecteur, d'un prolongateur ou d'une

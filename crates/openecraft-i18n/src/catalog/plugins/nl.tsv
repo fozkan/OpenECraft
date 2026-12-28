@@ -699,7 +699,7 @@ Lists the simulation scenarios of the project with their steps	Toont de simulati
 Lists the source and target languages of the project texts with the number of untranslated lines	Geeft een lijst van de bron- en doeltalen van de projectteksten met het aantal onvertaalde regels
 Lists the structure management: aspects of the pages, defined and used identifiers, work areas	Geeft het structuurbeheer weer: aspecten van de pagina's, gedefinieerde en gebruikte aanduidingen, werkgebieden
 Lists the subprojects taken out of the project, or the project it was taken from	Toont de uit het project afgesplitste deelprojecten, of het project waaruit het is afgesplitst
-Lists the symbols that can be placed, with their connection points relative to the insertion point	Geeft een lijst van de symbolen die kunnen worden geplaatst, met hun aansluitpunten ten opzichte van het invoegpunt
+Lists the symbols offered for placing, with their connection points relative to the insertion point; a retired one only when the query is its key or name	Geeft een lijst van de symbolen die voor plaatsing worden aangeboden, met hun aansluitpunten ten opzichte van het invoegpunt; een ingetrokken symbool alleen als de zoekopdracht de sleutel of naam ervan is
 Lists the terminal strips with their number of terminals and length on the rail	Toont de klemmenstroken met hun aantal klemmen en lengte op de rail
 Lists the terminations chosen for wire ends and the kinds there are	Toont de gekozen afwerkingen van draadeinden en de beschikbare soorten
 Lists the title blocks (built-in and the project's own) with their elements, the project default and the placeholders	Toont de titelblokken (ingebouwde en die van het project) met hun elementen, de projectstandaard en de plaatshouders

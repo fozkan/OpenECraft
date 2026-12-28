@@ -1,0 +1,2 @@
+- **Retired symbols:** *Retired: not offered for new placements* in the properties of a symbol in the symbol editor (command `retire_symbol_definition`) takes a symbol of the project out of the Insert center, its favorites and *Replace symbol*; the pages that place it stay as they are and are still copied and pasted.
+- **Replace symbol:** the picker and *Bulk replace symbols* offer symbols of the same function category, unless switched off, and no longer those with more connection points than the placed symbol.

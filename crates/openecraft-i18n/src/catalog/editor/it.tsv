@@ -1899,6 +1899,7 @@ No stations: add one or use the automatic configuration.	Nessuna stazione: aggiu
 No string yet: the modules are not connected.	Ancora nessuna stringa: i moduli non sono collegati.
 No subprojects were taken out of this project.	Da questo progetto non è stato estratto alcun sottoprogetto.
 No symbol found	Nessun simbolo trovato
+No symbol found. Change the search or switch a filter off.	Nessun simbolo trovato. Modificare la ricerca o disattivare un filtro.
 No symbol that can be replaced is placed in the project.	Nel progetto non è posizionato alcun simbolo sostituibile.
 No terminal strips: place terminals in a schematic first.	Nessuna morsettiera: posiziona prima i morsetti in uno schema.
 No user symbols yet. Create one or copy a built-in symbol.	Ancora nessun simbolo utente. Creane uno o copia un simbolo integrato.
@@ -1984,6 +1985,7 @@ Only devices on the current page	Solo i dispositivi sulla pagina corrente
 Only frames no page uses can be deleted	Possono essere eliminate solo le cornici non utilizzate da alcuna pagina
 Only in the project	Solo nel progetto
 Only messages of the current page	Solo i messaggi della pagina corrente
+Only of the same function category	Solo della stessa categoria di funzione
 Only on pages of these types (none ticked: on all)	Solo su pagine di questi tipi (nessuno selezionato: su tutte)
 Only parts whose function template provides the device's main function	Solo articoli il cui modello di funzione fornisce la funzione principale del dispositivo
 Only rows that pass all filters are shown	Vengono mostrate solo le righe che soddisfano tutti i filtri
@@ -2532,6 +2534,7 @@ Restored; whether later changes are missing is not known	Ripristinato; non è no
 Resulting: {} · {} · {} · {} m	Risultato: {} · {} · {} · {} m
 Results of an earlier state: the project changed since it was last checked	Risultati di uno stato precedente: il progetto è cambiato dall'ultima verifica
 Results of the project check	Risultati della verifica del progetto
+Retired: not offered for new placements	Ritirato: non proposto per nuovi posizionamenti
 Retry connection	Riprova la connessione
 Return path	Conduttore di ritorno
 Reverse	Marcia indietro
@@ -3768,6 +3771,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (pinned)	{} (fissato)
 {} (profile of the standard {})	{} (profilo della norma {})
 {} (project server, revision {})	{} (server di progetto, revisione {})
+{} (retired)	{} (ritirato)
 {} (revision {})	{} (revisione {})
 {} (standard {})	{} (norma {})
 {} (subproject of {})	{} (sottoprogetto di {})

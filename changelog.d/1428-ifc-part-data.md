@@ -1,1 +1,0 @@
-- **Part data in the IFC export:** who opens the panel layout in a BIM program sees the device tag, part number, manufacturer, type number, description and weight of each device, rail, duct and enclosure.

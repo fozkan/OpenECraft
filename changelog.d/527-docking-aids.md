@@ -1,1 +1,0 @@
-- **Docking aids:** while a pane's tab is dragged, a cross of markers over the tabs under the pointer docks it left, right, above, below or as a tab when let go on one; dragged with Ctrl it leaves the dock for a window of its own where it is let go (F23.2, #527).

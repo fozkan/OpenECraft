@@ -1,1 +1,0 @@
-- Command line and MCP server: `sync_library --source` also reads a project in one file (`.oec`), and `copy_pages_from_project` gives the copied devices new tags with `--tag_map` and leaves their parts behind with `--without_parts` (#1850)

@@ -168,7 +168,8 @@ Un símbolo colocado se puede **sustituir** por otro símbolo de la biblioteca:
 **Reemplazar símbolo…** en el menú contextual de los símbolos seleccionados, o el botón
 junto al nombre en sus propiedades, abre un selector con una vista previa de cada símbolo
 que encaja, primero los de la misma categoría y, salvo que se desactive, los que tienen
-tantos puntos de conexión; una búsqueda con `*` y `?` lo acota, un doble clic o Intro
+tantos puntos de conexión y son de la misma categoría de función (contactos para un
+contacto); los símbolos con más puntos de conexión y los retirados no se ofrecen; una búsqueda con `*` y `?` lo acota, un doble clic o Intro
 reemplaza, todos los símbolos seleccionados en un solo paso de deshacer
 (`update_symbol` con `symbol`, `list_symbol_replacements` enumera los símbolos que
 encajan). Su identificador del equipo, su designación (dirección de PLC, número de borne), su texto
@@ -181,6 +182,13 @@ símbolo se elimina. Los potenciales, puntos de interrupción, nodos de conexió
 gráficos solo se intercambian con símbolos de su propio tipo, ya que su designación
 nombra la red; las cajas de dispositivo y los símbolos cuyo propio símbolo de biblioteca
 falta no se intercambian.
+Un símbolo que ya no se debe usar se **retira**: **Retirado: ya no se ofrece para nuevas colocaciones** en sus propiedades
+en el editor de símbolos (comando `retire_symbol_definition`, con `retired` en false para volver a ofrecerlo). El centro de
+inserción, sus favoritos y Reemplazar símbolo lo omiten, también cuando se busca su nombre exacto; el editor de símbolos lo
+sigue mostrando. Las páginas que lo contienen quedan como están y se copian y pegan; un comando que nombra su clave lo
+coloca, igual que los artículos y macros que lo usan. `list_symbols` lo nombra solo al buscar su clave o nombre exacto, con
+`retired`. Un símbolo retirado en la biblioteca maestra queda retirado en el proyecto con la siguiente sincronización; una
+copia de él (*Duplicar*) no.
 **Reemplazar los N símbolos de este tipo** en ese selector reemplaza todas las
 colocaciones de ese tipo de símbolo en el proyecto (se ignora el factor de escala),
 cada una conserva su escala, en un solo paso de deshacer (`replace_symbol_for_all`); las colocaciones en páginas

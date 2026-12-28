@@ -139,6 +139,7 @@ pub fn symbol_tree(prj: &Project, db: &PartsDb, center: &InsertCenter) -> Vec<Ca
     let searching = !center.query.trim().is_empty();
     let mut out = Vec::new();
     let user = listed_user_symbols(prj, db);
+    let retired = openecraft_core::symlib::retired_keys(prj);
     // The item numbers the project's symbols keep, those that fit the scheme of the project.
     let schemes = openecraft_core::item_numbers::schemes(prj);
     let numbers: std::collections::HashMap<&str, ItemNumber> = prj.symbols.iter().filter(|u| !u.number.is_empty()).filter_map(|u| Some((u.key.as_str(), openecraft_core::item_numbers::parse_stored(&schemes, "symbol", &u.number).ok()?))).collect();
@@ -158,14 +159,14 @@ pub fn symbol_tree(prj: &Project, db: &PartsDb, center: &InsertCenter) -> Vec<Ca
             out.push(CatalogNode::new(format!("user:{lib}"), title, Vec::new(), items, initially_open));
         }
     }
-    out.extend(builtin_symbol_tree(center, &prj.symbols));
+    out.extend(builtin_symbol_tree(center, &prj.symbols, &retired));
     out
 }
 
 /// The built-in symbols the search finds but the aliases, as the tree of their numbers of [`symbol_tree`], each followed by the
 /// symbols of `copies` that are copies of it ([`UserSymbol::based_on`](openecraft_core::symlib::UserSymbol::based_on)):
-/// the symbol editor offers the built-in ones to copy in the same places as the Insert center.
-pub fn builtin_symbol_tree(center: &InsertCenter, copies: &[openecraft_core::symlib::UserSymbol]) -> Vec<CatalogNode> {
+/// the symbol editor offers the built-in ones to copy in the same places as the Insert center. The keys `retired` are left out.
+pub fn builtin_symbol_tree(center: &InsertCenter, copies: &[openecraft_core::symlib::UserSymbol], retired: &std::collections::HashSet<&str>) -> Vec<CatalogNode> {
     use openecraft_core::item_schemes::{self, symbol_set, tree};
     use openecraft_core::symbols;
     use openecraft_i18n::tr;
@@ -174,12 +175,12 @@ pub fn builtin_symbol_tree(center: &InsertCenter, copies: &[openecraft_core::sym
     let Some(scheme) = item_schemes::scheme("symbol") else { return out };
     let mut sets: Vec<(&str, Vec<(ItemNumber, Entry)>)> = Vec::new();
     let mut based: std::collections::HashMap<&str, Vec<&openecraft_core::symlib::UserSymbol>> = std::collections::HashMap::new();
-    for u in copies.iter().filter(|u| !u.based_on.is_empty()) {
+    for u in copies.iter().filter(|u| !u.based_on.is_empty() && !retired.contains(u.key.as_str())) {
         based.entry(u.based_on.as_str()).or_default().push(u);
     }
     // The old keys of the national sets and of NFPA are not offered: a project draws the keys of
     // IEC as its standards for symbols do (roadmap 3.32).
-    for d in symbols::library().iter().filter(|d| symbols::alias(d.key).is_none()) {
+    for d in symbols::library().iter().filter(|d| symbols::alias(d.key).is_none() && !retired.contains(d.key)) {
         let own = based.get(d.key).map_or(&[][..], Vec::as_slice);
         let Some(number) = item_schemes::symbol_number(d.key) else { continue };
         let set = symbol_set(d.category);
@@ -383,7 +384,7 @@ fn number_word(word: &str, number: &str) -> bool {
     prefix || (word.contains(['*', '?']) && crate::commands::wildcard_match(&word, number))
 }
 
-/// Registered symbols of the project symbol library, sorted by library and name.
+/// Registered symbols of the project symbol library but the retired ones, sorted by library and name.
 pub fn listed_user_symbols(prj: &Project, db: &PartsDb) -> Vec<SymbolRef> {
     // Place catalog cards from their single device entry. Loose EMA symbols remain available.
     let represented: std::collections::HashSet<&str> = prj
@@ -395,7 +396,7 @@ pub fn listed_user_symbols(prj: &Project, db: &PartsDb) -> Vec<SymbolRef> {
         .filter_map(|v| v["symbol"]["key"].as_str())
         .collect();
     // One in place of a shipped symbol is listed at that one's key.
-    let symbols: Vec<_> = prj.own_symbols().into_iter().filter(|s| s.key.starts_with(openecraft_core::symlib::PREFIX)).collect();
+    let symbols: Vec<_> = prj.own_symbols().into_iter().filter(|s| !s.retired && s.key.starts_with(openecraft_core::symlib::PREFIX)).collect();
     let mut families = std::collections::BTreeMap::new();
     for sym in symbols.iter().filter(|s| !represented.contains(s.key.as_str())) {
         if let Some(c) = &sym.plc_channel {

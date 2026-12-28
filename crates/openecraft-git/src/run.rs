@@ -8,7 +8,7 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 /// The files git reads from and writes into, in the folder of git: a program a hook leaves behind keeps a pipe open for
 /// ever. They go at the end.
@@ -173,6 +173,18 @@ pub(crate) fn without_sign_in(text: &str) -> String {
         rest = &address[address[..host].rfind('@').map_or(0, |at| at + 1)..];
     }
     out + rest
+}
+
+/// Removes the lock file `lock` of the index that a git stopped here left. On Windows that git can hold it for a moment
+/// longer.
+pub(crate) fn remove_lock(lock: &Path) {
+    let start = Instant::now();
+    while let Err(e) = std::fs::remove_file(lock) {
+        if e.kind() == std::io::ErrorKind::NotFound || start.elapsed() > Duration::from_secs(5) {
+            return;
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    }
 }
 
 /// Stops git with the hooks and programs it started.

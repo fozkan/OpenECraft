@@ -686,11 +686,14 @@ pub struct Replacement {
     pub key: String,
     /// The number of its connection points.
     pub pins: usize,
+    /// It stands for functions of the category of every one of them ([`crate::functions::same_category`]).
+    pub same_category: bool,
 }
 
-/// The symbols every one of the placed symbols `ids` of page `page` can be exchanged for ([`replace_symbol`]): the
-/// built-in ones and the user symbols of the project, the one they are all drawn with left out. Ids that are not
-/// symbols of the page are passed over; with none left there are none.
+/// The symbols offered to exchange every one of the placed symbols `ids` of page `page` for ([`replace_symbol`]): the
+/// built-in ones and the user symbols of the project, without the one they are all drawn with, those with more
+/// connection points than one of them and the retired ones ([`crate::symlib::retired_keys`]); an exchange that names
+/// such a symbol is not refused. Ids that are not symbols of the page are passed over; with none left there are none.
 pub fn replacements(prj: &Project, page: usize, ids: &[u64]) -> Vec<Replacement> {
     let placed: Vec<(usize, u64)> = ids.iter().map(|id| (page, *id)).collect();
     replacements_for(prj, &placed)
@@ -707,11 +710,21 @@ pub fn replacements_for(prj: &Project, placed: &[(usize, u64)]) -> Vec<Replaceme
     let Some((_, first, _)) = placed.first() else { return Vec::new() };
     let base = crate::symlib::library_key(&first.sym);
     let same = placed.iter().all(|(_, s, _)| crate::symlib::library_key(&s.sym) == base);
+    let points = placed.iter().map(|(_, _, d)| d.pins.len()).min().unwrap_or_default();
+    let retired = crate::symlib::retired_keys(prj);
+    // Each kind of function once: there can be thousands of placements for hundreds of symbols.
+    let functions: HashMap<(&str, &str), &SymbolInst> = placed.iter().map(|(_, s, _)| ((prj.function_of(s).function_def.as_str(), prj.function_of(s).sym.as_str()), *s)).collect();
+    let categories: BTreeSet<_> = functions.into_values().map(|s| crate::functions::category_of_function(prj, s)).collect();
+    let same_category = |key: &str| {
+        let new = crate::functions::category_of_symbol(prj, key);
+        categories.iter().all(|c| crate::functions::same_category(*c, new))
+    };
     let keys = crate::symbols::library().iter().map(|d| d.key.to_string()).chain(prj.symbols.iter().map(|u| u.key.clone()));
-    keys.filter(|key| !(same && key == base))
+    keys.filter(|key| !(same && key == base) && !retired.contains(key.as_str()))
         .filter_map(|key| symbols.get(&key).map(|new| (key, new)))
+        .filter(|(_, new)| new.pins.len() <= points)
         .filter(|(key, new)| placed.iter().all(|(page, s, old)| refuse_replace(prj, *page, s, old, key, new).is_ok()))
-        .map(|(key, new)| Replacement { pins: new.pins.len(), key })
+        .map(|(key, new)| Replacement { pins: new.pins.len(), same_category: same_category(&key), key })
         .collect()
 }
 
@@ -903,6 +916,7 @@ fn copy_and_draw(prj: &mut Project, key: &str, placed: &[(usize, u64)], name: Op
             }
             copy.name = format!("{} (copy)", u.name);
             copy.sort_key.clear();
+            copy.retired = false;
             copy
         }
         None => {
@@ -1411,7 +1425,8 @@ fn paste_symbol_definitions<'a>(prj:&mut Project,clip:&'a Clip)->HashMap<&'a str
 }
 
 /// Installs definitions without replacing local revisions; returns a key per input. The manual
-/// order is the project's: it makes no definition differ, and a new one comes without a place.
+/// order is the project's: it makes no definition differ, and a new one comes without a place. So is whether a symbol it
+/// has is retired; a new one comes as it is defined.
 pub fn merge_symbol_definitions(prj:&mut Project,definitions:&[crate::symlib::UserSymbol])->Vec<String> {
     let mut library_keys = Vec::with_capacity(definitions.len());
     for definition in definitions {
@@ -1422,6 +1437,7 @@ pub fn merge_symbol_definitions(prj:&mut Project,definitions:&[crate::symlib::Us
             match prj.symbols.iter().find(|s| s.key == incoming.key).or_else(|| crate::symlib::project_symbol(prj, &incoming.key)) {
                 Some(existing) => {
                     incoming.sort_key.clone_from(&existing.sort_key);
+                    incoming.retired = existing.retired;
                     if *existing == incoming {
                         break;
                     }
@@ -1430,6 +1446,8 @@ pub fn merge_symbol_definitions(prj:&mut Project,definitions:&[crate::symlib::Us
                 }
                 None => {
                     incoming.sort_key.clear();
+                    // Not the state of the different symbol whose key it had.
+                    incoming.retired = definition.retired;
                     prj.symbols.push(incoming.clone());
                     break;
                 }

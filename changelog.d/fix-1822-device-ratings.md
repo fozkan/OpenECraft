@@ -1,2 +1,0 @@
-- **Rated current and power of a device:** the *Rated current* and *Rated power* set for a device now come before the data of its part in the electrical sizing, the load calculation, the short circuit calculation, the temperature rise, the KNX bus and the simulation; until now they were shown but not used. A value that is no number above 0 is reported by the check.
-- **Protective devices without protection data:** the check *Short circuit and disconnection* reports a device drawn as a protective device none of whose parts is one with a rated current.

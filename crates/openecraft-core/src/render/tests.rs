@@ -3178,6 +3178,81 @@ fn the_io_point_texts_of_a_card_are_drawn_with_links_to_their_points() {
     assert!(targets[0].0.contains(p(108., 85.)) && targets[1].0.contains(p(108., 90.)));
 }
 
+/// The pins of a plug show their mating pins under the tag, the tag of the counterpart once in a row; uncoupled they
+/// are drawn as before.
+#[test]
+fn the_mating_pins_of_a_counterpart_are_drawn_under_the_tag() {
+    let mut prj = Project::default();
+    let id = prj.new_id();
+    prj.pages.push(crate::model::Page::new(id, "2", "", crate::model::PageKind::Schematic));
+    // Pins 1 and 2 in a row, 3 on its own, 4 turned with its tag above the conductor.
+    for (i, x, rot) in [(1u64, 60.0, 0), (2, 72.0, 0), (3, 140.0, 0), (4, 220.0, 1)] {
+        prj.pages[0].symbols.push(SymbolInst { id: 10 + i, sym: "plug_m".into(), tag: "-A1-X1".into(), label: i.to_string(), pos: p(x, 100.0), rot, ..Default::default() });
+        prj.pages[1].symbols.push(SymbolInst { id: 20 + i, sym: "plug_f".into(), tag: "-X5".into(), label: i.to_string(), pos: p(x, 100.0), ..Default::default() });
+    }
+    prj.next_id = 100;
+    let drawn = |prj: &Project| {
+        let mut d = Rec::default();
+        let an = Analysis::build(prj);
+        draw_page(&mut d, prj, &an.index, &an, 0, &Opts::default());
+        d
+    };
+    let before = drawn(&prj);
+    crate::plugs::couple(&mut prj, "-A1-X1", "-X5").unwrap();
+    let after = drawn(&prj);
+    let coupled = prj.clone();
+    let place = |x: f32| crate::properties::position_from(&coupled, 1, p(x, 100.0), 0);
+    let added: Vec<_> = after.texts.iter().filter(|t| !before.texts.contains(t)).cloned().collect();
+    assert_eq!(added.iter().map(|t| t.1.clone()).collect::<Vec<_>>(), [format!("-X5 {}", place(60.0)), place(72.0), format!("-X5 {}", place(140.0)), format!("-X5 {}", place(220.0))]);
+    assert_eq!((after.texts.len() - before.texts.len(), &after.link_symbols[..], after.page_links.iter().all(|l| l.2 == 1)), (4, &[21, 22, 23, 24][..], true));
+    let tags: Vec<P> = after.texts.iter().filter(|t| t.1 == "-A1-X1").map(|t| t.0).collect();
+    assert!((added[0].0 - tags[0] - p(0.0, 2.7)).len() < 0.01, "under the tag: {tags:?} {added:?}");
+    assert!((added[3].0.y < tags[2].y) == (tags[2].y < 100.0), "away from the conductor: {tags:?} {added:?}");
+    // The reference as a field of its own replaces it, and the switch hides it.
+    let s = &mut prj.pages[0].symbols[2];
+    s.props.push(PlacedProp { key: references::PROPERTY.into(), offset: p(10.0, 10.0), ..Default::default() });
+    let moved = drawn(&prj);
+    assert_eq!(moved.texts.iter().filter(|t| t.1 == format!("-X5 {}", place(140.0))).map(|t| t.0).collect::<Vec<_>>(), [p(150.0, 110.0)]);
+    prj.pages[0].symbols[0].values.insert(references::DISPLAY_PROPERTY.into(), "Never".into());
+    let hidden = drawn(&prj);
+    assert!(!hidden.link_symbols.contains(&21) && hidden.texts.iter().any(|t| t.1 == format!("-X5 {}", place(72.0))), "the next pin of the row names the counterpart");
+}
+
+/// The reference to the mating pin goes where the tag of the placed symbol is, not where its symbol has the tag.
+#[test]
+fn the_mating_pin_follows_a_moved_tag() {
+    let mut prj = Project::default();
+    prj.pages.clear();
+    for (sym, tag) in [("plug_m", "-A1-X1"), ("plug_f", "-X5")] {
+        let id = prj.new_id();
+        let mut page = crate::model::Page::new(id, tag, "", crate::model::PageKind::Schematic);
+        page.symbols.push(SymbolInst { id: id + 10, sym: sym.into(), tag: tag.into(), label: "1".into(), pos: p(60.0, 100.0), ..Default::default() });
+        prj.pages.push(page);
+    }
+    prj.next_id = 100;
+    crate::plugs::couple(&mut prj, "-A1-X1", "-X5").unwrap();
+    let drawn = |set: crate::model::TextSettings| {
+        let mut prj = prj.clone();
+        prj.pages[0].symbols[0].user_defined.texts.insert("TAG".into(), set);
+        let mut d = Rec::default();
+        let an = Analysis::build(&prj);
+        draw_page(&mut d, &prj, &an.index, &an, 0, &Opts::default());
+        let find = |start: &str| d.styled.iter().find(|t| t.1.starts_with(start)).map(|t| (t.0, t.2)).unwrap();
+        let (at, style) = find("-X5 ");
+        (find("-A1-X1").0, at, style, d.page_links)
+    };
+    // To the right, aligned left and larger: under it, with the link there.
+    let set = crate::model::TextSettings { offset: Some(p(8.0, -15.0)), anchor: Some(Anchor::Left), size: Some(4.0), ..Default::default() };
+    let (tag, at, style, links) = drawn(set.clone());
+    assert_eq!((tag, style.h), (p(68.0, 85.0), Anchor::Left));
+    assert!((at - p(68.0, 89.05)).len() < 0.01, "{at:?}");
+    assert!(links.iter().any(|(a, b, page)| *page == 1 && a.x <= at.x && b.x > at.x && a.y < at.y && b.y > at.y), "{links:?}");
+    // Turned upright: beside it, turned with it.
+    let (tag, at, style, _) = drawn(crate::model::TextSettings { angle: Some(90.0), ..set });
+    assert_eq!(style.angle, 90.0);
+    assert!((at - tag - p(4.05, 0.0)).len() < 0.01, "{tag:?} {at:?}");
+}
+
 #[test]
 fn a_device_box_with_corners_is_drawn_along_its_outline_with_its_tag_inside() {
     let mut prj = Project::default();

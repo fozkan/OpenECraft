@@ -1903,6 +1903,7 @@ No stations: add one or use the automatic configuration.	Nincsenek állomások: 
 No string yet: the modules are not connected.	Még nincs string: a modulok nincsenek bekötve.
 No subprojects were taken out of this project.	Ebből a projektből nem emeltek ki alprojektet.
 No symbol found	Nem található szimbólum
+No symbol found. Change the search or switch a filter off.	Nem található szimbólum. Módosítsa a keresést, vagy kapcsoljon ki egy szűrőt.
 No symbol that can be replaced is placed in the project.	A projektben nincs elhelyezve cserélhető szimbólum.
 No terminal strips: place terminals in a schematic first.	Nincsenek sorkapocslécek: először helyezzen el sorkapcsokat egy kapcsolási rajzon.
 No user symbols yet. Create one or copy a built-in symbol.	Még nincsenek felhasználói szimbólumok. Hozzon létre egyet, vagy másoljon egy beépített szimbólumot.
@@ -1989,6 +1990,7 @@ Only devices on the current page	Csak az aktuális oldalon lévő készülékek
 Only frames no page uses can be deleted	Csak az egyetlen oldal által sem használt keretek törölhetők
 Only in the project	Csak a projektben
 Only messages of the current page	Csak az aktuális oldal üzenetei
+Only of the same function category	Csak ugyanabból a funkciókategóriából
 Only on pages of these types (none ticked: on all)	Csak ilyen típusú oldalakon (nincs bejelölve: mindegyiken)
 Only parts whose function template provides the device's main function	Csak olyan alkatrészek, amelyek funkciósablonja biztosítja a készülék főfunkcióját
 Only rows that pass all filters are shown	Csak az összes szűrőnek megfelelő sorok jelennek meg
@@ -2537,6 +2539,7 @@ Restored; whether later changes are missing is not known	Helyreállítva; nem is
 Resulting: {} · {} · {} · {} m	Eredmény: {} · {} · {} · {} m
 Results of an earlier state: the project changed since it was last checked	Egy korábbi állapot eredményei: a projekt az utolsó ellenőrzés óta megváltozott
 Results of the project check	A projekt ellenőrzésének eredményei
+Retired: not offered for new placements	Kivont: új elhelyezéshez nem kínálja fel
 Retry connection	Kapcsolódás újra
 Return path	Visszavezető
 Reverse	Hátra
@@ -3773,6 +3776,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (pinned)	{} (rögzítve)
 {} (profile of the standard {})	{} (a(z) {} szabvány profilja)
 {} (project server, revision {})	{} (projektszerver, {}. revízió)
+{} (retired)	{} (kivont)
 {} (revision {})	{} ({}. revízió)
 {} (standard {})	{} ({} szabvány)
 {} (subproject of {})	{} ({} alprojektje)

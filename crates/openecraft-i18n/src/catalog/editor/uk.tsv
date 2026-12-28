@@ -1898,6 +1898,7 @@ No stations: add one or use the automatic configuration.	Немає станці
 No string yet: the modules are not connected.	Стрингів ще немає: модулі не з'єднані.
 No subprojects were taken out of this project.	З цього проєкту не винесено жодного підпроєкту.
 No symbol found	Символ не знайдено
+No symbol found. Change the search or switch a filter off.	Символ не знайдено. Змініть пошук або вимкніть фільтр.
 No symbol that can be replaced is placed in the project.	У проєкті не розміщено жодного символу, який можна замінити.
 No terminal strips: place terminals in a schematic first.	Немає клемних колодок: спочатку розмістіть клеми на схемі.
 No user symbols yet. Create one or copy a built-in symbol.	Символів користувача ще немає. Створіть символ або скопіюйте вбудований.
@@ -1983,6 +1984,7 @@ Only devices on the current page	Лише пристрої на поточній
 Only frames no page uses can be deleted	Видаляти можна лише рамки, які не використовує жодна сторінка
 Only in the project	Лише в проєкті
 Only messages of the current page	Лише повідомлення поточної сторінки
+Only of the same function category	Лише тієї самої категорії функцій
 Only on pages of these types (none ticked: on all)	Лише на сторінках цих типів (нічого не позначено: на всіх)
 Only parts whose function template provides the device's main function	Лише вироби, шаблон функцій яких надає головну функцію пристрою
 Only rows that pass all filters are shown	Показано лише рядки, що відповідають усім фільтрам
@@ -2531,6 +2533,7 @@ Restored; whether later changes are missing is not known	Відновлено; �
 Resulting: {} · {} · {} · {} m	Результат: {} · {} · {} · {} м
 Results of an earlier state: the project changed since it was last checked	Результати попереднього стану: проєкт змінився після останньої перевірки
 Results of the project check	Результати перевірки проєкту
+Retired: not offered for new placements	Виведений з ужитку: не пропонується для нових розміщень
 Retry connection	Повторити з'єднання
 Return path	Зворотний провідник
 Reverse	Зворотне обертання
@@ -3767,6 +3770,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (pinned)	{} (закріплено)
 {} (profile of the standard {})	{} (профіль стандарту {})
 {} (project server, revision {})	{} (сервер проєктів, ревізія {})
+{} (retired)	{} (виведений з ужитку)
 {} (revision {})	{} (ревізія {})
 {} (standard {})	{} (стандарт {})
 {} (subproject of {})	{} (підпроєкт {})

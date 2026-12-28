@@ -361,7 +361,8 @@ fn disk_link(target: &Path, link: &Path) -> bool {
     #[cfg(unix)]
     let made = std::os::unix::fs::symlink(target, link);
     #[cfg(windows)]
-    let made = std::os::windows::fs::symlink_file(target, link);
+    // Windows follows a link only by `\`.
+    let made = std::os::windows::fs::symlink_file(target.components().collect::<std::path::PathBuf>(), link);
     #[cfg(not(any(unix, windows)))]
     let made: io::Result<()> = Err(io::Error::from(ErrorKind::Unsupported));
     made.is_ok()

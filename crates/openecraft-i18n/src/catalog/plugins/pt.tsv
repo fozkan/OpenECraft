@@ -699,7 +699,7 @@ Lists the simulation scenarios of the project with their steps	Lista os cenário
 Lists the source and target languages of the project texts with the number of untranslated lines	Lista os idiomas de origem e de destino dos textos do projeto com o número de linhas não traduzidas
 Lists the structure management: aspects of the pages, defined and used identifiers, work areas	Lista o gerenciamento de estruturas: aspectos das páginas, identificadores definidos e usados, áreas de trabalho
 Lists the subprojects taken out of the project, or the project it was taken from	Lista os subprojetos retirados do projeto ou o projeto do qual ele foi retirado
-Lists the symbols that can be placed, with their connection points relative to the insertion point	Lista os símbolos que podem ser posicionados, com seus pontos de conexão relativos ao ponto de inserção
+Lists the symbols offered for placing, with their connection points relative to the insertion point; a retired one only when the query is its key or name	Lista os símbolos oferecidos para posicionamento, com seus pontos de conexão relativos ao ponto de inserção; um retirado somente quando a consulta é sua chave ou seu nome
 Lists the terminal strips with their number of terminals and length on the rail	Lista as réguas de bornes com seu número de bornes e comprimento no trilho
 Lists the terminations chosen for wire ends and the kinds there are	Lista as terminações escolhidas para pontas de fio e os tipos existentes
 Lists the title blocks (built-in and the project's own) with their elements, the project default and the placeholders	Lista os selos (integrados e os do projeto) com seus elementos, o padrão do projeto e os marcadores

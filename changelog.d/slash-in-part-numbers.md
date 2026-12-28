@@ -1,1 +1,0 @@
-- **Slash in part numbers:** a manufacturer part number may hold a `/` (`TB.LNPG/M63`, `WAGO.750-306/000-005`). The number stays as given; the part file writes the `/` as `%2F`. A `\`, a leading or trailing `/`, `//` and a path segment `.` or `..` are refused, and two numbers that would share a file are reported.

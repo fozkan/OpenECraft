@@ -1899,6 +1899,7 @@ No stations: add one or use the automatic configuration.	Nenhuma estação: adic
 No string yet: the modules are not connected.	Ainda sem string: os módulos não estão conectados.
 No subprojects were taken out of this project.	Nenhum subprojeto foi retirado deste projeto.
 No symbol found	Nenhum símbolo encontrado
+No symbol found. Change the search or switch a filter off.	Nenhum símbolo encontrado. Altere a pesquisa ou desative um filtro.
 No symbol that can be replaced is placed in the project.	Nenhum símbolo substituível está colocado no projeto.
 No terminal strips: place terminals in a schematic first.	Nenhuma régua de bornes: posicione primeiro bornes em um esquema elétrico.
 No user symbols yet. Create one or copy a built-in symbol.	Ainda não há símbolos do usuário. Crie um ou copie um símbolo integrado.
@@ -1984,6 +1985,7 @@ Only devices on the current page	Somente dispositivos na página atual
 Only frames no page uses can be deleted	Somente molduras que nenhuma página usa podem ser excluídas
 Only in the project	Somente no projeto
 Only messages of the current page	Somente mensagens da página atual
+Only of the same function category	Somente da mesma categoria de função
 Only on pages of these types (none ticked: on all)	Somente em páginas destes tipos (nenhum marcado: em todas)
 Only parts whose function template provides the device's main function	Apenas peças cujo modelo de função oferece a função principal do dispositivo
 Only rows that pass all filters are shown	Apenas as linhas que passam por todos os filtros são exibidas
@@ -2532,6 +2534,7 @@ Restored; whether later changes are missing is not known	Restaurado; não se sab
 Resulting: {} · {} · {} · {} m	Resultado: {} · {} · {} · {} m
 Results of an earlier state: the project changed since it was last checked	Resultados de um estado anterior: o projeto mudou desde a última verificação
 Results of the project check	Resultados da verificação do projeto
+Retired: not offered for new placements	Retirado: não é oferecido para novos posicionamentos
 Retry connection	Tentar conectar novamente
 Return path	Condutor de retorno
 Reverse	Sentido reverso
@@ -3768,6 +3771,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (pinned)	{} (fixado)
 {} (profile of the standard {})	{} (perfil da norma {})
 {} (project server, revision {})	{} (servidor de projetos, revisão {})
+{} (retired)	{} (retirado)
 {} (revision {})	{} (revisão {})
 {} (standard {})	{} (norma {})
 {} (subproject of {})	{} (subprojeto de {})

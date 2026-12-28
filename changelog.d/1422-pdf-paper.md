@@ -1,2 +1,0 @@
-- **PDF on another paper:** the PDF export scales every page to a paper format with a margin (options `paper` and `margin`, e.g. an A3 project on A4), turned as the page is and in the middle; links follow, and comments made on such a PDF are imported at their place in the drawing.
-- **Damaged numbers:** a comment of a PDF at a position too large for a number is skipped (the project could not be opened again after its import), and `nan` or `inf` typed for a number parameter is refused instead of taken as left out.

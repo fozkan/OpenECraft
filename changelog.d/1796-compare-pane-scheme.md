@@ -1,1 +1,0 @@
-- **Comparison schemes in the Compare window:** *Pair objects by* compares projects without a common history by a comparison scheme of the project or the shipped one; objects whose matching key is not unique are listed, and nothing can be taken over then (#1796).

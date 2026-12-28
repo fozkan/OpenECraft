@@ -1,1 +1,0 @@
-- **Switching an option is one operation:** switching a model option on or off is stored in the undo history and in the journal of a project folder as the name of the option and its state, no longer as a copy of every page it touches. An option with objects on 500 pages takes less than 1 kB instead of all 500 pages. Journals of older versions are still replayed (#1443).

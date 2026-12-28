@@ -529,7 +529,8 @@ fn a_hook_that_links_to_a_file_a_pull_brings_is_asked_about() {
     #[cfg(unix)]
     std::os::unix::fs::symlink(target, link).unwrap();
     #[cfg(windows)]
-    if std::os::windows::fs::symlink_file(target, link).is_err() {
+    // Windows follows a link only by `\`.
+    if std::os::windows::fs::symlink_file(target.components().collect::<std::path::PathBuf>(), link).is_err() {
         eprintln!("skipped: no right to make links on this computer");
         return;
     }

@@ -1,1 +1,0 @@
-- **What joins two potentials:** the new command `find_shorts` names the wires, symbols and jumpers behind a short circuit between potentials, for scripts, the command line and AI agents (#1851).

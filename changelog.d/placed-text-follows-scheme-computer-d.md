@@ -1,1 +1,0 @@
-- **A placed text follows its arrangement again:** when every arrangement takes the settings of a text changed at a symbol, that text is placed by its arrangement from then on, so later changes of the arrangement reach it. Before, the text kept its mark as changed at the symbol. Texts moved or changed otherwise at a symbol still keep their own settings.

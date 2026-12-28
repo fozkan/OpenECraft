@@ -52,7 +52,8 @@ jobs:
           sudo apt-get install -y libxkbcommon-dev libgtk-3-dev libwayland-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev
       # A release tag skips the time limits of tests (openecraft_base::timing): a slow moment of a
       # shared runner must not stop a release.
-      - run: cargo test --workspace --locked
+      # Every failure in one run: a release is tested on macOS nowhere else.
+      - run: cargo test --workspace --locked --no-fail-fast
         env:
           OPENECRAFT_SKIP_TIMING_TESTS: ${{ startsWith(github.ref, 'refs/tags/') && '1' || '' }}
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings

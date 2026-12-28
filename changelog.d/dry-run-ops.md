@@ -1,1 +1,0 @@
-- **Operations in the dry run of a batch:** `batch` with `dry_run` also answers with the typed operations the batch would record as its undo step (`ops`, `op_count`). Beyond 1,000 changes or operations it answers with their counts only.

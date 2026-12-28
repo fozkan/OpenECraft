@@ -8,7 +8,7 @@ use crate::model::*;
 use crate::netlist::{pin_designation, Netlist};
 use crate::parts::{self, FnKind, PartRef, PartsDb};
 use crate::symbols::{Func, PinKind};
-pub use crate::model::plugs::{counterpart, coupled, definition, rename_defined, Pin, PlugData, PlugDef, PlugKind};
+pub use crate::model::plugs::{counterpart, coupled, definition, mating_plug, rename_defined, Pin, PlugData, PlugDef, PlugKind};
 
 fn pin_kind(prj: &Project, s: &SymbolInst) -> Option<PinKind> {
     match prj.symbol(&s.sym).map(|d| s.func(&d)) {
@@ -222,7 +222,7 @@ fn targets(prj: &Project, open: &Netlist, ends: &[(u64, usize)], own: &[(usize, 
 /// Plug diagram rows: one per pin designation in plug order, those of the definition no symbol
 /// shows among them; for a plug without defined pins then the unused pins of the plug parts. `nl`: potentials, `open`: plug sides apart.
 pub fn rows(prj: &Project, plug: &str, nl: &Netlist, open: &Netlist) -> Vec<Row> {
-    let mates = mate(&coupled(prj), plug).map(|o| pins(prj, o)).unwrap_or_default();
+    let mates = mating_plug(prj, plug).map(|o| pins(prj, &o)).unwrap_or_default();
     rows_of(prj, plug, &pins(prj, plug), &mates, nl, open)
 }
 
@@ -237,20 +237,14 @@ pub fn all_rows(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<(String, Vec
         }
     }
     by_plug.values_mut().for_each(|v| sort_pins(prj, v));
-    let coupled = coupled(prj);
     let of = |plug: &str| by_plug.get(plug).map(Vec::as_slice).unwrap_or_default();
     plug_tags(prj)
         .into_iter()
         .map(|plug| {
-            let rows = rows_of(prj, &plug, of(&plug), mate(&coupled, &plug).map(of).unwrap_or_default(), nl, open);
+            let rows = rows_of(prj, &plug, of(&plug), mating_plug(prj, &plug).as_deref().map(of).unwrap_or_default(), nl, open);
             (plug, rows)
         })
         .collect()
-}
-
-/// The plug coupled with `plug` both ways, of the pairs `coupled`: its pins mate with those of the same designation.
-fn mate<'a>(coupled: &'a [(String, String)], plug: &str) -> Option<&'a str> {
-    coupled.iter().find_map(|(a, b)| if a == plug { Some(b.as_str()) } else if b == plug { Some(a.as_str()) } else { None })
 }
 
 /// [`rows`] of a plug with the pins `all` and those of its counterpart (`mates`), both in plug order.

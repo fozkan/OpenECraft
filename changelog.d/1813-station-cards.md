@@ -1,1 +1,0 @@
-- Formats and list properties reach the cards of a PLC station: `station_cards` at the CPU or bus coupler gives each card with `rack`, `slot` and `description`, in the order of the rack tables, and at a card the head of its station; the property gallery has the list ready as PLC card list, with the linked location of each card, and the way back as CPU of the card (#1813)

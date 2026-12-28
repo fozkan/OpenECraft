@@ -1,1 +1,0 @@
-- **Every check message explained:** all built-in checks now say what their messages mean and how to fix them, in English, German, French and Spanish: in the Messages pane, in the check settings and in the answers of the tools `check` and `list_checks`.

@@ -75,6 +75,25 @@ fn cross_references_are_links() {
     assert!(pdf.contains("(-K1) Tj"));
 }
 
+/// F08.16: the pins of two coupled plugs name each other, each with a link to the page of the other.
+#[test]
+fn mated_pins_of_coupled_plugs_are_links() {
+    let mut prj = Project::default();
+    let id = prj.new_id();
+    prj.pages.push(openecraft_core::model::Page::new(id, "2", "", PageKind::Schematic));
+    for (page, sym, tag) in [(0, "plug_f", "-A1-X1"), (1, "plug_m", "-X5")] {
+        let id = prj.new_id();
+        prj.pages[page].symbols.push(openecraft_core::model::SymbolInst { id, sym: sym.into(), tag: tag.into(), label: "1".into(), pos: p(100.0, 100.0), ..Default::default() });
+    }
+    let before = document(&prj);
+    openecraft_core::plugs::couple(&mut prj, "-A1-X1", "-X5").unwrap();
+    let coupled = document(&prj);
+    assert_eq!(coupled.matches("/Subtype /Link").count(), before.matches("/Subtype /Link").count() + 2);
+    for text in ["(-X5 /2.", "(-A1-X1 /1."] {
+        assert!(coupled.contains(text) && !before.contains(text), "{text}");
+    }
+}
+
 #[test]
 fn text_encoding_and_metrics() {
     assert_eq!(pdf_string("a(b)\\"), "a\\(b\\)\\\\");

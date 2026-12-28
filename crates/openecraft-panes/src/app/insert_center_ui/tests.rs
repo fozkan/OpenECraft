@@ -27,3 +27,17 @@ fn a_click_on_an_entry_is_asked_of_the_window_and_a_favorite_kept_by_the_pane() 
     assert!(out.pick.is_none(), "the favorites are the pane's own");
     assert!(center.is_favorite(&entry));
 }
+
+#[test]
+fn a_favorite_that_is_retired_is_not_offered_until_it_is_taken_back() {
+    let mut prj = Project::new_default();
+    prj.symbols.push(openecraft_core::symlib::UserSymbol { key: "user:old".into(), name: "Old lamp".into(), retired: true, ..Default::default() });
+    let (macros, db, center) = (MacroLibrary::default(), PartsDb::default(), InsertCenter::default());
+    let entry = Entry::Symbol("user:old".into());
+    let entries = Entries { prj: &prj, macro_lib: &macros, parts_db: &db, center: &center, placing: None };
+    assert!(entries.entry_texts(&entry).is_some() && !entries.offered(&entry));
+    assert!(entries.offered(&Entry::Symbol("coil".into())));
+    prj.symbols[0].retired = false;
+    let entries = Entries { prj: &prj, macro_lib: &macros, parts_db: &db, center: &center, placing: None };
+    assert!(entries.offered(&entry));
+}

@@ -1,1 +1,0 @@
-- **Pages as JPG, BMP, GIF and TIFF:** a page is also exported as a JPG, BMP, GIF or TIFF file (`jpg`, `bmp`, `gif`, `tiff`), and the ZIP archive of the pages (`png_zip`) takes the file type (`type`); the colour depth is 24 bit, 8 bit grey or 1 bit black and white (`depth`), a JPG has a quality (`quality`).

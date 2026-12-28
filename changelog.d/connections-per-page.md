@@ -1,1 +1,0 @@
-- **Less computed again after an edit of a device:** a change of the description, the values or the parts of a device no longer collects the connections of the whole project again. Only a part that places the device elsewhere in the panel layout does so, for the pages on which the connections of the device start.

@@ -325,6 +325,8 @@ pub struct ListRow {
     pub builtin: bool,
     /// The built-in symbol this one is a copy of (empty: none).
     pub based_on: String,
+    /// No longer offered for new placements.
+    pub retired: bool,
 }
 
 /// The groups of the list of the symbol editor with the symbols `filter` shows and the words of `query` match (name,
@@ -344,7 +346,7 @@ pub fn list_groups(prj: &Project, counts: &std::collections::HashMap<String, usi
     for u in prj.symbols.iter() {
         let rows = by_lib.entry(u.library.as_str()).or_default();
         if filter.shows(count(&u.key)) {
-            let r = ListRow { key: u.key.clone(), name: u.name.clone(), count: count(&u.key), builtin: false, based_on: u.based_on.clone() };
+            let r = ListRow { key: u.key.clone(), name: u.name.clone(), count: count(&u.key), builtin: false, based_on: u.based_on.clone(), retired: u.retired };
             if shows(&r, &u.library) {
                 rows.push(r);
             }
@@ -357,7 +359,7 @@ pub fn list_groups(prj: &Project, counts: &std::collections::HashMap<String, usi
         let mut builtin: Vec<ListRow> = counts
             .iter()
             .filter(|(key, n)| **n > 0 && !own.contains(key.as_str()))
-            .filter_map(|(key, n)| builtin_def(key).map(|d| ListRow { key: key.clone(), name: tr(d.name).to_string(), count: *n, builtin: true, based_on: String::new() }))
+            .filter_map(|(key, n)| builtin_def(key).map(|d| ListRow { key: key.clone(), name: tr(d.name).to_string(), count: *n, builtin: true, based_on: String::new(), retired: false }))
             .filter(|r| shows(r, builtin_def(&r.key).map_or("", |d| d.name)))
             .collect();
         builtin.sort_by(|a, b| a.name.cmp(&b.name).then_with(|| a.key.cmp(&b.key)));
@@ -460,7 +462,7 @@ impl SymbolEditor {
             }
         }
         let center = InsertCenter { query: self.copy_query.clone(), ..Default::default() };
-        let tree = Arc::new(builtin_symbol_tree(&center, &[]));
+        let tree = Arc::new(builtin_symbol_tree(&center, &[], &Default::default()));
         self.copy_cache = Some((self.copy_query.clone(), lang, tree.clone()));
         tree
     }
@@ -624,6 +626,7 @@ pub fn run_step(session: &mut crate::session::Session, step: Step) -> Result<(Op
             copy.key = symlib::new_key(&prj.symbols, &copy.name);
             copy.sort_key.clear();
             copy.number.clear();
+            copy.retired = false;
             shown = Some(copy.key.clone());
             prj.symbols.push(copy);
             Ok(())
@@ -911,6 +914,7 @@ pub fn symbol_properties(ui: &mut egui::Ui, prj: &Project, u: &mut UserSymbol) {
             }
         }
     }
+    ui.checkbox(&mut u.retired, tr("Retired: not offered for new placements")).on_hover_text(tr("The Insert center and Replace symbol no longer offer it. The pages that place it stay as they are and can still be copied and pasted."));
     ui.weak(tr_fmt!("Key: {}", u.key));
 }
 
@@ -2181,6 +2185,7 @@ pub fn symbol_editor_pane(session: &mut Session, se: &mut SymbolEditor, drawing:
                         ui.label(RichText::new(group).strong());
                         for r in rows {
                             let text = if r.count > 0 { format!("{}  ({}×)", r.name, r.count) } else { r.name.clone() };
+                            let text = if r.retired { tr_fmt!("{} (retired)", text) } else { text };
                             let text = if r.builtin { RichText::new(text).italics() } else { RichText::new(text) };
                             let row = ui.selectable_label(se.sel.as_ref() == Some(&r.key), text);
                             let row = if r.builtin {

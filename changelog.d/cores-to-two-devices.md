@@ -1,2 +1,0 @@
-- **Cables whose cores go to several devices at one end:** once the cable is stripped there, each core runs to its own device; before, those to the second device were left out without a word. Not stripped, a message names the connection points of the cores that are not laid (#1564).
-- **Cores in their own colours where they fan out:** the cores that part at the device of a cable that is not stripped are drawn in the 3D view in their colours, no longer in that of the cable (#1564).

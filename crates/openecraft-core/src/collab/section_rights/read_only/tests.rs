@@ -147,6 +147,9 @@ fn lists_agree(prj: &Project, found: &ReadOnly, check: &impl Fn(String, bool, &d
         let labels = plugs::designations(prj, plug);
         let units: Vec<usize> = pins.iter().map(|p| labels.iter().position(|l| *l == p.label).unwrap()).collect();
         let moves = found.moves(prj, &places, &units);
+        for other in plugs::plug_tags(prj).iter().filter(|o| *o != plug) {
+            check(format!("couple {plug} with {other}"), found.device(plug).or_else(|| found.device(other)).is_some(), &|n| plugs::couple(n, plug, other).unwrap());
+        }
         for (i, label) in labels.iter().enumerate() {
             for (pin, before) in [true, false].iter().filter_map(|up| plugs::step(prj, plug, i, *up)) {
                 check(format!("move {pin} of {plug}"), moves[units.iter().position(|u| labels[*u] == *label).unwrap()].is_some(), &|n| plugs::move_pin(n, plug, &pin, before.as_deref()).unwrap());
@@ -391,8 +394,8 @@ fn a_section_whose_filter_fails_shows_everything_read_only() {
     assert!(found.texts(A, &prj.pages[0].symbols[0]).is_some());
 }
 
-/// [`wired`] with terminal strips, a plug, PLC cards and connections on the pages of "Cabinet A" and on page 9: `-X4`,
-/// `-X1` and the plug are on both, `-X3` is inside, `-X2` outside; `-X4` is in the panel layout with its length.
+/// [`wired`] with terminal strips, plugs, PLC cards and connections on the pages of "Cabinet A" and on page 9: `-X4`,
+/// `-X1` and the plug `-XP1` are on both, `-X3` is inside, `-X2` outside; `-X4` is in the panel layout with its length.
 fn engineered() -> Project {
     use crate::geom::p;
     use crate::model::plc_hw::ChannelBinding;
@@ -414,6 +417,9 @@ fn engineered() -> Project {
     for (page, id, label, key) in [(0, 341, "1", &keys[0]), (0, 342, "2", &keys[1]), (2, 343, "3", &keys[2])] {
         place(page, id, "plug_f", 300.0 + (id % 10) as f32 * 10.0, "-XP1", label, key);
     }
+    // Counterparts for it, one inside and one outside.
+    place(1, 344, "plug_m", 380.0, "-XP2", "1", "");
+    place(2, 345, "plug_m", 380.0, "-XP3", "3", "");
     for (page, id, tag, label) in [(0, 351, "-A5", "I0.0"), (0, 352, "-A5", "I0.1"), (2, 353, "-A5", "I0.2"), (1, 354, "-A7", "I4.0"), (2, 355, "-A8", "I8.0")] {
         place(page, id, "plc_in", 60.0 + (id % 10) as f32 * 15.0, tag, label, "");
     }

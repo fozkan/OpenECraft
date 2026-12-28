@@ -1,1 +1,0 @@
-- **Cable cores follow the wires:** the core a wire is assigned to (by a cable definition line, the cables pane, the tables, an import or a macro) now also records the connection on the core of the cable, in the same undo step; projects saved before get these records when they are opened.

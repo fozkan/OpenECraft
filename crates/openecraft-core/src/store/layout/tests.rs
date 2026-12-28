@@ -412,8 +412,9 @@ fn library_files(dir: &Path) -> Vec<String> {
 }
 
 fn disk(dir: &Path) -> BTreeMap<String, Vec<u8>> {
-    // The daily backup and the lock of the writers are no files of the project.
-    walk(&fsys::Native, dir).iter().map(|p| (rel_path(dir, p), std::fs::read(p).unwrap())).filter(|(rel, _)| rel != integrity::BACKUP && rel != fold::TURN).collect()
+    // The daily backup and the lock of the writers are no files of the project; Windows lets nobody read a lock that is held.
+    let files = walk(&fsys::Native, dir);
+    files.iter().map(|p| (rel_path(dir, p), p)).filter(|(rel, _)| rel != integrity::BACKUP && rel != fold::TURN).map(|(rel, p)| (rel, std::fs::read(p).unwrap())).collect()
 }
 
 /// Makes the folder look as an older version wrote it: the items in the data files.

@@ -1,1 +1,0 @@
-- **Replace all symbols of a type:** the Replace symbol picker has a button that replaces every placement of the selected symbol type in the project with the chosen symbol as one undo step; the button shows how many there are, and placements on released pages and pages locked by other users stay as they are. The command line and MCP do the same with `replace_symbol_for_all`.

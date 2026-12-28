@@ -4,6 +4,7 @@
 
 use crate::foreign::{foreign, has_hook, hooks_can_change, keeps_settings};
 use crate::repo::{commit_of, git, git_path, git_status, no_hooks, offline, repository_git, rev_parse};
+use crate::run::remove_lock;
 use crate::status::{at_head, of_project, read, save_under_way, status, FileChange, Status};
 use crate::sync::{asks, cancelled_text, free_of, restore, run, succeed, Asked, Order};
 use openecraft_core::fsys::display_path;
@@ -170,7 +171,7 @@ pub fn switch(order: &Order, branch: &Branch, cancelled: &dyn Fn() -> bool) -> R
     }
     let ended = run(&top, &args, cancelled)?;
     if ended.is_none() {
-        let _ = std::fs::remove_file(&lock);
+        remove_lock(&lock);
     }
     let said = match ended {
         Some(ended) if ended.ok => {

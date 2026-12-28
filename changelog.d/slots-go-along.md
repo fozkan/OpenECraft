@@ -1,1 +1,0 @@
-- **Slots go along with the device:** the slot of a cable duct a route laid by hand enters next to its device moves along when the device is moved along the duct, by dragging, by its position, by aligning and by command (#1564).

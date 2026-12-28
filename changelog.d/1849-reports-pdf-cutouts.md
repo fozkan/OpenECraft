@@ -1,3 +1,0 @@
-- `continue_report_page` gives the added pages the frame, the title block and the description of the first page (#1849)
-- Command line and MCP server: `export --page` also chooses the pages of a PDF and of the other exports of several pages, e.g. `1-3, 5` (#1849)
-- The cutout of an accessory follows its size when it differs from that of its part, and legend plates are as wide as their text (#1849)

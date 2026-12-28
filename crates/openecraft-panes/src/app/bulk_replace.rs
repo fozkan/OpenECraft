@@ -3,7 +3,7 @@
 //! (`ops::replacements_for`); the checked placements are drawn with the chosen symbol by the command `update_symbol`,
 //! all of them in one undo step. Without a selection on the page, unlike the picker of Replace symbol.
 
-use super::replace_symbol::{choice_tiles, choices, matches, Choice, Outside, ReplacedAll};
+use super::replace_symbol::{category_filter, choice_tiles, choices, matches, Choice, Outside, ReplacedAll};
 use crate::editor::symbol_icon;
 use crate::session::Session;
 use egui::{RichText, Vec2};
@@ -69,6 +69,8 @@ pub struct BulkReplace {
     pub target_query: String,
     /// Only the symbols with as many connection points as the chosen one.
     pub same_pins: bool,
+    /// Only the symbols of its function category.
+    pub same_category: bool,
     /// The symbol to draw them with.
     pub chosen: Option<String>,
     listing: Listing,
@@ -135,11 +137,12 @@ impl BulkReplace {
         self.chosen = None;
         self.target_query.clear();
         self.same_pins = true;
+        self.same_category = true;
     }
 
     /// The symbols placed in the project, those the filter leaves.
     pub fn types(&self) -> Vec<&TypeRow> {
-        self.listing.types.iter().filter(|t| matches(&self.query, &Choice { key: t.key.clone(), name: t.name, category: t.category, letter: String::new(), pins: t.pins })).collect()
+        self.listing.types.iter().filter(|t| matches(&self.query, &Choice { key: t.key.clone(), name: t.name, category: t.category, letter: String::new(), pins: t.pins, same_category: true })).collect()
     }
 
     /// The chosen symbol.
@@ -173,10 +176,10 @@ impl BulkReplace {
         self.off = self.listing.rows.iter().filter(|r| r.page != page).map(|r| (r.page_id, r.id)).collect();
     }
 
-    /// The symbols the placements can be drawn with, those the search and the filter of the connection points leave.
+    /// The symbols the placements can be drawn with, those the search and the filters leave.
     pub fn shown(&self) -> Vec<&Choice> {
         let pins = self.source_row().map(|t| t.pins);
-        self.listing.choices.iter().filter(|c| !self.same_pins || pins.is_none_or(|n| c.pins == n)).filter(|c| matches(&self.target_query, c)).collect()
+        self.listing.choices.iter().filter(|c| !self.same_pins || pins.is_none_or(|n| c.pins == n)).filter(|c| !self.same_category || c.same_category).filter(|c| matches(&self.target_query, c)).collect()
     }
 }
 
@@ -291,7 +294,6 @@ pub fn bulk_replace_ui(ui: &mut egui::Ui, prj: &Project, generation: u64, st: &m
             ui.label(RichText::new(tr(c.name)).strong());
             let note = match st.source_row().map(|t| t.pins) {
                 Some(n) if c.pins.len() < n => Some(tr_fmt!("Connection points not on the new symbol, their wires stay open: {}", n - c.pins.len())),
-                Some(n) if c.pins.len() > n => Some(tr_fmt!("Connection points the new symbol has in addition: {}", c.pins.len() - n)),
                 _ => None,
             };
             if let Some(note) = note {
@@ -408,6 +410,7 @@ fn targets_ui(ui: &mut egui::Ui, prj: &Project, st: &mut BulkReplace, height: f3
     ui.horizontal(|ui| {
         ui.add(egui::TextEdit::singleline(&mut st.target_query).hint_text(tr("Search (* and ? as placeholders)…")).desired_width(220.0));
         ui.checkbox(&mut st.same_pins, tr_fmt!("Only with {} connection points", pins)).on_hover_text(tr("Symbols with other numbers of connection points move the wires they have in their order"));
+        category_filter(ui, &mut st.same_category);
     });
     let shown = st.shown();
     let (mut chosen, mut hovered) = (st.chosen.clone(), None);

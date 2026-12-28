@@ -190,6 +190,11 @@ struct Entries<'a> {
 }
 
 impl Entries<'_> {
+    /// Whether a favorite or a recently used entry is still offered: not a retired symbol.
+    fn offered(&self, e: &Entry) -> bool {
+        !matches!(e, Entry::Symbol(k) if openecraft_core::symlib::project_symbol(self.prj, k).is_some_and(|u| u.retired))
+    }
+
     /// Title, further texts to search and icon of an entry.
     fn entry_texts(&self, e: &Entry) -> Option<(String, String, Icon)> {
         match e {
@@ -433,7 +438,7 @@ pub fn insert_center_pane(session: &Session, macro_lib: &MacroLibrary, parts_db:
     let searching = !entries.center.query.trim().is_empty();
     egui::ScrollArea::vertical().id_salt("insert_center").auto_shrink([false, false]).show(ui, |ui| {
         if !searching {
-            for (title, list, moves) in [(tr("Favorites"), entries.center.shown_favorites(|e| entries.entry_texts(e).is_some()), Moves::Favorites), (tr("Recently used"), entries.center.recent(), Moves::None)] {
+            for (title, list, moves) in [(tr("Favorites"), entries.center.shown_favorites(|e| entries.offered(e) && entries.entry_texts(e).is_some()), Moves::Favorites), (tr("Recently used"), entries.center.recent().into_iter().filter(|e| entries.offered(e)).collect(), Moves::None)] {
                 if list.is_empty() {
                     continue;
                 }

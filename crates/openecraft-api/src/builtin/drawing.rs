@@ -226,7 +226,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "list_symbols",
-        help: tr_const!("Lists the symbols that can be placed, with their connection points relative to the insertion point"),
+        help: tr_const!("Lists the symbols offered for placing, with their connection points relative to the insertion point; a retired one only when the query is its key or name"),
         params: &[
             optional("query", Kind::Str, tr_const!("Text in the key or name")),
             optional("category", Kind::Str, tr_const!("Category, e.g. coils, contacts, terminals, plc")),
@@ -308,7 +308,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "list_symbol_replacements",
-        help: tr_const!("Lists the symbols every one of the given symbols of a page can be exchanged for with update_symbol, with their connection points"),
+        help: tr_const!("Lists the symbols offered to exchange every one of the given symbols of a page for with update_symbol, with their connection points: none that is retired or has more points than one of them; same_category tells those of the same function category"),
         params: &[PAGE, param("ids", Kind::Ids, tr_const!("Item ids"))],
         run: |c, a| list_symbol_replacements(c.project(), a),
     },
@@ -335,6 +335,12 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Changes the name of a symbol of the project; its key and its placements stay"),
         params: &[param("symbol", Kind::Str, tr_const!("Symbol key from list_symbols")), param("name", Kind::Str, tr_const!("New name of the symbol"))],
         run: |c, a| c.edit(|p| rename_symbol_definition(p, a)),
+    },
+    CtxSpec {
+        name: "retire_symbol_definition",
+        help: tr_const!("Retires a symbol of the project: the Insert center, the replacements and list_symbols no longer offer it, while its placements stay and a command that names it still places it"),
+        params: &[param("symbol", Kind::Str, tr_const!("Symbol key from list_symbols")), optional("retired", Kind::Bool, tr_const!("false offers it again (default: true)"))],
+        run: |c, a| c.edit(|p| retire_symbol_definition(p, a)),
     },
     CtxSpec {
         name: "copy_symbol_for_all",
@@ -1317,6 +1323,7 @@ fn list_symbols(prj: &Project, a: &Args) -> Result<Value, String> {
     let function_texts: std::collections::HashMap<&str, &str> = own.iter().map(|u| (u.key.as_str(), u.default_function_text.as_str())).collect();
     let defaults: std::collections::HashMap<_, _> = own.iter().map(|u| (u.key.as_str(), &u.default_values)).collect();
     let inputs: std::collections::HashMap<&str, &Vec<openecraft_core::symlib::SymbolInput>> = symbols::library().iter().filter(|d| symbols::has_inputs(d.key)).filter_map(|d| openecraft_core::symlib::library_symbol(prj, d.key).map(|u| (d.key, &u.inputs))).chain(own.iter().filter(|u| !u.inputs.is_empty()).map(|u| (u.key.as_str(), &u.inputs))).collect();
+    let retired = openecraft_core::symlib::retired_keys(prj);
     // One in place of a shipped symbol is listed at that one's key.
     let user: Vec<SymbolRef> = own.iter().filter(|u| u.key.starts_with(openecraft_core::symlib::PREFIX)).filter_map(|u| prj.symbol(&u.key)).collect();
     // Each shipped key as the project's standards draw it.
@@ -1326,6 +1333,7 @@ fn list_symbols(prj: &Project, a: &Args) -> Result<Value, String> {
         .chain(user)
         .filter(|d| query.is_empty() || d.key.to_lowercase().contains(&query) || d.name.to_lowercase().contains(&query))
         .filter(|d| category.as_ref().is_none_or(|c| snake(d.category) == *c))
+        .filter(|d| !retired.contains(d.key) || query == d.key.to_lowercase() || query == d.name.to_lowercase())
         .map(|d| {
             let pins: Vec<Value> = d.pins.iter().map(|pd| json!({ "pin": pd.label, "x": pd.pos.x, "y": pd.pos.y })).collect();
             let mut v = json!({
@@ -1354,6 +1362,9 @@ fn list_symbols(prj: &Project, a: &Args) -> Result<Value, String> {
             });
             if let Some(inputs) = inputs.get(d.key) {
                 v["inputs"] = json!(inputs);
+            }
+            if retired.contains(d.key) {
+                v["retired"] = true.into();
             }
             v
         });
@@ -1606,7 +1617,7 @@ fn list_symbol_replacements(prj: &Project, a: &Args) -> Result<Value, String> {
     let i = page_index(prj, a.req("page"))?;
     let list: Vec<Value> = ops::replacements(prj, i, &a.ids("ids"))
         .into_iter()
-        .filter_map(|r| prj.symbol(&r.key).map(|d| json!({ "key": r.key, "name": d.name, "category": snake(d.category), "pins": r.pins })))
+        .filter_map(|r| prj.symbol(&r.key).map(|d| json!({ "key": r.key, "name": d.name, "category": snake(d.category), "pins": r.pins, "same_category": r.same_category })))
         .collect();
     Ok(Value::Array(list))
 }
@@ -1664,6 +1675,12 @@ fn rename_symbol_definition(prj: &mut Project, a: &Args) -> Result<Value, String
     }
     prj.symbols[i].name = name.into();
     Ok(json!({ "symbol": prj.symbols[i].key, "name": name }))
+}
+
+fn retire_symbol_definition(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let i = own_symbol(prj, a.req("symbol"))?;
+    prj.symbols[i].retired = a.value("retired").and_then(Value::as_bool).unwrap_or(true);
+    Ok(json!({ "symbol": prj.symbols[i].key, "retired": prj.symbols[i].retired, "placements": openecraft_core::symlib::usage(prj, &prj.symbols[i].key) }))
 }
 
 fn copy_symbol_for_all(prj: &mut Project, a: &Args) -> Result<Value, String> {

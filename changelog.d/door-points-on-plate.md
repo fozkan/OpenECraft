@@ -1,1 +1,0 @@
-- **Control points on the door:** the front view of the mounting plate no longer shows the control points of a wire or cable that lie on the door, where a drag moved them by mistake. They are shown and moved on the open door in the 3D view.

@@ -1,1 +1,0 @@
-- **Install plugins in the editor:** the Plugins pane installs a plugin from a Git repository, a folder or a ZIP archive, looks for newer versions, updates and uninstalls the installed ones. A plugin just installed starts only with Load plugin or at the next start.

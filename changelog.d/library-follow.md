@@ -1,1 +1,0 @@
-- **Follow the master library:** `set_library_follow` with `apply` lets a project take the items newer in its master library without asking, as one undo step, when it is opened in the editor and on *Synchronize library…*; new items, items changed on both sides, newer project copies and pinned items are still only offered. `offer` (the default) keeps today's dialog.

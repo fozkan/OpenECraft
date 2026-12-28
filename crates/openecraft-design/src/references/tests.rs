@@ -489,3 +489,87 @@ fn a_complete_module_shows_the_values_of_its_own_channels() {
         }
     }
 }
+
+/// The plug `-A1-X1` of a device, pins 1 and 2, on page 1 and the connector `-X5`, socket 1, on page 2, coupled; the
+/// definition of `-X5` has pin 2 too.
+fn mated() -> Project {
+    install();
+    let pages = vec![Page::new(100, "1", "", crate::model::PageKind::Schematic), Page::new(101, "2", "", crate::model::PageKind::Schematic)];
+    let mut prj = Project { pages: pages.into(), ..Default::default() };
+    for (page, id, sym, tag, label, x) in [(0, 1, "plug_m", "-A1-X1", "1", 60.0), (0, 2, "plug_m", "-A1-X1", "2", 200.0), (0, 3, "plug_m", "-A1-X1", "3", 340.0), (1, 4, "plug_f", "-X5", "1", 60.0)] {
+        prj.pages[page].symbols.push(SymbolInst { id, sym: sym.into(), tag: tag.into(), label: label.into(), pos: p(x, 100.0), ..Default::default() });
+    }
+    prj.next_id = 1000;
+    crate::plugs::define(&mut prj, "-X5", Default::default()).unwrap();
+    crate::plugs::add_pins(&mut prj, "-X5", &["2".to_string()], None).unwrap();
+    crate::plugs::couple(&mut prj, "-A1-X1", "-X5").unwrap();
+    prj
+}
+
+/// The references the symbol `id` shows: text and symbol.
+fn mates(prj: &Project, id: u64) -> Vec<(String, u64)> {
+    let (page, s) = prj.pages.iter().enumerate().find_map(|(i, p)| Some((i, p.symbols.iter().find(|s| s.id == id)?))).unwrap();
+    super::shown(prj, &Index::build(prj), page, &prj.symbol(&s.sym).unwrap(), s).into_iter().map(|r| (r.text, r.sym_id)).collect()
+}
+
+#[test]
+fn mated_pins_of_two_tags_refer_to_each_other() {
+    let mut prj = mated();
+    let at = |prj: &Project, page: usize, sym: usize, from: usize| crate::properties::position_from(prj, page, prj.pages[page].symbols[sym].pos, from);
+    assert_eq!(mates(&prj, 1), [(format!("-X5 {}", at(&prj, 1, 0, 0)), 4)]);
+    assert_eq!(mates(&prj, 4), [(format!("-A1-X1 {}", at(&prj, 0, 0, 1)), 1)]);
+    // Pin 2 is only defined, a pin 3 the counterpart does not have.
+    assert_eq!((mates(&prj, 2), mates(&prj, 3)), (vec![("-X5".to_string(), 0)], vec![]));
+    // The coupling follows a new tag of the plug and a new designation of the pin.
+    crate::ops::rename_device(&mut prj, "-X5", "-X6");
+    assert!(mates(&prj, 1)[0].0.starts_with("-X6 "));
+    prj.pages[1].symbols[0].label = "3".into();
+    crate::model::plugs::relabelled(&mut prj, 4, "1");
+    assert_eq!((mates(&prj, 1).len(), mates(&prj, 3)[0].1), (0, 4));
+    // Named by one side only it does not mate, uncoupled neither.
+    let one_sided = { let mut p = prj.clone(); p.plugs.get_mut("-X6").unwrap().mate = None; p };
+    assert!(mates(&one_sided, 3).is_empty() && mates(&one_sided, 4).is_empty());
+    crate::plugs::uncouple(&mut prj, "-X6");
+    assert!(mates(&prj, 3).is_empty() && mates(&prj, 4).is_empty());
+}
+
+#[test]
+fn a_mating_pin_placed_several_times_is_listed_in_schematic_order() {
+    let mut prj = mated();
+    let mut add = |page: usize, id: u64, sym: &str, x: f32| {
+        prj.pages[page].symbols.push(SymbolInst { id, sym: sym.into(), tag: "-X5".into(), label: "1".into(), pos: p(x, 100.0), ..Default::default() });
+    };
+    // Its male side does not mate with a male pin.
+    add(1, 5, "plug_m", 100.0);
+    add(0, 6, "plug_f", 380.0);
+    let ids = |prj: &Project, id: u64| mates(prj, id).into_iter().map(|m| m.1).collect::<Vec<_>>();
+    assert_eq!(ids(&prj, 1), [6, 4]);
+    prj.xref.first_only = true;
+    assert_eq!(ids(&prj, 1), [6]);
+    prj.pages[0].symbols[0].values.insert(DISPLAY_PROPERTY.into(), "Never".into());
+    assert_eq!((ids(&prj, 1), ids(&prj, 4)), (vec![], vec![1]), "each side has its own switch");
+}
+
+#[test]
+fn plugs_without_a_coupling_and_the_two_sides_of_one_tag_show_no_references() {
+    let mut prj = mated();
+    crate::plugs::uncouple(&mut prj, "-X5");
+    prj.pages[1].symbols[0].tag = "-A1-X1".into();
+    assert!((1..=4).all(|id| mates(&prj, id).is_empty()));
+}
+
+/// Each pin asks in every frame: the pages of the counterpart are read once for all of them.
+#[test]
+fn thousands_of_mated_pins_are_found_at_once() {
+    let mut prj = mated();
+    for i in 0..5000u64 {
+        for (page, sym, tag, first) in [(0, "plug_m", "-A1-X1", 10_000), (1, "plug_f", "-X5", 20_000)] {
+            prj.pages[page].symbols.push(SymbolInst { id: first + i, sym: sym.into(), tag: tag.into(), label: format!("P{i}"), pos: p((i % 100) as f32 * 4.0, (i / 100) as f32 * 4.0), ..Default::default() });
+        }
+    }
+    let idx = Index::build(&prj);
+    let started = std::time::Instant::now();
+    let found = prj.pages[0].symbols.iter().filter(|s| s.id >= 10_000).filter(|s| super::shown(&prj, &idx, 0, &prj.symbol(&s.sym).unwrap(), s).iter().any(|r| r.sym_id == s.id + 10_000)).count();
+    assert_eq!(found, 5000);
+    assert!(started.elapsed() < openecraft_base::timing::limit(std::time::Duration::from_secs(2)));
+}

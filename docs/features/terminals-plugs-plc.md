@@ -140,6 +140,15 @@ listed as spare). The check reports pins placed twice and more pins than the plu
 parts have; the KBL export names the housing part of plug connectors with all
 cavities of the part.
 
+**Counterpart with another tag.** Choose it under *Counterpart* in the plug window (*none* uncouples it) or with
+`couple_plugs`. The plug of a device has the tag of the device before its own (`-A1-X1`) and mates a connector such as
+`-X5` in the same way. Each pin shows the tag of the counterpart and the place of the pin it mates with (`-X5 /2.4`), a
+link in the editor and in the PDF. A pin that the definition of the counterpart has and no page shows is named by the
+tag alone; a pin without a partner shows nothing. In a row of pins the first one names the counterpart, like the
+tag, and the others show the place alone (`/2.4`).
+The display and the look of the reference follow the settings of the other cross references. Male and female pins of one
+tag show none.
+
 **Definition of a plug.** A plug can be defined before any of its pins is placed: enter its tag under *New plug*
 in the plug window (`define_plug`), or press *Define* for a plug that has placed pins, which the definition takes
 over. The definition says whether it is a plug, a coupling or a receptacle, whether its pins are male, female or both,

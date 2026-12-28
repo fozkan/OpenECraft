@@ -1,1 +1,0 @@
-- **Archived copies of part links:** a link of a part or a catalog may keep an optional `archive_url` (an http or https snapshot, for example a Wayback Machine page) beside `url`, so a catalog can still point to a datasheet after the manufacturer's address breaks. Existing catalog files stay readable; `check_parts` refuses an archive address that is not a web address.

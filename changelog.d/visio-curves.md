@@ -1,1 +1,0 @@
-- **Visio import draws arcs and Bezier curves:** `ArcTo`, `EllipticalArcTo`, `RelEllipticalArcTo`, `RelCubBezTo`, `RelQuadBezTo` and `PolylineTo` geometry rows are tessellated into smooth polylines instead of straight chords.

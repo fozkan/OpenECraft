@@ -7,7 +7,7 @@ use crate::commit::has_author;
 use crate::foreign::{foreign, hooks_can_change, keeps_settings, Answers, Question};
 use crate::merge_check;
 use crate::repo::{commit_of, git, git_command, git_path, git_status, merge_bases, no_hooks, offline, repository_git, rev_parse};
-use crate::run::{cannot_write, Ended, Scratch};
+use crate::run::{cannot_write, remove_lock, Ended, Scratch};
 use crate::setup::{has_driver, Program};
 use crate::status::{of_project, save_under_way, status, FileChange, Status, UnderWay};
 use openecraft_core::fsys::{display_path, resolved_path};
@@ -210,7 +210,7 @@ fn abort(dir: &Path) -> Result<(), String> {
         Some(ended) if ended.ok => Ok(()),
         Some(ended) => Err(ended.failed(&args)),
         None => {
-            let _ = std::fs::remove_file(git_path(dir, "index.lock")?);
+            remove_lock(&git_path(dir, "index.lock")?);
             Err(tr("Git did not end within ten minutes and was stopped while it took the merge back: some files can still be as merged").into())
         }
     }
@@ -360,7 +360,7 @@ pub fn merge(order: &Order, ready: &Ready, cancelled: &dyn Fn() -> bool) -> Resu
     if said.is_none() || commit != ready.head {
         if ended.is_none() {
             // Stopped in a hook that runs after the merge.
-            let _ = std::fs::remove_file(&lock);
+            remove_lock(&lock);
         }
         return Ok(Asked::Done(Merged::Done { commit: commit.get(..8).unwrap_or(&commit).to_string(), note: said }));
     }
@@ -370,7 +370,7 @@ pub fn merge(order: &Order, ready: &Ready, cancelled: &dyn Fn() -> bool) -> Resu
 /// What became of a merge that made no commit: cancelled it is taken back, else git refused it or it is under way.
 fn not_merged(dir: &Path, top: &Path, (names, others): (&BTreeSet<String>, &BTreeMap<String, FileChange>), cancelled: bool, said: String) -> Result<Asked<Merged>, String> {
     if cancelled {
-        let _ = std::fs::remove_file(git_path(dir, "index.lock")?);
+        remove_lock(&git_path(dir, "index.lock")?);
         restore(top, names, others).map_err(|e| tr_fmt!("The pull was cancelled, but not every file could be put back: {}", e))?;
         return Err(said);
     }

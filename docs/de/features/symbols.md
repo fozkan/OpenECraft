@@ -164,7 +164,8 @@ Ein platziertes Symbol lässt sich durch ein anderes Symbol der Bibliothek **ers
 **Symbol ersetzen…** im Kontextmenü der ausgewählten Symbole oder die Schaltfläche neben
 dem Namen in ihren Eigenschaften öffnet eine Auswahl mit einer Vorschau jedes passenden
 Symbols, die der gleichen Kategorie zuerst und, sofern nicht abgeschaltet, die mit gleich
-vielen Anschlüssen; eine Suche mit `*` und `?` grenzt sie ein, ein Doppelklick oder die
+vielen Anschlüssen und der gleichen Funktionskategorie (Kontakte für einen Kontakt);
+Symbole mit mehr Anschlüssen und zurückgezogene werden nicht angeboten; eine Suche mit `*` und `?` grenzt sie ein, ein Doppelklick oder die
 Eingabetaste ersetzt, alle ausgewählten Symbole in einem Rückgängig-Schritt
 (`update_symbol` mit `symbol`, `list_symbol_replacements` listet die passenden Symbole). Sein
 Betriebsmittelkennzeichen, seine Bezeichnung (SPS-Adresse, Klemmennummer), sein
@@ -177,6 +178,13 @@ nicht zum neuen Symbol passt, wird entfernt. Potenziale, Unterbrechungsstellen,
 Verbindungsknoten und Grafiken werden nur mit Symbolen ihrer eigenen Art getauscht, da
 ihre Bezeichnung das Netz benennt; Geräteboxen und Symbole, deren eigenes
 Bibliothekssymbol fehlt, werden nicht getauscht.
+Ein Symbol, das nicht mehr verwendet werden soll, wird **zurückgezogen**: **Zurückgezogen: nicht mehr zum Platzieren
+angeboten** in seinen Eigenschaften im Symboleditor (Befehl `retire_symbol_definition`, mit `retired` false wird es wieder
+angeboten). Das Einfügezentrum, seine Favoriten und Symbol ersetzen lassen es weg, auch wenn genau sein Name gesucht wird;
+der Symboleditor führt es weiterhin auf. Die Seiten, auf denen es platziert ist, bleiben, wie sie sind, und werden kopiert
+und eingefügt; ein Befehl, der seinen Schlüssel nennt, platziert es, ebenso die Artikel und Makros, die es verwenden.
+`list_symbols` nennt es nur bei der Suche nach genau seinem Schlüssel oder Namen, mit `retired`. Ein in der Stammbibliothek
+zurückgezogenes Symbol ist mit dem nächsten Abgleich auch im Projekt zurückgezogen; eine Kopie davon (*Duplizieren*) ist es nicht.
 **Alle N Symbole dieses Typs ersetzen** in dieser Auswahl ersetzt stattdessen alle
 Platzierungen dieses Symboltyps im Projekt (ein Maßstab wird übergangen), jede
 behält ihren Maßstab, in einem Rückgängig-Schritt (`replace_symbol_for_all`); Platzierungen auf freigegebenen

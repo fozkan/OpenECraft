@@ -3618,6 +3618,63 @@ fn own_symbols_are_renamed_and_deleted_while_not_placed() {
 }
 
 #[test]
+fn a_retired_symbol_is_listed_by_its_exact_name_only_and_still_placed_and_copied() {
+    let mut s = new_session();
+    run(&mut s, "merge_symbol_definitions", json!({ "definitions": { "items": [{ "key": "user:old", "name": "Old lamp", "pins": [{ "label": "1" }] }] } })).unwrap();
+    let placed = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "user:old", "x": 100, "y": 100 })).unwrap();
+    let done = run(&mut s, "retire_symbol_definition", json!({ "symbol": "user:old" })).unwrap();
+    assert_eq!(done, json!({ "symbol": "user:old", "retired": true, "placements": 1 }));
+    let listed = |s: &mut Session, query: &str| run(s, "list_symbols", json!({ "query": query })).unwrap();
+    assert_eq!(listed(&mut s, "old"), json!([]), "not offered by a part of its name");
+    assert!(listed(&mut s, "").as_array().unwrap().iter().all(|d| d["key"] != "user:old"));
+    assert_eq!(listed(&mut s, "old LAMP")[0]["retired"], true);
+    assert_eq!(listed(&mut s, "user:old")[0]["pins"].as_array().unwrap().len(), 1);
+    // What is placed stays and is copied; a command that names the symbol takes it.
+    run(&mut s, "copy_items", json!({ "page": "1", "ids": [placed["id"]], "dx": 40, "dy": 0 })).unwrap();
+    run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "user:old", "x": 180, "y": 100 })).unwrap();
+    assert_eq!(s.project().unwrap().pages[0].symbols.iter().filter(|x| x.sym == "user:old").count(), 3);
+    assert_eq!(s.project().unwrap().symbols.len(), 1);
+    run(&mut s, "retire_symbol_definition", json!({ "symbol": "user:old", "retired": false })).unwrap();
+    assert!(listed(&mut s, "old")[0].get("retired").is_none());
+    assert!(run(&mut s, "retire_symbol_definition", json!({ "symbol": "coil" })).is_err(), "a built-in symbol is not of the project");
+}
+
+#[test]
+fn a_contact_exchanged_for_another_keeps_its_function_and_its_connections() {
+    let mut s = new_session();
+    run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "coil", "x": 60, "y": 100, "tag": "-K1" })).unwrap();
+    let id = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "no", "x": 120, "y": 100, "tag": "-K1", "function_text": "Pump on" })).unwrap()["id"].clone();
+    let ends = |s: &Session| -> Vec<_> {
+        let prj = s.project().unwrap();
+        let x = prj.pages[0].symbols.iter().find(|x| x.id == id.as_u64().unwrap()).unwrap();
+        let def = prj.symbol(&x.sym).unwrap();
+        (0..def.pins.len()).map(|i| def.pin_world(i, x.pos, x.rot, x.mirror)).collect()
+    };
+    for (end, y) in ends(&s).into_iter().zip([60.0, 140.0]) {
+        run(&mut s, "add_wire", json!({ "page": "1", "points": [[end.x, end.y], [end.x, y]] })).unwrap();
+    }
+    let kept = |s: &Session| {
+        let prj = s.project().unwrap();
+        let x = prj.pages[0].symbols.iter().find(|x| x.id == id.as_u64().unwrap()).unwrap();
+        (x.tag.clone(), x.pins.clone(), x.function_text.clone(), openecraft_core::functions::of_symbol(prj, x).unwrap().category)
+    };
+    let before = kept(&s);
+    assert_eq!((before.0.as_str(), before.2.as_str()), ("-K1", "Pump on"));
+    let offered = run(&mut s, "list_symbol_replacements", json!({ "page": "1", "ids": [id] })).unwrap();
+    let row = |key: &str| offered.as_array().unwrap().iter().find(|r| r["key"] == key);
+    assert_eq!(row("nc").unwrap()["same_category"], true);
+    assert_eq!(row("coil").unwrap()["same_category"], false);
+    assert!(row("co").is_none(), "it has more connection points");
+    for symbol in ["nc", "no_on", "no"] {
+        run(&mut s, "update_symbol", json!({ "page": "1", "id": id, "symbol": symbol })).unwrap();
+        assert_eq!(kept(&s), before, "{symbol}");
+        let ends = ends(&s);
+        let wires = &s.project().unwrap().pages[0].wires;
+        assert!(ends.iter().all(|end| wires.iter().any(|w| w.a.same(*end) || w.b.same(*end))), "{symbol}: a wire at each connection point");
+    }
+}
+
+#[test]
 fn the_values_of_a_placed_macro_are_changed_by_command() {
     let mut s = demo_session();
     let page = s.project().unwrap().pages[1].name.clone();
