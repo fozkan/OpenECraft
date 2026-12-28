@@ -2035,6 +2035,7 @@ Setting range	Ayar aralığı
 Setting range of the motor protection switch	Motor koruma şalterinin ayar aralığı
 Setting {} takes a single value, not a list or an object: its value is left out	{} ayarı tek bir değer alır, liste veya nesne almaz: değeri atlanır
 Setting {} takes a whole number from {} to {}: {} is read as {}	{} ayarı {} ile {} arasında bir tam sayı alır: {}, {} olarak okunur
+Several routes laid before it are in its way, the first is {} at {} mm in {}.	Önce döşenen birden çok hat yolunu kapatıyor, ilki {}, {} mm konumunda, {} içinde.
 Sheath colour	Kılıf rengi
 Sheath material	Kılıf malzemesi
 Shed roof	Tek eğimli çatı
@@ -2883,6 +2884,9 @@ yellow	sarı
 {} is damaged: {}	{} hasarlı: {}
 {} is declared twice	{} iki kez bildirildi
 {} is defined twice	{} iki kez tanımlandı
+{} is in its way at its end {}, at {} mm in {}.	{}, {} ucunda yolunu kapatıyor, {} mm konumunda, {} içinde.
+{} is in its way at its end {}, at {} mm in {}: strip the sheath of the cable before this end (strip_cable with a point) or lay {} another way.	{}, {} ucunda yolunu kapatıyor, {} mm konumunda, {} içinde: kablonun kılıfını bu uçtan önce soyun (bir nokta ile strip_cable) veya {} için başka bir yol seçin.
+{} is in its way at {} mm in {}.	{}, {} mm konumunda yolunu kapatıyor, {} içinde.
 {} is inside the region {} but has another structure	{} {} bölgesinin içinde ama başka bir yapıya sahip
 {} is neither the protective device nor a device of the circuit of {}	{} ne koruma cihazı ne de {} devresinin bir cihazıdır
 {} is no ID: an ID is a whole number of a client and a counter	{} bir kimlik değil: kimlik, bir istemci ve bir sayaçtan oluşan tam sayıdır
