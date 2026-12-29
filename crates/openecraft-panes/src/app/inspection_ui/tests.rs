@@ -89,3 +89,19 @@ fn a_step_commits_an_edit_still_open_first() {
     assert_eq!(session.history.rev, rev + 2);
     assert!(!session.has_open_ops());
 }
+
+#[test]
+fn a_circuit_is_shown_by_its_menu_and_not_by_a_left_click_on_its_name() {
+    use crate::test_steps::{choose, click, row_menu};
+    let (_, report) = demo();
+    let c = &report.circuits[0];
+    let (mut st, ctx) = (InspectionUi::default(), egui::Context::default());
+    let mut pane = |ui: &mut egui::Ui| {
+        let mut jump = None;
+        circuit_card(ui, &mut st, c, &mut Vec::new(), &mut jump);
+        jump
+    };
+    assert_eq!(click(&ctx, &c.circuit, &mut pane), None);
+    assert_eq!(row_menu(&ctx, &c.circuit, 0, &mut pane), [tr("Show in the schematic")]);
+    assert_eq!(choose(&ctx, tr("Show in the schematic"), &mut pane).into_iter().flatten().collect::<Vec<_>>(), [c.target]);
+}

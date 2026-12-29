@@ -15,6 +15,7 @@ use openecraft_core::model::Project;
 use openecraft_dxf::dxf_import::{self, AttMap, DxfOptions};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::row_menu::{self, Offered};
 use std::collections::BTreeSet;
 
 /// How a file is read.
@@ -622,8 +623,9 @@ pub fn import_preview_pane(session: &mut Session, st: &mut ImportPreviewUi, ui: 
                         }
                         ui.end_row();
                         for r in rows {
+                            let menu = row_menu::begin(ui, ("record", format!("{:?}", r.kind), &r.key));
                             let mut on = if p.whole { selectable(r) } else { st.checked.contains(&r.key) };
-                            if ui.add_enabled(selectable(r) && !p.whole, egui::Checkbox::without_text(&mut on)).changed() {
+                            if ui.add_enabled(selectable(r) && !p.whole, egui::Checkbox::without_text(&mut on)).offered_switch(tr("Select"), &mut on).changed() {
                                 if on {
                                     st.checked.insert(r.key.clone());
                                 } else {
@@ -652,6 +654,7 @@ pub fn import_preview_pane(session: &mut Session, st: &mut ImportPreviewUi, ui: 
                                 }
                             });
                             ui.end_row();
+                            menu.end(ui);
                         }
                     });
                 });

@@ -149,6 +149,8 @@ point de connexion sont sa désignation et ses champs ; les modifier modifie le 
 nouveau point de connexion. Inkscape montre les calques *Graphics*, *Bridges* et *Connection points* ; une ligne sur
 *Bridges* d'un point de connexion à un autre est un pont. Avec *Points de la grille*, l'export ajoute la grille
 sur un calque verrouillé, qui n'est pas importé.
+Des autres dessins, les dégradés
+viennent en contours ; la transparence, les filtres et les masques ne sont pas lus.
 Un élément sélectionné montre des **poignées** comme les formes d'une page : les coins et
 milieux des bords des rectangles, les coins des images (le rapport d'aspect est
 conservé), les extrémités et sommets des lignes et polylignes, les extrémités et le milieu d'un arc, quatre points d'un cercle
@@ -231,8 +233,6 @@ pour une propriété et des boutons pour la déplacer ou la supprimer ; **Ajoute
 ajoute une propriété comme nouvelle partie, et **Ajouter** propose textes, fonctions,
 conditions, un **Texte de séparation** (dans un join) et variables. Les erreurs et les étapes
 estimées s'affichent à chaque modification ; un enregistrement est une seule étape d'annulation.
-Des autres dessins, les dégradés
-viennent en contours ; la transparence, les filtres et les masques ne sont pas lus.
 
 Un format peut aussi définir une **liste**, par exemple les points d'E/S d'une carte ou les points de connexion d'un
 appareil : il commence par `each point in connection_points`, et chaque ligne suivante est une partie d'une entrée

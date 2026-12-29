@@ -14,6 +14,7 @@ use openecraft_api::Plugins;
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_view::{CommentRow, ViewParams};
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::row_menu::{self, Offered};
 use egui::{Color32, RichText};
 
 #[derive(Default)]
@@ -347,7 +348,7 @@ fn review_content(session: &mut Session, editor: &mut Editor, st: &mut ReviewUi,
             job.append(&format!("#{} ", c.number), 0.0, normal.clone());
             job.append(&format!("• {} ", c.status.title()), 0.0, egui::TextFormat { color: status_color(c.status), ..normal.clone() });
             job.append(&format!("{} · {}: {}", c.page_name, c.author, c.first_line()), 0.0, normal);
-            if ui.selectable_label(this, job).clicked() {
+            if ui.selectable_label(this, job).opens("review_comment", (c.id, c.row), this).clicked() {
                 goto = Some((c.page, c.id, c.row));
             }
         }
@@ -366,7 +367,9 @@ fn review_content(session: &mut Session, editor: &mut Editor, st: &mut ReviewUi,
     match st.selected_comment(&session.prj.review) {
         Some(target) => {
             ui.add_space(6.0);
+            let menu = row_menu::actions(ui, "review_comment");
             comment_details(session, st, user, ui, target, out);
+            menu.end_actions(ui.ctx());
         }
         // The comment is gone (deleted by another user of a shared project).
         None if matches!(st.selected, Some(Hit::Comment(_))) => st.select(None),
@@ -383,6 +386,7 @@ fn review_content(session: &mut Session, editor: &mut Editor, st: &mut ReviewUi,
             ui.weak(tr("None – draw it with the redline / greenline tools of the toolbar."));
         }
         for (row, m) in markups {
+            let menu = row_menu::begin(ui, ("markup", m.id));
             let target = Target::Markup { id: m.id, row };
             ui.horizontal_wrapped(|ui| {
                 let label = RichText::new(format!("{} {}", m.pen.title(), m.kind.title())).color(pen_color(m.pen));
@@ -404,6 +408,7 @@ fn review_content(session: &mut Session, editor: &mut Editor, st: &mut ReviewUi,
                     typed = Some((target, text));
                 }
             }
+            menu.end(ui);
         }
     });
     if let Some((target, text)) = typed {
@@ -454,7 +459,7 @@ fn comment_details(session: &mut Session, st: &mut ReviewUi, user: &str, ui: &mu
             }
         }
         openecraft_ui::ui_kit::row_from_right(ui, |ui| {
-            if ui.add_enabled(!st.reply.trim().is_empty(), egui::Button::new(tr("Reply"))).clicked() {
+            if ui.add_enabled(!st.reply.trim().is_empty(), egui::Button::new(tr("Reply"))).offered(tr("Reply")).clicked() {
                 steps.push(Step::Reply { target, user: user.to_string(), date: openecraft_ui::io::today(), text: st.reply.clone() });
             }
             let w = ui.available_width().max(100.0);

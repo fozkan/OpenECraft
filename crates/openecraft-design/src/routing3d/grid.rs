@@ -266,6 +266,36 @@ pub struct Request<'a> {
 /// The room of a route taken for now ([`Space::hold`]): the cells and what they held.
 pub struct Held(Vec<(usize, f32, bool, u8, u64)>);
 
+/// How many routes [`Space::route_in_way`] tries the way without.
+const IN_WAY_TRIED: usize = 8;
+
+/// A route laid in a space ([`Space::lay`]).
+#[derive(Clone, Debug)]
+pub struct Laid {
+    pub label: String,
+    pub points: Vec<V3>,
+    pub diameter: f32,
+    pub reach: f32,
+    pub ends: [(V3, f32); 2],
+    pub items: Vec<u64>,
+    /// Later ones may be tied to it ([`Space::lay_strand`]).
+    pub tied: bool,
+}
+
+/// The route in the way of another ([`Space::route_in_way`]).
+#[derive(Clone, Debug, PartialEq)]
+pub struct InWay {
+    pub label: String,
+    /// Where it is in the way, in layout coordinates.
+    pub at: V3,
+    /// There is a way without it alone; else it is the first of several.
+    pub alone: bool,
+}
+
+/// What the routes laid in a space took of it, cell by cell ([`Space::swap_taken`]): `taken`, `taken_end`,
+/// `taken_along`, `taken_item`, `strand`, `strand_n` and `strand_d`.
+type Taken = (Vec<f32>, Vec<bool>, Vec<u8>, Vec<u64>, Vec<u8>, Vec<u8>, Vec<f32>);
+
 /// Why a route finds no way ([`Space::why_none`]).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct NoWay {
@@ -361,6 +391,8 @@ pub struct Space {
     strand: Vec<u8>,
     strand_n: Vec<u8>,
     strand_d: Vec<f32>,
+    /// The routes laid, in their order ([`Space::lay`]).
+    laid: Vec<Laid>,
     /// Wires and cables run freely through the cell: its enclosure has no cable duct
     /// and no routing path to lay them in ([`Space::mark_loose`]); 2: at the back or
     /// at a side of the cabinet. Empty: nowhere.
@@ -528,6 +560,7 @@ impl Space {
             taken_item: vec![0; total],
             fanned: vec![false; total],
             way_out: vec![false; total],
+            laid: Vec::new(),
             strand: vec![0; total],
             strand_n: vec![0; total],
             strand_d: vec![0.0; total],
@@ -1900,7 +1933,70 @@ impl Space {
         let Some(cell) = way.cells.iter().copied().min_by(|x, y| self.room_for(*x, req.ignore).total_cmp(&self.room_for(*y, req.ignore))) else { return NoWay::default() };
         let near = self.room_owner.get(cell).filter(|&&k| k > 0).map(|&k| self.owners[k as usize - 1]);
         let item = near.filter(|id| self.room_for(cell, req.ignore) < req.half && !req.ignore.contains(id));
-        NoWay { radius: None, item, at: Some(self.centre(cell)) }
+        NoWay { item, at: Some(self.centre(cell)), ..Default::default() }
+    }
+
+    /// Lays a route: the routes after it keep apart from it ([`Space::take`]) or are tied to it.
+    pub fn lay(&mut self, route: Laid) {
+        self.take_for(&route);
+        self.laid.push(route);
+    }
+
+    fn take_for(&mut self, route: &Laid) {
+        self.take(&route.points, route.diameter / 2.0, route.reach, &route.ends, &route.items);
+        if route.tied {
+            self.lay_strand(&route.points, route.diameter);
+        }
+    }
+
+    /// The route laid before that is in the way from `a` to `b`: the first one along the way there would be
+    /// without any of them that leaves a way when it alone is gone, else the first of them. `None` where there is no
+    /// way without them either.
+    pub fn route_in_way(&mut self, a: V3, b: V3, req: &Request, rules: &RoutingRules) -> Option<InWay> {
+        let laid = std::mem::take(&mut self.laid);
+        let mut kept = self.nothing_taken();
+        self.swap_taken(&mut kept);
+        let found = self.in_way(&laid, a, b, req, rules);
+        self.swap_taken(&mut kept);
+        self.laid = laid;
+        found
+    }
+
+    /// [`Space::route_in_way`] in the space without the routes `laid`.
+    fn in_way(&mut self, laid: &[Laid], a: V3, b: V3, req: &Request, rules: &RoutingRules) -> Option<InWay> {
+        let way: Vec<V3> = self.route(a, b, req, rules)?.cells.iter().map(|&idx| self.centre(idx)).collect();
+        let far = |r: &Laid, q: V3| r.points.windows(2).map(|s| dist_to_segment(q, s[0], s[1])).fold(f32::INFINITY, f32::min);
+        // Those that take room of the way, by the first place they do.
+        let mut near: Vec<(usize, &Laid)> = laid.iter().filter_map(|r| way.iter().position(|&q| far(r, q) < r.diameter / 2.0 + req.half + self.cell).map(|k| (k, r))).collect();
+        near.sort_by_key(|(k, _)| *k);
+        let found = |(k, r): (usize, &Laid), alone: bool| InWay { label: r.label.clone(), at: way[k], alone };
+        for &(k, r) in near.iter().take(IN_WAY_TRIED) {
+            let mut others = self.nothing_taken();
+            self.swap_taken(&mut others);
+            laid.iter().filter(|o| !std::ptr::eq(*o, r)).for_each(|o| self.take_for(o));
+            let free = self.route(a, b, req, rules).is_some();
+            self.swap_taken(&mut others);
+            if free {
+                return Some(found((k, r), true));
+            }
+        }
+        near.first().map(|&n| found(n, false))
+    }
+
+    fn nothing_taken(&self) -> Taken {
+        let n = self.taken.len();
+        (vec![f32::NEG_INFINITY; n], vec![true; n], vec![0; n], vec![0; n], vec![0; n], vec![0; n], vec![0.0; n])
+    }
+
+    /// Exchanges what the routes laid in the space took of it with `other`.
+    fn swap_taken(&mut self, other: &mut Taken) {
+        std::mem::swap(&mut self.taken, &mut other.0);
+        std::mem::swap(&mut self.taken_end, &mut other.1);
+        std::mem::swap(&mut self.taken_along, &mut other.2);
+        std::mem::swap(&mut self.taken_item, &mut other.3);
+        std::mem::swap(&mut self.strand, &mut other.4);
+        std::mem::swap(&mut self.strand_n, &mut other.5);
+        std::mem::swap(&mut self.strand_d, &mut other.6);
     }
 
     /// The cheapest way from `a` to `b`, or `None` if there is none.

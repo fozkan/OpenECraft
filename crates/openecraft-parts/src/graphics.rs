@@ -406,8 +406,12 @@ fn unescaped(s: &str) -> String {
     out + rest
 }
 
-/// Where the tag at the start of `s` ends (its `>`); one in a quoted attribute is no end.
+/// Where the tag or comment at the start of `s` ends (its `>`); one in a quoted attribute is no end.
 fn tag_end(s: &str) -> Option<usize> {
+    // An apostrophe in a comment opens no attribute.
+    if s.starts_with("<!--") {
+        return s.find("-->").map(|i| i + 2);
+    }
     let mut quote = None;
     for (i, b) in s.bytes().enumerate() {
         match (quote, b) {
@@ -718,8 +722,11 @@ fn ring_holes(lines: &[(Vec<[f32; 2]>, bool)], even_odd: bool) -> Vec<Option<Vec
         let crossed = pts.iter().zip(pts.iter().cycle().skip(1)).filter(|(a, b)| (a[1] > q[1]) != (b[1] > q[1]) && q[0] < a[0] + (q[1] - a[1]) / (b[1] - a[1]) * (b[0] - a[0]));
         crossed.count() % 2 == 1
     };
+    // Left, top, right, bottom: most rings of a traced picture are told apart by them.
+    let boxes: Vec<[f32; 4]> = lines.iter().map(|(pts, _)| pts.iter().fold([f32::INFINITY, f32::INFINITY, f32::NEG_INFINITY, f32::NEG_INFINITY], |b, q| [b[0].min(q[0]), b[1].min(q[1]), b[2].max(q[0]), b[3].max(q[1])])).collect();
+    let boxed = |i: usize, k: usize| boxes[k][0] <= boxes[i][0] && boxes[k][1] <= boxes[i][1] && boxes[k][2] >= boxes[i][2] && boxes[k][3] >= boxes[i][3];
     let around: Vec<Vec<usize>> = (0..lines.len())
-        .map(|i| (0..lines.len()).filter(|&k| areas[i] != 0.0 && areas[k].abs() > areas[i].abs() && lines[i].0.iter().all(|q| inside(*q, &lines[k].0))).collect())
+        .map(|i| (0..lines.len()).filter(|&k| areas[i] != 0.0 && areas[k].abs() > areas[i].abs() && boxed(i, k) && lines[i].0.iter().all(|q| inside(*q, &lines[k].0))).collect())
         .collect();
     let is_hole = |i: usize| match even_odd {
         true => around[i].len() % 2 == 1,
@@ -816,11 +823,12 @@ fn style_rules(text: &str) -> Vec<StyleRule> {
                     }
                     pieces
                 }) {
-                    match piece.split_at(1) {
-                        (".", class) => found.classes.push(class.to_string()),
-                        ("#", id) => found.id = Some(id.to_string()),
-                        _ if piece == "*" => {}
-                        _ => found.name = piece,
+                    if let Some(class) = piece.strip_prefix('.') {
+                        found.classes.push(class.to_string());
+                    } else if let Some(id) = piece.strip_prefix('#') {
+                        found.id = Some(id.to_string());
+                    } else if piece != "*" {
+                        found.name = piece;
                     }
                 }
                 out.push(found);
@@ -962,6 +970,26 @@ pub struct SvgElement {
 }
 
 impl SvgElement {
+    /// Its measures are numbers a project file can hold: `1e300` reads as infinite, which JSON writes as `null`.
+    fn measured(&self) -> bool {
+        fn ok(v: f32) -> bool {
+            v.abs() < 1e9
+        }
+        fn at(q: &[f32; 2]) -> bool {
+            ok(q[0]) && ok(q[1])
+        }
+        let shape = match &self.shape {
+            SvgShape::Prim(Prim2d::Line { a, b }) => at(a) && at(b),
+            SvgShape::Prim(Prim2d::Rect { min, max, .. }) => at(min) && at(max),
+            SvgShape::Prim(Prim2d::Circle { c, r, .. }) => at(c) && ok(*r),
+            SvgShape::Prim(Prim2d::Polyline { pts, .. }) => pts.iter().all(at),
+            SvgShape::Prim(Prim2d::Text { pos, size, .. }) => at(pos) && ok(*size),
+            SvgShape::Image { corners, .. } => corners.iter().all(at),
+            SvgShape::Data { at: place, .. } => at(place),
+        };
+        shape && self.width.is_none_or(ok) && self.dash.iter().all(|v| ok(*v)) && ok(self.angle) && ok(self.stretch) && self.holes.iter().flatten().all(at)
+    }
+
     /// Has a fill that is not the paper.
     pub fn filled(&self) -> bool {
         self.fill.as_deref().is_some_and(|f| !matches!(f, "none" | "transparent" | "white" | "#fff" | "#ffffff"))
@@ -1099,6 +1127,10 @@ pub fn read_svg(text: &str) -> Result<Svg, String> {
         }
         if name == "use" {
             let id = a.get("href").or_else(|| a.get("xlink:href")).and_then(|v| v.trim().strip_prefix('#'));
+            // Looking for the end of an original costs time too.
+            if copied > MAX_COPIED {
+                continue;
+            }
             let Some(&start) = id.and_then(|id| ids.get_or_insert_with(|| elements_by_id(text)).get(id)) else { continue };
             let Some(end) = tag_end(&text[start..]) else { continue };
             let (tag, content) = (&text[start + 1..start + end], &text[start + end + 1..]);
@@ -1261,6 +1293,7 @@ pub fn read_svg(text: &str) -> Result<Svg, String> {
             elements.truncate(before);
         }
     }
+    elements.retain(SvgElement::measured);
     Ok(Svg { root, origin: [vx * sx, vy * sy], page: [mw, mh], elements })
 }
 

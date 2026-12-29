@@ -197,3 +197,24 @@ fn the_conflicts_of_two_open_projects_are_told_once_each_and_not_mixed_up() {
     assert_eq!(st.builds, 2, "the rows of the other project are not shown");
     assert!(!st.notice(&a) && !st.notice(&b), "the project in front changes: neither asks again");
 }
+
+#[test]
+fn the_menu_of_a_row_chooses_its_value_where_the_row_can_take_it() {
+    use crate::test_steps::{choose, row_menu};
+    let (_dir, mut s) = opened_with_conflicts("menu");
+    let mut st = ReplayUi::default();
+    st.notice(&s);
+    let subjects: Vec<String> = st.rows(&s).iter().map(|r| r.subject.clone()).collect();
+    let (project, journal) = (tr("Value of the project"), tr("Value of the journal"));
+    let ctx = egui::Context::default();
+    // The row, the entry, and the rows picked then; the last row is greyed.
+    for (row, entry, picked) in [(1, journal, &[1][..]), (2, journal, &[1][..]), (0, journal, &[0, 1][..]), (1, project, &[0][..])] {
+        let mut pane = |ui: &mut egui::Ui| _ = replay_pane(&mut s, &mut st, ui);
+        let menu = row_menu(&ctx, &subjects[row], 0, &mut pane);
+        assert!([project, journal].iter().all(|e| menu.iter().any(|t| t == e)), "{menu:?}");
+        choose(&ctx, entry, &mut pane);
+        assert_eq!(st.picked, picked.iter().copied().collect::<BTreeSet<usize>>(), "row {row}");
+        // A greyed entry leaves the menu open.
+        crate::test_steps::click(&ctx, tr("Object"), |ui| _ = replay_pane(&mut s, &mut st, ui));
+    }
+}

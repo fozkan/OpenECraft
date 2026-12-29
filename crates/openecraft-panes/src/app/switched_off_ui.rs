@@ -3,6 +3,7 @@
 //! among the pages of the project, so the page worked in never is one: a command cannot reach it.
 
 use super::navigator::{page_icon, PageAction};
+use openecraft_ui::row_menu::{self, Offered};
 use crate::editor::Editor;
 use egui::RichText;
 use openecraft_core::analysis::{Analysis, QueryDb};
@@ -84,15 +85,17 @@ impl PageRows {
 pub fn switched_off_rows(prj: &Project, hide: bool, rows: &[PageRow], ui: &mut egui::Ui) -> PageAction {
     let mut action = PageAction::None;
     for row in rows.iter().filter(|_| !hide) {
+        let menu = row_menu::begin(ui, ("switched off", row.id));
         let text = RichText::new(format!("{}   {}", row.name, row.description)).weak().italics();
         let r = ui.push_id(("switched_off", row.id), |ui| ui.add(egui::Button::selectable(false, (page_icon(row.kind), text)))).inner;
         let r = match prj.switched_off_by(row.id) {
             Some(o) => r.on_hover_text(tr_fmt!("Page {} belongs to option {}, which is switched off.", row.name, o.name)),
             None => r,
         };
-        if r.clicked() {
+        if r.offered(tr("Open")).clicked() {
             action = PageAction::SwitchedOff(row.id);
         }
+        menu.end(ui);
     }
     action
 }

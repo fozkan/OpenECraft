@@ -2,6 +2,7 @@
 //! edited with the commands `set_record` and `delete_record`.
 
 use openecraft_core::model::records::{FieldKind, RecordKind};
+use openecraft_ui::row_menu::{self, Offered};
 use openecraft_core::model::Project;
 use openecraft_i18n::{tr, tr_fmt};
 use serde_json::{json, Value};
@@ -77,6 +78,7 @@ pub fn table(ui: &mut egui::Ui, cell: &mut Cell, prj: &Project, key: &str, kind:
             }
             ui.end_row();
             for (&id, record) in records {
+                let menu = row_menu::begin(ui, ("record", id));
                 for (name, field) in &kind.fields {
                     let value = record.fields.get(name);
                     let set = |v: Value| Ok(("set_record", json!({ "id": id, "fields": { name.as_str(): v } })));
@@ -100,10 +102,11 @@ pub fn table(ui: &mut egui::Ui, cell: &mut Cell, prj: &Project, key: &str, kind:
                         *cell = Some((id, name.clone(), text));
                     }
                 }
-                if ui.add_enabled(editable, egui::Button::new(tr("Delete"))).clicked() {
+                if ui.add_enabled(editable, egui::Button::new(tr("Delete"))).offered(tr("Delete")).clicked() {
                     out = Some(Ok(("delete_record", json!({ "id": id }))));
                 }
                 ui.end_row();
+                menu.end(ui);
             }
         });
     });

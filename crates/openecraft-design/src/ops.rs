@@ -6,7 +6,7 @@ use crate::model::*;
 use crate::model::released::Refusal;
 use crate::model::structure::Aspect;
 use crate::sections;
-use crate::symlib::Symbols;
+use crate::symlib::{stacked, Order, Symbols};
 use crate::symbols::{ContactKind, Func, PinKind, SymbolDef};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 pub use crate::model::ops::Clip;
@@ -1156,22 +1156,29 @@ pub fn delete(page: &mut Page, sel: &BTreeSet<u64>) {
     page.regions.retain(|s| !sel.contains(&s.id));
 }
 
-/// Brings the placements `sel` (symbols, texts, pictures, shapes, dimensions) to the front
-/// of the others of their kind (`front`) or sends them to the back: items are drawn in the
-/// order of their list. Returns how many moved.
-pub fn restack(page: &mut Page, sel: &BTreeSet<u64>, front: bool) -> usize {
-    fn order<T>(items: &mut Vec<T>, id: impl Fn(&T) -> u64, sel: &BTreeSet<u64>, front: bool) -> usize {
-        let before: Vec<u64> = items.iter().map(&id).collect();
-        let (picked, rest): (Vec<T>, Vec<T>) = std::mem::take(items).into_iter().partition(|t| sel.contains(&id(t)));
-        *items = if front { rest.into_iter().chain(picked).collect() } else { picked.into_iter().chain(rest).collect() };
+/// Moves the placements `sel` (symbols, texts, pictures, shapes, dimensions) in the drawing order of
+/// their kind: to the front, to the back, or a step over or under the next one that overlaps them.
+/// Items are drawn in the order of their list. Returns how many moved.
+pub fn restack(symbols: &Symbols, page: &mut Page, sel: &BTreeSet<u64>, to: Order) -> usize {
+    fn order<T>(items: &mut Vec<T>, id: impl Fn(&T) -> u64, bounds: impl Fn(&T) -> Option<R>, sel: &BTreeSet<u64>, to: Order) -> usize {
+        let chosen: Vec<bool> = items.iter().map(|t| sel.contains(&id(t))).collect();
+        if !chosen.contains(&true) {
+            return 0;
+        }
+        let areas: Vec<Option<R>> = if matches!(to, Order::Forward | Order::Backward) { items.iter().map(bounds).collect() } else { Vec::new() };
+        let overlap = |i: usize, j: usize| matches!((&areas[i], &areas[j]), (Some(a), Some(b)) if a.overlaps(b));
+        let new = stacked(items.len(), |i| chosen[i], overlap, to);
+        let mut old: Vec<Option<T>> = std::mem::take(items).into_iter().map(Some).collect();
+        *items = new.iter().filter_map(|&i| old[i].take()).collect();
         // The selected items that changed their place.
-        before.iter().zip(items.iter()).filter(|(was, t)| sel.contains(&id(t)) && **was != id(t)).count()
+        new.iter().enumerate().filter(|&(at, &i)| chosen[i] && at != i).count()
     }
-    let mut n = order(&mut page.symbols, |s| s.id, sel, front) + order(&mut page.texts, |t| t.id, sel, front);
+    let mut n = order(&mut page.symbols, |s| s.id, |s| symbols.get(&s.sym).map(|d| s.bounds(&d)), sel, to);
+    n += order(&mut page.texts, |t| t.id, |t| Some(text_bounds(t)), sel, to);
     if selects_drawn(page, sel) {
-        n += order(page.graphics_mut().shapes_mut(), |s| s.id, sel, front);
-        n += order(page.graphics_mut().dimensions_mut(), |s| s.id, sel, front);
-        n += order(page.graphics_mut().images_mut(), |s| s.id, sel, front);
+        n += order(page.graphics_mut().shapes_mut(), |s| s.id, |s| Some(crate::graphics::shape_bounds(s)), sel, to);
+        n += order(page.graphics_mut().dimensions_mut(), |d| d.id, |d| Some(crate::graphics::dim_bounds(d)), sel, to);
+        n += order(page.graphics_mut().images_mut(), |i| i.id, |i| Some(crate::graphics::image_bounds(i)), sel, to);
     }
     n
 }

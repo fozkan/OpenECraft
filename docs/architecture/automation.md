@@ -84,7 +84,7 @@ conventions test `every_way_of_changing_a_project_asks_the_gate_of_the_sign_offs
 Not decided from ops: a plain plugin command (`Registry::command`), whose ops are made by comparison at its end as before;
 and `Plugins::run` without a history. A tool that changes a project file without a session (`batch_project_properties`,
 `output_reports`) gives the gate the project before and after (`signoff::settle_file`), so it does not matter by which name or
-parameter a value was written. Two tests hold the pattern: every writing tool of the command line is in a group that says how
+parameter a value was written; `batch_project_properties` on the project folder open in the session is a step of it. Two tests hold the pattern: every writing tool of the command line is in a group that says how
 the sign-offs stay with a person there (`every_writing_tool_is_known_to_the_sign_offs`), and every place that writes a project file
 or a setting is listed (`every_place_of_a_program_that_writes_a_project_file_is_listed`).
 Opening a project is no step and is not looked at. Writing one over a file that exists could bring an earlier state back, which no

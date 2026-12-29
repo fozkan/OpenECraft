@@ -214,3 +214,22 @@ fn the_history_comes_in_parts_and_is_cancelled() {
     // Lines without their commits, as a job gives them first.
     assert_eq!(rows(&[None, None], true), [Row::Origin(0), Row::Line(0), Row::Line(1)]);
 }
+
+#[test]
+fn the_menu_of_a_commit_shows_the_pictures_of_that_commit() {
+    use crate::test_steps::{choose, row_menu};
+    let commit = |id: &str, before: Option<&str>| Some(Origin::Commit(Arc::new(Commit { id: id.into(), before: before.map(String::from), cut: false, day: "2026-12-01".into(), title: "an edit".into() })));
+    let entry = |key: u8| Entry { segment: "1/a".into(), key: [key; 32], time: "2026-12-01T10:00:00Z".into(), author: "Test".into(), command: "test".into(), changes: Vec::new(), more: 0 };
+    // Read by hand: without a subject no job starts.
+    let mut st = HistoryUi::default();
+    (st.open, st.in_git) = (true, true);
+    st.about = Some(About { entries: vec![entry(1), entry(2)], ..Default::default() });
+    st.origins = vec![commit("c2", Some("c1")), commit("c1", None)];
+    st.rows = rows(&st.origins, true);
+    let (prj, status, ctx) = (Project::default(), Status::default(), egui::Context::default());
+    let mut pane = |ui: &mut egui::Ui| st.show(Path::new("plant.oecproj"), Some(&status), None, &Runner::inline(), &prj, (0, None), ui);
+    for (row, revisions) in [("c1  2026-12-01  an edit", ["", "c1"]), ("c2  2026-12-01  an edit", ["c1", "c2"])] {
+        assert!(row_menu(&ctx, row, 0, &mut pane).iter().any(|t| t == "Show"));
+        assert_eq!(choose(&ctx, "Show", &mut pane).into_iter().flatten().collect::<Vec<_>>(), [revisions.map(String::from)]);
+    }
+}

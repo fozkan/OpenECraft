@@ -142,6 +142,8 @@ neben einem Anschlusspunkt sind seine Bezeichnung und seine Felder; wer sie änd
 ist ein neuer Anschlusspunkt. Inkscape zeigt die Ebenen *Graphics*, *Bridges* und *Connection points*; eine Linie auf
 *Bridges* von einem Anschlusspunkt zu einem anderen ist eine Brücke. Mit *Rasterpunkte* kommt das
 Raster als gesperrte Ebene dazu, die nicht importiert wird.
+Aus anderen Zeichnungen
+kommen Verläufe als Umrisse; Transparenz, Filter und Masken werden nicht gelesen.
 Ein ausgewähltes Element zeigt **Griffe** wie die Formen einer Seite: die Ecken und
 Kantenmitten von Rechtecken, die Ecken von Bildern (das Seitenverhältnis bleibt), die
 Enden und Eckpunkte von Linien und Polylinien, Enden und Mitte eines Bogens, vier Punkte eines Kreises für seinen
@@ -224,8 +226,6 @@ eine Eigenschaftsauswahl für eine Eigenschaft und Knöpfe zum Verschieben und L
 **Eigenschaft hinzufügen** fügt eine Eigenschaft als neuen Teil an, und **Hinzufügen** bietet
 Texte, Funktionen, Bedingungen, einen **Trenntext** (in einem Join) und Variablen. Fehler und
 die geschätzten Schritte erscheinen bei jeder Änderung; ein Speichern ist ein Rückgängig-Schritt.
-Aus anderen Zeichnungen
-kommen Verläufe als Umrisse; Transparenz, Filter und Masken werden nicht gelesen.
 
 Ein Format kann auch eine **Liste** definieren, etwa die E/A-Punkte einer Karte oder die Anschlusspunkte eines
 Betriebsmittels: Es beginnt mit `each point in connection_points`, und jede weitere Zeile ist ein Teil eines Eintrags

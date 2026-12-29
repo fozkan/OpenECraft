@@ -132,3 +132,26 @@ fn the_counterpart_is_chosen_in_the_pane() {
     click(&ctx, "none", egui::Modifiers::NONE, &mut |ui| plugs_pane(&mut session, &plugins, &mut views, &mut st, &[], ui));
     assert!(plugs::coupled(&session.prj).is_empty());
 }
+
+/// The buttons in front of a pin are the menu of its line.
+#[test]
+fn a_pin_is_taken_out_of_the_definition_in_the_menu_of_its_line() {
+    use crate::test_steps::{choose, row_menu, shown_now};
+    let mut session = Session::new(Project::default(), None);
+    let plugins = Plugins::new(Vec::<String>::new());
+    for (name, args) in [("define_plug", serde_json::json!({ "plug": "-X100", "side": "male" })), ("add_plug_pins", serde_json::json!({ "plug": "-X100", "pins": "A7,B8" }))] {
+        super::super::plugins_ui::run_named(&mut session, &plugins, name, args).unwrap();
+    }
+    session.refresh(&plugins, false);
+    let (ctx, mut st, mut views) = (egui::Context::default(), PlugsUi::default(), PaneViews::default());
+    let mut pane = |ui: &mut egui::Ui| {
+        plugs_pane(&mut session, &plugins, &mut views, &mut st, &[], ui);
+        plugs::definition(&session.prj, "-X100").map(|d| d.pins.keys().cloned().collect::<Vec<String>>()).unwrap_or_default()
+    };
+    // The faces of the plug show the pin too, before the table.
+    let last = (0..3).map(|_| shown_now(&ctx, &mut pane)).last().unwrap().iter().filter(|t| *t == "A7").count() - 1;
+    let remove = tr("Remove the pin from the definition");
+    let menu = row_menu(&ctx, "A7", last, &mut pane);
+    assert!(menu.iter().any(|t| t == remove), "{menu:?}");
+    assert_eq!(choose(&ctx, remove, &mut pane).last(), Some(&vec!["B8".to_string()]));
+}

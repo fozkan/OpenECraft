@@ -56,6 +56,11 @@ pub fn current(ctx: &egui::Context) -> Option<Id> {
     ctx.data(|d| d.get_temp(current_id()))
 }
 
+/// Every node drawn from now on is open, for tests that look at all rows.
+pub fn open_all(ctx: &egui::Context) {
+    ctx.data_mut(|d| d.insert_temp(below_id(), true));
+}
+
 /// A node of a tree: `header` with the id `id_salt` and its `body`, answering the keys of
 /// a tree while it is the current node.
 pub fn node<R>(ui: &mut Ui, header: CollapsingHeader, id_salt: impl std::hash::Hash + std::fmt::Debug, body: impl FnOnce(&mut Ui) -> R) -> CollapsingResponse<R> {

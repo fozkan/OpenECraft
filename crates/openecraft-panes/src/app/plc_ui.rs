@@ -15,6 +15,7 @@ use openecraft_core::plc;
 use openecraft_core::plc_hw::{self, BusKind, BusSystem, Hardware, HardwareExt, PortRef, Scheme, Station, StationKind};
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::row_menu::{self, Offered};
 use egui::{pos2, vec2, Align2, Color32, RichText, Stroke};
 use serde_json::{json, Value};
 use std::sync::Arc;
@@ -297,7 +298,7 @@ fn plc_stations(session: &mut Session, state: &mut PlcUi, sections: &[Arc<ReadOn
         ui.horizontal_wrapped(|ui| {
             ui.label(tr("Station"));
             for n in &names {
-                if ui.selectable_label(*n == state.station, n).clicked() {
+                if ui.selectable_label(*n == state.station, n).opens("plc_station", n, *n == state.station).clicked() {
                     state.station = n.clone();
                     state.rename = n.clone();
                 }
@@ -325,13 +326,14 @@ fn plc_stations(session: &mut Session, state: &mut PlcUi, sections: &[Arc<ReadOn
         let mut st = session.prj.plc.stations[si].clone();
         let old_scheme = st.scheme;
         openecraft_ui::ui_kit::hairline(ui);
+        let menu = row_menu::actions(ui, "plc_station");
         egui::ScrollArea::horizontal().id_salt("plcstation_scroll").auto_shrink([false, true]).show(ui, |ui| {
             egui::Grid::new("plcstation").num_columns(4).spacing([10.0, 4.0]).show(ui, |ui| {
                 ui.label(tr("Name"));
                 ui.horizontal(|ui| {
                     ui.add(openecraft_ui::ui_kit::text_field(ui, &mut state.rename, 120.0));
                     let new = state.rename.trim().to_string();
-                    if ui.add_enabled(!new.is_empty() && new != st.name && !names.contains(&new), egui::Button::new(tr("Rename"))).clicked() {
+                    if ui.add_enabled(!new.is_empty() && new != st.name && !names.contains(&new), egui::Button::new(tr("Rename"))).offered(tr("Rename")).clicked() {
                         actions.push(Action::Rename(st.name.clone(), new));
                     }
                 });
@@ -396,6 +398,7 @@ fn plc_stations(session: &mut Session, state: &mut PlcUi, sections: &[Arc<ReadOn
             }
             ui.end_row();
             for r in &mut st.racks {
+                let menu = row_menu::begin(ui, ("rack", r.id));
                 ui.label(&r.number);
                 ui.add(egui::DragValue::new(&mut r.slots).range(0..=999).clamp_existing_to_range(false)).on_hover_text(tr("Number of slots (0: no limit)"));
                 ui.add(openecraft_ui::ui_kit::text_field(ui, &mut r.part, 160.0));
@@ -404,6 +407,7 @@ fn plc_stations(session: &mut Session, state: &mut PlcUi, sections: &[Arc<ReadOn
                     actions.push(Action::RemoveRack(st.name.clone(), r.number.clone()));
                 }
                 ui.end_row();
+                menu.end(ui);
             }
         });
         if icons::text_button(ui, Icon::Plus, tr("Rack")).clicked() {
@@ -433,6 +437,7 @@ fn plc_stations(session: &mut Session, state: &mut PlcUi, sections: &[Arc<ReadOn
                 }
             }
         });
+        menu.end_actions(ui.ctx());
     });
     let Some(si) = session.prj.plc.stations.iter().position(|s| s.name == state.station) else {
         return;
@@ -459,6 +464,7 @@ fn plc_stations(session: &mut Session, state: &mut PlcUi, sections: &[Arc<ReadOn
                 }
                 ui.end_row();
                 for m in &modules {
+                    let menu = row_menu::begin(ui, ("module", &m.card));
                     let mut data = session.prj.plc_cards.get(&m.card).cloned().unwrap_or_default();
                     let before = data.clone();
                     let current = m.description.as_ref().map(|d| d.title()).unwrap_or_else(|| "–".into());
@@ -518,6 +524,7 @@ fn plc_stations(session: &mut Session, state: &mut PlcUi, sections: &[Arc<ReadOn
                         actions.push(Action::Card(m.card.clone(), Box::new(data)));
                     }
                     ui.end_row();
+                    menu.end(ui);
                 }
             });
         });
@@ -536,7 +543,7 @@ fn plc_rack_table(session: &Session, state: &mut PlcUi, sections: &[Arc<ReadOnly
         ui.horizontal_wrapped(|ui| {
             ui.label(RichText::new(tr("Rack table")).strong());
             for r in &st.racks {
-                if ui.selectable_label(r.number == state.rack, &r.number).clicked() {
+                if ui.selectable_label(r.number == state.rack, &r.number).opens("plc_rack", r.id, r.number == state.rack).clicked() {
                     state.rack = r.number.clone();
                 }
             }
@@ -552,6 +559,7 @@ fn plc_rack_table(session: &Session, state: &mut PlcUi, sections: &[Arc<ReadOnly
                 }
                 ui.end_row();
                 for row in &rows {
+                    let menu = row_menu::begin(ui, ("rack row", &row.card));
                     let mut data = session.prj.plc_cards.get(&row.card).cloned().unwrap_or_default();
                     let mut slot: u32 = row.slot.trim().parse().unwrap_or(0);
                     let why = kept(sections, |l| l.device(&row.card));
@@ -577,20 +585,23 @@ fn plc_rack_table(session: &Session, state: &mut PlcUi, sections: &[Arc<ReadOnly
                         }
                     });
                     ui.end_row();
+                    menu.end(ui);
                 }
             });
         });
         openecraft_ui::ui_kit::hairline(ui);
+        let menu = row_menu::actions(ui, "plc_rack");
         ui.horizontal_wrapped(|ui| {
             ui.label(tr("First slot"));
             ui.add(egui::DragValue::new(&mut state.number_start).range(0..=999).clamp_existing_to_range(false));
             ui.label(tr("Increment"));
             state.number_step = state.number_step.max(1);
             ui.add(egui::DragValue::new(&mut state.number_step).range(1..=99).clamp_existing_to_range(true));
-            if ui.button(tr("Number the slots")).on_hover_text(tr("Numbers the slots of the cards of a rack in the order of its table")).clicked() {
+            if ui.button(tr("Number the slots")).on_hover_text(tr("Numbers the slots of the cards of a rack in the order of its table")).offered(tr("Number the slots")).clicked() {
                 actions.push(Action::NumberRack(st.name.clone(), rack.number.clone(), state.number_start, state.number_step));
             }
         });
+        menu.end_actions(ui.ctx());
     });
 }
 
@@ -609,6 +620,7 @@ fn plc_bus(session: &mut Session, state: &mut PlcUi, ui: &mut egui::Ui, actions:
                 }
                 ui.end_row();
                 for (i, n) in nets.iter_mut().enumerate() {
+                    let menu = row_menu::begin(ui, ("bus", row_menu::content(n)));
                     ui.label(&n.name);
                     egui::ComboBox::from_id_salt(("plcnetkind", i)).selected_text(n.kind.title()).show_ui(ui, |ui| {
                         for k in BusKind::ALL {
@@ -620,6 +632,7 @@ fn plc_bus(session: &mut Session, state: &mut PlcUi, ui: &mut egui::Ui, actions:
                         actions.push(Action::RemoveNetwork(n.name.clone()));
                     }
                     ui.end_row();
+                    menu.end(ui);
                 }
             });
         });
@@ -658,6 +671,7 @@ fn plc_bus(session: &mut Session, state: &mut PlcUi, ui: &mut egui::Ui, actions:
                 }
                 ui.end_row();
                 for (i, c) in session.prj.plc.connections.iter().enumerate() {
+                    let menu = row_menu::begin(ui, ("bus connection", row_menu::content(c)));
                     ui.label(session.prj.plc.bus_name(c.bus));
                     ui.label(session.prj.plc.port_text(&c.a));
                     ui.label(session.prj.plc.port_text(&c.b));
@@ -671,6 +685,7 @@ fn plc_bus(session: &mut Session, state: &mut PlcUi, ui: &mut egui::Ui, actions:
                         actions.push(Action::Disconnect(i));
                     }
                     ui.end_row();
+                    menu.end(ui);
                 }
                 ui.label("");
                 // The new ports name their stations until they are connected.
@@ -763,6 +778,7 @@ fn plc_device_ports(session: &mut Session, state: &mut PlcUi, ui: &mut egui::Ui,
                 }
                 ui.end_row();
                 for p in &mut hw.ports {
+                    let menu = row_menu::begin(ui, ("port", p.id));
                     ui.label(p.device.as_str());
                     ui.label(&p.name);
                     egui::ComboBox::from_id_salt(("plcportkind", p.id)).selected_text(p.kind.title()).show_ui(ui, |ui| {
@@ -787,6 +803,7 @@ fn plc_device_ports(session: &mut Session, state: &mut PlcUi, ui: &mut egui::Ui,
                         actions.push(Action::RemovePort(p.id));
                     }
                     ui.end_row();
+                    menu.end(ui);
                 }
                 ui.add(openecraft_ui::ui_kit::text_field(ui, &mut state.port_device, 90.0).hint_text("-T1"));
                 ui.add(openecraft_ui::ui_kit::text_field(ui, &mut state.port_name, 70.0).hint_text("X1 P1"));

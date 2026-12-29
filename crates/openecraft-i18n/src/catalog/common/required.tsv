@@ -658,6 +658,7 @@ On	Ein	Activé	Activado
 On the head station	Auf der Kopfstation	Sur la station de tête	En la estación de cabecera
 Only rows containing this text	Nur Zeilen mit diesem Text	Seulement les lignes contenant ce texte	Solo filas que contienen este texto
 Only web and e-mail addresses (http, https, mailto) are links	Nur Web- und E-Mail-Adressen (http, https, mailto) sind Links	Seules les adresses web et e-mail (http, https, mailto) sont des liens	Solo las direcciones web y de correo (http, https, mailto) son enlaces
+Open	Offen	Ouvert	Pendiente
 Open link	Link öffnen	Ouvrir le lien	Abrir enlace
 Open the dialogs again that were open at exit in the reopened project	Im wieder geöffneten Projekt die beim Beenden offenen Dialoge wieder öffnen	Rouvrir dans le projet rouvert les boîtes de dialogue ouvertes à la fermeture	Volver a abrir en el proyecto reabierto los diálogos abiertos al salir
 OpenECraft	OpenECraft	OpenECraft	OpenECraft
@@ -1028,6 +1029,7 @@ The first {} of {} rows	Die ersten {} von {} Zeilen	Les {} premières lignes sur
 The freestanding PV array {} stands outside the plot boundary	Die Freiflächenanlage {} steht außerhalb der Grundstücksgrenze	Le champ au sol {} se trouve hors de la limite du terrain	El campo sobre suelo {} está fuera del límite de la parcela
 The glare is rated at assumed seats: on a grid, seated, looking along both axes of the room	Die Blendung wird an angenommenen Sitzplätzen bewertet: in einem Raster, sitzend, mit Blick entlang beider Achsen des Raums	L'éblouissement est évalué à des places supposées : sur une grille, assis, regardant le long des deux axes de la salle	El deslumbramiento se evalúa en asientos supuestos: sobre una retícula, sentado, mirando a lo largo de ambos ejes de la sala
 The glare rating UGR {} is above its limit of {}	Die Blendungsbewertung UGR {} liegt über ihrem Grenzwert von {}	L'indice d'éblouissement UGR {} dépasse sa limite de {}	El índice de deslumbramiento UGR {} supera su límite de {}
+The history of the project folder cannot be written: {}	Der Verlauf des Projektordners kann nicht geschrieben werden: {}	L'historique du dossier de projet ne peut pas être écrit : {}	No se puede escribir el historial de la carpeta del proyecto: {}
 The history segment {} fails its hash chain or cannot be read; project_history lists the details	Das Verlaufssegment {} verletzt seine Hash-Kette oder kann nicht gelesen werden; project_history listet die Einzelheiten	Le segment d'historique {} rompt sa chaîne de hachage ou ne peut pas être lu ; project_history en donne le détail	El segmento del historial {} rompe su cadena de hash o no se puede leer; project_history muestra los detalles
 The identifier must not be empty	Das Kennzeichen darf nicht leer sein	L'identificateur ne doit pas être vide	El identificador no debe estar vacío
 The import {} takes no import scheme	Der Import {} verwendet kein Importschema	L'import {} n'utilise pas de schéma d'importation	La importación {} no usa ningún esquema de importación

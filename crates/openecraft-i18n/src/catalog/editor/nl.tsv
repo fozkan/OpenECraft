@@ -864,7 +864,6 @@ Digits	Cijfers
 Dimension	Maatvoering
 Directed T-junction: where three wires meet, names the device the two wires of the connection start from and the order of their targets	Gericht T-stuk: waar drie draden samenkomen, benoemt het het apparaat waar de twee draden van de verbinding beginnen en de volgorde van hun doelen
 Directed crossing: connects the two wires crossing there; each end of its line is wired straight on first and across second	Gerichte kruising: verbindt de twee draden die er kruisen; elk uiteinde van zijn lijn wordt eerst rechtdoor en dan dwars bedraad
-Direction in a chain	Richting in de keten
 Direction of grid north, counter-clockwise seen from above from the rear of the plant (-z)	Richting van het roosternoorden, van boven gezien tegen de klok in vanaf de achterkant van de installatie (-z)
 Direction of view	Kijkrichting
 Direction the modules face, counter-clockwise seen from above (0: towards the front)	Richting waarin de modules wijzen, tegen de klok in van boven gezien (0: naar voren)
@@ -1406,7 +1405,6 @@ In the middle of the front or right slope, on a flat roof tilted towards the fro
 In the project	In het project
 In the structure of the current page	In de structuur van de huidige pagina
 Include manually set numbers	Handmatig ingestelde nummers meenemen
-Incoming point	Inkomend punt
 Increment	Stapgrootte
 Index	Index
 Indices	Indices
@@ -2090,7 +2088,6 @@ Otherwise from the plant layout, or next to the other line-ups	Anders uit de ins
 Out since {} (pages locked)	Afgesplitst sinds {} (pagina's vergrendeld)
 Outer diameter (e.g. 8 mm) or DN	Buitendiameter (bijv. 8 mm) of DN
 Outer walls	Buitenwanden
-Outgoing point	Uitgaand punt
 Outlets	Contactdozen
 Outlets, switches, heating	Dozen, schakelaars, verwarming
 Outlines	Contouren

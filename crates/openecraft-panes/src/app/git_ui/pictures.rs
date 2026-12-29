@@ -15,6 +15,7 @@ use openecraft_git::status::{at_revision, Status};
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_jobs::{Ctx, Handle, Outcome, Runner};
 use openecraft_ui::pictures::{decode, max_side};
+use openecraft_ui::row_menu::{self, Offered};
 use std::path::Path;
 use std::sync::Arc;
 
@@ -265,13 +266,15 @@ impl Pictures {
         let height = ui.spacing().interact_size.y;
         egui::ScrollArea::both().id_salt("git_pages").max_height(160.0).auto_shrink([false, true]).show_rows(ui, height, compared.rows.len(), |ui, rows| {
             for row in rows {
-                let Row { kind, name, .. } = &compared.rows[row];
+                let Row { kind, name, pair } = &compared.rows[row];
+                let menu = row_menu::begin(ui, ("page", name, pair.before, pair.after));
                 ui.horizontal(|ui| {
                     ui.label(RichText::new(record_title(*kind)).color(kind_color(record_kind(*kind))));
-                    if ui.selectable_label(self.shown == Some(row), name).clicked() {
+                    if ui.selectable_label(self.shown == Some(row), name).offered(tr("Show")).clicked() {
                         chosen = Some(row);
                     }
                 });
+                menu.end(ui);
             }
         });
         if let Some(row) = chosen {

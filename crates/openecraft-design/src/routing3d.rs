@@ -109,6 +109,18 @@ pub struct Obstacle {
     pub item: Option<(String, u64)>,
     /// The enclosure and the narrowest place in it (from its corner), mm.
     pub at: Option<(String, V3)>,
+    /// The route laid before that is in the way at `at` (its label).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub route: Option<String>,
+    /// The end of the route (its tag) it is in the way at.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub end: Option<String>,
+    /// There is a way without that route alone; else it is the first of several in the way.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub alone: bool,
+    /// Stripping the sheath of the cable at that end may make room.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub strip: bool,
 }
 
 impl Obstacle {
@@ -118,7 +130,7 @@ impl Obstacle {
             Some((if it.tag.is_empty() { it.part.clone() } else { it.tag.clone() }, id))
         };
         let name = prj.layout.enclosures.get(enclosure).map(|e| e.name.clone()).unwrap_or_default();
-        Obstacle { radius: found.radius, item: found.item.and_then(named), at: found.at.map(|q| (name, sub(q, origin))) }
+        Obstacle { radius: found.radius, item: found.item.and_then(named), at: found.at.map(|q| (name, sub(q, origin))), ..Default::default() }
     }
 
     /// What it says to the user, a sentence of its own.
@@ -128,6 +140,14 @@ impl Obstacle {
         }
         let (enclosure, q) = self.at.as_ref()?;
         let at = format!("{:.0} / {:.0} / {:.0}", q[0], q[1], q[2]);
+        if let Some(route) = &self.route {
+            return Some(match (&self.end, self.alone) {
+                (Some(end), true) if self.strip => tr_fmt!("{} is in its way at its end {}, at {} mm in {}: strip the sheath of the cable before this end (strip_cable with a point) or lay {} another way.", route, end, at, enclosure, route),
+                (Some(end), true) => tr_fmt!("{} is in its way at its end {}, at {} mm in {}.", route, end, at, enclosure),
+                (None, true) => tr_fmt!("{} is in its way at {} mm in {}.", route, at, enclosure),
+                (_, false) => tr_fmt!("Several routes laid before it are in its way, the first is {} at {} mm in {}.", route, at, enclosure),
+            });
+        }
         Some(match &self.item {
             Some((item, _)) => tr_fmt!("{} leaves too little room at {} mm in {}.", item, at, enclosure),
             None => tr_fmt!("The way is narrowest at {} mm in {}.", at, enclosure),
@@ -1591,10 +1611,7 @@ fn keep_around(space: &mut grid::Space, prj: &Project, wiring: &[RoutedWire], ei
         space.occupy(&cells, it.class, area);
         let zone = (3.0 * space.cell).max(2.0 * it.bend_radius + space.cell) + it.diameter / 2.0;
         let ends = [(points[0], zone), (points[points.len() - 1], zone)];
-        space.take(points, it.diameter / 2.0, reach, &ends, &items);
-        if it.kind != RouteKind::Tube {
-            space.lay_strand(points, it.diameter);
-        }
+        space.lay(grid::Laid { label: it.label.clone(), points: points.to_vec(), diameter: it.diameter, reach, ends, items: items.clone(), tied: it.kind != RouteKind::Tube });
     }
 }
 
@@ -2229,7 +2246,25 @@ fn route_reaching(prj: &Project, wiring: &mut [RoutedWire], mut jobs: Vec<Job>, 
             };
             let Some((points, cells, free)) = way else {
                 let first = lineups[leg.lineup][0];
-                item.obstacle = Some(Obstacle::of(prj, space.why_none(leg.a, leg.b, &req, rules), first, pos[first]));
+                let why = space.why_none(leg.a, leg.b, &req, rules);
+                let in_way = if why.radius.is_none() && why.item.is_none() { space.route_in_way(leg.a, leg.b, &req, rules) } else { None };
+                let why = in_way.as_ref().map_or(why, |r| grid::NoWay { at: Some(r.at), ..Default::default() });
+                let mut obstacle = Obstacle::of(prj, why, first, pos[first]);
+                if let Some(r) = in_way {
+                    let zone = space.end_zone(&req);
+                    let end = if i == 0 && dist(leg.a, r.at) <= zone {
+                        Some(0)
+                    } else if i + 1 == legs.len() && dist(leg.b, r.at) <= zone {
+                        Some(1)
+                    } else {
+                        None
+                    };
+                    obstacle.end = end.map(|k| item.ends[k].tag.clone()).filter(|t| !t.is_empty());
+                    obstacle.strip = job.kind == RouteKind::Cable && job.core.is_none();
+                    obstacle.alone = r.alone;
+                    obstacle.route = Some(r.label);
+                }
+                item.obstacle = Some(obstacle);
                 ways.clear();
                 break;
             };
@@ -2246,10 +2281,15 @@ fn route_reaching(prj: &Project, wiring: &mut [RoutedWire], mut jobs: Vec<Job>, 
             // where there is no cable duct, wires and cables are tied to it.
             if job.fixed.is_none() {
                 let zone = space.end_zone(&req);
-                space.take(&points, job.diameter / 2.0, reach, &[(leg.a, zone), (leg.b, zone)], req.ignore);
-                if job.kind != RouteKind::Tube {
-                    space.lay_strand(&points, job.diameter);
-                }
+                space.lay(grid::Laid {
+                    label: job.label.clone(),
+                    points: points.clone(),
+                    diameter: job.diameter,
+                    reach,
+                    ends: [(leg.a, zone), (leg.b, zone)],
+                    items: req.ignore.to_vec(),
+                    tied: job.kind != RouteKind::Tube,
+                });
             }
             if hand.is_some() {
                 laid.entry(leg.lineup).or_default().push(manual::Laid { points: points.clone(), half: job.diameter / 2.0 });

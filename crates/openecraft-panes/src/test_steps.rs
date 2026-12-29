@@ -122,3 +122,73 @@ pub fn texts_seen(ctx: &egui::Context, mut f: impl FnMut(&mut egui::Ui)) -> Vec<
     }
     seen
 }
+
+/// Where a text is clicked: its first line. A text that goes on in the next line of `ui.horizontal_wrapped` begins at the
+/// right and ends at the left: the middle of the rectangle around it is beside both.
+fn click_area(t: &egui::epaint::TextShape) -> egui::Rect {
+    let mut lines = t.galley.rows.iter().map(|row| row.rect_without_leading_space().translate(t.pos.to_vec2()));
+    let first = lines.find(|line| line.width() > 0.0);
+    first.filter(|_| t.galley.rows.len() > 1).unwrap_or_else(|| t.visual_bounding_rect())
+}
+
+/// One frame of `pane`, 0.4 s after the last, so that two clicks are no double click: its answer and the texts drawn.
+fn menu_frame<T>(ctx: &egui::Context, events: Vec<egui::Event>, pane: &mut impl FnMut(&mut egui::Ui) -> T) -> (T, Vec<(String, egui::Rect)>) {
+    fn walk(shape: &egui::Shape, texts: &mut Vec<(String, egui::Rect)>) {
+        match shape {
+            egui::Shape::Vec(shapes) => shapes.iter().for_each(|s| walk(s, texts)),
+            egui::Shape::Text(t) => texts.push((t.galley.text().to_string(), click_area(t))),
+            _ => {}
+        }
+    }
+    let time = Some(ctx.input(|i| i.time) + 0.4);
+    let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1600., 3000.))), events, time, ..Default::default() };
+    let mut out = None;
+    let egui::FullOutput { shapes, mut textures_delta, .. } = ctx.run_ui(input, |ui| out = Some(pane(ui)));
+    textures_delta.clear();
+    let mut texts = Vec::new();
+    shapes.iter().for_each(|c| walk(&c.shape, &mut texts));
+    (out.expect("drawn"), texts)
+}
+
+fn button_at(pos: egui::Pos2, button: egui::PointerButton, pressed: bool) -> egui::Event {
+    egui::Event::PointerButton { pos, button, pressed, modifiers: Default::default() }
+}
+
+/// Clicks the text `n` (from 0) of those that are `text` with the right button: the entries of the menu that opens.
+pub fn row_menu<T>(ctx: &egui::Context, text: &str, n: usize, pane: &mut impl FnMut(&mut egui::Ui) -> T) -> Vec<String> {
+    // The first frames give the grids and the scroll areas their size.
+    for _ in 0..2 {
+        menu_frame(ctx, Vec::new(), pane);
+    }
+    let before = menu_frame(ctx, Vec::new(), pane).1;
+    let pos = before.iter().filter(|(t, _)| t == text).nth(n).unwrap_or_else(|| panic!("{text} is not among {:?}", before.iter().map(|(t, _)| t).collect::<Vec<_>>())).1.center();
+    menu_frame(ctx, vec![egui::Event::PointerMoved(pos)], pane);
+    menu_frame(ctx, vec![button_at(pos, egui::PointerButton::Secondary, true)], pane);
+    menu_frame(ctx, vec![button_at(pos, egui::PointerButton::Secondary, false)], pane);
+    menu_frame(ctx, Vec::new(), pane);
+    let mut shown: Vec<String> = menu_frame(ctx, Vec::new(), pane).1.into_iter().map(|(t, _)| t).collect();
+    for (t, _) in &before {
+        if let Some(i) = shown.iter().position(|s| s == t) {
+            shown.remove(i);
+        }
+    }
+    shown
+}
+
+/// Chooses `entry` in the menu open: what the pane answers to the click and in the frames after, in which the entry
+/// presses its button.
+pub fn choose<T>(ctx: &egui::Context, entry: &str, pane: &mut impl FnMut(&mut egui::Ui) -> T) -> Vec<T> {
+    // The menu is drawn above the pane, after it.
+    let texts = menu_frame(ctx, Vec::new(), pane).1;
+    let pos = texts.iter().rfind(|(t, _)| t == entry).unwrap_or_else(|| panic!("{entry} is in the menu")).1.center();
+    menu_frame(ctx, vec![egui::Event::PointerMoved(pos)], pane);
+    menu_frame(ctx, vec![button_at(pos, egui::PointerButton::Primary, true)], pane);
+    let mut answers = vec![menu_frame(ctx, vec![button_at(pos, egui::PointerButton::Primary, false)], pane).0];
+    answers.extend((0..4).map(|_| menu_frame(ctx, Vec::new(), pane).0));
+    answers
+}
+
+/// The texts `pane` draws in one more frame, those of an open menu too.
+pub fn shown_now<T>(ctx: &egui::Context, pane: &mut impl FnMut(&mut egui::Ui) -> T) -> Vec<String> {
+    menu_frame(ctx, Vec::new(), pane).1.into_iter().map(|(t, _)| t).collect()
+}

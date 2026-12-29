@@ -251,3 +251,18 @@ fn painted_builder_keeps_colors_aligned_after_degenerate_and_unpainted_triangles
     assert_eq!(mesh.triangles.len(), 4);
     assert_eq!(mesh.colors, [UNPAINTED, [255, 0, 0], UNPAINTED, [0, 0, 255]]);
 }
+
+#[test]
+fn svg_comments_selectors_and_measures_of_other_programs_do_not_break_the_reading() {
+    // An apostrophe in a comment opens no attribute, in a hidden group, a copied one and before an original.
+    let svg = read_svg(
+        r##"<svg viewBox="0 0 9 9"><style>ä.a, * { stroke: red }</style><!-- don't -->
+        <g display="none"><!-- don't </g> --><line x2="1"/></g>
+        <defs><g id="g"><!-- it's --><line x2="2"/></g></defs>
+        <use href="#g"/><line x2="3"/><line x2="1e300"/><circle r="inf"/></svg>"##,
+    )
+    .unwrap();
+    let ends: Vec<_> = svg.elements.iter().map(|e| e.shape.clone()).collect();
+    assert_eq!(ends, [2.0, 3.0].map(|x| SvgShape::Prim(Prim2d::Line { a: [0.0, 0.0], b: [x, 0.0] })));
+    assert_eq!(svg.elements[0].stroke.as_deref(), Some("red"));
+}

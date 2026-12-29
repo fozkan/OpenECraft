@@ -1,6 +1,7 @@
 //! Project-wide find and replace window (Edit › Find, Ctrl+F).
 
 use openecraft_i18n::{tr, tr_fmt};
+use openecraft_ui::row_menu::{self, Offered};
 use crate::session::Session;
 use super::edit_copy;
 use crate::dock::{LeftTab, Pane, ToolPane};
@@ -148,17 +149,18 @@ pub fn find_pane(session: &mut Session, st: &mut FindUi, ui: &mut egui::Ui) -> F
                     ui.end_row();
                 }
                 for h in &st.hits {
+                    let menu = row_menu::begin(ui, (h.page, h.item, &h.text));
                     ui.weak(kind_title(h.kind));
                     let page = h.page.map(|p| openecraft_core::structure::page_full_name(&session.prj.pages[p])).unwrap_or_default();
                     ui.label(RichText::new(page).monospace());
                     match (h.page, pane_of(h.kind)) {
                         (Some(p), _) => {
-                            if ui.link(&h.text).clicked() {
+                            if ui.link(&h.text).offered(tr("Show")).clicked() {
                                 jump = Some((p, h.item));
                             }
                         }
                         (None, Some(pane)) => {
-                            if ui.link(&h.text).on_hover_text(tr("Not on a page: shows it in its pane")).clicked() {
+                            if ui.link(&h.text).on_hover_text(tr("Not on a page: shows it in its pane")).offered(tr("Show")).clicked() {
                                 show = Some(pane);
                             }
                         }
@@ -167,6 +169,7 @@ pub fn find_pane(session: &mut Session, st: &mut FindUi, ui: &mut egui::Ui) -> F
                         }
                     }
                     ui.end_row();
+                    menu.end(ui);
                 }
             });
         });

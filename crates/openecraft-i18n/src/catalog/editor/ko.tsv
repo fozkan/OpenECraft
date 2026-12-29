@@ -838,7 +838,6 @@ Digits	자릿수
 Dimension	치수
 Directed T-junction: where three wires meet, names the device the two wires of the connection start from and the order of their targets	방향 T분기점: 세 연결선이 만나는 지점에서 연결의 두 전선이 출발하는 장치와 대상의 순서를 지정합니다
 Directed crossing: connects the two wires crossing there; each end of its line is wired straight on first and across second	방향 교차: 그곳에서 교차하는 두 연결선을 연결합니다. 선의 각 끝은 먼저 직진으로, 다음에 가로로 배선됩니다
-Direction in a chain	체인에서의 방향
 Direction of grid north, counter-clockwise seen from above from the rear of the plant (-z)	도북의 방향. 위에서 볼 때 설비 뒤쪽(-z)에서 반시계 방향
 Direction of view	시선 방향
 Direction the modules face, counter-clockwise seen from above (0: towards the front)	모듈이 향하는 방향, 위에서 보아 반시계 방향 (0: 앞쪽)
@@ -1368,7 +1367,6 @@ In the middle of the front or right slope, on a flat roof tilted towards the fro
 In the project	프로젝트 내
 In the structure of the current page	현재 페이지의 구조로
 Include manually set numbers	수동으로 설정한 번호 포함
-Incoming point	들어오는 점
 Increment	증분
 Index	인덱스
 Indices	인덱스
@@ -2026,7 +2024,6 @@ Otherwise from the plant layout, or next to the other line-ups	그렇지 않으�
 Out since {} (pages locked)	{}부터 반출됨(페이지 잠김)
 Outer diameter (e.g. 8 mm) or DN	외경(예: 8 mm) 또는 DN
 Outer walls	외벽
-Outgoing point	나가는 점
 Outlets	콘센트
 Outlets, switches, heating	콘센트, 스위치, 난방
 Outlines	외곽선

@@ -230,6 +230,7 @@ pub fn interruption_text_bounds(prj: &Project, idx: &Index, page_i: usize, def: 
     if def.func != Func::Interruption {
         return Vec::new();
     }
+    let def = crate::interruption::drawn_def(prj, def, s);
     let (label, xref) = interruption_places(def, s);
     let mut v = Vec::new();
     if !s.label.is_empty() {

@@ -3,6 +3,7 @@
 //! keyboard shortcuts.
 
 use super::*;
+use openecraft_ui::row_menu::{self, Offered};
 use super::report_page_ui::ReportAction;
 use openecraft_core::parts::PartsDb;
 use crate::parts_ui::{PartsAction, PartsUi};
@@ -877,13 +878,17 @@ pub fn reports_pane(session: &mut Session, plugins: &openecraft_api::Plugins, fi
             let reports = report_list(session, filter);
             egui::ScrollArea::vertical().id_salt("report_list").auto_shrink([false, false]).show(ui, |ui| {
                 for (k, title) in &reports {
-                    ui.selectable_value(shown, *k, title);
+                    let here = *shown == *k;
+                    if ui.selectable_label(here, title).opens("report", k, here).clicked() {
+                        *shown = *k;
+                    }
                 }
             });
         });
     });
     egui::CentralPanel::default().frame(egui::Frame::NONE.inner_margin(egui::Margin { left: 6, ..Default::default() })).show(ui, |ui| {
         let kind = *shown;
+        let menu = row_menu::actions(ui, "report");
         openecraft_ui::ui_kit::toolbar(ui, |ui| {
             ui.horizontal_wrapped(|ui| {
                 openecraft_ui::ui_kit::card_header(ui, &report_title(session, plugins, kind));
@@ -909,6 +914,7 @@ pub fn reports_pane(session: &mut Session, plugins: &openecraft_api::Plugins, fi
                 }
             });
         });
+        menu.end_actions(ui.ctx());
         let Some(table) = session.report(kind) else {
             if session.report_pending(kind) {
                 ui.spinner();
@@ -931,6 +937,7 @@ pub fn reports_pane(session: &mut Session, plugins: &openecraft_api::Plugins, fi
                     // `integration::bom` leaves out the rows without a part: count the lines it keeps.
                     let mut line = 0;
                     for (row, target) in table.rows.iter().zip(&table.targets) {
+                        let menu = row_menu::begin(ui, (target, row));
                         let index = (is_bom && row.len() > 7 && !row[3].is_empty()).then(|| {
                             line += 1;
                             line - 1
@@ -943,7 +950,7 @@ pub fn reports_pane(session: &mut Session, plugins: &openecraft_api::Plugins, fi
                                     out.probe_row = index;
                                 }
                             } else if i == 0 && target.is_some() {
-                                if ui.link(cell).clicked() {
+                                if ui.link(cell).offered(tr("Show")).clicked() {
                                     out.jump = *target;
                                 }
                             } else {
@@ -951,6 +958,7 @@ pub fn reports_pane(session: &mut Session, plugins: &openecraft_api::Plugins, fi
                             }
                         }
                         ui.end_row();
+                        menu.end(ui);
                     }
                 });
                 if table.rows.is_empty() {

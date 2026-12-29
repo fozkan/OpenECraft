@@ -1376,7 +1376,6 @@ Only revisions that are not released can be submitted	릴리스되지 않은 개
 Only symbols of the symbol library can be scaled	기호 라이브러리의 기호만 배율을 바꿀 수 있습니다
 Only {}	{}만
 Only {} of {} items were sent: {} cannot be written ({})	{1}개 항목 중 {0}개만 전송되었습니다: {2}을(를) 쓸 수 없음 ({3})
-Open	미완료
 Open area	개방 영역
 Open connection point {} ({})	열린 연결 지점 {}({})
 OpenDocument file	OpenDocument 파일
@@ -1971,6 +1970,7 @@ Signal name	신호 이름
 Signed by	서명자
 Signed on	서명일
 Silencer	소음기
+Simulation {}, step {}: stopped within {}, the circuit and the program of the PLC have too much to compute; the steps after it are not played	시뮬레이션 {}, 단계 {}: {} 중에 중단되었습니다. 회로와 PLC 프로그램이 계산할 것이 너무 많습니다. 이후 단계는 실행되지 않습니다
 Simulation {}, step {}: the current of {} is {} A, expected less than {} A	시뮬레이션 {}, 단계 {}: {}의 전류가 {} A입니다(예상: {} A 미만)
 Simulation {}, step {}: the current of {} is {} A, expected more than {} A	시뮬레이션 {}, 단계 {}: {}의 전류가 {} A입니다(예상: {} A 초과)
 Simulation {}, step {}: the power of {} is {} W, expected less than {} W	시뮬레이션 {}, 단계 {}: {}의 전력이 {} W입니다(예상: {} W 미만)
@@ -1981,6 +1981,7 @@ Simulation {}, step {}: {} cannot be operated by hand	시뮬레이션 {}, 단계
 Simulation {}, step {}: {} does not turn forward	시뮬레이션 {}, 단계 {}: {}이(가) 정회전하지 않습니다
 Simulation {}, step {}: {} does not turn in reverse	시뮬레이션 {}, 단계 {}: {}이(가) 역회전하지 않습니다
 Simulation {}, step {}: {} does not work, expected to work	시뮬레이션 {}, 단계 {}: {}이(가) 동작하지 않습니다(예상: 동작)
+Simulation {}, step {}: {} goes beyond the {} s a scenario may take; the steps from here on are not played	시뮬레이션 {}, 단계 {}: {}은(는) 시나리오에 허용된 {} s를 넘습니다. 여기부터의 단계는 실행되지 않습니다
 Simulation {}, step {}: {} is not a device of the circuit	시뮬레이션 {}, 단계 {}: {}은(는) 회로의 장치가 아닙니다
 Simulation {}, step {}: {} is off, expected on	시뮬레이션 {}, 단계 {}: {}이(가) 꺼져 있습니다(예상: 켜짐)
 Simulation {}, step {}: {} is on, expected off	시뮬레이션 {}, 단계 {}: {}이(가) 켜져 있습니다(예상: 꺼짐)
@@ -2253,6 +2254,7 @@ The middle of the item would not be on its support	항목의 중심이 지지물
 The middle of the task area has to lie in the floor plan of {}	작업 영역의 중심은 {}의 평면도 안에 있어야 합니다
 The missing history of {} library items was added to the master library	라이브러리 항목 {}개의 누락된 기록이 마스터 라이브러리에 추가되었습니다
 The next free id is already in use	다음 사용 가능한 ID가 이미 사용 중입니다
+The number of the simulation step is too large: {}	시뮬레이션 단계의 숫자가 너무 큽니다: {}
 The numbering scheme chosen for the revision index is in no standard of the project any more and does not apply: choose another one, or restore its file	개정 인덱스에 선택한 번호 매기기 구성표가 더 이상 프로젝트의 어느 표준에도 없어 적용되지 않습니다. 다른 것을 선택하거나 파일을 복원하십시오
 The numbering scheme of the kind {} comes from standard {}, further down the list than {}	종류 {}의 번호 체계는 표준 {}에서 왔으며, 목록에서 {}보다 아래에 있습니다
 The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	종류 {}의 번호 체계는 표준 {}에서 왔습니다. 프로젝트 자체의 것을 변경하려면 표준에서 제거하거나 표준을 목록에서 제외하십시오
@@ -2312,6 +2314,7 @@ The room of the line-up with its pumps: pump motors fed through cable glands in 
 The scale must be greater than 0	축척은 0보다 커야 합니다
 The scheme needs a name	스키마에는 이름이 필요합니다
 The separator of join stays its first argument	join의 구분 기호는 첫 번째 인수로 유지됩니다
+The simulation stopped at {} s in the step {}: the circuit and the program of the PLC have too much to compute. Wait for a shorter time or give the PLC a longer cycle	시뮬레이션이 {} s에서 단계 {} 중에 중단되었습니다: 회로와 PLC 프로그램이 계산할 것이 너무 많습니다. 더 짧게 기다리거나 PLC 사이클을 늘리세요
 The slanted walls of {} rooms: they got corners at right angles	방 {}개의 경사진 벽: 직각 모서리가 되었습니다
 The subproject needs a name	하위 프로젝트에는 이름이 필요합니다
 The symbol has no connection points.	심볼에 연결 지점이 없습니다.
@@ -2553,6 +2556,7 @@ Wiring machine job list (CSV)	전선 가공기 작업 목록(CSV)
 Wiring marks	배선 표시
 Wiring problem {} – {}: {}	배선 작업 문제 {} – {}: {}
 With the reference drawings themselves (with reference)	참조 도면 자체를 포함(참조 포함)
+With the step {} the simulated time is longer than the {} s one call or scenario may take	단계 {}까지 더하면 시뮬레이션 시간이 한 번의 호출 또는 한 시나리오에 허용된 {} s를 넘습니다
 Within a suite, free-standing	열 중간, 독립형
 Within a suite, wall mounted	열 중간, 벽면 장착
 Within a suite, wall mounted, roof covered	열 중간, 벽면 장착, 지붕 덮음

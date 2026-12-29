@@ -380,13 +380,21 @@ jobs:
       - uses: taiki-e/install-action@v2
         with:
           tool: trunk@0.22.1,cargo-about@0.9.3
+      # The last step of the web editor (fat LTO) needs close to 16 GB, all the runner has.
+      - name: Swap space
+        run: |
+          sudo fallocate -l 10G /swapfile-build
+          sudo chmod 600 /swapfile-build
+          sudo mkswap /swapfile-build
+          sudo swapon /swapfile-build
+          free -g; df -h /
       - run: cargo clippy -p openecraft -p openecraft-parts-manager -p openecraft-website --target wasm32-unknown-unknown --locked -- -D warnings
       # The worker of the private file system (openecraft/opfs.js, plan 3.30) on one in
       # memory, with the Node.js of the runner image.
       - run: node openecraft/opfs-test.js
       - run: trunk build --release
         working-directory: openecraft
-      # The check job of the built editor in the runner's headless Chrome (roadmap 1.6):
+      # The built editor starts in the runner's headless Chrome, and its check job (roadmap 1.6):
       # the page draws its frames while the worker checks, and Cancel stops the job in
       # less than 100 ms.
       - run: node openecraft/jobs-test.js

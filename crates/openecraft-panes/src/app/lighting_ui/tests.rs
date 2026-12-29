@@ -804,3 +804,14 @@ fn the_panes_show_the_daylight_of_the_rooms_over_a_year_of_weather() {
     assert_eq!(frame(&ctx, vec![], |ui| lighting_year_pane(&mut s, &plugins, &mut st, ui)), YearAsk::Nothing);
     assert!(st.years.get(id).is_none() && st.years.running() == 0);
 }
+
+#[test]
+fn of_two_things_with_the_same_name_the_menu_selects_the_one_clicked() {
+    use crate::test_steps::{choose, row_menu};
+    let things = [(Picked::Room(1), "Furniture".to_string()), (Picked::Room(2), "Furniture".to_string())];
+    let ctx = egui::Context::default();
+    let mut pane = |ui: &mut egui::Ui| contents(ui, &things);
+    assert_eq!(row_menu(&ctx, "Furniture", 1, &mut pane), [tr("Select")]);
+    let asked: Vec<Ask> = choose(&ctx, tr("Select"), &mut pane).into_iter().flatten().collect();
+    assert!(matches!(asked[..], [Ask::Pick(Picked::Room(2))]));
+}

@@ -4,6 +4,7 @@
 //! repository the lines are listed without commits.
 
 use super::super::library_items_ui::time_text;
+use openecraft_ui::row_menu::{self, Offered};
 use super::{kind_color, place, record_kind, record_title};
 use egui::RichText;
 use openecraft_core::compare::page_name;
@@ -52,7 +53,7 @@ pub(super) struct HistoryUi {
 }
 
 /// A row of the list.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, Hash)]
 pub(super) enum Row {
     /// The origin of the lines below it: that of this line.
     Origin(usize),
@@ -211,10 +212,16 @@ impl HistoryUi {
         let height = ui.spacing().interact_size.y;
         egui::ScrollArea::both().id_salt("git_history").auto_shrink([false, false]).show_rows(ui, height, self.rows.len(), |ui, rows| {
             for row in &self.rows[rows] {
+                let (heads, at) = match *row {
+                    Row::Origin(at) => (true, at),
+                    Row::Line(at) => (false, at),
+                };
+                let menu = row_menu::begin(ui, (heads, &about.entries[at].segment, about.entries[at].key));
                 ui.horizontal(|ui| match *row {
                     Row::Origin(at) => clicked = origin(self.origins[at].as_ref(), self.job.is_some(), ui).or(clicked.take()),
                     Row::Line(at) => line(&about.entries[at], ui),
                 });
+                menu.end(ui);
             }
         });
         clicked
@@ -306,7 +313,7 @@ fn origin(origin: Option<&Origin>, running: bool, ui: &mut egui::Ui) -> Option<[
             let text = RichText::new(named(commit)).strong();
             if commit.cut {
                 ui.label(text).on_hover_text(tr("The commit before it is not on this computer, so there is nothing to compare it with"));
-            } else if ui.link(text).on_hover_text(tr("Show the pages this commit changed, before and after")).clicked() {
+            } else if ui.link(text).on_hover_text(tr("Show the pages this commit changed, before and after")).offered(tr("Show")).clicked() {
                 return Some([commit.before.clone().unwrap_or_default(), commit.id.clone()]);
             }
             if matches!(origin, Some(Origin::UpTo(_))) {

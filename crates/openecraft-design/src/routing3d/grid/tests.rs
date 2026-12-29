@@ -872,3 +872,36 @@ fn a_route_without_a_way_names_what_is_in_it() {
     assert_eq!((why.radius, why.item), (None, Some(7)), "{why:?}");
     assert!((300.0..=450.0).contains(&why.at.unwrap()[1]), "{why:?}");
 }
+
+#[test]
+fn a_route_without_a_way_finds_the_route_that_is_in_it() {
+    let mut e = single();
+    let (width, depth) = (e.width, e.depth);
+    // Across the whole width: only the gap in front of it leads past, wide enough for one route.
+    e.items.push(PanelItem { id: 7, kind: ItemKind::Device, tag: "-K1".into(), x: -25.0, y: 300.0, w: width, h: 100.0, d: depth - 80.0, ..Default::default() });
+    let mut s = space(&project(e));
+    let (a, b) = ([300.0, 150.0, 60.0], [300.0, 600.0, 60.0]);
+    let rules = RoutingRules::default();
+    let r = Request { at: [a, b], ..req(&[]) };
+    assert!(s.route(a, b, &r, &rules).is_some());
+    // A bundle that fills the gap over the whole width, and one far from it.
+    let bundle = |label: &str, y: f32| Laid {
+        label: label.into(),
+        points: vec![[0.0, y, depth - 40.0], [width, y, depth - 40.0]],
+        diameter: 120.0,
+        reach: 5.0,
+        ends: [([0.0; 3], 0.0); 2],
+        items: Vec::new(),
+        tied: false,
+    };
+    s.lay(bundle("-W1", 350.0));
+    s.lay(bundle("-W2", 900.0));
+    assert!(s.route(a, b, &r, &rules).is_none());
+    let taken = s.taken.clone();
+    let found = s.route_in_way(a, b, &r, &rules).expect("the bundle is in the way");
+    assert_eq!((found.label.as_str(), found.alone), ("-W1", true));
+    assert_eq!(s.taken, taken, "the routes keep their room");
+    // A second one at the same place: neither alone leaves a way.
+    s.lay(bundle("-W3", 350.0));
+    assert!(!s.route_in_way(a, b, &r, &rules).unwrap().alone);
+}

@@ -268,6 +268,8 @@ pub struct Program {
 pub struct Memory {
     pub values: Vec<Value>,
     blocks: Vec<Block>,
+    /// Passes through loops in all cycles so far.
+    pub passes: u64,
 }
 
 /// The passes through loops a cycle may take: a loop that does not end stops the PLC
@@ -395,6 +397,7 @@ impl Machine<'_> {
     /// Counts a pass through a loop.
     fn pass(&mut self, line: usize) -> Result<(), Error> {
         self.loops += 1;
+        self.mem.passes += 1;
         if self.loops > LOOPS {
             return Err(Error { line, message: tr_fmt!("The loop does not end within a cycle") });
         }
@@ -497,7 +500,7 @@ impl Program {
 
     /// The memory of the program before its first cycle.
     pub fn memory(&self) -> Memory {
-        Memory { values: self.vars.iter().map(|v| v.init).collect(), blocks: vec![Block::default(); self.vars.len()] }
+        Memory { values: self.vars.iter().map(|v| v.init).collect(), blocks: vec![Block::default(); self.vars.len()], passes: 0 }
     }
 
     /// The variable with the name (capitals or not) or the address.

@@ -7,7 +7,8 @@ use super::{optional, Args, Kind, Tool};
 use crate::session::Session;
 use openecraft_api::builtin::simulation::{circuit, state_json, steps_json, STEPS};
 use openecraft_api::DeviceModel;
-use openecraft_core::simulation::scenario::{self, Played};
+use openecraft_core::simulation::plc::PlcError;
+use openecraft_core::simulation::scenario;
 use openecraft_core::simulation::Run;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
@@ -41,13 +42,10 @@ fn step(s: &mut Session, a: &Args) -> Result<Value, String> {
         s.simulation = Some(Run::new(circuit(s.project()?, &models)));
     }
     let run = running(s)?;
-    let played: Vec<Played> = steps
-        .iter()
-        .map(|step| {
-            let failure = scenario::apply(run, step);
-            Played { time: run.time(), failure }
-        })
-        .collect();
+    let played = scenario::play_more(run, &steps, &mut |_| Err(PlcError::new(tr("No PLC is linked to the simulation"))), &mut |_| {});
+    if let Some(message) = scenario::ended(&steps, &played) {
+        return Err(message);
+    }
     Ok(json!({ "passed": played.iter().all(|p| p.failure.is_none()), "steps": steps_json(&steps, &played), "state": state_json(run) }))
 }
 

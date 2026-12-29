@@ -6,6 +6,7 @@ use crate::client::{FileUse, Reply, ServerClient};
 use crate::logos::Logos;
 use openecraft_client::PortalKind;
 use crate::part_editor::{part_summary, size_text};
+use crate::row_menu::Offered;
 use egui::{Color32, RichText};
 use openecraft_i18n::{tr, tr_fmt};
 use crate::icons::{self, Icon};
@@ -599,7 +600,7 @@ pub fn browser(ui: &mut egui::Ui, b: &mut Browser, client: &mut ServerClient, lo
                         let text = RichText::new(format!("{}  {}", p.number, p.description));
                         let text = if in_db { text.strong() } else { text };
                         let selected = b.selected.as_deref() == Some(p.number.as_str());
-                        let resp = crate::part_editor::drag_row(ui, b.drag_parts, &p.number, |ui| ui.add(egui::Button::selectable(selected, text).truncate()));
+                        let resp = crate::part_editor::drag_row(ui, b.drag_parts, &p.number, |ui| ui.add(egui::Button::selectable(selected, text).truncate())).opens("portal_part", &p.number, selected);
                         let resp = if in_db { resp.on_hover_text(tr("Already in the parts database")) } else { resp };
                         if resp.clicked() {
                             b.selected = Some(p.number.clone());
@@ -649,6 +650,7 @@ pub fn browser(ui: &mut egui::Ui, b: &mut Browser, client: &mut ServerClient, lo
                     ui.strong(tr_fmt!("Links of the catalog {}", c.name));
                     crate::part_editor::links_list(ui, &c.links);
                 }
+                let menu = crate::row_menu::actions(ui, "portal_part");
                 ui.horizontal_wrapped(|ui| {
                     if ui.add_enabled_ui(!busy, |ui| icons::text_button(ui, Icon::Download, tr("Add to the parts database"))).inner.clicked() {
                         client.fetch(&ctx, std::slice::from_ref(&p.number));
@@ -658,11 +660,12 @@ pub fn browser(ui: &mut egui::Ui, b: &mut Browser, client: &mut ServerClient, lo
                     }
                     if signed_in.is_some() {
                         let fav = b.is_favorite(&p.number);
-                        if ui.add_enabled(!busy, egui::Button::new(if fav { tr("★ Remove from favorites") } else { tr("☆ Add to favorites") })).clicked() {
+                        if ui.add_enabled(!busy, egui::Button::new(if fav { tr("★ Remove from favorites") } else { tr("☆ Add to favorites") })).offered(if fav { tr("★ Remove from favorites") } else { tr("☆ Add to favorites") }).clicked() {
                             client.set_favorites(&ctx, &b.toggled_favorite(&p.number));
                         }
                     }
                 });
+                menu.end_actions(ui.ctx());
                 if p.accessory {
                     ui.label(RichText::new(tr_fmt!("Accessory, mounted: {}", tr(p.accessory_mount.title()))).weak());
                 }

@@ -27,6 +27,7 @@ use openecraft_core::wallscan::Scan;
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::ui_kit;
+use openecraft_ui::row_menu::{self, Offered};
 use serde_json::json;
 use std::collections::HashMap;
 use std::fmt::Debug;
@@ -712,7 +713,7 @@ pub fn buildings_pane(session: &mut Session, plugins: &Plugins, st: &mut Buildin
                 ui_kit::toolbar(ui, |ui| {
                     ui.horizontal_wrapped(|ui| {
                         for (bi, b) in prj.layout.buildings.iter().enumerate() {
-                            if ui.selectable_label(st.sel == bi, b.name.as_str()).clicked() {
+                            if ui.selectable_label(st.sel == bi, b.name.as_str()).opens("building", b.id, st.sel == bi).clicked() {
                                 st.sel = bi;
                                 st.level = 0;
                             }
@@ -860,6 +861,7 @@ pub fn pv_strings(ui: &mut egui::Ui, a: &mut panel::PvArray, inverters: &[String
     let mut gone = None;
     let id = a.id;
     for (s_k, s) in a.strings.iter_mut().enumerate() {
+        let menu = row_menu::begin(ui, ("string", s.id));
         let was = s.clone();
         ui.horizontal_wrapped(|ui| {
             ui.add_space(42.0);
@@ -882,6 +884,7 @@ pub fn pv_strings(ui: &mut egui::Ui, a: &mut panel::PvArray, inverters: &[String
             }
         });
         checked_if_changed(s, &was, strings::checked_string);
+        menu.end(ui);
     }
     (add, gone)
 }
@@ -891,10 +894,12 @@ pub fn pv_strings(ui: &mut egui::Ui, a: &mut panel::PvArray, inverters: &[String
 pub fn pv_arrays(ui: &mut egui::Ui, arrays: &mut [panel::PvArray], freestanding: bool, view: &PvView) -> Vec<(At, ArrayAsks)> {
     let mut out = Vec::new();
     for (a_k, a) in arrays.iter_mut().enumerate() {
+        let menu = row_menu::begin(ui, ("pv", a.id));
         let asks = pv_array(ui, a, freestanding, view);
         if asks.any() {
             out.push((At::new(a_k, a.id), asks));
         }
+        menu.end(ui);
     }
     out
 }
@@ -1091,6 +1096,7 @@ pub fn earthing_section(ui: &mut egui::Ui, prj: &Project, site: &mut Layout, b: 
         ui.weak(tr("No earth electrode yet: a foundation earth electrode in the foundation slab, a ring earth electrode round the walls or earth rods."));
     }
     for (k, e) in bd.electrodes.iter_mut().enumerate() {
+        let menu = row_menu::begin(ui, ("electrode", e.id));
         let was = e.clone();
         ui.horizontal_wrapped(|ui| {
             ui.add_space(14.0);
@@ -1129,6 +1135,7 @@ pub fn earthing_section(ui: &mut egui::Ui, prj: &Project, site: &mut Layout, b: 
             }
         });
         checked_if_changed(e, &was, earthing::checked);
+        menu.end(ui);
     }
     // The lightning protection system.
     let was = bd.lightning.clone();
@@ -1153,6 +1160,7 @@ pub fn earthing_section(ui: &mut egui::Ui, prj: &Project, site: &mut Layout, b: 
     });
     let (Some(lp), Some(was)) = (bd.lightning.as_mut(), was) else { return };
     for (k, r) in lp.rods.iter_mut().enumerate() {
+        let menu = row_menu::begin(ui, ("rod", r.id));
         ui.horizontal_wrapped(|ui| {
             ui.add_space(14.0);
             ui.add(egui::TextEdit::singleline(&mut r.name).desired_width(30.0));
@@ -1163,6 +1171,7 @@ pub fn earthing_section(ui: &mut egui::Ui, prj: &Project, site: &mut Layout, b: 
                 steps.push(Step::RemoveAirRod(b, At::new(k, r.id)));
             }
         });
+        menu.end(ui);
     }
     checked_if_changed(lp, &was, lightning::checked);
     if let Some(g) = lightning::geometry(prj, &poses, bi) {
@@ -1299,12 +1308,14 @@ pub fn plot_section(ui: &mut egui::Ui, prj: &Project, site: &mut Layout, steps: 
 }
 
 pub fn building_section(ui: &mut egui::Ui, site: &mut Layout, b: At, steps: &mut Vec<Step>) {
+    let menu = row_menu::actions(ui, "building").named(&site.buildings[b.row].name);
     ui.horizontal(|ui| {
         ui.label(RichText::new(tr("Building")).strong());
         if icons::button(ui, Icon::Delete, tr("Delete building; its rooms stay where they stand")).clicked() {
             steps.push(Step::RemoveBuilding(b));
         }
     });
+    menu.end_actions(ui.ctx());
     let bd = &mut site.buildings[b.row];
     egui::Grid::new("bldprops").num_columns(2).spacing([10.0, 5.0]).show(ui, |ui| {
         ui.label(tr("Location"));
@@ -1348,6 +1359,7 @@ pub fn levels_section(ui: &mut egui::Ui, prj: &Project, site: &mut Layout, b: At
             ui.label("");
             ui.end_row();
             for (k, l) in levels.iter().enumerate().rev() {
+                let menu = row_menu::begin(ui, ("level", l.id));
                 // The name is edited in place (designations, not checked while typing).
                 ui.add(egui::TextEdit::singleline(&mut site.buildings[bi].levels[k].name).desired_width(60.0));
                 let mut elevation = l.elevation;
@@ -1382,6 +1394,7 @@ pub fn levels_section(ui: &mut egui::Ui, prj: &Project, site: &mut Layout, b: At
                     steps.push(Step::RemoveLevel(b, l.id));
                 }
                 ui.end_row();
+                menu.end(ui);
             }
         });
     });
@@ -1413,6 +1426,7 @@ pub fn shafts_section(ui: &mut egui::Ui, prj: &Project, site: &mut Layout, b: At
             }
             ui.end_row();
             for (k, s) in bd.shafts.iter_mut().enumerate() {
+                let menu = row_menu::begin(ui, ("shaft", s.id));
                 ui.add(egui::TextEdit::singleline(&mut s.name).desired_width(50.0));
                 ui.horizontal(|ui| {
                     ui.add(egui::DragValue::new(&mut s.x).speed(10.0).prefix("x ").suffix(" mm"));
@@ -1440,6 +1454,7 @@ pub fn shafts_section(ui: &mut egui::Ui, prj: &Project, site: &mut Layout, b: At
                     steps.push(Step::RemoveShaft(b, At::new(k, s.id)));
                 }
                 ui.end_row();
+                menu.end(ui);
             }
         });
     });
@@ -1491,6 +1506,7 @@ pub fn stairs_section(ui: &mut egui::Ui, prj: &Project, site: &mut Layout, st: &
             }
             ui.end_row();
             for (k, s) in bd.stairs.iter_mut().enumerate() {
+                let menu = row_menu::begin(ui, ("stair", s.id));
                 ui.add(egui::TextEdit::singleline(&mut s.name).desired_width(40.0));
                 ui.horizontal(|ui| {
                     egui::ComboBox::from_id_salt(("bldstair", k)).selected_text(tr(s.kind.title())).width(120.0).show_ui(ui, |ui| {
@@ -1526,6 +1542,7 @@ pub fn stairs_section(ui: &mut egui::Ui, prj: &Project, site: &mut Layout, st: &
                     steps.push(Step::RemoveStair(b, At::new(k, s.id)));
                 }
                 ui.end_row();
+                menu.end(ui);
             }
         });
     });
@@ -1561,10 +1578,12 @@ pub fn roofs_section(ui: &mut egui::Ui, prj: &Project, site: &mut Layout, st: &m
         .collect();
     let view = PvView::of(prj);
     for (k, r) in site.buildings[bi].roofs.iter_mut().enumerate() {
+        let menu = row_menu::begin(ui, ("roof", r.id));
         let was = r.clone();
         let asks = ui.group(|ui| roof_editor(ui, r, k, &view, false)).inner;
         checked_if_changed(r, &was, roofs::checked_roof);
         steps.extend(asks.steps(RoofAt { building: b, roof: At::new(k, r.id) }, None));
+        menu.end(ui);
     }
     if prj.layout.buildings.iter().flat_map(|b| &b.roofs).any(|r| !r.solar.is_empty()) {
         pv_design_row(ui, &mut site.pv_design);
@@ -1668,6 +1687,7 @@ pub fn roof_editor(ui: &mut egui::Ui, r: &mut panel::Roof, k: usize, view: &PvVi
         }
     });
     for (w_k, w) in r.windows.iter_mut().enumerate() {
+        let menu = row_menu::begin(ui, ("roof window", w.id));
         ui.horizontal(|ui| {
             ui.add_space(14.0);
             ui.add(egui::DragValue::new(&mut w.x).speed(10.0).prefix("x ").suffix(" mm"));
@@ -1679,6 +1699,7 @@ pub fn roof_editor(ui: &mut egui::Ui, r: &mut panel::Roof, k: usize, view: &PvVi
                 asks.remove_window = Some(At::new(w_k, w.id));
             }
         });
+        menu.end(ui);
     }
     ui.horizontal_wrapped(|ui| {
         ui.label(RichText::new(tr("PV arrays")).weak());
@@ -1703,6 +1724,7 @@ pub fn links_section(ui: &mut egui::Ui, prj: &Project, site: &mut Layout, st: &m
                 }
                 ui.end_row();
                 for (k, l) in site.site_links.iter_mut().enumerate() {
+                    let menu = row_menu::begin(ui, ("link", l.id));
                     ui.add(egui::TextEdit::singleline(&mut l.name).desired_width(50.0));
                     egui::ComboBox::from_id_salt(("bldlinkkind", k)).selected_text(l.kind.title()).show_ui(ui, |ui| {
                         for kind in LinkKind::ALL {
@@ -1726,6 +1748,7 @@ pub fn links_section(ui: &mut egui::Ui, prj: &Project, site: &mut Layout, st: &m
                         steps.push(Step::RemoveLink(At::new(k, l.id)));
                     }
                     ui.end_row();
+                    menu.end(ui);
                 }
             });
         });

@@ -127,6 +127,8 @@ its designation and its fields, and changing them changes the connection point: 
 `passage`) and `WHEN` (its condition). A copied group is a new connection point.
 Inkscape shows the layers *Graphics*, *Bridges* and *Connection points*; a line on *Bridges* from one connection point
 to another is a bridge. With *Grid points* the export adds the grid as a locked layer, which is not imported.
+Of other drawings, gradients come as
+outlines; transparency, filters and masks are not read.
 A selected element shows **grips** like the shapes of a page: the corners and edge
 middles of rectangles, the corners of images (the aspect ratio is kept), the ends and
 corner points of lines and polylines, the ends and middle of an arc, four points on a circle for its radius. Its round
@@ -200,8 +202,6 @@ buttons to move or delete it; **Add property** adds a property as a new part, an
 **Add** offers texts, functions, conditions, a **Separator text** (in a join) and
 variables. Errors and the estimated steps show as it changes; one save is one undo
 step.
-Of other drawings, gradients come as
-outlines; transparency, filters and masks are not read.
 
 A format can also define a **list**, such as the I/O points of a card or the connection points of a device: it begins
 with `each point in connection_points`, and every further line is a part of an entry (`name: point.name`). Every entry

@@ -17,7 +17,7 @@ fn steps_are_read_and_written() {
     assert_eq!(format(&steps), written);
     assert_eq!(parse(written).unwrap(), steps);
     assert!(parse(" \n# nothing\n;").unwrap().is_empty());
-    for bad in ["jump -S1", "set -S1 maybe", "wait long", "wait -1", "expect -K1", "expect -K1 current = 2", "expect -K1 speed > 2", "press"] {
+    for bad in ["wait nan", "jump -S1", "set -S1 maybe", "wait long", "wait -1", "expect -K1", "expect -K1 current = 2", "expect -K1 speed > 2", "press"] {
         let e = parse(bad).unwrap_err();
         assert!(e.contains(bad), "{e}");
     }
@@ -105,4 +105,83 @@ fn motions_are_put_and_expected_by_their_names() {
     let failures: Vec<Option<Failure>> = outcome.steps.iter().map(|s| s.failure).collect();
     assert_eq!(failures[..17], [None; 17], "{failures:?}");
     assert_eq!(failures[17..], [Some(Failure::State), Some(Failure::Unknown), Some(Failure::Unknown)]);
+}
+
+/// The demo, whose PLC has a program: every wait runs its cycles.
+fn conveyor(program: Option<&str>) -> Circuit {
+    let mut prj = crate::sample::demo_project();
+    if let Some(program) = program {
+        prj.simulation.program = program.into();
+    }
+    Circuit::build(&prj, &Netlist::build(&prj, true))
+}
+
+#[test]
+fn a_step_beyond_the_time_or_the_numbers_of_the_simulation_is_refused_by_name() {
+    for bad in ["wait 1e39", "wait 3.3e38", "wait 1e400", "wait 3601", "wait 3600001 ms", "wait inf"] {
+        let e = parse(&format!("press -S2; {bad}; expect -K1 on")).unwrap_err();
+        assert!(e.contains(&format!("the step {bad} the simulated time is longer than the 3600 s")), "{e}");
+    }
+    // All waits count together.
+    assert!(parse("wait 3600").is_ok() && parse(&vec!["wait 0.1"; 36_000].join(";")).is_ok());
+    assert!(parse("wait 3000; wait 600; wait 0.5").unwrap_err().contains("the step wait 0.5 "));
+    for bad in ["set Level 1e39", "set Level -1e400", "expect Level > 1e39", "expect -K1 voltage < 1e39"] {
+        let e = parse(bad).unwrap_err();
+        assert!(e.contains("too large") && e.ends_with(bad), "{e}");
+    }
+    assert!(parse("set Level 3.3e38").is_ok());
+}
+
+#[test]
+fn a_stored_wait_without_end_ends_the_scenario_at_once() {
+    // A project may hold what the text of the steps no longer takes.
+    for seconds in [1e39, f64::INFINITY, f64::NAN, MAX_TIME + 1.0] {
+        let steps = [Step::Wait(1.0), Step::Wait(seconds), Step::Free("Start".into())];
+        let outcome = play(conveyor(None), &steps);
+        // Not a number is no time.
+        if seconds.is_nan() {
+            assert_eq!(outcome.steps.len(), 3);
+            continue;
+        }
+        assert_eq!(outcome.steps.len(), 2, "the steps after it are not played");
+        assert!((outcome.steps[1].time - 1.0).abs() < 1e-9 && outcome.steps[1].failure == Some(Failure::TooLong), "{:?}", outcome.steps);
+        assert!(!outcome.passed());
+    }
+    let steps = [Step::Wait(1.0), Step::Wait(1e39)];
+    let played = play(conveyor(None), &steps).steps;
+    assert_eq!(ended(&steps, &played).unwrap(), "With the step wait 1e39 the simulated time is longer than the 3600 s one call or scenario may take");
+    let issue = failure_issue("Start", 2, &steps[1], Failure::TooLong, None);
+    assert_eq!(issue.message(), "Simulation Start, step 2: wait 1e39 goes beyond the 3600 s a scenario may take; the steps from here on are not played");
+    assert_eq!(ended(&steps, &played[..1]), None);
+}
+
+#[test]
+fn a_program_that_computes_too_much_ends_the_scenario_and_the_simulation_goes_on_after_it() {
+    let program = "VAR\n    i : INT;\nEND_VAR\nFOR i := 1 TO 30000 DO\n    Valve := NOT Valve;\nEND_FOR;";
+    let mut run = Run::new(conveyor(Some(program)));
+    let steps = [Step::Wait(MAX_TIME), Step::Wait(0.1)];
+    let more = |run: &mut Run, steps: &[Step]| play_within(run, steps, 5_000_000, &mut |_| unreachable!("no PLC outside"), &mut |_| {});
+    let played = more(&mut run, &steps);
+    assert_eq!((played.len(), played[0].failure), (1, Some(Failure::TooMuch)));
+    assert!(played[0].time > 0.1 && played[0].time < MAX_TIME, "{played:?}");
+    assert!(ended(&steps, &played).unwrap().contains("in the step wait 3600: "));
+    assert!(failure_issue("Start", 1, &steps[0], Failure::TooMuch, None).message().starts_with("Simulation Start, step 1: stopped within wait 3600, "));
+    // The next call has its own limit.
+    let time = run.time();
+    let played = more(&mut run, &steps[1..]);
+    assert!((played[0].time - time - 0.1).abs() < 1e-9 && played[0].failure.is_none(), "{played:?}");
+}
+
+#[test]
+fn an_hour_with_the_cycles_of_a_plc_is_played() {
+    let steps = parse("wait 3600; expect Valve off").unwrap();
+    let outcome = play(conveyor(None), &steps);
+    assert!(outcome.passed() && outcome.run.plc().scans() > 350_000);
+}
+
+#[test]
+fn very_large_numbers_are_written_with_their_power_of_ten() {
+    assert_eq!(step_text(&Step::Wait(1e39)), "wait 1e39");
+    assert_eq!(step_text(&Step::Value { variable: "Level".into(), value: 1e20 }), "set Level 1e20");
+    assert_eq!(parse("set Level 1e20").unwrap(), [Step::Value { variable: "Level".into(), value: 1e20 }]);
 }

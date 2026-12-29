@@ -17,6 +17,8 @@
 //! repair -M1                 … and its end
 //! expect -M1 forward         the direction of a motor: forward or reverse
 //! ```
+//!
+//! A scenario, and one call that plays steps, simulates at most [`MAX_TIME`].
 
 use super::circuit::Circuit;
 use super::plc::{PlcError, ScanRequest, Variable};
@@ -25,6 +27,16 @@ use super::st::Value;
 use crate::issue::{Issue, Severity};
 use crate::model::simulation::{Expected, Fault, Quantity, Step};
 use openecraft_i18n::tr_fmt;
+
+/// The time one call or scenario may simulate, s: all its waits together. As long as the
+/// slowest motion a project may have.
+pub const MAX_TIME: f64 = 3600.0;
+/// What one call or scenario may compute ([`Run::allow`]): about ten seconds. The PLC of a
+/// project of 5,000 pages runs for more than a minute of simulated time with it, that of the
+/// examples for the whole [`MAX_TIME`] even in cycles of 1 ms.
+const MAX_WORK: u64 = 1_000_000_000;
+/// The largest number of a step: what a REAL of a PLC holds.
+const MAX_NUMBER: f64 = f32::MAX as f64;
 
 /// Why a step failed.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -37,6 +49,19 @@ pub enum Failure {
     State,
     /// The value found instead of the expected one.
     Value(f64),
+    /// The simulated time goes beyond [`MAX_TIME`] with it: it and the steps after it are
+    /// not played.
+    TooLong,
+    /// The circuit and the program of the PLC computed too much: the time stopped within
+    /// it, the steps after it are not played.
+    TooMuch,
+}
+
+impl Failure {
+    /// The simulation ends with the step instead of playing on.
+    pub fn ends(self) -> bool {
+        matches!(self, Failure::TooLong | Failure::TooMuch)
+    }
 }
 
 /// A step that was played.
@@ -48,7 +73,7 @@ pub struct Played {
 }
 
 pub struct Outcome {
-    /// Per step.
+    /// Per step; fewer when one ended the simulation ([`Failure::ends`]).
     pub steps: Vec<Played>,
     /// The circuit after the last step.
     pub run: Run,
@@ -136,13 +161,11 @@ fn set_variable(run: &mut Run, name: &str, value: Value) -> Option<Failure> {
     }
 }
 
-/// Plays one step on a running simulation.
-pub fn apply(run: &mut Run, step: &Step) -> Option<Failure> {
+/// Plays one step that takes no time on a running simulation.
+fn apply(run: &mut Run, step: &Step) -> Option<Failure> {
     match step {
-        Step::Wait(seconds) => {
-            run.advance(*seconds);
-            None
-        }
+        // `play_more` lets the time pass.
+        Step::Wait(_) => None,
         Step::Set { device, on } => match (run.circuit().find_device(device), run.circuit().motion(device)) {
             (Some(d), _) => (!run.operate(d, *on)).then_some(Failure::Fixed),
             (None, Some(m)) => {
@@ -200,23 +223,65 @@ pub type Scan<'a> = dyn FnMut(&ScanRequest) -> Result<Vec<Value>, PlcError> + 'a
 /// the simulation ([`Run::linked`]).
 pub fn play_on(mut run: Run, steps: &[Step], scan: &mut Scan, seen: &mut dyn FnMut(&Run)) -> Outcome {
     seen(&run);
+    let steps = play_more(&mut run, steps, scan, seen);
+    Outcome { steps, run }
+}
+
+/// Plays the steps on a simulation from where it is, within [`MAX_TIME`] and what one call
+/// may compute; a step beyond them is the last one played ([`Failure::ends`]).
+pub fn play_more(run: &mut Run, steps: &[Step], scan: &mut Scan, seen: &mut dyn FnMut(&Run)) -> Vec<Played> {
+    play_within(run, steps, MAX_WORK, scan, seen)
+}
+
+fn play_within(run: &mut Run, steps: &[Step], work: u64, scan: &mut Scan, seen: &mut dyn FnMut(&Run)) -> Vec<Played> {
     let mut played = Vec::new();
+    let mut waited = 0.0;
+    run.allow(work);
     for step in steps {
         let failure = match step {
             Step::Wait(seconds) => {
-                let end = run.time() + seconds.max(0.0);
-                while let Advance::Scan(request) = run.advance_until_scan(end, seen) {
-                    let outputs = scan(&request);
-                    run.complete_scan(outputs, seen);
+                waited += seconds.max(0.0);
+                if within(waited) {
+                    let end = run.time() + seconds.max(0.0);
+                    while let Advance::Scan(request) = run.advance_until_scan(end, seen) {
+                        let outputs = scan(&request);
+                        run.complete_scan(outputs, seen);
+                    }
+                    run.exhausted().then_some(Failure::TooMuch)
+                } else {
+                    Some(Failure::TooLong)
                 }
-                None
             }
-            _ => apply(&mut run, step),
+            _ => apply(run, step),
         };
-        seen(&run);
+        seen(run);
         played.push(Played { time: run.time(), failure });
+        if failure.is_some_and(Failure::ends) {
+            break;
+        }
     }
-    Outcome { steps: played, run }
+    run.allow_all();
+    played
+}
+
+/// The waits of a call or scenario together may take this long.
+fn within(waited: f64) -> bool {
+    waited <= MAX_TIME + 1e-6
+}
+
+/// Why the steps were not played to the end, naming the step that ended them.
+pub fn ended(steps: &[Step], played: &[Played]) -> Option<String> {
+    let last = played.last()?;
+    let text = step_text(steps.get(played.len() - 1)?);
+    match last.failure? {
+        Failure::TooLong => Some(too_long(&text)),
+        Failure::TooMuch => Some(tr_fmt!("The simulation stopped at {} s in the step {}: the circuit and the program of the PLC have too much to compute. Wait for a shorter time or give the PLC a longer cycle", rounded(last.time), text)),
+        _ => None,
+    }
+}
+
+fn too_long(step: &str) -> String {
+    tr_fmt!("With the step {} the simulated time is longer than the {} s one call or scenario may take", step, MAX_TIME)
 }
 
 const QUANTITIES: [(&str, Quantity); 3] = [("voltage", Quantity::Voltage), ("current", Quantity::Current), ("power", Quantity::Power)];
@@ -232,11 +297,20 @@ fn quantity_name(q: Quantity) -> &'static str {
     QUANTITIES.iter().find(|(_, x)| *x == q).map_or("", |(name, _)| name)
 }
 
+/// A number of a step as text; a very large one with its power of ten.
+struct Amount<'a>(&'a f64);
+
+impl std::fmt::Display for Amount<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        if self.0.abs() >= 1e15 { write!(f, "{:e}", self.0) } else { write!(f, "{}", self.0) }
+    }
+}
+
 /// A step as text.
 pub fn step_text(step: &Step) -> String {
     match step {
         Step::Set { device, on } => format!("set {device} {}", if *on { "on" } else { "off" }),
-        Step::Wait(seconds) => format!("wait {seconds}"),
+        Step::Wait(seconds) => format!("wait {}", Amount(seconds)),
         Step::Expect { device, state } => match state {
             Expected::On => format!("expect {device} on"),
             Expected::Off => format!("expect {device} off"),
@@ -244,13 +318,13 @@ pub fn step_text(step: &Step) -> String {
             Expected::Idle => format!("expect {device} idle"),
             Expected::Forward => format!("expect {device} forward"),
             Expected::Reverse => format!("expect {device} reverse"),
-            Expected::Above(q, v) => format!("expect {device} {} > {v}", quantity_name(*q)),
-            Expected::Below(q, v) => format!("expect {device} {} < {v}", quantity_name(*q)),
-            Expected::Is(v) => format!("expect {device} = {v}"),
-            Expected::More(v) => format!("expect {device} > {v}"),
-            Expected::Less(v) => format!("expect {device} < {v}"),
+            Expected::Above(q, v) => format!("expect {device} {} > {}", quantity_name(*q), Amount(v)),
+            Expected::Below(q, v) => format!("expect {device} {} < {}", quantity_name(*q), Amount(v)),
+            Expected::Is(v) => format!("expect {device} = {}", Amount(v)),
+            Expected::More(v) => format!("expect {device} > {}", Amount(v)),
+            Expected::Less(v) => format!("expect {device} < {}", Amount(v)),
         },
-        Step::Value { variable, value } => format!("set {variable} {value}"),
+        Step::Value { variable, value } => format!("set {variable} {}", Amount(value)),
         Step::Free(variable) => format!("free {variable}"),
         Step::Fault { device, fault: Some(fault) } => format!("fault {device} {}", fault_name(*fault)),
         Step::Fault { device, fault: None } => format!("repair {device}"),
@@ -263,7 +337,7 @@ pub fn format(steps: &[Step]) -> String {
 }
 
 fn number(text: &str) -> Option<f64> {
-    text.replace(',', ".").parse().ok().filter(|v: &f64| v.is_finite())
+    text.replace(',', ".").parse().ok().filter(|v: &f64| !v.is_nan())
 }
 
 /// A time in seconds: `0.5`, `0.5s`, `500ms`.
@@ -322,10 +396,34 @@ fn parse_step(line: &str) -> Option<Step> {
     })
 }
 
+/// The number a step sets a variable to or compares with.
+fn number_of(step: &Step) -> Option<f64> {
+    match step {
+        Step::Value { value, .. } => Some(*value),
+        Step::Expect { state: Expected::Above(_, v) | Expected::Below(_, v) | Expected::Is(v) | Expected::More(v) | Expected::Less(v), .. } => Some(*v),
+        _ => None,
+    }
+}
+
 /// The steps of a text: one per line or separated by `;`; lines starting with `#`
-/// are comments.
+/// are comments. Refused with the step: one that cannot be read, a number no PLC holds
+/// and waits that together take longer than [`MAX_TIME`].
 pub fn parse(text: &str) -> Result<Vec<Step>, String> {
-    text.split([';', '\n']).map(str::trim).filter(|l| !l.is_empty() && !l.starts_with('#')).map(|l| parse_step(l).ok_or_else(|| tr_fmt!("Cannot read the simulation step: {}", l))).collect()
+    let mut waited = 0.0;
+    let mut read = |line: &str| {
+        let step = parse_step(line).ok_or_else(|| tr_fmt!("Cannot read the simulation step: {}", line))?;
+        if number_of(&step).is_some_and(|v| v.abs() > MAX_NUMBER) {
+            return Err(tr_fmt!("The number of the simulation step is too large: {}", line));
+        }
+        if let Step::Wait(seconds) = &step {
+            waited += seconds;
+            if !within(waited) {
+                return Err(too_long(line));
+            }
+        }
+        Ok(step)
+    };
+    text.split([';', '\n']).map(str::trim).filter(|l| !l.is_empty() && !l.starts_with('#')).map(&mut read).collect()
 }
 
 /// A number with three significant digits.
@@ -363,6 +461,8 @@ pub fn failure_issue(name: &str, n: usize, step: &Step, failure: Failure, target
         _ => String::new(),
     };
     match (failure, state) {
+        (Failure::TooLong, _) => crate::issue!(w, target, "Simulation {}, step {}: {} goes beyond the {} s a scenario may take; the steps from here on are not played", name, n, step_text(step), MAX_TIME),
+        (Failure::TooMuch, _) => crate::issue!(w, target, "Simulation {}, step {}: stopped within {}, the circuit and the program of the PLC have too much to compute; the steps after it are not played", name, n, step_text(step)),
         (Failure::Unknown, _) => crate::issue!(w, target, "Simulation {}, step {}: {} is not a device of the circuit", name, n, device),
         (Failure::Fixed, _) | (_, None) => crate::issue!(w, target, "Simulation {}, step {}: {} cannot be operated by hand", name, n, device),
         (_, Some(Expected::On)) => crate::issue!(w, target, "Simulation {}, step {}: {} is off, expected on", name, n, device),

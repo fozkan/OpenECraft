@@ -2,6 +2,7 @@
 //! settings SVG has nothing for (conditions, the greatest width of a text) are data at the element, and an element that
 //! SVG has none for (a QR code, the logo of the project) is a group with its data.
 
+use crate::dxf_geometry::read_measures;
 use crate::forms::items_bounds;
 use crate::frame::{TITLE_H, TITLE_W};
 use crate::geom::{p, P, R};
@@ -202,7 +203,7 @@ fn outline(pts: Vec<P>, closed: bool, fill: bool, color: Option<[u8; 3]>, width:
 /// The elements an element of the drawing stands for: with the settings it had, and what another program changed.
 fn read(e: &SvgElement) -> Vec<FormItem> {
     let mut now = shown(e);
-    let Some(mut held) = e.data.get(ITEM).and_then(|v| serde_json::from_str::<FormItem>(v).ok()) else { return now };
+    let Some(mut held) = e.data.get(ITEM).and_then(|v| read_measures::<FormItem>(v)) else { return now };
     if let (FormItem::Image { picture, .. }, [FormItem::Image { picture: shown, .. }]) = (&mut held, &now[..]) {
         *picture = shown.clone();
     }
@@ -256,7 +257,7 @@ pub fn title_block_items(text: &str) -> Result<Drawn, String> {
     let mut out = Drawn { items: Vec::new(), skipped: Vec::new() };
     for e in &svg.elements {
         if let SvgShape::Data { at: [x, y], .. } = e.shape {
-            match e.data.get(SVG_GRAPHIC).and_then(|v| serde_json::from_str::<FormItem>(v).ok()) {
+            match e.data.get(SVG_GRAPHIC).and_then(|v| read_measures::<FormItem>(v)) {
                 Some(mut item) => {
                     if (x, y) != (0.0, 0.0) {
                         item.translate(p(x, y));

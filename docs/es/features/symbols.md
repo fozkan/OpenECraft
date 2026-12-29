@@ -144,6 +144,8 @@ conexión son su designación y sus campos; al cambiarlos cambia el punto de con
 `measuring`, `passage`) y `WHEN` (su condición). Un grupo copiado es un punto de conexión nuevo.
 Inkscape muestra las capas *Graphics*, *Bridges* y *Connection points*; una línea en *Bridges* de un punto de conexión
 a otro es un puente. Con *Puntos de la cuadrícula* la exportación añade la cuadrícula en una capa bloqueada, que no se importa.
+De otros dibujos, los degradados llegan
+como contornos; la transparencia, los filtros y las máscaras no se leen.
 Un elemento seleccionado muestra **tiradores** como las formas de una página: las
 esquinas y los puntos medios de los bordes de los rectángulos, las esquinas de las
 imágenes (se conserva la relación de aspecto), los extremos y vértices de líneas y
@@ -225,8 +227,6 @@ de propiedad para una propiedad y botones para moverla o eliminarla; **Añadir p
 añade una propiedad como parte nueva, y **Añadir** ofrece textos, funciones,
 condiciones, un **Texto separador** (en un join) y variables. Los errores y los pasos
 estimados se muestran con cada cambio; un guardado es un solo paso de deshacer.
-De otros dibujos, los degradados llegan
-como contornos; la transparencia, los filtros y las máscaras no se leen.
 
 Un formato también puede definir una **lista**, por ejemplo los puntos de E/S de una tarjeta o los puntos de conexión de
 un aparato: empieza por `each point in connection_points`, y cada línea siguiente es una parte de una entrada

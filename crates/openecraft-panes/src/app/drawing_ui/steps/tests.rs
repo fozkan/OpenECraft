@@ -1,4 +1,5 @@
 use super::*;
+use openecraft_core::references;
 use crate::test_steps::{one_step, project};
 // uses of the module
 use openecraft_core::sample;
@@ -366,6 +367,17 @@ fn interruption_points_are_made_incoming_or_outgoing_in_one_step() {
     one_step(&mut session, "set_interruption_direction", |s| run(s, Step::InterruptionDirection(page, rows.clone(), String::new())));
     assert!(directions(&session).iter().all(Option::is_none));
     refused(&mut session, Step::InterruptionDirection(page, vec![(rows[0].0, rows[0].1 + 1)], "Incoming".into()));
+}
+
+#[test]
+fn interruption_points_get_one_name_in_one_step() {
+    let (mut session, page, rows) = interruption_points();
+    one_step(&mut session, "rename_interruption_points", |s| run(s, Step::InterruptionName(page, rows.clone(), "L1".into())));
+    let name = |s: &Session, row: usize| s.prj.function_of(&s.prj.pages[page].symbols[row]).label.clone();
+    assert!(rows.iter().all(|&(i, _)| name(&session, i) == "L1"));
+    one_step(&mut session, "rename_interruption_points", |s| run(s, Step::InterruptionName(page, rows[..1].to_vec(), "L2".into())));
+    assert_eq!(name(&session, rows[0].0), "L2");
+    assert!(rows[1..].iter().all(|&(i, _)| name(&session, i) == "L1"));
 }
 
 /// An example with interruption points: the session, the page row and up to two of its points (rows and ids).

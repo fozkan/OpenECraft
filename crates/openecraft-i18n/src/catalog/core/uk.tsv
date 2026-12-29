@@ -1452,7 +1452,6 @@ Only revisions that are not released can be submitted	Подавати можн�
 Only symbols of the symbol library can be scaled	Масштабувати можна лише символи з бібліотеки символів
 Only {}	Лише {}
 Only {} of {} items were sent: {} cannot be written ({})	Надіслано лише {} з {} елементів: не вдалося записати {} ({})
-Open	Відкрито
 Open area	Антипанічна зона
 Open connection point {} ({})	Незайнята точка підключення {} ({})
 Open connection points of terminals on a jumper	Незайняті точки клем на перемичці
@@ -2055,6 +2054,7 @@ Signal name	Назва сигналу
 Signed by	Підписав
 Signed on	Дата підпису
 Silencer	Глушник
+Simulation {}, step {}: stopped within {}, the circuit and the program of the PLC have too much to compute; the steps after it are not played	Симуляція {}, крок {}: зупинено в {}, схемі та програмі ПЛК потрібно забагато обчислень; наступні кроки не виконуються
 Simulation {}, step {}: the current of {} is {} A, expected less than {} A	Симуляція {}, крок {}: струм {} дорівнює {} A, очікувалося менше ніж {} A
 Simulation {}, step {}: the current of {} is {} A, expected more than {} A	Симуляція {}, крок {}: струм {} дорівнює {} A, очікувалося більше ніж {} A
 Simulation {}, step {}: the power of {} is {} W, expected less than {} W	Симуляція {}, крок {}: потужність {} дорівнює {} W, очікувалося менше ніж {} W
@@ -2065,6 +2065,7 @@ Simulation {}, step {}: {} cannot be operated by hand	Симуляція {}, к�
 Simulation {}, step {}: {} does not turn forward	Симуляція {}, крок {}: {} не обертається в прямому напрямку
 Simulation {}, step {}: {} does not turn in reverse	Симуляція {}, крок {}: {} не обертається у зворотному напрямку
 Simulation {}, step {}: {} does not work, expected to work	Симуляція {}, крок {}: {} не працює, а має працювати
+Simulation {}, step {}: {} goes beyond the {} s a scenario may take; the steps from here on are not played	Симуляція {}, крок {}: {} виходить за {} с, відведені на сценарій; кроки, починаючи з цього, не виконуються
 Simulation {}, step {}: {} is not a device of the circuit	Симуляція {}, крок {}: {} не є пристроєм схеми
 Simulation {}, step {}: {} is off, expected on	Симуляція {}, крок {}: {} вимкнено, а має бути ввімкнено
 Simulation {}, step {}: {} is on, expected off	Симуляція {}, крок {}: {} увімкнено, а має бути вимкнено
@@ -2364,6 +2365,7 @@ The missing history of {} library items was added to the master library	Відс
 The netlist has no component {} with connected pins	Список з’єднань не містить компонента {} з підключеними контактами
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	Список з’єднань не містить роз’ємів (позначення J, P, X, CN, TB): укажіть компоненти, контакти яких є підключеннями плати
 The next free id is already in use	Наступний вільний ідентифікатор уже зайнято
+The number of the simulation step is too large: {}	Завелике число в кроці симуляції: {}
 The numbering scheme chosen for the revision index is in no standard of the project any more and does not apply: choose another one, or restore its file	Схеми нумерації, вибраної для індексу ревізії, більше немає в жодному стандарті проєкту, і вона не діє: виберіть іншу або відновіть її файл
 The numbering scheme of the kind {} comes from standard {}, further down the list than {}	Схема нумерації виду {} походить зі стандарту {}, нижче у списку, ніж {}
 The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Схема нумерації виду {} походить зі стандарту {}: щоб змінити схему проєкту, вилучіть її зі стандарту або приберіть стандарт зі списку
@@ -2427,6 +2429,7 @@ The room of the line-up with its pumps: pump motors fed through cable glands in 
 The scale must be greater than 0	Масштаб має бути більшим за 0
 The scheme needs a name	Схемі потрібна назва
 The separator of join stays its first argument	Роздільник join залишається його першим аргументом
+The simulation stopped at {} s in the step {}: the circuit and the program of the PLC have too much to compute. Wait for a shorter time or give the PLC a longer cycle	Симуляція зупинилася на {} с у кроці {}: схемі та програмі ПЛК потрібно забагато обчислень. Задайте менше очікування або довший цикл ПЛК
 The slanted walls of {} rooms: they got corners at right angles	Похилі стіни приміщень (кількість: {}): вони отримали прямі кути
 The subproject needs a name	Підпроєкту потрібна назва
 The symbol has no connection points.	Символ не має точок підключення.
@@ -2673,6 +2676,7 @@ Wiring machine job list (CSV)	Список завдань для автомат�
 Wiring marks	Позначки монтажу проводів
 Wiring problem {} – {}: {}	Проблема монтажу {} – {}: {}
 With the reference drawings themselves (with reference)	З самими опорними кресленнями (з посиланням)
+With the step {} the simulated time is longer than the {} s one call or scenario may take	З кроком {} модельований час перевищує {} с, відведені на один виклик або сценарій
 Within a suite, free-standing	Усередині ряду, окремостояча
 Within a suite, wall mounted	Усередині ряду, настінна
 Within a suite, wall mounted, roof covered	Усередині ряду, настінна, дах закрито

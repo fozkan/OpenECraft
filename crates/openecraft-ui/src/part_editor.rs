@@ -5,6 +5,7 @@ use openecraft_i18n::{tr, tr_fmt};
 use crate::icons::{self, Icon};
 use openecraft_base::issue::Severity;
 use crate::io::{short_name, FileKind};
+use crate::row_menu::Offered;
 use egui::{vec2, Color32, Pos2, RichText, Sense, Shape, Stroke};
 use crate::view_cube::{Action, ViewCube};
 use openecraft_parts::vec3::{cross, dot, norm, quarter_turn, sub, view_from, Orbit};
@@ -300,7 +301,7 @@ pub fn part_tree_checked(
                         if on { checked.insert(p.number.clone()); } else { checked.remove(&p.number); }
                     }
                 }
-                let r = drag_row(ui, drag, &p.number, |ui| ui.selectable_label(is_sel, if p.is_accessory_list() { &p.description } else { &p.number })).on_hover_text(&p.description);
+                let r = drag_row(ui, drag, &p.number, |ui| ui.selectable_label(is_sel, if p.is_accessory_list() { &p.description } else { &p.number })).on_hover_text(&p.description).opens(&format!("parts_{id}"), &p.number, is_sel);
                 if let Some((severity, messages)) = marks.get(&p.number) {
                     let (icon, color) = match severity {
                         Severity::Error => (Icon::Error, crate::style::error()),

@@ -244,3 +244,43 @@ fn the_sign_offs_of_a_branch_are_listed_before_the_merge() {
     assert!(p.click("Merge with these sign-offs").errors.is_empty());
     assert_eq!((description(&p.s), p.s.prj.inspection.header.signed_by.as_str()), ("Branch", "Anna"));
 }
+
+#[test]
+fn the_menu_of_a_branch_is_about_that_branch() {
+    use crate::test_steps::{choose, row_menu};
+    let mut s = branched("menu");
+    s.create_branch("c").unwrap();
+    let (mut st, ctx) = (BranchesUi::default(), egui::Context::default());
+    let mut pane = |ui: &mut egui::Ui| branches_pane(&mut s, &mut st, ui);
+    let menu = row_menu(&ctx, "c", 0, &mut pane);
+    assert!(["Show", "Review changes", "Merge", "Discard"].iter().all(|e| menu.iter().any(|t| t == e)), "{menu:?}");
+    let shown: Vec<_> = choose(&ctx, "Show", &mut pane).into_iter().filter_map(|out| out.switch).collect();
+    assert_eq!(shown, [Some("c".to_string())]);
+    row_menu(&ctx, "b", 0, &mut pane);
+    let reviewed: Vec<_> = choose(&ctx, "Review changes", &mut pane).into_iter().filter_map(|out| out.review).collect();
+    assert_eq!(reviewed, ["b"]);
+    row_menu(&ctx, "c", 0, &mut pane);
+    choose(&ctx, "Discard", &mut pane);
+    assert_eq!(st.discard.as_deref(), Some("c"), "asked about, not done yet");
+    assert_eq!(s.branch_names().len(), 2);
+}
+
+#[test]
+fn the_menu_of_a_held_section_releases_it() {
+    use crate::test_steps::{choose, row_menu};
+    let mut s = folder("held-menu");
+    let filter = format!("page.name = \"{}\"", s.prj.pages[0].name);
+    s.edit_typed(openecraft_core::engine::Origin::Editor, "test", |prj| {
+        let mut next = prj.clone();
+        next.forms.view_defs.push(openecraft_core::forms::ViewDef { name: "front".into(), filter: filter.clone(), working_section: true, ..Default::default() });
+        Ok(openecraft_core::engine::diff(prj, &next))
+    })
+    .unwrap();
+    s.create_subproject("sub", "front").unwrap();
+    assert_eq!(s.prj.held_sections().count(), 1);
+    let (mut st, ctx) = (BranchesUi::default(), egui::Context::default());
+    let mut pane = |ui: &mut egui::Ui| branches_pane(&mut s, &mut st, ui);
+    assert!(row_menu(&ctx, "The branch sub holds the working section front", 0, &mut pane).iter().any(|t| t == "Release section"));
+    assert!(choose(&ctx, "Release section", &mut pane).iter().all(|out| out.errors.is_empty()));
+    assert_eq!(s.prj.held_sections().count(), 0);
+}

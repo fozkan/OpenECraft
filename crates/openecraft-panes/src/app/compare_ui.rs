@@ -10,6 +10,7 @@
 //! and can be stopped. Checkpoints are created and deleted here.
 
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::row_menu::{self, Offered};
 use super::edit_copy;
 use super::library_items_ui::time_text;
 use super::library_sync_ui::folder_of;
@@ -578,6 +579,7 @@ pub fn compare_pane(session: &mut Session, st: &mut CompareUi, user: &str, ui: &
                         }
                         ui.end_row();
                         for (i, r) in &checkpoints {
+                            let menu = row_menu::begin(ui, ("checkpoint", &r.name, &r.date, &r.author, &r.description));
                             ui.label(&r.name);
                             ui.label(&r.date);
                             ui.label(&r.author);
@@ -586,6 +588,7 @@ pub fn compare_pane(session: &mut Session, st: &mut CompareUi, user: &str, ui: &
                                 steps.push(Step::DeleteCheckpoint(*i, r.name.clone(), r.date.clone()));
                             }
                             ui.end_row();
+                            menu.end(ui);
                         }
                     });
                 });
@@ -699,6 +702,7 @@ pub fn compare_pane(session: &mut Session, st: &mut CompareUi, user: &str, ui: &
             }
             egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
                 for (i, (row, items)) in rows.iter().enumerate() {
+                    let menu = row_menu::begin(ui, ("difference", row_menu::content(row)));
                     let (kind, object, name, page, title) = match row {
                         Row::Object(records) => {
                             let c = records[0];
@@ -723,7 +727,7 @@ pub fn compare_pane(session: &mut Session, st: &mut CompareUi, user: &str, ui: &
                         ui.label(RichText::new(object).weak());
                         match page.and_then(|id| page_at.get(&id).copied()) {
                             Some(pi) => {
-                                if ui.link(name).clicked() {
+                                if ui.link(name).offered(tr("Show")).clicked() {
                                     jump = Some(pi);
                                 }
                             }
@@ -750,6 +754,7 @@ pub fn compare_pane(session: &mut Session, st: &mut CompareUi, user: &str, ui: &
                             }
                         });
                     }
+                    menu.end(ui);
                 }
             });
         });
