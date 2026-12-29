@@ -195,7 +195,6 @@ set_comment_request	gap	reviews	crates/openecraft-panes/src/app/review_ui.rs
 set_comment_status	gap	reviews	crates/openecraft-panes/src/app/review_ui.rs
 set_floor_plan_area	command	set_floor_plan
 set_grid_connection	command	grid_settings
-set_interruption_direction	command	set_properties
 set_junction_routing	gap	not certain that update_connection_symbol covers it	crates/openecraft-panes/src/app/drawing_ui/steps.rs
 set_letter_codes	command	letter_schemes
 set_logo	command	set_project_info

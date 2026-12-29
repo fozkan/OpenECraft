@@ -38,6 +38,11 @@ const MIN_OHMS: f64 = 1e-6;
 const AGAIN: f64 = 0.05;
 /// Changes of state one call of [`Run::advance`] follows at most.
 const MAX_EVENTS: usize = 10_000;
+/// What a change of state counts more than a cycle of the PLC ([`Run::allow`]): the
+/// circuit is solved anew.
+const SETTLE: u64 = 20;
+/// What a pass through a loop of the program counts.
+const PASS: u64 = 5;
 
 /// Where [`Run::advance_until_scan`] stopped.
 #[derive(Clone, Debug, PartialEq)]
@@ -108,6 +113,9 @@ pub struct Run {
     /// Counts the times the circuit was solved anew.
     changes: u64,
     plc: Controller,
+    /// What was computed so far and up to where it may go ([`Run::allow`]).
+    work: u64,
+    allowed: u64,
 }
 
 impl Run {
@@ -164,6 +172,8 @@ impl Run {
             pistons: (0..circuit.motions.len()).map(|m| circuit.fluid.cylinders.iter().position(|c| c.motion == Some(m) && c.driven && circuit.motions[m].derived)).collect(),
             changes: 0,
             plc,
+            work: 0,
+            allowed: u64::MAX,
             time: 0.0,
             circuit,
         };
@@ -512,6 +522,29 @@ impl Run {
         self.events.push(Event { time: self.time, device, on });
     }
 
+    /// Limits what is computed from now on; when it is used up the time stands still
+    /// ([`Run::exhausted`]). Counted, not measured: the same steps end at the same time on
+    /// every computer. A cycle of the PLC counts the devices and paths of the circuit, a
+    /// change of state twenty times that, a pass through a loop of the program five.
+    pub fn allow(&mut self, work: u64) {
+        self.allowed = self.work().saturating_add(work);
+    }
+
+    /// Ends the limit of [`Run::allow`].
+    pub fn allow_all(&mut self) {
+        self.allowed = u64::MAX;
+    }
+
+    /// What was computed so far, counted as [`Run::allow`] says.
+    pub fn work(&self) -> u64 {
+        self.work.saturating_add(self.plc.passes().saturating_mul(PASS))
+    }
+
+    /// What [`Run::allow`] allowed is used up.
+    pub fn exhausted(&self) -> bool {
+        self.work() > self.allowed
+    }
+
     /// Lets the time pass: relays pick up and drop out, timers run down.
     pub fn advance(&mut self, seconds: f64) {
         self.advance_observed(seconds, &mut |_| {});
@@ -530,18 +563,25 @@ impl Run {
     /// Lets the time pass up to the time `end`, like [`Run::advance_observed`], and stops at
     /// a cycle of a PLC outside the simulation with what it reads. The time stays there
     /// until [`Run::complete_scan`] gives its outputs; a further call without them lets
-    /// the outputs stay as they were.
+    /// the outputs stay as they were. The time stops short of `end` once what
+    /// [`Run::allow`] allowed is used up.
     pub fn advance_until_scan(&mut self, end: f64, seen: &mut dyn FnMut(&Run)) -> Advance {
         let end = end.max(self.time);
         let mut budget = MAX_EVENTS;
+        let size = (1 + self.circuit.devices.len() + self.circuit.branches.len()) as u64;
         while budget > 0 {
+            if self.exhausted() {
+                return Advance::Done;
+            }
             let event = self.next_event().filter(|t| *t <= end + EPS);
             let cycle = self.plc.next_scan().filter(|t| *t <= end + EPS);
             let Some(next) = [event, cycle].into_iter().flatten().min_by(f64::total_cmp) else { break };
             self.pass(next - self.time);
             self.time = next.max(self.time);
+            self.work += size;
             let mut changed = event.is_some_and(|t| t <= self.time + EPS);
             if changed {
+                self.work += SETTLE * size;
                 budget -= 1;
                 for d in 0..self.due.len() {
                     if self.due[d].is_some_and(|t| t <= self.time + EPS) {
@@ -563,6 +603,7 @@ impl Run {
                     return Advance::Scan(self.plc.begin(&self.circuit.points, &inputs, self.time));
                 }
                 if self.scan() {
+                    self.work += SETTLE * size;
                     self.settle();
                     changed = true;
                 }

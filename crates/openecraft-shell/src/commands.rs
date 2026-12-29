@@ -78,6 +78,8 @@ pub enum Cmd {
     Rotate,
     Mirror,
     BringToFront,
+    BringForward,
+    SendBackward,
     SendToBack,
     Align,
     Distribute,
@@ -510,6 +512,8 @@ pub fn changes_page(cmd: Cmd) -> bool {
             | Cmd::Rotate
             | Cmd::Mirror
             | Cmd::BringToFront
+            | Cmd::BringForward
+            | Cmd::SendBackward
             | Cmd::SendToBack
             | Cmd::MoveBy
             | Cmd::MultipleCopy
@@ -735,9 +739,13 @@ pub static ALL: &[Def] = &[
         .tip(tr_const!("Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone")),
     d(C::Rotate, "rotate", tr_const!("Rotate"), I::Rotate).keys("R").canvas().tip(tr_const!("Rotate (selection or symbol being placed)")),
     d(C::Mirror, "mirror", tr_const!("Mirror"), I::Mirror).keys("M").canvas().tip(tr_const!("Mirror (selection or symbol being placed)")),
-    d(C::BringToFront, "bring_to_front", tr_const!("Bring to front"), I::ChevronUp)
+    d(C::BringToFront, "bring_to_front", tr_const!("Bring to front"), I::ToFront)
         .tip(tr_const!("Draws the selected symbols, texts, pictures and shapes over the others of their kind")),
-    d(C::SendToBack, "send_to_back", tr_const!("Send to back"), I::ChevronDown)
+    d(C::BringForward, "bring_forward", tr_const!("Bring forward"), I::ChevronUp)
+        .tip(tr_const!("Draws the selected symbols, texts, pictures and shapes over the next one of their kind that overlaps them")),
+    d(C::SendBackward, "send_backward", tr_const!("Send backward"), I::ChevronDown)
+        .tip(tr_const!("Draws the selected symbols, texts, pictures and shapes under the next one of their kind that overlaps them")),
+    d(C::SendToBack, "send_to_back", tr_const!("Send to back"), I::ToBack)
         .tip(tr_const!("Draws the selected symbols, texts, pictures and shapes under the others of their kind")),
     d(C::Align, "align", tr_const!("Align"), I::Align).menu(),
     d(C::Distribute, "distribute", tr_const!("Distribute"), I::Distribute).menu(),

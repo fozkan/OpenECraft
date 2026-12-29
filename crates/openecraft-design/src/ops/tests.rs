@@ -50,7 +50,26 @@ fn moving_symbols_alone_leaves_the_drawn_items_where_they_are() {
 }
 
 #[test]
+fn restack_steps_over_the_next_item_that_overlaps() {
+    let symbols = Project::default().symbol_table();
+    let mut page = Page::default();
+    // 1, 3 and 4 lie on each other, 2 is far away.
+    for (id, x) in [(1, 0.0), (2, 500.0), (3, 5.0), (4, 5.0)] {
+        page.graphics_mut().shapes_mut().push(Shape { id, kind: ShapeKind::Rect, a: crate::geom::p(x, 0.0), b: crate::geom::p(x + 20.0, 20.0), ..Default::default() });
+    }
+    let order = |page: &Page| page.graphics().shapes().iter().map(|s| s.id).collect::<Vec<u64>>();
+    assert_eq!(restack(&symbols, &mut page, &BTreeSet::from([1]), Order::Forward), 1);
+    assert_eq!(order(&page), [2, 3, 1, 4], "over 3, not only over 2, which it does not touch");
+    assert_eq!(restack(&symbols, &mut page, &BTreeSet::from([4]), Order::Backward), 1);
+    assert_eq!(order(&page), [2, 3, 4, 1]);
+    assert_eq!(restack(&symbols, &mut page, &BTreeSet::from([1]), Order::Forward), 0, "already over all it touches");
+    assert_eq!(restack(&symbols, &mut page, &BTreeSet::from([2]), Order::Forward), 0, "touches nothing");
+    assert_eq!(order(&page), [2, 3, 4, 1]);
+}
+
+#[test]
 fn restack_brings_placements_to_the_front_or_back_of_their_kind() {
+    let symbols = Project::default().symbol_table();
     let mut page = Page::default();
     for id in 1..=3 {
         page.symbols.push(SymbolInst { id, sym: "coil".into(), ..Default::default() });
@@ -62,13 +81,13 @@ fn restack_brings_placements_to_the_front_or_back_of_their_kind() {
     let order = |page: &Page| -> (Vec<u64>, Vec<u64>, Vec<u64>) {
         (page.symbols.iter().map(|s| s.id).collect(), page.texts.iter().map(|t| t.id).collect(), page.graphics().shapes().iter().map(|s| s.id).collect())
     };
-    assert_eq!(restack(&mut page, &BTreeSet::from([1, 4, 6]), true), 3);
+    assert_eq!(restack(&symbols, &mut page, &BTreeSet::from([1, 4, 6]), Order::Front), 3);
     assert_eq!(order(&page), (vec![2, 3, 1], vec![5, 4], vec![7, 6]));
-    assert_eq!(restack(&mut page, &BTreeSet::from([3, 6]), false), 2);
+    assert_eq!(restack(&symbols, &mut page, &BTreeSet::from([3, 6]), Order::Back), 2);
     assert_eq!(order(&page), (vec![3, 2, 1], vec![5, 4], vec![6, 7]));
-    assert_eq!(restack(&mut page, &BTreeSet::from([99]), true), 0, "no such item, nothing moves");
+    assert_eq!(restack(&symbols, &mut page, &BTreeSet::from([99]), Order::Front), 0, "no such item, nothing moves");
     assert_eq!(order(&page), (vec![3, 2, 1], vec![5, 4], vec![6, 7]));
-    assert_eq!(restack(&mut page, &BTreeSet::from([1]), true), 0, "already in front, nothing moves");
+    assert_eq!(restack(&symbols, &mut page, &BTreeSet::from([1]), Order::Front), 0, "already in front, nothing moves");
     assert_eq!(order(&page), (vec![3, 2, 1], vec![5, 4], vec![6, 7]));
 }
 

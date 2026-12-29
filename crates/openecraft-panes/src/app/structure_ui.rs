@@ -4,6 +4,7 @@
 //! order, the page tree and the work areas.
 
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::row_menu::{self, Offered};
 use openecraft_i18n::{tr, tr_fmt};
 use super::{edit_copy, plugins_ui};
 use crate::session::Session;
@@ -290,6 +291,7 @@ pub fn code_list(ui: &mut egui::Ui, st: &mut StructureUi, structures: &mut Struc
             ui.label("");
             ui.end_row();
             for r in rows {
+                let menu = row_menu::begin(ui, ("code", kind.key, &r.id));
                 match &mut st.renaming_code {
                     Some((k, old, new)) if *k == kind && *old == r.id => {
                         ui.horizontal(|ui| {
@@ -312,7 +314,7 @@ pub fn code_list(ui: &mut egui::Ui, st: &mut StructureUi, structures: &mut Struc
                 ui.label(r.pages.to_string());
                 ui.horizontal(|ui| {
                     if st.renaming_code.as_ref().is_some_and(|(k, old, _)| *k == kind && *old == r.id) {
-                        if ui.button(tr("Rename")).on_hover_text(tr("Renames the code on all pages")).clicked() {
+                        if ui.button(tr("Rename")).on_hover_text(tr("Renames the code on all pages")).offered(tr("Rename")).clicked() {
                             if let Some((k, old, new)) = st.renaming_code.take() {
                                 *action = Some(Action::Edit(Step::RenameCode(k, old, new)));
                             }
@@ -343,6 +345,7 @@ pub fn code_list(ui: &mut egui::Ui, st: &mut StructureUi, structures: &mut Struc
                     }
                 });
                 ui.end_row();
+                menu.end(ui);
             }
         });
     });
@@ -374,7 +377,8 @@ pub fn page_tree_settings(ui: &mut egui::Ui, structures: &Structures, action: &m
         let mut swap = None;
         let mut remove = None;
         for (i, l) in levels.iter().enumerate() {
-            ui.group(|ui| {
+            let menu = row_menu::begin(ui, ("page level", l.title()));
+            let level = ui.group(|ui| {
                 ui.label(format!("{} {}", l.prefix(), l.title()));
                 if ui.add_enabled_ui(i > 0, |ui| icons::button(ui, Icon::Previous, tr("One level up"))).inner.clicked() {
                     swap = Some(i - 1);
@@ -386,6 +390,7 @@ pub fn page_tree_settings(ui: &mut egui::Ui, structures: &Structures, action: &m
                     remove = Some(i);
                 }
             });
+            menu.end_at(ui, &[level.response.rect]);
         }
         if let Some(i) = swap {
             levels.swap(i, i + 1);
@@ -559,6 +564,7 @@ pub fn structure_pane(session: &mut Session, plugins: &Plugins, st: &mut Structu
                         }
                         let mut hidden: Option<(Aspect, usize)> = None;
                         for (i, (depth, aspect, id, own)) in tree.iter().enumerate() {
+                            let menu = row_menu::begin(ui, ("identifier", aspect, id));
                             let (aspect, depth) = (*aspect, *depth);
                             let r = own.map(|k| &rows[k]);
                             let ident = aspect.format(id);
@@ -627,7 +633,7 @@ pub fn structure_pane(session: &mut Session, plugins: &Plugins, st: &mut Structu
                             ui.horizontal(|ui| {
                                 let renaming = st.renaming.as_ref().is_some_and(|(a, old, _)| *a == aspect && old == id);
                                 if renaming {
-                                    if ui.button(tr("Rename")).on_hover_text(tr("Renames the identifier and the levels below it on all pages and in all device tags")).clicked() {
+                                    if ui.button(tr("Rename")).on_hover_text(tr("Renames the identifier and the levels below it on all pages and in all device tags")).offered(tr("Rename")).clicked() {
                                         if let Some((a, old, new)) = st.renaming.take() {
                                             action = Some(Action::Edit(Step::Rename(a, old, new)));
                                         }
@@ -659,6 +665,7 @@ pub fn structure_pane(session: &mut Session, plugins: &Plugins, st: &mut Structu
                                 }
                             });
                             ui.end_row();
+                            menu.end(ui);
                         }
                     });
                 });
@@ -711,6 +718,7 @@ pub fn structure_pane(session: &mut Session, plugins: &Plugins, st: &mut Structu
                         ui.label("");
                         ui.end_row();
                         for (i, w) in structures.work_areas.iter_mut().enumerate() {
+                            let menu = row_menu::begin(ui, ("work area", row_menu::content(w)));
                             ui.add(openecraft_ui::ui_kit::text_field(ui, &mut w.name, 120.0));
                             for a in Aspect::ALL {
                                 ui.add(egui::TextEdit::singleline(w.filter.get_mut(a)).desired_width(80.0));
@@ -719,6 +727,7 @@ pub fn structure_pane(session: &mut Session, plugins: &Plugins, st: &mut Structu
                                 action = Some(Action::Edit(Step::DeleteWorkArea(i, w.name.clone())));
                             }
                             ui.end_row();
+                            menu.end(ui);
                         }
                     });
                 });

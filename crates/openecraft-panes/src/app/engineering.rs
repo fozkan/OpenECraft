@@ -1,6 +1,7 @@
 //! Engineering windows: macros, terminal strips, PLC overview and marking.
 
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::row_menu::{self, Offered};
 use openecraft_i18n::{tr, tr_fmt};
 use crate::editor::{EguiDraw, Palette};
 use crate::session::Session;
@@ -101,7 +102,7 @@ fn macro_row(ui: &mut egui::Ui, lib: &MacroLibrary, selected: Option<&str>, name
     let Some(m) = lib.get(name) else { return };
     let icon = if m.kind == MacroKind::Page { "🗋" } else { "☐" };
     let sel = selected == Some(name);
-    if ui.selectable_label(sel, format!("{icon} {}", m.name)).on_hover_text(&m.description).clicked() {
+    if ui.selectable_label(sel, format!("{icon} {}", m.name)).on_hover_text(&m.description).opens("macros", name, sel).clicked() {
         *pick = Some(m.name.clone());
     }
 }
@@ -324,6 +325,7 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                                 ui.label("");
                                 ui.end_row();
                                 for (vi, vs) in m.value_sets.iter_mut().enumerate() {
+                                    let menu = row_menu::begin(ui, ("value set", &m.name, row_menu::content(vs)));
                                     ui.add_sized([110.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut vs.name));
                                     for (ph, _) in &labels {
                                         ui.add_sized([100.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(vs.values.entry(ph.to_string()).or_default()));
@@ -332,6 +334,7 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                                         remove = Some(vi);
                                     }
                                     ui.end_row();
+                                    menu.end(ui);
                                 }
                             });
                         });
@@ -367,15 +370,17 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                     });
                 }
                 ui.add_space(6.0);
+                let menu = row_menu::actions(ui, "macros");
                 ui.horizontal_wrapped(|ui| {
                     let label = if m.kind == MacroKind::Page { tr("➕ Insert as new page") } else { tr("➕ Insert (click into the page)") };
-                    if ui.button(label).clicked() {
+                    if ui.button(label).offered(label).clicked() {
                         out.action = Some(MacroAction::Insert(i));
                     }
                     if icons::text_button(ui, Icon::Delete, tr("Delete macro")).clicked() {
                         delete = Some(i);
                     }
                 });
+                menu.end_actions(ui.ctx());
             });
         });
     });
@@ -887,16 +892,17 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
                         ui.end_row();
                         continue;
                     };
+                    let menu = row_menu::begin(ui, ("terminal", t.id));
                     let mut moved = None;
                     ui.horizontal(|ui| {
                         if let Some(why) = shut.moves.get(i).and_then(Option::as_ref) {
                             ui.label(RichText::new("🔒").color(crate::style::lock())).on_hover_text(why);
                             return;
                         }
-                        if ui.add_enabled_ui(commands && i > 0, |ui| icons::button(ui, Icon::ChevronUp, tr("Move up"))).inner.on_disabled_hover_text(&off).clicked() {
+                        if ui.add_enabled_ui(commands && i > 0, |ui| icons::button(ui, Icon::ChevronUp, tr("Move up"))).inner.refused(&off).clicked() {
                             moved = Some(true);
                         }
-                        if ui.add_enabled_ui(commands && i + 1 < placed, |ui| icons::button(ui, Icon::ChevronDown, tr("Move down"))).inner.on_disabled_hover_text(&off).clicked() {
+                        if ui.add_enabled_ui(commands && i + 1 < placed, |ui| icons::button(ui, Icon::ChevronDown, tr("Move down"))).inner.refused(&off).clicked() {
                             moved = Some(false);
                         }
                     });
@@ -934,10 +940,11 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
                     ui.label(&r.internal);
                     ui.label(&r.potential);
                     ui.label(&r.function_text);
-                    if ui.link(&r.location).clicked() {
+                    if ui.link(&r.location).offered(tr("Show")).clicked() {
                         out.jump = Some((t.page, t.id));
                     }
                     ui.end_row();
+                    menu.end(ui);
                 }
             });
         });
@@ -1065,6 +1072,7 @@ pub fn plc_overview_pane(session: &mut Session, plugins: &Plugins, st: &mut Engi
                 // its new address sorts it elsewhere.
                 let shown = session.probe.shown(&session.prj, &session.analysis, session.page, &[], &points);
                 for p in &points {
+                    let menu = row_menu::begin(ui, (p.id, p.channel_index));
                     let key = (p.id, p.channel_index);
                     let probed = shown.plc.contains(&(p.page, p.id, p.channel_index));
                     if ui.selectable_label(probed, &p.card).clicked() {
@@ -1097,10 +1105,11 @@ pub fn plc_overview_pane(session: &mut Session, plugins: &Plugins, st: &mut Engi
                         edits.push((p.clone(), addr, symbolic, text));
                     }
                     ui.label(&p.connected);
-                    if ui.link(&p.location).clicked() {
+                    if ui.link(&p.location).offered(tr("Show")).clicked() {
                         out.jump = Some((p.page, p.id));
                     }
                     ui.end_row();
+                    menu.end(ui);
                 }
             });
             if points.is_empty() {

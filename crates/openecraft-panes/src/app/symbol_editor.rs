@@ -3,6 +3,7 @@
 
 use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::ui_kit;
+use openecraft_ui::row_menu::{self, Offered};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use crate::editor::{EguiDraw, Palette};
 use openecraft_core::dxf::DxfStyle;
@@ -701,16 +702,18 @@ pub fn builtin_properties(ui: &mut egui::Ui, prj: &Project, def: &symbols::Symbo
         ui.label(tr_fmt!("Project copies: {}", copies.join(", ")));
     }
     ui.separator();
+    let menu = row_menu::actions(ui, "symbol");
     ui.horizontal_wrapped(|ui| {
         let shut = kept(sections, |l| l.library());
         let copy = ui.add_enabled_ui(shut.is_none(), |ui| icons::text_button(ui, Icon::SymbolEditor, tr_fmt!("Copy into project and edit all {} placements", count).as_str())).inner;
-        if copy.on_disabled_hover_text(shut.unwrap_or_default()).on_hover_text(tr("Copies the built-in symbol into the symbols of the project and draws all its placements with the copy, so that a change of the copy shows on them")).clicked() {
+        if copy.refused(shut.unwrap_or_default()).on_hover_text(tr("Copies the built-in symbol into the symbols of the project and draws all its placements with the copy, so that a change of the copy shows on them")).clicked() {
             action = Some(Action::EditBuiltin(def.key.to_string(), String::new()));
         }
         if icons::text_button(ui, Icon::Markup, tr("Place in schematic")).clicked() {
             action = Some(Action::Place(def.key.to_string()));
         }
     });
+    menu.end_actions(ui.ctx());
     if let Some(outside) = Outside::of(prj, def.key, sections) {
         ui.weak(outside.label());
     }
@@ -2105,14 +2108,15 @@ pub fn symbol_editor_pane(session: &mut Session, se: &mut SymbolEditor, drawing:
                     if let Some(a) = ui_kit::card(ui, |ui| input_properties(ui, se, u)) {
                         action = Some(a);
                     }
+                    let menu = row_menu::actions(ui, "symbol");
                     ui.horizontal_wrapped(|ui| {
                         if ui.add_enabled_ui(symlib::problems(u).is_empty(), |ui| icons::text_button(ui, Icon::Markup, tr("Place in schematic"))).inner.clicked() {
                             action = Some(Action::Place(u.key.clone()));
                         }
-                        if ui.button(tr("Duplicate")).clicked() {
+                        if ui.button(tr("Duplicate")).offered(tr("Duplicate")).clicked() {
                             action = Some(Action::Duplicate(si, prj.symbols[si].key.clone()));
                         }
-                        let del = ui.add_enabled_ui(usage == 0, |ui| icons::text_button(ui, Icon::Delete, tr("Delete"))).inner.on_disabled_hover_text(tr("The symbol is placed in the project"));
+                        let del = ui.add_enabled_ui(usage == 0, |ui| icons::text_button(ui, Icon::Delete, tr("Delete"))).inner.refused(tr("The symbol is placed in the project"));
                         if del.clicked() {
                             action = Some(Action::Delete(si, prj.symbols[si].key.clone()));
                         }
@@ -2120,6 +2124,7 @@ pub fn symbol_editor_pane(session: &mut Session, se: &mut SymbolEditor, drawing:
                             action = Some(Action::SaveShipped(prj.symbols[si].key.clone()));
                         }
                     });
+                    menu.end_actions(ui.ctx());
                 });
             });
             se.props = panel.response.rect;
@@ -2215,7 +2220,7 @@ pub fn symbol_editor_pane(session: &mut Session, se: &mut SymbolEditor, drawing:
                             let text = if r.count > 0 { format!("{}  ({}×)", r.name, r.count) } else { r.name.clone() };
                             let text = if r.retired { tr_fmt!("{} (retired)", text) } else { text };
                             let text = if r.builtin { RichText::new(text).italics() } else { RichText::new(text) };
-                            let row = ui.selectable_label(se.sel.as_ref() == Some(&r.key), text);
+                            let row = ui.selectable_label(se.sel.as_ref() == Some(&r.key), text).opens("symbol", &r.key, se.sel.as_ref() == Some(&r.key));
                             let row = if r.builtin {
                                 row.on_hover_text(tr("Built-in symbol: read only. Copy it into the project to change it."))
                             } else if let Some(d) = builtin_def(&r.based_on) {

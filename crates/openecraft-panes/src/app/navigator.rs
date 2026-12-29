@@ -2,6 +2,7 @@
 //! unplaced functions, strips / plugs and PLC (each a docked pane).
 
 use super::*;
+use openecraft_ui::row_menu::Offered;
 use openecraft_api::Plugins;
 use openecraft_core::structure;
 
@@ -38,7 +39,7 @@ pub fn free_entry(ui: &mut egui::Ui, id: (&str, &str, &str), payload: crate::edi
         ui.weak(format!("🔒 {text}")).on_hover_text(why);
         return false;
     }
-    drag_source(ui, ui.make_persistent_id(id), payload, |ui| ui.selectable_label(false, RichText::new(text).weak()).on_hover_text(tr("Click, or drag it into the page"))).clicked()
+    drag_source(ui, ui.make_persistent_id(id), payload, |ui| ui.selectable_label(false, RichText::new(text).weak()).on_hover_text(tr("Click, or drag it into the page"))).offered(tr("Place")).clicked()
 }
 
 /// The pages marked in the page list (Ctrl+click, Shift+click), by their places: copied

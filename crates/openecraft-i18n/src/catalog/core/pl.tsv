@@ -1466,7 +1466,6 @@ Only revisions that are not released can be submitted	Przesłać można tylko re
 Only symbols of the symbol library can be scaled	Skalować można tylko symbole z biblioteki symboli
 Only {}	Tylko {}
 Only {} of {} items were sent: {} cannot be written ({})	Wysłano tylko {} z {} elementów: nie można zapisać {} ({})
-Open	Otwarte
 Open area	Strefa antypaniczna
 Open connection point {} ({})	Otwarty punkt połączenia {} ({})
 Open connection points of terminals on a jumper	Otwarte punkty połączenia zacisków na mostku
@@ -2073,6 +2072,7 @@ Signal name	Nazwa sygnału
 Signed by	Podpisał
 Signed on	Data podpisu
 Silencer	Tłumik
+Simulation {}, step {}: stopped within {}, the circuit and the program of the PLC have too much to compute; the steps after it are not played	Symulacja {}, krok {}: zatrzymana w {}, obwód i program PLC mają zbyt wiele do obliczenia; dalsze kroki nie są odtwarzane
 Simulation {}, step {}: the current of {} is {} A, expected less than {} A	Symulacja {}, krok {}: prąd {} wynosi {} A, oczekiwano mniej niż {} A
 Simulation {}, step {}: the current of {} is {} A, expected more than {} A	Symulacja {}, krok {}: prąd {} wynosi {} A, oczekiwano więcej niż {} A
 Simulation {}, step {}: the power of {} is {} W, expected less than {} W	Symulacja {}, krok {}: moc {} wynosi {} W, oczekiwano mniej niż {} W
@@ -2083,6 +2083,7 @@ Simulation {}, step {}: {} cannot be operated by hand	Symulacja {}, krok {}: {} 
 Simulation {}, step {}: {} does not turn forward	Symulacja {}, krok {}: {} nie obraca się w prawo
 Simulation {}, step {}: {} does not turn in reverse	Symulacja {}, krok {}: {} nie obraca się w lewo
 Simulation {}, step {}: {} does not work, expected to work	Symulacja {}, krok {}: {} nie pracuje, oczekiwano pracy
+Simulation {}, step {}: {} goes beyond the {} s a scenario may take; the steps from here on are not played	Symulacja {}, krok {}: {} przekracza {} s, które może trwać scenariusz; kroki od tego miejsca nie są odtwarzane
 Simulation {}, step {}: {} is not a device of the circuit	Symulacja {}, krok {}: {} nie jest urządzeniem obwodu
 Simulation {}, step {}: {} is off, expected on	Symulacja {}, krok {}: {} jest wył., oczekiwano wł.
 Simulation {}, step {}: {} is on, expected off	Symulacja {}, krok {}: {} jest wł., oczekiwano wył.
@@ -2385,6 +2386,7 @@ The missing history of {} library items was added to the master library	Brakują
 The netlist has no component {} with connected pins	Lista połączeń nie zawiera komponentu {} z podłączonymi pinami
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	Lista połączeń nie zawiera złączy (oznaczenia J, P, X, CN, TB): podaj komponenty, których piny są przyłączami płytki
 The next free id is already in use	Następny wolny identyfikator jest już zajęty
+The number of the simulation step is too large: {}	Liczba w kroku symulacji jest za duża: {}
 The numbering scheme chosen for the revision index is in no standard of the project any more and does not apply: choose another one, or restore its file	Schematu numeracji wybranego dla indeksu rewizji nie ma już w żadnej normie projektu i nie obowiązuje: wybierz inny lub przywróć jego plik
 The numbering scheme of the kind {} comes from standard {}, further down the list than {}	Schemat numeracji rodzaju {} pochodzi z normy {}, niżej na liście niż {}
 The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Schemat numeracji rodzaju {} pochodzi z normy {}: aby zmienić schemat projektu, usuń go z normy lub usuń normę z listy
@@ -2448,6 +2450,7 @@ The room of the line-up with its pumps: pump motors fed through cable glands in 
 The scale must be greater than 0	Skala musi być większa od 0
 The scheme needs a name	Schemat wymaga nazwy
 The separator of join stays its first argument	Separator funkcji join pozostaje jej pierwszym argumentem
+The simulation stopped at {} s in the step {}: the circuit and the program of the PLC have too much to compute. Wait for a shorter time or give the PLC a longer cycle	Symulacja zatrzymała się po {} s w kroku {}: obwód i program PLC mają zbyt wiele do obliczenia. Skróć czas oczekiwania albo ustaw dłuższy cykl PLC
 The slanted walls of {} rooms: they got corners at right angles	Ukośne ściany pomieszczeń (liczba: {}): otrzymały narożniki pod kątem prostym
 The subproject needs a name	Podprojekt wymaga nazwy
 The symbol has no connection points.	Symbol nie ma punktów połączeń.
@@ -2695,6 +2698,7 @@ Wiring machine job list (CSV)	Lista zleceń dla automatu do obróbki przewodów 
 Wiring marks	Znaczniki okablowania
 Wiring problem {} – {}: {}	Problem z okablowaniem {} – {}: {}
 With the reference drawings themselves (with reference)	Z samymi rysunkami referencyjnymi (z odwołaniem)
+With the step {} the simulated time is longer than the {} s one call or scenario may take	Z krokiem {} symulowany czas przekracza {} s, które może trwać jedno wywołanie lub scenariusz
 Within a suite, free-standing	Wewnątrz szeregu, wolnostojąca
 Within a suite, wall mounted	Wewnątrz szeregu, montaż naścienny
 Within a suite, wall mounted, roof covered	Wewnątrz szeregu, montaż naścienny, dach zakryty

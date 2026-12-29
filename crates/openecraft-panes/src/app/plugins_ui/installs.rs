@@ -10,6 +10,7 @@ use openecraft_api::{Origin, Plugins};
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_plugin_trust::company::{Company, Outcome};
 use openecraft_ui::ui_kit::{card, card_header, chip, row_from_right};
+use openecraft_ui::row_menu::{self, Offered};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
@@ -262,8 +263,10 @@ pub fn installed_plugins(ui: &mut egui::Ui, st: &mut Installs, plugins: &Plugins
             Some(Err(e)) => _ = ui.colored_label(crate::style::error(), e),
             Some(Ok(rows)) => {
                 for row in rows {
+                    let menu = row_menu::begin(ui, ("installed", &row.plugin.id));
                     ui.separator();
                     ui.push_id(&row.plugin.id, |ui| step = plugin_row(ui, row, &st.newer, &mut st.asked, busy, loaded(plugins, &st.dir, &row.plugin.id)).or(step.take()));
+                    menu.end(ui);
                 }
                 if !rows.is_empty() {
                     ui.separator();
@@ -300,21 +303,21 @@ fn plugin_row(ui: &mut egui::Ui, row: &Row, newer: &Newer, asked: &mut Option<St
             chip(ui, &p.version);
         }
         if let Some(Ok(Some(version))) = newer {
-            if ui.add_enabled(!busy, egui::Button::new(tr_fmt!("Update to {}", version))).clicked() {
+            if ui.add_enabled(!busy, egui::Button::new(tr_fmt!("Update to {}", version))).offered(&tr_fmt!("Update to {}", version)).clicked() {
                 step = Some(Step::Update(p.id.clone()));
             }
         }
-        if !loaded && row.error.is_none() && ui.add_enabled(!busy, egui::Button::new(tr("Load plugin"))).clicked() {
+        if !loaded && row.error.is_none() && ui.add_enabled(!busy, egui::Button::new(tr("Load plugin"))).offered(tr("Load plugin")).clicked() {
             step = Some(Step::Load(p.id.clone()));
         }
         if asked.as_ref() != Some(&p.id) {
-            if ui.add_enabled(!busy, egui::Button::new(tr("Uninstall"))).clicked() {
+            if ui.add_enabled(!busy, egui::Button::new(tr("Uninstall"))).offered(tr("Uninstall")).clicked() {
                 *asked = Some(p.id.clone());
             }
             return;
         }
         ui.label(tr_fmt!("Uninstall {} and delete its folder?", p.id));
-        if ui.add_enabled(!busy, egui::Button::new(tr("Uninstall"))).clicked() {
+        if ui.add_enabled(!busy, egui::Button::new(tr("Uninstall"))).offered(tr("Uninstall")).clicked() {
             step = Some(Step::Uninstall(p.id.clone()));
         }
         if ui.button(tr("Cancel")).clicked() {

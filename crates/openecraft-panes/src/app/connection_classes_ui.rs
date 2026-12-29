@@ -3,6 +3,7 @@
 //! class take its values unless set on the wire; the class never joins their nets.
 
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::row_menu;
 use openecraft_i18n::{tr, tr_fmt};
 use crate::session::Session;
 use super::{edit_copy, keep_refusal, show_refusal, stale_list};
@@ -65,6 +66,7 @@ pub fn connection_classes_pane(session: &mut Session, ui: &mut egui::Ui) -> Opti
             }
             ui.end_row();
             for (i, c) in classes.iter_mut().enumerate() {
+                let menu = row_menu::begin(ui, row_menu::content(c));
                 if let Some(step) = name_field(ui, i, &c.name) {
                     steps.push(step);
                 }
@@ -77,6 +79,7 @@ pub fn connection_classes_pane(session: &mut Session, ui: &mut egui::Ui) -> Opti
                     steps.push(Step::Remove(i, c.name.clone()));
                 }
                 ui.end_row();
+                menu.end(ui);
             }
         });
         if classes.is_empty() {

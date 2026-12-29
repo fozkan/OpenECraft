@@ -12,6 +12,7 @@ use egui::{Color32, RichText, TextEdit};
 use openecraft_core::inspection::{self as insp, Field, HeaderField, Report, SourceField, Verdict};
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::row_menu::{self, Offered};
 use std::collections::HashMap;
 
 #[derive(Default)]
@@ -419,12 +420,17 @@ pub fn source_card(ui: &mut egui::Ui, st: &mut InspectionUi, s: &insp::Source, c
 pub fn circuit_card(ui: &mut egui::Ui, st: &mut InspectionUi, c: &insp::Circuit, changes: &mut Vec<Change>, jump: &mut Option<(usize, u64)>) {
     CollapsingState::load_with_default_open(ui.ctx(), ui.make_persistent_id(("insp_circuit", &c.circuit)), false)
         .show_header(ui, |ui| {
-            ui.strong(&c.circuit);
+            let menu = row_menu::begin(ui, ("circuit", &c.circuit));
+            // The entry of the button in the body, which is not drawn while the circuit is closed.
+            if ui.strong(&c.circuit).chosen(tr("Show in the schematic")) {
+                *jump = Some(c.target);
+            }
             match &c.description {
                 Some(d) => ui.weak(d),
                 None => ui.colored_label(crate::style::warning(), tr("missing")),
             };
             badge(ui, c.verdict);
+            menu.end_at(ui, &[ui.min_rect()]);
         })
         .body(|ui| {
             egui::Grid::new(("insp_circuit_facts", &c.circuit)).num_columns(2).show(ui, |ui| {

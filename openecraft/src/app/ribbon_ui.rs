@@ -291,9 +291,10 @@ impl App {
                     if def.kind == Kind::Menu {
                         let enabled = self.cmd_enabled(c);
                         ui.add_enabled_ui(enabled, |ui| {
-                            let button = egui::containers::menu::SubMenuButton::new(tr(def.title));
+                            let button = egui::containers::menu::SubMenuButton::new((icons::room(ui), tr(def.title)));
                             let button = if commands::stays_open(c) { button.config(egui::containers::menu::MenuConfig::new().close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)) } else { button };
-                            button.ui(ui, |ui| self.cmd_menu(ui, c));
+                            let (r, _) = button.ui(ui, |ui| self.cmd_menu(ui, c));
+                            icons::before_text(ui, &r, def.icon, false);
                         });
                     } else {
                         self.cmd_button(ui, c);

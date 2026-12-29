@@ -147,3 +147,19 @@ fn an_edit_during_the_switch_goes_to_the_other_branch() {
     assert_eq!((p.s.prj.pages[2].description.as_str(), files(&p).pages[2].description.as_str()), ("During", "During"));
     assert_ne!(p.s.prj.pages[1].description, "Other");
 }
+
+#[test]
+fn the_menu_of_a_branch_switches_to_it_or_deletes_it() {
+    use crate::test_steps::{choose, row_menu};
+    let branch = |name: &str, remote: Option<&str>| Branch { name: name.into(), remote: remote.map(String::from), here: false, elsewhere: None };
+    let mut found = super::super::tests::nothing_found();
+    found.branches = vec![branch("one", None), branch("two", None), branch("far", Some("origin"))];
+    let (mut name, ctx) = (String::new(), egui::Context::default());
+    let mut pane = |ui: &mut egui::Ui| list(&found, &mut name, true, ui);
+    let menu = row_menu(&ctx, "two", 0, &mut pane);
+    assert!(["Switch to it", "Delete"].iter().all(|e| menu.iter().any(|t| t == e)), "{menu:?}");
+    assert_eq!(choose(&ctx, "Delete", &mut pane).into_iter().flatten().collect::<Vec<_>>(), [Act::Delete("two".into())]);
+    let menu = row_menu(&ctx, "far", 0, &mut pane);
+    assert!(!menu.iter().any(|t| t == "Delete"), "the branch of a remote stays: {menu:?}");
+    assert_eq!(choose(&ctx, "Switch to it", &mut pane).into_iter().flatten().collect::<Vec<_>>(), [Act::Switch(found.branches[2].clone())]);
+}

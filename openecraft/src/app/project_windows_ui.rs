@@ -87,6 +87,7 @@ impl App {
     /// The window with the focus puts its project in front, and its state in `session`
     /// for the frame: ribbon, keys and commands act on the project in front.
     pub(super) fn follow_front_window(&mut self, ctx: &egui::Context) {
+        let before = self.projects.front;
         if self.projects.ids().len() > 1 {
             let focused = ctx.input(|i| i.raw.viewports.iter().find(|(_, v)| v.focused == Some(true)).map(|(id, _)| *id));
             match focused {
@@ -100,6 +101,10 @@ impl App {
             }
         }
         self.close_orphans(ctx);
+        if self.projects.front != before {
+            // A pane without a project of its own shows the one in front.
+            openecraft_ui::row_menu::close_all();
+        }
         self.activate(self.projects.front);
     }
 

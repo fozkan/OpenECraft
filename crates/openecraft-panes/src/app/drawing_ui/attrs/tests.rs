@@ -201,3 +201,25 @@ fn a_text_is_limited_to_a_language_like_any_other_attribute() {
     visit(&mut object, &On::default(), &mut take_from(&[Attr::Languages(german.clone())]));
     assert!(matches!(&object, Object::Text(t) if t.languages == german));
 }
+
+#[test]
+fn symbols_are_told_apart_and_show_only_what_all_of_them_have() {
+    let mut kit = kit(&[921, 922, 923]);
+    let page = kit.session.page;
+    let mut prj = kit.session.prj.clone();
+    let symbol = |id, sym: &str, x| SymbolInst { id, sym: sym.into(), pos: p(x, 200.0), label: "L1".into(), pins: vec![String::new(); 2], ..Default::default() };
+    prj.pages[page].symbols = vec![symbol(921, "coil", 20.0), symbol(922, "intr", 60.0), symbol(923, "intr", 90.0)];
+    let found = kinds(&prj, &prj.pages[page], &[921, 922, 923].into());
+    assert_eq!(found.len(), 2, "{found:?}");
+    assert_eq!(found[Func::Interruption.title()], [922, 923]);
+    let selection = kit.editor.selection.clone();
+    kit = PropertiesKit::new(prj, page);
+    kit.editor.selection = selection;
+    let ctx = egui::Context::default();
+    let shows = |kit: &mut PropertiesKit, text: &str| frame(&ctx, Vec::new(), &mut |ui| _ = pane(kit, ui)).1.iter().any(|(t, _)| t == text);
+    let direction = "Incoming";
+    // A coil has no direction; the points alone have.
+    assert!(!shows(&mut kit, direction));
+    kit.editor.selection = [922, 923].into();
+    assert!(shows(&mut kit, direction));
+}

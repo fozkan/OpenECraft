@@ -133,6 +133,7 @@ impl Obstacle {
         Obstacle { radius: found.radius, item: found.item.and_then(named), at: found.at.map(|q| (name, sub(q, origin))), ..Default::default() }
     }
 
+    /// What it says to the user, a sentence of its own.
     fn text(&self) -> Option<String> {
         if let Some(r) = self.radius {
             return Some(tr_fmt!("With a bend radius of {} mm there is a way.", format!("{r:.0}")));

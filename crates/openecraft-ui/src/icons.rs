@@ -9,6 +9,7 @@
 //!
 //! Shapes are separated by `;`.
 
+use crate::row_menu::Offered;
 use egui::{pos2, vec2, Color32, Id, Mesh, Painter, Pos2, Rect, Response, Sense, Shape, Stroke, Ui, Vec2, WidgetInfo, Role};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -173,6 +174,8 @@ pub enum Icon {
     ChevronRight,
     ChevronUp,
     ChevronLeft,
+    ToFront,
+    ToBack,
     Float,
     Dot,
     Dots,
@@ -215,7 +218,7 @@ pub enum Icon {
 
 impl Icon {
     /// Every icon, for the tests.
-    pub const ALL: [Icon; 198] = [
+    pub const ALL: [Icon; 200] = [
         Icon::File, Icon::FileNew, Icon::SchematicPage, Icon::FolderOpen, Icon::Save, Icon::SaveAs, Icon::Download, Icon::Upload, Icon::Print, Icon::Template,
         Icon::Info, Icon::Settings, Icon::Help, Icon::Quit, Icon::Home, Icon::Undo, Icon::Redo, Icon::Cut, Icon::Copy, Icon::Paste,
         Icon::Delete, Icon::Rotate, Icon::Mirror, Icon::Align, Icon::Distribute, Icon::Move, Icon::MultiCopy, Icon::Find, Icon::Select,
@@ -231,7 +234,7 @@ impl Icon {
         Icon::Plugin, Icon::SymbolEditor, Icon::Forms, Icon::Enclosure, Icon::Rail, Icon::Duct, Icon::Busbar, Icon::Cutout,
         Icon::RoutingPath, Icon::RouteByHand, Icon::FollowRoute, Icon::SlantRoute, Icon::RouteAutomatically, Icon::Reservation, Icon::Cube, Icon::Front, Icon::Door, Icon::Wall, Icon::Planes, Icon::PlatePlane, Icon::Partition, Icon::Barrier, Icon::SwingFrame, Icon::Accessory, Icon::Drill, Icon::Wiring,
         Icon::Mounting, Icon::Tablet, Icon::Star, Icon::StarFilled, Icon::Pin, Icon::Close, Icon::Filter, Icon::Tree, Icon::List,
-        Icon::Lock, Icon::Unlock, Icon::Freeze, Icon::Plus, Icon::ChevronDown, Icon::ChevronRight, Icon::ChevronUp, Icon::ChevronLeft, Icon::Float,
+        Icon::Lock, Icon::Unlock, Icon::Freeze, Icon::Plus, Icon::ChevronDown, Icon::ChevronRight, Icon::ChevronUp, Icon::ChevronLeft, Icon::ToFront, Icon::ToBack, Icon::Float,
         Icon::Dot, Icon::Dots, Icon::Keyboard, Icon::Book, Icon::Unplaced, Icon::Heat, Icon::Eye, Icon::ZoomIn,
         Icon::ZoomOut,
         Icon::Building,
@@ -449,6 +452,8 @@ impl Icon {
             Icon::ChevronDown => "M 4 6 8 10 12 6",
             Icon::ChevronRight => "M 6 4 10 8 6 12",
             Icon::ChevronUp => "M 4 10 8 6 12 10",
+            Icon::ToFront => "M 4 8 8 4 12 8 ; M 4 12 8 8 12 12",
+            Icon::ToBack => "M 4 4 8 8 12 4 ; M 4 8 8 12 12 8",
             Icon::ChevronLeft => "M 10 4 6 8 10 12",
             Icon::Float => "R 2 4.5 9.5 9.5 ; M 8.5 1.5 14.5 1.5 14.5 7.5 ; M 14.5 1.5 7.5 8.5",
             Icon::Dot => "D 8 8 3.5",
@@ -601,8 +606,23 @@ pub fn toggle_button(ui: &mut Ui, icon: Icon, label: &str, on: bool) -> Response
     if label.is_empty() {
         resp
     } else {
-        resp.on_hover_text(label)
+        resp.offered(label).on_hover_text(label)
     }
+}
+
+/// Room for an icon before the text of a menu entry or button; [`before_text`] paints the icon there.
+pub fn room<'a>(ui: &Ui) -> egui::Atom<'a> {
+    use egui::AtomExt as _;
+    egui::Atom::default().atom_size(Vec2::splat(ui.text_style_height(&egui::TextStyle::Button)))
+}
+
+/// Paints the icon of a menu entry or button (drawn as pressed when `on`) whose first part is [`room`].
+pub fn before_text(ui: &Ui, resp: &Response, icon: Icon, on: bool) {
+    let size = ui.text_style_height(&egui::TextStyle::Button);
+    let left = resp.rect.left() + ui.spacing().button_padding.x;
+    let rect = Rect::from_min_size(egui::pos2(left, resp.rect.center().y - size / 2.0), Vec2::splat(size));
+    let color = if resp.enabled() { ui.style().interact_selectable(resp, on).fg_stroke.color } else { ui.visuals().weak_text_color() };
+    paint(ui.painter(), rect, icon, color);
 }
 
 /// A button with an icon and a text beside it.
@@ -622,7 +642,7 @@ pub fn text_button(ui: &mut Ui, icon: Icon, text: &str) -> Response {
     paint(ui.painter(), icon_rect, icon, color);
     let text_pos = pos2(rect.min.x + h + ui.spacing().button_padding.x * 0.5, rect.center().y - galley.size().y / 2.0);
     ui.painter().galley_with_override_text_color(text_pos, galley, color);
-    resp
+    resp.offered(text)
 }
 
 /// The colour of the Discord brand.

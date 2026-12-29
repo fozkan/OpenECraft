@@ -3,6 +3,7 @@
 //! comments; exchange with other systems as CSV or JSON.
 
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::row_menu::{self, Offered};
 use super::edit_copy;
 use crate::session::Session;
 use openecraft_core::engine::{FieldValue, Op, TypedOp};
@@ -102,7 +103,7 @@ pub fn requests_pane(session: &mut Session, st: &mut RequestsUi, user: &str, ui:
                                 job.append("! ", 0.0, egui::TextFormat { color: crate::style::error(), ..normal.clone() });
                             }
                             job.append(&r.title, 0.0, normal);
-                            if ui.selectable_label(st.selected == Some(r.id), job).clicked() {
+                            if ui.selectable_label(st.selected == Some(r.id), job).opens("request", r.id, st.selected == Some(r.id)).clicked() {
                                 st.selected = Some(r.id);
                             }
                         }
@@ -279,6 +280,7 @@ pub fn request_details(session: &Session, st: &mut RequestsUi, user: &str, out: 
         let (add_comment, delete) = openecraft_ui::ui_kit::card(ui, |ui| {
             egui::CollapsingHeader::new(RichText::new(tr_fmt!("Affected pages ({})", e.pages.len())).strong()).id_salt(("request_pages", r.id)).show(ui, |ui| {
                 for (i, pg) in session.prj.pages.iter().enumerate() {
+                    let menu = row_menu::begin(ui, ("page", r.id, pg.id));
                     let mut on = e.pages.contains(&pg.id);
                     ui.horizontal(|ui| {
                         if ui.checkbox(&mut on, format!("{} {}", structure::page_full_name(pg), pg.description)).changed() {
@@ -292,19 +294,24 @@ pub fn request_details(session: &Session, st: &mut RequestsUi, user: &str, out: 
                             goto = Some(i);
                         }
                     });
+                    menu.end(ui);
                 }
             });
             openecraft_ui::ui_kit::hairline(ui);
             let comments: Vec<(u64, u64, String)> = session.prj.review.live_comments().filter(|c| c.request == r.id).map(|c| (c.id, c.page, format!("#{} {}: {}", session.prj.review.comment_number(c.id), c.status.title(), c.text.lines().next().unwrap_or("")))).collect();
             openecraft_ui::ui_kit::card_header(ui, &tr_fmt!("Comments ({})", comments.len()));
             for (id, page, text) in comments {
-                if ui.link(text).clicked() {
+                let menu = row_menu::begin(ui, ("comment", id));
+                if ui.link(text).offered(tr("Show")).clicked() {
                     show_comment = Some((id, page));
                 }
+                menu.end(ui);
             }
+            let menu = row_menu::actions(ui, "request");
             let add_comment = icons::text_button(ui, Icon::Comment, tr("Comment on the current page")).on_hover_text(tr("Linked to this request")).clicked();
             openecraft_ui::ui_kit::hairline(ui);
             let delete = icons::text_button(ui, Icon::Delete, tr("Delete request")).clicked();
+            menu.end_actions(ui.ctx());
             (add_comment, delete)
         });
 

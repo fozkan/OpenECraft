@@ -80,7 +80,7 @@ impl App {
             Cmd::Rotate => has_sel || matches!(self.editor.tool, Tool::Place(_) | Tool::Junction(_)),
             // In the lighting view Delete takes the furniture or the task area picked.
             Cmd::Delete if self.active_doc == Pane::LightingView => self.lighting.can_delete(),
-            Cmd::Cut | Cmd::Copy | Cmd::Delete | Cmd::Mirror | Cmd::BringToFront | Cmd::SendToBack | Cmd::MoveBy | Cmd::MultipleCopy | Cmd::SaveSelectionAsMacro | Cmd::AutoConnectSelection => has_sel,
+            Cmd::Cut | Cmd::Copy | Cmd::Delete | Cmd::Mirror | Cmd::BringToFront | Cmd::BringForward | Cmd::SendBackward | Cmd::SendToBack | Cmd::MoveBy | Cmd::MultipleCopy | Cmd::SaveSelectionAsMacro | Cmd::AutoConnectSelection => has_sel,
             Cmd::Paste => self.editor.clip.is_some(),
             Cmd::CopyToProject => self.active_doc != Pane::LayoutView && !self.copy_targets().is_empty() && self.copy_source_ok(),
             Cmd::AlignCoreLabels => self.core_label_definition().is_some(),
@@ -755,11 +755,17 @@ impl App {
                     }
                 }
             }
-            Cmd::BringToFront | Cmd::SendToBack => {
-                let (front, name) = if cmd == Cmd::BringToFront { (true, "bring_to_front") } else { (false, "send_to_back") };
+            Cmd::BringToFront | Cmd::BringForward | Cmd::SendBackward | Cmd::SendToBack => {
+                let (to, name) = match cmd {
+                    Cmd::BringToFront => (symlib::Order::Front, "bring_to_front"),
+                    Cmd::BringForward => (symlib::Order::Forward, "bring_forward"),
+                    Cmd::SendBackward => (symlib::Order::Backward, "send_backward"),
+                    _ => (symlib::Order::Back, "send_to_back"),
+                };
                 let sel = self.editor.selection.clone();
                 if let Err(e) = step(&mut self.session, name, |prj| {
-                    ops::restack(&mut prj.pages[page], &sel, front);
+                    let symbols = prj.symbol_table();
+                    ops::restack(&symbols, &mut prj.pages[page], &sel, to);
                     Ok(())
                 }) {
                     self.notify_error(ctx, e);
@@ -1585,16 +1591,19 @@ impl App {
         }
     }
 
-    /// A button that runs a command (with its shortcut and tooltip).
+    /// A button that runs a command (with its icon, shortcut and tooltip).
     pub(super) fn cmd_button(&mut self, ui: &mut egui::Ui, cmd: Cmd) {
         let def = commands::def(cmd);
         let keys = self.editor.shortcuts.cmd_text(cmd);
         let enabled = self.cmd_enabled(cmd);
         let title = tr(def.title);
-        let r = match self.cmd_checked(cmd) {
-            Some(on) => ui.add_enabled(enabled, egui::Button::selectable(on, title).shortcut_text(keys)),
-            None => ui.add_enabled(enabled, egui::Button::new(title).shortcut_text(keys)),
+        let checked = self.cmd_checked(cmd);
+        let content = (icons::room(ui), title);
+        let r = match checked {
+            Some(on) => ui.add_enabled(enabled, egui::Button::selectable(on, content).shortcut_text(keys)),
+            None => ui.add_enabled(enabled, egui::Button::new(content).shortcut_text(keys)),
         };
+        icons::before_text(ui, &r, def.icon, checked == Some(true));
         let tip = self.cmd_tip(cmd);
         let r = if tip.is_empty() { r } else { r.on_hover_text(tip) };
         let r = self.refusal_tip(r, cmd);

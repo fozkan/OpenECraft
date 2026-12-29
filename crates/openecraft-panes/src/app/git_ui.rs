@@ -16,6 +16,7 @@ mod sync;
 mod trees;
 
 use super::compare_ui::{kind_color, record_kind, record_title, same_object};
+use openecraft_ui::row_menu::{self, Offered};
 use crate::session::Session;
 use egui::RichText;
 use openecraft_api::Plugins;
@@ -142,6 +143,20 @@ enum Line {
     /// The changes of one object, one per property.
     Object(Vec<ObjectChange>),
     File(String, FileChange),
+}
+
+/// What a [`Line`] is about: its text, and of an object the IDs and the name.
+type LineId<'a> = (&'a str, Option<(Option<u64>, Option<u64>, Option<u64>, &'a str)>);
+
+impl Line {
+    /// What the line is about, for the menu of its row.
+    fn id(&self) -> LineId<'_> {
+        match self {
+            Line::Heading(text) => (text, None),
+            Line::Object(records) => (records[0].object, Some((records[0].id, records[0].old_id, records[0].page, &records[0].name))),
+            Line::File(path, _) => (path, None),
+        }
+    }
 }
 
 /// The project of the last commit, for the Compare pane.
@@ -691,6 +706,7 @@ fn list(found: &Found, commit: &mut commit::CommitUi, session: &Session, ui: &mu
     let height = ui.spacing().interact_size.y;
     egui::ScrollArea::both().auto_shrink([false, false]).show_rows(ui, height, found.lines.len(), |ui, rows| {
         for line in &found.lines[rows] {
+            let menu = row_menu::begin(ui, line.id());
             ui.horizontal(|ui| match line {
                 Line::Heading(text) => _ = ui.label(RichText::new(text).strong()),
                 Line::Object(records) => object_line(records, session, ui, out, compare),
@@ -709,6 +725,7 @@ fn list(found: &Found, commit: &mut commit::CommitUi, session: &Session, ui: &mu
                     }
                 }
             });
+            menu.end(ui);
         }
     });
 }
@@ -719,14 +736,14 @@ fn object_line(records: &[ObjectChange], session: &Session, ui: &mut egui::Ui, o
     ui.label(RichText::new(tr(c.object)).weak());
     if !has_place(c) {
         ui.label(&c.name);
-    } else if ui.link(&c.name).clicked() {
+    } else if ui.link(&c.name).offered(tr("Show")).clicked() {
         out.jump = place_of(&session.prj, c);
         if out.jump.is_none() {
             out.note = Some(tr_fmt!("{} is on no page", c.name));
         }
     }
     let properties: Vec<&str> = records.iter().filter(|c| !c.property.is_empty()).map(|c| openecraft_i18n::translation(&c.property, openecraft_i18n::lang()).unwrap_or(&c.property)).collect();
-    if !properties.is_empty() && ui.link(RichText::new(properties.join(", ")).small()).on_hover_text(tr("Show the old and the new values in the Compare pane")).clicked() {
+    if !properties.is_empty() && ui.link(RichText::new(properties.join(", ")).small()).on_hover_text(tr("Show the old and the new values in the Compare pane")).offered(tr("Compare")).clicked() {
         *compare = Some(Some((c.object, c.id, c.name.clone())));
     }
 }

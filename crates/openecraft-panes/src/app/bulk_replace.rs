@@ -4,6 +4,7 @@
 //! all of them in one undo step. Without a selection on the page, unlike the picker of Replace symbol.
 
 use super::replace_symbol::{category_filter, choice_tiles, choices, matches, Choice, Outside, ReplacedAll};
+use openecraft_ui::row_menu::{self, Offered};
 use crate::editor::symbol_icon;
 use crate::session::Session;
 use egui::{RichText, Vec2};
@@ -381,16 +382,18 @@ fn rows_ui(ui: &mut egui::Ui, st: &mut BulkReplace, page: usize) -> Option<Act> 
             }
             ui.indent(("bulk_replace_page", on_page[0].page_id), |ui| {
                 for r in on_page {
+                    let menu = row_menu::begin(ui, ("found", r.page_id, r.id));
                     ui.horizontal(|ui| {
                         let mut on = !st.off.contains(&(r.page_id, r.id));
                         let text = r.label();
-                        if ui.checkbox(&mut on, text).changed() {
+                        if ui.checkbox(&mut on, text).offered_switch(tr("Select"), &mut on).changed() {
                             st.check([r], on);
                         }
-                        if ui.small_button(tr("Show")).clicked() {
+                        if ui.small_button(tr("Show")).offered(tr("Show")).clicked() {
                             act = Some(Act::Show(r.page, r.id));
                         }
                     });
+                    menu.end(ui);
                 }
             });
             at = end;

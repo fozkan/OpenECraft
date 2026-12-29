@@ -1999,6 +1999,7 @@ impl Space {
         std::mem::swap(&mut self.strand_d, &mut other.6);
     }
 
+    /// The cheapest way from `a` to `b`, or `None` if there is none.
     pub fn route(&self, a: V3, b: V3, req: &Request, rules: &RoutingRules) -> Option<Way> {
         self.route_with(a, b, req, rules, None).0
     }

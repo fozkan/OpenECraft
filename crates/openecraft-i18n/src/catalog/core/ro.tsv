@@ -1453,7 +1453,6 @@ Only revisions that are not released can be submitted	Pot fi trimise doar revizi
 Only symbols of the symbol library can be scaled	Doar simbolurile din biblioteca de simboluri pot fi scalate
 Only {}	Doar {}
 Only {} of {} items were sent: {} cannot be written ({})	S-au trimis doar {} din {} elemente: {} nu poate fi scris ({})
-Open	Deschis
 Open area	Zonă anti-panică
 Open connection point {} ({})	Punct de conexiune deschis {} ({})
 Open connection points of terminals on a jumper	Puncte de conexiune deschise ale clemelor pe o punte
@@ -2057,6 +2056,7 @@ Signal name	Nume semnal
 Signed by	Semnat de
 Signed on	Semnat la
 Silencer	Amortizor de zgomot
+Simulation {}, step {}: stopped within {}, the circuit and the program of the PLC have too much to compute; the steps after it are not played	Simularea {}, pasul {}: oprită în {}, circuitul și programul PLC au prea mult de calculat; pașii următori nu sunt redați
 Simulation {}, step {}: the current of {} is {} A, expected less than {} A	Simularea {}, pasul {}: curentul lui {} este de {} A, se aștepta mai puțin de {} A
 Simulation {}, step {}: the current of {} is {} A, expected more than {} A	Simularea {}, pasul {}: curentul lui {} este de {} A, se aștepta mai mult de {} A
 Simulation {}, step {}: the power of {} is {} W, expected less than {} W	Simularea {}, pasul {}: puterea lui {} este de {} W, se aștepta mai puțin de {} W
@@ -2067,6 +2067,7 @@ Simulation {}, step {}: {} cannot be operated by hand	Simularea {}, pasul {}: {}
 Simulation {}, step {}: {} does not turn forward	Simularea {}, pasul {}: {} nu se rotește în sens direct
 Simulation {}, step {}: {} does not turn in reverse	Simularea {}, pasul {}: {} nu se rotește în sens invers
 Simulation {}, step {}: {} does not work, expected to work	Simularea {}, pasul {}: {} nu funcționează, deși ar trebui să funcționeze
+Simulation {}, step {}: {} goes beyond the {} s a scenario may take; the steps from here on are not played	Simularea {}, pasul {}: {} depășește cele {} s cât poate dura un scenariu; pașii de aici încolo nu sunt redați
 Simulation {}, step {}: {} is not a device of the circuit	Simularea {}, pasul {}: {} nu este un dispozitiv al circuitului
 Simulation {}, step {}: {} is off, expected on	Simularea {}, pasul {}: {} este dezactivat, se aștepta activat
 Simulation {}, step {}: {} is on, expected off	Simularea {}, pasul {}: {} este activat, se aștepta dezactivat
@@ -2366,6 +2367,7 @@ The missing history of {} library items was added to the master library	Istoricu
 The netlist has no component {} with connected pins	Lista de conexiuni nu are nicio componentă {} cu pini conectați
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	Lista de conexiuni nu are conectori (referințe J, P, X, CN, TB): indicați componentele ai căror pini sunt conexiunile plăcii
 The next free id is already in use	Următorul ID liber este deja utilizat
+The number of the simulation step is too large: {}	Numărul din pasul de simulare este prea mare: {}
 The numbering scheme chosen for the revision index is in no standard of the project any more and does not apply: choose another one, or restore its file	Schema de numerotare aleasă pentru indicele de revizie nu mai există în niciun standard al proiectului și nu se aplică: alegeți alta sau restaurați fișierul ei
 The numbering scheme of the kind {} comes from standard {}, further down the list than {}	Schema de numerotare a tipului {} provine din standardul {}, mai jos în listă decât {}
 The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Schema de numerotare a tipului {} provine din standardul {}: pentru a o modifica pe cea a proiectului, eliminați-o din standard sau scoateți standardul din listă
@@ -2429,6 +2431,7 @@ The room of the line-up with its pumps: pump motors fed through cable glands in 
 The scale must be greater than 0	Scara trebuie să fie mai mare decât 0
 The scheme needs a name	Schema necesită un nume
 The separator of join stays its first argument	Separatorul lui join rămâne primul său argument
+The simulation stopped at {} s in the step {}: the circuit and the program of the PLC have too much to compute. Wait for a shorter time or give the PLC a longer cycle	Simularea s-a oprit la {} s în pasul {}: circuitul și programul PLC au prea mult de calculat. Așteptați mai puțin sau dați PLC-ului un ciclu mai lung
 The slanted walls of {} rooms: they got corners at right angles	Pereții oblici ai {} încăperi: au primit colțuri în unghi drept
 The subproject needs a name	Subproiectul necesită un nume
 The symbol has no connection points.	Simbolul nu are puncte de conexiune.
@@ -2675,6 +2678,7 @@ Wiring machine job list (CSV)	Listă de lucrări pentru automatul de prelucrare 
 Wiring marks	Marcaje de cablare
 Wiring problem {} – {}: {}	Problemă de cablare {} – {}: {}
 With the reference drawings themselves (with reference)	Cu desenele de referință înseși (cu referință)
+With the step {} the simulated time is longer than the {} s one call or scenario may take	Cu pasul {} timpul simulat depășește cele {} s cât poate dura un apel sau un scenariu
 Within a suite, free-standing	În interiorul unui rând, independent
 Within a suite, wall mounted	În interiorul unui rând, montat pe perete
 Within a suite, wall mounted, roof covered	În interiorul unui rând, montat pe perete, cu partea superioară acoperită

@@ -92,6 +92,7 @@ impl App {
         }
         let mut log = Vec::new();
         let date = fs::today();
+        let by = projects::By { origin: openecraft_core::engine::Origin::Editor, author: openecraft_session::session::default_author() };
         for path in paths {
             let name = io::short_name(&path).to_string();
             // The open project is changed in the editor (one undo step), not in its file.
@@ -103,12 +104,13 @@ impl App {
                 }
                 continue;
             }
-            match b.apply_on_disk(&path, &date, true, Some((openecraft_pdf::pdf::document_with, &|p: &openecraft_core::model::Project| self.plugins.reports_of(p)))) {
-                Ok((c, Some(entry))) => {
-                    log.push(tr_fmt!("{}: {} changes saved", name, c.len()));
+            match b.apply_on_disk(&path, &date, true, Some((openecraft_pdf::pdf::document_with, &|p: &openecraft_core::model::Project| self.plugins.reports_of(p))), &by) {
+                Ok(projects::Applied { changes, entry: Some(entry), notes }) => {
+                    log.push(tr_fmt!("{}: {} changes saved", name, changes.len()));
+                    log.extend(notes);
                     self.projects_ui.db.upsert(entry);
                 }
-                Ok((_, None)) => log.push(tr_fmt!("{}: nothing to change", name)),
+                Ok(_) => log.push(tr_fmt!("{}: nothing to change", name)),
                 Err(e) => log.push(format!("{name}: {e}")),
             }
         }

@@ -593,3 +593,38 @@ fn a_plc_that_cannot_keep_time_as_asked_is_refused() {
     let free = run(&mut s, "simulate", json!({ "plc": "test_gateway", "plc_mode": "free", "steps": "press -S3; wait 0.05" })).unwrap();
     assert_eq!(free["passed"], true, "{free}");
 }
+
+#[test]
+fn a_wait_without_end_is_refused_by_every_command() {
+    // The program of the demo runs a cycle every 10 ms: these waits did not come back.
+    let mut prj = sample::demo_project();
+    prj.simulation.scenarios.push(Scenario { name: "Endless".into(), steps: vec![Step::Wait(0.5), Step::Wait(1e39)], ..Default::default() });
+    let mut s = with_project(prj);
+    for bad in ["wait 1e39", "wait 3.3e38"] {
+        for (command, args) in [("simulate", json!({ "steps": bad })), ("set_simulation_scenario", json!({ "name": "New", "steps": bad }))] {
+            let e = run(&mut s, command, args).unwrap_err();
+            assert!(e.contains(&format!("With the step {bad} the simulated time is longer than the 3600 s")), "{command}: {e}");
+        }
+    }
+    // One the project holds already.
+    assert!(run(&mut s, "simulate", json!({ "scenario": "Endless" })).unwrap_err().contains("the step wait 1e39 "));
+    let all = run(&mut s, "simulate", json!({ "all_scenarios": true })).unwrap();
+    let endless = all["scenarios"].as_array().unwrap().iter().find(|x| x["name"] == "Endless").unwrap();
+    assert_eq!((&all["passed"], &endless["passed"], &endless["steps"][1]["error"]), (&json!(false), &json!(false), &json!("too_long")));
+    assert!(endless["steps"][1]["message"].as_str().unwrap().contains("the step wait 1e39 "));
+    assert!(all["scenarios"].as_array().unwrap().iter().all(|x| x["name"] == "Endless" || x["passed"] == true), "the scenarios of the demo play");
+    let prj = s.project().unwrap();
+    let an = Analysis::build(prj);
+    let found = s.plugins.check(prj, &an);
+    assert!(found.iter().any(|i| i.check == "simulation_scenarios" && i.message().starts_with("Simulation Endless, step 2: wait 1e39 goes beyond the 3600 s")));
+    for name in ["simulation_operating_point", "simulation_scenarios"] {
+        assert!((s.plugins.report(name).unwrap().run)(prj, &an).is_ok(), "{name}");
+    }
+    let args = json!({ "scenario": "Endless" });
+    assert!((s.plugins.exporter("simulation_timing").unwrap().run)(prj, &an, &Args(args.as_object().unwrap())).is_err());
+}
+
+#[test]
+fn the_help_of_the_steps_tells_the_longest_time() {
+    assert!(STEPS.contains(&format!("at most {} s", scenario::MAX_TIME)));
+}

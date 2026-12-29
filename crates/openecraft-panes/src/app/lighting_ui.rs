@@ -8,6 +8,7 @@
 //! and the state of the area; what it writes is a command of the plugin `lighting`.
 
 use crate::session::Session;
+use openecraft_ui::row_menu::{self, Offered};
 use egui::RichText;
 use openecraft_api::Plugins;
 use openecraft_canvas::lighting_ui::{Action, LightingUi, Picked};
@@ -859,8 +860,9 @@ pub fn lighting_year_pane(session: &mut Session, plugins: &Plugins, st: &mut Lig
                     }
                     ui.end_row();
                     for &ri in &rooms {
+                        let menu = row_menu::begin(ui, ("room", prj.layout.enclosures[ri].id));
                         let e = &prj.layout.enclosures[ri];
-                        if ui.selectable_label(picked == Some(e.id), &e.name).on_hover_text(tr("Shows the room in the lighting view")).clicked() {
+                        if ui.selectable_label(picked == Some(e.id), &e.name).on_hover_text(tr("Shows the room in the lighting view")).offered(tr("Show")).clicked() {
                             chosen = Some(e.id);
                         }
                         let shown = st.years.get(e.id);
@@ -895,6 +897,7 @@ pub fn lighting_year_pane(session: &mut Session, plugins: &Plugins, st: &mut Lig
                             }
                         }
                         ui.end_row();
+                        menu.end(ui);
                     }
                 });
             });
@@ -1101,6 +1104,7 @@ fn windows_form(ui: &mut egui::Ui, panes: &[Glass], edit: &Option<Edit>) -> (Opt
         }
         ui.end_row();
         for p in panes {
+            let menu = row_menu::begin(ui, ("window", p.id));
             let size = format!("{:.0} × {:.0} mm", p.size[0], p.size[1]);
             let name = match (p.wall, p.open) {
                 (0, _) => tr_fmt!("Roof window, {}", size),
@@ -1114,7 +1118,7 @@ fn windows_form(ui: &mut egui::Ui, panes: &[Glass], edit: &Option<Edit>) -> (Opt
             };
             field(ui, &mut v[0], 0.01..=1.0, 0.01, 2, "").on_hover_text(tr("The share of the light the glass lets through (light transmittance)"));
             field(ui, &mut v[1], 0.0..=0.95, 0.01, 2, "").on_hover_text(tr("The share of the opening its frame and bars take"));
-            if ui.add_enabled(p.typed.contains(&true), egui::Button::new(tr("Reset"))).on_hover_text(tr("Back to what the part of the window says, or to the usual values")).clicked() {
+            if ui.add_enabled(p.typed.contains(&true), egui::Button::new(tr("Reset"))).on_hover_text(tr("Back to what the part of the window says, or to the usual values")).offered(tr("Reset")).clicked() {
                 ask = Some(json!({ "id": p.id, "reset": true }));
             }
             ui.end_row();
@@ -1126,6 +1130,7 @@ fn windows_form(ui: &mut egui::Ui, panes: &[Glass], edit: &Option<Edit>) -> (Opt
                     ask = Some(glazing_args(p, v));
                 }
             }
+            menu.end(ui);
         }
     });
     (typed, ask)
@@ -1450,9 +1455,11 @@ fn contents(ui: &mut egui::Ui, things: &[(Picked, String)]) -> Option<Ask> {
     let mut ask = None;
     ui.strong(tr("Furniture, task areas and observers"));
     for (picked, name) in things {
-        if ui.selectable_label(false, name).on_hover_text(tr("Picks it in the lighting view")).clicked() {
+        let menu = row_menu::begin(ui, ("thing", row_menu::content(picked)));
+        if ui.selectable_label(false, name).on_hover_text(tr("Picks it in the lighting view")).offered(tr("Select")).clicked() {
             ask = Some(Ask::Pick(*picked));
         }
+        menu.end(ui);
     }
     if things.is_empty() {
         ui.label(RichText::new(tr("None: the room is calculated empty")).weak());
@@ -1990,15 +1997,17 @@ fn route_form(ui: &mut egui::Ui, r: &mut EscapeRoute) -> bool {
     let several = r.points.len() > 2;
     egui::Grid::new("lighting_route_points").num_columns(3).spacing([10.0, 4.0]).show(ui, |ui| {
         for (k, q) in r.points.iter_mut().enumerate() {
+            let menu = row_menu::begin(ui, ("point", r.id, row_menu::content(q)));
             ui.label((k + 1).to_string());
             ui.horizontal(|ui| {
                 ui.add(egui::DragValue::new(&mut q[0]).speed(10.0).max_decimals(0).update_while_editing(false).prefix("x ").suffix(" mm"));
                 ui.add(egui::DragValue::new(&mut q[1]).speed(10.0).max_decimals(0).update_while_editing(false).prefix("z ").suffix(" mm"));
             });
-            if ui.add_enabled(several, egui::Button::new(tr("Remove")).small()).on_hover_text(tr("Takes the point out of the route")).clicked() {
+            if ui.add_enabled(several, egui::Button::new(tr("Remove")).small()).on_hover_text(tr("Takes the point out of the route")).offered(tr("Remove")).clicked() {
                 gone = Some(k);
             }
             ui.end_row();
+            menu.end(ui);
         }
     });
     if let Some(k) = gone {
@@ -2125,6 +2134,33 @@ fn task_state(shown: Option<&Shown>, t: &lighting::result::TaskResult) -> (&'sta
     (tr(verdict.text()), colour)
 }
 
+/// The daylight of the rooms a daylight factor is asked of: the room clicked.
+fn daylight_rows(prj: &Project, st: &LightingPanes, ui: &mut egui::Ui) -> Option<usize> {
+    let mut chosen = None;
+    for ri in daylight::rooms(prj) {
+        let e = &prj.layout.enclosures[ri];
+        let Some(shown) = st.daylight.get(e.id) else { continue };
+        let menu = row_menu::begin(ui, ("daylight", e.id));
+        let r = report::daylight_row(&prj.layout.daylight, e, &shown.result, daylight::panes(prj, ri).iter().filter(|p| p.open).count());
+        if ui.selectable_label(false, &r.name).on_hover_text(tr("Shows the room in the lighting view")).offered(tr("Show")).clicked() {
+            chosen = Some(ri);
+        }
+        ui.label(&r.kind);
+        ui.label(&r.required);
+        ui.label(tr_fmt!("{} %", r.average));
+        ui.label(tr_fmt!("{} %", r.smallest));
+        ui.label(tr_fmt!("Median {} %", r.median));
+        (0..3).for_each(|_| {
+            ui.label("");
+        });
+        let (text, colour) = if shown.current { verdict_text(r.verdict) } else { (tr("Calculating …"), None) };
+        ui.label(RichText::new(text).color(colour.unwrap_or(ui.visuals().text_color())));
+        ui.end_row();
+        menu.end(ui);
+    }
+    chosen
+}
+
 /// The rooms and below each its task areas and its observers with the values asked for
 /// and reached. A click on a room, a task area or an observer shows it in the lighting
 /// view: `true` when one was chosen.
@@ -2145,9 +2181,10 @@ pub fn lighting_results_pane(session: &mut Session, st: &mut LightingPanes, ui: 
             openecraft_ui::ui_kit::table("lighting_results").num_columns(10).spacing([14.0, 4.0]).show(ui, |ui| {
                 openecraft_ui::ui_kit::table_header(ui, &[tr("Room"), tr("Use"), tr("Required"), tr("Average"), tr("Smallest"), tr("Uniformity"), tr("UGR"), tr("Luminaires"), tr("Power"), tr("Result")]);
                 for ri in rooms {
+                    let menu = row_menu::begin(ui, ("room", prj.layout.enclosures[ri].id));
                     let e = &prj.layout.enclosures[ri];
                     let shown = st.results.get(e.id);
-                    if ui.selectable_label(st.view.picked == Some(Picked::Room(e.id)), &e.name).on_hover_text(tr("Shows the room in the lighting view")).clicked() {
+                    if ui.selectable_label(st.view.picked == Some(Picked::Room(e.id)), &e.name).on_hover_text(tr("Shows the room in the lighting view")).offered(tr("Show")).clicked() {
                         chosen = Some(ri);
                     }
                     ui.label(lighting::use_of(&e.lighting.usage).map_or("", |u| tr(u.name)));
@@ -2171,8 +2208,9 @@ pub fn lighting_results_pane(session: &mut Session, st: &mut LightingPanes, ui: 
                     ui.end_row();
                     // Its task areas below it, each with what it asks for itself.
                     for t in shown.iter().flat_map(|s| &s.result.tasks) {
+                        let menu = row_menu::begin(ui, ("task area", t.id));
                         let picked = Picked::TaskArea(e.id, t.id);
-                        if ui.selectable_label(st.view.picked == Some(picked), format!("    {}", t.name)).on_hover_text(tr("Shows the task area in the lighting view")).clicked() {
+                        if ui.selectable_label(st.view.picked == Some(picked), format!("    {}", t.name)).on_hover_text(tr("Shows the task area in the lighting view")).offered(tr("Show")).clicked() {
                             task = Some((ri, picked));
                         }
                         ui.label(e.task_areas.iter().find(|a| a.id == t.id).and_then(|a| lighting::use_of(&a.usage)).map_or("", |u| tr(u.name)));
@@ -2186,12 +2224,14 @@ pub fn lighting_results_pane(session: &mut Session, st: &mut LightingPanes, ui: 
                         let (text, colour) = task_state(shown.as_ref(), t);
                         ui.label(RichText::new(text).color(colour.unwrap_or(ui.visuals().text_color())));
                         ui.end_row();
+                        menu.end(ui);
                     }
                     // Its observers, each with the glare where it is.
                     let glare = shown.as_ref().filter(|s| s.current).and_then(|s| s.result.glare.as_ref());
                     for (i, o) in e.observers.iter().enumerate() {
+                        let menu = row_menu::begin(ui, ("observer", o.id));
                         let picked = Picked::Observer(e.id, o.id);
-                        if ui.selectable_label(st.view.picked == Some(picked), format!("    {}", glare::observer_name(o, i))).on_hover_text(tr("Shows the observer in the lighting view")).clicked() {
+                        if ui.selectable_label(st.view.picked == Some(picked), format!("    {}", glare::observer_name(o, i))).on_hover_text(tr("Shows the observer in the lighting view")).offered(tr("Show")).clicked() {
                             task = Some((ri, picked));
                         }
                         let limit = glare.map_or(0.0, |g| g.limit);
@@ -2213,11 +2253,13 @@ pub fn lighting_results_pane(session: &mut Session, st: &mut LightingPanes, ui: 
                         };
                         ui.label(RichText::new(text).color(colour.unwrap_or(ui.visuals().text_color())));
                         ui.end_row();
+                        menu.end(ui);
                     }
+                    menu.end(ui);
                 }
                 // The emergency lighting below the rooms: escape routes, open areas, high-risk task areas.
                 let emergency_row = |ui: &mut egui::Ui, r: &EmergencyRow, picked: bool, current: bool, tip: &str| {
-                    let clicked = ui.selectable_label(picked, &r.name).on_hover_text(tip).clicked();
+                    let clicked = ui.selectable_label(picked, &r.name).on_hover_text(tip).offered(tr("Show")).clicked();
                     ui.label(&r.kind);
                     ui.label(&r.required);
                     for lux in [&r.average, &r.smallest] {
@@ -2233,39 +2275,24 @@ pub fn lighting_results_pane(session: &mut Session, st: &mut LightingPanes, ui: 
                     clicked
                 };
                 for r in &st.routes {
+                    let menu = row_menu::begin(ui, ("route", r.id));
                     if emergency_row(ui, &report::route_row(r), st.view.picked == Some(Picked::Route(r.level, r.id)), true, tr("Shows the escape route in the lighting view")) {
                         route = Some(r.id);
                     }
+                    menu.end(ui);
                 }
                 for ri in emergency::rooms(prj) {
                     let e = &prj.layout.enclosures[ri];
                     let Some(shown) = st.emergency.get(e.id) else { continue };
                     for r in report::room_rows(e, &shown.result) {
+                        let menu = row_menu::begin(ui, ("emergency", e.id, &r.name));
                         if emergency_row(ui, &r, false, shown.current, tr("Shows the room in the lighting view")) {
                             chosen = Some(ri);
                         }
+                        menu.end(ui);
                     }
                 }
-                // The daylight of the rooms a daylight factor is asked of.
-                for ri in daylight::rooms(prj) {
-                    let e = &prj.layout.enclosures[ri];
-                    let Some(shown) = st.daylight.get(e.id) else { continue };
-                    let r = report::daylight_row(&prj.layout.daylight, e, &shown.result, daylight::panes(prj, ri).iter().filter(|p| p.open).count());
-                    if ui.selectable_label(false, &r.name).on_hover_text(tr("Shows the room in the lighting view")).clicked() {
-                        chosen = Some(ri);
-                    }
-                    ui.label(&r.kind);
-                    ui.label(&r.required);
-                    ui.label(tr_fmt!("{} %", r.average));
-                    ui.label(tr_fmt!("{} %", r.smallest));
-                    ui.label(tr_fmt!("Median {} %", r.median));
-                    (0..3).for_each(|_| {
-                        ui.label("");
-                    });
-                    let (text, colour) = if shown.current { verdict_text(r.verdict) } else { (tr("Calculating …"), None) };
-                    ui.label(RichText::new(text).color(colour.unwrap_or(ui.visuals().text_color())));
-                    ui.end_row();
-                }
+                chosen = daylight_rows(prj, st, ui).or(chosen);
             });
         });
     });

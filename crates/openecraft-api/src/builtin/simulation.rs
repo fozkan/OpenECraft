@@ -99,7 +99,7 @@ fn check(reg: &mut Registry, models: &Models, name: &str, title: &'static str, i
     reg.checks.push(check);
 }
 
-pub const STEPS: &str = tr_const!("Steps separated by ; or line breaks: press <tag>, release <tag>, set <tag> on|off, wait <seconds>, expect <tag> on|off|works|idle, expect <tag> voltage|current|power >|< <value>; for a variable of the PLC (name or address) also set <variable> on|off|<number>, free <variable>, expect <variable> on|off, expect <variable> =|>|< <number>; fault <tag> short|open|earth, repair <tag>, expect <tag> forward|reverse; for a motion (its name) set <motion> on|off|<percent>, expect <motion> on|off|forward|reverse, expect <motion> =|>|< <percent>");
+pub const STEPS: &str = tr_const!("Steps separated by ; or line breaks: press <tag>, release <tag>, set <tag> on|off, wait <seconds>, expect <tag> on|off|works|idle, expect <tag> voltage|current|power >|< <value>; for a variable of the PLC (name or address) also set <variable> on|off|<number>, free <variable>, expect <variable> on|off, expect <variable> =|>|< <number>; fault <tag> short|open|earth, repair <tag>, expect <tag> forward|reverse; for a motion (its name) set <motion> on|off|<percent>, expect <motion> on|off|forward|reverse, expect <motion> =|>|< <percent>. The waits of one call or scenario together take at most 3600 s");
 
 const SIMULATE: &[Param] = &[optional("scenario", Kind::Str, tr_const!("Name of a scenario of the project to play")), optional("steps", Kind::Str, STEPS)];
 const PLC: &[Param] = &[
@@ -196,6 +196,11 @@ fn steps_of(prj: &Project, a: &Args) -> Result<Vec<Step>, String> {
     })
 }
 
+/// An error for steps that were not played to the end.
+fn refused(steps: &[Step], outcome: &Outcome) -> Result<(), String> {
+    scenario::ended(steps, &outcome.steps).map_or(Ok(()), Err)
+}
+
 /// Plays what the parameters ask for and records the states of the devices.
 fn recorded(prj: &Project, an: &Analysis, a: &Args, models: &[Model]) -> Result<(Run, Recorder), String> {
     let steps = steps_of(prj, a)?;
@@ -204,6 +209,7 @@ fn recorded(prj: &Project, an: &Analysis, a: &Args, models: &[Model]) -> Result<
         Some(rec) => rec.sample(run),
         None => rec = Some(Recorder::states(run)),
     });
+    refused(&steps, &outcome)?;
     Ok((outcome.run, rec.unwrap_or_default()))
 }
 
@@ -428,6 +434,7 @@ fn simulate(prj: &Project, a: &Args, m: &Models) -> Result<Value, String> {
     }
     let steps = steps_of(prj, a)?;
     let (outcome, missing) = play(circuit(prj, &models), &steps, plc.as_ref())?;
+    refused(&steps, &outcome)?;
     let mut v = json!({ "passed": outcome.passed(), "steps": steps_json(&steps, &outcome.steps), "state": state_json(&outcome.run) });
     if plc.is_some() {
         v["passed"] = (outcome.passed() && outcome.run.plc().error().is_none()).into();
@@ -540,9 +547,10 @@ fn round(v: f64) -> f64 {
 }
 
 /// The steps with the time they ended at and what they found: `error` for a device
-/// that is unknown or cannot be operated, `found` for a value other than expected.
+/// that is unknown or cannot be operated, `found` for a value other than expected. The
+/// last one has `error` and `message` when it ended the simulation.
 pub fn steps_json(steps: &[Step], played: &[Played]) -> Value {
-    steps
+    let mut list: Vec<Value> = steps
         .iter()
         .zip(played)
         .map(|(step, p)| {
@@ -551,11 +559,17 @@ pub fn steps_json(steps: &[Step], played: &[Played]) -> Value {
                 Some(Failure::Unknown) => v["error"] = "unknown_device".into(),
                 Some(Failure::Fixed) => v["error"] = "not_operable".into(),
                 Some(Failure::Value(found)) => v["found"] = round(found).into(),
+                Some(Failure::TooLong) => v["error"] = "too_long".into(),
+                Some(Failure::TooMuch) => v["error"] = "too_much".into(),
                 Some(Failure::State) | None => {}
             }
             v
         })
-        .collect()
+        .collect();
+    if let (Some(last), Some(message)) = (list.last_mut(), scenario::ended(steps, played)) {
+        last["message"] = message.into();
+    }
+    list.into()
 }
 
 fn operable(drive: Drive) -> bool {

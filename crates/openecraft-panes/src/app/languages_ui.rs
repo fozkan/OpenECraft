@@ -3,6 +3,7 @@
 //! documentation per language.
 
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::row_menu::{self, Offered};
 use openecraft_i18n::{tr, tr_fmt};
 use super::edit_copy;
 use crate::jobs::Job;
@@ -141,24 +142,31 @@ pub fn languages_pane(session: &mut Session, st: &mut LanguagesUi, translators: 
                 ui.separator();
                 ui.label(tr("Target languages"));
                 for (l, n) in &missing {
+                    let menu = row_menu::begin(ui, ("target", l)).named(&language_name(l));
                     let text = if *n > 0 { tr_fmt!("{} ({} open)", language_name(l), n) } else { language_name(l) };
-                    ui.label(RichText::new(text).strong());
+                    let mut parts = row_menu::label(ui, RichText::new(text).strong());
                     if let Some(t) = translator {
                         if st.machine.as_ref().is_some_and(|m| m.lang == *l) {
                             ui.spinner();
                         } else {
                             let hint = tr_fmt!("Sends the {} lines without a translation to {}; what it answers is marked as machine-made", n, openecraft_api::params::text(&t.title));
-                            if ui.add_enabled(*n > 0 && st.machine.is_none(), egui::Button::new(tr("Machine translation"))).on_hover_text(hint).clicked() {
+                            let translate = ui.add_enabled(*n > 0 && st.machine.is_none(), egui::Button::new(tr("Machine translation"))).on_hover_text(hint).offered(tr("Machine translation"));
+                            parts.push(translate.rect);
+                            if translate.clicked() {
                                 machine = Some(l.clone());
                             }
                         }
                     }
-                    if icons::button(ui, Icon::Close, tr("Remove the language (its translations stay in the dictionary)")).clicked() {
+                    let remove = icons::button(ui, Icon::Close, tr("Remove the language (its translations stay in the dictionary)"));
+                    if remove.clicked() {
                         steps.push(Step::RemoveTarget(l.clone()));
                     }
-                    if icons::button(ui, Icon::Delete, tr("Remove the language and all its translations")).clicked() {
+                    let delete = icons::button(ui, Icon::Delete, tr("Remove the language and all its translations"));
+                    if delete.clicked() {
                         steps.push(Step::DeleteLanguage(l.clone()));
                     }
+                    parts.extend([remove.rect, delete.rect]);
+                    menu.end_at(ui, &parts);
                 }
                 ui.add(egui::TextEdit::singleline(&mut st.new_lang).hint_text(tr("e.g. de, fr, it")).desired_width(90.0));
                 let code = normalize_code(&st.new_lang).filter(|c| *c != langs.source && !langs.targets.contains(c));
@@ -246,15 +254,23 @@ pub fn languages_pane(session: &mut Session, st: &mut LanguagesUi, translators: 
 fn display_languages(ui: &mut egui::Ui, langs: &mut translation::Languages, steps: &mut Vec<Step>) {
     ui.label(tr("Display languages")).on_hover_text(tr("The languages the pages show the project texts in, in this order; without any the source language alone"));
     for (i, l) in langs.display.iter().enumerate() {
-        ui.label(RichText::new(language_name(l)).strong());
-        if i > 0 && icons::button(ui, Icon::Upload, tr("Move up")).clicked() {
-            let mut display = langs.display.clone();
-            display.swap(i, i - 1);
-            steps.push(Step::Display(display));
+        let menu = row_menu::begin(ui, ("display", l)).named(&language_name(l));
+        let mut parts = row_menu::label(ui, RichText::new(language_name(l)).strong());
+        if i > 0 {
+            let up = icons::button(ui, Icon::Upload, tr("Move up"));
+            parts.push(up.rect);
+            if up.clicked() {
+                let mut display = langs.display.clone();
+                display.swap(i, i - 1);
+                steps.push(Step::Display(display));
+            }
         }
-        if icons::button(ui, Icon::Close, tr("Do not show this language on the pages")).clicked() {
+        let remove = icons::button(ui, Icon::Close, tr("Do not show this language on the pages"));
+        if remove.clicked() {
             steps.push(Step::Display(langs.display.iter().filter(|d| *d != l).cloned().collect()));
         }
+        parts.push(remove.rect);
+        menu.end_at(ui, &parts);
     }
     let free: Vec<String> = langs.all().into_iter().filter(|l| !langs.display.contains(l)).collect();
     ui.add_enabled_ui(!free.is_empty(), |ui| {
@@ -430,10 +446,14 @@ fn keep_list(ui: &mut egui::Ui, st: &mut LanguagesUi, langs: &translation::Langu
         egui::ScrollArea::vertical().id_salt("languages_keep_list").max_height(120.0).show(ui, |ui| {
             ui.horizontal_wrapped(|ui| {
                 for text in langs.keep.keys() {
-                    ui.label(RichText::new(text).strong());
-                    if icons::button(ui, Icon::Close, tr("Translate this text again")).clicked() {
+                    let menu = row_menu::begin(ui, ("kept", text)).named(text);
+                    let mut parts = row_menu::label(ui, RichText::new(text).strong());
+                    let translate = icons::button(ui, Icon::Close, tr("Translate this text again"));
+                    if translate.clicked() {
                         steps.push(Step::Unkeep(text.clone()));
                     }
+                    parts.push(translate.rect);
+                    menu.end_at(ui, &parts);
                 }
             });
         });

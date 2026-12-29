@@ -6,6 +6,7 @@
 //! ([`UnplacedPane::update`]), so an idle frame evaluates no row.
 
 use super::plc_pane::{by_tag, PlacesOut};
+use openecraft_ui::row_menu::{self, Offered};
 use super::pane_views::{self, PaneViews};
 use super::remote_ui::kept;
 use super::*;
@@ -139,11 +140,13 @@ impl UnplacedPane {
                                             ui.weak(format!("🔒 {}", u.title)).on_hover_text(why);
                                             continue;
                                         }
+                                        let menu = row_menu::begin(ui, ("unplaced row", &u.tag, &u.title));
                                         let payload = PlacePayload { symbol: u.symbol, tag: u.tag.clone(), label: u.label.clone(), pins: u.pins.clone() };
                                         let r = drag_source(ui, ui.make_persistent_id(("unplaced", &u.tag, &u.title)), payload.clone(), |ui| ui.link(&u.title).on_hover_text(tr("Click, or drag it into the page")));
-                                        if r.clicked() {
+                                        if r.offered(tr("Place")).clicked() {
                                             out.place = Some(payload);
                                         }
+                                        menu.end(ui);
                                     }
                                 });
                             }

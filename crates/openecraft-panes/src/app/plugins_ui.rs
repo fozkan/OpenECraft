@@ -13,6 +13,7 @@ use openecraft_i18n::{tr, tr_fmt, Lang};
 use openecraft_plugin_trust::gate::Judged;
 use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::ui_kit::{card, card_header, chip, row_from_right, toolbar};
+use openecraft_ui::row_menu::{self, Offered};
 use egui::RichText;
 use serde_json::{Map, Value};
 use std::collections::{BTreeMap, HashMap};
@@ -369,13 +370,15 @@ impl PluginsUi {
             card_header(ui, tr("Kept plugins that do not load"));
             ui.weak(tr("They stay kept and are tried again at the next start."));
             for n in &self.not_loaded {
+                let menu = row_menu::begin(ui, ("not loaded", &n.name));
                 ui.horizontal_wrapped(|ui| {
                     ui.strong(if n.name == UNREADABLE { tr("Plugins of an earlier session").to_string() } else { brief(&n.name) });
-                    if ui.button(tr("Remove")).clicked() {
+                    if ui.button(tr("Remove")).offered(tr("Remove")).clicked() {
                         removed = Some(n.name.clone());
                     }
                     ui.label(&n.error);
                 });
+                menu.end(ui);
             }
         });
         ui.add_space(6.0);
@@ -723,10 +726,11 @@ pub fn plugins_pane(session: &mut Session, plugins: &mut Plugins, st: &mut Plugi
             ask = trust::held_plugins(ui, plugins);
             dropped = st.not_loaded_card(ui);
             for l in plugins.list() {
+                let menu = row_menu::begin(ui, ("plugin", &l.info.id));
                 card(ui, |ui| {
                     ui.horizontal_wrapped(|ui| {
                         let mut on = l.enabled;
-                        if ui.checkbox(&mut on, RichText::new(text(&l.info.name)).strong()).changed() {
+                        if ui.checkbox(&mut on, RichText::new(text(&l.info.name)).strong()).offered_switch(tr("Active"), &mut on).changed() {
                             toggled.push((l.info.id.clone(), on));
                         }
                         if !l.info.version.is_empty() {
@@ -738,12 +742,12 @@ pub fn plugins_pane(session: &mut Session, plugins: &mut Plugins, st: &mut Plugi
                             }
                             Origin::External(_) if l.archive.is_some() => {
                                 chip(ui, "WASM");
-                                if ui.button(tr("Remove")).clicked() {
+                                if ui.button(tr("Remove")).offered(tr("Remove")).clicked() {
                                     removed = Some(l.info.id.clone());
                                 }
                             }
                             Origin::External(dir) => {
-                                if ui.button(tr("Do not trust any more")).clicked() {
+                                if ui.button(tr("Do not trust any more")).offered(tr("Do not trust any more")).clicked() {
                                     withdraw = Some(dir.clone());
                                 }
                                 ui.weak(dir.display().to_string());
@@ -763,6 +767,7 @@ pub fn plugins_pane(session: &mut Session, plugins: &mut Plugins, st: &mut Plugi
                     ui.weak(tr_fmt!("{} commands, {} checks, {} reports, {} exports", r.commands.len(), r.checks.len(), r.reports.len(), r.exporters.len()));
                 });
                 ui.add_space(6.0);
+                menu.end(ui);
             }
             for e in &plugins.errors {
                 ui.label(RichText::new(e).color(crate::style::error()));
@@ -826,6 +831,7 @@ pub fn plugin_commands_pane(prj: &Project, plugins: &Plugins, cmds: &mut PluginC
                 let header = format!("{plugin} ({})", hits.len());
                 egui::CollapsingHeader::new(header).id_salt(("plugin_commands", &plugin)).open(searching.then_some(true)).show(ui, |ui| {
                     for c in hits {
+                        let menu = row_menu::begin(ui, ("command", &c.name));
                         ui.horizontal(|ui| {
                             let fav = cmds.is_favorite(&c.name);
                             let tip = if fav { tr("Remove from favorites") } else { tr("Add to favorites") };
@@ -842,11 +848,12 @@ pub fn plugin_commands_pane(prj: &Project, plugins: &Plugins, cmds: &mut PluginC
                             }
                             let enabled = command_enabled(plugins, closed, c);
                             let r = ui.add_enabled_ui(enabled, |ui| icons::text_button(ui, Icon::Plugin, &super::ribbon_ui::humanize(&c.name))).inner;
-                            if r.on_hover_text(text(&c.help)).on_disabled_hover_text(command_refusal(plugins, closed, c)).clicked() {
+                            if r.on_hover_text(text(&c.help)).refused(&command_refusal(plugins, closed, c)).clicked() {
                                 start = Some(c.clone());
                             }
                             ui.add(egui::Label::new(RichText::new(text(&c.help)).weak()).truncate());
                         });
+                        menu.end(ui);
                     }
                 });
             }

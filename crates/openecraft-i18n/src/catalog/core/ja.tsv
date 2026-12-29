@@ -1390,7 +1390,6 @@ Only revisions that are not released can be submitted	提出できるのはリ�
 Only symbols of the symbol library can be scaled	シンボルライブラリのシンボルだけを拡大縮小できます
 Only {}	{} のみ
 Only {} of {} items were sent: {} cannot be written ({})	{1} 件中 {0} 件の項目のみ送信されました: {2} に書き込めません ({3})
-Open	未完了
 Open area	開放領域
 Open connection point {} ({})	未接続の接続ポイント {} ({})
 OpenDocument file	OpenDocument ファイル
@@ -1987,6 +1986,7 @@ Signal name	信号名
 Signed by	サイン者
 Signed on	サイン日
 Silencer	サイレンサー
+Simulation {}, step {}: stopped within {}, the circuit and the program of the PLC have too much to compute; the steps after it are not played	シミュレーション {}、ステップ {}: {} の途中で停止しました。回路と PLC プログラムの計算が多すぎます。以降のステップは実行されません
 Simulation {}, step {}: the current of {} is {} A, expected less than {} A	シミュレーション {}、ステップ {}: {} の電流は {} A です (期待値: {} A 未満)
 Simulation {}, step {}: the current of {} is {} A, expected more than {} A	シミュレーション {}、ステップ {}: {} の電流は {} A です (期待値: {} A 超)
 Simulation {}, step {}: the power of {} is {} W, expected less than {} W	シミュレーション {}、ステップ {}: {} の電力は {} W です (期待値: {} W 未満)
@@ -1997,6 +1997,7 @@ Simulation {}, step {}: {} cannot be operated by hand	シミュレーション {
 Simulation {}, step {}: {} does not turn forward	シミュレーション {}、ステップ {}: {} が正転していません
 Simulation {}, step {}: {} does not turn in reverse	シミュレーション {}、ステップ {}: {} が逆転していません
 Simulation {}, step {}: {} does not work, expected to work	シミュレーション {}、ステップ {}: {} は動作していません (期待: 動作)
+Simulation {}, step {}: {} goes beyond the {} s a scenario may take; the steps from here on are not played	シミュレーション {}、ステップ {}: {} はシナリオの上限 {} s を超えます。ここからのステップは実行されません
 Simulation {}, step {}: {} is not a device of the circuit	シミュレーション {}、ステップ {}: {} は回路のデバイスではありません
 Simulation {}, step {}: {} is off, expected on	シミュレーション {}、ステップ {}: {} はオフです (期待: オン)
 Simulation {}, step {}: {} is on, expected off	シミュレーション {}、ステップ {}: {} はオンです (期待: オフ)
@@ -2272,6 +2273,7 @@ The middle of the item would not be on its support	部品の中心が取り付�
 The middle of the task area has to lie in the floor plan of {}	作業領域の中心は {} の平面図内にある必要があります
 The missing history of {} library items was added to the master library	{} 個のライブラリ項目の不足している履歴をマスターライブラリに追加しました
 The next free id is already in use	次の空き ID はすでに使用されています
+The number of the simulation step is too large: {}	シミュレーションのステップの数値が大きすぎます: {}
 The numbering scheme chosen for the revision index is in no standard of the project any more and does not apply: choose another one, or restore its file	リビジョン番号用に選択された番号体系はプロジェクトのどの規格にもなくなり、適用されません。別のものを選択するか、ファイルを復元してください
 The numbering scheme of the kind {} comes from standard {}, further down the list than {}	種類 {} の番号体系は規格 {} からのもので、リストで {} より下にあります
 The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	種類 {} の番号体系は規格 {} からのものです。プロジェクト自身のものを変更するには、規格から削除するか、規格をリストから外してください
@@ -2331,6 +2333,7 @@ The room of the line-up with its pumps: pump motors fed through cable glands in 
 The scale must be greater than 0	尺度は 0 より大きくしてください
 The scheme needs a name	スキームには名前が必要です
 The separator of join stays its first argument	join の区切り文字は最初の引数のままです
+The simulation stopped at {} s in the step {}: the circuit and the program of the PLC have too much to compute. Wait for a shorter time or give the PLC a longer cycle	シミュレーションは {} s でステップ {} の途中で停止しました: 回路と PLC プログラムの計算が多すぎます。待ち時間を短くするか、PLC のサイクルを長くしてください
 The slanted walls of {} rooms: they got corners at right angles	{} 部屋の斜めの壁: 直角の角になりました
 The subproject needs a name	サブプロジェクトには名前が必要です
 The symbol has no connection points.	シンボルに接続ポイントがありません。
@@ -2572,6 +2575,7 @@ Wiring machine job list (CSV)	電線加工機用ジョブリスト (CSV)
 Wiring marks	配線マーク
 Wiring problem {} – {}: {}	配線の問題 {} – {}: {}
 With the reference drawings themselves (with reference)	参照図面そのものを含む（参照付き）
+With the step {} the simulated time is longer than the {} s one call or scenario may take	ステップ {} を加えると、シミュレーション時間が 1 回の呼び出しまたは 1 つのシナリオの上限 {} s を超えます
 Within a suite, free-standing	列盤の中間、自立型
 Within a suite, wall mounted	列盤の中間、壁掛け型
 Within a suite, wall mounted, roof covered	列盤の中間、壁掛け型、天井覆い付き
