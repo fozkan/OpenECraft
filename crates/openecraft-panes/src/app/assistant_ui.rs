@@ -20,6 +20,7 @@ use openecraft_assistant::context;
 use openecraft_core::model::Project;
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::row_menu;
 use serde_json::{Map, Value};
 use std::collections::BTreeSet;
 
@@ -265,6 +266,7 @@ fn chat_messages(a: &Assistant, ui: &mut egui::Ui) -> Option<usize> {
     let mut restore = None;
     let busy = a.agent.busy();
     for (i, m) in a.agent.messages.iter().enumerate() {
+        let menu = row_menu::begin(ui, ("message", i, m.is_request().then(|| m.text())));
         match m.role {
             Role::User if m.is_request() => {
                 ui.add_space(6.0);
@@ -297,6 +299,7 @@ fn chat_messages(a: &Assistant, ui: &mut egui::Ui) -> Option<usize> {
                 }
             }
         }
+        menu.end(ui);
     }
     if let Some((text, calling)) = a.agent.partial() {
         let lines: Vec<&str> = text.lines().collect();

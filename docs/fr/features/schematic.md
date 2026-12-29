@@ -330,6 +330,17 @@ emporte le texte jusqu'au suivant, de sorte qu'un point dont le conducteur n'att
 aucun appareil n'affiche que `/3.2`. Un point d'interruption peut avoir son propre texte
 dans sa propriété *Texte du renvoi*. Commande : `set_cross_references --interruption_text`.
 
+Un point d'interruption est *entrant* ou *sortant*. Les propriétés montrent les deux types
+en images, pour le point à placer (Tab : l'autre type) et pour les points placés, un ou
+plusieurs à la fois. Le symbole fourni les dessine avec une flèche pleine dans le sens du
+flux : un point entrant a son point de connexion à la pointe de la flèche, un point sortant
+derrière elle, si bien qu'un point entrant à l'extrémité gauche d'un conducteur et un point
+sortant à droite pointent tous deux vers la droite et se relient. Changer le type garde le
+nom, les fils et le point de connexion. *Selon la flèche* retire le type. Commande :
+`set_interruption_direction`.
+Avec plusieurs points sélectionnés, les propriétés donnent un nom à tous ou à chacun le
+sien (Entrée : le suivant). Commande : `rename_interruption_points`.
+
 Le nom et le renvoi d'un point d'interruption suivent la flèche : pour les points
 horizontaux, le nom au-dessus et le renvoi au-dessous du conducteur, se terminant au
 point de connexion, de sorte qu'ils restent à l'intérieur de la page à son bord ; pour

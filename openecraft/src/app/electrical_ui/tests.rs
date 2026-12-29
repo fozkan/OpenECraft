@@ -198,3 +198,25 @@ fn the_pane_runs_its_clicks_without_the_app_and_gives_back_the_rest() {
     let out = click(&ctx, tr("Export…"), |ui| electrical_pane(&mut session, &mut st, ui));
     assert_eq!(rules::import(&out.export.expect("the rule sets")).unwrap(), session.prj.electrical.rule_sets);
 }
+
+/// The rows of the subsystems stand inside the card of their safety function, the conditions inside their check.
+#[test]
+fn the_menu_of_a_row_inside_a_card_deletes_that_row_only() {
+    use super::super::test_steps::{choose, row_menu};
+    use openecraft_core::model::safety::{SafetyFunction, Subsystem};
+    let mut prj = openecraft_core::sample::demo_project();
+    let part = |name: &str| Subsystem { name: name.into(), ..Default::default() };
+    prj.electrical.safety = vec![SafetyFunction { name: "Stop".into(), subsystems: vec![part("Sensor"), part("Contactor")], ..Default::default() }];
+    let mut session = crate::session::Session::new(prj, None);
+    let mut st = ElectricalUi { tab: Tab::Safety, ..Default::default() };
+    let ctx = egui::Context::default();
+    let mut pane = |ui: &mut egui::Ui| {
+        electrical_pane(&mut session, &mut st, ui);
+        session.prj.electrical.safety.iter().map(|f| f.subsystems.iter().map(|s| s.name.clone()).collect::<Vec<_>>()).collect::<Vec<_>>()
+    };
+    assert_eq!(row_menu(&ctx, "Contactor", 0, &mut pane), [tr("Delete")]);
+    assert_eq!(choose(&ctx, tr("Delete"), &mut pane).last(), Some(&vec![vec!["Sensor".to_string()]]));
+    // The card has the button for one more subsystem too.
+    assert_eq!(row_menu(&ctx, "Stop", 0, &mut pane), [tr("Delete"), tr("Subsystem")]);
+    assert_eq!(choose(&ctx, tr("Delete"), &mut pane).last(), Some(&Vec::new()));
+}

@@ -4,6 +4,7 @@
 //! what is new, under the logo drawn as a part of a schematic.
 
 use super::*;
+use openecraft_ui::row_menu::{self, Offered};
 use crate::commands;
 use crate::recent::Recent;
 use openecraft_core::sample;
@@ -250,14 +251,16 @@ fn welcome_recent(recent: &[Recent], ui: &mut egui::Ui) -> Option<StartAsk> {
     }
     let mut ask = None;
     for r in crate::recent::shown(recent).take(RECENT_SHOWN) {
+        let menu = row_menu::begin(ui, &r.path);
         ui.horizontal(|ui| {
             icons::show(ui, if r.pinned { Icon::StarFilled } else { Icon::File }, 16.0);
-            if ui.link(io::short_name(&r.path)).on_hover_text(&r.path).clicked() {
+            if ui.link(io::short_name(&r.path)).on_hover_text(&r.path).offered(tr("Open")).clicked() {
                 ask = Some(StartAsk::Open(r.path.clone()));
             }
             ui.weak(r.mode());
             ui.weak(&r.date);
         });
+        menu.end(ui);
     }
     ui.add_space(4.0);
     if ui.link(tr("All recent projects (File › Open project)")).clicked() {
@@ -285,12 +288,14 @@ fn demo_and_examples(ui: &mut egui::Ui) -> Option<StartAsk> {
 pub fn example_rows(ui: &mut egui::Ui) -> Option<&'static str> {
     let mut chosen = None;
     for e in &sample::EXAMPLES {
+        let menu = row_menu::begin(ui, e.key);
         ui.horizontal(|ui| {
             icons::show(ui, Icon::Book, 16.0);
-            if ui.link(tr(e.title)).on_hover_text(tr(e.description)).clicked() {
+            if ui.link(tr(e.title)).on_hover_text(tr(e.description)).offered(tr("Open")).clicked() {
                 chosen = Some(e.key);
             }
         });
+        menu.end(ui);
     }
     chosen
 }

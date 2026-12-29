@@ -151,6 +151,12 @@ pub trait PlcProgram: Send {
 
     /// Writes a variable; the program may write it again.
     fn set(&mut self, _slot: usize, _value: Value) {}
+
+    /// Passes through its loops in all cycles so far: they count for how much a scenario
+    /// may compute ([`super::Run::allow`]).
+    fn passes(&self) -> u64 {
+        0
+    }
 }
 
 /// A program in Structured Text ([`super::st`]) with its memory.
@@ -228,6 +234,10 @@ impl PlcProgram for StProgram {
         if let Some(var) = self.program.vars.get(slot) {
             self.memory.values[slot] = value.cast(var.ty);
         }
+    }
+
+    fn passes(&self) -> u64 {
+        self.memory.passes
     }
 }
 
@@ -478,6 +488,11 @@ impl Controller {
             Logic::Program(p) => Some(p.as_ref()),
             _ => None,
         }
+    }
+
+    /// Passes through the loops of the program so far.
+    pub(super) fn passes(&self) -> u64 {
+        self.program().map_or(0, PlcProgram::passes)
     }
 
     /// Writes a variable of the program; the program may write it again.

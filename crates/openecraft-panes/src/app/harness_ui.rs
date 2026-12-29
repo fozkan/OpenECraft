@@ -3,6 +3,7 @@
 //! KBL, harness interface, wire processing list and 3D exports.
 
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::row_menu::{self, Offered};
 use openecraft_i18n::{tr, tr_fmt};
 use super::edit_copy;
 use crate::session::Session;
@@ -137,10 +138,11 @@ pub fn harness_pane(session: &mut Session, plugins: &Plugins, st: &mut HarnessUi
                         }
                         ui.end_row();
                         for (i, h) in after.iter_mut().enumerate() {
+                            let menu = row_menu::begin(ui, h.id);
                             let sel = st.sel.as_deref() == Some(session.prj.harnesses[i].tag.as_str());
                             let tag_edit = ui
                                 .horizontal(|ui| {
-                                    if ui.selectable_label(sel, "▶").on_hover_text(tr("Show connectors")).clicked() {
+                                    if ui.selectable_label(sel, "▶").on_hover_text(tr("Show connectors")).offered(tr("Show connectors")).clicked() {
                                         st.sel = Some(session.prj.harnesses[i].tag.clone());
                                     }
                                     ui.add_sized([100.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut h.tag).font(egui::TextStyle::Monospace))
@@ -161,6 +163,7 @@ pub fn harness_pane(session: &mut Session, plugins: &Plugins, st: &mut HarnessUi
                                 steps.push(Step::Remove(i, h.id));
                             }
                             ui.end_row();
+                            menu.end(ui);
                         }
                     });
                 });
@@ -211,6 +214,7 @@ pub fn harness_pane(session: &mut Session, plugins: &Plugins, st: &mut HarnessUi
                                 (format!("{} – {}", ends[0], ends[1]), stale.iter().any(|(t, c)| *t == tag && *c == ends), Member::Older(ends))
                             });
                             for (text, gone, member) in wires.chain(lines).chain(older) {
+                                let menu = row_menu::begin(ui, ("member", at.id, row_menu::content(&member)));
                                 ui.horizontal(|ui| {
                                     ui.monospace(text);
                                     if gone {
@@ -220,6 +224,7 @@ pub fn harness_pane(session: &mut Session, plugins: &Plugins, st: &mut HarnessUi
                                         steps.push(Step::Unassign(hi, at.id, member));
                                     }
                                 });
+                                menu.end(ui);
                             }
                         });
                     });
@@ -603,6 +608,7 @@ pub fn protections_section(ui: &mut egui::Ui, h: &mut Harness, t: &Topology, at:
     let protection_ids: Vec<&str> = protection_ids.iter().map(String::as_str).collect();
     egui::Grid::new("hprot").striped(true).num_columns(6).show(ui, |ui| {
         for (i, p) in h.protections.iter_mut().enumerate() {
+            let menu = row_menu::begin(ui, ("protection", at.id, row_menu::content(p)));
             ui.monospace(&p.id);
             egui::ComboBox::from_id_salt(("hpk", i)).selected_text(p.kind.title()).show_ui(ui, |ui| {
                 for k in ProtectionKind::ALL {
@@ -617,16 +623,18 @@ pub fn protections_section(ui: &mut egui::Ui, h: &mut Harness, t: &Topology, at:
                 ui.add(egui::DragValue::new(&mut p.end).speed(0.01).range(0.0..=1.0).clamp_existing_to_range(false));
             });
             let command = by_command(&protection_ids, i);
-            if ui.add_enabled_ui(at.commands || !command, |ui| icons::button(ui, Icon::Delete, tr("Remove"))).inner.on_disabled_hover_text(plugin_off()).clicked() {
+            if ui.add_enabled_ui(at.commands || !command, |ui| icons::button(ui, Icon::Delete, tr("Remove"))).inner.refused(plugin_off()).clicked() {
                 steps.push(Step::RemoveProtection(at.row, at.id, i, p.id.clone()));
             }
             ui.end_row();
+            menu.end(ui);
         }
     });
     let fixing_ids: Vec<String> = h.fixings.iter().map(|f| f.id.clone()).collect();
     let fixing_ids: Vec<&str> = fixing_ids.iter().map(String::as_str).collect();
     egui::Grid::new("hfix").striped(true).num_columns(6).show(ui, |ui| {
         for (i, f) in h.fixings.iter_mut().enumerate() {
+            let menu = row_menu::begin(ui, ("fixing", at.id, row_menu::content(f)));
             ui.monospace(&f.id);
             egui::ComboBox::from_id_salt(("hfk", i)).selected_text(f.kind.title()).show_ui(ui, |ui| {
                 for k in FixingKind::ALL {
@@ -637,10 +645,11 @@ pub fn protections_section(ui: &mut egui::Ui, h: &mut Harness, t: &Topology, at:
             segment_combo(ui, ("hfs", i), &mut f.segment, t, false);
             ui.add(egui::DragValue::new(&mut f.location).speed(0.01).range(0.0..=1.0).clamp_existing_to_range(false)).on_hover_text(tr("Location along the segment, 0 … 1"));
             let command = by_command(&fixing_ids, i);
-            if ui.add_enabled_ui(at.commands || !command, |ui| icons::button(ui, Icon::Delete, tr("Remove"))).inner.on_disabled_hover_text(plugin_off()).clicked() {
+            if ui.add_enabled_ui(at.commands || !command, |ui| icons::button(ui, Icon::Delete, tr("Remove"))).inner.refused(plugin_off()).clicked() {
                 steps.push(Step::RemoveFixing(at.row, at.id, i, f.id.clone()));
             }
             ui.end_row();
+            menu.end(ui);
         }
     });
     ui.horizontal(|ui| {

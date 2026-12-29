@@ -4,6 +4,7 @@
 
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::row_menu::{self, Offered};
 use openecraft_core::model::Project;
 use openecraft_core::model::panel::PanelItem;
 use openecraft_core::analysis::Analysis;
@@ -260,6 +261,7 @@ impl MountingUi {
             let mut phase: Option<(usize, Phase)> = None;
             let mut any = false;
             for (i, s) in steps.iter().enumerate().filter(|(_, s)| self.filter.shows(s.status)) {
+                let menu = row_menu::begin(ui, ("step", s.id));
                 any = true;
                 if phase != Some((s.enclosure, s.phase)) {
                     phase = Some((s.enclosure, s.phase));
@@ -278,7 +280,7 @@ impl MountingUi {
                     ui.set_min_width(ui.available_width());
                     ui.horizontal(|ui| {
                         let tip = if s.status == Status::Open { tr("Mark as mounted") } else { tr("Mark as open") };
-                        if wiring_ui::status_button(ui, badge_of(s.status), tip).clicked() {
+                        if wiring_ui::status_button(ui, badge_of(s.status), tip).offered(tip).clicked() {
                             toggled = Some(i);
                         }
                         let mut text = egui::text::LayoutJob::default();
@@ -295,6 +297,7 @@ impl MountingUi {
                 if selected && scroll {
                     row.response.scroll_to_me(None);
                 }
+                menu.end(ui);
             }
             if !any {
                 ui.weak(if steps.is_empty() { tr("No panel items: place the devices in the panel layout.") } else { tr("Nothing left in this list.") });

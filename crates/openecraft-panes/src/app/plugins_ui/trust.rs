@@ -9,6 +9,7 @@ use openecraft_i18n::{tr, tr_fmt};
 use openecraft_plugin_trust::answers::{self, Answer};
 use openecraft_plugin_trust::{files::Files, Company, Trust};
 use openecraft_ui::ui_kit::{card, card_header, chip};
+use openecraft_ui::row_menu::{self, Offered};
 use std::path::{Path, PathBuf};
 
 /// The answers of the user and the question that is open.
@@ -254,17 +255,19 @@ pub fn held_plugins(ui: &mut egui::Ui, plugins: &Plugins) -> Option<PathBuf> {
     card(ui, |ui| {
         card_header(ui, tr("Plugins not started"));
         for h in &plugins.held_plugins {
+            let menu = row_menu::begin(ui, ("held", &h.plugin.dir));
             ui.horizontal_wrapped(|ui| {
                 ui.strong(brief(&h.plugin.info.id));
                 if !h.plugin.info.version.is_empty() {
                     chip(ui, &brief(&h.plugin.info.version));
                 }
                 chip(ui, if h.question.declined { tr("not trusted") } else { tr("not answered") });
-                if ui.button(tr("Answer…")).clicked() {
+                if ui.button(tr("Answer…")).offered(tr("Answer…")).clicked() {
                     open = Some(h.plugin.dir.clone());
                 }
                 ui.weak(one_line(&h.plugin.dir.display().to_string()));
             });
+            menu.end(ui);
         }
     });
     ui.add_space(6.0);

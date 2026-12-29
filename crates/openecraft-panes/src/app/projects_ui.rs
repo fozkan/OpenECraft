@@ -15,6 +15,7 @@ use openecraft_core::{options, subproject, verify};
 use egui::RichText;
 use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::io as fs;
+use openecraft_ui::row_menu::{self, Offered};
 use serde_json::json;
 use std::collections::BTreeSet;
 
@@ -326,12 +327,14 @@ fn database_tab(st: &mut ProjectsUi, open_file: Option<&str>, ui: &mut egui::Ui)
         });
         let mut remove = None;
         for f in &st.db.folders {
+            let menu = row_menu::begin(ui, ("folder", f));
             ui.horizontal(|ui| {
                 if icons::button(ui, Icon::Delete, tr("Remove the folder from the database")).clicked() {
                     remove = Some(f.clone());
                 }
                 ui.label(f);
             });
+            menu.end(ui);
         }
         if let Some(f) = remove {
             st.db.remove_folder(&f);
@@ -359,6 +362,7 @@ fn database_tab(st: &mut ProjectsUi, open_file: Option<&str>, ui: &mut egui::Ui)
                 }
                 ui.end_row();
                 for e in &found {
+                    let menu = row_menu::begin(ui, ("project", &e.path));
                     let mut on = st.selected.contains(&e.path);
                     if ui.checkbox(&mut on, "").changed() {
                         if on {
@@ -374,7 +378,7 @@ fn database_tab(st: &mut ProjectsUi, open_file: Option<&str>, ui: &mut egui::Ui)
                         }
                     } else {
                         let name = if open_file == Some(e.path.as_str()) { RichText::new(&e.name).strong() } else { RichText::new(&e.name) };
-                        if ui.link(name).on_hover_text(tr("Open the project")).clicked() {
+                        if ui.link(name).on_hover_text(tr("Open the project")).offered(tr("Open the project")).clicked() {
                             action = Some(Action::Open(e.path.clone()));
                         }
                         ui.label(&e.description);
@@ -397,6 +401,7 @@ fn database_tab(st: &mut ProjectsUi, open_file: Option<&str>, ui: &mut egui::Ui)
                     }
                     ui.label(file).on_hover_text(&e.path);
                     ui.end_row();
+                    menu.end(ui);
                 }
             });
         });
@@ -497,11 +502,12 @@ fn subprojects_tab(prj: &Project, plugins: &Plugins, st: &mut ProjectsUi, ui: &m
                     }
                     ui.end_row();
                     for c in &prj.subprojects.children {
+                        let menu = row_menu::begin(ui, ("subproject", &c.name));
                         ui.label(&c.name).on_hover_text(&c.description);
                         ui.label(c.pages.iter().map(page_name).collect::<Vec<_>>().join(", "));
                         if c.out {
                             ui.label(tr_fmt!("Out since {} (pages locked)", c.exported));
-                            if ui.add_enabled(on, egui::Button::new(tr("Discard"))).on_hover_text(tr("Gives up a subproject: its pages are unlocked again")).on_disabled_hover_text(plugin_off()).clicked() {
+                            if ui.add_enabled(on, egui::Button::new(tr("Discard"))).on_hover_text(tr("Gives up a subproject: its pages are unlocked again")).offered(tr("Discard")).refused(plugin_off()).clicked() {
                                 discard = Some(c.name.clone());
                             }
                         } else {
@@ -509,6 +515,7 @@ fn subprojects_tab(prj: &Project, plugins: &Plugins, st: &mut ProjectsUi, ui: &m
                             ui.label("");
                         }
                         ui.end_row();
+                        menu.end(ui);
                     }
                 });
             });
@@ -571,7 +578,7 @@ fn options_tab(session: &Session, plugins: &Plugins, st: &mut ProjectsUi, select
     let on = commands_on(plugins);
     let off = plugin_off();
     // Why a control is greyed out when the plugin is off; otherwise its own reason shows (or none).
-    let why = |r: egui::Response| if on { r } else { r.on_disabled_hover_text(off) };
+    let why = |r: egui::Response| if on { r } else { r.refused(off) };
     openecraft_ui::ui_kit::card(ui, |ui| {
         ui.weak(tr("Content of an inactive option is not evaluated, reported or exported. On its page it is drawn faint or hidden (View › Switched-off options)."));
         if let Some(o) = prj.model_options.option_of(page_id) {
@@ -585,6 +592,7 @@ fn options_tab(session: &Session, plugins: &Plugins, st: &mut ProjectsUi, select
                 }
                 ui.end_row();
                 for (i, o) in prj.model_options.options.iter().enumerate() {
+                    let menu = row_menu::begin(ui, ("option", &o.name));
                     let pages = options::page_count(prj, o);
                     let mut fields = OptionFields { row: i, name: o.name.clone(), description: o.description.clone(), condition: o.condition.clone() };
                     let mut active = o.active;
@@ -606,18 +614,19 @@ fn options_tab(session: &Session, plugins: &Plugins, st: &mut ProjectsUi, select
                     });
                     ui.label(tr_fmt!("{} objects, {} pages", o.members.len(), pages));
                     ui.horizontal(|ui| {
-                        if why(ui.add_enabled(on && !selection.is_empty(), egui::Button::new(tr("Assign selection")))).clicked() {
+                        if why(ui.add_enabled(on && !selection.is_empty(), egui::Button::new(tr("Assign selection"))).offered(tr("Assign selection"))).clicked() {
                             step = Some(Step::Assign(o.name.clone(), selection.clone()));
                         }
-                        if ui.add_enabled(on, egui::Button::new(tr("Assign page"))).on_hover_text(tr("Makes the current page content of the option")).on_disabled_hover_text(off).clicked() {
+                        if ui.add_enabled(on, egui::Button::new(tr("Assign page"))).on_hover_text(tr("Makes the current page content of the option")).offered(tr("Assign page")).refused(off).clicked() {
                             step = Some(Step::Assign(o.name.clone(), vec![page_id]));
                         }
-                        if ui.add_enabled_ui(on, |ui| icons::button(ui, Icon::Delete, tr("Removes the option; its content stays in the project"))).inner.on_disabled_hover_text(off).clicked() {
+                        if ui.add_enabled_ui(on, |ui| icons::button(ui, Icon::Delete, tr("Removes the option; its content stays in the project"))).inner.refused(off).clicked() {
                             step = Some(Step::Remove(o.name.clone()));
                         }
                     });
                     typed.push(fields);
                     ui.end_row();
+                    menu.end(ui);
                 }
             });
         });
@@ -700,6 +709,7 @@ fn verification_tab(prj: &Project, plugins: &Plugins, st: &mut ProjectsUi, ui: &
             v.check_warnings
         ));
         for f in &v.findings {
+            let menu = row_menu::begin(ui, (&f.message, f.target));
             ui.horizontal_wrapped(|ui| {
                 ui.label(severity_icon(ui, f.severity));
                 let r = ui.add(egui::Label::new(&f.message).sense(egui::Sense::click()));
@@ -707,11 +717,12 @@ fn verification_tab(prj: &Project, plugins: &Plugins, st: &mut ProjectsUi, ui: &
                     ui.weak(tr("(repairable)"));
                 }
                 if let Some((page, id)) = f.target {
-                    if r.on_hover_text(tr("Click to show")).clicked() {
+                    if r.on_hover_text(tr("Click to show")).offered(tr("Click to show")).clicked() {
                         action = Some(Action::Goto(page, id));
                     }
                 }
             });
+            menu.end(ui);
         }
         if v.findings.is_empty() {
             ui.label(tr("✔ The project data is consistent."));

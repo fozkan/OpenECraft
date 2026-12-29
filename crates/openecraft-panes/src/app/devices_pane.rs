@@ -274,6 +274,11 @@ impl Shown<'_> {
             Line::Place { row, place, .. } => {
                 let place = self.idx.devices.get(&self.tags[*row]).and_then(|d| openecraft_view::places(self.prj, d).into_iter().nth(*place))?;
                 let link = ui.scope_builder(egui::UiBuilder::new().max_rect(rect).layout(egui::Layout::left_to_right(egui::Align::Center)), |ui| ui.link(place.text(tr)));
+                link.inner.context_menu(|ui| {
+                    if ui.button(tr("Show")).clicked() {
+                        out.jump = Some((place.loc.page, place.loc.sym_id));
+                    }
+                });
                 if link.inner.clicked() {
                     out.jump = Some((place.loc.page, place.loc.sym_id));
                 }

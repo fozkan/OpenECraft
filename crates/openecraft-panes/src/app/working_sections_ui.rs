@@ -15,6 +15,7 @@ use openecraft_core::properties::ObjectClass;
 use openecraft_core::working_sections::{all, find, members, Members};
 use openecraft_i18n::{lang, tr, tr_const, tr_fmt, with_lang, Lang};
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::row_menu::{self, Offered};
 use serde_json::{json, Value};
 use std::collections::HashMap;
 
@@ -202,7 +203,9 @@ fn new_section(prj: &Project) -> ViewDef {
 pub fn working_sections_pane(session: &mut Session, st: &mut WorkingSectionsUi, plugins: &Plugins, project: u32, view_only: bool, ui: &mut egui::Ui) {
     let st = st.edit_of(project, &session.prj);
     st.follow(&session.prj);
+    let menu = row_menu::actions(ui, "working_section");
     toolbar(session, st, plugins, view_only, ui);
+    menu.end_actions(ui.ctx());
     if let Some(name) = st.ask.clone() {
         ui.horizontal_wrapped(|ui| {
             ui.colored_label(ui.visuals().warn_fg_color, tr_fmt!("Discard the unsaved changes of {}?", st.draft.name));
@@ -242,7 +245,7 @@ pub fn working_sections_pane(session: &mut Session, st: &mut WorkingSectionsUi, 
 }
 
 fn toolbar(session: &mut Session, st: &mut Edit, plugins: &Plugins, view_only: bool, ui: &mut egui::Ui) {
-    let why = |r: egui::Response| if view_only { r.on_disabled_hover_text(tr("Read only")) } else { r };
+    let why = |r: egui::Response| if view_only { r.refused(tr("Read only")) } else { r };
     ui.horizontal_wrapped(|ui| {
         if why(ui.add_enabled_ui(!view_only, |ui| icons::text_button(ui, Icon::Plus, tr("New"))).inner).clicked() {
             st.open(&session.prj, "");
@@ -285,8 +288,9 @@ fn table(ui: &mut egui::Ui, sections: Option<&Result<Value, String>>, current: b
             }
             ui.end_row();
             for s in sections {
+                let menu = row_menu::begin(ui, ("section", &s["name"].to_string()));
                 let name = text(s, "name");
-                if ui.selectable_label(name == selected, text(s, "title")).on_hover_text(&name).clicked() {
+                if ui.selectable_label(name == selected, text(s, "title")).on_hover_text(&name).opens("working_section", &name, name == selected).clicked() {
                     picked = Some(name);
                 }
                 ui.label(OBJECTS.iter().find(|(_, key)| s["objects"] == *key).map_or("", |(root, _)| root.title()));
@@ -299,6 +303,7 @@ fn table(ui: &mut egui::Ui, sections: Option<&Result<Value, String>>, current: b
                 }
                 ui.label(s["held_by"].as_str().unwrap_or_default());
                 ui.end_row();
+                menu.end(ui);
             }
         });
     });

@@ -3,6 +3,7 @@
 //! round trip through a spreadsheet.
 
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::row_menu;
 use openecraft_i18n::{tr, tr_fmt};
 use super::edit_copy;
 use super::remote_ui::{kept, Answers};
@@ -110,6 +111,20 @@ fn rows_stay((n, why): (usize, String)) -> String {
     tr_fmt!("{} rows are read only and stay as they are: {}", n, why)
 }
 
+/// Before the cells of a row: the button that shows it in the schematic, and the lock with what keeps cells of it.
+fn row_start(ui: &mut egui::Ui, r: &tables::Row, kept: Option<&str>, actions: &mut Vec<Action>) {
+    ui.horizontal(|ui| {
+        if let Some((page, id)) = r.target {
+            if icons::button(ui, Icon::Next, tr("Show in the schematic")).clicked() {
+                actions.push(Action::Jump(page, id));
+            }
+        }
+        if let Some(why) = kept {
+            ui.label(RichText::new("🔒").color(crate::style::lock())).on_hover_text(why);
+        }
+    });
+}
+
 /// `sections`: what working sections keep off the project; their cells are shown read only and left out of a change of
 /// many rows.
 pub fn tables_pane(session: &mut Session, st: &mut TablesUi, sections: &[Arc<ReadOnly>], ui: &mut egui::Ui) -> TablesOut {
@@ -203,18 +218,10 @@ pub fn tables_pane(session: &mut Session, st: &mut TablesUi, sections: &[Arc<Rea
                 }
                 ui.end_row();
                 for r in &rows {
+                    let menu = row_menu::begin(ui, (kind.key(), &r.key));
                     let whys = kept_cells(session, &mut answers, kind, r, &editable, sections);
                     let why = |c: usize| whys.get(c).and_then(Option::as_deref);
-                    ui.horizontal(|ui| {
-                        if let Some((page, id)) = r.target {
-                            if icons::button(ui, Icon::Next, tr("Show in the schematic")).clicked() {
-                                actions.push(Action::Jump(page, id));
-                            }
-                        }
-                        if let Some(why) = editable.iter().find_map(|&c| why(c)) {
-                            ui.label(RichText::new("🔒").color(crate::style::lock())).on_hover_text(why);
-                        }
-                    });
+                    row_start(ui, r, editable.iter().find_map(|&c| why(c)), &mut actions);
                     for (c, cell) in r.cells.iter().enumerate() {
                         if !column_editable(c) || r.locked {
                             ui.label(cell.replace('\n', " "));
@@ -240,6 +247,7 @@ pub fn tables_pane(session: &mut Session, st: &mut TablesUi, sections: &[Arc<Rea
                         }
                     }
                     ui.end_row();
+                    menu.end(ui);
                 }
             });
         });

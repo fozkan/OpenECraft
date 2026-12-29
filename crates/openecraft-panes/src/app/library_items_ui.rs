@@ -7,6 +7,7 @@
 //! apart from the drawing.
 
 use crate::jobs::Job;
+use openecraft_ui::row_menu::{self, Offered};
 use crate::session::Session;
 use egui::RichText;
 use openecraft_core::model::Project;
@@ -261,6 +262,7 @@ pub fn library_items_pane(session: &Session, st: &mut LibraryItemsUi, ui: &mut e
         let height = (list_height - row_height - ui.spacing().item_spacing.y).max(row_height);
         egui::ScrollArea::vertical().max_height(height).auto_shrink([false, true]).show_rows(ui, row_height, rows.len(), |ui, range| {
             for r in &rows[range] {
+                let menu = row_menu::begin(ui, (&r.kind, &r.id));
                 let this = (r.kind.clone(), r.id.clone());
                 let on = selected.as_ref() == Some(&this);
                 ui.horizontal(|ui| {
@@ -269,7 +271,7 @@ pub fn library_items_pane(session: &Session, st: &mut LibraryItemsUi, ui: &mut e
                         selected = if on { None } else { Some(this) };
                     }
                     let hash = egui::Label::new(RichText::new(r.short_hash()).monospace()).sense(egui::Sense::click());
-                    if cell(ui, widths[2], |ui| ui.add(hash)).on_hover_text(tr_fmt!("{} (click to copy)", r.hash)).clicked() {
+                    if cell(ui, widths[2], |ui| ui.add(hash)).on_hover_text(tr_fmt!("{} (click to copy)", r.hash)).offered(tr("Copy")).clicked() {
                         ui.ctx().copy_text(r.hash.clone());
                     }
                     let changed = RichText::new(r.changed_text());
@@ -277,6 +279,7 @@ pub fn library_items_pane(session: &Session, st: &mut LibraryItemsUi, ui: &mut e
                     text(ui, widths[3], changed);
                     text(ui, widths[4], r.revisions.to_string());
                 });
+                menu.end(ui);
             }
         });
     });

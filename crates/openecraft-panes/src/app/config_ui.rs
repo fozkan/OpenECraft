@@ -9,6 +9,7 @@ use openecraft_core::engine::{FieldValue, Op, TypedOp};
 use openecraft_core::macros::{available, MacroKind, MacroLibrary};
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::row_menu;
 use egui::RichText;
 use serde_json::json;
 
@@ -123,6 +124,7 @@ pub fn config_pane(session: &mut Session, plugins: &Plugins, lib: &MacroLibrary,
                         }
                         ui.end_row();
                         for (i, o) in cfg.options.iter_mut().enumerate() {
+                            let menu = row_menu::begin(ui, ("option", row_menu::content(o)));
                             ui.add(openecraft_ui::ui_kit::text_field(ui, &mut o.name, 110.0));
                             let mut choices = o.choices.join(", ");
                             if ui.add(openecraft_ui::ui_kit::text_field(ui, &mut choices, 220.0)).changed() {
@@ -141,6 +143,7 @@ pub fn config_pane(session: &mut Session, plugins: &Plugins, lib: &MacroLibrary,
                                 steps.push(Step::RemoveOption(i, shown.options[i].name.clone()));
                             }
                             ui.end_row();
+                            menu.end(ui);
                         }
                     });
                 });
@@ -162,6 +165,7 @@ pub fn config_pane(session: &mut Session, plugins: &Plugins, lib: &MacroLibrary,
                         }
                         ui.end_row();
                         for (i, r) in cfg.rules.iter_mut().enumerate() {
+                            let menu = row_menu::begin(ui, ("rule", row_menu::content(r)));
                             ui.label(format!("{}", i + 1));
                             egui::ComboBox::from_id_salt(("cfgmacro", i)).selected_text(r.macro_name.clone()).width(150.0).show_ui(ui, |ui| {
                                 for (name, _) in &page_macros {
@@ -181,6 +185,7 @@ pub fn config_pane(session: &mut Session, plugins: &Plugins, lib: &MacroLibrary,
                                 steps.push(Step::RemoveRule(i, shown.rules[i].clone()));
                             }
                             ui.end_row();
+                            menu.end(ui);
                         }
                     });
                 });

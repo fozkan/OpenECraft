@@ -3,6 +3,7 @@
 //! pages into another project.
 
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::row_menu::{self, Offered};
 use openecraft_i18n::{tr, tr_fmt};
 use super::edit_copy;
 use crate::session::Session;
@@ -231,22 +232,24 @@ pub fn report_blocks_pane(session: &mut Session, st: &mut ReportBlocksUi, report
                         } else if session.report_pending(blocks[i].kind) {
                             ui.spinner();
                         }
+                        let menu = row_menu::actions(ui, "report_block").named(&blocks[i].name);
                         ui.horizontal_wrapped(|ui| {
                             let frozen = blocks[i].frozen;
                             if ui.add_enabled_ui(!frozen, |ui| icons::text_button(ui, Icon::Rotate, tr("Generate"))).inner.on_hover_text(tr("Replaces the pages of this block")).clicked() {
                                 action = Some(Action::Generate(i));
                             }
                             let mut now = frozen;
-                            if ui.checkbox(&mut now, tr("Frozen")).on_hover_text(tr("The block is not generated again and its pages keep the content they show now")).changed() {
+                            if ui.checkbox(&mut now, tr("Frozen")).on_hover_text(tr("The block is not generated again and its pages keep the content they show now")).offered_switch(tr("Frozen"), &mut now).changed() {
                                 action = Some(Action::Freeze(i, now));
                             }
-                            if ui.add_enabled(frozen, egui::Button::new(tr("Detach pages"))).on_hover_text(tr("The pages become pages of their own that keep their content; the block has none until it is unfrozen and generated")).clicked() {
+                            if ui.add_enabled(frozen, egui::Button::new(tr("Detach pages"))).on_hover_text(tr("The pages become pages of their own that keep their content; the block has none until it is unfrozen and generated")).offered(tr("Detach pages")).clicked() {
                                 action = Some(Action::Detach(i));
                             }
                             if icons::text_button(ui, Icon::Delete, tr("Delete")).on_hover_text(tr("The pages it generated stay")).clicked() {
                                 action = Some(Action::Delete(i));
                             }
                         });
+                        menu.end_actions(ui.ctx());
                     });
                 });
             });
@@ -364,7 +367,7 @@ fn level_rows(ui: &mut egui::Ui, prj: &Project, node: &BlockNode, stale: &[bool]
             tr_fmt!("{} – {} ({} pages, {} frozen)", b.name, b.kind.title(), pages.len(), frozen)
         };
         let clicked = ui.horizontal(|ui| {
-            let clicked = ui.selectable_label(ru.selected == Some(i), text).clicked();
+            let clicked = ui.selectable_label(ru.selected == Some(i), text).opens("report_block", &b.name, ru.selected == Some(i)).clicked();
             if b.frozen {
                 ui.weak(tr("Frozen"));
             } else if stale.get(i) == Some(&true) {
@@ -386,6 +389,7 @@ fn level_rows(ui: &mut egui::Ui, prj: &Project, node: &BlockNode, stale: &[bool]
         });
     }
     for child in &node.children {
+        let menu = row_menu::begin(ui, ("level", child.level.designation()));
         let designation = child.level.designation();
         let id = ui.make_persistent_id(("rblevel", &designation));
         // The buttons act on the blocks shown below the level; a level of fixed pages only has none.
@@ -405,6 +409,7 @@ fn level_rows(ui: &mut egui::Ui, prj: &Project, node: &BlockNode, stale: &[bool]
                 }
             })
             .body(|ui| level_rows(ui, prj, child, stale, ru, action));
+        menu.end(ui);
     }
 }
 

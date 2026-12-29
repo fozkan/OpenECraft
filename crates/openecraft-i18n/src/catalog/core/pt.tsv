@@ -1456,7 +1456,6 @@ Only revisions that are not released can be submitted	Somente revisões não lib
 Only symbols of the symbol library can be scaled	Somente símbolos da biblioteca de símbolos podem ser dimensionados
 Only {}	Somente {}
 Only {} of {} items were sent: {} cannot be written ({})	Somente {} de {} itens foram enviados: não é possível gravar {} ({})
-Open	Aberto
 Open area	Área aberta
 Open connection point {} ({})	Ponto de conexão aberto {} ({})
 Open connection points of terminals on a jumper	Pontos de conexão abertos de bornes em um jumper
@@ -2060,6 +2059,7 @@ Signal name	Nome do sinal
 Signed by	Assinado por
 Signed on	Assinado em
 Silencer	Silenciador
+Simulation {}, step {}: stopped within {}, the circuit and the program of the PLC have too much to compute; the steps after it are not played	Simulação {}, passo {}: parada em {}, o circuito e o programa do CLP têm coisas demais para calcular; os passos seguintes não são reproduzidos
 Simulation {}, step {}: the current of {} is {} A, expected less than {} A	Simulação {}, passo {}: a corrente de {} é de {} A, esperado menos de {} A
 Simulation {}, step {}: the current of {} is {} A, expected more than {} A	Simulação {}, passo {}: a corrente de {} é de {} A, esperado mais de {} A
 Simulation {}, step {}: the power of {} is {} W, expected less than {} W	Simulação {}, passo {}: a potência de {} é de {} W, esperado menos de {} W
@@ -2070,6 +2070,7 @@ Simulation {}, step {}: {} cannot be operated by hand	Simulação {}, passo {}: 
 Simulation {}, step {}: {} does not turn forward	Simulação {}, passo {}: {} não gira no sentido direto
 Simulation {}, step {}: {} does not turn in reverse	Simulação {}, passo {}: {} não gira no sentido reverso
 Simulation {}, step {}: {} does not work, expected to work	Simulação {}, passo {}: {} não funciona, mas deveria funcionar
+Simulation {}, step {}: {} goes beyond the {} s a scenario may take; the steps from here on are not played	Simulação {}, passo {}: {} ultrapassa os {} s que um cenário pode durar; os passos a partir daqui não são reproduzidos
 Simulation {}, step {}: {} is not a device of the circuit	Simulação {}, passo {}: {} não é um dispositivo do circuito
 Simulation {}, step {}: {} is off, expected on	Simulação {}, passo {}: {} está desativado, esperado ativado
 Simulation {}, step {}: {} is on, expected off	Simulação {}, passo {}: {} está ativado, esperado desativado
@@ -2372,6 +2373,7 @@ The missing history of {} library items was added to the master library	O histó
 The netlist has no component {} with connected pins	A netlist não tem nenhum componente {} com pinos conectados
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	A netlist não tem conectores (referências J, P, X, CN, TB): indique os componentes cujos pinos são as conexões da placa
 The next free id is already in use	O próximo ID livre já está em uso
+The number of the simulation step is too large: {}	O número do passo da simulação é grande demais: {}
 The numbering scheme chosen for the revision index is in no standard of the project any more and does not apply: choose another one, or restore its file	O esquema de numeração escolhido para o índice de revisão já não está em nenhuma norma do projeto e não se aplica: escolha outro ou restaure o seu ficheiro
 The numbering scheme of the kind {} comes from standard {}, further down the list than {}	O esquema de numeração do tipo {} vem da norma {}, mais abaixo na lista que {}
 The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	O esquema de numeração do tipo {} vem da norma {}: para alterar o do projeto, remova-o da norma ou tire a norma da lista
@@ -2435,6 +2437,7 @@ The room of the line-up with its pumps: pump motors fed through cable glands in 
 The scale must be greater than 0	A escala deve ser maior que 0
 The scheme needs a name	O esquema precisa de um nome
 The separator of join stays its first argument	O separador de join continua sendo seu primeiro argumento
+The simulation stopped at {} s in the step {}: the circuit and the program of the PLC have too much to compute. Wait for a shorter time or give the PLC a longer cycle	A simulação parou em {} s no passo {}: o circuito e o programa do CLP têm coisas demais para calcular. Espere menos tempo ou dê ao CLP um ciclo mais longo
 The slanted walls of {} rooms: they got corners at right angles	As paredes oblíquas de {} salas: receberam cantos em ângulo reto
 The subproject needs a name	O subprojeto precisa de um nome
 The symbol has no connection points.	O símbolo não tem pontos de conexão.
@@ -2681,6 +2684,7 @@ Wiring machine job list (CSV)	Lista de ordens para máquina de processamento de 
 Wiring marks	Marcas de fiação
 Wiring problem {} – {}: {}	Problema de fiação {} – {}: {}
 With the reference drawings themselves (with reference)	Com os próprios desenhos de referência (com referência)
+With the step {} the simulated time is longer than the {} s one call or scenario may take	Com o passo {}, o tempo simulado ultrapassa os {} s que uma chamada ou um cenário pode durar
 Within a suite, free-standing	Dentro de uma fileira, autoportante
 Within a suite, wall mounted	Dentro de uma fileira, montado na parede
 Within a suite, wall mounted, roof covered	Dentro de uma fileira, montado na parede, teto coberto

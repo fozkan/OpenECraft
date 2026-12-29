@@ -10,6 +10,7 @@ use openecraft_core::model::report_blocks::PageTable;
 use openecraft_core::model::Project;
 use openecraft_core::table::Table;
 use openecraft_i18n::tr;
+use openecraft_ui::row_menu;
 
 /// Gives what changed.
 pub fn layout_editor(ui: &mut egui::Ui, fu: &mut FormsUi, prj: &Project, page: usize, layout: &mut FormLayout, table: &Table, title: &str) -> Edit {
@@ -78,6 +79,7 @@ pub fn layout_editor(ui: &mut egui::Ui, fu: &mut FormsUi, prj: &Project, page: u
                 fu.select(Some(i));
                 edit.clicked(true, "add_form_element");
             }
+            let _parent = row_menu::within(("layout row", fu.layout_row));
             if let Some(i) = item_list(ui, "layoutitems", items, fu.selected()) {
                 fu.select(Some(i));
             }

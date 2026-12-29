@@ -112,6 +112,10 @@ expect -K1 current > 0.05
 
 Les étapes sont séparées par `;` ou des retours à la ligne ; une ligne qui commence
 par `#` est un commentaire.
+Les attentes d'un scénario, et celles d'un appel de la ligne de commande, durent
+ensemble au plus 3600 s de temps simulé. Un scénario qui va au-delà, ou dont le circuit
+et le programme de l'automate ont trop à calculer, se termine à l'étape concernée, et
+le contrôle du projet la nomme.
 
 ## L'automate et son programme
 

@@ -342,10 +342,10 @@ pub fn plugin_dirs(dir: &Path) -> Result<Vec<PathBuf>, String> {
     Ok(dirs)
 }
 
-/// The plugin folders of [`PLUGIN_PATH_VAR`].
+/// The plugin folders of [`PLUGIN_PATH_VAR`]. The browser has no variables, and `split_paths` panics there.
 pub fn env_dirs() -> Vec<PathBuf> {
-    let var = std::env::var_os(PLUGIN_PATH_VAR).unwrap_or_default();
-    std::env::split_paths(&var).filter(|d| !d.as_os_str().is_empty()).collect()
+    let split = |var: std::ffi::OsString| std::env::split_paths(&var).filter(|d| !d.as_os_str().is_empty()).collect();
+    std::env::var_os(PLUGIN_PATH_VAR).map(split).unwrap_or_default()
 }
 
 impl Plugins {

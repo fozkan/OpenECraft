@@ -15,6 +15,7 @@ use openecraft_core::symbols;
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::ui_kit;
+use openecraft_ui::row_menu;
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -333,6 +334,7 @@ fn list_card(listing: &Listing, st: &mut StandardsUi, ui: &mut egui::Ui, step: &
             }
             ui.end_row();
             for (i, name) in list.iter().enumerate() {
+                let menu = row_menu::begin(ui, ("standard", name));
                 let general = name == GENERAL;
                 let r = ui.add(egui::Button::selectable(false, format!("{}. {}", i + 1, name)).sense(if general { Sense::hover() } else { Sense::click_and_drag() }));
                 if !general {
@@ -373,6 +375,7 @@ fn list_card(listing: &Listing, st: &mut StandardsUi, ui: &mut egui::Ui, step: &
                     button(Icon::Delete, tr("Take out of the list (its items stay)"), Some(front.iter().filter(|n| *n != name).cloned().collect()));
                 });
                 ui.end_row();
+                menu.end(ui);
             }
         });
         ui.horizontal_wrapped(|ui| {

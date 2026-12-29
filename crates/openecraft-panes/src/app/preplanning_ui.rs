@@ -3,6 +3,7 @@
 //! templates, page generation from page macros and the CSV / Excel exchange.
 
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::row_menu::{self, Offered};
 use super::typed_text::typed_text;
 use crate::session::Session;
 use egui::{Color32, RichText};
@@ -77,6 +78,7 @@ pub fn preplanning_pane(session: &mut Session, plugins: &Plugins, st: &mut Prepl
                 if icons::text_button(ui, Icon::Plus, tr("Segment")).on_hover_text(tr("At the top level")).clicked() {
                     actions.push(Action::AddSegment(None));
                 }
+                let menu = row_menu::actions(ui, "preplanning");
                 let sel = st.selected.filter(|id| pp::segment(&session.prj, *id).is_some());
                 if ui.add_enabled_ui(sel.is_some(), |ui| icons::text_button(ui, Icon::Plus, tr("Sub-segment"))).inner.clicked() {
                     actions.extend(sel.map(|p| Action::AddSegment(Some(p))));
@@ -84,6 +86,7 @@ pub fn preplanning_pane(session: &mut Session, plugins: &Plugins, st: &mut Prepl
                 if ui.add_enabled_ui(sel.is_some(), |ui| icons::text_button(ui, Icon::Delete, tr("Remove segment"))).inner.on_hover_text(tr("With everything below it")).clicked() {
                     actions.extend(sel.map(Action::RemoveSegment));
                 }
+                menu.end_actions(ui.ctx());
                 ui.separator();
                 out.import = ui.button(tr("Import CSV / Excel…")).clicked();
                 if ui.button(tr("Export CSV…")).clicked() {
@@ -313,7 +316,7 @@ pub fn preplanning_tree(session: &Session, st: &mut PreplanningUi, ui: &mut egui
             ui.horizontal(|ui| {
                 ui.add_space(16.0 * depth as f32);
                 let text = if power > 0.0 { format!("{name}   ({n} · {power:.1} kW)") } else { format!("{name}   ({n})") };
-                if ui.selectable_label(st.selected == Some(id), text).clicked() {
+                if ui.selectable_label(st.selected == Some(id), text).opens("preplanning", id, st.selected == Some(id)).clicked() {
                     st.selected = Some(id);
                 }
             });
@@ -402,6 +405,7 @@ pub fn preplanning_segment(session: &Session, st: &mut PreplanningUi, lib: &Macr
                     }
                     ui.end_row();
                     for (i, d) in s.devices.iter_mut().enumerate() {
+                        let menu = row_menu::begin(ui, (id, row_menu::content(d)));
                         ui.label(pp::kind_title(d.object));
                         ui.label(d.level.to_string());
                         for (key, field, width) in [("tag", &mut d.tag, 60.0), ("kind", &mut d.kind, 70.0), ("description", &mut d.description, 120.0)] {
@@ -435,6 +439,7 @@ pub fn preplanning_segment(session: &Session, st: &mut PreplanningUi, lib: &Macr
                             actions.push(Action::RemoveDevice(id, i));
                         }
                         ui.end_row();
+                        menu.end(ui);
                     }
                 });
             });

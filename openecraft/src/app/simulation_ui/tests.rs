@@ -530,3 +530,28 @@ mod outside {
         app.run(&ctx, Cmd::SimulationRun);
     }
 }
+
+#[test]
+fn the_menu_of_a_variable_of_the_plc_lets_go_that_variable_only() {
+    use super::super::test_steps::{choose, row_menu};
+    let plugins = openecraft_api::Plugins::new(Vec::<String>::new());
+    let mut session = crate::session::Session::new(openecraft_core::sample::demo_project(), None);
+    session.wait_opened(&plugins);
+    let mut st = SimulationUi::default();
+    st.sim.start(&session.prj, &session.analysis, &plugins);
+    st.sim.tick(0.1);
+    // An output and another point set by hand.
+    let watch = st.sim.watch();
+    let fault = watch.iter().find(|w| w.name == "Fault").expect("the output Fault");
+    let other = watch.iter().find(|w| w.name != "Fault" && w.ty == fault.ty && w.input.is_some()).expect("another one");
+    for w in [fault, other] {
+        st.sim.set_variable(w.variable, Some(Value::Bool(true)));
+    }
+    let forced = |st: &SimulationUi| st.sim.watch().into_iter().filter(|w| w.forced).map(|w| w.name).collect::<Vec<_>>();
+    assert_eq!(forced(&st).len(), 2);
+    let ctx = egui::Context::default();
+    let mut pane = |ui: &mut egui::Ui| simulation_plc_pane(&session, &plugins, &mut st, ui);
+    assert!(row_menu(&ctx, "Fault", 0, &mut pane).iter().any(|t| t == "Let go"));
+    assert!(choose(&ctx, "Let go", &mut pane).iter().all(|apply| !apply));
+    assert_eq!(forced(&st), std::slice::from_ref(&other.name));
+}

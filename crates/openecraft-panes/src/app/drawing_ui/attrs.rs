@@ -5,6 +5,8 @@ use super::{shape_title, Step};
 use crate::app::attrs::{cards, collect, common, coordinates, field, kind_filter, routing, take_from, Attr, Env, PageEnv, PlaceRows, Spot};
 use crate::app::properties_panel::steps::{self as property_steps, open_edit, properties_step, Edits, Open, PageRef};
 use crate::app::properties_panel::{function_held, PropertiesState};
+use openecraft_core::model::SymbolInst;
+use openecraft_core::symbols::Func;
 use openecraft_core::engine::Object;
 use openecraft_core::geom::{p, P, R};
 use openecraft_core::graphics::{self, LineTypeDef};
@@ -245,15 +247,24 @@ pub fn common_actions(objects: &[Object]) -> Vec<Action> {
     first.iter().filter(|a| objects.iter().all(|o| actions(o).contains(a))).copied().collect()
 }
 
+/// What the kind filter calls a symbol: its function where that is a kind of its own, else the group of the symbol library.
+fn symbol_kind(prj: &Project, s: &SymbolInst) -> &'static str {
+    let Some(def) = prj.symbol(&s.sym) else { return tr("Symbol") };
+    match s.func(&def) {
+        func @ (Func::Interruption | Func::Potential | Func::Junction | Func::Terminal | Func::Plc | Func::Plug(_) | Func::Connection) => func.title(),
+        _ => def.category.title(),
+    }
+}
+
 /// The selected objects of a page by the name of their kind.
-pub fn kinds(pg: &Page, selection: &BTreeSet<u64>) -> BTreeMap<String, Vec<u64>> {
+pub fn kinds(prj: &Project, pg: &Page, selection: &BTreeSet<u64>) -> BTreeMap<String, Vec<u64>> {
     let mut kinds = BTreeMap::<String, Vec<u64>>::new();
     let mut add = |kind: &str, id: u64| {
         if selection.contains(&id) {
             kinds.entry(kind.to_string()).or_default().push(id);
         }
     };
-    pg.symbols.iter().for_each(|s| add(tr("Symbol"), s.id));
+    pg.symbols.iter().filter(|s| selection.contains(&s.id)).for_each(|s| add(symbol_kind(prj, s), s.id));
     pg.wires.iter().for_each(|w| add(tr("Wire"), w.id));
     pg.texts.iter().for_each(|t| add(tr("Text"), t.id));
     if let Some(g) = pg.graphics_ready() {
@@ -293,7 +304,7 @@ impl PropertiesState<'_> {
     /// ones. The selection stays as it is.
     pub fn several_properties(&mut self, ui: &mut egui::Ui, pi: usize, out: &mut Edits) -> BTreeSet<u64> {
         let pg = &self.session.prj.pages[pi];
-        let kinds = kinds(pg, &self.editor.selection);
+        let kinds = kinds(&self.session.prj, pg, &self.editor.selection);
         let counts: Vec<(String, usize)> = kinds.iter().map(|(kind, ids)| (kind.clone(), ids.len())).collect();
         let shown: BTreeSet<u64> = match kind_filter(ui, &self.editor.selection, &counts) {
             Some(kind) => kinds[&kind].iter().copied().collect(),

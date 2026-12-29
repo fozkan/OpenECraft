@@ -1,0 +1,1 @@
+- **The web editor starts again:** in 0.1.8 it stayed at the loading screen, as it called a function of the system that browsers do not have. The Docker images of 0.1.8 were replaced on 2026-12-29; its zip of the web editor could not be, use the one of this version.

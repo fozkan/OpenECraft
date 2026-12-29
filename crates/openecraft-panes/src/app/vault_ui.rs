@@ -13,6 +13,7 @@ use openecraft_i18n::{tr, tr_fmt};
 use openecraft_integration::integration::CONNECTORS;
 use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::part_editor::{self as pe, ModelKind};
+use openecraft_ui::row_menu::{self, Offered};
 
 /// Puts the model of the vault file `name` into the part `number`: into the project's part as the step
 /// `assign_model`, else into the database's. Gives the message to show; a model that cannot be read changes
@@ -89,7 +90,11 @@ pub fn vault_pane(vault: &mut Vault, st: &mut VaultUi, prj: &Project, db: &Parts
                 ui.add_space(6.0);
                 openecraft_ui::ui_kit::card(ui, |ui| browser(vault, st, ui, &mut actions));
                 ui.add_space(6.0);
-                openecraft_ui::ui_kit::card(ui, |ui| import(vault, st, prj, db, ui, &mut actions));
+                openecraft_ui::ui_kit::card(ui, |ui| {
+                    let menu = row_menu::actions(ui, "vault");
+                    import(vault, st, prj, db, ui, &mut actions);
+                    menu.end_actions(ui.ctx());
+                });
                 ui.add_space(6.0);
                 openecraft_ui::ui_kit::card(ui, |ui| {
                     export(vault, st, offers, ui, &mut actions);
@@ -185,9 +190,15 @@ fn browser(v: &mut Vault, st: &mut VaultUi, ui: &mut egui::Ui, actions: &mut Vec
             ui.strong(tr("State"));
             ui.end_row();
             for (i, e) in v.entries.iter().enumerate() {
+                let id = match e {
+                    Entry::Folder(f) => &f.id,
+                    Entry::File(f) => &f.id,
+                    Entry::Item(item) => &item.id,
+                };
+                let menu = row_menu::begin(ui, ("entry", id));
                 match e {
                     Entry::Folder(f) => {
-                        if ui.selectable_label(false, format!("🗀 {}", f.name)).clicked() {
+                        if ui.selectable_label(false, format!("🗀 {}", f.name)).offered(tr("Open")).clicked() {
                             actions.push(Action::Enter(f.id.clone(), f.name.clone()));
                         }
                         ui.label("");
@@ -196,7 +207,7 @@ fn browser(v: &mut Vault, st: &mut VaultUi, ui: &mut egui::Ui, actions: &mut Vec
                     }
                     Entry::File(f) => {
                         let name = if f.is_checked_out { format!("{} 🔒", f.name) } else { f.name.clone() };
-                        let r = ui.selectable_label(v.selected == Some(i), name);
+                        let r = ui.selectable_label(v.selected == Some(i), name).opens("vault", id, v.selected == Some(i));
                         if r.clicked() {
                             v.selected = Some(i);
                             st.using = None;
@@ -216,6 +227,7 @@ fn browser(v: &mut Vault, st: &mut VaultUi, ui: &mut egui::Ui, actions: &mut Vec
                     }
                 }
                 ui.end_row();
+                menu.end(ui);
             }
         });
     });

@@ -1454,7 +1454,6 @@ Only revisions that are not released can be submitted	Předložit lze jen revize
 Only symbols of the symbol library can be scaled	Měnit měřítko lze jen u symbolů z knihovny symbolů
 Only {}	Jen {}
 Only {} of {} items were sent: {} cannot be written ({})	Odesláno bylo jen {} z {} položek: nelze zapsat {} ({})
-Open	Otevřené
 Open area	Protipanická oblast
 Open connection point {} ({})	Otevřený přípojný bod {} ({})
 Open connection points of terminals on a jumper	Otevřené přípojné body svorek na propojce
@@ -2058,6 +2057,7 @@ Signal name	Název signálu
 Signed by	Podepsal
 Signed on	Podepsáno dne
 Silencer	Tlumič hluku
+Simulation {}, step {}: stopped within {}, the circuit and the program of the PLC have too much to compute; the steps after it are not played	Simulace {}, krok {}: zastavena v {}, obvod a program PLC mají příliš mnoho k výpočtu; další kroky se nepřehrají
 Simulation {}, step {}: the current of {} is {} A, expected less than {} A	Simulace {}, krok {}: proud {} je {} A, očekáváno méně než {} A
 Simulation {}, step {}: the current of {} is {} A, expected more than {} A	Simulace {}, krok {}: proud {} je {} A, očekáváno více než {} A
 Simulation {}, step {}: the power of {} is {} W, expected less than {} W	Simulace {}, krok {}: výkon {} je {} W, očekáváno méně než {} W
@@ -2068,6 +2068,7 @@ Simulation {}, step {}: {} cannot be operated by hand	Simulace {}, krok {}: {} n
 Simulation {}, step {}: {} does not turn forward	Simulace {}, krok {}: {} se netočí vpravo
 Simulation {}, step {}: {} does not turn in reverse	Simulace {}, krok {}: {} se netočí vlevo
 Simulation {}, step {}: {} does not work, expected to work	Simulace {}, krok {}: {} nepracuje, ačkoli má pracovat
+Simulation {}, step {}: {} goes beyond the {} s a scenario may take; the steps from here on are not played	Simulace {}, krok {}: {} přesahuje {} s, které smí trvat scénář; kroky odtud dál se nepřehrají
 Simulation {}, step {}: {} is not a device of the circuit	Simulace {}, krok {}: {} není přístrojem obvodu
 Simulation {}, step {}: {} is off, expected on	Simulace {}, krok {}: {} je ve stavu vypnuto, očekáváno zapnuto
 Simulation {}, step {}: {} is on, expected off	Simulace {}, krok {}: {} je ve stavu zapnuto, očekáváno vypnuto
@@ -2367,6 +2368,7 @@ The missing history of {} library items was added to the master library	Chyběj�
 The netlist has no component {} with connected pins	Seznam sítí neobsahuje součástku {} s připojenými piny
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	Seznam sítí neobsahuje žádné konektory (reference J, P, X, CN, TB): uveďte součástky, jejichž piny jsou přípojkami desky
 The next free id is already in use	Další volné ID je již použito
+The number of the simulation step is too large: {}	Číslo v kroku simulace je příliš velké: {}
 The numbering scheme chosen for the revision index is in no standard of the project any more and does not apply: choose another one, or restore its file	Schéma číslování zvolené pro index revize už není v žádné normě projektu a neplatí: zvolte jiné, nebo obnovte jeho soubor
 The numbering scheme of the kind {} comes from standard {}, further down the list than {}	Schéma číslování druhu {} pochází z normy {}, níže v seznamu než {}
 The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Schéma číslování druhu {} pochází z normy {}: chcete-li změnit schéma projektu, odeberte je z normy nebo odeberte normu ze seznamu
@@ -2430,6 +2432,7 @@ The room of the line-up with its pumps: pump motors fed through cable glands in 
 The scale must be greater than 0	Měřítko musí být větší než 0
 The scheme needs a name	Schéma potřebuje název
 The separator of join stays its first argument	Oddělovač funkce join zůstává jejím prvním argumentem
+The simulation stopped at {} s in the step {}: the circuit and the program of the PLC have too much to compute. Wait for a shorter time or give the PLC a longer cycle	Simulace se zastavila v čase {} s v kroku {}: obvod a program PLC mají příliš mnoho k výpočtu. Čekejte kratší dobu nebo dejte PLC delší cyklus
 The slanted walls of {} rooms: they got corners at right angles	Šikmé stěny místností (počet: {}): dostaly pravoúhlé rohy
 The subproject needs a name	Podprojekt potřebuje název
 The symbol has no connection points.	Symbol nemá žádné přípojné body.
@@ -2676,6 +2679,7 @@ Wiring machine job list (CSV)	Seznam zakázek pro automat na zpracování vodič
 Wiring marks	Značky zapojení
 Wiring problem {} – {}: {}	Problém zapojení {} – {}: {}
 With the reference drawings themselves (with reference)	Se samotnými referenčními výkresy (s referencí)
+With the step {} the simulated time is longer than the {} s one call or scenario may take	S krokem {} je simulovaný čas delší než {} s, které smí trvat jedno volání nebo scénář
 Within a suite, free-standing	Uvnitř řady, volně stojící
 Within a suite, wall mounted	Uvnitř řady, montáž na stěnu
 Within a suite, wall mounted, roof covered	Uvnitř řady, montáž na stěnu, zakrytá střecha

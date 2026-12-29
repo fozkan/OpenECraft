@@ -3,6 +3,7 @@
 //! file.
 
 use crate::session::Session;
+use openecraft_ui::row_menu::{self, Offered};
 use egui::RichText;
 use openecraft_core::branch::{Conflict, Side};
 use openecraft_i18n::{tr, tr_fmt};
@@ -118,27 +119,29 @@ pub fn branches_pane(session: &mut Session, st: &mut BranchesUi, ui: &mut egui::
     }
     egui::Grid::new("branches").striped(true).show(ui, |ui| {
         for name in &names {
+            let menu = row_menu::begin(ui, name);
             let current = shown.as_deref() == Some(name.as_str());
             ui.label(if current { RichText::new(name).strong() } else { RichText::new(name) });
             ui.add_enabled_ui(!current, |ui| {
-                if ui.button(tr("Show")).on_hover_text(tr("Edit the branch; the project waits unchanged")).clicked() {
+                if ui.button(tr("Show")).on_hover_text(tr("Edit the branch; the project waits unchanged")).offered(tr("Show")).clicked() {
                     out.switch = Some(Some(name.clone()));
                 }
             });
-            if ui.button(tr("Review changes")).on_hover_text(tr("Shows the branch and compares it with its start; to merge it, go back to the project")).clicked() {
+            if ui.button(tr("Review changes")).on_hover_text(tr("Shows the branch and compares it with its start; to merge it, go back to the project")).offered(tr("Review changes")).clicked() {
                 out.review = Some(name.clone());
             }
             ui.add_enabled_ui(shown.is_none(), |ui| {
-                if ui.button(tr("Merge")).on_hover_text(tr("Take the branch's changes into the project as one undo step")).clicked() {
+                if ui.button(tr("Merge")).on_hover_text(tr("Take the branch's changes into the project as one undo step")).offered(tr("Merge")).clicked() {
                     ask_merge(session, st, name, &mut out);
                 }
             });
             ui.add_enabled_ui(!current, |ui| {
-                if ui.button(tr("Discard")).clicked() {
+                if ui.button(tr("Discard")).offered(tr("Discard")).clicked() {
                     st.discard = Some(name.clone());
                 }
             });
             ui.end_row();
+            menu.end(ui);
         }
     });
     held(session, shown.is_none(), ui, &mut out);
@@ -171,15 +174,17 @@ fn section_box(session: &Session, st: &mut BranchesUi, ui: &mut egui::Ui) {
 fn held(session: &mut Session, on_project: bool, ui: &mut egui::Ui, out: &mut BranchesOut) {
     let held: Vec<(String, String)> = session.prj.held_sections().map(|h| (h.section.clone(), h.branch.clone())).collect();
     for (section, branch) in held {
+        let menu = row_menu::begin(ui, (&section, &branch));
         ui.horizontal(|ui| {
             ui.label(tr_fmt!("The branch {} holds the working section {}", branch, section));
             let release = ui.add_enabled(on_project, egui::Button::new(tr("Release section")));
-            if release.on_hover_text(tr("Gives back a working section that a branch holds, without merging it: the project may change it again, the branch stays")).clicked() {
+            if release.on_hover_text(tr("Gives back a working section that a branch holds, without merging it: the project may change it again, the branch stays")).offered(tr("Release section")).clicked() {
                 if let Err(e) = session.release_section(&branch) {
                     out.errors.push(e);
                 }
             }
         });
+        menu.end(ui);
     }
 }
 

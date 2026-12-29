@@ -16,6 +16,7 @@ use openecraft_core::routing3d::Class;
 use openecraft_core::text_fields::{plant, Format};
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::row_menu::{self, Offered};
 
 #[derive(Default, Clone, Copy, PartialEq, Eq)]
 pub enum Tab {
@@ -184,7 +185,7 @@ pub fn classes_ui(ui: &mut egui::Ui, bits: &mut u8) {
 /// the plugin is off.
 fn gated(ui: &mut egui::Ui, on: bool, also: bool, add: impl FnOnce(&mut egui::Ui) -> egui::Response) -> egui::Response {
     let r = ui.add_enabled_ui(on && also, add).inner;
-    if on { r } else { r.on_disabled_hover_text(plugin_off()) }
+    if on { r } else { r.refused(plugin_off()) }
 }
 
 /// What the pane keeps of a step that was done: the node added is selected, the tag placed is cleared, the outline
@@ -548,6 +549,30 @@ fn field_plant(session: &Session, fu: &mut FieldUi, ui: &mut egui::Ui, field: &m
             }
         }
     }
+    // The menu of what a right click picks; while a tool draws, the click ends its line.
+    if fu.tool == CanvasTool::Select && fu.texts.is_none() {
+        if resp.secondary_clicked() {
+            if let Some(q) = pointer {
+                fu.node = hit(q);
+                fu.outline_sel = if fu.node.is_some() { None } else { outline_at(&session.prj.field.outlines, world(q), tol) };
+            }
+        }
+        resp.context_menu(|ui| {
+            if let Some(id) = fu.node {
+                if gated(ui, on, true, |ui| ui.button(tr("Delete node"))).clicked() {
+                    steps.push(Step::RemoveNode(id));
+                }
+            }
+            if let Some((i, id)) = fu.outline_sel.and_then(|id| Some((session.prj.field.outlines.iter().position(|o| o.id == id)?, id))) {
+                if gated(ui, on, true, |ui| ui.button(tr("Remove"))).clicked() {
+                    steps.push(Step::RemoveOutline(i, id));
+                }
+            }
+            if ui.button(tr("Fit")).clicked() {
+                fu.fitted = false;
+            }
+        });
+    }
     if gestures.clicked(crate::gestures::MouseAction::CancelTool, &resp, mods) {
         fu.start = None;
         fu.outline.clear();
@@ -580,6 +605,7 @@ fn field_network(session: &Session, fu: &mut FieldUi, ui: &mut egui::Ui, f: &mut
                     }
                     ui.end_row();
                     for (i, s) in f.segments.iter_mut().enumerate() {
+                        let menu = row_menu::begin(ui, ("segment", s.id));
                         ui.add(egui::TextEdit::singleline(&mut s.name).desired_width(50.0).hint_text(format!("S{}", s.id)));
                         node_combo(ui, ("fa", i), &mut s.a);
                         node_combo(ui, ("fb", i), &mut s.b);
@@ -611,6 +637,7 @@ fn field_network(session: &Session, fu: &mut FieldUi, ui: &mut egui::Ui, f: &mut
                             remove = Some((i, s.id));
                         }
                         ui.end_row();
+                        menu.end(ui);
                     }
                 });
             });
@@ -626,6 +653,7 @@ fn field_network(session: &Session, fu: &mut FieldUi, ui: &mut egui::Ui, f: &mut
             egui::ScrollArea::horizontal().id_salt("fplaces_scroll").auto_shrink([false, true]).show(ui, |ui| {
                 egui::Grid::new("fplaces").striped(true).spacing([6.0, 4.0]).show(ui, |ui| {
                     for (i, pl) in f.places.iter_mut().enumerate() {
+                        let menu = row_menu::begin(ui, ("place", row_menu::content(pl)));
                         ui.add(openecraft_ui::ui_kit::text_field(ui, &mut pl.tag, 110.0).font(egui::TextStyle::Monospace));
                         node_combo(ui, ("fp", i), &mut pl.node);
                         ui.add(egui::DragValue::new(&mut pl.drop).speed(0.1).range(0.0..=100.0).clamp_existing_to_range(false).suffix(" m")).on_hover_text(tr("Length from the node to the device"));
@@ -633,6 +661,7 @@ fn field_network(session: &Session, fu: &mut FieldUi, ui: &mut egui::Ui, f: &mut
                             remove = Some((i, pl.tag.clone()));
                         }
                         ui.end_row();
+                        menu.end(ui);
                     }
                 });
             });
@@ -643,9 +672,11 @@ fn field_network(session: &Session, fu: &mut FieldUi, ui: &mut egui::Ui, f: &mut
             openecraft_ui::ui_kit::card_header(ui, tr("Outlines"));
             let mut remove = None;
             for (i, o) in f.outlines.iter_mut().enumerate() {
+                let menu = row_menu::begin(ui, ("outline", o.id));
                 ui.horizontal_wrapped(|ui| {
                     let selected = fu.outline_sel == Some(o.id);
-                    if ui.selectable_label(selected, "⬉").on_hover_text(tr("Select")).clicked() {
+                    let mut on_plan = selected;
+                    if ui.selectable_label(selected, "⬉").on_hover_text(tr("Select")).offered_switch(tr("Select"), &mut on_plan).clicked() {
                         fu.outline_sel = if selected { None } else { Some(o.id) };
                     }
                     ui.add(openecraft_ui::ui_kit::text_field(ui, &mut o.name, 110.0));
@@ -655,6 +686,7 @@ fn field_network(session: &Session, fu: &mut FieldUi, ui: &mut egui::Ui, f: &mut
                         remove = Some((i, o.id));
                     }
                 });
+                menu.end(ui);
             }
             steps.extend(remove.map(|(i, id)| Step::RemoveOutline(i, id)));
         });
@@ -801,6 +833,7 @@ fn field_bonding(session: &Session, ui: &mut egui::Ui, field: &mut Field, steps:
                     }
                     ui.end_row();
                     for (i, b) in field.bonds.iter_mut().enumerate() {
+                        let menu = row_menu::begin(ui, ("bond", b.id));
                         point_combo(ui, ("fba", i), &mut b.a);
                         point_combo(ui, ("fbb", i), &mut b.b);
                         egui::ComboBox::from_id_salt(("fbk", i)).selected_text(b.kind.title()).show_ui(ui, |ui| {
@@ -815,6 +848,7 @@ fn field_bonding(session: &Session, ui: &mut egui::Ui, field: &mut Field, steps:
                             remove = Some((i, b.id));
                         }
                         ui.end_row();
+                        menu.end(ui);
                     }
                 });
             });
@@ -860,6 +894,7 @@ fn field_accessories(session: &Session, fu: &mut FieldUi, ui: &mut egui::Ui, fie
                 }
                 ui.end_row();
                 for (i, a) in field.accessories.iter_mut().enumerate() {
+                    let menu = row_menu::begin(ui, ("accessory", a.id));
                     egui::ComboBox::from_id_salt(("fac", i)).width(80.0).selected_text(a.cable.as_str()).show_ui(ui, |ui| {
                         for c in &cables {
                             if ui.selectable_label(a.cable == *c, c).clicked() {
@@ -889,6 +924,7 @@ fn field_accessories(session: &Session, fu: &mut FieldUi, ui: &mut egui::Ui, fie
                         remove = Some((i, a.id));
                     }
                     ui.end_row();
+                    menu.end(ui);
                 }
             });
             if session.prj.field.accessories.is_empty() {

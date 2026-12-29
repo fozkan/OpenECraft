@@ -135,3 +135,19 @@ fn the_branch_suggested_is_not_the_tag_of_the_same_name() {
     p.click("Compare");
     assert!(p.shows(&page_name(&p.s.prj.pages[1])) && !p.names().is_empty());
 }
+
+#[test]
+fn the_menu_of_a_page_draws_that_page() {
+    use crate::test_steps::{choose, row_menu};
+    let row = |page: usize, name: &str| Row { kind: Kind::Changed, name: name.into(), pair: Pair { before: Some(page), after: Some(page) } };
+    let empty = || Drawn::new(&Project::default(), |_| Vec::new());
+    let compared = Compared { names: ["a".into(), "b".into()], sides: [empty(), empty()], rows: vec![row(0, "First"), row(1, "Second")], missing: None };
+    let mut st = Pictures::default();
+    (st.open, st.listed, st.compared) = (true, true, Some(Ok(Arc::new(compared))));
+    // Its jobs never run.
+    let (runner, status, ctx) = (Runner::new(|_: Work| {}, || {}), Status::default(), egui::Context::default());
+    let mut pane = |ui: &mut egui::Ui| st.show(Path::new("plant.oecproj"), &status, &runner, || panic!("nothing is compared again"), ui);
+    assert!(row_menu(&ctx, "Second", 0, &mut pane).iter().any(|t| t == "Show"));
+    choose(&ctx, "Show", &mut pane);
+    assert_eq!((st.shown, st.drawing.is_some()), (Some(1), true));
+}

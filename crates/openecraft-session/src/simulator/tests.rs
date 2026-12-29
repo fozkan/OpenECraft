@@ -118,6 +118,18 @@ fn a_scenario_is_played_from_rest_and_its_end_stays_shown() {
 }
 
 #[test]
+fn a_stored_scenario_that_waits_without_end_does_not_hold_up_the_window() {
+    use openecraft_core::model::simulation::Step;
+    let (mut s, plugins) = example("conveyor");
+    s.prj.test_edit().simulation.scenarios.push(Scenario { name: "Endless".into(), steps: vec![Step::Wait(0.5), Step::Wait(1e39), Step::Wait(1.0)], ..Default::default() });
+    let mut sim = Simulator::default();
+    assert!(sim.play(&s.prj, &s.analysis, &plugins, "Endless"));
+    let (_, played) = sim.played.clone().unwrap();
+    assert_eq!((played.len(), played[1].failure), (2, Some(scenario::Failure::TooLong)));
+    assert!(sim.run().unwrap().time() < 1.0);
+}
+
+#[test]
 fn the_states_of_the_devices_are_recorded_at_the_time_they_change() {
     let (s, plugins) = relay();
     let mut sim = Simulator::default();

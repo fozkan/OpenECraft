@@ -1457,7 +1457,6 @@ Only revisions that are not released can be submitted	Yalnızca yayımlanmamış
 Only symbols of the symbol library can be scaled	Yalnızca sembol kitaplığındaki semboller ölçeklenebilir
 Only {}	Yalnızca {}
 Only {} of {} items were sent: {} cannot be written ({})	{1} öğeden yalnızca {0} tanesi gönderildi: {2} yazılamıyor ({3})
-Open	Açık
 Open area	Panik önleme alanı
 Open connection point {} ({})	Açık bağlantı noktası {} ({})
 Open connection points of terminals on a jumper	Köprülü klemenslerin açık bağlantı noktaları
@@ -2063,6 +2062,7 @@ Signal name	Sinyal adı
 Signed by	İmzalayan
 Signed on	İmza tarihi
 Silencer	Susturucu
+Simulation {}, step {}: stopped within {}, the circuit and the program of the PLC have too much to compute; the steps after it are not played	Simülasyon {}, adım {}: {} içinde durdu, devrenin ve PLC programının hesaplayacağı çok fazla şey var; sonraki adımlar oynatılmaz
 Simulation {}, step {}: the current of {} is {} A, expected less than {} A	Simülasyon {}, adım {}: {} akımı {} A, {} A'den az olması bekleniyordu
 Simulation {}, step {}: the current of {} is {} A, expected more than {} A	Simülasyon {}, adım {}: {} akımı {} A, {} A'den fazla olması bekleniyordu
 Simulation {}, step {}: the power of {} is {} W, expected less than {} W	Simülasyon {}, adım {}: {} gücü {} W, {} W'tan az olması bekleniyordu
@@ -2073,6 +2073,7 @@ Simulation {}, step {}: {} cannot be operated by hand	Simülasyon {}, adım {}: 
 Simulation {}, step {}: {} does not turn forward	Simülasyon {}, adım {}: {} ileri yönde dönmüyor
 Simulation {}, step {}: {} does not turn in reverse	Simülasyon {}, adım {}: {} geri yönde dönmüyor
 Simulation {}, step {}: {} does not work, expected to work	Simülasyon {}, adım {}: {} çalışmıyor, çalışması bekleniyordu
+Simulation {}, step {}: {} goes beyond the {} s a scenario may take; the steps from here on are not played	Simülasyon {}, adım {}: {}, bir senaryonun sürebileceği {} s değerini aşıyor; buradan sonraki adımlar oynatılmaz
 Simulation {}, step {}: {} is not a device of the circuit	Simülasyon {}, adım {}: {} devrenin bir cihazı değil
 Simulation {}, step {}: {} is off, expected on	Simülasyon {}, adım {}: {} kapalı, açık olması bekleniyordu
 Simulation {}, step {}: {} is on, expected off	Simülasyon {}, adım {}: {} açık, kapalı olması bekleniyordu
@@ -2373,6 +2374,7 @@ The missing history of {} library items was added to the master library	{} kitap
 The netlist has no component {} with connected pins	Net listesinde pinleri bağlı bir {} bileşeni yok
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	Net listesinde konnektör yok (referanslar J, P, X, CN, TB): pinleri kartın bağlantıları olan bileşenleri belirtin
 The next free id is already in use	Sonraki boş kimlik zaten kullanımda
+The number of the simulation step is too large: {}	Simülasyon adımının sayısı çok büyük: {}
 The numbering scheme chosen for the revision index is in no standard of the project any more and does not apply: choose another one, or restore its file	Revizyon dizini için seçilen numaralandırma şeması artık projenin hiçbir standardında yok ve geçerli değil: başka birini seçin veya dosyasını geri yükleyin
 The numbering scheme of the kind {} comes from standard {}, further down the list than {}	{0} türünün numaralandırma şeması, listede {2} standardından daha aşağıdaki {1} standardından geliyor
 The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	{} türünün numaralandırma şeması {} standardından geliyor: projeninkini değiştirmek için onu standarttan kaldırın veya standardı listeden çıkarın
@@ -2436,6 +2438,7 @@ The room of the line-up with its pumps: pump motors fed through cable glands in 
 The scale must be greater than 0	Ölçek 0’dan büyük olmalıdır
 The scheme needs a name	Şema için bir ad gerekli
 The separator of join stays its first argument	join ayırıcısı ilk bağımsız değişkeni olarak kalır
+The simulation stopped at {} s in the step {}: the circuit and the program of the PLC have too much to compute. Wait for a shorter time or give the PLC a longer cycle	Simülasyon {} s anında {} adımında durdu: devrenin ve PLC programının hesaplayacağı çok fazla şey var. Daha kısa bekleyin veya PLC'ye daha uzun bir çevrim verin
 The slanted walls of {} rooms: they got corners at right angles	{} odanın eğik duvarları: dik açılı köşeler aldılar
 The subproject needs a name	Alt proje için bir ad gerekli
 The symbol has no connection points.	Sembolün bağlantı noktası yok.
@@ -2684,6 +2687,7 @@ Wiring marks	Kablolama işaretleri
 Wiring problem {} – {}: {}	Kablolama sorunu {} – {}: {}
 With a bend radius of {} mm there is a way.	{} mm bükme yarıçapıyla bir yol var.
 With the reference drawings themselves (with reference)	Referans çizimlerinin kendisiyle (başvuruyla)
+With the step {} the simulated time is longer than the {} s one call or scenario may take	{} adımıyla simüle edilen süre, bir çağrının veya senaryonun sürebileceği {} s değerini aşıyor
 Within a suite, free-standing	Dizi içinde, serbest duran
 Within a suite, wall mounted	Dizi içinde, duvara monte
 Within a suite, wall mounted, roof covered	Dizi içinde, duvara monte, üstü kapalı

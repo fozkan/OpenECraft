@@ -779,3 +779,20 @@ fn no_text_of_the_demo_and_the_examples_is_placed_anew() {
         }
     }
 }
+
+#[test]
+fn the_name_of_a_point_with_a_type_is_dragged_from_where_it_is_drawn() {
+    let mut prj = sample();
+    let point = SymbolInst { id: 21, sym: crate::interruption::POINT.into(), pos: p(60.0, 100.0), rot: 3, label: "L1".into(), pins: vec![String::new()], ..Default::default() };
+    prj.pages[0].symbols.push(point);
+    prj.fix_next_id();
+    crate::interruption::set_direction(&mut prj, 0, 21, Some(true));
+    let point = |prj: &Project| prj.pages[0].symbols.iter().find(|s| s.id == 21).unwrap().clone();
+    let drawn = render::interruption_places(crate::interruption::point_def(true).unwrap(), &point(&prj)).0;
+    let an = Analysis::build(&prj);
+    let key = FieldKey::Intr(IntrText::Label);
+    let from = origin(&prj, &an.index, 0, 21, key, &[]);
+    assert_eq!(from.offset, drawn.offset);
+    place(&mut prj, &an.index, 0, 21, key, from, p(1.0, 0.0));
+    assert_eq!(point(&prj).label_place.map(|t| (t.offset, t.anchor)), Some((drawn.offset + p(1.0, 0.0), drawn.anchor)));
+}

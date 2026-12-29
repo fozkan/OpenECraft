@@ -3,6 +3,7 @@
 //! loops of the pre-planning with their engineering status.
 
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::row_menu::{self, Offered};
 use openecraft_i18n::{tr, tr_fmt};
 use super::typed_text::{parse_tags, typed_text};
 use crate::session::Session;
@@ -267,16 +268,18 @@ pub fn hoses_tab(session: &mut Session, ui: &mut egui::Ui, jump: &mut Option<(us
             openecraft_ui::ui_kit::table("fluidnets").num_columns(6).spacing([10.0, 4.0]).show(ui, |ui| {
                 openecraft_ui::ui_kit::table_header(ui, &[tr("Net"), tr("Hose no."), tr("Line"), tr("Medium"), tr("Nominal size"), tr("Ports")]);
                 for n in &nets {
+                    let menu = row_menu::begin(ui, ("net", &n.net, &n.number));
                     ui.label(&n.net);
                     ui.label(&n.number);
                     ui.label(n.line.title());
                     ui.label(n.medium.title());
                     ui.label(&n.size);
                     let ports: Vec<String> = n.ports.iter().map(|p| format!("{} ({})", p.designation, p.kind.title())).collect();
-                    if ui.link(ports.join(", ")).clicked() {
+                    if ui.link(ports.join(", ")).offered(tr("Show")).clicked() {
                         *jump = n.ports.first().map(|p| (p.pin.page, session.prj.pages[p.pin.page].symbols[p.pin.sym].id));
                     }
                     ui.end_row();
+                    menu.end(ui);
                 }
             });
         });
@@ -300,6 +303,7 @@ pub fn groups_tab(session: &mut Session, ui: &mut egui::Ui, report: &mut Option<
             openecraft_ui::ui_kit::table_header(ui, &[tr("Group"), tr("Kind"), tr("Description"), tr("Places"), tr("Devices"), tr("Part"), ""]);
             let mut fluid = session.prj.fluid.clone();
             for (i, g) in fluid.groups.iter_mut().enumerate() {
+                let menu = row_menu::begin(ui, ("group", row_menu::content(g)));
                 let mut tag = g.tag.to_string();
                 if ui.add(egui::TextEdit::singleline(&mut tag).desired_width(60.0)).changed() {
                     g.tag.set(tag);
@@ -317,6 +321,7 @@ pub fn groups_tab(session: &mut Session, ui: &mut egui::Ui, report: &mut Option<
                     *action = Some(Action::RemoveGroup(i));
                 }
                 ui.end_row();
+                menu.end(ui);
             }
             open_fluid(session, fluid);
         });
@@ -352,7 +357,8 @@ pub fn electro_fluid_tab(session: &mut Session, st: &mut ProcessUi, ui: &mut egu
             openecraft_ui::ui_kit::table_header(ui, &[tr("Fluid device"), tr("Function"), tr("Electrical devices"), tr("Status")]);
             let mut fluid = session.prj.fluid.clone();
             for (tag, function, solenoids, target) in rows {
-                if ui.link(&tag).clicked() {
+                let menu = row_menu::begin(ui, ("electrofluid", &tag));
+                if ui.link(&tag).offered(tr("Show")).clicked() {
                     *jump = Some(target);
                 }
                 ui.label(function);
@@ -377,6 +383,7 @@ pub fn electro_fluid_tab(session: &mut Session, st: &mut ProcessUi, ui: &mut egu
                     ui.label("");
                 }
                 ui.end_row();
+                menu.end(ui);
             }
             open_fluid(session, fluid);
         });
@@ -402,6 +409,7 @@ pub fn loops_tab(session: &mut Session, ui: &mut egui::Ui, jump: &mut Option<(us
             openecraft_ui::ui_kit::table_header(ui, &[tr("PCT loop"), tr("Description"), tr("Range"), tr("Further devices"), tr("Functions"), tr("Devices"), tr("Status"), ""]);
             let mut defined = session.prj.pct_loops.clone();
             for l in &loops {
+                let menu = row_menu::begin(ui, ("loop", &l.name));
                 match defined.iter().position(|d| d.name == l.name) {
                     Some(i) => {
                         let d = &mut defined[i];
@@ -412,7 +420,7 @@ pub fn loops_tab(session: &mut Session, ui: &mut egui::Ui, jump: &mut Option<(us
                     }
                     None => {
                         ui.label(&l.name);
-                        if ui.button(tr("Add to the pre-planning")).clicked() {
+                        if ui.button(tr("Add to the pre-planning")).offered(tr("Add to the pre-planning")).clicked() {
                             *action = Some(Action::DefineLoop(l.name.clone()));
                         }
                         ui.label("");
@@ -420,7 +428,7 @@ pub fn loops_tab(session: &mut Session, ui: &mut egui::Ui, jump: &mut Option<(us
                     }
                 }
                 let funcs = l.functions.join(", ");
-                if l.target.is_some() && ui.link(&funcs).clicked() {
+                if l.target.is_some() && ui.link(&funcs).offered(tr("Show")).clicked() {
                     *jump = l.target;
                 } else if l.target.is_none() {
                     ui.weak(tr("not in the P&ID"));
@@ -432,6 +440,7 @@ pub fn loops_tab(session: &mut Session, ui: &mut egui::Ui, jump: &mut Option<(us
                     *action = Some(Action::RemoveLoop(l.name.clone()));
                 }
                 ui.end_row();
+                menu.end(ui);
             }
             open_loops(session, defined);
         });

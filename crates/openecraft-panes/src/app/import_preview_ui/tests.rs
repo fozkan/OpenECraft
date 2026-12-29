@@ -408,3 +408,15 @@ fn a_scheme_of_a_standard_reads_the_file_and_is_stored_only_under_another_name()
     assert_eq!(session.prj.integration.import_schemes.len(), 1);
     assert!(st.remove_scheme(&mut session, "ERP").unwrap_err().contains("acme"));
 }
+
+#[test]
+fn the_menu_of_a_row_takes_its_tick_away() {
+    use crate::test_steps::{choose, row_menu};
+    let mut session = Session::new(Project::default(), None);
+    let mut st = preview(&session, LIST);
+    let ctx = egui::Context::default();
+    let mut pane = |ui: &mut egui::Ui| _ = import_preview_pane(&mut session, &mut st, ui);
+    assert!(row_menu(&ctx, "-F1", 0, &mut pane).iter().any(|t| t == tr("Select")));
+    choose(&ctx, tr("Select"), &mut pane);
+    assert_eq!(st.checked, BTreeSet::from(["-K1".to_string()]));
+}
