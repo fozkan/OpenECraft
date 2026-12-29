@@ -8179,3 +8179,42 @@ fn what_an_agent_accepted_goes_in_when_another_program_changed_something_else_an
         assert!(!notes.iter().any(|n| n.contains("own name")), "the reason is the policy: {notes:?}");
     }
 }
+
+#[test]
+fn an_opened_project_is_shown_before_its_checks_end() {
+    let (plugins, calls) = counting_plugins();
+    let (runner, queue) = queued();
+    let mut s = Session::new(demo_project(), None);
+    s.threaded = true;
+    s.set_runner(Some(runner));
+    s.wait_opened(&plugins);
+    assert!(s.analysis_current() && !s.analysis.index.devices.is_empty(), "the pages are there");
+    assert!(calls.lock().unwrap().is_empty(), "no check ran before the project was shown");
+    assert!(s.checking() && !s.issues_current(), "its checks wait for a thread");
+    let id = s.analysis.id;
+    settle(&mut s, &plugins, &queue);
+    assert_eq!(calls.lock().unwrap().len(), 1, "the checks ran once");
+    assert!(s.issues_current());
+    assert_eq!(s.analysis.id, id, "the analysis shown stays");
+
+    // The same issues as those of an open that waits for its checks.
+    let mut waited = Session::new(demo_project(), None);
+    waited.threaded = true;
+    waited.wait_opened(&plugins);
+    assert_eq!(s.analysis.issues, waited.analysis.issues);
+}
+
+#[test]
+fn an_edit_before_the_checks_of_the_open_end_gets_its_own_issues() {
+    let (plugins, _) = counting_plugins();
+    let (runner, queue) = queued();
+    let mut s = Session::new(demo_project(), None);
+    s.threaded = true;
+    s.set_runner(Some(runner));
+    s.wait_opened(&plugins);
+    assert!(s.checking());
+    rename(&mut s, "Edited");
+    settle(&mut s, &plugins, &queue);
+    assert!(s.issues_current());
+    assert_eq!(named(&s), vec!["Edited".to_string()]);
+}

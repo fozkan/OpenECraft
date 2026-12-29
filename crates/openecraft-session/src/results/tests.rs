@@ -86,7 +86,7 @@ impl Folder {
         let an = analyse(&mut cache);
         let (scanned, ran) = (cache.scanned(), self.runs.load(Ordering::Relaxed));
         assert_same(&an, &fresh);
-        let write = adopted.keep(&mut cache);
+        let write = adopted.keep(&mut cache, scanned);
         let wrote = write.is_some();
         if let Some(write) = write {
             assert_eq!(write.run(&|| false), Ok(true));
@@ -304,8 +304,10 @@ fn two_programs_never_take_the_results_of_each_other() {
     let run = |prj: &Project, cache: &mut QueryDb| crate::session::analyse(prj, cache, None, Vec::new(), |p, a, q| openecraft_api::run_checks_in(q, &folder.checks, p, a), &|_| {});
     run(&one, &mut a);
     run(&two, &mut b);
-    assert!(second.keep(&mut b).is_none(), "the cache is of the second");
-    assert_eq!(first.keep(&mut a).unwrap().run(&|| false), Ok(true));
+    let scanned = b.scanned();
+    assert!(second.keep(&mut b, scanned).is_none(), "the cache is of the second");
+    let scanned = a.scanned();
+    assert_eq!(first.keep(&mut a, scanned).unwrap().run(&|| false), Ok(true));
     assert_eq!(counts(&folder.open(&one)), (0, 1, false));
     assert_eq!(counts(&folder.open(&two)), (2, CHECKS, true));
 }

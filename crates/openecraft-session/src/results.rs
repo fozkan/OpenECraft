@@ -69,15 +69,15 @@ pub(crate) fn adopt(place: Place, prj: &Project, cache: &mut QueryDb) -> Option<
 
 impl Adopted {
     /// The write of the results of the analysis built in `cache`, when they are not those kept;
-    /// none either when a setting changed while it was built.
-    pub(crate) fn keep(self, cache: &mut QueryDb) -> Option<Write> {
+    /// none either when a setting changed while it was built. `scanned`: pages the build of the open scanned.
+    pub(crate) fn keep(self, cache: &mut QueryDb, scanned: usize) -> Option<Write> {
         let found = cache.checks_mut().take_found();
         if around() != self.around {
             return None;
         }
         let (by_check, by_content) = (checks(&self.keys.project), content(&self.around));
         let held = |prefix: &str, name: &String| self.kept.contains_key(&format!("{prefix}{name}"));
-        if cache.scanned() == 0 && found.checks.keys().all(|name| held(&by_check, name)) && found.content.keys().all(|name| held(&by_content, name)) {
+        if scanned == 0 && found.checks.keys().all(|name| held(&by_check, name)) && found.content.keys().all(|name| held(&by_content, name)) {
             // Everything was taken from the cache.
             return None;
         }

@@ -1,0 +1,1 @@
+- **Projects open sooner:** the pages of a project are shown as soon as its connections, wiring and routing are there; the checks run beside the window and their messages follow.
