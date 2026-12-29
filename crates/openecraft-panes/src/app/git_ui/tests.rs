@@ -371,3 +371,33 @@ fn the_commands_close_the_history_and_the_pictures() {
         assert!(p.shows("Commit"));
     }
 }
+
+/// A repository read without git: nothing is in it but what a test adds.
+pub(super) fn nothing_found() -> Found {
+    Found { entry: "plant.oecproj".into(), status: Status::default(), in_commit: false, others: BTreeSet::new(), set_up: false, notes: Vec::new(), error: None, lines: Vec::new(), remotes: Remotes::default(), branches: Vec::new(), trees: Vec::new(), take_back: false, conflicts: None }
+}
+
+#[test]
+fn the_menu_of_a_changed_object_shows_and_compares_that_object() {
+    use crate::test_steps::{choose, row_menu};
+    let session = Session::new(demo_project(), None);
+    let line = |page: usize, name: &str| {
+        let id = Some(session.prj.pages[page].id);
+        Line::Object(vec![ObjectChange { kind: Kind::Changed, object: "Page", id, old_id: None, name: name.into(), page: None, property: "description".into(), old: "a".into(), new: "b".into() }])
+    };
+    let mut found = nothing_found();
+    found.status.files.insert("pages/1.json".into(), FileChange::Changed);
+    found.lines = vec![Line::Heading("Pages".into()), line(0, "First"), line(1, "Second")];
+    let (mut commit, ctx) = (commit::CommitUi::default(), egui::Context::default());
+    let mut pane = |ui: &mut egui::Ui| {
+        let (mut out, mut compare) = (GitOut::default(), None);
+        list(&found, &mut commit, &session, ui, &mut out, &mut compare);
+        (out.jump, compare.flatten())
+    };
+    let menu = row_menu(&ctx, "Second", 0, &mut pane);
+    assert!(["Show", "Compare"].iter().all(|e| menu.iter().any(|t| t == e)), "{menu:?}");
+    assert_eq!(choose(&ctx, "Show", &mut pane).into_iter().filter_map(|(jump, _)| jump).collect::<Vec<_>>(), [(1, 0)]);
+    row_menu(&ctx, "First", 0, &mut pane);
+    let compared: Vec<Object> = choose(&ctx, "Compare", &mut pane).into_iter().filter_map(|(_, compare)| compare).collect();
+    assert_eq!(compared, [("Page", Some(session.prj.pages[0].id), "First".to_string())]);
+}

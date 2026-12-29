@@ -4,6 +4,7 @@
 //! idle frame evaluates no row.
 
 use super::navigator::free_entry;
+use openecraft_ui::row_menu::{self, Offered};
 use super::pane_views::{self, PaneViews};
 use super::remote_ui::kept;
 use super::*;
@@ -102,9 +103,10 @@ impl PlcPane {
                             kept_device(ui, sections, card);
                             let shut = kept(sections, |l| l.symbols(card));
                             for point in points {
+                                let menu = row_menu::begin(ui, ("point", card, point.title()));
                                 match point {
                                     PlcPoint::Placed(p) => {
-                                        if ui.selectable_label(false, point.title()).on_hover_text(&p.location).clicked() {
+                                        if ui.selectable_label(false, point.title()).on_hover_text(&p.location).offered(tr("Show")).clicked() {
                                             out.jump = point.place();
                                         }
                                     }
@@ -115,6 +117,7 @@ impl PlcPane {
                                         }
                                     }
                                 }
+                                menu.end(ui);
                             }
                         });
                     }

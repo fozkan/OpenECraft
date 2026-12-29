@@ -21,6 +21,7 @@ use openecraft_core::plugs;
 use openecraft_core::properties::{self, ObjectClass};
 use openecraft_core::symbols::PinKind;
 use openecraft_i18n::{tr, tr_fmt, Lang};
+use openecraft_ui::row_menu::{self, Offered};
 use openecraft_view::{PlugSide, Row, ViewParams};
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -100,16 +101,16 @@ pub fn columns_menu(ui: &mut egui::Ui, prj: &Project, columns: &[ReportColumn], 
     chosen
 }
 
-/// A table of `lines` lines of one height below the headers of `columns`, of which only those on screen and the one typed in are drawn:
+/// A table of `lines` of one height below the headers of `columns`, of which only those on screen and the one typed in are drawn:
 /// `cell` draws the column `Some(c)` of a line, and before them its place of the width `lead` with `None`. Gives the
 /// header clicked; `sorted` marks the one sorted by.
-pub fn table(ui: &mut egui::Ui, id: &str, columns: &[ReportColumn], sorted: Option<(usize, bool)>, lead: f32, lines: usize, cell: &mut dyn FnMut(&mut egui::Ui, usize, Option<usize>)) -> Option<usize> {
+pub fn table(ui: &mut egui::Ui, id: &str, columns: &[ReportColumn], sorted: Option<(usize, bool)>, lead: f32, lines: &[PlugSide], cell: &mut dyn FnMut(&mut egui::Ui, usize, Option<usize>)) -> Option<usize> {
     let mut clicked = None;
     egui::ScrollArea::horizontal().id_salt(id).auto_shrink([false, true]).show(ui, |ui| {
         let height = ui.spacing().interact_size.y + 4.0;
         let widths: Vec<f32> = columns.iter().map(|c| COLUMN * if c.width > 0.0 { c.width } else { 1.0 }).collect();
         let width = lead + widths.iter().map(|w| w + GAP).sum::<f32>();
-        let (rect, _) = ui.allocate_exact_size(egui::vec2(width, height * (lines + 1) as f32), egui::Sense::hover());
+        let (rect, _) = ui.allocate_exact_size(egui::vec2(width, height * (lines.len() + 1) as f32), egui::Sense::hover());
         let clip = ui.clip_rect();
         let on_screen = |line: usize| {
             let top = rect.top() + height * line as f32;
@@ -119,11 +120,12 @@ pub fn table(ui: &mut egui::Ui, id: &str, columns: &[ReportColumn], sorted: Opti
         let typed = ui.scope_id().with("typed");
         let held = ui.data_mut(|d| d.remove_temp::<usize>(typed)).filter(|_| ui.memory(|m| m.focused().is_some()));
         // Line 0 holds the headers.
-        for line in (0..=lines).filter(|l| on_screen(*l) || held == Some(*l)) {
+        for line in (0..=lines.len()).filter(|l| on_screen(*l) || held == Some(*l)) {
             let top = rect.top() + height * line as f32;
             if line > 0 && line % 2 == 0 {
                 ui.painter().rect_filled(egui::Rect::from_min_size(egui::pos2(rect.left(), top), egui::vec2(width, height)), 0.0, ui.visuals().faint_bg_color);
             }
+            let menu = line.checked_sub(1).map(|l| &lines[l].row).map(|r| row_menu::begin(ui, ("side", &r.plug, &r.label, r.side.name())));
             let mut left = rect.left();
             for (c, w) in std::iter::once((None, lead)).chain(widths.iter().enumerate().map(|(c, w)| (Some(c), *w))) {
                 let place = egui::Rect::from_min_size(egui::pos2(left, top), egui::vec2(w, height));
@@ -149,6 +151,9 @@ pub fn table(ui: &mut egui::Ui, id: &str, columns: &[ReportColumn], sorted: Opti
                     ui.data_mut(|d| d.insert_temp(typed, line));
                 }
             }
+            if let Some(menu) = menu {
+                menu.end_at(ui, &[egui::Rect::from_min_size(egui::pos2(rect.left(), top), egui::vec2(width, height))]);
+            }
         }
     });
     clicked
@@ -162,11 +167,13 @@ pub fn text_cell(ui: &mut egui::Ui, text: &str) {
 }
 
 /// A text that leads to the symbol of a side; one without a symbol is dragged by it into the page, unless `shut` says why not,
-/// and an empty text says there what is missing.
-pub fn place_cell(ui: &mut egui::Ui, s: &PlugSide, shown: &str, shut: Option<&str>, out: &mut PlacesOut) {
+/// and an empty text says there what is missing. `offer`: the menu of the line leads there too.
+pub fn place_cell(ui: &mut egui::Ui, s: &PlugSide, shown: &str, shut: Option<&str>, offer: bool, out: &mut PlacesOut) {
     let r = &s.row;
     if let Some(place) = s.place() {
-        if ui.link(shown).clicked() {
+        let link = ui.link(shown);
+        let link = if offer { link.offered(tr("Show")) } else { link };
+        if link.clicked() {
             out.jump = Some(place);
         }
         return;
@@ -273,13 +280,17 @@ impl SidesList {
         for (n, (heading, lines)) in self.groups.iter().enumerate() {
             pane_views::headed(ui, n, heading, |ui| {
                 let columns = &self.columns;
-                let by = table(ui, &format!("plug_sides_{n}"), columns, self.sort, 0.0, lines.sides.len(), &mut |ui, line, c| {
+                let leads = |c: &ReportColumn| matches!(c.format.trim(), "plug.location" | "plug.pin");
+                // One entry for the two columns that lead to the place.
+                let first = columns.iter().position(leads);
+                let by = table(ui, &format!("plug_sides_{n}"), columns, self.sort, 0.0, &lines.sides, &mut |ui, line, c| {
                     let Some(c) = c else { return };
                     let (s, shown) = (&lines.sides[line], &lines.cells[line][c]);
-                    match columns[c].format.trim() {
-                        // The pin leads there too: the column of the location can be hidden or out of sight.
-                        "plug.location" | "plug.pin" => place_cell(ui, s, shown, why_kept(sections, |l| l.symbols(&s.row.plug)), places),
-                        _ => text_cell(ui, shown),
+                    // The pin leads there too: the column of the location can be hidden or out of sight.
+                    if leads(&columns[c]) {
+                        place_cell(ui, s, shown, why_kept(sections, |l| l.symbols(&s.row.plug)), first == Some(c), places);
+                    } else {
+                        text_cell(ui, shown);
                     }
                 });
                 clicked = clicked.or(by);

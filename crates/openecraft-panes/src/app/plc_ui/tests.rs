@@ -61,3 +61,33 @@ fn a_text_typed_for_a_device_does_not_go_to_the_next_one() {
     }
     assert!(out.steps.is_empty());
 }
+
+/// Somebody deletes the station while the menu of its rack is open: the pane shows the first station, whose rack has the
+/// same number, and the menu closes.
+#[test]
+fn the_menu_of_a_rack_is_not_for_the_rack_of_that_number_in_another_station() {
+    use crate::test_steps::{row_menu, shown_now};
+    let made = |stations: &[(u64, &str)]| {
+        let mut prj = Project::default();
+        for &(id, name) in stations {
+            prj.plc.stations.push(Station { id, name: name.into(), racks: vec![Rack { id: id + 1, number: "R7".into(), ..Default::default() }], ..Default::default() });
+            prj.plc_cards.insert(format!("-A{id}"), PlcCard { station: id, rack: id + 1, slot: "1".into(), ..Default::default() });
+        }
+        prj.next_id = 100;
+        Session::new(prj, None)
+    };
+    let plugins = Plugins::new(Vec::<String>::new());
+    // The rack in the list of the racks, then the choice above the rack table.
+    for (n, entry) in [(0, tr("Remove")), (1, tr("Number the slots"))] {
+        let session = std::cell::RefCell::new(made(&[(1, "K1"), (3, "K2")]));
+        let mut st = PlcUi { station: "K2".into(), rename: "K2".into(), rack: "R7".into(), ..Default::default() };
+        let ctx = egui::Context::default();
+        let mut pane = |ui: &mut egui::Ui| _ = plc_hw_pane(&mut session.borrow_mut(), &plugins, &mut st, &[], ui);
+        let menu = row_menu(&ctx, "R7", n, &mut pane);
+        assert!(menu.iter().any(|t| t == entry), "{menu:?}");
+        let count = |texts: &[String]| texts.iter().filter(|t| *t == entry).count();
+        let open = count(&shown_now(&ctx, &mut pane));
+        *session.borrow_mut() = made(&[(1, "K1")]);
+        assert_eq!(count(&shown_now(&ctx, &mut pane)), open - 1, "{entry}: the buttons of the pane stay, the menu does not");
+    }
+}

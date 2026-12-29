@@ -49,3 +49,18 @@ fn programs_of_the_repository_are_asked_about_first() {
     p.click("Allow these programs");
     assert!(folder.is_dir() && p.st.trees.question.is_none());
 }
+
+#[test]
+fn the_menu_of_a_work_tree_removes_it_but_not_that_of_the_repository() {
+    use crate::test_steps::{choose, row_menu};
+    let tree = |name: &str, main: bool| openecraft_git::worktrees::Tree { top: PathBuf::from(name), folder: Path::new(name).join("plant"), branch: Some(name.into()), main };
+    let mut found = super::super::tests::nothing_found();
+    found.trees = vec![tree("start", true), tree("agent", false)];
+    let (mut name, ctx) = (String::new(), egui::Context::default());
+    let mut pane = |ui: &mut egui::Ui| list(&found, &mut name, true, ui);
+    for (row, removed) in [("agent", Some(Act::Remove("agent".into()))), ("start", None)] {
+        let menu = row_menu(&ctx, row, 0, &mut pane);
+        assert!(["Copy folder", "Remove"].iter().all(|e| menu.iter().any(|t| t == e)), "{menu:?}");
+        assert_eq!(choose(&ctx, "Remove", &mut pane).into_iter().flatten().next(), removed);
+    }
+}

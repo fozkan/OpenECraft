@@ -4,6 +4,7 @@
 
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::row_menu::{self, Offered};
 use openecraft_core::model::Project;
 use openecraft_core::panel::RoutedWire;
 use crate::panel_ui::PanelUi;
@@ -402,6 +403,7 @@ impl WiringUi {
                 ui.weak(if an.wiring.is_empty() { tr("No routed wires: place the devices in the panel layout.") } else { tr("Nothing left in this list.") });
             }
             for s in shown {
+                let menu = row_menu::begin(ui, ("wire", s.wire));
                 let w = &an.wiring[s.wire];
                 let selected = Some(s.wire) == current;
                 let frame = egui::Frame::new()
@@ -413,7 +415,7 @@ impl WiringUi {
                     ui.set_min_width(ui.available_width());
                     ui.horizontal(|ui| {
                         let tip = if s.status == Status::Open { tr("Mark as wired") } else { tr("Mark as open") };
-                        if status_button(ui, badge_of(s.status), tip).clicked() {
+                        if status_button(ui, badge_of(s.status), tip).offered(tip).clicked() {
                             toggled = Some(s.wire);
                         }
                         swatch(ui, Palette::of(prj), &w.color, 16.0);
@@ -431,6 +433,7 @@ impl WiringUi {
                 if selected && scroll {
                     row.response.scroll_to_me(None);
                 }
+                menu.end(ui);
             }
         });
         if let Some(i) = toggled {

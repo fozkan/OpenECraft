@@ -299,9 +299,62 @@ fn a_batch_replaces_a_project_file_and_an_archive_whole() {
         // A second name of the old file shows what is written to it.
         std::fs::hard_link(&file, &witness).unwrap();
         let batch = Batch { set: [("customer".to_string(), "ACME".to_string())].into(), ..Default::default() };
-        let (changes, written) = batch.apply_on_disk(file.to_str().unwrap(), "2026-12-26", true, None).unwrap();
-        assert!(!changes.is_empty() && written.is_some(), "{ext}");
+        let done = batch.apply_on_disk(file.to_str().unwrap(), "2026-12-26", true, None, &by()).unwrap();
+        assert!(!done.changes.is_empty() && done.entry.is_some(), "{ext}");
         assert!(std::fs::read(&witness).unwrap() == before && std::fs::read(&file).unwrap() != before, "{ext}");
     }
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+fn by() -> By {
+    By { origin: Origin::Cli, author: "Ann".into() }
+}
+
+/// Changes of a program that ended before its fold are not lost under a batch: the folder is opened and saved first.
+#[test]
+fn a_batch_leaves_a_folder_whose_journal_waits() {
+    use crate::store::journal;
+    let dir = std::env::temp_dir().join(format!("openecraft-batch-journal-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let file = dir.join("p.oecproj");
+    let prj = crate::sample::demo_project();
+    ProjectFolderStore::create(&file, &prj).unwrap();
+    let mut next = prj.clone();
+    next.info.company = "Late".into();
+    let ops = engine::diff(&prj, &next).into_iter().map(Op::Typed).collect();
+    let mut left = journal::Journal::open_inline(fsys::native(), &dir, 7).unwrap();
+    left.record(&Txn::new(ClientId::default(), Origin::Editor, "set_project_info", 0, ops)).unwrap();
+    left.flush().unwrap();
+    let batch = Batch { set: [("creator".to_string(), "NS".to_string())].into(), ..Default::default() };
+    // While its program runs, and after it ended.
+    for ended in [false, true] {
+        if ended {
+            left.release_live();
+        }
+        let e = batch.apply_on_disk(file.to_str().unwrap(), "2026-12-28", true, None, &by()).unwrap_err();
+        assert_eq!(crate::error_kind::kind_of(&e), ErrorKind::Locked, "{e}");
+        assert_eq!(peek_path(&file).unwrap().0.info.creator, prj.info.creator);
+    }
+    drop(left);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// What a journal file holds that cannot be read is not known: nothing is written over it.
+#[cfg(unix)]
+#[test]
+fn a_batch_leaves_a_folder_whose_journal_cannot_be_read() {
+    use crate::store::journal;
+    let dir = std::env::temp_dir().join(format!("openecraft-batch-unread-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let file = dir.join("p.oecproj");
+    let prj = crate::sample::demo_project();
+    ProjectFolderStore::create(&file, &prj).unwrap();
+    std::fs::create_dir_all(dir.join(journal::DIR)).unwrap();
+    std::os::unix::fs::symlink(dir.join("gone.jsonl"), dir.join(journal::DIR).join("1-2026-12-03-b.jsonl")).unwrap();
+    let batch = Batch { set: [("creator".to_string(), "NS".to_string())].into(), ..Default::default() };
+    assert!(batch.apply_on_disk(file.to_str().unwrap(), "2026-12-28", true, None, &by()).is_err());
+    assert_eq!(peek_path(&file).unwrap().0.info.creator, prj.info.creator);
     let _ = std::fs::remove_dir_all(&dir);
 }

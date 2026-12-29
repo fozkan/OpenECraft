@@ -181,7 +181,7 @@ fn symbol_fields(prj: &Project, idx: &Index, page_i: usize, s: &SymbolInst, def:
             IntrText::Label => tr("Name"),
             IntrText::Xref => tr("Cross reference"),
         };
-        let place = intr_place(def, s, t);
+        let place = intr_place(prj, def, s, t);
         let base = baseline_of(s.pos + place.offset, &render::interruption_text_style(def, t, place));
         out.push(field(s.id, FieldKey::Intr(t), name.to_string(), String::new(), rect_corners(r), false, base));
     }
@@ -222,7 +222,7 @@ pub fn origin(prj: &Project, idx: &Index, page_i: usize, owner: u64, key: FieldK
         FieldKey::Tag => offset(s.tag_offset.unwrap_or_else(|| def.as_deref().and_then(|d| render::tag_block_bounds(prj, idx, page_i, d, s)).map(|r| r.min - s.pos).unwrap_or_default())),
         FieldKey::Pin(i) => pin(i).map_or_else(Origin::default, |l| Origin { offset: l.shift, side: Some(l.side) }),
         FieldKey::OnlyPin => offset(pin(0).map(|l| l.pos - s.pos - s.pin_text.as_ref().map_or_else(P::default, |a| a.offset)).unwrap_or_default()),
-        FieldKey::Intr(t) => offset(def.as_deref().map(|d| intr_place(d, s, t).offset).unwrap_or_default()),
+        FieldKey::Intr(t) => offset(def.as_deref().map(|d| intr_place(prj, d, s, t).offset).unwrap_or_default()),
         FieldKey::ContactImage => offset(def.as_deref().and_then(|d| render::contact_image(prj, idx, page_i, d, s)).map(|c| c.origin - s.pos).unwrap_or_default()),
         FieldKey::Symbol(i) => offset(def.as_deref().map(|d| origin_of_symbol_field(prj, page_i, d, s, i)).unwrap_or_default()),
         FieldKey::Label(_) | FieldKey::Core(_) | FieldKey::ItemLabel | FieldKey::Element => Origin::default(),
@@ -379,9 +379,16 @@ pub fn copy_settings(prj: &mut Project, page_i: usize, from: u64, to: &BTreeSet<
 }
 
 /// Current place of the name or the cross reference of an interruption point.
-fn intr_place(def: &SymbolDef, s: &SymbolInst, t: IntrText) -> TextPlace {
-    let (label, xref) = render::interruption_places(def, s);
+fn intr_place(prj: &Project, def: &SymbolDef, s: &SymbolInst, t: IntrText) -> TextPlace {
+    let (label, xref) = render::interruption_places(crate::interruption::drawn_def(prj, def, s), s);
     if t == IntrText::Label { label } else { xref }
+}
+
+/// [`intr_place`] of the symbol `owner` of a page.
+fn intr_place_of(prj: &Project, page_i: usize, owner: u64, t: IntrText) -> Option<TextPlace> {
+    let s = prj.pages[page_i].symbols.iter().find(|s| s.id == owner)?;
+    let def = prj.symbol(&s.sym)?;
+    Some(intr_place(prj, &def, s, t))
 }
 
 /// Moves a field by `delta` from its place `from` ([`origin`]).
@@ -391,7 +398,10 @@ pub fn place(prj: &mut Project, idx: &Index, page_i: usize, owner: u64, key: Fie
         FieldKey::OnlyPin => prj.pages[page_i].symbols.iter().find(|s| s.id == owner).and_then(|s| prj.symbol(&s.sym).and_then(|d| pin_place(prj, idx, page_i, &d, s, 0))).map(|l| l.anchor),
         _ => None,
     };
-    let symbols = prj.symbol_table();
+    let point = match key {
+        FieldKey::Intr(t) => intr_place_of(prj, page_i, owner, t),
+        _ => None,
+    };
     match key {
         FieldKey::Label(i) => {
             if let Some(l) = wire_mut(prj, page_i, owner).and_then(|w| w.labels.get_mut(i)) {
@@ -423,8 +433,8 @@ pub fn place(prj: &mut Project, idx: &Index, page_i: usize, owner: u64, key: Fie
                 }
                 FieldKey::OnlyPin => s.pin_label = Some(PinLabel { offset: to, anchor: anchor.unwrap_or(Anchor::Left) }),
                 FieldKey::Intr(t) => {
-                    if let Some(def) = symbols.get(&s.sym) {
-                        let place = TextPlace { offset: to, ..intr_place(&def, s, t) };
+                    if let Some(point) = point {
+                        let place = TextPlace { offset: to, ..point };
                         match t {
                             IntrText::Label => s.label_place = Some(place),
                             IntrText::Xref => s.xref_place = Some(place),
@@ -519,7 +529,7 @@ pub fn format_of(prj: &Project, page_i: usize, owner: u64, key: FieldKey) -> For
         // The contact image is drawn upright whatever the angle.
         FieldKey::ContactImage => arranged(s.contact_text.as_ref(), false),
         FieldKey::Intr(t) => {
-            let place = prj.symbol(&s.sym).map(|d| intr_place(&d, s, t));
+            let place = prj.symbol(&s.sym).map(|d| intr_place(prj, &d, s, t));
             Format { anchor: place.map(|p| p.anchor), angle: place.map(|p| p.angle), ..Format::default() }
         }
         FieldKey::Tag => {
@@ -601,10 +611,8 @@ pub fn set_format(prj: &mut Project, page_i: usize, owner: u64, key: FieldKey, f
             *entry = Some(a).filter(|a| *a != ArrangedText::default());
         }
         FieldKey::Intr(t) => {
-            let symbols = prj.symbol_table();
+            let Some(mut place) = intr_place_of(prj, page_i, owner, t) else { return false };
             let Some(s) = prj.pages[page_i].symbols.iter_mut().find(|s| s.id == owner) else { return false };
-            let Some(def) = symbols.get(&s.sym) else { return false };
-            let mut place = intr_place(&def, s, t);
             place.anchor = f.anchor.unwrap_or(place.anchor);
             place.angle = f.angle.map_or(place.angle, normal_angle);
             match t {

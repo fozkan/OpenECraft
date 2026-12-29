@@ -502,3 +502,31 @@ fn an_imported_drawing_replaces_the_title_block_shown_or_is_a_new_one() {
     app.import_title_block_drawing(&ctx, "other.dxf", dxf.replace("OEC_TITLE_BLOCK", "OTHER").as_bytes());
     assert!(app.forms_ui.import_ask.is_none() && names(&app).len() == 3);
 }
+
+/// Another user deletes an element above the selected one while its menu is open: the selection is a place in the list.
+#[test]
+fn the_menu_of_an_element_closes_when_another_one_takes_its_place() {
+    use super::super::test_steps::{choose, row_menu, shown_now};
+    let texts = ["first", "second", "third"].map(|t| FormItem::text(p(0.0, 0.0), t, 2.5, Anchor::Left));
+    let items = std::cell::RefCell::new(texts.to_vec());
+    let mut fu = FormsUi::default();
+    let mut pane = |ui: &mut egui::Ui| {
+        let mut items = items.borrow_mut();
+        if let Some(i) = item_list(ui, "items", &items, fu.item) {
+            fu.item = Some(i);
+        }
+        _ = item_properties(ui, &mut fu, &mut items);
+        items.clone()
+    };
+    let ctx = Context::default();
+    let row = format!("{}: second", texts[1].kind_name());
+    let shown = row_menu(&ctx, &row, 0, &mut pane);
+    assert!(shown.iter().any(|t| t == tr("Delete")), "{shown:?}");
+    items.borrow_mut().remove(0);
+    let left = items.borrow().clone();
+    assert_eq!(shown_now(&ctx, &mut pane).iter().filter(|t| *t == tr("Delete")).count(), 1, "the button of the pane only");
+    assert_eq!(*items.borrow(), left);
+    let row = format!("{}: third", texts[2].kind_name());
+    row_menu(&ctx, &row, 0, &mut pane);
+    assert_eq!(choose(&ctx, tr("Delete"), &mut pane).last(), Some(&left[..1].to_vec()));
+}

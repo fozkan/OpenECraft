@@ -5,9 +5,14 @@
 
 use openecraft_i18n::{tr, tr_fmt};
 use crate::archive;
+use crate::engine::{self, ClientId, Op, Origin, Txn};
+use crate::error_kind::{coded, ErrorKind};
 use crate::model::Project;
 use crate::properties::{self, Object};
 use crate::fsys;
+use crate::store::history::Writer;
+use crate::store::layout::working_key;
+use crate::store::{fold, journal_history, local, replay};
 use crate::store::{is_split_index, ArchiveStore, FolderStore, Loaded, ProjectFolderStore, ProjectStore};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -423,6 +428,26 @@ pub struct Batch {
     pub program: Option<String>,
 }
 
+/// Who makes a batch, for the history of a project folder.
+#[derive(Clone, Debug, PartialEq)]
+pub struct By {
+    pub origin: Origin,
+    pub author: String,
+}
+
+/// What a batch did to a project on disk ([`Batch::apply_on_disk`]).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Applied {
+    pub changes: Vec<Change>,
+    /// The new index entry of a project that was written.
+    pub entry: Option<Entry>,
+    /// What to tell the user of a project that was written all the same.
+    pub notes: Vec<String>,
+}
+
+/// The step of a batch in the history of a project.
+pub const BATCH_COMMAND: &str = "batch_project_properties";
+
 /// A changed value.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct Change {
@@ -489,34 +514,94 @@ impl Batch {
         Ok(changes)
     }
 
-    /// Applies the batch to a file on disk (a project file, an archive or the index
-    /// of a split project) and writes it back if something changed (`write`).
-    /// Returns the changes and the new index entry of a file that was written.
-    pub fn apply_on_disk(&self, path: &str, date: &str, write: bool, pdf: Option<PdfWith>) -> Result<(Vec<Change>, Option<Entry>), String> {
+    /// Applies the batch to a project on disk (a project file, an archive, a project folder by its
+    /// manifest or a split project by its index) and writes it back if something changed (`write`).
+    /// `by`: who the history of a project folder names.
+    pub fn apply_on_disk(&self, path: &str, date: &str, write: bool, pdf: Option<PdfWith>, by: &By) -> Result<Applied, String> {
         let file = std::path::Path::new(path);
+        if crate::store::layout::is_manifest(file) {
+            return self.apply_to_folder(file, write, by);
+        }
         if is_split_index(file) {
             let Loaded { project: mut prj, conversion, .. } = FolderStore::open(file)?.load()?;
             let changes = self.apply(&mut prj)?;
             if changes.is_empty() || !write {
-                return Ok((changes, None));
+                return Ok(Applied { changes, ..Applied::default() });
             }
             refuse_older(&conversion, &prj)?;
             FolderStore::create(file, &prj)?;
-            return Ok((changes, Some(Entry::of(path, &prj, None))));
+            return Ok(Applied { changes, entry: Some(Entry::of(path, &prj, None)), notes: Vec::new() });
         }
         let bytes = std::fs::read(file).map_err(|e| tr_fmt!("Cannot read {}: {}", path, openecraft_i18n::io_error(&e)))?;
         if !write {
             // A dry run writes nothing: a file of an older format is no obstacle.
             let (mut prj, _) = archive::read_project(&bytes)?;
-            return Ok((self.apply(&mut prj)?, None));
+            return Ok(Applied { changes: self.apply(&mut prj)?, ..Applied::default() });
         }
         match self.apply_to_file(&bytes, date, pdf)? {
             (changes, Some(new)) => {
                 crate::fsys::save_file(file, &new).map_err(|e| tr_fmt!("Cannot write {}: {}", path, openecraft_i18n::io_error(&e)))?;
-                Ok((changes, Some(Entry::read(path, &new, None))))
+                Ok(Applied { changes, entry: Some(Entry::read(path, &new, None)), notes: Vec::new() })
             }
-            (changes, _) => Ok((changes, None)),
+            (changes, _) => Ok(Applied { changes, ..Applied::default() }),
         }
+    }
+
+    /// Applies the batch to the project folder of `manifest`, which no program has open, as one step of
+    /// its history. All of it is written or, when another program changed a file meanwhile, nothing.
+    fn apply_to_folder(&self, manifest: &std::path::Path, write: bool, by: &By) -> Result<Applied, String> {
+        let fs = fsys::native();
+        let store = ProjectFolderStore::open(manifest)?;
+        let dir = manifest.parent().unwrap_or(std::path::Path::new(""));
+        // The files of an open folder are its host's to write, and lag behind its journal.
+        if local::is_hosted(&*fs, dir) || local::is_leased(&*fs, dir) {
+            return Err(coded(ErrorKind::Locked, tr_fmt!("{} is open in another program: close it there first", manifest.display())));
+        }
+        let unreadable = |e: std::io::Error| tr_fmt!("The operation journal cannot be read: {}", openecraft_i18n::io_error(&e));
+        let mut pending = replay::pending(&*fs, dir).map_err(unreadable)?;
+        // What a file of the journal holds that cannot be read is not known: it may wait too.
+        if let Some(e) = pending.take_unread() {
+            return Err(unreadable(e));
+        }
+        if let Some(why) = pending.waiting() {
+            return Err(coded(ErrorKind::Locked, tr_fmt!("{}: {}. Open the project once and save it", manifest.display(), why)));
+        }
+        if !write {
+            let mut prj = store.peek()?.project;
+            return Ok(Applied { changes: self.apply(&mut prj)?, ..Applied::default() });
+        }
+        let Loaded { project: mut prj, conversion, .. } = store.load_to_save()?;
+        // The registration of the working copy is no step of the history.
+        let key = working_key(manifest);
+        if let Some(key) = &key {
+            prj.work_here(key);
+        }
+        let before = prj.clone();
+        let changes = self.apply(&mut prj)?;
+        if changes.is_empty() {
+            return Ok(Applied { changes, ..Applied::default() });
+        }
+        refuse_older(&conversion, &prj)?;
+        if let Some(key) = &key {
+            crate::working_copy::keep_here(&prj, key)?;
+        }
+        let mut writer = if by.origin == Origin::Editor { Writer::editor() } else { Writer::cli() };
+        writer.set_origin(by.origin);
+        writer.author.clone_from(&by.author);
+        writer.command = BATCH_COMMAND.into();
+        store.whole().as_read().save_with(&prj, Some(&mut writer))?;
+        writer.close();
+        let mut notes: Vec<String> = writer.take_notes().iter().map(|n| n.message()).collect();
+        let ops = engine::diff(&before, &prj).into_iter().map(Op::Typed).collect();
+        let now = crate::uuid::now_ms();
+        let txn = Txn::new(ClientId::default(), by.origin, BATCH_COMMAND, now, ops);
+        let session = journal_history::run_session(journal_history::git_branch(&*fs, dir).as_deref());
+        // The history and the folded number are written by one program at a time too; without the turn it is tried all the same.
+        let _turn = fold::turn(&*fs, dir);
+        if let Err(e) = journal_history::record_run(&*fs, dir, prj.client, &session, &by.author, &[txn], now) {
+            notes.push(tr_fmt!("The history of the project folder cannot be written: {}", openecraft_i18n::io_error(&e)));
+        }
+        Ok(Applied { changes, entry: Some(Entry::of(&manifest.to_string_lossy(), &prj, None)), notes })
     }
 
     /// Applies the changes to a project file. Returns the changes and the new file

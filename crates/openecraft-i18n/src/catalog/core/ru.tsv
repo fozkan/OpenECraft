@@ -1453,7 +1453,6 @@ Only revisions that are not released can be submitted	Отправить мож�
 Only symbols of the symbol library can be scaled	Масштабировать можно только символы из библиотеки символов
 Only {}	Только {}
 Only {} of {} items were sent: {} cannot be written ({})	Отправлено только {} из {} элементов: не удаётся записать {} ({})
-Open	Открытые
 Open area	Открытая зона
 Open connection point {} ({})	Неподключённая точка подключения {} ({})
 Open connection points of terminals on a jumper	Неподключённые точки клемм на перемычке
@@ -2056,6 +2055,7 @@ Signal name	Имя сигнала
 Signed by	Подписал
 Signed on	Дата подписи
 Silencer	Глушитель
+Simulation {}, step {}: stopped within {}, the circuit and the program of the PLC have too much to compute; the steps after it are not played	Симуляция {}, шаг {}: остановлена в {}, схеме и программе ПЛК нужно слишком много вычислений; следующие шаги не выполняются
 Simulation {}, step {}: the current of {} is {} A, expected less than {} A	Симуляция {}, шаг {}: ток {} равен {} A, ожидалось меньше {} A
 Simulation {}, step {}: the current of {} is {} A, expected more than {} A	Симуляция {}, шаг {}: ток {} равен {} A, ожидалось больше {} A
 Simulation {}, step {}: the power of {} is {} W, expected less than {} W	Симуляция {}, шаг {}: мощность {} равна {} W, ожидалось меньше {} W
@@ -2066,6 +2066,7 @@ Simulation {}, step {}: {} cannot be operated by hand	Симуляция {}, ш�
 Simulation {}, step {}: {} does not turn forward	Симуляция {}, шаг {}: {} не вращается в прямом направлении
 Simulation {}, step {}: {} does not turn in reverse	Симуляция {}, шаг {}: {} не вращается в обратном направлении
 Simulation {}, step {}: {} does not work, expected to work	Симуляция {}, шаг {}: {} не работает, а должно работать
+Simulation {}, step {}: {} goes beyond the {} s a scenario may take; the steps from here on are not played	Симуляция {}, шаг {}: {} выходит за {} с, отведённые на сценарий; шаги начиная с этого не выполняются
 Simulation {}, step {}: {} is not a device of the circuit	Симуляция {}, шаг {}: {} не является устройством схемы
 Simulation {}, step {}: {} is off, expected on	Симуляция {}, шаг {}: {} выключено, а должно быть включено
 Simulation {}, step {}: {} is on, expected off	Симуляция {}, шаг {}: {} включено, а должно быть выключено
@@ -2365,6 +2366,7 @@ The missing history of {} library items was added to the master library	Недо
 The netlist has no component {} with connected pins	В списке цепей нет компонента {} с подключёнными контактами
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	В списке цепей нет разъёмов (обозначения J, P, X, CN, TB): укажите компоненты, контакты которых являются подключениями платы
 The next free id is already in use	Следующий свободный идентификатор уже занят
+The number of the simulation step is too large: {}	Слишком большое число в шаге симуляции: {}
 The numbering scheme chosen for the revision index is in no standard of the project any more and does not apply: choose another one, or restore its file	Схемы нумерации, выбранной для индекса ревизии, больше нет ни в одном стандарте проекта, и она не действует: выберите другую или восстановите её файл
 The numbering scheme of the kind {} comes from standard {}, further down the list than {}	Схема нумерации вида {} взята из стандарта {}, ниже по списку, чем {}
 The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Схема нумерации вида {} взята из стандарта {}: чтобы изменить схему проекта, удалите её из стандарта или уберите стандарт из списка
@@ -2428,6 +2430,7 @@ The room of the line-up with its pumps: pump motors fed through cable glands in 
 The scale must be greater than 0	Масштаб должен быть больше 0
 The scheme needs a name	Для схемы требуется имя
 The separator of join stays its first argument	Разделитель join остаётся его первым аргументом
+The simulation stopped at {} s in the step {}: the circuit and the program of the PLC have too much to compute. Wait for a shorter time or give the PLC a longer cycle	Симуляция остановилась на {} с в шаге {}: схеме и программе ПЛК нужно слишком много вычислений. Задайте меньшее ожидание или более длинный цикл ПЛК
 The slanted walls of {} rooms: they got corners at right angles	Наклонные стены помещений (количество: {}): они получили прямые углы
 The subproject needs a name	Для подпроекта требуется имя
 The symbol has no connection points.	У символа нет точек подключения.
@@ -2674,6 +2677,7 @@ Wiring machine job list (CSV)	Список заданий для автомат�
 Wiring marks	Отметки проводки
 Wiring problem {} – {}: {}	Проблема монтажа {} – {}: {}
 With the reference drawings themselves (with reference)	С самими опорными чертежами (со ссылкой)
+With the step {} the simulated time is longer than the {} s one call or scenario may take	С шагом {} моделируемое время превышает {} с, отведённые на один вызов или сценарий
 Within a suite, free-standing	В середине ряда, отдельностоящий
 Within a suite, wall mounted	В середине ряда, настенный
 Within a suite, wall mounted, roof covered	В середине ряда, настенный, крыша закрыта

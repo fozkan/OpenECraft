@@ -377,3 +377,28 @@ fn a_connection_of_an_older_file_that_names_nothing_is_taken_out() {
     assert!(session.prj.harnesses[i].connections.is_empty());
     refused(&mut session, Step::Unassign(i, id, Member::Older(ends)));
 }
+
+#[test]
+fn of_two_members_with_the_same_text_the_menu_removes_the_one_clicked() {
+    use super::super::test_steps::{choose, click, row_menu};
+    use openecraft_i18n::{tr, tr_fmt};
+    let mut prj = openecraft_core::sample::demo_project();
+    // Two cables of the same tag, as a merge may leave them.
+    let lines = [prj.new_id(), prj.new_id()];
+    let cable = prj.cables[0].clone();
+    prj.cables.extend(lines.map(|id| openecraft_core::model::Cable { id, tag: "-W900".into(), ..cable.clone() }));
+    let id = prj.new_id();
+    prj.harnesses = vec![Harness { id, tag: "-WH7".into(), lines: lines.to_vec(), ..Default::default() }];
+    let mut session = Session::new(prj, None);
+    session.analysis_now(&plugins());
+    assert_eq!(session.prj.harnesses[0].lines, lines);
+    let mut st = HarnessUi { sel: Some("-WH7".into()), ..Default::default() };
+    let ctx = pane_context();
+    let mut pane = |ui: &mut egui::Ui| {
+        harness_pane(&mut session, &plugins(), &mut st, ui);
+        session.prj.harnesses[0].lines.clone()
+    };
+    click(&ctx, &tr_fmt!("Connections ({})", 2), &mut pane);
+    assert_eq!(row_menu(&ctx, "-W900", 1, &mut pane), [tr("Remove from the harness")]);
+    assert_eq!(choose(&ctx, tr("Remove from the harness"), &mut pane).last(), Some(&vec![lines[0]]));
+}

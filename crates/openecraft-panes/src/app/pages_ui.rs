@@ -13,6 +13,7 @@ use egui::{vec2, Color32, RichText, Sense};
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::ui_kit::{card, card_column, toolbar};
+use openecraft_ui::row_menu::{self, Offered};
 
 #[derive(Default)]
 pub struct PagesUi {
@@ -250,6 +251,7 @@ pub fn areas_ui(ui: &mut egui::Ui, f: &mut PlotFrame) -> Option<Areas> {
         }
         egui::Grid::new(id).num_columns(4).spacing([6.0, 2.0]).show(ui, |ui| {
             for (i, [at, size]) in areas.iter_mut().enumerate() {
+                let menu = row_menu::begin(ui, ("area", &f.name, columns, row_menu::content(&(&*at, &*size))));
                 ui.label(format!("{}", i + 1));
                 ui.add(egui::DragValue::new(at).range(0.0..=5000.0).clamp_existing_to_range(false).speed(0.5));
                 ui.add(egui::DragValue::new(size).range(0.1..=5000.0).clamp_existing_to_range(false).speed(0.5));
@@ -257,6 +259,7 @@ pub fn areas_ui(ui: &mut egui::Ui, f: &mut PlotFrame) -> Option<Areas> {
                     click = Some(Areas::Remove(columns, i));
                 }
                 ui.end_row();
+                menu.end(ui);
             }
         });
         if !areas.is_empty() && ui.add(egui::Button::new(if columns { tr("Add column") } else { tr("Add row") })).clicked() {
@@ -552,6 +555,7 @@ pub fn template_tab(session: &mut Session, pu: &mut PagesUi, ui: &mut egui::Ui) 
                 ui.label("");
                 ui.end_row();
                 for t in page_templates::all(&session.prj) {
+                    let menu = row_menu::begin(ui, ("template", &t.name));
                     let standard = session.prj.shadowed("page_template", &t.name).map(str::to_string);
                     let own = standard.is_none() && session.prj.page_templates.iter().any(|x| x.name == t.name);
                     let name = page_templates::display_name(&t.name);
@@ -566,7 +570,7 @@ pub fn template_tab(session: &mut Session, pu: &mut PagesUi, ui: &mut egui::Ui) 
                     let n = t.content.symbols.len() + t.content.wires.len() + t.content.texts.len() + t.content.shapes.len();
                     ui.label(n.to_string());
                     ui.horizontal(|ui| {
-                        if ui.button(tr("Insert page")).on_hover_text(tr("New page after the current one")).clicked() {
+                        if ui.button(tr("Insert page")).on_hover_text(tr("New page after the current one")).offered(tr("Insert page")).clicked() {
                             out.insert = Some(t.clone());
                         }
                         let copy_hover = if t.kind == openecraft_core::model::PageKind::Cover { tr("A template of the project to change; a cover sheet gets its layout as texts and a box to edit") } else { tr("A template of the project to change") };
@@ -578,6 +582,7 @@ pub fn template_tab(session: &mut Session, pu: &mut PagesUi, ui: &mut egui::Ui) 
                         }
                     });
                     ui.end_row();
+                    menu.end(ui);
                 }
             });
         });

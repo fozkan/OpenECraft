@@ -150,7 +150,7 @@ pub enum ToolPane {
 }
 
 impl ToolPane {
-    #[cfg(test)]
+    /// Every tool; the tests of the editor go through them too.
     pub const ALL: &[ToolPane] = &[
         ToolPane::Start,
         ToolPane::Help,
@@ -278,7 +278,6 @@ pub enum Area {
 
 impl Pane {
     /// Every pane (View › Panes groups them: `menu_groups`).
-    #[cfg(test)]
     pub fn all() -> Vec<Pane> {
         let mut v = vec![Pane::Page];
         v.extend(LeftTab::ALL.map(Pane::Navigator));

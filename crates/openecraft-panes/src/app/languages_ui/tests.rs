@@ -133,3 +133,31 @@ fn the_separator_can_be_emptied_to_type_another() {
     assert_eq!(frame(vec![backspace]), "/", "the languages stay on one line");
     assert_eq!(frame(vec![egui::Event::Text("|".into())]), "|");
 }
+
+/// The languages stand in one line that breaks where the pane ends, between a name and its buttons too.
+#[test]
+fn the_menu_of_a_language_deletes_that_one_at_any_width_of_the_pane() {
+    use crate::test_steps::{choose, row_menu};
+    let codes = ["de", "fr", "it"];
+    for width in (200..520).step_by(20) {
+        for code in codes {
+            let mut prj = openecraft_core::model::Project::default();
+            prj.languages.targets = codes.map(String::from).to_vec();
+            let mut session = Session::new(prj, None);
+            let mut st = LanguagesUi::default();
+            let ctx = egui::Context::default();
+            let mut pane = |ui: &mut egui::Ui| {
+                ui.set_max_width(width as f32);
+                languages_pane(&mut session, &mut st, &[], ui);
+                session.prj.languages.targets.clone()
+            };
+            let name = language_name(code);
+            let delete = tr("Remove the language and all its translations");
+            // The description of the first page is not translated. The name alone heads a column of the dictionary.
+            let row = tr_fmt!("{} ({} open)", name, 1);
+            assert_eq!(row_menu(&ctx, &row, 0, &mut pane), [name.as_str(), tr("Remove the language (its translations stay in the dictionary)"), delete], "at {width}");
+            let left: Vec<String> = codes.into_iter().filter(|c| *c != code).map(String::from).collect();
+            assert_eq!(choose(&ctx, delete, &mut pane).last(), Some(&left), "{name} at {width}");
+        }
+    }
+}

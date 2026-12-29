@@ -31,6 +31,7 @@ pub mod nav;
 pub mod part_editor;
 pub mod pictures;
 pub mod portal;
+pub mod row_menu;
 pub mod style;
 pub mod tabs;
 pub mod theme;

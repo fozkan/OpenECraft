@@ -2,6 +2,7 @@
 //! and removed by `openecraft_git::worktrees` in jobs beside the window. The open project stays as it is.
 
 use super::commit::said;
+use openecraft_ui::row_menu::{self, Offered};
 use super::{ask, place, Found, GitUi};
 use egui::RichText;
 use openecraft_core::fsys::{display_path, resolved_path};
@@ -167,18 +168,20 @@ fn list(found: &Found, name: &mut String, idle: bool, ui: &mut egui::Ui) -> Opti
     ui.weak(tr("An agent works on a branch in a folder of its own, and the project open here stays as it is. Give its MCP server that folder as OPENECRAFT_MCP_ROOT"));
     egui::ScrollArea::vertical().id_salt("git_trees").max_height(200.0).auto_shrink([false, true]).show(ui, |ui| {
         for tree in &found.trees {
+            let menu = row_menu::begin(ui, ("tree", &tree.folder));
             let folder = display_path(&tree.folder);
             ui.horizontal(|ui| {
-                if ui.button(tr("Copy folder")).on_hover_text(tr("Copies the folder of the project in this work tree, for OPENECRAFT_MCP_ROOT")).clicked() {
+                if ui.button(tr("Copy folder")).on_hover_text(tr("Copies the folder of the project in this work tree, for OPENECRAFT_MCP_ROOT")).offered(tr("Copy folder")).clicked() {
                     ui.ctx().copy_text(folder.clone());
                 }
                 let remove = ui.add_enabled(idle && !tree.main, egui::Button::new(tr("Remove")));
-                if remove.on_hover_text(tr("Removes the folder and keeps the branch. A work tree with changes that are not committed, or with edits not written to the files, is not removed")).on_disabled_hover_text(tr("The work tree of the repository itself is not removed")).clicked() {
+                if remove.on_hover_text(tr("Removes the folder and keeps the branch. A work tree with changes that are not committed, or with edits not written to the files, is not removed")).offered(tr("Remove")).refused(tr("The work tree of the repository itself is not removed")).clicked() {
                     act = Some(Act::Remove(tree.top.clone()));
                 }
                 ui.label(RichText::new(tree.branch.as_deref().unwrap_or(tr("no branch"))).strong());
                 ui.monospace(&folder);
             });
+            menu.end(ui);
         }
     });
     ui.horizontal(|ui| {

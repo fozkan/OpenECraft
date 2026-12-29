@@ -9,6 +9,7 @@
 //!
 //! Shapes are separated by `;`.
 
+use crate::row_menu::Offered;
 use egui::{pos2, vec2, Color32, Id, Mesh, Painter, Pos2, Rect, Response, Sense, Shape, Stroke, Ui, Vec2, WidgetInfo, Role};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -601,7 +602,7 @@ pub fn toggle_button(ui: &mut Ui, icon: Icon, label: &str, on: bool) -> Response
     if label.is_empty() {
         resp
     } else {
-        resp.on_hover_text(label)
+        resp.offered(label).on_hover_text(label)
     }
 }
 
@@ -622,7 +623,7 @@ pub fn text_button(ui: &mut Ui, icon: Icon, text: &str) -> Response {
     paint(ui.painter(), icon_rect, icon, color);
     let text_pos = pos2(rect.min.x + h + ui.spacing().button_padding.x * 0.5, rect.center().y - galley.size().y / 2.0);
     ui.painter().galley_with_override_text_color(text_pos, galley, color);
-    resp
+    resp.offered(text)
 }
 
 /// The colour of the Discord brand.

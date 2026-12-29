@@ -44,3 +44,17 @@ fn another_project_ends_the_simulation() {
     run(&mut s, "new_project", json!({ "discard": true })).unwrap();
     assert!(run(&mut s, "get_simulation_state", json!({})).is_err());
 }
+
+#[test]
+fn a_step_that_waits_without_end_is_refused() {
+    let mut s = session();
+    run(&mut s, "new_project", json!({ "demo": true })).unwrap();
+    for bad in ["wait 1e39", "wait 3.3e38"] {
+        assert!(run(&mut s, "simulation_step", json!({ "steps": bad })).unwrap_err().contains(&format!("With the step {bad} ")));
+    }
+    // Every call may take the longest time anew.
+    for _ in 0..2 {
+        assert_eq!(run(&mut s, "simulation_step", json!({ "steps": "wait 3600" })).unwrap()["passed"], true);
+    }
+    assert_eq!(run(&mut s, "get_simulation_state", json!({})).unwrap()["time"], 7200.0);
+}

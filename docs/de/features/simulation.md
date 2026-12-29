@@ -111,6 +111,10 @@ expect -K1 current > 0.05
 
 Schritte werden durch `;` oder Zeilenumbrüche getrennt; eine Zeile, die mit `#`
 beginnt, ist ein Kommentar.
+Die Wartezeiten eines Szenarios, und die eines Aufrufs der Kommandozeile, dauern
+zusammen höchstens 3600 s simulierter Zeit. Ein Szenario, das darüber hinausgeht oder
+dessen Schaltung und SPS-Programm zu viel zu berechnen haben, endet beim betreffenden
+Schritt, und die Projektprüfung nennt ihn.
 
 ## Die SPS und ihr Programm
 

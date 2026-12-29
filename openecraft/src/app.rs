@@ -1360,6 +1360,18 @@ impl App {
         self.post(ctx, Message { text: msg.into(), detail: String::new(), level: crate::style::Level::Error });
     }
 
+    /// The rows of the panes that show views of the project, before they are drawn.
+    fn update_panes(&mut self, ctx: &egui::Context) {
+        self.devices_pane.update(ctx, &mut self.session, &self.plugins, &self.shell.pane_views, &self.work_area);
+        self.connections_pane.update(&mut self.session, &self.plugins, &self.shell.pane_views);
+        self.cables_pane.update(&mut self.session, &self.plugins, &self.shell.pane_views);
+        self.plc_pane.update(&mut self.session, &self.plugins, &self.shell.pane_views);
+        self.strips_pane.update(&mut self.session, &self.plugins, &self.shell.pane_views);
+        self.unplaced_pane.update(&mut self.session, &self.plugins, &self.shell.pane_views, &self.parts_db);
+        self.check_ui.update(&mut self.session, &self.plugins, &self.shell.pane_views);
+        self.review_ui.update(&mut self.session, &self.plugins, &self.shell.pane_views);
+    }
+
     /// Tells the notes, the failed save and the files changed by another program of the
     /// last commit.
     fn tell_session_notes(&mut self, ctx: &egui::Context) {
@@ -1646,6 +1658,7 @@ impl App {
 
     /// The views start on the state of the project that came in its place.
     fn show_project_state(&mut self) {
+        openecraft_ui::row_menu::close_all();
         self.bulk_replace = Default::default();
         self.editor.selection.clear();
         self.editor.project_replaced();
@@ -1662,6 +1675,7 @@ impl App {
     /// `read_only`: another tab of the browser edits the folder; it is shown, never written, and
     /// takes no edit on opening.
     fn replace_project_in(&mut self, fs: Option<openecraft_core::fsys::Fs>, read_only: bool, prj: Project, file_name: Option<String>) {
+        openecraft_ui::row_menu::close_all();
         self.drop_waiting();
         self.rename_cable = None;
         self.replace_symbol = None;
@@ -2460,14 +2474,7 @@ impl eframe::App for App {
         self.scroll_nav = now != self.last_selection;
         self.last_selection = now;
         // While the index is in the session: the panes drawn last frame ask for their views.
-        self.devices_pane.update(&ctx, &mut self.session, &self.plugins, &self.shell.pane_views, &self.work_area);
-        self.connections_pane.update(&mut self.session, &self.plugins, &self.shell.pane_views);
-        self.cables_pane.update(&mut self.session, &self.plugins, &self.shell.pane_views);
-        self.plc_pane.update(&mut self.session, &self.plugins, &self.shell.pane_views);
-        self.strips_pane.update(&mut self.session, &self.plugins, &self.shell.pane_views);
-        self.unplaced_pane.update(&mut self.session, &self.plugins, &self.shell.pane_views, &self.parts_db);
-        self.check_ui.update(&mut self.session, &self.plugins, &self.shell.pane_views);
-        self.review_ui.update(&mut self.session, &self.plugins, &self.shell.pane_views);
+        self.update_panes(&ctx);
         let idx = std::mem::take(&mut self.session.index);
 
         self.load_languages(&ctx);

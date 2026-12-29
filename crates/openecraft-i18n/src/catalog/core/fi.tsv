@@ -1803,7 +1803,6 @@ Only the command {} changes what is protected	Vain komento {} muuttaa suojattua 
 Only the last name of {} may have an index	Vain kohteen {} viimeisellä nimellä saa olla indeksi
 Only {}	Vain {}
 Only {} of {} items were sent: {} cannot be written ({})	Vain {} / {} kohdetta lähetettiin: {} ei ole kirjoitettavissa ({})
-Open	Avoin
 Open area	Avoin alue
 Open connection point {} ({})	Avoin liitäntäpiste {} ({})
 Open connection points of terminals on a jumper	Avoimet liitäntäpisteet silloitetuissa riviliittimissä
@@ -2527,6 +2526,7 @@ Signal name	Signaalin nimi
 Signed by	Allekirjoittaja
 Signed on	Allekirjoituspäivä
 Silencer	Äänenvaimennin
+Simulation {}, step {}: stopped within {}, the circuit and the program of the PLC have too much to compute; the steps after it are not played	Simulaatio {}, askel {}: pysähtyi kohtaan {}, piirillä ja PLC-ohjelmalla on liikaa laskettavaa; seuraavia askeleita ei toisteta
 Simulation {}, step {}: the current of {} is {} A, expected less than {} A	Simulaatio {}, askel {}: kohteen {} virta on {} A, odotettiin alle {} A
 Simulation {}, step {}: the current of {} is {} A, expected more than {} A	Simulaatio {}, askel {}: kohteen {} virta on {} A, odotettiin yli {} A
 Simulation {}, step {}: the power of {} is {} W, expected less than {} W	Simulaatio {}, askel {}: kohteen {} teho on {} W, odotettiin alle {} W
@@ -2537,6 +2537,7 @@ Simulation {}, step {}: {} cannot be operated by hand	Simulaatio {}, askel {}: l
 Simulation {}, step {}: {} does not turn forward	Simulaatio {}, askel {}: {} ei pyöri eteenpäin
 Simulation {}, step {}: {} does not turn in reverse	Simulaatio {}, askel {}: {} ei pyöri taaksepäin
 Simulation {}, step {}: {} does not work, expected to work	Simulaatio {}, askel {}: {} ei ole toiminnassa, vaikka pitäisi
+Simulation {}, step {}: {} goes beyond the {} s a scenario may take; the steps from here on are not played	Simulaatio {}, askel {}: {} ylittää {} s, jonka skenaario saa kestää; askeleita tästä eteenpäin ei toisteta
 Simulation {}, step {}: {} is not a device of the circuit	Simulaatio {}, askel {}: {} ei ole virtapiirin laite
 Simulation {}, step {}: {} is off, expected on	Simulaatio {}, askel {}: {} on pois, odotettiin päällä
 Simulation {}, step {}: {} is on, expected off	Simulaatio {}, askel {}: {} on päällä, odotettiin pois
@@ -2943,6 +2944,7 @@ The name of a replacement table must not be empty or start or end with a blank	K
 The netlist has no component {} with connected pins	Netlistassa ei ole komponenttia {}, jolla on kytkettyjä nastoja
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	Netlistassa ei ole liittimiä (viitteet J, P, X, CN, TB): nimeä komponentit, joiden nastat ovat piirilevyn liitännät
 The next free id is already in use	Seuraava vapaa tunnus on jo käytössä
+The number of the simulation step is too large: {}	Simulaation askeleen luku on liian suuri: {}
 The numbering scheme chosen for the revision index is in no standard of the project any more and does not apply: choose another one, or restore its file	Revisioindeksille valittua numerointikaaviota ei ole enää missään projektin standardissa, eikä se ole voimassa: valitse toinen tai palauta sen tiedosto
 The numbering scheme of the kind {} comes from standard {}, further down the list than {}	Lajin {} numerointikaavio tulee standardista {}, listassa alempana kuin {}
 The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Lajin {} numerointikaavio tulee standardista {}: muuttaaksesi projektin omaa poista se standardista tai poista standardi listasta
@@ -3034,6 +3036,7 @@ The scale of the floor plan must be greater than 0	Pohjapiirroksen mittakaavan o
 The scheme needs a name	Skeema tarvitsee nimen
 The separator of join stays its first argument	join-funktion erotin pysyy sen ensimmäisenä argumenttina
 The separator of {} must be 1 or 2 characters long	Kohteen {} erottimen on oltava 1 tai 2 merkkiä pitkä
+The simulation stopped at {} s in the step {}: the circuit and the program of the PLC have too much to compute. Wait for a shorter time or give the PLC a longer cycle	Simulaatio pysähtyi ajassa {} s askeleeseen {}: piirillä ja PLC-ohjelmalla on liikaa laskettavaa. Odota lyhyempi aika tai anna PLC:lle pidempi kierto
 The slanted walls of {} rooms: they got corners at right angles	{} tilan vinot seinät: ne saivat suorakulmaiset nurkat
 The source has no file of the library item {}	Lähteessä ei ole kirjastokohteen {} tiedostoa
 The specification has no loads	Määrittelyssä ei ole kuormia
@@ -3346,6 +3349,7 @@ Wiring marks	Johdotusmerkinnät
 Wiring problem {} – {}: {}	Johdotusongelma {} – {}: {}
 Wiring the panels	Johdotetaan keskuksia
 With the reference drawings themselves (with reference)	Itse viitepiirustusten kanssa (viitteen kanssa)
+With the step {} the simulated time is longer than the {} s one call or scenario may take	Askeleen {} myötä simuloitu aika ylittää {} s, jonka yksi kutsu tai skenaario saa kestää
 Within a suite, free-standing	Rivin sisällä, vapaasti seisova
 Within a suite, wall mounted	Rivin sisällä, seinäasennus
 Within a suite, wall mounted, roof covered	Rivin sisällä, seinäasennus, katto peitetty

@@ -1457,7 +1457,6 @@ Only revisions that are not released can be submitted	Alleen revisies die niet z
 Only symbols of the symbol library can be scaled	Alleen symbolen uit de symboolbibliotheek kunnen worden geschaald
 Only {}	Alleen {}
 Only {} of {} items were sent: {} cannot be written ({})	Slechts {} van {} items zijn verzonden: kan {} niet schrijven ({})
-Open	Open
 Open area	Open ruimte
 Open connection point {} ({})	Open aansluitpunt {} ({})
 Open connection points of terminals on a jumper	Open aansluitpunten van klemmen aan een brug
@@ -2061,6 +2060,7 @@ Signal name	Signaalnaam
 Signed by	Ondertekend door
 Signed on	Ondertekend op
 Silencer	Geluiddemper
+Simulation {}, step {}: stopped within {}, the circuit and the program of the PLC have too much to compute; the steps after it are not played	Simulatie {}, stap {}: gestopt in {}, de schakeling en het PLC-programma hebben te veel te berekenen; de stappen erna worden niet afgespeeld
 Simulation {}, step {}: the current of {} is {} A, expected less than {} A	Simulatie {}, stap {}: de stroom van {} is {} A, verwacht was minder dan {} A
 Simulation {}, step {}: the current of {} is {} A, expected more than {} A	Simulatie {}, stap {}: de stroom van {} is {} A, verwacht was meer dan {} A
 Simulation {}, step {}: the power of {} is {} W, expected less than {} W	Simulatie {}, stap {}: het vermogen van {} is {} W, verwacht was minder dan {} W
@@ -2071,6 +2071,7 @@ Simulation {}, step {}: {} cannot be operated by hand	Simulatie {}, stap {}: {} 
 Simulation {}, step {}: {} does not turn forward	Simulatie {}, stap {}: {} draait niet rechtsom
 Simulation {}, step {}: {} does not turn in reverse	Simulatie {}, stap {}: {} draait niet linksom
 Simulation {}, step {}: {} does not work, expected to work	Simulatie {}, stap {}: {} werkt niet, maar zou moeten werken
+Simulation {}, step {}: {} goes beyond the {} s a scenario may take; the steps from here on are not played	Simulatie {}, stap {}: {} gaat over de {} s heen die een scenario mag duren; de stappen vanaf hier worden niet afgespeeld
 Simulation {}, step {}: {} is not a device of the circuit	Simulatie {}, stap {}: {} is geen apparaat van de schakeling
 Simulation {}, step {}: {} is off, expected on	Simulatie {}, stap {}: {} is uit, verwacht was aan
 Simulation {}, step {}: {} is on, expected off	Simulatie {}, stap {}: {} is aan, verwacht was uit
@@ -2373,6 +2374,7 @@ The missing history of {} library items was added to the master library	De ontbr
 The netlist has no component {} with connected pins	De netlijst heeft geen component {} met aangesloten pennen
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	De netlijst heeft geen connectoren (referenties J, P, X, CN, TB): geef de componenten op waarvan de pennen de aansluitingen van de printplaat zijn
 The next free id is already in use	De volgende vrije ID is al in gebruik
+The number of the simulation step is too large: {}	Het getal van de simulatiestap is te groot: {}
 The numbering scheme chosen for the revision index is in no standard of the project any more and does not apply: choose another one, or restore its file	Het nummeringsschema dat voor de revisie-index is gekozen, staat in geen enkele norm van het project meer en geldt niet: kies een ander of herstel het bestand
 The numbering scheme of the kind {} comes from standard {}, further down the list than {}	Het nummeringsschema van de soort {} komt uit norm {}, verder omlaag in de lijst dan {}
 The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Het nummeringsschema van de soort {} komt uit norm {}: om dat van het project te wijzigen, verwijder het uit de norm of haal de norm uit de lijst
@@ -2436,6 +2438,7 @@ The room of the line-up with its pumps: pump motors fed through cable glands in 
 The scale must be greater than 0	De schaal moet groter zijn dan 0
 The scheme needs a name	Het schema heeft een naam nodig
 The separator of join stays its first argument	Het scheidingsteken van join blijft zijn eerste argument
+The simulation stopped at {} s in the step {}: the circuit and the program of the PLC have too much to compute. Wait for a shorter time or give the PLC a longer cycle	De simulatie is bij {} s gestopt in de stap {}: de schakeling en het PLC-programma hebben te veel te berekenen. Wacht korter of geef de PLC een langere cyclus
 The slanted walls of {} rooms: they got corners at right angles	De schuine wanden van {} ruimtes: ze hebben rechte hoeken gekregen
 The subproject needs a name	Het deelproject heeft een naam nodig
 The symbol has no connection points.	Het symbool heeft geen aansluitpunten.
@@ -2682,6 +2685,7 @@ Wiring machine job list (CSV)	Opdrachtenlijst voor draadbewerkingsmachines (CSV)
 Wiring marks	Bedradingsmarkeringen
 Wiring problem {} – {}: {}	Bedradingsprobleem {} – {}: {}
 With the reference drawings themselves (with reference)	Met de referentietekeningen zelf (met referentie)
+With the step {} the simulated time is longer than the {} s one call or scenario may take	Met de stap {} is de gesimuleerde tijd langer dan de {} s die één aanroep of scenario mag duren
 Within a suite, free-standing	Binnen een rij, vrijstaand
 Within a suite, wall mounted	Binnen een rij, wandmontage
 Within a suite, wall mounted, roof covered	Binnen een rij, wandmontage, dak afgedekt

@@ -1455,7 +1455,6 @@ Only revisions that are not released can be submitted	Endast revisioner som inte
 Only symbols of the symbol library can be scaled	Endast symboler i symbolbiblioteket kan skalas
 Only {}	Endast {}
 Only {} of {} items were sent: {} cannot be written ({})	Endast {} av {} objekt skickades: det går inte att skriva {} ({})
-Open	Öppen
 Open area	Öppen yta
 Open connection point {} ({})	Öppen anslutningspunkt {} ({})
 Open connection points of terminals on a jumper	Öppna anslutningspunkter på plintar med bygel
@@ -2059,6 +2058,7 @@ Signal name	Signalnamn
 Signed by	Signerad av
 Signed on	Signerad den
 Silencer	Ljuddämpare
+Simulation {}, step {}: stopped within {}, the circuit and the program of the PLC have too much to compute; the steps after it are not played	Simulering {}, steg {}: stannade i {}, kretsen och PLC-programmet har för mycket att beräkna; stegen efter spelas inte upp
 Simulation {}, step {}: the current of {} is {} A, expected less than {} A	Simulering {}, steg {}: strömmen för {} är {} A, förväntades vara mindre än {} A
 Simulation {}, step {}: the current of {} is {} A, expected more than {} A	Simulering {}, steg {}: strömmen för {} är {} A, förväntades vara mer än {} A
 Simulation {}, step {}: the power of {} is {} W, expected less than {} W	Simulering {}, steg {}: effekten för {} är {} W, förväntades vara mindre än {} W
@@ -2069,6 +2069,7 @@ Simulation {}, step {}: {} cannot be operated by hand	Simulering {}, steg {}: {}
 Simulation {}, step {}: {} does not turn forward	Simulering {}, steg {}: {} roterar inte framåt
 Simulation {}, step {}: {} does not turn in reverse	Simulering {}, steg {}: {} roterar inte bakåt
 Simulation {}, step {}: {} does not work, expected to work	Simulering {}, steg {}: {} är inte i drift men förväntades vara det
+Simulation {}, step {}: {} goes beyond the {} s a scenario may take; the steps from here on are not played	Simulering {}, steg {}: {} går utöver de {} s som ett scenario får ta; stegen härifrån spelas inte upp
 Simulation {}, step {}: {} is not a device of the circuit	Simulering {}, steg {}: {} är ingen apparat i kretsen
 Simulation {}, step {}: {} is off, expected on	Simulering {}, steg {}: {} är av, förväntades vara på
 Simulation {}, step {}: {} is on, expected off	Simulering {}, steg {}: {} är på, förväntades vara av
@@ -2368,6 +2369,7 @@ The missing history of {} library items was added to the master library	Den sakn
 The netlist has no component {} with connected pins	Nätlistan har ingen komponent {} med anslutna stift
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	Nätlistan har inga kontaktdon (referenser J, P, X, CN, TB): ange de komponenter vars stift är kretskortets anslutningar
 The next free id is already in use	Nästa lediga ID används redan
+The number of the simulation step is too large: {}	Talet i simuleringssteget är för stort: {}
 The numbering scheme chosen for the revision index is in no standard of the project any more and does not apply: choose another one, or restore its file	Numreringsschemat som valts för revisionsindexet finns inte längre i någon standard i projektet och gäller inte: välj ett annat eller återställ dess fil
 The numbering scheme of the kind {} comes from standard {}, further down the list than {}	Numreringsschemat för typen {} kommer från standarden {}, längre ner i listan än {}
 The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Numreringsschemat för typen {} kommer från standarden {}: för att ändra projektets eget, ta bort det från standarden eller ta bort standarden ur listan
@@ -2431,6 +2433,7 @@ The room of the line-up with its pumps: pump motors fed through cable glands in 
 The scale must be greater than 0	Skalan måste vara större än 0
 The scheme needs a name	Schemat behöver ett namn
 The separator of join stays its first argument	Avgränsaren för join förblir dess första argument
+The simulation stopped at {} s in the step {}: the circuit and the program of the PLC have too much to compute. Wait for a shorter time or give the PLC a longer cycle	Simuleringen stannade vid {} s i steget {}: kretsen och PLC-programmet har för mycket att beräkna. Vänta kortare tid eller ge PLC:n en längre cykel
 The slanted walls of {} rooms: they got corners at right angles	De sneda väggarna i {} rum: de har fått räta hörn
 The subproject needs a name	Delprojektet behöver ett namn
 The symbol has no connection points.	Symbolen har inga anslutningspunkter.
@@ -2677,6 +2680,7 @@ Wiring machine job list (CSV)	Orderlista för kabelbearbetningsmaskin (CSV)
 Wiring marks	Inkopplingsmarkeringar
 Wiring problem {} – {}: {}	Inkopplingsproblem {} – {}: {}
 With the reference drawings themselves (with reference)	Med själva referensritningarna (med referens)
+With the step {} the simulated time is longer than the {} s one call or scenario may take	Med steget {} blir den simulerade tiden längre än de {} s som ett anrop eller scenario får ta
 Within a suite, free-standing	Inom en skåprad, fristående
 Within a suite, wall mounted	Inom en skåprad, väggmonterad
 Within a suite, wall mounted, roof covered	Inom en skåprad, väggmonterad, täckt tak

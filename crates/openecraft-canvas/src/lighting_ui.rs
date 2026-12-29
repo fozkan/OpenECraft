@@ -437,7 +437,7 @@ impl LightingUi {
         }
         if self.space {
             self.show_space(ui, &resp, &painter, &bare, prj, &sheets, maps);
-            return None;
+            return self.menu(&resp);
         }
         if self.fit_pending && rect.width() > 100.0 && rect.height() > 100.0 {
             // With their names above when there are several.
@@ -648,11 +648,13 @@ impl LightingUi {
                 });
             }
         }
-        if resp.clicked() {
+        if resp.clicked() || resp.secondary_clicked() {
             self.picked = pointer.and_then(|s| {
                 let hits: Vec<Picked> = self.hits(rect, &spots, s).into_iter().map(|i| spots[i].picked(prj)).collect();
                 match hits.iter().position(|h| Some(*h) == self.picked) {
                     // A click on what is picked picks what lies below it: the desk under its task area.
+                    // A right click opens its menu.
+                    Some(i) if resp.secondary_clicked() => Some(hits[i]),
                     Some(i) => Some(hits[(i + 1) % hits.len()]),
                     // An escape route lies over the floor of its rooms.
                     None => {
@@ -677,6 +679,25 @@ impl LightingUi {
         if !self.dragging() && under == Some(true) {
             ui.ctx().set_cursor_icon(egui::CursorIcon::Grab);
         }
+        self.menu(resp).or(action)
+    }
+
+    /// The menu of a right click, which picks what lies under it.
+    fn menu(&mut self, resp: &egui::Response) -> Option<Action> {
+        let deletable = matches!(self.picked, Some(Picked::Furniture(..) | Picked::TaskArea(..) | Picked::Observer(..) | Picked::Route(..)));
+        // In 3D nothing is fitted: without something to delete there is no menu.
+        if self.space && !deletable {
+            return None;
+        }
+        let mut action = None;
+        resp.context_menu(|ui| {
+            if deletable && ui.button(tr("Delete")).clicked() {
+                action = Some(Action::Delete);
+            }
+            if !self.space && ui.button(tr("Fit")).clicked() {
+                self.fit_pending = true;
+            }
+        });
         action
     }
 
@@ -833,7 +854,7 @@ impl LightingUi {
         let eye_at = |s: Pos2| eyes.iter().filter(|d| d.0.distance(s) <= NEAR).min_by(|a, b| a.0.distance(s).total_cmp(&b.0.distance(s)));
         let dot_at = |s: Pos2| dots.iter().filter(|d| d.0.distance(s) <= NEAR).min_by(|a, b| a.0.distance(s).total_cmp(&b.0.distance(s)));
         let surface = |seen: &Seen, s: Pos2| seen.face_at(&faces, s).and_then(|(i, _)| self.lit.as_ref().and_then(|l| l.of.get(i).copied()));
-        if resp.clicked() {
+        if resp.clicked() || resp.secondary_clicked() {
             let at = resp.interact_pointer_pos();
             self.picked = at.and_then(|s| {
                 if let Some((_, ri, item)) = dot_at(s) {
@@ -843,7 +864,7 @@ impl LightingUi {
                     return Some(Picked::Observer(id_of(*ri), *id));
                 }
                 // A click on the task area picked picks what lies under it.
-                let area = areas.iter().find(|a| away(&a.0, s) <= 0.0).map(|(_, ri, id)| Picked::TaskArea(id_of(*ri), *id)).filter(|a| Some(*a) != self.picked);
+                let area = areas.iter().find(|a| away(&a.0, s) <= 0.0).map(|(_, ri, id)| Picked::TaskArea(id_of(*ri), *id)).filter(|a| resp.secondary_clicked() || Some(*a) != self.picked);
                 area.or_else(|| surface(&seen, s).map(|(ri, _, own)| if own == 0 { Picked::Room(id_of(ri)) } else { Picked::Furniture(id_of(ri), own) }))
             });
         }

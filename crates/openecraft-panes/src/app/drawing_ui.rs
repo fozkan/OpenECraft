@@ -19,6 +19,7 @@ use openecraft_core::render::{self, Draw, Ink};
 use openecraft_core::netlist::{junctions, pin_designation, PinRef};
 use openecraft_core::{cabledef, conndef, forms, properties, props, references, structure, translation};
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::row_menu::{self, Offered};
 use super::attrs::{Attr, PlaceRows};
 use egui::RichText;
 
@@ -41,6 +42,10 @@ fn name_field(ui: &mut egui::Ui, point: u64, all: bool, current: &str, hint: &st
         ui.data_mut(|d| d.insert_temp(kept, text));
     }
     if !field.lost_focus() {
+        // What was typed into a field that went away is not for the points selected next.
+        if !field.has_focus() {
+            ui.data_mut(|d| d.remove::<String>(kept));
+        }
         return (None, false);
     }
     let typed = ui.data_mut(|d| d.remove_temp::<String>(kept));
@@ -115,6 +120,8 @@ fn point_preview(ui: &mut egui::Ui, outgoing: Option<bool>, selected: bool) -> e
     resp
 }
 
+/// A small T with the diagonal of a variant and the targets numbered as in the
+/// connection symbols of EPLAN (the source port has no number).
 pub fn junction_preview(ui: &mut egui::Ui, j: &Junction, selected: bool) -> egui::Response {
     use openecraft_core::geom::{p, P};
     let side = crate::style::large_row(ui.spacing());
@@ -601,6 +608,7 @@ pub fn layers_pane(session: &mut Session, plugins: &Plugins, editor: &mut Editor
             });
         });
         for (i, l) in rows.iter_mut().enumerate() {
+            let menu = row_menu::begin(ui, ("layer", &l.name));
             // Hidden or locked layers cannot take new items.
             let usable = l.visible && !l.locked;
             openecraft_ui::ui_kit::card(ui, |ui| {
@@ -639,9 +647,9 @@ pub fn layers_pane(session: &mut Session, plugins: &Plugins, editor: &mut Editor
                     } else if r.has_focus() {
                         ui.data_mut(|d| d.insert_temp(buffer, name));
                     }
-                    ui.checkbox(&mut l.visible, tr("Visible"));
-                    ui.checkbox(&mut l.locked, tr("Locked"));
-                    ui.checkbox(&mut l.print, tr("Print"));
+                    let _ = ui.checkbox(&mut l.visible, tr("Visible")).offered_switch(tr("Visible"), &mut l.visible);
+                    let _ = ui.checkbox(&mut l.locked, tr("Locked")).offered_switch(tr("Locked"), &mut l.locked);
+                    let _ = ui.checkbox(&mut l.print, tr("Print")).offered_switch(tr("Print"), &mut l.print);
                     let mut c = l.color.is_some();
                     if ui.checkbox(&mut c, "").on_hover_text(tr("Colour of the items without their own")).changed() {
                         l.color = c.then_some([0, 120, 200]);
@@ -674,6 +682,7 @@ pub fn layers_pane(session: &mut Session, plugins: &Plugins, editor: &mut Editor
                     ui.add(egui::TextEdit::singleline(&mut l.plot_style).desired_width(70.0).hint_text(tr("Plot style"))).on_hover_text(tr("Name of the plot style of the layer"));
                 });
             });
+            menu.end(ui);
         }
         openecraft_ui::ui_kit::card(ui, |ui| {
             defaults = default_layers(ui, &session.prj.default_layers, &names);
@@ -771,6 +780,7 @@ fn line_type_table(ui: &mut egui::Ui, table: &[graphics::LineTypeDef]) -> (Optio
         }
         ui.end_row();
         for (i, t) in rows.iter_mut().enumerate() {
+            let menu = row_menu::begin(ui, ("line type", &t.name));
             ui.label(&t.name);
             // The pattern is edited as text and taken while it reads as numbers.
             let buffer = ui.make_persistent_id(("line_type_pattern", i));
@@ -814,6 +824,7 @@ fn line_type_table(ui: &mut egui::Ui, table: &[graphics::LineTypeDef]) -> (Optio
                 out.push(("remove_line_type", serde_json::json!({ "name": t.name })));
             }
             ui.end_row();
+            menu.end(ui);
         }
     });
     let edited = !same(&rows.as_slice(), &table);

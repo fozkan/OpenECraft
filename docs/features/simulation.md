@@ -106,6 +106,9 @@ expect -K1 current > 0.05
 | `set -MM1 100`, `expect -MM1 on`, `expect Part > 50` | Puts a motion (percent of its way) and expects where it is |
 
 Steps are separated by `;` or line breaks; a line that begins with `#` is a comment.
+The waits of a scenario, and of one call of the command line, together take at most
+3600 s of simulated time. A scenario beyond that, or one whose circuit and PLC program
+have too much to compute, ends at the step concerned, and the project check names it.
 
 ## The PLC and its program
 

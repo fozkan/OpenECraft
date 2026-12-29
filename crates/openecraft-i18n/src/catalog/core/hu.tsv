@@ -1452,7 +1452,6 @@ Only revisions that are not released can be submitted	Csak a ki nem adott revíz
 Only symbols of the symbol library can be scaled	Csak a szimbólumtár szimbólumai méretezhetők
 Only {}	Csak {}
 Only {} of {} items were sent: {} cannot be written ({})	Csak {} elem lett elküldve ennyiből: {}; {} nem írható ({})
-Open	Nyitott
 Open area	Nyílt terület
 Open connection point {} ({})	Nyitott csatlakozási pont: {} ({})
 Open connection points of terminals on a jumper	Áthidalt sorkapcsok nyitott csatlakozási pontjai
@@ -2055,6 +2054,7 @@ Signal name	Jelnév
 Signed by	Aláírta
 Signed on	Aláírás dátuma
 Silencer	Hangtompító
+Simulation {}, step {}: stopped within {}, the circuit and the program of the PLC have too much to compute; the steps after it are not played	{} szimuláció, {}. lépés: megállt itt: {}, az áramkörnek és a PLC-programnak túl sok a számítanivalója; a további lépések nem játszódnak le
 Simulation {}, step {}: the current of {} is {} A, expected less than {} A	{} szimuláció, {}. lépés: a(z) {} árama {} A, a várt érték kisebb, mint {} A
 Simulation {}, step {}: the current of {} is {} A, expected more than {} A	{} szimuláció, {}. lépés: a(z) {} árama {} A, a várt érték nagyobb, mint {} A
 Simulation {}, step {}: the power of {} is {} W, expected less than {} W	{} szimuláció, {}. lépés: a(z) {} teljesítménye {} W, a várt érték kisebb, mint {} W
@@ -2065,6 +2065,7 @@ Simulation {}, step {}: {} cannot be operated by hand	{} szimuláció, {}. lép�
 Simulation {}, step {}: {} does not turn forward	{} szimuláció, {}. lépés: a(z) {} nem forog előre
 Simulation {}, step {}: {} does not turn in reverse	{} szimuláció, {}. lépés: a(z) {} nem forog hátrafelé
 Simulation {}, step {}: {} does not work, expected to work	{} szimuláció, {}. lépés: a(z) {} nem üzemel, pedig üzemelnie kellene
+Simulation {}, step {}: {} goes beyond the {} s a scenario may take; the steps from here on are not played	{} szimuláció, {}. lépés: a(z) {} túllépi azt a {} s-ot, ameddig egy forgatókönyv tarthat; a lépések innentől nem játszódnak le
 Simulation {}, step {}: {} is not a device of the circuit	{} szimuláció, {}. lépés: a(z) {} nem az áramkör készüléke
 Simulation {}, step {}: {} is off, expected on	{} szimuláció, {}. lépés: a(z) {} ki van kapcsolva, a várt állapot: be
 Simulation {}, step {}: {} is on, expected off	{} szimuláció, {}. lépés: a(z) {} be van kapcsolva, a várt állapot: ki
@@ -2364,6 +2365,7 @@ The missing history of {} library items was added to the master library	{} köny
 The netlist has no component {} with connected pins	A hálózati listában nincs csatlakoztatott érintkezőkkel rendelkező {} alkatrész
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	A hálózati listában nincsenek csatlakozók (J, P, X, CN, TB referenciák): adja meg azokat az alkatrészeket, amelyek érintkezői a NYÁK csatlakozásai
 The next free id is already in use	A következő szabad azonosító már foglalt
+The number of the simulation step is too large: {}	A szimulációs lépés száma túl nagy: {}
 The numbering scheme chosen for the revision index is in no standard of the project any more and does not apply: choose another one, or restore its file	A revízióindexhez választott számozási séma már a projekt egyik szabványában sincs meg, és nem érvényes: válasszon másikat, vagy állítsa vissza a fájlját
 The numbering scheme of the kind {} comes from standard {}, further down the list than {}	A(z) {} fajta számozási sémája a(z) {} szabványból származik, a listában lejjebb, mint a(z) {}
 The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	A(z) {} fajta számozási sémája a(z) {} szabványból származik: a projekt sajátjának módosításához távolítsa el a szabványból, vagy vegye ki a szabványt a listából
@@ -2427,6 +2429,7 @@ The room of the line-up with its pumps: pump motors fed through cable glands in 
 The scale must be greater than 0	A méretaránynak 0-nál nagyobbnak kell lennie
 The scheme needs a name	A sémához név szükséges
 The separator of join stays its first argument	A join elválasztója az első argumentuma marad
+The simulation stopped at {} s in the step {}: the circuit and the program of the PLC have too much to compute. Wait for a shorter time or give the PLC a longer cycle	A szimuláció {} s-nál megállt a(z) {} lépésben: az áramkörnek és a PLC-programnak túl sok a számítanivalója. Várjon rövidebb ideig, vagy adjon a PLC-nek hosszabb ciklust
 The slanted walls of {} rooms: they got corners at right angles	{} helyiség ferde falai: derékszögű sarkokat kaptak
 The subproject needs a name	Az alprojekthez név szükséges
 The symbol has no connection points.	A szimbólumnak nincsenek csatlakozási pontjai.
@@ -2673,6 +2676,7 @@ Wiring machine job list (CSV)	Huzalfeldolgozó automata feladatlistája (CSV)
 Wiring marks	Huzalozási jelölések
 Wiring problem {} – {}: {}	Huzalozási probléma {} – {}: {}
 With the reference drawings themselves (with reference)	Magukkal a referenciarajzokkal (hivatkozással)
+With the step {} the simulated time is longer than the {} s one call or scenario may take	A(z) {} lépéssel a szimulált idő hosszabb, mint az a {} s, ameddig egy hívás vagy forgatókönyv tarthat
 Within a suite, free-standing	Sor belsejében, szabadon álló
 Within a suite, wall mounted	Sor belsejében, falra szerelt
 Within a suite, wall mounted, roof covered	Sor belsejében, falra szerelt, tetővel fedett

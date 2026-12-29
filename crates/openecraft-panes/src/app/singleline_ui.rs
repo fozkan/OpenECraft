@@ -2,6 +2,7 @@
 //! the schematic with their status, and the transformation between both.
 
 use openecraft_i18n::{tr, tr_fmt};
+use openecraft_ui::row_menu::{self, Offered};
 use super::edit_copy;
 use crate::session::Session;
 use openecraft_core::singleline::{self, Status};
@@ -126,13 +127,14 @@ pub fn singleline_pane(session: &mut Session, st: &mut SingleLineUi, ui: &mut eg
                 }
                 ui.end_row();
                 for d in &devices {
+                    let menu = row_menu::begin(ui, &d.tag);
                     ui.label(&d.tag);
                     for side in [&d.single, &d.multi] {
                         match side {
                             Some((key, at)) => {
                                 let name = session.prj.symbol(key).map(|s| tr(s.name)).unwrap_or_default();
                                 let text = format!("{} ({})", name, session.prj.pages[at.0].name);
-                                if ui.link(text).clicked() {
+                                if ui.link(&text).offered(&text).clicked() {
                                     jump = Some(*at);
                                 }
                             }
@@ -143,6 +145,7 @@ pub fn singleline_pane(session: &mut Session, st: &mut SingleLineUi, ui: &mut eg
                     }
                     ui.colored_label(status_color(d.status), d.status.title());
                     ui.end_row();
+                    menu.end(ui);
                 }
             });
         });

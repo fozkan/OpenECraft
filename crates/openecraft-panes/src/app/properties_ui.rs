@@ -18,6 +18,7 @@ use openecraft_core::symbols::{self, Anchor};
 use openecraft_core::units::UnitGroup;
 use egui::RichText;
 use openecraft_ui::ui_kit::{card, card_header, row_from_right, segmented_tabs, toolbar};
+use openecraft_ui::row_menu::{self, Offered};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum Tab {
@@ -264,6 +265,7 @@ pub fn definitions_tab(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi, 
                 }
                 ui.end_row();
                 for d in &rows {
+                    let menu = row_menu::begin(ui, ("definition", &d.key));
                     let name = if d.indices > 0 { format!("{} [1…{}]", d.title(), d.indices) } else { d.title() };
                     ui.label(name);
                     ui.label(RichText::new(&d.key).monospace().small());
@@ -280,15 +282,16 @@ pub fn definitions_tab(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi, 
                             if icons::button(ui, Icon::Markup, tr("Edit")).clicked() {
                                 edit = Some(d.clone());
                             }
-                            if d.indices == 0 && ui.small_button(tr("Format…")).on_hover_text(tr("Edits the format of a block property as text or as a list of elements")).clicked() {
+                            if d.indices == 0 && ui.small_button(tr("Format…")).on_hover_text(tr("Edits the format of a block property as text or as a list of elements")).offered(tr("Format…")).clicked() {
                                 out.action = Some(Action::EditFormat(d.key.clone()));
                             }
-                            if ui.add_enabled_ui(commands, |ui| icons::button(ui, Icon::Delete, tr("Delete the property and all its values"))).inner.on_disabled_hover_text(tr("The plugin of properties is switched off")).clicked() {
+                            if ui.add_enabled_ui(commands, |ui| icons::button(ui, Icon::Delete, tr("Delete the property and all its values"))).inner.refused(tr("The plugin of properties is switched off")).clicked() {
                                 remove = Some((d.key.clone(), d.id));
                             }
                         }
                     });
                     ui.end_row();
+                    menu.end(ui);
                 }
             });
         });
@@ -515,7 +518,7 @@ pub fn gallery_tab(ui: &mut egui::Ui, prj: &Project, entries: &[&openecraft_core
             egui::ScrollArea::vertical().id_salt("gallery_list").auto_shrink([false, false]).show(ui, |ui| {
                 for e in entries.iter().filter(|e| e.matches(&st.gallery_filter)) {
                     let selected = st.gallery.as_ref().is_some_and(|(k, _)| *k == e.key);
-                    if ui.selectable_label(selected, e.title()).on_hover_text(e.description()).clicked() {
+                    if ui.selectable_label(selected, e.title()).on_hover_text(e.description()).opens("gallery", &e.key, selected).clicked() {
                         // Looked for once, when it is selected: it may read the whole project.
                         st.gallery = Some((e.key.to_string(), preview(prj, e).map(|(o, text)| (o.title(prj), text))));
                     }
@@ -523,6 +526,7 @@ pub fn gallery_tab(ui: &mut egui::Ui, prj: &Project, entries: &[&openecraft_core
             });
         });
     });
+    let menu = row_menu::actions(ui, "gallery");
     egui::CentralPanel::default().show(ui, |ui| {
         card(ui, |ui| {
             let Some((e, shown)) = st.gallery.as_ref().and_then(|(k, shown)| Some((entries.iter().find(|e| e.key == *k)?, shown))) else {
@@ -534,7 +538,7 @@ pub fn gallery_tab(ui: &mut egui::Ui, prj: &Project, entries: &[&openecraft_core
                 ui.label(e.description());
                 ui.weak(format!("{}: {}", tr("Object"), e.class.title()));
                 ui.add_space(4.0);
-                if ui.add_enabled(commands, egui::Button::new(tr("Add to project"))).on_disabled_hover_text(tr("The plugin of properties is switched off")).clicked() {
+                if ui.add_enabled(commands, egui::Button::new(tr("Add to project"))).offered(tr("Add to project")).refused(tr("The plugin of properties is switched off")).clicked() {
                     out.steps.push(Step::FromGallery(e.key.to_string()));
                 }
                 ui.add_space(6.0);
@@ -553,6 +557,7 @@ pub fn gallery_tab(ui: &mut egui::Ui, prj: &Project, entries: &[&openecraft_core
             });
         });
     });
+    menu.end_actions(ui.ctx());
 }
 
 /// The estimated steps of a format, in the warning colour above the limit of a slow one.
@@ -585,7 +590,7 @@ pub fn functions_tab(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi, ou
                             let n = usage.get(&d.key).copied().unwrap_or(0);
                             let label = if n > 0 { format!("{} ({n})", d.title()) } else { d.title() };
                             let text = if d.builtin { RichText::new(label) } else { RichText::new(label).strong() };
-                            if ui.selectable_label(st.function == d.key, text).clicked() {
+                            if ui.selectable_label(st.function == d.key, text).opens("function", &d.key, st.function == d.key).clicked() {
                                 st.function = d.key.clone();
                             }
                         }
@@ -596,7 +601,9 @@ pub fn functions_tab(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi, ou
     });
     egui::CentralPanel::default().show(ui, |ui| {
         egui::ScrollArea::vertical().id_salt("fn_details_scroll").auto_shrink([false, false]).show(ui, |ui| {
+            let menu = row_menu::actions(ui, "function");
             function_details(ui, prj, st, out, commands);
+            menu.end_actions(ui.ctx());
         });
     });
 }
@@ -734,6 +741,7 @@ pub fn function_details(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi,
         egui::ScrollArea::horizontal().id_salt("fn_defaults_h").auto_shrink([false, true]).show(ui, |ui| {
             egui::Grid::new("fn_defaults").num_columns(3).striped(true).show(ui, |ui| {
                 for (k, pd) in &pdefs {
+                    let menu = row_menu::begin(ui, ("default", &d.key, k));
                     ui.label(pd.as_ref().map(|d| d.title_of(k)).unwrap_or_else(|| k.clone())).on_hover_text(k);
                     if let Some(v) = def.defaults.get_mut(k) {
                         let r = ui.text_edit_singleline(v);
@@ -754,6 +762,7 @@ pub fn function_details(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi,
                         out.steps.push(Step::RemoveDefault(d.key.clone(), k.clone()));
                     }
                     ui.end_row();
+                    menu.end(ui);
                 }
             });
         });
@@ -763,10 +772,10 @@ pub fn function_details(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi,
     });
     ui.add_space(6.0);
     ui.horizontal_wrapped(|ui| {
-        if ui.button(tr("Duplicate")).clicked() {
+        if ui.button(tr("Duplicate")).offered(tr("Duplicate")).clicked() {
             out.steps.push(Step::DeriveFunction(d.key.clone()));
         }
-        if ui.add_enabled_ui(commands, |ui| icons::text_button(ui, Icon::Delete, tr("Delete"))).inner.on_hover_text(tr("Symbols using it go back to their built-in definition")).on_disabled_hover_text(tr("The plugin of properties is switched off")).clicked() {
+        if ui.add_enabled_ui(commands, |ui| icons::text_button(ui, Icon::Delete, tr("Delete"))).inner.on_hover_text(tr("Symbols using it go back to their built-in definition")).refused(tr("The plugin of properties is switched off")).clicked() {
             out.steps.push(Step::DeleteFunction(d.key.clone()));
         }
     });
@@ -796,13 +805,14 @@ pub fn schemes_tab(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi, out:
                     if !s.builtin {
                         text = text.strong();
                     }
-                    if ui.selectable_label(st.scheme == s.name, text).clicked() {
+                    if ui.selectable_label(st.scheme == s.name, text).opens("scheme", &s.name, st.scheme == s.name).clicked() {
                         st.scheme = s.name.clone();
                     }
                 }
             });
         });
     });
+    let menu = row_menu::actions(ui, "scheme");
     egui::CentralPanel::default().show(ui, |ui| {
         egui::ScrollArea::vertical().id_salt("scheme_details_scroll").auto_shrink([false, false]).show(ui, |ui| {
             let Some(scheme) = props::scheme(prj, &st.scheme).cloned() else {
@@ -824,7 +834,7 @@ pub fn schemes_tab(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi, out:
                         ui.label(properties::def(prj, &e.key).map(|d| d.title_of(&e.key)).unwrap_or_else(|| e.key.clone()));
                     }
                     ui.add_space(6.0);
-                    if ui.button(tr("Duplicate")).clicked() {
+                    if ui.button(tr("Duplicate")).offered(tr("Duplicate")).clicked() {
                         out.steps.push(Step::DuplicateScheme(scheme.name.clone()));
                     }
                 });
@@ -845,6 +855,7 @@ pub fn schemes_tab(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi, out:
                 egui::ScrollArea::horizontal().id_salt("scheme_entries_h").auto_shrink([false, true]).show(ui, |ui| {
                     egui::Grid::new("scheme_entries").num_columns(6).striped(true).show(ui, |ui| {
                         for (i, e) in s.entries.iter_mut().enumerate() {
+                            let menu = row_menu::begin(ui, ("entry", &s.name, row_menu::content(e)));
                             ui.label(&titles[i]).on_hover_text(&e.key);
                             ui.add(egui::DragValue::new(&mut e.offset.x).speed(0.5).prefix("x ").suffix(" mm"));
                             ui.add(egui::DragValue::new(&mut e.offset.y).speed(0.5).prefix("y ").suffix(" mm"));
@@ -857,6 +868,7 @@ pub fn schemes_tab(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi, out:
                                 out.steps.push(Step::RemoveEntry(scheme.name.clone(), i, e.key.clone()));
                             }
                             ui.end_row();
+                            menu.end(ui);
                         }
                     });
                 });
@@ -872,7 +884,7 @@ pub fn schemes_tab(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi, out:
             });
             ui.add_space(6.0);
             ui.horizontal_wrapped(|ui| {
-                if ui.add_enabled_ui(commands, |ui| ui.button(tr("Place again at all symbols using it"))).inner.on_disabled_hover_text(tr("The plugin of properties is switched off")).clicked() {
+                if ui.add_enabled_ui(commands, |ui| ui.button(tr("Place again at all symbols using it"))).inner.offered(tr("Place again at all symbols using it")).refused(tr("The plugin of properties is switched off")).clicked() {
                     out.steps.push(Step::Reapply(scheme.name.clone()));
                 }
                 if icons::text_button(ui, Icon::Delete, tr("Delete")).on_hover_text(tr("Symbols using it keep their placed properties")).clicked() {
@@ -884,6 +896,7 @@ pub fn schemes_tab(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi, out:
             }
         });
     });
+    menu.end_actions(ui.ctx());
 }
 
 pub fn anchor_combo(ui: &mut egui::Ui, id: impl std::hash::Hash + std::fmt::Debug, a: &mut Anchor) {

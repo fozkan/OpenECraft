@@ -1368,7 +1368,6 @@ Only revisions that are not released can be submitted	只能提交尚未发布�
 Only symbols of the symbol library can be scaled	只能缩放符号库中的符号
 Only {}	仅 {}
 Only {} of {} items were sent: {} cannot be written ({})	仅发送了 {} 个条目，共 {} 个：无法写入 {} ({})
-Open	待完成
 Open area	开放区域
 Open connection point {} ({})	开放的连接点 {}（{}）
 OpenDocument file	OpenDocument 文件
@@ -1962,6 +1961,7 @@ Signal name	信号名称
 Signed by	签名人
 Signed on	签名日期
 Silencer	消声器
+Simulation {}, step {}: stopped within {}, the circuit and the program of the PLC have too much to compute; the steps after it are not played	仿真 {}，步骤 {}：停在 {}，电路和 PLC 程序的计算量过大；其后的步骤不再执行
 Simulation {}, step {}: the current of {} is {} A, expected less than {} A	仿真 {}，步骤 {}：{} 的电流为 {} A，预期小于 {} A
 Simulation {}, step {}: the current of {} is {} A, expected more than {} A	仿真 {}，步骤 {}：{} 的电流为 {} A，预期大于 {} A
 Simulation {}, step {}: the power of {} is {} W, expected less than {} W	仿真 {}，步骤 {}：{} 的功率为 {} W，预期小于 {} W
@@ -1972,6 +1972,7 @@ Simulation {}, step {}: {} cannot be operated by hand	仿真 {}，步骤 {}：{}
 Simulation {}, step {}: {} does not turn forward	仿真 {}，步骤 {}：{} 未正转
 Simulation {}, step {}: {} does not turn in reverse	仿真 {}，步骤 {}：{} 未反转
 Simulation {}, step {}: {} does not work, expected to work	仿真 {}，步骤 {}：{} 未工作，预期应工作
+Simulation {}, step {}: {} goes beyond the {} s a scenario may take; the steps from here on are not played	仿真 {}，步骤 {}：{} 超过了一个场景允许的 {} s；从此处起的步骤不再执行
 Simulation {}, step {}: {} is not a device of the circuit	仿真 {}，步骤 {}：{} 不是电路中的设备
 Simulation {}, step {}: {} is off, expected on	仿真 {}，步骤 {}：{} 为关，预期为开
 Simulation {}, step {}: {} is on, expected off	仿真 {}，步骤 {}：{} 为开，预期为关
@@ -2246,6 +2247,7 @@ The middle of the item would not be on its support	元件的中心将不在其�
 The middle of the task area has to lie in the floor plan of {}	任务区的中心必须位于 {} 的平面图内
 The missing history of {} library items was added to the master library	已将 {} 个库条目缺少的历史添加到主库
 The next free id is already in use	下一个空闲 ID 已被占用
+The number of the simulation step is too large: {}	仿真步骤中的数值过大：{}
 The numbering scheme chosen for the revision index is in no standard of the project any more and does not apply: choose another one, or restore its file	为修订索引选择的编号方案已不在项目的任何标准中，不再适用：请选择其他方案或恢复其文件
 The numbering scheme of the kind {} comes from standard {}, further down the list than {}	类型 {} 的编号方案来自标准 {}，在列表中位于 {} 之后
 The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	类型 {} 的编号方案来自标准 {}：要更改项目自己的，请将其从该标准中移除，或将该标准移出列表
@@ -2305,6 +2307,7 @@ The room of the line-up with its pumps: pump motors fed through cable glands in 
 The scale must be greater than 0	比例必须大于 0
 The scheme needs a name	方案需要名称
 The separator of join stays its first argument	join 的分隔符仍是其第一个参数
+The simulation stopped at {} s in the step {}: the circuit and the program of the PLC have too much to compute. Wait for a shorter time or give the PLC a longer cycle	仿真在 {} s 时停在步骤 {}：电路和 PLC 程序的计算量过大。请缩短等待时间或加长 PLC 的周期
 The slanted walls of {} rooms: they got corners at right angles	{} 个房间的斜墙：已改为直角
 The subproject needs a name	子项目需要名称
 The symbol has no connection points.	该符号没有连接点。
@@ -2543,6 +2546,7 @@ Wiring machine job list (CSV)	导线加工机作业清单 (CSV)
 Wiring marks	接线标记
 Wiring problem {} – {}: {}	接线问题 {} – {}：{}
 With the reference drawings themselves (with reference)	包括参考图纸本身（含引用）
+With the step {} the simulated time is longer than the {} s one call or scenario may take	加上步骤 {}，仿真时间超过了一次调用或一个场景允许的 {} s
 Within a suite, free-standing	柜列中间，落地式
 Within a suite, wall mounted	柜列中间，壁挂式
 Within a suite, wall mounted, roof covered	柜列中间，壁挂式，顶部遮盖

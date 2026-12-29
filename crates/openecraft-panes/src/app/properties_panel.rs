@@ -12,6 +12,7 @@ use openecraft_core::parts::PartsDb;
 use openecraft_core::symbols::{Anchor, Func};
 use openecraft_core::{ops, placements, potentials, properties, structure, wirenum};
 use openecraft_ui::ui_kit;
+use openecraft_ui::row_menu::{self, Offered};
 use super::remote_ui::PageLimits;
 use steps::{BoxEdit, Edits, Open, PageRef, Step, SymbolFields, WireFields};
 
@@ -102,6 +103,7 @@ pub fn wire_labels_ui(ui: &mut egui::Ui, labels: &mut Vec<openecraft_core::model
     ui.collapsing(tr("Placed wire labels"), |ui| {
         let mut remove = None;
         for (index, label) in labels.iter_mut().enumerate() {
+            let menu = row_menu::begin(ui, ("wire label", row_menu::content(label)));
             ui.push_id(index, |ui| {
                 ui.horizontal(|ui| {
                     let title = |kind| match kind {
@@ -114,7 +116,7 @@ pub fn wire_labels_ui(ui: &mut egui::Ui, labels: &mut Vec<openecraft_core::model
                             ui.selectable_value(&mut label.kind, kind, title(kind));
                         }
                     });
-                    if ui.button(tr("Delete")).clicked() {remove = Some(index);}
+                    if ui.button(tr("Delete")).offered(tr("Delete")).clicked() {remove = Some(index);}
                 });
                 egui::Grid::new("layout").num_columns(2).show(ui, |ui| {
                     ui.label(tr("Position"));
@@ -132,6 +134,7 @@ pub fn wire_labels_ui(ui: &mut egui::Ui, labels: &mut Vec<openecraft_core::model
                     ui.add(egui::DragValue::new(&mut label.width).speed(0.2).range(0.0..=500.0).clamp_existing_to_range(false).suffix(" mm")).on_hover_text(tr("Box width; the text wraps at it (0: as wide as the text)"));ui.end_row();
                 });
             });
+            menu.end(ui);
         }
         if let Some(index) = remove {labels.remove(index);}
         if ui.button(tr("Add row")).clicked() {labels.push(WireLabel::default());}
@@ -1011,6 +1014,7 @@ impl PropertiesState<'_> {
                     ui_kit::card_header(ui, &tr_fmt!("Parts of {}", edited.tag));
                     egui::Grid::new("devparts").num_columns(2).striped(true).spacing([10.0, 4.0]).show(ui, |ui| {
                         for (i, r) in data.parts.iter_mut().enumerate() {
+                            let menu = row_menu::begin(ui, ("part", &edited.tag, row_menu::content(r)));
                             let known = self.session.prj.parts.iter().find(|p| p.number == r.number).map(|p| parts::shown(&self.session.prj, std::borrow::Cow::Borrowed(p)));
                             // Accessories show the part they are attached to.
                             let on = known.as_deref().filter(|p| p.accessory).map(|_| parts::attached_to(&self.session.prj, Some(self.parts_db), &edited.tag, &r.number).map(|m| m.number.clone()));
@@ -1027,7 +1031,7 @@ impl PropertiesState<'_> {
                                 (Some(p), None) => link.on_hover_text(format!("{}\n{}", p.description, p.template_summary())),
                                 (None, _) => link.on_hover_text(tr("Not in the project parts – synchronize in parts management")),
                             };
-                            if link.clicked() {
+                            if link.offered(tr("Show")).clicked() {
                                 show_part = Some(r.number.clone());
                             }
                             ui.horizontal(|ui| {
@@ -1042,6 +1046,7 @@ impl PropertiesState<'_> {
                                 }
                             });
                             ui.end_row();
+                            menu.end(ui);
                         }
                     });
                     ui_kit::hairline(ui);
@@ -1123,14 +1128,16 @@ impl PropertiesState<'_> {
                     ui_kit::card_header(ui, tr("Cross references"));
                     for (kind, locs) in [(tr("Main"), &dev.mains), (tr("Aux"), &dev.auxs), ("", &dev.others), ("", &dev.overviews)] {
                         for loc in locs {
+                            let menu = row_menu::begin(ui, ("cross reference", loc.page, loc.sym_id));
                             let inst = self.session.prj.pages[loc.page].symbols.iter().find(|x| x.id == loc.sym_id);
                             let Some(inst) = inst else { continue };
                             let dname = self.session.prj.symbol(&inst.sym).map(|d| tr(d.name)).unwrap_or("?");
                             let extra = function_name(&self.session.prj, inst);
                             let me = if loc.sym_id == s.id { " ◀" } else { "" };
-                            if ui.link(format!("{} {kind} {dname} {extra}{me}", loc.reference(&self.session.prj))).clicked() {
+                            if ui.link(format!("{} {kind} {dname} {extra}{me}", loc.reference(&self.session.prj))).offered(tr("Show")).clicked() {
                                 jump = Some((loc.page, loc.sym_id));
                             }
+                            menu.end(ui);
                         }
                     }
                 });
@@ -1327,6 +1334,7 @@ impl PropertiesState<'_> {
                     }
                 });
             }
+            let _parent = row_menu::within(("wire", page_id.id, id));
             wire_labels_ui(ui, &mut w.labels);
         });
         let shown = self.session.prj.pages[pi].wires[wi].clone();
