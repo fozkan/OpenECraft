@@ -373,8 +373,8 @@ pub fn trace(prj: &Project, net: &Net, tees: &[(usize, &Junction)]) -> Traced {
     let mut found = Vec::new();
     for k in 0..tees.len() {
         for &(from, to) in &ctx.links[k] {
-            let sources = ctx.beyond(k, from, &mut vec![k]);
-            for &(b, to_handed) in &ctx.beyond(k, to, &mut vec![k]) {
+            let sources = ctx.beyond(k, from);
+            for &(b, to_handed) in &ctx.beyond(k, to) {
                 for &(a, from_handed) in &sources {
                     push(&mut found, a, b, ctx.sourceless[k] || to_handed || from_handed);
                 }
@@ -488,31 +488,99 @@ impl<'a> Ctx<'a> {
         false
     }
 
-    /// The devices the wire of arm `arm` of symbol `k` leads to: the first connection
-    /// point on it, or what the symbols it reaches hand on: the devices of the arms
-    /// linked with the arm the wire comes in at. The flag tells that the way there
+    /// The devices the wire of arm `arm` of symbol `k` leads to, each once, in the order met: the
+    /// first connection point on it, or what the symbols it reaches hand on: the devices of the arms
+    /// linked with the arm the wire comes in at. The flag tells that the first way there
     /// leads over a symbol without a source, or from one source arm into another one
     /// beside the source both have.
-    fn beyond(&self, k: usize, arm: TeeDir, path: &mut Vec<usize>) -> Vec<(PinRef, bool)> {
-        let Some(&c) = self.port_comp.get(&(k, arm)) else { return Vec::new() };
-        if let Some(pins) = self.pins_of.get(&c).filter(|p| !p.is_empty()) {
-            return vec![(pins[0], false)];
+    fn beyond(&self, k: usize, arm: TeeDir) -> Vec<(PinRef, bool)> {
+        let mut search = Beyond { path: vec![k], whole: HashSet::new(), left: self.within_reach(k, arm), found: Vec::new(), steps: 0 };
+        self.follow(k, arm, false, &mut search);
+        if search.steps >= MAX_STEPS {
+            // No device is left out: these get a wire where nothing else joins them.
+            let mut left: Vec<PinRef> = search.left.into_iter().collect();
+            left.sort_by_key(|p| (p.page, p.sym, p.pin));
+            search.found.extend(left.into_iter().map(|p| (p, true)));
         }
-        let mut out = Vec::new();
-        for &(k2, arm2) in self.ports_of.get(&c).into_iter().flatten() {
-            if k2 == k || path.contains(&k2) {
+        search.found
+    }
+
+    /// All devices a way of [`Ctx::beyond`] can lead to, and those only a way over one symbol twice does.
+    fn within_reach(&self, k: usize, arm: TeeDir) -> HashSet<PinRef> {
+        let (mut out, mut seen, mut stack) = (HashSet::new(), HashSet::from([(k, arm)]), vec![(k, arm)]);
+        while let Some(at) = stack.pop() {
+            let Some(c) = self.port_comp.get(&at) else { continue };
+            if let Some(pins) = self.pins_of.get(c).filter(|p| !p.is_empty()) {
+                out.insert(pins[0]);
                 continue;
             }
-            path.push(k2);
-            let handed = self.sourceless[k2] || (self.is_source(k, arm) && self.is_source(k2, arm2) && self.fed.contains(&c));
-            for &(a, b) in &self.links[k2] {
-                let on = if a == arm2 { b } else if b == arm2 { a } else { continue };
-                out.extend(self.beyond(k2, on, path).into_iter().map(|(pin, over)| (pin, over || handed)));
+            for &(k2, arm2) in self.ports_of.get(c).into_iter().flatten().filter(|(k2, _)| *k2 != k && *k2 != at.0) {
+                stack.extend(self.linked(k2, arm2).map(|on| (k2, on)).filter(|&next| seen.insert(next)));
             }
-            path.pop();
         }
         out
     }
+
+    /// The arms linked with arm `arm` of symbol `k`.
+    fn linked(&self, k: usize, arm: TeeDir) -> impl Iterator<Item = TeeDir> + '_ {
+        self.links[k].iter().filter_map(move |&(a, b)| if a == arm { Some(b) } else if b == arm { Some(a) } else { None })
+    }
+
+    /// Follows the wire of arm `arm` of symbol `k`; the lowest place in `path` of a symbol that ended a way.
+    fn follow(&self, k: usize, arm: TeeDir, over: bool, search: &mut Beyond) -> usize {
+        let mut lowest = usize::MAX;
+        let Some(&c) = self.port_comp.get(&(k, arm)) else { return lowest };
+        if let Some(pins) = self.pins_of.get(&c).filter(|p| !p.is_empty()) {
+            if search.left.remove(&pins[0]) {
+                search.found.push((pins[0], over));
+            }
+            return lowest;
+        }
+        for &(k2, arm2) in self.ports_of.get(&c).into_iter().flatten() {
+            if search.left.is_empty() || search.steps >= MAX_STEPS {
+                break;
+            }
+            if k2 == k || search.whole.contains(&(k2, arm2)) {
+                continue;
+            }
+            if let Some(place) = search.path.iter().position(|&x| x == k2) {
+                // The first symbol ends every way of this search alike.
+                if place > 0 {
+                    lowest = lowest.min(place);
+                }
+                continue;
+            }
+            search.steps += 1;
+            let place = search.path.len();
+            search.path.push(k2);
+            let handed = self.sourceless[k2] || (self.is_source(k, arm) && self.is_source(k2, arm2) && self.fed.contains(&c));
+            let ended = self.linked(k2, arm2).map(|on| self.follow(k2, on, over || handed, search)).min().unwrap_or(usize::MAX);
+            search.path.pop();
+            if ended >= place {
+                search.whole.insert((k2, arm2));
+            } else {
+                lowest = lowest.min(ended);
+            }
+        }
+        lowest
+    }
+}
+
+/// The symbols one search of [`Ctx::beyond`] enters at most: in junctions meshed over many parallel ways the rings
+/// keep it from settling what lies behind a symbol, and the ways double with every ring.
+const MAX_STEPS: usize = 10_000;
+
+/// One search of [`Ctx::beyond`].
+struct Beyond {
+    /// The symbols on the present way.
+    path: Vec<usize>,
+    /// The symbols, by the arm they were entered at, behind which everything was found: no way there was ended by a
+    /// symbol before them. Another way to them leads to nothing new. One cut short by a ring is not kept here.
+    whole: HashSet<(usize, TeeDir)>,
+    /// The devices within reach that are not found yet.
+    left: HashSet<PinRef>,
+    found: Vec<(PinRef, bool)>,
+    steps: usize,
 }
 
 /// The connections of the net a junction lies on (indices into `conns`).

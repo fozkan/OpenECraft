@@ -189,6 +189,7 @@ pub fn label(prj: &Project, page: &Page, def: &CableDef) -> Vec<String> {
 /// Lines of unknown cables and lines that cross no wire.
 pub fn problems(prj: &Project) -> Vec<Issue> {
     let mut v = Vec::new();
+    let cores = std::cell::OnceCell::new();
     for (pi, pg) in prj.pages.iter().enumerate() {
         for def in &pg.cable_defs {
             let target = Some((pi, def.id));
@@ -199,7 +200,7 @@ pub fn problems(prj: &Project) -> Vec<Issue> {
             } else if crossed_wires(pg, def.a, def.b).is_empty() {
                 v.push(crate::issue!(Severity::Warning, target, "Cable definition {} on page {} crosses no wire", def.cable, pg.name));
             } else {
-                let plan = plan(prj, pi, def.a, def.b, &def.cable);
+                let plan = plan_with_uses(prj, pi, def.a, def.b, &def.cable, &crate::line::cores_of_with(prj, &def.cable, &cores));
                 if plan.unassigned() > 0 {
                     v.push(crate::issue!(Severity::Warning, target, "Cable definition {} on page {}: {} crossed wires, {} unassigned, {} free cores, {} additional cores required, {} conflicting assignments", def.cable, pg.name, plan.crossed.len(), plan.unassigned(), plan.free_cores.len(), plan.missing.len(), plan.conflicts.len()));
                 }

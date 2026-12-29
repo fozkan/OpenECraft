@@ -3,6 +3,7 @@
 
 use super::*;
 use crate::model::potentials::PotentialKind;
+use std::cell::RefCell;
 
 /// Traced and stated voltage agree where they differ by no more.
 const AGREE: f32 = 1.1;
@@ -48,7 +49,16 @@ pub(super) struct Sources<'a> {
     of: HashMap<usize, Vec<usize>>,
     /// The phases with a potential in the project.
     phases: usize,
+    /// The voltages told, by the connection point of the load and whether it is on three phases, with what they were
+    /// asked for: every cable on the way to a load asks for the same.
+    told: RefCell<HashMap<(u64, usize, bool), Told>>,
 }
+
+/// The kind of a load and the voltage its data state.
+type Asked = (FnKind, Option<Stated>);
+
+/// What was asked and the voltage told.
+type Told = (Asked, Result<Volts, Open>);
 
 /// What the drawing tells of the voltage at a load.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -134,7 +144,7 @@ fn settle(traced: Traced, stated: Option<Stated>, resistor: bool) -> Result<Volt
 
 impl<'a> Sources<'a> {
     pub fn new(prj: &'a Project, nl: &'a Netlist) -> Sources<'a> {
-        let mut out = Sources { prj, nl, all: Vec::new(), of: HashMap::new(), phases: 0 };
+        let mut out = Sources { prj, nl, all: Vec::new(), of: HashMap::new(), phases: 0, told: RefCell::default() };
         // The nets a source is drawn at, which no other passes.
         let mut start: HashMap<usize, Feeder<'a>> = HashMap::new();
         for (i, n) in nl.nets.iter().enumerate().filter(|(_, n)| n.named) {
@@ -337,6 +347,16 @@ impl<'a> Sources<'a> {
     /// The voltage of the load `s` of the kind, by its connection points and what its data state. `three`: it is
     /// connected to three phases. The current enters it at `pin`.
     pub fn of_load(&self, s: &SymbolInst, pin: usize, kind: FnKind, stated: Option<Stated>, three: bool) -> Result<Volts, Open> {
+        let (key, asked) = ((s.id, pin, three), (kind, stated));
+        if let Some((_, told)) = self.told.borrow().get(&key).filter(|t| t.0 == asked) {
+            return *told;
+        }
+        let told = self.find_of_load(s, pin, kind, stated, three);
+        self.told.borrow_mut().insert(key, (asked, told));
+        told
+    }
+
+    fn find_of_load(&self, s: &SymbolInst, pin: usize, kind: FnKind, stated: Option<Stated>, three: bool) -> Result<Volts, Open> {
         let prj = self.prj;
         let drawn_as_points = |s: &SymbolInst| prj.symbol(&s.sym).is_some_and(|d| matches!(s.func(&d), Func::Terminal | Func::Plug(_) | Func::Connection));
         // Of a contactor the points of the coil, not those of its contacts.

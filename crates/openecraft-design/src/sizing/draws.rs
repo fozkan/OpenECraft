@@ -11,7 +11,7 @@ use super::voltage::{Sources, Stated};
 use std::cell::{Cell, OnceCell, RefCell};
 
 /// A load behind a cable.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub(super) struct Draw<'a> {
     pub tag: &'a str,
     /// A.
@@ -58,6 +58,7 @@ pub(super) enum Open {
 }
 
 /// What a connection point the walk reaches is.
+#[derive(Clone)]
 enum End<'a> {
     /// The current goes on, at the connection points the walk takes next.
     Passed,
@@ -97,7 +98,7 @@ impl Idle {
 }
 
 /// What the walk behind a cable finds.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub(super) struct Found<'a> {
     pub draws: Vec<Draw<'a>>,
     /// The devices that are not judged; without a name those without a designation.
@@ -295,9 +296,27 @@ pub(super) struct Search<'a> {
     sources: OnceCell<Sources<'a>>,
     /// The symbols of each device.
     places: OnceCell<HashMap<&'a str, Vec<(usize, usize)>>>,
-    /// The devices whose outputs are followed right now, so that two that feed each other end.
-    within: RefCell<Vec<&'a str>>,
+    /// The devices whose outputs are followed right now, so that two that feed each other end, and where they were
+    /// entered.
+    within: RefCell<Vec<(&'a str, Entry)>>,
+    /// What the devices met in the present round of a walk feed, so that one that several ways lead to is followed
+    /// once. Without it the time grows with the number of ways, which doubles with every two devices side by side.
+    fed: RefCell<HashMap<Entry, Found<'a>>>,
+    /// The outputs of a device that lead on, and whether it has a second supply: the same in every round of a walk.
+    outlets: RefCell<HashMap<Entry, (Vec<PinRef>, bool)>>,
+    /// What the devices draw, by connection point, kind and whether the supply reaches it: the same for every cable.
+    loads: RefCell<HashMap<(u64, usize, FnKind, bool), End<'a>>>,
+    /// `fed` of the round before: what a device met again behind itself feeds ([`Search::walk`]).
+    last: RefCell<HashMap<Entry, Found<'a>>>,
+    /// A device was met behind itself in the present round.
+    ring: Cell<bool>,
 }
+
+/// The rounds of a walk over devices that feed each other: the second has all loads, the third finds no more.
+const ROUNDS: usize = 8;
+
+/// The point a device is entered at, both ends of where the walk to it began, and [`Search::aside`].
+type Entry = (PinRef, PinRef, PinRef, bool);
 
 /// What [`Search::drawn_side`] reads of the nets with a potential.
 struct ByPage<'a> {
@@ -380,7 +399,7 @@ impl<'a> Search<'a> {
         prj.cables.iter().for_each(|c| _ = defined.entry(&c.tag).or_insert(c));
         let of_supplies = prj.pages.iter().filter(|p| prj.analysed(p)).flat_map(|p| &p.symbols).flat_map(|s| (0..s.pins.len()).filter(|&i| supply_minus(prj, s, i)).map(|i| (s.id, i)));
         let minus = of_supplies.filter_map(|at| nl.pin_net.get(&at).copied()).collect();
-        let mut out = Search { prj, cables, boxes, defined, joined, turned, nl, open, supplied: HashSet::new(), minus, mains: OnceCell::new(), by_page: OnceCell::new(), again: OnceCell::new(), apart: OnceCell::new(), aside: Cell::new(false), sources: OnceCell::new(), places: OnceCell::new(), within: RefCell::default() };
+        let mut out = Search { prj, cables, boxes, defined, joined, turned, nl, open, supplied: HashSet::new(), minus, mains: OnceCell::new(), by_page: OnceCell::new(), again: OnceCell::new(), apart: OnceCell::new(), aside: Cell::new(false), sources: OnceCell::new(), places: OnceCell::new(), within: RefCell::default(), fed: RefCell::default(), outlets: RefCell::default(), loads: RefCell::default(), last: RefCell::default(), ring: Cell::new(false) };
         out.supplied = open.nets.iter().enumerate().filter(|(_, n)| n.pins.iter().any(|p| out.feeds(*p))).map(|x| x.0).collect();
         out
     }
@@ -713,9 +732,31 @@ impl<'a> Search<'a> {
         }
     }
 
+    /// The loads from one end of a cable on. Devices that feed each other are walked in rounds until nothing changes:
+    /// what such a device feeds is not known yet when it is met behind itself, and nothing behind it may be left out.
     fn walk(&self, from: Start<'a, '_>) -> (Found<'a>, bool) {
-        let at = from.at;
-        self.walk_on(from, vec![at], HashSet::new())
+        self.last.borrow_mut().clear();
+        self.outlets.borrow_mut().clear();
+        for _ in 0..ROUNDS {
+            self.fed.borrow_mut().clear();
+            self.ring.set(false);
+            let found = self.walk_on(Start { cut: from.cut, ..from }, vec![from.at], HashSet::new());
+            if !self.ring.get() || *self.fed.borrow() == *self.last.borrow() {
+                return found;
+            }
+            self.last.swap(&self.fed);
+        }
+        // Not settled: told as not judged, never as enough.
+        let (mut found, neutral) = self.walk_on(Start { cut: from.cut, ..from }, vec![from.at], HashSet::new());
+        found.open.insert((Open::Behind, from.tag));
+        (found, neutral)
+    }
+
+    /// What the device `tag` feeds by the round before, if its outputs are followed right now.
+    fn met_again(&self, tag: &str) -> Option<Found<'a>> {
+        let entry = self.within.borrow().iter().find(|w| w.0 == tag)?.1;
+        self.ring.set(true);
+        Some(self.last.borrow().get(&entry).cloned().unwrap_or_default())
     }
 
     /// The walk from the points `first` without those `seen`.
@@ -789,55 +830,86 @@ impl<'a> Search<'a> {
         let drawn_as_points = self.prj.symbol(&s.sym).is_some_and(|d| matches!(s.func(&d), Func::Terminal | Func::Plug(_) | Func::Connection));
         let kind = if drawn_as_points { self.inlet(s, true) } else { kind_of(self.prj, s) }.unwrap_or(FnKind::Generic);
         let alone = |own: Draw<'a>| Found { draws: vec![own], ..Default::default() };
-        if neutral_pin(s, p.pin) || self.within.borrow().contains(&s.tag.as_str()) {
+        if neutral_pin(s, p.pin) {
             return alone(own);
+        }
+        if let Some(known) = self.met_again(&s.tag) {
+            let mut out = alone(own);
+            out.take(known);
+            return out;
         }
         match Onward::of(kind) {
             Onward::Ends => alone(own),
             // The motor behind it is not known ([`Self::behind_starter`]): what it can carry at most is no load.
             Onward::Series => alone(Draw { bound: true, ..own }),
             Onward::Feeds => {
-                self.within.borrow_mut().push(&s.tag);
-                let mut fed = Found::default();
-                let mut second_supply = false;
-                let points = self.outputs(&s.tag);
-                let card = points.iter().chain([&p]).any(|q| self.is_card(self.symbol(*q)));
-                let connected = |q: PinRef| self.nl.pin_net.get(&(self.symbol(q).id, q.pin)).map(|&n| &self.nl.nets[n]).is_some_and(|n| !n.wires.is_empty());
-                for q in points.into_iter().filter(|q| *q != p) {
-                    let t = self.symbol(q);
-                    let supply = card && connected(q) && supplies(point_name(t, q.pin).trim_start_matches(|c: char| c.is_ascii_digit()));
-                    match self.joint(q, p, from) {
-                        Joint::Same => {}
-                        // An input of a card with its sensor, or a supply beside the one over this cable.
-                        Joint::Supply => second_supply |= supply || !card,
-                        // What feeds this supply is not told.
-                        Joint::Free if supply => second_supply = true,
-                        Joint::Free => fed.take(self.behind_point(q, p, from)),
-                    }
-                }
-                self.within.borrow_mut().pop();
                 let mut out = alone(own);
+                let entry = (p, from.at, from.other, self.aside.get());
+                if let Some(known) = self.fed.borrow().get(&entry) {
+                    out.take(known.clone());
+                    return out;
+                }
+                self.within.borrow_mut().push((&s.tag, entry));
+                let known = self.outlets.borrow().get(&entry).cloned();
+                let (outlets, second_supply) = known.unwrap_or_else(|| {
+                    let found = self.find_outlets(s, p, from);
+                    self.outlets.borrow_mut().insert(entry, found.clone());
+                    found
+                });
+                let mut fed = Found::default();
+                outlets.into_iter().for_each(|q| fed.take(self.behind_point(q, p, from)));
+                self.within.borrow_mut().pop();
                 if second_supply && !fed.is_empty() {
                     // Which of the supplies its loads draw from is not told.
-                    out.open.insert((Open::Behind, &s.tag));
-                } else {
-                    out.take(fed);
+                    fed = Found { open: [(Open::Behind, s.tag.as_str())].into(), ..Default::default() };
                 }
+                self.fed.borrow_mut().insert(entry, fed.clone());
+                out.take(fed);
                 out
             }
         }
     }
 
+    /// The outputs of the device of the symbol `s` entered at `p` that lead to loads, and whether another supply reaches it.
+    fn find_outlets(&self, s: &SymbolInst, p: PinRef, from: &Start) -> (Vec<PinRef>, bool) {
+        let (mut outlets, mut second_supply) = (Vec::new(), false);
+        let points = self.outputs(&s.tag);
+        let card = points.iter().chain([&p]).any(|q| self.is_card(self.symbol(*q)));
+        let connected = |q: PinRef| self.nl.pin_net.get(&(self.symbol(q).id, q.pin)).map(|&n| &self.nl.nets[n]).is_some_and(|n| !n.wires.is_empty());
+        for q in points.into_iter().filter(|q| *q != p) {
+            let t = self.symbol(q);
+            let supply = card && connected(q) && supplies(point_name(t, q.pin).trim_start_matches(|c: char| c.is_ascii_digit()));
+            match self.joint(q, p, from) {
+                Joint::Same => {}
+                // An input of a card with its sensor, or a supply beside the one over this cable.
+                Joint::Supply => second_supply |= supply || !card,
+                // What feeds this supply is not told.
+                Joint::Free if supply => second_supply = true,
+                Joint::Free => outlets.push(q),
+            }
+        }
+        (outlets, second_supply)
+    }
+
     /// The known loads behind a soft starter entered at `p`: their current flows through it, its rating is only a limit.
     fn behind_starter(&self, s: &'a SymbolInst, p: PinRef, from: &Start<'a, '_>) -> Option<Found<'a>> {
-        if kind_of(self.prj, s) != Some(FnKind::SoftStarter) || self.within.borrow().contains(&s.tag.as_str()) {
+        if kind_of(self.prj, s) != Some(FnKind::SoftStarter) {
             return None;
         }
+        if let Some(known) = self.met_again(&s.tag) {
+            return (!known.is_empty()).then_some(known);
+        }
         let pin = through_partner(self.prj, s, p.pin)?;
-        self.within.borrow_mut().push(&s.tag);
+        let entry = (p, from.at, from.other, self.aside.get());
+        if let Some(known) = self.fed.borrow().get(&entry) {
+            return (!known.is_empty()).then(|| known.clone());
+        }
+        self.within.borrow_mut().push((&s.tag, entry));
         let behind = self.behind_point(PinRef { pin, ..p }, p, from);
         self.within.borrow_mut().pop();
-        (!behind.draws.is_empty() && behind.open.is_empty()).then_some(behind)
+        let behind = Some(behind).filter(|b| !b.draws.is_empty() && b.open.is_empty());
+        self.fed.borrow_mut().insert(entry, behind.clone().unwrap_or_default());
+        behind
     }
 
     /// The symbol is that of a PLC card or a point of one.
@@ -1096,8 +1168,23 @@ impl<'a> Search<'a> {
         Draw { tag: &s.tag, current, voltage: None, above: None, outlet: false, bound, source: false, by, cores: BTreeSet::from([from.core]) }
     }
 
-    /// What the device of the symbol `s` draws: as its data state it, else what it can carry at most.
+    /// What the device of the symbol `s` draws over the core and the cable `by` the walk is on.
     fn load(&self, s: &'a SymbolInst, pin: usize, kind: FnKind, by: &'a str, from: &Start<'a, '_>) -> End<'a> {
+        let key = (s.id, pin, kind, from.fed);
+        let known = self.loads.borrow().get(&key).cloned();
+        let end = known.unwrap_or_else(|| {
+            let end = self.find_load(s, pin, kind, by, from);
+            self.loads.borrow_mut().insert(key, end.clone());
+            end
+        });
+        match end {
+            End::Load(d) => End::Load(Draw { by, cores: BTreeSet::from([from.core]), ..d }),
+            end => end,
+        }
+    }
+
+    /// What the device of the symbol `s` draws: as its data state it, else what it can carry at most.
+    fn find_load(&self, s: &'a SymbolInst, pin: usize, kind: FnKind, by: &'a str, from: &Start<'a, '_>) -> End<'a> {
         let prj = self.prj;
         let mains = crate::ratings::draws_from_mains(kind);
         if s.tag.is_empty() {

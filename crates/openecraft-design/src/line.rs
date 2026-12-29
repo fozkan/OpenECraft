@@ -9,6 +9,7 @@ use crate::model::{Page, PageList, Project, Wire};
 use crate::netlist::{Connection, Netlist};
 use crate::potentials::WireProps;
 use std::borrow::Cow;
+use std::cell::OnceCell;
 use std::collections::{BTreeSet, HashMap, HashSet};
 
 /// Writes the key of every connection whose wires name a cable and a core into the row of
@@ -113,16 +114,27 @@ pub fn migrate_harnesses(prj: &mut Project) -> bool {
 /// The wires of cable `tag` (page index, wire id, core) with the core each shows: that of the
 /// rows of its connections, else its own field (as `render::cable_wires` gives them).
 pub fn cores_of(prj: &Project, tag: &str) -> Vec<(usize, u64, String)> {
+    cores_of_with(prj, tag, &OnceCell::new())
+}
+
+/// Cable and core of the wires (page, id) on a connection with a core.
+pub type WireCores = HashMap<(usize, u64), (String, String)>;
+
+/// [`cores_of`] for several cables of one project: `cores` is found once, by the first cable that needs it. It takes
+/// the netlist of the whole project.
+pub fn cores_of_with(prj: &Project, tag: &str, cores: &OnceCell<WireCores>) -> Vec<(usize, u64, String)> {
     let own = |prj: &Project| prj.pages.iter().enumerate().flat_map(|(pi, pg)| pg.wires.iter().filter(|w| w.cable == tag).map(move |w| (pi, w.id, w.core.clone()))).collect();
     // Without a row that carries a connection the wires show their own fields.
     if !prj.cables.iter().filter(|c| c.tag == tag).flat_map(|c| &c.core_rows).any(|r| r.connection.is_some()) {
         return own(prj);
     }
-    let (nl, open) = (Netlist::build(prj, true), Netlist::build(prj, false));
-    let connections = crate::netlist::cored(prj, &nl, &open);
-    let cores = crate::netlist::wire_cores(&connections);
+    let cores = cores.get_or_init(|| {
+        let (nl, open) = (Netlist::build(prj, true), Netlist::build(prj, false));
+        let connections = crate::netlist::cored(prj, &nl, &open);
+        crate::netlist::wire_cores(&connections).into_iter().map(|(wire, (cable, core))| (wire, (cable.to_string(), core.to_string()))).collect()
+    });
     let shown = |pi: usize, w: &crate::model::Wire| match cores.get(&(pi, w.id)) {
-        Some(&(cable, core)) if w.cable == cable => core.to_string(),
+        Some((cable, core)) if w.cable == *cable => core.clone(),
         _ => w.core.clone(),
     };
     prj.pages.iter().enumerate().flat_map(|(pi, pg)| pg.wires.iter().filter(|w| w.cable == tag).map(move |w| (pi, w.id, shown(pi, w)))).collect()
