@@ -141,3 +141,122 @@ fn defined_pins_are_unplaced_functions_and_the_plug_is_kept() {
     assert!(!prj.plugs.contains_key("-X90") && !prj.devices.contains_key("-X90"));
     assert!(plug_pins(&prj).is_empty());
 }
+
+/// A contactor (coil, NO contact) and a project with a drawn coil, a drawn contact and one with three points.
+fn contactor() -> (Project, crate::parts::Part) {
+    use crate::parts::FunctionTemplate;
+    use crate::symlib::{UserPin, UserSymbol};
+    let mut prj = Project::default();
+    for (key, pins) in [("user:coil", &["A2", "A1"][..]), ("user:no", &["13", "14"]), ("user:three", &["1", "2", "3"])] {
+        let pins = pins.iter().map(|l| UserPin { label: (*l).into(), ..Default::default() }).collect();
+        prj.symbols.push(UserSymbol { key: key.into(), pins, ..Default::default() });
+    }
+    let functions = vec![FunctionTemplate::new(FnKind::Coil, "A1 A2"), FunctionTemplate::new(FnKind::No, "23 24")];
+    (prj, crate::parts::Part { number: "T.K".into(), functions, ..Default::default() })
+}
+
+/// The symbol the editor and `place_part` place the part with, and its connection points.
+fn placed(prj: &Project, part: &crate::parts::Part) -> (&'static str, String) {
+    use crate::symlib::ema;
+    let mut work = prj.clone();
+    let found = ema::part_symbol(&mut work, part, None);
+    // What is asked without a change is the same.
+    match ema::part_symbol_ready(prj, part, None) {
+        ema::Ready::Symbol(s) => assert_eq!(s, found),
+        ema::Ready::NeedsInstall => assert_eq!(ema::part_symbol_ready(&work, part, None), ema::Ready::Symbol(found.clone())),
+    }
+    let (key, pins) = found.or_else(|| part_symbol(part)).expect("a symbol");
+    (key, pins.join(" "))
+}
+
+#[test]
+fn a_part_is_placed_with_its_default_function_and_the_symbol_it_names() {
+    let (prj, mut part) = contactor();
+    assert_eq!(placed(&prj, &part), ("coil", "A1 A2".into()), "as before");
+    part.set_default_function(Some(1));
+    assert_eq!(placed(&prj, &part), ("no", "23 24".into()), "the built-in symbol of its kind");
+    // A project symbol of other designations takes those of the function, one of the same keeps its order.
+    part.functions[1].symbol = "user:no".into();
+    assert_eq!(placed(&prj, &part), ("user:no", "23 24".into()));
+    part.set_default_function(None);
+    part.functions[0].symbol = "user:coil".into();
+    assert_eq!(placed(&prj, &part), ("user:coil", "A2 A1".into()), "without a mark the first function");
+    // Another built-in one.
+    let other = crate::parts::function_symbols(&prj).into_iter().find(|s| s.kind == FnKind::Coil && s.points == 2 && s.key != "coil").expect("another coil").key;
+    part.functions[0].symbol = other.into();
+    assert_eq!(placed(&prj, &part), (other, "A1 A2".into()));
+}
+
+#[test]
+fn a_symbol_that_is_missing_or_does_not_fit_gives_way_to_the_built_in_one() {
+    use crate::parts::check_function_symbol;
+    let (prj, mut part) = contactor();
+    for (key, why) in [("user:gone", Mismatch::Unknown), ("user:three", Mismatch::Pins(vec!["1".into(), "2".into(), "3".into()]))] {
+        part.functions[0].symbol = key.into();
+        assert_eq!(placed(&prj, &part), ("coil", "A1 A2".into()), "{key}");
+        assert_eq!(check_function_symbol(&prj, &part, &part.functions[0]), Err(why));
+    }
+    // So it does for the symbol of the whole part, which stands for that of the default function.
+    part.functions[0].symbol.clear();
+    part.symbol = "user:gone".into();
+    assert_eq!(placed(&prj, &part), ("coil", "A1 A2".into()));
+    part.symbol = "user:no".into();
+    part.set_default_function(Some(1));
+    assert_eq!(placed(&prj, &part), ("user:no", "23 24".into()));
+    part.functions[1].symbol = "no".into();
+    assert_eq!(placed(&prj, &part), ("no", "23 24".into()), "the function's own goes first");
+}
+
+#[test]
+fn a_function_names_a_symbol_variant_which_comes_into_the_project() {
+    use crate::parts::check_function_symbol;
+    use crate::symlib::ema;
+    let xml = r#"<EplanPxfRoot Name="Relay" Type="WindowMacro">
+        <MacroVariant MacroFuncType="1" VariantId="0" ReferencePoint="0/0/0"><ESymLib ID="0" Name="SPECIAL"/><O4><O26><O17 A1261="0" A1262="13" A1263="0" A1381="300" A1382="3" A1383="7" A185="A1"><S61x183 A1061="1"/><S40x1201 A762="8/0"/></O17></O26></O4></MacroVariant>
+        <MacroVariant MacroFuncType="1" VariantId="1" ReferencePoint="0/0/0"><ESymLib ID="0" Name="SPECIAL"/><O4><O26><O17 A1261="0" A1262="13" A1263="0" A1381="300" A1382="3" A1383="7" A185="B1"><S61x183 A1061="1"/><S40x1201 A762="8/0"/></O17></O26></O4></MacroVariant></EplanPxfRoot>"#;
+    let variants = ema::decode(xml).unwrap();
+    let [first, second]: [&'static str; 2] = [0, 1].map(|i: usize| &*variants[i].symbol.key.clone().leak());
+    let (prj, mut part) = contactor();
+    part.eplan_variants = variants.iter().map(|v| serde_json::to_value(v).unwrap().into()).collect();
+    part.functions[0].pins = "A1".into();
+    part.functions[1].pins = "14".into();
+    assert_eq!(placed(&prj, &part), (first, "A1".into()), "as before");
+    part.functions[1].symbol = second.into();
+    assert_eq!(check_function_symbol(&prj, &part, &part.functions[1]), Ok(()), "the part brings it");
+    // It comes with the first function, so that the open contact can be placed with it.
+    let mut work = prj.clone();
+    ema::part_symbol(&mut work, &part, None).unwrap();
+    assert_eq!(template_symbol(&work, &part.functions[1]), Some((second, vec!["14".to_string()])));
+    part.set_default_function(Some(1));
+    assert_eq!(placed(&prj, &part), (second, "14".into()));
+    // Marked without a symbol: the built-in one, not the main function of the import.
+    part.functions[1].symbol.clear();
+    assert_eq!(placed(&prj, &part).0, "no");
+    part.functions[1].symbol = second.into();
+    part.functions[1].pins = "13 14".into();
+    assert_eq!(check_function_symbol(&prj, &part, &part.functions[1]), Err(Mismatch::Pins(vec!["B1".into()])));
+    assert_eq!(placed(&prj, &part), ("no", "13 14".into()));
+}
+
+#[test]
+fn an_open_function_is_offered_with_the_symbol_it_names() {
+    let (mut prj, mut part) = contactor();
+    part.functions[1].symbol = "user:no".into();
+    prj.parts.push(part);
+    prj.devices.entry("-K1".into()).or_default().parts.push(crate::parts::PartRef { number: "T.K".into(), count: 1, ..Default::default() });
+    let offered = |prj: &Project| device_functions(prj, None).into_iter().map(|u| (u.symbol, u.pins.join(" "))).collect::<Vec<_>>();
+    assert_eq!(offered(&prj), [("coil", "A1 A2".to_string()), ("user:no", "23 24".to_string())]);
+    prj.symbols.clear();
+    assert_eq!(offered(&prj)[1].0, "no");
+}
+
+#[test]
+fn the_part_editor_offers_the_built_in_symbols_and_those_of_the_project_by_kind() {
+    let (mut prj, _) = contactor();
+    prj.symbols[0].function_kind = Some(FnKind::Coil);
+    prj.symbols[1].function_kind = Some(FnKind::No);
+    prj.symbols[1].retired = true;
+    let offered = crate::parts::function_symbols(&prj);
+    let of = |key: &str| offered.iter().find(|s| s.key == key).map(|s| (s.kind, s.points));
+    assert_eq!((of("coil"), of("user:coil"), of("user:no")), (Some((FnKind::Coil, 2)), Some((FnKind::Coil, 2)), None));
+}

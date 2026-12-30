@@ -36,9 +36,11 @@ fn the_topology_is_stored_and_edited() {
     assert_eq!(sx["points"].as_array().unwrap().len(), 4);
     assert!(t["problems"].as_array().unwrap().iter().all(|p| p["problem"] != "unknown_node"), "{t}");
     let prj = s.project().unwrap();
-    let nx = prj.harnesses[0].nodes.iter().find(|n| n.id == "NX").unwrap();
+    let nx = prj.harnesses[0].nodes.iter().find(|n| n.name == "NX").unwrap();
     assert_eq!((nx.pos, nx.bend_radius), ([10.0, 20.0, 30.0], 25.0));
-    assert!(prj.harnesses[0].segments.iter().any(|x| x.start == start && x.end == "NX"));
+    let first = prj.harnesses[0].nodes.iter().find(|n| n.name == start).unwrap();
+    let nx = Place::Id(nx.id);
+    assert!(prj.harnesses[0].segments.iter().any(|x| x.start == Place::Id(first.id) && x.end == nx));
     // Wrong input.
     assert!(run(&mut s, "set_harness_segment", json!({ "harness": "-WH1", "id": "SY", "start": "NX" })).is_err());
     assert!(run(&mut s, "set_harness_segment", json!({ "harness": "-WH1", "id": "SX", "start": "NOPE" })).unwrap_err().contains("No node"));
@@ -50,11 +52,50 @@ fn the_topology_is_stored_and_edited() {
     let prj = s.project().unwrap();
     assert_eq!(prj.harnesses[0].nodes.iter().filter(|n| n.connectors.contains(&dev)).count(), 1);
     run(&mut s, "set_harness_node", json!({ "harness": "-WH1", "id": "NX", "remove": true })).unwrap();
-    assert!(!s.project().unwrap().harnesses[0].segments.iter().any(|x| x.start == "NX" || x.end == "NX"));
+    assert!(!s.project().unwrap().harnesses[0].segments.iter().any(|x| x.start == nx || x.end == nx));
     assert!(run(&mut s, "set_harness_node", json!({ "harness": "-WH1", "id": "NX", "remove": true })).is_err());
     let cleared = run(&mut s, "clear_harness_topology", json!({ "harness": "-WH1" })).unwrap();
     assert_eq!(cleared["cleared"], true);
     assert!(s.project().unwrap().harnesses[0].nodes.is_empty());
+}
+
+#[test]
+fn a_harness_is_laid_out_in_an_enclosure_and_taken_out_again() {
+    let mut s = demo_session();
+    let prj = s.project().unwrap();
+    let topology = |s: &mut Session| run(s, "harness_topology", json!({ "harness": "-WH1" })).unwrap();
+    let node = |t: &Value, id: &str| t["nodes"].as_array().unwrap().iter().find(|n| n["id"] == id).unwrap().clone();
+    // The last enclosure: its coordinates are not those of the layout.
+    let last = prj.layout.enclosures.len() - 1;
+    let (name, space) = (prj.layout.enclosures[last].name.clone(), prj.layout.enclosures[last].id);
+    run(&mut s, "store_harness_topology", json!({ "harness": "-WH1" })).unwrap();
+    let stored = s.project().unwrap().harnesses[0].clone();
+    assert!(topology(&mut s)["enclosure"].is_null());
+    let placed = run(&mut s, "place_harness", json!({ "harness": "-WH1", "enclosure": name })).unwrap();
+    assert_eq!(placed["enclosure"], name.as_str());
+    let h = s.project().unwrap().harnesses[0].clone();
+    assert_eq!(h.space, space);
+    let on = h.nodes.iter().find(|n| n.item != 0).unwrap().clone();
+    // Read and written again, the place is the same; the node is put by hand from now on.
+    let read = node(&placed, &on.name)["position"].clone();
+    let set = run(&mut s, "set_harness_node", json!({ "harness": "-WH1", "id": on.name, "x": read[0], "y": read[1], "z": read[2] })).unwrap();
+    assert_eq!(node(&set, &on.name)["position"], read);
+    let of = |s: &mut Session, id: u64| s.project().unwrap().harnesses[0].nodes.iter().find(|n| n.id == id).unwrap().clone();
+    assert_eq!(of(&mut s, on.id).item, 0);
+    // Its devices given again, it stands on them.
+    let devices = on.connectors.iter().map(|c| c.to_string()).collect::<Vec<_>>().join(",");
+    let set = run(&mut s, "set_harness_node", json!({ "harness": "-WH1", "id": on.name, "connectors": devices })).unwrap();
+    assert_eq!((of(&mut s, on.id).item, &node(&set, &on.name)["position"]), (on.item, &read));
+    // A node that takes them over is mounted, and the one that has none left stays where it stood.
+    let set = run(&mut s, "set_harness_node", json!({ "harness": "-WH1", "id": "NX", "connectors": devices })).unwrap();
+    assert_eq!((of(&mut s, on.id).item, &node(&set, &on.name)["position"], &node(&set, "NX")["position"]), (0, &read, &read));
+    run(&mut s, "set_harness_node", json!({ "harness": "-WH1", "id": "NX", "remove": true })).unwrap();
+    assert_eq!(run(&mut s, "release_harness", json!({ "harness": "-WH1" })).unwrap()["released"], true);
+    assert_eq!(run(&mut s, "release_harness", json!({ "harness": "-WH1" })).unwrap()["released"], false);
+    let h = s.project().unwrap().harnesses[0].clone();
+    assert_eq!((h.space, &h.segments), (0, &stored.segments));
+    assert!(run(&mut s, "place_harness", json!({ "harness": "-WH1", "enclosure": "+NOWHERE" })).unwrap_err().contains("No enclosure"));
+    assert!(run(&mut s, "release_harness", json!({ "harness": "-WH9" })).unwrap_err().contains("No harness"));
 }
 
 #[test]
@@ -96,13 +137,16 @@ fn the_harness_commands_make_typed_steps_that_undo() {
     let on = |tag: &str, prj: &Project| prj.harnesses.iter().find(|h| h.tag == tag).unwrap().clone();
     let prj = step(&p, &prj, "store_harness_topology", json!({ "harness": "-WH1" }), true, &[]);
     let prj = step(&p, &prj, "set_harness_node", json!({ "harness": "-WH1", "id": "NX", "x": 10.0, "y": 20.0, "z": 30.0, "bend_radius": 25.0 }), true, &[]);
-    let end = on("-WH1", &prj).nodes[0].id.clone();
+    let end = on("-WH1", &prj).nodes[0].name.clone();
     let prj = step(&p, &prj, "set_harness_segment", json!({ "harness": "-WH1", "id": "SX", "start": "NX", "end": end, "points": "10,20,100; 50,20,100" }), true, &[]);
     let prj = step(&p, &prj, "set_harness_protection", json!({ "harness": "-WH1", "id": "P1", "kind": "corrugated_tube", "part": "NW10", "start": 0.1 }), true, &[]);
     let prj = step(&p, &prj, "set_harness_fixing", json!({ "harness": "-WH1", "id": "F1", "kind": "cable_tie", "segment": "SX" }), true, &[]);
     let prj = step(&p, &prj, "set_harness_end", json!({ "harness": "-WH1", "device": "-S1", "terminal": "RING-M4", "strip": 6.0, "usage": "ring terminal" }), true, &[]);
     let prj = step(&p, &prj, "set_harness_part", json!({ "harness": "-WH1", "part": "BAG-1", "kind": "co_pack", "count": 3 }), true, &[]);
     let prj = step(&p, &prj, "set_harness_line", json!({ "harness": "-WH1", "line": "-W1" }), true, &[]);
+    let cabinet = prj.layout.enclosures[0].name.clone();
+    let prj = step(&p, &prj, "place_harness", json!({ "harness": "-WH1", "enclosure": cabinet }), true, &[]);
+    let prj = step(&p, &prj, "release_harness", json!({ "harness": "-WH1" }), true, &[]);
     let prj = step(&p, &prj, "clear_harness_topology", json!({ "harness": "-WH1" }), true, &[]);
     step(&p, &prj, "set_harness_node", json!({ "harness": "-WH1", "id": "NY", "x": 1.0 }), true, &[]);
 }
@@ -275,4 +319,180 @@ fn a_connection_a_line_carries_takes_the_line_along() {
     assert_eq!((of(&s).lines, of(&s).wires), (vec![line.id], vec![]));
     run(&mut s, "assign_harness", json!({ "harness": "", "connections": key.to_string() })).unwrap();
     assert!(of(&s).lines.is_empty());
+}
+
+#[test]
+fn a_clip_on_one_segment_stores_the_topology_and_refers_to_the_segment_by_id() {
+    let mut s = demo_session();
+    // One on all segments needs no stored topology.
+    run(&mut s, "set_harness_protection", json!({ "harness": "-WH1", "id": "P1", "segment": "" })).unwrap();
+    assert!(s.project().unwrap().harnesses[0].nodes.is_empty());
+    let f = run(&mut s, "set_harness_fixing", json!({ "harness": "-WH1", "id": "F1", "segment": "S1" })).unwrap();
+    assert_eq!((&f["id"], &f["segment"]), (&json!("F1"), &json!("S1")));
+    let h = s.project().unwrap().harnesses[0].clone();
+    let segment = h.segments.iter().find(|s| s.name == "S1").unwrap().id;
+    assert_eq!((&h.fixings[0].segment, &h.protections[0].segment), (&Place::Id(segment), &Place::Unset));
+    let ids: std::collections::BTreeSet<u64> = h.record_ids().collect();
+    assert_eq!(ids.len(), h.nodes.len() + h.segments.len() + 2);
+    // Changed again it keeps its ID; stored again the topology keeps the segment.
+    let f = run(&mut s, "set_harness_fixing", json!({ "harness": "-WH1", "id": "F1", "location": 0.75 })).unwrap();
+    assert_eq!((&f["segment"], &f["location"]), (&json!("S1"), &json!(0.75)));
+    run(&mut s, "store_harness_topology", json!({ "harness": "-WH1" })).unwrap();
+    let again = &s.project().unwrap().harnesses[0];
+    assert_eq!((again.fixings[0].id, &again.fixings[0].segment), (h.fixings[0].id, &Place::Id(segment)));
+    assert_eq!(again.record_ids().collect::<std::collections::BTreeSet<_>>(), ids);
+    // Laid out, it is not derived from its own bundle.
+    run(&mut s, "place_harness", json!({ "harness": "-WH1", "enclosure": "+CAB1" })).unwrap();
+    run(&mut s, "store_harness_topology", json!({ "harness": "-WH1" })).unwrap();
+    assert_eq!(s.project().unwrap().harnesses[0].record_ids().collect::<std::collections::BTreeSet<_>>(), ids);
+    // Its segment removed, the clip names it no more, also when another gets its name.
+    run(&mut s, "set_harness_segment", json!({ "harness": "-WH1", "id": "S1", "remove": true })).unwrap();
+    let t = run(&mut s, "harness_topology", json!({ "harness": "-WH1" })).unwrap();
+    assert!(t["problems"].as_array().unwrap().iter().any(|p| p["problem"] == "unknown_segment" && p["segment"] == format!("#{segment}")), "{t}");
+    // A part names a node by name and keeps it by ID.
+    let node = t["nodes"][0]["id"].clone();
+    let part = run(&mut s, "set_harness_part", json!({ "harness": "-WH1", "part": "LABEL", "node": node })).unwrap();
+    assert_eq!(part["node"], node);
+    let h = &s.project().unwrap().harnesses[0];
+    assert_eq!(h.parts[0].node, Place::Id(h.nodes[0].id));
+}
+
+#[test]
+fn a_segment_is_closed_and_named_in_a_routing_rule_by_the_commands() {
+    let mut s = demo_session();
+    let t = run(&mut s, "store_harness_topology", json!({ "harness": "-WH1" })).and_then(|_| run(&mut s, "harness_topology", json!({ "harness": "-WH1" }))).unwrap();
+    let (short, wire) = t["routes"].as_array().unwrap().iter().find_map(|r| Some((r["segments"][0].as_str()?.to_string(), format!("{}|{}", r["from"].as_str()?, r["to"].as_str()?)))).unwrap();
+    let old = t["segments"].as_array().unwrap().iter().find(|x| x["id"] == short.as_str()).unwrap().clone();
+    assert_eq!(old["closed"], false);
+    run(&mut s, "set_harness_segment", json!({ "harness": "-WH1", "id": "SX", "start": old["start"], "end": old["end"], "length": 99_999 })).unwrap();
+    let rule = run(&mut s, "add_route_rule", json!({ "wire": wire, "through": "-WH1:SX" })).unwrap();
+    assert_eq!((&rule["steps"][0]["harness"], &rule["steps"][0]["name"], &rule["steps"][0]["take"]), (&json!("-WH1"), &json!("SX"), &json!("through")));
+    let of = |t: &Value| t["routes"].as_array().unwrap().iter().filter(|r| r["segments"].as_array().is_some_and(|s| s.iter().any(|x| x == "SX"))).map(|r| format!("{}|{}", r["from"].as_str().unwrap(), r["to"].as_str().unwrap())).collect::<Vec<_>>();
+    let t = run(&mut s, "harness_topology", json!({ "harness": "-WH1" })).unwrap();
+    assert!(!of(&t).is_empty() && of(&t).iter().all(|w| *w == wire), "{:?}", of(&t));
+    let t = run(&mut s, "set_harness_segment", json!({ "harness": "-WH1", "id": "SX", "closed": true })).unwrap();
+    assert!(of(&t).is_empty());
+    let rules = run(&mut s, "list_route_rules", json!({})).unwrap();
+    assert!(rules["problems"][0].as_str().unwrap().contains("is closed"), "{rules}");
+    assert!(run(&mut s, "add_route_rule", json!({ "wire": wire, "avoid": "-WH1:S99" })).unwrap_err().contains("No segment"));
+}
+
+/// The wires of -WH1: in the bundle or not, their length and whether the panel layout routes them.
+/// The panel wiring, its report, the wire list, the harness report, the harness interface, the
+/// processing list and KBL give the same length.
+fn lengths(prj: &Project) -> Vec<(bool, f32, bool)> {
+    use openecraft_analysis::reports::table;
+    use openecraft_core::harness::joined;
+    use openecraft_core::model::ReportKind;
+    use openecraft_harness_formats::{harness_export, kbl};
+    let an = openecraft_analysis::checked_analysis(prj);
+    let ws = harness::wires(prj, &an, "-WH1");
+    let doc = harness_export::document(prj, &an, Some("-WH1")).unwrap();
+    let rows = harness_export::processing_rows(prj, &an, Some("-WH1")).unwrap();
+    let kbl = kbl::export(prj, &an, Some("-WH1")).unwrap();
+    let tables = [table(prj, &an, ReportKind::PanelWiring), openecraft_core::exporters::wire_list::production_wire_list(prj, &an)];
+    let report = table(prj, &an, ReportKind::HarnessData);
+    for (w, json) in ws.iter().zip(doc["harnesses"][0]["wires"].as_array().unwrap()) {
+        let (from, to, mm) = (joined(&w.from), joined(&w.to), format!("{:.0}", w.length));
+        let routed = an.wiring.iter().find(|r| r.from == from && r.to == to);
+        assert_eq!(routed.map(|r| (r.length, r.bundled.is_some())), w.routed.then_some((w.length, w.bundled)), "{from} {to}");
+        assert!((json["length_mm"].as_f64().unwrap() as f32 - w.length).abs() < 0.06, "{json}");
+        assert_eq!(json["length_source"], if w.bundled { "topology" } else if w.routed { "panel" } else { json["length_source"].as_str().unwrap() });
+        let list = rows.iter().find(|r| r.contains(&from) && r.contains(&to)).unwrap();
+        assert!(list.iter().any(|c| c.parse::<f32>().is_ok_and(|l| (l - w.length).abs() < 0.06)), "{list:?} {}", w.length);
+        assert!(kbl.contains(format!("{:.3}", w.length).trim_end_matches('0').trim_end_matches('.')), "{}", w.length);
+        for t in tables.iter().filter(|_| w.routed) {
+            let row = t.rows.iter().find(|r| r.contains(&from) && r.contains(&to)).unwrap();
+            assert!(row.contains(&mm), "{row:?} {mm}");
+        }
+        assert!(report.rows.iter().any(|r| r.iter().any(|c| c.trim_end_matches(" *").parse::<f32>().is_ok_and(|l| (l - w.length).abs() < 0.51))), "{mm} in the harness report");
+    }
+    ws.iter().map(|w| (w.bundled, w.length, w.routed)).collect()
+}
+
+/// The test of roadmap 2.42 for the designed bundle.
+#[test]
+fn a_harness_laid_out_in_its_cabinet_gives_the_routes_and_lengths_of_its_wires() {
+    use openecraft_core::harness::topology::{self, polyline_length};
+    use openecraft_core::panel::{item_box, Face, ItemKind, DOOR_LOOP};
+    use openecraft_core::{archive, storage};
+    let (p, mut prj) = crate::builtin::step_testing::setup();
+    let mut h = openecraft_core::history::History::new(&prj);
+    let mut states = vec![prj.clone()];
+    let mut go = |prj: &mut Project, name: &str, args: Value| {
+        p.run_txn(p.command(name).unwrap(), &mut h, prj, openecraft_core::engine::Origin::Cli, true, args.as_object().unwrap()).unwrap_or_else(|e| panic!("{name}: {e}"));
+        states.push(prj.clone());
+    };
+    let drawn = lengths(&prj);
+    go(&mut prj, "store_harness_topology", json!({ "harness": "-WH1" }));
+    // (A wire the panel layout does not route has its length along a stored bundle anyway.)
+    let routed = |v: &[(bool, f32, bool)]| v.iter().filter(|w| w.2).copied().collect::<Vec<_>>();
+    assert_eq!(routed(&lengths(&prj)), routed(&drawn), "a stored bundle in no enclosure changes no length");
+    go(&mut prj, "place_harness", json!({ "harness": "-WH1", "enclosure": "+CAB1" }));
+    let cabinet = prj.layout.enclosures.iter().position(|e| e.name == "+CAB1").unwrap();
+    let placed = prj.clone();
+
+    // Every wire over the hinge has its loop, none is in a duct of its own way, and the 3D view shows the bundle.
+    let an = openecraft_analysis::checked_analysis(&prj);
+    let mut over = 0;
+    for (i, w) in an.wiring.iter().enumerate().filter(|(_, w)| w.bundled.is_some()) {
+        let b = w.bundled.as_ref().unwrap();
+        let crosses = w.door.0.is_some() != w.door.1.is_some();
+        over += usize::from(crosses);
+        assert!(!crosses || w.length + 0.1 >= polyline_length(&b.points) + prj.layout.wire_reserve + DOOR_LOOP, "{} {}", w.from, w.to);
+        assert!(w.route.runs.is_empty() && w.door_routes == (None, None));
+        let shown = an.routing.items.iter().find(|it| it.wire == Some(i)).unwrap();
+        assert!(shown.routed() && shown.points.first() == b.points.first() && shown.points.last() == b.points.last() && shown.length == w.length);
+    }
+    assert!(over > 0);
+    let first = lengths(&prj);
+
+    // A segment set to a length gives it to its wires, in place of its own with the loop. (One that alone leads to a node: round
+    // another its wires would take the shorter way.)
+    let (t, ws) = (topology::of(&prj, &an, "-WH1").unwrap(), harness::wires(&prj, &an, "-WH1"));
+    let alone = |s: usize| [t.segments[s].start, t.segments[s].end].iter().any(|n| t.segments.iter().filter(|o| o.start == *n || o.end == *n).count() == 1);
+    let s = (0..t.segments.len()).find(|&s| alone(s) && t.segments[s].wires.iter().any(|&w| ws[w].bundled)).unwrap();
+    let seg = t.segments[s].name.clone();
+    go(&mut prj, "set_harness_segment", json!({ "harness": "-WH1", "id": seg, "length": t.segments[s].physical + 1000.0 }));
+    let second = lengths(&prj);
+    for (i, (a, b)) in first.iter().zip(&second).enumerate().filter(|(_, (a, _))| a.0) {
+        let (more, through) = (b.1 - a.1, t.segments[s].wires.contains(&i));
+        assert!(if through { (1000.0 - 2.0 * DOOR_LOOP - 0.1..1000.1).contains(&more) } else { more.abs() < 0.1 }, "wire {i}: {a:?} {b:?}");
+    }
+
+    // A clip and a sleeve change no length; a segment moved does.
+    go(&mut prj, "set_harness_fixing", json!({ "harness": "-WH1", "id": "F1", "kind": "clip", "segment": seg }));
+    go(&mut prj, "set_harness_protection", json!({ "harness": "-WH1", "id": "P1", "kind": "sleeve", "segment": seg, "start": 0.1, "end": 0.9 }));
+    assert_eq!(lengths(&prj), second);
+    go(&mut prj, "set_harness_segment", json!({ "harness": "-WH1", "id": seg, "length": 0.0, "points": "50,900,60" }));
+    let third = lengths(&prj);
+    assert!(t.segments[s].wires.iter().filter(|&&w| ws[w].bundled).all(|&w| (third[w].1 - first[w].1).abs() > 1.0));
+
+    // Along a duct it fills it.
+    let e = &prj.layout.enclosures[cabinet];
+    let duct = e.items.iter().find(|i| i.kind == ItemKind::Duct && i.face == Face::Plate && i.w > i.h).unwrap().clone();
+    let (low, high) = item_box(e, &duct);
+    let (y, z) = ((low[1] + high[1]) / 2.0, (low[2] + high[2]) / 2.0);
+    let points = format!("{},{y},{z}; {},{y},{z}", low[0] + 10.0, high[0] - 10.0);
+    go(&mut prj, "set_harness_segment", json!({ "harness": "-WH1", "id": seg, "points": points }));
+    let an = openecraft_analysis::checked_analysis(&prj);
+    let through = an.wiring.iter().filter_map(|w| w.bundled.as_ref()).filter(|b| b.runs.iter().any(|(_, r)| r.duct == duct.id && r.to - r.from > duct.w - 25.0)).count();
+    let fill = |an: &openecraft_core::analysis::Analysis| an.duct_fill.iter().find(|f| f.duct == duct.id).map_or(0, |f| f.total_wires);
+    assert!(through > 0 && fill(&an) >= through && fill(&an) > fill(&openecraft_analysis::checked_analysis(&placed)));
+
+    // The same from a file and from a folder, and undo gives the first results.
+    let last = lengths(&prj);
+    let (file, folder) = (archive::convert(&prj.to_json()).unwrap().0, storage::join(&storage::split(&prj).unwrap()).unwrap().0);
+    for again in [file, folder] {
+        assert_eq!(again.harnesses, prj.harnesses);
+        assert_eq!(lengths(&again), last);
+    }
+    for before in states.iter().rev().skip(1) {
+        h.undo(&mut prj);
+        assert_eq!(&prj, before);
+        if *before == placed {
+            assert_eq!(lengths(&prj), first);
+        }
+    }
+    assert_eq!(lengths(&prj), drawn);
 }

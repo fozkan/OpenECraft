@@ -50,6 +50,7 @@ Average illuminance	Illuminamento medio
 Barrier	Barriera
 Below	Sotto
 Bill of materials	Distinta base
+Black	Nero
 Bold	Grassetto
 Bottom	Fondo
 Bottom with removable gland plate	Fondo con piastra passacavi rimovibile
@@ -758,6 +759,7 @@ Reset filter	Reimposta filtro
 Resistor	Resistore
 Resolution	Risoluzione
 Responsible for the content	Responsabile dei contenuti
+Restore	Ripristina
 Result	Risultato
 Reviewer	Revisore
 Revision	Revisione
@@ -1008,6 +1010,7 @@ Warning	Avviso
 Warnings	Avvisi
 Weather file (EPW)	File meteo (EPW)
 Weight	Peso
+White	Bianco
 Why the message is accepted	Perché il messaggio viene accettato
 Width	Larghezza
 Width and height must be greater than 0	Larghezza e altezza devono essere maggiori di 0
@@ -1028,6 +1031,7 @@ Yes	Sì
 Yes / no	Sì / no
 Zs max (Ω)	Zs max (Ω)
 access denied	accesso negato
+and {} more parts	e altri {} articoli
 approved	approvato
 bonded	collegato
 female	femmina

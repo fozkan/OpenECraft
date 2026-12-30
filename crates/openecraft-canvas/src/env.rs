@@ -1,11 +1,13 @@
 //! The settings of the 2D and 3D environment of the user (roadmap F27B.9): the size of the
 //! grips, the key points of the object snap, the colours of the selection, the highlight
-//! and new objects, the axis triad of the 3D view. They are settings of this computer
-//! (`openecraft_core::settings`), read where the views draw.
+//! and new objects, the axis triad of the 3D view: settings of this computer
+//! (`openecraft_core::settings`), read where the views draw; and the sheets of the flat views.
 
 use egui::Color32;
-use std::sync::atomic::{AtomicBool, Ordering};
 use openecraft_core::settings::{self, HIGHLIGHT_COLOR, NEW_OBJECT_COLOR, SELECTION_COLOR};
+use openecraft_i18n::tr_const;
+use serde::{Deserialize, Serialize};
+use std::cell::Cell;
 
 fn color(key: &str) -> Option<Color32> {
     settings::color(key).map(|[r, g, b]| Color32::from_rgb(r, g, b))
@@ -66,16 +68,48 @@ pub fn axis_triad() -> bool {
     settings::axis_triad()
 }
 
-static DARK_SHEETS: AtomicBool = AtomicBool::new(false);
-
-/// Whether the sheets are drawn dark in the dark theme; off (the default) they stay white
-/// (Settings › Appearance, kept by the editor).
-pub fn dark_sheets() -> bool {
-    DARK_SHEETS.load(Ordering::Relaxed)
+/// The colour of the sheets on the screen (Settings › Appearance › Sheets); prints and exports
+/// stay on white paper.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Sheet {
+    #[default]
+    White,
+    LightGrey,
+    DarkGrey,
+    Black,
 }
 
-pub fn set_dark_sheets(dark: bool) {
-    DARK_SHEETS.store(dark, Ordering::Relaxed);
+impl Sheet {
+    pub const ALL: [Sheet; 4] = [Sheet::White, Sheet::LightGrey, Sheet::DarkGrey, Sheet::Black];
+
+    /// Shown in the settings (translate with `tr`).
+    pub fn title(self) -> &'static str {
+        match self {
+            Sheet::White => tr_const!("White"),
+            Sheet::LightGrey => tr_const!("Light grey"),
+            Sheet::DarkGrey => tr_const!("Dark grey"),
+            Sheet::Black => tr_const!("Black"),
+        }
+    }
+
+    /// Whether what is drawn on it is light.
+    pub fn is_dark(self) -> bool {
+        matches!(self, Sheet::DarkGrey | Sheet::Black)
+    }
+}
+
+thread_local! {
+    // The views are drawn on the thread of the window.
+    static SHEET: Cell<Sheet> = const { Cell::new(Sheet::White) };
+}
+
+/// The sheets the views draw (kept by the editor).
+pub fn sheet() -> Sheet {
+    SHEET.get()
+}
+
+pub fn set_sheet(sheet: Sheet) {
+    SHEET.set(sheet);
 }
 
 #[cfg(test)]

@@ -8,17 +8,18 @@ use crate::engine::PROJECT;
 use crate::geom::{p, R};
 use crate::issue::{Issue, Severity};
 use crate::issue;
-use crate::macro_class::MacroClassExt;
+use crate::macro_class::{MacroClassExt, Placed};
 use crate::macros::{Macro, MacroExt, MacroLibrary, MacroRepresentation};
 use crate::model::macro_class::{Child, ChildKind, Children, Values};
 use crate::model::{Page, Project};
 use crate::ops::{self, Clip};
 use crate::routing;
 pub use crate::model::macro_box::{MacroBox, MadeBy};
-pub use change::{Changed, Overwritten};
+pub use change::{Changed, Keep, Overwritten};
 use openecraft_i18n::{tr, tr_fmt};
 use std::collections::{BTreeMap, BTreeSet};
 
+pub mod by_hand;
 mod change;
 
 /// FNV-1a fingerprint of a macro's content (its clip as JSON).
@@ -133,10 +134,16 @@ pub fn of_page(m: &Macro, values: &BTreeMap<String, String>, by: MadeBy) -> Macr
     MacroBox { source: hash(&format!("{} {}", b.source, m.page_description)), made_by: Some(by), ..b }
 }
 
+/// The children of the box of a page that was just filled with `placed`, which gave it `items`: also those of a macro
+/// without parameters, so that a newer one of it finds its symbols again.
+pub fn children_of_page(page: &Page, items: &[u64], placed: &Placed) -> Children {
+    children_on(page, &items.iter().copied().collect(), &placed.clip, &placed.children)
+}
+
 /// Items of a box that still exist.
 pub fn live_items(page: &Page, b: &MacroBox) -> BTreeSet<u64> {
     let all: BTreeSet<u64> = ops::all_ids(page).into_iter().collect();
-    b.items.iter().copied().filter(|i| all.contains(i)).collect()
+    b.generated_items().into_iter().filter(|i| all.contains(i)).collect()
 }
 
 /// The area of a box on its page (its items' bounds); `None` once all items are gone.
@@ -291,7 +298,7 @@ fn update_box(prj: &mut Project, lib: &MacroLibrary, pi: usize, b: &MacroBox, m:
         return Ok(());
     }
     let had = placed_from(prj, was, b);
-    change::apply(prj, (pi, held), b, had.as_ref(), m, &b.values)?;
+    change::apply(prj, (pi, held), b, had.as_ref(), m, &b.values, &Keep::default())?;
     crate::macros::keep(prj, m);
     Ok(())
 }
@@ -380,7 +387,7 @@ fn replace(prj: &mut Project, pi: usize, b: &MacroBox, m: &Macro) {
 }
 
 /// The macros the project has under `name`, in its standards and in General: the one the name stands for now first.
-fn versions<'a>(prj: &'a Project, name: &str) -> Vec<&'a Macro> {
+pub fn versions<'a>(prj: &'a Project, name: &str) -> Vec<&'a Macro> {
     let standards = prj.standards.libraries.values().flat_map(|l| &l.component_class);
     let all = prj.component_classes.iter().chain(standards).map(|m| &**m).filter(|m| m.name == name);
     crate::macros::of_project(prj, name).into_iter().chain(all).collect()
@@ -493,14 +500,19 @@ pub fn set_values(prj: &mut Project, page_i: usize, id: u64, set: &BTreeMap<Stri
     };
     let m = m.with_variant(wanted).ok_or_else(|| tr_fmt!("Macro {} has no variant {}", m.name, wanted))?;
     let m = of_box(&m, "", &b).ok_or_else(|| tr_fmt!("Unknown representation type: {}", b.representation))?;
-    change::apply(prj, (page_i, &BTreeSet::new()), &b, had.as_ref(), &m, &values)
+    change::apply(prj, (page_i, &BTreeSet::new()), &b, had.as_ref(), &m, &values, &Keep::default())
 }
 
 /// Gives the box `id` of page `page_i` the macro `m` with `values` in place, as [`set_values`] does, whatever macro it
 /// is (one with placeholders alone, a newer one) and whatever page. `had` is the macro it was placed from, if known.
 pub fn change(prj: &mut Project, page_i: usize, id: u64, had: Option<&Macro>, m: &Macro, values: &Values) -> Result<Changed, String> {
+    change_except(prj, page_i, id, had, m, values, &Keep::default())
+}
+
+/// [`change`] that leaves alone what `keep` names. Refused where the new drawing leaves no place for it.
+pub fn change_except(prj: &mut Project, page_i: usize, id: u64, had: Option<&Macro>, m: &Macro, values: &Values, keep: &Keep) -> Result<Changed, String> {
     let b = prj.pages[page_i].macro_boxes.iter().find(|b| b.id == id).cloned().ok_or_else(|| tr("Unknown macro box").to_string())?;
-    change::apply(prj, (page_i, &BTreeSet::new()), &b, had, m, values)
+    change::apply(prj, (page_i, &BTreeSet::new()), &b, had, m, values, keep)
 }
 
 /// The macro that gives the input `input` of the placed symbol `id` of page `page_i` its value: it would undo a value

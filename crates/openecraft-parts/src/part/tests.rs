@@ -150,3 +150,14 @@ fn a_component_has_no_quantity_that_is_not_finite() {
         assert!(read.len() == 1 && read[0].quantity == 1.0 && read[0].number == text, "{text}");
     }
 }
+
+#[test]
+fn a_function_keeps_its_symbol_and_mark_and_one_without_is_written_as_before() {
+    let t = FunctionTemplate { symbol: "user:coil".into(), default: true, ..FunctionTemplate::new(FnKind::Coil, "A1 A2") };
+    assert_eq!(serde_json::from_str::<FunctionTemplate>(&serde_json::to_string(&t).unwrap()).unwrap(), t);
+    // As every version before wrote it.
+    let old = r#"{"kind":"Coil","pins":"A1 A2","description":""}"#;
+    let read: FunctionTemplate = serde_json::from_str(old).unwrap();
+    assert_eq!(read, FunctionTemplate::new(FnKind::Coil, "A1 A2"));
+    assert_eq!(serde_json::to_string(&read).unwrap(), old);
+}

@@ -2,7 +2,7 @@
 
 use openecraft_parts::portal::AttachmentKind;
 use openecraft_parts::xml::{self, Element};
-use openecraft_parts::Part;
+use openecraft_parts::{Manufacturers, Part};
 use sevenz_rust2::{ArchiveReader, Password};
 use std::io::{Cursor, Read};
 
@@ -265,21 +265,21 @@ fn add(out: &mut Vec<EdzFile>, part: &str, item_type: &str, path: &str, data: &[
 
 /// Reads an EDZ file: its parts with their files.
 pub fn read(bytes: &[u8]) -> Result<Edz, String> {
-    read_with_library(bytes,&[])
+    read_with_library(bytes, &[], &openecraft_parts::BUILT_IN)
 }
 
-pub(crate) fn read_with_library(bytes: &[u8], mappings: &[openecraft_core::symlib::UserSymbol]) -> Result<Edz,String> {
-    read_files(unpack(bytes)?, mappings)
+pub(crate) fn read_with_library(bytes: &[u8], mappings: &[openecraft_core::symlib::UserSymbol], makers: &Manufacturers) -> Result<Edz, String> {
+    read_files(unpack(bytes)?, mappings, makers)
 }
 
 /// The parts of the files of an EDZ archive (path, content).
-pub(crate) fn read_files(files: Vec<(String, Vec<u8>)>, mappings: &[openecraft_core::symlib::UserSymbol]) -> Result<Edz, String> {
+pub(crate) fn read_files(files: Vec<(String, Vec<u8>)>, mappings: &[openecraft_core::symlib::UserSymbol], makers: &Manufacturers) -> Result<Edz, String> {
     let is_xml = |path: &str| path.to_lowercase().ends_with(".xml") && !path.eq_ignore_ascii_case("manifest.xml");
     let texts: Vec<String> = files.iter().filter(|(p, _)| is_xml(p)).map(|(_, d)| text(d)).collect();
     if texts.is_empty() {
         return Err("the EDZ file has no parts".into());
     }
-    let mut parts = openecraft_parts::from_eplan_documents(&texts.iter().map(String::as_str).collect::<Vec<_>>())?;
+    let mut parts = openecraft_parts::from_eplan_documents_with(&texts.iter().map(String::as_str).collect::<Vec<_>>(), makers)?;
     for p in &mut parts {
         p.migrate_tech_data();
     }

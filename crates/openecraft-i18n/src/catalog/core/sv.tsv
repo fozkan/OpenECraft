@@ -480,7 +480,6 @@ Cylinder, single-acting	Cylinder, enkelverkande
 DC +	DC +
 DC -	DC -
 DC control circuits should be blue (IEC 60204-1, 13.2.4)	DC-styrkretsar bör vara blå (IEC 60204-1, 13.2.4)
-DC control circuits should be blue (NFPA 79, 13.2.4)	DC-styrkretsar bör vara blå (NFPA 79, 13.2.4)
 DC/DC converter	DC/DC-omvandlare
 DGP {}	DGP {}
 DIN 40719-2 / IEC 61346-2 (older schematics)	DIN 40719-2 / IEC 61346-2 (äldre scheman)
@@ -973,7 +972,6 @@ Inductive sensor, 2-wire	Induktiv givare, 2-tråds
 Inductive sensor, 3-wire	Induktiv givare, 3-tråds
 Inductor	Induktor
 Inductor, choke	Induktor, drossel
-Industrial control panels for North America: listed components, AWG cross-sections, conductor colours	Industriella styrskåp för Nordamerika: listade komponenter, AWG-tvärsnitt, ledarfärger
 Info	Information
 Initial value	Startvärde
 Inner wall	Innervägg
@@ -1148,6 +1146,7 @@ Macro {} comes from standard {}, further down the list than {}	Makrot {} kommer 
 Macro {} has no variant {}	Makro {} har ingen variant {}
 Macro {}: the project no longer has the macro this box was placed from. Update the box first	Makro {}: projektet har inte längre det makro som den här rutan placerades från. Uppdatera rutan först
 Macro {}: the project no longer has the macro this box was placed from. Updating the box draws the one of the standard {} instead	Makro {}: projektet har inte längre det makro som den här rutan placerades från. En uppdatering av rutan ritar i stället det i standarden {}
+Macros {} and {} have the same item number {}	Makrona {} och {} har samma objektnummer {}
 Magnetic sensor	Magnetisk givare
 Magnetic trip current	Magnetisk utlösningsström
 Main bonding	Skyddspotentialutjämning
@@ -2705,7 +2704,6 @@ Zener diode	Zenerdiod
 above	ovan
 accepted	accepterad
 added	tillagd
-and {} more parts	och {} artiklar till
 and {} more task areas	och {} synuppgiftsområden till
 another sender took over the lock	en annan avsändare tog över låset
 auto: {} (cable {})	auto: {} (kabel {})

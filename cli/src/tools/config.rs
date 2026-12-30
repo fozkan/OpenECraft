@@ -97,6 +97,17 @@ pub static TOOLS: &[Tool] = &[
         run: list_macros,
     },
     Tool {
+        name: "set_macro_number",
+        help: tr_const!("Gives a macro of a macro library file an item number of its own, in place of the one its category and name give"),
+        params: &[
+            param("macros", Kind::Str, tr_const!("Macro library file (JSON, exported by the editor)")),
+            param("name", Kind::Str, tr_const!("Macro name")),
+            param("number", Kind::Str, tr_const!("Item number, segments joined by dots, e.g. 1.10.20; empty: takes it back")),
+        ],
+        needs_project: false,
+        run: set_macro_number,
+    },
+    Tool {
         name: "delete_macro",
         help: tr_const!("Removes a macro, or one of its further variants, from a macro library file"),
         params: &[
@@ -279,7 +290,7 @@ fn list_macros(_: &mut Session, a: &Args) -> Result<Value, String> {
             json!({
                 "name": m.name,
                 "category": m.category,
-                "number": openecraft_core::item_numbers::macro_number(&m.category, &m.name).map(|n| n.to_string()),
+                "number": openecraft_core::item_numbers::number_of_macro(m).map(|n| n.to_string()),
                 "description": m.description,
                 "kind": kind_name(m),
                 "variants": m.variant_names(),
@@ -293,6 +304,15 @@ fn list_macros(_: &mut Session, a: &Args) -> Result<Value, String> {
         })
         .collect();
     Ok(json!({ "macros": list }))
+}
+
+fn set_macro_number(_: &mut Session, a: &Args) -> Result<Value, String> {
+    let (path, name) = (a.req("macros"), a.req("name"));
+    let mut lib = read_library(path)?;
+    openecraft_core::item_numbers::set_macro_number(&mut lib.macros, name, a.req("number"))?;
+    write_library(path, &lib)?;
+    let number = lib.get(name).and_then(openecraft_core::item_numbers::number_of_macro).map(|n| n.to_string());
+    Ok(json!({ "macro": name, "number": number }))
 }
 
 fn delete_macro(_: &mut Session, a: &Args) -> Result<Value, String> {

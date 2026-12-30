@@ -8548,6 +8548,69 @@
           "description": "Active channel of a safety pair",
           "title": "plc.active_channel"
         },
+        "0.546": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "bool": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "bool"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "Without sensor / actuator search",
+          "title": "plc.no_target_search"
+        },
+        "0.549": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "bool": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "bool"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "The motors behind it run together",
+          "title": "device.motors_together"
+        },
+        "0.550": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "bool": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "bool"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "The motors behind a protective device run together",
+          "title": "project.motors_together"
+        },
         "0.76": {
           "anyOf": [
             {

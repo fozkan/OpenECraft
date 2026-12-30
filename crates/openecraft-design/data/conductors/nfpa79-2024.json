@@ -1,0 +1,148 @@
+{
+ "id": "nfpa79-2024",
+ "standard": "NFPA 79",
+ "edition": "2024",
+ "note": "Values read by software from the pages of the standard; no person has checked them against it.",
+ "rules": "nfpa70-2026",
+ "columns": [60, 75, 90],
+ "ambient": 30,
+ "loaded": 3,
+ "ampacity": [
+  {
+   "table": "table 12.5.1",
+   "install": "raceway",
+   "material": "copper",
+   "rows": [
+    ["30 AWG", null, 0.5, 0.5],
+    ["28 AWG", null, 0.8, 0.8],
+    ["26 AWG", null, 1, 1],
+    ["24 AWG", 2, 2, 2],
+    ["22 AWG", 3, 3, 3],
+    ["20 AWG", 5, 5, 5],
+    ["18 AWG", 7, 7, 14],
+    ["16 AWG", 10, 10, 18],
+    ["14 AWG", 15, 20, 25],
+    ["12 AWG", 20, 25, 30],
+    ["10 AWG", 30, 35, 40],
+    ["8 AWG", 40, 50, 55],
+    ["6 AWG", 55, 65, 75],
+    ["4 AWG", 70, 85, 95],
+    ["3 AWG", 85, 100, 115],
+    ["2 AWG", 95, 115, 130],
+    ["1 AWG", 110, 130, 145],
+    ["1/0 AWG", 125, 150, 170],
+    ["2/0 AWG", 145, 175, 195],
+    ["3/0 AWG", 165, 200, 225],
+    ["4/0 AWG", 195, 230, 260],
+    ["250 kcmil", 215, 255, 290],
+    ["300 kcmil", 240, 285, 320],
+    ["350 kcmil", 260, 310, 350],
+    ["400 kcmil", 280, 335, 380],
+    ["500 kcmil", 320, 380, 430],
+    ["600 kcmil", 355, 420, 475],
+    ["700 kcmil", 385, 460, 520],
+    ["750 kcmil", 400, 475, 535],
+    ["800 kcmil", 410, 490, 555],
+    ["900 kcmil", 435, 520, 585],
+    ["1000 kcmil", 455, 545, 615]
+   ]
+  }
+ ],
+ "correction": {
+  "table": "table 12.5.5(a)",
+  "rows": [
+   [21, 25, 1.08, 1.05, 1.04],
+   [26, 30, 1, 1, 1],
+   [31, 35, 0.91, 0.94, 0.96],
+   [36, 40, 0.82, 0.88, 0.91],
+   [41, 45, 0.71, 0.82, 0.87],
+   [46, 50, 0.58, 0.75, 0.82],
+   [51, 55, 0.41, 0.67, 0.76],
+   [56, 60, null, 0.58, 0.71],
+   [61, 70, null, 0.33, 0.58],
+   [71, 80, null, null, 0.41]
+  ]
+ },
+ "bundling": {
+  "table": "table 12.5.5(b)",
+  "rows": [
+   [4, 6, 0.8],
+   [7, 9, 0.7],
+   [10, 20, 0.5],
+   [21, 30, 0.45],
+   [31, 40, 0.4],
+   [41, null, 0.35]
+  ]
+ },
+ "motor_conductor": {
+  "table": "12.5.3",
+  "several": "12.5.4",
+  "percent": 125
+ },
+ "motor_protection": {
+  "table": "table 7.2.10.1.1",
+  "columns": ["AC-2", "AC-3", "AC-4"],
+  "rows": [
+   ["ntd_r", 300, 300, 300],
+   ["ntd_j", 300, 300, 300],
+   ["ntd_cc", 300, 300, 300],
+   ["ntd_t", 300, 300, 300],
+   ["td_rk5", 150, 175, 175],
+   ["td_rk1", 150, 175, 175],
+   ["td_j", 150, 175, 225],
+   ["td_cc", 150, 300, 300],
+   ["instantaneous", 800, 800, 800],
+   ["breaker", 150, 250, 250]
+  ],
+  "breaker_at_least": 15,
+  "starting_table": "7.2.10.1.5 to 7.2.10.1.8",
+  "starting": [
+   ["ntd_j", 400],
+   ["ntd_cc", 400],
+   ["ntd_t", 400],
+   ["td_rk5", 225],
+   ["td_rk1", 225],
+   ["td_j", 225],
+   ["td_cc", 400],
+   ["breaker", 400]
+  ],
+  "starting_breaker": [100, 300]
+ },
+ "minimum": [
+  ["power, raceway", "14 AWG", "12.6.1"],
+  ["power, inside", "18 AWG", "12.6.1.1 to 12.6.1.2"],
+  ["power, cable", "18 AWG", "12.6.1.1 to 12.6.1.2"],
+  ["control, raceway", "16 AWG", "12.6.2"],
+  ["control, inside", "18 AWG", "12.6.3"],
+  ["control, cable", "18 AWG", "12.6.2"],
+  ["io, raceway", "24 AWG", "12.6.4.1"],
+  ["io, inside", "26 AWG", "12.6.4.2"],
+  ["io, cable", "30 AWG", "12.6.4.3"]
+ ],
+ "small_power": {
+  "table": "12.6.1.1 and 12.6.1.2",
+  "columns": ["other", "motor, overload class 10", "motor, overload class 20"],
+  "rows": [
+   ["16 AWG", 8, 8, 5.5],
+   ["18 AWG", 5.6, 5, 3.5]
+  ]
+ },
+ "group_protection": {
+  "table": "table 7.2.10.4",
+  "rows": [
+   ["14 AWG", 60],
+   ["12 AWG", 80],
+   ["10 AWG", 100],
+   ["8 AWG", 150],
+   ["6 AWG", 200],
+   ["4 AWG", 250],
+   ["3 AWG", 300],
+   ["2 AWG", 350],
+   ["1 AWG", 400],
+   ["1/0 AWG", 500],
+   ["2/0 AWG", 600],
+   ["3/0 AWG", 700],
+   ["4/0 AWG", 800]
+  ]
+ }
+}

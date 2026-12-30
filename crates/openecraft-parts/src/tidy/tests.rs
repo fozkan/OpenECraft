@@ -65,13 +65,13 @@ fn single_pieces_are_one_quantity_unit() {
 
 #[test]
 fn a_part_is_tidied_and_found_by_the_name_of_its_manufacturer() {
-    let mut p = Part { manufacturer: "Siemens".into(), supplier: "Siemens".into(), voltage: "24".into(), quantity_unit: "Stück".into(), certificates: "IEC 62061\r\nIEC 61508\nUL: E1".into(), ..Default::default() };
-    part(&mut p);
-    assert_eq!((p.manufacturer.as_str(), p.supplier.as_str(), p.voltage.as_str(), p.quantity_unit.as_str()), ("SIE", "SIE", "24 V", "Piece"));
+    let mut p = Part { manufacturer: "SIE".into(), supplier: "siemens".into(), voltage: "24".into(), quantity_unit: "Stück".into(), certificates: "IEC 62061\r\nIEC 61508\nUL: E1".into(), ..Default::default() };
+    part(&mut p, &crate::BUILT_IN);
+    assert_eq!((p.manufacturer.as_str(), p.supplier.as_str(), p.voltage.as_str(), p.quantity_unit.as_str()), ("Siemens", "Siemens", "24 V", "Piece"));
     assert_eq!(p.certificates, "IEC 62061\nIEC 61508\nUL: E1");
-    assert!(p.matches_text("siemens"));
+    assert!(p.matches_text("siemens") && p.matches_text("SIE"));
     let before = p.clone();
-    part(&mut p);
+    part(&mut p, &crate::BUILT_IN);
     assert_eq!(p, before);
 }
 
@@ -83,5 +83,26 @@ fn the_manufacturer_codes_are_documented() {
     }
     for (alias, code) in ALIASES {
         assert!(docs.contains(&format!("| {alias} | `{code}` |")), "{alias}");
+    }
+}
+
+#[test]
+fn an_import_writes_the_name_the_catalogs_have() {
+    let read = |maker: &str| {
+        let mut p = Part { manufacturer: maker.into(), supplier: maker.into(), ..Default::default() };
+        part(&mut p, &crate::BUILT_IN);
+        assert_eq!(p.manufacturer, p.supplier);
+        p.manufacturer
+    };
+    for (maker, name) in [("SIE", "Siemens"), ("sie", "Siemens"), ("Weidmueller", "Weidmüller"), ("JAN", "Janitza"), ("Janitza electronics", "Janitza"), ("SE", "Schneider Electric"), ("Beckhoff", "Beckhoff"), ("SIEX", "SIEX"), ("", "")] {
+        assert_eq!(read(maker), name, "{maker}");
+    }
+}
+
+#[test]
+fn a_part_is_found_by_the_code_and_the_name() {
+    for maker in ["PXC", "Phoenix Contact"] {
+        let p = Part { number: "2904600".into(), manufacturer: maker.into(), ..Default::default() };
+        assert!(p.matches_text("pxc") && p.matches_text("phoenix") && !p.matches_text("siemens"), "{maker}");
     }
 }

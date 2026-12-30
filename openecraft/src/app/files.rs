@@ -2348,6 +2348,7 @@ impl App {
         let path = name.to_owned();
         let mappings: Vec<_> = self.session.prj.symbols.iter().filter(|s| s.key.starts_with("user:eplan-lib:")).cloned().collect();
         let master = self.master_data.as_ref().map(|(_, m)| m.clone());
+        let makers = self.parts_db.manufacturers.clone();
         self.jobs.push(Job::start(tr("Reading the parts file").to_string(), ctx, move || {
             let mut found = openecraft_edz::master_data::Found::default();
             let source = openecraft_edz::report::Source::read(&path, &bytes);
@@ -2356,9 +2357,9 @@ impl App {
                 let mut guard = master.as_ref().and_then(|m| m.lock().ok());
                 let read = |mappings: &[openecraft_core::symlib::UserSymbol]| {
                     if openecraft_edz::package::is_zip(&bytes) {
-                        openecraft_edz::zipped::read(&bytes, Some(openecraft_step::parse_step_without), mappings)
+                        openecraft_edz::zipped::read(&bytes, Some(openecraft_step::parse_step_without), mappings, &makers)
                     } else {
-                        openecraft_edz::folder::read_with_library(std::path::Path::new(&path), &bytes, mappings)
+                        openecraft_edz::folder::read_with_library(std::path::Path::new(&path), &bytes, mappings, &makers)
                     }
                 };
                 openecraft_edz::master_data::read_with(&mappings, guard.as_deref_mut(), read).map(|(package, f)| {
@@ -2384,7 +2385,7 @@ impl App {
             Ok(list) => {
                 let merged = if merge {
                     let shipped: Vec<parts::Part> = parts::bundled::all().unwrap_or_default().into_iter().flat_map(|b| b.parts).collect();
-                    parts::merge::merge_imported(list, self.parts_db.iter().chain(&shipped))
+                    parts::merge::merge_imported_with(list, self.parts_db.iter().chain(&shipped), &self.parts_db.manufacturers)
                 } else {
                     parts::merge::Merged { parts: list, ..Default::default() }
                 };

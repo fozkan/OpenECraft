@@ -50,6 +50,7 @@ Average illuminance	Iluminare medie
 Barrier	Barieră
 Below	Dedesubt
 Bill of materials	Listă de materiale
+Black	Negru
 Bold	Aldin
 Bottom	Bază
 Bottom with removable gland plate	Bază cu placă pentru presetupe detașabilă
@@ -758,6 +759,7 @@ Reset filter	Resetare filtru
 Resistor	Rezistor
 Resolution	Rezoluție
 Responsible for the content	Responsabil pentru conținut
+Restore	Restaurare
 Result	Rezultat
 Reviewer	Examinator
 Revision	Revizie
@@ -1008,6 +1010,7 @@ Warning	Avertisment
 Warnings	Avertismente
 Weather file (EPW)	Fișier meteo (EPW)
 Weight	Greutate
+White	Alb
 Why the message is accepted	De ce este acceptat mesajul
 Width	Lățime
 Width and height must be greater than 0	Lățimea și înălțimea trebuie să fie mai mari decât 0
@@ -1028,6 +1031,7 @@ Yes	Da
 Yes / no	Da / nu
 Zs max (Ω)	Zs max (Ω)
 access denied	acces refuzat
+and {} more parts	și încă {} articole
 approved	avizat
 bonded	legat
 female	mamă

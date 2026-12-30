@@ -8,6 +8,8 @@ use openecraft_i18n::{tr, tr_fmt};
 use super::typed_text::{parse_tags, typed_text};
 use crate::session::Session;
 use openecraft_core::electrical::{ConditionsExt, Coordination, Earthing, Electrical, Insulation, Material, Transformer};
+use openecraft_core::conductors::{self, Tables};
+use openecraft_core::electrical::Nfpa;
 use openecraft_core::issue::Verdict;
 use openecraft_core::engine::{FieldValue, Op as EngineOp, Origin, TypedOp};
 use openecraft_core::model::{ReportId, ReportKind};
@@ -119,6 +121,37 @@ pub fn condition_edit(ui: &mut egui::Ui, id: impl std::hash::Hash + std::fmt::De
     if c.op.needs_value() {
         ui.add(openecraft_ui::ui_kit::text_field(ui, &mut c.value, 110.0));
     }
+}
+
+/// The rows of the sizing tables and of what only those of the NFPA ask for (`tables`: those in use).
+fn sizing_tables(ui: &mut egui::Ui, n: &mut Nfpa, tables: Option<&Tables>) {
+    ui.label(tr("Sizing tables"));
+    let title = |id: &str| if id.is_empty() { tr("By the standard of the project").to_string() } else { conductors::by_id(id).map_or_else(|| id.to_string(), Tables::title) };
+    egui::ComboBox::from_id_salt("el_tables").selected_text(title(&n.tables)).show_ui(ui, |ui| {
+        for id in std::iter::once("").chain(conductors::all().iter().map(|t| t.id.as_str())) {
+            ui.selectable_value(&mut n.tables, id.to_string(), title(id));
+        }
+    });
+    ui.end_row();
+    if tables.is_none_or(Tables::metric) {
+        return;
+    }
+    let ratings = [None, Some(60), Some(75), Some(90)];
+    ui.label(tr("Temperature rating of the insulation"));
+    combo(ui, "el_insulation_c", &mut n.insulation, &ratings, |t| t.map_or_else(|| tr("not set").into(), |t| format!("{t} °C")));
+    ui.end_row();
+    ui.label(tr("Temperature rating of the terminals"));
+    combo(ui, "el_terminals_c", &mut n.terminals, &ratings, |t| t.map_or_else(|| tr("By the size (NFPA 70, 110.14(C))").into(), |t| format!("{t} °C")));
+    ui.end_row();
+    ui.label(tr("Current-carrying conductors together"));
+    let mut count = n.conductors.unwrap_or(0);
+    if ui.add(egui::DragValue::new(&mut count).speed(0.1).range(0..=1000).clamp_existing_to_range(false)).on_hover_text(tr("0 = three for each bunched circuit")).changed() {
+        n.conductors = (count > 0).then_some(count);
+    }
+    ui.end_row();
+    ui.label("");
+    ui.checkbox(&mut n.free_air, tr("Single conductors in free air")).on_hover_text(tr("NFPA 70, table 310.17; NFPA 79 has no table for it"));
+    ui.end_row();
 }
 
 pub fn result_color(v: Verdict) -> Color32 {
@@ -260,6 +293,7 @@ pub fn electrical_pane(session: &mut Session, st: &mut ElectricalUi, ui: &mut eg
     let mut out = ElectricalOut::default();
     let mut actions = Vec::new();
     let mut el = session.prj.electrical.clone();
+    let tables = conductors::of(&session.prj);
     ui.scope(|ui| {
         openecraft_ui::ui_kit::segmented_tabs(
             ui,
@@ -275,7 +309,7 @@ pub fn electrical_pane(session: &mut Session, st: &mut ElectricalUi, ui: &mut eg
         );
         ui.add_space(6.0);
         egui::ScrollArea::vertical().id_salt("electrical_tab").auto_shrink([false, false]).show(ui, |ui| match st.tab {
-            Tab::Supply => supply_tab(session, ui, &mut el),
+            Tab::Supply => supply_tab(session, ui, &mut el, tables),
             Tab::ShortCircuit => short_circuit_tab(session, ui, &mut el, &mut out, &mut actions),
             Tab::Loads => loads_tab(session, ui, &mut out),
             Tab::Safety => safety_tab(session, ui, &mut el, &mut out, &mut actions),
@@ -392,7 +426,7 @@ pub fn electrical_action(session: &mut Session, st: &mut ElectricalUi, a: Action
     }
 }
 
-fn supply_tab(session: &Session, ui: &mut egui::Ui, el: &mut Electrical) {
+fn supply_tab(session: &Session, ui: &mut egui::Ui, el: &mut Electrical, tables: Option<&Tables>) {
     openecraft_ui::ui_kit::card(ui, |ui| {
         openecraft_ui::ui_kit::card_header(ui, tr("Supply"));
         egui::Grid::new("el_supply").num_columns(2).spacing([10.0, 4.0]).show(ui, |ui| {
@@ -480,11 +514,16 @@ fn supply_tab(session: &Session, ui: &mut egui::Ui, el: &mut Electrical) {
             ui.label(tr("Insulation"));
             combo(ui, "el_insulation", &mut c.insulation, &Insulation::ALL, |m| m.title().into());
             ui.end_row();
+            sizing_tables(ui, &mut c.nfpa, tables);
             ui.label(tr("Diversity factor"));
             ui.add(egui::DragValue::new(&mut el.diversity).speed(0.01).range(0.0..=1.0).clamp_existing_to_range(false)).on_hover_text(tr("0 = rated diversity factor of IEC 61439-1, table 101"));
             ui.end_row();
         });
-        ui.weak(tr_fmt!("Current-carrying capacity: {} × IEC 60204-1, table 6", format!("{:.2}", el.conditions.factor())));
+        match tables {
+            Some(t) if t.metric() => ui.weak(tr_fmt!("Current-carrying capacity: {} × IEC 60204-1, table 6", format!("{:.2}", el.conditions.factor()))),
+            Some(t) => ui.weak(tr_fmt!("Current-carrying capacity: {}. The values were read by software and not checked by a person against the standard.", t.title())),
+            None => ui.weak(conductors::Gap::Tables.title()),
+        };
     });
     ui.add_space(6.0);
     let l = rules::limits(&session.prj);

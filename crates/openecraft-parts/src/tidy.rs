@@ -1,13 +1,14 @@
 //! Imported part data written one way, so that the filters of the search find each value
-//! once: manufacturers by their EPLAN code (a full name is an alias of it), electrical
+//! once: manufacturers by their name (`SIE` → `Siemens`), as the catalogs have it, electrical
 //! values with their unit (`24V`, `24` → `24 V`), the quantity unit of single pieces, lines
 //! ended by `\n` alone. Applied to the parts of EPLAN parts files when they are read; a value it cannot read
 //! with certainty stays as it is.
 
+use crate::manufacturers::{Manufacturers, BUILT_IN};
 use crate::Part;
 
-/// EPLAN manufacturer codes and the names of the manufacturers. The code is what parts
-/// carry (`P_ARTICLE_MANUFACTURER`); the name is found by the search too.
+/// EPLAN manufacturer codes and the names of the manufacturers. The name is what parts
+/// carry; EPLAN files (`P_ARTICLE_MANUFACTURER`) and part numbers have the code.
 pub const MANUFACTURERS: &[(&str, &str)] = &[
     ("A-B", "Allen-Bradley"),
     ("ABB", "ABB"),
@@ -28,7 +29,7 @@ pub const MANUFACTURERS: &[(&str, &str)] = &[
     ("GE", "General Electric"),
     ("HELU", "Helukabel"),
     ("ISK", "Iskra"),
-    ("JAN", "Janitza electronics"),
+    ("JAN", "Janitza"),
     ("JFC", "Jinfeng Cable"),
     ("KLM", "Klemsan"),
     ("LAPP", "Lapp Kabel"),
@@ -69,8 +70,8 @@ pub const MANUFACTURERS: &[(&str, &str)] = &[
     ("ZIE", "Ziehl industrie-elektronik"),
 ];
 
-/// Other spellings of a manufacturer that parts carry instead of its code.
-const ALIASES: &[(&str, &str)] = &[
+/// Other spellings of a manufacturer that parts carry instead of its code or name.
+pub(crate) const ALIASES: &[(&str, &str)] = &[
     ("Schneider", "SE"),
     ("Weidmueller", "WEI"),
     ("Moeller", "MOE"),
@@ -80,30 +81,41 @@ const ALIASES: &[(&str, &str)] = &[
     ("Stahl", "STA"),
     ("Lapp", "LAPP"),
     ("Iskra MIS", "ISK"),
+    ("Janitza electronics", "JAN"),
 ];
 
 /// A name compared without case, spaces and signs: `Phoenix Contact` = `PHOENIX-CONTACT`.
-fn key(text: &str) -> String {
+pub(crate) fn key(text: &str) -> String {
     text.chars().filter(|c| c.is_alphanumeric() || *c == '+').flat_map(char::to_lowercase).collect()
 }
 
-/// The name of the manufacturer of an EPLAN code (`SIE` → `Siemens`).
+/// The name of the manufacturer of an EPLAN code (`SIE` → `Siemens`) in the built-in table.
+/// These functions know that table only; [`crate::Manufacturers`] has the user's changes too.
 pub fn manufacturer_name(code: &str) -> Option<&'static str> {
-    MANUFACTURERS.iter().find(|(c, _)| c.eq_ignore_ascii_case(code.trim())).map(|(_, n)| *n)
+    BUILT_IN.name(code)
 }
 
 /// The EPLAN code of a manufacturer given by its code, its name or another spelling
 /// (`Siemens`, `Phoenix Contact`, `Weidmüller`); `None` for one the table does not know.
 pub fn manufacturer_code(text: &str) -> Option<&'static str> {
-    let k = key(text);
-    if k.is_empty() {
-        return None;
-    }
-    MANUFACTURERS
-        .iter()
-        .find(|(c, n)| key(c) == k || key(n) == k)
-        .map(|(c, _)| *c)
-        .or_else(|| ALIASES.iter().find(|(a, _)| key(a) == k).map(|(_, c)| *c))
+    BUILT_IN.code(text)
+}
+
+/// The name of a manufacturer given by its code, its name or another spelling; `None` for
+/// one the table does not know.
+pub fn known_manufacturer(text: &str) -> Option<&'static str> {
+    BUILT_IN.known(text)
+}
+
+/// The manufacturer as filters show and compare it: the name of an EPLAN code (parts stored
+/// with one stay as they are), any other text as it is.
+pub fn shown_manufacturer(text: &str) -> &str {
+    BUILT_IN.shown(text)
+}
+
+/// The other way a manufacturer is written: the name of a code, the code of a name.
+pub fn other_manufacturer(text: &str) -> Option<&'static str> {
+    BUILT_IN.other(text)
 }
 
 /// Kind of current written after an electrical value.
@@ -221,14 +233,8 @@ pub fn quantity_unit(text: &str) -> String {
 }
 
 /// Writes the imported data of a part one way (module documentation).
-pub fn part(p: &mut Part) {
-    for field in [&mut p.manufacturer, &mut p.supplier] {
-        if let Some(code) = manufacturer_code(field) {
-            if field.as_str() != code {
-                *field = code.to_string();
-            }
-        }
-    }
+pub fn part(p: &mut Part, makers: &Manufacturers) {
+    makers.enter(p);
     p.voltage = electrical_value(&p.voltage, 'V');
     p.current = electrical_value(&p.current, 'A');
     p.power = electrical_value(&p.power, 'W');

@@ -4,7 +4,7 @@ use super::super::test_steps::{last_step, one_step, project};
 use crate::session::Session;
 use openecraft_api::Plugins;
 use openecraft_core::harness::topology;
-use openecraft_core::harness::{self, End, Fixing, Harness, Protection};
+use openecraft_core::harness::{self, End, Fixing, Harness, Place, Protection};
 
 fn plugins() -> Plugins {
     Plugins::new(Vec::<String>::new())
@@ -76,7 +76,7 @@ fn draw_sections(session: &mut Session, tag: &str, commands: bool) -> (Harness, 
     let t = topology::build(&session.prj, &session.analysis, &source, &ws);
     let devices: Vec<String> = harness::connectors(&ws).into_iter().map(|c| c.device).collect();
     let (mut h, mut steps) = (source, Vec::new());
-    let at = At { row, id, commands };
+    let at = At { row, id, commands, origin: [0.0; 3] };
     let ctx = pane_context();
     ctx.run_ui(input(), |ui| {
         let mut view = 0;
@@ -154,6 +154,12 @@ fn storing_and_dropping_the_topology_run_the_commands_of_the_plugin() {
     one_step(&mut session, "clear_harness_topology", |s| step(s, Step::Clear(i, id))).unwrap();
     assert!(session.prj.harnesses[i].nodes.is_empty());
     refused(&mut session, Step::Store(i, id + 1));
+    let cabinet = session.prj.layout.enclosures[0].name.clone();
+    one_step(&mut session, "place_harness", |s| step(s, Step::Place(i, id, Some(cabinet.clone())))).unwrap();
+    assert_eq!(session.prj.harnesses[i].space, session.prj.layout.enclosures[0].id);
+    one_step(&mut session, "release_harness", |s| step(s, Step::Place(i, id, None))).unwrap();
+    assert!(session.prj.harnesses[i].space == 0 && !session.prj.harnesses[i].nodes.is_empty());
+    refused(&mut session, Step::Place(i, id, Some("+NOWHERE".into())));
     refused(&mut session, Step::Clear(i + 7, id));
 }
 
@@ -163,18 +169,22 @@ fn protections_and_fixings_are_one_named_step_each() {
     let (i, id) = row(&session, "-WH1");
     one_step(&mut session, "set_harness_protection", |s| step(s, Step::AddProtection(i, id))).unwrap();
     one_step(&mut session, "set_harness_protection", |s| step(s, Step::AddProtection(i, id))).unwrap();
-    let ids: Vec<&str> = session.prj.harnesses[i].protections.iter().map(|p| p.id.as_str()).collect();
+    let ids: Vec<&str> = session.prj.harnesses[i].protections.iter().map(|p| p.name.as_str()).collect();
     assert_eq!(ids, ["P1", "P2"]);
-    assert_eq!(session.prj.harnesses[i].protections[1], Protection { id: "P2".into(), end: 1.0, ..Default::default() });
+    let id_of = |session: &Session| session.prj.harnesses[i].protections[1].id;
+    assert_eq!(session.prj.harnesses[i].protections[1], Protection { id: id_of(&session), name: "P2".into(), end: 1.0, ..Default::default() });
     one_step(&mut session, "set_harness_fixing", |s| step(s, Step::AddFixing(i, id, "S1".into()))).unwrap();
-    assert_eq!(session.prj.harnesses[i].fixings, [Fixing { id: "F1".into(), segment: "S1".into(), location: 0.5, ..Default::default() }]);
+    // The derived topology is stored for it: the fixing stays on its segment.
+    let h = &session.prj.harnesses[i];
+    let segment = h.segments.iter().find(|s| s.name == "S1").unwrap().id;
+    assert_eq!(h.fixings, [Fixing { id: h.fixings[0].id, name: "F1".into(), segment: Place::Id(segment), location: 0.5, ..Default::default() }]);
     // By index and id: another protection at the row, or one gone, is refused.
     refused(&mut session, Step::RemoveProtection(i, id, 0, "P2".into()));
     refused(&mut session, Step::RemoveProtection(i, id, 5, "P1".into()));
     refused(&mut session, Step::RemoveProtection(i, id + 1, 0, "P1".into()));
     refused(&mut session, Step::RemoveFixing(i, id, 0, "F2".into()));
     one_step(&mut session, "set_harness_protection", |s| step(s, Step::RemoveProtection(i, id, 0, "P1".into()))).unwrap();
-    assert_eq!(session.prj.harnesses[i].protections.iter().map(|p| p.id.as_str()).collect::<Vec<_>>(), ["P2"]);
+    assert_eq!(session.prj.harnesses[i].protections.iter().map(|p| p.name.as_str()).collect::<Vec<_>>(), ["P2"]);
     one_step(&mut session, "set_harness_fixing", |s| step(s, Step::RemoveFixing(i, id, 0, "F1".into()))).unwrap();
     assert!(session.prj.harnesses[i].fixings.is_empty());
     refused(&mut session, Step::RemoveFixing(i, id, 0, "F1".into()));
@@ -187,11 +197,11 @@ fn with_the_harness_plugin_switched_off_the_commands_are_refused_and_change_noth
     assert!(!commands_on(&plugins));
     let mut session = session();
     let (i, id) = row(&session, "-WH1");
-    session.prj.test_edit().harnesses[i].protections.push(Protection { id: "P1".into(), ..Default::default() });
-    session.prj.test_edit().harnesses[i].fixings.push(Fixing { id: "F1".into(), ..Default::default() });
+    session.prj.test_edit().harnesses[i].protections.push(Protection { id: 9001, name: "P1".into(), ..Default::default() });
+    session.prj.test_edit().harnesses[i].fixings.push(Fixing { id: 9002, name: "F1".into(), ..Default::default() });
     session.commit(true);
     let (before, rev) = (project(&session), session.history.rev);
-    let clicks = [Step::Store(i, id), Step::Clear(i, id), Step::AddProtection(i, id), Step::AddFixing(i, id, "S1".into()), Step::RemoveProtection(i, id, 0, "P1".into()), Step::RemoveFixing(i, id, 0, "F1".into())];
+    let clicks = [Step::Store(i, id), Step::Clear(i, id), Step::Place(i, id, None), Step::AddProtection(i, id), Step::AddFixing(i, id, "S1".into()), Step::RemoveProtection(i, id, 0, "P1".into()), Step::RemoveFixing(i, id, 0, "F1".into())];
     for click in clicks {
         assert_eq!(harness_step(&mut session, &plugins, click), Err(plugin_off().to_string()));
     }
@@ -252,7 +262,7 @@ fn typing_in_the_sections_is_one_step_when_it_ends() {
     let rev = session.history.rev;
     for (part, location) in [("CL", 0.2), ("CLIP-7", 0.8)] {
         let mut after = session.prj.harnesses.clone();
-        after[0].protections = vec![Protection { id: "P1".into(), part: part.into(), end: 1.0, ..Default::default() }];
+        after[0].protections = vec![Protection { id: 9001, name: "P1".into(), part: part.into(), end: 1.0, ..Default::default() }];
         after[0].nodes[0].pos[0] = location;
         after[0].segments[0].length = 120.0;
         after[0].ends = vec![End { device: "-X1".into(), terminal: part.into(), ..Default::default() }];
@@ -274,7 +284,7 @@ fn a_length_that_is_not_a_number_neither_stops_the_edits_nor_the_steps() {
     session.sync(|prj| {
         let mut prj = prj.clone();
         prj.harnesses.push(Harness { id: 77, tag: "-WH7".into(), length: f32::NAN, ..Default::default() });
-        prj.harnesses[0].nodes.push(openecraft_core::model::harness::Node { id: "N1".into(), pos: [f32::NAN, 1.0, 2.0], ..Default::default() });
+        prj.harnesses[0].nodes.push(openecraft_core::model::harness::Node { id: 9001, name: "N1".into(), pos: [f32::NAN, 1.0, 2.0], ..Default::default() });
         prj
     });
     let rev = session.history.rev;
@@ -310,8 +320,8 @@ fn a_length_that_is_not_a_number_neither_stops_the_edits_nor_the_steps() {
 fn an_entry_whose_id_the_commands_would_not_find_alone_is_removed_by_its_place() {
     let mut session = session();
     let (i, id) = row(&session, "-WH1");
-    let protection = |id: &str, part: &str| Protection { id: id.into(), part: part.into(), end: 1.0, ..Default::default() };
-    session.prj.test_edit().harnesses[i].protections = vec![protection("P1", "a"), protection("P1", "b"), protection(" P2", "c")];
+    let protection = |id: u64, name: &str, part: &str| Protection { id, name: name.into(), part: part.into(), end: 1.0, ..Default::default() };
+    session.prj.test_edit().harnesses[i].protections = vec![protection(9001, "P1", "a"), protection(9002, "P1", "b"), protection(9003, " P2", "c")];
     session.commit(true);
     assert!(!by_command(&["P1", "P1", " P2"], 0) && !by_command(&["P1", "P1", " P2"], 2) && by_command(&["P1", "P2"], 1));
     one_step(&mut session, "remove_harness_protection", |s| step(s, Step::RemoveProtection(i, id, 1, "P1".into()))).unwrap();

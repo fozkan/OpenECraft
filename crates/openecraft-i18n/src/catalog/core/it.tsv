@@ -480,7 +480,6 @@ Cylinder, single-acting	Cilindro a semplice effetto
 DC +	DC +
 DC -	DC -
 DC control circuits should be blue (IEC 60204-1, 13.2.4)	I circuiti di comando in DC dovrebbero essere blu (IEC 60204-1, 13.2.4)
-DC control circuits should be blue (NFPA 79, 13.2.4)	I circuiti di comando in DC dovrebbero essere blu (NFPA 79, 13.2.4)
 DC/DC converter	Convertitore DC/DC
 DGP {}	DGP {}
 DIN 40719-2 / IEC 61346-2 (older schematics)	DIN 40719-2 / IEC 61346-2 (schemi più vecchi)
@@ -973,7 +972,6 @@ Inductive sensor, 2-wire	Sensore induttivo, 2 fili
 Inductive sensor, 3-wire	Sensore induttivo, 3 fili
 Inductor	Induttore
 Inductor, choke	Induttore, reattanza
-Industrial control panels for North America: listed components, AWG cross-sections, conductor colours	Quadri di comando industriali per il Nord America: componenti listati, sezioni AWG, colori dei conduttori
 Info	Informazione
 Initial value	Valore iniziale
 Inner wall	Parete interna
@@ -1148,6 +1146,7 @@ Macro {} comes from standard {}, further down the list than {}	La macro {} viene
 Macro {} has no variant {}	La macro {} non ha la variante {}
 Macro {}: the project no longer has the macro this box was placed from. Update the box first	Macro {}: il progetto non ha più la macro da cui è stato inserito questo riquadro. Aggiorna prima il riquadro
 Macro {}: the project no longer has the macro this box was placed from. Updating the box draws the one of the standard {} instead	Macro {}: il progetto non ha più la macro da cui è stato inserito questo riquadro. L'aggiornamento del riquadro disegna al suo posto quella della norma {}
+Macros {} and {} have the same item number {}	Le macro {} e {} hanno lo stesso numero di elemento {}
 Magnetic sensor	Sensore magnetico
 Magnetic trip current	Corrente di intervento magnetico
 Main bonding	Collegamento equipotenziale principale
@@ -2709,7 +2708,6 @@ Zener diode	Diodo Zener
 above	sopra
 accepted	accettato
 added	aggiunto
-and {} more parts	e altri {} articoli
 and {} more task areas	e altre {} aree del compito visivo
 another sender took over the lock	un altro mittente ha preso il blocco
 auto: {} (cable {})	auto: {} (cavo {})

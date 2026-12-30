@@ -11,25 +11,26 @@ use egui::epaint::{ClippedPrimitive, ImageData, Primitive, Vertex};
 use egui::{Rect, TextureId, TexturesDelta};
 use std::collections::HashMap;
 
-/// The lines and texts of `shapes` too dark to be seen on the canvas of the dark theme: those
-/// that do not lie on a white sheet painted before them (#1536).
-pub(crate) fn dark_inks<'a>(shapes: impl IntoIterator<Item = &'a egui::Shape>) -> Vec<String> {
-    fn look(shape: &egui::Shape, sheets: &mut Vec<Rect>, out: &mut Vec<String>) {
+/// The lines and texts of `shapes` too near to the canvas of the theme to be seen: too dark in the
+/// dark one, too light in the light one, unless they lie on a sheet of the colour `paper` painted
+/// before them (#1536).
+pub(crate) fn lost_inks<'a>(shapes: impl IntoIterator<Item = &'a egui::Shape>, dark: bool, paper: egui::Color32) -> Vec<String> {
+    fn look(shape: &egui::Shape, (dark, paper): (bool, egui::Color32), sheets: &mut Vec<Rect>, out: &mut Vec<String>) {
         if sheets.iter().any(|s| s.contains_rect(shape.visual_bounding_rect())) {
             return;
         }
         let mut ink = |c: egui::Color32, what: String| {
             let [r, g, b, a] = c.to_array();
-            if a > 100 && r.max(g).max(b) < 90 {
+            if a > 100 && if dark { r.max(g).max(b) < 90 } else { r.min(g).min(b) > 165 } {
                 out.push(format!("{what}: {c:?}"));
             }
         };
         match shape {
-            egui::Shape::Vec(v) => v.iter().for_each(|s| look(s, sheets, out)),
-            egui::Shape::Rect(r) if r.fill == egui::Color32::WHITE => sheets.push(r.rect),
+            egui::Shape::Vec(v) => v.iter().for_each(|s| look(s, (dark, paper), sheets, out)),
+            egui::Shape::Rect(r) if r.fill == paper => sheets.push(r.rect),
             egui::Shape::Rect(r) if r.stroke.width > 0.0 => ink(r.stroke.color, format!("frame {:?}", r.rect)),
             egui::Shape::LineSegment { points, stroke } if stroke.width > 0.0 => ink(stroke.color, format!("line {points:?}")),
-            egui::Shape::Path(p) if p.fill == egui::Color32::WHITE => sheets.push(shape.visual_bounding_rect().expand(1.0)),
+            egui::Shape::Path(p) if p.fill == paper => sheets.push(shape.visual_bounding_rect().expand(1.0)),
             egui::Shape::Path(p) if p.stroke.width > 0.0 => {
                 if let egui::epaint::ColorMode::Solid(c) = p.stroke.color {
                     ink(c, format!("path {:?}", p.points));
@@ -46,7 +47,7 @@ pub(crate) fn dark_inks<'a>(shapes: impl IntoIterator<Item = &'a egui::Shape>) -
     }
     let mut out = Vec::new();
     let mut sheets = Vec::new();
-    shapes.into_iter().for_each(|s| look(s, &mut sheets, &mut out));
+    shapes.into_iter().for_each(|s| look(s, (dark, paper), &mut sheets, &mut out));
     out
 }
 

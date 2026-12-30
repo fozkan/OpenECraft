@@ -255,7 +255,7 @@ impl Session {
     /// for its upload.
     pub fn import_package(&mut self, path: &str, bytes: &[u8]) -> Result<Vec<Part>, String> {
         let edz = if openecraft_edz::package::is_zip(bytes) {
-            openecraft_edz::zipped::read(bytes, Some(openecraft_step::parse_step_without), &[])?
+            openecraft_edz::zipped::read(bytes, Some(openecraft_step::parse_step_without), &[], &openecraft_parts::BUILT_IN)?
         } else {
             openecraft_edz::folder::read_file(std::path::Path::new(path), bytes)?
         };

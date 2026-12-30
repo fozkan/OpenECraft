@@ -148,17 +148,52 @@ pub fn property_list(ui: &mut egui::Ui, props: &mut std::collections::BTreeMap<S
     actions
 }
 
+/// Width of the fields of the identifiers in the page properties.
+const IDENTIFIER_WIDTH: f32 = 140.0;
+
+/// The aspects the structure section shows: those of the project and those the page has.
+fn shown_aspects(page_aspects: &[Aspect], current: &Dt) -> Vec<Aspect> {
+    Aspect::ALL.into_iter().filter(|a| page_aspects.contains(a) || !current.get(*a).is_empty()).collect()
+}
+
+/// The page aspects shown below the structure: those the project uses or the page has.
+fn shown_page_aspects(pg: &Page, structures: &openecraft_core::structure::Structures) -> Vec<&'static openecraft_core::structure::PageAspectKind> {
+    openecraft_core::structure::PAGE_ASPECTS.iter().filter(|k| structures.page_aspect(k.key).is_some() || !k.of(pg).is_empty()).collect()
+}
+
+/// Width of the longest label of the identifiers of a page, so that the fields of the
+/// structure and of the page aspects start at one line.
+fn identifier_label_width(ui: &egui::Ui, pg: &Page, page_aspects: &[Aspect], structures: &openecraft_core::structure::Structures) -> f32 {
+    let font = egui::TextStyle::Body.resolve(ui.style());
+    let aspects = shown_aspects(page_aspects, &Dt::of_page(pg)).into_iter().map(|a| format!("{}  {}", a.title(), a.prefix()));
+    let kinds = shown_page_aspects(pg, structures).into_iter().map(|k| format!("{}  {}", k.title(), k.prefix));
+    aspects.chain(kinds).map(|t| ui.painter().layout_no_wrap(t, font.clone(), egui::Color32::PLACEHOLDER).size().x).fold(0.0, f32::max)
+}
+
+/// The label of an identifier, as wide as `width`.
+fn identifier_label(ui: &mut egui::Ui, text: String, width: f32) {
+    let r = ui.label(text);
+    ui.add_space((width - r.rect.width()).max(0.0));
+}
+
+/// The description behind the field of an identifier, cut where the pane ends.
+fn identifier_description(ui: &mut egui::Ui, text: &str) {
+    if !text.is_empty() {
+        ui.add(egui::Label::new(RichText::new(text).weak()).truncate());
+    }
+}
+
 /// The structure section of the page properties: the identifiers per aspect, checked
 /// before they can be applied. Returns the structure to apply.
-pub fn page_structure_ui(ui: &mut egui::Ui, pg: &Page, pi: usize, page_aspects: &[Aspect], structure_entries: &[openecraft_core::model::structure::StructureSegment]) -> Option<(Dt, bool)> {
+pub fn page_structure_ui(ui: &mut egui::Ui, pg: &Page, pi: usize, page_aspects: &[Aspect], structures: &openecraft_core::structure::Structures, label_width: f32) -> Option<(Dt, bool)> {
     let mut apply = None;
     ui.label(RichText::new(tr("Structure (IEC 81346)")).strong());
     let key = ui.scope_id().with(("page_structure", pi));
     let (mut dt, mut move_devices): (Dt, bool) = ui.data_mut(|d| d.get_temp(key)).unwrap_or_else(|| (Dt::of_page(pg), true));
     let current = Dt::of_page(pg);
-    egui::Grid::new("pgstruct").num_columns(3).show(ui, |ui| {
-        for a in Aspect::ALL.into_iter().filter(|a| page_aspects.contains(a) || !current.get(*a).is_empty()) {
-            ui.label(format!("{}  {}", a.title(), a.prefix()));
+    for a in shown_aspects(page_aspects, &current) {
+        ui.horizontal(|ui| {
+            identifier_label(ui, format!("{}  {}", a.title(), a.prefix()), label_width);
             let hint = match a {
                 Aspect::Assignment => tr("e.g. PRD, UTIL"),
                 Aspect::Function => tr("e.g. A1, PUMP.2"),
@@ -167,8 +202,8 @@ pub fn page_structure_ui(ui: &mut egui::Ui, pg: &Page, pi: usize, page_aspects: 
                 Aspect::Other => tr("e.g. S1, OPT2"),
                 Aspect::Product => tr("e.g. U1, U1-A2"),
             };
-            ui.add(egui::TextEdit::singleline(dt.get_mut(a)).hint_text(hint).desired_width(140.0));
-            let defined: Vec<_> = structure_entries.iter().filter(|e| e.aspect == a).collect();
+            ui.add(egui::TextEdit::singleline(dt.get_mut(a)).hint_text(hint).desired_width(IDENTIFIER_WIDTH));
+            let defined: Vec<_> = structures.entries().filter(|e| e.aspect == a).collect();
             ui.add_enabled_ui(!defined.is_empty(), |ui| {
                 let r = icons::button(ui, Icon::ChevronDown, tr("Identifiers of the structure management"));
                 egui::Popup::menu(&r).show(|ui| {
@@ -180,9 +215,9 @@ pub fn page_structure_ui(ui: &mut egui::Ui, pg: &Page, pi: usize, page_aspects: 
                     }
                 });
             });
-            ui.end_row();
-        }
-    });
+            identifier_description(ui, structures.description(a, dt.get(a).trim()));
+        });
+    }
     ui.checkbox(&mut move_devices, tr("Move the devices of this page into the new structure"))
         .on_hover_text(tr("Renames the devices (all their functions, also on other pages)"));
     let mut cleaned = Page::default();
@@ -203,14 +238,14 @@ pub fn page_structure_ui(ui: &mut egui::Ui, pg: &Page, pi: usize, page_aspects: 
 /// The page aspects of the page properties (document kind) the project uses or the
 /// page has: a code typed in (taken when the field is left) or one of the defined
 /// codes. Returns the code to set.
-pub fn page_aspects_ui(ui: &mut egui::Ui, pg: &Page, pi: usize, structures: &openecraft_core::structure::Structures) -> Option<(&'static openecraft_core::structure::PageAspectKind, String)> {
+pub fn page_aspects_ui(ui: &mut egui::Ui, pg: &Page, pi: usize, structures: &openecraft_core::structure::Structures, label_width: f32) -> Option<(&'static openecraft_core::structure::PageAspectKind, String)> {
     let mut out = None;
-    for kind in openecraft_core::structure::PAGE_ASPECTS.iter().filter(|k| structures.page_aspect(k.key).is_some() || !k.of(pg).is_empty()) {
+    for kind in shown_page_aspects(pg, structures) {
         ui.horizontal(|ui| {
-            ui.label(format!("{}  {}", kind.title(), kind.prefix));
+            identifier_label(ui, format!("{}  {}", kind.title(), kind.prefix), label_width);
             let key = ui.scope_id().with(("page_aspect", pi, kind.key));
             let mut text: String = ui.data_mut(|d| d.get_temp(key)).unwrap_or_else(|| kind.of(pg).to_string());
-            let r = ui.add_enabled(!pg.locked, egui::TextEdit::singleline(&mut text).hint_text(tr("e.g. EFS")).desired_width(80.0));
+            let r = ui.add_enabled(!pg.locked, egui::TextEdit::singleline(&mut text).hint_text(tr("e.g. EFS")).desired_width(IDENTIFIER_WIDTH));
             if r.has_focus() {
                 ui.data_mut(|d| d.insert_temp(key, text.clone()));
             } else {
@@ -235,7 +270,7 @@ pub fn page_aspects_ui(ui: &mut egui::Ui, pg: &Page, pi: usize, structures: &ope
                     }
                 });
             });
-            ui.weak(structures.code_description(kind.key, kind.of(pg)));
+            identifier_description(ui, structures.code_description(kind.key, text.trim()));
         });
     }
     out
@@ -1020,14 +1055,13 @@ pub fn page_properties_pane(session: &mut Session, ref_folder: Option<&std::path
     let mut move_to = None;
     let mut edited = None;
     // As the page itself: from the table shown last while the project is analysed again.
-    session.analysis.behind = !session.analysis_current();
+    session.draw_analysis(true);
     let report_info = report_page_ui::report_info(&session.prj, &session.analysis, pi);
-    session.analysis.behind = false;
+    session.draw_analysis(false);
     if pi < session.prj.pages.len() {
         let tb_names = openecraft_core::forms::names(&session.prj);
         let frame_names = openecraft_core::frame::names(&session.prj);
         let page_aspects = session.prj.structures.page_aspects();
-        let structure_entries = session.prj.structures.entries().cloned().collect::<Vec<_>>();
         let structures = session.prj.structures.clone();
         let reports = report_list(session, "");
         let levels: Vec<(u64, String)> = session.prj.layout.buildings.iter().flat_map(|b| b.levels.iter().map(move |l| (l.id, format!("{} {}", b.name, l.name)))).collect();
@@ -1194,10 +1228,11 @@ pub fn page_properties_pane(session: &mut Session, ref_folder: Option<&std::path
             }
             ui.add_space(6.0);
             openecraft_ui::ui_kit::card(ui, |ui| {
-                if let Some((dt, move_devices)) = page_structure_ui(ui, pg, pi, &page_aspects, &structure_entries) {
+                let label_width = identifier_label_width(ui, pg, &page_aspects, &structures);
+                if let Some((dt, move_devices)) = page_structure_ui(ui, pg, pi, &page_aspects, &structures, label_width) {
                     steps.push(PageStep::Structure(dt, move_devices));
                 }
-                if let Some((kind, code)) = page_aspects_ui(ui, pg, pi, &structures) {
+                if let Some((kind, code)) = page_aspects_ui(ui, pg, pi, &structures, label_width) {
                     steps.push(PageStep::Aspect(kind, code));
                 }
             });

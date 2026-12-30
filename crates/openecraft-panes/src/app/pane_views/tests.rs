@@ -81,7 +81,7 @@ fn grouped(s: &mut Session, def: &ViewDef, own: &[&str]) -> (Vec<(String, Vec<us
 #[test]
 fn the_levels_a_pane_groups_by_itself_give_no_heading_and_the_others_one_each() {
     let (mut s, p) = (session(), plugins());
-    for (root, own) in [(ReportRoot::PlcPoint, vec!["channel.card"]), (ReportRoot::StripTerminal, vec!["strip.tag"]), (ReportRoot::Unplaced, vec!["unplaced.kind", "unplaced.device"])] {
+    for (root, own) in [(ReportRoot::PlcPoint, vec!["channel.station", "channel.rack", "channel.card"]), (ReportRoot::StripTerminal, vec!["strip.tag"]), (ReportRoot::Unplaced, vec!["unplaced.kind", "unplaced.device"])] {
         let def = PaneViews::default().shown(&p, &s.prj, root);
         let (groups, rows) = grouped(&mut s, &def, &own);
         assert_eq!(groups, [(String::new(), (0..rows.rows.len()).collect())], "{}: all rows in the order of the view", def.name);

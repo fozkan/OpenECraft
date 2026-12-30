@@ -105,6 +105,10 @@ pub fn open(fs: &Fs, dir: &Path) -> PartsDb {
     // next save of it puts into the file of the base.
     db.adopt_all();
     db.sort();
+    db.manufacturers = parts_folder::manufacturers(&**fs, dir).unwrap_or_else(|e| {
+        log::warn!("The manufacturers of the parts folder {} are not read: {e}", dir.display());
+        Default::default()
+    });
     db
 }
 
@@ -117,6 +121,7 @@ pub fn migrate(fs: &Fs, dir: &Path, db: &PartsDb) -> Result<PartsDb, String> {
     wanted.adopt_all();
     let parts = wanted.to_vec();
     parts_folder::update(&**fs, dir, &parts, &parts, &[], &|_| String::new())?;
+    parts_folder::update_manufacturers(&**fs, dir, &Default::default(), &db.manufacturers)?;
     let back = open(fs, dir);
     wanted.sort();
     if back.len() != wanted.len() {
@@ -265,7 +270,8 @@ impl Write {
         };
         let bases: HashMap<&str, &str> = self.base.summaries().iter().filter(|p| p.is_variant()).map(|p| (p.number.as_str(), p.variant_of.as_str())).collect();
         let was = |number: &str| bases.get(number).copied().unwrap_or_default().to_string();
-        match parts_folder::update(&*self.fs, &self.dir, db.summaries(), &changed, &removed, &was) {
+        let makers = || parts_folder::update_manufacturers(&*self.fs, &self.dir, &self.base.manufacturers, &db.manufacturers);
+        match parts_folder::update(&*self.fs, &self.dir, db.summaries(), &changed, &removed, &was).and_then(|synced| makers().map(|()| synced)) {
             Ok(synced) => {
                 if !synced.skipped.is_empty() {
                     tell(format!("the pictures of these parts are no pictures and were not written: {}", synced.skipped.join(", ")), None);

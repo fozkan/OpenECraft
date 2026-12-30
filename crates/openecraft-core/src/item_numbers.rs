@@ -9,6 +9,7 @@
 
 use crate::issue::{Issue, Severity};
 use crate::item_number::ItemNumber;
+use crate::model::macros::Macro;
 use crate::model::numbering_schemes::{ItemScheme, Segment};
 use crate::model::{Project, ReportKind};
 use crate::{forms, frame, functions, item_schemes, letter_codes, page_templates, panel, properties, props, symbols};
@@ -94,6 +95,29 @@ pub fn macro_number(category: &str, name: &str) -> Option<ItemNumber> {
         return None;
     }
     ItemNumber::from_segments(category.split(CATEGORY_SEPARATOR).map(str::trim).filter(|s| !s.is_empty()).chain([name]))
+}
+
+/// The number of the macro `m`: its own ([`Macro::number`]), else the derived one ([`macro_number`]).
+pub fn number_of_macro(m: &Macro) -> Option<ItemNumber> {
+    ItemNumber::parse(&m.number).or_else(|| macro_number(&m.category, &m.name))
+}
+
+/// Gives the macro `name` of a library the number `text` (empty: takes it back). One that is no item number,
+/// or that another macro has, is refused.
+pub fn set_macro_number(macros: &mut [Macro], name: &str, text: &str) -> Result<(), String> {
+    use openecraft_i18n::tr_fmt;
+    let i = macros.iter().position(|m| m.name == name).ok_or_else(|| tr_fmt!("No macro named {}", name))?;
+    let mut number = String::new();
+    if !text.trim().is_empty() {
+        let trimmed = text.split('.').map(str::trim).collect::<Vec<_>>().join(".");
+        number = ItemNumber::parse(&trimmed).ok_or_else(|| tr_fmt!("Invalid item number: {}", text))?.to_string();
+        // By text: a derived number whose name holds dots prints like one with more segments.
+        if let Some(other) = macros.iter().find(|m| m.name != name && number_of_macro(m).is_some_and(|n| n.to_string() == number)) {
+            return Err(tr_fmt!("Macros {} and {} have the same item number {}", other.name, name, number));
+        }
+    }
+    macros[i].number = number;
+    Ok(())
 }
 
 /// The number of a part: top group, product group and subgroup (EPLAN's numbers,

@@ -4,12 +4,12 @@
 
 use crate::index::Index;
 use crate::model::Project;
-use crate::netlist::{pin_designation, Connection};
+use crate::netlist::{pin_designation, Connection, PinRef};
 use crate::panel::Face;
 use crate::strips::{self, ElementKind};
 use crate::structure::marked_tag;
 use openecraft_i18n::tr_fmt;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 pub use crate::model::marking::{Category, Column, Scheme, Settings, WireText};
 
 /// A label (or several equal ones) to print.
@@ -94,6 +94,49 @@ pub fn material(markers: &[Marker]) -> Vec<(String, u32)> {
         }
     }
     v
+}
+
+/// The pieces of [`material`] of all [`markers`] per part number, counted without making the markers: the bill of
+/// materials shows only how many there are.
+pub fn material_counts(prj: &Project, idx: &Index, conns: &[Connection]) -> BTreeMap<String, u32> {
+    let s = &prj.marking;
+    let mut out: BTreeMap<String, u32> = BTreeMap::new();
+    let mut add = |material: &str, count: usize| {
+        if count > 0 && !material.is_empty() {
+            *out.entry(material.to_string()).or_default() += count as u32;
+        }
+    };
+    // A tag with a device name has a text whatever the enclosure takes off it.
+    let labelled = |tag: &str| tag.contains('-') || !marked_tag(tag, &placement(prj, tag).0).is_empty();
+    let strips = strips::marked_terminals(prj);
+    let doors = if s.door_material == s.device_material { BTreeSet::new() } else { on_doors(prj) };
+    let (mut on_door, mut others) = (0, 0);
+    for tag in idx.devices.keys().filter(|t| !strips.contains_key(t.as_str()) && labelled(t)) {
+        *(if doors.contains(tag.as_str()) { &mut on_door } else { &mut others }) += 1;
+    }
+    add(&s.door_material, on_door);
+    add(&s.device_material, others);
+    add(&s.terminal_material, strips.iter().map(|(strip, terminals)| terminals + usize::from(labelled(strip))).sum());
+    let wires = conns.iter().filter(|c| c.cable.is_empty() && c.joint.is_empty());
+    let designated = |p: PinRef| !prj.pages[p.page].symbols[p.sym].tag.is_empty() || !pin_designation(prj, p).is_empty();
+    add(&s.wire_material, match s.wire_text {
+        WireText::Number => 2 * wires.filter(|c| !c.number.is_empty()).count(),
+        WireText::Destination => wires.map(|c| usize::from(designated(c.a)) + usize::from(designated(c.b))).sum(),
+    });
+    add(&s.cable_material, 2 * prj.cables.iter().filter(|c| !c.tag.is_empty()).count());
+    out
+}
+
+/// The devices whose [`placement`] is on a door: placed there, or with their group or their fluid device.
+fn on_doors(prj: &Project) -> BTreeSet<&str> {
+    // The first item of a device is its place.
+    let mut placed: HashMap<&str, bool> = HashMap::new();
+    for it in prj.layout.enclosures.iter().flat_map(|e| &e.items).filter(|i| i.kind == crate::panel::ItemKind::Device) {
+        placed.entry(it.tag.as_str()).or_insert(it.face == Face::Door);
+    }
+    let members = prj.fluid.groups.iter().flat_map(|g| &g.members).chain(prj.fluid.links.values().flatten());
+    let through: Vec<&str> = members.map(|t| t.as_str()).filter(|t| !placed.contains_key(t) && placement(prj, t).1).collect();
+    placed.into_iter().filter(|(_, door)| *door).map(|(tag, _)| tag).chain(through).collect()
 }
 
 /// Name of the standard scheme (all columns, semicolon separated).

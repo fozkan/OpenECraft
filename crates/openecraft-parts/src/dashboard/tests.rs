@@ -66,3 +66,10 @@ fn parts_of_one_change_are_listed_by_number() {
     let d = dashboard(&parts, NOV_2026);
     assert_eq!(d.recent.iter().map(|p| p.number.as_str()).collect::<Vec<_>>(), ["P1", "P2", "P7", "P10"]);
 }
+
+#[test]
+fn a_code_and_the_name_of_a_manufacturer_are_counted_together() {
+    let d = dashboard(&[part("SIE.1", "SIE", 0), part("SIE.2", "Siemens", 0), part("ABB.1", "ABB", 0)], NOV_2026);
+    assert_eq!(d.manufacturers, 2);
+    assert_eq!((d.by_manufacturer[0].value.as_str(), d.by_manufacturer[0].count), ("Siemens", 2));
+}

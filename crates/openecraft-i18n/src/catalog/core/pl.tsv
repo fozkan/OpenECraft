@@ -487,7 +487,6 @@ Cylinder, single-acting	Siłownik jednostronnego działania
 DC +	DC +
 DC -	DC -
 DC control circuits should be blue (IEC 60204-1, 13.2.4)	Obwody sterowania DC powinny być niebieskie (IEC 60204-1, 13.2.4)
-DC control circuits should be blue (NFPA 79, 13.2.4)	Obwody sterowania DC powinny być niebieskie (NFPA 79, 13.2.4)
 DC/DC converter	Przetwornica DC/DC
 DGP {}	DGP {}
 DIN 40719-2 / IEC 61346-2 (older schematics)	DIN 40719-2 / IEC 61346-2 (starsze schematy)
@@ -983,7 +982,6 @@ Inductive sensor, 2-wire	Czujnik indukcyjny, 2-przewodowy
 Inductive sensor, 3-wire	Czujnik indukcyjny, 3-przewodowy
 Inductor	Cewka (indukcyjność)
 Inductor, choke	Cewka, dławik
-Industrial control panels for North America: listed components, AWG cross-sections, conductor colours	Przemysłowe szafy sterownicze dla Ameryki Północnej: komponenty z listy UL, przekroje AWG, kolory przewodów
 Info	Informacja
 Initial value	Wartość początkowa
 Inner wall	Ściana wewnętrzna
@@ -1157,6 +1155,7 @@ Macro {} comes from standard {}, further down the list than {}	Makro {} pochodzi
 Macro {} has no variant {}	Makro {} nie ma wariantu {}
 Macro {}: the project no longer has the macro this box was placed from. Update the box first	Makro {}: projekt nie ma już makra, z którego umieszczono tę ramkę. Najpierw zaktualizuj ramkę
 Macro {}: the project no longer has the macro this box was placed from. Updating the box draws the one of the standard {} instead	Makro {}: projekt nie ma już makra, z którego umieszczono tę ramkę. Aktualizacja ramki narysuje zamiast niego makro normy {}
+Macros {} and {} have the same item number {}	Makra {} i {} mają ten sam numer elementu {}
 Magnetic sensor	Czujnik magnetyczny
 Magnetic trip current	Prąd wyzwalania elektromagnetycznego
 Main bonding	Połączenia wyrównawcze ochronne główne
@@ -2723,7 +2722,6 @@ Zener diode	Dioda Zenera
 above	u góry
 accepted	zaakceptowany
 added	dodano
-and {} more parts	i {} kolejnych artykułów
 and {} more task areas	i {} kolejnych obszarów zadania wzrokowego
 another sender took over the lock	inny nadawca przejął blokadę
 auto: {} (cable {})	auto: {} (kabel {})

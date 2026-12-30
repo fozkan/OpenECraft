@@ -1,0 +1,1 @@
+- **Wires of a harness led by routing rules:** a segment of a stored harness topology can be closed, so no wire is laid through it, and a routing rule can lead wires through segments of a harness or keep them out (`add_route_rule` with `through` or `avoid` and `-WH1:S1`). The check *Routing rules* reports a step whose segment is gone or closed or that no way keeps.

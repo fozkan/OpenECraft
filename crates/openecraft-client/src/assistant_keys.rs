@@ -1,14 +1,14 @@
 //! Secrets of the AI assistant: the keys of the services the user connects and the
 //! token of the editor's MCP endpoint. Only the credential store of the system keeps
-//! them (Windows Credential Manager); elsewhere they last for the session. Settings,
-//! chats and project files never contain them.
+//! them (Windows Credential Manager, macOS Keychain); elsewhere they last for the
+//! session. Settings, chats and project files never contain them.
 
-use crate::credentials::{native, CredentialError};
+use crate::credentials::{native, CredentialError, HAS_NATIVE_STORE};
 use openecraft_parts::api::encode_component;
 
 /// Secrets can be kept between sessions here.
 pub fn available() -> bool {
-    cfg!(windows)
+    HAS_NATIVE_STORE
 }
 
 fn key_target(provider: &str) -> String {

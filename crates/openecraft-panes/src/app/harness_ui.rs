@@ -9,8 +9,9 @@ use super::edit_copy;
 use crate::session::Session;
 use openecraft_api::Plugins;
 use openecraft_core::engine::{FieldValue, Op, TypedOp};
+use openecraft_core::harness::space;
 use openecraft_core::harness::topology::{self, Source, Topology};
-use openecraft_core::harness::{self, FixingKind, Harness, ProtectionKind, Wired};
+use openecraft_core::harness::{self, FixingKind, Harness, Place, ProtectionKind, Wired};
 use openecraft_core::model::harness::End;
 use openecraft_core::model::Project;
 use openecraft_core::structure;
@@ -61,13 +62,15 @@ pub enum Step {
     Store(usize, u64),
     /// Drops the stored topology.
     Clear(usize, u64),
+    /// Lays the harness out in the enclosure of the name, or in none.
+    Place(usize, u64, Option<String>),
     /// A new protection.
     AddProtection(usize, u64),
-    /// Removes the protection of the index and the id.
+    /// Removes the protection of the index and the name.
     RemoveProtection(usize, u64, usize, String),
     /// A new fixing on the segment given.
     AddFixing(usize, u64, String),
-    /// Removes the fixing of the index and the id.
+    /// Removes the fixing of the index and the name.
     RemoveFixing(usize, u64, usize, String),
 }
 
@@ -77,11 +80,13 @@ pub struct At {
     pub row: usize,
     pub id: u64,
     pub commands: bool,
+    /// Where the coordinates of its nodes start in the layout ([`space::origin`]).
+    pub origin: [f32; 3],
 }
 
 /// The commands the clicks of the pane run are there (the plugin of the harnesses is switched on).
 pub fn commands_on(plugins: &Plugins) -> bool {
-    ["store_harness_topology", "clear_harness_topology", "set_harness_protection", "set_harness_fixing"].iter().all(|c| plugins.command(c).is_some())
+    ["store_harness_topology", "clear_harness_topology", "place_harness", "release_harness", "set_harness_protection", "set_harness_fixing"].iter().all(|c| plugins.command(c).is_some())
 }
 
 /// Why the clicks that run its commands are unavailable.
@@ -196,7 +201,7 @@ pub fn harness_pane(session: &mut Session, plugins: &Plugins, st: &mut HarnessUi
                     if ws.iter().any(|w| w.length <= 0.0) {
                         ui.colored_label(crate::style::lock(), tr("Some wires have no length: place their devices in the panel layout or set the field length."));
                     }
-                    let at = At { row: hi, id: session.prj.harnesses[hi].id, commands };
+                    let at = At { row: hi, id: session.prj.harnesses[hi].id, commands, origin: space::origin(&session.prj.layout, &session.prj.harnesses[hi]) };
                     let stale = harness::stale(&session.prj, an);
                     let h = &session.prj.harnesses[hi];
                     ui.collapsing(tr_fmt!("Connections ({})", h.wires.len() + h.lines.len() + h.connections.len()), |ui| {
@@ -232,7 +237,10 @@ pub fn harness_pane(session: &mut Session, plugins: &Plugins, st: &mut HarnessUi
                     let problems = topology::problems_in(&session.prj, h, &ws, &t).len();
                     let devices: Vec<String> = harness::connectors(&ws).into_iter().map(|c| c.device).collect();
                     let h = &mut after[hi];
-                    ui.collapsing(tr("3D topology"), |ui| topology_section(ui, &mut st.view, h, &t, problems, at, &mut steps));
+                    ui.collapsing(tr("3D topology"), |ui| {
+                        enclosure_choice(ui, &session.prj, h, at, &mut steps);
+                        topology_section(ui, &mut st.view, h, &t, problems, at, &mut steps);
+                    });
                     ui.collapsing(tr_fmt!("Protections and fixings ({})", h.protections.len() + h.fixings.len()), |ui| protections_section(ui, h, &t, at, &mut steps));
                     ui.collapsing(tr("End treatment of the connectors"), |ui| ends_section(ui, h, &devices));
                     openecraft_ui::ui_kit::hairline(ui);
@@ -361,14 +369,14 @@ fn own_command(prj: &Project, step: &Step) -> Option<(&'static str, serde_json::
 /// the topology and adding a protection or a fixing run the commands of the harness plugin; with the plugin switched
 /// off they give [`plugin_off`] and change nothing (the pane disables them); so does removing a protection or a fixing
 /// ([`by_command`]). A new harness, deleting one and taking a member out run their commands where these do the same; with
-/// the plugin off, or in a row no command finds (they find a harness by its tag, a protection by its id), they are steps
+/// the plugin off, or in a row no command finds (they find a harness by its tag, a protection by its name), they are steps
 /// of the pane. Gives the tag of the harness a step added.
 pub fn harness_step(session: &mut Session, plugins: &Plugins, step: Step) -> Result<Option<String>, String> {
     // Removing an entry runs a command only where the command does the same (`by_command`).
     let command_step = match &step {
-        Step::Store(..) | Step::Clear(..) | Step::AddProtection(..) | Step::AddFixing(..) => true,
-        Step::RemoveProtection(row, id, index, _) => at_ref(&session.prj, *row, *id).is_ok_and(|h| by_command(&h.protections.iter().map(|p| p.id.as_str()).collect::<Vec<_>>(), *index)),
-        Step::RemoveFixing(row, id, index, _) => at_ref(&session.prj, *row, *id).is_ok_and(|h| by_command(&h.fixings.iter().map(|f| f.id.as_str()).collect::<Vec<_>>(), *index)),
+        Step::Store(..) | Step::Clear(..) | Step::Place(..) | Step::AddProtection(..) | Step::AddFixing(..) => true,
+        Step::RemoveProtection(row, id, index, _) => at_ref(&session.prj, *row, *id).is_ok_and(|h| by_command(&h.protections.iter().map(|p| p.name.as_str()).collect::<Vec<_>>(), *index)),
+        Step::RemoveFixing(row, id, index, _) => at_ref(&session.prj, *row, *id).is_ok_and(|h| by_command(&h.fixings.iter().map(|f| f.name.as_str()).collect::<Vec<_>>(), *index)),
         _ => false,
     };
     if command_step && !commands_on(plugins) {
@@ -422,16 +430,18 @@ pub fn harness_step(session: &mut Session, plugins: &Plugins, step: Step) -> Res
         .map(|()| None),
         Step::Store(row, id) => command(session, "store_harness_topology", row, id, json!({})),
         Step::Clear(row, id) => command(session, "clear_harness_topology", row, id, json!({})),
+        Step::Place(row, id, Some(enclosure)) => command(session, "place_harness", row, id, json!({ "enclosure": enclosure })),
+        Step::Place(row, id, None) => command(session, "release_harness", row, id, json!({})),
         Step::AddProtection(row, id) => {
-            let new = session.prj.harnesses.get(row).map_or_else(String::new, |h| next_id("P", &h.protections.iter().map(|p| p.id.as_str()).collect::<Vec<_>>()));
+            let new = session.prj.harnesses.get(row).map_or_else(String::new, |h| next_id("P", &h.protections.iter().map(|p| p.name.as_str()).collect::<Vec<_>>()));
             command(session, "set_harness_protection", row, id, json!({ "id": new }))
         }
         Step::AddFixing(row, id, segment) => {
-            let new = session.prj.harnesses.get(row).map_or_else(String::new, |h| next_id("F", &h.fixings.iter().map(|f| f.id.as_str()).collect::<Vec<_>>()));
+            let new = session.prj.harnesses.get(row).map_or_else(String::new, |h| next_id("F", &h.fixings.iter().map(|f| f.name.as_str()).collect::<Vec<_>>()));
             command(session, "set_harness_fixing", row, id, json!({ "id": new, "segment": segment }))
         }
         Step::RemoveProtection(row, id, index, protection) => {
-            let ids: Vec<&str> = at_ref(&session.prj, row, id)?.protections.iter().map(|p| p.id.as_str()).collect();
+            let ids: Vec<&str> = at_ref(&session.prj, row, id)?.protections.iter().map(|p| p.name.as_str()).collect();
             if ids.get(index) != Some(&protection.as_str()) {
                 return Err(tr_fmt!("No protection {}", protection));
             }
@@ -445,7 +455,7 @@ pub fn harness_step(session: &mut Session, plugins: &Plugins, step: Step) -> Res
             .map(|()| None)
         }
         Step::RemoveFixing(row, id, index, fixing) => {
-            let ids: Vec<&str> = at_ref(&session.prj, row, id)?.fixings.iter().map(|f| f.id.as_str()).collect();
+            let ids: Vec<&str> = at_ref(&session.prj, row, id)?.fixings.iter().map(|f| f.name.as_str()).collect();
             if ids.get(index) != Some(&fixing.as_str()) {
                 return Err(tr_fmt!("No fixing {}", fixing));
             }
@@ -467,6 +477,35 @@ pub fn source_text(s: Source) -> &'static str {
         Source::Layout => tr("Derived from the routes of the panel layout"),
         Source::Generated => tr("Generated around a common node (no connector in the panel layout)"),
     }
+}
+
+/// The enclosure the harness is laid out in.
+fn enclosure_choice(ui: &mut egui::Ui, prj: &Project, h: &Harness, at: At, steps: &mut Vec<Step>) {
+    let own = space::space_of(&prj.layout, h);
+    let shown = match own {
+        Some(k) => prj.layout.enclosures[k].name.clone(),
+        None if h.space != 0 => format!("#{}", h.space),
+        None => tr("none").to_string(),
+    };
+    ui.horizontal(|ui| {
+        ui.label(tr("Enclosure"));
+        ui.add_enabled_ui(at.commands, |ui| {
+            egui::ComboBox::from_id_salt("harness_enclosure").selected_text(shown).show_ui(ui, |ui| {
+                if ui.selectable_label(h.space == 0, tr("none")).clicked() && h.space != 0 {
+                    steps.push(Step::Place(at.row, at.id, None));
+                }
+                for (k, e) in prj.layout.enclosures.iter().enumerate() {
+                    if ui.selectable_label(own == Some(k), &e.name).clicked() {
+                        // The one it is in too: its connectors are mounted again.
+                        steps.push(Step::Place(at.row, at.id, Some(e.name.clone())));
+                    }
+                }
+            });
+        })
+        .response
+        .on_hover_text(tr("The bundle moves with the enclosure, and its connectors stand where their devices stand"))
+        .on_disabled_hover_text(plugin_off());
+    });
 }
 
 pub fn topology_section(ui: &mut egui::Ui, view: &mut usize, h: &mut Harness, t: &Topology, problems: usize, at: At, steps: &mut Vec<Step>) {
@@ -494,18 +533,26 @@ pub fn topology_section(ui: &mut egui::Ui, view: &mut usize, h: &mut Harness, t:
             }
             ui.end_row();
             for (i, n) in t.nodes.iter().enumerate() {
-                ui.monospace(&n.id);
+                ui.monospace(&n.name);
+                let place = |ui: &mut egui::Ui| {
+                    for (p, o) in n.pos.iter().zip(at.origin) {
+                        ui.label(format!("{:.0}", p - o));
+                    }
+                };
                 match h.nodes.get_mut(i).filter(|s| editable && s.id == n.id) {
                     Some(s) => {
-                        for p in &mut s.pos {
-                            ui.add(egui::DragValue::new(p).speed(1.0).suffix(" mm"));
+                        if s.item != 0 {
+                            // Mounted on its device.
+                            place(ui);
+                        } else {
+                            for p in &mut s.pos {
+                                ui.add(egui::DragValue::new(p).speed(1.0).suffix(" mm"));
+                            }
                         }
                         ui.add(egui::DragValue::new(&mut s.bend_radius).speed(1.0).range(0.0..=10_000.0).clamp_existing_to_range(false).suffix(" mm"));
                     }
                     None => {
-                        for p in n.pos {
-                            ui.label(format!("{p:.0}"));
-                        }
+                        place(ui);
                         ui.label(if n.bend_radius > 0.0 { format!("{:.0} mm", n.bend_radius) } else { "–".into() });
                     }
                 }
@@ -514,14 +561,14 @@ pub fn topology_section(ui: &mut egui::Ui, view: &mut usize, h: &mut Harness, t:
             }
         });
         ui.separator();
-        egui::Grid::new("hsegments").striped(true).num_columns(6).show(ui, |ui| {
-            for head in [tr("Segment"), tr("Nodes"), tr("Formboard length"), tr("Centre curve"), tr("Bundle Ø"), tr("Wires")] {
+        egui::Grid::new("hsegments").striped(true).num_columns(7).show(ui, |ui| {
+            for head in [tr("Segment"), tr("Nodes"), tr("Formboard length"), tr("Centre curve"), tr("Bundle Ø"), tr("Wires"), ""] {
                 ui.label(RichText::new(head).strong());
             }
             ui.end_row();
             for (i, s) in t.segments.iter().enumerate() {
-                ui.monospace(&s.id);
-                ui.label(format!("{} – {}", t.nodes[s.start].id, t.nodes[s.end].id));
+                ui.monospace(&s.name);
+                ui.label(format!("{} – {}", t.nodes[s.start].name, t.nodes[s.end].name));
                 match h.segments.get_mut(i).filter(|x| editable && x.id == s.id) {
                     Some(x) => {
                         ui.add(egui::DragValue::new(&mut x.length).speed(1.0).range(0.0..=1e6).clamp_existing_to_range(false).suffix(" mm")).on_hover_text(tr("0: the length of the centre curve"));
@@ -533,6 +580,9 @@ pub fn topology_section(ui: &mut egui::Ui, view: &mut usize, h: &mut Harness, t:
                 ui.label(format!("{:.0} mm", s.physical));
                 ui.label(format!("{:.1} mm", s.diameter));
                 ui.label(s.wires.len().to_string());
+                if let Some(x) = h.segments.get_mut(i).filter(|x| editable && x.id == s.id) {
+                    ui.checkbox(&mut x.closed, tr("Closed: nothing is routed along it"));
+                }
                 ui.end_row();
             }
         });
@@ -584,14 +634,14 @@ pub fn preview(ui: &mut egui::Ui, view: usize, t: &Topology) {
     }
 }
 
-pub fn segment_combo(ui: &mut egui::Ui, id_source: (&str, usize), value: &mut String, t: &Topology, all: bool) {
-    let shown = if value.is_empty() { tr("All segments").to_string() } else { value.clone() };
+pub fn segment_combo(ui: &mut egui::Ui, id_source: (&str, usize), value: &mut Place, t: &Topology, all: bool) {
+    let shown = if *value == Place::Unset { tr("All segments").to_string() } else { t.segment_name(value) };
     egui::ComboBox::from_id_salt(id_source).selected_text(shown).show_ui(ui, |ui| {
         if all {
-            ui.selectable_value(value, String::new(), tr("All segments"));
+            ui.selectable_value(value, Place::Unset, tr("All segments"));
         }
         for s in &t.segments {
-            ui.selectable_value(value, s.id.clone(), &s.id);
+            ui.selectable_value(value, Place::of(s.id, &s.name), &s.name);
         }
     });
 }
@@ -604,12 +654,14 @@ pub fn protections_section(ui: &mut egui::Ui, h: &mut Harness, t: &Topology, at:
     if t.source != Source::Stored && (!h.protections.is_empty() || !h.fixings.is_empty()) {
         ui.weak(tr("Segment ids of a derived topology may change: store the topology before placing parts on single segments."));
     }
-    let protection_ids: Vec<String> = h.protections.iter().map(|p| p.id.clone()).collect();
+    let places = |h: &Harness| h.protections.iter().map(|p| p.segment.clone()).chain(h.fixings.iter().map(|f| f.segment.clone())).collect::<Vec<_>>();
+    let before = places(h);
+    let protection_ids: Vec<String> = h.protections.iter().map(|p| p.name.clone()).collect();
     let protection_ids: Vec<&str> = protection_ids.iter().map(String::as_str).collect();
     egui::Grid::new("hprot").striped(true).num_columns(6).show(ui, |ui| {
         for (i, p) in h.protections.iter_mut().enumerate() {
             let menu = row_menu::begin(ui, ("protection", at.id, row_menu::content(p)));
-            ui.monospace(&p.id);
+            ui.monospace(&p.name);
             egui::ComboBox::from_id_salt(("hpk", i)).selected_text(p.kind.title()).show_ui(ui, |ui| {
                 for k in ProtectionKind::ALL {
                     ui.selectable_value(&mut p.kind, k, k.title());
@@ -624,18 +676,18 @@ pub fn protections_section(ui: &mut egui::Ui, h: &mut Harness, t: &Topology, at:
             });
             let command = by_command(&protection_ids, i);
             if ui.add_enabled_ui(at.commands || !command, |ui| icons::button(ui, Icon::Delete, tr("Remove"))).inner.refused(plugin_off()).clicked() {
-                steps.push(Step::RemoveProtection(at.row, at.id, i, p.id.clone()));
+                steps.push(Step::RemoveProtection(at.row, at.id, i, p.name.clone()));
             }
             ui.end_row();
             menu.end(ui);
         }
     });
-    let fixing_ids: Vec<String> = h.fixings.iter().map(|f| f.id.clone()).collect();
+    let fixing_ids: Vec<String> = h.fixings.iter().map(|f| f.name.clone()).collect();
     let fixing_ids: Vec<&str> = fixing_ids.iter().map(String::as_str).collect();
     egui::Grid::new("hfix").striped(true).num_columns(6).show(ui, |ui| {
         for (i, f) in h.fixings.iter_mut().enumerate() {
             let menu = row_menu::begin(ui, ("fixing", at.id, row_menu::content(f)));
-            ui.monospace(&f.id);
+            ui.monospace(&f.name);
             egui::ComboBox::from_id_salt(("hfk", i)).selected_text(f.kind.title()).show_ui(ui, |ui| {
                 for k in FixingKind::ALL {
                     ui.selectable_value(&mut f.kind, k, k.title());
@@ -646,17 +698,21 @@ pub fn protections_section(ui: &mut egui::Ui, h: &mut Harness, t: &Topology, at:
             ui.add(egui::DragValue::new(&mut f.location).speed(0.01).range(0.0..=1.0).clamp_existing_to_range(false)).on_hover_text(tr("Location along the segment, 0 … 1"));
             let command = by_command(&fixing_ids, i);
             if ui.add_enabled_ui(at.commands || !command, |ui| icons::button(ui, Icon::Delete, tr("Remove"))).inner.refused(plugin_off()).clicked() {
-                steps.push(Step::RemoveFixing(at.row, at.id, i, f.id.clone()));
+                steps.push(Step::RemoveFixing(at.row, at.id, i, f.name.clone()));
             }
             ui.end_row();
             menu.end(ui);
         }
     });
+    // One placed on a single segment stays on it only in a stored topology.
+    if h.nodes.is_empty() && at.commands && places(h).iter().zip(&before).any(|(now, old)| now != old && *now != Place::Unset) {
+        steps.push(Step::Store(at.row, at.id));
+    }
     ui.horizontal(|ui| {
         if ui.add_enabled_ui(at.commands, |ui| icons::text_button(ui, Icon::Plus, tr("Protection"))).inner.on_disabled_hover_text(plugin_off()).clicked() {
             steps.push(Step::AddProtection(at.row, at.id));
         }
-        let segment = t.segments.first().map(|s| s.id.clone());
+        let segment = t.segments.first().map(|s| s.name.clone());
         let add = ui.add_enabled_ui(at.commands && segment.is_some(), |ui| icons::text_button(ui, Icon::Plus, tr("Fixing"))).inner;
         if (if at.commands { add } else { add.on_disabled_hover_text(plugin_off()) }).clicked() {
             steps.extend(segment.map(|segment| Step::AddFixing(at.row, at.id, segment)));

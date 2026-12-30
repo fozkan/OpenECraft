@@ -236,7 +236,8 @@ Public descriptions only; the exact content of each is **not confirmed**.
   aliases that draw as if pinned to their standard; the command `adopt_standard_keys` rewrites them for a project of
   one set.
 - **Rules.** `crates/openecraft-design/src/rules.rs` has the rule set `iec60204-1`; the user documentation also names
-  IEC 61439-1 and UL 508A / NFPA 79 rule sets (`docs/features/calculations.md`; not verified in code).
+  IEC 61439-1, NFPA 79 (`nfpa79`), UL 508A (`ul508a`, which brings `nfpa79`) and NFPA 70 (`nfpa70`). The tables the
+  conductors are sized with are data files (`crates/openecraft-design/src/conductors.rs`).
 
 ### Open points
 

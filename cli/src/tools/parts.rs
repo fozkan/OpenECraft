@@ -44,7 +44,7 @@ pub static TOOLS: &[Tool] = &[
     },
     Tool {
         name: "parts_sign_in_access",
-        help: tr_const!("Signs in to the parts server behind Cloudflare Access in the web browser (managed OAuth) and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it"),
+        help: tr_const!("Signs in to the parts server behind Cloudflare Access in the web browser (managed OAuth) and saves the sign-in for this user of the computer; OpenECraft, the command line and MCP use it"),
         params: &[optional("url", Kind::Str, tr_const!("Server URL, e.g. http://127.0.0.1:8090"))],
         needs_project: false,
         run: sign_in_access,
@@ -818,7 +818,7 @@ fn eplan_symbols(project: &mut openecraft_core::model::Project, path: &std::path
             if !openecraft_edz::is_edz(&data) && !path.extension().is_some_and(|s| s.eq_ignore_ascii_case("xml")) {
                 return Err(tr("Expected an EPLAN archive, window macro or article XML").to_string());
             }
-            openecraft_edz::folder::read_with_library(path, &data, &project.symbols)?
+            openecraft_edz::folder::read_with_library(path, &data, &project.symbols, &openecraft_parts::BUILT_IN)?
         };
         let variants =
             package.parts.iter().flat_map(|p| &p.eplan_variants).filter_map(|v| serde::Deserialize::deserialize(v.as_ref()).ok()).collect();
@@ -969,14 +969,14 @@ fn import(s: &mut Session, a: &Args) -> Result<Value, String> {
             import_article(s, article, PIECE, master.as_mut(), &mut found)?
         } else if openecraft_edz::package::is_zip(&content) {
             // The command line has no STEP reader: the model is attached as a file.
-            let (edz, f) = read_with(&[], master.as_mut(), |m| openecraft_edz::zipped::read(&content, None, m))?;
+            let (edz, f) = read_with(&[], master.as_mut(), |m| openecraft_edz::zipped::read(&content, None, m, &openecraft_parts::BUILT_IN))?;
             add_found(&mut found, f);
             import_package(s, edz)?
         } else if !openecraft_edz::is_edz(&content) {
             let result = s.server.import(content)?;
             return Ok(json!({ "imported": result.imported, "revision": result.revision }));
         } else {
-            let (edz, f) = read_with(&[], master.as_mut(), |m| openecraft_edz::folder::read_with_library(std::path::Path::new(path), &content, m))?;
+            let (edz, f) = read_with(&[], master.as_mut(), |m| openecraft_edz::folder::read_with_library(std::path::Path::new(path), &content, m, &openecraft_parts::BUILT_IN))?;
             add_found(&mut found, f);
             import_package(s, edz)?
         }

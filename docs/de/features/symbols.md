@@ -131,7 +131,7 @@ liegen auf dem gesperrten Layer `OEC_GRID` und werden nie zurückgelesen. *Impor
 liest eine solche Zeichnung zurück, auch nach Änderungen in einem CAD-Programm, und die
 Zeichnung jedes anderen Programms als Grafik eines neuen Symbols; enthält das geöffnete
 Symbol Objekte, fragt der Editor, ob die Zeichnung daran angehängt wird. Eine Zeichnung
-darf bis zu 5 MB und 50.000 Objekte haben.
+darf bis zu 20 MB und 50.000 Objekte haben.
 **SVG:** *Exportieren… › Das ausgewählte Symbol als SVG-Zeichnung* schreibt das Symbol für Zeichenprogramme
 und Webseiten, seine Bilder in der Datei. *Importieren… › Zeichnung oder Bild (DXF, DWG, SVG, PNG, JPEG)…* liest eine solche Zeichnung als ganzes
 Symbol zurück, mit Anschlusspunkten und Einstellungen, auch wenn ein anderes Programm sie geändert hat. Die Texte
@@ -197,6 +197,11 @@ der Symboleditor führt es weiterhin auf. Die Seiten, auf denen es platziert ist
 und eingefügt; ein Befehl, der seinen Schlüssel nennt, platziert es, ebenso die Artikel und Makros, die es verwenden.
 `list_symbols` nennt es nur bei der Suche nach genau seinem Schlüssel oder Namen, mit `retired`. Ein in der Stammbibliothek
 zurückgezogenes Symbol ist mit dem nächsten Abgleich auch im Projekt zurückgezogen; eine Kopie davon (*Duplizieren*) ist es nicht.
+**Löschen** im Symboleditor entfernt ein Symbol, das nicht platziert ist (Befehl `delete_symbol_definition`). Nennen Artikel
+des Projekts es, in einer Funktion, als eigenes Symbol oder auf Installationsplänen, listet der Editor sie vorher auf und
+fragt nach; der Befehl listet sie in seiner Antwort (`parts`). Die Artikel behalten den Schlüssel, und das eingebaute Symbol
+der Art steht dafür. Ein neuer Name (`rename_symbol_definition`) ändert an den Artikeln nichts, denn sie nennen das Symbol
+mit seinem Schlüssel.
 **Alle N Symbole dieses Typs ersetzen** in dieser Auswahl ersetzt stattdessen alle
 Platzierungen dieses Symboltyps im Projekt (ein Maßstab wird übergangen), jede
 behält ihren Maßstab, in einem Rückgängig-Schritt (`replace_symbol_for_all`); Platzierungen auf freigegebenen

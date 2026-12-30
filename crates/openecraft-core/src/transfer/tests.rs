@@ -1177,3 +1177,21 @@ fn a_copied_page_brings_the_definition_of_its_plug() {
     assert_ne!(copy, "-X90");
     assert_eq!(definition(&taken, &copy), definition(&src, "-X90"));
 }
+
+#[test]
+fn devices_nested_in_a_device_follow_its_new_tag_into_the_target() {
+    let mut src = Project::new_default();
+    for tag in ["-A1", "-A1-K1", "-A2-K1"] {
+        let id = src.new_id();
+        src.pages[0].symbols.push(SymbolInst { id, sym: "coil".into(), tag: tag.into(), pos: p(40.0, 40.0), ..Default::default() });
+    }
+    let page = src.pages[0].id;
+    let mut to = Project::new_default();
+    // The target has the outer device only, then the nested one alone too.
+    let id = to.new_id();
+    to.pages[0].symbols.push(SymbolInst { id, sym: "coil".into(), tag: "-A1".into(), ..Default::default() });
+    let r = copy_pages(&src, &[page], &mut to, 1).unwrap();
+    assert_eq!(tags_on(&to, &r.pages), ["-A3", "-A3-K1", "-A2-K1"], "a tag of the source is no new one");
+    let r = copy_pages(&src, &[page], &mut to, 1).unwrap();
+    assert_eq!(tags_on(&to, &r.pages), ["-A4", "-A4-K1", "-A2-K2"]);
+}

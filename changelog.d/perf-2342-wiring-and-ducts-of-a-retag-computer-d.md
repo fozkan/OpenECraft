@@ -1,0 +1,1 @@
+- **Changing a device tag is faster in large projects:** the panel wiring, the wire ends and the enclosure weights are worked out again only for the pages the symbol is on and the enclosures it reaches; the results are the same.

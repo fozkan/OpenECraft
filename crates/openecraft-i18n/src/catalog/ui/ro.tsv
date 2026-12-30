@@ -20,12 +20,14 @@ Add language	Adaugă limbă
 Add marked parts to the parts database ({})	Adăugare articole marcate în baza de date de articole ({})
 Add restricted area	Adăugare zonă interzisă
 Add to the parts database	Adăugare în baza de date de articole
+Added or changed by you	Adăugat sau modificat de dvs.
 Adds the macros of the file to the macro library	Adaugă macro-urile din fișier în biblioteca de macro-uri
 All parts are up to date	Toate articolele sunt actualizate
 Already in the parts database	Deja în baza de date de articole
 An accessory cannot have accessories of its own.	Un accesoriu nu poate avea accesorii proprii.
 Apply {} updates	Aplicare {} actualizări
 Areas of the enclosure kept free of devices (placing) or of cutouts and holes (cut-out); place and size in the coordinates of the face, as its items have them.	Zone ale carcasei fără aparate (amplasare) sau fără decupaje și găuri (decupaj); poziție și dimensiune în coordonatele feței, ca la elementele ei.
+Change {}	Modifică {}
 Check the parts database for updates	Verificare actualizări în baza de date de articole
 Checking for part updates…	Se verifică actualizările articolelor…
 Clearance front	Distanță față
@@ -44,6 +46,7 @@ Could not save the screenshot: {}	Captura de ecran nu a putut fi salvată: {}
 Create from the 3D model	Creare din modelul 3D
 Cut-out	Decupaj
 Datasheet (URL)	Fișă tehnică (URL)
+Delete {}	Șterge {}
 Deleted catalog {}	Catalogul {} a fost șters
 Deleted part {}	Articolul {} a fost șters
 Deleted user {}	Utilizatorul {} a fost șters
@@ -56,6 +59,7 @@ Downloaded {} ({} bytes)	{} descărcat ({} octeți)
 Downloading parts…	Se descarcă articolele…
 Drag it onto a schematic page to place it, an enclosure also into Enclosures and rooms	Trageți pe o pagină de schemă pentru a plasa, o carcasă și în Carcase și încăperi
 Draws the edges of the 3D model that are visible from the front	Desenează muchiile modelului 3D vizibile din față
+Drop every added, changed and deleted entry?	Renunțați la toate intrările adăugate, modificate și șterse?
 EPLAN numbers	Numere EPLAN
 EPLAN product groups	Grupe de produse EPLAN
 Expected result (optional)	Rezultat așteptat (opțional)
@@ -79,6 +83,7 @@ Import PNG / JPG…	Import PNG / JPG…
 Import STL / OBJ / STEP / IGES / IFC / JT…	Import STL / OBJ / STEP / IGES / IFC / JT…
 Import SVG / DXF…	Import SVG / DXF…
 Import its model…	Importă modelul ei…
+Imports enter the long name (Siemens) for the short name (SIE) as manufacturer and supplier, the export to EPLAN writes the short name. Stored parts are not rewritten.	Importurile înscriu numele lung (Siemens) în locul celui scurt (SIE) ca producător și furnizor, exportul către EPLAN scrie numele scurt. Piesele salvate nu sunt rescrise.
 In the door in front of the part when it is mounted on the mounting plate	În ușă, în fața articolului, când este montat pe placa de montaj
 In the door, when they differ from the cutouts	În ușă, când diferă de decupaje
 Insert the list complete	Inserează lista completă
@@ -96,6 +101,7 @@ Loading favorites…	Se încarcă favoritele…
 Loading the history…	Se încarcă istoricul…
 Loading users…	Se încarcă utilizatorii…
 Loading {}…	Se încarcă {}…
+Long name	Nume lung
 Makes it the main function, which is placed when no variant is chosen	O face funcția principală, care se plasează când nu este aleasă nicio variantă
 Mark for adding to the parts database	Marcare pentru adăugare în baza de date de articole
 Max. mm²	Max. mm²
@@ -141,6 +147,7 @@ Report copied. Keep it to submit on GitHub when you are online.	Raport copiat. P
 Report copied. Paste it into the GitHub issue form and submit it there.	Raport copiat. Lipiți-l în formularul de issue GitHub și trimiteți-l acolo.
 Reporting a bug opens GitHub in your browser with the details the form shows; nothing is sent before.	Raportarea unei erori deschide GitHub în browserul dumneavoastră cu detaliile afișate de formular; nimic nu este trimis înainte.
 Reports are public. A GitHub account is needed to submit them.	Rapoartele sunt publice. Pentru a le trimite este nevoie de un cont GitHub.
+Restore the built-in entries	Restaurează intrările integrate
 Restricted areas: {}	Zone interzise: {}
 Retake screenshot	Refă captura de ecran
 Review your report on GitHub and submit it there.	Verificați raportul pe GitHub și trimiteți-l acolo.
@@ -150,7 +157,7 @@ Save screenshot…	Salvează captura de ecran…
 Save the file	Salvare fișier
 Saved part {}	Articolul {} a fost salvat
 Saved the library {}	Biblioteca {} a fost salvată
-Saves the sign-in securely for this Windows user; OpenECraft, the command line and MCP use it. Signing out removes it.	Salvează autentificarea în siguranță pentru acest utilizator Windows; OpenECraft, linia de comandă și MCP o folosesc. Deconectarea o elimină.
+Saves the sign-in securely for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Salvează autentificarea în siguranță pentru acest utilizator al computerului; OpenECraft, linia de comandă și MCP o folosesc. Deconectarea o elimină.
 Saving favorites…	Se salvează favoritele…
 Saving {}…	Se salvează {}…
 Scale to the width of the part	Scalare la lățimea articolului
@@ -163,9 +170,10 @@ Select a part to see its details.	Selectați un articol pentru a-i vedea detalii
 Select a row, then click into the view to place it.	Selectați un rând, apoi faceți clic în vedere pentru a-l plasa.
 Server revision	Revizie server
 Set as default	Setare ca implicită
+Short name	Nume scurt
 Show everything (Home)	Afișează tot (Home)
 Signing out…	Se deconectează…
-Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it. Signing out removes it.	Se autentifică cu Cloudflare Access în browserul web și salvează autentificarea pentru acest utilizator Windows; OpenECraft, linia de comandă și MCP o folosesc. Deconectarea o elimină.
+Signs in with Cloudflare Access in the web browser and saves the sign-in for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Se autentifică cu Cloudflare Access în browserul web și salvează autentificarea pentru acest utilizator al computerului; OpenECraft, linia de comandă și MCP o folosesc. Deconectarea o elimină.
 Smallest conductor the clamp takes (0: not known)	Cel mai mic conductor pe care îl primește clema (0: necunoscut)
 Stands on the floor of a room	Stă pe pardoseala unei încăperi
 Stands on the floor of a room, like pumps, tanks and compressors	Stă pe pardoseala unei încăperi, ca pompele, rezervoarele și compresoarele
@@ -182,18 +190,23 @@ The address of the server and your settings are kept in your user folder on this
 The drawing ({} × {} mm) differs from the mounting data ({} × {} mm); it is stretched to the mounting data.	Desenul ({} × {} mm) diferă de datele de montaj ({} × {} mm); este întins la datele de montaj.
 The editor connects only to the servers you set up: parts servers, project servers, the EPLAN Data Portal and Autodesk Vault receive your requests, your sign-in and what you save to them. Their operators have privacy notices of their own.	Editorul se conectează numai la serverele pe care le configurați: serverele de articole, serverele de proiecte, EPLAN Data Portal și Autodesk Vault primesc cererile dumneavoastră, datele de conectare și ceea ce salvați pe ele. Operatorii lor au propriile notificări de confidențialitate.
 The file of the manufacturer with the light a luminaire sends in every direction; the lighting calculation uses it	Fișierul producătorului cu lumina pe care un corp de iluminat o emite în fiecare direcție; calculul de iluminat îl folosește
+The long name is missing.	Lipsește numele lung.
 The model ({} × {} × {}) differs from the mounting data ({} × {} × {}); it is stretched to the mounting data.	Modelul ({} × {} × {}) diferă de datele de montaj ({} × {} × {}); este întins la datele de montaj.
 The one exception is the preset parts server: the public parts server of the OpenECraft project, https://parts-server.openecraft.org, receives your requests and the IP address of your device when the program connects to it. Enter the address of another parts server to use that one instead.	Singura excepție este serverul de piese presetat: serverul de piese public al proiectului OpenECraft, https://parts-server.openecraft.org, primește solicitările dvs. și adresa IP a dispozitivului dvs. atunci când programul se conectează la el. Introduceți adresa altui server de piese pentru a-l folosi pe acela.
+The part is placed with this function. Without a mark it is placed with its default symbol variant or its first function. Click again to take the mark away.	Articolul este plasat cu această funcție. Fără marcaj este plasat cu varianta sa de simbol implicită sau cu prima sa funcție. Un nou clic elimină marcajul.
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	Gestionarul de articole nu setează cookie-uri. Păstrează adresa serverului și setările dumneavoastră în spațiul de stocare al browserului; ștergerea datelor site-ului din browser le elimină. Tokenul de acces și parola dumneavoastră nu sunt stocate.
 The parts manager uses no tracking and no analytics; nothing is sent to the makers of OpenECraft.	Gestionarul de articole nu folosește nici urmărire, nici analiză a utilizării; nimic nu este trimis autorilor OpenECraft.
 The parts server has no library {} yet	Serverul de piese nu are încă biblioteca {}
 The project does not have this symbol yet: place the variant first	Proiectul nu are încă acest simbol: plasați mai întâi varianta
 The report includes the version, the system and counts of what the open project holds, but no project contents. Review the details before sharing them.	Raportul include versiunea, sistemul și numărul elementelor din proiectul deschis, dar niciun conținut al proiectului. Verificați detaliile înainte de a le partaja.
 The screenshot is not attached by itself: copy or save it, then add it to the GitHub issue form.	Captura de ecran nu se atașează singură: copiați-o sau salvați-o, apoi adăugați-o în formularul de issue GitHub.
+The short name is missing.	Lipsește numele scurt.
 The successor is not in this parts list	Succesorul nu se află în această listă de articole
+The symbol the function is placed with; by its kind: the built-in one	Simbolul cu care este plasată funcția; după tipul ei: cel încorporat
 The symbols of the EPLAN macro of the part. What is set or removed here stays when the part is imported again.	Simbolurile macrocomenzii EPLAN a articolului. Ce se stabilește sau se elimină aici rămâne când articolul este importat din nou.
 The web editor sets no cookies. It keeps your settings and the data to restore your work in the storage of your browser; clearing the site data of the browser removes them.	Editorul web nu setează cookie-uri. Păstrează setările dumneavoastră și datele pentru restaurarea lucrului dumneavoastră în spațiul de stocare al browserului; ștergerea datelor site-ului din browser le elimină.
 This part is an accessory	Acest articol este un accesoriu
+This short name is already that of {}.	Acest nume scurt este deja al {}.
 To find updates, OpenECraft asks GitHub for the latest release when it starts, unless you switch that off in the settings; GitHub receives the IP address of your computer.	Pentru a găsi actualizări, OpenECraft întreabă GitHub la pornire care este cea mai recentă versiune, cu excepția cazului în care dezactivați acest lucru în setări; GitHub primește adresa IP a computerului dumneavoastră.
 Top group	Grupă principală
 Top group {}, product group {}, subgroup {}	Grupă principală {}, grupă de produse {}, subgrupă {}

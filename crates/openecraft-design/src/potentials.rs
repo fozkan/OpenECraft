@@ -248,20 +248,30 @@ pub fn potential_of(prj: &Project, nl: &Netlist, net: &Net) -> String {
 /// potential of each bridged net looked up.
 fn potential_and_passed(prj: &Project, nl: &Netlist, net: &Net, memo: &mut HashMap<usize, Option<String>>) -> (String, bool) {
     let Some(i) = net.wires.iter().find_map(|(_, id)| nl.wire_net.get(id).copied()) else { return Default::default() };
-    if nl.nets[i].named {
-        return (nl.nets[i].name.clone(), false);
+    let net = &nl.nets[i];
+    if own_potential(prj, net) {
+        return (net.name.clone(), false);
     }
     match memo.entry(i).or_insert_with(|| passed_potential(prj, nl, i)) {
         Some(name) => (name.clone(), true),
+        None if net.named => (net.name.clone(), false),
         None => Default::default(),
     }
 }
 
+/// The name of the net is a potential: drawn at a potential symbol, else at an interruption
+/// point with the name of a potential (`L1`, `+24V`). Another name of an interruption point
+/// (`3L1`) only joins the wire to its other end: the potential behind it is the one passed on.
+pub(crate) fn own_potential(prj: &Project, net: &Net) -> bool {
+    net.named && (net.labels.iter().any(|l| l.1) || prj.potential(&net.name).is_some() || net_kind(prj, &net.name) != PotentialKind::Other)
+}
+
 /// The potential of net `i` of the bridged netlist: its own, else the one passed on to it
-/// ([`passed_potential`]); none for a net with neither.
+/// ([`passed_potential`]), else the name of its interruption points; none for a net with none of them.
 pub fn potential_at(prj: &Project, nl: &Netlist, i: usize) -> Option<String> {
     let net = &nl.nets[i];
-    if net.named { Some(net.name.clone()) } else { passed_potential(prj, nl, i) }
+    let own = net.named.then(|| net.name.clone());
+    if own_potential(prj, net) { own } else { passed_potential(prj, nl, i).or(own) }
 }
 
 /// The name shown for net `i` of the bridged netlist: [`potential_at`], else the generated
@@ -273,7 +283,9 @@ pub fn name_at(prj: &Project, nl: &Netlist, i: usize) -> String {
 /// The potential net `start` of the bridged netlist takes through the poles of devices
 /// that pass it on ([`potential_partner`]), when it has none of its own: the nearest one
 /// across poles, through other nets without a potential; none where two different
-/// potentials are equally near. A protective conductor is never passed on: the N after
+/// potentials are equally near. Names of interruption points that are no potential
+/// ([`own_potential`]) are passed over; the nearest one is taken when there is no potential
+/// and the net has no name of its own. A protective conductor is never passed on: the N after
 /// the pole of a residual current device fed from a PEN is no PEN.
 pub fn passed_potential(prj: &Project, nl: &Netlist, start: usize) -> Option<String> {
     let partner = |p: crate::netlist::PinRef| {
@@ -292,6 +304,8 @@ pub(crate) type Partner<'a, E> = &'a dyn Fn(crate::netlist::PinRef) -> Result<Op
 pub(crate) fn passed_through<E>(prj: &Project, nl: &Netlist, start: usize, partner: Partner<E>) -> Result<Option<String>, E> {
     let mut seen = HashSet::from([start]);
     let mut level = vec![start];
+    // The nearest name of an interruption point; `Some(None)`: several, or not asked for.
+    let mut signal: Option<Option<String>> = nl.nets[start].named.then_some(None);
     while !level.is_empty() {
         let mut next = Vec::new();
         for &n in &level {
@@ -304,17 +318,27 @@ pub(crate) fn passed_through<E>(prj: &Project, nl: &Netlist, start: usize, partn
                 }
             }
         }
-        let mut names: Vec<&str> = next.iter().map(|&m| &nl.nets[m]).filter(|n| n.named && !is_protective(prj, &n.name)).map(|n| n.name.as_str()).collect();
-        names.sort_unstable();
-        names.dedup();
-        match names[..] {
+        let names = |own: bool| {
+            let mut names: Vec<&str> = next.iter().map(|&m| &nl.nets[m]).filter(|n| n.named && own_potential(prj, n) == own && !is_protective(prj, &n.name)).map(|n| n.name.as_str()).collect();
+            names.sort_unstable();
+            names.dedup();
+            names
+        };
+        if signal.is_none() {
+            signal = match names(false)[..] {
+                [] => None,
+                [name] => Some(Some(name.to_string())),
+                _ => Some(None),
+            };
+        }
+        match names(true)[..] {
             [] => {}
             [name] => return Ok(Some(name.to_string())),
             _ => return Ok(None),
         }
         level = next;
     }
-    Ok(None)
+    Ok(signal.flatten())
 }
 
 /// The connection point on the other side of the pole of `pin` that the potential continues

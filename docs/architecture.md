@@ -473,10 +473,14 @@ refer to each other (the registry kinds take an `&Analysis`).
   where there are threads) builds the structure of the analysis (netlists, index, wiring, panels) as a job under
   one `Slots` key on a copy of the project (which shares its pages) and of the queries (with the change set since their last build). The
   job reports each step and stops at the next one once a newer revision cancelled it (`Step` progress, an unwind
-  the job catches). It also makes the tables of the reports the views asked for (`Session::report`; a report not
-  made yet is a job of its own and gives `None`, or the table before, until it is ready). Its result is adopted
+  the job catches). Its result is adopted
   when it is of the revision and language of the frame; the checks, which read everything, then run as a second
-  job (`run_checks_until` asks for a cancel before each check). The analysis shown is the last finished one
+  job (`run_checks_until` asks for a cancel before each check). A third job (`session/tables.rs`) makes the tables of the
+  reports the views asked for (`Session::report`), several at the same time, from a copy of the analysis
+  (`Analysis::copy`, `compute_report`, `put_report`). Until a table is there the views show the last one
+  (`Session::draw_analysis`), and `report_current` and `reports_ready` say no. The pages of the report blocks that follow
+  the project come after the last table. A report not asked for before is a job of its own and gives `None`, or the table
+  before, until it is ready. The analysis shown is the last finished one
   (`Session::checking` is true meanwhile), and only while the places it names (pages, symbols and pins by index)
   still hold the same objects: `shape::of` hashes the ids and counts the analysis addresses by position, a
   move, a text or a property edit keeps it, adding, deleting or reordering pages, devices, wires, junctions or
@@ -484,7 +488,7 @@ refer to each other (the registry kinds take an `&Analysis`).
   looks up a place that is gone. A command that writes to the project from the analysis, prints or exports from it
   waits in `App::when_analysed` (`app/waiting.rs`) until `Session::reports_ready` says that the analysis and the
   tables it needs were made beside the window; `Session::analysis_now`, which builds the analysis at once, is what it
-  falls back to without a runner. An edit cancels the build, the checks and the report jobs of the state before. Without a runner (command line, MCP, the website,
+  falls back to without a runner. An edit cancels the build, the checks and the tables of the state before. Without a runner (command line, MCP, the website,
   tests) everything runs in `refresh`, except in the web editor (roadmap 1.6): there `Session::check_elsewhere`
   builds the analysis without its checks, `Session::check_request` gives the job (`worker::check_input`) that
   `openecraft_ui::io::JobWorker` posts to a worker of the page (`worker.js`, a second instance of the module),

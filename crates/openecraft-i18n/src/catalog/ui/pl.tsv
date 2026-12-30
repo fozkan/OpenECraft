@@ -20,12 +20,14 @@ Add language	Dodaj język
 Add marked parts to the parts database ({})	Dodaj oznaczone artykuły do bazy danych artykułów ({})
 Add restricted area	Dodaj obszar zastrzeżony
 Add to the parts database	Dodaj do bazy danych artykułów
+Added or changed by you	Dodane lub zmienione przez Ciebie
 Adds the macros of the file to the macro library	Dodaje makra z pliku do biblioteki makr
 All parts are up to date	Wszystkie artykuły są aktualne
 Already in the parts database	Już w bazie danych artykułów
 An accessory cannot have accessories of its own.	Akcesorium nie może mieć własnych akcesoriów.
 Apply {} updates	Zastosuj aktualizacje ({})
 Areas of the enclosure kept free of devices (placing) or of cutouts and holes (cut-out); place and size in the coordinates of the face, as its items have them.	Obszary obudowy wolne od urządzeń (montaż) lub od wycięć i otworów (wycięcie); położenie i rozmiar we współrzędnych powierzchni, jak jej elementy.
+Change {}	Zmień {}
 Check the parts database for updates	Sprawdź aktualizacje bazy danych artykułów
 Checking for part updates…	Sprawdzanie aktualizacji artykułów…
 Clearance front	Odstęp przedni
@@ -44,6 +46,7 @@ Could not save the screenshot: {}	Nie można zapisać zrzutu ekranu: {}
 Create from the 3D model	Utwórz z modelu 3D
 Cut-out	Wycięcie
 Datasheet (URL)	Karta katalogowa (URL)
+Delete {}	Usuń {}
 Deleted catalog {}	Usunięto katalog {}
 Deleted part {}	Usunięto artykuł {}
 Deleted user {}	Usunięto użytkownika {}
@@ -56,6 +59,7 @@ Downloaded {} ({} bytes)	Pobrano {} ({} B)
 Downloading parts…	Pobieranie artykułów…
 Drag it onto a schematic page to place it, an enclosure also into Enclosures and rooms	Przeciągnij na stronę schematu, aby umieścić, obudowę także do Obudowy i pomieszczenia
 Draws the edges of the 3D model that are visible from the front	Rysuje krawędzie modelu 3D widoczne z przodu
+Drop every added, changed and deleted entry?	Odrzucić wszystkie dodane, zmienione i usunięte wpisy?
 EPLAN numbers	Numery EPLAN
 EPLAN product groups	Grupy produktów EPLAN
 Expected result (optional)	Oczekiwany wynik (opcjonalnie)
@@ -79,6 +83,7 @@ Import PNG / JPG…	Importuj PNG / JPG…
 Import STL / OBJ / STEP / IGES / IFC / JT…	Importuj STL / OBJ / STEP / IGES / IFC / JT…
 Import SVG / DXF…	Importuj SVG / DXF…
 Import its model…	Importuj jej model…
+Imports enter the long name (Siemens) for the short name (SIE) as manufacturer and supplier, the export to EPLAN writes the short name. Stored parts are not rewritten.	Importy wpisują zamiast nazwy skróconej (SIE) pełną nazwę (Siemens) jako producenta i dostawcę, eksport do EPLAN zapisuje nazwę skróconą. Zapisane artykuły nie są zmieniane.
 In the door in front of the part when it is mounted on the mounting plate	W drzwiach przed artykułem, gdy jest zamontowany na płycie montażowej
 In the door, when they differ from the cutouts	W drzwiach, gdy różnią się od wycięć
 Insert the list complete	Wstaw całą listę
@@ -96,6 +101,7 @@ Loading favorites…	Ładowanie ulubionych…
 Loading the history…	Ładowanie historii…
 Loading users…	Ładowanie użytkowników…
 Loading {}…	Wczytywanie {}…
+Long name	Pełna nazwa
 Makes it the main function, which is placed when no variant is chosen	Czyni go funkcją główną, umieszczaną, gdy nie wybrano wariantu
 Mark for adding to the parts database	Oznacz do dodania do bazy danych artykułów
 Max. mm²	Maks. mm²
@@ -141,6 +147,7 @@ Report copied. Keep it to submit on GitHub when you are online.	Zgłoszenie skop
 Report copied. Paste it into the GitHub issue form and submit it there.	Zgłoszenie skopiowane. Wklej je do formularza zgłoszenia na GitHubie i wyślij je tam.
 Reporting a bug opens GitHub in your browser with the details the form shows; nothing is sent before.	Zgłoszenie błędu otwiera GitHub w Państwa przeglądarce ze szczegółami widocznymi w formularzu; wcześniej nic nie jest wysyłane.
 Reports are public. A GitHub account is needed to submit them.	Zgłoszenia są publiczne. Do ich wysłania potrzebne jest konto GitHub.
+Restore the built-in entries	Przywróć wbudowane wpisy
 Restricted areas: {}	Obszary zastrzeżone: {}
 Retake screenshot	Zrób zrzut ekranu ponownie
 Review your report on GitHub and submit it there.	Sprawdź zgłoszenie na GitHubie i wyślij je tam.
@@ -150,7 +157,7 @@ Save screenshot…	Zapisz zrzut ekranu…
 Save the file	Zapisz plik
 Saved part {}	Zapisano artykuł {}
 Saved the library {}	Zapisano bibliotekę {}
-Saves the sign-in securely for this Windows user; OpenECraft, the command line and MCP use it. Signing out removes it.	Bezpiecznie zapisuje logowanie dla tego użytkownika Windows; korzystają z niego OpenECraft, wiersz poleceń i MCP. Wylogowanie je usuwa.
+Saves the sign-in securely for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Bezpiecznie zapisuje logowanie dla tego użytkownika komputera; korzystają z niego OpenECraft, wiersz poleceń i MCP. Wylogowanie je usuwa.
 Saving favorites…	Zapisywanie ulubionych…
 Saving {}…	Zapisywanie {}…
 Scale to the width of the part	Skaluj do szerokości artykułu
@@ -163,9 +170,10 @@ Select a part to see its details.	Wybierz artykuł, aby zobaczyć szczegóły.
 Select a row, then click into the view to place it.	Wybierz wiersz, a następnie kliknij w widoku, aby go umieścić.
 Server revision	Rewizja serwera
 Set as default	Ustaw jako domyślny
+Short name	Nazwa skrócona
 Show everything (Home)	Pokaż wszystko (Home)
 Signing out…	Wylogowywanie…
-Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it. Signing out removes it.	Loguje przez Cloudflare Access w przeglądarce i zapisuje logowanie dla tego użytkownika Windows; OpenECraft, wiersz poleceń i MCP z niego korzystają. Wylogowanie je usuwa.
+Signs in with Cloudflare Access in the web browser and saves the sign-in for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Loguje przez Cloudflare Access w przeglądarce i zapisuje logowanie dla tego użytkownika komputera; OpenECraft, wiersz poleceń i MCP z niego korzystają. Wylogowanie je usuwa.
 Smallest conductor the clamp takes (0: not known)	Najmniejszy przewód, jaki przyjmuje zacisk (0: nieznany)
 Stands on the floor of a room	Stoi na podłodze pomieszczenia
 Stands on the floor of a room, like pumps, tanks and compressors	Stoi na podłodze pomieszczenia, jak pompy, zbiorniki i sprężarki
@@ -182,18 +190,23 @@ The address of the server and your settings are kept in your user folder on this
 The drawing ({} × {} mm) differs from the mounting data ({} × {} mm); it is stretched to the mounting data.	Rysunek ({} × {} mm) różni się od danych montażowych ({} × {} mm); jest rozciągany do danych montażowych.
 The editor connects only to the servers you set up: parts servers, project servers, the EPLAN Data Portal and Autodesk Vault receive your requests, your sign-in and what you save to them. Their operators have privacy notices of their own.	Edytor łączy się tylko z serwerami, które Państwo skonfigurują: serwery artykułów, serwery projektów, EPLAN Data Portal i Autodesk Vault otrzymują Państwa żądania, dane logowania i to, co Państwo na nich zapisują. Ich operatorzy mają własne informacje o ochronie prywatności.
 The file of the manufacturer with the light a luminaire sends in every direction; the lighting calculation uses it	Plik producenta ze światłem, które oprawa wysyła w każdym kierunku; korzystają z niego obliczenia oświetlenia
+The long name is missing.	Brakuje pełnej nazwy.
 The model ({} × {} × {}) differs from the mounting data ({} × {} × {}); it is stretched to the mounting data.	Model ({} × {} × {}) różni się od danych montażowych ({} × {} × {}); zostanie rozciągnięty do danych montażowych.
 The one exception is the preset parts server: the public parts server of the OpenECraft project, https://parts-server.openecraft.org, receives your requests and the IP address of your device when the program connects to it. Enter the address of another parts server to use that one instead.	Jedynym wyjątkiem jest wstępnie ustawiony serwer części: publiczny serwer części projektu OpenECraft, https://parts-server.openecraft.org, otrzymuje Twoje żądania i adres IP Twojego urządzenia, gdy program się z nim łączy. Wpisz adres innego serwera części, aby używać go zamiast tego.
+The part is placed with this function. Without a mark it is placed with its default symbol variant or its first function. Click again to take the mark away.	Artykuł jest umieszczany z tą funkcją. Bez oznaczenia jest umieszczany z domyślnym wariantem symbolu lub pierwszą funkcją. Ponowne kliknięcie usuwa oznaczenie.
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	Menedżer artykułów nie ustawia plików cookie. Przechowuje adres serwera i Państwa ustawienia w pamięci przeglądarki; wyczyszczenie danych witryny w przeglądarce je usuwa. Token dostępu i Państwa hasło nie są zapisywane.
 The parts manager uses no tracking and no analytics; nothing is sent to the makers of OpenECraft.	Menedżer artykułów nie stosuje śledzenia ani analityki; nic nie jest wysyłane do twórców OpenECraft.
 The parts server has no library {} yet	Serwer części nie ma jeszcze biblioteki {}
 The project does not have this symbol yet: place the variant first	Projekt nie ma jeszcze tego symbolu: najpierw umieść wariant
 The report includes the version, the system and counts of what the open project holds, but no project contents. Review the details before sharing them.	Zgłoszenie zawiera wersję, system i liczby elementów otwartego projektu, ale żadnej treści projektu. Sprawdź dane, zanim je udostępnisz.
 The screenshot is not attached by itself: copy or save it, then add it to the GitHub issue form.	Zrzut ekranu nie jest dołączany sam: skopiuj go lub zapisz, a potem dodaj do formularza zgłoszenia na GitHubie.
+The short name is missing.	Brakuje nazwy skróconej.
 The successor is not in this parts list	Następcy nie ma na tej liście artykułów
+The symbol the function is placed with; by its kind: the built-in one	Symbol, z którym umieszczana jest funkcja; według rodzaju: wbudowany
 The symbols of the EPLAN macro of the part. What is set or removed here stays when the part is imported again.	Symbole makra EPLAN artykułu. To, co tu ustawiono lub usunięto, pozostaje po ponownym imporcie artykułu.
 The web editor sets no cookies. It keeps your settings and the data to restore your work in the storage of your browser; clearing the site data of the browser removes them.	Edytor internetowy nie ustawia plików cookie. Przechowuje Państwa ustawienia i dane do przywrócenia pracy w pamięci przeglądarki; wyczyszczenie danych witryny w przeglądarce je usuwa.
 This part is an accessory	Ta część jest akcesorium
+This short name is already that of {}.	Tę nazwę skróconą ma już {}.
 To find updates, OpenECraft asks GitHub for the latest release when it starts, unless you switch that off in the settings; GitHub receives the IP address of your computer.	Aby znaleźć aktualizacje, OpenECraft przy uruchomieniu pyta GitHub o najnowsze wydanie, chyba że wyłączą to Państwo w ustawieniach; GitHub otrzymuje adres IP Państwa komputera.
 Top group	Grupa główna
 Top group {}, product group {}, subgroup {}	Grupa główna {}, grupa produktów {}, podgrupa {}

@@ -15,6 +15,39 @@ fn of(markers: &[Marker], category: Category) -> Vec<&Marker> {
     markers.iter().filter(|m| m.category == category).collect()
 }
 
+/// Issue #2342: the bill of materials counts the marker material without making the markers.
+#[test]
+fn the_material_is_counted_as_the_markers_give_it() {
+    let mut projects = vec![("demo", demo().0)];
+    projects.extend(crate::sample::EXAMPLES.iter().map(|e| (e.key, (e.build)())));
+    let mut kinds = 0;
+    for (name, mut prj) in projects {
+        if let Some(strip) = crate::strips::strip_tags(&prj).into_iter().next() {
+            prj.strips.entry(strip).or_default().spares = 2;
+        }
+        // Tags without a device name: one is only the location of its enclosure.
+        if let Some(e) = prj.layout.enclosures.first_mut() {
+            e.name = "+CAB1".into();
+        }
+        for (i, tag) in ["+CAB1", "Q", ""].into_iter().enumerate() {
+            let mut s = crate::model::SymbolInst { id: prj.new_id(), sym: "coil".into(), pos: crate::geom::p(900.0 + 40.0 * i as f32, 900.0), ..Default::default() };
+            s.set_tag(tag);
+            prj.pages[0].symbols.push(s);
+        }
+        prj.sync_device_ids();
+        let an = Analysis::build(&prj);
+        for (wire_text, door) in [(WireText::Number, "M.DOOR"), (WireText::Destination, "M.DEVICE"), (WireText::Number, "")] {
+            prj.marking.wire_text = wire_text;
+            prj.marking.device_material = "M.DEVICE".into();
+            prj.marking.door_material = door.into();
+            let markers: BTreeMap<String, u32> = material(&markers(&prj, &an.index, &an.connections)).into_iter().collect();
+            assert_eq!(material_counts(&prj, &an.index, &an.connections), markers, "{name}, {door}");
+            kinds = kinds.max(markers.len());
+        }
+    }
+    assert!(kinds >= 5, "devices, doors, terminals, wires and cables in one project");
+}
+
 #[test]
 fn devices_get_markers_door_devices_legend_plates() {
     let (prj, an) = demo();

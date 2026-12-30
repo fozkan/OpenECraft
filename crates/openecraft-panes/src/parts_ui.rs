@@ -210,6 +210,8 @@ pub struct PartsUi {
     checked_source: Source,
     confirm: Option<Confirm>,
     editor: EditorState,
+    /// The symbols `editor.function_symbols` was made of.
+    function_symbols: Option<openecraft_core::symlib::Symbols>,
     select: Option<SelectRequest>,
     sel_filter: PartFilter,
     sel_matching: bool,
@@ -219,6 +221,9 @@ pub struct PartsUi {
     /// Connection to the global parts server.
     pub server: ServerClient,
     show_server: bool,
+    /// The list of manufacturers is shown.
+    show_makers: bool,
+    makers: openecraft_ui::manufacturers::State,
     /// Data portal window (search on the parts server).
     pub show_portal: bool,
     pub portal: Browser,
@@ -247,6 +252,7 @@ impl Default for PartsUi {
             checked_source: Source::Database,
             confirm: None,
             editor: EditorState { front_view: Some(openecraft_core::symlib::front_views()), variant_view: Some(openecraft_core::symlib::variant_views(pe::VARIANT_SIZE)), ..Default::default() },
+            function_symbols: None,
             select: None,
             sel_filter: PartFilter::default(),
             sel_matching: true,
@@ -254,6 +260,8 @@ impl Default for PartsUi {
             sel_accessories: Default::default(),
             server: ServerClient::default(),
             show_server: false,
+            show_makers: false,
+            makers: Default::default(),
             show_portal: false,
             portal: browser(),
             checked: false,
@@ -295,7 +303,12 @@ impl PartsUi {
                 self.portal.apply(&reply, db.summaries());
             }
             match reply {
-                Reply::Parts(Ok(list)) => {
+                Reply::Parts(Ok(mut list)) => {
+                    if self.server.read_only() {
+                        // shortcut: the portal's answer has the built-in names already, so a short name removed or
+                        // given to another manufacturer keeps its built-in one; pass the list to `eplan::part` then.
+                        list.parts.iter_mut().for_each(|p| db.manufacturers.enter(p));
+                    }
                     let n = list.parts.len();
                     let (added, updated) = db.merge(list.parts);
                     self.server.status = tr_fmt!("Downloaded {} parts (revision {}): {} new, {} updated", n, list.revision, added, updated);
@@ -481,6 +494,9 @@ impl PartsUi {
                 self.source = Source::Database;
             }
             let project = !self.no_project;
+            self.filter.makers.clone_from(&db.manufacturers);
+            // It finds parts by the built-in manufacturers only.
+            let index = index.filter(|_| db.manufacturers.is_built_in());
             toolbar(ui, |ui| {
                 let menu = row_menu::actions(ui, "parts_mgr");
                 ui.horizontal_wrapped(|ui| {
@@ -557,6 +573,7 @@ impl PartsUi {
                     ui.separator();
                     self.extras_menu(ui, db, prj, project, &mut actions);
                     ui.separator();
+                    ui.toggle_value(&mut self.show_makers, tr("Manufacturers")).on_hover_text(tr("The short and long names of the manufacturers and suppliers"));
                     ui.toggle_value(&mut self.show_server, tr("🌐 Parts server"))
                         .on_hover_text(tr("Exchange parts with a global parts database (openecraft-parts-server) or read the EPLAN Data Portal"));
                     ui.toggle_value(&mut self.show_portal, tr("🔎 Data portal"))
@@ -566,6 +583,10 @@ impl PartsUi {
             });
             ui.add_space(6.0);
             self.confirm_bar(ui, db, prj, &mut actions);
+            if self.show_makers {
+                card(ui, |ui| openecraft_ui::manufacturers::manufacturers(ui, &mut db.manufacturers, &mut self.makers));
+                ui.add_space(6.0);
+            }
             if self.show_server {
                 let selected = self.selected.as_ref().and_then(|n| match self.source {
                     Source::Database => db.get(n).cloned(),
@@ -610,6 +631,11 @@ impl PartsUi {
                     let before = (source == Source::Database && db.has_variants(&selected)).then(|| db.get(&selected).cloned()).flatten();
                     self.editor.symbols = (!self.no_project && self.editor.tab == PartTab::Graphics)
                         .then(|| prj.symbols.iter().filter(|s| s.key.starts_with("user:ema:")).map(|s| s.key.clone()).collect());
+                    let table = prj.symbol_table();
+                    if self.editor.tab == PartTab::Functions && !self.function_symbols.as_ref().is_some_and(|had| had.same_snapshot(&table)) {
+                        self.editor.function_symbols = openecraft_core::parts::function_symbols(prj);
+                        self.function_symbols = Some(table);
+                    }
                     // Only the part shown in the editor is read.
                     let part = match source {
                         Source::Database => db.get_mut(&selected),
@@ -680,7 +706,7 @@ impl PartsUi {
                 actions.push(PartsAction::Export { name: format!("{base}.csv"), filter: ("CSV", "csv"), content: parts::to_csv(&whole(db, prj)) });
             }
             if ui.button(tr("Export as EPLAN parts XML…")).on_hover_text(tr("For the import into EPLAN parts management (P_ARTICLE_* attributes, texts in en_US)")).clicked() {
-                actions.push(PartsAction::Export { name: format!("{base}.xml"), filter: ("XML", "xml"), content: openecraft_parts::to_eplan_xml(&whole(db, prj)) });
+                actions.push(PartsAction::Export { name: format!("{base}.xml"), filter: ("XML", "xml"), content: openecraft_parts::to_eplan_xml_with(&whole(db, prj), &db.manufacturers) });
             }
             if ui.button(tr("Export as JSON…")).clicked() {
                 let json = serde_json::to_string_pretty(&PartsDb::new(whole(db, prj))).unwrap_or_default();
@@ -846,6 +872,7 @@ impl PartsUi {
                 assigned.push(&r.number);
             }
         }
+        self.sel_filter.makers.clone_from(&db.manufacturers);
         let mut open = true;
         let mut chosen: Option<String> = None;
         // Database parts plus parts that exist only in the project, by reference:

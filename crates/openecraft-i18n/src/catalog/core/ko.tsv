@@ -451,7 +451,6 @@ Cylinder, single-acting	실린더, 단동식
 DC +	DC +
 DC -	DC -
 DC control circuits should be blue (IEC 60204-1, 13.2.4)	DC 제어 회로는 파란색이어야 합니다(IEC 60204-1, 13.2.4)
-DC control circuits should be blue (NFPA 79, 13.2.4)	DC 제어 회로는 파란색이어야 합니다(NFPA 79, 13.2.4)
 DC/DC converter	DC/DC 컨버터
 DGP {}	DGP {}
 DIN 40719-2 / IEC 61346-2 (older schematics)	DIN 40719-2 / IEC 61346-2(이전 회로도)
@@ -930,7 +929,6 @@ Inductive sensor, 2-wire	유도형 센서, 2선식
 Inductive sensor, 3-wire	유도형 센서, 3선식
 Inductor	인덕터
 Inductor, choke	인덕터, 초크
-Industrial control panels for North America: listed components, AWG cross-sections, conductor colours	북미용 산업 제어반: 등록 부품, AWG 단면적, 도체 색상
 Info	정보
 Initial value	초기값
 Inner wall	내벽
@@ -1080,6 +1078,7 @@ Macro {} comes from standard {}, further down the list than {}	매크로 {}은(�
 Macro {} has no variant {}	매크로 {}에 변형 {}이(가) 없습니다
 Macro {}: the project no longer has the macro this box was placed from. Update the box first	매크로 {}: 이 상자를 배치한 매크로가 프로젝트에 더 이상 없습니다. 먼저 상자를 업데이트하세요
 Macro {}: the project no longer has the macro this box was placed from. Updating the box draws the one of the standard {} instead	매크로 {}: 이 상자를 배치한 매크로가 프로젝트에 더 이상 없습니다. 상자를 업데이트하면 대신 표준 {}의 매크로가 그려집니다
+Macros {} and {} have the same item number {}	매크로 {} 및 {}의 항목 번호가 같습니다: {}
 Magnetic sensor	자기 센서
 Magnetic trip current	순시 트립 전류
 Main bonding	주 등전위 본딩
@@ -2578,7 +2577,6 @@ Zener diode	제너 다이오드
 above	위쪽
 accepted	수락됨
 added	추가됨
-and {} more parts	외 부품 {}개
 and {} more task areas	외 작업 영역 {}개
 another sender took over the lock	다른 사용자가 잠금을 가져갔습니다
 auto: {} (cable {})	자동: {}(케이블 {})

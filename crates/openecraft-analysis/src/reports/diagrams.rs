@@ -1,20 +1,22 @@
 //! What the terminal diagram adds to a row and the legend of the panel layout.
 
 use openecraft_core::panel::PanelItemExt;
+use super::kept::Changed;
 use super::Table;
 use openecraft_core::index::Index;
 use openecraft_core::model::*;
-use openecraft_core::netlist::{pin_designation, Connection, PinRef};
+use openecraft_core::netlist::{pin_designation, Connection, Netlist, PinRef};
 use openecraft_core::panel::ItemKind;
+use openecraft_core::sizing::{self, FeedSides};
 use openecraft_i18n::tr_const;
-use std::collections::HashMap;
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 /// The conductor a terminal carries: `PE` and `N` for PE and N terminals (also those of
-/// the national sets), otherwise by
+/// the national sets and copies in the project), otherwise by
 /// the kind of its potential (`L`, `N`, `PE`, `+`, `-`; empty for other potentials).
 fn conductor(prj: &Project, sym: &str, potential: &str) -> &'static str {
     use openecraft_core::model::potentials::PotentialKind as K;
-    match openecraft_core::symbols::iec_equivalent(sym).unwrap_or(sym) {
+    match prj.origin_symbol(sym) {
         "term_pe" => "PE",
         "term_n" => "N",
         _ if potential.is_empty() => "",
@@ -38,48 +40,104 @@ fn conductor(prj: &Project, sym: &str, potential: &str) -> &'static str {
 /// load side (designation 2 on the first phase it is fed from, 4 on the second …; 1, 3 …
 /// of a device fed at its even designations): an L terminal behind a circuit breaker
 /// has a conductor without a named potential.
-pub(super) fn phases_by_net(prj: &Project, nl: &openecraft_core::netlist::Netlist) -> std::collections::BTreeMap<usize, String> {
-    let mut out = std::collections::BTreeMap::new();
-    let turned = openecraft_core::sizing::fed_at_even(prj, nl);
-    let mut by_tag: HashMap<&str, Vec<&SymbolInst>> = HashMap::new();
-    for s in prj.pages.iter().filter(|p| prj.analysed(p)).flat_map(|p| p.symbols.iter()) {
-        by_tag.entry(s.tag.as_str()).or_default().push(s);
+pub(super) struct Phases {
+    /// The sides the devices are fed at and the phase of each net of the mains.
+    turned: FeedSides,
+    mains: BTreeMap<usize, String>,
+    /// The symbols (page, place) of the protective devices with a tag or without, in the order of the pages.
+    protective: Vec<(usize, usize)>,
+    /// The protective devices fed from the mains.
+    feeds: HashSet<String>,
+    /// The conductor by net.
+    pub(super) by_net: BTreeMap<usize, String>,
+}
+
+impl Phases {
+    pub(super) fn new(prj: &Project, nl: &Netlist) -> Phases {
+        let on = |(page, pg): (usize, &Page)| -> Vec<(usize, usize)> { pg.symbols.iter().enumerate().filter(|(_, s)| sizing::is_protective(prj, s)).map(|(sym, _)| (page, sym)).collect() };
+        let protective = prj.pages.iter().enumerate().filter(|(_, pg)| prj.analysed(pg)).flat_map(on).collect();
+        let (turned, mains) = (sizing::fed_at_even(prj, nl), openecraft_core::electrical::mains(prj, nl));
+        let mut phases = Phases { turned, mains, protective, feeds: HashSet::new(), by_net: BTreeMap::new() };
+        phases.join(prj, nl);
+        phases
     }
-    for f in openecraft_core::electrical::feeds(prj, nl) {
-        let phases: Vec<&String> = f.phases.iter().collect();
-        for s in by_tag.get(f.device.as_str()).into_iter().flatten().copied() {
-            for pin in 0..s.pins.len() {
-                let load = openecraft_core::sizing::on_line_side(s, pin, &turned) == Some(false);
-                let Some(d) = openecraft_core::sizing::designation_number(s, pin).filter(|d| *d > 0 && load) else { continue };
-                if let (Some(ph), Some(&n)) = (phases.get(((d - 1) / 2) as usize), nl.pin_net.get(&(s.id, pin))) {
-                    out.entry(n).or_insert_with(|| (*ph).clone());
+
+    /// Puts the symbols together by their tags: the phases a device is fed from by all of its symbols, as
+    /// [`openecraft_core::electrical::feeds`] does, and its poles behind them.
+    fn join(&mut self, prj: &Project, nl: &Netlist) {
+        let mut feeds: Vec<(&str, BTreeSet<&String>)> = Vec::new();
+        let mut places: HashMap<&str, usize> = HashMap::new();
+        for s in self.protective.iter().map(|&(page, sym)| &prj.pages[page].symbols[sym]).filter(|s| !s.tag.is_empty()) {
+            let line = (0..s.pins.len()).filter(|&pin| sizing::on_line_side(s, pin, &self.turned) == Some(true));
+            let phases: BTreeSet<&String> = line.filter_map(|pin| self.mains.get(nl.pin_net.get(&(s.id, pin))?)).collect();
+            if phases.is_empty() {
+                continue;
+            }
+            let at = *places.entry(s.tag.as_str()).or_insert_with(|| {
+                feeds.push((s.tag.as_str(), BTreeSet::new()));
+                feeds.len() - 1
+            });
+            feeds[at].1.extend(phases);
+        }
+        let mut by_tag: HashMap<&str, Vec<&SymbolInst>> = HashMap::new();
+        for s in prj.pages.iter().filter(|p| prj.analysed(p)).flat_map(|p| p.symbols.iter()).filter(|s| places.contains_key(s.tag.as_str())) {
+            by_tag.entry(s.tag.as_str()).or_default().push(s);
+        }
+        let mut by_net = BTreeMap::new();
+        for (device, phases) in &feeds {
+            let phases: Vec<&String> = phases.iter().copied().collect();
+            for s in by_tag.get(device).into_iter().flatten().copied() {
+                for pin in 0..s.pins.len() {
+                    let load = sizing::on_line_side(s, pin, &self.turned) == Some(false);
+                    let Some(d) = sizing::designation_number(s, pin).filter(|d| *d > 0 && load) else { continue };
+                    if let (Some(ph), Some(&n)) = (phases.get(((d - 1) / 2) as usize), nl.pin_net.get(&(s.id, pin))) {
+                        by_net.entry(n).or_insert_with(|| (*ph).clone());
+                    }
                 }
             }
         }
+        self.feeds = feeds.iter().map(|(device, _)| device.to_string()).collect();
+        self.by_net = by_net;
     }
-    out
+
+    /// Goes on to a project where only tags changed and no symbol became another in the calculations
+    /// ([`super::kept::State::follow`]): the nets with another conductor.
+    pub(super) fn follow(&mut self, prj: &Project, nl: &Netlist, changed: &Changed) -> HashSet<usize> {
+        let feeds = changed.tags.iter().any(|t| self.feeds.contains(t));
+        if !feeds && !self.protective.iter().any(|at| changed.symbols.contains(at)) {
+            return HashSet::new();
+        }
+        let before = std::mem::take(&mut self.by_net);
+        self.join(prj, nl);
+        let other = |a: &BTreeMap<usize, String>, b: &BTreeMap<usize, String>| -> Vec<usize> { a.iter().filter(|(n, phase)| b.get(*n) != Some(*phase)).map(|(n, _)| *n).collect() };
+        other(&before, &self.by_net).into_iter().chain(other(&self.by_net, &before)).collect()
+    }
 }
 
-/// The connections by the connection points they end at.
-pub(super) struct ByPin<'a> {
-    conns: &'a [Connection],
-    /// The places in `conns`.
-    at: HashMap<PinRef, Vec<usize>>,
-}
+/// The places in the list of the connections by the connection points they end at.
+pub(super) struct ByPin(HashMap<PinRef, Vec<usize>>);
 
-impl<'a> ByPin<'a> {
-    pub(super) fn new(conns: &'a [Connection]) -> Self {
+impl ByPin {
+    pub(super) fn new(conns: &[Connection]) -> Self {
         let mut at: HashMap<PinRef, Vec<usize>> = HashMap::new();
         for (i, c) in conns.iter().enumerate() {
             at.entry(c.a).or_default().push(i);
             at.entry(c.b).or_default().push(i);
         }
-        ByPin { conns, at }
+        ByPin(at)
     }
+}
 
+/// The connections with their places by connection point.
+pub(super) struct Wired<'a> {
+    pub(super) conns: &'a [Connection],
+    pub(super) by_pin: &'a ByPin,
+}
+
+impl<'a> Wired<'a> {
     /// The connections with an end at one of `pins`, each once, in their order.
-    fn at(&self, pins: &[PinRef]) -> Vec<&'a Connection> {
-        let mut places: Vec<usize> = pins.iter().filter_map(|p| self.at.get(p)).flatten().copied().collect();
+    pub(super) fn at(&self, pins: &[PinRef]) -> Vec<&'a Connection> {
+        let mut places: Vec<usize> = pins.iter().filter_map(|p| self.by_pin.0.get(p)).flatten().copied().collect();
         places.sort_unstable();
         places.dedup();
         places.into_iter().map(|i| &self.conns[i]).collect()
@@ -91,7 +149,7 @@ impl<'a> ByPin<'a> {
 /// `PE` …) and the device and connection point wired directly to its external and
 /// internal side with cable and core (`-F11:2 -W1 BN`, not every device of the
 /// potential). These columns are read by the graphic, the table form leaves them out.
-pub(super) fn terminal_extras(prj: &Project, conns: &ByPin, strip: &str, r: &openecraft_core::strips::Row, jumpers: &[openecraft_core::strips::Jumper], phase: Option<&str>) -> [String; 4] {
+pub(super) fn terminal_extras(prj: &Project, conns: &Wired, strip: &str, r: &openecraft_core::strips::Row, jumpers: &[openecraft_core::strips::Jumper], phase: Option<&str>) -> [String; 4] {
     let kind = match jumpers.iter().find(|j| r.jumper > 0 && j.number == r.jumper) {
         Some(j) => j.kind.code().to_string(),
         None if r.terminal.as_ref().is_some_and(|t| openecraft_core::strips::on_rail(prj, strip, &t.key)) => JumperKind::RAIL.to_string(),

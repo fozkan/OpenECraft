@@ -250,6 +250,12 @@ fn table() -> Vec<Circuit> {
         vec!["L1 -F1:1", "-F1:2 -E1:1 -W1.1"],
         vec![("-W1", NotVerified("rated current of the load -E1 missing"))],
     );
+    add(
+        "coil with a suppressor diode across it",
+        vec![("+24V", "pot_24", None), ("0V", "pot_0v", None), ("-F1", "cb1", breaker("6 A")), ("-X1/1", "term", None), ("-Y1", "valve", VALVE), ("-V1", "diode", None)],
+        vec!["+24V -F1:1", "-F1:2 -X1/1 -W1.1", "-X1/1:~ -Y1:A1", "-Y1:A2 0V", "-Y1:A1 -V1:K", "-V1:A -Y1:A2"],
+        vec![("-W1", Amps(0.5))],
+    );
     all.extend(voltages());
     all
 }
@@ -466,18 +472,143 @@ fn voltages() -> Vec<Circuit> {
 fn every_circuit_of_the_table_gives_what_it_says() {
     let mut wrong = Vec::new();
     for c in table() {
-        let prj = drawn(&c);
+        wrong.extend(wrong_in(&c, &drops(&drawn(&c))));
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+/// Sized with NFPA 79: 75 °C insulation, terminals for 60 °C, 30 °C ambient, so that the values are those of the tables.
+fn us(prj: &mut Project) {
+    prj.electrical.standards = vec!["nfpa79".into()];
+    prj.electrical.conditions.ambient = 30.0;
+    (prj.electrical.conditions.nfpa.insulation, prj.electrical.conditions.nfpa.terminals) = (Some(75), Some(60));
+}
+
+/// The circuits of a US project; what each cable has to carry stands in `needs`.
+fn us_table() -> Vec<(Circuit, Vec<f32>)> {
+    let phases = || vec![("L1", "pot_l1", None), ("L2", "pot_l2", None), ("L3", "pot_l3", None), ("-F1", "cb3", Some((Breaker3, "60 A", "", "")))];
+    let infeed = ["L1 -F1:1", "L2 -F1:3", "L3 -F1:5"];
+    let volts = || vec![("supply", "480"), ("L1", "480 V"), ("L2", "480 V"), ("L3", "480 V")];
+    let motor = |power| Some((Motor3, power, "460 V", "power"));
+    let relay = || Some((Overload, "9 - 13 A", "", ""));
+    vec![
+        // Table 430.250: 14 A at 460 V, 1.25 × 14 = 17.5 A.
+        (
+            Circuit {
+                name: "motor of 10 hp with contactor and overload relay",
+                devices: [phases(), vec![("-Q1", "main3", None), ("-F2", "ol3", relay()), ("-M1", "motor3", motor("10 hp"))]].concat(),
+                wires: [&infeed[..], &["-F1:2 -Q1:1 -W1.1", "-F1:4 -Q1:3 -W1.2", "-F1:6 -Q1:5 -W1.3", "-Q1:2 -F2:1", "-Q1:4 -F2:3", "-Q1:6 -F2:5", "-F2:2 -M1:U1 -W2.1", "-F2:4 -M1:V1 -W2.2", "-F2:6 -M1:W1 -W2.3"]].concat(),
+                want: vec![("-W1", Amps(14.0)), ("-W2", Amps(14.0))],
+                set: volts(),
+            },
+            vec![17.5, 17.5],
+        ),
+        // 14 + 7.6 = 21.6 A, 1.25 × 14 + 7.6 = 25.1 A.
+        (
+            Circuit {
+                name: "motors of 10 and 5 hp on one cable",
+                devices: [phases(), vec![("-X1/1", "term", None), ("-X1/2", "term", None), ("-X1/3", "term", None), ("-M1", "motor3", motor("10 hp")), ("-M2", "motor3", motor("5 hp"))]].concat(),
+                wires: [&infeed[..], &["-F1:2 -X1/1 -W1.1", "-F1:4 -X1/2 -W1.2", "-F1:6 -X1/3 -W1.3", "-X1/1:~ -M1:U1", "-X1/2:~ -M1:V1", "-X1/3:~ -M1:W1", "-X1/1:~ -M2:U1", "-X1/2:~ -M2:V1", "-X1/3:~ -M2:W1"]].concat(),
+                want: vec![("-W1", Amps(21.6))],
+                set: volts(),
+            },
+            vec![25.1],
+        ),
+        // 1.25 × 10 A.
+        (
+            Circuit {
+                name: "heater between two phases",
+                devices: [phases(), vec![("-E1", "heater", load(Heater, "10 A", "480 V AC"))]].concat(),
+                wires: [&infeed[..], &["-F1:2 -E1:1 -W1.1", "-F1:4 -E1:2 -W1.2"]].concat(),
+                want: vec![("-W1", Amps(10.0))],
+                set: volts(),
+            },
+            vec![12.5],
+        ),
+        (
+            Circuit {
+                name: "motor in kW",
+                devices: [phases(), vec![("-M1", "motor3", motor("7.5 kW"))]].concat(),
+                wires: [&infeed[..], &["-F1:2 -M1:U1 -W1.1", "-F1:4 -M1:V1 -W1.2", "-F1:6 -M1:W1 -W1.3"]].concat(),
+                want: vec![("-W1", NotVerified("rated current of the load -M1 missing"))],
+                set: volts(),
+            },
+            vec![],
+        ),
+        (
+            Circuit {
+                name: "motor behind a converter and terminals",
+                devices: [phases(), vec![("-T1", "vfd", load(FrequencyConverter, "18 A", "480 V AC")), ("-X1/1", "term", None), ("-X1/2", "term", None), ("-X1/3", "term", None), ("-M1", "motor3", motor("10 hp"))]].concat(),
+                wires: [&infeed[..], &["-F1:2 -T1:L1 -W1.1", "-F1:4 -T1:L2 -W1.2", "-F1:6 -T1:L3 -W1.3", "-T1:U -X1/1", "-T1:V -X1/2", "-T1:W -X1/3", "-X1/1:~ -M1:U1 -W2.1", "-X1/2:~ -M1:V1 -W2.2", "-X1/3:~ -M1:W1 -W2.3"]].concat(),
+                want: vec![("-W1", NotVerified("conductors of drives are not checked yet")), ("-W2", NotVerified("conductors of drives are not checked yet"))],
+                set: volts(),
+            },
+            vec![22.5, 17.5],
+        ),
+        (
+            Circuit {
+                name: "motor behind a soft starter",
+                devices: [phases(), vec![("-T1", "softstarter", load(SoftStarter, "16 A", "480 V AC")), ("-M1", "motor3", motor("10 hp"))]].concat(),
+                wires: [&infeed[..], &["-F1:2 -T1:1L1 -W1.1", "-F1:4 -T1:3L2 -W1.2", "-F1:6 -T1:5L3 -W1.3", "-T1:2T1 -M1:U1 -W2.1", "-T1:4T2 -M1:V1 -W2.2", "-T1:6T3 -M1:W1 -W2.3"]].concat(),
+                want: vec![("-W1", NotVerified("conductors of drives are not checked yet")), ("-W2", NotVerified("conductors of drives are not checked yet"))],
+                set: volts(),
+            },
+            vec![20.0, 17.5],
+        ),
+    ]
+}
+
+/// What is wrong with the cables of a circuit.
+fn wrong_in(c: &Circuit, found: &[CableDrop]) -> Vec<String> {
+    let mut wrong = Vec::new();
+    for (cable, want) in &c.want {
+        let d = found.iter().find(|d| d.cable == *cable).unwrap();
+        let missing: Vec<String> = d.missing().iter().map(|t| t.text()).collect();
+        let right = match want {
+            Amps(i) => d.current.is_some_and(|x| (x - i).abs() < 0.006) && missing.is_empty() && d.verdict(4.0) == Some(Verdict::Pass),
+            NotVerified(text) => d.verdict(4.0) == Some(Verdict::NotVerified) && missing.len() == 1 && missing[0].contains(text),
+            Nothing(why) => d.idle == Some(*why) && d.verdict(4.0).is_none(),
+        };
+        if !right {
+            wrong.push(format!("{} {cable}: {:?} A of {}, idle {:?}, {missing:?}", c.name, d.current, d.load, d.idle));
+        }
+    }
+    wrong
+}
+
+#[test]
+fn every_us_circuit_gives_what_it_says() {
+    let mut wrong = Vec::new();
+    for (c, needs) in us_table() {
+        let mut prj = drawn(&c);
+        us(&mut prj);
+        prj.cables.iter_mut().for_each(|c| (c.cores, c.cross_section) = ("1 2 3 GNYE".into(), "8 AWG".into()));
         let found = drops(&prj);
-        for (cable, want) in &c.want {
+        wrong.extend(wrong_in(&c, &found));
+        for ((cable, _), need) in c.want.iter().zip(needs) {
             let d = found.iter().find(|d| d.cable == *cable).unwrap();
-            let missing: Vec<String> = d.missing().iter().map(|t| t.text()).collect();
-            let right = match want {
-                Amps(i) => d.current.is_some_and(|x| (x - i).abs() < 0.006) && missing.is_empty() && d.verdict(4.0) == Some(Verdict::Pass),
-                NotVerified(text) => d.verdict(4.0) == Some(Verdict::NotVerified) && missing.len() == 1 && missing[0].contains(text),
-                Nothing(why) => d.idle == Some(*why) && d.verdict(4.0).is_none(),
-            };
-            if !right {
-                wrong.push(format!("{} {cable}: {:?} A of {}, idle {:?}, {missing:?}", c.name, d.current, d.load, d.idle));
+            if d.need.is_none_or(|x| (x - need).abs() > 0.006) {
+                wrong.push(format!("{} {cable}: needs {:?} A, not {need}", c.name, d.need));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+/// The standard changes what a cable has to carry, never which loads it has or that something is not known.
+#[test]
+fn the_circuits_of_the_table_have_the_same_loads_after_the_nfpa() {
+    let mut wrong = Vec::new();
+    for c in table().iter().filter(|c| !c.name.starts_with("soft starter")) {
+        let mut prj = drawn(c);
+        let iec = drops(&prj);
+        us(&mut prj);
+        for (a, b) in iec.iter().zip(drops(&prj)) {
+            let motor = b.loads.iter().any(|l| l.0.starts_with("-M"));
+            let texts = |d: &CableDrop| d.missing().iter().map(|t| t.text()).collect::<Vec<_>>();
+            let (said, more) = (texts(a), texts(&b));
+            if a.loads != b.loads || a.current != b.current || a.idle != b.idle || !said.iter().all(|t| more.contains(t)) || (motor && more.is_empty()) {
+                wrong.push(format!("{} {}: {:?} {:?} {said:?}, after the NFPA {:?} {:?} {more:?}", c.name, a.cable, a.loads, a.idle, b.loads, b.idle));
             }
         }
     }
@@ -490,6 +621,37 @@ fn projects() -> Vec<(String, Project)> {
     all.push(("demo".into(), openecraft_core::sample::demo_project()));
     all.extend(openecraft_core::sample::EXAMPLES.iter().map(|e| (e.key.to_string(), (e.build)())));
     all
+}
+
+/// The project with every symbol drawn with a copy of it in the project: nothing says more of one than what it is a copy of.
+pub(crate) fn drawn_with_copies(prj: &Project) -> Project {
+    let mut out = prj.clone();
+    let keys: std::collections::BTreeSet<String> = prj.pages.iter().flat_map(|p| &p.symbols).map(|s| s.sym.clone()).filter(|k| !k.starts_with(openecraft_core::symlib::PREFIX)).collect();
+    for key in keys {
+        let Some(def) = prj.symbol(&key) else { continue };
+        let copy = openecraft_core::symlib::from_def(&def, &out.symbols);
+        for page in 0..out.pages.len() {
+            for i in 0..out.pages[page].symbols.len() {
+                if out.pages[page].symbols[i].sym == key {
+                    out.pages[page].symbols[i].sym.clone_from(&copy.key);
+                }
+            }
+        }
+        out.symbols.push(copy);
+    }
+    out
+}
+
+#[test]
+fn cables_are_calculated_alike_with_copied_symbols() {
+    let mut other = Vec::new();
+    for (name, prj) in projects() {
+        let copied = drops(&drawn_with_copies(&prj));
+        for (a, b) in drops(&prj).iter().zip(&copied).filter(|(a, b)| a != b) {
+            other.push(format!("{name} {}: {:?} A, idle {:?}, {:?}; copied {:?} A, idle {:?}, {:?}", a.cable, a.current, a.idle, a.missing(), b.current, b.idle, b.missing()));
+        }
+    }
+    assert!(other.is_empty(), "{other:#?}");
 }
 
 #[test]

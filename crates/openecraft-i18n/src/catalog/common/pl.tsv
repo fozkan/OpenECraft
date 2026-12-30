@@ -50,6 +50,7 @@ Average illuminance	Średnie natężenie oświetlenia
 Barrier	Osłona
 Below	Poniżej
 Bill of materials	Zestawienie materiałów
+Black	Czarny
 Bold	Pogrubienie
 Bottom	Dno
 Bottom with removable gland plate	Dno ze zdejmowaną płytą dławicową
@@ -762,6 +763,7 @@ Reset filter	Resetuj filtr
 Resistor	Rezystor
 Resolution	Rozdzielczość
 Responsible for the content	Odpowiedzialny za treść
+Restore	Przywróć
 Result	Wynik
 Reviewer	Recenzent
 Revision	Rewizja
@@ -1012,6 +1014,7 @@ Warning	Ostrzeżenie
 Warnings	Ostrzeżenia
 Weather file (EPW)	Plik pogodowy (EPW)
 Weight	Masa
+White	Biały
 Why the message is accepted	Dlaczego komunikat został zaakceptowany
 Width	Szerokość
 Width and height must be greater than 0	Szerokość i wysokość muszą być większe niż 0
@@ -1032,6 +1035,7 @@ Yes	Tak
 Yes / no	Tak / nie
 Zs max (Ω)	Zs maks. (Ω)
 access denied	odmowa dostępu
+and {} more parts	i {} kolejnych artykułów
 approved	zatwierdzona
 bonded	przyłączone
 female	żeński

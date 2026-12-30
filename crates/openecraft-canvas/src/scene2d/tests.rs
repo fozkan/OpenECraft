@@ -136,7 +136,7 @@ fn small_reference_drawing_items_are_dropped_at_a_view() {
     b.detail(None);
     b.line(p(0.0, 0.0), p(10.0, 10.0), 0.18, Ink::Line, false);
     let s = b.finish(None);
-    let pal = Palette::with_sheet(false, false);
+    let pal = Palette::with_sheet(false, crate::env::Sheet::White);
     let at = |zoom: f32| s.expand(&View { origin: Pos2::ZERO, zoom, ppp: 1.0, pal: &pal, atlas: [1, 1] });
     let (far, near) = (at(0.25), at(4.0));
     // Under half a pixel the line and the circle are left out; the plain line stays.
@@ -156,7 +156,7 @@ fn frame(ppp: f32, mut f: impl FnMut(&Painter)) -> egui::FullOutput {
 /// What the painter draws for `f` at a view, tessellated by egui (without its prepared discs,
 /// which the scene's circles are not compared with).
 fn painter_mesh(origin: Pos2, zoom: f32, ppp: f32, dark: bool, f: &dyn Fn(&mut dyn Draw)) -> Mesh {
-    let pal = Palette::with_sheet(dark, dark);
+    let pal = Palette::on_ui(dark);
     let out = frame(ppp, |painter| {
         let mut d = EguiDraw { painter, origin, zoom, pal: &pal, force: None, mirror: None, textures: None, links: Vec::new() };
         f(&mut d);
@@ -173,7 +173,7 @@ fn painter_mesh(origin: Pos2, zoom: f32, ppp: f32, dark: bool, f: &dyn Fn(&mut d
 fn scene_mesh(origin: Pos2, zoom: f32, ppp: f32, dark: bool, f: &dyn Fn(&mut dyn Draw)) -> Mesh {
     let mut b = SceneBuilder::default();
     f(&mut b);
-    let pal = Palette::with_sheet(dark, dark);
+    let pal = Palette::on_ui(dark);
     let (mut scene, mut mesh) = (b.finish(None), Mesh::default());
     frame(ppp, |painter| {
         let view = View { atlas: [1, 1], ..View::of(painter, origin, zoom, &pal) };
@@ -261,7 +261,7 @@ fn texts_are_the_painters() {
     let mut b = SceneBuilder::default();
     b.styled_text(p(20.0, 15.0), "Motor", &plain, Ink::Text);
     let mut s = b.finish(None);
-    let pal = Palette::with_sheet(false, false);
+    let pal = Palette::with_sheet(false, crate::env::Sheet::White);
     frame(1.0, |painter| {
         let near = View::of(painter, Pos2::ZERO, 2.0, &pal);
         assert_eq!(s.lay_out(&mut texts::Texts::default(), painter, &near).texts, 1);

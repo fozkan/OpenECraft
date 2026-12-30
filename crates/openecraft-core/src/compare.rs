@@ -616,6 +616,10 @@ struct Links {
     /// Whether a page was taken: its symbols, wires, connection and cable definitions name devices and cables
     /// by the ids of the other project.
     pages: bool,
+    /// The pages taken (their ids now) that a configuration generated.
+    generated: Vec<u64>,
+    /// The ids the configurations of the other project have now, when the configurator was taken.
+    configurations: Option<BTreeMap<u64, u64>>,
 }
 
 impl Links {
@@ -625,6 +629,23 @@ impl Links {
         // The devices and cables of the pages taken by their tags, once for all of them.
         if self.pages {
             to.bind_devices_of("pages");
+        }
+        // A page whose configuration is not here becomes one drawn by hand, like a copied one: another
+        // configuration can have its id.
+        for page in to.pages.iter_mut().filter(|p| self.generated.contains(&p.id)) {
+            let theirs = page.made_by.as_ref().map_or(0, |by| by.instance);
+            let id = match &self.configurations {
+                Some(ids) => ids.get(&theirs).copied(),
+                None => from.configuration.instance(theirs).and_then(|i| {
+                    let here = &to.configuration;
+                    let kept = here.instance(theirs).filter(|h| same_configuration(h, i));
+                    kept.or_else(|| here.instances.iter().find(|h| equal_configuration(h, i))).map(|h| h.id)
+                }),
+            };
+            match id {
+                Some(id) => page.renumber_configuration(id),
+                None => page.drop_provenance(),
+            }
         }
         for tag in &self.strips {
             if let Some(data) = to.strips.get_mut(tag.as_str()) {
@@ -683,6 +704,9 @@ fn renumber_page(prj: &mut Project, page: &mut Page, keep: &mut BTreeSet<u64>, l
         }
     }
     crate::placements::remap(page, |id| new.get(&id).copied());
+    // One deleted since names an item that is gone: not one that has its id now.
+    let fresh: BTreeSet<u64> = new.values().copied().collect();
+    page.renumber_macro_items(|id| new.get(&id).copied().unwrap_or(if fresh.contains(&id) { 0 } else { id }));
 }
 
 fn take_keyed<T: Clone>(to: &mut Vec<T>, from: &[T], key: impl Fn(&T) -> bool) {
@@ -751,6 +775,9 @@ fn take_item(to: &mut Project, from: &Project, item: &Item, links: &mut Links) {
                     }
                     renumber_page(to, &mut page, &mut keep, links);
                     links.pages = true;
+                    if page.made_by.as_ref().is_some_and(|by| by.instance != 0) {
+                        links.generated.push(page.id);
+                    }
                     match at {
                         Some(i) => to.pages[i] = page,
                         None => {
@@ -821,6 +848,7 @@ fn take_item(to: &mut Project, from: &Project, item: &Item, links: &mut Links) {
             to.plc.resolve_cards(&mut to.plc_cards);
             to.settle_racks();
         }
+        Item::Section(Section::Configuration) => links.configurations = Some(take_configurations(to, from, &links.generated)),
         Item::Section(s) => s.take(to, from),
     }
 }

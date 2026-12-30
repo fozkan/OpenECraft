@@ -479,7 +479,6 @@ Cylinder, single-acting	Cilindru cu simplu efect
 DC +	DC +
 DC -	DC -
 DC control circuits should be blue (IEC 60204-1, 13.2.4)	Circuitele de comandă în c.c. ar trebui să fie albastre (IEC 60204-1, 13.2.4)
-DC control circuits should be blue (NFPA 79, 13.2.4)	Circuitele de comandă în c.c. ar trebui să fie albastre (NFPA 79, 13.2.4)
 DC/DC converter	Convertor c.c./c.c.
 DGP {}	DGP {}
 DIN 40719-2 / IEC 61346-2 (older schematics)	DIN 40719-2 / IEC 61346-2 (scheme mai vechi)
@@ -972,7 +971,6 @@ Inductive sensor, 2-wire	Senzor inductiv, 2 fire
 Inductive sensor, 3-wire	Senzor inductiv, 3 fire
 Inductor	Bobină (inductanță)
 Inductor, choke	Inductanță, bobină de șoc
-Industrial control panels for North America: listed components, AWG cross-sections, conductor colours	Tablouri de comandă industriale pentru America de Nord: componente listate, secțiuni AWG, culori ale conductoarelor
 Info	Informație
 Initial value	Valoare inițială
 Inner wall	Perete interior
@@ -1146,6 +1144,7 @@ Macro {} comes from standard {}, further down the list than {}	Macro-ul {} provi
 Macro {} has no variant {}	Macro-ul {} nu are varianta {}
 Macro {}: the project no longer has the macro this box was placed from. Update the box first	Macro {}: proiectul nu mai are macro-ul din care a fost plasată această casetă. Actualizați mai întâi caseta
 Macro {}: the project no longer has the macro this box was placed from. Updating the box draws the one of the standard {} instead	Macro {}: proiectul nu mai are macro-ul din care a fost plasată această casetă. Actualizarea casetei desenează în locul lui pe cel al standardului {}
+Macros {} and {} have the same item number {}	Macrocomenzile {} și {} au același număr de element {}
 Magnetic sensor	Senzor magnetic
 Magnetic trip current	Curent de declanșare electromagnetică
 Main bonding	Legătură echipotențială principală
@@ -2703,7 +2702,6 @@ Zener diode	Diodă Zener
 above	sus
 accepted	acceptat
 added	adăugat
-and {} more parts	și încă {} articole
 and {} more task areas	și încă {} zone de lucru
 another sender took over the lock	alt expeditor a preluat blocarea
 auto: {} (cable {})	auto: {} (cablu {})

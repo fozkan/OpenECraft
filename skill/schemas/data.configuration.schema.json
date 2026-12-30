@@ -1,4 +1,41 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "data.configuration"
+  "properties": {
+    "instances": {
+      "items": {
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "macro": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "section": {
+            "type": "number"
+          },
+          "structure": {
+            "properties": {
+              "function": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "options": {
+      "type": "array"
+    },
+    "rules": {
+      "type": "array"
+    }
+  },
+  "title": "data.configuration",
+  "type": "object"
 }

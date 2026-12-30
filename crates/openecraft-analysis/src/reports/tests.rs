@@ -1,4 +1,6 @@
 use super::*;
+use super::device_list::device_list;
+use openecraft_core::production::Ends;
 use openecraft_core::sample::demo_project;
 
 #[test]
@@ -84,7 +86,7 @@ fn metered_cable_unknown_lengths_keep_partial_material_totals_uncertain() {
         Cable {id:2,tag:"-W2".into(),part:"BULK".into(),..Default::default()},
         Cable {id:3,tag:"-W3".into(),part:"UNKNOWN".into(),..Default::default()},
         Cable {id:4,tag:"-W4".into(),part:"PIECE".into(),..Default::default()}];
-    let table=bom(&prj,&Index::build(&prj),&[],&[]);
+    let table=bom(&prj,&Index::build(&prj),&[],&Ends::default(), &[]);
     let bulk=table.rows.iter().find(|r|r[3]=="BULK").unwrap();
     assert_eq!((bulk[1].as_str(),bulk[2].as_str(),bulk[9].as_str()),("2.50 + ?","m","5.00 + ?"));
     assert!(bulk[7].contains("-W1") && bulk[7].contains("-W2"));
@@ -94,7 +96,7 @@ fn metered_cable_unknown_lengths_keep_partial_material_totals_uncertain() {
     assert_eq!((piece[1].as_str(),piece[9].as_str()),("1","3.00"));
     assert_eq!(table.rows.last().unwrap()[9],"8.00 + ?");
     prj.cables[1].length=1.5;prj.cables[2].length=3.;
-    let table=bom(&prj,&Index::build(&prj),&[],&[]);
+    let table=bom(&prj,&Index::build(&prj),&[],&Ends::default(), &[]);
     assert_eq!(table.rows.iter().find(|r|r[3]=="BULK").unwrap()[1],"4");
     assert_eq!(table.rows.last().unwrap()[9],"23.00");
 }
@@ -110,11 +112,11 @@ fn bill_of_materials_sums_each_currency_apart() {
     prj.parts.push(Part {number:"FREE".into(),currency:"CHF".into(),..Default::default()});
     prj.cables=["EUR-A","EUR-B","USD-A","FREE"].iter().enumerate()
         .map(|(i,p)|Cable {id:i as u64+1,tag:format!("-W{}",i+1),part:p.to_string(),..Default::default()}).collect();
-    let table=bom(&prj,&Index::build(&prj),&[],&[]);
+    let table=bom(&prj,&Index::build(&prj),&[],&Ends::default(), &[]);
     let sums:Vec<&str>=table.rows.iter().filter(|r|r[6]=="Sum").map(|r|r[9].as_str()).collect();
     assert_eq!(sums,["8.86 EUR","10.00 USD"]);
     prj.cables.retain(|c|c.part!="USD-A");
-    let table=bom(&prj,&Index::build(&prj),&[],&[]);
+    let table=bom(&prj,&Index::build(&prj),&[],&Ends::default(), &[]);
     let sums:Vec<&str>=table.rows.iter().filter(|r|r[6]=="Sum").map(|r|r[9].as_str()).collect();
     assert_eq!(sums,["8.86"]);
 }
@@ -126,7 +128,7 @@ fn metered_cable_length_check_names_unknown_cables_and_accepts_configured_length
     let check=crate::checks::builtin().into_iter().find(|c|c.name=="wires").unwrap();
     let issues=(check.run)(&prj,&Analysis::build(&prj)).unwrap();
     assert!(issues.iter().any(|i|i.message().contains("-W1: cable length is missing") && i.severity==Severity::Warning));
-    let table=bom(&prj,&Index::build(&prj),&[],&[]);
+    let table=bom(&prj,&Index::build(&prj),&[],&Ends::default(), &[]);
     assert_eq!(table.rows.iter().find(|r|r[3]=="GEN.CBL-4G1.5").unwrap()[1],"?");
     prj.cables[0].length=25.;
     assert!(!(check.run)(&prj,&Analysis::build(&prj)).unwrap().iter().any(|i|i.message().contains("length is missing")));
@@ -135,7 +137,7 @@ fn metered_cable_length_check_names_unknown_cables_and_accepts_configured_length
 }
 
 fn material_quantity(prj:&Project,number:&str)->f32 {
-    bom(prj,&Index::build(prj),&[],&[]).rows.iter().find(|r|r[3]==number).map(|r|r[1].parse().unwrap()).unwrap_or(0.)
+    bom(prj,&Index::build(prj),&[],&Ends::default(), &[]).rows.iter().find(|r|r[3]==number).map(|r|r[1].parse().unwrap()).unwrap_or(0.)
 }
 
 #[test]
@@ -793,7 +795,7 @@ fn the_bill_of_parts_keeps_the_bom_of_the_demo_and_every_example() {
         let runs: Vec<_> = projects.iter().map(|(key, prj)| s.spawn(move || {
             let an = Analysis::build(prj);
             let close = |a: f32, b: f32| (a - b).abs() <= 1e-3 * a.abs().max(1.0);
-            let (now, before) = (bom_groups(prj, &an.index, &an.wiring, &an.connections), bom_groups_before_the_bill_of_parts(prj, &an));
+            let (now, before) = (bom_groups(prj, &an.index, &an.wiring, &an.ends, &an.connections), bom_groups_before_the_bill_of_parts(prj, &an));
             assert_eq!(now.keys().collect::<Vec<_>>(), before.keys().collect::<Vec<_>>(), "{key}: lines");
             for (part, (n, b)) in now.iter().map(|(p, n)| (p, (n, &before[p]))) {
                 assert!(close(n.qty, b.qty) && n.used == b.used, "{key}: {part} {n:?} != {b:?}");
@@ -829,7 +831,7 @@ fn the_components_of_an_assembly_come_from_the_bill_of_parts() {
     assert!(rows.iter().all(|r| r.device == prj.devices.id_of(&r.tag).unwrap() && r.device != 0 && r.row == prj.devices[&r.tag].parts[0].id));
     assert_eq!(bill_of_parts(&prj, &idx, Scope::Devices(&["-K1".to_string()])).len(), 3);
     assert_eq!(openecraft_core::bill::totals(&rows), [("T.ASM".to_string(), 3.0), ("T.SUB".into(), 6.0), ("T.SCREW".into(), 24.0)]);
-    let t = bom(&prj, &idx, &[], &[]);
+    let t = bom(&prj, &idx, &[], &Ends::default(), &[]);
     let lines: Vec<[&str; 3]> = t.rows.iter().take(3).map(|r| [r[0].as_str(), r[1].as_str(), r[3].as_str()]).collect();
     assert_eq!(lines, [["1", "3", "T.ASM"], ["1.1", "6", "T.SUB"], ["1.2", "24", "T.SCREW"]]);
     assert_eq!(t.rows[0][7], "-K1, -K2");
@@ -846,7 +848,7 @@ fn a_variant_shows_the_data_of_its_base_in_the_reports() {
     let id = prj.new_id();
     prj.devices.entry("-K1".into()).or_default().parts.push(PartRef { number: "T.24V".into(), count: 1, total: true, id, ..Default::default() });
     prj.sync_device_ids();
-    let t = bom(&prj, &Index::build(&prj), &[], &[]);
+    let t = bom(&prj, &Index::build(&prj), &[], &Ends::default(), &[]);
     let line = t.rows.iter().find(|r| r[3] == "T.24V").unwrap();
     assert_eq!([line[4].as_str(), line[5].as_str(), line[6].as_str(), line[9].as_str()], ["C-9", "Maker", "Contactor 24 V", "12.50"]);
 }
@@ -862,7 +864,7 @@ fn the_bom_shows_the_chosen_currency_and_never_another_price() {
     prj.parts.push(Part { number: "A".into(), description: "Cable".into(), descriptions: BTreeMap::from([("de".to_string(), "Kabel".to_string())]), price: 8.0, prices: list(90.0, 10), ..Default::default() });
     prj.parts.push(Part { number: "B".into(), price: 5.0, ..Default::default() });
     prj.cables = ["A", "B"].iter().enumerate().map(|(i, p)| Cable { id: i as u64 + 1, tag: format!("-W{}", i + 1), part: p.to_string(), ..Default::default() }).collect();
-    let rows = |prj: &Project| bom(prj, &Index::build(prj), &[], &[]).rows;
+    let rows = |prj: &Project| bom(prj, &Index::build(prj), &[], &Ends::default(), &[]).rows;
     assert!(rows(&prj).iter().any(|r| r[3] == "A" && r[9] == "8.00"), "each part in its own currency");
     prj.info.properties.insert(openecraft_core::settings::PART_CURRENCY.into(), "chf".into());
     let chf = rows(&prj);
@@ -1094,6 +1096,65 @@ fn the_device_list_is_the_one_before_on_a_special_project() {
     assert_eq!((row(&t, "-K3")[0][room].as_str(), row(&t, "-K3")[1][room].as_str(), row(&t, "-K100")[0][room].as_str()), ("Cellar", "", "Hall"));
 }
 
+/// Issue #2342: the list after an edit is the one a full build gives, and only the devices the edit can have changed get
+/// new rows.
+#[test]
+fn the_device_list_after_an_edit_makes_the_rows_of_the_changed_devices_only() {
+    use super::device_list::{following, Kept, MADE};
+    type Edit = (&'static str, bool, fn(&mut Project, usize, usize));
+    let mut prj = openecraft_core::sample::scale_project(40);
+    prj.sync_device_ids();
+    let idx = Index::build(&prj);
+    let (page, at) = (20..prj.pages.len())
+        .find_map(|page| prj.pages[page].symbols.iter().position(|s| idx.devices.get(&s.tag).is_some_and(|d| d.mains.iter().any(|l| l.sym_id == s.id))).map(|at| (page, at)))
+        .expect("a page with a device");
+    let mut kept: Option<Kept> = None;
+    let mut list = |prj: &Project, name: &str| {
+        let idx = Index::build(prj);
+        // As the reports get it (`Area::Rest`): without the counter of new ids, which a new tag raises.
+        let rest = Project { pages: Default::default(), next_id: 0, ..prj.clone() };
+        let before = MADE.get();
+        let (table, now) = following(prj, &idx, Arc::new(rest), kept.take());
+        let made = MADE.get() - before;
+        kept = now;
+        assert_eq!(table, device_list(prj, &idx, &openecraft_core::tables::ViewUnits::new()), "{name}");
+        (made, idx.devices.len())
+    };
+    let (first, all) = list(&prj, "first");
+    assert!(first > 100 && all >= first);
+    assert_eq!(list(&prj, "nothing changed").0, 0);
+    // With `true` only devices of the page or the one named get new rows.
+    let edits: [Edit; 9] = [
+        ("retagged", true, |prj, page, at| {
+            prj.pages[page].symbols[at].set_tag("-K90001");
+            prj.sync_device_ids();
+        }),
+        ("with data", true, |prj, page, at| {
+            let tag = prj.pages[page].symbols[at].tag.clone();
+            prj.devices.entry(tag).or_default().description = "Described".into();
+        }),
+        ("retagged to a device there is", true, |prj, page, at| {
+            let tag = prj.pages[0].symbols.iter().map(|s| s.tag.clone()).find(|t| !t.is_empty()).unwrap_or("-K1".into());
+            prj.pages[page].symbols[at].set_tag(tag);
+            prj.sync_device_ids();
+        }),
+        ("and back", true, |prj, page, at| {
+            prj.pages[page].symbols[at].set_tag("-K2");
+            prj.sync_device_ids();
+        }),
+        ("moved", true, |prj, page, at| prj.pages[page].symbols[at].pos.x += 60.0),
+        ("function text", true, |prj, page, at| prj.pages[page].symbols[at].function_text = "Pump".into()),
+        ("removed", true, |prj, page, at| drop(prj.pages[page].symbols.remove(at))),
+        ("page renamed", false, |prj, page, _| prj.pages[page].name = "999".into()),
+        ("page removed", false, |prj, page, _| drop(prj.pages.remove(page))),
+    ];
+    for (name, few, edit) in edits {
+        edit(&mut prj, page, at);
+        let (made, all) = list(&prj, name);
+        assert!(if few { made < all / 4 } else { made > all / 2 }, "{name}: {made} of {all}");
+    }
+}
+
 /// Issue #2342: every device without data was looked for on all pages.
 #[test]
 fn the_device_list_goes_through_the_pages_for_no_device() {
@@ -1120,7 +1181,7 @@ fn the_bill_of_materials_names_a_device_once_for_each_part() {
         prj.devices.entry(tag.into()).or_default().parts = parts;
     }
     prj.sync_device_ids();
-    let groups = bom_groups(&prj, &Index::build(&prj), &[], &[]);
+    let groups = bom_groups(&prj, &Index::build(&prj), &[], &Ends::default(), &[]);
     assert_eq!((groups["T.A"].qty, groups["T.A"].used.join(" ")), (4.0, "-K1 -K2 -K10".to_string()));
     assert_eq!((groups["T.B"].qty, groups["T.B"].used.join(" ")), (2.0, "-K1 -K2".to_string()));
 }

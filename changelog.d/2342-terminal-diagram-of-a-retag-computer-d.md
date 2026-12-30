@@ -1,0 +1,1 @@
+- **Terminal diagram and connection list after a new device tag in large projects:** both reports make only the terminal strips and the rows again that show the tag, not the whole table. The tables are the same (#2342).

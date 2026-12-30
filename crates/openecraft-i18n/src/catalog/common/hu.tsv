@@ -51,6 +51,7 @@ Average illuminance	Átlagos megvilágítás
 Barrier	Védőburkolat
 Below	Alul
 Bill of materials	Anyagjegyzék
+Black	Fekete
 Bold	Félkövér
 Bottom	Fenék
 Bottom with removable gland plate	Fenék levehető kábelbevezető lemezzel
@@ -760,6 +761,7 @@ Reset filter	Szűrő alaphelyzetbe állítása
 Resistor	Ellenállás
 Resolution	Felbontás
 Responsible for the content	A tartalomért felelős
+Restore	Visszaállítás
 Result	Eredmény
 Reviewer	Véleményező
 Revision	Revízió
@@ -1011,6 +1013,7 @@ Warning	Figyelmeztetés
 Warnings	Figyelmeztetések
 Weather file (EPW)	Időjárási fájl (EPW)
 Weight	Tömeg
+White	Fehér
 Why the message is accepted	Miért fogadták el az üzenetet
 Width	Szélesség
 Width and height must be greater than 0	A szélességnek és a magasságnak 0-nál nagyobbnak kell lennie
@@ -1031,6 +1034,7 @@ Yes	Igen
 Yes / no	Igen / nem
 Zs max (Ω)	Zs max. (Ω)
 access denied	hozzáférés megtagadva
+and {} more parts	és még {} alkatrész
 approved	jóváhagyva
 bonded	bekötve
 female	hüvely

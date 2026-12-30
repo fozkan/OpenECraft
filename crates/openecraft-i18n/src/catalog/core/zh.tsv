@@ -449,7 +449,6 @@ Cylinder, single-acting	气缸，单作用
 DC +	DC +
 DC -	DC -
 DC control circuits should be blue (IEC 60204-1, 13.2.4)	直流控制电路应为蓝色 (IEC 60204-1, 13.2.4)
-DC control circuits should be blue (NFPA 79, 13.2.4)	直流控制电路应为蓝色 (NFPA 79, 13.2.4)
 DC/DC converter	DC/DC 变换器
 DGP {}	DGP {}
 DIN 40719-2 / IEC 61346-2 (older schematics)	DIN 40719-2 / IEC 61346-2（以前的原理图）
@@ -927,7 +926,6 @@ Inductive sensor, 2-wire	电感式传感器，2 线制
 Inductive sensor, 3-wire	电感式传感器，3 线制
 Inductor	电感器
 Inductor, choke	电感器、电抗器
-Industrial control panels for North America: listed components, AWG cross-sections, conductor colours	北美工业控制柜：列名元件、AWG 截面积、导体颜色
 Info	信息
 Initial value	初始值
 Inner wall	内墙
@@ -1077,6 +1075,7 @@ Macro {} comes from standard {}, further down the list than {}	宏 {} 来自标�
 Macro {} has no variant {}	宏 {} 没有变体 {}
 Macro {}: the project no longer has the macro this box was placed from. Update the box first	宏 {}：项目中已没有放置此宏框时所用的宏。请先更新该宏框
 Macro {}: the project no longer has the macro this box was placed from. Updating the box draws the one of the standard {} instead	宏 {}：项目中已没有放置此宏框时所用的宏。更新该宏框会改为绘制标准 {} 中的宏
+Macros {} and {} have the same item number {}	宏 {} 和 {} 的条目编号相同：{}
 Magnetic sensor	磁性传感器
 Magnetic trip current	电磁脱扣电流
 Main bonding	主等电位联结
@@ -2568,7 +2567,6 @@ Zener diode	齐纳二极管
 above	上方
 accepted	已接受
 added	已添加
-and {} more parts	以及另外 {} 个部件
 and {} more task areas	以及另外 {} 个任务区
 another sender took over the lock	其他发送者已接管锁定
 auto: {} (cable {})	自动：{}（电缆 {}）

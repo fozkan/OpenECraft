@@ -31,6 +31,24 @@ fn net(prj: &Project, nl: &Netlist, tag: &str, key: &str, pin: &str) -> usize {
     nl.pin_net[&(s.id, i)]
 }
 
+/// The keys of the symbols the devices of a single-line page are drawn with in the schematic.
+fn schematic_symbols(prj: &mut Project) -> Vec<(String, String)> {
+    let known: Vec<u64> = prj.pages.iter().flat_map(|p| &p.symbols).map(|s| s.id).collect();
+    to_multiline(prj, 0).unwrap();
+    prj.pages.iter().flat_map(|p| &p.symbols).filter(|s| !known.contains(&s.id) && !s.tag.is_empty()).map(|s| (s.tag.clone(), s.sym.clone())).collect()
+}
+
+#[test]
+fn copied_single_line_symbols_go_into_the_schematic_too() {
+    let (mut shipped, mut copied) = (single_line_project(), single_line_project());
+    for i in 0..3 {
+        let copy = crate::symlib::from_def(&copied.symbol(&copied.pages[0].symbols[i].sym.clone()).unwrap(), &copied.symbols);
+        copied.pages[0].symbols[i].sym.clone_from(&copy.key);
+        copied.symbols.push(copy);
+    }
+    assert_eq!(schematic_symbols(&mut copied), schematic_symbols(&mut shipped));
+}
+
 #[test]
 fn every_single_line_symbol_maps_onto_a_power_symbol_and_back() {
     for (single, multi, extra) in MAPPING {

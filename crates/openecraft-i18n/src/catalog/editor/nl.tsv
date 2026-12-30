@@ -261,6 +261,7 @@ Appearance	Weergave
 Append to the open symbol	Aan het geopende symbool toevoegen
 Applies to all wires of this connection; automatic numbering keeps manual numbers	Geldt voor alle draden van deze verbinding; automatische nummering behoudt handmatige nummers
 Applies to report pages, the PDF and the print export.	Geldt voor rapportpagina's, de PDF en de afdrukexport.
+Applies to the whole project, as in Connections › Cross references	Geldt voor het hele project, zoals in Verbindingen › Kruisverwijzingen
 Apply conditions	Voorwaarden toepassen
 Apply connection definitions	Verbindingsdefinities toepassen
 Apply designations	Benamingen toepassen
@@ -559,6 +560,7 @@ Click where four wires meet: the bridge leads the connection from one side to th
 Click where it is in the site plan	Klik op de plek in de situatietekening
 Click where the air-termination rods go on the roofs in the site plan	Klik in de situatietekening waar de opvangstaven op de daken komen
 Click where the earth rods go in the site plan	Klik in de situatietekening waar de aardpennen komen
+Click where the first copy goes: the others follow at the same distance · Esc or right click to cancel	Klik waar de eerste kopie komt: de andere volgen op dezelfde afstand · Esc of rechtsklik annuleert
 Click where the macro {} goes	Klik waar macro {} moet komen
 Click where the middle of a freestanding PV array goes in the site plan	Klik in de situatietekening waar het midden van een vrijstaand PV-veld komt
 Click where the middle of a freestanding PV array goes · Esc: stop	Klik waar het midden van een vrijstaand PV-veld komt · Esc: stoppen
@@ -749,6 +751,8 @@ DXF / DWG…	DXF / DWG…
 DXF import failed: {}	DXF importeren mislukt: {}
 DXF imported as page {}: {} drawing elements, {} texts	DXF geïmporteerd als pagina {}: {} tekenelementen, {} teksten
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF geïmporteerd als pagina {}: {} tekenelementen, {} teksten (niet geïmporteerd: {})
+Dark grey	Donkergrijs
+Dark grid	Donker raster
 Dash-dot	Streep-punt
 Dashed	Gestreept
 Data of the project: {}	Gegevens van het project: {}
@@ -800,6 +804,7 @@ Delete template	Sjabloon verwijderen
 Delete the group	De groep verwijderen
 Delete the layer; its items move to the default layer	De laag verwijderen; de elementen ervan gaan naar de standaardlaag
 Delete the property and all its values	Eigenschap met alle waarden verwijderen
+Delete the symbol {}?	Het symbool {} verwijderen?
 Delete this workspace	Deze werkruimte verwijderen
 Delete variant	Variant verwijderen
 Delete zone	Zone verwijderen
@@ -872,6 +877,7 @@ Disconnection of distribution circuits	Uitschakeling van verdeelstroomkringen
 Disconnection of final circuits	Uitschakeling van eindgroepen
 Distance	Afstand
 Distance from devices, rails and busbars	Afstand tot apparaten, rails en stroomrails
+Distance in mm	Afstand in mm
 Distance of signals and fluids from power	Afstand van signalen en fluïda tot vermogen
 Distance of the opening from the left end of the wall, seen from inside the room	Afstand van de opening tot het linkeruiteinde van de wand, gezien vanuit de ruimte
 Distance of the points	Afstand van de punten
@@ -1207,6 +1213,7 @@ Fullest stretch	Volste gedeelte
 Function properties	Functie-eigenschappen
 Function text of the functions in this column that have none of their own (device list, terminal, plug and PLC diagrams)	Functietekst van de functies in deze kolom die geen eigen functietekst hebben (apparatenlijst, klem-, stekker- en PLC-schema's)
 Function texts	Functieteksten
+Function {}	Functie {}
 Functions of the parts	Functies van de artikelen
 Functions of the project data not placed yet	Functies van de projectgegevens die nog niet geplaatst zijn
 Furniture	Meubilair
@@ -1400,6 +1407,7 @@ In the browser only services that allow requests from web pages work (Anthropic 
 In the filtered rows	In de gefilterde rijen
 In the middle of the first wire	In het midden van de eerste draad
 In the middle of the front or right slope, on a flat roof tilted towards the front; move it to its place	In het midden van het voorste of rechter dakvlak, op een plat dak naar voren gekanteld; verplaats het naar zijn plek
+In the page editor, the symbol editor, the floor plan and the field view; never printed or exported	In de pagina-editor, de symbooleditor, de plattegrond en de veldweergave; wordt nooit afgedrukt of geëxporteerd
 In the project	In het project
 In the structure of the current page	In de structuur van de huidige pagina
 Include manually set numbers	Handmatig ingestelde nummers meenemen
@@ -1505,6 +1513,7 @@ Label field	Labelveld
 Labeling scheme	Markeringsschema
 Landscape	Liggend
 Large dot	Grote punt
+Large points	Grote punten
 Larger texts and buttons for a touch screen at the workbench	Grotere teksten en knoppen voor een aanraakscherm aan de werkbank
 Larger than the drawing area of the page ({} x {} mm)	Groter dan het tekengebied van de pagina ({} x {} mm)
 Largest	Grootste
@@ -1557,6 +1566,8 @@ Level {} of building {}	Verdieping {} van gebouw {}
 Levels	Verdiepingen
 Library	Bibliotheek
 Library files changed by another program were applied ({}): {}	Door een ander programma gewijzigde bibliotheekbestanden zijn toegepast ({}): {}
+Light grey	Lichtgrijs
+Light grid	Licht raster
 Lighting calculation: the rooms of a level with their luminaires and the calculated illuminance as a map	Verlichtingsberekening: de ruimtes van een niveau met hun armaturen en de berekende verlichtingssterkte als kaart
 Lighting data	Verlichtingsgegevens
 Lighting results	Verlichtingsresultaten
@@ -1665,6 +1676,8 @@ Measure in the site plan: click two points for the distance, how far east and no
 Measured	Gemeten
 Measures against common cause failure (at least 65 points)	Maatregelen tegen uitval door een gemeenschappelijke oorzaak (minstens 65 punten)
 Median illuminance outside	Mediaan van de verlichtingssterkte buiten
+Medium grid	Middelsterk raster
+Medium points	Middelgrote punten
 Merge a symbol library file	Een symboolbibliotheekbestand samenvoegen
 Merge devices	Apparaten samenvoegen
 Merged with the parts already known: {}	Samengevoegd met al bekende artikelen: {}
@@ -2228,6 +2241,7 @@ Place in the site plan	In de situatietekening plaatsen
 Place text	Tekst plaatsen
 Place the georeferenced point everything is measured from	Het gegeorefereerde punt plaatsen van waaruit alles wordt gemeten
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	Het gegeorefereerde punt van de installatie in de situatietekening plaatsen; de coördinaten komen in het venster Gebouwen, elk punt wordt ervandaan gemeten
+Place with the mouse	Met de muis plaatsen
 Placed by hand	Handmatig geplaatst
 Placed by hand; choosing a side places them anew.	Handmatig geplaatst; een kant kiezen plaatst ze opnieuw.
 Placed here: {}	Hier geplaatst: {}
@@ -2532,7 +2546,6 @@ Reset to automatic placement	Terug naar automatische plaatsing
 Reset to level above	Terugzetten naar het niveau erboven
 Reset to standard	Standaard herstellen
 Restart and update	Opnieuw starten en bijwerken
-Restore	Herstellen
 Restore down	Vorig formaat
 Restored as it was last saved	Hersteld zoals het laatst is opgeslagen
 Restored without the changes of the other side of the merge: the copy has both sides	Hersteld zonder de wijzigingen van de andere kant van de samenvoeging: de kopie bevat beide kanten
@@ -2872,7 +2885,7 @@ Signed out of Cloudflare Access	Afgemeld bij Cloudflare Access
 Signed out of Vault	Afgemeld bij Vault
 Signed with a key that nobody here confirmed: {}	Ondertekend met een sleutel die niemand hier heeft bevestigd: {}
 Signed with a trusted key: {}	Ondertekend met een vertrouwde sleutel: {}
-Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; signing out removes it.	Meldt aan met Cloudflare Access in de webbrowser en bewaart de aanmelding voor deze Windows-gebruiker; afmelden verwijdert haar.
+Signs in with Cloudflare Access in the web browser and saves the sign-in for this user of the computer; signing out removes it.	Meldt aan met Cloudflare Access in de webbrowser en bewaart de aanmelding voor deze gebruiker van de computer; afmelden verwijdert haar.
 Simulate the circuits of the project: operate the buttons and switches on the page and watch the wires, lamps and relays	De stroomkringen van het project simuleren: de drukknoppen en schakelaars op de pagina bedienen en de draden, lampen en relais volgen
 Simulation control	Simulatiebesturing
 Simulation speed	Simulatiesnelheid
@@ -2890,6 +2903,7 @@ Slat distance	Lamelafstand
 Slat width	Lamelbreedte
 Slot depth	Sleufdiepte
 Slots	Slots
+Small points	Kleine punten
 Smallest	Kleinste
 Smallest cross-section of control circuits	Kleinste doorsnede van stuurstroomkringen
 Smallest cross-section of power circuits	Kleinste doorsnede van hoofdstroomkringen
@@ -3085,7 +3099,7 @@ The aspect ratio is kept.	De hoogte-breedteverhouding blijft behouden.
 The assistant may change the project; you allow each change	De assistent mag het project wijzigen; u staat elke wijziging toe
 The assistant reads the project and answers; it changes nothing	De assistent leest het project en antwoordt; hij wijzigt niets
 The assistant sends your requests, what goes along with them (page, selection, messages of the check) and the results of its tools to the AI service you chose. Its terms decide what happens with them.	De assistent stuurt uw aanvragen, wat ermee meegaat (pagina, selectie, meldingen van de controle) en de resultaten van zijn tools naar de gekozen AI-dienst. De voorwaarden van die dienst bepalen wat ermee gebeurt.
-The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project.	De assistent gebruikt de AI-dienst die u verbindt, met uw eigen sleutel. Sleutels worden bewaard in de referentieopslag van het systeem (Windows) of alleen voor deze sessie; nooit in de instellingen of het project.
+The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows, macOS) or for this session only; never in the settings or the project.	De assistent gebruikt de AI-dienst die u verbindt, met uw eigen sleutel. Sleutels worden bewaard in de referentieopslag van het systeem (Windows, macOS) of alleen voor deze sessie; nooit in de instellingen of het project.
 The assistant wants to change the project: {}	De assistent wil het project wijzigen: {}
 The band of 500 mm around the task area, as far as it lies in the room	De band van 500 mm rond het taakgebied, voor zover die in de ruimte ligt
 The browser cannot store the project any more, and it is not tried again: the changes are only in the memory of this page. Keep it open and use Save, which downloads the project as a file.	De browser kan het project niet meer opslaan en het wordt niet opnieuw geprobeerd: de wijzigingen staan alleen in het geheugen van deze pagina. Houd deze open en gebruik Opslaan, dat het project als bestand downloadt.
@@ -3126,6 +3140,7 @@ The devices do not fit onto the rail	De apparaten passen niet op de rail
 The devices of the simulation with their state, voltage and current, and the scenarios of the project	De apparaten van de simulatie met hun toestand, spanning en stroom, en de scenario's van het project
 The dictionary is empty: collect the texts from the project.	Het woordenboek is leeg: verzamel de teksten uit het project.
 The differences changed meanwhile	De verschillen zijn intussen gewijzigd
+The direction only counts with Chain	De richting telt alleen bij Keten
 The disk image could not be opened	Het schijfkopiebestand kon niet worden geopend
 The distance must be a finite number	De afstand moet een eindig getal zijn
 The door seen from the front: door devices and cutouts	De deur gezien van voren: deurapparaten en uitsparingen
@@ -3221,6 +3236,7 @@ The page type, plot frame, title block, structure, description and the whole con
 The pages are already in the order of their designation	De pagina's staan al in de volgorde van hun aanduiding
 The pages it generated stay	De gegenereerde pagina's blijven behouden
 The pages, page templates, plot frames and page types that chose it get the default	Pagina's, paginasjablonen, plotkaders en paginatypen die het kozen krijgen de standaard
+The paper of the pages, forms and the panel layout on the screen, in the light and the dark theme; dark sheets have light lines. Prints and exports stay on white paper	Het papier van de pagina's, formulieren en de kastlay-out op het scherm, in het lichte en het donkere thema; donkere bladen hebben lichte lijnen. Afdrukken en exporten blijven op wit papier
 The part of the placed symbol could not be assigned.	Het artikel van het geplaatste symbool kon niet worden toegewezen.
 The part picture is no longer in the symbol	De artikelafbeelding staat niet meer in het symbool
 The parts database is shared by all projects. Parts are copied into a project when they are assigned to a device.	De artikeldatabase wordt door alle projecten gedeeld. Artikelen worden naar een project gekopieerd wanneer ze aan een apparaat worden toegewezen.
@@ -3318,6 +3334,7 @@ The share of the light the glass lets through (light transmittance)	Het aandeel 
 The share of the light the slats reflect	Het aandeel van het licht dat de lamellen weerkaatsen
 The share of the opening its frame and bars take	Het aandeel van de opening dat kozijn en roedes innemen
 The share of the working plane where the daylight alone is enough in at least half of the hours of use	Het aandeel van het werkvlak waar het daglicht alleen voldoende is in minstens de helft van de gebruiksuren
+The short and long names of the manufacturers and suppliers	De korte en lange namen van de fabrikanten en leveranciers
 The side of {} is open	De zijde van {} is open
 The standard {} has a macro of this name: that one is inserted.	Norm {} heeft een macro met deze naam: die wordt ingevoegd.
 The standard {} has a template of this name: choose another name	Norm {} heeft een sjabloon met deze naam: kies een andere naam
@@ -3358,10 +3375,12 @@ Theme	Thema
 There are several planned devices {} in the segment: change the tag of one of them	Er zijn meerdere geplande apparaten {} in het segment: wijzig de aanduiding van een ervan
 There are several segments {}: rename one of them	Er zijn meerdere segmenten {}: hernoem er een
 These options came along without their configurator condition, which the target does not have or does not meet: {}	Deze opties zijn meegekomen zonder hun configuratorvoorwaarde, die het doel niet heeft of waaraan het niet voldoet: {}
+These parts of the project name the symbol. Without it the built-in symbol of the kind stands in:	Deze artikelen van het project noemen het symbool. Zonder dit symbool komt het ingebouwde symbool van de soort in de plaats:
 These settings are edited in their panes:	Deze instellingen worden in hun panelen bewerkt:
 They stay and shine with the field; otherwise the field takes their place	Ze blijven en branden met het veld; anders neemt het veld hun plaats in
 They stay kept and are tried again at the next start.	Ze blijven bewaard en worden bij de volgende start opnieuw geprobeerd.
 Thickness	Dikte
+Thin lines	Dunne lijnen
 Thinner air needs more air flow	IJlere lucht vereist een grotere luchtstroom
 This drawing is no exported title block. Export one as DXF or DWG first, place your own in it with a CAD program and import that file.	Deze tekening is geen geëxporteerd titelblok. Exporteer er eerst een als DXF of DWG, plaats uw eigen titelblok erin met een CAD-programma en importeer dat bestand.
 This editor has the project open: close it, then try again	Deze editor heeft het project open: sluit het en probeer het opnieuw

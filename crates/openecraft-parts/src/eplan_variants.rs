@@ -5,7 +5,7 @@
 //! is still the one the front view of the panel layout is taken from. Not to be confused with the
 //! variants of a part ([`crate::variant`]), which are parts of their own.
 
-use crate::Part;
+use crate::{FunctionTemplate, Part};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::borrow::Cow;
@@ -52,6 +52,12 @@ pub fn placeable(entry: &Value) -> bool {
     symbol["key"].is_string() && (filled(&symbol["pins"]) || filled(&symbol["prims"]) || filled(&entry["devices"]))
 }
 
+/// Whether the entry can be the symbol of the function `f`: one symbol, no window, with as many connection points.
+pub fn fits(entry: &Value, f: &FunctionTemplate) -> bool {
+    let points = f.pins.split_whitespace().count();
+    placeable(entry) && !filled(&entry["devices"]) && (points == 0 || entry["symbol"]["pins"].as_array().map_or(0, Vec::len) == points)
+}
+
 /// An entry of [`Part::eplan_variants`] as the lists show it.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct Listed<'a> {
@@ -96,26 +102,56 @@ pub fn list(part: &Part) -> Vec<Listed<'_>> {
 }
 
 impl Part {
-    /// The symbol variant the user made the default, when the part (still) has it.
+    /// The symbol variant with the key `key`.
+    pub fn eplan_variant(&self, key: &str) -> Option<&Value> {
+        self.eplan_variants.iter().map(|v| v.as_ref()).find(|v| v["symbol"]["key"].as_str() == Some(key))
+    }
+
+    /// The symbol variant the function `f` names, when it [`fits`] it.
+    pub fn function_variant(&self, f: &FunctionTemplate) -> Option<&Value> {
+        self.eplan_variant(&f.symbol).filter(|v| fits(v, f))
+    }
+
+    /// The function that decides how the part is placed: the marked one, else the first one when it names a
+    /// symbol and no symbol variant was made the default. Without one the part is placed by its symbol variants,
+    /// then by the first function that has a symbol.
+    pub fn chosen_function(&self) -> Option<&FunctionTemplate> {
+        let first = || self.functions.first().filter(|f| !f.symbol.is_empty() && self.eplan_variant(&self.eplan_choices.default).is_none());
+        self.functions.iter().find(|f| f.default).or_else(first)
+    }
+
+    /// Marks the function `at` as the one the part is placed with; `None` takes the mark away.
+    pub fn set_default_function(&mut self, at: Option<usize>) {
+        self.functions.iter_mut().enumerate().for_each(|(i, f)| f.default = Some(i) == at);
+    }
+
+    /// The symbol variant the user made the default, when the part (still) has it: the one its chosen function
+    /// names, if there is such a function.
     pub fn chosen_eplan_variant(&self) -> Option<&Value> {
-        let chosen = Some(self.eplan_choices.default.as_str()).filter(|k| !k.is_empty())?;
-        self.eplan_variants.iter().map(|v| v.as_ref()).find(|v| v["symbol"]["key"].as_str() == Some(chosen))
+        match self.chosen_function() {
+            Some(f) => self.function_variant(f),
+            None => self.eplan_variant(&self.eplan_choices.default),
+        }
     }
 
     /// The symbol variant placed when none is named: the chosen one, else of the main functions
     /// (function type 1) the first PLC channel, the first with connection points, the first drawn or
-    /// the first window with devices.
+    /// the first window with devices. None when a function is chosen that names another symbol.
     pub fn default_eplan_variant(&self) -> Option<&Value> {
+        if self.chosen_function().is_some() {
+            return self.chosen_eplan_variant();
+        }
         let main = self.eplan_variants.iter().map(|v| v.as_ref()).filter(|v| v["function_type"].as_u64() == Some(1));
         self.chosen_eplan_variant().or_else(|| first_placed(main.clone())).or_else(|| main.clone().find(|v| placeable(v)))
     }
 
-    /// Makes the symbol variant `variant` the one the part is placed with; false when the part has none of
-    /// that key that can be placed.
+    /// Makes the symbol variant `variant` the one the part is placed with, in place of a marked function; false
+    /// when the part has none of that key that can be placed.
     pub fn set_default_eplan_variant(&mut self, variant: &str) -> bool {
         let found = self.eplan_variants.iter().any(|v| key(v) == variant && placeable(v));
         if found {
             self.eplan_choices.default = variant.to_string();
+            self.set_default_function(None);
         }
         found
     }
@@ -133,10 +169,23 @@ impl Part {
         found
     }
 
-    /// Takes the choices of `known`, the record this part replaces, over its own ones.
+    /// Takes the choices of `known`, the record this part replaces, over its own ones: among the symbol
+    /// variants, and the symbols and the mark of the functions both have (kind and connection points).
     pub fn keep_eplan_choices(&mut self, known: &Part) {
         self.eplan_choices = known.eplan_choices.over(&self.eplan_choices);
         self.drop_removed_eplan_variants();
+        let mut marked = None;
+        for (i, f) in self.functions.iter_mut().enumerate() {
+            let same = |k: &&FunctionTemplate| (k.kind, &k.pins) == (f.kind, &f.pins);
+            let Some(k) = known.functions.get(i).filter(same).or_else(|| known.functions.iter().find(same)) else { continue };
+            if !k.symbol.is_empty() {
+                f.symbol.clone_from(&k.symbol);
+            }
+            marked = marked.or(k.default.then_some(i));
+        }
+        if marked.is_some() {
+            self.set_default_function(marked);
+        }
     }
 
     /// Leaves out the symbol variants that were taken away, after others came to the part.

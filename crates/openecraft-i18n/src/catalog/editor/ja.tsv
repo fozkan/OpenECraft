@@ -253,6 +253,7 @@ Anywhere along the rail	レールの任意の位置
 Appearance	外観
 Applies to all wires of this connection; automatic numbering keeps manual numbers	この接続のすべての電線に適用されます。自動番号付けでは手動の番号が保持されます
 Applies to report pages, the PDF and the print export.	レポートページ、PDF、印刷エクスポートに適用されます。
+Applies to the whole project, as in Connections › Cross references	プロジェクト全体に適用されます（接続 › 相互参照 と同じ設定）
 Apply conditions	条件を適用
 Apply connection definitions	接続定義を適用
 Apply designations	名称を適用
@@ -546,6 +547,7 @@ Click where four wires meet: the bridge leads the connection from one side to th
 Click where it is in the site plan	配置図でその位置をクリックします
 Click where the air-termination rods go on the roofs in the site plan	配置図で屋根の上の突針の位置をクリックします
 Click where the earth rods go in the site plan	配置図で接地棒の位置をクリックします
+Click where the first copy goes: the others follow at the same distance · Esc or right click to cancel	最初のコピーの位置をクリック: 残りは同じ距離で続きます · Esc または右クリックでキャンセル
 Click where the macro {} goes	マクロ {} を配置する場所をクリックします
 Click where the middle of a freestanding PV array goes in the site plan	配置図で野立てPVアレイの中心の位置をクリックします
 Click where the middle of a freestanding PV array goes · Esc: stop	野立てPVアレイの中心の位置をクリック · Esc：終了
@@ -730,6 +732,8 @@ DXF / DWG…	DXF / DWG…
 DXF import failed: {}	DXF のインポートに失敗しました: {}
 DXF imported as page {}: {} drawing elements, {} texts	DXF をページ {} としてインポートしました: 図形要素 {} 個、テキスト {} 個
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF をページ {} としてインポートしました: 図形要素 {} 個、テキスト {} 個 (インポートされなかったもの: {})
+Dark grey	ダークグレー
+Dark grid	暗いグリッド
 Dashed	破線
 Data of the project: {}	プロジェクトのデータ: {}
 Day	日
@@ -777,6 +781,7 @@ Delete template	テンプレートを削除
 Delete the group	グループを削除
 Delete the layer; its items move to the default layer	レイヤーを削除します。そのアイテムは既定のレイヤーに移動します
 Delete the property and all its values	プロパティとそのすべての値を削除
+Delete the symbol {}?	シンボル {} を削除しますか?
 Delete this workspace	このワークスペースを削除
 Delete variant	バリアントを削除
 Delete zone	ゾーンを削除
@@ -847,6 +852,7 @@ Disconnection of distribution circuits	分岐回路の遮断
 Disconnection of final circuits	最終回路の遮断
 Distance	距離
 Distance from devices, rails and busbars	デバイス、レール、ブスバーからの距離
+Distance in mm	距離 (mm)
 Distance of signals and fluids from power	信号と流体の動力からの距離
 Distance of the opening from the left end of the wall, seen from inside the room	部屋の内側から見た、壁の左端から開口部までの距離
 Distance of the points	点の間隔
@@ -1174,6 +1180,7 @@ Fullest stretch	最大充填区間
 Function properties	機能のプロパティ
 Function text of the functions in this column that have none of their own (device list, terminal, plug and PLC diagrams)	この列にある、独自の機能テキストを持たない機能の機能テキスト (デバイスリスト、端子図、プラグ図、PLC 図)
 Function texts	機能テキスト
+Function {}	機能 {}
 Functions of the parts	部品の機能
 Functions of the project data not placed yet	まだ配置されていないプロジェクトデータの機能
 Furniture	家具
@@ -1364,6 +1371,7 @@ In the browser only services that allow requests from web pages work (Anthropic 
 In the filtered rows	フィルター処理された行内
 In the middle of the first wire	最初の電線の中央
 In the middle of the front or right slope, on a flat roof tilted towards the front; move it to its place	前面または右側の屋根面の中央、陸屋根では前方へ傾斜。所定の位置へ移動してください
+In the page editor, the symbol editor, the floor plan and the field view; never printed or exported	ページエディター、シンボルエディター、平面図、フィールドの表示に使われます。印刷やエクスポートはされません
 In the project	プロジェクト内
 In the structure of the current page	現在のページの構造内
 Include manually set numbers	手動で設定した番号を含める
@@ -1463,6 +1471,7 @@ Label field	ラベルフィールド
 Labeling scheme	ラベリングスキーム
 Landscape	横
 Large dot	大きい点
+Large points	大きい点
 Larger texts and buttons for a touch screen at the workbench	作業台のタッチスクリーン用に文字とボタンを大きく
 Larger than the drawing area of the page ({} x {} mm)	ページの作図領域（{} x {} mm）より大きい
 Largest	最大
@@ -1512,6 +1521,8 @@ Level of this kind of message	この種類のメッセージのレベル
 Level {} added to building {}; new rooms go onto it	建物 {1} に階 {0} を追加しました。新しい部屋はこの階に置かれます
 Level {} of building {}	建物 {1} の階 {0}
 Library	ライブラリ
+Light grey	ライトグレー
+Light grid	明るいグリッド
 Lighting calculation: the rooms of a level with their luminaires and the calculated illuminance as a map	照明計算: レベルの部屋とその照明器具、および計算された照度のマップ
 Lighting data	照明データ
 Lighting results	照明の結果
@@ -1619,6 +1630,8 @@ Measure in the site plan: click two points for the distance, how far east and no
 Measured	測定値
 Measures against common cause failure (at least 65 points)	共通原因故障に対する対策 (65 ポイント以上)
 Median illuminance outside	屋外の中央値照度
+Medium grid	中間のグリッド
+Medium points	中くらいの点
 Merge a symbol library file	シンボルライブラリファイルをマージ
 Merge devices	デバイスを結合
 Merged with the parts already known: {}	既知の部品と統合: {}
@@ -2162,6 +2175,7 @@ Place in the site plan	配置図に配置
 Place text	テキストを配置
 Place the georeferenced point everything is measured from	すべての測定の基準となるジオリファレンス点を配置します
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	設備のジオリファレンス点を配置図に配置します。座標は建物ペインで入力し、すべての点はそこから測定されます
+Place with the mouse	マウスで配置
 Placed by hand	手動で配置
 Placed by hand; choosing a side places them anew.	手動で配置済み。側を選ぶと配置し直します。
 Placed here: {}	ここに配置: {}
@@ -2451,7 +2465,6 @@ Reset to automatic placement	自動配置に戻す
 Reset to level above	上のレベルに戻す
 Reset to standard	標準にリセット
 Restart and update	再起動して更新
-Restore	復元
 Restore down	元のサイズに戻す
 Restored as it was last saved	最後に保存された状態に復元
 Restored without the changes of the other side of the merge: the copy has both sides	マージのもう一方の変更を除いて復元されます。コピーには両方の内容があります
@@ -2799,6 +2812,7 @@ Slat distance	スラット間隔
 Slat width	スラット幅
 Slot depth	溝の深さ
 Slots	スロット
+Small points	小さい点
 Smallest	最小
 Smallest cross-section of control circuits	制御回路の最小断面積
 Smallest cross-section of power circuits	動力回路の最小断面積
@@ -2988,7 +3002,7 @@ The aspect ratio is kept.	縦横比は維持されます。
 The assistant may change the project; you allow each change	アシスタントはプロジェクトを変更できます。変更ごとに許可が必要です
 The assistant reads the project and answers; it changes nothing	アシスタントはプロジェクトを読み取って回答します。何も変更しません
 The assistant sends your requests, what goes along with them (page, selection, messages of the check) and the results of its tools to the AI service you chose. Its terms decide what happens with them.	アシスタントは、リクエスト、それと一緒に送る情報 (ページ、選択、チェックのメッセージ)、ツールの結果を選択した AI サービスに送信します。そのデータがどうなるかはサービスの規約によって決まります。
-The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project.	アシスタントは、接続した AI サービスをご自身のキーで使用します。キーはシステムの資格情報ストア (Windows) に保存されるか、このセッションの間だけ保持されます。設定やプロジェクトには保存されません。
+The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows, macOS) or for this session only; never in the settings or the project.	アシスタントは、接続した AI サービスをご自身のキーで使用します。キーはシステムの資格情報ストア (Windows, macOS) に保存されるか、このセッションの間だけ保持されます。設定やプロジェクトには保存されません。
 The assistant wants to change the project: {}	アシスタントがプロジェクトを変更しようとしています: {}
 The band of 500 mm around the task area, as far as it lies in the room	作業領域の周囲500 mmの帯で、部屋の中にある範囲
 The browser cannot store the project any more, and it is not tried again: the changes are only in the memory of this page. Keep it open and use Save, which downloads the project as a file.	ブラウザーはプロジェクトを保存できなくなり、再試行もされません。変更はこのページのメモリにのみあります。ページを開いたままにして「保存」を使用してください。プロジェクトがファイルとしてダウンロードされます。
@@ -3028,6 +3042,7 @@ The devices do not fit onto the rail	デバイスがレールに収まりませ�
 The devices of the simulation with their state, voltage and current, and the scenarios of the project	シミュレーションのデバイスとその状態、電圧、電流、およびプロジェクトのシナリオ
 The dictionary is empty: collect the texts from the project.	辞書が空です: プロジェクトからテキストを収集してください。
 The differences changed meanwhile	その間に相違点が変更されました
+The direction only counts with Chain	方向はチェーンの場合のみ有効です
 The disk image could not be opened	ディスクイメージを開けませんでした
 The distance must be a finite number	距離は有限の数値でなければなりません
 The door seen from the front: door devices and cutouts	前面から見た扉: 扉取付機器と切り欠き
@@ -3119,6 +3134,7 @@ The page type, plot frame, title block, structure, description and the whole con
 The pages are already in the order of their designation	ページはすでに識別子順に並んでいます
 The pages it generated stay	生成されたページは残ります
 The pages, page templates, plot frames and page types that chose it get the default	それを選んだページ、ページテンプレート、図枠、ページタイプは既定を使います
+The paper of the pages, forms and the panel layout on the screen, in the light and the dark theme; dark sheets have light lines. Prints and exports stay on white paper	画面上のページ、フォーム、盤レイアウトの用紙の色です。ライトとダークの両方のテーマに使われ、暗いシートでは線が明るくなります。印刷とエクスポートは白い用紙のままです
 The part of the placed symbol could not be assigned.	配置したシンボルの部品を割り当てられませんでした。
 The part picture is no longer in the symbol	部品画像はもうシンボルにありません
 The parts database is shared by all projects. Parts are copied into a project when they are assigned to a device.	部品データベースはすべてのプロジェクトで共有されます。部品はデバイスに割り当てられたときにプロジェクトにコピーされます。
@@ -3209,6 +3225,7 @@ The share of the light the glass lets through (light transmittance)	ガラスが
 The share of the light the slats reflect	スラットが反射する光の割合
 The share of the opening its frame and bars take	枠と桟が占める開口部の割合
 The share of the working plane where the daylight alone is enough in at least half of the hours of use	使用時間の少なくとも半分で昼光だけで足りる作業面の割合
+The short and long names of the manufacturers and suppliers	メーカーと仕入先の略称と正式名称
 The side of {} is open	{} の側面は開放されています
 The standard {} has a macro of this name: that one is inserted.	規格 {} に同じ名前のマクロがあります。挿入されるのはそのマクロです。
 The standard {} has a template of this name: choose another name	規格 {} にこの名前のテンプレートがあります。別の名前を選んでください
@@ -3249,10 +3266,12 @@ Theme	テーマ
 There are several planned devices {} in the segment: change the tag of one of them	セグメントに計画済みデバイス {} が複数あります。いずれかのタグを変更してください
 There are several segments {}: rename one of them	セグメント {} が複数あります。いずれかの名前を変更してください
 These options came along without their configurator condition, which the target does not have or does not meet: {}	これらのオプションは構成条件なしでコピーされました。コピー先にその条件がないか、条件を満たしていません: {}
+These parts of the project name the symbol. Without it the built-in symbol of the kind stands in:	プロジェクトの次の部品がこのシンボルを指定しています。削除すると、種類の組み込みシンボルが代わりに使われます:
 These settings are edited in their panes:	これらの設定は各ペインで編集します:
 They stay and shine with the field; otherwise the field takes their place	それらは残り、フィールドとともに点灯します。省略時: フィールドがそれらの代わりになります
 They stay kept and are tried again at the next start.	保存されたまま残り、次回の起動時にもう一度読み込みます。
 Thickness	厚さ
+Thin lines	細い線
 Thinner air needs more air flow	空気が薄いほど多くの風量が必要です
 This drawing is no exported title block. Export one as DXF or DWG first, place your own in it with a CAD program and import that file.	この図面はエクスポートされた表題欄ではありません。まず表題欄を DXF または DWG でエクスポートし、CAD プログラムで自分の表題欄を配置してから、そのファイルをインポートしてください。
 This editor has the project open: close it, then try again	このエディターでプロジェクトが開いています。閉じてから、もう一度お試しください

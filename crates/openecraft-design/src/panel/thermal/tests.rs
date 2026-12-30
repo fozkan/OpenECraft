@@ -26,6 +26,14 @@ fn limits_from_the_part_data() {
     assert_eq!(temperature_limit(&p("Max temperature: 45 °C")), Some(45.0));
     assert_eq!(temperature_limit(&p("Ambient temperature: -5...40 C")), Some(40.0));
     assert_eq!(temperature_limit(&p("Power loss: 3 W")), None);
+    // In another unit.
+    assert_eq!(temperature_limit(&p("Max temperature: 131 °F")).map(f32::round), Some(55.0));
+    assert_eq!(temperature_limit(&p("Operating temperature: -13 … 140 °F")).map(f32::round), Some(60.0));
+    assert_eq!(temperature_limit(&p("Operating temperature: -25 to 60 °C (-13 to 140 °F)")).map(f32::round), Some(60.0));
+    assert_eq!(temperature_limit(&p("Operating temperature: 0 to 55")), Some(55.0));
+    assert_eq!(temperature_limit(&p("Operating temperature: 0 to 55 ℃")), Some(55.0));
+    assert_eq!(temperature_limit(&p("Max temperature: 55 °R")), None);
+    assert_eq!(temperature_limit(&p("Operating temperature: 0 … 55 °R")), None);
 }
 
 #[test]

@@ -1,0 +1,1 @@
+- **Less work after a move in large projects:** a symbol moved with or without its wires no longer has the nets of the whole project put together again when it still touches what it touched before (#2342).

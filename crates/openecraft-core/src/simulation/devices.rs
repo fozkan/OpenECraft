@@ -152,14 +152,14 @@ fn contact(def: &SymbolDef, kind: ContactKind) -> Vec<Path> {
 
 /// Contact of a switch: a single or several poles, a changeover or the crossed blades
 /// of an intermediate switch.
-fn switch(s: &SymbolInst, def: &SymbolDef, nc: bool) -> Vec<Path> {
+fn switch(prj: &Project, s: &SymbolInst, def: &SymbolDef, nc: bool) -> Vec<Path> {
     let named = |name: &str| (0..def.pins.len()).find(|&i| designation(s, def, i).eq_ignore_ascii_case(name));
     if let (Some(a), Some(b), true) = (named("BN"), named("BK"), def.pins.len() > 2) {
         return vec![Path::Pole { a, b, closes: !nc }];
     }
     match def.pins.len() {
         3 => changeover(),
-        4 if symbols::iec_equivalent(&s.sym).unwrap_or(&s.sym) == "co_inter" => vec![
+        4 if prj.origin_symbol(&s.sym) == "co_inter" => vec![
             Path::Pole { a: 0, b: 3, closes: false },
             Path::Pole { a: 1, b: 2, closes: false },
             Path::Pole { a: 0, b: 2, closes: true },
@@ -210,9 +210,9 @@ fn links(def: &SymbolDef) -> Vec<Path> {
     pairs(def).into_iter().map(|(a, b)| Path::Link { a, b }).collect()
 }
 
-fn hand(s: &SymbolInst, def: &SymbolDef, kind: FnKind, nc: bool) -> Shape {
-    let stays = matches!(kind, FnKind::SwitchNo | FnKind::SwitchNc | FnKind::Changeover) || symbols::latching(&s.sym);
-    Shape { latching: stays, ..Shape::new(kind, switch(s, def, nc), Drive::Hand) }
+fn hand(prj: &Project, s: &SymbolInst, def: &SymbolDef, kind: FnKind, nc: bool) -> Shape {
+    let stays = matches!(kind, FnKind::SwitchNo | FnKind::SwitchNc | FnKind::Changeover) || symbols::latching(prj.origin_symbol(&s.sym));
+    Shape { latching: stays, ..Shape::new(kind, switch(prj, s, def, nc), Drive::Hand) }
 }
 
 /// Contacts of relays, contactors, timers and protective devices: they follow the
@@ -224,7 +224,7 @@ pub fn contacts(prj: &Project, s: &SymbolInst, def: &SymbolDef) -> Option<Shape>
         Some(false) => Follow::OffDelay,
         None => Follow::Direct,
     };
-    let key = symbols::iec_equivalent(&s.sym).unwrap_or(&s.sym);
+    let key = prj.origin_symbol(&s.sym);
     let kind = kind_of(prj, s, def).unwrap_or(k.function());
     Shape { follow, trip: matches!(key, "ol_nc" | "ol_no"), ..Shape::new(kind, contact(def, k), Drive::None) }.usable()
 }
@@ -234,10 +234,10 @@ pub fn switches(prj: &Project, s: &SymbolInst, def: &SymbolDef) -> Option<Shape>
     use FnKind as K;
     let kind = main_kind(prj, s, def)?;
     match kind {
-        K::PushbuttonNo | K::SwitchNo | K::Changeover => hand(s, def, kind, false),
-        K::PushbuttonNc | K::SwitchNc => hand(s, def, kind, true),
-        K::Sensor => Shape::new(kind, switch(s, def, false), Drive::Sensor),
-        K::SensorNc => Shape::new(kind, switch(s, def, true), Drive::Sensor),
+        K::PushbuttonNo | K::SwitchNo | K::Changeover => hand(prj, s, def, kind, false),
+        K::PushbuttonNc | K::SwitchNc => hand(prj, s, def, kind, true),
+        K::Sensor => Shape::new(kind, switch(prj, s, def, false), Drive::Sensor),
+        K::SensorNc => Shape::new(kind, switch(prj, s, def, true), Drive::Sensor),
         _ => return None,
     }
     .usable()
@@ -287,8 +287,8 @@ pub fn semiconductors(prj: &Project, s: &SymbolInst, def: &SymbolDef) -> Option<
         return None;
     }
     // By the symbol or by the function definition (a copy of the symbol in the project).
-    let function = crate::functions::of_symbol(prj, s).map_or("", |d| d.key.as_str());
-    match (symbols::iec_equivalent(&s.sym).unwrap_or(&s.sym), function) {
+    let function = crate::functions::meant_by(prj, s).map_or("", |d| d.key.as_str());
+    match (prj.origin_symbol(&s.sym), function) {
         ("diode", _) | (_, "fn.diode") => Some(Shape::new(FnKind::Generic, vec![Path::Diode { anode: 0, cathode: 1 }], Drive::None)),
         // About 20 mA.
         ("led", _) | (_, "fn.led") => Some(Shape { power: Some(0.5), ..Shape::new(FnKind::Signal, vec![Path::Led { anode: 0, cathode: 1 }], Drive::None) }),
@@ -308,7 +308,7 @@ fn declared_links(prj: &Project, s: &SymbolInst, def: &SymbolDef) -> Vec<Path> {
 pub fn passing(prj: &Project, s: &SymbolInst, def: &SymbolDef) -> Option<Shape> {
     use FnKind as K;
     // The definition of the symbol, not its kind (`kind_of` leaves generic ones out), as the calculations read it.
-    if let Some(d) = crate::functions::of_symbol(prj, s).filter(|d| crate::functions::passes_through(d.kind)) {
+    if let Some(d) = crate::functions::meant_by(prj, s).filter(|d| crate::functions::passes_through(d.kind)) {
         let declared = declared_links(prj, s, def);
         if !declared.is_empty() {
             return Shape::new(d.kind, declared, Drive::None).usable();
@@ -318,7 +318,7 @@ pub fn passing(prj: &Project, s: &SymbolInst, def: &SymbolDef) -> Option<Shape> 
     match kind {
         K::FrequencyConverter | K::SoftStarter => Shape::new(kind, links(def), Drive::None),
         K::CurrentTransformer if def.pins.len() >= 2 => Shape::new(kind, vec![Path::Link { a: 0, b: 1 }], Drive::None),
-        K::Meter if s.sym.starts_with("ammeter") => Shape::new(kind, vec![Path::Link { a: 0, b: 1 }], Drive::None),
+        K::Meter if prj.origin_symbol(&s.sym).starts_with("ammeter") => Shape::new(kind, vec![Path::Link { a: 0, b: 1 }], Drive::None),
         _ => return None,
     }
     .usable()

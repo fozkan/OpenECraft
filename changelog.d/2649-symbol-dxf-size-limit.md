@@ -1,0 +1,1 @@
+- **Symbol DXF/DWG import size limit:** raised the DXF text size limit for symbol import from 5 MB to 20 MB (matching 2D view and SVG symbol import), so compressed DWG files smaller than 5 MB that expand beyond 5 MB as ASCII DXF import cleanly (#2649).

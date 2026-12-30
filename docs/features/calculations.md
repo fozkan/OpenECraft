@@ -77,6 +77,71 @@ Soft starters count with the current of the motor behind them.
 the motor, carries the rated current divided by 1.73 and is compared with it; one ahead of
 the contactors carries the whole current.
 
+**Projects of a US standard** are sized with the tables of NFPA 79:2024 (rule set *NFPA
+79* or *UL 508A*, or a new project with the US conventions) or of NFPA 70:2026 (rule
+set *NFPA 70 (NEC)*); *Sizing tables* in the installation conditions chooses others.
+Every result names its table, column and factors. Software read these values from the
+standards; no person has checked them against the standards.
+- Sizes are AWG and kcmil; a wire in mm² counts as the next smaller size. *Size wires*
+  writes AWG and kcmil.
+- The capacity depends on the temperature rating of the insulation (60, 75 or 90 °C),
+  that of the terminals (NFPA 70, 110.14(C)), the ambient temperature and the number of
+  current-carrying conductors. Without a stated insulation the 60 °C column counts; a
+  wire that only a higher one would allow is *not verified*.
+- A wire must carry the rating of its protective device; a device up to the next standard
+  rating above the capacity is allowed (240.4(B)), within the limits for small conductors
+  (240.4(D)). In a motor circuit the device may
+  be larger (NFPA 79, table 7.2.10.1.1; NFPA 70, table 430.52(C)(1)) where an overload
+  relay protects the motor; the wires then carry 125 % of the largest motor and the
+  other loads.
+- The motor current comes from tables 430.248 and 430.250 by the horsepower (`10 hp`, or a
+  power that is a row of the table) and the voltage. The overload relay is set by the
+  nameplate: the *Rated current* of the device, otherwise the `Current` of its part. Where
+  the nameplate is above the table, it counts for the wires; below 1200 rpm (*Rated speed*)
+  the larger one counts for the wires, the smaller for the protective device. A motor with
+  only a current, or with a power or voltage the tables do not have (7.5 kW, 400 V), is
+  calculated by its nameplate and *not verified*; one larger than the tables counts by its
+  nameplate. That NFPA 70, 430.6 holds with NFPA 79 too is our reading. A project cannot
+  state its exceptions: high-torque, multispeed and torque motors, canned pumps and motors
+  marked in amperes only.
+- Fuses state their class in
+  the tech data `Fuse class` (`J time-delay`, `J fast`); without the speed the lower limit counts.
+- A voltage drop above 3 % is a warning: the NEC recommends it, it does not require it.
+- Not covered yet, and *not verified*: conductors of drives (430.122), the protection of
+  transformers (450.5), and where they decide taps, DC motors and wye-delta conductors.
+- Every wire is judged by what lies beyond it: a trunk by all loads, a branch by its own.
+  Thinner branches to protective devices or motors are *not verified*, as the rules for taps
+  are not checked. Below 14 AWG a device with a higher rating is *not verified* unless it is
+  an electronic circuit breaker whose part states so (`Trip type: electronic`) and a
+  `Current limit`.
+- An overload relay or motor protection switch may be set to 115 % of the motor's nameplate
+  current (430.32), for some motors 125 %: its `Current` (setting range) or *Current setting*
+  is compared. Its `Trip class` counts for motors on 16 and 18 AWG, and there the protective
+  device states the sizes it is `Marked for`.
+- What the schematic leaves open is *not verified*, never taken as no load: rings, parallel
+  wires, a second way or another feed. Neutral and other return conductors are not checked,
+  nor are the wires on the output of a power supply without a protective device.
+- A coil counts as no load; the current of its part is that of the contacts.
+- The cores of a cable count as current-carrying conductors, also where a smaller number is
+  stated; a cable is never in free air.
+- A size needs its unit: `14`, `250` or `14 THHN` are *not verified*; `2/0` is AWG, `2.5` mm².
+- A motor counts with the voltage of its circuit, else the one its part states. Without a
+  current on its nameplate its overload relay is *not verified*, without a relay the motor is.
+  Of several currents (`28/14 A` for `230/460 V`) the one at the place of the voltage of its
+  circuit counts; where that is not clear, a voltage cannot be read or one current stands for
+  several voltages, it is *not verified*.
+- Behind contacts, sensors, instruments and devices of an unknown function the loads are not
+  followed: a wire there that does not carry the nearest protective device in front is *not
+  verified*. *Size wires* never makes a wire thinner.
+- Motors may be interlocked, which the schematic does not tell. The property *The motors
+  behind it run together* of the protective device states it, and that they do, also the one of
+  the project for all devices. Without it, a feeder device within the limit only if all run
+  together is *not verified*. Motors that no contactor separates count together, a motor
+  behind two contactors counts once.
+- The starting duty AC-3 is assumed. A circuit breaker states how it trips in the tech data
+  `Trip type` (`inverse time` or `instantaneous`); one that trips instantaneously is only
+  allowed in a listed combination controller and is *not verified*.
+
 ## Electrical calculations and verification
 
 The checks of short circuit, of the sizing of wires and cables, of the overload protection
@@ -215,7 +280,7 @@ category 2 is not checked.
   `DC` of the devices when the subsystem gives none (annex E), devices whose T10d
   falls within the mission time of 20 years are named for replacement; report
   *Safety functions*;
-- *Rule sets*: built-in libraries (IEC 60204-1, IEC 61439-1, UL 508A / NFPA 79,
+- *Rule sets*: built-in libraries (IEC 60204-1, IEC 61439-1, NFPA 79, UL 508A, NFPA 70,
   ISO 13849-1, EMC) and customer rule sets (JSON import / export) that tighten the
   limits (voltage drop, disconnection times, minimum cross-sections, load reserve,
   phase unbalance, total selectivity, shielding, surge protection) and add checks

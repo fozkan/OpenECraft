@@ -18,6 +18,8 @@ Motorschutzschalter, Überlastrelais, Hauptschalter und Hauptkontakte, ein Zähl
 Anschlusspaare, durch die der Strom fließt), sodass die Leitung hinter einem
 Leitungsschutzschalter weiterhin L1 ist; dort von Hand gesetzte Werte gehören dem Abzweig
 und werden nicht als Abweichung gemeldet.
+Ein Unterbrechungspunkt dahinter mit eigenem Namen (`3L1`) beendet das Potenzial nicht, es sei
+denn, dieser Name ist ein Potenzial des Projekts.
 Welche Anschlusspunkte einen Pol bilden, sagt die Funktionsdefinition (*Strom fließt durch*):
 die eingebauten paaren `1:2 3:4 5:6 7:8 N:N'`, `L1:T1`, `1/L1:2/T1` und Ähnliche ihres
 Symbols, gleich welche Bezeichnungen das platzierte Symbol hat; eine Definition des Projekts

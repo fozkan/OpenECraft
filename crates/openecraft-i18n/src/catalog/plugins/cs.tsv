@@ -535,8 +535,6 @@ Identifier, e.g. A1 or CAB1	Identifikátor, např. A1 nebo CAB1
 Ids of interruption points	ID bodů přerušení
 Ids of page items	ID prvků stránky
 Ids of symbols and connection symbols (default: all symbols of the page)	Id symbolů a symbolů spojení (výchozí: všechny symboly strany)
-Ids of the cable ducts and routing paths to run through, in order, and of the door crossings to take, comma separated	ID kabelových kanálů a tras vedení, kterými má v tomto pořadí vést, a přechodů dveří, které má použít, oddělená čárkou
-Ids of the cable ducts, routing paths and door crossings to avoid, comma separated	ID kabelových kanálů, tras vedení a přechodů dveří, kterým se má vyhnout, oddělená čárkou
 Ids of the kept content (default: all of it)	Id uchovaného obsahu (výchozí: veškerý)
 Illuminance on the working plane the field is to reach, in lx; without: what the room asks for	Osvětlenost na pracovní rovině, kterou má pole dosáhnout, v lx; bez zadání: co místnost požaduje
 Illuminance outside that half of the daylight hours of a year reach, in lx; 0: not known	Venkovní osvětlenost, kterou dosáhne polovina denních hodin roku, v lx; 0: neznámá
@@ -1202,6 +1200,7 @@ Removes the rule	Odebere pravidlo
 Removes the wiring marks of wires that no longer exist	Odebere značky zapojení vodičů, které již neexistují
 Renames a device with all its functions	Přejmenuje přístroj se všemi jeho funkcemi
 Renames a layer together with the layer of its items	Přejmenuje vrstvu i vrstvu jejích objektů
+Renames a line type of the line-type table; the shapes, layers, page templates, macros and revision styles that use it keep it	Přejmenuje typ čáry v tabulce typů čar; tvary, vrstvy, šablony stránek, makra a styly revizí, které jej používají, si jej ponechají
 Renames a structure identifier in the whole project: pages, devices, cables, definition and work areas	Přejmenuje identifikátor struktury v celém projektu: stránky, přístroje, kabely, definici a pracovní oblasti
 Renames a title block of the project; the pages, page templates, plot frames and page types that chose it follow	Přejmenuje rohové razítko projektu; stránky, šablony stránek, rámečky výkresů a typy stránek, které ho zvolily, ho následují
 Renames the bus system	Přejmenuje sběrnicový systém

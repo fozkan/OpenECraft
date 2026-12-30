@@ -91,7 +91,8 @@ const REPORTS: [ReportKind; 4] = [ReportKind::DeviceList, ReportKind::BillOfMate
 /// The goal of phase 2 of the roadmap: from an edit ([`GOAL_EDITS`]) until the visible page is
 /// drawn from the analysis of the edited project, and until the tables of [`REPORTS`], open in panes, are of it too
 /// ([`goal_ms`]). The limits are the times of 2026-12-28 on a desktop with all changes of issue #2342, and half as much
-/// again; 5,000 pages and the wired symbol are not timed yet and keep a wide margin.
+/// again; those of the wired symbol are of 2026-12-28 (28 and 168 ms), before the branches of the issue for the netlists,
+/// the wiring and the copy of the queries; with them it took 9.6 and 47 ms. 5,000 pages are not timed yet and keep a wide margin.
 const GOAL: [[Budget; 2]; 3] = [
     [GOAL_PAGE, Budget { name: "  and the open reports", ..GOAL_PAGE }],
     [GOAL_WIRED, Budget { name: "  and the open reports, wired", ..GOAL_WIRED }],
@@ -100,7 +101,7 @@ const GOAL: [[Budget; 2]; 3] = [
 /// What the edits of [`GOAL`] are, in its order.
 const GOAL_EDITS: [&str; 3] = ["symbol without wires moved (not the usual case)", "symbol moved with its wires (the usual case)", "device retagged (its symbol without wires)"];
 const GOAL_PAGE: Budget = Budget { name: "free symbol moved, page drawn", target_ms: Some(100.0), limit_ms: [255.0, 1_900.0, 100_000.0] };
-const GOAL_WIRED: Budget = Budget { name: "wired symbol moved, page drawn", limit_ms: [2_000.0, 20_000.0, 100_000.0], ..GOAL_PAGE };
+const GOAL_WIRED: Budget = Budget { name: "wired symbol moved, page drawn", limit_ms: [42.0, 252.0, 100_000.0], ..GOAL_PAGE };
 const GOAL_RETAGGED: Budget = Budget { name: "device retagged, page drawn", limit_ms: [305.0, 2_215.0, 100_000.0], ..GOAL_PAGE };
 /// How often each edit of [`GOAL`] is timed; the median counts.
 const GOAL_ROUNDS: usize = 7;
@@ -544,16 +545,22 @@ fn longest_report_frame(s: &mut Session, plugins: &Plugins, edits: usize, on_wor
     let ids: Vec<ReportId> = REPORTS.iter().map(|k| (*k).into()).collect();
     let (page, mut longest) = (s.prj.pages.len() / 2, 0.0f64);
     let sym = s.prj.pages[page].symbols[3].id;
-    let mut x = 200.0;
-    let mut edit = |s: &mut Session| {
+    let (mut x, mut tag) = (200.0, 0);
+    // A new tag as well where a second edit is to come while the tables are made: a move alone may change none, and then
+    // none is made.
+    let mut edit = |s: &mut Session, retag: bool| {
         x += 2.0;
-        let op = Op::Typed(TypedOp::set(&s.prj, sym, PropRef::SymbolPos, Value::Pos(P { x, y: 7.0 })).expect("symbol"));
-        s.edit_ops(openecraft_core::engine::Origin::default(), "move", vec![op]).expect("op");
+        let mut ops = vec![Op::Typed(TypedOp::set(&s.prj, sym, PropRef::SymbolPos, Value::Pos(P { x, y: 7.0 })).expect("symbol"))];
+        if retag {
+            tag += 1;
+            ops.push(Op::Typed(TypedOp::set(&s.prj, sym, PropRef::SymbolTag, Value::Text(format!("-K8{tag:04}"))).expect("symbol")));
+        }
+        s.edit_ops(openecraft_core::engine::Origin::default(), "move", ops).expect("op");
     };
     for k in 0..edits {
         let (mut waited, mut again) = (0, on_worker && k % 2 == 1);
         let mut at = Instant::now();
-        edit(s);
+        edit(s, again);
         loop {
             s.refresh(plugins, false);
             if s.reports_ready(&ids) {
@@ -564,7 +571,7 @@ fn longest_report_frame(s: &mut Session, plugins: &Plugins, edits: usize, on_wor
             let interrupt = again && s.analysis_current();
             if interrupt {
                 again = false;
-                edit(s);
+                edit(s, true);
             }
             longest = longest.max(at.elapsed().as_secs_f64() * 1000.0);
             std::thread::sleep(std::time::Duration::from_millis(2));
@@ -584,7 +591,7 @@ fn longest_report_frame(s: &mut Session, plugins: &Plugins, edits: usize, on_wor
 /// The times of [`GOAL`] on the benchmark project of `pages` pages, as the editor works: a session with a runner and every
 /// check, the four reports asked for in every frame as their panes do. Each edit comes when the page and the reports of the
 /// one before are there; it cancels the checks that still run then, which are no part of the goal. With the times what the
-/// session did in them: the phases of its frames and of its job.
+/// session did in them: the phases of its frames and of its jobs.
 fn goal_ms(pages: usize) -> [([f64; 2], Steps); 3] {
     let plugins = Plugins::new(Vec::<String>::new());
     let mut s = Session::new(scale_project(pages), None);
@@ -606,8 +613,16 @@ fn goal_ms(pages: usize) -> [([f64; 2], Steps); 3] {
             let ops = at.ops(&s.prj, edit, round);
             jobs.try_iter().for_each(drop);
             let (ms, frames) = phases::measure(|| page_and_reports_ms(&mut s, &plugins, at.page, ops));
-            // The job tells its phases after it handed the analysis over; the checks have none.
-            let job = jobs.iter().find(|p| p.get("analysis").is_some()).expect("the job of the analysis");
+            // The jobs of the analysis and of the tables after it tell their phases once they are over; the checks have none.
+            // An edit that changes no report has no job of the tables.
+            let mut job = phases::Phases::default();
+            while ["analysis", "tables"].iter().any(|name| job.get(name).is_none()) {
+                match jobs.recv_timeout(std::time::Duration::from_millis(200)) {
+                    Ok(phases) => phases.iter().for_each(|(name, time)| job.add(name, time)),
+                    Err(_) if job.get("analysis").is_some() => break,
+                    Err(e) => assert!(e == std::sync::mpsc::RecvTimeoutError::Timeout, "the jobs"),
+                }
+            }
             if round > 0 {
                 times.iter_mut().zip(ms).for_each(|(all, ms)| all.push(ms));
                 steps.add_phases(ms[1], &frames, &job);

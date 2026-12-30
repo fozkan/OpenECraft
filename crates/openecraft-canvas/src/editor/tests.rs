@@ -1144,19 +1144,58 @@ fn black_is_black_on_paper_and_the_line_colour_on_a_dark_canvas() {
     let black = Ink::Color([20, 20, 20]);
     let light = Palette::new(false);
     assert_eq!(light.ink(black), Color32::from_rgb(20, 20, 20), "a black wire is not drawn blue");
-    let dark = Palette::with_sheet(true, true);
+    let dark = Palette::with_sheet(true, Sheet::DarkGrey);
     assert_eq!(dark.ink(black), dark.line, "visible on a dark canvas");
     assert_eq!(dark.ink(Ink::Color([200, 0, 0])), Color32::from_rgb(200, 0, 0), "other colours stay");
 }
 
 #[test]
 fn the_dark_theme_keeps_the_sheets_white_on_its_dark_canvas() {
-    let white = Palette::with_sheet(true, false);
+    let white = Palette::with_sheet(true, Sheet::White);
     assert_eq!((white.paper, white.line, white.dark), (Color32::WHITE, Color32::BLACK, false), "a white sheet as in the light theme");
-    assert_eq!(white.canvas, Palette::with_sheet(true, true).canvas, "the canvas around it stays dark");
+    assert_eq!(white.canvas, Palette::with_sheet(true, Sheet::DarkGrey).canvas, "the canvas around it stays dark");
     assert_eq!(white.ink(Ink::Color([20, 20, 20])), Color32::from_rgb(20, 20, 20), "black stays black on white paper");
-    assert_eq!(Palette::with_sheet(false, false).canvas, Palette::new(false).canvas, "the light theme is unchanged");
-    assert!(!crate::env::dark_sheets(), "white sheets are the default");
+    assert_eq!(Palette::with_sheet(false, Sheet::White).canvas, Palette::new(false).canvas, "the light theme is unchanged");
+    assert_eq!(crate::env::sheet(), crate::env::Sheet::White, "white sheets are the default");
+}
+
+/// Contrast of two opaque colours (WCAG), 1 (none) to 21.
+fn contrast(a: Color32, b: Color32) -> f32 {
+    let light = |c: Color32| {
+        let c = egui::Rgba::from(c);
+        0.2126 * c.r() + 0.7152 * c.g() + 0.0722 * c.b()
+    };
+    let (a, b) = (light(a), light(b));
+    (a.max(b) + 0.05) / (a.min(b) + 0.05)
+}
+
+/// #2612: lines, texts and wire colours stay readable at every brightness of the sheet: no wire
+/// colour is harder to see than yellow is on white paper.
+#[test]
+fn lines_texts_and_wire_colours_are_readable_on_every_sheet() {
+    for sheet in Sheet::ALL {
+        for dark in [false, true] {
+            let pal = Palette::with_sheet(dark, sheet);
+            assert_eq!(pal.canvas, Palette::on_ui(dark).canvas, "the canvas is the theme's");
+            assert_eq!(pal.line.intensity() > 0.5, sheet.is_dark(), "{sheet:?}: light lines on dark sheets only");
+            for ink in [Ink::Line, Ink::Text] {
+                assert!(contrast(pal.ink(ink), pal.paper) > 11.0, "{sheet:?}: {ink:?}");
+            }
+            for (code, _, rgb) in openecraft_core::potentials::COLORS {
+                let c = contrast(pal.ink(Ink::Color(rgb)), pal.paper);
+                assert!(c > 1.5, "{sheet:?}: {code} {c}");
+            }
+            for (what, color) in [("wire", pal.wire), ("frame", pal.frame), ("selected", pal.selected), ("highlight", pal.highlight), ("pin", pal.pin), ("crossref", pal.crossref), ("error", pal.error)] {
+                assert!(contrast(color, pal.paper) > 2.2, "{sheet:?}: {what} {}", contrast(color, pal.paper));
+            }
+            for s in crate::grid::Strength::ALL {
+                assert!(contrast(s.color(pal.paper, pal.line), pal.paper) > 1.5, "{sheet:?}: grid {s:?}");
+            }
+        }
+    }
+    let papers = Sheet::ALL.map(|s| Palette::with_sheet(true, s).paper.intensity());
+    assert!(papers.is_sorted_by(|a, b| a > b), "each darker than the one before: {papers:?}");
+    assert_eq!(Palette::with_sheet(true, Sheet::DarkGrey).paper, Color32::from_rgb(32, 34, 38), "the dark sheets of before");
 }
 
 /// The colours of the lines `symbol_icon` draws.
@@ -1183,7 +1222,7 @@ fn icon_lines(theme: egui::Theme) -> Vec<Color32> {
 /// #1536, #1539: the previews stand on the pane, not on a sheet.
 #[test]
 fn symbol_previews_are_light_on_the_dark_theme_with_white_sheets() {
-    assert!(!crate::env::dark_sheets(), "white sheets are the default");
+    assert_eq!(crate::env::sheet(), crate::env::Sheet::White, "white sheets are the default");
     let brightness = |c: Color32| u32::from(c.r()) + u32::from(c.g()) + u32::from(c.b());
     let dark = icon_lines(egui::Theme::Dark);
     assert!(!dark.is_empty() && dark.iter().all(|c| brightness(*c) > 450), "{dark:?}");
@@ -5233,4 +5272,123 @@ fn incoming_and_outgoing_points_with_arrows_to_the_right_connect() {
     assert!(away[0] < -0.5 && away[1] > 0.5, "{away:?}");
     let [wire] = &prj.pages[page].wires[..] else { panic!("{:?}", prj.pages[page].wires) };
     assert_eq!((wire.a.x.min(wire.b.x), wire.a.x.max(wire.b.x)), (40.0, 200.0));
+}
+
+/// #2567: with the whole page in view the grid was too fine to be drawn at all.
+#[test]
+fn the_grid_of_a_page_zoomed_out_is_coarser_and_stays_on_the_page() {
+    let mut prj = Project::default();
+    let ctx = egui::Context::default();
+    let mut ed = Editor { grid: 4.0, ..Default::default() };
+    ready(&mut ed, &ctx, &mut prj);
+    for (zoom, step) in [(3.0, 12.0), (1.0, 8.0), (0.5, 8.0)] {
+        (ed.zoom, ed.offset) = (zoom, vec2(20.0, 20.0));
+        let (idx, an) = (Index::build(&prj), Analysis::build(&prj));
+        let input = RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1200.0, 800.0))), ..Default::default() };
+        let mut out = ctx.run_ui(input, |ui| {
+            ed.ui(ui, &mut openecraft_core::engine::CopyOnWrite::direct(&mut prj), 0, &idx, &an);
+        });
+        out.textures_delta.clear();
+        let grid = out.shapes.iter().find_map(|s| if let EShape::Mesh(m) = &s.shape { Some(m.clone()) } else { None }).expect("a grid");
+        let dots: Vec<Pos2> = grid.vertices.chunks(4).map(|v| v[0].pos + (v[3].pos - v[0].pos) / 2.0).collect();
+        assert!((dots[1].y - dots[0].y - step).abs() < 0.01, "zoom {zoom}: {} apart", dots[1].y - dots[0].y);
+        let page = Rect::from_min_size(dots[0], vec2(ed.frame.width(), ed.frame.height()) * zoom).expand(0.1);
+        assert!(dots.iter().all(|q| page.contains(*q)), "zoom {zoom}: only on the page");
+    }
+}
+
+/// The outlines of the copies the frame with the pointer at `at` draws, and how many shapes it draws in all.
+fn copies_shown(ed: &mut Editor, ctx: &egui::Context, prj: &mut Project, at: Pos2) -> (usize, usize) {
+    let (idx, an) = (Index::build(prj), Analysis::build(prj));
+    let input = RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1200.0, 800.0))), events: vec![Event::PointerMoved(at)], ..Default::default() };
+    let mut out = ctx.run_ui(input, |ui| {
+        ed.ui(ui, &mut openecraft_core::engine::CopyOnWrite::direct(prj), 0, &idx, &an);
+    });
+    out.textures_delta.clear();
+    let stroke = |c: Color32| [true, false].map(|dark| Palette::on_ui(dark).ghost.gamma_multiply(0.5)).contains(&c);
+    (out.shapes.iter().filter(|s| matches!(&s.shape, egui::Shape::Rect(r) if stroke(r.stroke.color))).count(), out.shapes.len())
+}
+
+fn hang_copies(ed: &mut Editor, prj: &Project, items: BTreeSet<u64>, count: usize) {
+    ed.set_tool(Tool::Insert);
+    ed.insert = Some(ops::copy(&prj.pages[0], &items));
+    ed.insert_copies = Some((items, count));
+}
+
+#[test]
+fn copies_hang_on_the_pointer_until_a_click_gives_their_distance() {
+    let (mut prj, _) = coil_with_wire();
+    let before = prj.clone();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    let items = BTreeSet::from([7, 9]);
+    hang_copies(&mut ed, &prj, items.clone(), 3);
+    assert!(ed.hint().contains("first copy"));
+    frame(&mut ed, &ctx, &mut prj, 0, vec![]);
+    let at = |ed: &Editor, q: P| ed.w2s(SCREEN, q);
+    // The top left corner of the items is at 100 / 40: 21 / 9 further snaps to 20 / 8.
+    let to = at(&ed, p(121.0, 49.0));
+    assert_eq!(copies_shown(&mut ed, &ctx, &mut prj, to).0, 3, "every copy is previewed");
+    // On the items themselves there is no distance: the copies go on hanging.
+    let own = at(&ed, p(100.0, 40.0));
+    let click = |ed: &mut Editor, prj: &mut Project, at: Pos2| {
+        frame(ed, &ctx, prj, 0, vec![Event::PointerMoved(at), button(at, true)]);
+        frame(ed, &ctx, prj, 0, vec![button(at, false)])
+    };
+    assert_eq!(click(&mut ed, &mut prj, own).place_copies, None);
+    assert!(ed.insert_copies.is_some());
+    let asked = click(&mut ed, &mut prj, to).place_copies;
+    assert_eq!(asked, Some(PlaceCopies { items, count: 3, by: p(20.0, 8.0) }));
+    assert_eq!((ed.tool.clone(), ed.insert.is_none(), ed.insert_copies.is_none()), (Tool::Select, true, true));
+    assert_eq!(prj, before, "the application makes the copies");
+}
+
+#[test]
+fn escape_a_right_click_undo_and_another_page_end_the_hanging_copies() {
+    let (mut prj, _) = coil_with_wire();
+    let before = prj.clone();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    let at = pos2(600.0, 400.0);
+    for way in 0..5 {
+        hang_copies(&mut ed, &prj, BTreeSet::from([7]), 2);
+        frame(&mut ed, &ctx, &mut prj, 0, vec![Event::PointerMoved(at)]);
+        assert_eq!(ed.tool, Tool::Insert);
+        match way {
+            0 => drop(frame(&mut ed, &ctx, &mut prj, 0, vec![Event::Key { key: Key::Escape, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE }])),
+            1 => {
+                frame(&mut ed, &ctx, &mut prj, 0, vec![secondary_button(at, true, Modifiers::NONE)]);
+                frame(&mut ed, &ctx, &mut prj, 0, vec![secondary_button(at, false, Modifiers::NONE)]);
+            }
+            2 => ed.cancel(),
+            3 => ed.leave_page(),
+            _ => {
+                let mut second = ed.for_second_page();
+                ed.hand_over(&mut second);
+                assert_eq!((second.tool.clone(), second.insert_copies.is_none()), (Tool::Select, true));
+            }
+        }
+        assert_eq!((ed.tool.clone(), ed.insert_copies.is_none()), (Tool::Select, true), "way {way}");
+    }
+    assert_eq!(prj, before);
+}
+
+#[test]
+fn many_copies_of_a_large_selection_show_as_outlines() {
+    let mut prj = Project::default();
+    for i in 0..2_000 {
+        let x = 40.0 + (i % 50) as f32;
+        let y = 40.0 + (i / 50) as f32;
+        prj.pages[0].wires.push(Wire { id: 100 + i, a: p(x, y), b: p(x, y + 0.5), ..Default::default() });
+    }
+    prj.fix_next_id();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    hang_copies(&mut ed, &prj, (100..2_100).collect(), 100);
+    frame(&mut ed, &ctx, &mut prj, 0, vec![]);
+    let near = ed.w2s(SCREEN, p(48.0, 40.0));
+    let (boxes, shapes) = copies_shown(&mut ed, &ctx, &mut prj, near);
+    // The copies beyond the right edge of the canvas are not drawn.
+    assert!((40..60).contains(&boxes), "{boxes}");
+    assert!((4_000..12_000).contains(&shapes), "two copies with their wires, the rest as outlines: {shapes}");
 }

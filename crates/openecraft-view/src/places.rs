@@ -36,18 +36,55 @@ pub enum PlcPoint {
     Placed(Box<plc::Point>),
     /// A channel no symbol stands for.
     Free(Unplaced),
+    /// A card without channels: its row stands for the card.
+    Card(String),
+}
+
+/// Where the card of a channel is and what it is: the name of its station, the number of its
+/// rack and its type designation, empty for none.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct CardPlace {
+    pub station: String,
+    pub rack: String,
+    pub kind: String,
+}
+
+impl CardPlace {
+    fn of(prj: &Project, card: &str) -> CardPlace {
+        let at = prj.plc_cards.get(card);
+        CardPlace {
+            station: at.map(|c| prj.plc.card_station(c).to_string()).unwrap_or_default(),
+            rack: at.map(|c| prj.plc.card_rack(c).to_string()).unwrap_or_default(),
+            kind: openecraft_core::structure::type_designation(prj, card).unwrap_or_default(),
+        }
+    }
 }
 
 /// The names a view of PLC channels reads: card, address, designation, connection point, kind
-/// (`DI`, `AO`, …), function text, connected devices, place and whether it is placed.
-pub const CHANNEL_NAMES: [&str; 9] =
-    ["channel.card", "channel.address", "channel.name", "channel.terminal", "channel.kind", "channel.text", "channel.connected", "channel.location", "channel.placed"];
+/// (`DI`, `AO`, …), function text, connected devices, place, whether it is placed, symbolic address shown,
+/// then the station, the rack and the type of the card.
+pub const CHANNEL_NAMES: [&str; 13] = [
+    "channel.card",
+    "channel.address",
+    "channel.name",
+    "channel.terminal",
+    "channel.kind",
+    "channel.text",
+    "channel.connected",
+    "channel.location",
+    "channel.placed",
+    "channel.symbolic",
+    "channel.station",
+    "channel.rack",
+    "channel.type",
+];
 
 impl PlcPoint {
     pub fn card(&self) -> &str {
         match self {
             PlcPoint::Placed(p) => &p.card,
             PlcPoint::Free(u) => &u.tag,
+            PlcPoint::Card(c) => c,
         }
     }
 
@@ -55,13 +92,14 @@ impl PlcPoint {
         match self {
             PlcPoint::Placed(p) => &p.address,
             PlcPoint::Free(u) => &u.label,
+            PlcPoint::Card(_) => "",
         }
     }
 
     fn point(&self) -> Option<&plc::Point> {
         match self {
             PlcPoint::Placed(p) => Some(p),
-            PlcPoint::Free(_) => None,
+            PlcPoint::Free(_) | PlcPoint::Card(_) => None,
         }
     }
 
@@ -70,8 +108,8 @@ impl PlcPoint {
         self.point().map(|p| (p.page, p.id))
     }
 
-    /// The value of one of [`CHANNEL_NAMES`].
-    pub(crate) fn value(&self, name: &str) -> Option<Value> {
+    /// The value of one of [`CHANNEL_NAMES`]; `place`: that of its card.
+    pub(crate) fn value(&self, place: &CardPlace, name: &str) -> Option<Value> {
         let of = |f: fn(&plc::Point) -> &str| text(self.point().map(f).unwrap_or_default());
         named(CHANNEL_NAMES, name, [
             &|| text(self.card()),
@@ -83,6 +121,10 @@ impl PlcPoint {
             &|| of(|p| &p.connected),
             &|| of(|p| &p.location),
             &|| Value::Bool(self.point().is_some()),
+            &|| of(plc::Point::shown_symbolic),
+            &|| text(&place.station),
+            &|| text(&place.rack),
+            &|| text(&place.kind),
         ])
     }
 
@@ -94,6 +136,7 @@ impl PlcPoint {
             // A point kept without an address (F10.2) shows its designation and channel data.
             PlcPoint::Free(u) if u.label.is_empty() => return format!("{}  –", u.title),
             PlcPoint::Free(u) => return format!("{}  –", u.label),
+            PlcPoint::Card(_) => return tr("No channels").to_string(),
         };
         let kind = p.io_kind();
         // A supply point has no address.
@@ -115,15 +158,23 @@ impl PlcPoint {
 }
 
 /// The channels of the PLC cards of `prj`, card by card in address order: those placed, with what
-/// the analysis `an` connects them to, and the free ones of the cards with a device description.
-pub fn plc_points(prj: &Project, an: &Analysis) -> Vec<PlcPoint> {
+/// the analysis `an` connects them to, and the free ones of the cards with a device description; a
+/// card without either has a row of its own. Each with where its card is.
+pub fn plc_points(prj: &Project, an: &Analysis) -> Vec<(PlcPoint, std::sync::Arc<CardPlace>)> {
     // Linked channels are read by the ids and tags of their symbols.
     let _kept = keep_device_symbols(prj);
     let placed = plc::points(prj, &an.netlist).into_iter().map(|p| PlcPoint::Placed(Box::new(p)));
     let mut all: Vec<(AddressKey, PlcPoint)> = placed.chain(unplaced::plc_channels(prj).into_iter().map(PlcPoint::Free)).map(|p| (address_key(p.address()), p)).collect();
+    let with: BTreeSet<&str> = all.iter().map(|(_, p)| p.card()).collect();
+    let empty: Vec<PlcPoint> = plc::cards(prj).into_iter().filter(|c| !with.contains(c.as_str())).map(PlcPoint::Card).collect();
+    all.extend(empty.into_iter().map(|p| (address_key(""), p)));
     // The placed ones of an address stay before the free ones.
     all.sort_by(|(x, a), (y, b)| natural_cmp(a.card(), b.card()).then_with(|| a.card().cmp(b.card())).then_with(|| x.cmp(y)));
-    all.into_iter().map(|(_, p)| p).collect()
+    let mut places: HashMap<String, std::sync::Arc<CardPlace>> = HashMap::new();
+    all.into_iter().map(|(_, p)| {
+        let place = places.entry(p.card().to_string()).or_insert_with_key(|c| std::sync::Arc::new(CardPlace::of(prj, c))).clone();
+        (p, place)
+    }).collect()
 }
 
 /// A terminal of a terminal strip, or a spare one.

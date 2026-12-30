@@ -16,6 +16,7 @@ use openecraft_auth::unix_now;
 use openecraft_parts::accessory::{accessories_of, mains_of};
 use openecraft_parts::api::{Accessories, ExportInfo, HistoryRetention, Installed, PartQuery};
 use openecraft_parts::portal::{brief, content, Attachment, AttachmentKind, Has, Catalog, ChangeKind, HistoryEntry, SearchResult, Submission};
+use openecraft_parts::tidy::MANUFACTURERS;
 use openecraft_parts::{default_catalog, ConnectionPoint, Mesh3d, Model2d, Part, Photometry, Shared};
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::io;
@@ -586,7 +587,10 @@ impl Store {
     /// files and the like, which the yes/no filters ([`openecraft_parts::portal::Has`])
     /// need.
     fn candidates(&self, q: &PartQuery, brief: bool) -> io::Result<Vec<Part>> {
-        let words: Vec<String> = q.q.as_deref().unwrap_or("").split_whitespace().map(str::to_lowercase).collect();
+        // A SQLite text written by an older version lacks the code of a manufacturer given by its
+        // name: a word of such a code alone does not narrow, the query itself matches it.
+        let of_code = |w: &str| MANUFACTURERS.iter().any(|(c, n)| c.to_lowercase().contains(w) && !n.to_lowercase().contains(w));
+        let words: Vec<String> = q.q.as_deref().unwrap_or("").split_whitespace().map(str::to_lowercase).filter(|w| !of_code(w)).collect();
         self.backend.candidates(&words, &q.numbers, brief)
     }
 
@@ -1304,12 +1308,7 @@ pub(crate) fn join_models(mut part: Part, models: Option<&str>) -> Part {
 
 /// Lower case text the search words are looked up in.
 pub(crate) fn search_text(p: &Part) -> String {
-    let name = openecraft_parts::tidy::manufacturer_name(&p.manufacturer).unwrap_or("");
-    [p.number.as_str(), &p.type_number, &p.order_number, &p.manufacturer, &p.description, &p.group, &p.subgroup, &p.catalog, name]
-        .iter()
-        .map(|s| s.to_lowercase())
-        .collect::<Vec<_>>()
-        .join("\n")
+    p.searched_texts().map(str::to_lowercase).collect::<Vec<_>>().join("\n")
 }
 
 /// Copies all data of one backend into an empty one (change of the storage).

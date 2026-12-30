@@ -469,3 +469,13 @@ fn the_variants_in_a_part_file_are_entries_of_their_own() {
     assert_eq!(index.values().flatten().count(), 2);
     assert_eq!(gone.iter().map(|e| e.number.as_str()).collect::<Vec<_>>(), ["ACME.K1-V2"]);
 }
+
+#[test]
+fn the_text_of_a_part_holds_the_code_and_the_name_of_its_manufacturer() {
+    for maker in ["PXC", "Phoenix Contact"] {
+        let p = Part { number: "2904600".into(), manufacturer: maker.into(), ..Default::default() };
+        for word in ["pxc", "phoenix"] {
+            assert!(text(&p).contains(word) && p.matches_text(word), "{maker} {word}");
+        }
+    }
+}

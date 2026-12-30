@@ -535,8 +535,6 @@ Identifier, e.g. A1 or CAB1	Beteckning, t.ex. A1 eller CAB1
 Ids of interruption points	ID:n för avbrottspunkter
 Ids of page items	ID:n för sidobjekt
 Ids of symbols and connection symbols (default: all symbols of the page)	Id för symboler och förbindelsesymboler (standard: alla symboler på sidan)
-Ids of the cable ducts and routing paths to run through, in order, and of the door crossings to take, comma separated	ID för kabelkanaler och dragningsvägar att gå genom i ordning och för dörrövergångar att använda, kommaavgränsade
-Ids of the cable ducts, routing paths and door crossings to avoid, comma separated	ID för kabelkanaler, dragningsvägar och dörrövergångar att undvika, kommaavgränsade
 Ids of the kept content (default: all of it)	Id:n för det bevarade innehållet (standard: allt)
 Illuminance on the working plane the field is to reach, in lx; without: what the room asks for	Belysningsstyrka på arbetsplanet som fältet ska nå, i lx; utan: vad rummet kräver
 Illuminance outside that half of the daylight hours of a year reach, in lx; 0: not known	Belysningsstyrka utomhus som hälften av årets dagsljustimmar når, i lx; 0: okänd
@@ -1202,6 +1200,7 @@ Removes the rule	Tar bort regeln
 Removes the wiring marks of wires that no longer exist	Tar bort inkopplingsmarkeringarna för ledningar som inte längre finns
 Renames a device with all its functions	Byter namn på en apparat med alla dess funktioner
 Renames a layer together with the layer of its items	Byter namn på ett lager tillsammans med lagret för dess objekt
+Renames a line type of the line-type table; the shapes, layers, page templates, macros and revision styles that use it keep it	Byter namn på en linjetyp i linjetypstabellen; de former, lager, sidmallar, makron och revisionsstilar som använder den behåller den
 Renames a structure identifier in the whole project: pages, devices, cables, definition and work areas	Byter namn på en strukturbeteckning i hela projektet: sidor, apparater, kablar, definition och arbetsområden
 Renames a title block of the project; the pages, page templates, plot frames and page types that chose it follow	Byter namn på en namnruta i projektet; sidor, sidmallar, ritningsramar och sidtyper som valde den följer med
 Renames the bus system	Byter namn på bussystemet

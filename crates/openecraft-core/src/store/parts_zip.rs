@@ -4,7 +4,7 @@
 //! manager makes of the folder) and puts it into a [`MemoryFs`], never on a disk.
 
 use super::layout::{rel_path, walk_listed};
-use super::parts_folder::{self, FileFinding, CATALOG, FILES, PARTS};
+use super::parts_folder::{self, FileFinding, CATALOG, FILES, MANUFACTURERS, PARTS};
 use crate::fsys::{FileSystem, MemoryFs};
 use crate::zip::{read_zip, ZipWriter};
 use openecraft_i18n::{tr, tr_fmt};
@@ -115,7 +115,7 @@ impl Unpacked {
 
 /// The parts folder of the archive `bytes`, in memory. The folder is the top of the archive, or
 /// its only folder when the top holds no `catalog.json` and no `parts/`. Files of a hidden folder
-/// (`.cache/`, `__MACOSX/`) are left out. Refuses a name that leaves the folder (`..`, an
+/// (`.cache/`, `__MACOSX/`) and `manufacturers.json` are left out. Refuses a name that leaves the folder (`..`, an
 /// absolute path, a drive) and any other file than `catalog.json` and those below `parts/` and
 /// `files/`.
 pub fn unpack(bytes: &[u8]) -> Result<Unpacked, String> {
@@ -139,6 +139,10 @@ pub fn unpack(bytes: &[u8]) -> Result<Unpacked, String> {
     fs.create_dir_all(&dir).map_err(|e| e.to_string())?;
     for (name, data) in entries {
         let rel = &name[prefix.len()..];
+        // The list of a parts database of the editor is none of a catalog.
+        if rel == MANUFACTURERS {
+            continue;
+        }
         if rel != CATALOG && !rel.starts_with(&format!("{PARTS}/")) && !rel.starts_with(&format!("{FILES}/")) {
             return Err(tr_fmt!("The archive holds a file that is not part of a parts folder: {}", name));
         }

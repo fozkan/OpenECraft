@@ -529,8 +529,6 @@ Identifier, e.g. A1 or CAB1	标识符，例如 A1 或 CAB1
 Ids of interruption points	中断点的 ID
 Ids of page items	页元素的 ID
 Ids of symbols and connection symbols (default: all symbols of the page)	符号和连接符号的 id（默认：页面上的所有符号）
-Ids of the cable ducts and routing paths to run through, in order, and of the door crossings to take, comma separated	按顺序经过的线槽和布线路径以及要使用的柜门过线处的 ID，以逗号分隔
-Ids of the cable ducts, routing paths and door crossings to avoid, comma separated	要避开的线槽、布线路径和柜门过线处的 ID，以逗号分隔
 Ids of the kept content (default: all of it)	保留内容的 id（默认：全部）
 Illuminance on the working plane the field is to reach, in lx; without: what the room asks for	灯具阵列须达到的工作面照度，单位 lx；不给出时：房间所要求的值
 Illuminance outside that half of the daylight hours of a year reach, in lx; 0: not known	一年中日光小时的一半所达到的室外照度，单位 lx；0：未知
@@ -1183,6 +1181,7 @@ Removes the rule	删除该规则
 Removes the wiring marks of wires that no longer exist	移除已不存在的导线的接线标记
 Renames a device with all its functions	重命名设备及其所有功能
 Renames a layer together with the layer of its items	重命名图层，其元素的图层一同更改
+Renames a line type of the line-type table; the shapes, layers, page templates, macros and revision styles that use it keep it	重命名线型表中的线型；使用该线型的图形、图层、页模板、宏和修订样式保持不变
 Renames a structure identifier in the whole project: pages, devices, cables, definition and work areas	在整个项目中重命名结构标识符：页、设备、电缆、定义和工作区
 Renames a title block of the project; the pages, page templates, plot frames and page types that chose it follow	重命名项目的标题栏；选择它的页、页模板、图框和页类型随之更改
 Renames the bus system	重命名总线系统

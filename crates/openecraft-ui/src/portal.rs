@@ -390,23 +390,23 @@ pub fn shared_token_controls(ui: &mut egui::Ui, client: &mut ServerClient) {
     if client.kind == PortalKind::Eplan && openecraft_client::credentials::SystemCredentialStore::available_for(&client.url) {
         ui.add_enabled_ui(!client.busy(), |ui| {
             ui.checkbox(&mut client.remember_pat, tr("Remember token on this computer"))
-                .on_hover_text(tr("After a successful connection test, save the token securely for OpenECraft and MCP under this Windows user."));
+                .on_hover_text(tr("After a successful connection test, save the token securely for OpenECraft and MCP under this user of the computer."));
             if ui.button(tr("Forget saved token")).clicked() { client.forget_saved_pat(); }
         });
     }
 }
 
-/// Whether a sign-in to the parts server is saved on this computer (Windows), for
+/// Whether a sign-in to the parts server is saved on this computer (Windows, macOS), for
 /// OpenECraft, the command line and MCP.
 pub fn remember_sign_in(ui: &mut egui::Ui, client: &mut ServerClient) {
     if client.kind == PortalKind::OpenECraft && openecraft_client::credentials::SystemCredentialStore::sign_in_available_for(&client.url) {
         ui.checkbox(&mut client.remember_sign_in, tr("Remember sign-in"))
-            .on_hover_text(tr("Saves the sign-in securely for this Windows user; OpenECraft, the command line and MCP use it. Signing out removes it."));
+            .on_hover_text(tr("Saves the sign-in securely for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it."));
     }
 }
 
 /// The sign-in with Cloudflare Access in the web browser, when Access in front of the
-/// parts server asked for one (Windows, which keeps the sign-in).
+/// parts server asked for one (Windows and macOS, which keep the sign-in).
 pub fn access_sign_in(ui: &mut egui::Ui, client: &mut ServerClient) {
     if client.kind != PortalKind::OpenECraft || !client.access_offered || !openecraft_client::credentials::SystemCredentialStore::access_available_for(&client.url) {
         return;
@@ -420,7 +420,7 @@ pub fn access_sign_in(ui: &mut egui::Ui, client: &mut ServerClient) {
         return;
     }
     let button = ui.add_enabled(!client.busy(), egui::Button::new(tr("Sign in with Cloudflare Access")))
-        .on_hover_text(tr("Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it. Signing out removes it."));
+        .on_hover_text(tr("Signs in with Cloudflare Access in the web browser and saves the sign-in for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it."));
     if button.clicked() {
         client.sign_in_access(ui.ctx());
     }

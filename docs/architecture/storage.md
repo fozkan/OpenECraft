@@ -690,7 +690,9 @@ holds in base64) and its 3D model (`<rest>.mesh.json`, the mesh written by `stor
 (datasheets, manuals) are in `files/<prefix>/<rest>/<name>`. `read` puts them into the part in memory (picture,
 `model_3d`, an attachment per file of its folder with the path as its `id`), and `write` takes them out again, so
 nothing that reads parts changes and a model or picture never makes a part file long. A part without a licence takes
-the one of `catalog.json`. `check` is the quality gate over a folder: a file that is no part, picture or model
+the one of `catalog.json`. `manufacturers.json` of a parts database holds the changes of the user to the built-in table of
+manufacturers (`openecraft_parts::Manufacturers`, #2575); without a change there is no file, and a file that does not read
+is never written over. `check` is the quality gate over a folder: a file that is no part, picture or model
 (`read`), a part file under another name than its number's (`file_name`) or not in the canonical form (`canonical`),
 a picture or model inside a part file (`beside`), a part in a file named as a model (`clash`, which `write`
 refuses: `ACME.K1.MESH` beside `ACME.K1` where case is ignored), a file of no part (`stray`), and `quality::check_parts` over the

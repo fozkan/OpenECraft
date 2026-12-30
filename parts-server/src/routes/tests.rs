@@ -1656,3 +1656,24 @@ async fn names_of_failed_sign_ins_cannot_forge_log_lines() {
     }
     assert_eq!(lines()[seen..], [r"failed login of 'x\n[INFO] forged-login'", "failed login of 'forged-login'"]);
 }
+
+#[tokio::test]
+async fn a_manufacturer_user_edits_parts_with_the_code_and_the_name() {
+    let app = app(Some(TOKEN));
+    for (i, (name, maker)) in [("code", "SIE"), ("name", "Siemens")].into_iter().enumerate() {
+        let token = sign_up(&app, name, "manufacturer", maker).await;
+        for (k, own) in ["SIE", "Siemens"].into_iter().enumerate() {
+            let path = format!("/api/v1/parts/T.{i}{k}");
+            let (status, text) = call(&app, "PUT", &path, Some(&token), &format!(r#"{{"manufacturer": "{own}"}}"#)).await;
+            assert_eq!(status, StatusCode::CREATED, "{maker} on {own}: {text}");
+        }
+        for other in ["Sigmatek", "SIG", "ABB", "Siemens Energy"] {
+            let (status, text) = call(&app, "PUT", "/api/v1/parts/T.other", Some(&token), &format!(r#"{{"manufacturer": "{other}"}}"#)).await;
+            assert_eq!(status, StatusCode::FORBIDDEN, "{maker} on {other}: {text}");
+        }
+        // Nor does it take over the part of another manufacturer.
+        json::<Part>(&app, "PUT", &format!("/api/v1/parts/ABB.{i}"), Some(TOKEN), r#"{"manufacturer": "ABB"}"#).await;
+        assert_eq!(call(&app, "PUT", &format!("/api/v1/parts/ABB.{i}"), Some(&token), r#"{"manufacturer": "Siemens"}"#).await.0, StatusCode::FORBIDDEN);
+        assert_eq!(call(&app, "DELETE", &format!("/api/v1/parts/ABB.{i}"), Some(&token), "").await.0, StatusCode::FORBIDDEN);
+    }
+}

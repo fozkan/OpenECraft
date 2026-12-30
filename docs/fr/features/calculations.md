@@ -87,6 +87,80 @@ progressif compte avec le courant du moteur en aval.
 contacteur de ligne et le moteur, conduit le courant assigné divisé par 1,73 et lui est
 comparé ; un relais en amont des contacteurs conduit le courant entier.
 
+**Les projets selon une norme américaine** sont dimensionnés avec les tables de NFPA
+79:2024 (jeu de règles *NFPA 79* ou *UL 508A*, ou un nouveau projet avec les conventions
+américaines) ou de NFPA 70:2026 (jeu de règles *NFPA 70 (NEC)*) ; *Tables de
+dimensionnement* dans les conditions de pose en choisit d'autres. Chaque résultat nomme sa
+table, sa colonne et ses facteurs. Un logiciel a lu ces valeurs dans les normes ; aucune
+personne ne les a comparées aux normes.
+- Les sections sont en AWG et kcmil ; un fil en mm² compte pour la section inférieure la
+  plus proche. Le dimensionnement des fils écrit des AWG et des kcmil.
+- Le courant admissible dépend de la température assignée de l'isolant (60, 75 ou 90 °C)
+  et des bornes (NFPA 70, 110.14(C)), de la température ambiante et du nombre de
+  conducteurs actifs. Sans isolant indiqué, la colonne 60 °C compte ; ce que seule une
+  colonne supérieure permettrait est *non vérifié*.
+- Un fil doit supporter le courant de son dispositif de protection ; le calibre
+  normalisé suivant au-dessus de son courant admissible est permis (240.4(B)), dans les limites des petits conducteurs (240.4(D)). Dans un circuit
+  de moteur, le dispositif peut être plus grand (NFPA 79, table 7.2.10.1.1 ; NFPA 70, table
+  430.52(C)(1)) si un relais de surcharge protège le moteur ; les fils supportent alors
+  125 % du plus grand moteur et les autres charges.
+- Le courant du moteur vient des tables 430.248 et 430.250, d'après la puissance en hp
+  (`10 hp`, ou une puissance qui est une ligne de la table) et la tension. Le relais de
+  surcharge se règle d'après la plaque : le courant assigné de l'appareil, sinon le `Current`
+  de son article. Si la plaque dépasse la table, elle compte pour les fils ; en dessous de
+  1200 tr/min (vitesse assignée) la plus grande valeur compte pour les fils, la plus petite
+  pour le dispositif de protection. Un moteur dont on ne connaît qu'un courant, ou dont les
+  tables n'ont pas la puissance ou la tension (7,5 kW, 400 V), est calculé d'après sa plaque
+  et *non vérifié* ; un moteur au-delà des tables compte d'après sa plaque. Que NFPA 70, 430.6
+  vaille aussi avec NFPA 79 est notre lecture. Un projet ne peut pas indiquer ses exceptions :
+  moteurs à couple élevé, à plusieurs vitesses, moteurs-couple, pompes à rotor noyé et
+  moteurs marqués en ampères seulement.
+- Les fusibles indiquent leur classe
+  dans les données techniques `Fuse class` (`J time-delay`, `J fast`) ; sans la rapidité, la
+  limite inférieure compte.
+- Une chute de tension supérieure à 3 % est un avertissement : le NEC le recommande, il ne
+  l'exige pas.
+- Pas encore couverts, et *non vérifiés* : conducteurs des variateurs (430.122), protection
+  des transformateurs (450.5) et, là où ils décident, dérivations, moteurs CC et conducteurs
+  étoile-triangle.
+- Chaque fil est jugé d'après ce qui se trouve au-delà : un tronc d'après toutes les charges,
+  une branche d'après les siennes. Des branches plus fines vers des dispositifs de protection
+  ou des moteurs sont *non vérifiées*, car les règles des dérivations ne sont pas contrôlées.
+  En dessous de 14 AWG, un dispositif de calibre supérieur est *non vérifié* sauf s'il est
+  un disjoncteur électronique dont l'article l'indique (`Trip type: electronic`) avec un
+  `Current limit`.
+- Un relais de surcharge ou un disjoncteur-moteur peut être réglé à 115 % du courant de la
+  plaque du moteur (430.32), 125 % pour certains moteurs : son `Current` (plage de réglage) ou
+  son réglage de courant est comparé. Sa `Trip class` compte pour les moteurs en 16 et 18 AWG ;
+  le dispositif de protection y indique les sections pour lesquelles il est marqué (`Marked for`).
+- Ce que le schéma laisse ouvert est *non vérifié*, jamais « aucune charge » : anneaux, fils
+  parallèles, deuxième chemin ou autre alimentation. Le neutre et les autres conducteurs de
+  retour ne sont pas contrôlés, ni les fils à la sortie d'une alimentation sans dispositif de
+  protection.
+- Une bobine ne compte pas comme charge ; le courant de son article est celui des contacts.
+- Les conducteurs d'un câble comptent comme conducteurs actifs, même si un nombre plus petit
+  est indiqué ; un câble n'est jamais à l'air libre.
+- Une section a besoin de son unité : `14`, `250` ou `14 THHN` sont *non vérifiés* ; `2/0` est
+  en AWG, `2.5` en mm².
+- Un moteur compte avec la tension de son circuit, sinon celle de son article. Sans courant sur
+  sa plaque, son relais de surcharge est *non vérifié* ; sans relais, c'est le moteur.
+  De plusieurs courants (`28/14 A` pour `230/460 V`), celui à la place de la tension de son
+  circuit compte ; si ce n'est pas clair, si une tension est illisible ou si un seul courant
+  vaut pour plusieurs tensions, il est *non vérifié*.
+- Derrière les contacts, les capteurs, les appareils de mesure et les appareils de fonction
+  inconnue, les charges ne sont pas suivies : un fil qui n'y supporte pas le dispositif de
+  protection le plus proche en amont est *non vérifié*. Le dimensionnement n'amincit jamais un
+  fil.
+- Des moteurs peuvent être verrouillés entre eux, ce que le schéma ne dit pas. La propriété
+  *Les moteurs en aval fonctionnent ensemble* du dispositif de protection l'indique ; qu'ils
+  le font, celle du projet aussi, pour tous. Sans elle, un dispositif admis seulement si tous
+  fonctionnent ensemble est *non vérifié*. Des moteurs qu'aucun contacteur ne sépare comptent
+  ensemble, un moteur derrière deux contacteurs compte une fois.
+- Le service de démarrage AC-3 est supposé. Un disjoncteur indique son déclenchement dans les
+  données techniques `Trip type` (`inverse time` ou `instantaneous`) ; un disjoncteur à
+  déclenchement instantané n'est admis que dans un démarreur combiné listé et est *non
+  vérifié*.
+
 ## Calculs électriques et vérification
 
 Les contrôles du court-circuit, du dimensionnement des fils et des câbles, de la protection
@@ -241,7 +315,7 @@ commune. L'équipement de test de la catégorie 2 n'est pas contrôlé.
   T10d tombe dans la durée de mission de 20 ans sont nommés pour remplacement ;
   rapport *Fonctions de sécurité* ;
 - *Jeux de règles* : bibliothèques intégrées (IEC 60204-1, IEC 61439-1,
-  UL 508A / NFPA 79, ISO 13849-1, CEM) et jeux de règles client (import / export
+  NFPA 79, UL 508A, NFPA 70, ISO 13849-1, CEM) et jeux de règles client (import / export
   JSON) qui resserrent les limites (chute de tension, temps de coupure, sections
   minimales, réserve de charge, déséquilibre de phases, sélectivité totale, blindage,
   protection contre les surtensions) et ajoutent des contrôles

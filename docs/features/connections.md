@@ -17,6 +17,8 @@ breakers, fuses, residual current devices, motor protection switches, overload r
 main switches and main contacts by default, a meter through the pairs the current passes
 through), so the wire after a circuit breaker is still L1; values set by hand there are
 the branch's own and are not reported as differences.
+An interruption point behind it with a name of its own (`3L1`) does not end the potential,
+unless that name is a potential of the project.
 The function definition says which connection points are a pole (*Current passes through*):
 the built-in ones pair `1:2 3:4 5:6 7:8 N:N'`, `L1:T1`, `1/L1:2/T1` and the like of their
 symbol, whatever designations the placed symbol has; a definition of the project for a

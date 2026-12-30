@@ -1,6 +1,7 @@
 use super::*;
 use crate::harness::wires as wires_of;
-use crate::model::harness::{Node, Segment};
+use crate::model::harness::{Node, Place, Segment};
+use crate::model::routing3d::{RouteRule, RouteStep, RuleTarget, Take};
 use crate::model::{Page, PageKind, SymbolInst};
 use crate::netlist::{connection_key, Connection, Netlist, PinRef};
 use crate::panel::RoutedWire;
@@ -48,8 +49,8 @@ fn harnesses(n: u64) -> (Project, Conns) {
             page.symbols.push(SymbolInst { id: 10_000 + page.symbols.len() as u64, sym: "coil".into(), tag: tag(if i < 200 { i % 20 } else { (i * 7 + 3) % 20 }), ..Default::default() });
         }
         conns.extend((0..200).map(|i| (h, first + i, first + 200 + i)));
-        let node = |i: usize| Node { id: format!("N{i}"), pos: [i as f32 * 100.0, 0.0, 0.0], connectors: if i.is_multiple_of(3) && i < 60 { vec![tag(i / 3).into()] } else { Vec::new() }, bend_radius: 0.0 };
-        let segment = |i: usize| Segment { id: format!("S{i}"), start: format!("N{i}"), end: format!("N{}", i + 1), ..Default::default() };
+        let node = |i: usize| Node { id: 1000 + i as u64, name: format!("N{i}"), pos: [i as f32 * 100.0, 0.0, 0.0], connectors: if i.is_multiple_of(3) && i < 60 { vec![tag(i / 3).into()] } else { Vec::new() }, bend_radius: 0.0, ..Default::default() };
+        let segment = |i: usize| Segment { id: 2000 + i as u64, name: format!("S{i}"), start: Place::Id(1000 + i as u64), end: Place::Id(1001 + i as u64), ..Default::default() };
         prj.harnesses.push(Harness { id: h + 1, tag: format!("-WH{h}"), nodes: (0..61).map(node).collect(), segments: (0..60).map(segment).collect(), ..Default::default() });
     }
     prj.pages = vec![page].into();
@@ -116,6 +117,38 @@ fn an_edit_of_one_harness_computes_no_other_one() {
 }
 
 #[test]
+fn a_harness_in_an_enclosure_moves_with_it_and_only_it_is_computed_again() {
+    let (mut prj, an) = harnesses(3);
+    let enclosure = |id: u64, name: &str| crate::panel::Enclosure { id, name: name.into(), width: 600.0, height: 800.0, depth: 250.0, ..Default::default() };
+    prj.layout.enclosures = vec![enclosure(9001, "+A"), enclosure(9002, "+B")].into();
+    let mut q = HarnessQueries::default();
+    assert_eq!(ask(&mut q, &prj, &an, 1), (3, 3));
+    prj.harnesses[1].space = 9002;
+    let own = prj.harnesses[1].nodes[3].pos;
+    assert_eq!(ask(&mut q, &prj, &an, 1), (4, 4));
+    prj.layout.enclosures[0].width += 250.0;
+    assert_eq!(ask(&mut q, &prj, &an, 2), (5, 5));
+    let t = q.topology(&prj, &an, 2, &prj.harnesses[1]).unwrap();
+    assert_eq!(t.nodes[3].pos[0], own[0] + 850.0 + crate::panel::LINEUP_GAP);
+    // A moved node shows with the same analysis, in the enclosure too.
+    prj.harnesses[1].nodes[3].pos[1] = 40.0;
+    assert_eq!(ask(&mut q, &prj, &an, 2), (6, 6));
+}
+
+#[test]
+fn a_changed_routing_rule_shows_with_the_same_analysis() {
+    let (mut prj, an) = harnesses(1);
+    let mut q = HarnessQueries::default();
+    assert_eq!(ask(&mut q, &prj, &an, 1), (1, 1));
+    prj.layout.route_rules.push(RouteRule { id: 1, applies_to: RuleTarget::Wires, steps: vec![RouteStep::Segment { take: Take::Avoid, segment: 2005 }], ..Default::default() });
+    assert_eq!(ask(&mut q, &prj, &an, 1), (2, 2));
+    assert!(!q.topology(&prj, &an, 1, &prj.harnesses[0]).unwrap().skipped.is_empty(), "the line has no other way");
+    // A rule that names no segment is none of these results.
+    prj.layout.route_rules.push(RouteRule { id: 2, applies_to: RuleTarget::Wires, ..Default::default() });
+    assert_eq!(ask(&mut q, &prj, &an, 1), (2, 2));
+}
+
+#[test]
 fn a_harness_that_cannot_be_told_from_another_one_is_left_to_the_functions() {
     let (mut prj, an) = harnesses(2);
     let mut q = HarnessQueries::default();
@@ -149,5 +182,29 @@ fn a_moved_node_gives_the_routes_and_lengths_in_time() {
         .unwrap();
     assert_eq!((q.recomputed("harness_wires"), q.recomputed("harness_topology")), (runs.0 + 5, runs.1 + 5), "that harness only");
     println!("a moved node: {took:?}");
+    assert!(took < openecraft_base::timing::limit(Duration::from_millis(if cfg!(debug_assertions) { 50 } else { 5 })), "{took:?}");
+}
+
+/// The same for a harness laid out in an enclosure: the ways its line-up is wired with.
+#[test]
+fn a_moved_node_gives_the_ways_of_the_wires_in_time() {
+    use crate::panel::{Enclosure, ItemKind, PanelItem};
+    let (mut prj, an) = harnesses(20);
+    let item = |d: usize| PanelItem { id: 5000 + d as u64, kind: ItemKind::Device, tag: format!("-A7X{d}"), x: 20.0 + 50.0 * d as f32, y: 300.0, w: 40.0, h: 60.0, d: 50.0, ..Default::default() };
+    prj.layout.enclosures = vec![Enclosure { id: 9001, name: "+A".into(), width: 1200.0, height: 800.0, depth: 250.0, items: (0..20).map(item).collect(), ..Default::default() }].into();
+    prj.harnesses[7].space = 9001;
+    let own: Vec<Connection> = an.0.iter().filter(|c| c.harness == "-WH7").cloned().collect();
+    let took = (0..5u8)
+        .map(|i| {
+            prj.harnesses[7].nodes[30].pos[1] = 10.0 + f32::from(i);
+            let start = Instant::now();
+            let ways = crate::harness::routes::of(&prj, &own, &prj.harnesses[7]);
+            let took = start.elapsed();
+            assert_eq!(ways.len(), own.len());
+            took
+        })
+        .min()
+        .unwrap();
+    println!("the ways: {took:?}");
     assert!(took < openecraft_base::timing::limit(Duration::from_millis(if cfg!(debug_assertions) { 50 } else { 5 })), "{took:?}");
 }

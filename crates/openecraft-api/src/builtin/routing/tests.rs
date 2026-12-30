@@ -868,7 +868,7 @@ fn a_rule_leads_a_wire_and_a_deleted_duct_is_reported() {
             Analysis::build(&led).wiring.iter().any(|x| routing3d::wire_key(x) == key && x.ruled.led).then_some((key, d))
         })
         .expect("a wire that can be led through another duct");
-    let problems = |prj: &Project| { let an = Analysis::build(prj); routing3d::manual::rule_problems(prj, &an.wiring, &an.routing).iter().map(|i| i.message()).collect::<Vec<_>>() };
+    let problems = |prj: &Project| { let an = Analysis::build(prj); routing3d::manual::rule_problems(prj, &an).iter().map(|i| i.message()).collect::<Vec<_>>() };
     let wires_in = |an: &Analysis, duct: u64| an.duct_fill.iter().find(|f| f.duct == duct).map_or(0, |f| f.total_wires);
     let (short, length) = runs(&start, &key);
     let mut c = Chain::new(prj);

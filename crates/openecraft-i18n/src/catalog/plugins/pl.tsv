@@ -536,8 +536,6 @@ Identifier, e.g. A1 or CAB1	Identyfikator, np. A1 lub CAB1
 Ids of interruption points	Identyfikatory punktów przerwania
 Ids of page items	Identyfikatory elementów stron
 Ids of symbols and connection symbols (default: all symbols of the page)	Id symboli i symboli połączeń (domyślnie: wszystkie symbole strony)
-Ids of the cable ducts and routing paths to run through, in order, and of the door crossings to take, comma separated	ID kanałów kablowych i ścieżek prowadzenia do przejścia w kolejności oraz przejść drzwiowych do użycia, rozdzielone przecinkami
-Ids of the cable ducts, routing paths and door crossings to avoid, comma separated	ID kanałów kablowych, ścieżek prowadzenia i przejść drzwiowych do ominięcia, rozdzielone przecinkami
 Ids of the kept content (default: all of it)	Identyfikatory zachowanej zawartości (domyślnie: cała)
 Illuminance on the working plane the field is to reach, in lx; without: what the room asks for	Natężenie oświetlenia na płaszczyźnie roboczej, które pole ma osiągnąć, w lx; bez: to, czego wymaga pomieszczenie
 Illuminance outside that half of the daylight hours of a year reach, in lx; 0: not known	Natężenie oświetlenia na zewnątrz, które osiąga połowa godzin dziennych w roku, w lx; 0: nieznane
@@ -1203,6 +1201,7 @@ Removes the rule	Usuwa regułę
 Removes the wiring marks of wires that no longer exist	Usuwa znaczniki okablowania przewodów, które już nie istnieją
 Renames a device with all its functions	Zmienia nazwę urządzenia wraz ze wszystkimi jego funkcjami
 Renames a layer together with the layer of its items	Zmienia nazwę warstwy razem z warstwą jej elementów
+Renames a line type of the line-type table; the shapes, layers, page templates, macros and revision styles that use it keep it	Zmienia nazwę typu linii z tabeli typów linii; kształty, warstwy, szablony stron, makra i style rewizji, które go używają, zachowują go
 Renames a structure identifier in the whole project: pages, devices, cables, definition and work areas	Zmienia nazwę identyfikatora struktury w całym projekcie: strony, urządzenia, kable, definicja i obszary robocze
 Renames a title block of the project; the pages, page templates, plot frames and page types that chose it follow	Zmienia nazwę tabliczki rysunkowej projektu; strony, szablony stron, ramki rysunku i typy stron, które ją wybrały, podążają za nią
 Renames the bus system	Zmienia nazwę systemu magistrali

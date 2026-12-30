@@ -3,6 +3,7 @@
 //! air for tools, dry air through a membrane dryer, clean air), switched and watched
 //! from the pump cabinet.
 
+use super::power::{tap, MOTOR};
 use super::*;
 use crate::model::fluid::{HoseConfig, LineType, Medium};
 
@@ -25,11 +26,14 @@ pub(super) fn power(prj: &mut Project, section: u64) {
     for i in 0..3 {
         let x = 140.0 + 8.0 * i as f32;
         g.w(x, 144.0, x, 164.0);
+        tap(&mut g, MOTOR);
     }
     g.sym("main3", 140.0, 168.0, 0, "-K1", "", "Compressor");
     for (i, core) in ["BN", "BK", "GY"].into_iter().enumerate() {
         let x = 140.0 + 8.0 * i as f32;
-        g.w(x, 172.0, x, 188.0).sym("term", x, 192.0, 0, "-X1", &(i + 1).to_string(), "");
+        g.w(x, 172.0, x, 188.0);
+        tap(&mut g, MOTOR);
+        g.sym("term", x, 192.0, 0, "-X1", &(i + 1).to_string(), "");
         g.core(x, 196.0, x, 216.0, "=AIR-W1", core);
     }
     g.sym("term_pe", 164.0, 192.0, 0, "-X1", "PE", "").w(164.0, 112.0, 164.0, 188.0);

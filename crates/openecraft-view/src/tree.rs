@@ -4,7 +4,7 @@
 //! cells of rows are made one by one for those shown ([`row_title`], [`cells`]).
 
 use crate::messages::{comment_rows, issue_rows, CommentRow, IssueRow};
-use crate::places::{pair_sides, plc_points, plug_contacts, plug_sides, strip_terminals, unplaced_rows, Keys, PlcPoint, PlugContact, PlugSide, StripTerminal, UnplacedRow};
+use crate::places::{CardPlace, pair_sides, plc_points, plug_contacts, plug_sides, strip_terminals, unplaced_rows, Keys, PlcPoint, PlugContact, PlugSide, StripTerminal, UnplacedRow};
 use crate::project::{device_title, sort_groups, structure_tree, Node};
 use openecraft_core::analysis::Analysis;
 use openecraft_core::block_format::{self, compare, describe, evaluate_text, Dep, ERROR_TEXT};
@@ -45,8 +45,8 @@ pub enum Item {
     Issue(IssueRow),
     /// Root `comment`.
     Comment(CommentRow),
-    /// Root `plc_point`.
-    PlcPoint(PlcPoint),
+    /// Root `plc_point`: the channel and where its card is.
+    PlcPoint(PlcPoint, std::sync::Arc<CardPlace>),
     /// Root `strip_terminal`.
     StripTerminal(StripTerminal),
     /// Root `plug_contact`.
@@ -66,7 +66,7 @@ impl Item {
             Item::Unit(u) => u.value(text),
             Item::Issue(i) => i.value(text),
             Item::Comment(c) => c.value(text),
-            Item::PlcPoint(p) => p.value(text),
+            Item::PlcPoint(p, place) => p.value(place, text),
             Item::StripTerminal(t) => t.value(text),
             Item::PlugContact(c) => c.value(text),
             Item::PlugSide(s) => s.value(text),
@@ -79,7 +79,7 @@ impl Item {
             Item::Unit(u) => u.title(),
             Item::Issue(i) => i.issue.message(),
             Item::Comment(c) => c.title(),
-            Item::PlcPoint(p) => p.title(),
+            Item::PlcPoint(p, _) => p.title(),
             Item::StripTerminal(t) => t.title(),
             Item::PlugContact(c) => c.title(),
             Item::PlugSide(s) => s.title(),
@@ -116,7 +116,7 @@ impl Row {
     /// The channel of a row of the root `plc_point`.
     pub fn plc_point(&self) -> Option<&PlcPoint> {
         match self.item.as_deref() {
-            Some(Item::PlcPoint(p)) => Some(p),
+            Some(Item::PlcPoint(p, _)) => Some(p),
             _ => None,
         }
     }
@@ -414,7 +414,7 @@ pub fn rows_with(prj: &Project, idx: &Index, an: Option<&Analysis>, checks: &Has
             issue_rows(prj, &an.issues, checks).into_iter().map(|i| (Object::Issue(i.issue.finding_key()), item(Item::Issue(i)))).collect()
         }
         ReportRoot::Comment => comment_rows(prj).into_iter().map(|c| (Object::Comment(c.id), item(Item::Comment(c)))).collect(),
-        ReportRoot::PlcPoint => plc_points(prj, connected()?).into_iter().map(|p| (keys.object("plc", p.card(), p.address()), item(Item::PlcPoint(p)))).collect(),
+        ReportRoot::PlcPoint => plc_points(prj, connected()?).into_iter().map(|(p, place)| (keys.object("plc", p.card(), p.address()), item(Item::PlcPoint(p, place)))).collect(),
         ReportRoot::StripTerminal => strip_terminals(prj).into_iter().map(|t| (keys.object("terminal", &t.strip, &t.label), item(Item::StripTerminal(t)))).collect(),
         ReportRoot::PlugContact => plug_contacts(prj, connected()?).into_iter().map(|c| (keys.object("pin", &c.plug, &c.label), item(Item::PlugContact(c)))).collect(),
         ReportRoot::PlugSide => {
@@ -821,7 +821,7 @@ pub fn target(idx: &Index, cables: &CableWires, row: &Row) -> Option<(usize, u64
         Some(Item::Unit(unit)) => return unit.wires.first().copied(),
         Some(Item::Issue(i)) => return i.issue.target,
         Some(Item::Comment(_) | Item::Unplaced(_)) => return None,
-        Some(Item::PlcPoint(p)) => return p.place(),
+        Some(Item::PlcPoint(p, _)) => return p.place(),
         Some(Item::StripTerminal(t)) => return t.place,
         Some(Item::PlugContact(c)) => return c.place,
         Some(Item::PlugSide(s)) => return s.place(),

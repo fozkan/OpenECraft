@@ -803,7 +803,7 @@ fn switches_through(prj: &Project, s: &SymbolInst) -> bool {
     matches!(
         crate::functions::kind_of(prj, s),
         Some(F::No | F::Nc | F::Changeover | F::PushbuttonNo | F::PushbuttonNc | F::SwitchNo | F::SwitchNc | F::Terminal | F::NoOnDelay | F::NoOffDelay | F::Sensor)
-    ) || ["inst_switch", "inst_switch2", "inst_dimmer", "inst_push", "inst_junction", "inst_motion"].contains(&s.sym.as_str())
+    ) || ["inst_switch", "inst_switch2", "inst_dimmer", "inst_push", "inst_junction", "inst_motion"].contains(&prj.origin_symbol(&s.sym))
 }
 
 /// The devices on the nets behind protective device `c` of the schematic: through
@@ -864,7 +864,7 @@ fn device_kind(prj: &Project, tag: &str) -> Option<(Kind, Option<String>)> {
         .filter(|pg| prj.analysed(pg))
         .flat_map(|pg| pg.symbols.iter())
         .filter(|s| s.tag == tag)
-        .filter_map(|s| match (s.library_key(), crate::functions::kind_of(prj, s)) {
+        .filter_map(|s| match (prj.origin_symbol(s.library_key()), crate::functions::kind_of(prj, s)) {
             ("inst_socket2" | "inst_socket_outlet" | "socket3", _) | (_, Some(F::SocketOutlet)) => Some(Kind::Socket),
             ("jbox" | "jbox3" | "inst_junction", _) => Some(Kind::Junction),
             ("conn_box" | "conn_box3", _) => Some(Kind::Connection),
@@ -962,9 +962,10 @@ fn orient(legs: &mut [Leg], from: &str) {
 }
 
 /// The cross-section for a current of `need` A: the thinnest of the usual ones that
-/// carries it (1.5 mm² while the capacity is not known).
-fn size_for(prj: &Project, need: f32) -> f32 {
-    [1.5, 2.5, 4.0, 6.0, 10.0, 16.0].into_iter().find(|a| crate::sizing::capacity(prj, *a).is_none_or(|c| c + 0.01 >= need)).unwrap_or(16.0)
+/// carries it; `None` while the capacity is not known.
+fn size_for(prj: &Project, need: f32) -> Option<f32> {
+    let known: Vec<(f32, f32)> = [1.5, 2.5, 4.0, 6.0, 10.0, 16.0].into_iter().filter_map(|a| Some((a, crate::sizing::capacity(prj, a)?))).collect();
+    known.iter().find(|x| x.1 + 0.01 >= need).or(known.last()).map(|x| x.0)
 }
 
 /// The final circuits of the schematic with socket outlets, switches, lights or heating
@@ -1091,7 +1092,7 @@ pub fn problems(prj: &Project, nl: &Netlist, conns: &[Connection], routes: Route
             out.push(crate::issue!(Severity::Warning, None, "Circuit {}: protective device {} is in no distribution board of the layout", name, c.breaker));
         }
         if let (Some(rated), Some(cap), Some(mm2)) = (r.rated, r.ampacity, r.mm2) {
-            if cap < rated {
+            if crate::sizing::protects(prj, mm2, rated) == Some(false) {
                 out.push(crate::issue!(Severity::Error, None, "Circuit {}: {} mm² carry {} A, less than the {} A of its protective device", name, mm2, format!("{cap:.0}"), format!("{rated:.0}")));
             }
         }
@@ -1280,7 +1281,7 @@ pub fn pages_of(prj: &Project, finals: &[String], breaker: &str) -> Vec<usize> {
     let ls = [labels(finals, breaker, false), labels(finals, breaker, true)];
     (0..prj.pages.len()).filter(|&k| {
         let pg = &prj.pages[k];
-        prj.layout.installation_pages.contains(&pg.id) && pg.symbols.iter().any(|s| s.sym == "intr" && ls.iter().any(|l| s.label == l[0]))
+        prj.layout.installation_pages.contains(&pg.id) && pg.symbols.iter().any(|s| prj.origin_symbol(&s.sym) == "intr" && ls.iter().any(|l| s.label == l[0]))
     }).collect()
 }
 
@@ -1610,7 +1611,7 @@ fn draw_into(prj: &mut Project, breaker: &str, item: u64, opts: &Options) -> Res
     let ours: Vec<&str> = drawn.iter().map(|d| d.cable.as_str()).filter(|c| !(sized && *c == last)).collect();
     for c in prj.cables.iter_mut().filter(|c| ours.contains(&c.tag.as_str())) {
         let generated = c.cable_type.is_empty() || c.cable_type.starts_with("NYM-J ");
-        if generated && mm2_of(&c.cross_section).is_none_or(|a| a < mm2) {
+        if let Some(mm2) = mm2.filter(|mm2| generated && mm2_of(&c.cross_section).is_none_or(|a| a < *mm2)) {
             c.cross_section = format!("{mm2} mm²");
             c.cable_type = format!("NYM-J {}x{mm2}", c.core_list().len());
         }
@@ -1691,8 +1692,8 @@ fn page_labels(prj: &Project, page: usize) -> Vec<String> {
     if let Some(v) = pg.values.get(LABELS).filter(|v| !v.trim().is_empty()) {
         return v.split_whitespace().map(String::from).collect();
     }
-    let intr: Vec<String> = pg.symbols.iter().filter(|s| s.sym == "intr").map(|s| s.label.clone()).collect();
-    let pots: Vec<String> = pg.symbols.iter().filter(|s| s.sym == "pot").map(|s| s.label.clone()).collect();
+    let intr: Vec<String> = pg.symbols.iter().filter(|s| prj.origin_symbol(&s.sym) == "intr").map(|s| s.label.clone()).collect();
+    let pots: Vec<String> = pg.symbols.iter().filter(|s| prj.origin_symbol(&s.sym) == "pot").map(|s| s.label.clone()).collect();
     intr.into_iter().chain(pots).collect()
 }
 

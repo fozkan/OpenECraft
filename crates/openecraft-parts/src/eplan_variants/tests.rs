@@ -136,3 +136,60 @@ fn a_variant_that_inherits_its_symbols_takes_some_away_for_itself() {
     assert_eq!(keys(&whole)[..2], ["m2", "o"]);
     assert_eq!(keys(&base).len(), 4);
 }
+
+/// [`imported`] with a function for each of two connection points, `1` and `2`.
+fn with_functions(name: &str) -> Part {
+    Part { functions: vec![FunctionTemplate::new(crate::FnKind::Coil, "1"), FunctionTemplate::new(crate::FnKind::No, "2")], ..imported(name) }
+}
+
+#[test]
+fn the_marked_function_goes_before_the_symbol_variants_and_they_before_one_without_a_mark() {
+    let mut part = with_functions("A");
+    assert_eq!((part.chosen_function(), default(&part).as_deref()), (None, Some("m1")), "as before");
+    part.functions[1].symbol = "o".into();
+    assert_eq!(part.chosen_function(), None, "only the first function is placed without a mark");
+    part.functions[0].symbol = "m2".into();
+    assert_eq!(default(&part).as_deref(), Some("m2"));
+    part.set_default_eplan_variant("m1");
+    assert_eq!(default(&part).as_deref(), Some("m1"));
+    part.set_default_function(Some(1));
+    assert_eq!(default(&part).as_deref(), Some("o"));
+    // A function that names no variant of the part leaves none for it.
+    part.functions[1].symbol.clear();
+    assert_eq!((default(&part), part.chosen_eplan_variant()), (None, None));
+    // The last choice counts: a variant made the default takes the mark away.
+    part.set_default_eplan_variant("m1");
+    assert_eq!((default(&part).as_deref(), part.functions.iter().any(|f| f.default)), (Some("m1"), false));
+}
+
+#[test]
+fn a_function_takes_a_variant_with_as_many_connection_points_and_no_window() {
+    let mut part = with_functions("A");
+    part.functions[0].symbol = "m1".into();
+    assert!(part.function_variant(&part.functions[0]).is_some());
+    let more = FunctionTemplate { pins: "1 2".into(), ..part.functions[0].clone() };
+    assert!(part.function_variant(&more).is_none());
+    part.eplan_variants[0].make_mut()["devices"] = json!([{ "tag": "-K1" }]);
+    assert!(part.function_variant(&part.functions[0]).is_none());
+}
+
+#[test]
+fn an_import_and_the_parts_server_keep_the_symbols_and_the_mark_of_the_functions() {
+    use crate::portal::{apply_updates, check_updates};
+    let mut known = with_functions("Old");
+    known.functions[1].symbol = "user:contact".into();
+    known.set_default_function(Some(1));
+    // The function moved, and one is new.
+    let mut new = Part { revision: 1, ..with_functions("New") };
+    new.functions.insert(0, FunctionTemplate::new(crate::FnKind::Nc, "3"));
+    let imported = merge_imported(vec![new.clone()], std::slice::from_ref(&known)).parts.remove(0);
+    let mut local = vec![known.clone()];
+    assert!(check_updates(&local, &[with_functions("Old")]).is_empty(), "the same data without the choices is no update");
+    let updates = check_updates(&local, std::slice::from_ref(&new));
+    assert_eq!(apply_updates(&mut local, std::slice::from_ref(&new), &updates), 1);
+    let mut db = crate::PartsDb::new(vec![known]);
+    db.merge(vec![new]);
+    for part in [&imported, &local[0], db.get("P.1").unwrap()] {
+        assert_eq!(part.functions.iter().map(|f| (f.pins.as_str(), f.symbol.as_str(), f.default)).collect::<Vec<_>>(), [("3", "", false), ("1", "", false), ("2", "user:contact", true)]);
+    }
+}

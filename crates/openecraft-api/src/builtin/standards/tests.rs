@@ -969,3 +969,14 @@ fn a_sync_that_renames_an_arrangement_named_by_text_gives_the_reference_its_id()
     assert_eq!(references_of(&synced, symbol)[0], id);
     assert_eq!(openecraft_core::props::scheme(&synced, &id).map(|x| x.name.as_str()), Some("B"));
 }
+
+#[test]
+fn a_symbol_removed_from_a_standard_tells_the_parts_that_name_it() {
+    let mut s = demo_session();
+    let prj = s.project_mut().unwrap();
+    prj.standards.libraries.entry("acme".into()).or_default().symbol.push(symlib::UserSymbol { key: "user:a".into(), name: "A".into(), ..Default::default() });
+    prj.standards.order = vec!["acme".into()];
+    prj.parts.push(openecraft_core::parts::Part { number: "T.P".into(), symbol: "user:a".into(), ..Default::default() });
+    let done = run(&mut s, "remove_library_item", json!({ "kind": "symbol", "key": "user:a", "standard": "acme" })).unwrap();
+    assert_eq!(done["parts"], json!([{ "part": "T.P", "functions": [], "symbol": true, "plan_symbol": false }]));
+}

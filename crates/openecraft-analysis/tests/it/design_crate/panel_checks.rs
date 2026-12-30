@@ -29,6 +29,23 @@ fn clearances_from_the_part_data() {
     assert_eq!((c.top, c.bottom, c.left, c.right, c.front, c.emc, c.service), (25.0, 25.0, 10.0, 0.0, 0.0, 100.0, 80.0));
     let part = Part { tech_data: "Clearance: 50\nClearance top: 100".into(), ..Default::default() };
     assert_eq!((clearances(&part).top, clearances(&part).bottom), (100.0, 50.0));
+    // With the unit they are given in, also once they are typed data.
+    let mut part = Part { tech_data: "Clearance: 5 cm (above and below)\nEMC clearance: 0.1 m".into(), ..Default::default() };
+    let read = |p: &Part| (clearances(p).top.round(), clearances(p).bottom.round(), clearances(p).emc.round());
+    assert_eq!(read(&part), (50.0, 50.0, 100.0));
+    assert_eq!(part.migrate_tech_data(), 2);
+    assert_eq!(read(&part), (50.0, 50.0, 100.0));
+}
+
+#[test]
+fn the_stock_length_of_a_part_is_read_with_its_unit() {
+    use openecraft_core::panel::{bars_needed, stock_length};
+    let mut prj = Project::new_default();
+    for (text, mm) in [("2 m", 2000.0), ("2000 mm", 2000.0), ("2000", 2000.0), ("200 cm", 2000.0)] {
+        prj.parts = vec![Part { number: "DUCT".into(), quantity_unit: "m".into(), tech_data: format!("Stock length: {text}"), ..Default::default() }];
+        assert_eq!(stock_length(&prj, "DUCT"), mm, "{text}");
+        assert_eq!(bars_needed(&[1200.0, 900.0, 700.0], stock_length(&prj, "DUCT")), 2, "{text}");
+    }
 }
 
 #[test]

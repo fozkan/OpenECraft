@@ -235,3 +235,160 @@ fn a_row_of_a_pair_the_junction_does_not_join_adds_no_connection() {
     prj.cables.push(cable);
     assert_eq!(endpoint_pairs(&prj),HashSet::from([(1,2),(1,3)]));
 }
+
+/// A drawing for [`drawn`]: its wires state their junctions.
+#[derive(Clone)]
+enum Draw {
+    /// ID, page and place of a device.
+    Device(u64,usize,P),
+    Arrow(&'static str,usize,P),
+    Potential(&'static str,usize,P),
+    Wire(usize,P,P),
+    Tee(usize,P,TeeDir),
+}
+use Draw::{Arrow,Device,Tee};
+
+fn drawn(items:&[Draw])->Project {
+    let mut prj=Project::default();
+    for (key,func) in [("user:point",Func::Main {mirror:false}),("user:arrow",Func::Interruption),("user:potential",Func::Potential)] {
+        prj.symbols.push(UserSymbol {key:key.into(),func,pins:vec![UserPin::default()],..Default::default()});
+    }
+    for (i,item) in items.iter().enumerate() {
+        let id=1000+i as u64;
+        let &(Device(_,page,_)|Arrow(_,page,_)|Draw::Potential(_,page,_)|Draw::Wire(page,..)|Tee(page,..))=item;
+        while prj.pages.len()<=page {
+            let n=prj.pages.len() as u64+1;
+            prj.pages.push(Page::new(500+n,&n.to_string(),"",crate::model::PageKind::Schematic));
+        }
+        let pg=&mut prj.pages[page];
+        let mut place=|id,sym:&str,pos,tag:String,label:&str|pg.symbols.push(SymbolInst {id,sym:sym.into(),pos,tag,label:label.into(),..Default::default()});
+        match *item {
+            Device(id,_,pos)=>place(id,"user:point",pos,format!("-A{id}"),""),
+            Arrow(name,_,pos)=>place(id,"user:arrow",pos,String::new(),name),
+            Draw::Potential(name,_,pos)=>place(id,"user:potential",pos,String::new(),name),
+            Draw::Wire(_,a,b)=>pg.wires.push(Wire {id,a,b,explicit_junctions:Some(true),..Default::default()}),
+            Tee(_,pos,dir)=>pg.junctions.push(Junction {id,dir,variant:1,..Junction::new(crate::model::JunctionKind::Tee,pos)}),
+        }
+    }
+    prj
+}
+
+/// The drawing on one page: its pages side by side, a wire in the place of the two arrows of a name.
+fn on_one_page(items:&[Draw])->Vec<Draw> {
+    let at=|page:usize,q:P|p(q.x+page as f32*1000.,q.y);
+    let mut arrows:std::collections::BTreeMap<&str,Vec<P>>=Default::default();
+    let mut out=Vec::new();
+    for item in items {
+        out.push(match *item {
+            Device(id,page,q)=>Device(id,0,at(page,q)),
+            Arrow(name,page,q)=>{arrows.entry(name).or_default().push(at(page,q));continue;}
+            Draw::Potential(name,page,q)=>Draw::Potential(name,0,at(page,q)),
+            Draw::Wire(page,a,b)=>Draw::Wire(0,at(page,a),at(page,b)),
+            Tee(page,q,dir)=>Tee(0,at(page,q),dir),
+        });
+    }
+    out.extend(arrows.values().map(|q|{assert_eq!(q.len(),2);Draw::Wire(0,q[0],q[1])}));
+    out
+}
+
+/// The pairs of the drawing, each once.
+fn drawn_ends(prj:&Project)->Vec<(u64,u64)> {
+    let (nl,open)=(Netlist::build(prj,true),Netlist::build(prj,false));
+    let mut out:Vec<(u64,u64)>=connections(prj,&nl,&open).iter().map(|c| {
+        let [a,b]=c.key.ends();assert!(c.route_traced && a.0!=b.0);(a.0,b.0)
+    }).collect();
+    out.sort_unstable();
+    let all=out.len();out.dedup();assert_eq!(out.len(),all,"a pair twice");
+    out
+}
+
+/// Device 1 on page 1 with a wire through `Z1` to device 2 and one through `Z2` to device 3 on page 2.
+fn two_interruptions()->Vec<Draw> {
+    vec![Device(1,0,p(200.,200.)),Device(2,1,p(120.,200.)),Device(3,1,p(200.,200.)),
+        Arrow("Z1",0,p(20.,160.)),Draw::Wire(0,p(200.,200.),p(200.,160.)),Draw::Wire(0,p(200.,160.),p(20.,160.)),
+        Arrow("Z1",1,p(20.,160.)),Draw::Wire(1,p(120.,200.),p(120.,160.)),Draw::Wire(1,p(120.,160.),p(20.,160.)),
+        Arrow("Z2",0,p(20.,240.)),Draw::Wire(0,p(200.,200.),p(200.,240.)),Draw::Wire(0,p(200.,240.),p(20.,240.)),
+        Arrow("Z2",1,p(20.,180.)),Draw::Wire(1,p(200.,200.),p(200.,180.)),Draw::Wire(1,p(200.,180.),p(20.,180.))]
+}
+
+/// #2684: the wire list gave 1-2 and 2-3.
+#[test]
+fn each_wire_goes_through_its_own_interruption_point() {
+    let items=two_interruptions();
+    let mut prj=drawn(&items);
+    assert_eq!(drawn_ends(&prj),[(1,2),(1,3)]);
+    assert_eq!(drawn_ends(&drawn(&on_one_page(&items))),[(1,2),(1,3)],"on one page");
+    let (nl,open)=(Netlist::build(&prj,true),Netlist::build(&prj,false));
+    let wires:Vec<Vec<(usize,u64)>>=connections(&prj,&nl,&open).iter().map(|c|c.wires.to_vec()).collect();
+    assert_eq!(wires,[vec![(0,1004),(0,1005),(1,1008),(1,1007)],vec![(0,1010),(0,1011),(1,1014),(1,1013)]]);
+    let page=prj.pages.remove(0);prj.pages.push(page);
+    assert_eq!(drawn_ends(&prj),[(1,2),(1,3)],"pages in the other order");
+}
+
+/// From page 1 through page 2 to page 3 without a device on page 2, and on from device 3 through `Z4`.
+#[test]
+fn a_wire_goes_on_through_a_chain_of_interruption_points() {
+    let mut items=two_interruptions();
+    items.retain(|i|!matches!(i,Device(2,..)));
+    items.extend([Draw::Wire(1,p(120.,200.),p(120.,300.)),Arrow("Z3",1,p(120.,300.)),Arrow("Z3",2,p(20.,20.)),Draw::Wire(2,p(20.,20.),p(80.,20.)),Device(2,2,p(80.,20.)),
+        Draw::Wire(1,p(200.,200.),p(300.,200.)),Arrow("Z4",1,p(300.,200.)),Arrow("Z4",2,p(20.,60.)),Draw::Wire(2,p(20.,60.),p(80.,60.)),Device(4,2,p(80.,60.))]);
+    let mut prj=drawn(&items);
+    assert_eq!(drawn_ends(&prj),[(1,2),(1,3),(3,4)]);
+    assert_eq!(drawn_ends(&drawn(&on_one_page(&items))),[(1,2),(1,3),(3,4)]);
+    prj.pages.reverse();
+    assert_eq!(drawn_ends(&prj),[(1,2),(1,3),(3,4)]);
+}
+
+/// Devices 1 and 5 branch on page 1 before `Z1`, devices 3 and 4 on page 2 behind it; device 2, drawn between
+/// them, hangs on device 1 through `Z2` alone.
+fn branches_on_both_pages(symbols:bool)->Vec<Draw> {
+    let mut items=vec![Device(1,0,p(0.,100.)),Device(5,0,p(50.,140.)),Draw::Wire(0,p(0.,100.),p(50.,100.)),Draw::Wire(0,p(50.,100.),p(50.,140.)),
+        Draw::Wire(0,p(50.,100.),p(100.,100.)),Arrow("Z1",0,p(100.,100.)),Draw::Wire(0,p(0.,100.),p(0.,60.)),Arrow("Z2",0,p(0.,60.)),
+        Arrow("Z1",1,p(20.,100.)),Draw::Wire(1,p(20.,100.),p(80.,100.)),Draw::Wire(1,p(80.,100.),p(80.,140.)),Draw::Wire(1,p(80.,100.),p(160.,100.)),
+        Device(3,1,p(80.,140.)),Device(4,1,p(160.,100.)),
+        Arrow("Z2",1,p(100.,20.)),Draw::Wire(1,p(100.,20.),p(120.,20.)),Device(2,1,p(120.,20.))];
+    if symbols {items.extend([Tee(0,p(50.,100.),TeeDir::Down),Tee(1,p(80.,100.),TeeDir::Down)]);}
+    items
+}
+
+#[test]
+fn branches_on_both_sides_of_an_interruption_point_keep_to_their_wires() {
+    for (symbols,want) in [(false,[(1,2),(1,5),(3,4),(3,5)]),(true,[(1,2),(1,3),(1,4),(1,5)])] {
+        let items=branches_on_both_pages(symbols);
+        assert_eq!(drawn_ends(&drawn(&items)),want,"symbols: {symbols}");
+        assert_eq!(drawn_ends(&drawn(&on_one_page(&items))),want,"on one page, symbols: {symbols}");
+    }
+}
+
+/// One name on three pages is a branch: the devices it joins are chained, one connection fewer than devices, also
+/// where the arrow stands on the connection point.
+#[test]
+fn a_name_on_three_pages_joins_its_devices_once() {
+    let wired=|page|[Arrow("Z1",page,p(20.,20.)),Draw::Wire(page,p(20.,20.),p(80.,20.)),Device(page as u64+1,page,p(80.,20.))];
+    let mut items:Vec<Draw>=(0..3).flat_map(wired).collect();
+    assert_eq!(drawn_ends(&drawn(&items)),[(1,2),(2,3)]);
+    // Device 4 hangs on device 1 alone and stands before device 2 on its page.
+    items.extend([Draw::Wire(0,p(80.,20.),p(120.,20.)),Arrow("Z2",0,p(120.,20.)),Arrow("Z2",1,p(20.,80.)),Draw::Wire(1,p(20.,80.),p(40.,80.)),Device(4,1,p(40.,80.))]);
+    assert_eq!(drawn_ends(&drawn(&items)),[(1,2),(1,4),(2,3)]);
+    let on_point:Vec<Draw>=(0..3).flat_map(|page|[Arrow("Z1",page,p(20.,20.)),Device(page as u64+1,page,p(20.,20.)),Draw::Wire(page,p(20.,20.),p(80.,20.))]).collect();
+    assert_eq!(drawn_ends(&drawn(&on_point)),[(1,2),(2,3)]);
+}
+
+/// A potential does not say which wire goes on where: its devices stay chained in schematic order.
+#[test]
+fn devices_on_a_potential_of_several_pages_stay_chained_in_schematic_order() {
+    let items:Vec<Draw>=(0..3).flat_map(|page| {
+        let id=page as u64*2+1;
+        [Draw::Potential("L1",page,p(20.,20.)),Draw::Wire(page,p(20.,20.),p(80.,20.)),Device(id,page,p(80.,20.)),Draw::Wire(page,p(80.,20.),p(140.,20.)),Device(id+1,page,p(140.,20.))]
+    }).collect();
+    assert_eq!(drawn_ends(&drawn(&items)),[(1,2),(2,3),(3,4),(4,5),(5,6)]);
+}
+
+/// A ring drawn over two pages has a wire more than it needs, as on one page.
+#[test]
+fn a_ring_over_two_pages_keeps_every_drawn_wire() {
+    let mut items=two_interruptions();
+    items.push(Draw::Wire(1,p(120.,200.),p(200.,200.)));
+    assert_eq!(drawn_ends(&drawn(&items)),[(1,2),(1,3),(2,3)]);
+    assert_eq!(drawn_ends(&drawn(&on_one_page(&items))),[(1,2),(1,3),(2,3)]);
+}

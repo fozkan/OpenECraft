@@ -244,8 +244,55 @@ es suya). `list_config_instances` lista las configuraciones con sus errores,
 `show_component_tree` con `instance` muestra una entera, y `delete_config_instance` la
 elimina. `update_macro` pone en el proyecto una versión más reciente de una de sus macros.
 La comprobación de los datos del proyecto nombra una macro que falta, un componente fijado
-que ya no existe y una página cuya configuración ya no existe. Todavía no se generan páginas
-a partir de una configuración.
+que ya no existe y una página cuya configuración ya no existe.
+
+`generate_configuration` (`instance`) inserta una página por cada componente cuya macro es una
+página, en su orden, con sus identificadores de estructura y en la sección de la
+configuración. Tras un cambio, otra ejecución hace que las páginas lo sigan, en un solo paso
+de deshacer: inserta lo que falta, cambia en su sitio una página cuyos valores, macro o
+identificadores de estructura cambiaron, con sus designaciones y los hilos que llevan a otra
+parte, y elimina una página cuyo componente ya no existe o está desactivado, con los
+dispositivos y cables que solo ella tenía. Lo que usted dibujó en una página se queda cuando
+esta cambia. Un símbolo, un texto o la descripción de la página que usted cambió o eliminó se
+queda así mientras el resto de la página sigue, y cada ejecución lo lista. Una página se queda
+entera como está y se lista con el motivo cuando usted cambió un hilo, un gráfico o el
+dispositivo al que pertenece un símbolo, cuando el nuevo dibujo no tiene un símbolo o texto que
+usted cambió o lo conectaría de otra manera, cuando está liberada o desactivada por una opción
+del proyecto, cuando desaparecería un punto de conexión cableado, o cuando se eliminaría y
+contiene algo que usted dibujó o cambió. Con `dry_run` el comando solo lista lo que haría una
+ejecución.
+
+Usted decide sobre cada entrada de la lista. `replace` de `generate_configuration` nombra lo que
+debe quedar como se generó: los ID de páginas, símbolos y textos, o las entradas tal como se
+listan. La ejecución sobrescribe entonces sus cambios y lista en `replaced` lo que había; una
+página nombrada entera recupera todo lo que se cambió en ella, también hilos y gráficos, y una
+cuyo componente ya no existe se elimina con lo que usted dibujó en ella, salvo que tenga
+también comentarios, dibujos de referencia o algo que usted sacó de lo generado. Una página liberada, y
+una en la que un hilo dibujado por usted perdería su punto de conexión, se quedan de todos modos
+y se listan con el motivo. `detach_generated` (`objects`, nombrados igual) hace lo contrario: un
+símbolo, un texto, una descripción o una página es suyo desde entonces, y ninguna ejecución lo
+lista, cambia ni dibuja de nuevo. El componente de una página así se fija en `detached`.
+
+La comprobación *Páginas de las configuraciones* encuentra configuraciones con páginas
+desactualizadas y reglas con error. Numerar no es un cambio así, y los identificadores de
+estructura que usted cambió se quedan mientras el resto sigue. También se quedan los datos de
+un dispositivo o cable que usted cambió. Un componente con error se lista y los demás se generan. Una página que usted elimina vuelve
+en la siguiente ejecución; fije su componente en `off` para omitirla. `made_by` da la
+configuración y la ruta del componente de una página así, de sus elementos y de sus
+dispositivos. `delete_config_instance` necesita `pages` cuando hay páginas generadas: `keep`
+las convierte en páginas propias, `delete` las elimina salvo las de los componentes fijados en
+`detached`.
+
+**En el editor**, la tarjeta *Configuraciones* del configurador (*Datos de proyecto ›
+Configurador…*) hace lo mismo. Elija una macro con componentes, de la biblioteca de macros o del
+proyecto, y *Nueva configuración*. Sus parámetros son campos, y cada componente tiene un
+interruptor que lo fija como activado o desactivado; la flecha a su lado deja que su regla vuelva
+a decidir. *Mostrar el plan* lista las páginas que *Generar* insertaría, cambiaría y eliminaría,
+y lo que queda con el motivo: *Reemplazar* genera y sobrescribe lo que se cambió allí a mano,
+*Hacerlo mío* lo saca de lo generado. Cada una de estas acciones es un paso de deshacer. Las
+páginas que otro usuario de un proyecto compartido ha bloqueado quedan como están. El proyecto de
+ejemplo *20 · Estación de bombeo a partir de una configuración* (`configured_pump_station`) lo
+muestra.
 
 **Macros de EPLAN**: un archivo de macro de ventana (`.ema`, `.ems`) abierto en la biblioteca
 de símbolos, o leído con `import_ema`, da una macro por tipo de representación. Sus variantes
@@ -274,6 +321,19 @@ Cada regla tiene una clave (`get_configuration`) que se mantiene cuando se añad
 otras reglas. Una página generada y sus elementos nombran su regla: el comando `made_by` da
 la regla de una página (`page`), de un elemento (`id`) o de un dispositivo (`device`), o todo
 lo que generó una regla (`rule`). La copia de una página así es una página propia.
+
+`convert_configurator` (`library`, `name`) convierte el configurador en una configuración
+(arriba), en un solo paso de deshacer: una opción pasa a ser un parámetro, una regla un
+componente con la clave de la regla, su condición el `enable` de ese componente. Las páginas
+generadas quedan como están, con todo lo que se dibujó o cambió en ellas, y pertenecen a la
+configuración; `generate_configuration` no tiene después nada que hacer, salvo que *Generar
+páginas* lo hubiera tenido. Una opción cuyo nombre no es una palabra del lenguaje de formato
+recibe uno nuevo (`STARTER` pasa a ser `starter`), que la respuesta lista. Las opciones que lee
+la condición de una opción de proyecto quedan junto a los parámetros; ya no cambian las
+páginas. No se convierte nada, y se nombran los motivos, cuando falta una macro, cuando
+una página generada está liberada o no nombra su regla, o cuando una regla o una opción
+significaría otra cosa en una configuración (por ejemplo, un valor con llaves).
+El botón *Convertir en configuración* bajo las reglas lo hace con la biblioteca de macros del editor.
 
 ## Edición en tablas
 

@@ -227,3 +227,51 @@ fn the_category_tree_ranks_the_categories_it_names_first_in_its_order() {
     assert_eq!(order.rank(&["Electrical engineering"]), 3, "not named: after the named ones");
     assert_eq!(CategoryOrder::default().rank(&["Mechanics"]), 0);
 }
+
+#[test]
+fn a_code_and_the_name_of_a_manufacturer_are_one_filter_entry() {
+    let parts = [
+        part("SIE.K1", "SIE", "PXC", TopGroup::Electrical, ""),
+        part("SIE.K2", "Siemens", "Phoenix Contact", TopGroup::Electrical, ""),
+        part("SIG.K3", "SIG", "", TopGroup::Electrical, ""),
+    ];
+    assert_eq!(distinct_values(&parts, |p| crate::tidy::shown_manufacturer(&p.manufacturer)), ["Siemens", "Sigmatek"]);
+    for maker in ["Siemens", "SIE"] {
+        assert_eq!(numbers(&parts, &PartFilter { manufacturer: Some(maker.into()), ..Default::default() }), ["SIE.K1", "SIE.K2"]);
+    }
+    assert_eq!(numbers(&parts, &PartFilter { supplier: Some("Phoenix Contact".into()), ..Default::default() }), ["SIE.K1", "SIE.K2"]);
+
+    let size = (600.0, 800.0, 200.0);
+    let enclosures = [enclosure("RIT.2", "Rittal", size, ""), enclosure("RIT.1", "RIT", size, ""), enclosure("SE.1", "SE", size, "")];
+    let found = |f: EnclosureFilter| f.apply(&enclosures).into_iter().map(|p| p.number.clone()).collect::<Vec<_>>();
+    assert_eq!(found(EnclosureFilter { manufacturer: "Rittal".into(), ..Default::default() }), ["RIT.1", "RIT.2"]);
+    assert_eq!(found(EnclosureFilter::default()), ["RIT.1", "RIT.2", "SE.1"], "sorted by the name shown");
+}
+
+#[test]
+fn the_filters_know_the_manufacturers_of_the_database() {
+    let mut makers = crate::Manufacturers::default();
+    makers.set(None, "ACME", "Holt").unwrap();
+    makers.set(Some("SIE"), "SIE", "Siemens AG").unwrap();
+    let mut parts = [part("X.1", "ACME", "SIE", TopGroup::Electrical, ""), part("X.2", "Holt", "Siemens", TopGroup::Electrical, ""), part("X.3", "ABB", "ABB", TopGroup::Electrical, "")];
+    let of = |f: PartFilter| numbers(&parts, &PartFilter { makers: makers.clone(), ..f });
+    assert_eq!(of(PartFilter { manufacturer: Some("Holt".into()), ..Default::default() }), ["X.1", "X.2"]);
+    assert_eq!(of(PartFilter { supplier: Some("Siemens AG".into()), ..Default::default() }), ["X.1", "X.2"]);
+    for text in ["holt", "acme"] {
+        assert_eq!(of(PartFilter { text: text.into(), ..Default::default() }), ["X.1", "X.2"], "{text}");
+    }
+    let mut f = PartFilter { text: "x".into(), makers: makers.clone(), ..Default::default() };
+    f.reset();
+    assert!(!f.is_active() && f.makers == makers, "the manufacturers are no criterion");
+
+    for p in &mut parts {
+        *p = Part { group: "Mounting".into(), subgroup: "Enclosure".into(), width: 600.0, height: 800.0, ..p.clone() };
+    }
+    let mut f = EnclosureFilter { makers: makers.clone(), ..Default::default() };
+    assert!(!f.is_active());
+    assert_eq!(f.apply(&parts).iter().map(|p| p.number.as_str()).collect::<Vec<_>>(), ["X.3", "X.1", "X.2"], "sorted by the long name");
+    f.manufacturer = "Holt".into();
+    assert_eq!(f.apply(&parts).len(), 2);
+    f.reset();
+    assert!(!f.is_active() && f.makers == makers);
+}

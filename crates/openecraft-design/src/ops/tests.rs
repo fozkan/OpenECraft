@@ -225,3 +225,53 @@ fn the_replacements_of_many_placements_are_found_at_once() {
     assert_eq!(offered.iter().filter(|r| r.same_category && r.key.starts_with("user:")).count(), 299);
     assert!(took < openecraft_base::timing::limit(std::time::Duration::from_millis(500)), "{took:?}");
 }
+
+/// A page with the box `-A1`, the coil `-A1-K1` with its contact and the terminal `-A1-X1:1` in it.
+fn nested_devices() -> Project {
+    let mut prj = Project::default();
+    crate::device_boxes::add_box(&mut prj, 0, pt(40.0, 40.0), pt(120.0, 120.0), "-A1", "").unwrap();
+    for (id, sym, tag, label) in [(901, "coil", "-A1-K1", ""), (902, "no", "-A1-K1", ""), (903, "terminal", "-A1-X1", "1")] {
+        let pos = pt(60.0 + 16.0 * (id - 901) as f32, 80.0);
+        prj.pages[0].symbols.push(SymbolInst { id, sym: sym.into(), pos, tag: tag.into(), label: label.into(), ..Default::default() });
+    }
+    prj.fix_next_id();
+    prj
+}
+
+/// The tags of the symbols pasted from the page with the symbols `of` of it (all: none given).
+fn tags_of_copy(prj: &mut Project, of: &[u64]) -> Vec<String> {
+    let sel: BTreeSet<u64> = prj.pages[0].symbols.iter().map(|s| s.id).filter(|id| of.is_empty() || of.contains(id)).collect();
+    let clip = copy_with_data(prj, 0, &sel);
+    let ids = paste(prj, 0, &clip, pt(200.0, 40.0));
+    prj.pages[0].symbols.iter().filter(|s| ids.contains(&s.id)).map(|s| s.tag.clone()).collect()
+}
+
+#[test]
+fn a_copied_device_takes_the_devices_nested_in_it_along() {
+    let mut prj = nested_devices();
+    // Data of the nested device comes to its copy.
+    prj.devices.entry("-A1-K1".into()).or_default().description = "Pump".into();
+    let first = prj.pages[0].symbols.clone();
+    assert_eq!(tags_of_copy(&mut prj, &[]), ["-A2", "-A2-K1", "-A2-K1", "-A2-X1"]);
+    assert_eq!(prj.devices["-A2-K1"].description, "Pump");
+    assert_eq!(prj.pages[0].symbols[..4], first[..], "the copied ones stay as they are");
+
+    // A number whose nested devices are there already is left out.
+    let mut prj = nested_devices();
+    prj.pages[0].symbols.push(SymbolInst { id: 950, sym: "coil".into(), pos: pt(20.0, 20.0), tag: "-A2-K1".into(), ..Default::default() });
+    let device_box = prj.pages[0].symbols[0].id;
+    assert_eq!(tags_of_copy(&mut prj, &[device_box, 901]), ["-A3", "-A3-K1"]);
+}
+
+#[test]
+fn a_nested_device_copied_alone_stays_in_its_device() {
+    let mut prj = nested_devices();
+    assert_eq!(tags_of_copy(&mut prj, &[901, 902]), ["-A1-K2", "-A1-K2"]);
+    assert_eq!(tags_of_copy(&mut prj, &[901]), ["-A1-K3"]);
+    // Into a project without them the tags stay.
+    let from = nested_devices();
+    let all = from.pages[0].symbols.iter().map(|s| s.id).collect();
+    let mut empty = Project::default();
+    let ids = paste(&mut empty, 0, &copy_with_data(&from, 0, &all), pt(40.0, 40.0));
+    assert_eq!(empty.pages[0].symbols.iter().filter(|s| ids.contains(&s.id)).map(|s| s.tag.as_str()).collect::<Vec<_>>(), ["-A1", "-A1-K1", "-A1-K1", "-A1-X1"]);
+}

@@ -411,3 +411,33 @@ fn a_variant_edited_or_following_its_base_is_kept_in_the_file_of_the_base() {
     assert_eq!(back.get("OTHER.10").map(|p| (p.variant_of.as_str(), p.price)), Some(("ACME.K2", 9.0)));
     assert!(!fs.exists(&dir.join("parts/ACME/K1.json")));
 }
+
+#[test]
+fn the_manufacturers_are_kept_in_the_folder_with_those_another_program_added() {
+    let fs = MemoryFs::shared();
+    let mut parts = folders(&fs, None);
+    let mut stored = earlier();
+    stored.manufacturers.set(None, "OLD", "Old Works").unwrap();
+    parts.arrived(stored);
+    let mut db = parts.poll().unwrap();
+    assert_eq!(db.manufacturers.name("OLD"), Some("Old Works"), "moved with the parts");
+    let dir = Path::new("/data/parts").join(DEFAULT);
+    let mut theirs = db.manufacturers.clone();
+    theirs.set(None, "THEIRS", "Their Works").unwrap();
+    parts_folder::update_manufacturers(&*fs, &dir, &db.manufacturers, &theirs).unwrap();
+    db.manufacturers.set(None, "MINE", "My Works").unwrap();
+    parts.writer(&db).expect("a change to write").run(&db).unwrap();
+    assert!(parts.writer(&db).is_none());
+    let read = open(&disk(&fs), &dir);
+    assert_eq!(["OLD", "MINE", "THEIRS"].map(|c| read.manufacturers.name(c).is_some()), [true; 3]);
+    assert_eq!(numbers(&read), numbers(&db));
+    // One that cannot be written is told and written by the next save.
+    let file = dir.join(parts_folder::MANUFACTURERS);
+    let good = fs.read(&file).unwrap();
+    fs.write(&file, b"no list").unwrap();
+    db.manufacturers.remove("MINE");
+    assert!(parts.writer(&db).unwrap().run(&db).is_err() && parts.take_trouble().is_some());
+    fs.write(&file, &good).unwrap();
+    parts.writer(&db).expect("written again").run(&db).unwrap();
+    assert_eq!(open(&disk(&fs), &dir).manufacturers.name("MINE"), None);
+}

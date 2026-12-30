@@ -93,3 +93,22 @@ fn two_faults_of_one_kind_of_a_part_have_keys_of_their_own() {
     assert_eq!(found.len(), 2);
     assert_ne!(found[0].finding_key(), found[1].finding_key(), "accepting one leaves the other open");
 }
+
+#[test]
+fn a_function_whose_symbol_cannot_be_placed_is_one_finding() {
+    use openecraft_core::parts::{FnKind, FunctionTemplate};
+    let f = |kind, pins: &str, symbol: &str| FunctionTemplate { symbol: symbol.into(), ..FunctionTemplate::new(kind, pins) };
+    let functions = vec![f(FnKind::Coil, "A1 A2", "coil"), f(FnKind::No, "13 14", "user:gone"), f(FnKind::Nc, "21 22", "plc_in"), f(FnKind::Nc, "31 32", "")];
+    let mut prj = project(vec![Part { functions, ..part("ACME.1") }, part("ACME.2")]);
+    let found = |prj: &Project| check_symbols(&faulty_symbols(prj));
+    assert_eq!(
+        found(&prj).iter().map(|i| (i.message(), i.parts.clone())).collect::<Vec<_>>(),
+        [
+            ("Part ACME.1, function 2 (13 14): the project has no symbol user:gone".to_string(), vec!["ACME.1".to_string()]),
+            ("Part ACME.1, function 3 (21 22): the symbol plc_in has another number of connection points".to_string(), vec!["ACME.1".to_string()]),
+        ]
+    );
+    let pins = ["13", "14"].map(|l| openecraft_core::symlib::UserPin { label: l.into(), ..Default::default() }).to_vec();
+    prj.symbols.push(openecraft_core::symlib::UserSymbol { key: "user:gone".into(), pins, ..Default::default() });
+    assert_eq!(found(&prj).len(), 1, "the project has it now");
+}

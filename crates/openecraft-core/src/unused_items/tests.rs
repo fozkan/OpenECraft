@@ -238,3 +238,17 @@ fn the_examples_draw_as_before() {
         }
     }
 }
+
+/// A part names a symbol of the project by a function, as its own symbol or as that on installation plans.
+#[test]
+fn a_symbol_only_a_part_names_stays() {
+    use crate::parts::{FunctionTemplate, Part};
+    let key = || "user:own".to_string();
+    let function = Part { functions: vec![FunctionTemplate { symbol: key(), ..Default::default() }], ..Default::default() };
+    for part in [function, Part { symbol: key(), ..Default::default() }, Part { plan_symbol: key(), ..Default::default() }] {
+        let mut prj = stocked();
+        prj.parts.push(Part { number: "T.P".into(), ..part });
+        assert!(!remove(&mut prj, &all).unwrap().remove.contains_key("symbol"));
+        assert_eq!(prj.symbols.len(), 1);
+    }
+}

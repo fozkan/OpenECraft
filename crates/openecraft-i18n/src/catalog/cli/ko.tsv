@@ -266,7 +266,7 @@ Shows the roles, grants and directories of the parts server, optionally setting 
 Shows the system dictionary that all projects share: its file, number of entries and languages	모든 프로젝트가 공유하는 시스템 사전을 표시합니다: 파일, 항목 수, 언어
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	사용자가 부품 서버에 직접 가입할 수 있는지(읽기 사용자로) 표시하고 필요하면 가입을 열거나 닫습니다(관리자만)
 Sign in in the web browser: {}	웹 브라우저에서 로그인하세요: {}
-Signs in to the parts server behind Cloudflare Access in the web browser (managed OAuth) and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it	웹 브라우저에서 Cloudflare Access 뒤의 부품 서버에 로그인하고(관리형 OAuth) 이 Windows 사용자의 로그인을 저장합니다. OpenECraft, 명령줄, MCP가 이를 사용합니다
+Signs in to the parts server behind Cloudflare Access in the web browser (managed OAuth) and saves the sign-in for this user of the computer; OpenECraft, the command line and MCP use it	웹 브라우저에서 Cloudflare Access 뒤의 부품 서버에 로그인하고(관리형 OAuth) 이 컴퓨터 사용자의 로그인을 저장합니다. OpenECraft, 명령줄, MCP가 이를 사용합니다
 Start anew at rest before the steps	단계 전에 초기 상태에서 새로 시작
 Start from a project template (list_project_templates: the bundled ones such as Machine or Motor starter direct on line, and those of the templates folder) or a template file	프로젝트 템플릿(list_project_templates: 기계, 모터 기동기(직입 기동) 등 기본 제공 템플릿과 템플릿 폴더의 템플릿) 또는 템플릿 파일에서 시작
 Start from an example project (names: list_examples)	예제 프로젝트에서 시작 (이름: list_examples)

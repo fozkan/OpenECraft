@@ -79,6 +79,32 @@ pub struct ConfigOption {
     pub value: String,
 }
 
+/// A part of a condition: the option has one of the values, or with `negated` none of them.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Clause<'a> {
+    pub option: &'a str,
+    pub values: Vec<&'a str>,
+    pub negated: bool,
+}
+
+/// The parts of a condition ([`Rule::condition`]), all of which have to hold.
+pub fn clauses(condition: &str) -> impl Iterator<Item = Result<Clause<'_>, String>> {
+    condition.split('&').map(str::trim).filter(|c| !c.is_empty()).map(|clause| {
+        let (name, values, negated) = match clause.split_once("!=") {
+            Some((n, v)) => (n, v, true),
+            None => match clause.split_once('=') {
+                Some((n, v)) => (n, v, false),
+                None => return Err(tr_fmt!("Condition '{}' needs OPTION=value", clause)),
+            },
+        };
+        // `A == b` is a typo of `A=b`, not a comparison with "= b".
+        if name.trim().is_empty() || values.trim_start().starts_with('=') {
+            return Err(tr_fmt!("Condition '{}' needs OPTION=value", clause));
+        }
+        Ok(Clause { option: name.trim(), values: values.split('|').map(str::trim).collect(), negated })
+    })
+}
+
 impl Configuration {
     pub fn is_empty(&self) -> bool {
         self.options.is_empty() && self.rules.is_empty() && self.instances.is_empty()
@@ -104,21 +130,10 @@ impl Configuration {
 
     /// Whether a condition holds for the chosen option values.
     pub fn holds(&self, condition: &str) -> Result<bool, String> {
-        for clause in condition.split('&').map(str::trim).filter(|c| !c.is_empty()) {
-            let (name, values, negated) = match clause.split_once("!=") {
-                Some((n, v)) => (n, v, true),
-                None => match clause.split_once('=') {
-                    Some((n, v)) => (n, v, false),
-                    None => return Err(tr_fmt!("Condition '{}' needs OPTION=value", clause)),
-                },
-            };
-            // `A == b` is a typo of `A=b`, not a comparison with "= b".
-            if name.trim().is_empty() || values.trim_start().starts_with('=') {
-                return Err(tr_fmt!("Condition '{}' needs OPTION=value", clause));
-            }
-            let Some(o) = self.option(name.trim()) else { return Err(tr_fmt!("Unknown option {}", name.trim())) };
-            let any = values.split('|').any(|v| v.trim() == o.value.trim());
-            if any == negated {
+        for clause in clauses(condition) {
+            let Clause { option, values, negated } = clause?;
+            let Some(o) = self.option(option) else { return Err(tr_fmt!("Unknown option {}", option)) };
+            if values.contains(&o.value.trim()) == negated {
                 return Ok(false);
             }
         }

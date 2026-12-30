@@ -466,7 +466,7 @@ server. OpenECraft is not affiliated with EPLAN.
   the id (`portal_id`), so adding marked parts and the update check load them in one
   request. The update check compares only the parts that came from the portal; a
   single part number is found by an exact search.
-- Manufacturers are filtered by their short name, product groups by the id of the
+- Manufacturers are filtered by their short name (`SIE`; a known one is shown as `Siemens`), product groups by the id of the
   EPLAN catalog entry: (generic product group + 1) · 10⁸ + (product group + 1) · 10⁴ +
   (subgroup + 1), e.g. `200050000` for electrical engineering / plugs.
 - Enclosures (product group *Enclosure*) come without dimensions from the portal: their
@@ -483,14 +483,15 @@ server. OpenECraft is not affiliated with EPLAN.
 - Only the desktop version and the command line reach the portal: it allows no
   cross-origin requests from browsers, so the web version would need a proxy.
 
-### Shared Data Portal PAT on Windows
+### Shared Data Portal PAT on Windows and macOS
 
-The editor and CLI/MCP can use the same PAT through Windows Credential Manager.
+The editor and CLI/MCP can use the same PAT through Windows Credential Manager
+or the macOS Keychain.
 Enter the PAT in the editor's Data Portal, select **Remember token on this computer**,
 and use **Test connection**. Remembering is off by default: without this opt-in the
 PAT stays in the session. Only a successful protected-service check saves a replacement.
 A storage error is shown separately and does not invalidate the connection. The PAT is stored for
-the current Windows user on this computer, not in a project, JSON settings,
+the current user of this computer, not in a project, JSON settings,
 environment file or MCP response.
 
 Leave the PAT field empty to use the saved value automatically. On the first

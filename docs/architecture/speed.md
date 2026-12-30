@@ -73,7 +73,10 @@ point of its name, and the copies keep the names, so each one's cross reference 
 these times the references of a point look up the frame of the pages and the names once for all of them, and the
 places of their links are measured in one pass over the text instead of from its start for each (`Draw::measure_to`):
 on 2026-12-28 (release, no other build running) the page of the 2,000-page project took 14.9 to 16.4 ms to draw after
-an edit, 53.9 to 55.1 ms without the parts of #2342; 5,000 pages were not timed again. The
+an edit, 53.9 to 55.1 ms without the parts of #2342; 5,000 pages were not timed again. The first page drawn after an
+edit read the cable cores of all wires out of all connections; since then they stay with the connections, which most
+edits leave as they are: 13.1 to 13.4 ms before and 4.3 to 4.9 ms on 2026-12-29, timed together with other branches of
+#2342 and a newer master. The
 terminal diagram and terminal strip overview reports and the inspection reports grow about with the square of the
 pages too (12 s, 9 s and 4 s at 2,000 pages). The nightly run skips no case: by these times both sizes should fit
 a runner of CI (4 cores, 16 GB), which no run has confirmed yet.
@@ -100,13 +103,48 @@ add up to the first two rows.
 The target of 100 ms is still missed at both sizes. The device list is now the largest step at 2,000 pages; it takes 14
 times as long for 4 times the pages. It looked for every device without data on the pages up to its first symbol, for
 property columns the project did not have, and sorted the tags four times. Since these times it does neither, and the
-natural order of texts (`natural_cmp`), by which the bill of materials sorts too, copies nothing; not timed again yet.
+natural order of texts (`natural_cmp`), by which the bill of materials sorts too, copies nothing. On 2026-12-29 they took
+14 and 69 ms at 2,000 pages after a retag, in the later state of the program described below.
 
 A move is mostly not shown by these four reports: they name the page, the column and the row of a symbol. They declare the
 areas `PagesRead` and `IndexRead` instead of `Pages` and `Index` (`report_queries.rs`). A symbol moved with its wires, or one
 without wires, leaves these areas as they are while it stays at its page reference, in the same boxes and regions, and
 everything on the page touches what it touched before. Then none of the four is made again. A property of devices with a
-format counts every move, as a format can read more. The symbol moved in the table above had no wires. Not timed yet.
+format counts every move, as a format can read more. The symbol moved in the table above had no wires. On 2026-12-29 at
+2,000 pages none of the four was made again for a symbol moved with its wires, and asking for them took 0.8 ms together.
+
+A tag is only a text on the wires. The panel queries (`analysis/queries.rs`) read the designations and the places of
+the wire ends 32 pages at a time, so a retagged symbol runs the pages it is on and the line-up it is wired in. Without
+wires it changes neither the wiring nor the wire ends; with wires their lists are joined again from the texts of the
+other pages. An enclosure is weighed again only when a page with one of its devices changes. Before, the steps `Wiring`
+and `Ducts` took 66 and 54 ms for a retag at 2,000 pages, against 4 and 3 ms for a move. On 2026-12-29 they took 2.6 and
+0.5 ms for a retag and at most 0.1 and 0.5 ms for a move, timed together with other branches of #2342 and a newer master.
+
+The page does not wait for the four reports: their tables are made after the analysis is shown (`session/tables.rs`), and the
+checks start after the last of them, as they read everything and took the threads and the memory from the tables. They wait for 2 seconds at most (`TABLES_FIRST`),
+since a report of an external program may hang for minutes. Where no
+table changes, as after most moves, the tables come with the analysis: it is not copied for them, and the checks start at once.
+
+This was timed on 2026-12-29 at 2,000 pages (`-- goal`), together with four more branches of issue #2342 (netlists,
+connections, wiring and ducts, copy of the queries) and a newer master. "Before" is a joint state of the evening before
+without the five. No branch was timed alone, so the difference belongs to all of them, to master and to the state of the
+computer: the four reports, whose computing none of the five changes, took 0 to 11 % less time in the second run.
+
+| 2,000 pages | before: page and reports | after: page | after: reports too |
+| --- | --- | --- | --- |
+| Symbol without wires moved | 169 ms | 33 ms | 36 ms |
+| Symbol moved with its wires | 131 ms | 47 ms | 47 ms |
+| Device retagged | 637 ms | 42 ms | 248 ms |
+
+The page meets the target of 100 ms, the four reports after a retag do not: making them takes 151 ms on several threads.
+
+The kept 3D routing was refused after a retag, because the project has a new device name: the routes were searched again
+beside the window, and then the analysis and the reports were made a second time. Now only the names and the data of devices
+the router looks up count (`reads_alike` in `routing3d.rs`): those of the panel layout, of the fluid groups and links, and
+at the ends of the routes. The terminals of a strip across busbars are solids for the router, so they are compared too
+(`strips_on_bars`). The device list keeps its rows by device and makes those of the devices an edit can have changed
+(`reports/device_list.rs`); a project with property columns for devices has it made in full. The bill of materials takes the
+wire ends of the analysis and counts the marker material without making the markers. It is still made as a whole. Not timed yet.
 
 How the canvas meets them, as in a CAD program:
 

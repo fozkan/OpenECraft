@@ -735,15 +735,16 @@ fn review193_rejected_old_restore_cannot_delete_a_new_windows_token_or_preferenc
 
 #[test]
 fn review193_remember_hint_distinguishes_windows_input_from_platform_support() {
+    let store = openecraft_client::credentials::HAS_NATIVE_STORE;
     let mut r = remote();
     r.user.clear();
-    if cfg!(windows) { assert!(r.remember_hint().contains("Enter a user name")); }
+    if store { assert!(r.remember_hint().contains("Enter a user name")); }
     else { assert!(r.remember_hint().contains("Browser")); }
     r.user = "Alice".into();
     r.url = "server-without-scheme".into();
-    if cfg!(windows) { assert!(r.remember_hint().contains("HTTP or HTTPS")); }
+    if store { assert!(r.remember_hint().contains("HTTP or HTTPS")); }
     r.url = "http://127.0.0.1:9".into();
-    if cfg!(windows) { assert!(r.remember_hint().contains("Windows Credential Manager")); }
+    if store { assert!(r.remember_hint().contains("credential store of the system")); }
 }
 
 

@@ -39,7 +39,9 @@ pub fn gone_pins<'i>(tree: &[Node], i: &'i ConfigInstance) -> Vec<&'i str> {
         (State::Failed(_), Some(rest)) if rest.starts_with('[') => true,
         (_, Some(rest)) => n.path.is_empty() || rest.starts_with('/'),
     };
-    i.pins.keys().map(String::as_str).filter(|path| !tree.iter().any(|n| n.path == *path || below(path, n))).collect()
+    // The page of a detached component stays the user's when the component is gone.
+    let pins = i.pins.iter().filter(|(_, pin)| **pin != Pin::Detached).map(|(path, _)| path.as_str());
+    pins.filter(|path| !tree.iter().any(|n| n.path == *path || below(path, n))).collect()
 }
 
 /// Adds the configuration `name` of the macro `macro_name` and gives its id. The project keeps the macro with every one

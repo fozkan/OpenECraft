@@ -346,3 +346,14 @@ fn erp_and_pdm_numbers_have_columns_only_when_a_part_has_one() {
     assert!(!json.contains("erp_number") && !json.contains("pdm_number"), "{json}");
     assert_eq!(serde_json::from_str::<Part>(&serde_json::to_string(&numbered).unwrap()).unwrap(), numbered);
 }
+
+#[test]
+fn the_symbols_of_the_functions_have_a_column_only_when_a_part_names_one() {
+    let plain = Part { number: "ACME.1".into(), functions: vec![FunctionTemplate::new(FnKind::Coil, "A1 A2")], ..Default::default() };
+    assert!(!to_csv(std::slice::from_ref(&plain)).contains("Function symbols"), "a file without them is written as before");
+    let mut named = Part { number: "ACME.2".into(), functions: vec![FunctionTemplate::new(FnKind::Coil, "A1 A2"), FunctionTemplate::new(FnKind::No, "13 14"), FunctionTemplate::new(FnKind::Nc, "21 22")], ..Default::default() };
+    named.functions[1].symbol = "user:a|b;c".into();
+    named.set_default_function(Some(2));
+    let back = from_csv(&to_csv(&[plain.clone(), named.clone()])).unwrap();
+    assert_eq!((&back[0].functions, &back[1].functions), (&plain.functions, &named.functions));
+}

@@ -98,3 +98,15 @@ fn a_failed_import_opens_its_dialog_and_fills_in_the_bug_report() {
     assert!(draft.details.contains("### Project") && draft.details.contains("### Parts import\n- File: `parts.csv`, 29 bytes, CSV"), "{}", draft.details);
     assert!(draft.details.trim_end().ends_with("- Result: failed: the file has no column with part numbers"), "{}", draft.details);
 }
+
+#[test]
+fn an_import_takes_the_names_of_the_manufacturers_of_the_database() {
+    let (mut app, ctx) = app();
+    app.parts_db.manufacturers.set(Some("SE"), "SE", "Sample Cables").unwrap();
+    app.import_parts(&ctx, "part.xml", br#"<partsmanagement><part P_ARTICLE_PARTNR="SE.TEST-1" P_ARTICLE_MANUFACTURER="SE"/></partsmanagement>"#);
+    while !app.jobs.is_empty() {
+        app.poll_jobs(&ctx);
+        std::thread::yield_now();
+    }
+    assert_eq!(app.parts_db.get("SE.TEST-1").unwrap().manufacturer, "Sample Cables");
+}

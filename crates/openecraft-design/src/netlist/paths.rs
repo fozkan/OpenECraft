@@ -293,7 +293,7 @@ fn wire_key(sites: &[Site], page: usize, wire: u64, q: P, other: P) -> Key {
 }
 
 fn trace(prj: &Project, net: &Net, sites: &[Site], attachments:&[Attachment], rows:&[(CoreName,[PinRef;2])]) -> TracedPaths {
-    let contacts::Graph {mut uf,nodes,mut edges,local_edges}=contacts::build(prj,net,sites,attachments);
+    let contacts::Graph {mut uf,nodes,mut edges,mut local_edges,interruptions}=contacts::build(prj,net,sites,attachments);
     let mut pins: HashMap<usize,Vec<PinRef>> = HashMap::new();
     let physical=chained_pins(prj,net);
     let mut pin_nodes:HashMap<usize,Vec<PinRef>>=HashMap::new();
@@ -343,8 +343,10 @@ fn trace(prj: &Project, net: &Net, sites: &[Site], attachments:&[Attachment], ro
     }
     let mut groups: Vec<_> = pins.values().collect();
     groups.sort_by_key(|p| (p[0].page,p[0].sym,p[0].pin));
+    local_edges.extend(interruptions);
     let ContactGraph {graph:local_graph,pins:local_pins,..}=contact_graph(uf.parent.len(),&local_edges,&pin_nodes);
     for [a,b] in drawn_pairs(&local_graph,&local_pins) {collected.add(a,b,false);}
+    for group in stretches(&local_graph,&local_pins,&physical) { for pair in group.windows(2) { collected.add(pair[0],pair[1],true); } }
     for group in groups { for pair in group.windows(2) { collected.add(pair[0],pair[1],true); } }
     let pairs=collected.pairs;
     let graph=graph_of(uf.parent.len(),&edges);
@@ -418,7 +420,12 @@ fn drawn_pairs(graph:&[Vec<Edge>],pins:&HashMap<usize,Vec<PinRef>>)->Vec<[PinRef
                     for &other in others {if other!=pin {out.push([pin,other]);}}
                     if at!=start {continue;}
                 }
-                let exits:HashSet<_>=graph[at].iter().map(|e|e.0).filter(|n|*n!=at).collect();
+                let mut exits=HashSet::new();
+                for next in graph[at].iter().map(|e|e.0).filter(|n|*n!=at) {
+                    exits.insert(next);
+                    // A name can have an exit on every page: they are not all looked at from each of them.
+                    if at!=start && exits.len()>2 {break;}
+                }
                 if at!=start && exits.len()>2 {continue;}
                 stack.extend(exits);
             }
@@ -429,6 +436,25 @@ fn drawn_pairs(graph:&[Vec<Edge>],pins:&HashMap<usize,Vec<PinRef>>)->Vec<[PinRef
     }
     out.sort_by_key(|p|(p[0].page,p[0].sym,p[0].pin,p[1].page,p[1].sym,p[1].pin));
     out.dedup();
+    out
+}
+
+/// The connection points each stretch of joined wires between connection points leads to, in the order of `physical`.
+fn stretches(graph:&[Vec<Edge>],pins:&HashMap<usize,Vec<PinRef>>,physical:&[PinRef])->Vec<Vec<PinRef>> {
+    let mut uf=Uf {parent:(0..graph.len()).collect()};
+    for (at,edges) in graph.iter().enumerate().filter(|(at,_)|!pins.contains_key(at)) {
+        for edge in edges.iter().filter(|e|!pins.contains_key(&e.0)) {uf.union(at,edge.0);}
+    }
+    let node_of:HashMap<PinRef,usize>=pins.iter().flat_map(|(at,pins)|pins.iter().map(|p|(*p,*at))).collect();
+    let mut out:Vec<Vec<PinRef>>=Vec::new();
+    let mut places=HashMap::new();
+    for pin in physical {
+        let Some(&at)=node_of.get(pin) else {continue;};
+        for edge in graph[at].iter().filter(|e|!pins.contains_key(&e.0)) {
+            let place=*places.entry(uf.find(edge.0)).or_insert_with(|| {out.push(Vec::new());out.len()-1});
+            if out[place].last()!=Some(pin) {out[place].push(*pin);}
+        }
+    }
     out
 }
 

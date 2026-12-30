@@ -243,3 +243,54 @@ fn selected_terminals_go_back_to_the_part_of_the_strip_in_one_step() {
     assert!(out.messages.is_empty());
     assert_eq!((own(&kit), kit.session.history.rev), (0, rev + 1));
 }
+
+/// A page with two interruption points (901, 902) and a contact (903), `selection` of them selected.
+fn points(selection: &[u64]) -> PropertiesKit {
+    let mut prj = Project::default();
+    let symbol = |id, sym: &str, x| SymbolInst { id, sym: sym.into(), pos: openecraft_core::geom::p(x, 60.0), ..Default::default() };
+    prj.pages[0].symbols = vec![symbol(901, "intr", 40.0), symbol(902, "intr", 80.0), symbol(903, "no", 120.0)];
+    let mut kit = PropertiesKit::new(prj, 0);
+    kit.editor.selection = selection.iter().copied().collect();
+    kit
+}
+
+const HINT: &str = "The direction only counts with Chain";
+
+fn texts(kit: &mut PropertiesKit) -> Vec<String> {
+    frame(&egui::Context::default(), Vec::new(), &mut |ui| pane(kit, ui)).1.into_iter().map(|(t, _)| t).collect()
+}
+
+#[test]
+fn what_interruption_points_refer_to_is_changed_in_their_properties_in_one_step() {
+    for selection in [&[901][..], &[901, 902]] {
+        let mut kit = points(selection);
+        let shown = texts(&mut kit);
+        assert!(shown.iter().any(|t| t == "Interruption points refer to") && shown.iter().any(|t| t == HINT), "{shown:?}");
+        let (rev, before) = (kit.session.history.rev, Project::clone(&kit.session.prj));
+        let ctx = egui::Context::default();
+        click(&ctx, "All other points of the name", egui::Modifiers::NONE, &mut |ui| pane(&mut kit, ui));
+        click(&ctx, "Chain: outgoing", egui::Modifiers::NONE, &mut |ui| pane(&mut kit, ui));
+        assert_eq!((kit.session.prj.xref.interruptions, kit.session.history.rev), (InterruptionMode::Chain, rev + 1));
+        assert!(!texts(&mut kit).iter().any(|t| t == HINT));
+        kit.session.undo();
+        assert_eq!(*kit.session.prj, before);
+    }
+}
+
+#[test]
+fn what_interruption_points_refer_to_is_shown_for_them_alone() {
+    for selection in [&[903][..], &[901, 903], &[]] {
+        let shown = texts(&mut points(selection));
+        assert!(!shown.iter().any(|t| t == "Interruption points refer to" || t == HINT), "{selection:?}: {shown:?}");
+    }
+}
+
+#[test]
+fn what_interruption_points_refer_to_stays_on_a_released_page() {
+    let mut kit = points(&[901]);
+    kit.session.prj.test_edit().pages[0].locked = true;
+    let ctx = egui::Context::default();
+    click(&ctx, "All other points of the name", egui::Modifiers::NONE, &mut |ui| pane(&mut kit, ui));
+    let (_, shown) = frame(&ctx, Vec::new(), &mut |ui| pane(&mut kit, ui));
+    assert!(!shown.iter().any(|(t, _)| t.starts_with("Chain:")), "the list stays closed");
+}

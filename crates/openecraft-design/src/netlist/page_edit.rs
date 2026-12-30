@@ -60,7 +60,7 @@ impl Group<'_> {
 }
 
 /// `b` is `a`, perhaps at another place.
-fn moved_only(a: &SymbolInst, b: &SymbolInst) -> bool {
+pub(super) fn moved_only(a: &SymbolInst, b: &SymbolInst) -> bool {
     if a == b {
         return true;
     }

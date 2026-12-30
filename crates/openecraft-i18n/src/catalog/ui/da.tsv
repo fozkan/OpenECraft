@@ -20,12 +20,14 @@ Add language	Tilføj sprog
 Add marked parts to the parts database ({})	Føj markerede artikler til artikeldatabasen ({})
 Add restricted area	Tilføj spærret område
 Add to the parts database	Føj til artikeldatabasen
+Added or changed by you	Tilføjet eller ændret af dig
 Adds the macros of the file to the macro library	Føjer filens makroer til makrobiblioteket
 All parts are up to date	Alle artikler er opdaterede
 Already in the parts database	Findes allerede i artikeldatabasen
 An accessory cannot have accessories of its own.	Et tilbehør kan ikke have eget tilbehør.
 Apply {} updates	Anvend {} opdateringer
 Areas of the enclosure kept free of devices (placing) or of cutouts and holes (cut-out); place and size in the coordinates of the face, as its items have them.	Områder i kapslingen fri for apparater (placering) eller for udskæringer og huller (udskæring); position og størrelse i fladens koordinater, som dens elementer har dem.
+Change {}	Ændr {}
 Check the parts database for updates	Søg efter opdateringer til artikeldatabasen
 Checking for part updates…	Søger efter opdateringer af artikler…
 Clearance front	Afstand foran
@@ -44,6 +46,7 @@ Could not save the screenshot: {}	Skærmbilledet kunne ikke gemmes: {}
 Create from the 3D model	Opret ud fra 3D-modellen
 Cut-out	Udskæring
 Datasheet (URL)	Datablad (URL)
+Delete {}	Slet {}
 Deleted catalog {}	Kataloget {} er slettet
 Deleted part {}	Artiklen {} er slettet
 Deleted user {}	Brugeren {} er slettet
@@ -56,6 +59,7 @@ Downloaded {} ({} bytes)	{} er downloadet ({} byte)
 Downloading parts…	Downloader artikler…
 Drag it onto a schematic page to place it, an enclosure also into Enclosures and rooms	Træk til en diagramside for at placere, en kapsling også til Kabinetter og rum
 Draws the edges of the 3D model that are visible from the front	Tegner de kanter af 3D-modellen, der er synlige forfra
+Drop every added, changed and deleted entry?	Kassér alle tilføjede, ændrede og slettede poster?
 EPLAN numbers	EPLAN-numre
 EPLAN product groups	EPLAN-produktgrupper
 Expected result (optional)	Forventet resultat (valgfrit)
@@ -79,6 +83,7 @@ Import PNG / JPG…	Importér PNG / JPG…
 Import STL / OBJ / STEP / IGES / IFC / JT…	Importér STL / OBJ / STEP / IGES / IFC / JT…
 Import SVG / DXF…	Importér SVG / DXF…
 Import its model…	Importér dens model…
+Imports enter the long name (Siemens) for the short name (SIE) as manufacturer and supplier, the export to EPLAN writes the short name. Stored parts are not rewritten.	Importer skriver det lange navn (Siemens) i stedet for det korte (SIE) som producent og leverandør, eksporten til EPLAN skriver det korte navn. Gemte dele omskrives ikke.
 In the door in front of the part when it is mounted on the mounting plate	I døren foran artiklen, når den er monteret på monteringspladen
 In the door, when they differ from the cutouts	I døren, når de afviger fra udskæringerne
 Insert the list complete	Indsæt hele listen
@@ -96,6 +101,7 @@ Loading favorites…	Indlæser favoritter…
 Loading the history…	Indlæser historikken…
 Loading users…	Indlæser brugere…
 Loading {}…	Indlæser {}…
+Long name	Langt navn
 Makes it the main function, which is placed when no variant is chosen	Gør den til hovedfunktionen, som placeres, når ingen variant er valgt
 Mark for adding to the parts database	Markér til tilføjelse i artikeldatabasen
 Max. mm²	Maks. mm²
@@ -141,6 +147,7 @@ Report copied. Keep it to submit on GitHub when you are online.	Rapport kopieret
 Report copied. Paste it into the GitHub issue form and submit it there.	Rapport kopieret. Indsæt den i GitHubs issue-formular, og indsend den der.
 Reporting a bug opens GitHub in your browser with the details the form shows; nothing is sent before.	Når du rapporterer en fejl, åbnes GitHub i din browser med de oplysninger, formularen viser; intet sendes inden da.
 Reports are public. A GitHub account is needed to submit them.	Rapporter er offentlige. Der kræves en GitHub-konto for at indsende dem.
+Restore the built-in entries	Gendan de indbyggede poster
 Restricted areas: {}	Spærrede områder: {}
 Retake screenshot	Tag skærmbilledet igen
 Review your report on GitHub and submit it there.	Gennemse din rapport på GitHub, og indsend den der.
@@ -150,7 +157,7 @@ Save screenshot…	Gem skærmbilledet…
 Save the file	Gem filen
 Saved part {}	Artiklen {} er gemt
 Saved the library {}	Biblioteket {} er gemt
-Saves the sign-in securely for this Windows user; OpenECraft, the command line and MCP use it. Signing out removes it.	Gemmer login sikkert for denne Windows-bruger; OpenECraft, kommandolinjen og MCP bruger det. Log ud fjerner det.
+Saves the sign-in securely for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Gemmer login sikkert for denne bruger af computeren; OpenECraft, kommandolinjen og MCP bruger det. Log ud fjerner det.
 Saving favorites…	Gemmer favoritter…
 Saving {}…	Gemmer {}…
 Scale to the width of the part	Skalér til artiklens bredde
@@ -163,9 +170,10 @@ Select a part to see its details.	Vælg en artikel for at se dens detaljer.
 Select a row, then click into the view to place it.	Vælg en række, og klik derefter i visningen for at placere den.
 Server revision	Serverrevision
 Set as default	Angiv som standard
+Short name	Kort navn
 Show everything (Home)	Vis alt (Home)
 Signing out…	Logger af…
-Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it. Signing out removes it.	Logger ind med Cloudflare Access i webbrowseren og gemmer login for denne Windows-bruger; OpenECraft, kommandolinjen og MCP bruger det. Log ud fjerner det.
+Signs in with Cloudflare Access in the web browser and saves the sign-in for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Logger ind med Cloudflare Access i webbrowseren og gemmer login for denne bruger af computeren; OpenECraft, kommandolinjen og MCP bruger det. Log ud fjerner det.
 Smallest conductor the clamp takes (0: not known)	Mindste leder, klemmen tager (0: ukendt)
 Stands on the floor of a room	Står på gulvet i et rum
 Stands on the floor of a room, like pumps, tanks and compressors	Står på gulvet i et rum, som pumper, tanke og kompressorer
@@ -182,18 +190,23 @@ The address of the server and your settings are kept in your user folder on this
 The drawing ({} × {} mm) differs from the mounting data ({} × {} mm); it is stretched to the mounting data.	Tegningen ({} × {} mm) afviger fra monteringsdataene ({} × {} mm); den strækkes til monteringsdataene.
 The editor connects only to the servers you set up: parts servers, project servers, the EPLAN Data Portal and Autodesk Vault receive your requests, your sign-in and what you save to them. Their operators have privacy notices of their own.	Editoren opretter kun forbindelse til de servere, du konfigurerer: artikelservere, projektservere, EPLAN Data Portal og Autodesk Vault modtager dine forespørgsler, dit login og det, du gemmer på dem. Deres operatører har deres egne privatlivsmeddelelser.
 The file of the manufacturer with the light a luminaire sends in every direction; the lighting calculation uses it	Producentens fil med det lys, et armatur sender i hver retning; lysberegningen bruger den
+The long name is missing.	Det lange navn mangler.
 The model ({} × {} × {}) differs from the mounting data ({} × {} × {}); it is stretched to the mounting data.	Modellen ({} × {} × {}) afviger fra monteringsdataene ({} × {} × {}); den strækkes til monteringsdataene.
 The one exception is the preset parts server: the public parts server of the OpenECraft project, https://parts-server.openecraft.org, receives your requests and the IP address of your device when the program connects to it. Enter the address of another parts server to use that one instead.	Den eneste undtagelse er den forudindstillede komponentserver: OpenECraft-projektets offentlige komponentserver, https://parts-server.openecraft.org, modtager dine forespørgsler og din enheds IP-adresse, når programmet forbinder til den. Angiv adressen på en anden komponentserver for at bruge den i stedet.
+The part is placed with this function. Without a mark it is placed with its default symbol variant or its first function. Click again to take the mark away.	Artiklen placeres med denne funktion. Uden markering placeres den med sin standardsymbolvariant eller sin første funktion. Klik igen for at fjerne markeringen.
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	Artikelstyringen sætter ingen cookies. Den opbevarer serverens adresse og dine indstillinger i din browsers lager; hvis du rydder browserens webstedsdata, fjernes de. Adgangstokenet og din adgangskode gemmes ikke.
 The parts manager uses no tracking and no analytics; nothing is sent to the makers of OpenECraft.	Artikelstyringen bruger hverken sporing eller analyse; intet sendes til udviklerne af OpenECraft.
 The parts server has no library {} yet	Komponentserveren har endnu intet bibliotek {}
 The project does not have this symbol yet: place the variant first	Projektet har ikke dette symbol endnu: placer varianten først
 The report includes the version, the system and counts of what the open project holds, but no project contents. Review the details before sharing them.	Rapporten indeholder versionen, systemet og antal af det, det åbne projekt indeholder, men intet projektindhold. Gennemse oplysningerne, før du deler dem.
 The screenshot is not attached by itself: copy or save it, then add it to the GitHub issue form.	Skærmbilledet vedhæftes ikke af sig selv: kopiér eller gem det, og tilføj det derefter i GitHubs issue-formular.
+The short name is missing.	Det korte navn mangler.
 The successor is not in this parts list	Efterfølgeren er ikke i denne artikelliste
+The symbol the function is placed with; by its kind: the built-in one	Symbolet, som funktionen placeres med; efter dens type: det indbyggede
 The symbols of the EPLAN macro of the part. What is set or removed here stays when the part is imported again.	Symbolerne i artiklens EPLAN-makro. Det, der angives eller fjernes her, bevares, når artiklen importeres igen.
 The web editor sets no cookies. It keeps your settings and the data to restore your work in the storage of your browser; clearing the site data of the browser removes them.	Webeditoren sætter ingen cookies. Den opbevarer dine indstillinger og de data, der bruges til at gendanne dit arbejde, i din browsers lager; hvis du rydder browserens webstedsdata, fjernes de.
 This part is an accessory	Denne artikel er tilbehør
+This short name is already that of {}.	Dette korte navn tilhører allerede {}.
 To find updates, OpenECraft asks GitHub for the latest release when it starts, unless you switch that off in the settings; GitHub receives the IP address of your computer.	For at finde opdateringer spørger OpenECraft GitHub om den nyeste version ved start, medmindre du slår det fra i indstillingerne; GitHub modtager din computers IP-adresse.
 Top group	Hovedgruppe
 Top group {}, product group {}, subgroup {}	Hovedgruppe {}, produktgruppe {}, undergruppe {}

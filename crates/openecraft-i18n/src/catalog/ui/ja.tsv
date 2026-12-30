@@ -16,11 +16,13 @@ Add function	機能を追加
 Add marked parts to the parts database ({})	マークした部品を部品データベースに追加 ({})
 Add restricted area	禁止領域を追加
 Add to the parts database	部品データベースに追加
+Added or changed by you	自分で追加または変更した項目
 Adds the macros of the file to the macro library	ファイル内のマクロをマクロライブラリに追加します
 All parts are up to date	すべての部品は最新です
 Already in the parts database	部品データベースに登録済み
 Apply {} updates	{} 件の更新を適用
 Areas of the enclosure kept free of devices (placing) or of cutouts and holes (cut-out); place and size in the coordinates of the face, as its items have them.	機器（配置）または切り欠きと穴（切り欠き）を置かないエンクロージャーの領域。位置とサイズは面の座標で、その面の部品と同じです。
+Change {}	{} を変更
 Check the parts database for updates	部品データベースの更新を確認
 Checking for part updates…	部品の更新を確認しています…
 Clearance front	前のクリアランス
@@ -39,6 +41,7 @@ Could not save the screenshot: {}	スクリーンショットを保存できま�
 Create from the 3D model	3D モデルから作成
 Cut-out	切り欠き
 Datasheet (URL)	データシート (URL)
+Delete {}	{} を削除
 Deleted catalog {}	カタログ {} を削除しました
 Deleted part {}	部品 {} を削除しました
 Deleted user {}	ユーザー {} を削除しました
@@ -51,6 +54,7 @@ Downloaded {} ({} bytes)	{} をダウンロードしました ({} バイト)
 Downloading parts…	部品をダウンロード中…
 Drag it onto a schematic page to place it, an enclosure also into Enclosures and rooms	回路図ページにドラッグして配置、エンクロージャーは筐体と部屋にも
 Draws the edges of the 3D model that are visible from the front	3D モデルの正面から見えるエッジを描画します
+Drop every added, changed and deleted entry?	追加、変更、削除したすべての項目を破棄しますか？
 EPLAN numbers	EPLAN 番号
 EPLAN product groups	EPLAN 製品グループ
 Expected result (optional)	期待した結果（任意）
@@ -73,6 +77,7 @@ Import PNG / JPG…	PNG / JPG をインポート…
 Import STL / OBJ / STEP / IGES / IFC / JT…	STL / OBJ / STEP / IGES / IFC / JT をインポート…
 Import SVG / DXF…	SVG / DXF をインポート…
 Import its model…	モデルをインポート…
+Imports enter the long name (Siemens) for the short name (SIE) as manufacturer and supplier, the export to EPLAN writes the short name. Stored parts are not rewritten.	インポートは略称（SIE）の代わりに正式名称（Siemens）をメーカーと仕入先に記入し、EPLAN へのエクスポートは略称を書き込みます。保存済みの部品は書き換えられません。
 In the door in front of the part when it is mounted on the mounting plate	取付板に取り付けたとき、その前の扉に
 In the door, when they differ from the cutouts	扉で、切り欠きと異なる場合
 Internal values of the EPLAN part exchange (0: undefined)	EPLAN 部品交換の内部値 (0: 未定義)
@@ -89,6 +94,7 @@ Loading favorites…	お気に入りを読み込んでいます…
 Loading the history…	履歴を読み込んでいます…
 Loading users…	ユーザーを読み込んでいます…
 Loading {}…	{} を読み込み中…
+Long name	正式名称
 Makes it the main function, which is placed when no variant is chosen	バリアントを選択しないときに配置される主機能にします
 Mark for adding to the parts database	部品データベースへの追加対象としてマーク
 Max. mm²	最大 mm²
@@ -131,6 +137,7 @@ Report copied. Keep it to submit on GitHub when you are online.	報告をコピ�
 Report copied. Paste it into the GitHub issue form and submit it there.	報告をコピーしました。GitHub の Issue フォームに貼り付けて、そこで送信してください。
 Reporting a bug opens GitHub in your browser with the details the form shows; nothing is sent before.	不具合を報告すると、フォームに表示されている内容とともにブラウザーで GitHub が開きます。それまでは何も送信されません。
 Reports are public. A GitHub account is needed to submit them.	報告は公開されます。送信には GitHub アカウントが必要です。
+Restore the built-in entries	組み込みの項目に戻す
 Restricted areas: {}	禁止領域: {}
 Retake screenshot	スクリーンショットを撮り直す
 Review your report on GitHub and submit it there.	GitHub で報告を確認し、そこで送信してください。
@@ -140,7 +147,7 @@ Save screenshot…	スクリーンショットを保存…
 Save the file	ファイルを保存
 Saved part {}	部品 {} を保存しました
 Saved the library {}	ライブラリ {} を保存しました
-Saves the sign-in securely for this Windows user; OpenECraft, the command line and MCP use it. Signing out removes it.	この Windows ユーザーのサインインを安全に保存します。OpenECraft、コマンドライン、MCP が使用します。サインアウトすると削除されます。
+Saves the sign-in securely for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	このコンピューターのユーザーのサインインを安全に保存します。OpenECraft、コマンドライン、MCP が使用します。サインアウトすると削除されます。
 Saving favorites…	お気に入りを保存しています…
 Saving {}…	{} を保存中…
 Scale to the width of the part	部品の幅に合わせる
@@ -153,9 +160,10 @@ Select a part to see its details.	詳細を表示するには部品を選択し�
 Select a row, then click into the view to place it.	行を選択し、ビュー内をクリックして配置してください。
 Server revision	サーバーのリビジョン
 Set as default	既定に設定
+Short name	略称
 Show everything (Home)	すべて表示 (Home)
 Signing out…	サインアウトしています…
-Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it. Signing out removes it.	Web ブラウザーで Cloudflare Access にサインインし、この Windows ユーザーのサインインを保存します。OpenECraft、コマンド ライン、MCP が使用します。サインアウトすると削除されます。
+Signs in with Cloudflare Access in the web browser and saves the sign-in for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Web ブラウザーで Cloudflare Access にサインインし、このコンピューターのユーザーのサインインを保存します。OpenECraft、コマンド ライン、MCP が使用します。サインアウトすると削除されます。
 Smallest conductor the clamp takes (0: not known)	端子が接続できる最小の導体（0：不明）
 Stands on the floor of a room	部屋の床に設置
 Stands on the floor of a room, like pumps, tanks and compressors	ポンプ、タンク、コンプレッサーなど、部屋の床に設置
@@ -172,18 +180,23 @@ The address of the server and your settings are kept in your user folder on this
 The drawing ({} × {} mm) differs from the mounting data ({} × {} mm); it is stretched to the mounting data.	図面 ({} × {} mm) が取付データ ({} × {} mm) と異なります。取付データに合わせて伸縮されます。
 The editor connects only to the servers you set up: parts servers, project servers, the EPLAN Data Portal and Autodesk Vault receive your requests, your sign-in and what you save to them. Their operators have privacy notices of their own.	エディターは、ご自身が設定したサーバーにのみ接続します。部品サーバー、プロジェクトサーバー、EPLAN Data Portal および Autodesk Vault は、リクエスト、サインイン情報、およびそこに保存した内容を受け取ります。これらの運営者には、それぞれ独自のプライバシーに関する通知があります。
 The file of the manufacturer with the light a luminaire sends in every direction; the lighting calculation uses it	照明器具があらゆる方向に出す光を含むメーカーのファイル。照明計算がそれを使います
+The long name is missing.	正式名称がありません。
 The model ({} × {} × {}) differs from the mounting data ({} × {} × {}); it is stretched to the mounting data.	モデル ({} × {} × {}) が取付データ ({} × {} × {}) と異なります。モデルは取付データに合わせて伸縮されます。
 The one exception is the preset parts server: the public parts server of the OpenECraft project, https://parts-server.openecraft.org, receives your requests and the IP address of your device when the program connects to it. Enter the address of another parts server to use that one instead.	例外は、あらかじめ設定された部品サーバーだけです。プログラムが OpenECraft プロジェクトの公開部品サーバー https://parts-server.openecraft.org に接続すると、そのサーバーはリクエストとデバイスの IP アドレスを受け取ります。別の部品サーバーを使うには、そのアドレスを入力してください。
+The part is placed with this function. Without a mark it is placed with its default symbol variant or its first function. Click again to take the mark away.	部品はこの機能で配置されます。マークがない場合は、既定のシンボルバリアントまたは最初の機能で配置されます。もう一度クリックするとマークを解除します。
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	部品マネージャーは Cookie を設定しません。サーバーのアドレスと設定はブラウザーのストレージに保持され、ブラウザーのサイトデータを消去すると削除されます。アクセストークンとパスワードは保存されません。
 The parts manager uses no tracking and no analytics; nothing is sent to the makers of OpenECraft.	部品マネージャーはトラッキングもアクセス解析も使用しません。OpenECraft の開発者には何も送信されません。
 The parts server has no library {} yet	部品サーバーにはまだライブラリ {} がありません
 The project does not have this symbol yet: place the variant first	プロジェクトにこのシンボルがまだありません。先にバリアントを配置してください
 The report includes the version, the system and counts of what the open project holds, but no project contents. Review the details before sharing them.	報告にはバージョン、システム、開いているプロジェクトの項目数が含まれますが、プロジェクトの内容は含まれません。共有する前に詳細を確認してください。
 The screenshot is not attached by itself: copy or save it, then add it to the GitHub issue form.	スクリーンショットは自動では添付されません。コピーまたは保存してから、GitHub の Issue フォームに追加してください。
+The short name is missing.	略称がありません。
 The successor is not in this parts list	後継品がこの部品リストにありません
+The symbol the function is placed with; by its kind: the built-in one	機能の配置に使うシンボル。種類による場合は内蔵のシンボルです
 The symbols of the EPLAN macro of the part. What is set or removed here stays when the part is imported again.	部品の EPLAN マクロのシンボルです。ここで設定または削除した内容は、部品を再度インポートしても保持されます。
 The web editor sets no cookies. It keeps your settings and the data to restore your work in the storage of your browser; clearing the site data of the browser removes them.	Web エディターは Cookie を設定しません。設定と作業を復元するためのデータはブラウザーのストレージに保持され、ブラウザーのサイトデータを消去すると削除されます。
 This part is an accessory	この部品はアクセサリです
+This short name is already that of {}.	この略称はすでに {} のものです。
 To find updates, OpenECraft asks GitHub for the latest release when it starts, unless you switch that off in the settings; GitHub receives the IP address of your computer.	更新を確認するため、設定で無効にしない限り、OpenECraft は起動時に GitHub に最新リリースを問い合わせます。このとき GitHub はコンピューターの IP アドレスを受け取ります。
 Top group	トップグループ
 Top group {}, product group {}, subgroup {}	トップグループ {}、製品グループ {}、サブグループ {}

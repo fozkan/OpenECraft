@@ -15,7 +15,7 @@ use openecraft_core::model::Project;
 use openecraft_core::rules::{self, RuleSet};
 use openecraft_core::safety::{self, SafetyFunction};
 use openecraft_core::inspection::{self, Field};
-use openecraft_core::{emc, loads, shortcircuit};
+use openecraft_core::{conductors, emc, loads, shortcircuit};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
 
@@ -92,6 +92,11 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("grouped", Kind::Int, tr_const!("Loaded circuits bunched together")),
             optional("material", Kind::Str, tr_const!("copper or aluminium")),
             optional("insulation", Kind::Str, tr_const!("pvc or xlpe")),
+            optional("sizing_tables", Kind::Str, tr_const!("Id of the tables the conductors are sized with, as sizing_tables_available lists them; empty: by the standard of the project")),
+            optional("insulation_c", Kind::Int, tr_const!("NFPA tables: temperature rating of the wire insulation, 60, 75 or 90 °C (0: not set)")),
+            optional("terminals_c", Kind::Int, tr_const!("NFPA tables: temperature rating of the terminals, 60, 75 or 90 °C (0: by the size of the conductor)")),
+            optional("conductors", Kind::Int, tr_const!("NFPA tables: current-carrying conductors in a raceway, cable or bundle (0: three for each bunched circuit)")),
+            optional("free_air", Kind::Bool, tr_const!("NFPA tables: single conductors in free air")),
             optional("diversity", Kind::Num, tr_const!("Diversity factor of the loads (0: IEC 61439-1, table 101)")),
         ],
         run: electrical_settings,
@@ -164,6 +169,26 @@ fn electrical_settings(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         if let Some(v) = int_in(a, "grouped", 1, u32::MAX.into())? {
             el.conditions.grouped = v as u32;
         }
+        if let Some(v) = a.str("sizing_tables") {
+            if !v.is_empty() && conductors::by_id(v).is_none() {
+                return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown sizing tables: {}", v)));
+            }
+            el.conditions.nfpa.tables = v.into();
+        }
+        for (name, field) in [("insulation_c", &mut el.conditions.nfpa.insulation), ("terminals_c", &mut el.conditions.nfpa.terminals)] {
+            match int_in(a, name, 0, 90)? {
+                None => {}
+                Some(0) => *field = None,
+                Some(v @ (60 | 75 | 90)) => *field = Some(v as u32),
+                Some(v) => return Err(tr_fmt!("{}: {} is none of 60, 75 and 90 °C", name, v)),
+            }
+        }
+        if let Some(v) = int_in(a, "conductors", 0, 1000)? {
+            el.conditions.nfpa.conductors = (v > 0).then_some(v as u32);
+        }
+        if let Some(v) = a.value("free_air").and_then(Value::as_bool) {
+            el.conditions.nfpa.free_air = v;
+        }
         if let Some(v) = num_in(a, "earth_resistance", 0.0, NO_MAX)? {
             el.supply.earth_resistance = v;
         }
@@ -188,6 +213,7 @@ fn electrical_settings(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
                 *field = v;
             }
         }
+        let tables = conductors::of(prj);
         let el = &prj.electrical;
         let src = shortcircuit::Source::of(&el.supply);
         Ok(json!({
@@ -208,7 +234,13 @@ fn electrical_settings(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             "grouped": el.conditions.grouped,
             "material": if el.conditions.material == Material::Copper { "copper" } else { "aluminium" },
             "insulation": if el.conditions.insulation == Insulation::Pvc { "pvc" } else { "xlpe" },
-            "capacity_factor": el.conditions.factor(),
+            "capacity_factor": tables.is_some_and(|t| t.metric()).then(|| el.conditions.factor()),
+            "sizing_tables": tables.map(|t| &t.id),
+            "sizing_tables_available": conductors::all().iter().map(|t| json!({ "id": t.id, "standard": t.title(), "note": t.note })).collect::<Vec<_>>(),
+            "insulation_c": el.conditions.nfpa.insulation,
+            "terminals_c": el.conditions.nfpa.terminals,
+            "conductors": el.conditions.nfpa.conductors,
+            "free_air": el.conditions.nfpa.free_air,
             "diversity": el.diversity,
         }))
     })

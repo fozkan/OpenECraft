@@ -38,7 +38,7 @@ fn wire_list_shows_the_number_of_open_wires() {
     let an = openecraft_analysis::checked_analysis(&prj);
     openecraft_core::wirenum::renumber(&mut prj, &an.open, &an.netlist, true);
     let an = openecraft_analysis::checked_analysis(&prj);
-    for w in &an.open_wires {
+    for w in an.open_wires.iter() {
         let c = an.connections.iter().find(|c| openecraft_core::netlist::pin_designation(&prj, c.a) == w.from && openecraft_core::netlist::pin_designation(&prj, c.b) == w.to).unwrap();
         assert_eq!(w.number, c.number, "{} - {}", w.from, w.to);
     }

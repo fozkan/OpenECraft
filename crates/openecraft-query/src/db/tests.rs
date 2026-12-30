@@ -397,6 +397,81 @@ fn a_copy_keeps_what_the_original_removes() {
     assert_eq!((db.inputs(), db.memos()), (2, 1));
 }
 
+fn double(db: &Db, i: u64) -> Result<u64, Error> {
+    Ok(*db.input::<u64, u64>("one", &i)? * 2)
+}
+const DOUBLE: Query<u64, u64> = Query { name: "double", run: double };
+fn total(db: &Db, n: u64) -> Result<u64, Error> {
+    (0..n).map(|i| db.get(&DOUBLE, i).map(|v| *v)).sum()
+}
+const TOTAL: Query<u64, u64> = Query { name: "total", run: total };
+
+/// A copy is made for every edit: it shares what is held, and an edit copies only the parts it writes, although all
+/// results are found up to date again.
+#[test]
+fn an_edit_after_a_copy_copies_the_parts_it_changes_only() {
+    const N: u64 = 1_000;
+    let mut db = Db::new();
+    (0..N).for_each(|i| db.set_input("one", &i, i, LOW));
+    let before = *db.get(&TOTAL, N).unwrap();
+    let copy = db.clone();
+    let apart = |db: &Db| {
+        let (a, b) = (db.0.borrow(), copy.0.borrow());
+        (a.inputs.apart(&b.inputs), a.memos.at.apart(&b.memos.at), a.memos.held.apart(&b.memos.held))
+    };
+    let blocks = (N as usize + 1).div_ceil(crate::shared::BLOCK);
+    assert_eq!(apart(&db), (0, 0, (blocks, 0)));
+
+    let (ran, checked) = (db.recomputed("double"), db.checked());
+    db.set_input("one", &500u64, 700u64, LOW);
+    assert_eq!(*db.get(&TOTAL, N).unwrap(), before + 400);
+    assert_eq!(db.recomputed("double") - ran, 1);
+    assert!(db.checked() - checked > N as usize / 2, "the other results are checked");
+    let (inputs, places, (_, held)) = apart(&db);
+    assert!((inputs, places) == (1, 0) && held <= 2, "{inputs} parts of the inputs, {places} of the places and {held} blocks copied");
+
+    // The value comes out as before with the same reads: the result is not written.
+    let mut db = copy.clone();
+    db.set_input("a", &(), 3u64, LOW);
+    db.set_input("b", &(), 0u64, LOW);
+    db.get(&LABEL, 0).unwrap();
+    let copy = db.clone();
+    db.set_input("a", &(), 5u64, LOW);
+    let ran = db.recomputed("parity");
+    db.get(&LABEL, 0).unwrap();
+    assert_eq!(db.recomputed("parity") - ran, 1);
+    assert_eq!(db.0.borrow().memos.held.apart(&copy.0.borrow().memos.held).1, 0);
+}
+
+/// Copies and originals edited in turn hold what a database of their own inputs would.
+#[test]
+fn copies_that_share_their_parts_never_see_the_edits_of_each_other() {
+    const N: u64 = 100;
+    let mut dbs = vec![Db::new()];
+    (0..N).for_each(|i| dbs[0].set_input("one", &i, i, LOW));
+    let mut held: Vec<Vec<u64>> = vec![(0..N).collect()];
+    let mut n = 7u64;
+    for step in 0..300 {
+        n = n.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+        let (at, i) = ((n >> 40) as usize % dbs.len(), (n >> 20) % N);
+        if step % 20 == 0 && dbs.len() < 6 {
+            let copy = dbs[at].clone();
+            dbs.push(copy);
+            held.push(held[at].clone());
+        }
+        if step % 7 == 0 {
+            // Gone with the results that read it, and new again.
+            dbs[at].remove_input("one", &i);
+        }
+        dbs[at].set_input("one", &i, step, LOW);
+        held[at][i as usize] = step;
+        for (db, held) in dbs.iter().zip(&held) {
+            assert_eq!(*db.get(&TOTAL, N).unwrap(), held.iter().sum::<u64>() * 2, "step {step}");
+            assert_eq!((db.inputs(), db.memos()), (N as usize, N as usize + 1), "step {step}");
+        }
+    }
+}
+
 /// Random removals and returns of keys: the values equal a fresh database of the keys
 /// that are there, and nothing is held for a key that is gone.
 #[test]

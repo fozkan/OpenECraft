@@ -20,12 +20,14 @@ Add language	Taal toevoegen
 Add marked parts to the parts database ({})	Gemarkeerde artikelen toevoegen aan de artikeldatabase ({})
 Add restricted area	Verboden zone toevoegen
 Add to the parts database	Toevoegen aan de artikeldatabase
+Added or changed by you	Door u toegevoegd of gewijzigd
 Adds the macros of the file to the macro library	Voegt de macro's uit het bestand toe aan de macrobibliotheek
 All parts are up to date	Alle artikelen zijn actueel
 Already in the parts database	Al in de artikeldatabase
 An accessory cannot have accessories of its own.	Een accessoire kan geen eigen accessoires hebben.
 Apply {} updates	{} updates toepassen
 Areas of the enclosure kept free of devices (placing) or of cutouts and holes (cut-out); place and size in the coordinates of the face, as its items have them.	Zones van de behuizing zonder apparaten (plaatsing) of zonder uitsparingen en gaten (uitsparing); positie en grootte in de coördinaten van het vlak, zoals zijn onderdelen.
+Change {}	{} wijzigen
 Check the parts database for updates	Artikeldatabase controleren op updates
 Checking for part updates…	Artikelen controleren op updates…
 Clearance front	Afstand voor
@@ -44,6 +46,7 @@ Could not save the screenshot: {}	De schermafbeelding kon niet worden opgeslagen
 Create from the 3D model	Maken uit het 3D-model
 Cut-out	Uitsparing
 Datasheet (URL)	Gegevensblad (URL)
+Delete {}	{} verwijderen
 Deleted catalog {}	Catalogus {} verwijderd
 Deleted part {}	Artikel {} verwijderd
 Deleted user {}	Gebruiker {} verwijderd
@@ -56,6 +59,7 @@ Downloaded {} ({} bytes)	{} gedownload ({} bytes)
 Downloading parts…	Artikelen downloaden…
 Drag it onto a schematic page to place it, an enclosure also into Enclosures and rooms	Sleep naar een schemapagina om te plaatsen, een behuizing ook naar Behuizingen en ruimten
 Draws the edges of the 3D model that are visible from the front	Tekent de randen van het 3D-model die van voren zichtbaar zijn
+Drop every added, changed and deleted entry?	Alle toegevoegde, gewijzigde en verwijderde vermeldingen laten vervallen?
 EPLAN numbers	EPLAN-nummers
 EPLAN product groups	EPLAN-productgroepen
 Expected result (optional)	Verwacht resultaat (optioneel)
@@ -79,6 +83,7 @@ Import PNG / JPG…	PNG / JPG importeren…
 Import STL / OBJ / STEP / IGES / IFC / JT…	STL / OBJ / STEP / IGES / IFC / JT importeren…
 Import SVG / DXF…	SVG / DXF importeren…
 Import its model…	Model ervan importeren…
+Imports enter the long name (Siemens) for the short name (SIE) as manufacturer and supplier, the export to EPLAN writes the short name. Stored parts are not rewritten.	Imports vullen voor de korte naam (SIE) de lange naam (Siemens) in als fabrikant en leverancier, de export naar EPLAN schrijft de korte naam. Opgeslagen artikelen worden niet herschreven.
 In the door in front of the part when it is mounted on the mounting plate	In de deur voor het artikel als het op de montageplaat is gemonteerd
 In the door, when they differ from the cutouts	In de deur, als ze afwijken van de uitsparingen
 Insert the list complete	Lijst volledig invoegen
@@ -96,6 +101,7 @@ Loading favorites…	Favorieten laden…
 Loading the history…	Geschiedenis laden…
 Loading users…	Gebruikers laden…
 Loading {}…	{} laden…
+Long name	Lange naam
 Makes it the main function, which is placed when no variant is chosen	Maakt er de hoofdfunctie van, die wordt geplaatst als geen variant is gekozen
 Mark for adding to the parts database	Markeren om toe te voegen aan de artikeldatabase
 Max. mm²	Max. mm²
@@ -141,6 +147,7 @@ Report copied. Keep it to submit on GitHub when you are online.	Rapport gekopiee
 Report copied. Paste it into the GitHub issue form and submit it there.	Rapport gekopieerd. Plak het in het GitHub-issueformulier en verstuur het daar.
 Reporting a bug opens GitHub in your browser with the details the form shows; nothing is sent before.	Het melden van een fout opent GitHub in uw browser met de gegevens die het formulier toont; daarvoor wordt niets verzonden.
 Reports are public. A GitHub account is needed to submit them.	Rapporten zijn openbaar. Voor het versturen is een GitHub-account nodig.
+Restore the built-in entries	Ingebouwde vermeldingen herstellen
 Restricted areas: {}	Verboden zones: {}
 Retake screenshot	Schermafbeelding opnieuw maken
 Review your report on GitHub and submit it there.	Controleer uw rapport op GitHub en verstuur het daar.
@@ -150,7 +157,7 @@ Save screenshot…	Schermafbeelding opslaan…
 Save the file	Het bestand opslaan
 Saved part {}	Artikel {} opgeslagen
 Saved the library {}	Bibliotheek {} opgeslagen
-Saves the sign-in securely for this Windows user; OpenECraft, the command line and MCP use it. Signing out removes it.	Slaat de aanmelding veilig op voor deze Windows-gebruiker; OpenECraft, de opdrachtregel en MCP gebruiken haar. Afmelden verwijdert haar.
+Saves the sign-in securely for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Slaat de aanmelding veilig op voor deze gebruiker van de computer; OpenECraft, de opdrachtregel en MCP gebruiken haar. Afmelden verwijdert haar.
 Saving favorites…	Favorieten opslaan…
 Saving {}…	{} opslaan…
 Scale to the width of the part	Schalen naar de breedte van het artikel
@@ -163,9 +170,10 @@ Select a part to see its details.	Selecteer een artikel om de details te zien.
 Select a row, then click into the view to place it.	Selecteer een rij en klik dan in de weergave om het aansluitpunt te plaatsen.
 Server revision	Serverrevisie
 Set as default	Als standaard instellen
+Short name	Korte naam
 Show everything (Home)	Alles tonen (Home)
 Signing out…	Afmelden…
-Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it. Signing out removes it.	Meldt aan met Cloudflare Access in de webbrowser en slaat de aanmelding op voor deze Windows-gebruiker; OpenECraft, de opdrachtregel en MCP gebruiken haar. Afmelden verwijdert haar.
+Signs in with Cloudflare Access in the web browser and saves the sign-in for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Meldt aan met Cloudflare Access in de webbrowser en slaat de aanmelding op voor deze gebruiker van de computer; OpenECraft, de opdrachtregel en MCP gebruiken haar. Afmelden verwijdert haar.
 Smallest conductor the clamp takes (0: not known)	Kleinste geleider die de klem opneemt (0: onbekend)
 Stands on the floor of a room	Staat op de vloer van een ruimte
 Stands on the floor of a room, like pumps, tanks and compressors	Staat op de vloer van een ruimte, zoals pompen, tanks en compressoren
@@ -182,18 +190,23 @@ The address of the server and your settings are kept in your user folder on this
 The drawing ({} × {} mm) differs from the mounting data ({} × {} mm); it is stretched to the mounting data.	De tekening ({} × {} mm) wijkt af van de montagegegevens ({} × {} mm); ze wordt uitgerekt tot de montagegegevens.
 The editor connects only to the servers you set up: parts servers, project servers, the EPLAN Data Portal and Autodesk Vault receive your requests, your sign-in and what you save to them. Their operators have privacy notices of their own.	De editor maakt alleen verbinding met de servers die u instelt: artikelservers, projectservers, het EPLAN Data Portal en Autodesk Vault ontvangen uw verzoeken, uw aanmelding en wat u daar opslaat. De exploitanten daarvan hebben hun eigen privacyverklaringen.
 The file of the manufacturer with the light a luminaire sends in every direction; the lighting calculation uses it	Het bestand van de fabrikant met het licht dat een armatuur in elke richting uitstraalt; de lichtberekening gebruikt het
+The long name is missing.	De lange naam ontbreekt.
 The model ({} × {} × {}) differs from the mounting data ({} × {} × {}); it is stretched to the mounting data.	Het model ({} × {} × {}) wijkt af van de montagegegevens ({} × {} × {}); het wordt uitgerekt tot de montagegegevens.
 The one exception is the preset parts server: the public parts server of the OpenECraft project, https://parts-server.openecraft.org, receives your requests and the IP address of your device when the program connects to it. Enter the address of another parts server to use that one instead.	De enige uitzondering is de vooraf ingestelde onderdelenserver: de openbare onderdelenserver van het OpenECraft-project, https://parts-server.openecraft.org, ontvangt uw verzoeken en het IP-adres van uw apparaat wanneer het programma ermee verbinding maakt. Voer het adres van een andere onderdelenserver in om die te gebruiken.
+The part is placed with this function. Without a mark it is placed with its default symbol variant or its first function. Click again to take the mark away.	Het artikel wordt met deze functie geplaatst. Zonder markering wordt het met zijn standaard symboolvariant of zijn eerste functie geplaatst. Klik nogmaals om de markering weg te halen.
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	Het artikelbeheer plaatst geen cookies. Het bewaart het adres van de server en uw instellingen in de opslag van uw browser; het wissen van de sitegegevens in de browser verwijdert ze. Het toegangstoken en uw wachtwoord worden niet opgeslagen.
 The parts manager uses no tracking and no analytics; nothing is sent to the makers of OpenECraft.	Het artikelbeheer gebruikt geen tracking en geen analyse; er wordt niets naar de makers van OpenECraft verzonden.
 The parts server has no library {} yet	De onderdelenserver heeft nog geen bibliotheek {}
 The project does not have this symbol yet: place the variant first	Het project heeft dit symbool nog niet: plaats eerst de variant
 The report includes the version, the system and counts of what the open project holds, but no project contents. Review the details before sharing them.	Het rapport bevat de versie, het systeem en aantallen van wat het open project bevat, maar geen projectinhoud. Controleer de gegevens voordat u ze deelt.
 The screenshot is not attached by itself: copy or save it, then add it to the GitHub issue form.	De schermafbeelding wordt niet vanzelf bijgevoegd: kopieer of bewaar haar en voeg haar dan toe aan het GitHub-issueformulier.
+The short name is missing.	De korte naam ontbreekt.
 The successor is not in this parts list	De opvolger staat niet in deze artikellijst
+The symbol the function is placed with; by its kind: the built-in one	Het symbool waarmee de functie wordt geplaatst; naar haar soort: het ingebouwde
 The symbols of the EPLAN macro of the part. What is set or removed here stays when the part is imported again.	De symbolen van de EPLAN-macro van het artikel. Wat hier wordt ingesteld of verwijderd, blijft als het artikel opnieuw wordt geïmporteerd.
 The web editor sets no cookies. It keeps your settings and the data to restore your work in the storage of your browser; clearing the site data of the browser removes them.	De webeditor plaatst geen cookies. Hij bewaart uw instellingen en de gegevens om uw werk te herstellen in de opslag van uw browser; het wissen van de sitegegevens in de browser verwijdert ze.
 This part is an accessory	Dit artikel is toebehoren
+This short name is already that of {}.	Deze korte naam is al van {}.
 To find updates, OpenECraft asks GitHub for the latest release when it starts, unless you switch that off in the settings; GitHub receives the IP address of your computer.	Om updates te vinden, vraagt OpenECraft bij het starten de nieuwste versie op bij GitHub, tenzij u dat in de instellingen uitschakelt; GitHub ontvangt daarbij het IP-adres van uw computer.
 Top group	Hoofdgroep
 Top group {}, product group {}, subgroup {}	Hoofdgroep {}, productgroep {}, subgroep {}

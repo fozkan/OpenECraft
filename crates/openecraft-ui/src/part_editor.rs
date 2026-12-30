@@ -10,7 +10,7 @@ use egui::{vec2, Color32, Pos2, RichText, Sense, Shape, Stroke};
 use crate::view_cube::{Action, ViewCube};
 use openecraft_parts::vec3::{cross, dot, norm, quarter_turn, sub, view_from, Orbit};
 use openecraft_parts::{
-    AccessoryList, default_connection_points, distinct_values, parse_mesh, parse_photometry, parse_svg, natural_cmp, ConnectionPoint, Exit, FnKind, FunctionTemplate, Grouping,
+    AccessoryList, default_connection_points, distinct_values, parse_mesh, parse_photometry, parse_svg, natural_cmp, ConnectionPoint, Exit, FnKind, FunctionSymbol, FunctionTemplate, Grouping,
     CategoryOrder, Component, Cutout, Discrepancy, LinkKind, Mesh3d, Model2d, MountingData, NoFrontView, Part, PartFilter, PartLink, Photometry, PlacedCutout, Prim2d, RestrictedArea, Restriction, Shared, TopGroup, ENCLOSURE_FACES, MOUNTING_KEYS, PRODUCT_GROUPS,
 };
 use crate::portal::{group_text, stored_group};
@@ -150,6 +150,8 @@ pub struct EditorState {
     pub variant_view: Option<VariantView>,
     /// The keys of the symbols the open project has, which the symbol editor can open; none without a project.
     pub symbols: Option<BTreeSet<String>>,
+    /// The symbols a function can name: the built-in ones and those of the open project (`openecraft_core::parts::function_symbols`).
+    pub function_symbols: Vec<FunctionSymbol>,
     /// The key of the symbol to open in the symbol editor, taken by the application.
     pub edit_symbol: Option<String>,
     /// The views of the front view file read last ([`EditorState::offer_views`]).
@@ -178,7 +180,7 @@ impl EditorState {
 
 impl Default for EditorState {
     fn default() -> Self {
-        EditorState { tab: PartTab::General, model_scale: 25.4, point: None, front_view: None, read_only: false, variant_view: None, symbols: None, edit_symbol: None, views: None, no_front: None }
+        EditorState { tab: PartTab::General, model_scale: 25.4, point: None, front_view: None, read_only: false, variant_view: None, symbols: None, function_symbols: Vec::new(), edit_symbol: None, views: None, no_front: None }
     }
 }
 
@@ -224,8 +226,8 @@ fn filter_controls(ui: &mut egui::Ui, id: &str, parts: &[&Part], f: &mut PartFil
     });
     egui::CollapsingHeader::new(tr("Filter criteria")).id_salt((id, "criteria")).show(ui, |ui| {
         egui::Grid::new((id, "filter")).num_columns(2).spacing([8.0, 4.0]).show(ui, |ui| {
-            choice_row(ui, (id, "manufacturer"), tr("Manufacturer"), &mut f.manufacturer, &distinct_values(parts.iter().copied(), |p| &p.manufacturer), str::to_string);
-            choice_row(ui, (id, "supplier"), tr("Supplier"), &mut f.supplier, &distinct_values(parts.iter().copied(), |p| &p.supplier), str::to_string);
+            choice_row(ui, (id, "manufacturer"), tr("Manufacturer"), &mut f.manufacturer, &distinct_values(parts.iter().copied(), |p| f.makers.shown(&p.manufacturer)), str::to_string);
+            choice_row(ui, (id, "supplier"), tr("Supplier"), &mut f.supplier, &distinct_values(parts.iter().copied(), |p| f.makers.shown(&p.supplier)), str::to_string);
             ui.label(tr("Top group"));
             let title = f.top_group.map_or(tr("(all)"), |t| tr(t.title()));
             egui::ComboBox::from_id_salt((id, "top")).selected_text(title).width(180.0).show_ui(ui, |ui| {
@@ -266,6 +268,11 @@ pub type PartGroups<'a> = Vec<(String, Vec<(String, Vec<(&'a str, Vec<&'a Part>)
 pub fn part_groups<'a>(parts: &[&'a Part], filter: &PartFilter, order: &CategoryOrder) -> PartGroups<'a> {
     let (no_group, no_manufacturer, no_supplier) = (tr("(no product group)"), tr("(no manufacturer)"), tr("(no supplier)"));
     let or = |s: &str, empty: &str| if s.is_empty() { empty } else { s }.to_string();
+    // Shown by the name, ranked by the name or the code.
+    let maker = |m: &'a str, empty: &str| {
+        let name = filter.makers.shown(m);
+        ((0, or(name, empty)), filter.makers.other(name).unwrap_or(name), "")
+    };
     type Subs<'a> = BTreeMap<(usize, &'a str), Vec<&'a Part>>;
     type Groups<'a> = BTreeMap<(usize, String), Subs<'a>>;
     let mut tree: BTreeMap<(usize, usize, String), Groups> = BTreeMap::new();
@@ -275,8 +282,8 @@ pub fn part_groups<'a>(parts: &[&'a Part], filter: &PartFilter, order: &Category
         let group = group_text(&raw_group);
         let (first, raw_first, sub) = match filter.grouping {
             Grouping::ProductGroup => ((p.top_group as usize, tr(p.top_group.title()).to_string()), p.top_group.title(), p.subgroup.as_str()),
-            Grouping::Manufacturer => ((0, or(&p.manufacturer, no_manufacturer)), p.manufacturer.as_str(), ""),
-            Grouping::Supplier => ((0, or(&p.supplier, no_supplier)), p.supplier.as_str(), ""),
+            Grouping::Manufacturer => maker(&p.manufacturer, no_manufacturer),
+            Grouping::Supplier => maker(&p.supplier, no_supplier),
         };
         let first = (order.rank(&[raw_first, &first.1]), first.0, first.1);
         let group_key = (order.rank(&[&raw_group, &group]), group);
@@ -929,37 +936,7 @@ pub fn part_editor(ui: &mut egui::Ui, part: &mut Part, state: &mut EditorState, 
             ui.label(RichText::new(tr("Mounting data")).strong());
             mounting_data(ui, part);
         }
-        PartTab::Functions => {
-            ui.weak(tr("Functions the part provides. Used for device selection, the contact image (reserve contacts), the project check and to assign connection designations. Designations are listed in symbol connection order, separated by blanks."));
-            ui.add_space(4.0);
-            let mut remove = None;
-            egui::Grid::new("pf").num_columns(4).striped(true).spacing([8.0, 4.0]).show(ui, |ui| {
-                ui.label(RichText::new(tr("Function")).strong());
-                ui.label(RichText::new(tr("Connection designations")).strong());
-                ui.label(RichText::new(tr("Description")).strong());
-                ui.label("");
-                ui.end_row();
-                for (i, f) in part.functions.iter_mut().enumerate() {
-                    egui::ComboBox::from_id_salt(("fk", i)).selected_text(tr(f.kind.title())).width(170.0).show_ui(ui, |ui| {
-                        for k in FnKind::ALL {
-                            ui.selectable_value(&mut f.kind, k, tr(k.title()));
-                        }
-                    });
-                    ui.add(crate::ui_kit::text_field(ui, &mut f.pins, 140.0).font(egui::TextStyle::Monospace));
-                    ui.add(crate::ui_kit::text_field(ui, &mut f.description, 160.0));
-                    if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
-                        remove = Some(i);
-                    }
-                    ui.end_row();
-                }
-            });
-            if let Some(i) = remove {
-                part.functions.remove(i);
-            }
-            if icons::text_button(ui, Icon::Plus, tr("Add function")).clicked() {
-                part.functions.push(FunctionTemplate::new(FnKind::No, ""));
-            }
-        }
+        PartTab::Functions => functions_tab(ui, part, &state.function_symbols),
         PartTab::Accessories if part.is_accessory_list() => accessory_list_tab(ui, part, known),
         PartTab::Accessories => {
             ui.weak(tr("Accessories only work together with the parts they fit. A part lists its accessories, an accessory the parts it fits; either side is enough."));
@@ -1096,6 +1073,64 @@ struct GroupTyping {
     stored: String,
     /// The value before the typing: two names may be shown as the same text.
     before: String,
+}
+
+/// The functions of the part: which one it is placed with, and the symbol of each.
+fn functions_tab(ui: &mut egui::Ui, part: &mut Part, symbols: &[FunctionSymbol]) {
+    ui.weak(tr("Functions the part provides. Used for device selection, the contact image (reserve contacts), the project check and to assign connection designations. Designations are listed in symbol connection order, separated by blanks."));
+    ui.add_space(4.0);
+    let (mut remove, mut default) = (None, None);
+    egui::Grid::new("pf").num_columns(6).striped(true).spacing([8.0, 4.0]).show(ui, |ui| {
+        for title in [tr("Default"), tr("Function"), tr("Connection designations"), tr("Symbol"), tr("Description")] {
+            ui.label(RichText::new(title).strong());
+        }
+        ui.label("");
+        ui.end_row();
+        for (i, f) in part.functions.iter_mut().enumerate() {
+            if ui.radio(f.default, "").on_hover_text(tr("The part is placed with this function. Without a mark it is placed with its default symbol variant or its first function. Click again to take the mark away.")).clicked() {
+                default = Some((!f.default).then_some(i));
+            }
+            egui::ComboBox::from_id_salt(("fk", i)).selected_text(tr(f.kind.title())).width(170.0).show_ui(ui, |ui| {
+                for k in FnKind::ALL {
+                    ui.selectable_value(&mut f.kind, k, tr(k.title()));
+                }
+            });
+            ui.add(crate::ui_kit::text_field(ui, &mut f.pins, 140.0).font(egui::TextStyle::Monospace));
+            symbol_choice(ui, i, f, &part.eplan_variants, symbols);
+            ui.add(crate::ui_kit::text_field(ui, &mut f.description, 160.0));
+            if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
+                remove = Some(i);
+            }
+            ui.end_row();
+        }
+    });
+    if let Some(default) = default {
+        part.set_default_function(default);
+    }
+    if let Some(i) = remove {
+        part.functions.remove(i);
+    }
+    if icons::text_button(ui, Icon::Plus, tr("Add function")).clicked() {
+        part.functions.push(FunctionTemplate::new(FnKind::No, ""));
+    }
+}
+
+/// The symbol of the function `f`: one of the symbol `variants` of the part or of the `symbols` of its kind, with as
+/// many connection points.
+fn symbol_choice(ui: &mut egui::Ui, i: usize, f: &mut FunctionTemplate, variants: &[Shared<serde_json::Value>], symbols: &[FunctionSymbol]) {
+    let points = f.pins.split_whitespace().count();
+    let name_of = |v: &serde_json::Value| v["symbol"]["name"].as_str().unwrap_or_default().to_string();
+    let name = variants.iter().find(|v| eplan_variants::key(v) == f.symbol).map(|v| name_of(v)).or_else(|| symbols.iter().find(|s| s.key == f.symbol).map(|s| tr(s.name).to_string()));
+    let shown = if f.symbol.is_empty() { tr("(by its kind)").to_string() } else { name.unwrap_or_else(|| f.symbol.clone()) };
+    let hover = if f.symbol.is_empty() { tr("The symbol the function is placed with; by its kind: the built-in one") } else { f.symbol.as_str() }.to_string();
+    egui::ComboBox::from_id_salt(("fs", i)).selected_text(shown).width(170.0).truncate().show_ui(ui, |ui| {
+        ui.selectable_value(&mut f.symbol, String::new(), tr("(by its kind)"));
+        let own = variants.iter().filter(|v| eplan_variants::fits(v, f)).map(|v| (eplan_variants::key(v).to_string(), name_of(v)));
+        let others = symbols.iter().filter(|s| s.kind == f.kind && (points == 0 || s.points == points)).map(|s| (s.key.to_string(), tr(s.name).to_string()));
+        for (key, name) in own.chain(others).collect::<Vec<_>>() {
+            ui.selectable_value(&mut f.symbol, key.clone(), name).on_hover_text(key);
+        }
+    }).response.on_hover_text(hover);
 }
 
 /// The text field of a product group or subgroup: shows the stored English name in the user's

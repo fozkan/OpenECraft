@@ -683,6 +683,7 @@ impl Check<'_> {
                 refer(&["enclosures", "constraints", "refs"], "item", &None, ITEM);
                 // As may a routing rule its duct or path: the check `route_rules` reports it.
                 refer(&["route_rules", "steps"], "object", &None, ITEM);
+                refer(&["route_rules", "steps"], "segment", &None, ITEM);
                 refer(&["enclosures"], "bayed_to", &enclosures, ENCLOSURE);
                 refer(&["enclosures"], "room", &enclosures, ENCLOSURE);
                 refer(&["enclosures"], "level", &levels, LEVEL);

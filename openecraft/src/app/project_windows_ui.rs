@@ -272,6 +272,7 @@ impl App {
         // The worker of the page checks the project in front only.
         self.session.check_elsewhere(false);
         self.session.refresh(&self.plugins, busy);
+        self.wake_for_checks(&ctx);
         if let Some(progress) = self.session.opening() {
             ui.spinner();
             ui.label(format!("{} ({}/{})", progress.step.title(), progress.done, progress.total));

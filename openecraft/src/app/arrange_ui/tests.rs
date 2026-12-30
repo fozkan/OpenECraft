@@ -287,3 +287,78 @@ fn wires_that_share_an_id_do_not_trip_the_typed_check() {
     let done = arrange_step(&mut session, step);
     assert!(done.is_ok(), "{done:?}");
 }
+
+#[test]
+fn copies_placed_with_the_mouse_follow_at_the_distance_of_the_click() {
+    let (mut app, ctx) = demo_app();
+    let mut prj = Project::default();
+    for (k, id) in [(0., 20), (8., 21)] {
+        let mut t = SymbolInst { id, sym: "term".into(), pos: p(80. + k, 60.), label: (id - 19).to_string(), ..Default::default() };
+        t.set_tag("-X1");
+        prj.pages[0].symbols.push(t);
+    }
+    prj.normalize();
+    app.session = Session::new(prj.clone(), None);
+    app.active_doc = Pane::Page;
+    let by_mm = {
+        let mut session = Session::new(prj, None);
+        let page_id = session.prj.pages[0].id;
+        arrange_step(&mut session, Step::MultipleCopy { page: 0, page_id, items: BTreeSet::from([20, 21]), count: 3, by: (16., 40.) }).unwrap();
+        session.prj.pages[0].symbols.clone()
+    };
+    app.hang_copies(BTreeSet::from([20, 21]), 3);
+    assert_eq!(app.editor.tool, Tool::Insert);
+    // The corner of the items at 80 / 60 goes to the point.
+    app.editor.typed = Some(p(96., 100.));
+    let page = |app: &mut App| {
+        let idx = openecraft_core::index::Index::build(&app.session.prj);
+        frame(&ctx, &[], |ui| app.page_pane(ui, &idx));
+    };
+    let steps = app.session.history.log().entries().len();
+    page(&mut app);
+    assert_eq!(app.session.prj.pages[0].symbols, by_mm, "as at 16 / 40 mm");
+    let numbers: Vec<&str> = app.session.prj.pages[0].symbols.iter().map(|s| s.label.as_str()).collect();
+    assert_eq!(numbers, ["1", "2", "3", "4", "5", "6", "7", "8"], "new terminal numbers");
+    assert_eq!((app.editor.tool.clone(), app.editor.selection.len()), (Tool::Select, 6));
+    let log = app.session.history.log().entries();
+    assert_eq!((log.len() - steps, log.last().unwrap().txn.command.as_str()), (1, "multiple_copy"));
+    app.undo(1);
+    assert_eq!(app.session.prj.pages[0].symbols.len(), 2, "one step");
+}
+
+#[test]
+fn the_window_of_multiple_copy_hangs_the_copies_on_the_mouse_when_chosen() {
+    let (mut app, ctx) = demo_app();
+    app.active_doc = Pane::Page;
+    app.session = Session::new(project(), None);
+    app.arrange_ui.count = 2;
+    for mouse in [true, false] {
+        app.shell.copy_with_mouse = mouse;
+        app.editor.selection = wires(20..22);
+        app.run(&ctx, Cmd::MultipleCopy);
+        window_frame(&mut app, &ctx, &[]);
+        // The button by its text, then a click on it.
+        let input = |events| egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1200., 800.))), events, ..Default::default() };
+        let draw = |app: &mut App, events| {
+            let mut out = ctx.run_ui(input(events), |ui| {
+                app.dialogs.begin(false, &[]);
+                app.arrange_windows(ui.ctx());
+            });
+            out.textures_delta.clear();
+            out.shapes
+        };
+        let shapes = draw(&mut app, vec![]);
+        let texts: Vec<(String, egui::Pos2)> = shapes.iter().filter_map(|s| if let egui::Shape::Text(t) = &s.shape { Some((t.galley.text().to_string(), t.visual_bounding_rect().center())) } else { None }).collect();
+        assert_eq!(texts.iter().any(|t| t.0 == tr("Horizontal (mm)")), !mouse, "the distance is asked only in mm");
+        let at = texts.iter().find(|t| t.0 == tr("Copy")).expect("the button").1;
+        let button = |pressed| egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE };
+        draw(&mut app, vec![egui::Event::PointerMoved(at), button(true)]);
+        draw(&mut app, vec![button(false)]);
+        assert!(!app.arrange_ui.show_copy);
+        assert_eq!(app.editor.insert_copies, mouse.then(|| (wires(20..22), 2)));
+        assert_eq!(app.session.prj.pages[0].wires.len(), if mouse { 5 } else { 9 });
+        app.editor.cancel();
+    }
+    let stored: super::super::ShellState = serde_json::from_str(&serde_json::to_string(&super::super::ShellState { copy_with_mouse: true, ..Default::default() }).unwrap()).unwrap();
+    assert!(stored.copy_with_mouse, "the choice is kept for the next start");
+}

@@ -100,6 +100,26 @@ fn through_of(path: &str) -> Option<Through> {
     })
 }
 
+/// How the sides of a file are read ([`through_of`]). A harness file whose sides all name nodes, segments, protections and
+/// fixings by texts (before format 2026.12.28) is merged as the JSON it holds: its project keeps that format, and the
+/// builds of it read no numbers there.
+fn through_for(path: &str, sides: &[&Node]) -> Option<Through> {
+    fn named_by(node: &Node, number: bool) -> bool {
+        const KINDS: [&str; 4] = ["nodes", "segments", "protections", "fixings"];
+        let own = KINDS.into_iter().filter_map(|kind| field_named(node, kind)).any(|list| {
+            matches!(list, Node::List(records) if records.iter().any(|r| match field_named(r, "id") {
+                Some(Node::Value(Value::Number(_))) => number,
+                Some(Node::Value(Value::String(_))) => !number,
+                _ => false,
+            }))
+        });
+        // A group file holds the harnesses by their keys.
+        own || matches!(node, Node::Map(fields) if fields.iter().any(|(_, record)| matches!(record, Node::Map(_)) && named_by(record, number)))
+    }
+    let older = path.split(['/', '\\']).any(|part| part == "harnesses") && sides.iter().any(|side| named_by(side, false)) && !sides.iter().any(|side| named_by(side, true));
+    through_of(path).filter(|_| !older)
+}
+
 fn node_of<T: Serialize>(value: &T, split: bool) -> Option<Node> {
     let text = if split { crate::model::split_form(|| serde_json::to_string(value)) } else { serde_json::to_string(value) };
     serde_json::from_str(&text.ok()?).ok()
@@ -185,7 +205,7 @@ fn merge_recorded(path: &str, base: &[u8], ours: &[u8], theirs: &[u8], taken: &B
     let base_bytes = (!base.iter().all(u8::is_ascii_whitespace)).then_some(base);
     let mut base_node = base_bytes.map(|bytes| parse("base", bytes)).transpose()?;
     let (mut ours_node, mut theirs_node) = (parse("ours", ours)?, parse("theirs", theirs)?);
-    let through = through_of(path);
+    let through = through_for(path, &base_node.iter().chain([&ours_node, &theirs_node]).collect::<Vec<_>>());
     let typed = read_typed(through, base_bytes.zip(base_node.as_mut()).into_iter().chain([(ours, &mut ours_node), (theirs, &mut theirs_node)]).collect());
     // A group file new on both sides holds the records each side added to its range; the file of a
     // library item of which a project has one (the dictionary) is the same item on both sides, and so is
@@ -565,7 +585,7 @@ pub fn client_conflict(path: &str) -> String {
 /// another program (`fmt` of the command line).
 pub fn canonical_file(path: &str, bytes: &[u8]) -> Result<Canonical, String> {
     let mut node = serde_json::from_slice::<Node>(bytes).map_err(|e| openecraft_i18n::tr_fmt!("Not a valid project file: {}", format!("{path}: {e}")))?;
-    let through = through_of(path);
+    let through = through_for(path, &[&node]);
     let typed = read_typed(through, vec![(bytes, &mut node)]);
     Ok(Canonical { content: rewritten(through, typed, node), untyped: through.is_some() && !typed })
 }

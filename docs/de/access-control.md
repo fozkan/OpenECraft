@@ -15,8 +15,9 @@ die ihnen oder ihren **Gruppen** durch **Zuweisungen** gegeben werden, je Projek
 ## Gespeicherte Anmeldungen am Projektserver
 
 Im Bereich **Projektserver** des Editors ist **Angemeldet bleiben** eine ausdrückliche,
-optionale Einstellung für den gewählten Server und das gewählte Konto. Unter Windows
-gelangt nur das Sitzungstoken des Kontos in die Windows-Anmeldeinformationsverwaltung.
+optionale Einstellung für den gewählten Server und das gewählte Konto. Nur das
+Sitzungstoken des Kontos gelangt in die Windows-Anmeldeinformationsverwaltung oder den
+macOS-Schlüsselbund.
 Passwörter werden nie dauerhaft gespeichert. Die Einstellungen der Anwendung enthalten
 nur Metadaten zu Server und Konto sowie die Zustimmung, unabhängig je Konto, sodass ein
 anderes Editorfenster die Anmeldung eines anderen Kontos nicht abschalten kann. Die
@@ -63,10 +64,10 @@ Anmeldung gespeichert haben. Anmeldungen über Verzeichnisdienste behalten ihre
 Zustimmung unter dem vom Server bestätigten Kontonamen, auch wenn der eingegebene Name
 mit Domäne qualifiziert oder ein Benutzerprinzipalname war.
 
-Der Browser, macOS und Linux bieten derzeit nur die Anmeldung für die Sitzung. Ihr
+Der Browser und Linux bieten derzeit nur die Anmeldung für die Sitzung. Ihr
 Kontrollkästchen ist mit einer Erklärung deaktiviert; es gibt keinen Rückfall auf Token
 oder Passwort im lokalen Speicher, in IndexedDB, in gewöhnlichen Einstellungen oder in
-Projektdateien. Die Windows-Unterstützung verwendet das vorhandene
+Projektdateien. Windows und macOS verwenden das vorhandene
 Anmeldedaten-Backend des Betriebssystems, das auch für EPLAN-PATs genutzt wird, mit
 einem eigenen Namensraum. Diese Sitzungs- und Plattformfunktionen ändern weder
 Projektbefehle noch die Plugin-API.
@@ -79,9 +80,9 @@ Anmeldedaten, die der Test anschließend entfernt.
 ## Gespeicherte Anmeldungen am Artikelserver
 
 Der Artikelbereich des Editors und die Artikelverwaltung haben neben den Anmeldefeldern
-**Anmeldung speichern** (standardmäßig an, nur unter Windows). Nach einer erfolgreichen
+**Anmeldung speichern** (standardmäßig an, unter Windows und macOS). Nach einer erfolgreichen
 Anmeldung gelangt das Sitzungstoken des Artikelservers unter Schema, Host, Port und Pfad
-des Servers in die Windows-Anmeldeinformationsverwaltung (HTTP und HTTPS bleiben
+des Servers in die Windows-Anmeldeinformationsverwaltung oder den macOS-Schlüsselbund (HTTP und HTTPS bleiben
 getrennt; nie das Passwort). **Abmelden** entfernt es, ebenso eine Anmeldung mit
 geleertem Kontrollkästchen.
 
@@ -168,7 +169,7 @@ Benutzer diesem Token:
   Anmeldung des Webbrowsers. Der Desktop-Editor bietet in den Einstellungen des
   Projektservers *Mit Cloudflare Access anmelden* an, wenn Access danach fragt, und
   sendet dann mit jeder Anfrage das Token von Access (rechtzeitig erneuert, für diesen
-  Windows-Benutzer gespeichert); im lokalen Netz erreicht er den Server direkt mit
+  Benutzer des Computers gespeichert); im lokalen Netz erreicht er den Server direkt mit
   dessen eigener Anmeldung.
 - **Anmeldung mit Cloudflare Access** (Editor, Artikelverwaltung,
   `parts_sign_in_access`): OpenECraft liest die OAuth-Metadaten, die Access
@@ -176,7 +177,7 @@ Benutzer diesem Token:
   `/.well-known/oauth-authorization-server`), registriert sich als Client mit einer
   Weiterleitung an einen Port von `127.0.0.1`, öffnet die Anmeldeseite im Webbrowser
   (PKCE S256) und tauscht die Antwort gegen ein Zugriffstoken und ein Aktualisierungstoken.
-  Sie liegen in der Windows-Anmeldeinformationsverwaltung unter Host, Port und Pfad des
+  Sie liegen in der Windows-Anmeldeinformationsverwaltung oder im macOS-Schlüsselbund unter Host, Port und Pfad des
   Servers (nur HTTPS) und werden kurz vor dem Ablauf des Zugriffstokens erneuert; eine
   abgelehnte Erneuerung entfernt die Anmeldung. Jede Anfrage sendet das Zugriffstoken
   als `Authorization: Bearer`, das Access durch sein Token des Benutzers ersetzt.
@@ -224,8 +225,8 @@ Microsoft-365-Konten an.
    mit *Allow loopback clients* ein. Der Editor und die Artikelverwaltung zeigen dann
    **Mit Cloudflare Access anmelden**, wenn Access eine Anmeldung verlangt, und die
    Kommandozeile und MCP haben das Werkzeug `parts_sign_in_access`: Der Webbrowser öffnet
-   die Anmeldung mit Entra ID, und die Anmeldung wird für den Windows-Benutzer in der
-   Anmeldeinformationsverwaltung gespeichert, gemeinsam für alle (siehe unten). Andere
+   die Anmeldung mit Entra ID, und die Anmeldung wird für den Benutzer des Computers in der
+   Anmeldeinformationsverwaltung des Systems gespeichert, gemeinsam für alle (siehe unten). Andere
    MCP-Clients melden sich selbst mit OAuth an. Skripte können ein
    [Diensttoken](https://developers.cloudflare.com/cloudflare-one/access-controls/service-credentials/service-tokens/)
    mit einer Richtlinie *Service Auth* verwenden: Sie senden `CF-Access-Client-Id` und
@@ -318,7 +319,11 @@ als `catalog:<id>`):
 Eingebaute Rollen: `reader` (read), `manufacturer` und `editor` (read, edit_parts,
 delete_parts, edit_catalogs), `admin` (alles). Die eigene Rolle eines Kontos wirkt
 weiterhin wie bisher: Ein Herstellerbenutzer hat die Herstellerrolle nur für seinen
-Hersteller.
+Hersteller. Der EPLAN-Code und der Name eines Herstellers (`SIE` und `Siemens`,
+[verwendete Codes](features/parts.md#verwendete-codes)) sind derselbe Geltungsbereich, für
+Konten und für Zuweisungen. Eine Zuweisung mit Platzhaltern gibt Rechte nur auf das, was sie
+in der vorliegenden Schreibweise trifft; eine verweigernde Zuweisung mit Platzhaltern gilt,
+wenn sie den Code oder den Namen trifft.
 
 Die Rechte an einem Artikel oder einem Katalog sind die an seinem Hersteller zusammen
 mit denen an seinem Katalog (`catalog:siemens`): Eine Zuweisung auf einen Katalog lässt

@@ -5,9 +5,12 @@
 use openecraft_analysis::{checks, reports};
 use openecraft_core::analysis::{Analysis, QueryDb};
 use openecraft_core::changes::ChangeSet;
-use openecraft_core::engine::Patch;
+use openecraft_core::engine::{Op, Origin, Patch, PropRef, TypedOp, Value};
 use openecraft_core::geom::p;
 use openecraft_core::model::{PageKind, Project, ReportId};
+use openecraft_core::symbols::Func;
+use openecraft_session::session::Session;
+use std::sync::Arc;
 
 /// xorshift64: the same sequence on every machine.
 struct Rng(u64);
@@ -215,6 +218,60 @@ fn run(name: &str, build: impl Fn() -> Project, seed: u64, steps: usize, change_
         }
         log.drain(..log.len().saturating_sub(4));
     }
+}
+
+/// The steps "Wiring" and "Ducts" of the analysis after one edit of the property `prop` of the symbol `id`, committed as
+/// the editor does: what ran again, by name. The op is made before and the comparison after, neither is counted.
+fn panel_work(s: &mut Session, cache: &mut QueryDb, id: u64, prop: PropRef, value: Value) -> (Analysis, Vec<(&'static str, usize)>) {
+    const NAMES: [&str; 11] = ["tags_in", "wire_texts", "placed_in", "placed", "wire_pages", "wiring_of", "wiring", "open_wires", "ends", "weight_pages", "enclosure_weight"];
+    let (op, rev) = (Op::Typed(TypedOp::set(&s.prj, id, prop, value).expect("symbol")), s.history.rev);
+    s.edit_ops(Origin::Editor, "edit", vec![op]).expect("edit");
+    let before = NAMES.map(|n| cache.recomputed(n));
+    cache.set_changes(s.history.changes_since(rev));
+    let an = cache.analyse(&s.prj);
+    let ran = NAMES.iter().zip(before).map(|(n, was)| (*n, cache.recomputed(n) - was)).collect();
+    let fresh = Analysis::build(&s.prj);
+    assert!(an.connections == fresh.connections && an.wiring == fresh.wiring && an.open_wires == fresh.open_wires, "wiring");
+    assert!(an.ends == fresh.ends && an.duct_fill == fresh.duct_fill && an.weights == fresh.weights, "ducts");
+    (an, ran)
+}
+
+/// A tag is a text on the wires of its symbol: the wires of other pages, the line-ups it does not reach and their weights stay,
+/// on a small and on a larger project alike.
+#[test]
+fn a_retagged_symbol_runs_the_wiring_and_the_ducts_of_its_page_only() {
+    let work = [100, 300].map(|pages| {
+        let mut s = Session::new(openecraft_core::sample::scale_project(pages), None);
+        let mut cache = QueryDb::default();
+        let first = cache.analyse(&s.prj);
+        assert!(!first.wiring.is_empty() && first.weights.len() == s.prj.layout.enclosures.len());
+        // Two main functions in the middle of the second 32 pages, so that their wires start on those, too.
+        let main = |s: &openecraft_core::model::SymbolInst, prj: &Project| s.tag.starts_with("=C") && prj.symbol(&s.sym).is_some_and(|d| matches!(d.func, Func::Main { .. }));
+        let wired_on = |page: usize, sym: usize| first.connections.iter().any(|c| c.joint.is_empty() && [c.a, c.b].iter().any(|e| (e.page, e.sym) == (page, sym)));
+        let two = |page: usize| {
+            let on = &s.prj.pages[page].symbols;
+            let mut found = (0..on.len()).filter(|&i| main(&on[i], &s.prj) && wired_on(page, i)).map(|i| on[i].id);
+            Some((found.next()?, found.next()?))
+        };
+        let (free, wired) = (44..54).find_map(two).expect("a page with two wired devices");
+
+        // Off its wires first: another edit, not counted here.
+        let (moved, _) = panel_work(&mut s, &mut cache, free, PropRef::SymbolPos, Value::Pos(p(50.0, 7.0)));
+        let (an, alone) = panel_work(&mut s, &mut cache, free, PropRef::SymbolTag, Value::Text("-K9001".into()));
+        assert!(Arc::ptr_eq(&an.connections, &moved.connections), "a tag is no part of the connections");
+        assert!(Arc::ptr_eq(&an.ends, &moved.ends) && Arc::ptr_eq(&an.open_wires, &moved.open_wires), "no wire shows the tag");
+        let (tagged, with_wires) = panel_work(&mut s, &mut cache, wired, PropRef::SymbolTag, Value::Text("-K9002".into()));
+        assert!(tagged.open_wires.iter().any(|w| w.from.starts_with("-K9002") || w.to.starts_with("-K9002")), "its wires show the new tag");
+        (alone, with_wires)
+    });
+    assert_eq!(work[0], work[1], "the work does not grow with the project");
+    let ran = |of: &[(&str, usize)], names: &[&str]| -> Vec<usize> { names.iter().map(|n| of.iter().find(|(x, _)| x == n).expect("counted").1).collect() };
+    let (alone, with_wires) = &work[1];
+    let once = ["tags_in", "wire_texts", "placed_in"];
+    let never = ["placed", "wiring_of", "wiring", "enclosure_weight"];
+    let joined = ["open_wires", "ends"];
+    assert_eq!((ran(alone, &once), ran(alone, &never), ran(alone, &joined)), (vec![1; 3], vec![0; 4], vec![0; 2]), "without wires: {alone:?}");
+    assert_eq!((ran(with_wires, &once), ran(with_wires, &never), ran(with_wires, &joined)), (vec![1; 3], vec![0; 4], vec![1; 2]), "with wires: {with_wires:?}");
 }
 
 #[test]

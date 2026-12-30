@@ -766,7 +766,7 @@ impl Tf {
 
 /// The most objects of the drawing of a symbol, those of its blocks counted at every reference, and the most bytes of one.
 pub const MAX_OBJECTS: usize = 50_000;
-pub(crate) const MAX_SYMBOL_BYTES: usize = 5 << 20;
+pub(crate) const MAX_SYMBOL_BYTES: usize = 20 << 20;
 
 /// The keys of the two ends of a line.
 type Ends = [(i64, i64); 2];

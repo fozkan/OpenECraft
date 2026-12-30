@@ -1,5 +1,6 @@
 use super::*;
 use openecraft_core::zip::ZipWriter;
+use openecraft_parts::BUILT_IN;
 use sevenz_rust2::{ArchiveEntry, ArchiveWriter};
 
 fn zip(files: &[(&str, &[u8])]) -> Vec<u8> {
@@ -28,7 +29,7 @@ const MACRO: &[u8] = br#"<EplanPxfRoot Name="a" Type="WindowMacro"/>"#;
 
 fn load(bytes: &[u8]) -> Result<Edz, String> {
     assert!(package::is_zip(bytes));
-    read(bytes, None, &[])
+    read(bytes, None, &[], &BUILT_IN)
 }
 
 fn numbers(edz: &Edz) -> Vec<&str> {
@@ -104,15 +105,32 @@ fn archives_over_the_limits_are_refused() {
     // The limit counts what the EDZ files in the archive unpack to, all together.
     let bytes = zip(&[("a.edz", &edz("ACME.1", 1 << 20)), ("b.edz", &edz("ACME.2", 1 << 20))]);
     assert!(bytes.len() < 1 << 16);
-    let limited = |limit| read_with_limit(&bytes, None, &[], limit);
+    let limited = |limit| read_with_limit(&bytes, None, &[], &BUILT_IN, limit);
     assert_eq!(limited(3 << 20).unwrap().parts.len(), 2);
     assert!(limited(3 << 19).unwrap_err().starts_with("b.edz: the EDZ archive unpacks to more than"));
     let large = zip(&[("part.xml", &vec![b' '; 1 << 20])]);
-    assert!(read_with_limit(&large, None, &[], 1 << 16).unwrap_err().contains("more than"));
+    assert!(read_with_limit(&large, None, &[], &BUILT_IN, 1 << 16).unwrap_err().contains("more than"));
     // An EDZ file written as ZIP archive keeps the limit too.
     let zipped = zip(&[("manifest.xml", b"<manifest/>"), ("items/partxml/a.xml", &part_xml("ACME.1", "")), ("padding.bin", &vec![0; 1 << 20])]);
-    assert!(read_with_limit(&zip(&[("a.edz", &zipped)]), None, &[], 1 << 19).unwrap_err().starts_with("a.edz: "));
+    assert!(read_with_limit(&zip(&[("a.edz", &zipped)]), None, &[], &BUILT_IN, 1 << 19).unwrap_err().starts_with("a.edz: "));
     let names: Vec<String> = (0..=MAX_FILES).map(|i| format!("{i}.xml")).collect();
     let many = zip(&names.iter().map(|n| (n.as_str(), &b""[..])).collect::<Vec<_>>());
     assert!(load(&many).unwrap_err().contains("10000 files"));
+}
+
+#[test]
+fn the_manufacturers_of_the_database_name_the_parts_of_every_file() {
+    let mut makers = Manufacturers::default();
+    makers.set(Some("SE"), "SE", "Sample Cables").unwrap();
+    let xml = part_xml("SE.1", r#"P_ARTICLE_MANUFACTURER="SE""#);
+    let maker = |edz: Result<Edz, String>| edz.unwrap().parts.remove(0).manufacturer;
+    assert_eq!(maker(read(&zip(&[("part.xml", &xml)]), None, &[], &makers)), "Sample Cables");
+    // The browser gives no path of the file.
+    assert_eq!(maker(crate::folder::read_with_library(std::path::Path::new("part.xml"), &xml, &[], &makers)), "Sample Cables");
+    let mut w = ArchiveWriter::new(std::io::Cursor::new(Vec::new())).unwrap();
+    w.push_archive_entry(ArchiveEntry::new_file("items/partxml/a.part.xml"), Some(xml.as_slice())).unwrap();
+    let edz = w.finish().unwrap().into_inner();
+    assert_eq!(maker(crate::folder::read_with_library(std::path::Path::new("a.edz"), &edz, &[], &makers)), "Sample Cables");
+    assert_eq!(maker(read(&zip(&[("a.edz", &edz)]), None, &[], &makers)), "Sample Cables");
+    assert_eq!(maker(load(&zip(&[("part.xml", &xml)]))), "Schneider Electric");
 }

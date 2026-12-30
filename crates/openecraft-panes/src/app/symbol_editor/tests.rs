@@ -479,3 +479,35 @@ fn a_retired_symbol_stays_in_the_list_and_is_marked() {
     let marked: Vec<_> = all.iter().flat_map(|(_, rows)| rows).map(|r| (r.key.as_str(), r.retired)).collect();
     assert_eq!(marked, [("user:used", true), ("user:spare", false), ("heater", false)]);
 }
+
+#[test]
+fn deleting_a_symbol_parts_name_lists_them_and_asks_first() {
+    use crate::test_steps::{click, no_step, one_step};
+    use openecraft_core::parts::{FunctionTemplate, Part};
+    let ctx = egui::Context::default();
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.symbols.clear();
+    prj.symbols.push(UserSymbol { key: "user:a".into(), name: "Pump".into(), ..Default::default() });
+    for n in 1..=12 {
+        let function = FunctionTemplate { symbol: "user:a".into(), ..Default::default() };
+        prj.parts.push(Part { number: format!("T.{n}"), functions: vec![function], ..Default::default() });
+    }
+    let mut session = Session::new(prj, None);
+    let mut se = SymbolEditor::default();
+    let step = no_step(&mut session, |s| {
+        let mut pane = |text: &str| click(&ctx, text, |ui| symbol_editor_pane(s, &mut se, &mut Default::default(), &[], ui));
+        pane("Delete");
+        // `click` fails when the text is not drawn: the first part, the last one shown and the rest.
+        for text in ["T.1: Function 1", "T.10: Function 1", "and 2 more parts"] {
+            pane(text);
+        }
+        pane("Cancel");
+        assert!(se.delete_ask.is_none());
+        click(&ctx, "Delete", |ui| symbol_editor_pane(s, &mut se, &mut Default::default(), &[], ui));
+        click(&ctx, "Delete", |ui| delete_ask(&s.prj, &mut se, ui.ctx())).expect("confirmed")
+    });
+    assert!(se.delete_ask.is_none());
+    let parts = session.prj.parts.clone();
+    one_step(&mut session, "remove_user_symbol", |s| symbol_step(s, &mut se, step));
+    assert!(session.prj.symbols.is_empty() && session.prj.parts == parts);
+}

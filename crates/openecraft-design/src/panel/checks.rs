@@ -90,11 +90,9 @@ pub fn item_class(prj: &Project, kinds: &HashMap<&str, BTreeSet<FnKind>>, it: &P
     .into()
 }
 
-/// First number of a part data value ("25 mm (above and below)" → 25).
+/// Length of a part data value in mm ("25 mm (above and below)" → 25, "2 m" → 2000).
 pub fn data_number(part: &Part, name: &str) -> Option<f32> {
-    let v = part.data_value(name)?;
-    let num: String = v.chars().take_while(|c| c.is_ascii_digit() || matches!(c, '.' | ',' | '-' | '+')).collect();
-    num.replace(',', ".").parse().ok()
+    crate::parts::length_mm(&part.data_value(name)?)
 }
 
 /// Free space an item needs around it, from its part data, mm.

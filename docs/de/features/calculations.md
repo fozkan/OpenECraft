@@ -85,6 +85,79 @@ nachgewiesen*, ebenso eine Leistung ohne jede Spannung. Sanftanlaufgeräte zähl
 Motor, führt den Bemessungsstrom geteilt durch 1,73 und wird damit verglichen; eines vor den
 Schützen führt den ganzen Strom.
 
+**Projekte nach einer US-Norm** werden nach den Tabellen der NFPA 79:2024 bemessen
+(Regelwerk *NFPA 79* oder *UL 508A*, oder ein neues Projekt mit den US-Konventionen)
+oder nach denen der NFPA 70:2026 (Regelwerk *NFPA 70 (NEC)*); *Bemessungstabellen* in den
+Verlegebedingungen wählt andere. Jedes Ergebnis nennt Tabelle, Spalte und Faktoren.
+Software hat diese Werte aus den Normen gelesen; kein Mensch hat sie mit den Normen
+verglichen.
+- Größen sind AWG und kcmil; eine Leitung in mm² zählt als die nächstkleinere Größe. Das
+  Bemessen der Leitungen schreibt AWG und kcmil.
+- Die Belastbarkeit hängt ab von der Temperaturbeständigkeit der Isolierung (60, 75 oder
+  90 °C) und der Anschlussklemmen (NFPA 70, 110.14(C)), der Umgebungstemperatur und der
+  Zahl der stromführenden Leiter. Ohne Angabe der Isolierung zählt die Spalte 60 °C; was
+  nur eine höhere zuließe, ist *nicht nachgewiesen*.
+- Eine Leitung muss den Strom ihrer Schutzeinrichtung führen; erlaubt ist
+  der nächste Normwert über ihrer Belastbarkeit (240.4(B)), in den Grenzen für kleine Leiter (240.4(D)). In einem
+  Motorstromkreis darf die Schutzeinrichtung größer sein (NFPA 79, Tabelle 7.2.10.1.1;
+  NFPA 70, Tabelle 430.52(C)(1)), wenn ein Überlastrelais den Motor schützt; die
+  Leitungen führen dann 125 % des größten Motors und die übrigen Lasten.
+- Der Motorstrom kommt aus den Tabellen 430.248 und 430.250, nach der Leistung in hp
+  (`10 hp`, oder einer Leistung, die eine Zeile der Tabelle ist) und der Spannung. Das
+  Überlastrelais richtet sich nach dem Typenschild: dem Bemessungsstrom des Betriebsmittels,
+  sonst dem `Current` seines Artikels. Liegt das Typenschild über der Tabelle, zählt es für
+  die Leitungen; unter 1200 1/min (Bemessungsdrehzahl) zählt der größere Wert für die
+  Leitungen, der kleinere für die Schutzeinrichtung. Ein Motor, von dem nur ein Strom
+  bekannt ist oder dessen Leistung oder Spannung die Tabellen nicht haben (7,5 kW, 400 V),
+  wird mit dem Typenschild gerechnet und ist *nicht nachgewiesen*; einer über den Tabellen
+  zählt mit dem Typenschild. Dass NFPA 70, 430.6 auch mit NFPA 79 gilt, ist unsere Lesart.
+  Ihre Ausnahmen kann ein Projekt nicht angeben: Motoren mit hohem Drehmoment, polumschaltbare
+  und Drehmomentmotoren, Spaltrohrpumpen und nur in Ampere gekennzeichnete Motoren.
+- Sicherungen nennen ihre Klasse in den technischen Daten `Fuse class` (`J time-delay`, `J fast`);
+  ohne Angabe der Trägheit zählt der niedrigere Grenzwert.
+- Ein Spannungsfall über 3 % ist eine Warnung: Der NEC empfiehlt es, er fordert es nicht.
+- Noch nicht abgedeckt, und *nicht nachgewiesen*: Leiter von Antrieben (430.122), der Schutz
+  von Transformatoren (450.5) und, wo es davon abhängt, Abzweige, DC-Motoren und Leiter der
+  Stern-Dreieck-Schaltung.
+- Jede Leitung wird nach dem beurteilt, was hinter ihr liegt: ein Stamm nach allen Lasten,
+  ein Abzweig nach den eigenen. Dünnere Abzweige zu Schutzeinrichtungen oder Motoren sind
+  *nicht nachgewiesen*, weil die Regeln für Abzweige nicht geprüft werden. Unter 14 AWG ist
+  eine Schutzeinrichtung mit höherem Bemessungsstrom *nicht nachgewiesen*, außer sie ist
+  ein elektronischer Schutzschalter, dessen Artikel das (`Trip type: electronic`) und ein
+  `Current limit` nennt.
+- Ein Überlastrelais oder Motorschutzschalter darf auf 115 % des Typenschildstroms des Motors
+  eingestellt sein (430.32), bei manchen Motoren auf 125 %: Verglichen wird sein `Current`
+  (Einstellbereich) oder die Stromeinstellung. Seine `Trip class` zählt für Motoren an 16 und
+  18 AWG; dort nennt die Schutzeinrichtung die Größen, für die sie gekennzeichnet ist
+  (`Marked for`).
+- Was der Schaltplan offen lässt, ist *nicht nachgewiesen*, nie keine Last: Ringe, parallele
+  Leitungen, ein zweiter Weg oder eine weitere Einspeisung. Neutral- und andere Rückleiter
+  werden nicht geprüft, ebenso die Leitungen am Ausgang eines Netzteils ohne
+  Schutzeinrichtung.
+- Eine Spule zählt nicht als Last; der Strom ihres Artikels ist der der Kontakte.
+- Die Adern eines Kabels zählen als stromführende Leiter, auch wenn eine kleinere Zahl
+  angegeben ist; ein Kabel liegt nie frei in Luft.
+- Eine Größe braucht ihre Einheit: `14`, `250` oder `14 THHN` sind *nicht nachgewiesen*; `2/0`
+  ist AWG, `2.5` mm².
+- Ein Motor zählt mit der Spannung seines Stromkreises, sonst mit der seines Artikels. Ohne
+  Strom auf dem Typenschild ist sein Überlastrelais *nicht nachgewiesen*, ohne Relais der Motor.
+  Von mehreren Strömen (`28/14 A` bei `230/460 V`) zählt der an der Stelle der Spannung seines
+  Stromkreises; wo das nicht klar ist, eine Spannung nicht lesbar ist oder ein Strom für
+  mehrere Spannungen steht, ist er *nicht nachgewiesen*.
+- Hinter Kontakten, Sensoren, Messgeräten und Betriebsmitteln unbekannter Funktion werden die
+  Lasten nicht verfolgt: Eine Leitung, die dort die nächste Schutzeinrichtung davor nicht
+  trägt, ist *nicht nachgewiesen*. Das Bemessen der Leitungen macht keine Leitung dünner.
+- Motoren können gegeneinander verriegelt sein, was der Schaltplan nicht sagt. Die
+  Eigenschaft *Die Motoren dahinter laufen zusammen* der Schutzeinrichtung gibt es an,
+  und dass sie es tun, auch die des Projekts für alle. Ohne sie ist eine
+  Schutzeinrichtung, die nur zulässig ist, wenn alle zusammen laufen, *nicht nachgewiesen*.
+  Motoren, die kein Schütz trennt, zählen zusammen, ein Motor hinter zwei Schützen zählt
+  einmal.
+- Die Anlaufart AC-3 ist angenommen. Ein Leistungsschalter nennt seine Auslösung in den
+  technischen Daten `Trip type` (`inverse time` oder `instantaneous`); ein unverzögert
+  auslösender ist nur in einer gelisteten Starterkombination zulässig und *nicht
+  nachgewiesen*.
+
 ## Elektrische Berechnungen und Nachweise
 
 Die Prüfungen des Kurzschlusses, der Dimensionierung von Drähten und Kabeln, des
@@ -236,7 +309,7 @@ gemeinsamer Ursache. Die Testeinrichtung der Kategorie 2 wird nicht geprüft.
   Geräte, wenn das Teilsystem keinen angibt (Anhang E), Geräte, deren T10d innerhalb
   der Gebrauchsdauer von 20 Jahren liegt, werden zum Austausch genannt; Auswertung
   *Sicherheitsfunktionen*;
-- *Regelwerke*: eingebaute Bibliotheken (IEC 60204-1, IEC 61439-1, UL 508A / NFPA 79,
+- *Regelwerke*: eingebaute Bibliotheken (IEC 60204-1, IEC 61439-1, NFPA 79, UL 508A, NFPA 70,
   ISO 13849-1, EMV) und Kundenregelwerke (JSON-Import / -Export), die die Grenzwerte
   verschärfen (Spannungsfall, Abschaltzeiten, Mindestquerschnitte, Lastreserve,
   Unsymmetrie der Außenleiter, volle Selektivität, Schirmung, Überspannungsschutz) und

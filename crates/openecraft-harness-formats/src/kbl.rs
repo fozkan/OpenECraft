@@ -560,16 +560,15 @@ pub fn container(prj: &Project, an: &Analysis, h: &Harness) -> String {
     }
 
     // ------------------------------------------------------------ protections, fixings, further parts
-    let segs_of = |seg: &str| -> Vec<usize> { if seg.is_empty() { (0..topo.segments.len()).collect() } else { topo.segment_index(seg).into_iter().collect() } };
     let mut protection_occ: Vec<X> = Vec::new();
     let mut protection_areas: Vec<Vec<X>> = (0..topo.segments.len()).map(|_| Vec::new()).collect();
     for (i, p) in h.protections.iter().enumerate() {
         let id = format!("WPO{}", i + 1);
         let number = if p.part.is_empty() { p.kind.key().to_string() } else { p.part.clone() };
         let (a, b) = (p.start.clamp(0.0, 1.0).min(p.end.clamp(0.0, 1.0)), p.end.clamp(0.0, 1.0).max(p.start.clamp(0.0, 1.0)));
-        let segs = segs_of(&p.segment);
+        let segs = topo.covered(&p.segment);
         let length: f32 = segs.iter().map(|&s| topo.segments[s].length * (b - a)).sum();
-        protection_occ.push(cid("Wire_protection_occurrence", &id).k(t("Id", p.id.as_str())).k(num("Protection_length", length, MM)).k(t("Part", protections_cat.id(&number))));
+        protection_occ.push(cid("Wire_protection_occurrence", &id).k(t("Id", p.name.as_str())).k(num("Protection_length", length, MM)).k(t("Part", protections_cat.id(&number))));
         for s in segs {
             let l = topo.segments[s].length;
             let mut area = c("Protection_area").k(t("Start_location", f(a))).k(num("Absolute_start_location", a * l, MM)).k(t("End_location", f(b))).k(num("Absolute_end_location", b * l, MM));
@@ -585,7 +584,7 @@ pub fn container(prj: &Project, an: &Analysis, h: &Harness) -> String {
         let id = format!("FXO{}", i + 1);
         let number = if fx.part.is_empty() { fx.kind.key().to_string() } else { fx.part.clone() };
         let at = fx.location.clamp(0.0, 1.0);
-        let mut x = cid("Fixing_occurrence", &id).k(t("Id", fx.id.as_str()));
+        let mut x = cid("Fixing_occurrence", &id).k(t("Id", fx.name.as_str()));
         if let Some(s) = topo.segment_index(&fx.segment) {
             let seg = &topo.segments[s];
             let q = topology::point_at(&seg.points, at);
@@ -637,7 +636,7 @@ pub fn container(prj: &Project, an: &Analysis, h: &Harness) -> String {
         .iter()
         .enumerate()
         .map(|(i, n)| {
-            let mut x = cid("Node", format!("ND{}", i + 1)).k(t("Id", n.id.as_str()));
+            let mut x = cid("Node", format!("ND{}", i + 1)).k(t("Id", n.name.as_str()));
             if n.bend_radius > 0.0 {
                 x = x.k(num("Bend_radius", n.bend_radius, MM));
             }
@@ -651,7 +650,7 @@ pub fn container(prj: &Project, an: &Analysis, h: &Harness) -> String {
         let (a, b) = topo.vectors(i);
         let control: Vec<String> = s.points.iter().map(|q| points.id(*q)).collect();
         let mut x = cid("Segment", &id)
-            .k(t("Id", s.id.as_str()))
+            .k(t("Id", s.name.as_str()))
             .ks(a.iter().map(|v| t("Start_vector", f(*v))))
             .ks(b.iter().map(|v| t("End_vector", f(*v))))
             .k(num("Virtual_length", s.length, MM))
@@ -668,7 +667,7 @@ pub fn container(prj: &Project, an: &Analysis, h: &Harness) -> String {
         segment_xml.push(x.ks(std::mem::take(&mut protection_areas[i])));
         dimensions.push(
             cid("Dimension_specification", format!("DS{}", i + 1))
-                .k(t("Id", s.id.as_str()))
+                .k(t("Id", s.name.as_str()))
                 .k(num("Dimension_value", s.length, MM))
                 .k(t("Segments", id.as_str()))
                 .k(t("Origin", format!("ND{}", s.start + 1)))

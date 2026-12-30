@@ -263,8 +263,8 @@ Kategorie ihrer Prüfung, jede das Objekt `issue:<key>` ihres Befunds; Namen `is
 (Wurzel `comment`: die Kommentare des Reviews, `comment:<id>`; Namen `comment.number`, `comment.status`,
 `comment.page`, `comment.author`, `comment.date`, `comment.text`, `comment.done`) zeigen der Bereich Meldungen
 und die Liste des Bereichs Kommentare. Die Ansichten `plc` (Wurzel `plc_point`: die Kanäle der SPS-Karten, auch
-die ohne Symbol; Namen `channel.card`, `channel.address`, `channel.name`, `channel.terminal`, `channel.kind`,
-`channel.text`, `channel.connected`, `channel.location`, `channel.placed`), `terminal_strips` (Wurzel
+die ohne Symbol, nach Station und Baugruppenträger, und eine Zeile für eine Karte ohne Kanäle; Namen `channel.card`, `channel.address`, `channel.name`, `channel.terminal`, `channel.kind`,
+`channel.text`, `channel.connected`, `channel.location`, `channel.placed`, `channel.symbolic`, `channel.station`, `channel.rack`, `channel.type`; `plc_by_type` ordnet sie nach dem Typ der Karte), `terminal_strips` (Wurzel
 `strip_terminal`: Klemmen und Reserveklemmen; `strip.tag`, `strip.terminal`, `strip.spare`) und `plugs` (Wurzel
 `plug_contact`: Stifte und unbenutzte Stifte der Steckerartikel; `plug.tag`, `plug.pin`, `plug.connected`,
 `plug.placed`) sind die der Bereiche SPS und Klemmleisten / Stecker, `plug_sides` (Wurzel `plug_side`: eine Zeile je Seite eines Stifts; `plug.tag`, `plug.pin`, `plug.side`, `plug.housing`, `plug.contacts`, `plug.connected`,
@@ -1067,6 +1067,8 @@ mit ihrer ganzen Leitung in einen Kabelbaum. `create_harness` (`tag`, sonst das 
 `edit_harness` (`tag`, `description`, `part`, `length`) und `delete_harness` legen einen Kabelbaum an, ändern und löschen
 ihn; `assign_harness` (`harness`, `connections`) nimmt Verbindungen in ihn auf, jede mit ihren beiden Enden
 (`-S1:13|-K1:A1`) oder ihrem Schlüssel und durch Semikolon getrennt, und nimmt sie mit leerem `harness` heraus.
+`place_harness` (`harness`, `enclosure`) legt einen Kabelbaum in ein Gehäuse, sodass seine gespeicherte Topologie sich
+mit ihm bewegt und die Knoten seiner Steckverbinder auf ihren Geräten stehen, und `release_harness` nimmt ihn wieder heraus.
 Die Nummer einer Verbindung steht auf ihren Definitionspunkten (gesetzte Punkte zuerst: auf
 einer Verbindung zwischen zwei Anschlüssen der entlang der Leiter näher an ihrer Quelle,
 sonst die kleinste ID); die Prüfung `conflicting_definition_points` meldet eine Verbindung,
@@ -1121,6 +1123,8 @@ SPS-Anschlüsse und Antriebe (F10.1): `set_plc_point` setzt die Funktionsdefinit
 SPS-Kanäle (F10.2): `set_plc_point` setzt auch die Kanalbezeichnung eines Anschlusses (`channel`, die Eigenschaft `plc.channel_designation`), seinen Signaltyp (`signal_type`: `DI`, `DO`, `AI`, `AO`, `F-DI`, `F-DO` oder zwei davon wie `DI/DO` für einen Multifunktionsanschluss, `plc.signal_type`), seinen Signalbereich (`signal_range`, `plc.signal_range`) und seinen Datentyp (`data_type`, `plc.data_type`). Ein Anschluss ohne eigenen Wert zeigt den des Anschlusses, den seine Karte mit seiner Bezeichnung behält, dann den der Funktionsschablone des Artikels der Karte, die er füllt: Eine Schablone hat die optionalen Felder `channel`, `signal_type`, `signal_range` und `data_type`. `get_plc_points` gibt `signal_type`, `signal_range` und `placed` aus; ein Anschluss mit zwei Funktionen hat die Art beider (`DI/DO`), Richtung und Adresse bleiben die seines Symbols. `set_plc_card_point` behält einen Anschluss auf einer Karte ohne platziertes Symbol (`card`, `designation` eindeutig auf der Karte, Kanaldaten, `address`, `symbolic`, `comment`; `remove`): `get_plc_points` führt ihn mit `placed: false` auf, und die unplatzierten Funktionen bieten ihn an, bis ein Anschluss der Karte mit seiner Bezeichnung platziert ist. Die offenen SPS-Funktionen des Artikels einer Karte ohne Gerätebeschreibung werden dort ebenfalls angeboten, mit Kanal und Signalbereich.
 
 Sicherheitskanäle, Versorgungsanschlüsse und Übernahme des Kennzeichens (F10.2): Die fehlersicheren Anschlüsse einer Karte (Signaltyp `F-DI` oder `F-DO` oder die Eigenschaft `plc.fail_safe`) mit gleicher Kanalbezeichnung sind ein Sicherheitskanalpaar, dessen einer Anschluss der aktive ist (`set_plc_point` `active`, die Eigenschaft `plc.active_channel`); `get_plc_points` gibt `fail_safe` und `active` aus. `terminal_strips_and_plc` meldet ein Paar ohne aktiven Anschluss oder mit mehreren; die Anschlüsse eines Paars teilen ihre symbolische Adresse, die kein anderer Anschluss und kein anderes Paar verwenden darf. Ein Versorgungsanschluss (`power_supply`) ohne eigene Kanalbezeichnung zeigt den Kanal des nächsten E/A-Anschlusses seiner Karte über ihm auf seiner Seite. Ein einzelner SPS-Anschluss übernimmt beim Platzieren die Karte der Gerätebox, in der er liegt, dann die des SPS-Symbols in der Suchrichtung der Seite (`page.search_direction`, `project.search_direction`), dann die zuletzt platzierte Karte.
+
+Symbolische Adressen (F10.6): Ein SPS-Anschluss hat drei symbolische Adressen. Die eingegebene (`symbolic` von `set_plc_point`, die Eigenschaft `plc.symbolic`) geht der ermittelten vor; angezeigt wird die eingegebene, sonst die ermittelte, und die Exporte der Symboltabelle, die SPS-Auswertungen und die Prüfung doppelt verwendeter symbolischer Adressen nehmen die angezeigte. Mit der Projekteinstellung `project.plc_symbolic_automatic` (`set_setting`) ermittelt die Zielverfolgung sie: das Kennzeichen des Geräts, zu dem die Verbindung des Anschlusses über Klemmen und Stecker führt, sonst die zuletzt erreichte Klemme oder den Stecker. Mit `project.plc_symbolic_fallback` erhält ein Anschluss, dessen Suche nichts findet, seine Adresse. `target_search: false` (die Eigenschaft `plc.no_target_search`) überspringt die Suche, sodass der Ersatz gilt. `get_plc_points` gibt `symbolic` (die angezeigte), `symbolic_entered` und `symbolic_determined` aus.
 
 Adressbereiche (`areas` eines Moduls in `get_plc_hardware`, als `I0:16`: Eingänge oder Ausgänge, Anfangsbyte, Größe in Bit) werden aus den Anfangsbytes und der Beschreibung einer Karte abgeleitet. `set_plc_card` nimmt `areas`, um sie zu speichern, was auch die Anfangsbytes setzt; ein neues Anfangsbyte verschiebt gespeicherte Bereiche mit, und ein leerer Text kehrt zu den abgeleiteten zurück. `plc_hardware` meldet zwei Karten eines Adressraums, deren Bereiche ein Bit teilen. `terminal_strips_and_plc` meldet eine symbolische Adresse, die von mehr als einem Punkt eines Adressraums verwendet wird, ohne Rücksicht auf Groß- und Kleinschreibung.
 
@@ -1197,6 +1201,12 @@ an seiner Stelle zeichnen.
 `place_cabinet_device` und `place_accessory` bringen die übrigen Elemente des 3D-Makros mit, in einer Gruppe mit dem
 platzierten Element, und geben sie als `macro_items` aus; ein erneut platziertes Gerät wird nur
 verschoben, auf derselben Fläche mit dem, was darauf montiert ist.
+
+`list_part_functions` gibt die Funktionen eines Artikels des Projekts aus: `function` (ihre Nummer), `kind`, `pins`,
+`description`, `symbol` und `default`. `set_part_function` setzt das `symbol`, mit dem die `function` platziert wird
+(der Schlüssel eines eingebauten Symbols, eines des Projekts oder einer Symbolvariante des Artikels, mit so vielen
+Anschlüssen; leer für das eingebaute ihrer Art), und mit `default` die Funktion, die `place_part` platziert; die Antwort
+ist die Liste. `open_templates` zeigt das `symbol` einer Vorlage, die eines nennt, und `place_open_template` platziert es.
 
 `list_part_variants` gibt die Symbolvarianten aus, die ein EPLAN-Import einem Artikel des Projekts gegeben hat
 (`eplan_variants` der Artikeldaten): `key`, `name`, `description`, `function_type`, `plc_channel`, `default`,
@@ -1424,7 +1434,37 @@ genannte bleiben. `pin_component` (`instance`, `path`, `pin`: `on`, `off`, `deta
 entscheidet für eine Komponente. Diese Befehle und `list_config_instances` antworten mit `id`,
 `name`, `macro`, `values`, `structure`, `section`, `pins`, `components` (wie viele eingeschaltet
 sind) und `errors` (`path` und `error`); `show_component_tree` mit `instance` anstelle des Makros
-gibt den ganzen Baum. `delete_config_instance` löscht die Konfiguration. Jeder ist ein Schritt.
+gibt den ganzen Baum. `generate_configuration` (`instance`, `replace`, `dry_run`) lässt die Seiten der Konfiguration
+folgen und antwortet mit `inserted`, `changed` und `deleted` (`path`, `page` und `id`),
+`conflicts` (dasselbe mit `reason`, dem Grund: Seiten, die bleiben, wie sie sind, und von Hand
+geänderte Symbole, Texte und Seitenbeschreibungen auf Seiten, die folgen, mit `child`, dem
+Schlüssel im Makro, `item`, der ID, und `name`), `replaced` (was `replace` überschrieben hat, siehe unten), `kept_devices`
+(Kennzeichen der Betriebsmittel und Kabel gelöschter Seiten, deren Daten von Hand geändert wurden
+und bleiben) und `errors`. Mit `dry_run` ist die Antwort dieselbe, und nichts wird geändert;
+`batch` mit `dry_run` listet die Änderungen jedes Objekts auf. `made_by`
+antwortet für eine solche Seite mit `instance`, `configuration` (ihrem Namen) und `path` anstelle
+von `rule` und `number`. `delete_config_instance` (`instance`, `pages`: `keep` oder `delete`,
+nötig, wenn es erzeugte Seiten gibt) löscht die Konfiguration und antwortet mit deren Namen. Jeder
+ist ein Schritt.
+
+`replace` ist eine Liste dessen, was wieder wie erzeugt sein soll, obwohl es von Hand geändert
+wurde: IDs von Seiten, Symbolen und Texten oder Einträge aus `conflicts`, wie sie sind (`id`, die
+Seite, und `child`; ein leeres `child` ist die Beschreibung, keines die Seite als Ganzes). Jeder
+Eintrag von `replaced` hat `path`, `page`, `id`, `kind` (`page`: gelöscht mit dem, was darauf war;
+`child`: ein Symbol, ein Text oder die Beschreibung; `item`: ein anderes Element; `data`: die Daten
+eines Betriebsmittels oder Kabels), `child`, `item`, `name` und `was`, die früheren Werte der
+Felder und Eigenschaften, die anders waren (leer bei Gelöschtem). Was sich nicht ersetzen lässt, bleibt mit dem Grund in
+`conflicts`. `detach_generated` (`objects`: eine solche Liste) nimmt es in einem Schritt aus dem
+Erzeugten heraus und antwortet mit `detached`: `path`, `page`, `id` und `children`, die
+herausgenommenen Schlüssel, oder null für die Seite, deren Komponente dann auf `detached`
+festgelegt ist.
+
+`convert_configurator` (`library`: die Makrobibliothek mit den Makros der Regeln, entbehrlich,
+wenn das Projekt sie behält, `name`) macht aus den Optionen und Regeln des Konfigurators ein
+Makro und eine Konfiguration und antwortet mit `instance`, `name`, `renamed` (`option` und
+`parameter`: Optionen mit neuem Namen), `kept_options` (jene, die die Bedingung einer
+Projektoption liest), `pages` und `outdated` (`path`, `page` und `id`; Letztere ändert oder
+löscht der nächste Lauf). Eine Ablehnung nennt die Gründe, einen je Zeile.
 
 Das Host-Merkmal `parallel_cable_cores` bestätigt, dass Verbraucher physischer
 Verbindungen getrennte gestaltete parallele Aderwege behalten. Importer müssen den
@@ -1786,7 +1826,7 @@ Der Befehl `edit_routing_path` (Plugin `routing`; `enclosure`, `id` und wahlweis
 
 `preferred` von `edit_routing_path` sowie `closed` und `preferred` von `set_panel_item` (nur Kabelkanäle) legen fest, welche Wege die Verlegung meidet oder für welche sie einen Umweg nimmt; `add_routing_path` und `edit_routing_path` nehmen eine `face` (etwa `door`, `left` oder `plane1a`), auf der `points` und `height` angegeben sind, sonst die Montageplatte. Die drei Felder `RoutingPath::preferred`, `PanelItem::closed` und `PanelItem::preferred` fehlen in der Projektdatei, wenn sie falsch sind (Format 2026.12.27).
 
-Die Befehle `add_route_rule` (Plugin `routing`; `wire` als `from|to`, `through` und `avoid` mit IDs von Kabelkanälen, Verlegewegen und Türübergängen, wahlweise `position`), `edit_route_rule` (`id`), `move_route_rule` (`id`, `position`) und `remove_route_rule` (`id`) ändern die geordnete Liste der Verlegeregeln, je ein Rückgängig-Schritt; `list_route_rules` gibt die Regeln mit ihren Schritten und Problemen (Roadmap 2.27). Die erste Regel hat den höchsten Vorrang. Die Prüfung `route_rules` meldet jeden übersprungenen Schritt. `route_rules` ist ein neues Feld des Layouts in der Projektdatei, weggelassen, wenn es leer ist (es braucht das Format 2026.12.27, in dem jedes Projekt geschrieben wird): `{"id": 7, "applies_to": {"Route": "-K1:2|-X1:1"}, "steps": [{"take": "Through", "object": 12}]}`. Statt `wire` hat eine allgemeine Regel `potential` (ein Name), `class` (`power`, `control` oder `signal`) oder `all` (`cables` oder `wires`), genau eines davon; `list_route_rules` gibt denselben Schlüssel zurück, und in der Projektdatei steht `{"Potential": "24V"}`, `{"Class": "Signal"}`, `"Cables"` oder `"Wires"` in `applies_to`. Seit dem Format 2026.12.27 steht in der Liste auch, wie ein Weg von Hand verlegt ist: eine Regel mit dem Ziel `{"Route": "<route>"}` (als das `{"Wire": …}` weiterhin gelesen wird), deren Schritte `{"point": {…}}` und `{"beside": {"route": …, "from": {…}, "to": {…}}}` sind. Das Feld `controls` des Layouts behält nur die Lage und die abgesetzten Enden eines Wegs; seine älteren `points`, `slant_end` und `follow` werden gelesen und zu solchen Regeln. Die Befehle für Wege behalten Namen, Parameter und Antworten; `list_route_rules` gibt diese Regeln unter dem Schlüssel `route`, und `edit_route_rule` lehnt sie ab. Eine solche Regel kann mehrere Schritte `beside` haben, in ihrer Reihenfolge: Die Verlegung verläuft neben jeder zwischen deren `from` und `to`, und die automatische Verlegung legt den Weg zwischen zweien; `follow_route` nimmt `stretch` (ab 1) für einen weiteren und gibt die Verlegungen, denen sie weiter folgt, unter `further` zurück. Die Ergänzungen sind abwärtskompatibel; `API_VERSION` bleibt unverändert.
+Die Befehle `add_route_rule` (Plugin `routing`; `wire` als `from|to`, `through` und `avoid` mit IDs von Kabelkanälen, Verlegewegen und Türübergängen, wahlweise `position`), `edit_route_rule` (`id`), `move_route_rule` (`id`, `position`) und `remove_route_rule` (`id`) ändern die geordnete Liste der Verlegeregeln, je ein Rückgängig-Schritt; `list_route_rules` gibt die Regeln mit ihren Schritten und Problemen (Roadmap 2.27). Die erste Regel hat den höchsten Vorrang. Die Prüfung `route_rules` meldet jeden übersprungenen Schritt. `route_rules` ist ein neues Feld des Layouts in der Projektdatei, weggelassen, wenn es leer ist (es braucht das Format 2026.12.27, in dem jedes Projekt geschrieben wird): `{"id": 7, "applies_to": {"Route": "-K1:2|-X1:1"}, "steps": [{"take": "Through", "object": 12}]}`. Statt `wire` hat eine allgemeine Regel `potential` (ein Name), `class` (`power`, `control` oder `signal`) oder `all` (`cables` oder `wires`), genau eines davon; `list_route_rules` gibt denselben Schlüssel zurück, und in der Projektdatei steht `{"Potential": "24V"}`, `{"Class": "Signal"}`, `"Cables"` oder `"Wires"` in `applies_to`. Seit dem Format 2026.12.27 steht in der Liste auch, wie ein Weg von Hand verlegt ist: eine Regel mit dem Ziel `{"Route": "<route>"}` (als das `{"Wire": …}` weiterhin gelesen wird), deren Schritte `{"point": {…}}` und `{"beside": {"route": …, "from": {…}, "to": {…}}}` sind. Das Feld `controls` des Layouts behält nur die Lage und die abgesetzten Enden eines Wegs; seine älteren `points`, `slant_end` und `follow` werden gelesen und zu solchen Regeln. Die Befehle für Wege behalten Namen, Parameter und Antworten; `list_route_rules` gibt diese Regeln unter dem Schlüssel `route`, und `edit_route_rule` lehnt sie ab. Eine solche Regel kann mehrere Schritte `beside` haben, in ihrer Reihenfolge: Die Verlegung verläuft neben jeder zwischen deren `from` und `to`, und die automatische Verlegung legt den Weg zwischen zweien; `follow_route` nimmt `stretch` (ab 1) für einen weiteren und gibt die Verlegungen, denen sie weiter folgt, unter `further` zurück. Die Ergänzungen sind abwärtskompatibel; `API_VERSION` bleibt unverändert. `through` und `avoid` nehmen auch Segmente eines Kabelbaums mit gespeicherter Topologie, als `-WH1:S1` (Roadmap 2.42): Der Schritt ist `{"take": "Through", "segment": 31}` und führt die Drähte, die im Kabelbaum laufen; `closed` von `set_harness_segment` hält alle Drähte aus einem Segment heraus (Format 2026.12.28).
 
 Die Befehle `add_door_crossing` (Plugin `routing`; `enclosure`, `y` und wahlweise `leaf`, `width`, `length`, `kind`, `classes`, `name`), `edit_door_crossing` (`enclosure`, `id` und was sich ändert) und `remove_door_crossing` (`enclosure`, `id`) ändern die Übergänge der Türflügel, je ein Rückgängig-Schritt; `list_door_crossings` gibt sie mit ihren Problemen, die auch die Prüfung `door_crossings` meldet (Roadmap 2.27). Drähte, Kabel und die berechnete Länge der Schläuche gehen durch sie: zuerst durch einen für ihre Art oder Klasse, dann durch den nächsten. `leaf` zählt in den Befehlen ab 1. `door_crossings` ist ein neues Feld eines Schranks in der Projektdatei, weggelassen, wenn es leer ist (es braucht das Format 2026.12.27, in dem jedes Projekt geschrieben wird); dort zählt `leaf` ab 0: `{"id": 7, "name": "C1", "leaf": 0, "y": 700, "width": 50, "kind": "Wires"}`. Die Ergänzungen sind abwärtskompatibel; `API_VERSION` bleibt unverändert.
 

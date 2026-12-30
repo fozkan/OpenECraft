@@ -253,6 +253,7 @@ Anywhere along the rail	导轨上任意位置
 Appearance	外观
 Applies to all wires of this connection; automatic numbering keeps manual numbers	适用于此连接的所有导线；自动编号会保留手动编号
 Applies to report pages, the PDF and the print export.	适用于报表页、PDF 和打印导出。
+Applies to the whole project, as in Connections › Cross references	适用于整个项目，与 连接 › 交叉引用 中的设置相同
 Apply conditions	应用条件
 Apply connection definitions	应用连接定义
 Apply designations	应用标识
@@ -544,6 +545,7 @@ Click where four wires meet: the bridge leads the connection from one side to th
 Click where it is in the site plan	在总平面图中单击其位置
 Click where the air-termination rods go on the roofs in the site plan	在总平面图中单击接闪杆在屋顶上的位置
 Click where the earth rods go in the site plan	在总平面图中单击垂直接地极的位置
+Click where the first copy goes: the others follow at the same distance · Esc or right click to cancel	单击第一个副本的位置: 其余副本以相同距离排列 · Esc 或右键单击取消
 Click where the macro {} goes	单击宏 {} 的放置位置
 Click where the middle of a freestanding PV array goes in the site plan	在总平面图中单击地面光伏阵列中心所在的位置
 Click where the middle of a freestanding PV array goes · Esc: stop	单击地面光伏阵列中心所在的位置 · Esc：结束
@@ -727,6 +729,8 @@ DXF / DWG…	DXF / DWG…
 DXF import failed: {}	DXF 导入失败：{}
 DXF imported as page {}: {} drawing elements, {} texts	已将 DXF 导入为页 {}：{} 个图形元素，{} 个文本
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	已将 DXF 导入为页 {}：{} 个图形元素，{} 个文本（未导入：{}）
+Dark grey	深灰
+Dark grid	深色栅格
 Dash-dot	点划线
 Dashed	虚线
 Data of the project: {}	项目数据：{}
@@ -775,6 +779,7 @@ Delete template	删除模板
 Delete the group	删除组
 Delete the layer; its items move to the default layer	删除图层；其元素将移到默认图层
 Delete the property and all its values	删除该属性及其所有值
+Delete the symbol {}?	删除符号 {}?
 Delete this workspace	删除此工作区
 Delete variant	删除变体
 Delete zone	删除安装区
@@ -845,6 +850,7 @@ Disconnection of distribution circuits	配电电路的切断
 Disconnection of final circuits	终端电路的切断
 Distance	距离
 Distance from devices, rails and busbars	与设备、导轨和母线的距离
+Distance in mm	距离 (mm)
 Distance of signals and fluids from power	信号和流体与动力线路的距离
 Distance of the opening from the left end of the wall, seen from inside the room	从房间内看，开口距墙左端的距离
 Distance of the points	点距
@@ -1171,6 +1177,7 @@ Fullest stretch	最满段
 Function properties	功能属性
 Function text of the functions in this column that have none of their own (device list, terminal, plug and PLC diagrams)	此列中没有自身功能文本的功能所使用的功能文本（设备列表、端子图、插头图和 PLC 图）
 Function texts	功能文本
+Function {}	功能 {}
 Functions of the parts	部件的功能
 Functions of the project data not placed yet	项目数据中尚未放置的功能
 Furniture	家具
@@ -1361,6 +1368,7 @@ In the browser only services that allow requests from web pages work (Anthropic 
 In the filtered rows	在已筛选的行中
 In the middle of the first wire	在第一条导线的中间
 In the middle of the front or right slope, on a flat roof tilted towards the front; move it to its place	在前坡或右坡中间，平屋顶上向前倾斜；将其移到位置
+In the page editor, the symbol editor, the floor plan and the field view; never printed or exported	用于页面编辑器、符号编辑器、平面图和现场视图；不会打印或导出
 In the project	项目中
 In the structure of the current page	在当前页的结构中
 Include manually set numbers	包括手动设置的编号
@@ -1460,6 +1468,7 @@ Label field	标签字段
 Labeling scheme	标记方案
 Landscape	横向
 Large dot	大圆点
+Large points	大点
 Larger texts and buttons for a touch screen at the workbench	为工作台触摸屏提供更大的文字和按钮
 Larger than the drawing area of the page ({} x {} mm)	大于页面的绘图区域（{} x {} mm）
 Largest	最大值
@@ -1509,6 +1518,8 @@ Level of this kind of message	此类消息的级别
 Level {} added to building {}; new rooms go onto it	已向建筑物 {1} 添加楼层 {0}；新房间将放在该层
 Level {} of building {}	建筑 {1} 的楼层 {0}
 Library	库
+Light grey	浅灰
+Light grid	浅色栅格
 Lighting calculation: the rooms of a level with their luminaires and the calculated illuminance as a map	照明计算：楼层的房间及其灯具，以及作为分布图的计算照度
 Lighting data	照明数据
 Lighting results	照明结果
@@ -1616,6 +1627,8 @@ Measure in the site plan: click two points for the distance, how far east and no
 Measured	测量值
 Measures against common cause failure (at least 65 points)	防止共因失效的措施（至少 65 分）
 Median illuminance outside	室外照度中位数
+Medium grid	中等栅格
+Medium points	中点
 Merge a symbol library file	合并符号库文件
 Merge devices	合并设备
 Merged with the parts already known: {}	已与已知部件合并：{}
@@ -2157,6 +2170,7 @@ Place in the site plan	在总平面图中放置
 Place text	放置文本
 Place the georeferenced point everything is measured from	放置用于测量一切的地理参考点
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	在总平面图中放置设施的地理参考点；其坐标在建筑窗格中输入，所有点都从它测量
+Place with the mouse	用鼠标放置
 Placed by hand	手动放置
 Placed by hand; choosing a side places them anew.	已手动放置；选择一侧会重新放置它们。
 Placed here: {}	放置在此处：{}
@@ -2446,7 +2460,6 @@ Reset to automatic placement	恢复自动放置
 Reset to level above	重置为上一级别
 Reset to standard	重置为标准
 Restart and update	重新启动并更新
-Restore	恢复
 Restore down	向下还原
 Restored as it was last saved	已恢复到上次保存的状态
 Restored without the changes of the other side of the merge: the copy has both sides	已恢复,但不含合并另一方的更改:副本中保留了双方内容
@@ -2793,6 +2806,7 @@ Slat distance	叶片间距
 Slat width	叶片宽度
 Slot depth	开槽深度
 Slots	插槽
+Small points	小点
 Smallest	最小值
 Smallest cross-section of control circuits	控制电路的最小截面积
 Smallest cross-section of power circuits	主电路的最小截面积
@@ -2982,7 +2996,7 @@ The aspect ratio is kept.	保持纵横比。
 The assistant may change the project; you allow each change	助手可以更改项目；每项更改都需您允许
 The assistant reads the project and answers; it changes nothing	助手读取项目并回答；不做任何更改
 The assistant sends your requests, what goes along with them (page, selection, messages of the check) and the results of its tools to the AI service you chose. Its terms decide what happens with them.	助手会将您的请求、随附内容（页、选择、检查消息）及其工具的结果发送给您选择的 AI 服务。该服务的条款决定如何处理这些内容。
-The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project.	助手使用您连接的 AI 服务和您自己的密钥。密钥保存在系统的安全存储中（Windows）或仅在本次会话中保留；绝不会保存在设置或项目中。
+The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows, macOS) or for this session only; never in the settings or the project.	助手使用您连接的 AI 服务和您自己的密钥。密钥保存在系统的安全存储中（Windows、macOS）或仅在本次会话中保留；绝不会保存在设置或项目中。
 The assistant wants to change the project: {}	助手请求更改项目：{}
 The band of 500 mm around the task area, as far as it lies in the room	任务区周围 500 mm 的带，只计其位于房间内的部分
 The browser cannot store the project any more, and it is not tried again: the changes are only in the memory of this page. Keep it open and use Save, which downloads the project as a file.	浏览器无法再保存项目，也不会重试：更改仅保存在本页面的内存中。请保持页面打开，并使用“保存”，它会将项目下载为文件。
@@ -3022,6 +3036,7 @@ The devices do not fit onto the rail	设备无法放入导轨
 The devices of the simulation with their state, voltage and current, and the scenarios of the project	仿真的设备及其状态、电压和电流，以及项目的场景
 The dictionary is empty: collect the texts from the project.	词典为空：请从项目中收集文本。
 The differences changed meanwhile	差异在此期间已更改
+The direction only counts with Chain	方向仅在链中有效
 The disk image could not be opened	无法打开磁盘映像
 The distance must be a finite number	距离必须是有限的数字
 The door seen from the front: door devices and cutouts	从正面看柜门：柜门设备和开孔
@@ -3113,6 +3128,7 @@ The page type, plot frame, title block, structure, description and the whole con
 The pages are already in the order of their designation	页已按其标识排序
 The pages it generated stay	其生成的页保留
 The pages, page templates, plot frames and page types that chose it get the default	选择它的页、页模板、图框和页类型改用默认标题栏
+The paper of the pages, forms and the panel layout on the screen, in the light and the dark theme; dark sheets have light lines. Prints and exports stay on white paper	屏幕上页面、表单和安装板布局的纸张颜色，用于浅色和深色主题；深色图纸上的线条为浅色。打印和导出仍使用白纸
 The part of the placed symbol could not be assigned.	无法分配已放置符号的部件。
 The part picture is no longer in the symbol	部件图片已不在符号中
 The parts database is shared by all projects. Parts are copied into a project when they are assigned to a device.	部件数据库由所有项目共享。将部件分配给设备时，部件会被复制到项目中。
@@ -3203,6 +3219,7 @@ The share of the light the glass lets through (light transmittance)	玻璃透过
 The share of the light the slats reflect	叶片反射的光线占比
 The share of the opening its frame and bars take	框架和格栅占开口的比例
 The share of the working plane where the daylight alone is enough in at least half of the hours of use	工作面上仅靠日光在至少一半使用小时内就足够的占比
+The short and long names of the manufacturers and suppliers	制造商和供应商的简称和全称
 The side of {} is open	{} 的侧面是开放的
 The standard {} has a macro of this name: that one is inserted.	标准 {} 中有同名的宏：插入的是该宏。
 The standard {} has a template of this name: choose another name	标准 {} 已有同名模板：请换一个名称
@@ -3243,10 +3260,12 @@ Theme	主题
 There are several planned devices {} in the segment: change the tag of one of them	规划段中有多个已规划设备 {}：请更改其中一个的位号
 There are several segments {}: rename one of them	有多个规划段 {}：请重命名其中一个
 These options came along without their configurator condition, which the target does not have or does not meet: {}	这些选项已复制，但不带配置器条件，因为目标没有该条件或不满足该条件：{}
+These parts of the project name the symbol. Without it the built-in symbol of the kind stands in:	项目的以下部件指定了此符号。没有该符号时，将使用该类型的内置符号代替:
 These settings are edited in their panes:	这些设置在各自的窗格中编辑：
 They stay and shine with the field; otherwise the field takes their place	它们保留并与阵列一起发光；否则阵列取代它们
 They stay kept and are tried again at the next start.	它们会继续保留，并在下次启动时重试。
 Thickness	厚度
+Thin lines	细线
 Thinner air needs more air flow	空气越稀薄，所需风量越大
 This drawing is no exported title block. Export one as DXF or DWG first, place your own in it with a CAD program and import that file.	此图纸不是导出的标题栏。请先将标题栏导出为 DXF 或 DWG，在 CAD 程序中放入您自己的标题栏，然后导入该文件。
 This editor has the project open: close it, then try again	此编辑器已打开该项目:请先关闭,然后重试

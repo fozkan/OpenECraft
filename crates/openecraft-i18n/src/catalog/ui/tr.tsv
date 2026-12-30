@@ -20,12 +20,14 @@ Add language	Dil ekle
 Add marked parts to the parts database ({})	İşaretli parçaları parça veritabanına ekle ({})
 Add restricted area	Yasak alan ekle
 Add to the parts database	Parça veritabanına ekle
+Added or changed by you	Sizin eklediğiniz veya değiştirdiğiniz
 Adds the macros of the file to the macro library	Dosyadaki makroları makro kütüphanesine ekler
 All parts are up to date	Tüm parçalar güncel
 Already in the parts database	Zaten parça veritabanında
 An accessory cannot have accessories of its own.	Bir aksesuarın kendi aksesuarları olamaz.
 Apply {} updates	{} güncellemeyi uygula
 Areas of the enclosure kept free of devices (placing) or of cutouts and holes (cut-out); place and size in the coordinates of the face, as its items have them.	Panoda cihaz (yerleştirme) ya da kesim ve delik (kesim) bulunmayan alanlar; konum ve boyut, öğelerindeki gibi yüzeyin koordinatlarında.
+Change {}	{} girdisini değiştir
 Check the parts database for updates	Parça veritabanında güncellemeleri kontrol et
 Checking for part updates…	Parça güncellemeleri kontrol ediliyor…
 Clearance front	Ön mesafe
@@ -44,6 +46,7 @@ Could not save the screenshot: {}	Ekran görüntüsü kaydedilemedi: {}
 Create from the 3D model	3D modelden oluştur
 Cut-out	Kesim
 Datasheet (URL)	Veri sayfası (URL)
+Delete {}	{} girdisini sil
 Deleted catalog {}	{} kataloğu silindi
 Deleted part {}	{} parçası silindi
 Deleted user {}	{} kullanıcısı silindi
@@ -56,6 +59,7 @@ Downloaded {} ({} bytes)	{} indirildi ({} bayt)
 Downloading parts…	Parçalar indiriliyor…
 Drag it onto a schematic page to place it, an enclosure also into Enclosures and rooms	Yerleştirmek için bir şema sayfasına sürükleyin, panoyu ayrıca Muhafazalar ve odalar içine
 Draws the edges of the 3D model that are visible from the front	3D modelin önden görünen kenarlarını çizer
+Drop every added, changed and deleted entry?	Eklenen, değiştirilen ve silinen tüm girdiler bırakılsın mı?
 EPLAN numbers	EPLAN numaraları
 EPLAN product groups	EPLAN ürün grupları
 Expected result (optional)	Beklenen sonuç (isteğe bağlı)
@@ -79,6 +83,7 @@ Import PNG / JPG…	PNG / JPG içe aktar…
 Import STL / OBJ / STEP / IGES / IFC / JT…	STL / OBJ / STEP / IGES / IFC / JT içe aktar…
 Import SVG / DXF…	SVG / DXF içe aktar…
 Import its model…	Modelini içe aktar…
+Imports enter the long name (Siemens) for the short name (SIE) as manufacturer and supplier, the export to EPLAN writes the short name. Stored parts are not rewritten.	İçe aktarmalar kısa ad (SIE) yerine uzun adı (Siemens) üretici ve tedarikçi olarak yazar, EPLAN'a dışa aktarma kısa adı yazar. Kayıtlı parçalar yeniden yazılmaz.
 In the door in front of the part when it is mounted on the mounting plate	Montaj plakasına monte edildiğinde parçanın önündeki kapıda
 In the door, when they differ from the cutouts	Kapıda, kesimlerden farklı olduklarında
 Insert the list complete	Listeyi tümüyle ekle
@@ -96,6 +101,7 @@ Loading favorites…	Sık kullanılanlar yükleniyor…
 Loading the history…	Geçmiş yükleniyor…
 Loading users…	Kullanıcılar yükleniyor…
 Loading {}…	{} yükleniyor…
+Long name	Uzun ad
 Makes it the main function, which is placed when no variant is chosen	Onu, varyant seçilmediğinde yerleştirilen ana fonksiyon yapar
 Mark for adding to the parts database	Parça veritabanına eklemek için işaretle
 Max. mm²	Maks. mm²
@@ -141,6 +147,7 @@ Report copied. Keep it to submit on GitHub when you are online.	Rapor kopyaland�
 Report copied. Paste it into the GitHub issue form and submit it there.	Rapor kopyalandı. GitHub issue formuna yapıştırın ve orada gönderin.
 Reporting a bug opens GitHub in your browser with the details the form shows; nothing is sent before.	Hata bildirmek, GitHub'ı tarayıcınızda formun gösterdiği ayrıntılarla açar; öncesinde hiçbir şey gönderilmez.
 Reports are public. A GitHub account is needed to submit them.	Raporlar herkese açıktır. Göndermek için bir GitHub hesabı gerekir.
+Restore the built-in entries	Yerleşik girdileri geri yükle
 Restricted areas: {}	Yasak alanlar: {}
 Retake screenshot	Ekran görüntüsünü yeniden al
 Review your report on GitHub and submit it there.	Raporunuzu GitHub'da gözden geçirin ve orada gönderin.
@@ -150,7 +157,7 @@ Save screenshot…	Ekran görüntüsünü kaydet…
 Save the file	Dosyayı kaydet
 Saved part {}	{} parçası kaydedildi
 Saved the library {}	{} kütüphanesi kaydedildi
-Saves the sign-in securely for this Windows user; OpenECraft, the command line and MCP use it. Signing out removes it.	Oturumu bu Windows kullanıcısı için güvenli şekilde kaydeder; OpenECraft, komut satırı ve MCP bunu kullanır. Oturumu kapatmak kaydı siler.
+Saves the sign-in securely for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Oturumu bilgisayarın bu kullanıcısı için güvenli şekilde kaydeder; OpenECraft, komut satırı ve MCP bunu kullanır. Oturumu kapatmak kaydı siler.
 Saving favorites…	Sık kullanılanlar kaydediliyor…
 Saving {}…	{} kaydediliyor…
 Scale to the width of the part	Parçanın genişliğine ölçekle
@@ -163,9 +170,10 @@ Select a part to see its details.	Ayrıntılarını görmek için bir parça se�
 Select a row, then click into the view to place it.	Bir satır seçin, ardından yerleştirmek için görünüme tıklayın.
 Server revision	Sunucu revizyonu
 Set as default	Varsayılan yap
+Short name	Kısa ad
 Show everything (Home)	Tümünü göster (Home)
 Signing out…	Oturum kapatılıyor…
-Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it. Signing out removes it.	Web tarayıcısında Cloudflare Access ile oturum açar ve oturumu bu Windows kullanıcısı için kaydeder; OpenECraft, komut satırı ve MCP bunu kullanır. Oturumu kapatmak onu kaldırır.
+Signs in with Cloudflare Access in the web browser and saves the sign-in for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Web tarayıcısında Cloudflare Access ile oturum açar ve oturumu bilgisayarın bu kullanıcısı için kaydeder; OpenECraft, komut satırı ve MCP bunu kullanır. Oturumu kapatmak onu kaldırır.
 Smallest conductor the clamp takes (0: not known)	Klemensin aldığı en küçük iletken (0: bilinmiyor)
 Stands on the floor of a room	Bir odanın zemininde durur
 Stands on the floor of a room, like pumps, tanks and compressors	Pompalar, tanklar ve kompresörler gibi bir odanın zemininde durur
@@ -182,18 +190,23 @@ The address of the server and your settings are kept in your user folder on this
 The drawing ({} × {} mm) differs from the mounting data ({} × {} mm); it is stretched to the mounting data.	Çizim ({} × {} mm) montaj verilerinden ({} × {} mm) farklı; montaj verilerine uzatılır.
 The editor connects only to the servers you set up: parts servers, project servers, the EPLAN Data Portal and Autodesk Vault receive your requests, your sign-in and what you save to them. Their operators have privacy notices of their own.	Düzenleyici yalnızca sizin ayarladığınız sunuculara bağlanır: parça sunucuları, proje sunucuları, EPLAN Data Portal ve Autodesk Vault isteklerinizi, oturum açma bilgilerinizi ve bunlara kaydettiklerinizi alır. Bunların işletmecilerinin kendi gizlilik bildirimleri vardır.
 The file of the manufacturer with the light a luminaire sends in every direction; the lighting calculation uses it	Bir armatürün her yöne gönderdiği ışığı içeren üretici dosyası; aydınlatma hesabı onu kullanır
+The long name is missing.	Uzun ad eksik.
 The model ({} × {} × {}) differs from the mounting data ({} × {} × {}); it is stretched to the mounting data.	Model ({} × {} × {}) montaj verilerinden ({} × {} × {}) farklı; montaj verilerine göre esnetilir.
 The one exception is the preset parts server: the public parts server of the OpenECraft project, https://parts-server.openecraft.org, receives your requests and the IP address of your device when the program connects to it. Enter the address of another parts server to use that one instead.	Tek istisna önceden ayarlı parça sunucusudur: OpenECraft projesinin herkese açık parça sunucusu, https://parts-server.openecraft.org, program ona bağlandığında isteklerinizi ve cihazınızın IP adresini alır. Bunun yerine başka bir parça sunucusu kullanmak için onun adresini girin.
+The part is placed with this function. Without a mark it is placed with its default symbol variant or its first function. Click again to take the mark away.	Parça bu fonksiyonla yerleştirilir. İşaret yoksa varsayılan sembol varyantıyla veya ilk fonksiyonuyla yerleştirilir. İşareti kaldırmak için yeniden tıklayın.
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	Parça yöneticisi çerez yerleştirmez. Sunucunun adresini ve ayarlarınızı tarayıcınızın depolama alanında tutar; tarayıcının site verilerini temizlemek bunları kaldırır. Erişim belirteci ve parolanız saklanmaz.
 The parts manager uses no tracking and no analytics; nothing is sent to the makers of OpenECraft.	Parça yöneticisi izleme ve analiz kullanmaz; OpenECraft geliştiricilerine hiçbir şey gönderilmez.
 The parts server has no library {} yet	Parça sunucusunda henüz {} kütüphanesi yok
 The project does not have this symbol yet: place the variant first	Projede bu sembol henüz yok: önce varyantı yerleştirin
 The report includes the version, the system and counts of what the open project holds, but no project contents. Review the details before sharing them.	Rapor sürümü, sistemi ve açık projenin içerdiklerinin sayılarını içerir, ancak proje içeriği içermez. Paylaşmadan önce ayrıntıları gözden geçirin.
 The screenshot is not attached by itself: copy or save it, then add it to the GitHub issue form.	Ekran görüntüsü kendiliğinden eklenmez: kopyalayın veya kaydedin, ardından GitHub issue formuna ekleyin.
+The short name is missing.	Kısa ad eksik.
 The successor is not in this parts list	Halef bu parça listesinde yok
+The symbol the function is placed with; by its kind: the built-in one	Fonksiyonun yerleştirildiği sembol; türüne göre: yerleşik olan
 The symbols of the EPLAN macro of the part. What is set or removed here stays when the part is imported again.	Parçanın EPLAN makrosundaki semboller. Burada ayarlanan veya kaldırılanlar, parça yeniden içe aktarıldığında korunur.
 The web editor sets no cookies. It keeps your settings and the data to restore your work in the storage of your browser; clearing the site data of the browser removes them.	Web düzenleyicisi çerez yerleştirmez. Ayarlarınızı ve çalışmanızı geri yüklemek için gereken verileri tarayıcınızın depolama alanında tutar; tarayıcının site verilerini temizlemek bunları kaldırır.
 This part is an accessory	Bu parça bir aksesuardır
+This short name is already that of {}.	Bu kısa ad zaten kullanılıyor: {}.
 To find updates, OpenECraft asks GitHub for the latest release when it starts, unless you switch that off in the settings; GitHub receives the IP address of your computer.	Güncellemeleri bulmak için OpenECraft, ayarlardan kapatmadığınız sürece başlatıldığında GitHub'a en son sürümü sorar; GitHub bilgisayarınızın IP adresini alır.
 Top group	Ana grup
 Top group {}, product group {}, subgroup {}	Ana grup {}, ürün grubu {}, alt grup {}

@@ -111,6 +111,7 @@ pub mod extra;
 pub mod page_graphics;
 pub mod unreadable;
 pub mod file_format;
+pub mod part_symbols;
 pub use file_format::FileFormat;
 pub use jumper_links::{JumperEnd, JumperLink};
 pub use page_graphics::{PageGraphics, PageGraphicsMut, RecentPages};
@@ -175,7 +176,9 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// ([`SymbolInst::outline`]), what AI agents may change of the checks and the seals of inspection reports, which it
 /// would drop on a save, as it would the earth resistance of the supply ([`electrical::Supply::earth_resistance`]).
 /// A safety subsystem can be without a category and state an identical second channel ([`safety::Subsystem`]), both
-/// left out where they say nothing: 0.1.8 would read a missing category as category 3. 2026.12.22 names the device or cable of a
+/// left out where they say nothing: 0.1.8 would read a missing category as category 3. The installation conditions
+/// can name the sizing tables and what those of the NFPA ask for ([`electrical::Conditions::nfpa`]), left out when not
+/// set, which 0.1.8 would drop on a save. 2026.12.22 names the device or cable of a
 /// holder by its id in the store form (`{"id": 17}`, roadmap 2.2b PR 5c: symbols, wires, connection
 /// and cable definitions, the layout, harnesses, side tables). The builds before would read the ids
 /// as no tag, so they refuse the file; every project is written in it. They would also drop the
@@ -195,6 +198,8 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// The project can have display languages ([`translation::Languages::display`]) and a free text the languages it
 /// shows ([`TextItem::languages`], roadmap F22.3), both left out when not set.
 /// A part can have mounting points and a macro of its maker (roadmap 4.5), which the builds before would drop on a save.
+/// 2026.12.28 writes numbers as the IDs of the nodes, segments, protections and fixings of harnesses and in what refers to
+/// them (roadmap 2.42), where the builds before read texts. Reading an older file gives them ([`harness::Harness`]).
 ///
 /// The one place that names the format of the unreleased work: the format of the last release
 /// until a change needs a new one, which is named after the date of that change until its own
@@ -3041,6 +3046,24 @@ pub enum InterruptionMode {
     /// next page with the name, an incoming point to the outgoing points of the previous
     /// one (`+24V` running over many pages).
     Chain,
+}
+
+impl InterruptionMode {
+    pub const ALL: [InterruptionMode; 4] = [InterruptionMode::All, InterruptionMode::Star, InterruptionMode::Pairs, InterruptionMode::Chain];
+
+    /// Name in the command line and MCP.
+    pub const fn code(self) -> &'static str {
+        match self {
+            InterruptionMode::All => "all",
+            InterruptionMode::Star => "star",
+            InterruptionMode::Pairs => "pairs",
+            InterruptionMode::Chain => "chain",
+        }
+    }
+
+    pub fn from_code(code: &str) -> Option<InterruptionMode> {
+        Self::ALL.into_iter().find(|m| m.code().eq_ignore_ascii_case(code.trim()))
+    }
 }
 
 /// How cross references are shown: `/3.4`, `/3.4.B`, `=A1/3.4` …

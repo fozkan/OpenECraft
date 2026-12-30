@@ -75,7 +75,7 @@ Add the motor cable and insert the cable diagram.	Lisää moottorikaapeli ja lii
 After IEC 60909-0 for a radial low-voltage network: the voltage factor is 1.1 for the highest and 0.95 for the lowest current.	IEC 60909-0:n mukaan säteittäiselle pienjänniteverkolle: jännitekerroin on 1,1 suurimmalle ja 0,95 pienimmälle virralle.
 After a power failure the relay stays off when the voltage returns: the machine does not start again by itself.	Sähkökatkon jälkeen rele pysyy pois päältä jännitteen palatessa: kone ei käynnisty uudelleen itsekseen.
 After the sign of the product come the letter of the class and a number: -Q1 is the first switching device of its plant and location.	Tuoteaspektin merkin jälkeen tulevat luokan kirjaintunnus ja numero: -Q1 on laitoksensa ja sijaintinsa ensimmäinen kytkinlaite.
-All documents in the repository	Kaikki dokumentit repositoriossa
+All documents in the repository	Kaikki dokumentit tietovarastossa
 All of it is in the current release and described in the documentation.	Kaikki tämä sisältyy nykyiseen versioon ja on kuvattu dokumentaatiossa.
 All videos	Kaikki videot
 All {} symbols as one KiCad symbol library, their connection points on the 100 mil grid of KiCad: add it in Preferences › Manage Symbol Libraries. Every symbol page has its symbol alone as well.	Kaikki {} symbolia yhtenä KiCad-symbolikirjastona, liitäntäpisteet KiCadin 100 mil -ruudukossa: lisää se kohdassa Asetukset › Hallitse symbolikirjastoja. Jokaisella symbolisivulla on myös oma symboli erikseen.
@@ -102,7 +102,6 @@ Before you switch	Ennen kuin vaihdat
 Below the lower value the magnetic release does not trip; above the upper value it trips within 0.1 s. In between it may do either.	Alarajan alapuolella magneettinen laukaisin ei laukea; ylärajan yläpuolella se laukeaa 0,1 s kuluessa. Välialueella kumpi tahansa on mahdollista.
 Between converter and motor a shielded motor cable is usual against interference, its shield connected over a large area at both ends.	Taajuusmuuttajan ja moottorin välillä käytetään häiriöiden estämiseksi yleensä suojattua moottorikaapelia, jonka suojavaippa maadoitetaan laaja-alaisesti molemmista päistä.
 Bill of materials, terminal, cable and plug diagrams as live pages, own drawn forms and a project check that follows every change.	Osaluettelo sekä riviliitin-, kaapeli- ja pistoliitinkaaviot ajan tasalla pysyvinä sivuina, itse piirretyt lomakkeet ja projektin tarkistus, joka seuraa jokaista muutosta.
-Black	Musta
 Blue	Sininen
 Both are free and open source, but made for different work. KiCad designs printed circuit boards. OpenECraft documents control cabinets, machines and buildings: devices with tags, terminal strips, cables, reports and the panel in 3D. Many projects need both, and the two exchange their data.	Molemmat ovat ilmaisia ja avointa lähdekoodia, mutta tehty eri työhön. KiCad suunnittelee piirilevyjä. OpenECraft dokumentoi keskuskaappeja, koneita ja rakennuksia: laitteet laitetunnuksineen, riviliitinrimat, kaapelit, raportit ja keskus 3D:nä. Moni projekti tarvitsee molempia, ja ohjelmat vaihtavat tietoja keskenään.
 Both are free and open source. QElectroTech is a long-standing program for drawing electrical schematics. OpenECraft is younger and device-oriented: the schematic is a model that writes the reports, checks itself and carries on into the panel layout.	Molemmat ovat ilmaisia ja avointa lähdekoodia. QElectroTech on pitkään käytössä ollut ohjelma sähköpiirikaavioiden piirtämiseen. OpenECraft on nuorempi ja laitelähtöinen: piirikaavio on malli, joka kirjoittaa raportit, tarkistaa itsensä ja jatkuu kaappiasennukseen.
@@ -1009,7 +1008,7 @@ The {} symbols that come with OpenECraft: IEC 60617 for schematics, NFPA, GB, GO
 There is no page at this address. It may have moved, or the address has a typing error. These pages lead on.	Tässä osoitteessa ei ole sivua. Se on ehkä siirretty, tai osoitteessa on kirjoitusvirhe. Nämä sivut vievät eteenpäin.
 These are the commands of the command line and the MCP server, run on the project of the demo above.	Nämä ovat komentorivin ja MCP-palvelimen komennot, jotka suoritetaan yllä olevan demon projektiin.
 Third-party licenses	Kolmansien osapuolten lisenssit
-This document in the repository	Tämä dokumentti repositoriossa
+This document in the repository	Tämä dokumentti tietovarastossa
 This page is drawn right now by the editor's own code, running in your browser.	Tämän sivun piirtää juuri nyt editorin oma koodi, joka toimii selaimessasi.
 Three contactors and a timer start a motor in star and switch it to delta.	Kolme kontaktoria ja aikarele käynnistävät moottorin tähtikytkennässä ja vaihtavat sen kolmioon.
 Three-phase	Kolmivaiheinen
@@ -1118,7 +1117,6 @@ Which one fits?	Mikä sopii sinulle?
 Which operating systems does OpenECraft run on?	Missä käyttöjärjestelmissä OpenECraft toimii?
 Which standards do the symbols follow?	Mitä standardeja symbolit noudattavat?
 Which type the object is, new in the edition of 2022: %3RT2015	Minkä tyyppinen kohde on, uutta vuoden 2022 painoksessa: %3RT2015
-White	Valkoinen
 Why does the machine not start again after a power failure? -K1 drops out with the voltage and opens its holding contact; only Start closes the circuit again.	Miksi kone ei käynnisty uudelleen sähkökatkon jälkeen? -K1 päästää jännitteen kadotessa ja avaa pitokoskettimensa; vasta Start-painike sulkee piirin uudelleen.
 Why is the push button called -S1 and the lamp -P1? The letter says what a device does after IEC 81346-2: S for a manual operation, P for an indication.	Miksi painikkeen tunnus on -S1 ja merkkivalon -P1? Kirjain kertoo laitteen tehtävän IEC 81346-2:n mukaan: S käsikäytölle ja P ilmaisulle.
 Why it suits a classroom	Miksi se sopii luokkahuoneeseen

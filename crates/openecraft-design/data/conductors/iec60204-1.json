@@ -1,0 +1,33 @@
+{
+ "id": "iec60204-1",
+ "standard": "IEC 60204-1",
+ "edition": "",
+ "note": "The values the program has always used: copper, PVC, one circuit. The edition and the installation method (the program named B2) are not established.",
+ "rules": "iec60204-1",
+ "columns": [70],
+ "ambient": 40,
+ "loaded": 3,
+ "ampacity": [
+  {
+   "table": "table 6",
+   "install": "raceway",
+   "material": "copper",
+   "rows": [
+    ["0.75 mm²", 7.6],
+    ["1 mm²", 10.4],
+    ["1.5 mm²", 13.5],
+    ["2.5 mm²", 18.3],
+    ["4 mm²", 25.0],
+    ["6 mm²", 32.0],
+    ["10 mm²", 44.0],
+    ["16 mm²", 60.0],
+    ["25 mm²", 77.0],
+    ["35 mm²", 97.0],
+    ["50 mm²", 117.0],
+    ["70 mm²", 149.0],
+    ["95 mm²", 180.0],
+    ["120 mm²", 208.0]
+   ]
+  }
+ ]
+}

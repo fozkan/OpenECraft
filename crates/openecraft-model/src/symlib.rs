@@ -517,6 +517,20 @@ impl Project {
         })
     }
 
+    /// The IEC symbol `key` stands for: of a national set the one it is drawn like, of the project the one it is a copy of,
+    /// directly or through other copies, while it has the same function. `key` itself for one that is neither.
+    pub fn origin_symbol<'a>(&'a self, key: &'a str) -> &'a str {
+        let mut at = key;
+        // Copies that name each other in a circle end here.
+        for _ in 0..8 {
+            at = match project_symbol(self, at) {
+                Some(u) if !u.based_on.is_empty() && self.symbol(&u.based_on).is_some_and(|d| d.func == u.func) => &u.based_on,
+                _ => break,
+            };
+        }
+        symbols::iec_equivalent(at).unwrap_or(at)
+    }
+
     fn own_symbol_kind(&self, key: &str) -> Option<openecraft_parts::FnKind> {
         use openecraft_parts::FnKind;
         let known = |key: &str| {

@@ -11,7 +11,15 @@ pub(crate) mod windows;
 #[cfg(windows)]
 pub(crate) use windows as native;
 
-#[cfg(not(windows))]
+#[cfg(target_os = "macos")]
+pub(crate) mod macos;
+#[cfg(target_os = "macos")]
+pub(crate) use macos as native;
+
+/// Whether this platform keeps secrets in the OS credential store (Windows Credential Manager or macOS Keychain).
+pub const HAS_NATIVE_STORE: bool = cfg!(any(windows, target_os = "macos"));
+
+#[cfg(not(any(windows, target_os = "macos")))]
 pub(crate) mod native {
     use super::CredentialError;
     pub fn load(_: &str) -> Result<Option<String>, CredentialError> { Ok(None) }
@@ -39,10 +47,12 @@ pub enum Operation { Read, Save, Forget }
 
 impl std::fmt::Display for CredentialError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        // The codes of the Keychain are negative numbers.
+        let code = self.code as i32;
         let message = match self.operation {
-            Operation::Read => tr_fmt!("Could not read the saved credential (system error {})", self.code),
-            Operation::Save => tr_fmt!("Could not save the credential (system error {})", self.code),
-            Operation::Forget => tr_fmt!("Could not remove the saved credential (system error {})", self.code),
+            Operation::Read => tr_fmt!("Could not read the saved credential (system error {})", code),
+            Operation::Save => tr_fmt!("Could not save the credential (system error {})", code),
+            Operation::Forget => tr_fmt!("Could not remove the saved credential (system error {})", code),
         };
         f.write_str(&message)
     }
@@ -74,16 +84,16 @@ pub trait CredentialStore {
     fn renewing_access(&self, _url: &str) -> Result<Option<RenewalLock>, CredentialError> { Ok(None) }
 }
 
-/// Windows Credential Manager, current user, this computer. Other platforms retain
-/// session-only tokens; there is deliberately no plaintext fallback.
+/// OS credential store (Windows Credential Manager or macOS Keychain), current user, this computer.
+/// Other platforms retain session-only tokens; there is deliberately no plaintext fallback.
 pub struct SystemCredentialStore;
 
 impl SystemCredentialStore {
-    pub fn available_for(url: &str) -> bool { cfg!(windows) && target_name(url).is_some() }
+    pub fn available_for(url: &str) -> bool { HAS_NATIVE_STORE && target_name(url).is_some() }
     /// A sign-in of this parts server can be remembered.
-    pub fn sign_in_available_for(url: &str) -> bool { cfg!(windows) && sign_in_target(url).is_some() }
+    pub fn sign_in_available_for(url: &str) -> bool { HAS_NATIVE_STORE && sign_in_target(url).is_some() }
     /// A sign-in with Cloudflare Access to this parts server can be made and kept.
-    pub fn access_available_for(url: &str) -> bool { cfg!(windows) && access_target(url).is_some() }
+    pub fn access_available_for(url: &str) -> bool { HAS_NATIVE_STORE && access_target(url).is_some() }
 }
 
 impl CredentialStore for SystemCredentialStore {

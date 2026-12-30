@@ -63,13 +63,13 @@ pub trait CredentialStore {
     }
 }
 
-/// Windows Credential Manager, current OS user on this computer. Other desktops
-/// and the browser are session-only, with no plaintext persistence fallback.
+/// OS credential store (Windows Credential Manager or macOS Keychain), current OS user on this computer.
+/// Other desktops and the browser are session-only, with no plaintext persistence fallback.
 pub struct SystemCredentialStore;
 
 impl SystemCredentialStore {
     pub fn available_for(server: &str, user: &str) -> bool {
-        cfg!(windows) && Account::new(server, user).is_some()
+        crate::credentials::HAS_NATIVE_STORE && Account::new(server, user).is_some()
     }
 }
 

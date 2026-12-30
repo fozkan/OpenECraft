@@ -243,6 +243,10 @@ fn the_network_and_the_rules_of_a_large_cabinet_are_shown_in_time() {
     prj.layout.enclosures[0].items.retain(|i| i.id != 9100);
     assert!(ui.drawing(&prj, &an, 0).0.len() < unselected.0.len());
     assert!(ui.kept.problems(&prj, &an).iter().any(|i| i.message().contains("is gone")));
+    // An edited harness can close a segment a rule names: told anew with the same analysis.
+    let told = ui.kept.problems(&prj, &an);
+    prj.harnesses.push(Default::default());
+    assert!(!Rc::ptr_eq(&told, &ui.kept.problems(&prj, &an)));
     let (before, id) = (ui.drawing(&prj, &an, 0), an.id);
     an.id = id + 1;
     assert!(!Rc::ptr_eq(&before, &ui.drawing(&prj, &an, 0)));
@@ -255,5 +259,5 @@ fn a_rule_can_be_given_a_door_crossing_from_the_menu() {
     prj.layout.enclosures[0].door_crossings.push(openecraft_core::routing3d::DoorCrossing { id, name: "C1".into(), y: 100.0, width: 50.0, ..Default::default() });
     let name = format!("door crossing C1 ({})", prj.layout.enclosures[0].name);
     assert!(objects(&prj, 0).contains(&(id, name.clone())));
-    assert_eq!(step_text(&prj, Take::Avoid, id), format!("not through: {name}"));
+    assert_eq!(step_text(&prj, &routing3d::RouteStep::Object { take: Take::Avoid, object: id }), Some(format!("not through: {name}")));
 }

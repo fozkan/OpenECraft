@@ -17,6 +17,7 @@ use openecraft_core::translation;
 use openecraft_ui::icons::{self, Icon};
 use egui::{Key, RichText};
 use openecraft_api::params::Args;
+use openecraft_canvas::env::Sheet;
 use serde_json::Map;
 use crate::dock::{LeftTab, Pane, ToolPane};
 pub mod arrange_ui;
@@ -203,12 +204,19 @@ pub struct ShellState {
     pub xref_page: openecraft_core::model::XrefPage,
     /// Extend the schematic placement crosshair to the edges of the canvas.
     pub full_crosshair: bool,
+    /// Multiple copy places the copies with the mouse, not at a distance in mm.
+    pub copy_with_mouse: bool,
     /// Lengths and angles are shown and typed at the cursor (Edit › Coordinates › Dynamic input).
     pub dynamic_input: bool,
     /// What switched-off options keep on the pages is hidden, not drawn faint (View › Switched-off options).
     pub hide_switched_off: bool,
-    /// The dark theme draws the sheets white, as on paper (`openecraft_canvas::env::dark_sheets`).
+    /// The dark theme draws the sheets white: what was stored before `sheet`, kept in step with it
+    /// for older versions.
     pub white_sheets: bool,
+    /// The sheets chosen in Settings › Appearance; none: as `white_sheets` says ([`ShellState::sheet`]).
+    pub sheet: Option<Sheet>,
+    /// The look of the grid of the flat views (`openecraft_canvas::grid`).
+    pub grid: openecraft_canvas::grid::Look,
     /// The choices of the last export of a symbol or title block as a drawing.
     pub drawing_export: symbol_editor::DrawingExport,
     /// Cross-select mode: the schematic and the panel layout select the same.
@@ -289,9 +297,12 @@ impl Default for ShellState {
             frame_stats: false,
             xref_page: openecraft_core::model::XrefPage::Full,
             full_crosshair: false,
+            copy_with_mouse: false,
             dynamic_input: true,
             hide_switched_off: false,
             white_sheets: true,
+            sheet: None,
+            grid: Default::default(),
             drawing_export: Default::default(),
             cross_select: false,
             highlight_device: true,
@@ -317,6 +328,18 @@ impl Default for ShellState {
 }
 
 impl ShellState {
+    /// The sheets to draw in the dark or light theme. Without a choice of the user those of the
+    /// versions before: white, in the dark theme dark where that was switched on.
+    pub fn sheet(&self, dark: bool) -> Sheet {
+        self.sheet.unwrap_or(if dark && !self.white_sheets { Sheet::DarkGrey } else { Sheet::White })
+    }
+
+    /// The user chose `sheet`, for both themes.
+    pub fn set_sheet(&mut self, sheet: Sheet) {
+        self.sheet = Some(sheet);
+        self.white_sheets = !sheet.is_dark();
+    }
+
     /// The check at start switched off before the policies of updates: off it stays.
     pub fn migrate_update_check(&mut self) {
         if !self.update_check {

@@ -1,0 +1,3 @@
+- **Cable sizing on large projects:** the check no longer takes minutes or longer where many devices feed each other over several ways.
+- **Checks of large projects are faster:** the check of the cable definitions builds the connections of the project once instead of once for every definition line, and the cable sizing finds the voltage of a load once.
+- **T-junctions joined over several ways:** the search for the connections of T-junctions that are connected with each other over parallel ways is limited; before, the time doubled with every parallel way.

@@ -60,6 +60,7 @@ mod rules;
 mod sample;
 mod shortcircuit;
 mod sizing;
+mod sizing_nfpa;
 mod solar_strings;
 mod strips;
 mod svg;

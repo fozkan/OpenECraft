@@ -480,7 +480,6 @@ Cylinder, single-acting	Cilindro de simples ação
 DC +	CC +
 DC -	CC -
 DC control circuits should be blue (IEC 60204-1, 13.2.4)	Os circuitos de comando CC devem ser azuis (IEC 60204-1, 13.2.4)
-DC control circuits should be blue (NFPA 79, 13.2.4)	Os circuitos de comando CC devem ser azuis (NFPA 79, 13.2.4)
 DC/DC converter	Conversor CC/CC
 DGP {}	DGP {}
 DIN 40719-2 / IEC 61346-2 (older schematics)	DIN 40719-2 / IEC 61346-2 (esquemas antigos)
@@ -973,7 +972,6 @@ Inductive sensor, 2-wire	Sensor indutivo, 2 fios
 Inductive sensor, 3-wire	Sensor indutivo, 3 fios
 Inductor	Indutor
 Inductor, choke	Indutor, reator
-Industrial control panels for North America: listed components, AWG cross-sections, conductor colours	Painéis de controle industrial para a América do Norte: componentes listados, seções AWG, cores dos condutores
 Info	Informação
 Initial value	Valor inicial
 Inner wall	Parede interna
@@ -1148,6 +1146,7 @@ Macro {} comes from standard {}, further down the list than {}	A macro {} vem da
 Macro {} has no variant {}	A macro {} não tem a variante {}
 Macro {}: the project no longer has the macro this box was placed from. Update the box first	Macro {}: o projeto já não tem a macro a partir da qual esta caixa foi colocada. Atualize primeiro a caixa
 Macro {}: the project no longer has the macro this box was placed from. Updating the box draws the one of the standard {} instead	Macro {}: o projeto já não tem a macro a partir da qual esta caixa foi colocada. Atualizar a caixa desenha em seu lugar a da norma {}
+Macros {} and {} have the same item number {}	As macros {} e {} têm o mesmo número de item {}
 Magnetic sensor	Sensor magnético
 Magnetic trip current	Corrente de disparo magnético
 Main bonding	Equipotencialização principal
@@ -2709,7 +2708,6 @@ Zener diode	Diodo Zener
 above	em cima
 accepted	aceito
 added	adicionado
-and {} more parts	e mais {} peças
 and {} more task areas	e mais {} áreas de tarefa
 another sender took over the lock	outro remetente assumiu o bloqueio
 auto: {} (cable {})	auto: {} (cabo {})

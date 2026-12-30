@@ -452,7 +452,6 @@ Cylinder, single-acting	シリンダー、単動
 DC +	DC +
 DC -	DC -
 DC control circuits should be blue (IEC 60204-1, 13.2.4)	DC 制御回路は青にしてください (IEC 60204-1、13.2.4)
-DC control circuits should be blue (NFPA 79, 13.2.4)	DC 制御回路は青にしてください (NFPA 79、13.2.4)
 DC/DC converter	DC/DC コンバーター
 DGP {}	DGP {}
 DIN 40719-2 / IEC 61346-2 (older schematics)	DIN 40719-2 / IEC 61346-2 (旧来の回路図)
@@ -932,7 +931,6 @@ Inductive sensor, 2-wire	誘導形センサー (2 線式)
 Inductive sensor, 3-wire	誘導形センサー (3 線式)
 Inductor	インダクター
 Inductor, choke	インダクター、チョーク
-Industrial control panels for North America: listed components, AWG cross-sections, conductor colours	北米向け産業用制御盤: リスト登録部品、AWG 断面積、導体の色
 Info	情報
 Initial value	初期値
 Inner wall	内壁
@@ -1094,6 +1092,7 @@ Macro {} comes from standard {}, further down the list than {}	マクロ {} は�
 Macro {} has no variant {}	マクロ {} にはバリアント {} がありません
 Macro {}: the project no longer has the macro this box was placed from. Update the box first	マクロ {}: この枠の配置元のマクロはプロジェクトにもうありません。先に枠を更新してください
 Macro {}: the project no longer has the macro this box was placed from. Updating the box draws the one of the standard {} instead	マクロ {}: この枠の配置元のマクロはプロジェクトにもうありません。枠を更新すると、代わりに規格 {} のマクロが描かれます
+Macros {} and {} have the same item number {}	マクロ {} と {} の項目番号が同じです: {}
 Magnetic sensor	磁気センサー
 Magnetic trip current	瞬時引き外し電流
 Main bonding	主等電位ボンディング
@@ -2597,7 +2596,6 @@ Zener diode	ツェナーダイオード
 above	上
 accepted	受理
 added	追加
-and {} more parts	ほか {} 個の部品
 and {} more task areas	ほか {} 個の作業領域
 another sender took over the lock	別の送信者がロックを取得しました
 auto: {} (cable {})	自動: {} (ケーブル {})

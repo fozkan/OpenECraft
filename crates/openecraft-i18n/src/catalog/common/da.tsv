@@ -50,6 +50,7 @@ Average illuminance	Middelbelysningsstyrke
 Barrier	Afskærmning
 Below	Under
 Bill of materials	Stykliste
+Black	Sort
 Bold	Fed
 Bottom	Bund
 Bottom with removable gland plate	Bund med aftagelig flangeplade
@@ -758,6 +759,7 @@ Reset filter	Nulstil filter
 Resistor	Modstand
 Resolution	Opløsning
 Responsible for the content	Ansvarlig for indholdet
+Restore	Gendan
 Result	Resultat
 Reviewer	Korrekturlæser
 Revision	Revision
@@ -1007,6 +1009,7 @@ Warning	Advarsel
 Warnings	Advarsler
 Weather file (EPW)	Vejrfil (EPW)
 Weight	Vægt
+White	Hvid
 Why the message is accepted	Hvorfor meddelelsen er accepteret
 Width	Bredde
 Width and height must be greater than 0	Bredde og højde skal være større end 0
@@ -1027,6 +1030,7 @@ Yes	Ja
 Yes / no	Ja / nej
 Zs max (Ω)	Zs maks. (Ω)
 access denied	adgang nægtet
+and {} more parts	og {} flere artikler
 approved	godkendt
 bonded	tilsluttet
 female	hun

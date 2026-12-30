@@ -21,6 +21,7 @@ use openecraft_core::{cabledef, conndef, forms, properties, props, references, s
 use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::row_menu::{self, Offered};
 use super::attrs::{Attr, PlaceRows};
+use super::xref_ui::interruption_title;
 use egui::RichText;
 
 mod attrs;
@@ -72,8 +73,9 @@ fn point_types(ui: &mut egui::Ui, selected: impl Fn(bool) -> bool) -> Option<boo
     clicked
 }
 
-/// The type of the interruption points `syms` of a page in one row, with a button that takes it away: the step to do.
-pub fn interruption_direction(ui: &mut egui::Ui, prj: &Project, pi: usize, syms: &[usize]) -> Option<Step> {
+/// The type of the interruption points `syms` of a page in one row, with a button that takes it away, and what the points
+/// of the project refer to: the step to do.
+pub fn interruption_direction(ui: &mut egui::Ui, prj: &Project, plugins: &Plugins, pi: usize, syms: &[usize]) -> Option<Step> {
     let page = &prj.pages[pi];
     let directions: Vec<Option<bool>> = syms.iter().map(|&i| references::chain_direction(prj, &page.symbols[i])).collect();
     let all = |d: Option<bool>| directions.iter().all(|own| *own == d);
@@ -87,7 +89,34 @@ pub fn interruption_direction(ui: &mut egui::Ui, prj: &Project, pi: usize, syms:
     });
     row.response.on_hover_text(tr("In a chain an incoming point refers to the previous page, an outgoing one to the next. From the arrow: to the right or down is outgoing."));
     let rows = syms.iter().map(|&i| (i, page.symbols[i].id)).collect();
-    row.inner.map(|value| Step::InterruptionDirection(pi, rows, value.into()))
+    let mode = interruption_mode(ui, prj, plugins);
+    row.inner.map(|value| Step::InterruptionDirection(pi, rows, value.into())).or(mode)
+}
+
+/// What the interruption points of the project refer to, as in the cross reference settings, below their type, which only
+/// counts in a chain: the step to do.
+fn interruption_mode(ui: &mut egui::Ui, prj: &Project, plugins: &Plugins) -> Option<Step> {
+    let mode = prj.xref.interruptions;
+    if mode != InterruptionMode::Chain {
+        ui.weak(tr("The direction only counts with Chain"));
+    }
+    let can = plugins.command("set_cross_references").is_some();
+    let mut chosen = mode;
+    ui.label(tr("Interruption points refer to"));
+    ui.add_enabled_ui(can, |ui| {
+        let title = interruption_title(mode);
+        let combo = egui::ComboBox::from_id_salt("intr_mode").selected_text(title).width(ui.available_width()).truncate().show_ui(ui, |ui| {
+            for m in InterruptionMode::ALL {
+                ui.selectable_value(&mut chosen, m, interruption_title(m));
+            }
+        });
+        combo.response.on_hover_text(title);
+    });
+    if !can {
+        ui.weak(tr("The plugin of this command is switched off"));
+    }
+    ui.weak(tr("Applies to the whole project, as in Connections › Cross references"));
+    (chosen != mode).then_some(Step::InterruptionMode(chosen))
 }
 
 /// A type of the interruption point as a button: its arrow to the right, with a dot at the connection point and the
@@ -758,7 +787,7 @@ fn layer_commands(names: &[String], rename: Option<(String, String)>, remove: Op
 }
 
 /// The line-type table of the project: the edit of its rows as a step, and the commands of
-/// its buttons (a new line type, one removed).
+/// its names and buttons (a new line type, one renamed, one removed).
 fn line_type_table(ui: &mut egui::Ui, table: &[graphics::LineTypeDef]) -> (Option<Step>, Vec<(&'static str, serde_json::Value)>) {
     let mut out = Vec::new();
     let mut rows = table.to_vec();
@@ -781,7 +810,26 @@ fn line_type_table(ui: &mut egui::Ui, table: &[graphics::LineTypeDef]) -> (Optio
         ui.end_row();
         for (i, t) in rows.iter_mut().enumerate() {
             let menu = row_menu::begin(ui, ("line type", &t.name));
-            ui.label(&t.name);
+            // The name is edited in a scratch copy and renamed once on Enter or when the field is left.
+            let buffer = ui.make_persistent_id(("line_type_name", &t.name));
+            let mut name = ui.data(|d| d.get_temp::<String>(buffer)).unwrap_or_else(|| t.name.clone());
+            let problem = graphics::line_type_rename_problem(table, &t.name, &name);
+            let mut edit = openecraft_ui::ui_kit::text_field(ui, &mut name, 110.0);
+            if problem.is_some() {
+                edit = edit.text_color(ui.visuals().error_fg_color);
+            }
+            let r = ui.add(edit);
+            let r = match problem {
+                Some(p) => r.on_hover_text(p),
+                None => r,
+            };
+            let mut renamed = None;
+            if r.lost_focus() {
+                ui.data_mut(|d| d.remove::<String>(buffer));
+                renamed = (name.trim() != t.name).then_some(name);
+            } else if r.has_focus() {
+                ui.data_mut(|d| d.insert_temp(buffer, name));
+            }
             // The pattern is edited as text and taken while it reads as numbers.
             let buffer = ui.make_persistent_id(("line_type_pattern", i));
             let mut text = ui.data(|d| d.get_temp::<String>(buffer)).unwrap_or_else(|| graphics::pattern_text(&t.pattern));
@@ -821,7 +869,10 @@ fn line_type_table(ui: &mut egui::Ui, table: &[graphics::LineTypeDef]) -> (Optio
                 }
             });
             if icons::button(ui, Icon::Delete, tr("Delete the line type; its shapes and layers keep the look older versions draw")).clicked() {
+                // The click also ends the editing of the name, which goes with the line type.
                 out.push(("remove_line_type", serde_json::json!({ "name": t.name })));
+            } else if let Some(name) = renamed {
+                out.push(("rename_line_type", serde_json::json!({ "line_type": t.name, "name": name })));
             }
             ui.end_row();
             menu.end(ui);
@@ -1154,6 +1205,8 @@ impl PropertiesState<'_> {
         if let Some(outgoing) = ui.horizontal_wrapped(|ui| point_types(ui, |outgoing| self.editor.place_outgoing == outgoing)).inner {
             self.editor.place_outgoing = outgoing;
         }
+        let mode = interruption_mode(ui, &self.session.prj, self.plugins);
+        self.drawing_steps(mode.into_iter().collect());
         let keys = &self.editor.shortcuts;
         ui.weak(tr_fmt!(
             "The next point is placed with this type; placed points keep theirs · {} other type · {} turns it",

@@ -46,6 +46,9 @@
       },
       "type": "object"
     },
+    "generated": {
+      "type": "boolean"
+    },
     "id": {
       "type": "number"
     },
@@ -76,6 +79,715 @@
     },
     "locked": {
       "type": "boolean"
+    },
+    "macro_boxes": {
+      "items": {
+        "properties": {
+          "children": {
+            "properties": {
+              "f1": {
+                "properties": {
+                  "item": {
+                    "type": "number"
+                  },
+                  "kind": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "k1": {
+                "properties": {
+                  "item": {
+                    "type": "number"
+                  },
+                  "kind": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "k1_2": {
+                "properties": {
+                  "item": {
+                    "type": "number"
+                  },
+                  "kind": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "k1_3": {
+                "properties": {
+                  "item": {
+                    "type": "number"
+                  },
+                  "kind": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "m1": {
+                "properties": {
+                  "item": {
+                    "type": "number"
+                  },
+                  "kind": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "q1": {
+                "properties": {
+                  "item": {
+                    "type": "number"
+                  },
+                  "kind": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "q1_2": {
+                "properties": {
+                  "item": {
+                    "type": "number"
+                  },
+                  "kind": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "s1": {
+                "properties": {
+                  "item": {
+                    "type": "number"
+                  },
+                  "kind": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "s2": {
+                "properties": {
+                  "item": {
+                    "type": "number"
+                  },
+                  "kind": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "t1": {
+                "properties": {
+                  "item": {
+                    "type": "number"
+                  },
+                  "kind": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "text_29": {
+                "properties": {
+                  "item": {
+                    "type": "number"
+                  },
+                  "kind": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "text_30": {
+                "properties": {
+                  "item": {
+                    "type": "number"
+                  },
+                  "kind": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "text_31": {
+                "properties": {
+                  "item": {
+                    "type": "number"
+                  },
+                  "kind": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "text_32": {
+                "properties": {
+                  "item": {
+                    "type": "number"
+                  },
+                  "kind": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "text_33": {
+                "properties": {
+                  "item": {
+                    "type": "number"
+                  },
+                  "kind": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "x": {
+                "properties": {
+                  "item": {
+                    "type": "number"
+                  },
+                  "kind": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "x1": {
+                "properties": {
+                  "item": {
+                    "type": "number"
+                  },
+                  "kind": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "x1_2": {
+                "properties": {
+                  "item": {
+                    "type": "number"
+                  },
+                  "kind": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "x1_3": {
+                "properties": {
+                  "item": {
+                    "type": "number"
+                  },
+                  "kind": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "x1_4": {
+                "properties": {
+                  "item": {
+                    "type": "number"
+                  },
+                  "kind": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "x_10": {
+                "properties": {
+                  "item": {
+                    "type": "number"
+                  },
+                  "kind": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "x_11": {
+                "properties": {
+                  "item": {
+                    "type": "number"
+                  },
+                  "kind": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "x_2": {
+                "properties": {
+                  "item": {
+                    "type": "number"
+                  },
+                  "kind": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "x_3": {
+                "properties": {
+                  "item": {
+                    "type": "number"
+                  },
+                  "kind": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "x_4": {
+                "properties": {
+                  "item": {
+                    "type": "number"
+                  },
+                  "kind": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "x_5": {
+                "properties": {
+                  "item": {
+                    "type": "number"
+                  },
+                  "kind": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "x_6": {
+                "properties": {
+                  "item": {
+                    "type": "number"
+                  },
+                  "kind": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "x_7": {
+                "properties": {
+                  "item": {
+                    "type": "number"
+                  },
+                  "kind": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "x_8": {
+                "properties": {
+                  "item": {
+                    "type": "number"
+                  },
+                  "kind": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "x_9": {
+                "properties": {
+                  "item": {
+                    "type": "number"
+                  },
+                  "kind": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
+          "drawn": {
+            "type": "number"
+          },
+          "id": {
+            "type": "number"
+          },
+          "items": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "made_by": {
+            "properties": {
+              "instance": {
+                "type": "number"
+              },
+              "path": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": {
+            "type": "string"
+          },
+          "prints": {
+            "properties": {
+              "children": {
+                "properties": {
+                  "f1": {
+                    "properties": {
+                      "device": {
+                        "type": "string"
+                      },
+                      "own": {
+                        "type": "number"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "k1": {
+                    "properties": {
+                      "device": {
+                        "type": "string"
+                      },
+                      "own": {
+                        "type": "number"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "k1_2": {
+                    "properties": {
+                      "device": {
+                        "type": "string"
+                      },
+                      "own": {
+                        "type": "number"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "k1_3": {
+                    "properties": {
+                      "device": {
+                        "type": "string"
+                      },
+                      "own": {
+                        "type": "number"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "m1": {
+                    "properties": {
+                      "device": {
+                        "type": "string"
+                      },
+                      "own": {
+                        "type": "number"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "q1": {
+                    "properties": {
+                      "device": {
+                        "type": "string"
+                      },
+                      "own": {
+                        "type": "number"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "q1_2": {
+                    "properties": {
+                      "device": {
+                        "type": "string"
+                      },
+                      "own": {
+                        "type": "number"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "s1": {
+                    "properties": {
+                      "device": {
+                        "type": "string"
+                      },
+                      "own": {
+                        "type": "number"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "s2": {
+                    "properties": {
+                      "device": {
+                        "type": "string"
+                      },
+                      "own": {
+                        "type": "number"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "t1": {
+                    "properties": {
+                      "device": {
+                        "type": "string"
+                      },
+                      "own": {
+                        "type": "number"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "text_29": {
+                    "properties": {
+                      "own": {
+                        "type": "number"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "text_30": {
+                    "properties": {
+                      "own": {
+                        "type": "number"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "text_31": {
+                    "properties": {
+                      "own": {
+                        "type": "number"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "text_32": {
+                    "properties": {
+                      "own": {
+                        "type": "number"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "text_33": {
+                    "properties": {
+                      "own": {
+                        "type": "number"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "x": {
+                    "properties": {
+                      "own": {
+                        "type": "number"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "x1": {
+                    "properties": {
+                      "device": {
+                        "type": "string"
+                      },
+                      "own": {
+                        "type": "number"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "x1_2": {
+                    "properties": {
+                      "device": {
+                        "type": "string"
+                      },
+                      "own": {
+                        "type": "number"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "x1_3": {
+                    "properties": {
+                      "device": {
+                        "type": "string"
+                      },
+                      "own": {
+                        "type": "number"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "x1_4": {
+                    "properties": {
+                      "device": {
+                        "type": "string"
+                      },
+                      "own": {
+                        "type": "number"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "x_10": {
+                    "properties": {
+                      "own": {
+                        "type": "number"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "x_11": {
+                    "properties": {
+                      "own": {
+                        "type": "number"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "x_2": {
+                    "properties": {
+                      "own": {
+                        "type": "number"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "x_3": {
+                    "properties": {
+                      "own": {
+                        "type": "number"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "x_4": {
+                    "properties": {
+                      "own": {
+                        "type": "number"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "x_5": {
+                    "properties": {
+                      "own": {
+                        "type": "number"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "x_6": {
+                    "properties": {
+                      "own": {
+                        "type": "number"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "x_7": {
+                    "properties": {
+                      "own": {
+                        "type": "number"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "x_8": {
+                    "properties": {
+                      "own": {
+                        "type": "number"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "x_9": {
+                    "properties": {
+                      "own": {
+                        "type": "number"
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              },
+              "description": {
+                "type": "number"
+              },
+              "others": {
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "rows": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "source": {
+            "type": "number"
+          },
+          "structure": {
+            "properties": {
+              "function": {
+                "type": "string"
+              },
+              "location": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "values": {
+            "properties": {
+              "number": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "variant": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "made_by": {
+      "properties": {
+        "instance": {
+          "type": "number"
+        },
+        "path": {
+          "type": "string"
+        }
+      },
+      "type": "object"
     },
     "name": {
       "type": "string"

@@ -7,7 +7,7 @@
 //! merged line by line (`Key: value`, the import's value for the same key), accessories
 //! and the parts an accessory fits are united.
 
-use crate::{Component, Part};
+use crate::{Component, Manufacturers, Part, BUILT_IN};
 use serde_json::Value;
 
 /// Fields of the known part that stay whatever the import says: OpenECraft's
@@ -42,6 +42,11 @@ fn normal(s: &str) -> String {
 /// else the only part with that order number.
 /// A variant, imported or known, is known by its number only: the order number it has may be that of the whole part.
 pub fn find_known<'a>(part: &Part, known: &[&'a Part]) -> Option<&'a Part> {
+    find_known_with(part, known, &BUILT_IN)
+}
+
+/// [`find_known`] with the manufacturers of a parts database.
+fn find_known_with<'a>(part: &Part, known: &[&'a Part], makers: &Manufacturers) -> Option<&'a Part> {
     if let Some(k) = known.iter().find(|k| k.number.eq_ignore_ascii_case(&part.number)) {
         return Some(k);
     }
@@ -50,9 +55,9 @@ pub fn find_known<'a>(part: &Part, known: &[&'a Part]) -> Option<&'a Part> {
         return None;
     }
     let same: Vec<&'a Part> = known.iter().copied().filter(|k| !k.is_variant() && normal(&k.order_number) == order).collect();
-    let maker = normal(&part.manufacturer);
+    let maker = normal(makers.shown(&part.manufacturer));
     let related = |k: &Part| {
-        let other = normal(&k.manufacturer);
+        let other = normal(makers.shown(&k.manufacturer));
         !maker.is_empty() && !other.is_empty() && (other.contains(&maker) || maker.contains(&other))
     };
     if let Some(k) = same.iter().find(|k| related(k)) {
@@ -135,8 +140,8 @@ pub fn merge(known: &Part, imported: &Part) -> Part {
     out.accessories = union(&known.accessories, &imported.accessories);
     out.required_accessories = union(&known.required_accessories, &imported.required_accessories);
     out.fits = union(&known.fits, &imported.fits);
-    out.eplan_choices = known.eplan_choices.over(&imported.eplan_choices);
-    out.drop_removed_eplan_variants();
+    out.eplan_choices.clone_from(&imported.eplan_choices);
+    out.keep_eplan_choices(known);
     if out.variant_of == out.number {
         (out.variant_of, out.variant) = Default::default();
     }
@@ -147,10 +152,15 @@ pub fn merge(known: &Part, imported: &Part) -> Part {
 /// each one that is a known part is merged into it and gets its number; the references
 /// between the imported parts (accessories, fits, components, successor) follow.
 pub fn merge_imported<'a>(imported: Vec<Part>, known: impl IntoIterator<Item = &'a Part>) -> Merged {
+    merge_imported_with(imported, known, &BUILT_IN)
+}
+
+/// [`merge_imported`] with the manufacturers of a parts database.
+pub fn merge_imported_with<'a>(imported: Vec<Part>, known: impl IntoIterator<Item = &'a Part>, makers: &Manufacturers) -> Merged {
     let known: Vec<&Part> = known.into_iter().collect();
     let mut out = Merged::default();
     for p in imported {
-        let k = find_known(&p, &known);
+        let k = find_known_with(&p, &known, makers);
         out.add(p, k);
     }
     let renamed = std::mem::take(&mut out.renamed);

@@ -311,10 +311,14 @@ fn staged(from: &Project, pages: &[usize], to: &mut Project, copied: &mut Copied
     // The stage still holds the devices and cables of the source's other pages: a new
     // tag must name none of them, or the copy would take their data.
     let mut reserved: BTreeSet<String> = tags.iter().chain(&taken).cloned().chain(used(from)).collect();
-    for tag in tags.iter().filter(|t| taken.contains(*t)) {
-        let dt = crate::structure::Dt::parse(tag);
-        let letter = crate::structure::letters_of(&dt.name).unwrap_or_else(|| "X".into());
-        let new = to.allocate_tag_reserved(&dt.structure(), &letter, &reserved);
+    let mut nested = std::collections::HashMap::new();
+    ops::renumber_nested(to, &tags, |t| taken.contains(t), &taken, &mut reserved, &mut nested);
+    for tag in tags.iter().filter(|t| taken.contains(*t) || nested.contains_key(*t)) {
+        let new = nested.get(tag).cloned().unwrap_or_else(|| {
+            let dt = crate::structure::Dt::parse(tag);
+            let letter = crate::structure::letters_of(&dt.name).unwrap_or_else(|| "X".into());
+            to.allocate_tag_reserved(&dt.structure(), &letter, &reserved)
+        });
         reserved.insert(new.clone());
         ops::rename_device(&mut stage, tag, &new);
         copied.renamed.push((tag.clone(), new));

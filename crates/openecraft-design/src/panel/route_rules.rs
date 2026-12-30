@@ -109,7 +109,7 @@ fn ends<'a>(a: &'a str, b: &'a str) -> [&'a str; 2] {
 
 /// The rule applies to a wire or cable of this potential and class; never for a rule for one
 /// wire. `potential` of a cable: the one all its cores carry, empty for several.
-fn names(r: &RouteRule, kind: RouteKind, potential: &str, class: Class) -> bool {
+pub(crate) fn names(r: &RouteRule, kind: RouteKind, potential: &str, class: Class) -> bool {
     kind != RouteKind::Tube
         && match &r.applies_to {
             RuleTarget::Route(_) => false,
@@ -481,8 +481,8 @@ pub fn object_name(layout: &Layout, id: u64) -> Option<(usize, String)> {
 /// The problems of the routing rules: a rule that applies to nothing, and each step that is
 /// skipped, with the reason. Reads the project without its pages. `leads_inside`: what is
 /// set by hand leads the wire in the cabinet (`routing3d::manual::rule_problems` gives it and
-/// the cables).
-pub fn problems(prj: &Project, wiring: &[RoutedWire], cables: &[RuledCable], leads_inside: &dyn Fn(&RoutedWire) -> bool) -> Vec<Issue> {
+/// the cables). `bundled`: the wire of the key runs in a harness; what a rule does there `crate::harness::rules` reports.
+pub fn problems(prj: &Project, wiring: &[RoutedWire], cables: &[RuledCable], leads_inside: &dyn Fn(&RoutedWire) -> bool, bundled: &dyn Fn(&str) -> bool) -> Vec<Issue> {
     let layout = &prj.layout;
     if layout.route_rules.is_empty() {
         return Vec::new();
@@ -502,10 +502,14 @@ pub fn problems(prj: &Project, wiring: &[RoutedWire], cables: &[RuledCable], lea
         };
         let mut say = |issue: Issue, what: String| out.push(issue.about([r.id]).discriminated(what));
         let wire = key.as_str().split_once('|').and_then(|(a, b)| wires.get(&ends(a, b)).copied());
+        // The bundle of its harness leads it ([`crate::harness::rules::problems`]).
+        let in_bundle = wire.is_some_and(|w| w.bundled.is_some());
+        let wire = wire.filter(|_| !in_bundle);
         let label = key.as_str().replace('|', " – ");
         // It names a duct or path there is, and none of its door crossings holds.
         let inside = steps_of(r).any(|s| object(layout, s.object).is_some()) && wire.is_some_and(|w| w.ruled.crossings.iter().all(|s| s.rule != r.id));
         match wire {
+            None if in_bundle || bundled(key.as_str()) => {}
             None => say(crate::issue!(Severity::Warning, None, "Routing rule {}: the wire {} is not in the panel wiring", n, label), "wire".into()),
             Some(w) if !w.cable.is_empty() => {
                 say(crate::issue!(Severity::Warning, None, "Routing rule {}: the wire {} is a core of the cable {}, which the rule does not lead", n, label, w.cable), "wire".into());
@@ -604,7 +608,7 @@ pub fn laid_problems(layout: &Layout, exists: &dyn Fn(&str) -> bool) -> Vec<Issu
 }
 
 /// The first three of `labels`, and how many more there are.
-fn some(labels: &[String]) -> String {
+pub(crate) fn some(labels: &[String]) -> String {
     let more = labels.len().saturating_sub(3);
     let first = labels.iter().take(3).cloned().collect::<Vec<_>>().join(", ");
     if more > 0 { format!("{first}, … (+{more})") } else { first }
@@ -632,7 +636,7 @@ fn general_problems(prj: &Project, (n, r): (usize, &RouteRule), number: &HashMap
         RuleTarget::Potential(p) => wiring.iter().any(|w| w.potential == *p),
         _ => !wires.is_empty() || cables.iter().any(|c| names(r, RouteKind::Cable, "", c.class)),
     };
-    if !known {
+    if !known && r.steps.iter().all(|s| !matches!(s, RouteStep::Segment { .. })) {
         say(crate::issue!(Severity::Warning, None, "Routing rule {}: it applies to nothing in the panel layout ({})", n, target_text(r)), "nothing".into());
     }
     // Only in the line-ups the ducts and paths of the rule are in: it has nothing to do with the others.

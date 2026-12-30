@@ -453,3 +453,17 @@ fn one_failing_row_on_all_cores_gives_its_error() {
     });
     assert_eq!(result.map(|s| s.len()).map_err(|e| e.to_string()), Err("row 4321".to_string()));
 }
+
+#[test]
+fn a_search_text_without_the_code_of_the_manufacturer_still_finds_the_part() {
+    let mut db = SqliteBackend::in_memory().unwrap();
+    let part = Part { number: "2904600".into(), manufacturer: "Phoenix Contact".into(), ..Default::default() };
+    db.commit(Change { revision: 1, parts: vec![part], ..Default::default() }).unwrap();
+    // As an older version wrote it.
+    db.conn.execute("UPDATE parts SET search = '2904600' || char(10) || 'phoenix contact'", []).unwrap();
+    let store = super::super::Store::with_backend(Box::new(db), Vec::new()).unwrap();
+    for (word, found) in [("PXC", 1), ("phoenix", 1), ("siemens", 0)] {
+        let q = openecraft_parts::api::PartQuery { q: Some(word.into()), ..Default::default() };
+        assert_eq!(store.list(&q).unwrap().0, found, "{word}");
+    }
+}

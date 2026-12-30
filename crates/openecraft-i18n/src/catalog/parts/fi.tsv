@@ -8,6 +8,7 @@ A catalog id must not be empty or contain blanks	Luettelon tunnus ei saa olla ty
 A confirmed save is not in the files yet, the server keeps trying: {}	Vahvistettu tallennus ei ole vielä tiedostoissa, palvelin yrittää edelleen: {}
 A directory id must not be empty or contain blanks or ':'	Hakemistopalvelun tunnus ei saa olla tyhjä eikä sisältää välilyöntejä tai merkkiä ':'
 A grant needs a user or a group	Myöntö tarvitsee käyttäjän tai ryhmän
+A grant on 'project/section' gives only the edit rights of the role, on the objects of that working section; the user needs a grant on the project to see it.	Käyttöoikeus kohteeseen 'projekti/osio' antaa vain roolin muokkausoikeudet kyseisen työosion kohteisiin; käyttäjä tarvitsee käyttöoikeuden projektiin nähdäkseen sen.
 A group name must not be empty or contain ':'	Ryhmän nimi ei saa olla tyhjä eikä sisältää merkkiä ':'
 A manufacturer user needs a manufacturer	Valmistajakäyttäjä tarvitsee valmistajan
 A part number must not be empty or start or end with blanks	Osanumero ei saa olla tyhjä eikä alkaa tai päättyä välilyöntiin
@@ -210,6 +211,8 @@ Files larger than {} MB are not stored: {}	Yli {} Mt:n tiedostoja ei tallenneta:
 Filter fan	Suodatintuuletin
 Filter sessions…	Suodata istuntoja…
 Filters	Suodattimet
+First connection to {}. Certificate code {}. Compare it with the code the server printed at start.	Ensimmäinen yhteys kohteeseen {}. Varmennekoodi {}. Vertaa sitä koodiin, jonka palvelin tulosti käynnistyessään.
+First connection to {}. Certificate code {}. Compare it with the code the server printed at start; if they are equal, run again with --trust {} (or set OPENECRAFT_TRUST), with this server named by --server, --project-server or OPENECRAFT_VAULT_URL.	Ensimmäinen yhteys kohteeseen {}. Varmennekoodi {}. Vertaa sitä koodiin, jonka palvelin tulosti käynnistyessään; jos ne ovat samat, suorita uudelleen valitsimella --trust {} (tai aseta OPENECRAFT_TRUST) nimeämällä tämä palvelin valitsimella --server, --project-server tai OPENECRAFT_VAULT_URL.
 Fixed displacement pumps	Vakiotilavuuspumput
 Flange pair	Laippapari
 Flanges	Laipat
@@ -335,6 +338,7 @@ None (only grants)	Ei mitään (vain myönnöt)
 Not a workspace file: {}	Ei työtilatiedosto: {}
 Not mounted	Ei asennettu
 Not saved	Ei tallennettu
+Notes on saves	Huomautuksia tallennuksista
 Nothing to save	Ei tallennettavaa
 Nut	Mutteri
 On the front	Edessä
@@ -562,6 +566,10 @@ Test accessories	Testaustarvikkeet
 The EPLAN Data Portal only offers searching and reading parts	EPLAN Data Portal tarjoaa vain osien haun ja lukemisen
 The EPLAN macro {} of the part is in the file but is not a window macro this version can read	Osan EPLAN-makro {} on tiedostossa, mutta se ei ole ikkunamakro, jonka tämä versio osaa lukea
 The EPLAN macro {} of the part is not in the file	Osan EPLAN-makroa {} ei ole tiedostossa
+The ZIP archive has more than {} files	ZIP-arkistossa on yli {} tiedostoa
+The ZIP archive holds EPLAN macros but no parts data: {}. A macro is the drawing of a part, not the part itself. Import the EDZ file or the parts XML of the part, or unpack the macro and import it as symbol library.	ZIP-arkisto sisältää EPLAN-makroja mutta ei osatietoja: {}. Makro on osan piirustus, ei itse osa. Tuo osan EDZ-tiedosto tai osa-XML, tai pura makro ja tuo se symbolikirjastona.
+The ZIP archive holds no parts data (EDZ, EPLAN XML, BMEcat, CSV or JSON), only: {}	ZIP-arkisto ei sisällä osatietoja (EDZ, EPLAN XML, BMEcat, CSV tai JSON), vain: {}
+The ZIP archive is empty	ZIP-arkisto on tyhjä
 The ZIP archive is no enclosure package: it has no bill of materials (bill-of-material.csv)	ZIP-arkisto ei ole kotelopaketti: siinä ei ole osaluetteloa (bill-of-material.csv)
 The access settings would leave nobody who manages users	Näillä käyttöoikeusasetuksilla kukaan ei voisi hallita käyttäjiä
 The access token is only needed for changes; it is not stored.	Käyttöoikeustokenia tarvitaan vain muutoksiin; sitä ei tallenneta.
@@ -570,6 +578,10 @@ The answer does not belong to this sign-in	Vastaus ei kuulu tähän kirjautumise
 The answer of the sign-in has no code	Kirjautumisen vastauksessa ei ole koodia
 The bill of materials of the enclosure package lists no parts	Kotelopaketin osaluettelossa ei ole osia
 The catalogs with their manufacturer, version and description.	Luettelot valmistajineen, versioineen ja kuvauksineen.
+The certificate of {} has changed: code {}, trusted was {}. Nothing was sent. If the server has a new certificate, remove the old one under Advanced › Trusted certificates and connect again.	Kohteen {} varmenne on muuttunut: koodi {}, luotettu oli {}. Mitään ei lähetetty. Jos palvelimella on uusi varmenne, poista vanha kohdasta Lisäasetukset › Luotetut varmenteet ja yhdistä uudelleen.
+The certificate of {} has changed: code {}, trusted was {}. Nothing was sent. If the server has a new certificate, run again with --trust {}, with this server named by --server, --project-server or OPENECRAFT_VAULT_URL.	Kohteen {} varmenne on muuttunut: koodi {}, luotettu oli {}. Mitään ei lähetetty. Jos palvelimella on uusi varmenne, suorita uudelleen valitsimella --trust {} nimeämällä tämä palvelin valitsimella --server, --project-server tai OPENECRAFT_VAULT_URL.
+The certificate was issued by an authority that is not one of the public ones.	Varmenteen on myöntänyt varmentaja, joka ei kuulu julkisiin varmentajiin.
+The certificate was issued for another name, not for this address.	Varmenne on myönnetty toiselle nimelle, ei tälle osoitteelle.
 The checksum of {} does not match: the download is damaged	Tiedoston {} tarkistussumma ei täsmää: lataus on vioittunut
 The dashboard is hidden	Koontinäyttö on piilotettu
 The dashboard is shown	Koontinäyttö näytetään
@@ -581,6 +593,7 @@ The last administrator cannot lose the right to manage users	Viimeinen järjeste
 The logo of the company: PNG, JPEG, GIF, WebP or SVG, at most 512 kB	Yrityksen logo: PNG, JPEG, GIF, WebP tai SVG, enintään 512 kt
 The macro {} was not read completely: {}	Makroa {} ei luettu kokonaan: {}
 The manufacturer's download pages, online catalog and EPLAN data of the catalog's parts	Valmistajan lataussivut, verkkoluettelo ja EPLAN-tiedot luettelon osille
+The part number is not allowed	Osanumero ei ole sallittu
 The password needs at least {} characters	Salasanassa on oltava vähintään {} merkkiä
 The passwords do not match	Salasanat eivät täsmää
 The project changed while loading. Its changes will be loaded again.	Projekti muuttui latauksen aikana. Muutokset ladataan uudelleen.
@@ -603,6 +616,7 @@ The server offers no sign-in with Cloudflare Access ({})	Palvelin ei tarjoa Clou
 The server records who changed a part and when (the history of the part).	Palvelin kirjaa, kuka muutti osaa ja milloin (osan historia).
 The server records who suggested a part or asked for its removal.	Palvelin tallentaa tiedon siitä, kuka ehdotti osaa tai pyysi sen poistoa.
 The server records who works on which project and when: the open sessions, the locked pages and the latest ended sessions with their saves. The other users of a project see who has locked a page; administrators see the sessions.	Palvelin kirjaa, kuka työskentelee minkä projektin parissa ja milloin: avoimet istunnot, lukitut sivut ja viimeisimmät päättyneet istunnot tallennuksineen. Projektin muut käyttäjät näkevät, kuka on lukinnut sivun; järjestelmänvalvojat näkevät istunnot.
+The server redirects to {}, which is not encrypted: the request was not sent there.	Palvelin ohjaa osoitteeseen {}, joka ei ole salattu: pyyntöä ei lähetetty sinne.
 The server sent no text	Palvelin ei lähettänyt tekstiä
 The sign-in in the web browser was not finished in time	Kirjautumista verkkoselaimessa ei saatu valmiiksi ajoissa
 The sign-in server of Cloudflare Access does not register clients	Cloudflare Accessin kirjautumispalvelin ei rekisteröi asiakkaita
@@ -675,6 +689,7 @@ Waiting	Odottaa
 Waiting accounts cannot sign in; approve or reject them in Users.	Odottavat tilit eivät voi kirjautua; hyväksy tai hylkää ne kohdassa Käyttäjät.
 Washer	Aluslevy
 Water traps	Vedenerottimet
+What the other program had written is kept in {} in the data directory of the server ({})	Toisen ohjelman kirjoittamat tiedot säilytetään kohteessa {} palvelimen tietohakemistossa ({})
 Where the data comes from and under which terms, e.g. manufacturer's datasheet, CC BY 4.0	Mistä tiedot ovat peräisin ja millä ehdoilla, esim. valmistajan datalehti, CC BY 4.0
 Wind deflector	Tuulenohjain
 Wiring material	Johdotustarvikkeet
@@ -690,6 +705,7 @@ Your account awaits the approval of an administrator	Tilisi odottaa järjestelm�
 Your account was created. An administrator has to approve it before you can sign in.	Tilisi on luotu. Järjestelmänvalvojan on hyväksyttävä se, ennen kuin voit kirjautua.
 Your browser keeps the language and the settings of the page you chose and, while you are signed in, the key of your session. Signing out removes the key; clearing the site data of the browser removes all of it.	Selaimesi säilyttää valitsemasi kielen ja sivun asetukset sekä istuntosi avaimen niin kauan kuin olet kirjautuneena. Uloskirjautuminen poistaa avaimen; selaimen sivustotietojen tyhjentäminen poistaa kaiken.
 Your rights	Oikeutesi
+ZIP archive	ZIP-arkisto
 ZIP package of an enclosure configurator	Kotelokonfiguraattorin ZIP-paketti
 access denied – check the personal access token	käyttö estetty – tarkista henkilökohtainen käyttöoikeustokeni
 by file name	tiedostonimen mukaan
@@ -704,6 +720,7 @@ read-only server	vain luku -palvelin
 saved	tallennettu
 separated by commas	pilkuilla erotettuina
 the address is not a valid URL (e.g. http://server:8090)	osoite ei ole kelvollinen URL (esim. http://server:8090)
+the server could not keep a copy of the files another program changed: {}	palvelin ei voinut säilyttää kopiota tiedostoista, joita toinen ohjelma muutti: {}
 the server does not answer in time	palvelin ei vastaa ajoissa
 the server name is unknown	palvelimen nimi on tuntematon
 the server refuses the connection (not started, or another port)	palvelin hylkää yhteyden (ei käynnissä tai eri portti)
@@ -716,6 +733,7 @@ you	sinä
 {} has no checksum in SHA256SUMS	Tiedostolla {} ei ole tarkistussummaa SHA256SUMS-tiedostossa
 {} imported, {} merged	{} tuotu, {} yhdistetty
 {} is larger than {} GB	{} on suurempi kuin {} Gt
+{} is not encrypted: use its https:// address. Plain http:// goes only to this computer while Require encryption is on; it is switched off under Advanced, for the command line with OPENECRAFT_REQUIRE_ENCRYPTION=false.	{} ei ole salattu: käytä sen https://-osoitetta. Salaamatonta http://-yhteyttä käytetään vain tähän tietokoneeseen, kun Vaadi salaus on käytössä; se poistetaan käytöstä kohdasta Lisäasetukset tai komentorivillä asetuksella OPENECRAFT_REQUIRE_ENCRYPTION=false.
 {} must name an absolute path: {}	Kohteen {} on oltava absoluuttinen polku: {}
 {} of {} parts files	{} / {} osatiedostoa
 {} parts in {} catalogs, revision {}	{} osaa {} luettelossa, revisio {}

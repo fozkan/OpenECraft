@@ -261,6 +261,7 @@ Appearance	Utseende
 Append to the open symbol	Lägg till i den öppna symbolen
 Applies to all wires of this connection; automatic numbering keeps manual numbers	Gäller alla ledningar i den här förbindelsen; automatisk numrering behåller manuella nummer
 Applies to report pages, the PDF and the print export.	Gäller rapportsidor, PDF:en och utskriftsexporten.
+Applies to the whole project, as in Connections › Cross references	Gäller hela projektet, som i Förbindelser › Korsreferenser
 Apply conditions	Tillämpa villkor
 Apply connection definitions	Tillämpa förbindelsedefinitioner
 Apply designations	Verkställ beteckningar
@@ -559,6 +560,7 @@ Click where four wires meet: the bridge leads the connection from one side to th
 Click where it is in the site plan	Klicka där den ligger i situationsplanen
 Click where the air-termination rods go on the roofs in the site plan	Klicka i situationsplanen där spetsledarna ska stå på taken
 Click where the earth rods go in the site plan	Klicka i situationsplanen där jordspetten ska sitta
+Click where the first copy goes: the others follow at the same distance · Esc or right click to cancel	Klicka där den första kopian ska vara: de övriga följer med samma avstånd · Esc eller högerklick avbryter
 Click where the macro {} goes	Klicka där makrot {} ska placeras
 Click where the middle of a freestanding PV array goes in the site plan	Klicka i situationsplanen där mitten av ett markmonterat solcellsfält ska ligga
 Click where the middle of a freestanding PV array goes · Esc: stop	Klicka där mitten av ett markmonterat solcellsfält ska ligga · Esc: avsluta
@@ -749,6 +751,8 @@ DXF / DWG…	DXF / DWG…
 DXF import failed: {}	DXF-importen misslyckades: {}
 DXF imported as page {}: {} drawing elements, {} texts	DXF importerad som sida {}: {} ritelement, {} texter
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF importerad som sida {}: {} ritelement, {} texter (inte importerat: {})
+Dark grey	Mörkgrå
+Dark grid	Mörkt rutnät
 Dash-dot	Streckprickad
 Dashed	Streckad
 Data of the project: {}	Projektets data: {}
@@ -800,6 +804,7 @@ Delete template	Ta bort mall
 Delete the group	Ta bort gruppen
 Delete the layer; its items move to the default layer	Ta bort lagret; dess objekt flyttas till standardlagret
 Delete the property and all its values	Ta bort egenskapen och alla dess värden
+Delete the symbol {}?	Ta bort symbolen {}?
 Delete this workspace	Ta bort den här arbetsytan
 Delete variant	Ta bort variant
 Delete zone	Ta bort zon
@@ -872,6 +877,7 @@ Disconnection of distribution circuits	Frånkoppling av fördelningsledningar
 Disconnection of final circuits	Frånkoppling av gruppledningar
 Distance	Avstånd
 Distance from devices, rails and busbars	Avstånd från apparater, skenor och samlingsskenor
+Distance in mm	Avstånd i mm
 Distance of signals and fluids from power	Avstånd för signaler och fluider från kraft
 Distance of the opening from the left end of the wall, seen from inside the room	Öppningens avstånd från väggens vänstra ände, sett inifrån rummet
 Distance of the points	Avstånd mellan punkterna
@@ -1207,6 +1213,7 @@ Fullest stretch	Fullaste sträcka
 Function properties	Funktionsegenskaper
 Function text of the functions in this column that have none of their own (device list, terminal, plug and PLC diagrams)	Funktionstext för de funktioner i den här kolumnen som saknar egen (apparatlista, plint-, kontaktdons- och PLC-scheman)
 Function texts	Funktionstexter
+Function {}	Funktion {}
 Functions of the parts	Artiklarnas funktioner
 Functions of the project data not placed yet	Funktioner i projektdata som inte är placerade än
 Furniture	Möbler
@@ -1400,6 +1407,7 @@ In the browser only services that allow requests from web pages work (Anthropic 
 In the filtered rows	I de filtrerade raderna
 In the middle of the first wire	I mitten av den första ledningen
 In the middle of the front or right slope, on a flat roof tilted towards the front; move it to its place	Mitt på det främre eller högra takfallet, på platt tak lutat framåt; flytta det till sin plats
+In the page editor, the symbol editor, the floor plan and the field view; never printed or exported	I sidredigeraren, symbolredigeraren, planritningen och fältvyn; skrivs aldrig ut eller exporteras
 In the project	I projektet
 In the structure of the current page	I den aktuella sidans struktur
 Include manually set numbers	Inkludera manuellt angivna nummer
@@ -1505,6 +1513,7 @@ Label field	Etikettfält
 Labeling scheme	Märkningsschema
 Landscape	Liggande
 Large dot	Stor punkt
+Large points	Stora punkter
 Larger texts and buttons for a touch screen at the workbench	Större texter och knappar för en pekskärm vid arbetsbänken
 Larger than the drawing area of the page ({} x {} mm)	Större än sidans ritområde ({} x {} mm)
 Largest	Störst
@@ -1557,6 +1566,8 @@ Level {} of building {}	Plan {} i byggnad {}
 Levels	Våningar
 Library	Bibliotek
 Library files changed by another program were applied ({}): {}	Biblioteksfiler som ändrats av ett annat program har tillämpats ({}): {}
+Light grey	Ljusgrå
+Light grid	Ljust rutnät
 Lighting calculation: the rooms of a level with their luminaires and the calculated illuminance as a map	Belysningsberäkning: rummen på en nivå med sina armaturer och den beräknade belysningsstyrkan som karta
 Lighting data	Belysningsdata
 Lighting results	Belysningsresultat
@@ -1665,6 +1676,8 @@ Measure in the site plan: click two points for the distance, how far east and no
 Measured	Uppmätt
 Measures against common cause failure (at least 65 points)	Åtgärder mot fel med gemensam orsak (minst 65 poäng)
 Median illuminance outside	Median av belysningsstyrkan utomhus
+Medium grid	Medelstarkt rutnät
+Medium points	Medelstora punkter
 Merge a symbol library file	Sammanfoga en symbolbiblioteksfil
 Merge devices	Slå ihop apparater
 Merged with the parts already known: {}	Sammanfogade med redan kända artiklar: {}
@@ -2228,6 +2241,7 @@ Place in the site plan	Placera i situationsplanen
 Place text	Placera text
 Place the georeferenced point everything is measured from	Placera den georefererade punkten som allt mäts från
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	Placera anläggningens georefererade punkt i situationsplanen; dess koordinater anges i panelen Byggnader, varje punkt mäts sedan från den
+Place with the mouse	Placera med musen
 Placed by hand	Placerad manuellt
 Placed by hand; choosing a side places them anew.	Placerade manuellt; att välja en sida placerar dem på nytt.
 Placed here: {}	Placerat här: {}
@@ -2532,7 +2546,6 @@ Reset to automatic placement	Återställ automatisk placering
 Reset to level above	Återställ till nivån ovanför
 Reset to standard	Återställ till standard
 Restart and update	Starta om och uppdatera
-Restore	Återställ
 Restore down	Återställ
 Restored as it was last saved	Återställd som den senast sparades
 Restored without the changes of the other side of the merge: the copy has both sides	Återställd utan ändringarna från den andra sidan av sammanslagningen: kopian har båda sidorna
@@ -2872,7 +2885,7 @@ Signed out of Cloudflare Access	Utloggad från Cloudflare Access
 Signed out of Vault	Utloggad från Vault
 Signed with a key that nobody here confirmed: {}	Signerat med en nyckel som ingen här har bekräftat: {}
 Signed with a trusted key: {}	Signerat med en betrodd nyckel: {}
-Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; signing out removes it.	Loggar in med Cloudflare Access i webbläsaren och sparar inloggningen för den här Windows-användaren; utloggning tar bort den.
+Signs in with Cloudflare Access in the web browser and saves the sign-in for this user of the computer; signing out removes it.	Loggar in med Cloudflare Access i webbläsaren och sparar inloggningen för den här användaren av datorn; utloggning tar bort den.
 Simulate the circuits of the project: operate the buttons and switches on the page and watch the wires, lamps and relays	Simulera projektets kretsar: manövrera tryckknapparna och brytarna på sidan och följ ledningarna, lamporna och reläerna
 Simulation control	Simuleringsstyrning
 Simulation speed	Simuleringshastighet
@@ -2890,6 +2903,7 @@ Slat distance	Lamellavstånd
 Slat width	Lamellbredd
 Slot depth	Spårdjup
 Slots	Kortplatser
+Small points	Små punkter
 Smallest	Minst
 Smallest cross-section of control circuits	Minsta tvärsnitt för styrkretsar
 Smallest cross-section of power circuits	Minsta tvärsnitt för kraftkretsar
@@ -3085,7 +3099,7 @@ The aspect ratio is kept.	Proportionerna behålls.
 The assistant may change the project; you allow each change	Assistenten får ändra projektet; du tillåter varje ändring
 The assistant reads the project and answers; it changes nothing	Assistenten läser projektet och svarar; den ändrar ingenting
 The assistant sends your requests, what goes along with them (page, selection, messages of the check) and the results of its tools to the AI service you chose. Its terms decide what happens with them.	Assistenten skickar dina förfrågningar, det som följer med dem (sida, markering, meddelanden från kontrollen) och resultaten av sina verktyg till den valda AI-tjänsten. Tjänstens villkor avgör vad som händer med dem.
-The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project.	Assistenten använder den AI-tjänst du ansluter, med din egen nyckel. Nycklar sparas i systemets autentiseringsarkiv (Windows) eller bara för den här sessionen; aldrig i inställningarna eller projektet.
+The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows, macOS) or for this session only; never in the settings or the project.	Assistenten använder den AI-tjänst du ansluter, med din egen nyckel. Nycklar sparas i systemets autentiseringsarkiv (Windows, macOS) eller bara för den här sessionen; aldrig i inställningarna eller projektet.
 The assistant wants to change the project: {}	Assistenten vill ändra projektet: {}
 The band of 500 mm around the task area, as far as it lies in the room	Bandet på 500 mm runt synuppgiftsområdet, så långt det ligger i rummet
 The browser cannot store the project any more, and it is not tried again: the changes are only in the memory of this page. Keep it open and use Save, which downloads the project as a file.	Webbläsaren kan inte längre spara projektet och inget nytt försök görs: ändringarna finns bara i den här sidans minne. Låt den vara öppen och använd Spara, som laddar ned projektet som en fil.
@@ -3126,6 +3140,7 @@ The devices do not fit onto the rail	Apparaterna får inte plats på skenan
 The devices of the simulation with their state, voltage and current, and the scenarios of the project	Simuleringens apparater med tillstånd, spänning och ström samt projektets scenarier
 The dictionary is empty: collect the texts from the project.	Ordlistan är tom: samla in texterna från projektet.
 The differences changed meanwhile	Skillnaderna har ändrats under tiden
+The direction only counts with Chain	Riktningen räknas bara med Kedja
 The disk image could not be opened	Skivavbilden kunde inte öppnas
 The distance must be a finite number	Avståndet måste vara ett ändligt tal
 The door seen from the front: door devices and cutouts	Dörren sedd framifrån: dörrapparater och urtag
@@ -3221,6 +3236,7 @@ The page type, plot frame, title block, structure, description and the whole con
 The pages are already in the order of their designation	Sidorna är redan i ordning efter sin beteckning
 The pages it generated stay	De sidor det genererade finns kvar
 The pages, page templates, plot frames and page types that chose it get the default	Sidor, sidmallar, ritningsramar och sidtyper som valde den får standarden
+The paper of the pages, forms and the panel layout on the screen, in the light and the dark theme; dark sheets have light lines. Prints and exports stay on white paper	Papperet för sidor, formulär och skåplayout på skärmen, i det ljusa och det mörka temat; mörka blad har ljusa linjer. Utskrifter och exporter förblir på vitt papper
 The part of the placed symbol could not be assigned.	Artikeln för den placerade symbolen kunde inte tilldelas.
 The part picture is no longer in the symbol	Artikelbilden finns inte längre i symbolen
 The parts database is shared by all projects. Parts are copied into a project when they are assigned to a device.	Artikeldatabasen delas av alla projekt. Artiklar kopieras till ett projekt när de tilldelas en apparat.
@@ -3318,6 +3334,7 @@ The share of the light the glass lets through (light transmittance)	Den andel av
 The share of the light the slats reflect	Den andel av ljuset som lamellerna reflekterar
 The share of the opening its frame and bars take	Den andel av öppningen som dess karm och spröjs tar
 The share of the working plane where the daylight alone is enough in at least half of the hours of use	Den andel av arbetsplanet där enbart dagsljuset räcker under minst hälften av användningstimmarna
+The short and long names of the manufacturers and suppliers	Tillverkarnas och leverantörernas korta och långa namn
 The side of {} is open	Sidan av {} är öppen
 The standard {} has a macro of this name: that one is inserted.	Standarden {} har ett makro med detta namn: det är det som infogas.
 The standard {} has a template of this name: choose another name	Standarden {} har en mall med detta namn: välj ett annat namn
@@ -3358,10 +3375,12 @@ Theme	Tema
 There are several planned devices {} in the segment: change the tag of one of them	Det finns flera planerade apparater {} i segmentet: ändra beteckningen på en av dem
 There are several segments {}: rename one of them	Det finns flera segment {}: byt namn på ett av dem
 These options came along without their configurator condition, which the target does not have or does not meet: {}	Dessa alternativ kom med utan sitt konfiguratorvillkor, som målet inte har eller inte uppfyller: {}
+These parts of the project name the symbol. Without it the built-in symbol of the kind stands in:	Dessa artiklar i projektet anger symbolen. Utan den träder den inbyggda symbolen för slaget in:
 These settings are edited in their panes:	Dessa inställningar redigeras i sina paneler:
 They stay and shine with the field; otherwise the field takes their place	De finns kvar och lyser med fältet; annars tar fältet deras plats
 They stay kept and are tried again at the next start.	De behålls och ett nytt försök görs vid nästa start.
 Thickness	Tjocklek
+Thin lines	Tunna linjer
 Thinner air needs more air flow	Tunnare luft kräver större luftflöde
 This drawing is no exported title block. Export one as DXF or DWG first, place your own in it with a CAD program and import that file.	Den här ritningen är inget exporterat ritningshuvud. Exportera först ett som DXF eller DWG, placera ditt eget i det med ett CAD-program och importera den filen.
 This editor has the project open: close it, then try again	Den här redigeraren har projektet öppet: stäng det och försök igen

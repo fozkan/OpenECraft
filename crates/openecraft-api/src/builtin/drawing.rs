@@ -350,7 +350,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "delete_symbol_definition",
-        help: tr_const!("Deletes a symbol from the symbols of the project; refused while it is placed"),
+        help: tr_const!("Deletes a symbol from the symbols of the project; refused while it is placed. The answer lists the parts that name it: the built-in symbol of the kind stands in for it"),
         params: &[param("symbol", Kind::Str, tr_const!("Symbol key from list_symbols"))],
         run: |c, a| c.edit(|p| delete_symbol_definition(p, a)),
     },
@@ -670,6 +670,17 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("projection", Kind::Str, tr_const!("How the pattern lies on an outline: segment (anew at every corner) or continuous")),
         ],
         run: |c, a| c.edit(|p| set_line_type(p, a)),
+    },
+    CtxSpec {
+        name: "rename_line_type",
+        help: tr_const!("Renames a line type of the line-type table; the shapes, layers, page templates, macros and revision styles that use it keep it"),
+        params: &[param("line_type", Kind::Str, tr_const!("Name of the line type")), param("name", Kind::Str, tr_const!("New name"))],
+        run: |c, a| {
+            c.edit(|p| {
+                graphics::rename_line_type(p, a.req("line_type"), a.req("name"))?;
+                Ok(line_types_json(p))
+            })
+        },
     },
     CtxSpec {
         name: "remove_line_type",
@@ -1763,7 +1774,7 @@ fn delete_symbol_definition(prj: &mut Project, a: &Args) -> Result<Value, String
         return Err(tr("The symbol is placed in the project").to_string());
     }
     let gone = prj.symbols.remove(i);
-    Ok(json!({ "deleted": gone.key, "name": gone.name }))
+    Ok(json!({ "deleted": gone.key, "name": gone.name, "parts": parts::symbol_users(prj, &gone.key) }))
 }
 
 fn rename_symbol_definition(prj: &mut Project, a: &Args) -> Result<Value, String> {
@@ -1779,7 +1790,7 @@ fn rename_symbol_definition(prj: &mut Project, a: &Args) -> Result<Value, String
 fn retire_symbol_definition(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let i = own_symbol(prj, a.req("symbol"))?;
     prj.symbols[i].retired = a.value("retired").and_then(Value::as_bool).unwrap_or(true);
-    Ok(json!({ "symbol": prj.symbols[i].key, "retired": prj.symbols[i].retired, "placements": openecraft_core::symlib::usage(prj, &prj.symbols[i].key) }))
+    Ok(json!({ "symbol": prj.symbols[i].key, "retired": prj.symbols[i].retired, "placements": openecraft_core::symlib::usage(prj, &prj.symbols[i].key), "parts": parts::symbol_users(prj, &prj.symbols[i].key) }))
 }
 
 fn copy_symbol_for_all(prj: &mut Project, a: &Args) -> Result<Value, String> {
@@ -2313,12 +2324,11 @@ fn place_part(prj: &mut Project, a: &Args) -> Result<Value, String> {
         }
         return Ok(out);
     }
-    let selected = part.chosen_eplan_variant().filter(|_| key.is_none()).or_else(|| {
-        part.eplan_variants.iter().map(|v| v.as_ref()).find(|v| match key {
-            Some(key) => v["symbol"]["key"].as_str() == Some(key),
-            None => v["function_type"].as_u64() == Some(1),
-        })
-    });
+    let selected = match key {
+        Some(key) => part.eplan_variant(key),
+        None if part.chosen_function().is_some() => None,
+        None => part.chosen_eplan_variant().or_else(|| part.eplan_variants.iter().map(|v| v.as_ref()).find(|v| v["function_type"].as_u64() == Some(1))),
+    };
     if let Some((variant, mut m)) = selected.and_then(openecraft_core::macros::eplan_window_of) {
         if tag.is_some() {
             return Err(tr("A multi-device window carries its own device tags").into());
@@ -2369,14 +2379,20 @@ fn place_part(prj: &mut Project, a: &Args) -> Result<Value, String> {
 
 /// A symbol of the project that is no EPLAN variant of the part, placed for it.
 fn variant_symbol(prj: &Project, part: &parts::Part, key: &str) -> Result<(&'static str, Vec<String>), String> {
-    use openecraft_core::unplaced::{part_symbol_as, Mismatch};
-    part_symbol_as(prj, part, key).map_err(|mismatch| match mismatch {
+    use openecraft_core::unplaced::part_symbol_as;
+    part_symbol_as(prj, part, key).map_err(|mismatch| symbol_refused(part, key, mismatch))
+}
+
+/// Why the symbol `key` cannot stand for the part or one of its functions.
+pub(super) fn symbol_refused(part: &parts::Part, key: &str, mismatch: openecraft_core::unplaced::Mismatch) -> String {
+    use openecraft_core::unplaced::Mismatch;
+    match mismatch {
         Mismatch::Unknown => tr_fmt!("{} is no EPLAN variant of part {} and no symbol of the project", key, part.number),
         Mismatch::Pins(pins) => {
             let functions: Vec<String> = part.functions.iter().map(|f| f.pin_list().join(" ")).filter(|p| !p.is_empty()).collect();
             tr_fmt!("The connection points of symbol {} ({}) are not those of a function of part {} ({})", key, pins.join(" "), part.number, functions.join(" / "))
         }
-    })
+    }
 }
 
 fn update_symbol(prj: &mut Project, a: &Args) -> Result<Value, String> {

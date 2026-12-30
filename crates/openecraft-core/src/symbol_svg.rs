@@ -517,7 +517,7 @@ pub fn symbol_parts(text: &str) -> Result<SymbolParts, String> {
 /// has no parts.
 pub(crate) fn measured_parts(text: &str) -> Result<(SymbolParts, usize), String> {
     // Pictures are in the drawing itself.
-    let limit = 4 * MAX_SYMBOL_BYTES;
+    let limit = MAX_SYMBOL_BYTES;
     if text.len() > limit {
         return Err(tr_fmt!("The drawing has more than {} MB", limit >> 20));
     }

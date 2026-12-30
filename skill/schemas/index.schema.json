@@ -46,6 +46,1495 @@
           },
           "type": "object"
         },
+        "component_classes": {
+          "items": {
+            "properties": {
+              "category": {
+                "type": "string"
+              },
+              "children": {
+                "properties": {
+                  "e1": {
+                    "properties": {
+                      "item": {
+                        "type": "number"
+                      },
+                      "kind": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "f1": {
+                    "properties": {
+                      "item": {
+                        "type": "number"
+                      },
+                      "kind": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "k1": {
+                    "properties": {
+                      "item": {
+                        "type": "number"
+                      },
+                      "kind": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "k1_2": {
+                    "properties": {
+                      "item": {
+                        "type": "number"
+                      },
+                      "kind": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "k1_3": {
+                    "properties": {
+                      "item": {
+                        "type": "number"
+                      },
+                      "kind": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "m1": {
+                    "properties": {
+                      "item": {
+                        "type": "number"
+                      },
+                      "kind": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "q1": {
+                    "properties": {
+                      "item": {
+                        "type": "number"
+                      },
+                      "kind": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "q1_2": {
+                    "properties": {
+                      "item": {
+                        "type": "number"
+                      },
+                      "kind": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "s1": {
+                    "properties": {
+                      "item": {
+                        "type": "number"
+                      },
+                      "kind": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "s2": {
+                    "properties": {
+                      "item": {
+                        "type": "number"
+                      },
+                      "kind": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "t1": {
+                    "properties": {
+                      "item": {
+                        "type": "number"
+                      },
+                      "kind": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "x": {
+                    "properties": {
+                      "item": {
+                        "type": "number"
+                      },
+                      "kind": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "x1": {
+                    "properties": {
+                      "item": {
+                        "type": "number"
+                      },
+                      "kind": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "x1_2": {
+                    "properties": {
+                      "item": {
+                        "type": "number"
+                      },
+                      "kind": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "x1_3": {
+                    "properties": {
+                      "item": {
+                        "type": "number"
+                      },
+                      "kind": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "x1_4": {
+                    "properties": {
+                      "item": {
+                        "type": "number"
+                      },
+                      "kind": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "x_10": {
+                    "properties": {
+                      "item": {
+                        "type": "number"
+                      },
+                      "kind": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "x_11": {
+                    "properties": {
+                      "item": {
+                        "type": "number"
+                      },
+                      "kind": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "x_2": {
+                    "properties": {
+                      "item": {
+                        "type": "number"
+                      },
+                      "kind": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "x_3": {
+                    "properties": {
+                      "item": {
+                        "type": "number"
+                      },
+                      "kind": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "x_4": {
+                    "properties": {
+                      "item": {
+                        "type": "number"
+                      },
+                      "kind": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "x_5": {
+                    "properties": {
+                      "item": {
+                        "type": "number"
+                      },
+                      "kind": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "x_6": {
+                    "properties": {
+                      "item": {
+                        "type": "number"
+                      },
+                      "kind": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "x_7": {
+                    "properties": {
+                      "item": {
+                        "type": "number"
+                      },
+                      "kind": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "x_8": {
+                    "properties": {
+                      "item": {
+                        "type": "number"
+                      },
+                      "kind": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "x_9": {
+                    "properties": {
+                      "item": {
+                        "type": "number"
+                      },
+                      "kind": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              },
+              "clip": {
+                "properties": {
+                  "devices": {
+                    "additionalProperties": {
+                      "properties": {
+                        "parts": {
+                          "items": {
+                            "properties": {
+                              "count": {
+                                "type": "number"
+                              },
+                              "number": {
+                                "type": "string"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "type": "object"
+                  },
+                  "function": {
+                    "type": "string"
+                  },
+                  "location": {
+                    "type": "string"
+                  },
+                  "magic": {
+                    "type": "string"
+                  },
+                  "parts": {
+                    "items": {
+                      "properties": {
+                        "accessories": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "accessory": {
+                          "type": "boolean"
+                        },
+                        "accessory_mount": {
+                          "type": "string"
+                        },
+                        "certificates": {
+                          "type": "string"
+                        },
+                        "currency": {
+                          "type": "string"
+                        },
+                        "current": {
+                          "type": "string"
+                        },
+                        "datasheet": {
+                          "type": "string"
+                        },
+                        "depth": {
+                          "type": "number"
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "functions": {
+                          "items": {
+                            "properties": {
+                              "description": {
+                                "type": "string"
+                              },
+                              "kind": {
+                                "type": "string"
+                              },
+                              "pins": {
+                                "type": "string"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "group": {
+                          "type": "string"
+                        },
+                        "height": {
+                          "type": "number"
+                        },
+                        "identifier": {
+                          "type": "string"
+                        },
+                        "manufacturer": {
+                          "type": "string"
+                        },
+                        "model_2d": {
+                          "properties": {
+                            "height": {
+                              "type": "number"
+                            },
+                            "prims": {
+                              "items": {
+                                "properties": {
+                                  "a": {
+                                    "items": {
+                                      "type": "number"
+                                    },
+                                    "type": "array"
+                                  },
+                                  "b": {
+                                    "items": {
+                                      "type": "number"
+                                    },
+                                    "type": "array"
+                                  },
+                                  "c": {
+                                    "items": {
+                                      "type": "number"
+                                    },
+                                    "type": "array"
+                                  },
+                                  "fill": {
+                                    "type": "boolean"
+                                  },
+                                  "max": {
+                                    "items": {
+                                      "type": "number"
+                                    },
+                                    "type": "array"
+                                  },
+                                  "min": {
+                                    "items": {
+                                      "type": "number"
+                                    },
+                                    "type": "array"
+                                  },
+                                  "r": {
+                                    "type": "number"
+                                  },
+                                  "type": {
+                                    "type": "string"
+                                  }
+                                },
+                                "type": "object"
+                              },
+                              "type": "array"
+                            },
+                            "width": {
+                              "type": "number"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "model_3d": {
+                          "properties": {
+                            "colors": {
+                              "items": {
+                                "items": {
+                                  "type": "number"
+                                },
+                                "type": "array"
+                              },
+                              "type": "array"
+                            },
+                            "triangles": {
+                              "items": {
+                                "items": {
+                                  "type": "number"
+                                },
+                                "type": "array"
+                              },
+                              "type": "array"
+                            },
+                            "vertices": {
+                              "items": {
+                                "items": {
+                                  "type": "number"
+                                },
+                                "type": "array"
+                              },
+                              "type": "array"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "mounting": {
+                          "type": "string"
+                        },
+                        "mounting_data": {
+                          "properties": {
+                            "clearance_bottom": {
+                              "type": "number"
+                            },
+                            "clearance_top": {
+                              "type": "number"
+                            },
+                            "outside": {
+                              "type": "number"
+                            },
+                            "power_loss": {
+                              "type": "number"
+                            },
+                            "terminal_type": {
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "note": {
+                          "type": "string"
+                        },
+                        "number": {
+                          "type": "string"
+                        },
+                        "order_number": {
+                          "type": "string"
+                        },
+                        "pack_quantity": {
+                          "type": "number"
+                        },
+                        "power": {
+                          "type": "string"
+                        },
+                        "price": {
+                          "type": "number"
+                        },
+                        "price_unit": {
+                          "type": "number"
+                        },
+                        "quantity_unit": {
+                          "type": "string"
+                        },
+                        "subgroup": {
+                          "type": "string"
+                        },
+                        "supplier": {
+                          "type": "string"
+                        },
+                        "tech_data": {
+                          "type": "string"
+                        },
+                        "top_group": {
+                          "type": "string"
+                        },
+                        "type_number": {
+                          "type": "string"
+                        },
+                        "voltage": {
+                          "type": "string"
+                        },
+                        "weight": {
+                          "type": "number"
+                        },
+                        "width": {
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "shapes": {
+                    "type": "array"
+                  },
+                  "symbols": {
+                    "items": {
+                      "properties": {
+                        "function_text": {
+                          "type": "string"
+                        },
+                        "id": {
+                          "type": "number"
+                        },
+                        "label": {
+                          "type": "string"
+                        },
+                        "pins": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "pos": {
+                          "properties": {
+                            "x": {
+                              "type": "number"
+                            },
+                            "y": {
+                              "type": "number"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "rot": {
+                          "type": "number"
+                        },
+                        "sym": {
+                          "type": "string"
+                        },
+                        "tag": {
+                          "type": "string"
+                        },
+                        "xref_place": {
+                          "properties": {
+                            "offset": {
+                              "properties": {
+                                "x": {
+                                  "type": "number"
+                                },
+                                "y": {
+                                  "type": "number"
+                                }
+                              },
+                              "type": "object"
+                            }
+                          },
+                          "type": "object"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "texts": {
+                    "items": {
+                      "properties": {
+                        "id": {
+                          "type": "number"
+                        },
+                        "pos": {
+                          "properties": {
+                            "x": {
+                              "type": "number"
+                            },
+                            "y": {
+                              "type": "number"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "size": {
+                          "type": "number"
+                        },
+                        "text": {
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "wires": {
+                    "items": {
+                      "properties": {
+                        "a": {
+                          "properties": {
+                            "x": {
+                              "type": "number"
+                            },
+                            "y": {
+                              "type": "number"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "b": {
+                          "properties": {
+                            "x": {
+                              "type": "number"
+                            },
+                            "y": {
+                              "type": "number"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "color": {
+                          "type": "string"
+                        },
+                        "cross_section": {
+                          "type": "string"
+                        },
+                        "id": {
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              },
+              "components": {
+                "items": {
+                  "properties": {
+                    "count": {
+                      "type": "string"
+                    },
+                    "enable": {
+                      "type": "string"
+                    },
+                    "key": {
+                      "type": "string"
+                    },
+                    "macro": {
+                      "type": "string"
+                    },
+                    "structure": {
+                      "properties": {
+                        "location": {
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "values": {
+                      "properties": {
+                        "number": {
+                          "type": "string"
+                        },
+                        "variant": {
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "description": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "page_description": {
+                "type": "string"
+              },
+              "parameters": {
+                "items": {
+                  "properties": {
+                    "default": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "values": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "value_sets": {
+                "type": "array"
+              },
+              "variant": {
+                "type": "string"
+              },
+              "variants": {
+                "items": {
+                  "properties": {
+                    "children": {
+                      "properties": {
+                        "k1": {
+                          "properties": {
+                            "item": {
+                              "type": "number"
+                            },
+                            "kind": {
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "k1_2": {
+                          "properties": {
+                            "item": {
+                              "type": "number"
+                            },
+                            "kind": {
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "k1_3": {
+                          "properties": {
+                            "item": {
+                              "type": "number"
+                            },
+                            "kind": {
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "k2": {
+                          "properties": {
+                            "item": {
+                              "type": "number"
+                            },
+                            "kind": {
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "k2_2": {
+                          "properties": {
+                            "item": {
+                              "type": "number"
+                            },
+                            "kind": {
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "k2_3": {
+                          "properties": {
+                            "item": {
+                              "type": "number"
+                            },
+                            "kind": {
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "k3": {
+                          "properties": {
+                            "item": {
+                              "type": "number"
+                            },
+                            "kind": {
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "k3_2": {
+                          "properties": {
+                            "item": {
+                              "type": "number"
+                            },
+                            "kind": {
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "k3_3": {
+                          "properties": {
+                            "item": {
+                              "type": "number"
+                            },
+                            "kind": {
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "k4": {
+                          "properties": {
+                            "item": {
+                              "type": "number"
+                            },
+                            "kind": {
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "k4_2": {
+                          "properties": {
+                            "item": {
+                              "type": "number"
+                            },
+                            "kind": {
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "k4_3": {
+                          "properties": {
+                            "item": {
+                              "type": "number"
+                            },
+                            "kind": {
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "m1": {
+                          "properties": {
+                            "item": {
+                              "type": "number"
+                            },
+                            "kind": {
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "q1": {
+                          "properties": {
+                            "item": {
+                              "type": "number"
+                            },
+                            "kind": {
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "q1_2": {
+                          "properties": {
+                            "item": {
+                              "type": "number"
+                            },
+                            "kind": {
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "s1": {
+                          "properties": {
+                            "item": {
+                              "type": "number"
+                            },
+                            "kind": {
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "s2": {
+                          "properties": {
+                            "item": {
+                              "type": "number"
+                            },
+                            "kind": {
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "x": {
+                          "properties": {
+                            "item": {
+                              "type": "number"
+                            },
+                            "kind": {
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "x1": {
+                          "properties": {
+                            "item": {
+                              "type": "number"
+                            },
+                            "kind": {
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "x1_2": {
+                          "properties": {
+                            "item": {
+                              "type": "number"
+                            },
+                            "kind": {
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "x1_3": {
+                          "properties": {
+                            "item": {
+                              "type": "number"
+                            },
+                            "kind": {
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "x1_4": {
+                          "properties": {
+                            "item": {
+                              "type": "number"
+                            },
+                            "kind": {
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "x1_5": {
+                          "properties": {
+                            "item": {
+                              "type": "number"
+                            },
+                            "kind": {
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "x1_6": {
+                          "properties": {
+                            "item": {
+                              "type": "number"
+                            },
+                            "kind": {
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "x1_7": {
+                          "properties": {
+                            "item": {
+                              "type": "number"
+                            },
+                            "kind": {
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "x_2": {
+                          "properties": {
+                            "item": {
+                              "type": "number"
+                            },
+                            "kind": {
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "x_3": {
+                          "properties": {
+                            "item": {
+                              "type": "number"
+                            },
+                            "kind": {
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "x_4": {
+                          "properties": {
+                            "item": {
+                              "type": "number"
+                            },
+                            "kind": {
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "x_5": {
+                          "properties": {
+                            "item": {
+                              "type": "number"
+                            },
+                            "kind": {
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "x_6": {
+                          "properties": {
+                            "item": {
+                              "type": "number"
+                            },
+                            "kind": {
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "clip": {
+                      "properties": {
+                        "devices": {
+                          "additionalProperties": {
+                            "properties": {
+                              "parts": {
+                                "items": {
+                                  "properties": {
+                                    "count": {
+                                      "type": "number"
+                                    },
+                                    "number": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "type": "object"
+                                },
+                                "type": "array"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "type": "object"
+                        },
+                        "function": {
+                          "type": "string"
+                        },
+                        "location": {
+                          "type": "string"
+                        },
+                        "magic": {
+                          "type": "string"
+                        },
+                        "parts": {
+                          "items": {
+                            "properties": {
+                              "accessories": {
+                                "items": {
+                                  "type": "string"
+                                },
+                                "type": "array"
+                              },
+                              "accessory": {
+                                "type": "boolean"
+                              },
+                              "accessory_mount": {
+                                "type": "string"
+                              },
+                              "certificates": {
+                                "type": "string"
+                              },
+                              "currency": {
+                                "type": "string"
+                              },
+                              "current": {
+                                "type": "string"
+                              },
+                              "datasheet": {
+                                "type": "string"
+                              },
+                              "depth": {
+                                "type": "number"
+                              },
+                              "description": {
+                                "type": "string"
+                              },
+                              "functions": {
+                                "items": {
+                                  "properties": {
+                                    "description": {
+                                      "type": "string"
+                                    },
+                                    "kind": {
+                                      "type": "string"
+                                    },
+                                    "pins": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "type": "object"
+                                },
+                                "type": "array"
+                              },
+                              "group": {
+                                "type": "string"
+                              },
+                              "height": {
+                                "type": "number"
+                              },
+                              "identifier": {
+                                "type": "string"
+                              },
+                              "manufacturer": {
+                                "type": "string"
+                              },
+                              "model_2d": {
+                                "properties": {
+                                  "height": {
+                                    "type": "number"
+                                  },
+                                  "prims": {
+                                    "items": {
+                                      "properties": {
+                                        "a": {
+                                          "items": {
+                                            "type": "number"
+                                          },
+                                          "type": "array"
+                                        },
+                                        "b": {
+                                          "items": {
+                                            "type": "number"
+                                          },
+                                          "type": "array"
+                                        },
+                                        "c": {
+                                          "items": {
+                                            "type": "number"
+                                          },
+                                          "type": "array"
+                                        },
+                                        "fill": {
+                                          "type": "boolean"
+                                        },
+                                        "max": {
+                                          "items": {
+                                            "type": "number"
+                                          },
+                                          "type": "array"
+                                        },
+                                        "min": {
+                                          "items": {
+                                            "type": "number"
+                                          },
+                                          "type": "array"
+                                        },
+                                        "r": {
+                                          "type": "number"
+                                        },
+                                        "type": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "type": "object"
+                                    },
+                                    "type": "array"
+                                  },
+                                  "width": {
+                                    "type": "number"
+                                  }
+                                },
+                                "type": "object"
+                              },
+                              "model_3d": {
+                                "properties": {
+                                  "colors": {
+                                    "items": {
+                                      "items": {
+                                        "type": "number"
+                                      },
+                                      "type": "array"
+                                    },
+                                    "type": "array"
+                                  },
+                                  "triangles": {
+                                    "items": {
+                                      "items": {
+                                        "type": "number"
+                                      },
+                                      "type": "array"
+                                    },
+                                    "type": "array"
+                                  },
+                                  "vertices": {
+                                    "items": {
+                                      "items": {
+                                        "type": "number"
+                                      },
+                                      "type": "array"
+                                    },
+                                    "type": "array"
+                                  }
+                                },
+                                "type": "object"
+                              },
+                              "mounting": {
+                                "type": "string"
+                              },
+                              "mounting_data": {
+                                "properties": {
+                                  "outside": {
+                                    "type": "number"
+                                  },
+                                  "power_loss": {
+                                    "type": "number"
+                                  },
+                                  "terminal_type": {
+                                    "type": "string"
+                                  }
+                                },
+                                "type": "object"
+                              },
+                              "note": {
+                                "type": "string"
+                              },
+                              "number": {
+                                "type": "string"
+                              },
+                              "order_number": {
+                                "type": "string"
+                              },
+                              "pack_quantity": {
+                                "type": "number"
+                              },
+                              "power": {
+                                "type": "string"
+                              },
+                              "price": {
+                                "type": "number"
+                              },
+                              "price_unit": {
+                                "type": "number"
+                              },
+                              "quantity_unit": {
+                                "type": "string"
+                              },
+                              "subgroup": {
+                                "type": "string"
+                              },
+                              "supplier": {
+                                "type": "string"
+                              },
+                              "tech_data": {
+                                "type": "string"
+                              },
+                              "top_group": {
+                                "type": "string"
+                              },
+                              "type_number": {
+                                "type": "string"
+                              },
+                              "voltage": {
+                                "type": "string"
+                              },
+                              "weight": {
+                                "type": "number"
+                              },
+                              "width": {
+                                "type": "number"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "shapes": {
+                          "type": "array"
+                        },
+                        "symbols": {
+                          "items": {
+                            "properties": {
+                              "function_text": {
+                                "type": "string"
+                              },
+                              "id": {
+                                "type": "number"
+                              },
+                              "label": {
+                                "type": "string"
+                              },
+                              "pins": {
+                                "items": {
+                                  "type": "string"
+                                },
+                                "type": "array"
+                              },
+                              "pos": {
+                                "properties": {
+                                  "x": {
+                                    "type": "number"
+                                  },
+                                  "y": {
+                                    "type": "number"
+                                  }
+                                },
+                                "type": "object"
+                              },
+                              "rot": {
+                                "type": "number"
+                              },
+                              "sym": {
+                                "type": "string"
+                              },
+                              "tag": {
+                                "type": "string"
+                              },
+                              "xref_place": {
+                                "properties": {
+                                  "offset": {
+                                    "properties": {
+                                      "x": {
+                                        "type": "number"
+                                      },
+                                      "y": {
+                                        "type": "number"
+                                      }
+                                    },
+                                    "type": "object"
+                                  }
+                                },
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "texts": {
+                          "type": "array"
+                        },
+                        "wires": {
+                          "items": {
+                            "properties": {
+                              "a": {
+                                "properties": {
+                                  "x": {
+                                    "type": "number"
+                                  },
+                                  "y": {
+                                    "type": "number"
+                                  }
+                                },
+                                "type": "object"
+                              },
+                              "b": {
+                                "properties": {
+                                  "x": {
+                                    "type": "number"
+                                  },
+                                  "y": {
+                                    "type": "number"
+                                  }
+                                },
+                                "type": "object"
+                              },
+                              "color": {
+                                "type": "string"
+                              },
+                              "cross_section": {
+                                "type": "string"
+                              },
+                              "id": {
+                                "type": "number"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "page_description": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        },
         "fluid": {
           "properties": {
             "allowance": {
@@ -145,6 +1634,14 @@
             },
             "revision": {
               "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "library_ids": {
+          "properties": {
+            "property_scheme": {
+              "type": "object"
             }
           },
           "type": "object"
@@ -385,6 +1882,20 @@
             },
             "required": {
               "type": "number"
+            }
+          },
+          "type": "object"
+        },
+        "xref": {
+          "properties": {
+            "interruptions": {
+              "type": "string"
+            },
+            "prefix": {
+              "type": "string"
+            },
+            "separator": {
+              "type": "string"
             }
           },
           "type": "object"
