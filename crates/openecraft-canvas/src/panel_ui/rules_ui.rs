@@ -8,11 +8,12 @@ use egui::{Color32, Pos2, Rect, RichText, Shape, Stroke};
 use openecraft_core::analysis::Analysis;
 use openecraft_core::engine::CopyOnWrite;
 use openecraft_core::geom::{dist_to_segment, p, P};
+use openecraft_core::harness::Harness;
 use openecraft_core::issue::{Issue, Severity};
 use openecraft_core::model::Project;
 use openecraft_core::panel::route_rules::{self, Laid};
 use openecraft_core::panel::{self, DuctRuns, Enclosure, EnclosureExt, Face, ItemKind, Layout, Network};
-use openecraft_core::routing3d::{self, Class, RoutedItem, RouteKind, RouteRule, RuleTarget, Take};
+use openecraft_core::routing3d::{self, Class, RoutedItem, RouteKind, RouteRule, RouteStep, RuleTarget, Take};
 use openecraft_i18n::{tr, tr_fmt, Lang};
 use openecraft_ui::icons::{self, Icon};
 use std::cell::RefCell;
@@ -39,11 +40,11 @@ type Runs = Rc<BTreeMap<usize, Vec<DuctRuns>>>;
 /// What the network of the front view was drawn for: the analysis, the selected wire, the fill
 /// limit and the enclosure.
 type DrawnFor = (u64, Option<usize>, f32, Enclosure);
-/// What the problems were told for: the analysis, the language (they name ducts and paths) and the layout.
-type ToldFor = (u64, Lang, Layout);
+/// What the problems were told for: the analysis, the language (they name ducts and paths), the layout and the harnesses.
+type ToldFor = (u64, Lang, Layout, Vec<Harness>);
 
 /// What is worked out of an analysis and shown in every frame, kept until something it was read
-/// from changes: the analysis, or the layout edited since.
+/// from changes: the analysis, or the layout or a harness edited since.
 #[derive(Clone, Default)]
 pub(super) struct Kept {
     /// What runs through the ducts, by the analysis.
@@ -68,10 +69,10 @@ impl Kept {
     fn problems(&self, prj: &Project, an: &Analysis) -> Rc<Vec<Issue>> {
         let mut kept = self.problems.borrow_mut();
         match &*kept {
-            Some(((id, lang, layout), problems)) if *id == an.id && *lang == openecraft_i18n::lang() && *layout == prj.layout => problems.clone(),
+            Some(((id, lang, layout, harnesses), problems)) if *id == an.id && *lang == openecraft_i18n::lang() && *layout == prj.layout && *harnesses == prj.harnesses => problems.clone(),
             _ => {
-                let problems = Rc::new(routing3d::manual::rule_problems(prj, &an.wiring, &an.routing));
-                *kept = Some(((an.id, openecraft_i18n::lang(), prj.layout.clone()), problems.clone()));
+                let problems = Rc::new(routing3d::manual::rule_problems(prj, an));
+                *kept = Some(((an.id, openecraft_i18n::lang(), prj.layout.clone(), prj.harnesses.clone()), problems.clone()));
                 problems
             }
         }
@@ -131,8 +132,17 @@ fn object_at(prj: &Project, ei: usize, q: P, tol: f32) -> Option<u64> {
     e.paths.iter().filter(|x| x.face.is_none()).find(on).map(|x| x.id).or_else(duct)
 }
 
-fn step_text(prj: &Project, take: Take, object: u64) -> String {
-    let name = route_rules::object_name(&prj.layout, object).map_or_else(|| tr("gone").to_string(), |(_, name)| name);
+fn step_text(prj: &Project, step: &RouteStep) -> Option<String> {
+    let (take, name) = match step {
+        RouteStep::Object { take, object } => (*take, route_rules::object_name(&prj.layout, *object).map(|(_, name)| name)),
+        RouteStep::Segment { take, segment } => (*take, openecraft_core::harness::rules::segment_text(prj, *segment)),
+        _ => return None,
+    };
+    let name = name.unwrap_or_else(|| tr("gone").to_string());
+    Some(take_text(take, &name))
+}
+
+fn take_text(take: Take, name: &str) -> String {
     match take {
         Take::Through => tr_fmt!("through: {}", name),
         Take::Avoid => tr_fmt!("not through: {}", name),
@@ -144,7 +154,7 @@ fn decided(ui: &mut egui::Ui, prj: &Project, laid: &Laid) {
     let number = |id: u64| prj.layout.route_rules.iter().position(|r| r.id == id).map(|n| n + 1);
     for s in route_rules::held(&prj.layout, laid) {
         if let Some(n) = number(s.rule) {
-            ui.label(tr_fmt!("Led by routing rule {}, {}", n, step_text(prj, s.take, s.object)));
+            ui.label(tr_fmt!("Led by routing rule {}, {}", n, step_text(prj, &RouteStep::Object { take: s.take, object: s.object }).unwrap_or_default()));
         }
     }
     for (s, by) in &laid.ruled.skipped {
@@ -389,9 +399,9 @@ impl PanelUi {
                                 None => tr_fmt!("laid by hand, control points: {}", points.len()),
                             });
                         }
-                        for (k, take, object) in r.objects() {
+                        for (k, text) in r.steps.iter().enumerate().filter_map(|(k, s)| Some((k, step_text(prj, s)?))) {
                             ui.horizontal(|ui| {
-                                ui.label(step_text(prj, take, object));
+                                ui.label(text);
                                 if icons::button(ui, Icon::Close, tr("Remove this step")).clicked() {
                                     asked = Some(Asked::RemoveStep(n, k));
                                 }

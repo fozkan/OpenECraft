@@ -1900,6 +1900,15 @@ fn line_types_are_defined_and_set_on_shapes_and_layers() {
     assert_eq!(r["line_type"].as_str(), Some("Phantom"));
     assert!(run(&mut s, "set_layer_line_type", json!({ "layer": "Nowhere", "line_type": "dashed" })).is_err());
 
+    let start = s.project().unwrap().clone();
+    let r = run(&mut s, "rename_line_type", json!({ "line_type": "Phantom", "name": " Spare " })).unwrap();
+    assert_eq!(r["line_types"][5]["name"].as_str(), Some("Spare"));
+    assert_eq!((shape(&s).line_type.as_str(), s.project().unwrap().layers[0].line_type_key()), ("Spare", "Spare"));
+    assert!(run(&mut s, "rename_line_type", json!({ "line_type": "Phantom", "name": "X" })).unwrap_err().contains("No line type Phantom"));
+    assert!(run(&mut s, "rename_line_type", json!({ "line_type": "Spare", "name": "Dotted" })).unwrap_err().contains("built in"));
+    run(&mut s, "rename_line_type", json!({ "line_type": "Spare", "name": "Phantom" })).unwrap();
+    assert_eq!(*s.project().unwrap(), start);
+
     let r = run(&mut s, "remove_line_type", json!({ "name": "Phantom" })).unwrap();
     assert_eq!(r["users"].as_u64(), Some(2));
     assert!(shape(&s).line_type.is_empty() && shape(&s).dashed);
@@ -3755,7 +3764,7 @@ fn a_retired_symbol_is_listed_by_its_exact_name_only_and_still_placed_and_copied
     run(&mut s, "merge_symbol_definitions", json!({ "definitions": { "items": [{ "key": "user:old", "name": "Old lamp", "pins": [{ "label": "1" }] }] } })).unwrap();
     let placed = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "user:old", "x": 100, "y": 100 })).unwrap();
     let done = run(&mut s, "retire_symbol_definition", json!({ "symbol": "user:old" })).unwrap();
-    assert_eq!(done, json!({ "symbol": "user:old", "retired": true, "placements": 1 }));
+    assert_eq!(done, json!({ "symbol": "user:old", "retired": true, "placements": 1, "parts": [] }));
     let listed = |s: &mut Session, query: &str| run(s, "list_symbols", json!({ "query": query })).unwrap();
     assert_eq!(listed(&mut s, "old"), json!([]), "not offered by a part of its name");
     assert!(listed(&mut s, "").as_array().unwrap().iter().all(|d| d["key"] != "user:old"));
@@ -3953,4 +3962,18 @@ fn a_coarse_page_grid_keeps_connections_rows_and_places() {
     let row = run(&mut s, "place_symbol", json!({"page": "1", "symbol": "term", "x": 193, "y": 207, "count": 3, "pitch": 12})).unwrap();
     let xs: Vec<f64> = row["symbols"].as_array().unwrap().iter().map(|v| v["x"].as_f64().unwrap()).collect();
     assert_eq!((xs[1] - xs[0], xs[2] - xs[1]), (12.0, 12.0));
+}
+
+#[test]
+fn the_parts_that_name_a_symbol_are_told_when_it_is_retired_or_deleted_and_stay() {
+    let mut s = new_session();
+    run(&mut s, "merge_symbol_definitions", json!({ "definitions": { "items": [{ "key": "user:a", "name": "Pump", "pins": [{ "label": "1" }] }] } })).unwrap();
+    let function = parts::FunctionTemplate { pins: "1".into(), symbol: "user:a".into(), ..Default::default() };
+    s.project_mut().unwrap().parts.push(parts::Part { number: "T.P".into(), functions: vec![Default::default(), function], ..Default::default() });
+    let named = json!([{ "part": "T.P", "functions": [2], "symbol": false, "plan_symbol": false }]);
+    run(&mut s, "rename_symbol_definition", json!({ "symbol": "user:a", "name": "Pump 2" })).unwrap();
+    assert_eq!(run(&mut s, "retire_symbol_definition", json!({ "symbol": "user:a" })).unwrap()["parts"], named, "a rename keeps the key");
+    let part = s.project().unwrap().parts[0].clone();
+    assert_eq!(run(&mut s, "delete_symbol_definition", json!({ "symbol": "user:a" })).unwrap()["parts"], named);
+    assert!(s.project().unwrap().symbols.is_empty() && s.project().unwrap().parts[0] == part);
 }

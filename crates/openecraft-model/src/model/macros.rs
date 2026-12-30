@@ -88,6 +88,9 @@ pub fn page_representation(page: &Page) -> &'static str {
 pub struct Macro {
     pub name: String,
     pub category: String,
+    /// Item number of its own (roadmap 3.7); empty: the one derived from the category and the name.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub number: String,
     pub description: String,
     pub kind: MacroKind,
     pub clip: Clip,

@@ -299,6 +299,22 @@ fn every_accepted_message_of_the_examples_is_still_reported() {
     }
 }
 
+/// Roadmap 2.24: every page the configuration of its example can make passes the checks.
+#[test]
+fn the_configured_pump_station_has_no_findings_whatever_is_chosen() {
+    use openecraft_core::{config::instances::generate, macro_class::instances::set_values};
+    for values in [&[][..], &[("pumps", "4"), ("heater", "true")], &[("power", "1.5")]] {
+        let mut prj = openecraft_core::sample::example("configured_pump_station").unwrap();
+        let id = prj.configuration.instances[0].id;
+        let given = values.iter().map(|(name, value)| (name.to_string(), Some(value.to_string()))).collect();
+        set_values(&mut prj, id, &given, &Default::default()).unwrap();
+        generate(&mut prj, id).unwrap();
+        let an = openecraft_analysis::checked_analysis(&prj);
+        let found: Vec<String> = an.issues.iter().filter(|i| i.severity != Severity::Info).map(|i| i.message()).collect();
+        assert!(found.is_empty(), "{values:?}: {found:#?}");
+    }
+}
+
 /// Roadmap 2.21: the free clamps of a terminal a jumper feeds are no open ends, but the check
 /// `jumpered_open_points` lists them where the check scheme switches it on.
 #[test]

@@ -3,11 +3,12 @@
 
 use openecraft_parts::vec3::V3;
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 use super::connection::ConnectionKey;
 use super::device_ref::{DeviceRef, DeviceText};
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
-#[serde(default)]
+#[serde(default, remote = "Self")]
 pub struct Harness {
     pub id: u64,
     /// Complete device tag, e.g. `=A1-WH1`.
@@ -39,6 +40,10 @@ pub struct Harness {
     /// is derived from the panel layout or generated ([`crate::harness::topology`]).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub nodes: Vec<Node>,
+    /// The enclosure (cabinet or room) the harness is laid out in, by ID: the positions of its nodes and the points of its
+    /// segments are coordinates of it (x right, y down, z from the rear wall). 0: none, they are layout coordinates.
+    #[serde(skip_serializing_if = "crate::model::stored_default")]
+    pub space: u64,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub segments: Vec<Segment>,
     /// Wire protections (tape, tubes …) on segments.
@@ -55,13 +60,171 @@ pub struct Harness {
     pub parts: Vec<ExtraPart>,
 }
 
+impl Serialize for Harness {
+    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        Harness::serialize(self, s)
+    }
+}
+
+impl<'de> Deserialize<'de> for Harness {
+    /// A harness of a file before format 2026.12.28 gets its IDs here ([`number_records`]), so also one in a revision, a
+    /// baseline or a side of a merge.
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        let mut value = Value::deserialize(d)?;
+        number_records(&mut value);
+        let mut h = Harness::deserialize(value).map_err(serde::de::Error::custom)?;
+        h.bind_places();
+        Ok(h)
+    }
+}
+
+/// The nodes, segments, protections and fixings of a file before format 2026.12.28 have a text as their ID: it becomes
+/// their name, and the ID follows from it and the harness, so that all who open the file give the same one. So does that of
+/// a record written by hand without one.
+fn number_records(harness: &mut Value) {
+    // One without an ID is told apart by its tag.
+    let id = match harness.get("id").and_then(Value::as_u64) {
+        Some(id) if id != 0 => id.to_string(),
+        _ => harness.get("tag").and_then(Value::as_str).unwrap_or_default().to_string(),
+    };
+    for kind in ["nodes", "segments", "protections", "fixings"] {
+        let mut seen: std::collections::BTreeMap<String, u32> = Default::default();
+        for r in harness.get_mut(kind).and_then(Value::as_array_mut).into_iter().flatten().filter_map(Value::as_object_mut) {
+            let name = match r.get("id") {
+                Some(Value::String(text)) => text.clone(),
+                None => r.get("name").and_then(Value::as_str).unwrap_or_default().to_string(),
+                Some(_) => continue,
+            };
+            // Of two with the same text each has an ID of its own.
+            let n = seen.entry(name.clone()).or_default();
+            r.insert("id".into(), crate::objectid::named(&format!("harness/{id}/{kind}/{name}/{n}")).into());
+            *n += 1;
+            r.insert("name".into(), name.into());
+        }
+    }
+}
+
+/// The node or segment of a harness that a segment, protection, fixing or further part names.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(from = "PlaceForm", into = "PlaceForm")]
+pub enum Place {
+    /// None is named; for a protection: every segment.
+    #[default]
+    Unset,
+    /// By ID; one that is gone is not taken for another of the same name.
+    Id(u64),
+    /// By a name no stored node or segment has: one of a derived topology, or of an older file.
+    Name(String),
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(untagged)]
+enum PlaceForm {
+    Id(u64),
+    Name(String),
+}
+
+impl From<PlaceForm> for Place {
+    fn from(form: PlaceForm) -> Place {
+        match form {
+            PlaceForm::Id(0) => Place::Unset,
+            PlaceForm::Id(id) => Place::Id(id),
+            PlaceForm::Name(name) => name.into(),
+        }
+    }
+}
+
+impl From<Place> for PlaceForm {
+    fn from(place: Place) -> PlaceForm {
+        match place {
+            Place::Unset => PlaceForm::Name(String::new()),
+            Place::Id(id) => PlaceForm::Id(id),
+            Place::Name(name) => PlaceForm::Name(name),
+        }
+    }
+}
+
+impl From<String> for Place {
+    fn from(name: String) -> Place {
+        if name.is_empty() { Place::Unset } else { Place::Name(name) }
+    }
+}
+
+impl From<&str> for Place {
+    fn from(name: &str) -> Place {
+        name.to_string().into()
+    }
+}
+
+impl Place {
+    /// The place of the row with this ID, or by its name when it has none (a derived topology).
+    pub fn of(id: u64, name: &str) -> Place {
+        if id == 0 { name.into() } else { Place::Id(id) }
+    }
+
+    /// The index of the row it names among `rows` (ID and name).
+    pub fn find<'a>(&self, mut rows: impl Iterator<Item = (u64, &'a str)>) -> Option<usize> {
+        rows.position(|(id, name)| match self {
+            Place::Unset => name.is_empty(),
+            Place::Id(own) => id == *own,
+            Place::Name(own) => name == own,
+        })
+    }
+
+    /// Its text among `rows`: the name of the row, `#<ID>` for one that is gone.
+    pub fn shown<'a>(&self, mut rows: impl Iterator<Item = (u64, &'a str)>) -> String {
+        match self {
+            Place::Unset => String::new(),
+            Place::Id(own) => rows.find(|(id, _)| id == own).map_or_else(|| format!("#{own}"), |(_, name)| name.to_string()),
+            Place::Name(name) => name.clone(),
+        }
+    }
+}
+
 impl Harness {
+    /// The IDs of its nodes, segments, protections and fixings.
+    pub fn record_ids(&self) -> impl Iterator<Item = u64> + '_ {
+        let records = self.nodes.iter().map(|n| n.id).chain(self.segments.iter().map(|s| s.id));
+        records.chain(self.protections.iter().map(|p| p.id)).chain(self.fixings.iter().map(|f| f.id)).filter(|id| *id != 0)
+    }
+
+    /// What names a node or a segment by name holds its ID from now on, where one of the name is stored.
+    pub fn bind_places(&mut self) {
+        let Harness { nodes, segments, protections, fixings, parts, .. } = self;
+        let bind = |place: &mut Place, rows: &[(u64, String)]| {
+            if !matches!(place, Place::Id(_)) {
+                if let Some(i) = place.find(rows.iter().map(|(id, name)| (*id, name.as_str()))) {
+                    *place = Place::of(rows[i].0, &rows[i].1);
+                }
+            }
+        };
+        let rows: Vec<(u64, String)> = nodes.iter().map(|n| (n.id, n.name.clone())).collect();
+        segments.iter_mut().flat_map(|s| [&mut s.start, &mut s.end]).chain(parts.iter_mut().map(|p| &mut p.node)).for_each(|p| bind(p, &rows));
+        let rows: Vec<(u64, String)> = segments.iter().map(|s| (s.id, s.name.clone())).collect();
+        let covered = protections.iter_mut().map(|p| &mut p.segment).filter(|p| **p != Place::Unset);
+        covered.chain(fixings.iter_mut().map(|f| &mut f.segment)).for_each(|p| bind(p, &rows));
+    }
+
+    /// Drops the stored topology. What names a node or a segment of it keeps the name, by which it is found in the derived one. It is laid out in no enclosure any more.
+    pub fn drop_topology(&mut self) {
+        self.space = 0;
+        let named = |place: &mut Place, rows: &[(u64, String)]| {
+            if let Some(i) = place.find(rows.iter().map(|(id, name)| (*id, name.as_str()))).filter(|_| *place != Place::Unset) {
+                *place = rows[i].1.as_str().into();
+            }
+        };
+        let rows: Vec<(u64, String)> = std::mem::take(&mut self.nodes).into_iter().map(|n| (n.id, n.name)).collect();
+        self.parts.iter_mut().for_each(|p| named(&mut p.node, &rows));
+        let rows: Vec<(u64, String)> = std::mem::take(&mut self.segments).into_iter().map(|s| (s.id, s.name)).collect();
+        self.protections.iter_mut().map(|p| &mut p.segment).chain(self.fixings.iter_mut().map(|f| &mut f.segment)).for_each(|p| named(p, &rows));
+    }
+
     /// Calls `f` with every number of the harness that is a float.
     fn each_float(&mut self, mut f: impl FnMut(&mut f32)) {
         let Harness { length, nodes, segments, protections, fixings, ends, .. } = self;
         f(length);
         for n in nodes {
-            n.pos.iter_mut().for_each(&mut f);
+            n.pos.iter_mut().chain(&mut n.mounted).for_each(&mut f);
             f(&mut n.bend_radius);
         }
         for s in segments {
@@ -111,9 +274,18 @@ impl Harness {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
 #[serde(default)]
 pub struct Node {
-    pub id: String,
-    /// Position, mm (layout coordinates: x right, y down, z from the rear wall).
+    pub id: u64,
+    /// `N1`, unique in the harness.
+    pub name: String,
+    /// Position, mm (layout coordinates, or those of [`Harness::space`]: x right, y down, z from the rear wall). Of a node
+    /// mounted on an item it is used only when the item is gone.
     pub pos: V3,
+    /// The item of the panel layout the node is mounted on, by ID; it stands where the item stands. 0: none.
+    #[serde(skip_serializing_if = "crate::model::stored_default")]
+    pub item: u64,
+    /// Where the item stood when the node was mounted on it, in coordinates of the space.
+    #[serde(skip_serializing_if = "crate::model::stored_default")]
+    pub mounted: V3,
     /// Device tags of the connectors at this node, each with its device by id in memory.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub connectors: Vec<DeviceText>,
@@ -125,10 +297,15 @@ pub struct Node {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
 #[serde(default)]
 pub struct Segment {
-    pub id: String,
-    /// Node ids of both ends.
-    pub start: String,
-    pub end: String,
+    pub id: u64,
+    /// `S1`, unique in the harness.
+    pub name: String,
+    /// The nodes of both ends.
+    pub start: Place,
+    pub end: Place,
+    /// No wire is laid through it.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub closed: bool,
     /// Points of the centre curve between the two nodes, mm.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub points: Vec<V3>,
@@ -151,11 +328,13 @@ pub enum ProtectionKind {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
 #[serde(default)]
 pub struct Protection {
-    pub id: String,
+    pub id: u64,
+    /// `P1`, unique in the harness.
+    pub name: String,
     pub kind: ProtectionKind,
     pub part: String,
-    /// Segment id; empty: every segment of the harness.
-    pub segment: String,
+    /// The segment; unset: every segment of the harness.
+    pub segment: Place,
     /// Start and end along the segment, 0 … 1.
     pub start: f32,
     pub end: f32,
@@ -175,10 +354,12 @@ pub enum FixingKind {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
 #[serde(default)]
 pub struct Fixing {
-    pub id: String,
+    pub id: u64,
+    /// `F1`, unique in the harness.
+    pub name: String,
     pub kind: FixingKind,
     pub part: String,
-    pub segment: String,
+    pub segment: Place,
     /// Location along the segment, 0 … 1.
     pub location: f32,
 }
@@ -246,13 +427,13 @@ pub struct ExtraPart {
     pub part: String,
     pub count: u32,
     pub description: String,
-    /// Node the part sits at; empty: none.
-    pub node: String,
+    /// Node the part sits at; unset: none.
+    pub node: Place,
 }
 
 impl Default for ExtraPart {
     fn default() -> Self {
-        ExtraPart { kind: PartKind::default(), part: String::new(), count: 1, description: String::new(), node: String::new() }
+        ExtraPart { kind: PartKind::default(), part: String::new(), count: 1, description: String::new(), node: Place::Unset }
     }
 }
 
@@ -326,3 +507,6 @@ impl ProtectionKind {
         })
     }
 }
+
+#[cfg(test)]
+mod tests;

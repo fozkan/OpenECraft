@@ -6,6 +6,7 @@
 
 use crate::model::Project;
 use crate::parts::{self, FnKind, PartsDb};
+pub use crate::parts::{part_symbol_as, Mismatch};
 use std::collections::{HashMap, HashSet};
 
 /// Something to place: the symbol, the device tag, the label (PLC address) and the
@@ -39,52 +40,25 @@ pub fn symbol_with_pins(kind: FnKind, pins: usize) -> Option<&'static str> {
     crate::symbols::library().iter().map(|d| d.key).find(|k| parts::kind_of_symbol(k) == Some(kind))
 }
 
-/// The symbol a part is placed with in the schematic and its connection point
-/// designations: those of its first function that has a symbol (a contactor's coil,
-/// a breaker's main contacts). `None` for parts without one (enclosures, rails).
+/// The built-in symbol a part is placed with in the schematic and its connection point
+/// designations, when `symlib::ema::part_symbol` finds no other: those of its default function,
+/// else of the first one that has a symbol (a contactor's coil, a breaker's main contacts).
+/// `None` for parts without one (enclosures, rails).
 pub fn part_symbol(part: &parts::Part) -> Option<(&'static str, Vec<String>)> {
-    if !part.symbol.is_empty() {
-        return None;
-    }
-    part.functions.iter().find_map(|f| {
+    part.functions.iter().filter(|f| f.default).chain(&part.functions).find_map(|f| {
         let pins = f.pin_list();
         symbol_with_pins(f.kind, pins.len()).map(|s| (s, pins))
     })
 }
 
-/// Why a symbol of the project cannot stand for a part ([`part_symbol_as`]).
-#[derive(Clone, Debug, PartialEq)]
-pub enum Mismatch {
-    /// The project has no symbol of the key.
-    Unknown,
-    /// The symbol's connection points (given) are those of no function of the part.
-    Pins(Vec<String>),
-}
-
-/// A symbol of the project (a drawn or imported one) placed for a part and its
-/// connection point designations: the symbol's own when they are those of one of the
-/// part's functions, in any order; the function's when the symbol names none of its
-/// as many points. A part whose functions name no connection points takes any symbol.
-pub fn part_symbol_as(prj: &Project, part: &parts::Part, key: &str) -> Result<(&'static str, Vec<String>), Mismatch> {
-    let def = prj.symbol(key).ok_or(Mismatch::Unknown)?;
-    let own: Vec<String> = def.pins.iter().map(|p| p.label.trim().to_string()).collect();
-    let functions: Vec<Vec<String>> = part.functions.iter().map(|f| f.pin_list()).filter(|p| !p.is_empty()).collect();
-    if functions.is_empty() {
-        return Ok((def.key, own));
-    }
-    let sorted = |pins: &[String]| {
-        let mut pins = pins.to_vec();
-        pins.sort();
-        pins
-    };
-    if own.iter().all(String::is_empty) {
-        if let Some(pins) = functions.into_iter().find(|f| f.len() == own.len()) {
-            return Ok((def.key, pins));
-        }
-    } else if functions.iter().any(|f| sorted(f) == sorted(&own)) {
-        return Ok((def.key, own));
-    }
-    Err(Mismatch::Pins(own))
+/// The symbol of an open function template and its connection point designations: the one it names when the
+/// project has it with as many connection points, else the built-in one of its kind.
+pub fn template_symbol(prj: &Project, t: &parts::FunctionTemplate) -> Option<(&'static str, Vec<String>)> {
+    let named = if t.symbol.is_empty() { None } else { parts::function_symbol(prj, t, &t.symbol).ok() };
+    named.or_else(|| {
+        let pins = t.pin_list();
+        symbol_with_pins(t.kind, pins.len()).map(|s| (s, pins))
+    })
 }
 
 /// Channels of the PLC cards (with a device description) without a symbol, per card
@@ -216,8 +190,7 @@ pub fn device_functions(prj: &Project, db: Option<&PartsDb>) -> Vec<Unplaced> {
         // PLC channels).
         let own = |k: FnKind| matches!(k, FnKind::Terminal | FnKind::PlugPin | FnKind::PlcInput | FnKind::PlcOutput | FnKind::PlcAnalogInput | FnKind::PlcAnalogOutput);
         for f in open.into_iter().filter(|f| !own(f.kind)) {
-            let pins = f.pin_list();
-            let Some(symbol) = symbol_with_pins(f.kind, pins.len()) else { continue };
+            let Some((symbol, pins)) = template_symbol(prj, &f) else { continue };
             let title = [f.kind.title(), &pins.join("-"), f.description.trim()].into_iter().filter(|t| !t.is_empty()).collect::<Vec<_>>().join(" ");
             out.push(Unplaced { tag: tag.to_string(), symbol, label: String::new(), pins, title });
         }

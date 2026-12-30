@@ -21,6 +21,8 @@ use std::sync::{Arc, Mutex, OnceLock};
 
 /// A wire, its cable and its core.
 type OwnCore = (u64, String, String);
+/// The cores of the wires of each page, once a page was drawn.
+type PageCores = Arc<OnceLock<HashMap<usize, Vec<OwnCore>>>>;
 /// The queries of the harnesses, shared by the analyses built one after the other.
 type HarnessDb = Arc<Mutex<HarnessQueries>>;
 
@@ -42,16 +44,16 @@ pub struct Analysis {
     pub issues: Vec<Issue>,
     /// Virtual wiring of the panel layout.
     pub wiring: Vec<RoutedWire>,
-    /// Connections the panel layout could not route.
-    pub open_wires: Vec<OpenWire>,
+    /// Connections the panel layout could not route: the same `Arc` while they stay equal, as the connections.
+    pub open_wires: Arc<Vec<OpenWire>>,
     /// Changes since the last revision (revision marks).
     pub changes: Vec<crate::revision::PageChanges>,
     /// Point-to-point connections: the same `Arc` from analysis to analysis of one [`QueryDb`] while they stay
     /// equal.
     pub connections: Arc<Vec<Connection>>,
     /// The cable and core of the wires of each page as the connections read them, read out of them at the first
-    /// page drawn ([`Analysis::wire_cores`]); it goes with the analysis.
-    cores: OnceLock<HashMap<usize, Vec<OwnCore>>>,
+    /// page drawn ([`Analysis::wire_cores`]); shared by the analyses of one [`QueryDb`] with the same connections.
+    cores: PageCores,
     /// The wires at each connection point, for the termination of their ends (twin
     /// ferrules).
     pub ends: Arc<crate::production::Ends>,
@@ -78,12 +80,36 @@ pub struct Analysis {
     /// The project has changed since the analysis was built: its page and symbol numbers do not fit it any more, so
     /// [`Analysis::report`] computes no table and gives the last one. Set by a window while it draws.
     pub behind: bool,
+    /// The reports whose tables are still being made beside the window: [`Analysis::report`] gives the last one of these,
+    /// as when it is [`Analysis::behind`]. Set by a window while it draws.
+    pub late: Vec<ReportId>,
     /// The tables of [`Analysis::hold_report`].
     held: Vec<Held>,
     /// Findings of the layout checks per enclosure.
     layout: Mutex<HashMap<usize, Arc<Vec<panel::Finding>>>>,
     /// The connections and nets as external plugins get them, made when first asked for.
     pub(crate) sent: crate::report_queries::sent::Made,
+}
+
+/// A table of [`Analysis::compute_report`].
+pub struct MadeReport {
+    id: ReportId,
+    table: Arc<Table>,
+    /// It read an area the report did not declare, so it depends on every analysis.
+    every: bool,
+    /// The language and the [`Report::stamp`] it was made with.
+    with: (openecraft_i18n::Lang, Option<u64>),
+}
+
+impl MadeReport {
+    /// The report it is of.
+    pub fn id(&self) -> ReportId {
+        self.id
+    }
+
+    pub fn table(&self) -> &Arc<Table> {
+        &self.table
+    }
 }
 
 /// A table of [`Analysis::hold_report`]: given while the language and the number `stamp` gives are those it was taken with.
@@ -148,6 +174,8 @@ pub struct QueryDb {
     reports: ReportDb,
     harnesses: HarnessDb,
     checks: crate::ext::CheckQueries,
+    /// The connections of the last analysis and its [`Analysis::cores`], for the next one with the same `Arc`.
+    cores: Option<(Arc<Vec<Connection>>, PageCores)>,
     /// What changed in the project since the build before, for the next build only.
     changes: Option<crate::changes::ChangeSet>,
 }
@@ -278,12 +306,16 @@ impl Analysis {
             let ids: std::collections::BTreeSet<u64> = prj.pages.iter().map(|p| p.id).collect();
             ids.len() == prj.pages.len() && !ids.contains(&0)
         });
-        let QueryDb { queries, routing: kept, index: queried, panels, reports: kept_reports, harnesses, .. } = cache;
+        let QueryDb { queries, routing: kept, index: queried, panels, reports: kept_reports, harnesses, cores: kept_cores, .. } = cache;
         queries.sync_changed(prj, changes.as_ref());
         let (netlist, open) = queries.netlists(prj);
         let idx = queried.build_changed(prj, changes.as_ref());
         step(Step::Connections);
         let conns = queries.connections(prj, &netlist, &open);
+        let cores = match kept_cores {
+            Some((of, cores)) if Arc::ptr_eq(of, &conns) => cores.clone(),
+            _ => kept_cores.insert((conns.clone(), PageCores::default())).1.clone(),
+        };
         step(Step::Wiring);
         panels.sync_changed(prj, &conns, changes.as_ref());
         let (mut wiring, open_wires) = panels.wiring(prj, &conns);
@@ -311,7 +343,7 @@ impl Analysis {
             wiring,
             open_wires,
             changes,
-            cores: OnceLock::new(),
+            cores,
             ends: panels.ends(prj, &conns),
             connections: conns,
             duct_fill: fill,
@@ -324,16 +356,17 @@ impl Analysis {
             harnesses: harnesses.clone(),
             made: Vec::new(),
             behind: false,
+            late: Vec::new(),
             held: Vec::new(),
             layout: Mutex::default(),
             sent: Default::default(),
         }
     }
 
-
-    /// This analysis with the revision marks `changes` of a copy of its project that marks them otherwise (an export
-    /// with a revision marking of its own): the rest as it is, the report tables made again from the copy.
-    pub fn with_changes(&self, changes: Vec<crate::revision::PageChanges>) -> Analysis {
+    /// This analysis once more on the same report queries: to make its tables on another thread while a window shows it.
+    /// Without the tables made so far. It has an `id` of its own: the queries compare what a report reads once for each
+    /// `id`, and the window may ask with a project that holds an edit still open.
+    pub fn copy(&self) -> Analysis {
         Analysis {
             id: NEXT_ID.fetch_add(1, std::sync::atomic::Ordering::Relaxed),
             index: self.index.clone(),
@@ -342,9 +375,9 @@ impl Analysis {
             issues: self.issues.clone(),
             wiring: self.wiring.clone(),
             open_wires: self.open_wires.clone(),
-            changes,
+            changes: self.changes.clone(),
             connections: self.connections.clone(),
-            cores: OnceLock::new(),
+            cores: self.cores.clone(),
             ends: self.ends.clone(),
             duct_fill: self.duct_fill.clone(),
             weights: self.weights.clone(),
@@ -352,18 +385,25 @@ impl Analysis {
             routes_pending: self.routes_pending,
             field: self.field.clone(),
             reports: self.reports.clone(),
-            report_db: ReportDb::default(),
-            harnesses: HarnessDb::default(),
+            report_db: self.report_db.share(),
+            harnesses: self.harnesses.clone(),
             made: Vec::new(),
             behind: false,
+            late: Vec::new(),
             held: Vec::new(),
             layout: Mutex::default(),
             sent: Default::default(),
         }
     }
 
+    /// This analysis with the revision marks `changes` of a copy of its project that marks them otherwise (an export
+    /// with a revision marking of its own): the rest as it is, the report tables made again from the copy.
+    pub fn with_changes(&self, changes: Vec<crate::revision::PageChanges>) -> Analysis {
+        Analysis { changes, report_db: ReportDb::default(), harnesses: HarnessDb::default(), ..self.copy() }
+    }
+
     /// The cable and core of the wires of the page of index `page` ([`crate::netlist::wire_cores_on_page`]); the
-    /// connections are walked once for all pages.
+    /// connections are walked once for all pages, and not again for the next analysis with the same ones.
     pub fn wire_cores(&self, page: usize) -> crate::netlist::WireCores<'_> {
         let cores = self.cores.get_or_init(|| {
             let mut on: HashMap<usize, Vec<OwnCore>> = HashMap::new();
@@ -373,6 +413,11 @@ impl Analysis {
             on
         });
         cores.get(&page).into_iter().flatten().map(|(wire, cable, core)| ((page, *wire), (cable.as_str(), core.as_str()))).collect()
+    }
+
+    /// What the reports keep for their next tables ([`Reader::keep`]).
+    pub(crate) fn report_parts(&self) -> &crate::report_queries::Parts {
+        self.report_db.parts()
     }
 
     /// The reports the tables come from.
@@ -391,7 +436,7 @@ impl Analysis {
     /// The table of a report: generated on the first call (from the project the
     /// analysis was built from) and kept, also for the analyses built next with the
     /// same [`QueryDb`] while what the report reads stays as it is ([`crate::report_queries`]).
-    /// `None` for a report that is not registered, or that has no table yet while the analysis is [`Analysis::behind`].
+    /// `None` for a report that is not registered, or that has no table yet while the analysis [waits for it](Analysis::awaits).
     pub fn report(&self, prj: &Project, id: impl Into<ReportId>) -> Option<Arc<Table>> {
         let id = id.into();
         let r = self.reports.iter().find(|r| r.name == id.as_str())?;
@@ -402,13 +447,19 @@ impl Analysis {
             self.report_db.keep_last(id, &h.table);
             return Some(h.table.clone());
         }
-        if self.behind {
+        if self.awaits(id) {
             return self.report_db.last(id);
         }
         // Kept beyond the check that may have asked for it: whole, also when its run is cancelled.
         let table = uncancelled(|| crate::frame::with_column_offsets(prj, || self.report_db.table(prj, self, r).unwrap_or_else(|| Arc::new((r.run)(prj, self).unwrap_or_default()))));
         self.report_db.keep_last(id, &table);
         Some(table)
+    }
+
+    /// [`Analysis::report`] computes no table of report `id` now, as a new one is on its way: the analysis is
+    /// [`Analysis::behind`], or the table is [`Analysis::late`].
+    pub fn awaits(&self, id: ReportId) -> bool {
+        self.behind || self.late.contains(&id)
     }
 
     /// Takes `table` as the one of report `id` for as long as this analysis is shown: made beside the window from
@@ -420,24 +471,71 @@ impl Analysis {
         self.held.push(Held { name: id.as_str().to_string(), table, stamp, with: (openecraft_i18n::lang(), stamp()) });
     }
 
-    /// Makes the table of report `id`, which declares its reads, for a window that is to find it: outside the
-    /// queries, which stay free for other tables while a plugin takes its time. A report with a [`Report::key`] then
+    /// Makes the table of report `id` for a window that is to find it: outside the queries, which stay free for other
+    /// tables while a plugin takes its time. A report with a [`Report::key`], or one that does not declare its reads, then
     /// gives this table for as long as the analysis is shown, also after the language or a setting changed: it is
     /// not computed on the thread of the window, the next analysis has the new one.
     pub fn make_report(&mut self, prj: &Project, id: impl Into<ReportId>) {
+        if let Some(made) = self.compute_report(prj, id) {
+            self.put_report(made);
+        }
+    }
+
+    /// The first half of [`Analysis::make_report`]: the table, which [`Analysis::put_report`] then puts into this analysis or
+    /// the one it is a [`Analysis::copy`] of. Several may be made at the same time. `None` for a report that is not
+    /// registered.
+    pub fn compute_report(&self, prj: &Project, id: impl Into<ReportId>) -> Option<MadeReport> {
         let id = id.into();
-        let Some(at) = self.reports.iter().position(|r| r.name == id.as_str() && r.reads.is_some()) else { return };
-        let (table, every) = uncancelled(|| crate::frame::with_column_offsets(prj, || self.report_db.table_apart(prj, self, &self.reports[at])));
-        if self.reports[at].key.is_none() || self.id == 0 {
+        let r = self.reports.iter().find(|r| r.name == id.as_str())?;
+        let (table, every) = uncancelled(|| crate::frame::with_column_offsets(prj, || self.report_db.table_apart(prj, self, r)));
+        Some(MadeReport { id, table, every, with: (openecraft_i18n::lang(), r.stamp.as_ref().map(|s| s())) })
+    }
+
+    /// The tables of all reports `ids`, in their order, when the report queries still hold every one from an analysis
+    /// before; `None` when one has to be made. Nothing is made here, and where the netlists, the connections or their ends
+    /// are others than those a report was last compared with, it says no without comparing anything: cheap enough for the
+    /// time before an edit is shown. Asked with the project this analysis was built from, before the analysis is shown: it
+    /// gets another `id`, as a window may ask with a project that holds an edit still open ([`Analysis::copy`]).
+    pub fn kept_reports(&mut self, prj: &Project, ids: &[ReportId]) -> Option<Vec<MadeReport>> {
+        let kept = self.held_by_queries(prj, ids);
+        if self.id != 0 {
+            self.id = NEXT_ID.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        }
+        kept
+    }
+
+    fn held_by_queries(&self, prj: &Project, ids: &[ReportId]) -> Option<Vec<MadeReport>> {
+        let reports: Vec<&Report> = ids.iter().map(|id| self.reports.iter().find(|r| r.name == id.as_str())).collect::<Option<_>>()?;
+        let tables = self.report_db.kept(prj, self, &reports)?;
+        let made = |((id, r), table): ((&ReportId, &&Report), Arc<Table>)| MadeReport { id: *id, table, every: false, with: (openecraft_i18n::lang(), r.stamp.as_ref().map(|s| s())) };
+        Some(ids.iter().zip(&reports).zip(tables).map(made).collect())
+    }
+
+    /// Takes a table made by [`Analysis::compute_report`] of this analysis or a copy of it.
+    pub fn put_report(&mut self, made: MadeReport) {
+        let MadeReport { id, table, every, with: then } = made;
+        self.report_db.keep_last(id, &table);
+        let Some(at) = self.reports.iter().position(|r| r.name == id.as_str()) else { return };
+        let r = &mut self.reports[at];
+        // The queries hold the table of a report they tell by its functions, but one that failed or depends on every analysis
+        // only for the analysis that made it, which may be a copy: asked for again it would be made on the thread of the window.
+        let held = r.reads.is_some() && r.key.is_none();
+        if r.reads.is_some() && self.id == 0 || held && !table.failed && !every {
             return;
         }
         self.made.retain(|(name, _)| *name != id.as_str());
         self.made.push((id.as_str().to_string(), table.clone()));
-        let r = &mut self.reports[at];
+        if held {
+            return;
+        }
+        let given = table.clone();
+        r.run = Arc::new(move |_: &Project, _: &Analysis| Ok(Table::clone(&given)));
+        if r.reads.is_none() {
+            return;
+        }
         let stamp = r.stamp.clone();
         let now = move || (openecraft_i18n::lang(), stamp.as_ref().map(|s| s()));
-        let (then, areas, given) = (now(), r.areas.clone(), table.clone());
-        r.run = Arc::new(move |_: &Project, _: &Analysis| Ok(Table::clone(&given)));
+        let areas = r.areas.clone();
         r.reads = Some(Arc::new(move |rd: &Reader| {
             // What the table was made from, so that the queries compute it again for a later analysis.
             rd.project(&areas);

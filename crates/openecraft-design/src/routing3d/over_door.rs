@@ -389,7 +389,7 @@ pub fn wires_beside_cables(prj: &Project, wiring: &mut [RoutedWire], conns: &[Co
         }
     }
     for n in manual::order(&jobs.iter().map(|j| j.key.as_str()).collect::<Vec<_>>(), &hands) {
-        let Some((i, h)) = jobs[n].wire.zip(hands.get(&jobs[n].key)) else { continue };
+        let Some((i, h)) = jobs[n].wire.zip(hands.get(&jobs[n].key)).filter(|(i, _)| wiring[*i].bundled.is_none()) else { continue };
         let Some(l) = h.leader.as_deref().and_then(at) else { continue };
         let leader = match jobs[l].wire {
             Some(w) if moved.contains(&w) => DoorLine::of_wire(&wiring[w]),

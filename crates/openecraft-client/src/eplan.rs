@@ -14,7 +14,8 @@
 //! | `GET /parts/{number}` | `GET /parts?search="{number}"` (the portal finds parts by id only) |
 //! | `GET /files/{id}` | `POST /download/commercial_data/part`, `POST /download/dxf_data/part` (id in the body), picture previews |
 //!
-//! Manufacturers are filtered by their short name, product groups by the id of the
+//! Manufacturers are filtered by their short name (a known one is shown by its name),
+//! product groups by the id of the
 //! EPLAN catalog entry: (generic product group + 1) · 10⁸ + (product group + 1) · 10⁴ +
 //! (subgroup + 1) with the numbers of the EPLAN part exchange, 0 for a level that is not
 //! chosen, e.g. `200050000` for electrical engineering / plugs.
@@ -24,6 +25,7 @@ use openecraft_i18n::{lang, tr, tr_fmt};
 use openecraft_parts::api::{self, encode_component, Accessories, PartQuery, ServerInfo};
 use openecraft_parts::portal::{Attachment, AttachmentKind, Facet, Lifecycle, SearchResult, Sort};
 use openecraft_parts::productgroups::{self, Classification};
+use openecraft_parts::tidy::{known_manufacturer, manufacturer_code};
 use openecraft_parts::{unix_from_date, Part};
 use serde_json::{Map, Value};
 
@@ -216,7 +218,7 @@ pub fn query_string(query: &PartQuery) -> String {
         list.push(("search", q.to_string()));
     }
     if let Some(m) = query.manufacturer.as_deref().map(str::trim).filter(|m| !m.is_empty()) {
-        list.push(("filter[manufacturer]", m.to_string()));
+        list.push(("filter[manufacturer]", manufacturer_code(m).unwrap_or(m).to_string()));
     }
     if let Some(id) = catalog_id(query) {
         list.push(("filter[catalog_eplan]", id));
@@ -490,10 +492,11 @@ pub fn part(res: &Value, included: &[Value]) -> Part {
     let number = Some(attr("part_number")).filter(|n| !n.is_empty()).unwrap_or_else(|| id.clone());
     let designation = attr("designation");
     let description = attr("description");
+    let maker = first(&field(res, included, "manufacturer"), &["short_name", "name"]);
     let mut part = Part {
         type_number: attr("type_number"),
         order_number: attr("order_number"),
-        manufacturer: first(&field(res, included, "manufacturer"), &["short_name", "name"]),
+        manufacturer: known_manufacturer(&maker).map_or(maker, str::to_string),
         note: if designation.is_empty() || description == designation { String::new() } else { description.clone() },
         description: if designation.is_empty() { description } else { designation },
         lifecycle: lifecycle(&field(res, included, "lifecycle")),

@@ -263,7 +263,11 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   items of a kind with their numbers in number order; a symbol also names its symbol set
   (`set`), as its copies in the other sets share its number. Both run without a project.
   `list_macros` gives the number of every macro of a macro library file (its category
-  levels, then its name). The numbers of the shipped items are derived. A symbol or
+  levels, then its name).
+  `set_macro_number --macros macros.json --name Motor --number 1.10.20`
+  gives a macro a number of its own in place of that one, unless another macro of the file
+  has it; an empty `--number` takes it back.
+  The numbers of the shipped items are derived. A symbol or
   function definition of the project keeps a number of its own:
   `set_item_number --kind symbol --key user:relay --number 1.10.10.10.2.10.1.A` gives it
   (an empty `--number` takes it back), `list_item_numbers` lists them. A number that does
@@ -769,7 +773,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   with the server (`parts_check_updates`) and share the company's forms
   (`parts_company_forms` (`publish`)). Behind Cloudflare Access,
   `parts_sign_in_access` signs in with the web browser and saves the sign-in for the
-  Windows user, which later requests use; `parts_sign_out_access` removes it.
+  user of the computer, which later requests use; `parts_sign_out_access` removes it.
 - Help and messages follow `--lang` or the system language; the MCP server answers in
   English unless `--lang` is given.
 

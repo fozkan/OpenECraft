@@ -1,6 +1,7 @@
 use openecraft_core::panel::EnclosureExt;
 use super::*;
 use openecraft_core::zip::ZipWriter;
+use openecraft_parts::BUILT_IN;
 
 /// A PNG of 2 × 2 px as the preview of a macro.
 fn png() -> Vec<u8> {
@@ -89,7 +90,7 @@ fn step(_: &[u8], skip: &dyn Fn(&str) -> bool) -> Result<Mesh3d, String> {
 
 #[test]
 fn the_bill_of_materials_gives_the_parts() {
-    let edz = read(&package(), None).unwrap();
+    let edz = read(&package(), None, &BUILT_IN).unwrap();
     assert_eq!(edz.parts.len(), 2);
     let p = &edz.parts[0];
     assert_eq!((p.number.as_str(), p.type_number.as_str(), p.order_number.as_str(), p.manufacturer.as_str()), ("RIT.1360000", "1360000", "1360000", "Rittal"));
@@ -109,7 +110,7 @@ fn the_bill_of_materials_gives_the_parts() {
 
 #[test]
 fn the_files_belong_to_the_configured_part() {
-    let edz = read(&package(), None).unwrap();
+    let edz = read(&package(), None, &BUILT_IN).unwrap();
     let files: Vec<(&str, &str, AttachmentKind)> = edz.files.iter().map(|f| (f.part.as_str(), f.name.as_str(), f.kind)).collect();
     assert_eq!(
         files,
@@ -125,7 +126,7 @@ fn the_files_belong_to_the_configured_part() {
 
 #[test]
 fn the_step_model_stands_upright() {
-    let edz = read(&package(), Some(step)).unwrap();
+    let edz = read(&package(), Some(step), &BUILT_IN).unwrap();
     let mesh = edz.parts[0].model_3d.as_ref().unwrap();
     assert_eq!(mesh.size(), [600.0, 600.0, 350.0]);
     // The front (y = -175) faces +z.
@@ -135,25 +136,25 @@ fn the_step_model_stands_upright() {
 #[test]
 fn the_macro_gives_model_plate_and_restricted_areas() {
     // No STEP reader is needed (the command line has none).
-    let edz = read(&package_with(&layout_ema()), None).unwrap();
+    let edz = read(&package_with(&layout_ema()), None, &BUILT_IN).unwrap();
     let p = &edz.parts[0];
     assert_eq!(p.model_3d.as_ref().unwrap().size(), [600.0, 600.0, 350.0]);
     assert_eq!(p.tech_value("Mounting origin"), Some("25/12.5/20"));
     assert_eq!(p.tech_value("Mounting size"), Some("550 x 575"));
     // Without a surface of the plate's kind: the largest one facing the front.
-    let other = read(&package_with(&layout_ema().replace("A2486=\"10002\"", "A2486=\"10099\"")), None).unwrap();
+    let other = read(&package_with(&layout_ema().replace("A2486=\"10002\"", "A2486=\"10099\"")), None, &BUILT_IN).unwrap();
     assert_eq!(other.parts[0].tech_value("Mounting origin"), Some("25/12.5/20"));
     // The area 10 × 20 mm at the lower left corner of the plate, in plate coordinates
     // (y down from the plate's top).
     assert_eq!(p.mounting_data.restricted, [RestrictedArea { kind: Restriction::Cutout, face: "plate".into(), x: 0.0, y: 555.0, w: 10.0, h: 20.0 }]);
     assert_eq!(p.tech_value("Door hinge"), None, "no door");
     // The hinge block on the right: the door is hinged there.
-    let edz = read(&package_with(&layout_ema_with_door()), None).unwrap();
+    let edz = read(&package_with(&layout_ema_with_door()), None, &BUILT_IN).unwrap();
     assert_eq!(edz.parts[0].tech_value("Door hinge"), Some("right"));
-    let left = read(&package_with(&layout_ema_with_door().replace("A2482=\"580/100/0\"", "A2482=\"10/100/0\"")), None).unwrap();
+    let left = read(&package_with(&layout_ema_with_door().replace("A2482=\"580/100/0\"", "A2482=\"10/100/0\"")), None, &BUILT_IN).unwrap();
     assert_eq!(left.parts[0].tech_value("Door hinge"), None);
     // The macro wins over the STEP model.
-    let edz = read(&package_with(&layout_ema()), Some(step)).unwrap();
+    let edz = read(&package_with(&layout_ema()), Some(step), &BUILT_IN).unwrap();
     assert_eq!(edz.parts[0].model_3d.as_ref().unwrap().triangles.len(), 2);
 }
 
@@ -162,7 +163,7 @@ fn an_unreadable_model_keeps_the_part() {
     fn broken(_: &[u8], _: &dyn Fn(&str) -> bool) -> Result<Mesh3d, String> {
         Err("a circle without range".into())
     }
-    let edz = read(&package(), Some(broken)).unwrap();
+    let edz = read(&package(), Some(broken), &BUILT_IN).unwrap();
     let p = &edz.parts[0];
     assert!(p.model_3d.is_none());
     assert_eq!(p.source_data.as_ref().unwrap()["model_error"], "a circle without range");
@@ -173,10 +174,10 @@ fn an_unreadable_model_keeps_the_part() {
 fn archives_without_bill_of_materials_are_refused() {
     let mut zip = ZipWriter::new("2026-11-11");
     zip.add("readme.txt", b"no parts");
-    assert!(read(&zip.finish(), None).is_err());
+    assert!(read(&zip.finish(), None, &BUILT_IN).is_err());
     let mut zip = ZipWriter::new("2026-11-11");
     zip.add("bill-of-material.csv", b"Number;Quantity\n");
-    assert!(read(&zip.finish(), None).is_err());
+    assert!(read(&zip.finish(), None, &BUILT_IN).is_err());
     assert!(is_zip(&package()) && !is_zip(b"7z\xBC\xAF\x27\x1C"));
 }
 
@@ -192,7 +193,7 @@ fn sizes_come_from_the_description() {
 #[test]
 fn rittal_package() {
     let Ok(path) = std::env::var("OPENECRAFT_RITTAL_ZIP") else { return };
-    let edz = read(&std::fs::read(path).unwrap(), Some(openecraft_step::parse_step_without)).unwrap();
+    let edz = read(&std::fs::read(path).unwrap(), Some(openecraft_step::parse_step_without), &BUILT_IN).unwrap();
     let p = &edz.parts[0];
     eprintln!("{} {} {:?} picture {} files {:?}", p.number, p.manufacturer, p.model_3d.as_ref().map(|m| (m.triangles.len(), m.size())), p.picture.len(), edz.files.iter().map(|f| &f.name).collect::<Vec<_>>());
     assert_eq!(p.manufacturer, "Rittal");
@@ -228,7 +229,13 @@ fn a_quantity_that_is_no_finite_number_counts_as_one() {
         let mut zip = ZipWriter::new("2026-11-11");
         zip.add("CSV_article_list\\bill-of-material.csv", bom.as_bytes());
         zip.add("EPLAN_Pro_Panel_data\\Configurated_Enclosure_1_1360000.ema", ema().as_bytes());
-        let edz = read(&zip.finish(), None).unwrap();
+        let edz = read(&zip.finish(), None, &BUILT_IN).unwrap();
         assert_eq!(edz.parts[0].components, vec![Component { number: "RIT.2500100".into(), quantity: 1.0 }], "{bad}");
     }
+}
+
+#[test]
+fn a_package_that_names_only_the_code_gets_the_name_of_the_manufacturer() {
+    let edz = read(&package_with(&ema().replace("P20468=\"Rittal", "P20468=\"$(MD_MACROS)")), None, &BUILT_IN).unwrap();
+    assert_eq!((edz.parts[0].number.as_str(), edz.parts[0].manufacturer.as_str()), ("RIT.1360000", "Rittal"));
 }

@@ -6,6 +6,8 @@ pub(super) struct Graph {
     pub nodes: HashMap<Key, usize>,
     pub edges: Vec<Segment>,
     pub local_edges: Vec<Segment>,
+    /// The interruption points joined by their names: a wire goes on through them.
+    pub interruptions: Vec<Segment>,
 }
 
 struct WirePoint {
@@ -31,12 +33,14 @@ impl Graph {
 }
 
 pub(super) fn build(prj:&Project,net:&Net,sites:&[Site],attachments:&[Attachment])->Graph {
-    let mut graph=Graph {uf:Uf {parent:Vec::new()},nodes:HashMap::new(),edges:Vec::new(),local_edges:Vec::new()};
+    let mut graph=Graph {uf:Uf {parent:Vec::new()},nodes:HashMap::new(),edges:Vec::new(),local_edges:Vec::new(),interruptions:Vec::new()};
     for a in attachments {
         let n=node(&mut graph.nodes,&mut graph.uf,a.key());
         if let Some(name)=&a.name {
             let m=node(&mut graph.nodes,&mut graph.uf,Key::Named(name.clone()));
             graph.uf.union(n,m);graph.edges.push((n,m,0,None));
+            // With a length, so that a name used more than twice stays a branch beside the points it is drawn on.
+            if name.starts_with("int:") {graph.interruptions.push((n,m,1,None));}
         }
         for &pin in &a.bridges {
             let m=node(&mut graph.nodes,&mut graph.uf,Key::Pin(a.page,a.symbol,pin));

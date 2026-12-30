@@ -1,0 +1,1 @@
+- **Lengths of part data with their unit:** `Stock length: 2 m` of a wiring duct, mounting rail or busbar was read as 2 mm, which gave far too many bars to order, and a clearance such as `Clearance: 5 cm` as 5 mm. Both are read in mm, cm, m, km, in and ft now; a number without a unit stays mm.

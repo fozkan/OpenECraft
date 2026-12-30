@@ -478,7 +478,6 @@ Cylinder, single-acting	Циліндр односторонньої дії
 DC +	DC +
 DC -	DC -
 DC control circuits should be blue (IEC 60204-1, 13.2.4)	Кола керування постійного струму мають бути синіми (IEC 60204-1, 13.2.4)
-DC control circuits should be blue (NFPA 79, 13.2.4)	Кола керування постійного струму мають бути синіми (NFPA 79, 13.2.4)
 DC/DC converter	Перетворювач DC/DC
 DGP {}	DGP {}
 DIN 40719-2 / IEC 61346-2 (older schematics)	DIN 40719-2 / IEC 61346-2 (старіші схеми)
@@ -971,7 +970,6 @@ Inductive sensor, 2-wire	Індуктивний датчик, 2-провідни
 Inductive sensor, 3-wire	Індуктивний датчик, 3-провідний
 Inductor	Котушка індуктивності
 Inductor, choke	Котушка індуктивності, дросель
-Industrial control panels for North America: listed components, AWG cross-sections, conductor colours	Промислові шафи керування для Північної Америки: внесені до переліку компоненти, перерізи AWG, кольори провідників
 Info	Інформація
 Initial value	Початкове значення
 Inner wall	Внутрішня стіна
@@ -1145,6 +1143,7 @@ Macro {} comes from standard {}, further down the list than {}	Макрос {} �
 Macro {} has no variant {}	Макрос {} не має варіанта {}
 Macro {}: the project no longer has the macro this box was placed from. Update the box first	Макрос {}: у проєкті більше немає макросу, з якого було розміщено цю рамку. Спочатку оновіть рамку
 Macro {}: the project no longer has the macro this box was placed from. Updating the box draws the one of the standard {} instead	Макрос {}: у проєкті більше немає макросу, з якого було розміщено цю рамку. Оновлення рамки накреслить замість нього макрос стандарту {}
+Macros {} and {} have the same item number {}	Макроси {} і {} мають однаковий номер елемента {}
 Magnetic sensor	Магнітний датчик
 Magnetic trip current	Струм електромагнітного розчеплення
 Main bonding	Основне вирівнювання потенціалів
@@ -2701,7 +2700,6 @@ Zener diode	Стабілітрон
 above	зверху
 accepted	прийнято
 added	додано
-and {} more parts	і ще {} виробів
 and {} more task areas	і ще {} зон зорової задачі
 another sender took over the lock	інший відправник перехопив блокування
 auto: {} (cable {})	авто: {} (кабель {})

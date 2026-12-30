@@ -89,6 +89,15 @@ fn plate_load() {
     prj.devices.insert("-T1".into(), crate::model::DeviceData { parts: vec![crate::parts::PartRef { number: "TR".into(), count: 1, total:false, ..Default::default() }], ..Default::default() });
     let f = findings(&prj);
     assert!(f.iter().any(|f| f.message.contains("12.0 kg")), "{f:#?}");
+    // 12 kg are too much for 20 lb and fine for 0.02 t; a load in an unknown unit is not checked and says so.
+    let mut messages = |load: &str| {
+        prj.parts[1].tech_data = format!("Plate load: {load}");
+        findings(&prj).into_iter().map(|f| f.message).filter(|m| m.contains("load")).collect::<Vec<_>>()
+    };
+    assert!(messages("20 lb")[0].contains("12.0 kg"));
+    assert!(messages("0.02 t").is_empty() && messages("20").is_empty() && messages("see data sheet").is_empty());
+    let unknown = messages("13 daN");
+    assert!(unknown.len() == 1 && unknown[0].contains("not checked") && unknown[0].contains("13 daN"), "{unknown:?}");
 }
 
 #[test]

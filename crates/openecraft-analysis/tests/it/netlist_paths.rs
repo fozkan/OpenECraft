@@ -77,6 +77,7 @@ fn connections_of_the_demo_and_the_examples_stay_as_before_their_wires_were_shar
         ("office_installation_plans", 59),
         ("mounting_planes", 15),
         ("office_lighting", 0),
+        ("configured_pump_station", 41),
         ("bench_project(60)", 1149),
     ];
     let mut all = vec![("demo", openecraft_core::sample::demo_project())];

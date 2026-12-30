@@ -261,6 +261,7 @@ Appearance	Udseende
 Append to the open symbol	Føj til det åbne symbol
 Applies to all wires of this connection; automatic numbering keeps manual numbers	Gælder for alle ledninger i denne forbindelse; automatisk nummerering bevarer manuelle numre
 Applies to report pages, the PDF and the print export.	Gælder for rapportsider, PDF-filen og udskriftseksporten.
+Applies to the whole project, as in Connections › Cross references	Gælder for hele projektet, som i Forbindelser › Krydsreferencer
 Apply conditions	Anvend betingelser
 Apply connection definitions	Anvend forbindelsesdefinitioner
 Apply designations	Anvend betegnelser
@@ -559,6 +560,7 @@ Click where four wires meet: the bridge leads the connection from one side to th
 Click where it is in the site plan	Klik, hvor det ligger i situationsplanen
 Click where the air-termination rods go on the roofs in the site plan	Klik i situationsplanen hvor fangstængerne skal stå på tagene
 Click where the earth rods go in the site plan	Klik i situationsplanen hvor jordspydene skal sidde
+Click where the first copy goes: the others follow at the same distance · Esc or right click to cancel	Klik, hvor den første kopi skal stå: de øvrige følger med samme afstand · Esc eller højreklik annullerer
 Click where the macro {} goes	Klik, hvor makroen {} skal placeres
 Click where the middle of a freestanding PV array goes in the site plan	Klik i situationsplanen, hvor midten af et jordmonteret solcellefelt skal ligge
 Click where the middle of a freestanding PV array goes · Esc: stop	Klik, hvor midten af et jordmonteret solcellefelt skal ligge · Esc: stop
@@ -749,6 +751,8 @@ DXF / DWG…	DXF / DWG…
 DXF import failed: {}	DXF-importen mislykkedes: {}
 DXF imported as page {}: {} drawing elements, {} texts	DXF importeret som side {}: {} tegneelementer, {} tekster
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF importeret som side {}: {} tegneelementer, {} tekster (ikke importeret: {})
+Dark grey	Mørkegrå
+Dark grid	Mørkt gitter
 Dash-dot	Streg-punkt
 Dashed	Stiplet
 Data of the project: {}	Projektets data: {}
@@ -800,6 +804,7 @@ Delete template	Slet skabelon
 Delete the group	Slet gruppen
 Delete the layer; its items move to the default layer	Slet laget; dets elementer flyttes til standardlaget
 Delete the property and all its values	Slet egenskaben og alle dens værdier
+Delete the symbol {}?	Slet symbolet {}?
 Delete this workspace	Slet dette arbejdsområde
 Delete variant	Slet variant
 Delete zone	Slet zone
@@ -872,6 +877,7 @@ Disconnection of distribution circuits	Udkobling af fordelingskredse
 Disconnection of final circuits	Udkobling af slutkredse
 Distance	Afstand
 Distance from devices, rails and busbars	Afstand fra enheder, skinner og samleskinner
+Distance in mm	Afstand i mm
 Distance of signals and fluids from power	Afstand fra signaler og fluider til kraft
 Distance of the opening from the left end of the wall, seen from inside the room	Åbningens afstand fra væggens venstre ende, set inde fra rummet
 Distance of the points	Afstand mellem punkterne
@@ -1207,6 +1213,7 @@ Fullest stretch	Fyldeste strækning
 Function properties	Funktionsegenskaber
 Function text of the functions in this column that have none of their own (device list, terminal, plug and PLC diagrams)	Funktionstekst for de funktioner i denne kolonne, der ikke har deres egen (enhedsliste, klemme-, stik- og PLC-diagrammer)
 Function texts	Funktionstekster
+Function {}	Funktion {}
 Functions of the parts	Artiklernes funktioner
 Functions of the project data not placed yet	Funktioner i projektdata, der endnu ikke er placeret
 Furniture	Møbler
@@ -1400,6 +1407,7 @@ In the browser only services that allow requests from web pages work (Anthropic 
 In the filtered rows	I de filtrerede rækker
 In the middle of the first wire	Midt på den første ledning
 In the middle of the front or right slope, on a flat roof tilted towards the front; move it to its place	Midt på den forreste eller højre tagflade, på fladt tag hældt fremad; flyt det til sin plads
+In the page editor, the symbol editor, the floor plan and the field view; never printed or exported	I sideeditoren, symboleditoren, plantegningen og feltvisningen; udskrives eller eksporteres aldrig
 In the project	I projektet
 In the structure of the current page	I den aktuelle sides struktur
 Include manually set numbers	Medtag manuelt angivne numre
@@ -1505,6 +1513,7 @@ Label field	Etiketfelt
 Labeling scheme	Mærkningsskema
 Landscape	Liggende
 Large dot	Stor prik
+Large points	Store punkter
 Larger texts and buttons for a touch screen at the workbench	Større tekster og knapper til en berøringsskærm ved arbejdsbordet
 Larger than the drawing area of the page ({} x {} mm)	Større end sidens tegneområde ({} x {} mm)
 Largest	Største
@@ -1557,6 +1566,8 @@ Level {} of building {}	Etage {} i bygning {}
 Levels	Etager
 Library	Bibliotek
 Library files changed by another program were applied ({}): {}	Biblioteksfiler ændret af et andet program blev anvendt ({}): {}
+Light grey	Lysegrå
+Light grid	Lyst gitter
 Lighting calculation: the rooms of a level with their luminaires and the calculated illuminance as a map	Belysningsberegning: et niveaus rum med deres armaturer og den beregnede belysningsstyrke som kort
 Lighting data	Belysningsdata
 Lighting results	Belysningsresultater
@@ -1665,6 +1676,8 @@ Measure in the site plan: click two points for the distance, how far east and no
 Measured	Målt
 Measures against common cause failure (at least 65 points)	Foranstaltninger mod fejl af fælles årsag (mindst 65 point)
 Median illuminance outside	Median af belysningsstyrken udenfor
+Medium grid	Mellem gitter
+Medium points	Mellemstore punkter
 Merge a symbol library file	Flet en symbolbiblioteksfil
 Merge devices	Sammenlæg enheder
 Merged with the parts already known: {}	Flettet med allerede kendte artikler: {}
@@ -2228,6 +2241,7 @@ Place in the site plan	Placér i situationsplanen
 Place text	Placer tekst
 Place the georeferenced point everything is measured from	Placér det georefererede punkt, som alt måles fra
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	Placér anlæggets georefererede punkt i situationsplanen; dets koordinater indtastes i ruden Bygninger, hvert punkt måles derefter fra det
+Place with the mouse	Placér med musen
 Placed by hand	Placeret manuelt
 Placed by hand; choosing a side places them anew.	Placeret manuelt; valg af en side placerer dem igen.
 Placed here: {}	Placeret her: {}
@@ -2532,7 +2546,6 @@ Reset to automatic placement	Nulstil til automatisk placering
 Reset to level above	Nulstil til niveauet ovenover
 Reset to standard	Nulstil til standard
 Restart and update	Genstart og opdater
-Restore	Gendan
 Restore down	Gendan
 Restored as it was last saved	Gendannet, som den sidst blev gemt
 Restored without the changes of the other side of the merge: the copy has both sides	Gendannet uden ændringerne fra den anden side af fletningen: kopien har begge sider
@@ -2872,7 +2885,7 @@ Signed out of Cloudflare Access	Logget ud af Cloudflare Access
 Signed out of Vault	Logget af Vault
 Signed with a key that nobody here confirmed: {}	Signeret med en nøgle, som ingen her har bekræftet: {}
 Signed with a trusted key: {}	Signeret med en betroet nøgle: {}
-Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; signing out removes it.	Logger ind med Cloudflare Access i webbrowseren og gemmer login for denne Windows-bruger; log ud fjerner det.
+Signs in with Cloudflare Access in the web browser and saves the sign-in for this user of the computer; signing out removes it.	Logger ind med Cloudflare Access i webbrowseren og gemmer login for denne bruger af computeren; log ud fjerner det.
 Simulate the circuits of the project: operate the buttons and switches on the page and watch the wires, lamps and relays	Simulér projektets kredsløb: betjen trykknapperne og afbryderne på siden, og iagttag ledninger, lamper og relæer
 Simulation control	Simuleringsstyring
 Simulation speed	Simuleringshastighed
@@ -2890,6 +2903,7 @@ Slat distance	Lamelafstand
 Slat width	Lamelbredde
 Slot depth	Rilledybde
 Slots	Slots
+Small points	Små punkter
 Smallest	Mindste
 Smallest cross-section of control circuits	Mindste tværsnit for styrekredse
 Smallest cross-section of power circuits	Mindste tværsnit for kraftkredse
@@ -3085,7 +3099,7 @@ The aspect ratio is kept.	Højde-bredde-forholdet bevares.
 The assistant may change the project; you allow each change	Assistenten må ændre projektet; du tillader hver ændring
 The assistant reads the project and answers; it changes nothing	Assistenten læser projektet og svarer; den ændrer intet
 The assistant sends your requests, what goes along with them (page, selection, messages of the check) and the results of its tools to the AI service you chose. Its terms decide what happens with them.	Assistenten sender dine anmodninger, det der følger med dem (side, markering, meddelelser fra kontrollen) og resultaterne af sine værktøjer til den valgte AI-tjeneste. Tjenestens vilkår afgør, hvad der sker med dem.
-The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project.	Assistenten bruger den AI-tjeneste, du forbinder, med din egen nøgle. Nøgler gemmes i systemets lager til legitimationsoplysninger (Windows) eller kun i denne session; aldrig i indstillingerne eller projektet.
+The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows, macOS) or for this session only; never in the settings or the project.	Assistenten bruger den AI-tjeneste, du forbinder, med din egen nøgle. Nøgler gemmes i systemets lager til legitimationsoplysninger (Windows, macOS) eller kun i denne session; aldrig i indstillingerne eller projektet.
 The assistant wants to change the project: {}	Assistenten vil ændre projektet: {}
 The band of 500 mm around the task area, as far as it lies in the room	Båndet på 500 mm omkring synsopgaveområdet, for så vidt det ligger i rummet
 The browser cannot store the project any more, and it is not tried again: the changes are only in the memory of this page. Keep it open and use Save, which downloads the project as a file.	Browseren kan ikke længere gemme projektet, og der prøves ikke igen: ændringerne findes kun i denne sides hukommelse. Lad den være åben, og brug Gem, som henter projektet som en fil.
@@ -3126,6 +3140,7 @@ The devices do not fit onto the rail	Enhederne passer ikke på skinnen
 The devices of the simulation with their state, voltage and current, and the scenarios of the project	Simuleringens enheder med tilstand, spænding og strøm samt projektets scenarier
 The dictionary is empty: collect the texts from the project.	Ordbogen er tom: Indsaml teksterne fra projektet.
 The differences changed meanwhile	Forskellene er ændret i mellemtiden
+The direction only counts with Chain	Retningen gælder kun med Kæde
 The disk image could not be opened	Diskbilledet kunne ikke åbnes
 The distance must be a finite number	Afstanden skal være et endeligt tal
 The door seen from the front: door devices and cutouts	Døren set forfra: dørenheder og udskæringer
@@ -3221,6 +3236,7 @@ The page type, plot frame, title block, structure, description and the whole con
 The pages are already in the order of their designation	Siderne er allerede i rækkefølge efter deres betegnelse
 The pages it generated stay	De sider, den har genereret, bevares
 The pages, page templates, plot frames and page types that chose it get the default	Sider, sideskabeloner, plotrammer og sidetyper, der valgte det, får standarden
+The paper of the pages, forms and the panel layout on the screen, in the light and the dark theme; dark sheets have light lines. Prints and exports stay on white paper	Papiret for sider, formularer og tavlelayout på skærmen, i det lyse og det mørke tema; mørke ark har lyse linjer. Udskrifter og eksporter bliver på hvidt papir
 The part of the placed symbol could not be assigned.	Artiklen for det placerede symbol kunne ikke tildeles.
 The part picture is no longer in the symbol	Artikelbilledet er ikke længere i symbolet
 The parts database is shared by all projects. Parts are copied into a project when they are assigned to a device.	Artikeldatabasen deles af alle projekter. Artikler kopieres til et projekt, når de tildeles en enhed.
@@ -3318,6 +3334,7 @@ The share of the light the glass lets through (light transmittance)	Den andel af
 The share of the light the slats reflect	Den andel af lyset, lamellerne reflekterer
 The share of the opening its frame and bars take	Den andel af åbningen, dets ramme og sprosser optager
 The share of the working plane where the daylight alone is enough in at least half of the hours of use	Den andel af arbejdsplanet, hvor dagslyset alene rækker i mindst halvdelen af brugstimerne
+The short and long names of the manufacturers and suppliers	De korte og lange navne på producenter og leverandører
 The side of {} is open	Siden af {} er åben
 The standard {} has a macro of this name: that one is inserted.	Standarden {} har en makro med dette navn: det er den, der indsættes.
 The standard {} has a template of this name: choose another name	Standarden {} har en skabelon med dette navn: vælg et andet navn
@@ -3358,10 +3375,12 @@ Theme	Tema
 There are several planned devices {} in the segment: change the tag of one of them	Der er flere planlagte enheder {} i segmentet: ændr mærkningen af en af dem
 There are several segments {}: rename one of them	Der er flere segmenter {}: omdøb et af dem
 These options came along without their configurator condition, which the target does not have or does not meet: {}	Disse indstillinger kom med uden deres konfiguratorbetingelse, som målet ikke har eller ikke opfylder: {}
+These parts of the project name the symbol. Without it the built-in symbol of the kind stands in:	Disse artikler i projektet angiver symbolet. Uden det træder det indbyggede symbol for arten i stedet:
 These settings are edited in their panes:	Disse indstillinger redigeres i deres paneler:
 They stay and shine with the field; otherwise the field takes their place	De bliver og lyser sammen med feltet; ellers træder feltet i deres sted
 They stay kept and are tried again at the next start.	De forbliver gemt og prøves igen ved næste start.
 Thickness	Tykkelse
+Thin lines	Tynde linjer
 Thinner air needs more air flow	Tyndere luft kræver større luftstrøm
 This drawing is no exported title block. Export one as DXF or DWG first, place your own in it with a CAD program and import that file.	Denne tegning er ikke et eksporteret tegningshoved. Eksportér først et som DXF eller DWG, indsæt dit eget i det med et CAD-program, og importér den fil.
 This editor has the project open: close it, then try again	Denne editor har projektet åbent: luk det, og prøv igen

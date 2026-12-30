@@ -12,6 +12,7 @@ use openecraft_core::text_fields::room as room_texts;
 use crate::commands::Cmd;
 use crate::editor::Palette;
 use crate::gestures::MouseAction;
+use crate::grid::Grid;
 use crate::handles::{Handle, Handles};
 use openecraft_core::grips::Grip;
 use crate::shortcuts::Action;
@@ -593,21 +594,10 @@ impl PanelUi {
         let drawn = outline.iter().chain(others.iter().flat_map(|n| &n.outline)).copied();
         let drawn: Vec<[f32; 2]> = drawn.chain(paper_in_plan(prj, ei).filter(|_| self.show_paper).into_iter().flat_map(|p| p.1)).collect();
         let (from, to) = panel::bounds(&drawn);
-        pal.lay_sheet(&painter, Rect::from_two_pos(to_screen(from[0], from[1]), to_screen(to[0], to[1])).expand(400.0 * zoom + 12.0));
+        let (area, ground) = pal.lay_sheet(&painter, Rect::from_two_pos(to_screen(from[0], from[1]), to_screen(to[0], to[1])).expand(400.0 * zoom + 12.0));
         // Grid of metres (or ten metres when zoomed out).
         let step = if zoom * 1000.0 < 12.0 { 10000.0 } else { 1000.0 };
-        let (a, b) = (self.s2w(rect, rect.min), self.s2w(rect, rect.max));
-        let grid = Stroke::new(1.0, pal.grid.gamma_multiply(0.35));
-        let mut x = (a.x / step).floor() * step;
-        while x <= b.x {
-            painter.line_segment([to_screen(x, a.y), to_screen(x, b.y)], grid);
-            x += step;
-        }
-        let mut z = (a.y / step).floor() * step;
-        while z <= b.y {
-            painter.line_segment([to_screen(a.x, z), to_screen(b.x, z)], grid);
-            z += step;
-        }
+        Grid { area, origin: to_screen(0.0, 0.0), step: step * zoom, major: 1 }.draw(&painter, ground, pal.line);
         // The floor plan on paper under the room's level, at its place.
         let paper = self.show_paper && self.paint_paper(ui, &painter, prj, ei, &to_screen);
         // The other rooms around it, faint, with their names and cabinets.

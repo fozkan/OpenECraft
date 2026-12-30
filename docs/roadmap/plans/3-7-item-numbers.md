@@ -92,8 +92,10 @@ tested.
   with `scheme`, so that no project depends on a plugin for its numbers.
 - **Slice 2, part 4 (built):** the item number in the properties of the Symbol editor and of a project function
   definition, set with `set_item_number`.
-- **Slice 2, part 5:** numbers of macros (their library is the user's, not
-  the project's); the project feature `item_numbers`; editing a scheme in the generic editor of the scheme kinds
+- **Slice 2, part 5 (3.7, built):** a macro can keep a number of its own (`Macro::number`), set in the Macros pane or with
+  `set_macro_number` and unique in its library; its place in the tree stays that of its category, which the user reads there.
+  No scheme applies to it: a library belongs to no project.
+- **Slice 2, part 6:** the project feature `item_numbers`; editing a scheme in the generic editor of the scheme kinds
   (#1126).
 - **Slice 3:** the device list by product group; the Forms pane by frame and form numbers.
 - **Slice 4:** sort keys for drag-to-reorder in the tree; the item number as the key 3.6 resolves by.

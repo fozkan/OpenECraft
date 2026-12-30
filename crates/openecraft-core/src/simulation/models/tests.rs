@@ -76,3 +76,30 @@ fn a_declared_model_needs_symbols_and_paths() {
     let e = Declared { name: "empty".into(), ..Default::default() }.model().err().unwrap();
     assert!(e.contains("empty"), "{e}");
 }
+
+/// A copy of a symbol in the project behaves like the symbol, also a copy of the copy.
+#[test]
+fn copied_symbols_have_the_model_of_the_ones_they_are_copies_of() {
+    let mut other = Vec::new();
+    for d in crate::symbols::library().iter() {
+        let mut k = Kit::new();
+        let mut keys = vec![d.key.to_string()];
+        for _ in 0..2 {
+            let copy = crate::symlib::from_def(&k.prj.symbol(keys.last().unwrap()).unwrap(), &k.prj.symbols);
+            keys.push(copy.key.clone());
+            k.prj.symbols.push(copy);
+        }
+        let shapes: Vec<Option<Shape>> = keys
+            .iter()
+            .map(|key| {
+                k.sym(key, 60.0, 60.0, "-Z1", "");
+                let s = k.prj.pages[0].symbols.pop().unwrap();
+                shape(&builtin(), &k.prj, &s, &k.prj.symbol(key).unwrap())
+            })
+            .collect();
+        if shapes[1] != shapes[0] || shapes[2] != shapes[0] {
+            other.push(format!("{}: {shapes:?}", d.key));
+        }
+    }
+    assert!(other.is_empty(), "{other:#?}");
+}

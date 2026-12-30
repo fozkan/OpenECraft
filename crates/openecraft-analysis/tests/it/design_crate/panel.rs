@@ -1359,11 +1359,12 @@ fn the_items_by_device_find_the_place_of_every_symbol() {
     for mut prj in samples.chain([openecraft_core::sample::demo_project()]) {
         for by_parts in [false, true] {
             prj.layout.enclosures.iter_mut().flat_map(|e| &mut e.items).step_by(2).for_each(|i| i.single_part = by_parts);
-            let items = DeviceItems::new(&prj.layout);
+            let (items, index) = (DeviceItems::new(&prj.layout), ItemPlaces::new(&prj.layout));
             for s in prj.pages.iter().flat_map(|p| &p.symbols) {
                 let at = items.locate(&prj, s);
                 found += at.is_some() as usize;
                 assert_eq!(at.map(|(ei, i)| (ei, i.id)), locate_symbol(&prj, s).map(|(ei, i)| (ei, i.id)), "{} {}", s.tag, s.label);
+                assert_eq!(index.locate(&prj, s), at, "{} {}", s.tag, s.label);
             }
         }
     }

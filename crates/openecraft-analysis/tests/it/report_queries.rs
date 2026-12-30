@@ -638,6 +638,34 @@ fn the_device_list_declares_its_reads_and_gives_the_table_of_its_function() {
     }
 }
 
+/// Issue #2342: after an edit the device list keeps rows of the last one and the bill of materials takes the wire ends of
+/// the analysis; both are the tables of a full build, whatever was edited before.
+#[test]
+fn the_tables_after_a_retag_are_those_of_a_full_build() {
+    let reports = builtin();
+    let kinds = [ReportKind::DeviceList, ReportKind::BillOfMaterials];
+    let mut projects = vec![("scale", openecraft_core::sample::scale_project(40))];
+    projects.extend(openecraft_core::sample::EXAMPLES.iter().map(|e| (e.key, (e.build)())));
+    for (on, mut prj) in projects {
+        prj.sync_device_ids();
+        let mut cache = QueryDb::default();
+        same_as_the_function(&prj, &analysis(&prj, &mut cache, &reports), &reports, &kinds, on);
+        let symbols: Vec<(usize, usize)> = prj.pages.iter().enumerate().flat_map(|(page, pg)| (0..pg.symbols.len()).map(move |s| (page, s))).collect();
+        for (n, (page, s)) in symbols.iter().copied().step_by((symbols.len() / 4).max(1)).enumerate() {
+            let (old, new) = (prj.pages[page].symbols[s].tag.clone(), format!("-K98{n}"));
+            prj.pages[page].symbols[s].set_tag(new.clone());
+            // Its data goes with it in one of two edits.
+            if n % 2 == 0 {
+                if let Some(data) = prj.devices.remove(old.as_str()) {
+                    prj.devices.insert(new, data);
+                }
+            }
+            prj.sync_device_ids();
+            same_as_the_function(&prj, &analysis(&prj, &mut cache, &reports), &reports, &kinds, &format!("{on}: {old} on page {page}"));
+        }
+    }
+}
+
 /// The built-in reports that were the last to read everything, each with an edit
 /// of what it reads that changes its table.
 type LastReport = (ReportKind, fn(&mut Project));

@@ -10,17 +10,21 @@
 //! - `page_scan(page, bridge)`: what [`PageScan::new`] finds on one schematic page; reads the
 //!   page, the symbol library and, for a page with terminals on the block of another, the
 //!   bottom terminals of those blocks (`block_bases` of the page, [`BlockBases`]) only.
-//! - `netlist(bridge)`: the scans joined ([`Netlist::assemble`]). A page edit that leaves its
-//!   scan equal (a symbol moved without touching anything) recomputes the scan and the
-//!   netlist, and stops there when the netlist is equal too.
+//! - `page_scans(bridge)`: the scans of all pages, equal while a netlist joins them alike ([`PageScan::joins_alike`]):
+//!   another device tag leaves them equal. `pin_views(bridge)`: what the pin views join, by the tags and designations
+//!   of devices ([`Views`]); without a view it reads no more than `page_scans`.
+//! - `netlist(bridge)`: the scans joined ([`Netlist::assemble`]). It reads no page: an edit that leaves the scan of its
+//!   page equal (a symbol moved, with its wires or without touching anything) scans that page again and joins nothing.
 //! - `page_connections(page)`: the page as the connections read it, the placement of the
 //!   symbols none of which connects to anything set aside, so that moving one does not
 //!   change it.
 //! - `device_reads`: what [`connections`] reads of the device table, the parts of each device the panel
 //!   layout places part by part (the part a placed symbol selects places it); an edit of another device
 //!   or one that leaves them equal (its description, its values) stops there.
-//! - `page_undrawn(page)`: the page without where its symbols, wires and definition points are drawn ([`page_ends::undrawn`]):
-//!   a symbol moved with its wires leaves it equal. `undrawn_project`: the project of these pages and the rest, without
+//! - `page_undrawn(page)`: the page without where its symbols, wires and definition points are drawn ([`page_ends::undrawn`])
+//!   and without the device tags the connections do not read (`read_tags`, [`ReadTags`]: they read those of the strips with
+//!   jumpers or a PE rail, those an exchange of ends names and, with sources by tag order, all): a symbol moved with its
+//!   wires or a device with another tag leaves it equal. `undrawn_project`: the project of these pages and the rest, without
 //!   the device table: that is read for the places below only, so that no edit of a device row, a new or deleted one
 //!   among them, reaches it. The queries over the whole project read this one. `conn_rest`: what the connections of a
 //!   page read of the rest, without the cables, the terminal strips and the enclosures.
@@ -29,8 +33,9 @@
 //! - `page_routes(page)`: whether a net is traced for what is on the page ([`paths::PageRoutes`]); `traced`: on any page.
 //! - `conn_project`: the project with its pages as drawn (`page_connections`), for the traced routes and the nets that
 //!   need the whole project; empty while there are none (`drawn_read`), so that no move reaches a reader of all pages.
-//! - `places` and `owner_places(page)`: where the panel layout has the devices of the connection points
-//!   ([`place_of`], the one read of the parts of a device), all of them and those of the nets a page owns.
+//! - `page_places(page)` and `owner_places(page)`: where the panel layout has the devices of the connection points
+//!   ([`place_of`], the one read of the parts of a device and of every tag), those on a page and those of the nets a page
+//!   owns. `place_host`: what looking them up reads of the project beside the page ([`PlaceHost`]).
 //! - `scan_paths`, `assigned`, `joints`: the drawn routes, the connections assigned to a harness (all that is read of
 //!   the harnesses, [`crate::harness::queries`] has their data) and the terminals joined without a wire (the jumpers of the strips, [`crate::strips::Joints`]).
 //!   `planned_points`: whether a definition point names a connection not drawn yet.
@@ -40,9 +45,8 @@
 //!   and a move with the wires none of them; the whole project only where a net needs it.
 //! - `page_nets(page)`: the nets the page owns with what their connections read of both netlists ([`Nets`]), by
 //!   their place among the nets of the page and without the names the netlist makes up (`N14`): those and the indexes
-//!   of the nets of all later pages shift when an edit splits or joins a net. `page_paths(page)`,
-//!   `page_joints(page)` and `page_cables(page)`: the drawn routes with the core rows, the joints and the cables of
-//!   these nets.
+//!   of the nets of all later pages shift when an edit splits or joins a net. `page_paths(page)` and
+//!   `page_joints(page)`: the drawn routes with the core rows and the cables ([`Routed`]), and the joints of these nets.
 //! - `page_conns(page)`: [`net_connections`] of these nets, by their place; reads the pages they run over, the
 //!   places of their connection points and the queries above only, so that an edit computes again the pages
 //!   owning a net it reached and no other. The pages are read undrawn with `page_ends`, and as drawn only for the nets
@@ -74,6 +78,8 @@ impl PartialEq for Host {
 
 const HOST: Query<(), Host> = Query { name: "scan_host", run: host };
 const SCAN: Query<(u64, u64), PageScan> = Query { name: "page_scan", run: page_scan };
+const SCANS: Query<u64, Scans> = Query { name: "page_scans", run: page_scans };
+const VIEWS: Query<u64, Views> = Query { name: "pin_views", run: pin_views };
 const NETLIST: Query<u64, Netlist> = Query { name: "netlist", run: netlist };
 const PAGE_CONNECTIONS: Query<(u64, u64), Page> = Query { name: "page_connections", run: page_connections };
 const PAGE_UNDRAWN: Query<u64, Page> = Query { name: "page_undrawn", run: page_undrawn };
@@ -85,7 +91,9 @@ const DRAWN_READ: Query<(), bool> = Query { name: "drawn_read", run: drawn_read 
 const PLANNED_POINTS: Query<(), bool> = Query { name: "planned_points", run: planned_points };
 const DEVICE_READS: Query<(), ByDevice<DeviceData>> = Query { name: "device_reads", run: device_reads };
 const CONN_PROJECT: Query<(), Project> = Query { name: "conn_project", run: conn_project };
-const PLACES: Query<(), Vec<Vec<Place>>> = Query { name: "places", run: places };
+const READ_TAGS: Query<(), ReadTags> = Query { name: "read_tags", run: read_tags };
+const PLACE_HOST: Query<(), PlaceHost> = Query { name: "place_host", run: place_host };
+const PAGE_PLACES: Query<u64, Vec<Place>> = Query { name: "page_places", run: page_places };
 const OWNER_PLACES: Query<u64, HashMap<(usize, usize), Place>> = Query { name: "owner_places", run: owner_places };
 const PATHS: Query<(), paths::Paths> = Query { name: "scan_paths", run: scan_paths };
 const ASSIGNED: Query<(), HashMap<ConnectionKey, String>> = Query { name: "assigned", run: assigned };
@@ -93,9 +101,8 @@ const JOINTS: Query<(), crate::strips::Joints> = Query { name: "joints", run: jo
 const OWNERS: Query<(), BTreeMap<u64, Vec<usize>>> = Query { name: "net_owners", run: net_owners };
 const CONN_REST: Query<(), Project> = Query { name: "conn_rest", run: conn_rest };
 const PAGE_NETS: Query<u64, Nets> = Query { name: "page_nets", run: page_nets };
-const PAGE_PATHS: Query<u64, paths::Paths> = Query { name: "page_paths", run: page_paths };
+const PAGE_PATHS: Query<u64, Routed> = Query { name: "page_paths", run: page_paths };
 const PAGE_JOINTS: Query<u64, crate::strips::Joints> = Query { name: "page_joints", run: page_joints };
-const PAGE_CABLES: Query<u64, Vec<Cable>> = Query { name: "page_cables", run: page_cables };
 const PAGE_CONNS: Query<u64, Vec<(usize, Vec<Connection>)>> = Query { name: "page_conns", run: page_conns };
 const CONNECTIONS: Query<(), Vec<Connection>> = Query { name: "connections", run: connections_query };
 
@@ -168,20 +175,58 @@ fn page_scan(db: &Db, (key, bridge): (u64, u64)) -> Result<PageScan, Error> {
     Ok(PageScan::new(&host.0, &page, bridge == 1, &bases))
 }
 
-fn netlist(db: &Db, bridge: u64) -> Result<Netlist, Error> {
-    let pages = db.input::<(), Pages>("pages", &())?;
-    let mut scans = Vec::new();
-    let mut held: Vec<Option<Arc<Arc<Page>>>> = vec![None; pages.len()];
-    for (pi, &(key, schematic)) in pages.iter().enumerate() {
-        if schematic {
-            scans.push((pi, db.get(&SCAN, (key, bridge))?));
-            held[pi] = Some(page(db, key)?);
-        }
+/// The scans of the schematic pages (page index, scan), equal while a netlist joins them alike: one kept for an equal one
+/// may have other tags and designations of devices.
+struct Scans {
+    bridge: bool,
+    pages: Vec<(usize, Arc<PageScan>)>,
+}
+
+impl PartialEq for Scans {
+    fn eq(&self, other: &Self) -> bool {
+        let alike = |a: &Arc<PageScan>, b: &Arc<PageScan>| Arc::ptr_eq(a, b) || a.joins_alike(b, self.bridge);
+        self.bridge == other.bridge && self.pages.len() == other.pages.len() && self.pages.iter().zip(&other.pages).all(|(a, b)| a.0 == b.0 && alike(&a.1, &b.1))
     }
+}
+
+fn page_scans(db: &Db, bridge: u64) -> Result<Scans, Error> {
+    let list = db.input::<(), Pages>("pages", &())?;
+    let mut pages = Vec::with_capacity(list.len());
+    for (pi, &(key, _)) in list.iter().enumerate().filter(|(_, (_, schematic))| *schematic) {
+        pages.push((pi, db.get(&SCAN, (key, bridge))?));
+    }
+    Ok(Scans { bridge: bridge == 1, pages })
+}
+
+fn pin_views(db: &Db, bridge: u64) -> Result<Views, Error> {
+    if db.get(&SCANS, bridge)?.pages.iter().all(|(_, scan)| scan.shown.is_empty()) {
+        return Ok(Views::default());
+    }
+    // The tags and designations of now, which the scans kept in `page_scans` may not have.
+    let scans = page_scans(db, bridge)?;
+    let list = db.input::<(), Pages>("pages", &())?;
+    Ok(Views::new(&scans.pages, &|pi| page(db, list[pi].0).ok().map(|p| Arc::clone(&*p))))
+}
+
+fn netlist(db: &Db, bridge: u64) -> Result<Netlist, Error> {
+    let (scans, views) = (db.get(&SCANS, bridge)?, db.get(&VIEWS, bridge)?);
     let jumpers = if bridge == 1 { (*db.input::<(), Jumpers>("jumpers", &())?).clone() } else { Vec::new() };
     let rails = if bridge == 1 { (*db.input::<(), Rails>("rails", &())?).clone() } else { Vec::new() };
     let mates = if bridge == 1 { (*db.input::<(), Mates>("plug_mates", &())?).clone() } else { Vec::new() };
-    Ok(Netlist::assemble(bridge == 1, &scans, &|pi| &***held[pi].as_ref().expect("page of a scan"), &jumpers, &rails, &mates))
+    Ok(Netlist::assemble(bridge == 1, &scans.pages, &views, &jumpers, &rails, &mates))
+}
+
+/// Whether the terminals the jumpers and the PE rails of the strips of `prj` join ([`crate::strips::jumper_groups`],
+/// [`crate::strips::rail_groups`]) are those of before, when its pages `changed` (as they were, as they are) are all that
+/// changed: these pages have the symbols of such strips they had, wherever they are drawn.
+fn groups_stay<'a>(prj: &Project, mut changed: impl Iterator<Item = (&'a Page, &'a Page)>) -> bool {
+    let strips: HashSet<&str> = prj.strips.iter().filter(|(_, d)| d.pe_rail || !d.links.is_empty()).map(|(tag, _)| tag.as_str()).collect();
+    strips.is_empty()
+        || changed.all(|(was, now)| {
+            let on = |page: &'a Page| page.symbols.iter().filter(|s| strips.contains(s.tag.as_str())).collect::<Vec<&SymbolInst>>();
+            let (a, b) = (on(was), on(now));
+            prj.analysed(was) == prj.analysed(now) && a.len() == b.len() && a.iter().zip(&b).all(|(a, b)| page_edit::moved_only(a, b))
+        })
 }
 
 /// Symbols whose pins touch nothing and are alone on their nets in both netlists.
@@ -240,7 +285,7 @@ fn device_reads(db: &Db, (): ()) -> Result<ByDevice<DeviceData>, Error> {
 }
 
 
-/// The pages as drawn and the rest of the project without the device table, which only [`places`] reads; an empty project
+/// The pages as drawn and the rest of the project without the device table, which only [`page_places`] reads; an empty project
 /// while nothing reads them ([`drawn_read`]).
 fn conn_project(db: &Db, (): ()) -> Result<Project, Error> {
     if !*db.get(&DRAWN_READ, ())? {
@@ -262,8 +307,41 @@ fn drawn_read(db: &Db, (): ()) -> Result<bool, Error> {
     Ok(read)
 }
 
+/// The device tags the connections read of the pages, but for the places ([`page_places`]).
+#[derive(PartialEq)]
+struct ReadTags {
+    /// Every tag: the source of a connection goes by the order of the tags.
+    all: bool,
+    /// Those of the strips whose terminals are joined without a wire ([`crate::strips::Joints`]) and those that the ends of
+    /// an exchanged connection may start with ([`ends::orient`]).
+    of: HashSet<String>,
+}
+
+impl ReadTags {
+    fn has(&self, tag: &str) -> bool {
+        self.all || self.of.contains(tag)
+    }
+}
+
+fn read_tags(db: &Db, (): ()) -> Result<ReadTags, Error> {
+    let rest = db.input::<(), Project>("rest", &())?;
+    let mut of: HashSet<String> = rest.strips.iter().filter(|(_, d)| d.pe_rail || !d.links.is_empty()).map(|(tag, _)| tag.clone()).collect();
+    for end in rest.layout.connection_sources.iter().flat_map(|c| [c.source.as_str(), c.target.as_str()]) {
+        // `-X1:3:a`: the tag ends at any of the colons, or is all of it.
+        of.extend(end.match_indices(':').map(|(i, _)| end[..i].to_string()).chain([end.to_string()]));
+    }
+    // A tag left out reads as an empty one: where that is a tag read too, none is left out.
+    let all = rest.wire_settings.source_by == crate::model::SourceBy::TagOrder || of.contains("");
+    Ok(ReadTags { all, of })
+}
+
 fn page_undrawn(db: &Db, key: u64) -> Result<Page, Error> {
-    Ok(page_ends::undrawn(&**page(db, key)?))
+    let mut page = page_ends::undrawn(&**page(db, key)?);
+    let read = db.get(&READ_TAGS, ())?;
+    for s in page.symbols.iter_mut().filter(|s| !read.has(&s.tag)) {
+        s.set_tag(String::new());
+    }
+    Ok(page)
 }
 
 /// [`conn_project`] with the pages undrawn, always there.
@@ -298,13 +376,38 @@ fn planned_points(db: &Db, (): ()) -> Result<bool, Error> {
     Ok(db.get(&UNDRAWN_PROJECT, ())?.pages.iter().flat_map(|pg| &pg.conn_defs).any(|cd| cd.planned().is_some()))
 }
 
-/// The [`Place`] of every symbol with a device tag, by page and symbol: what the connections read of the parts.
-fn places(db: &Db, (): ()) -> Result<Vec<Vec<Place>>, Error> {
-    let mut prj = Project::clone(&*db.get(&UNDRAWN_PROJECT, ())?);
+/// What the [`Place`] of a symbol is looked up in: the project without pages, with the enclosures, the tags and parts of the
+/// cables and the parts of the devices placed part by part.
+struct PlaceHost {
+    prj: Project,
+    /// Both made of the enclosures of `prj`.
+    pos: Vec<[f32; 3]>,
+    items: crate::panel::ItemPlaces,
+}
+
+impl PartialEq for PlaceHost {
+    fn eq(&self, other: &Self) -> bool {
+        self.prj == other.prj
+    }
+}
+
+fn place_host(db: &Db, (): ()) -> Result<PlaceHost, Error> {
+    let mut prj = Project::clone(&*db.input::<(), Project>("rest", &())?);
     prj.devices = ByDevice::clone(&*db.get(&DEVICE_READS, ())?);
-    let (pos, items) = (crate::panel::positions(&prj.layout), crate::panel::DeviceItems::new(&prj.layout));
-    let tagged = |s: &SymbolInst| prj.symbol(&s.sym).is_some_and(|d| s.func(&d).has_tag());
-    Ok(prj.pages.iter().map(|pg| pg.symbols.iter().map(|s| if tagged(s) { place_of(&prj, &pos, &items, s) } else { (usize::MAX, None) }).collect()).collect())
+    prj.strips = ByDevice::new();
+    prj.cables = prj.cables.iter().map(|c| Cable { tag: c.tag.clone(), part: c.part.clone(), ..Default::default() }).collect();
+    prj.layout = crate::model::Layout { enclosures: prj.layout.enclosures.clone(), ..Default::default() };
+    let (pos, items) = (crate::panel::positions(&prj.layout), crate::panel::ItemPlaces::new(&prj.layout));
+    Ok(PlaceHost { prj, pos, items })
+}
+
+/// The [`Place`] of every symbol of a page with a device tag: what the connections read of the parts. A further placement
+/// has none here: it is on no net ([`PageScan::new`]), and its function may be on another page.
+fn page_places(db: &Db, key: u64) -> Result<Vec<Place>, Error> {
+    let (page, host) = (page(db, key)?, db.get(&PLACE_HOST, ())?);
+    let prj = &host.prj;
+    let tagged = |s: &SymbolInst| !s.is_placement() && prj.symbol(&s.sym).is_some_and(|d| s.func(&d).has_tag());
+    Ok(page.symbols.iter().map(|s| if tagged(s) { place_of(prj, &host.pos, host.items.locate(prj, s)) } else { (usize::MAX, None) }).collect())
 }
 
 /// The indexes of the pages a net runs over, each as often as it has something there.
@@ -329,11 +432,20 @@ fn pages_of(db: &Db, owner: u64, open: &Netlist, nets: &[usize]) -> Result<HashM
 /// The places of the connection points of the nets `owner` owns, by page and symbol.
 fn owner_places(db: &Db, owner: u64) -> Result<HashMap<(usize, usize), Place>, Error> {
     // Read for the reason [`pages_of`] gives.
-    db.get(&PAGE_UNDRAWN, owner)?;
-    let (owners, all) = (db.get(&OWNERS, ())?, db.get(&PLACES, ())?);
+    db.get(&PAGE_PLACES, owner)?;
+    let owners = db.get(&OWNERS, ())?;
     let Some(nets) = owners.get(&owner) else { return Ok(HashMap::new()) };
-    let open = db.get(&NETLIST, 0)?;
-    Ok(nets.iter().flat_map(|&ni| &open.nets[ni].pins).map(|p| ((p.page, p.sym), all[p.page][p.sym])).collect())
+    let (open, list) = (db.get(&NETLIST, 0)?, db.input::<(), Pages>("pages", &())?);
+    let mut pages: HashMap<usize, Arc<Vec<Place>>> = HashMap::new();
+    let mut out = HashMap::new();
+    for p in nets.iter().flat_map(|&ni| &open.nets[ni].pins) {
+        let on = match pages.entry(p.page) {
+            std::collections::hash_map::Entry::Occupied(e) => e.into_mut(),
+            std::collections::hash_map::Entry::Vacant(e) => e.insert(db.get(&PAGE_PLACES, list[p.page].0)?),
+        };
+        out.insert((p.page, p.sym), on[p.sym]);
+    }
+    Ok(out)
 }
 
 fn scan_paths(db: &Db, (): ()) -> Result<paths::Paths, Error> {
@@ -377,7 +489,8 @@ struct Nets {
     open: Netlist,
     /// The bridged nets of their connection points and wires, names only.
     nl: Netlist,
-    /// The potential passed on to each net of `nl` without one of its own.
+    /// The potential passed on to each net of `nl` without one of its own
+    /// ([`crate::potentials::own_potential`]).
     passed: HashMap<usize, Option<String>>,
     /// The pages they run over.
     pages: BTreeSet<usize>,
@@ -413,9 +526,8 @@ fn page_nets(db: &Db, owner: u64) -> Result<Nets, Error> {
             }
         };
         let s = &page.symbols[p.sym];
-        // A further placement takes the function of its symbol on any page.
-        let other = if s.is_placement() { crate::potentials::potential_partner(&*db.get(&UNDRAWN_PROJECT, ())?, s, p.pin) } else { crate::potentials::potential_partner(&rest, s, p.pin) };
-        Ok(other.map(|pin| (s.id, pin)))
+        // Never a further placement, whose function may be on another page: none is on a net ([`PageScan::new`]).
+        Ok(crate::potentials::potential_partner(&rest, s, p.pin).map(|pin| (s.id, pin)))
     };
     let mut out = Nets::default();
     let mut bridged: HashMap<usize, usize> = HashMap::new();
@@ -433,7 +545,7 @@ fn page_nets(db: &Db, owner: u64) -> Result<Nets, Error> {
             let net = &nl.nets[ni];
             out.nl.nets.push(bare(&Net { pins: Vec::new(), view_pins: Vec::new(), wires: Vec::new(), ..net.clone() }));
             let at = out.nl.nets.len() - 1;
-            if !net.named {
+            if !crate::potentials::own_potential(&rest, net) {
                 out.passed.insert(at, crate::potentials::passed_through(&rest, &nl, ni, &partner)?);
             }
             bridged.insert(ni, at);
@@ -462,11 +574,22 @@ fn page_nets(db: &Db, owner: u64) -> Result<Nets, Error> {
     Ok(out)
 }
 
-fn page_paths(db: &Db, owner: u64) -> Result<paths::Paths, Error> {
+/// The drawn routes and core rows of the nets of a page, and the cables these rows and the wires of the nets name.
+#[derive(PartialEq)]
+struct Routed {
+    paths: paths::Paths,
+    cables: Vec<Cable>,
+}
+
+fn page_paths(db: &Db, owner: u64) -> Result<Routed, Error> {
     let (owners, paths, open) = (db.get(&OWNERS, ())?, db.get(&PATHS, ())?, db.get(&NETLIST, 0)?);
     let nets = owners.get(&owner).map_or(&[][..], Vec::as_slice);
     let pages = pages_of(db, owner, &open, if paths.carries() { nets } else { &[] })?;
-    Ok(paths.of_nets(|p| pages[&p.page].symbols[p.sym].id, &open, nets))
+    let paths = paths.of_nets(|p| pages[&p.page].symbols[p.sym].id, &open, nets);
+    let (nets, rest) = (db.get(&PAGE_NETS, owner)?, db.input::<(), Project>("rest", &())?);
+    let tags: HashSet<&str> = paths.rows.values().map(|(cable, _)| cable.as_str()).chain(nets.cables.iter().map(String::as_str)).collect();
+    let cables = rest.cables.iter().filter(|c| tags.contains(c.tag.as_str())).cloned().collect();
+    Ok(Routed { paths, cables })
 }
 
 fn page_joints(db: &Db, owner: u64) -> Result<crate::strips::Joints, Error> {
@@ -487,13 +610,6 @@ fn page_joints(db: &Db, owner: u64) -> Result<crate::strips::Joints, Error> {
     Ok(joints.of_pins(&prj, pins()))
 }
 
-/// The cables the wires of the nets of page `owner` and the core rows on them name.
-fn page_cables(db: &Db, owner: u64) -> Result<Vec<Cable>, Error> {
-    let (nets, paths, rest) = (db.get(&PAGE_NETS, owner)?, db.get(&PAGE_PATHS, owner)?, db.input::<(), Project>("rest", &())?);
-    let tags: HashSet<&str> = paths.rows.values().map(|(cable, _)| cable.as_str()).chain(nets.cables.iter().map(String::as_str)).collect();
-    Ok(rest.cables.iter().filter(|c| tags.contains(c.tag.as_str())).cloned().collect())
-}
-
 fn conn_rest(db: &Db, (): ()) -> Result<Project, Error> {
     let mut rest = Project::clone(&*db.input::<(), Project>("rest", &())?);
     rest.cables.clear();
@@ -507,7 +623,8 @@ fn conn_rest(db: &Db, (): ()) -> Result<Project, Error> {
 fn page_conns(db: &Db, owner: u64) -> Result<Vec<(usize, Vec<Connection>)>, Error> {
     // Read by every schematic page, owner or not, so that the database keeps the same results as one that saw this project only.
     let places = db.get(&OWNER_PLACES, owner)?;
-    let (nets, paths, cables, joints) = (db.get(&PAGE_NETS, owner)?, db.get(&PAGE_PATHS, owner)?, db.get(&PAGE_CABLES, owner)?, db.get(&PAGE_JOINTS, owner)?);
+    let (nets, routed, joints) = (db.get(&PAGE_NETS, owner)?, db.get(&PAGE_PATHS, owner)?, db.get(&PAGE_JOINTS, owner)?);
+    let (paths, cables) = (&routed.paths, &routed.cables);
     let (rest, assigned) = (db.get(&CONN_REST, ())?, db.get(&ASSIGNED, ())?);
     db.get(&PAGE_ENDS, owner)?;
     if nets.whole {
@@ -519,7 +636,7 @@ fn page_conns(db: &Db, owner: u64) -> Result<Vec<(usize, Vec<Connection>)>, Erro
         return Ok(Vec::new());
     }
     let mut prj = Project::clone(&*rest);
-    prj.cables.clone_from(&cables);
+    prj.cables.clone_from(cables);
     let list = db.input::<(), Pages>("pages", &())?;
     let empty = Arc::new(Page::default());
     prj.pages = list.iter().enumerate().map(|(pi, &(key, _))| if nets.pages.contains(&pi) { db.get(&PAGE_UNDRAWN, key) } else { Ok(empty.clone()) }).collect::<Result<_, Error>>()?;
@@ -537,7 +654,7 @@ fn page_conns(db: &Db, owner: u64) -> Result<Vec<(usize, Vec<Connection>)>, Erro
         }
     }
     let on = |prj: &Project, of: &[usize], chains: &[Vec<PinRef>]| -> Vec<(usize, Vec<Connection>)> {
-        let conns = connections_on(prj, &nets.nl, &nets.open, of, chains, &assigned, &paths, &joints, nets.passed.clone(), &places);
+        let conns = connections_on(prj, &nets.nl, &nets.open, of, chains, &assigned, paths, &joints, nets.passed.clone(), &places);
         conns.into_iter().map(|(at, c)| (of[at], c)).collect()
     };
     let mut out = on(&prj, &plain, &chains);
@@ -662,6 +779,7 @@ impl NetQueries {
     pub fn sync_changed(&mut self, prj: &Project, changes: Option<&ChangeSet>) {
         self.mark = self.db.recomputed(SCAN.name);
         self.compared = 0;
+        let synced = self.devices.is_some();
         let standards = prj.standards.of_symbols();
         if self.symbols.as_ref().is_none_or(|(symbols, by)| !symbols.same_snapshot(&prj.symbols) || *by != standards) {
             let drawn = (prj.symbols.clone(), standards);
@@ -683,10 +801,6 @@ impl NetQueries {
         if changes.is_none_or(ChangeSet::beyond_pages) {
             self.db.set_input("plug_mates", &(), crate::model::plugs::coupled(prj), Durability::High);
         }
-        // The terminals of a PE rail and the keys of jumpered terminals are on the pages: looked at after every change
-        // (equal: no new revision).
-        self.db.set_input("jumpers", &(), crate::strips::jumper_groups(prj), Durability::High);
-        self.db.set_input("rails", &(), crate::strips::rail_groups(prj), Durability::High);
         let mut list: Pages = Vec::with_capacity(prj.pages.len());
         let mut seen = HashSet::new();
         // The pages that changed or came, and those that changed or left as they were before.
@@ -710,6 +824,14 @@ impl NetQueries {
                 }
             }
             list.push((key, prj.analysed(p)));
+        }
+        // The terminals of a PE rail and the keys of jumpered terminals are on the pages: looked for on all of them unless
+        // the change left those of its pages as they were.
+        let same_list = self.order.len() == list.len() && self.order.iter().zip(&list).all(|(had, (key, _))| had == key);
+        let pages_only = synced && same_list && changes.is_some_and(|c| !c.beyond_pages());
+        if !pages_only || !groups_stay(prj, left.iter().map(|(key, was)| (&**was, &*self.pages[key]))) {
+            self.db.set_input("jumpers", &(), crate::strips::jumper_groups(prj), Durability::High);
+            self.db.set_input("rails", &(), crate::strips::rail_groups(prj), Durability::High);
         }
         // A removed page takes its input and the results read from it along.
         let gone: Vec<u64> = self.pages.keys().filter(|key| !seen.contains(*key)).copied().collect();

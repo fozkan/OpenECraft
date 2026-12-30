@@ -57,7 +57,10 @@ fn everything_that_names_the_symbol_is_repaired() {
     let clip = || Clip { symbols: vec![placed(1, "dxf_demo")], parts: vec![Part { number: "A".into(), symbol: "dxf_demo".into(), ..Default::default() }], ..Default::default() };
     prj.page_templates.push(PageTemplate { name: "T".into(), content: clip(), ..Default::default() });
     prj.component_classes.push(Macro { name: "M".into(), clip: clip(), variants: vec![MacroVariant { clip: clip(), ..Default::default() }], ..Default::default() }.into());
-    prj.parts.push(Part { number: "B".into(), symbol: "dxf_demo".into(), plan_symbol: "dxf_demo".into(), ..Default::default() });
+    // A macro in which only a part names it, on installation plans.
+    let on_plans = Clip { parts: vec![Part { number: "C".into(), plan_symbol: "dxf_demo".into(), ..Default::default() }], ..Default::default() };
+    prj.component_classes.push(Macro { name: "P".into(), clip: on_plans, ..Default::default() }.into());
+    prj.parts.push(Part { number: "B".into(), symbol: "dxf_demo".into(), plan_symbol: "dxf_demo".into(), functions: vec![openecraft_parts::FunctionTemplate { symbol: "dxf_demo".into(), ..Default::default() }], ..Default::default() });
     prj.property_db.functions.push(FunctionDef { key: "fn.x".into(), symbol: "dxf_demo".into(), ..Default::default() });
     prj.property_db.symbol_schemes.insert("dxf_demo".into(), "S".into());
     prj.standards.pins.entry("symbol".into()).or_default().insert("dxf_demo".into(), "general".into());

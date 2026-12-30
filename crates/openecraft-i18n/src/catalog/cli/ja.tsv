@@ -266,7 +266,7 @@ Shows the roles, grants and directories of the parts server, optionally setting 
 Shows the system dictionary that all projects share: its file, number of entries and languages	全プロジェクト共通のシステム辞書を表示します：ファイル、エントリ数、言語
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	ユーザーが部品サーバーに自分で登録できるか (閲覧者として) を表示し、必要に応じて登録の受け付けを開始または停止します (管理者のみ)
 Sign in in the web browser: {}	Web ブラウザーでサインインしてください: {}
-Signs in to the parts server behind Cloudflare Access in the web browser (managed OAuth) and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it	Web ブラウザーで Cloudflare Access の背後にある部品サーバーにサインインし (マネージド OAuth)、この Windows ユーザーのサインインを保存します。OpenECraft、コマンド ライン、MCP が使用します
+Signs in to the parts server behind Cloudflare Access in the web browser (managed OAuth) and saves the sign-in for this user of the computer; OpenECraft, the command line and MCP use it	Web ブラウザーで Cloudflare Access の背後にある部品サーバーにサインインし (マネージド OAuth)、このコンピューターのユーザーのサインインを保存します。OpenECraft、コマンド ライン、MCP が使用します
 Start anew at rest before the steps	ステップの前に初期状態から新たに開始する
 Start from a project template (list_project_templates: the bundled ones such as Machine or Motor starter direct on line, and those of the templates folder) or a template file	プロジェクトテンプレート (list_project_templates: 「機械」や「モーター始動器 (直入れ始動)」などの組み込みのものと、テンプレートフォルダーのもの) またはテンプレートファイルから開始します
 Start from an example project (names: list_examples)	サンプルプロジェクトから開始（名前：list_examples）

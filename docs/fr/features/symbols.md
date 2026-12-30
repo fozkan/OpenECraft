@@ -137,7 +137,7 @@ grille** autour du symbole, pour aligner des points de connexion dans le program
 sur le calque verrouillé `OEC_GRID` et ne sont jamais relus. *Importer…*
 relit un tel dessin, même modifié dans un programme de CAO, et le dessin de tout autre
 programme comme graphique d'un nouveau symbole ; si le symbole ouvert contient des objets,
-l'éditeur demande s'il faut y ajouter le dessin. Un dessin peut avoir jusqu'à 5 Mo et
+l'éditeur demande s'il faut y ajouter le dessin. Un dessin peut avoir jusqu'à 20 Mo et
 50 000 objets.
 **SVG :** *Exporter… › Le symbole sélectionné en dessin SVG* écrit le symbole pour les programmes de dessin
 et les pages web, ses images dans le fichier. *Importer… › Dessin ou image (DXF, DWG, SVG, PNG, JPEG)…* relit un tel dessin comme symbole
@@ -204,6 +204,11 @@ l'éditeur de symboles l'affiche toujours. Les pages qui le contiennent restent 
 une commande qui nomme sa clé le place, de même que les articles et macros qui l'utilisent. `list_symbols` ne le nomme que
 pour sa clé ou son nom exact, avec `retired`. Un symbole retiré dans la bibliothèque maître l'est dans le projet à la
 prochaine synchronisation ; une copie de ce symbole (*Dupliquer*) ne l'est pas.
+**Supprimer** dans l'éditeur de symboles retire du projet un symbole qui n'est pas placé (commande
+`delete_symbol_definition`). Si des articles du projet le nomment, par une fonction, comme symbole propre ou sur les plans
+d'installation, l'éditeur les liste d'abord et demande confirmation ; la commande les liste dans sa réponse (`parts`). Les
+articles gardent la clé, et le symbole intégré du type le remplace. Un nouveau nom (`rename_symbol_definition`) ne change
+rien aux articles, qui nomment le symbole par sa clé.
 **Remplacer tous les N symboles de ce type** dans ce sélecteur remplace tous les
 placements de ce type de symbole dans le projet (un facteur d'échelle est ignoré),
 chacun gardant son échelle, en une seule étape d'annulation (`replace_symbol_for_all`) ; les placements sur les

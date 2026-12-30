@@ -1492,6 +1492,11 @@ pub fn part_symbol_for_card(
     key: Option<&str>,
     card: Option<&str>,
 ) -> Option<(&'static str, Vec<String>)> {
+    // The symbol variants the functions name come along: the open functions of the device are placed with them.
+    let missing: Vec<Variant> = named_variants(part).filter(|v| !installed(project, v)).filter_map(|v| Variant::deserialize(v).ok()).collect();
+    if !missing.is_empty() {
+        import_project(project, &missing);
+    }
     if let Some(found) = project_symbol(project, part, key) {
         return Some(found);
     }
@@ -1513,7 +1518,12 @@ pub fn part_symbol_for_card(
         let v = Variant::deserialize(selected).ok()?;
         import_project(project, &[v]);
     }
-    symbol_of(project, k)
+    variant_symbol(project, part, key, k)
+}
+
+/// The symbol variants the functions of the part name.
+fn named_variants(part: &openecraft_parts::Part) -> impl Iterator<Item = &serde_json::Value> {
+    part.functions.iter().filter(|f| !f.symbol.is_empty()).filter_map(|f| part.function_variant(f))
 }
 
 /// What [`part_symbol_ready`] finds.
@@ -1527,6 +1537,9 @@ pub enum Ready {
 
 /// What [`part_symbol`] gives, when it has nothing to install; otherwise [`Ready::NeedsInstall`]. Reads only.
 pub fn part_symbol_ready(project: &crate::model::Project, part: &openecraft_parts::Part, key: Option<&str>) -> Ready {
+    if named_variants(part).any(|v| !installed(project, v)) {
+        return Ready::NeedsInstall;
+    }
     if let Some(found) = project_symbol(project, part, key) {
         return Ready::Symbol(Some(found));
     }
@@ -1536,7 +1549,7 @@ pub fn part_symbol_ready(project: &crate::model::Project, part: &openecraft_part
     if !siblings_there || !installed(project, selected) {
         return Ready::NeedsInstall;
     }
-    Ready::Symbol(selected["symbol"]["key"].as_str().and_then(|k| symbol_of(project, k)))
+    Ready::Symbol(selected["symbol"]["key"].as_str().and_then(|k| variant_symbol(project, part, key, k)))
 }
 
 fn symbol_of(project: &crate::model::Project, key: &str) -> Option<(&'static str, Vec<String>)> {
@@ -1544,8 +1557,22 @@ fn symbol_of(project: &crate::model::Project, key: &str) -> Option<(&'static str
     Some((def.key, def.pins.iter().map(|p| p.label.to_owned()).collect()))
 }
 
-/// The symbol the project holds for the part's own symbol key; a chosen variant goes before it.
+/// The symbol `k` of the variant picked for `key`: with the connection points of the function that names it.
+fn variant_symbol(project: &crate::model::Project, part: &openecraft_parts::Part, key: Option<&str>, k: &str) -> Option<(&'static str, Vec<String>)> {
+    match part.chosen_function().filter(|f| key.is_none() && f.symbol == k) {
+        Some(f) => crate::model::part_symbols::function_symbol(project, f, k).ok(),
+        None => symbol_of(project, k),
+    }
+}
+
+/// The symbol the project holds for the function the part is placed with (the one it names, else the part's own
+/// symbol key), or for the part's own symbol key; a chosen variant goes before it.
 fn project_symbol(project: &crate::model::Project, part: &openecraft_parts::Part, key: Option<&str>) -> Option<(&'static str, Vec<String>)> {
+    if let Some(f) = part.chosen_function().filter(|_| key.is_none()) {
+        let named = if f.symbol.is_empty() { &part.symbol } else { &f.symbol };
+        // The variants know which channel of a PLC card is next.
+        return if part.function_variant(f).is_some() { None } else { crate::model::part_symbols::function_symbol(project, f, named).ok() };
+    }
     if part.symbol.is_empty() || (key.is_none() && part.chosen_eplan_variant().is_some()) {
         return None;
     }

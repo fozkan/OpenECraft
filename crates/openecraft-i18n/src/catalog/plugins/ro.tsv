@@ -534,8 +534,6 @@ Identifier, e.g. A1 or CAB1	Identificator, de ex. A1 sau CAB1
 Ids of interruption points	ID-urile punctelor de întrerupere
 Ids of page items	ID-uri ale elementelor de pagină
 Ids of symbols and connection symbols (default: all symbols of the page)	Id-urile simbolurilor și ale simbolurilor de conexiune (implicit: toate simbolurile paginii)
-Ids of the cable ducts and routing paths to run through, in order, and of the door crossings to take, comma separated	ID-urile canalelor de cablu și căilor de pozare de parcurs, în ordine, și ale trecerilor ușii de folosit, separate prin virgule
-Ids of the cable ducts, routing paths and door crossings to avoid, comma separated	ID-urile canalelor de cablu, căilor de pozare și trecerilor ușii de evitat, separate prin virgule
 Ids of the kept content (default: all of it)	Id-urile conținutului păstrat (implicit: tot)
 Illuminance on the working plane the field is to reach, in lx; without: what the room asks for	Iluminarea pe planul util pe care trebuie să o atingă câmpul, în lx; fără: ce cere încăperea
 Illuminance outside that half of the daylight hours of a year reach, in lx; 0: not known	Iluminarea exterioară pe care o atinge jumătate din orele de zi ale unui an, în lx; 0: necunoscută
@@ -1201,6 +1199,7 @@ Removes the rule	Elimină regula
 Removes the wiring marks of wires that no longer exist	Elimină marcajele de cablare ale conductoarelor care nu mai există
 Renames a device with all its functions	Redenumește un dispozitiv cu toate funcțiile sale
 Renames a layer together with the layer of its items	Redenumește un strat împreună cu stratul elementelor sale
+Renames a line type of the line-type table; the shapes, layers, page templates, macros and revision styles that use it keep it	Redenumește un tip de linie din tabelul tipurilor de linie; formele, straturile, șabloanele de pagină, macrourile și stilurile de revizie care îl folosesc îl păstrează
 Renames a structure identifier in the whole project: pages, devices, cables, definition and work areas	Redenumește un identificator de structură în tot proiectul: pagini, dispozitive, cabluri, definiție și zone de lucru
 Renames a title block of the project; the pages, page templates, plot frames and page types that chose it follow	Redenumește un cartuș al proiectului; paginile, șabloanele de pagină, chenarele și tipurile de pagină care l-au ales îl urmează
 Renames the bus system	Redenumește sistemul de magistrală

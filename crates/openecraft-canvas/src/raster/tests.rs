@@ -330,7 +330,7 @@ fn page_picture(s: &Shown, page: usize, view: View, scene: bool) -> Picture {
     });
     let ctx = egui::Context::default();
     openecraft_ui::fonts::install(&ctx, &[]);
-    let pal = Palette::with_sheet(view.dark, view.dark);
+    let pal = Palette::on_ui(view.dark);
     let mut textures = Textures::default();
     let size = SCREEN * view.ppp;
     let mut pic = Picture::new(size.x.round() as usize, size.y.round() as usize, [0, 0, 0, 255]);

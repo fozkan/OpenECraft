@@ -529,8 +529,6 @@ Identifier, e.g. A1 or CAB1	識別子 (例: A1 または CAB1)
 Ids of interruption points	中断ポイントの ID
 Ids of page items	ページアイテムの ID
 Ids of symbols and connection symbols (default: all symbols of the page)	シンボルおよび接続シンボルの id（既定：ページのすべてのシンボル）
-Ids of the cable ducts and routing paths to run through, in order, and of the door crossings to take, comma separated	順に通過する配線ダクトと配線経路、および使用する扉の渡り部の ID (カンマ区切り)
-Ids of the cable ducts, routing paths and door crossings to avoid, comma separated	回避する配線ダクト、配線経路および扉の渡り部の ID (カンマ区切り)
 Ids of the kept content (default: all of it)	保持されている内容の id (既定: すべて)
 Illuminance on the working plane the field is to reach, in lx; without: what the room asks for	フィールドが達するべき作業面の照度(lx)。省略時: 部屋が求める値
 Illuminance outside that half of the daylight hours of a year reach, in lx; 0: not known	1年の昼光時間の半分が達する屋外照度(lx)。0: 不明
@@ -1183,6 +1181,7 @@ Removes the rule	ルールを削除します
 Removes the wiring marks of wires that no longer exist	存在しなくなった電線の配線マークを削除します
 Renames a device with all its functions	デバイスの名前をすべての機能と共に変更します
 Renames a layer together with the layer of its items	レイヤーの名前を変更し、そのアイテムのレイヤーも変更します
+Renames a line type of the line-type table; the shapes, layers, page templates, macros and revision styles that use it keep it	線種テーブルの線種の名前を変更します。その線種を使用する図形、レイヤー、ページテンプレート、マクロ、リビジョンスタイルはそのまま使用します
 Renames a structure identifier in the whole project: pages, devices, cables, definition and work areas	プロジェクト全体で構造識別子の名前を変更します: ページ、デバイス、ケーブル、定義、作業領域
 Renames a title block of the project; the pages, page templates, plot frames and page types that chose it follow	プロジェクトの表題欄の名前を変更します。それを選んだページ、ページテンプレート、図枠、ページタイプも変わります
 Renames the bus system	バスシステムの名前を変更します

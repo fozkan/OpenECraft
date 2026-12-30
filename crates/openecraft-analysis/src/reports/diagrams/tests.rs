@@ -613,3 +613,19 @@ fn the_terminal_diagram_goes_through_the_pages_as_often_for_many_strips_as_for_f
     // Once for what the strips are, once for their terminals.
     assert_eq!(large, 2);
 }
+
+/// N and PE terminals drawn with a copy of the symbol in the project carry their conductor too.
+#[test]
+fn terminal_diagram_knows_copied_n_and_pe_terminals() {
+    let mut k = openecraft_core::testkit::Kit::new();
+    for (i, (of, tag, label)) in [("term_n", "-XN", "N1"), ("term_pe", "-XPE", "PE1"), ("term", "-X2", "1")].into_iter().enumerate() {
+        let copy = openecraft_core::symlib::from_def(&k.prj.symbol(of).unwrap(), &k.prj.symbols);
+        let key = copy.key.clone();
+        k.prj.symbols.push(copy);
+        k.sym(&key, 100.0 + 40.0 * i as f32, 100.0, tag, label);
+    }
+    let an = crate::checked_analysis(&k.prj);
+    let t = an.report(&k.prj, ReportKind::TerminalDiagram).unwrap();
+    let conductors: Vec<(&str, &str)> = t.rows.iter().map(|r| (r[0].as_str(), r[10].as_str())).collect();
+    assert_eq!(conductors, [("-X2", ""), ("-XN", "N"), ("-XPE", "PE")]);
+}

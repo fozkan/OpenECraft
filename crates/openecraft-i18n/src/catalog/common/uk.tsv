@@ -50,6 +50,7 @@ Average illuminance	Середня освітленість
 Barrier	Огородження
 Below	Знизу
 Bill of materials	Специфікація
+Black	Чорний
 Bold	Жирний
 Bottom	Дно
 Bottom with removable gland plate	Дно зі знімною фланцевою панеллю
@@ -758,6 +759,7 @@ Reset filter	Скинути фільтр
 Resistor	Резистор
 Resolution	Роздільна здатність
 Responsible for the content	Відповідальний за зміст
+Restore	Відновити
 Result	Результат
 Reviewer	Рецензент
 Revision	Ревізія
@@ -1008,6 +1010,7 @@ Warning	Попередження
 Warnings	Попередження
 Weather file (EPW)	Файл погоди (EPW)
 Weight	Маса
+White	Білий
 Why the message is accepted	Чому повідомлення прийнято
 Width	Ширина
 Width and height must be greater than 0	Ширина і висота мають бути більшими за 0
@@ -1028,6 +1031,7 @@ Yes	Так
 Yes / no	Так / ні
 Zs max (Ω)	Zs макс. (Ом)
 access denied	доступ заборонено
+and {} more parts	і ще {} виробів
 approved	погоджено
 bonded	підключено
 female	гніздо

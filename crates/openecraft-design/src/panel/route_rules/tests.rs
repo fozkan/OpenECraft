@@ -269,7 +269,7 @@ fn a_general_rule_is_reported_once_for_each_reason() {
     let refused = Ruled { led: false, skipped: vec![(step(53, 0, Take::Through, 9), None)], ..Default::default() };
     let prj = Project { layout, ..Default::default() };
     let cables = [RuledCable { tag: "-W1", class: Class::Power, enclosures: &[0], ruled: &refused }];
-    let said: Vec<String> = problems(&prj, &wiring, &cables, &|_| false).iter().map(|i| i.message()).filter(|m| !m.starts_with("Routing rule 3:")).collect();
+    let said: Vec<String> = problems(&prj, &wiring, &cables, &|_| false, &|_| false).iter().map(|i| i.message()).filter(|m| !m.starts_with("Routing rule 3:")).collect();
     let name = prj.layout.enclosures[0].name.clone();
     assert_eq!(said, [
         "Routing rule 4: what has control points or follows another route is not led by it: -K9:1 – -X1:9".to_string(),

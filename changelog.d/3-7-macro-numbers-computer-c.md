@@ -1,0 +1,1 @@
+- **Item numbers of macros:** a macro of the macro library can keep an item number of its own, set in the *Macros* pane or with `set_macro_number`, in place of the one its category and name give. The Insert center shows it and finds the macro by it; two macros of a library cannot have the same number.

@@ -480,7 +480,6 @@ Cylinder, single-acting	Cilinder, enkelwerkend
 DC +	DC +
 DC -	DC -
 DC control circuits should be blue (IEC 60204-1, 13.2.4)	DC-stuurstroomkringen moeten bij voorkeur blauw zijn (IEC 60204-1, 13.2.4)
-DC control circuits should be blue (NFPA 79, 13.2.4)	DC-stuurstroomkringen moeten bij voorkeur blauw zijn (NFPA 79, 13.2.4)
 DC/DC converter	DC/DC-omvormer
 DGP {}	DGP {}
 DIN 40719-2 / IEC 61346-2 (older schematics)	DIN 40719-2 / IEC 61346-2 (oudere schema's)
@@ -973,7 +972,6 @@ Inductive sensor, 2-wire	Inductieve sensor, 2-draads
 Inductive sensor, 3-wire	Inductieve sensor, 3-draads
 Inductor	Spoel (inductor)
 Inductor, choke	Spoel, smoorspoel
-Industrial control panels for North America: listed components, AWG cross-sections, conductor colours	Industriële besturingskasten voor Noord-Amerika: componenten met listing, AWG-doorsneden, geleiderkleuren
 Info	Info
 Initial value	Beginwaarde
 Inner wall	Binnenwand
@@ -1148,6 +1146,7 @@ Macro {} comes from standard {}, further down the list than {}	Macro {} komt uit
 Macro {} has no variant {}	Macro {} heeft geen variant {}
 Macro {}: the project no longer has the macro this box was placed from. Update the box first	Macro {}: het project heeft de macro waaruit dit kader is geplaatst niet meer. Werk eerst het kader bij
 Macro {}: the project no longer has the macro this box was placed from. Updating the box draws the one of the standard {} instead	Macro {}: het project heeft de macro waaruit dit kader is geplaatst niet meer. Bijwerken van het kader tekent in plaats daarvan die van norm {}
+Macros {} and {} have the same item number {}	Macro's {} en {} hebben hetzelfde itemnummer {}
 Magnetic sensor	Magnetische sensor
 Magnetic trip current	Magnetische uitschakelstroom
 Main bonding	Hoofdpotentiaalvereffening
@@ -2710,7 +2709,6 @@ Zener diode	Zenerdiode
 above	boven
 accepted	geaccepteerd
 added	toegevoegd
-and {} more parts	en nog {} artikelen
 and {} more task areas	en nog {} taakgebieden
 another sender took over the lock	een andere afzender heeft de vergrendeling overgenomen
 auto: {} (cable {})	auto: {} (kabel {})

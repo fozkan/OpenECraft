@@ -412,7 +412,7 @@ pub fn steps(structure: &str) -> Vec<Step> {
 /// Description of an identifier in the structure management; one without its own
 /// takes the one of the next level above that has one (`A1.P2` from `A1`).
 pub fn description(prj: &Project, aspect: Aspect, id: &str) -> String {
-    levels(aspect, id).iter().rev().filter_map(|l| prj.structures.entry(aspect, l)).map(|e| e.description.clone()).find(|d| !d.is_empty()).unwrap_or_default()
+    prj.structures.description(aspect, id).to_string()
 }
 
 /// The rows of the structure management ([`overview`], in its order) as a tree: every
@@ -837,6 +837,11 @@ impl Structures {
     /// The defined identifier `id` of `aspect`.
     pub fn entry(&self, aspect: Aspect, id: &str) -> Option<&StructureSegment> {
         self.segments.iter().find(|e| e.defined && e.aspect == aspect && e.identifier == id)
+    }
+
+    /// Description of an identifier, see [`description`].
+    pub fn description(&self, aspect: Aspect, id: &str) -> &str {
+        levels(aspect, id).iter().rev().filter_map(|l| self.entry(aspect, l)).map(|e| e.description.as_str()).find(|d| !d.is_empty()).unwrap_or_default()
     }
 
     /// The row of `id`, defined or not.

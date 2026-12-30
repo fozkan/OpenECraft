@@ -21,6 +21,7 @@ use crate::parts::Part;
 use crate::production::Ends;
 use crate::table::Table;
 use openecraft_query::{Db, Durability, Error, Query};
+use std::any::Any;
 use std::cell::{Cell, RefCell};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::{Arc, Mutex};
@@ -242,6 +243,46 @@ impl<'a> Reader<'a> {
         view
     }
 
+    /// The project of [`Area::Rest`], the same `Arc` from analysis to analysis while it stays equal, so that a report which
+    /// keeps parts of its table ([`Reader::keep`]) sees by the pointer that nothing beside the pages changed.
+    pub fn rest(&self) -> Arc<Project> {
+        self.read(Area::Rest);
+        let held = if self.keeps() { self.an.report_parts().rest.lock().ok().and_then(|r| r.clone()) } else { None };
+        held.filter(|(of, _)| *of == self.an.id).map_or_else(|| Arc::new(rest(self.prj)), |(_, rest)| rest)
+    }
+
+    /// The netlist, the netlist with the terminal sides apart and the connections as the analysis shares them: the same
+    /// `Arc` each while they stay equal.
+    pub fn shared_nets(&self) -> (Arc<Netlist>, Arc<Netlist>, Arc<Vec<Connection>>) {
+        [Area::Netlist, Area::Open, Area::Connections].into_iter().for_each(|a| self.read(a));
+        (self.an.netlist.clone(), self.an.open.clone(), self.an.connections.clone())
+    }
+
+    /// It is asked by the report queries, whose tables follow each other: only then parts are kept.
+    fn keeps(&self) -> bool {
+        self.an.id != 0 && (self.db.is_some() || self.apart)
+    }
+
+    /// What the last run of a report kept under `name` ([`Reader::keep`]) in the language of now, taken out: a run beside this
+    /// one, or one after a run that did not come to its end, finds nothing and makes its table in full. The value may be of any
+    /// earlier state of the project, so it has to hold what it was made from: the report compares that itself.
+    pub fn take_kept<T: Any + Send>(&self, name: &str) -> Option<T> {
+        if !self.keeps() {
+            return None;
+        }
+        let (lang, value) = self.an.report_parts().values.lock().ok()?.remove(name)?;
+        (lang == openecraft_i18n::lang()).then(|| value.downcast().ok().map(|v| *v)).flatten()
+    }
+
+    /// Keeps `value` under `name` for the next run of the report ([`Reader::take_kept`]), whichever analysis asks for it.
+    pub fn keep<T: Any + Send>(&self, name: &str, value: T) {
+        if !self.keeps() {
+            return;
+        }
+        // Dropped after the lock, as it may be large.
+        let _before = self.an.report_parts().values.lock().ok().and_then(|mut v| v.insert(name.to_string(), (openecraft_i18n::lang(), Box::new(value))));
+    }
+
     /// The analysis, for its kept results; the caller names the areas they read ([`Reader::project`]).
     pub(crate) fn analysis(&self) -> &'a Analysis {
         self.an
@@ -348,7 +389,6 @@ thread_local! {
 
 /// A report that declares its reads, computed outside the queries.
 #[derive(Default)]
-#[allow(clippy::large_enum_variant)]
 enum Apart {
     /// The query computes the table.
     #[default]
@@ -356,17 +396,18 @@ enum Apart {
     /// Only a table the queries hold is asked for: the query ends with an error, which keeps what they hold.
     Probe,
     /// The table was computed; with `true` it read an area it did not declare, so it depends on every analysis.
-    Ready(Table, bool),
+    Ready(Arc<Table>, bool),
 }
 
-static REPORT: Query<String, Table> = Query { name: "report", run: report };
+/// The table in an `Arc` of its own: one made outside the queries is handed over without a copy of its rows.
+static REPORT: Query<String, Arc<Table>> = Query { name: "report", run: report };
 
-fn report(db: &Db, name: String) -> Result<Table, Error> {
+fn report(db: &Db, name: String) -> Result<Arc<Table>, Error> {
     db.input::<_, String>("language", &())?;
     let (prj, an) = CONTEXT.with(Cell::get).expect("a report query runs inside ReportDb::table");
     // SAFETY: `ReportDb::table` sets the context from references that outlive the call and clears it before returning.
     let (prj, an) = unsafe { (&*prj, &*an) };
-    let Some(r) = an.reports().iter().find(|r| r.name == name) else { return Ok(Table::default()) };
+    let Some(r) = an.reports().iter().find(|r| r.name == name) else { return Ok(Arc::default()) };
     let apart = APART.take();
     if matches!(apart, Apart::Probe) {
         return Err(Error::Cancelled);
@@ -390,13 +431,13 @@ fn report(db: &Db, name: String) -> Result<Table, Error> {
                     }
                     Ok(table)
                 }
-                Apart::No | Apart::Probe => reads(&rd),
+                Apart::No | Apart::Probe => reads(&rd).map(Arc::new),
             }
         }
         None => {
             // Wrapped: reads everything, so every analysis is a change.
             db.input::<_, u64>("analysis", &())?;
-            (r.run)(prj, an)
+            (r.run)(prj, an).map(Arc::new)
         }
     };
     // A failure may pass (a plugin that did not answer in time): the next analysis asks again.
@@ -488,10 +529,26 @@ fn index_reads_alike(a: &Index, b: &Index) -> bool {
         && a.interruptions.iter().zip(b.interruptions.iter()).all(|((x, a), (y, b))| x == y && same(a, b))
 }
 
+/// The project of [`Area::Rest`] as it was compared last, with the `id` of the analysis it was compared for.
+type HeldRest = Arc<Mutex<Option<(u64, Arc<Project>)>>>;
+
+/// What the reports keep for their next tables beside the queries ([`Reader::keep`], [`Reader::rest`]), shared by all handles
+/// to the same queries.
+#[derive(Clone, Default)]
+pub(crate) struct Parts {
+    /// By name, with the language they were made in.
+    values: Arc<Mutex<HashMap<String, KeptValue>>>,
+    rest: HeldRest,
+}
+
+type KeptValue = (openecraft_i18n::Lang, Box<dyn Any + Send>);
+
 /// The areas of a project and its analysis as inputs of a query database: each area is the input
 /// `area(n)`, a number raised whenever the area differs from the copy compared last.
 #[derive(Clone, Default)]
 pub(crate) struct Areas {
+    /// The copy of [`Area::Rest`] for [`Reader::rest`].
+    held_rest: HeldRest,
     copies: Copies,
     numbers: BTreeMap<Area, u64>,
     /// The analysis each copy was last compared for.
@@ -543,7 +600,7 @@ impl Areas {
                 Area::Routing => keep(&mut c.routing, |v| *v == an.routing, || an.routing.clone()),
                 Area::Field => keep(&mut c.field, |v| *v == an.field, || an.field.clone()),
                 Area::Wiring => keep(&mut c.wiring, |v| *v == an.wiring, || an.wiring.clone()),
-                Area::OpenWires => keep(&mut c.open_wires, |v| *v == an.open_wires, || an.open_wires.clone()),
+                Area::OpenWires => keep_shared(&mut c.open_wires, &an.open_wires),
                 Area::DuctFill => keep(&mut c.duct_fill, |v| *v == an.duct_fill, || an.duct_fill.clone()),
                 Area::Issues => keep(&mut c.issues, |v| *v == an.issues, || an.issues.clone()),
                 Area::SentConnections => keep_shared(&mut c.sent_connections, an.sent.connections(prj, an)),
@@ -561,6 +618,26 @@ impl Areas {
                 *self.numbers.entry(*area).or_default() += 1;
             }
         }
+        if let (true, Some(rest), Ok(mut held)) = (areas.contains(&Area::Rest), &c.rest, self.held_rest.lock()) {
+            *held = Some((an.id, rest.clone()));
+        }
+    }
+
+    /// Whether `areas` may be those compared last, told without comparing or copying anything: `false` when an area the
+    /// analysis shares while it stays the same is another one now, and for those made only to be sent, which cost their making.
+    fn may_be_same(&self, an: &Analysis, areas: &[Area]) -> bool {
+        fn same<V>(held: &Option<Arc<V>>, now: &Arc<V>) -> bool {
+            held.as_ref().is_some_and(|held| Arc::ptr_eq(held, now))
+        }
+        let c = &self.copies;
+        areas.iter().all(|area| match area {
+            Area::Netlist => same(&c.netlist, &an.netlist),
+            Area::Open => same(&c.open, &an.open),
+            Area::Connections => same(&c.connections, &an.connections),
+            Area::Ends => same(&c.ends, &an.ends),
+            Area::SentConnections | Area::SentNets => false,
+            _ => self.numbers.contains_key(area),
+        })
     }
 
     /// Sets the inputs of `areas` in `db` to their numbers.
@@ -608,8 +685,15 @@ struct Inner {
 /// The report queries of a project, shared by the analyses built one after the other
 /// with the same [`crate::analysis::QueryDb`]. A clone is a handle to the same queries: a table one
 /// analysis computed is kept for the analyses built on a copy of its `QueryDb` (beside the window).
-#[derive(Default)]
-pub struct ReportDb(Arc<Mutex<Inner>>, Arc<Mutex<HashMap<ReportId, Arc<Table>>>>);
+pub struct ReportDb(Arc<Mutex<Inner>>, Arc<Mutex<HashMap<ReportId, Arc<Table>>>>, Parts);
+
+impl Default for ReportDb {
+    fn default() -> Self {
+        let parts = Parts::default();
+        let areas = Areas { held_rest: parts.rest.clone(), ..Default::default() };
+        ReportDb(Arc::new(Mutex::new(Inner { areas, ..Default::default() })), Arc::default(), parts)
+    }
+}
 
 impl Clone for ReportDb {
     fn clone(&self) -> Self {
@@ -633,7 +717,11 @@ fn function(r: &Report) -> (usize, usize, u64) {
 impl ReportDb {
     /// A handle to the same queries.
     pub fn share(&self) -> ReportDb {
-        ReportDb(self.0.clone(), self.1.clone())
+        ReportDb(self.0.clone(), self.1.clone(), self.2.clone())
+    }
+
+    pub(crate) fn parts(&self) -> &Parts {
+        &self.2
     }
 
     /// The table report `id` had last, of whichever analysis ([`Analysis::behind`]).
@@ -645,6 +733,8 @@ impl ReportDb {
         if let Ok(mut last) = self.1.lock() {
             last.clear();
         }
+        // Parts of the tables of another project are of no use.
+        let _parts = self.2.values.lock().map(|mut v| std::mem::take(&mut *v));
     }
 
     pub(crate) fn keep_last(&self, id: ReportId, table: &Arc<Table>) {
@@ -680,12 +770,27 @@ impl ReportDb {
         if let Some(table) = held() {
             return (table, false);
         }
-        let table = reads(&Reader::apart(prj, an, &r.areas)).unwrap_or_else(|_| Table { failed: true, ..Default::default() });
+        // What a report that failed on this thread before left behind is not of this one.
+        UNDECLARED.take();
+        let table = Arc::new(reads(&Reader::apart(prj, an, &r.areas)).unwrap_or_else(|_| Table { failed: true, ..Default::default() }));
         let undeclared = UNDECLARED.take();
         let every = !undeclared.is_empty();
         let ready = Apart::Ready(table.clone(), every);
         UNDECLARED.set(undeclared);
-        (self.0.lock().ok().and_then(|mut s| Self::ask(&mut s, prj, an, r, ready)).unwrap_or_else(|| Arc::new(table)), every)
+        (self.0.lock().ok().and_then(|mut s| Self::ask(&mut s, prj, an, r, ready)).unwrap_or(table), every)
+    }
+
+    /// The tables of `reports`, if the queries hold them all for `an`: see [`Analysis::kept_reports`].
+    pub(crate) fn kept(&self, prj: &Project, an: &Analysis, reports: &[&Report]) -> Option<Vec<Arc<Table>>> {
+        if an.id == 0 {
+            return None;
+        }
+        let mut s = self.0.lock().ok()?;
+        // One without declared reads is made for every analysis.
+        if !reports.iter().all(|r| r.reads.is_some() && !r.areas.is_empty() && s.areas.may_be_same(an, &r.areas)) {
+            return None;
+        }
+        reports.iter().map(|r| Self::ask(&mut s, prj, an, r, Apart::Probe)).collect()
     }
 
     /// Asks the queries of `s` for the table of `r`.
@@ -712,7 +817,7 @@ impl ReportDb {
         for a in UNDECLARED.take() {
             s.undeclared.record(&r.name, a);
         }
-        table.ok()
+        table.ok().map(|t| Arc::clone(&*t))
     }
 
     /// Runs `f` while the queries serve nobody else.

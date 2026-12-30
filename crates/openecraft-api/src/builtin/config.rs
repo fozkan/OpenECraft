@@ -1,9 +1,10 @@
 //! Configurator commands: options, rules and what the rules generated; configurations of macros with components.
 
-use crate::params::{optional, param, param_values, Args, Kind};
+use crate::params::{optional, optional_values, param, param_values, Args, Kind};
 use crate::{Ctx, Info, Plugin, Registry};
 use super::drawing::{given_values, input_text};
 use super::{add_ctx_commands, common, info, CtxSpec};
+use openecraft_core::config::instances::{self as pages, convert, Detached, Lost, Made, Object, Pages, Replaced, Run};
 use openecraft_core::config::{self, ConfigOption, Rule};
 use openecraft_core::macro_boxes::{live_items, MacroBox};
 use openecraft_core::macro_class::components::{component_tree, Node, State};
@@ -15,6 +16,7 @@ use openecraft_core::model::macro_class::Values;
 use openecraft_core::model::{Page, Project};
 use openecraft_i18n::{tr_const, tr_fmt};
 use serde_json::{json, Value};
+use std::collections::BTreeSet;
 
 pub struct Configurator;
 
@@ -45,7 +47,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "made_by",
-        help: tr_const!("Names the configurator rule that generated a page, an item or the symbols of a device, or lists what a rule generated (give one of page, id, device and rule)"),
+        help: tr_const!("Names the configurator rule, or the configuration and the path of its component, that generated a page, an item or the symbols of a device, or lists what a rule generated (give one of page, id, device and rule)"),
         params: &[
             optional("page", Kind::Str, tr_const!("Page name as shown by list_pages")),
             optional("id", Kind::Int, tr_const!("Item id")),
@@ -99,6 +101,15 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: delete_rule,
     },
     CtxSpec {
+        name: "convert_configurator",
+        help: tr_const!("Makes a macro with components and a configuration of the configurator: options become parameters, rules components, and their generated pages stay as they are and belong to the configuration. Refused with the reasons when a macro is missing or a rule would give something else. Lists the options with a new name (renamed), those that stay for the conditions of project options (kept_options), the pages and those the next run changes or deletes (outdated)"),
+        params: &[
+            optional("library", Kind::Str, tr_const!("Macro library (JSON) with the macros of the rules (default: the macros the project keeps)")),
+            optional("name", Kind::Str, tr_const!("Name of the macro and the configuration (default: Configurator)")),
+        ],
+        run: |c, a| c.edit(|p| convert_configurator(p, a)),
+    },
+    CtxSpec {
         name: "list_config_instances",
         help: tr_const!("Lists the configurations of the project, macros with components and their values: id, name, macro, values, structure identifiers, section, pins, the number of components that are on, and the errors"),
         params: &[],
@@ -106,7 +117,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "create_config_instance",
-        help: tr_const!("Creates a configuration from a macro with components and values; the project keeps every macro it can contain. Pages are not generated yet"),
+        help: tr_const!("Creates a configuration from a macro with components and values; the project keeps every macro it can contain. generate_configuration makes its pages"),
         params: &[
             param("name", Kind::Str, tr_const!("Name of the configuration")),
             param("macro", Kind::Str, tr_const!("Name of the macro")),
@@ -144,14 +155,34 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: |c, a| c.edit(|p| pin_component(p, a)),
     },
     CtxSpec {
+        name: "generate_configuration",
+        help: tr_const!("Makes the pages of a configuration follow it, one for each component whose macro is a page: inserts what is missing, changes in place what no longer fits and deletes the pages whose component is gone, with the devices only they had. What was changed by hand, is released or switched off stays and is listed in conflicts with the reason: a symbol, a text or the description of a page that follows, or a whole page; replace gives what it names the generated state. Lists inserted, changed and deleted pages, what was replaced, kept_devices (changed by hand) and the components that fail"),
+        params: &[
+            param("instance", Kind::Str, INSTANCE),
+            optional("replace", Kind::List, tr_const!("What was changed by hand and is to be as generated: ids of pages, symbols and texts, or entries of conflicts as they are listed ({\"id\": page, \"child\": key}; without child the page as a whole, with all that was changed on it)")),
+            optional("dry_run", Kind::Bool, tr_const!("Only list what a run would do, change nothing")),
+        ],
+        run: |c, a| if a.flag("dry_run") { plan_configuration(c.project(), a) } else { c.edit(|p| generate_configuration(p, a)) },
+    },
+    CtxSpec {
+        name: "detach_generated",
+        help: tr_const!("Takes pages, or symbols, texts and descriptions on them, out of what a configuration generates: they are yours from then on, and no run lists, changes or draws them again. The component of a page is pinned as detached"),
+        params: &[param("objects", Kind::List, tr_const!("Ids of pages, symbols and texts, or entries of conflicts as generate_configuration lists them ({\"id\": page, \"child\": key}; an empty child: the description; without child the page as a whole)"))],
+        run: |c, a| c.edit(|p| detach_generated(p, a)),
+    },
+    CtxSpec {
         name: "delete_config_instance",
         help: tr_const!("Deletes a configuration; the project goes on keeping its macros"),
-        params: &[param("instance", Kind::Str, INSTANCE)],
+        params: &[
+            param("instance", Kind::Str, INSTANCE),
+            optional_values("pages", tr_const!("What becomes of its generated pages, needed when there are some: keep (they are yours from then on) or delete"), &["keep", "delete"]),
+        ],
         run: |c, a| {
             c.edit(|p| {
                 let id = instance_id(p, a)?;
-                p.configuration.instances.retain(|i| i.id != id);
-                Ok(json!({ "deleted": id }))
+                let choice = a.str("pages").map(|v| if v == "keep" { Pages::Keep } else { Pages::Delete });
+                let names = pages::delete(p, id, choice)?;
+                Ok(json!({ "deleted": id, "pages": names }))
             })
         },
     },
@@ -249,9 +280,16 @@ fn list_macro_boxes(prj: &Project, _: &Args) -> Result<Value, String> {
     Ok(Value::Array(boxes))
 }
 
-/// The rule of a generated page with what it was generated from.
+/// The rule of a generated page, or its component of a configuration, with what it was generated from.
 fn source_json(prj: &Project, page: &Page, b: &MacroBox) -> Value {
     let by = b.made_by.clone().unwrap_or_default();
+    if by.instance != 0 {
+        let name = prj.configuration.instance(by.instance).map(|i| &i.name);
+        return json!({
+            "instance": by.instance, "configuration": name, "path": by.path,
+            "page": page.name, "macro": b.name, "variant": b.variant, "values": b.values,
+        });
+    }
     json!({
         "rule": by.path, "number": prj.configuration.rule(&by).map(|(n, _)| n),
         "page": page.name, "macro": b.name, "variant": b.variant, "values": b.values,
@@ -272,7 +310,7 @@ fn made_by(prj: &Project, a: &Args) -> Result<Value, String> {
         }
         (None, None, Some(tag), None) => {
             let tag = tag.trim();
-            let on = |p: &Page, b: Option<&MacroBox>| p.symbols.iter().any(|s| s.tag == tag && b.is_none_or(|b| b.items.contains(&s.id)));
+            let on = |p: &Page, b: Option<&MacroBox>| p.symbols.iter().any(|s| s.tag == tag && b.is_none_or(|b| b.generated_items().contains(&s.id)));
             if !prj.pages.iter().any(|p| on(p, None)) && !prj.unplaced_tags().any(|t| t == tag) {
                 return Err(not_found(tr_fmt!("No device {}", tag)));
             }
@@ -287,7 +325,7 @@ fn made_by(prj: &Project, a: &Args) -> Result<Value, String> {
             if found.is_empty() && number.is_none() {
                 return Err(not_found(tr_fmt!("No rule {}", key)));
             }
-            let mut devices: Vec<&str> = found.iter().flat_map(|(p, b)| p.symbols.iter().filter(|s| !s.tag.is_empty() && b.items.contains(&s.id))).map(|s| s.tag.as_str()).collect();
+            let mut devices: Vec<&str> = found.iter().flat_map(|(p, b)| p.symbols.iter().filter(|s| !s.tag.is_empty() && b.generated_items().contains(&s.id))).map(|s| s.tag.as_str()).collect();
             devices.sort_by(|a, b| openecraft_core::model::natural_cmp(a, b));
             devices.dedup();
             let pages: Vec<Value> = found.iter().map(|(p, b)| json!({ "page": p.name, "id": p.id, "macro": b.name, "variant": b.variant, "values": b.values, "items": live_items(p, b) })).collect();
@@ -321,12 +359,20 @@ fn instance_json(prj: &Project, i: &ConfigInstance) -> Value {
     json!({ "id": i.id, "name": i.name, "macro": i.macro_name, "values": i.values, "structure": i.structure, "section": section, "pins": i.pins, "components": on, "errors": errors })
 }
 
+/// The macro library of the parameter `library`; an empty one without it.
+fn library(a: &Args) -> Result<MacroLibrary, String> {
+    a.str("library").filter(|l| !l.trim().is_empty()).map_or_else(|| Ok(MacroLibrary::default()), MacroLibrary::from_json)
+}
+
+fn convert_configurator(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let done = convert::convert(prj, &library(a)?, a.str("name"))?;
+    let name = prj.configuration.instance(done.instance).map(|i| &i.name);
+    let renamed: Vec<Value> = done.renamed.iter().map(|(option, parameter)| json!({ "option": option, "parameter": parameter })).collect();
+    Ok(json!({ "instance": done.instance, "name": name, "renamed": renamed, "kept_options": done.kept_options, "pages": made_json(&done.pages), "outdated": made_json(&done.outdated) }))
+}
+
 fn create_config_instance(prj: &mut Project, a: &Args) -> Result<Value, String> {
-    let lib = match a.str("library").filter(|l| !l.trim().is_empty()) {
-        Some(text) => MacroLibrary::from_json(text)?,
-        None => MacroLibrary::default(),
-    };
-    let id = instances::create(prj, &lib, a.req("name"), a.req("macro"))?;
+    let id = instances::create(prj, &library(a)?, a.req("name"), a.req("macro"))?;
     set_given(prj, id, a)
 }
 
@@ -352,6 +398,69 @@ fn pin_component(prj: &mut Project, a: &Args) -> Result<Value, String> {
     };
     instances::pin(prj, id, a.req("path").trim(), pin)?;
     Ok(instance_json(prj, &prj.configuration.instance(id).cloned().unwrap_or_default()))
+}
+
+fn generate_configuration(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let id = instance_id(prj, a)?;
+    let replace = objects(prj, a, "replace")?;
+    pages::generate_replacing(prj, id, &Default::default(), &replace).map(|run| run_json(id, &run, false))
+}
+
+fn plan_configuration(prj: &Project, a: &Args) -> Result<Value, String> {
+    let id = instance_id(prj, a)?;
+    let replace = objects(prj, a, "replace")?;
+    pages::plan(prj, id, &Default::default(), &replace).map(|run| run_json(id, &run, true))
+}
+
+/// The objects the list `name` gives: ids, or entries of `conflicts`.
+fn objects(prj: &Project, a: &Args, name: &str) -> Result<BTreeSet<Object>, String> {
+    let list = a.value(name).and_then(Value::as_array);
+    list.into_iter()
+        .flatten()
+        .map(|v| {
+            let child = v.get("child").filter(|child| !child.is_null());
+            match (v.as_u64().or_else(|| v.get("id")?.as_u64()), child) {
+                (Some(id), None) => pages::object(prj, id),
+                (Some(page), Some(Value::String(child))) => Ok(Object { page, child: Some(child.clone()) }),
+                _ => Err(tr_fmt!("{} is no id and no entry of conflicts", v)),
+            }
+        })
+        .collect()
+}
+
+fn detach_generated(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let objects = objects(prj, a, "objects")?;
+    if objects.is_empty() {
+        return Err(tr_fmt!("Missing parameter: {}", "objects"));
+    }
+    let out = pages::detach(prj, &objects, &Default::default())?;
+    let shown = |(m, keys): &Detached| json!({ "path": m.path, "page": m.page, "id": m.id, "children": keys });
+    Ok(json!({ "detached": out.iter().map(shown).collect::<Vec<_>>() }))
+}
+
+/// Something that was replaced, with what it was.
+fn replaced_json(r: &Replaced) -> Value {
+    let (kind, child, item) = match &r.lost {
+        Lost::Page => ("page", None, None),
+        Lost::Child(key, item) => ("child", Some(key), *item),
+        Lost::Item(id) => ("item", None, Some(*id)),
+        Lost::Data => ("data", None, None),
+    };
+    json!({ "path": r.made.path, "page": r.made.page, "id": r.made.id, "kind": kind, "child": child, "item": item, "name": r.name, "was": r.was })
+}
+
+fn made_json(made: &[Made]) -> Vec<Value> {
+    made.iter().map(|m| json!({ "path": m.path, "page": m.page, "id": m.id })).collect()
+}
+
+fn run_json(id: u64, run: &Run, dry: bool) -> Value {
+    let mut conflicts: Vec<Value> = run.conflicts.iter().map(|(m, reason)| json!({ "path": m.path, "page": m.page, "id": m.id, "reason": reason })).collect();
+    conflicts.extend(run.edits.iter().map(|e| json!({ "path": e.made.path, "page": e.made.page, "id": e.made.id, "child": e.child, "item": e.item, "name": e.name, "reason": e.reason() })));
+    let errors: Vec<Value> = run.errors.iter().map(|(path, e)| json!({ "path": path, "error": e })).collect();
+    json!({
+        "instance": id, "inserted": made_json(&run.inserted), "changed": made_json(&run.changed), "deleted": made_json(&run.deleted),
+        "conflicts": conflicts, "replaced": run.replaced.iter().map(replaced_json).collect::<Vec<_>>(), "kept_devices": run.kept_devices, "errors": errors, "dry_run": dry
+    })
 }
 
 fn show_component_tree(prj: &Project, a: &Args) -> Result<Value, String> {

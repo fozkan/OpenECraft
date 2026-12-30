@@ -521,8 +521,8 @@ const RULE_WIRE: &str = tr_const!("The two ends of the wire, from|to, e.g. -K1:2
 const RULE_POTENTIAL: Param = optional("potential", Kind::Str, tr_const!("Potential whose wires the rule applies to, e.g. 24V (and the cables all of whose cores carry it)"));
 const RULE_CLASS: Param = optional("class", Kind::Str, tr_const!("Class whose wires and cables the rule applies to: power, control or signal"));
 const RULE_ALL: Param = optional("all", Kind::Str, tr_const!("cables or wires: the rule applies to all of them"));
-const RULE_THROUGH: Param = optional("through", Kind::Str, tr_const!("Ids of the cable ducts and routing paths to run through, in order, and of the door crossings to take, comma separated"));
-const RULE_AVOID: Param = optional("avoid", Kind::Str, tr_const!("Ids of the cable ducts, routing paths and door crossings to avoid, comma separated"));
+const RULE_THROUGH: Param = optional("through", Kind::Str, tr_const!("Ids of the cable ducts and routing paths to run through, or segments of a harness (-WH1:S1), in order, and of the door crossings to take, comma separated"));
+const RULE_AVOID: Param = optional("avoid", Kind::Str, tr_const!("Ids of the cable ducts, routing paths and door crossings to avoid, or segments of a harness (-WH1:S1), comma separated"));
 const CONTROL_X: &str = tr_const!("X of the point in mm from the left of the enclosure");
 const CONTROL_Y: &str = tr_const!("Y of the point in mm from the top of the enclosure");
 const CONTROL_Z: &str = tr_const!("Z of the point in mm from the rear wall of the enclosure; on a face: how far it is lifted off it (0 if missing)");
@@ -853,6 +853,15 @@ fn rule_json(prj: &Project, n: usize, r: &RouteRule) -> Value {
                     "name": found.map(|f| f.1),
                 })
             }
+            RouteStep::Segment { take, segment } => {
+                let found = openecraft_core::harness::rules::segment(prj, *segment);
+                json!({
+                    "take": if *take == Take::Through { "through" } else { "avoid" },
+                    "segment": segment,
+                    "harness": found.map(|f| f.0.tag.clone()),
+                    "name": found.map(|f| f.1.name.clone()),
+                })
+            }
             RouteStep::Point { point } => json!({ "point": point_json(prj, point) }),
             RouteStep::Beside { beside } => json!({ "beside": beside.route.as_str(), "from": beside.from.map(|p| point_json(prj, &p)), "to": beside.to.map(|p| point_json(prj, &p)) }),
         })
@@ -881,7 +890,7 @@ fn list_route_rules(prj: &Project, _a: &Args) -> Result<Value, String> {
         Vec::new()
     } else {
         let an = Analysis::build(prj);
-        routing3d::manual::rule_problems(prj, &an.wiring, &an.routing).iter().map(|i| i.message()).collect()
+        routing3d::manual::rule_problems(prj, &an).iter().map(|i| i.message()).collect()
     };
     Ok(json!({ "rules": rules, "problems": problems }))
 }
@@ -891,9 +900,17 @@ fn rule_wire(prj: &Project, text: &str) -> Result<String, String> {
     let unknown = || crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No wire {} in the panel wiring", text));
     let (a, b) = text.split_once('|').map(|(a, b)| (a.trim(), b.trim())).ok_or_else(unknown)?;
     let an = Analysis::build(prj);
-    let w = an.wiring.iter().find(|w| (w.from == a && w.to == b) || (w.from == b && w.to == a)).ok_or_else(unknown)?;
-    if !w.cable.is_empty() {
-        return Err(tr_fmt!("The wire {} is a core of the cable {}: a routing rule leads single wires only", text, w.cable));
+    let cable = match an.wiring.iter().find(|w| (w.from == a && w.to == b) || (w.from == b && w.to == a)) {
+        Some(w) => w.cable.clone(),
+        // One that is not in the panel layout can run in a harness.
+        None => {
+            let ends = |c: &openecraft_core::netlist::Connection| [c.a, c.b].map(|p| openecraft_core::netlist::pin_designation(prj, p));
+            let c = an.connections.iter().filter(|c| !c.harness.is_empty()).find(|c| ends(c) == [a, b] || ends(c) == [b, a]).ok_or_else(unknown)?;
+            c.cable.clone()
+        }
+    };
+    if !cable.is_empty() {
+        return Err(tr_fmt!("The wire {} is a core of the cable {}: a routing rule leads single wires only", text, cable));
     }
     Ok(format!("{a}|{b}"))
 }
@@ -929,6 +946,15 @@ fn rule_target(prj: &Project, a: &Args) -> Result<Option<RuleTarget>, String> {
 fn rule_steps(prj: &Project, a: &Args, name: &str, take: Take) -> Result<Option<Vec<RouteStep>>, String> {
     let Some(list) = a.value(name).and_then(Value::as_str) else { return Ok(None) };
     let step = |w: &str| {
+        // `-WH1:S1`: a segment of a harness.
+        if let Some((tag, name)) = w.rsplit_once(':') {
+            let h = prj.harnesses.iter().find(|h| h.tag == tag).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No harness {}", tag)))?;
+            let segment = h.segments.iter().find(|s| s.name == name).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No segment {}", w)))?;
+            return Ok(RouteStep::Segment { take, segment: segment.id });
+        }
+        if let Some(segment) = w.parse().ok().filter(|&id| openecraft_core::harness::rules::segment(prj, id).is_some()) {
+            return Ok(RouteStep::Segment { take, segment });
+        }
         let object = w.parse::<u64>().ok().filter(|&id| openecraft_core::panel::route_rules::object_name(&prj.layout, id).is_some());
         object.map(|object| RouteStep::Object { take, object }).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No cable duct, routing path or door crossing {}", w)))
     };
@@ -939,7 +965,11 @@ fn checked_steps(steps: Vec<RouteStep>) -> Result<Vec<RouteStep>, String> {
     if steps.is_empty() {
         return Err(tr("A routing rule needs a cable duct, routing path or door crossing to run through or to avoid").into());
     }
-    let objects: Vec<u64> = steps.iter().filter_map(|s| if let RouteStep::Object { object, .. } = s { Some(*object) } else { None }).collect();
+    let objects: Vec<u64> = steps.iter().filter_map(|s| match s {
+        RouteStep::Object { object, .. } => Some(*object),
+        RouteStep::Segment { segment, .. } => Some(*segment),
+        _ => None,
+    }).collect();
     match objects.iter().enumerate().find(|(n, o)| objects[..*n].contains(o)) {
         Some((_, o)) => Err(tr_fmt!("The routing rule names {} twice", o)),
         None => Ok(steps),
@@ -990,7 +1020,7 @@ fn edit_route_rule(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         }
         for (name, take) in [("through", Take::Through), ("avoid", Take::Avoid)] {
             if let Some(steps) = rule_steps(prj, a, name, take)? {
-                rule.steps.retain(|s| !matches!(s, RouteStep::Object { take: t, .. } if *t == take));
+                rule.steps.retain(|s| !matches!(s, RouteStep::Object { take: t, .. } | RouteStep::Segment { take: t, .. } if *t == take));
                 let from = if take == Take::Through { 0 } else { rule.steps.len() };
                 rule.steps.splice(from..from, steps);
             }

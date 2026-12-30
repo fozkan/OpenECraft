@@ -91,7 +91,7 @@ fn cable_size(arg: &str) -> Result<Value, String> {
     let grouped = number(&values, "grouped", tr("Circuits bunched together"))?.round().max(1.0) as u32;
     let three_phase = values["phases"] == "3";
     let mut project = Project::default();
-    project.electrical.conditions = Conditions { ambient, grouped, material: material(&values), insulation: if values["insulation"] == "xlpe" { Insulation::Xlpe } else { Insulation::Pvc } };
+    project.electrical.conditions = Conditions { ambient, grouped, material: material(&values), insulation: if values["insulation"] == "xlpe" { Insulation::Xlpe } else { Insulation::Pvc }, ..Default::default() };
     let drop = |section: f32| installation::drop(&project, current, length, section, cos_phi, voltage, three_phase).1;
     let carries = sizing::cross_section_for(&project, current);
     let keeps = sizing::sections().find(|section| drop(*section) <= limit);

@@ -14,6 +14,7 @@ use crate::panel::fastening::FasteningExt;
 use openecraft_i18n::{tr, tr_fmt};
 use crate::geom::{p, P, R};
 use crate::model::Project;
+use crate::harness::routes::{Bundled, Routes};
 use crate::netlist::Connection;
 use crate::parts::vec3::{box_triangles, surfaces_intersect, Tri, V3};
 use crate::parts::{Exit, FnKind};
@@ -67,7 +68,7 @@ pub use checks::{box_gap, class_collisions, class_title, clearances, data_number
 pub use drives::{drives, Drive, DriveKind, DRIVE, DRIVEN_BY};
 pub use fastening::{fastening_material, Fastening};
 pub use fill::{duct_capacity, duct_fill, duct_fill_of, duct_runs, DuctRuns, duct_inside, duct_lanes, duct_lanes_in_layers, duct_lanes_in_order, wire_area, DuctContent, DuctFill, DuctLoads, LANE_GAP, OVERFILL_COST};
-pub use lineup::{add_facing_cutout, add_passage, bay_left_of, bay_right_of, lineup_of, lineups, neighbours, next_passage_place, passages, positions, route_across, set_site, site_poses, unbay, Leg, Passage, SitePlace, SitePose, LINEUP_GAP, PASSAGE_DIAMETER};
+pub use lineup::{add_facing_cutout, add_passage, bay_left_of, bay_right_of, ensure_id, lineup_of, lineups, neighbours, next_passage_place, passages, positions, route_across, set_site, site_poses, unbay, Leg, Passage, SitePlace, SitePose, LINEUP_GAP, PASSAGE_DIAMETER};
 pub use macros::{all_macros, builtin_macros, changed_with_placements, group_members, insert_macro, macro_from_items, placements, remove_macro, save_macro, update_placements, ItemGroup, PanelMacro};
 pub use placement::{align, apply_anchors, apply_one_anchor, arrange_on_rail, capture_anchors, distribute, pattern_copy, Align, AlignTo, Anchor};
 pub use crossings::Crosser;
@@ -1168,6 +1169,25 @@ impl<'a> DeviceItems<'a> {
     }
 }
 
+/// [`DeviceItems`] that borrow nothing, to be kept beside the project they are of.
+#[derive(Clone,Debug,Default,PartialEq)]
+pub struct ItemPlaces(HashMap<String,Vec<(usize,usize)>>);
+
+impl ItemPlaces {
+    pub fn new(layout:&Layout)->Self {
+        let mut by_tag:HashMap<String,Vec<(usize,usize)>>=HashMap::new();
+        for (ei,e) in layout.enclosures.iter().enumerate() {
+            for (i,it) in e.items.iter().enumerate().filter(|(_,it)|it.kind==ItemKind::Device) {by_tag.entry(it.tag.clone()).or_default().push((ei,i));}
+        }
+        Self(by_tag)
+    }
+
+    /// [`locate_symbol`] in the layout of `prj`, the one these are the items of.
+    pub fn locate<'a>(&self,prj:&'a Project,s:&crate::model::SymbolInst)->Option<(usize,&'a PanelItem)> {
+        locate_symbol_by(prj,s,&|tag| self.0.get(tag).into_iter().flatten().map(|&(ei,i)|(ei,&prj.layout.enclosures[ei].items[i])).collect())
+    }
+}
+
 fn locate_symbol_by<'a>(prj:&'a Project,s:&crate::model::SymbolInst,items:&dyn Fn(&str)->Vec<(usize,&'a PanelItem)>)->Option<(usize,&'a PanelItem)> {
     let s = prj.function_of(s);
     let all=items(&s.tag);
@@ -1553,6 +1573,11 @@ pub struct Route {
 }
 
 impl Route {
+    /// No path at all.
+    fn none() -> Route {
+        Route { points: Vec::new(), plate_length: 0.0, via_ducts: false, runs: Vec::new(), space: Vec::new(), looped: false, lift: 0.0 }
+    }
+
     /// The path with its heights above the plate, `height` where it keeps one.
     pub fn in_space(&self, height: f32) -> Vec<V3> {
         if self.space.is_empty() { self.points.iter().map(|q| [q.x, q.y, height]).collect() } else { self.space.clone() }
@@ -2157,6 +2182,10 @@ pub struct RoutedWire {
     /// What the routing rules made of it.
     #[serde(default, skip_serializing_if = "Ruled::is_empty")]
     pub ruled: Ruled,
+    /// The way along the bundle of a harness laid out in an enclosure: the wire takes it and its length, `route`, the
+    /// routes on the doors and those of `legs` are empty.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bundled: Option<Bundled>,
 }
 
 /// Where a routed wire end comes from.
@@ -2179,6 +2208,9 @@ impl RoutedWire {
 
     /// How the wire is laid, for lists.
     pub fn routing(&self) -> &'static str {
+        if self.bundled.is_some() {
+            return tr("in the bundle of its harness");
+        }
         if !self.legs.is_empty() {
             return tr("through cable passages into the neighbouring enclosure");
         }
@@ -2198,8 +2230,11 @@ impl RoutedWire {
     }
 
     /// Like [`RoutedWire::stretches`], with the cable passages (line-up coordinates)
-    /// each stretch comes in through and leaves through.
+    /// each stretch comes in through and leaves through; none of a wire in a bundle.
     pub fn stretch_passages(&self) -> Vec<(usize, &Route, Option<V3>, Option<V3>)> {
+        if self.bundled.is_some() {
+            return Vec::new();
+        }
         let entries = std::iter::once(None).chain(self.legs.iter().map(|l| Some(l.passage)));
         let exits = self.legs.iter().map(|l| Some(l.passage)).chain(std::iter::once(None));
         self.stretches().zip(entries.zip(exits)).map(|((e, r), (a, b))| (e, r, a, b)).collect()
@@ -2295,6 +2330,34 @@ pub struct OpenWire {
     pub reason: &'static str,
 }
 
+/// The reason of an [`OpenWire`] with an end that stands in no enclosure.
+pub const NOT_PLACED: &str = "device not placed";
+
+/// Whether a connection takes a wire of its own.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Links {
+    Always,
+    /// It links two points of one device (contacts of a contactor): once for these two points, a schematic may run
+    /// through the device twice.
+    Once,
+    /// Both ends are the same connection point, or two bridged inside the symbol.
+    Never,
+}
+
+/// Whether the connection `c` between the symbols `sa` and `sb` takes a wire; `same`: its ends have one designation.
+pub fn links(table: &crate::symlib::Symbols, c: &Connection, sa: &crate::model::SymbolInst, sb: &crate::model::SymbolInst, same: bool) -> Links {
+    if sa.tag != sb.tag {
+        return Links::Always;
+    }
+    let bridged = c.a.page == c.b.page && c.a.sym == c.b.sym
+        && table.get(&sa.sym).is_some_and(|d| d.bridges.iter().any(|&(x, y)| (x, y) == (c.a.pin, c.b.pin) || (y, x) == (c.a.pin, c.b.pin)));
+    if same || bridged {
+        return Links::Never;
+    }
+    let terminal = |s: &crate::model::SymbolInst| table.get(&s.sym).is_some_and(|d| s.func(&d) == crate::symbols::Func::Terminal);
+    if terminal(sa) && terminal(sb) { Links::Always } else { Links::Once }
+}
+
 /// Virtual wiring: routes the point-to-point connections of the schematic (see
 /// [`connections`]) between placed devices through the cable ducts. Devices mounted
 /// on the same busbar system are connected by its bars, not by a wire.
@@ -2318,20 +2381,21 @@ pub struct Wired {
 
 /// First pass of [`virtual_wiring`]: every connection routed on its own, shortest way.
 pub fn wire_connections(prj: &Project, conns: &[Connection]) -> Wired {
-    wire_connections_of(prj, conns, &crossings::CableClasses::of(prj, conns))
+    wire_connections_of(prj, conns, &crossings::CableClasses::of(prj, conns), &crate::harness::routes::all(prj, conns))
 }
 
-/// [`wire_connections`] for some of the connections of the project, with the classes of all its cables.
-pub fn wire_connections_of(prj: &Project, conns: &[Connection], cables: &crossings::CableClasses) -> Wired {
-    wire_with(prj, conns, None, cables)
+/// [`wire_connections`] for some of the connections of the project, with the classes of all its cables and the
+/// ways of the wires in bundles ([`crate::harness::routes`]).
+pub fn wire_connections_of(prj: &Project, conns: &[Connection], cables: &crossings::CableClasses, bundles: &Routes) -> Wired {
+    wire_with(prj, conns, None, cables, bundles)
 }
 
 /// [`wire_connections`] for one connection, its wire led along the door by `control`.
 pub fn wire_led(prj: &Project, conn: &Connection, control: &crate::model::routing3d::RouteControl, cables: &crossings::CableClasses) -> Wired {
-    wire_with(prj, std::slice::from_ref(conn), Some(control), cables)
+    wire_with(prj, std::slice::from_ref(conn), Some(control), cables, &Routes::new())
 }
 
-fn wire_with(prj: &Project, conns: &[Connection], led: Option<&crate::model::routing3d::RouteControl>, cables: &crossings::CableClasses) -> Wired {
+fn wire_with(prj: &Project, conns: &[Connection], led: Option<&crate::model::routing3d::RouteControl>, cables: &crossings::CableClasses, bundles: &Routes) -> Wired {
     let mut routed = Vec::new();
     let mut ends = Vec::new();
     let mut open = Vec::new();
@@ -2342,26 +2406,24 @@ fn wire_with(prj: &Project, conns: &[Connection], led: Option<&crate::model::rou
     let rules = WireRules::new(&prj.layout);
     let items = DeviceItems::new(&prj.layout);
     let by_hand = prj.layout.lays_by_hand();
+    let table = prj.symbol_table();
+    let keys = crate::model::terminal_blocks::Keys::new(prj);
     // The links of one device made already (a schematic may run through one twice).
     let mut linked: HashSet<(String, String)> = HashSet::new();
     // Terminals joined by a jumper or the mounting rail take no wire.
     for (n, c) in conns.iter().enumerate().filter(|(_, c)| c.joint.is_empty()) {
         let sa = &prj.pages[c.a.page].symbols[c.a.sym];
         let sb = &prj.pages[c.b.page].symbols[c.b.sym];
-        let from = crate::netlist::pin_designation(prj, c.a);
-        let to = crate::netlist::pin_designation(prj, c.b);
-        let terminal = |s: &crate::model::SymbolInst| prj.symbol(&s.sym).is_some_and(|d| s.func(&d) == crate::symbols::Func::Terminal);
-        let terminals = terminal(sa) && terminal(sb);
-        // The same connection point, or two bridged inside the symbol: no wire. Two
-        // points of one device (contacts of a contactor) are linked by a wire, once.
-        let bridged = c.a.page == c.b.page && c.a.sym == c.b.sym
-            && prj.symbol(&sa.sym).is_some_and(|d| d.bridges.iter().any(|&(x, y)| (x, y) == (c.a.pin, c.b.pin) || (y, x) == (c.a.pin, c.b.pin)));
+        let from = crate::netlist::pin_designation_by(prj, &keys, c.a);
+        let to = crate::netlist::pin_designation_by(prj, &keys, c.b);
         let pair = || if from < to { (from.clone(), to.clone()) } else { (to.clone(), from.clone()) };
-        if sa.tag == sb.tag && (from == to || bridged || (!terminals && !linked.insert(pair()))) {
-            continue;
+        match links(&table, c, sa, sb, from == to) {
+            Links::Never => continue,
+            Links::Once if !linked.insert(pair()) => continue,
+            _ => {}
         }
         let (Some((ea, ia)), Some((eb, ib))) = (items.locate(prj, sa), items.locate(prj, sb)) else {
-            open.push(OpenWire { from, to, net: c.net.clone(), potential: c.potential.clone(), number: c.number.clone(), reason: "device not placed" });
+            open.push(OpenWire { from, to, net: c.net.clone(), potential: c.potential.clone(), number: c.number.clone(), reason: NOT_PLACED });
             open_at.push(n);
             continue;
         };
@@ -2404,20 +2466,26 @@ fn wire_with(prj: &Project, conns: &[Connection], led: Option<&crate::model::rou
         };
         let (pa, la, ka, da, ra, (ta, xa)) = end(ea, ia, sa, c.a.pin, false);
         let (pb, lb, kb, db, rb, (tb, xb)) = end(eb, ib, sb, c.b.pin, true);
+        let link = sa.tag == sb.tag && ia.id == ib.id;
+        let bundled = bundles.get(&c.key).filter(|_| c.cable.is_empty() && !link).cloned();
         let e = &prj.layout.enclosures[ea];
         let carried = Carried::laid(prj, &c.cable, &c.net);
         let usable = !rules.is_empty() && route_rules::can_be_led(&prj.layout, &c.cable, (ea, eb), (ia.id, ib.id), (ia.face, ib.face));
         let steps = rules.steps(&RuledWire { from: &from, to: &to, potential: &c.potential, class: carried.class, enclosures: (ea, eb), at: (pa.pos, pb.pos), usable });
         let carried = Some(carried);
-        let mut ruled;
+        let mut ruled = Ruled::default();
         let (r, length, door_routes, legs) = match (da, db) {
+            _ if bundled.is_some() => {
+                let leg = Leg { enclosure: eb, route: Route::none(), passage: [0.0; 3], passage_length: 0.0 };
+                (Route::none(), bundled.as_ref().map_or(0.0, |b| b.length), (None, None), if ea == eb { Vec::new() } else { vec![leg] })
+            }
             // Both ends on one leaf of the door: along the door, not into the cabinet.
             (Some(a), Some(b)) if ea == eb && doors::leaf_index(e, a[0]) == doors::leaf_index(e, b[0]) => {
                 let on_door = route_along_door(e, [(a, xa), (b, xb)], control, looped, radius, &|s, t| on_door(ea, s, t));
                 let bundle = door_depth(e, &on_door);
                 ruled = route_rules::follow_first(&steps, false, |_| None::<()>).1;
                 let length = (a[2] - bundle).abs() + on_door.plate_length + (b[2] - bundle).abs();
-                (Route { points: Vec::new(), plate_length: 0.0, via_ducts: false, runs: Vec::new(), space: Vec::new(), looped: false, lift: 0.0 }, length, (Some(on_door), None), Vec::new())
+                (Route::none(), length, (Some(on_door), None), Vec::new())
             }
             _ if ea == eb => {
                 let net = networks.of(ea);
@@ -2446,7 +2514,7 @@ fn wire_with(prj: &Project, conns: &[Connection], led: Option<&crate::model::rou
             }
         };
         // On the door alone it crosses no hinge; what holds for a core is told of its cable.
-        if c.cable.is_empty() && (da.is_none() || db.is_none() || door_routes.1.is_some()) {
+        if bundled.is_none() && c.cable.is_empty() && (da.is_none() || db.is_none() || door_routes.1.is_some()) {
             ruled.add(crossed);
         }
         ends.push((pa, pb));
@@ -2471,8 +2539,9 @@ fn wire_with(prj: &Project, conns: &[Connection], led: Option<&crate::model::rou
             terminals: (ta, tb),
             axes: (xa, xb),
             legs,
-            link: sa.tag == sb.tag && ia.id == ib.id,
+            link,
             ruled,
+            bundled,
         });
     }
     Wired { routed, ends, routed_at, open, open_at }
@@ -2508,7 +2577,10 @@ pub fn reroute(prj: &Project, routed: &mut [RoutedWire], ends: &[(WireEnd, WireE
             loads.add(r, *area);
         }
     }
-    order.retain(|&i| !routed[i].on_door() && routed[i].legs.is_empty());
+    for (w, area) in routed.iter().zip(&areas) {
+        loads.add_runs(w.bundled.iter().flat_map(|b| &b.runs).map(|(_, r)| r), *area);
+    }
+    order.retain(|&i| routed[i].bundled.is_none() && !routed[i].on_door() && routed[i].legs.is_empty());
     for i in order {
         let (from, to) = ends[i];
         let area = areas[i];

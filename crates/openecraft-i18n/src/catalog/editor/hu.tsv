@@ -262,6 +262,7 @@ Appearance	Megjelenés
 Append to the open symbol	Hozzáfűzés a megnyitott szimbólumhoz
 Applies to all wires of this connection; automatic numbering keeps manual numbers	Az összeköttetés összes vezetékére vonatkozik; az automatikus számozás megtartja a kézi számokat
 Applies to report pages, the PDF and the print export.	A kimutatásoldalakra, a PDF-re és a nyomtatási exportra vonatkozik.
+Applies to the whole project, as in Connections › Cross references	A teljes projektre érvényes, mint itt: Összeköttetések › Kereszthivatkozások
 Apply conditions	Feltételek alkalmazása
 Apply connection definitions	Összeköttetés-definíciók alkalmazása
 Apply designations	Megnevezések alkalmazása
@@ -560,6 +561,7 @@ Click where four wires meet: the bridge leads the connection from one side to th
 Click where it is in the site plan	Kattintson a helyére a helyszínrajzon
 Click where the air-termination rods go on the roofs in the site plan	Kattintson a helyszínrajzon oda, ahol a felfogórudak állnak a tetőkön
 Click where the earth rods go in the site plan	Kattintson a helyszínrajzon oda, ahol a rúdföldelők vannak
+Click where the first copy goes: the others follow at the same distance · Esc or right click to cancel	Kattintson az első másolat helyére: a többi azonos távolságban követi · Esc vagy jobb kattintás: mégse
 Click where the macro {} goes	Kattintson oda, ahová a(z) {} makró kerül
 Click where the middle of a freestanding PV array goes in the site plan	Kattintson a helyszínrajzon oda, ahová egy szabadföldi PV-mező közepe kerül
 Click where the middle of a freestanding PV array goes · Esc: stop	Kattintson oda, ahová egy szabadföldi PV-mező közepe kerül · Esc: vége
@@ -750,6 +752,8 @@ DXF / DWG…	DXF / DWG…
 DXF import failed: {}	Sikertelen DXF-importálás: {}
 DXF imported as page {}: {} drawing elements, {} texts	DXF importálva {}. oldalként: {} rajzelem, {} szöveg
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF importálva {}. oldalként: {} rajzelem, {} szöveg (nem importált: {})
+Dark grey	Sötétszürke
+Dark grid	Sötét rács
 Dash-dot	Pontvonalas
 Dashed	Szaggatott
 Data of the project: {}	A projekt adatai: {}
@@ -801,6 +805,7 @@ Delete template	Sablon törlése
 Delete the group	A csoport törlése
 Delete the layer; its items move to the default layer	A réteg törlése; elemei az alapértelmezett rétegre kerülnek
 Delete the property and all its values	Tulajdonság törlése az összes értékével együtt
+Delete the symbol {}?	Törli a(z) {} szimbólumot?
 Delete this workspace	A munkaterület törlése
 Delete variant	Változat törlése
 Delete zone	Zóna törlése
@@ -873,6 +878,7 @@ Disconnection of distribution circuits	Elosztó áramkörök lekapcsolása
 Disconnection of final circuits	Végáramkörök lekapcsolása
 Distance	Távolság
 Distance from devices, rails and busbars	Távolság a készülékektől, sínektől és gyűjtősínektől
+Distance in mm	Távolság mm-ben
 Distance of signals and fluids from power	A jelek és fluidok távolsága az erősáramtól
 Distance of the opening from the left end of the wall, seen from inside the room	A nyílás távolsága a fal bal végétől, a helyiség belsejéből nézve
 Distance of the points	A pontok távolsága
@@ -1210,6 +1216,7 @@ Fullest stretch	Legtelibb szakasz
 Function properties	Funkciótulajdonságok
 Function text of the functions in this column that have none of their own (device list, terminal, plug and PLC diagrams)	Az ebben az oszlopban lévő, saját funkciószöveggel nem rendelkező funkciók funkciószövege (készüléklista, sorkapocs-, csatlakozódugó- és PLC-tervek)
 Function texts	Funkciószövegek
+Function {}	{}. funkció
 Functions of the parts	Az alkatrészek funkciói
 Functions of the project data not placed yet	A projektadatok még el nem helyezett funkciói
 Furniture	Bútor
@@ -1403,6 +1410,7 @@ In the browser only services that allow requests from web pages work (Anthropic 
 In the filtered rows	A szűrt sorokban
 In the middle of the first wire	Az első vezeték közepén
 In the middle of the front or right slope, on a flat roof tilted towards the front; move it to its place	Az első vagy jobb tetősík közepén, lapostetőn előre döntve; mozgassa a helyére
+In the page editor, the symbol editor, the floor plan and the field view; never printed or exported	Az oldalszerkesztőben, a szimbólumszerkesztőben, az alaprajzon és a terepi nézetben; soha nem kerül nyomtatásra vagy exportálásra
 In the project	A projektben
 In the structure of the current page	Az aktuális oldal struktúrájában
 Include manually set numbers	Kézzel megadott számok bevonása
@@ -1508,6 +1516,7 @@ Label field	Feliratmező
 Labeling scheme	Feliratozási séma
 Landscape	Fekvő
 Large dot	Nagy pont
+Large points	Nagy pontok
 Larger texts and buttons for a touch screen at the workbench	Nagyobb szövegek és gombok a munkapad érintőképernyőjéhez
 Larger than the drawing area of the page ({} x {} mm)	Nagyobb, mint az oldal rajzterülete ({} x {} mm)
 Largest	Legnagyobb
@@ -1560,6 +1569,8 @@ Level {} of building {}	{1} épület {0} szintje
 Levels	Szintek
 Library	Könyvtár
 Library files changed by another program were applied ({}): {}	Egy másik program által módosított könyvtárfájlok alkalmazva ({}): {}
+Light grey	Világosszürke
+Light grid	Világos rács
 Lighting calculation: the rooms of a level with their luminaires and the calculated illuminance as a map	Világításszámítás: egy szint helyiségei a lámpatesteikkel és a számított megvilágítás térképként
 Lighting data	Világítási adatok
 Lighting results	Világítási eredmények
@@ -1668,6 +1679,8 @@ Measure in the site plan: click two points for the distance, how far east and no
 Measured	Mért
 Measures against common cause failure (at least 65 points)	Közös okú meghibásodás elleni intézkedések (legalább 65 pont)
 Median illuminance outside	A kinti megvilágítás mediánja
+Medium grid	Közepes rács
+Medium points	Közepes pontok
 Merge a symbol library file	Szimbólumkönyvtár-fájl egyesítése
 Merge devices	Készülékek összevonása
 Merged with the parts already known: {}	Egyesítve a már ismert cikkekkel: {}
@@ -2233,6 +2246,7 @@ Place in the site plan	Elhelyezés a helyszínrajzon
 Place text	Szöveg elhelyezése
 Place the georeferenced point everything is measured from	A georeferált pont elhelyezése, amelytől minden mérés indul
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	A létesítmény georeferált pontjának elhelyezése a helyszínrajzon; koordinátái az Épületek panelre kerülnek, minden pontot tőle mérnek
+Place with the mouse	Elhelyezés egérrel
 Placed by hand	Kézzel elhelyezve
 Placed by hand; choosing a side places them anew.	Kézzel elhelyezve; egy oldal választása újra elhelyezi őket.
 Placed here: {}	Itt elhelyezve: {}
@@ -2537,7 +2551,6 @@ Reset to automatic placement	Automatikus elhelyezés visszaállítása
 Reset to level above	Visszaállítás a fölötte lévő szintre
 Reset to standard	Visszaállítás alapértékre
 Restart and update	Újraindítás és frissítés
-Restore	Visszaállítás
 Restore down	Előző méret
 Restored as it was last saved	Helyreállítva az utolsó mentés szerint
 Restored without the changes of the other side of the merge: the copy has both sides	Helyreállítva az egyesítés másik oldalának módosításai nélkül: a másolat mindkét oldalt tartalmazza
@@ -2877,7 +2890,7 @@ Signed out of Cloudflare Access	Kijelentkezve a Cloudflare Accessből
 Signed out of Vault	Kijelentkezve a Vaultból
 Signed with a key that nobody here confirmed: {}	Olyan kulccsal aláírva, amelyet itt senki sem erősített meg: {}
 Signed with a trusted key: {}	Megbízható kulccsal aláírva: {}
-Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; signing out removes it.	Bejelentkezik a Cloudflare Accessszel a webböngészőben, és menti a bejelentkezést ehhez a Windows-felhasználóhoz; a kijelentkezés törli.
+Signs in with Cloudflare Access in the web browser and saves the sign-in for this user of the computer; signing out removes it.	Bejelentkezik a Cloudflare Accessszel a webböngészőben, és menti a bejelentkezést a számítógép e felhasználójához; a kijelentkezés törli.
 Simulate the circuits of the project: operate the buttons and switches on the page and watch the wires, lamps and relays	A projekt áramköreinek szimulálása: az oldalon lévő nyomógombok és kapcsolók működtetése, a vezetékek, jelzőlámpák és relék megfigyelése
 Simulation control	Szimulációvezérlés
 Simulation speed	Szimulációs sebesség
@@ -2895,6 +2908,7 @@ Slat distance	Lamellatávolság
 Slat width	Lamellaszélesség
 Slot depth	Horonymélység
 Slots	Slotok
+Small points	Kis pontok
 Smallest	Legkisebb
 Smallest cross-section of control circuits	Vezérlőáramkörök legkisebb keresztmetszete
 Smallest cross-section of power circuits	Erősáramú áramkörök legkisebb keresztmetszete
@@ -3091,7 +3105,7 @@ The aspect ratio is kept.	A méretarány megmarad.
 The assistant may change the project; you allow each change	Az asszisztens módosíthatja a projektet; minden módosítást Ön engedélyez
 The assistant reads the project and answers; it changes nothing	Az asszisztens olvassa a projektet és válaszol; semmit sem módosít
 The assistant sends your requests, what goes along with them (page, selection, messages of the check) and the results of its tools to the AI service you chose. Its terms decide what happens with them.	Az asszisztens elküldi a kéréseit, a hozzájuk tartozó adatokat (oldal, kijelölés, az ellenőrzés üzenetei) és eszközei eredményeit a választott MI-szolgáltatásnak. Annak feltételei döntik el, mi történik velük.
-The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project.	Az asszisztens az Ön által csatlakoztatott MI-szolgáltatást használja, az Ön saját kulcsával. A kulcsok a rendszer hitelesítőadat-tárolójában (Windows) vagy csak erre a munkamenetre maradnak meg; soha nem a beállításokban vagy a projektben.
+The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows, macOS) or for this session only; never in the settings or the project.	Az asszisztens az Ön által csatlakoztatott MI-szolgáltatást használja, az Ön saját kulcsával. A kulcsok a rendszer hitelesítőadat-tárolójában (Windows, macOS) vagy csak erre a munkamenetre maradnak meg; soha nem a beállításokban vagy a projektben.
 The assistant wants to change the project: {}	Az asszisztens módosítani szeretné a projektet: {}
 The band of 500 mm around the task area, as far as it lies in the room	Az 500 mm-es sáv a látási feladat területe körül, amennyire a helyiségben fekszik
 The browser cannot store the project any more, and it is not tried again: the changes are only in the memory of this page. Keep it open and use Save, which downloads the project as a file.	A böngésző már nem tudja menteni a projektet, és nem próbálja újra: a módosítások csak ennek az oldalnak a memóriájában vannak. Hagyja nyitva, és használja a Mentés parancsot, amely fájlként letölti a projektet.
@@ -3132,6 +3146,7 @@ The devices do not fit onto the rail	A készülékek nem férnek el a sínen
 The devices of the simulation with their state, voltage and current, and the scenarios of the project	A szimuláció készülékei állapotukkal, feszültségükkel és áramukkal, valamint a projekt forgatókönyvei
 The dictionary is empty: collect the texts from the project.	A szótár üres: gyűjtse össze a szövegeket a projektből.
 The differences changed meanwhile	A különbségek időközben megváltoztak
+The direction only counts with Chain	Az irány csak a Lánc beállítással számít
 The disk image could not be opened	A lemezképet nem sikerült megnyitni
 The distance must be a finite number	A távolságnak véges számnak kell lennie
 The door seen from the front: door devices and cutouts	Az ajtó elölről nézve: ajtókészülékek és kivágások
@@ -3227,6 +3242,7 @@ The page type, plot frame, title block, structure, description and the whole con
 The pages are already in the order of their designation	Az oldalak már a jelölésük sorrendjében vannak
 The pages it generated stay	Az általa generált oldalak megmaradnak
 The pages, page templates, plot frames and page types that chose it get the default	Az azt választó oldalak, oldalsablonok, rajzkeretek és oldaltípusok az alapértelmezést kapják
+The paper of the pages, forms and the panel layout on the screen, in the light and the dark theme; dark sheets have light lines. Prints and exports stay on white paper	Az oldalak, űrlapok és a szekrényelrendezés papírja a képernyőn, a világos és a sötét témában; a sötét lapokon világosak a vonalak. A nyomtatás és az exportálás fehér papíron marad
 The part of the placed symbol could not be assigned.	Az elhelyezett szimbólum alkatrészét nem sikerült hozzárendelni.
 The part picture is no longer in the symbol	Az alkatrész képe már nincs a szimbólumban
 The parts database is shared by all projects. Parts are copied into a project when they are assigned to a device.	Az alkatrész-adatbázis minden projekt számára közös. Az alkatrészek akkor kerülnek be egy projektbe, amikor egy készülékhez rendelik őket.
@@ -3323,6 +3339,7 @@ The share of the light the glass lets through (light transmittance)	A fény hán
 The share of the light the slats reflect	A fény hányada, amelyet a lamellák visszavernek
 The share of the opening its frame and bars take	A nyílás hányada, amelyet a kerete és a bordái elfoglalnak
 The share of the working plane where the daylight alone is enough in at least half of the hours of use	A munkasík hányada, ahol a nappali fény egyedül a használati órák legalább felében elég
+The short and long names of the manufacturers and suppliers	A gyártók és szállítók rövid és hosszú nevei
 The side of {} is open	{} oldala nyitott
 The standard {} has a macro of this name: that one is inserted.	A(z) {} szabványnak van ilyen nevű makrója: az kerül beszúrásra.
 The standard {} has a template of this name: choose another name	A(z) {} szabványban van ilyen nevű sablon: válasszon másik nevet
@@ -3363,10 +3380,12 @@ Theme	Téma
 There are several planned devices {} in the segment: change the tag of one of them	A szegmensben több {} tervezett készülék van: módosítsa az egyik azonosítóját
 There are several segments {}: rename one of them	Több {} szegmens van: nevezze át az egyiket
 These options came along without their configurator condition, which the target does not have or does not meet: {}	Ezek a beállítások a konfigurátorfeltételük nélkül kerültek át, mert a cél nem rendelkezik vele, vagy nem teljesíti: {}
+These parts of the project name the symbol. Without it the built-in symbol of the kind stands in:	A projekt következő alkatrészei hivatkoznak a szimbólumra. Nélküle a fajta beépített szimbóluma lép a helyére:
 These settings are edited in their panes:	Ezek a beállítások a saját paneljükön szerkeszthetők:
 They stay and shine with the field; otherwise the field takes their place	Megmaradnak, és a mezővel együtt világítanak; különben a mező az ő helyükre lép
 They stay kept and are tried again at the next start.	Megmaradnak, és a következő indításkor a program újra megpróbálja betölteni őket.
 Thickness	Vastagság
+Thin lines	Vékony vonalak
 Thinner air needs more air flow	A ritkább levegőhöz nagyobb légáram szükséges
 This drawing is no exported title block. Export one as DXF or DWG first, place your own in it with a CAD program and import that file.	Ez a rajz nem exportált szövegmező. Először exportáljon egyet DXF vagy DWG formátumban, helyezze el benne a sajátját egy CAD-programban, majd importálja azt a fájlt.
 This editor has the project open: close it, then try again	A projekt ebben a szerkesztőben meg van nyitva: zárja be, majd próbálja újra

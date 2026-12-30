@@ -470,7 +470,7 @@ pub fn to_multiline(prj: &mut Project, from: usize) -> Result<Generated, String>
     let mut skipped = Vec::new();
     let mut todo: Vec<(&SymbolInst, &'static str, Option<&'static str>)> = Vec::new();
     for s in src.symbols.iter().filter(|s| is_single_line(prj, &s.sym) && !s.tag.is_empty()) {
-        let Some(m) = MAPPING.iter().find(|m| m.0 == s.sym) else {
+        let Some(m) = MAPPING.iter().find(|m| m.0 == prj.origin_symbol(&s.sym)) else {
             skipped.push(s.tag.clone());
             continue;
         };
@@ -478,7 +478,7 @@ pub fn to_multiline(prj: &mut Project, from: usize) -> Result<Generated, String>
             skipped.push(s.tag.clone());
             continue;
         }
-        let multi = if s.sym == "sl_cb" { breaker_symbol(prj, &s.tag).unwrap_or(m.1) } else { m.1 };
+        let multi = if m.0 == "sl_cb" { breaker_symbol(prj, &s.tag).unwrap_or(m.1) } else { m.1 };
         todo.push((s, multi, m.2));
     }
     if todo.is_empty() {

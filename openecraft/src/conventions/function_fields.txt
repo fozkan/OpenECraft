@@ -4,7 +4,8 @@
 # names are not seen for `.values`. Row types with fields of these names (strips, plugs, PLC points) are counted too.
 # Checked by openecraft/src/conventions/tests.rs; the counts may only fall.
 crates/openecraft-analysis/src/checks.rs 1
-crates/openecraft-analysis/src/reports.rs 3
+crates/openecraft-analysis/src/reports.rs 2
+crates/openecraft-analysis/src/reports/terminals.rs 1
 crates/openecraft-api/src/builtin/common.rs 1
 crates/openecraft-api/src/builtin/device_boxes.rs 2
 crates/openecraft-api/src/builtin/drawing.rs 1
@@ -27,6 +28,7 @@ crates/openecraft-core/src/transfer.rs 2
 crates/openecraft-design/src/device_boxes.rs 2
 crates/openecraft-design/src/electrofluid.rs 2
 crates/openecraft-design/src/installation.rs 3
+crates/openecraft-design/src/macro_boxes/by_hand.rs 2
 crates/openecraft-design/src/macro_class.rs 4
 crates/openecraft-design/src/macros.rs 3
 crates/openecraft-design/src/netlist.rs 1

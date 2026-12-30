@@ -14,8 +14,12 @@
 3D view	3D-näkymä
 A connection class needs a name	Yhteysluokalla on oltava nimi
 A device box that extends or shows a device needs the tag of that device	Laitelaatikko, joka laajentaa tai esittää laitetta, tarvitsee kyseisen laitteen tunnuksen
+A format that gives true for the objects of the working section, e.g. page.location = \"+CAB1\"; empty: all of them	Muotoilu, joka palauttaa tosi työosion objekteille, esim. page.location = \"+CAB1\"; tyhjä: kaikki
+A further stretch beside another route needs the place where it goes over to it (from)	Lisäosuus toisen reitin vieressä tarvitsee kohdan, jossa se siirtyy siihen (from)
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	Valaisin lasketaan pelkästä valovirrastaan: anna sen osalle valonjako
 A motion named {} already exists	Liike nimeltä {} on jo olemassa
+A program has {} open: close it there first	Ohjelmassa on {} auki: sulje se siellä ensin
+A route cannot follow itself	Reitti ei voi seurata itseään
 A routing path needs {} points at least	Reitityspolku tarvitsee vähintään {} pistettä
 A scenario named {} already exists	Skenaario nimeltä {} on jo olemassa
 A section cannot be moved into itself	Osiota ei voi siirtää itsensä sisään
@@ -23,6 +27,7 @@ Above	Yläpuolella
 Above {} V: no SELV or PELV	Yli {} V: ei SELV eikä PELV
 Access token	Käyttöoikeustokeni
 Accessories	Tarvikkeet
+Accessories several parts share: the parts refer to the list, it is edited once	Useiden osien jakamat lisävarusteet: osat viittaavat luetteloon, jota muokataan kerran
 Accessory	Tarvike
 Actuated	Aktivoitu
 Actuator	Toimilaite
@@ -34,14 +39,18 @@ Add link	Lisää linkki
 Add to favorites	Lisää suosikkeihin
 Address	Osoite
 Administrator	Järjestelmänvalvoja
+Advanced	Lisäasetukset
 Aluminium	Alumiini
 Ambient temperature	Ympäristön lämpötila
 Angle	Kulma
+Another accessory list has the name {}	Toisella lisävarusteluettelolla on nimi {}
+Another program keeps changing the files of the project: the changes made here are in the operation journal and go into the files once it stops	Toinen ohjelma muuttaa jatkuvasti projektin tiedostoja: täällä tehdyt muutokset ovat toimintolokissa ja siirtyvät tiedostoihin, kun se lopettaa
 Applies to	Koskee kohdetta
 Apply	Käytä
 Approve	Hyväksy
 Approvers	Hyväksyjät
 Archive	Arkisto
+Archived copy	Arkistoitu kopio
 Area	Alue
 As with every website, the server that delivers this page receives the IP address of your device in order to answer.	Kuten kaikilla verkkosivustoilla, tämän sivun toimittava palvelin saa laitteesi IP-osoitteen voidakseen vastata.
 Aspect	Aspekti
@@ -58,11 +67,13 @@ Average illuminance	Keskimääräinen valaistusvoimakkuus
 Barrier	Suojus
 Below	Alapuolella
 Bill of materials	Osaluettelo
+Black	Musta
 Block of the drawing that holds the title block (default: the drawing itself)	Piirustuksen lohko, joka sisältää nimiön (oletus: itse piirustus)
 Bold	Lihavointi
 Bottom	Pohja
 Bottom with removable gland plate	Pohja irrotettavalla läpivientilevyllä
 Brake	Jarru
+Branches need a project folder	Haarat vaativat projektikansion
 Breaking capacity	Katkaisukyky
 Breaking capacity of {} below the fault current at the origin	Kohteen {} katkaisukyky alle liittymiskohdan vikavirran
 Bridge	Silta
@@ -73,6 +84,7 @@ Buildings	Rakennukset
 Built-in scheme: copy it to change it.	Sisäinen skeema: kopioi se muuttaaksesi sitä.
 Bundles	Niput
 Bus coupler	Väyläliitin
+Bus distributor	Väyläjakaja
 Busbar	Kokoojakisko
 Busbar holder	Kokoojakiskon pidike
 CPU	CPU
@@ -94,6 +106,7 @@ Cannot run git: {}	gitiä ei voi suorittaa: {}
 Cannot start {}: {}	Kohdetta {} ei voi käynnistää: {}
 Cannot write {}: {}	Ei voi kirjoittaa kohdetta {}: {}
 Card	Kortti
+Card name	Kortin nimi
 Catalog	Luettelo
 Catalog id	Luettelon ID
 Category	Luokka
@@ -106,6 +119,7 @@ Change	Muutos
 Change nothing: run the commands on a copy and answer with the changes they would make to each object	Älä muuta mitään: suorita komennot kopiolla ja vastaa muutoksilla, jotka ne tekisivät kullekin kohteelle
 Changing the data or the results afterwards takes the signature away.	Tietojen tai tulosten muuttaminen jälkikäteen poistaa allekirjoituksen.
 Channel	Kanava
+Channel designation	Kanavan merkintä
 Characteristic	Ominaiskäyrä
 Charging points	Latauspisteet
 Check	Tarkistus
@@ -198,6 +212,7 @@ Default value	Oletusarvo
 Definition	Määritelmä
 Degree of protection	Kotelointiluokka
 Delete	Poista
+Deletes a working section; the objects it selects stay	Poistaa työosion; sen valitsemat objektit säilyvät
 Density	Tiheys
 Deny	Estä
 Depth	Syvyys
@@ -243,6 +258,7 @@ Drawings	Piirustukset
 Drilling pattern	Porauskuvio
 Drilling pattern {}	Porauskuvio {}
 Drive	Käyttö
+Drive: device type	Taajuusmuuttaja: laitetyyppi
 Drives	Käytöt
 EMC clearance	EMC-etäisyys
 EPLAN macro	EPLAN-makro
@@ -287,6 +303,7 @@ Field cables	Kenttäkaapelit
 Field wiring	Kenttäjohdotus
 File	Tiedosto
 Files	Tiedostot
+Files are left that are not merged here: resolve them with git first	Jäljellä on tiedostoja, joita ei yhdistetä täällä: ratkaise ne ensin gitillä
 Fill level	Täyttöaste
 Filter	Suodatin
 Filter circuits…	Suodata virtapiirejä…
@@ -324,6 +341,7 @@ Generate	Luo
 Generating the report	Luodaan raporttia
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Generaattorin liitäntäkotelo (laite), johon ketjut tulevat, sieltä DC-pääkaapeli kullekin vaihtosuuntaajalle; tyhjä: ei mitään
 Geometry	Geometria
+Gives back a working section that a branch holds, without merging it: the project may change it again, the branch stays	Palauttaa haaran hallussaan pitämän työosion yhdistämättä sitä: projekti voi muuttaa sitä jälleen, haara säilyy
 Gives up a subproject: its pages are unlocked again	Hylkää aliprojektin: sen sivujen lukitus poistetaan
 Gland plate	Läpivientilevy
 Glare rating	Häikäisyluku
@@ -363,6 +381,7 @@ Inch	Tuuma
 Incomplete	Keskeneräinen
 Infer panel rotation from part dimensions	Päättele keskuksen kiertokulma osan mitoista
 Input	Tulo
+Input {} is given by the macro {}. Change the values of the macro	Syötteen {} antaa makro {}. Muuta makron arvoja
 Insert after this page (default: at the end)	Lisää tämän sivun jälkeen (oletus: loppuun)
 Inspection and test report	Tarkastus- ja testauspöytäkirja
 Inspector	Tarkastaja
@@ -394,6 +413,10 @@ Items	Kohteet
 Its MPP tracker (input), from 1	Sen MPP-seurain (tulo), alkaen 1
 Job	Työ
 Join the Discord server	Liity Discord-palvelimelle
+Join {} ({}) as editor? Compare the code {} first.	Liitytäänkö kohteeseen {} ({}) muokkaajana? Vertaa ensin koodia {}.
+Join {} ({}) as editor? Compare the host's key first: {}	Liitytäänkö kohteeseen {} ({}) muokkaajana? Vertaa ensin isännän avainta: {}
+Join {} ({}) as reader? Compare the code {} first.	Liitytäänkö kohteeseen {} ({}) lukijana? Vertaa ensin koodia {}.
+Join {} ({}) as reader? Compare the host's key first: {}	Liitytäänkö kohteeseen {} ({}) lukijana? Vertaa ensin isännän avainta: {}
 Jumper	Silta
 Junction	Liitospiste
 Key	Avain
@@ -410,6 +433,7 @@ Last changed by	Viimeksi muuttanut
 Layer	Taso
 Layers	Tasot
 Leave out checkpoints, release projects and wiring marks	Jätä pois tarkistuspisteet, vapautusten projektit ja johdotusmerkinnät
+Leave out the history of the project folder (who changed what and when)	Jätä pois projektikansion historia (kuka muutti mitä ja milloin)
 Left	Vasen
 Left side	Vasen puoli
 Legal and privacy	Oikeudelliset tiedot ja tietosuoja
@@ -459,6 +483,8 @@ Machine	Kone
 Macro	Makro
 Macro name	Makron nimi
 Macro of the library (default: its only macro)	Kirjaston makro (oletus: sen ainoa makro)
+Macro placeholder values by name	Makron paikkamerkkien arvot nimen mukaan
+Macro {} has no panel layout representation	Makrolla {} ei ole kaappiasennuksen esitystapaa
 Macros	Makrot
 Main	Pää
 Main earthing busbar (device) it is connected to; empty: none	Päämaadoituskisko (laite), johon se on liitetty; tyhjä: ei mitään
@@ -512,6 +538,7 @@ Name of the point, e.g. a survey point	Pisteen nimi, esim. mittapiste
 Name of the template	Mallin nimi
 Name of the title block	Nimiön nimi
 Name of the title block (one of the project's own is replaced)	Nimiön nimi (projektin oma vastaava korvataan)
+Name of the working section (snake_case)	Työosion nimi (snake_case)
 Names changed because the target does not accept them: {}	Nimet muutettu, koska kohde ei hyväksy niitä: {}
 Net	Verkko
 Never	Ei koskaan
@@ -527,6 +554,7 @@ No	Ei
 No PLC is linked to the simulation	Simulaatioon ei ole liitetty logiikkaa (PLC)
 No PLC named {}	Logiikkaa (PLC) nimeltä {} ei löydy
 No Vault item matches a part of the project	Mikään Vault-nimike ei vastaa projektin osaa
+No accessory list {}	Lisävarusteluetteloa {} ei ole
 No building named {}	Rakennusta nimeltä {} ei löydy
 No cable {}	Ei kaapelia {}
 No circuit {}	Ei virtapiiriä {}
@@ -534,6 +562,7 @@ No circuits found	Virtapiirejä ei löytynyt
 No connection point {}	Ei liitäntäpistettä {}
 No connection {}	Ei yhteyttä {}
 No core {} on cable {}	Kaapelissa {1} ei ole johdinta {0}
+No data folder on this computer to keep the answer in	Tällä tietokoneella ei ole datakansiota vastauksen tallentamiseen
 No device {}	Ei laitetta {}
 No editable symbol of this type was found	Tämän tyyppistä muokattavaa symbolia ei löytynyt
 No enclosure {}	Ei koteloa {}
@@ -619,17 +648,20 @@ Not valid answers of the wizard: {}	Ohjatun toiminnon vastaukset eivät kelpaa: 
 Not verified	Ei todennettu
 Note	Huomautus
 Notes	Huomautukset
+Nothing changed since the last commit	Mitään ei ole muuttunut viimeisimmän commitin jälkeen
 Number	Numero
 Number of cables	Kaapelien määrä
 Number of down conductors (0: as many as the class needs for the walls)	Alastulojohtimien määrä (0: niin monta kuin luokka seinille vaatii)
 Number of slots (0: no limit)	Paikkojen määrä (0: ei rajoitusta)
 Number the sections 1, 2, 3 … on every level first	Numeroi ensin osiot 1, 2, 3 … jokaisella tasolla
 Numbers the device tags per structure and identifying letter in schematic order (page, column, top to bottom)	Numeroi laitetunnukset rakenteittain ja tunnuskirjaimittain piirikaavion järjestyksessä (sivu, sarake, ylhäältä alas)
+Numbers the slots of the cards of a rack in the order of its table	Numeroi kehikon korttien korttipaikat taulukkonsa järjestyksessä
 OK	OK
 Object	Objekti
 Off	Pois
 Older versions of OpenECraft, also those of colleagues, cannot open the upgraded project.	OpenECraftin vanhemmat versiot, myös työtovereiden, eivät voi avata muunnettua projektia.
 On	Päällä
+On the head station	Pääasemalla
 Only rows containing this text	Vain rivit, jotka sisältävät tämän tekstin
 Only web and e-mail addresses (http, https, mailto) are links	Vain verkko- ja sähköpostiosoitteet (http, https, mailto) ovat linkkejä
 Open	Avoin
@@ -644,6 +676,7 @@ Order number	Tilausnumero
 Orientation	Suunta
 Other	Muu
 Other aspect	Muu aspekti
+Out of date	Vanhentunut
 Outer diameter	Ulkohalkaisija
 Outline	Ääriviiva
 Output	Lähtö
@@ -667,6 +700,7 @@ Packaging quantity	Pakkauskoko
 Page	Sivu
 Page description	Sivun kuvaus
 Page name as shown by list_pages	Sivun nimi list_pages-komennon näyttämässä muodossa
+Page name as shown by list_pages (a mounting layout takes the panel layout of the macro)	Sivun nimi kuten list_pages näyttää (asennuskuva ottaa makron kaappiasennuksen)
 Page name as shown by list_pages (default: all pages)	Sivun nimi sellaisena kuin list_pages sen näyttää (oletus: kaikki sivut)
 Page name {} is used more than once: cross references are ambiguous	Sivun nimeä {} käytetään useammin kuin kerran: ristiviittaukset ovat moniselitteisiä
 Page names, separated by ','	Sivujen nimet merkillä ',' erotettuina
@@ -695,6 +729,7 @@ Part {}	Osa {}
 Partition	Väliseinä
 Parts	Osat
 Parts (CSV, JSON, BMEcat, EPLAN XML, EDZ, ZIP)	Osat (CSV, JSON, BMEcat, EPLAN XML, EDZ, ZIP)
+Parts of the project as saved filters, which exports and reports can be limited to	Projektin osiot tallennettuina suodattimina, joihin viennit ja raportit voidaan rajata
 Passed	Hyväksytty
 Password	Salasana
 Perpendicular	Kohtisuora
@@ -711,6 +746,7 @@ Placed	Sijoitettu
 Placed wire labels	Sijoitetut johdinmerkinnät
 Placement	Sijoittelu
 Placement scheme	Sijoitteluskeema
+Plan symbol	Tasopiirrossymboli
 Plate on stand-offs	Levy välitapeilla
 Plate standoff	Levyn välitappi
 Plinth	Sokkeli
@@ -737,6 +773,7 @@ Power loss	Häviöteho
 Power supply	Sähkönsyöttö
 Power supply unit	Virtalähde
 Pre-planning	Esisuunnittelu
+Pre-planning segment path that takes the planned devices of the macro instead of a page, e.g. Plant/Area 1	Esisuunnittelusegmentin polku, joka ottaa makron suunnitellut laitteet sivun sijaan, esim. Laitos/Alue 1
 Preferred: the routing takes a longer way along it	Suosittu: reititys kulkee sitä pitkin, vaikka matka olisi pidempi
 Press	Puristin
 Previous page	Edellinen sivu
@@ -789,6 +826,7 @@ Rear	Takaa
 Rear wall	Takaseinä
 Reason	Syy
 Reason for the test	Testauksen syy
+Records of plugins	Lisäosien tietueet
 Rectangle	Suorakulmio
 Rectangle of the title block in drawing units: x1,y1,x2,y2 (default: the extents of what is read)	Nimiön suorakulmio piirustusyksiköissä: x1,y1,x2,y2 (oletus: luetun alueen rajat)
 Rectangular	Suorakulmainen
@@ -836,6 +874,7 @@ Resistor	Vastus
 Resolution	Erottelukyky
 Resolution of the scan in dots per inch	Skannauksen tarkkuus pisteinä tuumaa kohden (DPI)
 Responsible for the content	Sisällöstä vastaa
+Restore	Palauta
 Result	Tulos
 Reviewer	Tarkastaja
 Revision	Revisio
@@ -851,7 +890,9 @@ Room (location, e.g. +ROOM1); without: every room	Tila (sijainti, esim. +ROOM1);
 Rooms	Tilat
 Round	Pyöreä
 Route	Reititä
+Route {} has no stretch {} beside another route	Reitillä {} ei ole osuutta {} toisen reitin vieressä
 Routing	Reititys
+Routing rule {}: step {} is overruled by routing rule {}	Reitityssääntö {}: vaiheen {} ohittaa reitityssääntö {}
 Routing rules	Reitityssäännöt
 Rows of modules (east-west: rows of pairs)	Moduulirivit (itä-länsi: paririvit)
 Rule	Sääntö
@@ -859,8 +900,11 @@ Rule set	Sääntökokoelma
 SELV	SELV
 SELV, PELV and separation	SELV, PELV ja erotus
 Safety function	Turvatoiminto
+Safety source address	Turvalähdeosoite
+Safety target address	Turvakohdeosoite
 Save	Tallenna
 Save the open project first	Tallenna avoin projekti ensin
+Save the project first: its folder does not have the last changes	Tallenna projekti ensin: sen kansiossa ei ole viimeisimpiä muutoksia
 Saved	Tallennettu
 Saved catalog {}	Luettelo {} tallennettiin
 Saved user {}	Käyttäjä {} tallennettiin
@@ -924,6 +968,8 @@ Smallest illuminance	Pienin valaistusvoimakkuus
 Solenoid not linked	Magneettikelaa ei linkitetty
 Sort by	Lajitteluperuste
 Source	Lähde
+Source discrepancies	Lähdepoikkeamat
+Sources	Lähteet
 Spare	Vara
 Stairs	Portaat
 Stand-offs	Välitapit
@@ -982,6 +1028,8 @@ Text to find	Etsittävä teksti
 Texts	Tekstit
 The PE terminals contact the mounting rail: connected with each other and with those of the other such strips of the board	PE-riviliittimet kytkeytyvät asennuskiskoon: yhdistettyinä toisiinsa ja keskuksen muihin vastaaviin riviliitinrimoihin
 The PLC plugin is switched off	PLC-laajennus on poistettu käytöstä
+The branch has no commit yet: commit first, then push	Haarassa ei ole vielä yhtään committia: committaa ensin, sitten tee push
+The branch has no upstream branch yet: push it first	Haaralla ei ole vielä upstream-haaraa: tee sille ensin push
 The change could not be made an undo step and was not made	Muutoksesta ei voitu tehdä kumoamisvaihetta, eikä sitä tehty
 The change gives objects ids that repeat	Muutos antaa objekteille päällekkäisiä tunnisteita
 The changes are listed as files only: {}	Muutokset luetellaan vain tiedostoina: {}
@@ -994,24 +1042,33 @@ The glare rating UGR {} is above its limit of {}	Häikäisyluku UGR {} ylittää
 The history of the project folder cannot be written: {}	Projektikansion historiaa ei voi kirjoittaa: {}
 The history segment {} fails its hash chain or cannot be read; project_history lists the details	Historiaosuus {} rikkoo tiivisteketjunsa tai sitä ei voida lukea; project_history näyttää yksityiskohdat
 The identifier must not be empty	Tunnus ei saa olla tyhjä
+The import {} takes no import scheme	Tuonti {} ei käytä tuontimallia
+The key of this computer cannot be kept, so it is another one in each run: {}	Tämän tietokoneen avainta ei voida tallentaa, joten se on eri jokaisella suorituskerralla: {}
 The long side of the modules along the rows	Moduulien pitkä sivu rivien suuntaisesti
 The macro needs a name	Makro tarvitsee nimen
 The month is 1 to 12 and the day one of that month	Kuukausi on 1–12 ja päivä kyseisen kuukauden päivä
+The mounting layout shows no enclosure	Asennuskuva ei näytä yhtään koteloa
+The operation journal cannot be read: {}	Toimintolokia ei voida lukea: {}
 The overall width and height dimensioned (the depth in a top view; not in an isometric view)	Kokonaisleveys ja -korkeus mitoitettuina (syvyys ylhäältä katsottuna; ei isometrisessä näkymässä)
+The parameter {} is there twice	Parametri {} esiintyy kahdesti
 The part number must not be empty	Osanumero ei saa olla tyhjä
-The plugin Project management is switched off	Liitännäinen Projektinhallinta on poistettu käytöstä
-The plugin Sheets is switched off	Liitännäinen Arkit on poistettu käytöstä
+The plugin Project management is switched off	Lisäosa Projektinhallinta on poistettu käytöstä
+The plugin Sheets is switched off	Lisäosa Arkit on poistettu käytöstä
 The plugin of the lighting calculation is switched off	Valaistuslaskennan laajennus on poistettu käytöstä
 The price refers to this many units	Hinta koskee tätä yksikkömäärää
 The project changed: the simulation starts at rest again	Projekti muuttui: simulaatio alkaa uudelleen lepotilasta
 The project has no circuits fed from the mains	Projektissa ei ole verkosta syötettyjä virtapiirejä
 The project has no collected file {}	Projektissa ei ole koottua tiedostoa {}
+The project has no finding {} now: check it again	Projektissa ei ole nyt havaintoa {}: tarkista se uudelleen
+The project holds no number that keeps it from being saved or opened	Projekti ei sisällä numeroita, jotka estäisivät sen tallentamisen tai avaamisen
 The project is in no commit yet	Projekti ei ole vielä missään commitissa
 The project is not a project folder or split project	Projekti ei ole projektikansio eikä jaettu projekti
 The project name is empty	Projektin nimi on tyhjä
 The project was renamed or moved since the last commit, which has it as {}	Projekti on nimetty uudelleen tai siirretty edellisen commitin jälkeen, jossa se on nimellä {}
 The reference drawing {} has no linked file	Viitepiirustuksella {} ei ole linkitettyä tiedostoa
 The reference point of the plot has no latitude and longitude: the sun cannot be placed	Tontin vertailupisteellä ei ole leveys- ja pituusastetta: aurinkoa ei voi sijoittaa
+The repository has no remote, which is the place its commits are shared at: add one first	Tietovarastolla ei ole etätietovarastoa (remote), jossa sen commitit jaetaan: lisää sellainen ensin
+The repository has several remotes: choose one	Tietovarastolla on useita etätietovarastoja: valitse yksi
 The required values are not reached	Vaadittuja arvoja ei saavuteta
 The required values are reached	Vaaditut arvot saavutetaan
 The ridge (or the slope of a shed roof) runs along z instead of x	Harja (tai pulpettikaton kallistus) kulkee z-akselin suuntaisesti x-akselin sijaan
@@ -1020,8 +1077,14 @@ The sign-in was cancelled	Kirjautuminen peruttiin
 The source language changed meanwhile	Lähdekieli on muuttunut sillä välin
 The symbol is placed in the project	Symbolia käytetään projektissa
 The template has no parameter {}	Mallissa ei ole parametria {}
+The two sides have no common commit in this repository: fetch the whole history if it is shallow (git fetch --unshallow)	Molemmilla puolilla ei ole yhteistä committia tässä tietovarastossa: nouda koko historia, jos se on matala (git fetch --unshallow)
+The upstream branch {} is gone	Upstream-haara {} on kadonnut
+The values of the operation journal could not be taken: {}	Toimintolokin arvoja ei voitu ottaa käyttöön: {}
 There is a connection symbol at this point already	Tässä pisteessä on jo liitossymboli
+There is no conflict {}	Ristiriitaa {} ei ole
+There is no variant {}	Muunnelmaa {} ei ole
 Thermal	Lämpö
+This cannot be undone.	Tätä ei voi kumota.
 This page sets no cookies, uses no tracking and loads nothing from other servers.	Tämä sivu ei aseta evästeitä, ei käytä seurantaa eikä lataa mitään muilta palvelimilta.
 This text cannot be typed into	Tähän tekstiin ei voi kirjoittaa
 Thyristor, triac, transistor	Tyristori, triac, transistori
@@ -1037,6 +1100,7 @@ Total weight	Kokonaispaino
 Transformer	Muuntaja
 Tutorial	Opetusohjelma
 Type	Tyyppi
+Type designation	Tyyppimerkintä
 Type number	Tyyppinumero
 UGR	UGR
 UGR {}	UGR {}
@@ -1092,6 +1156,8 @@ User name	Käyttäjänimi
 Users	Käyttäjät
 VAT ID	ALV-tunniste
 Value	Arvo
+Value set of the macro; values given too come first	Makron arvojoukko; lisäksi annetut arvot ovat ensisijaisia
+Values of the macro's parameters and placeholders by name	Makron parametrien ja paikkamerkkien arvot nimen mukaan
 Variant	Muunnelma
 Variant of the macro (default: its first)	Makron muunnelma (oletus: ensimmäinen)
 Verified	Todennettu
@@ -1110,6 +1176,8 @@ Warning	Varoitus
 Warnings	Varoitukset
 Weather file (EPW)	Säätiedosto (EPW)
 Weight	Paino
+When the variant is the one to take: an expression of the format language read at the device (e.g. device.location = \"A1\"); empty: only when it is chosen itself	Milloin muunnelma valitaan: muotoilukielen lauseke laitteen kohdalta luettuna (esim. device.location = \"A1\"); tyhjä: vain kun se valitaan itse
+White	Valkoinen
 Why the message is accepted	Miksi ilmoitus on hyväksytty
 Width	Leveys
 Width and height must be greater than 0	Leveyden ja korkeuden on oltava suurempia kuin 0
@@ -1123,20 +1191,27 @@ Wire type	Johdintyyppi
 Wired	Johdotettu
 Wires	Johdot
 Wiring	Johdotus
+Without a branch there is nothing to pull into or push: switch to a branch with git first	Ilman haaraa ei ole mitään, mihin tehdä pull tai push: vaihda ensin haaraan gitillä
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Siellä tehdään työtä, joka on vaarallista pimeässä: alue pitää kymmenyksen valaistusvoimakkuudestaan, vähintään 15 lx, hätäkäytössä
 Working plane	Työtaso
+Working section the branch is limited to: it changes nothing else, and the project leaves the section as it is until the branch is merged or the section released	Työosio, johon haara on rajattu: se ei muuta mitään muuta, ja projekti jättää osion ennalleen, kunnes haara yhdistetään tai osio vapautetaan
+Working sections	Työosiot
 X (mm)	X (mm)
 X position in mm (not for a whole page)	X-sijainti millimetreinä (ei koko sivulle)
 Y (mm)	Y (mm)
 Y position in mm, downwards (not for a whole page)	Y-sijainti millimetreinä, alaspäin (ei koko sivulle)
 Yes	Kyllä
 Yes / no	Kyllä / ei
+Your company decides about this plugin: your answer would change nothing	Yrityksesi päättää tästä lisäosasta: vastauksesi ei muuttaisi mitään
 Zoom in	Lähennä
 Zoom out	Loitonna
 Zs max (Ω)	Zs maks. (Ω)
 access denied	pääsy estetty
+and {} more parts	ja {} osaa lisää
+another program changed it	toinen ohjelma muutti sitä
 approved	hyväksytty
 bonded	liitetty
+deleted	poistettu
 female	naaras
 file or folder not found	tiedostoa tai kansiota ei löytynyt
 git {} failed: {}	git {} epäonnistui: {}
@@ -1167,6 +1242,7 @@ yes	kyllä
 {} (spare)	{} (vara)
 {} ({})	{} ({})
 {} already has a mounting plane {}	Kohteessa {} on jo asennustaso {}
+{} and {} more	{} ja {} muuta
 {} cannot be changed for a function definition	Kohdetta {} ei voi muuttaa toimintomäärityksessä
 {} cannot be operated by hand	Laitetta {} ei voi käyttää käsin
 {} changes of the operation journal were not in the files yet: they were replayed	Toimintolokin muutoksia, joita ei vielä ollut tiedostoissa, sovellettiin uudelleen: {}
@@ -1175,18 +1251,24 @@ yes	kyllä
 {} drawings kept for undo could not be read from the folder the project was saved to before: keep that folder	{} kumoa-toimintoa varten säilytettyä piirustusta ei voitu lukea kansiosta, johon projekti oli aiemmin tallennettu: säilytä kyseinen kansio
 {} exists already	{} on jo olemassa
 {} exists already: pass overwrite to replace it	{} on jo olemassa: korvaa antamalla overwrite
+{} is laid by hand: its control points say where it lies in the cable ducts	{} on reititetty käsin: sen ohjauspisteet määräävät, missä se kulkee johtokouruissa
 {} is locked and cannot be changed	{} on lukittu eikä sitä voi muuttaa
 {} is missing at this revision	{} puuttuu tästä revisiosta
 {} is no 19-inch rack	{} ei ole 19 tuuman räkki
+{} is no list	{} ei ole luettelo
+{} is no name of a parameter: lowercase letters, digits and _, not part and not a word of the format language	{} ei ole parametrin nimi: pienet kirjaimet, numerot ja _, ei part eikä muotoilukielen sana
+{} is no parameter of the macro	{} ei ole makron parametri
 {} is not a PNG or JPEG image	{} ei ole PNG- tai JPEG-kuva
 {} is not a number	{} ei ole luku
 {} is not a room	{} ei ole huone
 {} is not a target language of the project	{} ei ole projektin kohdekieli
 {} is not defined	{} ei ole määritetty
+{} is open in another program: close it there or choose another place	{} on auki toisessa ohjelmassa: sulje se siellä tai valitse toinen sijainti
 {} is used by: {}	Kohdetta {} käyttää: {}
 {} lx	{} lx
 {} lx, uniformity {}	{} lx, tasaisuus {}
 {} mm	{} mm
+{} more in the check settings	{} lisää tarkistusasetuksissa
 {} must not be negative	{} ei saa olla negatiivinen
 {} on page {}	{} sivulla {}
 {} parts	{} osaa
@@ -1194,6 +1276,7 @@ yes	kyllä
 {} users	{} käyttäjää
 {} × {} × {} mm	{} × {} × {} mm
 {}, together with the wire to {}	{}, yhdessä johtimen {} kanssa
+{}: the project was read again from the program that has it open	{}: projekti luettiin uudelleen ohjelmasta, jossa se on auki
 {}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} ei seiso lattialla, valitse lattialle sijoitettava osa
 {}: {} is too large	{}: {} on liian suuri

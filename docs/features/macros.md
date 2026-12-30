@@ -226,8 +226,51 @@ inserted. `pin_component` decides for one component, whatever its rule says: `on
 the configurations with their errors, `show_component_tree` with `instance` shows one in
 full, and `delete_config_instance` deletes it. `update_macro` puts a newer version of one of
 their macros into the project. The check of the project data names a macro that is missing,
-a pinned component that is gone, and a page whose configuration no longer exists. Pages are
-not generated from a configuration yet.
+a pinned component that is gone, and a page whose configuration no longer exists.
+
+`generate_configuration` (`instance`) inserts a page for each component whose macro is a
+page, in their order, with their structure identifiers and in the section of the
+configuration. After a change, another run makes the pages follow, as one undo step: it
+inserts what is missing, changes a page whose values, macro or structure identifiers changed
+in place, with its tags and the wires that lead elsewhere, and deletes a page whose component
+is gone or switched off, with the devices and cables only it had. What you drew on a page
+stays when it changes. A symbol, a text or the page description that you changed or deleted
+stays so while the rest of the page follows, and every run lists it. A page stays as it is
+as a whole and is listed with the reason when you changed a wire, a graphic or the device a
+symbol belongs to, when the new drawing does not have a symbol or text you changed or would
+connect it otherwise, when it is released or switched off by a project option, when a wired
+connection point would go, or when it would be deleted and has something you drew or changed.
+With `dry_run` the command only lists what a run would do.
+
+You decide about each entry of the list. `replace` of `generate_configuration` names what is
+to be as generated: ids of pages, symbols and texts, or the entries as they are listed. The
+run then writes over your changes and lists in `replaced` what was there; a page named as a
+whole gets everything back that was changed on it, wires and graphics included, and one
+whose component is gone is deleted with what you drew on it, unless it also has comments,
+reference drawings or something you took out of the generated set. A released page, and one where
+a wire you drew would lose its connection point, still stay and are listed with the reason.
+`detach_generated` (`objects`, named in the same way) does the opposite: a symbol, a text, a
+description or a page is yours from then on, and no run lists, changes or draws it again.
+The component of such a page is pinned as `detached`.
+
+The check *Pages of the
+configurations* finds configurations whose pages are outdated and rules that fail. Numbering is no such change, and structure identifiers you changed stay
+while the rest follows. Data of a device or cable that you changed stays too. A component
+that fails is listed and the others are generated. A page you delete comes back with the next run; pin its component `off`
+to leave it out. `made_by` gives the configuration and the path of the component of such a
+page, its items and its devices. `delete_config_instance` needs `pages` when there are
+generated pages: `keep` makes them pages of your own, `delete` deletes them except those of
+detached components.
+
+**In the editor** the card *Configurations* of the configurator (*Project data › Configurator…*)
+does the same. Choose a macro with components, of the macro library or of the project, and
+*New configuration*. Its parameters are fields, and each component has a switch, which pins it
+on or off; the arrow beside it lets its rule decide again. *Show plan* lists the pages
+*Generate* would insert, change and delete, and what stays with the reason: *Replace*
+generates and writes over what was changed there by hand, *Make it mine* takes it out of what is
+generated. Each of these is one undo step. Pages another user of a shared project has locked
+stay as they are. The example project *20 · Pump station from a configuration*
+(`configured_pump_station`) shows it.
 
 **EPLAN macros**: a window macro file (`.ema`, `.ems`) opened in the symbol library, or read
 with `import_ema`, gives one macro for each representation type. Its variants A, B, … are
@@ -254,6 +297,18 @@ Every rule has a key (`get_configuration`) that stays when other rules are added
 A generated page and its items name their rule: the command `made_by` gives the rule of a
 page (`page`), an item (`id`) or a device (`device`), or everything a rule generated
 (`rule`). A copy of such a page is a page of your own.
+
+`convert_configurator` (`library`, `name`) turns the configurator into a configuration (above),
+as one undo step: an option becomes a parameter, a rule a component with the key of the rule,
+its condition the `enable` of that component. The generated pages stay as they are, with
+everything drawn or changed on them, and belong to the configuration; `generate_configuration`
+then has nothing to do unless *Generate pages* would have had. An option whose name is no word
+of the format language gets a new one (`STARTER` becomes `starter`), which the answer lists.
+Options that the condition of a project option reads stay beside the parameters; they no longer
+change the pages. Nothing is converted, and the reasons are named, when a macro is missing, a
+generated page is released or does not name its rule, or a rule or an option would mean
+something else in a configuration (for example a value with braces).
+The button *Convert to a configuration* below the rules does it with the macro library of the editor.
 
 ## Editing in tables
 

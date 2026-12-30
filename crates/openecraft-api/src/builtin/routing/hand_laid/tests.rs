@@ -117,7 +117,7 @@ fn rules_in_their_order_lead_a_wire_with_points_on_the_door_only() {
         let an = Analysis::build(s.project().unwrap());
         let w = an.wiring.iter().find(|w| routing3d::wire_key(w) == KEY).unwrap();
         let ducts: Vec<u64> = w.route.runs.iter().map(|r| r.duct).collect();
-        let said: Vec<String> = routing3d::manual::rule_problems(s.project().unwrap(), &an.wiring, &an.routing).iter().map(|i| i.message()).collect();
+        let said: Vec<String> = routing3d::manual::rule_problems(s.project().unwrap(), &an).iter().map(|i| i.message()).collect();
         let (length, potential) = (w.length, w.potential.clone());
         let shown = run(s, "show_route", json!({ "key": KEY })).unwrap();
         assert_eq!((&shown["problem"], &shown["missed_points"]), (&Value::Null, &json!([])));

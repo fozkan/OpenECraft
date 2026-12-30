@@ -50,6 +50,7 @@ Average illuminance	Gemiddelde verlichtingssterkte
 Barrier	Afscherming
 Below	Onder
 Bill of materials	Stuklijst
+Black	Zwart
 Bold	Vet
 Bottom	Bodem
 Bottom with removable gland plate	Bodem met afneembare wartelplaat
@@ -758,6 +759,7 @@ Reset filter	Filter herstellen
 Resistor	Weerstand
 Resolution	Resolutie
 Responsible for the content	Verantwoordelijk voor de inhoud
+Restore	Herstellen
 Result	Resultaat
 Reviewer	Reviewer
 Revision	Revisie
@@ -1007,6 +1009,7 @@ Warning	Waarschuwing
 Warnings	Waarschuwingen
 Weather file (EPW)	Weerbestand (EPW)
 Weight	Gewicht
+White	Wit
 Why the message is accepted	Waarom de melding is geaccepteerd
 Width	Breedte
 Width and height must be greater than 0	Breedte en hoogte moeten groter zijn dan 0
@@ -1027,6 +1030,7 @@ Yes	Ja
 Yes / no	Ja / nee
 Zs max (Ω)	Zs max (Ω)
 access denied	toegang geweigerd
+and {} more parts	en nog {} artikelen
 approved	goedgekeurd
 bonded	aangesloten
 female	bus

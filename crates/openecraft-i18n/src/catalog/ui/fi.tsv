@@ -6,8 +6,12 @@
 2D front view	2D-etunäkymä
 2D front view (SVG, DXF)	2D-etunäkymä (SVG, DXF)
 3D model (STL, OBJ, STEP, IGES, Parasolid, IFC, JT, SolidCraft)	3D-malli (STL, OBJ, STEP, IGES, Parasolid, IFC, JT, SolidCraft)
+A part that requires the list brings all its accessories; otherwise one of them has to be chosen	Osa, joka edellyttää luetteloa, tuo mukanaan kaikki sen lisävarusteet; muuten yksi niistä on valittava
+A project shows the texts in its language; without one those above.	Projekti näyttää tekstit omalla kielellään; ilman sitä yllä olevat tekstit.
 A separate model of the mounting plate (such as the CAD_MPL file of Rittal's CAD models): its width and height become the size of the plate, centred in the enclosure	Asennuslevyn erillinen malli (kuten Rittalin CAD-mallien CAD_MPL-tiedosto): sen leveydestä ja korkeudesta tulee levyn koko, keskitettynä koteloon
+A shared accessory list: every part that refers to it gets what is changed here. It holds accessories only.	Jaettu lisävarusteluettelo: jokainen siihen viittaava osa saa täällä tehdyt muutokset. Se sisältää vain lisävarusteita.
 A short title for the problem (optional)	Lyhyt otsikko ongelmalle (valinnainen)
+A terminal entered at an angle: how far the wire is turned from this direction, clockwise seen from the front (from up for one to the front)	Kulmassa kytkettävä riviliitin: kuinka paljon johtoa on käännetty tästä suunnasta myötäpäivään edestä katsottuna (eteenpäin suuntautuvalla ylhäältä katsottuna)
 Accessories of this part	Tämän osan lisävarusteet
 Accessories only work together with the parts they fit. A part lists its accessories, an accessory the parts it fits; either side is enough.	Lisävarusteet toimivat vain niiden osien kanssa, joihin ne sopivat. Osa luettelee lisävarusteensa, lisävaruste osat, joihin se sopii; toinen puoli riittää.
 Accessory list: {}	Lisävarusteluettelo: {}
@@ -21,8 +25,9 @@ Add language	Lisää kieli
 Add marked parts to the parts database ({})	Lisää merkityt osat osatietokantaan ({})
 Add restricted area	Lisää kielletty alue
 Add to the parts database	Lisää osatietokantaan
+Added or changed by you	Itse lisätty tai muutettu
 Adds the macros of the file to the macro library	Lisää tiedoston makrot makrokirjastoon
-After a successful connection test, save the token securely for OpenECraft and MCP under this Windows user.	Tallenna tunniste onnistuneen yhteystestin jälkeen turvallisesti OpenECraftille ja MCP:lle tämän Windows-käyttäjän tietoihin.
+After a successful connection test, save the token securely for OpenECraft and MCP under this user of the computer.	Tallenna tunniste onnistuneen yhteystestin jälkeen turvallisesti OpenECraftille ja MCP:lle tämän tietokoneen käyttäjän tietoihin.
 All parts are up to date	Kaikki osat ovat ajan tasalla
 Already in the parts database	On jo osatietokannassa
 An accessory cannot have accessories of its own.	Lisävarusteella ei voi olla omia lisävarusteita.
@@ -31,6 +36,7 @@ Areas of the enclosure kept free of devices (placing) or of cutouts and holes (c
 Assume Windows trackpad	Oleta Windows-kosketuslevy
 Can be mounted directly on the wall or ceiling of a room, without a rail	Voidaan asentaa suoraan tilan seinään tai kattoon ilman asennuskiskoa
 Cannot write {} to the storage of the browser	Kohdetta {} ei voida kirjoittaa selaimen tallennustilaan
+Change {}	Muuta {}
 Check the parts database for updates	Tarkista osatietokannan päivitykset
 Checking for part updates…	Tarkistetaan osien päivityksiä…
 Clearance front	Etäisyys edessä
@@ -48,8 +54,10 @@ Copy report	Kopioi raportti
 Copy screenshot	Kopioi kuvakaappaus
 Corner radius	Kulman säde
 Could not save the screenshot: {}	Kuvakaappausta ei voitu tallentaa: {}
+Create from the 3D model	Luo 3D-mallista
 Cut-out	Aukko
 Datasheet (URL)	Tietolehti (URL)
+Delete {}	Poista {}
 Deleted catalog {}	Luettelo {} poistettiin
 Deleted part {}	Osa {} poistettu
 Deleted user {}	Käyttäjä {} poistettiin
@@ -61,11 +69,14 @@ Door cutouts	Oven aukot
 Downloaded {} ({} bytes)	{} ladattiin ({} tavua)
 Downloading parts…	Ladataan osia…
 Drag it onto a schematic page to place it, an enclosure also into Enclosures and rooms	Sijoita vetämällä kaaviosivulle, kotelo myös kohtaan Kotelot ja tilat
+Draws the edges of the 3D model that are visible from the front	Piirtää 3D-mallin edestä näkyvät reunat
+Drop every added, changed and deleted entry?	Hylätäänkö kaikki lisätyt, muutetut ja poistetut merkinnät?
 EPLAN numbers	EPLAN-numerot
 EPLAN product groups	EPLAN-tuoteryhmät
 Expected result (optional)	Odotettu tulos (valinnainen)
 FLOOR	LATTIA
 Faces	Pinnat
+Files like {} are not opened from a project	Tiedostoja kuten {} ei avata projektista
 Filter (number, type, manufacturer, text …)	Suodatin (numero, tyyppi, valmistaja, teksti …)
 Filter criteria	Suodatusehdot
 Fits these parts	Sopii näihin osiin
@@ -79,12 +90,16 @@ Further prices	Muut hinnat
 Generate from function template	Luo toimintomallista
 Group by	Ryhmittelyperuste
 Hides this form and takes a screenshot of the window as it is now	Piilottaa tämän lomakkeen ja ottaa kuvakaappauksen ikkunasta sellaisena kuin se nyt on
+How deep the opening for the conductor is from the connection point: a longer ferrule looks out of it (0: not known, taken as 8 mm)	Kuinka syvä johtimen aukko on liitäntäpisteestä: pidempi pääteholkki jää siitä ulos (0: ei tiedossa, oletetaan 8 mm)
+How far the wire is tilted to the front (one to the front: to the side it is turned to); negative: to the mounting surface	Kuinka paljon johtoa on kallistettu eteenpäin (eteenpäin suuntautuvalla: siihen suuntaan, johon se on käännetty); negatiivinen: kohti asennuspintaa
 Identifying letter of devices using this part (K, Q, S …)	Tätä osaa käyttävien laitteiden tunnuskirjain (K, Q, S …)
 Import LDT / IES…	Tuo LDT / IES…
 Import PNG / JPG…	Tuo PNG / JPG…
 Import STL / OBJ / STEP / IGES / IFC / JT…	Tuo STL / OBJ / STEP / IGES / IFC / JT…
 Import SVG / DXF…	Tuo SVG / DXF…
 Import its model…	Tuo sen malli…
+Import macro…	Tuo makro…
+Imports enter the long name (Siemens) for the short name (SIE) as manufacturer and supplier, the export to EPLAN writes the short name. Stored parts are not rewritten.	Tuonnit kirjoittavat lyhyen nimen (SIE) sijaan pitkän nimen (Siemens) valmistajaksi ja toimittajaksi, vienti EPLANiin kirjoittaa lyhyen nimen. Tallennettuja osia ei kirjoiteta uudelleen.
 In the door in front of the part when it is mounted on the mounting plate	Ovessa osan edessä, kun se on asennettu asennuslevylle
 In the door, when they differ from the cutouts	Ovessa, kun ne poikkeavat aukoista
 Insert the list complete	Lisää luettelo kokonaan
@@ -103,18 +118,23 @@ Loading favorites…	Ladataan suosikkeja…
 Loading the history…	Ladataan historiaa…
 Loading users…	Ladataan käyttäjiä…
 Loading {}…	Ladataan {}…
+Long name	Pitkä nimi
+Macro (JSON)	Makro (JSON)
 Makes it the main function, which is placed when no variant is chosen	Tekee siitä päätoiminnon, joka sijoitetaan, kun varianttia ei ole valittu
 Mark for adding to the parts database	Merkitse lisättäväksi osatietokantaan
 Max. mm²	Enint. mm²
 Min. mm²	Väh. mm²
 Most wires the clamp takes (0: not known)	Suurin johtomäärä, jonka liitin ottaa (0: ei tiedossa)
 Mounted directly on the wall or ceiling of a room	Asennetaan suoraan tilan seinään tai kattoon
+Mounting points	Asennuspisteet
 Moves lines such as Power loss: 3 W into the typed fields	Siirtää rivit, kuten Power loss: 3 W, tyypitettyihin kenttiin
 No own connection points – the generated ones are shown.	Ei omia liitäntäpisteitä – luodut näytetään.
 No part of the database comes from the EPLAN Data Portal	Mikään tietokannan osa ei ole peräisin EPLAN Data Portalista
 No parts found.	Osia ei löytynyt.
 No saved Data Portal token for this endpoint	Tälle päätepisteelle ei ole tallennettua Data Portal -tunnistetta
 No screenshot could be taken of this window.	Tästä ikkunasta ei voitu ottaa kuvakaappausta.
+None yet: servers with a self-signed certificate are trusted when you compare its code at the first connection.	Ei vielä yhtään: itse allekirjoitetun varmenteen palvelimiin luotetaan, kun vertaat niiden koodia ensimmäisellä yhteydellä.
+Not kept after the program ends: {}	Ei säilytetä ohjelman päätyttyä: {}
 Offline, or GitHub does not open? Copy the report and submit it later.	Ei yhteyttä, tai GitHub ei aukea? Kopioi raportti ja lähetä se myöhemmin.
 Only floor-standing parts	Vain lattialle sijoitettavat osat
 Only parts for direct wall mounting	Vain suoraan seinään asennettavat osat
@@ -132,11 +152,13 @@ Pan only	Vain panorointi
 Pans (trackpad)	Panoroi (kosketuslevy)
 Parts server: {}	Osapalvelin: {}
 Parts this part is assembled from; the bill of materials lists them under it	Osat, joista tämä osa on koottu; osaluettelo luettelee ne sen alla
+Passwords, tokens and projects cross the network unencrypted to http:// servers. Only for tests and closed lab networks.	Salasanat, tunnisteet ja projektit kulkevat verkossa salaamattomina http://-palvelimille. Vain testeihin ja suljettuihin laboratorioverkkoihin.
 Personal access token	Henkilökohtainen käyttöoikeustokeni
 Place by clicking into the view	Sijoita napsauttamalla näkymää
 Placing	Sijoittelu
-Plan symbol	Tasopiirrossymboli
+Plain http:// goes only to this computer; every other server is reached over https://	Tavallinen http:// kulkee vain tälle tietokoneelle; jokainen muu palvelin tavoitetaan https://-yhteydellä
 Prices / other	Hinnat / muut
+Prices of the lists in other currencies. No price is converted: a project shows a part without a price in its currency as not priced.	Luetteloiden hinnat muissa valuutoissa. Hintoja ei muunneta: projekti näyttää osan, jolla ei ole hintaa sen valuutassa, hinnoittelemattomana.
 Product picture	Tuotekuva
 Remember sign-in	Muista kirjautuminen
 Remember token on this computer	Muista tunniste tällä tietokoneella
@@ -151,6 +173,8 @@ Report copied. Keep it to submit on GitHub when you are online.	Raportti kopioit
 Report copied. Paste it into the GitHub issue form and submit it there.	Raportti kopioitu. Liitä se GitHubin issue-lomakkeeseen ja lähetä se siellä.
 Reporting a bug opens GitHub in your browser with the details the form shows; nothing is sent before.	Virheestä ilmoittaminen avaa GitHubin selaimessasi lomakkeessa näkyvillä tiedoilla; sitä ennen ei lähetetä mitään.
 Reports are public. A GitHub account is needed to submit them.	Raportit ovat julkisia. Niiden lähettämiseen tarvitaan GitHub-tili.
+Require encryption	Vaadi salaus
+Restore the built-in entries	Palauta sisäänrakennetut merkinnät
 Restricted areas: {}	Kielletyt alueet: {}
 Retake screenshot	Ota kuvakaappaus uudelleen
 Review your report on GitHub and submit it there.	Tarkista raporttisi GitHubissa ja lähetä se siellä.
@@ -161,7 +185,7 @@ Save the file	Tallenna tiedosto
 Saved Data Portal token removed	Tallennettu Data Portal -tunniste poistettu
 Saved part {}	Osa {} tallennettu
 Saved the library {}	Kirjasto {} tallennettu
-Saves the sign-in securely for this Windows user; OpenECraft, the command line and MCP use it. Signing out removes it.	Tallentaa kirjautumisen turvallisesti tälle Windows-käyttäjälle; OpenECraft, komentorivi ja MCP käyttävät sitä. Uloskirjautuminen poistaa sen.
+Saves the sign-in securely for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Tallentaa kirjautumisen turvallisesti tälle tietokoneen käyttäjälle; OpenECraft, komentorivi ja MCP käyttävät sitä. Uloskirjautuminen poistaa sen.
 Saving favorites…	Tallennetaan suosikkeja…
 Saving {}…	Tallennetaan {}…
 Scale to the width of the part	Skaalaa artikkelin leveyteen
@@ -174,9 +198,10 @@ Select a part to see its details.	Valitse osa nähdäksesi sen tiedot.
 Select a row, then click into the view to place it.	Valitse rivi ja napsauta sitten näkymää sijoittaaksesi sen.
 Server revision	Palvelimen revisio
 Set as default	Aseta oletukseksi
+Short name	Lyhyt nimi
 Show everything (Home)	Näytä kaikki (Home)
 Signing out…	Kirjaudutaan ulos…
-Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it. Signing out removes it.	Kirjautuu Cloudflare Access-palvelulla verkkoselaimessa ja tallentaa kirjautumisen tälle Windows-käyttäjälle; OpenECraft, komentorivi ja MCP käyttävät sitä. Uloskirjautuminen poistaa sen.
+Signs in with Cloudflare Access in the web browser and saves the sign-in for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Kirjautuu Cloudflare Access-palvelulla verkkoselaimessa ja tallentaa kirjautumisen tälle tietokoneen käyttäjälle; OpenECraft, komentorivi ja MCP käyttävät sitä. Uloskirjautuminen poistaa sen.
 Smallest conductor the clamp takes (0: not known)	Pienin johdin, jonka liitin ottaa (0: ei tiedossa)
 Stands on the floor of a room	Seisoo huoneen lattialla
 Stands on the floor of a room, like pumps, tanks and compressors	Seisoo huoneen lattialla, kuten pumput, säiliöt ja kompressorit
@@ -189,32 +214,48 @@ Symbols already placed stay as they are; another import of the part does not bri
 Take {} values from the technical data	Ota {} arvoa teknisistä tiedoista
 Technical details	Tekniset tiedot
 The 2D front view is used in the panel front view and on mounting layout pages, the 3D model in the 3D panel view. Both are fitted to the mounting data (width × height × depth).	2D-etunäkymää käytetään kaapin etunäkymässä ja asennuskuvasivuilla, 3D-mallia kaapin 3D-näkymässä. Molemmat sovitetaan asennustietoihin (leveys × korkeus × syvyys).
+The 3D model has no surface that is visible from the front.	3D-mallissa ei ole edestä näkyvää pintaa.
+The 3D model has too many edges for a drawing.	3D-mallissa on liian monta reunaa piirustukseen.
 The address of the server and your settings are kept in your user folder on this computer; the access token and your password are not stored.	Palvelimen osoite ja asetuksesi säilytetään käyttäjäkansiossasi tällä tietokoneella; käyttöoikeustokenia ja salasanaasi ei tallenneta.
+The archived copy needs a web address (http, https)	Arkistoitu kopio tarvitsee verkko-osoitteen (http, https)
 The base part is not in this parts list	Perusosa ei ole tässä osaluettelossa
 The base part, whose file keeps this part with only what differs. Where a field is that of the base, it follows the base.	Perusosa, jonka tiedosto säilyttää tästä osasta vain sen, mikä poikkeaa. Kenttä, joka on sama kuin perusosan, seuraa perusosaa.
 The drawing ({} × {} mm) differs from the mounting data ({} × {} mm); it is stretched to the mounting data.	Piirustus ({} × {} mm) poikkeaa asennustiedoista ({} × {} mm); se venytetään asennustietoihin.
 The editor connects only to the servers you set up: parts servers, project servers, the EPLAN Data Portal and Autodesk Vault receive your requests, your sign-in and what you save to them. Their operators have privacy notices of their own.	Editori muodostaa yhteyden vain määrittämiisi palvelimiin: osapalvelimet, projektipalvelimet, EPLAN Data Portal ja Autodesk Vault saavat pyyntösi, kirjautumisesi ja sen, mitä tallennat niihin. Niiden ylläpitäjillä on omat tietosuojaselosteensa.
+The file does not hold exactly one window macro	Tiedosto ei sisällä täsmälleen yhtä ikkunamakroa
 The file of the manufacturer with the light a luminaire sends in every direction; the lighting calculation uses it	Valmistajan tiedosto, jossa on valaisimen joka suuntaan lähettämä valo; valaistuslaskenta käyttää sitä
+The long name is missing.	Pitkä nimi puuttuu.
+The macro of the manufacturer: drawn when the part is placed on a page; the items of its panel layout come with the part into an enclosure	Valmistajan makro: piirretään, kun osa sijoitetaan sivulle; sen kaappiasennuksen kohteet tulevat osan mukana koteloon
 The model ({} × {} × {}) differs from the mounting data ({} × {} × {}); it is stretched to the mounting data.	Malli ({} × {} × {}) poikkeaa asennustiedoista ({} × {} × {}); se venytetään asennustietojen mukaiseksi.
 The one exception is the preset parts server: the public parts server of the OpenECraft project, https://parts-server.openecraft.org, receives your requests and the IP address of your device when the program connects to it. Enter the address of another parts server to use that one instead.	Ainoa poikkeus on esiasetettu osapalvelin: OpenECraft-projektin julkinen osapalvelin, https://parts-server.openecraft.org, vastaanottaa pyyntösi ja laitteesi IP-osoitteen, kun ohjelma muodostaa siihen yhteyden. Anna toisen osapalvelimen osoite käyttääksesi sitä sen sijaan.
 The part does not work without it: selecting the part for a device adds it, and the project check reports a device that lacks it	Osa ei toimi ilman sitä: osan valitseminen laitteelle lisää sen, ja projektin tarkistus ilmoittaa laitteesta, jolta se puuttuu
+The part is placed with this function. Without a mark it is placed with its default symbol variant or its first function. Click again to take the mark away.	Osa sijoitetaan tällä toiminnolla. Ilman merkintää se sijoitetaan oletussymbolivariantillaan tai ensimmäisellä toiminnollaan. Poista merkintä napsauttamalla uudelleen.
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	Osien hallinta ei aseta evästeitä. Se säilyttää palvelimen osoitteen ja asetuksesi selaimesi tallennustilassa; selaimen sivustotietojen tyhjentäminen poistaa ne. Käyttöoikeustokenia ja salasanaasi ei tallenneta.
 The parts manager uses no tracking and no analytics; nothing is sent to the makers of OpenECraft.	Osien hallinta ei käytä seurantaa eikä analytiikkaa; OpenECraftin tekijöille ei lähetetä mitään.
 The parts server has no library {} yet	Osapalvelimella ei ole vielä kirjastoa {}
 The project does not have this symbol yet: place the variant first	Projektissa ei vielä ole tätä symbolia: sijoita variantti ensin
 The report includes the version, the system and counts of what the open project holds, but no project contents. Review the details before sharing them.	Raportissa on versio, järjestelmä ja avoimen projektin sisältämien kohteiden määrät, mutta ei projektin sisältöä. Tarkista tiedot ennen niiden jakamista.
 The screenshot is not attached by itself: copy or save it, then add it to the GitHub issue form.	Kuvakaappausta ei liitetä itsestään: kopioi tai tallenna se ja lisää se sitten GitHubin issue-lomakkeeseen.
+The short name is missing.	Lyhyt nimi puuttuu.
 The successor is not in this parts list	Seuraaja ei ole tässä osaluettelossa
+The symbol the function is placed with; by its kind: the built-in one	Symboli, jolla toiminto sijoitetaan; lajin mukaan: sisäänrakennettu
 The symbols of the EPLAN macro of the part. What is set or removed here stays when the part is imported again.	Osan EPLAN-makron symbolit. Tässä asetettu tai poistettu säilyy, kun osa tuodaan uudelleen.
 The web editor sets no cookies. It keeps your settings and the data to restore your work in the storage of your browser; clearing the site data of the browser removes them.	Verkkoeditori ei aseta evästeitä. Se säilyttää asetuksesi ja työsi palauttamiseen tarvittavat tiedot selaimesi tallennustilassa; selaimen sivustotietojen tyhjentäminen poistaa ne.
+Then repeat what you were doing.	Toista sitten se, mitä olit tekemässä.
 This part is an accessory	Tämä osa on lisävaruste
+This short name is already that of {}.	Tämä lyhyt nimi on jo käytössä: {}.
+Tilted	Kallistettu
 To find updates, OpenECraft asks GitHub for the latest release when it starts, unless you switch that off in the settings; GitHub receives the IP address of your computer.	Päivitysten löytämiseksi OpenECraft kysyy käynnistyessään GitHubilta uusinta julkaisua, ellet poista tätä käytöstä asetuksista; GitHub saa tietokoneesi IP-osoitteen.
 Top group	Pääryhmä
 Top group {}, product group {}, subgroup {}	Pääryhmä {}, tuoteryhmä {}, alaryhmä {}
 Touch (tablet)	Kosketus (tabletti)
+Trust	Luota
+Trust this server?	Luotetaanko tähän palvelimeen?
+Trusted certificates	Luotetut varmenteet
 Turn the model so that its front faces the viewer (+Z) and its top is +Y	Käännä mallia niin, että sen etupuoli on katsojaan päin (+Z) ja yläpuoli on +Y
 Turn the view 90° to the left	Käännä näkymää 90° vasemmalle
 Turn the view 90° to the right	Käännä näkymää 90° oikealle
+Turned	Käännetty
 Turns the front view clockwise	Kiertää etunäkymää myötäpäivään
 Uploaded {} parts, server revision {}	Ladattu palvelimelle {} osaa, palvelimen revisio {}
 Uploaded {} parts, server revision {}; not uploaded: {}	Lähetetty {} osaa, palvelinrevisio {}; lähettämättä: {}
@@ -256,9 +297,11 @@ none – a box of the mounting dimensions is drawn	ei mitään – piirretään 
 none – a luminaire is calculated from its luminous flux, shining evenly downwards	ei ole – valaisin lasketaan sen valovirrasta, ja se valaisee tasaisesti alaspäin
 none – a plain rectangle is drawn	ei mitään – piirretään pelkkä suorakulmio
 none – the enclosure has no mounting plate	ei mitään – kotelossa ei ole asennuslevyä
+none – the symbol of its function is placed	ei mikään – sen toiminnon symboli sijoitetaan
 only needed for uploads	tarvitaan vain palvelimelle latauksiin
 read-only	vain luku
 signed in as {} ({})	kirjautunut käyttäjänä {} ({})
+the part is an accessory and cannot have accessories of its own	osa on lisävaruste eikä sillä voi olla omia lisävarusteita
 to the front	eteenpäin
 up	ylös
 up to {} mm²	enintään {} mm²
@@ -287,6 +330,7 @@ up to {} mm²	enintään {} mm²
 {}: 2D front view with {} elements assigned to {}	{}: 2D-etunäkymä, jossa {} elementtiä, määritetty kohteeseen {}
 {}: 3D model with {} triangles ({} × {} × {} mm) assigned to {}	{}: 3D-malli, jossa {} kolmiota ({} × {} × {} mm), määritetty kohteeseen {}
 {}: light distribution with {} lm assigned to {}	{}: valonjako, {} lm, liitetty osaan {}
+{}: macro {} assigned to {}	{}: makro {} liitetty kohteeseen {}
 {}: mounting plate of {} × {} mm for {}	{}: asennuslevy {} × {} mm kohteelle {}
 {}: product picture assigned to {}	{}: tuotekuva liitetty kohteeseen {}
 {}: the model ({} × {} × {} mm) does not fit into {} as its mounting plate	{}: malli ({} × {} × {} mm) ei mahdu kohteeseen {} sen asennuslevyksi

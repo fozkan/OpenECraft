@@ -480,7 +480,6 @@ Cylinder, single-acting	Cylinder, enkeltvirkende
 DC +	DC +
 DC -	DC -
 DC control circuits should be blue (IEC 60204-1, 13.2.4)	DC-styrekredse bør være blå (IEC 60204-1, 13.2.4)
-DC control circuits should be blue (NFPA 79, 13.2.4)	DC-styrekredse bør være blå (NFPA 79, 13.2.4)
 DC/DC converter	DC/DC-konverter
 DGP {}	DGP {}
 DIN 40719-2 / IEC 61346-2 (older schematics)	DIN 40719-2 / IEC 61346-2 (ældre diagrammer)
@@ -973,7 +972,6 @@ Inductive sensor, 2-wire	Induktiv sensor, 2-leder
 Inductive sensor, 3-wire	Induktiv sensor, 3-leder
 Inductor	Spole (induktans)
 Inductor, choke	Induktans, drosselspole
-Industrial control panels for North America: listed components, AWG cross-sections, conductor colours	Industrielle styretavler til Nordamerika: listede komponenter, AWG-tværsnit, lederfarver
 Info	Info
 Initial value	Startværdi
 Inner wall	Indervæg
@@ -1148,6 +1146,7 @@ Macro {} comes from standard {}, further down the list than {}	Makroen {} kommer
 Macro {} has no variant {}	Makroen {} har ingen variant {}
 Macro {}: the project no longer has the macro this box was placed from. Update the box first	Makro {}: projektet har ikke længere den makro, denne boks blev placeret fra. Opdater boksen først
 Macro {}: the project no longer has the macro this box was placed from. Updating the box draws the one of the standard {} instead	Makro {}: projektet har ikke længere den makro, denne boks blev placeret fra. En opdatering af boksen tegner i stedet den fra standarden {}
+Macros {} and {} have the same item number {}	Makroerne {} og {} har samme elementnummer {}
 Magnetic sensor	Magnetsensor
 Magnetic trip current	Magnetisk udløsestrøm
 Main bonding	Hovedudligning
@@ -2704,7 +2703,6 @@ Zener diode	Zenerdiode
 above	oven
 accepted	accepteret
 added	tilføjet
-and {} more parts	og {} flere artikler
 and {} more task areas	og {} flere synsopgaveområder
 another sender took over the lock	en anden afsender overtog låsen
 auto: {} (cable {})	auto: {} (kabel {})

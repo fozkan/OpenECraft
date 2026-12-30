@@ -419,3 +419,78 @@ fn light_distributions_are_files_of_their_own_kind_and_left_out_of_brief_parts()
     assert_eq!(serde_json::from_str::<Part>(&json).unwrap(), part);
     assert!(!serde_json::to_string(&Part::default()).unwrap().contains("photometry"));
 }
+
+#[test]
+fn a_code_and_the_name_of_a_manufacturer_are_one_facet_value() {
+    let parts = [part("X.3", "Siemens", "", ""), part("X.1", "SIE", "", ""), part("X.2", "ABB", "", ""), part("X.4", "SE", "", "")];
+    let r = PartQuery::default().search(&parts, 0);
+    assert_eq!(values(r.facet("manufacturer").unwrap()), [("ABB", 1), ("Schneider Electric", 1), ("Siemens", 2)]);
+    for maker in ["Siemens", "sie", " SIE "] {
+        let q = PartQuery { manufacturer: Some(maker.into()), ..Default::default() };
+        let r = q.search(&parts, 0);
+        assert_eq!(r.parts.iter().map(|p| p.number.as_str()).collect::<Vec<_>>(), ["X.1", "X.3"], "{maker}");
+        assert_eq!(values(r.facet("manufacturer").unwrap()).len(), 3, "its own filter does not narrow the facet");
+        assert_eq!(q.apply(&parts).0, 2);
+        assert!(q.matches(&parts[1]) && !q.matches(&parts[2]));
+    }
+    let sorted = PartQuery { sort: Sort::Manufacturer, ..Default::default() }.apply(&parts).1;
+    assert_eq!(sorted.iter().map(|p| p.number.as_str()).collect::<Vec<_>>(), ["X.2", "X.4", "X.1", "X.3"]);
+}
+
+#[test]
+fn a_part_stored_with_the_code_is_no_other_version() {
+    let stored = Part { supplier: "SIE".into(), ..part("SIE.1", "SIE", "", "") };
+    let server = Part { revision: 5, supplier: "Siemens".into(), ..part("SIE.1", "Siemens", "", "") };
+    assert!(check_updates(std::slice::from_ref(&stored), std::slice::from_ref(&server)).is_empty());
+    assert_eq!(check_updates(&[stored], &[Part { manufacturer: "ABB".into(), ..server }]).len(), 1);
+}
+
+#[test]
+fn rights_on_a_manufacturer_hold_for_its_code_and_its_name() {
+    use crate::access::{Grant, Policy, Subject, SERVER};
+    let user = |m: &str| User { name: "u".into(), role: Role::Manufacturer, manufacturer: m.into(), ..Default::default() };
+    for maker in ["SIE", "Siemens", " siemens "] {
+        let u = user(maker);
+        assert!(u.may_edit("SIE") && u.may_edit("Siemens"), "{maker}");
+        for other in ["Sigmatek", "SIG", "SE", "Schneider Electric", "ABB", "SIEX", "Siemens Energy", ""] {
+            assert!(!u.may_edit(other), "{maker} on {other}");
+        }
+        assert!(!u.access().allows(SERVER, PartsRight::Administer) && !u.access().allows(SERVER, PartsRight::EditParts));
+    }
+    // Another spelling is not the same manufacturer for the rights.
+    assert!(!user("Eaton").may_edit("MOE") && !user("ACME").may_edit("SIE"));
+
+    let grant = |scope: &str, deny: bool| Grant { deny, ..Grant::new(Subject::User("u".into()), "editor", scope) };
+    let access = |grants: Vec<Grant>| Policy::<PartsRight> { grants, ..Default::default() }.access(&user("").identity(), &[]);
+    let edits = |a: &Access<PartsRight>, maker: &str| a.allows(maker, PartsRight::EditParts);
+    for scope in ["SIE", "Siemens"] {
+        let given = access(vec![grant(scope, false)]);
+        assert!(edits(&given, "SIE") && edits(&given, "Siemens") && !edits(&given, "ABB"));
+        let denied = access(vec![grant("*", false), grant(scope, true)]);
+        assert!(!edits(&denied, "SIE") && !edits(&denied, "Siemens") && edits(&denied, "ABB"));
+    }
+    // Wildcards give what they match as written, but deny either way it is written.
+    let given = access(vec![grant("ST*", false)]);
+    assert!(edits(&given, "STA") && !edits(&given, "R. Stahl"));
+    let denied = access(vec![grant("*", false), grant("ST*", true)]);
+    assert!(!edits(&denied, "STA") && !edits(&denied, "R. Stahl") && edits(&denied, "Siemens"));
+    // A grant on a catalog stays one on that catalog.
+    assert_eq!(access(vec![grant("catalog:sie", false)]).entries.len(), 1);
+}
+
+/// Rights on a manufacturer come from the built-in table: the list of a parts database gives none.
+#[test]
+fn an_edited_list_of_manufacturers_widens_no_rights() {
+    let mut list = crate::Manufacturers::default();
+    list.set(None, "XYZ", "Siemens").unwrap();
+    list.set(Some("ABB"), "ABB", "Siemens").unwrap();
+    list.set(Some("SIE"), "SIE", "Siemens Energy").unwrap();
+    let u = User { name: "u".into(), role: Role::Manufacturer, manufacturer: "Siemens".into(), ..Default::default() };
+    for other in ["XYZ", "ABB", "Siemens Energy"] {
+        assert!(list.shown(other) == "Siemens" || list.code(other) == Some("SIE"), "{other} is the same manufacturer in the list");
+        assert!(!u.may_edit(other), "{other}");
+    }
+    assert!(u.may_edit("SIE") && u.may_edit("Siemens"));
+    assert_eq!(PartsRight::same_scopes("Siemens", false), ["SIE"]);
+    assert!(PartsRight::same_scopes("XYZ", false).is_empty() && PartsRight::same_scopes("X*", true).is_empty());
+}

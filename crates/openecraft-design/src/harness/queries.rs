@@ -3,8 +3,8 @@
 //!
 //! Inputs, each by the id of the harness:
 //!
-//! - `harness`: its length, nodes and segments, compared each time it is asked for, so an edit of it shows before the
-//!   next analysis.
+//! - `harness`: its length, nodes and segments in layout coordinates ([`super::space::in_layout`]), compared each time it
+//!   is asked for, so an edit of it shows before the next analysis.
 //! - `harness_listed`: its connections as wires, with the lengths of the panel wiring; `harness_ways`: their 3D routes,
 //!   only of a harness without a stored topology. Taken from an analysis once.
 //!
@@ -17,8 +17,9 @@
 //! routes it changed. The functions themselves stay as the oracle of the equality tests, and for a harness that cannot
 //! be told from another one by its id and its tag (an older file).
 
+use super::rules::{self, WireSteps};
 use super::topology::{self, Topology};
-use super::{joined, listed, measured, Harness, HarnessWire, Wired};
+use super::{joined, listed, measured, space, Harness, HarnessWire, Wired};
 use crate::model::Project;
 use openecraft_parts::vec3::V3;
 use openecraft_query::{Db, Durability, Error, Query};
@@ -41,13 +42,13 @@ type Ways = Vec<Option<Vec<V3>>>;
 
 fn wires(db: &Db, id: u64) -> Result<Vec<HarnessWire>, Error> {
     let listed = db.input::<u64, Vec<HarnessWire>>("harness_listed", &id)?;
-    Ok(measured(&db.input::<u64, Bundle>("harness", &id)?.0, Vec::clone(&listed)))
+    Ok(measured(&db.input::<u64, Bundle>("harness", &id)?.0, &db.input::<u64, Vec<WireSteps>>("harness_steps", &id)?, Vec::clone(&listed)))
 }
 
 fn topology(db: &Db, id: u64) -> Result<Topology, Error> {
     let (h, wires) = (db.input::<u64, Bundle>("harness", &id)?, db.get(&WIRES, id)?);
     if !h.0.nodes.is_empty() {
-        return Ok(topology::stored(&h.0, &wires));
+        return Ok(topology::stored(&h.0, &wires, &db.input::<u64, Vec<WireSteps>>("harness_steps", &id)?));
     }
     Ok(topology::along(*db.input::<(), f32>("harness_grid", &())?, &db.input::<u64, Ways>("harness_ways", &id)?, &wires))
 }
@@ -91,7 +92,7 @@ impl Places {
 
     fn listed(&self, prj: &Project, an: &dyn Wired, tag: &str) -> Vec<HarnessWire> {
         let conns = self.connections.get(tag).into_iter().flatten().map(|&i| &an.connections()[i]);
-        listed(prj, conns, &|a, b| self.wiring.get(&pair(a, b)).map(|&i| an.wiring()[i].length))
+        listed(prj, conns, &|a, b| self.wiring.get(&pair(a, b)).map(|&i| &an.wiring()[i]).map(|w| (w.length, w.bundled.is_some())))
     }
 
     fn way(&self, an: &dyn Wired, w: &HarnessWire) -> Option<Vec<V3>> {
@@ -114,6 +115,8 @@ pub struct HarnessQueries {
     /// The harnesses whose wires and whose routes were taken from the analysis, with the tag they were looked up by.
     taken: HashMap<u64, String>,
     ways: HashSet<u64>,
+    /// The harnesses laid out in an enclosure, each with itself in layout coordinates by this analysis.
+    placed: HashMap<u64, (Harness, Harness)>,
     /// The harnesses with inputs.
     held: HashSet<u64>,
 }
@@ -154,8 +157,9 @@ impl HarnessQueries {
             self.places = Places::new(an);
             self.taken.clear();
             self.ways.clear();
+            self.placed.clear();
             let gone: Vec<u64> = self.held.iter().copied().filter(|id| prj.harnesses.iter().all(|x| x.id != *id)).collect();
-            for name in ["harness", "harness_listed", "harness_ways"] {
+            for name in ["harness", "harness_listed", "harness_steps", "harness_ways"] {
                 self.db.remove_inputs(name, &gone);
             }
             gone.iter().for_each(|id| {
@@ -163,13 +167,19 @@ impl HarnessQueries {
             });
         }
         self.held.insert(h.id);
-        let read = Harness { length: h.length, nodes: h.nodes.clone(), segments: h.segments.clone(), ..Default::default() };
+        if h.space != 0 && self.placed.get(&h.id).is_none_or(|(was, _)| !was.same(h)) {
+            self.placed.insert(h.id, (h.clone(), space::in_layout(prj, an, h).into_owned()));
+        }
+        let own = self.placed.get(&h.id).filter(|_| h.space != 0).map_or(h, |(_, own)| own);
+        let read = Harness { length: h.length, nodes: own.nodes.clone(), segments: own.segments.clone(), ..Default::default() };
         self.db.set_input("harness", &h.id, Bundle(read), Durability::Low);
         if self.taken.get(&h.id) != Some(&h.tag) {
             self.taken.insert(h.id, h.tag.clone());
             self.ways.remove(&h.id);
             self.db.set_input("harness_listed", &h.id, self.places.listed(prj, an, &h.tag), Durability::Low);
         }
+        let listed = self.db.input::<u64, Vec<HarnessWire>>("harness_listed", &h.id).ok()?;
+        self.db.set_input("harness_steps", &h.id, rules::steps(prj, h, &listed), Durability::Low);
         Some(())
     }
 }

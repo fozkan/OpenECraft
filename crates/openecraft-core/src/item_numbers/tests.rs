@@ -118,6 +118,27 @@ fn frozen_numbers_cover_shipped_items() {
     assert!(lines.is_empty(), "items without a frozen number; run with UPDATE_GOLDEN=1: {lines:?}");
 }
 
+/// A macro keeps a number of its own in place of the derived one; one another macro has, or no number, is refused.
+#[test]
+fn a_macro_keeps_a_number_of_its_own() {
+    let m = |name: &str| Macro { name: name.into(), category: "Motors".into(), ..Default::default() };
+    let mut lib = vec![m("A"), m("B")];
+    let number = |lib: &[Macro], i: usize| number_of_macro(&lib[i]).unwrap().to_string();
+    assert!(!serde_json::to_string(&lib).unwrap().contains("number"), "left out while there is none");
+    set_macro_number(&mut lib, "A", " 1. 10 ").unwrap();
+    assert_eq!((number(&lib, 0).as_str(), number(&lib, 1).as_str()), ("1.10", "Motors.B"));
+    set_macro_number(&mut lib, "A", "1.10").unwrap();
+    for wrong in ["1.10", "1..2"] {
+        assert!(set_macro_number(&mut lib, "B", wrong).is_err(), "{wrong}");
+    }
+    assert!(set_macro_number(&mut lib, "A", "Motors.B").is_err(), "the derived number of B");
+    assert!(set_macro_number(&mut lib, "C", "2").is_err());
+    let read: Vec<Macro> = serde_json::from_str(&serde_json::to_string(&lib).unwrap()).unwrap();
+    assert_eq!(read, lib);
+    set_macro_number(&mut lib, "A", "").unwrap();
+    assert_eq!(number(&lib, 0), "Motors.A");
+}
+
 /// A symbol's copies in the other sets share its number and follow it in the order of the sets.
 #[test]
 fn symbols_of_one_number_in_set_order() {

@@ -394,6 +394,40 @@ fn a_potential_of_its_own_wins_and_equally_near_ones_cancel() {
 }
 
 #[test]
+fn the_potential_continues_past_interruption_points_with_other_names() {
+    // -F3 feeds the next page through the interruption point 3L1, and a second breaker there.
+    let feed = |label: &str| {
+        let mut prj = Project::new_default();
+        let (_, w2) = branch(&mut prj, "cb1");
+        sym(&mut prj, "intr", 100.0, 140.0, "", label);
+        sym(&mut prj, "intr", 200.0, 100.0, "", label);
+        let w3 = wire(&mut prj, 200.0, 100.0, 200.0, 116.0);
+        sym(&mut prj, "cb1", 200.0, 120.0, "-F4", "");
+        let w4 = wire(&mut prj, 200.0, 124.0, 200.0, 140.0);
+        (prj, [w2, w3, w4])
+    };
+    let shown = |prj: &Project, wires: [u64; 3]| wires.map(|w| { let p = props(prj, w); (p.potential, p.passed) });
+    let at = |prj: &Project, wire: u64| {
+        let nl = Netlist::build(prj, true);
+        openecraft_core::potentials::name_at(prj, &nl, nl.wire_net[&wire])
+    };
+    let is = |name: &str, passed: bool| (name.to_string(), passed);
+    let (mut prj, wires) = feed("3L1");
+    assert_eq!(shown(&prj, wires), [is("L1", true), is("L1", true), is("L1", true)]);
+    assert_eq!(props(&prj, wires[1]).color, "BK");
+    assert_eq!(wires.map(|w| at(&prj, w)), ["L1", "L1", "L1"]);
+    // Without a feed the name of the interruption point is all there is.
+    prj.pages[0].symbols.retain(|s| s.sym != "pot_l1");
+    assert_eq!(shown(&prj, wires), [is("3L1", false), is("3L1", false), is("3L1", true)]);
+    // One defined as a potential, or named as one, is a potential of its own.
+    let (mut prj, wires) = feed("3L1");
+    prj.potentials.push(openecraft_core::potentials::PotentialDef { name: "3L1".into(), ..Default::default() });
+    assert_eq!(shown(&prj, wires), [is("3L1", false), is("3L1", false), is("3L1", true)]);
+    let (prj, wires) = feed("L2");
+    assert_eq!(shown(&prj, wires), [is("L2", false), is("L2", false), is("L2", true)]);
+}
+
+#[test]
 fn a_protective_conductor_is_not_passed_on() {
     // The N bar bonded to the PEN feeds the N pole of a residual current device: its N'
     // is no PEN.

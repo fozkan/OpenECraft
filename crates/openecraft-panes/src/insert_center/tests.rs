@@ -233,6 +233,21 @@ fn flat_macro_categories_with_a_slash_stay_one_node() {
     assert_eq!(root.children[1].count, 2);
 }
 
+/// A macro with a number of its own stays in its category, is shown with that number and found by it.
+#[test]
+fn a_macro_is_shown_and_found_by_the_number_of_its_own() {
+    use openecraft_core::macros::{Macro, MacroLibrary};
+    let mut lib = MacroLibrary { macros: vec![Macro { name: "Pump".into(), category: "Motors".into(), ..Default::default() }] };
+    let mut cache = CatalogCache::default();
+    let center = InsertCenter::default();
+    let number = |root: &CatalogNode| (root.children[0].title.clone(), root.children[0].items[0].0.as_ref().unwrap().to_string());
+    assert_eq!(number(&cache.macros(&all(&lib), &center)), ("Motors".to_string(), "Motors.Pump".to_string()));
+    lib.macros[0].number = "7.10".into();
+    assert_eq!(number(&cache.macros(&all(&lib), &center)), ("Motors".to_string(), "7.10".to_string()));
+    let search = |query: &str| macro_tree(&all(&lib), &InsertCenter { query: query.into(), ..Default::default() }).count;
+    assert_eq!((search("7.10"), search("7.20")), (1, 0));
+}
+
 /// Macros sort like the macro library: the numbers in their names by value.
 #[test]
 fn macros_in_natural_order() {

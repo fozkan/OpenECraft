@@ -535,8 +535,6 @@ Identifier, e.g. A1 or CAB1	Aanduiding, bijv. A1 of CAB1
 Ids of interruption points	Id's van onderbrekingspunten
 Ids of page items	ID's van pagina-elementen
 Ids of symbols and connection symbols (default: all symbols of the page)	Ids van symbolen en verbindingssymbolen (standaard: alle symbolen van de pagina)
-Ids of the cable ducts and routing paths to run through, in order, and of the door crossings to take, comma separated	ID's van de kabelgoten en routeringspaden om op volgorde doorheen te lopen en van de te nemen deurovergangen, gescheiden door komma's
-Ids of the cable ducts, routing paths and door crossings to avoid, comma separated	ID's van de te vermijden kabelgoten, routeringspaden en deurovergangen, gescheiden door komma's
 Ids of the kept content (default: all of it)	Id's van de bewaarde inhoud (standaard: alles)
 Illuminance on the working plane the field is to reach, in lx; without: what the room asks for	Verlichtingssterkte op het werkvlak die het veld moet halen, in lx; zonder: wat de ruimte vraagt
 Illuminance outside that half of the daylight hours of a year reach, in lx; 0: not known	Verlichtingssterkte buiten die de helft van de daglichturen van een jaar haalt, in lx; 0: niet bekend
@@ -1202,6 +1200,7 @@ Removes the rule	Verwijdert de regel
 Removes the wiring marks of wires that no longer exist	Verwijdert de bedradingsmarkeringen van draden die niet meer bestaan
 Renames a device with all its functions	Hernoemt een apparaat met al zijn functies
 Renames a layer together with the layer of its items	Hernoemt een laag samen met de laag van de elementen ervan
+Renames a line type of the line-type table; the shapes, layers, page templates, macros and revision styles that use it keep it	Hernoemt een lijntype van de lijntypetabel; de vormen, lagen, paginasjablonen, macro's en revisiestijlen die het gebruiken, behouden het
 Renames a structure identifier in the whole project: pages, devices, cables, definition and work areas	Hernoemt een structuuraanduiding in het hele project: pagina's, apparaten, kabels, definitie en werkgebieden
 Renames a title block of the project; the pages, page templates, plot frames and page types that chose it follow	Hernoemt een titelblok van het project; pagina's, paginasjablonen, plotkaders en paginatypen die het kozen volgen
 Renames the bus system	Hernoemt het bussysteem

@@ -126,6 +126,20 @@ fn devices_of_the_circuits_of_the_schematic() {
 }
 
 #[test]
+fn copied_symbols_are_the_same_devices_of_a_circuit() {
+    let (mut prj, _) = with_schematic();
+    let page = prj.pages.iter().position(|p| p.function == "SUP" && p.kind == openecraft_core::model::PageKind::Schematic).unwrap();
+    // A dimmer before a junction box, which only their symbols tell.
+    breaker(&mut prj, page, 380.0, "=SUP+CAB1-F8", "Desk", 116.0);
+    sym(&mut prj, page, "inst_dimmer", p(380.0, 120.0), "+ER1-SF4", "");
+    // Without their cross-sections: the potential does not go on behind a copied breaker without a function definition.
+    let circuits = |prj: &Project| schematic(prj).into_iter().map(|c| (c.breaker, c.rated, c.devices, c.legs.into_iter().map(|l| (l.from, l.to)).collect::<Vec<_>>())).collect::<Vec<_>>();
+    let shipped = circuits(&prj);
+    assert!(shipped.iter().any(|c| c.0.ends_with("-F8")), "{shipped:?}");
+    assert_eq!(circuits(&crate::cable_table::drawn_with_copies(&prj)), shipped);
+}
+
+#[test]
 fn devices_of_the_schematic_are_placed() {
     let (mut prj, ri) = with_schematic();
     let sc = schematic(&prj).into_iter().find(|c| c.breaker.ends_with("-F5")).unwrap();

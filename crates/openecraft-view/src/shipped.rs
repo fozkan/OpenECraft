@@ -1,6 +1,7 @@
 //! The views OpenECraft ships: the devices by structure and by type, the pages by section and by
 //! the page tree, the connections (numbering units), the cables, the messages of the check by
-//! category, the comments of the review, the channels of the PLC cards, the terminals of the strips,
+//! category, the comments of the review, the channels of the PLC cards by station and rack and by
+//! the type of the card, the terminals of the strips,
 //! the pins of the plugs, by plug and with a row for each side, and what is not placed yet.
 
 use openecraft_core::forms::{LevelKey, ReportColumn, ReportRoot, ViewDef, ViewInput, ViewLevel};
@@ -29,6 +30,18 @@ pub fn shipped() -> Vec<ViewDef> {
         title: title.into(),
         root,
         levels: vec![ViewLevel { by: LevelKey::Format(by.into()) }],
+        ..Default::default()
+    };
+    let channels = |name: &str, title: &'static str, by: &[&str]| ViewDef {
+        name: name.into(),
+        title: title.into(),
+        root: ReportRoot::PlcPoint,
+        levels: by.iter().map(|f| ViewLevel { by: LevelKey::Format(f.to_string()) }).collect(),
+        inputs: vec![ViewInput {
+            name: "text".into(),
+            label: tr_const!("Filter channels…").into(),
+            of: ["channel.station", "channel.rack", "channel.card", "channel.name", "channel.address", "channel.symbolic"].map(String::from).to_vec(),
+        }],
         ..Default::default()
     };
     vec![
@@ -60,7 +73,8 @@ pub fn shipped() -> Vec<ViewDef> {
             columns: vec![column(tr_const!("Number"), "comment.number"), column(tr_const!("Status"), "comment.status"), column(tr_const!("Page"), "comment.page"), column(tr_const!("Author"), "comment.author"), column(tr_const!("Text"), "comment.text")],
             ..Default::default()
         },
-        places("plc", tr_const!("PLC"), ReportRoot::PlcPoint, "channel.card"),
+        channels("plc", tr_const!("PLC"), &["channel.station", "channel.rack", "channel.card"]),
+        channels("plc_by_type", tr_const!("PLC cards by type"), &["channel.type", "channel.card"]),
         places("terminal_strips", tr_const!("Terminal strips"), ReportRoot::StripTerminal, "strip.tag"),
         places("plugs", tr_const!("Plugs"), ReportRoot::PlugContact, "plug.tag"),
         ViewDef {

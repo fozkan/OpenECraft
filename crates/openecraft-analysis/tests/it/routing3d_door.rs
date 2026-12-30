@@ -1020,7 +1020,7 @@ fn routing_rules_lead_wires_and_cables_through_the_crossings_they_name() {
         assert!(!cores(&an).is_empty() && cores(&an).iter().all(|y| near(*y, at)), "with their cable: {:?}", cores(&an));
         // The general rule holds for the others, the wire has its own one above it.
         assert!(near(crosses(&an, OTHER).0, if n == 0 { high } else { low }));
-        let told: Vec<String> = manual::rule_problems(&led, &an.wiring, &an.routing).iter().map(|i| i.message()).collect();
+        let told: Vec<String> = manual::rule_problems(&led, &an).iter().map(|i| i.message()).collect();
         assert!(told.len() == 1 && told[0].starts_with("Routing rule 3: step 1 is overruled by routing rule 1"), "{told:?}");
         // No rule for ducts: its way in the cabinet is laid as without one.
         assert!(an.wiring.iter().all(|w| !w.ruled.led));
@@ -1032,14 +1032,14 @@ fn routing_rules_lead_wires_and_cables_through_the_crossings_they_name() {
     rule(&mut led, RuleTarget::Cables, Take::Through, 0);
     let an = cache.analyse(&led);
     assert!(near(hinge(&an), high));
-    let told: Vec<String> = manual::rule_problems(&led, &an.wiring, &an.routing).iter().map(|i| i.message()).collect();
+    let told: Vec<String> = manual::rule_problems(&led, &an).iter().map(|i| i.message()).collect();
     assert!(told.len() == 1 && told[0].contains("does not admit them, step 1 is skipped for -W9"), "{told:?}");
 }
 
 /// What the check of the routing rules says.
 fn told(prj: &Project) -> Vec<String> {
     let an = Analysis::build(prj);
-    manual::rule_problems(prj, &an.wiring, &an.routing).iter().map(|i| i.message()).collect()
+    manual::rule_problems(prj, &an).iter().map(|i| i.message()).collect()
 }
 
 #[test]
@@ -1053,6 +1053,33 @@ fn a_rule_of_a_wire_between_points_says_that_its_crossing_is_gone() {
     assert_eq!(told(&prj), Vec::<String>::new());
     prj.layout.enclosures[0].door_crossings.clear();
     assert_eq!(told(&prj), ["Routing rule 1: the cable duct, routing path or door crossing of step 1 is gone, the step is skipped"]);
+}
+
+#[test]
+fn a_rule_leads_a_wire_through_a_crossing_and_a_segment_of_its_harness() {
+    use openecraft_core::harness::{joined, topology, wires};
+    let mut prj = demo_project();
+    // Laid from connection point to connection point: no step for a duct could hold.
+    prj.layout.enclosures[0].items.retain(|i| i.kind != ItemKind::Duct || i.face != Face::Plate);
+    crossing(&mut prj, 100.0, PathKind::Any, 0.0);
+    let an = Analysis::build(&prj);
+    topology::store(&mut prj, &an, "-WH1").unwrap();
+    let (from, to) = LEAD.split_once('|').unwrap();
+    let ends = |w: &openecraft_core::harness::HarnessWire| [joined(&w.from), joined(&w.to)];
+    let wire = wires(&prj, &an, "-WH1").iter().position(|w| ends(w) == [from, to] || ends(w) == [to, from]).unwrap();
+    let t = topology::of(&prj, &an, "-WH1").unwrap();
+    let segment = t.segments.iter().find(|s| s.wires.contains(&wire)).unwrap().id;
+    rule(&mut prj, RuleTarget::Route(LEAD.into()), Take::Through, 0);
+    prj.layout.route_rules[0].steps.insert(0, RouteStep::Segment { take: Take::Through, segment });
+    assert!((crosses(&Analysis::build(&prj), LEAD).0 - 100.0).abs() <= 20.1);
+    assert_eq!(told(&prj), Vec::<String>::new());
+    // The segment alone asks for no way through the ducts either.
+    let both = prj.layout.route_rules[0].clone();
+    prj.layout.route_rules[0].steps.pop();
+    assert_eq!(told(&prj), Vec::<String>::new());
+    prj.layout.route_rules[0] = both;
+    prj.layout.enclosures[0].door_crossings.clear();
+    assert_eq!(told(&prj), ["Routing rule 1: the cable duct, routing path or door crossing of step 2 is gone, the step is skipped"]);
 }
 
 #[test]

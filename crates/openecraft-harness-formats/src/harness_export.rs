@@ -40,6 +40,8 @@ pub fn selected<'a>(prj: &'a Project, tag: Option<&str>) -> Result<Vec<&'a Harne
 fn length_source(w: &HarnessWire, t: &Topology, i: usize) -> &'static str {
     if w.length <= 0.0 {
         "unknown"
+    } else if w.bundled {
+        "topology"
     } else if w.routed {
         "panel"
     } else if t.source == topology::Source::Stored && t.wire_length(i).is_some_and(|l| (l - w.length).abs() < 0.01) {
@@ -84,7 +86,7 @@ pub fn harness_data(prj: &Project, an: &Analysis, h: &Harness) -> Value {
                 "plug": plugs.contains(&c.device),
                 "usage": device_end.map(|e| e.usage.clone()).unwrap_or_default(),
                 "cavity_plug": device_end.map(|e| e.cavity_plug.clone()).unwrap_or_default(),
-                "node": t.node_of(&c.device).map(|n| t.nodes[n].id.clone()),
+                "node": t.node_of(&c.device).map(|n| t.nodes[n].name.clone()),
                 "pins": pins,
             })
         })
@@ -93,7 +95,7 @@ pub fn harness_data(prj: &Project, an: &Analysis, h: &Harness) -> Value {
         .iter()
         .enumerate()
         .map(|(i, w)| {
-            let segments: Vec<&str> = t.routes[i].iter().flatten().map(|&s| t.segments[s].id.as_str()).collect();
+            let segments: Vec<&str> = t.routes[i].iter().flatten().map(|&s| t.segments[s].name.as_str()).collect();
             json!({
                 "number": w.number,
                 "net": w.net,
@@ -113,21 +115,21 @@ pub fn harness_data(prj: &Project, an: &Analysis, h: &Harness) -> Value {
             })
         })
         .collect();
-    let nodes: Vec<Value> = t.nodes.iter().map(|n| json!({ "id": n.id, "position": point(n.pos), "connectors": n.connectors, "bend_radius_mm": r1(n.bend_radius) })).collect();
+    let nodes: Vec<Value> = t.nodes.iter().map(|n| json!({ "id": n.name, "position": point(n.pos), "connectors": n.connectors, "bend_radius_mm": r1(n.bend_radius) })).collect();
     let segments: Vec<Value> = t
         .segments
         .iter()
         .map(|s| {
             json!({
-                "id": s.id, "start": t.nodes[s.start].id, "end": t.nodes[s.end].id, "length_mm": r1(s.length), "physical_length_mm": r1(s.physical),
+                "id": s.name, "start": t.nodes[s.start].name, "end": t.nodes[s.end].name, "length_mm": r1(s.length), "physical_length_mm": r1(s.physical),
                 "diameter_mm": r1(s.diameter), "points": s.points.iter().map(|q| point(*q)).collect::<Vec<_>>(),
                 "wires": s.wires.iter().map(|&w| ws[w].number.clone()).collect::<Vec<_>>(),
             })
         })
         .collect();
-    let protections: Vec<Value> = h.protections.iter().map(|p| json!({ "id": p.id, "kind": p.kind.key(), "part": p.part, "segment": p.segment, "start": r3(p.start), "end": r3(p.end) })).collect();
-    let fixings: Vec<Value> = h.fixings.iter().map(|f| json!({ "id": f.id, "kind": f.kind.key(), "part": f.part, "segment": f.segment, "location": r3(f.location) })).collect();
-    let parts: Vec<Value> = h.parts.iter().map(|p| json!({ "kind": p.kind.key(), "part": p.part, "count": p.count, "description": p.description, "node": p.node })).collect();
+    let protections: Vec<Value> = h.protections.iter().map(|p| json!({ "id": p.name, "kind": p.kind.key(), "part": p.part, "segment": t.segment_name(&p.segment), "start": r3(p.start), "end": r3(p.end) })).collect();
+    let fixings: Vec<Value> = h.fixings.iter().map(|f| json!({ "id": f.name, "kind": f.kind.key(), "part": f.part, "segment": t.segment_name(&f.segment), "location": r3(f.location) })).collect();
+    let parts: Vec<Value> = h.parts.iter().map(|p| json!({ "kind": p.kind.key(), "part": p.part, "count": p.count, "description": p.description, "node": t.node_name(&p.node) })).collect();
     let total: f32 = ws.iter().map(|w| w.length).sum();
     json!({
         "tag": h.tag,
@@ -312,10 +314,10 @@ pub fn solids(prj: &Project, an: &Analysis, h: &Harness) -> Vec<Solid> {
     let solid = |name: String, color: [u8; 3], triangles: Vec<Tri>| Solid { name, color, transparent: false, triangles, colors: Vec::new() };
     let mut out = Vec::new();
     for s in &t.segments {
-        out.push(solid(s.id.clone(), [60, 60, 60], tube(&s.points, (s.diameter / 2.0).max(1.0))));
+        out.push(solid(s.name.clone(), [60, 60, 60], tube(&s.points, (s.diameter / 2.0).max(1.0))));
     }
     for p in &h.protections {
-        let segs: Vec<usize> = if p.segment.is_empty() { (0..t.segments.len()).collect() } else { t.segment_index(&p.segment).into_iter().collect() };
+        let segs = t.covered(&p.segment);
         let color = match p.kind {
             harness::ProtectionKind::Tape => [20, 20, 20],
             harness::ProtectionKind::Tube | harness::ProtectionKind::HeatShrink => [30, 30, 30],
@@ -323,18 +325,18 @@ pub fn solids(prj: &Project, an: &Analysis, h: &Harness) -> Vec<Solid> {
             harness::ProtectionKind::Sleeve => [40, 40, 120],
         };
         let tris: Vec<Tri> = segs.iter().flat_map(|&si| tube(&sub_polyline(&t.segments[si].points, p.start.min(p.end), p.end.max(p.start)), t.segments[si].diameter / 2.0 + 1.5)).collect();
-        out.push(solid(p.id.clone(), color, tris));
+        out.push(solid(p.name.clone(), color, tris));
     }
     for f in &h.fixings {
         if let Some(si) = t.segment_index(&f.segment) {
             let s = &t.segments[si];
-            out.push(solid(f.id.clone(), [235, 235, 225], cube(topology::point_at(&s.points, f.location), s.diameter + 6.0)));
+            out.push(solid(f.name.clone(), [235, 235, 225], cube(topology::point_at(&s.points, f.location), s.diameter + 6.0)));
         }
     }
-    for n in &t.nodes {
+    for (i, n) in t.nodes.iter().enumerate() {
         if n.connectors.is_empty() {
-            let d = t.segments.iter().filter(|s| t.nodes[s.start].id == n.id || t.nodes[s.end].id == n.id).map(|s| s.diameter).fold(0.0, f32::max);
-            out.push(solid(n.id.clone(), [60, 60, 60], cube(n.pos, d.max(2.0))));
+            let d = t.segments.iter().filter(|s| s.start == i || s.end == i).map(|s| s.diameter).fold(0.0, f32::max);
+            out.push(solid(n.name.clone(), [60, 60, 60], cube(n.pos, d.max(2.0))));
         } else {
             out.push(solid(n.connectors.join(" "), [200, 170, 60], cube(n.pos, 20.0)));
         }

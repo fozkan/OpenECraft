@@ -535,8 +535,6 @@ Identifier, e.g. A1 or CAB1	Identificador, por exemplo, A1 ou CAB1
 Ids of interruption points	IDs dos pontos de interrupção
 Ids of page items	IDs de itens de página
 Ids of symbols and connection symbols (default: all symbols of the page)	Ids de símbolos e símbolos de conexão (padrão: todos os símbolos da página)
-Ids of the cable ducts and routing paths to run through, in order, and of the door crossings to take, comma separated	IDs das canaletas e caminhos de roteamento a percorrer, em ordem, e das passagens de porta a usar, separados por vírgula
-Ids of the cable ducts, routing paths and door crossings to avoid, comma separated	IDs das canaletas, caminhos de roteamento e passagens de porta a evitar, separados por vírgula
 Ids of the kept content (default: all of it)	Ids do conteúdo mantido (padrão: todo)
 Illuminance on the working plane the field is to reach, in lx; without: what the room asks for	Iluminância no plano de trabalho que o campo deve atingir, em lx; sem: o que a sala exige
 Illuminance outside that half of the daylight hours of a year reach, in lx; 0: not known	Iluminância externa que metade das horas de luz do dia de um ano atinge, em lx; 0: desconhecida
@@ -1202,6 +1200,7 @@ Removes the rule	Remove a regra
 Removes the wiring marks of wires that no longer exist	Remove as marcas de fiação de fios que não existem mais
 Renames a device with all its functions	Renomeia um dispositivo com todas as suas funções
 Renames a layer together with the layer of its items	Renomeia uma camada junto com a camada de seus itens
+Renames a line type of the line-type table; the shapes, layers, page templates, macros and revision styles that use it keep it	Renomeia um tipo de linha da tabela de tipos de linha; as formas, camadas, modelos de página, macros e estilos de revisão que o usam o mantêm
 Renames a structure identifier in the whole project: pages, devices, cables, definition and work areas	Renomeia um identificador de estrutura em todo o projeto: páginas, dispositivos, cabos, definição e áreas de trabalho
 Renames a title block of the project; the pages, page templates, plot frames and page types that chose it follow	Renomeia um selo do projeto; as páginas, modelos de página, molduras de plotagem e tipos de página que o escolheram o acompanham
 Renames the bus system	Renomeia o sistema de barramento

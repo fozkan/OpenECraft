@@ -299,7 +299,7 @@ Deletes a potential definition	Bir potansiyel tanımını siler
 Deletes a region; the devices in it take the structure of the place around	Bir bölgeyi siler; içindeki cihazlar çevresindeki yerin yapısını alır
 Deletes a report definition of the project	Projenin bir rapor tanımını siler
 Deletes a simulation scenario	Bir simülasyon senaryosunu siler
-Deletes a symbol from the symbols of the project; refused while it is placed	Projenin sembollerinden bir sembolü siler; yerleştirilmişse reddedilir
+Deletes a symbol from the symbols of the project; refused while it is placed. The answer lists the parts that name it: the built-in symbol of the kind stands in for it	Projenin sembollerinden bir sembolü siler; yerleştirilmişse reddedilir. Yanıt, sembolü belirten parçaları listeler: türün yerleşik sembolü onun yerini alır
 Deletes a title block of the project; the pages, page templates, plot frames and page types that chose it get the default	Projenin bir antedini siler; onu seçen sayfalar, sayfa şablonları, çizim çerçeveleri ve sayfa türleri varsayılanı alır
 Deletes a view definition of the project	Projenin bir görünüm tanımını siler
 Deletes a wire colour code of the project that no wire or potential uses	Hiçbir telin veya potansiyelin kullanmadığı bir proje tel renk kodunu siler
@@ -548,8 +548,6 @@ Identifier, e.g. A1 or CAB1	Tanımlayıcı, ör. A1 veya CAB1
 Ids of interruption points	Kesinti noktalarının kimlikleri
 Ids of page items	Sayfa öğelerinin kimlikleri
 Ids of symbols and connection symbols (default: all symbols of the page)	Sembol ve bağlantı sembolü kimlikleri (varsayılan: sayfanın tüm sembolleri)
-Ids of the cable ducts and routing paths to run through, in order, and of the door crossings to take, comma separated	Sırayla geçilecek kablo kanallarının ve yönlendirme yollarının ve kullanılacak kapı geçişlerinin kimlikleri, virgülle ayrılmış
-Ids of the cable ducts, routing paths and door crossings to avoid, comma separated	Kaçınılacak kablo kanallarının, yönlendirme yollarının ve kapı geçişlerinin kimlikleri, virgülle ayrılmış
 Ids of the kept content (default: all of it)	Saklanan içeriğin id değerleri (varsayılan: tümü)
 Illuminance on the working plane the field is to reach, in lx; without: what the room asks for	Alanın çalışma düzleminde ulaşması gereken aydınlık şiddeti, lx cinsinden; verilmezse: odanın istediği
 Illuminance outside that half of the daylight hours of a year reach, in lx; 0: not known	Bir yılın gün ışığı saatlerinin yarısının ulaştığı dış aydınlık şiddeti, lx cinsinden; 0: bilinmiyor
@@ -1231,6 +1229,7 @@ Removes the rule	Kuralı kaldırır
 Removes the wiring marks of wires that no longer exist	Artık var olmayan tellerin kablolama işaretlerini kaldırır
 Renames a device with all its functions	Bir cihazı tüm fonksiyonlarıyla birlikte yeniden adlandırır
 Renames a layer together with the layer of its items	Bir katmanı, öğelerinin katmanıyla birlikte yeniden adlandırır
+Renames a line type of the line-type table; the shapes, layers, page templates, macros and revision styles that use it keep it	Çizgi tipi tablosundaki bir çizgi tipini yeniden adlandırır; onu kullanan şekiller, katmanlar, sayfa şablonları, makrolar ve revizyon stilleri onu korur
 Renames a structure identifier in the whole project: pages, devices, cables, definition and work areas	Bir yapı tanımlayıcısını tüm projede yeniden adlandırır: sayfalar, cihazlar, kablolar, tanım ve çalışma alanları
 Renames a title block of the project; the pages, page templates, plot frames and page types that chose it follow	Projenin bir antedini yeniden adlandırır; onu seçen sayfalar, sayfa şablonları, çizim çerçeveleri ve sayfa türleri onu izler
 Renames an enclosure or room; its copper bars, manufacturing jobs, installation plan pages and place in the plant layout follow	Bir panoyu veya odayı yeniden adlandırır; bakır baraları, üretim işleri, tesisat planı sayfaları ve tesis yerleşimindeki yeri de güncellenir

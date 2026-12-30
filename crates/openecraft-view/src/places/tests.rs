@@ -51,6 +51,45 @@ fn a_free_channel_keeps_its_key_when_it_is_placed() {
     assert_eq!(line(&lines(&prj, &def), "plc:-A1:I0.3#2").3, Some((page, id)));
 }
 
+/// The demo with two stations of a rack each: `-A1` on the first, `-A9` (no channels) on the
+/// second, `-A3` (no channels) on none.
+fn two_stations() -> Project {
+    use openecraft_core::model::plc_hw::{Rack, Station};
+    let mut prj = demo_project();
+    for (n, (station, rack, card)) in [("S1", "0", "-A1"), ("S2", "1", "-A9")].into_iter().enumerate() {
+        let (id, rack_id) = (prj.new_id(), prj.new_id());
+        prj.plc.stations.push(Station { id, name: station.into(), racks: vec![Rack { id: rack_id, number: rack.into(), ..Default::default() }], ..Default::default() });
+        let c = prj.plc_cards.entry(card.into()).or_default();
+        (c.station, c.rack, c.rack_number, c.station_name) = (id, rack_id, String::new(), String::new());
+        c.slot = n.to_string();
+    }
+    prj.plc_cards.entry("-A3".into()).or_default();
+    prj
+}
+
+#[test]
+fn the_channels_know_their_station_and_rack_and_a_card_without_channels_has_a_row() {
+    let prj = two_stations();
+    let def = view("plc", &CHANNEL_NAMES);
+    let found = lines(&prj, &def);
+    let at = |i: usize, v: &str| found.iter().filter(|l| l.2[i] == v).count();
+    let a1 = found.iter().filter(|l| l.2[0] == "-A1").count();
+    assert!(a1 > 1);
+    assert_eq!((at(10, "S1"), at(11, "0")), (a1, a1), "every channel of -A1 is on S1, rack 0");
+    let (_, title, cells, place) = line(&found, "plc:-A9:");
+    assert_eq!((title.as_str(), &cells[10..12], *place), (tr("No channels"), &["S2".to_string(), "1".into()][..], None));
+    assert_eq!(&line(&found, "plc:-A3:").2[10..12], ["", ""]);
+
+    let (an, idx) = (Analysis::build(&prj), Index::build(&prj));
+    let rows = rows_in(&prj, &idx, Some(&an), &def).unwrap();
+    let count = |text: &str| tree(&prj, &def, &rows, &ViewParams { inputs: [("text".to_string(), text.to_string())].into(), ..Default::default() }).unwrap().count;
+    assert_eq!(count(""), found.len());
+    assert_eq!(count("s2"), 1, "by station");
+    assert_eq!(count("-a3"), 1, "by card");
+    assert_eq!(count("I0.3"), found.iter().filter(|l| l.2[1].contains("I0.3")).count(), "by address");
+    assert!(count("I0.3") >= 1);
+}
+
 #[test]
 fn a_spare_terminal_and_an_unused_pin_have_keys_of_their_own() {
     let mut prj = demo_project();
@@ -188,4 +227,15 @@ fn the_sides_are_filtered_by_a_stored_filter_the_inputs_and_sorted() {
     def.filter = "contains(lower(plug.function_text), \"valve\") and not plug.side = \"female\" and plug.placed and device.tag = \"-XP9\"".into();
     let found = rows_in(&prj, &idx, Some(&an), &def).unwrap();
     assert_eq!((found.error.as_deref(), found.rows.len()), (None, 1));
+}
+
+/// A symbolic address determined by target tracking is shown and found like one entered.
+#[test]
+fn a_channel_shows_the_symbolic_address_determined() {
+    let mut prj = demo_project();
+    let def = view("plc", &CHANNEL_NAMES);
+    let symbolic = |prj: &Project| lines(prj, &def).into_iter().find(|l| l.2[1] == "I0.0").unwrap().2[9].clone();
+    assert_eq!(symbolic(&prj), "");
+    openecraft_core::settings::set(&mut prj, openecraft_core::settings::PLC_SYMBOLIC_AUTOMATIC, "true").unwrap();
+    assert!(symbolic(&prj).ends_with("-B1"));
 }

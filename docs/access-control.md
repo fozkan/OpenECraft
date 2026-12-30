@@ -13,8 +13,8 @@ and what they may do comes from **roles** given to them or their **groups** by
 ## Remembered project-server sign-ins
 
 In the editor's **Project server** pane, **Keep me signed in** is an explicit,
-optional setting for the selected server and account. On Windows, only the account
-session token goes into Windows Credential Manager. Passwords are never persisted.
+optional setting for the selected server and account. Only the account session token
+goes into Windows Credential Manager or the macOS Keychain. Passwords are never persisted.
 App settings contain only server/account metadata and the opt-in, independently
 per account so another editor window cannot disable a different account's sign-in.
 The complete server identity includes scheme, host, effective port and base path;
@@ -54,9 +54,9 @@ writes a new opt-out: another window may already have remembered a newer sign-in
 Directory logins keep their opt-in under the account name confirmed by the server,
 including when the typed name was domain-qualified or a user principal name.
 
-The browser, macOS and Linux currently offer session-only sign-in. Their checkbox
+The browser and Linux currently offer session-only sign-in. Their checkbox
 is disabled with an explanation; there is no token/password fallback in local
-storage, IndexedDB, ordinary settings or project files. Windows support reuses the
+storage, IndexedDB, ordinary settings or project files. Windows and macOS reuse the
 existing OS credential backend also used for EPLAN PATs, with a separate namespace.
 These session/platform functions do not change project commands or the plugin API.
 
@@ -67,9 +67,9 @@ own metadata folder and unique credential keys, which the test removes afterward
 ## Remembered parts-server sign-ins
 
 The parts pane of the editor and the parts manager have **Remember sign-in** next to
-the sign-in fields (on by default, Windows only). After a successful sign-in the
-session token of the parts server goes into Windows Credential Manager under the
-server's scheme, host, port and path (HTTP and HTTPS stay apart; never the password).
+the sign-in fields (on by default, Windows and macOS). After a successful sign-in the
+session token of the parts server goes into Windows Credential Manager or the macOS
+Keychain under the server's scheme, host, port and path (HTTP and HTTPS stay apart; never the password).
 **Sign out** removes it, as does signing in with the box cleared.
 
 - The editor checks the connection when the data portal opens and the parts manager
@@ -146,15 +146,15 @@ OAuth, so the server takes the user from that token:
   and a web editor on the same host use the sign-in of the web browser. The desktop
   editor offers *Sign in with Cloudflare Access* in the project server settings when
   Access asks for it and then sends the token of Access with every request (renewed
-  in time, kept for this Windows user); on the local network it reaches the server
+  in time, kept for this user of the computer); on the local network it reaches the server
   directly with the server's own sign-in.
 - **Sign-in with Cloudflare Access** (editor, parts manager, `parts_sign_in_access`):
   OpenECraft reads the OAuth metadata Access publishes
   (`/.well-known/oauth-protected-resource`, `/.well-known/oauth-authorization-server`),
   registers itself as a client with a redirect to a port of `127.0.0.1`, opens the
   sign-in page in the web browser (PKCE S256) and exchanges the answer for an access
-  token and a refresh token. They are kept in Windows Credential Manager under the
-  server's host, port and path (HTTPS only) and renewed shortly before the access token
+  token and a refresh token. They are kept in Windows Credential Manager or the macOS
+  Keychain under the   server's host, port and path (HTTPS only) and renewed shortly before the access token
   expires; a refused renewal removes the sign-in. Every request sends the access token
   as `Authorization: Bearer`, which Access replaces with its token of the user. **Sign
   out** and `parts_sign_out_access` remove it. Code: `openecraft_client::access`.
@@ -199,8 +199,8 @@ The parts server runs on a Linux host next to cloudflared, which forwards
    in the application's advanced settings, with *Allow loopback clients*. The editor and
    the parts manager then show **Sign in with Cloudflare Access** when Access asks for a
    sign-in, and the command line and MCP have the tool `parts_sign_in_access`: the web
-   browser opens the sign-in with Entra ID, and the sign-in is saved for the Windows user
-   in Credential Manager, shared by all of them (see below). Other MCP clients sign in
+   browser opens the sign-in with Entra ID, and the sign-in is saved for the user of the
+   computer in the credential store of the system, shared by all of them (see below). Other MCP clients sign in
    with OAuth on their own. Scripts can use a
    [service token](https://developers.cloudflare.com/cloudflare-one/access-controls/service-credentials/service-tokens/)
    with a policy *Service Auth*: they send `CF-Access-Client-Id` and
@@ -289,6 +289,10 @@ Parts server (the scope of a grant is a manufacturer, or one catalog as `catalog
 Built-in roles: `reader` (read), `manufacturer` and `editor` (read, edit_parts,
 delete_parts, edit_catalogs), `admin` (everything). An account's own role still works
 as before: a manufacturer user has the manufacturer role on their manufacturer only.
+The EPLAN code and the name of a manufacturer (`SIE` and `Siemens`,
+[codes in use](features/parts.md#codes-in-use)) are the same scope, for accounts and for
+grants. A grant with wildcards gives rights only on what it matches as written; a deny grant
+with wildcards applies when it matches the code or the name.
 
 The rights on a part or a catalog are those on its manufacturer together with those on
 its catalog (`catalog:siemens`): a grant on a catalog lets users and groups change the

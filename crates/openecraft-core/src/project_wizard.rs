@@ -16,6 +16,7 @@
 use crate::grid::{self, Profile, Rules, Site};
 use crate::model::electrical::Earthing;
 use crate::parts::cabinet::{self, MeterMounting, Need, PanelData, PanelRole, Role};
+use crate::parts::tidy::shown_manufacturer;
 use crate::parts::Part;
 use openecraft_i18n::{tr, tr_fmt};
 use serde::{Deserialize, Serialize};
@@ -336,8 +337,9 @@ pub fn cabinet_makers(parts: &[Part]) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     for c in parts.iter().filter(|p| cabinet::cabinet(p).is_some()) {
         let meters = c.accessories.iter().any(|a| parts.iter().any(|p| &p.number == a && cabinet::panel(p).is_some_and(|d| d.role == PanelRole::Meter)));
-        if meters && !out.iter().any(|m| m.eq_ignore_ascii_case(&c.manufacturer)) {
-            out.push(c.manufacturer.clone());
+        let maker = shown_manufacturer(&c.manufacturer);
+        if meters && !out.iter().any(|m| m.eq_ignore_ascii_case(maker)) {
+            out.push(maker.to_string());
         }
     }
     out.sort_by(|a, b| crate::model::natural_cmp(a, b));
@@ -534,7 +536,7 @@ struct System<'a> {
 fn system<'a>(parts: &'a [Part], maker: &str, rows: u32) -> System<'a> {
     let cabinets: Vec<&Part> = parts
         .iter()
-        .filter(|p| p.manufacturer.eq_ignore_ascii_case(maker) && cabinet::cabinet(p).is_some_and(|c| c.rows == rows))
+        .filter(|p| shown_manufacturer(&p.manufacturer).eq_ignore_ascii_case(shown_manufacturer(maker)) && cabinet::cabinet(p).is_some_and(|c| c.rows == rows))
         .collect();
     let mut panels: Vec<(&Part, PanelData)> = Vec::new();
     for c in &cabinets {

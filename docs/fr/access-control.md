@@ -14,8 +14,9 @@ projets) ou par fabricant (serveur d'articles).
 ## Connexions mémorisées au serveur de projets
 
 Dans le volet **Serveur de projets** de l'éditeur, **Rester connecté** est un réglage
-explicite et facultatif pour le serveur et le compte sélectionnés. Sous Windows, seul le
-jeton de session du compte va dans le Gestionnaire d'identification de Windows. Les mots de
+explicite et facultatif pour le serveur et le compte sélectionnés. Seul le jeton de
+session du compte va dans le Gestionnaire d'identification de Windows ou le trousseau de
+macOS. Les mots de
 passe ne sont jamais conservés. Les paramètres de l'application ne contiennent que les
 métadonnées du serveur/du compte et le choix explicite, indépendamment pour chaque compte,
 de sorte qu'une autre fenêtre de l'éditeur ne peut pas désactiver la connexion d'un autre
@@ -64,10 +65,10 @@ récente. Les connexions par annuaire gardent leur choix explicite sous le nom d
 confirmé par le serveur, y compris lorsque le nom saisi était qualifié par un domaine ou
 était un nom d'utilisateur principal.
 
-Le navigateur, macOS et Linux n'offrent actuellement qu'une connexion limitée à la session.
+Le navigateur et Linux n'offrent actuellement qu'une connexion limitée à la session.
 Leur case à cocher est désactivée avec une explication ; il n'y a pas de repli par
 jeton/mot de passe dans le stockage local, IndexedDB, les paramètres ordinaires ou les
-fichiers de projet. La prise en charge de Windows réutilise le service d'identifiants
+fichiers de projet. Windows et macOS réutilisent le service d'identifiants
 existant du système d'exploitation, utilisé aussi pour les PAT EPLAN, avec un espace de
 noms séparé. Ces fonctions de session/de plateforme ne modifient ni les commandes de projet
 ni l'API des plugins.
@@ -80,9 +81,9 @@ que le test retire ensuite.
 ## Connexions mémorisées au serveur d'articles
 
 Le volet des articles de l'éditeur et le gestionnaire d'articles ont **Mémoriser la
-connexion** à côté des champs de connexion (activé par défaut, Windows seulement). Après une
+connexion** à côté des champs de connexion (activé par défaut, sous Windows et macOS). Après une
 connexion réussie, le jeton de session du serveur d'articles va dans le Gestionnaire
-d'identification de Windows sous le schéma, l'hôte, le port et le chemin du serveur (HTTP et
+d'identification de Windows ou le trousseau de macOS sous le schéma, l'hôte, le port et le chemin du serveur (HTTP et
 HTTPS restent distincts ; jamais le mot de passe). **Se déconnecter** le retire, tout comme
 une connexion avec la case décochée.
 
@@ -168,7 +169,7 @@ d'Access, de sorte que le serveur prend l'utilisateur de ce jeton :
   connexion du navigateur. L'éditeur de bureau propose *Se connecter avec Cloudflare
   Access* dans les réglages du serveur de projets quand Access le demande, puis envoie
   le jeton d'Access avec chaque requête (renouvelé à temps, gardé pour cet utilisateur
-  Windows) ; sur le réseau local, il atteint le serveur directement avec la connexion
+  de l'ordinateur) ; sur le réseau local, il atteint le serveur directement avec la connexion
   propre au serveur.
 - **Connexion avec Cloudflare Access** (éditeur, gestionnaire d'articles,
   `parts_sign_in_access`) : OpenECraft lit les métadonnées OAuth publiées par Access
@@ -176,7 +177,7 @@ d'Access, de sorte que le serveur prend l'utilisateur de ce jeton :
   s'enregistre comme client avec une redirection vers un port de `127.0.0.1`, ouvre la
   page de connexion dans le navigateur web (PKCE S256) et échange la réponse contre un
   jeton d'accès et un jeton d'actualisation. Ils sont conservés dans le Gestionnaire
-  d'identification Windows sous l'hôte, le port et le chemin du serveur (HTTPS seulement)
+  d'identification de Windows ou le trousseau de macOS sous l'hôte, le port et le chemin du serveur (HTTPS seulement)
   et renouvelés peu avant l'expiration du jeton d'accès ; un renouvellement refusé
   supprime la connexion. Chaque requête envoie le jeton d'accès comme
   `Authorization: Bearer`, qu'Access remplace par son jeton de l'utilisateur.
@@ -226,8 +227,8 @@ Le serveur d'articles fonctionne sur un hôte Linux à côté de cloudflared, qu
    et le gestionnaire d'articles affichent alors **Se connecter avec Cloudflare Access**
    quand Access demande une connexion, et la ligne de commande et MCP ont l'outil
    `parts_sign_in_access` : le navigateur web ouvre la connexion avec Entra ID, et la
-   connexion est enregistrée pour l'utilisateur Windows dans le Gestionnaire
-   d'identification, partagée par tous (voir ci-dessous). Les autres clients MCP se
+   connexion est enregistrée pour l'utilisateur de l'ordinateur dans le
+   gestionnaire d'identifiants du système, partagée par tous (voir ci-dessous). Les autres clients MCP se
    connectent eux-mêmes avec OAuth. Les scripts peuvent utiliser un
    [jeton de service](https://developers.cloudflare.com/cloudflare-one/access-controls/service-credentials/service-tokens/)
    avec une politique *Service Auth* : ils envoient `CF-Access-Client-Id` et
@@ -319,6 +320,11 @@ Serveur d'articles (la portée d'une attribution est un fabricant, ou un catalog
 Rôles intégrés : `reader` (read), `manufacturer` et `editor` (read, edit_parts,
 delete_parts, edit_catalogs), `admin` (tout). Le rôle propre d'un compte fonctionne toujours
 comme auparavant : un utilisateur fabricant n'a le rôle de fabricant que sur son fabricant.
+Le code EPLAN et le nom d'un fabricant (`SIE` et `Siemens`,
+[codes utilisés](features/parts.md#codes-utilisés)) sont la même portée, pour les comptes et
+pour les attributions. Une attribution avec des caractères génériques ne donne des droits que
+sur ce qui y correspond tel qu'il est écrit ; une attribution de refus avec des caractères
+génériques s'applique quand elle correspond au code ou au nom.
 
 Les droits sur un article ou un catalogue sont ceux sur son fabricant réunis à ceux sur son
 catalogue (`catalog:siemens`) : une attribution sur un catalogue permet à des utilisateurs

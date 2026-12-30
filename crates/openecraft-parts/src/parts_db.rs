@@ -5,7 +5,7 @@
 //! [`PartsDb::iter`] asks for it. A clone shares what was read. A database of parts in memory
 //! ([`PartsDb::new`]) holds them whole.
 
-use crate::{natural_cmp, Part};
+use crate::{natural_cmp, Manufacturers, Part};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::sync::{Arc, OnceLock};
@@ -21,6 +21,8 @@ pub struct PartsDb {
     /// The parts known by their summary only, by number: the part once read.
     unread: HashMap<String, Arc<OnceLock<Part>>>,
     loader: Option<Loader>,
+    /// The manufacturers of the parts, with the changes of the user.
+    pub manufacturers: Manufacturers,
 }
 
 impl Default for PartsDb {
@@ -35,41 +37,45 @@ impl std::fmt::Debug for PartsDb {
     }
 }
 
-/// Equal when they hold the same parts: a part both know by the same summary and not read
+/// Equal when they hold the same manufacturers and parts: a part both know by the same summary and not read
 /// since (or read once for both) is not read to tell.
 impl PartialEq for PartsDb {
     fn eq(&self, other: &Self) -> bool {
-        self.parts.len() == other.parts.len() && self.parts.iter().zip(&other.parts).all(|(a, b)| a.number == b.number && (self.shares(a, other) || self.whole(a) == other.whole(b)))
+        self.manufacturers == other.manufacturers && self.parts.len() == other.parts.len() && self.parts.iter().zip(&other.parts).all(|(a, b)| a.number == b.number && (self.shares(a, other) || self.whole(a) == other.whole(b)))
     }
 }
 
-/// The parts database as the applications store it: `{ "parts": [ … ] }`, every part whole.
+/// The parts database as the applications store it: `{ "parts": [ … ] }`, every part whole, and
+/// the changed manufacturers, if any.
 #[derive(Serialize)]
 struct Out<'a> {
     parts: Vec<&'a Part>,
+    #[serde(skip_serializing_if = "Manufacturers::is_built_in")]
+    manufacturers: &'a Manufacturers,
 }
 
 #[derive(Deserialize)]
 #[serde(default)]
 struct In {
     parts: Vec<Part>,
+    manufacturers: Manufacturers,
 }
 
 impl Default for In {
     fn default() -> Self {
-        In { parts: crate::default_catalog() }
+        In { parts: crate::default_catalog(), manufacturers: Manufacturers::default() }
     }
 }
 
 impl Serialize for PartsDb {
     fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        Out { parts: self.iter().collect() }.serialize(serializer)
+        Out { parts: self.iter().collect(), manufacturers: &self.manufacturers }.serialize(serializer)
     }
 }
 
 impl<'de> Deserialize<'de> for PartsDb {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        In::deserialize(deserializer).map(|db| PartsDb::new(db.parts))
+        In::deserialize(deserializer).map(|db| PartsDb { manufacturers: db.manufacturers, ..PartsDb::new(db.parts) })
     }
 }
 
@@ -82,7 +88,7 @@ impl From<Vec<Part>> for PartsDb {
 impl PartsDb {
     /// A database of `parts`, held whole.
     pub fn new(parts: Vec<Part>) -> PartsDb {
-        PartsDb { parts, unread: HashMap::new(), loader: None }
+        PartsDb { parts, unread: HashMap::new(), loader: None, manufacturers: Manufacturers::default() }
     }
 
     /// A database of the parts of `summaries` (number and the fields of the tree and the
@@ -90,7 +96,7 @@ impl PartsDb {
     pub fn on_demand(summaries: Vec<Part>, loader: Loader) -> PartsDb {
         let mut unread = HashMap::with_capacity(summaries.len());
         let parts = summaries.into_iter().filter(|p| unread.insert(p.number.clone(), Arc::new(OnceLock::new())).is_none()).collect();
-        PartsDb { parts, unread, loader: Some(loader) }
+        PartsDb { parts, unread, loader: Some(loader), manufacturers: Manufacturers::default() }
     }
 
     /// The database as the applications store it between sessions.
@@ -263,10 +269,10 @@ impl PartsDb {
     }
 
     /// Back to the example catalog a fresh database starts with: every imported or
-    /// edited part is dropped. Returns how many parts the database held before.
+    /// edited part is dropped, the manufacturers stay. Returns how many parts the database held before.
     pub fn reset(&mut self) -> usize {
         let before = self.parts.len();
-        *self = PartsDb::default();
+        *self = PartsDb { manufacturers: std::mem::take(&mut self.manufacturers), ..PartsDb::default() };
         before
     }
 

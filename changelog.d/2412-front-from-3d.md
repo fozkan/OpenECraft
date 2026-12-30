@@ -1,0 +1,1 @@
+- **2D front view from the 3D model:** a part with a 3D model and no front view of its own gets one with *Graphics › Create from the 3D model*: the edges, outlines and colour borders visible from the front, without hidden lines and without the facets of round surfaces, in the editor and in the parts manager (#2412).

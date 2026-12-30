@@ -651,3 +651,33 @@ fn the_title_of_an_example_is_shown_without_its_number() {
     assert_eq!(plain_title("Conveyor 2"), "Conveyor 2");
     assert_eq!(plain_title("Conveyor"), "Conveyor");
 }
+
+/// Roadmap 2.24: the station follows its values in place, and is as clean in each state as it comes.
+#[test]
+fn configured_pump_station_follows_its_configuration() {
+    use crate::config::instances::{behind, generate, plan, Run};
+    use crate::macro_class::instances::{set_values, Given};
+    let (prj, _) = checked("configured_pump_station");
+    let id = prj.configuration.instances[0].id;
+    let paths = |prj: &Project| prj.pages.iter().filter_map(|p| Some((p.component_of(id)?.to_string(), p.name.clone()))).collect::<Vec<_>>();
+    let named = |list: &[(&str, &str)]| list.iter().map(|(path, name)| (path.to_string(), name.to_string())).collect::<Vec<_>>();
+    assert_eq!(paths(&prj), named(&[("supply", "2.1"), ("pump[1]", "2.2"), ("pump[2]", "2.3")]));
+    assert!(prj.devices.contains_key("=PU1+P2-M1"));
+    let folder = crate::storage::join(&crate::storage::split(&prj).unwrap()).unwrap().0;
+    for prj in [&prj, &Project::from_json(&prj.to_json()).unwrap(), &folder] {
+        assert_eq!(plan(prj, id, &Default::default(), &Default::default()).unwrap(), Run::default());
+        assert!(behind(prj).is_empty());
+    }
+    let mut prj = prj;
+    for (values, pages) in [([("pumps", "4"), ("power", "0.75"), ("heater", "true")], 6), ([("pumps", "3"), ("power", "1.5"), ("heater", "false")], 4), ([("pumps", "1"), ("power", "0.75"), ("heater", "true")], 3)] {
+        let given: Given = values.iter().map(|(name, value)| (name.to_string(), Some(value.to_string()))).collect();
+        set_values(&mut prj, id, &given, &Given::new()).unwrap();
+        let run = generate(&mut prj, id).unwrap();
+        assert!(run.conflicts.is_empty() && run.edits.is_empty() && run.errors.is_empty() && run.kept_devices.is_empty(), "{run:#?}");
+        assert_eq!(paths(&prj).len(), pages);
+        number_wires(&mut prj);
+        let problems: Vec<String> = Analysis::build(&prj).issues.iter().filter(|i| i.severity <= Severity::Warning).map(|i| i.message()).collect();
+        assert!(problems.is_empty(), "{values:?}: {problems:#?}");
+        assert_eq!(plan(&prj, id, &Default::default(), &Default::default()).unwrap(), Run::default(), "numbering is no change");
+    }
+}

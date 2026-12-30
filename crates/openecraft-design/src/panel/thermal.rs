@@ -11,7 +11,6 @@
 //! room air, which the devices do not heat up, only their plumes rise above them.
 
 use crate::panel::EnclosureExt;
-use super::checks::data_number;
 use super::{part_by_number, Enclosure, Face, ItemKind, PanelItem};
 use crate::climate::{self, Cooling};
 use crate::geom::{p, P, R};
@@ -207,23 +206,38 @@ pub fn heat_map(prj: &Project, e: &Enclosure) -> HeatMap {
 /// Highest ambient temperature of a part (`Max temperature: 55 °C`, the upper end
 /// of `Operating temperature: -25 … 60 °C`).
 pub fn temperature_limit(part: &Part) -> Option<f32> {
-    if let Some(v) = data_number(part, "Max temperature") {
+    if let Some(v) = part.data_value("Max temperature").and_then(|v| crate::parts::celsius(&v)) {
         return Some(v);
     }
     let v = part.tech_value("Operating temperature").or_else(|| part.tech_value("Ambient temperature"))?;
+    let text = v.replace("...", " ").replace('…', " ") + " ";
+    // Every number with the text after it.
     let mut nums = Vec::new();
     let mut cur = String::new();
-    for ch in v.replace("...", " ").replace('…', " ").chars().chain([' ']) {
+    for (at, ch) in text.char_indices() {
         if ch.is_ascii_digit() || ch == '.' || ch == ',' || (ch == '-' && cur.is_empty()) || (ch == '+' && cur.is_empty()) {
             cur.push(ch);
         } else if !cur.is_empty() {
             if let Ok(n) = cur.replace(',', ".").parse::<f32>() {
-                nums.push(n);
+                nums.push((n, text[at..].trim_start()));
             }
             cur.clear();
         }
     }
-    nums.into_iter().reduce(f32::max)
+    // `-13 … 140 °F`: a number without a unit has the one of the next number.
+    let mut unit = "";
+    let mut limit = None;
+    for (n, rest) in nums.into_iter().rev() {
+        let degree = rest.trim_start_matches(['°', 'º']).trim_start();
+        let word = degree.split(|c: char| !c.is_alphanumeric() && !matches!(c, '\u{2103}' | '\u{2109}')).next().unwrap_or_default();
+        // Another word is a unit only behind a degree sign (`0 to 55 °C`).
+        if degree.len() < rest.len() || matches!(word, "C" | "c" | "\u{2103}" | "F" | "f" | "\u{2109}" | "K") {
+            unit = word;
+        }
+        let t = crate::parts::celsius(&format!("{n} {unit}"))?;
+        limit = Some(limit.map_or(t, |l: f32| l.max(t)));
+    }
+    limit
 }
 
 /// Air temperature at a device on the plate and its limit.

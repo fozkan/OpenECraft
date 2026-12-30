@@ -401,10 +401,14 @@ fn portable_clip_installs_definitions_without_overwriting_local_edits() {
     clip.symbol_defs.push(definition.clone());
     clip.symbols.push(SymbolInst { id: 1, sym: definition.key.clone(), pos: p(10., 10.), ..Default::default() });
     project.symbols.push(openecraft_core::symlib::UserSymbol { name: "Locally edited".into(), ..definition });
+    let function = openecraft_core::parts::FunctionTemplate { symbol: "user:portable".into(), ..Default::default() };
+    clip.parts.push(Part { number: "P1".into(), symbol: "user:portable".into(), plan_symbol: "user:portable".into(), functions: vec![function], ..Default::default() });
     paste(&mut project, 0, &clip, p(40., 40.));
     assert_eq!(project.symbols.len(), 2);
     assert_eq!(project.symbols[0].name, "Locally edited");
     assert_eq!(project.pages[0].symbols[0].sym, "user:portable_import_1");
+    let part = &project.parts[0];
+    assert_eq!([part.symbol.as_str(), &part.plan_symbol, &part.functions[0].symbol], ["user:portable_import_1"; 3]);
     paste(&mut project, 0, &clip, p(80., 40.));
     assert_eq!(project.symbols.len(), 2);
     let restored = Clip::from_text(&clip.to_text()).unwrap();

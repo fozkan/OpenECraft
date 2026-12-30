@@ -10,6 +10,7 @@ use crate::model::options::Item;
 use crate::model::standards::GENERAL;
 use crate::model::symlib::{SymbolList, UserSymbol};
 use crate::model::{Page, PageList, Project, SymbolInst};
+use openecraft_parts::Part;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
@@ -74,7 +75,17 @@ impl Keys {
 
     fn fix_clip(&self, clip: &mut Clip) {
         clip.symbols.iter_mut().for_each(|s| self.fix(&mut s.sym));
-        clip.parts.iter_mut().for_each(|p| self.fix(&mut p.symbol));
+        clip.parts.iter_mut().for_each(|p| self.fix_part(p));
+    }
+
+    fn on_part(&self, p: &Part) -> bool {
+        [&p.symbol, &p.plan_symbol].into_iter().chain(p.functions.iter().map(|f| &f.symbol)).any(|s| self.of(s).is_some())
+    }
+
+    fn fix_part(&self, p: &mut Part) {
+        self.fix(&mut p.symbol);
+        self.fix(&mut p.plan_symbol);
+        p.functions.iter_mut().for_each(|f| self.fix(&mut f.symbol));
     }
 }
 
@@ -169,13 +180,12 @@ impl Project {
             }
         }
         self.page_templates.iter_mut().chain(libraries.values_mut().flat_map(|l| l.page_template.iter_mut())).for_each(|t| keys.fix_clip(&mut t.content));
-        for m in self.component_classes.iter_mut().filter(|m| clips(m).any(|c| keys.names(&c.symbols) || c.parts.iter().any(|p| keys.of(&p.symbol).is_some()))) {
+        for m in self.component_classes.iter_mut().filter(|m| clips(m).any(|c| keys.names(&c.symbols) || c.parts.iter().any(|p| keys.on_part(p)))) {
             let m = m.make_mut();
             std::iter::once(&mut m.clip).chain(m.variants.iter_mut().map(|v| &mut v.clip)).chain(m.representations.iter_mut().map(|r| &mut r.clip)).for_each(|c| keys.fix_clip(c));
         }
         for p in &mut self.parts {
-            keys.fix(&mut p.symbol);
-            keys.fix(&mut p.plan_symbol);
+            keys.fix_part(p);
         }
         self.property_db.functions.iter_mut().for_each(|f| keys.fix(&mut f.symbol));
         for (old, new) in &keys.renamed {

@@ -45,6 +45,12 @@ pub const PART_CURRENCY: &str = "project.part_currency";
 /// (roadmap 2.33, AG-15).
 pub const REGENERATE_REPORT_BLOCKS: &str = "project.regenerate_report_blocks";
 
+/// A PLC point without a symbolic address entered shows the one target tracking determines (F10.6, E-10-037).
+pub const PLC_SYMBOLIC_AUTOMATIC: &str = "project.plc_symbolic_automatic";
+
+/// A PLC point whose target tracking finds nothing, or that skips it, is determined its address (E-10-038).
+pub const PLC_SYMBOLIC_FALLBACK: &str = "project.plc_symbolic_fallback";
+
 /// Environment variable naming the settings file of the company level.
 pub const COMPANY_VAR: &str = "OPENECRAFT_COMPANY_SETTINGS";
 

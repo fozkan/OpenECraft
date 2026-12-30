@@ -103,3 +103,15 @@ fn the_variants_of_a_replaced_part_follow_it_unless_they_came_with_it() {
     db.change("B", |p| p.number = "A".into());
     assert!(db.iter().filter(|p| p.is_variant()).all(|p| p.variant_of == "A"));
 }
+
+#[test]
+fn the_manufacturers_are_stored_with_the_parts_and_stay_on_a_reset() {
+    let mut db = PartsDb::new(vec![part("A", "")]);
+    assert_eq!(serde_json::from_str::<serde_json::Value>(&db.to_json()).unwrap().as_object().unwrap().len(), 1, "as before without a change");
+    let before = db.clone();
+    db.manufacturers.set(None, "ACME", "Acme Controls").unwrap();
+    assert_ne!(db, before, "a change to save");
+    assert_eq!(PartsDb::from_json(&db.to_json()).unwrap(), db);
+    db.reset();
+    assert_eq!(db.manufacturers.name("ACME"), Some("Acme Controls"));
+}

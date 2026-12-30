@@ -261,8 +261,8 @@ comprobación, cada uno el objeto `issue:<key>` de su hallazgo; nombres `issue.s
 (raíz `comment`: los comentarios de la revisión, `comment:<id>`; nombres `comment.number`, `comment.status`,
 `comment.page`, `comment.author`, `comment.date`, `comment.text`, `comment.done`) son lo que muestran el panel
 Mensajes y la lista del panel Comentarios. Las vistas `plc` (raíz `plc_point`: los canales de las tarjetas PLC,
-también los que no tienen símbolo; nombres `channel.card`, `channel.address`, `channel.name`, `channel.terminal`,
-`channel.kind`, `channel.text`, `channel.connected`, `channel.location`, `channel.placed`), `terminal_strips` (raíz
+también los que no tienen símbolo, por estación y bastidor, y una fila para una tarjeta sin canales; nombres `channel.card`, `channel.address`, `channel.name`, `channel.terminal`,
+`channel.kind`, `channel.text`, `channel.connected`, `channel.location`, `channel.placed`, `channel.symbolic`, `channel.station`, `channel.rack`, `channel.type`; `plc_by_type` las agrupa por el tipo de tarjeta), `terminal_strips` (raíz
 `strip_terminal`: bornes y bornes de reserva; `strip.tag`, `strip.terminal`, `strip.spare`) y `plugs` (raíz
 `plug_contact`: pines y pines sin usar de los artículos de conector; `plug.tag`, `plug.pin`, `plug.connected`,
 `plug.placed`) son las de los paneles PLC y Regletas / conectores, `plug_sides` (raíz `plug_side`: una fila por cada lado de un pin; `plug.tag`, `plug.pin`, `plug.side`, `plug.housing`, `plug.contacts`, `plug.connected`,
@@ -1066,6 +1066,8 @@ línea. `create_harness` (`tag`, o el siguiente identificador libre en `structur
 `part`, `length`) y `delete_harness` crean, cambian y eliminan un mazo; `assign_harness` (`harness`, `connections`) pone
 conexiones en él, cada una por sus dos extremos (`-S1:13|-K1:A1`) o por su clave, separadas por punto y coma, y las saca
 con un `harness` vacío.
+`place_harness` (`harness`, `enclosure`) tiende un mazo en una envolvente, de modo que su topología guardada se mueve con
+ella y los nodos de sus conectores están en sus aparatos, y `release_harness` lo saca de nuevo.
 El número de una conexión está en sus puntos de definición (los puntos colocados primero:
 en una conexión entre dos puntos de conexión el más cercano a su origen a lo largo de los
 hilos, si no el ID más bajo); la comprobación `conflicting_definition_points` informa de
@@ -1119,6 +1121,8 @@ Puntos PLC y accionamientos (F10.1): `set_plc_point` establece el grupo de defin
 Canales PLC (F10.2): `set_plc_point` también establece la designación del canal de un punto (`channel`, la propiedad `plc.channel_designation`), su tipo de señal (`signal_type`: `DI`, `DO`, `AI`, `AO`, `F-DI`, `F-DO`, o dos de ellos como `DI/DO` para un punto multifunción, `plc.signal_type`), su rango de señal (`signal_range`, `plc.signal_range`) y su tipo de datos (`data_type`, `plc.data_type`). Un punto sin valor propio muestra el del punto que su tarjeta conserva con su designación y, después, el de la plantilla de función del artículo de la tarjeta que rellena: una plantilla tiene los campos opcionales `channel`, `signal_type`, `signal_range` y `data_type`. `get_plc_points` da `signal_type`, `signal_range` y `placed`; un punto de dos funciones tiene el tipo de ambas (`DI/DO`), y su dirección y su dirección PLC siguen siendo las de su símbolo. `set_plc_card_point` conserva un punto en una tarjeta sin símbolo colocado (`card`, `designation` única en la tarjeta, datos de canal, `address`, `symbolic`, `comment`; `remove`): `get_plc_points` lo lista con `placed: false` y las funciones no colocadas lo ofrecen hasta que se coloca un punto de la tarjeta con su designación. Las funciones PLC abiertas del artículo de una tarjeta sin descripción de dispositivo también se ofrecen allí, con su canal y su rango de señal.
 
 Canales de seguridad, puntos de alimentación y adopción del identificador (F10.2): los puntos de seguridad de una tarjeta (tipo de señal `F-DI` o `F-DO`, o la propiedad `plc.fail_safe`) que comparten una designación de canal son un par de canales de seguridad, del que un punto es el activo (`set_plc_point` `active`, la propiedad `plc.active_channel`); `get_plc_points` da `fail_safe` y `active`. `terminal_strips_and_plc` informa de un par sin punto activo o con varios; los puntos de un par comparten su dirección simbólica, que ningún otro punto ni otro par puede usar. Un punto de alimentación (`power_supply`) sin designación de canal propia muestra el canal del punto de E/S más cercano de su tarjeta por encima de él en su página. Un punto PLC suelto que se coloca toma la tarjeta de la caja de dispositivo en la que está, luego la del símbolo PLC en la dirección de búsqueda de la página (`page.search_direction`, `project.search_direction`) y luego la tarjeta colocada en último lugar.
+
+Direcciones simbólicas (F10.6): un punto PLC tiene tres direcciones simbólicas. La introducida (`symbolic` de `set_plc_point`, la propiedad `plc.symbolic`) prevalece sobre la determinada; la mostrada es la introducida, si no la determinada, y las exportaciones de la tabla de símbolos, los informes PLC y la comprobación de direcciones simbólicas usadas dos veces toman la mostrada. Con el ajuste de proyecto `project.plc_symbolic_automatic` (`set_setting`) el seguimiento de destino la determina: la identificación del dispositivo al que lleva la conexión del punto a través de bornes y conectores, si no el borne o conector alcanzado en último lugar. Con `project.plc_symbolic_fallback` un punto cuya búsqueda no encuentra nada recibe su dirección. `target_search: false` (la propiedad `plc.no_target_search`) omite la búsqueda, de modo que se aplica la alternativa. `get_plc_points` da `symbolic` (la mostrada), `symbolic_entered` y `symbolic_determined`.
 
 Las áreas de direcciones (`areas` de un módulo en `get_plc_hardware`, como `I0:16`: entradas o salidas, byte inicial, tamaño en bits) se derivan de los bytes iniciales y de la descripción de una tarjeta. `set_plc_card` toma `areas` para guardarlas, lo que también fija los bytes iniciales; un nuevo byte inicial desplaza consigo las áreas guardadas, y un texto vacío vuelve a las derivadas. `plc_hardware` informa de dos tarjetas de un mismo espacio de direcciones cuyas áreas comparten un bit. `terminal_strips_and_plc` informa de una dirección simbólica usada por más de un punto de un espacio de direcciones, sin distinguir mayúsculas y minúsculas.
 
@@ -1195,6 +1199,12 @@ en su lugar.
 `place_cabinet_device` y `place_accessory` traen los demás elementos de la macro 3D, en un grupo con el elemento
 colocado, y los listan en `macro_items`; un dispositivo colocado de nuevo solo se mueve,
 en la misma cara con lo que está montado en él.
+
+`list_part_functions` da las funciones de un artículo del proyecto: `function` (su número), `kind`, `pins`,
+`description`, `symbol` y `default`. `set_part_function` establece el `symbol` con el que se coloca la `function` (la
+clave de un símbolo integrado, de uno del proyecto o de una variante de símbolo del artículo, con tantos puntos de
+conexión; vacío para el integrado de su tipo) y con `default` la función que coloca `place_part`; responde con la lista.
+`open_templates` muestra el `symbol` de una plantilla que nombra uno, y `place_open_template` lo coloca.
 
 `list_part_variants` da las variantes de símbolo que una importación de EPLAN dio a un artículo del proyecto
 (`eplan_variants` de los datos del artículo): `key`, `name`, `description`, `function_type`, `plc_channel`, `default`,
@@ -1423,7 +1433,32 @@ se conservan. `pin_component` (`instance`, `path`, `pin`: `on`, `off`, `detached
 para un componente. Estos comandos y `list_config_instances` responden con `id`, `name`, `macro`,
 `values`, `structure`, `section`, `pins`, `components` (cuántos están activos) y `errors` (`path` y
 `error`); `show_component_tree` con `instance` en lugar de la macro da el árbol entero.
-`delete_config_instance` elimina la configuración. Cada uno es un paso.
+`generate_configuration` (`instance`, `replace`, `dry_run`) hace que las páginas sigan la configuración y responde con
+`inserted`, `changed` y `deleted` (`path`, `page` e `id`), `conflicts` (lo mismo con `reason`, el
+motivo: las páginas que se quedan como están, y los símbolos, textos y descripciones cambiados a
+mano en páginas que siguen, con `child`, la clave en la macro, `item`, el ID, y `name`), `replaced` (lo que `replace` sobrescribió, véase abajo), `kept_devices` (las designaciones de dispositivos y
+cables de páginas eliminadas cuyos datos se cambiaron a mano y se quedan) y `errors`. Con `dry_run` la respuesta es
+la misma y no se cambia nada; `batch` con `dry_run` lista los cambios de cada objeto. `made_by` responde para una página así con
+`instance`, `configuration` (su nombre) y `path` en lugar de `rule` y `number`.
+`delete_config_instance` (`instance`, `pages`: `keep` o `delete`, necesario cuando hay páginas
+generadas) elimina la configuración y responde con sus nombres. Cada uno es un paso.
+
+`replace` es una lista de lo que debe quedar como se generó aunque se cambió a mano: ID de páginas,
+símbolos y textos, o entradas de `conflicts` tal cual (`id`, la página, y `child`; un `child` vacío
+es la descripción, ninguno la página entera). Cada entrada de `replaced` tiene `path`, `page`, `id`,
+`kind` (`page`: eliminada con lo que contenía; `child`: un símbolo, un texto o la descripción;
+`item`: otro elemento; `data`: los datos de un dispositivo o cable), `child`, `item`, `name` y
+`was`, los valores anteriores de los campos y propiedades que eran otros (vacío para lo que se había eliminado). Lo que no se puede
+reemplazar sigue en `conflicts` con el motivo. `detach_generated` (`objects`: una lista así) lo saca
+de lo generado en un paso y responde con `detached`: `path`, `page`, `id` y `children`, las claves
+sacadas, o null para la página, cuyo componente queda entonces fijado en `detached`.
+
+`convert_configurator` (`library`: la biblioteca de macros con las macros de las reglas,
+opcional cuando el proyecto las conserva, `name`) hace de las opciones y reglas del
+configurador una macro y una configuración y responde con `instance`, `name`, `renamed`
+(`option` y `parameter`: opciones que recibieron otro nombre), `kept_options` (las que lee la
+condición de una opción de proyecto), `pages` y `outdated` (`path`, `page` e `id`; la próxima
+ejecución cambia o elimina estas últimas). Un rechazo nombra los motivos, uno por línea.
 
 La característica de anfitrión `parallel_cable_cores` confirma que los consumidores de
 conexiones físicas conservan los caminos distintos de núcleos paralelos dibujados. Los
@@ -1792,7 +1827,7 @@ El comando `edit_routing_path` (plugin `routing`; `enclosure`, `id` y, opcionalm
 
 `preferred` de `edit_routing_path`, y `closed` y `preferred` de `set_panel_item` (solo canaletas), fijan las vías que el tendido evita o por las que da un rodeo; `add_routing_path` y `edit_routing_path` admiten una `face` (por ejemplo `door`, `left` o `plane1a`) en la que se indican `points` y `height`, por defecto la placa de montaje. Los tres campos `RoutingPath::preferred`, `PanelItem::closed` y `PanelItem::preferred` se omiten en el archivo del proyecto cuando son falsos (formato 2026.12.27).
 
-Los comandos `add_route_rule` (plugin `routing`; `wire` como `from|to`, `through` y `avoid` con ID de canaletas, rutas de tendido y pasos de puerta, opcionalmente `position`), `edit_route_rule` (`id`), `move_route_rule` (`id`, `position`) y `remove_route_rule` (`id`) cambian la lista ordenada de reglas de tendido, un paso de deshacer cada uno; `list_route_rules` da las reglas con sus pasos y problemas (hoja de ruta 2.27). La primera regla tiene la prioridad más alta. La comprobación `route_rules` notifica cada paso omitido. `route_rules` es un campo nuevo de la disposición en el archivo del proyecto, omitido cuando está vacío (necesita el formato 2026.12.27, en el que se escribe todo proyecto): `{"id": 7, "applies_to": {"Route": "-K1:2|-X1:1"}, "steps": [{"take": "Through", "object": 12}]}`. En lugar de `wire`, una regla general tiene `potential` (un nombre), `class` (`power`, `control` o `signal`) o `all` (`cables` o `wires`), exactamente uno de ellos; `list_route_rules` devuelve la misma clave, y el archivo del proyecto tiene `{"Potential": "24V"}`, `{"Class": "Signal"}`, `"Cables"` o `"Wires"` en `applies_to`. Desde el formato 2026.12.27 la lista contiene también cómo se tiende un recorrido a mano: una regla con el destino `{"Route": "<route>"}` (`{"Wire": …}` se sigue leyendo como tal), cuyos pasos son `{"point": {…}}` y `{"beside": {"route": …, "from": {…}, "to": {…}}}`. El campo `controls` de la disposición conserva solo la capa y los extremos pelados de un recorrido; sus antiguos `points`, `slant_end` y `follow` se leen y se convierten en tales reglas. Los comandos de recorridos conservan sus nombres, parámetros y respuestas; `list_route_rules` da estas reglas con la clave `route`, y `edit_route_rule` las rechaza. Una regla así puede tener varios pasos `beside`, en su orden: el recorrido va junto a cada uno entre su `from` y su `to`, y el tendido automático tiende el camino entre dos de ellos; `follow_route` toma `stretch` (desde 1) para uno más y devuelve en `further` los recorridos que sigue más adelante. Las adiciones son compatibles con versiones anteriores; `API_VERSION` no cambia.
+Los comandos `add_route_rule` (plugin `routing`; `wire` como `from|to`, `through` y `avoid` con ID de canaletas, rutas de tendido y pasos de puerta, opcionalmente `position`), `edit_route_rule` (`id`), `move_route_rule` (`id`, `position`) y `remove_route_rule` (`id`) cambian la lista ordenada de reglas de tendido, un paso de deshacer cada uno; `list_route_rules` da las reglas con sus pasos y problemas (hoja de ruta 2.27). La primera regla tiene la prioridad más alta. La comprobación `route_rules` notifica cada paso omitido. `route_rules` es un campo nuevo de la disposición en el archivo del proyecto, omitido cuando está vacío (necesita el formato 2026.12.27, en el que se escribe todo proyecto): `{"id": 7, "applies_to": {"Route": "-K1:2|-X1:1"}, "steps": [{"take": "Through", "object": 12}]}`. En lugar de `wire`, una regla general tiene `potential` (un nombre), `class` (`power`, `control` o `signal`) o `all` (`cables` o `wires`), exactamente uno de ellos; `list_route_rules` devuelve la misma clave, y el archivo del proyecto tiene `{"Potential": "24V"}`, `{"Class": "Signal"}`, `"Cables"` o `"Wires"` en `applies_to`. Desde el formato 2026.12.27 la lista contiene también cómo se tiende un recorrido a mano: una regla con el destino `{"Route": "<route>"}` (`{"Wire": …}` se sigue leyendo como tal), cuyos pasos son `{"point": {…}}` y `{"beside": {"route": …, "from": {…}, "to": {…}}}`. El campo `controls` de la disposición conserva solo la capa y los extremos pelados de un recorrido; sus antiguos `points`, `slant_end` y `follow` se leen y se convierten en tales reglas. Los comandos de recorridos conservan sus nombres, parámetros y respuestas; `list_route_rules` da estas reglas con la clave `route`, y `edit_route_rule` las rechaza. Una regla así puede tener varios pasos `beside`, en su orden: el recorrido va junto a cada uno entre su `from` y su `to`, y el tendido automático tiende el camino entre dos de ellos; `follow_route` toma `stretch` (desde 1) para uno más y devuelve en `further` los recorridos que sigue más adelante. Las adiciones son compatibles con versiones anteriores; `API_VERSION` no cambia. `through` y `avoid` también admiten segmentos de un mazo con topología guardada, como `-WH1:S1` (hoja de ruta 2.42): el paso es `{"take": "Through", "segment": 31}` y guía los hilos que van por el mazo; `closed` de `set_harness_segment` deja todos los hilos fuera de un segmento (formato 2026.12.28).
 
 Los comandos `add_door_crossing` (plugin `routing`; `enclosure`, `y` y, opcionalmente, `leaf`, `width`, `length`, `kind`, `classes`, `name`), `edit_door_crossing` (`enclosure`, `id` y lo que cambia) y `remove_door_crossing` (`enclosure`, `id`) cambian los pasos de las hojas de puerta, un paso de deshacer cada uno; `list_door_crossings` los da con sus problemas, que también notifica la comprobación `door_crossings` (hoja de ruta 2.27). Los hilos, los cables y la longitud calculada de los tubos pasan por ellos: primero por uno para su tipo o clase, luego por el más cercano. `leaf` cuenta desde 1 en los comandos. `door_crossings` es un campo nuevo de un armario en el archivo del proyecto, omitido cuando está vacío (necesita el formato 2026.12.27, en el que se escribe todo proyecto), donde `leaf` cuenta desde 0: `{"id": 7, "name": "C1", "leaf": 0, "y": 700, "width": 50, "kind": "Wires"}`. Las adiciones son compatibles con versiones anteriores; `API_VERSION` no cambia.
 

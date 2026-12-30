@@ -251,6 +251,11 @@ impl OwnRatings {
     }
 }
 
+/// A stated power, W ([`parse_power`]).
+pub(crate) fn watts(text: &str) -> Option<f32> {
+    parse_power(text)
+}
+
 /// A function that draws its power from the mains.
 pub(crate) fn draws_from_mains(kind: FnKind) -> bool {
     MAINS_LOADS.contains(&kind)

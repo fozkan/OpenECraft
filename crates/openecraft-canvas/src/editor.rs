@@ -4,6 +4,7 @@
 use openecraft_core::{interruption, references};
 use openecraft_core::ops::ClipExt;
 use crate::commands::Cmd;
+use crate::env::Sheet;
 use crate::gestures::{MouseAction, Role};
 use crate::scene2d::{state::State, Scene, SceneBuilder};
 use crate::shortcuts::Action;
@@ -211,7 +212,6 @@ struct SnapCache {
 pub struct Palette {
     pub canvas: Color32,
     pub paper: Color32,
-    pub grid: Color32,
     pub line: Color32,
     pub wire: Color32,
     pub text: Color32,
@@ -224,46 +224,63 @@ pub struct Palette {
     pub error: Color32,
     pub plate: Color32,
     pub fill: Color32,
-    /// Dark canvas: black items are drawn in the line colour to stay visible.
+    /// Dark sheet: black items are drawn in the line colour to stay visible.
     pub dark: bool,
 }
 
 impl Palette {
     /// The colours of the theme of the user interface (`dark`) with the selection, highlight and
-    /// new object colours of the user (`crate::env`). A dark theme keeps the sheets white on its
-    /// dark canvas unless the user chose dark sheets (`crate::env::dark_sheets`).
+    /// new object colours of the user (`crate::env`), on the sheets the user chose
+    /// (`crate::env::sheet`).
     pub fn new(dark: bool) -> Palette {
-        Palette::with_sheet(dark, dark && crate::env::dark_sheets())
+        Palette::with_sheet(dark, crate::env::sheet())
     }
 
     /// The colours of a drawing that stands on the user interface itself instead of a sheet
     /// (the previews of the symbols, the notes at the edge of a view): those of its theme, whatever
     /// the colour of the sheets. [`Palette::new`] is only for what stands on its `paper`.
     pub fn on_ui(dark: bool) -> Palette {
-        Palette::with_sheet(dark, dark)
+        Palette::with_sheet(dark, Palette::own_sheet(dark))
     }
 
-    /// A white sheet under a drawing without a page (the panel layout, a floor plan) where white
-    /// sheets lie on a dark canvas: its black lines would vanish there. Nothing otherwise.
-    pub(crate) fn lay_sheet(&self, painter: &egui::Painter, sheet: Rect) {
-        if !self.dark && self.canvas == Palette::theme(true).canvas {
-            painter.rect_filled(sheet, 0.0, self.paper);
+    /// The sheet that needs no paper on the canvas of the theme: its lines are seen there too.
+    fn own_sheet(dark: bool) -> Sheet {
+        if dark { Sheet::DarkGrey } else { Sheet::White }
+    }
+
+    /// The sheet under a drawing without a page (the panel layout, a floor plan) where the user
+    /// chose another one than the theme's own: on a dark canvas the black lines of a white sheet
+    /// would vanish. Nothing otherwise. Gives where a grid under the drawing belongs and the colour
+    /// of its ground: the sheet, or else the whole canvas.
+    pub(crate) fn lay_sheet(&self, painter: &egui::Painter, sheet: Rect) -> (Rect, Color32) {
+        let dark = self.canvas == Palette::theme(true).canvas;
+        if self.paper == Palette::theme(dark).paper {
+            return (painter.clip_rect(), self.canvas);
         }
+        painter.rect_filled(sheet, 0.0, self.paper);
+        (sheet.intersect(painter.clip_rect()), self.paper)
     }
 
-    /// The colours of a dark or white sheet (`dark_sheet`) on the canvas of the theme (`dark`).
-    pub fn with_sheet(dark: bool, dark_sheet: bool) -> Palette {
-        let mut theme = Palette::theme(dark_sheet);
-        if dark != dark_sheet {
-            theme.canvas = Palette::theme(dark).canvas;
+    /// The colours of `sheet` on the canvas of the theme (`dark`).
+    pub fn with_sheet(dark: bool, sheet: Sheet) -> Palette {
+        let mut theme = Palette::theme(sheet.is_dark());
+        theme.canvas = Palette::theme(dark).canvas;
+        match sheet {
+            Sheet::White | Sheet::DarkGrey => {}
+            // The white sheet with less light on it.
+            Sheet::LightGrey => {
+                theme.paper = Color32::from_rgb(220, 222, 225);
+                (theme.plate, theme.fill) = (theme.plate * theme.paper, theme.fill * theme.paper);
+            }
+            Sheet::Black => theme.paper = Color32::BLACK,
         }
         Palette { selected: crate::env::selection(theme.selected), highlight: crate::env::highlight(theme.highlight), ghost: crate::env::new_object(theme.ghost), ..theme }
     }
 
-    /// The selection, highlight and new object colours of the theme, in the order of
+    /// The selection, highlight and new object colours of the sheets, in the order of
     /// `openecraft_core::settings::COLORS`: what a colour of the user replaces.
-    pub fn theme_colors(dark: bool) -> [Color32; 3] {
-        let t = Palette::theme(dark && crate::env::dark_sheets());
+    pub fn theme_colors() -> [Color32; 3] {
+        let t = Palette::theme(crate::env::sheet().is_dark());
         [t.selected, t.highlight, t.ghost]
     }
 
@@ -272,7 +289,6 @@ impl Palette {
             Palette {
                 canvas: Color32::from_rgb(18, 19, 22),
                 paper: Color32::from_rgb(32, 34, 38),
-                grid: Color32::from_rgb(70, 72, 78),
                 line: Color32::from_rgb(225, 225, 225),
                 wire: Color32::from_rgb(120, 175, 255),
                 text: Color32::from_rgb(232, 232, 232),
@@ -291,7 +307,6 @@ impl Palette {
             Palette {
                 canvas: Color32::from_rgb(190, 193, 198),
                 paper: Color32::WHITE,
-                grid: Color32::from_rgb(190, 190, 190),
                 line: Color32::BLACK,
                 wire: Color32::from_rgb(0, 40, 160),
                 text: Color32::BLACK,
@@ -323,9 +338,11 @@ impl Palette {
             Ink::Error => self.error,
             Ink::Plate => self.plate,
             Ink::Fill => self.fill,
-            // Black (wires of colour BK, black shapes) would vanish on a dark canvas.
+            // Black (wires of colour BK, black shapes) would vanish on a dark sheet.
             Ink::Color([r, g, b]) if self.dark && r.max(g).max(b) < 64 => self.line,
-            Ink::Color([r, g, b]) => Color32::from_rgb(r, g, b),
+            Ink::Color([r, g, b]) if self.dark => Color32::from_rgb(r, g, b),
+            // Light colours (yellow, white) keep their distance to a grey sheet.
+            Ink::Color([r, g, b]) => Color32::from_rgb(r, g, b) * self.paper,
             Ink::Paper => self.paper,
         }
     }
@@ -794,6 +811,8 @@ pub struct Editor {
     /// The window macro (with its placeholder values) `insert` comes from: recorded as
     /// a macro box when placed.
     pub insert_macro: Option<(openecraft_core::macros::Macro, std::collections::BTreeMap<String, String>)>,
+    /// The items and the number of copies while `insert` shows Multiple copy: the click gives the distance.
+    pub insert_copies: Option<(BTreeSet<u64>, usize)>,
     /// Macro boxes are drawn.
     pub show_macro_boxes: bool,
     pub show_revision_marks: bool,
@@ -997,6 +1016,50 @@ fn ready_bounds(symbols: &Symbols, page: &Page, id: u64) -> Option<R> {
         .or_else(|| page.cable_defs.iter().find(|c| c.id == id).map(|c| R::from_points(c.a, c.b)))
 }
 
+/// The items of `clip`, moved by `d`, before they are inserted.
+fn draw_clip(g: &mut EguiDraw<'_>, prj: &Project, clip: &Clip, d: P) {
+    for s in &clip.symbols {
+        if let Some(def) = clip.symbol(prj, &s.sym) {
+            let inst = SymbolInst { pos: s.pos + d, ..s.clone() };
+            render::draw_placed_symbol(g, prj, &def, &inst, Ink::Ghost);
+        }
+    }
+    for w in &clip.wires {
+        let path: Vec<_> = w.drawn_points().into_iter().map(|q| q + d).collect();
+        g.poly(&path, false, render::WIRE_W, Ink::Ghost, false);
+    }
+    for s in &clip.shapes {
+        let mut s = s.clone();
+        graphics::map_shape(&mut s, |q| q + d);
+        render::draw_shape(g, &s, Ink::Ghost);
+    }
+    for i in &clip.images {
+        g.rect(i.a + d, i.b + d, render::SYMBOL_W, Ink::Ghost, false);
+    }
+}
+
+/// The copies of Multiple copy, each `by` further: an outline for each one in view, with its `items`
+/// drawn as long as they are not too many for a frame.
+fn draw_copies(g: &mut EguiDraw<'_>, prj: &Project, page_i: usize, clip: &Clip, items: usize, count: usize, by: P) {
+    let extent = drawing_extent(prj, clip);
+    let mut left = preview::MANY;
+    for k in 1..=count {
+        let d = by * k as f32;
+        let r = Rect::from_two_pos(g.w2s(extent.min + d), g.w2s(extent.max + d)).expand(3.0);
+        if !g.painter.clip_rect().intersects(r) {
+            continue;
+        }
+        g.painter.rect_stroke(r, 2.0, Stroke::new(1.0, g.pal.ghost.gamma_multiply(0.5)), egui::StrokeKind::Outside);
+        if items <= left {
+            left -= items;
+            draw_clip(g, prj, clip, d);
+            for t in &clip.texts {
+                render::draw_text_item(g, prj, page_i, &TextItem { pos: t.pos + d, ..t.clone() }, Ink::Ghost);
+            }
+        }
+    }
+}
+
 /// The extent of `clip` with the graphics of its symbols, not only their insertion
 /// points ([`Clip::bounds`]).
 fn drawing_extent(prj: &Project, clip: &Clip) -> R {
@@ -1061,6 +1124,7 @@ impl Default for Editor {
             read_only_reason: String::new(),
             review_layer: true,
             insert_macro: None,
+            insert_copies: None,
             show_macro_boxes: true,
             review_selected: None,
             wire_start: None,
@@ -1128,6 +1192,14 @@ pub struct PlaceFunction {
     pub mirror: bool,
 }
 
+/// The copies of Multiple copy the canvas asks for, each `by` further than the one before.
+#[derive(Clone, Debug, PartialEq)]
+pub struct PlaceCopies {
+    pub items: BTreeSet<u64>,
+    pub count: usize,
+    pub by: P,
+}
+
 /// What the canvas wants the application to do.
 #[derive(Default)]
 pub struct CanvasOutput {
@@ -1159,6 +1231,8 @@ pub struct CanvasOutput {
     /// A function to draw once more (Place in another representation): the application runs
     /// the command `place_function`.
     pub place_function: Option<PlaceFunction>,
+    /// Multiple copy placed with the mouse.
+    pub place_copies: Option<PlaceCopies>,
     /// The canvas with the select tool, for the context menu.
     pub response: Option<egui::Response>,
 }
@@ -1283,6 +1357,7 @@ impl Editor {
         self.place_once = None;
         self.place_function = None;
         self.place_part = None;
+        self.insert_copies = None;
         self.pts.clear();
         self.coords.picking_base = false;
         self.dynamic.typing = None;
@@ -1369,6 +1444,7 @@ impl Editor {
             Tool::CableDef => tr_fmt!("Draw a line across the wires that are cores of cable {} · Esc or right click to finish", self.cable_target),
             Tool::StructureBox => tr("Click two corners of the structure box, then set its identifiers in the properties · Esc or right click to finish").to_string(),
             Tool::Region => tr_fmt!("Click the corners of the region · double click, {} or right click ends the outline, then set its identifiers in the properties · Esc to finish", self.key(finish)),
+            Tool::Insert if self.insert_copies.is_some() => tr("Click where the first copy goes: the others follow at the same distance · Esc or right click to cancel").to_string(),
             Tool::Insert => tr("Click to insert · Esc cancel").to_string(),
             Tool::Comment => tr("Click to place a comment").to_string(),
             Tool::Markup(..) => tr("Click to place the markup text").to_string(),
@@ -1461,8 +1537,11 @@ impl Editor {
         }
     }
 
-    /// [`Self::cancel`] where the tool goes on, on another page.
+    /// [`Self::cancel`] where the tool goes on, on another page; Multiple copy ends, its items are on this one.
     fn stop(&mut self) {
+        if self.insert_copies.is_some() {
+            self.set_tool(Tool::Select);
+        }
         self.wire_start = None;
         self.pts.clear();
         self.drag = Drag::None;
@@ -2260,8 +2339,8 @@ impl Editor {
         let page_rect = Rect::from_min_max(self.w2s(rect, p(0.0, 0.0)), self.w2s(rect, p(self.frame.width(), self.frame.height())));
         painter.rect_filled(page_rect.translate(vec2(3.0, 3.0)), 0.0, Color32::from_black_alpha(60));
         painter.rect_filled(page_rect, 0.0, pal.paper);
-        if self.show_grid && editable && self.zoom * self.grid >= 7.0 {
-            self.draw_grid(&painter, rect, &pal);
+        if self.show_grid && editable {
+            self.draw_grid(&painter, page_rect, &pal);
         }
 
         let mut opts = Opts {
@@ -2732,23 +2811,9 @@ impl Editor {
             Tool::Insert => {
                 if let Some(clip) = &self.insert {
                     let d = ops::paste_offset(clip, sn);
-                    for s in &clip.symbols {
-                        if let Some(def) = clip.symbol(prj,&s.sym) {
-                            let inst = SymbolInst { pos: s.pos + d, ..s.clone() };
-                            render::draw_placed_symbol(g, prj, &def, &inst, Ink::Ghost);
-                        }
-                    }
-                    for w in &clip.wires {
-                        let path: Vec<_> = w.drawn_points().into_iter().map(|q| q + d).collect();
-                        g.poly(&path, false, render::WIRE_W, Ink::Ghost, false);
-                    }
-                    for s in &clip.shapes {
-                        let mut s = s.clone();
-                        graphics::map_shape(&mut s, |q| q + d);
-                        render::draw_shape(g, &s, Ink::Ghost);
-                    }
-                    for i in &clip.images {
-                        g.rect(i.a + d, i.b + d, render::SYMBOL_W, Ink::Ghost, false);
+                    match &self.insert_copies {
+                        Some((items, count)) => draw_copies(g, prj, page_i, clip, items.len(), *count, d),
+                        None => draw_clip(g, prj, clip, d),
                     }
                 }
             }
@@ -2756,23 +2821,13 @@ impl Editor {
         }
     }
 
-    fn draw_grid(&self, painter: &Painter, rect: Rect, pal: &Palette) {
-        let tl = self.s2w(rect, rect.min);
-        let br = self.s2w(rect, rect.max);
-        let g = self.grid;
-        let x0 = (tl.x.max(0.0) / g).ceil() as i32;
-        let x1 = (br.x.min(self.frame.width()) / g).floor() as i32;
-        let y0 = (tl.y.max(0.0) / g).ceil() as i32;
-        let y1 = (br.y.min(self.frame.height()) / g).floor() as i32;
-        let mut mesh = egui::Mesh::default();
-        let r = if self.zoom * g > 20.0 { 1.0 } else { 0.6 };
-        for gx in x0..=x1 {
-            for gy in y0..=y1 {
-                let c = self.w2s(rect, p(gx as f32 * g, gy as f32 * g));
-                mesh.add_colored_rect(Rect::from_center_size(c, vec2(r * 2.0, r * 2.0)), pal.grid);
-            }
+    /// The grid of the page; zoomed out only every second, fourth, … point.
+    fn draw_grid(&self, painter: &Painter, page: Rect, pal: &Palette) {
+        let mut step = self.zoom * self.grid;
+        while step > 0.0 && step < 7.0 {
+            step *= 2.0;
         }
-        painter.add(EShape::mesh(mesh));
+        crate::grid::Grid { area: page.intersect(painter.clip_rect()), origin: page.min, step, major: 1 }.draw(painter, pal.paper, pal.line);
     }
 
     /// An installation plan is drawn from the rooms of its level: a device, a door or
@@ -3593,6 +3648,15 @@ impl Editor {
                     self.select_at(prj, page_i, q, shift);
                 }
                 self.select_mouse(ui, resp, prj, idx, page_i, rect, world, true, out);
+            }
+            Tool::Insert if self.insert_copies.is_some() => {
+                let by = click.zip(self.insert.as_ref()).map(|(sn, clip)| ops::paste_offset(clip, sn));
+                // Not on the items themselves.
+                if let Some(by) = by.filter(|by| !by.same(P::default())) {
+                    out.place_copies = self.insert_copies.take().map(|(items, count)| PlaceCopies { items, count, by });
+                    self.insert = None;
+                    self.set_tool(Tool::Select);
+                }
             }
             Tool::Insert => {
                 if let (Some(sn), Some(clip)) = (click, click.and_then(|_| self.insert.take())) {

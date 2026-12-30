@@ -16,11 +16,13 @@ Add function	기능 추가
 Add marked parts to the parts database ({})	표시한 부품을 부품 데이터베이스에 추가({})
 Add restricted area	금지 영역 추가
 Add to the parts database	부품 데이터베이스에 추가
+Added or changed by you	직접 추가하거나 변경한 항목
 Adds the macros of the file to the macro library	파일의 매크로를 매크로 라이브러리에 추가합니다
 All parts are up to date	모든 부품이 최신 상태입니다
 Already in the parts database	이미 부품 데이터베이스에 있음
 Apply {} updates	업데이트 {}개 적용
 Areas of the enclosure kept free of devices (placing) or of cutouts and holes (cut-out); place and size in the coordinates of the face, as its items have them.	장치(배치) 또는 컷아웃과 구멍(컷아웃)을 두지 않는 외함 영역입니다. 위치와 크기는 해당 면의 좌표로, 면의 항목과 같습니다.
+Change {}	{} 변경
 Check the parts database for updates	부품 데이터베이스 업데이트 확인
 Checking for part updates…	부품 업데이트를 확인하는 중…
 Clearance front	앞쪽 이격 거리
@@ -36,8 +38,10 @@ Copy report	보고서 복사
 Copy screenshot	스크린샷 복사
 Corner radius	모서리 반경
 Could not save the screenshot: {}	스크린샷을 저장할 수 없습니다: {}
+Create from the 3D model	3D 모델에서 만들기
 Cut-out	컷아웃
 Datasheet (URL)	데이터시트(URL)
+Delete {}	{} 삭제
 Deleted catalog {}	카탈로그 {}을(를) 삭제했습니다
 Deleted part {}	부품 {} 삭제됨
 Deleted user {}	사용자 {}을(를) 삭제했습니다
@@ -49,6 +53,8 @@ Door cutouts	도어 컷아웃
 Downloaded {} ({} bytes)	{}을(를) 다운로드했습니다({}바이트)
 Downloading parts…	부품 다운로드 중…
 Drag it onto a schematic page to place it, an enclosure also into Enclosures and rooms	회로도 페이지로 드래그하여 배치, 외함은 외함 및 실에도
+Draws the edges of the 3D model that are visible from the front	3D 모델에서 정면에 보이는 모서리를 그립니다
+Drop every added, changed and deleted entry?	추가, 변경, 삭제한 모든 항목을 취소할까요?
 EPLAN numbers	EPLAN 번호
 EPLAN product groups	EPLAN 제품 그룹
 Expected result (optional)	예상 결과(선택 사항)
@@ -71,6 +77,7 @@ Import PNG / JPG…	PNG / JPG 가져오기…
 Import STL / OBJ / STEP / IGES / IFC / JT…	STL / OBJ / STEP / IGES / IFC / JT 가져오기…
 Import SVG / DXF…	SVG / DXF 가져오기…
 Import its model…	모델 가져오기…
+Imports enter the long name (Siemens) for the short name (SIE) as manufacturer and supplier, the export to EPLAN writes the short name. Stored parts are not rewritten.	가져오기는 약칭(SIE) 대신 정식 명칭(Siemens)을 제조업체와 공급업체로 입력하고, EPLAN 내보내기는 약칭을 씁니다. 저장된 부품은 다시 쓰지 않습니다.
 In the door in front of the part when it is mounted on the mounting plate	장착 플레이트에 장착될 때 그 앞의 도어에서
 In the door, when they differ from the cutouts	도어에서, 컷아웃과 다를 때
 Internal values of the EPLAN part exchange (0: undefined)	EPLAN 부품 교환의 내부 값(0: 정의되지 않음)
@@ -87,6 +94,7 @@ Loading favorites…	즐겨찾기를 로드하는 중…
 Loading the history…	기록을 로드하는 중…
 Loading users…	사용자를 로드하는 중…
 Loading {}…	{} 불러오는 중…
+Long name	정식 명칭
 Makes it the main function, which is placed when no variant is chosen	변형을 선택하지 않았을 때 배치되는 주 기능으로 만듭니다
 Mark for adding to the parts database	부품 데이터베이스에 추가하도록 표시
 Max. mm²	최대 mm²
@@ -129,6 +137,7 @@ Report copied. Keep it to submit on GitHub when you are online.	보고서를 복
 Report copied. Paste it into the GitHub issue form and submit it there.	보고서를 복사했습니다. GitHub 이슈 양식에 붙여 넣고 그곳에서 제출하세요.
 Reporting a bug opens GitHub in your browser with the details the form shows; nothing is sent before.	버그를 신고하면 양식에 표시된 세부 정보와 함께 브라우저에서 GitHub가 열립니다. 그 전에는 아무것도 전송되지 않습니다.
 Reports are public. A GitHub account is needed to submit them.	보고서는 공개됩니다. 제출하려면 GitHub 계정이 필요합니다.
+Restore the built-in entries	기본 제공 항목 복원
 Restricted areas: {}	금지 영역: {}
 Retake screenshot	스크린샷 다시 찍기
 Review your report on GitHub and submit it there.	GitHub에서 보고서를 검토하고 그곳에서 제출하세요.
@@ -138,7 +147,7 @@ Save screenshot…	스크린샷 저장…
 Save the file	파일 저장
 Saved part {}	부품 {} 저장됨
 Saved the library {}	라이브러리 {}을(를) 저장했습니다
-Saves the sign-in securely for this Windows user; OpenECraft, the command line and MCP use it. Signing out removes it.	이 Windows 사용자의 로그인을 안전하게 저장합니다. OpenECraft, 명령줄 및 MCP가 사용합니다. 로그아웃하면 삭제됩니다.
+Saves the sign-in securely for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	이 컴퓨터 사용자의 로그인을 안전하게 저장합니다. OpenECraft, 명령줄 및 MCP가 사용합니다. 로그아웃하면 삭제됩니다.
 Saving favorites…	즐겨찾기를 저장하는 중…
 Saving {}…	{} 저장 중…
 Scale to the width of the part	부품의 폭에 맞추기
@@ -151,9 +160,10 @@ Select a part to see its details.	세부 정보를 보려면 부품을 선택하
 Select a row, then click into the view to place it.	행을 선택한 후 보기를 클릭하여 배치하세요.
 Server revision	서버 개정
 Set as default	기본값으로 설정
+Short name	약칭
 Show everything (Home)	모두 표시 (Home)
 Signing out…	로그아웃 중…
-Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it. Signing out removes it.	웹 브라우저에서 Cloudflare Access(으)로 로그인하고 이 Windows 사용자의 로그인을 저장합니다. OpenECraft, 명령줄, MCP가 이를 사용합니다. 로그아웃하면 삭제됩니다.
+Signs in with Cloudflare Access in the web browser and saves the sign-in for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	웹 브라우저에서 Cloudflare Access(으)로 로그인하고 이 컴퓨터 사용자의 로그인을 저장합니다. OpenECraft, 명령줄, MCP가 이를 사용합니다. 로그아웃하면 삭제됩니다.
 Smallest conductor the clamp takes (0: not known)	단자가 받는 가장 작은 도체 (0: 알 수 없음)
 Stands on the floor of a room	방 바닥에 설치
 Stands on the floor of a room, like pumps, tanks and compressors	펌프, 탱크, 압축기처럼 방 바닥에 설치
@@ -164,22 +174,29 @@ Symbols already placed stay as they are; another import of the part does not bri
 Take {} values from the technical data	기술 데이터에서 값 {}개 가져오기
 Technical details	기술 정보
 The 2D front view is used in the panel front view and on mounting layout pages, the 3D model in the 3D panel view. Both are fitted to the mounting data (width × height × depth).	2D 정면도는 패널 정면도와 장착 레이아웃 페이지에서, 3D 모델은 3D 패널 보기에서 사용됩니다. 둘 다 장착 데이터(너비 × 높이 × 깊이)에 맞춰집니다.
+The 3D model has no surface that is visible from the front.	3D 모델에 정면에서 보이는 면이 없습니다.
+The 3D model has too many edges for a drawing.	3D 모델에 모서리가 너무 많아 도면으로 만들 수 없습니다.
 The address of the server and your settings are kept in your user folder on this computer; the access token and your password are not stored.	서버 주소와 설정은 이 PC의 사용자 폴더에 보관됩니다. 액세스 토큰과 암호는 저장되지 않습니다.
 The drawing ({} × {} mm) differs from the mounting data ({} × {} mm); it is stretched to the mounting data.	도면({} × {} mm)이 장착 데이터({} × {} mm)와 다릅니다. 장착 데이터에 맞게 늘어납니다.
 The editor connects only to the servers you set up: parts servers, project servers, the EPLAN Data Portal and Autodesk Vault receive your requests, your sign-in and what you save to them. Their operators have privacy notices of their own.	편집기는 사용자가 설정한 서버에만 연결합니다. 부품 서버, 프로젝트 서버, EPLAN Data Portal 및 Autodesk Vault는 사용자의 요청, 로그인 정보 및 그곳에 저장하는 내용을 받습니다. 해당 운영자는 자체 개인정보 처리방침을 두고 있습니다.
 The file of the manufacturer with the light a luminaire sends in every direction; the lighting calculation uses it	조명기구가 모든 방향으로 보내는 빛에 대한 제조사의 파일. 조명 계산이 이를 사용합니다
+The long name is missing.	정식 명칭이 없습니다.
 The model ({} × {} × {}) differs from the mounting data ({} × {} × {}); it is stretched to the mounting data.	모델({} × {} × {})이 장착 데이터({} × {} × {})와 다릅니다. 장착 데이터에 맞게 늘어납니다.
 The one exception is the preset parts server: the public parts server of the OpenECraft project, https://parts-server.openecraft.org, receives your requests and the IP address of your device when the program connects to it. Enter the address of another parts server to use that one instead.	유일한 예외는 미리 설정된 부품 서버입니다. 프로그램이 OpenECraft 프로젝트의 공개 부품 서버 https://parts-server.openecraft.org에 연결하면 해당 서버는 요청과 기기의 IP 주소를 받습니다. 다른 부품 서버를 사용하려면 그 주소를 입력하세요.
+The part is placed with this function. Without a mark it is placed with its default symbol variant or its first function. Click again to take the mark away.	부품이 이 기능으로 배치됩니다. 표시가 없으면 기본 심볼 변형 또는 첫 번째 기능으로 배치됩니다. 다시 클릭하면 표시가 제거됩니다.
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	부품 관리자는 쿠키를 설정하지 않습니다. 서버 주소와 설정은 브라우저의 저장소에 보관되며, 브라우저의 사이트 데이터를 지우면 삭제됩니다. 액세스 토큰과 암호는 저장되지 않습니다.
 The parts manager uses no tracking and no analytics; nothing is sent to the makers of OpenECraft.	부품 관리자는 추적이나 분석을 사용하지 않으며, OpenECraft 제작자에게는 아무것도 전송되지 않습니다.
 The parts server has no library {} yet	부품 서버에 아직 라이브러리 {}이(가) 없습니다
 The project does not have this symbol yet: place the variant first	프로젝트에 아직 이 심볼이 없습니다. 먼저 변형을 배치하세요
 The report includes the version, the system and counts of what the open project holds, but no project contents. Review the details before sharing them.	보고서에는 버전, 시스템, 열린 프로젝트에 들어 있는 항목의 개수가 포함되지만 프로젝트 내용은 포함되지 않습니다. 공유하기 전에 세부 정보를 검토하세요.
 The screenshot is not attached by itself: copy or save it, then add it to the GitHub issue form.	스크린샷은 자동으로 첨부되지 않습니다. 복사하거나 저장한 다음 GitHub 이슈 양식에 추가하세요.
+The short name is missing.	약칭이 없습니다.
 The successor is not in this parts list	후속 제품이 이 부품 목록에 없습니다
+The symbol the function is placed with; by its kind: the built-in one	기능을 배치할 때 사용하는 심볼; 종류에 따라: 내장 심볼
 The symbols of the EPLAN macro of the part. What is set or removed here stays when the part is imported again.	부품의 EPLAN 매크로에 있는 심볼입니다. 여기에서 설정하거나 제거한 내용은 부품을 다시 가져와도 유지됩니다.
 The web editor sets no cookies. It keeps your settings and the data to restore your work in the storage of your browser; clearing the site data of the browser removes them.	웹 편집기는 쿠키를 설정하지 않습니다. 설정과 작업 복원을 위한 데이터는 브라우저의 저장소에 보관되며, 브라우저의 사이트 데이터를 지우면 삭제됩니다.
 This part is an accessory	이 부품은 액세서리입니다
+This short name is already that of {}.	이 약칭은 이미 {}에서 사용 중입니다.
 To find updates, OpenECraft asks GitHub for the latest release when it starts, unless you switch that off in the settings; GitHub receives the IP address of your computer.	업데이트를 찾기 위해 OpenECraft는 설정에서 끄지 않는 한 시작할 때 GitHub에 최신 릴리스를 문의합니다. 이때 GitHub는 PC의 IP 주소를 받습니다.
 Top group	상위 그룹
 Top group {}, product group {}, subgroup {}	상위 그룹 {}, 제품 그룹 {}, 하위 그룹 {}

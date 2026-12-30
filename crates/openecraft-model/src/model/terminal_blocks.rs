@@ -4,7 +4,8 @@
 //! on the symbol (on the block of its own designation); [`upgrade`] turns both into blocks.
 
 use crate::model::{natural_cmp, terminal_order, Project, StripData, SymbolInst};
-use std::collections::BTreeMap;
+use std::cell::OnceCell;
+use std::collections::{BTreeMap, HashMap};
 
 /// The level and block [`upgrade`] gave a terminal, by symbol ID.
 pub type Blocks = BTreeMap<u64, (Option<u8>, u64)>;
@@ -36,6 +37,38 @@ pub fn key(s: &SymbolInst, base: Option<&str>) -> String {
         return s.label.clone();
     }
     s.terminal_key()
+}
+
+/// The keys of many terminals of one project, each as [`Project::terminal_key`] gives it: the symbols are gone through once,
+/// for the first terminal on the block of another, not for each.
+pub struct Keys<'a> {
+    prj: &'a Project,
+    /// The first symbol with each ID, as [`crate::properties::find_symbol`] finds it.
+    by_id: OnceCell<HashMap<u64, &'a SymbolInst>>,
+}
+
+impl<'a> Keys<'a> {
+    pub fn new(prj: &'a Project) -> Keys<'a> {
+        Keys { prj, by_id: OnceCell::new() }
+    }
+
+    /// The key of terminal `s` of the project.
+    pub fn key(&self, s: &SymbolInst) -> String {
+        let on_block = s.block != 0 && s.block != s.id && s.own_level().is_some();
+        let bottom = if on_block { self.symbols().get(&s.block).filter(|b| b.tag == s.tag) } else { None };
+        key(s, bottom.map(|b| b.label.as_str()))
+    }
+
+    fn symbols(&self) -> &HashMap<u64, &'a SymbolInst> {
+        self.by_id.get_or_init(|| {
+            crate::properties::walked();
+            let mut by_id = HashMap::new();
+            for s in self.prj.pages.iter().flat_map(|pg| pg.symbols.iter()) {
+                by_id.entry(s.id).or_insert(s);
+            }
+            by_id
+        })
+    }
 }
 
 /// Turns the levels by designation of `strips` and the levels on symbols without a block into

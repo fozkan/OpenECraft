@@ -4190,7 +4190,7 @@ impl PanelUi {
                 list.push(p);
             }
         }
-        list.sort_by(|a, b| a.manufacturer.cmp(&b.manufacturer).then(natural_cmp(&a.number, &b.number)));
+        list.sort_by(|a, b| db.manufacturers.shown(&a.manufacturer).cmp(db.manufacturers.shown(&b.manufacturer)).then(natural_cmp(&a.number, &b.number)));
         egui::ScrollArea::vertical().max_height(420.0).show(ui, |ui| {
             for p in &list {
                 let active = self.tool == Tool::Accessory(p.number.clone()) && self.face == Face::Bottom;
@@ -4223,7 +4223,7 @@ impl PanelUi {
                 list.push(p);
             }
         }
-        list.sort_by(|a, b| a.manufacturer.cmp(&b.manufacturer).then(natural_cmp(&a.number, &b.number)));
+        list.sort_by(|a, b| db.manufacturers.shown(&a.manufacturer).cmp(db.manufacturers.shown(&b.manufacturer)).then(natural_cmp(&a.number, &b.number)));
         egui::ScrollArea::vertical().max_height(420.0).show(ui, |ui| {
             for p in &list {
                 let active = self.tool == Tool::Accessory(p.number.clone());
@@ -4367,7 +4367,7 @@ impl PanelUi {
                         list.push(p);
                     }
                 }
-                list.sort_by(|a, b| a.manufacturer.cmp(&b.manufacturer).then(a.subgroup.cmp(&b.subgroup)).then(natural_cmp(&a.number, &b.number)));
+                list.sort_by(|a, b| db.manufacturers.shown(&a.manufacturer).cmp(db.manufacturers.shown(&b.manufacturer)).then(a.subgroup.cmp(&b.subgroup)).then(natural_cmp(&a.number, &b.number)));
                 list
             })
             .collect();
@@ -4394,7 +4394,7 @@ impl PanelUi {
         });
         let list = &all[pick.tab];
         // Filters: the makers and the types of the kind shown.
-        let mut makers: Vec<&str> = list.iter().map(|p| p.manufacturer.as_str()).collect();
+        let mut makers: Vec<&str> = list.iter().map(|p| db.manufacturers.shown(&p.manufacturer)).collect();
         makers.dedup();
         makers.sort_unstable();
         makers.dedup();
@@ -4423,9 +4423,9 @@ impl PanelUi {
         let shown: Vec<&parts::Part> = list
             .iter()
             .copied()
-            .filter(|p| pick.maker.is_empty() || p.manufacturer == pick.maker)
+            .filter(|p| pick.maker.is_empty() || db.manufacturers.shown(&p.manufacturer) == pick.maker)
             .filter(|p| pick.subgroup.is_empty() || p.subgroup == pick.subgroup)
-            .filter(|p| needle.is_empty() || [&p.number, &p.description, &p.manufacturer, &p.subgroup, &group_text(&p.subgroup)].iter().any(|t| t.to_lowercase().contains(&needle)))
+            .filter(|p| needle.is_empty() || p.matches_text_with(&needle, &db.manufacturers) || group_text(&p.subgroup).to_lowercase().contains(&needle))
             .collect();
         if !shown.iter().any(|p| p.number == pick.focus) {
             pick.focus = shown.first().map(|p| p.number.clone()).unwrap_or_default();
@@ -4623,7 +4623,7 @@ impl PanelUi {
                 list.push(p.clone());
             }
         }
-        list.sort_by(|a, b| a.manufacturer.cmp(&b.manufacturer).then(natural_cmp(&a.number, &b.number)));
+        list.sort_by(|a, b| db.manufacturers.shown(&a.manufacturer).cmp(db.manufacturers.shown(&b.manufacturer)).then(natural_cmp(&a.number, &b.number)));
         let e = &prj.layout.enclosures[ei];
         let used: u32 = panel::rack::occupied(e).iter().map(|o| o.1).sum();
         let total = panel::rack_units(e);

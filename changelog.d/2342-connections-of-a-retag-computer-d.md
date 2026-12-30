@@ -1,0 +1,1 @@
+- **Less work after a new device tag in large projects:** a device that gets another tag no longer has the connections of the whole project gone through again, only those the tag can change (#2342).

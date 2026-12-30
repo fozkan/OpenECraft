@@ -1,0 +1,1 @@
+- **Structure in the page properties:** the fields of the function, the location and the other aspects are as wide as the one of the document kind and in line with it, and the description of each identifier stands behind its field.

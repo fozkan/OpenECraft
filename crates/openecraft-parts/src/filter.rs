@@ -1,7 +1,7 @@
 //! Part filter of the part trees: free text plus manufacturer, supplier and product
 //! group, and the criterion the tree is grouped by.
 
-use crate::{natural_cmp, Part, TopGroup};
+use crate::{natural_cmp, Manufacturers, Part, TopGroup};
 
 /// Criterion of the first tree level.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -38,14 +38,17 @@ pub struct PartFilter {
     /// Only parts that stand on the floor of a room ([`Part::floor_standing`]).
     pub floor_mount: bool,
     pub grouping: Grouping,
+    /// The manufacturers of the parts database, no criterion.
+    pub makers: Manufacturers,
 }
 
 impl PartFilter {
     pub fn matches(&self, p: &Part) -> bool {
         let eq = |want: &Option<String>, have: &str| want.as_deref().is_none_or(|w| w == have);
-        p.matches_text(&self.text)
-            && eq(&self.manufacturer, &p.manufacturer)
-            && eq(&self.supplier, &p.supplier)
+        let maker = |want: &Option<String>, have: &str| want.as_deref().is_none_or(|w| self.makers.shown(w) == self.makers.shown(have));
+        p.matches_text_with(&self.text, &self.makers)
+            && maker(&self.manufacturer, &p.manufacturer)
+            && maker(&self.supplier, &p.supplier)
             && self.top_group.is_none_or(|t| t == p.top_group)
             && eq(&self.group, &p.group)
             && (!self.wall_mount || p.wall_mountable())
@@ -57,9 +60,9 @@ impl PartFilter {
         !self.text.is_empty() || self.manufacturer.is_some() || self.supplier.is_some() || self.top_group.is_some() || self.group.is_some() || self.wall_mount || self.floor_mount
     }
 
-    /// Clears all criteria, keeps the grouping.
+    /// Clears all criteria, keeps the grouping and the manufacturers.
     pub fn reset(&mut self) {
-        *self = PartFilter { grouping: self.grouping, ..Default::default() };
+        *self = PartFilter { grouping: self.grouping, makers: std::mem::take(&mut self.makers), ..Default::default() };
     }
 }
 
@@ -154,6 +157,8 @@ pub struct EnclosureFilter {
     pub fields: Option<u32>,
     pub rows: Option<u32>,
     pub sort: EnclosureSort,
+    /// The manufacturers of the parts database, no criterion.
+    pub makers: Manufacturers,
 }
 
 /// An enclosure body with outer dimensions (product subgroup `Enclosure`, or EPLAN's
@@ -336,9 +341,9 @@ impl EnclosureFilter {
         let system = p.tech_value("Enclosure system").map(str::trim).unwrap_or("");
         let count = |want: Option<u32>, key: &str| want.is_none_or(|n| count_value(p, key) == Some(n));
         is_enclosure(p)
-            && p.matches_text(&self.text)
+            && p.matches_text_with(&self.text, &self.makers)
             && (self.system.is_empty() || self.system == system)
-            && (self.manufacturer.is_empty() || self.manufacturer == p.manufacturer)
+            && (self.manufacturer.is_empty() || self.makers.shown(&self.manufacturer) == self.makers.shown(&p.manufacturer))
             && match self.mounting {
                 EnclosureMounting::Any => true,
                 EnclosureMounting::Wall => !enclosure_on_floor(p),
@@ -353,12 +358,12 @@ impl EnclosureFilter {
 
     /// True if any criterion restricts the enclosures (the order does not).
     pub fn is_active(&self) -> bool {
-        *self != EnclosureFilter { sort: self.sort, ..Default::default() }
+        *self != EnclosureFilter { sort: self.sort, makers: self.makers.clone(), ..Default::default() }
     }
 
     /// Clears all criteria, keeps the order.
     pub fn reset(&mut self) {
-        *self = EnclosureFilter { sort: self.sort, ..Default::default() };
+        *self = EnclosureFilter { sort: self.sort, makers: std::mem::take(&mut self.makers), ..Default::default() };
     }
 
     /// The enclosures of `parts` that match, each part number once (the first one
@@ -370,7 +375,7 @@ impl EnclosureFilter {
                 found.push(p);
             }
         }
-        let by_number = |a: &&Part, b: &&Part| a.manufacturer.cmp(&b.manufacturer).then(natural_cmp(&a.number, &b.number));
+        let by_number = |a: &&Part, b: &&Part| self.makers.shown(&a.manufacturer).cmp(self.makers.shown(&b.manufacturer)).then(natural_cmp(&a.number, &b.number));
         let by = |f: fn(&Part) -> f32| move |a: &&Part, b: &&Part| f(a).total_cmp(&f(b)).then(by_number(a, b));
         match self.sort {
             EnclosureSort::Number => found.sort_by(by_number),
@@ -393,8 +398,8 @@ pub fn distinct_counts<'a>(parts: impl IntoIterator<Item = &'a Part>, key: &str)
 }
 
 /// Distinct non-empty values of a part field, naturally sorted.
-pub fn distinct_values<'a>(parts: impl IntoIterator<Item = &'a Part>, field: impl Fn(&Part) -> &str) -> Vec<String> {
-    let mut values: Vec<String> = parts.into_iter().map(&field).filter(|v| !v.is_empty()).map(String::from).collect();
+pub fn distinct_values<'a>(parts: impl IntoIterator<Item = &'a Part>, field: impl Fn(&'a Part) -> &'a str) -> Vec<String> {
+    let mut values: Vec<String> = parts.into_iter().map(field).filter(|v| !v.is_empty()).map(String::from).collect();
     values.sort_by(|a, b| natural_cmp(a, b));
     values.dedup();
     values

@@ -10,6 +10,7 @@ use crate::package::{self, StepReader};
 use openecraft_core::symlib::UserSymbol;
 use openecraft_core::zip;
 use openecraft_i18n::{tr, tr_fmt};
+use openecraft_parts::Manufacturers;
 use std::collections::HashSet;
 
 /// Most files an archive may have.
@@ -26,9 +27,9 @@ pub(crate) fn is_package(bytes: &[u8]) -> bool {
 
 /// Reads the parts of a ZIP archive that is no EDZ file ([`package::is_zip`]); `step` reads
 /// the STEP model of an enclosure package, `mappings` are the definitions of symbols the
-/// macros only name.
-pub fn read(bytes: &[u8], step: Option<StepReader>, mappings: &[UserSymbol]) -> Result<Edz, String> {
-    read_with_limit(bytes, step, mappings, MAX_UNPACKED)
+/// macros only name, `makers` the manufacturers of the parts database.
+pub fn read(bytes: &[u8], step: Option<StepReader>, mappings: &[UserSymbol], makers: &Manufacturers) -> Result<Edz, String> {
+    read_with_limit(bytes, step, mappings, makers, MAX_UNPACKED)
 }
 
 fn extension(path: &str) -> String {
@@ -62,13 +63,13 @@ impl Found {
 }
 
 /// `limit`: the most the archive and the EDZ files in it may unpack to together.
-fn read_with_limit(bytes: &[u8], step: Option<StepReader>, mappings: &[UserSymbol], limit: u64) -> Result<Edz, String> {
+fn read_with_limit(bytes: &[u8], step: Option<StepReader>, mappings: &[UserSymbol], makers: &Manufacturers, limit: u64) -> Result<Edz, String> {
     let names = zip::names(bytes)?;
     if names.len() > MAX_FILES {
         return Err(tr_fmt!("The ZIP archive has more than {} files", MAX_FILES));
     }
     if names.iter().any(|n| package::is_bill_of_materials(n)) {
-        return package::read(bytes, step);
+        return package::read(bytes, step, makers);
     }
     let is_macro = |path: &str| MACRO_EXTENSIONS.contains(&extension(path).as_str());
     let wanted = |path: &str| is_macro(path) || matches!(extension(path).as_str(), "edz" | "xml" | "csv" | "json" | "png" | "jpg" | "jpeg");
@@ -85,7 +86,7 @@ fn read_with_limit(bytes: &[u8], step: Option<StepReader>, mappings: &[UserSymbo
             "edz" if crate::is_edz(&data) => {
                 let inside = unpack_with_limit(&data, left).map_err(named)?;
                 left -= inside.iter().map(|(_, data)| data.len() as u64).sum::<u64>();
-                found.add(read_files(inside, mappings).map_err(named)?);
+                found.add(read_files(inside, mappings, makers).map_err(named)?);
             }
             "xml" => {
                 let content = text(&data);
@@ -104,7 +105,7 @@ fn read_with_limit(bytes: &[u8], step: Option<StepReader>, mappings: &[UserSymbo
     }
     if has_parts {
         let documents = listed(eplan.iter().map(|(path, _)| path.as_str()).filter(|path| extension(path) == "xml"));
-        found.add(read_files(eplan, mappings).map_err(|e| format!("{documents}: {e}"))?);
+        found.add(read_files(eplan, mappings, makers).map_err(|e| format!("{documents}: {e}"))?);
     }
     for (name, content) in bmecat {
         let parts = openecraft_parts::import(&content).map_err(|e| format!("{name}: {e}"))?;

@@ -56,9 +56,9 @@ fn the_bundle_in_3d() {
     let mut prj = demo_project();
     let an = Analysis::build(&prj);
     crate::harness::topology::store(&mut prj, &an, "-WH1").unwrap();
-    let seg = prj.harnesses[0].segments[0].id.clone();
-    prj.harnesses[0].protections.push(harness::Protection { id: "P1".into(), segment: seg.clone(), start: 0.1, end: 0.9, ..Default::default() });
-    prj.harnesses[0].fixings.push(harness::Fixing { id: "F1".into(), segment: seg, location: 0.5, ..Default::default() });
+    let seg = harness::Place::Id(prj.harnesses[0].segments[0].id);
+    prj.harnesses[0].protections.push(harness::Protection { id: 9001, name: "P1".into(), segment: seg.clone(), start: 0.1, end: 0.9, ..Default::default() });
+    prj.harnesses[0].fixings.push(harness::Fixing { id: 9002, name: "F1".into(), segment: seg, location: 0.5, ..Default::default() });
     let s = solids(&prj, &an, &prj.harnesses[0]);
     let t = crate::harness::topology::of(&prj, &an, "-WH1").unwrap();
     assert_eq!(s.len(), t.segments.len() + 2 + t.nodes.len());
@@ -88,4 +88,120 @@ fn a_harness_wire_shows_the_core_of_the_row_that_carries_it() {
     let doc = document(&prj, &Analysis::build(&prj), Some("-WH1")).unwrap();
     let cored: Vec<_> = doc["harnesses"][0]["wires"].as_array().unwrap().iter().filter(|x| x["cable"] == "-W90").map(|x| (x["number"].clone(), x["core"].clone())).collect();
     assert_eq!(cored, [(json!(w.number), json!("2"))]);
+}
+
+/// The demo project with a stored topology of -WH1 and with protections, fixings and a part on its segments and nodes.
+fn with_places() -> Project {
+    let mut prj = demo_project();
+    let an = Analysis::build(&prj);
+    crate::harness::topology::store(&mut prj, &an, "-WH1").unwrap();
+    let ids: Vec<u64> = (0..4).map(|_| prj.new_id()).collect();
+    let h = &mut prj.harnesses[0];
+    let segment = harness::Place::Id(h.segments[1].id);
+    h.protections.push(harness::Protection { id: ids[0], name: "P1".into(), end: 1.0, ..Default::default() });
+    h.protections.push(harness::Protection { id: ids[1], name: "P2".into(), segment: segment.clone(), start: 0.25, end: 0.75, ..Default::default() });
+    h.protections.push(harness::Protection { id: ids[2], name: "P3".into(), segment: "S99".into(), end: 1.0, ..Default::default() });
+    h.fixings.push(harness::Fixing { id: ids[3], name: "F1".into(), part: "TIE-200".into(), segment, location: 0.5, ..Default::default() });
+    h.parts.push(harness::ExtraPart { part: "LABEL-1".into(), node: harness::Place::Id(h.nodes[0].id), ..Default::default() });
+    prj
+}
+
+/// The harness `h` of a file in the form before format 2026.12.28: the names as the IDs.
+fn in_texts(h: &mut Value) {
+    let mut names = std::collections::HashMap::new();
+    for kind in ["nodes", "segments", "protections", "fixings"] {
+        for r in h[kind].as_array_mut().into_iter().flatten() {
+            let name = r.as_object_mut().unwrap().remove("name").unwrap();
+            names.insert(r["id"].as_u64().unwrap(), name.clone());
+            r["id"] = name;
+        }
+    }
+    for (kind, fields) in [("segments", &["start", "end"][..]), ("protections", &["segment"]), ("fixings", &["segment"]), ("parts", &["node"])] {
+        for r in h[kind].as_array_mut().into_iter().flatten() {
+            for field in fields {
+                if let Some(name) = r.get(*field).and_then(Value::as_u64).map(|id| names[&id].clone()) {
+                    r[*field] = name;
+                }
+            }
+        }
+    }
+}
+
+/// The files of the project folder of `prj` before format 2026.12.28.
+fn older_folder(prj: &Project, format: u32) -> openecraft_core::storage::Files {
+    let mut files = openecraft_core::storage::split(prj).unwrap();
+    for (name, content) in files.iter_mut() {
+        let mut v: Value = if name.starts_with("data/harnesses/") || name == openecraft_core::storage::INDEX { serde_json::from_slice(content).unwrap() } else { continue };
+        if name == openecraft_core::storage::INDEX {
+            v["project"]["format"] = format.into();
+        } else {
+            v.as_object_mut().into_iter().flatten().filter(|(_, h)| h.is_object()).for_each(|(_, h)| in_texts(h));
+        }
+        *content = serde_json::to_vec_pretty(&v).unwrap();
+    }
+    files
+}
+
+/// What a harness gives other programs: the interface, KBL and the bundle in 3D.
+fn exports(prj: &Project) -> (Value, String, Vec<(String, usize)>) {
+    let an = Analysis::build(prj);
+    let h = &prj.harnesses[0];
+    (harness_data(prj, &an, h), crate::kbl::container(prj, &an, h), solids(prj, &an, h).into_iter().map(|s| (s.name, s.triangles.len())).collect())
+}
+
+#[test]
+fn a_project_from_before_the_numeric_ids_opens_saves_and_reloads_with_equal_exports() {
+    use openecraft_core::{archive, storage};
+    let prj = with_places();
+    let expected = exports(&prj);
+    let triangles = |name: &str| expected.2.iter().find(|s| s.0 == name).unwrap().1;
+    assert!(triangles("P2") > 0 && triangles("P3") == 0, "the sleeve on S99 covers nothing");
+    let mut file: Value = serde_json::from_str(&prj.to_json()).unwrap();
+    file["harnesses"].as_array_mut().unwrap().iter_mut().for_each(in_texts);
+    assert_eq!((&file["harnesses"][0]["fixings"][0]["id"], &file["harnesses"][0]["protections"][2]["segment"]), (&"F1".into(), &"S99".into()));
+    // A development format and the one 0.1.8 writes.
+    for format in [20_261_224, 20_261_227] {
+        file["format"] = format.into();
+        let folder = older_folder(&prj, format);
+        assert!(folder.iter().any(|(name, content)| name.starts_with("data/harnesses/") && String::from_utf8_lossy(content).contains("\"S99\"")));
+        let (from_file, conv) = archive::convert(&file.to_string()).unwrap();
+        let (from_folder, _) = storage::join(&folder).unwrap();
+        let h = &from_file.harnesses[0];
+        let count = h.record_ids().count();
+        assert_eq!(count, h.nodes.len() + h.segments.len() + 4);
+        assert!(conv.steps.contains(&format!("{count} nodes, segments, protections and fixings of harnesses given IDs")), "{:?}", conv.steps);
+        assert_eq!(from_folder.harnesses, from_file.harnesses, "the same IDs both ways");
+        for old in [from_file, from_folder] {
+            assert_eq!(exports(&old), expected);
+            let (again, conv) = archive::convert(&old.to_json()).unwrap();
+            assert!(conv.steps.is_empty() && again.harnesses == old.harnesses, "{:?}", conv.steps);
+            let (split, _) = storage::join(&storage::split(&old).unwrap()).unwrap();
+            assert_eq!(split.harnesses, old.harnesses);
+            assert_eq!((exports(&again), exports(&split)), (expected.clone(), expected.clone()));
+        }
+    }
+}
+
+#[test]
+fn branches_that_move_different_nodes_merge_also_with_one_from_before_the_numeric_ids() {
+    use openecraft_core::storage::{join, merge::merge_files, split};
+    // The base as it was, opened on both branches apart.
+    let base = older_folder(&with_places(), 20_261_227);
+    let open = || join(&base).unwrap().0;
+    let (mut ours, mut theirs) = (open(), open());
+    ours.harnesses[0].nodes[0].pos[0] = 111.0;
+    theirs.harnesses[0].nodes[1].pos[1] = 222.0;
+    theirs.harnesses[0].fixings[0].location = 0.125;
+    let older = older_folder(&theirs, 20_261_227);
+    let (ours, theirs) = (split(&ours).unwrap(), split(&theirs).unwrap());
+    let converted = split(&open()).unwrap();
+    for (base, ours, theirs) in [(&converted, &ours, &theirs), (&base, &ours, &theirs), (&base, &ours, &older), (&base, &older, &ours)] {
+        let (merged, conflicts) = merge_files(base, ours, theirs);
+        assert!(conflicts.is_empty(), "{conflicts:?}");
+        let prj = join(&merged).unwrap().0;
+        let h = &prj.harnesses[0];
+        assert_eq!((h.nodes[0].pos[0], h.nodes[1].pos[1], h.fixings[0].location), (111.0, 222.0, 0.125));
+        assert_eq!(h.record_ids().collect::<Vec<_>>(), open().harnesses[0].record_ids().collect::<Vec<_>>());
+        assert_eq!(h.fixings[0].segment, harness::Place::Id(h.segments[1].id));
+    }
 }

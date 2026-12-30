@@ -370,6 +370,23 @@ pub struct FunctionTemplate {
     /// Data type of a PLC point, which sets its data length (BOOL, WORD, ...).
     #[serde(skip_serializing_if = "String::is_empty")]
     pub data_type: String,
+    /// Key of the symbol the function is placed with: a built-in one, one of the project or a symbol
+    /// variant of the part ([`Part::eplan_variants`]); empty: the built-in one of its kind.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub symbol: String,
+    /// The function the part is placed with ([`Part::chosen_function`]).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub default: bool,
+}
+
+/// A symbol a function template can name ([`FunctionTemplate::symbol`]), as the part editor offers it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct FunctionSymbol {
+    pub key: &'static str,
+    pub name: &'static str,
+    pub kind: FnKind,
+    /// How many connection points it has.
+    pub points: usize,
 }
 
 impl FunctionTemplate {
@@ -393,12 +410,14 @@ struct StoredTemplate {
     signal_type: String,
     signal_range: String,
     data_type: String,
+    symbol: String,
+    default: bool,
 }
 
 impl From<StoredTemplate> for FunctionTemplate {
     fn from(t: StoredTemplate) -> FunctionTemplate {
-        let StoredTemplate { kind, pins, description, channel, signal_type, signal_range, data_type } = t;
-        FunctionTemplate { description, channel, signal_type, signal_range, data_type, ..FunctionTemplate::new(kind, &pins) }
+        let StoredTemplate { kind, pins, description, channel, signal_type, signal_range, data_type, symbol, default } = t;
+        FunctionTemplate { description, channel, signal_type, signal_range, data_type, symbol, default, ..FunctionTemplate::new(kind, &pins) }
     }
 }
 
@@ -499,7 +518,8 @@ pub struct Part {
     pub mounting_data: MountingData,
     // Logic
     pub functions: Vec<FunctionTemplate>,
-    /// Preferred project symbol key for a vendor-neutral library assignment.
+    /// Preferred project symbol key for a vendor-neutral library assignment: the symbol of the
+    /// function the part is placed with, when that names none ([`FunctionTemplate::symbol`]).
     #[serde(skip_serializing_if = "String::is_empty")]
     pub symbol: String,
     /// Symbol of the part on installation plans (a key of [`PLAN_SYMBOLS`] or another
@@ -804,13 +824,24 @@ impl Part {
     }
 
     pub fn matches_text(&self, f: &str) -> bool {
+        self.matches_text_with(f, &crate::BUILT_IN)
+    }
+
+    /// [`Part::matches_text`] with the manufacturers of a parts database: the part is found by
+    /// both names of its manufacturer.
+    pub fn matches_text_with(&self, f: &str, makers: &crate::Manufacturers) -> bool {
         if f.is_empty() {
             return true;
         }
         let f = f.to_lowercase();
-        // The name of the manufacturer is found too (`Siemens` for `SIE`).
-        let name = crate::tidy::manufacturer_name(&self.manufacturer);
-        self.text_fields().iter().copied().chain(name).any(|s| s.to_lowercase().contains(&f))
+        let maker = makers.shown(&self.manufacturer);
+        self.text_fields().into_iter().chain([maker]).chain(makers.other(maker)).any(|s| s.to_lowercase().contains(&f))
+    }
+
+    /// The texts a search looks in: [`Part::text_fields`] and the manufacturer written the
+    /// other way (`Siemens` for `SIE`, `SIE` for `Siemens`).
+    pub fn searched_texts(&self) -> impl Iterator<Item = &str> {
+        self.text_fields().into_iter().chain(crate::tidy::other_manufacturer(&self.manufacturer))
     }
 
     /// The fields [`Part::matches_text`] looks in (and the search index of the parts), named

@@ -256,13 +256,38 @@ fn the_choice_for_switched_off_options_is_stored_with_the_shell() {
 }
 
 #[test]
-fn the_dark_theme_keeps_white_sheets_unless_switched_off() {
-    assert!(ShellState::default().white_sheets);
-    let old: ShellState = serde_json::from_str("{}").unwrap();
-    assert!(old.white_sheets, "stores written before get white sheets too");
-    let shell = ShellState { white_sheets: false, ..Default::default() };
+fn the_sheets_of_a_store_written_before_the_presets_stay() {
+    use openecraft_canvas::env::Sheet;
+    let sheets = |stored: &str| {
+        let shell: ShellState = serde_json::from_str(stored).unwrap();
+        [false, true].map(|dark| shell.sheet(dark))
+    };
+    assert_eq!(sheets("{}"), [Sheet::White; 2]);
+    assert_eq!(sheets(r#"{"white_sheets":true}"#), [Sheet::White; 2]);
+    assert_eq!(sheets(r#"{"white_sheets":false}"#), [Sheet::White, Sheet::DarkGrey], "dark sheets were the dark theme's alone");
+}
+
+#[test]
+fn the_sheets_chosen_are_stored_and_apply_in_both_themes() {
+    use openecraft_canvas::env::Sheet;
+    for sheet in Sheet::ALL {
+        let mut shell = ShellState::default();
+        shell.set_sheet(sheet);
+        assert_eq!(shell.white_sheets, !sheet.is_dark(), "what an older version reads");
+        let stored: ShellState = serde_json::from_str(&serde_json::to_string(&shell).unwrap()).unwrap();
+        assert_eq!([false, true].map(|dark| stored.sheet(dark)), [sheet; 2]);
+    }
+}
+
+#[test]
+fn the_look_of_the_grid_is_stored_with_the_shell() {
+    use openecraft_canvas::grid::{Look, Size, Strength};
+    let look = Look { strength: Strength::Dark, size: Size::Large, lines: true };
+    let shell = ShellState { grid: look, ..Default::default() };
     let stored: ShellState = serde_json::from_str(&serde_json::to_string(&shell).unwrap()).unwrap();
-    assert!(!stored.white_sheets);
+    assert_eq!(stored.grid, look);
+    let old: ShellState = serde_json::from_str("{}").unwrap();
+    assert_eq!(old.grid, Look::default());
 }
 
 #[test]

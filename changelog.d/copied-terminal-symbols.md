@@ -1,0 +1,1 @@
+- **Copied PE and N terminal symbols:** a PE or N terminal drawn with a copy of the symbol in the project counts as one: a PE terminal takes the PE part of its strip and lies on the mounting rail, and the terminal diagram shows the conductor of both. The parts list and the length of such a strip can change

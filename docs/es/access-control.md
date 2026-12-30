@@ -14,8 +14,9 @@ proyectos) o por fabricante (servidor de artículos).
 ## Inicios de sesión recordados del servidor de proyectos
 
 En el panel **Servidor de proyectos** del editor, **Mantener la sesión iniciada** es un
-ajuste explícito y opcional para el servidor y la cuenta seleccionados. En Windows, solo el
-token de sesión de la cuenta va al Administrador de credenciales de Windows. Las
+ajuste explícito y opcional para el servidor y la cuenta seleccionados. Solo el token
+de sesión de la cuenta va al Administrador de credenciales de Windows o al llavero de
+macOS. Las
 contraseñas nunca se guardan. Los ajustes de la aplicación contienen solo los metadatos de
 servidor y cuenta y la aceptación, de forma independiente por cuenta, de modo que otra
 ventana del editor no puede desactivar el inicio de sesión de una cuenta distinta. La
@@ -64,10 +65,10 @@ Los inicios de sesión de directorio conservan su aceptación bajo el nombre de 
 confirmado por el servidor, también cuando el nombre escrito estaba cualificado con el
 dominio o era un nombre principal de usuario.
 
-El navegador, macOS y Linux ofrecen actualmente un inicio de sesión solo para la sesión. Su
+El navegador y Linux ofrecen actualmente un inicio de sesión solo para la sesión. Su
 casilla está desactivada con una explicación; no hay alternativa de token o contraseña en
 el almacenamiento local, en IndexedDB, en los ajustes ordinarios ni en los archivos de
-proyecto. La compatibilidad con Windows reutiliza el almacén de credenciales del sistema
+proyecto. Windows y macOS reutilizan el almacén de credenciales del sistema
 operativo existente, usado también para los PAT de EPLAN, con un espacio de nombres
 separado.
 Estas funciones de sesión y de plataforma no cambian los comandos de proyecto ni la API de
@@ -81,9 +82,9 @@ elimina después.
 ## Inicios de sesión recordados del servidor de artículos
 
 El panel de artículos del editor y el gestor de artículos tienen **Recordar el inicio de
-sesión** junto a los campos de inicio de sesión (activado por defecto, solo en Windows).
+sesión** junto a los campos de inicio de sesión (activado por defecto, en Windows y macOS).
 Tras un inicio de sesión correcto, el token de sesión del servidor de artículos va al
-Administrador de credenciales de Windows bajo el esquema, el host, el puerto y la ruta del
+Administrador de credenciales de Windows o al llavero de macOS bajo el esquema, el host, el puerto y la ruta del
 servidor (HTTP y HTTPS siguen siendo distintos; nunca la contraseña). **Cerrar sesión** lo
 elimina, igual que iniciar sesión con la casilla desmarcada.
 
@@ -167,8 +168,8 @@ gestionado de Access, de modo que el servidor toma el usuario de ese token:
   proyectos. Su página web y un editor web en el mismo host usan el inicio de sesión del
   navegador. El editor de escritorio ofrece *Iniciar sesión con Cloudflare Access* en
   los ajustes del servidor de proyectos cuando Access lo pide y después envía el token
-  de Access con cada petición (renovado a tiempo, guardado para este usuario de
-  Windows); en la red local llega al servidor directamente con el inicio de sesión
+  de Access con cada petición (renovado a tiempo, guardado para este usuario del
+  equipo); en la red local llega al servidor directamente con el inicio de sesión
   propio del servidor.
 - **Inicio de sesión con Cloudflare Access** (editor, gestor de artículos,
   `parts_sign_in_access`): OpenECraft lee los metadatos OAuth que publica Access
@@ -176,7 +177,7 @@ gestionado de Access, de modo que el servidor toma el usuario de ese token:
   se registra como cliente con una redirección a un puerto de `127.0.0.1`, abre la
   página de inicio de sesión en el navegador web (PKCE S256) y cambia la respuesta por
   un token de acceso y un token de actualización. Se guardan en el Administrador de
-  credenciales de Windows bajo el host, el puerto y la ruta del servidor (solo HTTPS) y
+  credenciales de Windows o en el llavero de macOS bajo el host, el puerto y la ruta del servidor (solo HTTPS) y
   se renuevan poco antes de que caduque el token de acceso; una renovación rechazada
   elimina el inicio de sesión. Cada solicitud envía el token de acceso como
   `Authorization: Bearer`, que Access sustituye por su token del usuario.
@@ -225,8 +226,8 @@ El servidor de artículos se ejecuta en un host Linux junto a cloudflared, que l
    el gestor de artículos muestran entonces **Iniciar sesión con Cloudflare Access**
    cuando Access pide un inicio de sesión, y la línea de comandos y MCP tienen la
    herramienta `parts_sign_in_access`: el navegador web abre el inicio de sesión con
-   Entra ID, y el inicio de sesión se guarda para el usuario de Windows en el
-   Administrador de credenciales, compartido por todos (véase abajo). Los demás clientes
+   Entra ID, y el inicio de sesión se guarda para el usuario del equipo en el
+   almacén de credenciales del sistema, compartido por todos (véase abajo). Los demás clientes
    MCP inician sesión con OAuth por su cuenta. Los scripts pueden usar un
    [token de servicio](https://developers.cloudflare.com/cloudflare-one/access-controls/service-credentials/service-tokens/)
    con una directiva *Service Auth*: envían `CF-Access-Client-Id` y
@@ -317,6 +318,11 @@ Servidor de artículos (el ámbito de una asignación es un fabricante, o un cat
 Roles integrados: `reader` (read), `manufacturer` y `editor` (read, edit_parts,
 delete_parts, edit_catalogs), `admin` (todo). El rol propio de una cuenta sigue funcionando
 como antes: un usuario fabricante tiene el rol de fabricante solo sobre su fabricante.
+El código de EPLAN y el nombre de un fabricante (`SIE` y `Siemens`,
+[códigos en uso](features/parts.md#códigos-en-uso)) son el mismo ámbito, para las cuentas y
+para las asignaciones. Una asignación con comodines da derechos solo sobre lo que coincide tal
+como está escrito; una asignación de denegación con comodines se aplica cuando coincide con el
+código o con el nombre.
 
 Los derechos sobre un artículo o un catálogo son los de su fabricante junto con los de su
 catálogo (`catalog:siemens`): una asignación sobre un catálogo permite a usuarios y grupos

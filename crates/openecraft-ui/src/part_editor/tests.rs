@@ -525,6 +525,60 @@ fn the_graphics_tab_sets_the_default_symbol_variant_and_removes_others() {
     assert_eq!((part.eplan_variants.len(), part.eplan_choices.removed.contains("first")), (1, true));
 }
 
+#[test]
+fn the_functions_tab_sets_the_symbol_and_the_default_unless_the_part_is_only_looked_at() {
+    let entry = serde_json::json!({ "function_type": 1, "symbol": { "key": "user:ema:K:1:0", "name": "Imported coil", "pins": [{ "label": "A1" }, { "label": "A2" }] } });
+    let mut part = Part { number: "P.1".into(), functions: vec![FunctionTemplate::new(FnKind::Coil, "A1 A2"), FunctionTemplate::new(FnKind::No, "13 14")], eplan_variants: vec![entry.into()], ..Default::default() };
+    let offer = |key: &'static str, name: &'static str, kind, points| FunctionSymbol { key, name, kind, points };
+    let function_symbols = vec![offer("coil", "Coil of the library", FnKind::Coil, 2), offer("user:three", "Coil with three", FnKind::Coil, 3), offer("no", "Contact of the library", FnKind::No, 2)];
+    let mut state = EditorState { tab: PartTab::Functions, function_symbols, ..Default::default() };
+    // Clicks at the place the texts of a frame give, after `clicks` before it; the texts of the last frame.
+    let frame = |ctx: &egui::Context, part: &mut Part, state: &mut EditorState, click: Option<egui::Pos2>| -> Vec<(String, egui::Rect)> {
+        let mut shown = Vec::new();
+        for pressed in [None, Some(true), Some(false), None, None] {
+            let mut input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1200.0, 900.0))), ..Default::default() };
+            if let (Some(pressed), Some(pos)) = (pressed, click) {
+                input.events = vec![egui::Event::PointerMoved(pos), egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() }];
+            }
+            let mut out = ctx.run_ui(input, |ui| _ = with_lang(Lang::En, || part_editor(ui, part, state, &KnownParts::default(), false)));
+            shown = out.shapes.iter().filter_map(|s| match &s.shape {
+                Shape::Text(t) => Some((t.galley.text().to_string(), egui::Rect::from_min_size(t.pos, t.galley.size()))),
+                _ => None,
+            }).collect();
+            out.textures_delta.clear();
+        }
+        shown
+    };
+    let at = |shown: &[(String, egui::Rect)], text: &str, nth: usize| shown.iter().filter(|(t, _)| t == text).nth(nth).unwrap_or_else(|| panic!("{text} {nth} in {shown:?}")).1;
+    // The mark of a row is in the column of its title, at the height of its symbol.
+    let mark = |shown: &[(String, egui::Rect)], row: usize| egui::pos2(at(shown, "Default", 0).left() + 6.0, at(shown, "(by its kind)", row).center().y);
+
+    let ctx = egui::Context::default();
+    state.read_only = true;
+    let shown = frame(&ctx, &mut part, &mut state, None);
+    let before = part.clone();
+    frame(&ctx, &mut part, &mut state, Some(mark(&shown, 1)));
+    let shown = frame(&ctx, &mut part, &mut state, Some(at(&shown, "(by its kind)", 0).center()));
+    assert!(part == before && !shown.iter().any(|(t, _)| t == "Coil of the library"), "read only");
+    state.read_only = false;
+
+    frame(&ctx, &mut part, &mut state, Some(mark(&shown, 1)));
+    assert_eq!(part.functions.iter().map(|f| f.default).collect::<Vec<_>>(), [false, true]);
+    frame(&ctx, &mut part, &mut state, Some(mark(&shown, 0)));
+    assert_eq!(part.functions.iter().map(|f| f.default).collect::<Vec<_>>(), [true, false], "one function has the mark");
+    frame(&ctx, &mut part, &mut state, Some(mark(&shown, 0)));
+    assert!(part.functions.iter().all(|f| !f.default), "a second click takes it away");
+
+    // The coil is offered the variant of the part and the symbols of its kind with two points.
+    let open = frame(&ctx, &mut part, &mut state, Some(at(&shown, "(by its kind)", 0).center()));
+    assert!(["Coil with three", "Contact of the library"].iter().all(|n| !open.iter().any(|(t, _)| t == n)));
+    frame(&ctx, &mut part, &mut state, Some(at(&open, "Imported coil", 0).center()));
+    assert_eq!(part.functions[0].symbol, "user:ema:K:1:0");
+    let open = frame(&ctx, &mut part, &mut state, Some(at(&shown, "(by its kind)", 0).center()));
+    frame(&ctx, &mut part, &mut state, Some(at(&open, "Coil of the library", 0).center()));
+    assert_eq!((part.functions[0].symbol.as_str(), part.functions[1].symbol.as_str()), ("coil", ""));
+}
+
 /// A drawing with two blocks of the size 10 × 20 and 20 × 20 side by side.
 const TWO_VIEWS: &str = "0\nSECTION\n2\nBLOCKS\n0\nBLOCK\n2\nFRONT\n10\n0\n20\n0\n0\nLINE\n10\n0\n20\n0\n11\n10\n21\n20\n0\nENDBLK\n0\nBLOCK\n2\nLEFT\n10\n0\n20\n0\n0\nLINE\n10\n0\n20\n0\n11\n20\n21\n20\n0\nENDBLK\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n0\nINSERT\n2\nFRONT\n10\n0\n20\n0\n0\nINSERT\n2\nLEFT\n10\n30\n20\n0\n0\nENDSEC\n0\nEOF\n";
 
@@ -595,5 +649,45 @@ fn the_graphics_tab_turns_and_scales_the_front_view() {
         click_on_graphics(&mut part, &mut state, "Use drawing size as mounting data");
         assert_eq!((part.width, part.height), (2.0, 5.0));
         assert_eq!(click_on_graphics(&mut part, &mut state, "Import PNG / JPG…"), Some(ModelKind::Picture));
+    });
+}
+
+#[test]
+fn a_code_and_the_name_of_a_manufacturer_are_one_branch_of_the_tree() {
+    let part = |number: &str, maker: &str| Part { number: number.into(), manufacturer: maker.into(), supplier: maker.into(), ..Default::default() };
+    let parts = [part("K1", "SIE"), part("K2", "Siemens"), part("K3", "ABB")];
+    let refs: Vec<&Part> = parts.iter().collect();
+    for grouping in [Grouping::Manufacturer, Grouping::Supplier] {
+        let filter = PartFilter { grouping, ..Default::default() };
+        let tops = |order: &str| part_groups(&refs, &filter, &CategoryOrder::parse(order)).into_iter().map(|(t, _)| t).collect::<Vec<_>>();
+        assert_eq!(tops(""), ["ABB", "Siemens"]);
+        assert_eq!(tops("SIE"), ["Siemens", "ABB"]);
+        assert_eq!(tops("Siemens"), ["Siemens", "ABB"]);
+    }
+}
+
+#[test]
+fn the_front_view_is_drawn_from_the_3d_model() {
+    with_lang(Lang::En, || {
+        let mut mesh = Mesh3d::default();
+        mesh.add_box([0.0; 3], [40.0, 80.0, 30.0]);
+        let mut part = Part { number: "WAGO.1".into(), width: 40.0, height: 80.0, depth: 30.0, model_3d: Some(mesh.into()), ..Default::default() };
+        let mut state = EditorState::default();
+        // The views of a drawing that was removed are not those of the model.
+        state.offer_views("WAGO.1", &read_model(ModelKind::Front2d, "views.dxf", TWO_VIEWS.as_bytes()).unwrap());
+        click_on_graphics(&mut part, &mut state, "Create from the 3D model");
+        let front = part.model_2d.clone().unwrap();
+        assert_eq!((front.width, front.height, front.prims.len()), (40.0, 80.0, 1));
+        assert!(state.views.is_none());
+
+        // A model without a surface says why there is no front view, until another file is read.
+        part.model_2d = None;
+        part.model_3d = Some(Mesh3d::default().into());
+        click_on_graphics(&mut part, &mut state, "Create from the 3D model");
+        assert!(part.model_2d.is_none());
+        assert_eq!(state.no_front, Some(("WAGO.1".to_string(), NoFrontView::Empty)));
+        click_on_graphics(&mut part, &mut state, "The 3D model has no surface that is visible from the front.");
+        state.offer_views("WAGO.1", &read_model(ModelKind::Front2d, "views.dxf", TWO_VIEWS.as_bytes()).unwrap());
+        assert_eq!(state.no_front, None);
     });
 }

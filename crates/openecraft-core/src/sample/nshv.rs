@@ -210,6 +210,8 @@ const CABLES: &[(&str, &str, f32, &str)] = &[
 
 /// Cross-section of the bars of the busbars (Cu 30 x 10 mm).
 const BUSBAR: &str = "300 mm²";
+/// Cross-section of the measuring and control wires behind their circuit breakers.
+const MEASURING: &str = "0.75 mm²";
 /// Cross-section of the conductors between the two isolation strips.
 const LINK: &str = "150 mm²";
 /// Cross-section of the conductors of the coupling switches (160 A).
@@ -403,6 +405,7 @@ fn zero_export(prj: &mut Project, section: u64) {
     g.sym("cb3", 300.0, 120.0, 0, "-F5", "", "Measuring voltages");
     for x in [300.0, 308.0, 316.0] {
         g.w(x, 124.0, x, 196.0);
+        cross_section(&mut g, MEASURING);
     }
     g.w(324.0, 48.0, 324.0, 196.0);
     secondaries(&mut g, 196.0);
@@ -501,6 +504,7 @@ fn measured_feeder(prj: &mut Project, section: u64, n: &str, f: &Feeder) {
     g.sym("cb3", 300.0, 200.0, 0, f.taps, "", "Measuring voltages").tag_at(28.0, -3.0);
     for x in [300.0, 308.0, 316.0] {
         g.w(x, 204.0, x, 224.0);
+        cross_section(&mut g, MEASURING);
     }
     g.w(324.0, 48.0, 324.0, 224.0);
     secondaries(&mut g, 224.0);
@@ -584,6 +588,7 @@ fn coupling_switches(prj: &mut Project, section: u64) {
     }
     for x in [180.0, 188.0, 196.0] {
         g.w(x, 84.0, x, 116.0);
+        cross_section(&mut g, MEASURING);
     }
     g.w(204.0, 48.0, 204.0, 116.0);
     g.sym("relay_grid_protection", 180.0, 120.0, 0, "-K30", "", "NA protection\nVDE-AR-N 4105");
@@ -591,6 +596,7 @@ fn coupling_switches(prj: &mut Project, section: u64) {
     g.sym("cb1", 280.0, 80.0, 0, "-F33", "", "Protection circuit").w(280.0, 24.0, 280.0, 76.0);
     cross_section(&mut g, TAP);
     g.w(280.0, 84.0, 280.0, 236.0);
+    cross_section(&mut g, MEASURING);
     g.w(288.0, 48.0, 288.0, 236.0);
     link(&mut g, 280.0, 236.0, "NA-L");
     link(&mut g, 288.0, 236.0, "NA-N");

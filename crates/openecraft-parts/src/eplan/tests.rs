@@ -55,7 +55,7 @@ fn parts_and_variants_are_read() {
     let parts = from_eplan_xml(SAMPLE).unwrap();
     assert_eq!(parts.len(), 3, "one part and two variants; the part without number is left out");
     let c = &parts[0];
-    assert_eq!((c.number.as_str(), c.type_number.as_str(), c.manufacturer.as_str()), ("SIE.3RT2015-1BB41", "3RT2015-1BB41", "SIE"));
+    assert_eq!((c.number.as_str(), c.type_number.as_str(), c.manufacturer.as_str()), ("SIE.3RT2015-1BB41", "3RT2015-1BB41", "Siemens"));
     assert_eq!((c.description.as_str(), c.note.as_str()), ("Power contactor", "Spule 24 V DC"));
     assert_eq!((c.price, c.width, c.height, c.depth, c.weight), (42.5, 45.0, 57.5, 73.0, 0.2));
     assert_eq!(c.voltage, "24 V DC");
@@ -368,7 +368,7 @@ fn every_field_of_a_project_export_record_is_read() {
         asked.borrow_mut().insert(name.to_string());
         (name == "P_ARTICLE_PARTNR").then_some("ACME.RELAY-1")
     };
-    assert!(part_from(&get, Vec::new()).is_some());
+    assert!(part_from(&get, Vec::new(), &BUILT_IN).is_some());
     let unread: Vec<&str> = PROJECT_FIELDS.iter().map(|(name, _)| *name).filter(|name| !asked.borrow().contains(*name)).collect();
     assert!(unread.is_empty(), "{unread:?}");
 }
@@ -389,12 +389,12 @@ fn a_part_is_read_tidied_with_its_series_ean_and_ul_certificate() {
 </partsmanagement>"#;
     let parts = from_eplan_xml(xml).unwrap();
     let p = &parts[0];
-    assert_eq!((p.supplier.as_str(), p.voltage.as_str(), p.quantity_unit.as_str()), ("PILZ", "24 V", "Piece"));
+    assert_eq!((p.supplier.as_str(), p.voltage.as_str(), p.quantity_unit.as_str()), ("Pilz", "24 V", "Piece"));
     assert_eq!(p.tech_value("GTIN"), Some("4046548012345"));
     assert_eq!(p.tech_value(crate::portal::SERIES), Some("PSS"));
     assert_eq!(p.certificates, "IEC/EN 62061\nUL: E107778");
     // A code of the manufacturer's own is no EAN.
-    assert_eq!((parts[1].manufacturer.as_str(), parts[1].tech_value("GTIN")), ("SIE", None));
+    assert_eq!((parts[1].manufacturer.as_str(), parts[1].tech_value("GTIN")), ("Siemens", None));
 }
 
 #[test]
@@ -669,4 +669,37 @@ fn the_erp_number_of_a_part_with_variants_is_the_one_of_its_base() {
     let parts = from_eplan_xml(xml).unwrap();
     assert_eq!(numbers(&parts), ["4711", "", "4713"]);
     assert_eq!(numbers(&from_eplan_xml(&to_eplan_xml(&parts)).unwrap()), ["4711", "", "4713"]);
+}
+
+#[test]
+fn a_manufacturer_is_read_by_name_and_written_by_code() {
+    let xml = r#"<partsmanagement><part P_ARTICLE_PARTNR="SIE.1" P_ARTICLE_MANUFACTURER="SIE" P_ARTICLE_SUPPLIER="PXC"/><part P_ARTICLE_PARTNR="ACME.1" P_ARTICLE_MANUFACTURER="ACME" P_ARTICLE_SUPPLIER="Direct"/></partsmanagement>"#;
+    let parts = from_eplan_xml(xml).unwrap();
+    let makers = |p: &Part| (p.number.clone(), p.manufacturer.clone(), p.supplier.clone());
+    assert_eq!(makers(&parts[0]), ("SIE.1".into(), "Siemens".into(), "Phoenix Contact".into()));
+    assert_eq!(makers(&parts[1]), ("ACME.1".into(), "ACME".into(), "Direct".into()));
+    let out = to_eplan_xml(&parts);
+    for text in [r#"P_ARTICLE_MANUFACTURER="SIE""#, r#"P_ARTICLE_SUPPLIER="PXC""#, r#"P_ARTICLE_MANUFACTURER="ACME""#, r#"P_ARTICLE_SUPPLIER="Direct""#] {
+        assert!(out.contains(text), "{text} in {out}");
+    }
+    // A part of an EPLAN project export too.
+    let props = [("P22001", "SIE.1"), ("P22007", "SIE"), ("P22008", "PXC")].map(|(k, v)| (k.to_string(), v.to_string())).into();
+    assert_eq!(makers(&from_project_properties(&props, &[]).unwrap()), makers(&parts[0]));
+}
+
+#[test]
+fn the_manufacturers_of_the_database_name_the_imported_parts_and_are_exported_by_their_code() {
+    let mut makers = Manufacturers::default();
+    makers.set(None, "ACME", "Acme Controls").unwrap();
+    makers.set(Some("SE"), "SE", "Sample Cables").unwrap();
+    makers.remove("SIE");
+    let xml = |maker: &str| format!(r#"<partsmanagement><part P_ARTICLE_PARTNR="X.1" P_ARTICLE_MANUFACTURER="{maker}" P_ARTICLE_SUPPLIER="{maker}"/></partsmanagement>"#);
+    for (code, name) in [("ACME", "Acme Controls"), ("SE", "Sample Cables"), ("SIE", "SIE"), ("ABB", "ABB")] {
+        let parts = from_eplan_documents_with(&[&xml(code)], &makers).unwrap();
+        assert_eq!((parts[0].manufacturer.as_str(), parts[0].supplier.as_str()), (name, name));
+        let out = to_eplan_xml_with(&parts, &makers);
+        assert!(out.contains(&format!("P_ARTICLE_MANUFACTURER=\"{code}\"")) && out.contains(&format!("P_ARTICLE_SUPPLIER=\"{code}\"")), "{out}");
+    }
+    // The built-in table is as it was.
+    assert_eq!(from_eplan_xml(&xml("SE")).unwrap()[0].manufacturer, "Schneider Electric");
 }

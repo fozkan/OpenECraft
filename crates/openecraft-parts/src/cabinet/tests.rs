@@ -124,3 +124,14 @@ fn the_best_part_of_a_manufacturer_fills_a_role() {
         assert!(sls_makers.contains(&m.to_string()), "{m}");
     }
 }
+
+#[test]
+fn a_part_stored_with_the_code_is_of_the_manufacturer_chosen() {
+    let mut parts = bundled::load("siemens").unwrap().parts;
+    let need = Need::new(Role::Breaker, 1, 16.0).characteristics("BC");
+    let number = best(&parts, "Siemens", &need).unwrap().number.clone();
+    parts.iter_mut().filter(|p| p.number == number).for_each(|p| p.manufacturer = "SIE".into());
+    assert_eq!(best(&parts, "Siemens", &need).unwrap().number, number);
+    assert_eq!(best(&parts, "SIE", &need).unwrap().number, number);
+    assert_eq!(manufacturers_for(&parts, Role::Breaker), ["Siemens"]);
+}

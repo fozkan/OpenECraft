@@ -100,7 +100,7 @@ fn scene(items: &[(f32, f32, Ink)], prev: Option<&Scene>) -> Scene {
 
 /// Lays out `scene` as a window shows it `x` mm from the left at `zoom`.
 fn show(p: &Painter, scene: &mut Scene, t: &mut Texts, x: f32, zoom: f32) -> LaidOut {
-    let pal = Palette::with_sheet(false, false);
+    let pal = Palette::with_sheet(false, crate::env::Sheet::White);
     scene.lay_out(t, p, &View::of(p, pos2(-x * zoom, 0.0), zoom, &pal))
 }
 
@@ -268,7 +268,7 @@ fn a_glyph_with_colours_of_its_own_is_not_tinted() {
         b.text(p(10.0, 50.0), text, 5.0, Anchor::Left, VAnchor::Bottom, Ink::Selected);
     }
     let mut s = b.finish(None);
-    let (mut t, pal) = (Texts::default(), Palette::with_sheet(false, false));
+    let (mut t, pal) = (Texts::default(), Palette::with_sheet(false, crate::env::Sheet::White));
     let colours = w.frame(|p| {
         let view = View::of(p, Pos2::ZERO, 2.0, &pal);
         s.lay_out(&mut t, p, &view);

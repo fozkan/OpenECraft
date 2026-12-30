@@ -576,7 +576,7 @@ impl DerivedRows {
                 let card = prj.plc_cards.get(&p.card).cloned().unwrap_or_default();
                 let (byte, bit) = address_numbers(&p.address);
                 values.extend([
-                    text_value(&p.symbolic),
+                    text_value(p.shown_symbolic()),
                     text_value(&p.data_type),
                     text_value(&p.channel),
                     text_value(&p.terminal),

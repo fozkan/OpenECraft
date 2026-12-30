@@ -90,6 +90,73 @@ fn the_table_is_defined_and_removed_with_its_users() {
     assert!(remove_line_type(&mut prj, "Long").is_err());
 }
 
+/// #2557: whatever names the line type follows its new name.
+#[test]
+fn a_renamed_line_type_keeps_everything_that_uses_it() {
+    use crate::model::macros::{Macro, MacroRepresentation, MacroVariant};
+    use crate::model::ops::Clip;
+    use crate::model::options::SwitchedOff;
+    use crate::model::page_templates::PageTemplate;
+    use crate::model::revision_style::{Change, Mark, Object, RevisionStyle, Rule};
+    let shape = |id: u64, line_type: &str| Shape { id, line_type: line_type.into(), ..Default::default() };
+    let clip = || Clip { shapes: vec![shape(1, "Long"), shape(2, "dotted")], ..Default::default() };
+    let template = || PageTemplate { name: "T".into(), content: clip(), ..Default::default() };
+    let class = || Macro {
+        name: "M".into(),
+        clip: clip(),
+        variants: vec![MacroVariant { clip: clip(), ..Default::default() }],
+        representations: vec![MacroRepresentation { clip: clip(), ..Default::default() }],
+        ..Default::default()
+    };
+    let style = || {
+        let mark = || Mark { line_type: Some("Long".into()), ..Default::default() };
+        let rule = Rule { mark: mark(), objects: [(Object::Wire, mark())].into(), ..Default::default() };
+        RevisionStyle { name: "S".into(), rules: [(Change::Added, rule)].into(), ..Default::default() }
+    };
+    let line_types = ["Long", "Other"].map(|n| LineTypeDef { name: n.into(), pattern: vec![2.0, -1.0], ..Default::default() }).to_vec();
+    let mut prj = Project { line_types, ..Default::default() };
+    prj.layers.push(Layer { line_type_name: "Long".into(), line_type: LineType::Dashed, ..Layer::new("A") });
+    prj.pages[0].graphics_mut().shapes_mut().extend([shape(11, "Long"), shape(12, "Other")]);
+    prj.pages[0].switched_off.push(SwitchedOff { index: 0, item: Item::Shape(shape(13, "Long")) });
+    prj.page_templates.push(template());
+    prj.component_classes.push(class().into());
+    prj.revision_marking.styles.push(style());
+    let library = prj.standards.libraries.entry("acme".into()).or_default();
+    library.page_template.push(template());
+    library.component_class.push(class().into());
+    library.revision_style.push(style());
+
+    let written = |prj: &Project| serde_json::to_string(prj).unwrap();
+    let before = written(&prj);
+    assert_eq!(before.matches("\"Long\"").count(), 16, "{before}");
+    rename_line_type(&mut prj, "Long", " Spare \u{e4} ").unwrap();
+    let after = written(&prj);
+    assert_eq!(after, before.replace("\"Long\"", "\"Spare \u{e4}\""), "the names change and nothing else");
+    assert_eq!(Look::of(&prj, "A").line_type().name, "Spare \u{e4}");
+}
+
+#[test]
+fn a_line_type_takes_no_name_that_is_empty_taken_or_built_in() {
+    let line_types = ["Long", "Cabinet"].map(|n| LineTypeDef { name: n.into(), ..Default::default() }).to_vec();
+    let mut prj = Project { line_types, ..Default::default() };
+    let before = prj.clone();
+    for (old, new, says) in [
+        ("Long", "  ", "needs a name"),
+        ("Long", "cabinet ", "already used"),
+        ("Long", "DASHED", "built in"),
+        ("Long", "Dash-dot", "built in"),
+        ("dashed", "Mine", "built in"),
+        ("Gone", "Mine", "No line type Gone"),
+    ] {
+        let e = rename_line_type(&mut prj, old, new).unwrap_err();
+        assert!(e.contains(says), "{old} to {new}: {e}");
+    }
+    rename_line_type(&mut prj, "Long", "Long ").unwrap();
+    assert_eq!(prj, before);
+    rename_line_type(&mut prj, "Long", "LONG").unwrap();
+    assert_eq!(prj.line_types[0].name, "LONG", "only the case changes");
+}
+
 #[test]
 fn the_look_resolves_the_line_type_of_a_shape() {
     let mut prj = Project::default();

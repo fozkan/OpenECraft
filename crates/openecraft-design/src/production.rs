@@ -791,13 +791,7 @@ pub fn nc_dxf(prj: &Project, enc: usize, sheet: impl Into<Sheet>) -> String {
 pub fn cross_section_mm2(s: &str) -> Option<f32> {
     let lower = s.trim().to_ascii_lowercase();
     if lower.contains("awg") {
-        // The gauge before or after "AWG": "14 AWG", "AWG14", "#14 AWG".
-        let spaced = lower.replace("awg", " awg ");
-        let words: Vec<&str> = spaced.split_whitespace().collect();
-        let i = words.iter().position(|w| *w == "awg")?;
-        let gauge = |w: &str| awg_gauge(w.trim_start_matches('#'));
-        let g = i.checked_sub(1).and_then(|j| gauge(words[j])).or_else(|| words.get(i + 1).and_then(|w| gauge(w)))?;
-        return Some(crate::parts::awg_mm2(g));
+        return awg(&lower).map(crate::parts::awg_mm2);
     }
     // The conductors of a cable before the cross-section of one: "5G1.5", "3x1.5 mm²", "2 x 35". Conductors of
     // different cross-sections ("3x120+70") have no single one.
@@ -814,6 +808,15 @@ pub fn cross_section_mm2(s: &str) -> Option<f32> {
     let v: f32 = num.replace(',', ".").parse().ok()?;
     let v = if lower.contains("kcmil") || lower.contains("mcm") { v * 0.506_707 } else { v };
     (v > 0.0).then_some(v)
+}
+
+/// The gauge of an American wire size in lower case ("14 awg", "awg14", "#14 awg"); `None` for another text.
+pub(crate) fn awg(lower: &str) -> Option<f32> {
+    let spaced = lower.replace("awg", " awg ");
+    let words: Vec<&str> = spaced.split_whitespace().collect();
+    let i = words.iter().position(|w| *w == "awg")?;
+    let gauge = |w: &str| awg_gauge(w.trim_start_matches('#'));
+    i.checked_sub(1).and_then(|j| gauge(words[j])).or_else(|| words.get(i + 1).and_then(|w| gauge(w)))
 }
 
 /// The number of an AWG gauge: "14" → 14, "1/0" → 0, "4/0" (or "0000") → -3.
@@ -1400,7 +1403,12 @@ impl Ends {
     /// The ends of the connections of a project, cable cores included.
     pub fn new(prj: &Project, conns: &[crate::netlist::Connection]) -> Ends {
         let ends = Ends::of(conns.iter().filter(|c| c.joint.is_empty()).map(|c| (crate::netlist::pin_designation(prj, c.a), crate::netlist::pin_designation(prj, c.b), c.cross_section.clone())));
-        Ends { depths: crate::panel::opening_depths(prj, conns), ..ends }
+        ends.with_depths(crate::panel::opening_depths(prj, conns))
+    }
+
+    /// These ends with the depths of the openings of their connection points ([`crate::panel::opening_depths`]).
+    pub fn with_depths(self, depths: HashMap<String, f32>) -> Ends {
+        Ends { depths, ..self }
     }
 
     /// Depth of the opening of the connection point `at`, mm (0: not known).

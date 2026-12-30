@@ -261,6 +261,7 @@ Appearance	Aspect
 Append to the open symbol	Adaugă la simbolul deschis
 Applies to all wires of this connection; automatic numbering keeps manual numbers	Se aplică tuturor conductoarelor acestei conexiuni; numerotarea automată păstrează numerele manuale
 Applies to report pages, the PDF and the print export.	Se aplică paginilor de raport, PDF-ului și exportului de tipărire.
+Applies to the whole project, as in Connections › Cross references	Se aplică întregului proiect, ca în Conexiuni › Referințe încrucișate
 Apply conditions	Aplicare condiții
 Apply connection definitions	Aplicare definiri de conexiune
 Apply designations	Aplicare denumiri
@@ -559,6 +560,7 @@ Click where four wires meet: the bridge leads the connection from one side to th
 Click where it is in the site plan	Faceți clic pe locul lui în planul de situație
 Click where the air-termination rods go on the roofs in the site plan	Faceți clic în planul de situație unde stau tijele de captare pe acoperișuri
 Click where the earth rods go in the site plan	Faceți clic în planul de situație unde se află electrozii verticali
+Click where the first copy goes: the others follow at the same distance · Esc or right click to cancel	Clic pe locul primei copii: celelalte urmează la aceeași distanță · Esc sau clic dreapta anulează
 Click where the macro {} goes	Faceți clic unde trebuie să fie macroul {}
 Click where the middle of a freestanding PV array goes in the site plan	Faceți clic în planul de situație unde vine mijlocul unui câmp PV la sol
 Click where the middle of a freestanding PV array goes · Esc: stop	Faceți clic unde vine mijlocul unui câmp PV la sol · Esc: oprire
@@ -749,6 +751,8 @@ DXF / DWG…	DXF / DWG…
 DXF import failed: {}	Importul DXF nu a reușit: {}
 DXF imported as page {}: {} drawing elements, {} texts	DXF importat ca pagina {}: {} elemente de desen, {} texte
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF importat ca pagina {}: {} elemente de desen, {} texte (neimportate: {})
+Dark grey	Gri închis
+Dark grid	Grilă închisă
 Dash-dot	Linie-punct
 Dashed	Întrerupt
 Data of the project: {}	Datele proiectului: {}
@@ -800,6 +804,7 @@ Delete template	Ștergere șablon
 Delete the group	Ștergerea grupului
 Delete the layer; its items move to the default layer	Ștergeți stratul; elementele sale se mută pe stratul implicit
 Delete the property and all its values	Ștergerea proprietății și a tuturor valorilor sale
+Delete the symbol {}?	Ștergeți simbolul {}?
 Delete this workspace	Ștergerea acestui spațiu de lucru
 Delete variant	Ștergere variantă
 Delete zone	Ștergeți zona
@@ -872,6 +877,7 @@ Disconnection of distribution circuits	Deconectarea circuitelor de distribuție
 Disconnection of final circuits	Deconectarea circuitelor finale
 Distance	Distanță
 Distance from devices, rails and busbars	Distanța față de dispozitive, șine și bare colectoare
+Distance in mm	Distanța în mm
 Distance of signals and fluids from power	Distanța semnalelor și fluidelor față de circuitele de putere
 Distance of the opening from the left end of the wall, seen from inside the room	Distanța deschiderii față de capătul stâng al peretelui, văzută din interiorul încăperii
 Distance of the points	Distanța dintre puncte
@@ -1207,6 +1213,7 @@ Fullest stretch	Porțiunea cea mai plină
 Function properties	Proprietăți funcție
 Function text of the functions in this column that have none of their own (device list, terminal, plug and PLC diagrams)	Textul de funcție al funcțiilor din această coloană care nu au unul propriu (listă de dispozitive, scheme de borne, de conectori și PLC)
 Function texts	Texte de funcție
+Function {}	Funcția {}
 Functions of the parts	Funcțiile articolelor
 Functions of the project data not placed yet	Funcții ale datelor proiectului încă neplasate
 Furniture	Mobilier
@@ -1400,6 +1407,7 @@ In the browser only services that allow requests from web pages work (Anthropic 
 In the filtered rows	În rândurile filtrate
 In the middle of the first wire	În mijlocul primului conductor
 In the middle of the front or right slope, on a flat roof tilted towards the front; move it to its place	În mijlocul versantului din față sau din dreapta, pe acoperiș plat înclinat spre față; mutați-l la locul lui
+In the page editor, the symbol editor, the floor plan and the field view; never printed or exported	În editorul de pagini, editorul de simboluri, plan și vederea de câmp; nu se tipărește și nu se exportă niciodată
 In the project	În proiect
 In the structure of the current page	În structura paginii curente
 Include manually set numbers	Includere numere setate manual
@@ -1505,6 +1513,7 @@ Label field	Câmp de etichetă
 Labeling scheme	Schemă de marcare
 Landscape	Vedere
 Large dot	Punct mare
+Large points	Puncte mari
 Larger texts and buttons for a touch screen at the workbench	Texte și butoane mai mari pentru un ecran tactil la banca de lucru
 Larger than the drawing area of the page ({} x {} mm)	Mai mare decât zona de desen a paginii ({} x {} mm)
 Largest	Cea mai mare
@@ -1557,6 +1566,8 @@ Level {} of building {}	Nivelul {} al clădirii {}
 Levels	Niveluri
 Library	Bibliotecă
 Library files changed by another program were applied ({}): {}	Au fost aplicate fișiere de bibliotecă modificate de alt program ({}): {}
+Light grey	Gri deschis
+Light grid	Grilă deschisă
 Lighting calculation: the rooms of a level with their luminaires and the calculated illuminance as a map	Calcul de iluminat: încăperile unui nivel cu corpurile lor de iluminat și iluminarea calculată sub formă de hartă
 Lighting data	Date de iluminat
 Lighting results	Rezultatele iluminatului
@@ -1665,6 +1676,8 @@ Measure in the site plan: click two points for the distance, how far east and no
 Measured	Măsurat
 Measures against common cause failure (at least 65 points)	Măsuri împotriva defectelor de cauză comună (cel puțin 65 de puncte)
 Median illuminance outside	Mediana iluminării exterioare
+Medium grid	Grilă medie
+Medium points	Puncte medii
 Merge a symbol library file	Combinare cu un fișier de bibliotecă de simboluri
 Merge devices	Unește dispozitivele
 Merged with the parts already known: {}	Combinate cu articolele deja cunoscute: {}
@@ -2228,6 +2241,7 @@ Place in the site plan	Plasați în planul de situație
 Place text	Plasare text
 Place the georeferenced point everything is measured from	Plasați punctul georeferențiat de la care se măsoară totul
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	Plasați punctul georeferențiat al instalației în planul de situație; coordonatele lui se introduc în panoul Clădiri, fiecare punct se măsoară de la el
+Place with the mouse	Plasare cu mouse-ul
 Placed by hand	Plasat manual
 Placed by hand; choosing a side places them anew.	Plasate manual; alegerea unei laturi le plasează din nou.
 Placed here: {}	Plasat aici: {}
@@ -2532,7 +2546,6 @@ Reset to automatic placement	Revenire la plasarea automată
 Reset to level above	Resetează la nivelul de deasupra
 Reset to standard	Resetare la standard
 Restart and update	Repornește și actualizează
-Restore	Restaurare
 Restore down	Restabilire
 Restored as it was last saved	Restaurat așa cum a fost salvat ultima dată
 Restored without the changes of the other side of the merge: the copy has both sides	Restaurat fără modificările celeilalte părți a îmbinării: copia conține ambele părți
@@ -2872,7 +2885,7 @@ Signed out of Cloudflare Access	Deconectat de la Cloudflare Access
 Signed out of Vault	Deconectat de la Vault
 Signed with a key that nobody here confirmed: {}	Semnat cu o cheie pe care nimeni de aici nu a confirmat-o: {}
 Signed with a trusted key: {}	Semnat cu o cheie de încredere: {}
-Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; signing out removes it.	Se autentifică cu Cloudflare Access în browser și salvează autentificarea pentru acest utilizator Windows; deconectarea o elimină.
+Signs in with Cloudflare Access in the web browser and saves the sign-in for this user of the computer; signing out removes it.	Se autentifică cu Cloudflare Access în browser și salvează autentificarea pentru acest utilizator al computerului; deconectarea o elimină.
 Simulate the circuits of the project: operate the buttons and switches on the page and watch the wires, lamps and relays	Simulează circuitele proiectului: acționați butoanele și comutatoarele din pagină și observați conductoarele, lămpile și releele
 Simulation control	Controlul simulării
 Simulation speed	Viteza simulării
@@ -2890,6 +2903,7 @@ Slat distance	Distanța dintre lamele
 Slat width	Lățimea lamelelor
 Slot depth	Adâncimea șlițului
 Slots	Sloturi
+Small points	Puncte mici
 Smallest	Cea mai mică
 Smallest cross-section of control circuits	Cea mai mică secțiune a circuitelor de comandă
 Smallest cross-section of power circuits	Cea mai mică secțiune a circuitelor de putere
@@ -3085,7 +3099,7 @@ The aspect ratio is kept.	Raportul de aspect se păstrează.
 The assistant may change the project; you allow each change	Asistentul poate modifica proiectul; dvs. permiteți fiecare modificare
 The assistant reads the project and answers; it changes nothing	Asistentul citește proiectul și răspunde; nu modifică nimic
 The assistant sends your requests, what goes along with them (page, selection, messages of the check) and the results of its tools to the AI service you chose. Its terms decide what happens with them.	Asistentul trimite cererile dvs., ceea ce le însoțește (pagina, selecția, mesajele verificării) și rezultatele instrumentelor sale către serviciul IA ales. Condițiile acestuia decid ce se întâmplă cu ele.
-The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project.	Asistentul folosește serviciul IA pe care îl conectați, cu propria dvs. cheie. Cheile sunt păstrate în depozitul de acreditări al sistemului (Windows) sau doar pentru această sesiune; niciodată în setări sau în proiect.
+The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows, macOS) or for this session only; never in the settings or the project.	Asistentul folosește serviciul IA pe care îl conectați, cu propria dvs. cheie. Cheile sunt păstrate în depozitul de acreditări al sistemului (Windows, macOS) sau doar pentru această sesiune; niciodată în setări sau în proiect.
 The assistant wants to change the project: {}	Asistentul vrea să modifice proiectul: {}
 The band of 500 mm around the task area, as far as it lies in the room	Banda de 500 mm din jurul zonei de lucru, în măsura în care se află în încăpere
 The browser cannot store the project any more, and it is not tried again: the changes are only in the memory of this page. Keep it open and use Save, which downloads the project as a file.	Browserul nu mai poate salva proiectul și nu se încearcă din nou: modificările sunt doar în memoria acestei pagini. Lăsați-o deschisă și folosiți Salvează, care descarcă proiectul ca fișier.
@@ -3126,6 +3140,7 @@ The devices do not fit onto the rail	Dispozitivele nu încap pe șină
 The devices of the simulation with their state, voltage and current, and the scenarios of the project	Dispozitivele simulării cu starea, tensiunea și curentul lor, precum și scenariile proiectului
 The dictionary is empty: collect the texts from the project.	Dicționarul este gol: colectați textele din proiect.
 The differences changed meanwhile	Diferențele s-au schimbat între timp
+The direction only counts with Chain	Direcția contează numai cu Lanț
 The disk image could not be opened	Imaginea de disc nu a putut fi deschisă
 The distance must be a finite number	Distanța trebuie să fie un număr finit
 The door seen from the front: door devices and cutouts	Ușa văzută din față: dispozitive de ușă și decupaje
@@ -3221,6 +3236,7 @@ The page type, plot frame, title block, structure, description and the whole con
 The pages are already in the order of their designation	Paginile sunt deja în ordinea denumirii lor
 The pages it generated stay	Paginile generate de acesta rămân
 The pages, page templates, plot frames and page types that chose it get the default	Paginile, șabloanele de pagină, chenarele și tipurile de pagină care l-au ales primesc cartușul implicit
+The paper of the pages, forms and the panel layout on the screen, in the light and the dark theme; dark sheets have light lines. Prints and exports stay on white paper	Hârtia paginilor, a formularelor și a amplasării în tablou pe ecran, în tema luminoasă și în cea întunecată; foile întunecate au linii deschise. Tipăririle și exporturile rămân pe hârtie albă
 The part of the placed symbol could not be assigned.	Articolul simbolului plasat nu a putut fi atribuit.
 The part picture is no longer in the symbol	Imaginea articolului nu mai este în simbol
 The parts database is shared by all projects. Parts are copied into a project when they are assigned to a device.	Baza de date de articole este partajată de toate proiectele. Articolele se copiază într-un proiect atunci când sunt atribuite unui dispozitiv.
@@ -3317,6 +3333,7 @@ The share of the light the glass lets through (light transmittance)	Ponderea lum
 The share of the light the slats reflect	Ponderea luminii pe care o reflectă lamelele
 The share of the opening its frame and bars take	Ponderea golului pe care o ocupă rama și traversele sale
 The share of the working plane where the daylight alone is enough in at least half of the hours of use	Ponderea planului util în care lumina naturală singură este suficientă în cel puțin jumătate din orele de utilizare
+The short and long names of the manufacturers and suppliers	Numele scurte și lungi ale producătorilor și furnizorilor
 The side of {} is open	Partea lui {} este deschisă
 The standard {} has a macro of this name: that one is inserted.	Standardul {} are un macro cu acest nume: acela este inserat.
 The standard {} has a template of this name: choose another name	Standardul {} are un șablon cu acest nume: alegeți alt nume
@@ -3357,10 +3374,12 @@ Theme	Temă
 There are several planned devices {} in the segment: change the tag of one of them	În segment există mai multe dispozitive planificate {}: schimbați marcajul unuia dintre ele
 There are several segments {}: rename one of them	Există mai multe segmente {}: redenumiți unul dintre ele
 These options came along without their configurator condition, which the target does not have or does not meet: {}	Aceste opțiuni au fost copiate fără condiția lor de configurator, pe care ținta nu o are sau nu o îndeplinește: {}
+These parts of the project name the symbol. Without it the built-in symbol of the kind stands in:	Aceste articole ale proiectului indică simbolul. Fără el, simbolul încorporat al tipului îi ia locul:
 These settings are edited in their panes:	Aceste setări se editează în panourile lor:
 They stay and shine with the field; otherwise the field takes their place	Rămân și luminează împreună cu câmpul; altfel câmpul le ia locul
 They stay kept and are tried again at the next start.	Rămân păstrate și se încearcă din nou la următoarea pornire.
 Thickness	Grosime
+Thin lines	Linii subțiri
 Thinner air needs more air flow	Aerul mai rarefiat necesită un debit de aer mai mare
 This drawing is no exported title block. Export one as DXF or DWG first, place your own in it with a CAD program and import that file.	Acest desen nu este un indicator exportat. Exportați mai întâi unul ca DXF sau DWG, plasați indicatorul dvs. în el cu un program CAD și importați acel fișier.
 This editor has the project open: close it, then try again	Acest editor are proiectul deschis: închideți-l, apoi încercați din nou

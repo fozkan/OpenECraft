@@ -489,7 +489,8 @@ pub fn insert_center_pane(session: &Session, macro_lib: &MacroLibrary, parts_db:
             if p.functions.is_empty() && !p.has_eplan_representations() {
                 continue;
             }
-            if searching && !entries.center.matches(&[&p.number, &p.description, &p.manufacturer, &p.group]) {
+            let maker = parts_db.manufacturers.shown(&p.manufacturer);
+            if searching && !entries.center.matches(&[&p.number, &p.description, &p.manufacturer, &p.group, maker, parts_db.manufacturers.other(maker).unwrap_or_default()]) {
                 continue;
             }
             let e = Entry::Part(p.number.clone());

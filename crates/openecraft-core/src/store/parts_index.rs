@@ -216,9 +216,9 @@ impl Summary {
 }
 
 /// The text of a part the index searches: a word without white space is in it exactly when
-/// [`Part::matches_text`] finds it in one of the fields.
+/// [`Part::matches_text`] finds it in one of the texts.
 pub fn text(part: &Part) -> String {
-    part.text_fields().iter().map(|f| f.to_lowercase()).collect::<Vec<_>>().join("\n")
+    part.searched_texts().map(|f| f.to_lowercase()).collect::<Vec<_>>().join("\n")
 }
 
 /// `stamp` as the index can write it: a time before 1970 (which serde cannot write) is left
@@ -268,10 +268,10 @@ fn encode<E: Indexed>(files: &Files<E>) -> Option<Vec<u8>> {
 }
 
 /// What the texts of the entries depend on besides [`TEXT_FIELDS`]: the case tables of
-/// Unicode (`to_lowercase`).
+/// Unicode (`to_lowercase`) and the other name of the manufacturer.
 pub fn build() -> String {
     let (major, minor, update) = char::UNICODE_VERSION;
-    format!("unicode {major}.{minor}.{update}")
+    format!("unicode {major}.{minor}.{update}, manufacturer names")
 }
 
 /// What [`open`] did to bring the index up to date.

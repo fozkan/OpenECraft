@@ -118,7 +118,7 @@ fn texts_are_drawn_in_the_calls_of_the_lines() {
     b.line(p(0.0, 5.0), p(10.0, 5.0), 0.25, Ink::Line, false);
     let mut s = b.finish(None);
     let without = total(&s);
-    let pal = Palette::with_sheet(false, false);
+    let pal = Palette::with_sheet(false, crate::env::Sheet::White);
     let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(400.0, 300.0))), ..Default::default() };
     egui::Context::default().run_ui(input, |ui| {
         let view = crate::scene2d::View::of(ui.painter(), egui::Pos2::ZERO, 2.0, &pal);
@@ -188,13 +188,25 @@ fn ink_code_of(ink: Ink) -> u32 {
 
 #[test]
 fn the_palette_uniform_follows_the_ink_codes() {
-    let pal = Palette::with_sheet(true, true);
+    let pal = Palette::with_sheet(true, crate::env::Sheet::DarkGrey);
     let (u, dark) = palette_uniform(&pal);
     assert!(dark);
     assert_eq!(u[ink_code_of(Ink::Line) as usize], pal.line.to_array().map(|c| f32::from(c) / 255.0), "the dark rule falls back to index 0");
     assert_eq!(u[ink_code_of(Ink::Wire) as usize], pal.wire.to_array().map(|c| f32::from(c) / 255.0));
     assert_eq!(u[ink_code_of(Ink::Paper) as usize][0], f32::from(pal.paper.r()) / 255.0);
     assert_ne!(pal.paper, Color32::TRANSPARENT);
+}
+
+/// The shader dims the colours on a light sheet with the last ink of the palette, as `Palette::ink` does.
+#[test]
+fn the_shader_dims_colours_with_the_paper() {
+    let pal = Palette::with_sheet(false, crate::env::Sheet::LightGrey);
+    let (u, dark) = palette_uniform(&pal);
+    assert!(!dark && VERTEX.contains("u_pal[13].rgb") && ink_code_of(Ink::Paper) == 13);
+    let ink = pal.ink(Ink::Color([235, 205, 0])).to_array();
+    for (k, c) in [235.0f32, 205.0, 0.0].into_iter().enumerate() {
+        assert!((c * u[13][k] - f32::from(ink[k])).abs() <= 0.51, "{k}");
+    }
 }
 
 #[test]

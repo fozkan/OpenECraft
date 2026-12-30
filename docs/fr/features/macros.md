@@ -248,7 +248,57 @@ erreurs, `show_component_tree` avec `instance` en montre une en entier, et
 `delete_config_instance` la supprime. `update_macro` reprend dans le projet une version plus
 récente d'une de leurs macros. La vérification des données du projet nomme une macro
 manquante, un composant fixé qui n'existe plus et une page dont la configuration n'existe
-plus. Les pages ne sont pas encore générées à partir d'une configuration.
+plus.
+
+`generate_configuration` (`instance`) insère une page pour chaque composant dont la macro est
+une page, dans leur ordre, avec leurs identifiants de structure et dans la section de la
+configuration. Après une modification, une nouvelle exécution fait suivre les pages, en une
+seule étape d'annulation : elle insère ce qui manque, modifie sur place une page dont les
+valeurs, la macro ou les identifiants de structure ont changé, avec ses repères et les fils
+qui mènent ailleurs, et supprime une page dont le composant n'existe plus ou est désactivé,
+avec les appareils et câbles qu'elle seule avait. Ce que vous avez dessiné sur une page reste
+quand elle change. Un symbole, un texte ou la description de la page que vous avez modifié ou
+supprimé reste ainsi tandis que le reste de la page suit, et chaque exécution le liste. Une page
+reste entièrement telle quelle et est listée avec la raison quand vous avez modifié un fil, un
+graphique ou l'appareil auquel appartient un symbole, quand le nouveau dessin n'a pas un symbole
+ou un texte que vous avez modifié ou le raccorderait autrement, quand elle est validée ou
+désactivée par une option de projet, quand un point de connexion câblé disparaîtrait, ou quand
+elle serait supprimée et contient quelque chose que vous avez dessiné ou modifié. Avec `dry_run`,
+la commande liste seulement ce qu'une exécution ferait.
+
+Vous décidez pour chaque entrée de la liste. `replace` de `generate_configuration` nomme ce qui
+doit redevenir tel que généré : les ID de pages, de symboles et de textes, ou les entrées telles
+que listées. L'exécution écrase alors vos modifications et liste dans `replaced` ce qu'il y
+avait ; une page nommée entière retrouve tout ce qui y a été modifié, fils et graphiques compris,
+et une page dont le composant n'existe plus est supprimée avec ce que vous y avez dessiné,
+sauf si elle a aussi des commentaires, des dessins de référence ou quelque chose que vous avez
+retiré de l'ensemble généré. Une
+page validée, et une page où un fil que vous avez dessiné perdrait son point de connexion,
+restent quand même et sont listées avec la raison. `detach_generated` (`objects`, nommés de la
+même façon) fait l'inverse : un symbole, un texte, une description ou une page est à vous
+désormais, et aucune exécution ne le liste, ne le modifie ni ne le redessine. Le composant d'une
+telle page est fixé à `detached`.
+
+Le contrôle *Pages des configurations*
+trouve les configurations dont les pages sont obsolètes et les règles en erreur. Numéroter n'est pas une telle modification, et
+les identifiants de structure que vous avez changés restent tandis que le reste suit. Les
+données d'un appareil ou d'un câble que vous avez modifiées restent aussi. Un composant en erreur est listé et les autres sont générés. Une page que vous supprimez
+revient à l'exécution suivante ; fixez son composant à `off` pour l'omettre. `made_by` donne
+la configuration et le chemin du composant d'une telle page, de ses éléments et de ses
+appareils. `delete_config_instance` a besoin de `pages` quand il y a des pages générées :
+`keep` en fait des pages à vous, `delete` les supprime sauf celles des composants fixés à
+`detached`.
+
+**Dans l'éditeur**, la carte *Configurations* du configurateur (*Données de projet ›
+Configurateur…*) fait de même. Choisissez une macro à composants, de la bibliothèque de macros
+ou du projet, et *Nouvelle configuration*. Ses paramètres sont des champs, et chaque composant a
+un interrupteur qui le fixe à actif ou inactif ; la flèche à côté laisse de nouveau décider sa
+règle. *Afficher le plan* liste les pages que *Générer* insérerait, modifierait et supprimerait,
+et ce qui reste avec la raison : *Remplacer* génère et écrase ce qui y a été modifié à la main,
+*Me l'approprier* le retire de ce qui est généré. Chacune de ces actions est une étape
+d'annulation. Les pages verrouillées par un autre utilisateur d'un projet partagé restent telles
+quelles. Le projet d'exemple *20 · Station de pompage issue d'une configuration*
+(`configured_pump_station`) le montre.
 
 **Macros EPLAN** : un fichier de macro de fenêtre (`.ema`, `.ems`) ouvert dans la
 bibliothèque de symboles, ou lu avec `import_ema`, donne une macro par type de
@@ -277,6 +327,19 @@ Chaque règle a une clé (`get_configuration`) qui reste quand d'autres règles 
 supprimées. Une page générée et ses éléments nomment leur règle : la commande `made_by` donne
 la règle d'une page (`page`), d'un élément (`id`) ou d'un appareil (`device`), ou tout ce
 qu'une règle a généré (`rule`). La copie d'une telle page est une page à vous.
+
+`convert_configurator` (`library`, `name`) fait du configurateur une configuration (ci-dessus),
+en une seule étape d'annulation : une option devient un paramètre, une règle un composant avec
+la clé de la règle, sa condition le `enable` de ce composant. Les pages générées restent telles
+quelles, avec tout ce qui y a été dessiné ou modifié, et appartiennent à la configuration ;
+`generate_configuration` n'a ensuite rien à faire, sauf si *Générer les pages* avait eu quelque
+chose à faire. Une option dont le nom n'est pas un mot du langage de format en reçoit un
+nouveau (`STARTER` devient `starter`), que la réponse liste. Les options que lit la condition
+d'une option de projet restent à côté des paramètres ; elles ne modifient plus les pages. Rien
+n'est converti, et les raisons sont nommées, quand une macro manque, quand une page
+générée est validée ou ne nomme pas sa règle, ou quand une règle ou une option signifierait
+autre chose dans une configuration (par exemple une valeur avec des accolades).
+Le bouton *Convertir en configuration* sous les règles le fait avec la bibliothèque de macros de l'éditeur.
 
 ## Édition en tableaux
 

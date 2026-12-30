@@ -30,7 +30,7 @@ fn crosses_symbol(kit: &Kit, id: u64, r: &R) -> bool {
             _ => {}
         }
     }
-    o.hits(r) > 0
+    o.hits(r, CLEARANCE) > 0
 }
 
 #[test]
@@ -57,9 +57,9 @@ fn designations_with_room_keep_their_usual_place() {
     let def = kit.prj.symbol("coil").unwrap();
     for l in places(&kit, k) {
         let q = def.pin_world(l.pin, s.pos, s.rot, s.mirror);
-        assert_eq!((l.side, l.shift), (LabelSide::Left, P::default()));
-        assert_eq!((l.anchor, l.v), (Anchor::Right, VAnchor::Middle));
-        assert!(l.pos.dist(q + p(-0.6, if l.pin == 0 { 1.1 } else { -1.1 })) < 1e-4);
+        assert_eq!((l.side, l.anchor, l.v), (LabelSide::Left, Anchor::Right, VAnchor::Middle));
+        // A2 a step further out: there the capitals would reach into the outline above them (#2548).
+        assert!(l.pos.dist(q + p(-0.6, if l.pin == 0 { 1.1 } else { -0.75 })) < 1e-4, "{l:?}");
     }
 }
 
@@ -145,7 +145,7 @@ fn designations_of_built_in_symbols_keep_clear_of_their_graphics() {
         let s = SymbolInst { id: 1, sym: def.key.into(), pos: p(100.0, 100.0), pins: (0..def.pins.len()).map(|i| (i + 11).to_string()).collect(), ..Default::default() };
         let o = Obstacles::around(&kit.prj, &idx, 0, def, &s);
         for l in pin_label_places(&kit.prj, &idx, 0, def, &s) {
-            if o.hits(&l.bounds) > 0 {
+            if o.hits(&l.bounds, CLEARANCE) > 0 {
                 crossing.push(format!("{} {}", def.key, s.pins[l.pin]));
             }
         }
@@ -335,4 +335,101 @@ fn the_project_and_the_page_shift_and_turn_the_automatic_designations() {
     }
     sym(&mut kit, k).rot = 1;
     assert!(places(&kit, k).iter().all(|l| l.v == VAnchor::Top));
+}
+
+/// The letters of a designation as the exports draw them, with half a line of the symbol around.
+fn letters(l: &PinLabelPlace, size: f32) -> R {
+    let w = crate::text::drawn_width(&l.text, size, false);
+    let x = match l.anchor {
+        Anchor::Left => l.pos.x,
+        Anchor::Center => l.pos.x - w / 2.0,
+        Anchor::Right => l.pos.x - w,
+    };
+    let base = l.pos.y + size * baseline(l.v);
+    R::from_points(p(x, base - size), p(x + w, base)).expand(crate::draw::SYMBOL_W / 2.0)
+}
+
+/// Is a designation drawn into the graphics of its symbol?
+fn in_graphics(kit: &Kit, id: u64, l: &PinLabelPlace, size: f32) -> bool {
+    let s = kit.prj.pages[0].symbols.iter().find(|s| s.id == id).unwrap();
+    Obstacles::graphics(&kit.prj.symbol(&s.sym).unwrap(), s).hits(&letters(l, size), 0.0) > 0
+}
+
+/// #2548: the place was looked for with a box lower than the capitals, so A2 reached 0.2 mm into the
+/// outline of the coil above it.
+#[test]
+fn automatic_designations_keep_their_capitals_clear_of_the_outline() {
+    for size in [1.8, 2.5, 3.5] {
+        for rot in 0..4 {
+            for mirror in [false, true] {
+                let mut kit = Kit::new();
+                let k = kit.sym("coil", 100.0, 100.0, "-K1", "");
+                let s = sym(&mut kit, k);
+                (s.rot, s.mirror) = (rot, mirror);
+                s.pin_text = Some(crate::model::ArrangedText { size, ..Default::default() });
+                for l in places(&kit, k) {
+                    assert!(!in_graphics(&kit, k, &l, size), "size {size} rot {rot} mirror {mirror}: {l:?}");
+                }
+            }
+        }
+    }
+}
+
+/// #2548: a side chosen by hand was taken without a look at the graphics on it.
+#[test]
+fn a_chosen_side_keeps_clear_of_the_graphics_of_the_symbol() {
+    for size in [1.8, 3.5] {
+        for rot in 0..4 {
+            for mirror in [false, true] {
+                for side in LabelSide::ALL {
+                    let mut kit = Kit::new();
+                    let k = kit.sym("coil", 100.0, 100.0, "-K1", "");
+                    let s = sym(&mut kit, k);
+                    (s.rot, s.mirror) = (rot, mirror);
+                    s.pin_text = Some(crate::model::ArrangedText { size, ..Default::default() });
+                    for i in 0..2 {
+                        s.set_pin_placement(i, PinPlacement { side: Some(side), offset: P::default() });
+                    }
+                    for l in places(&kit, k) {
+                        assert_eq!(l.side, side);
+                        assert!(!in_graphics(&kit, k, &l, size), "size {size} rot {rot} mirror {mirror}: {l:?}");
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn a_side_facing_the_symbol_is_kept_where_the_text_has_room() {
+    let mut kit = Kit::new();
+    let k = kit.sym("coil", 100.0, 100.0, "-K1", "");
+    sym(&mut kit, k).set_pin_placement(0, PinPlacement { side: Some(LabelSide::Below), offset: P::default() });
+    sym(&mut kit, k).set_pin_placement(1, PinPlacement { side: Some(LabelSide::Above), offset: P::default() });
+    let def = kit.prj.symbol("coil").unwrap();
+    let pin = |i| def.pin_world(i, p(100.0, 100.0), 0, false);
+    let l = places(&kit, k);
+    // Between the connection point and the outline 2 mm further in.
+    let [a1, a2] = [0, 1].map(|i| letters(&l[i], SMALL_SIZE));
+    assert!(a1.min.y > pin(0).y - 0.2 && a1.max.y < pin(0).y + 2.0, "{:?}", l[0]);
+    assert!(a2.max.y < pin(1).y + 0.2 && a2.min.y > pin(1).y - 2.0, "{:?}", l[1]);
+
+    // The outward sides are clear as they are.
+    sym(&mut kit, k).set_pin_placement(0, PinPlacement { side: Some(LabelSide::Above), offset: P::default() });
+    sym(&mut kit, k).set_pin_placement(1, PinPlacement { side: Some(LabelSide::Below), offset: P::default() });
+    let l = places(&kit, k);
+    assert_eq!((l[0].shift, l[1].shift), (P::default(), P::default()));
+    assert!(l[0].bounds.max.y < pin(0).y && l[1].bounds.min.y > pin(1).y);
+}
+
+#[test]
+fn a_designation_moved_by_hand_stays_over_the_graphics() {
+    let mut kit = Kit::new();
+    let k = kit.sym("coil", 100.0, 100.0, "-K1", "");
+    let offset = p(0.0, 0.5);
+    sym(&mut kit, k).set_pin_placement(0, PinPlacement { side: Some(LabelSide::Below), offset });
+    let l = places(&kit, k)[0].clone();
+    assert_eq!(l.shift, offset);
+    let q = kit.prj.symbol("coil").unwrap().pin_world(0, p(100.0, 100.0), 0, false);
+    assert!(l.pos.dist(q + p(-0.6, 0.9)) < 1e-4, "{l:?}");
 }

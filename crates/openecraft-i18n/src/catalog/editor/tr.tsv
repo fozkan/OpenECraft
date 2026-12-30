@@ -263,6 +263,7 @@ Appearance	Görünüş
 Append to the open symbol	Açık sembole ekle
 Applies to all wires of this connection; automatic numbering keeps manual numbers	Bu bağlantının tüm tellerine uygulanır; otomatik numaralandırma manuel numaraları korur
 Applies to report pages, the PDF and the print export.	Rapor sayfalarına, PDF'ye ve yazdırma dışa aktarımına uygulanır.
+Applies to the whole project, as in Connections › Cross references	Tüm proje için geçerlidir, Bağlantılar › Çapraz referanslar altındaki gibi
 Apply conditions	Koşulları uygula
 Apply connection definitions	Bağlantı tanımlarını uygula
 Apply designations	Tanımları uygula
@@ -565,6 +566,7 @@ Click where four wires meet: the bridge leads the connection from one side to th
 Click where it is in the site plan	Vaziyet planında yerine tıklayın
 Click where the air-termination rods go on the roofs in the site plan	Vaziyet planında paratoner çubuklarının çatılarda duracağı yere tıklayın
 Click where the earth rods go in the site plan	Vaziyet planında topraklama kazıklarının duracağı yere tıklayın
+Click where the first copy goes: the others follow at the same distance · Esc or right click to cancel	İlk kopyanın yerine tıklayın: diğerleri aynı mesafeyle izler · Esc veya sağ tıklama iptal eder
 Click where the macro {} goes	{} makrosunun yerleşeceği yere tıklayın
 Click where the middle of a freestanding PV array goes in the site plan	Vaziyet planında arazi tipi bir PV dizisinin ortasının geleceği yere tıklayın
 Click where the middle of a freestanding PV array goes · Esc: stop	Arazi tipi bir PV dizisinin ortasının geleceği yere tıklayın · Esc: dur
@@ -758,6 +760,8 @@ DXF / DWG…	DXF / DWG…
 DXF import failed: {}	DXF içe aktarma başarısız oldu: {}
 DXF imported as page {}: {} drawing elements, {} texts	DXF, {} sayfası olarak içe aktarıldı: {} çizim öğesi, {} metin
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF, {} sayfası olarak içe aktarıldı: {} çizim öğesi, {} metin (içe aktarılmayan: {})
+Dark grey	Koyu gri
+Dark grid	Koyu ızgara
 Dash-dot	Çizgi-nokta
 Dashed	Kesik çizgili
 Data of the project: {}	Projenin verileri: {}
@@ -809,6 +813,7 @@ Delete template	Şablonu sil
 Delete the group	Grubu sil
 Delete the layer; its items move to the default layer	Katmanı sil; öğeleri varsayılan katmana taşınır
 Delete the property and all its values	Özelliği ve tüm değerlerini sil
+Delete the symbol {}?	{} sembolü silinsin mi?
 Delete this workspace	Bu çalışma alanını sil
 Delete variant	Varyantı sil
 Delete zone	Bölgeyi sil
@@ -881,6 +886,7 @@ Disconnection of distribution circuits	Dağıtım devrelerinin açması
 Disconnection of final circuits	Son devrelerin açması
 Distance	Mesafe
 Distance from devices, rails and busbars	Cihazlara, raylara ve baralara olan mesafe
+Distance in mm	Mesafe (mm)
 Distance of signals and fluids from power	Sinyallerin ve akışkanların güç hatlarına olan mesafesi
 Distance of the opening from the left end of the wall, seen from inside the room	Açıklığın, odanın içinden bakıldığında duvarın sol ucuna uzaklığı
 Distance of the points	Noktaların aralığı
@@ -1220,6 +1226,7 @@ Fullest stretch	En dolu bölüm
 Function properties	Fonksiyon özellikleri
 Function text of the functions in this column that have none of their own (device list, terminal, plug and PLC diagrams)	Bu sütunda kendi fonksiyon metni olmayan fonksiyonların fonksiyon metni (cihaz listesi, klemens, fiş ve PLC şemaları)
 Function texts	Fonksiyon metinleri
+Function {}	İşlev {}
 Functions of the parts	Parçaların fonksiyonları
 Functions of the project data not placed yet	Proje verilerinin henüz yerleştirilmemiş fonksiyonları
 Furniture	Mobilya
@@ -1414,6 +1421,7 @@ In the browser only services that allow requests from web pages work (Anthropic 
 In the filtered rows	Filtrelenmiş satırlarda
 In the middle of the first wire	İlk telin ortasına
 In the middle of the front or right slope, on a flat roof tilted towards the front; move it to its place	Ön veya sağ çatı yüzeyinin ortasında, düz çatıda öne eğimli; yerine taşıyın
+In the page editor, the symbol editor, the floor plan and the field view; never printed or exported	Sayfa düzenleyicide, sembol düzenleyicide, kat planında ve saha görünümünde; asla yazdırılmaz veya dışa aktarılmaz
 In the project	Projede
 In the structure of the current page	Geçerli sayfanın yapısında
 Include manually set numbers	Manuel olarak ayarlanan numaraları dahil et
@@ -1519,6 +1527,7 @@ Label field	Yazı alanı
 Labeling scheme	Etiketleme şeması
 Landscape	Yatay
 Large dot	Büyük nokta
+Large points	Büyük noktalar
 Larger texts and buttons for a touch screen at the workbench	Tezgâhtaki dokunmatik ekran için daha büyük metinler ve düğmeler
 Larger than the drawing area of the page ({} x {} mm)	Sayfanın çizim alanından büyük ({} x {} mm)
 Largest	En büyük
@@ -1572,6 +1581,8 @@ Level {} of building {}	{1} binasının {0} katı
 Levels	Katlar
 Library	Kütüphane
 Library files changed by another program were applied ({}): {}	Başka bir program tarafından değiştirilen kütüphane dosyaları uygulandı ({}): {}
+Light grey	Açık gri
+Light grid	Açık ızgara
 Lighting calculation: the rooms of a level with their luminaires and the calculated illuminance as a map	Aydınlatma hesaplaması: bir seviyenin odaları, armatürleri ve hesaplanan aydınlık şiddeti harita olarak
 Lighting data	Aydınlatma verileri
 Lighting results	Aydınlatma sonuçları
@@ -1680,6 +1691,8 @@ Measure in the site plan: click two points for the distance, how far east and no
 Measured	Ölçülen
 Measures against common cause failure (at least 65 points)	Ortak nedenli arızalara karşı önlemler (en az 65 puan)
 Median illuminance outside	Dış aydınlık şiddetinin medyanı
+Medium grid	Orta ızgara
+Medium points	Orta noktalar
 Merge a symbol library file	Bir sembol kütüphanesi dosyasını birleştir
 Merge devices	Cihazları birleştir
 Merged with the parts already known: {}	Zaten bilinen parçalarla birleştirildi: {}
@@ -2244,6 +2257,7 @@ Place in the site plan	Vaziyet planına yerleştir
 Place text	Metin yerleştir
 Place the georeferenced point everything is measured from	Her şeyin ölçüldüğü coğrafi referanslı noktayı yerleştirin
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	Tesisin coğrafi referanslı noktasını vaziyet planına yerleştirin; koordinatları Binalar paneline girilir, her nokta ondan ölçülür
+Place with the mouse	Fareyle yerleştir
 Placed by hand	Elle yerleştirildi
 Placed by hand; choosing a side places them anew.	Elle yerleştirildi; bir taraf seçmek onları yeniden yerleştirir.
 Placed here: {}	Buraya yerleştirildi: {}
@@ -2551,7 +2565,6 @@ Reset to automatic placement	Otomatik yerleşime dön
 Reset to level above	Üst düzeye sıfırla
 Reset to standard	Standarda sıfırla
 Restart and update	Yeniden başlat ve güncelle
-Restore	Geri yükle
 Restore down	Önceki boyut
 Restored as it was last saved	Son kaydedildiği hâliyle geri yüklendi
 Restored without the changes of the other side of the merge: the copy has both sides	Birleştirmenin diğer tarafındaki değişiklikler olmadan geri yüklendi: kopyada iki taraf da var
@@ -2894,7 +2907,7 @@ Signed out of Cloudflare Access	Cloudflare Access oturumu kapatıldı
 Signed out of Vault	Vault oturumu kapatıldı
 Signed with a key that nobody here confirmed: {}	Burada kimsenin onaylamadığı bir anahtarla imzalandı: {}
 Signed with a trusted key: {}	Güvenilen bir anahtarla imzalandı: {}
-Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; signing out removes it.	Web tarayıcısında Cloudflare Access ile oturum açar ve oturumu bu Windows kullanıcısı için kaydeder; oturumu kapatmak onu siler.
+Signs in with Cloudflare Access in the web browser and saves the sign-in for this user of the computer; signing out removes it.	Web tarayıcısında Cloudflare Access ile oturum açar ve oturumu bilgisayarın bu kullanıcısı için kaydeder; oturumu kapatmak onu siler.
 Simulate the circuits of the project: operate the buttons and switches on the page and watch the wires, lamps and relays	Projenin devrelerini simüle et: sayfadaki butonlara ve şalterlere kumanda et, telleri, lambaları ve röleleri izle
 Simulation control	Simülasyon kumandası
 Simulation speed	Simülasyon hızı
@@ -2912,6 +2925,7 @@ Slat distance	Lamel aralığı
 Slat width	Lamel genişliği
 Slot depth	Kanal derinliği
 Slots	Slotlar
+Small points	Küçük noktalar
 Smallest	En küçük
 Smallest cross-section of control circuits	Kumanda devrelerinin en küçük kesiti
 Smallest cross-section of power circuits	Güç devrelerinin en küçük kesiti
@@ -3109,7 +3123,7 @@ The aspect ratio is kept.	En boy oranı korunur.
 The assistant may change the project; you allow each change	Asistan projeyi değiştirebilir; her değişikliğe siz izin verirsiniz
 The assistant reads the project and answers; it changes nothing	Asistan projeyi okur ve yanıtlar; hiçbir şeyi değiştirmez
 The assistant sends your requests, what goes along with them (page, selection, messages of the check) and the results of its tools to the AI service you chose. Its terms decide what happens with them.	Asistan isteklerinizi, onlarla birlikte gidenleri (sayfa, seçim, kontrol mesajları) ve araçlarının sonuçlarını seçtiğiniz yapay zeka hizmetine gönderir. Bunlara ne olacağını hizmetin koşulları belirler.
-The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project.	Asistan, bağladığınız yapay zeka hizmetini kendi anahtarınızla kullanır. Anahtarlar sistemin kimlik bilgisi deposunda (Windows) veya yalnızca bu oturum için tutulur; asla ayarlarda veya projede tutulmaz.
+The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows, macOS) or for this session only; never in the settings or the project.	Asistan, bağladığınız yapay zeka hizmetini kendi anahtarınızla kullanır. Anahtarlar sistemin kimlik bilgisi deposunda (Windows, macOS) veya yalnızca bu oturum için tutulur; asla ayarlarda veya projede tutulmaz.
 The assistant wants to change the project: {}	Asistan projeyi değiştirmek istiyor: {}
 The band of 500 mm around the task area, as far as it lies in the room	Görev alanının etrafındaki 500 mm'lik şerit, odanın içinde kaldığı kadarıyla
 The browser cannot store the project any more, and it is not tried again: the changes are only in the memory of this page. Keep it open and use Save, which downloads the project as a file.	Tarayıcı projeyi artık kaydedemiyor ve yeniden denenmiyor: değişiklikler yalnızca bu sayfanın belleğinde. Sayfayı açık tutun ve projeyi dosya olarak indiren Kaydet komutunu kullanın.
@@ -3150,6 +3164,7 @@ The devices do not fit onto the rail	Cihazlar raya sığmıyor
 The devices of the simulation with their state, voltage and current, and the scenarios of the project	Simülasyonun cihazları durum, gerilim ve akımlarıyla birlikte ve projenin senaryoları
 The dictionary is empty: collect the texts from the project.	Sözlük boş: metinleri projeden toplayın.
 The differences changed meanwhile	Farklar bu arada değişti
+The direction only counts with Chain	Yön yalnızca Zincir ile geçerlidir
 The disk image could not be opened	Disk görüntüsü açılamadı
 The distance must be a finite number	Mesafe sonlu bir sayı olmalıdır
 The door seen from the front: door devices and cutouts	Önden görülen kapı: kapı cihazları ve kesimler
@@ -3247,6 +3262,7 @@ The page type, plot frame, title block, structure, description and the whole con
 The pages are already in the order of their designation	Sayfalar zaten tanımlarının sırasında
 The pages it generated stay	Oluşturduğu sayfalar kalır
 The pages, page templates, plot frames and page types that chose it get the default	Onu seçen sayfalar, sayfa şablonları, çizim çerçeveleri ve sayfa türleri varsayılanı alır
+The paper of the pages, forms and the panel layout on the screen, in the light and the dark theme; dark sheets have light lines. Prints and exports stay on white paper	Sayfaların, formların ve pano yerleşiminin ekrandaki kâğıdı, açık ve koyu temada; koyu paftalarda çizgiler açık renktir. Baskılar ve dışa aktarımlar beyaz kâğıtta kalır
 The part of the placed symbol could not be assigned.	Yerleştirilen sembolün parçası atanamadı.
 The part picture is no longer in the symbol	Parça resmi artık sembolde değil
 The parts database is shared by all projects. Parts are copied into a project when they are assigned to a device.	Parça veritabanı tüm projeler tarafından paylaşılır. Parçalar bir cihaza atandığında projeye kopyalanır.
@@ -3348,6 +3364,7 @@ The share of the light the glass lets through (light transmittance)	Camın geçi
 The share of the light the slats reflect	Lamellerin yansıttığı ışık payı
 The share of the opening its frame and bars take	Çerçevesinin ve kayıtlarının açıklıktan aldığı pay
 The share of the working plane where the daylight alone is enough in at least half of the hours of use	Yalnızca gün ışığının kullanım saatlerinin en az yarısında yettiği çalışma düzlemi payı
+The short and long names of the manufacturers and suppliers	Üreticilerin ve tedarikçilerin kısa ve uzun adları
 The side of {} is open	{} tarafı açık
 The standard {} has a macro of this name: that one is inserted.	{} standardında bu adda bir makro var: eklenen odur.
 The standard {} has a template of this name: choose another name	{} standardında bu adda bir şablon var: başka bir ad seçin
@@ -3388,10 +3405,12 @@ Theme	Tema
 There are several planned devices {} in the segment: change the tag of one of them	Segmentte birden fazla {} planlanmış cihaz var: birinin etiketini değiştirin
 There are several segments {}: rename one of them	Birden fazla {} segmenti var: birini yeniden adlandırın
 These options came along without their configurator condition, which the target does not have or does not meet: {}	Bu seçenekler, hedefte bulunmayan veya karşılanmayan yapılandırıcı koşulları olmadan kopyalandı: {}
+These parts of the project name the symbol. Without it the built-in symbol of the kind stands in:	Projenin bu parçaları sembolü belirtiyor. Sembol olmadan türün yerleşik sembolü onun yerini alır:
 These settings are edited in their panes:	Bu ayarlar kendi panellerinde düzenlenir:
 They stay and shine with the field; otherwise the field takes their place	Kalırlar ve alanla birlikte yanarlar; aksi halde alan onların yerini alır
 They stay kept and are tried again at the next start.	Saklanmaya devam ederler ve sonraki başlatmada yeniden denenirler.
 Thickness	Kalınlık
+Thin lines	İnce çizgiler
 Thinner air needs more air flow	Daha seyrek hava daha fazla hava debisi gerektirir
 This drawing is no exported title block. Export one as DXF or DWG first, place your own in it with a CAD program and import that file.	Bu çizim dışa aktarılmış bir antet değil. Önce bir anteti DXF veya DWG olarak dışa aktarın, bir CAD programında kendi antetinizi içine yerleştirin ve o dosyayı içe aktarın.
 This editor has the project open: close it, then try again	Proje bu düzenleyicide açık: kapatın, ardından yeniden deneyin

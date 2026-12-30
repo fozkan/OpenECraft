@@ -1,0 +1,1 @@
+- **Less waiting after an edit in large projects:** the program no longer copies its kept results for every edit, and the page shown is drawn without reading the cable cores of the whole project again when the edit changed no connection (#2342).

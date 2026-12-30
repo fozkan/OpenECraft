@@ -59,7 +59,7 @@ impl App {
             });
             openecraft_ui::ui_kit::card(ui, |ui| {
                 openecraft_ui::ui_kit::card_header(ui, tr("Interruption points refer to"));
-                for m in [InterruptionMode::All, InterruptionMode::Star, InterruptionMode::Pairs, InterruptionMode::Chain] {
+                for m in InterruptionMode::ALL {
                     ui.radio_value(&mut x.interruptions, m, interruption_title(m));
                 }
                 egui::Grid::new("xref_intr_grid").num_columns(2).min_col_width(140.0).spacing([14.0, 6.0]).show(ui, |ui| {

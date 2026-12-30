@@ -404,9 +404,9 @@ pub fn wire_ends(prj: &Project, conns: &[Connection], key: &str) -> Option<[End;
 /// every wire with [`RoutingRules::wires_3d`], the wires of a room and of a cabinet
 /// without cable ducts always ([`between_points`]) and a wire with control points
 /// (it is led through them), never a wire to the door. A wire led by routing rules keeps to
-/// the ducts and paths they name.
+/// the ducts and paths they name. One in the bundle of a harness is drawn along it.
 pub fn wire_in_3d(layout: &Layout, w: &RoutedWire) -> bool {
-    (between_points(layout, w) || !w.ruled.led && (layout.routing.wires_3d || has_controls(layout, w))) && w.door == (None, None) && !w.links_one_device()
+    w.bundled.is_some() || (between_points(layout, w) || !w.ruled.led && (layout.routing.wires_3d || has_controls(layout, w))) && w.door == (None, None) && !w.links_one_device()
 }
 
 /// Where a route with these ends crosses the hinge of a swing frame: one of its ends
@@ -955,7 +955,7 @@ fn building_entry(prj: &Project, pos: &[V3], ri: usize, near: V3) -> Option<End>
 
 /// A point `p` of enclosure `k` (layout coordinates) where it is in room `ri` (layout
 /// coordinates of the room), by where the enclosure stands in the room.
-fn room_point(prj: &Project, pos: &[V3], k: usize, ri: usize, p: V3) -> V3 {
+pub(crate) fn room_point(prj: &Project, pos: &[V3], k: usize, ri: usize, p: V3) -> V3 {
     let poses = panel::site_poses(prj);
     let (e, r) = (&prj.layout.enclosures[k], &prj.layout.enclosures[ri]);
     // Layout coordinates have y down from the top, the site y up from the floor.
@@ -965,7 +965,7 @@ fn room_point(prj: &Project, pos: &[V3], k: usize, ri: usize, p: V3) -> V3 {
 }
 
 /// The location of a device tag (`=F1+LOC-K1` → `LOC`), empty without one.
-fn location_of(tag: &str) -> &str {
+pub(crate) fn location_of(tag: &str) -> &str {
     let structure = tag.split('-').next().unwrap_or_default();
     structure.rsplit_once('+').map_or("", |(_, loc)| loc)
 }
@@ -1040,6 +1040,8 @@ pub fn analyse_with(prj: &Project, wiring: &mut [RoutedWire], conns: &[Connectio
 pub struct Cache {
     /// Shared with the copies of this one, which are made for every edit.
     last: Option<Arc<Last>>,
+    /// The project of `last` ([`without_drawn`]), or a later one it holds for too ([`reads_alike`]).
+    project: Option<Arc<Project>>,
     /// What the jobs of `last` were made of.
     seen: Option<Seen>,
     /// How often the jobs were listed.
@@ -1094,7 +1096,7 @@ impl Cache {
     }
 }
 
-/// What [`jobs`] reads beside the wiring and what [`Last`] holds of the project. While it is as it was the jobs are the
+/// What [`jobs`] reads beside the wiring and what [`Cache`] holds of the project. While it is as it was the jobs are the
 /// same and are not listed again.
 #[derive(Clone)]
 struct Seen {
@@ -1130,11 +1132,10 @@ impl Seen {
 
 #[derive(Clone)]
 struct Last {
-    /// The project without its pages, which the routing takes only through the jobs, and its harnesses, which it does
-    /// not read.
-    prj: Project,
     lang: openecraft_i18n::Lang,
     jobs: Vec<Job>,
+    /// The solids the routes keep clear of that come from the pages ([`strips_on_bars`]).
+    strips: StripsOnBars,
     /// The wiring before and after the routing.
     wiring: Vec<RoutedWire>,
     routed: Vec<RoutedWire>,
@@ -1164,7 +1165,8 @@ pub fn analyse_cached(prj: &Project, wiring: &mut [RoutedWire], conns: &Arc<Vec<
                 }
                 None => cache.queries.routing(prj, wiring, jobs.clone(), progress),
             };
-            cache.last = Some(Arc::new(Last { prj: without_drawn(prj), lang, jobs, wiring: before, routed: wiring.to_vec(), routing: routing.clone() }));
+            cache.project = Some(Arc::new(without_drawn(prj)));
+            cache.last = Some(Arc::new(Last { lang, jobs, strips: strips_on_bars(prj), wiring: before, routed: wiring.to_vec(), routing: routing.clone() }));
             cache.seen = Some(Seen::new(prj, conns, open));
             routing
         }
@@ -1177,16 +1179,68 @@ pub fn kept(prj: &Project, wiring: &mut [RoutedWire], conns: &Arc<Vec<Connection
     lookup(prj, wiring, conns, open, cache).ok()
 }
 
-/// The project as [`Last`] holds it: without its pages and harnesses.
+/// The terminals of the strips across busbars by enclosure and item, each a solid of its own.
+type StripsOnBars = Vec<HashMap<u64, Vec<PanelItem>>>;
+
+/// What the router reads from the pages beside its jobs ([`grid::item_parts`]): a terminal stands on a bar whether or not
+/// anything is connected to it.
+fn strips_on_bars(prj: &Project) -> StripsOnBars {
+    prj.layout.enclosures.iter().map(|e| grid::item_parts(prj, e)).collect()
+}
+
+/// The project as [`Cache`] holds it: without its pages, which the routing takes only through the jobs and the
+/// [`strips_on_bars`], and its harnesses, which it does not read.
 fn without_drawn(prj: &Project) -> Project {
     Project { pages: Default::default(), harnesses: Vec::new(), ..prj.clone() }
 }
 
+/// How the project `now` stands to `was`, the one the routing `last` was made of (both [`without_drawn`]).
+#[derive(Clone, Copy, PartialEq)]
+enum Reads {
+    /// The same.
+    Same,
+    /// Other devices, or the counter of new ids: nothing the router reads. What is to be routed may be different.
+    Alike,
+    Other,
+}
+
+/// The router looks up the rows and the ids of devices by their tags only: those of the panel layout, of the fluid devices,
+/// which stand where their group or the device they belong to stands, and of the ends of its jobs. Any other device may
+/// come, go, change or get another tag. All other fields of the project count, so that a new one does too.
+fn reads_alike(was: &Project, now: &mut Project, last: &Last) -> Reads {
+    if *was == *now {
+        return Reads::Same;
+    }
+    let (names, devices, next_id) = (now.names.clone(), now.devices.clone(), now.next_id);
+    (now.names, now.devices, now.next_id) = (was.names.clone(), was.devices.clone(), was.next_id);
+    let same = *was == *now;
+    (now.names, now.devices, now.next_id) = (names, devices, next_id);
+    if !same {
+        return Reads::Other;
+    }
+    let placed = now.layout.enclosures.iter().flat_map(|e| [&e.device_tag, &e.owner_device].into_iter().chain(e.items.iter().flat_map(|i| [&i.tag, &i.owner_device]))).map(String::as_str);
+    let groups = now.fluid.groups.iter().flat_map(|g| std::iter::once(&g.tag).chain(&g.members));
+    let links = now.fluid.links.iter().flat_map(|(tag, linked)| std::iter::once(tag).chain(linked));
+    let ends = last.jobs.iter().flat_map(|j| &j.ends).map(|e| e.tag.as_str());
+    let read: HashSet<&str> = placed.chain(groups.chain(links).map(|t| t.as_str())).chain(ends).collect();
+    if read.into_iter().all(|tag| was.names.get(tag) == now.names.get(tag) && was.devices.get(tag) == now.devices.get(tag)) { Reads::Alike } else { Reads::Other }
+}
+
 /// The kept routing, or the jobs where they had to be listed to tell that it is another one.
 fn lookup(prj: &Project, wiring: &mut [RoutedWire], conns: &Arc<Vec<Connection>>, open: &Arc<Netlist>, cache: &mut Cache) -> Result<Routing, Option<Vec<Job>>> {
-    let same = |l: &Arc<Last>| l.lang == openecraft_i18n::lang() && l.wiring == *wiring && l.prj == without_drawn(prj);
-    let Some(last) = cache.last.clone().filter(same) else { return Err(None) };
-    if !cache.seen.as_ref().is_some_and(|s| s.holds(prj, conns, open)) {
+    let same = |l: &Arc<Last>| l.lang == openecraft_i18n::lang() && l.wiring == *wiring;
+    let (Some(last), Some(was)) = (cache.last.clone().filter(same), cache.project.clone()) else { return Err(None) };
+    let mut now = without_drawn(prj);
+    let reads = reads_alike(&was, &mut now, &last);
+    if reads == Reads::Other {
+        return Err(None);
+    }
+    // The jobs and the strips on busbars read more devices than the router looks up, and the pages. Pages that hold the same
+    // devices ([`Seen::holds`]) have the same terminals.
+    if reads == Reads::Alike || !cache.seen.as_ref().is_some_and(|s| s.holds(prj, conns, open)) {
+        if last.strips != strips_on_bars(prj) {
+            return Err(None);
+        }
         cache.listed += 1;
         let listed = jobs(prj, wiring, conns, open);
         if listed != last.jobs {
@@ -1194,6 +1248,9 @@ fn lookup(prj: &Project, wiring: &mut [RoutedWire], conns: &Arc<Vec<Connection>>
         }
         // Other inputs, the same jobs: the next edit is compared with these.
         cache.seen = Some(Seen::new(prj, conns, open));
+        if reads == Reads::Alike {
+            cache.project = Some(Arc::new(now));
+        }
     }
     wiring.clone_from_slice(&last.routed);
     Ok(last.routing.clone())
@@ -1362,6 +1419,32 @@ fn device_of(designation: &str) -> &str {
     designation.split(':').next().unwrap_or_default()
 }
 
+/// The job of the wire `wire` of the wiring in the bundle of its harness: that leads it, nothing is searched.
+fn bundled_job(w: &RoutedWire, wire: usize, b: &crate::harness::routes::Bundled, class: Class, target: Option<(usize, u64)>) -> Job {
+    let end = |tag: &str, item: u64, q: Option<&V3>| End { tag: tag.into(), enclosure: Some(b.space), point: q.copied(), item: Some(item), ..Default::default() };
+    Job {
+        kind: RouteKind::Wire,
+        key: wire_key(w),
+        label: format!("{} – {}", w.from, w.to),
+        class,
+        ends: [end(&w.from, w.items.0, b.points.first()), end(&w.to, w.items.1, b.points.last())],
+        diameter: crate::harness::outer_diameter(&w.cross_section),
+        shielded: false,
+        wire: Some(wire),
+        fixed: Some(b.points.clone()),
+        extra: 0.0,
+        bend: 0.0,
+        straight: [0.0; 2],
+        set_length: 0.0,
+        target,
+        laying: Laying::Surface,
+        core: None,
+        steps: Vec::new(),
+        crossing: Vec::new(),
+        crossed: panel::Ruled::default(),
+    }
+}
+
 /// What is to be routed: the cables, hoses and the wires that are no cores of a cable,
 /// in the order they are routed (the cable glands of the line-ups taken, the thickest
 /// cable first).
@@ -1437,6 +1520,10 @@ pub fn jobs(prj: &Project, wiring: &[RoutedWire], conns: &[Connection], open: &N
             continue;
         }
         let class = class_of_net(prj, &w.net);
+        if let Some(b) = &w.bundled {
+            jobs.push(bundled_job(w, i, b, class, conn.map(|c| target(&c.a))));
+            continue;
+        }
         let end = |tag: &str, ei: usize, item: u64, q: Option<&crate::geom::P>| End {
             tag: tag.into(),
             enclosure: Some(ei),
@@ -1622,9 +1709,10 @@ fn route_straight_out_reach(prj: &Project, wiring: &mut [RoutedWire], mut jobs: 
 /// stands in for until that is done; `None` where more than control points changed.
 pub fn rerouted(prj: &Project, wiring: &mut [RoutedWire], conns: &[Connection], open: &Netlist, cache: &Cache) -> Option<Routing> {
     let last = cache.last.as_deref().filter(|l| l.lang == openecraft_i18n::lang() && l.wiring.len() == wiring.len())?;
+    let was = cache.project.as_deref()?;
     // (A layer in the ducts changes no way.)
     let set = |controls: &[RouteControl], key: &str| controls.iter().find(|c| c.key == key && (c.leads() || c.strip != [None; 2])).map(|c| RouteControl { layer: 0, ..c.clone() });
-    let (now, then) = (&prj.layout.laid(), &last.prj.layout.laid());
+    let (now, then) = (&prj.layout.laid(), &was.layout.laid());
     let mut changed: Vec<String> = now.iter().chain(then).map(|c| c.key.to_string()).filter(|k| set(now, k) != set(then, k)).collect();
     changed.sort();
     changed.dedup();
@@ -1635,13 +1723,13 @@ pub fn rerouted(prj: &Project, wiring: &mut [RoutedWire], conns: &[Connection], 
     }
     let mut layout = prj.layout.clone();
     // The rules of cable ducts and paths are the same, in the same order.
-    if !layout.route_rules.iter().filter(|r| !r.lays()).eq(last.prj.layout.route_rules.iter().filter(|r| !r.lays())) {
+    if !layout.route_rules.iter().filter(|r| !r.lays()).eq(was.layout.route_rules.iter().filter(|r| !r.lays())) {
         return None;
     }
-    layout.controls = last.prj.layout.controls.clone();
-    layout.route_rules = last.prj.layout.route_rules.clone();
+    layout.controls = was.layout.controls.clone();
+    layout.route_rules = was.layout.route_rules.clone();
     // (The first point of a route makes a rule, which takes an ID.)
-    if (Project { pages: Default::default(), harnesses: Vec::new(), layout, next_id: last.prj.next_id, ..prj.clone() }) != last.prj {
+    if (Project { pages: Default::default(), harnesses: Vec::new(), layout, next_id: was.next_id, ..prj.clone() }) != *was {
         return None;
     }
     let all = jobs(prj, wiring, conns, open);
@@ -1660,7 +1748,8 @@ pub fn rerouted(prj: &Project, wiring: &mut [RoutedWire], conns: &[Connection], 
     // The other wires as they were routed; those searched again from the wiring now.
     let fresh = wiring.to_vec();
     wiring.clone_from_slice(&last.routed);
-    for wi in mine.iter().filter_map(|j| j.wire) {
+    let bundled = (0..fresh.len()).filter(|&wi| fresh[wi].bundled.is_some() || last.routed[wi].bundled.is_some());
+    for wi in mine.iter().filter_map(|j| j.wire).chain(bundled) {
         wiring[wi] = fresh[wi].clone();
     }
     let around: Vec<RoutedItem> = last.routing.items.iter().filter(|i| i.routed() && !changed.contains(&i.key)).cloned().collect();
@@ -2415,7 +2504,8 @@ fn route_reaching(prj: &Project, wiring: &mut [RoutedWire], mut jobs: Vec<Job>, 
             problems.extend(blocked.iter().map(|&(i, have)| Problem { level: Level::Warning, message: manual::blocked_message(job.kind, &job.label, &job.ends[i].tag, have, job.straight[i] + radius), target: job.target }));
         }
         // One led by a routing rule keeps to its ducts: the check of the rules says that its points are not used.
-        let ruled = job.wire.is_some_and(|wi| wiring[wi].ruled.led);
+        // The check of the harnesses says it of one in a bundle.
+        let ruled = job.wire.is_some_and(|wi| wiring[wi].ruled.led || wiring[wi].bundled.is_some());
         if known && !ruled && controls.get(job.key.as_str()).is_some_and(|c| !c.is_empty()) {
             let message = tr_fmt!("{} {} runs to the door: it cannot be led through its control points. Remove them.", job.kind.title(), job.label);
             item.control_error.get_or_insert_with(|| message.clone());

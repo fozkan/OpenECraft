@@ -535,8 +535,6 @@ Identifier, e.g. A1 or CAB1	Identificatore, ad es. A1 o CAB1
 Ids of interruption points	ID dei punti di interruzione
 Ids of page items	ID degli elementi di pagina
 Ids of symbols and connection symbols (default: all symbols of the page)	Id di simboli e simboli di collegamento (predefinito: tutti i simboli della pagina)
-Ids of the cable ducts and routing paths to run through, in order, and of the door crossings to take, comma separated	ID delle canaline e dei percorsi di instradamento da attraversare, in ordine, e dei passaggi porta da usare, separati da virgola
-Ids of the cable ducts, routing paths and door crossings to avoid, comma separated	ID delle canaline, dei percorsi di instradamento e dei passaggi porta da evitare, separati da virgola
 Ids of the kept content (default: all of it)	Id del contenuto conservato (predefinito: tutto)
 Illuminance on the working plane the field is to reach, in lx; without: what the room asks for	Illuminamento sul piano di lavoro che il campo deve raggiungere, in lx; senza: quanto richiede il locale
 Illuminance outside that half of the daylight hours of a year reach, in lx; 0: not known	Illuminamento esterno raggiunto da metà delle ore diurne di un anno, in lx; 0: non noto
@@ -1202,6 +1200,7 @@ Removes the rule	Rimuove la regola
 Removes the wiring marks of wires that no longer exist	Rimuove i contrassegni di cablatura dei conduttori che non esistono più
 Renames a device with all its functions	Rinomina un dispositivo con tutte le sue funzioni
 Renames a layer together with the layer of its items	Rinomina un livello insieme al livello dei suoi elementi
+Renames a line type of the line-type table; the shapes, layers, page templates, macros and revision styles that use it keep it	Rinomina un tipo di linea della tabella dei tipi di linea; le forme, i livelli, i modelli di pagina, le macro e gli stili di revisione che lo usano lo mantengono
 Renames a structure identifier in the whole project: pages, devices, cables, definition and work areas	Rinomina un identificatore di struttura in tutto il progetto: pagine, dispositivi, cavi, definizione e aree di lavoro
 Renames a title block of the project; the pages, page templates, plot frames and page types that chose it follow	Rinomina un cartiglio del progetto; le pagine, i modelli di pagina, le cornici di stampa e i tipi di pagina che lo hanno scelto lo seguono
 Renames the bus system	Rinomina il sistema bus

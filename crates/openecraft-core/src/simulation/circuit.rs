@@ -394,8 +394,8 @@ impl Builder<'_> {
             self.loads.push((element, if loads == 3 { Loads::Windings } else { Loads::Single }));
         }
         // By the symbol or by the function definition (a copy of the symbol in the project).
-        let key = symbols::iec_equivalent(&s.sym).unwrap_or(&s.sym);
-        let function = crate::functions::of_symbol(self.prj, s).map_or("", |d| d.key.as_str());
+        let key = self.prj.origin_symbol(&s.sym);
+        let function = crate::functions::meant_by(self.prj, s).map_or("", |d| d.key.as_str());
         let timer = match (key, function) {
             ("coil_on" | "nfpa_tr_coil", _) | (_, "fn.timer_on") => Some(true),
             ("coil_off", _) | (_, "fn.timer_off") => Some(false),

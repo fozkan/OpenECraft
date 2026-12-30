@@ -543,3 +543,23 @@ fn the_texts_prices_and_rule_of_a_variant_survive_its_part_file() {
     assert!(file["variants"][0].get("prices").is_none(), "the same as the base");
     assert_eq!(file["variants"].as_array().unwrap().len(), 3, "none has to be a file of its own");
 }
+
+#[test]
+fn the_manufacturers_have_a_file_of_their_own_only_with_changes() {
+    let (fs, dir) = folder(&[part("ACME.K1")]);
+    let file = dir.join(MANUFACTURERS);
+    let none = Manufacturers::default();
+    assert_eq!(manufacturers(&fs, dir), Ok(none.clone()), "a folder without the file");
+    let mut list = none.clone();
+    list.set(None, "ACME", "Acme Controls").unwrap();
+    update_manufacturers(&fs, dir, &none, &list).unwrap();
+    assert_eq!(fs.read(&file).unwrap(), b"{\n  \"ACME\": \"Acme Controls\"\n}\n");
+    assert_eq!(manufacturers(&fs, dir), Ok(list.clone()));
+    assert_eq!((check(&fs, dir, true), read(&fs, dir).len()), (Vec::new(), 1), "no stray file");
+    update_manufacturers(&fs, dir, &list, &none).unwrap();
+    assert!(!fs.exists(&file), "the built-in table again");
+    // A file that does not read (a conflict of git) is not written over.
+    fs.write(&file, b"<<<<<<< ours").unwrap();
+    assert!(manufacturers(&fs, dir).is_err() && update_manufacturers(&fs, dir, &none, &list).is_err());
+    assert_eq!(fs.read(&file).unwrap(), b"<<<<<<< ours");
+}

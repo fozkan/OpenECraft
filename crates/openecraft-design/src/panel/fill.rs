@@ -176,6 +176,10 @@ pub fn duct_runs(wiring: &[RoutedWire], contents: &[DuctContent]) -> std::collec
                 through.entry((ei, r.duct)).or_default().insert(wi, diameter);
             }
         }
+        for (ei, r) in w.bundled.iter().flat_map(|b| &b.runs) {
+            runs.entry((*ei, r.duct)).or_default().push(Stretch { from: r.from, to: r.to, area });
+            through.entry((*ei, r.duct)).or_default().insert(wi, diameter);
+        }
     }
     for (ci, c) in contents.iter().enumerate() {
         let area = std::f32::consts::PI / 4.0 * c.diameter * c.diameter;
@@ -271,7 +275,11 @@ impl DuctLoads {
     }
 
     pub fn add(&mut self, route: &Route, area: f32) {
-        for r in route.runs.iter().filter(|r| r.to - r.from > 0.01) {
+        self.add_runs(route.runs.iter(), area);
+    }
+
+    pub(super) fn add_runs<'a>(&mut self, runs: impl Iterator<Item = &'a super::DuctRun>, area: f32) {
+        for r in runs.filter(|r| r.to - r.from > 0.01) {
             self.runs.entry(r.duct).or_default().push(Stretch { from: r.from, to: r.to, area });
         }
     }

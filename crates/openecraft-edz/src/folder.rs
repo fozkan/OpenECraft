@@ -6,7 +6,7 @@ use crate::archive::{text, MACRO_EXTENSIONS};
 use crate::{Edz, EdzFile};
 use openecraft_core::symlib::ema;
 use openecraft_parts::portal::AttachmentKind;
-use openecraft_parts::Part;
+use openecraft_parts::{Manufacturers, Part, BUILT_IN};
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
@@ -279,14 +279,16 @@ pub fn decode_file(path: &Path) -> Result<Vec<ema::Variant>, String> {
 /// Read the selected file. Loose catalogs resolve companion EMAs in their own directory.
 /// Browser file selections have no local absolute path and use the catalog data alone.
 pub fn read_file(path: &Path, data: &[u8]) -> Result<Edz, String> {
-    read_with_library(path, data, &[])
+    read_with_library(path, data, &[], &BUILT_IN)
 }
 
-pub fn read_with_library(path: &Path, data: &[u8], mappings: &[openecraft_core::symlib::UserSymbol]) -> Result<Edz, String> {
+/// [`read_file`] with the definitions `mappings` of the symbols its macros only name and the
+/// manufacturers `makers` of the parts database.
+pub fn read_with_library(path: &Path, data: &[u8], mappings: &[openecraft_core::symlib::UserSymbol], makers: &Manufacturers) -> Result<Edz, String> {
     if crate::is_edz(data) {
-        return crate::archive::read_with_library(data, mappings);
+        return crate::archive::read_with_library(data, mappings, makers);
     }
-    let article = Article::new(path, data)?;
+    let article = Article::read(path, data, makers)?;
     let all: Vec<usize> = (0..article.parts.len()).collect();
     article.load(&all, mappings)
 }
@@ -329,11 +331,15 @@ impl Article {
     /// EMAs in their own directory; a macro that cannot be read fails here already.
     /// Browser file selections have no local absolute path and use the catalog data alone.
     pub fn new(path: &Path, data: &[u8]) -> Result<Article, String> {
+        Article::read(path, data, &BUILT_IN)
+    }
+
+    fn read(path: &Path, data: &[u8], makers: &Manufacturers) -> Result<Article, String> {
         let local = path.is_absolute() && path.extension().is_some_and(|s| s.eq_ignore_ascii_case("xml"));
         let source = text(data);
-        let parts = if local && openecraft_parts::is_eplan_xml(&source) {
-            let docs: Vec<String> = std::iter::once(source.clone()).chain(companions(path, &source)).collect();
-            let mut parts = openecraft_parts::from_eplan_documents(&docs.iter().map(String::as_str).collect::<Vec<_>>())?;
+        let parts = if openecraft_parts::is_eplan_xml(&source) {
+            let docs: Vec<String> = std::iter::once(source.clone()).chain(local.then(|| companions(path, &source)).into_iter().flatten()).collect();
+            let mut parts = openecraft_parts::from_eplan_documents_with(&docs.iter().map(String::as_str).collect::<Vec<_>>(), makers)?;
             for p in &mut parts {
                 p.migrate_tech_data();
             }

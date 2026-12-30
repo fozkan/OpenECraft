@@ -1085,10 +1085,11 @@ fn harnessed() -> Project {
     let mut prj = sample::demo_project();
     let i = prj.harnesses.iter().position(|h| h.tag == "-WH1").unwrap();
     let older: Vec<[DeviceText; 2]> = prj.harnesses[i].wires.iter().map(|&k| openecraft_core::harness::ends_of(&prj, k).map(Into::into)).collect();
+    let node = prj.new_id();
     let h = &mut prj.harnesses[i];
     h.connections = older;
     h.connections.iter_mut().for_each(openecraft_core::harness::sort_ends);
-    h.nodes.push(openecraft_core::model::harness::Node { id: "N1".into(), connectors: vec!["-S1".into(), "-P1".into()], ..Default::default() });
+    h.nodes.push(openecraft_core::model::harness::Node { id: node, name: "N1".into(), connectors: vec!["-S1".into(), "-P1".into()], ..Default::default() });
     h.ends.push(openecraft_core::model::harness::End { device: "-S1".into(), terminal: "CRIMP".into(), ..Default::default() });
     prj.field.accessories.push(openecraft_core::model::field::Accessory { id: 1, cable: "-W1".into(), at: "-M1".into(), count: 1, ..Default::default() });
     prj.sync_device_ids();

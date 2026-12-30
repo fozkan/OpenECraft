@@ -12,7 +12,7 @@ pub(crate) const REF_FIELDS: [&str; 13] = ["pages", "layout", "harnesses", "fiel
 
 impl Project {
     /// Every hidden id stored in the project: pages and the objects on them, the
-    /// panel layout, cables, harnesses, field wiring, the content of inactive options,
+    /// panel layout, cables, harnesses with their nodes, segments, protections and fixings, field wiring, the content of inactive options,
     /// the devices, the levels of the structure identifiers, the pre-planning, the bus systems
     /// and stations of the PLC hardware and the configurations.
     pub fn object_ids(&self) -> Vec<u64> {
@@ -44,6 +44,7 @@ impl Project {
         ids.extend(self.cables.iter().map(|c| c.id));
         ids.extend(self.cables.iter().flat_map(|c| c.row_ids()));
         ids.extend(self.harnesses.iter().map(|h| h.id));
+        ids.extend(self.harnesses.iter().flat_map(|h| h.record_ids()));
         let f = &self.field;
         ids.extend(f.nodes.iter().map(|x| x.id).chain(f.segments.iter().map(|x| x.id)).chain(f.outlines.iter().map(|x| x.id)));
         ids.extend(f.bonds.iter().map(|x| x.id).chain(f.accessories.iter().map(|x| x.id)));

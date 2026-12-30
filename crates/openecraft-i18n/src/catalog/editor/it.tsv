@@ -261,6 +261,7 @@ Appearance	Aspetto
 Append to the open symbol	Aggiungi al simbolo aperto
 Applies to all wires of this connection; automatic numbering keeps manual numbers	Si applica a tutti i conduttori di questo collegamento; la numerazione automatica mantiene i numeri manuali
 Applies to report pages, the PDF and the print export.	Si applica alle pagine di report, al PDF e all'esportazione di stampa.
+Applies to the whole project, as in Connections › Cross references	Vale per tutto il progetto, come in Collegamenti › Riferimenti incrociati
 Apply conditions	Applica condizioni
 Apply connection definitions	Applica definizioni collegamento
 Apply designations	Applica designazioni
@@ -559,6 +560,7 @@ Click where four wires meet: the bridge leads the connection from one side to th
 Click where it is in the site plan	Clicca nella sua posizione nella planimetria
 Click where the air-termination rods go on the roofs in the site plan	Fare clic nella planimetria dove vanno le aste di captazione sui tetti
 Click where the earth rods go in the site plan	Fare clic nella planimetria dove vanno i picchetti
+Click where the first copy goes: the others follow at the same distance · Esc or right click to cancel	Fai clic dove va la prima copia: le altre seguono alla stessa distanza · Esc o clic destro per annullare
 Click where the macro {} goes	Fai clic dove va la macro {}
 Click where the middle of a freestanding PV array goes in the site plan	Fare clic nella planimetria dove va il centro di un campo FV a terra
 Click where the middle of a freestanding PV array goes · Esc: stop	Fare clic dove va il centro di un campo FV a terra · Esc: fine
@@ -749,6 +751,8 @@ DXF / DWG…	DXF / DWG…
 DXF import failed: {}	Importazione DXF non riuscita: {}
 DXF imported as page {}: {} drawing elements, {} texts	DXF importato come pagina {}: {} elementi di disegno, {} testi
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF importato come pagina {}: {} elementi di disegno, {} testi (non importati: {})
+Dark grey	Grigio scuro
+Dark grid	Griglia scura
 Dash-dot	Tratto-punto
 Dashed	Tratteggiato
 Data of the project: {}	Dati del progetto: {}
@@ -800,6 +804,7 @@ Delete template	Elimina modello
 Delete the group	Elimina il gruppo
 Delete the layer; its items move to the default layer	Elimina il livello; i suoi elementi passano al livello predefinito
 Delete the property and all its values	Elimina la proprietà e tutti i suoi valori
+Delete the symbol {}?	Eliminare il simbolo {}?
 Delete this workspace	Elimina questa area di lavoro
 Delete variant	Elimina variante
 Delete zone	Elimina zona
@@ -872,6 +877,7 @@ Disconnection of distribution circuits	Interruzione dei circuiti di distribuzion
 Disconnection of final circuits	Interruzione dei circuiti terminali
 Distance	Distanza
 Distance from devices, rails and busbars	Distanza da dispositivi, guide e sbarre
+Distance in mm	Distanza in mm
 Distance of signals and fluids from power	Distanza di segnali e fluidi dalla potenza
 Distance of the opening from the left end of the wall, seen from inside the room	Distanza dell'apertura dall'estremità sinistra della parete, vista dall'interno del locale
 Distance of the points	Distanza dei punti
@@ -1207,6 +1213,7 @@ Fullest stretch	Tratto più pieno
 Function properties	Proprietà della funzione
 Function text of the functions in this column that have none of their own (device list, terminal, plug and PLC diagrams)	Testo di funzione delle funzioni in questa colonna che non ne hanno uno proprio (elenco dispositivi, schemi di morsettiere, connettori e PLC)
 Function texts	Testi di funzione
+Function {}	Funzione {}
 Functions of the parts	Funzioni degli articoli
 Functions of the project data not placed yet	Funzioni dei dati di progetto non ancora posizionate
 Furniture	Arredo
@@ -1400,6 +1407,7 @@ In the browser only services that allow requests from web pages work (Anthropic 
 In the filtered rows	Nelle righe filtrate
 In the middle of the first wire	Al centro del primo conduttore
 In the middle of the front or right slope, on a flat roof tilted towards the front; move it to its place	Al centro della falda anteriore o destra, su un tetto piano inclinato verso il davanti; spostalo al suo posto
+In the page editor, the symbol editor, the floor plan and the field view; never printed or exported	Nell'editor delle pagine, nell'editor simboli, nella pianta e nella vista del campo; mai stampata né esportata
 In the project	Nel progetto
 In the structure of the current page	Nella struttura della pagina corrente
 Include manually set numbers	Includi i numeri impostati manualmente
@@ -1505,6 +1513,7 @@ Label field	Campo etichetta
 Labeling scheme	Schema di marcatura
 Landscape	Orizzontale
 Large dot	Punto grande
+Large points	Punti grandi
 Larger texts and buttons for a touch screen at the workbench	Testi e pulsanti più grandi per un touch screen al banco di lavoro
 Larger than the drawing area of the page ({} x {} mm)	Più grande dell'area di disegno della pagina ({} x {} mm)
 Largest	Massimo
@@ -1557,6 +1566,8 @@ Level {} of building {}	Piano {} dell'edificio {}
 Levels	Piani
 Library	Libreria
 Library files changed by another program were applied ({}): {}	Sono stati applicati file di libreria modificati da un altro programma ({}): {}
+Light grey	Grigio chiaro
+Light grid	Griglia chiara
 Lighting calculation: the rooms of a level with their luminaires and the calculated illuminance as a map	Calcolo dell'illuminazione: i locali di un livello con i loro apparecchi di illuminazione e l'illuminamento calcolato come mappa
 Lighting data	Dati di illuminazione
 Lighting results	Risultati di illuminazione
@@ -1665,6 +1676,8 @@ Measure in the site plan: click two points for the distance, how far east and no
 Measured	Misurato
 Measures against common cause failure (at least 65 points)	Misure contro i guasti di causa comune (almeno 65 punti)
 Median illuminance outside	Mediana dell'illuminamento esterno
+Medium grid	Griglia media
+Medium points	Punti medi
 Merge a symbol library file	Unisci un file di libreria simboli
 Merge devices	Unisci dispositivi
 Merged with the parts already known: {}	Uniti agli articoli già noti: {}
@@ -2228,6 +2241,7 @@ Place in the site plan	Posiziona nella planimetria
 Place text	Posiziona testo
 Place the georeferenced point everything is measured from	Posiziona il punto georeferenziato da cui si misura tutto
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	Posiziona il punto georeferenziato dell'impianto nella planimetria; le sue coordinate vanno nel riquadro Edifici, ogni punto si misura da esso
+Place with the mouse	Posiziona con il mouse
 Placed by hand	Posizionato a mano
 Placed by hand; choosing a side places them anew.	Posizionati manualmente; scegliere un lato li posiziona di nuovo.
 Placed here: {}	Posizionato qui: {}
@@ -2532,7 +2546,6 @@ Reset to automatic placement	Ripristina il posizionamento automatico
 Reset to level above	Ripristina dal livello superiore
 Reset to standard	Ripristina standard
 Restart and update	Riavvia e aggiorna
-Restore	Ripristina
 Restore down	Ripristina
 Restored as it was last saved	Ripristinato come salvato l'ultima volta
 Restored without the changes of the other side of the merge: the copy has both sides	Ripristinato senza le modifiche dell'altro lato dell'unione: la copia contiene entrambi i lati
@@ -2872,7 +2885,7 @@ Signed out of Cloudflare Access	Disconnesso da Cloudflare Access
 Signed out of Vault	Disconnesso da Vault
 Signed with a key that nobody here confirmed: {}	Firmato con una chiave che nessuno qui ha confermato: {}
 Signed with a trusted key: {}	Firmato con una chiave attendibile: {}
-Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; signing out removes it.	Accede con Cloudflare Access nel browser web e salva l'accesso per questo utente Windows; uscire lo rimuove.
+Signs in with Cloudflare Access in the web browser and saves the sign-in for this user of the computer; signing out removes it.	Accede con Cloudflare Access nel browser web e salva l'accesso per questo utente del computer; uscire lo rimuove.
 Simulate the circuits of the project: operate the buttons and switches on the page and watch the wires, lamps and relays	Simulare i circuiti del progetto: azionare i pulsanti e gli interruttori sulla pagina e osservare i conduttori, le lampade e i relè
 Simulation control	Controllo della simulazione
 Simulation speed	Velocità della simulazione
@@ -2890,6 +2903,7 @@ Slat distance	Distanza delle lamelle
 Slat width	Larghezza delle lamelle
 Slot depth	Profondità della traccia
 Slots	Slot
+Small points	Punti piccoli
 Smallest	Minimo
 Smallest cross-section of control circuits	Sezione minima dei circuiti di comando
 Smallest cross-section of power circuits	Sezione minima dei circuiti di potenza
@@ -3085,7 +3099,7 @@ The aspect ratio is kept.	Le proporzioni vengono mantenute.
 The assistant may change the project; you allow each change	L'assistente può modificare il progetto; tu consenti ogni modifica
 The assistant reads the project and answers; it changes nothing	L'assistente legge il progetto e risponde; non modifica nulla
 The assistant sends your requests, what goes along with them (page, selection, messages of the check) and the results of its tools to the AI service you chose. Its terms decide what happens with them.	L'assistente invia le tue richieste, ciò che le accompagna (pagina, selezione, messaggi della verifica) e i risultati dei suoi strumenti al servizio IA scelto. Le condizioni del servizio decidono cosa ne avviene.
-The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project.	L'assistente usa il servizio IA che colleghi, con la tua chiave. Le chiavi sono conservate nell'archivio credenziali del sistema (Windows) o solo per questa sessione; mai nelle impostazioni o nel progetto.
+The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows, macOS) or for this session only; never in the settings or the project.	L'assistente usa il servizio IA che colleghi, con la tua chiave. Le chiavi sono conservate nell'archivio credenziali del sistema (Windows, macOS) o solo per questa sessione; mai nelle impostazioni o nel progetto.
 The assistant wants to change the project: {}	L'assistente vuole modificare il progetto: {}
 The band of 500 mm around the task area, as far as it lies in the room	La fascia di 500 mm attorno all'area del compito visivo, per quanto si trovi nel locale
 The browser cannot store the project any more, and it is not tried again: the changes are only in the memory of this page. Keep it open and use Save, which downloads the project as a file.	Il browser non può più salvare il progetto e non riprova: le modifiche sono solo nella memoria di questa pagina. Lasciarla aperta e usare Salva, che scarica il progetto come file.
@@ -3126,6 +3140,7 @@ The devices do not fit onto the rail	I dispositivi non entrano sulla guida
 The devices of the simulation with their state, voltage and current, and the scenarios of the project	I dispositivi della simulazione con stato, tensione e corrente, e gli scenari del progetto
 The dictionary is empty: collect the texts from the project.	Il dizionario è vuoto: raccogli i testi dal progetto.
 The differences changed meanwhile	Le differenze sono cambiate nel frattempo
+The direction only counts with Chain	La direzione conta solo con Catena
 The disk image could not be opened	Impossibile aprire l'immagine disco
 The distance must be a finite number	La distanza deve essere un numero finito
 The door seen from the front: door devices and cutouts	La porta vista dal fronte: dispositivi sulla porta e aperture
@@ -3221,6 +3236,7 @@ The page type, plot frame, title block, structure, description and the whole con
 The pages are already in the order of their designation	Le pagine sono già nell'ordine della loro designazione
 The pages it generated stay	Le pagine generate restano
 The pages, page templates, plot frames and page types that chose it get the default	Le pagine, i modelli di pagina, le cornici di stampa e i tipi di pagina che lo hanno scelto ricevono quello predefinito
+The paper of the pages, forms and the panel layout on the screen, in the light and the dark theme; dark sheets have light lines. Prints and exports stay on white paper	La carta delle pagine, dei moduli e del layout del quadro sullo schermo, nel tema chiaro e in quello scuro; i fogli scuri hanno linee chiare. Stampe ed esportazioni restano su carta bianca
 The part of the placed symbol could not be assigned.	Non è stato possibile assegnare l'articolo del simbolo inserito.
 The part picture is no longer in the symbol	L'immagine dell'articolo non è più nel simbolo
 The parts database is shared by all projects. Parts are copied into a project when they are assigned to a device.	Il database articoli è condiviso da tutti i progetti. Gli articoli vengono copiati in un progetto quando vengono assegnati a un dispositivo.
@@ -3318,6 +3334,7 @@ The share of the light the glass lets through (light transmittance)	La quota di 
 The share of the light the slats reflect	La quota di luce che le lamelle riflettono
 The share of the opening its frame and bars take	La quota dell'apertura occupata dal suo telaio e dai suoi montanti
 The share of the working plane where the daylight alone is enough in at least half of the hours of use	La quota del piano di lavoro in cui la sola luce diurna è sufficiente in almeno metà delle ore di utilizzo
+The short and long names of the manufacturers and suppliers	I nomi brevi ed estesi dei produttori e dei fornitori
 The side of {} is open	Il lato di {} è aperto
 The standard {} has a macro of this name: that one is inserted.	La norma {} ha una macro con questo nome: viene inserita quella.
 The standard {} has a template of this name: choose another name	La norma {} ha un modello con questo nome: scegli un altro nome
@@ -3358,10 +3375,12 @@ Theme	Tema
 There are several planned devices {} in the segment: change the tag of one of them	Nel segmento ci sono più dispositivi pianificati {}: cambia la sigla di uno di essi
 There are several segments {}: rename one of them	Ci sono più segmenti {}: rinominane uno
 These options came along without their configurator condition, which the target does not have or does not meet: {}	Queste opzioni sono state copiate senza la loro condizione del configuratore, che la destinazione non ha o non soddisfa: {}
+These parts of the project name the symbol. Without it the built-in symbol of the kind stands in:	Questi articoli del progetto indicano il simbolo. Senza di esso subentra il simbolo integrato del tipo:
 These settings are edited in their panes:	Queste impostazioni si modificano nei rispettivi riquadri:
 They stay and shine with the field; otherwise the field takes their place	Restano e si accendono insieme al campo; altrimenti il campo prende il loro posto
 They stay kept and are tried again at the next start.	Restano conservati e si riprova a caricarli al prossimo avvio.
 Thickness	Spessore
+Thin lines	Linee sottili
 Thinner air needs more air flow	L'aria più rarefatta richiede una maggiore portata d'aria
 This drawing is no exported title block. Export one as DXF or DWG first, place your own in it with a CAD program and import that file.	Questo disegno non è un cartiglio esportato. Esportarne prima uno come DXF o DWG, inserirvi il proprio con un programma CAD e importare quel file.
 This editor has the project open: close it, then try again	Questo editor ha il progetto aperto: chiuderlo, quindi riprovare

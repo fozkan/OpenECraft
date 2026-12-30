@@ -289,7 +289,11 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   numéros, dans l'ordre des numéros ; un symbole nomme aussi son jeu de symboles (`set`),
   car ses copies dans les autres jeux partagent son numéro. Les deux fonctionnent sans
   projet. `list_macros` donne le numéro de chaque macro d'un fichier de bibliothèque de
-  macros (les niveaux de sa catégorie, puis son nom). Les numéros des éléments livrés sont
+  macros (les niveaux de sa catégorie, puis son nom).
+  `set_macro_number --macros macros.json --name Motor --number 1.10.20`
+  donne à une macro un numéro propre à la place de celui-ci, sauf si une autre macro du
+  fichier le porte ; un `--number` vide le retire.
+  Les numéros des éléments livrés sont
   dérivés. Un symbole ou une définition de fonction du projet garde un numéro propre :
   `set_item_number --kind symbol --key user:relay --number 1.10.10.10.2.10.1.A` le donne
   (un `--number` vide le retire), `list_item_numbers` les liste. Un numéro qui ne
@@ -863,7 +867,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   serveur (`parts_check_updates`) et partagent les formulaires de l'entreprise
   (`parts_company_forms` (`publish`)). Derrière Cloudflare Access,
   `parts_sign_in_access` connecte dans le navigateur web et enregistre la connexion pour
-  l'utilisateur Windows, que les requêtes suivantes utilisent ; `parts_sign_out_access`
+  l'utilisateur de l'ordinateur, que les requêtes suivantes utilisent ; `parts_sign_out_access`
   la supprime.
 - L'aide et les messages suivent `--lang` ou la langue du système ; le serveur MCP répond en
   anglais, sauf si `--lang` est donné.

@@ -8,6 +8,7 @@
 //! - [`io`] – file dialogs on desktop, file picker and downloads in the browser
 //! - [`language`] – language menu (UI texts are translated with `openecraft-i18n`)
 //! - [`links`] – links that open: web addresses and the files collected in the open project
+//! - [`manufacturers`] – the list of the manufacturers of a parts database
 //! - [`nav`] – zoom and pan of the views by mouse wheel, trackpad and touch screen
 //! - [`pictures`] – bitmaps as textures, shrunk to what the graphics card takes
 //! - [`theme`] – light or dark theme of the desktop where the window system does not report it
@@ -27,6 +28,7 @@ pub mod language;
 pub mod legal;
 pub mod links;
 pub mod logos;
+pub mod manufacturers;
 pub mod nav;
 pub mod part_editor;
 pub mod pictures;

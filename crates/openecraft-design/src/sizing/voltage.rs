@@ -44,6 +44,7 @@ enum Feeder<'a> {
 pub(super) struct Sources<'a> {
     prj: &'a Project,
     nl: &'a Netlist,
+    us: bool,
     all: Vec<Feeder<'a>>,
     /// Of each net the positions in `all`; several behind a changeover contact or a reversing contactor.
     of: HashMap<usize, Vec<usize>>,
@@ -62,7 +63,7 @@ type Told = (Asked, Result<Volts, Open>);
 
 /// What the drawing tells of the voltage at a load.
 #[derive(Clone, Copy, Debug, PartialEq)]
-enum Traced {
+pub(super) enum Traced {
     Volts(f32),
     /// The phases state this voltage, which does not fit the supply of the project.
     Against(f32),
@@ -143,8 +144,9 @@ fn settle(traced: Traced, stated: Option<Stated>, resistor: bool) -> Result<Volt
 }
 
 impl<'a> Sources<'a> {
-    pub fn new(prj: &'a Project, nl: &'a Netlist) -> Sources<'a> {
-        let mut out = Sources { prj, nl, all: Vec::new(), of: HashMap::new(), phases: 0, told: RefCell::default() };
+    /// `us`: a transformer with the secondary `2U`, `2V`, `2W` is one too.
+    pub fn new(prj: &'a Project, nl: &'a Netlist, us: bool) -> Sources<'a> {
+        let mut out = Sources { prj, nl, us, all: Vec::new(), of: HashMap::new(), phases: 0, told: RefCell::default() };
         // The nets a source is drawn at, which no other passes.
         let mut start: HashMap<usize, Feeder<'a>> = HashMap::new();
         for (i, n) in nl.nets.iter().enumerate().filter(|(_, n)| n.named) {
@@ -205,6 +207,11 @@ impl<'a> Sources<'a> {
         out
     }
 
+    /// The transformers, converters and soft starters that feed a net at their output.
+    pub fn ends(&self, net: usize) -> impl Iterator<Item = &'a str> + '_ {
+        self.of.get(&net).into_iter().flatten().filter_map(|&i| if let Feeder::End(tag, _) = self.all[i] { Some(tag) } else { None })
+    }
+
     /// The points are fed apart: each behind a protective device the other is not behind (`behind`: those of each net; a
     /// main breaker is in front of both), or by different sources.
     pub fn fed_apart(&self, points: &[PinRef], behind: &HashMap<usize, BTreeSet<u64>>) -> bool {
@@ -226,7 +233,7 @@ impl<'a> Sources<'a> {
             let direct = kind_of(self.prj, s) == Some(FnKind::PowerSupply) && name != "L";
             return Some(if direct { Feeder::Output(&s.tag) } else { Feeder::End(&s.tag, pin) });
         }
-        (name.starts_with("2.") && kind_of(self.prj, s) == Some(FnKind::Transformer)).then_some(Feeder::End(&s.tag, pin))
+        ((name.starts_with("2.") || (self.us && matches!(name, "2U" | "2V" | "2W"))) && kind_of(self.prj, s) == Some(FnKind::Transformer)).then_some(Feeder::End(&s.tag, pin))
     }
 
     fn stated_at(&self, name: &str) -> Option<f32> {
@@ -342,6 +349,13 @@ impl<'a> Sources<'a> {
             here.iter().all(|s| matches!(s, Feeder::Plus(_) | Feeder::Output(_))).then(|| here.iter().filter_map(volts).reduce(f32::min)).flatten()
         };
         lowest.or_else(alone).map_or(Traced::Unknown, Traced::Volts)
+    }
+
+    /// The voltage of the circuit of the motor `tag`, whose part states `stated`.
+    pub fn of_motor(&self, tag: &str, stated: Option<Stated>) -> Traced {
+        let motor = |s: &&SymbolInst| matches!(kind_of(self.prj, s), Some(FnKind::Motor3 | FnKind::Motor1));
+        let points: Vec<(u64, usize)> = crate::ratings::placed_symbols(self.prj, tag).into_iter().filter(motor).flat_map(|s| (0..s.pins.len()).filter(|&i| !s.pins[i].trim().eq_ignore_ascii_case("PE")).map(|i| (s.id, i))).collect();
+        points.iter().map(|at| self.traced(tag, *at, &points, stated)).find(|t| *t != Traced::Unknown).unwrap_or(Traced::Unknown)
     }
 
     /// The voltage of the load `s` of the kind, by its connection points and what its data state. `three`: it is

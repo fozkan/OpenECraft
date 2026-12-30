@@ -405,6 +405,14 @@ const HARNESSES: Kinds = &[
     ),
     (
         &[
+            "Harness {}: the enclosure it is laid out in is gone",
+            "Harness {}: the device node {} is mounted on is gone from the panel layout",
+            "Harness {}: connector {} stands in an enclosure the harness cannot reach from its own",
+        ],
+        tr_const!("The harness is laid out in an enclosure, and the enclosure or a device of the harness is missing there, so the bundle does not end where the device stands. Fix: place the harness in the enclosure of its devices again, or place the device in it, in its line-up or, for a room, in a cabinet that stands in the room."),
+    ),
+    (
+        &[
             "Harness {}: bend radius {} mm at node {} is below the smallest bend radius {} mm of the bundle",
         ],
         tr_const!("The bundle would be bent more tightly than its wires bear. Fix: give the node a larger bend radius, or lead the bundle another way."),

@@ -81,7 +81,7 @@ fn moving_a_symbol_that_connects_to_nothing_scans_the_page_but_not_the_connectio
     assert_same(&prj, &mut q, "moved");
     assert_eq!(q.recomputed("page_scan") - scans, 2, "the page is scanned again, for both netlists");
     assert_eq!(q.scanned(), 2);
-    assert_eq!(q.recomputed("netlist") - nets, 2, "the netlists are joined again and found equal");
+    assert_eq!(q.recomputed("netlist"), nets, "both scans came out equal: no netlist is joined");
     assert_eq!(q.recomputed("connections"), conns, "the connections are not computed again");
 }
 
@@ -564,11 +564,11 @@ fn a_device_edit_the_connections_do_not_read_computes_no_connections() {
     assert_eq!(q.recomputed("device_reads"), reads + 1, "the row is read again");
     assert_eq!(q.recomputed("connections"), conns, "the connections are not computed again");
     // The parts of a device placed whole beside it.
-    let places = q.recomputed("places");
+    let places = q.recomputed("page_places");
     let other = prj.layout.enclosures.iter().flat_map(|e| &e.items).find(|i| !i.single_part && prj.devices.get(&i.tag).is_some_and(|d| !d.parts.is_empty())).unwrap().tag.clone();
     let op = device_op(&prj, &other, |d| d.parts[0].count += 1);
     apply_same(&mut prj, &mut q, vec![op], "parts of another device");
-    assert_eq!((q.recomputed("places"), q.recomputed("connections")), (places, conns), "no place is looked up again");
+    assert_eq!((q.recomputed("page_places"), q.recomputed("connections")), (places, conns), "no place is looked up again");
     assert_eq!(q.scanned(), 0);
 }
 
@@ -579,14 +579,14 @@ fn a_parts_edit_that_places_no_device_computes_no_connections() {
     let tag = placed_device(&prj);
     let mut q = NetQueries::default();
     assert_same(&prj, &mut q, "before");
-    let (places, owned, conns) = (q.recomputed("places"), q.recomputed("page_conns"), q.recomputed("connections"));
+    let (places, owned, conns) = (q.recomputed("page_places"), q.recomputed("page_conns"), q.recomputed("connections"));
     let op = device_op(&prj, &tag, |d| {
         let mut extra = d.parts[0].clone();
         extra.number = "END-BRACKET-1".into();
         d.parts.push(extra);
     });
     apply_same(&mut prj, &mut q, vec![op], "accessory");
-    assert_eq!(q.recomputed("places"), places, "no place is looked up again");
+    assert_eq!(q.recomputed("page_places"), places, "no place is looked up again");
     assert_eq!((q.recomputed("page_conns"), q.recomputed("connections")), (owned, conns));
     assert_eq!(q.scanned(), 0);
 }
@@ -726,11 +726,11 @@ fn a_new_or_deleted_device_row_that_places_no_device_computes_no_connections() {
     let row = prj.devices.remove(tag.as_str()).unwrap();
     let mut q = NetQueries::default();
     assert_same(&prj, &mut q, "before");
-    let (places, owned, conns) = (q.recomputed("places"), q.recomputed("page_conns"), q.recomputed("connections"));
+    let (places, owned, conns) = (q.recomputed("page_places"), q.recomputed("page_conns"), q.recomputed("connections"));
     let create = openecraft_core::engine::TypedOp::Device { tag, id: None, before: None, after: Some(Box::new(row)) };
     let delete = create.inverse();
     apply_same(&mut prj, &mut q, vec![create], "row created");
-    assert_eq!(q.recomputed("places"), places, "no place is looked up again");
+    assert_eq!(q.recomputed("page_places"), places, "no place is looked up again");
     assert_eq!((q.recomputed("page_conns"), q.recomputed("connections")), (owned, conns));
     assert_eq!(q.entries(), fresh_entries(&prj));
     apply_same(&mut prj, &mut q, vec![delete], "row deleted");
@@ -796,7 +796,7 @@ fn a_symbol_off_its_wires_computes_the_connections_of_its_nets_again() {
 }
 
 /// Another tag of a symbol changes its page only: what the connections read of the nets is taken again for the pages owning
-/// a net on it, not for every page.
+/// a net on it whose wires have a cable or values of their own, not for every page, and the nets themselves for none.
 #[test]
 fn a_retagged_symbol_reads_the_nets_of_the_owners_on_its_page_again_only() {
     let mut prj = openecraft_core::sample::bench_project(40, 3);
@@ -806,16 +806,146 @@ fn a_retagged_symbol_reads_the_nets_of_the_owners_on_its_page_again_only() {
     let si = prj.pages[at].symbols.iter().position(|s| s.tag.starts_with("-P")).unwrap();
     let owners = owners_where(&prj, |n| n.pins.iter().any(|p| p.page == at) || n.wires.iter().any(|w| w.0 == at));
     assert!(owners.contains(&at) && owners.len() < 5, "{owners:?}");
-    let names = ["page_nets", "page_paths", "page_joints", "page_cables", "page_conns"];
-    let ran = names.map(|n| q.recomputed(n));
+    let names = ["page_nets", "page_paths", "page_joints"];
+    let (ran, owned) = (names.map(|n| q.recomputed(n)), q.recomputed("page_conns"));
     prj.pages[at].symbols[si].set_tag("-P987".to_string());
     assert_same(&prj, &mut q, "retagged");
+    assert_eq!(names.map(|n| q.recomputed(n)), ran, "the connections do not read this tag: {names:?}");
+    let again = q.recomputed("page_conns") - owned;
+    assert!(again <= owners.len(), "{again} pages, the nets are on {owners:?}");
+    // The source of a connection by the order of the tags: every tag is read.
+    prj.wire_settings.source_by = openecraft_core::model::SourceBy::TagOrder;
+    assert_same(&prj, &mut q, "by tag order");
+    let ran = names.map(|n| q.recomputed(n));
+    prj.pages[at].symbols[si].set_tag("-A1".to_string());
+    assert_same(&prj, &mut q, "retagged, by tag order");
     for (name, ran) in names.into_iter().zip(ran) {
         let again = q.recomputed(name) - ran;
         assert!(again <= owners.len(), "{name}: {again} pages, the nets are on {owners:?}");
     }
     assert!(q.recomputed("page_nets") > ran[0], "the owners are read again");
     assert_eq!(q.entries(), fresh_entries(&prj));
+}
+
+/// `after`, a state edited from `prj` on page `at` alone, with what a step of the editor adds at its end: the ids of new
+/// devices, and what follows the wires, cores and terminals.
+fn step_ended(prj: &Project, mut after: Project, at: usize) -> Project {
+    let pages = [prj.pages[at].id];
+    after.sync_device_ids();
+    openecraft_core::conndef::follow(&mut after, prj, Some(&pages));
+    openecraft_core::line::follow(&mut after, prj, Some(&pages));
+    openecraft_core::model::jumper_links::follow(&mut after, prj, Some(&pages));
+    after.sync_device_ids();
+    after
+}
+
+/// Another tag of a device whose tag the connections do not read costs what a move costs: nothing about the whole project
+/// runs again, the places of the devices are looked up on its page only, and a potential over every page is not gone through.
+#[test]
+fn a_retagged_device_computes_no_connections_of_other_pages() {
+    use openecraft_core::engine::{PropRef, TypedOp, Value};
+    let mut prj = openecraft_core::sample::scale_project(30);
+    let schematics: Vec<usize> = (0..prj.pages.len()).filter(|&i| prj.pages[i].kind == PageKind::Schematic).collect();
+    let last = *schematics.last().unwrap();
+    // A symbol without wires, the one the benchmark tags.
+    let free = SymbolInst { id: prj.new_id(), sym: "coil".into(), pos: p(500.0, 300.0), tag: "-K9".into(), ..Default::default() };
+    prj.pages[last].symbols.push(free);
+    prj.sync_device_ids();
+    let mut held = NetQueries::default();
+    assert_same(&prj, &mut held, "before");
+    let entries = held.entries();
+    let whole = ["conn_project", "undrawn_project", "traced", "planned_points", "read_tags", "place_host", "joints", "scan_paths", "page_nets", "page_paths", "page_joints", "connections"];
+    let special: HashSet<u64> = prj.pages.iter().flat_map(|p| &p.wires).filter(|w| !w.cable.is_empty() || w.sets_values()).map(|w| w.id).collect();
+    let read_on = |at: usize| owners_where(&prj, |n| n.wires.iter().any(|w| w.0 == at) && n.wires.iter().any(|w| special.contains(&w.1)));
+    // The symbol of a cable gives its tag to the cable.
+    let tagged = |s: &SymbolInst| !s.tag.is_empty() && !s.is_cable_symbol() && prj.cable(&s.tag).is_none() && prj.symbol(&s.sym).is_some_and(|d| s.func(&d).has_tag());
+    let strips: HashSet<&str> = prj.strips.iter().filter(|(_, d)| d.pe_rail || !d.links.is_empty()).map(|(t, _)| t.as_str()).collect();
+    let mut retagged = 0;
+    for &at in schematics.iter().rev().take(3) {
+        let read = read_on(at);
+        for si in (0..prj.pages[at].symbols.len()).filter(|&si| tagged(&prj.pages[at].symbols[si]) && !strips.contains(prj.pages[at].symbols[si].tag.as_str())) {
+            let mut after = prj.clone();
+            let op = TypedOp::set(&prj, prj.pages[at].symbols[si].id, PropRef::SymbolTag, Value::Text(format!("-K9{si:04}"))).expect("symbol");
+            op.apply(&mut after).unwrap();
+            let after = step_ended(&prj, after, at);
+            let changes = ChangeSet::of_patch(&openecraft_core::engine::Patch::between(&prj, &after).unwrap());
+            let mut q = held.clone();
+            let (ran, owned, placed) = (whole.map(|n| q.recomputed(n)), q.recomputed("page_conns"), ["page_places", "owner_places"].map(|n| q.recomputed(n)));
+            q.sync_changed(&after, Some(&changes));
+            let (nl, open) = q.netlists(&after);
+            let conns = q.connections(&after, &nl, &open);
+            assert_eq!(whole.map(|n| q.recomputed(n)), ran, "symbol {si} on page {at}: {whole:?}");
+            assert_eq!(q.recomputed("page_places") - placed[0], 1, "symbol {si} on page {at}: the places on its page");
+            assert_eq!(q.recomputed("owner_places"), placed[1], "symbol {si} on page {at}: no device of a copy is placed");
+            let again = q.recomputed("page_conns") - owned;
+            assert!(again <= read.len(), "symbol {si} on page {at}: {again} pages, wires with values are on {read:?}");
+            let b = legacy(&after);
+            assert!(*nl == b.0 && *open == b.1 && *conns == b.2, "symbol {si} on page {at}");
+            assert_eq!(q.entries(), entries, "symbol {si} on page {at}");
+            retagged += 1;
+        }
+    }
+    assert!(retagged > 10, "{retagged}");
+}
+
+/// The tags the connections do read: of a strip with a jumper, of an end of an exchanged connection, of a placed device and,
+/// with sources by tag order, all. Tags given at random between edits of what makes them read give what the whole build gives.
+#[test]
+fn random_tags_give_what_the_legacy_build_gives() {
+    use openecraft_core::model::{panel::ConnectionSource, SourceBy};
+    let samples = openecraft_core::sample::EXAMPLES.iter().take(3).map(|e| (e.build)());
+    let mut exchanged = 0;
+    for (n, mut prj) in [openecraft_core::sample::demo_project(), k1_of_two_parts()].into_iter().chain(samples).enumerate() {
+        let mut q = NetQueries::default();
+        assert_same(&prj, &mut q, "before");
+        let mut seed: u64 = 97 + n as u64;
+        let mut next = |n: usize| {
+            seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            (seed >> 33) as usize % n.max(1)
+        };
+        let drawn: Vec<usize> = (0..prj.pages.len()).filter(|&i| prj.pages[i].symbols.iter().any(|s| !s.tag.is_empty())).collect();
+        let tags: Vec<String> = prj.pages.iter().flat_map(|p| &p.symbols).map(|s| s.tag.clone()).filter(|t| !t.is_empty()).collect::<std::collections::BTreeSet<_>>().into_iter().collect();
+        for step in 0..60 {
+            let at = drawn[next(drawn.len())];
+            let kind = next(10);
+            let mut after = prj.clone();
+            match kind {
+                0 => after.wire_settings.source_by = if after.wire_settings.source_by == SourceBy::TagOrder { SourceBy::Placement } else { SourceBy::TagOrder },
+                1 => {
+                    let conns = legacy(&prj).2;
+                    if let Some(c) = (!conns.is_empty()).then(|| &conns[next(conns.len())]) {
+                        let (source, target) = (pin_designation(&prj, c.b), pin_designation(&prj, c.a));
+                        after.layout.connection_sources.push(ConnectionSource { source: source.into(), target: target.into() });
+                        exchanged += 1;
+                    }
+                }
+                2 => drop(after.layout.connection_sources.pop()),
+                3 => {
+                    let strip = tags.iter().find(|t| openecraft_core::strips::terminals(&prj, t).len() > 1);
+                    if let Some(strip) = strip {
+                        link_terminals(&mut after, strip);
+                    }
+                }
+                4 => after.strips.values_mut().for_each(|s| s.links.clear()),
+                5 => after.strips.values_mut().for_each(|s| s.pe_rail = !s.pe_rail),
+                _ => {
+                    // Another device of the project, a new one, or the tag it had.
+                    let with: Vec<usize> = (0..prj.pages[at].symbols.len()).filter(|&i| !prj.pages[at].symbols[i].tag.is_empty()).collect();
+                    let Some(&si) = with.get(next(with.len())) else { continue };
+                    let tag = if next(3) == 0 { format!("-N{step}") } else { tags[next(tags.len())].clone() };
+                    after.pages[at].symbols[si].set_tag(tag);
+                    after = step_ended(&prj, after, at);
+                }
+            }
+            // The tag it had, or nothing there to take back.
+            if after == prj {
+                continue;
+            }
+            becomes_same(&mut prj, after, &mut q, &format!("project {n}, step {step}, edit {kind}"));
+        }
+        assert_eq!(q.entries(), fresh_entries(&prj), "project {n}");
+    }
+    assert!(exchanged > 5, "{exchanged}");
 }
 
 #[test]
@@ -1148,7 +1278,7 @@ fn an_edit_of_what_the_connections_do_not_read_computes_no_connections() {
     prj.strips.entry("-X1".into()).or_default();
     let mut q = NetQueries::default();
     assert_same(&prj, &mut q, "before");
-    let names = ["conn_project", "undrawn_project", "places", "assigned", "joints", "page_conns", "connections"];
+    let names = ["conn_project", "undrawn_project", "page_places", "assigned", "joints", "page_conns", "connections"];
     let ran = names.map(|n| q.recomputed(n));
     let edits: [Edit; 7] = [
         ("cable length", |p| p.cables[0].length += 5.0),
@@ -1220,7 +1350,7 @@ fn a_symbol_moved_with_its_wires_computes_no_connections_of_other_pages() {
     assert_same(&prj, &mut held, "before");
     let before = legacy(&prj);
     let entries = held.entries();
-    let whole = ["conn_project", "undrawn_project", "traced", "planned_points", "places", "joints", "scan_paths", "page_nets", "page_paths", "page_joints", "page_cables", "connections"];
+    let whole = ["conn_project", "undrawn_project", "traced", "planned_points", "place_host", "owner_places", "joints", "scan_paths", "page_nets", "page_paths", "page_joints", "connections"];
     let (mut moves, mut of_potentials) = (0, 0);
     // The pages of the last copy of the demo.
     let schematics: Vec<usize> = (0..prj.pages.len()).filter(|&i| prj.pages[i].kind == PageKind::Schematic).collect();
@@ -1343,4 +1473,186 @@ fn the_pages_as_drawn_are_held_only_while_a_net_needs_them() {
             assert_eq!(q.recomputed("conn_project") - ran, usize::from(on == "true"), "{flag} {on}: the pages as drawn");
         }
     }
+}
+
+/// The queries that go over all pages for the netlists.
+const WHOLE_NETS: [&str; 3] = ["page_scans", "pin_views", "netlist"];
+
+/// Both netlists of page `at` alone, no two of its potentials and interruption points of one name: what its wires join
+/// where they are drawn.
+fn alone(prj: &Project, at: usize) -> (Netlist, Netlist) {
+    let mut one = prj.clone();
+    let mut page = prj.pages[at].clone();
+    for s in &mut page.symbols {
+        s.label = format!("L{}", s.id);
+    }
+    one.pages.clear();
+    one.pages.push(page);
+    (Netlist::build(&one, true), Netlist::build(&one, false))
+}
+
+/// A symbol moved with its wires, or one without wires, joins what it joined before: its page is scanned again, no netlist
+/// is joined and no page is gone through for the jumpers and the PE rails.
+#[test]
+fn a_moved_symbol_joins_no_netlist_again() {
+    use openecraft_core::strips::walks;
+    let mut prj = openecraft_core::sample::scale_project(30);
+    link_terminals(&mut prj, "-X1");
+    let schematics: Vec<usize> = (0..prj.pages.len()).filter(|&i| prj.pages[i].kind == PageKind::Schematic).collect();
+    let last = *schematics.last().unwrap();
+    let free = lonely(&mut prj, last);
+    let mut held = NetQueries::default();
+    assert_same(&prj, &mut held, "before");
+    let (mut wired, mut unwired) = (0, 0);
+    // The first page has the strip with the jumper, the last ones are copies.
+    let with_strip = openecraft_core::strips::terminals(&prj, "-X1")[0].page;
+    for at in [with_strip, schematics[schematics.len() - 2], last] {
+        let before = alone(&prj, at);
+        for si in 0..prj.pages[at].symbols.len() {
+            let mut after = moved_with_wires(&prj, at, si, if si % 2 == 0 { p(0.0, 2.0) } else { p(2.0, 0.0) });
+            // As every step of the editor ends.
+            openecraft_core::conndef::follow(&mut after, &prj, Some(&[prj.pages[at].id]));
+            // Moved onto another wire or connection point: another scan of the page.
+            if alone(&after, at) != before {
+                continue;
+            }
+            let changes = ChangeSet::of_patch(&openecraft_core::engine::Patch::between(&prj, &after).unwrap());
+            let mut q = held.clone();
+            let (ran, walked) = (WHOLE_NETS.map(|n| q.recomputed(n)), walks());
+            q.sync_changed(&after, Some(&changes));
+            assert_eq!(walks(), walked, "symbol {si} on page {at}: the terminals of the strips");
+            let (nl, open) = q.netlists(&after);
+            assert_eq!(q.scanned(), 2, "symbol {si} on page {at}: its page, for both netlists");
+            assert_eq!(WHOLE_NETS.map(|n| q.recomputed(n)), ran, "symbol {si} on page {at}: {WHOLE_NETS:?}");
+            assert!(*nl == Netlist::build(&after, true) && *open == Netlist::build(&after, false), "symbol {si} on page {at}");
+            if after.pages[at].wires == prj.pages[at].wires { unwired += 1 } else { wired += 1 }
+        }
+    }
+    assert!(wired > 5 && unwired > 0, "{wired} with wires, {unwired} without");
+    // Moved to the end of a wire it is joined to it.
+    let mut q = held.clone();
+    let mut after = prj.clone();
+    let (at, end) = (prj.pages[last].symbols[free].pos, prj.pages[last].wires[0].a);
+    after.pages[last].symbols[free].pos = at + (end - prj.symbol("intr").unwrap().pin_world(0, at, 0, false));
+    let ran = q.recomputed("netlist");
+    becomes_same(&mut prj, after, &mut q, "at the end of a wire");
+    assert_eq!(q.recomputed("netlist") - ran, 2, "both netlists");
+}
+
+/// Another tag of a device changes what a pin view could show and nothing a netlist joins while there is none.
+#[test]
+fn another_device_tag_joins_no_netlist_while_there_is_no_pin_view() {
+    let mut prj = openecraft_core::sample::bench_project(40, 3);
+    let mut q = NetQueries::default();
+    assert_same(&prj, &mut q, "before");
+    let at = 21;
+    let si = prj.pages[at].symbols.iter().position(|s| s.tag.starts_with("-P")).unwrap();
+    let ran = ["page_scan", "pin_views", "netlist"].map(|n| q.recomputed(n));
+    for tag in ["-P987", "-P988"] {
+        let mut after = prj.clone();
+        after.pages[at].symbols[si].set_tag(tag.to_string());
+        becomes_same(&mut prj, after, &mut q, tag);
+    }
+    let now = ["page_scan", "pin_views", "netlist"].map(|n| q.recomputed(n));
+    assert_eq!(now, [ran[0] + 4, ran[1], ran[2]], "scans, pin views and netlists");
+    assert_eq!(q.entries(), fresh_entries(&prj));
+}
+
+/// Pin views join by the tags and designations of devices, which the scans kept for equal ones do not follow: a view that
+/// comes, goes, shows another device or loses its wire gives the netlists of the whole build, also after a new tag that
+/// no view showed when it was given. A move with the wires joins nothing.
+#[test]
+fn pin_views_follow_the_tags_and_wires_of_their_devices() {
+    use crate::design_crate::device_boxes::{continuing, sym, with_second_page};
+    use openecraft_core::device_boxes::{place_point, points_of, show_pins};
+    use openecraft_core::model::{DeviceBoxRole, Wire};
+    let mut prj = with_second_page();
+    let mut q = NetQueries::default();
+    assert_same(&prj, &mut q, "no view");
+    let source = prj.pages[0].symbols.iter().find(|s| s.pins.first().is_some_and(|d| d == "L")).unwrap().id;
+    let retag = |prj: &Project, tag: &str| {
+        let mut after = prj.clone();
+        after.pages[0].symbols.iter_mut().filter(|s| s.id == source).for_each(|s| s.set_tag(tag.to_string()));
+        after
+    };
+    let after = retag(&prj, "-A7");
+    becomes_same(&mut prj, after, &mut q, "another tag before there is a view");
+    let after = retag(&prj, "-A1");
+    becomes_same(&mut prj, after, &mut q, "the tag back");
+
+    let mut after = prj.clone();
+    let v = continuing(&mut after, DeviceBoxRole::View);
+    show_pins(&mut after, 1, v, &["L".to_string()]).unwrap();
+    let point = points_of(&after, &after.pages[1], v)[0];
+    let far = sym(&after, point).pos + p(40.0, -20.0);
+    let other = place_point(&mut after, 1, far, 2, "-A9", "1").unwrap();
+    becomes_same(&mut prj, after, &mut q, "a view without a wire");
+    let open = |q: &NetQueries, prj: &Project| q.netlists(prj).0.unconnected.iter().any(|u| u.1 == source);
+    assert!(open(&q, &prj));
+
+    let end = |s: &SymbolInst| prj.symbol(&s.sym).unwrap().pin_world(0, s.pos, s.rot, s.mirror);
+    let (a, b) = (end(sym(&prj, point)), end(sym(&prj, other)));
+    let mut after = prj.clone();
+    let id = after.new_id();
+    after.pages[1].wires.push(Wire { id, a, b, ..Default::default() });
+    becomes_same(&mut prj, after, &mut q, "a wire at the view");
+    assert!(!open(&q, &prj), "wired through the view");
+
+    let at = prj.pages[1].symbols.iter().position(|s| s.id == other).unwrap();
+    let ran = q.recomputed("netlist");
+    let after = moved_with_wires(&prj, 1, at, p(4.0, 0.0));
+    assert_ne!(after.pages[1].wires, prj.pages[1].wires);
+    becomes_same(&mut prj, after, &mut q, "moved with its wire");
+    assert_eq!(q.recomputed("netlist"), ran, "the netlists of the move");
+
+    let after = retag(&prj, "-A7");
+    becomes_same(&mut prj, after, &mut q, "the device shown has another tag");
+    assert!(open(&q, &prj));
+    let after = retag(&prj, "-A1");
+    becomes_same(&mut prj, after, &mut q, "and its own again");
+    assert!(!open(&q, &prj));
+    let mut after = prj.clone();
+    after.pages[1].wires.clear();
+    becomes_same(&mut prj, after, &mut q, "the wire deleted");
+    assert!(open(&q, &prj));
+    // A connection point left free on purpose is not open.
+    let mut after = prj.clone();
+    after.pages[0].symbols.iter_mut().filter(|s| s.id == source).for_each(|s| s.values.set_unused_pins("L"));
+    becomes_same(&mut prj, after, &mut q, "left free on purpose");
+    assert!(!open(&q, &prj));
+    let mut after = prj.clone();
+    after.pages.remove(1);
+    becomes_same(&mut prj, after, &mut q, "the page of the view removed");
+    assert_eq!(q.entries(), fresh_entries(&prj));
+}
+
+/// The terminals a jumper joins are looked for again when a symbol of its strip changed beyond its place or the list of
+/// the pages did.
+#[test]
+fn an_edit_of_a_terminal_reaches_the_jumper_on_it() {
+    use openecraft_core::strips::{jumper_groups, terminals, walks};
+    let mut prj = openecraft_core::sample::demo_project();
+    link_terminals(&mut prj, "-X1");
+    assert!(!jumper_groups(&prj).is_empty());
+    let mut q = NetQueries::default();
+    assert_same(&prj, &mut q, "before");
+    let t = terminals(&prj, "-X1")[0].clone();
+    let step = |prj: &mut Project, q: &mut NetQueries, what: &str, edit: &dyn Fn(&mut Project)| {
+        let mut after = prj.clone();
+        edit(&mut after);
+        let changes = ChangeSet::of_patch(&openecraft_core::engine::Patch::between(prj, &after).unwrap());
+        let walked = walks();
+        q.sync_changed(&after, Some(&changes));
+        let walked = walks() - walked;
+        *prj = after;
+        let (nl, open) = q.netlists(prj);
+        assert!(*nl == Netlist::build(prj, true) && *open == Netlist::build(prj, false), "{what}");
+        walked
+    };
+    assert_eq!(step(&mut prj, &mut q, "moved", &|prj| prj.pages[t.page].symbols[t.sym].pos.x += 3.0), 0);
+    assert!(step(&mut prj, &mut q, "another designation", &|prj| prj.pages[t.page].symbols[t.sym].label = "99".into()) > 0);
+    assert!(step(&mut prj, &mut q, "on another strip", &|prj| prj.pages[t.page].symbols[t.sym].set_tag("-X77".to_string())) > 0);
+    assert!(step(&mut prj, &mut q, "back", &|prj| prj.pages[t.page].symbols[t.sym].set_tag("-X1".to_string())) > 0);
+    assert!(step(&mut prj, &mut q, "deleted", &|prj| _ = prj.pages[t.page].symbols.remove(t.sym)) > 0);
+    assert!(step(&mut prj, &mut q, "its page removed", &|prj| _ = prj.pages.remove(t.page)) > 0);
 }

@@ -117,7 +117,7 @@ impl ManagerApp {
         ManagerApp {
             client,
             session: Session::default(),
-            editor: EditorState { front_view: Some(openecraft_core::symlib::front_views()), variant_view: Some(openecraft_core::symlib::variant_views(pe::VARIANT_SIZE)), ..Default::default() },
+            editor: EditorState { front_view: Some(openecraft_core::symlib::front_views()), variant_view: Some(openecraft_core::symlib::variant_views(pe::VARIANT_SIZE)), function_symbols: openecraft_core::parts::function_symbols(&Default::default()), ..Default::default() },
             io: FileIo::default(),
             filter: PartFilter::default(),
             confirm: None,

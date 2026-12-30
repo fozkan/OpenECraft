@@ -33,6 +33,19 @@ fn values_round_trip_through_text() {
 }
 
 #[test]
+fn lengths_are_read_with_their_unit() {
+    let lengths = [("2 m", 2000.0), ("2000 mm", 2000.0), ("2000", 2000.0), ("2,5cm", 25.0), ("0.1 KM", 100_000.0), ("10 ft", 3048.0), ("2 in", 50.8), ("2\"", 50.8)];
+    let texts = [("25 mm (above and below)", 25.0), ("5 cm (above)", 50.0), ("25 (above)", 25.0), ("25 in front", 25.0), ("-2 mm", -2.0)];
+    for (text, mm) in lengths.into_iter().chain(texts) {
+        assert!(length_mm(text).is_some_and(|v| (v - mm).abs() < 0.01), "{text}: {:?}", length_mm(text));
+    }
+    assert_eq!((length_mm("long"), length_mm("")), (None, None));
+    let mut m = MountingData::default();
+    assert!(m.set("Clearance", "5 cm") && m.set("Outside", "0.03 m") && m.set("Power loss", "7.5 W"));
+    assert_eq!((m.clearance_top, m.clearance_bottom, m.outside, m.power_loss), (50.0, 50.0, 30.0, 7.5));
+}
+
+#[test]
 fn bad_values_and_unknown_keys_are_refused() {
     let mut m = MountingData::default();
     assert!(!m.set("Power loss", "a lot"));
@@ -222,6 +235,34 @@ fn power_loss_from_the_mounting_data_or_the_tech_data() {
     p.mounting_data.power_loss = 13.0;
     assert_eq!(p.power_loss(), Some(13.0));
     assert_eq!(Part::default().power_loss(), None);
+}
+
+#[test]
+fn power_loss_is_read_with_its_unit() {
+    for (text, w) in [("1.2 kW", 1200.0), ("1,2kW (at 40 °C)", 1200.0), ("500 mW", 0.5), ("7.5 W", 7.5), ("7.5 Watt", 7.5), ("7.5", 7.5), ("7.5 (typical)", 7.5)] {
+        let mut p = Part { tech_data: format!("Power loss: {text}"), ..Default::default() };
+        assert_eq!(p.power_loss(), Some(w), "{text}");
+        assert_eq!((p.migrate_tech_data(), p.mounting_data.power_loss), (1, w), "{text}");
+        assert_eq!(p.power_loss(), Some(w), "{text}");
+    }
+    // A unit that is none of power is no power loss in W; the line stays as it is.
+    for text in ["40 VA", "100 BTU/h", "3 W/m"] {
+        let mut p = Part { tech_data: format!("Power loss: {text}"), ..Default::default() };
+        assert_eq!((p.power_loss(), p.migrate_tech_data(), p.power_loss()), (None, 0, None), "{text}");
+        assert_eq!(p.tech_data, format!("Power loss: {text}"));
+    }
+}
+
+#[test]
+fn loads_and_temperatures_are_read_with_their_unit() {
+    let near = |v: Option<f32>, want: f32| v.is_some_and(|v| (v - want).abs() < 0.01);
+    for (text, kg) in [("60 kg", 60.0), ("60", 60.0), ("0.1 t", 100.0), ("100 lb", 45.36), ("100 lbs.", 45.36), ("1500 N", 152.96), ("1.5 kN", 152.96), ("500 g", 0.5)] {
+        assert!(near(kilograms(text), kg), "{text}: {:?}", kilograms(text));
+    }
+    for (text, c) in [("55 °C", 55.0), ("55", 55.0), ("55 °", 55.0), ("55 C (derating above)", 55.0), ("131 °F", 55.0), ("131F", 55.0), ("55 ℃", 55.0), ("131℉", 55.0), ("328.15 K", 55.0)] {
+        assert!(near(celsius(text), c), "{text}: {:?}", celsius(text));
+    }
+    assert_eq!((kilograms("13 daN"), kilograms("heavy"), celsius("55 °R"), celsius("hot")), (None, None, None, None));
 }
 
 #[test]

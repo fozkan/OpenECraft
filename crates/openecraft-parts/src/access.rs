@@ -32,6 +32,10 @@ pub trait Right: Copy + Ord + Debug + Serialize + DeserializeOwned + 'static {
     fn title(self) -> &'static str;
     /// The right only applies to the whole server ([`SERVER`]).
     fn server_wide(self) -> bool;
+    /// Further scopes a grant on `scope` covers: other names of the same thing.
+    fn same_scopes(_scope: &str, _deny: bool) -> Vec<String> {
+        Vec::new()
+    }
 
     fn from_name(name: &str) -> Option<Self> {
         Self::ALL.iter().copied().find(|r| r.name().eq_ignore_ascii_case(name.trim()))
@@ -251,7 +255,9 @@ impl<R: Right> Policy<R> {
         let mut entries = Vec::new();
         for g in own.iter().chain(self.grants.iter().filter(|g| who.is(&g.subject))) {
             if let Some(rights) = self.rights_of(&g.role).filter(|r| !r.is_empty()) {
-                entries.push(Entry { scope: g.scope().to_string(), rights, deny: g.deny });
+                for scope in std::iter::once(g.scope().to_string()).chain(R::same_scopes(g.scope(), g.deny)) {
+                    entries.push(Entry { scope, rights: rights.clone(), deny: g.deny });
+                }
             }
         }
         Access { entries }

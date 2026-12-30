@@ -1,0 +1,1 @@
+- **Report tables no longer hold up the page:** after an edit in a large project the page is drawn as soon as its analysis is ready. The open reports show their last tables until the new ones are there, and these are now made at the same time.

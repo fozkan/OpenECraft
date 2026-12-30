@@ -377,7 +377,7 @@ pub fn remote_pane(session: &mut Session, remote: &mut Remote, autosave: &mut Se
                                     remote.cancel_cloudflare_sign_in();
                                 }
                             } else if ui.add_enabled(!remote.busy(), egui::Button::new(tr("Sign in with Cloudflare Access")))
-                                .on_hover_text(tr("Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; signing out removes it."))
+                                .on_hover_text(tr("Signs in with Cloudflare Access in the web browser and saves the sign-in for this user of the computer; signing out removes it."))
                                 .clicked()
                             {
                                 remote.sign_in_cloudflare();

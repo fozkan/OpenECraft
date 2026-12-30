@@ -4,7 +4,7 @@
 
 use openecraft_core::issue::{Issue, Severity};
 use openecraft_core::model::Project;
-use openecraft_core::parts::{quality, stored_part, variant};
+use openecraft_core::parts::{check_function_symbol, quality, stored_part, variant, Mismatch};
 use openecraft_i18n::tr_const;
 use std::collections::BTreeMap;
 
@@ -121,6 +121,39 @@ pub(super) fn check_system_numbers(found: &[SystemNumber]) -> Vec<Issue> {
                 false => openecraft_core::issue!(Severity::Warning, None, "The parts {} have the same PDM number {}", numbers.join(", "), number),
             };
             issue.discriminated(ids.join("+")).of_parts(numbers)
+        })
+        .collect()
+}
+
+/// A function whose symbol cannot be placed: the library ID and the number of the part, the function (its number and
+/// connection points), the symbol and whether the project has it (with other connection points).
+type FaultySymbol = (String, String, String, String, bool);
+
+/// The functions of the project's parts that name a symbol the project cannot place. What a variant inherits is
+/// reported with its base.
+pub(super) fn faulty_symbols(prj: &Project) -> Vec<FaultySymbol> {
+    let mut out = Vec::new();
+    for p in prj.parts.iter().filter(|p| p.functions.iter().any(|f| !f.symbol.is_empty())) {
+        let whole = variant::resolve(p, &|n| stored_part(prj, None, n));
+        for (f, n) in p.functions.iter().zip(1..).filter(|(f, _)| !f.symbol.is_empty()) {
+            if let Err(e) = check_function_symbol(prj, &whole, f) {
+                let function = if f.pins.trim().is_empty() { n.to_string() } else { format!("{n} ({})", f.pins.trim()) };
+                out.push((prj.library_id("part", &p.number), p.number.clone(), function, f.symbol.clone(), e != Mismatch::Unknown));
+            }
+        }
+    }
+    out
+}
+
+pub(super) fn check_symbols(found: &[FaultySymbol]) -> Vec<Issue> {
+    found
+        .iter()
+        .map(|(id, number, function, symbol, known)| {
+            let issue = match known {
+                false => openecraft_core::issue!(Severity::Warning, None, "Part {}, function {}: the project has no symbol {}", number, function, symbol),
+                true => openecraft_core::issue!(Severity::Warning, None, "Part {}, function {}: the symbol {} has another number of connection points", number, function, symbol),
+            };
+            issue.discriminated(format!("{id}#{function}")).of_parts([number.clone()])
         })
         .collect()
 }

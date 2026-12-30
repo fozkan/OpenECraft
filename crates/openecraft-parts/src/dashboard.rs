@@ -141,7 +141,7 @@ impl Tally {
         let d = &mut self.d;
         d.parts += 1;
         if !p.manufacturer.trim().is_empty() {
-            count(&mut self.makers, &p.manufacturer);
+            count(&mut self.makers, crate::tidy::shown_manufacturer(&p.manufacturer));
         }
         count(&mut self.tops, &format!("{:?}", p.top_group));
         if !p.group.trim().is_empty() {

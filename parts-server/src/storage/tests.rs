@@ -825,3 +825,21 @@ fn the_choices_among_the_symbol_variants_are_stored() {
         assert_eq!((read.eplan_variants, read.eplan_choices), (full.eplan_variants.clone(), full.eplan_choices.clone()));
     }
 }
+
+/// Parts stored with the EPLAN code of a manufacturer and parts with its name are one
+/// value of the filter in every storage, and stay stored as they are.
+#[test]
+fn a_code_and_the_name_of_a_manufacturer_are_one_value() {
+    for mut store in stores() {
+        let made = |number: &str, maker: &str| Part { manufacturer: maker.into(), ..part(number) };
+        store.put_parts("alice", vec![made("T.1", "PXC"), made("T.2", "Phoenix Contact"), made("T.3", "ABB")]).unwrap();
+        let q = PartQuery { manufacturer: Some("Phoenix Contact".into()), limit: Some(10), ..Default::default() };
+        let r = store.search(&q).unwrap();
+        assert_eq!(r.parts.iter().map(|p| (p.number.as_str(), p.manufacturer.as_str())).collect::<Vec<_>>(), [("T.1", "PXC"), ("T.2", "Phoenix Contact")]);
+        let makers = &r.facet("manufacturer").unwrap().values;
+        assert!(makers.iter().any(|v| v.value == "Phoenix Contact" && v.count == 2) && !makers.iter().any(|v| v.value == "PXC"), "{makers:?}");
+        for (word, limit) in [("pxc", None), ("phoenix", None), ("pxc", Some(10)), ("phoenix", Some(10))] {
+            assert_eq!(store.list(&PartQuery { q: Some(word.into()), limit, ..Default::default() }).unwrap().0, 2, "{word} {limit:?}");
+        }
+    }
+}

@@ -38,7 +38,7 @@ fn result(prj: &Project) -> Value {
         .collect();
     let wires: BTreeMap<String, f32> = an.wiring.iter().map(|w| (routing3d::wire_key(w), w.length.round())).collect();
     let fill: BTreeMap<String, Value> = an.duct_fill.iter().map(|f| (f.duct.to_string(), json!([f.percent.round(), f.wires, f.total_wires]))).collect();
-    let of_rules = routing3d::manual::rule_problems(prj, &an.wiring, &an.routing);
+    let of_rules = routing3d::manual::rule_problems(prj, &an);
     let mut messages: Vec<String> = an.routing.problems.iter().map(|p| p.message.clone()).chain(of_rules.iter().map(|i| i.message())).collect();
     messages.sort();
     json!({ "routes": routes, "wires": wires, "fill": fill, "messages": messages })

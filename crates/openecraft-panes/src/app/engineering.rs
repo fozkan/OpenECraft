@@ -18,7 +18,7 @@ use openecraft_core::model::*;
 use openecraft_core::ops::Clip;
 use openecraft_core::render::{self, Draw, Ink};
 use openecraft_core::marking::{self, Category, Column, Scheme};
-use openecraft_core::{macro_boxes, plc, strips, symbols};
+use openecraft_core::{item_numbers, macro_boxes, plc, strips, symbols};
 use egui::{vec2, RichText};
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -115,6 +115,7 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
     use openecraft_ui::ui_kit::{card, card_header, toolbar};
     let mut out = MacrosOut::default();
     let (mut delete, mut delete_variant) = (None, None);
+    let mut number: Option<(String, String)> = None;
     // The library changes without the project: the answers are those of one time over a button.
     let (mut answers, mut asked) = (std::mem::take(&mut st.boxes_kept), false);
     // The macro clicked in the list and the changes of the one shown.
@@ -263,6 +264,12 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                         ui.label(tr("Category"));
                         ui.add(egui::TextEdit::singleline(&mut m.category).hint_text(tr("e.g. Motors / Star-delta")));
                         ui.end_row();
+                        ui.label(tr("Item number"));
+                        // Without a number of its own the one its category and name give is the hint.
+                        let derived = item_numbers::macro_number(&m.category, &m.name).map(|n| n.to_string()).unwrap_or_default();
+                        let id = egui::Id::unique(("macro_number", &m.name));
+                        number = super::symbol_inputs_ui::typed(ui, id, &m.number, ui.spacing().text_edit_width, &derived).map(|n| (m.name.clone(), n));
+                        ui.end_row();
                         ui.label(tr("Description"));
                         ui.text_edit_multiline(&mut m.description);
                         ui.end_row();
@@ -387,6 +394,9 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
     // Before the click that left the field: it may insert the macro or show another one.
     if let Some((i, changes)) = changes {
         out.refused.extend(changes.into_iter().filter_map(|c| super::macro_class_ui::apply(&mut lib.macros[i], &mut st.macro_values, &mut st.macro_variant, c).err()));
+    }
+    if let Some((name, n)) = number {
+        out.refused.extend(item_numbers::set_macro_number(&mut lib.macros, &name, &n).err());
     }
     if let Some(name) = pick {
         st.macro_sel = Some(name);
@@ -1098,7 +1108,11 @@ pub fn plc_overview_pane(session: &mut Session, plugins: &Plugins, st: &mut Engi
                     }
                     ui.label(p.io_kind());
                     let mut symbolic = p.symbolic.clone();
-                    field(ui, 160.0, egui::TextEdit::singleline(&mut symbolic).id_salt(("plcsym", key)), named);
+                    // Without one entered the field shows the one determined (E-10-036).
+                    let r = field(ui, 160.0, egui::TextEdit::singleline(&mut symbolic).id_salt(("plcsym", key)).hint_text(p.determined.as_str()), named);
+                    if !p.determined.is_empty() {
+                        r.on_hover_text(tr_fmt!("Determined by target tracking: {}", p.determined));
+                    }
                     let mut text = p.function_text.clone();
                     field(ui, 200.0, egui::TextEdit::singleline(&mut text).id_salt(("plctext", key)), shut);
                     if addr != p.address || text != p.function_text || symbolic != p.symbolic {

@@ -507,7 +507,7 @@ gemeinsamen Artikelserver stellen. OpenECraft steht in keiner Verbindung zu EPLA
   und die Aktualisierungsprüfung sie in einer Anfrage laden. Die Aktualisierungsprüfung
   vergleicht nur die Artikel, die aus dem Portal kamen; eine einzelne Artikelnummer wird
   durch eine exakte Suche gefunden.
-- Hersteller werden nach ihrem Kurznamen gefiltert, Produktgruppen nach der ID des
+- Hersteller werden nach ihrem Kurznamen gefiltert (`SIE`; ein bekannter erscheint als `Siemens`), Produktgruppen nach der ID des
   EPLAN-Katalogeintrags: (Produktobergruppe + 1) · 10⁸ + (Produktgruppe + 1) · 10⁴ +
   (Untergruppe + 1), z. B. `200050000` für Elektrotechnik / Stecker.
 - Gehäuse (Produktgruppe *Enclosure*) kommen ohne Abmessungen aus dem Portal: Ihre
@@ -525,15 +525,15 @@ gemeinsamen Artikelserver stellen. OpenECraft steht in keiner Verbindung zu EPLA
 - Nur die Desktop-Version und die Kommandozeile erreichen das Portal: Es erlaubt keine
   Cross-Origin-Anfragen von Browsern, sodass die Web-Version einen Proxy bräuchte.
 
-### Gemeinsames Data-Portal-PAT unter Windows
+### Gemeinsames Data-Portal-PAT unter Windows und macOS
 
 Der Editor und CLI/MCP können dasselbe PAT über die Windows-Anmeldeinformationsverwaltung
-verwenden. Geben Sie das PAT im Data Portal des Editors ein, wählen Sie **Token auf
+oder den macOS-Schlüsselbund verwenden. Geben Sie das PAT im Data Portal des Editors ein, wählen Sie **Token auf
 diesem Computer speichern** und verwenden Sie **Verbindung testen**. Das Speichern ist
 standardmäßig aus: Ohne diese Zustimmung bleibt das PAT in der Sitzung. Nur eine
 erfolgreiche Prüfung des geschützten Dienstes speichert einen Ersatz.
 Ein Speicherfehler wird gesondert gezeigt und macht die Verbindung nicht ungültig. Das PAT wird für
-den aktuellen Windows-Benutzer auf diesem Computer gespeichert, nicht in einem Projekt,
+den aktuellen Benutzer dieses Computers gespeichert, nicht in einem Projekt,
 in JSON-Einstellungen, einer Umgebungsdatei oder einer MCP-Antwort.
 
 Lassen Sie das PAT-Feld leer, um den gespeicherten Wert automatisch zu verwenden. Bei

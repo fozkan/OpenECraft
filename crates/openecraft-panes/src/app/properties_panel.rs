@@ -360,7 +360,7 @@ impl PropertiesState<'_> {
             // What only interruption points have is shown for them alone.
             if !interruptions.is_empty() && interruptions.len() == shown.len() {
                 ui_kit::card(ui, |ui| {
-                    if let Some(step) = super::drawing_ui::interruption_direction(ui, &self.session.prj, pi, &interruptions) {
+                    if let Some(step) = super::drawing_ui::interruption_direction(ui, &self.session.prj, self.plugins, pi, &interruptions) {
                         self.drawing_steps(vec![step]);
                     }
                     if interruptions.len() > 1 {
@@ -684,7 +684,7 @@ impl PropertiesState<'_> {
             let can_assign = self.plugins.command("assign_function_definition").is_some();
             ui_kit::card(ui, |ui| {
                 if intr {
-                    direction = super::drawing_ui::interruption_direction(ui, &self.session.prj, pi, &[si]);
+                    direction = super::drawing_ui::interruption_direction(ui, &self.session.prj, self.plugins, pi, &[si]);
                 }
                 egui::Grid::new("sprops").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
                     if def.func.has_tag() {

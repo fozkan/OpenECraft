@@ -169,11 +169,16 @@ fn leads_inside(layout: &Layout, w: &RoutedWire) -> bool {
     in_cabinet(layout, &key, door) || control(layout, &key).is_some_and(|c| c.follow.is_some() && follows_inside(&c.points, door))
 }
 
-/// The problems of the routing rules ([`panel::route_rules::problems`]).
-pub fn rule_problems(prj: &Project, wiring: &[RoutedWire], routing: &super::Routing) -> Vec<Issue> {
+/// The problems of the routing rules ([`panel::route_rules::problems`], [`crate::harness::rules::problems`]).
+pub fn rule_problems(prj: &Project, an: &dyn crate::harness::Wired) -> Vec<Issue> {
+    if prj.layout.route_rules.is_empty() {
+        return Vec::new();
+    }
+    let (wiring, routing, bundled) = (an.wiring(), an.routing(), crate::harness::rules::bundled(prj, an));
     let cables: Vec<_> = routing.items.iter().filter(|i| i.kind == super::RouteKind::Cable).map(|i| panel::route_rules::RuledCable { tag: &i.key, class: i.class, enclosures: &i.enclosures, ruled: &i.ruled }).collect();
-    let mut out = panel::route_rules::problems(prj, wiring, &cables, &|w| leads_inside(&prj.layout, w));
+    let mut out = panel::route_rules::problems(prj, wiring, &cables, &|w| leads_inside(&prj.layout, w), &|key| bundled.iter().any(|(k, _)| crate::model::routing3d::same_wire(k, key)));
     out.extend(panel::route_rules::laid_problems(&prj.layout, &|k| routing.item(k).is_some() || wiring.iter().any(|w| super::wire_key(w) == k)));
+    out.extend(crate::harness::rules::problems(prj, an, &bundled));
     out
 }
 
@@ -376,7 +381,7 @@ pub fn follow_doors(prj: &Project, conns: &[Connection], cables: &panel::crossin
         lanes.add(&DoorLine::of_wire(&wired.routed[i]));
     }
     for i in order {
-        let Some(h) = hands.get(&keys[i]) else { continue };
+        let Some(h) = hands.get(&keys[i]).filter(|_| wired.routed[i].bundled.is_none()) else { continue };
         let Some(l) = leader(i) else { continue };
         let mine = DoorLine::of_wire(&wired.routed[i]);
         let h = &further_on_door(layout, &mine, h, &lanes, &mut |key, with| {
@@ -712,7 +717,7 @@ fn over_to(e: &Enclosure, q: V3, to: V3) -> (f32, Vec<V3>) {
 /// The virtual wiring ([`panel::virtual_wiring`]) with the wires that follow another one.
 pub fn wiring(prj: &Project, conns: &[Connection]) -> (Vec<RoutedWire>, Vec<OpenWire>) {
     let cables = panel::crossings::CableClasses::of(prj, conns);
-    let mut wired = panel::wire_connections_of(prj, conns, &cables);
+    let mut wired = panel::wire_connections_of(prj, conns, &cables, &crate::harness::routes::all(prj, conns));
     follow_doors(prj, conns, &cables, &mut wired);
     let panel::Wired { mut routed, ends, open, .. } = wired;
     panel::reroute_overfull(prj, &mut routed, &ends);

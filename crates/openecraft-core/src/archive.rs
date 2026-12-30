@@ -307,16 +307,21 @@ pub fn convert(text: &str) -> Result<(Project, Conversion), String> {
         }
     }
     if from < FORMAT {
+        // 2026.12.28 holds numeric IDs in the topology of harnesses (roadmap 2.42), given while the file was read.
+        let numbered = prj.harnesses.iter().flat_map(|h| h.record_ids()).count();
+        if numbered > 0 {
+            steps.push(tr_fmt!("{} nodes, segments, protections and fixings of harnesses given IDs", numbered));
+        }
         // 2026.12.24 holds the points of routes laid by hand in the routing rules (roadmap 2.27).
         let laid = prj.layout.route_rules.iter().filter(|r| r.lays()).count();
-        if laid > 0 {
+        if laid > 0 && from < FileFormat::dated(2026, 12, 24) {
             steps.push(tr_fmt!("{} routes laid by hand saved as routing rules", laid));
         }
         // 2026.12.22 writes the device or cable a holder names by its id (roadmap 2.2b PR 5c).
         let mut bound = prj.complete().into_owned();
         bound.bind_devices();
         let held = bound.bound_ids().into_iter().filter(|id| *id != 0).count();
-        if held > 0 {
+        if held > 0 && from < FileFormat::dated(2026, 12, 22) {
             steps.push(tr_fmt!("{} device and cable references saved as ids", held));
         }
     }

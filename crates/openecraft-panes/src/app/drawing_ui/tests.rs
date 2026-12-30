@@ -57,6 +57,53 @@ fn the_layers_pane_adds_a_layer_in_one_step_and_asks_the_window_for_files() {
     assert_eq!((session.prj.layers.len(), session.history.rev), (layers + 1, rev + 1));
 }
 
+/// #2557: the name of a line type is typed in the table, renamed once when the field is left.
+#[test]
+fn a_line_type_is_renamed_in_the_layers_pane_in_one_step() {
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.layers.clear();
+    prj.line_types = ["Kind 1", "Kind 2"].map(|n| graphics::LineTypeDef { name: n.into(), pattern: vec![3.0, -1.5], ..Default::default() }).to_vec();
+    prj.pages[1].graphics_mut().shapes_mut().push(Shape { id: 880_020, line_type: "Kind 1".into(), dashed: true, ..Default::default() });
+    let plugins = Plugins::new(Vec::<String>::new());
+    let mut session = Session::new(prj, None);
+    let (ctx, mut editor) = (egui::Context::default(), Editor::default());
+    // Types `text` over the name `old` and leaves the field by Enter, or by a click on the text `leave`.
+    let mut typed = |session: &mut Session, old: &str, text: &str, leave: Option<&str>| {
+        let mut draw = |ui: &mut egui::Ui| layers_pane(session, &plugins, &mut editor, ui);
+        click(&ctx, old, egui::Modifiers::NONE, &mut draw);
+        let key = |key, modifiers| egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers };
+        frame(&ctx, vec![key(egui::Key::A, egui::Modifiers::COMMAND)], &mut draw);
+        for c in text.chars() {
+            assert!(frame(&ctx, vec![egui::Event::Text(c.into())], &mut draw).0.errors.is_empty(), "no message while typing");
+        }
+        match leave {
+            None => frame(&ctx, vec![key(egui::Key::Enter, egui::Modifiers::NONE)], &mut draw).0.errors,
+            Some(to) => click(&ctx, to, egui::Modifiers::NONE, &mut draw).errors,
+        }
+    };
+    let names = |s: &Session| s.prj.line_types.iter().map(|t| t.name.clone()).collect::<Vec<_>>();
+    let used = |s: &Session| s.prj.pages[1].graphics().shapes().iter().find(|x| x.id == 880_020).unwrap().line_type.clone();
+    let (rev, before) = (session.history.rev, Project::clone(&session.prj));
+
+    assert_eq!(typed(&mut session, "Kind 1", "Spare", None), Vec::<String>::new());
+    assert_eq!((names(&session), used(&session)), (vec!["Spare".to_string(), "Kind 2".into()], "Spare".to_string()));
+    assert_eq!(session.history.rev, rev + 1, "one step, not one for each letter");
+    session.undo();
+    assert_eq!(*session.prj, before);
+    session.redo();
+
+    let rev = session.history.rev;
+    for (text, says) in [("kind 2", "already used"), ("Solid", "built in"), (" ", "needs a name")] {
+        let errors = typed(&mut session, "Spare", text, None);
+        assert!(errors.len() == 1 && errors[0].contains(says), "{text}: {errors:?}");
+        assert_eq!((names(&session)[0].as_str(), session.history.rev), ("Spare", rev));
+    }
+    // Leaving the field by a click renames too.
+    typed(&mut session, "Spare", "Border", Some("Colour index"));
+    frame(&ctx, Vec::new(), &mut |ui| layers_pane(&mut session, &plugins, &mut Editor::default(), ui));
+    assert_eq!((names(&session)[0].as_str(), used(&session).as_str(), session.history.rev), ("Border", "Border", rev + 1));
+}
+
 /// Runs the commands of one frame of the Layers pane on a project with layers B and A.
 fn after_frame(rename: Option<(&str, &str)>, remove: Option<&str>, moved: Option<(usize, bool)>) -> Vec<String> {
     let mut prj = openecraft_core::sample::demo_project();

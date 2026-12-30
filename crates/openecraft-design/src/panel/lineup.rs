@@ -219,7 +219,8 @@ pub fn set_site(prj: &mut Project, ei: usize, place: Option<SitePlace>) {
     }
 }
 
-fn ensure_id(prj: &mut Project, ei: usize) -> u64 {
+/// The ID of the enclosure; one of an older file without an ID gets one.
+pub fn ensure_id(prj: &mut Project, ei: usize) -> u64 {
     if prj.layout.enclosures[ei].id == 0 {
         let id = prj.new_id().max(1);
         prj.layout.enclosures[ei].id = id;

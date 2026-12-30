@@ -338,6 +338,9 @@ derrière elle, si bien qu'un point entrant à l'extrémité gauche d'un conduct
 sortant à droite pointent tous deux vers la droite et se relient. Changer le type garde le
 nom, les fils et le point de connexion. *Selon la flèche* retire le type. Commande :
 `set_interruption_direction`.
+Sous le type, les propriétés montrent à quoi les points d'interruption renvoient et le
+changent, pour tout le projet (commande : `set_cross_references --interruptions`). Le type ne
+décide des renvois que dans une chaîne ; avec un autre choix, les propriétés le signalent.
 Avec plusieurs points sélectionnés, les propriétés donnent un nom à tous ou à chacun le
 sien (Entrée : le suivant). Commande : `rename_interruption_points`.
 
@@ -436,7 +439,8 @@ un champ de coordonnées dans la barre d'état (`x y` depuis le point de base ou
 dernier point, `@longueur<angle` en degrés, Entrée agit comme un clic de l'outil courant, dans le champ vide elle termine la forme) ; *Accueil › Aligner* (bords
 ou centres), *Répartir* (régulièrement, horizontalement ou verticalement), *Déplacer la
 sélection de…* et *Copie multiple…* (n copies à une distance fixe, nouveaux repères et
-numéros de bornes) ;
+numéros de bornes ; la distance est saisie en mm ou, avec *Placer avec la souris*, donnée par le clic qui place la
+première copie, avec un aperçu de toutes les copies jusque-là) ;
 les extrémités de fil attachées suivent. Commandes : `align_items`, `distribute_items`,
 `copy_items`. *Accueil › Mettre au premier plan* et *Mettre à l'arrière-plan* dessinent
 les symboles, textes, images et formes sélectionnés au-dessus ou en dessous des autres de
@@ -554,13 +558,17 @@ fermée ou pleine.
 
 **Types de trait :** outre les traits intégrés continu, pointillé, trait mixte, pointé et
 trait double point, un projet a une **table des types de trait** (volet Calques, *Types de
-trait* ; ligne de commande / MCP : `list_line_types`, `set_line_type`, `remove_line_type`).
-Une entrée a un motif en mm (au-dessus de 0 un trait, en dessous de 0 un espace, 0 un
-point, p. ex. `6 -1.2 0.4 -1.2`), une longueur de motif qui l'étire, un indice de couleur
-(couleur AutoCAD 1 à 255) pour les traits sans couleur propre et une projection : à nouveau
-à chaque coin ou en continu sur tout le contour (les courbes continuent toujours). Une
-forme prend un type de trait et sa propre longueur de motif dans ses propriétés (*Type de
-trait*, *Longueur du motif* ; `set_shape_line_type`), un calque dans le volet Calques
+trait* ; ligne de commande / MCP : `list_line_types`, `set_line_type`, `rename_line_type`,
+`remove_line_type`). Une entrée a un nom, saisi dans la table (p. ex. *Fourni par le
+client*) : les formes, les calques, les modèles de page, les macros du projet et les styles de
+révision qui utilisent le type de trait le gardent quand il est renommé ; le nom ne peut pas
+être vide, ni celui d'un autre type de trait (majuscules et minuscules confondues) ou d'un
+type intégré. Elle a aussi un motif en mm (au-dessus de 0 un trait, en dessous de 0 un espace,
+0 un point, p. ex. `6 -1.2 0.4 -1.2`), une longueur de motif qui l'étire, un indice de couleur
+(couleur AutoCAD 1 à 255) pour les traits sans couleur propre et une projection : à nouveau à
+chaque coin ou en continu sur tout le contour (les courbes continuent toujours). Une forme
+prend un type de trait et sa propre longueur de motif dans ses propriétés (*Type de trait*,
+*Longueur du motif* ; `set_shape_line_type`), un calque dans le volet Calques
 (`set_layer_line_type`). Les motifs sont dessinés en traits, de la même façon à l'écran et
 dans l'export PDF, SVG et DXF / DWG. Les projets sans la table s'écrivent comme avant ; les
 versions antérieures dessinent un tel trait en pointillé.
@@ -655,7 +663,10 @@ connexion, déplacées le long de celui-ci, de l'autre côté ou à côté du fi
 graphiques du symbole, des fils, des symboles voisins ou les autres textes du symbole
 gênent. Faites-en glisser une d'un symbole sélectionné pour la placer à la main, ou
 choisissez gauche, droite, au-dessus ou en dessous pour chacune dans *Placement des
-propriétés* ; *Réinitialiser* la ramène au placement automatique. Le placement tourne et
+propriétés* ; *Réinitialiser* la ramène au placement automatique. Du côté choisi, une désignation est
+déplacée le long du trait, vers l'extérieur du symbole, juste assez pour dégager les
+graphiques du symbole ; une désignation que vous avez fait glisser reste exactement où vous
+l'avez posée. Le placement tourne et
 se reflète avec le symbole et ne déplace jamais le point de connexion. Commande :
 `place_pin_label`. La désignation d'un symbole à un seul point de connexion (tel qu'un
 point de connexion d'appareil) se glisse librement et garde son alignement.

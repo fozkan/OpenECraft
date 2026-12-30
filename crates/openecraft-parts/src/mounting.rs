@@ -369,10 +369,75 @@ fn cutout_list<'de, D: Deserializer<'de>>(d: D) -> Result<Vec<PlacedCutout>, D::
     d.deserialize_any(List)
 }
 
-/// The leading number of a value (`7.5 W` → 7.5).
-fn leading_number(v: &str) -> Option<f32> {
-    let num: String = v.trim().chars().take_while(|c| c.is_ascii_digit() || matches!(c, '.' | ',' | '-' | '+')).collect();
-    num.replace(',', ".").parse().ok()
+/// The leading number of a value (`7.5 W` → 7.5) and what follows it.
+fn split_number(v: &str) -> Option<(f32, &str)> {
+    let v = v.trim();
+    let end = v.find(|c: char| !(c.is_ascii_digit() || matches!(c, '.' | ',' | '-' | '+'))).unwrap_or(v.len());
+    Some((v[..end].replace(',', ".").parse().ok()?, v[end..].trim_start()))
+}
+
+/// The leading length of a value in mm (`2 m` → 2000, `25 mm (above and below)` → 25); a number
+/// without a unit of length is in mm.
+pub fn length_mm(v: &str) -> Option<f32> {
+    let (number, rest) = split_number(v)?;
+    let end = rest.find(|c: char| !c.is_alphabetic()).unwrap_or(rest.len());
+    let factor = match rest[..end].to_ascii_lowercase().as_str() {
+        "cm" => 10.0,
+        "m" => 1000.0,
+        "km" => 1e6,
+        "ft" => 304.8,
+        // Not the word of `25 in front`.
+        "in" if !rest[end..].trim_start().starts_with(char::is_alphabetic) => 25.4,
+        "" if rest.starts_with('"') => 25.4,
+        _ => 1.0,
+    };
+    Some(number * factor)
+}
+
+/// The unit after a number, empty without one: `W` of `W (at 40 °C)`, nothing of `(typical)`.
+fn unit(rest: &str) -> &str {
+    rest.split(|c: char| c.is_whitespace() || "(,;".contains(c)).next().unwrap_or_default().trim_end_matches('.')
+}
+
+/// The leading power of a value in W (`1.2 kW` → 1200); without a unit it is in W, `None` for
+/// a unit that is none of power.
+pub fn watts(v: &str) -> Option<f32> {
+    let (number, rest) = split_number(v)?;
+    let factor = match unit(rest) {
+        "" | "W" | "w" | "Watt" | "watt" | "Watts" | "watts" => 1.0,
+        "kW" | "KW" | "kw" => 1000.0,
+        "mW" => 0.001,
+        _ => return None,
+    };
+    Some(number * factor)
+}
+
+/// The leading load of a value in kg (`0.1 t` → 100, `1500 N` → 153); without a unit it is in
+/// kg, `None` for a unit that is none of load.
+pub fn kilograms(v: &str) -> Option<f32> {
+    let (number, rest) = split_number(v)?;
+    let factor = match unit(rest).to_ascii_lowercase().as_str() {
+        "" | "kg" => 1.0,
+        "g" => 0.001,
+        "t" => 1000.0,
+        "lb" | "lbs" => 0.453_592_37,
+        "n" => 1.0 / 9.80665,
+        "kn" => 1000.0 / 9.80665,
+        _ => return None,
+    };
+    Some(number * factor)
+}
+
+/// The leading temperature of a value in °C (`131 °F` → 55); without a unit it is in °C, `None`
+/// for a unit that is none of temperature.
+pub fn celsius(v: &str) -> Option<f32> {
+    let (number, rest) = split_number(v)?;
+    match unit(rest.trim_start_matches(['°', 'º']).trim_start()) {
+        "" | "C" | "c" | "\u{2103}" => Some(number),
+        "F" | "f" | "\u{2109}" => Some((number - 32.0) / 1.8),
+        "K" => Some(number - 273.15),
+        _ => None,
+    }
 }
 
 fn is_zero(v: &f32) -> bool {
@@ -571,7 +636,9 @@ impl MountingData {
                 *v = 0.0;
                 return true;
             }
-            return match leading_number(value) {
+            // All of them but the power loss are lengths.
+            let number = if key == "power loss" { watts(value) } else { length_mm(value) };
+            return match number {
                 Some(n) if n >= 0.0 => {
                     *v = n;
                     true
@@ -703,9 +770,7 @@ impl Part {
 
     /// Power loss (W): the typed mounting value, otherwise the technical data (`Power loss: 7.5 W`).
     pub fn power_loss(&self) -> Option<f32> {
-        let v = self.data_value("Power loss")?;
-        let num: String = v.chars().take_while(|c| c.is_ascii_digit() || *c == '.' || *c == ',').collect();
-        num.replace(',', ".").parse().ok()
+        watts(&self.data_value("Power loss")?).filter(|w| *w >= 0.0)
     }
 
     /// Finite dimension from typed data or a technical-data line, with an optional

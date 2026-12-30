@@ -59,6 +59,38 @@ pub fn strip_tags(prj: &Project) -> Vec<String> {
     v
 }
 
+/// How many designations of terminals and spare terminals each strip of the project ([`strip_tags`]) has to be marked with:
+/// the elements of its [`strip_layout`] that are terminals, counted without looking up their parts.
+pub fn marked_terminals(prj: &Project) -> std::collections::HashMap<String, usize> {
+    let table = prj.symbol_table();
+    let terminal = |s: &&SymbolInst| !s.tag.is_empty() && table.get(&s.sym).is_some_and(|d| s.func(&d) == Func::Terminal);
+    let mut out: std::collections::HashMap<String, usize> = prj.strips.keys().map(|tag| (tag.clone(), 0)).collect();
+    for s in prj.pages.iter().flat_map(|p| &p.symbols).filter(terminal) {
+        if !out.contains_key(s.tag.as_str()) {
+            out.insert(s.tag.clone(), 0);
+        }
+    }
+    let lists = terminals_where(prj, |tag| out.contains_key(tag));
+    for (strip, count) in &mut out {
+        let list = lists.get(strip).map_or(&[][..], Vec::as_slice);
+        let on: Vec<Option<u64>> = (0..list.len()).map(|i| base_of(prj, list, i)).collect();
+        // As in `terminal_elements`: the bottom terminals, then those on a block that is not there.
+        let mut bases = std::collections::HashSet::new();
+        for (t, _) in list.iter().zip(&on).filter(|(_, b)| b.is_none()) {
+            bases.insert(t.id);
+            *count += usize::from(!(if t.level > 1 { &t.label } else { &t.key }).is_empty());
+        }
+        for (t, b) in list.iter().zip(&on) {
+            if b.is_some_and(|b| !bases.contains(&b)) {
+                bases.insert(t.id);
+                *count += usize::from(!t.label.is_empty());
+            }
+        }
+        *count += prj.strips.get(strip).map_or(0, |d| d.spares as usize);
+    }
+    out
+}
+
 /// The terminal a symbol is, on any page; none for another symbol.
 pub fn terminal_at(prj: &Project, page: usize, sym: usize) -> Option<Terminal> {
     let s = prj.pages.get(page)?.symbols.get(sym).filter(|s| is_terminal(prj, s))?;
@@ -853,10 +885,10 @@ pub const END_PLATE_WIDTH: f32 = 1.5;
 /// Symbol of protective earth terminals.
 pub const PE_SYMBOL: &str = "term_pe";
 
-/// A symbol of protective earth terminals: [`PE_SYMBOL`] or a symbol of a national set
-/// drawn like it (the square PE terminal of the Swiss set).
-pub fn is_pe_symbol(sym: &str) -> bool {
-    crate::symbols::iec_equivalent(sym).unwrap_or(sym) == PE_SYMBOL
+/// A symbol of protective earth terminals: [`PE_SYMBOL`], a symbol of a national set drawn like it or a copy of one in
+/// the project ([`Project::origin_symbol`]).
+pub fn is_pe_symbol(prj: &Project, sym: &str) -> bool {
+    prj.origin_symbol(sym) == PE_SYMBOL
 }
 
 /// A protective earth terminal part (tech data `Terminal type: PE`).
@@ -897,7 +929,7 @@ fn own_part<'a>(prj: &'a Project, s: &SymbolInst) -> Option<std::borrow::Cow<'a,
 
 /// The part of terminal symbol `s`: its own, else that of its strip.
 pub fn part_of_terminal<'a>(prj: &'a Project, s: &SymbolInst) -> Option<std::borrow::Cow<'a, Part>> {
-    own_part(prj, s).or_else(|| terminal_part(prj, &s.tag, is_pe_symbol(&s.sym)))
+    own_part(prj, s).or_else(|| terminal_part(prj, &s.tag, is_pe_symbol(prj, &s.sym)))
 }
 
 fn part_by_number<'a>(prj: &'a Project, number: &str) -> Option<std::borrow::Cow<'a, Part>> {
@@ -1324,7 +1356,7 @@ pub fn rail_groups(prj: &Project) -> Vec<Vec<(String, String)>> {
     let mut boards: std::collections::BTreeMap<String, Vec<(String, String)>> = std::collections::BTreeMap::new();
     for strip in prj.strips.iter().filter(|(_, d)| d.pe_rail).map(|(s, _)| s) {
         for t in terminals(prj, strip) {
-            if is_pe_symbol(&prj.pages[t.page].symbols[t.sym].sym) {
+            if is_pe_symbol(prj, &prj.pages[t.page].symbols[t.sym].sym) {
                 boards.entry(rail_board(prj, strip)).or_default().push((strip.clone(), t.key));
             }
         }
@@ -1334,7 +1366,7 @@ pub fn rail_groups(prj: &Project) -> Vec<Vec<(String, String)>> {
 
 /// The PE terminal `key` of `strip` lies on the mounting rail of its board.
 pub fn on_rail(prj: &Project, strip: &str, key: &str) -> bool {
-    prj.strips.get(strip).is_some_and(|d| d.pe_rail) && terminals(prj, strip).iter().any(|t| t.key == key && is_pe_symbol(&prj.pages[t.page].symbols[t.sym].sym))
+    prj.strips.get(strip).is_some_and(|d| d.pe_rail) && terminals(prj, strip).iter().any(|t| t.key == key && is_pe_symbol(prj, &prj.pages[t.page].symbols[t.sym].sym))
 }
 
 /// The terminals each jumper of all strips joins ([`chains`]): (strip, terminal keys), the keys

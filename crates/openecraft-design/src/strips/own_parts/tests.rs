@@ -157,3 +157,41 @@ fn what_is_no_terminal_or_no_terminal_part_is_refused() {
     assert!(set_part(&mut prj, &PartsDb::default(), "-X9", None, Some(PE)).is_err());
     assert_eq!(prj.to_json(), before);
 }
+
+/// A copy of the symbol `of` in the library of the project.
+fn copied(prj: &mut Project, of: &str) -> String {
+    let copy = crate::symlib::from_def(&prj.symbol(of).unwrap(), &prj.symbols);
+    let key = copy.key.clone();
+    prj.symbols.push(copy);
+    key
+}
+
+#[test]
+fn a_pe_terminal_drawn_with_a_copied_symbol_takes_the_pe_part() {
+    let mut prj = strip();
+    prj.devices.get_mut("-X1").unwrap().parts.push(PartRef { number: PE.into(), count: 1, ..Default::default() });
+    prj.settle_part_refs();
+    let shipped = (on_rail(&prj), bill(&prj));
+    assert_eq!(shipped.0, [GREY, GREY, GREY, PE]);
+    let copy = copied(&mut prj, "term_pe");
+    let again = copied(&mut prj, &copy);
+    let swiss = copied(&mut prj, "ch_term_pe");
+    for key in [&copy, &again, &swiss] {
+        prj.pages[0].symbols[3].sym = key.clone();
+        assert_eq!((on_rail(&prj), bill(&prj)), shipped, "{key}");
+    }
+    let plain = copied(&mut prj, "term");
+    prj.pages[0].symbols[3].sym = plain;
+    assert_eq!(on_rail(&prj), [GREY; 4], "a copy of an ordinary terminal");
+}
+
+#[test]
+fn copied_pe_terminals_are_joined_by_the_mounting_rail() {
+    let mut prj = bare();
+    let copy = copied(&mut prj, "term_pe");
+    prj.pages[0].symbols[3].sym = copy.clone();
+    prj.pages[0].symbols[2].sym = copy;
+    prj.strips.entry("-X1".into()).or_default().pe_rail = true;
+    assert_eq!(super::super::rail_groups(&prj), [[("-X1".to_string(), "3".to_string()), ("-X1".into(), "4".into())]]);
+    assert!(super::super::on_rail(&prj, "-X1", "4") && !super::super::on_rail(&prj, "-X1", "1"));
+}

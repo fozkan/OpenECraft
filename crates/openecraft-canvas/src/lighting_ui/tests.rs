@@ -566,17 +566,22 @@ fn a_point_is_some_way_from_a_piece_of_a_route() {
     assert_eq!((to_piece(a, b, pos2(20.0, 13.0)), to_piece(a, b, pos2(6.0, 13.0)), to_piece(a, b, pos2(34.0, 10.0)), to_piece(a, a, pos2(13.0, 14.0))), (3.0, 5.0, 4.0, 5.0));
 }
 
-/// #1536: black lines only on the white sheet, never on the dark canvas around it.
+/// #1536, #2612: the lines are seen on the sheet and on the canvas around it.
 #[test]
-fn nothing_is_drawn_dark_on_the_canvas_of_the_dark_theme() {
-    assert!(!crate::env::dark_sheets(), "white sheets are the default");
-    for (prj, all, space) in [(Project::default(), false, false), (project().0, false, false), (with_route().0, true, false), (project().0, false, true)] {
-        let ctx = egui::Context::default();
-        ctx.set_theme(egui::Theme::Dark);
-        let mut ui = LightingUi { all, space, ..Default::default() };
-        frame(&mut ui, &ctx, &prj, vec![]);
-        let shapes = drawn(&mut ui, &ctx, &prj, vec![]).1;
-        assert!(shapes.len() > 1);
-        assert_eq!(crate::raster::dark_inks(&shapes), Vec::<String>::new());
+fn every_sheet_is_readable_on_the_canvas_of_both_themes() {
+    let shown = crate::env::Sheet::ALL.into_iter().flat_map(|s| [(s, false), (s, true)]);
+    // The theme's own sheet needs no paper: the colours of the map lie on the canvas.
+    let own = [(crate::env::Sheet::White, false), (crate::env::Sheet::DarkGrey, true)];
+    for (sheet, dark) in shown.filter(|s| !own.contains(s)) {
+        crate::env::set_sheet(sheet);
+        for (prj, all, space) in [(Project::default(), false, false), (project().0, false, false), (with_route().0, true, false), (project().0, false, true)] {
+            let ctx = egui::Context::default();
+            ctx.set_theme(if dark { egui::Theme::Dark } else { egui::Theme::Light });
+            let mut ui = LightingUi { all, space, ..Default::default() };
+            frame(&mut ui, &ctx, &prj, vec![]);
+            let shapes = drawn(&mut ui, &ctx, &prj, vec![]).1;
+            assert!(shapes.len() > 1);
+            assert_eq!(crate::raster::lost_inks(&shapes, dark, Palette::new(dark).paper), Vec::<String>::new(), "{sheet:?}, dark theme {dark}");
+        }
     }
 }

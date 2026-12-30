@@ -271,6 +271,145 @@ fn the_routing_is_kept_while_what_is_routed_stays_the_same() {
     assert!(spared > 0, "kept without a list {spared}, after listing {listed}, not kept {other}");
 }
 
+/// A device with a new tag has a new name in the project too. The routing is kept when the router reads nothing of the
+/// device, and what is kept is always what a full routing gives.
+#[test]
+fn the_routing_is_kept_when_a_device_it_does_not_read_gets_another_tag() {
+    use openecraft_core::routing3d::{analyse_cached, kept, Cache};
+    use std::sync::Arc;
+    for key in ["pneumatic_press", "conveyor"] {
+        let mut start = openecraft_core::sample::example(key).unwrap();
+        let id = start.new_id();
+        let mut free = openecraft_core::model::SymbolInst { id, sym: "coil".into(), pos: openecraft_core::geom::p(900.0, 900.0), ..Default::default() };
+        free.set_tag("-Q901");
+        start.pages[0].symbols.push(free);
+        start.devices.entry("-Q901".into()).or_default().description = "Free".into();
+        start.sync_device_ids();
+        let of = |prj: &Project| {
+            let (wiring, conns, open) = inputs(prj);
+            (wiring, Arc::new(conns), Arc::new(open))
+        };
+        let (mut wiring, conns, open) = of(&start);
+        let mut cache = Cache::default();
+        let routing = analyse_cached(&start, &mut wiring, &conns, &open, &mut cache, &|_, _| {});
+
+        let mut prj = start.clone();
+        prj.pages[0].symbols.last_mut().unwrap().set_tag("-Q902");
+        let data = prj.devices.remove("-Q901").unwrap();
+        prj.devices.insert("-Q902".into(), data);
+        prj.new_id();
+        prj.sync_device_ids();
+        assert!(prj.names != start.names && prj.devices != start.devices);
+        let (mut wiring, conns, open) = of(&prj);
+        let (listed, routed) = (cache.recomputed("route_jobs"), cache.recomputed("routing_component"));
+        assert!(kept(&prj, &mut wiring, &conns, &open, &mut cache) == Some(routing.clone()), "{key}: another tag");
+        assert_eq!(cache.recomputed("route_jobs") - listed, 1, "{key}: the jobs read more devices, so they are listed");
+        assert!(kept(&prj, &mut of(&prj).0, &conns, &open, &mut cache).is_some(), "{key}: again");
+        assert_eq!(cache.recomputed("route_jobs") - listed, 1, "{key}: the next analysis is compared with this project");
+        assert_eq!(cache.recomputed("routing_component"), routed, "{key}: nothing is routed again");
+
+        // The row of a device in the panel layout is read, and that of one in a fluid device group: the press has no layout.
+        let placed = prj.layout.enclosures.iter().flat_map(|e| &e.items).map(|i| i.tag.clone());
+        let grouped = prj.fluid.groups.iter().flat_map(|g| &g.members).map(|t| t.as_str().to_string());
+        let read = placed.chain(grouped).find(|t| prj.devices.contains_key(t.as_str())).unwrap_or_else(|| panic!("{key}: a device the router reads"));
+        let mut other = prj.clone();
+        other.devices.entry(read).or_default().description.push('x');
+        assert!(kept(&other, &mut of(&other).0, &conns, &open, &mut cache).is_none(), "{key}: a device the router reads");
+
+        // Any symbol: where the routing is kept, it is the one found anew.
+        let symbols: Vec<(usize, usize)> = start.pages.iter().enumerate().flat_map(|(pi, pg)| (0..pg.symbols.len()).map(move |si| (pi, si))).collect();
+        for (pi, si) in symbols.iter().copied().step_by((symbols.len() / 8).max(1)) {
+            let mut prj = start.clone();
+            let old = prj.pages[pi].symbols[si].tag.clone();
+            prj.pages[pi].symbols[si].set_tag("-Q903");
+            if let Some(data) = prj.devices.remove(old.as_str()) {
+                prj.devices.insert("-Q903".into(), data);
+            }
+            prj.sync_device_ids();
+            let (wiring, conns, open) = of(&prj);
+            let (mut held, mut anew) = (wiring.clone(), wiring);
+            if let Some(routing) = kept(&prj, &mut held, &conns, &open, &mut cache.clone()) {
+                assert!(routing == analyse_cached(&prj, &mut anew, &conns, &open, &mut Cache::default(), &|_, _| {}), "{key}: {old}");
+                assert!(held == anew, "{key}: the wires with {old}");
+            }
+        }
+    }
+}
+
+/// The terminals of a strip across busbars are solids the routes keep clear of, also those nothing is connected to: another
+/// one on the bars, or one less, is another routing although all that is to be routed is the same.
+#[test]
+fn a_terminal_that_comes_to_a_strip_on_busbars_or_leaves_it_has_the_routes_searched() {
+    use openecraft_core::routing3d::{analyse_cached, jobs, kept, Cache};
+    use std::sync::Arc;
+    fn add(prj: &mut Project, page: usize, tag: &str, label: &str) {
+        let id = prj.new_id();
+        let at = openecraft_core::geom::p(900.0 + 40.0 * prj.pages[page].symbols.len() as f32, 900.0);
+        let mut s = openecraft_core::model::SymbolInst { id, sym: "term".into(), label: label.into(), pos: at, ..Default::default() };
+        s.set_tag(tag);
+        prj.pages[page].symbols.push(s);
+        prj.sync_device_ids();
+    }
+    fn retag(prj: &mut Project, page: usize, from: &str, label: &str, to: &str) {
+        prj.pages[page].symbols.iter_mut().find(|s| s.tag == from && s.label == label).unwrap().set_tag(to);
+        prj.sync_device_ids();
+    }
+    let of = |prj: &Project| {
+        let (wiring, conns, open) = inputs(prj);
+        (wiring, Arc::new(conns), Arc::new(open))
+    };
+    // A strip of its own beside =NA+HV1-X31, across the same three bars, that nothing is connected to.
+    let mut start = openecraft_core::sample::example("industrial_main_distribution").unwrap();
+    let (ei, x31) = panel::locate(&start, "=NA+HV1-X31").map(|(ei, it)| (ei, it.clone())).unwrap();
+    let page = start.pages.iter().position(|p| p.symbols.iter().any(|s| s.tag == "=NA+HV1-X31")).unwrap();
+    let mut strip = panel::PanelItem { id: start.new_id(), x: x31.x - 110.0, ..x31 };
+    strip.set_tag("-X97");
+    let item = strip.id;
+    start.layout.enclosures[ei].items.push(strip);
+    add(&mut start, page, "-X97", "1");
+    add(&mut start, page, "-X98", "2");
+    let on_bars = |prj: &Project| {
+        let it = prj.layout.enclosures[ei].items.iter().find(|i| i.id == item).unwrap();
+        panel::busbars::terminals_on_bars(prj, it).map_or(0, |t| t.len())
+    };
+    let mut two = start.clone();
+    add(&mut two, page, "-X98", "3");
+    let mut full = start.clone();
+    retag(&mut full, page, "-X98", "2", "-X97");
+
+    // The nets without a name are numbered through the pages: only a new terminal behind all others leaves the wires the
+    // names of their nets.
+    let last = (0..start.pages.len()).rev().find(|i| start.analysed(&start.pages[*i])).unwrap();
+
+    type Edit<'a> = (&'a str, &'a Project, [usize; 2], &'a dyn Fn(&mut Project));
+    let edits: [Edit; 5] = [
+        ("the only terminal of another strip comes to it", &start, [1, 2], &|prj| retag(prj, page, "-X98", "2", "-X97")),
+        ("one leaves it for a new strip", &full, [2, 1], &|prj| retag(prj, page, "-X97", "2", "-X98")),
+        ("a new one is placed", &start, [1, 2], &|prj| add(prj, last, "-X97", "3")),
+        // No name comes or goes, so nothing but the terminals tells it.
+        ("one of two comes to it", &two, [1, 2], &|prj| retag(prj, page, "-X98", "2", "-X97")),
+        ("a strip that is not placed gets another tag", &start, [1, 1], &|prj| retag(prj, page, "-X98", "2", "-X99")),
+    ];
+    for (name, before, terminals, edit) in edits {
+        let (wiring, conns, open) = of(before);
+        let to_route = jobs(before, &wiring, &conns, &open);
+        let mut cache = Cache::default();
+        analyse_cached(before, &mut wiring.clone(), &conns, &open, &mut cache, &|_, _| {});
+        let mut prj = before.clone();
+        edit(&mut prj);
+        assert_eq!([on_bars(before), on_bars(&prj)], terminals, "{name}: terminals on the bars");
+        let (now, conns, open) = of(&prj);
+        assert!(now == wiring, "{name}: the same wires");
+        assert!(jobs(&prj, &now, &conns, &open) == to_route, "{name}: the same is to be routed");
+        let given = kept(&prj, &mut now.clone(), &conns, &open, &mut cache);
+        assert_eq!(given.is_some(), terminals[0] == terminals[1], "{name}");
+        let (mut held, mut anew) = (now.clone(), now);
+        let routing = analyse_cached(&prj, &mut held, &conns, &open, &mut cache, &|_, _| {});
+        assert!(routing == analyse_cached(&prj, &mut anew, &conns, &open, &mut Cache::default(), &|_, _| {}), "{name}: as routed anew");
+        assert!(held == anew, "{name}: the wires as routed anew");
+    }
+}
+
 #[test]
 fn the_routing_is_the_same_on_every_build() {
     let prj = split(&openecraft_core::sample::example("industrial_main_distribution").unwrap());

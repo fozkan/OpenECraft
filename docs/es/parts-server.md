@@ -504,7 +504,7 @@ servidor de artículos compartido. OpenECraft no está afiliado a EPLAN.
   artículos marcados y la comprobación de actualizaciones los cargan en una sola petición.
   La comprobación de actualizaciones compara solo los artículos que proceden del portal; un
   número de artículo aislado se encuentra con una búsqueda exacta.
-- Los fabricantes se filtran por su nombre corto, los grupos de productos por el
+- Los fabricantes se filtran por su nombre corto (`SIE`; uno conocido se muestra como `Siemens`), los grupos de productos por el
   identificador de la entrada del catálogo de EPLAN: (grupo de productos genérico + 1) ·
   10⁸ + (grupo de productos + 1) · 10⁴ + (subgrupo + 1), p. ej. `200050000` para
   electrotecnia / conectores.
@@ -525,15 +525,15 @@ servidor de artículos compartido. OpenECraft no está afiliado a EPLAN.
   peticiones de origen cruzado desde los navegadores, de modo que la versión web
   necesitaría un proxy.
 
-### PAT compartido del Data Portal en Windows
+### PAT compartido del Data Portal en Windows y macOS
 
 El editor y CLI/MCP pueden usar el mismo PAT a través del Administrador de credenciales de
-Windows. Introduzca el PAT en el Data Portal del editor, seleccione **Recordar el token en
+Windows o del llavero de macOS. Introduzca el PAT en el Data Portal del editor, seleccione **Recordar el token en
 este equipo** y use **Probar conexión**. Recordar está desactivado por defecto: sin esta
 aceptación el PAT permanece en la sesión. Solo una comprobación correcta del servicio
 protegido guarda un sustituto.
 Un error de almacenamiento se muestra por separado y no invalida la conexión. El PAT se
-almacena para el usuario actual de Windows en este equipo, no en un proyecto, en ajustes
+almacena para el usuario actual de este equipo, no en un proyecto, en ajustes
 JSON, en un archivo de entorno ni en una respuesta MCP.
 
 Deje vacío el campo del PAT para usar automáticamente el valor guardado. En la primera

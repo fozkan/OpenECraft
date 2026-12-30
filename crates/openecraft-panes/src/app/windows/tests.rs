@@ -42,3 +42,29 @@ fn a_text_typed_in_the_page_properties_is_an_edit_that_stays_open() {
     session.commit(true);
     assert_eq!(session.history.rev, rev + 1);
 }
+
+#[test]
+fn the_identifiers_of_a_page_have_fields_of_one_width_with_their_descriptions_behind() {
+    let (mut session, _) = session();
+    session.page = 0;
+    {
+        let mut prj = session.prj.test_edit();
+        let page = &mut prj.pages[0];
+        (page.function, page.location) = ("FN1".into(), "LOC1".into());
+        page.designation.insert("document".into(), "DK1".into());
+        prj.structures.define(Aspect::Function, "FN1", "Text of the function");
+        prj.structures.define(Aspect::Location, "LOC1", "Text of the location");
+        prj.structures.define_code("document", "DK1", "Text of the kind", None);
+    }
+    let ctx = egui::Context::default();
+    let mut draw = |ui: &mut egui::Ui| page_properties_pane(&mut session, None, true, None, ui);
+    frame(&ctx, Vec::new(), &mut draw);
+    let (_, texts) = frame(&ctx, Vec::new(), &mut draw);
+    let left = |text: &str| texts.iter().find(|(t, _)| t == text).unwrap_or_else(|| panic!("{text}: {texts:?}")).1.left();
+    let rows = [("FN1", "Text of the function"), ("LOC1", "Text of the location"), ("DK1", "Text of the kind")];
+    for (id, description) in rows {
+        assert!((left(id) - left("FN1")).abs() < 1.0, "the field of {id} starts elsewhere");
+        assert!((left(description) - left("Text of the function")).abs() < 1.0, "the field of {id} has another width");
+        assert!(left(description) - left(id) >= IDENTIFIER_WIDTH, "the field of {id} is too narrow");
+    }
+}

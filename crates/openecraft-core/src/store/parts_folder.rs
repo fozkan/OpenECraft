@@ -21,7 +21,7 @@ use openecraft_parts::portal::{Attachment, AttachmentKind};
 use openecraft_parts::quality::{check_parts, Finding};
 use openecraft_i18n::{tr_const, tr_fmt};
 use openecraft_parts::variant::{self, PartRecord};
-use openecraft_parts::{base64, natural_cmp, Mesh3d, Part, Shared};
+use openecraft_parts::{base64, natural_cmp, Manufacturers, Mesh3d, Part, Shared};
 use serde_json::{Map, Value};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use serde::{Deserialize, Serialize};
@@ -31,6 +31,8 @@ use std::path::Path;
 pub const PARTS: &str = "parts";
 /// The file of the catalog of a parts folder: `{ catalog, part_links }` as in a bundled catalog.
 pub const CATALOG: &str = "catalog.json";
+/// The file of the changes to the built-in manufacturers ([`Manufacturers`]); none without a change.
+pub const MANUFACTURERS: &str = "manufacturers.json";
 /// The folder of the other files of the parts (datasheets, manuals), a folder per part.
 pub const FILES: &str = "files";
 /// The picture of a part beside its part file: a JPEG.
@@ -232,6 +234,32 @@ pub fn read(fs: &dyn FileSystem, dir: &Path) -> Vec<Part> {
 /// that name none; empty without one.
 pub fn licence(fs: &dyn FileSystem, dir: &Path) -> String {
     fs.read(&dir.join(CATALOG)).ok().and_then(|bytes| serde_json::from_slice::<Head>(&bytes).ok()).map(|head| head.catalog.licence).unwrap_or_default()
+}
+
+/// The manufacturers of the parts folder `dir`: the built-in ones with the changes its file holds.
+pub fn manufacturers(fs: &dyn FileSystem, dir: &Path) -> Result<Manufacturers, String> {
+    match fs.read(&dir.join(MANUFACTURERS)) {
+        Ok(bytes) => serde_json::from_slice(&bytes).map_err(|e| format!("{MANUFACTURERS}: {e}")),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Manufacturers::default()),
+        Err(e) => Err(format!("{MANUFACTURERS}: {e}")),
+    }
+}
+
+/// Writes what changed in the manufacturers from `before` to `after` into the parts folder `dir`;
+/// entries another program changed since stay. A file that does not read is not written over.
+pub fn update_manufacturers(fs: &dyn FileSystem, dir: &Path, before: &Manufacturers, after: &Manufacturers) -> Result<(), String> {
+    if before == after {
+        return Ok(());
+    }
+    let mut kept = manufacturers(fs, dir)?;
+    kept.take_changes(before, after);
+    if kept.is_built_in() {
+        let path = dir.join(MANUFACTURERS);
+        return if fs.exists(&path) { fs.remove_file(&path).map_err(|e| e.to_string()) } else { Ok(()) };
+    }
+    let mut content = serde_json::to_vec_pretty(&kept).map_err(|e| e.to_string())?;
+    content.push(b'\n');
+    put(fs, dir, MANUFACTURERS, &content, true)
 }
 
 /// The parts of the part file `rel` (`parts/<prefix>/<rest>.json`) of the parts folder `dir`, the

@@ -205,7 +205,7 @@ fn an_edit_of_a_harness_computes_no_other_one_and_no_wiring() {
         ("a set length", 1, |h| h.segments[0].length = 777.0),
         ("a description", 0, |h| h.description.push('x')),
         ("an end", 0, |h| h.ends.push(openecraft_core::model::harness::End { device: "-K1".into(), terminal: "RING-M4".into(), ..Default::default() })),
-        ("a protection", 0, |h| h.protections.push(Protection { id: "P1".into(), end: 1.0, ..Default::default() })),
+        ("a protection", 0, |h| h.protections.push(Protection { id: 9001, name: "P1".into(), end: 1.0, ..Default::default() })),
         ("a longer field length", 1, |h| h.length += 1.0),
     ];
     let elsewhere = ["page_scan", "netlist", "assigned", "page_conns", "connections", "wire_conns", "wiring_of", "wiring", "ends", "enclosure_weight", "field_plan"];

@@ -499,7 +499,8 @@ vec4 ink(uint code) {
     if (u_dark > 0.5 && max(rgb.r, max(rgb.g, rgb.b)) < 64.0) {
         return u_pal[0];
     }
-    return vec4(rgb / 255.0, 1.0);
+    // As `Palette::ink`: on a light sheet dimmed with the paper.
+    return vec4(rgb / 255.0 * (u_dark > 0.5 ? vec3(1.0) : u_pal[13].rgb), 1.0);
 }
 void main() {
     uint role = a_kind & 65535u;

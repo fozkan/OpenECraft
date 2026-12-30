@@ -14,6 +14,21 @@ in a layout space, and its documents (nailboard, cable drawing, reports). The sa
 a cabinet routes a wire through a bundle. Every feature is an operation, a derived query or a library item, so the
 command line, MCP and the editor have all of it at once.
 
+## Today's records
+
+Item 2.42 extends the records of today instead of adding a second model beside them ([plan](../roadmap/plans/2-42-harness-design.md)). Where this file and the table below differ, the table says what is built; the rest of the file is the target.
+
+| Table or column here | Record today (`openecraft-model`, `model/harness.rs`) | Difference |
+| --- | --- | --- |
+| Harness unit: `id`, `name` | `Harness`: `id`, `tag` | No `kind`, `separator`, `variant`, `configuration` and `revision` |
+| `space` | `Harness::space` | The ID of an `Enclosure` (cabinet or room); 0: laid out in none, and the positions are coordinates of the panel layout |
+| `harness_member` | `Harness::lines`, `Harness::wires` | Lines by ID, wires no line carries by the key of their connection; connectors follow from the wires |
+| `route_node` | `Node`: `id`, `name`, `pos`, `connectors`, `bend_radius` | No kinds: a node with connectors is a connector, another one a branch |
+| Tie of a connector node to its device | `Node::item`, `Node::mounted` | The item of the panel layout by ID, not a mounting point. Its place is computed (`harness::space`); `pos` is used only when the item is gone |
+| `route_segment`, `bundle_curve` | `Segment`: `start`, `end`, `points`, `length`, `closed` | One record; the curve is a polyline, the diameter is computed without an override |
+| `protection`, `fixing` | `Protection`, `Fixing` | A fixing has a location along its segment and a part number, no attached part |
+| `twist`, `constraint` | none | Not built |
+
 ## What EPLAN does, in the rows this design follows
 
 | Need | Rows |
@@ -45,6 +60,7 @@ Today a harness is stored data of the project with its own commands and exports;
   wire assignment by device and pin, stale-assignment query.
 - `crates/openecraft-design/src/harness/queries.rs`: the wires and the topology of each harness as queries, read by
   the commands, the check, the report, the nailboard, the exports and the harness window.
+- `crates/openecraft-design/src/harness/space.rs`: a harness laid out in an enclosure, with its nodes on their devices.
 - `crates/openecraft-harness-formats/src/harness_export.rs`: wire processing list and the harness JSON format
   (`openecraft.harness`).
 - `crates/openecraft-harness-formats/src/kbl.rs`: KBL 2.4 SR-1 writer.
@@ -152,8 +168,8 @@ rules. Nothing about it is a second algorithm.
   ducts) are nodes and segments of the network with a capacity.
 - **Commands** ([E-27-050](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/27-harness-cable-prod.md)): route all, route the selection, route
   unrouted wires, route unrouted cables; the targets (into bundles, trays, ducts, leading parts, clips) are filters of
-  the query's candidate segments. Each is an operation batch that writes `route_pin` records only where a person pinned a
-  route; the route itself stays derived, so it is recomputed when geometry moves, as the Routing section says.
+  the query's candidate segments. Each is an operation batch that writes routing rules only where a person leads a wire
+  through a segment (`RouteStep::Segment`); the route itself stays derived, so it is recomputed when geometry moves, as the Routing section says.
 - **New bundle through unrouted wires.** Routing makes a `bundle_curve` and the nodes it needs as proposals in the plan
   of a dry run; accepting writes them (an operation), because a bundle that people edit is stored.
 - **Length.** `route.length` as in the Routing section, plus: the bend radius from the part, the formboard length
@@ -167,6 +183,15 @@ rules. Nothing about it is a second algorithm.
   User tasks (notes with a resolved state) are records of their own kind, `harness_task`, listed beside the findings;
   they are not finding states, so the maintenance that drops finding states without a finding never removes them.
   Batch resolve is a command; findings that need input stay listed.
+
+Today (roadmap 2.42 PR 6): the single wires of a harness laid out in an enclosure run along its stored segments.
+`harness::routes` works out their ways from the harness, the connections, the placements and the routing rules, never from
+the wiring: from the connection point straight to the node of the device, along the segments, straight to the other
+connection point. The length is that way with the set segment lengths, the wire reserve of the layout and 150 mm
+(`DOOR_LOOP`) wherever it goes over from a door leaf, unless the length of that segment is set. The panel wiring takes
+the way and the length (`RoutedWire::bundled`); such a wire is in no cable duct but where a segment lies in one, and the
+3D router does not search it. A wire whose end is at no node or out of reach, or that has no way, and the cores of cables
+are laid by the panel as before, and the check *Harnesses* says so.
 
 ## Nailboard and cable drawing
 

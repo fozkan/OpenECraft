@@ -225,6 +225,32 @@ fn the_macros_pane_runs_without_the_app_and_gives_back_what_the_window_does() {
     assert!(lib.macros.is_empty() && st.macro_sel.is_none());
 }
 
+/// The number typed for a macro is its own once the field is left; one another macro has is refused with the reason.
+#[test]
+fn a_macro_takes_the_item_number_typed_in_the_pane_unless_another_has_it() {
+    use openecraft_panes::app::engineering::representations;
+    let session = crate::session::Session::new(openecraft_core::sample::demo_project(), None);
+    let mut lib = openecraft_core::macros::MacroLibrary::default();
+    for name in ["Control", "Motor"] {
+        lib.upsert_variant(macros::from_page(&session.prj.pages[2], name), "");
+    }
+    let source = representations::Source { page: macros::SINGLE_LINE, segment: false };
+    let mut typed = |name: &str| {
+        let ctx = egui::Context::default();
+        let mut st = EngineeringUi { macro_sel: Some(name.into()), ..Default::default() };
+        let enter = egui::Event::Key { key: egui::Key::Enter, physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::NONE };
+        let mut refused = Vec::new();
+        for events in [vec![], vec![], vec![egui::Event::Text("1.10".into())], vec![enter], vec![]] {
+            ctx.memory_mut(|m| m.request_focus(egui::Id::unique(("macro_number", name)).with("field")));
+            ctx.run_ui(egui::RawInput { events, ..Default::default() }, |ui| refused.extend(macros_pane(&session, &mut lib, &mut st, false, &source, &[], ui).refused)).drop_without_applying_deltas();
+        }
+        (lib.get(name).unwrap().number.clone(), refused)
+    };
+    assert_eq!(typed("Control"), ("1.10".to_string(), Vec::new()));
+    let (number, refused) = typed("Motor");
+    assert!(number.is_empty() && !refused.is_empty() && refused[0].contains("Control"), "{refused:?}");
+}
+
 #[test]
 fn a_macro_with_parameters_is_armed_with_the_values_of_the_list_or_refused() {
     let ctx = egui::Context::default();

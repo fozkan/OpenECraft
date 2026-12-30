@@ -279,3 +279,28 @@ fn line_types_are_stored_as_older_versions_do_where_they_know_them() {
     }
     assert_eq!(serde_json::from_value::<Dash>(serde_json::json!("of a later version")).unwrap(), Dash::Dashed);
 }
+
+#[test]
+fn origin_symbol_follows_copies_while_the_function_stays() {
+    let mut prj = Project::default();
+    let copy = |prj: &mut Project, of: &str| {
+        let u = from_def(&prj.symbol(of).unwrap(), &prj.symbols);
+        prj.symbols.push(u.clone());
+        u.key
+    };
+    let first = copy(&mut prj, "term_pe");
+    let second = copy(&mut prj, &first);
+    let swiss = copy(&mut prj, "ch_term_pe");
+    for key in ["term_pe", "ch_term_pe", &first, &second, &swiss] {
+        assert_eq!(prj.origin_symbol(key), "term_pe", "{key}");
+    }
+    assert_eq!(prj.origin_symbol("no_such_symbol"), "no_such_symbol");
+    // A copy made into something else is no longer the symbol it came from.
+    let func = prj.symbol("lamp").unwrap().func;
+    assert_ne!(func, prj.symbol("term_pe").unwrap().func);
+    prj.symbols.iter_mut().find(|u| u.key == second).unwrap().func = func;
+    assert_eq!(prj.origin_symbol(&second), second);
+    // Copies that name each other end.
+    prj.symbols.iter_mut().find(|u| u.key == first).unwrap().based_on = first.clone();
+    assert_eq!(prj.origin_symbol(&first), first);
+}

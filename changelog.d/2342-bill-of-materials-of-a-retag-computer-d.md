@@ -1,0 +1,1 @@
+- **Less work after a device gets another tag:** the 3D routes are no longer searched again when the device is not in the panel layout and has no routed connection, and the device list makes new rows only for the devices the edit can have changed (#2342).

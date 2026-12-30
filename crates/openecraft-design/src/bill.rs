@@ -55,17 +55,24 @@ pub fn bill_of_parts(prj: &Project, idx: &Index, scope: Scope) -> Vec<BillRow> {
         })
         .filter(|(tag, part)| !tag.is_empty() && !part.is_empty())
         .collect();
-    let mut tags: Vec<&String> = idx.devices.keys().collect();
-    tags.extend(prj.devices.iter().filter(|(tag, d)| !idx.devices.contains_key(*tag) && parts::is_material_device(prj, tag, d)).map(|(tag, _)| tag));
-    tags.extend(panel::material_tags(prj));
-    // A defined plug without a placed pin.
-    tags.extend(prj.plugs.iter().filter(|(_, d)| d.definition.is_some()).filter_map(|(t, _)| prj.devices.get_key_value(t)).map(|(t, _)| t));
-    tags.sort();
-    tags.dedup();
-    if let Scope::Devices(only) = scope {
-        tags.retain(|t| only.contains(t));
-    }
-    tags.retain(|tag| prj.devices.get(*tag).is_some_and(|d| !d.parts.is_empty()) && !parts::excluded_from_bom(prj, tag));
+    let placed = panel::material_tags(prj);
+    // Only a device with parts has rows, so the devices are asked, not the tags of the project.
+    let mut tags: Vec<&String> = prj
+        .devices
+        .iter()
+        .filter(|(_, d)| !d.parts.is_empty())
+        .filter(|(tag, _)| match scope {
+            Scope::Project => true,
+            Scope::Devices(only) => only.contains(*tag),
+        })
+        .filter(|(tag, d)| {
+            // A defined plug without a placed pin counts too.
+            let plug = || prj.plugs.get(*tag).is_some_and(|p| p.definition.is_some());
+            idx.devices.contains_key(*tag) || placed.contains(*tag) || plug() || parts::is_material_device(prj, tag, d)
+        })
+        .map(|(tag, _)| tag)
+        .filter(|tag| !parts::excluded_from_bom(prj, tag))
+        .collect();
     // Only what is listed is put in the order of the tags.
     tags.sort_by(|a, b| natural_cmp(a, b));
     let empty = DeviceEntry::default();

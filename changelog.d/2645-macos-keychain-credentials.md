@@ -1,0 +1,1 @@
+- **macOS Keychain for MCP token and credentials:** the desktop app on macOS now stores the AI assistant's MCP endpoint token, provider API keys, and server credentials in the macOS login Keychain instead of regenerating a new MCP token on every launch (#2645).

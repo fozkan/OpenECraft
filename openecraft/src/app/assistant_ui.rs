@@ -645,7 +645,7 @@ impl App {
     /// The settings of the assistant: services, approvals and the MCP endpoint.
     pub(super) fn assistant_settings(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
-        ui.weak(tr("The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project."));
+        ui.weak(tr("The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows, macOS) or for this session only; never in the settings or the project."));
         let programs = openecraft_ui::io::has_file_system();
         if programs {
             ui.weak(tr("With a Claude, ChatGPT or Gemini subscription, add its agent program instead of a key: Claude Code, Codex or Gemini CLI, installed on this computer and signed in there. The editor never sees your account; the program reaches the open project only through the tools of the editor, and its changes wait for you as those of the assistant."));

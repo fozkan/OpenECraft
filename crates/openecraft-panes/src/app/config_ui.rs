@@ -1,5 +1,6 @@
 //! Configurator window: options with their choices, rules that insert page macros
-//! (variant, placeholder values, condition) and generating the pages.
+//! (variant, placeholder values, condition) and generating the pages; above them the configurations of macros with
+//! components ([`configurations`]).
 
 use super::edit_copy;
 use crate::session::Session;
@@ -11,11 +12,16 @@ use openecraft_i18n::{tr, tr_fmt};
 use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::row_menu;
 use egui::RichText;
+use configurations::{configuration_step, configurations_card, Act, Asked};
 use serde_json::json;
+use std::collections::BTreeSet;
+
+pub mod configurations;
 
 #[derive(Default)]
 pub struct ConfigUi {
     pub open: bool,
+    pub configurations: configurations::State,
 }
 
 /// A click of the pane: one undo step each.
@@ -87,17 +93,31 @@ pub struct ConfigOut {
     pub told: Vec<Result<String, String>>,
     /// Generating ran: the selection on the page may be gone.
     pub generated: bool,
+    /// A click of the configurations ran: items of the selection may be gone.
+    pub configured: bool,
+    /// A page (id) to show, with an item on it (0: none).
+    pub goto: Option<(u64, u64)>,
+}
+
+/// What the card of the configurations needs beside the project.
+pub struct Configurations<'a> {
+    pub state: &'a mut configurations::State,
+    /// The project window.
+    pub window: u32,
+    /// The pages other users have locked.
+    pub held: &'a BTreeSet<u64>,
 }
 
 /// The Configurator pane: what was typed becomes an open edit, a click a step of its own.
 #[allow(clippy::too_many_lines)]
-pub fn config_pane(session: &mut Session, plugins: &Plugins, lib: &MacroLibrary, ui: &mut egui::Ui) -> ConfigOut {
+pub fn config_pane(session: &mut Session, plugins: &Plugins, lib: &MacroLibrary, st: &mut Configurations<'_>, ui: &mut egui::Ui) -> ConfigOut {
     let mut out = ConfigOut::default();
     let page_macros: Vec<(String, Vec<String>)> =
         available(&session.prj, lib).into_iter().filter(|m| m.kind == MacroKind::Page).map(|m| (m.name.clone(), m.variant_names())).collect();
     let problems = config::problems(&session.prj, lib);
-    let generated = session.prj.pages.iter().filter(|p| p.generated).count();
+    let generated = session.prj.pages.iter().filter(|p| p.is_of_rules()).count();
     let mut generate = false;
+    let mut asked = Asked::default();
     let mut steps = Vec::new();
     let rules_on = plugins.command("add_rule").is_some() && plugins.command("delete_rule").is_some();
     let mut cfg = session.prj.configuration.clone();
@@ -109,6 +129,8 @@ pub fn config_pane(session: &mut Session, plugins: &Plugins, lib: &MacroLibrary,
             ui.label(tr_fmt!("The plugin {} is switched off", tr("Configurator")));
         }
         egui::ScrollArea::vertical().id_salt("config_pane").auto_shrink([false, false]).show(ui, |ui| {
+            asked = configurations_card(ui, session, lib, st.state, st.window, st.held);
+            ui.add_space(6.0);
             ui.weak(tr("Rules insert macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders."));
             ui.add_space(4.0);
             openecraft_ui::ui_kit::card(ui, |ui| {
@@ -199,6 +221,9 @@ pub fn config_pane(session: &mut Session, plugins: &Plugins, lib: &MacroLibrary,
                     generate = ui.add_enabled_ui(problems.is_empty() && !cfg.rules.is_empty(), |ui| icons::text_button(ui, Icon::Settings, tr("Generate pages"))).inner.clicked();
                     ui.weak(tr_fmt!("{} generated pages in the project (one whose rule gives something else now is replaced, with the changes on it)", generated));
                 });
+                if !cfg.rules.is_empty() && icons::text_button(ui, Icon::Configurator, tr("Convert to a configuration")).on_hover_text(tr("The options become parameters and the rules components of a macro. The generated pages stay as they are, and follow the configuration from then on without losing what you changed on them")).clicked() {
+                    asked.act = Some(Act::Convert);
+                }
             });
         });
     });
@@ -218,5 +243,25 @@ pub fn config_pane(session: &mut Session, plugins: &Plugins, lib: &MacroLibrary,
         session.page = session.page.min(session.prj.pages.len() - 1);
         out.generated = true;
     }
+    out.goto = asked.goto;
+    for act in [asked.values, asked.act].into_iter().flatten() {
+        out.configured = true;
+        // A click for values that are refused does nothing.
+        if !configuration_act(session, plugins, lib, st, act, &mut out.told) {
+            break;
+        }
+    }
     out
+}
+
+/// Runs a click of the configurations and stays on the page shown, wherever it is then. Whether it was done.
+fn configuration_act(session: &mut Session, plugins: &Plugins, lib: &MacroLibrary, st: &mut Configurations<'_>, act: Act, told: &mut Vec<Result<String, String>>) -> bool {
+    let page = session.prj.pages.get(session.page).map(|p| p.id);
+    let done = configuration_step(session, plugins, lib, st.held, st.state, act);
+    let ok = done.is_ok();
+    told.extend(done.transpose());
+    let pages = &session.prj.pages;
+    let at = pages.iter().position(|p| Some(p.id) == page).unwrap_or(session.page).min(pages.len() - 1);
+    session.page = at;
+    ok
 }

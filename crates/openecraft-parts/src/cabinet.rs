@@ -13,7 +13,7 @@
 //!   ([`best`]), so that a planning done without a manufacturer finds its parts in any
 //!   catalog.
 
-use crate::{FnKind, Part};
+use crate::{tidy::shown_manufacturer, FnKind, Part};
 use serde::{Deserialize, Serialize};
 
 /// Width of one module of modular devices (DIN 43880), mm.
@@ -375,9 +375,10 @@ pub fn fills(p: &Part, need: &Need) -> Option<u32> {
 /// The part of manufacturer `manufacturer` (any for an empty one) that fills a need
 /// best: the lowest rank, then the lowest price, then the number.
 pub fn best<'a>(parts: impl IntoIterator<Item = &'a Part>, manufacturer: &str, need: &Need) -> Option<&'a Part> {
+    let manufacturer = shown_manufacturer(manufacturer);
     parts
         .into_iter()
-        .filter(|p| manufacturer.is_empty() || p.manufacturer.eq_ignore_ascii_case(manufacturer))
+        .filter(|p| manufacturer.is_empty() || shown_manufacturer(&p.manufacturer).eq_ignore_ascii_case(manufacturer))
         .filter(|p| !p.accessory)
         .filter_map(|p| fills(p, need).map(|r| (r, p)))
         .min_by(|(ra, a), (rb, b)| ra.cmp(rb).then(a.price.total_cmp(&b.price)).then_with(|| crate::natural_cmp(&a.number, &b.number)))
@@ -395,8 +396,9 @@ pub fn manufacturers_for<'a>(parts: impl IntoIterator<Item = &'a Part>, role: Ro
             Role::Surge => kinds(p, &[FnKind::SurgeProtection]) >= 3 && p.tech_value("Max. PV voltage").is_none(),
             Role::MainSwitch => kinds(p, &[FnKind::Disconnector3, FnKind::Disconnector4]) > 0,
         };
-        if fits && !p.manufacturer.is_empty() && !out.iter().any(|m| m.eq_ignore_ascii_case(&p.manufacturer)) {
-            out.push(p.manufacturer.clone());
+        let maker = shown_manufacturer(&p.manufacturer);
+        if fits && !maker.is_empty() && !out.iter().any(|m| m.eq_ignore_ascii_case(maker)) {
+            out.push(maker.to_string());
         }
     }
     out.sort_by(|a, b| crate::natural_cmp(a, b));

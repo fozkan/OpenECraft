@@ -167,30 +167,57 @@ fn device_pin_key(def: &SymbolDef, s: &SymbolInst, pin: usize) -> Option<(String
     s.pins.get(pin).filter(|d| !d.is_empty()).map(|d| (s.tag.clone(), d.clone()))
 }
 
-/// A connection point on a pin view is the point it shows, on any page. Returns the
-/// (device, designation) of those with a wire at a view.
-fn join_views<'a>(uf: &mut Uf, offsets: &[(usize, &'a Arc<PageScan>, usize)]) -> HashSet<(&'a str, &'a str)> {
-    let mut wired = HashSet::new();
-    if offsets.iter().all(|(_, scan, _)| scan.shown.is_empty()) {
-        return wired;
-    }
-    let mut shown: HashMap<&(String, String), usize> = HashMap::new();
-    for (_, scan, first) in offsets {
-        for (key, n) in &scan.device_pins {
-            shown.entry(key).or_insert(first + n);
+/// What the pin views of a project join: a connection point on a view is the point it shows, on any page. All that a
+/// netlist reads of the tags and designations of devices.
+#[derive(Default, PartialEq)]
+struct Views {
+    /// The point shown and the point on the view, each by the place of its page among the scans and its node there.
+    joins: Vec<((usize, usize), (usize, usize))>,
+    /// (page index, symbol index, pin) of the points that touch nothing where they are drawn but have a wire at a view.
+    wired: HashSet<(usize, usize, usize)>,
+}
+
+impl Views {
+    /// Of the scans `pages` (page index, scan); `page_at` gives the page of an index.
+    fn new(pages: &[(usize, Arc<PageScan>)], page_at: &dyn Fn(usize) -> Option<Arc<Page>>) -> Views {
+        let mut out = Views::default();
+        let asked: HashSet<&(String, String)> = pages.iter().flat_map(|(_, scan)| &scan.shown).map(|v| &v.key).collect();
+        if asked.is_empty() {
+            return out;
         }
-    }
-    for (_, scan, first) in offsets {
-        for v in &scan.shown {
-            if let Some(&node) = shown.get(&v.key) {
-                uf.union(node, first + v.node);
-                if v.wired {
-                    wired.insert((v.key.0.as_str(), v.key.1.as_str()));
+        let mut shown: HashMap<&(String, String), (usize, usize)> = HashMap::new();
+        for (at, (_, scan)) in pages.iter().enumerate() {
+            for (key, n) in &scan.device_pins {
+                if asked.contains(key) {
+                    shown.entry(key).or_insert((at, *n));
                 }
             }
         }
+        let mut wired: HashSet<(&str, &str)> = HashSet::new();
+        for (at, (_, scan)) in pages.iter().enumerate() {
+            for v in &scan.shown {
+                if let Some(&point) = shown.get(&v.key) {
+                    out.joins.push((point, (at, v.node)));
+                    if v.wired {
+                        wired.insert((v.key.0.as_str(), v.key.1.as_str()));
+                    }
+                }
+            }
+        }
+        if wired.is_empty() {
+            return out;
+        }
+        for (pi, scan) in pages.iter().filter(|(_, scan)| scan.pins.iter().any(|p| p.5)) {
+            let Some(page) = page_at(*pi) else { continue };
+            for &(si, _, pin, ..) in scan.pins.iter().filter(|p| p.5) {
+                let s = &page.symbols[si];
+                if s.pins.get(pin).is_some_and(|d| wired.contains(&(s.tag.as_str(), d.as_str()))) {
+                    out.wired.insert((*pi, si, pin));
+                }
+            }
+        }
+        out
     }
-    wired
 }
 
 /// What the pin views of a net show.
@@ -250,13 +277,39 @@ struct PageScan {
     shown: Vec<ShownPin>,
     /// (device, designation) -> node of the connection points a pin view can show.
     device_pins: Vec<((String, String), usize)>,
+    /// (symbol index, pin) of the pins that touch nothing else and are left free on purpose ([`UNUSED_PINS`], the
+    /// spare traveller of a two-way switch): they are not open.
+    unused: Vec<(usize, usize)>,
 }
 
 impl PageScan {
     fn new(prj: &Project, page: &Page, bridge_terminals: bool, bases: &BlockBases) -> PageScan {
-        if contacts::enabled(prj,page) {
-            return contacts::scan(prj,page,bridge_terminals,bases);
-        }
+        let mut scan = if contacts::enabled(prj, page) { contacts::scan(prj, page, bridge_terminals, bases) } else { PageScan::by_points(prj, page, bridge_terminals, bases) };
+        let unused = |si: usize, pin: usize| {
+            let s = &page.symbols[si];
+            s.pins.get(pin).is_some_and(|d| s.values.unused_pins().split_whitespace().any(|u| u == d))
+        };
+        scan.unused = scan.pins.iter().filter(|p| p.5 && unused(p.0, p.2)).map(|p| (p.0, p.2)).collect();
+        scan
+    }
+
+    /// Whether a netlist joins this scan as it joins `now`: the same but for the tags and designations of devices, which
+    /// only pin views join by ([`Views`]), and, with the sides of terminals apart, the terminals and plugs.
+    fn joins_alike(&self, now: &PageScan, bridge_terminals: bool) -> bool {
+        let PageScan { nodes, pins, connection_points, wires, terminals, plug_pins, named, shown, device_pins: _, unused } = self;
+        *nodes == now.nodes
+            && *pins == now.pins
+            && *connection_points == now.connection_points
+            && *wires == now.wires
+            && (!bridge_terminals || *terminals == now.terminals && *plug_pins == now.plug_pins)
+            && *named == now.named
+            && shown.len() == now.shown.len()
+            && shown.iter().zip(&now.shown).all(|(a, b)| (a.sym, a.id, a.pin, a.node) == (b.sym, b.id, b.pin, b.node))
+            && *unused == now.unused
+    }
+
+    /// The scan of a page whose wires join by the points they share; [`contacts::scan`] has the pages with rules of their own.
+    fn by_points(prj: &Project, page: &Page, bridge_terminals: bool, bases: &BlockBases) -> PageScan {
         let mut uf = Uf { parent: Vec::new() };
         let mut points: HashMap<(i64, i64), usize> = HashMap::new();
         let mut point = |uf: &mut Uf, q: P| *points.entry(q.key()).or_insert_with(|| uf.add());
@@ -562,14 +615,16 @@ impl Netlist {
         let jumpers = if bridge_terminals { crate::strips::jumper_groups(prj) } else { Vec::new() };
         let rails = if bridge_terminals { crate::strips::rail_groups(prj) } else { Vec::new() };
         let mates = if bridge_terminals { crate::model::plugs::coupled(prj) } else { Vec::new() };
-        Netlist::assemble(bridge_terminals, &pages, &|pi| &prj.pages[pi], &jumpers, &rails, &mates)
+        let views = Views::new(&pages, &|pi| prj.pages.as_arcs().get(pi).cloned());
+        Netlist::assemble(bridge_terminals, &pages, &views, &jumpers, &rails, &mates)
     }
 
     /// Joins the scans of the schematic pages (page index, scan) into the netlist.
-    /// `page_at` gives the page of an index, `jumpers` the terminals of each strip that
+    /// `views` is what their pin views join, `jumpers` the terminals of each strip that
     /// are bridged (empty when the sides are kept apart), `mates` the plugs coupled to a
     /// counterpart ([`crate::model::plugs::coupled`]), whose pins of one designation mate.
-    fn assemble<'p>(bridge_terminals: bool, pages: &[(usize, Arc<PageScan>)], page_at: &dyn Fn(usize) -> &'p Page, jumpers: &[(String, Vec<String>)], rails: &[Vec<(String, String)>], mates: &[(String, String)]) -> Netlist {
+    /// Of a scan it reads no more than [`PageScan::joins_alike`] compares.
+    fn assemble(bridge_terminals: bool, pages: &[(usize, Arc<PageScan>)], views: &Views, jumpers: &[(String, Vec<String>)], rails: &[Vec<(String, String)>], mates: &[(String, String)]) -> Netlist {
         let mut uf = Uf { parent: Vec::new() };
         let mut named: HashMap<String, usize> = HashMap::new();
         // (page index, scan, first node of the page)
@@ -626,7 +681,9 @@ impl Netlist {
             }
         }
 
-        let wired_views = join_views(&mut uf, &offsets);
+        for &((a, m), (b, n)) in &views.joins {
+            uf.union(offsets[a].2 + m, offsets[b].2 + n);
+        }
 
         let mut nl = Netlist::default();
         let mut root_net: HashMap<usize, usize> = HashMap::new();
@@ -649,11 +706,7 @@ impl Netlist {
                     electric[ni] = true;
                 }
                 nl.pin_net.insert((sym_id, pin), ni);
-                let s = &page_at(*pi).symbols[si];
-                // Connection points left free on purpose (`function.unused_pins`, the
-                // spare traveller of a two-way switch) are not open.
-                let unused = s.pins.get(pin).is_some_and(|d| s.values.unused_pins().split_whitespace().any(|u| u == d));
-                if unconnected && !unused && !s.pins.get(pin).is_some_and(|d| wired_views.contains(&(s.tag.as_str(), d.as_str()))) {
+                if unconnected && !scan.unused.contains(&(si, pin)) && !views.wired.contains(&(*pi, si, pin)) {
                     nl.unconnected.push((*pi, sym_id, pin));
                 }
             }
@@ -957,8 +1010,10 @@ fn wire_cores_where(connections: &[Connection], on: impl Fn(usize) -> bool) -> W
             held.1 = None;
         }
     }
+    // Few wires are cores: only these are held, and the lists of the others looked through for them.
+    let (cored, bare): (Vec<_>, Vec<_>) = lists.into_values().partition(|(_, v)| v.is_some_and(|(cable, core)| !cable.is_empty() && !core.is_empty()));
     let mut out: HashMap<(usize, u64), Held> = HashMap::new();
-    for (c, value) in lists.into_values() {
+    for (c, value) in cored {
         for w in c.wires.iter().filter(|w| on(w.0)) {
             let held = out.entry(*w).or_insert(value);
             if *held != value {
@@ -966,7 +1021,15 @@ fn wire_cores_where(connections: &[Connection], on: impl Fn(usize) -> bool) -> W
             }
         }
     }
-    out.into_iter().filter_map(|(w, v)| Some((w, v.filter(|(cable, core)| !cable.is_empty() && !core.is_empty())?))).collect()
+    let pages: HashSet<usize> = out.keys().map(|w| w.0).collect();
+    for wires in bare.iter().flat_map(|(c, _)| c.wires.chunk_by(|a, b| a.0 == b.0)).filter(|wires| pages.contains(&wires[0].0)) {
+        for w in wires {
+            if let Some(held) = out.get_mut(w) {
+                *held = None;
+            }
+        }
+    }
+    out.into_iter().filter_map(|(w, v)| Some((w, v?))).collect()
 }
 
 /// The cable and core of wire `w` on page `page`: those its connections read ([`wire_cores`]),
@@ -1030,7 +1093,7 @@ impl<'a> Reader<'a> {
     fn connections(&self, keep: impl Fn(usize) -> bool) -> Vec<Connection> {
         let (prj, nl, open) = (self.prj, self.nl, self.open);
         let rows = if self.read { &self.paths.rows } else { &self.unread };
-        let place = |p: PinRef| place_of(prj, &self.pos, &self.items, &prj.pages[p.page].symbols[p.sym]);
+        let place = |p: PinRef| place_of(prj, &self.pos, self.items.locate(prj, &prj.pages[p.page].symbols[p.sym]));
         let cx = Ctx { prj, nl, open, assigned: &self.assigned, tees: &self.tees, paths: &self.paths, points: &self.points, joints: &self.joints, place: &place, rows };
         let (mut out, mut passed) = (Vec::new(), HashMap::new());
         for (_, net) in open.nets.iter().enumerate().filter(|(i, n)| !n.fluid && keep(*i)) {
@@ -1061,9 +1124,10 @@ fn wires_by_page<'a>(wires: &[&'a crate::model::Wire], inside: &HashSet<(usize, 
 /// system) and its busbar system; `usize::MAX` where it is not placed.
 type Place = (usize, Option<u64>);
 
-/// The [`Place`] of symbol `s`: the only reader of the device table in [`connections`] (the part its symbols select).
-fn place_of<'a>(prj: &'a Project, pos: &[[f32; 3]], items: &crate::panel::DeviceItems<'a>, s: &crate::model::SymbolInst) -> Place {
-    match items.locate(prj, s) {
+/// The [`Place`] of a symbol whose device is `found` in the panel layout ([`crate::panel::locate_symbol`], the only reader of
+/// the device table in [`connections`]: the part its symbols select).
+fn place_of(prj: &Project, pos: &[[f32; 3]], found: Option<(usize, &crate::model::panel::PanelItem)>) -> Place {
+    match found {
         Some((e, it)) => match crate::panel::busbar_system(&prj.layout, pos, e, it) {
             Some((first, bar)) => (first, Some(bar)),
             None => (e, None),
@@ -1528,18 +1592,30 @@ fn authored_targets(prj: &Project, page: &Page) -> bool {
 /// point with a designation of its own adds it (`-X1:3:a`).
 pub fn pin_designation(prj: &Project, pin: PinRef) -> String {
     let s = &prj.pages[pin.page].symbols[pin.sym];
-    let Some(def) = prj.symbol(&s.sym) else { return "?".into() };
+    pin_text(prj.symbol(&s.sym).as_deref(), s, pin.pin, || prj.terminal_key(s))
+}
+
+/// [`pin_designation`] for many connection points of `prj`, with the `keys` of its terminals.
+pub fn pin_designation_by(prj: &Project, keys: &crate::model::terminal_blocks::Keys<'_>, pin: PinRef) -> String {
+    let s = &prj.pages[pin.page].symbols[pin.sym];
+    pin_text(prj.symbol(&s.sym).as_deref(), s, pin.pin, || keys.key(s))
+}
+
+/// [`pin_designation`] of connection point `pin` of the symbol `s`, drawn as `def`; `key` gives the key of a terminal
+/// ([`Project::terminal_key`], which goes through all symbols for one on the block of another).
+pub fn pin_text(def: Option<&SymbolDef>, s: &SymbolInst, pin: usize, key: impl FnOnce() -> String) -> String {
+    let Some(def) = def else { return "?".into() };
     match def.func {
         Func::Potential => format!("={}", s.label),
         Func::Interruption => format!("»{}", s.label),
-        Func::Terminal => match s.pins.get(pin.pin).filter(|d| !d.is_empty()) {
-            Some(d) => format!("{}:{}:{}", s.tag, prj.terminal_key(s), d),
-            None => format!("{}:{}", s.tag, prj.terminal_key(s)),
+        Func::Terminal => match s.pins.get(pin).filter(|d| !d.is_empty()) {
+            Some(d) => format!("{}:{}:{}", s.tag, key(), d),
+            None => format!("{}:{}", s.tag, key()),
         },
         Func::Plug(_) => format!("{}:{}", s.tag, s.label),
         Func::Plc if def.plc_channel.is_none() && def.plc_channels.is_empty() => format!("{}:{}", s.tag, s.label),
         _ => {
-            let pl = s.pins.get(pin.pin).map(String::as_str).unwrap_or("");
+            let pl = s.pins.get(pin).map(String::as_str).unwrap_or("");
             if pl.is_empty() {
                 s.tag.clone()
             } else {

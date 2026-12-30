@@ -22,6 +22,29 @@ fn rule_sets_tighten_the_limits() {
     assert!(library().iter().all(|r| !r.id.is_empty() && !r.name.is_empty()));
 }
 
+/// The set `ul508a` of older projects still brings the rules of NFPA 79, once.
+#[test]
+fn ul_508a_brings_the_rules_of_nfpa_79() {
+    let ids = |standards: &[&str]| {
+        let mut prj = Project::default();
+        prj.electrical.standards = standards.iter().map(|s| s.to_string()).collect();
+        active(&prj).into_iter().map(|r| r.id).collect::<Vec<_>>()
+    };
+    assert_eq!(ids(&["ul508a"]), ["nfpa79", "ul508a"]);
+    assert_eq!(ids(&["ul508a", "nfpa79"]), ["nfpa79", "ul508a"]);
+    assert_eq!(ids(&["nfpa79"]), ["nfpa79"]);
+    // Blue for the ungrounded DC conductor, white with a blue stripe for the grounded one.
+    let set = library().into_iter().find(|r| r.id == "nfpa79").unwrap();
+    let passes = |kind: &str, color: &str| {
+        let mut it = Item::default();
+        it.set("kind", kind);
+        it.set("color", color);
+        set.checks.iter().filter(|c| c.when.iter().all(|w| w.holds(&it))).all(|c| c.require.holds(&it))
+    };
+    assert!(passes("DC+", "BU") && passes("DC-", "WHBU"));
+    assert!(!passes("DC+", "WHBU") && !passes("DC-", "BU") && !passes("DC+", "RD"));
+}
+
 #[test]
 fn conditions() {
     let mut it = Item::default();

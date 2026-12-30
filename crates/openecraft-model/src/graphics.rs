@@ -237,6 +237,70 @@ pub fn remove_line_type(prj: &mut Project, name: &str) -> Result<usize, String> 
     Ok(users)
 }
 
+/// Why the entry `old` of the line-type table `table` cannot be renamed to `new` (None: it can, or
+/// nothing changes): names differ by more than their case, from the built-in ones also by more than
+/// the spaces and hyphens these are shown with.
+pub fn line_type_rename_problem(table: &[LineTypeDef], old: &str, new: &str) -> Option<String> {
+    let new = new.trim();
+    let lower = new.to_lowercase();
+    if is_builtin_line_type(old) {
+        Some(openecraft_i18n::tr_fmt!("The line type {} is built in", old))
+    } else if !table.iter().any(|t| t.name == old) {
+        Some(openecraft_i18n::tr_fmt!("No line type {}", old))
+    } else if new == old {
+        None
+    } else if new.is_empty() {
+        Some(openecraft_i18n::tr("A line type needs a name").to_string())
+    } else if is_builtin_line_type(&lower.replace([' ', '-'], "_")) {
+        Some(openecraft_i18n::tr_fmt!("The line type {} is built in", new))
+    } else if table.iter().any(|t| t.name != old && t.name.to_lowercase() == lower) {
+        Some(openecraft_i18n::tr("Name already used").to_string())
+    } else {
+        None
+    }
+}
+
+/// Renames the entry `old` of the line-type table together with everything of the project that names
+/// it: layers, the shapes of the pages, of what switched-off options hold, of the page templates and of
+/// the macros, and the marks of the revision styles. Revisions keep the table and the names they had.
+pub fn rename_line_type(prj: &mut Project, old: &str, new: &str) -> Result<(), String> {
+    if let Some(problem) = line_type_rename_problem(&prj.line_types, old, new) {
+        return Err(problem);
+    }
+    let rename = |name: &mut String| {
+        if name == old {
+            *name = new.trim().to_string();
+        }
+    };
+    let uses = |shapes: &[Shape]| shapes.iter().any(|s| s.line_type == old);
+    prj.line_types.iter_mut().for_each(|t| rename(&mut t.name));
+    prj.layers.iter_mut().for_each(|l| rename(&mut l.line_type_name));
+    for pg in prj.whole_pages_mut_if(|pg| uses(pg.graphics().shapes())) {
+        pg.graphics_mut().shapes_mut().iter_mut().for_each(|s| rename(&mut s.line_type));
+    }
+    prj.each_switched_off_mut(&mut |item| {
+        if let Item::Shape(s) = item {
+            rename(&mut s.line_type);
+        }
+    });
+    let mut in_clip = |c: &mut crate::model::ops::Clip| c.shapes.iter_mut().for_each(|s| rename(&mut s.line_type));
+    let libraries = &mut prj.standards.libraries;
+    prj.page_templates.iter_mut().chain(libraries.values_mut().flat_map(|l| l.page_template.iter_mut())).for_each(|t| in_clip(&mut t.content));
+    for m in prj.component_classes.iter_mut().chain(libraries.values_mut().flat_map(|l| l.component_class.iter_mut())) {
+        let clips = std::iter::once(&m.clip).chain(m.variants.iter().map(|v| &v.clip)).chain(m.representations.iter().map(|r| &r.clip));
+        if clips.into_iter().any(|c| uses(&c.shapes)) {
+            let m = m.make_mut();
+            std::iter::once(&mut m.clip).chain(m.variants.iter_mut().map(|v| &mut v.clip)).chain(m.representations.iter_mut().map(|r| &mut r.clip)).for_each(&mut in_clip);
+        }
+    }
+    for style in prj.revision_marking.styles.iter_mut().chain(libraries.values_mut().flat_map(|l| l.revision_style.iter_mut())) {
+        for rule in style.rules.values_mut() {
+            std::iter::once(&mut rule.mark).chain(rule.objects.values_mut()).filter_map(|m| m.line_type.as_mut()).for_each(rename);
+        }
+    }
+    Ok(())
+}
+
 impl Layer {
     pub fn new(name: &str) -> Layer {
         Layer { name: name.to_string(), ..Default::default() }

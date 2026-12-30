@@ -590,7 +590,7 @@ impl RouteRule {
 
     /// It lays a route by hand: through points or beside another one.
     pub fn lays(&self) -> bool {
-        self.steps.iter().any(|s| !matches!(s, RouteStep::Object { .. }))
+        self.steps.iter().any(|s| matches!(s, RouteStep::Point { .. } | RouteStep::Beside { .. }))
     }
 
     /// It says the whole way of its route: it has a point that is not on a door, or leads it beside another one.
@@ -598,7 +598,7 @@ impl RouteRule {
         self.steps.iter().any(|s| match s {
             RouteStep::Point { point } => !point.on_door(),
             RouteStep::Beside { .. } => true,
-            RouteStep::Object { .. } => false,
+            RouteStep::Object { .. } | RouteStep::Segment { .. } => false,
         })
     }
 
@@ -616,7 +616,7 @@ impl RouteRule {
         let (mut points, mut follow) = (Vec::new(), None);
         for s in &self.steps {
             match s {
-                RouteStep::Object { .. } => {}
+                RouteStep::Object { .. } | RouteStep::Segment { .. } => {}
                 RouteStep::Point { point } => points.push(*point),
                 RouteStep::Beside { beside } => {
                     points.extend(beside.from.map(|p| ControlPoint { joint: Some(Joint::From), ..p }));
@@ -631,7 +631,7 @@ impl RouteRule {
     /// Lays its route through `points`, beside `follow` and further on beside the routes `then` from now on (the
     /// reverse of [`RouteRule::laid`]): each between its pair of joints ([`joint_stretches`]).
     pub fn lay(&mut self, points: Vec<ControlPoint>, slant_end: bool, follow: Option<super::device_ref::RouteText>, then: Vec<super::device_ref::RouteText>) {
-        self.steps.retain(|s| matches!(s, RouteStep::Object { .. }));
+        self.steps.retain(|s| matches!(s, RouteStep::Object { .. } | RouteStep::Segment { .. }));
         self.slant_end = slant_end;
         let leaders: Vec<super::device_ref::RouteText> = follow.into_iter().chain(then).collect();
         if leaders.is_empty() {
@@ -700,6 +700,13 @@ pub enum RouteStep {
         take: Take,
         /// Id of the cable duct or routing path; it may outlive it.
         object: u64,
+    },
+    /// Through or round a segment of a harness (`crate::model::harness::Segment`), for the wires that run in the harness.
+    Segment {
+        #[serde(default)]
+        take: Take,
+        /// Id of the segment; it may outlive it.
+        segment: u64,
     },
 }
 

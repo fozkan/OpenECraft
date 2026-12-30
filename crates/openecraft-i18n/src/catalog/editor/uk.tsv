@@ -261,6 +261,7 @@ Appearance	Вигляд інтерфейсу
 Append to the open symbol	Додати до відкритого символу
 Applies to all wires of this connection; automatic numbering keeps manual numbers	Стосується всіх проводів цього з’єднання; автоматична нумерація зберігає ручні номери
 Applies to report pages, the PDF and the print export.	Стосується сторінок звітів, PDF і експорту для друку.
+Applies to the whole project, as in Connections › Cross references	Діє для всього проєкту, як у З’єднання › Перехресні посилання
 Apply conditions	Застосувати умови
 Apply connection definitions	Застосувати визначення з’єднань
 Apply designations	Застосувати позначення
@@ -559,6 +560,7 @@ Click where four wires meet: the bridge leads the connection from one side to th
 Click where it is in the site plan	Клацніть на його місці на генплані
 Click where the air-termination rods go on the roofs in the site plan	Клацніть на ситуаційному плані, де стоять блискавкоприймальні стрижні на дахах
 Click where the earth rods go in the site plan	Клацніть на ситуаційному плані, де розташовано вертикальні заземлювачі
+Click where the first copy goes: the others follow at the same distance · Esc or right click to cancel	Клацніть місце першої копії: решта йдуть на тій самій відстані · Esc або клацання правою кнопкою – скасувати
 Click where the macro {} goes	Клацніть, куди помістити макрос {}
 Click where the middle of a freestanding PV array goes in the site plan	Клацніть на генплані, де розташована середина наземного фотоелектричного поля
 Click where the middle of a freestanding PV array goes · Esc: stop	Клацніть, де розташована середина наземного фотоелектричного поля · Esc: стоп
@@ -748,6 +750,8 @@ DXF / DWG…	DXF / DWG…
 DXF import failed: {}	Помилка імпорту DXF: {}
 DXF imported as page {}: {} drawing elements, {} texts	DXF імпортовано як сторінку {}: елементів креслення – {}, текстів – {}
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF імпортовано як сторінку {}: елементів креслення – {}, текстів – {} (не імпортовано: {})
+Dark grey	Темно-сірий
+Dark grid	Темна сітка
 Dash-dot	Штрихпунктирна
 Dashed	Штрихова
 Data of the project: {}	Дані проєкту: {}
@@ -799,6 +803,7 @@ Delete template	Видалити шаблон
 Delete the group	Видалити групу
 Delete the layer; its items move to the default layer	Видалити шар; його об’єкти переміщуються на стандартний шар
 Delete the property and all its values	Видалити властивість з усіма значеннями
+Delete the symbol {}?	Видалити символ {}?
 Delete this workspace	Видалити цей робочий простір
 Delete variant	Видалити варіант
 Delete zone	Видалити зону
@@ -871,6 +876,7 @@ Disconnection of distribution circuits	Вимкнення розподільни
 Disconnection of final circuits	Вимкнення кінцевих кіл
 Distance	Відстань
 Distance from devices, rails and busbars	Відстань від пристроїв, рейок і збірних шин
+Distance in mm	Відстань у мм
 Distance of signals and fluids from power	Відстань сигнальних ліній і гідропневматики від силових
 Distance of the opening from the left end of the wall, seen from inside the room	Відстань прорізу від лівого кінця стіни, якщо дивитися зсередини приміщення
 Distance of the points	Відстань між точками
@@ -1206,6 +1212,7 @@ Fullest stretch	Найбільш заповнена ділянка
 Function properties	Властивості функції
 Function text of the functions in this column that have none of their own (device list, terminal, plug and PLC diagrams)	Текст функції для функцій у цьому стовпці, які не мають власного (перелік пристроїв, схеми клем, штекерів і ПЛК)
 Function texts	Тексти функцій
+Function {}	Функція {}
 Functions of the parts	Функції виробів
 Functions of the project data not placed yet	Ще не розміщені функції даних проєкту
 Furniture	Меблі
@@ -1399,6 +1406,7 @@ In the browser only services that allow requests from web pages work (Anthropic 
 In the filtered rows	У відфільтрованих рядках
 In the middle of the first wire	Посередині першого проводу
 In the middle of the front or right slope, on a flat roof tilted towards the front; move it to its place	Посередині переднього або правого схилу, на плоскому даху з нахилом вперед; перемістіть його на місце
+In the page editor, the symbol editor, the floor plan and the field view; never printed or exported	У редакторі сторінок, редакторі символів, на плані приміщення та у вигляді поля; ніколи не друкується й не експортується
 In the project	У проєкті
 In the structure of the current page	У структурі поточної сторінки
 Include manually set numbers	Враховувати вручну задані номери
@@ -1504,6 +1512,7 @@ Label field	Поле мітки
 Labeling scheme	Схема маркування
 Landscape	Альбомна
 Large dot	Велика крапка
+Large points	Великі точки
 Larger texts and buttons for a touch screen at the workbench	Більші тексти й кнопки для сенсорного екрана на робочому місці
 Larger than the drawing area of the page ({} x {} mm)	Більше за область креслення сторінки ({} x {} мм)
 Largest	Найбільше
@@ -1556,6 +1565,8 @@ Level {} of building {}	Поверх {} будівлі {}
 Levels	Поверхи
 Library	Бібліотека
 Library files changed by another program were applied ({}): {}	Застосовано файли бібліотеки, змінені іншою програмою ({}): {}
+Light grey	Світло-сірий
+Light grid	Світла сітка
 Lighting calculation: the rooms of a level with their luminaires and the calculated illuminance as a map	Розрахунок освітлення: приміщення рівня з їхніми світильниками та розрахована освітленість у вигляді карти
 Lighting data	Дані освітлення
 Lighting results	Результати освітлення
@@ -1664,6 +1675,8 @@ Measure in the site plan: click two points for the distance, how far east and no
 Measured	Виміряно
 Measures against common cause failure (at least 65 points)	Заходи проти відмов зі спільної причини (щонайменше 65 балів)
 Median illuminance outside	Медіана зовнішньої освітленості
+Medium grid	Середня сітка
+Medium points	Середні точки
 Merge a symbol library file	Об’єднати файл бібліотеки символів
 Merge devices	Об'єднати пристрої
 Merged with the parts already known: {}	Об'єднано з уже відомими виробами: {}
@@ -2227,6 +2240,7 @@ Place in the site plan	Розмістити на генплані
 Place text	Розмістити текст
 Place the georeferenced point everything is measured from	Розмістити геоприв'язану точку, від якої все вимірюється
 Place the georeferenced point of the plant in the site plan; its coordinates go into the Buildings pane, every point is then measured from it	Розмістити геоприв'язану точку установки на генплані; її координати вводяться на панелі Будівлі, кожна точка вимірюється від неї
+Place with the mouse	Розмістити мишею
 Placed by hand	Розміщено вручну
 Placed by hand; choosing a side places them anew.	Розміщено вручну; вибір сторони розміщує їх заново.
 Placed here: {}	Розміщено тут: {}
@@ -2531,7 +2545,6 @@ Reset to automatic placement	Повернути автоматичне розм�
 Reset to level above	Скинути до рівня вище
 Reset to standard	Скинути до стандартних
 Restart and update	Перезапустити й оновити
-Restore	Відновити
 Restore down	Відновити
 Restored as it was last saved	Відновлено в останньому збереженому вигляді
 Restored without the changes of the other side of the merge: the copy has both sides	Відновлено без змін іншої сторони злиття: у копії є обидві сторони
@@ -2871,7 +2884,7 @@ Signed out of Cloudflare Access	Виконано вихід із Cloudflare Acce
 Signed out of Vault	Ви вийшли з Vault
 Signed with a key that nobody here confirmed: {}	Підписано ключем, який тут ніхто не підтвердив: {}
 Signed with a trusted key: {}	Підписано довіреним ключем: {}
-Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; signing out removes it.	Виконує вхід через Cloudflare Access у браузері та зберігає вхід для цього користувача Windows; вихід видаляє його.
+Signs in with Cloudflare Access in the web browser and saves the sign-in for this user of the computer; signing out removes it.	Виконує вхід через Cloudflare Access у браузері та зберігає вхід для цього користувача комп'ютера; вихід видаляє його.
 Simulate the circuits of the project: operate the buttons and switches on the page and watch the wires, lamps and relays	Симулювати кола проєкту: приводити в дію кнопки й вимикачі на сторінці та спостерігати за проводами, лампами й реле
 Simulation control	Керування симуляцією
 Simulation speed	Швидкість симуляції
@@ -2889,6 +2902,7 @@ Slat distance	Відстань між ламелями
 Slat width	Ширина ламелей
 Slot depth	Глибина штроби
 Slots	Слоти
+Small points	Малі точки
 Smallest	Найменше
 Smallest cross-section of control circuits	Найменший переріз кіл керування
 Smallest cross-section of power circuits	Найменший переріз силових кіл
@@ -3084,7 +3098,7 @@ The aspect ratio is kept.	Співвідношення сторін зберіг
 The assistant may change the project; you allow each change	Помічник може змінювати проєкт; ви дозволяєте кожну зміну
 The assistant reads the project and answers; it changes nothing	Помічник читає проєкт і відповідає; він нічого не змінює
 The assistant sends your requests, what goes along with them (page, selection, messages of the check) and the results of its tools to the AI service you chose. Its terms decide what happens with them.	Помічник надсилає ваші запити, те, що до них додається (сторінку, виділення, повідомлення перевірки), і результати своїх інструментів обраній ШІ-службі. Що з ними відбувається, визначають її умови.
-The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project.	Помічник використовує підключену вами ШІ-службу з вашим власним ключем. Ключі зберігаються у сховищі облікових даних системи (Windows) або лише протягом цього сеансу; ніколи в параметрах чи в проєкті.
+The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows, macOS) or for this session only; never in the settings or the project.	Помічник використовує підключену вами ШІ-службу з вашим власним ключем. Ключі зберігаються у сховищі облікових даних системи (Windows, macOS) або лише протягом цього сеансу; ніколи в параметрах чи в проєкті.
 The assistant wants to change the project: {}	Помічник хоче змінити проєкт: {}
 The band of 500 mm around the task area, as far as it lies in the room	Смуга 500 mm навколо зони зорової задачі, наскільки вона лежить у приміщенні
 The browser cannot store the project any more, and it is not tried again: the changes are only in the memory of this page. Keep it open and use Save, which downloads the project as a file.	Браузер більше не може зберегти проєкт, і спроби не повторюються: зміни є лише в пам'яті цієї сторінки. Не закривайте її та скористайтеся командою «Зберегти», яка завантажує проєкт як файл.
@@ -3125,6 +3139,7 @@ The devices do not fit onto the rail	Пристрої не вміщуються 
 The devices of the simulation with their state, voltage and current, and the scenarios of the project	Пристрої симуляції з їхнім станом, напругою та струмом, а також сценарії проєкту
 The dictionary is empty: collect the texts from the project.	Словник порожній: зберіть тексти з проєкту.
 The differences changed meanwhile	Відмінності тим часом змінилися
+The direction only counts with Chain	Напрямок враховується лише в режимі «Ланцюжок»
 The disk image could not be opened	Не вдалося відкрити образ диска
 The distance must be a finite number	Відстань має бути скінченним числом
 The door seen from the front: door devices and cutouts	Двері спереду: пристрої на дверях і вирізи
@@ -3220,6 +3235,7 @@ The page type, plot frame, title block, structure, description and the whole con
 The pages are already in the order of their designation	Сторінки вже розташовані в порядку їхнього позначення
 The pages it generated stay	Згенеровані ним сторінки залишаються
 The pages, page templates, plot frames and page types that chose it get the default	Сторінки, шаблони сторінок, рамки аркушів й типи сторінок, що його вибрали, отримують типовий
+The paper of the pages, forms and the panel layout on the screen, in the light and the dark theme; dark sheets have light lines. Prints and exports stay on white paper	Папір сторінок, форм і компонування шафи на екрані, у світлій і темній темі; на темних аркушах лінії світлі. Друк і експорт залишаються на білому папері
 The part of the placed symbol could not be assigned.	Не вдалося призначити виріб розміщеного символу.
 The part picture is no longer in the symbol	Зображення виробу більше немає в символі
 The parts database is shared by all projects. Parts are copied into a project when they are assigned to a device.	База даних виробів спільна для всіх проєктів. Вироби копіюються в проєкт, коли їх призначають пристрою.
@@ -3317,6 +3333,7 @@ The share of the light the glass lets through (light transmittance)	Частка
 The share of the light the slats reflect	Частка світла, яку відбивають ламелі
 The share of the opening its frame and bars take	Частка отвору, яку займають його рама та перехрестя
 The share of the working plane where the daylight alone is enough in at least half of the hours of use	Частка робочої площини, на якій одного денного світла вистачає щонайменше в половині годин використання
+The short and long names of the manufacturers and suppliers	Короткі та повні назви виробників і постачальників
 The side of {} is open	Сторона {} відкрита
 The standard {} has a macro of this name: that one is inserted.	У стандарті {} є макрос із такою назвою: вставляється він.
 The standard {} has a template of this name: choose another name	У стандарті {} є шаблон із цією назвою: виберіть іншу назву
@@ -3357,10 +3374,12 @@ Theme	Тема
 There are several planned devices {} in the segment: change the tag of one of them	У сегменті кілька запланованих пристроїв {}: змініть позначення одного з них
 There are several segments {}: rename one of them	Є кілька сегментів {}: перейменуйте один із них
 These options came along without their configurator condition, which the target does not have or does not meet: {}	Ці опції скопійовано без умови конфігуратора, якої в цілі немає або яка там не виконується: {}
+These parts of the project name the symbol. Without it the built-in symbol of the kind stands in:	Ці вироби проєкту вказують цей символ. Без нього його замінить вбудований символ цього виду:
 These settings are edited in their panes:	Ці параметри змінюються в їхніх панелях:
 They stay and shine with the field; otherwise the field takes their place	Вони залишаються та світять разом із полем; інакше поле займає їхнє місце
 They stay kept and are tried again at the next start.	Вони залишаються збереженими, і під час наступного запуску спроба повториться.
 Thickness	Товщина
+Thin lines	Тонкі лінії
 Thinner air needs more air flow	Розріджене повітря потребує більшої витрати повітря
 This drawing is no exported title block. Export one as DXF or DWG first, place your own in it with a CAD program and import that file.	Це креслення не є експортованим основним написом. Спочатку експортуйте його в DXF або DWG, вставте туди свій у програмі САПР та імпортуйте цей файл.
 This editor has the project open: close it, then try again	Проєкт відкрито в цьому редакторі: закрийте його та повторіть спробу

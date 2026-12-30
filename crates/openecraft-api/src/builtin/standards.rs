@@ -654,7 +654,10 @@ fn remove(prj: &mut Project, a: &Args) -> Result<Value, String> {
     if prj.standards.pins.get(kind).and_then(|p| p.get(key)) == Some(&standard) {
         unpin(prj, kind, key);
     }
-    let answer = resolve_of(prj, kind, key)?;
+    let mut answer = resolve_of(prj, kind, key)?;
+    if kind == "symbol" {
+        answer["parts"] = json!(openecraft_core::parts::symbol_users(prj, key));
+    }
     with_changes(prj, &before, answer)
 }
 

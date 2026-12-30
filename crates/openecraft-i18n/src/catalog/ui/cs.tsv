@@ -20,12 +20,14 @@ Add language	Přidat jazyk
 Add marked parts to the parts database ({})	Přidat označené artikly do databáze artiklů ({})
 Add restricted area	Přidat zakázanou oblast
 Add to the parts database	Přidat do databáze artiklů
+Added or changed by you	Přidáno nebo změněno vámi
 Adds the macros of the file to the macro library	Přidá makra ze souboru do knihovny maker
 All parts are up to date	Všechny artikly jsou aktuální
 Already in the parts database	Již v databázi artiklů
 An accessory cannot have accessories of its own.	Příslušenství nemůže mít vlastní příslušenství.
 Apply {} updates	Použít aktualizace ({})
 Areas of the enclosure kept free of devices (placing) or of cutouts and holes (cut-out); place and size in the coordinates of the face, as its items have them.	Oblasti skříně bez přístrojů (umístění) nebo bez výřezů a otvorů (výřez); poloha a velikost v souřadnicích plochy, stejně jako její prvky.
+Change {}	Změnit {}
 Check the parts database for updates	Zkontrolovat aktualizace databáze artiklů
 Checking for part updates…	Kontrola aktualizací artiklů…
 Clearance front	Odstup vpředu
@@ -41,8 +43,10 @@ Copy report	Kopírovat hlášení
 Copy screenshot	Kopírovat snímek obrazovky
 Corner radius	Poloměr rohu
 Could not save the screenshot: {}	Snímek obrazovky nelze uložit: {}
+Create from the 3D model	Vytvořit z 3D modelu
 Cut-out	Výřez
 Datasheet (URL)	Katalogový list (URL)
+Delete {}	Smazat {}
 Deleted catalog {}	Katalog {} odstraněn
 Deleted part {}	Artikl {} odstraněn
 Deleted user {}	Uživatel {} odstraněn
@@ -54,6 +58,8 @@ Door cutouts	Výřezy ve dveřích
 Downloaded {} ({} bytes)	Staženo {} ({} bajtů)
 Downloading parts…	Stahování artiklů…
 Drag it onto a schematic page to place it, an enclosure also into Enclosures and rooms	Přetažením na stránku schématu jej umístíte, skříň také do Rozvaděčové skříně a místnosti
+Draws the edges of the 3D model that are visible from the front	Nakreslí hrany 3D modelu viditelné zepředu
+Drop every added, changed and deleted entry?	Zahodit všechny přidané, změněné a smazané položky?
 EPLAN numbers	Čísla EPLAN
 EPLAN product groups	Skupiny produktů EPLAN
 Expected result (optional)	Očekávaný výsledek (volitelné)
@@ -77,6 +83,7 @@ Import PNG / JPG…	Importovat PNG / JPG…
 Import STL / OBJ / STEP / IGES / IFC / JT…	Importovat STL / OBJ / STEP / IGES / IFC / JT…
 Import SVG / DXF…	Importovat SVG / DXF…
 Import its model…	Importovat její model…
+Imports enter the long name (Siemens) for the short name (SIE) as manufacturer and supplier, the export to EPLAN writes the short name. Stored parts are not rewritten.	Importy zapisují místo krátkého názvu (SIE) dlouhý název (Siemens) jako výrobce a dodavatele, export do EPLAN zapisuje krátký název. Uložené díly se nepřepisují.
 In the door in front of the part when it is mounted on the mounting plate	Ve dveřích před dílem, když je namontován na montážní desce
 In the door, when they differ from the cutouts	Ve dveřích, pokud se liší od výřezů
 Insert the list complete	Vložit celý seznam
@@ -94,6 +101,7 @@ Loading favorites…	Načítání oblíbených…
 Loading the history…	Načítání historie…
 Loading users…	Načítání uživatelů…
 Loading {}…	Načítání {}…
+Long name	Dlouhý název
 Makes it the main function, which is placed when no variant is chosen	Udělá z ní hlavní funkci, která se umístí, když není zvolena žádná varianta
 Mark for adding to the parts database	Označit k přidání do databáze artiklů
 Max. mm²	Max. mm²
@@ -139,6 +147,7 @@ Report copied. Keep it to submit on GitHub when you are online.	Hlášení zkop�
 Report copied. Paste it into the GitHub issue form and submit it there.	Hlášení zkopírováno. Vložte ho do formuláře issue na GitHubu a odešlete ho tam.
 Reporting a bug opens GitHub in your browser with the details the form shows; nothing is sent before.	Nahlášení chyby otevře GitHub ve vašem prohlížeči s údaji, které zobrazuje formulář; předtím se nic neodesílá.
 Reports are public. A GitHub account is needed to submit them.	Hlášení jsou veřejná. K jejich odeslání je potřeba účet GitHub.
+Restore the built-in entries	Obnovit vestavěné položky
 Restricted areas: {}	Zakázané oblasti: {}
 Retake screenshot	Pořídit snímek obrazovky znovu
 Review your report on GitHub and submit it there.	Zkontrolujte hlášení na GitHubu a odešlete ho tam.
@@ -148,7 +157,7 @@ Save screenshot…	Uložit snímek obrazovky…
 Save the file	Uložit soubor
 Saved part {}	Artikl {} uložen
 Saved the library {}	Knihovna {} uložena
-Saves the sign-in securely for this Windows user; OpenECraft, the command line and MCP use it. Signing out removes it.	Bezpečně uloží přihlášení pro tohoto uživatele Windows; používají ho OpenECraft, příkazový řádek a MCP. Odhlášení ho odstraní.
+Saves the sign-in securely for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Bezpečně uloží přihlášení pro tohoto uživatele počítače; používají ho OpenECraft, příkazový řádek a MCP. Odhlášení ho odstraní.
 Saving favorites…	Ukládání oblíbených…
 Saving {}…	Ukládání {}…
 Scale to the width of the part	Přizpůsobit šířce artiklu
@@ -161,9 +170,10 @@ Select a part to see its details.	Vyberte artikl a zobrazte jeho podrobnosti.
 Select a row, then click into the view to place it.	Vyberte řádek a pak jej kliknutím do pohledu umístěte.
 Server revision	Revize serveru
 Set as default	Nastavit jako výchozí
+Short name	Krátký název
 Show everything (Home)	Zobrazit vše (Home)
 Signing out…	Odhlašování…
-Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it. Signing out removes it.	Přihlásí se přes Cloudflare Access ve webovém prohlížeči a uloží přihlášení pro tohoto uživatele Windows; OpenECraft, příkazový řádek a MCP ho používají. Odhlášení ho odstraní.
+Signs in with Cloudflare Access in the web browser and saves the sign-in for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Přihlásí se přes Cloudflare Access ve webovém prohlížeči a uloží přihlášení pro tohoto uživatele počítače; OpenECraft, příkazový řádek a MCP ho používají. Odhlášení ho odstraní.
 Smallest conductor the clamp takes (0: not known)	Nejmenší vodič, který svorka pojme (0: neznámý)
 Stands on the floor of a room	Stojí na podlaze místnosti
 Stands on the floor of a room, like pumps, tanks and compressors	Stojí na podlaze místnosti, jako čerpadla, nádrže a kompresory
@@ -174,22 +184,29 @@ Symbols already placed stay as they are; another import of the part does not bri
 Take {} values from the technical data	Převzít {} hodnot z technických údajů
 Technical details	Technické údaje
 The 2D front view is used in the panel front view and on mounting layout pages, the 3D model in the 3D panel view. Both are fitted to the mounting data (width × height × depth).	2D čelní pohled se používá v čelním pohledu rozváděče a na stránkách montážního plánu, 3D model ve 3D pohledu rozváděče. Oba se přizpůsobí montážním datům (šířka × výška × hloubka).
+The 3D model has no surface that is visible from the front.	3D model nemá žádnou plochu viditelnou zepředu.
+The 3D model has too many edges for a drawing.	3D model má pro výkres příliš mnoho hran.
 The address of the server and your settings are kept in your user folder on this computer; the access token and your password are not stored.	Adresa serveru a vaše nastavení jsou uloženy ve vaší uživatelské složce v tomto počítači; přístupový token a vaše heslo se neukládají.
 The drawing ({} × {} mm) differs from the mounting data ({} × {} mm); it is stretched to the mounting data.	Výkres ({} × {} mm) se liší od montážních dat ({} × {} mm); bude roztažen podle montážních dat.
 The editor connects only to the servers you set up: parts servers, project servers, the EPLAN Data Portal and Autodesk Vault receive your requests, your sign-in and what you save to them. Their operators have privacy notices of their own.	Editor se připojuje pouze k serverům, které nastavíte: servery artiklů, projektové servery, EPLAN Data Portal a Autodesk Vault obdrží vaše požadavky, vaše přihlášení a to, co na ně uložíte. Jejich provozovatelé mají vlastní zásady ochrany osobních údajů.
 The file of the manufacturer with the light a luminaire sends in every direction; the lighting calculation uses it	Soubor výrobce se světlem, které svítidlo vyzařuje do každého směru; používá jej výpočet osvětlení
+The long name is missing.	Chybí dlouhý název.
 The model ({} × {} × {}) differs from the mounting data ({} × {} × {}); it is stretched to the mounting data.	Model ({} × {} × {}) se liší od montážních dat ({} × {} × {}); bude roztažen podle montážních dat.
 The one exception is the preset parts server: the public parts server of the OpenECraft project, https://parts-server.openecraft.org, receives your requests and the IP address of your device when the program connects to it. Enter the address of another parts server to use that one instead.	Jedinou výjimkou je přednastavený server dílů: veřejný server dílů projektu OpenECraft, https://parts-server.openecraft.org, přijímá vaše požadavky a IP adresu vašeho zařízení, když se k němu program připojí. Chcete-li místo něj použít jiný server dílů, zadejte jeho adresu.
+The part is placed with this function. Without a mark it is placed with its default symbol variant or its first function. Click again to take the mark away.	Artikl se umístí s touto funkcí. Bez označení se umístí se svou výchozí variantou symbolu nebo první funkcí. Dalším kliknutím se označení odebere.
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	Správce artiklů neukládá žádné soubory cookie. Adresu serveru a vaše nastavení uchovává v úložišti vašeho prohlížeče; vymazáním dat webu v prohlížeči je odstraníte. Přístupový token a vaše heslo se neukládají.
 The parts manager uses no tracking and no analytics; nothing is sent to the makers of OpenECraft.	Správce artiklů nepoužívá žádné sledování ani analytiku; tvůrcům OpenECraft se nic neodesílá.
 The parts server has no library {} yet	Server dílů zatím nemá knihovnu {}
 The project does not have this symbol yet: place the variant first	Projekt tento symbol ještě nemá: nejprve umístěte variantu
 The report includes the version, the system and counts of what the open project holds, but no project contents. Review the details before sharing them.	Hlášení obsahuje verzi, systém a počty toho, co otevřený projekt obsahuje, ale žádný obsah projektu. Před sdílením údaje zkontrolujte.
 The screenshot is not attached by itself: copy or save it, then add it to the GitHub issue form.	Snímek obrazovky se nepřipojí sám: zkopírujte ho nebo uložte a pak ho přidejte do formuláře issue na GitHubu.
+The short name is missing.	Chybí krátký název.
 The successor is not in this parts list	Nástupce není v tomto seznamu artiklů
+The symbol the function is placed with; by its kind: the built-in one	Symbol, se kterým se funkce umístí; podle druhu: vestavěný
 The symbols of the EPLAN macro of the part. What is set or removed here stays when the part is imported again.	Symboly makra EPLAN artiklu. Co se zde nastaví nebo odebere, zůstane i po novém importu artiklu.
 The web editor sets no cookies. It keeps your settings and the data to restore your work in the storage of your browser; clearing the site data of the browser removes them.	Webový editor neukládá žádné soubory cookie. Vaše nastavení a data pro obnovení vaší práce uchovává v úložišti vašeho prohlížeče; vymazáním dat webu v prohlížeči je odstraníte.
 This part is an accessory	Tento díl je příslušenství
+This short name is already that of {}.	Tento krátký název už má {}.
 To find updates, OpenECraft asks GitHub for the latest release when it starts, unless you switch that off in the settings; GitHub receives the IP address of your computer.	Aby OpenECraft našel aktualizace, dotazuje se při spuštění služby GitHub na nejnovější vydání, pokud to v nastavení nevypnete; GitHub přitom obdrží IP adresu vašeho počítače.
 Top group	Hlavní skupina
 Top group {}, product group {}, subgroup {}	Hlavní skupina {}, skupina produktů {}, podskupina {}

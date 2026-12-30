@@ -336,6 +336,9 @@ Pfeilspitze, ein abgehender dahinter, sodass ein ankommender am linken Ende eine
 und ein abgehender am rechten beide nach rechts zeigen und sich verbinden. Ein Wechsel des
 Typs behält Name, Drähte und Anschlusspunkt. *Nach dem Pfeil* nimmt den Typ wieder weg.
 Befehl: `set_interruption_direction`.
+Unter dem Typ zeigen die Eigenschaften, worauf Unterbrechungspunkte verweisen, und ändern
+es für das ganze Projekt (Befehl: `set_cross_references --interruptions`). Der Typ bestimmt
+die Querverweise nur in einer Kette; bei einer anderen Wahl sagen es die Eigenschaften.
 Sind mehrere Punkte ausgewählt, geben die Eigenschaften allen einen Namen oder jedem
 seinen eigenen (Enter: der nächste). Befehl: `rename_interruption_points`.
 
@@ -435,7 +438,8 @@ Koordinatenfeld in der Statusleiste (`x y` vom Basispunkt oder `@dx dy` relativ 
 Punkt, `@Länge<Winkel` in Grad, die Eingabetaste wirkt wie ein Klick des aktuellen Werkzeugs, im leeren Feld beendet sie die Form); *Start ›
 Ausrichten* (Kanten oder Mitten), *Verteilen* (gleichmäßig, horizontal oder vertikal),
 *Auswahl verschieben um…* und *Mehrfach kopieren…* (n Kopien in festem Abstand, neue
-Kennzeichen und Klemmennummern);
+Kennzeichen und Klemmennummern; der Abstand wird in mm eingegeben oder, mit *Mit der Maus platzieren*, durch den
+Klick bestimmt, der die erste Kopie platziert, bis dahin mit einer Vorschau aller Kopien);
 angehängte Leitungsenden folgen. Befehle: `align_items`, `distribute_items`, `copy_items`.
 *Start › In den Vordergrund* und *In den Hintergrund* zeichnen die ausgewählten Symbole,
 Texte, Bilder und Formen über oder unter die anderen ihrer Art (Befehle `bring_to_front`,
@@ -556,17 +560,21 @@ und DXF- / DWG-Export gleich gezeichnet; die Linie endet an der Basis einer gesc
 oder gefüllten Spitze.
 
 **Linientypen:** neben den eingebauten durchgezogenen, gestrichelten, Strichpunkt-,
-punktierten und Strich-Punkt-Punkt-Linien hat ein Projekt eine **Linientyptabelle**
-(Fenster Ebenen, *Linientypen*; Kommandozeile / MCP: `list_line_types`, `set_line_type`,
-`remove_line_type`). Ein Eintrag hat ein Muster in mm (über 0 ein Strich, unter 0 eine
-Lücke, 0 ein Punkt, z. B. `6 -1.2 0.4 -1.2`), eine Musterlänge, die es streckt, einen
-Farbindex (AutoCAD-Farbe 1 bis 255) für die Linien ohne eigene Farbe und eine Projektion:
-an jeder Ecke neu oder durchlaufend über den ganzen Umriss (Kurven laufen immer durch).
-Eine Form erhält einen Linientyp und ihre eigene Musterlänge in ihren Eigenschaften
-(*Linientyp*, *Musterlänge*; `set_shape_line_type`), eine Ebene im Fenster Ebenen
-(`set_layer_line_type`). Die Muster werden als Striche gezeichnet, auf dem Bildschirm und im
-PDF-, SVG- und DXF- / DWG-Export gleich. Projekte ohne die Tabelle werden wie bisher
-geschrieben; ältere Versionen zeichnen eine solche Linie gestrichelt.
+punktierten und Strich-Punkt-Punkt-Linien hat ein Projekt eine **Linientyptabelle** (Fenster
+Ebenen, *Linientypen*; Kommandozeile / MCP: `list_line_types`, `set_line_type`,
+`rename_line_type`, `remove_line_type`). Ein Eintrag hat einen Namen, der in der Tabelle
+eingetippt wird (z. B. *Beistellung Kunde*): Formen, Ebenen, Seitenvorlagen, Makros des
+Projekts und Revisionsstile, die den Linientyp verwenden, behalten ihn beim Umbenennen; der
+Name darf nicht leer sein und nicht der eines anderen Linientyps (Groß- und Kleinschreibung
+zählt nicht) oder eines eingebauten. Dazu hat er ein Muster in mm (über 0 ein Strich, unter 0
+eine Lücke, 0 ein Punkt, z. B. `6 -1.2 0.4 -1.2`), eine Musterlänge, die es streckt, einen
+Farbindex (AutoCAD-Farbe 1 bis 255) für die Linien ohne eigene Farbe und eine Projektion: an
+jeder Ecke neu oder durchlaufend über den ganzen Umriss (Kurven laufen immer durch). Eine Form
+erhält einen Linientyp und ihre eigene Musterlänge in ihren Eigenschaften (*Linientyp*,
+*Musterlänge*; `set_shape_line_type`), eine Ebene im Fenster Ebenen (`set_layer_line_type`).
+Die Muster werden als Striche gezeichnet, auf dem Bildschirm und im PDF-, SVG- und DXF- /
+DWG-Export gleich. Projekte ohne die Tabelle werden wie bisher geschrieben; ältere Versionen
+zeichnen eine solche Linie gestrichelt.
 
 **Segmenttabelle:** Die Eigenschaften einer Linie, Polylinie, eines Polygons, Splines,
 Rechtecks, Kreises, einer Ellipse, eines Bogens oder Kreissektors listen ihre Punkte mit
@@ -659,7 +667,10 @@ entlang, auf ihre andere Seite oder nach außen neben die Leitung verschoben, wo
 Grafik des Symbols, Leitungen, benachbarte Symbole oder die anderen Texte des Symbols im
 Weg sind. Eine Bezeichnung eines ausgewählten Symbols ziehen, um sie von Hand zu
 platzieren, oder in *Eigenschaftsplatzierung* für jede links, rechts, oben oder unten
-wählen; *Zurücksetzen* stellt die automatische Platzierung wieder her. Die Platzierung
+wählen; *Zurücksetzen* stellt die automatische Platzierung wieder her. Auf einer gewählten
+Seite rückt eine Bezeichnung an der Zuleitung entlang so weit aus dem Symbol heraus, bis
+sie dessen Grafik nicht mehr berührt; eine gezogene bleibt genau dort, wo sie abgelegt
+wurde. Die Platzierung
 dreht und spiegelt sich mit dem Symbol und verschiebt nie den Anschlusspunkt. Befehl:
 `place_pin_label`. Die Bezeichnung eines Symbols mit einem einzigen Anschlusspunkt (wie
 eines Geräteanschlusspunkts) wird frei gezogen und behält ihre Ausrichtung.

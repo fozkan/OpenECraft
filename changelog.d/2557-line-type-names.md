@@ -1,0 +1,1 @@
+- **Names of line types:** the name of a line type is typed in the table *Line types* of the Layers pane (command `rename_line_type`), e.g. *Supplied by customer* instead of *Line type 1*. Shapes, layers, page templates, macros of the project and revision styles that use it keep it, in one undo step. An empty name, a built-in one and one another line type has are refused (#2557).

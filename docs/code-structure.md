@@ -87,6 +87,7 @@ Where the code of each feature lives. [architecture.md](architecture.md) describ
 | `crates/openecraft-core/src/export3d.rs` | 3D scene of the panel layout |
 | `crates/openecraft-formats/src/export3d.rs` | glTF, STEP, IGES, IFC, JT, Parasolid and SolidCraft export of the scene |
 | `crates/openecraft-model/src/solidcraft.rs` | SolidCraft designs (`.sc`): container, design JSON, meshes and the model cache read (bodies placed by their components), meshes written as a design |
+| `crates/openecraft-parts/src/front_view.rs` | The 2D front view of a part drawn from its 3D model: visible edges, outlines and colour borders joined to lines |
 | `crates/openecraft-parts/src/ifc.rs` | IFC import of part models (small STEP physical file reader) |
 | `crates/openecraft-parts/src/bmecat.rs` | BMEcat catalog import with ETIM / eCl@ss features (small XML reader in `xml.rs`) |
 | `crates/openecraft-parts/src/bundled.rs` | Manufacturer catalogs shipped with OpenECraft (parts folders `catalogs/<id>/`, their files included by `build.rs`): installed by the parts server, used by the example projects |

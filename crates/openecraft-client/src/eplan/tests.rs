@@ -149,7 +149,7 @@ fn accessories_of_the_portal_are_linked_to_their_part() {
     let body = enclosure_with_accessories(true).to_string();
     let acc = with_lang_en(|| decode_accessories("rit.1502000", response(200, &body))).unwrap();
     let listed: Vec<(&str, &str, &str, &str)> = acc.accessories.iter().map(|p| (p.number.as_str(), p.description.as_str(), p.manufacturer.as_str(), p.portal_id.as_str())).collect();
-    assert_eq!(listed, [("RIT.2508020", "Wall mounting bracket", "RIT", "995329"), ("RIT.2584100", "AX pole mounting", "RIT", "1016655")]);
+    assert_eq!(listed, [("RIT.2508020", "Wall mounting bracket", "Rittal", "995329"), ("RIT.2584100", "AX pole mounting", "Rittal", "1016655")]);
     assert_eq!(acc.accessories[0].top_group, TopGroup::Mechanics);
     assert!(acc.fits.is_empty());
     // Another part: none.
@@ -409,4 +409,14 @@ fn rittal_enclosures_of_the_portal_become_enclosures() {
         // Only the terminal box comes without its mounting plate.
         assert_eq!(e.no_implicit_plate, p.number == "RIT.1502000", "{}", p.number);
     }
+}
+
+#[test]
+fn a_manufacturer_is_shown_by_name_and_filtered_by_its_short_name() {
+    let filter = |maker: &str| query_string(&PartQuery { manufacturer: Some(maker.into()), ..Default::default() });
+    assert!(filter("Siemens").contains("filter%5Bmanufacturer%5D=SIE&"), "{}", filter("Siemens"));
+    assert!(filter("SIE").contains("filter%5Bmanufacturer%5D=SIE&"));
+    assert!(filter("VEL").contains("filter%5Bmanufacturer%5D=VEL&"));
+    let made = |short: &str| part(&json!({ "id": "1", "attributes": { "part_number": "X.1", "manufacturer": { "short_name": short } } }), &[]).manufacturer;
+    assert_eq!((made("SIE").as_str(), made("VEL").as_str()), ("Siemens", "VEL"));
 }

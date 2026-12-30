@@ -300,6 +300,9 @@ behind it, so that an incoming point at the left end of a conductor and an outgo
 its right end both point to the right and connect. Changing the type keeps name, wires and
 connection point. *From the arrow* takes the type away again. Command:
 `set_interruption_direction`.
+Below the type the properties show what interruption points refer to and change it, for the
+whole project (command: `set_cross_references --interruptions`). The type decides the cross
+references only in a chain; with another choice the properties say so.
 With several points selected, the properties give all of them one name or each its own
 (Enter: the next one). Command: `rename_interruption_points`.
 
@@ -386,7 +389,8 @@ them; a
 coordinate field in the status bar (`x y` from the base point or `@dx dy` relative to the last
 point, `@length<angle` in degrees, Enter acts like a click of the current tool, Enter on the empty field ends the shape); *Home › Align* (edges or
 centres), *Distribute* (evenly, horizontally or vertically), *Move selection by…*
-and *Multiple copy…* (n copies at a fixed distance, new tags and terminal numbers);
+and *Multiple copy…* (n copies at a fixed distance, new tags and terminal numbers; the distance typed in mm or, with *Place with the
+mouse*, given by the click that places the first copy, with a preview of all copies until then);
 attached wire ends follow. Commands: `align_items`, `distribute_items`, `copy_items`.
 *Home › Bring to front* and *Send to back* draw the selected symbols, texts, pictures and
 shapes over or under the others of their kind (commands `bring_to_front`, `send_to_back`); *Bring
@@ -494,17 +498,20 @@ the line width (2.5 mm long, ten times the width of wider lines), follows a curv
 drawn alike on screen and in the PDF, SVG and DXF / DWG export; the line stops at the base
 of a closed or filled head.
 
-**Line types:** besides the built-in solid, dashed, dash-dot, dotted and dash-dot-dot
-lines a project has a **line-type table** (Layers pane, *Line types*; command line / MCP:
-`list_line_types`, `set_line_type`, `remove_line_type`). An entry has a pattern in mm
-(above 0 a stroke, below 0 a gap, 0 a dot, e.g. `6 -1.2 0.4 -1.2`), a pattern length that
-stretches it, a colour index (AutoCAD colour 1 to 255) for the lines without a colour of
-their own, and a projection: anew at every corner or continuous along the whole outline
-(curves always run on). A shape takes a line type and its own pattern length in its
-properties (*Line type*, *Pattern length*; `set_shape_line_type`), a layer in the Layers
-pane (`set_layer_line_type`). The patterns are drawn as strokes, alike on screen and in the
-PDF, SVG and DXF / DWG export. Projects without the table are written as before; older
-versions draw such a line dashed.
+**Line types:** besides the built-in solid, dashed, dash-dot, dotted and dash-dot-dot lines a
+project has a **line-type table** (Layers pane, *Line types*; command line / MCP:
+`list_line_types`, `set_line_type`, `rename_line_type`, `remove_line_type`). An entry has a
+name, typed in the table (e.g. *Supplied by customer*): shapes, layers, page templates, macros
+of the project and revision styles that use the line type keep it when it is renamed; the name
+must not be empty, that of another line type (upper and lower case count as the same) or a
+built-in one. It also has a pattern in mm (above 0 a stroke, below 0 a gap, 0 a dot, e.g.
+`6 -1.2 0.4 -1.2`), a pattern length that stretches it, a colour index (AutoCAD colour 1 to
+255) for the lines without a colour of their own, and a projection: anew at every corner or
+continuous along the whole outline (curves always run on). A shape takes a line type and its
+own pattern length in its properties (*Line type*, *Pattern length*; `set_shape_line_type`), a
+layer in the Layers pane (`set_layer_line_type`). The patterns are drawn as strokes, alike on
+screen and in the PDF, SVG and DXF / DWG export. Projects without the table are written as
+before; older versions draw such a line dashed.
 
 **Segment table:** the properties of a line, polyline, polygon, spline, rectangle, circle,
 ellipse, arc or sector list its points with their coordinates (from the base point of the
@@ -585,8 +592,9 @@ Connection point designations are placed beside the lead of their connection poi
 moved along it, to its other side or out beside the wire where the symbol's graphics,
 wires, nearby symbols or the symbol's other texts are in the way. Drag one of a
 selected symbol to place it by hand, or choose left, right, above or below for each
-in *Property placement*; *Reset* returns it to automatic placement. The placement
-turns and mirrors with the symbol and never moves the connection point. Command:
+in *Property placement*; *Reset* returns it to automatic placement. On a chosen side a
+designation is moved along the lead, out of the symbol, as far as it takes to clear the
+symbol's graphics; one you dragged stays exactly where you put it. The placement turns and mirrors with the symbol and never moves the connection point. Command:
 `place_pin_label`. The designation of a symbol with a single connection point (such as a
 device connection point) is dragged freely and keeps its alignment.
 

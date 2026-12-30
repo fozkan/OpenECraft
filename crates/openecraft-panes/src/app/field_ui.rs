@@ -7,7 +7,7 @@ use crate::handles::{Handle, Handles, Turn};
 use crate::session::Session;
 use egui::{pos2, vec2, Color32, Pos2, RichText};
 use openecraft_api::Plugins;
-use openecraft_canvas::text_host::Screen;
+use openecraft_canvas::{grid::Grid, text_host::Screen};
 use openecraft_core::field::{self, AccessoryKind, BondKind, Field, Outline, SegmentKind};
 use openecraft_core::geom::{p, P};
 use openecraft_core::grips::polygon;
@@ -365,18 +365,7 @@ fn field_plant(session: &Session, fu: &mut FieldUi, ui: &mut egui::Ui, field: &m
     let to_screen = |x: f32, y: f32| pos2(origin.x + x * UNITS * zoom, origin.y + y * UNITS * zoom);
     // Grid every metre (every 10 m when zoomed out).
     let step = if zoom * UNITS < 8.0 { 10.0 } else { 1.0 };
-    let (x0, y0) = to_world(rect.min);
-    let (x1, y1) = to_world(rect.max);
-    let mut gx = (x0 / step).floor() * step;
-    while gx <= x1 {
-        painter.line_segment([to_screen(gx, y0), to_screen(gx, y1)], (1.0, pal.grid));
-        gx += step;
-    }
-    let mut gy = (y0 / step).floor() * step;
-    while gy <= y1 {
-        painter.line_segment([to_screen(x0, gy), to_screen(x1, gy)], (1.0, pal.grid));
-        gy += step;
-    }
+    Grid { area: rect, origin, step: step * UNITS * zoom, major: 1 }.draw(&painter, pal.paper, pal.line);
     let mut d = EguiDraw { painter: &painter, origin, zoom, pal: &pal, force: None, mirror: None, textures: None, links: Vec::new() };
     field::draw::draw(&mut d, &session.prj, &session.analysis.field, p(0.0, 0.0), UNITS, fu.cable.as_deref());
     let hl = Color32::from_rgb(230, 120, 20);

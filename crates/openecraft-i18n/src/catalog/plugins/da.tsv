@@ -535,8 +535,6 @@ Identifier, e.g. A1 or CAB1	Betegnelse, f.eks. A1 eller CAB1
 Ids of interruption points	Id'er for afbrydelsespunkter
 Ids of page items	Id'er for sideelementer
 Ids of symbols and connection symbols (default: all symbols of the page)	Id'er for symboler og forbindelsessymboler (standard: alle symboler på siden)
-Ids of the cable ducts and routing paths to run through, in order, and of the door crossings to take, comma separated	ID'er på kabelkanaler og føringsveje, der skal gennemløbes i rækkefølge, og på dørovergange, der skal bruges, kommasepareret
-Ids of the cable ducts, routing paths and door crossings to avoid, comma separated	ID'er på kabelkanaler, føringsveje og dørovergange, der skal undgås, kommasepareret
 Ids of the kept content (default: all of it)	Id'er for det bevarede indhold (standard: det hele)
 Illuminance on the working plane the field is to reach, in lx; without: what the room asks for	Belysningsstyrke på arbejdsplanet, som feltet skal nå, i lx; uden: det, rummet kræver
 Illuminance outside that half of the daylight hours of a year reach, in lx; 0: not known	Belysningsstyrke udenfor, som halvdelen af et års dagslystimer når, i lx; 0: ikke kendt
@@ -1202,6 +1200,7 @@ Removes the rule	Fjerner reglen
 Removes the wiring marks of wires that no longer exist	Fjerner ledningsføringsmarkeringer for ledninger, der ikke længere findes
 Renames a device with all its functions	Omdøber en enhed med alle dens funktioner
 Renames a layer together with the layer of its items	Omdøber et lag sammen med laget for dets elementer
+Renames a line type of the line-type table; the shapes, layers, page templates, macros and revision styles that use it keep it	Omdøber en linjetype i linjetypetabellen; de former, lag, sideskabeloner, makroer og revisionsstile, der bruger den, beholder den
 Renames a structure identifier in the whole project: pages, devices, cables, definition and work areas	Omdøber en strukturbetegnelse i hele projektet: sider, enheder, kabler, definition og arbejdsområder
 Renames a title block of the project; the pages, page templates, plot frames and page types that chose it follow	Omdøber et tegningshoved i projektet; sider, sideskabeloner, plotrammer og sidetyper, der valgte det, følger med
 Renames the bus system	Omdøber bussystemet

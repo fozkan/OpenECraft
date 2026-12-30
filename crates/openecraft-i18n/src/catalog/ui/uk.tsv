@@ -20,12 +20,14 @@ Add language	Додати мову
 Add marked parts to the parts database ({})	Додати позначені вироби до бази даних виробів ({})
 Add restricted area	Додати заборонену зону
 Add to the parts database	Додати до бази даних виробів
+Added or changed by you	Додано або змінено вами
 Adds the macros of the file to the macro library	Додає макроси з файлу до бібліотеки макросів
 All parts are up to date	Усі вироби актуальні
 Already in the parts database	Уже є в базі даних виробів
 An accessory cannot have accessories of its own.	Приладдя не може мати власного приладдя.
 Apply {} updates	Застосувати оновлення ({})
 Areas of the enclosure kept free of devices (placing) or of cutouts and holes (cut-out); place and size in the coordinates of the face, as its items have them.	Зони корпусу без пристроїв (розміщення) або без вирізів і отворів (виріз); положення й розмір у координатах грані, як у її елементів.
+Change {}	Змінити {}
 Check the parts database for updates	Перевірити базу даних виробів на оновлення
 Checking for part updates…	Перевірка оновлень виробів…
 Clearance front	Відстань спереду
@@ -41,8 +43,10 @@ Copy report	Копіювати звіт
 Copy screenshot	Копіювати знімок екрана
 Corner radius	Радіус кута
 Could not save the screenshot: {}	Не вдалося зберегти знімок екрана: {}
+Create from the 3D model	Створити з 3D-моделі
 Cut-out	Виріз
 Datasheet (URL)	Технічний паспорт (URL)
+Delete {}	Видалити {}
 Deleted catalog {}	Каталог {} видалено
 Deleted part {}	Виріб {} видалено
 Deleted user {}	Користувача {} видалено
@@ -54,6 +58,8 @@ Door cutouts	Вирізи у дверцятах
 Downloaded {} ({} bytes)	{} завантажено ({} байтів)
 Downloading parts…	Завантаження виробів…
 Drag it onto a schematic page to place it, an enclosure also into Enclosures and rooms	Перетягніть на сторінку схеми, щоб розмістити, корпус також у Шафи та приміщення
+Draws the edges of the 3D model that are visible from the front	Креслить ребра 3D-моделі, видимі спереду
+Drop every added, changed and deleted entry?	Скасувати всі додані, змінені та видалені записи?
 EPLAN numbers	Номери EPLAN
 EPLAN product groups	Групи продуктів EPLAN
 Expected result (optional)	Очікуваний результат (необов'язково)
@@ -77,6 +83,7 @@ Import PNG / JPG…	Імпортувати PNG / JPG…
 Import STL / OBJ / STEP / IGES / IFC / JT…	Імпортувати STL / OBJ / STEP / IGES / IFC / JT…
 Import SVG / DXF…	Імпортувати SVG / DXF…
 Import its model…	Імпортувати її модель…
+Imports enter the long name (Siemens) for the short name (SIE) as manufacturer and supplier, the export to EPLAN writes the short name. Stored parts are not rewritten.	Імпорт записує замість короткої назви (SIE) повну (Siemens) як виробника й постачальника, експорт до EPLAN пише коротку назву. Збережені вироби не переписуються.
 In the door in front of the part when it is mounted on the mounting plate	У дверцятах перед виробом, коли його встановлено на монтажній панелі
 In the door, when they differ from the cutouts	У дверцятах, якщо вони відрізняються від вирізів
 Insert the list complete	Вставляти список повністю
@@ -94,6 +101,7 @@ Loading favorites…	Завантаження вибраного…
 Loading the history…	Завантаження журналу…
 Loading users…	Завантаження користувачів…
 Loading {}…	Завантаження {}…
+Long name	Повна назва
 Makes it the main function, which is placed when no variant is chosen	Робить його головною функцією, яка розміщується, коли варіант не вибрано
 Mark for adding to the parts database	Позначити для додавання до бази даних виробів
 Max. mm²	Макс. мм²
@@ -139,6 +147,7 @@ Report copied. Keep it to submit on GitHub when you are online.	Звіт ско�
 Report copied. Paste it into the GitHub issue form and submit it there.	Звіт скопійовано. Вставте його у форму issue на GitHub і надішліть там.
 Reporting a bug opens GitHub in your browser with the details the form shows; nothing is sent before.	Повідомлення про помилку відкриває GitHub у вашому браузері з відомостями, які показує форма; до цього нічого не надсилається.
 Reports are public. A GitHub account is needed to submit them.	Звіти публічні. Щоб надіслати їх, потрібен обліковий запис GitHub.
+Restore the built-in entries	Відновити вбудовані записи
 Restricted areas: {}	Заборонені зони: {}
 Retake screenshot	Зробити знімок екрана знову
 Review your report on GitHub and submit it there.	Перевірте звіт на GitHub і надішліть його там.
@@ -148,7 +157,7 @@ Save screenshot…	Зберегти знімок екрана…
 Save the file	Зберегти файл
 Saved part {}	Виріб {} збережено
 Saved the library {}	Бібліотеку {} збережено
-Saves the sign-in securely for this Windows user; OpenECraft, the command line and MCP use it. Signing out removes it.	Надійно зберігає вхід для цього користувача Windows; його використовують OpenECraft, командний рядок і MCP. Вихід видаляє його.
+Saves the sign-in securely for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Надійно зберігає вхід для цього користувача комп'ютера; його використовують OpenECraft, командний рядок і MCP. Вихід видаляє його.
 Saving favorites…	Збереження вибраного…
 Saving {}…	Збереження {}…
 Scale to the width of the part	Масштабувати за шириною виробу
@@ -161,9 +170,10 @@ Select a part to see its details.	Виберіть виріб, щоб перег
 Select a row, then click into the view to place it.	Виберіть рядок, потім клацніть у вигляді, щоб розмістити точку підключення.
 Server revision	Ревізія сервера
 Set as default	Зробити типовим
+Short name	Коротка назва
 Show everything (Home)	Показати все (Home)
 Signing out…	Вихід…
-Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it. Signing out removes it.	Виконує вхід через Cloudflare Access у веббраузері й зберігає вхід для цього користувача Windows; його використовують OpenECraft, командний рядок і MCP. Вихід видаляє його.
+Signs in with Cloudflare Access in the web browser and saves the sign-in for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Виконує вхід через Cloudflare Access у веббраузері й зберігає вхід для цього користувача комп'ютера; його використовують OpenECraft, командний рядок і MCP. Вихід видаляє його.
 Smallest conductor the clamp takes (0: not known)	Найменший провідник, який приймає клема (0: невідомо)
 Stands on the floor of a room	Стоїть на підлозі приміщення
 Stands on the floor of a room, like pumps, tanks and compressors	Стоїть на підлозі приміщення, як насоси, баки та компресори
@@ -174,22 +184,29 @@ Symbols already placed stay as they are; another import of the part does not bri
 Take {} values from the technical data	Перенести значення з технічних даних ({})
 Technical details	Технічні дані
 The 2D front view is used in the panel front view and on mounting layout pages, the 3D model in the 3D panel view. Both are fitted to the mounting data (width × height × depth).	2D-фронтальний вигляд використовується у фронтальному вигляді шафи та на сторінках плану монтажу, 3D-модель – у 3D-вигляді шафи. Обидва підганяються під дані монтажу (ширина × висота × глибина).
+The 3D model has no surface that is visible from the front.	3D-модель не має поверхні, видимої спереду.
+The 3D model has too many edges for a drawing.	3D-модель має забагато ребер для креслення.
 The address of the server and your settings are kept in your user folder on this computer; the access token and your password are not stored.	Адреса сервера та ваші параметри зберігаються у вашій папці користувача на цьому комп’ютері; токен доступу та ваш пароль не зберігаються.
 The drawing ({} × {} mm) differs from the mounting data ({} × {} mm); it is stretched to the mounting data.	Креслення ({} × {} мм) відрізняється від монтажних даних ({} × {} мм); воно розтягується до монтажних даних.
 The editor connects only to the servers you set up: parts servers, project servers, the EPLAN Data Portal and Autodesk Vault receive your requests, your sign-in and what you save to them. Their operators have privacy notices of their own.	Редактор підключається лише до серверів, які ви налаштовуєте: сервери виробів, сервери проєктів, EPLAN Data Portal і Autodesk Vault отримують ваші запити, ваші дані для входу і те, що ви на них зберігаєте. Їхні оператори мають власні повідомлення про конфіденційність.
 The file of the manufacturer with the light a luminaire sends in every direction; the lighting calculation uses it	Файл виробника зі світлом, яке світильник випромінює в кожному напрямку; його використовує розрахунок освітлення
+The long name is missing.	Не вказано повну назву.
 The model ({} × {} × {}) differs from the mounting data ({} × {} × {}); it is stretched to the mounting data.	Модель ({} × {} × {}) відрізняється від даних монтажу ({} × {} × {}); її розтягнуто відповідно до даних монтажу.
 The one exception is the preset parts server: the public parts server of the OpenECraft project, https://parts-server.openecraft.org, receives your requests and the IP address of your device when the program connects to it. Enter the address of another parts server to use that one instead.	Єдиний виняток — попередньо налаштований сервер деталей: публічний сервер деталей проєкту OpenECraft, https://parts-server.openecraft.org, отримує ваші запити та IP-адресу вашого пристрою, коли програма до нього підключається. Введіть адресу іншого сервера деталей, щоб використовувати його.
+The part is placed with this function. Without a mark it is placed with its default symbol variant or its first function. Click again to take the mark away.	Виріб розміщується з цією функцією. Без позначки він розміщується зі своїм типовим варіантом символу або першою функцією. Повторне клацання знімає позначку.
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	Керування виробами не встановлює файли cookie. Адреса сервера та ваші параметри зберігаються у сховищі вашого браузера; очищення даних сайту в браузері видаляє їх. Токен доступу та ваш пароль не зберігаються.
 The parts manager uses no tracking and no analytics; nothing is sent to the makers of OpenECraft.	Керування виробами не використовує відстеження та аналітику; розробникам OpenECraft нічого не надсилається.
 The parts server has no library {} yet	На сервері виробів ще немає бібліотеки {}
 The project does not have this symbol yet: place the variant first	У проєкті ще немає цього символу: спершу розмістіть варіант
 The report includes the version, the system and counts of what the open project holds, but no project contents. Review the details before sharing them.	Звіт містить версію, систему й кількість елементів відкритого проєкту, але не вміст проєкту. Перевірте дані, перш ніж ділитися ними.
 The screenshot is not attached by itself: copy or save it, then add it to the GitHub issue form.	Знімок екрана не додається сам: скопіюйте або збережіть його, а потім додайте у форму issue на GitHub.
+The short name is missing.	Не вказано коротку назву.
 The successor is not in this parts list	Наступника немає в цьому списку виробів
+The symbol the function is placed with; by its kind: the built-in one	Символ, з яким розміщується функція; за її видом: вбудований
 The symbols of the EPLAN macro of the part. What is set or removed here stays when the part is imported again.	Символи макросу EPLAN виробу. Те, що тут задано або вилучено, зберігається під час повторного імпорту виробу.
 The web editor sets no cookies. It keeps your settings and the data to restore your work in the storage of your browser; clearing the site data of the browser removes them.	Вебредактор не встановлює файли cookie. Він зберігає ваші параметри та дані для відновлення вашої роботи у сховищі вашого браузера; очищення даних сайту в браузері видаляє їх.
 This part is an accessory	Цей виріб — приладдя
+This short name is already that of {}.	Ця коротка назва вже зайнята: {}.
 To find updates, OpenECraft asks GitHub for the latest release when it starts, unless you switch that off in the settings; GitHub receives the IP address of your computer.	Щоб знайти оновлення, OpenECraft під час запуску запитує в GitHub останній випуск, якщо ви не вимкнете це в параметрах; при цьому GitHub отримує IP-адресу вашого комп’ютера.
 Top group	Основна група
 Top group {}, product group {}, subgroup {}	Основна група {}, група продуктів {}, підгрупа {}

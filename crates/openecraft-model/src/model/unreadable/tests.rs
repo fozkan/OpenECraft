@@ -232,3 +232,22 @@ fn what_defines_connections_and_cables_is_calculated_with() {
     let odd = calculated_with(&prj);
     assert!(["conn_defs[0]", "cable_defs[0]", "junctions[0]"].iter().all(|of| odd.iter().any(|path| path.contains(of))), "{odd:?}");
 }
+
+/// The conditions of the NFPA tables are whole numbers: one that is too large or no whole number is refused, a missing
+/// one is told.
+#[test]
+fn the_conditions_of_the_nfpa_tables_are_never_read_wrong_in_silence() {
+    let mut prj = project();
+    let nfpa = &mut prj.electrical.conditions.nfpa;
+    (nfpa.insulation, nfpa.terminals, nfpa.conductors) = (Some(75), Some(60), Some(6));
+    let (back, told) = Project::read_json_told(&prj.to_json()).unwrap();
+    assert!(told.is_empty() && back.electrical.conditions.nfpa == prj.electrical.conditions.nfpa, "{told:?}");
+    for field in ["insulation", "terminals", "conductors"] {
+        let pointer = format!("/electrical/conditions/nfpa/{field}");
+        for wrong in [serde_json::json!(1e39), serde_json::json!(5_000_000_000u64), serde_json::json!(-1), serde_json::json!(62.5)] {
+            assert!(Project::read_json(&with(&prj, &pointer, wrong.clone())).is_err(), "{field} {wrong}");
+        }
+        let (_, told) = Project::read_json_told(&with(&prj, &pointer, Value::Null)).unwrap();
+        assert!(told.len() == 1 && told[0].contains(&format!("electrical.conditions.nfpa.{field}")), "{field}: {told:?}");
+    }
+}

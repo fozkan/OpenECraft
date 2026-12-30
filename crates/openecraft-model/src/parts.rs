@@ -4,6 +4,7 @@
 
 use crate::model::Project;
 use crate::symbols::{self, Func};
+pub use crate::model::part_symbols::{check_function_symbol, function_symbol, function_symbols, part_symbol_as, symbol_users, Mismatch, SymbolUser};
 pub use openecraft_parts::*;
 use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet, HashMap};

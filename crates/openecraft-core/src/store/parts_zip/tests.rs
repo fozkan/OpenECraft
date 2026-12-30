@@ -103,3 +103,12 @@ fn parts_in_no_folder_are_checked_as_written() {
     let found: Vec<_> = parts_folder::check_unwritten(&[clash, bad_picture, part("ACME.K3")]).unwrap().into_iter().map(|(i, f)| (i, f.finding.check)).collect();
     assert_eq!(found, vec![(0, "clash"), (1, "read")]);
 }
+
+#[test]
+fn the_manufacturers_of_a_parts_database_are_left_out_of_a_catalog() {
+    let (fs, dir) = folder(&[part("ACME.K1")]);
+    let content = fs.read(&dir.join("parts/ACME/K1.json")).unwrap();
+    let bytes = zip_of(&[("db/parts/ACME/K1.json", &content), ("db/manufacturers.json", br#"{"ACME":"Acme"}"#)]);
+    let unpacked = unpack(&bytes).unwrap();
+    assert_eq!((unpacked.parts().len(), unpacked.file("manufacturers.json")), (1, None));
+}

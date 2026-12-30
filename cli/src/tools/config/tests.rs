@@ -139,6 +139,10 @@ fn macros_are_saved_listed_inserted_and_deleted_in_a_library_file() {
     assert!(run(&mut s, "save_macro", json!({ "macros": path, "page": page.name, "name": "Motor" })).unwrap_err().contains("Motor"));
     assert!(run(&mut s, "save_macro", json!({ "macros": path, "page": "nope", "name": "X" })).is_err());
 
+    let set = |s: &mut Session, name: &str, number: &str| run(s, "set_macro_number", json!({ "macros": path, "name": name, "number": number }));
+    assert_eq!(set(&mut s, "Motor", "1.10").unwrap()["number"], "1.10");
+    assert!(set(&mut s, "Feeder", "1.10").unwrap_err().contains("1.10"));
+    assert_eq!(set(&mut s, "Motor", "").unwrap()["number"], "Motors.Motor");
     let list = run(&mut s, "list_macros", json!({ "macros": path })).unwrap();
     let names: Vec<(&str, &str)> = list["macros"].as_array().unwrap().iter().map(|m| (m["name"].as_str().unwrap(), m["kind"].as_str().unwrap())).collect();
     assert_eq!(names, [("Feeder", "page"), ("Motor", "window")]);

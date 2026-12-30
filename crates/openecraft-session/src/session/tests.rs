@@ -541,6 +541,16 @@ fn opened(s: &mut Session, plugins: &Plugins) {
     }
 }
 
+/// Waits for the 3D routing of the opened project: it comes from a thread of its own, and the analysis is built again with it.
+fn routed(s: &mut Session, plugins: &Plugins) {
+    let start = std::time::Instant::now();
+    while s.routing() || s.analysis.routes_pending {
+        assert!(start.elapsed().as_secs() < 120, "the routing is not ready");
+        std::thread::sleep(std::time::Duration::from_millis(5));
+        s.refresh(plugins, false);
+    }
+}
+
 #[test]
 fn an_opened_project_is_analysed_in_the_background() {
     let plugins = Plugins::new(Vec::<String>::new());
@@ -734,6 +744,33 @@ fn edits_of_the_layout_are_routed_in_the_background() {
     }
     assert_eq!(s.analysis.routing, Analysis::build(&s.prj).routing, "as routed at once");
     assert_ne!(s.analysis.routing, before);
+}
+
+/// Issue #2342: the new name of a device had the routes searched again, and the analysis and the reports made a second time.
+#[test]
+fn a_retag_of_a_device_that_is_not_placed_searches_no_routes() {
+    use openecraft_core::engine::{Origin, PropRef, Value};
+    let plugins = Plugins::new(Vec::<String>::new());
+    let mut prj = demo_project();
+    let id = prj.new_id();
+    let mut free = openecraft_core::model::SymbolInst { id, sym: "coil".into(), pos: openecraft_core::geom::p(900.0, 900.0), ..Default::default() };
+    free.set_tag("-Q901");
+    let page = prj.pages.iter().position(|p| p.kind == PageKind::Schematic).unwrap();
+    prj.pages[page].symbols.push(free);
+    prj.sync_device_ids();
+    let mut s = Session::new(prj, None);
+    s.refresh(&plugins, false);
+    opened(&mut s, &plugins);
+    routed(&mut s, &plugins);
+    let before = s.analysis.routing.clone();
+    assert!(!before.items.is_empty());
+    for tag in ["-Q902", "-Q903"] {
+        s.edit_typed(Origin::Editor, "retag", |p| Ok(vec![TypedOp::set(p, id, PropRef::SymbolTag, Value::Text(tag.into())).unwrap()])).unwrap();
+        s.refresh(&plugins, false);
+        assert!(s.index.devices.contains_key(tag) && s.prj.names.contains_key(tag), "{tag} is analysed and named");
+        assert!(!s.analysis.routes_pending && !s.routing(), "{tag}: the routes are kept");
+        assert_eq!(s.analysis.routing, before);
+    }
 }
 
 #[test]
@@ -2026,6 +2063,12 @@ fn drain(queue: &Queue) {
     }
 }
 
+/// Runs the work queued first.
+fn drain_one(queue: &Queue) {
+    let work = queue.lock().unwrap().remove(0);
+    std::thread::spawn(work).join().unwrap();
+}
+
 /// A check that tells on which thread it ran and for which project name.
 struct Counting(Calls);
 
@@ -2261,7 +2304,11 @@ fn the_table_of_a_definition_on_the_page_shown_is_made_beside_the_window() {
     s.refresh(&plugins, false);
     let before = s.analysis.reports_computed();
     drain(&queue);
-    assert!(s.analysis.reports_computed() > before, "made by the build");
+    assert_eq!(s.analysis.reports_computed(), before, "the build makes no table");
+    s.refresh(&plugins, false);
+    assert_eq!(s.analysis.reports_computed(), before, "nor does the frame that shows it");
+    drain(&queue);
+    assert!(s.analysis.reports_computed() > before, "made by the job after it");
     settle(&mut s, &plugins, &queue);
     let table = page_table(&s.prj, &s.analysis, s.page).unwrap();
     assert!(!table.rows.is_empty() && table.rows.iter().all(|r| r[0] == "Edited"), "{:?}", table.rows);
@@ -2799,6 +2846,11 @@ fn a_report_that_declares_its_reads_is_kept_by_the_builds_beside_the_window() {
     assert_eq!(count(), 1);
     // The project info is not read: the build of the edit keeps the table.
     rename(&mut s, "Edited");
+    s.refresh(&plugins, false);
+    drain(&queue);
+    s.refresh(&plugins, false);
+    assert!(s.report_current(id) && s.reports_ready(&[id]) && s.making.is_over(), "there with the analysis, without a job and a copy for it");
+    assert!(queue.lock().unwrap().len() == 1 && !s.checking.is_empty(), "the checks wait for no table");
     settle(&mut s, &plugins, &queue);
     assert!(Arc::ptr_eq(&first, &s.report(id).expect("the table")));
     assert_eq!(count(), 1, "the build beside the window kept the table");
@@ -2841,7 +2893,7 @@ fn the_statistics_made_beside_the_window_count_the_issues_of_the_checks_that_end
         if s.reports_ready(&[id]) {
             break;
         }
-        drain(&queue);
+        drain_one(&queue);
     }
     assert!(!s.issues_current() && s.reports_ready(&[id]));
     settle(&mut s, &plugins, &queue);
@@ -2938,6 +2990,611 @@ fn a_report_the_registry_does_not_have_is_not_started_again_every_frame() {
         assert!(!s.report_pending(id), "no spinner for a report that is not there");
         assert!(queue.lock().unwrap().is_empty(), "no job is started again");
     }
+}
+
+/// A session with a queued runner whose window shows the report of [`Slow`], named after the project, as a page and that of
+/// [`Tally`] in a pane, both made for the name "First".
+fn with_two_tables() -> (Session, Plugins, Queue, Calls, [ReportId; 2]) {
+    let calls = Calls::default();
+    let mut plugins = Plugins::new(Vec::<String>::new());
+    plugins.add(&Slow(calls.clone()), openecraft_api::Origin::BuiltIn).unwrap();
+    plugins.add(&Tally(calls.clone()), openecraft_api::Origin::BuiltIn).unwrap();
+    let ids = [ReportId::new("slow_names"), ReportId::new("tally_report")];
+    let mut prj = demo_project();
+    prj.info.name = "First".into();
+    let page = openecraft_core::ops::add_page(&mut prj, PageKind::Report(ids[0]), 1);
+    let mut s = Session::new(prj, None);
+    s.page = page;
+    s.refresh(&plugins, false);
+    opened(&mut s, &plugins);
+    s.page = page;
+    let (runner, queue) = queued();
+    s.set_runner(Some(runner));
+    s.threaded = false;
+    // The time stands still: the checks wait for the tables however slow the computer is.
+    test_clock(&mut s);
+    s.report(ids[1]);
+    settle(&mut s, &plugins, &queue);
+    assert_eq!(s.report(ids[1]).unwrap().rows, [["First"]]);
+    calls.lock().unwrap().clear();
+    (s, plugins, queue, calls, ids)
+}
+
+/// The table the page shown is drawn from.
+fn drawn(s: &mut Session, id: ReportId) -> Option<Vec<Vec<String>>> {
+    s.draw_analysis(true);
+    let table = s.analysis.report(&s.prj, id).map(|t| t.rows.clone());
+    s.draw_analysis(false);
+    table
+}
+
+#[test]
+fn the_analysis_is_shown_before_its_tables_and_the_last_ones_are_never_taken_for_them() {
+    let (mut s, plugins, queue, calls, ids) = with_two_tables();
+    assert_eq!(drawn(&mut s, ids[0]).unwrap(), [["First"]]);
+    rename(&mut s, "Second");
+    s.refresh(&plugins, false);
+    drain(&queue);
+    s.refresh(&plugins, false);
+    assert!(s.analysis_current(), "the page can be drawn");
+    assert!(calls.lock().unwrap().is_empty(), "no table was made for it yet");
+    // The views show the last tables; no command takes them.
+    assert_eq!(drawn(&mut s, ids[0]).unwrap(), [["First"]]);
+    assert_eq!(s.report(ids[1]).unwrap().rows, [["First"]]);
+    assert!(!s.report_current(ids[1]) && !s.reports_ready(&[]) && !s.reports_ready(&ids));
+    assert!(s.checking(), "still at work");
+    assert_eq!(queue.lock().unwrap().len(), 1, "one job for the tables, the checks wait for it");
+    assert!(calls.lock().unwrap().is_empty(), "nothing is made in the frame");
+    drain_one(&queue);
+    s.refresh(&plugins, false);
+    assert!(s.report_current(ids[1]) && s.reports_ready(&ids));
+    assert!(s.checking() && !s.issues_current() && queue.lock().unwrap().len() == 1, "now the checks");
+    assert_eq!((drawn(&mut s, ids[0]).unwrap(), s.report(ids[1]).unwrap().rows.clone()), (vec![vec!["Second".to_string()]], vec![vec!["Second".to_string()]]));
+    let (here, ran) = (std::thread::current().id(), calls.lock().unwrap().clone());
+    assert!(ran.len() == 2 && ran.iter().all(|(t, name)| *t != here && name == "Second"), "each once: {ran:?}");
+    settle(&mut s, &plugins, &queue);
+    assert!(s.issues_current() && !s.checking());
+}
+
+#[test]
+fn the_last_table_is_not_drawn_after_pages_were_added() {
+    let (mut s, plugins, queue, _, ids) = with_two_tables();
+    s.edit(openecraft_core::engine::Origin::default(), "add_page", |p| _ = openecraft_core::ops::add_page(p, PageKind::Schematic, 0));
+    s.page = s.prj.pages.iter().position(|p| p.kind == PageKind::Report(ids[0])).unwrap();
+    s.refresh(&plugins, false);
+    drain(&queue);
+    s.refresh(&plugins, false);
+    assert!(s.analysis_current());
+    assert!(drawn(&mut s, ids[0]).is_none(), "its rows may lead to other pages");
+    s.draw_analysis(true);
+    assert!(s.analysis.awaits(ids[0]), "the page says that it is being generated");
+    s.draw_analysis(false);
+    drain(&queue);
+    s.refresh(&plugins, false);
+    assert_eq!(drawn(&mut s, ids[0]).unwrap(), [["First"]]);
+}
+
+#[test]
+fn an_edit_while_the_tables_are_made_has_them_made_of_the_newest_project() {
+    let (mut s, plugins, queue, calls, ids) = with_two_tables();
+    rename(&mut s, "Second");
+    s.refresh(&plugins, false);
+    drain(&queue);
+    s.refresh(&plugins, false);
+    // Before the tables are made: they are not made at all.
+    rename(&mut s, "Third");
+    s.refresh(&plugins, false);
+    drain(&queue);
+    assert!(calls.lock().unwrap().iter().all(|(_, name)| name != "Second"), "{calls:?}");
+    s.refresh(&plugins, false);
+    // After they were made, before a frame took them: they are not of the project any more.
+    drain(&queue);
+    rename(&mut s, "Fourth");
+    s.refresh(&plugins, false);
+    assert!(s.prj.info.name == "Fourth" && !s.report_current(ids[1]) && !s.reports_ready(&ids), "the edit stays");
+    settle(&mut s, &plugins, &queue);
+    assert!(s.reports_ready(&ids));
+    for id in ids {
+        assert_eq!(s.analysis.report(&s.prj, id).unwrap().rows, [["Fourth"]]);
+    }
+}
+
+#[test]
+fn a_command_that_builds_here_makes_the_tables_here_when_they_are_not_there() {
+    let (mut s, plugins, queue, _, ids) = with_two_tables();
+    rename(&mut s, "Second");
+    s.refresh(&plugins, false);
+    drain(&queue);
+    s.refresh(&plugins, false);
+    s.analysis_now(&plugins);
+    for id in ids {
+        assert_eq!(s.analysis.report(&s.prj, id).unwrap().rows, [["Second"]]);
+    }
+    settle(&mut s, &plugins, &queue);
+    s.report(ids[1]);
+    settle(&mut s, &plugins, &queue);
+    assert_eq!(s.report(ids[1]).unwrap().rows, [["Second"]], "a job of its own makes the one that was given up");
+}
+
+#[test]
+fn a_runner_without_threads_has_the_tables_in_the_frame_of_the_analysis() {
+    let (mut s, plugins, _, _, ids) = with_two_tables();
+    s.set_runner(Some(Runner::inline()));
+    rename(&mut s, "Second");
+    s.refresh(&plugins, false);
+    assert!(s.analysis_current() && !s.checking() && s.issues_current());
+    assert!(s.report_current(ids[1]) && s.reports_ready(&ids));
+    assert_eq!(drawn(&mut s, ids[0]).unwrap(), [["Second"]]);
+}
+
+/// Two reports, each of which waits until the other one is being made too, and one that panics beside the window.
+struct Together(Arc<std::sync::Barrier>);
+
+impl openecraft_api::Plugin for Together {
+    fn info(&self) -> openecraft_api::Info {
+        openecraft_api::Info { id: "together".into(), name: openecraft_api::Text::Borrowed("Together"), version: "1".into(), description: openecraft_api::Text::Borrowed("") }
+    }
+
+    fn register(&self, reg: &mut openecraft_api::Registry) -> Result<(), String> {
+        for name in ["together_a", "together_b"] {
+            let both = self.0.clone();
+            reg.report(name, "Together", move |_, _| {
+                both.wait();
+                let mut table = Table::new(["Name"]);
+                table.push(vec![name.into()], None);
+                Ok(table)
+            });
+        }
+        let here = std::thread::current().id();
+        reg.report("alone", "Alone", move |_, _| {
+            assert_eq!(std::thread::current().id(), here, "fails on a worker");
+            Ok(Table::new(["Name"]))
+        });
+        Ok(())
+    }
+}
+
+#[test]
+fn the_tables_are_made_at_the_same_time_and_one_that_fails_leaves_the_others() {
+    // Two of them wait for each other: with one thread they would wait for ever.
+    if analysis::threads() < 3 {
+        return;
+    }
+    let mut plugins = Plugins::new(Vec::<String>::new());
+    plugins.add(&Together(Arc::new(std::sync::Barrier::new(2))), openecraft_api::Origin::BuiltIn).unwrap();
+    let mut s = Session::new(demo_project(), None);
+    s.refresh(&plugins, false);
+    opened(&mut s, &plugins);
+    let (runner, queue) = queued();
+    s.set_runner(Some(runner));
+    s.threaded = false;
+    let ids = ["alone", "together_a", "together_b"].map(ReportId::new);
+    // Wanted by a pane, without the jobs that make one table each.
+    s.reports.get_mut().unwrap().wanted.extend(ids);
+    rename(&mut s, "Edited");
+    s.refresh(&plugins, false);
+    settle(&mut s, &plugins, &queue);
+    for id in &ids[1..] {
+        assert!(s.report_current(*id));
+        assert_eq!(s.report(*id).unwrap().rows, [[id.as_str()]]);
+    }
+    assert!(s.analysis_current() && !s.report_current(ids[0]));
+    assert!(s.issues_current(), "the checks came although a table failed");
+    assert!(s.report(ids[0]).is_some(), "made here, where a failure shows");
+}
+
+/// Every report of the program made at the same time as the others has the table it has when they are made one after the
+/// other, and the analysis shown gives it.
+#[test]
+fn tables_made_at_the_same_time_are_those_made_one_after_the_other() {
+    let plugins = Plugins::new(Vec::<String>::new());
+    let prj = demo_project();
+    let analysed = || analyse(&prj, &mut QueryDb::default(), None, plugins.reports_of(&prj), |_, _, _| Vec::new(), &|_| {});
+    let (alone, mut shown) = (analysed(), analysed());
+    let ids: Vec<ReportId> = alone.reports().iter().map(|r| ReportId::new(&r.name)).collect();
+    let copy = shown.copy();
+    let made = analysis::par_map(&ids, |id| copy.compute_report(&prj, *id).expect("registered"));
+    made.into_iter().for_each(|made| shown.put_report(made));
+    let computed = shown.reports_computed();
+    for id in ids {
+        let (a, b) = (alone.report(&prj, id).unwrap(), shown.report(&prj, id).unwrap());
+        assert!(*a == *b, "{}", id.as_str());
+    }
+    assert_eq!(shown.reports_computed(), computed, "the analysis shown makes none again");
+}
+
+#[test]
+fn a_report_block_gets_its_pages_after_the_tables_in_the_step_of_the_change() {
+    use openecraft_core::model::ReportKind;
+    let plugins = Plugins::new(Vec::<String>::new());
+    let mut s = Session::new(demo_project(), None);
+    s.refresh(&plugins, false);
+    opened(&mut s, &plugins);
+    let at = s.prj.pages.len();
+    openecraft_core::ops::add_page(&mut s.prj.test_edit(), PageKind::Report(ReportKind::DeviceList.into()), at);
+    openecraft_core::report_blocks::continue_page(&mut s.prj.test_edit(), &s.analysis, at, true).unwrap();
+    s.commit(true);
+    s.refresh(&plugins, false);
+    s.commit(true);
+    let of_block = |s: &Session| s.prj.pages.iter().filter(|p| p.report.as_ref().is_some_and(|r| !r.block.is_empty())).count();
+    let pages = of_block(&s);
+    routed(&mut s, &plugins);
+    let (runner, queue) = queued();
+    s.set_runner(Some(runner));
+    s.threaded = false;
+    settle(&mut s, &plugins, &queue);
+    let remove = |s: &mut Session| {
+        let last = s.prj.pages.iter().rposition(|p| p.report.as_ref().is_some_and(|r| !r.block.is_empty())).unwrap();
+        s.prj.test_edit().pages.remove(last);
+        s.commit(true);
+    };
+    remove(&mut s);
+    let steps = s.history.undo_steps();
+    s.refresh(&plugins, false);
+    drain(&queue);
+    s.refresh(&plugins, false);
+    assert!(s.analysis_current() && of_block(&s) == pages - 1 && !s.reports_ready(&[]), "the block waits for its table");
+    settle(&mut s, &plugins, &queue);
+    assert_eq!((of_block(&s), s.history.undo_steps()), (pages, steps), "in the undo step of the change");
+    // An edit that comes before the table: the build after it brings the page, and the edit stays.
+    remove(&mut s);
+    s.refresh(&plugins, false);
+    drain(&queue);
+    s.refresh(&plugins, false);
+    rename(&mut s, "Edited meanwhile");
+    settle(&mut s, &plugins, &queue);
+    assert_eq!((of_block(&s), s.prj.info.name.as_str()), (pages, "Edited meanwhile"));
+}
+
+/// The language switched and switched back before the build for it was taken: that build is not adopted, and the block of the
+/// analysis shown still gets its pages, and the project its checks. Also when the last table was taken in a frame of the other
+/// language, in which neither could start.
+#[test]
+fn a_report_block_whose_tables_were_stopped_for_a_build_nobody_takes_gets_its_pages() {
+    use openecraft_core::model::ReportKind;
+    let plugins = Plugins::new(Vec::<String>::new());
+    let mut s = Session::new(demo_project(), None);
+    s.refresh(&plugins, false);
+    opened(&mut s, &plugins);
+    let at = s.prj.pages.len();
+    openecraft_core::ops::add_page(&mut s.prj.test_edit(), PageKind::Report(ReportKind::DeviceList.into()), at);
+    openecraft_core::report_blocks::continue_page(&mut s.prj.test_edit(), &s.analysis, at, true).unwrap();
+    s.commit(true);
+    s.refresh(&plugins, false);
+    s.commit(true);
+    let of_block = |s: &Session| s.prj.pages.iter().filter(|p| p.report.as_ref().is_some_and(|r| !r.block.is_empty())).count();
+    routed(&mut s, &plugins);
+    let (runner, queue) = queued();
+    s.set_runner(Some(runner));
+    s.threaded = false;
+    settle(&mut s, &plugins, &queue);
+    let pages = of_block(&s);
+    for tables_made in [false, true] {
+        let last = s.prj.pages.iter().rposition(|p| p.report.as_ref().is_some_and(|r| !r.block.is_empty())).unwrap();
+        s.prj.test_edit().pages.remove(last);
+        s.commit(true);
+        let steps = s.history.undo_steps();
+        s.refresh(&plugins, false);
+        drain(&queue);
+        s.refresh(&plugins, false);
+        assert!(s.analysis_current() && !s.making.is_over(), "the analysis is shown, its tables are being made");
+        if tables_made {
+            drain(&queue);
+        }
+        let (shown, now) = (s.analysis.id, openecraft_i18n::lang());
+        let other = if now == openecraft_i18n::Lang::De { openecraft_i18n::Lang::En } else { openecraft_i18n::Lang::De };
+        openecraft_i18n::with_lang(other, || s.refresh(&plugins, false));
+        assert!(s.making.is_over() && s.checks_waiting.is_none(), "stopped for the build in the other language");
+        drain(&queue);
+        s.refresh(&plugins, false);
+        assert!(s.analysis.id == shown && of_block(&s) == pages - 1, "that build was not adopted");
+        assert!(!s.reports_ready(&[]), "a print waits for the pages");
+        settle(&mut s, &plugins, &queue);
+        assert!(s.reports_ready(&[]) && s.issues_current(), "tables made before: {tables_made}");
+        assert_eq!((of_block(&s), s.history.undo_steps()), (pages, steps));
+    }
+}
+
+/// A report that declares its reads and fails, as a plugin whose program does not answer; tells on which thread it ran.
+struct Unanswered(Calls);
+
+impl openecraft_api::Plugin for Unanswered {
+    fn info(&self) -> openecraft_api::Info {
+        openecraft_api::Info { id: "unanswered".into(), name: openecraft_api::Text::Borrowed("Unanswered"), version: "1".into(), description: openecraft_api::Text::Borrowed("") }
+    }
+
+    fn register(&self, reg: &mut openecraft_api::Registry) -> Result<(), String> {
+        let calls = self.0.clone();
+        reg.report("unanswered", "Unanswered", |_, _| Ok(Table::default()));
+        reg.reads(&[Area::Pages], None, move |_| {
+            calls.lock().unwrap().push((std::thread::current().id(), String::new()));
+            Ok(Table { failed: true, ..Default::default() })
+        });
+        Ok(())
+    }
+}
+
+#[test]
+fn a_report_that_failed_is_not_asked_again_by_the_window_after_a_setting_changed() {
+    use openecraft_core::settings::{stamp, with_levels, Levels, UNDO_STEPS};
+    let calls = Calls::default();
+    let mut plugins = Plugins::new(Vec::<String>::new());
+    plugins.add(&Unanswered(calls.clone()), openecraft_api::Origin::BuiltIn).unwrap();
+    let id = ReportId::new("unanswered");
+    let mut prj = demo_project();
+    let at = prj.pages.len();
+    let page = openecraft_core::ops::add_page(&mut prj, PageKind::Report(id), at);
+    let mut s = Session::new(prj, None);
+    s.page = page;
+    s.refresh(&plugins, false);
+    opened(&mut s, &plugins);
+    s.page = page;
+    let (runner, queue) = queued();
+    s.set_runner(Some(runner));
+    s.threaded = false;
+    calls.lock().unwrap().clear();
+    let before = stamp();
+    for (edits, name) in [(1, "First"), (2, "Second")] {
+        rename(&mut s, name);
+        s.refresh(&plugins, false);
+        settle(&mut s, &plugins, &queue);
+        assert!(drawn(&mut s, id).is_some());
+        let levels = Levels { user: [(UNDO_STEPS.to_string(), "4321".to_string())].into(), ..Default::default() };
+        with_levels(levels, || {
+            assert_ne!(stamp(), before, "the setting counts");
+            assert!(drawn(&mut s, id).is_some());
+        });
+        assert_eq!(calls.lock().unwrap().len(), edits, "asked once for each analysis");
+    }
+    let here = std::thread::current().id();
+    assert!(calls.lock().unwrap().iter().all(|(thread, _)| *thread != here));
+}
+
+/// Three reports that declare that they read the pages and show the description of the first one.
+struct Descriptions;
+
+impl openecraft_api::Plugin for Descriptions {
+    fn info(&self) -> openecraft_api::Info {
+        openecraft_api::Info { id: "descriptions".into(), name: openecraft_api::Text::Borrowed("Descriptions"), version: "1".into(), description: openecraft_api::Text::Borrowed("") }
+    }
+
+    fn register(&self, reg: &mut openecraft_api::Registry) -> Result<(), String> {
+        for name in ["in_a_pane", "on_a_page", "asked_later"] {
+            reg.report(name, "Descriptions", |_, _| Ok(Table::default()));
+            reg.reads(&[Area::Pages], None, |rd| {
+                let mut table = Table::new(["Description"]);
+                table.push(vec![rd.view(&[Area::Pages]).pages[0].description.clone()], None);
+                Ok(table)
+            });
+        }
+        Ok(())
+    }
+}
+
+/// The window draws a report page from a project with a description still being typed before the tables of the analysis are
+/// made, also after another job made one of the same pages: a table without the text is not kept for the pages with it.
+#[test]
+fn a_table_made_while_a_text_is_typed_is_not_taken_for_one_of_the_text() {
+    for another_job in [false, true] {
+        let mut plugins = Plugins::new(Vec::<String>::new());
+        plugins.add(&Descriptions, openecraft_api::Origin::BuiltIn).unwrap();
+        let [pane, page, later] = ["in_a_pane", "on_a_page", "asked_later"].map(ReportId::new);
+        let mut prj = demo_project();
+        let at = prj.pages.len();
+        openecraft_core::ops::add_page(&mut prj, PageKind::Report(page), at);
+        let mut s = Session::new(prj, None);
+        s.refresh(&plugins, false);
+        opened(&mut s, &plugins);
+        let (runner, queue) = queued();
+        s.set_runner(Some(runner));
+        s.threaded = false;
+        s.report(pane);
+        settle(&mut s, &plugins, &queue);
+        s.edit(openecraft_core::engine::Origin::default(), "describe_page", |p| p.pages[0].description = "Before".into());
+        s.refresh(&plugins, false);
+        // While it is built: to the report page, and a description typed, the field still focused.
+        s.page = at;
+        let mut next = Project::clone(&s.prj);
+        next.pages[0].description = "Typed".into();
+        let ops = openecraft_core::engine::diff(&s.prj, &next);
+        s.apply_typed(ops).unwrap();
+        drain(&queue);
+        s.refresh(&plugins, false);
+        assert!(s.analysis_current() && s.has_open_ops() && s.making.waits_for(pane) && !s.making.waits_for(page));
+        if another_job {
+            s.report(later);
+            let job = queue.lock().unwrap().pop().unwrap();
+            std::thread::spawn(job).join().unwrap();
+        }
+        // The page is drawn before the job starts, then the job makes the table of the pane.
+        assert!(drawn(&mut s, page).is_some());
+        drain(&queue);
+        s.refresh(&plugins, false);
+        assert!(s.report_current(pane));
+        assert_eq!(s.report(pane).unwrap().rows, [["Before"]], "of the project the analysis was built from");
+        assert!(s.commit(true));
+        s.refresh(&plugins, false);
+        settle(&mut s, &plugins, &queue);
+        assert!(s.report_current(pane) && s.reports_ready(&[pane]));
+        assert_eq!(s.report(pane).unwrap().rows, [["Typed"]], "another job: {another_job}");
+        assert_eq!(s.analysis.report(&s.prj, pane).unwrap().rows, [["Typed"]]);
+    }
+}
+
+/// How the tables of an analysis end before its checks start.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum TablesEnd {
+    /// The last one was taken.
+    Taken,
+    /// A command needed the analysis at once and stopped them.
+    Stopped,
+    /// The front end took its runner back while they were made.
+    NoRunner,
+}
+
+/// [`with_two_tables`] with a check that counts its runs.
+fn with_two_tables_and_a_check() -> (Session, Plugins, Queue, Calls, Calls) {
+    let (mut s, mut plugins, queue, tables, _) = with_two_tables();
+    let checked = Calls::default();
+    plugins.add(&Counting(checked.clone()), openecraft_api::Origin::BuiltIn).unwrap();
+    s.invalidate();
+    settle(&mut s, &plugins, &queue);
+    assert_eq!(named(&s), ["First"]);
+    tables.lock().unwrap().clear();
+    checked.lock().unwrap().clear();
+    (s, plugins, queue, tables, checked)
+}
+
+/// An edit whose analysis is shown and whose tables wait for a thread, their job the only one in the queue.
+fn shown_without_tables(s: &mut Session, plugins: &Plugins, queue: &Queue, name: &str) {
+    rename(s, name);
+    s.refresh(plugins, false);
+    drain(queue);
+    s.refresh(plugins, false);
+    assert!(s.analysis_current() && !s.making.is_over() && s.checks_waiting.is_some());
+    assert!(s.checking.is_empty() && queue.lock().unwrap().len() == 1, "the checks are not started");
+    assert!(s.checking() && !s.issues_current() && !s.issues_outdated(), "they are on their way");
+}
+
+/// The checks start once the tables are over, however these end; they find what those of a project without tables find, once,
+/// and it is kept for the results cache of the folder.
+#[test]
+fn the_checks_start_once_the_tables_are_over() {
+    for end in [TablesEnd::Taken, TablesEnd::Stopped, TablesEnd::NoRunner] {
+        let (mut s, plugins, queue, tables, checked) = with_two_tables_and_a_check();
+        shown_without_tables(&mut s, &plugins, &queue, "Second");
+        // A frame while they are made.
+        s.refresh(&plugins, false);
+        assert!(queue.lock().unwrap().len() == 1 && s.checking.is_empty(), "{end:?}");
+        match end {
+            TablesEnd::Taken => {
+                drain(&queue);
+                assert!(tables.lock().unwrap().len() == 2 && s.checking() && checked.lock().unwrap().is_empty(), "made, not taken yet");
+                s.refresh(&plugins, false);
+            }
+            TablesEnd::Stopped => {
+                s.analysis_now(&plugins);
+                assert_eq!(queue.lock().unwrap().len(), 2, "the job stopped and the checks");
+            }
+            TablesEnd::NoRunner => {
+                s.set_runner(None);
+                drain(&queue);
+                s.refresh(&plugins, false);
+            }
+        }
+        assert!(s.making.is_over() && s.checks_waiting.is_none(), "{end:?}");
+        assert_eq!(s.issues_current(), end == TablesEnd::NoRunner, "without a runner they ran in the frame");
+        settle(&mut s, &plugins, &queue);
+        assert!(s.issues_current() && !s.checking(), "{end:?}");
+        assert_eq!(checked.lock().unwrap().iter().map(|(_, name)| name.as_str()).collect::<Vec<_>>(), ["Second"], "{end:?}: once");
+        assert!(s.results.holds(s.history.rev), "{end:?}: kept for the results cache");
+        let mut fresh = Session::new(s.prj.project.clone(), None);
+        fresh.refresh(&plugins, false);
+        opened(&mut fresh, &plugins);
+        assert_eq!(s.analysis.issues, fresh.analysis.issues, "{end:?}");
+    }
+}
+
+/// A report that takes its time does not hold the checks back for longer than the limit: they start beside it, once, in the
+/// frame the front end is told to draw, and the tables come after them.
+#[test]
+fn the_checks_start_beside_tables_that_take_too_long() {
+    use super::tables::TABLES_FIRST;
+    use std::time::Duration;
+    let (mut s, plugins, queue, tables, checked) = with_two_tables_and_a_check();
+    let clock = test_clock(&mut s);
+    assert!(s.checks_due_in().is_none(), "no checks wait");
+    shown_without_tables(&mut s, &plugins, &queue, "Second");
+    assert_eq!(s.checks_due_in(), Some(Duration::from_millis(TABLES_FIRST)));
+    advance(&clock, TABLES_FIRST - 1);
+    s.refresh(&plugins, false);
+    assert!(s.checking.is_empty() && s.checks_due_in() == Some(Duration::from_millis(1)));
+    advance(&clock, 1);
+    assert_eq!(s.checks_due_in(), Some(Duration::ZERO));
+    s.refresh(&plugins, false);
+    assert!(s.checks_waiting.is_none() && !s.checking.is_empty() && !s.making.is_over() && s.checks_due_in().is_none());
+    assert_eq!(queue.lock().unwrap().len(), 2, "the tables and the checks");
+    // The checks end first.
+    let checks = queue.lock().unwrap().pop().unwrap();
+    std::thread::spawn(checks).join().unwrap();
+    s.refresh(&plugins, false);
+    assert!(s.issues_current() && named(&s) == ["Second"] && tables.lock().unwrap().is_empty());
+    assert!(s.checking() && !s.reports_ready(&[]), "the tables are still being made");
+    settle(&mut s, &plugins, &queue);
+    assert!(s.reports_ready(&[]) && s.issues_current() && tables.lock().unwrap().len() == 2);
+    // The wait starts anew with the next analysis; a clock set back ends it.
+    shown_without_tables(&mut s, &plugins, &queue, "Third");
+    assert_eq!(s.checks_due_in(), Some(Duration::from_millis(TABLES_FIRST)));
+    clock.fetch_sub(3_600_000, std::sync::atomic::Ordering::Relaxed);
+    s.refresh(&plugins, false);
+    assert!(s.checks_waiting.is_none() && !s.checking.is_empty() && !s.making.is_over());
+    // An edit that comes now stops both.
+    rename(&mut s, "Fourth");
+    s.refresh(&plugins, false);
+    assert!(s.checks_waiting.is_none() && s.checks_due_in().is_none(), "the build that is due wakes the front end");
+    settle(&mut s, &plugins, &queue);
+    assert_eq!(checked.lock().unwrap().iter().map(|(_, name)| name.as_str()).collect::<Vec<_>>(), ["Second", "Fourth"]);
+}
+
+/// The checks run, the language is switched, its build ends, and the language is switched back before a frame takes that
+/// build: the checks stopped for it are made up for. Checks that had ended are not run again.
+#[test]
+fn checks_stopped_for_a_build_nobody_takes_run_again() {
+    for ended in [false, true] {
+        let (mut s, plugins, queue, _, checked) = with_two_tables_and_a_check();
+        shown_without_tables(&mut s, &plugins, &queue, "Second");
+        drain(&queue);
+        s.refresh(&plugins, false);
+        assert!(s.making.is_over() && !s.checking.is_empty(), "the checks run");
+        if ended {
+            settle(&mut s, &plugins, &queue);
+        }
+        let (shown, now) = (s.analysis.id, openecraft_i18n::lang());
+        let other = if now == openecraft_i18n::Lang::De { openecraft_i18n::Lang::En } else { openecraft_i18n::Lang::De };
+        openecraft_i18n::with_lang(other, || s.refresh(&plugins, false));
+        assert!(s.checking.is_empty() && !s.rebuilding.is_empty(), "stopped for the build in the other language");
+        drain(&queue);
+        s.refresh(&plugins, false);
+        assert_eq!(s.analysis.id, shown, "that build was not adopted");
+        assert_eq!(s.checking(), !ended, "only checks that did not end are owed");
+        settle(&mut s, &plugins, &queue);
+        assert!(s.issues_current() && !s.issues_outdated() && s.analysis_current(), "ended before: {ended}");
+        assert_eq!(checked.lock().unwrap().iter().map(|(_, name)| name.as_str()).collect::<Vec<_>>(), ["Second"], "ended before: {ended}");
+    }
+}
+
+/// What makes the analysis shown one of the past drops the checks that wait for its tables: they never run.
+#[test]
+fn checks_that_wait_are_dropped_by_an_edit_and_by_another_project() {
+    let (mut s, plugins, queue, _, checked) = with_two_tables_and_a_check();
+    shown_without_tables(&mut s, &plugins, &queue, "Second");
+    rename(&mut s, "Third");
+    s.refresh(&plugins, false);
+    assert!(s.checks_waiting.is_none() && s.checking());
+    settle(&mut s, &plugins, &queue);
+    assert_eq!(named(&s), ["Third"]);
+    // The tables were made, and the edit comes before the frame that takes them.
+    shown_without_tables(&mut s, &plugins, &queue, "Fourth");
+    drain(&queue);
+    rename(&mut s, "Fifth");
+    s.refresh(&plugins, false);
+    assert!(s.checks_waiting.is_none());
+    settle(&mut s, &plugins, &queue);
+    // A command that builds here.
+    shown_without_tables(&mut s, &plugins, &queue, "Sixth");
+    rename(&mut s, "Seventh");
+    s.analysis_now(&plugins);
+    assert!(s.checks_waiting.is_none() && !s.checking.is_empty());
+    settle(&mut s, &plugins, &queue);
+    assert_eq!(checked.lock().unwrap().iter().map(|(_, name)| name.as_str()).collect::<Vec<_>>(), ["Third", "Fifth", "Seventh"]);
+    shown_without_tables(&mut s, &plugins, &queue, "Eighth");
+    s.threaded = true;
+    s.replace(demo_project(), None, None);
+    assert!(s.checks_waiting.is_none() && !s.checking());
+    s.refresh(&plugins, false);
+    opened(&mut s, &plugins);
+    settle(&mut s, &plugins, &queue);
+    assert!(s.issues_current() && checked.lock().unwrap().iter().all(|(_, name)| name != "Eighth"));
 }
 
 #[test]

@@ -1274,3 +1274,52 @@ fn a_part_of_the_project_is_deleted_only_when_nothing_uses_it() {
     assert!(refused(&p, &prj, "delete_project_part", json!({ "part": used })).contains("still used"));
     assert!(refused(&p, &prj, "delete_project_part", json!({ "part": "own.1" })).contains("not in the project"));
 }
+
+#[test]
+fn a_function_of_a_part_gets_its_symbol_and_the_mark_of_the_default() {
+    use crate::builtin::step_testing::{refused, setup, step};
+    use openecraft_core::parts::{FnKind, FunctionTemplate, Part};
+    use openecraft_core::symlib::{UserPin, UserSymbol};
+    let (p, mut prj) = setup();
+    let pins = ["1", "2"].map(|l| UserPin { label: l.into(), ..Default::default() }).to_vec();
+    prj.symbols.push(UserSymbol { key: "user:own_no".into(), name: "Own contact".into(), function_kind: Some(FnKind::No), pins, ..Default::default() });
+    let functions = vec![FunctionTemplate::new(FnKind::Coil, "A1 A2"), FunctionTemplate::new(FnKind::No, "13 14"), FunctionTemplate::new(FnKind::No, "23 24")];
+    prj.parts.push(Part { number: "T.K".into(), functions, ..Default::default() });
+    prj.parts.push(Part { number: "T.K-V2".into(), variant_of: "T.K".into(), ..Default::default() });
+    prj.normalize();
+    let page = prj.pages.iter().find(|p| p.is_editable()).unwrap().name.clone();
+
+    // One step each, which `step` undoes and redoes.
+    let prj = step(&p, &prj, "set_part_function", json!({ "part": "T.K", "function": 2, "symbol": "user:own_no" }), true, &[]);
+    let prj = step(&p, &prj, "set_part_function", json!({ "part": "T.K", "function": 3, "symbol": "user:own_no", "default": true }), true, &[]);
+    let list = |prj: &Project, part: &str| -> Vec<Value> { run(&mut with_project(prj.clone()), "list_part_functions", json!({ "part": part })).unwrap()["functions"].as_array().unwrap().clone() };
+    assert_eq!(list(&prj, "T.K")[2], json!({ "function": 3, "kind": "No", "pins": "23 24", "description": "", "symbol": "user:own_no", "default": true }));
+    assert_eq!(list(&prj, "T.K")[0]["default"], false);
+
+    // The part is placed with it, its other functions with theirs.
+    let mut s = with_project(prj.clone());
+    let placed = run(&mut s, "place_part", json!({ "page": page, "part": "T.K", "x": 100, "y": 100 })).unwrap();
+    let tag = placed["tag"].as_str().unwrap().to_string();
+    let symbol = |s: &Session, id: &Value| s.project().unwrap().pages.iter().flat_map(|p| &p.symbols).find(|x| Some(x.id) == id.as_u64()).map(|x| (x.sym.clone(), x.pins.join(" "))).unwrap();
+    assert_eq!(symbol(&s, &placed["id"]), ("user:own_no".to_string(), "23 24".to_string()));
+    let open = run(&mut s, "open_templates", json!({ "tag": tag })).unwrap();
+    assert_eq!(open, json!([{ "template": 1, "kind": "Coil", "pins": "A1 A2" }, { "template": 2, "kind": "No", "pins": "13 14", "symbol": "user:own_no" }]));
+    let contact = run(&mut s, "place_open_template", json!({ "tag": tag, "template": 2, "page": page, "x": 150, "y": 100 })).unwrap();
+    assert_eq!(symbol(&s, &contact["id"]), ("user:own_no".to_string(), "13 14".to_string()));
+
+    // A variant has functions of its own once one is changed; the base keeps its own.
+    let own = step(&p, &prj, "set_part_function", json!({ "part": "T.K-V2", "function": 3, "symbol": "", "default": false }), true, &[]);
+    assert_eq!(list(&own, "T.K-V2")[2]["symbol"], "");
+    assert_eq!(list(&own, "T.K"), list(&prj, "T.K"));
+
+    for (args, why) in [
+        (json!({ "part": "T.NONE", "function": 1 }), "Unknown part"),
+        (json!({ "part": "T.K", "function": 4, "default": true }), "has no function 4"),
+        (json!({ "part": "T.K", "function": 0, "default": true }), "has no function 0"),
+        (json!({ "part": "T.K", "function": 1, "symbol": "user:none" }), "no symbol of the project"),
+        (json!({ "part": "T.K", "function": 1, "symbol": "plc_in" }), "connection points"),
+    ] {
+        let err = refused(&p, &prj, "set_part_function", args);
+        assert!(err.contains(why), "{err}");
+    }
+}

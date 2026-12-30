@@ -8,6 +8,7 @@
 //! project and exchanged as JSON files.
 
 use openecraft_i18n::{tr, tr_fmt};
+use crate::conductors::Size;
 use crate::electrical::net_kind;
 use crate::model::*;
 use crate::parts::cabinet::number;
@@ -22,7 +23,7 @@ pub fn library() -> Vec<RuleSet> {
     use Op::*;
     let pe = |colors: &str, message: &str| Check::new(Scope::Connection, &[("kind", Equals, "PE"), ("color", NotEmpty, "")], ("color", OneOf, colors), Level::Warning, message);
     let n = |colors: &str, message: &str| Check::new(Scope::Connection, &[("kind", Equals, "N"), ("color", NotEmpty, "")], ("color", OneOf, colors), Level::Warning, message);
-    let dc = |colors: &str, message: &str| Check::new(Scope::Connection, &[("kind", OneOf, "DC+, DC-"), ("color", NotEmpty, "")], ("color", OneOf, colors), Level::Info, message);
+    let dc = |kinds: &str, colors: &str, message: &str| Check::new(Scope::Connection, &[("kind", OneOf, kinds), ("color", NotEmpty, "")], ("color", OneOf, colors), Level::Info, message);
     vec![
         RuleSet {
             id: "iec60204-1".into(),
@@ -41,7 +42,7 @@ pub fn library() -> Vec<RuleSet> {
             checks: vec![
                 pe("GNYE, GN-YE, GN/YE", tr("Protective conductors must be green-yellow (IEC 60204-1, 13.2.2)")),
                 n("BU, LBU", tr("Neutral conductors must be light blue (IEC 60204-1, 13.2.3)")),
-                dc("BU, DBU", tr("DC control circuits should be blue (IEC 60204-1, 13.2.4)")),
+                dc("DC+, DC-", "BU, DBU", tr("DC control circuits should be blue (IEC 60204-1, 13.2.4)")),
                 Check::new(Scope::Device, &[("tag", NotEmpty, "")], ("part", NotEmpty, ""), Level::Info, tr("Devices should have a part (IEC 60204-1, 17.2: parts list)")),
             ],
         },
@@ -58,18 +59,36 @@ pub fn library() -> Vec<RuleSet> {
             ],
         },
         RuleSet {
-            id: "ul508a".into(),
-            name: "UL 508A / NFPA 79".into(),
-            description: tr("Industrial control panels for North America: listed components, AWG cross-sections, conductor colours").into(),
-            source: "UL 508A, NFPA 79:2024".into(),
+            id: "nfpa79".into(),
+            name: "NFPA 79".into(),
+            description: tr("Electrical equipment of industrial machinery in North America: conductors sized with the tables of NFPA 79, smallest sizes by location, conductor colours").into(),
+            source: "NFPA 79:2024".into(),
             active: true,
             limits: LimitOverrides { min_cross_section_power: Some(2.08), min_cross_section_control: Some(0.82), ..Default::default() },
             checks: vec![
-                Check::new(Scope::Part, &[("current", NotEmpty, "")], ("certificates", Contains, "UL"), Level::Warning, tr("Components must be UL listed or recognized (UL 508A, 29)")),
                 pe("GN, GNYE", tr("Equipment grounding conductors must be green (NFPA 79, 13.2.2)")),
                 n("WH, GY", tr("Grounded conductors must be white or grey (NFPA 79, 13.2.3)")),
-                dc("BU", tr("DC control circuits should be blue (NFPA 79, 13.2.4)")),
+                dc("DC+", "BU", tr("Ungrounded DC control conductors are blue, another colour has to be stated in the panel (NFPA 79, 13.2.4.3)")),
+                dc("DC-", "WHBU, WH/BU, WH-BU", tr("The grounded DC conductor is white with a blue stripe; blue is only for an ungrounded one (NFPA 79, 13.2.3.2 and 13.2.4.3)")),
             ],
+        },
+        RuleSet {
+            id: "ul508a".into(),
+            name: "UL 508A".into(),
+            description: tr("Industrial control panels for North America: listed components, with the rules of NFPA 79").into(),
+            source: "UL 508A".into(),
+            active: true,
+            limits: LimitOverrides::default(),
+            checks: vec![Check::new(Scope::Part, &[("current", NotEmpty, "")], ("certificates", Contains, "UL"), Level::Warning, tr("Components must be UL listed or recognized (UL 508A, 29)"))],
+        },
+        RuleSet {
+            id: "nfpa70".into(),
+            name: "NFPA 70 (NEC)".into(),
+            description: tr("Electrical installations in North America: conductors sized with the tables of the National Electrical Code").into(),
+            source: "NFPA 70:2026".into(),
+            active: true,
+            limits: LimitOverrides::default(),
+            checks: Vec::new(),
         },
         RuleSet {
             id: "iso13849-1".into(),
@@ -98,15 +117,21 @@ pub fn library() -> Vec<RuleSet> {
 /// The rule sets the project is verified against: the selected libraries and the
 /// active customer rule sets.
 pub fn active(prj: &Project) -> Vec<RuleSet> {
-    let mut out: Vec<RuleSet> = library().into_iter().filter(|r| prj.electrical.standards.contains(&r.id)).collect();
+    let chosen = |id: &str| prj.electrical.standards.iter().any(|s| s == id);
+    // The set `ul508a` held the rules of NFPA 79 before they had one of their own.
+    let mut out: Vec<RuleSet> = library().into_iter().filter(|r| chosen(&r.id) || (r.id == "nfpa79" && chosen("ul508a"))).collect();
     out.extend(prj.electrical.rule_sets.iter().filter(|r| r.active).cloned());
     out
 }
 
 /// The limits in effect for the project.
 pub fn limits(prj: &Project) -> Limits {
+    limits_of(&active(prj))
+}
+
+fn limits_of(sets: &[RuleSet]) -> Limits {
     let mut l = Limits::default();
-    for r in active(prj) {
+    for r in sets {
         l.tighten(&r.limits);
     }
     l
@@ -343,13 +368,72 @@ pub fn verify_sets(prj: &Project, conns: &[Connection], sets: &[RuleSet]) -> Vec
     out
 }
 
+/// Where a conductor runs: in a `cable`, `inside` an enclosure (both ends at one location) or
+/// between locations, in a `raceway` or on the machine; `None`: an end has no location.
+fn place(prj: &Project, c: &Connection) -> Option<&'static str> {
+    let location = |p: crate::netlist::PinRef| {
+        let page = &prj.pages[p.page];
+        let own = crate::routing3d::location_of(&page.symbols[p.sym].tag);
+        if own.is_empty() { page.location.as_str() } else { own }
+    };
+    match () {
+        _ if !c.cable.is_empty() => Some("cable"),
+        _ if location(c.a).is_empty() || location(c.b).is_empty() => None,
+        _ if location(c.a) == location(c.b) => Some("inside"),
+        _ => Some("raceway"),
+    }
+}
+
+/// The nets of electronic inputs and outputs: those with a connection point of a PLC (not a potential,
+/// which feeds others too), and those that feed only sensors and contacts whose other side leads
+/// to such a net.
+fn electronic(prj: &Project, nl: &Netlist) -> BTreeSet<usize> {
+    use crate::parts::FnKind as K;
+    let symbol = |p: &crate::netlist::PinRef| &prj.pages[p.page].symbols[p.sym];
+    let kind = |p: &crate::netlist::PinRef| crate::functions::kind_of(prj, symbol(p));
+    let io = |p: &crate::netlist::PinRef| matches!(kind(p), Some(K::PlcInput | K::PlcOutput | K::PlcAnalogInput | K::PlcAnalogOutput));
+    let own: BTreeSet<usize> = nl.nets.iter().enumerate().filter(|(_, n)| !n.named && n.pins.iter().any(io)).map(|(i, _)| i).collect();
+    let feeds = |net: &crate::netlist::Net| {
+        let mut sensors = 0;
+        let only = net.pins.iter().all(|p| {
+            let s = symbol(p);
+            let Some(def) = prj.symbol(&s.sym) else { return false };
+            if s.func(&def).is_feedthrough() || !s.func(&def).has_tag() || crate::sizing::is_protective(prj, s) {
+                return true;
+            }
+            let signal = matches!(kind(p), Some(K::Sensor | K::SensorNc | K::Transmitter | K::No | K::Nc | K::PushbuttonNo | K::PushbuttonNc | K::SwitchNo | K::SwitchNc));
+            let leads = signal && (0..s.pins.len()).any(|j| j != p.pin && nl.pin_net.get(&(s.id, j)).is_some_and(|n| own.contains(n)));
+            sensors += usize::from(leads);
+            leads
+        });
+        only && sensors > 0
+    };
+    let fed: Vec<usize> = nl.nets.iter().enumerate().filter(|(_, n)| !n.named && feeds(n)).map(|(i, _)| i).collect();
+    own.into_iter().chain(fed).collect()
+}
+
 /// Connections below the smallest cross-section of their circuit (power: mains).
-fn cross_section_problems(prj: &Project, nl: &Netlist, conns: &[Connection], l: &Limits) -> Vec<Issue> {
-    if l.min_cross_section_power <= 0.0 && l.min_cross_section_control <= 0.0 {
+fn cross_section_problems(prj: &Project, nl: &Netlist, conns: &[Connection]) -> Vec<Issue> {
+    // Those of NFPA 79 depend on the location and the use of the conductor.
+    let (by_location, others): (Vec<RuleSet>, Vec<RuleSet>) = active(prj).into_iter().partition(|r| r.id == "nfpa79");
+    let l = limits_of(&others);
+    let tables = if by_location.is_empty() { None } else { crate::conductors::by_id(crate::conductors::NFPA_79) };
+    if l.min_cross_section_power <= 0.0 && l.min_cross_section_control <= 0.0 && tables.is_none() {
         return Vec::new();
     }
     let mains = crate::electrical::mains(prj, nl);
     let mut out = Vec::new();
+    let io = if tables.is_some() { electronic(prj, nl) } else { BTreeSet::new() };
+    let net_of = |c: &Connection| nl.pin_net.get(&(prj.pages[c.a.page].symbols[c.a.sym].id, c.a.pin)).copied();
+    // A connection of a potential that ends at an input or output is one too.
+    let at_io = |c: &Connection| {
+        use crate::parts::FnKind as K;
+        let ends = |p: &crate::netlist::PinRef| matches!(crate::functions::kind_of(prj, &prj.pages[p.page].symbols[p.sym]), Some(K::PlcInput | K::PlcOutput | K::PlcAnalogInput | K::PlcAnalogOutput));
+        net_of(c).is_some_and(|n| io.contains(&n)) || [c.a, c.b].iter().any(ends)
+    };
+    // Once for each net and size, not for each piece of a chain.
+    let mut told: BTreeSet<(Option<usize>, String, String)> = BTreeSet::new();
+    let mut unplaced: Option<(usize, u64, String, usize)> = None;
     for c in conns {
         let Some(mm2) = crate::production::cross_section_mm2(&c.cross_section) else { continue };
         let s = &prj.pages[c.a.page].symbols[c.a.sym];
@@ -364,13 +448,45 @@ fn cross_section_problems(prj: &Project, nl: &Netlist, conns: &[Connection], l: 
             };
             out.push(Issue::plain(Severity::Warning, message, Some((c.a.page, s.id))));
         }
+        let Some(t) = tables.filter(|_| net_kind(prj, &c.net) != PotentialKind::Pe) else { continue };
+        let usage = if power { "power" } else if at_io(c) { "io" } else { "control" };
+        let Ok(size) = Size::parse_us(&c.cross_section) else { continue };
+        let below = |least: Size| t.row_size(size).is_none_or(|s| s.mm2() + 1e-3 < least.mm2());
+        let all = || ["inside", "raceway", "cable"].into_iter().filter_map(|p| t.minimum(usage, p));
+        let at = match place(prj, c) {
+            Some(p) => t.minimum(usage, p),
+            // Too small wherever it runs, or a matter of the location.
+            None => {
+                let smallest = all().min_by(|a, b| a.0.mm2().total_cmp(&b.0.mm2()));
+                if smallest.is_some_and(|m| !below(m.0)) && all().any(|m| below(m.0)) {
+                    unplaced.get_or_insert((c.a.page, s.id, format!("{} – {}", pin_designation(prj, c.a), pin_designation(prj, c.b)), 0)).3 += 1;
+                }
+                smallest
+            }
+        };
+        let Some((least, section)) = at else { continue };
+        if below(least) && told.insert((net_of(c), c.cross_section.clone(), least.label())) {
+            let label = format!("{} – {}", pin_designation(prj, c.a), pin_designation(prj, c.b));
+            let args = (label, &c.cross_section, least.label(), t.title(), section);
+            let message = match usage {
+                "power" => tr_fmt!("{}: cross-section {} below the {} of power circuits ({}, {})", args.0, args.1, args.2, args.3, args.4),
+                "io" => tr_fmt!("{}: cross-section {} below the {} of electronic inputs and outputs ({}, {})", args.0, args.1, args.2, args.3, args.4),
+                _ => tr_fmt!("{}: cross-section {} below the {} of control circuits ({}, {})", args.0, args.1, args.2, args.3, args.4),
+            };
+            out.push(Issue::plain(Severity::Warning, message, Some((c.a.page, s.id))));
+        }
+    }
+    if let Some((page, id, label, n)) = unplaced {
+        // Once, not for each conductor.
+        let text = tr_fmt!("Smallest size not verified for {} conductors ({} and others): the location of their ends is not known, and it decides (NFPA 79, 12.6)", n, label);
+        out.push(Issue::plain(Severity::Warning, text, Some((page, id))));
     }
     out
 }
 
 /// Check messages of the rule sets.
 pub fn problems(prj: &Project, nl: &Netlist, conns: &[Connection]) -> Vec<Issue> {
-    let mut out = cross_section_problems(prj, nl, conns, &limits(prj));
+    let mut out = cross_section_problems(prj, nl, conns);
     out.extend(issues(&verify(prj, conns)));
     out
 }

@@ -63,7 +63,21 @@ fn minimum_cross_sections() {
     let issues = |k: &Kit| openecraft_analysis::checked_analysis(&k.prj).issues.into_iter().map(|i| i.message()).filter(|m| m.contains("power circuits")).collect::<Vec<_>>();
     assert!(issues(&k).is_empty());
     k.prj.electrical.standards.push("ul508a".into());
-    assert_eq!(issues(&k), ["-E1:1 – -E2:1: cross-section 1.5 mm² below the 2.08 mm² of power circuits"]);
+    // Between two locations it is 14 AWG, within one 16 AWG may do (its load is a matter of the sizing).
+    assert!(issues(&k).is_empty());
+    let set = |k: &mut Kit, cs: &str| k.prj.pages[0].wires.iter_mut().filter(|x| x.id == w).for_each(|x| x.cross_section = cs.into());
+    set(&mut k, "0.5 mm²");
+    assert_eq!(issues(&k), ["-E1:1 – -E2:1: cross-section 0.5 mm² below the 18 AWG of power circuits (NFPA 79:2024, 12.6.1.1 to 12.6.1.2)"]);
+    set(&mut k, "16 AWG");
+    let tag = |k: &mut Kit, id: u64, tag: &str| k.prj.pages[0].symbols.iter_mut().find(|s| s.id == id).unwrap().tag = tag.into();
+    // Without a location it decides nothing.
+    let all: Vec<String> = openecraft_analysis::checked_analysis(&k.prj).issues.into_iter().map(|i| i.message()).collect();
+    assert!(all.iter().any(|m| m.starts_with("Smallest size not verified for 1 conductors (-E1:1 – -E2:1 and others)")), "{all:?}");
+    tag(&mut k, e1, "+A1-E1");
+    tag(&mut k, e2, "+A2-E2");
+    assert_eq!(issues(&k), ["+A1-E1:1 – +A2-E2:1: cross-section 16 AWG below the 14 AWG of power circuits (NFPA 79:2024, 12.6.1)"]);
+    set(&mut k, "14 AWG");
+    assert!(issues(&k).is_empty());
 }
 
 #[test]
@@ -87,4 +101,30 @@ fn verification_against_a_standard() {
         k
     };
     assert!(verify_kit(&k).iter().find(|r| r.check.message.contains("green-yellow")).unwrap().failed.is_empty());
+}
+
+/// -F1 → a chain of position switches → an input of the PLC each: 22 AWG is right for inputs, also on the
+/// wire that feeds the switches; below 26 AWG the chain is told once, not at each piece.
+#[test]
+fn the_feed_of_sensors_is_part_of_the_inputs() {
+    let mut k = Kit::new();
+    k.prj.electrical.standards.push("nfpa79".into());
+    k.prj.pages[0].location = "A1".into();
+    let f = k.sym("cb1", 60.0, 40.0, "-F1", "");
+    let mut before = (f, "2".to_string());
+    for n in 0..4 {
+        let x = 100.0 + 40.0 * n as f32;
+        let (b, a) = (k.sym("limit", x, 60.0, &format!("-B{n}"), ""), k.sym("plc_in", x, 100.0, &format!("-A{n}"), "I0.0"));
+        let pins = |k: &Kit, id: u64| k.prj.pages[0].symbols.iter().find(|s| s.id == id).unwrap().pins.clone();
+        let (contact, input) = (pins(&k, b), pins(&k, a));
+        k.wire((before.0, &before.1), (b, &contact[0]));
+        k.wire((b, &contact[1]), (a, &input[0]));
+        before = (b, contact[0].clone());
+    }
+    let below = |k: &Kit| openecraft_analysis::checked_analysis(&k.prj).issues.into_iter().map(|i| i.message()).filter(|m| m.contains("(NFPA 79:2024, 12.6")).collect::<Vec<_>>();
+    k.prj.pages[0].wires.iter_mut().for_each(|w| w.cross_section = "22 AWG".into());
+    assert_eq!(below(&k), [""; 0]);
+    k.prj.pages[0].wires.iter_mut().for_each(|w| w.cross_section = "28 AWG".into());
+    let all = below(&k);
+    assert!(all.len() == 5 && all.iter().all(|m| m.contains("electronic inputs and outputs")), "the chain and four inputs: {all:?}");
 }

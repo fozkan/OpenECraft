@@ -109,8 +109,8 @@ fn swiss_terminals_stand_for_their_iec_terminals() {
         assert_eq!(openecraft_core::letter_codes::class_of_symbol(builtin(key).unwrap()), Some("terminal"), "{key}");
     }
     assert_eq!(openecraft_core::functions::default_for_symbol(&prj, "ch_term_pe").key, "fn.terminal_pe");
-    assert!(openecraft_core::strips::is_pe_symbol("ch_term_pe") && openecraft_core::strips::is_pe_symbol("term_pe"));
-    assert!(!openecraft_core::strips::is_pe_symbol("ch_term") && !openecraft_core::strips::is_pe_symbol("ch_term_n"));
+    assert!(openecraft_core::strips::is_pe_symbol(&prj, "ch_term_pe") && openecraft_core::strips::is_pe_symbol(&prj, "term_pe"));
+    assert!(!openecraft_core::strips::is_pe_symbol(&prj, "ch_term") && !openecraft_core::strips::is_pe_symbol(&prj, "ch_term_n"));
     assert_eq!(openecraft_core::item_schemes::symbol_set(Category::Ch), "ch");
 }
 

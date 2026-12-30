@@ -22,7 +22,7 @@
 
 use crate::productgroups::{self, Classification};
 use crate::xml::{self, Element};
-use crate::{Component, ConnectionPoint, Cutout, DrillingPattern, Exit, FnKind, FunctionTemplate, LinkKind, Part, PartLink, PlacedCutout};
+use crate::{Component, ConnectionPoint, Cutout, DrillingPattern, Exit, FnKind, FunctionTemplate, LinkKind, Manufacturers, Part, PartLink, PlacedCutout, BUILT_IN};
 use std::collections::{BTreeMap, HashMap};
 use std::fmt::Write;
 
@@ -401,12 +401,12 @@ fn rail_mounting(snap_height: f32, center_offset: f32, description: &str, others
     })
 }
 
-fn part_of(el: &Element, variant: Option<&Element>) -> Option<Part> {
+fn part_of(el: &Element, variant: Option<&Element>, makers: &Manufacturers) -> Option<Part> {
     // Values of the variant win over those of the part.
     let get = |name: &str| variant.and_then(|v| attr(v, name)).or_else(|| attr(el, name));
     let templates: Vec<&Element> = variant.into_iter().flat_map(|v| v.all("functiontemplate")).collect();
     let templates = if templates.is_empty() { el.all("functiontemplate").collect() } else { templates };
-    part_from(&get, templates)
+    part_from(&get, templates, makers)
 }
 
 /// The fields a part of an EPLAN project export (`O117` record) carries: the parts XML
@@ -496,10 +496,10 @@ pub fn from_project_properties(props: &BTreeMap<String, String>, templates: &[El
     let get = |name: &str| {
         PROJECT_FIELDS.iter().find(|(n, _)| *n == name).and_then(|(_, number)| props.get(*number)).map(String::as_str)
     };
-    part_from(&get, templates.iter().collect())
+    part_from(&get, templates.iter().collect(), &BUILT_IN)
 }
 
-fn part_from<'a>(get: &dyn Fn(&str) -> Option<&'a str>, templates: Vec<&Element>) -> Option<Part> {
+fn part_from<'a>(get: &dyn Fn(&str) -> Option<&'a str>, templates: Vec<&Element>, makers: &Manufacturers) -> Option<Part> {
     let text = |name: &str| get(name).map(language_text).unwrap_or_default();
     let number = text("P_ARTICLE_PARTNR");
     if number.is_empty() {
@@ -602,7 +602,7 @@ fn part_from<'a>(get: &dyn Fn(&str) -> Option<&'a str>, templates: Vec<&Element>
     }
     let texts = [part.description.clone(), part.note.clone()];
     crate::filter::complete_enclosure(&mut part, &[&texts[0], &texts[1]]);
-    crate::tidy::part(&mut part);
+    crate::tidy::part(&mut part, makers);
     Some(part)
 }
 
@@ -802,6 +802,11 @@ pub fn from_eplan_xml(text: &str) -> Result<Vec<Part>, String> {
 /// holes they refer to (`P_ARTICLE_REF_TERMINAL_NAME`, `P_ARTICLE_REF_CONSTRUCTION_NAME`) and
 /// their accessories (`<accessoryposition>`, also by an accessory list).
 pub fn from_eplan_documents(texts: &[&str]) -> Result<Vec<Part>, String> {
+    from_eplan_documents_with(texts, &BUILT_IN)
+}
+
+/// [`from_eplan_documents`] with the manufacturers of a parts database.
+pub fn from_eplan_documents_with(texts: &[&str], makers: &Manufacturers) -> Result<Vec<Part>, String> {
     let roots = texts.iter().map(|t| xml::parse(t.trim_start_matches('\u{feff}'))).collect::<Result<Vec<_>, _>>()?;
     let mut terminals = HashMap::new();
     let mut constructions = HashMap::new();
@@ -849,7 +854,7 @@ pub fn from_eplan_documents(texts: &[&str]) -> Result<Vec<Part>, String> {
         let assigned = variant_numbers(el);
         let mut read: Vec<(String, Part)> = Vec::new();
         for (v, (id, number)) in variants.into_iter().zip(assigned) {
-            let Some(mut part) = part_of(el, v) else { continue };
+            let Some(mut part) = part_of(el, v, makers) else { continue };
             if !number.is_empty() {
                 part.number = number;
             }
@@ -920,7 +925,7 @@ fn esc(s: &str) -> String {
 }
 
 /// The `P_ARTICLE_*` attributes of a part, the empty ones left out.
-fn attributes(p: &Part) -> Vec<(String, String)> {
+fn attributes(p: &Part, makers: &Manufacturers) -> Vec<(String, String)> {
     let c = productgroups::classify(p);
     let lang = |t: &str| if t.is_empty() { String::new() } else { format!("en_US@{t};") };
     // The text of the part goes out as English, as before, unless it has an English one besides.
@@ -931,12 +936,13 @@ fn attributes(p: &Part) -> Vec<(String, String)> {
         first + &more.iter().map(|(l, t)| format!("{l}@{t};")).collect::<String>()
     };
     let n = |v: f32| if v == 0.0 { String::new() } else { format!("{v}") };
+    let maker = |t: &str| makers.code(t).unwrap_or(t).to_string();
     let attrs = [
         ("P_ARTICLE_PARTNR", p.number.clone()),
         ("P_ARTICLE_TYPENR", p.type_number.clone()),
         ("P_ARTICLE_ORDERNR", p.order_number.clone()),
-        ("P_ARTICLE_MANUFACTURER", p.manufacturer.clone()),
-        ("P_ARTICLE_SUPPLIER", p.supplier.clone()),
+        ("P_ARTICLE_MANUFACTURER", maker(&p.manufacturer)),
+        ("P_ARTICLE_SUPPLIER", maker(&p.supplier)),
         ("P_ARTICLE_DESCR1", texts(&p.description, &p.descriptions)),
         ("P_ARTICLE_NOTE", texts(&p.note, &p.notes)),
         ("P_ARTICLE_ERPNR", if p.erp_number.is_empty() { p.identifier.clone() } else { p.erp_number.clone() }),
@@ -1037,8 +1043,8 @@ fn group_ids(group: &[&Part]) -> Vec<String> {
 
 /// Writes a part with its variants (`group`, the part first) as one `<part>`. The import gives a variant what it does not
 /// set from the `<part>`, so the `<part>` holds only what all of them have in common.
-fn write_group(out: &mut String, group: &[&Part], names: &Names) {
-    let all: Vec<Vec<(String, String)>> = group.iter().map(|p| attributes(p)).collect();
+fn write_group(out: &mut String, group: &[&Part], names: &Names, makers: &Manufacturers) {
+    let all: Vec<Vec<(String, String)>> = group.iter().map(|p| attributes(p, makers)).collect();
     let base = &group[0].number;
     let shared = |a: &(String, String)| all.iter().all(|v| v.contains(a));
     let common: Vec<_> = all[0].iter().filter(|a| a.0 == "P_ARTICLE_PARTNR" || shared(a)).cloned().collect();
@@ -1079,6 +1085,11 @@ fn write_group(out: &mut String, group: &[&Part], names: &Names) {
 /// A shared accessory list is not written: its accessories are positions of the parts that refer to it, as the import
 /// reads a list.
 pub fn to_eplan_xml(parts: &[Part]) -> String {
+    to_eplan_xml_with(parts, &BUILT_IN)
+}
+
+/// [`to_eplan_xml`] with the short names of the manufacturers of a parts database.
+pub fn to_eplan_xml_with(parts: &[Part], makers: &Manufacturers) -> String {
     let flat = parts.iter().any(Part::is_accessory_list).then(|| without_lists(parts));
     let parts = flat.as_deref().unwrap_or(parts);
     let by_number: HashMap<&str, &Part> = parts.iter().map(|p| (p.number.as_str(), p)).collect();
@@ -1099,12 +1110,12 @@ pub fn to_eplan_xml(parts: &[Part]) -> String {
     let mut out = String::from("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<partsmanagement>\n");
     for p in parts.iter().filter(|p| base_of(p).is_none()) {
         if let Some(group) = groups.get(p.number.as_str()) {
-            write_group(&mut out, group, &names);
+            write_group(&mut out, group, &names, makers);
             continue;
         }
         let p = crate::variant::resolve(p, &|n| by_number.get(n).copied());
         out.push_str("  <part");
-        write_attributes(&mut out, &attributes(&p));
+        write_attributes(&mut out, &attributes(&p, makers));
         let mut body = String::new();
         write_accessories(&mut body, &p, &names);
         write_components(&mut body, &p, &names);

@@ -10,6 +10,7 @@ use openecraft_i18n::tr_const;
 mod bench;
 mod building;
 mod cabinets;
+mod configured;
 mod connectors;
 mod lamp;
 mod metering;
@@ -42,7 +43,7 @@ pub struct Example {
 }
 
 /// The example projects, simple ones first.
-pub const EXAMPLES: [Example; 19] = [
+pub const EXAMPLES: [Example; 20] = [
     Example {
         key: "lamp_circuit",
         level: 1,
@@ -175,6 +176,13 @@ pub const EXAMPLES: [Example; 19] = [
         title: tr_const!("19 · Office lighting"),
         description: tr_const!("The lighting of an office floor: an open-plan office, a corridor and a meeting room with their uses, LED panels with a light distribution of their own and downlights as the fields the Lighting area arranges for the illuminance each use asks for; the lux map of the level, the report of the rooms with what they ask for and reach, the luminaires on the installation plan."),
         build: || synced(office_lighting::project()),
+    },
+    Example {
+        key: "configured_pump_station",
+        level: 20,
+        title: tr_const!("20 · Pump station from a configuration"),
+        description: tr_const!("Pages generated from a macro with components: a supply, a feeder for each pump and an enclosure heater. Change the number of pumps, their power or the heater in the configurator, see the plan and generate again; what was changed by hand stays."),
+        build: || synced(configured::project()),
     },
 ];
 

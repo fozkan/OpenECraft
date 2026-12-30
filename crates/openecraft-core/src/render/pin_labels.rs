@@ -4,7 +4,8 @@
 //! side the project or the page asks for, or else the symbol prefers for the connection
 //! point, first), shifted as the project or the page asks for (`settings::pin_label_placing`).
 
-use super::{props_bounds, tag_block_bounds, text_width, SMALL_SIZE};
+use super::{props_bounds, tag_block_bounds, SMALL_SIZE};
+use crate::draw::{baseline, CAP_HEIGHT};
 use crate::geom::{p, P, R};
 use crate::index::Index;
 use crate::model::{LabelSide, Project, SymbolInst, VAnchor};
@@ -12,6 +13,9 @@ use crate::symbols::{Anchor, Prim, SymbolDef};
 
 /// Clearance kept between a designation and lines around it.
 const CLEARANCE: f32 = 0.15;
+/// How far a designation may reach into the box of the symbol's other texts, which are whole lines,
+/// higher than their letters.
+const LINE_SPACE: f32 = 0.25;
 
 /// A connection point designation as drawn.
 #[derive(Clone, Debug, PartialEq)]
@@ -27,7 +31,7 @@ pub struct PinLabelPlace {
     /// Shift from the usual position of the side, in the symbol's own orientation
     /// (the offset placed by hand, or the one found by automatic placement).
     pub shift: P,
-    /// Estimated area of the text (picking and placement).
+    /// Area of the text (picking and placement).
     pub bounds: R,
 }
 
@@ -70,8 +74,8 @@ fn at_side(q: P, vertical: bool, inward: f32, side: LabelSide) -> (P, Anchor, VA
 
 /// Places tried in turn for automatic placement (page sides and distances inside
 /// the symbol): beside the lead (left of vertical, above horizontal leads), moved
-/// towards the connection point on short leads, then the other side of the lead,
-/// then outside the symbol beside the connected wire. The side the symbol prefers
+/// towards the connection point on short leads, then the other side of the lead, then
+/// a little further out than the point, then outside the symbol beside the connected wire. The side the symbol prefers
 /// for the connection point (`preferred`, on the page) comes first.
 fn candidates(vertical: bool, inward: f32, preferred: Option<LabelSide>) -> Vec<(LabelSide, f32)> {
     let (first, second, outside) = match (vertical, inward > 0.0) {
@@ -85,27 +89,29 @@ fn candidates(vertical: bool, inward: f32, preferred: Option<LabelSide>) -> Vec<
         // Only a place beside the lead moves inside; along the lead the depth is the same.
         if side == first || side == second { depths.iter().map(|d| (side, *d)).collect() } else { vec![(side, DEPTH)] }
     };
-    let usual = [first, second, outside].into_iter().flat_map(side_depths);
+    // Beside the point and a little out: clear of the graphics at the end of a lead of 1 mm.
+    let further = [(first, -0.25), (second, -0.25)];
+    let usual = [first, second].into_iter().flat_map(side_depths).chain(further).chain([(outside, DEPTH)]);
     match preferred {
         Some(side) => side_depths(side).into_iter().chain(usual.filter(|(s, _)| *s != side)).collect(),
         None => usual.collect(),
     }
 }
 
-/// Estimated area of a text of height `size`.
+/// Step in which a designation placed by hand is moved off the graphics of its symbol.
+const STEP: f32 = 0.05;
+
+/// Area of the letters of a text of height `size` as the exports draw them: from the baseline up
+/// to the height of the capitals.
 pub fn text_box(pos: P, text: &str, size: f32, anchor: Anchor, v: VAnchor) -> R {
-    let w = text_width(text, size);
+    let w = crate::text::drawn_width(text, size, false);
     let x0 = match anchor {
         Anchor::Left => pos.x,
         Anchor::Center => pos.x - w / 2.0,
         Anchor::Right => pos.x - w,
     };
-    let (y0, y1) = match v {
-        VAnchor::Top => (pos.y, pos.y + size * 0.8),
-        VAnchor::Middle => (pos.y - size * 0.4, pos.y + size * 0.4),
-        VAnchor::Bottom => (pos.y - size * 0.8, pos.y),
-    };
-    R::from_points(p(x0, y0), p(x0 + w, y1))
+    let base = pos.y + size * baseline(v);
+    R::from_points(p(x0, base - size * CAP_HEIGHT), p(x0 + w, base))
 }
 
 /// What a designation should keep clear of.
@@ -114,12 +120,13 @@ struct Obstacles {
     segments: Vec<(P, P)>,
     circles: Vec<(P, f32, bool)>,
     boxes: Vec<R>,
+    /// The tag block and the placed properties.
+    texts: Vec<R>,
 }
 
 impl Obstacles {
-    /// Graphics of the symbol, wires and other symbols near it, its tag block and
-    /// placed properties.
-    fn around(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, s: &SymbolInst) -> Obstacles {
+    /// Graphics of the symbol.
+    fn graphics(def: &SymbolDef, s: &SymbolInst) -> Obstacles {
         let mut o = Obstacles::default();
         let w = |q: P| s.pos + q.transform(s.rot, s.mirror);
         for prim in &def.prims {
@@ -145,6 +152,13 @@ impl Obstacles {
                 Prim::Field { .. } | Prim::PropertyBlock(_) | Prim::When { .. } => {}
             }
         }
+        o
+    }
+
+    /// Graphics of the symbol, wires and other symbols near it, its tag block and
+    /// placed properties.
+    fn around(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, s: &SymbolInst) -> Obstacles {
+        let mut o = Obstacles::graphics(def, s);
         let bounds = s.bounds(def);
         let near = bounds.expand(8.0);
         if page_i >= prj.pages.len() {
@@ -158,14 +172,15 @@ impl Obstacles {
         }
         let others = page.symbols_in(&near).filter(|(x, _)| x.id != s.id && (x.pos.x - s.pos.x).abs() < 60.0 && (x.pos.y - s.pos.y).abs() < 60.0);
         o.boxes.extend(others.map(|(_, bounds)| bounds));
-        o.boxes.extend(tag_block_bounds(prj, idx, page_i, def, s));
-        o.boxes.extend(props_bounds(prj, page_i, s, Some(def)));
+        o.texts.extend(tag_block_bounds(prj, idx, page_i, def, s));
+        o.texts.extend(props_bounds(prj, page_i, s, Some(def)));
         o
     }
 
-    /// Number of obstacles in the way of a text in `r`.
-    fn hits(&self, r: &R) -> usize {
-        let r = r.expand(CLEARANCE);
+    /// Number of obstacles in the way of a text in `r` that keeps `clearance` from lines.
+    fn hits(&self, r: &R, clearance: f32) -> usize {
+        let texts = self.texts.iter().filter(|b| b.overlaps(&r.expand(-LINE_SPACE))).count();
+        let r = r.expand(clearance);
         let segments = self.segments.iter().filter(|(a, b)| r.crosses(*a, *b)).count();
         let circles = self
             .circles
@@ -176,7 +191,7 @@ impl Obstacles {
                 near <= *rad && (*fill || far >= *rad)
             })
             .count();
-        segments + circles + self.boxes.iter().filter(|b| b.overlaps(&r)).count()
+        texts + segments + circles + self.boxes.iter().filter(|b| b.overlaps(&r)).count()
     }
 }
 
@@ -213,7 +228,14 @@ pub fn pin_label_places(prj: &Project, idx: &Index, page_i: usize, def: &SymbolD
         return out;
     }
     let center = s.bounds(def).center();
+    // The height the designations are drawn at, and the shift the symbol gives them all; the
+    // place of shifted ones is looked for as if they had the usual height, so it stays.
+    let size = s.pin_text.as_ref().map_or(SMALL_SIZE, |t| crate::graphics::Look::of(prj, &t.text.layer).text_size(t.height(SMALL_SIZE)));
+    let arranged = s.pin_text.as_ref().map_or(P::default(), |t| t.offset);
+    let looked_for = if arranged == P::default() { size } else { SMALL_SIZE };
     let mut obstacles: Option<Obstacles> = None;
+    // Asked only for a designation whose side is chosen by hand.
+    let mut graphics: Option<Obstacles> = None;
     // Asked only for a designation placed automatically.
     let mut placing: Option<crate::settings::PinLabelPlacing> = None;
     // The places the designations before took, without their shift.
@@ -232,10 +254,23 @@ pub fn pin_label_places(prj: &Project, idx: &Index, page_i: usize, def: &SymbolD
         let place = |side: LabelSide, shift: P| {
             let (pos, anchor, v) = at_side(q, vertical, inward, side);
             let pos = pos + shift;
-            (pos, anchor, v, text_box(pos, text, SMALL_SIZE, anchor, v))
+            (pos, anchor, v, text_box(pos, text, looked_for, anchor, v))
         };
         let (side, shift, moved) = match hand.side {
-            Some(side) => (side.on_page(s.rot, s.mirror), hand.offset.transform(s.rot, s.mirror), P::default()),
+            Some(side) => {
+                let side = side.on_page(s.rot, s.mirror);
+                let mut shift = hand.offset.transform(s.rot, s.mirror);
+                // Only the side was chosen: the designation stays on it, moved out of the symbol along
+                // the lead as far as its graphics ask for. One moved by hand stays where it was put.
+                if shift == P::default() && arranged == P::default() {
+                    let o = graphics.get_or_insert_with(|| Obstacles::graphics(def, s));
+                    let usual = place(side, shift).3;
+                    let reach = 1.5 + if vertical { usual.height() } else { usual.width() };
+                    let out = |k: usize| if vertical { p(0.0, -inward * STEP * k as f32) } else { p(-inward * STEP * k as f32, 0.0) };
+                    shift = (0..=(reach / STEP) as usize).map(out).find(|d| o.hits(&place(side, *d).3, CLEARANCE) == 0).unwrap_or(shift);
+                }
+                (side, shift, P::default())
+            }
             None => {
                 let o = obstacles.get_or_insert_with(|| Obstacles::around(prj, idx, page_i, def, s));
                 let placing = *placing.get_or_insert_with(|| crate::settings::pin_label_placing(prj, page_i));
@@ -250,18 +285,21 @@ pub fn pin_label_places(prj: &Project, idx: &Index, page_i: usize, def: &SymbolD
                 };
                 // The side is chosen where the designation usually stands, so that all of them
                 // shift alike; one placed or arranged with a shift of its own keeps it.
-                let own = !hand.is_auto() || (i == 0 && s.pin_label.is_some()) || s.pin_text.as_ref().is_some_and(|t| t.offset != P::default());
+                let own = !hand.is_auto() || (i == 0 && s.pin_label.is_some()) || arranged != P::default();
                 let offset = if own { P::default() } else { p(placing.offset[0], placing.offset[1]) };
                 let mut best: Option<(usize, LabelSide, P)> = None;
                 for (side, depth) in candidates(vertical, inward, preferred) {
                     let shift = deeper(side, depth) + hand.offset.transform(s.rot, s.mirror);
                     let r = place(side, shift).3;
-                    let n = o.hits(&r) + taken.iter().filter(|b| b.overlaps(&r)).count();
+                    let labels = taken.iter().filter(|b| b.overlaps(&r)).count();
+                    if labels + o.hits(&r, CLEARANCE) == 0 {
+                        best = Some((0, side, shift));
+                        break;
+                    }
+                    // None is clear: the one whose letters run into the fewest.
+                    let n = labels + o.hits(&r, 0.0);
                     if best.is_none_or(|(m, ..)| n < m) {
                         best = Some((n, side, shift));
-                    }
-                    if n == 0 {
-                        break;
                     }
                 }
                 let (side, shift) = best.map_or((LabelSide::Left, P::default()), |b| (b.1, b.2));
@@ -272,15 +310,11 @@ pub fn pin_label_places(prj: &Project, idx: &Index, page_i: usize, def: &SymbolD
             // Placed freely (the only connection point, see `SymbolInst::pin_label`).
             (0, Some(l)) => {
                 let pos = s.pos + l.offset;
-                (pos, l.anchor, VAnchor::Middle, text_box(pos, text, SMALL_SIZE, l.anchor, VAnchor::Middle))
+                (pos, l.anchor, VAnchor::Middle, text_box(pos, text, size, l.anchor, VAnchor::Middle))
             }
             _ => place(side, shift),
         };
-        // The arrangement entry shifts the designations and sets their height.
-        let (pos, bounds) = match &s.pin_text {
-            Some(at) => (pos + at.offset, text_box(pos + at.offset, text, crate::graphics::Look::of(prj, &at.text.layer).text_size(at.height(SMALL_SIZE)), anchor, v)),
-            None => (pos, bounds),
-        };
+        let (pos, bounds) = if arranged == P::default() { (pos, bounds) } else { (pos + arranged, text_box(pos + arranged, text, size, anchor, v)) };
         taken.push(R { min: bounds.min - moved, max: bounds.max - moved });
         out.push(PinLabelPlace { pin: i, pos, anchor, v, text: text.clone(), side: side.in_symbol(s.rot, s.mirror), shift: shift.untransform(s.rot, s.mirror), bounds });
     }

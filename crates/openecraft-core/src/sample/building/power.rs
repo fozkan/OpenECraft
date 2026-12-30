@@ -120,7 +120,7 @@ fn busbar(g: &mut Pg) {
 }
 
 /// The wire drawn last has the cross-section `cs` (a tap off the bars).
-fn tap(g: &mut Pg, cs: &str) {
+pub(super) fn tap(g: &mut Pg, cs: &str) {
     if let Some(w) = g.prj.pages[g.page].wires.last_mut() {
         w.cross_section = cs.into();
     }
@@ -128,6 +128,8 @@ fn tap(g: &mut Pg, cs: &str) {
 
 /// Cross-section of the bars of the busbar system (Cu 30 x 10 mm).
 const BUSBAR: &str = "300 mm²";
+/// Cross-section of the wires of the motors in the pump cabinet, that of their cables.
+pub(super) const MOTOR: &str = "1.5 mm²";
 
 /// A feeder of the busbar: NH fuse switch disconnector, direct energy meter, the cable
 /// to the cabinet it feeds (cores L1 L2 L3 N here, PE from terminal -X2:`pe`).
@@ -194,13 +196,17 @@ pub(super) fn feeder_q3(prj: &mut Project, section: u64) {
     }
     // Voltage taps through the fuses -F11 to the meter.
     g.path(&[(120.0, 96.0), (300.0, 96.0), (300.0, 180.0)]);
+    tap(&mut g, "0.75 mm²");
     g.path(&[(152.0, 100.0), (308.0, 100.0), (308.0, 180.0)]);
+    tap(&mut g, "0.75 mm²");
     g.path(&[(184.0, 104.0), (316.0, 104.0), (316.0, 180.0)]);
+    tap(&mut g, "0.75 mm²");
     // Its tag right of the N: left of it the secondaries run down.
     g.sym("fuse3", 300.0, 184.0, 0, "-F11", "", "Voltage taps").tag_at(28.0, -3.0);
     g.sym("kwh3_ct", 252.0, 200.0, 0, "-P3", "", "");
     for x in [300.0, 308.0, 316.0] {
         g.w(x, 188.0, x, 196.0);
+        tap(&mut g, "0.75 mm²");
     }
     g.w(324.0, 48.0, 324.0, 196.0);
     // Secondaries of the current transformers.
@@ -378,12 +384,15 @@ pub(super) fn pump_power(prj: &mut Project, section: u64) {
         for i in 0..3 {
             let xi = x + 8.0 * i as f32;
             g.w(xi, 144.0, xi, 164.0);
+            tap(&mut g, MOTOR);
         }
         g.sym("main3", x, 168.0, 0, &format!("-K1{n}"), "", &format!("Pump {n}"));
         let strip = format!("-X1{n}");
         for i in 0..3 {
             let xi = x + 8.0 * i as f32;
-            g.w(xi, 172.0, xi, 188.0).sym("term", xi, 192.0, 0, &strip, &(i + 1).to_string(), "");
+            g.w(xi, 172.0, xi, 188.0);
+            tap(&mut g, MOTOR);
+            g.sym("term", xi, 192.0, 0, &strip, &(i + 1).to_string(), "");
         }
         g.sym("term_pe", x + 24.0, 192.0, 0, &strip, "PE", "").w(x + 24.0, 112.0, x + 24.0, 188.0);
         let cable = format!("=WAT-W4{n}");

@@ -1,3 +1,4 @@
+use std::collections::BTreeSet;
 use openecraft_i18n::{tr, tr_fmt};
 use super::App;
 use crate::commands::Cmd;
@@ -209,38 +210,62 @@ impl App {
             let (window, esc) = self.dialogs.window(ctx, tr("Multiple copy"), "multiple_copy", None);
             let mut open = !esc;
             let st = &mut self.arrange_ui;
+            let mouse = &mut self.shell.copy_with_mouse;
             window.open(&mut open).resizable(false).show(ctx, |ui| {
                 ui.label(tr("Copies the selection several times; devices get new tags, terminals new numbers."));
+                ui.radio_value(mouse, true, tr("Place with the mouse"));
+                ui.radio_value(mouse, false, tr("Distance in mm"));
                 egui::Grid::new("multicopy").num_columns(2).show(ui, |ui| {
                     ui.label(tr("Copies"));
                     ui.add(egui::DragValue::new(&mut st.count).range(1..=100).clamp_existing_to_range(false));
                     ui.end_row();
-                    ui.label(tr("Horizontal (mm)"));
-                    ui.add(egui::DragValue::new(&mut st.copy_by.0).range(-1e6..=1e6).clamp_existing_to_range(false).speed(1.0));
-                    ui.end_row();
-                    ui.label(tr("Vertical (mm, downwards)"));
-                    ui.add(egui::DragValue::new(&mut st.copy_by.1).range(-1e6..=1e6).clamp_existing_to_range(false).speed(1.0));
-                    ui.end_row();
+                    if !*mouse {
+                        ui.label(tr("Horizontal (mm)"));
+                        ui.add(egui::DragValue::new(&mut st.copy_by.0).range(-1e6..=1e6).clamp_existing_to_range(false).speed(1.0));
+                        ui.end_row();
+                        ui.label(tr("Vertical (mm, downwards)"));
+                        ui.add(egui::DragValue::new(&mut st.copy_by.1).range(-1e6..=1e6).clamp_existing_to_range(false).speed(1.0));
+                        ui.end_row();
+                    }
                 });
                 ui.horizontal(|ui| {
-                    apply = ui.add_enabled(moves(st.copy_by), egui::Button::new(tr("Copy"))).clicked();
+                    apply = ui.add_enabled(*mouse || moves(st.copy_by), egui::Button::new(tr("Copy"))).clicked();
                     cancel = ui.button(tr("Cancel")).clicked();
                 });
             });
             if apply && !self.editor.selection.is_empty() && self.page_editable() {
-                let (count, (dx, dy)) = (self.arrange_ui.count, self.arrange_ui.copy_by);
+                let (count, by) = (self.arrange_ui.count, self.arrange_ui.copy_by);
                 let items = self.editor.items(&self.session.prj, page);
-                let page_id = self.session.prj.pages[page].id;
-                match arrange_step(&mut self.session, Step::MultipleCopy { page, page_id, items, count, by: (dx, dy) }) {
-                    Ok(Done::Copied(ids)) => {
-                        self.notify(ctx, if ids.len() == 1 { tr("1 item copied").to_string() } else { tr_fmt!("{} items copied", ids.len()) });
-                        self.editor.selection = ids;
-                    }
-                    Ok(_) => {}
-                    Err(error) => self.notify(ctx, error),
+                if self.shell.copy_with_mouse {
+                    self.hang_copies(items, count);
+                } else {
+                    self.multiple_copy(ctx, items, count, by);
                 }
             }
             self.arrange_ui.show_copy = open && !apply && !cancel;
+        }
+    }
+
+    /// The `count` copies of the `items` of the page hang at the pointer until a click gives their distance.
+    pub(super) fn hang_copies(&mut self, items: BTreeSet<u64>, count: usize) {
+        let clip = openecraft_core::ops::copy(&self.session.prj.pages[self.session.page], &items);
+        self.set_tool(crate::editor::Tool::Insert);
+        self.editor.insert = Some(clip);
+        self.editor.insert_macro = None;
+        self.editor.insert_copies = Some((items, count));
+    }
+
+    /// Copies the `items` of the page `count` times, each copy `by` further, and selects the copies.
+    pub(super) fn multiple_copy(&mut self, ctx: &egui::Context, items: BTreeSet<u64>, count: usize, by: (f32, f32)) {
+        let page = self.session.page;
+        let page_id = self.session.prj.pages[page].id;
+        match arrange_step(&mut self.session, Step::MultipleCopy { page, page_id, items, count, by }) {
+            Ok(Done::Copied(ids)) => {
+                self.notify(ctx, if ids.len() == 1 { tr("1 item copied").to_string() } else { tr_fmt!("{} items copied", ids.len()) });
+                self.editor.selection = ids;
+            }
+            Ok(_) => {}
+            Err(error) => self.notify(ctx, error),
         }
     }
 }

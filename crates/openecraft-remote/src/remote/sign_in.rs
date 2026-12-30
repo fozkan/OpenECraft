@@ -359,12 +359,12 @@ impl Remote {
     }
 
     pub fn remember_hint(&self) -> &'static str {
-        if !cfg!(windows) {
-            tr("Persistent sign-in is available on Windows. Browser and other desktop sessions stay signed in only while the app is open.")
+        if !openecraft_client::credentials::HAS_NATIVE_STORE {
+            tr("Persistent sign-in is available on Windows and macOS. Browser and other desktop sessions stay signed in only while the app is open.")
         } else if !self.can_remember() {
             tr("Enter a user name and a valid HTTP or HTTPS server address to remember this sign-in.")
         } else {
-            tr("Optional on this computer: the sign-in token is protected by Windows Credential Manager. Your password is never saved; the server expiry still applies.")
+            tr("Optional on this computer: the sign-in token is protected by the credential store of the system. Your password is never saved; the server expiry still applies.")
         }
     }
 
@@ -453,7 +453,7 @@ impl Remote {
                             self.sign_in.remember = false;
                             self.sign_in.credentials.enqueue(self.sign_in.generation, Job::ForgetIf(finished.account, self.token.clone()), self.ctx.clone());
                         } else {
-                            self.sign_in.notice = tr("Sign-in saved in Windows Credential Manager. The server expiry still applies.").into();
+                            self.sign_in.notice = tr("Sign-in saved in the credential store of the system. The server expiry still applies.").into();
                         }
                     }
                 }
