@@ -979,6 +979,7 @@ pub fn add_inner_wall(prj: &mut Project, room: usize, a: [f32; 2], b: [f32; 2], 
 pub fn remove_inner_wall(e: &mut Enclosure, id: u64) {
     e.inner_walls.retain(|w| w.id != id);
     e.items.retain(|i| !matches!(i.face, Face::Inner(w, _) if w == id));
+    e.face_dimensions.retain(|d| !matches!(d.face, Face::Inner(w, _) if w == id));
 }
 
 /// An inner wall moved by `offset` mm across itself (towards its side 0), or given a

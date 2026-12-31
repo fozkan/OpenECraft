@@ -144,7 +144,7 @@ fn auto_label(prj: &Project, e: &Enclosure, it: &PanelItem, face: Face, inside: 
         }
         _ if it.kind.is_profile() && !(it.kind == ItemKind::Duct && face == Face::Door && !inside) => {
             let angle = if it.horizontal() { 0.0 } else { 90.0 };
-            match profile_label_place(e, it, k) {
+            match profile_label_place(e, it, k, prj.layout.units) {
                 Some((t, text, size)) => {
                     let centre = if it.horizontal() { tf(t, it.y + it.h / 2.0) } else { tf(it.x + it.w / 2.0, t) };
                     Some(Auto { centre, text, size, angle, plate: true, kind: ItemLabelKind::Profile })
@@ -152,7 +152,7 @@ fn auto_label(prj: &Project, e: &Enclosure, it: &PanelItem, face: Face, inside: 
                 // No room on it or beside it: only a place the user set shows it.
                 None if !it.label.is_auto() => {
                     let size = (it.w.min(it.h) * 0.5).min(30.0) * k;
-                    Some(Auto { centre, text: it.profile_label(), size, angle, plate: true, kind: ItemLabelKind::Profile })
+                    Some(Auto { centre, text: it.profile_label(prj.layout.units), size, angle, plate: true, kind: ItemLabelKind::Profile })
                 }
                 None => None,
             }

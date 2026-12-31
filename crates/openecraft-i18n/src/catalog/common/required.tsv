@@ -203,6 +203,7 @@ DCavg (%)	DCavg (%)	DCavg (%)	DCavg (%)
 DWG drawing	DWG-Zeichnung	Dessin DWG	Dibujo DWG
 DXF drawing	DXF-Zeichnung	Dessin DXF	Dibujo DXF
 Dark	Dunkel	Sombre	Oscuro
+Data	Daten	Données	Datos
 Data portal	Data Portal	Portail de données	Portal de datos
 Data type	Datentyp	Type de données	Tipo de datos
 Datasheet	Datenblatt	Fiche technique	Hoja de datos
@@ -658,7 +659,6 @@ Number of cables	Anzahl Kabel	Nombre de câbles	Número de cables
 Number of down conductors (0: as many as the class needs for the walls)	Zahl der Ableitungen (0: so viele, wie die Klasse für die Wände braucht)	Nombre de conducteurs de descente (0 : autant que la classe en exige pour les murs)	Número de bajantes (0: tantas como la clase necesita para los muros)
 Number of slots (0: no limit)	Anzahl der Steckplätze (0: unbegrenzt)	Nombre d'emplacements (0 : sans limite)	Número de ranuras (0: sin límite)
 Number the sections 1, 2, 3 … on every level first	Zuerst die Abschnitte auf jeder Ebene mit 1, 2, 3 … nummerieren	Numéroter d'abord les sections 1, 2, 3 … à chaque niveau	Numerar primero las secciones 1, 2, 3 … en cada nivel
-Numbers the device tags per structure and identifying letter in schematic order (page, column, top to bottom)	Nummeriert die Betriebsmittelkennzeichen je Struktur und Kennbuchstabe in Schaltplanreihenfolge (Seite, Spalte, von oben nach unten)	Numérote les repères d'appareils par structure et lettre repère dans l'ordre du schéma (page, colonne, de haut en bas)	Numera las identificaciones de dispositivos por estructura y letra de código en el orden del esquema (página, columna, de arriba abajo)
 Numbers the slots of the cards of a rack in the order of its table	Nummeriert die Steckplätze der Karten eines Baugruppenträgers in der Reihenfolge seiner Tabelle	Numérote les emplacements des cartes d'un châssis dans l'ordre de son tableau	Numera las ranuras de las tarjetas de un bastidor en el orden de su tabla
 OK	OK	OK	OK
 Object	Objekt	Objet	Objeto
@@ -708,6 +708,7 @@ Page name as shown by list_pages (a mounting layout takes the panel layout of th
 Page name as shown by list_pages (default: all pages)	Seitenname wie von list_pages angezeigt (Standard: alle Seiten)	Nom de la page tel qu'affiché par list_pages (par défaut : toutes les pages)	Nombre de la página como lo muestra list_pages (por defecto: todas las páginas)
 Page name {} is used more than once: cross references are ambiguous	Der Seitenname {} wird mehrfach verwendet: Querverweise sind nicht eindeutig	Le nom de page {} est utilisé plusieurs fois : les renvois sont ambigus	El nombre de página {} se usa más de una vez: las referencias cruzadas son ambiguas
 Page names, separated by ','	Seitennamen, durch ',' getrennt	Noms de page, séparés par ','	Nombres de página, separados por ','
+Page numbers already used there: {}	Dort bereits verwendete Seitennummern: {}	Numéros de page déjà utilisés à cet endroit : {}	Números de página ya usados allí: {}
 Page properties	Seiteneigenschaften	Propriétés de la page	Propiedades de la página
 Page templates	Seitenvorlagen	Modèles de page	Plantillas de página
 Page to put it under	Seite, unter die sie gelegt wird	Page sous laquelle le placer	Página bajo la que se coloca
@@ -797,6 +798,7 @@ Product top group	Produkthauptgruppe	Groupe de produits principal	Grupo principa
 Profile	Profil	Profil	Perfil
 Project	Projekt	Projet	Proyecto
 Project data	Projektdaten	Données de projet	Datos de proyecto
+Project imports	Projektimporte	Imports de projets	Importaciones de proyectos
 Project languages	Projektsprachen	Langues du projet	Idiomas del proyecto
 Project logo	Projektlogo	Logo du projet	Logotipo del proyecto
 Project management	Projektverwaltung	Gestion de projets	Gestión de proyectos
@@ -860,6 +862,7 @@ Remove the reference point	Bezugspunkt entfernen	Supprimer le point de référen
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	{} Historieneinträge und {} Dateien entfernt; die Datenbank hat {} MB statt {} MB	{} entrées d'historique et {} fichiers supprimés ; la base de données fait {} Mo au lieu de {} Mo	Se eliminaron {} entradas de historial y {} archivos; la base de datos ocupa {} MB en lugar de {} MB
 Removes the point	Entfernt den Punkt	Supprime le point	Elimina el punto
 Rename the devices whose letters do not fit the scheme	Die Betriebsmittel umbenennen, deren Buchstaben nicht zum Schema passen	Renommer les appareils dont les lettres ne conviennent pas au schéma	Renombrar los dispositivos cuyas letras no encajan con el esquema
+Renumbers the device tags per structure and identifying letter in schematic order	Betriebsmittelkennzeichen je Struktur und Kennbuchstabe in Schaltplanreihenfolge neu nummerieren	Renuméroter les repères d'appareils par structure et lettre repère dans l'ordre du schéma	Renumerar las identificaciones de dispositivos por estructura y letra de código en el orden del esquema
 Repair	Instandsetzung	Réparation	Reparación
 Report	Bericht	Rapport	Informe
 Report blocks	Auswertungsblöcke	Blocs de rapports	Bloques de informes
@@ -898,6 +901,7 @@ Route {} has no stretch {} beside another route	Verlegung {} hat keinen Abschnit
 Routing	Verlegung	Cheminement	Tendido
 Routing rule {}: step {} is overruled by routing rule {}	Verlegeregel {}: Schritt {} wird von Verlegeregel {} überstimmt	Règle de routage {0} : la règle de routage {2} l'emporte sur l'étape {1}	Regla de tendido {}: el paso {} queda anulado por la regla de tendido {}
 Routing rules	Verlegeregeln	Règles de routage	Reglas de tendido
+Row by row (left to right, then down) instead of column by column (top to bottom, then right)	Zeile für Zeile (von links nach rechts, dann nach unten) statt Spalte für Spalte (von oben nach unten, dann nach rechts)	Rangée par rangée (de gauche à droite, puis vers le bas) au lieu de colonne par colonne (de haut en bas, puis vers la droite)	Fila por fila (de izquierda a derecha, luego hacia abajo) en lugar de columna por columna (de arriba abajo, luego a la derecha)
 Rows of modules (east-west: rows of pairs)	Modulreihen (Ost-West: Reihen von Paaren)	Rangées de modules (est-ouest : rangées de paires)	Filas de módulos (este-oeste: filas de pares)
 Rule	Regel	Règle	Regla
 Rule set	Regelwerk	Jeu de règles	Conjunto de reglas

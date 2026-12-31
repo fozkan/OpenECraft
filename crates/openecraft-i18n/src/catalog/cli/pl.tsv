@@ -364,6 +364,7 @@ user, workstation or company	user, workstation lub company
 {} is no file of a project folder or split project	{} nie jest plikiem folderu projektu ani projektu podzielonego
 {} is no project folder or split project	{} nie jest folderem projektu ani projektem podzielonym
 {} is not a device of the circuit	{} nie jest urządzeniem obwodu
+{} is not written, as its original cannot be kept beside it: {}. Write the project to another folder: give save_project a path or convert_project an output there	{} nie jest zapisywany, ponieważ nie można zachować obok oryginału: {}. Zapisz projekt w innym folderze: podaj w nim path dla save_project lub output dla convert_project
 {} of {} projects failed	Nie powiodło się {} z {} projektów
 {} was written by an older version: open it with the editor or the command line and save it once, then check its files	{} został zapisany przez starszą wersję: otwórz go w edytorze lub wierszu poleceń, zapisz raz, a potem sprawdź jego pliki
 {} was written by an older version: open it with the editor or the command line and save it once, then run fmt	{} został zapisany przez starszą wersję: otwórz go w edytorze lub wierszu poleceń i zapisz raz, a następnie uruchom fmt

@@ -197,6 +197,14 @@ pub fn site_poses(prj: &Project) -> Vec<SitePose> {
     out
 }
 
+/// Whether the line-up of enclosure `ei` stands somewhere: in a room, at a place set on it or in the plant
+/// layout. Otherwise [`site_poses`] puts it next to the others, wherever it will be.
+pub fn has_place(prj: &Project, ei: usize) -> bool {
+    let lu = lineup_of(&prj.layout, ei);
+    let set = lu.first().is_some_and(|&i| prj.layout.enclosures[i].site.is_some());
+    set || super::room_of(&prj.layout, ei).is_some() || plant_place(prj, &lu, &|_| [0.0; 3]).is_some()
+}
+
 fn plant_place(prj: &Project, lu: &[usize], local: &dyn Fn(usize) -> V3) -> Option<SitePlace> {
     lu.iter().find_map(|&i| {
         let e = &prj.layout.enclosures[i];

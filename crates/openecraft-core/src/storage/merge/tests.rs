@@ -1485,6 +1485,22 @@ fn constraints_of_both_sides_are_kept() {
     assert_eq!(values, [1.0, 2.0, 3.0]);
 }
 
+#[test]
+fn dimensions_of_both_sides_are_kept_and_the_units_of_one() {
+    use crate::model::panel::{LayoutDimension, LayoutUnits};
+    let base = demo_project();
+    let add = |prj: &mut Project, client: u16, offset: f32| prj.layout.enclosures[0].face_dimensions.push(LayoutDimension { id: crate::objectid::make(client, 9000), offset, ..Default::default() });
+    let (mut ours, mut theirs) = (base.clone(), base.clone());
+    add(&mut ours, 1, 20.0);
+    add(&mut theirs, 2, 30.0);
+    theirs.layout.units = LayoutUnits::Inches;
+    let (merged, conflicts) = merge_projects(&base, &ours, &theirs);
+    assert!(conflicts.is_empty(), "{conflicts:?}");
+    let mut offsets: Vec<f32> = merged.layout.enclosures[0].face_dimensions.iter().map(|d| d.offset).collect();
+    offsets.sort_by(f32::total_cmp);
+    assert_eq!((offsets, merged.layout.units), (vec![20.0, 30.0], LayoutUnits::Inches));
+}
+
 /// A symbol of the device `tag` on page `page` of `prj`; its id.
 fn place(prj: &mut Project, page: usize, tag: &str) -> u64 {
     let id = prj.new_id();

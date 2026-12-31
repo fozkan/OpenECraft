@@ -201,7 +201,7 @@ symbol set (the standard symbols open; the single-line symbols, NFPA and the nat
 that finds one set shows its trades at the top), each set by trade › area › category (the deeper segments only sort
 the entries), the macros by their category paths.
 
-- **Function definitions** have their number as a column of their table (`functions::ROWS`).
+- **Function definitions** have their number as a column of their table (`model::functions::ROWS`).
 - **Symbols** have frozen numbers in `item_schemes/symbols.tsv`: the number of the definition the symbol was filed
   under (its default definition, or the one the table `FILED` of the example `number_items` names for a symbol whose
   default does not fit it, so that installation, fluid and NFPA symbols lie in their trade), then the symbol in

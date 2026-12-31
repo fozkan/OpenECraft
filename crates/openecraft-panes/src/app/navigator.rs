@@ -20,6 +20,8 @@ pub enum PageAction {
     Run(usize, crate::commands::Cmd),
     /// Copies the page into another open project.
     CopyTo(usize, u32),
+    /// Asks how the page, with those marked beside it, goes to another structure.
+    Structure(usize, page_move_ui::Target),
     /// Ctrl+click (`false`) or Shift+click (`true`) on a page: marks it with others.
     Mark(usize, bool),
 }
@@ -218,8 +220,8 @@ pub fn pages_pane(session: &mut Session, plugins: &Plugins, def: openecraft_core
     let tree = PageTree { prj, page: session.page, marks, off, env, shown: Default::default() };
     let out = egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
         let mut action = PageAction::None;
-        // Rows are dragged to move pages and sections, not in the list by structure.
-        let mut probe = if list.drag { page_dnd::Probe::new(ui, prj) } else { page_dnd::Probe::off() };
+        // Rows are dragged to move pages and sections; in the list by structure pages onto its groups.
+        let mut probe = if list.drag || list.by_tree { page_dnd::Probe { by_tree: list.by_tree, ..page_dnd::Probe::new(ui, prj) } } else { page_dnd::Probe::off() };
         page_dnd::Probe::scroll_at_edges(ui);
         match &view {
             Ok(view) => {
@@ -233,7 +235,7 @@ pub fn pages_pane(session: &mut Session, plugins: &Plugins, def: openecraft_core
             }
         }
         if !list.drag {
-            // Pages are not dragged in this list.
+            // Nothing goes below the rows of this list.
         } else if !prj.sections.is_empty() {
             // While dragging: the row for the top level, after the sections.
             let strip = probe.dragged.is_some().then(|| {
@@ -253,7 +255,7 @@ pub fn pages_pane(session: &mut Session, plugins: &Plugins, def: openecraft_core
         PageAction::Goto(_) => *marks = Default::default(),
         PageAction::Mark(i, shift) => marks.click(i, session.page, env.stamp, &rows, !shift, shift),
         // A page right-clicked outside the marked ones is the page the command acts on.
-        PageAction::Run(i, _) if !marks.is_marked(i) => *marks = Default::default(),
+        PageAction::Run(i, _) | PageAction::Structure(i, _) if !marks.is_marked(i) => *marks = Default::default(),
         _ => {}
     }
     out
@@ -318,9 +320,12 @@ impl PageTree<'_> {
             }
             _ => {
                 let mut action = PageAction::None;
-                openecraft_ui::tree::node(ui, egui::CollapsingHeader::new(&g.title).default_open(true), ("ptree", g.id()), |ui| {
+                let header = openecraft_ui::tree::node(ui, egui::CollapsingHeader::new(&g.title).default_open(true), ("ptree", g.id()), |ui| {
                     action = self.page_node(ui, view, g, probe);
                 });
+                if let Some(like) = view.first(g) {
+                    probe.group(prj, header.header_response.rect, like, g.id());
+                }
                 action
             }
         }
@@ -415,6 +420,13 @@ impl PageTree<'_> {
                     }
                 });
             }
+            ui.add_enabled_ui(!pg.locked && self.env.limits.read_only(pg.id).is_none(), |ui| {
+                ui.menu_button(tr("Move to structure"), |ui| {
+                    if let Some(to) = page_move_ui::structure_menu(ui, self.prj) {
+                        action = PageAction::Structure(i, to);
+                    }
+                });
+            });
             if sectioned {
                 ui.menu_button(tr("Move to section"), |ui| {
                     let current = openecraft_core::sections::of_page(self.prj, i);

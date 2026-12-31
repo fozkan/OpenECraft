@@ -202,6 +202,19 @@ const WINDOWS_1252_HIGH: [u16; 32] = [
     0x2013, 0x2014, 0x2DC, 0x2122, 0x161, 0x203A, 0x153, 0x9D, 0x17E, 0x178,
 ];
 
+/// Text of an XML file: UTF-16 with byte order mark, UTF-8, otherwise Windows-1252 (as
+/// some manufacturers write their parts).
+pub fn xml_text(data: &[u8]) -> String {
+    match data {
+        [0xFF, 0xFE, rest @ ..] => String::from_utf16_lossy(&rest.as_chunks::<2>().0.iter().map(|c| u16::from_le_bytes(*c)).collect::<Vec<_>>()),
+        [0xFE, 0xFF, rest @ ..] => String::from_utf16_lossy(&rest.as_chunks::<2>().0.iter().map(|c| u16::from_be_bytes(*c)).collect::<Vec<_>>()),
+        _ => match std::str::from_utf8(data) {
+            Ok(text) => text.to_owned(),
+            Err(_) => windows_1252(data),
+        },
+    }
+}
+
 /// Text of bytes in Windows-1252 (Latin-1 with its additions), the code page of older
 /// Windows programs.
 pub fn windows_1252(bytes: &[u8]) -> String {

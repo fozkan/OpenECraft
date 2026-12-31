@@ -166,6 +166,7 @@ DCavg (%)	DCavg (%)
 DWG drawing	DWG 도면
 DXF drawing	DXF 도면
 Dark	어둡게
+Data	데이터
 Data portal	데이터 포털
 Data type	데이터 유형
 Datasheet	데이터시트
@@ -547,7 +548,6 @@ Number	번호
 Number of cables	케이블 수
 Number of down conductors (0: as many as the class needs for the walls)	인하 도선 수 (0: 등급이 벽에 요구하는 만큼)
 Number the sections 1, 2, 3 … on every level first	먼저 각 수준의 구역에 1, 2, 3 … 번호 매기기
-Numbers the device tags per structure and identifying letter in schematic order (page, column, top to bottom)	구조 및 식별 문자별로 회로도 순서(페이지, 열, 위에서 아래)에 따라 장치 태그에 번호를 매깁니다
 OK	OK
 Object	개체
 Off	끄기
@@ -593,6 +593,7 @@ Page name as shown by list_pages	list_pages에 표시된 페이지 이름
 Page name as shown by list_pages (default: all pages)	list_pages에 표시되는 페이지 이름(기본값: 모든 페이지)
 Page name {} is used more than once: cross references are ambiguous	페이지 이름 {}이(가) 두 번 이상 사용되었습니다. 상호 참조가 모호합니다
 Page names, separated by ','	페이지 이름(','로 구분)
+Page numbers already used there: {}	그곳에서 이미 사용 중인 페이지 번호: {}
 Page properties	페이지 속성
 Page templates	페이지 템플릿
 Page to put it under	아래에 놓을 페이지
@@ -675,6 +676,7 @@ Product top group	제품 상위 그룹
 Profile	프로필
 Project	프로젝트
 Project data	프로젝트 데이터
+Project imports	프로젝트 가져오기
 Project languages	프로젝트 언어
 Project logo	프로젝트 로고
 Project management	프로젝트 관리
@@ -732,6 +734,7 @@ Remove the lightning protection system	피뢰 시스템 삭제
 Remove the reference point	기준점 제거
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	기록 항목 {}개와 파일 {}개를 제거했습니다. 데이터베이스 크기는 {} MB입니다(이전 {} MB)
 Rename the devices whose letters do not fit the scheme	문자가 스키마에 맞지 않는 장치 이름 바꾸기
+Renumbers the device tags per structure and identifying letter in schematic order	구조 및 식별 문자별로 회로도 순서에 따라 장치 태그에 번호를 매깁니다
 Repair	수리
 Report	보고서
 Report blocks	보고서 블록
@@ -767,6 +770,7 @@ Round	원형
 Route	경로 설정
 Routing	배선 경로
 Routing rules	배선 경로 규칙
+Row by row (left to right, then down) instead of column by column (top to bottom, then right)	열 단위(위에서 아래, 그다음 오른쪽) 대신 행 단위(왼쪽에서 오른쪽, 그다음 아래)
 Rows of modules (east-west: rows of pairs)	모듈 열 (동서 방향: 쌍의 열)
 Rule	규칙
 Rule set	규칙 세트

@@ -6,6 +6,9 @@ pub(crate) use openecraft_panes::app::files::*;
 /// Opens the project of an [`Upgrade`].
 pub(super) type OpenUpgraded = Box<dyn FnOnce(&mut App, &egui::Context)>;
 
+/// Opens the project of an [`Upgrade`]; true: as a copy without a file ([`Upgrade::copy`]).
+pub(super) type OpenOrCopy = Box<dyn FnOnce(&mut App, &egui::Context, bool)>;
+
 /// A project of an older file format that opens once the user agrees to upgrade it (D-R5).
 pub(super) struct Upgrade {
     /// The file or folder, as the question names it.
@@ -18,8 +21,10 @@ pub(super) struct Upgrade {
     pub(super) note: Option<String>,
     /// The file or folder the browser opened it from: kept while the question waits.
     pub(super) handle: Option<openecraft_ui::io::Handle>,
+    /// Its original cannot be kept: it opens as a copy without a file, so that nothing writes over the original.
+    pub(super) copy: bool,
     /// Opens the project (Upgrade).
-    pub(super) open: OpenUpgraded,
+    pub(super) open: OpenOrCopy,
     /// It takes the place of an open project, whose last edits are written first.
     pub(super) leaves: Option<Leaves>,
     /// Leaves it unopened (Cancel).
@@ -131,6 +136,11 @@ pub(super) enum ChangedAnswer {
     SaveAs,
     Overwrite,
     Cancel,
+}
+
+/// Why a save does not write over the original at `path`, which cannot be kept (`why`), and what to do.
+fn not_written_over(path: &str, why: String) -> String {
+    tr_fmt!("{} is not written over, as its original cannot be kept beside it: {}. Save the project to another place with Save as", io::short_name(path), why)
 }
 
 use super::edit_step as step;
@@ -534,6 +544,14 @@ impl App {
 
     /// Saves the project to the place `path` ([`App::place_for`]).
     fn save_placed(&mut self, ctx: &egui::Context, path: String, seen: Option<FilesThere>) {
+        // An older project there may be the only original, also of this project opened as a copy ([`Upgrade::copy`]).
+        if self.session.file_name.as_deref() != Some(path.as_str()) {
+            let there = std::path::Path::new(&path);
+            let kept = openecraft_core::store::older_at(there).map_or(Ok(()), |from| openecraft_core::store::keep_original(there, from).map(|_| ()));
+            if let Err(e) = kept {
+                return self.saved(ctx, Err(not_written_over(&path, e)));
+            }
+        }
         // Written beside the window where that can be ([`App::tell_saves`]).
         let look = seen.clone().map(|seen| last_look(&path, seen));
         if self.write_beside(&path, look) {
@@ -605,7 +623,7 @@ impl App {
         };
         match keep.question_to(&name, from, self.session.prj.file_format()) {
             Ok(question) => self.raised.push(Raised { project, from, keep, question }),
-            Err(e) => self.notify_error(ctx, tr_fmt!("Saving failed: {}", e)),
+            Err(e) => self.notify_error(ctx, tr_fmt!("Saving failed: {}", not_written_over(&name, e))),
         }
     }
 
@@ -614,7 +632,7 @@ impl App {
         self.with_project(r.project, |app| {
             if let Keep::Backup(path, _) = &r.keep {
                 if let Err(e) = openecraft_core::store::keep_original(std::path::Path::new(path), r.from) {
-                    return app.notify_error(ctx, tr_fmt!("Saving failed: {}", e));
+                    return app.notify_error(ctx, tr_fmt!("Saving failed: {}", not_written_over(path, e)));
                 }
             }
             app.session.agree_raise();
@@ -701,14 +719,14 @@ impl App {
     }
 
     /// Opens `up` at once when it is of the current format, otherwise asks first whether to
-    /// upgrade it (`upgrade_window`). One whose original has no place is not opened. A
+    /// upgrade it (`upgrade_window`). One whose original has no place opens as a copy only. A
     /// question still waiting (one of the start-up) is dropped: another project is opened.
     pub(super) fn ask_upgrade(&mut self, ctx: &egui::Context, mut up: Upgrade) {
         self.upgrade.cancel();
         if up.conv.converted() {
             match up.keep.question(&up.name, up.conv.from) {
                 Ok(question) => up.question = question,
-                Err(e) => return self.not_kept(ctx, up, e),
+                Err(e) => return self.offer_copy(up, e),
             }
         }
         if let Some(up) = self.upgrade.request(up.conv.converted(), up) {
@@ -716,25 +734,28 @@ impl App {
         }
     }
 
-    /// The original of `up` could not be kept (`e`): it is not opened.
-    fn not_kept(&mut self, ctx: &egui::Context, up: Upgrade, e: String) {
-        (up.decline)(self);
-        self.notify_failure(ctx, tr_fmt!("{} was not opened: the original could not be kept.", io::short_name(&up.name)), e);
+    /// The original of `up` cannot be kept (`why`): asks whether to open it as a copy ([`Upgrade::copy`]).
+    fn offer_copy(&mut self, up: Upgrade, why: String) {
+        let question = tr_fmt!("{} cannot be upgraded where it is, as its original cannot be kept beside it: {}.", io::short_name(&up.name), why);
+        self.upgrade.request(true, Upgrade { question, copy: true, ..up });
     }
 
     /// Upgrade: the original is kept, then the project opens. One whose original could
-    /// not be kept is not opened, its next save would write over the only original.
+    /// not be kept opens as a copy only, its next save would write over the only original.
     pub(super) fn agree_upgrade(&mut self, ctx: &egui::Context, up: Upgrade) {
-        match up.keep.keep(&up.conv) {
+        let copy = up.copy;
+        match if copy { Ok(None) } else { up.keep.keep(&up.conv) } {
             // Told first: what opening warns of comes after it.
             Ok(note) => {
-                let (name, note, open) = (up.name, note.or(up.note), up.open);
+                let note = if copy { Some(tr_fmt!("Opened {} as a copy: Save asks where to put the project", io::short_name(&up.name))) } else { note.or(up.note) };
+                let (name, open) = (up.name, up.open);
+                let open: OpenUpgraded = Box::new(move |app, ctx| open(app, ctx, copy));
                 let Some(leaves) = up.leaves else { return self.open_upgraded(ctx, &name, note, open) };
                 // The project it takes the place of may have been edited while the file was read.
                 self.bring_to_front(leaves.project);
                 self.open_after_files(ctx, name.clone(), move |app, ctx| app.open_over(ctx, leaves, Box::new(move |app, ctx| app.open_upgraded(ctx, &name, note, open))));
             }
-            Err(e) => self.not_kept(ctx, up, e),
+            Err(e) => self.offer_copy(up, e),
         }
     }
 
@@ -807,7 +828,7 @@ impl App {
         self.session.save_file_beside(path, Box::new(move |file, prj, known| {
             let before = || {
                 look.map_or(Ok(()), |look| look())?;
-                original.map_or(Ok(()), |from| openecraft_core::store::keep_original(file, from).map(|_| ()))
+                original.map_or(Ok(()), |from| openecraft_core::store::keep_original(file, from).map(|_| ()).map_err(|e| not_written_over(&file.display().to_string(), e)))
             };
             io::write_file(&file.display().to_string(), prj, &mut known.tracked, &mut known.seen, overwrite, before).map(|saved| (saved.foreign, saved.note))
         }))
@@ -869,7 +890,7 @@ impl App {
         // Chosen again as the place to save to: the original is kept as Save does.
         if self.session.file_name.as_deref() == Some(path.as_str()) {
             if let Some(from) = self.session.raised_from() {
-                openecraft_core::store::keep_original(std::path::Path::new(&path), from)?;
+                openecraft_core::store::keep_original(std::path::Path::new(&path), from).map_err(|e| not_written_over(&path, e))?;
             }
         }
         self.write_with_id(&path, false, look).map(|foreign| (path, foreign))
@@ -1799,7 +1820,7 @@ impl App {
                 self.import_parts(ctx, &loaded.name, &loaded.bytes);
             }
             Purpose::Symbols if openecraft_core::symlib::ema::definitions::is_definitions_export(&openecraft_edz::decode_text(&loaded.bytes[..loaded.bytes.len().min(4096)])) => {
-                self.import_eplan_definitions(ctx, &loaded);
+                self.show_eplan_symbols(ctx, loaded);
             }
             Purpose::Symbols | Purpose::Macros if loaded.name.to_ascii_lowercase().ends_with(".ema") || openecraft_edz::is_macro(&loaded.bytes) => {
                 self.import_ema(ctx, &loaded);
@@ -2107,7 +2128,7 @@ impl App {
                     let name = loaded.name.clone();
                     // A folder picked in the browser has no place beside it for a copy.
                     let keep = if target.is_some() { Keep::Overwrites } else { Keep::Stays };
-                    let open = Box::new(move |app: &mut App, _: &egui::Context| {
+                    let open = Box::new(move |app: &mut App, _: &egui::Context, _| {
                         (app.opened, app.opened_file) = (None, None);
                         app.replace_project(prj, None);
                         if target.is_some() {
@@ -2121,7 +2142,7 @@ impl App {
                         app.web_target = target;
                     });
                     let note = Some(tr_fmt!("Opened {}", io::short_name(&loaded.name)));
-                    self.ask_upgrade(ctx, Upgrade { name: loaded.name.clone(), conv, keep, question: String::new(), note, handle: loaded.handle, open, leaves: None, decline: |_| {} });
+                    self.ask_upgrade(ctx, Upgrade { name: loaded.name.clone(), conv, keep, question: String::new(), note, handle: loaded.handle, copy: false, open, leaves: None, decline: |_| {} });
                 }
                 Err(e) => self.notify_failure(ctx, tr_fmt!("{} could not be opened as an OpenECraft project.", io::short_name(&loaded.name)), e),
             };
@@ -2279,7 +2300,7 @@ impl App {
         let AfterReading::Loaded { handle, bytes, new_window, target } = then else { return };
         let loaded_name = name;
         match result {
-            Ok(io::Opened { project: prj, conversion: conv, archive: is_archive, tracked, seen, changed, notes }) => {
+            Ok(io::Opened { project: mut prj, conversion: conv, archive: is_archive, tracked, seen, changed, notes }) => {
                 let merged = io::changed_note(&prj, &changed);
                 let format = conv.from;
                 let keep = match handle {
@@ -2291,7 +2312,7 @@ impl App {
                 // Opened in the browser with a handle, saving writes it back.
                 let file = (!is_archive).then(|| loaded_name.clone());
                 let name = loaded_name.clone();
-                let open = Box::new(move |app: &mut App, ctx: &egui::Context| {
+                let open = Box::new(move |app: &mut App, ctx: &egui::Context, copy: bool| {
                     if let Some(p) = target {
                         app.bring_to_front(p);
                     }
@@ -2299,6 +2320,11 @@ impl App {
                     if let Some(p) = app.project_with_folder(&name, (!new_window).then_some(app.current)) {
                         app.show_project(ctx, p);
                         return app.notify(ctx, tr_fmt!("{} is open in another window already.", io::short_name(&name)));
+                    }
+                    let (file, tracked, seen) = if copy { (None, None, None) } else { (file, tracked, seen) };
+                    if copy {
+                        // Saved elsewhere it is a project of its own, as with Save as.
+                        prj.info.id.clear();
                     }
                     (app.opened, app.opened_file) = (tracked, seen);
                     if let Some(file) = &file {
@@ -2331,7 +2357,7 @@ impl App {
                         }
                     }
                 });
-                self.ask_upgrade(ctx, Upgrade { name: loaded_name.clone(), conv, keep, question: String::new(), note, handle, open, leaves, decline: |_| {} });
+                self.ask_upgrade(ctx, Upgrade { name: loaded_name.clone(), conv, keep, question: String::new(), note, handle, copy: false, open, leaves, decline: |_| {} });
             }
             Err(e) => {
                 self.notify_failure(ctx, tr_fmt!("{} could not be opened as an OpenECraft project.", io::short_name(&loaded_name)), e.clone());
@@ -2467,18 +2493,14 @@ impl App {
         self.notify(ctx, tr_fmt!("Added {} symbols. {} variants have unresolved graphics or functions.", n, issues));
     }
 
-    /// The definitions of the EPLAN symbols the project's parts could not map, from a project
-    /// export or the export of a symbol library (`.esl`).
-    fn import_eplan_definitions(&mut self, ctx: &egui::Context, loaded: &Loaded) {
-        let args = serde_json::json!({ "xml": openecraft_edz::decode_text(&loaded.bytes) });
-        let name = "import_eplan_symbol_definitions";
-        match self.command_on(name, tr("Drawing")).and_then(|()| super::plugins_ui::run_named(&mut self.session, &self.plugins, name, args)) {
-            Ok(answer) => {
-                let count = |key: &str| answer[key].as_array().map_or(0, Vec::len);
-                self.notify(ctx, tr_fmt!("{} EPLAN symbol definitions read, {} not in the file. Import the parts again to use them.", count("keys"), count("not_found")));
-            }
-            Err(e) => self.notify_error(ctx, e),
-        }
+    /// The symbols of the export of an EPLAN symbol library (`.esl`) or project in the import preview: a library holds
+    /// thousands to choose from.
+    fn show_eplan_symbols(&mut self, ctx: &egui::Context, loaded: Loaded) {
+        let Some(merger) = self.plugins.merger("eplan_symbols").cloned() else {
+            return self.notify_error(ctx, tr_fmt!("The plugin {} is switched off", tr("Project imports")));
+        };
+        self.import_preview.set_file(merger, io::short_name(&loaded.name), loaded.bytes);
+        self.show_pane(Pane::Tool(ToolPane::ImportPreview));
     }
 
     /// Whether the command `name` runs: refused, naming the `plugin` (its shown name), when that plugin is switched off.

@@ -349,3 +349,90 @@ fn a_part_imported_again_keeps_the_chosen_and_removed_symbol_variants() {
     assert_eq!(sync_project_from_db(&mut prj, &db), 1);
     assert_eq!(prj.parts[0], import("New"));
 }
+
+/// A project with the device `-F1` drawn with the symbol `sym` and a part with one function of `kind` with as many
+/// connection points.
+fn device_with_template(sym: &str, kind: FnKind) -> Project {
+    let mut prj = Project::default();
+    let points = prj.symbol(sym).unwrap().pins.len();
+    let pins = (1..=points).map(|n| format!("T{n}")).collect::<Vec<_>>().join(" ");
+    prj.parts.push(Part { number: "T.F1".into(), functions: vec![FunctionTemplate { kind, pins, ..Default::default() }], ..Default::default() });
+    prj.devices.entry("-F1".into()).or_default().parts.push(PartRef { number: "T.F1".into(), count: 1, ..Default::default() });
+    prj.pages[0].symbols.push(openecraft_core::model::SymbolInst { id: 1, sym: sym.into(), tag: "-F1".into(), pins: vec![String::new(); points], ..Default::default() });
+    prj.fix_next_id();
+    prj
+}
+
+/// The one function of `-F1` fills the one template of its part: the counter says 1/1, the template is no reserve and
+/// its designations go to the symbol.
+fn assert_filled(prj: &Project, kind: FnKind, what: &str) {
+    assert_eq!(usage(prj, None, "-F1"), [(kind, (1, 1))].into(), "{what}");
+    assert_eq!(placed_kinds(prj).get("-F1").map(Vec::as_slice), Some([kind].as_slice()), "{what}");
+    assert_eq!((reserve_functions(prj, None, "-F1"), unpaired_functions(prj, None, "-F1")), (Vec::new(), Vec::new()), "{what}");
+    let mut named = prj.clone();
+    let template = named.parts[0].functions[0].pin_list();
+    apply_designations(&mut named, None, "-F1");
+    assert_eq!(named.pages[0].symbols[0].pins, template, "{what}");
+}
+
+/// Copy symbol into project and edit, without an edit (#2728).
+#[test]
+fn a_copied_residual_current_device_fills_the_template_of_its_part() {
+    let mut prj = device_with_template("rcd4", FnKind::ResidualCurrent);
+    assert_filled(&prj, FnKind::ResidualCurrent, "rcd4");
+    let copy = openecraft_core::ops::copy_symbol_to_project(&mut prj, 0, &[1]).unwrap();
+    let u = prj.symbols.iter().find(|u| u.key == copy).unwrap();
+    assert_eq!((u.based_on.as_str(), u.class.as_str(), u.function_kind), ("rcd4", "residual_current_device", None));
+    assert_filled(&prj, FnKind::ResidualCurrent, "the copy");
+    // Also without the definition the copy gives the function (a copy placed from the Insert center has none).
+    prj.pages[0].symbols[0].function_def.clear();
+    assert_filled(&prj, FnKind::ResidualCurrent, "the copy without a definition");
+}
+
+#[test]
+fn a_copy_of_any_symbol_fills_the_templates_the_symbol_fills() {
+    for d in symbols::library() {
+        let Some(kind) = kind_of_symbol(d.key) else { continue };
+        let mut prj = device_with_template(d.key, kind);
+        let before = usage(&prj, None, "-F1");
+        openecraft_core::ops::copy_symbol_to_project(&mut prj, 0, &[1]).unwrap();
+        assert_eq!(usage(&prj, None, "-F1"), before, "{}", d.key);
+        if d.plc_channels.is_empty() {
+            assert_filled(&prj, kind, d.key);
+        }
+    }
+    // One without a kind of function, a representation in a single line above all, stays none.
+    for d in symbols::library().iter().filter(|d| kind_of_symbol(d.key).is_none() && d.key != symbols::DEVICE_BOX) {
+        let mut prj = device_with_template(d.key, FnKind::Coil);
+        let before = placed_functions(&prj, "-F1");
+        openecraft_core::ops::copy_symbol_to_project(&mut prj, 0, &[1]).unwrap();
+        assert_eq!(placed_functions(&prj, "-F1").len(), before.len(), "{}", d.key);
+    }
+}
+
+/// A symbol drawn in the project, a copy of none (#2728).
+#[test]
+fn a_symbol_of_the_project_fills_a_template_by_its_class_or_its_definition() {
+    let own = |class: &str| {
+        let mut prj = device_with_template("rcd4", FnKind::ResidualCurrent);
+        let mut u = openecraft_core::symlib::from_def(symbols::builtin("rcd4").unwrap(), &[]);
+        (u.key, u.class) = ("user:rccb_4p".into(), class.into());
+        u.based_on.clear();
+        prj.symbols.push(u);
+        prj.pages[0].symbols[0].sym = "user:rccb_4p".into();
+        prj
+    };
+    let classed = own("residual_current_device");
+    assert_filled(&classed, FnKind::ResidualCurrent, "by its class");
+    assert_eq!(main_kind(&classed, "-F1"), Some(FnKind::ResidualCurrent));
+
+    let mut prj = own("");
+    assert_eq!(usage(&prj, None, "-F1"), [(FnKind::ResidualCurrent, (0, 1))].into(), "nothing says what it is");
+    openecraft_core::functions::assign(&mut prj, 1, "fn.rcd").unwrap();
+    assert_filled(&prj, FnKind::ResidualCurrent, "by its definition");
+    assert_eq!(main_kind(&prj, "-F1"), Some(FnKind::ResidualCurrent));
+    // The definition goes before the class.
+    let mut prj = own("fuse");
+    openecraft_core::functions::assign(&mut prj, 1, "fn.rcd").unwrap();
+    assert_filled(&prj, FnKind::ResidualCurrent, "by its definition, not its class");
+}

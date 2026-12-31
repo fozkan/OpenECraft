@@ -88,7 +88,10 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   (`<folder>.format<N>.bak`, eine Kopie des ganzen Ordners ohne `.git`, bei einem
   Projektordner oder geteilten Projekt) und schreibt danach das aktuelle Format; ältere
   Versionen von OpenECraft, auch die von Kollegen, können das konvertierte Projekt nicht
-  öffnen.
+  öffnen. Kann das Original nicht erhalten bleiben (kein Schreibzugriff auf den Ordner,
+  Datenträger voll), wird nichts geschrieben, und der Fehler nennt den Grund: Schreiben Sie
+  das Projekt mit `save_project --path` oder `convert_project --output` in einen anderen
+  Ordner; das Original bleibt unverändert.
   `--project` liest es, schreibt es aber ohne `--upgrade` nicht (`run_script` ebenso):
   Geben Sie das an oder konvertieren Sie es mit `convert_project`, das das Original
   ebenso aufbewahrt und einen Projektordner an Ort und Stelle konvertiert.

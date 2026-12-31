@@ -172,6 +172,7 @@ DCavg (%)	DCavg (%)
 DWG drawing	Desenho DWG
 DXF drawing	Desenho DXF
 Dark	Escuro
+Data	Dados
 Data portal	Portal de dados
 Data type	Tipo de dados
 Datasheet	Folha de dados
@@ -556,7 +557,6 @@ Number	Número
 Number of cables	Número de cabos
 Number of down conductors (0: as many as the class needs for the walls)	Número de descidas (0: tantas quanto a classe exige para as paredes)
 Number the sections 1, 2, 3 … on every level first	Numerar primeiro as seções 1, 2, 3 … em cada nível
-Numbers the device tags per structure and identifying letter in schematic order (page, column, top to bottom)	Numera os identificadores de dispositivo por estrutura e letra de identificação na ordem do esquema elétrico (página, coluna, de cima para baixo)
 OK	OK
 Object	Objeto
 Off	Desativado
@@ -602,6 +602,7 @@ Page name as shown by list_pages	Nome da página conforme exibido por list_pages
 Page name as shown by list_pages (default: all pages)	Nome da página conforme mostrado por list_pages (padrão: todas as páginas)
 Page name {} is used more than once: cross references are ambiguous	O nome de página {} é usado mais de uma vez: as referências cruzadas são ambíguas
 Page names, separated by ','	Nomes de página, separados por ','
+Page numbers already used there: {}	Números de página já usados lá: {}
 Page properties	Propriedades da página
 Page templates	Modelos de página
 Page to put it under	Página sob a qual posicioná-lo
@@ -684,6 +685,7 @@ Product top group	Grupo principal de produtos
 Profile	Perfil
 Project	Projeto
 Project data	Dados do projeto
+Project imports	Importações de projetos
 Project languages	Idiomas do projeto
 Project logo	Logotipo do projeto
 Project management	Gerenciamento de projetos
@@ -743,6 +745,7 @@ Remove the reference point	Remover o ponto de referência
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	{} entradas de histórico e {} arquivos removidos; o banco de dados tem {} MB em vez de {} MB
 Removes the point	Remove o ponto
 Rename the devices whose letters do not fit the scheme	Renomear os dispositivos cujas letras não estão de acordo com o esquema
+Renumbers the device tags per structure and identifying letter in schematic order	Numera os identificadores de dispositivo por estrutura e letra de identificação na ordem do esquema elétrico
 Repair	Reparo
 Report	Relatório
 Report blocks	Blocos de relatório
@@ -778,6 +781,7 @@ Round	Redondo
 Route	Rotear
 Routing	Roteamento
 Routing rules	Regras de roteamento
+Row by row (left to right, then down) instead of column by column (top to bottom, then right)	Linha por linha (da esquerda para a direita, depois para baixo) em vez de coluna por coluna (de cima para baixo, depois para a direita)
 Rows of modules (east-west: rows of pairs)	Fileiras de módulos (leste-oeste: fileiras de pares)
 Rule	Regra
 Rule set	Conjunto de regras

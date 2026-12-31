@@ -207,7 +207,7 @@ impl Names {
             };
             Some(Change { kind: Kind::Changed, what, name, properties: vec![tr_const!("Properties").into()] })
         };
-        before.differing(after).into_iter().filter_map(change).collect()
+        before.changed_objects(after).into_iter().filter_map(change).collect()
     }
 
     /// Takes the structure back to that before `op`.

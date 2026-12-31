@@ -299,6 +299,22 @@ fn objects(pg: &Page, ids: &BTreeSet<u64>) -> Option<Vec<Object>> {
     (found.len() == ids.len()).then_some(found)
 }
 
+/// The step that puts the items of `selection` that are on a layer onto `layer`, as the Properties pane does.
+pub fn layer_step(prj: &Project, page: usize, selection: &BTreeSet<u64>, layer: &str) -> Option<Step> {
+    let pg = prj.pages.get(page)?;
+    let ids = selection.iter().copied().filter(|id| graphics::item_layer(pg, *id).is_some_and(|l| l != layer)).collect();
+    let chosen = [Attr::Layer(layer.to_string())];
+    let objects: Vec<_> = objects(pg, &ids)?
+        .into_iter()
+        .map(|before| {
+            let mut after = before.clone();
+            visit(&mut after, &On::default(), &mut take_from(&chosen));
+            (before, after)
+        })
+        .collect();
+    (!objects.is_empty()).then_some(Step::Several { page, routing: false, objects })
+}
+
 impl PropertiesState<'_> {
     /// The choice of a kind of the selected objects and the cards of the attributes the shown ones share; gives the shown
     /// ones. The selection stays as it is.

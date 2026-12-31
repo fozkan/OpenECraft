@@ -7,7 +7,7 @@ use openecraft_core::model::routing3d::{Class, ControlPoint, DoorCrossing, Joint
 use openecraft_core::model::{Cable, Project};
 use openecraft_core::panel::{self, doors, Face, ItemKind, PanelItem};
 use openecraft_core::parts::vec3::{dist, sub, V3};
-use openecraft_core::routing3d::{grid, manual, RoutedItem};
+use openecraft_core::routing3d::{grid, manual, remove_control, RoutedItem};
 use openecraft_core::sample::demo_project;
 
 const CABLE: &str = "-W9";
@@ -262,6 +262,33 @@ fn what_follows_on_the_door_goes_round_a_device_in_its_row() {
         let through = |s: &[V3]| s[0][0].min(s[1][0]) < i.x + i.w && s[0][0].max(s[1][0]) > i.x && s[0][1].min(s[1][1]) < i.y + i.h && s[0][1].max(s[1][1]) > i.y;
         assert!(!along.windows(2).any(through), "through {}: {along:?}", i.tag);
     }
+}
+
+/// One of the wires beside another one on the door lets go of it: the others keep their lanes, and it gets a free one
+/// when it follows again.
+#[test]
+fn what_follows_on_the_door_keeps_its_lane_when_another_one_lets_go() {
+    let leader = "-S1:12|-S2:11";
+    let keys = ["-S2:12|-S3:13", "-A2:Q0.1|-P2:X1", "-S4:14|-A1:I0.1"];
+    let mut prj = demo_project();
+    let points = vec![door(&prj, 300.0, 300.0), door(&prj, 300.0, 190.0)];
+    let mut an = lay(&mut prj, leader, points);
+    for key in keys {
+        manual::follow(&mut prj, &an.routing, &an.wiring, key, leader).unwrap();
+        an = Analysis::build(&prj);
+    }
+    let was = keys.map(|key| on_door(&prj, an.routing.item(key).unwrap()));
+    let same = |prj: &Project, an: &Analysis, n: usize| {
+        let now = on_door(prj, an.routing.item(keys[n]).unwrap());
+        assert!(now.len() > 1 && now.iter().all(|q| off(&was[n], *q) < 0.1), "{}: {:?} {now:?}", keys[n], was[n]);
+    };
+    manual::remember(&mut prj, &an.routing);
+    remove_control(&mut prj, keys[0], None).unwrap();
+    an = Analysis::build(&prj);
+    (1..3).for_each(|n| same(&prj, &an, n));
+    manual::follow(&mut prj, &an.routing, &an.wiring, keys[0], leader).unwrap();
+    an = Analysis::build(&prj);
+    (1..3).for_each(|n| same(&prj, &an, n));
 }
 
 /// Beside a wire that stays on the door there is nothing to follow in the cabinet: that is no

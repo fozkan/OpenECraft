@@ -387,6 +387,9 @@ pub enum Cmd {
     LayoutPlotBoundary,
     LayoutReferencePoint,
     LayoutMeasure,
+    LayoutDimHorizontal,
+    LayoutDimVertical,
+    LayoutDimAligned,
     LayoutMoveBuildings,
     LayoutEarthing,
     LayoutZones,
@@ -1013,7 +1016,7 @@ pub static ALL: &[Def] = &[
     d(C::MinimizeRibbon, "minimize_ribbon", tr_const!("Minimize the ribbon"), I::ChevronUp).keys("Ctrl+F1"),
     // ---------------------------------------------------------------- engineering
     d(C::DeviceNumbering, "device_numbering", tr_const!("Device numbering…"), I::Numbering)
-        .tip(tr_const!("Numbers the device tags per structure and identifying letter in schematic order (page, column, top to bottom)")),
+        .tip(tr_const!("Renumbers the device tags per structure and identifying letter in schematic order")),
     d(C::DeviceTags, "device_tags", tr_const!("Device tags…"), I::Numbering)
         .tip(tr_const!("How new devices get their tags: by a format with the page, column and row where they are placed, or by identifying letters and a counter")),
     d(C::WireNumbering, "wire_numbering", tr_const!("Wire numbering…"), I::Numbering),
@@ -1271,6 +1274,15 @@ pub static ALL: &[Def] = &[
     d(C::LayoutMeasure, "layout_measure", tr_const!("Measure"), I::Dimension)
         .toggle()
         .tip(tr_const!("Measure in the site plan: click two points for the distance, how far east and north and the direction from north")),
+    d(C::LayoutDimHorizontal, "layout_dimension_horizontal", tr_const!("Horizontal"), I::Dimension)
+        .toggle()
+        .tip(tr_const!("Dimension the width between two points of the face shown: click both, then where the line goes; an end on a point of an item follows it")),
+    d(C::LayoutDimVertical, "layout_dimension_vertical", tr_const!("Vertical"), I::Dimension)
+        .toggle()
+        .tip(tr_const!("Dimension the height between two points of the face shown: click both, then where the line goes; an end on a point of an item follows it")),
+    d(C::LayoutDimAligned, "layout_dimension_aligned", tr_const!("Aligned"), I::Dimension)
+        .toggle()
+        .tip(tr_const!("Dimension the straight distance between two points of the face shown: click both, then where the line goes; an end on a point of an item follows it")),
     d(C::LayoutMoveBuildings, "layout_move_buildings", tr_const!("Move buildings"), I::Move)
         .toggle()
         .tip(tr_const!("Edit mode: drag the buildings to their places in the site plan and turn them; a click on a room no longer opens it")),
@@ -1501,6 +1513,9 @@ pub fn acts_in_layout_view(cmd: Cmd) -> bool {
             | C::LayoutRoomPenetration
             | C::LayoutRoomEntry
             | C::LayoutPipeRun
+            | C::LayoutDimHorizontal
+            | C::LayoutDimVertical
+            | C::LayoutDimAligned
             | C::LayoutFront
             | C::LayoutDoor
             | C::LayoutDoorInside

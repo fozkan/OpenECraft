@@ -440,9 +440,9 @@ const MAX_FIELD_LEN: usize = 256;
 /// Longest long text of a part (description, note, technical data, ...).
 const MAX_TEXT_LEN: usize = 20_000;
 
-/// A part number may not be empty, start or end with blanks, hold control characters
-/// or a backslash, start or end with `/`, hold `//` or a segment `.` or `..`, or be
-/// longer than [`MAX_NUMBER_LEN`]. A `/` inside the number is allowed.
+/// A part number may not be empty or dots alone, start or end with blanks, hold control
+/// characters, or be longer than [`MAX_NUMBER_LEN`]. A `/`, `\`, leading or trailing `/`, `//` and
+/// a segment `.` or `..` are allowed; the part file writes them as `%XX`.
 fn check_number(number: &str) -> Result<()> {
     if number.trim().is_empty() {
         return Err(bad("part number must not be empty"));

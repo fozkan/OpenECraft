@@ -3,6 +3,7 @@ use super::App;
 use openecraft_core::allocation::Reuse;
 use openecraft_core::numbering::{self, DEVICE_FORMATS};
 use egui::RichText;
+use std::collections::BTreeSet;
 pub(crate) use openecraft_panes::app::numbering_ui::*;
 
 impl App {
@@ -19,6 +20,12 @@ impl App {
         self.numbering_ui.show_devices = true;
     }
 
+    /// The tags of the devices selected on the page shown.
+    fn selected_devices(&self) -> BTreeSet<String> {
+        let symbols = self.session.prj.pages.get(self.session.page).into_iter().flat_map(|pg| &pg.symbols);
+        symbols.filter(|s| !s.tag.is_empty() && self.editor.selection.contains(&s.id)).map(|s| s.tag.clone()).collect()
+    }
+
     fn device_numbering_window(&mut self, ctx: &egui::Context) {
         if !self.numbering_ui.show_devices {
             return;
@@ -29,12 +36,13 @@ impl App {
         let mut cancel = false;
         let page = self.session.page;
         let can = self.plugins.command("renumber_devices").is_some();
+        let selected = self.selected_devices();
+        let prj = &self.session.prj;
         let st = &mut self.numbering_ui;
-        st.devices.pages = if st.current_page { vec![page] } else { Vec::new() };
         st.devices.letters = st.letters.split(',').map(str::trim).filter(|s| !s.is_empty()).map(String::from).collect();
-        let plan = numbering::plan_devices(&self.session.prj, &effective(&st.devices));
+        let plan = DevicePlan::new(prj, st, page, &selected);
         window.open(&mut open).resizable(true).default_width(420.0).show(ctx, |ui| {
-            ui.label(tr("Numbers the device tags per structure and identifying letter in schematic order (page, column, top to bottom)"));
+            ui.label(tr("Renumbers the device tags per structure and identifying letter in schematic order"));
             ui.add_space(4.0);
             egui::Grid::new("devnum").num_columns(2).show(ui, |ui| {
                 ui.label(tr("Format"));
@@ -58,28 +66,20 @@ impl App {
                 ui.label(tr("Identifying letters"));
                 ui.add(openecraft_ui::ui_kit::text_field(ui, &mut st.letters, 120.0).hint_text(tr("all, or e.g. K, Q")));
                 ui.end_row();
+                ui.label(tr("Devices"));
+                device_scope(ui, prj, st, selected.len());
+                ui.end_row();
             });
-            ui.checkbox(&mut st.current_page, tr("Only devices on the current page"));
-            ui.checkbox(&mut st.devices.skip_terminals, tr("Terminal strips, plugs and PLC cards keep their tags"));
+            ui.checkbox(&mut st.devices.only_open, tr("Only tags with a question mark (pasted to number later)"));
+            ui.checkbox(&mut st.devices.group, tr("One counter for different identifying letters (-K1, -KT2, -KA3)"));
+            ui.checkbox(&mut st.devices.by_rows, tr("Row by row (left to right, then down) instead of column by column (top to bottom, then right)"));
+            ui.add_enabled(!st.devices.only_open, egui::Checkbox::new(&mut st.devices.skip_terminals, tr("Terminal strips, plugs and PLC cards keep their tags")));
             ui.label(RichText::new(tr("Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &")).weak());
             ui.label(RichText::new(tr("pad_digits(page, 2) writes page 9 as 09, pad(n, 3) the counter with three digits.")).weak());
             ui.separator();
-            if plan.is_empty() {
-                ui.label(tr("All devices are numbered already."));
-            } else {
-                ui.label(if plan.len() == 1 { tr("1 device gets a new tag").to_string() } else { tr_fmt!("{} devices get a new tag", plan.len()) });
-                egui::ScrollArea::vertical().max_height(260.0).show(ui, |ui| {
-                    egui::Grid::new("devplan").striped(true).num_columns(2).show(ui, |ui| {
-                        for (old, new) in &plan {
-                            ui.monospace(old);
-                            ui.monospace(format!("› {new}"));
-                            ui.end_row();
-                        }
-                    });
-                });
-            }
+            device_plan(ui, &plan, &mut st.devices);
             ui.horizontal(|ui| {
-                let button = ui.add_enabled(can && !plan.is_empty(), egui::Button::new(tr("Number devices")));
+                let button = ui.add_enabled(can && plan.is_ready(), egui::Button::new(tr("Number devices")));
                 apply = if can { button } else { button.on_disabled_hover_text(tr_fmt!("The plugin {} is switched off", tr("Devices"))) }.clicked();
                 cancel = ui.button(tr("Cancel")).clicked();
             });
@@ -87,11 +87,17 @@ impl App {
         if apply {
             let opts = self.numbering_ui.devices.clone();
             match number_devices(&mut self.session, &self.plugins, &opts) {
-                Ok(n) => self.notify(ctx, if n == 1 { tr("1 device renamed").to_string() } else { tr_fmt!("{} devices renamed", n) }),
+                Ok(n) => {
+                    self.numbering_ui.devices.tags.clear();
+                    self.notify(ctx, if n == 1 { tr("1 device renamed").to_string() } else { tr_fmt!("{} devices renamed", n) });
+                }
                 Err(e) => self.notify_error(ctx, e),
             }
         }
         self.numbering_ui.show_devices = open && !cancel;
+        if !self.numbering_ui.show_devices {
+            self.numbering_ui.devices.tags.clear();
+        }
     }
 
     fn page_numbering_window(&mut self, ctx: &egui::Context) {

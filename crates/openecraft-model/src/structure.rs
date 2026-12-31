@@ -568,6 +568,15 @@ pub fn letters_of(name: &str) -> Option<String> {
     (!l.is_empty()).then_some(l)
 }
 
+/// Whether a device or cable tag is still to be numbered: a `?` in its name (`-K1?`, `-W?`), not one that
+/// stands for a structure row the file lacks (`?17-K1`).
+pub fn is_open_tag(tag: &str) -> bool {
+    tag.contains('?') && {
+        let name = Dt::parse(tag).name;
+        name.starts_with('-') && name.contains('?')
+    }
+}
+
 /// Page name with its designation, e.g. `=A1+CAB1&EFS/3` (just `3` without).
 pub fn page_full_name(page: &Page) -> String {
     let s = page_designation(page);

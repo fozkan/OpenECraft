@@ -43,6 +43,8 @@ use std::cell::RefCell;
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, HashMap};
 
+/// How far (mm) a route may reach into the walls of a cable duct at most.
+pub(super) const INTO_WALL: f32 = 0.3;
 /// Cell blocked by a wall, the outside or a keep-out reservation.
 const WALL: u8 = 2;
 /// Cell blocked by an item (see `owner`): its clearance around it.
@@ -2781,20 +2783,24 @@ impl Space {
     /// it between its base and its cover, coming in and out through the slots of its walls,
     /// its ends or another duct that opens into it.
     fn duct_line(&self, i: usize, d: &DuctBox, a: V3, b: V3, req: &Request) -> bool {
-        const TOLERANCE: f32 = 0.3;
         let (half, dir) = (req.half, norm(sub(b, a)));
-        let Some((o0, o1)) = segment_in_box(a, b, (d.lo.map(|v| v - half + TOLERANCE), d.hi.map(|v| v + half - TOLERANCE))) else { return true };
+        let Some((o0, o1)) = segment_in_box(a, b, (d.lo.map(|v| v - half + INTO_WALL), d.hi.map(|v| v + half - INTO_WALL))) else { return true };
         let at = |t: f32| add(a, scale(sub(b, a), t));
         let side = 3 - d.axis - d.depth;
         let in_other = |q: V3| self.ducts.iter().enumerate().any(|(j, o)| j != i && (0..3).all(|k| q[k] >= o.lo[k] - 1.0 && q[k] <= o.hi[k] + 1.0));
+        let within = |q: V3, floor: f32| d.height(q) >= floor + half - INTO_WALL && d.height(q) <= d.top - half + INTO_WALL;
         let Some((u0, u1)) = segment_in_box(a, b, (d.lo.map(|v| v - 1e-3), d.hi.map(|v| v + 1e-3))) else {
+            // Away from it, out of a slot in whose mouth it begins or ends.
+            let mouth = |q: V3| {
+                let on_wall = (q[side] - d.lo[side]).abs().min((q[side] - d.hi[side]).abs()) < 0.01;
+                on_wall && q[d.axis] >= d.lo[d.axis] && q[d.axis] <= d.hi[d.axis] && within(q, d.rim) && dir[side].abs() >= 0.25
+            };
             // Past it: only where the route comes up to its ends, or in another duct.
-            return [o0, o1].iter().all(|t| self.near_point(at(*t), req) || in_other(at(*t)));
+            return mouth(a) || mouth(b) || [o0, o1].iter().all(|t| self.near_point(at(*t), req) || in_other(at(*t)));
         };
         if req.kind != RouteKind::Wire && 2.0 * half > (d.hi[side] - d.lo[side]).min(d.top - d.base) {
             return false;
         }
-        let within = |q: V3, floor: f32| d.height(q) >= floor + half - TOLERANCE && d.height(q) <= d.top - half + TOLERANCE;
         [u0, u1].iter().all(|&t| {
             let q = at(t);
             let in_wall = (q[side] - d.lo[side]).min(d.hi[side] - q[side]) < 0.5;
@@ -2807,29 +2813,75 @@ impl Space {
         })
     }
 
-    /// The width of the narrowest slot of a duct wall the route along `points` runs through
-    /// (not where another duct opens into the duct there, nor over its ends).
-    pub(super) fn narrowest_slot(&self, points: &[V3]) -> Option<f32> {
-        let mut least: Option<f32> = None;
+    /// The insides of the cable ducts, as the 3D view lays the ways out in them.
+    pub(super) fn channels(&self) -> Vec<super::bundles::Channel> {
+        let inside = |d: &DuctBox| {
+            let (mut lo, mut hi, side) = (d.lo, d.hi, 3 - d.axis - d.depth);
+            (lo[side], hi[side]) = (lo[side] + d.base, hi[side] - d.base);
+            (lo[d.depth], hi[d.depth]) = if d.down { (d.hi[d.depth] - d.top, d.hi[d.depth] - d.base) } else { (d.lo[d.depth] + d.base, d.lo[d.depth] + d.top) };
+            let mut floor = [0.0; 3];
+            floor[d.depth] = if d.down { -1.0 } else { 1.0 };
+            super::bundles::Channel { inside: (lo, hi), floor, rim: d.rim - d.base, wall: d.base, from_floor: false }
+        };
+        self.ducts.iter().map(inside).collect()
+    }
+
+    /// Where a route along `points` runs through the walls of the cable ducts (not where another duct opens into the duct
+    /// there, nor over its ends): the duct, which face of its walls (the outer ones first), and how far along the duct.
+    fn through_walls(&self, points: &[V3]) -> Vec<(usize, usize, f32)> {
+        let mut out = Vec::new();
         for (i, d) in self.ducts.iter().enumerate() {
             let side = 3 - d.axis - d.depth;
-            let (finger, step) = panel::duct_fingers(d.hi[d.axis] - d.lo[d.axis]);
             let in_other = |q: V3| self.ducts.iter().enumerate().any(|(j, o)| j != i && (0..3).all(|k| q[k] >= o.lo[k] - 1.0 && q[k] <= o.hi[k] + 1.0));
             for s in points.windows(2) {
-                for wall in [d.lo[side], d.hi[side]] {
+                for (face, wall) in [d.lo[side], d.hi[side], d.lo[side] + d.base, d.hi[side] - d.base].into_iter().enumerate() {
                     let (a, b) = (s[0][side] - wall, s[1][side] - wall);
                     if a * b >= 0.0 {
                         continue;
                     }
                     let q = add(s[0], scale(sub(s[1], s[0]), a / (a - b)));
                     let along = q[d.axis] > d.lo[d.axis] + 0.5 && q[d.axis] < d.hi[d.axis] - 0.5;
-                    if step > 0.0 && along && d.height(q) > d.base && d.height(q) < d.top && !in_other(q) {
-                        least = Some(least.map_or(step - finger, |l| l.min(step - finger)));
+                    if along && d.height(q) > d.base && d.height(q) < d.top && !in_other(q) {
+                        out.push((i, face, q[d.axis] - d.lo[d.axis]));
                     }
                 }
             }
         }
-        least
+        out
+    }
+
+    /// The width of the narrowest slot of a duct wall the route along `points` runs through.
+    pub(super) fn narrowest_slot(&self, points: &[V3]) -> Option<f32> {
+        let outer = self.through_walls(points).into_iter().filter(|w| w.1 < 2);
+        outer.map(|(i, ..)| self.fingers(i)).filter(|(_, step)| *step > 0.0).map(|(finger, step)| step - finger).reduce(f32::min)
+    }
+
+    /// The fingers of the walls of the cable duct number `i` ([`panel::duct_fingers`]).
+    fn fingers(&self, i: usize) -> (f32, f32) {
+        let d = &self.ducts[i];
+        panel::duct_fingers(d.hi[d.axis] - d.lo[d.axis])
+    }
+
+    /// A piece `way` of a route, moved aside from the way along `points`, runs no deeper into the fingers of the duct walls
+    /// than that does where it goes through them, and stays in the slot one of the control points `at` lies in.
+    pub(super) fn keeps_to_slots(&self, way: &[V3], points: &[V3], at: &[V3], half: f32) -> bool {
+        let into = |i: usize, along: f32| {
+            let (d, (finger, step)) = (&self.ducts[i], self.fingers(i));
+            if step > 0.0 { ((along - super::manual::slot_near(d.hi[d.axis] - d.lo[d.axis], along)).abs() + half - (step - finger) / 2.0).max(0.0) } else { 0.0 }
+        };
+        // The control point lies in this wall, at the place `along`.
+        let set = |i: usize, face: usize, along: f32| {
+            let (d, (_, step)) = (&self.ducts[i], self.fingers(i));
+            let side = 3 - d.axis - d.depth;
+            let deep = |q: V3| if face.is_multiple_of(2) { q[side] - d.lo[side] } else { d.hi[side] - q[side] };
+            at.iter().any(|q| (-1.0..=d.base + 1.0).contains(&deep(*q)) && (q[d.axis] - d.lo[d.axis] - along).abs() < step / 2.0)
+        };
+        let was = self.through_walls(points);
+        self.through_walls(way).into_iter().all(|(i, face, along)| {
+            let there = was.iter().filter(|w| (w.0, w.1) == (i, face)).min_by(|a, b| (a.2 - along).abs().total_cmp(&(b.2 - along).abs()));
+            let same = |w: f32| (along - w).abs() < self.fingers(i).1 / 2.0;
+            there.is_none_or(|w| into(i, along) <= into(i, w.2) + INTO_WALL && (same(w.2) || !set(i, face, w.2)))
+        })
     }
 
     /// The point is the middle of a cell.
@@ -2967,7 +3019,7 @@ fn plan_distance(plan: &[[f32; 2]], q: [f32; 2]) -> f32 {
 
 /// The part `t0 .. t1` of the segment from `a` along `d` that lies beside the segment
 /// `p`–`q` (not beyond its ends), within `r` of it, if any.
-fn beside_segment(a: V3, d: V3, p: V3, q: V3, r: f32) -> Option<(f32, f32)> {
+pub(super) fn beside_segment(a: V3, d: V3, p: V3, q: V3, r: f32) -> Option<(f32, f32)> {
     let (on, l) = (sub(q, p), dist(p, q));
     if l < 1e-3 {
         return None;

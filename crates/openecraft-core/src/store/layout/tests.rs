@@ -3160,7 +3160,7 @@ fn a_host_whose_renewal_is_older_than_half_the_lease_starts_no_save() {
 }
 
 /// A memory file system that records the files it writes. While `fault` is 1 the write of a page
-/// is refused, while it is 2 it panics.
+/// is refused, while it is 2 it panics, while it is 3 there is no write access.
 #[derive(Debug)]
 struct Recording {
     fs: Fs,
@@ -3175,6 +3175,7 @@ impl Recording {
 
     /// Records the write of `path`, or fails it: a new temporary file is one too.
     fn note(&self, path: &Path) -> std::io::Result<()> {
+        self.access()?;
         if path.components().any(|part| part.as_os_str() == "pages") {
             match self.fault.load(std::sync::atomic::Ordering::Relaxed) {
                 0 => {}
@@ -3184,6 +3185,12 @@ impl Recording {
         }
         self.written.lock().unwrap().push(path.to_path_buf());
         Ok(())
+    }
+}
+
+impl Recording {
+    fn access(&self) -> std::io::Result<()> {
+        if self.fault.load(std::sync::atomic::Ordering::Relaxed) == 3 { Err(std::io::ErrorKind::PermissionDenied.into()) } else { Ok(()) }
     }
 }
 
@@ -3209,6 +3216,7 @@ impl FileSystem for Recording {
         self.fs.remove_dir(path)
     }
     fn create_dir_all(&self, path: &Path) -> std::io::Result<()> {
+        self.access()?;
         self.fs.create_dir_all(path)
     }
     fn list(&self, dir: &Path) -> std::io::Result<Vec<fsys::Entry>> {
@@ -3229,6 +3237,35 @@ impl FileSystem for Recording {
     fn link_target(&self, path: &Path) -> Option<PathBuf> {
         self.fs.link_target(path)
     }
+}
+
+/// The original of an older project beside which nothing can be written: the reason in plain words, no half copy, the
+/// original as it was.
+#[test]
+fn an_original_that_cannot_be_kept_says_why_and_leaves_nothing() {
+    let recording = Recording::shared();
+    let mem: &dyn FileSystem = &*recording.fs;
+    let (file, manifest) = (PathBuf::from("/share/old.oec"), PathBuf::from("/share/plant/Plant.oecproj"));
+    let fs: Fs = recording.clone();
+    ProjectFolder::create_at_in(&fs, &manifest, &demo_project()).unwrap();
+    mem.write(&file, old_json(2).as_bytes()).unwrap();
+    let contents = || walk(mem, Path::new("/share")).into_iter().map(|p| (mem.read(&p).unwrap_or_default(), p)).collect::<Vec<_>>();
+    let before = contents();
+    let conv = Conversion { from: 2.into(), steps: Vec::new(), notes: Vec::new() };
+    let keep_file = || archive::backup_original_in(&*recording, &file, old_json(2).as_bytes(), &conv);
+    for (fault, why) in [(3, "There is no write access to the folder"), (1, "the disk is full")] {
+        recording.fault.store(fault, std::sync::atomic::Ordering::Relaxed);
+        let error = keep_original_in(&*recording, &manifest, 2.into()).unwrap_err();
+        assert!(error.contains(why), "{error}");
+        if fault == 3 {
+            assert!(keep_file().unwrap_err().contains(why));
+        }
+        assert_eq!(contents(), before, "{why}");
+        assert!(!mem.exists(Path::new("/share/plant.format2.bak")), "{why}: no half copy");
+    }
+    recording.fault.store(0, std::sync::atomic::Ordering::Relaxed);
+    assert_eq!(keep_file().unwrap(), Some("/share/old.oec.format2.bak".into()));
+    assert!(mem.is_file(&keep_original_in(&*recording, &manifest, 2.into()).unwrap().join(INDEX_FILE)));
 }
 
 #[test]

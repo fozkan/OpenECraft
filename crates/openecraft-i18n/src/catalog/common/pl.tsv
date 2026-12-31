@@ -173,6 +173,7 @@ DCavg (%)	DCavg (%)
 DWG drawing	Rysunek DWG
 DXF drawing	Rysunek DXF
 Dark	Ciemny
+Data	Dane
 Data portal	Portal danych
 Data type	Typ danych
 Datasheet	Karta katalogowa
@@ -560,7 +561,6 @@ Number	Numer
 Number of cables	Liczba kabli
 Number of down conductors (0: as many as the class needs for the walls)	Liczba przewodów odprowadzających (0: tyle, ile klasa wymaga dla ścian)
 Number the sections 1, 2, 3 … on every level first	Najpierw numeruj sekcje 1, 2, 3 … na każdym poziomie
-Numbers the device tags per structure and identifying letter in schematic order (page, column, top to bottom)	Numeruje oznaczenia urządzeń według struktury i litery kodu w kolejności schematu (strona, kolumna, od góry do dołu)
 OK	OK
 Object	Obiekt
 Off	Wył.
@@ -606,6 +606,7 @@ Page name as shown by list_pages	Nazwa strony w postaci wyświetlanej przez list
 Page name as shown by list_pages (default: all pages)	Nazwa strony wyświetlana przez list_pages (domyślnie: wszystkie strony)
 Page name {} is used more than once: cross references are ambiguous	Nazwa strony {} jest używana więcej niż raz: odsyłacze są niejednoznaczne
 Page names, separated by ','	Nazwy stron, rozdzielone znakiem ','
+Page numbers already used there: {}	Numery stron już tam używane: {}
 Page properties	Właściwości strony
 Page templates	Szablony stron
 Page to put it under	Strona, pod którą go umieścić
@@ -688,6 +689,7 @@ Product top group	Grupa główna produktów
 Profile	Profil
 Project	Projekt
 Project data	Dane projektu
+Project imports	Importy projektów
 Project languages	Języki projektu
 Project logo	Logo projektu
 Project management	Zarządzanie projektami
@@ -747,6 +749,7 @@ Remove the reference point	Usuń punkt odniesienia
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	Usunięto {} wpisów historii i {} plików; baza danych ma {} MB zamiast {} MB
 Removes the point	Usuwa punkt
 Rename the devices whose letters do not fit the scheme	Zmień nazwy urządzeń, których litery nie pasują do systemu
+Renumbers the device tags per structure and identifying letter in schematic order	Numeruje oznaczenia urządzeń według struktury i litery kodu w kolejności schematu
 Repair	Naprawa
 Report	Raport
 Report blocks	Bloki raportów
@@ -782,6 +785,7 @@ Round	Okrągły
 Route	Prowadź
 Routing	Prowadzenie
 Routing rules	Reguły prowadzenia
+Row by row (left to right, then down) instead of column by column (top to bottom, then right)	Wierszami (od lewej do prawej, potem w dół) zamiast kolumnami (od góry do dołu, potem w prawo)
 Rows of modules (east-west: rows of pairs)	Rzędy modułów (wschód-zachód: rzędy par)
 Rule	Reguła
 Rule set	Zestaw reguł

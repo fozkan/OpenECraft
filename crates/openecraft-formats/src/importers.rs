@@ -2,6 +2,7 @@
 //! programs that are opened as a project of their own. The front ends offer them next
 //! to the importers of plugins.
 
+use crate::eplan_symbols;
 use crate::ext::{Imported, Importer, Merger, Registry};
 use crate::params::{optional, Kind, Param};
 use openecraft_core::exporters::missing_words;
@@ -40,6 +41,10 @@ pub fn mergers() -> Vec<Merger> {
     });
     reg.own_merger("missing_words", tr_const!("Missing words with their translations (.csv, .xlsx)"), &["csv", "xlsx"], vec![], |prj, _, bytes, _| missing_words::propose(prj, bytes), |prj, _, proposal, _| {
         missing_words::apply(prj, proposal);
+        Ok(())
+    });
+    reg.own_merger("eplan_symbols", tr_const!("EPLAN symbol library (.esl, .epj)"), &["esl", "epj"], vec![], |prj, _, bytes, _| eplan_symbols::propose(prj, bytes), |prj, _, proposal, _| {
+        eplan_symbols::apply(prj, proposal);
         Ok(())
     });
     reg.mergers

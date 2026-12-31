@@ -438,6 +438,7 @@ Changes of agents run without asking	不经询问执行智能体的更改
 Changes since revision {}	自修订 {} 以来的更改
 Changes the page order; the name stays	更改页顺序；名称不变
 Changes the tag of all functions of this device	更改此设备所有功能的标识符
+Channels	通道
 Chat with an AI model of your choice that reads the project and changes it with your approval	与您选择的 AI 模型对话，它会读取项目并在您批准后更改项目
 Chats	对话
 Check ({} errors)	检查（{} 个错误）
@@ -677,6 +678,7 @@ Core labels placed by hand	手动放置的芯线标注
 Cores 1, 2, 3 … for the wires crossed, plus GNYE	穿过的导线使用芯线 1、2、3 …，另加 GNYE
 Corner: two wires at a right angle; with Auto-connect on, connection points facing its arms are wired to it	拐角：两条直角相交的连接线；开启自动连接时，正对其分支的连接点会接到它上
 Correct the element in its field, or switch to the Text tab to drop it.	请在字段中更正该元素，或切换到“文本”选项卡以放弃它。
+Correct the tags in red to number the devices.	请更正红色的标识符，然后才能对设备编号。
 Counted as 0 kg, no part: {}	按 0 kg 计，无部件：{}
 Counted as 0 kg, no weight: {}	按 0 kg 计，无重量：{}
 Counter-clockwise, e.g. 90 for texts running upwards	逆时针，例如 90 表示向上书写的文字
@@ -718,7 +720,7 @@ Cut length step	下料长度步长
 Cut length step cables	电缆下料步长
 Cut length step tubes	管子下料步长
 Cut length step wires	导线下料步长
-Cutout {} × {} mm	开孔 {} × {} mm
+Cutout {}	开孔 {}
 Cutting allowance per end	每端下料余量
 Cycle time	周期时间
 DC leads	直流电缆
@@ -842,6 +844,9 @@ Diameter of the rod	接闪杆直径
 Dictionary for translators: one column per language	供翻译人员使用的词典：每种语言一列
 Digits	位数
 Dimension	尺寸标注
+Dimension the height between two points of the face shown: click both, then where the line goes; an end on a point of an item follows it	标注所示面上两点之间的高度：依次单击两点，再单击线的位置；位于元件点上的端点随元件移动
+Dimension the straight distance between two points of the face shown: click both, then where the line goes; an end on a point of an item follows it	标注所示面上两点之间的直线距离：依次单击两点，再单击线的位置；位于元件点上的端点随元件移动
+Dimension the width between two points of the face shown: click both, then where the line goes; an end on a point of an item follows it	标注所示面上两点之间的宽度：依次单击两点，再单击线的位置；位于元件点上的端点随元件移动
 Directed T-junction: where three wires meet, names the device the two wires of the connection start from and the order of their targets	有向T型节点：在三条连接线相交处指定连接的两条导线从哪个设备出发以及目标的顺序
 Directed crossing: connects the two wires crossing there; each end of its line is wired straight on first and across second	有向交叉：连接在此交叉的两条连接线；其直线的每一端先直通再横向接线
 Direction of grid north, counter-clockwise seen from above from the rear of the plant (-z)	坐标北的方向，从上方看自设施后方 (-z) 逆时针
@@ -849,12 +854,14 @@ Direction of view	视线方向
 Direction the modules face, counter-clockwise seen from above (0: towards the front)	组件朝向的方向，从上方看逆时针（0：朝前）
 Dirt on the glass	玻璃上的污垢
 Discard draft	放弃草稿
+Discard the corrected tags	放弃更正的标识符
 Disconnection of distribution circuits	配电电路的切断
 Disconnection of final circuits	终端电路的切断
 Distance	距离
 Distance from devices, rails and busbars	与设备、导轨和母线的距离
 Distance in mm	距离 (mm)
 Distance of signals and fluids from power	信号和流体与动力线路的距离
+Distance of the line	线的距离
 Distance of the opening from the left end of the wall, seen from inside the room	从房间内看，开口距墙左端的距离
 Distance of the points	点距
 Distance of the sheet from the face it is parallel to: the length of the stand-offs of a plate	板与其所平行的面的距离：板的支座长度
@@ -1014,6 +1021,7 @@ End brackets and end plates from the tech data of the terminal parts (End bracke
 Enter a user name: other users see it on your locks.	输入用户名：其他用户会在你的锁定上看到该用户名。
 Enter coordinates	输入坐标
 Enter coordinates…	输入坐标…
+Enter the structure whose devices are to be numbered.	请输入要对其设备编号的结构。
 Entry	条目
 Equal centre distances horizontally	水平等中心距
 Equal centre distances vertically	垂直等中心距
@@ -1209,6 +1217,7 @@ Generic	通用
 German zones (DIN 18015-3)	德国安装区（DIN 18015-3）
 Getting started	入门
 Give new ID	分配新 ID
+Give these pages the next free numbers	为这些页面分配下一个空闲页码
 Gives the devices whose letters do not fit the code of their class (all their functions); a tag that is taken gets the next number	为字母不符合的设备设置其类别的代码（其所有功能）；已被占用的标识符取下一个编号
 Gives the project folder a new project ID, e.g. a folder copied by hand that is to be a project of its own	为项目文件夹分配新的项目 ID，例如手动复制、要作为独立项目的文件夹
 Gives the windows of the room picked a common blind, lowers or raises their blinds or takes them away; the daylight at a moment is calculated with them	为所选房间的窗添加常见遮阳帘、降下或升起其遮阳帘，或将其移除；某一时刻的日光计算含这些遮阳帘
@@ -1508,6 +1517,7 @@ Length inside an enclosure	机柜内长度
 Length of a shield pigtail where there is no shield clamp	没有屏蔽夹时屏蔽辫线的长度
 Length of the rod	接地极长度
 Length of wires that are not routed in the panel layout	未在安装板布局中布线的导线长度
+Length {}	长度 {}
 Length {} mm	长度 {} mm
 Let AI agents use the open project	允许 AI 智能体使用打开的项目
 Let go	释放
@@ -1691,11 +1701,13 @@ Move right in the 3D view (held)	在 3D 视图中向右移动（按住）
 Move selection by	按偏移移动所选内容
 Move selection by…	按偏移移动所选内容…
 Move the devices of this page into the new structure	将此页的设备移动到新结构中
+Move the devices on these pages into the new structure	将这些页面上的设备移入新结构
 Move the selection or the keyboard cursor down by one increment	将所选内容或键盘光标向下移动一个步长
 Move the selection or the keyboard cursor left by one increment	将所选内容或键盘光标向左移动一个步长
 Move the selection or the keyboard cursor right by one increment	将所选内容或键盘光标向右移动一个步长
 Move the selection or the keyboard cursor up by one increment	将所选内容或键盘光标向上移动一个步长
 Move to section	移到分节
+Move to structure	移动到结构
 Move to window	移到窗口
 Move up	上移
 Move up in the 3D view (held)	在 3D 视图中向上移动（按住）
@@ -1705,6 +1717,7 @@ Moved symbols pull their wires along and moved wires stay on the connection poin
 Moves back	后退
 Moves forward	前进
 Moves to the top level as page {}	移到最上层，成为页 {}
+Moves to {}	移动到 {}
 Moves to {} as page {}	移到 {}，成为页 {}
 Moving	移动
 Multi-line	多线
@@ -1795,6 +1808,7 @@ New, empty placement scheme	新的空放置方案
 Newer in the project	项目中较新
 Newer in the target	目标中较新
 Newer version: {}	较新版本：{}
+New…	新建…
 Next free contact numbers on this device	此设备上的下一个空闲触点编号
 Next handle of the layout item being moved or placed	正在移动或放置的布局元件的下一个固定点
 Next item	下一个元件
@@ -1938,6 +1952,7 @@ On half of the working plane	工作面一半
 On startup	启动时
 On the centre line, straight from the luminaires that shine in emergency operation	在中心线上，直接来自应急运行时发光的灯具
 On the roof, joined to the air-termination conductors; move it to its place	在屋顶上，连接到接闪导体；将其移到所需位置
+One counter for different identifying letters (-K1, -KT2, -KA3)	不同标识字母共用一个计数器 (-K1, -KT2, -KA3)
 One format per line: objects equal in all of them share a row	每行一个格式：在所有格式中都相同的对象共用一行
 One leaf	单扇
 One level down	下移一级
@@ -1952,12 +1967,16 @@ Only messages of the current page	仅限当前页的消息
 Only on pages of these types (none ticked: on all)	仅在这些类型的页上（未勾选 = 所有页）
 Only parts whose function template provides the device's main function	仅限功能模板提供设备主功能的部件
 Only rows that pass all filters are shown	仅显示通过所有筛选的行
+Only tags with a question mark (pasted to number later)	仅限带问号的标识符（粘贴后稍后编号）
+Only the devices of a structure	仅限某一结构的设备
+Only the selected devices ({})	仅限所选设备 ({})
 Only when filled	仅在填写时
 Only while the messages are of an earlier state and the project as it is now is analysed	仅当消息属于先前状态且项目的当前状态已分析时
 Only within the structure	仅限此结构内
 Open a specific project	打开指定项目
 Open and save shared projects, lock pages	打开和保存共享项目，锁定页
 Open archive…	打开归档…
+Open as copy	作为副本打开
 Open as project	作为项目打开
 Open cable ducts	打开线槽
 Open demo project	打开演示项目
@@ -2005,6 +2024,7 @@ OpenECraft {} is not installed when you close OpenECraft this time	这次关闭 
 OpenECraft {} is skipped	已跳过 OpenECraft {}
 OpenECraft {} is up to date	OpenECraft {} 已是最新版本
 Opened {}	已打开 {}
+Opened {} as a copy: Save asks where to put the project	已将 {} 作为副本打开：保存时会询问项目的存放位置
 Opened {} from Vault (version {})	已从 Vault 打开 {}（版本 {}）
 Opened {} from the project server	已从项目服务器打开 {}
 Opening angle of the door in the 3D view	3D 视图中门的打开角度
@@ -2157,7 +2177,7 @@ Pin-out	引脚分配
 Pinned at the project's revision	已固定在项目的修订版本
 Pipe run	管道走线
 Pipe run on a wall, the ceiling or the floor of the room, along which hoses, tubes and pipes are routed: click the corners, double-click or Enter to finish	房间墙面、顶部或地面上的管道走线，软管、管子和管道沿其布线：单击各个角点，双击或按 Enter 完成
-Pipe run {} mm – double-click or Enter to finish	管道走线 {} mm – 双击或按 Enter 完成
+Pipe run {} – double-click or Enter to finish	管道走线 {} – 双击或按 Enter 完成
 Piston speed: {} m/s	活塞速度：{} m/s
 Pitch	坡度
 Pitch X / Y	间距 X / Y
@@ -2529,7 +2549,7 @@ Route wires in 3D	以 3D 方式布置导线
 Routed in {}: {} m, {} bends	在 {} 中布线：{} m，{} 处弯曲
 Routing around symbols	绕开符号布线
 Routing path	布线路径
-Routing path {} mm – double-click or Enter to finish	布线路径 {} mm – 双击或按 Enter 完成
+Routing path {} – double-click or Enter to finish	布线路径 {} – 双击或按 Enter 完成
 Routing paths	布线路径
 Routing the cables and wires again… the routes shown are from before the last change	正在重新布置电缆和导线…显示的路径是上次更改之前的
 Row	行
@@ -2671,6 +2691,7 @@ Select device	选择设备
 Select none	全部不选
 Select objects on the page first	请先在页上选择对象
 Select on this page	在此页上选择
+Select the devices to number on the page.	请在页上选择要编号的设备。
 Select wire	选择导线
 Select wires on this page	选择此页上的导线
 Selection ({})	选择（{}）
@@ -3363,6 +3384,8 @@ Undo list	撤销列表
 Undo {} steps	撤销 {} 步
 Unexpected answer of the service: {}	服务返回意外的回答：{}
 Ungroup	取消组合
+Units of the dimensions and of the sizes shown in the 2D views and on mounting layout pages, for all enclosures; sizes are entered in mm	二维视图和安装布局页中尺寸标注及所示大小的单位，适用于所有机柜；大小以 mm 输入
+Units of the layout	布局的单位
 Unknown connection	未知连接
 Unknown harness	未知线束
 Unlock all	全部解锁
@@ -3445,6 +3468,7 @@ Wall {}, {}	墙 {}，{}
 Wall {}, {} m: drag to move it, a double-click shows it to equip it	墙 {}，{} m：拖动以移动，双击显示以进行布置
 Wall {}, {} m: the wall shown in the wall view (highlighted); drag to move it	墙 {}，{} m：墙视图中显示的墙（突出显示）；拖动以移动
 Wall {}, {}, to another room	墙 {}，{}，通向另一房间
+Wall {}: moved by {}	墙 {}：移动了 {}
 Wall-mounted part	墙面安装部件
 Walls	壁板
 Weather	气象
@@ -3486,6 +3510,7 @@ Whole building	整个建筑
 Whole line-up	整排
 Whole page	整页
 Whole page: {}	整页：{}
+Whole project	整个项目
 Whole words	全字匹配
 Width / going	宽度 / 踏步
 Width / height (mm)	宽度 / 高度 (mm)
@@ -3527,6 +3552,7 @@ Wiring space between devices and ducts	设备与线槽之间的接线空间
 With a user account of the server; replaces the access token	使用服务器的用户帐户；替代访问令牌
 With daylight	含日光
 With everything below it	包括其下的所有内容
+With everything below it: =A1 takes the devices of =A1.P2 too	包括其下的所有内容：=A1 也包括 =A1.P2 的设备
 With its middle where the roof was clicked in the 3D view	中心位于在 3D 视图中单击屋顶的位置
 With the current pages; the approvals so far become void	使用当前页；之前的审批将失效
 With values only	仅显示有值的
@@ -3552,10 +3578,11 @@ Write the file for the other system; later imports detect conflicts against this
 Writes the program into the project; a running simulation starts at rest with it	将程序写入项目；正在运行的仿真会使用该程序从初始状态重新开始
 Writes the saved workspaces to a file for another computer	将已保存的工作区写入文件，供其他计算机使用
 Writing…	正在编写…
-X {}  Y {} mm · {}	X {}  Y {} mm · {}
+X {}  Y {} · {}	X {}  Y {} · {}
 YYYY-MM-DD	YYYY-MM-DD
 Year	年
 Year of weather of {} read	已读取 {} 的气象年
+You can open it as a copy: the original stays as it is, and Save asks where to put the project.	您可以将其作为副本打开：原文件保持不变，保存时会询问项目的存放位置。
 You may only view this project.	您只能查看此项目。
 You may only view {}: nothing can be copied into it.	您只能查看 {}：无法向其中复制任何内容。
 You may review this project: comments, markup and approvals, no other changes.	您可以审阅此项目：批注、标记和审批，不可进行其他更改。
@@ -3674,6 +3701,7 @@ vertical	垂直
 with bus cables	带总线电缆
 x y	x y
 x y from the base point · @dx dy or @length<angle from the last point · !x y on the page (always mm, also in grid units; degrees counter-clockwise) · Enter on the empty field ends the shape	相对基点的 x y · 相对上一点的 @dx dy 或 @长度<角度 · 页面上的 !x y（始终为 mm，栅格单位下也是；逆时针角度） · 在空字段中按 Enter 结束图形
+x {}, z {}	x {}, z {}
 {}   {} m east, {} m north of the reference point	{}   参考点以东 {} m、以北 {} m
 {}  (door)	{}  （柜门）
 {}  (free)	{}  （空闲）
@@ -3737,6 +3765,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} cables	{} 根电缆
 {} cables, {} %	{} 根电缆，{} %
 {} cannot be repaired from its backup.	无法从备份修复 {}。
+{} cannot be upgraded where it is, as its original cannot be kept beside it: {}.	无法在旁边保留原文件，因此不能就地转换 {}：{}。
 {} catalog parts added	已添加 {} 个目录部件
 {} cells changed	已更改 {} 个单元格
 {} cells changed, {} problems: {}	已更改 {} 个单元格，{} 个问题：{}
@@ -3767,6 +3796,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} devices added	已添加 {} 个设备
 {} devices do not fit	{} 个设备不符合
 {} devices get a new tag	{} 个设备将获得新标识符
+{} devices keep their structure, as their new tags are used already: {}	{} 个设备保留其结构，因为其新标识已被使用：{}
 {} devices placed, {} wires routed ({} m)	已放置 {} 个设备，已布线 {} 条导线（{} m）
 {} devices renamed	已重命名 {} 个设备
 {} differences to {}	与 {1} 有 {0} 处差异
@@ -3810,6 +3840,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} is not in the disk image	磁盘映像中没有 {}
 {} is not in the parts database yet: import it, then drag it here	{} 尚不在部件数据库中：请先导入，然后拖到此处
 {} is not made for wall mounting: place it on a mounting rail	{} 不适合墙面安装：请将其放在安装导轨上
+{} is not written over, as its original cannot be kept beside it: {}. Save the project to another place with Save as	无法在旁边保留原文件，因此不会覆盖 {}：{}。请使用“另存为”将项目保存到其他位置
 {} is set off by hand; the next click lets it go	{} 已手动设为关；下次单击将释放它
 {} is set on by hand; the next click lets it go	{} 已手动设为开；下次单击将释放它
 {} items copied	已复制 {} 个元素
@@ -3873,6 +3904,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} pages, users: {}	{} 页，用户：{}
 {} pages; their names start with {}	{} 页；其名称以 {} 开头
 {} parts added to the database	已将 {} 个部件添加到数据库
+{} parts did not move into the parts folder as they were. Their original data is in {}.	{} 个部件未能原样移入部件文件夹。其原始数据位于 {}。
 {} parts of the database updated – synchronize the project parts in parts management	已更新数据库中的 {} 个部件 – 请在部件管理中同步项目部件
 {} parts of the network	{} 个子网
 {} parts were not imported completely	{} 个部件未完整导入
@@ -3914,7 +3946,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} warnings	{} 个警告
 {} was changed on the project server meanwhile. Your entries are kept; create the copy again to copy the current saved state.	{} 已在项目服务器上被更改。您输入的内容已保留；请再次创建副本以复制当前保存的状态。
 {} was imported into the parts database; its page no longer exists	{} 已导入部件数据库；其页面已不存在
-{} was not opened: the original could not be kept.	未打开 {}：无法保留原文件。
 {} was repaired. The files as they were: {}	{} 已修复。原来的文件:{}
 {} was taken there and is now {}.	{} 在目标中已被占用，现在为 {}。
 {} was written without what another program changed, and the project stays where it was: {}	{} 已写入，但不含其他程序所做的更改，项目仍保留在原位置：{}
@@ -3955,6 +3986,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {}: {} addresses changed	{}：已更改 {} 个地址
 {}: {} changes in the open project (not saved yet)	{}：已打开的项目中有 {} 处更改（尚未保存）
 {}: {} changes saved	{}：已保存 {} 处更改
+{}: {} east, {} north, {}° from north	{}：向东 {}，向北 {}，与北向夹角 {}°
 {}: {} holes, {} cutouts	{}：{} 个孔，{} 个开孔
 {}: {} is on	{}：{} 已开启
 {}: {} slots, ports {}	{}：{} 个插槽，端口 {}

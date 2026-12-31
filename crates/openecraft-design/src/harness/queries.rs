@@ -81,7 +81,7 @@ impl Places {
         for (i, w) in an.wiring().iter().enumerate() {
             out.wiring.entry(pair(&w.from, &w.to)).or_insert(i);
         }
-        for (i, it) in an.routing().items.iter().enumerate().filter(|(_, it)| it.routed()) {
+        for (i, it) in an.routing().items.iter().enumerate().filter(|(_, it)| it.whole()) {
             match it.wire {
                 Some(wire) => out.wire_routes.entry(wire).or_insert(i),
                 None => out.cable_routes.entry(it.key.clone()).or_insert(i),

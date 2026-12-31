@@ -98,8 +98,8 @@ panel layout. Most steps below can be tried on it.
   belong to it and get the next free numbers (13/14, 21/22, …). Contacts and coils
   show their cross references (`/3.4`) live.
 - Select a symbol to edit it in the *Properties* pane on the right: its tabs hold the
-  tag, function text and connection point designations (*Device*), the placement of
-  its texts (*Display*), the parts of the device (*Parts*), further properties and the
+  tag, function text and connection point designations (*Data*), the parts of the
+  device (*Parts*), the placement of its texts (*Display*), further properties and the
   connections with the cross references. F2 or a double click shows the same in a
   window; a right click on the page offers the commands for the selection.
 

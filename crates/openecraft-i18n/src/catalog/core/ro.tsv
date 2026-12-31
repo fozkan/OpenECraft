@@ -74,6 +74,7 @@ A text of {} runs into the title block	Un text al {} intră în cartuș
 A three-phase motor in both directions with interlocked contactors: power and control circuit sized from the motor power, optional report pages	Un motor trifazat în ambele sensuri de rotație cu contactoare interblocate: circuitul de putere și cel de comandă dimensionate după puterea motorului, pagini de raport opționale
 A three-phase motor started in star and run in delta: power and control circuit sized from the motor power, optional report pages	Un motor trifazat pornit în stea și funcționând în triunghi: circuitul de putere și cel de comandă dimensionate după puterea motorului, pagini de raport opționale
 A three-phase motor switched on directly: power and control circuit sized from the motor power, optional terminal diagram, connection list, device list and bill of materials	Un motor trifazat cu pornire directă: circuitul de putere și cel de comandă dimensionate după puterea motorului, opțional schemă de borne, listă de conexiuni, listă de dispozitive și listă de materiale
+A ticked symbol goes into the project with all its variants: tick only the symbols you need of a large library.	Un simbol bifat intră în proiect cu toate variantele sale: dintr-o bibliotecă mare bifați doar simbolurile necesare.
 A title block needs a name	Un cartuș are nevoie de un nume
 A value expected at the end of the program	Se așteaptă o valoare la sfârșitul programului
 A value expected instead of {}	Se așteaptă o valoare în loc de {}
@@ -611,6 +612,7 @@ ECLASS class	Clasă ECLASS
 EMC	CEM
 EMC cable gland	Presetupă CEM
 EMC environment	Mediu CEM
+EPLAN symbol library (.esl, .epj)	Bibliotecă de simboluri EPLAN (.esl, .epj)
 ERP	ERP
 ERP item master and bill of materials (CSV)	Date de bază ale articolelor ERP și listă de materiale (CSV)
 ETIM class	Clasă ETIM
@@ -961,6 +963,8 @@ In engineering	În proiectare
 In production	În producție
 In the ceiling, along the walls	În tavan, de-a lungul pereților
 In the floor, along the walls	În pardoseală, de-a lungul pereților
+Inches, decimal	Inci, zecimali
+Inches, fractions	Inci, fracții
 Incoming supply	Alimentare
 Indicator lamp	Lampă de semnalizare
 Indicator lamp HL (GB)	Lampă de semnalizare HL (GB)
@@ -1065,6 +1069,7 @@ Kilovolt-ampere	Kilovoltamper
 Kilowatt	Kilowatt
 Kilowatt-hour	Kilowatt-oră
 Kitchen	Bucătărie
+L = {}	L = {}
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	Schemă de marcare (implicit: schema selectată în proiect)
 Labeling scheme {} comes from standard {}, further down the list than {}	Schema de marcare {} provine din standardul {}, mai jos în listă decât {}
@@ -1223,6 +1228,7 @@ Meters, current transformers and drives in the main circuit	Aparate de măsură,
 Metric horsepower	Cal-putere (metric)
 Milliampere	Miliamper
 Millibar	Milibar
+Millimetres	Milimetri
 Millisecond	Milisecundă
 Millivolt	Milivolt
 Minimum	Minim
@@ -2316,6 +2322,7 @@ The embedded copy of the reference drawing is damaged	Copia încorporată a dese
 The embedded document {} is damaged	Documentul încorporat {} este deteriorat
 The export profile {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Profilul de export {} provine din standardul {}: pentru a-l modifica pe cel al proiectului, eliminați-l din standard sau scoateți standardul din listă
 The eyes of an observer are at least 300 mm above the floor and below the ceiling at {} mm	Ochii unui observator se află la cel puțin 300 mm deasupra podelei și sub tavan, la {} mm
+The file holds no symbols: export the symbol library itself in EPLAN	Fișierul nu conține simboluri: exportați în EPLAN chiar biblioteca de simboluri
 The file is damaged or not a project of Elektroplanung	Fișierul este deteriorat sau nu este un proiect Elektroplanung
 The file is empty	Fișierul este gol
 The file is named after client {}, which has no file {}	Fișierul poartă numele clientului {}, care nu are fișierul {}
@@ -2455,6 +2462,7 @@ The working plane has to lie between the floor and the ceiling at {} mm	Planul u
 The year of weather does not hold the 8760 hours of a year	Anul meteorologic nu conține cele 8760 de ore ale unui an
 There is no element at place {}	Nu există niciun element la poziția {}
 There is no mounting rail on the face of the device	Nu există nicio șină de montaj pe fața aparatului
+There is no write access to the folder {}	Nu există acces de scriere la folderul {}
 Thermal overload relay	Releu termic de suprasarcină
 Thermal overload relay 1-pole	Releu termic de suprasarcină monopolar
 Thermal overload relay 2-pole	Releu termic de suprasarcină bipolar
@@ -2556,6 +2564,7 @@ Twin ferrule {} mm² {}	Manșon dublu {} mm² {}
 Twin ferrules	Manșoane duble
 Two connection points are named {}.	Două puncte de conexiune se numesc {}.
 Two connection symbols on page {} lie on the same point	Două simboluri de conexiune de pe pagina {} se află în același punct
+Two devices of this run would get the tag {}	Două dispozitive din această numerotare ar primi identificatorul {}
 Two pages would get the same name	Două pagini ar primi același nume
 Two points of an escape route lie on each other	Două puncte ale unei căi de evacuare se suprapun
 Two-way switch (installation)	Comutator cap-scară (instalații)
@@ -2783,6 +2792,7 @@ orange	portocaliu
 over the door hinge, direct	peste balamaua ușii, direct
 over the door hinge, via cable ducts	peste balamaua ușii, prin canale de cablu
 page properties	proprietăți pagină
+partly routed: {} mm to the cable entries	pozat parțial: {} mm până la intrările de cabluri
 perceptible	perceptibilă
 pigtail {} mm	pigtail {} mm
 pilot	pilotare
@@ -2882,6 +2892,7 @@ yellow	galben
 {} is declared twice	{} este declarat de două ori
 {} is defined twice	{} este definit de două ori
 {} is inside the region {} but has another structure	{} se află în regiunea {}, dar are altă structură
+{} is joined with {}: the supply is grounded	{} este legat la {}: alimentarea este legată la pământ
 {} is neither the protective device nor a device of the circuit of {}	{} nu este nici dispozitivul de protecție, nici un aparat al circuitului lui {}
 {} is no ID: an ID is a whole number of a client and a counter	{} nu este un ID: un ID este un număr întreg format dintr-un client și un contor
 {} is no cabinet: only cabinets have mounting planes	{} nu este un dulap: numai dulapurile au planuri de montaj
@@ -2941,8 +2952,11 @@ yellow	galben
 {} sheets are floor plans with {} rooms, {} doors and {} devices in them	{} foi sunt planuri cu {} încăperi, {} uși și {} aparate
 {} single part assignments converted to part lists	{} atribuiri de articole individuale convertite în liste de articole
 {} stands outside the plot boundary	{} se află în afara limitei terenului
+{} symbol variants the parts of the project wait for are not in the file	{} variante de simboluri așteptate de articolele proiectului nu sunt în fișier
+{} symbols are drawn differently in the project and stay as they are there	{} simboluri sunt desenate altfel în proiect și rămân acolo așa cum sunt
 {} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	{} simboluri sau valori implicite ale simbolurilor indică o dispunere a proprietăților care nu mai există în niciun standard al proiectului: atribuiți alta sau restaurați fișierul ei
 {} symbols show other texts than their property arrangement {} places: place it again at all symbols using it, which keeps texts changed at a symbol	{} simboluri afișează alte texte decât cele plasate de dispunerea proprietăților {}: replasați-o la toate simbolurile care o folosesc; textele modificate la un simbol se păstrează
+{} symbols the parts of the project wait for are ticked. Import the parts again afterwards to use them.	Sunt bifate {} simboluri așteptate de articolele proiectului. Apoi importați din nou articolele pentru a le folosi.
 {} symbols, {} wires, {} texts / graphics	{} simboluri, {} conductoare, {} texte / grafice
 {} takes a colour written #rrggbb, not {}	{} acceptă o culoare scrisă #rrggbb, nu {}
 {} takes a number	{} acceptă un număr
@@ -2969,6 +2983,7 @@ yellow	galben
 {} {}: bends closer than the bend radius ({} mm)	{} {}: curburi mai strânse decât raza de curbură ({} mm)
 {} {}: its control points leave no room to bend with its radius of {} mm. It is laid without its control points; move them further apart.	{} {}: punctele sale de trecere nu lasă loc pentru curbare cu raza de {} mm. Este pozat fără punctele de trecere; depărtați-le.
 {} – {}: connected in the single-line diagram but not in the schematic	{} – {}: conectat în schema monofilară, dar nu și în schemă
+{}, L = {}	{}, L = {}
 {}, MPP tracker {}: its strings differ in voltage ({} V and {} V)	{}, urmăritor MPP {}: șirurile sale diferă ca tensiune ({} V și {} V)
 {}, MPP tracker {}: the strings deliver {} A, more than the {} A it uses (the power is limited)	{}, urmăritor MPP {}: șirurile furnizează {} A, mai mult decât cei {} A pe care îi folosește (puterea este limitată)
 {}, MPP tracker {}: the strings reach a short-circuit current of {} A, more than the {} A it takes	{}, urmăritor MPP {}: șirurile ating un curent de scurtcircuit de {} A, mai mult decât cei {} A pe care îi suportă

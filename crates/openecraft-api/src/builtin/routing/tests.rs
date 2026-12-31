@@ -55,6 +55,8 @@ fn rules_paths_and_reservations() {
     let mut s = demo();
     let r = run(&mut s, "routing_rules", json!({ "grid": 20, "segregation": 150, "wires_3d": true })).unwrap();
     assert_eq!((r["grid"].as_f64(), r["segregation"].as_f64(), r["wires_3d"].as_bool()), (Some(20.0), Some(150.0), Some(true)));
+    let r = run(&mut s, "routing_rules", json!({ "jumpers_in_ducts": true })).unwrap();
+    assert_eq!((r["jumpers_in_ducts"].as_bool(), r["wires_3d"].as_bool()), (Some(true), Some(true)));
     let p = run(&mut s, "add_routing_path", json!({ "enclosure": "+CAB1", "points": [[300, 50], [300, 700]], "kind": "cables", "classes": "signal, control", "width": 40 })).unwrap();
     assert_eq!((p["kind"].as_str(), p["points"][0][2].as_f64()), (Some("Cables"), Some(70.0)));
     assert!(run(&mut s, "add_routing_path", json!({ "enclosure": "+CAB1", "points": [[1, 1]] })).unwrap_err().contains("2 points"));
@@ -1493,4 +1495,39 @@ fn a_deleted_cable_leaves_its_wires() {
     assert_eq!((wires(&s), s.project().unwrap().pages.iter().map(|p| p.wires.len()).sum::<usize>()), (0, all));
     assert!(s.project().unwrap().cable("-W1").is_none());
     assert!(run(&mut s, "delete_cable", json!({ "cable": "-W1" })).unwrap_err().contains("-W1"));
+}
+
+/// #2685: a cable between two enclosures in no common room has a status of its own, and its known part is
+/// not given as its length.
+#[test]
+fn a_cable_between_enclosures_in_no_common_room_is_partly_routed() {
+    let mut s = new_session();
+    let page = s.project().unwrap().pages[0].name.clone();
+    for (tag, x) in [("-K1", 40), ("-K2", 120)] {
+        run(&mut s, "place_symbol", json!({ "page": page, "symbol": "coil", "x": x, "y": 100, "tag": tag })).unwrap();
+    }
+    run(&mut s, "add_cable", json!({ "tag": "-W1", "cores": "1" })).unwrap();
+    run(&mut s, "add_wire", json!({ "page": page, "points": [[40, 96], [40, 60], [120, 60], [120, 96]] })).unwrap();
+    run(&mut s, "add_cable_definition", json!({ "page": page, "cable": "-W1", "points": [[20, 80], [60, 80]] })).unwrap();
+    for (name, tag) in [("+Z1", "-K1"), ("+Z2", "-K2")] {
+        run(&mut s, "add_enclosure", json!({ "name": name, "system": "compact", "width": 400, "height": 600, "depth": 200 })).unwrap();
+        run(&mut s, "place_cabinet_device", json!({ "enclosure": name, "tag": tag, "x": 200, "y": 300 })).unwrap();
+    }
+    let list = run(&mut s, "list_routing", json!({ "kind": "cable" })).unwrap();
+    let it = &list["items"][0];
+    let part = it["part_length_mm"].as_f64().unwrap();
+    assert!(part > 500.0 && it["length_mm"].is_null() && it["cut_mm"].is_null(), "{it}");
+    assert_eq!(it["status"], format!("partly routed: {part:.0} mm to the cable entries"));
+    let shown = run(&mut s, "show_route", json!({ "key": "-W1" })).unwrap();
+    assert!(shown["length_mm"].is_null() && shown["part_length_mm"] == it["part_length_mm"], "{shown}");
+    // Both in one room: the whole length.
+    let prj = s.project_mut().unwrap();
+    let room = panel::new_room(prj, "+ROOM1", 4000.0, 3000.0, 2800.0);
+    prj.layout.enclosures.push(room);
+    for (c, x) in [(0, 500.0), (1, 2500.0)] {
+        panel::set_room(prj, c, Some(2), Some(panel::SitePlace { x, z: 0.0, angle: 0.0 })).unwrap();
+    }
+    let list = run(&mut s, "list_routing", json!({ "kind": "cable" })).unwrap();
+    let it = &list["items"][0];
+    assert!(it["status"] == "routed" && it["part_length_mm"].is_null() && it["length_mm"].as_f64().unwrap() > 2000.0, "{it}");
 }

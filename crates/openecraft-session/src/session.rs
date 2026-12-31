@@ -2800,6 +2800,11 @@ impl Session {
             openecraft_core::model::jumper_links::follow(prj, committed, pages);
             // New cables leaving an enclosure get their cable glands.
             let glands = openecraft_core::routing3d::glands::follow(prj, committed, pages);
+            // The routes laid by hand stay where they lie. (Where the layout may be closed to the user, only with a change of it.)
+            let free = self.rights.project.is_none() && prj.branch_limit().is_none() && prj.held_sections().next().is_none();
+            if free || self.prj.open.iter().any(|op| matches!(op, Op::Typed(TypedOp::SetField { after, .. }) if after.name() == "layout")) {
+                openecraft_core::routing3d::manual::remember_new(prj, &self.analysis.routing);
+            }
             // The fixups renamed devices: an identifier they no longer use is dropped in this step, not in the next one.
             if !glands.added.is_empty() {
                 (used, self.id_use) = (None, None);

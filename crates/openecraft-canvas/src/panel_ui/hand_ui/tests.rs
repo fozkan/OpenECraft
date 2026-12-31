@@ -282,7 +282,7 @@ fn routes_follow_one_after_the_other_click_by_click() {
         b.key(Key::Backspace, false);
     }
     // Clicked with Ctrl another one follows too; both do so with the next click.
-    b.ui.hand.following.add(&b.prj, LAST.into());
+    b.ui.hand.following.add(&b.prj, &b.an, LAST.into());
     b.click(b.plate(200.0, 460.0));
     b.click(b.plate(180.0, 460.0));
     b.click(b.plate(270.0, 460.0));

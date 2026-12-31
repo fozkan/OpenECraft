@@ -350,5 +350,6 @@ user, workstation or company	user, workstation 또는 company
 {} is no file of a project folder or split project	{}은(는) 프로젝트 폴더 또는 분할 프로젝트의 파일이 아닙니다
 {} is no project folder or split project	{}은(는) 프로젝트 폴더도 분할 프로젝트도 아닙니다
 {} is not a device of the circuit	{}은(는) 회로의 장치가 아닙니다
+{} is not written, as its original cannot be kept beside it: {}. Write the project to another folder: give save_project a path or convert_project an output there	원본을 옆에 유지할 수 없으므로 {}을(를) 쓰지 않습니다: {}. 프로젝트를 다른 폴더에 쓰세요: 그 폴더를 save_project의 path 또는 convert_project의 output으로 지정하세요
 {} was written by an older version: open it with the editor or the command line and save it once, then check its files	{}은(는) 이전 버전으로 작성되었습니다: 편집기 또는 명령줄로 열어 한 번 저장한 다음 파일을 검사하십시오
 {} was written by an older version: open it with the editor or the command line and save it once, then run fmt	{}은(는) 이전 버전으로 작성되었습니다: 편집기 또는 명령줄로 열어 한 번 저장한 다음 fmt를 실행하십시오

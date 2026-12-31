@@ -1,5 +1,6 @@
 //! Reading the archive and assigning its files to the parts.
 
+pub use openecraft_core::charset::xml_text as text;
 use openecraft_parts::portal::AttachmentKind;
 use openecraft_parts::xml::{self, Element};
 use openecraft_parts::{Manufacturers, Part};
@@ -167,19 +168,6 @@ pub fn unpack_to(path: &std::path::Path, dest: &std::path::Path, limit: u64) -> 
         })
         .map_err(|e| format!("not a readable EDZ archive: {e}"))?;
     failure.map_or(Ok(written), Err)
-}
-
-/// Text of an XML file: UTF-16 with byte order mark, UTF-8, otherwise Windows-1252 (as
-/// some manufacturers write their parts).
-pub fn text(data: &[u8]) -> String {
-    match data {
-        [0xFF, 0xFE, rest @ ..] => String::from_utf16_lossy(&rest.as_chunks::<2>().0.iter().map(|c| u16::from_le_bytes(*c)).collect::<Vec<_>>()),
-        [0xFE, 0xFF, rest @ ..] => String::from_utf16_lossy(&rest.as_chunks::<2>().0.iter().map(|c| u16::from_be_bytes(*c)).collect::<Vec<_>>()),
-        _ => match std::str::from_utf8(data) {
-            Ok(text) => text.to_owned(),
-            Err(_) => openecraft_core::charset::windows_1252(data),
-        },
-    }
 }
 
 /// File extensions of EPLAN window macros: `.ema`, and `.ems` as EPLAN 2025 names the

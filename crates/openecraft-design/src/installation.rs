@@ -60,7 +60,7 @@ pub const CABLE_TYPE: &str = "NYM-J 3x";
 /// Power factor of the loads for the voltage drop.
 pub const DEFAULT_COS_PHI: f32 = 0.95;
 /// The length of the 3D route of a cable (by its tag) or of a single wire (by `from|to`,
-/// the designations of its connection points), mm, where it is routed (see
+/// the designations of its connection points), mm, where it is routed from end to end (see
 /// `crate::routing3d::Routing::routed_length`).
 pub type Routes<'a> = Option<&'a dyn Fn(&str) -> Option<f32>>;
 
@@ -930,6 +930,12 @@ fn legs(prj: &Project, nl: &Netlist, conns: &[Connection], routes: Routes, poses
             // Wired inside the distribution board.
             if ea.is_some() && ea == eb {
                 return Some(0.0);
+            }
+            // Between cabinets that stand nowhere yet, nothing says how far they are apart.
+            if let (Some(x), Some(y)) = (ea, eb) {
+                if !panel::lineup_of(&prj.layout, x).contains(&y) && !(panel::has_place(prj, x) && panel::has_place(prj, y)) {
+                    return None;
+                }
             }
             Some(leg(&pa, &pb) / 1000.0 + BOX_RESERVE)
         };

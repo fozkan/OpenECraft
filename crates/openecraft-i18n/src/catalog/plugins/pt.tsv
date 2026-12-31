@@ -36,6 +36,7 @@ Adds a board designed in KiCad as a device: a device box on a new schematic page
 Adds a cable gland of its size for every cable that leaves an enclosure and finds no free gland: in the roof for a device in the room, in the bottom for the field or a cabinet hanging on the wall	Adiciona um prensa-cabo do seu tamanho para cada cabo que sai de um invólucro e não encontra prensa-cabo livre: no teto para um dispositivo na sala, no fundo para o campo ou um invólucro pendurado na parede
 Adds a cable passage to the right neighbour: round cutouts facing each other in both side walls; wires between the enclosures run through it	Adiciona uma passagem de cabos para o vizinho à direita: recortes redondos frente a frente nas duas paredes laterais; os fios entre os gabinetes passam por ela
 Adds a configurator rule: insert a macro when the condition holds	Adiciona uma regra do configurador: inserir uma macro quando a condição for atendida
+Adds a dimension between two points on a face of an enclosure; an end on a point of an item follows the item	Adiciona uma cota entre dois pontos de uma face de um armário; uma extremidade num ponto de um elemento segue o elemento
 Adds a mounting plane to a cabinet: a plate on stand-offs, a partition, a barrier or a swing frame that carries devices, rails and cable ducts on both sides (faces plane1a, plane1b, ...); partitions and barriers divide it into compartments	Adiciona um plano de montagem a um armário: uma placa sobre espaçadores, uma divisória, uma barreira ou um quadro basculante que leva dispositivos, trilhos e canaletas dos dois lados (faces plane1a, plane1b, ...); divisórias e barreiras o dividem em compartimentos
 Adds a node of the field route network (junction, penetration, where an enclosure or device is reached)	Adiciona um nó da rede de rotas de campo (derivação, passagem, ponto onde um gabinete ou dispositivo é alcançado)
 Adds a page	Adiciona uma página
@@ -161,6 +162,7 @@ Changes name, description, function, location or parent of a segment	Altera nome
 Changes position, face, fastening or anchors of a panel item	Altera a posição, a face, a fixação ou as ancoragens de um item do painel
 Changes project properties	Altera as propriedades do projeto
 Changes the device, connection and terminal tables	Altera as tabelas de dispositivos, conexões e bornes
+Changes the direction, the ends or the place of the line of a dimension of the panel layout	Altera a direção, as extremidades ou o lugar da linha de uma cota do layout
 Changes the level of a kind of message (code as shown by check)	Altera o nível de um tipo de mensagem (código conforme mostrado por check)
 Changes the name and description of the open project as a template (save_project_template saves it)	Altera o nome e a descrição do projeto aberto como modelo (save_project_template o salva)
 Changes the name, place, size, kind or parts of a mounting plane; what is mounted on it moves with it	Altera o nome, a posição, o tamanho, o tipo ou os artigos de um plano de montagem; o que está montado nele move-se com ele
@@ -284,6 +286,7 @@ Deletes a cable; its wires stay and lose cable and core	Exclui um cabo; seus fio
 Deletes a configurator option	Exclui uma opção do configurador
 Deletes a configurator rule	Exclui uma regra do configurador
 Deletes a device from the whole project: its functions on all pages, its places in the panel layout and its device data	Exclui um dispositivo de todo o projeto: suas funções em todas as páginas, suas posições no layout do painel e seus dados de dispositivo
+Deletes a dimension of the panel layout	Exclui uma cota do layout
 Deletes a fluid device group	Exclui um grupo de dispositivos de fluido
 Deletes a motion of the simulation	Exclui um movimento da simulação
 Deletes a page template of the project	Exclui um modelo de página do projeto
@@ -317,12 +320,14 @@ Device tag: the accessories that can still be added to its parts	Identificação
 Device tags (text)	Identificadores de dispositivo (texto)
 Device tags of the members in slot order, separated by commas or blanks	Identificadores de dispositivo dos membros na ordem das posições, separados por vírgulas ou espaços
 Device {} already exists; with merge, {} joins it	O dispositivo {} já existe; com merge, {} é unido a ele
+Device {} is not numbered: it is on a released page or not among the devices to number	O dispositivo {} não é numerado: está em uma página liberada ou não está entre os dispositivos a numerar
 Devices with parts that are phased out or discontinued, and their change to the successors	Dispositivos com peças em descontinuação ou descontinuadas e sua mudança para as sucessoras
 Devices, wires, potentials, cables, terminal strips, PLC, panel, fluid, electrical calculations, structure and translations	Dispositivos, fios, potenciais, cabos, réguas de bornes, CLP, painel, fluidos, cálculos elétricos, estrutura e traduções
 Diameter in mm	Diâmetro em mm
 Diameter of a hole at both ends (0: none)	Diâmetro de um furo em ambas as extremidades (0: nenhum)
 Diameter of the conductors, mm (default 8)	Diâmetro dos condutores, mm (padrão 8)
 Diameter of the rod, mm (default 16)	Diâmetro da haste, mm (padrão 16)
+Dimension id	Id da cota
 Direction of the stem: left, right, up or down (default: from the wires there)	Direção da haste: left, right, up ou down (padrão: conforme os fios no local)
 Direction of view in degrees, clockwise on the plan: 0 looks along x	Direção do olhar em graus, no sentido horário na planta: 0 olha ao longo de x
 Distance between power and signal or fluid in mm	Distância entre potência e sinal ou fluido em mm
@@ -335,6 +340,7 @@ Distance in Y (mm)	Distância em Y (mm)
 Distance of devices to cable ducts	Distância dos dispositivos às canaletas
 Distance of devices to the plate edge	Distância dos dispositivos à borda da placa
 Distance of the border from the paper edge in mm	Distância da moldura até a borda do papel em mm
+Distance of the line from the first point in mm: above a horizontal, to the right of a vertical dimension where positive	Distância da linha ao primeiro ponto em mm: positiva acima de uma cota horizontal, à direita de uma vertical
 Distance of the points of the calculation in mm; 0: by the size of the room	Distância dos pontos do cálculo em mm; 0: conforme o tamanho da sala
 Distribute vertically (default horizontally)	Distribuir verticalmente (padrão: horizontalmente)
 Distributes symbols, texts and graphics evenly between the first and the last one	Distribui símbolos, textos e gráficos uniformemente entre o primeiro e o último
@@ -356,6 +362,7 @@ Draws a wire through two or more points	Desenha um fio por dois ou mais pontos
 Draws the wires in their colour on the schematic pages and in PDF / SVG export, or in black	Desenha os fios em sua cor nas páginas de esquema elétrico e na exportação PDF / SVG, ou em preto
 Draws wires between free connection points of symbols that face each other, and to the free arms of T-junctions and corners	Desenha fios entre pontos de conexão livres de símbolos voltados uns para os outros e até os braços livres de peças em T e cantos
 EMC classes of the cables (drive output, analogue, power, signal, shield) and the EMC problems	Classes EMC dos cabos (saída de acionamento, analógico, potência, sinal, blindagem) e os problemas de EMC
+Each end of a dimension needs a place (x and y) or an item	Cada extremidade de uma cota precisa de um lugar (x e y) ou de um elemento
 Earth electrode: its name	Eletrodo de aterramento: o seu nome
 Earth rod: its length, mm (default 3000)	Haste de aterramento: o seu comprimento, mm (padrão 3000)
 Earth rod: x of its place in the floor plan of the building, mm	Haste de aterramento: x do seu lugar na planta do edifício, mm
@@ -391,6 +398,7 @@ Exports the project in a format of list_exports; binary formats (dwg, jt) need a
 Fabric: the share of the light it lets through in all, 0 to 1	Tecido: a parcela da luz que deixa passar no total, 0 a 1
 Fabric: the share that is openings, where the light goes straight on, 0 up to the transmittance	Tecido: a parcela que são aberturas, onde a luz passa direto, 0 até a transmitância
 Face the plane is parallel to: plate, left, right, rear, roof or bottom (a swing frame: plate)	Face à qual o plano é paralelo: plate, left, right, rear, roof ou bottom (um quadro basculante: plate)
+Face with the points, the mounting plate by default	Face com os pontos, por padrão a placa de montagem
 Face: plate, door, left, right, rear, roof or bottom	Face: plate, door, left, right, rear, roof ou bottom
 Face: plate, door, left, right, rear, roof or bottom; door_left and door_right for the leaves of a double door; plane1, plane2, ... for the sheets of the mounting planes	Face: plate, door, left, right, rear, roof ou bottom; door_left e door_right para as folhas de uma porta dupla; plane1, plane2, ... para as chapas dos planos de montagem
 Field plan: nodes, segments, outlines, routes, bonds and accessories	Plano de campo: nós, trechos, contornos, rotas, equipotencializações e acessórios
@@ -536,6 +544,7 @@ Ids of interruption points	IDs dos pontos de interrupção
 Ids of page items	IDs de itens de página
 Ids of symbols and connection symbols (default: all symbols of the page)	Ids de símbolos e símbolos de conexão (padrão: todos os símbolos da página)
 Ids of the kept content (default: all of it)	Ids do conteúdo mantido (padrão: todo)
+Ids of the pages to move, instead of or beside their names	IDs das páginas a mover, em vez dos nomes ou além deles
 Illuminance on the working plane the field is to reach, in lx; without: what the room asks for	Iluminância no plano de trabalho que o campo deve atingir, em lx; sem: o que a sala exige
 Illuminance outside that half of the daylight hours of a year reach, in lx; 0: not known	Iluminância externa que metade das horas de luz do dia de um ano atinge, em lx; 0: desconhecida
 Illuminance under the open, overcast sky in lx, above 0 (default 10000)	Iluminância sob o céu aberto e nublado em lx, acima de 0 (padrão 10000)
@@ -573,6 +582,8 @@ Item id of the symbol of the function or of one of its placements (list_placemen
 Item id of the symbol or the panel item (list_placements)	ID do item do símbolo ou do item do layout do painel (list_placements)
 Item ids	IDs dos itens
 Item numbers	Números de item
+Item the first end follows, 0 for the face	Elemento que a primeira extremidade segue, 0 para a face
+Item the second end follows, 0 for the face	Elemento que a segunda extremidade segue, 0 para a face
 Item {} is in the panel layout: change it with set_panel_item or place_panel_device	O item {} está no layout do painel: altere-o com set_panel_item ou place_panel_device
 Items drawn selected, which centre_view shows (in the editor: default the selection)	Itens desenhados selecionados, que centre_view mostra (no editor: por padrão a seleção)
 Items of these kinds belong to the plant or to this project, whatever the standard: a change of the list must not change parts, connections or data	Os itens destes tipos pertencem à instalação ou a este projeto, qualquer que seja a norma: uma alteração da lista não deve alterar peças, conexões nem dados
@@ -663,6 +674,7 @@ Lists the devices of the simulated circuit: what moves them, whether they can be
 Lists the devices of the single-line diagram and the power devices of the schematic with their status: planned, engineered, not in the single-line diagram or not matching	Lista os dispositivos do diagrama unifilar e os dispositivos de potência do esquema elétrico com seu status: planejado, projetado, fora do diagrama unifilar ou sem correspondência
 Lists the devices with cross references and assigned parts	Lista os dispositivos com referências cruzadas e peças atribuídas
 Lists the devices with their letter-code class (set for the device in device.letter_class, from its symbol or from the product group of its part) and whether their letters fit the project's scheme	Lista os dispositivos com a sua classe de código de letras (definida para o dispositivo em device.letter_class, do seu símbolo ou do grupo de produtos do seu artigo) e se as suas letras correspondem ao esquema do projeto
+Lists the dimensions on the faces of an enclosure with what they measure	Lista as cotas nas faces de um armário com o que medem
 Lists the enclosures with their system, components (assembly), items per face and assemblies	Lista os gabinetes com seu sistema, componentes (conjunto), itens por face e conjuntos
 Lists the exports (built-in and of plugins): name for export, title, file extension and parameters	Lista as exportações (integradas e de plug-ins): nome para export, título, extensão de arquivo e parâmetros
 Lists the fluid device groups (valve terminals, service units, manifolds) with their devices in slot order	Lista os grupos de dispositivos de fluido (terminais de válvulas, unidades de conservação, blocos distribuidores) com seus dispositivos na ordem das posições
@@ -790,6 +802,7 @@ Moves an air-termination rod, changes its height, renames or removes it	Move um 
 Moves an enclosure or a room in the order of the tree of enclosures and rooms: before or after another one (a bayed enclosure within its line-up, bayed again, or with its line-up; a room among the rooms, onto the level of the other one)	Move um gabinete ou uma sala na ordem da árvore de gabinetes e salas: antes ou depois de outro (um gabinete acoplado dentro da sua fileira, acoplado de novo, ou com a sua fileira; uma sala entre as salas, para o pavimento da outra)
 Moves one end of a wire: it leaves what it is connected to and connects to what it meets; the wire stays square	Move uma extremidade de um fio: ela deixa aquilo a que está conectada e se conecta ao que encontra; o fio continua ortogonal
 Moves or turns an observer of a room, or changes its name or the height of its eyes	Move ou gira um observador de uma sala, ou altera seu nome ou a altura de seus olhos
+Moves pages to another structure, e.g. another function or location, in one step	Move páginas para outra estrutura, p. ex. outra função ou localização, num só passo
 Moves symbols, wires and texts; connected wire ends follow	Move símbolos, fios e textos; as extremidades dos fios conectados acompanham
 Moves the page before this page of its section (or of the section given)	Move a página para antes desta página da sua seção (ou da seção indicada)
 Moves the section before this section of its parent (or of the parent given); it keeps its number unless that number is taken there (renumber with renumber_pages sections)	Move a seção para antes desta seção da seção superior (ou da indicada); ela mantém seu número, a menos que ele já esteja ocupado ali (renumerar com renumber_pages sections)
@@ -847,6 +860,7 @@ Navigators and lists of objects as definitions	Navegadores e listas de objetos c
 New corners of the outline in mm	Novos cantos do contorno em mm
 New device tag	Novo identificador de dispositivo
 New identifier	Novo identificador
+New identifier of the pages at this aspect of the structure; empty: none; left out: it stays	Novo identificador das páginas neste aspeto da estrutura; vazio: nenhum; omitido: mantém-se
 New name (the wires of the class keep it)	Novo nome (os fios da classe a mantêm)
 New name of the title block	Novo nome do selo
 New page name	Novo nome de página
@@ -869,6 +883,7 @@ No control point {}	Nenhum ponto de passagem {}
 No copper bar {}	Nenhuma barra de cobre {}
 No device description {}	Nenhuma descrição de dispositivo {}
 No device group {}	Nenhum grupo de dispositivos {}
+No dimension {}	Nenhuma cota {}
 No earth electrode {} in building {}	Nenhum eletrodo de aterramento {} no edifício {}
 No enclosure named {}	Nenhum gabinete chamado {}
 No entry for {} and {}	Nenhuma entrada para {} e {}
@@ -943,6 +958,7 @@ Observer: its id as list_lighting shows it	Observador: seu id como list_lighting
 Offset of the cable tag shown at the wire from its automatic place, one point [dx, dy] in mm (no point = automatic)	Deslocamento do identificador do cabo mostrado no fio em relação à posição automática, um ponto [dx, dy] em mm (sem ponto = automático)
 Offset of the core designation from its automatic place, one point [dx, dy] in mm (no point = automatic)	Deslocamento da designação da veia em relação à posição automática, um ponto [dx, dy] em mm (sem ponto = automático)
 On a page of a project template: OPTION=value, OPTION!=value, OPTION=a|b joined by & (parameters and formulas of get_template); a project started from the template leaves the page out when it does not hold. Empty: always	Em uma página de um modelo de projeto: OPTION=valor, OPTION!=valor, OPTION=a|b unidos por & (parâmetros e fórmulas de get_template); um projeto iniciado a partir do modelo omite a página quando a condição não é atendida. Vazio: sempre
+One counter for the devices of different identifying letters (-K1, -KT2, -KA3) instead of one per letter	Um só contador para os dispositivos de letras de identificação diferentes (-K1, -KT2, -KA3) em vez de um por letra
 One end of the connection, e.g. -K1:13	Uma extremidade da conexão, p. ex. -K1:13
 One end, e.g. -K1:A1	Uma extremidade, por exemplo, -K1:A1
 One row per printed label instead of a count	Uma linha por etiqueta impressa em vez de uma contagem
@@ -960,6 +976,8 @@ Only schematic, overview and graphics pages keep a grid size	Somente páginas de
 Only shows the package, no job is recorded	Somente mostra o pacote, nenhuma ordem é registrada
 Only shows what would change	Somente mostra o que mudaria
 Only the area around the items, in the middle	Somente a área ao redor dos itens, no centro
+Only the devices of this structure and of what lies below it, e.g. =A1, +L1 or =A1+L1	Somente os dispositivos desta estrutura e do que está abaixo dela, p. ex. =A1, +L1 ou =A1+L1
+Only the devices pasted to be numbered later (-K1?); all others keep their tags	Somente os dispositivos colados para numerar depois (-K1?); todos os outros mantêm seus identificadores
 Only the items of this kind, e.g. part, symbol or title_block	Somente os itens deste tipo, p. ex. part, symbol ou title_block
 Only the items whose number starts with these segments, e.g. 1.10	Somente os itens cujo número começa com estes segmentos, ex.: 1.10
 Only the objects of this work area	Somente os objetos desta área de trabalho
@@ -967,6 +985,7 @@ Only the pages of this structure node, e.g. =A1, +L1 or =A1+L1	Somente as págin
 Only the pages of this work area (list_structure)	Apenas as páginas desta área de trabalho (list_structure)
 Only the settings that come from this level: default, company, workstation, user or project	Só as configurações que vêm deste nível: default, company, workstation, user ou project
 Only the symbols of this device or the cable definitions of this cable (its tag)	Somente os símbolos deste dispositivo ou as definições de cabo deste cabo (sua identificação)
+Only these devices (tags separated by commas)	Somente estes dispositivos (identificadores separados por vírgulas)
 Only these identifying letters (separated by commas, e.g. K,Q)	Somente estas letras de identificação (separadas por vírgulas, por exemplo, K,Q)
 Only these items, as <kind>:<key> separated by commas (the names the answer lists). An item marked uncertain is sent only when named here: the history does not show that its state was made from the one in the master library, which sending overwrites for everyone	Somente estes itens, como <kind>:<key> separados por vírgulas (os nomes que a resposta lista). Um item marcado uncertain só é enviado se for indicado aqui: o histórico não mostra que o seu estado foi feito a partir do da biblioteca mestre, que o envio sobrescreve para todos
 Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description, property	Somente estes tipos, separados por vírgulas: page, device, function_text, text, wire_number, terminal, cable, part, description, property
@@ -994,6 +1013,7 @@ Other aspect filter (#)	Filtro de outro aspecto (#)
 Other end of the wire, e.g. -X1:3: only this wire	Outra ponta do fio, p. ex. -X1:3: só este fio
 Other end, e.g. -X1:3	Outra extremidade, por exemplo, -X1:3
 Other main functions (motor protection switches, circuit breakers …) draw a contact image of their auxiliary contacts too (default false)	Outras funções principais (disjuntores-motor, disjuntores …) também desenham um espelho de seus contatos auxiliares (padrão false)
+Other tags for single devices than the numbering gives: {\"-K1\": \"-K7\"}; the other devices are counted as without it	Outros identificadores para dispositivos específicos além dos da numeração: {\"-K1\": \"-K7\"}; os demais dispositivos são contados como sem eles
 Outer diameter in mm, 0 = estimated	Diâmetro externo em mm, 0 = estimado
 Outer lengths of the straight segments, mm, e.g. 200, 150, 300	Comprimentos externos dos trechos retos, mm, por exemplo, 200, 150, 300
 Outlines on a page whose objects take their structure identifiers and property values	Contornos numa página cujos objetos recebem seus identificadores de estrutura e valores de propriedades
@@ -1014,6 +1034,7 @@ Page template (list_page_templates) instead of kind	Modelo de página (list_page
 Page to move it to (default: its page)	Página para a qual movê-lo (padrão: a sua página)
 Page {} cannot take the page type {}: it is not based on the type of its kind ({})	A página {} não pode receber o tipo de página {}: não se baseia no tipo do seu tipo ({})
 Page {} holds functions, which a graphic page type does not take: {}	A página {} contém funções, que um tipo de página gráfico não aceita: {}
+Pages whose number is used in the new structure get the next free one there; without it the move is refused (default false)	As páginas cujo número é usado na nova estrutura recebem lá o próximo livre; sem isto a mudança é recusada (predefinição false)
 Pages with a suffix (3.a) stay sub-pages of the page before (default true)	Páginas com sufixo (3.a) continuam subpáginas da página anterior (padrão true)
 Panel layout checks	Verificações do layout do painel
 Panel manufacturing	Fabricação de painéis
@@ -1050,7 +1071,9 @@ Pin designation	Designação do pino
 Pin designation to put it before; without it: at the end	Designação do pino antes do qual colocá-lo; sem ele: no final
 Pins a library item at the project's revision: a library sync lists it as pinned and neither replaces nor removes it, also when the source is newer, until it is unpinned	Fixa um item da biblioteca na revisão do projeto: uma sincronização da biblioteca o lista como fixado e não o substitui nem o remove, mesmo quando a origem é mais recente, até que seja solto
 Pins a library item to a standard of its kind's list, so that its key resolves from there whatever stands in front of it	Fixa um item de biblioteca numa norma da lista do seu tipo, para que a sua chave seja resolvida a partir dela, seja o que for que esteja à frente
+Place of the first end on the face in mm, without item	Lugar da primeira extremidade na face em mm, sem item
 Place of the handle on the line in mm from the start of the rail; the place nearest to the device by default	Posição do ponto de fixação na linha em mm a partir do início do trilho; por padrão, a posição mais próxima do dispositivo
+Place of the second end on the face in mm, without other	Lugar da segunda extremidade na face em mm, sem other
 Placed by hand: X offset of its first contact from the insertion point in mm	Posicionado manualmente: deslocamento X do primeiro contato a partir do ponto de inserção em mm
 Placed by hand: Y offset of its first contact from the insertion point in mm	Posicionado manualmente: deslocamento Y do primeiro contato a partir do ponto de inserção em mm
 Placeholder values KEY=value; KEY2=value (may use {OPTION})	Valores de espaços reservados KEY=valor; KEY2=valor (pode usar {OPTION})
@@ -1093,6 +1116,7 @@ Plugin {}: unknown event {}	Plug-in {}: evento desconhecido {}
 Plugin {}: unknown kind of change or object {}	Plug-in {}: tipo de alteração ou de objeto desconhecido {}
 Plugin {}: {}	Plug-in {}: {}
 Plugs and their pins	Plugues e seus pinos
+Point of the item or face: top_left, top, top_right, left, middle, right, bottom_left, bottom, bottom_right, start, center, end, hole1, hole2 …	Ponto do elemento ou da face: top_left, top, top_right, left, middle, right, bottom_left, bottom, bottom_right, start, center, end, hole1, hole2 …
 Point of the item: origin (its left top corner on its mounting surface, default), start, center or end of a device's rail clip or of a rail, or a point of its back or a drill hole as mount_panel_item names them	Ponto do elemento: origin (seu canto superior esquerdo na superfície de montagem, padrão), start, center ou end do clipe de trilho de um dispositivo ou de um trilho, ou um ponto do verso ou um furo com o nome usado em mount_panel_item
 Points in between: [[x, y], …]	Pontos intermediários: [[x, y], …]
 Points in mm: [[x, y], …]	Pontos em mm: [[x, y], …]
@@ -1119,7 +1143,6 @@ Programs	Programas
 Progress (%)	Progresso (%)
 Project checks	Verificações do projeto
 Project exports	Exportações do projeto
-Project imports	Importações de projetos
 Project languages, dictionary and translations	Idiomas do projeto, dicionário e traduções
 Project reports	Relatórios do projeto
 Project statistics	Estatísticas do projeto
@@ -1293,6 +1316,7 @@ Sets the stamp drawn across all pages by the state of the revision workflow (e.g
 Sets the standards of the project in their order; General always comes last and may only be named there	Define as normas do projeto na sua ordem; General vem sempre por último e só pode ser indicada aí
 Sets the title block of all pages that do not choose one, or of the pages of one type	Define o selo de todas as páginas que não escolhem um, ou das páginas de um tipo
 Sets the translation of a line of the project texts (empty removes it)	Define a tradução de uma linha dos textos do projeto (vazio a remove)
+Sets the units the panel layout shows its sizes and dimensions in; all values stay stored and entered in mm	Define as unidades em que o layout mostra tamanhos e cotas; todos os valores continuam guardados e inseridos em mm
 Sets the wire colour and cross-section of nets without a defined potential (empty = none)	Define a cor do fio e a seção transversal das redes sem potencial definido (vazio = nenhuma)
 Sets what stands between the section and the page number in page names (C.1, C1, C-1); the names of the pages follow	Define o que fica entre a seção e o número da página nos nomes das páginas (C.1, C1, C-1); os nomes das páginas acompanham
 Sets what the lighting calculation knows of a room: its use or a required illuminance, the working plane, the reflectances of ceiling, walls and floor and the maintenance factor	Define o que o cálculo de iluminação conhece de uma sala: seu uso ou uma iluminância exigida, o plano de trabalho, as refletâncias de teto, paredes e piso e o fator de manutenção
@@ -1471,6 +1495,7 @@ The definition as JSON with its name (snake_case) and title: root (device, page,
 The definition as JSON with its name (snake_case) and title: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety, rule_check, inspection_circuit, inspection_source, inspection_item, load, power_supply_load or assembly), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total, code (a step of list_report_steps)	A definição em JSON com seu nome (snake_case) e título: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety, rule_check, inspection_circuit, inspection_source, inspection_item, load, power_supply_load ou assembly), filter, each, sorts (format, descending) e columns (header, format, width, optional, aggregate, tags, device_links), groups, total, code (uma etapa de list_report_steps)
 The definition as JSON: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety, rule_check, inspection_circuit, inspection_source, inspection_item, load, power_supply_load or assembly), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total	A definição em JSON: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety, rule_check, inspection_circuit, inspection_source, inspection_item, load, power_supply_load ou assembly), filter, each, sorts (format, descending) e columns (header, format, width, optional, aggregate, tags, device_links), groups, total
 The devices do not fit onto rail {}	Os dispositivos não cabem no trilho {}
+The devices on the pages get the new structure too (default true)	Os dispositivos das páginas também recebem a nova estrutura (predefinição true)
 The drawing as DXF text	O desenho como texto DXF
 The end: from or to	A extremidade: from ou to
 The feedback (CSV with header or JSON)	O retorno (CSV com cabeçalho ou JSON)
@@ -1498,6 +1523,7 @@ The number of copies must be between 1 and 100	O número de cópias deve estar e
 The number of cores must be from 1 to 60	O número de veias deve estar entre 1 e 60
 The ordered standards of the project that library items are looked up in, first match down to General	As normas ordenadas do projeto em que os itens de biblioteca são procurados, da primeira correspondência até General
 The page is released	A página está liberada
+The pages to move (names separated by commas)	As páginas a mover (nomes separados por vírgulas)
 The plinth height must not be negative	A altura da base não pode ser negativa
 The plot frame {} is in use	A moldura de plotagem {} está em uso
 The plot frame {} is used by the pages {}: after this change no standard of the project would have it	A moldura de plotagem {} é usada pelas páginas {}: após esta alteração nenhuma norma do projeto a teria
@@ -1542,6 +1568,7 @@ The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	O tempo de um movimento deve estar entre 0,01 e 3600 s
 The title block {} is used by the pages {}: after this change no standard of the project would have it	O selo {} é usado pelas páginas {}: após esta alteração nenhuma norma do projeto o teria
 The two arms of a corner, vertical and horizontal, e.g. down left (default: from the wires there, else down right)	Os dois braços de um canto, vertical e horizontal, p. ex. down left (padrão: conforme os fios no local, senão down right)
+The two ends of the dimension have no distance in its direction	As duas extremidades da cota não têm distância na sua direção
 The value must be a number	O valor deve ser um número
 The value of the input {} must be a text	O valor da entrada {} deve ser um texto
 The value of {} must be a text, a number or true/false	O valor de {} deve ser um texto, um número ou true/false
@@ -1612,6 +1639,7 @@ Unknown insulation: {}	Isolação desconhecida: {}
 Unknown jump style: {}	Estilo de salto desconhecido: {}
 Unknown jumper kind: {}	Tipo de ponte desconhecido: {}
 Unknown jumping wire: {}	Fio que salta desconhecido: {}
+Unknown kind of dimension: {} (horizontal, vertical or aligned)	Tipo de cota desconhecido: {} (horizontal, vertical ou aligned)
 Unknown kind of library item: {} (one of {})	Tipo de item de biblioteca desconhecido: {} (um de {})
 Unknown kind of mounting plane: {}	Tipo de plano de montagem desconhecido: {}
 Unknown kind: {}	Tipo desconhecido: {}
@@ -1647,6 +1675,7 @@ Unknown state: {}	Estado desconhecido: {}
 Unknown station kind: {}	Tipo de estação desconhecido: {}
 Unknown table: {}	Tabela desconhecida: {}
 Unknown termination: {}	Terminação desconhecida: {}
+Unknown units: {} (mm, in or fraction)	Unidades desconhecidas: {} (mm, in ou fraction)
 Unknown value for per: {} (connection or wire)	Valor desconhecido para per: {} (connection ou wire)
 Unknown vertical anchor: {}	Âncora vertical desconhecida: {}
 Unknown way of opening: {}	Modo de abertura desconhecido: {}
@@ -1735,6 +1764,7 @@ foundation, ring or rod	foundation, ring ou rod
 free_standing, wall_mounted, end_free_standing, end_wall_mounted, middle_free_standing, middle_wall_mounted or middle_wall_mounted_covered	free_standing, wall_mounted, end_free_standing, end_wall_mounted, middle_free_standing, middle_wall_mounted ou middle_wall_mounted_covered
 gland, emc_gland, connector, strain_relief, shield_clamp, protective_hose, end_sleeve, marker or other	gland, emc_gland, connector, strain_relief, shield_clamp, protective_hose, end_sleeve, marker ou other
 holder (a rod holder on the roof) or concrete_base (on flat roofs)	holder (um suporte de haste no telhado) ou concrete_base (em telhados planos)
+horizontal, vertical or aligned (straight between the points, default)	horizontal, vertical ou aligned (reta entre os pontos, padrão)
 hose, tube or pipe	hose, tube ou pipe
 iec60204 (machinery, phases BK) or iec60445 (phases BN, BK, GY)	iec60204 (máquinas, fases BK) ou iec60445 (fases BN, BK, GY)
 json (default), csv or xlsx (Excel, needs path)	json (padrão), csv ou xlsx (Excel, precisa de path)
@@ -1745,6 +1775,7 @@ left, right, above or below in the symbol's own orientation, or auto	left, right
 left, right, above or below on the page, or auto (default)	left, right, above ou below na página, ou auto (padrão)
 limit must be at least 1 and offset at least 0	limit deve ser no mínimo 1 e offset no mínimo 0
 main (default), supplementary or functional	main (padrão), supplementary ou functional
+mm, in (decimal inches) or fraction (inches with fractions to 1/16)	mm, in (polegadas decimais) ou fraction (polegadas com frações até 1/16)
 mounted, problem or open	mounted, problem ou open
 node, segment, place, outline, bond or accessory	node, segment, place, outline, bond ou accessory
 numbers or letters	numbers ou letters

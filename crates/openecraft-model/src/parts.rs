@@ -681,8 +681,7 @@ fn all_placed_functions<'a>(prj:&'a Project,tag:Option<&str>,on:Option<&'a [usiz
     let mut v=Vec::new();
     for pi in prj.device_pages(tag,on) {
         for (_,s) in crate::model::lookup::tagged(prj,pi,tag).into_iter().filter(|(_,s)|!s.is_placement()) {
-            if prj.symbol(&s.sym).is_some_and(|d|!d.plc_channels.is_empty()) {continue;}
-            if let Some(k) = placed_kind(prj, &s.sym) {
+            if let Some(k) = placed_kind(prj, s) {
                 v.push((s.tag.as_str(),k, s.pins.clone(), s.id, None));
             }
         }
@@ -790,7 +789,7 @@ fn placed_by_device<'a>(prj: &'a Project, only: Option<&str>, on: Option<&'a [us
     for pi in prj.device_pages(only, on) {
         for (_, s) in crate::model::lookup::tagged(prj, pi, only).into_iter().filter(|(_, s)| !s.is_placement()) {
             // A PLC channel of a card counts its own connection points, not the card's.
-            let points = prj.symbol_kind(&s.sym).and_then(|_| prj.symbol(&s.sym)).map(|d| d.pins.len());
+            let points = placed_kind(prj, s).and_then(|_| prj.symbol(&s.sym)).map(|d| d.pins.len());
             at.entry((s.tag.as_str(), s.id)).or_insert((pi, s.pos.x, s.pos.y, points, s.template));
         }
     }
@@ -912,9 +911,18 @@ pub fn placed_kinds(prj: &Project) -> std::collections::HashMap<&str, Vec<FnKind
     m
 }
 
-fn placed_kind(prj: &Project, key: &str) -> Option<FnKind> {
-    prj.symbol_kind(key).or_else(|| {
-        let def = prj.symbol(key)?;
+/// The kind of function a placed symbol counts as for the templates of the parts: for a device function or a contact that
+/// of the definition assigned to it, else that of its symbol ([`crate::model::functions::kind_of`]). The others follow from their
+/// symbol: a PLC point can be made another one, a representation in a single line is no function. `None` for a PLC card,
+/// whose channels are the functions.
+fn placed_kind(prj: &Project, s: &crate::model::SymbolInst) -> Option<FnKind> {
+    let def = prj.symbol(&s.sym)?;
+    if !def.plc_channels.is_empty() {
+        return None;
+    }
+    let of_device = matches!(def.func, Func::Main { .. } | Func::Auxiliary | Func::Aux(_));
+    let kind = if of_device { crate::model::functions::kind_of(prj, s) } else { prj.symbol_kind(&s.sym) };
+    kind.or_else(|| {
         if let Some(input) = def.analog_input() {
             return Some(if input { FnKind::PlcAnalogInput } else { FnKind::PlcAnalogOutput });
         }
@@ -954,7 +962,7 @@ pub fn apply_designations(prj: &mut Project, db: Option<&PartsDb>, tag: &str) ->
     let pairs = pair_templates(prj, db, tag).pairs;
     let symbols = prj.symbol_table();
     // Those that take designations; the channels of a card have the ones of the card.
-    let of_kind: BTreeSet<u64> = prj.pages.iter().flat_map(|pg| &pg.symbols).filter(|s| s.tag == tag && prj.symbol_kind(&s.sym).is_some()).map(|s| s.id).collect();
+    let of_kind: BTreeSet<u64> = prj.pages.iter().flat_map(|pg| &pg.symbols).filter(|s| s.tag == tag && placed_kind(prj, s).is_some()).map(|s| s.id).collect();
     let mut changed = 0;
     for (PlacedFn { id, channel }, t) in pairs {
         let pins = t.pin_list();
@@ -1069,7 +1077,7 @@ pub fn main_kind(prj: &Project, tag: &str) -> Option<FnKind> {
         .flat_map(|pg| pg.symbols.iter())
         .filter(|s| s.tag == tag)
         .find(|s| prj.symbol(&s.sym).map(|d| matches!(s.func(&d), Func::Main { .. })).unwrap_or(false))
-        .and_then(|s| prj.symbol_kind(&s.sym))
+        .and_then(|s| placed_kind(prj, s))
 }
 
 /// The components of an assembly for `qty` assemblies, nested assemblies resolved

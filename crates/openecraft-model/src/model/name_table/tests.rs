@@ -69,3 +69,18 @@ fn a_clone_shares_the_names_until_one_changes() {
     assert_eq!((now.tag_of(20), now.tag_of(30), now.get("-K2"), now.len()), (Some("-F2"), None, None, 2));
     assert!(Arc::ptr_eq(&first.rows[&10], &now.rows[&10]), "the other rows stay shared");
 }
+
+#[test]
+fn a_row_with_a_name_is_the_device_of_the_tag() {
+    // What `Project::bind_devices` reads of a bound page: the row of the id alone, without a search for the tag.
+    let agree = |t: &NameTable| t.rows().iter().all(|r| t.get(r.verbatim.as_str()) == Some(&r.id));
+    let mut t = table(&[("-K1", 11), ("-K2", 12), ("-K3", 13)]);
+    t.insert("-K1".into(), 12);
+    assert!(agree(&t), "one id twice");
+    t.remove("-K1");
+    assert!(agree(&t) && t.get("-K2") == Some(&12) && t.tag_of(12).is_none(), "its row went with the tag set last");
+    t.insert("-K2".into(), 13);
+    t.rename("-K3", "-K4");
+    t.insert("-K5".into(), 12);
+    assert!(agree(&t));
+}

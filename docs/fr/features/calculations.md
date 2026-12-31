@@ -13,7 +13,8 @@ les câbles reçoivent leur chute de tension jusqu'aux charges en aval
 service), rapport *Dimensionnement des câbles* ; le contrôle signale les fils et câbles
 trop fins (erreurs) et les chutes de tension supérieures à 5 %. Le courant admissible
 est corrigé selon la température ambiante, le groupement des circuits
-(IEC 60364-5-52, B.52.17), l'aluminium et l'isolation PR. Un interrupteur-sectionneur
+(IEC 60364-5-52, B.52.17 ; un nombre entre deux de ceux du tableau prend le facteur
+du plus grand), l'aluminium et l'isolation PR. Un interrupteur-sectionneur
 à fusibles équipé de barrettes de sectionnement (sous-groupe d'articles `Solid link`,
 le sectionnement avant et après les transformateurs d'un comptage) ne fait que
 sectionner : il ne protège rien, n'a pas de sélectivité propre et le courant le

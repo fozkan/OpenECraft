@@ -273,6 +273,60 @@ fn a_device_snaps_by_a_pair_of_points_onto_a_rail_and_reloads_as_it_was() {
 }
 
 #[test]
+fn dimensions_of_the_layout_follow_their_items_reload_and_outlive_them() {
+    use openecraft_core::{archive, storage};
+    let mut prj = Project::default();
+    let device = |id, tag: &str, x| PanelItem { id, kind: panel::ItemKind::Device, tag: tag.into(), x, y: 210.0, w: 40.0, h: 90.0, d: 60.0, ..Default::default() };
+    prj.layout.enclosures.push(Enclosure { id: 900, name: "+C1".into(), items: vec![device(901, "-K1", 100.0), device(902, "-K2", 200.0)], ..Default::default() });
+    let mut s = with_project(prj);
+    let added = run(&mut s, "add_panel_dimension", json!({ "enclosure": "+C1", "kind": "horizontal", "item": 901, "point": "top_right", "other": 902 })).unwrap();
+    assert_eq!((&added["text"], &added["face"], &added["b"]["on"]["point"]), (&json!("60"), &json!("plate"), &json!("top_left")));
+    let door = run(&mut s, "add_panel_dimension", json!({ "enclosure": "+C1", "face": "door", "kind": "vertical", "x1": 0, "y1": 10, "x2": 50, "y2": 35.5, "offset": -20 })).unwrap();
+    assert_eq!((&door["text"], &door["offset"]), (&json!("25.5"), &json!(-20.0)));
+    run(&mut s, "set_panel_item", json!({ "enclosure": "+C1", "id": 902, "x": 238.1 })).unwrap();
+    run(&mut s, "set_layout_units", json!({ "units": "fraction" })).unwrap();
+    let texts = |s: &mut Session| -> Vec<String> { run(s, "list_panel_dimensions", json!({ "enclosure": "+C1" })).unwrap()["dimensions"].as_array().unwrap().iter().map(|d| d["text"].as_str().unwrap().to_string()).collect() };
+    assert_eq!(texts(&mut s), ["3 7/8\"", "1\""]);
+    // As a project folder and as one file.
+    let prj = s.project().unwrap().clone();
+    let (folder, _) = storage::join(&storage::split(&prj).unwrap()).unwrap();
+    assert_eq!(folder.layout, prj.layout);
+    let (file, _) = archive::read_project(prj.to_json().as_bytes()).unwrap();
+    assert_eq!(file.layout, prj.layout);
+
+    let id = added["id"].clone();
+    let edited = run(&mut s, "edit_panel_dimension", json!({ "enclosure": "+C1", "id": id, "kind": "aligned", "offset": 55 })).unwrap();
+    assert_eq!((&edited["kind"], &edited["offset"], &edited["a"]), (&json!("aligned"), &json!(55.0), &json!({ "x": 140.0, "y": 210.0, "on": { "item": 901, "point": "top_right" } })));
+    let edited = run(&mut s, "edit_panel_dimension", json!({ "enclosure": "+C1", "id": door["id"], "x2": 50, "y2": 61.8 })).unwrap();
+    assert_eq!((&edited["a"]["y"], &edited["length"]), (&json!(10.0), &json!(51.8f32)));
+    assert!(run(&mut s, "edit_panel_dimension", json!({ "enclosure": "+C1", "id": door["id"], "x2": 50, "y2": 10 })).is_err(), "no distance");
+    // An item that goes leaves its end where it was, and undo gives both back (`step` checks it).
+    let gone = crate::builtin::step_testing::step(&s.plugins, s.project().unwrap(), "delete_panel_items", json!({ "enclosure": "+C1", "ids": [902] }), true, &[]);
+    let d = &gone.layout.enclosures[0].face_dimensions[0];
+    assert_eq!((d.b.at, d.b.on.as_ref()), (p(238.1, 210.0), None));
+    run(&mut s, "delete_panel_dimension", json!({ "enclosure": "+C1", "id": door["id"] })).unwrap();
+    assert_eq!(texts(&mut s), ["3 7/8\""]);
+    // Refused without a change.
+    let before = s.project().unwrap().to_json();
+    for (name, bad) in [
+        ("add_panel_dimension", json!({ "item": 901 })),
+        ("add_panel_dimension", json!({ "item": 901, "x1": 5, "y1": 5, "other": 902 })),
+        ("add_panel_dimension", json!({ "item": 901, "other": 1 })),
+        ("add_panel_dimension", json!({ "item": 901, "other": 902, "other_point": "nose" })),
+        ("add_panel_dimension", json!({ "item": 901, "other": 902, "kind": "vertical" })),
+        ("add_panel_dimension", json!({ "item": 901, "other": 902, "kind": "round" })),
+        ("add_panel_dimension", json!({ "item": 901, "other": 902, "face": "wall_9" })),
+        ("edit_panel_dimension", json!({ "id": 1 })),
+        ("set_layout_units", json!({ "units": "feet" })),
+    ] {
+        let mut args = bad.clone();
+        args["enclosure"] = json!("+C1");
+        assert!(run(&mut s, name, args).is_err(), "{name} {bad}");
+    }
+    assert_eq!(s.project().unwrap().to_json(), before);
+}
+
+#[test]
 fn a_constraint_of_each_kind_reloads_as_it_was_and_is_broken_by_a_move() {
     use openecraft_core::{archive, storage};
     let mut prj = Project::default();
@@ -464,6 +518,12 @@ fn the_panel_commands_make_typed_steps_that_undo() {
     let constraint = c.prj.layout.enclosures.iter().find(|e| e.name == "+CAB1").unwrap().constraints[0].id;
     c.step("edit_constraint", json!({ "enclosure": "+CAB1", "id": constraint, "value": 5 }));
     c.step("delete_constraint", json!({ "enclosure": "+CAB1", "id": constraint }));
+    // Dimensions; an item that goes leaves its end where it was.
+    c.step("add_panel_dimension", json!({ "enclosure": "+CAB1", "item": rail, "x2": 0, "y2": 0 }));
+    let dimension = c.prj.layout.enclosures.iter().find(|e| e.name == "+CAB1").unwrap().face_dimensions[0].id;
+    c.step("edit_panel_dimension", json!({ "enclosure": "+CAB1", "id": dimension, "offset": 5 }));
+    c.step("set_layout_units", json!({ "units": "in" }));
+    c.step("delete_panel_dimension", json!({ "enclosure": "+CAB1", "id": dimension }));
     // Macros and groups.
     c.step("insert_panel_macro", json!({ "enclosure": "+CAB1", "macro": "Cable entry 5 x M25", "x": 100, "y": 60 }));
     let ids: Vec<u64> = c.prj.layout.enclosures.iter().find(|e| e.name == "+CAB1").unwrap().items.iter().rev().take(5).map(|i| i.id).collect();
@@ -495,6 +555,7 @@ fn the_panel_commands_make_typed_steps_that_undo() {
         ("list_mounting_planes", json!({})),
         ("list_mounting_points", json!({ "enclosure": "+CAB1" })),
         ("list_constraints", json!({ "enclosure": "+CAB1" })),
+        ("list_panel_dimensions", json!({ "enclosure": "+CAB1" })),
     ];
     c.reads(CTX_COMMANDS, &reads);
     c.covers(CTX_COMMANDS);

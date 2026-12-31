@@ -167,6 +167,7 @@ DCavg (%)	DCavg (%)
 DWG drawing	DWG 図面
 DXF drawing	DXF 図面
 Dark	ダーク
+Data	データ
 Data portal	データポータル
 Data type	データ型
 Datasheet	データシート
@@ -548,7 +549,6 @@ Number	番号
 Number of cables	ケーブル数
 Number of down conductors (0: as many as the class needs for the walls)	引下げ導線の数 (0: クラスが壁に必要とする数)
 Number the sections 1, 2, 3 … on every level first	最初に各レベルのセクションを 1, 2, 3 … と番号付けする
-Numbers the device tags per structure and identifying letter in schematic order (page, column, top to bottom)	デバイスタグを構造と識別文字ごとに回路図の順序 (ページ、列、上から下) で番号付けします
 OK	OK
 Object	オブジェクト
 Off	オフ
@@ -594,6 +594,7 @@ Page name as shown by list_pages	list_pages で表示されるページ名
 Page name as shown by list_pages (default: all pages)	list_pages で表示されるページ名 (既定: すべてのページ)
 Page name {} is used more than once: cross references are ambiguous	ページ名 {} が複数回使用されています。相互参照があいまいです
 Page names, separated by ','	ページ名 (',' 区切り)
+Page numbers already used there: {}	移動先で使用済みのページ番号: {}
 Page properties	ページプロパティ
 Page templates	ページテンプレート
 Page to put it under	下に置くページ
@@ -676,6 +677,7 @@ Product top group	製品トップグループ
 Profile	プロファイル
 Project	プロジェクト
 Project data	プロジェクトデータ
+Project imports	プロジェクトのインポート
 Project languages	プロジェクト言語
 Project logo	プロジェクトのロゴ
 Project management	プロジェクト管理
@@ -733,6 +735,7 @@ Remove the lightning protection system	雷保護システムを削除
 Remove the reference point	基準点を削除
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	履歴 {} 件とファイル {} 件を削除しました。データベースは {} MB になりました (以前は {} MB)
 Rename the devices whose letters do not fit the scheme	英字がスキームに適合しないデバイスの名前を変更
+Renumbers the device tags per structure and identifying letter in schematic order	デバイスタグを構造と識別文字ごとに回路図の順序で番号付けします
 Repair	修理
 Report	レポート
 Report blocks	レポートブロック
@@ -768,6 +771,7 @@ Round	円形
 Route	ルート
 Routing	配線ルート
 Routing rules	配線ルール
+Row by row (left to right, then down) instead of column by column (top to bottom, then right)	列ごと (上から下、次に右) ではなく行ごと (左から右、次に下)
 Rows of modules (east-west: rows of pairs)	モジュールの列（東西向き：ペアの列）
 Rule	ルール
 Rule set	ルールセット

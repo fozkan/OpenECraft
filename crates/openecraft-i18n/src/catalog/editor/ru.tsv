@@ -452,6 +452,7 @@ Changes of agents run without asking	Выполнять изменения аг�
 Changes since revision {}	Изменения с ревизии {}
 Changes the page order; the name stays	Меняет порядок листов; имя сохраняется
 Changes the tag of all functions of this device	Изменяет обозначение всех функций этого устройства
+Channels	Каналы
 Chat with an AI model of your choice that reads the project and changes it with your approval	Чат с выбранной вами ИИ-моделью, которая читает проект и изменяет его с вашего согласия
 Chats	Чаты
 Check ({} errors)	Проверка (ошибок: {})
@@ -697,6 +698,7 @@ Cores 1, 2, 3 … for the wires crossed, plus GNYE	Жилы 1, 2, 3 … для �
 Corner {}	Угол {}
 Corner: two wires at a right angle; with Auto-connect on, connection points facing its arms are wired to it	Угол: два провода под прямым углом; при включённом автосоединении точки подключения напротив его плеч соединяются с ним
 Correct the element in its field, or switch to the Text tab to drop it.	Исправьте элемент в его поле или перейдите на вкладку «Текст», чтобы отбросить его.
+Correct the tags in red to number the devices.	Исправьте обозначения, выделенные красным, чтобы пронумеровать устройства.
 Counted as 0 kg, no part: {}	Учтены как 0 кг, без изделия: {}
 Counted as 0 kg, no weight: {}	Учтены как 0 кг, без массы: {}
 Counter-clockwise, e.g. 90 for texts running upwards	Против часовой стрелки, например 90 для текстов, идущих вверх
@@ -739,7 +741,7 @@ Cut length step	Шаг длины отрезка
 Cut length step cables	Шаг длины отрезка кабелей
 Cut length step tubes	Шаг длины отрезка трубок
 Cut length step wires	Шаг длины отрезка проводов
-Cutout {} × {} mm	Вырез {} × {} мм
+Cutout {}	Вырез {}
 Cutting allowance per end	Припуск на резку на каждый конец
 Cycle time	Время цикла
 DC leads	Кабели DC
@@ -868,6 +870,9 @@ Diameter of the rod	Диаметр стержня
 Dictionary for translators: one column per language	Словарь для переводчиков: один столбец на язык
 Digits	Разряды
 Dimension	Размер
+Dimension the height between two points of the face shown: click both, then where the line goes; an end on a point of an item follows it	Указать высоту между двумя точками показанной поверхности: щёлкните обе, затем место линии; конец на точке элемента следует за ним
+Dimension the straight distance between two points of the face shown: click both, then where the line goes; an end on a point of an item follows it	Указать расстояние по прямой между двумя точками показанной поверхности: щёлкните обе, затем место линии; конец на точке элемента следует за ним
+Dimension the width between two points of the face shown: click both, then where the line goes; an end on a point of an item follows it	Указать ширину между двумя точками показанной поверхности: щёлкните обе, затем место линии; конец на точке элемента следует за ним
 Directed T-junction: where three wires meet, names the device the two wires of the connection start from and the order of their targets	Направленный Т-образный узел: где сходятся три провода, задаёт устройство, от которого идут два провода соединения, и порядок их целей
 Directed crossing: connects the two wires crossing there; each end of its line is wired straight on first and across second	Направленное пересечение: соединяет два пересекающихся там провода; каждый конец его линии соединяется сначала прямо, затем поперёк
 Direction of grid north, counter-clockwise seen from above from the rear of the plant (-z)	Направление севера сетки, против часовой стрелки при виде сверху от задней стороны установки (-z)
@@ -875,12 +880,14 @@ Direction of view	Направление взгляда
 Direction the modules face, counter-clockwise seen from above (0: towards the front)	Направление, в которое обращены модули, против часовой стрелки при виде сверху (0: вперёд)
 Dirt on the glass	Загрязнение стекла
 Discard draft	Отменить черновик
+Discard the corrected tags	Отменить исправленные обозначения
 Disconnection of distribution circuits	Отключение распределительных цепей
 Disconnection of final circuits	Отключение конечных цепей
 Distance	Расстояние
 Distance from devices, rails and busbars	Расстояние от устройств, реек и шин
 Distance in mm	Расстояние в мм
 Distance of signals and fluids from power	Расстояние сигнальных линий и гидропневматики от силовых
+Distance of the line	Расстояние до линии
 Distance of the opening from the left end of the wall, seen from inside the room	Расстояние проёма от левого конца стены, если смотреть изнутри помещения
 Distance of the points	Расстояние между точками
 Distance of the sheet from the face it is parallel to: the length of the stand-offs of a plate	Расстояние от листа до поверхности, которой он параллелен: длина стоек панели
@@ -1044,6 +1051,7 @@ End point	Конечная точка
 Enter a user name: other users see it on your locks.	Введите имя пользователя: другие пользователи видят его на ваших блокировках.
 Enter coordinates	Ввести координаты
 Enter coordinates…	Ввести координаты…
+Enter the structure whose devices are to be numbered.	Введите структуру, устройства которой нужно пронумеровать.
 Entry	Запись
 Equal centre distances horizontally	Равные расстояния между центрами по горизонтали
 Equal centre distances vertically	Равные расстояния между центрами по вертикали
@@ -1244,6 +1252,7 @@ Generic	Универсальный
 German zones (DIN 18015-3)	Немецкие зоны (DIN 18015-3)
 Getting started	Начало работы
 Give new ID	Присвоить новый ID
+Give these pages the next free numbers	Дать этим страницам следующие свободные номера
 Gives the devices whose letters do not fit the code of their class (all their functions); a tag that is taken gets the next number	Присваивает устройствам, буквы которых не соответствуют, код их класса (всем их функциям); занятое обозначение получает следующий номер
 Gives the project folder a new project ID, e.g. a folder copied by hand that is to be a project of its own	Присваивает папке проекта новый ID проекта, например папке, скопированной вручную, которая должна стать отдельным проектом
 Gives the windows of the room picked a common blind, lowers or raises their blinds or takes them away; the daylight at a moment is calculated with them	Задаёт окнам выбранного помещения типовые жалюзи, опускает или поднимает их жалюзи или убирает их; дневной свет в момент времени рассчитывается с ними
@@ -1552,6 +1561,7 @@ Length inside an enclosure	Длина внутри корпуса
 Length of a shield pigtail where there is no shield clamp	Длина косички экрана там, где нет экранного зажима
 Length of the rod	Длина заземлителя
 Length of wires that are not routed in the panel layout	Длина проводов, не проложенных в компоновке шкафа
+Length {}	Длина {}
 Length {} mm	Длина {} мм
 Let AI agents use the open project	Разрешить ИИ-агентам использовать открытый проект
 Let go	Освободить
@@ -1739,11 +1749,13 @@ Move right in the 3D view (held)	Двигаться вправо в 3D-виде 
 Move selection by	Переместить выделенное на
 Move selection by…	Переместить выделенное на…
 Move the devices of this page into the new structure	Переместить устройства этого листа в новую структуру
+Move the devices on these pages into the new structure	Переместить устройства этих страниц в новую структуру
 Move the selection or the keyboard cursor down by one increment	Сдвинуть выделение или клавиатурный курсор на один шаг вниз
 Move the selection or the keyboard cursor left by one increment	Сдвинуть выделение или клавиатурный курсор на один шаг влево
 Move the selection or the keyboard cursor right by one increment	Сдвинуть выделение или клавиатурный курсор на один шаг вправо
 Move the selection or the keyboard cursor up by one increment	Сдвинуть выделение или клавиатурный курсор на один шаг вверх
 Move to section	Переместить в раздел
+Move to structure	Переместить в структуру
 Move to window	Переместить в окно
 Move up	Переместить вверх
 Move up in the 3D view (held)	Двигаться вверх в 3D-виде (удерживать)
@@ -1753,6 +1765,7 @@ Moved symbols pull their wires along and moved wires stay on the connection poin
 Moves back	Движется назад
 Moves forward	Движется вперёд
 Moves to the top level as page {}	Переходит на верхний уровень как лист {}
+Moves to {}	Переходит в {}
 Moves to {} as page {}	Переходит в {} как лист {}
 Moving	Перемещение
 Multi-line	Многолинейная
@@ -1848,6 +1861,7 @@ New, empty placement scheme	Новая пустая схема размещен�
 Newer in the project	Новее в проекте
 Newer in the target	Новее в целевой папке
 Newer version: {}	Более новая версия: {}
+New…	Новый…
 Next free contact numbers on this device	Следующие свободные номера контактов на этом устройстве
 Next handle of the layout item being moved or placed	Следующая точка захвата перемещаемого или размещаемого элемента компоновки
 Next item	Следующий элемент
@@ -2001,6 +2015,7 @@ On startup	При запуске
 On the centre line, straight from the luminaires that shine in emergency operation	На осевой линии, прямо от светильников, горящих в аварийном режиме
 On the roof, joined to the air-termination conductors; move it to its place	На крыше, соединён с молниеприёмными проводниками; переместите его на место
 One category a line, shown first in this order	Одна категория на строку, показываются первыми в этом порядке
+One counter for different identifying letters (-K1, -KT2, -KA3)	Один счётчик для разных буквенных кодов (-K1, -KT2, -KA3)
 One format per line: objects equal in all of them share a row	Один формат на строку: объекты, равные во всех, делят строку
 One leaf	Одна створка
 One level down	На уровень ниже
@@ -2016,7 +2031,10 @@ Only of the same function category	Только той же категории �
 Only on pages of these types (none ticked: on all)	Только на листах этих типов (ничего не отмечено: на всех)
 Only parts whose function template provides the device's main function	Только изделия, шаблон функций которых предоставляет главную функцию устройства
 Only rows that pass all filters are shown	Показываются только строки, удовлетворяющие всем фильтрам
+Only tags with a question mark (pasted to number later)	Только обозначения с вопросительным знаком (вставлены для последующей нумерации)
+Only the devices of a structure	Только устройства одной структуры
 Only the largest body	Только самое большое тело
+Only the selected devices ({})	Только выбранные устройства ({})
 Only when filled	Только если заполнено
 Only while the messages are of an earlier state and the project as it is now is analysed	Только пока сообщения относятся к прежнему состоянию, а проект в нынешнем виде проанализирован
 Only within the structure	Только в пределах структуры
@@ -2024,6 +2042,7 @@ Open a specific project	Открыть определённый проект
 Open and save shared projects, lock pages	Открытие и сохранение общих проектов, блокировка листов
 Open archive…	Открыть архив…
 Open arrow	Открытая стрелка
+Open as copy	Открыть как копию
 Open as project	Открыть как проект
 Open cable ducts	Открыть кабельные каналы
 Open demo project	Открыть демонстрационный проект
@@ -2071,6 +2090,7 @@ OpenECraft {} is not installed when you close OpenECraft this time	OpenECraft {}
 OpenECraft {} is skipped	OpenECraft {} пропущен
 OpenECraft {} is up to date	Установлена актуальная версия OpenECraft {}
 Opened {}	Открыто: {}
+Opened {} as a copy: Save asks where to put the project	{} открыт как копия: «Сохранить» спросит, куда поместить проект
 Opened {} from Vault (version {})	{} открыт из Vault (версия {})
 Opened {} from the project server	{} открыт с сервера проектов
 Opening angle of the door in the 3D view	Угол открывания двери в 3D-виде
@@ -2226,7 +2246,7 @@ Pin-out	Распиновка
 Pinned at the project's revision	Закреплено на ревизии проекта
 Pipe run	Трасса трубопровода
 Pipe run on a wall, the ceiling or the floor of the room, along which hoses, tubes and pipes are routed: click the corners, double-click or Enter to finish	Трасса трубопровода на стене, потолке или полу помещения, вдоль которой прокладываются шланги, трубки и трубы: щёлкните углы, двойной щелчок или Enter – завершить
-Pipe run {} mm – double-click or Enter to finish	Трасса трубопровода {} мм – двойной щелчок или Enter – завершить
+Pipe run {} – double-click or Enter to finish	Трасса трубопровода {} – двойной щелчок или Enter – завершить
 Piston speed: {} m/s	Скорость поршня: {} m/s
 Pitch	Уклон
 Pitch X / Y	Шаг X / Y
@@ -2615,7 +2635,7 @@ Route wires in 3D	Прокладывать провода в 3D
 Routed in {}: {} m, {} bends	Проложено в {}: {} м, изгибов – {}
 Routing around symbols	Обход символов
 Routing path	Путь прокладки
-Routing path {} mm – double-click or Enter to finish	Путь прокладки {} мм – двойной щелчок или Enter – завершить
+Routing path {} – double-click or Enter to finish	Путь прокладки {} – двойной щелчок или Enter – завершить
 Routing paths	Пути прокладки
 Routing the cables and wires again… the routes shown are from before the last change	Кабели и провода прокладываются заново… показаны трассы до последнего изменения
 Row	Строка
@@ -2763,6 +2783,7 @@ Select device	Выбрать устройство
 Select none	Снять выделение
 Select objects on the page first	Сначала выделите объекты на листе
 Select on this page	Выделить на этом листе
+Select the devices to number on the page.	Выберите на листе устройства для нумерации.
 Select wire	Выбрать провод
 Select wires on this page	Выделить провода на этом листе
 Selection ({})	Выделение ({})
@@ -3477,6 +3498,8 @@ Undo list	Список отмены
 Undo {} steps	Отменить шагов: {}
 Unexpected answer of the service: {}	Неожиданный ответ службы: {}
 Ungroup	Разгруппировать
+Units of the dimensions and of the sizes shown in the 2D views and on mounting layout pages, for all enclosures; sizes are entered in mm	Единицы размеров, показанных в 2D-видах и на страницах компоновки, для всех шкафов; значения вводятся в мм
+Units of the layout	Единицы компоновки
 Unknown connection	Неизвестное соединение
 Unknown harness	Неизвестный жгут
 Unlock all	Разблокировать все
@@ -3561,6 +3584,7 @@ Wall {}, {}	Стена {}, {}
 Wall {}, {} m: drag to move it, a double-click shows it to equip it	Стена {}, {} м: перетащите, чтобы переместить, двойной щелчок покажет её для оснащения
 Wall {}, {} m: the wall shown in the wall view (highlighted); drag to move it	Стена {}, {} м: стена, показанная в виде стены (выделена); перетащите, чтобы переместить
 Wall {}, {}, to another room	Стена {}, {}, к другому помещению
+Wall {}: moved by {}	Стена {}: сдвинута на {}
 Wall-mounted part	Настенное изделие
 Walls	Стенки
 Walls and ceiling	Стены и потолок
@@ -3604,6 +3628,7 @@ Whole building	Всё здание
 Whole line-up	Весь ряд
 Whole page	Весь лист
 Whole page: {}	Весь лист: {}
+Whole project	Весь проект
 Whole words	Слова целиком
 Width / going	Ширина / проступь
 Width / height (mm)	Ширина / высота (мм)
@@ -3645,6 +3670,7 @@ Wiring space between devices and ducts	Пространство для монт�
 With a user account of the server; replaces the access token	С учётной записью пользователя сервера; заменяет маркер доступа
 With daylight	С дневным светом
 With everything below it	Со всем, что находится под ним
+With everything below it: =A1 takes the devices of =A1.P2 too	Со всем, что ниже: =A1 включает и устройства =A1.P2
 With its middle where the roof was clicked in the 3D view	Серединой там, где в 3D-виде щёлкнули по крыше
 With the current pages; the approvals so far become void	С текущими листами; полученные утверждения аннулируются
 With values only	Только со значениями
@@ -3672,11 +3698,12 @@ Writes the saved workspaces to a file for another computer	Записывает 
 Writing the cache of the project folder	Запись кэша папки проекта
 Writing…	Пишет…
 X axis	Ось X
-X {}  Y {} mm · {}	X {}  Y {} mm · {}
+X {}  Y {} · {}	X {}  Y {} · {}
 Y axis	Ось Y
 YYYY-MM-DD	ГГГГ-ММ-ДД
 Year	Год
 Year of weather of {} read	Год погоды {} прочитан
+You can open it as a copy: the original stays as it is, and Save asks where to put the project.	Его можно открыть как копию: оригинал остаётся без изменений, а «Сохранить» спросит, куда поместить проект.
 You may only view this project.	Вы можете только просматривать этот проект.
 You may only view {}: nothing can be copied into it.	Вы можете только просматривать {}: в него ничего нельзя скопировать.
 You may review this project: comments, markup and approvals, no other changes.	Вы можете рецензировать этот проект: комментарии, пометки и согласования, без других изменений.
@@ -3798,6 +3825,7 @@ vertical	вертикально
 with bus cables	с шинными кабелями
 x y	x y
 x y from the base point · @dx dy or @length<angle from the last point · !x y on the page (always mm, also in grid units; degrees counter-clockwise) · Enter on the empty field ends the shape	x y от базовой точки · @dx dy или @длина<угол от последней точки · !x y на странице (всегда мм, также в единицах сетки; градусы против часовой стрелки) · Enter в пустом поле завершает фигуру
+x {}, z {}	x {}, z {}
 {}   {} m east, {} m north of the reference point	{}   {} м к востоку, {} м к северу от опорной точки
 {}  (door)	{}  (дверь)
 {}  (free)	{}  (свободно)
@@ -3865,6 +3893,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} cables	Кабелей: {}
 {} cables, {} %	Кабелей: {}, {} %
 {} cannot be repaired from its backup.	{} невозможно восстановить из резервной копии.
+{} cannot be upgraded where it is, as its original cannot be kept beside it: {}.	{} нельзя преобразовать на месте, так как оригинал нельзя сохранить рядом: {}.
 {} catalog parts added	Добавлено изделий каталога: {}
 {} cells changed	Изменено ячеек: {}
 {} cells changed, {} problems: {}	Изменено ячеек: {}, проблем: {}: {}
@@ -3896,6 +3925,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} devices added	Добавлено устройств: {}
 {} devices do not fit	Несоответствующих устройств: {}
 {} devices get a new tag	Устройств с новым обозначением: {}
+{} devices keep their structure, as their new tags are used already: {}	{} устройств сохраняют структуру, так как их новые обозначения уже используются: {}
 {} devices placed, {} wires routed ({} m)	Размещено устройств: {}, проложено проводов: {} ({} м)
 {} devices renamed	Переименовано устройств: {}
 {} differences to {}	Различий с {1}: {0}
@@ -3943,6 +3973,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} is not in the disk image	{} нет в образе диска
 {} is not in the parts database yet: import it, then drag it here	{} ещё нет в базе изделий: импортируйте его, затем перетащите сюда
 {} is not made for wall mounting: place it on a mounting rail	{} не предназначен для настенного монтажа: установите его на рейку
+{} is not written over, as its original cannot be kept beside it: {}. Save the project to another place with Save as	{} не перезаписывается, так как оригинал нельзя сохранить рядом: {}. Сохраните проект в другом месте командой «Сохранить как»
 {} is set off by hand; the next click lets it go	{} выключено вручную; следующий щелчок освободит его
 {} is set on by hand; the next click lets it go	{} включено вручную; следующий щелчок освободит его
 {} items copied	Скопировано элементов: {}
@@ -4007,6 +4038,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} pages, users: {}	Страниц: {}, пользователи: {}
 {} pages; their names start with {}	Листов: {}; их имена начинаются с {}
 {} parts added to the database	Добавлено изделий в базу данных: {}
+{} parts did not move into the parts folder as they were. Their original data is in {}.	Изделия, перенесённые в папку изделий с отличиями или не перенесённые: {}. Их исходные данные находятся в {}.
 {} parts of the database updated – synchronize the project parts in parts management	Обновлено изделий базы данных: {} – синхронизируйте изделия проекта в управлении изделиями
 {} parts of the network	Частей сети: {}
 {} parts were not imported completely	Изделий импортировано не полностью: {}
@@ -4050,7 +4082,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} warnings	Предупреждений: {}
 {} was changed on the project server meanwhile. Your entries are kept; create the copy again to copy the current saved state.	Тем временем {} был изменён на сервере проектов. Введённое вами сохранено; создайте копию ещё раз, чтобы скопировать текущее сохранённое состояние.
 {} was imported into the parts database; its page no longer exists	{} импортировано в базу данных изделий; его страница больше не существует
-{} was not opened: the original could not be kept.	{} не открыт: не удалось сохранить оригинал.
 {} was repaired. The files as they were: {}	{}: исправлено. Файлы в прежнем виде: {}
 {} was taken there and is now {}.	{} там уже было занято и теперь называется {}.
 {} was written without what another program changed, and the project stays where it was: {}	{} записан без изменений, внесённых другой программой, и проект остаётся на прежнем месте: {}
@@ -4091,6 +4122,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {}: {} addresses changed	{}: изменено адресов: {}
 {}: {} changes in the open project (not saved yet)	{}: изменений в открытом проекте: {} (ещё не сохранены)
 {}: {} changes saved	{}: сохранено изменений: {}
+{}: {} east, {} north, {}° from north	{}: {} на восток, {} на север, {}° от севера
 {}: {} holes, {} cutouts	{}: отверстий – {}, вырезов – {}
 {}: {} is on	{}: включено {}
 {}: {} slots, ports {}	{}: слотов – {}, порты {}

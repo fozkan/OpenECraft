@@ -214,7 +214,7 @@ fn scan(fs: &dyn FileSystem, dir: &Path) -> Scan {
         }
         Err(_) => String::new(),
     };
-    for part in scan.parts.iter_mut().filter(|part| part.licence.trim().is_empty()) {
+    for part in scan.parts.iter_mut().filter(|part| !licence.is_empty() && part.licence.trim().is_empty()) {
         part.licence = licence.clone();
     }
     // A variant in a file of its own that takes fields from its base, as the versions before wrote it.
@@ -297,7 +297,7 @@ fn read_file(fs: &dyn FileSystem, dir: &Path, rel: &str, licence: &str, only: Op
         out.push((variant, Some(entry)));
     }
     for (part, _) in &mut out {
-        if part.licence.trim().is_empty() {
+        if !licence.is_empty() && part.licence.trim().is_empty() {
             part.licence = licence.to_string();
         }
     }
@@ -530,6 +530,36 @@ pub fn update(fs: &dyn FileSystem, dir: &Path, all: &[Part], changed: &[Part], r
     Ok(synced)
 }
 
+/// Why the parts folder `dir` cannot take `part`, also alone ([`update`] refuses every part with it).
+pub fn refusal(fs: &dyn FileSystem, dir: &Path, part: &Part) -> Option<String> {
+    files_of(fs, dir, std::slice::from_ref(part), false).err()
+}
+
+/// The fields in which `b` is not `a`. A number counts by its value: the kept values of an import (`eplan_variants`) say
+/// `60.0`, a part file writes `60`. A picture counts by its bytes.
+pub fn differences(a: &Part, b: &Part) -> Vec<String> {
+    if a == b {
+        return Vec::new();
+    }
+    let fields = |p: &Part| -> BTreeMap<String, Node> {
+        let bare = Part { picture: String::new(), model_3d: None, ..p.clone() };
+        match serde_json::to_vec(&bare).ok().and_then(|json| serde_json::from_slice(&json).ok()) {
+            Some(Node::Map(fields)) => fields.into_iter().collect(),
+            _ => BTreeMap::new(),
+        }
+    };
+    let (mine, theirs) = (fields(a), fields(b));
+    let keys: BTreeSet<&String> = mine.keys().chain(theirs.keys()).collect();
+    let mut out: Vec<String> = keys.into_iter().filter(|key| mine.get(*key) != theirs.get(*key)).cloned().collect();
+    if a.picture != b.picture && (base64::decode(&a.picture).is_none() || base64::decode(&a.picture) != base64::decode(&b.picture)) {
+        out.push("picture".into());
+    }
+    if a.model_3d != b.model_3d {
+        out.push("model_3d".into());
+    }
+    out
+}
+
 /// Whether the part file `bytes`, which does not read, holds variants or is of a newer format: it
 /// is never written over. A file that is no JSON (a merge left its markers in it) and names variants
 /// is kept too.
@@ -637,7 +667,7 @@ fn files_of(fs: &dyn FileSystem, dir: &Path, parts: &[Part], strict: bool) -> Re
         let mut written = with_variants(content, entries)?;
         // What does not come back from the file as it is stays out of it.
         let back = PartRecord::read(&written)?;
-        let (kept, lost): (Vec<Entry>, Vec<Entry>) = std::mem::take(entries).into_iter().zip(&back.entries).map(|(entry, map)| (back.expand(map).is_ok_and(|p| p == entry.part), entry)).fold(Default::default(), |(mut kept, mut lost), (same, entry)| {
+        let (kept, lost): (Vec<Entry>, Vec<Entry>) = std::mem::take(entries).into_iter().zip(&back.entries).map(|(entry, map)| (back.expand(map).is_ok_and(|p| differences(&entry.part, &p).is_empty()), entry)).fold(Default::default(), |(mut kept, mut lost), (same, entry)| {
             if same { &mut kept } else { &mut lost }.push(entry);
             (kept, lost)
         });

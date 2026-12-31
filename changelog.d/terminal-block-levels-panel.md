@@ -1,0 +1,1 @@
+- **Upper levels of a terminal block in the panel layout:** a terminal on an upper level whose block is placed under the designation of its base terminal is found there, so its wires get a route and a length. Deleting such a terminal keeps the block of the base terminal.

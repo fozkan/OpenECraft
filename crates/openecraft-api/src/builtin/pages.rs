@@ -25,6 +25,8 @@ impl Plugin for Pages {
     }
 }
 
+const NEW_IDENTIFIER: &str = tr_const!("New identifier of the pages at this aspect of the structure; empty: none; left out: it stays");
+
 /// The commands that work through a [`Ctx`]: the list commands read through `ctx.project()`, what the
 /// others change in the pages and in the section table is typed ops.
 /// All are listed in `builtin::TYPED`.
@@ -256,6 +258,23 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             COLOR,
         ],
         run: set_mounting_defaults,
+    },
+    CtxSpec {
+        name: "move_pages",
+        help: tr_const!("Moves pages to another structure, e.g. another function or location, in one step"),
+        params: &[
+            optional("pages", Kind::Str, tr_const!("The pages to move (names separated by commas)")),
+            optional("ids", Kind::Ids, tr_const!("Ids of the pages to move, instead of or beside their names")),
+            optional("assignment", Kind::Str, NEW_IDENTIFIER),
+            optional("function", Kind::Str, NEW_IDENTIFIER),
+            optional("installation", Kind::Str, NEW_IDENTIFIER),
+            optional("location", Kind::Str, NEW_IDENTIFIER),
+            optional("other", Kind::Str, NEW_IDENTIFIER),
+            optional("product", Kind::Str, NEW_IDENTIFIER),
+            optional("devices", Kind::Bool, tr_const!("The devices on the pages get the new structure too (default true)")),
+            optional("renumber", Kind::Bool, tr_const!("Pages whose number is used in the new structure get the next free one there; without it the move is refused (default false)")),
+        ],
+        run: move_pages,
     },
     CtxSpec {
         name: "duplicate_pages",
@@ -1244,6 +1263,29 @@ fn renumber_pages(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         out["note"] = json!(tr_fmt!("Released pages keep their names: {}", kept.join(", ")));
     }
     Ok(out)
+}
+
+fn move_pages(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let prj = ctx.project();
+    let mut pages = crate::builtin::devices::page_list(prj, a.str("pages"))?;
+    for id in a.ids("ids") {
+        pages.push(prj.pages.iter().position(|pg| pg.id == id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No page with id {}", id)))?);
+    }
+    if pages.is_empty() {
+        return Err(tr("No such page").to_string());
+    }
+    let mut to = Vec::new();
+    for aspect in Aspect::ALL {
+        if let Some(v) = a.str(aspect.key()) {
+            to.push((aspect, structure::check_identifier_in(&prj.structures.notation, aspect, v)?));
+        }
+    }
+    let m = ops::PageMove { pages, to, devices: a.value("devices").and_then(Value::as_bool).unwrap_or(true), renumber: a.flag("renumber") };
+    let moved = ctx.edit(|p| ops::move_pages(p, &m))?;
+    let prj = ctx.project();
+    let names: Vec<String> = m.pages.iter().map(|&i| structure::page_full_name(&prj.pages[i])).collect();
+    let renumbered: Vec<Value> = moved.renumbered.iter().map(|(from, to)| json!({ "from": from, "to": to })).collect();
+    Ok(json!({ "pages": names, "renumbered": renumbered, "devices_kept": moved.kept }))
 }
 
 fn duplicate_pages(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {

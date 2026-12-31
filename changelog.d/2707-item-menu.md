@@ -1,0 +1,1 @@
+- **Properties and Layer in the context menu of a page:** a right click on any item offers *Properties…* (F2), and *Layer* lists the layers with a check mark at the current one. It puts all selected texts, shapes, dimensions and images onto the layer clicked, as one undo step; symbols and wires are on no layer of their own (#2707).

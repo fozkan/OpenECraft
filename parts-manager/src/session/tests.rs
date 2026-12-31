@@ -67,8 +67,14 @@ fn existing_or_empty_numbers_cannot_be_saved() {
     s.draft.as_mut().unwrap().part.number = "TB.LNPG/M63".into();
     assert_eq!(s.save_problem(), None);
     s.draft.as_mut().unwrap().part.number = "TB.LNPG\\M63".into();
-    assert!(s.save_problem().is_some());
+    assert_eq!(s.save_problem(), None);
     s.draft.as_mut().unwrap().part.number = "TB.LNPG/../M63".into();
+    assert_eq!(s.save_problem(), None);
+    s.draft.as_mut().unwrap().part.number = "PXC.0825670:/".into();
+    assert_eq!(s.save_problem(), None);
+    s.draft.as_mut().unwrap().part.number = " TB.LNPG/M63".into();
+    assert!(s.save_problem().is_some());
+    s.draft.as_mut().unwrap().part.number = "TB.LNPG/\nM63".into();
     assert!(s.save_problem().is_some());
 }
 

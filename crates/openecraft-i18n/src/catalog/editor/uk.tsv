@@ -452,6 +452,7 @@ Changes of agents run without asking	Виконувати зміни агент�
 Changes since revision {}	Зміни після ревізії {}
 Changes the page order; the name stays	Змінює порядок сторінок; ім'я залишається
 Changes the tag of all functions of this device	Змінює позначення всіх функцій цього пристрою
+Channels	Канали
 Chat with an AI model of your choice that reads the project and changes it with your approval	Чат з обраною вами ШІ-моделлю, яка читає проєкт і змінює його з вашої згоди
 Chats	Чати
 Check ({} errors)	Перевірка (помилок: {})
@@ -697,6 +698,7 @@ Cores 1, 2, 3 … for the wires crossed, plus GNYE	Жили 1, 2, 3 … для �
 Corner {}	Кут {}
 Corner: two wires at a right angle; with Auto-connect on, connection points facing its arms are wired to it	Кут: два проводи під прямим кутом; за ввімкненого автоз'єднання точки підключення навпроти його плечей з'єднуються з ним
 Correct the element in its field, or switch to the Text tab to drop it.	Виправте елемент у його полі або перейдіть на вкладку «Текст», щоб відкинути його.
+Correct the tags in red to number the devices.	Виправте позначення, виділені червоним, щоб пронумерувати пристрої.
 Counted as 0 kg, no part: {}	Враховано як 0 кг, без виробу: {}
 Counted as 0 kg, no weight: {}	Враховано як 0 кг, без маси: {}
 Counter-clockwise, e.g. 90 for texts running upwards	Проти годинникової стрілки, наприклад 90 для текстів, що йдуть угору
@@ -739,7 +741,7 @@ Cut length step	Крок довжини відрізання
 Cut length step cables	Крок довжини відрізання кабелів
 Cut length step tubes	Крок довжини відрізання шлангів
 Cut length step wires	Крок довжини відрізання проводів
-Cutout {} × {} mm	Виріз {} × {} мм
+Cutout {}	Виріз {}
 Cutting allowance per end	Припуск на відрізання на кінець
 Cycle time	Час циклу
 DC leads	Кабелі DC
@@ -868,6 +870,9 @@ Diameter of the rod	Діаметр стрижня
 Dictionary for translators: one column per language	Словник для перекладачів: один стовпець на мову
 Digits	Цифри
 Dimension	Розмір
+Dimension the height between two points of the face shown: click both, then where the line goes; an end on a point of an item follows it	Вказати висоту між двома точками показаної поверхні: клацніть обидві, потім місце лінії; кінець на точці елемента рухається за ним
+Dimension the straight distance between two points of the face shown: click both, then where the line goes; an end on a point of an item follows it	Вказати відстань по прямій між двома точками показаної поверхні: клацніть обидві, потім місце лінії; кінець на точці елемента рухається за ним
+Dimension the width between two points of the face shown: click both, then where the line goes; an end on a point of an item follows it	Вказати ширину між двома точками показаної поверхні: клацніть обидві, потім місце лінії; кінець на точці елемента рухається за ним
 Directed T-junction: where three wires meet, names the device the two wires of the connection start from and the order of their targets	Спрямований Т-подібний вузол: де сходяться три проводи, задає пристрій, від якого йдуть два проводи з'єднання, і порядок їхніх цілей
 Directed crossing: connects the two wires crossing there; each end of its line is wired straight on first and across second	Спрямоване перехрестя: з'єднує два проводи, що там перехрещуються; кожен кінець його лінії з'єднується спочатку прямо, потім упоперек
 Direction of grid north, counter-clockwise seen from above from the rear of the plant (-z)	Напрямок півночі сітки, проти годинникової стрілки при погляді згори від задньої сторони установки (-z)
@@ -875,12 +880,14 @@ Direction of view	Напрямок погляду
 Direction the modules face, counter-clockwise seen from above (0: towards the front)	Напрямок, у який спрямовані модулі, проти годинникової стрілки при погляді згори (0: вперед)
 Dirt on the glass	Забруднення скла
 Discard draft	Відхилити чернетку
+Discard the corrected tags	Скасувати виправлені позначення
 Disconnection of distribution circuits	Вимкнення розподільних кіл
 Disconnection of final circuits	Вимкнення кінцевих кіл
 Distance	Відстань
 Distance from devices, rails and busbars	Відстань від пристроїв, рейок і збірних шин
 Distance in mm	Відстань у мм
 Distance of signals and fluids from power	Відстань сигнальних ліній і гідропневматики від силових
+Distance of the line	Відстань до лінії
 Distance of the opening from the left end of the wall, seen from inside the room	Відстань прорізу від лівого кінця стіни, якщо дивитися зсередини приміщення
 Distance of the points	Відстань між точками
 Distance of the sheet from the face it is parallel to: the length of the stand-offs of a plate	Відстань від листа до поверхні, до якої він паралельний: довжина стійок панелі
@@ -1044,6 +1051,7 @@ End point	Кінцева точка
 Enter a user name: other users see it on your locks.	Введіть ім’я користувача: інші користувачі бачать його на ваших блокуваннях.
 Enter coordinates	Ввести координати
 Enter coordinates…	Ввести координати…
+Enter the structure whose devices are to be numbered.	Введіть структуру, пристрої якої треба пронумерувати.
 Entry	Запис
 Equal centre distances horizontally	Рівні відстані між центрами по горизонталі
 Equal centre distances vertically	Рівні відстані між центрами по вертикалі
@@ -1244,6 +1252,7 @@ Generic	Загальний
 German zones (DIN 18015-3)	Німецькі зони (DIN 18015-3)
 Getting started	Початок роботи
 Give new ID	Призначити новий ID
+Give these pages the next free numbers	Надати цим сторінкам наступні вільні номери
 Gives the devices whose letters do not fit the code of their class (all their functions); a tag that is taken gets the next number	Присвоює пристроям, літери яких не відповідають, код їхнього класу (усім їхнім функціям); зайняте позначення отримує наступний номер
 Gives the project folder a new project ID, e.g. a folder copied by hand that is to be a project of its own	Призначає папці проєкту новий ID проєкту, наприклад папці, скопійованій вручну, яка має стати окремим проєктом
 Gives the windows of the room picked a common blind, lowers or raises their blinds or takes them away; the daylight at a moment is calculated with them	Задає вікнам вибраного приміщення типовий сонцезахист, опускає або піднімає їхні сонцезахисти або вилучає їх; денне світло в момент часу розраховується з ними
@@ -1552,6 +1561,7 @@ Length inside an enclosure	Довжина всередині шафи
 Length of a shield pigtail where there is no shield clamp	Довжина косички екрана там, де немає затискача екрана
 Length of the rod	Довжина заземлювача
 Length of wires that are not routed in the panel layout	Довжина проводів, не прокладених у компонуванні шафи
+Length {}	Довжина {}
 Length {} mm	Довжина {} мм
 Let AI agents use the open project	Дозволити ШІ-агентам використовувати відкритий проєкт
 Let go	Звільнити
@@ -1739,11 +1749,13 @@ Move right in the 3D view (held)	Рухатися праворуч у 3D-виг�
 Move selection by	Перемістити вибране на
 Move selection by…	Перемістити вибране на…
 Move the devices of this page into the new structure	Перемістити пристрої цієї сторінки в нову структуру
+Move the devices on these pages into the new structure	Перемістити пристрої цих сторінок до нової структури
 Move the selection or the keyboard cursor down by one increment	Зсунути виділення або клавіатурний курсор на один крок униз
 Move the selection or the keyboard cursor left by one increment	Зсунути виділення або клавіатурний курсор на один крок ліворуч
 Move the selection or the keyboard cursor right by one increment	Зсунути виділення або клавіатурний курсор на один крок праворуч
 Move the selection or the keyboard cursor up by one increment	Зсунути виділення або клавіатурний курсор на один крок угору
 Move to section	Перемістити до розділу
+Move to structure	Перемістити до структури
 Move to window	Перемістити у вікно
 Move up	Перемістити вгору
 Move up in the 3D view (held)	Рухатися вгору у 3D-вигляді (утримувати)
@@ -1753,6 +1765,7 @@ Moved symbols pull their wires along and moved wires stay on the connection poin
 Moves back	Рухається назад
 Moves forward	Рухається вперед
 Moves to the top level as page {}	Переходить на верхній рівень як сторінка {}
+Moves to {}	Переходить до {}
 Moves to {} as page {}	Переходить до {} як сторінка {}
 Moving	Переміщення
 Multi-line	Багатолінійна
@@ -1848,6 +1861,7 @@ New, empty placement scheme	Нова порожня схема розміщен�
 Newer in the project	Новіший у проєкті
 Newer in the target	Новіший у цільовій папці
 Newer version: {}	Новіша версія: {}
+New…	Новий…
 Next free contact numbers on this device	Наступні вільні номери контактів на цьому пристрої
 Next handle of the layout item being moved or placed	Наступна точка захоплення елемента компонування, який переміщують або розміщують
 Next item	Наступний елемент
@@ -2001,6 +2015,7 @@ On startup	Під час запуску
 On the centre line, straight from the luminaires that shine in emergency operation	На осьовій лінії, безпосередньо від світильників, які світять в аварійному режимі
 On the roof, joined to the air-termination conductors; move it to its place	На даху, з'єднаний з блискавкоприймальними провідниками; перемістіть його на місце
 One category a line, shown first in this order	Одна категорія на рядок, показуються першими в цьому порядку
+One counter for different identifying letters (-K1, -KT2, -KA3)	Один лічильник для різних літерних кодів (-K1, -KT2, -KA3)
 One format per line: objects equal in all of them share a row	Один формат на рядок: об'єкти, однакові в усіх, ділять рядок
 One leaf	Одна стулка
 One level down	На рівень нижче
@@ -2016,7 +2031,10 @@ Only of the same function category	Лише тієї самої категорі
 Only on pages of these types (none ticked: on all)	Лише на сторінках цих типів (нічого не позначено: на всіх)
 Only parts whose function template provides the device's main function	Лише вироби, шаблон функцій яких надає головну функцію пристрою
 Only rows that pass all filters are shown	Показано лише рядки, що відповідають усім фільтрам
+Only tags with a question mark (pasted to number later)	Лише позначення зі знаком питання (вставлені для пізнішої нумерації)
+Only the devices of a structure	Лише пристрої однієї структури
 Only the largest body	Лише найбільше тіло
+Only the selected devices ({})	Лише вибрані пристрої ({})
 Only when filled	Лише якщо заповнено
 Only while the messages are of an earlier state and the project as it is now is analysed	Лише поки повідомлення стосуються попереднього стану, а проєкт у нинішньому вигляді проаналізовано
 Only within the structure	Лише в межах структури
@@ -2024,6 +2042,7 @@ Open a specific project	Відкрити певний проєкт
 Open and save shared projects, lock pages	Відкривати та зберігати спільні проєкти, блокувати сторінки
 Open archive…	Відкрити архів…
 Open arrow	Відкрита стрілка
+Open as copy	Відкрити як копію
 Open as project	Відкрити як проєкт
 Open cable ducts	Відкрити кабельні канали
 Open demo project	Відкрити демонстраційний проєкт
@@ -2071,6 +2090,7 @@ OpenECraft {} is not installed when you close OpenECraft this time	OpenECraft {}
 OpenECraft {} is skipped	OpenECraft {} пропущено
 OpenECraft {} is up to date	Встановлено актуальну версію OpenECraft {}
 Opened {}	Відкрито {}
+Opened {} as a copy: Save asks where to put the project	{} відкрито як копію: «Зберегти» запитає, куди помістити проєкт
 Opened {} from Vault (version {})	{} відкрито з Vault (версія {})
 Opened {} from the project server	{} відкрито із сервера проєктів
 Opening angle of the door in the 3D view	Кут відчинення дверей у 3D-вигляді
@@ -2226,7 +2246,7 @@ Pin-out	Розпіновка
 Pinned at the project's revision	Закріплено на ревізії проєкту
 Pipe run	Траса трубопроводу
 Pipe run on a wall, the ceiling or the floor of the room, along which hoses, tubes and pipes are routed: click the corners, double-click or Enter to finish	Траса трубопроводу на стіні, стелі або підлозі приміщення, уздовж якої прокладаються шланги, трубки та труби: клацніть кути, подвійне клацання або Enter – завершити
-Pipe run {} mm – double-click or Enter to finish	Траса трубопроводу {} мм – подвійне клацання або Enter – завершити
+Pipe run {} – double-click or Enter to finish	Траса трубопроводу {} – подвійне клацання або Enter – завершити
 Piston speed: {} m/s	Швидкість поршня: {} m/s
 Pitch	Нахил
 Pitch X / Y	Крок X / Y
@@ -2615,7 +2635,7 @@ Route wires in 3D	Прокладати проводи в 3D
 Routed in {}: {} m, {} bends	Прокладено в {}: {} м, згинів – {}
 Routing around symbols	Обхід символів
 Routing path	Траса прокладання
-Routing path {} mm – double-click or Enter to finish	Траса прокладання {} мм – подвійне клацання або Enter – завершити
+Routing path {} – double-click or Enter to finish	Траса прокладання {} – подвійне клацання або Enter – завершити
 Routing paths	Траси прокладання
 Routing the cables and wires again… the routes shown are from before the last change	Кабелі та проводи прокладаються заново… показано траси до останньої зміни
 Row	Рядок
@@ -2763,6 +2783,7 @@ Select device	Вибрати пристрій
 Select none	Зняти виділення
 Select objects on the page first	Спершу виділіть об'єкти на сторінці
 Select on this page	Вибрати на цій сторінці
+Select the devices to number on the page.	Виберіть на сторінці пристрої для нумерації.
 Select wire	Вибрати провід
 Select wires on this page	Вибрати проводи на цій сторінці
 Selection ({})	Виділення ({})
@@ -3477,6 +3498,8 @@ Undo list	Список скасування
 Undo {} steps	Скасувати кроків: {}
 Unexpected answer of the service: {}	Неочікувана відповідь служби: {}
 Ungroup	Розгрупувати
+Units of the dimensions and of the sizes shown in the 2D views and on mounting layout pages, for all enclosures; sizes are entered in mm	Одиниці розмірів, показаних у 2D-видах і на сторінках компонування, для всіх шаф; значення вводяться в мм
+Units of the layout	Одиниці компонування
 Unknown connection	Невідоме з'єднання
 Unknown harness	Невідомий джгут
 Unlock all	Розблокувати все
@@ -3561,6 +3584,7 @@ Wall {}, {}	Стіна {}, {}
 Wall {}, {} m: drag to move it, a double-click shows it to equip it	Стіна {}, {} м: перетягніть, щоб перемістити, подвійне клацання покаже її для оснащення
 Wall {}, {} m: the wall shown in the wall view (highlighted); drag to move it	Стіна {}, {} м: стіна, показана у вигляді стіни (виділена); перетягніть, щоб перемістити
 Wall {}, {}, to another room	Стіна {}, {}, до іншого приміщення
+Wall {}: moved by {}	Стіна {}: зсунута на {}
 Wall-mounted part	Настінний виріб
 Walls	Стінки
 Walls and ceiling	Стіни та стеля
@@ -3604,6 +3628,7 @@ Whole building	Уся будівля
 Whole line-up	Увесь ряд
 Whole page	Уся сторінка
 Whole page: {}	Уся сторінка: {}
+Whole project	Увесь проєкт
 Whole words	Цілі слова
 Width / going	Ширина / проступ
 Width / height (mm)	Ширина / висота (мм)
@@ -3645,6 +3670,7 @@ Wiring space between devices and ducts	Простір для монтажу мі
 With a user account of the server; replaces the access token	З обліковим записом користувача сервера; замінює маркер доступу
 With daylight	З денним світлом
 With everything below it	З усім, що під ним
+With everything below it: =A1 takes the devices of =A1.P2 too	З усім, що нижче: =A1 охоплює і пристрої =A1.P2
 With its middle where the roof was clicked in the 3D view	Серединою там, де у 3D-вигляді клацнули по даху
 With the current pages; the approvals so far become void	З поточними сторінками; наявні погодження втрачають чинність
 With values only	Лише зі значеннями
@@ -3672,11 +3698,12 @@ Writes the saved workspaces to a file for another computer	Записує збе
 Writing the cache of the project folder	Запис кешу папки проєкту
 Writing…	Пише…
 X axis	Вісь X
-X {}  Y {} mm · {}	X {}  Y {} mm · {}
+X {}  Y {} · {}	X {}  Y {} · {}
 Y axis	Вісь Y
 YYYY-MM-DD	РРРР-ММ-ДД
 Year	Рік
 Year of weather of {} read	Рік погоди {} зчитано
+You can open it as a copy: the original stays as it is, and Save asks where to put the project.	Його можна відкрити як копію: оригінал залишається без змін, а «Зберегти» запитає, куди помістити проєкт.
 You may only view this project.	Ви можете лише переглядати цей проєкт.
 You may only view {}: nothing can be copied into it.	Ви можете лише переглядати {}: до нього нічого не можна скопіювати.
 You may review this project: comments, markup and approvals, no other changes.	Ви можете рецензувати цей проєкт: коментарі, позначки та затвердження, без інших змін.
@@ -3798,6 +3825,7 @@ vertical	вертикально
 with bus cables	із шинними кабелями
 x y	x y
 x y from the base point · @dx dy or @length<angle from the last point · !x y on the page (always mm, also in grid units; degrees counter-clockwise) · Enter on the empty field ends the shape	x y від базової точки · @dx dy або @довжина<кут від останньої точки · !x y на сторінці (завжди мм, також в одиницях сітки; градуси проти годинникової стрілки) · Enter у порожньому полі завершує фігуру
+x {}, z {}	x {}, z {}
 {}   {} m east, {} m north of the reference point	{}   {} м на схід, {} м на північ від опорної точки
 {}  (door)	{}  (двері)
 {}  (free)	{}  (вільна)
@@ -3865,6 +3893,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} cables	Кабелів: {}
 {} cables, {} %	Кабелів: {}, {} %
 {} cannot be repaired from its backup.	{} неможливо відновити з резервної копії.
+{} cannot be upgraded where it is, as its original cannot be kept beside it: {}.	{} не можна перетворити на місці, оскільки оригінал не можна зберегти поруч: {}.
 {} catalog parts added	Додано виробів каталогу: {}
 {} cells changed	Змінено клітинок: {}
 {} cells changed, {} problems: {}	Змінено клітинок: {}, проблем: {}: {}
@@ -3896,6 +3925,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} devices added	Додано пристроїв: {}
 {} devices do not fit	Невідповідних пристроїв: {}
 {} devices get a new tag	Пристроїв, що отримають нове позначення: {}
+{} devices keep their structure, as their new tags are used already: {}	{} пристроїв зберігають структуру, бо їхні нові позначення вже використовуються: {}
 {} devices placed, {} wires routed ({} m)	Розміщено пристроїв: {}, прокладено проводів: {} ({} м)
 {} devices renamed	Перейменовано пристроїв: {}
 {} differences to {}	Відмінностей від {}: {}
@@ -3943,6 +3973,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} is not in the disk image	{} немає в образі диска
 {} is not in the parts database yet: import it, then drag it here	{} ще немає в базі виробів: імпортуйте його, потім перетягніть сюди
 {} is not made for wall mounting: place it on a mounting rail	{} не призначений для настінного монтажу: встановіть його на рейку
+{} is not written over, as its original cannot be kept beside it: {}. Save the project to another place with Save as	{} не перезаписується, оскільки оригінал не можна зберегти поруч: {}. Збережіть проєкт в іншому місці командою «Зберегти як»
 {} is set off by hand; the next click lets it go	{} вимкнено вручну; наступне клацання звільнить його
 {} is set on by hand; the next click lets it go	{} увімкнено вручну; наступне клацання звільнить його
 {} items copied	Скопійовано елементів: {}
@@ -4007,6 +4038,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} pages, users: {}	Сторінок: {}, користувачі: {}
 {} pages; their names start with {}	Сторінок: {}; їхні імена починаються з {}
 {} parts added to the database	Додано виробів до бази даних: {}
+{} parts did not move into the parts folder as they were. Their original data is in {}.	Вироби, перенесені до папки виробів з відмінностями або не перенесені: {}. Їхні початкові дані містяться в {}.
 {} parts of the database updated – synchronize the project parts in parts management	Оновлено виробів бази даних: {} – синхронізуйте вироби проєкту в керуванні виробами
 {} parts of the network	Частин мережі: {}
 {} parts were not imported completely	Виробів імпортовано не повністю: {}
@@ -4050,7 +4082,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} warnings	Попереджень: {}
 {} was changed on the project server meanwhile. Your entries are kept; create the copy again to copy the current saved state.	Тим часом {} було змінено на сервері проєктів. Введене вами збережено; створіть копію ще раз, щоб скопіювати поточний збережений стан.
 {} was imported into the parts database; its page no longer exists	{} імпортовано до бази даних виробів; його сторінки більше немає
-{} was not opened: the original could not be kept.	{} не відкрито: не вдалося зберегти оригінал.
 {} was repaired. The files as they were: {}	{}: виправлено. Файли в попередньому вигляді: {}
 {} was taken there and is now {}.	{} там уже було зайнято, тепер це {}.
 {} was written without what another program changed, and the project stays where it was: {}	{} записано без змін, внесених іншою програмою, і проєкт залишається на попередньому місці: {}
@@ -4091,6 +4122,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {}: {} addresses changed	{}: змінено адрес: {}
 {}: {} changes in the open project (not saved yet)	{}: змін у відкритому проєкті (ще не збережено): {}
 {}: {} changes saved	{}: збережено змін: {}
+{}: {} east, {} north, {}° from north	{}: {} на схід, {} на північ, {}° від півночі
 {}: {} holes, {} cutouts	{}: отворів – {}, вирізів – {}
 {}: {} is on	{}: увімкнено {}
 {}: {} slots, ports {}	{}: слотів – {}, порти {}

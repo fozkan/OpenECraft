@@ -1378,3 +1378,38 @@ fn a_part_takes_its_symbol_into_another_project() {
         assert!(err.contains("Unknown part"), "{name}: {err}");
     }
 }
+
+/// #2748: scope, group and own tags of the offline numbering, with a clash listed by the dry run and refused by the run.
+#[test]
+fn devices_are_numbered_by_scope_in_a_group_and_with_tags_of_their_own() {
+    use crate::builtin::step_testing::{refused, setup, step};
+    let (p, _) = setup();
+    let mut prj = Project::new_default();
+    for (i, tag) in ["-K1", "-K1?", "-KT1", "=A2-KA1", "=A2.P1-K7"].into_iter().enumerate() {
+        let id = prj.new_id();
+        prj.pages[0].symbols.push(openecraft_core::model::SymbolInst { id, sym: "coil".into(), pos: p_at(60.0 + 40.0 * i as f32), tag: tag.into(), ..Default::default() });
+    }
+    prj.normalize();
+    let tags = |prj: &Project| prj.pages[0].symbols.iter().map(|s| s.tag.clone()).collect::<Vec<_>>();
+    let numbered = |args: Value| tags(&step(&p, &prj, "renumber_devices", args, true, &[]));
+    assert_eq!(numbered(json!({ "group": true })), ["-K1", "-K2", "-KT3", "=A2-KA1", "=A2.P1-K1"]);
+    assert_eq!(numbered(json!({ "only_open": true })), ["-K1", "-K2", "-KT1", "=A2-KA1", "=A2.P1-K7"]);
+    assert_eq!(numbered(json!({ "structure": "=A2", "start": 5 })), ["-K1", "-K1?", "-KT1", "=A2-KA5", "=A2.P1-K5"]);
+    assert_eq!(numbered(json!({ "devices": "-KT1, =A2.P1-K7", "start": 5 })), ["-K1", "-K1?", "-KT5", "=A2-KA1", "=A2.P1-K5"]);
+    assert_eq!(numbered(json!({ "tags": { "-K1?": "-K30" } })), ["-K1", "-K30", "-KT1", "=A2-KA1", "=A2.P1-K1"]);
+
+    let clash = json!({ "devices": "-K1?", "tags": { "-K1?": "-KT1" } });
+    let e = refused(&p, &prj, "renumber_devices", clash.clone());
+    assert!(e.contains("-K1? › -KT1") && e.contains("already exists"), "{e}");
+    let mut dry = clash;
+    dry["dry_run"] = json!(true);
+    let command = p.command("renumber_devices").unwrap();
+    let mut copy = prj.clone();
+    let plan = p.run(command, &mut copy, dry.as_object().unwrap()).unwrap();
+    assert_eq!((&plan["renamed"][0]["new"], &plan["clashes"][0]["old"]), (&json!("-KT1"), &json!("-K1?")));
+    assert!(plan["clashes"][0]["reason"].is_string() && tags(&copy) == tags(&prj));
+
+    for wrong in [json!({ "devices": "-K99" }), json!({ "tags": { "-K99": "-K1" } }), json!({ "devices": "-K1", "tags": { "-KT1": "-KT9" } }), json!({ "structure": "A2" }), json!({ "tags": { "-K1": 7 } })] {
+        refused(&p, &prj, "renumber_devices", wrong);
+    }
+}

@@ -5,7 +5,7 @@ use openecraft_core::collab::{FunctionRight, Right};
 pub(crate) use openecraft_panes::app::backstage::*;
 
 impl App {
-    pub(super) fn backstage_ui(&mut self, ui: &mut egui::Ui, page: Page) {
+    pub(super) fn backstage_ui(&mut self, ui: &mut egui::Ui, page: Page, idx: &Index) {
         let ctx = ui.ctx().clone();
         // The rail of File in the tone of the tab bars, the page beside it in the content's.
         let rail = egui::Frame::side_top_panel(ui.style()).fill(crate::style::tones(ui.visuals()).header).inner_margin(egui::Margin::symmetric(10, 4));
@@ -52,7 +52,7 @@ impl App {
                     Page::New => self.backstage_new(ui),
                     Page::Open => self.backstage_open(ui),
                     Page::Export => self.backstage_export(ui),
-                    Page::Info => self.backstage_info(ui),
+                    Page::Info => self.backstage_info(ui, idx),
                     _ => {}
                 }
                 // File › Open shows its commands beside the list.
@@ -426,7 +426,7 @@ impl App {
         }
     }
 
-    fn backstage_info(&mut self, ui: &mut egui::Ui) {
+    fn backstage_info(&mut self, ui: &mut egui::Ui, idx: &Index) {
         let prj = &self.session.prj;
         let errors = self.session.analysis.issues.iter().filter(|i| i.severity == Severity::Error && !i.accepted).count();
         let warnings = self.session.analysis.issues.iter().filter(|i| i.severity == Severity::Warning && !i.accepted).count();
@@ -440,7 +440,7 @@ impl App {
                 (tr("Created by"), prj.info.creator.clone()),
                 (tr("Revision"), prj.info.revision.clone()),
                 (tr("Pages"), prj.pages.len().to_string()),
-                (tr("Devices"), self.session.index.devices.len().to_string()),
+                (tr("Devices"), idx.devices.len().to_string()),
                 (tr("Messages"), if !self.session.issues_outdated() { super::errors_warnings(errors, warnings) } else { format!("{} ?", super::errors_warnings(errors, warnings)) }),
                 (tr("File"), self.session.file_name.clone().unwrap_or_else(|| if self.session.branch_name().is_some() { source.clone() } else { tr("unsaved").to_string() })),
                 (tr("Saved to"), source.clone()),

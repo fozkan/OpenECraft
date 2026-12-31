@@ -363,7 +363,8 @@ impl ConditionsExt for Conditions {
             Material::Copper => 1.0,
             Material::Aluminium => 0.78,
         };
-        let group = GROUPING.iter().rev().find(|g| self.grouped.max(1) >= g.0).map_or(1.0, |g| g.1);
+        // Between two numbers of the table the factor of the larger one, above the table its last.
+        let group = GROUPING.iter().find(|g| self.grouped <= g.0).unwrap_or(&GROUPING[GROUPING.len() - 1]).1;
         temp * insulation * material * group
     }
 }

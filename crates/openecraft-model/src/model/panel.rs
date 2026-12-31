@@ -95,6 +95,28 @@ pub struct Layout {
     /// A year of weather at the place of the plot, for the daylight over a year.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub weather: Option<super::lighting::WeatherYear>,
+    /// The units of the sizes and dimensions shown.
+    #[serde(skip_serializing_if = "LayoutUnits::is_millimetres")]
+    pub units: LayoutUnits,
+}
+
+/// The units the panel layout shows its sizes and dimensions in; everything is stored in mm
+/// (written out by `crate::us`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum LayoutUnits {
+    #[default]
+    Millimetres,
+    /// Decimal inches.
+    Inches,
+    /// Inches with fractions down to 1/16.
+    FractionalInches,
+}
+
+impl LayoutUnits {
+    fn is_millimetres(&self) -> bool {
+        *self == LayoutUnits::Millimetres
+    }
 }
 
 /// Colour code of the insulating collars of ferrules; the sizes are those of
@@ -954,6 +976,9 @@ pub struct Enclosure {
     /// `crate::panel::constraints`).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub constraints: Vec<Constraint>,
+    /// Dimensions drawn on its faces (see `crate::panel::dimensions`).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub face_dimensions: Vec<LayoutDimension>,
     /// Ratings of the assembly (IEC 61439): set on the left enclosure of a line-up,
     /// they hold for the whole line-up (see `crate::assembly`).
     #[serde(skip_serializing_if = "AssemblyRatings::is_default")]
@@ -1605,6 +1630,35 @@ pub struct ConstraintRef {
     pub point: String,
 }
 
+/// A dimension on a face of an enclosure, in the coordinates of the face (as its items).
+/// Its value is measured when it is drawn, never stored.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct LayoutDimension {
+    pub id: u64,
+    #[serde(skip_serializing_if = "is_plate")]
+    pub face: Face,
+    pub kind: super::DimKind,
+    pub a: DimensionEnd,
+    pub b: DimensionEnd,
+    /// Distance of the dimension line from `a`, mm: above a horizontal, to the right of a
+    /// vertical dimension where positive.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub offset: f32,
+}
+
+/// An end of a [`LayoutDimension`].
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct DimensionEnd {
+    /// Where it was put, mm.
+    pub at: P,
+    /// The point it follows: of an item, or with item 0 of the face itself. While that point
+    /// does not exist, the end is at `at`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub on: Option<ConstraintRef>,
+}
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ConstraintKind {
@@ -1905,6 +1959,7 @@ impl Default for Layout {
             plot: Default::default(),
             daylight: Default::default(),
             weather: None,
+            units: Default::default(),
             installation_pages: Vec::new(),
         }
     }
@@ -1955,6 +2010,7 @@ impl Default for Enclosure {
             level: 0,
             planes: Vec::new(),
             constraints: Vec::new(),
+            face_dimensions: Vec::new(),
             ratings: Default::default(),
             separation: None,
         }
@@ -2742,10 +2798,11 @@ impl Layout {
         if self == other {
             return true;
         }
-        let Layout { enclosures, wire_reserve, ferrules, twin_ferrules, ferrule_code, terminations, connection_sources, duct_fill_limit, hardware, auto_glands, macros, routing, frozen, controls, route_rules, laying, pv_design, checks, manufacturing, buildings, site_links, installation_pages, plot, daylight, weather } = self;
+        let Layout { enclosures, wire_reserve, ferrules, twin_ferrules, ferrule_code, terminations, connection_sources, duct_fill_limit, hardware, auto_glands, macros, routing, frozen, controls, route_rules, laying, pv_design, checks, manufacturing, buildings, site_links, installation_pages, plot, daylight, weather, units } = self;
         enclosures.len() == other.enclosures.len()
             && enclosures.as_arcs().iter().zip(other.enclosures.as_arcs()).all(|(a, b)| std::sync::Arc::ptr_eq(a, b) || one(&**a, &**b))
             && one(wire_reserve, &other.wire_reserve)
+            && *units == other.units
             && *ferrules == other.ferrules
             && *twin_ferrules == other.twin_ferrules
             && *ferrule_code == other.ferrule_code

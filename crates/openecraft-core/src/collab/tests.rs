@@ -517,7 +517,7 @@ fn a_row_of_a_symbol_is_a_change_of_its_page_and_a_row_of_the_project_one_of_the
     let mut c = a.clone();
     properties::set(&mut c, &Object::Project, "user.project_note", "x").unwrap();
     assert_eq!(changes(&a, &c), [Target::Project].into());
-    assert!(!same_data(&a, &c) && same_data(&a, &b));
+    assert!(same_data(&a, &c) && same_data(&a, &b), "the rows are compared by `changes` alone");
 }
 
 #[test]
@@ -707,4 +707,117 @@ fn the_rights_of_a_server_and_of_a_role_only_take_away() {
     assert_eq!(admin.and(&viewer), viewer);
     assert_eq!(viewer.and(&admin), viewer);
     assert_eq!(Rights::default().and(&viewer), viewer);
+}
+
+/// [`changes`] as it was: the property rows of both projects grouped by page and by what is on none, whole.
+fn changes_by_grouping(a: &Project, b: &Project) -> BTreeSet<Target> {
+    let project_rows = |prj: &Project| {
+        let on_pages: BTreeSet<u64> = prj.pages.iter().flat_map(page_objects).collect();
+        prj.property_rows.extract(|id| !on_pages.contains(&id))
+    };
+    let mut out = BTreeSet::new();
+    let rows_differ = a.property_rows != b.property_rows;
+    let (rows_a, rows_b) = if rows_differ { (rows_by_page(a), rows_by_page(b)) } else { Default::default() };
+    for pb in &b.pages {
+        match page(a, pb.id) {
+            Some(pa) if pa == pb && (!rows_differ || rows_a.get(&pa.id) == rows_b.get(&pb.id)) => {}
+            Some(_) => {
+                out.insert(Target::Page(pb.id));
+            }
+            None => {
+                out.insert(Target::Project);
+            }
+        }
+    }
+    if !same_data(a, b) || (rows_differ && project_rows(a) != project_rows(b)) {
+        out.insert(Target::Project);
+    }
+    out
+}
+
+/// A change of a project for the comparison of [`changes`] with the old way.
+type Edit = fn(&mut Project);
+
+#[test]
+fn changes_of_property_rows_are_those_of_the_rows_grouped_whole() {
+    use crate::model::prop_value::PropValue;
+    use crate::model::properties::PropId;
+    use crate::model::SymbolInst;
+    const DEVICE: u64 = 900;
+    fn set(prj: &mut Project, id: u64, text: Option<&str>) {
+        prj.property_rows.set(id, PropId::make(1, 1), 0, text.map(|t| PropValue::Text(t.into())));
+    }
+    // An edit before can have deleted the second page.
+    fn last(prj: &mut Project) -> &mut Page {
+        prj.pages.last_mut().unwrap()
+    }
+    let mut base = project();
+    for (i, pg) in base.pages.iter_mut().enumerate() {
+        pg.symbols.extend((0..3).map(|n| SymbolInst { id: 100 * (i as u64 + 1) + n, ..Default::default() }));
+    }
+    for id in [0, DEVICE, 100, 101, 200, base.pages[1].id] {
+        set(&mut base, id, Some("x"));
+    }
+    let edits: Vec<(&str, Edit)> = vec![
+        ("nothing", |_| {}),
+        ("a row changed", |p| set(p, 100, Some("y"))),
+        ("a row added", |p| set(p, 202, Some("y"))),
+        ("a row removed", |p| set(p, 101, None)),
+        ("another index", |p| p.property_rows.set(200, PropId::make(1, 1), 1, Some(PropValue::Int(1)))),
+        ("a row of a page", |p| {
+            let id = last(p).id;
+            set(p, id, None);
+        }),
+        ("a row of the project", |p| set(p, 0, Some("y"))),
+        ("a row of a device", |p| set(p, DEVICE, None)),
+        ("a row of a new device", |p| set(p, DEVICE + 1, Some("y"))),
+        ("a page edited", |p| p.pages[0].description = "x".into()),
+        ("a symbol gone, its row left", |p| p.pages[0].symbols.retain(|s| s.id != 100)),
+        ("a symbol gone with its row", |p| {
+            p.pages[0].symbols.retain(|s| s.id != 101);
+            set(p, 101, None);
+        }),
+        ("a symbol added", |p| {
+            last(p).symbols.push(SymbolInst { id: 300, ..Default::default() });
+            set(p, 300, Some("y"));
+        }),
+        ("a symbol on the other page", |p| {
+            let moved = last(p).symbols.pop();
+            p.pages[0].symbols.extend(moved);
+        }),
+        ("a page deleted, its rows left", |p| {
+            p.pages.pop();
+        }),
+        ("a page deleted with its rows", |p| {
+            let gone: BTreeSet<u64> = p.pages.pop().iter().flat_map(page_objects).collect();
+            p.property_rows.remove_where(|id| gone.contains(&id));
+        }),
+        ("a page added", |p| {
+            let id = p.new_id();
+            p.pages.push(Page::new(id, "9", "", PageKind::Schematic));
+            set(p, id, Some("y"));
+        }),
+        ("the pages in another order", |p| p.pages.as_arcs_mut().reverse()),
+        ("a page held apart", |p| p.pages = p.pages.iter().cloned().collect()),
+        ("no rows", |p| p.property_rows = Default::default()),
+    ];
+    let edited = |of: &[usize]| {
+        let mut prj = base.clone();
+        of.iter().for_each(|&i| edits[i].1(&mut prj));
+        prj
+    };
+    // Every edit alone, every two after each other, and each of these against every single one.
+    let singles: Vec<Project> = (0..edits.len()).map(|i| edited(&[i])).collect();
+    for i in 0..edits.len() {
+        for j in 0..edits.len() {
+            let both = edited(&[i, j]);
+            for (k, single) in singles.iter().enumerate() {
+                let what = format!("{} + {} against {}", edits[i].0, edits[j].0, edits[k].0);
+                assert_eq!(changes(single, &both), changes_by_grouping(single, &both), "{what}");
+                assert_eq!(changes(&both, single), changes_by_grouping(&both, single), "{what}, the other way");
+            }
+        }
+    }
+    assert_eq!(changes(&base, &singles[1]), [Target::Page(base.pages[0].id)].into());
+    assert_eq!(changes(&base, &singles[7]), [Target::Project].into());
 }

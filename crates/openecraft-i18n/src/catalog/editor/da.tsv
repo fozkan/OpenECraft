@@ -452,6 +452,7 @@ Changes of agents run without asking	Udfør agenters ændringer uden at spørge
 Changes since revision {}	Ændringer siden revision {}
 Changes the page order; the name stays	Ændrer siderækkefølgen; navnet bliver
 Changes the tag of all functions of this device	Ændrer mærkningen for alle funktioner i denne enhed
+Channels	Kanaler
 Chat with an AI model of your choice that reads the project and changes it with your approval	Chat med en AI-model efter eget valg, der læser projektet og ændrer det med din godkendelse
 Chats	Chats
 Check ({} errors)	Kontrol ({} fejl)
@@ -698,6 +699,7 @@ Cores 1, 2, 3 … for the wires crossed, plus GNYE	Ledere 1, 2, 3 … for de kry
 Corner {}	Hjørne {}
 Corner: two wires at a right angle; with Auto-connect on, connection points facing its arms are wired to it	Hjørne: to ledere i ret vinkel; med automatisk forbindelse slået til forbindes tilslutningspunkter over for dets arme med det
 Correct the element in its field, or switch to the Text tab to drop it.	Ret elementet i dets felt, eller skift til fanen Tekst for at kassere det.
+Correct the tags in red to number the devices.	Ret de røde betegnelser for at nummerere enhederne.
 Counted as 0 kg, no part: {}	Talt som 0 kg, uden del: {}
 Counted as 0 kg, no weight: {}	Talt som 0 kg, uden vægt: {}
 Counter-clockwise, e.g. 90 for texts running upwards	Mod uret, f.eks. 90 for tekster, der løber opad
@@ -740,7 +742,7 @@ Cut length step	Trin for afkortningslængde
 Cut length step cables	Afkortningstrin kabler
 Cut length step tubes	Afkortningstrin slanger
 Cut length step wires	Afkortningstrin ledninger
-Cutout {} × {} mm	Udskæring {} × {} mm
+Cutout {}	Udskæring {}
 Cutting allowance per end	Skæretillæg pr. ende
 Cycle time	Cyklustid
 DC leads	DC-ledninger
@@ -869,6 +871,9 @@ Diameter of the rod	Stangens diameter
 Dictionary for translators: one column per language	Ordbog til oversættere: én kolonne pr. sprog
 Digits	Cifre
 Dimension	Målsætning
+Dimension the height between two points of the face shown: click both, then where the line goes; an end on a point of an item follows it	Målsæt højden mellem to punkter på den viste flade: klik på begge, derefter hvor linjen skal ligge; en ende på et punkt af et element følger det
+Dimension the straight distance between two points of the face shown: click both, then where the line goes; an end on a point of an item follows it	Målsæt den lige afstand mellem to punkter på den viste flade: klik på begge, derefter hvor linjen skal ligge; en ende på et punkt af et element følger det
+Dimension the width between two points of the face shown: click both, then where the line goes; an end on a point of an item follows it	Målsæt bredden mellem to punkter på den viste flade: klik på begge, derefter hvor linjen skal ligge; en ende på et punkt af et element følger det
 Directed T-junction: where three wires meet, names the device the two wires of the connection start from and the order of their targets	Rettet T-stykke: hvor tre ledere mødes, angiver det den enhed, forbindelsens to ledere udgår fra, og rækkefølgen af deres mål
 Directed crossing: connects the two wires crossing there; each end of its line is wired straight on first and across second	Rettet krydsning: forbinder de to ledere, der krydser hinanden der; hver ende af dens linje forbindes først ligeud og derefter på tværs
 Direction of grid north, counter-clockwise seen from above from the rear of the plant (-z)	Gitternords retning, mod uret set ovenfra fra anlæggets bagside (-z)
@@ -876,12 +881,14 @@ Direction of view	Synsretning
 Direction the modules face, counter-clockwise seen from above (0: towards the front)	Retning, modulerne vender mod, mod uret set ovenfra (0: fremad)
 Dirt on the glass	Snavs på glasset
 Discard draft	Kassér kladde
+Discard the corrected tags	Kassér de rettede betegnelser
 Disconnection of distribution circuits	Udkobling af fordelingskredse
 Disconnection of final circuits	Udkobling af slutkredse
 Distance	Afstand
 Distance from devices, rails and busbars	Afstand fra enheder, skinner og samleskinner
 Distance in mm	Afstand i mm
 Distance of signals and fluids from power	Afstand fra signaler og fluider til kraft
+Distance of the line	Linjens afstand
 Distance of the opening from the left end of the wall, seen from inside the room	Åbningens afstand fra væggens venstre ende, set inde fra rummet
 Distance of the points	Afstand mellem punkterne
 Distance of the sheet from the face it is parallel to: the length of the stand-offs of a plate	Pladens afstand fra den flade, den er parallel med: længden af en plades afstandsbolte
@@ -1045,6 +1052,7 @@ End point	Slutpunkt
 Enter a user name: other users see it on your locks.	Angiv et brugernavn: Andre brugere ser det på dine låse.
 Enter coordinates	Indtast koordinater
 Enter coordinates…	Indtast koordinater…
+Enter the structure whose devices are to be numbered.	Angiv den struktur, hvis enheder skal nummereres.
 Entry	Post
 Equal centre distances horizontally	Ens centerafstand vandret
 Equal centre distances vertically	Ens centerafstand lodret
@@ -1245,6 +1253,7 @@ Generic	Generisk
 German zones (DIN 18015-3)	Tyske zoner (DIN 18015-3)
 Getting started	Kom i gang
 Give new ID	Giv nyt ID
+Give these pages the next free numbers	Giv disse sider de næste ledige numre
 Gives the devices whose letters do not fit the code of their class (all their functions); a tag that is taken gets the next number	Giver de enheder, hvis bogstaver ikke passer, koden for deres klasse (alle deres funktioner); en mærkning, der er optaget, får det næste nummer
 Gives the project folder a new project ID, e.g. a folder copied by hand that is to be a project of its own	Giver projektmappen et nyt projekt-ID, f.eks. en mappe kopieret i hånden, der skal være et selvstændigt projekt
 Gives the windows of the room picked a common blind, lowers or raises their blinds or takes them away; the daylight at a moment is calculated with them	Giver vinduerne i det valgte rum en almindelig solafskærmning, sænker eller hæver deres solafskærmning eller fjerner den; dagslyset på et tidspunkt beregnes med dem
@@ -1553,6 +1562,7 @@ Length inside an enclosure	Længde inde i en kapsling
 Length of a shield pigtail where there is no shield clamp	Længde af en skærmpigtail, hvor der ikke er en skærmklemme
 Length of the rod	Spydets længde
 Length of wires that are not routed in the panel layout	Længde af ledninger, der ikke er trukket i tavlelayoutet
+Length {}	Længde {}
 Length {} mm	Længde {} mm
 Let AI agents use the open project	Lad AI-agenter bruge det åbne projekt
 Let go	Frigiv
@@ -1740,11 +1750,13 @@ Move right in the 3D view (held)	Flyt til højre i 3D-visningen (hold nede)
 Move selection by	Flyt markeringen med
 Move selection by…	Flyt markeringen med…
 Move the devices of this page into the new structure	Flyt enhederne på denne side til den nye struktur
+Move the devices on these pages into the new structure	Flyt apparaterne på disse sider til den nye struktur
 Move the selection or the keyboard cursor down by one increment	Flyt markeringen eller tastaturmarkøren et trin ned
 Move the selection or the keyboard cursor left by one increment	Flyt markeringen eller tastaturmarkøren et trin til venstre
 Move the selection or the keyboard cursor right by one increment	Flyt markeringen eller tastaturmarkøren et trin til højre
 Move the selection or the keyboard cursor up by one increment	Flyt markeringen eller tastaturmarkøren et trin op
 Move to section	Flyt til afsnit
+Move to structure	Flyt til struktur
 Move to window	Flyt til vindue
 Move up	Flyt op
 Move up in the 3D view (held)	Flyt opad i 3D-visningen (hold nede)
@@ -1754,6 +1766,7 @@ Moved symbols pull their wires along and moved wires stay on the connection poin
 Moves back	Kører tilbage
 Moves forward	Kører frem
 Moves to the top level as page {}	Flyttes til øverste niveau som side {}
+Moves to {}	Flyttes til {}
 Moves to {} as page {}	Flyttes til {} som side {}
 Moving	Flytning
 Multi-line	Flerpolet
@@ -1849,6 +1862,7 @@ New, empty placement scheme	Nyt, tomt placeringsskema
 Newer in the project	Nyere i projektet
 Newer in the target	Nyere i målet
 Newer version: {}	Nyere version: {}
+New…	Ny…
 Next free contact numbers on this device	Næste ledige kontaktnumre på denne enhed
 Next handle of the layout item being moved or placed	Næste grebspunkt for layoutelementet, der flyttes eller placeres
 Next item	Næste element
@@ -2002,6 +2016,7 @@ On startup	Ved start
 On the centre line, straight from the luminaires that shine in emergency operation	På midterlinjen, direkte fra de armaturer, der lyser i nøddrift
 On the roof, joined to the air-termination conductors; move it to its place	På taget, forbundet med fanglederne; flyt den på plads
 One category a line, shown first in this order	Én kategori pr. linje, vist først i denne rækkefølge
+One counter for different identifying letters (-K1, -KT2, -KA3)	Én tæller for forskellige kendebogstaver (-K1, -KT2, -KA3)
 One format per line: objects equal in all of them share a row	Ét format pr. linje: objekter, der er ens i alle, deler en række
 One leaf	Én fløj
 One level down	Ét niveau ned
@@ -2017,7 +2032,10 @@ Only of the same function category	Kun af samme funktionskategori
 Only on pages of these types (none ticked: on all)	Kun på sider af disse typer (ingen markeret: på alle)
 Only parts whose function template provides the device's main function	Kun artikler, hvis funktionsskabelon leverer enhedens hovedfunktion
 Only rows that pass all filters are shown	Kun rækker, der opfylder alle filtre, vises
+Only tags with a question mark (pasted to number later)	Kun betegnelser med spørgsmålstegn (indsat til senere nummerering)
+Only the devices of a structure	Kun enhederne i en struktur
 Only the largest body	Kun det største legeme
+Only the selected devices ({})	Kun de valgte enheder ({})
 Only when filled	Kun hvis udfyldt
 Only while the messages are of an earlier state and the project as it is now is analysed	Kun mens meddelelserne hører til en tidligere tilstand, og projektet, som det er nu, er analyseret
 Only within the structure	Kun inden for strukturen
@@ -2025,6 +2043,7 @@ Open a specific project	Åbn et bestemt projekt
 Open and save shared projects, lock pages	Åbn og gem delte projekter, lås sider
 Open archive…	Åbn arkiv…
 Open arrow	Åben pil
+Open as copy	Åbn som kopi
 Open as project	Åbn som projekt
 Open cable ducts	Åbn kabelkanaler
 Open demo project	Åbn demoprojekt
@@ -2072,6 +2091,7 @@ OpenECraft {} is not installed when you close OpenECraft this time	OpenECraft {}
 OpenECraft {} is skipped	OpenECraft {} springes over
 OpenECraft {} is up to date	OpenECraft {} er opdateret
 Opened {}	{} er åbnet
+Opened {} as a copy: Save asks where to put the project	{} er åbnet som kopi: Gem spørger, hvor projektet skal placeres
 Opened {} from Vault (version {})	{} er åbnet fra Vault (version {})
 Opened {} from the project server	{} er åbnet fra projektserveren
 Opening angle of the door in the 3D view	Dørens åbningsvinkel i 3D-visningen
@@ -2227,7 +2247,7 @@ Pin-out	Benforbindelse
 Pinned at the project's revision	Fastgjort til projektets revision
 Pipe run	Rørtracé
 Pipe run on a wall, the ceiling or the floor of the room, along which hoses, tubes and pipes are routed: click the corners, double-click or Enter to finish	Rørtracé på en væg, loftet eller gulvet i rummet, langs hvilket slanger, rør og rørledninger føres: klik på hjørnerne, dobbeltklik eller Enter for at afslutte
-Pipe run {} mm – double-click or Enter to finish	Rørtracé {} mm – dobbeltklik eller tryk på Enter for at afslutte
+Pipe run {} – double-click or Enter to finish	Rørtracé {} – dobbeltklik eller tryk på Enter for at afslutte
 Piston speed: {} m/s	Stempelhastighed: {} m/s
 Pitch	Taghældning
 Pitch X / Y	Afstand X / Y
@@ -2616,7 +2636,7 @@ Route wires in 3D	Før ledninger i 3D
 Routed in {}: {} m, {} bends	Ført i {}: {} m, {} bøjninger
 Routing around symbols	Føring uden om symboler
 Routing path	Føringsvej
-Routing path {} mm – double-click or Enter to finish	Føringsvej {} mm – dobbeltklik eller tryk på Enter for at afslutte
+Routing path {} – double-click or Enter to finish	Føringsvej {} – dobbeltklik eller tryk på Enter for at afslutte
 Routing paths	Føringsveje
 Routing the cables and wires again… the routes shown are from before the last change	Kabler og ledninger føres igen… de viste føringer er fra før den seneste ændring
 Row	Række
@@ -2764,6 +2784,7 @@ Select device	Vælg enhed
 Select none	Vælg ingen
 Select objects on the page first	Markér først objekter på siden
 Select on this page	Markér på denne side
+Select the devices to number on the page.	Vælg de enheder på siden, der skal nummereres.
 Select wire	Vælg leder
 Select wires on this page	Markér ledninger på denne side
 Selection ({})	Markering ({})
@@ -3478,6 +3499,8 @@ Undo list	Fortryd-liste
 Undo {} steps	Fortryd {} trin
 Unexpected answer of the service: {}	Uventet svar fra tjenesten: {}
 Ungroup	Opdel gruppe
+Units of the dimensions and of the sizes shown in the 2D views and on mounting layout pages, for all enclosures; sizes are entered in mm	Enheder for målsætninger og viste mål i 2D-visningerne og på monteringssider, for alle skabe; mål indtastes i mm
+Units of the layout	Layoutets enheder
 Unknown connection	Ukendt forbindelse
 Unknown harness	Ukendt ledningsnet
 Unlock all	Lås alle op
@@ -3562,6 +3585,7 @@ Wall {}, {}	Væg {}, {}
 Wall {}, {} m: drag to move it, a double-click shows it to equip it	Væg {}, {} m: træk for at flytte, dobbeltklik viser den, så den kan udstyres
 Wall {}, {} m: the wall shown in the wall view (highlighted); drag to move it	Væg {}, {} m: væggen, der vises i vægvisningen (fremhævet); træk for at flytte den
 Wall {}, {}, to another room	Væg {}, {}, til et andet rum
+Wall {}: moved by {}	Væg {}: flyttet {}
 Wall-mounted part	Vægmonteret artikel
 Walls	Vægge
 Walls and ceiling	Vægge og loft
@@ -3605,6 +3629,7 @@ Whole building	Hele bygningen
 Whole line-up	Hele rækken
 Whole page	Hel side
 Whole page: {}	Hel side: {}
+Whole project	Hele projektet
 Whole words	Hele ord
 Width / going	Bredde / grund
 Width / height (mm)	Bredde / højde (mm)
@@ -3646,6 +3671,7 @@ Wiring space between devices and ducts	Ledningsplads mellem enheder og kanaler
 With a user account of the server; replaces the access token	Med en brugerkonto på serveren; erstatter adgangstokenet
 With daylight	Med dagslys
 With everything below it	Med alt under det
+With everything below it: =A1 takes the devices of =A1.P2 too	Med alt derunder: =A1 tager også enhederne i =A1.P2
 With its middle where the roof was clicked in the 3D view	Med midten, hvor der blev klikket på taget i 3D-visningen
 With the current pages; the approvals so far become void	Med de aktuelle sider; de hidtidige godkendelser bortfalder
 With values only	Kun med værdier
@@ -3673,11 +3699,12 @@ Writes the saved workspaces to a file for another computer	Skriver de gemte arbe
 Writing the cache of the project folder	Skriver projektmappens cache
 Writing…	Skriver…
 X axis	X-akse
-X {}  Y {} mm · {}	X {}  Y {} mm · {}
+X {}  Y {} · {}	X {}  Y {} · {}
 Y axis	Y-akse
 YYYY-MM-DD	ÅÅÅÅ-MM-DD
 Year	År
 Year of weather of {} read	Vejrår for {} læst
+You can open it as a copy: the original stays as it is, and Save asks where to put the project.	Du kan åbne det som kopi: originalen forbliver uændret, og Gem spørger, hvor projektet skal placeres.
 You may only view this project.	Du må kun se dette projekt.
 You may only view {}: nothing can be copied into it.	Du må kun se {}: intet kan kopieres ind i det.
 You may review this project: comments, markup and approvals, no other changes.	Du må gennemse dette projekt: kommentarer, markeringer og godkendelser, ingen andre ændringer.
@@ -3799,6 +3826,7 @@ vertical	lodret
 with bus cables	med buskabler
 x y	x y
 x y from the base point · @dx dy or @length<angle from the last point · !x y on the page (always mm, also in grid units; degrees counter-clockwise) · Enter on the empty field ends the shape	x y fra basispunktet · @dx dy eller @længde<vinkel fra det sidste punkt · !x y på siden (altid mm, også i gitterenheder; grader mod uret) · Enter i det tomme felt afslutter formen
+x {}, z {}	x {}, z {}
 {}   {} m east, {} m north of the reference point	{}   {} m øst, {} m nord for referencepunktet
 {}  (door)	{}  (dør)
 {}  (free)	{}  (ledig)
@@ -3866,6 +3894,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} cables	{} kabler
 {} cables, {} %	{} kabler, {} %
 {} cannot be repaired from its backup.	{} kan ikke repareres ud fra sin sikkerhedskopi.
+{} cannot be upgraded where it is, as its original cannot be kept beside it: {}.	{} kan ikke konverteres på stedet, da originalen ikke kan bevares ved siden af: {}.
 {} catalog parts added	{} katalogartikler tilføjet
 {} cells changed	{} celler ændret
 {} cells changed, {} problems: {}	{} celler ændret, {} problemer: {}
@@ -3897,6 +3926,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} devices added	{} enheder tilføjet
 {} devices do not fit	{} enheder passer ikke
 {} devices get a new tag	{} enheder får en ny betegnelse
+{} devices keep their structure, as their new tags are used already: {}	{} apparater beholder deres struktur, da deres nye betegnelser allerede bruges: {}
 {} devices placed, {} wires routed ({} m)	{} enheder placeret, {} ledninger ført ({} m)
 {} devices renamed	{} enheder omdøbt
 {} differences to {}	{} forskelle i forhold til {}
@@ -3944,6 +3974,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} is not in the disk image	{} er ikke i diskbilledet
 {} is not in the parts database yet: import it, then drag it here	{} er ikke i artikeldatabasen endnu: importér den, og træk den så herhen
 {} is not made for wall mounting: place it on a mounting rail	{} er ikke beregnet til vægmontage: placer den på en skinne
+{} is not written over, as its original cannot be kept beside it: {}. Save the project to another place with Save as	{} overskrives ikke, da originalen ikke kan bevares ved siden af: {}. Gem projektet et andet sted med Gem som
 {} is set off by hand; the next click lets it go	{} er slået fra manuelt; næste klik frigiver den
 {} is set on by hand; the next click lets it go	{} er slået til manuelt; næste klik frigiver den
 {} items copied	{} elementer kopieret
@@ -4008,6 +4039,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} pages, users: {}	{} sider, brugere: {}
 {} pages; their names start with {}	{} sider; deres navne begynder med {}
 {} parts added to the database	{} artikler tilføjet til databasen
+{} parts did not move into the parts folder as they were. Their original data is in {}.	{} artikler blev ikke flyttet uændret til artikelmappen. Deres oprindelige data er i {}.
 {} parts of the database updated – synchronize the project parts in parts management	{} artikler i databasen er opdateret – synkronisér projektartiklerne i artikelstyringen
 {} parts of the network	{} dele af nettet
 {} parts were not imported completely	{} artikler blev ikke importeret fuldstændigt
@@ -4051,7 +4083,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} warnings	{} advarsler
 {} was changed on the project server meanwhile. Your entries are kept; create the copy again to copy the current saved state.	{} er i mellemtiden ændret på projektserveren. Dine indtastninger bevares; opret kopien igen for at kopiere den aktuelt gemte tilstand.
 {} was imported into the parts database; its page no longer exists	{} blev importeret til artikeldatabasen; dens side findes ikke længere
-{} was not opened: the original could not be kept.	{} blev ikke åbnet: originalen kunne ikke gemmes.
 {} was repaired. The files as they were: {}	{} blev repareret. Filerne, som de var: {}
 {} was taken there and is now {}.	{} var allerede brugt der og er nu {}.
 {} was written without what another program changed, and the project stays where it was: {}	{} blev skrevet uden det, et andet program ændrede, og projektet bliver, hvor det var: {}
@@ -4092,6 +4123,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {}: {} addresses changed	{}: {} adresser ændret
 {}: {} changes in the open project (not saved yet)	{}: {} ændringer i det åbne projekt (endnu ikke gemt)
 {}: {} changes saved	{}: {} ændringer gemt
+{}: {} east, {} north, {}° from north	{}: {} mod øst, {} mod nord, {}° fra nord
 {}: {} holes, {} cutouts	{}: {} huller, {} udskæringer
 {}: {} is on	{}: {} er slået til
 {}: {} slots, ports {}	{}: {} slots, porte {}

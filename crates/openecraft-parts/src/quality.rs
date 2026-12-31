@@ -91,10 +91,7 @@ pub const TEXTS: &[&str] = &[
     TWICE,
     CASE,
     FILE_CLASH,
-    BACKSLASH,
-    SLASH_ENDS,
-    EMPTY_SEGMENT,
-    DOT_SEGMENT,
+    DOTS,
     CONTROL,
     BLANKS,
     CURRENT_POWER,
@@ -140,10 +137,7 @@ const DISCREPANCY_DATE: &str = "the retrieval date '{}' is no date (YYYY-MM-DD)"
 const TWICE: &str = "the part number '{}' is given twice";
 const CASE: &str = "the part number '{}' differs from '{}' only in case";
 const FILE_CLASH: &str = "the part numbers '{}' and '{}' would have the same file";
-const BACKSLASH: &str = "the part number '{}' holds a backslash";
-const SLASH_ENDS: &str = "the part number '{}' starts or ends with '/'";
-const EMPTY_SEGMENT: &str = "the part number '{}' has an empty path segment";
-const DOT_SEGMENT: &str = "the part number '{}' has a path segment '.' or '..'";
+const DOTS: &str = "the part number '{}' consists of dots only";
 const CONTROL: &str = "the part number '{}' holds a control character";
 const BLANKS: &str = "the part number '{}' starts or ends with blanks";
 const CURRENT_POWER: &str = "the current '{}' is far above power over voltage (about {} A): an inrush current?";
@@ -526,9 +520,12 @@ fn consistency_problems(part: &Part) -> Vec<(&'static str, Vec<String>)> {
 }
 
 /// Why `number` cannot be a part number, as texts of [`TEXTS`] with the number; empty when
-/// it can. A `/` inside the number is allowed (manufacturer numbers such as `TB.LNPG/M63`);
-/// a `\`, a leading or trailing `/`, an empty segment (`//`), a segment `.` or `..`, a
-/// control character and blanks at the ends are not.
+/// it can. Manufacturer numbers may hold `/`, `\`, a leading or trailing `/`, `//` and
+/// segments `.` or `..` (`PXC.0825670:/`, `PXC.SAC-4P-M12MS-M8FS SH BK/.../.`);
+/// [`crate::part_file::stem`] writes those characters as `%XX` in the file name. A
+/// control character and blanks at the ends are not allowed, nor dots alone: `..` as the
+/// last part of an address means the folder above it, so no client could ask a server for
+/// that part. An empty number is refused by [`problems`] as a missing number.
 pub fn number_problems(number: &str) -> Vec<(&'static str, Vec<String>)> {
     let mut out = Vec::new();
     let arg = vec![number.to_string()];
@@ -538,17 +535,8 @@ pub fn number_problems(number: &str) -> Vec<(&'static str, Vec<String>)> {
     if number.chars().any(char::is_control) {
         out.push((CONTROL, arg.clone()));
     }
-    if number.contains('\\') {
-        out.push((BACKSLASH, arg.clone()));
-    }
-    if number.starts_with('/') || number.ends_with('/') {
-        out.push((SLASH_ENDS, arg.clone()));
-    }
-    if number.contains("//") {
-        out.push((EMPTY_SEGMENT, arg.clone()));
-    }
-    if number.split('/').any(|segment| segment == "." || segment == "..") || number == "." || number == ".." {
-        out.push((DOT_SEGMENT, arg));
+    if !number.is_empty() && number.chars().all(|c| c == '.') {
+        out.push((DOTS, arg));
     }
     out
 }

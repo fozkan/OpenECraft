@@ -54,8 +54,8 @@ fn virtual_wiring_of_demo() {
     let an = openecraft_analysis::checked_analysis(&prj);
     assert!(!an.wiring.is_empty());
     for w in &an.wiring {
-        // Wires between door devices stay on the door.
-        assert_eq!(w.route.via_ducts, !w.on_door(), "{} - {}", w.from, w.to);
+        // Wires between door devices stay on the door, a link of one device at the device.
+        assert_eq!(w.route.via_ducts, !w.on_door() && !w.links_one_device(), "{} - {}", w.from, w.to);
         assert!(w.length > prj.layout.wire_reserve);
     }
     // Q1 feeds the main contacts of K1 inside the cabinet.

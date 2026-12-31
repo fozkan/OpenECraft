@@ -1213,14 +1213,14 @@ impl App {
         let allowed: Vec<Cmd> = crate::commands::ALL.iter().map(|d| d.cmd).filter(|c| self.may_change_page(*c)).collect();
         let shown = |c: Cmd| allowed.contains(&c);
         if has_sel {
+            self.cmd_button(ui, Cmd::Properties);
             if editable && self.core_label_definition().is_some() { self.cmd_button(ui, Cmd::AlignCoreLabels); }
             if self.selected_cable().is_some() {
-                if self.selected_tag().is_none() { self.cmd_button(ui, Cmd::Properties); }
                 self.cmd_button(ui, Cmd::RenameCable);
                 ui.separator();
             }
             if self.selected_tag().is_some() {
-                for c in [Cmd::Properties, Cmd::RenameDevice, Cmd::PartSelection].into_iter().filter(|c| shown(*c)) {
+                for c in [Cmd::RenameDevice, Cmd::PartSelection].into_iter().filter(|c| shown(*c)) {
                     self.cmd_button(ui, c);
                 }
                 // A device placed in a cabinet or room: there in the layout or in 3D.
@@ -1252,6 +1252,7 @@ impl App {
                 self.cmd_button(ui, c);
             }
             if editable {
+                self.layer_menu(ui);
                 for (cmd, title) in [(Cmd::Align, tr("Align")), (Cmd::Distribute, tr("Distribute"))] {
                     let menu = ui.menu_button((icons::room(ui), title), |ui| self.cmd_menu(ui, cmd));
                     icons::before_text(ui, &menu.response, crate::commands::def(cmd).icon, false);

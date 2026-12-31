@@ -6,7 +6,7 @@ use super::scene3d::WayOf;
 use super::{routing_ui, CopyOnWrite, PanelUi, Tool};
 use egui::{Color32, Painter, Pos2, Shape, Stroke};
 use openecraft_core::analysis::Analysis;
-use openecraft_core::model::routing3d::RouteControl;
+use openecraft_core::model::routing3d::{HandWay, RouteControl};
 use openecraft_core::model::Project;
 use openecraft_core::panel;
 use openecraft_core::parts::vec3::V3;
@@ -17,8 +17,8 @@ use openecraft_i18n::{tr, tr_fmt};
 /// What the tool has done since it was chosen.
 #[derive(Clone, Debug, Default)]
 pub(super) struct Following {
-    /// The routes that follow, and how each was laid before.
-    routes: Vec<(String, Option<RouteControl>)>,
+    /// The routes that follow, and how each was laid and ran before.
+    routes: Vec<(String, Option<RouteControl>, Option<HandWay>)>,
     /// The stretches beside others clicked so far.
     along: Vec<Along>,
     /// The next one they are to follow, selected but without a start yet.
@@ -28,14 +28,15 @@ pub(super) struct Following {
 }
 
 impl Following {
-    pub(super) fn add(&mut self, prj: &Project, key: String) {
+    pub(super) fn add(&mut self, prj: &Project, an: &Analysis, key: String) {
         let own = manual::control(&prj.layout, &key);
-        self.routes.push((key, own));
+        let way = an.routing.hand_way(&key).cloned();
+        self.routes.push((key, own, way));
     }
 
     /// Undo and redo take clicks back and bring them again; what else changed the routes begins anew.
     pub(super) fn as_laid(&mut self, prj: &Project) {
-        let Some((key, own)) = self.routes.first() else { return };
+        let Some((key, own, _)) = self.routes.first() else { return };
         let now = manual::control(&prj.layout, key);
         if self.laid.is_empty() {
             self.laid.push((Vec::new(), own.clone()));
@@ -51,6 +52,7 @@ impl Following {
                 self.laid.clear();
                 for r in &mut self.routes {
                     r.1 = manual::control(&prj.layout, &r.0);
+                    r.2 = prj.layout.laying_rule(&r.0).and_then(|l| l.way.clone());
                 }
             }
         }
@@ -79,7 +81,7 @@ impl PanelUi {
     /// The routes that are to follow: at first the one selected.
     pub(super) fn take_followers(&mut self, prj: &Project, an: &Analysis) {
         if let Some(key) = self.control_key(an).filter(|_| self.hand.following.routes.is_empty()) {
-            self.hand.following.add(prj, key);
+            self.hand.following.add(prj, an, key);
         }
     }
 
@@ -144,13 +146,14 @@ impl PanelUi {
         if more || f.routes.is_empty() {
             match f.routes.iter().position(|r| r.0 == key) {
                 Some(n) if f.routes.len() > 1 => {
-                    let (key, own) = f.routes.remove(n);
+                    let (key, own, way) = f.routes.remove(n);
                     let _ = manual::follow_along(prj.write(), &an.routing, &an.wiring, &key, own.as_ref(), &[]);
+                    manual::lie_as(prj.write(), &key, way.as_ref());
                 }
                 Some(_) => {}
                 None if f.picked.as_ref() == Some(&key) || f.along.iter().any(|a| a.leader == key) => self.status = tr("A route cannot follow itself").to_string(),
                 None => {
-                    let own = manual::control(&prj.layout, &key);
+                    let (own, way) = (manual::control(&prj.layout, &key), an.routing.hand_way(&key).cloned());
                     let laid = if f.along.is_empty() { Ok(()) } else { manual::follow_along(prj.write(), &an.routing, &an.wiring, &key, own.as_ref(), &f.along) };
                     // One that cannot follow is left out: the clicks of the others stay.
                     if let Err(e) = laid {
@@ -158,7 +161,7 @@ impl PanelUi {
                         self.show_followers(an);
                         return;
                     }
-                    f.routes.push((key, own));
+                    f.routes.push((key, own, way));
                 }
             }
             if self.hand.following.along.is_empty() {
@@ -191,13 +194,20 @@ impl PanelUi {
     /// one of them cannot.
     fn follow_again(&mut self, prj: &mut CopyOnWrite<'_>, an: &Analysis) {
         let mut f = std::mem::take(&mut self.hand.following);
-        let lay = |prj: &mut Project, f: &Following| f.routes.iter().try_for_each(|(key, own)| manual::follow_along(prj, &an.routing, &an.wiring, key, own.as_ref(), &f.along));
+        let lay = |prj: &mut Project, f: &Following| {
+            f.routes.iter().try_for_each(|(key, own, way)| {
+                manual::follow_along(prj, &an.routing, &an.wiring, key, own.as_ref(), &f.along)?;
+                // (All of its clicks taken back.)
+                manual::lie_as(prj, key, way.as_ref().filter(|_| f.along.is_empty()));
+                Ok(())
+            })
+        };
         let done = lay(prj.write(), &f);
         if done.is_err() {
             f.take_back();
             let _ = lay(prj.write(), &f);
         }
-        if let Some((key, _)) = f.routes.first() {
+        if let Some((key, ..)) = f.routes.first() {
             f.laid.push((f.along.clone(), manual::control(&prj.layout, key)));
         }
         let leader = f.along.last().and_then(|a| an.routing.item(&a.leader)).map(|i| i.label.clone());

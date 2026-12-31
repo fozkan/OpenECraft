@@ -48,13 +48,13 @@ impl App {
                     let folder = if file.parent_folder_id.is_empty() { self.vault.folder() } else { file.parent_folder_id.clone() };
                     let origin = Origin { folder, name: file.name.clone() };
                     let note = tr_fmt!("Opened {} from Vault (version {})", file.name, file.version_number());
-                    let open = Box::new(move |app: &mut App, _: &egui::Context| {
+                    let open = Box::new(move |app: &mut App, _: &egui::Context, _| {
                         // Saving goes back to the vault (Check in project), not to a local file.
                         app.replace_project(prj, None);
                         app.vault.origin = Some(origin);
                     });
                     // Earlier versions stay in the vault.
-                    let up = super::files::Upgrade { name: file.name.clone(), conv, keep: super::files::Keep::Stays, question: String::new(), note: Some(note), handle: None, open, leaves: None, decline: |_| {} };
+                    let up = super::files::Upgrade { name: file.name.clone(), conv, keep: super::files::Keep::Stays, question: String::new(), note: Some(note), handle: None, copy: false, open, leaves: None, decline: |_| {} };
                     self.ask_upgrade(ctx, up);
                 }
                 Err(e) => self.notify_error(ctx, e),

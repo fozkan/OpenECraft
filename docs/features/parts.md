@@ -14,10 +14,13 @@ template** per part (e.g. coil A1/A2, main contacts, 13/14 NO). The database is 
 in a **parts folder**: a file for each part, its picture and 3D model beside it (the
 folder `parts/default/` of the app's data on the desktop, a folder of the private file
 system in the browser). A part number is kept exactly as given, including a `/` that
-manufacturer numbers often have (`TB.LNPG/M63`, `WAGO.750-306/000-005`). The file of
-the part writes that `/` as `%2F` (`parts/TB/LNPG%2FM63.json`); readers take the number
-from the file, never from its name. A number must not hold a `\`, start or end with
-`/`, hold `//` or a path segment `.` or `..`. When the manufacturer has a known code
+manufacturer numbers often have (`TB.LNPG/M63`, `WAGO.750-306/000-005`,
+`PXC.0825670`, `PXC.0825670:/`, `FES.5111184`, `HAR.09140060313`, `RIT.3584000`,
+`SLZ.10.01.29.00396`, `PXC.SAC-4P-M12MS-M8FS SH BK/.../.`). The file of the part writes
+`/`, `\` and a leading or trailing `.` as `%2F`, `%5C` and `%2E`
+(`parts/TB/LNPG%2FM63.json`); readers take the number from the file, never from its
+name. A number must not be empty or dots alone, hold a control character, or start or end with
+blanks. When the manufacturer has a known code
 (`PXC` for Phoenix Contact, `WAGO`, `SE` for Schneider Electric), the number starts with
 that code. The order number and the type number are both required: the number is that
 prefix, a dot and the order number. Every manufacturer has a unique order number, the
@@ -36,7 +39,8 @@ Parts of one's own may stay incomplete; the gate then warns and the part can sti
 entered and saved. The parts manager shows those warnings while the part is edited. *Settings › Parts database* lists the parts folders: one is
 active, another (a git checkout, a share) can be added and switched to. *Reset parts
 database…* starts a new empty folder and keeps the one before. The first start of a
-version with parts folders moves the database an earlier version kept there. A parts
+version with parts folders moves the database an earlier version kept there. Parts the folder
+cannot hold as they were are named, and their original data is kept in `not-moved.json` in it. A parts
 folder opens from its search index (`.cache/parts-index.json`, rebuilt from the part
 files when it is missing): a part file is read when the part is shown, edited or
 used, so a large database opens quickly.
@@ -431,6 +435,8 @@ Expand **Unresolved placements** for a part variant to view the master, source o
 Partial variants can be inspected and placed. Missing master symbols, unsupported properties, placeholder states and other unhandled objects are reported. Embedded layer settings and explicit pen widths and predefined colors carry over. Custom palettes, exact dash patterns and fills can differ from EPLAN. Automatic reconstruction of a complete EPLAN project's wiring and 3D model conversion are outside the 2D decoder. Reimport refreshes unedited graphics with compatible endpoints. Local edits and existing pin geometries take precedence over a conflicting revision. The default and the removed variants of a part stay as chosen (*Symbol variants* in the part editor).
 
 The definitions `user:eplan-lib:LIBRARY:NUMBER:VARIANT` need not be drawn by hand: `import_eplan_symbols --path <export.epj>` reads them from a project export (PXF) of EPLAN (known by its content, whatever the extension of the file), which carries the symbol libraries of the project's master data: the connection points (with their directions) and graphics of each variant. It also reads the export of a single symbol library (`.esl`, *Master data › Symbols › Export* in EPLAN), named by its root; a project export saved without its master data lists the libraries without their symbols. `--symbols` names the symbols to read (`IEC_symbol/20/0`, or `IEC_symbol/20` for all variants); without it the tool reads the masters its parts' macros could not map that the project has no definition of, so definitions drawn or corrected by hand stay; `--refresh` reads the project's definitions again too. A definition of the same key is replaced, so a changed library symbol is refreshed, and the result lists the replaced keys. The same import is the command `import_eplan_symbol_definitions` of the drawing plugin, which takes the text of the export (`xml`). Only the symbols asked for are parsed, so a large export is read in seconds. Window macros and parts imported before keep their unresolved placements: import them again to map them with the new definitions.
+
+In the editor, *Import symbol library…* and a dropped `.esl` file show the symbols of the export in the import preview, one row for each symbol with all its variants. Tick the symbols the project needs (a library holds thousands) and apply: they are added in one undo step. When parts of the project wait for symbols of the file, only these are ticked at first. A definition the project already has stays as it is, and the preview counts those drawn differently in the file. `import_into --path <library.esl> --dry_run false` adds all symbols of the export on the command line.
 
 On the desktop the editor takes these definitions by itself from a folder of such symbol library exports: *Settings › General › EPLAN symbol libraries › Choose folder…* (or the same row in the *Parts import* dialog). An import of an EDZ file, a parts file or a window macro then adds the definitions its macros lack from that folder to the project. OpenECraft ships no EPLAN symbol libraries; the folder holds the exports of your own EPLAN, and `parts_import --master_data <folder>` does the same on the command line.
 

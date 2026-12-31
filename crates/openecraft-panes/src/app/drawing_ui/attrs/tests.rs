@@ -223,3 +223,85 @@ fn symbols_are_told_apart_and_show_only_what_all_of_them_have() {
     kit.editor.selection = [922, 923].into();
     assert!(shows(&mut kit, direction));
 }
+
+// The layers of the context menu (#2707).
+
+/// The kit with the layers `Lane`, `Hidden` and `Locked`, a dimension (912) and an image (913).
+fn layers_kit(selection: &[u64]) -> PropertiesKit {
+    use openecraft_core::graphics::Layer;
+    use openecraft_core::model::{Dimension, ImageItem};
+    let mut prj = openecraft_core::model::Project::clone(&kit(&[]).session.prj);
+    prj.layers = vec![Layer::new("Lane"), Layer { visible: false, ..Layer::new("Hidden") }, Layer { locked: true, ..Layer::new("Locked") }];
+    let page = prj.pages.len() - 1;
+    prj.pages[page].graphics_mut().dimensions_mut().push(Dimension { id: 912, a: p(10.0, 10.0), b: p(50.0, 10.0), ..Default::default() });
+    prj.pages[page].graphics_mut().images_mut().push(ImageItem { id: 913, a: p(10.0, 10.0), b: p(30.0, 20.0), px: [20, 10], ..Default::default() });
+    let mut kit = PropertiesKit::new(prj, page);
+    kit.editor.selection = selection.iter().copied().collect();
+    kit
+}
+
+fn choose(kit: &PropertiesKit, name: &str) -> Option<String> {
+    let current = super::super::selected_layers(page(kit), &kit.editor.selection);
+    click(&egui::Context::default(), name, NONE, &mut |ui| super::super::layer_choices(ui, &kit.session.prj, &current))
+}
+
+#[test]
+fn a_layer_goes_to_every_selected_item_that_is_on_one_in_one_step() {
+    // A junction and a wire are on no layer.
+    let mut kit = layers_kit(&[901, 904, 905, 907, 908, 912, 913]);
+    let before = page(&kit).clone();
+    let layer = choose(&kit, "Lane").unwrap();
+    let step = layer_step(&kit.session.prj, kit.session.page, &kit.editor.selection, &layer).unwrap();
+    kit.state().drawing_steps(vec![step]);
+    let on = |id| graphics::item_layer(page(&kit), id).map(String::from);
+    assert!([905, 907, 908, 912, 913].iter().all(|id| on(*id).as_deref() == Some("Lane")));
+    assert!([906, 909].iter().all(|id| on(*id).as_deref() == Some("")), "not selected");
+    assert_eq!((&page(&kit).junctions, &page(&kit).wires), (&before.junctions, &before.wires));
+    // Nothing but the layer changed.
+    let mut rest = page(&kit).clone();
+    rest.texts.iter_mut().for_each(|t| t.layer.clear());
+    rest.graphics_mut().shapes_mut().iter_mut().for_each(|s| s.layer.clear());
+    rest.graphics_mut().dimensions_mut().iter_mut().for_each(|d| d.layer.clear());
+    rest.graphics_mut().images_mut().iter_mut().for_each(|i| i.layer.clear());
+    assert_eq!(rest, before);
+    // The layer they are on already is no step, and items without a layer have none.
+    assert!(layer_step(&kit.session.prj, kit.session.page, &kit.editor.selection, "Lane").is_none());
+    assert!(super::super::selected_layers(page(&kit), &[901, 904].into()).is_empty());
+    kit.one_step();
+}
+
+#[test]
+fn a_hidden_or_locked_layer_cannot_be_chosen_in_the_menu() {
+    let kit = layers_kit(&[908]);
+    assert_eq!(choose(&kit, "(default)").as_deref(), Some(""));
+    assert_eq!((choose(&kit, "Hidden"), choose(&kit, "Locked")), (None, None));
+}
+
+#[test]
+fn the_check_mark_is_at_the_layer_all_selected_items_are_on() {
+    let kit = layers_kit(&[]);
+    let marks = |current: &[&str]| {
+        let current = current.iter().map(|l| l.to_string()).collect();
+        let ctx = egui::Context::default();
+        let mut marks = 0;
+        for _ in 0..3 {
+            let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900., 900.))), ..Default::default() };
+            let out = ctx.run_ui(input, |ui| _ = super::super::layer_choices(ui, &kit.session.prj, &current));
+            marks = out.shapes.iter().filter(|s| matches!(s.shape, egui::Shape::Path(_))).count();
+            out.drop_without_applying_deltas();
+        }
+        marks
+    };
+    assert_eq!((marks(&["Lane"]), marks(&[""]), marks(&["", "Lane"])), (1, 1, 0));
+}
+
+#[test]
+fn a_menu_of_very_many_layers_scrolls() {
+    let layers = (0..300).map(|i| openecraft_core::graphics::Layer::new(&format!("L{i}"))).collect();
+    let prj = openecraft_core::model::Project { layers, ..Default::default() };
+    let ctx = egui::Context::default();
+    let height = |ui: &mut egui::Ui| ui.scope(|ui| super::super::layer_choices(ui, &prj, &BTreeSet::new())).response.rect.height();
+    frame(&ctx, Vec::new(), &mut |ui| height(ui));
+    let (height, _) = frame(&ctx, Vec::new(), &mut |ui| height(ui));
+    assert!(height <= 420.0, "{height}");
+}

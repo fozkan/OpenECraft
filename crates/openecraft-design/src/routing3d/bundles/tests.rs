@@ -20,6 +20,7 @@ fn item(key: &str, class: Class, diameter: f32, points: Vec<V3>) -> RoutedItem {
         bends: 0,
         shielded: false,
         status: Status::Routed,
+        partial: false,
         wire: None,
         laying: crate::routing3d::Laying::Surface,
         controls: Vec::new(),
@@ -27,7 +28,7 @@ fn item(key: &str, class: Class, diameter: f32, points: Vec<V3>) -> RoutedItem {
         obstacle: None,
         automatic: Vec::new(),
         missed: Vec::new(),
-        follows: None, core: None, ruled: Default::default(), stripped: [0.0; 2],
+        follows: None, core: None, ruled: Default::default(), stripped: [0.0; 2], way: None,
     }
 }
 
@@ -906,4 +907,62 @@ fn every_core_of_a_cable_bends_into_its_terminal_with_its_radius() {
         assert!(top > 100.0, "core {k} lies at {top}: {w:?}");
         assert!(tight_bends(&w[w.len() / 2..], 13.0).is_empty(), "core {k}: {:?}", tight_bends(w, 13.0));
     }
+}
+
+/// A wire turns round in a cable duct where others lie by the wall in the place of its first side: that one can only
+/// give way towards the other side, though the turn has no room for it.
+#[test]
+fn a_turn_beside_others_by_the_wall_of_its_cable_duct_finds_its_lanes() {
+    let duct = Channel { inside: ([0.0, 0.0, 0.0], [300.0, 40.0, 30.0]), floor: [0.0, 0.0, 1.0], rim: 0.0, wall: 0.0, from_floor: true };
+    let way = [[0.0, 4.0, 15.0], [200.0, 4.0, 15.0], [200.0, 36.0, 15.0], [0.0, 36.0, 15.0]];
+    let lain: Vec<(V3, V3, f32)> = (-3..=3).map(|k| ([0.0, 4.0, 15.0 + 3.3 * k as f32], [200.0, 4.0, 15.0 + 3.3 * k as f32], 1.5)).collect();
+    let (laid, _) = on_free_lanes(&way, &[], &[0.0, 16.0, 16.0, 0.0], 1.5, &lain, &[duct], &|_, _| true).unwrap();
+    assert!(lain.iter().all(|w| crate::routing3d::grid::segment_gap(laid[1], laid[2], w.0, w.1).0 > 2.9), "{laid:?}");
+}
+
+/// A wire that turns round in a cable duct and comes back in its own place there, and once more after that: it lies
+/// beside itself each time.
+#[test]
+fn a_wire_back_and_forth_in_a_cable_duct_lies_beside_itself() {
+    let duct = Channel { inside: ([0.0, 0.0, 0.0], [300.0, 40.0, 30.0]), floor: [0.0, 0.0, 1.0], rim: 0.0, wall: 0.0, from_floor: true };
+    let way = [[0.0, 20.0, 12.0], [200.0, 20.0, 20.0], [200.0, 20.0, 6.0], [20.0, 20.0, 18.0], [20.0, 20.0, 6.0], [180.0, 20.0, 15.0]];
+    let (laid, _) = on_free_lanes(&way, &[], &[0.0; 6], 1.5, &[], &[duct], &|_, _| true).unwrap();
+    let along: Vec<(V3, V3, f32)> = laid.windows(2).filter(|s| dist(s[0], s[1]) > 100.0).map(|s| (s[0], s[1], 1.5)).collect();
+    assert_eq!(along.len(), 3, "{laid:?}");
+    assert!((0..3).all(|i| run_inside(along[i].0, along[i].1, 1.5, &along[..i]) == 0.0), "{laid:?}");
+}
+
+/// Where the lanes of a wire into the next cable duct would meet under the floor, it takes others that meet above it,
+/// and does not stay inside those laid before it.
+#[test]
+fn lanes_that_meet_outside_of_the_cable_duct_give_way_to_others() {
+    let duct = Channel { inside: ([0.0, 0.0, 0.0], [300.0, 40.0, 40.0]), floor: [0.0, 0.0, 1.0], rim: 0.0, wall: 0.0, from_floor: true };
+    let way = [[0.0, 24.0, 16.0], [200.0, 24.0, 16.0], [206.0, 20.0, 3.0], [206.0, 20.0, 26.0], [0.0, 20.0, 26.0]];
+    let lain: Vec<(V3, V3, f32)> = way.windows(2).take(3).map(|s| (s[0], s[1], 1.5)).collect();
+    let above = |way: &[V3], _: [bool; 2]| way.iter().all(|q| q[2] >= 1.5);
+    let (laid, _) = on_free_lanes(&way, &[], &[0.0; 5], 1.5, &lain, &[duct], &above).unwrap();
+    assert!(above(&laid, [true; 2]), "{laid:?}");
+    assert!(laid.windows(2).filter(|s| dist(s[0], s[1]) > 100.0).all(|s| run_inside(s[0], s[1], 1.5, &lain) == 0.0), "{laid:?}");
+}
+
+/// A wire that has to leave its lane halfway goes over to the next free one where that does not lead it through those
+/// between the two.
+#[test]
+fn a_wire_changes_its_lane_beside_the_others_not_through_them() {
+    let duct = Channel { inside: ([0.0, 0.0, 0.0], [300.0, 40.0, 4.0]), floor: [0.0, 0.0, 1.0], rim: 0.0, wall: 0.0, from_floor: true };
+    let way = [[0.0, 20.0, 2.0], [150.0, 20.0, 2.0], [300.0, 20.0, 2.0]];
+    let to_140 = [6.8, 10.1, 13.4, 16.7, 23.3, 26.6, 29.9, 33.2].map(|y| ([10.0, y, 2.0], [140.0, y, 2.0], 1.5));
+    let on = [(16.7, 200.0), (20.0, 170.0), (23.3, 170.0)].map(|(y, x)| ([x, y, 2.0], [260.0, y, 2.0], 1.5));
+    let lain: Vec<(V3, V3, f32)> = to_140.into_iter().chain(on).collect();
+    let (laid, _) = on_free_lanes(&way, &[], &[0.0; 3], 1.5, &lain, &[duct], &|_, _| true).unwrap();
+    assert!(laid.windows(2).all(|s| run_inside(s[0], s[1], 1.5, &lain) == 0.0), "{laid:?}");
+}
+
+/// A wire that runs in the wall of a cable duct, as another one laid before it, goes beside that one into the duct.
+#[test]
+fn a_wire_in_the_wall_of_a_cable_duct_lies_beside_the_one_there() {
+    let duct = Channel { inside: ([0.0, 0.0, 0.0], [300.0, 40.0, 30.0]), floor: [0.0, 0.0, 1.0], rim: 0.0, wall: 2.0, from_floor: true };
+    let way = [[0.0, -2.0, 15.0], [200.0, -2.0, 15.0]];
+    let (laid, _) = on_free_lanes(&way, &[], &[0.0; 2], 1.5, &[(way[0], way[1], 1.5)], &[duct], &|_, _| true).unwrap();
+    assert!(laid.windows(2).any(|s| dist(s[0], s[1]) > 150.0 && s[0][1] > 0.0 && s[1][1] > 0.0), "{laid:?}");
 }

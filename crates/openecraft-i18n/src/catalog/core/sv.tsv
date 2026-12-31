@@ -74,6 +74,7 @@ A text of {} runs into the title block	En text från {} går in i namnrutan
 A three-phase motor in both directions with interlocked contactors: power and control circuit sized from the motor power, optional report pages	En trefasmotor i båda rotationsriktningarna med förreglade kontaktorer: kraft- och styrkrets dimensionerade utifrån motoreffekten, valfria rapportsidor
 A three-phase motor started in star and run in delta: power and control circuit sized from the motor power, optional report pages	En trefasmotor som startar i stjärna och går i triangel: kraft- och styrkrets dimensionerade utifrån motoreffekten, valfria rapportsidor
 A three-phase motor switched on directly: power and control circuit sized from the motor power, optional terminal diagram, connection list, device list and bill of materials	En direktstartad trefasmotor: kraft- och styrkrets dimensionerade utifrån motoreffekten, valfritt plintschema, förbindelselista, apparatlista och stycklista
+A ticked symbol goes into the project with all its variants: tick only the symbols you need of a large library.	En markerad symbol kommer in i projektet med alla sina varianter: markera bara de symboler du behöver ur ett stort bibliotek.
 A title block needs a name	En namnruta behöver ett namn
 A value expected at the end of the program	Ett värde förväntas i slutet av programmet
 A value expected instead of {}	Ett värde förväntas i stället för {}
@@ -612,6 +613,7 @@ ECLASS class	ECLASS-klass
 EMC	EMC
 EMC cable gland	EMC-kabelförskruvning
 EMC environment	EMC-miljö
+EPLAN symbol library (.esl, .epj)	EPLAN-symbolbibliotek (.esl, .epj)
 ERP	ERP
 ERP item master and bill of materials (CSV)	ERP-artikelregister och stycklista (CSV)
 ETIM class	ETIM-klass
@@ -962,6 +964,8 @@ In engineering	Under projektering
 In production	I produktion
 In the ceiling, along the walls	I taket, längs väggarna
 In the floor, along the walls	I golvet, längs väggarna
+Inches, decimal	Tum, decimala
+Inches, fractions	Tum, bråk
 Incoming supply	Inkommande matning
 Indicator lamp	Signallampa
 Indicator lamp HL (GB)	Signallampa HL (GB)
@@ -1066,6 +1070,7 @@ Kilovolt-ampere	Kilovoltampere
 Kilowatt	Kilowatt
 Kilowatt-hour	Kilowattimme
 Kitchen	Kök
+L = {}	L = {}
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	Märkningsschema (standard: det schema som valts i projektet)
 Labeling scheme {} comes from standard {}, further down the list than {}	Märkningsschemat {} kommer från standarden {}, längre ner i listan än {}
@@ -1225,6 +1230,7 @@ Meters, current transformers and drives in the main circuit	Mätinstrument, str�
 Metric horsepower	Hästkraft (metrisk)
 Milliampere	Milliampere
 Millibar	Millibar
+Millimetres	Millimeter
 Millisecond	Millisekund
 Millivolt	Millivolt
 Minimum	Minimum
@@ -2318,6 +2324,7 @@ The embedded copy of the reference drawing is damaged	Referensritningens inbädd
 The embedded document {} is damaged	Det inbäddade dokumentet {} är skadat
 The export profile {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Exportprofilen {} kommer från standarden {}: för att ändra projektets egen, ta bort den från standarden eller ta bort standarden ur listan
 The eyes of an observer are at least 300 mm above the floor and below the ceiling at {} mm	En observatörs ögon är minst 300 mm över golvet och under taket på {} mm
+The file holds no symbols: export the symbol library itself in EPLAN	Filen innehåller inga symboler: exportera själva symbolbiblioteket i EPLAN
 The file is damaged or not a project of Elektroplanung	Filen är skadad eller inget projekt från Elektroplanung
 The file is empty	Filen är tom
 The file is named after client {}, which has no file {}	Filen är namngiven efter klient {}, som saknar filen {}
@@ -2457,6 +2464,7 @@ The working plane has to lie between the floor and the ceiling at {} mm	Arbetspl
 The year of weather does not hold the 8760 hours of a year	Väderåret innehåller inte årets 8760 timmar
 There is no element at place {}	Det finns inget element på plats {}
 There is no mounting rail on the face of the device	Det finns ingen monteringsskena på apparatens yta
+There is no write access to the folder {}	Det finns ingen skrivåtkomst till mappen {}
 Thermal overload relay	Termiskt överlastrelä
 Thermal overload relay 1-pole	Termiskt överlastrelä 1-poligt
 Thermal overload relay 2-pole	Termiskt överlastrelä 2-poligt
@@ -2558,6 +2566,7 @@ Twin ferrule {} mm² {}	Dubbel ändhylsa {} mm² {}
 Twin ferrules	Dubbla ändhylsor
 Two connection points are named {}.	Två anslutningspunkter heter {}.
 Two connection symbols on page {} lie on the same point	Två förbindelsesymboler på sida {} ligger i samma punkt
+Two devices of this run would get the tag {}	Två apparater i den här numreringen skulle få beteckningen {}
 Two pages would get the same name	Två sidor skulle få samma namn
 Two points of an escape route lie on each other	Två punkter på en utrymningsväg ligger på varandra
 Two-way switch (installation)	Trappströmställare (installation)
@@ -2785,6 +2794,7 @@ orange	orange
 over the door hinge, direct	över dörrgångjärnet, direkt
 over the door hinge, via cable ducts	över dörrgångjärnet, via kabelkanaler
 page properties	sidegenskaper
+partly routed: {} mm to the cable entries	delvis dragen: {} mm till kabelinföringarna
 perceptible	märkbar
 pigtail {} mm	pigtail {} mm
 pilot	styr
@@ -2886,6 +2896,7 @@ yellow	gul
 {} is declared twice	{} är deklarerad två gånger
 {} is defined twice	{} är definierad två gånger
 {} is inside the region {} but has another structure	{} ligger i området {} men har en annan struktur
+{} is joined with {}: the supply is grounded	{} är förbunden med {}: matningen är jordad
 {} is neither the protective device nor a device of the circuit of {}	{} är varken skyddsdonet eller en apparat i gruppen för {}
 {} is no ID: an ID is a whole number of a client and a counter	{} är inget ID: ett ID är ett heltal av en klient och en räknare
 {} is no cabinet: only cabinets have mounting planes	{} är inget skåp: bara skåp har monteringsplan
@@ -2946,8 +2957,11 @@ yellow	gul
 {} sheets are floor plans with {} rooms, {} doors and {} devices in them	{} blad är planritningar med {} rum, {} dörrar och {} apparater
 {} single part assignments converted to part lists	{} enskilda artikeltilldelningar konverterade till artikellistor
 {} stands outside the plot boundary	{} står utanför tomtgränsen
+{} symbol variants the parts of the project wait for are not in the file	{} symbolvarianter som projektets artiklar väntar på finns inte i filen
+{} symbols are drawn differently in the project and stay as they are there	{} symboler är ritade på annat sätt i projektet och förblir som de är där
 {} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	{} symboler eller förval för symboler anger en egenskapsplacering som inte längre finns i någon standard i projektet: tilldela en annan eller återställ dess fil
 {} symbols show other texts than their property arrangement {} places: place it again at all symbols using it, which keeps texts changed at a symbol	{} symboler visar andra texter än de som deras egenskapsplacering {} placerar: placera den igen på alla symboler som använder den; texter som ändrats vid en symbol behålls
+{} symbols the parts of the project wait for are ticked. Import the parts again afterwards to use them.	{} symboler som projektets artiklar väntar på är markerade. Importera sedan artiklarna igen för att använda dem.
 {} symbols, {} wires, {} texts / graphics	{} symboler, {} ledningar, {} texter / grafik
 {} takes a colour written #rrggbb, not {}	{} tar en färg skriven #rrggbb, inte {}
 {} takes a number	{} tar ett tal
@@ -2974,6 +2988,7 @@ yellow	gul
 {} {}: bends closer than the bend radius ({} mm)	{} {}: böjar snävare än böjradien ({} mm)
 {} {}: its control points leave no room to bend with its radius of {} mm. It is laid without its control points; move them further apart.	{} {}: dess stödpunkter lämnar ingen plats att böja med radien {} mm. Den dras utan sina stödpunkter; flytta isär dem.
 {} – {}: connected in the single-line diagram but not in the schematic	{} – {}: förbundna i enlinjeschemat men inte i kretsschemat
+{}, L = {}	{}, L = {}
 {}, MPP tracker {}: its strings differ in voltage ({} V and {} V)	{}, MPP-spårare {}: dess strängar skiljer sig i spänning ({} V och {} V)
 {}, MPP tracker {}: the strings deliver {} A, more than the {} A it uses (the power is limited)	{}, MPP-spårare {}: strängarna levererar {} A, mer än de {} A den använder (effekten begränsas)
 {}, MPP tracker {}: the strings reach a short-circuit current of {} A, more than the {} A it takes	{}, MPP-spårare {}: strängarna når en kortslutningsström på {} A, mer än de {} A den tål

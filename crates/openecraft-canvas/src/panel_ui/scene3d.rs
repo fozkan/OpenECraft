@@ -2775,7 +2775,7 @@ impl PanelUi {
                             // In the ducts at half their depth; without them on the plate, a short
                             // jumper between two connection points at their height.
                             let jumper = match (entry, exit, a, b, wire.terminals) {
-                                (None, None, None, None, (Some(s), Some(t))) if !route.via_ducts && route.plate_length < JUMPER => Some(s[2].min(t[2]) - plate_z),
+                                (None, None, None, None, (Some(s), Some(t))) if !route.via_ducts && (route.plate_length < JUMPER || wire.links_one_device() && !prj.layout.routing.jumpers_in_ducts) => Some(s[2].min(t[2]) - plate_z),
                                 _ => None,
                             };
                             // A jumper on the plate runs over the rails.

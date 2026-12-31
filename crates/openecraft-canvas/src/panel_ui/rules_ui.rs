@@ -442,6 +442,9 @@ impl PanelUi {
                     });
                 });
             });
+            if asked.is_some() {
+                routing3d::manual::remember(prj, &an.routing);
+            }
             self.change_rules(prj, asked);
         });
     }

@@ -438,6 +438,17 @@ fn a_way_beside_a_duct_runs_outside_of_it() {
     assert_eq!([561.0, 592.7, 624.0].map(outside), [0.0; 3]);
 }
 
+/// From a place exactly in the mouth of a slot a wire runs straight away from the cable duct, not along its wall.
+#[test]
+fn a_wire_runs_straight_out_of_the_mouth_of_a_slot() {
+    let prj = duct_frame();
+    let space = Space::build(&prj, &[0], &panel::positions(&prj.layout), &RoutingRules::default());
+    let req = Request { kind: RouteKind::Wire, class: Default::default(), ignore: &[], at: [[0.0; 3]; 2], leave: [[0.0; 3]; 2], out: [0.0; 2], straight: [0.0; 2], area: 9.6, turn: 11.8, half: 1.5, avoid: &[] };
+    let clear = |to: V3| space.line_clear(&[[800.0, 559.5, 70.0], to], [false; 2], &req);
+    assert!(clear([800.0, 551.0, 70.0]) && clear([800.0, 500.0, 70.0]));
+    assert!(!clear([900.0, 559.5, 70.0]));
+}
+
 /// To a point between the walls of a cable duct a wire runs in the duct, not close beside it to
 /// where the point is.
 #[test]
@@ -563,4 +574,46 @@ fn a_lane_beside_a_slanted_one_on_the_door_is_taken_too() {
     assert!(lanes.clear(0, &beside(4.0), 1.5, 0.0) && lanes.clear(0, &beside(-4.0), 1.5, 0.0));
     // One that only crosses it.
     assert!(lanes.clear(0, &[[0.0, 150.0, 0.0], [300.0, 0.0, 0.0]], 1.5, 0.0));
+}
+
+/// Told to have no room for a bend is only what has none, the same at the start of a wire as at its end.
+#[test]
+fn a_bend_beside_the_start_of_a_wire_needs_no_more_room_than_one_at_its_end() {
+    let way = [[300.0, 100.0, 300.0], [330.0, 100.0, 300.0], [330.0, 100.0, 150.0]];
+    let leave = |i: usize| if i == 0 { [1.0, 0.0, 0.0] } else { [0.0; 3] };
+    for turned in [false, true] {
+        let order = if turned { [2, 0] } else { [0, 2] };
+        for (radius, tight) in [(20.0, false), (32.0, true)] {
+            let prj = duct_frame();
+            let rules = RoutingRules::default();
+            let space = Space::build(&prj, &[0], &panel::positions(&prj.layout), &rules);
+            let straight = order.map(|i| if i == 0 { 20.0 } else { 0.0 });
+            let req = Request { kind: RouteKind::Wire, class: Default::default(), ignore: &[], at: order.map(|i| way[i]), leave: order.map(leave), out: [0.0; 2], straight, area: 9.6, turn: radius, half: 2.45, avoid: &[] };
+            let stop = Stop { number: 0, at: way[1], slant: true, auto: false, joint: None };
+            let (l, _) = Laying { space: &space, req: &req, radius, rules: &rules, automatic: &rules, others: &[], ducts: None, door: [false; 2] }.best_through(req.at[0], req.at[1], &[stop], [true, false], &[]).unwrap();
+            assert_eq!((l.tight.is_empty(), l.way.points.len()), (!tight, 3), "{turned} {radius}: {l:?}");
+        }
+    }
+}
+
+/// A wire led aslant through a cable duct right under its terminal, another duct above that: it runs straight from
+/// point to point whichever end it begins at, not round the terminal for the straight piece out of its first end.
+#[test]
+fn a_slanted_wire_runs_the_same_way_from_either_end() {
+    let mut prj = duct_frame();
+    let item = |id: u64, kind: ItemKind, z: f32, [x, y, w, h, d]: [f32; 5]| PanelItem { id, kind, x, y, z, w, h, d, ..Default::default() };
+    let e = &mut prj.layout.enclosures[0];
+    (e.mounting_origin, e.mounting_size) = (None, None);
+    let ducts = [(3, 300.0), (4, 170.0)].map(|(id, y)| item(id, ItemKind::Duct, 0.0, [100.0, y, 300.0, 40.0, 80.0]));
+    e.items = ducts.into_iter().chain([item(23, ItemKind::Device, 15.0, [130.0, 220.0, 50.0, 70.0, 35.0])]).collect();
+    let way = [[155.0, 285.0, 50.0], [150.0, 300.0, 80.0], [150.0, 340.0, 40.0], [155.0, 370.0, 60.0]];
+    let rules = RoutingRules::default();
+    let space = Space::build(&prj, &[0], &panel::positions(&prj.layout), &rules);
+    for order in [[0, 1, 2, 3], [3, 2, 1, 0]] {
+        let leave = |i: usize| if i == 0 { [0.0, 0.0, 1.0] } else { [0.0, -1.0, 0.0] };
+        let req = Request { kind: RouteKind::Wire, class: Default::default(), ignore: &[23], at: [way[order[0]], way[order[3]]], leave: [leave(order[0]), leave(order[3])], out: [0.0; 2], straight: [15.0; 2], area: 9.6, turn: 14.0, half: 1.75, avoid: &[] };
+        let stops = [1, 2].map(|k| Stop { number: k - 1, at: way[order[k]], slant: true, auto: false, joint: None });
+        let (l, radius) = Laying { space: &space, req: &req, radius: 14.0, rules: &rules, automatic: &rules, others: &[], ducts: None, door: [false; 2] }.best_through(req.at[0], req.at[1], &stops, [true, false], &[]).unwrap();
+        assert_eq!((radius, l.way.points), (14.0, order.map(|i| way[i]).to_vec()), "{order:?}");
+    }
 }

@@ -1211,3 +1211,26 @@ fn a_device_that_does_not_get_into_the_schematic_uses_up_no_tag() {
     assert!(into_schematic(&mut prj, &f2, id, &Options { cores: Some(1), ..Default::default() }).is_err());
     assert_eq!((&prj.numbering, prj.numbering.given.len()), (&before, before.given.len()));
 }
+
+/// #2685: how far a cabinet that stands nowhere yet is from the others is not known, so no length is estimated.
+#[test]
+fn a_leg_to_a_cabinet_without_a_place_has_no_length() {
+    let (mut prj, _, f2, _) = with_devices();
+    let legs = |prj: &Project| {
+        let an = openecraft_core::analysis::Analysis::build(prj);
+        circuits(prj, &an.netlist, &an.connections, None).into_iter().find(|c| c.breaker == f2).unwrap().legs
+    };
+    let other = |l: &Leg| if l.from == f2 { l.to.clone() } else { l.from.clone() };
+    let socket = legs(&prj).iter().find(|l| l.from == f2 || l.to == f2).map(other).unwrap();
+    let mut cab = panel::new_enclosure(&mut prj, panel::ENCLOSURE_PART, "+CAB9");
+    let (ei, id) = prj.layout.find_device(&socket).map(|(ei, i)| (ei, i.id)).unwrap();
+    let items = &mut prj.layout.enclosures[ei].items;
+    cab.items.push(items.remove(items.iter().position(|i| i.id == id).unwrap()));
+    prj.layout.enclosures.push(cab);
+    let length = |prj: &Project| legs(prj).iter().find(|l| other(l) == socket).unwrap().length;
+    assert_eq!(length(&prj), None);
+    // At a place of its own it is estimated.
+    let last = prj.layout.enclosures.len() - 1;
+    prj.layout.enclosures[last].site = Some(panel::SitePlace { x: 9000.0, z: 0.0, angle: 0.0 });
+    assert!(length(&prj).is_some_and(|l| l > 1.0));
+}

@@ -283,7 +283,7 @@ appareil, et une fonction principale que sa première boîte d'appareil, au lieu
 liste. Une fonction placée hors du cadre de plan n'est nommée que par sa page (`/3`) ;
 les renvois qu'elle porte montrent toujours page et colonne des fonctions à
 l'intérieur. *Renvois* dans *Placement des propriétés* d'une fonction et dans l'onglet
-*Appareil* d'un appareil règle les renvois : *Automatique* comme dessiné jusqu'ici,
+*Données* d'un appareil règle les renvois : *Automatique* comme dessiné jusqu'ici,
 *Jamais* aucun, *Toujours* aussi ceux que montre déjà une fonction du même appareil
 juste à côté ; une fonction sans valeur propre prend celle de son appareil (les
 propriétés `function.xref_display` et `device.xref_display`, qui prennent aussi une
@@ -446,6 +446,8 @@ les extrémités de fil attachées suivent. Commandes : `align_items`, `distribu
 les symboles, textes, images et formes sélectionnés au-dessus ou en dessous des autres de
 leur type (commandes `bring_to_front`, `send_to_back`) ; *Avancer* et *Reculer* ne dépassent que le
 prochain qui les chevauche (`bring_forward`, `send_backward`). Le menu contextuel de la page a les quatre sous *Ordre*.
+*Propriétés…* (F2) dans le même menu ouvre les propriétés de ce qui est sélectionné, et *Calque* montre les calques avec une coche au
+calque actuel et met tous les textes, formes, cotes et images sélectionnés sur celui qui est cliqué, en une seule étape d'annulation.
 
 **Coordonnées** (*Édition › Coordonnées*) : *Saisir des coordonnées…* (F8) ouvre une
 petite fenêtre pendant qu'un outil de placement ou de dessin, ou *Définir le point de

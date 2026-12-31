@@ -453,6 +453,7 @@ Changes of agents run without asking	Az ügynökök módosításainak végrehajt
 Changes since revision {}	Változások a(z) {} revízió óta
 Changes the page order; the name stays	Megváltoztatja az oldalak sorrendjét; a név marad
 Changes the tag of all functions of this device	Módosítja a készülék összes funkciójának azonosítóját
+Channels	Csatornák
 Chat with an AI model of your choice that reads the project and changes it with your approval	Csevegés egy választott MI-modellel, amely olvassa a projektet, és az Ön jóváhagyásával módosítja
 Chats	Csevegések
 Check ({} errors)	Ellenőrzés ({} hiba)
@@ -699,6 +700,7 @@ Cores 1, 2, 3 … for the wires crossed, plus GNYE	1, 2, 3 … erek a kereszteze
 Corner {}	{}. sarok
 Corner: two wires at a right angle; with Auto-connect on, connection points facing its arms are wired to it	Sarok: két vezeték derékszögben; bekapcsolt automatikus csatlakoztatással a karjaival szemközti csatlakozási pontok hozzá vezetékeződnek
 Correct the element in its field, or switch to the Text tab to drop it.	Javítsa az elemet a mezőjében, vagy váltson a Szöveg lapra az elvetéséhez.
+Correct the tags in red to number the devices.	Javítsa ki a piros azonosítókat a készülékek számozásához.
 Counted as 0 kg, no part: {}	0 kg-mal számolva, alkatrész nélkül: {}
 Counted as 0 kg, no weight: {}	0 kg-mal számolva, tömeg nélkül: {}
 Counter-clockwise, e.g. 90 for texts running upwards	Az óramutató járásával ellentétesen, pl. 90 a felfelé futó szövegekhez
@@ -741,7 +743,7 @@ Cut length step	Vágási hossz lépésköze
 Cut length step cables	Vágási hossz lépésköze, kábelek
 Cut length step tubes	Vágási hossz lépésköze, csövek
 Cut length step wires	Vágási hossz lépésköze, vezetékek
-Cutout {} × {} mm	Kivágás {} × {} mm
+Cutout {}	Kivágás {}
 Cutting allowance per end	Vágási ráhagyás végenként
 Cycle time	Ciklusidő
 DC leads	DC vezetékek
@@ -870,6 +872,9 @@ Diameter of the rod	A rúd átmérője
 Dictionary for translators: one column per language	Szótár fordítóknak: nyelvenként egy oszlop
 Digits	Számjegyek
 Dimension	Méretezés
+Dimension the height between two points of the face shown: click both, then where the line goes; an end on a point of an item follows it	A magasság méretezése a megjelenített felület két pontja között: kattintson mindkettőre, majd a vonal helyére; az elem pontján lévő vég követi az elemet
+Dimension the straight distance between two points of the face shown: click both, then where the line goes; an end on a point of an item follows it	Az egyenes távolság méretezése a megjelenített felület két pontja között: kattintson mindkettőre, majd a vonal helyére; az elem pontján lévő vég követi az elemet
+Dimension the width between two points of the face shown: click both, then where the line goes; an end on a point of an item follows it	A szélesség méretezése a megjelenített felület két pontja között: kattintson mindkettőre, majd a vonal helyére; az elem pontján lévő vég követi az elemet
 Directed T-junction: where three wires meet, names the device the two wires of the connection start from and the order of their targets	Irányított T-elem: ahol három vezeték találkozik, megadja, melyik készülékből indul a kapcsolat két vezetéke, és a céljaik sorrendjét
 Directed crossing: connects the two wires crossing there; each end of its line is wired straight on first and across second	Irányított kereszteződés: összeköti az ott keresztező két vezetéket; vonalának mindkét vége először egyenesen, majd keresztben vezetékeződik
 Direction of grid north, counter-clockwise seen from above from the rear of the plant (-z)	A hálózati észak iránya, felülről nézve az óramutatóval ellentétesen a létesítmény hátuljától (-z)
@@ -877,12 +882,14 @@ Direction of view	Látásirány
 Direction the modules face, counter-clockwise seen from above (0: towards the front)	Az irány, amerre a modulok néznek, felülről nézve az óramutató járásával ellentétesen (0: előre)
 Dirt on the glass	Az üveg szennyezettsége
 Discard draft	Piszkozat elvetése
+Discard the corrected tags	A javított azonosítók elvetése
 Disconnection of distribution circuits	Elosztó áramkörök lekapcsolása
 Disconnection of final circuits	Végáramkörök lekapcsolása
 Distance	Távolság
 Distance from devices, rails and busbars	Távolság a készülékektől, sínektől és gyűjtősínektől
 Distance in mm	Távolság mm-ben
 Distance of signals and fluids from power	A jelek és fluidok távolsága az erősáramtól
+Distance of the line	A vonal távolsága
 Distance of the opening from the left end of the wall, seen from inside the room	A nyílás távolsága a fal bal végétől, a helyiség belsejéből nézve
 Distance of the points	A pontok távolsága
 Distance of the sheet from the face it is parallel to: the length of the stand-offs of a plate	A lemez távolsága attól a felülettől, amellyel párhuzamos: egy lap távtartóinak hossza
@@ -1048,6 +1055,7 @@ End point	Végpont
 Enter a user name: other users see it on your locks.	Adjon meg egy felhasználónevet: a többi felhasználó ezt látja az Ön zárolásain.
 Enter coordinates	Koordináták megadása
 Enter coordinates…	Koordináták megadása…
+Enter the structure whose devices are to be numbered.	Adja meg a struktúrát, amelynek készülékeit számozni kell.
 Entry	Bejegyzés
 Equal centre distances horizontally	Egyenlő középtávolságok vízszintesen
 Equal centre distances vertically	Egyenlő középtávolságok függőlegesen
@@ -1248,6 +1256,7 @@ Generic	Általános
 German zones (DIN 18015-3)	Német zónák (DIN 18015-3)
 Getting started	Első lépések
 Give new ID	Új azonosító kiosztása
+Give these pages the next free numbers	Az oldalak a következő szabad számokat kapják
 Gives the devices whose letters do not fit the code of their class (all their functions); a tag that is taken gets the next number	A nem illeszkedő betűjelű készülékeknek az osztályuk kódját adja (minden funkciójukra); a foglalt azonosító a következő számot kapja
 Gives the project folder a new project ID, e.g. a folder copied by hand that is to be a project of its own	Új projektazonosítót ad a projektmappának, pl. egy kézzel másolt mappának, amelyből önálló projekt lesz
 Gives the windows of the room picked a common blind, lowers or raises their blinds or takes them away; the daylight at a moment is calculated with them	A kiválasztott helyiség ablakainak gyakori árnyékolót ad, leengedi vagy felhúzza az árnyékolóikat, vagy eltávolítja őket; a nappali fényt egy időpontban velük számítja
@@ -1556,6 +1565,7 @@ Length inside an enclosure	Hossz a szekrényen belül
 Length of a shield pigtail where there is no shield clamp	Az árnyékolás-pigtail hossza ott, ahol nincs árnyékolásbilincs
 Length of the rod	A rúdföldelő hossza
 Length of wires that are not routed in the panel layout	A szekrényelrendezésben nem vezetett vezetékek hossza
+Length {}	Hossz: {}
 Length {} mm	Hossz: {} mm
 Let AI agents use the open project	MI-ügynökök használhatják a megnyitott projektet
 Let go	Felszabadítás
@@ -1743,11 +1753,13 @@ Move right in the 3D view (held)	Jobbra a 3D nézetben (nyomva tartva)
 Move selection by	Kijelölés mozgatása ennyivel
 Move selection by…	Kijelölés mozgatása…
 Move the devices of this page into the new structure	Az oldal készülékeinek áthelyezése az új struktúrába
+Move the devices on these pages into the new structure	Az oldalakon lévő készülékek áthelyezése az új struktúrába
 Move the selection or the keyboard cursor down by one increment	Kijelölés vagy billentyűzetkurzor mozgatása egy lépésközzel lefelé
 Move the selection or the keyboard cursor left by one increment	Kijelölés vagy billentyűzetkurzor mozgatása egy lépésközzel balra
 Move the selection or the keyboard cursor right by one increment	Kijelölés vagy billentyűzetkurzor mozgatása egy lépésközzel jobbra
 Move the selection or the keyboard cursor up by one increment	Kijelölés vagy billentyűzetkurzor mozgatása egy lépésközzel felfelé
 Move to section	Áthelyezés szakaszba
+Move to structure	Áthelyezés struktúrába
 Move to window	Áthelyezés ablakba
 Move up	Mozgatás felfelé
 Move up in the 3D view (held)	Fel a 3D nézetben (nyomva tartva)
@@ -1757,6 +1769,7 @@ Moved symbols pull their wires along and moved wires stay on the connection poin
 Moves back	Visszafelé mozog
 Moves forward	Előre mozog
 Moves to the top level as page {}	A legfelső szintre kerül {} oldalként
+Moves to {}	Ide kerül: {}
 Moves to {} as page {}	{} szakaszba kerül {} oldalként
 Moving	Áthelyezés
 Multi-line	Többvonalas
@@ -1852,6 +1865,7 @@ New, empty placement scheme	Új, üres elhelyezési séma
 Newer in the project	Újabb a projektben
 Newer in the target	Újabb a célban
 Newer version: {}	Újabb verzió: {}
+New…	Új…
 Next free contact numbers on this device	A készülék következő szabad érintkezőszámai
 Next handle of the layout item being moved or placed	A mozgatott vagy elhelyezett elrendezési elem következő fogópontja
 Next item	Következő elem
@@ -2007,6 +2021,7 @@ On startup	Indításkor
 On the centre line, straight from the luminaires that shine in emergency operation	A középvonalon, közvetlenül a biztonsági üzemben világító lámpatestekből
 On the roof, joined to the air-termination conductors; move it to its place	A tetőn, a felfogó vezetőkhöz kötve; helyezze a helyére
 One category a line, shown first in this order	Soronként egy kategória, elsőként ebben a sorrendben
+One counter for different identifying letters (-K1, -KT2, -KA3)	Egy számláló a különböző kódbetűkhöz (-K1, -KT2, -KA3)
 One format per line: objects equal in all of them share a row	Soronként egy formátum: az összesben egyenlő objektumok egy sort osztanak meg
 One leaf	Egy szárny
 One level down	Egy szinttel lejjebb
@@ -2022,7 +2037,10 @@ Only of the same function category	Csak ugyanabból a funkciókategóriából
 Only on pages of these types (none ticked: on all)	Csak ilyen típusú oldalakon (nincs bejelölve: mindegyiken)
 Only parts whose function template provides the device's main function	Csak olyan alkatrészek, amelyek funkciósablonja biztosítja a készülék főfunkcióját
 Only rows that pass all filters are shown	Csak az összes szűrőnek megfelelő sorok jelennek meg
+Only tags with a question mark (pasted to number later)	Csak a kérdőjeles azonosítók (későbbi számozásra beillesztve)
+Only the devices of a structure	Csak egy struktúra készülékei
 Only the largest body	Csak a legnagyobb test
+Only the selected devices ({})	Csak a kijelölt készülékek ({})
 Only when filled	Csak ha ki van töltve
 Only while the messages are of an earlier state and the project as it is now is analysed	Csak amíg az üzenetek egy korábbi állapotból valók, és a projekt jelenlegi állapota elemezve van
 Only within the structure	Csak a struktúrán belül
@@ -2030,6 +2048,7 @@ Open a specific project	Adott projekt megnyitása
 Open and save shared projects, lock pages	Megosztott projektek megnyitása és mentése, oldalak zárolása
 Open archive…	Archívum megnyitása…
 Open arrow	Nyitott nyíl
+Open as copy	Megnyitás másolatként
 Open as project	Megnyitás projektként
 Open cable ducts	Kábelcsatornák megnyitása
 Open demo project	Bemutatóprojekt megnyitása
@@ -2077,6 +2096,7 @@ OpenECraft {} is not installed when you close OpenECraft this time	Az OpenECraft
 OpenECraft {} is skipped	Az OpenECraft {} kihagyva
 OpenECraft {} is up to date	Az OpenECraft {} naprakész
 Opened {}	{} megnyitva
+Opened {} as a copy: Save asks where to put the project	{} megnyitva másolatként: a Mentés megkérdezi, hová kerüljön a projekt
 Opened {} from Vault (version {})	{} megnyitva a Vaultból ({} verzió)
 Opened {} from the project server	{} megnyitva a projektszerverről
 Opening angle of the door in the 3D view	Az ajtó nyitási szöge a 3D nézetben
@@ -2232,7 +2252,7 @@ Pin-out	Lábkiosztás
 Pinned at the project's revision	A projekt revíziójához rögzítve
 Pipe run	Csővezeték-nyomvonal
 Pipe run on a wall, the ceiling or the floor of the room, along which hoses, tubes and pipes are routed: click the corners, double-click or Enter to finish	Csővezeték-nyomvonal a helyiség falán, mennyezetén vagy padlóján, amely mentén a tömlők, csövek és csővezetékek haladnak: kattintson a sarkokra, a befejezéshez kattintson duplán vagy nyomja meg az Enter billentyűt
-Pipe run {} mm – double-click or Enter to finish	Csővezeték-nyomvonal {} mm – a befejezéshez kattintson duplán, vagy nyomja meg az Enter billentyűt
+Pipe run {} – double-click or Enter to finish	Csővezeték-nyomvonal {} – a befejezéshez kattintson duplán, vagy nyomja meg az Enter billentyűt
 Piston speed: {} m/s	Dugattyúsebesség: {} m/s
 Pitch	Hajlásszög
 Pitch X / Y	Osztás X / Y
@@ -2621,7 +2641,7 @@ Route wires in 3D	Vezetékek nyomvonalvezetése 3D-ben
 Routed in {}: {} m, {} bends	Fektetve itt: {}: {} m, {} hajlítás
 Routing around symbols	Szimbólumok kikerülése
 Routing path	Fektetési út
-Routing path {} mm – double-click or Enter to finish	Fektetési út {} mm – a befejezéshez kattintson duplán, vagy nyomja meg az Enter billentyűt
+Routing path {} – double-click or Enter to finish	Fektetési út {} – a befejezéshez kattintson duplán, vagy nyomja meg az Enter billentyűt
 Routing paths	Fektetési utak
 Routing the cables and wires again… the routes shown are from before the last change	A kábelek és vezetékek újravezetése folyamatban… a látható nyomvonalak az utolsó módosítás előttiek
 Row	Sor
@@ -2769,6 +2789,7 @@ Select device	Készülék kiválasztása
 Select none	Kijelölés megszüntetése
 Select objects on the page first	Először jelöljön ki objektumokat az oldalon
 Select on this page	Kijelölés ezen az oldalon
+Select the devices to number on the page.	Jelölje ki az oldalon a számozandó készülékeket.
 Select wire	Vezeték kiválasztása
 Select wires on this page	Vezetékek kijelölése ezen az oldalon
 Selection ({})	Kijelölés ({})
@@ -3483,6 +3504,8 @@ Undo list	Visszavonási lista
 Undo {} steps	Visszavonandó lépések: {}
 Unexpected answer of the service: {}	A szolgáltatás váratlan válasza: {}
 Ungroup	Csoportosítás megszüntetése
+Units of the dimensions and of the sizes shown in the 2D views and on mounting layout pages, for all enclosures; sizes are entered in mm	A méretezések és a megjelenített méretek mértékegysége a 2D-s nézetekben és a szerelési oldalakon, minden szekrényhez; a méreteket mm-ben kell megadni
+Units of the layout	Az elrendezés mértékegységei
 Unknown connection	Ismeretlen kapcsolat
 Unknown harness	Ismeretlen kábelköteg
 Unlock all	Összes zárolásának feloldása
@@ -3567,6 +3590,7 @@ Wall {}, {}	Fal {}, {}
 Wall {}, {} m: drag to move it, a double-click shows it to equip it	{}. fal, {} m: húzással mozgatható, dupla kattintással megjelenik a felszereléshez
 Wall {}, {} m: the wall shown in the wall view (highlighted); drag to move it	{}. fal, {} m: a falnézetben látható fal (kiemelve); húzással mozgatható
 Wall {}, {}, to another room	Fal {}, {}, másik helyiségbe
+Wall {}: moved by {}	{}. fal: {} eltolva
 Wall-mounted part	Falra szerelhető cikk
 Walls	Falak
 Walls and ceiling	Falak és mennyezet
@@ -3610,6 +3634,7 @@ Whole building	Egész épület
 Whole line-up	Teljes sor
 Whole page	Teljes oldal
 Whole page: {}	Teljes oldal: {}
+Whole project	Teljes projekt
 Whole words	Csak teljes szavak
 Width / going	Szélesség / fellépő
 Width / height (mm)	Szélesség / magasság (mm)
@@ -3651,6 +3676,7 @@ Wiring space between devices and ducts	Huzalozási hely a készülékek és a cs
 With a user account of the server; replaces the access token	A szerver felhasználói fiókjával; felváltja a hozzáférési tokent
 With daylight	Nappali fénnyel
 With everything below it	Mindazzal együtt, ami alatta van
+With everything below it: =A1 takes the devices of =A1.P2 too	Mindennel, ami alatta van: az =A1 az =A1.P2 készülékeit is tartalmazza
 With its middle where the roof was clicked in the 3D view	A közepével ott, ahol a 3D nézetben a tetőre kattintottak
 With the current pages; the approvals so far become void	Az aktuális oldalakkal; az eddigi jóváhagyások érvényüket vesztik
 With values only	Csak értékkel rendelkezők
@@ -3678,11 +3704,12 @@ Writes the saved workspaces to a file for another computer	A mentett munkaterül
 Writing the cache of the project folder	A projektmappa gyorsítótárának írása
 Writing…	Írás…
 X axis	X tengely
-X {}  Y {} mm · {}	X {}  Y {} mm · {}
+X {}  Y {} · {}	X {}  Y {} · {}
 Y axis	Y tengely
 YYYY-MM-DD	ÉÉÉÉ-HH-NN
 Year	Év
 Year of weather of {} read	{} időjárási éve beolvasva
+You can open it as a copy: the original stays as it is, and Save asks where to put the project.	Megnyithatja másolatként: az eredeti változatlan marad, a Mentés pedig megkérdezi, hová kerüljön a projekt.
 You may only view this project.	Ezt a projektet csak megtekintheti.
 You may only view {}: nothing can be copied into it.	A(z) {} projektet csak megtekintheti: semmi sem másolható bele.
 You may review this project: comments, markup and approvals, no other changes.	Ezt a projektet véleményezheti: megjegyzések, korrektúrák és jóváhagyások, más módosítás nem.
@@ -3804,6 +3831,7 @@ vertical	függőleges
 with bus cables	buszkábelekkel
 x y	x y
 x y from the base point · @dx dy or @length<angle from the last point · !x y on the page (always mm, also in grid units; degrees counter-clockwise) · Enter on the empty field ends the shape	x y a bázisponttól · @dx dy vagy @hossz<szög az utolsó ponttól · !x y a lapon (mindig mm, rácsegységben is; fok az óramutatóval ellentétesen) · Enter az üres mezőben befejezi az alakzatot
+x {}, z {}	x {}, z {}
 {}   {} m east, {} m north of the reference point	{}   {} m-re keletre, {} m-re északra a referenciaponttól
 {}  (door)	{}  (ajtó)
 {}  (free)	{}  (szabad)
@@ -3842,7 +3870,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (uncertain)	{} (bizonytalan)
 {} ({} open)	{} ({} nyitott)
 {} / {} mm  (column {})	{} / {} mm  ({}. oszlop)
-{} EPLAN symbol definitions read, {} not in the file. Import the parts again to use them.	{} EPLAN-szimbólumdefiníció beolvasva, {} nincs a fájlban. Importáld újra az alkatrészeket, hogy használják őket.
 {} PLC function texts updated	{} PLC-funkciószöveg frissítve
 {} Vault items found for the project parts	{} Vault-elem található a projektalkatrészekhez
 {} Vault items found: review the changes in the integration window	{} Vault-elem található: tekintse át a változásokat az integrációs ablakban
@@ -3872,6 +3899,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} cables	{} kábel
 {} cables, {} %	{} kábel, {} %
 {} cannot be repaired from its backup.	{} nem javítható a biztonsági mentéséből.
+{} cannot be upgraded where it is, as its original cannot be kept beside it: {}.	{} nem alakítható át a helyén, mert az eredetije nem tartható meg mellette: {}.
 {} catalog parts added	{} katalógusalkatrész hozzáadva
 {} cells changed	{} cella módosítva
 {} cells changed, {} problems: {}	{} cella módosítva, {} probléma: {}
@@ -3903,6 +3931,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} devices added	{} készülék hozzáadva
 {} devices do not fit	{} készülék nem illeszkedik
 {} devices get a new tag	{} készülék kap új azonosítót
+{} devices keep their structure, as their new tags are used already: {}	{} készülék megtartja a struktúráját, mert az új jelölésük már használatban van: {}
 {} devices placed, {} wires routed ({} m)	{} készülék elhelyezve, {} vezeték fektetve ({} m)
 {} devices renamed	{} készülék átnevezve
 {} differences to {}	{0} különbség ehhez képest: {1}
@@ -3950,6 +3979,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} is not in the disk image	A(z) {} nincs a lemezképben
 {} is not in the parts database yet: import it, then drag it here	{} még nincs az alkatrész-adatbázisban: importálja, majd húzza ide
 {} is not made for wall mounting: place it on a mounting rail	{} nem falra szerelésre készült: helyezze szerelősínre
+{} is not written over, as its original cannot be kept beside it: {}. Save the project to another place with Save as	{} nem íródik felül, mert az eredetije nem tartható meg mellette: {}. Mentse a projektet máshová a Mentés másként paranccsal
 {} is set off by hand; the next click lets it go	A(z) {} kézzel ki van kapcsolva; a következő kattintás felszabadítja
 {} is set on by hand; the next click lets it go	A(z) {} kézzel be van kapcsolva; a következő kattintás felszabadítja
 {} items copied	{} elem másolva
@@ -4014,6 +4044,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} pages, users: {}	{} oldal, felhasználók: {}
 {} pages; their names start with {}	{} oldal; nevük ezzel kezdődik: {}
 {} parts added to the database	{} alkatrész hozzáadva az adatbázishoz
+{} parts did not move into the parts folder as they were. Their original data is in {}.	{} alkatrész nem változatlanul került az alkatrészmappába. Az eredeti adataik helye: {}.
 {} parts of the database updated – synchronize the project parts in parts management	Az adatbázis {} alkatrésze frissítve – szinkronizálja a projektalkatrészeket az alkatrészkezelésben
 {} parts of the network	{} részhálózat
 {} parts were not imported completely	{} alkatrész nem lett teljesen importálva
@@ -4058,7 +4089,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} warnings	Figyelmeztetések: {}
 {} was changed on the project server meanwhile. Your entries are kept; create the copy again to copy the current saved state.	{} időközben módosult a projektszerveren. A beírt adatok megmaradnak; hozza létre újra a másolatot a jelenleg mentett állapot másolásához.
 {} was imported into the parts database; its page no longer exists	{} bekerült az alkatrész-adatbázisba; az oldala már nem létezik
-{} was not opened: the original could not be kept.	{} nem nyílt meg: az eredetit nem sikerült megőrizni.
 {} was repaired. The files as they were: {}	{} kijavítva. Az eredeti fájlok: {}
 {} was taken there and is now {}.	{} ott már foglalt volt, most {}.
 {} was written without what another program changed, and the project stays where it was: {}	{} egy másik program módosításai nélkül lett kiírva, és a projekt a helyén marad: {}
@@ -4099,6 +4129,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {}: {} addresses changed	{}: {} cím módosítva
 {}: {} changes in the open project (not saved yet)	{}: {} módosítás a megnyitott projektben (még nincs mentve)
 {}: {} changes saved	{}: {} módosítás mentve
+{}: {} east, {} north, {}° from north	{}: {} kelet, {} észak, {}° északtól
 {}: {} holes, {} cutouts	{}: {} furat, {} kivágás
 {}: {} is on	{}: {} bekapcsolva
 {}: {} slots, ports {}	{}: {} slot, portok: {}

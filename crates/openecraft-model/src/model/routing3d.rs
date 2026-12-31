@@ -80,6 +80,10 @@ pub struct RoutingRules {
     /// round the hinge as long as the way round it; otherwise the loop is taken as 150 mm.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub hinge_loop: bool,
+    /// Wires between two connection points of one device are laid through the cable ducts like all
+    /// others; otherwise they run from point to point at the device.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub jumpers_in_ducts: bool,
     /// Smallest bend radius as a multiple of the outer diameter: wires, cables, tubes.
     pub bend_wire: f32,
     pub bend_cable: f32,
@@ -300,6 +304,9 @@ pub struct RouteControl {
     /// for one that runs beside another route there, not kept in the project.
     #[serde(skip)]
     pub lift: f32,
+    /// The lanes it runs on there, worked out like [`Self::lift`].
+    #[serde(skip)]
+    pub lanes: Vec<DoorLane>,
 }
 
 fn unstripped(strip: &[Option<ControlPoint>; 2]) -> bool {
@@ -396,7 +403,12 @@ impl super::panel::Layout {
         let auto_end = rule.is_some_and(|r| r.auto_end);
         let then = rule.map_or(Vec::new(), |r| r.leaders().skip(1).cloned().collect());
         let (layer, strip) = setting.map_or((0, [None; 2]), |s| (s.layer, s.strip));
-        Some(RouteControl { key, points, slant_end, auto_end, follow, then, layer, strip, lift: 0.0 })
+        Some(RouteControl { key, points, slant_end, auto_end, follow, then, layer, strip, lift: 0.0, lanes: Vec::new() })
+    }
+
+    /// A fingerprint of what stands in the enclosures.
+    pub fn standing(&self) -> u32 {
+        fingerprint(&self.enclosures).max(1)
     }
 
     /// Whether a route is laid by hand at all.
@@ -434,6 +446,8 @@ impl super::panel::Layout {
         let stood_alone = rule.stands_alone();
         rule.lay(c.points, c.slant_end, c.follow, c.then);
         rule.auto_end = c.auto_end;
+        let laying = rule.laying();
+        rule.way = rule.way.filter(|w| w.laid_by == laying);
         if at.is_some() && !leads && rule.steps.is_empty() {
             self.route_rules.remove(at.unwrap_or(0));
             return;
@@ -522,6 +536,88 @@ pub struct RouteRule {
     /// The automatic routing lays that stretch ([`ControlPoint::auto`]).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub auto_end: bool,
+    /// How the route it lays by hand ran when another one was changed: it stays there.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub way: Option<HandWay>,
+}
+
+/// The way of a route laid by hand, kept so that a change of another one does not move it.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct HandWay {
+    /// [`RouteRule::laying`] of the rule it was laid by: it is laid anew once that says something else.
+    pub laid_by: u32,
+    pub diameter: f32,
+    pub bend_radius: f32,
+    /// Its legs, one per line-up or room.
+    pub legs: Vec<HandLeg>,
+    /// How they lay when it was laid, where something drove it away since: it goes back there once it can.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub home: Vec<HandLeg>,
+    /// [`Layout::standing`](super::panel::Layout::standing) then, where it has something to tell (else 0): it is tried
+    /// anew once something else stands there.
+    #[serde(skip_serializing_if = "nothing_told")]
+    pub standing: u32,
+    /// Its lanes beside the routes it follows on a door.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub lanes: Vec<DoorLane>,
+}
+
+fn nothing_told(standing: &u32) -> bool {
+    *standing == 0
+}
+
+fn fingerprint(of: &impl Serialize) -> u32 {
+    let said = serde_json::to_vec(of).unwrap_or_default();
+    said.iter().fold(0x811c_9dc5, |h, b| (h ^ u32::from(*b)).wrapping_mul(0x0100_0193))
+}
+
+/// The lane of a route beside one that it follows on a door.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct DoorLane {
+    /// Which of its stretches beside other routes runs there, from 0.
+    pub stretch: usize,
+    /// How far (mm) from the middle of that route, seen along it: below 0 on its other side.
+    pub by: f32,
+    /// How far over the middle of the cable ducts.
+    pub lift: f32,
+}
+
+/// A leg of a [`HandWay`], relative to the first enclosure of its line-up.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct HandLeg {
+    pub points: Vec<V3>,
+    /// Where the control points led it.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub stops: Vec<V3>,
+    /// How the routes ran that it follows.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub leaders: Vec<Vec<V3>>,
+    /// Its length outside the cable ducts and routing paths, mm.
+    pub free: f32,
+    /// It runs beside the route it follows.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub beside: bool,
+    /// The least radius it is bent with where it has no room for its own.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tighter: Option<f32>,
+    /// What is told about its stretches and control points, by their numbers.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub automatic: Vec<usize>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub missed: Vec<usize>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub tight: Vec<usize>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub detours: Vec<usize>,
+}
+
+impl HandLeg {
+    /// How much there is to tell about it: the points it misses, then where it has no room or goes a long way round.
+    pub fn told(&self) -> (usize, usize) {
+        (self.missed.len(), self.tight.len() + self.detours.len() + usize::from(self.tighter.is_some()))
+    }
 }
 
 /// What a routing rule applies to.
@@ -591,6 +687,12 @@ impl RouteRule {
     /// It lays a route by hand: through points or beside another one.
     pub fn lays(&self) -> bool {
         self.steps.iter().any(|s| matches!(s, RouteStep::Point { .. } | RouteStep::Beside { .. }))
+    }
+
+    /// A fingerprint of how it lays its route by hand, without the names of the routes: those change with their devices.
+    pub fn laying(&self) -> u32 {
+        let (points, ..) = self.laid();
+        fingerprint(&(points, self.slant_end, self.auto_end, self.leaders().count()))
     }
 
     /// It says the whole way of its route: it has a point that is not on a door, or leads it beside another one.
@@ -814,6 +916,7 @@ impl Default for RoutingRules {
             reuse_failed_searches: false,
             fill_from_floor: false,
             hinge_loop: false,
+            jumpers_in_ducts: false,
             bend_wire: 4.0,
             bend_cable: 4.0,
             bend_tube: 5.0,

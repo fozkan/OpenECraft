@@ -1,0 +1,1 @@
+- **Plot frames by paper size:** the lists of plot frames in the Forms pane and in the page properties are grouped by paper size and orientation, with the item number beside a frame shipped with OpenECraft. The frames of the project come first in their group.

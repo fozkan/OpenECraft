@@ -12,8 +12,8 @@ cables reciben su caída de tensión hasta las cargas aguas
 abajo (√3 para tres conductores, cobre a temperatura de servicio), informe
 *Dimensionado de cables*; la comprobación notifica los hilos y cables demasiado delgados
 (errores) y las caídas de tensión superiores al 5 %. La intensidad admisible se corrige
-según la temperatura ambiente, la agrupación de circuitos (IEC 60364-5-52, B.52.17), el
-aluminio y el aislamiento de XLPE. Un interruptor-seccionador con fusibles equipado con
+según la temperatura ambiente, la agrupación de circuitos (IEC 60364-5-52, B.52.17; un
+número entre dos de la tabla toma el factor del mayor), el aluminio y el aislamiento de XLPE. Un interruptor-seccionador con fusibles equipado con
 cuchillas seccionadoras (subgrupo de artículos `Solid link`, el seccionamiento antes y
 después de los transformadores de una medida) solo secciona: no protege nada, no tiene
 selectividad propia y la corriente lo atraviesa; la carga de un cable es la corriente

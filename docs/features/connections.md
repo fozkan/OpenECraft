@@ -293,7 +293,8 @@ order (page, column, top to bottom) after a format: `letter & n` (`-K1`),
 `page & column & letter` (`-34K`), with start value, step, letters and scope, and a
 preview of the new tags; everything that refers to a tag follows (parts, strips,
 plugs, PLC data, panel layout, harnesses); tags of devices that are not placed
-(device list, panel layout) are not given to others. *Home › Renumber pages…* numbers pages
+(device list, panel layout) are not given to others. The run counts column by column, or row by row
+(left to right, then down; `renumber_devices --rows`). *Home › Renumber pages…* numbers pages
 with start and step, restarting per structure and keeping sub-pages (`3.a`; *Home › New page › New
 sub-page* inserts `3.1`, `3.2`, … after the current page). Page sections hold pages
 and subsections like directories (*Home › New section*, drag pages onto them in the
@@ -303,6 +304,17 @@ numbering gets a *Format* scheme with placeholders (`{page}`, `{column}`, `{row}
 `{potential}`, `{kind}`, `{color}`, `{cross_section}`, counter `{n}` counted per
 value of the rest), counter digits and step, and potential kinds that get no number
 (e.g. PE). Commands: `renumber_devices`, `renumber_pages`, `set_wire_numbering`.
+
+The device numbering takes all devices, those on the current page, the devices selected on the page or
+those of a structure with everything below it (`=A1` also takes the devices of `=A1.P2`). *Only tags with
+a question mark* numbers the devices to be numbered later (`-K1?`) and leaves all others. *One counter for
+different identifying letters* counts the devices of a structure together: `-K1`, `-K1?`, `-KT1` and
+`-KA1` become `-K1`, `-K2`, `-KT3` and `-KA4`; without it every letter counts on its own. A tag in the
+list can be corrected before the devices are numbered; the other devices are counted as without it, and
+*Discard the corrected tags* takes the numbers again. A tag another device has then too, or one that
+cannot be a tag, is red with the reason, and nothing is numbered until none is left. `renumber_devices`
+takes `devices`, `structure`, `only_open`, `group` and `tags`; with `dry_run` it lists the new tags and
+the clashes.
 
 **Tags of new devices**: *Devices › Device tags…* sets how a device gets its tag when
 it is placed. By default it gets its identifying letters and the next number of its

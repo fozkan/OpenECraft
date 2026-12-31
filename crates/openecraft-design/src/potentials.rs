@@ -713,6 +713,15 @@ pub fn doubtful_between<'a>(prj: &Project, net: &'a Net) -> Option<(&'a str, &'a
     symbols.iter().enumerate().find_map(|(i, a)| symbols[i + 1..].iter().find(|b| doubtful(a, b)).map(|b| (*a, *b)))
 }
 
+/// The minus of a direct voltage and the protective conductor a net joins by their potential symbols: its supply is
+/// grounded, which is usual, and a mistake where it is meant not to be.
+pub fn grounded_minus<'a>(prj: &Project, net: &'a Net) -> Option<(&'a str, &'a str)> {
+    let symbols = || net.labels.iter().filter(|l| l.1).map(|l| l.0.as_str());
+    let minus = symbols().find(|n| net_kind(prj, n) == PotentialKind::DcMinus)?;
+    let pe = symbols().find(|n| is_protective(prj, n))?;
+    short_between(prj, net).is_none().then_some((minus, pe))
+}
+
 /// The net of several potential symbols whose joined name is `potential` (`0V / PE`), a common
 /// net or a short circuit ([`short_between`]).
 pub fn joined_net<'a>(nl: &'a Netlist, potential: &str) -> Option<&'a Net> {

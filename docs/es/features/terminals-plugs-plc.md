@@ -264,6 +264,8 @@ Las macros analógicas de Beckhoff con una señal identificable y sus bornes aso
 
 Para las Beckhoff EL1008 y EL2008, importe el XML de artículo con el EMA correspondiente al lado. Coloque un artículo en el esquema para usar su siguiente canal disponible, o elija un canal multifilar concreto en el Centro de inserción. Los canales de la misma familia de macros comparten un identificador de tarjeta. Una vez colocados los ocho, la siguiente colocación predeterminada inicia otra tarjeta. El navegador de PLC lista los canales restantes después de la primera colocación. El resumen PLC edita las direcciones y los textos de función. El redireccionamiento usa el orden de canales importado aunque los puntos se coloquen desordenados. Por ejemplo, el canal 2 usa el borne físico 5 y el bit 1. Fije un byte inicial distinto para otra tarjeta en el mismo espacio de direcciones. El acoplador EK1100 conserva sus conexiones de alimentación y de bus.
 
+La dirección simbólica de un punto de PLC se edita aquí o en la pestaña *Datos* de sus propiedades; un símbolo de módulo lista allí sus canales. La lista de asignación PLC muestra las direcciones simbólicas en su última columna en cuanto un punto tiene una.
+
 Todas las entradas / salidas por tarjeta con los dispositivos conectados, direcciones
 y textos de función editables, byte inicial / bastidor / ranura de la tarjeta,
 redireccionamiento (de los puntos digitales; los analógicos conservan sus direcciones de

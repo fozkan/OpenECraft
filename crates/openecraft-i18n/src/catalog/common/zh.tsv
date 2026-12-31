@@ -166,6 +166,7 @@ DCavg (%)	DCavg (%)
 DWG drawing	DWG 图纸
 DXF drawing	DXF 图纸
 Dark	深色
+Data	数据
 Data portal	数据门户
 Data type	数据类型
 Datasheet	数据手册
@@ -547,7 +548,6 @@ Number	编号
 Number of cables	电缆数
 Number of down conductors (0: as many as the class needs for the walls)	引下线数量（0：按类别对墙体所需的数量）
 Number the sections 1, 2, 3 … on every level first	先在每一级将分节编号为 1, 2, 3 …
-Numbers the device tags per structure and identifying letter in schematic order (page, column, top to bottom)	按结构和标识字母以原理图顺序（页、列、从上到下）为设备标识符编号
 OK	OK
 Object	对象
 Off	关
@@ -593,6 +593,7 @@ Page name as shown by list_pages	list_pages 显示的页名
 Page name as shown by list_pages (default: all pages)	list_pages 显示的页名（默认：所有页）
 Page name {} is used more than once: cross references are ambiguous	页名 {} 被多次使用：交叉引用不明确
 Page names, separated by ','	页名，以 ',' 分隔
+Page numbers already used there: {}	目标处已使用的页码：{}
 Page properties	页属性
 Page templates	页模板
 Page to put it under	放置在其下方的页
@@ -675,6 +676,7 @@ Product top group	产品主组
 Profile	配置文件
 Project	项目
 Project data	项目数据
+Project imports	项目导入
 Project languages	项目语言
 Project logo	项目标志
 Project management	项目管理
@@ -732,6 +734,7 @@ Remove the lightning protection system	删除防雷系统
 Remove the reference point	删除参考点
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	已删除 {} 条历史记录和 {} 个文件；数据库现为 {} MB，之前为 {} MB
 Rename the devices whose letters do not fit the scheme	重命名字母不符合方案的设备
+Renumbers the device tags per structure and identifying letter in schematic order	按结构和标识字母以原理图顺序为设备标识符编号
 Repair	维修
 Report	报表
 Report blocks	报表块
@@ -767,6 +770,7 @@ Round	圆形
 Route	布线
 Routing	布线
 Routing rules	布线规则
+Row by row (left to right, then down) instead of column by column (top to bottom, then right)	逐行（从左到右，再向下），而不是逐列（从上到下，再向右）
 Rows of modules (east-west: rows of pairs)	组件行数（东西向：成对的行）
 Rule	规则
 Rule set	规则集

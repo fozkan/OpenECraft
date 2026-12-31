@@ -369,6 +369,7 @@ user, workstation or company	user, workstation veya company
 {} is no pair of tags (old=new)	{} bir etiket çifti değil (eski=yeni)
 {} is no project folder or split project	{} bir proje klasörü veya bölünmüş proje değil
 {} is not a device of the circuit	{} devrenin bir cihazı değil
+{} is not written, as its original cannot be kept beside it: {}. Write the project to another folder: give save_project a path or convert_project an output there	Orijinali yanında tutulamadığı için {} yazılmaz: {}. Projeyi başka bir klasöre yazın: orada save_project için bir path veya convert_project için bir output verin
 {} of {} projects failed	{} / {} proje başarısız oldu
 {} was written by an older version: open it with the editor or the command line and save it once, then check its files	{} daha eski bir sürüm tarafından yazıldı: düzenleyici veya komut satırıyla açıp bir kez kaydedin, ardından dosyalarını denetleyin
 {} was written by an older version: open it with the editor or the command line and save it once, then run fmt	{} daha eski bir sürüm tarafından yazıldı: düzenleyici veya komut satırıyla açıp bir kez kaydedin, ardından fmt çalıştırın

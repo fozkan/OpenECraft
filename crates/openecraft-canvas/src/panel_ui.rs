@@ -19,7 +19,7 @@ use crate::editor::{EguiDraw, Palette};
 use crate::gestures::{MouseAction, Role};
 use crate::shortcuts::Action;
 use openecraft_core::geom::{p, P};
-use openecraft_core::model::{natural_cmp, Project};
+use openecraft_core::model::{natural_cmp, DimKind, Project};
 use openecraft_core::panel::{self, Align, Anchor, Enclosure, Face, Fastening, ItemKind, Opening, PanelItem, SitePlace, PLATE_THICKNESS};
 use openecraft_core::parts::{self, PartsDb};
 use openecraft_core::parts::vec3::Orbit;
@@ -34,6 +34,7 @@ use view3d::default_cam;
 
 mod accessory_drop;
 mod cross;
+mod dimensions_ui;
 pub(crate) mod faces3d;
 mod gpu3d;
 mod instancing;
@@ -106,6 +107,8 @@ pub enum Tool {
     FollowRoute,
     /// The route right-clicked lies under the one clicked next in the cable ducts.
     LayUnder,
+    /// A dimension on the face shown: click its two points, then the place of its line.
+    Dimension(DimKind),
 }
 
 impl Tool {
@@ -876,6 +879,10 @@ pub struct PanelUi {
     plane_grips_3d: Vec<(Pos2, panel::PlaneGrip, [f32; 3], f32)>,
     /// Selected routing path or reservation (its id).
     selected_object: Option<u64>,
+    /// Selected dimension (its id).
+    selected_dimension: Option<u64>,
+    /// The points clicked for a dimension.
+    dimension_ends: Vec<openecraft_core::model::panel::DimensionEnd>,
     /// The layout view is the document worked in: it takes the keys.
     pub keys_active: bool,
     /// Text mode of the front view (Edit › Text mode): the labels of the selected items.
@@ -1122,6 +1129,8 @@ impl Default for PanelUi {
             plane_drag: None,
             plane_grips_3d: Vec::new(),
             selected_object: None,
+            selected_dimension: None,
+            dimension_ends: Vec::new(),
             keys_active: true,
             text: None,
             plan_text: None,
@@ -1317,6 +1326,7 @@ impl PanelUi {
 
     fn select_item(&mut self, id: u64) {
         self.selection = [id].into_iter().collect();
+        self.selected_dimension = None;
         self.selected_plane = None;
         self.selected_wire = None;
         self.selected_route = None;
@@ -1380,6 +1390,7 @@ impl PanelUi {
     /// Selects an item with the other members of its assembly.
     fn select_assembly(&mut self, e: &Enclosure, id: u64) {
         self.selection = with_group(e, id).into_iter().collect();
+        self.selected_dimension = None;
         self.selected_wire = None;
         self.selected_route = None;
     }
@@ -1472,7 +1483,9 @@ impl PanelUi {
     /// Removes the selected items from the layout: devices go back to the devices to
     /// place.
     fn remove_selection(&mut self, prj: &mut Project, ei: usize) {
-        panel::remove_items(&mut prj.layout.enclosures[ei], &self.selection.iter().copied().collect::<Vec<_>>());
+        let ids: Vec<u64> = self.selection.iter().copied().collect();
+        panel::dimensions::release(&mut prj.layout.enclosures[ei], &prj.parts, &ids);
+        panel::remove_items(&mut prj.layout.enclosures[ei], &ids);
         self.selection.clear();
     }
 
@@ -1584,6 +1597,7 @@ impl PanelUi {
     fn deselect(&mut self) {
         self.end_rule_pick();
         self.selection.clear();
+        self.selected_dimension = None;
         self.selected_plane = None;
         self.plane_drag = None;
         self.selected_wire = None;
@@ -1625,6 +1639,9 @@ impl PanelUi {
     fn tool_allowed(&self, t: &Tool) -> bool {
         if *t == Tool::PipeRun {
             return self.in_room;
+        }
+        if matches!(t, Tool::Dimension(_)) {
+            return true;
         }
         if matches!(t, Tool::RouteByHand | Tool::FollowRoute | Tool::LayUnder) {
             return self.hand_allowed();
@@ -1683,6 +1700,7 @@ impl PanelUi {
         self.start = None;
         self.path_points.clear();
         self.wall_points.clear();
+        self.dimension_ends.clear();
         self.hand_tool_chosen();
     }
 
@@ -1714,6 +1732,7 @@ impl PanelUi {
             self.enclosure = ei;
             self.fit_pending = true;
             self.cam = None;
+            self.dimension_ends.clear();
         }
     }
 
@@ -2154,6 +2173,9 @@ impl PanelUi {
             ui_kit::card(ui, |ui| self.route_properties(ui, prj, an));
             return;
         }
+        if self.view == View::Front && self.dimension_properties(ui, prj, ei) {
+            return;
+        }
         let sel: Vec<u64> = self.selection.iter().copied().collect();
         if sel.len() > 1 {
             ui_kit::card(ui, |ui| {
@@ -2163,8 +2185,7 @@ impl PanelUi {
                         rotate(&mut prj.layout.enclosures[ei], &self.selection);
                     }
                     if icons::text_button(ui, Icon::Delete, tr("Delete")).clicked() {
-                        panel::remove_items(&mut prj.layout.enclosures[ei], &self.selection.iter().copied().collect::<Vec<_>>());
-                        self.selection.clear();
+                        self.remove_selection(prj, ei);
                     }
                 });
                 self.selection_tools(ui, prj, ei, &sel);
@@ -2664,7 +2685,7 @@ impl PanelUi {
             }
             let (pw, ph) = e.plate_size();
             ui.label(tr("Mounting plate"));
-            ui.label(format!("{pw:.0} × {ph:.0} mm"));
+            ui.label(prj.layout.units.size(&[pw, ph]));
             ui.end_row();
             ui.label(tr("Total weight"));
             let (own, mounted) = (format!("{:.1}", weight.own), format!("{:.1}", weight.mounted));
@@ -2695,6 +2716,7 @@ impl PanelUi {
         self.lineup_section(ui, prj, ei);
         self.routing_section(ui, prj, an, ei);
         self.rules_section(ui, prj, an, ei);
+        dimensions_ui::units_choice(ui, &mut prj.layout.units);
         ui.horizontal(|ui| {
             ui.label(tr("Wire reserve per connection"));
             ui.add(egui::DragValue::new(&mut prj.layout.wire_reserve).speed(5.0).range(0.0..=2000.0).clamp_existing_to_range(false).suffix(" mm"));
@@ -2888,6 +2910,7 @@ impl PanelUi {
         if let Some(place) = site {
             prj.layout.enclosures[ei].site = place;
         }
+        dimensions_ui::units_choice(ui, &mut prj.layout.units);
         if let Some(l) = level {
             if let Err(e) = panel::buildings::set_room_level(prj, ei, l, None) {
                 self.status = e;
@@ -3459,11 +3482,11 @@ impl PanelUi {
         }
         self.set_text_mode(prj, false);
         self.hand.marker = None;
-        let selected = (self.selection.clone(), self.selected_plane, self.plan_inner);
+        let selected = (self.selection.clone(), self.selected_dimension, self.selected_plane, self.plan_inner);
         let mut copy = CopyOnWrite::new(prj);
         self.canvas_on(ui, &mut copy, an, db);
         if copy.written() {
-            (self.selection, self.selected_plane, self.plan_inner) = selected;
+            (self.selection, self.selected_dimension, self.selected_plane, self.plan_inner) = selected;
             self.status = why.to_string();
         }
     }
@@ -4686,7 +4709,9 @@ impl PanelUi {
         if self.face != face {
             // The corners of a routing path under way lie on the face shown before.
             self.path_points.clear();
+            self.dimension_ends.clear();
             self.selection.clear();
+            self.selected_dimension = None;
             self.selected_wire = None;
             self.fit_pending = true;
         }
@@ -4768,7 +4793,9 @@ impl PanelUi {
                     _ => {}
                 }
             }
-            if self.selection.is_empty() && matches!(self.tool, Tool::Select | Tool::RouteByHand | Tool::FollowRoute) {
+            if del && self.tool == Tool::Select && self.dimension_selected(prj, ei).is_some() {
+                self.delete_dimension(prj.write(), ei);
+            } else if self.selection.is_empty() && matches!(self.tool, Tool::Select | Tool::RouteByHand | Tool::FollowRoute) {
                 self.hand_keys(ui, prj, an);
             } else if del && !self.selection.is_empty() {
                 self.remove_selection(prj.write(), ei);
@@ -4777,9 +4804,10 @@ impl PanelUi {
             if esc && !egui::Popup::is_any_open(ui.ctx()) {
                 if self.end_rule_pick() {
                     // Only the choice ends, the selection stays.
-                } else if self.start.is_some() || !self.path_points.is_empty() {
+                } else if self.start.is_some() || !self.path_points.is_empty() || !self.dimension_ends.is_empty() {
                     self.start = None;
                     self.path_points.clear();
+                    self.dimension_ends.clear();
                 } else if self.tool != Tool::Select {
                     self.set_tool(Tool::Select);
                 } else {
@@ -4819,6 +4847,7 @@ impl PanelUi {
                 self.text_input(ui, &resp, prj, ei, rect, kb);
             }
             Tool::Select if self.grips_2d(ui, &resp, prj, ei, rect) => {}
+            Tool::Select if self.pick_dimension(&resp, prj, ei, rect) => {}
             Tool::Select if self.control_points_2d(ui, &resp, prj, ei, rect, an) => {}
             Tool::Select => self.select_and_move(ui, &resp, prj, ei, rect, an),
             Tool::Rail | Tool::Duct | Tool::Busbar => {
@@ -4922,6 +4951,11 @@ impl PanelUi {
                     self.place_clip(prj.write(), db, ei, q);
                 }
             }
+            Tool::Dimension(kind) => {
+                if let (true, Some(q)) = (resp.clicked_by(PointerButton::Primary), plate) {
+                    self.dimension_click(prj, ei, kind, q);
+                }
+            }
             // A click on the face shown: the plane in front of it.
             Tool::Plane(kind) => {
                 if resp.clicked_by(PointerButton::Primary) {
@@ -4985,8 +5019,9 @@ impl PanelUi {
             }
         }
         if gestures.clicked(MouseAction::CancelTool, &resp, mods) && !moving_primary {
-            if self.start.is_some() {
+            if self.start.is_some() || !self.dimension_ends.is_empty() {
                 self.start = None;
+                self.dimension_ends.clear();
             } else {
                 self.set_tool(Tool::Select);
             }
@@ -5148,10 +5183,13 @@ impl PanelUi {
                 }
             }
         }
+        if let Some(length) = self.draw_dimensions_2d(&painter, &pal, prj, ei, rect, plate) {
+            self.status = length;
+        }
         self.draw_hand_2d(&painter, prj, an, &hand_ui::Front { ei, rect, to_plate: &|s| unmirror(self.s2w(rect, s)) - fm, to_screen: &to_screen }, ptr);
         // Previews
         let mut g = EguiDraw { painter: &painter, origin, zoom: self.zoom, pal: &pal, force: Some(Ink::Ghost), mirror, textures: None, links: Vec::new() };
-        let m = fm;
+        let (m, units) = (fm, prj.layout.units);
         match (&self.tool, snapped, plate) {
             (Tool::RoutingPath, Some(sn), _) => {
                 let mut pts: Vec<Pos2> = self.path_points.iter().map(|q| to_screen(*q)).collect();
@@ -5159,7 +5197,7 @@ impl PanelUi {
                 painter.add(Shape::line(pts, Stroke::new((self.path_width * self.zoom).max(2.0), PATH_COLOR.gamma_multiply(0.4))));
                 if !self.path_points.is_empty() {
                     let len: f32 = self.path_points.windows(2).map(|s| s[0].dist(s[1])).sum::<f32>() + self.path_points.last().map(|l| l.dist(sn)).unwrap_or(0.0);
-                    self.status = tr_fmt!("Routing path {} mm – double-click or Enter to finish", format!("{len:.0}"));
+                    self.status = tr_fmt!("Routing path {} – double-click or Enter to finish", units.length(len));
                 }
             }
             (Tool::PipeRun, Some(sn), _) => {
@@ -5169,7 +5207,7 @@ impl PanelUi {
                 painter.add(Shape::line(pts, Stroke::new((panel::PIPE_RUN_WIDTH * self.zoom).max(2.0), routing_ui::PIPE_COLOR.gamma_multiply(0.4))));
                 if !self.path_points.is_empty() {
                     let len: f32 = self.path_points.windows(2).map(|s| s[0].dist(s[1])).sum::<f32>() + self.path_points.last().map(|l| l.dist(next)).unwrap_or(0.0);
-                    self.status = tr_fmt!("Pipe run {} mm – double-click or Enter to finish", format!("{len:.0}"));
+                    self.status = tr_fmt!("Pipe run {} – double-click or Enter to finish", units.length(len));
                 }
             }
             (Tool::Reservation, Some(sn), _) => {
@@ -5181,7 +5219,7 @@ impl PanelUi {
             (Tool::Cutout, Some(sn), _) => {
                 if let Some(a) = self.start {
                     g.rect(a + m, sn + m, 0.5, Ink::Ghost, false);
-                    self.status = tr_fmt!("Cutout {} × {} mm", format!("{:.0}", (sn.x - a.x).abs()), format!("{:.0}", (sn.y - a.y).abs()));
+                    self.status = tr_fmt!("Cutout {}", units.size(&[(sn.x - a.x).abs(), (sn.y - a.y).abs()]));
                 }
                 let c = to_screen(sn);
                 painter.line_segment([c - vec2(8.0, 0.0), c + vec2(8.0, 0.0)], Stroke::new(1.0, pal.ghost));
@@ -5200,7 +5238,7 @@ impl PanelUi {
                     };
                     g.rect(r0 + m, r1 + m, 0.5, Ink::Ghost, false);
                     let len = if horizontal { (sn.x - a.x).abs() } else { (sn.y - a.y).abs() };
-                    self.status = tr_fmt!("Length {} mm", format!("{len:.0}"));
+                    self.status = tr_fmt!("Length {}", units.length(len));
                 }
                 let c = to_screen(sn);
                 painter.line_segment([c - vec2(8.0, 0.0), c + vec2(8.0, 0.0)], Stroke::new(1.0, pal.ghost));
@@ -5236,8 +5274,8 @@ impl PanelUi {
         }
         let aim = self.draw_aim_2d(&painter, prj, ei, hung.as_ref(), &to_screen);
         if let Some(q) = plate {
-            if self.start.is_none() && !resp.clicked() {
-                self.status = tr_fmt!("X {}  Y {} mm · {}", format!("{:.0}", q.x), format!("{:.0}", q.y), self.face.title());
+            if self.start.is_none() && self.dimension_ends.is_empty() && self.grip_drag.is_none() && !resp.clicked() {
+                self.status = tr_fmt!("X {}  Y {} · {}", units.value(q.x), units.length(q.y), self.face.title());
                 if let Some(aim) = aim {
                     self.status = format!("{} · {aim}", self.status);
                 }
@@ -5408,7 +5446,8 @@ impl PanelUi {
                 } else {
                     let raw = (q.x - drag.start.x, q.y - drag.start.y);
                     drag.place(e, &prj.parts, raw, self.zoom);
-                    self.status = format!("ΔX {:.0}  ΔY {:.0} mm", panel::snap(raw.0), panel::snap(raw.1));
+                    let units = prj.layout.units;
+                    self.status = format!("ΔX {}  ΔY {}", units.value(panel::snap(raw.0)), units.length(panel::snap(raw.1)));
                 }
             }
         }

@@ -34,8 +34,14 @@ pub enum SiteTool {
     PvArray,
 }
 
-/// A measure written out: distance, how far east and north, the direction.
-pub(crate) fn measure_text(m: &plot::Measure) -> String {
+/// A measure written out: distance, how far east and north, the direction; in metres, or in
+/// inches where the layout is shown in them.
+pub(crate) fn measure_text(m: &plot::Measure, units: panel::LayoutUnits) -> String {
+    if units != panel::LayoutUnits::Millimetres {
+        // East and north are in metres with more places than an f32 of millimetres has.
+        let of = |metres: f64| units.length((metres * 1000.0) as f32);
+        return tr_fmt!("{}: {} east, {} north, {}° from north", units.length(m.distance), of(m.east), of(m.north), format!("{:.1}", m.bearing));
+    }
     tr_fmt!("{} m: {} m east, {} m north, {}° from north", format!("{:.3}", m.distance / 1000.0), format!("{:.3}", m.east), format!("{:.3}", m.north), format!("{:.1}", m.bearing))
 }
 
@@ -88,7 +94,7 @@ impl PanelUi {
                 }
                 self.site_points.push(q);
                 if let [a, b] = self.site_points[..] {
-                    self.status = measure_text(&plot::measure(&prj.layout, a, b));
+                    self.status = measure_text(&plot::measure(&prj.layout, a, b), prj.layout.units);
                 }
             }
         }
@@ -360,7 +366,7 @@ impl PanelUi {
                     painter.circle_stroke(*p, 4.0, Stroke::new(1.5, accent));
                 }
                 let q: Vec<[f32; 2]> = self.site_points.iter().copied().chain(at.iter().map(|x| x.0)).take(2).collect();
-                let text = measure_text(&plot::measure(&prj.layout, q[0], q[1]));
+                let text = measure_text(&plot::measure(&prj.layout, q[0], q[1]), prj.layout.units);
                 let galley = painter.layout_no_wrap(text, egui::FontId::proportional(11.0), visuals.text_color());
                 let mid = pts[0] + (pts[1] - pts[0]) / 2.0 + vec2(8.0, -8.0);
                 let back = Rect::from_min_size(mid - vec2(0.0, galley.size().y), galley.size()).expand(3.0);

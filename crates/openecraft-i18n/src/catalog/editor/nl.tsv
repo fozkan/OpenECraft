@@ -452,6 +452,7 @@ Changes of agents run without asking	Wijzigingen van agents zonder vragen uitvoe
 Changes since revision {}	Wijzigingen sinds revisie {}
 Changes the page order; the name stays	Wijzigt de paginavolgorde; de naam blijft
 Changes the tag of all functions of this device	Wijzigt de aanduiding van alle functies van dit apparaat
+Channels	Kanalen
 Chat with an AI model of your choice that reads the project and changes it with your approval	Chat met een AI-model naar keuze dat het project leest en met uw toestemming wijzigt
 Chats	Chats
 Check ({} errors)	Controle ({} fouten)
@@ -698,6 +699,7 @@ Cores 1, 2, 3 … for the wires crossed, plus GNYE	Aders 1, 2, 3 … voor de gek
 Corner {}	Hoek {}
 Corner: two wires at a right angle; with Auto-connect on, connection points facing its arms are wired to it	Hoek: twee draden in een rechte hoek; met Auto-connect aan worden aansluitpunten tegenover zijn armen ermee verbonden
 Correct the element in its field, or switch to the Text tab to drop it.	Corrigeer het element in zijn veld of ga naar het tabblad Tekst om het te verwerpen.
+Correct the tags in red to number the devices.	Corrigeer de rode aanduidingen om de apparaten te nummeren.
 Counted as 0 kg, no part: {}	Geteld als 0 kg, zonder onderdeel: {}
 Counted as 0 kg, no weight: {}	Geteld als 0 kg, zonder gewicht: {}
 Counter-clockwise, e.g. 90 for texts running upwards	Tegen de klok in, bijv. 90 voor teksten die omhoog lopen
@@ -740,7 +742,7 @@ Cut length step	Stapgrootte van de snijlengte
 Cut length step cables	Lengtestap kabels
 Cut length step tubes	Lengtestap slangen
 Cut length step wires	Lengtestap draden
-Cutout {} × {} mm	Uitsparing {} × {} mm
+Cutout {}	Uitsparing {}
 Cutting allowance per end	Snijtoeslag per uiteinde
 Cycle time	Cyclustijd
 DC leads	DC-kabels
@@ -869,6 +871,9 @@ Diameter of the rod	Diameter van de staaf
 Dictionary for translators: one column per language	Woordenboek voor vertalers: één kolom per taal
 Digits	Cijfers
 Dimension	Maatvoering
+Dimension the height between two points of the face shown: click both, then where the line goes; an end on a point of an item follows it	De hoogte tussen twee punten van het getoonde vlak bematen: klik op beide, daarna waar de lijn komt; een uiteinde op een punt van een element volgt het
+Dimension the straight distance between two points of the face shown: click both, then where the line goes; an end on a point of an item follows it	De rechte afstand tussen twee punten van het getoonde vlak bematen: klik op beide, daarna waar de lijn komt; een uiteinde op een punt van een element volgt het
+Dimension the width between two points of the face shown: click both, then where the line goes; an end on a point of an item follows it	De breedte tussen twee punten van het getoonde vlak bematen: klik op beide, daarna waar de lijn komt; een uiteinde op een punt van een element volgt het
 Directed T-junction: where three wires meet, names the device the two wires of the connection start from and the order of their targets	Gericht T-stuk: waar drie draden samenkomen, benoemt het het apparaat waar de twee draden van de verbinding beginnen en de volgorde van hun doelen
 Directed crossing: connects the two wires crossing there; each end of its line is wired straight on first and across second	Gerichte kruising: verbindt de twee draden die er kruisen; elk uiteinde van zijn lijn wordt eerst rechtdoor en dan dwars bedraad
 Direction of grid north, counter-clockwise seen from above from the rear of the plant (-z)	Richting van het roosternoorden, van boven gezien tegen de klok in vanaf de achterkant van de installatie (-z)
@@ -876,12 +881,14 @@ Direction of view	Kijkrichting
 Direction the modules face, counter-clockwise seen from above (0: towards the front)	Richting waarin de modules wijzen, tegen de klok in van boven gezien (0: naar voren)
 Dirt on the glass	Vuil op het glas
 Discard draft	Concept negeren
+Discard the corrected tags	Gecorrigeerde aanduidingen verwerpen
 Disconnection of distribution circuits	Uitschakeling van verdeelstroomkringen
 Disconnection of final circuits	Uitschakeling van eindgroepen
 Distance	Afstand
 Distance from devices, rails and busbars	Afstand tot apparaten, rails en stroomrails
 Distance in mm	Afstand in mm
 Distance of signals and fluids from power	Afstand van signalen en fluïda tot vermogen
+Distance of the line	Afstand van de lijn
 Distance of the opening from the left end of the wall, seen from inside the room	Afstand van de opening tot het linkeruiteinde van de wand, gezien vanuit de ruimte
 Distance of the points	Afstand van de punten
 Distance of the sheet from the face it is parallel to: the length of the stand-offs of a plate	Afstand van de plaat tot het vlak waaraan ze evenwijdig is: de lengte van de afstandsbouten van een plaat
@@ -1045,6 +1052,7 @@ End point	Eindpunt
 Enter a user name: other users see it on your locks.	Voer een gebruikersnaam in: andere gebruikers zien deze bij je vergrendelingen.
 Enter coordinates	Coördinaten invoeren
 Enter coordinates…	Coördinaten invoeren…
+Enter the structure whose devices are to be numbered.	Voer de structuur in waarvan de apparaten genummerd moeten worden.
 Entry	Item
 Equal centre distances horizontally	Gelijke hartafstand horizontaal
 Equal centre distances vertically	Gelijke hartafstand verticaal
@@ -1245,6 +1253,7 @@ Generic	Generiek
 German zones (DIN 18015-3)	Duitse zones (DIN 18015-3)
 Getting started	Aan de slag
 Give new ID	Nieuwe ID geven
+Give these pages the next free numbers	Deze pagina's de volgende vrije nummers geven
 Gives the devices whose letters do not fit the code of their class (all their functions); a tag that is taken gets the next number	Geeft de apparaten waarvan de letters niet passen de code van hun klasse (al hun functies); een aanduiding die al bezet is, krijgt het volgende nummer
 Gives the project folder a new project ID, e.g. a folder copied by hand that is to be a project of its own	Geeft de projectmap een nieuwe project-ID, bijv. een met de hand gekopieerde map die een eigen project moet worden
 Gives the windows of the room picked a common blind, lowers or raises their blinds or takes them away; the daylight at a moment is calculated with them	Geeft de ramen van de gekozen ruimte een gangbare zonwering, laat hun zonwering neer of op, of neemt die weg; het daglicht op een moment wordt ermee berekend
@@ -1553,6 +1562,7 @@ Length inside an enclosure	Lengte in de behuizing
 Length of a shield pigtail where there is no shield clamp	Lengte van een afschermingspigtail waar geen afschermingsklem is
 Length of the rod	Lengte van de pen
 Length of wires that are not routed in the panel layout	Lengte van draden die niet in de kastlay-out zijn gerouteerd
+Length {}	Lengte {}
 Length {} mm	Lengte {} mm
 Let AI agents use the open project	AI-agents het geopende project laten gebruiken
 Let go	Vrijgeven
@@ -1740,11 +1750,13 @@ Move right in the 3D view (held)	Naar rechts bewegen in de 3D-weergave (ingedruk
 Move selection by	Selectie verplaatsen met
 Move selection by…	Selectie verplaatsen met…
 Move the devices of this page into the new structure	De apparaten van deze pagina naar de nieuwe structuur verplaatsen
+Move the devices on these pages into the new structure	De componenten op deze pagina's naar de nieuwe structuur verplaatsen
 Move the selection or the keyboard cursor down by one increment	Selectie of toetsenbordcursor één stap omlaag verplaatsen
 Move the selection or the keyboard cursor left by one increment	Selectie of toetsenbordcursor één stap naar links verplaatsen
 Move the selection or the keyboard cursor right by one increment	Selectie of toetsenbordcursor één stap naar rechts verplaatsen
 Move the selection or the keyboard cursor up by one increment	Selectie of toetsenbordcursor één stap omhoog verplaatsen
 Move to section	Naar sectie verplaatsen
+Move to structure	Naar structuur verplaatsen
 Move to window	Naar venster verplaatsen
 Move up	Omhoog
 Move up in the 3D view (held)	Omhoog bewegen in de 3D-weergave (ingedrukt houden)
@@ -1754,6 +1766,7 @@ Moved symbols pull their wires along and moved wires stay on the connection poin
 Moves back	Beweegt terug
 Moves forward	Beweegt vooruit
 Moves to the top level as page {}	Gaat naar het bovenste niveau als pagina {}
+Moves to {}	Gaat naar {}
 Moves to {} as page {}	Gaat naar {} als pagina {}
 Moving	Verplaatsen
 Multi-line	Meerpolig
@@ -1849,6 +1862,7 @@ New, empty placement scheme	Nieuw, leeg plaatsingsschema
 Newer in the project	Nieuwer in het project
 Newer in the target	Nieuwer in het doel
 Newer version: {}	Nieuwere versie: {}
+New…	Nieuw…
 Next free contact numbers on this device	Volgende vrije contactnummers op dit apparaat
 Next handle of the layout item being moved or placed	Volgend grijppunt van het lay-outelement dat wordt verplaatst of geplaatst
 Next item	Volgend element
@@ -2002,6 +2016,7 @@ On startup	Bij het starten
 On the centre line, straight from the luminaires that shine in emergency operation	Op de hartlijn, rechtstreeks van de armaturen die in noodbedrijf branden
 On the roof, joined to the air-termination conductors; move it to its place	Op het dak, verbonden met de opvanggeleiders; verplaats hem naar zijn plaats
 One category a line, shown first in this order	Eén categorie per regel, eerst getoond in deze volgorde
+One counter for different identifying letters (-K1, -KT2, -KA3)	Eén teller voor verschillende kenletters (-K1, -KT2, -KA3)
 One format per line: objects equal in all of them share a row	Eén indeling per regel: objecten die in alle gelijk zijn, delen een rij
 One leaf	Eén vleugel
 One level down	Eén niveau omlaag
@@ -2017,7 +2032,10 @@ Only of the same function category	Alleen van dezelfde functiecategorie
 Only on pages of these types (none ticked: on all)	Alleen op pagina's van deze typen (geen aangevinkt: op alle)
 Only parts whose function template provides the device's main function	Alleen artikelen waarvan de functiesjabloon de hoofdfunctie van het apparaat biedt
 Only rows that pass all filters are shown	Alleen rijen die aan alle filters voldoen, worden weergegeven
+Only tags with a question mark (pasted to number later)	Alleen aanduidingen met een vraagteken (geplakt om later te nummeren)
+Only the devices of a structure	Alleen de apparaten van een structuur
 Only the largest body	Alleen het grootste lichaam
+Only the selected devices ({})	Alleen de geselecteerde apparaten ({})
 Only when filled	Alleen indien ingevuld
 Only while the messages are of an earlier state and the project as it is now is analysed	Alleen zolang de meldingen van een eerdere staat zijn en het project zoals het nu is geanalyseerd is
 Only within the structure	Alleen binnen de structuur
@@ -2025,6 +2043,7 @@ Open a specific project	Een bepaald project openen
 Open and save shared projects, lock pages	Gedeelde projecten openen en opslaan, pagina's vergrendelen
 Open archive…	Archief openen…
 Open arrow	Open pijl
+Open as copy	Openen als kopie
 Open as project	Openen als project
 Open cable ducts	Kabelgoten openen
 Open demo project	Demoproject openen
@@ -2072,6 +2091,7 @@ OpenECraft {} is not installed when you close OpenECraft this time	OpenECraft {}
 OpenECraft {} is skipped	OpenECraft {} wordt overgeslagen
 OpenECraft {} is up to date	OpenECraft {} is up-to-date
 Opened {}	{} geopend
+Opened {} as a copy: Save asks where to put the project	{} geopend als kopie: Opslaan vraagt waar het project moet komen
 Opened {} from Vault (version {})	{} geopend vanuit Vault (versie {})
 Opened {} from the project server	{} geopend vanaf de projectserver
 Opening angle of the door in the 3D view	Openingshoek van de deur in de 3D-weergave
@@ -2227,7 +2247,7 @@ Pin-out	Pinbezetting
 Pinned at the project's revision	Vastgezet op de revisie van het project
 Pipe run	Leidingtracé
 Pipe run on a wall, the ceiling or the floor of the room, along which hoses, tubes and pipes are routed: click the corners, double-click or Enter to finish	Leidingtracé op een wand, het plafond of de vloer van de ruimte, waarlangs slangen, buizen en leidingen worden gelegd: klik de hoekpunten, dubbelklik of druk op Enter om te voltooien
-Pipe run {} mm – double-click or Enter to finish	Leidingtracé {} mm – dubbelklik of druk op Enter om te voltooien
+Pipe run {} – double-click or Enter to finish	Leidingtracé {} – dubbelklik of druk op Enter om te voltooien
 Piston speed: {} m/s	Zuigersnelheid: {} m/s
 Pitch	Dakhelling
 Pitch X / Y	Steek X / Y
@@ -2616,7 +2636,7 @@ Route wires in 3D	Draden in 3D routeren
 Routed in {}: {} m, {} bends	Gerouteerd in {}: {} m, {} bochten
 Routing around symbols	Routeren om symbolen heen
 Routing path	Routeringspad
-Routing path {} mm – double-click or Enter to finish	Routeringspad {} mm – dubbelklik of druk op Enter om te voltooien
+Routing path {} – double-click or Enter to finish	Routeringspad {} – dubbelklik of druk op Enter om te voltooien
 Routing paths	Routeringspaden
 Routing the cables and wires again… the routes shown are from before the last change	Kabels en draden worden opnieuw gerouteerd… de getoonde routes zijn van vóór de laatste wijziging
 Row	Rij
@@ -2764,6 +2784,7 @@ Select device	Apparaat selecteren
 Select none	Niets selecteren
 Select objects on the page first	Selecteer eerst objecten op de pagina
 Select on this page	Selecteren op deze pagina
+Select the devices to number on the page.	Selecteer op de pagina de apparaten die genummerd moeten worden.
 Select wire	Draad selecteren
 Select wires on this page	Draden op deze pagina selecteren
 Selection ({})	Selectie ({})
@@ -3478,6 +3499,8 @@ Undo list	Ongedaan-maken-lijst
 Undo {} steps	{} stappen ongedaan maken
 Unexpected answer of the service: {}	Onverwacht antwoord van de dienst: {}
 Ungroup	Groepering opheffen
+Units of the dimensions and of the sizes shown in the 2D views and on mounting layout pages, for all enclosures; sizes are entered in mm	Eenheden van de maatvoering en van de getoonde maten in de 2D-aanzichten en op montagepagina's, voor alle kasten; maten worden in mm ingevoerd
+Units of the layout	Eenheden van de lay-out
 Unknown connection	Onbekende verbinding
 Unknown harness	Onbekende kabelboom
 Unlock all	Alles ontgrendelen
@@ -3562,6 +3585,7 @@ Wall {}, {}	Wand {}, {}
 Wall {}, {} m: drag to move it, a double-click shows it to equip it	Wand {}, {} m: slepen om te verplaatsen, dubbelklik toont hem om uit te rusten
 Wall {}, {} m: the wall shown in the wall view (highlighted); drag to move it	Wand {}, {} m: de wand die in het wandaanzicht wordt getoond (gemarkeerd); slepen om te verplaatsen
 Wall {}, {}, to another room	Wand {}, {}, naar een andere ruimte
+Wall {}: moved by {}	Wand {}: {} verplaatst
 Wall-mounted part	Wandmontage-artikel
 Walls	Wanden
 Walls and ceiling	Wanden en plafond
@@ -3605,6 +3629,7 @@ Whole building	Heel gebouw
 Whole line-up	Hele rij
 Whole page	Hele pagina
 Whole page: {}	Hele pagina: {}
+Whole project	Hele project
 Whole words	Hele woorden
 Width / going	Breedte / aantrede
 Width / height (mm)	Breedte / hoogte (mm)
@@ -3646,6 +3671,7 @@ Wiring space between devices and ducts	Bedradingsruimte tussen apparaten en gote
 With a user account of the server; replaces the access token	Met een gebruikersaccount van de server; vervangt het toegangstoken
 With daylight	Met daglicht
 With everything below it	Met alles eronder
+With everything below it: =A1 takes the devices of =A1.P2 too	Met alles eronder: =A1 neemt ook de apparaten van =A1.P2
 With its middle where the roof was clicked in the 3D view	Met het midden waar in de 3D-weergave op het dak is geklikt
 With the current pages; the approvals so far become void	Met de huidige pagina's; de goedkeuringen tot nu toe vervallen
 With values only	Alleen met waarden
@@ -3673,11 +3699,12 @@ Writes the saved workspaces to a file for another computer	Schrijft de opgeslage
 Writing the cache of the project folder	Cache van de projectmap wordt geschreven
 Writing…	Schrijven…
 X axis	X-as
-X {}  Y {} mm · {}	X {}  Y {} mm · {}
+X {}  Y {} · {}	X {}  Y {} · {}
 Y axis	Y-as
 YYYY-MM-DD	JJJJ-MM-DD
 Year	Jaar
 Year of weather of {} read	Weerjaar van {} gelezen
+You can open it as a copy: the original stays as it is, and Save asks where to put the project.	U kunt het als kopie openen: het origineel blijft ongewijzigd en Opslaan vraagt waar het project moet komen.
 You may only view this project.	Je mag dit project alleen bekijken.
 You may only view {}: nothing can be copied into it.	Je mag {} alleen bekijken: er kan niets naartoe worden gekopieerd.
 You may review this project: comments, markup and approvals, no other changes.	Je mag dit project reviewen: opmerkingen, markeringen en goedkeuringen, geen andere wijzigingen.
@@ -3799,6 +3826,7 @@ vertical	verticaal
 with bus cables	met buskabels
 x y	x y
 x y from the base point · @dx dy or @length<angle from the last point · !x y on the page (always mm, also in grid units; degrees counter-clockwise) · Enter on the empty field ends the shape	x y vanaf het basispunt · @dx dy of @lengte<hoek vanaf het laatste punt · !x y op de pagina (altijd mm, ook in rastereenheden; graden tegen de klok in) · Enter in het lege veld beëindigt de vorm
+x {}, z {}	x {}, z {}
 {}   {} m east, {} m north of the reference point	{}   {} m ten oosten, {} m ten noorden van het referentiepunt
 {}  (door)	{}  (deur)
 {}  (free)	{}  (vrij)
@@ -3866,6 +3894,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} cables	{} kabels
 {} cables, {} %	{} kabels, {} %
 {} cannot be repaired from its backup.	{} kan niet worden gerepareerd vanuit de back-up.
+{} cannot be upgraded where it is, as its original cannot be kept beside it: {}.	{} kan niet ter plaatse worden geconverteerd, omdat het origineel er niet naast kan worden bewaard: {}.
 {} catalog parts added	{} catalogusartikelen toegevoegd
 {} cells changed	{} cellen gewijzigd
 {} cells changed, {} problems: {}	{} cellen gewijzigd, {} problemen: {}
@@ -3897,6 +3926,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} devices added	{} apparaten toegevoegd
 {} devices do not fit	{} apparaten passen niet
 {} devices get a new tag	{} apparaten krijgen een nieuwe aanduiding
+{} devices keep their structure, as their new tags are used already: {}	{} componenten behouden hun structuur, omdat hun nieuwe codes al in gebruik zijn: {}
 {} devices placed, {} wires routed ({} m)	{} apparaten geplaatst, {} draden gerouteerd ({} m)
 {} devices renamed	{} apparaten hernoemd
 {} differences to {}	{} verschillen met {}
@@ -3944,6 +3974,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} is not in the disk image	{} staat niet in de schijfkopie
 {} is not in the parts database yet: import it, then drag it here	{} staat nog niet in de artikeldatabase: importeer het en sleep het dan hierheen
 {} is not made for wall mounting: place it on a mounting rail	{} is niet bedoeld voor wandmontage: plaats het op een rail
+{} is not written over, as its original cannot be kept beside it: {}. Save the project to another place with Save as	{} wordt niet overschreven, omdat het origineel er niet naast kan worden bewaard: {}. Sla het project op een andere plaats op met Opslaan als
 {} is set off by hand; the next click lets it go	{} is handmatig uitgezet; de volgende klik geeft het weer vrij
 {} is set on by hand; the next click lets it go	{} is handmatig aangezet; de volgende klik geeft het weer vrij
 {} items copied	{} elementen gekopieerd
@@ -4008,6 +4039,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} pages, users: {}	{} pagina's, gebruikers: {}
 {} pages; their names start with {}	{} pagina's; hun namen beginnen met {}
 {} parts added to the database	{} artikelen aan de database toegevoegd
+{} parts did not move into the parts folder as they were. Their original data is in {}.	{} artikelen zijn niet ongewijzigd naar de artikelmap verplaatst. Hun oorspronkelijke gegevens staan in {}.
 {} parts of the database updated – synchronize the project parts in parts management	{} artikelen van de database bijgewerkt – synchroniseer de projectartikelen in het artikelbeheer
 {} parts of the network	{} deelnetten
 {} parts were not imported completely	{} artikelen zijn niet volledig geïmporteerd
@@ -4051,7 +4083,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} warnings	{} waarschuwingen
 {} was changed on the project server meanwhile. Your entries are kept; create the copy again to copy the current saved state.	{} is intussen op de projectserver gewijzigd. Je invoer blijft behouden; maak de kopie opnieuw aan om de nu opgeslagen toestand te kopiëren.
 {} was imported into the parts database; its page no longer exists	{} is in de artikeldatabase geïmporteerd; de pagina bestaat niet meer
-{} was not opened: the original could not be kept.	{} is niet geopend: het origineel kon niet worden bewaard.
 {} was repaired. The files as they were: {}	{} is gerepareerd. De bestanden zoals ze waren: {}
 {} was taken there and is now {}.	{} was daar al in gebruik en is nu {}.
 {} was written without what another program changed, and the project stays where it was: {}	{} is geschreven zonder wat een ander programma heeft gewijzigd, en het project blijft waar het was: {}
@@ -4092,6 +4123,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {}: {} addresses changed	{}: {} adressen gewijzigd
 {}: {} changes in the open project (not saved yet)	{}: {} wijzigingen in het geopende project (nog niet opgeslagen)
 {}: {} changes saved	{}: {} wijzigingen opgeslagen
+{}: {} east, {} north, {}° from north	{}: {} oost, {} noord, {}° vanaf het noorden
 {}: {} holes, {} cutouts	{}: {} boringen, {} uitsparingen
 {}: {} is on	{}: {} is aan
 {}: {} slots, ports {}	{}: {} slots, poorten {}

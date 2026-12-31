@@ -88,9 +88,9 @@ fn route(db: &Db, (k, key): (u64, String)) -> Result<Option<RoutedItem>, Error> 
     Ok(db.get(&COMPONENT, k)?.routing.item(&key).cloned())
 }
 
-/// The length in tenths of a millimetre of a route laid.
+/// The length in tenths of a millimetre of a route laid from end to end.
 fn route_length(db: &Db, arg: (u64, String)) -> Result<Option<u32>, Error> {
-    Ok((*db.get(&ROUTE, arg)?).as_ref().filter(|i| i.routed()).map(|i| (i.length * 10.0).round() as u32))
+    Ok((*db.get(&ROUTE, arg)?).as_ref().filter(|i| i.whole()).map(|i| (i.length * 10.0).round() as u32))
 }
 
 fn find(parent: &mut [usize], mut i: usize) -> usize {
@@ -324,7 +324,7 @@ impl RouteQueries {
         Some(item)
     }
 
-    /// The length in tenths of a millimetre of the route of `key`, if it is routed.
+    /// The length in tenths of a millimetre of the route of `key`, if it is routed from end to end.
     pub fn route_length(&self, key: &str) -> Option<u32> {
         let k = *self.owner.get(key)?;
         *self.db.get(&LENGTH, (k, key.to_string())).ok()?

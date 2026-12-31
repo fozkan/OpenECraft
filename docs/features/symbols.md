@@ -81,7 +81,7 @@ drawn otherwise.
 **US conventions** are off in a new project, which is metric. *File › New › New project
 from template* has the option *US: inches, NFPA symbols and ladder rungs* (command
 `adopt_us_conventions`): lengths, coordinates and new dimensions are given in inches
-(project property *Units of measurement*), the NFPA symbols come before the other
+(project property *Units of measurement*), the panel layout shows inches, the NFPA symbols come before the other
 standards and the pages without a frame of their own take the frame *Tabloid ladder
 (NFPA)* (11 x 17 in). Its rows are rungs numbered after the page, down the left ladder
 and then the right one: page 20 has the rungs 2001 to 2030 and 2031 to 2060, and cross

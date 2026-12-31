@@ -283,6 +283,30 @@ los muestran.
   superior sobre la inferior.
 - Salto entre un dispositivo en el esquema y su posición en el diseño del armario.
 
+## Cotas y unidades
+
+*Espacio de montaje › Cota* dibuja cotas en la cara mostrada en la vista frontal, en la
+placa de montaje, las puertas, las paredes y los planos de montaje: **Horizontal**,
+**Vertical** o **Alineada**. Haga clic en los dos puntos y luego donde va la línea. Un
+extremo se ajusta a las esquinas, los bordes y el centro de los elementos, a sus taladros y
+puntos de montaje, a la superficie de montaje y a las esquinas del armario, y en otro lugar
+a la cuadrícula. Un extremo en un punto de un elemento o de la superficie de montaje lo
+sigue cuando se mueve o cambia de tamaño; cuando el elemento se elimina, el extremo se queda
+donde estaba.
+
+Un clic selecciona una cota. Arrastre sus extremos o su línea, cambie su dirección y la
+distancia de su línea en las propiedades, o elimínela con *Supr*. Las cotas están también en
+las páginas de distribución de montaje, con todo lo que se exporta o imprime de ellas.
+
+*Unidades del montaje* en las propiedades de un armario o de una sala elige milímetros,
+pulgadas decimales (`23.62 in`) o pulgadas con fracciones hasta 1/16 (`23 5/8"`) para todo
+el montaje: sus cotas, *Medir* en el plano de situación, los tamaños y coordenadas mostrados
+en las vistas 2D y los tamaños de las páginas de distribución de montaje. Los campos para
+introducir tamaños y la vista 3D siguen en mm, la unidad en que se guarda.
+
+Comandos: `add_panel_dimension`, `edit_panel_dimension`, `delete_panel_dimension`,
+`list_panel_dimensions` y `set_layout_units`.
+
 ## Comprobaciones de colisión y de límites
 
 Solapamientos, fuera de la placa, demasiado profundo para la envolvente incluida una
@@ -417,7 +441,13 @@ importación las vuelve a leer.
 Cada conexión del esquema entre dispositivos colocados se tiende desde su punto de
 conexión (dispositivos girados, bloques auxiliares, borne a borne) hasta la canaleta
 hacia la que mira el borne y a través de la red de canaletas (camino más corto) → lista
-de hilos con longitudes, hilos mostrados en 2D / 3D.
+de hilos con longitudes, hilos mostrados en 2D / 3D. Un hilo entre dos puntos de conexión de
+un mismo dispositivo colocado entero (un puente en un relé, un puente de cable en un regletero)
+no entra en las canaletas: mide lo que el camino de un punto al otro en el dispositivo, más la
+reserva de hilo. Una regla de tendido propia de ese hilo todavía puede llevarlo por una
+canaleta. Con *Tender los puentes por las canaletas* en las reglas de tendido
+(`jumpers_in_ducts` de `routing_rules`, desactivado en un proyecto nuevo) todos estos hilos
+pasan por las canaletas como los demás.
 
 **Grados de llenado de las canaletas**: secciones de los hilos tendidos (con
 aislamiento), de los cables y de los tubos frente a la sección interior de la canaleta
@@ -1673,7 +1703,10 @@ de curvatura.
 
 Un cable entre dos armarios que no están en ninguna sala común se tiende en cada uno de
 ellos hasta una de sus entradas de cables (una nota indica que el camino entre ellos no
-forma parte del diseño); cada cable toma una entrada propia cuando hay suficientes que le
+forma parte del diseño). Queda *tendido en parte*: la longitud de la parte conocida figura en
+su estado, y ninguna lista la da como longitud del cable (`list_routing` y `show_route`:
+`length_mm` es null, `part_length_mm` la contiene), hasta que ambos estén en una misma sala.
+Lo mismo vale para las mangueras. Cada cable toma una entrada propia cuando hay suficientes que le
 sirvan. Los cables que pasan por una misma brida de entrada de cables atraviesan su
 membrana (dato de artículo `Cutout`) uno junto a otro, cada uno en un lugar propio,
 separados el grosor del cable más un centímetro: el lugar libre más cercano a donde se
@@ -1858,6 +1891,11 @@ donde el otro recorrido pasa más cerca de ellos, también cuando se tiende de o
 Los puntos de paso de antes y después son suyos. Uno en el tramo junto al otro recorrido
 pone fin al seguimiento: conserva su camino como puntos de paso. Un hilo o un cable a la
 puerta puede seguir a otro en la puerta, en el armario o en ambos.
+
+Los recorridos tendidos a mano se quedan donde están: cuando uno de ellos se tiende de otra
+manera, recibe otros puntos de paso o vuelve al enrutado automático, los demás conservan su camino
+y el cambiado se aparta de ellos. Cuando se mueve un dispositivo, solo lo siguen los extremos de
+los hilos que llegan a él. El archivo del proyecto guarda estos caminos.
 
 Comandos: `add_control_point` y `move_control_point` admiten `face` (y `z`, cuánto está
 separado el punto de ella) o `duct` y `side`, `add_control_point` también `before` y `slant`; `set_route_slant`

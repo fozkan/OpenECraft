@@ -131,7 +131,7 @@ pub struct ImportPreviewUi {
     pub checked: BTreeSet<String>,
     /// Show the rows the import leaves as they are.
     pub show_unchanged: bool,
-    /// Only the rows whose tag or ID contains this.
+    /// Only the rows whose tag, ID or note contains this.
     pub filter: String,
     /// The import scheme of the project the file is read with; empty: none.
     pub scheme: String,
@@ -334,7 +334,7 @@ impl ImportPreviewUi {
             if p.whole {
                 self.checked = p.rows.iter().filter(|r| selectable(r)).map(|r| r.key.clone()).collect();
             } else if self.fresh {
-                self.checked = p.rows.iter().filter(|r| ticked_first(r)).map(|r| r.key.clone()).collect();
+                self.checked = p.rows.iter().filter(|r| ticked_first(r) && (p.ticked.is_empty() || p.ticked.contains(&r.key))).map(|r| r.key.clone()).collect();
             } else {
                 let ticks: BTreeSet<&String> = p.rows.iter().filter(|r| selectable(r)).map(|r| &r.key).collect();
                 self.checked.retain(|k| ticks.contains(k));
@@ -612,7 +612,7 @@ pub fn import_preview_pane(session: &mut Session, st: &mut ImportPreviewUi, ui: 
                     .rows
                     .iter()
                     .filter(|r| st.show_unchanged || r.action != Action::Unchanged || r.records_key)
-                    .filter(|r| filter.is_empty() || r.key.to_lowercase().contains(&filter) || r.foreign.to_lowercase().contains(&filter))
+                    .filter(|r| filter.is_empty() || r.key.to_lowercase().contains(&filter) || r.foreign.to_lowercase().contains(&filter) || r.reason.to_lowercase().contains(&filter))
                     .collect();
                 // Grouped by what happens to them, in the order of the file within a group.
                 rows.sort_by_key(|r| group(r.action));

@@ -74,6 +74,7 @@ A text of {} runs into the title block	{} egyik szövege belelóg a szövegmező
 A three-phase motor in both directions with interlocked contactors: power and control circuit sized from the motor power, optional report pages	Háromfázisú motor mindkét forgásirányban, reteszelt mágneskapcsolókkal: fő- és vezérlőáramkör a motor teljesítményéből méretezve, választható kimutatásoldalak
 A three-phase motor started in star and run in delta: power and control circuit sized from the motor power, optional report pages	Csillagban induló és deltában járó háromfázisú motor: fő- és vezérlőáramkör a motor teljesítményéből méretezve, választható kimutatásoldalak
 A three-phase motor switched on directly: power and control circuit sized from the motor power, optional terminal diagram, connection list, device list and bill of materials	Közvetlenül bekapcsolt háromfázisú motor: fő- és vezérlőáramkör a motor teljesítményéből méretezve, választható sorkapocsterv, összeköttetéslista, készüléklista és anyagjegyzék
+A ticked symbol goes into the project with all its variants: tick only the symbols you need of a large library.	A kijelölt szimbólum minden változatával a projektbe kerül: nagy könyvtárból csak a szükséges szimbólumokat jelöld ki.
 A title block needs a name	A szövegmezőnek névre van szüksége
 A value expected at the end of the program	A program végén érték várható
 A value expected instead of {}	{} helyett érték várható
@@ -610,6 +611,7 @@ ECLASS class	ECLASS-osztály
 EMC	EMC
 EMC cable gland	EMC-kábeltömszelence
 EMC environment	EMC-környezet
+EPLAN symbol library (.esl, .epj)	EPLAN szimbólumkönyvtár (.esl, .epj)
 ERP	ERP
 ERP item master and bill of materials (CSV)	ERP-cikktörzs és anyagjegyzék (CSV)
 ETIM class	ETIM-osztály
@@ -960,6 +962,8 @@ In engineering	Tervezés alatt
 In production	Gyártás alatt
 In the ceiling, along the walls	A mennyezetben, a falak mentén
 In the floor, along the walls	A padlóban, a falak mentén
+Inches, decimal	Hüvelyk, tizedes
+Inches, fractions	Hüvelyk, törtek
 Incoming supply	Betáp
 Indicator lamp	Jelzőlámpa
 Indicator lamp HL (GB)	Jelzőlámpa HL (GB)
@@ -1064,6 +1068,7 @@ Kilovolt-ampere	Kilovoltamper
 Kilowatt	Kilowatt
 Kilowatt-hour	Kilowattóra
 Kitchen	Konyha
+L = {}	L = {}
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	Feliratozási séma (alapértelmezés: a projektben kiválasztott séma)
 Labeling scheme {} comes from standard {}, further down the list than {}	A(z) {} feliratozási séma a(z) {} szabványból származik, a listában lejjebb, mint a(z) {}
@@ -1222,6 +1227,7 @@ Meters, current transformers and drives in the main circuit	Mérőműszerek, ár
 Metric horsepower	Lóerő (metrikus)
 Milliampere	Milliamper
 Millibar	Millibar
+Millimetres	Milliméter
 Millisecond	Milliszekundum
 Millivolt	Millivolt
 Minimum	Minimum
@@ -2314,6 +2320,7 @@ The embedded copy of the reference drawing is damaged	A referenciarajz beágyazo
 The embedded document {} is damaged	A(z) {} beágyazott dokumentum sérült
 The export profile {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	A(z) {} exportálási profil a(z) {} szabványból származik: a projekt sajátjának módosításához távolítsa el a szabványból, vagy vegye ki a szabványt a listából
 The eyes of an observer are at least 300 mm above the floor and below the ceiling at {} mm	A megfigyelő szeme legalább 300 mm-rel van a padló felett és a mennyezet alatt {} mm-nél
+The file holds no symbols: export the symbol library itself in EPLAN	A fájl nem tartalmaz szimbólumot: magát a szimbólumkönyvtárat exportáld az EPLAN-ban
 The file is damaged or not a project of Elektroplanung	A fájl sérült, vagy nem Elektroplanung-projekt
 The file is empty	A fájl üres
 The file is named after client {}, which has no file {}	A fájl a(z) {} kliensről kapta a nevét, amelynek nincs {} fájlja
@@ -2453,6 +2460,7 @@ The working plane has to lie between the floor and the ceiling at {} mm	A munkas
 The year of weather does not hold the 8760 hours of a year	Az időjárási év nem tartalmazza az év 8760 óráját
 There is no element at place {}	A(z) {}. helyen nincs elem
 There is no mounting rail on the face of the device	A készülék felületén nincs szerelősín
+There is no write access to the folder {}	Nincs írási hozzáférés a következő mappához: {}
 Thermal overload relay	Hőkioldós túlterhelésrelé
 Thermal overload relay 1-pole	Termikus túlterhelésrelé, 1 pólusú
 Thermal overload relay 2-pole	Termikus túlterhelésrelé, 2 pólusú
@@ -2554,6 +2562,7 @@ Twin ferrule {} mm² {}	Iker érvéghüvely {} mm² {}
 Twin ferrules	Iker érvéghüvelyek
 Two connection points are named {}.	Két csatlakozási pont neve {}.
 Two connection symbols on page {} lie on the same point	A(z) {}. lapon két kapcsolati szimbólum ugyanazon a ponton fekszik
+Two devices of this run would get the tag {}	A számozás két készüléke kapná a(z) {} azonosítót
 Two pages would get the same name	Két oldal ugyanazt a nevet kapná
 Two points of an escape route lie on each other	A menekülési útvonal két pontja egymáson fekszik
 Two-way switch (installation)	Váltókapcsoló (installációs)
@@ -2781,6 +2790,7 @@ orange	narancs
 over the door hinge, direct	az ajtózsanéron át, közvetlenül
 over the door hinge, via cable ducts	az ajtózsanéron át, kábelcsatornákon keresztül
 page properties	oldaltulajdonságok
+partly routed: {} mm to the cable entries	részben fektetve: {} mm a kábelbevezetésekig
 perceptible	észrevehető
 pigtail {} mm	pigtail {} mm
 pilot	vezérlő
@@ -2880,6 +2890,7 @@ yellow	sárga
 {} is declared twice	A(z) {} kétszer van deklarálva
 {} is defined twice	A(z) {} kétszer van definiálva
 {} is inside the region {} but has another structure	{} a(z) {} tartományban van, de más a struktúrája
+{} is joined with {}: the supply is grounded	{} és {} össze van kötve: a tápellátás földelt
 {} is neither the protective device nor a device of the circuit of {}	A(z) {} se nem védőkészülék, se nem a(z) {} áramkörének készüléke
 {} is no ID: an ID is a whole number of a client and a counter	{} nem azonosító: az azonosító egy kliensből és egy számlálóból álló egész szám
 {} is no cabinet: only cabinets have mounting planes	{} nem szekrény: csak szekrényeknek van szerelősíkjuk
@@ -2939,8 +2950,11 @@ yellow	sárga
 {} sheets are floor plans with {} rooms, {} doors and {} devices in them	{} lap alaprajz: {} helyiség, {} ajtó és {} készülék van rajtuk
 {} single part assignments converted to part lists	{} egyedi alkatrész-hozzárendelés alkatrészlistává alakítva
 {} stands outside the plot boundary	{} a telekhatáron kívül áll
+{} symbol variants the parts of the project wait for are not in the file	{} szimbólumváltozat nincs a fájlban, amelyre a projekt alkatrészei várnak
+{} symbols are drawn differently in the project and stay as they are there	{} szimbólum másképp van rajzolva a projektben, és ott változatlan marad
 {} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	{} szimbólum vagy szimbólum-alapérték olyan tulajdonságelrendezést nevez meg, amely már a projekt egyik szabványában sincs meg: rendeljen hozzá másikat, vagy állítsa vissza a fájlját
 {} symbols show other texts than their property arrangement {} places: place it again at all symbols using it, which keeps texts changed at a symbol	{} szimbólum más szövegeket mutat, mint amelyeket a tulajdonságelrendezése ({}) elhelyez: helyezze el újra minden azt használó szimbólumon; a szimbólumon módosított szövegek megmaradnak
+{} symbols the parts of the project wait for are ticked. Import the parts again afterwards to use them.	{} szimbólum ki van jelölve, amelyre a projekt alkatrészei várnak. Utána importáld újra az alkatrészeket, hogy használják őket.
 {} symbols, {} wires, {} texts / graphics	{} szimbólum, {} vezeték, {} szöveg / grafika
 {} takes a colour written #rrggbb, not {}	{} #rrggbb formában írt színt fogad el, nem {}
 {} takes a number	{} számot fogad
@@ -2967,6 +2981,7 @@ yellow	sárga
 {} {}: bends closer than the bend radius ({} mm)	{} {}: a hajlítások szűkebbek a hajlítási sugárnál ({} mm)
 {} {}: its control points leave no room to bend with its radius of {} mm. It is laid without its control points; move them further apart.	{} {}: a támpontjai nem hagynak helyet a(z) {} mm sugarú hajlításra. A támpontjai nélkül lesz fektetve; helyezze őket távolabb egymástól.
 {} – {}: connected in the single-line diagram but not in the schematic	{} – {}: az egyvonalas rajzon összekötve, a kapcsolási rajzon nem
+{}, L = {}	{}, L = {}
 {}, MPP tracker {}: its strings differ in voltage ({} V and {} V)	{}, {}. MPP-követő: stringjei feszültsége eltér ({} V és {} V)
 {}, MPP tracker {}: the strings deliver {} A, more than the {} A it uses (the power is limited)	{}, {}. MPP-követő: a stringek {} A-t adnak, többet az általa hasznosított {} A-nél (a teljesítmény korlátozódik)
 {}, MPP tracker {}: the strings reach a short-circuit current of {} A, more than the {} A it takes	{}, {}. MPP-követő: a stringek zárlati árama {} A, több az általa elviselt {} A-nél

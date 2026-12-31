@@ -115,7 +115,7 @@ impl App {
 
     /// Does what the Pages pane asked; the drop of a page or section, which may go to the window of another project.
     fn pages_asked(&mut self, ctx: &egui::Context, out: PagesOut) {
-        let dropped = self.page_drop(&out.painter, &out.probe).map_or(PageAction::None, PageAction::Section);
+        let dropped = self.page_drop(&out.painter, &out.probe);
         match out.action.or(dropped) {
             PageAction::Goto(i) => self.goto_page(i, 0),
             PageAction::SwitchedOff(id) => self.open_switched_off_page(id),
@@ -126,6 +126,7 @@ impl App {
             PageAction::Lock(target, false) => self.remote.lock(vec![target]),
             PageAction::Table => self.open_table(openecraft_core::tables::TableKind::Pages, ""),
             PageAction::Section(a) => self.section_action(ctx, a),
+            PageAction::Structure(i, to) => self.ask_page_move(ctx, i, &to),
             PageAction::Run(i, cmd) => {
                 self.goto_page(i, 0);
                 self.run(ctx, cmd);

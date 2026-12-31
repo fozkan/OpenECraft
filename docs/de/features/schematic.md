@@ -280,7 +280,7 @@ von mehreren Hauptfunktionen seines Geräts nennen und eine Hauptfunktion nur ih
 erste Gerätebox, statt der Liste. Eine Funktion außerhalb des Plotrahmens wird nur mit
 ihrer Seite genannt (`/3`); die Querverweise an ihr zeigen weiter Seite und Spalte der
 Funktionen innerhalb. *Querverweise* in der *Eigenschaftsplatzierung* einer Funktion
-und im Reiter *Betriebsmittel* eines Geräts schaltet die Querverweise: *Automatisch*
+und im Reiter *Daten* eines Geräts schaltet die Querverweise: *Automatisch*
 wie bisher gezeichnet, *Nie* keine, *Immer* auch die, die eine Funktion desselben
 Geräts direkt daneben schon zeigt; eine Funktion ohne eigenen Wert übernimmt den ihres
 Geräts (die Eigenschaften `function.xref_display` und
@@ -445,6 +445,8 @@ angehängte Leitungsenden folgen. Befehle: `align_items`, `distribute_items`, `c
 Texte, Bilder und Formen über oder unter die anderen ihrer Art (Befehle `bring_to_front`,
 `send_to_back`); *Eine Ebene nach vorn* und *Eine Ebene nach hinten* gehen nur an dem nächsten vorbei, das sie überdeckt
 (`bring_forward`, `send_backward`). Das Kontextmenü der Seite hat alle vier unter *Reihenfolge*.
+*Eigenschaften…* (F2) im selben Menü öffnet die Eigenschaften dessen, was ausgewählt ist, und *Ebene* zeigt die Ebenen mit einem
+Häkchen an der aktuellen und legt alle ausgewählten Texte, Formen, Maße und Bilder in einem Rückgängig-Schritt auf die angeklickte.
 
 **Koordinaten** (*Bearbeiten › Koordinaten*): *Koordinaten eingeben…* (F8) öffnet ein
 kleines Fenster, während ein Werkzeug zum Platzieren oder Zeichnen oder *Basispunkt

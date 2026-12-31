@@ -452,7 +452,7 @@ fn layout_points(an: &dyn Wired, w: &HarnessWire) -> Option<Vec<V3>> {
         let i = an.wiring().iter().position(|rw| (rw.from == a && rw.to == b) || (rw.from == b && rw.to == a))?;
         points_of(an, w, Some(i), an.routing().items.iter().position(|it| it.wire == Some(i) && it.routed())?)
     } else {
-        points_of(an, w, None, an.routing().items.iter().position(|it| it.wire.is_none() && it.key == w.cable && it.routed())?)
+        points_of(an, w, None, an.routing().items.iter().position(|it| it.wire.is_none() && it.key == w.cable && it.whole())?)
     }
 }
 

@@ -33,6 +33,7 @@ fn wire(cross_section: &str, runs: &[(f32, f32)]) -> RoutedWire {
             space: Vec::new(),
             looped: false,
             lift: 0.0,
+            lanes: Vec::new(),
         },
         length: 0.0,
         items: (1, 2),
@@ -111,7 +112,7 @@ fn wires_avoid_overfull_ducts() {
     // Only wires on the mounting plate are routed again (door routes stay the shortest).
     let on_plate = |prj: &Project, f: &&DuctFill| prj.layout.enclosures[f.enclosure].item(f.duct).is_some_and(|d| d.face == openecraft_core::panel::Face::Plate);
     let fullest = before.duct_fill.iter().filter(|f| on_plate(&prj, f)).map(|f| f.percent).fold(0.0, f32::max);
-    prj.layout.duct_fill_limit = fullest * 0.6;
+    prj.layout.duct_fill_limit = fullest * 0.5;
     let after = Analysis::build(&prj);
     assert_eq!(after.wiring.len(), before.wiring.len());
     let moved: Vec<&RoutedWire> = after

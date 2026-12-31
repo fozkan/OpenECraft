@@ -82,7 +82,9 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   write keeps the original as `<file>.format<N>.bak` (`<folder>.format<N>.bak`, a copy of
   the whole folder without `.git`, for a project folder or split project) and then writes
   the current format; older versions of OpenECraft, also those of colleagues, cannot open
-  the upgraded project. `--project` reads it but refuses to write it without `--upgrade`
+  the upgraded project. Where the original cannot be kept (no write access to the folder, a full
+  disk), nothing is written and the error says why: write the project to another folder with
+  `save_project --path` or `convert_project --output`; the original stays as it is. `--project` reads it but refuses to write it without `--upgrade`
   (`run_script` too): pass that, or upgrade it with `convert_project`, which keeps the original the same way and converts a project folder
   in place. `vault_open --path` asks for `upgrade` when the local project at `path` is of
   an older format, and keeps it the same way. `batch_project_properties` does not rewrite

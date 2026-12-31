@@ -255,3 +255,15 @@ fn main_contacts_of_contactors_have_the_half_circle_left_of_the_fixed_contact() 
         }
     }
 }
+
+#[test]
+fn a_class_names_the_kind_all_its_shipped_functions_have() {
+    let main = Func::Main { mirror: false };
+    assert_eq!([2, 5, 8].map(|n| kind_of_class("residual_current_device", main, n)), [Some(FnKind::ResidualCurrent); 3], "whatever its poles");
+    assert_eq!([2, 4, 5, 8].map(|n| kind_of_class("miniature_circuit_breaker", main, n)), [Some(FnKind::Breaker1), Some(FnKind::Breaker2), None, Some(FnKind::Breaker4)], "by its poles");
+    // One of its symbols says no kind, one is of no device, one is unknown.
+    for class in ["plug", "manual_switch", "relay", "", "gone"] {
+        assert_eq!(kind_of_class(class, main, 2), None, "{class}");
+    }
+    assert_eq!(kind_of_class("residual_current_device", Func::Overview, 2), None);
+}

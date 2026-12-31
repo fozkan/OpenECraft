@@ -291,6 +291,31 @@ Anreihungen, Räume des Gebäudes mit ihren bodenstehenden Geräten und Rohrtras
 - Sprung zwischen einem Betriebsmittel im Schaltplan und seinem Platz im
   Schaltschrankaufbau.
 
+## Bemaßungen und Einheiten
+
+*Layoutbereich › Bemaßung* zeichnet Bemaßungen auf die in der Frontansicht gezeigte
+Fläche, auf die Montageplatte, die Türen, die Wände und die Montageebenen: **Horizontal**,
+**Vertikal** oder **Ausgerichtet**. Klicken Sie die beiden Punkte an, dann die Lage der
+Linie. Ein Ende rastet an den Ecken, Kanten und der Mitte der Elemente ein, an ihren
+Bohrungen und Montagepunkten, an der Montagefläche und den Ecken des Gehäuses, sonst am
+Raster. Ein Ende auf einem Punkt eines Elements oder der Montagefläche folgt ihm, wenn es
+verschoben wird oder seine Größe ändert; wird das Element gelöscht, bleibt das Ende, wo es
+war.
+
+Ein Klick wählt eine Bemaßung aus. Ziehen Sie ihre Enden oder ihre Linie, ändern Sie ihre
+Richtung und den Abstand ihrer Linie in den Eigenschaften, oder löschen Sie sie mit *Entf*.
+Die Bemaßungen stehen auch auf den Montageplanseiten, mit allem, was daraus exportiert
+oder gedruckt wird.
+
+*Einheiten des Aufbaus* in den Eigenschaften eines Gehäuses oder Raums legt Millimeter,
+Dezimalzoll (`23.62 in`) oder Zoll mit Brüchen bis 1/16 (`23 5/8"`) für den ganzen Aufbau
+fest: für seine Bemaßungen, *Messen* im Lageplan, die in den 2D-Ansichten gezeigten Größen
+und Koordinaten und die Größen auf Montageplanseiten. Eingabefelder für Größen und die
+3D-Ansicht bleiben in mm; so wird auch gespeichert.
+
+Befehle: `add_panel_dimension`, `edit_panel_dimension`, `delete_panel_dimension`,
+`list_panel_dimensions` und `set_layout_units`.
+
 ## Kollisions- und Grenzprüfungen
 
 Überlappungen, außerhalb der Platte, zu tief für das Gehäuse einschließlich eines
@@ -426,7 +451,14 @@ Flügel (`door_leaves`) und für alles auf der Tür seinen Flügel und seinen Pl
 Jede Schaltplanverbindung zwischen platzierten Betriebsmitteln wird von ihrem
 Anschlusspunkt (gedrehte Betriebsmittel, Hilfsschalterblöcke, Klemme für Klemme) in den
 Kanal geführt, dem die Klemme zugewandt ist, und durch das Kabelkanalnetz (kürzester
-Weg) → Leitungsliste mit Längen, Drähte in 2D / 3D dargestellt.
+Weg) → Leitungsliste mit Längen, Drähte in 2D / 3D dargestellt. Ein Draht zwischen zwei
+Anschlusspunkten eines als Ganzes platzierten Betriebsmittels (eine Brücke an einem Relais,
+eine Drahtbrücke an einer Klemmenleiste) führt nicht in die Kanäle: Er ist so lang wie der
+Weg von einem Punkt zum anderen am Betriebsmittel, zuzüglich der Leitungsreserve. Eine
+Verlegeregel für diesen Draht kann ihn weiterhin durch einen Kanal führen.
+Mit *Brücken durch die Kabelkanäle verlegen* in den Verlegeregeln (`jumpers_in_ducts` von
+`routing_rules`, in einem neuen Projekt aus) laufen alle diese Drähte wie die anderen durch
+die Kanäle.
 
 **Füllgrade der Kabelkanäle**: Querschnitte der verlegten Drähte (mit Isolierung),
 Kabel und Schläuche gegenüber dem Querschnitt im Inneren des Kanals (zwischen seinen
@@ -1673,7 +1705,10 @@ erlaubt.
 
 Ein Kabel zwischen zwei Schränken, die in keinem gemeinsamen Raum stehen, wird in jedem
 von ihnen zu einer seiner Kabeleinführungen verlegt (ein Hinweis sagt, dass der Weg
-dazwischen nicht Teil des Layouts ist); jedes Kabel nimmt eine eigene Einführung, wo es
+dazwischen nicht Teil des Layouts ist). Es ist *teilweise verlegt*: Die Länge des bekannten
+Teils steht in seinem Status, und keine Liste gibt sie als Länge des Kabels an
+(`list_routing` und `show_route`: `length_mm` ist null, `part_length_mm` enthält sie), bis
+beide in einem Raum stehen. Das gilt ebenso für Schläuche. Jedes Kabel nimmt eine eigene Einführung, wo es
 genug passende gibt. Die Kabel durch einen Kabeleinführungsflansch gehen nebeneinander
 durch dessen Membran (Artikeldaten `Cutout`), jedes an einem eigenen Platz, um die
 Dicke des Kabels und einen Zentimeter auseinander: der freie Platz, der der Richtung
@@ -1862,6 +1897,11 @@ die andere Verlegung am nächsten kommt, auch wenn diese anders verlegt wird. St
 davor und danach sind ihre eigenen. Einer auf dem Stück neben der anderen Verlegung
 beendet das Folgen: Sie behält ihren Weg als Stützpunkte. Eine Leitung oder ein Kabel
 zur Tür kann einer anderen Verlegung auf der Tür folgen, im Schrank oder beides.
+
+Von Hand verlegte Wege bleiben, wo sie liegen: Wird einer davon anders verlegt, bekommt er andere
+Stützpunkte oder geht er zurück an die Automatik, behalten die übrigen ihren Weg, und der geänderte
+weicht ihnen aus. Wird ein Gerät verschoben, gehen nur die Enden der Leitungen daran mit.
+Die Projektdatei bewahrt diese Wege auf.
 
 Befehle: `add_control_point` und `move_control_point` nehmen `face` (und `z`, wie weit
 der Punkt von ihr abgehoben ist) oder `duct` und `side`, `add_control_point` auch `before` und `slant`;

@@ -7,6 +7,7 @@ use super::{device_rotation, face_point, pairs, Enclosure, PanelItem};
 use crate::issue::{Issue, Severity};
 use crate::model::panel::{Axis, Constraint, ConstraintKind, ConstraintRef};
 use crate::model::Project;
+use crate::parts::Part;
 use openecraft_i18n::tr_fmt;
 
 /// Key of the point every item has: its left top corner on its mounting surface.
@@ -34,11 +35,15 @@ impl Evaluation {
 /// mounting points ([`pairs`]). The nine points of a surface and the drill holes are those on
 /// the item's back.
 pub fn point(prj: &Project, e: &Enclosure, item: &PanelItem, key: &str) -> Option<[f32; 3]> {
-    let on_face = match key {
-        ORIGIN => [item.x, item.y, item.z],
-        _ => pairs::handles(item, item.rail_vertical, &prj.parts).into_iter().chain(pairs::receivers(item, &prj.parts)).find(|m| m.key == key && m.to.is_none())?.at,
-    };
-    Some(face_point(e, item.face, on_face))
+    Some(face_point(e, item.face, point_on(&prj.parts, item, key)?))
+}
+
+/// [`point`] in the coordinates of the item's face.
+pub(super) fn point_on(parts: &[Part], item: &PanelItem, key: &str) -> Option<[f32; 3]> {
+    if key == ORIGIN {
+        return Some([item.x, item.y, item.z]);
+    }
+    pairs::handles(item, item.rail_vertical, parts).into_iter().chain(pairs::receivers(item, parts)).find(|m| m.key == key && m.to.is_none()).map(|m| m.at)
 }
 
 /// How an item is turned on its face, degrees; a rail, duct or busbar that runs down is turned by 90,
@@ -80,9 +85,10 @@ pub fn evaluate(prj: &Project, e: &Enclosure, c: &Constraint) -> Option<Evaluati
     }
 }
 
-/// The constraints of an item `old` that was replaced by `new` (a device placed anew).
+/// The constraints and dimensions of an item `old` that was replaced by `new` (a device placed anew).
 pub fn replace_item(e: &mut Enclosure, old: u64, new: u64) {
-    e.constraints.iter_mut().flat_map(|c| &mut c.refs).filter(|r| r.item == old).for_each(|r| r.item = new);
+    let ends = e.face_dimensions.iter_mut().flat_map(|d| [&mut d.a, &mut d.b]).filter_map(|end| end.on.as_mut());
+    e.constraints.iter_mut().flat_map(|c| &mut c.refs).chain(ends).filter(|r| r.item == old).for_each(|r| r.item = new);
 }
 
 /// A warning for each driving constraint that does not hold or names an item that is gone.

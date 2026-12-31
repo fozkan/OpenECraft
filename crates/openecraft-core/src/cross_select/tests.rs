@@ -291,3 +291,18 @@ fn a_coil_selected_on_one_page_marks_its_contacts_on_another() {
     assert!(same_devices(&prj, page, &BTreeSet::new(), other).is_empty());
     assert!(same_devices(&prj, page, &one(sym), prj.pages.len()).is_empty());
 }
+
+#[test]
+fn an_upper_level_is_deleted_without_the_block_it_stands_on() {
+    let (mut prj, terminal, _, item, other) = terminal_drawn_twice();
+    let upper = crate::strips::terminals(&prj, "-X1").into_iter().map(|t| (t.page, prj.pages[t.page].symbols[t.sym].clone())).find(|(_, s)| s.id != terminal && prj.layout.enclosures[0].item(other).is_some_and(|i| i.terminal == s.label)).unwrap();
+    prj.layout.enclosures[0].items.retain(|i| i.id != other);
+    let s = prj.pages[upper.0].symbols.iter_mut().find(|s| s.id == upper.1.id).unwrap();
+    (s.level, s.block) = (Some(2), terminal);
+    let s = s.clone();
+    assert_eq!(panel::locate_symbol(&prj, &s).map(|(_, i)| i.id), Some(item));
+    delete_completely(&mut prj, &[], &[(upper.0, s.id)]);
+    assert!(prj.layout.enclosures[0].item(item).is_some(), "the block stays for the terminal below");
+    assert!(prj.pages.iter().flat_map(|p| &p.symbols).any(|s| s.id == terminal));
+    assert!(prj.pages.iter().flat_map(|p| &p.symbols).all(|x| x.id != s.id));
+}

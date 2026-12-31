@@ -392,6 +392,46 @@ fn a_project_folder_of_an_older_format_is_read_freely_and_written_only_with_upgr
     assert_ne!(relative_bytes(&dir.join("plant")), before);
 }
 
+/// The original cannot be kept (the name of the copy is longer than file systems allow): nothing is written over it, the
+/// error names the way out, and both ways work.
+#[test]
+fn an_older_project_whose_original_cannot_be_kept_is_written_elsewhere() {
+    let dir = temp_dir("project-older-not-kept");
+    let (file, folder) = (dir.join(format!("{}.oec", "x".repeat(243))), dir.join("x".repeat(250)));
+    std::fs::write(&file, OLD).unwrap();
+    let manifest = folder.join("plant.oecproj");
+    run(&mut session(), "new_project", json!({ "name": "Plant", "path": manifest.to_str().unwrap() })).unwrap();
+    make_older(&folder.join("project.json"));
+    let before = (std::fs::read(&file).unwrap(), relative_bytes(&folder));
+    for (kind, path) in [("file", file.to_str().unwrap()), ("folder", manifest.to_str().unwrap())] {
+        let named = |e: &str| e.contains("Cannot write") && e.contains("save_project") && e.contains("convert_project");
+        let e = run(&mut session(), "convert_project", json!({ "path": path })).unwrap_err();
+        assert!(named(&e), "{kind}: {e}");
+        let mut s = session();
+        run(&mut s, "open_project", json!({ "path": path, "upgrade": true })).unwrap();
+        let out = run(&mut s, "set_project_info", json!({ "company": "ACME" })).unwrap();
+        // A change of a folder is written at once.
+        assert_eq!(out["warning"].as_str().is_some_and(named), kind == "folder", "{kind}: {out}");
+        let e = run(&mut s, "save_project", json!({})).unwrap_err();
+        assert!(named(&e), "{kind}: {e}");
+        let ext = path.rsplit('.').next().unwrap();
+        let (saved, converted) = (dir.join(format!("saved-{kind}")), dir.join(format!("converted-{kind}")));
+        for (at, tool, arg) in [(&saved, "save_project", "path"), (&converted, "convert_project", "output")] {
+            std::fs::create_dir_all(at).unwrap();
+            let to = at.join(format!("plant.{ext}")).display().to_string();
+            let mut args = json!({ arg: to });
+            if tool == "convert_project" {
+                args["path"] = path.into();
+            }
+            run(&mut s, tool, args).unwrap_or_else(|e| panic!("{kind}, {tool}: {e}"));
+            let mut read = session();
+            read.open(&to).unwrap();
+            assert_eq!(read.project().unwrap().info.company, if tool == "save_project" { "ACME" } else { "" }, "{kind}, {tool}");
+        }
+        assert_eq!((std::fs::read(&file).unwrap(), relative_bytes(&folder)), before, "{kind}");
+    }
+}
+
 #[test]
 fn a_split_project_of_an_older_format_keeps_its_whole_folder_when_upgraded() {
     let dir = temp_dir("project-older-split");
@@ -1032,4 +1072,18 @@ fn report_blocks_are_up_to_date_after_the_answer_of_an_event_handler_to_a_batch(
     assert_eq!(list(&s), pages + 1, "the list of the batch");
     assert!(s.undo().unwrap());
     assert!(*s.project().unwrap() == before);
+}
+
+#[test]
+fn a_whole_eplan_symbol_library_is_imported_into_the_open_project() {
+    let file = temp_dir("project-import-esl").join("lamps.esl");
+    let symbol = |n: u32| format!(r#"<O20 A1="20/{n}" A241="LMP" A242="{n}"><O45 A1="45/{n}"><S48x823 A861="0" A862="0/4"/></O45></O20>"#);
+    std::fs::write(&file, format!(r#"<EplanPxfRoot Name="LAMPS" Type="SymbolLibrary"><O46 A1="46/1">{}{}</O46></EplanPxfRoot>"#, symbol(5), symbol(6))).unwrap();
+    let path = file.to_str().unwrap();
+    let mut s = session();
+    run(&mut s, "new_project", json!({})).unwrap();
+    assert!(refused(&mut s, "import_eplan_symbols", json!({ "path": path })).contains("give the symbols to read"), "the tool still asks for the symbols");
+    let done = run(&mut s, "import_into", json!({ "path": path, "dry_run": false })).unwrap();
+    assert_eq!((&done["merger"], &done["added"], &done["applied"]), (&json!("eplan_symbols"), &json!(2), &json!(true)));
+    assert_eq!(s.project().unwrap().symbols.len(), 2);
 }

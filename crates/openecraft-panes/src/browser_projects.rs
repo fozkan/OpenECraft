@@ -347,7 +347,7 @@ impl BrowserProjects {
                     None => return true,
                     Some(Ok(true)) => {
                         r.made = true;
-                        let removed = remove_tree(&*r.folder.mirror, &r.folder.dir).map_err(|e| openecraft_i18n::io_error(&e));
+                        let removed = openecraft_core::fsys::remove_tree(&*r.folder.mirror, &r.folder.dir).map_err(|e| openecraft_i18n::io_error(&e));
                         r.folder.sync();
                         removed.map(|()| false)
                     }
@@ -560,18 +560,6 @@ fn read(fs: &Fs, manifest: &Path) -> Result<Project, String> {
 /// The file of the list for the kept folder `dir`.
 fn line_of(dir: &Path) -> PathBuf {
     Path::new(LIST).join(format!("{}.json", dir.file_name().map(|n| n.to_string_lossy()).unwrap_or_default()))
-}
-
-/// Removes the folder `dir` with everything in it.
-fn remove_tree(fs: &dyn FileSystem, dir: &Path) -> std::io::Result<()> {
-    for entry in fs.list(dir)? {
-        if entry.stat.is_dir {
-            remove_tree(fs, &entry.path)?;
-        } else {
-            fs.remove_file(&entry.path)?;
-        }
-    }
-    fs.remove_dir(dir)
 }
 
 /// A name for a folder of [`ROOT`]: letters, digits, `-` and `_` of `name`.

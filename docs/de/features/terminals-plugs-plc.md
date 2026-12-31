@@ -279,6 +279,8 @@ Analoge Beckhoff-Makros mit einem erkennbaren Signal und dessen Begleitklemmen e
 
 Für Beckhoff EL1008 und EL2008 das Artikel-XML mit dem passenden EMA daneben importieren. Einen Artikel im Schaltplan platzieren, um seinen nächsten verfügbaren Kanal zu verwenden, oder im Einfügezentrum einen bestimmten allpoligen Kanal wählen. Kanäle aus derselben Makrofamilie teilen sich ein Kartenkennzeichen. Sind alle acht platziert, beginnt das nächste Standard-Ablegen eine weitere Karte. Der SPS-Navigator listet nach der ersten Platzierung die verbleibenden Kanäle. Die SPS-Übersicht bearbeitet Adressen und Funktionstexte. Das Neuadressieren verwendet die importierte Kanalreihenfolge, auch wenn Punkte außer der Reihe platziert werden. Zum Beispiel verwendet Kanal 2 die physische Klemme 5 und Bit 1. Für eine weitere Karte im selben Adressraum ein anderes Startbyte einstellen. Der Koppler EK1100 behält seine Versorgungs- und Busanschlüsse.
 
+Die symbolische Adresse eines SPS-Punkts wird hier oder in der Registerkarte *Daten* seiner Eigenschaften bearbeitet; ein Baugruppensymbol listet dort seine Kanäle. Die SPS-Zuordnungsliste zeigt die symbolischen Adressen in ihrer letzten Spalte, sobald ein Punkt eine hat.
+
 Alle Ein- / Ausgänge je Karte mit angeschlossenen Betriebsmitteln, bearbeitbaren
 Adressen und Funktionstexten, Startbyte / Baugruppenträger / Steckplatz der Karte,
 Neuadressierung (der

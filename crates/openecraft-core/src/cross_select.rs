@@ -236,7 +236,8 @@ pub fn delete_completely(prj: &mut Project, items: &[(usize, u64)], symbols: &[(
         }
         if func == Some(Func::Terminal) {
             gone_symbols.extend(placed_as(prj, &s.tag, s.id));
-            if let Some((ei, it)) = panel::locate_symbol(prj, s).filter(|(_, it)| !it.terminal.is_empty()) {
+            // An upper level goes without the block it stands on, which is another terminal's.
+            if let Some((ei, it)) = panel::locate_symbol(prj, s).filter(|(_, it)| !it.terminal.is_empty() && it.terminal == s.label) {
                 gone_items.insert((ei, it.id));
                 gone_symbols.extend(symbols_of(prj, ei, it));
             }

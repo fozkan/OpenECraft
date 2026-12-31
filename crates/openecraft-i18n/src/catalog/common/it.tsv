@@ -172,6 +172,7 @@ DCavg (%)	DCavg (%)
 DWG drawing	Disegno DWG
 DXF drawing	Disegno DXF
 Dark	Scuro
+Data	Dati
 Data portal	Data Portal
 Data type	Tipo di dati
 Datasheet	Scheda tecnica
@@ -556,7 +557,6 @@ Number	Numero
 Number of cables	Numero di cavi
 Number of down conductors (0: as many as the class needs for the walls)	Numero di calate (0: quante ne richiede la classe per i muri)
 Number the sections 1, 2, 3 … on every level first	Numerare prima le sezioni 1, 2, 3 … a ogni livello
-Numbers the device tags per structure and identifying letter in schematic order (page, column, top to bottom)	Numera le sigle dispositivo per struttura e lettera identificativa nell'ordine dello schema (pagina, colonna, dall'alto verso il basso)
 OK	OK
 Object	Oggetto
 Off	Disattivato
@@ -602,6 +602,7 @@ Page name as shown by list_pages	Nome pagina come mostrato da list_pages
 Page name as shown by list_pages (default: all pages)	Nome della pagina come mostrato da list_pages (predefinito: tutte le pagine)
 Page name {} is used more than once: cross references are ambiguous	Il nome di pagina {} è usato più volte: i riferimenti incrociati sono ambigui
 Page names, separated by ','	Nomi delle pagine, separati da ','
+Page numbers already used there: {}	Numeri di pagina già usati lì: {}
 Page properties	Proprietà pagina
 Page templates	Modelli di pagina
 Page to put it under	Pagina sotto cui posizionarlo
@@ -684,6 +685,7 @@ Product top group	Gruppo prodotti principale
 Profile	Profilo
 Project	Progetto
 Project data	Dati di progetto
+Project imports	Importazioni di progetti
 Project languages	Lingue del progetto
 Project logo	Logo del progetto
 Project management	Gestione progetti
@@ -743,6 +745,7 @@ Remove the reference point	Rimuovi il punto di riferimento
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	Rimosse {} voci di cronologia e {} file; il database occupa {} MB invece di {} MB
 Removes the point	Rimuove il punto
 Rename the devices whose letters do not fit the scheme	Rinomina i dispositivi le cui lettere non sono conformi allo schema
+Renumbers the device tags per structure and identifying letter in schematic order	Numera le sigle dispositivo per struttura e lettera identificativa nell'ordine dello schema
 Repair	Riparazione
 Report	Report
 Report blocks	Blocchi di report
@@ -778,6 +781,7 @@ Round	Rotondo
 Route	Instrada
 Routing	Instradamento
 Routing rules	Regole di instradamento
+Row by row (left to right, then down) instead of column by column (top to bottom, then right)	Riga per riga (da sinistra a destra, poi verso il basso) anziché colonna per colonna (dall'alto verso il basso, poi a destra)
 Rows of modules (east-west: rows of pairs)	File di moduli (est-ovest: file di coppie)
 Rule	Regola
 Rule set	Set di regole

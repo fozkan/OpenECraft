@@ -136,9 +136,18 @@ pub fn keep_bytes(path: &std::path::Path, bytes: &[u8], from: FileFormat) -> Res
 fn keep_bytes_in(fs: &dyn crate::fsys::FileSystem, path: &std::path::Path, bytes: &[u8], from: FileFormat) -> Result<std::path::PathBuf, String> {
     let backup = backup_path_in(fs, path, from, bytes);
     if !fs.exists(&backup) {
-        fs.save(&backup, bytes).map_err(|e| tr_fmt!("Cannot write {}: {}", backup.display(), openecraft_i18n::io_error(&e)))?;
+        fs.save(&backup, bytes).map_err(|e| cannot_keep(&backup, &e))?;
     }
     Ok(backup)
+}
+
+/// Why `backup`, the copy of an original, cannot be made.
+pub(crate) fn cannot_keep(backup: &std::path::Path, e: &std::io::Error) -> String {
+    use std::io::ErrorKind;
+    if matches!(e.kind(), ErrorKind::PermissionDenied | ErrorKind::ReadOnlyFilesystem) {
+        return tr_fmt!("There is no write access to the folder {}", crate::fsys::display_path(crate::fsys::parent_of(backup)));
+    }
+    tr_fmt!("Cannot write {}: {}", crate::fsys::display_path(backup), openecraft_i18n::io_error(e))
 }
 
 /// Writes the project file or archive `path` as a whole ([`crate::fsys::save_file`]).

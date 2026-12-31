@@ -65,6 +65,7 @@ A text of {} runs into the title block	{} 的文本进入标题栏
 A three-phase motor in both directions with interlocked contactors: power and control circuit sized from the motor power, optional report pages	带互锁接触器、可双向运行的三相电机：主电路和控制电路按电机功率选型，可选报表页
 A three-phase motor started in star and run in delta: power and control circuit sized from the motor power, optional report pages	星形启动、三角形运行的三相电机：主电路和控制电路按电机功率选型，可选报表页
 A three-phase motor switched on directly: power and control circuit sized from the motor power, optional terminal diagram, connection list, device list and bill of materials	直接启动的三相电机：主电路和控制电路按电机功率选型，可选端子图、连接列表、设备列表和物料清单
+A ticked symbol goes into the project with all its variants: tick only the symbols you need of a large library.	勾选的符号连同其所有变体一起导入项目：对于大型符号库，只勾选需要的符号。
 A title block needs a name	标题栏需要名称
 A value expected at the end of the program	程序末尾应有一个值
 A value expected instead of {}	此处应为值，而不是 {}
@@ -576,6 +577,7 @@ ECLASS class	ECLASS 类别
 EMC	EMC
 EMC cable gland	EMC 电缆密封接头
 EMC environment	EMC 环境
+EPLAN symbol library (.esl, .epj)	EPLAN 符号库 (.esl, .epj)
 ERP	ERP
 ERP item master and bill of materials (CSV)	ERP 物料主数据和物料清单 (CSV)
 ETIM class	ETIM 类别
@@ -916,6 +918,8 @@ In engineering	设计中
 In production	生产中
 In the ceiling, along the walls	顶棚内，沿墙
 In the floor, along the walls	地面内，沿墙
+Inches, decimal	英寸，小数
+Inches, fractions	英寸，分数
 Incoming supply	进线电源
 Indicator lamp	指示灯
 Indicator lamp HL (GB)	指示灯 HL (GB)
@@ -996,6 +1000,7 @@ Key switch NO	钥匙开关 常开触点
 Key switch NO, latching	钥匙开关，常开，自锁
 Keywords	关键字
 Kitchen	厨房
+L = {}	L = {}
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	标记方案（默认：项目中所选的方案）
 Labeling scheme {} comes from standard {}, further down the list than {}	标记方案 {} 来自标准 {}，在列表中位于 {} 之后
@@ -1147,6 +1152,7 @@ Meter	电表
 Meters, current transformers and drives in the main circuit	主电路中的测量仪表、电流互感器和驱动器
 Metric horsepower	公制马力
 Milliampere	毫安
+Millimetres	毫米
 Millisecond	毫秒
 Millivolt	毫伏
 Minimum	最小值
@@ -2200,6 +2206,7 @@ The embedded copy of the reference drawing is damaged	参考图纸的嵌入副�
 The embedded document {} is damaged	嵌入的文档 {} 已损坏
 The export profile {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	导出配置 {} 来自标准 {}：要更改项目自己的，请将其从该标准中移除，或将该标准移出列表
 The eyes of an observer are at least 300 mm above the floor and below the ceiling at {} mm	观察者的眼睛至少距地面 300 mm，且位于天花板下方 {} mm 处
+The file holds no symbols: export the symbol library itself in EPLAN	文件中没有符号：请在 EPLAN 中导出符号库本身
 The file is damaged or not a project of Elektroplanung	文件已损坏或不是 Elektroplanung 项目
 The file is empty	文件为空
 The file is named after client {}, which has no file {}	文件以客户端 {} 命名，但该客户端没有文件 {}
@@ -2327,6 +2334,7 @@ The working plane has to lie between the floor and the ceiling at {} mm	工作�
 The year of weather does not hold the 8760 hours of a year	气象年不含一年的 8760 小时
 There is no element at place {}	位置 {} 没有元素
 There is no mounting rail on the face of the device	设备所在面上没有安装导轨
+There is no write access to the folder {}	没有文件夹 {} 的写入权限
 Thermal overload relay	热过载继电器
 Thermal overload relay 1-pole	热过载继电器，1 极
 Thermal overload relay 2-pole	热过载继电器，2 极
@@ -2424,6 +2432,7 @@ Twin ferrule {} mm² {}	双线管型端子 {} mm² {}
 Twin ferrules	双线管型端子
 Two connection points are named {}.	有两个连接点名为 {}。
 Two connection symbols on page {} lie on the same point	第 {} 页上有两个连接符号位于同一点
+Two devices of this run would get the tag {}	此次编号中有两个设备会得到标识符 {}
 Two pages would get the same name	两页将得到相同的名称
 Two points of an escape route lie on each other	疏散路线的两个点重合
 Two-way switch (installation)	双控开关（建筑安装）
@@ -2647,6 +2656,7 @@ orange	橙色
 over the door hinge, direct	经过门铰链，直接
 over the door hinge, via cable ducts	经过门铰链，经由线槽
 page properties	页属性
+partly routed: {} mm to the cable entries	部分布线：到电缆入口 {} mm
 perceptible	可察觉
 pigtail {} mm	屏蔽辫线 {} mm
 pilot	先导
@@ -2740,6 +2750,7 @@ yellow	黄色
 {} is declared twice	{} 声明了两次
 {} is defined twice	{} 被定义了两次
 {} is inside the region {} but has another structure	{} 位于区域 {} 内，但结构不同
+{} is joined with {}: the supply is grounded	{} 与 {} 相连：电源已接地
 {} is neither the protective device nor a device of the circuit of {}	{} 既不是保护设备，也不是 {} 回路中的设备
 {} is no ID: an ID is a whole number of a client and a counter	{} 不是 ID：ID 是由客户端和计数器组成的整数
 {} is no cabinet: only cabinets have mounting planes	{} 不是机柜：只有机柜有安装平面
@@ -2796,8 +2807,11 @@ yellow	黄色
 {} sheets are floor plans with {} rooms, {} doors and {} devices in them	{} 页是平面图，其中有 {} 个房间、{} 个门和 {} 个设备
 {} single part assignments converted to part lists	已将 {} 个单个部件分配转换为部件列表
 {} stands outside the plot boundary	{} 位于场地边界之外
+{} symbol variants the parts of the project wait for are not in the file	项目部件所需的 {} 个符号变体不在文件中
+{} symbols are drawn differently in the project and stay as they are there	{} 个符号在项目中的图形不同，将保持项目中的原样
 {} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	{} 个符号或符号默认值引用了已不在项目任何标准中的属性布局：请指定其他布局或恢复其文件
 {} symbols show other texts than their property arrangement {} places: place it again at all symbols using it, which keeps texts changed at a symbol	{} 个符号显示的文本与其属性布局 {} 所放置的不同：请在所有使用它的符号处重新放置；在符号处更改的文本会保留
+{} symbols the parts of the project wait for are ticked. Import the parts again afterwards to use them.	已勾选项目部件所需的 {} 个符号。之后请重新导入部件以使用它们。
 {} symbols, {} wires, {} texts / graphics	{} 个符号、{} 条导线、{} 个文本 / 图形
 {} takes a colour written #rrggbb, not {}	{} 接受 #rrggbb 格式的颜色，而不是 {}
 {} takes a number from {} to {}	{} 需要从 {} 到 {} 的数值
@@ -2821,6 +2835,7 @@ yellow	黄色
 {} {}: bends closer than the bend radius ({} mm)	{} {}：弯曲小于弯曲半径（{} mm）
 {} {}: its control points leave no room to bend with its radius of {} mm. It is laid without its control points; move them further apart.	{} {}：其控制点没有留出以 {} mm 半径弯曲的空间。将不经过其控制点布线；请增大它们的间距。
 {} – {}: connected in the single-line diagram but not in the schematic	{} – {}：在单线图中已连接，但在原理图中未连接
+{}, L = {}	{}, L = {}
 {}, MPP tracker {}: its strings differ in voltage ({} V and {} V)	{}，MPP 跟踪器 {}：其组串电压不同（{} V 和 {} V）
 {}, MPP tracker {}: the strings deliver {} A, more than the {} A it uses (the power is limited)	{}，MPP 跟踪器 {}：组串输出 {} A，超过其可用的 {} A（功率受限）
 {}, MPP tracker {}: the strings reach a short-circuit current of {} A, more than the {} A it takes	{}，MPP 跟踪器 {}：组串短路电流达 {} A，超过其允许的 {} A

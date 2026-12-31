@@ -74,6 +74,7 @@ A text of {} runs into the title block	En tekst fra {} går ind i tegningshovede
 A three-phase motor in both directions with interlocked contactors: power and control circuit sized from the motor power, optional report pages	En trefasemotor i begge omløbsretninger med forriglede kontaktorer: kraft- og styrekreds dimensioneret ud fra motoreffekten, valgfrie rapportsider
 A three-phase motor started in star and run in delta: power and control circuit sized from the motor power, optional report pages	En trefasemotor, der starter i stjerne og kører i trekant: kraft- og styrekreds dimensioneret ud fra motoreffekten, valgfrie rapportsider
 A three-phase motor switched on directly: power and control circuit sized from the motor power, optional terminal diagram, connection list, device list and bill of materials	En direkte indkoblet trefasemotor: kraft- og styrekreds dimensioneret ud fra motoreffekten, valgfrit klemdiagram, forbindelsesliste, enhedsliste og stykliste
+A ticked symbol goes into the project with all its variants: tick only the symbols you need of a large library.	Et markeret symbol kommer ind i projektet med alle sine varianter: markér kun de symboler, du har brug for, fra et stort bibliotek.
 A title block needs a name	Et tegningshoved skal have et navn
 A value expected at the end of the program	Der forventes en værdi i slutningen af programmet
 A value expected instead of {}	Der forventes en værdi i stedet for {}
@@ -612,6 +613,7 @@ ECLASS class	ECLASS-klasse
 EMC	EMC
 EMC cable gland	EMC-kabelforskruning
 EMC environment	EMC-miljø
+EPLAN symbol library (.esl, .epj)	EPLAN-symbolbibliotek (.esl, .epj)
 ERP	ERP
 ERP item master and bill of materials (CSV)	ERP-varestamdata og stykliste (CSV)
 ETIM class	ETIM-klasse
@@ -962,6 +964,8 @@ In engineering	Under projektering
 In production	I produktion
 In the ceiling, along the walls	I loftet, langs væggene
 In the floor, along the walls	I gulvet, langs væggene
+Inches, decimal	Tommer, decimaler
+Inches, fractions	Tommer, brøker
 Incoming supply	Indgående forsyning
 Indicator lamp	Signallampe
 Indicator lamp HL (GB)	Signallampe HL (GB)
@@ -1066,6 +1070,7 @@ Kilovolt-ampere	Kilovoltampere
 Kilowatt	Kilowatt
 Kilowatt-hour	Kilowatttime
 Kitchen	Køkken
+L = {}	L = {}
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	Mærkningsskema (standard: det skema, der er valgt i projektet)
 Labeling scheme {} comes from standard {}, further down the list than {}	Mærkningsskemaet {} kommer fra standarden {}, længere nede i listen end {}
@@ -1225,6 +1230,7 @@ Meters, current transformers and drives in the main circuit	Målere, strømtrans
 Metric horsepower	Hestekraft (metrisk)
 Milliampere	Milliampere
 Millibar	Millibar
+Millimetres	Millimeter
 Millisecond	Millisekund
 Millivolt	Millivolt
 Minimum	Minimum
@@ -2318,6 +2324,7 @@ The embedded copy of the reference drawing is damaged	Referencetegningens indlej
 The embedded document {} is damaged	Det integrerede dokument {} er beskadiget
 The export profile {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Eksportprofilen {} kommer fra standarden {}: for at ændre projektets egen skal du fjerne den fra standarden eller tage standarden ud af listen
 The eyes of an observer are at least 300 mm above the floor and below the ceiling at {} mm	En observatørs øjne er mindst 300 mm over gulvet og under loftet i {} mm højde
+The file holds no symbols: export the symbol library itself in EPLAN	Filen indeholder ingen symboler: eksportér selve symbolbiblioteket i EPLAN
 The file is damaged or not a project of Elektroplanung	Filen er beskadiget eller ikke et projekt fra Elektroplanung
 The file is empty	Filen er tom
 The file is named after client {}, which has no file {}	Filen er opkaldt efter klient {}, som ikke har filen {}
@@ -2457,6 +2464,7 @@ The working plane has to lie between the floor and the ceiling at {} mm	Arbejdsp
 The year of weather does not hold the 8760 hours of a year	Vejråret indeholder ikke et års 8760 timer
 There is no element at place {}	Der er intet element på plads {}
 There is no mounting rail on the face of the device	Der er ingen monteringsskinne på apparatets flade
+There is no write access to the folder {}	Der er ingen skriveadgang til mappen {}
 Thermal overload relay	Termisk overbelastningsrelæ
 Thermal overload relay 1-pole	Termisk overbelastningsrelæ 1-polet
 Thermal overload relay 2-pole	Termisk overbelastningsrelæ 2-polet
@@ -2557,6 +2565,7 @@ Twin ferrule {} mm² {}	Dobbelt terminalrør {} mm² {}
 Twin ferrules	Dobbelte terminalrør
 Two connection points are named {}.	To tilslutningspunkter hedder {}.
 Two connection symbols on page {} lie on the same point	To forbindelsessymboler på side {} ligger i samme punkt
+Two devices of this run would get the tag {}	To enheder i denne nummerering ville få betegnelsen {}
 Two pages would get the same name	To sider ville få samme navn
 Two points of an escape route lie on each other	To punkter på en flugtvej ligger oven på hinanden
 Two-way switch (installation)	Korrespondanceafbryder (installation)
@@ -2784,6 +2793,7 @@ orange	orange
 over the door hinge, direct	over dørhængslet, direkte
 over the door hinge, via cable ducts	over dørhængslet, via kabelkanaler
 page properties	sideegenskaber
+partly routed: {} mm to the cable entries	delvist ført: {} mm til kabelindføringerne
 perceptible	mærkbar
 pigtail {} mm	pigtail {} mm
 pilot	styre
@@ -2885,6 +2895,7 @@ yellow	gul
 {} is declared twice	{} er erklæret to gange
 {} is defined twice	{} er defineret to gange
 {} is inside the region {} but has another structure	{} ligger i området {}, men har en anden struktur
+{} is joined with {}: the supply is grounded	{} er forbundet med {}: forsyningen er jordet
 {} is neither the protective device nor a device of the circuit of {}	{} er hverken beskyttelsesenheden eller en enhed i gruppen for {}
 {} is no ID: an ID is a whole number of a client and a counter	{} er intet ID: et ID er et heltal af en klient og en tæller
 {} is no cabinet: only cabinets have mounting planes	{} er ikke et skab: kun skabe har monteringsplaner
@@ -2945,8 +2956,11 @@ yellow	gul
 {} sheets are floor plans with {} rooms, {} doors and {} devices in them	{} ark er plantegninger med {} rum, {} døre og {} apparater
 {} single part assignments converted to part lists	{} enkelte artikeltildelinger konverteret til artikellister
 {} stands outside the plot boundary	{} står uden for grundgrænsen
+{} symbol variants the parts of the project wait for are not in the file	{} symbolvarianter, som projektets artikler venter på, findes ikke i filen
+{} symbols are drawn differently in the project and stay as they are there	{} symboler er tegnet anderledes i projektet og forbliver, som de er der
 {} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	{} symboler eller standardvalg for symboler angiver en egenskabsplacering, der ikke længere findes i nogen standard i projektet: tildel en anden, eller gendan dens fil
 {} symbols show other texts than their property arrangement {} places: place it again at all symbols using it, which keeps texts changed at a symbol	{} symboler viser andre tekster end dem, deres egenskabsplacering {} placerer: placer den igen ved alle symboler, der bruger den; tekster, der er ændret ved et symbol, bevares
+{} symbols the parts of the project wait for are ticked. Import the parts again afterwards to use them.	{} symboler, som projektets artikler venter på, er markeret. Importér derefter artiklerne igen for at bruge dem.
 {} symbols, {} wires, {} texts / graphics	{} symboler, {} ledninger, {} tekster / grafik
 {} takes a colour written #rrggbb, not {}	{} tager en farve skrevet #rrggbb, ikke {}
 {} takes a number	{} tager et tal
@@ -2973,6 +2987,7 @@ yellow	gul
 {} {}: bends closer than the bend radius ({} mm)	{} {}: bøjninger tættere end bøjningsradius ({} mm)
 {} {}: its control points leave no room to bend with its radius of {} mm. It is laid without its control points; move them further apart.	{} {}: dens støttepunkter giver ikke plads til at bøje med radius {} mm. Den føres uden sine støttepunkter; flyt dem længere fra hinanden.
 {} – {}: connected in the single-line diagram but not in the schematic	{} – {}: forbundet i enstregsdiagrammet, men ikke i diagrammet
+{}, L = {}	{}, L = {}
 {}, MPP tracker {}: its strings differ in voltage ({} V and {} V)	{}, MPP-tracker {}: dens strenge har forskellig spænding ({} V og {} V)
 {}, MPP tracker {}: the strings deliver {} A, more than the {} A it uses (the power is limited)	{}, MPP-tracker {}: strengene leverer {} A, mere end de {} A, den bruger (effekten begrænses)
 {}, MPP tracker {}: the strings reach a short-circuit current of {} A, more than the {} A it takes	{}, MPP-tracker {}: strengene når en kortslutningsstrøm på {} A, mere end de {} A, den tåler

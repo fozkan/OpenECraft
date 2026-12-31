@@ -280,10 +280,10 @@ fn ducts_show_section_and_cut_length_on_the_mounting_page() {
     assert_eq!((mm_text(60.0), mm_text(37.5), mm_text(939.96)), ("60".into(), "37.5".into(), "940".into()));
     let horizontal = PanelItem { kind: ItemKind::Duct, w: 940.0, h: 60.0, d: 100.0, ..Default::default() };
     assert_eq!(horizontal.profile_section(), "60 × 100");
-    assert_eq!(horizontal.profile_label(), "60 × 100 mm, L = 940 mm");
+    assert_eq!(horizontal.profile_label(Default::default()), "60 × 100 mm, L = 940 mm");
     let mut vertical = horizontal.clone();
     vertical.rotate();
-    assert_eq!(vertical.profile_label(), horizontal.profile_label());
+    assert_eq!(vertical.profile_label(Default::default()), horizontal.profile_label(Default::default()));
 
     let prj = demo_project();
     let page = prj.pages.iter().position(|pg| matches!(pg.kind, openecraft_core::model::PageKind::Mounting(_))).unwrap();
@@ -291,11 +291,11 @@ fn ducts_show_section_and_cut_length_on_the_mounting_page() {
     let ducts: Vec<&PanelItem> = prj.layout.enclosures[0].items.iter().filter(|i| i.kind == ItemKind::Duct && i.face == Face::Plate).collect();
     assert!(ducts.iter().any(|d| !d.horizontal()) && ducts.iter().any(|d| d.horizontal()));
     for d in ducts {
-        assert!(svg.contains(&d.profile_label()), "{}", d.profile_label());
+        assert!(svg.contains(&d.profile_label(Default::default())), "{}", d.profile_label(Default::default()));
     }
     // Rails show theirs beside the devices on them.
     for r in prj.layout.enclosures[0].items.iter().filter(|i| i.kind == ItemKind::Rail) {
-        assert!(svg.contains(&format!("L = {} mm", mm_text(r.length()))), "{}", r.profile_label());
+        assert!(svg.contains(&format!("L = {} mm", mm_text(r.length()))), "{}", r.profile_label(Default::default()));
     }
 }
 
@@ -1235,7 +1235,15 @@ fn a_wire_between_two_points_of_one_device_is_routed() {
     let link = |from: &str, to: &str| [from, to] == ["-K1:53", "-K1:83"] || [to, from] == ["-K1:53", "-K1:83"];
     let w = an.wiring.iter().find(|w| link(&w.from, &w.to)).expect("routed link");
     assert!(w.links_one_device());
-    assert!(w.route.via_ducts && w.length > prj.layout.wire_reserve + 50.0, "{}", w.length);
+    // At the contactor (#2650), not through the ducts.
+    let size = prj.layout.find_device("-K1").map(|(_, i)| i.w + i.h + 2.0 * i.d).unwrap();
+    assert!(!w.route.via_ducts && w.length > prj.layout.wire_reserve && w.length < prj.layout.wire_reserve + size, "{}", w.length);
+    // Through the ducts where the project lays its jumpers there.
+    let mut ducted = prj.clone();
+    ducted.layout.routing.jumpers_in_ducts = true;
+    let wiring = Analysis::build(&ducted).wiring;
+    let laid = wiring.iter().find(|w| link(&w.from, &w.to)).expect("routed link");
+    assert!(laid.links_one_device() && laid.route.via_ducts && laid.length > w.length + 50.0, "{}", laid.length);
     // The same point drawn twice and two points bridged inside the symbol have no wire.
     let c = an.connections.iter().find(|c| link(&openecraft_core::netlist::pin_designation(&prj, c.a), &openecraft_core::netlist::pin_designation(&prj, c.b))).unwrap().clone();
     let twin = prj.pages[c.a.page].symbols[c.a.sym].clone();
@@ -1369,4 +1377,102 @@ fn the_items_by_device_find_the_place_of_every_symbol() {
         }
     }
     assert!(found > 100);
+}
+
+/// The project of #2650: -K1:A1 - -K1:13 on one device, 25 mm apart, and -Q1:2 - -K1:1 between
+/// two devices; the only cable duct is 200 mm away. No wire reserve.
+fn one_device_jumper() -> Project {
+    let sym = |id: u64, tag: &str, pin: &str, x: f32, y: f32, rot: u8| serde_json::json!({ "id": id, "sym": "devconn", "pos": { "x": x, "y": y }, "rot": rot, "mirror": false, "tag": tag, "label": "", "function_text": "", "pins": [pin] });
+    let wire = |id: u64, y: f32, section: &str| serde_json::json!({ "id": id, "a": { "x": 64.0, "y": y }, "b": { "x": 112.0, "y": y }, "color": "BK", "cross_section": section });
+    let point = |pin: &str, x: f32, y: f32, exit: &str| serde_json::json!({ "pin": pin, "pos": [x, y, 45.0], "exit": exit });
+    let part = |number: &str, w: f32, h: f32, points: serde_json::Value| serde_json::json!({ "number": number, "type_number": number, "order_number": number, "manufacturer": "DEMO", "description": "", "top_group": "Electrical", "group": "Demo", "width": w, "height": h, "depth": 60.0, "functions": [], "accessories": [], "connection_points": points });
+    let item = |id: u64, kind: &str, tag: &str, part: &str, at: [f32; 2], size: [f32; 2]| serde_json::json!({ "id": id, "kind": kind, "tag": tag, "part": part, "x": at[0], "y": at[1], "w": size[0], "h": size[1], "d": 60.0, "z": 0.0 });
+    let prj = serde_json::json!({
+        "format": 20261220, "info": { "name": "same_device_jumper_demo" }, "next_id": 200,
+        "pages": [{ "id": 110, "name": "1", "description": "", "kind": "Schematic", "texts": [], "shapes": [], "conn_defs": [],
+            "symbols": [sym(111, "-Q1", "2", 60.0, 60.0, 1), sym(112, "-K1", "1", 116.0, 60.0, 3), sym(114, "-K1", "A1", 60.0, 76.0, 1), sym(115, "-K1", "13", 116.0, 76.0, 3)],
+            "wires": [wire(113, 60.0, "4"), wire(116, 76.0, "1.5")] }],
+        "parts": [part("DEMO.Q", 45.0, 90.0, serde_json::json!([point("2", 22.5, 88.0, "Down")])),
+            part("DEMO.K", 45.0, 80.0, serde_json::json!([point("1", 22.5, 2.0, "Up"), point("A1", 10.0, 78.0, "Down"), point("13", 35.0, 78.0, "Down")])),
+            part("DEMO.DUCT", 40.0, 2000.0, serde_json::json!([]))],
+        "devices": { "-Q1": { "parts": [{ "number": "DEMO.Q", "count": 1, "id": 121 }], "description": "" }, "-K1": { "parts": [{ "number": "DEMO.K", "count": 1, "id": 122 }], "description": "" } },
+        "layout": { "enclosures": [{ "id": 100, "name": "+CAB1", "part": "", "width": 600.0, "height": 800.0, "depth": 250.0, "door_clearance": 0.0,
+            "items": [item(101, "Duct", "", "DEMO.DUCT", [0.0, 0.0], [40.0, 700.0]), item(102, "Device", "-Q1", "DEMO.Q", [240.0, 200.0], [45.0, 90.0]), item(103, "Device", "-K1", "DEMO.K", [240.0, 315.0], [45.0, 80.0])] }],
+            "wire_reserve": 0.0, "ferrules": false, "duct_fill_limit": 70.0, "hardware": false }
+    });
+    Project::from_json(&prj.to_string()).unwrap()
+}
+
+fn wire_between(prj: &Project, a: &str, b: &str) -> RoutedWire {
+    let ends = |w: &RoutedWire| [w.from.as_str(), w.to.as_str()] == [a, b] || [w.from.as_str(), w.to.as_str()] == [b, a];
+    Analysis::build(prj).wiring.iter().find(|w| ends(w)).unwrap_or_else(|| panic!("{a} - {b}")).clone()
+}
+
+#[test]
+fn a_jumper_on_one_device_runs_from_point_to_point_not_through_the_duct() {
+    let jumper = |prj: &Project| wire_between(prj, "-K1:A1", "-K1:13");
+    let mut prj = one_device_jumper();
+    let w = jumper(&prj);
+    assert!(w.links_one_device() && !w.route.via_ducts && w.route.runs.is_empty(), "{w:?}");
+    assert!((w.length - 25.0).abs() < 0.1, "{}", w.length);
+    // Between two devices as before, through the duct.
+    let other = wire_between(&prj, "-Q1:2", "-K1:1");
+    assert!(other.route.via_ducts && (other.length - 604.0).abs() < 1.0, "{}", other.length);
+    // The panel wiring and the fill of the duct: the wire between the devices alone is in it.
+    let an = openecraft_analysis::checked_analysis(&prj);
+    let table = an.report(&prj, openecraft_core::model::ReportKind::PanelWiring).unwrap();
+    assert!(table.rows.iter().any(|r| r.iter().any(|c| c == "-K1:A1") && r.iter().any(|c| c.trim_end_matches([' ', '*']) == "25")), "{:?}", table.rows);
+    assert_eq!(an.duct_fill.iter().map(|f| f.total_wires).sum::<usize>(), 1);
+    // The project may lay its jumpers through the ducts.
+    prj.layout.routing.jumpers_in_ducts = true;
+    assert!(jumper(&prj).length > 500.0, "{}", jumper(&prj).length);
+    prj.layout.routing.jumpers_in_ducts = false;
+    // With the reserve, and routed again beside an overfull duct.
+    prj.layout.wire_reserve = 100.0;
+    prj.layout.duct_fill_limit = 0.01;
+    assert!((jumper(&prj).length - 125.0).abs() < 0.1);
+    prj.layout.wire_reserve = 0.0;
+    // Without cable ducts, and with all wires in 3D.
+    prj.layout.routing.wires_3d = true;
+    assert!((jumper(&prj).length - 25.0).abs() < 0.1);
+    prj.layout.enclosures[0].items.retain(|i| i.kind != ItemKind::Duct);
+    assert!((jumper(&prj).length - 25.0).abs() < 0.1);
+    // On the door.
+    prj.layout.enclosures[0].items.iter_mut().for_each(|i| i.face = Face::Door);
+    let w = jumper(&prj);
+    assert!(w.on_door() && (w.length - 25.0).abs() < 0.1, "{w:?}");
+}
+
+#[test]
+fn a_jumper_to_the_other_side_of_its_device_runs_over_its_front() {
+    let mut prj = one_device_jumper();
+    let points = &mut prj.parts.iter_mut().find(|p| p.number == "DEMO.K").unwrap().connection_points;
+    let a1 = points.iter_mut().find(|c| c.pin == "A1").unwrap();
+    (a1.pos, a1.exit) = ([35.0, 2.0, 45.0], Exit::Up);
+    // 76 mm down the front, 15 mm to it from either point.
+    let w = wire_between(&prj, "-K1:A1", "-K1:13");
+    assert!((w.length - 106.0).abs() < 0.1, "{}", w.length);
+    // Where its points are not known the longer side of the device counts.
+    prj.parts.iter_mut().for_each(|p| p.connection_points.clear());
+    let w = wire_between(&prj, "-K1:A1", "-K1:13");
+    assert_eq!(w.ends, (EndKind::Centre, EndKind::Centre));
+    assert!((w.length - 80.0).abs() < 0.1, "{}", w.length);
+}
+
+#[test]
+fn only_a_rule_of_its_own_leads_a_jumper_through_the_duct() {
+    use openecraft_core::routing3d::{RouteRule, RouteStep, RuleTarget, Take};
+    let mut prj = one_device_jumper();
+    // On the upper side, so that the two ends reach the duct at different places: it does not only dip into it.
+    let a1 = prj.parts.iter_mut().find(|p| p.number == "DEMO.K").unwrap().connection_points.iter_mut().find(|c| c.pin == "A1").unwrap();
+    (a1.pos, a1.exit) = ([35.0, 2.0, 45.0], Exit::Up);
+    let mut rule = |applies_to: RuleTarget, take: Take| {
+        prj.layout.route_rules = vec![RouteRule { id: 190, applies_to, steps: vec![RouteStep::Object { take, object: 101 }], ..Default::default() }];
+        wire_between(&prj, "-K1:A1", "-K1:13")
+    };
+    let through = rule(RuleTarget::Route("-K1:A1|-K1:13".into()), Take::Through);
+    assert!(through.ruled.led && through.route.via_ducts && through.length > 500.0, "{through:?}");
+    for w in [rule(RuleTarget::Wires, Take::Through), rule(RuleTarget::Route("-K1:A1|-K1:13".into()), Take::Avoid)] {
+        assert!(w.ruled.is_empty() && !w.route.via_ducts && (w.length - 106.0).abs() < 0.1, "{w:?}");
+    }
 }

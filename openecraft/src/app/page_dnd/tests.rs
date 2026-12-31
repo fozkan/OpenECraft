@@ -96,3 +96,82 @@ fn drops_that_change_nothing_are_recognised() {
     assert!(!unchanged(&prj, Dragged::Section(c), DropAt::Section { parent: 0, before: Some(a) }));
     assert!(unchanged(&prj, Dragged::Section(b), DropAt::Section { parent: a, before: None }));
 }
+
+// Pages dropped onto the page tree (#2706).
+
+/// Pages 1 and 2 without a structure, page 1 of =A+EP and page 1 of =A.
+fn tree_project() -> Project {
+    let mut prj = Project::default();
+    prj.structures.page_numbers = openecraft_core::structure::PageNumbers::PerDesignation;
+    prj.structures.page_tree = vec!["function".into(), "location".into()];
+    let page = |id, name: &str, function: &str, location: &str| {
+        let mut pg = Page::new(id, name, "", PageKind::Schematic);
+        (pg.function, pg.location) = (function.into(), location.into());
+        pg
+    };
+    prj.pages = vec![page(11, "1", "", ""), page(12, "2", "", ""), page(13, "1", "A", "EP"), page(14, "1", "A", "")].into();
+    prj
+}
+
+/// Where page 0 goes when it is dropped onto the header of the group `designation` with the page `like`.
+fn onto(prj: &Project, like: usize, designation: &str) -> openecraft_panes::app::page_move_ui::Target {
+    let mut p = Probe { by_tree: true, ..probe(Dragged::Page(0), prj, 5.0) };
+    p.group(prj, row(0.0), like, designation);
+    let Some((DropAt::Group { like, aspects }, Mark::Into(_))) = p.target else { panic!("{:?}", p.target) };
+    group_target(prj, like, aspects)
+}
+
+#[test]
+fn a_group_of_the_page_tree_gives_the_identifiers_down_to_it() {
+    use openecraft_core::structure::Aspect::{Function, Location};
+    let mut prj = tree_project();
+    assert_eq!(onto(&prj, 2, "=A"), [(Function, "A".to_string())], "the location of the page stays");
+    assert_eq!(onto(&prj, 2, "=A+EP"), [(Function, "A".to_string()), (Location, "EP".to_string())]);
+    assert_eq!(onto(&prj, 0, ""), [(Function, String::new()), (Location, String::new())], "(no structure)");
+    // Grouped by the whole designation.
+    prj.structures.page_tree.clear();
+    let all = onto(&prj, 2, "=A+EP");
+    assert_eq!(all.len(), openecraft_core::structure::Aspect::ALL.len());
+    assert!(all.contains(&(Location, "EP".to_string())));
+}
+
+#[test]
+fn the_page_tree_takes_pages_onto_its_groups_only_and_the_list_by_section_as_before() {
+    let prj = tree_project();
+    let mut p = Probe { by_tree: true, ..probe(Dragged::Page(0), &prj, 5.0) };
+    p.page(&prj, row(0.0), 1);
+    p.section_at(&prj, row(0.0), 20.0, 1);
+    assert_eq!((p.target, p.over_section), (None, None));
+    let mut p = probe(Dragged::Page(0), &prj, 5.0);
+    p.group(&prj, row(0.0), 2, "=A");
+    assert_eq!(p.target, None);
+}
+
+#[test]
+fn marked_pages_are_moved_together_in_one_step_after_the_window_asked() {
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    app.replace_project(tree_project(), None);
+    app.session.commit(true);
+    let stamp = app.page_stamp();
+    app.page_marks.click(1, 0, stamp, &[0, 1, 2, 3], true, false);
+    let drop = DropAt::Group { like: 2, aspects: openecraft_core::structure::Aspect::ALL.map(|a| matches!(a, openecraft_core::structure::Aspect::Function | openecraft_core::structure::Aspect::Location)) };
+    assert_eq!(app.describe_drop(Dragged::Page(1), Some(drop)), Ok(Some("Moves to =A+EP".into())));
+    assert_eq!(app.describe_drop(Dragged::Page(2), Some(drop)), Ok(None), "it is there");
+    let to = group_target(&app.session.prj, 2, openecraft_core::structure::Aspect::ALL.map(|_| true));
+    let rev = app.session.history.rev;
+    app.ask_page_move(&ctx, 1, &to);
+    assert_eq!(app.session.history.rev, rev, "asked first");
+    test_steps::click(&ctx, "Move", |ui| app.page_move_window(&ui.ctx().clone()));
+    let names = |app: &App| app.session.prj.pages.iter().map(structure::page_full_name).collect::<Vec<_>>();
+    assert_eq!(names(&app), ["=A+EP/3", "=A+EP/2", "=A+EP/1", "=A/1"]);
+    assert!(app.page_move.is_none());
+    assert_eq!(app.session.history.rev, rev + 1, "one step");
+    app.session.undo();
+    assert_eq!(names(&app), ["1", "2", "=A+EP/1", "=A/1"]);
+    // A released page among them refuses all.
+    app.session.prj.test_edit().pages[0].locked = true;
+    assert_eq!(app.pages_with(1), [0, 1], "still marked");
+    app.ask_page_move(&ctx, 1, &to);
+    assert!(app.page_move.is_none());
+}

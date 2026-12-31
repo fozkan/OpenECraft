@@ -172,6 +172,7 @@ DCavg (%)	DCavg (%)
 DWG drawing	Výkres DWG
 DXF drawing	Výkres DXF
 Dark	Tmavý
+Data	Data
 Data portal	Datový portál
 Data type	Datový typ
 Datasheet	Katalogový list
@@ -556,7 +557,6 @@ Number	Číslo
 Number of cables	Počet kabelů
 Number of down conductors (0: as many as the class needs for the walls)	Počet svodů (0: tolik, kolik třída vyžaduje pro zdi)
 Number the sections 1, 2, 3 … on every level first	Nejprve očíslovat oddíly 1, 2, 3 … na každé úrovni
-Numbers the device tags per structure and identifying letter in schematic order (page, column, top to bottom)	Očísluje označení přístrojů podle struktury a identifikačního písmene v pořadí schématu (stránka, sloupec, shora dolů)
 OK	OK
 Object	Objekt
 Off	Vypnuto
@@ -602,6 +602,7 @@ Page name as shown by list_pages	Název stránky, jak jej zobrazuje list_pages
 Page name as shown by list_pages (default: all pages)	Název stránky, jak jej zobrazuje list_pages (výchozí: všechny stránky)
 Page name {} is used more than once: cross references are ambiguous	Název stránky {} je použit vícekrát: křížové odkazy jsou nejednoznačné
 Page names, separated by ','	Názvy stránek oddělené ','
+Page numbers already used there: {}	Čísla stránek, která se tam již používají: {}
 Page properties	Vlastnosti stránky
 Page templates	Šablony stránek
 Page to put it under	Stránka, pod kterou se umístí
@@ -684,6 +685,7 @@ Product top group	Hlavní skupina produktů
 Profile	Profil
 Project	Projekt
 Project data	Data projektu
+Project imports	Importy projektů
 Project languages	Jazyky projektu
 Project logo	Logo projektu
 Project management	Správa projektů
@@ -743,6 +745,7 @@ Remove the reference point	Odstranit referenční bod
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	Odstraněno {} záznamů historie a {} souborů; databáze má {} MB místo {} MB
 Removes the point	Odebere bod
 Rename the devices whose letters do not fit the scheme	Přejmenovat přístroje, jejichž písmena neodpovídají systému
+Renumbers the device tags per structure and identifying letter in schematic order	Očísluje označení přístrojů podle struktury a identifikačního písmene v pořadí schématu
 Repair	Oprava
 Report	Výkaz
 Report blocks	Bloky výkazů
@@ -778,6 +781,7 @@ Round	Kruhový
 Route	Vést
 Routing	Vedení
 Routing rules	Pravidla vedení
+Row by row (left to right, then down) instead of column by column (top to bottom, then right)	Po řádcích (zleva doprava, pak dolů) místo po sloupcích (shora dolů, pak doprava)
 Rows of modules (east-west: rows of pairs)	Řady modulů (východ-západ: řady dvojic)
 Rule	Pravidlo
 Rule set	Sada pravidel

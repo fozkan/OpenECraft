@@ -259,6 +259,8 @@ crates/openecraft-canvas/src/panel_ui.rs::select_and_move	command	set_panel_item
 crates/openecraft-canvas/src/panel_ui.rs::site_canvas	command	set_plot
 crates/openecraft-canvas/src/panel_ui/accessory_drop.rs::accessory_drop_2d	command	place_accessory
 crates/openecraft-canvas/src/panel_ui/accessory_drop.rs::accessory_drop_3d	command	place_accessory
+crates/openecraft-canvas/src/panel_ui/dimensions_ui.rs::dimension_click	command	add_panel_dimension
+crates/openecraft-canvas/src/panel_ui/dimensions_ui.rs::drag_dimension	command	edit_panel_dimension
 crates/openecraft-canvas/src/panel_ui/follow_ui.rs::follow_again	command	follow_route
 crates/openecraft-canvas/src/panel_ui/follow_ui.rs::follow_click	command	follow_route
 crates/openecraft-canvas/src/panel_ui/grips_ui.rs::grips_2d	command	set_panel_item

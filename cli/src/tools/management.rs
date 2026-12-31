@@ -758,10 +758,15 @@ fn convert_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     }
     // The converted file may replace the original: keep that as a backup (an archive
     // only when it is written over in place).
-    if !is_archive || crate::session::same_file(&output, path) {
-        crate::session::backup_original(path, &conv)?;
-        if openecraft_core::store::raises(conv.from, &prj) && crate::session::same_file(&output, path) {
-            openecraft_core::store::keep_original(path, conv.from)?;
+    let over = crate::session::same_file(&output, path);
+    if !is_archive || over {
+        let kept = crate::session::backup_original(path, &conv);
+        // Written elsewhere, the original stays as it is, also where no copy can be kept beside it.
+        if over {
+            kept?;
+        }
+        if openecraft_core::store::raises(conv.from, &prj) && over {
+            openecraft_core::store::keep_original(path, conv.from).map_err(|e| crate::session::not_kept(path, &e))?;
         }
     }
     let mut left_out = Vec::new();

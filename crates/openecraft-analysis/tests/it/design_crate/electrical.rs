@@ -17,13 +17,26 @@ fn installation_conditions_correct_the_capacity() {
     c.grouped = 3;
     assert!((c.factor() - 0.7).abs() < 1e-6);
     c.grouped = 10;
-    assert!((c.factor() - 0.5).abs() < 1e-6);
+    assert!((c.factor() - 0.45).abs() < 1e-6);
     c.grouped = 1;
     c.material = Material::Aluminium;
     assert!((c.factor() - 0.78).abs() < 1e-6);
     assert!((c.rho_hot() - 0.036).abs() < 1e-6);
     assert_eq!(c.k(), 76.0);
     assert!((Conditions::default().rho_hot() - 0.0225).abs() < 1e-6);
+}
+
+/// IEC 60364-5-52, table B.52.17, item 1, has 9, 12, 16 and 20 circuits: a number between two of them never gets more
+/// capacity than the larger one.
+#[test]
+fn a_number_of_circuits_between_two_of_the_table_takes_the_factor_of_the_larger_one() {
+    let table = [(1..=1, 1.0), (2..=2, 0.8), (8..=8, 0.52), (9..=9, 0.5), (10..=12, 0.45), (13..=16, 0.41), (17..=20, 0.38), (21..=30, 0.38), (0..=0, 1.0)];
+    for (numbers, factor) in table {
+        for grouped in numbers {
+            let c = Conditions { grouped, ..Default::default() };
+            assert!((c.factor() - factor).abs() < 1e-6, "{grouped} circuits: {}", c.factor());
+        }
+    }
 }
 
 #[test]

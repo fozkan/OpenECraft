@@ -74,6 +74,7 @@ A text of {} runs into the title block	Text prvku {} zasahuje do rohového razí
 A three-phase motor in both directions with interlocked contactors: power and control circuit sized from the motor power, optional report pages	Třífázový motor v obou směrech otáčení se vzájemně blokovanými stykači: silový a řídicí obvod dimenzovaný podle výkonu motoru, volitelně stránky výkazů
 A three-phase motor started in star and run in delta: power and control circuit sized from the motor power, optional report pages	Třífázový motor rozbíhaný do hvězdy a provozovaný v trojúhelníku: silový a řídicí obvod dimenzovaný podle výkonu motoru, volitelně stránky výkazů
 A three-phase motor switched on directly: power and control circuit sized from the motor power, optional terminal diagram, connection list, device list and bill of materials	Třífázový motor spínaný přímo: silový a řídicí obvod dimenzovaný podle výkonu motoru, volitelně schéma svorkovnice, seznam spojení, seznam přístrojů a kusovník
+A ticked symbol goes into the project with all its variants: tick only the symbols you need of a large library.	Zaškrtnutý symbol přijde do projektu se všemi variantami: z velké knihovny zaškrtněte jen potřebné symboly.
 A title block needs a name	Rohové razítko potřebuje název
 A value expected at the end of the program	Na konci programu se očekává hodnota
 A value expected instead of {}	Místo {} se očekává hodnota
@@ -612,6 +613,7 @@ ECLASS class	Třída ECLASS
 EMC	EMC
 EMC cable gland	Kabelová vývodka EMC
 EMC environment	Prostředí EMC
+EPLAN symbol library (.esl, .epj)	Knihovna symbolů EPLAN (.esl, .epj)
 ERP	ERP
 ERP item master and bill of materials (CSV)	Kmenová data položek ERP a kusovník (CSV)
 ETIM class	Třída ETIM
@@ -962,6 +964,8 @@ In engineering	V projektování
 In production	Ve výrobě
 In the ceiling, along the walls	Ve stropě, podél stěn
 In the floor, along the walls	V podlaze, podél stěn
+Inches, decimal	Palce, desetinné
+Inches, fractions	Palce, zlomky
 Incoming supply	Napájecí přívod
 Indicator lamp	Signálka
 Indicator lamp HL (GB)	Signálka HL (GB)
@@ -1066,6 +1070,7 @@ Kilovolt-ampere	Kilovoltampér
 Kilowatt	Kilowatt
 Kilowatt-hour	Kilowatthodina
 Kitchen	Kuchyně
+L = {}	L = {}
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	Schéma popisování (výchozí: schéma vybrané v projektu)
 Labeling scheme {} comes from standard {}, further down the list than {}	Schéma popisování {} pochází z normy {}, níže v seznamu než {}
@@ -1224,6 +1229,7 @@ Meters, current transformers and drives in the main circuit	Měřicí přístroj
 Metric horsepower	Koňská síla (metrická)
 Milliampere	Miliampér
 Millibar	Milibar
+Millimetres	Milimetry
 Millisecond	Milisekunda
 Millivolt	Milivolt
 Minimum	Minimum
@@ -2317,6 +2323,7 @@ The embedded copy of the reference drawing is damaged	Vložená kopie referenčn
 The embedded document {} is damaged	Vložený dokument {} je poškozen
 The export profile {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Profil exportu {} pochází z normy {}: chcete-li změnit profil projektu, odeberte jej z normy nebo odeberte normu ze seznamu
 The eyes of an observer are at least 300 mm above the floor and below the ceiling at {} mm	Oči pozorovatele jsou alespoň 300 mm nad podlahou a pod stropem ve výšce {} mm
+The file holds no symbols: export the symbol library itself in EPLAN	Soubor neobsahuje žádné symboly: exportujte v EPLANu samotnou knihovnu symbolů
 The file is damaged or not a project of Elektroplanung	Soubor je poškozený nebo to není projekt programu Elektroplanung
 The file is empty	Soubor je prázdný
 The file is named after client {}, which has no file {}	Soubor je pojmenován po klientovi {}, který nemá soubor {}
@@ -2456,6 +2463,7 @@ The working plane has to lie between the floor and the ceiling at {} mm	Pracovn�
 The year of weather does not hold the 8760 hours of a year	Meteorologický rok neobsahuje 8760 hodin roku
 There is no element at place {}	Na pozici {} není žádný prvek
 There is no mounting rail on the face of the device	Na ploše přístroje není žádná montážní lišta
+There is no write access to the folder {}	Ke složce {} není přístup pro zápis
 Thermal overload relay	Tepelné nadproudové relé
 Thermal overload relay 1-pole	Tepelné nadproudové relé 1pólové
 Thermal overload relay 2-pole	Tepelné nadproudové relé 2pólové
@@ -2557,6 +2565,7 @@ Twin ferrule {} mm² {}	Dvojitá dutinka {} mm² {}
 Twin ferrules	Dvojité dutinky
 Two connection points are named {}.	Dva přípojné body se jmenují {}.
 Two connection symbols on page {} lie on the same point	Dva symboly spojení na straně {} leží v tomtéž bodě
+Two devices of this run would get the tag {}	Dva přístroje tohoto číslování by dostaly označení {}
 Two pages would get the same name	Dvě stránky by dostaly stejný název
 Two points of an escape route lie on each other	Dva body únikové cesty leží na sobě
 Two-way switch (installation)	Střídavý přepínač (instalace)
@@ -2784,6 +2793,7 @@ orange	oranžová
 over the door hinge, direct	přes závěs dveří, přímo
 over the door hinge, via cable ducts	přes závěs dveří, kabelovými kanály
 page properties	vlastnosti stránky
+partly routed: {} mm to the cable entries	částečně vedeno: {} mm ke kabelovým vstupům
 perceptible	postřehnutelné
 pigtail {} mm	pigtail {} mm
 pilot	řídicí
@@ -2884,6 +2894,7 @@ yellow	žlutá
 {} is declared twice	{}: deklarováno dvakrát
 {} is defined twice	Název {} je definován dvakrát
 {} is inside the region {} but has another structure	{} leží v oblasti {}, ale má jinou strukturu
+{} is joined with {}: the supply is grounded	{} je spojen s {}: napájení je uzemněné
 {} is neither the protective device nor a device of the circuit of {}	{} není ani ochranný přístroj, ani přístroj obvodu {}
 {} is no ID: an ID is a whole number of a client and a counter	{} není ID: ID je celé číslo z klienta a čítače
 {} is no cabinet: only cabinets have mounting planes	{} není rozváděč: montážní roviny mají jen rozváděče
@@ -2944,8 +2955,11 @@ yellow	žlutá
 {} sheets are floor plans with {} rooms, {} doors and {} devices in them	Listy s půdorysy: {}; místnosti: {}, dveře: {}, přístroje: {}
 {} single part assignments converted to part lists	{} jednotlivých přiřazení artiklů převedeno na seznamy artiklů
 {} stands outside the plot boundary	{} stojí mimo hranici pozemku
+{} symbol variants the parts of the project wait for are not in the file	Varianty symbolů, na které čekají artikly projektu a které nejsou v souboru: {}
+{} symbols are drawn differently in the project and stay as they are there	Symboly nakreslené v projektu jinak, které zůstávají beze změny: {}
 {} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	Symboly nebo výchozí hodnoty symbolů ({}) uvádějí uspořádání vlastností, které už není v žádné normě projektu: přiřaďte jiné, nebo obnovte jeho soubor
 {} symbols show other texts than their property arrangement {} places: place it again at all symbols using it, which keeps texts changed at a symbol	Symboly ({}) zobrazují jiné texty, než umísťuje jejich uspořádání vlastností {}: umístěte ho znovu u všech symbolů, které ho používají; texty změněné u symbolu zůstanou zachovány
+{} symbols the parts of the project wait for are ticked. Import the parts again afterwards to use them.	Zaškrtnuté symboly, na které čekají artikly projektu: {}. Poté artikly importujte znovu, aby se použily.
 {} symbols, {} wires, {} texts / graphics	Symboly: {}, vodiče: {}, texty / grafika: {}
 {} takes a colour written #rrggbb, not {}	{} přijímá barvu zapsanou jako #rrggbb, ne {}
 {} takes a number	{} přijímá číslo
@@ -2972,6 +2986,7 @@ yellow	žlutá
 {} {}: bends closer than the bend radius ({} mm)	{} {}: ohyby těsnější než poloměr ohybu ({} mm)
 {} {}: its control points leave no room to bend with its radius of {} mm. It is laid without its control points; move them further apart.	{} {}: průchozí body nenechávají místo pro ohyb s poloměrem {} mm. Vede se bez průchozích bodů; posuňte je dál od sebe.
 {} – {}: connected in the single-line diagram but not in the schematic	{} – {}: propojeno v jednopólovém schématu, ale ne ve schématu zapojení
+{}, L = {}	{}, L = {}
 {}, MPP tracker {}: its strings differ in voltage ({} V and {} V)	{}, MPP tracker {}: jeho stringy se liší napětím ({} V a {} V)
 {}, MPP tracker {}: the strings deliver {} A, more than the {} A it uses (the power is limited)	{}, MPP tracker {}: stringy dodávají {} A, více než {} A, které využije (výkon je omezen)
 {}, MPP tracker {}: the strings reach a short-circuit current of {} A, more than the {} A it takes	{}, MPP tracker {}: stringy dosahují zkratového proudu {} A, více než {} A, které snese

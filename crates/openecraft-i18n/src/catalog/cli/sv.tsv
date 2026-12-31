@@ -364,6 +364,7 @@ user, workstation or company	user, workstation eller company
 {} is no file of a project folder or split project	{} är ingen fil i en projektmapp eller ett delat projekt
 {} is no project folder or split project	{} är ingen projektmapp och inget delat projekt
 {} is not a device of the circuit	{} är ingen apparat i kretsen
+{} is not written, as its original cannot be kept beside it: {}. Write the project to another folder: give save_project a path or convert_project an output there	{} skrivs inte, eftersom originalet inte kan behållas bredvid: {}. Skriv projektet till en annan mapp: ange en path där för save_project eller en output för convert_project
 {} of {} projects failed	{} av {} projekt misslyckades
 {} was written by an older version: open it with the editor or the command line and save it once, then check its files	{} skrevs av en äldre version: öppna det med editorn eller kommandoraden, spara det en gång och kontrollera sedan dess filer
 {} was written by an older version: open it with the editor or the command line and save it once, then run fmt	{} skrevs av en äldre version: öppna det med editorn eller kommandoraden och spara det en gång, kör sedan fmt

@@ -520,3 +520,26 @@ fn a_page_gets_the_next_free_number_by_its_id() {
     prj.pages[2].locked = true;
     refused(&p, &prj, "renumber_page", json!({ "id": id }));
 }
+
+/// #2706: pages and their devices go to another structure in one step.
+#[test]
+fn move_pages_takes_pages_by_name_and_id_with_their_devices_in_one_step() {
+    use crate::builtin::step_testing::refused;
+    let (p, mut prj) = setup();
+    prj.structures.page_numbers = structure::PageNumbers::PerDesignation;
+    let schematic: Vec<usize> = (0..prj.pages.len()).filter(|&i| prj.pages[i].kind == PageKind::Schematic && !prj.pages[i].symbols.is_empty()).take(2).collect();
+    let (a, b) = (schematic[0], schematic[1]);
+    let args = json!({ "pages": structure::page_full_name(&prj.pages[a]), "ids": [prj.pages[b].id], "location": "NEW" });
+    let touched = [prj.pages[a].id, prj.pages[b].id];
+    let after = step(&p, &prj, "move_pages", args.clone(), true, &touched);
+    assert!([a, b].iter().all(|&i| after.pages[i].location == "NEW" && after.pages[i].function == prj.pages[i].function));
+    assert!(after.all_tags().iter().any(|t| t.contains("+NEW")), "{:?}", after.all_tags());
+    let mut stay = args.clone();
+    stay["devices"] = false.into();
+    assert_eq!(step(&p, &prj, "move_pages", stay, true, &touched).all_tags(), prj.all_tags());
+    refused(&p, &prj, "move_pages", json!({ "location": "NEW" }));
+    refused(&p, &prj, "move_pages", json!({ "ids": [prj.pages[b].id], "location": "A B" }));
+    // A device of the page is on a released page too, which the rename would change.
+    prj.pages[b].locked = true;
+    refused(&p, &prj, "move_pages", args);
+}

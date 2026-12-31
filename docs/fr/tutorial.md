@@ -117,8 +117,8 @@ ci-dessous peuvent y être essayées.
   21/22, …). Les contacts et les bobines affichent leurs renvois (`/3.4`) en direct.
 - Sélectionnez un symbole pour le modifier dans le panneau *Propriétés*, à droite : ses
   onglets contiennent le repère, le texte de fonction et les désignations des points de
-  connexion (*Appareil*), le placement de ses textes (*Affichage*), les articles de
-  l'appareil (*Articles*), d'autres propriétés et les liaisons avec les renvois. F2 ou un
+  connexion (*Données*), les articles de l'appareil (*Articles*), le placement de ses
+  textes (*Affichage*), d'autres propriétés et les liaisons avec les renvois. F2 ou un
   double-clic montre la même chose dans une fenêtre ; un clic droit sur la page propose
   les commandes pour la sélection.
 

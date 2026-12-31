@@ -230,6 +230,7 @@ Every change is an operation ([operations.md](operations.md)); a drag is one und
 | `set_handle_logic(handle, allow_all, receivers)` | The logic of a handle |
 | `localise_points(placement)` | Makes the connection pattern local |
 | `add_constraint`, `edit_constraint`, `delete_constraint` | Constraints; state is never edited |
+| `add_panel_dimension`, `edit_panel_dimension`, `delete_panel_dimension`, `set_layout_units` | Dimensions on a face and the units of the layout; the measured value is never stored |
 | `arrange(placements, mode)` | Align horizontally or vertically, distribute evenly, line up without gaps ([E-16-105](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/16-panel-layout.md), [E-16-106](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/16-panel-layout.md), [E-16-107](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/16-panel-layout.md)); one transaction of `move`s |
 | `exchange_surface(a, b)` | Swaps the equipment of two planes ([E-16-114](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/16-panel-layout.md)) |
 

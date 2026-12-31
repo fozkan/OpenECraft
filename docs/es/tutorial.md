@@ -115,8 +115,8 @@ pasos siguientes se pueden probar en él.
   referencias cruzadas (`/3.4`) en vivo.
 - Seleccione un símbolo para editarlo en el panel *Propiedades*, a la derecha: sus
   pestañas contienen el identificador, el texto de función y las designaciones de los
-  puntos de conexión (*Dispositivo*), la colocación de sus textos (*Presentación*), los
-  artículos del dispositivo (*Artículos*), otras propiedades y las conexiones con las
+  puntos de conexión (*Datos*), los artículos del dispositivo (*Artículos*), la
+  colocación de sus textos (*Presentación*), otras propiedades y las conexiones con las
   referencias cruzadas. F2 o un doble clic muestra lo mismo en una ventana; un clic
   derecho en la página ofrece los comandos para la selección.
 

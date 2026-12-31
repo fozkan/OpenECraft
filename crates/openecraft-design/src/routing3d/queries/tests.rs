@@ -55,7 +55,7 @@ fn a_route_is_laid_with_every_route_it_runs_beside() {
     assert!(apart[1] != apart[2] && apart[2] != apart[3], "{apart:?}");
     let point = |e: usize| RouteStep::Point { point: ControlPoint { enclosure: prj.layout.enclosures[e].id, ..Default::default() } };
     let beside = |route: &str| RouteStep::Beside { beside: Beside { route: route.into(), from: None, to: None } };
-    let rule = |id: u64, key: &str, steps: Vec<RouteStep>| RouteRule { id, applies_to: RuleTarget::Route(key.into()), steps, slant_end: false, auto_end: false };
+    let rule = |id: u64, key: &str, steps: Vec<RouteStep>| RouteRule { id, applies_to: RuleTarget::Route(key.into()), steps, ..Default::default() };
     let rules = vec![rule(101, lead, vec![point(0)]), rule(102, second, vec![point(1)]), rule(103, first, vec![beside(lead), beside(second)]), rule(104, other, vec![point(2)])];
     prj.layout.route_rules = rules;
     let (of_job, of_enclosure) = components(&prj, &jobs);

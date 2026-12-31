@@ -58,6 +58,8 @@ pub fn shipped(k: ReportKind) -> ReportDef {
                 col(tr_const!("Function text"), "function_text", 2.5),
                 tags(tr_const!("Connected to"), "connected", 3.0),
                 col(tr_const!("Location"), "location", 0.8),
+                // Last: the graphical form reads the columns before it by their place.
+                ReportColumn { optional: true, ..col(tr_const!("Symbolic address"), "symbolic", 1.5) },
             ],
         ),
         ReportKind::TubingList => (

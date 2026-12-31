@@ -992,6 +992,11 @@ pub struct DimGeom {
 pub const ARROW: f32 = 2.5;
 
 pub fn dim_geom(d: &Dimension) -> DimGeom {
+    dim_geom_sized(d, 1.0)
+}
+
+/// [`dim_geom`] with arrows and gaps `s` times as large.
+pub fn dim_geom_sized(d: &Dimension, s: f32) -> DimGeom {
     let u = dim_dir(d);
     let n = dim_normal(d);
     let len = dim_length(d);
@@ -1003,12 +1008,12 @@ pub fn dim_geom(d: &Dimension) -> DimGeom {
         if l < 1e-6 {
             return (from, to);
         }
-        let s = v * (1.0 / l);
-        (from + s * 1.0f32.min(l), to + s * 1.5)
+        let dir = v * (1.0 / l);
+        (from + dir * s.min(l), to + dir * (1.5 * s))
     };
     let e2_from = d.b;
     let dir = if len < 0.0 { -u } else { u };
-    let head = |tip: P, back: P| [tip, tip + back * ARROW + n * 0.6, tip + back * ARROW - n * 0.6];
+    let head = |tip: P, back: P| [tip, tip + back * (ARROW * s) + n * (0.6 * s), tip + back * (ARROW * s) - n * (0.6 * s)];
     let mid = p1 + u * (len / 2.0);
     let text_side = (n.x.abs() > n.y.abs()).then_some(n.x > 0.0);
     let text_below = text_side.is_none() && n.y > 0.0;
@@ -1016,7 +1021,7 @@ pub fn dim_geom(d: &Dimension) -> DimGeom {
         line: (p1, p2),
         ext: [ext(d.a, p1), ext(e2_from, p2)],
         arrows: [head(p1, dir), head(p2, -dir)],
-        text_pos: mid + n * 1.2,
+        text_pos: mid + n * (1.2 * s),
         text_side,
         text_below,
     }
@@ -1032,10 +1037,15 @@ pub fn dim_bounds(d: &Dimension) -> R {
 }
 
 pub fn dim_hit(d: &Dimension, q: P, tol: f32) -> bool {
-    let g = dim_geom(d);
+    dim_hit_sized(d, q, tol, 1.0)
+}
+
+/// [`dim_hit`] of a dimension drawn `s` times as large ([`dim_geom_sized`]).
+pub fn dim_hit_sized(d: &Dimension, q: P, tol: f32, s: f32) -> bool {
+    let g = dim_geom_sized(d, s);
     dist_to_segment(q, g.line.0, g.line.1) <= tol
         || g.ext.iter().any(|(a, b)| dist_to_segment(q, *a, *b) <= tol)
-        || g.text_pos.dist(q) <= 2.5
+        || g.text_pos.dist(q) <= 2.5 * s
 }
 
 // ---------------------------------------------------------------- images

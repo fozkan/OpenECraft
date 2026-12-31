@@ -44,7 +44,7 @@ pub use controls::{add_control, control_points, move_control, remove_control};
 pub use shield::{is_shielded, ShieldEnd, ShieldInfo, Termination};
 pub use crate::model::routing3d::ShieldEnds;
 pub use crate::panel::network::{class_of_cable, class_of_net};
-pub use crate::model::routing3d::{Class, ControlPoint, DoorCrossing, FrozenLeg, FrozenRoute, InstallationZone, Laying, PathKind, Reservation, ReserveMode, RouteControl, RouteKind, RouteRule, RouteStep, RuleTarget, Surface, Take, RoutingPath, RoutingRules, ZoneKind};
+pub use crate::model::routing3d::{Class, ControlPoint, DoorCrossing, FrozenLeg, FrozenRoute, HandLeg, HandWay, InstallationZone, Laying, PathKind, Reservation, ReserveMode, RouteControl, RouteKind, RouteRule, RouteStep, RuleTarget, Surface, Take, RoutingPath, RoutingRules, ZoneKind};
 pub use crate::model::routing3d::german_zones;
 
 // ---------------------------------------------------------------------- rules
@@ -188,6 +188,10 @@ pub struct RoutedItem {
     pub bends: usize,
     pub shielded: bool,
     pub status: Status,
+    /// Laid only to the cable entries of its enclosures, which stand in no common room: the way
+    /// between them is not part of the layout, and `length` and `cut` are those of the known part.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub partial: bool,
     /// Index into the routed wires (wires only).
     pub wire: Option<usize>,
     /// How it is laid in rooms (its stretches through rooms run in the walls or the
@@ -225,6 +229,9 @@ pub struct RoutedItem {
     /// device), mm; part of the length.
     #[serde(default)]
     pub stripped: [f32; 2],
+    /// Laid by hand: what [`manual::remember`] keeps of it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub way: Option<HandWay>,
 }
 
 /// Which core of which cable a route is ([`RouteControl::strip`]).
@@ -253,6 +260,11 @@ pub struct RouteLeg {
 impl RoutedItem {
     pub fn routed(&self) -> bool {
         !matches!(self.status, Status::Unrouted(_))
+    }
+
+    /// Routed from end to end: `length` and `cut` are those of the whole wire, cable or tube.
+    pub fn whole(&self) -> bool {
+        self.routed() && !self.partial
     }
 
     /// The stretches of the route with the enclosure each starts in: its legs, or all
@@ -284,6 +296,7 @@ impl RoutedItem {
 
     pub fn status_text(&self) -> String {
         match &self.status {
+            _ if self.routed() && self.partial => tr_fmt!("partly routed: {} mm to the cable entries", format!("{:.0}", self.length)),
             Status::Routed if self.kind == RouteKind::Wire && self.free == 0.0 => tr("in the cable ducts").to_string(),
             Status::Routed => tr("routed").to_string(),
             Status::Frozen => tr("frozen").to_string(),
@@ -351,9 +364,20 @@ impl Routing {
         self.items.iter().find(|i| i.key == key)
     }
 
-    /// The length of the route of item `key` (mm) where it is routed.
+    /// How the routes laid by hand run, to be kept ([`crate::model::routing3d::RouteRule::way`]): not those searched ahead of the
+    /// whole routing among the others where they lay, which it may lay otherwise.
+    pub fn hand_ways(&self) -> impl Iterator<Item = (&str, &HandWay)> {
+        self.items.iter().filter(|i| !self.rerouted.contains(&i.key)).filter_map(|i| Some((i.key.as_str(), i.way.as_ref()?)))
+    }
+
+    /// The one of the route `key` of [`Routing::hand_ways`].
+    pub fn hand_way(&self, key: &str) -> Option<&HandWay> {
+        self.hand_ways().find(|w| w.0 == key).map(|w| w.1)
+    }
+
+    /// The length of the route of item `key` (mm) where it is routed from end to end.
     pub fn routed_length(&self, key: &str) -> Option<f32> {
-        self.item(key).filter(|i| i.routed()).map(|i| i.length)
+        self.item(key).filter(|i| i.whole()).map(|i| i.length)
     }
 
     /// The hoses of the project (`open`: netlist with the terminal sides apart) with the length and
@@ -361,7 +385,7 @@ impl Routing {
     /// not placed ends at the cable gland), otherwise as [`crate::fluid::hoses`] routes them.
     pub fn hoses(&self, prj: &Project, open: &Netlist) -> Vec<crate::fluid::Hose> {
         use crate::fluid::{hoses_by, route, TubeRoute};
-        let tubes: HashMap<&str, &RoutedItem> = self.items.iter().filter(|i| i.kind == RouteKind::Tube && i.routed()).map(|i| (i.key.as_str(), i)).collect();
+        let tubes: HashMap<&str, &RoutedItem> = self.items.iter().filter(|i| i.kind == RouteKind::Tube && i.whole()).map(|i| (i.key.as_str(), i)).collect();
         let placed = |p: PinRef| panel::locate(prj, &prj.pages[p.page].symbols[p.sym].tag).is_some();
         let names = |item: &RoutedItem| item.enclosures.iter().filter_map(|&k| prj.layout.enclosures.get(k)).map(|e| e.name.as_str()).collect::<Vec<_>>().join(" / ");
         hoses_by(prj, open, |a, b, key| match tubes.get(key).filter(|_| placed(a) && placed(b)) {
@@ -1844,6 +1868,13 @@ fn route_reaching(prj: &Project, wiring: &mut [RoutedWire], mut jobs: Vec<Job>, 
     }
     let by_hand: HashMap<&str, &manual::Hand> = manual::by_hand(&hands).map(|(k, h)| (k.as_str(), h)).collect();
     let hand_of = |job: &Job| by_hand.get(job.key.as_str()).copied().filter(|_| job.fixed.is_none());
+    // How one laid by hand lay when another route was changed, while the same still leads it.
+    let standing = std::cell::OnceCell::new();
+    let lay_there = |job: &Job| {
+        let rule = hand_of(job).and_then(|_| prj.layout.laying_rule(&job.key))?;
+        let radius = job.area_radius(rules).1;
+        rule.way.as_ref().filter(|w| w.laid_by == rule.laying() && (w.diameter - job.diameter).abs() < 0.01 && (w.bend_radius - radius).abs() < 0.01)
+    };
     // Those laid by hand so far, by line-up: the next ones keep apart from them.
     let mut laid: HashMap<usize, Vec<manual::Laid>> = HashMap::new();
     for it in around.iter().filter(|i| by_hand.contains_key(i.key.as_str())) {
@@ -2018,8 +2049,33 @@ fn route_reaching(prj: &Project, wiring: &mut [RoutedWire], mut jobs: Vec<Job>, 
             space.keep_ways_out(leg.a, leg.b, &req);
         }
     }
-    for (n, job) in jobs.iter().enumerate() {
-        progress(n, total);
+    // Those laid by hand that stay where they lay come first (0), then those that go back to where they were laid or have
+    // something to tell (1), then those whose device moved (2), each with what follows it: one that was changed gives way to them.
+    let (turns, rank): (Vec<usize>, Vec<u8>) = {
+        let at: HashMap<&str, usize> = jobs.iter().enumerate().map(|(n, j)| (j.key.as_str(), n)).collect();
+        let mut rank: Vec<u8> = vec![3; jobs.len()];
+        for (n, job) in jobs.iter().enumerate() {
+            let (Some(way), Ok((legs, ..))) = (lay_there(job), &plans[n]) else { continue };
+            let lies = |(leg, l): (&room::LegPlan, &HandLeg)| {
+                let space = spaces.get(&leg.lineup).filter(|_| !flush_leg(job, leg));
+                space.is_some_and(|space| manual::still_lies(space, l, pos[lineups[leg.lineup][0]], [leg.a, leg.b], &job.request(leg, space, &job.ignore(leg), rules)))
+            };
+            let lie = |kept: &[HandLeg]| legs.len() == kept.len() && legs.iter().zip(kept).all(lies);
+            let own = match (lie(&way.legs), lie(&way.home)) {
+                (true, false) if way.legs.iter().all(|l| l.told() == (0, 0)) => 0,
+                (false, false) => 2,
+                _ => 1,
+            };
+            let before = by_hand[job.key.as_str()].leaders().chain(job.core.as_ref().map(|c| &c.cable));
+            rank[n] = before.map(|k| at.get(k.as_str()).map_or(3, |&k| rank[k])).fold(own, u8::max);
+        }
+        let mut turns: Vec<usize> = (0..jobs.len()).collect();
+        turns.sort_by_key(|&n| rank[n]);
+        (turns, rank)
+    };
+    for (turn, &n) in turns.iter().enumerate() {
+        let job = &jobs[n];
+        progress(turn, total);
         if workers > 1 && (n == 0 || jobs[n - 1].class != job.class) {
             let batch_end = jobs[n..].iter().position(|j| j.class != job.class).map_or(jobs.len(), |k| n + k);
             for leg in (n..batch_end).filter_map(|k| plans[k].as_ref().ok()).flat_map(|p| &p.0) {
@@ -2070,6 +2126,7 @@ fn route_reaching(prj: &Project, wiring: &mut [RoutedWire], mut jobs: Vec<Job>, 
             bends: 0,
             shielded: job.shielded,
             status: Status::Routed,
+            partial: false,
             wire: job.wire,
             laying: job.laying,
             controls: Vec::new(),
@@ -2081,6 +2138,7 @@ fn route_reaching(prj: &Project, wiring: &mut [RoutedWire], mut jobs: Vec<Job>, 
             core: job.core.clone(),
             ruled: job.crossed.clone(),
             stripped: [0.0; 2],
+            way: over_door::kept_lanes(prj, wiring, job, job.area_radius(rules).1),
         };
         // Wires through the cable ducts are routed already (also those on the door).
         let known = job.fixed.is_some();
@@ -2188,6 +2246,7 @@ fn route_reaching(prj: &Project, wiring: &mut [RoutedWire], mut jobs: Vec<Job>, 
         let leaders: Vec<Option<&String>> = hand.map_or(Vec::new(), |h| std::iter::once(h.leader.as_ref()).chain(h.then.iter().map(Option::as_ref)).collect());
         let lineups_of_legs: Vec<usize> = legs.iter().map(|l| l.lineup).collect();
         let mut beside_on: Vec<(bool, Vec<[bool; 2]>)> = Vec::new();
+        let mut hand_legs: Vec<HandLeg> = Vec::new();
         if let Some(h) = hand {
             for (k, leader) in leaders.iter().enumerate() {
                 let mine = |n: usize| joints.get(n).copied().flatten().is_none_or(|j| j == k);
@@ -2207,6 +2266,7 @@ fn route_reaching(prj: &Project, wiring: &mut [RoutedWire], mut jobs: Vec<Job>, 
                         let points: Vec<V3> = points.into_iter().map(|q| add(q, pos[ri])).collect();
                         let radii = grid::corner_radii(&points, radius);
                         ways.push((leg.lineup, points, 0.0, radii));
+                        hand_legs.push(HandLeg::default());
                         continue;
                     }
                     None => {
@@ -2252,17 +2312,56 @@ fn route_reaching(prj: &Project, wiring: &mut [RoutedWire], mut jobs: Vec<Job>, 
             item.ruled.led |= by.led;
             item.ruled.skipped.extend(by.skipped);
             rerouted |= is_frozen && led.is_some();
+            // The routes followed, where they run through this line-up or room.
+            let line = |l: &String| {
+                let l = items.iter().chain(around).find(|i| i.key == *l && i.routed())?;
+                let here = |(leg_of, _): &(Option<usize>, &[V3])| leg_of.or(l.enclosures.first().copied()).and_then(lineup_of) == Some(leg.lineup);
+                l.stretches().into_iter().find(here).map(|(_, points)| manual::Laid { points: points.to_vec(), half: l.diameter / 2.0 })
+            };
+            let lines: Vec<Option<manual::Laid>> = leaders.iter().map(|l| l.and_then(line)).collect();
+            let mut mine: Vec<manual::Stop> = stops.iter().filter(|s| s.0 == leg.lineup).map(|s| s.1).collect();
+            // Where it goes over to another route and leaves it: on that one.
+            for s in mine.iter_mut().filter(|s| s.joint.is_some()) {
+                if let Some(Some(l)) = joints.get(s.number).copied().flatten().and_then(|k| lines.get(k)) {
+                    *s = manual::Stop { at: manual::joined_at(&l.points, s.at, s.joint), ..*s };
+                }
+            }
+            let origin = pos[lineups[leg.lineup][0]];
+            let relative = |points: &[V3]| points.iter().map(|q| sub(*q, origin)).collect::<Vec<V3>>();
+            let mut told = HandLeg { stops: mine.iter().map(|s| sub(s.at, origin)).collect(), leaders: lines.iter().flatten().map(|l| relative(&l.points)).collect(), ..Default::default() };
+            let over = |n: usize| match job.wire.and_then(|w| wiring.get(w)) {
+                Some(w) => !w.on_door() && if n == 0 { w.door.0 } else { w.door.1 }.is_some(),
+                None => over_door::over_hinge(&job.ends[n]),
+            };
+            let door = [i == 0 && over(0), i + 1 == legs.len() && over(1)];
+            // It stays where it lay when another route was changed, or goes back to where it was laid.
+            let led_so = |l: &&HandLeg| {
+                let same = l.leaders.len() == told.leaders.len() && l.leaders.iter().zip(&told.leaders).all(|(a, b)| manual::same_way(a, b));
+                same && l.points.len() > 1 && manual::same_way(&l.stops, &told.stops)
+            };
+            let leg_of = |kept: fn(&HandWay) -> &Vec<HandLeg>| lay_there(job).map(kept).filter(|k| k.len() == legs.len()).map(|k| &k[i]).filter(led_so);
+            let (home, lay) = (leg_of(|w| &w.home), leg_of(|w| &w.legs));
+            let in_place = |l: &HandLeg| l.points.iter().map(|q| add(*q, origin)).collect::<Vec<V3>>();
+            let lies = |l: &&HandLeg| {
+                let others = laid.get(&leg.lineup).map_or(&[][..], |o| o);
+                let apart = || manual::Laying { space, req: &req, radius, rules, automatic: rules, others, ducts: None, door }.beside(&in_place(l)).is_some();
+                manual::still_lies(space, l, origin, [leg.a, leg.b], &req) && (rank[n] == 0 || apart())
+            };
+            let mut stays = false;
+            let mut before = Vec::new();
+            let stayed = home.into_iter().chain(lay).filter(lies).min_by_key(|l| l.told());
+            let led_by_hand = hand.is_some() && led.is_none() && job.fixed.is_none();
+            // What it had to tell is still so while nothing else stands there: no matter which routes went meanwhile.
+            let as_told = |l: &&HandLeg| l.told() == (0, 0) || lay_there(job).is_some_and(|w| w.standing == *standing.get_or_init(|| prj.layout.standing()));
             let through = if led.is_some() {
                 led
+            } else if let Some(l) = stayed.filter(as_told) {
+                (told, stays) = (l.clone(), true);
+                on_legs.extend(mine.iter().map(|s| s.number));
+                passed.extend(mine.iter().map(|s| (s.number, s.at)));
+                Some(space.way_along(in_place(l), &req))
             } else if let Some(h) = hand {
                 let others = laid.get(&leg.lineup).cloned().unwrap_or_default();
-                // The routes followed, where they run through this line-up or room.
-                let line = |l: &String| {
-                    let l = items.iter().chain(around).find(|i| i.key == *l && i.routed())?;
-                    let here = |(leg_of, _): &(Option<usize>, &[V3])| leg_of.or(l.enclosures.first().copied()).and_then(lineup_of) == Some(leg.lineup);
-                    l.stretches().into_iter().find(here).map(|(_, points)| manual::Laid { points: points.to_vec(), half: l.diameter / 2.0 })
-                };
-                let lines: Vec<Option<manual::Laid>> = leaders.iter().map(|l| l.and_then(line)).collect();
                 let mut others = others;
                 others.extend(lines.iter().flatten().cloned());
                 // The way of one without control points through the cable ducts, for what the automatic routing lays of it.
@@ -2307,52 +2406,47 @@ fn route_reaching(prj: &Project, wiring: &mut [RoutedWire], mut jobs: Vec<Job>, 
                 let share = if network_leads { 1.0 } else { bent_into() };
                 let hand_req = if share < 1.0 { bent(&req, share, radius, space.cell) } else { req };
                 let ducts: Option<&manual::DuctWay> = if by_ducts.is_some() && (wire.is_some() || job.kind == RouteKind::Cable) { Some(&network) } else { None };
-                let over = |n: usize| match job.wire.and_then(|w| wiring.get(w)) {
-                    Some(w) => !w.on_door() && if n == 0 { w.door.0 } else { w.door.1 }.is_some(),
-                    None => over_door::over_hinge(&job.ends[n]),
-                };
-                let laying = manual::Laying { space, req: &hand_req, radius: share * radius, rules, automatic: by_ducts.as_ref().unwrap_or(rules), others: &others, ducts, door: [i == 0 && over(0), i + 1 == legs.len() && over(1)] };
-                let mut mine: Vec<manual::Stop> = stops.iter().filter(|s| s.0 == leg.lineup).map(|s| s.1).collect();
-                // Where it goes over to another route and leaves it: on that one.
-                for s in mine.iter_mut().filter(|s| s.joint.is_some()) {
-                    if let Some(Some(l)) = joints.get(s.number).copied().flatten().and_then(|k| lines.get(k)) {
-                        *s = manual::Stop { at: manual::joined_at(&l.points, s.at, s.joint), ..*s };
-                    }
-                }
+                let laying = manual::Laying { space, req: &hand_req, radius: share * radius, rules, automatic: by_ducts.as_ref().unwrap_or(rules), others: &others, ducts, door };
                 let mut own = mine.clone();
                 let mut beside: Vec<manual::Beside> = lines.iter().enumerate().filter_map(|(k, l)| l.as_ref().filter(|_| beside_on[k].0).and_then(|l| manual::Beside::of(l, h, k, &mut own, beside_on[k].1[i]).filter(|b| b.runs(leg.a, leg.b)))).collect();
                 laying.apart(&mut beside, &mut own);
-                let led = if own.is_empty() && beside.is_empty() && !end_run[0] { None } else {
-                    let end = end_run.map(|on| on && i + 1 == legs.len());
+                let end = end_run.map(|on| on && i + 1 == legs.len());
+                let again = home.or(lay).and_then(|l| laying.again(l, &in_place(l), [leg.a, leg.b], &mine, end));
+                if again.is_some() {
+                    before = home.or(lay).map(in_place).unwrap_or_default();
+                }
+                let led = if again.is_some() { again } else if own.is_empty() && beside.is_empty() && !end_run[0] { None } else {
                     let led = laying.best_through(leg.a, leg.b, &own, end, &beside);
                     if job.kind == RouteKind::Cable { led.map(|l| laying.into_ducts(l, leg.a, leg.b, &own, end, &beside)) } else { led }
                 };
+                let says = |(led, r): &(manual::Led, f32)| (led.missed.len(), led.tight.len() + led.detours.len() + usize::from(*r < radius));
+                let stayed = stayed.filter(|l| led.as_ref().is_none_or(|led| says(led) >= l.told()));
                 if led.is_none() && own.is_empty() && beside.is_empty() {
                     // Hardly anything of that one lies here: beside it on the door.
                     passed.extend(mine.iter().map(|s| (s.number, s.at)));
                 }
-                if led.is_none() && !own.is_empty() {
+                if stayed.is_none() && led.is_none() && !own.is_empty() {
                     // Told below why it finds none.
                     on_legs.extend(mine.iter().map(|s| s.number));
                     blocked.extend((0..2).filter_map(|i| laying.no_way_out(i).map(|have| (i, have))));
                 }
-                match led {
-                    Some((led, r)) => {
-                        if r < radius {
-                            tighter_bends = Some(tighter_bends.map_or(r, |t: f32| t.min(r)));
-                        }
+                match (stayed, led) {
+                    // Laid anew there would be as much to tell.
+                    (Some(l), _) => {
+                        (told, stays) = (l.clone(), true);
                         on_legs.extend(mine.iter().map(|s| s.number));
                         passed.extend(mine.iter().map(|s| (s.number, s.at)));
-                        item.automatic.extend(led.automatic);
-                        item.missed.extend(led.missed);
-                        tight.extend(led.tight);
-                        detours.extend(led.detours);
-                        followed |= led.beside;
+                        Some(space.way_along(in_place(l), &req))
+                    }
+                    (_, Some((led, r))) => {
+                        on_legs.extend(mine.iter().map(|s| s.number));
+                        passed.extend(mine.iter().map(|s| (s.number, s.at)));
+                        told = HandLeg { beside: led.beside, tighter: (r < radius).then_some(r), automatic: led.automatic, missed: led.missed, tight: led.tight, detours: led.detours, ..told };
                         Some(led.way)
                     }
                     // Its points lie on the door only, or it finds no place beside the other route here:
                     // on through the cable ducts all the same.
-                    None if own.is_empty() && job.fixed.is_none() => {
+                    (_, None) if own.is_empty() && job.fixed.is_none() => {
                         // As one laid by hand goes on from its last point.
                         let on = ducts.and_then(|_| laying.through_network(leg.a, leg.b));
                         let searched = || {
@@ -2366,12 +2460,10 @@ fn route_reaching(prj: &Project, wiring: &mut [RoutedWire], mut jobs: Vec<Job>, 
                             Some(on) if job.kind == RouteKind::Cable => Some(searched().filter(|w| w.0.free + manual::FAR_OUTSIDE < on.0.free).unwrap_or(on)),
                             on => on.or_else(searched),
                         };
-                        if let Some((_, r)) = way.as_ref().filter(|w| w.1 < radius) {
-                            tighter_bends = Some(tighter_bends.map_or(*r, |t: f32| t.min(*r)));
-                        }
+                        told.tighter = way.as_ref().map(|w| w.1).filter(|r| *r < radius);
                         way.map(|w| w.0)
                     }
-                    None => None,
+                    _ => None,
                 }
             } else if vias.is_empty() {
                 // The short cores of a cable the way one lays them by hand: the cells of the
@@ -2455,6 +2547,40 @@ fn route_reaching(prj: &Project, wiring: &mut [RoutedWire], mut jobs: Vec<Job>, 
                 ways.clear();
                 break;
             };
+            // In the cable ducts it takes a lane of its own beside those laid by hand before it and where it comes back, and keeps that. (Not where
+            // the 3D view lays what the automatic routing leads of it among the others.)
+            let stacked = |h: &manual::Hand| (rules.fill_from_floor || manual::layer(&prj.layout, &job.key) != 0) && (0..=h.points.len()).any(|n| h.is_open(n));
+            let others = laid.get(&leg.lineup).map_or(&[][..], |o| o);
+            let aside = (!stays && led_by_hand && !hand.is_some_and(stacked)).then_some(others).and_then(|others| {
+                let lain: Vec<(V3, V3, f32)> = others.iter().flat_map(|o| o.points.windows(2).map(|s| (s[0], s[1], o.half))).collect();
+                let at: Vec<V3> = passed.iter().map(|q| q.1).collect();
+                let clear = |way: &[V3], ends: [bool; 2]| (space.line_clear(way, ends, &req) || ends == [true; 2] && space.still_free(way, &req)) && space.keeps_to_slots(way, &points, &at, job.diameter / 2.0);
+                let lane = bundles::on_free_lanes(&points, &before, &grid::corner_radii(&points, radius), job.diameter / 2.0, &lain, &space.channels(), &clear)?;
+                Some(lane.0).filter(|l| clear(l, [true; 2]))
+            });
+            let (points, cells, free) = match aside {
+                Some(lane) => {
+                    for (_, q) in passed.iter_mut().filter(|q| dist(manual::nearest_on(&points, q.1), q.1) < 1.0) {
+                        *q = manual::nearest_on(&lane, *q);
+                    }
+                    let w = space.way_along(lane, &req);
+                    (w.points, w.cells, w.free)
+                }
+                None => (points, cells, free),
+            };
+            if hand.is_some() {
+                if let Some(r) = told.tighter {
+                    tighter_bends = Some(tighter_bends.map_or(r, |t: f32| t.min(r)));
+                }
+                item.automatic.extend(&told.automatic);
+                item.missed.extend(&told.missed);
+                tight.extend(&told.tight);
+                detours.extend(&told.detours);
+                followed |= told.beside;
+                // One that stays keeps its free length too: a cable duct moved and moved back changes nothing of it.
+                let free = if stays { told.free } else { space.way_along(points.clone(), &req).free };
+                hand_legs.push(HandLeg { points: relative(&points), free, ..told });
+            }
             let radii = match tighter_bends.filter(|_| hand.is_some()) {
                 Some(least) => space.bend_radii(&points, least, radius, &req),
                 None => grid::corner_radii(&points, radius),
@@ -2562,6 +2688,14 @@ fn route_reaching(prj: &Project, wiring: &mut [RoutedWire], mut jobs: Vec<Job>, 
             let message = tr_fmt!("Cable {} is {} mm thick, the slots of the cable duct it runs through are {} mm wide: strip its sheath in the duct, or break fingers out.", job.label, format!("{:.1}", job.diameter), format!("{w:.1}"));
             problems.push(Problem { level: Level::Info, message, target: job.target });
         }
+        // (One a routing rule leads instead of its points has no way of its own.)
+        if let Some(rule) = prj.layout.laying_rule(&job.key).filter(|_| hand.is_some() && !item.ruled.led && hand_legs.len() == legs.len()) {
+            let was = lay_there(job).map(|w| if w.home.is_empty() { &w.legs } else { &w.home });
+            let home = was.filter(|w| w.len() != hand_legs.len() || w.iter().zip(&hand_legs).any(|(a, b)| !manual::same_way(&a.points, &b.points))).cloned().unwrap_or_default();
+            let tells = hand_legs.iter().any(|l| l.told() != (0, 0));
+            let standing = if tells { *standing.get_or_init(|| prj.layout.standing()) } else { 0 };
+            item.way = Some(HandWay { laid_by: rule.laying(), diameter: job.diameter, bend_radius: radius, legs: hand_legs, home, standing, lanes: item.way.take().map(|w| w.lanes).unwrap_or_default() });
+        }
         let mut length = 0.0;
         for (_, points, free, _) in &ways {
             let (bends, shortest) = grid::bends(points);
@@ -2587,6 +2721,7 @@ fn route_reaching(prj: &Project, wiring: &mut [RoutedWire], mut jobs: Vec<Job>, 
             }
             radii.push(0.0);
         }
+        item.partial = outside.contains(&job.key);
         item.length = match (known, job.wire) {
             (true, Some(wi)) => wiring[wi].length,
             _ => length + job.extra,
@@ -2637,8 +2772,8 @@ fn route_reaching(prj: &Project, wiring: &mut [RoutedWire], mut jobs: Vec<Job>, 
     // In the order the routes were asked for.
     if !hands.is_empty() {
         let mut slots: Vec<Option<RoutedItem>> = vec![None; order.len()];
-        for (item, &i) in items.into_iter().zip(&order) {
-            slots[i] = Some(item);
+        for (item, &n) in items.into_iter().zip(&turns) {
+            slots[order[n]] = Some(item);
         }
         items = slots.into_iter().flatten().collect();
     }
@@ -2696,7 +2831,7 @@ fn route_reaching(prj: &Project, wiring: &mut [RoutedWire], mut jobs: Vec<Job>, 
         };
         problems.push(Problem { level: Level::Info, message, target: None });
     }
-    for it in items.iter().filter(|i| i.routed() && outside.contains(&i.key)) {
+    for it in items.iter().filter(|i| i.partial) {
         problems.push(Problem { level: Level::Info, message: tr_fmt!("{} {} is routed to the cable entries of its enclosures: they stand in no common room, the way between them is not part of the layout", it.kind.title(), it.label), target: None });
     }
     for it in items.iter().filter(|i| roof_entries.contains(&i.key)) {
@@ -2704,8 +2839,13 @@ fn route_reaching(prj: &Project, wiring: &mut [RoutedWire], mut jobs: Vec<Job>, 
     }
     let mut changes = Vec::new();
     for f in &prj.layout.frozen {
+        let now = items.iter().find(|i| i.key == f.key && i.routed());
+        // The length of a part is none to compare with.
+        if now.is_some_and(|i| i.partial) {
+            continue;
+        }
         // (Frozen without what is stripped of a cable, see `freeze`.)
-        let after = items.iter().find(|i| i.key == f.key && i.routed()).map(|i| i.length - i.stripped[0] - i.stripped[1]);
+        let after = now.map(|i| i.length - i.stripped[0] - i.stripped[1]);
         if after.is_none_or(|a| (a - f.length).abs() > 1.0) {
             let label = items.iter().find(|i| i.key == f.key).map(|i| i.label.clone()).unwrap_or_else(|| f.key.to_string());
             changes.push(Change { key: f.key.to_string(), label, before: f.length, after });
@@ -2765,7 +2905,7 @@ fn apply_to_wire(prj: &Project, pos: &[V3], w: &mut RoutedWire, points: &[V3], e
             }
         }
         let runs = duct_runs(e, &pts.iter().map(|q| sub(*q, pos[k])).collect::<Vec<_>>());
-        panel::Route { points: plate, plate_length: grid::length(pts), via_ducts: !runs.is_empty(), runs, space: Vec::new(), looped: false, lift: 0.0 }
+        panel::Route { points: plate, plate_length: grid::length(pts), via_ducts: !runs.is_empty(), runs, space: Vec::new(), looped: false, lift: 0.0, lanes: Vec::new() }
     };
     let mut it = stretches.into_iter();
     let Some((k0, p0, _)) = it.next() else { return };

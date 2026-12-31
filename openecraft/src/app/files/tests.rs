@@ -182,19 +182,124 @@ fn a_window_of_an_older_project_opens_after_the_upgrade() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// Upgrade of the project waiting in the question, whose original cannot be kept: gives the question about the copy.
+fn refused_upgrade(app: &mut App, ctx: &egui::Context) -> Upgrade {
+    let up = app.upgrade.discard().expect("the question waits");
+    assert!(!up.copy);
+    app.agree_upgrade(ctx, up);
+    let up = app.upgrade.discard().expect("a copy is offered");
+    assert!(up.copy && up.question.contains("cannot be upgraded where it is") && up.question.contains("Cannot write"), "{}", up.question);
+    up
+}
+
 #[test]
-fn an_older_project_whose_original_cannot_be_kept_is_not_opened() {
-    // The name of the copy is longer than file systems allow (255 characters).
+fn an_older_project_whose_original_cannot_be_kept_opens_as_a_copy() {
+    // The name of the kept original is longer than file systems allow (255 characters).
     let (dir, file) = older_file("fail", &"x".repeat(243));
+    for new_window in [false, true] {
+        let purpose = || if new_window { Purpose::ProjectInWindow } else { Purpose::Project };
+        let (mut app, ctx) = app();
+        app.session.file_name = Some("open.oec".into());
+        let pages = app.session.prj.pages.len();
+        // Cancel: the open project stays.
+        app.open_loaded_project(&ctx, &mut load(&file, purpose()), new_window);
+        let up = refused_upgrade(&mut app, &ctx);
+        (up.decline)(&mut app);
+        assert_eq!((app.session.prj.pages.len(), app.session.file_name.as_deref()), (pages, Some("open.oec")));
+        app.open_loaded_project(&ctx, &mut load(&file, purpose()), new_window);
+        let up = refused_upgrade(&mut app, &ctx);
+        app.agree_upgrade(&ctx, up);
+        let window = if new_window { *app.projects.ids().last().unwrap() } else { app.current };
+        app.bring_to_front(window);
+        assert_eq!((app.session.prj.info.name.as_str(), app.session.file_name.as_deref()), ("Old", None));
+        assert!(app.messages.iter().any(|m| m.text.contains("as a copy")) && errors(&app).is_empty());
+        // The original chosen as the place is refused too: no copy of it can be kept.
+        rename_project(&mut app, "Edited");
+        app.save_placed(&ctx, file.display().to_string(), None);
+        assert!(errors(&app).iter().any(|e| e.contains("is not written over")), "{:?}", errors(&app));
+        assert_eq!(app.session.file_name, None);
+        app.messages.clear();
+        let place = dir.join(format!("copy-{new_window}.oec"));
+        app.save_placed(&ctx, place.display().to_string(), None);
+        app.finish_saves(&ctx);
+        assert_eq!(app.session.file_name.as_deref(), place.to_str(), "{:?}", errors(&app));
+        let saved = openecraft_core::projects::read_path(&place).unwrap().0;
+        assert!(saved.info.name == "Edited" && !saved.info.id.is_empty());
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), OLD);
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// The project folder `<dir>/<name>` of format 2: its manifest and the files it holds.
+fn older_folder(dir: &std::path::Path, name: &str) -> (std::path::PathBuf, Vec<(std::path::PathBuf, Vec<u8>)>) {
+    let _ = std::fs::remove_dir_all(dir);
+    let manifest = dir.join(name).join("plant.oecproj");
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.info.name = "Old folder".into();
+    openecraft_core::store::ProjectFolderStore::create(&manifest, &prj).unwrap();
+    let index = manifest.with_file_name("project.json");
+    let mut json: serde_json::Value = serde_json::from_slice(&std::fs::read(&index).unwrap()).unwrap();
+    json["project"]["format"] = 2.into();
+    std::fs::write(&index, json.to_string()).unwrap();
+    let files = folder_files(manifest.parent().unwrap());
+    (manifest, files)
+}
+
+fn folder_files(dir: &std::path::Path) -> Vec<(std::path::PathBuf, Vec<u8>)> {
+    files_there(&dir.join("plant.oecproj")).into_keys().map(|f| (f.clone(), std::fs::read(f).unwrap())).collect()
+}
+
+#[test]
+fn an_older_folder_whose_original_cannot_be_kept_opens_as_a_copy() {
+    let dir = std::env::temp_dir().join(format!("openecraft-copy-folder-{}", std::process::id()));
+    let (manifest, before) = older_folder(&dir, &"x".repeat(250));
+    let path = manifest.display().to_string();
+    // Chosen, and read again at the start without and with changes of the last session.
+    for unsaved in [None, Some(false), Some(true)] {
+        let (mut app, ctx) = app();
+        let recovered = app.session.prj.info.name.clone();
+        let id = openecraft_core::projects::read_path(&manifest).unwrap().0.info.id;
+        let then = match unsaved {
+            Some(unsaved) => {
+                app.session.file_name = Some(path.clone());
+                AfterReading::Reopened { unsaved }
+            }
+            None => AfterReading::Loaded { handle: None, bytes: Vec::new(), new_window: false, target: Some(app.current) },
+        };
+        app.read_folder(&ctx, path.clone(), then);
+        app.finish_reading(&ctx);
+        let up = refused_upgrade(&mut app, &ctx);
+        app.agree_upgrade(&ctx, up);
+        let name = if unsaved == Some(true) { recovered.as_str() } else { "Old folder" };
+        assert_eq!((app.session.prj.info.name.as_str(), app.session.file_name.as_deref()), (name, None), "{unsaved:?}");
+        assert!(unsaved != Some(true) || app.session.dirty(), "the changes are not saved yet");
+        assert!(!app.session.saves_per_operation());
+        rename_project(&mut app, "Edited");
+        app.fold_projects();
+        app.save_placed(&ctx, path.clone(), None);
+        assert!(errors(&app).iter().any(|e| e.contains("is not written over")), "{:?}", errors(&app));
+        app.messages.clear();
+        let place = dir.join(format!("{unsaved:?}")).join("copy.oecproj");
+        app.save_placed(&ctx, place.display().to_string(), None);
+        app.finish_saves(&ctx);
+        let saved = openecraft_core::projects::read_path(&place).unwrap().0;
+        assert_eq!(saved.info.name, "Edited", "{:?}", errors(&app));
+        assert!(!saved.info.id.is_empty() && saved.info.id != id, "a project of its own");
+        drop(app);
+        assert_eq!(folder_files(manifest.parent().unwrap()), before, "{unsaved:?}");
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// Save as over another older project keeps that one first, as an upgrade does.
+#[test]
+fn an_older_project_saved_over_is_kept_first() {
+    let (dir, file) = older_file("saved-over", "old");
     let (mut app, ctx) = app();
-    app.session.file_name = Some("open.oec".into());
-    let pages = app.session.prj.pages.len();
-    app.open_loaded_project(&ctx, &mut load(&file, Purpose::Project), false);
-    let up = app.upgrade.discard().unwrap();
-    app.agree_upgrade(&ctx, up);
-    assert_eq!((app.session.prj.pages.len(), app.session.file_name.as_deref()), (pages, Some("open.oec")));
-    assert!(app.messages.last().is_some_and(|m| m.level == crate::style::Level::Error), "{:?}", app.messages.last().map(|m| &m.text));
-    assert_eq!(std::fs::read_to_string(&file).unwrap(), OLD);
+    app.save_placed(&ctx, file.display().to_string(), None);
+    app.finish_saves(&ctx);
+    assert_eq!(app.session.file_name.as_deref(), file.to_str(), "{:?}", errors(&app));
+    assert_eq!(std::fs::read_to_string(dir.join("old.oec.format0.bak")).unwrap(), OLD);
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -1119,6 +1224,35 @@ fn device_list_file(test: &str) -> (std::path::PathBuf, std::path::PathBuf) {
     let file = dir.join("devices.csv");
     std::fs::write(&file, DEVICES).unwrap();
     (dir, file)
+}
+
+/// The export of a made-up EPLAN symbol library with two symbols.
+const LIBRARY: &str = r#"<EplanPxfRoot Name="LAMPS" Type="SymbolLibrary"><O46 A1="46/1">
+<O20 A1="20/1" A241="LMP" A242="5"><O45 A1="45/1"><S48x823 A861="0" A862="0/4"/></O45><O45 A1="45/2"><S48x823 A861="0" A862="4/0"/></O45></O20>
+<O20 A1="20/2" A241="SW" A242="6"><O45 A1="45/3"><S48x823 A861="0" A862="0/4"/></O45></O20></O46></EplanPxfRoot>"#;
+
+/// No part of the project waits for a symbol: the library was refused with a message of the command line (#2692).
+#[test]
+fn an_eplan_symbol_library_shows_its_symbols_to_choose_and_adds_them_in_one_step() {
+    let (mut app, ctx) = app();
+    app.file_loaded(&ctx, file(Purpose::Symbols, "lamps.esl", LIBRARY));
+    assert_eq!(errors(&app), Vec::<String>::new());
+    assert_eq!(app.import_preview.merger_name(), Some("eplan_symbols"));
+    let started = std::time::Instant::now();
+    while !app.session.analysis_current() {
+        assert!(started.elapsed() < std::time::Duration::from_secs(120), "no analysis");
+        app.session.refresh_analysis(&app.plugins);
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    app.import_preview.refresh(&app.session);
+    assert_eq!(app.import_preview.checked, ["LAMPS/5".to_string(), "LAMPS/6".to_string()].into());
+    app.import_preview.checked.remove("LAMPS/6");
+    let before = app.session.prj.symbols.len();
+    one_named_step(&mut app, "import_into", |app| {
+        app.import_preview.apply(&mut app.session).unwrap();
+    });
+    let added: Vec<&str> = app.session.prj.symbols[before..].iter().map(|d| d.key.as_str()).collect();
+    assert_eq!(added, ["user:eplan-lib:LAMPS:5:0", "user:eplan-lib:LAMPS:5:1"]);
 }
 
 #[test]

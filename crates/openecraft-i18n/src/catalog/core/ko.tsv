@@ -66,6 +66,7 @@ A text of {} runs into the title block	{}의 텍스트가 표제란에 들어갑
 A three-phase motor in both directions with interlocked contactors: power and control circuit sized from the motor power, optional report pages	인터록된 접촉기로 양방향 운전하는 3상 모터: 모터 전력에 따라 선정한 전력 회로와 제어 회로, 선택적 보고서 페이지
 A three-phase motor started in star and run in delta: power and control circuit sized from the motor power, optional report pages	스타로 기동하고 델타로 운전하는 3상 모터: 모터 전력에 따라 선정한 전력 회로와 제어 회로, 선택적 보고서 페이지
 A three-phase motor switched on directly: power and control circuit sized from the motor power, optional terminal diagram, connection list, device list and bill of materials	직입 기동하는 3상 모터: 모터 전력에 따라 선정한 전력 회로와 제어 회로, 선택적 단자 다이어그램, 연결 목록, 장치 목록 및 자재 명세서
+A ticked symbol goes into the project with all its variants: tick only the symbols you need of a large library.	선택한 심볼은 모든 변형과 함께 프로젝트에 추가됩니다. 큰 라이브러리에서는 필요한 심볼만 선택하십시오.
 A title block needs a name	표제란에는 이름이 필요합니다
 A value expected at the end of the program	프로그램 끝에 값이 필요합니다
 A value expected instead of {}	{} 대신 값이 필요합니다
@@ -578,6 +579,7 @@ ECLASS class	ECLASS 클래스
 EMC	EMC
 EMC cable gland	EMC 케이블 글랜드
 EMC environment	EMC 환경
+EPLAN symbol library (.esl, .epj)	EPLAN 심볼 라이브러리 (.esl, .epj)
 ERP	ERP
 ERP item master and bill of materials (CSV)	ERP 품목 마스터 및 부품 목록(CSV)
 ETIM class	ETIM 클래스
@@ -919,6 +921,8 @@ In engineering	설계 중
 In production	생산 중
 In the ceiling, along the walls	천장 안, 벽을 따라
 In the floor, along the walls	바닥 안, 벽을 따라
+Inches, decimal	인치, 소수
+Inches, fractions	인치, 분수
 Incoming supply	인입 전원
 Indicator lamp	표시등
 Indicator lamp HL (GB)	표시등 HL(GB)
@@ -999,6 +1003,7 @@ Key switch NO	키 스위치 a접점
 Key switch NO, latching	키 스위치 a접점, 래칭
 Keywords	키워드
 Kitchen	주방
+L = {}	L = {}
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	라벨링 스키마(기본값: 프로젝트에서 선택한 스키마)
 Labeling scheme {} comes from standard {}, further down the list than {}	라벨링 스키마 {}은(는) 표준 {}에서 왔으며, 목록에서 {}보다 아래에 있습니다
@@ -1155,6 +1160,7 @@ Meters, current transformers and drives in the main circuit	주회로의 계측�
 Metric horsepower	미터법 마력
 Milliampere	밀리암페어
 Millibar	밀리바
+Millimetres	밀리미터
 Millisecond	밀리초
 Millivolt	밀리볼트
 Minimum	최소
@@ -2207,6 +2213,7 @@ The embedded copy of the reference drawing is damaged	참조 도면의 포함된
 The embedded document {} is damaged	포함된 문서 {}이(가) 손상되었습니다
 The export profile {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	내보내기 프로필 {}은(는) 표준 {}에서 왔습니다. 프로젝트 자체의 것을 변경하려면 표준에서 제거하거나 표준을 목록에서 제외하십시오
 The eyes of an observer are at least 300 mm above the floor and below the ceiling at {} mm	관찰자의 눈은 바닥에서 300 mm 이상, 천장 아래 {} mm에 있어야 합니다
+The file holds no symbols: export the symbol library itself in EPLAN	파일에 심볼이 없습니다. EPLAN에서 심볼 라이브러리 자체를 내보내십시오
 The file is damaged or not a project of Elektroplanung	파일이 손상되었거나 Elektroplanung 프로젝트가 아닙니다
 The file is empty	파일이 비어 있습니다
 The file is named after client {}, which has no file {}	파일 이름은 클라이언트 {}을(를) 따르지만 파일 {}이(가) 없습니다
@@ -2334,6 +2341,7 @@ The working plane has to lie between the floor and the ceiling at {} mm	작업�
 The year of weather does not hold the 8760 hours of a year	연간 기상에 한 해 8760시간이 모두 있지 않습니다
 There is no element at place {}	위치 {}에 요소가 없습니다
 There is no mounting rail on the face of the device	기기의 면에 장착 레일이 없습니다
+There is no write access to the folder {}	폴더 {}에 대한 쓰기 권한이 없습니다
 Thermal overload relay	열동형 과부하 계전기
 Thermal overload relay 1-pole	열동형 과부하 릴레이 1극
 Thermal overload relay 2-pole	열동형 과부하 릴레이 2극
@@ -2432,6 +2440,7 @@ Twin ferrule {} mm² {}	이중 페룰 {} mm² {}
 Twin ferrules	이중 페룰
 Two connection points are named {}.	두 연결 지점의 이름이 {}입니다.
 Two connection symbols on page {} lie on the same point	페이지 {}의 두 연결 기호가 같은 지점에 있습니다
+Two devices of this run would get the tag {}	이 번호 지정에서 두 장치가 태그 {}을(를) 받게 됩니다
 Two pages would get the same name	두 페이지가 같은 이름을 갖게 됩니다
 Two points of an escape route lie on each other	피난 경로의 두 점이 겹칩니다
 Two-way switch (installation)	3로 스위치(옥내 배선)
@@ -2657,6 +2666,7 @@ orange	주황
 over the door hinge, direct	도어 힌지 경유, 직접
 over the door hinge, via cable ducts	도어 힌지 경유, 케이블 덕트 경유
 page properties	페이지 속성
+partly routed: {} mm to the cable entries	일부만 배선 경로 지정됨: 케이블 인입구까지 {} mm
 perceptible	느껴짐
 pigtail {} mm	피그테일 {} mm
 pilot	파일럿
@@ -2750,6 +2760,7 @@ yellow	노랑
 {} is declared twice	{}이(가) 두 번 선언되었습니다
 {} is defined twice	{}이(가) 두 번 정의됨
 {} is inside the region {} but has another structure	{}은(는) 영역 {} 안에 있지만 구조가 다릅니다
+{} is joined with {}: the supply is grounded	{}이(가) {}와(과) 연결되어 있습니다: 전원이 접지되어 있습니다
 {} is neither the protective device nor a device of the circuit of {}	{}은(는) 보호 장치도 아니고 {} 회로의 장치도 아닙니다
 {} is no ID: an ID is a whole number of a client and a counter	{}은(는) ID가 아닙니다: ID는 클라이언트와 카운터로 이루어진 정수입니다
 {} is no cabinet: only cabinets have mounting planes	{}은(는) 외함이 아님: 외함에만 장착면이 있음
@@ -2806,8 +2817,11 @@ yellow	노랑
 {} sheets are floor plans with {} rooms, {} doors and {} devices in them	시트 {}개가 평면도입니다: 방 {}개, 문 {}개, 장치 {}개
 {} single part assignments converted to part lists	단일 부품 할당 {}개를 부품 목록으로 변환했습니다
 {} stands outside the plot boundary	{}이(가) 부지 경계 밖에 있습니다
+{} symbol variants the parts of the project wait for are not in the file	프로젝트의 부품에 필요한 심볼 변형 {}개가 파일에 없습니다
+{} symbols are drawn differently in the project and stay as they are there	심볼 {}개는 프로젝트에서 다르게 그려져 있으며 그대로 유지됩니다
 {} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	심볼 또는 심볼 기본값 {}개가 더 이상 프로젝트의 어느 표준에도 없는 속성 배치를 가리킵니다. 다른 것을 지정하거나 파일을 복원하십시오
 {} symbols show other texts than their property arrangement {} places: place it again at all symbols using it, which keeps texts changed at a symbol	심볼 {}개가 속성 배치 {}에서 배치하는 것과 다른 텍스트를 표시합니다. 이를 사용하는 모든 심볼에 다시 배치하십시오. 심볼에서 변경한 텍스트는 유지됩니다
+{} symbols the parts of the project wait for are ticked. Import the parts again afterwards to use them.	프로젝트의 부품에 필요한 심볼 {}개가 선택되었습니다. 사용하려면 이후 부품을 다시 가져오십시오.
 {} symbols, {} wires, {} texts / graphics	심볼 {}개, 전선 {}개, 텍스트 / 그래픽 {}개
 {} takes a colour written #rrggbb, not {}	{}은(는) #rrggbb 형식의 색을 받습니다. {}이(가) 아닙니다
 {} takes a number from {} to {}	{}에는 {}부터 {}까지의 숫자가 필요합니다
@@ -2831,6 +2845,7 @@ yellow	노랑
 {} {}: bends closer than the bend radius ({} mm)	{} {}: 굽힘이 굽힘 반경({} mm)보다 작음
 {} {}: its control points leave no room to bend with its radius of {} mm. It is laid without its control points; move them further apart.	{} {}: 경유점 사이에 반경 {} mm로 굽을 공간이 없음. 경유점 없이 배선됩니다. 경유점 간격을 더 늘리십시오.
 {} – {}: connected in the single-line diagram but not in the schematic	{} – {}: 단선도에서는 연결되어 있지만 회로도에서는 연결되어 있지 않습니다
+{}, L = {}	{}, L = {}
 {}, MPP tracker {}: its strings differ in voltage ({} V and {} V)	{}, MPP 트래커 {}: 스트링 전압이 다릅니다 ({} V 및 {} V)
 {}, MPP tracker {}: the strings deliver {} A, more than the {} A it uses (the power is limited)	{}, MPP 트래커 {}: 스트링이 {} A를 공급하여 사용 가능한 {} A를 초과합니다 (출력 제한)
 {}, MPP tracker {}: the strings reach a short-circuit current of {} A, more than the {} A it takes	{}, MPP 트래커 {}: 스트링 단락 전류가 {} A로 허용치 {} A를 초과합니다

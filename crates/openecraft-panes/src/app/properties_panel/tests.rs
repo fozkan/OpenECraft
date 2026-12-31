@@ -116,7 +116,7 @@ fn the_tabs_of_a_symbol_ask_the_window_for_parts_and_jumps() {
     kit.tab = PropTab::Device;
     let idx = kit.session.index.clone();
     let (out, _) = frame(&ctx, Vec::new(), &mut |ui| properties_pane(PropertiesState { tab_step: Some(false), ..kit.state() }, &idx, ui));
-    assert!(out.tab_stepped && kit.tab == PropTab::Display);
+    assert!(out.tab_stepped && kit.tab == PropTab::Parts);
     assert_eq!((kit.session.history.rev, kit.session.has_open_ops()), (rev, false));
 }
 
@@ -303,4 +303,106 @@ fn a_mounting_layout_page_shows_its_defaults_with_nothing_selected() {
     kit.editor.select_view(Some((id, 0)));
     let texts = shown(&mut kit);
     assert!(!texts.iter().any(|(t, _)| t.contains("Default: views")) && texts.iter().any(|(t, _)| t == "Visibility"));
+}
+
+/// The titles of the tabs of the pane, from the left.
+fn tab_titles(kit: &mut PropertiesKit) -> Vec<String> {
+    let titles = [PropTab::Device, PropTab::Parts, PropTab::Display, PropTab::Properties, PropTab::Connections, PropTab::Plc].map(PropTab::title);
+    let (_, shown) = frame(&egui::Context::default(), Vec::new(), &mut |ui| pane(kit, ui));
+    let bar = shown.iter().find(|(t, _)| t == "Data").expect("the first tab").1.center().y;
+    let mut tabs: Vec<_> = shown.into_iter().filter(|(t, at)| titles.contains(&t.as_str()) && (at.center().y - bar).abs() < 5.0).collect();
+    tabs.sort_by(|a, b| a.1.left().total_cmp(&b.1.left()));
+    tabs.into_iter().map(|(t, _)| t).collect()
+}
+
+/// #2763: the display was missing for symbols that draw their tag themselves, and its place was before the parts.
+#[test]
+fn every_kind_of_object_with_a_tag_has_the_same_sections_in_the_same_order() {
+    use openecraft_core::symlib::{UserPin, UserSymbol};
+    let mut prj = Project::default();
+    let kinds: Vec<Func> = Func::ALL.into_iter().filter(|f| f.has_tag()).collect();
+    assert!([Func::Terminal, Func::Plc, Func::Connection, Func::Overview].iter().all(|f| kinds.contains(f)));
+    let mut ids = Vec::new();
+    for (i, func) in kinds.into_iter().enumerate() {
+        for show_tag in [true, false] {
+            let (key, id) = (format!("user:{i}{show_tag}"), 100 + ids.len() as u64);
+            prj.symbols.push(UserSymbol { key: key.clone(), func, show_tag, pins: vec![UserPin::default()], ..Default::default() });
+            prj.pages[0].symbols.push(SymbolInst { id, sym: key, tag: format!("-T{id}"), pins: vec!["1".into()], ..Default::default() });
+            ids.push((id, format!("{func:?} {show_tag}")));
+        }
+    }
+    prj.pages[0].symbols.push(SymbolInst { id: 99, sym: openecraft_core::symbols::DEVICE_BOX.into(), tag: "-A9".into(), ..Default::default() });
+    ids.push((99, "device box".into()));
+    let mut kit = PropertiesKit::new(prj, 0);
+    for (id, kind) in ids {
+        kit.editor.selection = [id].into();
+        kit.tab = PropTab::Device;
+        let tabs = tab_titles(&mut kit);
+        assert_eq!(tabs[..5], ["Data", "Parts", "Display", "Properties", "Connections"], "{kind}");
+        assert!(tabs[5..].iter().all(|t| t == "PLC"), "{kind}: {tabs:?}");
+        kit.tab = PropTab::Parts;
+        assert!(texts(&mut kit).iter().any(|t| t.starts_with("Parts of")), "{kind}");
+        kit.tab = PropTab::Display;
+        assert!(texts(&mut kit).iter().any(|t| t == "Property placement"), "{kind}");
+    }
+}
+
+#[test]
+fn a_potential_has_a_display_but_no_parts() {
+    let mut kit = points(&[903]);
+    kit.session.prj.test_edit().pages[0].symbols[2].sym = "pot_0v".into();
+    assert_eq!(tab_titles(&mut kit)[..2], ["Data", "Display"]);
+}
+
+/// #2763: the symbolic address of a PLC point was only found in the PLC overview.
+#[test]
+fn the_symbolic_address_of_a_plc_point_is_edited_among_its_data() {
+    use openecraft_core::symbols::PlcChannelDef;
+    use openecraft_core::{plc, symlib::UserSymbol};
+    let mut prj = Project::default();
+    let channel = |i: u16| PlcChannelDef { key: format!("c{i}"), index: i, input: Some(true), designation: format!("DI{i}"), ..Default::default() };
+    for (key, plc_channels) in [("user:point", Vec::new()), ("user:module", (0..3).map(channel).collect())] {
+        prj.symbols.push(UserSymbol { key: key.into(), func: Func::Plc, plc_channels, ..Default::default() });
+    }
+    let symbol = |id, sym: &str, function| SymbolInst { id, sym: sym.into(), tag: "-A1".into(), function, ..Default::default() };
+    prj.pages[0].symbols = vec![symbol(10, "user:point", 0), symbol(11, "user:point", 10), symbol(12, "user:module", 0), symbol(13, "no", 0)];
+    prj.put_function_value(10, "plc.symbolic", "Start");
+    plc::channels::set(&mut prj, 12, 1, "symbol", "Ready").unwrap();
+    let mut kit = PropertiesKit::new(prj, 0);
+    let entered = |kit: &PropertiesKit, id, channel| {
+        let points = plc::points(&kit.session.prj, &kit.session.analysis.netlist);
+        points.into_iter().find(|p| p.id == id && p.channel_index == channel).unwrap().symbolic
+    };
+    // The point, a further placement of it, which has the address of its function, and a channel of a module.
+    for (selected, function, channel, now) in [(10, 10, None, "Start"), (11, 10, None, "Start"), (12, 12, Some(1), "Ready")] {
+        kit.editor.selection = [selected].into();
+        let ctx = egui::Context::default();
+        if channel.is_some() {
+            click(&ctx, "Channels", egui::Modifiers::NONE, &mut |ui| pane(&mut kit, ui));
+        }
+        click(&ctx, now, egui::Modifiers::NONE, &mut |ui| pane(&mut kit, ui));
+        frame(&ctx, vec![egui::Event::Text("X".into())], &mut |ui| pane(&mut kit, ui));
+        let text = entered(&kit, function, channel);
+        assert!(text.contains('X') && text.replace('X', "") == now, "{selected}: {text}");
+        kit.one_step();
+        kit.session.undo();
+        assert_eq!(entered(&kit, function, channel), now);
+    }
+    assert_eq!(entered(&kit, 12, Some(0)), "", "the other channels stay");
+    kit.editor.selection = [13].into();
+    assert!(!texts(&mut kit).iter().any(|t| t == "Symbolic address"), "only PLC points have one");
+}
+
+/// #2763: the field shows what target tracking determines while none is entered, as the PLC overview does.
+#[test]
+fn the_symbolic_address_determined_is_shown_in_its_field() {
+    let mut prj = openecraft_core::sample::demo_project();
+    openecraft_core::settings::set(&mut prj, openecraft_core::settings::PLC_SYMBOLIC_AUTOMATIC, "true").unwrap();
+    let mut kit = PropertiesKit::new(prj, 0);
+    let points = openecraft_core::plc::points(&kit.session.prj, &kit.session.analysis.netlist);
+    let (page, id, determined) = points.into_iter().find(|p| !p.determined.is_empty()).map(|p| (p.page, p.id, p.determined)).expect("a connected point");
+    kit.session.page = page;
+    kit.editor.selection = [id].into();
+    assert!(texts(&mut kit).contains(&determined));
+    assert!(!kit.session.has_open_ops());
 }

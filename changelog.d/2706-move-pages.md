@@ -1,0 +1,1 @@
+- **Move several pages to another function or location:** *Move to structure* in the context menu of the Pages pane, or a drag onto a group of the page tree, moves all marked pages in one undo step. A window first shows the page numbers already used there, gives those pages the next free ones and asks whether the devices on the pages move along. New command `move_pages` (#2706).

@@ -272,6 +272,25 @@ pub fn areas_ui(ui: &mut egui::Ui, f: &mut PlotFrame) -> Option<Areas> {
     click
 }
 
+/// Rows of the plot frames in a list to choose from, by paper size and orientation, the item number of a
+/// shipped frame on the right; gives the name of the one clicked.
+pub fn frame_choices(ui: &mut egui::Ui, prj: &openecraft_core::model::Project, selected: &str, label: impl Fn(&str) -> String) -> Option<String> {
+    let mut clicked = None;
+    for group in openecraft_core::item_numbers::plot_frames(prj) {
+        ui.weak(format!("{} – {}", group.paper.name(), if group.landscape { tr("Landscape") } else { tr("Portrait") }));
+        for (name, number) in group.frames {
+            let mut row = egui::Button::selectable(name == selected, label(&name));
+            if let Some(number) = number {
+                row = row.right_text(RichText::new(number.to_string()).weak());
+            }
+            if ui.add(row).clicked() {
+                clicked = Some(name);
+            }
+        }
+    }
+    clicked
+}
+
 /// The plot frames; gives why edits and clicks were refused.
 #[allow(clippy::too_many_lines)]
 pub fn frame_tab(session: &mut Session, pu: &mut PagesUi, ui: &mut egui::Ui) -> Vec<String> {
@@ -291,16 +310,14 @@ pub fn frame_tab(session: &mut Session, pu: &mut PagesUi, ui: &mut egui::Ui) -> 
         ui.horizontal_wrapped(|ui| {
             ui.label(tr("Plot frame"));
             egui::ComboBox::from_id_salt("frame_sel").selected_text(frame::display_name(&pu.frame)).width(200.0).show_ui(ui, |ui| {
-                for n in &names {
-                    let label = match prj.shadowed("plot_frame", n) {
-                        Some(standard) => tr_fmt!("{} (standard {})", frame::display_name(n), standard),
-                        None if frame::is_builtin(n) && prj.library_plot_frame(n).is_none() => tr_fmt!("{} (built-in)", frame::display_name(n)),
-                        None => frame::display_name(n),
-                    };
-                    if ui.selectable_label(&pu.frame == n, label).clicked() {
-                        pu.frame = n.clone();
-                        pu.rename = n.clone();
-                    }
+                let label = |n: &str| match prj.shadowed("plot_frame", n) {
+                    Some(standard) => tr_fmt!("{} (standard {})", frame::display_name(n), standard),
+                    None if frame::is_builtin(n) && prj.library_plot_frame(n).is_none() => tr_fmt!("{} (built-in)", frame::display_name(n)),
+                    None => frame::display_name(n),
+                };
+                if let Some(n) = frame_choices(ui, prj, &pu.frame, label) {
+                    pu.rename = n.clone();
+                    pu.frame = n;
                 }
             });
             if ui.button(tr("Copy as new")).on_hover_text(tr("Editable copy of this plot frame")).clicked() {

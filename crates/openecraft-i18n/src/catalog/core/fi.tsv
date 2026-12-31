@@ -191,6 +191,7 @@ A text of {} runs into the title block	Kohteen {} teksti ulottuu nimiöön
 A three-phase motor in both directions with interlocked contactors: power and control circuit sized from the motor power, optional report pages	Kolmivaihemoottori molempiin pyörimissuuntiin lukituilla kontaktoreilla: pää- ja ohjauspiiri mitoitettuna moottorin tehon mukaan, valinnaiset raporttisivut
 A three-phase motor started in star and run in delta: power and control circuit sized from the motor power, optional report pages	Kolmivaihemoottori, joka käynnistetään tähdessä ja ajetaan kolmiossa: pää- ja ohjauspiiri mitoitettuna moottorin tehon mukaan, valinnaiset raporttisivut
 A three-phase motor switched on directly: power and control circuit sized from the motor power, optional terminal diagram, connection list, device list and bill of materials	Suoraan kytketty kolmivaihemoottori: pää- ja ohjauspiiri mitoitettuna moottorin tehon mukaan, valinnaisesti riviliitinkaavio, yhteysluettelo, laiteluettelo ja osaluettelo
+A ticked symbol goes into the project with all its variants: tick only the symbols you need of a large library.	Valittu symboli tulee projektiin kaikkine muunnelmineen: valitse suuresta kirjastosta vain tarvitsemasi symbolit.
 A title block needs a name	Nimiöllä on oltava nimi
 A twin ferrule holds two wires of the same cross-section, and at this point one or more than two wires end, or two of different cross-sections. Fix: set single ferrules for the wires, or bring two wires of the same cross-section to the point.	Kaksoispääteholkkiin mahtuu kaksi saman poikkipinta-alan johtoa, ja tähän pisteeseen päättyy yksi tai yli kaksi johtoa tai kaksi eri poikkipinta-alan johtoa. Korjaus: aseta johdoille yksittäiset pääteholkit tai tuo pisteeseen kaksi saman poikkipinta-alan johtoa.
 A value expected at the end of the program	Ohjelman lopussa odotetaan arvoa
@@ -939,6 +940,7 @@ EMC	EMC
 EMC cable gland	EMC-kaapeliläpivienti
 EMC environment	EMC-ympäristö
 EPLAN project export (.epj)	EPLAN-projektivienti (.epj)
+EPLAN symbol library (.esl, .epj)	EPLAN-symbolikirjasto (.esl, .epj)
 ERP	ERP
 ERP and PDM numbers of several parts	Useiden osien ERP- ja PDM-numerot
 ERP item master and bill of materials (CSV)	ERP-nimikerekisteri ja osaluettelo (CSV)
@@ -1387,6 +1389,8 @@ In production	Tuotannossa
 In the ceiling, along the walls	Katossa, seinien vierellä
 In the floor, along the walls	Lattiassa, seinien vierellä
 InA (A)	InA (A)
+Inches, decimal	Tuumat, desimaalit
+Inches, fractions	Tuumat, murtoluvut
 Incoming	Syöttö
 Incoming supply	Syöttö
 Indicator lamp	Merkkivalo
@@ -1526,6 +1530,7 @@ Kilovolt-ampere	Kilovolttiampeeri
 Kilowatt	Kilowatti
 Kilowatt-hour	Kilowattitunti
 Kitchen	Keittiö
+L = {}	L = {}
 L = {} mm	L = {} mm
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	Merkintäskeema (oletus: projektissa valittu skeema)
@@ -1729,6 +1734,7 @@ Meters, current transformers and drives in the main circuit	Mittarit, virtamuunt
 Metric horsepower	Hevosvoima (metrinen)
 Milliampere	Milliampeeri
 Millibar	Millibaari
+Millimetres	Millimetrit
 Millisecond	Millisekunti
 Millivolt	Millivoltti
 Minimum	Minimi
@@ -2319,11 +2325,8 @@ Part {}: the height {} is not plausible	Osa {}: korkeus {} ei ole uskottava
 Part {}: the manufacturer '{}' is spelled '{}' in the other parts	Osa {}: valmistaja '{}' on kirjoitettu muissa osissa muodossa '{}'
 Part {}: the manufacturer is missing	Osa {}: valmistaja puuttuu
 Part {}: the part is an accessory and cannot have accessories of its own	Osa {}: osa on lisävaruste eikä sillä voi olla omia lisävarusteita
-Part {}: the part number '{}' has a path segment '.' or '..'	Osa {}: osanumerossa '{}' on polkusegmentti '.' tai '..'
-Part {}: the part number '{}' has an empty path segment	Osa {}: osanumerossa '{}' on tyhjä polkusegmentti
-Part {}: the part number '{}' holds a backslash	Osa {}: osanumero '{}' sisältää kenoviivan
+Part {}: the part number '{}' consists of dots only	Osa {}: osanumero '{}' koostuu vain pisteistä
 Part {}: the part number '{}' holds a control character	Osa {}: osanumero '{}' sisältää ohjausmerkin
-Part {}: the part number '{}' starts or ends with '/'	Osa {}: osanumero '{}' alkaa tai päättyy merkillä '/'
 Part {}: the part number '{}' starts or ends with blanks	Osa {}: osanumero '{}' alkaa tai päättyy välilyönneillä
 Part {}: the part number is missing	Osa {}: osanumero puuttuu
 Part {}: the power '{}' needs its unit, e.g. {}	Osa {}: teho '{}' tarvitsee yksikkönsä, esim. {}
@@ -3363,6 +3366,7 @@ The file has this text more than once; the first row counts	Tiedostossa on täm�
 The file has {} records; none of them changes the project	Tiedostossa on {} tietuetta; mikään niistä ei muuta projektia
 The file holds a number that is too large for {}. Correct the value: until then what holds it cannot be saved.	Tiedosto sisältää luvun, joka on liian suuri kohteelle {}. Korjaa arvo: siihen saakka sitä sisältävää kohdetta ei voi tallentaa.
 The file holds no number for {}: read as 0 (unknown).	Tiedosto ei sisällä lukua kohteelle {}: luettu arvona 0 (tuntematon).
+The file holds no symbols: export the symbol library itself in EPLAN	Tiedostossa ei ole symboleja: vie EPLANissa itse symbolikirjasto
 The file holds no value for {}: read as not set.	Tiedosto ei sisällä arvoa kohteelle {}: luettu asettamattomana.
 The file holds {} terminal levels that are no level: they are left out when the project is saved.	Tiedosto sisältää {} riviliitintasoa, jotka eivät ole tasoja: ne jätetään pois projektia tallennettaessa.
 The file is damaged or not a project of Elektroplanung	Tiedosto on vioittunut tai se ei ole Elektroplanung-projekti
@@ -3758,6 +3762,7 @@ There is no folder beside {}	Kohteen {} vieressä ei ole kansiota
 There is no folder {}	Kansiota {} ei ole
 There is no free place for another connection point on the outline of this box	Tämän laatikon kehällä ei ole vapaata tilaa uudelle liitäntäpisteelle
 There is no mounting rail on the face of the device	Laitteen pinnalla ei ole asennuskiskoa
+There is no write access to the folder {}	Kansioon {} ei ole kirjoitusoikeutta
 Thermal overload relay	Lämpörele
 Thermal overload relay 1-pole	Terminen ylikuormarele, 1-napainen
 Thermal overload relay 2-pole	Terminen ylikuormarele, 2-napainen
@@ -3882,6 +3887,7 @@ Two connection points are named {}.	Kahden liitäntäpisteen nimi on {}.
 Two connection symbols on page {} lie on the same point	Sivun {} kaksi liitossymbolia ovat samassa pisteessä
 Two definition points on one connection give it different values, or a point plans a connection that is drawn by now, so its values are not read. Fix: delete one of the points, or give both the same values.	Kaksi määrityspistettä samassa yhteydessä antaa sille eri arvot, tai piste suunnittelee yhteyden, joka on jo piirretty, joten sen arvoja ei lueta. Korjaus: poista toinen pisteistä tai anna molemmille samat arvot.
 Two definitions of one potential can give its wires different values. Fix: delete one of the definitions in the Potentials pane, or give it another name.	Kaksi saman potentiaalin määritystä voi antaa sen johdoille eri arvot. Korjaus: poista toinen määrityksistä Potentiaalit-paneelissa tai anna sille toinen nimi.
+Two devices of this run would get the tag {}	Kaksi tämän numeroinnin laitetta saisi tunnuksen {}
 Two objects of the PLC hardware have the same name, address or slot, which the controller cannot tell apart. Fix: give one of them a free one.	Kahdella PLC-laitteiston objektilla on sama nimi, osoite tai korttipaikka, eikä ohjain pysty erottamaan niitä toisistaan. Korjaus: anna toiselle vapaa arvo.
 Two pages have the same name, so a cross reference or an interruption point that names a page cannot tell them apart. Fix: rename or renumber one of the pages.	Kahdella sivulla on sama nimi, joten sivun nimeävä ristiviittaus tai katkospiste ei pysty erottamaan niitä toisistaan. Korjaus: nimeä tai numeroi toinen sivuista uudelleen.
 Two pages would get the same name	Kaksi sivua saisi saman nimen
@@ -4220,6 +4226,7 @@ orange	oranssi
 over the door hinge, direct	oven saranan yli, suoraan
 over the door hinge, via cable ducts	oven saranan yli, johtokourujen kautta
 page properties	sivun ominaisuudet
+partly routed: {} mm to the cable entries	osittain reititetty: {} mm kaapeliläpivienteihin
 perceptible	havaittava
 pigtail {} mm	punos {} mm
 pilot	ohjaus
@@ -4433,6 +4440,7 @@ yellow	keltainen
 {} is in the working section {} too, which the branch {} holds	{} kuuluu myös työosioon {}, joka on varattu haaralle {}
 {} is inside the region {} but has another structure	{} on alueen {} sisällä, mutta sillä on eri rakenne
 {} is inside the structure box {} but has another structure	{} on rakennelaatikon {} sisällä, mutta sillä on eri rakenne
+{} is joined with {}: the supply is grounded	{} on yhdistetty potentiaaliin {}: syöttö on maadoitettu
 {} is larger than {} MiB	{} on suurempi kuin {} MiB
 {} is more decimals than a number has	{} on enemmän desimaaleja kuin luvussa on
 {} is neither the protective device nor a device of the circuit of {}	{} ei ole suojalaite eikä kohteen {} ryhmän laite
@@ -4581,8 +4589,11 @@ yellow	keltainen
 {} stays on the door: set its control points there	{} pysyy ovella: aseta sen ohjauspisteet sinne
 {} structure identifiers of pages and structure boxes saved as row ids	{} sivujen ja rakennelaatikoiden rakennetunnusta tallennettu rivi-ID:inä
 {} structure identifiers of report blocks and pre-planning saved as row ids	{} raporttilohkojen ja esisuunnittelun rakennetunnusta tallennettu rivi-ID:inä
+{} symbol variants the parts of the project wait for are not in the file	{} projektin osien odottamaa symbolimuunnelmaa ei ole tiedostossa
+{} symbols are drawn differently in the project and stay as they are there	{} symbolia on piirretty projektissa eri tavalla, ja ne pysyvät siellä ennallaan
 {} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	{} symbolia tai symbolien oletusta viittaa ominaisuusasetteluun, jota ei ole enää missään projektin standardissa: määritä toinen tai palauta sen tiedosto
 {} symbols show other texts than their property arrangement {} places: place it again at all symbols using it, which keeps texts changed at a symbol	{} symbolia näyttää muita tekstejä kuin niiden ominaisuusasettelu {} sijoittaa: sijoita se uudelleen kaikkiin sitä käyttäviin symboleihin; symbolissa muutetut tekstit säilyvät
+{} symbols the parts of the project wait for are ticked. Import the parts again afterwards to use them.	{} projektin osien odottamaa symbolia on valittu. Tuo osat sen jälkeen uudelleen käyttääksesi niitä.
 {} symbols, {} wires, {} texts / graphics	{} symbolia, {} johtoa, {} tekstiä / grafiikkaa
 {} takes a colour written #rrggbb, not {}	{} hyväksyy värin muodossa #rrggbb, ei {}
 {} takes a number	{} ottaa luvun
@@ -4646,6 +4657,7 @@ yellow	keltainen
 {} {}: the stretch to its end goes a long way round: on the short one the bend at its control point has no room for the bend radius of {} mm. Move the control point or add one.	{} {}: osuus sen päähän asti kiertää kaukaa: lyhyellä reitillä sen ohjauspisteen taivutuksella ei ole tilaa {} mm:n taivutussäteelle. Siirrä ohjauspistettä tai lisää uusi.
 {} × RDF {} = {}	{} × RDF {} = {}
 {} – {}: connected in the single-line diagram but not in the schematic	{} – {}: yhdistetty yksinapaisessa kaaviossa mutta ei piirikaaviossa
+{}, L = {}	{}, L = {}
 {}, MPP tracker {}: its strings differ in voltage ({} V and {} V)	{}, MPP-seurain {}: paneeliketjujen jännitteet eroavat ({} V ja {} V)
 {}, MPP tracker {}: the strings deliver {} A, more than the {} A it uses (the power is limited)	{}, MPP-seurain {}: paneeliketjut antavat {} A, enemmän kuin sen käyttämät {} A (teho rajoittuu)
 {}, MPP tracker {}: the strings reach a short-circuit current of {} A, more than the {} A it takes	{}, MPP-seurain {}: paneeliketjujen oikosulkuvirta on {} A, enemmän kuin sen kestämät {} A

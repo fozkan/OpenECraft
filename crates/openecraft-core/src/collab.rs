@@ -1116,15 +1116,6 @@ fn rows_by_page(prj: &Project) -> std::collections::BTreeMap<u64, crate::model::
     prj.property_rows.group_by(|o| owner.get(&o).copied())
 }
 
-/// The property rows of the objects that are not on a page (project, devices, cables).
-fn project_rows(prj: &Project) -> crate::model::prop_rows::PropRows {
-    if prj.property_rows.is_empty() {
-        return Default::default();
-    }
-    let on_pages: BTreeSet<u64> = prj.pages.iter().flat_map(page_objects).collect();
-    prj.property_rows.extract(|id| !on_pages.contains(&id))
-}
-
 /// Combines the server's project (`theirs`) with a user's (`mine`): what `owned`
 /// covers comes from `mine`, everything else from `theirs`. Pages that only `mine`
 /// has are new pages of the project-wide data. `next_id` is the one of `mine`.
@@ -1342,7 +1333,7 @@ fn with_data(out: &mut Project, src: &Project) {
     out.preplanning = preplanning.clone();
 }
 
-/// Project-wide data equal (all but page contents, review and `next_id`; the page
+/// Project-wide data equal (all but page contents, property rows, review and `next_id`; the page
 /// list counts); a cable length or a frame measure that is not a number equals itself.
 /// The review needs no lock, its records are merged one by one.
 fn same_data(a: &Project, b: &Project) -> bool {
@@ -1494,27 +1485,39 @@ fn same_data(a: &Project, b: &Project) -> bool {
         && *xref == b.xref
         && *mounting_marks == b.mounting_marks
         && *preplanning == b.preplanning
-        && (a.property_rows == b.property_rows || project_rows(a) == project_rows(b))
 }
 
 /// What differs between `a` and `b`. Changes of pages that `a` does not have count
 /// as project-wide changes (new pages).
 pub fn changes(a: &Project, b: &Project) -> BTreeSet<Target> {
     let mut out = BTreeSet::new();
-    let rows_differ = a.property_rows != b.property_rows;
-    let (rows_a, rows_b) = if rows_differ { (rows_by_page(a), rows_by_page(b)) } else { Default::default() };
-    for pb in &b.pages {
-        match page(a, pb.id) {
-            Some(pa) if pa == pb && (!rows_differ || rows_a.get(&pa.id) == rows_b.get(&pb.id)) => {}
-            Some(_) => {
+    let rows = a.property_rows.changed_objects(&b.property_rows);
+    // The objects with other rows on the pages both have alike, and all objects of the other pages of each side.
+    let (mut on_same, mut on_a, mut on_b) = (BTreeSet::new(), BTreeSet::new(), BTreeSet::new());
+    for (i, pb) in b.pages.as_arcs().iter().enumerate() {
+        let pa = a.pages.as_arcs().get(i).filter(|p| p.id == pb.id).or_else(|| shared(a, pb.id));
+        match pa {
+            Some(pa) if Arc::ptr_eq(pa, pb) || pa == pb => {
+                let mut changed = page_objects(pb).filter(|id| !rows.is_empty() && rows.contains(id)).peekable();
+                if changed.peek().is_some() {
+                    out.insert(Target::Page(pb.id));
+                }
+                on_same.extend(changed);
+            }
+            Some(pa) => {
                 out.insert(Target::Page(pb.id));
+                on_a.extend(page_objects(pa));
+                on_b.extend(page_objects(pb));
             }
             None => {
                 out.insert(Target::Project);
             }
         }
     }
-    if !same_data(a, b) {
+    // The rows of an object that is on no page of its side belong to the project.
+    let of_project = |side: &Project, on: &BTreeSet<u64>, id: &u64| !on_same.contains(id) && !on.contains(id) && side.property_rows.has_object(*id);
+    let project_rows = || !rows.is_empty() && rows.iter().chain(on_a.symmetric_difference(&on_b)).any(|id| of_project(a, &on_a, id) || of_project(b, &on_b, id));
+    if !out.contains(&Target::Project) && (!same_data(a, b) || project_rows()) {
         out.insert(Target::Project);
     }
     out

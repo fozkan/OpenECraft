@@ -116,46 +116,120 @@ fn numbers_given_twice_or_in_another_case_are_errors() {
     assert_eq!(checks(&parts), vec![(1, "duplicate", Severity::Error), (2, "number_case", Severity::Error)]);
 }
 
+/// Manufacturer numbers that hold `/`, `\`, a leading or trailing `/`, `//` or `.` / `..`.
+const KEPT_NUMBERS: &[&str] = &[
+    "TB.LNPG/M63",
+    "TB.LNPB/M63",
+    "ASS.A-MCSSP-80200/G",
+    "ETN.FAZ-B5/1-NA",
+    "ALPHA.1181/15C",
+    "FAN.R-2000iC/210F",
+    "LUE.A3321/004",
+    "WAGO.750-306/000-005",
+    "PXC.0825670:/",
+    "PXC.IBS RBC-T/",
+    "PXC.SAC-4P-M12MS-M8FS SH BK/.../.",
+    "PXC.SAC-3P-M12Y-2XM12FR-2LB/.../..",
+    "TB.A//B",
+    "TB.A\\B",
+    "/TB.X",
+];
+
 #[test]
 fn a_slash_in_the_part_number_is_kept() {
-    for number in ["TB.LNPG/M63", "TB.LNPB/M63", "ASS.A-MCSSP-80200/G", "ETN.FAZ-B5/1-NA", "ALPHA.1181/15C", "FAN.R-2000iC/210F", "LUE.A3321/004", "WAGO.750-306/000-005"] {
+    for number in KEPT_NUMBERS {
+        assert!(number_problems(number).is_empty(), "{number}");
         let part = numbered(number);
         assert_eq!(problems(&part, &[], true), Vec::<String>::new(), "{number}");
         assert_eq!(check_parts(std::slice::from_ref(&part), true), Vec::new(), "{number}");
-        assert!(number_problems(number).is_empty(), "{number}");
+        let stem = crate::part_file::stem(number);
+        let parts: Vec<&str> = stem.split('/').collect();
+        assert_eq!(parts.len(), 2, "{number}: {stem}");
+        for name in parts {
+            assert!(!name.is_empty() && name != "." && name != "..", "{number}: {stem}");
+            assert!(!name.contains('\\') && !name.ends_with('.') && !name.ends_with(' '), "{number}: {stem}");
+        }
     }
     // Two numbers that differ by `/` versus another character keep two files.
     let parts = [numbered("TB.LNPG/M63"), numbered("TB.LNPG_M63"), numbered("TB.LNPG%2FM63")];
     assert_eq!(check_parts(&parts, true), Vec::new());
 }
 
+/// Real manufacturer parts whose numbers, order numbers or type numbers hold `/`, `:` or `.`.
+fn example(number: &str, manufacturer: &str, order_number: &str, type_number: &str, description: &str) -> Part {
+    Part {
+        number: number.into(),
+        manufacturer: manufacturer.into(),
+        order_number: order_number.into(),
+        type_number: type_number.into(),
+        description: description.into(),
+        ..good()
+    }
+}
+
+fn manufacturer_examples() -> [Part; 6] {
+    [
+        example("PXC.0825670", "Phoenix Contact", "0825670", "SD-WMS 3 (SY)R YE", "Wire marking tag"),
+        example("PXC.0825670:/", "Phoenix Contact", "0825670:/", "SD-WMS 3 (SY)R YE:/", "Wire marking tag labelled /"),
+        example("FES.5111184", "Festo", "5111184", "CMMT-AS-...-3A-...", "Servo drive"),
+        example("HAR.09140060313", "HARTING", "09140060313", "Han-Modular hinged frame 6B a..b", "Hinged frame"),
+        example("RIT.3584000", "Rittal", "3584000", "SV 3584.000", "Copper busbar"),
+        example("SLZ.10.01.29.00396", "Schmalz", "10.01.29.00396", "SNGi-AE 10 1.2 V 10 IOL", "Electric needle gripper"),
+    ]
+}
+
+#[test]
+fn real_manufacturer_numbers_keep_special_characters_and_dots() {
+    let parts = manufacturer_examples();
+    for part in &parts {
+        let (prefix, order) = part.number.split_once('.').unwrap();
+        assert!(!prefix.is_empty() && order == part.order_number, "{}", part.number);
+        assert!(!part.order_number.is_empty() && !part.type_number.is_empty(), "{}", part.number);
+        assert!(number_problems(&part.number).is_empty(), "{}", part.number);
+        assert_eq!(problems(part, &[], true), Vec::<String>::new(), "{}", part.number);
+        assert_eq!(consistency(part, true), Vec::new(), "{}", part.number);
+        assert_eq!(check_parts(std::slice::from_ref(part), true), Vec::new(), "{}", part.number);
+        let stem = crate::part_file::stem(&part.number);
+        let names: Vec<&str> = stem.split('/').collect();
+        assert_eq!(names.len(), 2, "{}: {stem}", part.number);
+        for name in names {
+            assert!(!name.is_empty() && name != "." && name != "..", "{}: {stem}", part.number);
+            assert!(!name.contains('\\') && !name.ends_with('.') && !name.ends_with(' '), "{}: {stem}", part.number);
+        }
+    }
+    // Phoenix Contact 0825670 and 0825670:/ are two products, told apart only by `:/`.
+    assert_eq!(parts[0].number, "PXC.0825670");
+    assert_eq!(parts[1].number, "PXC.0825670:/");
+    assert_ne!(crate::part_file::stem(&parts[0].number), crate::part_file::stem(&parts[1].number));
+    assert_eq!(parts[2].type_number.matches('.').count(), 6, "{}", parts[2].type_number);
+    assert!(parts[2].type_number.contains("..."));
+    assert_eq!(parts[3].type_number.matches('.').count(), 2, "{}", parts[3].type_number);
+    assert!(parts[3].type_number.contains(".."));
+    assert_eq!(parts[4].type_number.matches('.').count(), 1, "{}", parts[4].type_number);
+    assert!(parts[5].order_number.matches('.').count() > 1, "{}", parts[5].order_number);
+    assert_eq!(check_parts(&parts, true), Vec::new());
+    assert!(!checks(&parts).iter().any(|(_, check, _)| *check == "file_clash"));
+}
+
 #[test]
 fn a_malformed_part_number_is_an_error() {
-    for (number, text) in [
-        ("TB.LNPG\\M63", "backslash"),
-        ("/TB.LNPG", "starts or ends with '/'"),
-        ("TB.LNPG/", "starts or ends with '/'"),
-        ("TB.LNPG//M63", "empty path segment"),
-        ("TB.LNPG/../M63", "path segment"),
-        ("TB.LNPG/./M63", "path segment"),
-        ("..", "path segment"),
-        (".", "path segment"),
-        ("TB.LNPG/\nM63", "control character"),
-        (" TB.LNPG/M63", "blanks"),
-        ("TB.LNPG/M63 ", "blanks"),
-    ] {
+    let missing = problems(&Part { number: String::new(), ..good() }, &[], true);
+    assert!(missing.iter().any(|f| f.contains("part number is missing")), "{missing:?}");
+    let blank = problems(&Part { number: "   ".into(), ..good() }, &[], true);
+    assert!(blank.iter().any(|f| f.contains("part number is missing")), "{blank:?}");
+    for (number, text) in [(".", "dots only"), ("..", "dots only"), ("TB.LNPG/\nM63", "control character"), (" TB.LNPG/M63", "blanks"), ("TB.LNPG/M63 ", "blanks")] {
         let found = problems(&Part { number: number.into(), ..good() }, &[], true);
         assert!(found.iter().any(|f| f.contains(text)), "{number:?}: {found:?}");
         assert!(!number_problems(number).is_empty(), "{number:?}");
     }
-    // Two dots inside a segment are not a path segment `..`.
+    // Two dots inside a segment stay allowed, as they were.
     assert!(number_problems("SIE..A1").is_empty());
 }
 
 #[test]
 fn two_numbers_that_would_share_a_file_are_an_error() {
     // Distinct numbers keep distinct files under the percent-encoding of the stem.
-    let numbers = ["ACME.A/B", "ACME.A_B", "ACME.A%2FB", "TB.LNPG/M63", "WAGO.750-306/000-005"];
+    let numbers = ["ACME.A/B", "ACME.A_B", "ACME.A%2FB", "TB.LNPG/M63", "WAGO.750-306/000-005", "TB.A\\B", "TB.A%5CB"];
     let stems: std::collections::BTreeSet<String> = numbers.iter().map(|n| crate::part_file::stem(n).to_lowercase()).collect();
     assert_eq!(stems.len(), numbers.len(), "{stems:?}");
     // A clash of the 32-bit hash of two different numbers is reported. Long numbers

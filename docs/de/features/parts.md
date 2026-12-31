@@ -16,10 +16,13 @@ in einem **Artikelordner**: eine Datei je Artikel, sein Bild und 3D-Modell daneb
 Ordner `parts/default/` der App-Daten auf dem Desktop, ein Ordner des privaten
 Dateisystems im Browser). Eine Artikelnummer bleibt genau so, wie sie angegeben ist,
 auch mit einem `/`, das Herstellerartikelnummern oft haben (`TB.LNPG/M63`,
-`WAGO.750-306/000-005`). Die Datei des Artikels schreibt dieses `/` als `%2F`
+`WAGO.750-306/000-005`, `PXC.0825670`, `PXC.0825670:/`, `FES.5111184`,
+`HAR.09140060313`, `RIT.3584000`, `SLZ.10.01.29.00396`,
+`PXC.SAC-4P-M12MS-M8FS SH BK/.../.`). Die Datei des Artikels schreibt `/`, `\` und
+einen Punkt am Anfang oder Ende als `%2F`, `%5C` und `%2E`
 (`parts/TB/LNPG%2FM63.json`); gelesen wird die Nummer aus der Datei, nie aus ihrem
-Namen. Eine Nummer darf keinen `\` enthalten, nicht mit `/` beginnen oder enden, kein
-`//` und kein Pfadsegment `.` oder `..` haben. Hat der Hersteller einen bekannten Code
+Namen. Eine Nummer darf nicht leer sein oder nur aus Punkten bestehen, kein Steuerzeichen enthalten und nicht mit
+Leerzeichen beginnen oder enden. Hat der Hersteller einen bekannten Code
 (`PXC` für Phoenix Contact, `WAGO`, `SE` für Schneider Electric), beginnt die Nummer mit
 diesem Code. Bestellnummer und Typnummer sind beide erforderlich: die Nummer ist dieses
 Präfix, ein Punkt und die Bestellnummer. Jeder Hersteller hat eine eindeutige Bestellnummer,
@@ -40,7 +43,8 @@ OpenECraft-Artikelverwaltung zeigt diese Warnungen, während der Artikel bearbei
 einer ist aktiv, ein weiterer (ein Git-Checkout, eine Freigabe) lässt sich hinzufügen und
 aktivieren. *Artikeldatenbank zurücksetzen…* beginnt einen neuen leeren Ordner und behält
 den bisherigen. Der erste Start einer Version mit Artikelordnern verschiebt die Datenbank,
-die eine frühere Version hielt, dorthin. Ein Artikelordner öffnet sich aus seinem
+die eine frühere Version hielt, dorthin. Artikel, die der Ordner nicht unverändert halten
+kann, werden genannt, und ihre ursprünglichen Daten bleiben darin in `not-moved.json`. Ein Artikelordner öffnet sich aus seinem
 Suchindex (`.cache/parts-index.json`, aus den Artikeldateien neu gebaut, wenn er fehlt):
 eine Artikeldatei wird gelesen, wenn der Artikel gezeigt, bearbeitet oder verwendet
 wird, so öffnet sich auch eine große Datenbank schnell.
@@ -490,6 +494,8 @@ Der Importer liest lokale Pin-Slot-Verweise und in Anführungszeichen gesetzte V
 Unvollständige Varianten lassen sich prüfen und platzieren. Fehlende Mastersymbole, nicht unterstützte Eigenschaften, Platzhalterzustände und andere nicht behandelte Objekte werden gemeldet. Eingebettete Ebeneneinstellungen sowie ausdrückliche Stiftbreiten und vordefinierte Farben werden übernommen. Eigene Paletten, exakte Strichmuster und Füllungen können von EPLAN abweichen. Die automatische Rekonstruktion der Verdrahtung eines vollständigen EPLAN-Projekts und die Umwandlung von 3D-Modellen liegen außerhalb des 2D-Decoders. Ein erneuter Import aktualisiert unbearbeitete Grafik mit kompatiblen Endpunkten. Lokale Änderungen und vorhandene Pin-Geometrien haben Vorrang vor einer widersprechenden Revision. Die Vorgabe und die entfernten Varianten eines Artikels bleiben wie gewählt (*Symbolvarianten* im Artikeleditor).
 
 Die Definitionen `user:eplan-lib:LIBRARY:NUMBER:VARIANT` müssen nicht von Hand gezeichnet werden: `import_eplan_symbols --path <export.epj>` liest sie aus einem Projektexport (PXF) von EPLAN (am Inhalt erkannt, gleich welche Endung die Datei hat), der die Symbolbibliotheken der Stammdaten des Projekts enthält: die Anschlusspunkte (mit ihren Richtungen) und die Grafik jeder Variante. Es liest auch den Export einer einzelnen Symbolbibliothek (`.esl`, *Stammdaten › Symbole › Exportieren* in EPLAN), die ihre Wurzel benennt; ein Projektexport ohne Stammdaten führt die Bibliotheken ohne ihre Symbole auf. `--symbols` nennt die zu lesenden Symbole (`IEC_symbol/20/0` oder `IEC_symbol/20` für alle Varianten); ohne Angabe liest das Werkzeug die Master, die die Makros seiner Artikel nicht zuordnen konnten und für die das Projekt keine Definition hat, sodass von Hand gezeichnete oder korrigierte Definitionen bleiben; `--refresh` liest auch die Definitionen des Projekts erneut. Eine Definition mit demselben Schlüssel wird ersetzt, sodass ein geändertes Bibliothekssymbol aktualisiert wird, und das Ergebnis nennt die ersetzten Schlüssel. Derselbe Import ist der Befehl `import_eplan_symbol_definitions` des Zeichnungs-Plugins, der den Text des Exports annimmt (`xml`). Nur die gewünschten Symbole werden gelesen, sodass auch ein großer Export in Sekunden eingelesen ist. Zuvor importierte Fenstermakros und Artikel behalten ihre nicht aufgelösten Platzierungen: Importieren Sie sie erneut, um sie mit den neuen Definitionen abzubilden.
+
+Im Editor zeigen *Symbolbibliothek importieren…* und eine abgelegte `.esl`-Datei die Symbole des Exports in der Importvorschau, eine Zeile je Symbol mit allen seinen Varianten. Haken Sie die Symbole an, die das Projekt braucht (eine Bibliothek enthält Tausende), und übernehmen Sie sie: Sie kommen in einem Rückgängig-Schritt hinzu. Warten Artikel des Projekts auf Symbole der Datei, sind zuerst nur diese angehakt. Eine Definition, die das Projekt schon hat, bleibt, wie sie ist, und die Vorschau zählt die in der Datei anders gezeichneten. `import_into --path <library.esl> --dry_run false` fügt auf der Kommandozeile alle Symbole des Exports hinzu.
 
 Auf dem Desktop nimmt der Editor diese Definitionen selbst aus einem Ordner mit solchen Exporten von Symbolbibliotheken: *Einstellungen › Allgemein › EPLAN-Symbolbibliotheken › Ordner wählen…* (oder dieselbe Zeile im Dialog *Artikelimport*). Ein Import einer EDZ-Datei, einer Artikeldatei oder eines Fenstermakros fügt dann die Definitionen, die seinen Makros fehlen, aus diesem Ordner dem Projekt hinzu. OpenECraft liefert keine EPLAN-Symbolbibliotheken mit; der Ordner enthält die Exporte Ihres eigenen EPLAN, und `parts_import --master_data <Ordner>` macht dasselbe auf der Kommandozeile.
 

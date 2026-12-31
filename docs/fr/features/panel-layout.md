@@ -286,6 +286,31 @@ tuyaux. Les projets d'exemple `conveyor`, `cabinet_lineup`, `electrical_room` et
   au-dessus du dessous.
 - Saut entre un appareil du schéma et son emplacement dans l'implantation d'armoire.
 
+## Cotations et unités
+
+*Espace de montage › Cotation* dessine des cotations sur la face affichée dans la vue de face,
+sur la plaque de montage, les portes, les parois et les plans de montage : **Horizontale**,
+**Verticale** ou **Alignée**. Cliquez sur les deux points, puis à l'emplacement de la
+ligne. Une extrémité s'accroche aux coins, aux bords et au milieu des éléments, à leurs
+perçages et points de montage, à la surface de montage et aux coins de l'armoire, ailleurs
+à la grille. Une extrémité sur un point d'un élément ou de la surface de montage le suit
+quand il est déplacé ou change de taille ; quand l'élément est supprimé, l'extrémité reste
+où elle était.
+
+Un clic sélectionne une cotation. Faites glisser ses extrémités ou sa ligne, modifiez sa
+direction et la distance de sa ligne dans les propriétés, ou supprimez-la avec *Suppr*. Les
+cotations figurent aussi sur les pages d'implantation, avec tout ce qui en est exporté ou
+imprimé.
+
+*Unités de l'implantation* dans les propriétés d'une armoire ou d'une pièce choisit les
+millimètres, les pouces décimaux (`23.62 in`) ou les pouces avec fractions jusqu'à 1/16
+(`23 5/8"`) pour toute l'implantation : ses cotations, *Mesurer* dans le plan de masse, les
+tailles et coordonnées affichées dans les vues 2D et les tailles des pages d'implantation.
+Les champs de saisie des tailles et la vue 3D restent en mm, l'unité enregistrée.
+
+Commandes : `add_panel_dimension`, `edit_panel_dimension`, `delete_panel_dimension`,
+`list_panel_dimensions` et `set_layout_units`.
+
 ## Contrôles de collision et de limites
 
 Chevauchements, hors de la plaque, trop profond pour l'armoire compte tenu d'un
@@ -420,7 +445,13 @@ place sur lui (`leaf`, `leaf_x`) ; l'import les relit.
 Chaque liaison du schéma entre appareils placés est routée depuis son point de
 connexion (appareils tournés, blocs auxiliaires, borne par borne) vers la goulotte à
 laquelle la borne fait face, puis à travers le réseau de goulottes (plus court
-chemin) → liste de fils avec longueurs, fils affichés en 2D / 3D.
+chemin) → liste de fils avec longueurs, fils affichés en 2D / 3D. Un fil entre deux
+points de connexion d'un même appareil placé d'un seul bloc (un pontage sur un relais, un
+pont filaire sur un bornier) n'entre pas dans les goulottes : sa longueur est celle du chemin
+d'un point à l'autre sur l'appareil, plus la réserve de fil. Une règle de routage propre à ce
+fil peut toujours le mener par une goulotte. Avec *Poser les pontages dans les goulottes* dans
+les règles de routage (`jumpers_in_ducts` de `routing_rules`, désactivé dans un nouveau
+projet), tous ces fils passent par les goulottes comme les autres.
 
 **Taux de remplissage des goulottes** : sections des fils routés (avec isolant), des
 câbles et des tubes rapportées à la section intérieure de la goulotte (entre ses
@@ -1709,7 +1740,11 @@ leur rayon de courbure ne le permet.
 
 Un câble entre deux armoires qui ne se trouvent dans aucune salle commune est routé
 dans chacune d'elles jusqu'à l'une de ses entrées de câbles (une note indique que le
-chemin entre elles ne fait pas partie de l'implantation) ; chaque câble prend sa
+chemin entre elles ne fait pas partie de l'implantation). Il est *en partie routé* : la
+longueur de la partie connue figure dans son état, et aucune liste ne la donne comme
+longueur du câble (`list_routing` et `show_route` : `length_mm` est null, `part_length_mm`
+la contient), jusqu'à ce que les deux soient dans une même salle. Il en va de même pour les
+tuyaux. Chaque câble prend sa
 propre entrée lorsqu'il y en a assez qui lui conviennent. Les câbles passant par une
 même bride d'entrée de câbles traversent sa membrane (donnée d'article `Cutout`) côte
 à côte, chacun à sa propre place, espacés de l'épaisseur du câble plus un
@@ -1905,6 +1940,11 @@ où l'autre parcours en passe le plus près, même quand il est posé autrement.
 passage placés avant et après sont les siens. Un point placé sur le tronçon à côté de
 l'autre parcours met fin au suivi : il garde son chemin sous forme de points de passage. Un
 fil ou un câble vers la porte peut en suivre un autre sur la porte, dans l'armoire ou les deux.
+
+Les parcours posés à la main restent où ils sont : quand l'un d'eux est posé autrement, reçoit
+d'autres points de passage ou revient au routage automatique, les autres gardent leur chemin et
+celui qui a changé s'en écarte. Quand un appareil est déplacé, seules les extrémités des fils qui
+y arrivent suivent. Le fichier du projet conserve ces chemins.
 
 Commandes : `add_control_point` et `move_control_point` acceptent `face` (et `z`, de
 combien le point en est écarté) ou `duct` et `side`, `add_control_point` aussi `before` et `slant` ;

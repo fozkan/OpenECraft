@@ -830,3 +830,46 @@ fn a_right_click_opens_a_menu_in_every_pane_with_rows() {
     }
     assert!(wrong.is_empty(), "a menu of a right click is missing, or there is one now (true) although `no_menu` tells why not:\n{}", wrong.join("\n"));
 }
+
+/// The texts of the context menu of the page.
+fn context_menu(app: &mut App, ctx: &egui::Context) -> Vec<String> {
+    let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1600., 3000.))), ..Default::default() };
+    let out = ctx.run_ui(input, |ui| app.page_context_menu(ui));
+    let texts = out.shapes.iter().filter_map(|s| if let egui::Shape::Text(t) = &s.shape { Some(t.galley.text().to_string()) } else { None }).collect();
+    out.drop_without_applying_deltas();
+    texts
+}
+
+/// #2707: every item has its properties in its context menu, what is on a layer the layers too.
+#[test]
+fn the_context_menu_of_an_item_has_its_properties_and_its_layer() {
+    use openecraft_core::model::{Shape, TextItem};
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.layers.push(openecraft_core::graphics::Layer::new("Lane"));
+    prj.pages[1].texts.push(TextItem { id: 890_001, text: "Note".into(), ..Default::default() });
+    prj.pages[1].graphics_mut().shapes_mut().push(Shape { id: 890_002, ..Default::default() });
+    let (symbol, wire) = (prj.pages[1].symbols[0].id, prj.pages[1].wires[0].id);
+    let (ctx, mut app) = app(prj);
+    let layer = |app: &App, id| openecraft_core::graphics::item_layer(&app.session.prj.pages[1], id).map(String::from);
+    for (ids, layered) in [(vec![890_001], true), (vec![890_002], true), (vec![symbol], false), (vec![wire], false), (vec![890_001, symbol, wire], true)] {
+        app.editor.selection = ids.iter().copied().collect();
+        let texts = context_menu(&mut app, &ctx);
+        let count = |text: &str| texts.iter().filter(|t| *t == text).count();
+        assert_eq!((count("Properties…"), count("F2"), count("Layer")), (1, 1, usize::from(layered)), "{ids:?}: {texts:?}");
+    }
+    app.editor.selection = [890_001, 890_002, symbol].into();
+    let rev = app.session.history.rev;
+    test_steps::click(&ctx, "Layer", |ui| app.page_context_menu(ui));
+    test_steps::click(&ctx, "Lane", |ui| app.page_context_menu(ui));
+    app.session.commit(true);
+    assert_eq!((layer(&app, 890_001).as_deref(), layer(&app, 890_002).as_deref()), (Some("Lane"), Some("Lane")));
+    assert_eq!(app.session.history.rev, rev + 1, "one step");
+    app.session.undo();
+    assert_eq!((layer(&app, 890_001).as_deref(), layer(&app, 890_002).as_deref()), (Some(""), Some("")));
+    test_steps::click(&ctx, "Properties…", |ui| app.page_context_menu(ui));
+    assert!(app.props_window || app.focus_pane == Some(Pane::Properties));
+    // On a page that cannot be edited the layer cannot be changed.
+    app.simulation.sim.start(&app.session.prj, &app.session.analysis, &app.plugins);
+    let texts = context_menu(&mut app, &ctx);
+    assert!(texts.iter().any(|t| t == "Properties…") && !texts.iter().any(|t| t == "Layer"), "{texts:?}");
+}

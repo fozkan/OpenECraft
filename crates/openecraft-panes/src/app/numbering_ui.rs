@@ -6,10 +6,24 @@ use openecraft_api::Plugins;
 use openecraft_core::allocation::{DeviceTags, TagFormat};
 use openecraft_core::engine::{FieldValue, Op, TypedOp};
 use openecraft_core::model::Project;
-use openecraft_core::numbering::{DeviceNumbering, PageNumbering};
-use openecraft_core::structure;
-use openecraft_i18n::tr_fmt;
+use openecraft_core::numbering::{self, DeviceNumbering, PageNumbering, PlannedDevice};
+use openecraft_core::structure::{self, Dt};
+use openecraft_i18n::{tr, tr_fmt};
 use serde_json::json;
+use std::collections::BTreeSet;
+
+/// The devices the device numbering covers.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum DeviceScope {
+    #[default]
+    Project,
+    /// The page shown.
+    Page,
+    /// The devices selected on the page shown.
+    Selected,
+    /// Those of [`DeviceNumbering::structure`].
+    Structure,
+}
 
 #[derive(Default)]
 pub struct NumberingUi {
@@ -17,8 +31,9 @@ pub struct NumberingUi {
     pub show_pages: bool,
     pub devices: DeviceNumbering,
     pub pages: PageNumbering,
-    /// Only the current page instead of the whole project.
-    pub current_page: bool,
+    pub scope: DeviceScope,
+    /// The structure of [`DeviceScope::Structure`] as typed.
+    pub structure: String,
     /// Letters filter as typed (`K, Q`).
     pub letters: String,
     /// The settings of new device tags as edited.
@@ -96,15 +111,134 @@ pub fn effective(opts: &DeviceNumbering) -> DeviceNumbering {
     opts
 }
 
+/// What the preview of the device numbering shows.
+#[derive(Default)]
+pub struct DevicePlan {
+    /// The devices that get a new tag, were given one by hand or cannot get theirs, in schematic order.
+    pub rows: Vec<PlannedDevice>,
+    /// How many devices get a new tag.
+    pub renamed: usize,
+    /// How many devices cannot get theirs.
+    pub problems: usize,
+    /// Why nothing is numbered: the scope names no devices.
+    pub refused: Option<String>,
+}
+
+impl DevicePlan {
+    /// The plan of the dialog; takes its scope over into [`NumberingUi::devices`]: the page `page` shown and the devices
+    /// `selected` on it.
+    pub fn new(prj: &Project, st: &mut NumberingUi, page: usize, selected: &BTreeSet<String>) -> DevicePlan {
+        let opts = &mut st.devices;
+        opts.pages = if st.scope == DeviceScope::Page { vec![page] } else { Vec::new() };
+        opts.devices = if st.scope == DeviceScope::Selected { selected.clone() } else { BTreeSet::new() };
+        opts.structure = if st.scope == DeviceScope::Structure { st.structure.trim().to_string() } else { String::new() };
+        let refused = match st.scope {
+            DeviceScope::Selected if selected.is_empty() => Some(tr("Select the devices to number on the page.").to_string()),
+            DeviceScope::Structure => match Dt::filter(&opts.structure) {
+                Ok(None) => Some(tr("Enter the structure whose devices are to be numbered.").to_string()),
+                Ok(Some(_)) => None,
+                Err(e) => Some(e),
+            },
+            _ => None,
+        };
+        if refused.is_some() {
+            return DevicePlan { refused, ..Default::default() };
+        }
+        let mut rows = numbering::device_plan(prj, &effective(opts));
+        rows.retain(|d| d.new != d.old || d.problem.is_some() || opts.tags.contains_key(&d.old));
+        DevicePlan { renamed: rows.iter().filter(|d| d.new != d.old).count(), problems: rows.iter().filter(|d| d.problem.is_some()).count(), rows, refused: None }
+    }
+
+    /// Something changes and every device gets a tag of its own.
+    pub fn is_ready(&self) -> bool {
+        self.renamed > 0 && self.problems == 0
+    }
+}
+
+/// The choice of the devices to number; `selected`: how many are selected on the page shown.
+pub fn device_scope(ui: &mut egui::Ui, prj: &Project, st: &mut NumberingUi, selected: usize) {
+    let text = |scope: DeviceScope| match scope {
+        DeviceScope::Project => tr("Whole project").to_string(),
+        DeviceScope::Page => tr("Only devices on the current page").to_string(),
+        DeviceScope::Selected => tr_fmt!("Only the selected devices ({})", selected),
+        DeviceScope::Structure => tr("Only the devices of a structure").to_string(),
+    };
+    ui.horizontal(|ui| {
+        egui::ComboBox::from_id_salt("devscope").selected_text(text(st.scope)).width(240.0).show_ui(ui, |ui| {
+            for scope in [DeviceScope::Project, DeviceScope::Page, DeviceScope::Selected, DeviceScope::Structure] {
+                ui.add_enabled_ui(scope != DeviceScope::Selected || selected > 0, |ui| ui.selectable_value(&mut st.scope, scope, text(scope)));
+            }
+        });
+        if st.scope == DeviceScope::Structure {
+            ui.add(openecraft_ui::ui_kit::text_field(ui, &mut st.structure, 120.0).hint_text("=A1+C1")).on_hover_text(tr("With everything below it: =A1 takes the devices of =A1.P2 too"));
+            egui::ComboBox::from_id_salt("devstructure").selected_text("…").width(30.0).show_ui(ui, |ui| {
+                let nodes: BTreeSet<String> = prj.all_tags().iter().flat_map(|t| structure::steps(&Dt::parse(t).structure())).map(|s| s.structure).collect();
+                for node in nodes {
+                    if ui.button(&node).clicked() {
+                        st.structure = node;
+                    }
+                }
+            });
+        }
+    });
+}
+
+/// The new tags of the devices beside the old ones, each to be corrected (into [`DeviceNumbering::tags`]); those that
+/// cannot be given in red with the reason.
+pub fn device_plan(ui: &mut egui::Ui, plan: &DevicePlan, opts: &mut DeviceNumbering) {
+    if let Some(reason) = &plan.refused {
+        ui.label(reason);
+        return;
+    }
+    if plan.rows.is_empty() {
+        ui.label(tr("All devices are numbered already."));
+        return;
+    }
+    let red = ui.visuals().error_fg_color;
+    ui.label(if plan.renamed == 1 { tr("1 device gets a new tag").to_string() } else { tr_fmt!("{} devices get a new tag", plan.renamed) });
+    if plan.problems > 0 {
+        ui.colored_label(red, tr("Correct the tags in red to number the devices."));
+    }
+    if plan.rows.iter().any(|d| opts.tags.contains_key(&d.old)) && ui.button(tr("Discard the corrected tags")).clicked() {
+        opts.tags.clear();
+    }
+    let row = ui.spacing().interact_size.y;
+    egui::ScrollArea::vertical().id_salt("device_plan").max_height(260.0).show_rows(ui, row, plan.rows.len(), |ui, rows| {
+        for d in &plan.rows[rows] {
+            ui.horizontal(|ui| {
+                ui.monospace(format!("{} ›", d.old));
+                // As typed, with the blanks: it is edited in the row.
+                let mut text = opts.tags.get(&d.old).unwrap_or(&d.new).clone();
+                let edit = egui::TextEdit::singleline(&mut text).id_salt(("device_plan_tag", &d.old)).font(egui::TextStyle::Monospace).desired_width(140.0);
+                let field = ui.add(edit.text_color_opt(d.problem.is_some().then_some(red)));
+                if field.changed() {
+                    opts.tags.insert(d.old.clone(), text);
+                }
+                if let Some(reason) = &d.problem {
+                    ui.colored_label(red, reason);
+                    field.on_hover_text(reason);
+                }
+            });
+        }
+    });
+}
+
 /// Numbers the device tags as `opts` says by the command `renumber_devices` of the devices plugin, as one undo step
 /// after an edit still open; with the plugin switched off, or when the command refuses (a placeholder it does not
 /// know), nothing changes. Gives how many tags changed.
 pub fn number_devices(session: &mut Session, plugins: &Plugins, opts: &DeviceNumbering) -> Result<usize, String> {
     let pages = page_names(session, &opts.pages)?;
     let opts = effective(opts);
-    let mut args = json!({ "format": opts.format, "start": opts.start, "step": opts.step, "letters": opts.letters.join(","), "terminals": !opts.skip_terminals });
+    let mut args = json!({ "format": opts.format, "start": opts.start, "step": opts.step, "letters": opts.letters.join(","), "terminals": !opts.skip_terminals, "rows": opts.by_rows, "only_open": opts.only_open, "group": opts.group, "structure": opts.structure });
     if !pages.is_empty() {
         args["pages"] = pages.join(",").into();
+    }
+    if !opts.devices.is_empty() {
+        args["devices"] = opts.devices.iter().map(String::as_str).collect::<Vec<_>>().join(",").into();
+    }
+    // The tags typed for devices that a changed scope no longer covers are left out: the command refuses them.
+    if !opts.tags.is_empty() {
+        args["tags"] = numbering::device_plan(&session.prj, &opts).into_iter().filter_map(|d| Some((d.old.clone(), opts.tags.get(&d.old)?.trim().into()))).collect::<serde_json::Map<_, _>>().into();
     }
     let answer = super::plugins_ui::run_named(session, plugins, "renumber_devices", args)?;
     Ok(answer["renamed"].as_array().map_or(0, Vec::len))

@@ -352,3 +352,68 @@ fn hoses_laid_flush_run_in_the_walls_and_the_floor() {
     let an = Analysis::build(&prj);
     assert!(an.routing.item(&wall_key).unwrap().points.iter().all(|q| local(q)[0] <= 4000.0 + 0.5));
 }
+
+/// #2685: what runs between two cabinets in no common room is laid to their cable entries only; nobody takes
+/// the length of that part for the whole.
+#[test]
+fn the_part_of_a_route_between_cabinets_in_no_room_is_no_length() {
+    let mut k = Kit::new();
+    let q1 = k.sym("fl_shutoff", 100.0, 40.0, "-QM1", "");
+    let q2 = k.sym("fl_shutoff", 100.0, 80.0, "-QM2", "");
+    k.wire((q1, "2"), (q2, "1"));
+    let f1 = k.sym("cb1", 200.0, 60.0, "-F1", "");
+    let e1 = k.sym("heater", 200.0, 80.0, "-E1", "");
+    k.cable("-W1", "1 2", "1.5 mm\u{b2}", 0.0);
+    k.core((f1, "2"), (e1, "1"), "-W1", "1");
+    for tag in ["-QM1", "-QM2"] {
+        k.part(tag, FnKind::FluidComponent, "1 2", |p| (p.width, p.height, p.depth) = (40.0, 60.0, 50.0));
+    }
+    k.part("-F1", FnKind::Breaker1, "1 2", |p| (p.width, p.height, p.depth) = (18.0, 90.0, 70.0));
+    k.part("-E1", FnKind::Generic, "1 2", |p| (p.width, p.height, p.depth) = (100.0, 100.0, 60.0));
+    let mut prj = k.prj;
+    for (c, name, tags) in [(0, "+CAB1", ["-QM1", "-F1"]), (1, "+CAB2", ["-QM2", "-E1"])] {
+        let cab = panel::new_enclosure(&mut prj, ENCLOSURE_PART, name);
+        prj.layout.enclosures.push(cab);
+        for (tag, x) in tags.into_iter().zip([150.0, 350.0]) {
+            panel::place_device_on(&mut prj, c, tag, p(x, 300.0), Face::Plate).unwrap();
+        }
+    }
+    let core = openecraft_core::harness::HarnessWire { cable: "-W1".into(), core: "1".into(), from: ("-F1".into(), "2".into()), to: ("-E1".into(), "1".into()), ..Default::default() };
+    let source = |prj: &Project, an: &Analysis| openecraft_core::harness::topology::derive(prj, an, std::slice::from_ref(&core)).source;
+    let listed = |prj: &Project, kind| openecraft_analysis::checked_analysis(prj).report(prj, kind).unwrap().rows.clone();
+    use openecraft_core::harness::topology::Source;
+    use openecraft_core::model::ReportKind;
+
+    let an = Analysis::build(&prj);
+    for it in [an.routing.item("-W1").unwrap(), tube(&an, "-QM1")] {
+        assert!(it.routed() && it.partial && !it.whole() && it.length > 100.0, "{it:?}");
+        assert_eq!(it.status_text(), format!("partly routed: {:.0} mm to the cable entries", it.length));
+        assert!(an.routing.routed_length(&it.key).is_none());
+    }
+    assert!(an.routing.hoses(&prj, &an.open).iter().all(|h| h.routed.is_none()));
+    assert_eq!(source(&prj, &an), Source::Generated);
+    let rows = listed(&prj, ReportKind::RoutingList);
+    let row = rows.iter().find(|r| r.iter().any(|c| c == "-W1")).unwrap();
+    assert!(row.iter().any(|c| c.starts_with("partly routed")) && row.iter().filter(|c| *c == "–").count() == 3, "{row:?}");
+    // Frozen it is no more whole, and has no length to compare.
+    let mut frozen = prj.clone();
+    openecraft_core::routing3d::freeze(&mut frozen, &an.routing, &[]);
+    let kept = Analysis::build(&frozen);
+    let it = kept.routing.item("-W1").unwrap();
+    assert!(it.status == Status::Frozen && it.partial && it.status_text().starts_with("partly routed"), "{it:?}");
+    assert!(kept.routing.changes.is_empty(), "{:?}", kept.routing.changes);
+
+    // In one room both are routed from end to end.
+    let room = panel::new_room(&mut prj, "+ROOM1", 4000.0, 3000.0, 2800.0);
+    prj.layout.enclosures.push(room);
+    for (c, x) in [(0, 200.0), (1, 2500.0)] {
+        panel::set_room(&mut prj, c, Some(2), Some(SitePlace { x, z: 0.0, angle: 0.0 })).unwrap();
+    }
+    let an = Analysis::build(&prj);
+    for it in [an.routing.item("-W1").unwrap(), tube(&an, "-QM1")] {
+        assert!(it.whole() && it.status == Status::Routed && it.status_text() == "routed", "{:?}", it.status);
+        assert_eq!(an.routing.routed_length(&it.key), Some(it.length));
+    }
+    assert!(an.routing.hoses(&prj, &an.open).iter().all(|h| h.routed.as_ref().is_some_and(|r| r.length > 2.0)));
+    assert_eq!(source(&prj, &an), Source::Layout);
+}

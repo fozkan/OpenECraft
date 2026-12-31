@@ -365,6 +365,7 @@ user, workstation or company	user, workstation vagy company
 {} is no file of a project folder or split project	A(z) {} nem projektmappa vagy felosztott projekt fájlja
 {} is no project folder or split project	A(z) {} nem projektmappa és nem felosztott projekt
 {} is not a device of the circuit	A(z) {} nem az áramkör készüléke
+{} is not written, as its original cannot be kept beside it: {}. Write the project to another folder: give save_project a path or convert_project an output there	{} nem íródik, mert az eredetije nem tartható meg mellette: {}. Írja a projektet másik mappába: adjon meg ott egy path értéket a save_project vagy egy output értéket a convert_project parancsnak
 {} of {} projects failed	{}/{} projekt sikertelen
 {} was written by an older version: open it with the editor or the command line and save it once, then check its files	A(z) {} egy régebbi verzióval készült: nyissa meg a szerkesztővel vagy a parancssorral, mentse egyszer, majd ellenőrizze a fájljait
 {} was written by an older version: open it with the editor or the command line and save it once, then run fmt	A(z) {} egy régebbi verzióval készült: nyissa meg a szerkesztővel vagy a parancssorral, mentse egyszer, majd futtassa az fmt parancsot

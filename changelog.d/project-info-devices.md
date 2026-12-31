@@ -1,0 +1,1 @@
+- **File › Info counts the devices again:** the project information always showed 0 devices, also after an import.

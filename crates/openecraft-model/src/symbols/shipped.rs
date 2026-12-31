@@ -26,7 +26,7 @@
 //!
 //! A placement keeps its key, and an alias draws as if pinned to its standard ([`alias`]).
 
-use super::{Category, SymbolDef};
+use super::{Category, Func, SymbolDef};
 use crate::symlib::{inputs, library_key, to_def, UserSymbol};
 use openecraft_parts::FnKind;
 use serde::Deserialize;
@@ -300,6 +300,22 @@ pub fn iec_kind(key: &str) -> Option<FnKind> {
 /// The letter-code class a shipped symbol names (`letter_codes`).
 pub fn shipped_class(key: &str) -> Option<&'static str> {
     get().classes.get(plain(key)).copied()
+}
+
+/// The function kind the letter-code class `class` stands for: the one its shipped main functions have, those with the
+/// function `func` and `points` connection points when they have several. `None` for a class with a shipped symbol that
+/// says no kind (a plug, a switch of an installation plan): it does not tell what a device is.
+pub fn kind_of_class(class: &str, func: Func, points: usize) -> Option<FnKind> {
+    let is_main = |f: Func| matches!(f, Func::Main { .. });
+    if class.is_empty() || !is_main(func) {
+        return None;
+    }
+    let shipped = get();
+    let mains = shipped.defs.iter().filter(|d| is_main(d.func) && shipped.classes.get(d.key) == Some(&class));
+    let mains = mains.map(|d| Some((d, shipped.kinds.get(d.key).copied().filter(|k| *k != FnKind::Generic)?))).collect::<Option<Vec<_>>>()?;
+    let only = |kinds: Vec<FnKind>| kinds.first().copied().filter(|first| kinds.iter().all(|k| k == first));
+    let as_drawn = || mains.iter().filter(|(d, _)| d.func == func && d.pins.len() == points).map(|m| m.1).collect();
+    only(mains.iter().map(|m| m.1).collect()).or_else(|| only(as_drawn()))
 }
 
 /// A shipped switch with a detent: it stays where it was put.

@@ -11,7 +11,7 @@ use egui::{Color32, Key, Painter, Pos2, Rect, Shape, Stroke};
 use openecraft_core::analysis::Analysis;
 use openecraft_core::engine::CopyOnWrite;
 use openecraft_core::geom::{p, P};
-use openecraft_core::model::routing3d::{ControlPoint, Joint, RouteControl, Surface};
+use openecraft_core::model::routing3d::{ControlPoint, HandWay, Joint, RouteControl, Surface};
 use openecraft_core::model::Project;
 use openecraft_core::panel::{self, Face, SitePose};
 use openecraft_core::parts::vec3::{dot, sub, V3};
@@ -80,6 +80,7 @@ pub(super) struct Hand {
 #[derive(Clone, Debug)]
 struct Click {
     was: (RouteControl, Option<usize>, bool, bool),
+    way: Option<HandWay>,
     is: (RouteControl, Option<usize>),
 }
 
@@ -436,6 +437,7 @@ impl PanelUi {
     fn lay_automatically(&mut self, prj: &mut Project, an: &Analysis, key: &str) {
         self.hand.marker = None;
         self.hand.from_end.remove(key);
+        manual::remember(prj, &an.routing);
         self.status = match routing3d::remove_control(prj, key, None) {
             Ok(_) => {
                 self.control_watch = Some((key.to_string(), an.id));
@@ -534,7 +536,7 @@ impl PanelUi {
                 self.hand.marker = Some(n);
                 self.hand.first = first;
                 self.hand.clicks.retain(|c| c.is.0.key == was.0.key);
-                self.hand.clicks.push(Click { was, is: (points(prj), Some(n)) });
+                self.hand.clicks.push(Click { was, way: an.routing.hand_way(key).cloned(), is: (points(prj), Some(n)) });
                 self.watch(an, key);
                 self.status = tr_fmt!("Control point {} added to {}: routing again…", self.number_of(prj, an, key, n), key);
             }
@@ -581,7 +583,9 @@ impl PanelUi {
         let now = (manual::control(&prj.layout, key), self.hand.marker);
         let Some(last) = self.hand.clicks.pop_if(|c| now.0.as_ref() == Some(&c.is.0) && now.1 == c.is.1) else { return false };
         let (points, marker, back, first) = last.was;
+        manual::remember(prj, &an.routing);
         prj.edit_control(key, |c| *c = points);
+        manual::lie_as(prj, key, last.way.as_ref());
         (self.hand.marker, self.hand.back, self.hand.first) = (marker, back, first);
         self.hand.from_to = None;
         self.watch(an, key);
@@ -591,6 +595,7 @@ impl PanelUi {
     /// Removes the control point selected; the one before it is selected then.
     fn remove_marker(&mut self, prj: &mut Project, an: &Analysis) {
         let Some((key, n, _)) = self.marker_selected(prj, an) else { return };
+        manual::remember(prj, &an.routing);
         match routing3d::remove_control(prj, &key, Some(n)) {
             Ok(_) => {
                 let left = manual::control(&prj.layout, &key).map_or(0, |c| c.points.len());
@@ -713,7 +718,7 @@ impl PanelUi {
             d.at = at;
         }
         let shift = routing_ui::face_xy(prj, &pos, f.ei, self.face, d.at) - from;
-        self.status = format!("ΔX {:.0}  ΔY {:.0} mm", shift.x, shift.y);
+        self.status = format!("ΔX {}  ΔY {}", prj.layout.units.value(shift.x), prj.layout.units.length(shift.y));
         self.control_drag = Some(d);
     }
 
@@ -999,7 +1004,7 @@ impl PanelUi {
     fn joint_menu(&mut self, ui: &mut egui::Ui, prj: &mut CopyOnWrite<'_>, an: &Analysis, menu: &routing_ui::RouteMenu, leader: &str) {
         let entries = [
             (Joint::From, tr("Follow from here"), tr("It goes over to the other route here; before that it runs through control points of its own")),
-            (Joint::To, tr("Follow up to here"), tr("It leaves the other route here; from there on it runs through control points of its own")),
+            (Joint::To, tr("Follow up to here"), tr("It leaves this route here; the automatic routing lays the way on")),
         ];
         for (joint, text, hint) in entries {
             if ui.button(text).on_hover_text(hint).clicked() {

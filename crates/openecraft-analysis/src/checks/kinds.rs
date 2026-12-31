@@ -115,6 +115,7 @@ const DEVICES: Kinds = &[
     (
         &[
             "The potentials {} and {} are joined: check that this is intended",
+            "{} is joined with {}: the supply is grounded",
         ],
         tr_const!("Two potentials of different names are joined. This is right at some places, for example N and PE at the point where they are separated, and a mistake elsewhere. Fix: accept the message if the joint is meant; otherwise separate the wires."),
     ),

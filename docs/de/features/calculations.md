@@ -12,7 +12,8 @@ ihren Spannungsfall bis zu den Lasten dahinter (√3
 bei drei Adern, Kupfer bei Betriebstemperatur), Auswertung *Kabeldimensionierung*; die
 Prüfung meldet zu dünne Leitungen und Kabel (Fehler) und Spannungsfälle über 5 %. Die
 Belastbarkeit wird für Umgebungstemperatur, Häufung von Stromkreisen
-(IEC 60364-5-52, B.52.17), Aluminium und VPE-Isolierung korrigiert. Ein
+(IEC 60364-5-52, B.52.17; eine Anzahl zwischen zweien der Tabelle erhält den Faktor
+der größeren), Aluminium und VPE-Isolierung korrigiert. Ein
 Sicherungslasttrennschalter, der mit Trennmessern bestückt ist (Artikel-Untergruppe
 `Solid link`, die Freischaltung vor und hinter den Wandlern einer Messung), trennt nur:
 Er schützt nichts, hat keine eigene Selektivität und der Strom fließt durch ihn

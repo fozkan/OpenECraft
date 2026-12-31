@@ -439,6 +439,7 @@ Changes of agents run without asking	에이전트의 변경을 묻지 않고 실
 Changes since revision {}	개정 {} 이후 변경 내용
 Changes the page order; the name stays	페이지 순서를 바꿉니다. 이름은 그대로입니다
 Changes the tag of all functions of this device	이 장치의 모든 기능의 태그를 변경합니다
+Channels	채널
 Chat with an AI model of your choice that reads the project and changes it with your approval	프로젝트를 읽고 승인을 받아 변경하는, 원하는 AI 모델과 채팅
 Chats	채팅
 Check ({} errors)	검사(오류 {}개)
@@ -678,6 +679,7 @@ Core labels placed by hand	수동으로 배치된 심선 레이블
 Cores 1, 2, 3 … for the wires crossed, plus GNYE	교차된 전선에 심선 1, 2, 3 …, 그리고 GNYE
 Corner: two wires at a right angle; with Auto-connect on, connection points facing its arms are wired to it	모서리: 직각으로 만나는 두 연결선. 자동 연결이 켜져 있으면 그 쪽을 마주하는 접속점이 여기에 배선됩니다
 Correct the element in its field, or switch to the Text tab to drop it.	필드에서 요소를 수정하거나 '텍스트' 탭으로 전환하여 버리십시오.
+Correct the tags in red to number the devices.	장치에 번호를 매기려면 빨간색 태그를 수정하세요.
 Counted as 0 kg, no part: {}	0 kg로 계산, 부품 없음: {}
 Counted as 0 kg, no weight: {}	0 kg로 계산, 무게 없음: {}
 Counter-clockwise, e.g. 90 for texts running upwards	시계 반대 방향, 예: 위쪽으로 쓰는 텍스트는 90
@@ -719,7 +721,7 @@ Cut length step	절단 길이 단위
 Cut length step cables	케이블 절단 길이 단위
 Cut length step tubes	튜브 절단 길이 단위
 Cut length step wires	전선 절단 길이 단위
-Cutout {} × {} mm	컷아웃 {} × {} mm
+Cutout {}	컷아웃 {}
 Cutting allowance per end	끝당 절단 여유
 Cycle time	사이클 타임
 DC leads	직류 케이블
@@ -843,6 +845,9 @@ Diameter of the rod	피뢰침 직경
 Dictionary for translators: one column per language	번역자용 사전: 언어별 열 하나
 Digits	자릿수
 Dimension	치수
+Dimension the height between two points of the face shown: click both, then where the line goes; an end on a point of an item follows it	표시된 면의 두 점 사이 높이 치수를 기입합니다: 두 점을 클릭한 다음 선의 위치를 클릭합니다. 요소의 점에 놓인 끝은 요소를 따라갑니다
+Dimension the straight distance between two points of the face shown: click both, then where the line goes; an end on a point of an item follows it	표시된 면의 두 점 사이 직선 거리 치수를 기입합니다: 두 점을 클릭한 다음 선의 위치를 클릭합니다. 요소의 점에 놓인 끝은 요소를 따라갑니다
+Dimension the width between two points of the face shown: click both, then where the line goes; an end on a point of an item follows it	표시된 면의 두 점 사이 너비 치수를 기입합니다: 두 점을 클릭한 다음 선의 위치를 클릭합니다. 요소의 점에 놓인 끝은 요소를 따라갑니다
 Directed T-junction: where three wires meet, names the device the two wires of the connection start from and the order of their targets	방향 T분기점: 세 연결선이 만나는 지점에서 연결의 두 전선이 출발하는 장치와 대상의 순서를 지정합니다
 Directed crossing: connects the two wires crossing there; each end of its line is wired straight on first and across second	방향 교차: 그곳에서 교차하는 두 연결선을 연결합니다. 선의 각 끝은 먼저 직진으로, 다음에 가로로 배선됩니다
 Direction of grid north, counter-clockwise seen from above from the rear of the plant (-z)	도북의 방향. 위에서 볼 때 설비 뒤쪽(-z)에서 반시계 방향
@@ -850,12 +855,14 @@ Direction of view	시선 방향
 Direction the modules face, counter-clockwise seen from above (0: towards the front)	모듈이 향하는 방향, 위에서 보아 반시계 방향 (0: 앞쪽)
 Dirt on the glass	유리의 오염
 Discard draft	초안 취소
+Discard the corrected tags	수정한 태그 폐기
 Disconnection of distribution circuits	배전 회로의 차단
 Disconnection of final circuits	최종 회로의 차단
 Distance	거리
 Distance from devices, rails and busbars	장치, 레일 및 부스바와의 거리
 Distance in mm	거리(mm)
 Distance of signals and fluids from power	신호 및 유체와 전력 간의 거리
+Distance of the line	선의 거리
 Distance of the opening from the left end of the wall, seen from inside the room	방 안에서 볼 때 벽 왼쪽 끝에서 개구부까지의 거리
 Distance of the points	점 간격
 Distance of the sheet from the face it is parallel to: the length of the stand-offs of a plate	판과 그것이 평행한 면 사이의 거리: 판의 스페이서 길이
@@ -1014,6 +1021,7 @@ End brackets and end plates from the tech data of the terminal parts (End bracke
 Enter a user name: other users see it on your locks.	사용자 이름을 입력하세요. 다른 사용자가 내 잠금에서 이 이름을 봅니다.
 Enter coordinates	좌표 입력
 Enter coordinates…	좌표 입력…
+Enter the structure whose devices are to be numbered.	번호를 매길 장치의 구조를 입력하세요.
 Entry	항목
 Equal centre distances horizontally	가로 중심 거리 같게
 Equal centre distances vertically	세로 중심 거리 같게
@@ -1210,6 +1218,7 @@ Generic	일반
 German zones (DIN 18015-3)	독일 구역 (DIN 18015-3)
 Getting started	시작하기
 Give new ID	새 ID 부여
+Give these pages the next free numbers	이 페이지에 다음 빈 번호 부여
 Gives the devices whose letters do not fit the code of their class (all their functions); a tag that is taken gets the next number	문자가 맞지 않는 장치에 해당 클래스의 코드를 지정합니다(모든 기능). 이미 사용 중인 태그는 다음 번호를 받습니다
 Gives the project folder a new project ID, e.g. a folder copied by hand that is to be a project of its own	프로젝트 폴더에 새 프로젝트 ID를 부여합니다. 예: 직접 복사하여 별도 프로젝트로 만들 폴더
 Gives the windows of the room picked a common blind, lowers or raises their blinds or takes them away; the daylight at a moment is calculated with them	선택한 방의 창문에 일반 블라인드를 지정하거나, 블라인드를 내리거나 올리거나 제거합니다. 특정 시점의 주광은 블라인드를 포함해 계산됩니다
@@ -1509,6 +1518,7 @@ Length inside an enclosure	외함 내부 길이
 Length of a shield pigtail where there is no shield clamp	차폐 클램프가 없는 곳의 차폐 피그테일 길이
 Length of the rod	접지봉 길이
 Length of wires that are not routed in the panel layout	패널 레이아웃에서 배선 경로가 지정되지 않은 전선의 길이
+Length {}	길이 {}
 Length {} mm	길이 {} mm
 Let AI agents use the open project	AI 에이전트가 열린 프로젝트를 사용하도록 허용
 Let go	해제
@@ -1692,11 +1702,13 @@ Move right in the 3D view (held)	3D 보기에서 오른쪽으로 이동(누른 �
 Move selection by	선택 항목 이동 거리
 Move selection by…	선택 항목 이동…
 Move the devices of this page into the new structure	이 페이지의 장치를 새 구조로 이동
+Move the devices on these pages into the new structure	이 페이지의 장치를 새 구조로 이동
 Move the selection or the keyboard cursor down by one increment	선택 항목 또는 키보드 커서를 한 증분 아래로 이동
 Move the selection or the keyboard cursor left by one increment	선택 항목 또는 키보드 커서를 한 증분 왼쪽으로 이동
 Move the selection or the keyboard cursor right by one increment	선택 항목 또는 키보드 커서를 한 증분 오른쪽으로 이동
 Move the selection or the keyboard cursor up by one increment	선택 항목 또는 키보드 커서를 한 증분 위로 이동
 Move to section	구역으로 이동
+Move to structure	구조로 이동
 Move to window	창으로 이동
 Move up	위로 이동
 Move up in the 3D view (held)	3D 보기에서 위로 이동(누른 채로)
@@ -1706,6 +1718,7 @@ Moved symbols pull their wires along and moved wires stay on the connection poin
 Moves back	후진 중
 Moves forward	전진 중
 Moves to the top level as page {}	최상위 수준의 페이지 {}(으)로 이동합니다
+Moves to {}	{}(으)로 이동
 Moves to {} as page {}	{}의 페이지 {}(으)로 이동합니다
 Moving	이동
 Multi-line	다선
@@ -1796,6 +1809,7 @@ New, empty placement scheme	새 빈 배치 스키마
 Newer in the project	프로젝트가 더 최신
 Newer in the target	대상이 더 최신
 Newer version: {}	최신 버전: {}
+New…	새로 만들기…
 Next free contact numbers on this device	이 장치의 다음 빈 접점 번호
 Next handle of the layout item being moved or placed	이동하거나 배치하는 레이아웃 항목의 다음 기준점
 Next item	다음 항목
@@ -1940,6 +1954,7 @@ On half of the working plane	작업면의 절반에서
 On startup	시작할 때
 On the centre line, straight from the luminaires that shine in emergency operation	중심선에서, 비상 운전 시 빛을 내는 조명기구로부터 직접
 On the roof, joined to the air-termination conductors; move it to its place	지붕 위에서 수뢰 도체에 연결됩니다. 제자리로 옮기세요
+One counter for different identifying letters (-K1, -KT2, -KA3)	서로 다른 식별 문자에 하나의 카운터 (-K1, -KT2, -KA3)
 One format per line: objects equal in all of them share a row	한 줄에 형식 하나: 모두에서 같은 객체는 한 행을 공유
 One leaf	한 날개
 One level down	한 레벨 아래로
@@ -1954,6 +1969,9 @@ Only messages of the current page	현재 페이지의 메시지만
 Only on pages of these types (none ticked: on all)	이 유형의 페이지에서만(선택 없음 = 모두)
 Only parts whose function template provides the device's main function	기능 템플릿이 장치의 주 기능을 제공하는 부품만
 Only rows that pass all filters are shown	모든 필터를 통과한 행만 표시됩니다
+Only tags with a question mark (pasted to number later)	물음표가 있는 태그만 (나중에 번호를 매기려고 붙여넣은 것)
+Only the devices of a structure	한 구조의 장치만
+Only the selected devices ({})	선택한 장치만 ({})
 Only when filled	채워진 경우에만
 Only while the messages are of an earlier state and the project as it is now is analysed	메시지가 이전 상태의 것이고 프로젝트의 현재 상태가 분석된 경우에만
 Only within the structure	이 구조 안에서만
@@ -1961,6 +1979,7 @@ Open a specific project	특정 프로젝트 열기
 Open and save shared projects, lock pages	공유 프로젝트 열기 및 저장, 페이지 잠금
 Open archive…	아카이브 열기…
 Open arrow	열린 화살표
+Open as copy	복사본으로 열기
 Open as project	프로젝트로 열기
 Open cable ducts	케이블 덕트 열기
 Open demo project	데모 프로젝트 열기
@@ -2008,6 +2027,7 @@ OpenECraft {} is not installed when you close OpenECraft this time	이번에 Ope
 OpenECraft {} is skipped	OpenECraft {}을(를) 생략합니다
 OpenECraft {} is up to date	OpenECraft {}은(는) 최신 버전입니다
 Opened {}	{} 열림
+Opened {} as a copy: Save asks where to put the project	{}을(를) 복사본으로 열었습니다: 저장할 때 프로젝트를 둘 위치를 묻습니다
 Opened {} from Vault (version {})	Vault에서 {}을(를) 열었습니다(버전 {})
 Opened {} from the project server	프로젝트 서버에서 {} 열림
 Opening angle of the door in the 3D view	3D 보기에서 문이 열리는 각도
@@ -2160,7 +2180,7 @@ Pin-out	핀 배치
 Pinned at the project's revision	프로젝트의 리비전에 고정됨
 Pipe run	배관 경로
 Pipe run on a wall, the ceiling or the floor of the room, along which hoses, tubes and pipes are routed: click the corners, double-click or Enter to finish	방의 벽, 천장 또는 바닥에 있는 배관 경로로, 호스, 튜브, 배관이 이를 따라 배선됩니다: 모서리를 클릭하고 두 번 클릭하거나 Enter로 완료
-Pipe run {} mm – double-click or Enter to finish	배관 경로 {} mm – 두 번 클릭하거나 Enter로 완료
+Pipe run {} – double-click or Enter to finish	배관 경로 {} – 두 번 클릭하거나 Enter로 완료
 Piston speed: {} m/s	피스톤 속도: {} m/s
 Pitch	경사
 Pitch X / Y	간격 X / Y
@@ -2531,7 +2551,7 @@ Route wires in 3D	3D로 전선 배선 경로 지정
 Routed in {}: {} m, {} bends	{0}에 배선 경로 지정됨: {1} m, 굽힘 {2}개
 Routing around symbols	심볼 우회 경로 설정
 Routing path	배선 경로
-Routing path {} mm – double-click or Enter to finish	배선 경로 {} mm – 두 번 클릭하거나 Enter로 완료
+Routing path {} – double-click or Enter to finish	배선 경로 {} – 두 번 클릭하거나 Enter로 완료
 Routing paths	배선 경로
 Routing the cables and wires again… the routes shown are from before the last change	케이블과 전선을 다시 배선하는 중… 표시된 경로는 마지막 변경 이전의 것입니다
 Row	행
@@ -2674,6 +2694,7 @@ Select device	장치 선택
 Select none	선택 안 함
 Select objects on the page first	먼저 페이지에서 개체를 선택하십시오
 Select on this page	이 페이지에서 선택
+Select the devices to number on the page.	번호를 매길 장치를 페이지에서 선택하세요.
 Select wire	전선 선택
 Select wires on this page	이 페이지에서 전선 선택
 Selection ({})	선택({})
@@ -3365,6 +3386,8 @@ Undo list	실행 취소 목록
 Undo {} steps	{}단계 실행 취소
 Unexpected answer of the service: {}	서비스의 예기치 않은 응답: {}
 Ungroup	그룹 해제
+Units of the dimensions and of the sizes shown in the 2D views and on mounting layout pages, for all enclosures; sizes are entered in mm	2D 보기와 장착 레이아웃 페이지에 표시되는 치수와 크기의 단위(모든 캐비닛). 크기는 mm로 입력합니다
+Units of the layout	레이아웃 단위
 Unknown connection	알 수 없는 연결
 Unknown harness	알 수 없는 하네스
 Unlock all	모두 잠금 해제
@@ -3447,6 +3470,7 @@ Wall {}, {}	벽 {}, {}
 Wall {}, {} m: drag to move it, a double-click shows it to equip it	벽 {}, {} m: 드래그하여 이동, 두 번 클릭하면 장착할 수 있도록 표시
 Wall {}, {} m: the wall shown in the wall view (highlighted); drag to move it	벽 {}, {} m: 벽 보기에 표시된 벽(강조 표시), 드래그하여 이동
 Wall {}, {}, to another room	벽 {}, {}, 다른 방으로
+Wall {}: moved by {}	벽 {}: {} 이동
 Wall-mounted part	벽 설치 부품
 Walls	벽면
 Walls and ceiling	벽과 천장
@@ -3489,6 +3513,7 @@ Whole building	건물 전체
 Whole line-up	전체 열
 Whole page	페이지 전체
 Whole page: {}	페이지 전체: {}
+Whole project	전체 프로젝트
 Whole words	단어 단위로
 Width / going	폭 / 발판
 Width / height (mm)	너비 / 높이(mm)
@@ -3530,6 +3555,7 @@ Wiring space between devices and ducts	장치와 덕트 사이의 배선 공간
 With a user account of the server; replaces the access token	서버의 사용자 계정으로. 액세스 토큰을 대체합니다
 With daylight	주광 포함
 With everything below it	그 아래의 모든 항목 포함
+With everything below it: =A1 takes the devices of =A1.P2 too	아래에 있는 모든 것 포함: =A1은 =A1.P2의 장치도 포함합니다
 With its middle where the roof was clicked in the 3D view	3D 보기에서 지붕을 클릭한 위치에 중심을 둠
 With the current pages; the approvals so far become void	현재 페이지로 제출합니다. 지금까지의 승인은 무효가 됩니다
 With values only	값이 있는 항목만
@@ -3555,10 +3581,11 @@ Write the file for the other system; later imports detect conflicts against this
 Writes the program into the project; a running simulation starts at rest with it	프로그램을 프로젝트에 씁니다. 실행 중인 시뮬레이션은 이 프로그램으로 초기 상태에서 다시 시작됩니다
 Writes the saved workspaces to a file for another computer	저장된 작업 공간을 다른 컴퓨터용 파일에 씁니다
 Writing…	작성 중…
-X {}  Y {} mm · {}	X {}  Y {} mm · {}
+X {}  Y {} · {}	X {}  Y {} · {}
 YYYY-MM-DD	YYYY-MM-DD
 Year	연도
 Year of weather of {} read	{}의 기상 연도를 읽었습니다
+You can open it as a copy: the original stays as it is, and Save asks where to put the project.	복사본으로 열 수 있습니다: 원본은 그대로 유지되고 저장할 때 프로젝트를 둘 위치를 묻습니다.
 You may only view this project.	이 프로젝트를 보기만 할 수 있습니다.
 You may only view {}: nothing can be copied into it.	{}은(는) 보기만 할 수 있습니다. 아무것도 복사할 수 없습니다.
 You may review this project: comments, markup and approvals, no other changes.	이 프로젝트를 검토할 수 있습니다. 주석, 마크업 및 승인만 가능하며 다른 변경은 할 수 없습니다.
@@ -3677,6 +3704,7 @@ vertical	수직
 with bus cables	버스 케이블 포함
 x y	x y
 x y from the base point · @dx dy or @length<angle from the last point · !x y on the page (always mm, also in grid units; degrees counter-clockwise) · Enter on the empty field ends the shape	기준점에서 x y · 마지막 점에서 @dx dy 또는 @길이<각도 · 페이지의 !x y (항상 mm, 그리드 단위에서도; 시계 반대 방향 각도) · 빈 필드에서 Enter 는 도형을 끝냄
+x {}, z {}	x {}, z {}
 {}   {} m east, {} m north of the reference point	{}   기준점에서 동쪽 {} m, 북쪽 {} m
 {}  (door)	{}  (도어)
 {}  (free)	{}  (빈 항목)
@@ -3740,6 +3768,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} cables	케이블 {}개
 {} cables, {} %	케이블 {}개, {} %
 {} cannot be repaired from its backup.	{}은(는) 백업에서 복구할 수 없습니다.
+{} cannot be upgraded where it is, as its original cannot be kept beside it: {}.	원본을 옆에 유지할 수 없으므로 {}을(를) 그 자리에서 변환할 수 없습니다: {}.
 {} catalog parts added	카탈로그 부품 {}개 추가됨
 {} cells changed	셀 {}개 변경됨
 {} cells changed, {} problems: {}	셀 {}개 변경됨, 문제 {}개: {}
@@ -3770,6 +3799,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} devices added	장치 {}개를 추가했습니다
 {} devices do not fit	장치 {}개가 맞지 않습니다
 {} devices get a new tag	장치 {}개에 새 태그가 지정됩니다
+{} devices keep their structure, as their new tags are used already: {}	장치 {}개는 새 태그가 이미 사용 중이므로 구조를 유지합니다: {}
 {} devices placed, {} wires routed ({} m)	장치 {}개 배치됨, 전선 {}개 배선됨({} m)
 {} devices renamed	장치 {}개의 이름을 바꿨습니다
 {} differences to {}	{1}와(과)의 차이점 {0}개
@@ -3812,6 +3842,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} is not available now	{}은(는) 지금 사용할 수 없습니다
 {} is not in the disk image	디스크 이미지에 {}이(가) 없습니다
 {} is not in the parts database yet: import it, then drag it here	{}이(가) 아직 부품 데이터베이스에 없습니다. 가져온 후 여기로 드래그하세요
+{} is not written over, as its original cannot be kept beside it: {}. Save the project to another place with Save as	원본을 옆에 유지할 수 없으므로 {}을(를) 덮어쓰지 않습니다: {}. 다른 이름으로 저장으로 프로젝트를 다른 위치에 저장하세요
 {} is set off by hand; the next click lets it go	{}이(가) 수동으로 꺼짐으로 설정되어 있습니다. 다음 클릭으로 해제됩니다
 {} is set on by hand; the next click lets it go	{}이(가) 수동으로 켜짐으로 설정되어 있습니다. 다음 클릭으로 해제됩니다
 {} items copied	항목 {}개를 복사했습니다
@@ -3875,6 +3906,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} pages, users: {}	{}페이지, 사용자: {}
 {} pages; their names start with {}	{}개 페이지, 이름은 {}(으)로 시작합니다
 {} parts added to the database	부품 {}개가 데이터베이스에 추가됨
+{} parts did not move into the parts folder as they were. Their original data is in {}.	부품 {}개가 부품 폴더로 그대로 이동되지 않았습니다. 원본 데이터는 {}에 있습니다.
 {} parts of the database updated – synchronize the project parts in parts management	데이터베이스의 부품 {}개를 업데이트했습니다. 부품 관리에서 프로젝트 부품을 동기화하세요
 {} parts of the network	네트워크 부분 {}개
 {} parts were not imported completely	부품 {}개를 완전히 가져오지 못함
@@ -3916,7 +3948,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} warnings	경고 {}개
 {} was changed on the project server meanwhile. Your entries are kept; create the copy again to copy the current saved state.	그동안 {}이(가) 프로젝트 서버에서 변경되었습니다. 입력한 내용은 유지됩니다. 현재 저장된 상태를 복사하려면 사본을 다시 만드세요.
 {} was imported into the parts database; its page no longer exists	{}을(를) 부품 데이터베이스로 가져왔습니다. 해당 페이지는 더 이상 없습니다
-{} was not opened: the original could not be kept.	{}을(를) 열지 못했습니다: 원본을 보관할 수 없습니다.
 {} was repaired. The files as they were: {}	{}을(를) 복구했습니다. 원래 파일: {}
 {} was taken there and is now {}.	{}은(는) 대상에서 이미 사용 중이어서 {}(으)로 바뀌었습니다.
 {} was written without what another program changed, and the project stays where it was: {}	{}은(는) 다른 프로그램이 변경한 내용 없이 기록되었으며 프로젝트는 원래 위치에 그대로 있습니다: {}
@@ -3957,6 +3988,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {}: {} addresses changed	{}: 주소 {}개 변경됨
 {}: {} changes in the open project (not saved yet)	{}: 열린 프로젝트에서 {}개 변경됨(아직 저장 안 됨)
 {}: {} changes saved	{}: {}개 변경 내용 저장됨
+{}: {} east, {} north, {}° from north	{}: 동쪽 {}, 북쪽 {}, 북쪽에서 {}°
 {}: {} holes, {} cutouts	{}: 구멍 {}개, 컷아웃 {}개
 {}: {} is on	{}: {} 켜짐
 {}: {} slots, ports {}	{}: 슬롯 {}개, 포트 {}

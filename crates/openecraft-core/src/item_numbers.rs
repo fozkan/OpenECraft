@@ -163,6 +163,37 @@ pub fn shipped(kind: &str) -> Vec<(String, ItemNumber)> {
     out
 }
 
+/// The plot frames of one paper size and orientation, for the lists to choose from.
+#[derive(Debug, Clone, PartialEq)]
+pub struct FrameGroup {
+    pub paper: frame::Paper,
+    pub landscape: bool,
+    /// Names of the frames: those of the project and its standards (they have no number), then the shipped
+    /// ones in the order of their numbers.
+    pub frames: Vec<(String, Option<ItemNumber>)>,
+}
+
+/// All plot frames a project can use ([`frame::names`]) by paper size and orientation, the first two segments
+/// of their numbers.
+pub fn plot_frames(prj: &Project) -> Vec<FrameGroup> {
+    let shipped: HashMap<String, ItemNumber> = shipped("plot_frame").into_iter().collect();
+    let mut groups: Vec<FrameGroup> = Vec::new();
+    for name in frame::names(prj) {
+        let f = frame::find(prj, &name);
+        // A frame of the project or a standard takes the place of the shipped one of its name, not its number.
+        let number = shipped.get(&name).filter(|_| prj.library_plot_frame(&name).is_none()).cloned();
+        match groups.iter_mut().find(|g| g.paper == f.paper && g.landscape == f.landscape) {
+            Some(g) => g.frames.push((name, number)),
+            None => groups.push(FrameGroup { paper: f.paper, landscape: f.landscape, frames: vec![(name, number)] }),
+        }
+    }
+    for g in &mut groups {
+        g.frames.sort_by(|a, b| a.1.cmp(&b.1));
+    }
+    groups.sort_by_key(|g| (frame::Paper::ALL.iter().position(|p| *p == g.paper), !g.landscape));
+    groups
+}
+
 /// The kinds whose items of the project keep an item number of their own: the project's
 /// symbols and function definitions.
 pub const STORED: &[&str] = &["symbol", "function_definition"];

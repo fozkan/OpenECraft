@@ -304,6 +304,18 @@ fn remove_one<F: FileSystem + ?Sized>(fs: &F, path: &Path) -> io::Result<()> {
     }
 }
 
+/// Removes the folder `dir` with everything in it.
+pub fn remove_tree(fs: &dyn FileSystem, dir: &Path) -> io::Result<()> {
+    for entry in fs.list(dir)? {
+        if entry.stat.is_dir {
+            remove_tree(fs, &entry.path)?;
+        } else {
+            fs.remove_file(&entry.path)?;
+        }
+    }
+    fs.remove_dir(dir)
+}
+
 /// Gives what another user of the folder put at `path` another name beside it, with what it holds.
 pub fn move_aside<F: FileSystem + ?Sized>(fs: &F, path: &Path) -> io::Result<()> {
     let mut to = path.as_os_str().to_owned();

@@ -844,6 +844,8 @@ pub fn check(prj: &Project, idx: &Index, nl: &Netlist) -> Vec<Issue> {
             v.push(openecraft_core::issue!(Severity::Error, target(), "Short circuit between potentials {}", potentials));
         } else if let Some((a, b)) = openecraft_core::potentials::doubtful_between(prj, net) {
             v.push(openecraft_core::issue!(Severity::Warning, target(), "The potentials {} and {} are joined: check that this is intended", a, b));
+        } else if let Some((minus, pe)) = openecraft_core::potentials::grounded_minus(prj, net) {
+            v.push(openecraft_core::issue!(Severity::Info, target(), "{} is joined with {}: the supply is grounded", minus, pe));
         }
     }
     v.sort_by_key(|i| i.severity);

@@ -469,11 +469,16 @@ pub fn backup_original(manifest: &Path, conv: &Conversion) -> Result<Option<Path
 /// Keeps the folder of `manifest`, of the format `from`, as it is on the disk: a copy of it
 /// beside it ([`backup_path`]). Returns the copy.
 pub fn keep_original(manifest: &Path, from: crate::model::FileFormat) -> Result<PathBuf, String> {
-    let backup = backup_path(manifest, from)?;
-    let fs: &dyn FileSystem = &fsys::Native;
+    keep_original_in(&fsys::Native, manifest, from)
+}
+
+fn keep_original_in(fs: &dyn FileSystem, manifest: &Path, from: crate::model::FileFormat) -> Result<PathBuf, String> {
+    let backup = backup_path_in(fs, manifest, from)?;
     let dir = fs.canonicalize(folder_of(manifest)).map_err(|e| cannot_read(manifest, &e))?;
     if !fs.exists(&backup) {
-        copy_dir(fs, &dir, &backup)?;
+        fs.create_dir_all(&backup).map_err(|e| archive::cannot_keep(&backup, &e))?;
+        // Half a copy is no original kept.
+        copy_dir(fs, &dir, &backup).inspect_err(|_| _ = fsys::remove_tree(fs, &backup))?;
     }
     Ok(backup)
 }
@@ -546,7 +551,10 @@ fn reorganize_folder(manifest: &Path, ready: impl FnOnce(&mut ProjectFolder) -> 
 /// kept once). A folder at the root of a drive has no
 /// place beside it and is refused.
 pub fn backup_path(manifest: &Path, from: crate::model::FileFormat) -> Result<PathBuf, String> {
-    let fs: &dyn FileSystem = &fsys::Native;
+    backup_path_in(&fsys::Native, manifest, from)
+}
+
+fn backup_path_in(fs: &dyn FileSystem, manifest: &Path, from: crate::model::FileFormat) -> Result<PathBuf, String> {
     let dir = fs.canonicalize(folder_of(manifest)).map_err(|e| cannot_read(manifest, &e))?;
     let Some(name) = dir.file_name() else {
         return Err(tr_fmt!("{} is at the root of a drive: no copy of the original can be kept beside it; move the project into a folder of its own first", manifest.display()));

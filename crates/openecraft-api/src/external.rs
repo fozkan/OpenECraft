@@ -767,6 +767,84 @@ impl External {
     }
 }
 
+/// The lists of a page whose elements are read one by one when the page does not read.
+const PAGE_LISTS: [&str; 9] = ["symbols", "wires", "texts", "junctions", "conn_defs", "cable_defs", "macro_boxes", "structure_boxes", "regions"];
+
+/// The project of an importer's answer. When it does not read, the elements of its pages that do not are left out, each
+/// with a sentence in `left_out`, and a page that does not read without them either. A project that does not read
+/// without its pages is refused.
+fn readable_project(mut project: Value, left_out: &mut Vec<String>) -> Result<Project, String> {
+    let whole = match Project::from_json(&project.to_string()) {
+        Ok(p) => return Ok(p),
+        Err(e) => e,
+    };
+    let refused = || tr_fmt!("Invalid answer of the plugin: {}", whole);
+    let pages = project.get_mut("pages").and_then(Value::as_array_mut).map(std::mem::take).ok_or_else(refused)?;
+    // Each page is tried alone, on a project without what is large and no page needs to be read.
+    let mut frame = project.clone();
+    for key in ["parts", "symbols", "macros"] {
+        frame.as_object_mut().and_then(|o| o.remove(key));
+    }
+    if [&project, &frame].iter().any(|p| Project::from_json(&p.to_string()).is_err()) {
+        return Err(refused());
+    }
+    let read = |page: &Value| {
+        let mut probe = frame.clone();
+        probe["pages"] = json!([page]);
+        Project::from_json(&probe.to_string()).map(drop)
+    };
+    let mut kept = Vec::with_capacity(pages.len());
+    for (index, mut page) in pages.into_iter().enumerate() {
+        if read(&page).is_ok() {
+            kept.push(page);
+            continue;
+        }
+        let name = element_name(&page);
+        let lists: Vec<_> = PAGE_LISTS.iter().filter_map(|key| page.get_mut(*key).and_then(Value::as_array_mut).map(|a| (*key, std::mem::take(a)))).collect();
+        if let Err(e) = read(&page) {
+            left_out.push(tr_fmt!("Left out, not readable: {}: {}", format!("pages[{index}] {name}").trim_end(), reason(&e, "pages[0]")));
+            continue;
+        }
+        // Each list on the page without the others: whole first, its elements only when that does not read.
+        let mut readable = Vec::with_capacity(lists.len());
+        for (key, items) in lists {
+            let mut probe = page.clone();
+            probe[key] = Value::Array(items);
+            let whole = read(&probe).is_ok();
+            let items = probe[key].take();
+            if whole {
+                readable.push((key, items));
+                continue;
+            }
+            let mut good = Vec::new();
+            for (i, item) in items.as_array().into_iter().flatten().enumerate() {
+                probe[key] = json!([item]);
+                match read(&probe) {
+                    Ok(()) => good.push(item.clone()),
+                    Err(e) => left_out.push(tr_fmt!("Left out, not readable: {}: {}", format!("pages[{index}] {name} {key}[{i}] {}", element_name(item)).trim_end(), reason(&e, &format!("{key}[0]")))),
+                }
+            }
+            readable.push((key, Value::Array(good)));
+        }
+        for (key, items) in readable {
+            page[key] = items;
+        }
+        kept.push(page);
+    }
+    project["pages"] = Value::Array(kept);
+    Project::from_json(&project.to_string()).map_err(|e| tr_fmt!("Invalid answer of the plugin: {}", e))
+}
+
+/// What names an element of an answer to the user: its name, designation or id.
+fn element_name(v: &Value) -> String {
+    ["name", "number", "key", "tag", "id"].iter().find_map(|k| v.get(*k).filter(|x| x.is_string() || x.is_number())).map(|x| x.as_str().map_or_else(|| x.to_string(), String::from)).unwrap_or_default()
+}
+
+/// The error of the element at `place` of a probe, without the place, which is not the one in the answer.
+fn reason<'a>(error: &'a str, place: &str) -> &'a str {
+    error.split_once(place).map_or(error, |(_, rest)| rest.trim_start_matches(['.', ':', ' ']))
+}
+
 /// The process of a plugin program: started in the plugin folder, JSON in UTF-8 on
 /// stdin and stdout (Python is told so: on Windows it would use the ANSI code page and
 /// garble every non-ASCII character of the project).
@@ -778,9 +856,16 @@ fn command(dir: &Path, program: &Path, args: &[String]) -> std::process::Command
         .env("PYTHONIOENCODING", "utf-8")
         // Its cache files would change the folder of the plugin.
         .env("PYTHONDONTWRITEBYTECODE", "1")
+        // The language of the editor: the command line takes its own from here (`openecraft_i18n::system_lang`),
+        // so that a plugin that runs it, or reads the variable itself, answers in the language of the editor.
+        .env("LC_MESSAGES", openecraft_i18n::lang().code())
         .stdin(std::process::Stdio::piped())
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped());
+    // It goes before `LC_MESSAGES`: as `LANG` it holds for all but the language.
+    if let Some(all) = std::env::var_os("LC_ALL").filter(|v| !v.is_empty()) {
+        c.env("LANG", all).env_remove("LC_ALL");
+    }
     c
 }
 
@@ -1231,8 +1316,9 @@ impl Plugin for External {
                 }
                 let data = openecraft_core::document::base64_encode(bytes);
                 let a: Answer = decode(ask(&t, json!({ "method": "import", "name": name, "params": args.0, "data": data }))?)?;
-                let project = Project::from_json(&a.project.to_string()).map_err(|e| tr_fmt!("Invalid answer of the plugin: {}", e))?;
-                Ok(Imported { project, left_out: a.left_out })
+                let mut left_out = a.left_out;
+                let project = readable_project(a.project, &mut left_out)?;
+                Ok(Imported { project, left_out })
             });
             if i.notes {
                 let (t, name) = (self.transport.clone(), i.name.clone());

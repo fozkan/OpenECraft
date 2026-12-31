@@ -58,11 +58,12 @@ fn the_database_of_an_earlier_version_moves_into_the_default_folder_with_every_p
 fn a_database_that_cannot_move_stays_in_the_store_and_tells_why() {
     let fs = MemoryFs::shared();
     let mut parts = folders(&fs, None);
-    // Two parts of one number would take one file.
-    parts.arrived(PartsDb::new(vec![part("ACME.K1"), part("ACME.K1")]));
+    // The disk refuses the file: a folder is in the place of its temporary file.
+    fs.create_dir_all(Path::new("/data/parts/default/parts/ACME/K1.json.tmp")).unwrap();
+    parts.arrived(PartsDb::new(vec![part("ACME.K1")]));
     assert_eq!(parts.poll(), None);
     assert!(parts.off() && parts.kept().is_none());
-    assert!(parts.take_trouble().is_some_and(|why| why.contains("ACME.K1")));
+    assert!(parts.take_trouble().is_some());
 }
 
 #[test]
@@ -385,7 +386,7 @@ fn a_variant_edited_or_following_its_base_is_kept_in_the_file_of_the_base() {
     fs.create_dir_all(&dir.join("parts")).unwrap();
     let base = Part { weight: 2.0, ..part("ACME.K1") };
     let variant = Part { number: "OTHER.9".into(), variant_of: "ACME.K1".into(), variant: "2".into(), voltage: "230 V".into(), weight: 0.0, ..base.clone() };
-    let mut db = migrate(&fs, &dir, &PartsDb::new(vec![base, variant])).unwrap();
+    let mut db = migrate(&fs, &dir, &PartsDb::new(vec![base, variant])).unwrap().0;
     let write = |db: &PartsDb, base: &PartsDb| Write { fs: fs.clone(), dir: dir.clone(), base: base.clone(), told: Told::default() }.run(db).unwrap();
     let saved = db.clone();
     db.change("ACME.K1", |p| {
@@ -440,4 +441,50 @@ fn the_manufacturers_are_kept_in_the_folder_with_those_another_program_added() {
     fs.write(&file, &good).unwrap();
     parts.writer(&db).expect("written again").run(&db).unwrap();
     assert_eq!(open(&disk(&fs), &dir).manufacturers.name("MINE"), None);
+}
+
+#[test]
+fn a_part_with_the_symbols_of_an_import_moves_into_the_folder() {
+    let fs = MemoryFs::shared();
+    let mut parts = folders(&fs, None);
+    // An import keeps the coordinates of the symbols as floats, a part file writes `60`.
+    let imported = Part { eplan_variants: vec![serde_json::json!({ "symbol": { "pins": [{ "x": 60.0, "y": 0.0 }] } }).into()], source_data: Some(serde_json::json!({ "width": 45.0 }).into()), ..part("ACME.K1") };
+    let stored = PartsDb::from_json(&PartsDb::new(vec![imported]).to_json()).unwrap();
+    parts.arrived(stored);
+    let db = parts.poll().expect("the database moved");
+    assert_eq!(db.get("ACME.K1").unwrap().eplan_variants[0]["symbol"]["pins"][0]["x"].as_f64(), Some(60.0));
+    assert!(parts.in_folder());
+    assert_eq!((parts.take_trouble(), parts.take_left()), (None, None));
+}
+
+#[test]
+fn a_part_the_folder_cannot_hold_does_not_keep_the_others_out() {
+    let fs = MemoryFs::shared();
+    let mut parts = folders(&fs, None);
+    let broken = Part { picture: "no picture!".into(), ..part("ACME.K2") };
+    let twice = Part { description: "The second of its number".into(), ..part("ACME.K1") };
+    parts.arrived(PartsDb::new(vec![part("ACME.K1"), twice, broken, part("ACME.K3.MESH")]));
+    let db = parts.poll().unwrap();
+    assert!(parts.in_folder());
+    assert_eq!(numbers(&db), ["ACME.K1", "ACME.K2"]);
+    let left = parts.take_left().unwrap();
+    assert_eq!((left.count, left.file.as_path()), (3, Path::new("/data/parts/default/not-moved.json")));
+    assert!(left.why.contains("ACME.K1: another part") && left.why.contains("ACME.K2: picture") && left.why.contains("ACME.K3.MESH: "), "{}", left.why);
+    assert_eq!(parts.take_left(), None, "told once");
+    // The file has them as they were, for the import of parts.
+    let kept = openecraft_parts::import(&String::from_utf8(fs.read(&left.file).unwrap()).unwrap()).unwrap();
+    let kept: Vec<(&str, &str, &str)> = kept.iter().map(|p| (p.number.as_str(), p.description.as_str(), p.picture.as_str())).collect();
+    assert_eq!(kept, [("ACME.K1", "The second of its number", ""), ("ACME.K3.MESH", "Contactor", ""), ("ACME.K2", "Contactor", "no picture!")]);
+}
+
+#[test]
+fn a_move_that_failed_before_is_made_again_over_its_files() {
+    let fs = MemoryFs::shared();
+    // Version 0.1.8 wrote the files and then kept the database in the store; a part was deleted there since.
+    parts_folder::write(&*fs, &Path::new("/data/parts").join(DEFAULT), &[part("ACME.K1"), part("ACME.OLD")]).unwrap();
+    let mut parts = folders(&fs, None);
+    parts.arrived(PartsDb::new(vec![Part { description: "Edited since".into(), ..part("ACME.K1") }]));
+    let db = parts.poll().unwrap();
+    assert_eq!(db.get("ACME.K1").unwrap().description, "Edited since");
+    assert!(parts.in_folder() && parts.take_left().is_none());
 }

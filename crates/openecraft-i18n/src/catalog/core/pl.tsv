@@ -74,6 +74,7 @@ A text of {} runs into the title block	Tekst elementu {} zachodzi na tabliczkę 
 A three-phase motor in both directions with interlocked contactors: power and control circuit sized from the motor power, optional report pages	Silnik trójfazowy pracujący w obu kierunkach z wzajemnie blokowanymi stycznikami: obwód główny i sterowania dobrane na podstawie mocy silnika, opcjonalne strony raportów
 A three-phase motor started in star and run in delta: power and control circuit sized from the motor power, optional report pages	Silnik trójfazowy uruchamiany w gwiazdę i pracujący w trójkąt: obwód główny i sterowania dobrane na podstawie mocy silnika, opcjonalne strony raportów
 A three-phase motor switched on directly: power and control circuit sized from the motor power, optional terminal diagram, connection list, device list and bill of materials	Silnik trójfazowy załączany bezpośrednio: obwód główny i sterowania dobrane na podstawie mocy silnika, opcjonalnie schemat zacisków, lista połączeń, lista urządzeń i zestawienie materiałów
+A ticked symbol goes into the project with all its variants: tick only the symbols you need of a large library.	Zaznaczony symbol trafia do projektu ze wszystkimi wariantami: z dużej biblioteki zaznacz tylko potrzebne symbole.
 A title block needs a name	Tabliczka rysunkowa musi mieć nazwę
 A value expected at the end of the program	Na końcu programu oczekiwano wartości
 A value expected instead of {}	Oczekiwano wartości zamiast {}
@@ -619,6 +620,7 @@ ECLASS class	Klasa ECLASS
 EMC	EMC
 EMC cable gland	Dławik kablowy EMC
 EMC environment	Środowisko EMC
+EPLAN symbol library (.esl, .epj)	Biblioteka symboli EPLAN (.esl, .epj)
 ERP	ERP
 ERP item master and bill of materials (CSV)	Kartoteka artykułów ERP i zestawienie materiałów (CSV)
 ETIM class	Klasa ETIM
@@ -972,6 +974,8 @@ In engineering	W opracowaniu
 In production	W produkcji
 In the ceiling, along the walls	W suficie, wzdłuż ścian
 In the floor, along the walls	W podłodze, wzdłuż ścian
+Inches, decimal	Cale, dziesiętnie
+Inches, fractions	Cale, ułamki
 Incoming supply	Zasilanie
 Indicator lamp	Lampka sygnalizacyjna
 Indicator lamp HL (GB)	Lampka sygnalizacyjna HL (GB)
@@ -1076,6 +1080,7 @@ Kilovolt-ampere	Kilowoltoamper
 Kilowatt	Kilowat
 Kilowatt-hour	Kilowatogodzina
 Kitchen	Kuchnia
+L = {}	L = {}
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	Schemat oznaczania (domyślnie: schemat wybrany w projekcie)
 Labeling scheme {} comes from standard {}, further down the list than {}	Schemat oznaczania {} pochodzi z normy {}, niżej na liście niż {}
@@ -1234,6 +1239,7 @@ Meters, current transformers and drives in the main circuit	Mierniki, przekładn
 Metric horsepower	Koń mechaniczny (metryczny)
 Milliampere	Miliamper
 Millibar	Milibar
+Millimetres	Milimetry
 Millisecond	Milisekunda
 Millivolt	Miliwolt
 Minimum	Minimum
@@ -2335,6 +2341,7 @@ The embedded copy of the reference drawing is damaged	Osadzona kopia rysunku ref
 The embedded document {} is damaged	Osadzony dokument {} jest uszkodzony
 The export profile {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Profil eksportu {} pochodzi z normy {}: aby zmienić profil projektu, usuń go z normy lub usuń normę z listy
 The eyes of an observer are at least 300 mm above the floor and below the ceiling at {} mm	Oczy obserwatora są co najmniej 300 mm nad podłogą i pod sufitem na {} mm
+The file holds no symbols: export the symbol library itself in EPLAN	Plik nie zawiera symboli: wyeksportuj w EPLAN samą bibliotekę symboli
 The file is damaged or not a project of Elektroplanung	Plik jest uszkodzony lub nie jest projektem programu Elektroplanung
 The file is empty	Plik jest pusty
 The file is named after client {}, which has no file {}	Plik nosi nazwę klienta {}, który nie ma pliku {}
@@ -2474,6 +2481,7 @@ The working plane has to lie between the floor and the ceiling at {} mm	Płaszcz
 The year of weather does not hold the 8760 hours of a year	Rok pogodowy nie zawiera 8760 godzin roku
 There is no element at place {}	Na pozycji {} nie ma elementu
 There is no mounting rail on the face of the device	Na płaszczyźnie urządzenia nie ma szyny montażowej
+There is no write access to the folder {}	Brak dostępu do zapisu w folderze {}
 Thermal overload relay	Przekaźnik termiczny
 Thermal overload relay 1-pole	Przekaźnik przeciążeniowy termiczny 1-biegunowy
 Thermal overload relay 2-pole	Przekaźnik przeciążeniowy termiczny 2-biegunowy
@@ -2576,6 +2584,7 @@ Twin ferrule {} mm² {}	Tulejka podwójna {} mm² {}
 Twin ferrules	Tulejki podwójne
 Two connection points are named {}.	Dwa punkty połączenia mają nazwę {}.
 Two connection symbols on page {} lie on the same point	Dwa symbole połączeń na stronie {} leżą w tym samym punkcie
+Two devices of this run would get the tag {}	Dwa urządzenia tej numeracji otrzymałyby oznaczenie {}
 Two pages would get the same name	Dwie strony miałyby tę samą nazwę
 Two points of an escape route lie on each other	Dwa punkty drogi ewakuacyjnej leżą na sobie
 Two-way switch (installation)	Łącznik schodowy (instalacyjny)
@@ -2803,6 +2812,7 @@ orange	pomarańczowy
 over the door hinge, direct	przez zawias drzwi, bezpośrednio
 over the door hinge, via cable ducts	przez zawias drzwi, kanałami kablowymi
 page properties	właściwości strony
+partly routed: {} mm to the cable entries	poprowadzony częściowo: {} mm do wejść kablowych
 perceptible	zauważalne
 pigtail {} mm	pigtail {} mm
 pilot	sterowanie
@@ -2903,6 +2913,7 @@ yellow	żółty
 {} is declared twice	{} zadeklarowano dwukrotnie
 {} is defined twice	{} zdefiniowano dwukrotnie
 {} is inside the region {} but has another structure	{} leży w obszarze {}, ale ma inną strukturę
+{} is joined with {}: the supply is grounded	{} jest połączony z {}: zasilanie jest uziemione
 {} is neither the protective device nor a device of the circuit of {}	{} nie jest ani urządzeniem zabezpieczającym, ani urządzeniem obwodu {}
 {} is no ID: an ID is a whole number of a client and a counter	{} nie jest ID: ID to liczba całkowita złożona z klienta i licznika
 {} is no cabinet: only cabinets have mounting planes	{} nie jest szafą: tylko szafy mają płaszczyzny montażowe
@@ -2963,8 +2974,11 @@ yellow	żółty
 {} sheets are floor plans with {} rooms, {} doors and {} devices in them	Arkusze z rzutami: {}; pomieszczenia: {}, drzwi: {}, urządzenia: {}
 {} single part assignments converted to part lists	Przekonwertowano pojedyncze przypisania artykułów na listy artykułów: {}
 {} stands outside the plot boundary	{} stoi poza granicą działki
+{} symbol variants the parts of the project wait for are not in the file	Warianty symboli, na które czekają artykuły projektu, a których nie ma w pliku: {}
+{} symbols are drawn differently in the project and stay as they are there	Symbole narysowane w projekcie inaczej, które pozostają bez zmian: {}
 {} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	Symbole lub ustawienia domyślne symboli ({}) wskazują układ właściwości, którego nie ma już w żadnej normie projektu: przypisz inny lub przywróć jego plik
 {} symbols show other texts than their property arrangement {} places: place it again at all symbols using it, which keeps texts changed at a symbol	Symbole ({}) pokazują inne teksty niż te, które umieszcza ich układ właściwości {}: umieść go ponownie przy wszystkich symbolach, które go używają; teksty zmienione przy symbolu zostaną zachowane
+{} symbols the parts of the project wait for are ticked. Import the parts again afterwards to use them.	Zaznaczono symbole, na które czekają artykuły projektu: {}. Następnie zaimportuj artykuły ponownie, aby ich użyć.
 {} symbols, {} wires, {} texts / graphics	Symbole: {}, przewody: {}, teksty / grafiki: {}
 {} takes a colour written #rrggbb, not {}	{} przyjmuje kolor zapisany jako #rrggbb, a nie {}
 {} takes a number	{} przyjmuje liczbę
@@ -2991,6 +3005,7 @@ yellow	żółty
 {} {}: bends closer than the bend radius ({} mm)	{} {}: zagięcia ciaśniejsze niż promień gięcia ({} mm)
 {} {}: its control points leave no room to bend with its radius of {} mm. It is laid without its control points; move them further apart.	{} {}: punkty pośrednie nie zostawiają miejsca na zgięcie z promieniem {} mm. Jest prowadzony bez punktów pośrednich; rozsuń je bardziej.
 {} – {}: connected in the single-line diagram but not in the schematic	{} – {}: połączone na schemacie jednokreskowym, ale nie na schemacie elektrycznym
+{}, L = {}	{}, L = {}
 {}, MPP tracker {}: its strings differ in voltage ({} V and {} V)	{}, tracker MPP {}: jego łańcuchy różnią się napięciem ({} V i {} V)
 {}, MPP tracker {}: the strings deliver {} A, more than the {} A it uses (the power is limited)	{}, tracker MPP {}: łańcuchy dają {} A, więcej niż {} A, które wykorzystuje (moc jest ograniczona)
 {}, MPP tracker {}: the strings reach a short-circuit current of {} A, more than the {} A it takes	{}, tracker MPP {}: łańcuchy osiągają prąd zwarcia {} A, więcej niż {} A, które przyjmuje

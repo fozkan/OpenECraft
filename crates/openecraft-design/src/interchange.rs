@@ -125,7 +125,7 @@ pub struct Row {
     pub matched: Option<Matched>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub changes: Vec<FieldChange>,
-    /// Why the row is ambiguous, for the user.
+    /// Why the row is ambiguous, or what a symbol is, for the user.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub reason: String,
     /// The record gives its foreign key to the object (new, or found by key).
@@ -166,6 +166,12 @@ pub struct Proposal {
     /// The import is applied as a whole: its rows cannot be chosen one by one.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub whole: bool,
+    /// The keys of the rows ticked when the preview shows the file; empty: all but the deletions.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub ticked: BTreeSet<String>,
+    /// The definitions the rows of symbols add.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub symbols: Vec<crate::symlib::UserSymbol>,
 }
 
 /// A column of the file as an [`ImportScheme`] sees it.

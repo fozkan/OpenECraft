@@ -311,3 +311,37 @@ fn a_terminal_on_an_upper_level_with_its_own_designation_lands_on_its_block() {
         assert_eq!(above, below);
     }
 }
+
+#[test]
+fn an_upper_level_stands_on_the_block_placed_under_the_designation_of_its_base() {
+    let mut prj = demo_project();
+    let whole = item(&prj, "-X1");
+    let terminals = openecraft_core::strips::terminals(&prj, "-X1");
+    let (lower, upper) = (terminals[0].clone(), terminals[1].clone());
+    assert_ne!(lower.label, upper.label);
+    let mut part = openecraft_core::panel::part_by_number(&prj, &whole.part).unwrap().into_owned();
+    part.number = "TWO-LEVELS".into();
+    part.connection_points.clear();
+    prj.parts.push(part);
+    let ei = prj.layout.find_device("-X1").unwrap().0;
+    prj.layout.enclosures[ei].items.retain(|i| i.id != whole.id);
+    let id = prj.new_id();
+    let block = PanelItem { id, part: "TWO-LEVELS".into(), terminal: lower.label.clone(), w: 5.0, ..whole };
+    prj.layout.enclosures[ei].items.push(block.clone());
+    let symbol = |prj: &Project, t: &openecraft_core::strips::Terminal| prj.pages[t.page].symbols[t.sym].clone();
+    let at = |prj: &Project| openecraft_core::panel::locate_symbol(prj, &symbol(prj, &upper)).map(|(_, i)| i.id);
+    assert_eq!(at(&prj), None, "a terminal of its own is not placed with another one");
+    let base = symbol(&prj, &lower).id;
+    let s = &mut prj.pages[upper.page].symbols[upper.sym];
+    (s.level, s.block) = (Some(2), base);
+    assert_eq!(at(&prj), Some(id));
+    let points = device_points(&prj, &block);
+    for side in 0..2 {
+        let below = point_of(&prj, &points, &symbol(&prj, &lower), side).expect("point of the lower level").pos;
+        assert_eq!(point_of(&prj, &points, &symbol(&prj, &upper), side).expect("point of the upper level").pos, below);
+    }
+    // Placed itself, it is where it is placed.
+    let own = prj.new_id();
+    prj.layout.enclosures[ei].items.push(PanelItem { id: own, terminal: upper.label.clone(), x: block.x + 50.0, ..block });
+    assert_eq!(at(&prj), Some(own));
+}

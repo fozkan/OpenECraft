@@ -350,5 +350,6 @@ user, workstation or company	user、workstation または company
 {} is no file of a project folder or split project	{} はプロジェクトフォルダーまたは分割プロジェクトのファイルではありません
 {} is no project folder or split project	{} はプロジェクトフォルダーでも分割プロジェクトでもありません
 {} is not a device of the circuit	{} は回路のデバイスではありません
+{} is not written, as its original cannot be kept beside it: {}. Write the project to another folder: give save_project a path or convert_project an output there	元のファイルを横に保持できないため、{} は書き込まれません: {}。プロジェクトを別のフォルダーに書き込んでください: そのフォルダーを save_project の path または convert_project の output に指定します
 {} was written by an older version: open it with the editor or the command line and save it once, then check its files	{} は古いバージョンで書き込まれました: エディターまたはコマンドラインで開いて一度保存してから、ファイルをチェックしてください
 {} was written by an older version: open it with the editor or the command line and save it once, then run fmt	{} は古いバージョンで書き込まれました: エディターまたはコマンドラインで開いて一度保存してから fmt を実行してください

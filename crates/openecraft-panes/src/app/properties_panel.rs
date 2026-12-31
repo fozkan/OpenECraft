@@ -1,5 +1,5 @@
-//! The property editor (pane and window, F2): the selected symbol in tabs (device,
-//! display, parts, properties, connections), the wires, texts and graphics, the common
+//! The property editor (pane and window, F2): the selected symbol in tabs (data,
+//! parts, display, properties, connections), the wires, texts and graphics, the common
 //! fields of a multiple selection, or the page.
 
 use super::*;
@@ -194,8 +194,8 @@ pub fn tag_note_of(n: &openecraft_core::structure::notation::Notation, typed: &s
 pub enum PropTab {
     #[default]
     Device,
-    Display,
     Parts,
+    Display,
     Properties,
     Connections,
     /// The PLC box, its structure data and its subdevices (F10.1).
@@ -205,9 +205,9 @@ pub enum PropTab {
 impl PropTab {
     pub fn title(self) -> &'static str {
         match self {
-            PropTab::Device => tr("Device"),
-            PropTab::Display => tr("Display"),
+            PropTab::Device => tr("Data"),
             PropTab::Parts => tr("Parts"),
+            PropTab::Display => tr("Display"),
             PropTab::Properties => tr("Properties"),
             PropTab::Connections => tr("Connections"),
             PropTab::Plc => tr("PLC"),
@@ -496,8 +496,8 @@ impl PropertiesState<'_> {
     fn props_tab_bar(&mut self, ui: &mut egui::Ui, device: bool, pins: bool, display: bool, plc: bool) -> PropTab {
         let tabs: Vec<PropTab> = [
             (PropTab::Device, true),
-            (PropTab::Display, display),
             (PropTab::Parts, device),
+            (PropTab::Display, display),
             (PropTab::Properties, true),
             (PropTab::Connections, pins || device),
             (PropTab::Plc, plc),
@@ -737,7 +737,9 @@ impl PropertiesState<'_> {
         let device = def.func.has_tag() && !s.tag.is_empty();
         let intr = def.func == Func::Interruption;
         let plc = device && openecraft_core::plc_hw::is_plc_device(&self.session.prj, &s.tag);
-        let tab = self.props_tab_bar(ui, device, !def.pins.is_empty(), def.show_tag || intr, plc);
+        // Also where the symbol draws its tag as part of its picture or has none: properties are placed at it all the same.
+        let placing = def.func.has_tag() || def.func == Func::Potential;
+        let tab = self.props_tab_bar(ui, device, !def.pins.is_empty(), placing || intr, plc);
         let page_id = PageRef::of(&self.session.prj, pi);
         let mut edited = s.clone();
         // The label and the text of a further placement are those of its function.
@@ -900,6 +902,7 @@ impl PropertiesState<'_> {
                         });
                         ui.end_row();
                     }
+                    symbolic_address_row(ui, self.session, &self.limits, &s, held.as_deref(), out);
                     if let Some(now) = level_now {
                         ui.label(tr("Terminal level"));
                         level_set = super::engineering::level_field(ui, ui.make_persistent_id(("terminal_level", s.id)), now).1;
@@ -1303,7 +1306,7 @@ impl PropertiesState<'_> {
         }
         if tab == PropTab::Display && self.session.prj.pages[pi].symbols.get(si).is_some_and(|x| x.id == s.id) {
             ui_kit::card(ui, |ui| {
-                if def.show_tag {
+                if placing {
                     self.placement_properties(ui, pi, si);
                 }
                 if intr {
@@ -1559,6 +1562,58 @@ fn grid_edits(object: &properties::Object, edits: Vec<properties_ui::GridEdit>) 
             properties_ui::GridEdit::Project(key, value) => Open::ProjectValue { key, value },
         })
         .collect()
+}
+
+/// The row of the symbolic address of a PLC point, that of its function for a further placement, as in the PLC overview;
+/// of a module symbol those of its channels. `held`: why the texts of the function cannot be edited.
+fn symbolic_address_row(ui: &mut egui::Ui, session: &Session, limits: &PageLimits<'_>, s: &SymbolInst, held: Option<&str>, out: &mut Edits) {
+    use openecraft_core::model::plc_hw::bindings;
+    use openecraft_core::{plc, settings};
+    let prj = &session.prj;
+    let f = prj.function_of(s);
+    if !plc::is_plc(&prj.symbol_table(), f) {
+        return;
+    }
+    // shortcut: reads all PLC points in every frame while target tracking is on, as the PLC overview does; keep them with the analysis when large projects get slow.
+    let tracked: Vec<plc::Point> = if settings::get_bool(prj, settings::PLC_SYMBOLIC_AUTOMATIC) {
+        plc::points(prj, &session.analysis.netlist).into_iter().filter(|p| p.id == f.id).collect()
+    } else {
+        Vec::new()
+    };
+    let mut field = |ui: &mut egui::Ui, channel: Option<usize>, key: String, now: &str| {
+        let why = held.or_else(|| super::remote_ui::kept(&limits.sections, |l| l.plc_symbolic(prj, f.id, channel)));
+        let determined = tracked.iter().find(|p| p.channel_index == channel).map_or("", |p| p.determined.as_str());
+        let mut text = now.to_string();
+        let edit = egui::TextEdit::singleline(&mut text).id_salt(("plc_symbolic", f.id, channel)).hint_text(determined).desired_width(160.0);
+        let r = ui.add_enabled(why.is_none(), edit).on_disabled_hover_text(why.unwrap_or_default());
+        if !determined.is_empty() {
+            r.on_hover_text(tr_fmt!("Determined by target tracking: {}", determined));
+        }
+        if text != now {
+            out.opens.push(Open::Property { object: properties::Object::Function(f.id), key, value: text });
+        }
+    };
+    ui.label(tr("Symbolic address"));
+    let channels = prj.symbol(&f.sym).map(|d| d.plc_channels.clone()).unwrap_or_default();
+    if channels.is_empty() {
+        field(ui, None, "plc.symbolic".into(), &f.own(prj, "plc.symbolic").unwrap_or_default());
+    } else {
+        let value = |name: &str, i: usize| bindings::value(prj, f.id, i, name).unwrap_or_default();
+        let filled = (0..channels.len()).filter(|&i| !value("symbol", i).is_empty()).count();
+        ui.vertical(|ui| {
+            if ui_kit::collapse_toggle(ui, ui.make_persistent_id(("plc_symbolic_open", f.id)), tr("Channels"), &format!("{filled}/{}", channels.len()), filled > 0) {
+                egui::Grid::new("plc_symbolic").num_columns(2).show(ui, |ui| {
+                    for (i, c) in channels.iter().enumerate() {
+                        let name = [c.designation.clone(), value("address", i)].into_iter().filter(|t| !t.is_empty()).collect::<Vec<_>>().join("  ");
+                        ui.label(if name.is_empty() { (i + 1).to_string() } else { name });
+                        field(ui, Some(i), bindings::key("symbol", i), &value("symbol", i));
+                        ui.end_row();
+                    }
+                });
+            }
+        });
+    }
+    ui.end_row();
 }
 
 /// The end each connection point of `pins` presets.

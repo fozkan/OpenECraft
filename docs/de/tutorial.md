@@ -117,8 +117,8 @@ sich daran ausprobieren.
   21/22, …). Kontakte und Spulen zeigen ihre Querverweise (`/3.4`) mitlaufend.
 - Ein ausgewähltes Symbol wird im Fenster *Eigenschaften* rechts bearbeitet: Dessen
   Registerkarten enthalten das Kennzeichen, den Funktionstext und die
-  Anschlussbezeichnungen (*Betriebsmittel*), die Platzierung seiner Texte
-  (*Darstellung*), die Artikel des Betriebsmittels (*Artikel*), weitere Eigenschaften
+  Anschlussbezeichnungen (*Daten*), die Artikel des Betriebsmittels
+  (*Artikel*), die Platzierung seiner Texte (*Darstellung*), weitere Eigenschaften
   und die Verbindungen mit den Querverweisen. F2 oder ein Doppelklick zeigt dasselbe in
   einem eigenen Fenster; ein Rechtsklick auf die Seite bietet die Befehle für die
   Auswahl.

@@ -21,6 +21,7 @@ fn item(key: &str, class: Class, diameter: f32, points: Vec<V3>) -> RoutedItem {
         bends: 0,
         shielded: false,
         status: Status::Routed,
+        partial: false,
         wire: None,
         laying: crate::routing3d::Laying::Surface,
         controls: Vec::new(),
@@ -28,7 +29,7 @@ fn item(key: &str, class: Class, diameter: f32, points: Vec<V3>) -> RoutedItem {
         obstacle: None,
         automatic: Vec::new(),
         missed: Vec::new(),
-        follows: None, core: None, ruled: Default::default(), stripped: [0.0; 2],
+        follows: None, core: None, ruled: Default::default(), stripped: [0.0; 2], way: None,
     }
 }
 

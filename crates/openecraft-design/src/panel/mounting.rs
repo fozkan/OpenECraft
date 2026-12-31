@@ -58,6 +58,7 @@ pub fn mounted_items(e:&Enclosure,ids:&[u64])->Vec<u64> {
 
 /// Delete only the requested items and detach their surviving children in place.
 pub fn remove_items(e:&mut Enclosure,ids:&[u64])->usize {
+    super::dimensions::release(e,&[],ids);
     let old=e.items.len();e.items.retain(|i|!ids.contains(&i.id));
     for item in &mut e.items {
         if ids.contains(&item.mounted_on) {item.mounted_on=0;item.mounting_explicit=true;item.seated_on_rail=false;item.pair=Default::default();}

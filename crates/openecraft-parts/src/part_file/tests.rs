@@ -39,6 +39,66 @@ fn a_slash_in_the_number_is_written_as_percent_two_f() {
     assert_ne!(stem("TB.LNPG/M63"), stem("TB.LNPG_M63"));
 }
 
+/// A stem every system takes: `<prefix>/<rest>`, no empty, `.` or `..` component, no `\`,
+/// no trailing dot or space, no unescaped Windows reserved name.
+fn assert_stem_safe(number: &str) {
+    const RESERVED: &[&str] = &[
+        "CON", "CONIN$", "CONOUT$", "PRN", "AUX", "NUL", "COM0", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9", "LPT0", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8",
+        "LPT9",
+    ];
+    let stem = stem(number);
+    assert!(!stem.contains('\\'), "{number}: {stem}");
+    let parts: Vec<&str> = stem.split('/').collect();
+    assert_eq!(parts.len(), 2, "{number}: {stem}");
+    for name in parts {
+        assert!(!name.is_empty() && name != "." && name != "..", "{number}: {stem}");
+        assert!(!name.ends_with('.') && !name.ends_with(' '), "{number}: {stem}");
+        let base = name.split('.').next().unwrap_or_default().trim_end_matches(' ');
+        assert!(!RESERVED.iter().any(|reserved| base.eq_ignore_ascii_case(reserved)), "{number}: {stem}");
+    }
+}
+
+#[test]
+fn manufacturer_numbers_with_slashes_and_dots_map_to_a_safe_stem() {
+    assert_eq!(stem("PXC.0825670"), "PXC/0825670");
+    assert_eq!(stem("PXC.0825670:/"), "PXC/0825670%3A%2F");
+    assert_ne!(stem("PXC.0825670"), stem("PXC.0825670:/"));
+    assert_eq!(stem("FES.5111184"), "FES/5111184");
+    assert_eq!(stem("HAR.09140060313"), "HAR/09140060313");
+    assert_eq!(stem("RIT.3584000"), "RIT/3584000");
+    assert_eq!(stem("SLZ.10.01.29.00396"), "SLZ/10.01.29.00396");
+    assert_eq!(stem("PXC.IBS RBC-T/"), "PXC/IBS RBC-T%2F");
+    assert_eq!(stem("PXC.SAC-4P-M12MS-M8FS SH BK/.../."), "PXC/SAC-4P-M12MS-M8FS SH BK%2F...%2F%2E");
+    assert_eq!(stem("PXC.SAC-3P-M12Y-2XM12FR-2LB/.../.."), "PXC/SAC-3P-M12Y-2XM12FR-2LB%2F...%2F.%2E");
+    assert_eq!(stem("TB.A//B"), "TB/A%2F%2FB");
+    assert_eq!(stem("TB.A\\B"), "TB/A%5CB");
+    assert_eq!(stem("/TB.X"), "%2FTB/X");
+    assert_eq!(stem("."), "%/%");
+    assert_eq!(stem(".."), "%/%2E");
+    for number in [
+        "PXC.0825670",
+        "PXC.0825670:/",
+        "FES.5111184",
+        "HAR.09140060313",
+        "RIT.3584000",
+        "SLZ.10.01.29.00396",
+        "PXC.IBS RBC-T/",
+        "PXC.SAC-4P-M12MS-M8FS SH BK/.../.",
+        "PXC.SAC-3P-M12Y-2XM12FR-2LB/.../..",
+        "TB.A//B",
+        "TB.A\\B",
+        "/TB.X",
+        ".",
+        "..",
+        "TB.LNPG/",
+        "CON",
+        "NUL.X",
+    ] {
+        assert_stem_safe(number);
+        assert_eq!(stem(number).matches('/').count(), 1, "{number}");
+    }
+}
+
 #[test]
 fn each_unsafe_character_is_escaped() {
     for (c, hex) in [('/', "2F"), ('\\', "5C"), (':', "3A"), ('*', "2A"), ('?', "3F"), ('"', "22"), ('<', "3C"), ('>', "3E"), ('|', "7C"), ('%', "25"), ('~', "7E"), ('`', "60"), ('\t', "09"), ('\u{7f}', "7F")] {

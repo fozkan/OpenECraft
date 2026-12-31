@@ -17,10 +17,13 @@ conservée dans un **dossier d'articles** : un fichier par article, son image et
 modèle 3D à côté (le dossier `parts/default/` des données de l'application sur le bureau,
 un dossier du système de fichiers privé dans le navigateur). Un numéro d'article est
 conservé exactement tel qu'il est donné, y compris un `/` que les numéros de fabricant
-ont souvent (`TB.LNPG/M63`, `WAGO.750-306/000-005`). Le fichier de l'article écrit ce
-`/` en `%2F` (`parts/TB/LNPG%2FM63.json`) ; le numéro est lu dans le fichier, jamais
-dans son nom. Un numéro ne doit pas contenir de `\`, ni commencer ou finir par `/`,
-ni contenir `//` ou un segment de chemin `.` ou `..`. Lorsque le fabricant a un code connu
+ont souvent (`TB.LNPG/M63`, `WAGO.750-306/000-005`, `PXC.0825670`, `PXC.0825670:/`,
+`FES.5111184`, `HAR.09140060313`, `RIT.3584000`, `SLZ.10.01.29.00396`,
+`PXC.SAC-4P-M12MS-M8FS SH BK/.../.`). Le fichier de l'article écrit `/`, `\` et un
+point au début ou à la fin en `%2F`, `%5C` et `%2E`
+(`parts/TB/LNPG%2FM63.json`) ; le numéro est lu dans le fichier, jamais dans son nom.
+Un numéro ne doit pas être vide ou fait de points seulement, ni contenir de caractère de commande, ni commencer
+ou finir par des espaces. Lorsque le fabricant a un code connu
 (`PXC` pour Phoenix Contact, `WAGO`, `SE` pour Schneider Electric), le numéro commence par
 ce code. Le numéro de commande et le numéro de type sont tous deux requis : le numéro est
 ce préfixe, un point et le numéro de commande. Chaque fabricant a un numéro de commande
@@ -42,7 +45,9 @@ ces avertissements pendant que l'article est modifié. *Paramètres › Base
 d'articles* liste les dossiers d'articles : l'un est actif, un autre (un checkout git, un
 partage) peut être ajouté et activé. *Réinitialiser la base d'articles…* commence un
 nouveau dossier vide et garde le précédent. Le premier démarrage d'une version avec
-dossiers d'articles y déplace la base qu'une version antérieure conservait. Un dossier
+dossiers d'articles y déplace la base qu'une version antérieure conservait. Les
+articles que le dossier ne peut pas garder tels quels sont nommés, et leurs données d'origine
+restent dans son fichier `not-moved.json`. Un dossier
 d'articles s'ouvre depuis son index de recherche (`.cache/parts-index.json`, reconstruit
 à partir des fichiers d'articles s'il manque) : un fichier d'article est lu quand
 l'article est affiché, modifié ou utilisé, si bien qu'une grande base s'ouvre vite.
@@ -497,6 +502,8 @@ Dépliez **Placements non résolus** pour une variante d'article afin de voir le
 Les variantes partielles peuvent être inspectées et placées. Les symboles maîtres manquants, les propriétés non prises en charge, les états d'espace réservé et les autres objets non traités sont signalés. Les réglages de calque incorporés ainsi que les épaisseurs de plume explicites et les couleurs prédéfinies sont repris. Les palettes personnalisées, les motifs de tirets exacts et les remplissages peuvent différer d'EPLAN. La reconstruction automatique du câblage d'un projet EPLAN complet et la conversion de modèles 3D sont hors du champ du décodeur 2D. La réimportation actualise les graphiques non modifiés dont les extrémités sont compatibles. Les modifications locales et les géométries de broche existantes priment sur une révision en conflit. Le choix par défaut et les variantes retirées d'un article restent tels quels (*Variantes de symbole* dans l'éditeur d'articles).
 
 Les définitions `user:eplan-lib:LIBRARY:NUMBER:VARIANT` n'ont pas à être dessinées à la main : `import_eplan_symbols --path <export.epj>` les lit dans un export de projet (PXF) d'EPLAN (reconnu à son contenu, quelle que soit l'extension du fichier), qui contient les bibliothèques de symboles des données de base du projet : les points de connexion (avec leurs directions) et le graphisme de chaque variante. Il lit aussi l'export d'une seule bibliothèque de symboles (`.esl`, *Données de base › Symboles › Exporter* dans EPLAN), nommée par sa racine ; un export de projet enregistré sans ses données de base liste les bibliothèques sans leurs symboles. `--symbols` nomme les symboles à lire (`IEC_symbol/20/0`, ou `IEC_symbol/20` pour toutes les variantes) ; sans cela, l'outil lit les maîtres que les macros de ses articles n'ont pas pu associer et dont le projet n'a pas de définition, si bien que les définitions dessinées ou corrigées à la main restent ; `--refresh` relit aussi les définitions du projet. Une définition de même clé est remplacée, de sorte qu'un symbole de bibliothèque modifié est actualisé, et le résultat liste les clés remplacées. La même importation est la commande `import_eplan_symbol_definitions` du plugin de dessin, qui prend le texte de l'export (`xml`). Seuls les symboles demandés sont analysés, si bien qu'un gros export est lu en quelques secondes. Les macros de fenêtre et les articles importés auparavant gardent leurs placements non résolus : importez-les de nouveau pour les associer aux nouvelles définitions.
+
+Dans l'éditeur, *Importer une bibliothèque de symboles…* et un fichier `.esl` déposé montrent les symboles de l'export dans l'aperçu d'importation, une ligne par symbole avec toutes ses variantes. Cochez les symboles dont le projet a besoin (une bibliothèque en contient des milliers) et appliquez : ils sont ajoutés en une seule étape d'annulation. Quand des articles du projet attendent des symboles du fichier, seuls ceux-ci sont cochés au départ. Une définition que le projet a déjà reste telle quelle, et l'aperçu compte celles qui sont dessinées autrement dans le fichier. `import_into --path <library.esl> --dry_run false` ajoute tous les symboles de l'export en ligne de commande.
 
 Sur le bureau, l'éditeur prend ces définitions lui-même dans un dossier de tels exports de bibliothèques de symboles : *Paramètres › Général › Bibliothèques de symboles EPLAN › Choisir le dossier…* (ou la même ligne dans le dialogue *Import des articles*). Une importation d'un fichier EDZ, d'un fichier d'articles ou d'une macro de fenêtre ajoute alors au projet, depuis ce dossier, les définitions qui manquent à ses macros. OpenECraft ne fournit aucune bibliothèque de symboles EPLAN ; le dossier contient les exports de votre propre EPLAN, et `parts_import --master_data <dossier>` fait de même en ligne de commande.
 

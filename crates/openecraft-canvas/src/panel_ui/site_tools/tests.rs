@@ -59,6 +59,8 @@ fn the_reference_point_is_placed_and_points_are_measured() {
     ui.site_click(&mut prj, [0.0, 0.0], false);
     ui.site_click(&mut prj, [3000.0, -4000.0], false);
     assert!(ui.status.starts_with("5.000 m"), "{}", ui.status);
+    let measured = plot::measure(&prj.layout, [0.0, 0.0], [3000.0, -4000.0]);
+    assert!(measure_text(&measured, panel::LayoutUnits::Inches).starts_with("196.85 in: 118.11 in"), "{}", measure_text(&measured, panel::LayoutUnits::Inches));
     ui.site_click(&mut prj, [0.0, 0.0], false);
     assert_eq!(ui.site_points.len(), 1, "a third click starts again");
     // Chosen again, the tool stops.

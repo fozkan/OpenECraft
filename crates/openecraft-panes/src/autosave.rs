@@ -227,6 +227,11 @@ impl Autosave {
         self.parts_trouble.take()
     }
 
+    /// The parts that did not move into the parts folder as they were: once.
+    pub fn take_parts_left(&mut self) -> Option<crate::parts_folders::Left> {
+        self.parts_folders.as_mut()?.take_left()
+    }
+
     /// Where the close writes `parts`.
     pub fn parts_closing(&mut self, parts: &PartsDb) -> PartsClose {
         match &mut self.parts_folders {

@@ -271,6 +271,8 @@ Les macros analogiques Beckhoff avec un signal identifiable et ses bornes associ
 
 Pour les Beckhoff EL1008 et EL2008, importez le XML d'article avec l'EMA correspondant à côté. Placez un article sur le schéma pour utiliser son prochain canal disponible, ou choisissez un canal multifilaire particulier dans le Centre d'insertion. Les canaux de la même famille de macros partagent un repère de carte. Une fois les huit placés, le prochain dépôt par défaut commence une autre carte. Le navigateur API liste les canaux restants après le premier placement. La vue d'ensemble API modifie les adresses et les textes de fonction. Le réadressage utilise l'ordre des canaux importé même quand les points sont placés dans le désordre. Par exemple, le canal 2 utilise la borne physique 5 et le bit 1. Fixez un autre octet de départ pour une autre carte dans le même espace d'adresses. Le coupleur EK1100 conserve ses connexions d'alimentation et de bus.
 
+L'adresse symbolique d'un point API se modifie ici ou dans l'onglet *Données* de ses propriétés ; un symbole de module y liste ses canaux. La liste d'affectation API montre les adresses symboliques dans sa dernière colonne dès qu'un point en a une.
+
 Toutes les entrées / sorties par carte avec les appareils raccordés, adresses
 et textes de fonction modifiables, octet de départ / châssis / emplacement de la carte,
 réadressage (des points numériques ; les points analogiques gardent leurs adresses de

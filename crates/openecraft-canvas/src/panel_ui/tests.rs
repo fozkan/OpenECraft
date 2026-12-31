@@ -4241,3 +4241,25 @@ fn the_grid_of_the_floor_plan_is_seen_on_what_lies_under_it() {
         assert!(ground.intensity() - grid.intensity() > 0.2, "{theme:?}: {grid:?} on {ground:?}");
     }
 }
+
+/// Wires laid by hand through one place in a cable duct are drawn beside each other in it, not inside each other.
+#[test]
+fn wires_laid_by_hand_through_one_place_in_a_duct_are_drawn_side_by_side() {
+    use openecraft_core::model::routing3d::{ControlPoint, Surface};
+    use openecraft_core::routing3d::manual;
+    let below = ["-K1:2|-X1:1", "-K1:4|-X1:2", "-K1:6|-X1:3"];
+    let above = ["-Q1:2|-K1:1", "-Q1:4|-K1:3", "-Q1:6|-K1:5"];
+    for (keys, x, y) in [(below, 275.0, 270.0), (above, 530.0, 200.0)] {
+        let mut prj = openecraft_core::sample::demo_project();
+        let before = clipping_in_3d_of(&prj, &Analysis::build(&prj), Some(0));
+        for key in keys {
+            let an = Analysis::build(&prj);
+            let at = ControlPoint { enclosure: prj.layout.enclosures[0].id, at: [x, y, 0.0], on: Some(Surface::Face(Face::Plate)), slant: false, auto: true, joint: None };
+            manual::lay(&mut prj, &an.routing, key, vec![at], false).unwrap();
+            prj.edit_control(key, |c| c.auto_end = true);
+        }
+        let an = Analysis::build(&prj);
+        let new: Vec<String> = clipping_in_3d_of(&prj, &an, Some(0)).into_iter().filter(|c| !before.contains(c)).collect();
+        assert!(new.is_empty(), "{}", new.join("\n"));
+    }
+}

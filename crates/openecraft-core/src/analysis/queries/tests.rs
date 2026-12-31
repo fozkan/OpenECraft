@@ -908,6 +908,31 @@ fn what_only_a_closed_pane_asked_for_is_dropped_and_comes_back_equal() {
     assert!(q.weights(&prj) == weights);
 }
 
+/// The base of a terminal block on a page without any connection places the upper level of the block all the same.
+#[test]
+fn a_block_whose_base_is_on_a_page_without_connections_is_wired() {
+    let mut prj = crate::sample::demo_project();
+    let (ei, whole) = prj.layout.find_device("-X1").map(|(ei, it)| (ei, it.clone())).unwrap();
+    let t = crate::strips::terminals(&prj, "-X1")[0].clone();
+    let mut base = prj.pages[t.page].symbols[t.sym].clone();
+    base.id = prj.new_id();
+    base.label = "BASE".into();
+    prj.layout.enclosures[ei].items.retain(|i| i.id != whole.id);
+    let id = prj.new_id();
+    prj.layout.enclosures[ei].items.push(PanelItem { id, terminal: "BASE".into(), ..whole });
+    let s = &mut prj.pages[t.page].symbols[t.sym];
+    (s.level, s.block) = (Some(2), base.id);
+    let upper = s.clone();
+    let page = prj.new_id();
+    let mut page = crate::model::Page::new(page, "BASE", "", crate::model::PageKind::Schematic);
+    page.symbols.push(base);
+    prj.pages.push(page);
+    assert_eq!(panel::locate_symbol(&prj, &upper).map(|(_, i)| i.id), Some(id));
+    let conns = conns_of(&prj);
+    assert!(!pages_of(&conns).contains(&(prj.pages.len() - 1)));
+    assert_queries(&mut PanelQueries::default(), &prj, "base on a page of its own");
+}
+
 /// The demo with -WH1 laid out in the enclosure of its devices.
 fn placed_harness() -> Project {
     let mut prj = crate::sample::demo_project();
@@ -921,6 +946,8 @@ fn placed_harness() -> Project {
 #[test]
 fn an_edit_of_a_harness_in_an_enclosure_wires_its_line_ups_only() {
     let mut prj = placed_harness();
+    // A line-up the harness is not in: the demo has one only.
+    prj.layout.enclosures.push(crate::model::panel::Enclosure { name: "+OTHER".into(), ..Default::default() });
     let mut q = PanelQueries::default();
     assert_same(&mut q, &prj, "placed");
     let bundled = |prj: &Project| panel::virtual_wiring(prj, &conns_of(prj)).0.into_iter().filter(|w| w.bundled.is_some()).count();

@@ -74,6 +74,7 @@ A text of {} runs into the title block	Een tekst van {} loopt in het titelblok
 A three-phase motor in both directions with interlocked contactors: power and control circuit sized from the motor power, optional report pages	Een draaistroommotor in beide draairichtingen met vergrendelde magneetschakelaars: hoofd- en stuurstroomkring gedimensioneerd op basis van het motorvermogen, optionele rapportpagina's
 A three-phase motor started in star and run in delta: power and control circuit sized from the motor power, optional report pages	Een draaistroommotor die in ster start en in driehoek draait: hoofd- en stuurstroomkring gedimensioneerd op basis van het motorvermogen, optionele rapportpagina's
 A three-phase motor switched on directly: power and control circuit sized from the motor power, optional terminal diagram, connection list, device list and bill of materials	Een direct ingeschakelde draaistroommotor: hoofd- en stuurstroomkring gedimensioneerd op basis van het motorvermogen, optioneel klemmenplan, verbindingslijst, apparatenlijst en stuklijst
+A ticked symbol goes into the project with all its variants: tick only the symbols you need of a large library.	Een aangevinkt symbool komt met al zijn varianten in het project: vink uit een grote bibliotheek alleen de symbolen aan die u nodig hebt.
 A title block needs a name	Een titelblok heeft een naam nodig
 A value expected at the end of the program	Aan het einde van het programma wordt een waarde verwacht
 A value expected instead of {}	In plaats van {} wordt een waarde verwacht
@@ -612,6 +613,7 @@ ECLASS class	ECLASS-klasse
 EMC	EMC
 EMC cable gland	EMC-kabelwartel
 EMC environment	EMC-omgeving
+EPLAN symbol library (.esl, .epj)	EPLAN-symboolbibliotheek (.esl, .epj)
 ERP	ERP
 ERP item master and bill of materials (CSV)	ERP-artikelstamgegevens en stuklijst (CSV)
 ETIM class	ETIM-klasse
@@ -962,6 +964,8 @@ In engineering	In engineering
 In production	In productie
 In the ceiling, along the walls	In het plafond, langs de wanden
 In the floor, along the walls	In de vloer, langs de wanden
+Inches, decimal	Inch, decimaal
+Inches, fractions	Inch, breuken
 Incoming supply	Voeding
 Indicator lamp	Signaallamp
 Indicator lamp HL (GB)	Signaallamp HL (GB)
@@ -1066,6 +1070,7 @@ Kilovolt-ampere	Kilovoltampère
 Kilowatt	Kilowatt
 Kilowatt-hour	Kilowattuur
 Kitchen	Keuken
+L = {}	L = {}
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	Markeringsschema (standaard: het in het project geselecteerde schema)
 Labeling scheme {} comes from standard {}, further down the list than {}	Markeringsschema {} komt uit norm {}, verder omlaag in de lijst dan {}
@@ -1224,6 +1229,7 @@ Meters, current transformers and drives in the main circuit	Meetinstrumenten, st
 Metric horsepower	Paardenkracht (metrisch)
 Milliampere	Milliampère
 Millibar	Millibar
+Millimetres	Millimeter
 Millisecond	Milliseconde
 Millivolt	Millivolt
 Minimum	Minimum
@@ -2323,6 +2329,7 @@ The embedded copy of the reference drawing is damaged	De ingesloten kopie van de
 The embedded document {} is damaged	Het ingesloten document {} is beschadigd
 The export profile {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Het exportprofiel {} komt uit norm {}: om dat van het project te wijzigen, verwijder het uit de norm of haal de norm uit de lijst
 The eyes of an observer are at least 300 mm above the floor and below the ceiling at {} mm	De ogen van een waarnemer zijn minstens 300 mm boven de vloer en onder het plafond op {} mm
+The file holds no symbols: export the symbol library itself in EPLAN	Het bestand bevat geen symbolen: exporteer in EPLAN de symboolbibliotheek zelf
 The file is damaged or not a project of Elektroplanung	Het bestand is beschadigd of geen project van Elektroplanung
 The file is empty	Het bestand is leeg
 The file is named after client {}, which has no file {}	Het bestand is genoemd naar client {}, die geen bestand {} heeft
@@ -2462,6 +2469,7 @@ The working plane has to lie between the floor and the ceiling at {} mm	Het werk
 The year of weather does not hold the 8760 hours of a year	Het weerjaar bevat niet de 8760 uren van een jaar
 There is no element at place {}	Er is geen element op positie {}
 There is no mounting rail on the face of the device	Er is geen montagerail op het vlak van het apparaat
+There is no write access to the folder {}	Geen schrijftoegang tot de map {}
 Thermal overload relay	Thermisch overbelastingsrelais
 Thermal overload relay 1-pole	Thermisch overbelastingsrelais 1-polig
 Thermal overload relay 2-pole	Thermisch overbelastingsrelais 2-polig
@@ -2563,6 +2571,7 @@ Twin ferrule {} mm² {}	Dubbele adereindhuls {} mm² {}
 Twin ferrules	Dubbele adereindhulzen
 Two connection points are named {}.	Twee aansluitpunten heten {}.
 Two connection symbols on page {} lie on the same point	Twee verbindingssymbolen op pagina {} liggen op hetzelfde punt
+Two devices of this run would get the tag {}	Twee apparaten van deze nummering zouden de aanduiding {} krijgen
 Two pages would get the same name	Twee pagina's zouden dezelfde naam krijgen
 Two points of an escape route lie on each other	Twee punten van een vluchtroute liggen op elkaar
 Two-way switch (installation)	Wisselschakelaar (installatie)
@@ -2790,6 +2799,7 @@ orange	oranje
 over the door hinge, direct	over het deurscharnier, direct
 over the door hinge, via cable ducts	over het deurscharnier, via kabelgoten
 page properties	pagina-eigenschappen
+partly routed: {} mm to the cable entries	gedeeltelijk gerouteerd: {} mm tot de kabelinvoeren
 perceptible	merkbaar
 pigtail {} mm	pigtail {} mm
 pilot	stuur
@@ -2891,6 +2901,7 @@ yellow	geel
 {} is declared twice	{} is twee keer gedeclareerd
 {} is defined twice	{} is twee keer gedefinieerd
 {} is inside the region {} but has another structure	{} ligt in het gebied {} maar heeft een andere structuur
+{} is joined with {}: the supply is grounded	{} is verbonden met {}: de voeding is geaard
 {} is neither the protective device nor a device of the circuit of {}	{} is noch het beveiligingsapparaat noch een apparaat van de groep van {}
 {} is no ID: an ID is a whole number of a client and a counter	{} is geen ID: een ID is een geheel getal uit een client en een teller
 {} is no cabinet: only cabinets have mounting planes	{} is geen kast: alleen kasten hebben montagevlakken
@@ -2951,8 +2962,11 @@ yellow	geel
 {} sheets are floor plans with {} rooms, {} doors and {} devices in them	{} bladen zijn plattegronden met {} ruimtes, {} deuren en {} apparaten
 {} single part assignments converted to part lists	{} afzonderlijke artikeltoewijzingen omgezet in artikellijsten
 {} stands outside the plot boundary	{} staat buiten de perceelgrens
+{} symbol variants the parts of the project wait for are not in the file	{} symboolvarianten waarop de artikelen van het project wachten staan niet in het bestand
+{} symbols are drawn differently in the project and stay as they are there	{} symbolen zijn in het project anders getekend en blijven daar zoals ze zijn
 {} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	{} symbolen of standaardwaarden van symbolen noemen een eigenschappenindeling die in geen enkele norm van het project meer staat: wijs een andere toe of herstel het bestand
 {} symbols show other texts than their property arrangement {} places: place it again at all symbols using it, which keeps texts changed at a symbol	{} symbolen tonen andere teksten dan hun eigenschappenindeling {} plaatst: plaats deze opnieuw bij alle symbolen die haar gebruiken; bij een symbool gewijzigde teksten blijven behouden
+{} symbols the parts of the project wait for are ticked. Import the parts again afterwards to use them.	{} symbolen waarop de artikelen van het project wachten zijn aangevinkt. Importeer de artikelen daarna opnieuw om ze te gebruiken.
 {} symbols, {} wires, {} texts / graphics	{} symbolen, {} draden, {} teksten / grafieken
 {} takes a colour written #rrggbb, not {}	{} neemt een kleur geschreven als #rrggbb, niet {}
 {} takes a number	{} neemt een getal
@@ -2979,6 +2993,7 @@ yellow	geel
 {} {}: bends closer than the bend radius ({} mm)	{} {}: bochten krapper dan de buigradius ({} mm)
 {} {}: its control points leave no room to bend with its radius of {} mm. It is laid without its control points; move them further apart.	{} {}: zijn steunpunten laten geen ruimte om met zijn radius van {} mm te buigen. Het wordt gelegd zonder zijn steunpunten; zet ze verder uit elkaar.
 {} – {}: connected in the single-line diagram but not in the schematic	{} – {}: verbonden in het eenlijnschema, maar niet in het schema
+{}, L = {}	{}, L = {}
 {}, MPP tracker {}: its strings differ in voltage ({} V and {} V)	{}, MPP-tracker {}: zijn strings verschillen in spanning ({} V en {} V)
 {}, MPP tracker {}: the strings deliver {} A, more than the {} A it uses (the power is limited)	{}, MPP-tracker {}: de strings leveren {} A, meer dan de {} A die hij gebruikt (het vermogen wordt begrensd)
 {}, MPP tracker {}: the strings reach a short-circuit current of {} A, more than the {} A it takes	{}, MPP-tracker {}: de strings bereiken een kortsluitstroom van {} A, meer dan de {} A die hij verdraagt

@@ -14,6 +14,7 @@ use openecraft_epr::epr;
 use openecraft_pdf::pdf;
 use openecraft_visio::visio;
 
+mod eplan_symbols;
 pub mod export3d;
 pub mod exporters;
 pub mod importers;

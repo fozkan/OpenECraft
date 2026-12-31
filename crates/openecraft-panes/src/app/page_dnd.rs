@@ -5,7 +5,8 @@
 //! and scrolling at the edges of the list.
 
 use super::*;
-use openecraft_core::sections;
+use openecraft_core::{page_tree, sections};
+use openecraft_core::structure::{Aspect, Dt};
 
 /// What is dragged in the page list (the drag payload).
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -22,6 +23,33 @@ pub enum DropAt {
     /// A section into a section (0: top level) before one of its subsections (`None`:
     /// after them).
     Section { parent: u64, before: Option<u64> },
+    /// Pages into a group of the page tree: they get the identifiers of its page `like` at these `aspects`.
+    Group { like: usize, aspects: [bool; Aspect::ALL.len()] },
+}
+
+/// The aspects the group `designation` of the page tree stands for, `like` a page in it: those of the levels down to it,
+/// all where the tree groups by the whole designation and for the pages without one.
+fn group_aspects(prj: &Project, like: usize, designation: &str) -> [bool; Aspect::ALL.len()] {
+    let levels = page_tree::levels(&prj.structures);
+    let (mut above, mut at) = (Vec::new(), String::new());
+    for level in &levels {
+        let id = level.of(&prj.pages[like]);
+        if id.is_empty() {
+            continue;
+        }
+        at.push_str(&level.format(&id));
+        above.push(*level);
+        if at == designation {
+            return Aspect::ALL.map(|a| above.contains(&page_tree::Level::Aspect(a)));
+        }
+    }
+    Aspect::ALL.map(|a| levels.is_empty() || levels.contains(&page_tree::Level::Aspect(a)))
+}
+
+/// The identifiers of [`DropAt::Group`].
+pub fn group_target(prj: &Project, like: usize, aspects: [bool; Aspect::ALL.len()]) -> page_move_ui::Target {
+    let dt = Dt::of_page(&prj.pages[like]);
+    Aspect::ALL.into_iter().zip(aspects).filter(|(_, on)| *on).map(|(a, _)| (a, dt.get(a).to_string())).collect()
 }
 
 /// How the list shows the drop.
@@ -75,6 +103,8 @@ pub fn parent(prj: &Project, id: u64) -> u64 {
 pub fn unchanged(prj: &Project, dragged: Dragged, drop: DropAt) -> bool {
     match (dragged, drop) {
         (Dragged::Page(p), DropAt::Page { section, before }) => sections::of_page(prj, p) == section && (before == Some(p) || before == next_in_section(prj, p)),
+        // Told for all pages dragged by `App::describe_drop`.
+        (Dragged::Page(_), DropAt::Group { .. }) => false,
         (Dragged::Section(id), DropAt::Section { parent: to, before }) => parent(prj, id) == to && (before == Some(id) || before == next_sibling(prj, id)),
         _ => true,
     }
@@ -82,8 +112,10 @@ pub fn unchanged(prj: &Project, dragged: Dragged, drop: DropAt) -> bool {
 
 /// Collects the drop target while the rows of the page list are drawn.
 pub struct Probe {
-    /// Rows can be dragged (not in the list grouped by structure).
+    /// Rows can be dragged.
     pub enabled: bool,
+    /// The list is grouped by structure: pages go onto its groups only.
+    pub by_tree: bool,
     pub dragged: Option<Dragged>,
     pub pointer: Option<egui::Pos2>,
     /// The section header under the pointer (its id and the header's widget id).
@@ -101,7 +133,7 @@ pub struct Probe {
 impl Probe {
     /// A probe for a list whose rows are not dragged.
     pub fn off() -> Probe {
-        Probe { enabled: false, dragged: None, pointer: None, over_section: None, target: None, blocked: Vec::new(), refused: false, bottom: f32::NEG_INFINITY, left: f32::INFINITY }
+        Probe { enabled: false, by_tree: false, dragged: None, pointer: None, over_section: None, target: None, blocked: Vec::new(), refused: false, bottom: f32::NEG_INFINITY, left: f32::INFINITY }
     }
 
     /// A probe for the rows of `ui` (the inside of the list's scroll area).
@@ -124,7 +156,7 @@ impl Probe {
     /// A page row: a dragged page goes before or after it.
     pub fn page(&mut self, prj: &Project, rect: egui::Rect, i: usize) {
         let Some(y) = self.over(rect) else { return };
-        if !matches!(self.dragged, Some(Dragged::Page(_))) {
+        if self.by_tree || !matches!(self.dragged, Some(Dragged::Page(_))) {
             return;
         }
         let section = sections::of_page(prj, i);
@@ -145,7 +177,7 @@ impl Probe {
 
     pub fn section_at(&mut self, prj: &Project, header: egui::Rect, block_bottom: f32, id: u64) {
         self.bottom = self.bottom.max(block_bottom);
-        let Some(y) = self.over(header) else { return };
+        let Some(y) = self.over(header).filter(|_| !self.by_tree) else { return };
         self.over_section = Some((id, egui::Id::NULL));
         match self.dragged {
             Some(Dragged::Page(_)) => self.target = Some((DropAt::Page { section: id, before: None }, Mark::Into(header))),
@@ -164,6 +196,13 @@ impl Probe {
                 });
             }
             None => {}
+        }
+    }
+
+    /// The header of the group `designation` of the page tree with the page `like` in it: dragged pages go into it.
+    pub fn group(&mut self, prj: &Project, header: egui::Rect, like: usize, designation: &str) {
+        if self.over(header).is_some() && self.by_tree && matches!(self.dragged, Some(Dragged::Page(_))) {
+            self.target = Some((DropAt::Group { like, aspects: group_aspects(prj, like, designation) }, Mark::Into(header)));
         }
     }
 

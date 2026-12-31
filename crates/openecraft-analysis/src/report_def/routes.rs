@@ -29,7 +29,7 @@ fn count(n: usize) -> Value {
 }
 
 /// The routed wires, cables and tubes in the order of the routing list: its cells, the lengths in mm (empty when not
-/// routed) and whether it is routed. They lead nowhere, as there.
+/// routed from end to end) and whether it is. They lead nowhere, as there.
 pub(super) fn routes(prj: &Project, r: &Routing) -> DerivedRows {
     let rows = r
         .items
@@ -39,7 +39,7 @@ pub(super) fn routes(prj: &Project, r: &Routing) -> DerivedRows {
         .filter(|(_, it)| it.core.is_none())
         .map(|(i, it)| {
             let names: Vec<&str> = it.enclosures.iter().filter_map(|&k| prj.layout.enclosures.get(k)).map(|e| e.name.as_str()).collect();
-            let routed = it.routed();
+            let routed = it.whole();
             let mm = |v: f32| if routed { measured(v, UnitGroup::Length, "mm") } else { Value::Empty };
             let values = vec![
                 text_value(it.kind.title()),

@@ -1,9 +1,53 @@
 use super::*;
 use openecraft_core::sections;
 use crate::projects::PageDrop;
+use openecraft_panes::app::navigator::PageAction;
 pub(crate) use openecraft_panes::app::page_dnd::*;
 
 impl App {
+    /// Page `page` with the pages marked beside it, or alone when it is not marked.
+    fn pages_with(&self, page: usize) -> Vec<usize> {
+        if self.page_marks.is_marked(page) { self.page_marks.chosen(page, self.session.prj.pages.len(), self.page_stamp()) } else { vec![page] }
+    }
+
+    /// Opens the window that moves page `page`, with those marked beside it, to another structure; refused like other
+    /// edits of them when one is released, locked by another user or outside the working sections.
+    pub(super) fn ask_page_move(&mut self, ctx: &egui::Context, page: usize, to: &openecraft_panes::app::page_move_ui::Target) {
+        let pages = self.pages_with(page);
+        let prj = &self.session.prj;
+        let refused = pages.iter().find_map(|&i| if prj.pages.get(i)?.locked { Some(tr("Released pages cannot be moved").to_string()) } else { self.page_read_only(i) });
+        if let Some(why) = refused {
+            return self.notify_error(ctx, why);
+        }
+        let ids = pages.iter().filter_map(|&i| prj.pages.get(i)).map(|pg| pg.id).collect();
+        self.page_move = Some((self.current, openecraft_panes::app::page_move_ui::PageMoveUi::new(ids, to)));
+    }
+
+    /// The window of [`App::ask_page_move`].
+    pub(super) fn page_move_window(&mut self, ctx: &egui::Context) {
+        // With the window of another project in front it waits.
+        let Some((project, mut ask)) = self.page_move.take_if(|(project, _)| *project == self.current) else { return };
+        let (window, esc) = self.dialogs.window(ctx, tr("Move to structure"), "page_move", None);
+        let (mut open, mut run) = (!esc, false);
+        window.open(&mut open).resizable(false).show(ctx, |ui| run = ask.ui(ui, &self.session.prj));
+        if run {
+            match super::commands_ui::command_step(&mut self.session, &self.plugins, "move_pages", ask.args()) {
+                Ok(done) => {
+                    let kept: Vec<&str> = done["devices_kept"].as_array().into_iter().flatten().filter_map(|t| t.as_str()).collect();
+                    if !kept.is_empty() {
+                        self.notify(ctx, tr_fmt!("{} devices keep their structure, as their new tags are used already: {}", kept.len(), kept.join(", ")));
+                    }
+                    return;
+                }
+                // The window stays with what was chosen.
+                Err(e) => self.notify_error(ctx, e),
+            }
+        }
+        if open {
+            self.page_move = Some((project, ask));
+        }
+    }
+
     /// What the drop does.
     pub(super) fn describe_drop(&self, dragged: Dragged, drop: Option<DropAt>) -> Outcome {
         let prj = &self.session.prj;
@@ -31,6 +75,14 @@ impl App {
             return Ok(None);
         }
         match (dragged, drop) {
+            (Dragged::Page(p), DropAt::Group { like, aspects }) => {
+                let to = group_target(prj, like, aspects);
+                let mut dt = structure::Dt::default();
+                to.iter().for_each(|(a, id)| dt.get_mut(*a).clone_from(id));
+                let moves = openecraft_core::ops::PageMove { pages: self.pages_with(p), to, ..Default::default() }.moving(prj);
+                let name = Some(dt.structure()).filter(|s| !s.is_empty()).unwrap_or_else(|| tr("(no structure)").to_string());
+                Ok((!moves.is_empty()).then(|| tr_fmt!("Moves to {}", name)))
+            }
             (Dragged::Page(p), DropAt::Page { section, .. }) => Ok(Some(if sections::of_page(prj, p) == section {
                 tr("Changes the page order; the name stays").to_string()
             } else if section == 0 {
@@ -53,16 +105,16 @@ impl App {
 
     /// Shows the drop of the page list (marker, label at the pointer, cursor), opens a
     /// section held over and carries out the drop when the button is released.
-    pub(super) fn page_drop(&mut self, painter: &egui::Painter, probe: &Probe) -> Option<sections_ui::SectionAction> {
+    pub(super) fn page_drop(&mut self, painter: &egui::Painter, probe: &Probe) -> PageAction {
         let ctx = painter.ctx().clone();
         let Some(dragged) = probe.dragged else {
             self.page_drag = DragState::default();
-            return None;
+            return PageAction::None;
         };
         // The payload is seen by the lists of every window; the drag is held in the window
         // whose mouse button is down (the system sends the pointer to it alone).
         if !ctx.input(|i| i.pointer.any_down() || i.pointer.any_released()) {
-            return None;
+            return PageAction::None;
         }
         let now = ctx.input(|i| i.time);
         // Opening a collapsed section the drag is held over.
@@ -126,7 +178,7 @@ impl App {
         }
         self.drag_label(&ctx, dragged, &text, refused);
         if !ctx.input(|i| i.pointer.primary_released()) {
-            return None;
+            return PageAction::None;
         }
         egui::DragAndDrop::clear_payload(&ctx);
         let screen = std::mem::take(&mut self.page_drag).screen;
@@ -137,14 +189,14 @@ impl App {
                     if let Some(id) = self.session.prj.pages.get(p).map(|pg| pg.id) {
                         self.copy_pages_to(&ctx, &[id], to);
                     }
-                    return None;
+                    return PageAction::None;
                 }
                 // Refused, or unclear (always described as an error).
                 (_, text) => {
                     if let Err(e) = text {
                         self.notify_error(&ctx, e.clone());
                     }
-                    return None;
+                    return PageAction::None;
                 }
             }
             // Released outside the window where the system does not tell where the windows
@@ -152,13 +204,14 @@ impl App {
             let outside = ctx.input(|i| i.pointer.latest_pos().is_some_and(|at| !i.content_rect().contains(at)));
             if screen.is_none() && outside && !self.copy_targets().is_empty() {
                 self.notify(&ctx, tr("The system does not tell where the windows are: copy the page with its right-click menu › Copy to project."));
-                return None;
+                return PageAction::None;
             }
         }
-        match (valid && !probe.refused, dragged, drop?) {
-            (true, Dragged::Page(p), DropAt::Page { section, before }) => Some(sections_ui::SectionAction::MovePageTo(p, section, before)),
-            (true, Dragged::Section(id), DropAt::Section { parent, before }) => Some(sections_ui::SectionAction::MoveSectionTo(id, parent, before)),
-            _ => None,
+        match (valid && !probe.refused, dragged, drop) {
+            (true, Dragged::Page(p), Some(DropAt::Page { section, before })) => PageAction::Section(sections_ui::SectionAction::MovePageTo(p, section, before)),
+            (true, Dragged::Page(p), Some(DropAt::Group { like, aspects })) => PageAction::Structure(p, group_target(&self.session.prj, like, aspects)),
+            (true, Dragged::Section(id), Some(DropAt::Section { parent, before })) => PageAction::Section(sections_ui::SectionAction::MoveSectionTo(id, parent, before)),
+            _ => PageAction::None,
         }
     }
 

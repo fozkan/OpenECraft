@@ -138,7 +138,7 @@ fn showing_the_pane_writes_nothing() {
     selections.extend(wires.iter().take(8).map(|&id| vec![id]));
     for selection in selections {
         select(&mut app, &selection);
-        for tab in [PropTab::Device, PropTab::Display, PropTab::Parts, PropTab::Properties, PropTab::Connections] {
+        for tab in [PropTab::Device, PropTab::Parts, PropTab::Display, PropTab::Properties, PropTab::Connections] {
             app.props_tab = tab;
             // Twice: the second frame sees what the first one left behind.
             draw(&mut app, &ctx);

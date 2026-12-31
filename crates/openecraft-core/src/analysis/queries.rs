@@ -171,7 +171,7 @@ fn count(db: &Db, name: &'static str) -> Result<usize, Error> {
 }
 
 /// The project as a query reads it: the pages of `pages` with their symbols (the others
-/// empty), the enclosures of `real` as they are and the others as their stubs (`None`: no
+/// empty, unless a terminal stands on a block of one of them), the enclosures of `real` as they are and the others as their stubs (`None`: no
 /// enclosure at all). No device has a row: a query that reads one adds it ([`add_rows`]). Of a cable
 /// there is its part ([`cable_parts`]): a query that reads more adds them ([`add_cables`]).
 fn project(db: &Db, pages: &BTreeSet<usize>, real: Option<&dyn Fn(usize) -> bool>) -> Result<Project, Error> {
@@ -179,7 +179,15 @@ fn project(db: &Db, pages: &BTreeSet<usize>, real: Option<&dyn Fn(usize) -> bool
     prj.cables = Vec::clone(&*db.get(&CABLE_PARTS, ())?);
     let empty = Arc::new(Page::default());
     let page = |i: usize| if pages.contains(&i) { Ok(Arc::clone(&*db.input::<u64, Arc<Page>>("symbols", &(i as u64))?)) } else { Ok(empty.clone()) };
-    prj.pages = (0..count(db, "pages")?).map(page).collect::<Result<_, Error>>()?;
+    let mut held = (0..count(db, "pages")?).map(page).collect::<Result<Vec<_>, Error>>()?;
+    // An upper level of a terminal block stands where its base does (`panel::locate_symbol`), also one on another page.
+    let ids: BTreeSet<u64> = held.iter().flat_map(|p| &p.symbols).map(|s| s.id).collect();
+    if held.iter().flat_map(|p| &p.symbols).any(|s| s.block != 0 && !ids.contains(&s.block)) {
+        for i in (0..held.len()).filter(|i| !pages.contains(i)) {
+            held[i] = Arc::clone(&*db.input::<u64, Arc<Page>>("symbols", &(i as u64))?);
+        }
+    }
+    prj.pages = held.into_iter().collect();
     if let Some(real) = real {
         for ei in 0..count(db, "enclosures")? {
             prj.layout.enclosures.extend([if real(ei) { Held::clone(&*db.input::<u64, Held>("enclosure", &(ei as u64))?) } else { db.get(&STUB, ei as u64)? }]);

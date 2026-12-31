@@ -469,6 +469,7 @@ pub fn remove_plane(e: &mut Enclosure, id: u64) -> bool {
     }
     let gone: Vec<u64> = e.items.iter().filter(|i| matches!(i.face, Face::Plane(p, _) if p == id)).map(|i| i.id).collect();
     super::remove_items(e, &gone);
+    e.face_dimensions.retain(|d| !matches!(d.face, Face::Plane(p, _) if p == id));
     true
 }
 

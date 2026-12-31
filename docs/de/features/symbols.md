@@ -90,7 +90,7 @@ nur einen Satz verwendet und nichts anders gezeichnet würde.
 **US-Konventionen** sind in einem neuen Projekt aus, es ist metrisch. *Datei › Neu ›
 Neues Projekt aus Vorlage* hat die Option *US: Zoll, NFPA-Symbole und Leitersprossen* (Befehl
 `adopt_us_conventions`): Längen, Koordinaten und neue Bemaßungen werden in Zoll angegeben
-(Projekteigenschaft *Maßeinheiten*), die NFPA-Symbole kommen vor den anderen Normen, und
+(Projekteigenschaft *Maßeinheiten*), der Schaltschrankaufbau zeigt Zoll, die NFPA-Symbole kommen vor den anderen Normen, und
 die Seiten ohne eigenen Rahmen erhalten den Rahmen *Tabloid Leiter (NFPA)* (11 x 17 in).
 Seine Zeilen sind Sprossen, nach der Seite nummeriert, die linke Leiter hinab und dann die
 rechte: Seite 20 hat die Sprossen 2001 bis 2030 und 2031 bis 2060, und Querverweise und

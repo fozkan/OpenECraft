@@ -31,6 +31,7 @@ fn changes_data(cmd: Cmd) -> bool {
             | C::LayoutRail | C::LayoutDuct | C::LayoutBusbar | C::LayoutCutout | C::LayoutPlatePlane | C::LayoutPartition | C::LayoutBarrier | C::LayoutSwingFrame | C::LayoutRoutingPath | C::LayoutReservation
             | C::LayoutRouteByHand | C::LayoutFollowRoute | C::LayoutSlantRoute | C::LayoutRouteAutomatically
             | C::LayoutDrawWalls | C::LayoutInnerWalls | C::LayoutRoomDoor | C::LayoutRoomWindow | C::LayoutRoomPenetration | C::LayoutRoomEntry | C::LayoutPlotBoundary
+            | C::LayoutDimHorizontal | C::LayoutDimVertical | C::LayoutDimAligned
     )
 }
 
@@ -87,6 +88,7 @@ pub fn changes_layout(cmd: Cmd, layout: bool) -> bool {
                 | C::LayoutRouteByHand | C::LayoutFollowRoute | C::LayoutSlantRoute | C::LayoutRouteAutomatically
                 | C::LayoutAccessory | C::Layout3dMacro | C::LayoutWallPart | C::LayoutInstallation | C::LayoutRackPart | C::LayoutFloorPart | C::LayoutPipeRun
                 | C::LayoutDrawWalls | C::LayoutInnerWalls | C::LayoutRoomDoor | C::LayoutRoomWindow | C::LayoutRoomPenetration | C::LayoutRoomEntry
+                | C::LayoutDimHorizontal | C::LayoutDimVertical | C::LayoutDimAligned
                 | C::LayoutPlotBoundary | C::LayoutReferencePoint | C::LayoutMoveBuildings | C::LayoutEarthing | C::LayoutCoversOff
         )
 }

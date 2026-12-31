@@ -74,6 +74,7 @@ A text of {} runs into the title block	Текст {} заходить на ос�
 A three-phase motor in both directions with interlocked contactors: power and control circuit sized from the motor power, optional report pages	Трифазний двигун з обертанням в обидва боки та взаємно заблокованими контакторами: силове коло та коло керування, розраховані за потужністю двигуна, за вибором сторінки звітів
 A three-phase motor started in star and run in delta: power and control circuit sized from the motor power, optional report pages	Трифазний двигун із пуском у зірці та роботою в трикутнику: силове коло та коло керування, розраховані за потужністю двигуна, за вибором сторінки звітів
 A three-phase motor switched on directly: power and control circuit sized from the motor power, optional terminal diagram, connection list, device list and bill of materials	Трифазний двигун із прямим увімкненням: силове коло та коло керування, розраховані за потужністю двигуна, за вибором схема клем, перелік з’єднань, перелік пристроїв і специфікація
+A ticked symbol goes into the project with all its variants: tick only the symbols you need of a large library.	Позначений символ потрапляє до проєкту з усіма варіантами: з великої бібліотеки позначте лише потрібні символи.
 A title block needs a name	Основному напису потрібна назва
 A value expected at the end of the program	У кінці програми очікується значення
 A value expected instead of {}	Замість {} очікується значення
@@ -610,6 +611,7 @@ ECLASS class	Клас ECLASS
 EMC	ЕМС
 EMC cable gland	Кабельний ввід ЕМС
 EMC environment	Середовище ЕМС
+EPLAN symbol library (.esl, .epj)	Бібліотека символів EPLAN (.esl, .epj)
 ERP	ERP
 ERP item master and bill of materials (CSV)	Довідник номенклатури ERP і специфікація (CSV)
 ETIM class	Клас ETIM
@@ -960,6 +962,8 @@ In engineering	У проєктуванні
 In production	У виробництві
 In the ceiling, along the walls	У стелі, вздовж стін
 In the floor, along the walls	У підлозі, вздовж стін
+Inches, decimal	Дюйми, десяткові
+Inches, fractions	Дюйми, дроби
 Incoming supply	Ввід живлення
 Indicator lamp	Сигнальна лампа
 Indicator lamp HL (GB)	Сигнальна лампа HL (GB)
@@ -1064,6 +1068,7 @@ Kilovolt-ampere	Кіловольт-ампер
 Kilowatt	Кіловат
 Kilowatt-hour	Кіловат-година
 Kitchen	Кухня
+L = {}	L = {}
 LED	Світлодіод
 Labeling scheme (default: the scheme selected in the project)	Схема маркування (за замовчуванням: схема, вибрана в проєкті)
 Labeling scheme {} comes from standard {}, further down the list than {}	Схема маркування {} походить зі стандарту {}, нижче у списку, ніж {}
@@ -1222,6 +1227,7 @@ Meters, current transformers and drives in the main circuit	Вимірюваль
 Metric horsepower	Кінська сила (метрична)
 Milliampere	Міліампер
 Millibar	Мілібар
+Millimetres	Міліметри
 Millisecond	Мілісекунда
 Millivolt	Мілівольт
 Minimum	Мінімум
@@ -2314,6 +2320,7 @@ The embedded copy of the reference drawing is damaged	Вбудована коп�
 The embedded document {} is damaged	Вбудований документ {} пошкоджено
 The export profile {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Профіль експорту {} походить зі стандарту {}: щоб змінити профіль проєкту, вилучіть його зі стандарту або приберіть стандарт зі списку
 The eyes of an observer are at least 300 mm above the floor and below the ceiling at {} mm	Очі спостерігача розташовані щонайменше на 300 mm над підлогою та під стелею на {} mm
+The file holds no symbols: export the symbol library itself in EPLAN	Файл не містить символів: експортуйте в EPLAN саму бібліотеку символів
 The file is damaged or not a project of Elektroplanung	Файл пошкоджено або це не проєкт Elektroplanung
 The file is empty	Файл порожній
 The file is named after client {}, which has no file {}	Файл названо за клієнтом {}, у якого немає файлу {}
@@ -2453,6 +2460,7 @@ The working plane has to lie between the floor and the ceiling at {} mm	Робо
 The year of weather does not hold the 8760 hours of a year	Рік погоди не містить 8760 годин року
 There is no element at place {}	На позиції {} немає елемента
 There is no mounting rail on the face of the device	На поверхні пристрою немає монтажної рейки
+There is no write access to the folder {}	Немає доступу на запис до папки {}
 Thermal overload relay	Теплове реле перевантаження
 Thermal overload relay 1-pole	Теплове реле перевантаження, 1-полюсне
 Thermal overload relay 2-pole	Теплове реле перевантаження, 2-полюсне
@@ -2554,6 +2562,7 @@ Twin ferrule {} mm² {}	Подвійний наконечник-гільза {} 
 Twin ferrules	Подвійні наконечники-гільзи
 Two connection points are named {}.	Дві точки підключення називаються {}.
 Two connection symbols on page {} lie on the same point	Два символи з'єднань на сторінці {} лежать в одній точці
+Two devices of this run would get the tag {}	Два пристрої цієї нумерації отримали б позначення {}
 Two pages would get the same name	Дві сторінки отримали б однакове ім'я
 Two points of an escape route lie on each other	Дві точки евакуаційного шляху збігаються
 Two-way switch (installation)	Прохідний вимикач (електроустановка)
@@ -2781,6 +2790,7 @@ orange	помаранчевий
 over the door hinge, direct	через петлю дверей, напряму
 over the door hinge, via cable ducts	через петлю дверей, кабельними каналами
 page properties	властивості сторінки
+partly routed: {} mm to the cable entries	прокладено частково: {} мм до кабельних вводів
 perceptible	помітне
 pigtail {} mm	косичка {} мм
 pilot	керування
@@ -2880,6 +2890,7 @@ yellow	жовтий
 {} is declared twice	{} оголошено двічі
 {} is defined twice	Назву {} визначено двічі
 {} is inside the region {} but has another structure	{} лежить в області {}, але має іншу структуру
+{} is joined with {}: the supply is grounded	{} з'єднано з {}: живлення заземлене
 {} is neither the protective device nor a device of the circuit of {}	{} не є ні захисним пристроєм, ні пристроєм кола {}
 {} is no ID: an ID is a whole number of a client and a counter	{} не є ID: ID — ціле число з клієнта та лічильника
 {} is no cabinet: only cabinets have mounting planes	{} не є шафою: монтажні площини мають лише шафи
@@ -2939,8 +2950,11 @@ yellow	жовтий
 {} sheets are floor plans with {} rooms, {} doors and {} devices in them	Аркушів з планами приміщень: {}; приміщень: {}, дверей: {}, пристроїв: {}
 {} single part assignments converted to part lists	Окремих призначень виробів, перетворених на списки виробів: {}
 {} stands outside the plot boundary	{} розташовано за межею ділянки
+{} symbol variants the parts of the project wait for are not in the file	Варіанти символів, на які чекають вироби проєкту і яких немає у файлі: {}
+{} symbols are drawn differently in the project and stay as they are there	Символи, накреслені в проєкті інакше, що залишаються без змін: {}
 {} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	Символи або типові значення символів ({}) вказують розташування властивостей, якого більше немає в жодному стандарті проєкту: призначте інше або відновіть його файл
 {} symbols show other texts than their property arrangement {} places: place it again at all symbols using it, which keeps texts changed at a symbol	Символи ({}) показують не ті тексти, які розміщує їхнє розташування властивостей {}: розмістіть його знову на всіх символах, що його використовують; тексти, змінені біля символу, зберігаються
+{} symbols the parts of the project wait for are ticked. Import the parts again afterwards to use them.	Позначено символи, на які чекають вироби проєкту: {}. Потім імпортуйте вироби знову, щоб їх використати.
 {} symbols, {} wires, {} texts / graphics	Символів: {}, проводів: {}, текстів / графіки: {}
 {} takes a colour written #rrggbb, not {}	{} приймає колір у вигляді #rrggbb, а не {}
 {} takes a number	{} приймає число
@@ -2967,6 +2981,7 @@ yellow	жовтий
 {} {}: bends closer than the bend radius ({} mm)	{} {}: згини менші за радіус згину ({} мм)
 {} {}: its control points leave no room to bend with its radius of {} mm. It is laid without its control points; move them further apart.	{} {}: опорні точки не залишають місця для згину з радіусом {} мм. Прокладається без опорних точок; розсуньте їх.
 {} – {}: connected in the single-line diagram but not in the schematic	{} – {}: з’єднано в однолінійній схемі, але не на схемі
+{}, L = {}	{}, L = {}
 {}, MPP tracker {}: its strings differ in voltage ({} V and {} V)	{}, MPP-трекер {}: його ланцюжки відрізняються напругою ({} В і {} В)
 {}, MPP tracker {}: the strings deliver {} A, more than the {} A it uses (the power is limited)	{}, MPP-трекер {}: ланцюжки дають {} А, більше за {} А, які він використовує (потужність обмежується)
 {}, MPP tracker {}: the strings reach a short-circuit current of {} A, more than the {} A it takes	{}, MPP-трекер {}: ланцюжки досягають струму короткого замикання {} А, більше за допустимі {} А

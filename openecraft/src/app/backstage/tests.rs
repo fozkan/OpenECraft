@@ -82,7 +82,7 @@ fn the_backstage_is_worked_by_access_characters_and_arrow_keys() {
     press(&mut app, vec![key(Key::Enter, egui::Modifiers::NONE)]);
     assert_eq!(app.backstage, Some(Page::New));
     // Drawn with the characters.
-    ctx.run_ui(egui::RawInput::default(), |ui| app.backstage_ui(ui, Page::New)).textures_delta.clear();
+    ctx.run_ui(egui::RawInput::default(), |ui| app.backstage_ui(ui, Page::New, &Index::default())).textures_delta.clear();
 }
 
 #[test]
@@ -180,4 +180,27 @@ fn an_export_and_a_report_of_the_editor_are_limited_to_a_working_section() {
     let all = export("").rows.len();
     let own = export("contactor");
     assert!(!own.rows.is_empty() && own.rows.len() < all && own.rows.iter().all(|r| r[0] == "-K1"));
+}
+
+/// While a frame is drawn the index is out of the session: the page counted the devices there and always showed 0.
+#[test]
+fn the_project_information_counts_the_devices() {
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    app.session.index = Default::default();
+    let idx = Index::build(&sample::demo_project());
+    assert!(!idx.devices.is_empty());
+    let mut out = ctx.run_ui(egui::RawInput::default(), |ui| app.backstage_ui(ui, Page::Info, &idx));
+    out.textures_delta.clear();
+    fn texts(shape: &egui::Shape, out: &mut Vec<String>) {
+        match shape {
+            egui::Shape::Text(t) => out.push(t.galley.text().to_string()),
+            egui::Shape::Vec(v) => v.iter().for_each(|s| texts(s, out)),
+            _ => {}
+        }
+    }
+    let mut shown = Vec::new();
+    out.shapes.iter().for_each(|s| texts(&s.shape, &mut shown));
+    let at = shown.iter().position(|t| t == tr("Devices")).unwrap();
+    assert_eq!(shown[at + 1], idx.devices.len().to_string());
 }

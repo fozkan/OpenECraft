@@ -61,6 +61,30 @@ fn numbers_unique_per_kind() {
     }
 }
 
+/// The project's own frames stand first in the group of their paper; one named like a shipped frame has no number.
+#[test]
+fn plot_frames_are_grouped_by_paper_with_the_own_ones_first() {
+    use frame::{Paper, PlotFrame};
+    let own = |name: &str, paper: Paper, landscape: bool| PlotFrame { name: name.into(), paper, landscape, ..Default::default() };
+    let mut prj = Project::default();
+    prj.forms.frames = vec![own("Z own", Paper::A3, true), own("A4 portrait", Paper::A4, false), own("Long", Paper::Custom, true)];
+    let groups = plot_frames(&prj);
+    let shown = |paper: Paper, landscape: bool| -> Vec<(String, String)> {
+        let g = groups.iter().find(|g| g.paper == paper && g.landscape == landscape).unwrap();
+        g.frames.iter().map(|(n, number)| (n.clone(), number.as_ref().map(ToString::to_string).unwrap_or_default())).collect()
+    };
+    let row = |name: &str, number: &str| (name.to_string(), number.to_string());
+    assert_eq!(shown(Paper::A3, true), [row("Z own", ""), row("A3 landscape", "A3.landscape.1")]);
+    assert_eq!(shown(Paper::A4, false), [row("A4 portrait", "")], "the project's frame, not the shipped one");
+    assert_eq!(shown(Paper::Tabloid, true).iter().map(|r| r.1.as_str()).collect::<Vec<_>>(), ["Tabloid.landscape.1", "Tabloid.landscape.2"]);
+    assert_eq!((groups[0].paper, groups[groups.len() - 1].paper), (Paper::A0, Paper::Custom));
+    let mut listed: Vec<String> = groups.iter().flat_map(|g| &g.frames).map(|f| f.0.clone()).collect();
+    let mut names = frame::names(&prj);
+    listed.sort();
+    names.sort();
+    assert_eq!(listed, names, "every frame once");
+}
+
 #[test]
 fn plot_frames_by_paper_and_orientation() {
     assert_eq!(number("plot_frame", "A3 landscape"), "A3.landscape.1");

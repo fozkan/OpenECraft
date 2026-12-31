@@ -135,13 +135,29 @@ pub fn raised_from(fs: &dyn fsys::FileSystem, path: &Path, prj: &Project) -> Opt
     if !prj.file_format().is_dated() {
         return None;
     }
-    let from = if layout::is_manifest(path) {
-        layout::format_on_disk(fs, path)?
-    } else {
-        let bytes = fs.read(path).ok()?;
-        if is_split_index(path) { storage::index_format(&bytes)? } else { crate::archive::file_format(&bytes) }
-    };
+    let from = format_at(fs, path)?;
     raises(from, prj).then_some(from)
+}
+
+/// The format the file or folder at `path` names; a file that names none has format 0, whatever it is.
+fn format_at(fs: &dyn fsys::FileSystem, path: &Path) -> Option<FileFormat> {
+    if layout::is_manifest(path) {
+        return layout::format_on_disk(fs, path);
+    }
+    let bytes = fs.read(path).ok()?;
+    if is_split_index(path) { storage::index_format(&bytes) } else { Some(crate::archive::file_format(&bytes)) }
+}
+
+/// The format of the project at `path` when it is older than [`FORMAT`]: a save of another project there keeps it
+/// first ([`keep_original`]). None where no project is.
+pub fn older_at(path: &Path) -> Option<FileFormat> {
+    use fsys::FileSystem as _;
+    let from = format_at(&fsys::Native, path).filter(|from| *from < FORMAT)?;
+    if is_folder(path) {
+        return Some(from);
+    }
+    let (_, conv) = crate::archive::read_project(&fsys::Native.read(path).ok()?).ok()?;
+    conv.converted().then_some(conv.from)
 }
 
 /// Keeps the project at `path`, of the format `from`, as it is on the disk before it is written

@@ -655,7 +655,14 @@ fn function_table(prj: &Project, an: &Analysis, k: ReportKind) -> Table {
     match k {
         ReportKind::PlcAssignment => {
             let mut t = Table::with_widths(&[("PLC card", 1.0), ("Address", 1.0), ("Type", 0.8), ("Function text", 2.5), ("Connected to", 3.0), ("Location", 0.8)]);
-            openecraft_core::plc::points(prj, &an.netlist).iter().for_each(|p| t.push(plc_cells(p).into(), Some((p.page, p.id))));
+            let points = openecraft_core::plc::points(prj, &an.netlist);
+            points.iter().for_each(|p| t.push(plc_cells(p).into(), Some((p.page, p.id))));
+            // Shown when a point has one.
+            if points.iter().any(|p| !p.shown_symbolic().is_empty()) {
+                t.headers.push("Symbolic address".into());
+                t.widths.push(1.5);
+                t.rows.iter_mut().zip(&points).for_each(|(row, p)| row.push(p.shown_symbolic().into()));
+            }
             t
         }
         ReportKind::TubingList => {
@@ -967,7 +974,7 @@ fn routing_table(prj: &Project, r: &openecraft_core::routing3d::Routing) -> Tabl
     ]);
     for (i, it) in r.items.iter().enumerate() {
         let names: Vec<&str> = it.enclosures.iter().filter_map(|&k| prj.layout.enclosures.get(k)).map(|e| e.name.as_str()).collect();
-        let routed = it.routed();
+        let routed = it.whole();
         let mm = |v: f32| if routed { format!("{v:.0}") } else { "–".into() };
         let cells = vec![
             it.kind.title().into(),
@@ -1843,6 +1850,27 @@ fn a_plc_root_runs_alone_as_with_its_analysis_and_refuses_unknown_names() {
         assert!(with(ReportRoot::PlcChannel, text).is_err(), "{text}");
     }
     assert!(with(ReportRoot::Net, "address").is_err() && with(ReportRoot::Device, "plc.address").is_err());
+}
+
+/// #2763: the list did not show the symbolic address.
+#[test]
+fn the_plc_assignment_shows_the_symbolic_addresses_when_there_are_some() {
+    let mut prj = demo_project();
+    let k = ReportKind::PlcAssignment;
+    let shown = |prj: &Project| {
+        let an = Analysis::build(prj);
+        let t = table(prj, &an, k);
+        assert_eq!(t, expected(prj, &an, k));
+        t
+    };
+    let before = shown(&prj);
+    assert!(!before.headers.iter().any(|h| h == "Symbolic address"), "a column without a value is left out");
+    let (_, id) = before.targets[1].expect("the demo has PLC channels");
+    prj.put_function_value(id, "plc.symbolic", "Start");
+    let t = shown(&prj);
+    assert_eq!(t.headers.last().unwrap(), "Symbolic address");
+    let cells: Vec<&str> = t.rows.iter().map(|r| r.last().unwrap().as_str()).collect();
+    assert_eq!((cells[1], cells.iter().filter(|c| !c.is_empty()).count()), ("Start", 1));
 }
 
 #[test]

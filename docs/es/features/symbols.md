@@ -93,7 +93,7 @@ Las **convenciones de EE. UU.** están desactivadas en un proyecto nuevo, que es
 *Archivo › Nuevo › Nuevo proyecto desde plantilla* tiene la opción *EE. UU.: pulgadas,
 símbolos NFPA y peldaños de escalera* (comando `adopt_us_conventions`): las longitudes,
 coordenadas y cotas nuevas se dan en pulgadas (propiedad del proyecto *Unidades de
-medida*), los símbolos NFPA van antes de las demás normas y las páginas sin marco propio
+medida*), el montaje muestra pulgadas, los símbolos NFPA van antes de las demás normas y las páginas sin marco propio
 toman el marco *Tabloid escalera (NFPA)* (11 x 17 in). Sus filas son peldaños numerados
 según la página, bajando por la escalera izquierda y luego por la derecha: la página 20
 tiene los peldaños 2001 a 2030 y 2031 a 2060, y las referencias cruzadas y los números

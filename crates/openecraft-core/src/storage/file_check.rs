@@ -681,6 +681,10 @@ impl Check<'_> {
                 refer(&["enclosures", "items"], "mounted_on", &items, ITEM);
                 // A constraint may outlive its items: the check `layout_constraints` reports it.
                 refer(&["enclosures", "constraints", "refs"], "item", &None, ITEM);
+                // An end of a dimension stays at its place without its item.
+                for end in ["a", "b"] {
+                    refer(&["enclosures", "face_dimensions", end, "on"], "item", &None, ITEM);
+                }
                 // As may a routing rule its duct or path: the check `route_rules` reports it.
                 refer(&["route_rules", "steps"], "object", &None, ITEM);
                 refer(&["route_rules", "steps"], "segment", &None, ITEM);

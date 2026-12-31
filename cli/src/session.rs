@@ -712,7 +712,7 @@ impl Session {
         let Some(from) = self.raised_from(target) else { return Ok(()) };
         match self.raise {
             None => Ok(()),
-            Some(Upgrade::Agreed) => openecraft_core::store::keep_original(target, from).map(|_| ()),
+            Some(Upgrade::Agreed) => openecraft_core::store::keep_original(target, from).map(|_| ()).map_err(|e| not_kept(target, &e)),
             Some(_) => Err(not_raised(target, from, self.raised_to())),
         }
     }
@@ -1223,7 +1223,11 @@ impl Session {
         }
         // Without consent the folder of an older format stays as it is: `write_back` names what to do.
         let path = path.clone();
-        if self.keep_original(&path).is_err() {
+        if let Err(why) = self.keep_original(&path) {
+            // With consent the original could not be kept.
+            if self.not_written().is_none() {
+                self.warnings.push(why);
+            }
             return;
         }
         for _ in 0..FOREIGN_TRIES {
@@ -2226,7 +2230,12 @@ fn no_project() -> String {
 /// Keeps the original of a project of an older format before it is written over
 /// ([`openecraft_core::store::backup_original`]).
 pub fn backup_original(path: &Path, conv: &Conversion) -> Result<(), String> {
-    openecraft_core::store::backup_original(path, conv, None).map(|_| ())
+    openecraft_core::store::backup_original(path, conv, None).map(|_| ()).map_err(|e| not_kept(path, &e))
+}
+
+/// The original of the project at `path` cannot be kept (`why`): it is not written, and what to do instead.
+pub fn not_kept(path: &Path, why: &str) -> String {
+    tr_fmt!("{} is not written, as its original cannot be kept beside it: {}. Write the project to another folder: give save_project a path or convert_project an output there", path.display(), why)
 }
 
 /// Replays the lines of the journal of the project folder of `manifest` that its files lack

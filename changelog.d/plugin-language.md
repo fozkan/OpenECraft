@@ -1,0 +1,1 @@
+- **Plugins answer in the language of the editor:** a plugin program is told the language of the editor in `LC_MESSAGES`, so the messages of a command line it runs no longer come in the language of the system.

@@ -287,7 +287,10 @@ pub fn point_of<'a>(prj: &Project, points: &'a [PlacedPoint], s: &SymbolInst, pi
     if def.func == Func::Terminal {
         let side = (pin + 1).to_string();
         let stud = || points.iter().find(|p| p.terminal.is_empty() && p.pin == s.label);
-        return points.iter().find(|p| p.terminal == s.label && p.pin == side).or_else(stud);
+        let at = |label: &str| points.iter().find(|p| p.terminal == label && p.pin == side);
+        let single = || points.iter().any(|p| !p.terminal.is_empty());
+        let block = || single().then(|| crate::model::terminal_blocks::base(prj, s)).flatten().and_then(|b| at(&b.label));
+        return at(&s.label).or_else(stud).or_else(block);
     }
     let name = match def.func {
         Func::Plc if def.plc_channel.is_none() && def.plc_channels.is_empty() => s.label.as_str(),

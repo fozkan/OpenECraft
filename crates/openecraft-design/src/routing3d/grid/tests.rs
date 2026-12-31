@@ -905,3 +905,27 @@ fn a_route_without_a_way_finds_the_route_that_is_in_it() {
     s.lay(bundle("-W3", 350.0));
     assert!(!s.route_in_way(a, b, &r, &rules).unwrap().alone);
 }
+
+/// A route that gives way may take another slot of a cable duct, but not where a control point lies in its slot.
+#[test]
+fn a_route_stays_in_the_slot_of_a_control_point() {
+    let mut e = single();
+    e.items.push(duct_at(3, 100.0).0);
+    let s = space(&project(e));
+    let d = &s.ducts[0];
+    let (side, len, step) = (3 - d.axis - d.depth, d.hi[d.axis] - d.lo[d.axis], s.fingers(0).1);
+    let slot = crate::routing3d::manual::slot_near(len, len / 2.0);
+    let through = |along: f32| {
+        let mut q = [0.0; 3];
+        (q[d.axis], q[d.depth], q[side]) = (d.lo[d.axis] + along, d.lo[d.depth] + (d.rim + d.top) / 2.0, d.lo[side] - 10.0);
+        let mut to = q;
+        to[side] += 20.0;
+        [q, to]
+    };
+    let (was, next) = (through(slot), through(slot + step));
+    let mut at = was[0];
+    at[side] = d.lo[side];
+    assert!(s.keeps_to_slots(&next, &was, &[], 1.0));
+    assert!(!s.keeps_to_slots(&next, &was, &[at], 1.0));
+    assert!(s.keeps_to_slots(&through(slot + 0.2), &was, &[at], 1.0));
+}

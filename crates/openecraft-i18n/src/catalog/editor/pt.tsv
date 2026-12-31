@@ -452,6 +452,7 @@ Changes of agents run without asking	Executar as alterações dos agentes sem pe
 Changes since revision {}	Alterações desde a revisão {}
 Changes the page order; the name stays	Muda a ordem das páginas; o nome permanece
 Changes the tag of all functions of this device	Altera o identificador de todas as funções deste dispositivo
+Channels	Canais
 Chat with an AI model of your choice that reads the project and changes it with your approval	Converse com um modelo de IA de sua escolha que lê o projeto e o altera com sua aprovação
 Chats	Chats
 Check ({} errors)	Verificação ({} erros)
@@ -698,6 +699,7 @@ Cores 1, 2, 3 … for the wires crossed, plus GNYE	Veias 1, 2, 3 … para os fio
 Corner {}	Canto {}
 Corner: two wires at a right angle; with Auto-connect on, connection points facing its arms are wired to it	Canto: dois fios em ângulo reto; com a autoconexão ativa, os pontos de conexão voltados para os seus braços são ligados a ele
 Correct the element in its field, or switch to the Text tab to drop it.	Corrija o elemento no seu campo ou mude para a guia Texto para descartá-lo.
+Correct the tags in red to number the devices.	Corrija os identificadores em vermelho para numerar os dispositivos.
 Counted as 0 kg, no part: {}	Contados como 0 kg, sem peça: {}
 Counted as 0 kg, no weight: {}	Contadas como 0 kg, sem peso: {}
 Counter-clockwise, e.g. 90 for texts running upwards	Sentido anti-horário, p. ex. 90 para textos que sobem
@@ -740,7 +742,7 @@ Cut length step	Passo do comprimento de corte
 Cut length step cables	Passo do comprimento de corte dos cabos
 Cut length step tubes	Passo do comprimento de corte dos tubos
 Cut length step wires	Passo do comprimento de corte dos fios
-Cutout {} × {} mm	Recorte {} × {} mm
+Cutout {}	Recorte {}
 Cutting allowance per end	Sobremedida de corte por extremidade
 Cycle time	Tempo de ciclo
 DC leads	Cabos CC
@@ -869,6 +871,9 @@ Diameter of the rod	Diâmetro da haste
 Dictionary for translators: one column per language	Dicionário para tradutores: uma coluna por idioma
 Digits	Dígitos
 Dimension	Cota
+Dimension the height between two points of the face shown: click both, then where the line goes; an end on a point of an item follows it	Cotar a altura entre dois pontos da face mostrada: clique em ambos e depois onde fica a linha; uma extremidade num ponto de um elemento segue-o
+Dimension the straight distance between two points of the face shown: click both, then where the line goes; an end on a point of an item follows it	Cotar a distância reta entre dois pontos da face mostrada: clique em ambos e depois onde fica a linha; uma extremidade num ponto de um elemento segue-o
+Dimension the width between two points of the face shown: click both, then where the line goes; an end on a point of an item follows it	Cotar a largura entre dois pontos da face mostrada: clique em ambos e depois onde fica a linha; uma extremidade num ponto de um elemento segue-o
 Directed T-junction: where three wires meet, names the device the two wires of the connection start from and the order of their targets	Peça em T direcionada: onde três fios se encontram, indica o dispositivo de onde partem os dois fios da conexão e a ordem dos seus destinos
 Directed crossing: connects the two wires crossing there; each end of its line is wired straight on first and across second	Cruzamento direcionado: liga os dois fios que ali se cruzam; cada extremidade da sua linha é cablada primeiro em linha reta e depois transversalmente
 Direction of grid north, counter-clockwise seen from above from the rear of the plant (-z)	Direção do norte da quadrícula, no sentido anti-horário visto de cima a partir do fundo da instalação (-z)
@@ -876,12 +881,14 @@ Direction of view	Direção do olhar
 Direction the modules face, counter-clockwise seen from above (0: towards the front)	Direção para a qual os módulos estão voltados, no sentido anti-horário visto de cima (0: para a frente)
 Dirt on the glass	Sujeira no vidro
 Discard draft	Descartar rascunho
+Discard the corrected tags	Descartar os identificadores corrigidos
 Disconnection of distribution circuits	Seccionamento de circuitos de distribuição
 Disconnection of final circuits	Seccionamento de circuitos terminais
 Distance	Distância
 Distance from devices, rails and busbars	Distância de dispositivos, trilhos e barramentos
 Distance in mm	Distância em mm
 Distance of signals and fluids from power	Distância dos sinais e fluidos em relação à potência
+Distance of the line	Distância da linha
 Distance of the opening from the left end of the wall, seen from inside the room	Distância da abertura a partir da extremidade esquerda da parede, vista de dentro da sala
 Distance of the points	Distância dos pontos
 Distance of the sheet from the face it is parallel to: the length of the stand-offs of a plate	Distância da chapa à face à qual é paralela: o comprimento dos espaçadores de uma placa
@@ -1045,6 +1052,7 @@ End point	Ponto final
 Enter a user name: other users see it on your locks.	Digite um nome de usuário: os outros usuários o veem em seus bloqueios.
 Enter coordinates	Inserir coordenadas
 Enter coordinates…	Inserir coordenadas…
+Enter the structure whose devices are to be numbered.	Informe a estrutura cujos dispositivos devem ser numerados.
 Entry	Entrada
 Equal centre distances horizontally	Distâncias iguais entre centros na horizontal
 Equal centre distances vertically	Distâncias iguais entre centros na vertical
@@ -1245,6 +1253,7 @@ Generic	Genérico
 German zones (DIN 18015-3)	Zonas alemãs (DIN 18015-3)
 Getting started	Primeiros passos
 Give new ID	Dar novo ID
+Give these pages the next free numbers	Dar a estas páginas os próximos números livres
 Gives the devices whose letters do not fit the code of their class (all their functions); a tag that is taken gets the next number	Dá aos dispositivos cujas letras não estão de acordo o código da sua classe (todas as suas funções); um identificador já ocupado recebe o próximo número
 Gives the project folder a new project ID, e.g. a folder copied by hand that is to be a project of its own	Dá à pasta de projeto um novo ID de projeto, p. ex. a uma pasta copiada à mão que deve ser um projeto próprio
 Gives the windows of the room picked a common blind, lowers or raises their blinds or takes them away; the daylight at a moment is calculated with them	Dá às janelas da sala escolhida uma persiana comum, abaixa ou levanta suas persianas ou as remove; a luz do dia em um momento é calculada com elas
@@ -1553,6 +1562,7 @@ Length inside an enclosure	Comprimento dentro de um gabinete
 Length of a shield pigtail where there is no shield clamp	Comprimento de um rabicho da blindagem onde não há braçadeira de blindagem
 Length of the rod	Comprimento da haste
 Length of wires that are not routed in the panel layout	Comprimento dos fios que não estão roteados no layout do painel
+Length {}	Comprimento {}
 Length {} mm	Comprimento {} mm
 Let AI agents use the open project	Permitir que agentes de IA usem o projeto aberto
 Let go	Liberar
@@ -1740,11 +1750,13 @@ Move right in the 3D view (held)	Mover para a direita na vista 3D (manter pressi
 Move selection by	Mover seleção em
 Move selection by…	Mover seleção em…
 Move the devices of this page into the new structure	Mover os dispositivos desta página para a nova estrutura
+Move the devices on these pages into the new structure	Mover os dispositivos destas páginas para a nova estrutura
 Move the selection or the keyboard cursor down by one increment	Mover a seleção ou o cursor do teclado um incremento para baixo
 Move the selection or the keyboard cursor left by one increment	Mover a seleção ou o cursor do teclado um incremento para a esquerda
 Move the selection or the keyboard cursor right by one increment	Mover a seleção ou o cursor do teclado um incremento para a direita
 Move the selection or the keyboard cursor up by one increment	Mover a seleção ou o cursor do teclado um incremento para cima
 Move to section	Mover para a seção
+Move to structure	Mover para a estrutura
 Move to window	Mover para a janela
 Move up	Mover para cima
 Move up in the 3D view (held)	Subir na vista 3D (manter pressionado)
@@ -1754,6 +1766,7 @@ Moved symbols pull their wires along and moved wires stay on the connection poin
 Moves back	Recua
 Moves forward	Avança
 Moves to the top level as page {}	Vai para o nível superior como página {}
+Moves to {}	Passa para {}
 Moves to {} as page {}	Vai para {} como página {}
 Moving	Mover
 Multi-line	Multifilar
@@ -1849,6 +1862,7 @@ New, empty placement scheme	Novo esquema de posicionamento vazio
 Newer in the project	Mais recente no projeto
 Newer in the target	Mais recente no destino
 Newer version: {}	Versão mais recente: {}
+New…	Novo…
 Next free contact numbers on this device	Próximos números de contato livres neste dispositivo
 Next handle of the layout item being moved or placed	Próximo ponto de fixação do elemento de layout que é movido ou posicionado
 Next item	Próximo item
@@ -2002,6 +2016,7 @@ On startup	Ao iniciar
 On the centre line, straight from the luminaires that shine in emergency operation	Na linha central, diretamente das luminárias que brilham em operação de emergência
 On the roof, joined to the air-termination conductors; move it to its place	No telhado, ligado aos condutores de captação; mova-o para o seu lugar
 One category a line, shown first in this order	Uma categoria por linha, mostradas primeiro nesta ordem
+One counter for different identifying letters (-K1, -KT2, -KA3)	Um só contador para letras de identificação diferentes (-K1, -KT2, -KA3)
 One format per line: objects equal in all of them share a row	Um formato por linha: objetos iguais em todos compartilham uma linha
 One leaf	Uma folha
 One level down	Um nível abaixo
@@ -2017,7 +2032,10 @@ Only of the same function category	Somente da mesma categoria de função
 Only on pages of these types (none ticked: on all)	Somente em páginas destes tipos (nenhum marcado: em todas)
 Only parts whose function template provides the device's main function	Apenas peças cujo modelo de função oferece a função principal do dispositivo
 Only rows that pass all filters are shown	Apenas as linhas que passam por todos os filtros são exibidas
+Only tags with a question mark (pasted to number later)	Somente identificadores com ponto de interrogação (colados para numerar depois)
+Only the devices of a structure	Somente os dispositivos de uma estrutura
 Only the largest body	Somente o maior corpo
+Only the selected devices ({})	Somente os dispositivos selecionados ({})
 Only when filled	Somente se preenchido
 Only while the messages are of an earlier state and the project as it is now is analysed	Somente enquanto as mensagens forem de um estado anterior e o projeto como está agora estiver analisado
 Only within the structure	Apenas dentro da estrutura
@@ -2025,6 +2043,7 @@ Open a specific project	Abrir um projeto específico
 Open and save shared projects, lock pages	Abrir e salvar projetos compartilhados, bloquear páginas
 Open archive…	Abrir arquivo compactado…
 Open arrow	Seta aberta
+Open as copy	Abrir como cópia
 Open as project	Abrir como projeto
 Open cable ducts	Abrir canaletas
 Open demo project	Abrir projeto de demonstração
@@ -2072,6 +2091,7 @@ OpenECraft {} is not installed when you close OpenECraft this time	O OpenECraft 
 OpenECraft {} is skipped	O OpenECraft {} foi pulado
 OpenECraft {} is up to date	O OpenECraft {} está atualizado
 Opened {}	{} aberto
+Opened {} as a copy: Save asks where to put the project	{} aberto como cópia: Salvar pergunta onde colocar o projeto
 Opened {} from Vault (version {})	{} aberto do Vault (versão {})
 Opened {} from the project server	{} aberto a partir do servidor de projetos
 Opening angle of the door in the 3D view	Ângulo de abertura da porta na vista 3D
@@ -2227,7 +2247,7 @@ Pin-out	Pinagem
 Pinned at the project's revision	Fixado na revisão do projeto
 Pipe run	Percurso de tubulação
 Pipe run on a wall, the ceiling or the floor of the room, along which hoses, tubes and pipes are routed: click the corners, double-click or Enter to finish	Percurso de tubulação em uma parede, no teto ou no piso da sala, ao longo do qual mangueiras, tubos e tubulações são roteados: clique nos cantos, clique duplo ou Enter para concluir
-Pipe run {} mm – double-click or Enter to finish	Percurso de tubulação {} mm – clique duplo ou Enter para concluir
+Pipe run {} – double-click or Enter to finish	Percurso de tubulação {} – clique duplo ou Enter para concluir
 Piston speed: {} m/s	Velocidade do pistão: {} m/s
 Pitch	Inclinação
 Pitch X / Y	Passo X / Y
@@ -2616,7 +2636,7 @@ Route wires in 3D	Rotear fios em 3D
 Routed in {}: {} m, {} bends	Roteado em {}: {} m, {} curvas
 Routing around symbols	Roteamento em torno dos símbolos
 Routing path	Caminho de roteamento
-Routing path {} mm – double-click or Enter to finish	Caminho de roteamento {} mm – clique duplo ou Enter para concluir
+Routing path {} – double-click or Enter to finish	Caminho de roteamento {} – clique duplo ou Enter para concluir
 Routing paths	Caminhos de roteamento
 Routing the cables and wires again… the routes shown are from before the last change	Roteando cabos e fios novamente… as rotas exibidas são de antes da última alteração
 Row	Linha
@@ -2764,6 +2784,7 @@ Select device	Selecionar dispositivo
 Select none	Não selecionar nada
 Select objects on the page first	Selecione primeiro objetos na página
 Select on this page	Selecionar nesta página
+Select the devices to number on the page.	Selecione na página os dispositivos a numerar.
 Select wire	Selecionar fio
 Select wires on this page	Selecionar fios nesta página
 Selection ({})	Seleção ({})
@@ -3478,6 +3499,8 @@ Undo list	Lista de desfazer
 Undo {} steps	Desfazer {} passos
 Unexpected answer of the service: {}	Resposta inesperada do serviço: {}
 Ungroup	Desagrupar
+Units of the dimensions and of the sizes shown in the 2D views and on mounting layout pages, for all enclosures; sizes are entered in mm	Unidades das cotas e dos tamanhos mostrados nas vistas 2D e nas páginas de layout de montagem, para todos os armários; os tamanhos são inseridos em mm
+Units of the layout	Unidades do layout
 Unknown connection	Conexão desconhecida
 Unknown harness	Chicote desconhecido
 Unlock all	Desbloquear tudo
@@ -3562,6 +3585,7 @@ Wall {}, {}	Parede {}, {}
 Wall {}, {} m: drag to move it, a double-click shows it to equip it	Parede {}, {} m: arraste para movê-la, clique duplo para mostrá-la e equipá-la
 Wall {}, {} m: the wall shown in the wall view (highlighted); drag to move it	Parede {}, {} m: a parede mostrada na vista da parede (destacada); arraste para movê-la
 Wall {}, {}, to another room	Parede {}, {}, para outra sala
+Wall {}: moved by {}	Parede {}: deslocada {}
 Wall-mounted part	Peça de montagem na parede
 Walls	Paredes
 Walls and ceiling	Paredes e teto
@@ -3605,6 +3629,7 @@ Whole building	Edifício inteiro
 Whole line-up	Fila inteira
 Whole page	Página inteira
 Whole page: {}	Página inteira: {}
+Whole project	Projeto inteiro
 Whole words	Palavras inteiras
 Width / going	Largura / piso
 Width / height (mm)	Largura / altura (mm)
@@ -3646,6 +3671,7 @@ Wiring space between devices and ducts	Espaço de fiação entre dispositivos e 
 With a user account of the server; replaces the access token	Com uma conta de usuário do servidor; substitui o token de acesso
 With daylight	Com luz do dia
 With everything below it	Com tudo abaixo dele
+With everything below it: =A1 takes the devices of =A1.P2 too	Com tudo o que está abaixo: =A1 inclui também os dispositivos de =A1.P2
 With its middle where the roof was clicked in the 3D view	Com o centro onde o telhado foi clicado na vista 3D
 With the current pages; the approvals so far become void	Com as páginas atuais; as aprovações até agora perdem a validade
 With values only	Somente com valores
@@ -3673,11 +3699,12 @@ Writes the saved workspaces to a file for another computer	Grava os espaços de 
 Writing the cache of the project folder	Gravando o cache da pasta do projeto
 Writing…	Escrevendo…
 X axis	Eixo X
-X {}  Y {} mm · {}	X {}  Y {} mm · {}
+X {}  Y {} · {}	X {}  Y {} · {}
 Y axis	Eixo Y
 YYYY-MM-DD	AAAA-MM-DD
 Year	Ano
 Year of weather of {} read	Ano de clima de {} lido
+You can open it as a copy: the original stays as it is, and Save asks where to put the project.	Você pode abri-lo como cópia: o original permanece como está, e Salvar pergunta onde colocar o projeto.
 You may only view this project.	Você só pode visualizar este projeto.
 You may only view {}: nothing can be copied into it.	Você só pode visualizar {}: nada pode ser copiado para ele.
 You may review this project: comments, markup and approvals, no other changes.	Você pode revisar este projeto: comentários, marcações e aprovações, nenhuma outra alteração.
@@ -3799,6 +3826,7 @@ vertical	vertical
 with bus cables	com cabos de barramento
 x y	x y
 x y from the base point · @dx dy or @length<angle from the last point · !x y on the page (always mm, also in grid units; degrees counter-clockwise) · Enter on the empty field ends the shape	x y a partir do ponto base · @dx dy ou @comprimento<ângulo a partir do último ponto · !x y na página (sempre mm, também em unidades de grade; graus no sentido anti-horário) · Enter no campo vazio termina a forma
+x {}, z {}	x {}, z {}
 {}   {} m east, {} m north of the reference point	{}   {} m a leste, {} m ao norte do ponto de referência
 {}  (door)	{}  (porta)
 {}  (free)	{}  (livre)
@@ -3866,6 +3894,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} cables	{} cabos
 {} cables, {} %	{} cabos, {} %
 {} cannot be repaired from its backup.	{} não pode ser reparado a partir da sua cópia de segurança.
+{} cannot be upgraded where it is, as its original cannot be kept beside it: {}.	{} não pode ser convertido no local, pois o original não pode ser mantido ao lado: {}.
 {} catalog parts added	{} peças de catálogo adicionadas
 {} cells changed	{} células alteradas
 {} cells changed, {} problems: {}	{} células alteradas, {} problemas: {}
@@ -3897,6 +3926,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} devices added	{} dispositivos adicionados
 {} devices do not fit	{} dispositivos não estão de acordo
 {} devices get a new tag	{} dispositivos recebem um novo identificador
+{} devices keep their structure, as their new tags are used already: {}	{} dispositivos mantêm a sua estrutura, pois as novas identificações já são usadas: {}
 {} devices placed, {} wires routed ({} m)	{} dispositivos posicionados, {} fios roteados ({} m)
 {} devices renamed	{} dispositivos renomeados
 {} differences to {}	{} diferenças em relação a {}
@@ -3944,6 +3974,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} is not in the disk image	{} não está na imagem de disco
 {} is not in the parts database yet: import it, then drag it here	{} ainda não está no banco de dados de peças: importe-o e depois arraste-o para cá
 {} is not made for wall mounting: place it on a mounting rail	{} não é feito para montagem na parede: coloque-o em um trilho
+{} is not written over, as its original cannot be kept beside it: {}. Save the project to another place with Save as	{} não é sobrescrito, pois o original não pode ser mantido ao lado: {}. Salve o projeto em outro lugar com Salvar como
 {} is set off by hand; the next click lets it go	{} está desativado manualmente; o próximo clique o libera
 {} is set on by hand; the next click lets it go	{} está ativado manualmente; o próximo clique o libera
 {} items copied	{} itens copiados
@@ -4008,6 +4039,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} pages, users: {}	{} páginas, usuários: {}
 {} pages; their names start with {}	{} páginas; seus nomes começam com {}
 {} parts added to the database	{} peças adicionadas ao banco de dados
+{} parts did not move into the parts folder as they were. Their original data is in {}.	{} peças não foram movidas como estavam para a pasta de peças. Seus dados originais estão em {}.
 {} parts of the database updated – synchronize the project parts in parts management	{} peças do banco de dados atualizadas – sincronize as peças do projeto no gerenciamento de peças
 {} parts of the network	{} partes da rede
 {} parts were not imported completely	{} peças não foram importadas por completo
@@ -4051,7 +4083,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} warnings	{} avisos
 {} was changed on the project server meanwhile. Your entries are kept; create the copy again to copy the current saved state.	{} foi alterado no servidor de projetos nesse meio-tempo. O que você digitou foi mantido; crie a cópia novamente para copiar o estado salvo atual.
 {} was imported into the parts database; its page no longer exists	{} foi importada para o banco de dados de peças; a página dela não existe mais
-{} was not opened: the original could not be kept.	{} não foi aberto: não foi possível manter o original.
 {} was repaired. The files as they were: {}	{} foi reparado. Os arquivos como estavam: {}
 {} was taken there and is now {}.	{} já estava em uso lá e agora é {}.
 {} was written without what another program changed, and the project stays where it was: {}	{} foi gravado sem o que outro programa alterou, e o projeto permanece onde estava: {}
@@ -4092,6 +4123,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {}: {} addresses changed	{}: {} endereços alterados
 {}: {} changes in the open project (not saved yet)	{}: {} alterações no projeto aberto (ainda não salvas)
 {}: {} changes saved	{}: {} alterações salvas
+{}: {} east, {} north, {}° from north	{}: {} a leste, {} a norte, {}° a partir do norte
 {}: {} holes, {} cutouts	{}: {} furos, {} recortes
 {}: {} is on	{}: {} está ativo
 {}: {} slots, ports {}	{}: {} slots, portas {}

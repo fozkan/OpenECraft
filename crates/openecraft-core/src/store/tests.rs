@@ -859,6 +859,29 @@ fn a_full_save_finishes_a_stopped_fold_first() {
     assert!(!fs.exists(&dir.join(fold::JOURNAL)) && !fs.exists(&dir.join(format!("{page}.tmp"))));
 }
 
+/// What a save of another project keeps first: the project files and folders of an older format alone.
+#[test]
+fn the_older_format_of_a_project_at_a_place_is_known() {
+    let dir = temp_dir("older-at");
+    let mut json: serde_json::Value = serde_json::from_str(&demo_project().to_json()).unwrap();
+    let file = dir.join("plant.oec");
+    let index = dir.join("plant").join("project.json");
+    let manifest = dir.join("plant").join("plant.oecproj");
+    std::fs::write(&file, json.to_string()).unwrap();
+    ProjectFolderStore::create(&manifest, &demo_project()).unwrap();
+    std::fs::write(dir.join("notes.oec"), "no project").unwrap();
+    for path in [&file, &manifest, &dir.join("notes.oec"), &dir.join("missing.oec")] {
+        assert_eq!(older_at(path), None, "{}", path.display());
+    }
+    json["format"] = 2.into();
+    std::fs::write(&file, json.to_string()).unwrap();
+    let mut json: serde_json::Value = serde_json::from_slice(&std::fs::read(&index).unwrap()).unwrap();
+    json["project"]["format"] = 2.into();
+    std::fs::write(&index, json.to_string()).unwrap();
+    assert_eq!([older_at(&file), older_at(&manifest)], [Some(2.into()); 2]);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// Every project is written in [`FORMAT`]: no file of it is raised, an older file was asked about
 /// when it was opened, a missing one is none; the original of either is kept beside it.
 #[test]

@@ -278,3 +278,25 @@ fn copying_the_cover_template_and_laying_out_a_cover_sheet_are_one_step_each() {
     assert!(openecraft_core::cover::own_layout(&session.prj, &session.prj.pages[0]));
     no_step(&mut session, |s| assert!(pages_step(s, Step::EditCover(0)).is_err()));
 }
+
+/// Roadmap 3.7: the list shows every frame once under its paper size, the number beside a shipped one.
+#[test]
+fn the_list_of_plot_frames_shows_paper_sizes_and_numbers() {
+    let session = with_frames(vec![PlotFrame { name: "Own".into(), paper: Paper::A3, landscape: true, ..Default::default() }]);
+    let ctx = Context::default();
+    let input = RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, egui::vec2(600.0, 900.0))), ..Default::default() };
+    let mut clicked = None;
+    let out = ctx.run_ui(input, |ui| clicked = frame_choices(ui, &session.prj, "Own", str::to_string));
+    let mut shown = Vec::new();
+    for s in &out.shapes {
+        if let egui::Shape::Text(t) = &s.shape {
+            shown.push(t.galley.text().to_string());
+        }
+    }
+    out.drop_without_applying_deltas();
+    assert_eq!(clicked, None);
+    let at = |text: &str| shown.iter().position(|t| t == text).unwrap_or_else(|| panic!("{text} in {shown:?}"));
+    assert_eq!(shown.iter().filter(|t| *t == "Own").count(), 1);
+    assert!(at("Own") < at("A3 landscape") && at("A3 landscape") < at("A3.landscape.1") && at("A3.landscape.1") < at("A4 landscape"), "{shown:?}");
+    assert!(shown.iter().any(|t| t.starts_with("A3 – ")), "{shown:?}");
+}

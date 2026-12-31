@@ -602,16 +602,13 @@ the licence or source is missing	lisenssi tai lähde puuttuu
 the manufacturer '{}' is spelled '{}' in the other parts	valmistaja '{}' on kirjoitettu muissa osissa muodossa '{}'
 the manufacturer is missing	valmistaja puuttuu
 the order number is missing: fill in the manufacturer's ordering code; the part number is '{}', a dot and the order number	tilausnumero puuttuu: täytä valmistajan tilauskoodi; osanumero on '{}', piste ja tilausnumero
+the part number '{}' consists of dots only	osanumero '{}' koostuu vain pisteistä
 the part number '{}' differs from '{}' only in case	osanumero '{}' eroaa osanumerosta '{}' vain kirjainkooltaan
 the part number '{}' has '{}' after the manufacturer prefix, not the order number '{}': change the number to '{}.{}'	osanumerossa '{}' on valmistajaetuliitteen jälkeen '{}' eikä tilausnumero '{}': muuta numero muotoon '{}.{}'
-the part number '{}' has a path segment '.' or '..'	osanumero '{}' sisältää polkusegmentin '.' tai '..'
-the part number '{}' has an empty path segment	osanumero '{}' sisältää tyhjän polkusegmentin
 the part number '{}' has no manufacturer prefix before the order number '{}': change the number to '{}.{}'	osanumerossa '{}' ei ole valmistajaetuliitettä ennen tilausnumeroa '{}': muuta numero muotoon '{}.{}'
-the part number '{}' holds a backslash	osanumero '{}' sisältää kenoviivan
 the part number '{}' holds a control character	osanumero '{}' sisältää ohjausmerkin
 the part number '{}' is given twice	osanumero '{}' on annettu kahdesti
 the part number '{}' is the type number '{}' and has no manufacturer prefix: change the number to '{}.{}'	osanumero '{}' on tyyppinumero '{}' eikä siinä ole valmistajaetuliitettä: muuta numero muotoon '{}.{}'
-the part number '{}' starts or ends with '/'	osanumero '{}' alkaa tai päättyy merkkiin '/'
 the part number '{}' starts or ends with blanks	osanumero '{}' alkaa tai päättyy välilyönteihin
 the part number '{}' starts with '{}', not with the manufacturer code '{}' of '{}': change the number to '{}.{}', or change the manufacturer to match the prefix '{}'	osanumero '{}' alkaa merkkijonolla '{}', ei valmistajakoodilla '{}' (valmistaja '{}'): muuta numero muotoon '{}.{}' tai vaihda valmistaja vastaamaan etuliitettä '{}'
 the part number '{}' uses the type number '{}' instead of the order number '{}': change the number to '{}.{}'	osanumero '{}' käyttää tyyppinumeroa '{}' tilausnumeron '{}' sijaan: muuta numero muotoon '{}.{}'
@@ -655,6 +652,7 @@ user, workstation or company	user, workstation tai company
 {} is no script of steps as JSON: {}	{} ei ole JSON-muotoinen vaiheskripti: {}
 {} is not a device of the circuit	{} ei ole virtapiirin laite
 {} is not the key of a host: 64 hexadecimal digits, as the host's program shows it	{} ei ole isännän avain: 64 heksadesimaalinumeroa sellaisena kuin isännän ohjelma sen näyttää
+{} is not written, as its original cannot be kept beside it: {}. Write the project to another folder: give save_project a path or convert_project an output there	Kohdetta {} ei kirjoiteta, koska alkuperäistä ei voi säilyttää sen vieressä: {}. Kirjoita projekti toiseen kansioon: anna sieltä path komennolle save_project tai output komennolle convert_project
 {} is the project folder open here: change it with the tools, or open another project first	{} on täällä avoinna oleva projektikansio: muuta sitä työkaluilla tai avaa ensin toinen projekti
 {} more	{} lisää
 {} more, listed by: {}	{} lisää, luettelee: {}

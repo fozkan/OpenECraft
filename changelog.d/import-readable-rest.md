@@ -1,0 +1,1 @@
+- **An import keeps what it can read:** when an importer of a plugin hands over an element the program cannot read, only that element is left out and named after the import. Before, the whole import failed.

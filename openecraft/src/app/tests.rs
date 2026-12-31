@@ -646,6 +646,38 @@ fn a_recovery_copy_of_an_older_project_file_asks_at_the_start() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// The original of the project of the last session cannot be kept: offered as a copy, which Save puts elsewhere.
+#[test]
+fn a_restored_older_project_whose_original_cannot_be_kept_goes_on_as_a_copy() {
+    let dir = std::env::temp_dir().join(format!("openecraft-app-{}-restored-copy", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    // The name of the kept original is longer than file systems allow (255 characters).
+    let (file, split) = (dir.join(format!("{}.oec", "x".repeat(243))), dir.join("x".repeat(250)).join("plant.oecp"));
+    let old = r#"{ "info": { "name": "Old" }, "pages": [], "next_id": 1 }"#;
+    std::fs::write(&file, old).unwrap();
+    openecraft_core::store::FolderStore::create(&split, &Project::default()).unwrap();
+    let mut index: serde_json::Value = serde_json::from_slice(&std::fs::read(&split).unwrap()).unwrap();
+    index["project"]["format"] = 2.into();
+    std::fs::write(&split, index.to_string()).unwrap();
+    for (path, unsaved) in [(&file, false), (&file, true), (&split, false), (&split, true)] {
+        let before = std::fs::read(path).unwrap();
+        let storage = restored(path, unsaved);
+        let mut cc = eframe::CreationContext::_new_kittest(egui::Context::default());
+        cc.storage = Some(&storage);
+        let mut app = App::new(&cc);
+        for copy in [false, true] {
+            let up = app.upgrade.discard().expect("the question waits");
+            assert_eq!(up.copy, copy, "{}", up.question);
+            app.agree_upgrade(&cc.egui_ctx, up);
+        }
+        assert_eq!((app.session.file_name.clone(), app.upgrade.pending().is_none(), errors(&app)), (None, true, Vec::new()));
+        assert!(app.session.dirty() || !unsaved);
+        assert_eq!(std::fs::read(path).unwrap(), before);
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// The storage of a start-up whose last session restores `file` (`unsaved`: with changes).
 fn restored(file: &std::path::Path, unsaved: bool) -> Memory {
     let mut storage = Memory::default();

@@ -101,6 +101,7 @@ pub mod plugs_ui;
 pub mod tables_ui;
 pub mod pages_ui;
 pub mod page_dnd;
+pub mod page_move_ui;
 pub mod sections_ui;
 pub mod working_sections_ui;
 pub mod potentials_ui;

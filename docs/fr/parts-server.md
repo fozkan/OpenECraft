@@ -226,8 +226,10 @@ ghcr.io/nilres/openecraft-parts-server` (voir [installation](installation.md)).
   caractères, les autres champs au plus 256 (description, note, caractéristiques
   techniques, homologations et fiche technique 20000), le catalogue qu'un article nomme
   doit exister, et un import refuse un fichier qui contient deux fois un numéro d'article.
-  Un `/` dans le numéro est conservé (`TB.LNPG/M63`) ; un `\`, un `/` au début ou à la
-  fin, `//` et un segment de chemin `.` ou `..` sont refusés. Lorsque le fabricant a un
+  Un `/` dans le numéro est conservé (`TB.LNPG/M63`, `PXC.0825670:/` ; `PXC.0825670` et `PXC.0825670:/` sont deux articles) ; un `\`, un `/`
+  au début ou à la fin, `//` et un segment de chemin `.` ou `..` le sont aussi, parce
+  que le fichier de l'article les écrit en `%XX`. Un numéro vide, un numéro fait de points seulement, un caractère de
+  commande et des espaces au début ou à la fin sont refusés. Lorsque le fabricant a un
   code connu, le numéro commence par ce code. Un serveur des articles partagés exige aussi
   un numéro de commande et un numéro de type, et le numéro est ce préfixe, un point et le
   numéro de commande. Lorsqu'un fabricant n'a qu'un seul identifiant, le numéro de type

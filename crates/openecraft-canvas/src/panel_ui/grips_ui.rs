@@ -1,6 +1,7 @@
 //! Grips in the front view: the one selected cutout or opening of the face shown, the
-//! routing reservation or path selected over the mounting plate. Dragging a grip
-//! changes the size of a cutout or reservation, the corner of a path.
+//! routing reservation or path selected over the mounting plate, the dimension selected.
+//! Dragging a grip changes the size of a cutout or reservation, the corner of a path, an
+//! end or the line of a dimension.
 
 use openecraft_core::engine::CopyOnWrite;
 use openecraft_core::routing3d::RoutingPathExt;
@@ -23,6 +24,8 @@ pub(super) enum GripDrag {
     Reservation { from: Reservation, grip: Grip },
     /// The corner of a routing path.
     Path { id: u64, corner: usize },
+    /// An end (0, 1) or the line (2) of a dimension.
+    Dimension { id: u64, point: usize },
 }
 
 /// What the grips shown belong to.
@@ -31,11 +34,12 @@ enum Target {
     Item(u64),
     Reservation(u64),
     Path(u64),
+    Dimension(u64),
 }
 
 impl PanelUi {
     /// Screen ↔ face coordinates of the front view in `rect`.
-    fn face_transforms(&self, prj: &Project, ei: usize, rect: Rect) -> (impl Fn(Pos2) -> P + Copy, impl Fn(P) -> Pos2 + Copy) {
+    pub(super) fn face_transforms(&self, prj: &Project, ei: usize, rect: Rect) -> (impl Fn(Pos2) -> P + Copy, impl Fn(P) -> Pos2 + Copy) {
         let (offset, zoom) = (self.offset, self.zoom);
         let fm = prj.layout.enclosures[ei].face_offset(self.face);
         let mirror = self.mirror(&prj.layout.enclosures[ei]);
@@ -57,6 +61,10 @@ impl PanelUi {
             return None;
         }
         let e = &prj.layout.enclosures[ei];
+        if let Some(d) = self.dimension_selected(prj, ei) {
+            let grips = super::dimensions_ui::grips(&d).into_iter().enumerate().map(|(i, q)| (Grip::Point(i), q)).collect();
+            return Some((Handles::new(grips, None, 0.0, to_screen), Target::Dimension(d.id)));
+        }
         let margin = e.face_offset(Face::Plate);
         let over_plate = |q: P| to_screen(q - margin);
         if let Some(id) = self.selected_object.filter(|_| self.face == Face::Plate) {
@@ -89,36 +97,49 @@ impl PanelUi {
                 Some((grip, Target::Item(id))) => e.item(id).map(|from| GripDrag::Item { from: Box::new(from.clone()), grip }),
                 Some((grip, Target::Reservation(id))) => e.reservations.iter().find(|r| r.id == id).map(|from| GripDrag::Reservation { from: from.clone(), grip }),
                 Some((Grip::Point(corner), Target::Path(id))) => Some(GripDrag::Path { id, corner }),
-                _ => None,
+                Some((Grip::Point(point), Target::Dimension(id))) => Some(GripDrag::Dimension { id, point }),
+                // The line of the selected dimension is taken anywhere.
+                _ => ui.input(|i| i.pointer.press_origin()).and_then(|s| self.dimension_at(prj, ei, to_face(s))).filter(|id| self.shut.is_none() && self.tool == super::Tool::Select && self.selected_dimension == Some(*id)).map(|id| GripDrag::Dimension { id, point: 2 }),
             };
         }
         let Some(drag) = &self.grip_drag else { return false };
         let ptr = ui.input(|i| i.pointer.hover_pos()).or_else(|| resp.interact_pointer_pos());
         // The grip goes where the pointer is: a frame it did not move in writes nothing.
         if let Some(s) = ptr.filter(|_| ui.input(|i| i.pointer.delta() != egui::Vec2::ZERO)) {
-            let q = to_face(s);
-            let q = p(panel::snap(q.x), panel::snap(q.y));
+            let raw = to_face(s);
+            if let GripDrag::Dimension { id, point } = drag {
+                let (id, point) = (*id, *point);
+                self.drag_dimension(prj, ei, id, point, raw);
+                // Let go while it moves: the drag ends in this frame.
+                if !ui.input(|i| i.pointer.button_down(PointerButton::Primary)) {
+                    self.grip_drag = None;
+                }
+                return true;
+            }
+            let units = prj.layout.units;
+            let q = p(panel::snap(raw.x), panel::snap(raw.y));
             let e = &mut prj.write().layout.enclosures[ei];
             let margin = e.face_offset(Face::Plate);
             match drag {
                 GripDrag::Item { from, grip } => {
                     if let Some(it) = e.items.iter_mut().find(|i| i.id == from.id) {
                         panel_grips::drag_item(it, from, *grip, q);
-                        self.status = format!("{:.0} × {:.0} mm", it.w, it.h);
+                        self.status = units.size(&[it.w, it.h]);
                     }
                 }
                 GripDrag::Reservation { from, grip } => {
                     if let Some(r) = e.reservations.iter_mut().find(|r| r.id == from.id) {
                         panel_grips::drag_reservation(r, from, *grip, q + margin);
-                        self.status = format!("{:.0} × {:.0} mm", r.max[0] - r.min[0], r.max[1] - r.min[1]);
+                        self.status = units.size(&[r.max[0] - r.min[0], r.max[1] - r.min[1]]);
                     }
                 }
                 GripDrag::Path { id, corner } => {
                     if let Some(path) = e.paths.iter_mut().find(|x| x.id == *id) {
                         panel_grips::drag_path_corner(path, *corner, q + margin);
-                        self.status = format!("{:.0} mm", path.length());
+                        self.status = units.length(path.length());
                     }
                 }
+                GripDrag::Dimension { .. } => {}
             }
         }
         if !ui.input(|i| i.pointer.button_down(PointerButton::Primary)) {
@@ -136,7 +157,7 @@ impl PanelUi {
         let Some((h, _)) = self.grip_handles(prj, ei, to_screen) else { return };
         let dragging = match &self.grip_drag {
             Some(GripDrag::Item { grip, .. } | GripDrag::Reservation { grip, .. }) => Some(Handle::Grip(*grip)),
-            Some(GripDrag::Path { corner, .. }) => Some(Handle::Grip(Grip::Point(*corner))),
+            Some(GripDrag::Path { corner, .. } | GripDrag::Dimension { point: corner, .. }) => Some(Handle::Grip(Grip::Point(*corner))),
             None => None,
         };
         let hover = resp.hover_pos().filter(|_| dragging.is_none() && self.drag.is_none()).and_then(|s| h.hit(s));

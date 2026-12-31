@@ -22,8 +22,13 @@ pub struct Placed<'a> {
     shown: FaceView,
     /// The top left corner of the view on the page.
     corner: P,
-    /// The room its title takes above it: what is dimensioned above the view stands above that.
+    /// The room its title and the dimensions of the layout take above it: what is dimensioned above the view stands
+    /// above that.
     title: f32,
+    /// The room the dimensions of the layout take beside the view, mm on the page: left and above in `min`, right and
+    /// below in `max`.
+    beside: R,
+    units: crate::panel::LayoutUnits,
 }
 
 /// The room a title takes above its view beside its own height, mm, and the height reckoned for one made to fit.
@@ -43,18 +48,25 @@ pub fn all_placed(prj: &Project, page_i: usize) -> Vec<Option<Placed<'_>>> {
     let titles = super::face_views::Titles::of_page(prj, page, &views);
     let one = |(view, r): (FaceView, R)| {
         let e = super::view_enclosure(prj, page.kind, &view)?;
-        Some(Placed::new(view, e, r.min, page, &titles))
+        Some(Placed::new(prj, view, e, r.min, page, &titles))
     };
     views.into_iter().zip(rects).map(one).collect()
 }
 
 impl<'a> Placed<'a> {
     /// The view with its top left corner at `corner` of the page.
-    pub(super) fn new(view: FaceView, e: &'a Enclosure, corner: P, page: &Page, titles: &super::face_views::Titles) -> Placed<'a> {
+    pub(super) fn new(prj: &Project, view: FaceView, e: &'a Enclosure, corner: P, page: &Page, titles: &super::face_views::Titles) -> Placed<'a> {
         let part = view_part(e, &view);
         let shown = page.mounting_defaults.applied(&view);
-        let title = if titles.title(e, &shown).is_empty() { 0.0 } else { TITLE_ROOM + shown.title_height.filter(|h| *h > 0.0).unwrap_or(TITLE_HEIGHT) };
-        Placed { view, e, part, shown, corner, title }
+        let extent = super::part_extent(prj, e, view.face, part);
+        let k = 1.0 / view.scale.max(0.1);
+        let beside = R { min: (part.min - extent.min) * k, max: (extent.max - part.max) * k };
+        let title = beside.min.y + if titles.title(e, &shown).is_empty() { 0.0 } else { TITLE_ROOM + shown.title_height.filter(|h| *h > 0.0).unwrap_or(TITLE_HEIGHT) };
+        Placed { view, e, part, shown, corner, title, beside, units: prj.layout.units }
+    }
+
+    pub(super) fn beside(&self) -> R {
+        self.beside
     }
 
     /// Where a dimension line whose place is `q` is drawn: one above the view stands above its title too.
@@ -153,7 +165,15 @@ impl<'a> Placed<'a> {
         let (r, v) = (self.part, &self.shown);
         let mut out = Vec::new();
         for (which, of, a, b) in [(DimRef::Width, &v.overall_width, r.min, p(r.max.x, r.min.y)), (DimRef::Height, &v.overall_height, r.min, p(r.min.x, r.max.y))] {
-            let (side, offset) = (of.side.unwrap_or_default(), of.offset.unwrap_or(OverallDim::OFFSET));
+            let side = of.side.unwrap_or_default();
+            // At its usual distance it stands outside the dimensions of the layout; above the view it is lifted anyway.
+            let taken = match (which == DimRef::Width, side == DimSide::Far) {
+                (true, true) => 0.0,
+                (true, false) => self.beside.max.y,
+                (false, true) => self.beside.max.x,
+                (false, false) => self.beside.min.x,
+            };
+            let offset = of.offset.unwrap_or(OverallDim::OFFSET + taken);
             if !v.overall || side == DimSide::None {
                 continue;
             }
@@ -180,7 +200,7 @@ impl<'a> Placed<'a> {
     /// The room its dimensions take below the view, in mm on the page.
     pub(super) fn room_below(&self) -> f32 {
         let bottom = self.corner.y + self.part.height() * self.k();
-        self.dims().iter().fold(0.0_f32, |under, (_, dim)| {
+        self.dims().iter().fold(self.beside.max.y, |under, (_, dim)| {
             let dm = self.dimension(dim);
             let line = graphics::dim_geom(&dm).line;
             let (at, angle) = text_place(&dm, &dim.look);
@@ -299,7 +319,14 @@ pub(super) fn draw(d: &mut dyn Draw, view: &Placed, dim: &FaceDim) {
     let ink = dim.look.color.map_or(Ink::Line, Ink::Color);
     let look = &dim.look;
     draw_lines(d, &graphics::dim_geom(&dm), look, ink);
-    let text = if look.text.is_empty() { look.unit.unwrap_or_default().text(length(dim), look.decimals.unwrap_or_default()) } else { look.text.clone() };
+    let unit = look.unit.unwrap_or_default();
+    let text = if !look.text.is_empty() {
+        look.text.clone()
+    } else if unit == crate::model::DimUnit::None && view.units != crate::panel::LayoutUnits::Millimetres {
+        view.units.dimension(length(dim))
+    } else {
+        unit.text(length(dim), look.decimals.unwrap_or_default())
+    };
     let (at, angle) = text_place(&dm, &dim.look);
     let style = TextStyle { angle, ..TextStyle::plain(text_height(&dim.look), Anchor::Center, VAnchor::Middle) };
     d.styled_text(at, &text, &style, if ink == Ink::Line { Ink::Text } else { ink });

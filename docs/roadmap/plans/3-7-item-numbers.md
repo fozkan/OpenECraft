@@ -97,6 +97,9 @@ tested.
   No scheme applies to it: a library belongs to no project.
 - **Slice 2, part 6:** the project feature `item_numbers`; editing a scheme in the generic editor of the scheme kinds
   (#1126).
-- **Slice 3:** the device list by product group; the Forms pane by frame and form numbers.
+- **Slice 3, part 1 (built):** the plot frames in the Forms pane and in the page properties are listed by paper size and
+  orientation (`item_numbers::plot_frames`), the number beside a shipped one. Title blocks and reports keep their order:
+  their numbers (`title_block.1`, `<report kind>.1`) say no more than their names.
+- **Slice 3, part 2:** the device list by product group, once F04.13 (#2309) has built it.
 - **Slice 4:** sort keys for drag-to-reorder in the tree; the item number as the key 3.6 resolves by.
 - **Slice 5:** the website's symbol pages by segment, with redirects from the old addresses.

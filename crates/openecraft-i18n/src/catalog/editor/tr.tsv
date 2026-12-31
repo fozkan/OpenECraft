@@ -466,6 +466,7 @@ Changes of agents run without asking	Ajanların değişikliklerini sormadan uygu
 Changes since revision {}	{} revizyonundan bu yana değişiklikler
 Changes the page order; the name stays	Sayfa sırasını değiştirir; ad aynı kalır
 Changes the tag of all functions of this device	Bu cihazın tüm fonksiyonlarının etiketini değiştirir
+Channels	Kanallar
 Chat with an AI model of your choice that reads the project and changes it with your approval	Projeyi okuyan ve onayınızla değiştiren, seçtiğiniz bir yapay zeka modeliyle sohbet edin
 Chats	Sohbetler
 Check ({} errors)	Kontrol ({} hata)
@@ -715,6 +716,7 @@ Cores 1, 2, 3 … for the wires crossed, plus GNYE	Kesişen teller için 1, 2, 3
 Corner {}	Köşe {}
 Corner: two wires at a right angle; with Auto-connect on, connection points facing its arms are wired to it	Köşe: dik açılı iki tel; otomatik bağlama açıkken kollarına bakan bağlantı noktaları ona bağlanır
 Correct the element in its field, or switch to the Text tab to drop it.	Öğeyi alanında düzeltin veya atmak için Metin sekmesine geçin.
+Correct the tags in red to number the devices.	Cihazları numaralandırmak için kırmızı etiketleri düzeltin.
 Counted as 0 kg, no part: {}	0 kg sayıldı, parçası yok: {}
 Counted as 0 kg, no weight: {}	0 kg sayıldı, ağırlığı yok: {}
 Counter-clockwise, e.g. 90 for texts running upwards	Saat yönünün tersine, ör. yukarı doğru giden metinler için 90
@@ -759,7 +761,7 @@ Cut length step	Kesim uzunluğu adımı
 Cut length step cables	Kesim uzunluğu adımı kablolar
 Cut length step tubes	Kesim uzunluğu adımı tüpler
 Cut length step wires	Kesim uzunluğu adımı teller
-Cutout {} × {} mm	Kesim {} × {} mm
+Cutout {}	Kesim {}
 Cutting allowance per end	Uç başına kesme payı
 Cycle time	Çevrim süresi
 DC leads	DC kabloları
@@ -898,6 +900,9 @@ Diameter of the rod	Çubuğun çapı
 Dictionary for translators: one column per language	Çevirmenler için sözlük: dil başına bir sütun
 Digits	Basamak
 Dimension	Ölçü
+Dimension the height between two points of the face shown: click both, then where the line goes; an end on a point of an item follows it	Gösterilen yüzeyin iki noktası arasındaki yüksekliği ölçülendirir: ikisine, sonra çizginin yerine tıklayın; bir öğenin noktasındaki uç onu izler
+Dimension the straight distance between two points of the face shown: click both, then where the line goes; an end on a point of an item follows it	Gösterilen yüzeyin iki noktası arasındaki düz uzaklığı ölçülendirir: ikisine, sonra çizginin yerine tıklayın; bir öğenin noktasındaki uç onu izler
+Dimension the width between two points of the face shown: click both, then where the line goes; an end on a point of an item follows it	Gösterilen yüzeyin iki noktası arasındaki genişliği ölçülendirir: ikisine, sonra çizginin yerine tıklayın; bir öğenin noktasındaki uç onu izler
 Dimensions the view selected on the mounting layout page	Montaj planı sayfasında seçili görünüşü ölçülendirir
 Directed T-junction: where three wires meet, names the device the two wires of the connection start from and the order of their targets	Yönlü T parçası: üç telin birleştiği yerde bağlantının iki telinin çıktığı cihazı ve hedeflerinin sırasını belirler
 Directed crossing: connects the two wires crossing there; each end of its line is wired straight on first and across second	Yönlü kesişme: orada kesişen iki teli bağlar; çizgisinin her ucu önce düz, sonra enine bağlanır
@@ -906,6 +911,7 @@ Direction of view	Bakış yönü
 Direction the modules face, counter-clockwise seen from above (0: towards the front)	Modüllerin baktığı yön, yukarıdan bakıldığında saat yönünün tersine (0: öne doğru)
 Dirt on the glass	Camdaki kir
 Discard draft	Taslağı at
+Discard the corrected tags	Düzeltilen etiketleri at
 Disconnection of distribution circuits	Dağıtım devrelerinin açması
 Disconnection of final circuits	Son devrelerin açması
 Distance	Mesafe
@@ -913,6 +919,7 @@ Distance from devices, rails and busbars	Cihazlara, raylara ve baralara olan mes
 Distance in mm	Mesafe (mm)
 Distance of signals and fluids from power	Sinyallerin ve akışkanların güç hatlarına olan mesafesi
 Distance of the dimension line on the page	Ölçü çizgisinin sayfadaki uzaklığı
+Distance of the line	Çizginin uzaklığı
 Distance of the opening from the left end of the wall, seen from inside the room	Açıklığın, odanın içinden bakıldığında duvarın sol ucuna uzaklığı
 Distance of the points	Noktaların aralığı
 Distance of the sheet from the face it is parallel to: the length of the stand-offs of a plate	Sacın paralel olduğu yüzeye uzaklığı: bir plakanın mesafe parçalarının uzunluğu
@@ -1087,6 +1094,7 @@ End point	Bitiş noktası
 Enter a user name: other users see it on your locks.	Bir kullanıcı adı girin: diğer kullanıcılar bunu kilitlerinizde görür.
 Enter coordinates	Koordinat gir
 Enter coordinates…	Koordinat gir…
+Enter the structure whose devices are to be numbered.	Cihazları numaralandırılacak yapıyı girin.
 Entry	Giriş
 Equal centre distances horizontally	Yatayda eşit merkez aralığı
 Equal centre distances vertically	Dikeyde eşit merkez aralığı
@@ -1293,6 +1301,7 @@ Generic	Genel
 German zones (DIN 18015-3)	Alman bölgeleri (DIN 18015-3)
 Getting started	Başlarken
 Give new ID	Yeni kimlik ver
+Give these pages the next free numbers	Bu sayfalara sonraki boş numaraları ver
 Gives all of them the style shown here	Hepsine burada görünen stili verir
 Gives all of them the title, visibility, tags, gaps and overall dimensions shown here	Hepsine burada görünen başlığı, görünürlüğü, etiketleri, boşlukları ve toplam ölçüleri verir
 Gives the devices whose letters do not fit the code of their class (all their functions); a tag that is taken gets the next number	Harfleri uymayan cihazlara sınıflarının kodunu verir (tüm fonksiyonlarına); kullanılmış bir etiket bir sonraki numarayı alır
@@ -1610,6 +1619,7 @@ Length of a shield pigtail where there is no shield clamp	Ekran kelepçesi olmay
 Length of the arrows or strokes on the page; arrows that do not fit stand outside	Okların veya çizgilerin sayfadaki uzunluğu; sığmayan oklar dışarıda durur
 Length of the rod	Kazığın uzunluğu
 Length of wires that are not routed in the panel layout	Pano yerleşiminde yönlendirilmemiş tellerin uzunluğu
+Length {}	Uzunluk {}
 Length {} mm	Uzunluk {} mm
 Let AI agents use the open project	Yapay zeka ajanlarının açık projeyi kullanmasına izin ver
 Let go	Serbest bırak
@@ -1801,11 +1811,13 @@ Move right in the 3D view (held)	3B görünümde sağa git (basılı tut)
 Move selection by	Seçimi şu kadar taşı
 Move selection by…	Seçimi taşı…
 Move the devices of this page into the new structure	Bu sayfanın cihazlarını yeni yapıya taşı
+Move the devices on these pages into the new structure	Bu sayfalardaki cihazları yeni yapıya taşı
 Move the selection or the keyboard cursor down by one increment	Seçimi veya klavye imlecini bir artış aşağı taşı
 Move the selection or the keyboard cursor left by one increment	Seçimi veya klavye imlecini bir artış sola taşı
 Move the selection or the keyboard cursor right by one increment	Seçimi veya klavye imlecini bir artış sağa taşı
 Move the selection or the keyboard cursor up by one increment	Seçimi veya klavye imlecini bir artış yukarı taşı
 Move to section	Bölüme taşı
+Move to structure	Yapıya taşı
 Move to window	Pencereye taşı
 Move up	Yukarı taşı
 Move up in the 3D view (held)	3B görünümde yukarı git (basılı tut)
@@ -1815,6 +1827,7 @@ Moved symbols pull their wires along and moved wires stay on the connection poin
 Moves back	Geri gidiyor
 Moves forward	İleri gidiyor
 Moves to the top level as page {}	En üst düzeye {} sayfası olarak geçer
+Moves to {}	{} içine taşınır
 Moves to {} as page {}	{} bölümüne {} sayfası olarak geçer
 Moving	Taşıma
 Multi-line	Çok hatlı
@@ -1912,6 +1925,7 @@ New, empty placement scheme	Yeni, boş yerleştirme şeması
 Newer in the project	Projede daha yeni
 Newer in the target	Hedefte daha yeni
 Newer version: {}	Daha yeni sürüm: {}
+New…	Yeni…
 Next free contact numbers on this device	Bu cihazdaki sonraki boş kontak numaraları
 Next handle of the layout item being moved or placed	Taşınan veya yerleştirilen yerleşim öğesinin sonraki tutma noktası
 Next item	Sonraki öğe
@@ -2068,6 +2082,7 @@ On startup	Başlangıçta
 On the centre line, straight from the luminaires that shine in emergency operation	Orta çizgide, doğrudan acil durum işletiminde yanan armatürlerden
 On the roof, joined to the air-termination conductors; move it to its place	Çatıda, yakalama iletkenlerine bağlı; yerine taşıyın
 One category a line, shown first in this order	Satır başına bir kategori, bu sırayla önce gösterilir
+One counter for different identifying letters (-K1, -KT2, -KA3)	Farklı tanıtıcı harfler için tek sayaç (-K1, -KT2, -KA3)
 One format per line: objects equal in all of them share a row	Satır başına bir format: hepsinde eşit olan nesneler bir satırı paylaşır
 One leaf	Tek kanat
 One level down	Bir seviye aşağı
@@ -2083,7 +2098,10 @@ Only of the same function category	Yalnızca aynı işlev kategorisinden
 Only on pages of these types (none ticked: on all)	Yalnızca bu türdeki sayfalarda (hiçbiri işaretli değil: tümünde)
 Only parts whose function template provides the device's main function	Yalnızca fonksiyon şablonu cihazın ana fonksiyonunu sağlayan parçalar
 Only rows that pass all filters are shown	Yalnızca tüm filtrelerden geçen satırlar gösterilir
+Only tags with a question mark (pasted to number later)	Yalnızca soru işaretli etiketler (sonra numaralandırmak için yapıştırılan)
+Only the devices of a structure	Yalnızca bir yapının cihazları
 Only the largest body	Yalnızca en büyük gövde
+Only the selected devices ({})	Yalnızca seçili cihazlar ({})
 Only when filled	Yalnızca doluysa
 Only while the messages are of an earlier state and the project as it is now is analysed	Yalnızca mesajlar önceki bir duruma aitken ve projenin şimdiki hali analiz edilmişken
 Only within the structure	Yalnızca yapı içinde
@@ -2091,6 +2109,7 @@ Open a specific project	Belirli bir proje aç
 Open and save shared projects, lock pages	Paylaşılan projeleri aç ve kaydet, sayfaları kilitle
 Open archive…	Arşiv aç…
 Open arrow	Açık ok
+Open as copy	Kopya olarak aç
 Open as project	Proje olarak aç
 Open cable ducts	Kablo kanallarını aç
 Open demo project	Demo projeyi aç
@@ -2138,6 +2157,7 @@ OpenECraft {} is not installed when you close OpenECraft this time	OpenECraft {}
 OpenECraft {} is skipped	OpenECraft {} atlandı
 OpenECraft {} is up to date	OpenECraft {} güncel
 Opened {}	{} açıldı
+Opened {} as a copy: Save asks where to put the project	{} kopya olarak açıldı: Kaydet, projenin nereye konacağını sorar
 Opened {} from Vault (version {})	{} Vault'tan açıldı (sürüm {})
 Opened {} from the project server	{} proje sunucusundan açıldı
 Opening angle of the door in the 3D view	3B görünümde kapının açılma açısı
@@ -2297,7 +2317,7 @@ Pin-out	Pin dizilimi
 Pinned at the project's revision	Projenin revizyonuna sabitlendi
 Pipe run	Boru güzergâhı
 Pipe run on a wall, the ceiling or the floor of the room, along which hoses, tubes and pipes are routed: click the corners, double-click or Enter to finish	Odanın duvarında, tavanında veya zemininde, hortumların, boruların ve boru hatlarının boyunca döşendiği boru güzergâhı: köşelere tıklayın, bitirmek için çift tıklayın veya Enter'a basın
-Pipe run {} mm – double-click or Enter to finish	Boru güzergâhı {} mm – bitirmek için çift tıklayın veya Enter'a basın
+Pipe run {} – double-click or Enter to finish	Boru güzergâhı {} – bitirmek için çift tıklayın veya Enter'a basın
 Piston speed: {} m/s	Piston hızı: {} m/s
 Pitch	Eğim
 Pitch X / Y	Aralık X / Y
@@ -2693,7 +2713,7 @@ Route wires in 3D	Telleri 3D olarak yönlendir
 Routed in {}: {} m, {} bends	{} içinde yönlendirildi: {} m, {} büküm
 Routing around symbols	Sembollerin etrafından yönlendirme
 Routing path	Yönlendirme yolu
-Routing path {} mm – double-click or Enter to finish	Yönlendirme yolu {} mm – bitirmek için çift tıklayın veya Enter'a basın
+Routing path {} – double-click or Enter to finish	Yönlendirme yolu {} – bitirmek için çift tıklayın veya Enter'a basın
 Routing paths	Yönlendirme yolları
 Routing the cables and wires again… the routes shown are from before the last change	Kablolar ve teller yeniden güzergahlanıyor… gösterilen güzergahlar son değişiklikten öncesine ait
 Row	Satır
@@ -2843,6 +2863,7 @@ Select device	Cihaz seç
 Select none	Hiçbirini seçme
 Select objects on the page first	Önce sayfada nesneleri seçin
 Select on this page	Bu sayfada seç
+Select the devices to number on the page.	Numaralandırılacak cihazları sayfada seçin.
 Select wire	Teli seç
 Select wires on this page	Bu sayfadaki telleri seç
 Selection ({})	Seçim ({})
@@ -3593,6 +3614,8 @@ Undo list	Geri alma listesi
 Undo {} steps	{} adımı geri al
 Unexpected answer of the service: {}	Hizmetten beklenmeyen yanıt: {}
 Ungroup	Gruplamayı kaldır
+Units of the dimensions and of the sizes shown in the 2D views and on mounting layout pages, for all enclosures; sizes are entered in mm	2B görünümlerde ve montaj yerleşimi sayfalarında gösterilen ölçülerin birimleri, tüm panolar için; ölçüler mm olarak girilir
+Units of the layout	Yerleşimin birimleri
 Unknown connection	Bilinmeyen bağlantı
 Unknown harness	Bilinmeyen kablo demeti
 Unlock all	Tümünün kilidini aç
@@ -3683,6 +3706,7 @@ Wall {}, {}	Duvar {}, {}
 Wall {}, {} m: drag to move it, a double-click shows it to equip it	Duvar {}, {} m: taşımak için sürükleyin, donatmak için çift tıklayarak gösterin
 Wall {}, {} m: the wall shown in the wall view (highlighted); drag to move it	Duvar {}, {} m: duvar görünümünde gösterilen duvar (vurgulu); taşımak için sürükleyin
 Wall {}, {}, to another room	Duvar {}, {}, başka bir odaya
+Wall {}: moved by {}	Duvar {}: {} taşındı
 Wall-mounted part	Duvara monte parça
 Walls	Duvarlar
 Walls and ceiling	Duvarlar ve tavan
@@ -3726,6 +3750,7 @@ Whole building	Tüm bina
 Whole line-up	Tüm sıra
 Whole page	Sayfanın tamamı
 Whole page: {}	Sayfanın tamamı: {}
+Whole project	Tüm proje
 Whole words	Tam sözcükler
 Width / going	Genişlik / basamak
 Width / height (mm)	Genişlik / yükseklik (mm)
@@ -3767,6 +3792,7 @@ Wiring space between devices and ducts	Cihazlar ve kanallar arasındaki kablolam
 With a user account of the server; replaces the access token	Sunucunun bir kullanıcı hesabıyla; erişim belirtecinin yerini alır
 With daylight	Gün ışığıyla
 With everything below it	Altındaki her şeyle birlikte
+With everything below it: =A1 takes the devices of =A1.P2 too	Altındaki her şeyle birlikte: =A1, =A1.P2 cihazlarını da alır
 With its middle where the roof was clicked in the 3D view	Ortası 3B görünümde çatıya tıklanan yerde
 With the current pages; the approvals so far become void	Geçerli sayfalarla; şimdiye kadarki onaylar geçersiz olur
 With values only	Yalnızca değerli olanlar
@@ -3798,11 +3824,12 @@ Writing…	Yazıyor…
 Written above the view; these fields are filled in: {}	Görünümün üstüne yazılır; şu alanlar doldurulur: {}
 Written below the view; these fields are filled in: {}	Görünümün altına yazılır; şu alanlar doldurulur: {}
 X axis	X ekseni
-X {}  Y {} mm · {}	X {}  Y {} mm · {}
+X {}  Y {} · {}	X {}  Y {} · {}
 Y axis	Y ekseni
 YYYY-MM-DD	YYYY-AA-GG
 Year	Yıl
 Year of weather of {} read	{} hava durumu yılı okundu
+You can open it as a copy: the original stays as it is, and Save asks where to put the project.	Kopya olarak açabilirsiniz: orijinal olduğu gibi kalır ve Kaydet, projenin nereye konacağını sorar.
 You may only view this project.	Bu projeyi yalnızca görüntüleyebilirsiniz.
 You may only view {}: nothing can be copied into it.	{} projesini yalnızca görüntüleyebilirsiniz: içine hiçbir şey kopyalanamaz.
 You may review this project: comments, markup and approvals, no other changes.	Bu projeyi inceleyebilirsiniz: yorumlar, işaretlemeler ve onaylar, başka değişiklik yok.
@@ -3926,6 +3953,7 @@ vertical	dikey
 with bus cables	bus kablolarıyla
 x y	x y
 x y from the base point · @dx dy or @length<angle from the last point · !x y on the page (always mm, also in grid units; degrees counter-clockwise) · Enter on the empty field ends the shape	temel noktadan x y · son noktadan @dx dy veya @uzunluk<açı · sayfada !x y (her zaman mm, ızgara biriminde de; saat yönünün tersine derece) · Boş alanda Enter şekli bitirir
+x {}, z {}	x {}, z {}
 {}   {} m east, {} m north of the reference point	{}   referans noktasının {} m doğusu, {} m kuzeyi
 {}  (door)	{}  (kapı)
 {}  (free)	{}  (boş)
@@ -3993,6 +4021,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} cables	{} kablo
 {} cables, {} %	{} kablo, %{}
 {} cannot be repaired from its backup.	{} yedeğinden onarılamıyor.
+{} cannot be upgraded where it is, as its original cannot be kept beside it: {}.	Orijinali yanında tutulamadığı için {} bulunduğu yerde dönüştürülemez: {}.
 {} catalog parts added	{} katalog parçası eklendi
 {} cells changed	{} hücre değiştirildi
 {} cells changed, {} problems: {}	{} hücre değiştirildi, {} sorun: {}
@@ -4024,6 +4053,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} devices added	{} cihaz eklendi
 {} devices do not fit	{} cihaz uymuyor
 {} devices get a new tag	{} cihaz yeni etiket alıyor
+{} devices keep their structure, as their new tags are used already: {}	{} cihaz yapısını koruyor, çünkü yeni etiketleri zaten kullanılıyor: {}
 {} devices placed, {} wires routed ({} m)	{} cihaz yerleştirildi, {} tel yönlendirildi ({} m)
 {} devices renamed	{} cihaz yeniden adlandırıldı
 {} differences to {}	{} ile {} fark
@@ -4072,6 +4102,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} is not in the disk image	{} disk görüntüsünde yok
 {} is not in the parts database yet: import it, then drag it here	{} henüz parça veritabanında değil: içe aktarın, sonra buraya sürükleyin
 {} is not made for wall mounting: place it on a mounting rail	{} duvara montaj için uygun değil: bir montaj rayına yerleştirin
+{} is not written over, as its original cannot be kept beside it: {}. Save the project to another place with Save as	Orijinali yanında tutulamadığı için {} üzerine yazılmaz: {}. Projeyi Farklı kaydet ile başka bir yere kaydedin
 {} is set off by hand; the next click lets it go	{} elle kapatıldı; sonraki tıklama onu serbest bırakır
 {} is set on by hand; the next click lets it go	{} elle açıldı; sonraki tıklama onu serbest bırakır
 {} items copied	{} öğe kopyalandı
@@ -4136,6 +4167,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} pages, users: {}	{} sayfa, kullanıcılar: {}
 {} pages; their names start with {}	{} sayfa; adları {} ile başlar
 {} parts added to the database	Veritabanına {} parça eklendi
+{} parts did not move into the parts folder as they were. Their original data is in {}.	{} parça, parça klasörüne olduğu gibi taşınamadı. Özgün verileri burada: {}.
 {} parts of the database updated – synchronize the project parts in parts management	Veritabanında {} parça güncellendi – parça yönetiminde proje parçalarını eşitleyin
 {} parts of the network	Ağın {} parçası
 {} parts were not imported completely	{} parça tam olarak içe aktarılamadı
@@ -4180,7 +4212,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} warnings	{} uyarı
 {} was changed on the project server meanwhile. Your entries are kept; create the copy again to copy the current saved state.	{} bu arada proje sunucusunda değiştirildi. Girdikleriniz korunur; geçerli kayıtlı durumu kopyalamak için kopyayı yeniden oluşturun.
 {} was imported into the parts database; its page no longer exists	{} parça veritabanına aktarıldı; sayfası artık yok
-{} was not opened: the original could not be kept.	{} açılmadı: orijinal saklanamadı.
 {} was repaired. The files as they were: {}	{} onarıldı. Dosyaların önceki hâli: {}
 {} was taken there and is now {}.	{} orada zaten kullanılıyordu, artık {}.
 {} was written without what another program changed, and the project stays where it was: {}	{} başka bir programın yaptığı değişiklikler olmadan yazıldı ve proje olduğu yerde kalıyor: {}
@@ -4221,6 +4252,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {}: {} addresses changed	{}: {} adres değiştirildi
 {}: {} changes in the open project (not saved yet)	{}: açık projede {} değişiklik (henüz kaydedilmedi)
 {}: {} changes saved	{}: {} değişiklik kaydedildi
+{}: {} east, {} north, {}° from north	{}: {} doğu, {} kuzey, kuzeyden {}°
 {}: {} holes, {} cutouts	{}: {} delik, {} kesim
 {}: {} is on	{}: {} açık
 {}: {} slots, ports {}	{}: {} slot, portlar {}

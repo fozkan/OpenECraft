@@ -96,7 +96,7 @@ Les **conventions américaines** sont désactivées dans un nouveau projet, qui 
 métrique. *Fichier › Nouveau › Nouveau projet à partir d'un modèle* propose l'option *US :
 pouces, symboles NFPA et barreaux d'échelle* (commande `adopt_us_conventions`) : les
 longueurs, coordonnées et nouvelles cotes sont en pouces (propriété de projet *Unités
-de mesure*), les symboles NFPA passent avant les autres normes et les pages sans cadre
+de mesure*), l'implantation affiche des pouces, les symboles NFPA passent avant les autres normes et les pages sans cadre
 propre prennent le cadre *Tabloid échelle (NFPA)* (11 x 17 in). Ses lignes sont des
 barreaux numérotés d'après la page, en descendant l'échelle de gauche puis celle de
 droite : la page 20 a les barreaux 2001 à 2030 et 2031 à 2060, et les renvois et les

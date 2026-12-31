@@ -172,6 +172,7 @@ DCavg (%)	DCavg (%)
 DWG drawing	Креслення DWG
 DXF drawing	Креслення DXF
 Dark	Темна
+Data	Дані
 Data portal	Портал даних
 Data type	Тип даних
 Datasheet	Технічний паспорт
@@ -556,7 +557,6 @@ Number	Номер
 Number of cables	Кількість кабелів
 Number of down conductors (0: as many as the class needs for the walls)	Кількість струмовідводів (0: стільки, скільки потребує клас для стін)
 Number the sections 1, 2, 3 … on every level first	Спочатку пронумерувати розділи 1, 2, 3 … на кожному рівні
-Numbers the device tags per structure and identifying letter in schematic order (page, column, top to bottom)	Нумерує позначення пристроїв за структурою та літерним кодом у порядку схеми (сторінка, стовпець, згори донизу)
 OK	OK
 Object	Об’єкт
 Off	Вимк.
@@ -602,6 +602,7 @@ Page name as shown by list_pages	Назва сторінки, як її пока
 Page name as shown by list_pages (default: all pages)	Назва сторінки, як її показує list_pages (за замовчуванням: усі сторінки)
 Page name {} is used more than once: cross references are ambiguous	Назва сторінки {} використовується кілька разів: перехресні посилання неоднозначні
 Page names, separated by ','	Назви сторінок через ','
+Page numbers already used there: {}	Номери сторінок, які там уже використовуються: {}
 Page properties	Властивості сторінки
 Page templates	Шаблони сторінок
 Page to put it under	Сторінка, під яку його розмістити
@@ -684,6 +685,7 @@ Product top group	Основна група продуктів
 Profile	Профіль
 Project	Проєкт
 Project data	Дані проєкту
+Project imports	Імпорт проєктів
 Project languages	Мови проєкту
 Project logo	Логотип проєкту
 Project management	Керування проєктами
@@ -743,6 +745,7 @@ Remove the reference point	Видалити опорну точку
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	Видалено записів журналу: {}, файлів: {}; база даних займає {} МБ замість {} МБ
 Removes the point	Видаляє точку
 Rename the devices whose letters do not fit the scheme	Перейменувати пристрої, літери яких не відповідають системі
+Renumbers the device tags per structure and identifying letter in schematic order	Нумерує позначення пристроїв за структурою та літерним кодом у порядку схеми
 Repair	Ремонт
 Report	Звіт
 Report blocks	Блоки звітів
@@ -778,6 +781,7 @@ Round	Круглий
 Route	Обхід
 Routing	Прокладання
 Routing rules	Правила прокладання
+Row by row (left to right, then down) instead of column by column (top to bottom, then right)	По рядках (зліва направо, потім униз), а не по стовпцях (згори вниз, потім праворуч)
 Rows of modules (east-west: rows of pairs)	Ряди модулів (схід-захід: ряди пар)
 Rule	Правило
 Rule set	Набір правил

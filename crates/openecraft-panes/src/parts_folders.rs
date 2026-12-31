@@ -11,8 +11,8 @@
 use crate::autosave::folder::Folder;
 use openecraft_core::fsys::{FileSystem, Fs};
 use openecraft_core::store::{parts_folder, parts_index};
-use openecraft_parts::{Loader, PartsDb};
-use std::collections::HashMap;
+use openecraft_parts::{part_file, Loader, Part, PartsDb};
+use std::collections::{HashMap, HashSet};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
@@ -26,6 +26,10 @@ pub const PRIVATE_ROOT: &str = "/openecraft/parts";
 /// Written into a folder once a database of an earlier version moved there in full: a start
 /// that did not keep the list of folders does not move it again over later edits.
 const MOVED: &str = ".cache/moved-from-store";
+/// The parts the folder does not hold as the database moved into it had them, as they were there.
+const LEFT: &str = "not-moved.json";
+/// Most parts [`Left::why`] names.
+const NAMED: usize = 20;
 
 /// The parts folders of the user, as the settings keep them.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -112,25 +116,69 @@ pub fn open(fs: &Fs, dir: &Path) -> PartsDb {
     db
 }
 
+/// Parts a folder does not hold as the database moved into it had them.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Left {
+    pub count: usize,
+    /// The file that has them as they were.
+    pub file: PathBuf,
+    /// The parts, each with its fields that differ or why it is not in the folder.
+    pub why: String,
+}
+
 /// Writes the parts of `db` into the parts folder `dir` and reads them back. Gives the parts
-/// as the folder holds them, or why not every part came back as it was: then `db` must stay
-/// where it was kept.
-pub fn migrate(fs: &Fs, dir: &Path, db: &PartsDb) -> Result<PartsDb, String> {
+/// as the folder holds them and those that are not there as they were, or why the folder cannot be
+/// used: then `db` must stay where it was kept.
+pub fn migrate(fs: &Fs, dir: &Path, db: &PartsDb) -> Result<(PartsDb, Option<Left>), String> {
     fs.create_dir_all(&dir.join(parts_folder::PARTS)).map_err(|e| e.to_string())?;
     let mut wanted = db.clone();
     wanted.adopt_all();
-    let parts = wanted.to_vec();
-    parts_folder::update(&**fs, dir, &parts, &parts, &[], &|_| String::new())?;
+    let mut parts = wanted.into_parts();
+    let mut left: Vec<(Part, String)> = Vec::new();
+    let write = |parts: &[Part]| parts_folder::update(&**fs, dir, parts, parts, &[], &|_| String::new());
+    if let Err(e) = write(&parts) {
+        // A part that cannot be written does not keep the others out.
+        let mut files = HashSet::new();
+        for part in std::mem::take(&mut parts) {
+            let refused = if files.insert(part_file::stem(&part.number).to_lowercase()) { parts_folder::refusal(&**fs, dir, &part) } else { Some("another part has its number".to_string()) };
+            match refused {
+                Some(why) => left.push((part, why)),
+                None => parts.push(part),
+            }
+        }
+        if left.is_empty() {
+            return Err(e);
+        }
+        write(&parts)?;
+    }
     parts_folder::update_manufacturers(&**fs, dir, &Default::default(), &db.manufacturers)?;
     let back = open(fs, dir);
-    wanted.sort();
-    if back.len() != wanted.len() {
-        return Err(format!("{} of {} parts came back from the folder", back.len(), wanted.len()));
+    if back.is_empty() && !parts.is_empty() {
+        return Err(format!("none of {} parts came back from the folder", parts.len()));
     }
-    if let Some((part, _)) = wanted.iter().zip(back.iter()).find(|(a, b)| a != b) {
-        return Err(format!("the part '{}' did not come back from the folder as it was", part.number));
+    let held: HashMap<&str, &Part> = back.iter().map(|p| (p.number.as_str(), p)).collect();
+    for part in parts {
+        let why = match held.get(part.number.as_str()) {
+            Some(read) => parts_folder::differences(&part, read).join(", "),
+            None => "it did not come back from the folder".to_string(),
+        };
+        if !why.is_empty() {
+            left.push((part, why));
+        }
     }
-    Ok(back)
+    drop(held);
+    if left.is_empty() {
+        return Ok((back, None));
+    }
+    let file = dir.join(LEFT);
+    let mut why: Vec<String> = left.iter().take(NAMED).map(|(part, why)| format!("{}: {why}", part.number)).collect();
+    if left.len() > NAMED {
+        why.push("…".into());
+    }
+    let (count, why) = (left.len(), why.join("; "));
+    let parts = PartsDb::new(left.into_iter().map(|(part, _)| part).collect());
+    fs.write_atomic(&file, &serde_json::to_vec_pretty(&parts).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
+    Ok((back, Some(Left { count, file, why })))
 }
 
 /// Where the parts folders are: the disk of the desktop or the private file system of the browser.
@@ -298,6 +346,7 @@ pub struct PartsFolders {
     /// What a write on another thread has to tell; a failed one gives back the parts before it.
     told: Told,
     trouble: Option<String>,
+    left: Option<Left>,
 }
 
 impl PartsFolders {
@@ -312,7 +361,7 @@ impl PartsFolders {
             }
             None => State::Waiting,
         };
-        PartsFolders { folders: folders.unwrap_or_default(), root, disk, state, saved: None, told: Arc::default(), trouble: None }
+        PartsFolders { folders: folders.unwrap_or_default(), root, disk, state, saved: None, told: Arc::default(), trouble: None, left: None }
     }
 
     /// The folders of the app: on the desktop below `parts/` of its data folder, in the browser
@@ -374,6 +423,11 @@ impl PartsFolders {
         self.trouble.take()
     }
 
+    /// The parts that did not move into the folder as they were, once.
+    pub fn take_left(&mut self) -> Option<Left> {
+        self.left.take()
+    }
+
     /// Takes what the last write told: a failed one leaves the parts before it as those the folder
     /// holds, so that the next write takes its edits again.
     fn take_told(&mut self) {
@@ -408,7 +462,8 @@ impl PartsFolders {
                 return None;
             }
             Some(db) => match migrate(&fs, &dir, &db) {
-                Ok(back) => {
+                Ok((back, left)) => {
+                    self.left = left;
                     let marked = fs.create_dir_all(&dir.join(".cache")).and_then(|()| fs.write(&dir.join(MOVED), b"1"));
                     if let Err(e) = marked {
                         log::warn!("The parts folder is not marked as moved: {e}");

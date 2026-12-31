@@ -532,7 +532,8 @@ impl Project {
     }
 
     /// Function kind of the symbol `key` as the project has it: for a symbol of the project that of its PLC point, else the kind it
-    /// names, else that of the symbol it is a copy of while it has the same function, else that of its contact. A PLC card has none.
+    /// names, else that of the symbol it is a copy of while it has the same function, else that of its contact or of its class
+    /// ([`symbols::kind_of_class`]). A PLC card has none.
     pub fn symbol_kind(&self, key: &str) -> Option<openecraft_parts::FnKind> {
         if let Some(kind) = shipped_kind(key) {
             return Some(kind);
@@ -607,7 +608,7 @@ impl Project {
                 return Some(kind);
             }
         }
-        let Func::Aux(contact) = func else { return None };
+        let Func::Aux(contact) = func else { return library_symbol(self, key).and_then(|u| symbols::kind_of_class(u.class.trim(), func, def.pins.len())) };
         Some(match (contact.function(), def.pins.len()) {
             (FnKind::MainContact, 6) => FnKind::MainContacts3,
             (FnKind::MainContact, 8) => FnKind::MainContacts4,

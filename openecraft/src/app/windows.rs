@@ -209,6 +209,7 @@ impl App {
         self.delete_page_window(ctx);
         self.import_kept_window(ctx);
         self.drawing_insert_ask(ctx);
+        self.page_move_window(ctx);
         self.pick_folder_window(ctx);
         self.remove_layout_window(ctx);
         self.export_form_window(ctx);
@@ -384,18 +385,22 @@ impl App {
     }
 
     /// Asks before a project of an older file format is upgraded as it opens (D-R5);
-    /// Cancel keeps the open project as it is.
+    /// Cancel keeps the open project as it is. One whose original cannot be kept is offered as a copy.
     fn upgrade_window(&mut self, ctx: &egui::Context) {
         let Some(up) = self.upgrade.pending() else { return };
-        let question = up.question.clone();
+        let (question, copy) = (up.question.clone(), up.copy);
         let mut answer = None;
         egui::Modal::new(egui::Id::unique("confirm_upgrade")).show(ctx, |ui| {
             ui.set_width(380.0);
             ui.label(question);
-            ui.label(tr("Older versions of OpenECraft, also those of colleagues, cannot open the upgraded project."));
+            ui.label(if copy {
+                tr("You can open it as a copy: the original stays as it is, and Save asks where to put the project.")
+            } else {
+                tr("Older versions of OpenECraft, also those of colleagues, cannot open the upgraded project.")
+            });
             ui.add_space(8.0);
             ui.horizontal(|ui| {
-                if ui.button(tr("Upgrade")).clicked() {
+                if ui.button(if copy { tr("Open as copy") } else { tr("Upgrade") }).clicked() {
                     answer = Some(true);
                 }
                 if ui.button(tr("Cancel")).clicked() || ui.input(|i| i.key_pressed(egui::Key::Escape)) {

@@ -9,6 +9,7 @@ use openecraft_core::model::*;
 use openecraft_core::structure;
 use openecraft_dxf::dxf_import::DrawingClip;
 use egui::RichText;
+use openecraft_ui::icons::{self, Icon};
 use openecraft_panes::app::cables_pane::CablesOut;
 use openecraft_panes::app::connections_pane::ConnectionsOut;
 pub(crate) use openecraft_panes::app::drawing_ui::*;
@@ -32,6 +33,21 @@ impl App {
             self.post(ctx, message);
         }
         made
+    }
+
+    /// The layers for the selected items of the page, when one of them is on a layer: symbols and wires are on none.
+    pub(super) fn layer_menu(&mut self, ui: &mut egui::Ui) {
+        let (page, prj) = (self.session.page, &self.session.prj);
+        let current = selected_layers(&prj.pages[page], &self.editor.selection);
+        if current.is_empty() {
+            return;
+        }
+        let menu = ui.menu_button((icons::room(ui), tr("Layer")), |ui| layer_choices(ui, prj, &current));
+        icons::before_text(ui, &menu.response, Icon::Layer, false);
+        let step = menu.inner.flatten().and_then(|layer| layer_step(prj, page, &self.editor.selection, &layer));
+        if let Some(step) = step {
+            self.drawing_steps(ui.ctx(), vec![step]);
+        }
     }
 
     /// An image file was picked: it is inserted at the next click.

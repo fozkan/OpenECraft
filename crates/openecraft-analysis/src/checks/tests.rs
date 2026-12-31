@@ -1981,6 +1981,18 @@ fn n_joined_with_pe_is_a_warning() {
     assert_eq!(found, [(Severity::Warning, "The potentials N and PE are joined: check that this is intended".to_string())]);
 }
 
+/// #2686: right for a grounded supply, a mistake for one that is meant to be ungrounded.
+#[test]
+fn the_minus_joined_with_pe_is_a_note() {
+    let mut k = openecraft_core::testkit::Kit::new();
+    let (minus, pe) = (k.sym("pot_0v", 100.0, 100.0, "", ""), k.sym("pot_pe", 140.0, 100.0, "", ""));
+    k.wire((minus, ""), (pe, ""));
+    let an = openecraft_core::analysis::Analysis::build(&k.prj);
+    let check = builtin().into_iter().find(|c| c.name == "devices").unwrap();
+    let found: Vec<_> = (check.run)(&k.prj, &an).unwrap().into_iter().filter(|i| i.message().contains("joined")).map(|i| (i.severity, i.message())).collect();
+    assert_eq!(found, [(Severity::Info, "0V is joined with PE: the supply is grounded".to_string())]);
+}
+
 #[test]
 fn a_short_circuit_of_two_phases_adds_no_cross_section_errors() {
     use openecraft_core::parts::FnKind;
