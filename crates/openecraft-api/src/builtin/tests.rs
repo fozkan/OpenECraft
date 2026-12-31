@@ -1115,7 +1115,7 @@ fn views_of_a_mounting_page_are_placed_and_scaled() {
     }
     run(&mut s, "set_page", serde_json::json!({ "page": "ML1", "tag_legend_at": "20,60" })).unwrap();
     assert_eq!(run(&mut s, "get_page", serde_json::json!({ "page": "ML1" })).unwrap()["tag_legend_at"], serde_json::json!([20.0, 60.0]));
-    set(&mut s, serde_json::json!({ "view": 1, "hide": "devices, tags", "numbers": false, "tag_height": 2.5, "door_outline": true })).unwrap();
+    set(&mut s, serde_json::json!({ "view": 1, "hide": "devices, tags", "numbers": false, "tag_height": "2.5", "door_outline": true })).unwrap();
     let v = views(&s)[0].clone();
     assert!(v.hide_devices && !v.hide_profiles && v.hide_tags && v.own_tags && v.door_outline && v.tag_height == Some(2.5));
     assert!(set(&mut s, serde_json::json!({ "view": 1, "hide": "doors" })).is_err());
