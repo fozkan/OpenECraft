@@ -229,3 +229,50 @@ fn a_bug_report_lists_the_first_missing_connections_of_many() {
     assert_eq!(details.matches("  - representation 1/0").count(), 30);
     assert!(details.contains("  - … and 3 more\n"), "{details}");
 }
+
+/// A breaker as a vendor's macro draws it, in two representations numbered differently: the
+/// three poles as one library symbol, two current transformers with unnamed points inside it.
+fn breaker_with_transformers() -> String {
+    let view = |variant: u32| {
+        let device = format!(r#"<P150 P20013="Q" P20014="{}"/>"#, variant + 1);
+        let transformer = |x: u32| {
+            format!(r#"<O17 A1="17/{variant}{x}" A1261="1" A1262="55" A1263="0" A1381="1202" A1382="1" A1383="1" A185=";">{device}<S61x183 A1061="1"/><S40x1201 A762="{x}/-32"/></O17>"#)
+        };
+        format!(
+            r#"<MacroVariant MacroFuncType="1" VariantId="{variant}" ReferencePoint="0/0/0"><ESymLib ID="1" Name="IEC_symbol"/><O4><O26>{}{}
+<O17 A1261="1" A1262="77" A1263="0" A1381="506" A1382="3" A1383="1" A185="1;2;3;4;5;6">{device}<S61x183 A1061="1"/></O17></O26></O4></MacroVariant>"#,
+            transformer(0),
+            transformer(8)
+        )
+    };
+    format!(r#"<EplanPxfRoot Name="Breaker" Type="WindowMacro">{}{}</EplanPxfRoot>"#, view(0), view(1))
+}
+
+#[test]
+fn a_connection_missing_in_several_representations_is_told_once() {
+    use openecraft_core::symlib::{ema, UserSymbol};
+    let part = |mappings: &[UserSymbol]| {
+        let variants = ema::decode_with_library(&breaker_with_transformers(), mappings).unwrap();
+        Part { number: "A.1".into(), eplan_variants: variants.iter().map(|v| serde_json::json!(v).into()).collect(), ..Default::default() }
+    };
+    let facts = PartFacts::of(&part(&[]), Kind::Edz, &no_front_views());
+    let [problem] = &facts.problems[..] else { panic!("{:?}", facts.problems) };
+    // Six poles and two points of each transformer; the same symbol twice in one representation is two.
+    assert_eq!(problem.text(), "Connections of the EPLAN macro missing in its symbols: 10");
+    let unnamed = "IEC_symbol/55/0 (connection points without designation: 2): the library symbol is not in the file";
+    assert_eq!(problem.missing().iter().map(Missing::text).collect::<Vec<_>>(), ["1, 2, 3, 4, 5, 6 · IEC_symbol/77/0: the library symbol is not in the file", unnamed, unnamed]);
+    assert!(problem.missing().iter().all(|m| m.representation == "1/0, 1/1"));
+    let details = Report { source: Source::read("", b"x"), outcome: Ok(vec![facts]), merged: 0 }.issue().details;
+    assert!(details.contains("  - representation 1/0, 1/1, O17, points without designation `2`, symbol `IEC_symbol/55/0`, function `1202/1/1`: "), "{details}");
+
+    // An export of the symbol library gives them all, each pole named once.
+    let points = |n: u32| (0..n).map(|i| format!(r#"<S48x823 A861="{i}" A862="{}/{}"/>"#, i / 2 * 8, i % 2 * 8)).collect::<String>();
+    let symbol = |number: u32, n: u32| format!(r#"<O20 A1="20/{number}" A241="S{number}" A242="{number}"><O45 A1="45/{number}">{}</O45></O20>"#, points(n));
+    let export = format!(r#"<EplanPxfRoot Name="IEC_symbol" Type="SymbolLibrary"><O46 A1="46/1">{}{}</O46></EplanPxfRoot>"#, symbol(55, 2), symbol(77, 6));
+    let complete = part(&ema::definitions::read(&export, &[]).unwrap().0);
+    assert!(PartFacts::of(&complete, Kind::Edz, &no_front_views()).problems.is_empty());
+    for v in &complete.eplan_variants {
+        let labels: Vec<&str> = v["symbol"]["pins"].as_array().unwrap().iter().map(|pin| pin["label"].as_str().unwrap_or_default()).collect();
+        assert_eq!(labels, ["", "", "", "", "1", "2", "3", "4", "5", "6"]);
+    }
+}

@@ -648,6 +648,7 @@ access denied – check the personal access token	액세스 거부됨 – 개인
 by file name	파일 이름 기준
 changed, not saved	변경됨, 저장되지 않음
 connection failed: {}	연결 실패: {}
+connection points without designation: {}	이름 없는 연결점: {}
 directory:group	디렉터리:그룹
 from the name	이름에서
 ldap:// or ldaps://, with the port if it is not the usual one	ldap:// 또는 ldaps://, 일반적인 포트가 아니면 포트 포함

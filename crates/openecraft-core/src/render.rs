@@ -69,6 +69,8 @@ fn link_text(d: &mut dyn Draw, pos: P, text: &str, size: f32, h: Anchor, page: u
 
 mod cable_labels;
 mod drilling;
+pub mod face_dims;
+pub mod face_views;
 mod model_view;
 pub mod ref_drawing;
 pub mod installation_plan;
@@ -212,7 +214,7 @@ fn draw_page_texts(d: &mut dyn Draw, prj: &Project, idx: &Index, an: &Analysis, 
             }
             None => draw_missing_report(d, kind, &frame, an.awaits(kind) && an.reports().iter().any(|r| r.name == kind.as_str())),
         },
-        PageKind::Mounting(id) => draw_mounting_page(d, prj, id, page.mounting_face, &frame),
+        PageKind::Mounting(id) => draw_mounting_page(d, prj, id, page_i, &frame),
         PageKind::Drilling(id) => drilling::draw_page(d, prj, id, &frame),
         PageKind::Model(id) => model_view::draw_page(d, prj, id, page, &frame),
         PageKind::InstallationPlan(level) => installation_plan::draw_page(d, prj, an, page, level, &frame, (!opts.hide_ref_drawings).then_some(!opts.screen)),
@@ -3067,8 +3069,8 @@ pub fn draw_enclosure(
     draw_enclosure_tagged(d, e, face, inside, origin, k, selected, problems, prj, &PageTags::default());
 }
 
-/// The smallest height of the tag of a device on a mounting page, mm on paper.
-const PAGE_TAG_MIN: f32 = 2.0;
+/// The height of the tag of a device on a mounting page whose device asks for a smaller one, mm on paper.
+const PAGE_TAG_MIN: f32 = MountingDefaults::TAG_MIN;
 /// Width of a column of the legend of numbered tags and the height of a row, mm.
 const TAG_LEGEND_COLUMN: f32 = 32.0;
 const TAG_LEGEND_ROW: f32 = 3.4;
@@ -3080,8 +3082,19 @@ const TAG_LEGEND_ROW: f32 = 3.4;
 #[derive(Clone, Copy, Default)]
 struct PageTags<'a> {
     short: bool,
+    /// A tag is made as small as this where its device is too small for it.
     min_size: f32,
+    orientation: TagOrientation,
     numbers: Option<&'a BTreeMap<u64, TagNumber>>,
+    /// A tag is made as small as its device takes it, upright on a narrow one (a view without numbers).
+    fit: bool,
+    /// The text height of the tags, 0: by the size of the device.
+    height: f32,
+    hide_devices: bool,
+    hide_profiles: bool,
+    hide_tags: bool,
+    /// The part of the page a view of a region covers: labels of what its edge cuts move inside.
+    window: Option<R>,
 }
 
 /// The number of a tag that does not fit its device, and the place of the device among
@@ -3094,7 +3107,7 @@ struct TagNumber {
 
 impl PageTags<'_> {
     fn page(numbers: Option<&BTreeMap<u64, TagNumber>>) -> PageTags<'_> {
-        PageTags { short: true, min_size: PAGE_TAG_MIN, numbers }
+        PageTags { short: true, min_size: PAGE_TAG_MIN, numbers, ..PageTags::default() }
     }
 
     /// The tag of a device as printed, in the notation of the project.
@@ -3103,9 +3116,53 @@ impl PageTags<'_> {
         prj.structures.notation.show(&tag)
     }
 
+    /// What a view shows, whose settings are filled in, with the numbers of the legend of its page.
+    fn of_view<'a>(v: &FaceView, numbers: &'a BTreeMap<u64, TagNumber>) -> PageTags<'a> {
+        let numbers = (!v.own_tags).then_some(numbers);
+        PageTags {
+            fit: v.own_tags,
+            height: v.tag_height.unwrap_or(0.0),
+            min_size: v.tag_min.unwrap_or(PAGE_TAG_MIN),
+            orientation: v.tag_orientation.unwrap_or_default(),
+            hide_devices: v.hide_devices,
+            hide_profiles: v.hide_profiles,
+            hide_tags: v.hide_tags,
+            ..PageTags::page(numbers)
+        }
+    }
+
+    /// The height, at most `wanted`, and the angle at which `text` fits a device of `w` x `h` mm on the page; none where
+    /// it had to be smaller than the smallest height.
+    fn placed(&self, text: &str, wanted: f32, size: (f32, f32)) -> Option<(f32, f32)> {
+        let least = self.min_size.min(wanted) - 1e-3;
+        // Its length counts, and upright its height too: devices as narrow stand side by side.
+        let wide = text_width(text, 1.0) + 0.4;
+        let (flat, upright) = (size.0 / wide, (size.1 / wide).min(size.0));
+        match self.orientation {
+            TagOrientation::Automatic | TagOrientation::Horizontal if flat >= least => Some((flat.min(wanted), 0.0)),
+            TagOrientation::Automatic | TagOrientation::Vertical if upright >= least => Some((upright.min(wanted), 90.0)),
+            _ => None,
+        }
+    }
+
+    /// As [`PageTags::placed`], however small the text gets.
+    fn fitted(&self, text: &str, wanted: f32, (w, h): (f32, f32)) -> (f32, f32) {
+        let wide = text_width(text, 1.0) + 0.4;
+        let (flat, upright) = ((w / wide).min(h / 1.3), (h / wide).min(w / 1.3));
+        let lies = match self.orientation {
+            TagOrientation::Automatic => flat >= wanted || flat >= upright,
+            other => other == TagOrientation::Horizontal,
+        };
+        if lies { (flat.min(wanted), 0.0) } else { (upright.min(wanted), 90.0) }
+    }
+
     /// The text height for the height `wanted` by the size of the device.
     fn size(&self, wanted: f32) -> f32 {
-        wanted.max(self.min_size)
+        if self.height > 0.0 {
+            return self.height;
+        }
+        let least = if self.short { PAGE_TAG_MIN } else { 0.0 };
+        wanted.max(self.min_size).max(least)
     }
 }
 
@@ -3153,25 +3210,31 @@ fn reading_order(mut items: Vec<&PanelItem>) -> Vec<&PanelItem> {
         .collect()
 }
 
-/// Whether a tag of height `size` fits the width of its device.
-fn tag_fits(it: &PanelItem, text: &str, size: f32, k: f32) -> bool {
-    text_width(text, size) + size * 0.4 <= it.w * k
-}
+/// A view with its enclosure, its settings filled in.
+type ShownFace<'a> = (&'a Enclosure, &'a FaceView);
 
-/// The devices of `faces` whose tag does not fit them at the smallest text height of a
-/// page: each tag gets a number, in reading order face by face ([`reading_order`]); a
+/// The devices of `faces` whose tag does not fit them: each tag gets a number, in reading order face by face ([`reading_order`]); a
 /// device without a place of its own on its strip is left out. The map gives the number
 /// of each device, the list the tag of each number.
-fn numbered_tags(prj: &Project, e: &Enclosure, faces: &[Face], k: f32) -> (BTreeMap<u64, TagNumber>, Vec<String>) {
-    let tags = PageTags::page(None);
+fn numbered_tags(prj: &Project, faces: &[ShownFace]) -> (BTreeMap<u64, TagNumber>, Vec<String>) {
     let (mut numbers, mut list) = (BTreeMap::new(), Vec::<String>::new());
-    for face in faces {
-        let items: Vec<&PanelItem> = e.items.iter().filter(|i| i.face == *face && i.kind == ItemKind::Device && i.terminal.is_empty() && !i.tag.is_empty()).collect();
+    // With several enclosures the list names that of each device.
+    let many = faces.iter().any(|f| f.0.id != faces[0].0.id);
+    let none = BTreeMap::new();
+    for &(e, v) in faces {
+        let (face, k, part, tags) = (v.face, 1.0 / v.scale.max(0.1), v.region.map(|_| view_part(e, v)), PageTags::of_view(v, &none));
+        let m = e.face_offset(face);
+        let shown = |i: &PanelItem| part.is_none_or(|r| i.x + m.x < r.max.x && i.x + m.x + i.w > r.min.x && i.y + m.y < r.max.y && i.y + m.y + i.h > r.min.y);
+        let items: Vec<&PanelItem> = e.items.iter().filter(|i| i.face == face && shown(i) && i.kind == ItemKind::Device && i.terminal.is_empty() && !i.tag.is_empty()).collect();
         for it in reading_order(items) {
             let text = tags.text(prj, e, it);
-            if tag_fits(it, &text, tags.size(tag_size(it, k, tag_labelled(prj, it))), k) {
+            if tags.placed(&text, tags.size(tag_size(it, k, tag_labelled(prj, it))), (it.w * k, it.h * k)).is_some() {
                 continue;
             }
+            if numbers.contains_key(&it.id) {
+                continue;
+            }
+            let text = if many && !text.starts_with(['+', '=']) { format!("{}{text}", e.name) } else { text };
             let n = list.iter().position(|t| *t == text).unwrap_or_else(|| {
                 list.push(text);
                 list.len() - 1
@@ -3194,7 +3257,7 @@ fn draw_tag_label(d: &mut dyn Draw, c: P, text: &str, size: f32, ink: Ink) {
 /// in reading order (`rank`), as devices with the same tag share a number.
 fn number_lift(it: &PanelItem, rank: usize, text: &str, size: f32, k: f32) -> f32 {
     let lift = (rank % 3) as f32 * size * 1.4 - size * 1.4;
-    if tag_fits(it, text, size, k) || lift.abs() + size * 0.7 > it.h * k / 2.0 {
+    if text_width(text, size) + size * 0.4 <= it.w * k || lift.abs() + size * 0.7 > it.h * k / 2.0 {
         0.0
     } else {
         lift
@@ -3422,7 +3485,8 @@ fn draw_enclosure_tagged(
         draw_door_crossings(d, e, inside, &tf, k, &marked);
     }
     // Cutouts first, then rails, ducts, busbars, devices on top.
-    let mut items: Vec<&PanelItem> = e.items.iter().filter(|i| i.face == face).collect();
+    let hidden = |i: &PanelItem| tags.hide_profiles && i.kind.is_profile() || tags.hide_devices && matches!(i.kind, ItemKind::Device | ItemKind::Accessory);
+    let mut items: Vec<&PanelItem> = e.items.iter().filter(|i| i.face == face && !hidden(i)).collect();
     items.sort_by_key(|i| i.kind.layer());
     for it in items {
         let ink = marked(it.id);
@@ -3637,12 +3701,14 @@ fn draw_enclosure_tagged(
         }
     }
     // The copper bars placed on the face, over the devices they connect.
-    bar_drawing::draw_placed(d, prj, e, face, &tf, selected, problems);
+    if !tags.hide_devices {
+        bar_drawing::draw_placed(d, prj, e, face, &tf, selected, problems);
+    }
     // Rails, ducts and busbars: cross-section and cut length in the longest stretch no
     // device covers; on a full one beside its end, in line with it (not on the door
     // ducts seen through the door).
     let mut labels: Vec<R> = Vec::new();
-    for it in e.items.iter().filter(|i| i.face == face && i.kind.is_profile() && !(i.kind == ItemKind::Duct && face == Face::Door && !inside)) {
+    for it in e.items.iter().filter(|i| i.face == face && i.kind.is_profile() && !hidden(i) && !(i.kind == ItemKind::Duct && face == Face::Door && !inside)) {
         let ink = if selected.contains(&it.id) {
             Ink::Selected
         } else if problems.contains(&it.id) {
@@ -3673,7 +3739,7 @@ fn draw_enclosure_tagged(
     // left out); weld studs as a filled dot.
     for h in crate::production::holes_on(e, parts, face) {
         let c = tf(h.pos.x, h.pos.y);
-        let covered = e.items.iter().any(|i| i.kind == ItemKind::Device && i.face == face && i.id != h.item && i.rect().contains(h.pos));
+        let covered = !tags.hide_devices && e.items.iter().any(|i| i.kind == ItemKind::Device && i.face == face && i.id != h.item && i.rect().contains(h.pos));
         if covered || labels.iter().any(|r| r.contains(c)) {
             continue;
         }
@@ -3880,66 +3946,74 @@ pub fn drawing_scale(real: (f32, f32), space: (f32, f32)) -> f32 {
 /// Legend plates on a mounting page: text height and line pitch on the page, mm (as
 /// readable as the tags, whatever the scale), the smallest plate (27 x 8 mm, the plate
 /// of a 22 mm command device) and its distance below the device, mm of the enclosure.
-const LEGEND_TEXT: f32 = 1.6;
+const LEGEND_TEXT: f32 = crate::model::MountingDefaults::PLATE_HEIGHT;
 const LEGEND_LINE: f32 = 2.2;
 const LEGEND_PLATE: (f32, f32) = (27.0, 8.0);
 const LEGEND_GAP: f32 = 2.0;
 
 /// The legend plates under the devices of a face whose device has a legend plate text
 /// ([`legend_lines`]): a frame at least the size of the plate, its text at the height of
-/// the page.
-fn draw_legend_plates(d: &mut dyn Draw, prj: &Project, e: &Enclosure, face: Face, origin: P, k: f32) {
+/// the page, `size` mm.
+fn draw_legend_plates(d: &mut dyn Draw, prj: &Project, e: &Enclosure, face: Face, origin: P, k: f32, size: f32) {
+    let pitch = LEGEND_LINE * size / LEGEND_TEXT;
     let m = e.face_offset(face);
     let tf = |x: f32, y: f32| origin + p((x + m.x) * k, (y + m.y) * k);
     for it in e.items.iter().filter(|i| i.face == face && !i.tag.is_empty()) {
         let Some(lines) = legend_lines(prj, it) else {
             continue;
         };
-        let widest = lines.iter().map(|l| crate::text::drawn_width(l, LEGEND_TEXT, false)).fold(0.0, f32::max) + 2.0;
-        let (w, h) = ((LEGEND_PLATE.0 * k).max(widest), (LEGEND_PLATE.1 * k).max(LEGEND_LINE * lines.len() as f32 + 0.6));
+        let widest = lines.iter().map(|l| crate::text::drawn_width(l, size, false)).fold(0.0, f32::max) + 2.0;
+        let (w, h) = ((LEGEND_PLATE.0 * k).max(widest), (LEGEND_PLATE.1 * k).max(pitch * lines.len() as f32 + 0.6));
         let top = tf(it.x + it.w / 2.0, it.y + it.h + LEGEND_GAP);
         d.rect(top - p(w / 2.0, 0.0), top + p(w / 2.0, h), 0.18, Ink::Frame, false);
-        let first = top.y + (h - LEGEND_LINE * lines.len() as f32) / 2.0 + LEGEND_LINE / 2.0;
+        let first = top.y + (h - pitch * lines.len() as f32) / 2.0 + pitch / 2.0;
         for (n, l) in lines.iter().enumerate() {
-            d.text(p(top.x, first + n as f32 * LEGEND_LINE), l, LEGEND_TEXT, Anchor::Center, VAnchor::Middle, Ink::Text);
+            d.text(p(top.x, first + n as f32 * pitch), l, size, Anchor::Center, VAnchor::Middle, Ink::Text);
         }
     }
 }
 
-/// The dimensions of a face at their size on paper, over its view at `origin` in the scale `k`.
-fn draw_dimensions_of(d: &mut dyn Draw, prj: &Project, e: &Enclosure, face: Face, origin: P, k: f32) {
+/// The dimensions of the layout on a face whose ends both lie in the `part` of it shown.
+fn part_dimensions(prj: &Project, e: &Enclosure, face: Face, part: R) -> Vec<Dimension> {
+    let near = R::from_points(part.min - p(0.5, 0.5), part.max + p(0.5, 0.5));
+    let whole = e.view_size(face);
+    let whole = part.width() >= whole.0 - 0.5 && part.height() >= whole.1 - 0.5;
+    let shown = |dm: &Dimension| whole || [dm.a, dm.b].iter().all(|q| near.contains(*q + e.face_offset(face)));
+    e.face_dimensions.iter().filter(|x| x.face == face).map(|x| panel::dimensions::drawn(prj, e, x)).filter(shown).collect()
+}
+
+/// The dimensions of the layout at their size on paper, over the `part` of a face whose view starts at `origin` in the
+/// scale `k`.
+fn draw_dimensions_of(d: &mut dyn Draw, prj: &Project, e: &Enclosure, face: Face, part: R, origin: P, k: f32) {
     let look = LayoutDimensionLook { size: 1.0, mirrored: false };
-    for dm in e.face_dimensions.iter().filter(|x| x.face == face) {
-        draw_layout_dimension(d, &panel::dimensions::drawn(prj, e, dm), origin + e.face_offset(face) * k, k, look, Ink::Line);
+    for dm in part_dimensions(prj, e, face, part) {
+        draw_layout_dimension(d, &dm, origin + e.face_offset(face) * k, k, look, Ink::Line);
     }
 }
 
-/// The ends and lines of the dimensions of a face, in the coordinates of its view.
-fn dimension_points(prj: &Project, e: &Enclosure, face: Face) -> Vec<P> {
-    let of = |x| {
-        let dm = panel::dimensions::drawn(prj, e, x);
+/// The `part` of a face with the dimensions of the layout drawn beside it, in the coordinates of its view.
+fn part_extent(prj: &Project, e: &Enclosure, face: Face, part: R) -> R {
+    let mut r = part;
+    for dm in part_dimensions(prj, e, face, part) {
         let line = graphics::dim_geom(&dm).line;
-        [dm.a, dm.b, line.0, line.1].map(|q| q + e.face_offset(face))
-    };
-    e.face_dimensions.iter().filter(|x| x.face == face).flat_map(of).collect()
-}
-
-/// The view of a face with the dimensions drawn beside it, in the coordinates of the view.
-fn view_extent(prj: &Project, e: &Enclosure, face: Face) -> R {
-    let (w, h) = e.view_size(face);
-    let mut r = R::from_points(p(0.0, 0.0), p(w, h));
-    dimension_points(prj, e, face).into_iter().for_each(|q| r.extend(q));
+        [dm.a, dm.b, line.0, line.1].into_iter().for_each(|q| r.extend(q + e.face_offset(face)));
+    }
     r
 }
 
 /// The part of a face shown when a mounting page shows it alone, in the coordinates of
 /// its view: its devices with room for their legend plates, its rails, ducts and busbars
 /// with their labels, and 40 mm around them, within the face (accessories such as a
-/// handle or a louvre may lie outside); the whole face when it carries no device. Its
-/// dimensions are always in it.
+/// handle or a louvre may lie outside); the whole face when it carries no device. The
+/// ends of its dimensions are always in it.
 fn face_window(prj: &Project, e: &Enclosure, face: Face) -> R {
     let mut r = items_window(prj, e, face);
-    dimension_points(prj, e, face).into_iter().for_each(|q| r.extend(q));
+    let (vw, vh) = e.view_size(face);
+    for dm in e.face_dimensions.iter().filter(|x| x.face == face).map(|x| panel::dimensions::drawn(prj, e, x)) {
+        for q in [dm.a, dm.b].map(|q| q + e.face_offset(face)) {
+            r.extend(p(q.x.clamp(0.0, vw), q.y.clamp(0.0, vh)));
+        }
+    }
     r
 }
 
@@ -4078,14 +4152,25 @@ fn legend_lines(prj: &Project, it: &PanelItem) -> Option<Vec<String>> {
     Some(text.split(['|', '\n']).map(|l| l.trim().to_string()).collect())
 }
 
-fn draw_mounting_page(d: &mut dyn Draw, prj: &Project, id: u64, only: Option<Face>, frame: &crate::frame::PlotFrame) {
-    let Some(e) = prj.layout.enclosures.iter().find(|e| e.id == id) else {
-        let msg = tr("Enclosure not found - choose another one in the page properties");
-        d.text(frame.area().min + p(15.0, 25.0), msg, 4.0, Anchor::Left, VAnchor::Middle, Ink::Error);
-        return;
-    };
-    let a = frame.area();
-    let (x0, y0, x1, y1) = (a.min.x + 25.0, a.min.y + 12.0, a.max.x - 15.0, a.max.y - 22.0);
+/// The room left and above the views of a mounting layout page, mm.
+const MOUNTING_LEFT: f32 = 25.0;
+const MOUNTING_TOP: f32 = 12.0;
+
+/// The faces of a mounting layout page without views placed by hand: side by side at one scale.
+struct FaceRow {
+    faces: Vec<Face>,
+    /// What each view takes from the corner of its part of the face, with the dimensions beside it, real mm.
+    extents: Vec<R>,
+    gap: f32,
+    /// The part of a face shown alone.
+    window: Option<R>,
+    n: f32,
+    origin: P,
+}
+
+fn face_row(prj: &Project, e: &Enclosure, page: &Page, frame: &crate::frame::PlotFrame) -> FaceRow {
+    let (a, only) = (frame.area(), page.mounting_face);
+    let (x0, y0, x1, y1) = (a.min.x + MOUNTING_LEFT, a.min.y + MOUNTING_TOP, a.max.x - 15.0, a.max.y - 22.0);
     // The mounting plate, then every other face that carries items (door, walls, roof,
     // bottom) side by side at one scale.
     // The face the page is set to shows alone.
@@ -4093,15 +4178,22 @@ fn draw_mounting_page(d: &mut dyn Draw, prj: &Project, id: u64, only: Option<Fac
         Some(f) => vec![f],
         None => std::iter::once(Face::Plate).chain(Face::ALL.into_iter().chain(panel::plane_faces(e)).filter(|f| *f != Face::Plate && (e.items.iter().any(|i| i.face == *f) || e.face_dimensions.iter().any(|d| d.face == *f)))).collect(),
     };
-    let gap = e.width * 0.25;
+    // The gap of the page is mm on the page, the usual one goes with the enclosure.
+    let kept = match page.mounting_defaults.gaps[0] {
+        Some(crate::model::Gap::Mm(mm)) => Some(mm),
+        _ => None,
+    };
+    let gap = if kept.is_some() { 0.0 } else { e.width * 0.25 };
     // A face alone shows only the part its items take ([`face_window`]): the rest of a
     // tall door would make its devices and legend plates too small to read.
     let window = only.map(|f| face_window(prj, e, f));
-    // What each view takes, from the corner of its face: the dimensions beside it as well.
-    let extents: Vec<R> = match window {
-        Some(w) => vec![R::from_points(p(0.0, 0.0), p(w.width(), w.height()))],
-        None => faces.iter().map(|f| view_extent(prj, e, *f)).collect(),
+    let extent = |f: &Face| {
+        let (w, h) = e.view_size(*f);
+        let part = window.unwrap_or(R::from_points(p(0.0, 0.0), p(w, h)));
+        let r = part_extent(prj, e, *f, part);
+        R::from_points(r.min - part.min, r.max - part.min)
     };
+    let extents: Vec<R> = faces.iter().map(extent).collect();
     let above = extents.iter().map(|r| r.min.y).fold(0.0, f32::min);
     let total_w = extents.iter().map(R::width).sum::<f32>() + gap * (faces.len() - 1) as f32;
     let total_h = extents.iter().map(|r| r.max.y).fold(0.0, f32::max) - above;
@@ -4111,70 +4203,302 @@ fn draw_mounting_page(d: &mut dyn Draw, prj: &Project, id: u64, only: Option<Fac
     let legend_rows = (((y1 - y0 - 8.0) / TAG_LEGEND_ROW) as usize).max(1);
     let most_columns = (((x1 - x0 - 50.0) / TAG_LEGEND_COLUMN).max(0.0) as usize).min(8);
     let mut columns = 0;
-    let (n, numbers, legend) = loop {
-        let width = (x1 - x0) - columns as f32 * TAG_LEGEND_COLUMN;
+    let n = loop {
+        let gaps = kept.unwrap_or(0.0) * (faces.len() - 1) as f32;
+        let width = ((x1 - x0) - columns as f32 * TAG_LEGEND_COLUMN - gaps).max(20.0);
         let n = drawing_scale((total_w, total_h), (width, y1 - y0));
-        let (numbers, legend) = numbered_tags(prj, e, &faces, 1.0 / n);
+        let legend = {
+            let views: Vec<FaceView> = faces.iter().map(|f| page.mounting_defaults.applied(&FaceView { face: *f, scale: n, ..FaceView::default() })).collect();
+            numbered_tags(prj, &views.iter().map(|v| (e, v)).collect::<Vec<_>>()).1
+        };
         let needed = legend.len().div_ceil(legend_rows).min(most_columns);
         if needed <= columns {
-            break (n, numbers, legend);
+            break n;
         }
         columns = needed;
     };
     let views_x1 = x1 - columns as f32 * TAG_LEGEND_COLUMN;
     let k = 1.0 / n;
-    let (w, h) = window.map_or((e.width * k, e.height * k), |r| (r.width() * k, r.height() * k));
-    let origin = p(x0 + ((views_x1 - x0) - total_w * k) / 2.0, y0 + ((y1 - y0) - total_h * k) / 2.0);
-    let tags = PageTags::page(Some(&numbers));
-    if !legend.is_empty() && columns > 0 {
-        draw_tag_legend(d, &legend, p(views_x1 + 4.0, y0), legend_rows, columns);
+    let gap = kept.map_or(gap, |mm| mm * n);
+    let total_w = extents.iter().map(R::width).sum::<f32>() + gap * (faces.len() - 1) as f32;
+    let origin = p(x0 + ((views_x1 - x0) - total_w * k) / 2.0, y0 + ((y1 - y0) - total_h * k) / 2.0 - above * k);
+    FaceRow { faces, extents, gap, window, n, origin }
+}
+
+/// The views of a mounting layout page: those placed by hand, else the faces where the page draws them, as views to
+/// place from there. Empty for another page.
+pub fn mounting_views(prj: &Project, page_i: usize) -> Vec<FaceView> {
+    let page = &prj.pages[page_i];
+    if !page.mounting_views.is_empty() {
+        return page.mounting_views.clone();
     }
-    let mut x = origin.x;
-    for (f, extent) in faces.iter().zip(&extents) {
-        let fw = extent.width();
-        let o = p(x - extent.min.x * k, origin.y - above * k);
-        if faces.len() > 1 || window.is_some() {
-            let title = if *f == Face::Door { tr("Door (front view)").to_string() } else { e.face_title(*f) };
-            d.text(p(x + fw * k / 2.0, o.y + extent.min.y * k - 3.0), &title, 3.0, Anchor::Center, VAnchor::Bottom, Ink::Text);
-        }
-        if let Some(r) = window {
-            // Only what lies inside the window, which is drawn dashed.
-            let (from, to) = (o, o + p(r.width() * k, r.height() * k));
-            let shifted = o - p(r.min.x * k, r.min.y * k);
-            let mut inside = Window { d, r: R::from_points(from, to) };
-            draw_enclosure_tagged(&mut inside, e, *f, false, shifted, k, &BTreeSet::new(), &BTreeSet::new(), prj, &tags);
-            // The plates keep their text height, so at a small scale they may reach over the edge.
-            draw_legend_plates(d, prj, e, *f, shifted, k);
-            draw_dimensions_of(d, prj, e, *f, shifted, k);
-            for (a, b) in [(from, p(to.x, from.y)), (p(to.x, from.y), to), (to, p(from.x, to.y)), (p(from.x, to.y), from)] {
-                d.line(a, b, 0.25, Ink::Frame, true);
+    let PageKind::Mounting(id) = page.kind else { return Vec::new() };
+    let Some(e) = prj.layout.enclosures.iter().find(|e| e.id == id) else { return Vec::new() };
+    let frame = crate::frame::of_page(prj, page_i);
+    let row = face_row(prj, e, page, &frame);
+    let (k, mut x) = (1.0 / row.n, row.origin.x - frame.area().min.x);
+    let y = row.origin.y - frame.area().min.y;
+    let round = |v: f32| (v * 10.0).round() / 10.0;
+    // One face alone shows its devices only.
+    let region = row.window.map(|r| [r.min.x, r.min.y, r.width(), r.height()].map(round));
+    let scaled = page.hide_enclosure_info && !page.hide_scale;
+    let title = (row.faces.len() == 1 && region.is_none() && !scaled && page.mounting_defaults.title.is_none()).then(String::new);
+    let mut out: Vec<FaceView> = Vec::new();
+    for (&face, extent) in row.faces.iter().zip(&row.extents) {
+        let size = region.map_or_else(|| e.view_size(face), |r| (r[2], r[3]));
+        out.push(FaceView { face, at: [round(x + (size.0 / 2.0 - extent.min.x) * k), round(y + size.1 * k / 2.0)], scale: row.n, overall: out.is_empty(), region, title: title.clone(), ..FaceView::default() });
+        x += (extent.width() + row.gap) * k;
+    }
+    out
+}
+
+/// The part of its face a view shows, in real mm from the top left corner of the face.
+fn view_part(e: &Enclosure, v: &FaceView) -> R {
+    let (w, h) = e.view_size(v.face);
+    let Some([x, y, rw, rh]) = v.region else { return R::from_points(p(0.0, 0.0), p(w, h)) };
+    let from = p(x.clamp(0.0, (w - 1.0).max(0.0)), y.clamp(0.0, (h - 1.0).max(0.0)));
+    R::from_points(from, p((from.x + rw.max(1.0)).min(w), (from.y + rh.max(1.0)).min(h)))
+}
+
+/// The region of `face` its devices take, as [`FaceView::region`] holds it: where a region starts from.
+pub fn face_region(prj: &Project, e: &Enclosure, face: Face) -> [f32; 4] {
+    let r = face_window(prj, e, face);
+    [r.min.x, r.min.y, r.width(), r.height()].map(f32::round)
+}
+
+/// The enclosure view `v` of a page of `kind` shows; none if it is gone.
+pub fn view_enclosure<'a>(prj: &'a Project, kind: PageKind, v: &FaceView) -> Option<&'a Enclosure> {
+    let id = v.enclosure.or(kind.enclosure())?;
+    prj.layout.enclosures.iter().find(|e| e.id == id)
+}
+
+/// The size of a view on the page; that of a note where its enclosure is gone.
+fn view_extent(prj: &Project, kind: PageKind, v: &FaceView) -> P {
+    view_enclosure(prj, kind, v).map_or(p(60.0, 20.0), |e| {
+        let part = view_part(e, v);
+        p(part.width(), part.height()) * (1.0 / v.scale.max(0.1))
+    })
+}
+
+/// Where the views of a mounting layout page stand on it, in their order; empty for another page.
+pub fn placed_view_rects(prj: &Project, page_i: usize) -> Vec<R> {
+    view_rects(prj, page_i, &mounting_views(prj, page_i))
+}
+
+fn view_rects(prj: &Project, page_i: usize, views: &[FaceView]) -> Vec<R> {
+    let page = &prj.pages[page_i];
+    if views.is_empty() || !matches!(page.kind, PageKind::Mounting(_)) {
+        return Vec::new();
+    }
+    let corner = crate::frame::of_page(prj, page_i).area().min;
+    let rect = |v: &FaceView| {
+        let (middle, half) = (corner + p(v.at[0], v.at[1]), view_extent(prj, page.kind, v) * 0.5);
+        R::from_points(middle - half, middle + half)
+    };
+    views.iter().map(rect).collect()
+}
+
+/// A further view of `face` of `e` on a page of `kind`. Beside the same face of another enclosure it stands as the
+/// cabinets do: to its right without a gap, the lower edges in line, or right of all views where another one stands
+/// there. Else below the last view of its group.
+pub fn next_face_view(prj: &Project, kind: PageKind, views: &[FaceView], e: &Enclosure, face: Face) -> FaceView {
+    let mut next = FaceView { enclosure: Some(e.id).filter(|id| Some(*id) != kind.enclosure()), face, at: [150.0, 100.0], ..FaceView::default() };
+    let Some(last) = views.last() else { return next };
+    let half = |v: &FaceView| view_extent(prj, kind, v) * 0.5;
+    let neighbour = views.iter().rev().find(|v| v.face == face && v.enclosure != next.enclosure);
+    let group = views.iter().rev().find(|v| v.enclosure == next.enclosure && !v.independent);
+    next.scale = group.or(neighbour).unwrap_or(last).scale;
+    next.gaps = group.map_or([None; 2], |v| v.gaps);
+    let last = group.unwrap_or(last);
+    let own = half(&next);
+    next.at = match neighbour {
+        Some(n) => {
+            let of = half(n);
+            let (mut x, y) = (n.at[0] + of.x + own.x, n.at[1] + of.y - own.y);
+            let covered = |v: &FaceView| {
+                let h = half(v);
+                (v.at[0] - x).abs() < h.x + own.x - 0.1 && (v.at[1] - y).abs() < h.y + own.y - 0.1
+            };
+            if views.iter().any(covered) {
+                x = views.iter().map(|v| v.at[0] + half(v).x).fold(0.0, f32::max) + 10.0 + own.x;
             }
-            x += (fw + gap) * k;
-            continue;
+            [x, y]
         }
-        draw_enclosure_tagged(d, e, *f, false, o, k, &BTreeSet::new(), &BTreeSet::new(), prj, &tags);
-        draw_dimensions_of(d, prj, e, *f, o, k);
-        x += (fw + gap) * k;
+        None => [last.at[0], last.at[1] + half(last).y + own.y + 15.0],
+    };
+    next
+}
+
+/// The views of a mounting layout page, each titled; the scale stands at each where they differ.
+fn draw_faces(d: &mut dyn Draw, prj: &Project, page: &Page, views: &[FaceView], frame: &crate::frame::PlotFrame) {
+    let views: Vec<FaceView> = views.iter().map(|v| page.mounting_defaults.applied(v)).collect();
+    let shown: Vec<(&FaceView, &Enclosure)> = views.iter().filter_map(|v| Some((v, view_enclosure(prj, page.kind, v)?))).collect();
+    let a = frame.area();
+    let one_scale = views.iter().all(|v| v.scale == views[0].scale);
+    let titles = face_views::Titles::of_page(prj, page, &views);
+    let (numbers, legend) = placed_numbers(prj, page, &views);
+    if !legend.is_empty() {
+        let (at, rows, columns) = legend_place(page, frame, legend.len());
+        draw_tag_legend(d, &legend, at, rows, columns);
     }
-    // The overall dimensions of the first view, outside the dimensions beside it.
-    let beside = extents.first().copied().unwrap_or(R::from_points(p(0.0, 0.0), p(0.0, 0.0)));
-    let origin = origin - p(beside.min.x * k, above * k);
-    let units = prj.layout.units;
-    let bottom = origin.y + h.max(beside.max.y * k) + 6.0;
-    d.line(p(origin.x, bottom), p(origin.x + w, bottom), 0.18, Ink::Frame, false);
-    for x in [origin.x, origin.x + w] {
-        d.line(p(x, bottom - 2.0), p(x, bottom + 2.0), 0.18, Ink::Frame, false);
+    for v in views.iter().filter(|v| view_enclosure(prj, page.kind, v).is_none()) {
+        d.text(a.min + p(v.at[0], v.at[1]), tr("Enclosure not found"), 3.0, Anchor::Center, VAnchor::Middle, Ink::Error);
     }
-    d.text(p(origin.x + w / 2.0, bottom - 1.5), &units.drawn(window.map_or(e.width, |r| r.width())), 2.5, Anchor::Center, VAnchor::Bottom, Ink::Text);
-    let left = origin.x + beside.min.x * k - 6.0;
-    d.line(p(left, origin.y), p(left, origin.y + h), 0.18, Ink::Frame, false);
-    for y in [origin.y, origin.y + h] {
-        d.line(p(left - 2.0, y), p(left + 2.0, y), 0.18, Ink::Frame, false);
+    for &(v, e) in &shown {
+        let (part, k) = (view_part(e, v), 1.0 / v.scale.max(0.1));
+        let (w, h) = (part.width() * k, part.height() * k);
+        let o = a.min + p(v.at[0] - w / 2.0, v.at[1] - h / 2.0);
+        let title = titles.title(e, v);
+        let placed = face_dims::Placed::new(prj, v.clone(), e, o, page, &titles);
+        if !title.is_empty() {
+            // Not wider than the view, where it stays readable: another cabinet may stand right beside it.
+            let fitted = (3.0 * (w - 2.0) / text_width(&title, 3.0)).clamp(1.8, 3.0);
+            let size = v.title_height.filter(|h| *h > 0.0).unwrap_or(fitted);
+            d.text(p(o.x + w / 2.0, o.y - placed.beside().min.y - 3.0), &title, size, Anchor::Center, VAnchor::Bottom, v.title_color.map_or(Ink::Text, Ink::Color));
+        }
+        if !v.title_below.is_empty() {
+            d.text(p(o.x + w / 2.0, o.y + h + placed.room_below().max(1.0) + 2.0), &titles.fill(&v.title_below, e, v), v.below_height.unwrap_or(crate::model::MountingDefaults::BELOW_HEIGHT), Anchor::Center, VAnchor::Top, v.title_color.map_or(Ink::Text, Ink::Color));
+        }
+        let window = v.region.map(|_| R::from_points(o, o + p(w, h)));
+        let tags = PageTags { window, ..PageTags::of_view(v, &numbers) };
+        let details: Vec<&FaceView> = shown.iter().filter(|(x, of)| of.id == e.id && x.face == v.face && v.detail.is_empty() && !x.detail.is_empty() && x.region.is_some()).map(|x| x.0).collect();
+        // `o`: the page position of the corner of the face.
+        let face = |d: &mut dyn Draw, o: P| {
+            draw_enclosure_tagged(d, e, v.face, false, o, k, &BTreeSet::new(), &BTreeSet::new(), prj, &tags);
+            if v.door_outline && v.face == Face::Plate {
+                draw_door_outline(d, e, o, k);
+            }
+            for detail in &details {
+                let r = view_part(e, detail);
+                let (a, b) = (o + r.min * k, o + r.max * k);
+                draw_dashed_rect(d, a, b, 0.35, Ink::Line);
+                draw_tag_label(d, a + p(3.0, 3.0), &detail.detail, 3.0, Ink::Text);
+            }
+        };
+        if v.region.is_some() {
+            // Only what lies inside the region, whose edge is dashed.
+            let to = o + p(w, h);
+            face(&mut Window { d, r: R::from_points(o, to) }, o - part.min * k);
+            // The plates keep their text height, so at a small scale they may reach over the edge.
+            if !v.hide_plates && !v.hide_devices {
+                draw_legend_plates(d, prj, e, v.face, o - part.min * k, k, v.plate_height.unwrap_or(LEGEND_TEXT));
+            }
+            draw_dashed_rect(d, o, to, 0.25, Ink::Frame);
+        } else {
+            face(d, o);
+        }
+        draw_dimensions_of(d, prj, e, v.face, part, o - part.min * k, k);
+        for (_, dim) in placed.dims() {
+            face_dims::draw(d, &placed, &dim);
+        }
     }
-    d.text(p(left - 1.5, origin.y + h / 2.0), &units.drawn(window.map_or(e.height, |r| r.height())), 2.5, Anchor::Right, VAnchor::Middle, Ink::Text);
-    let size = units.size(&[e.width, e.height, e.depth]).replace('×', "x");
-    let caption = format!("{}  {}  -  {size}  -  {}", e.name, e.part, tr_fmt!("Scale 1:{}", n));
-    d.text(p(x0, a.max.y - 8.0), &caption, 3.0, Anchor::Left, VAnchor::Middle, Ink::Text);
+    if page.hide_enclosure_info {
+        return;
+    }
+    let mut listed = Vec::new();
+    let mut captions = Vec::new();
+    for (_, e) in shown {
+        if !listed.contains(&e.id) {
+            listed.push(e.id);
+            captions.push(format!("{}  {}  -  {}", e.name, e.part, prj.layout.units.size(&[e.width, e.height, e.depth]).replace('×', "x")));
+        }
+    }
+    let mut caption = captions.join(";  ");
+    if one_scale && !page.hide_scale {
+        caption = format!("{caption}  -  {}", tr_fmt!("Scale 1:{}", views[0].scale));
+    }
+    d.text(p(a.min.x + MOUNTING_LEFT, a.max.y - 8.0), &caption, 3.0, Anchor::Left, VAnchor::Middle, Ink::Text);
+}
+
+fn draw_dashed_rect(d: &mut dyn Draw, a: P, b: P, width: f32, ink: Ink) {
+    for (s, t) in [(a, p(b.x, a.y)), (p(b.x, a.y), b), (b, p(a.x, b.y)), (p(a.x, b.y), a)] {
+        d.line(s, t, width, ink, true);
+    }
+}
+
+/// The leaves of the door and what is mounted on it, dashed over the mounting plate behind it; `o`: the corner of the
+/// enclosure on the page.
+fn draw_door_outline(d: &mut dyn Draw, e: &Enclosure, o: P, k: f32) {
+    for leaf in panel::doors::leaves(e) {
+        draw_dashed_rect(d, o + p(leaf.x, 0.0) * k, o + p(leaf.x + leaf.w, e.height) * k, 0.25, Ink::Frame);
+    }
+    let m = e.face_offset(Face::Door);
+    for it in e.items.iter().filter(|i| i.face == Face::Door && !i.kind.is_profile() && i.kind != ItemKind::MountingPlate) {
+        let a = o + (p(it.x, it.y) + m) * k;
+        draw_dashed_rect(d, a, a + p(it.w, it.h) * k, 0.25, Ink::Line);
+    }
+}
+
+/// The numbers of the views which show numbers, their settings filled in, and the tags of their legend.
+fn placed_numbers(prj: &Project, page: &Page, views: &[FaceView]) -> (BTreeMap<u64, TagNumber>, Vec<String>) {
+    let numbered = views.iter().filter(|v| !v.own_tags && !v.hide_tags && !v.hide_devices);
+    let faces: Vec<ShownFace> = numbered
+        .filter_map(|v| Some((view_enclosure(prj, page.kind, v)?, v)))
+        .collect();
+    numbered_tags(prj, &faces)
+}
+
+/// Where the legend of `len` tags stands on a mounting layout page, its rows and its columns: as many rows
+/// as fit below its top, for one put by hand more where it would need over 8 columns.
+fn legend_place(page: &Page, frame: &crate::frame::PlotFrame, len: usize) -> (P, usize, usize) {
+    let a = frame.area();
+    let top = a.min.y + page.tag_legend_at.map_or(MOUNTING_TOP, |at| at[1]);
+    let fitting = ((a.max.y - 22.0 - top - 8.0) / TAG_LEGEND_ROW).max(1.0) as usize;
+    // At its usual place it keeps to the room beside the views, put elsewhere it is whole.
+    let rows = if page.tag_legend_at.is_some() { fitting.max(len.div_ceil(8)) } else { fitting };
+    let columns = len.div_ceil(rows).clamp(1, 8);
+    let left = page.tag_legend_at.map_or(a.max.x - 11.0 - columns as f32 * TAG_LEGEND_COLUMN, |at| a.min.x + at[0]);
+    (p(left, top), rows, columns)
+}
+
+/// The legend of a mounting layout page: its place in mm from the top left corner of the
+/// drawing area, and the area it covers on the page. None where the page has no legend.
+pub fn placed_legend(prj: &Project, page_i: usize) -> Option<([f32; 2], R)> {
+    let page = prj.pages.get(page_i).filter(|page| matches!(page.kind, PageKind::Mounting(_)))?;
+    let views: Vec<FaceView> = mounting_views(prj, page_i).iter().map(|v| page.mounting_defaults.applied(v)).collect();
+    let len = placed_numbers(prj, page, &views).1.len();
+    if len == 0 {
+        return None;
+    }
+    let frame = crate::frame::of_page(prj, page_i);
+    let (at, rows, columns) = legend_place(page, &frame, len);
+    let size = p(columns as f32 * TAG_LEGEND_COLUMN, 4.0 + (rows.min(len) as f32 + 0.5) * TAG_LEGEND_ROW);
+    let from = at - frame.area().min;
+    Some(([from.x, from.y], R::from_points(at - p(1.0, 3.0), at + size)))
+}
+
+/// A detail of view `i` of a mounting layout page: `region` of its face (x, y, width, height in real mm) at a scale 2.5
+/// times larger, right of the views, with the next free letter.
+pub fn detail_view(prj: &Project, page_i: usize, i: usize, region: [f32; 4]) -> Option<FaceView> {
+    prj.pages.get(page_i)?;
+    let views = mounting_views(prj, page_i);
+    let of = views.get(i)?;
+    let rects = placed_view_rects(prj, page_i);
+    let area = crate::frame::of_page(prj, page_i).area();
+    let scale = (of.scale * 4.0).round().max(1.0) / 10.0;
+    let (w, h) = (region[2] / scale, region[3] / scale);
+    // Beside the views, but on the page.
+    let right = rects.iter().map(|r| r.max.x).fold(0.0, f32::max) - area.min.x;
+    let x = (right + 10.0 + w / 2.0).min(area.width() - w / 2.0 - 5.0).max(w / 2.0);
+    let y = (rects.get(i)?.min.y - area.min.y + h / 2.0).min(area.height() - h / 2.0 - 5.0).max(h / 2.0);
+    let used = |t: &String| views.iter().any(|v| v.detail == *t);
+    let detail = ('A'..='Z').map(String::from).chain((1..).map(|n| format!("A{n}"))).find(|t| !used(t))?;
+    let round = |v: f32| (v * 10.0).round() / 10.0;
+    Some(FaceView { region: Some(region), scale, at: [round(x), round(y)], independent: true, detail, overall: false, dims: Vec::new(), gaps: [None; 2], title: None, title_below: String::new(), ..of.clone() })
+}
+
+fn face_heading(e: &Enclosure, face: Face) -> String {
+    if face == Face::Door { tr("Door (front view)").to_string() } else { e.face_title(face) }
+}
+
+fn draw_mounting_page(d: &mut dyn Draw, prj: &Project, id: u64, page_i: usize, frame: &crate::frame::PlotFrame) {
+    let page = &prj.pages[page_i];
+    if page.mounting_views.is_empty() && !prj.layout.enclosures.iter().any(|e| e.id == id) {
+        let msg = tr("Enclosure not found - choose another one in the page properties");
+        d.text(frame.area().min + p(15.0, 25.0), msg, 4.0, Anchor::Left, VAnchor::Middle, Ink::Error);
+        return;
+    }
+    draw_faces(d, prj, page, &mounting_views(prj, page_i), frame);
 }
 
 #[cfg(test)]

@@ -251,28 +251,32 @@ async function count(x, y, w, h, rgb, near = 50) {
 if (SCALE !== 1) {
     await click(211, 37, 200);
     await sleep(500);
-    const appearance = SCALE * 1280 > 2200 ? 2403 : 1675;
-    await click(appearance, 67, 200);
-    await sleep(700);
-    await click(appearance + (appearance > 2000 ? -125 : 3), 161, 200);
-    await sleep(700);
-    await click(appearance + (appearance > 2000 ? 58 : 185), 161 + 24 * SCALES.indexOf(SCALE), 200);
+    if (SCALE * 1280 > 2200) {
+        // A window this wide has the commands of Appearance written out (0.1.8): UI
+        // scale opens its list.
+        await click(2097, 87, 200);
+        await sleep(700);
+        await click(2083, 115 + 24 * SCALES.indexOf(SCALE), 200);
+    } else {
+        const appearance = 1675;
+        await click(appearance, 67, 200);
+        await sleep(700);
+        await click(appearance + 3, 161, 200);
+        await sleep(700);
+        await click(appearance + 185, 161 + 24 * SCALES.indexOf(SCALE), 200);
+    }
     await sleep(1200);
     zoom = SCALE;
     mouse = { x: mouse.x / zoom, y: mouse.y / zoom };
     await click(69, 37, 200);
     await sleep(400);
 }
-// ... and the Messages pane makes room for the page. The editor opens with its start
-// page, which has no panes: a new project shows them, and File brings the start page
-// back, now without the ribbon above it.
-await click(325, 300, 200);
-await sleep(2500);
+// ... and the Messages pane makes room for the page. The editor opens with its
+// welcome page as a tab beside the page (0.1.8), with the panes around it.
 await click(998, 597, 200);
-await sleep(400);
+await sleep(600);
 await click(1032, 546, 200);
-await sleep(400);
-await click(24, 37, 200);
+await sleep(600);
 await move(640, 420, 200);
 await sleep(800);
 

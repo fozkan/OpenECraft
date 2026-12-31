@@ -284,6 +284,27 @@ fn what_interruption_points_refer_to_stays_on_a_released_page() {
     assert!(!shown.iter().any(|(t, _)| t.starts_with("Chain:")), "the list stays closed");
 }
 
+#[test]
+fn a_mounting_layout_page_shows_its_defaults_with_nothing_selected() {
+    let prj = openecraft_core::sample::demo_project();
+    let page = prj.pages.iter().position(|p| matches!(p.kind, PageKind::Mounting(_))).unwrap();
+    let id = prj.pages[page].id;
+    let mut kit = PropertiesKit::new(prj, page);
+    let ctx = egui::Context::default();
+    let shown = |kit: &mut PropertiesKit| {
+        frame(&ctx, Vec::new(), &mut |ui| pane(kit, ui));
+        frame(&ctx, Vec::new(), &mut |ui| pane(kit, ui)).1
+    };
+    let texts = shown(&mut kit);
+    for text in ["Add view", "Default: views", "Default: tags", "Default: overall dimensions", "Default: dimension style", "Apply application defaults"] {
+        assert!(texts.iter().find(|(t, _)| t.contains(text)).is_some(), "{text}");
+    }
+    // A view has its own card, with the choice to take what the page has.
+    kit.editor.select_view(Some((id, 0)));
+    let texts = shown(&mut kit);
+    assert!(!texts.iter().any(|(t, _)| t.contains("Default: views")) && texts.iter().any(|(t, _)| t == "Visibility"));
+}
+
 /// The titles of the tabs of the pane, from the left.
 fn tab_titles(kit: &mut PropertiesKit) -> Vec<String> {
     let titles = [PropTab::Device, PropTab::Parts, PropTab::Display, PropTab::Properties, PropTab::Connections, PropTab::Plc].map(PropTab::title);

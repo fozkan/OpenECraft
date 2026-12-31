@@ -176,3 +176,19 @@ fn new_view_settings_are_kept_and_old_pages_stay_as_they_were() {
     assert_eq!(old.places(), vec![ViewPlace { dir: ViewDir::Front, ..ViewPlace::default() }]);
     assert_eq!(serde_json::to_value(ModelView::default()).unwrap(), serde_json::json!({ "dir": "iso", "explode_axis": "y" }));
 }
+
+#[test]
+fn the_top_stands_above_the_bottom_beside_the_front() {
+    let mut m = ModelView { dir: ViewDir::Iso, at: Some([10.0, 10.0]), overall: true, ..ModelView::default() };
+    m.front_top_bottom();
+    assert_eq!(m.places().iter().map(|v| (v.dir, v.at)).collect::<Vec<_>>(), [ViewDir::Front, ViewDir::Top, ViewDir::Bottom].map(|d| (d, None)));
+    let again = m.clone();
+    m.front_top_bottom();
+    assert_eq!(m, again, "a second time changes nothing");
+    let t = texts(m);
+    let at = |s: &str| t.iter().find(|(_, x)| x == s).map(|(p, _)| *p).unwrap_or_else(|| panic!("no {s} in {t:?}"));
+    let (front, top, bottom) = (at("Front"), at("Top"), at("Bottom"));
+    assert!(front.x + 20.0 < top.x, "{front:?} {top:?}");
+    assert!((top.x - bottom.x).abs() < 0.1, "{top:?} {bottom:?}");
+    assert!(top.y + 10.0 < bottom.y, "{top:?} {bottom:?}");
+}

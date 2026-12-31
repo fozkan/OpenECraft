@@ -229,6 +229,21 @@ fn typing_is_one_undo_step_when_it_ends_and_a_click_commits_it_first() {
 }
 
 #[test]
+fn the_settings_of_a_placed_view_are_one_undo_step() {
+    let mut session = session();
+    let page = PageRef::of(&session.prj, 1);
+    let (before, rev) = (project(&session), session.history.rev);
+    for scale in [9.0, 8.0, 5.0] {
+        let view = openecraft_core::model::FaceView { scale, region: Some([0.0, 0.0, 200.0, 100.0]), ..Default::default() };
+        open_edit(&mut session, Open::MountingViews { page, views: vec![view] }).unwrap();
+    }
+    assert!(session.commit(true));
+    assert_eq!((session.history.rev, session.prj.pages[1].mounting_views[0].scale), (rev + 1, 5.0));
+    session.undo();
+    assert_eq!(project(&session), before);
+}
+
+#[test]
 fn a_page_symbol_or_wire_that_is_gone_refuses_the_edit() {
     let mut session = session();
     let (page, wires) = cable_wires(&session);
@@ -636,4 +651,17 @@ fn what_does_not_follow_the_values_of_a_macro_is_named() {
     let note = step(&mut session, Step::MacroValues { macro_box: id, values }).unwrap().expect("a notice");
     assert_eq!(session.prj.pages[1].symbols.last().unwrap().label, kept.label);
     assert!(note.contains(&format!("{}:{}", kept.tag, kept.label)), "{note}");
+}
+
+#[test]
+fn what_a_mounting_layout_page_writes_is_one_undo_step() {
+    let mut session = session();
+    let page = PageRef::of(&session.prj, 1);
+    let before = project(&session);
+    let shows = crate::app::mounting_views_ui::PageShows { hide_enclosure_info: true, hide_scale: true, legend_at: Some([10.0, 20.0]), defaults: openecraft_core::model::MountingDefaults { tag_min: Some(1.2), ..Default::default() } };
+    open_edit(&mut session, Open::MountingPage { page, shows: Box::new(shows.clone()), views: Some(vec![Default::default()]) }).unwrap();
+    assert!(session.commit(true));
+    assert_eq!(crate::app::mounting_views_ui::PageShows::of(&session.prj.pages[1]), shows);
+    session.undo();
+    assert_eq!(project(&session), before);
 }

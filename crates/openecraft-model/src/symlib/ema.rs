@@ -102,7 +102,7 @@ pub struct Reference {
     pub descriptions: Vec<String>,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub bus_interface: String,
-    /// The device tag its function names, empty when it names none.
+    /// The device of a macro of several devices it belongs to, empty when the macro names none.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub device: String,
     /// The function definition as the macro numbers it: category, group and ID (`200/1/1`).
@@ -127,6 +127,11 @@ impl Reference {
     pub fn points(&self) -> Vec<String> {
         let named = self.designations.iter().filter(|d| !d.is_empty());
         named.map(|d| if self.plug.is_empty() { d.clone() } else { format!("{}.{d}", self.plug) }).collect()
+    }
+
+    /// How many of its connection points have no designation.
+    pub fn unnamed(&self) -> usize {
+        self.designations.iter().filter(|d| d.is_empty()).count()
     }
 
     /// Whether it names a symbol of a library.
@@ -331,7 +336,7 @@ impl Reader<'_> {
             designations: fields(el, "A185"),
             descriptions: fields(el, "A186"),
             bus_interface: el.child("P11").and_then(|p| p.attribute("P20447")).unwrap_or("").into(),
-            device: device_tag(el).map_or_else(|| designation_of(el), str::to_string),
+            device: device_tag(el).unwrap_or_default().to_string(),
             function: ["A1381", "A1382", "A1383"].iter().filter_map(|key| el.attribute(key)).collect::<Vec<_>>().join("/"),
             drawing_only: matches!(reason, NO_DEFINITION_GLYPH | NO_POTENTIAL_GLYPH) || (el.name == "O17" && contact::no_point(el)),
             reason: reason.into(),
@@ -670,9 +675,13 @@ impl Reader<'_> {
         }
         let base = target.pins.len();
         let plug = plug(el);
+        // A macro that lists its points without a designation (`;`) has them unnamed: a bare
+        // number of a point of the definition would repeat those of other functions of the device.
+        let unnamed = !self.per_function && k > 1 && labels.iter().all(|label| label.trim().is_empty()) && el.attribute("A185").is_some();
         for (i, label) in labels.into_iter().enumerate().take(k * poles) {
             let pin = &symbol.pins[i % k];
-            let name = if label.is_empty() { pin.label.as_str() } else { label };
+            let numbered = unnamed && pin.label == (i % k + 1).to_string();
+            let name = if label.is_empty() && !numbered { pin.label.as_str() } else { label };
             let label = if plug.is_empty() { name.to_string() } else { format!("{plug}.{name}") };
             target.pins.push(UserPin { pos: pt(pin.pos), label, internal: false, ..Default::default() });
         }

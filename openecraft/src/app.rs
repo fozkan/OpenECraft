@@ -2085,8 +2085,12 @@ impl App {
     fn add_page(&mut self, kind: PageKind) {
         let at = (self.session.page + 1).min(self.session.prj.pages.len());
         let mut page = at;
+        let defaults = self.shell.mounting_defaults.clone();
         match edit_copy(&mut self.session, "add_page", |prj| {
             page = ops::add_page(prj, kind, at);
+            if matches!(kind, PageKind::Mounting(_)) {
+                prj.pages[page].mounting_defaults = defaults;
+            }
             Ok(())
         }) {
             Ok(()) => {

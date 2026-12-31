@@ -2186,3 +2186,14 @@ fn a_configuration_whose_pages_are_outdated_or_whose_rules_fail_is_found() {
     prj.component_classes.retain(|m| m.name != "Pump");
     assert!(found(&prj).iter().all(|i| i.severity == Severity::Error) && !found(&prj).is_empty());
 }
+
+#[test]
+fn a_view_of_an_enclosure_that_is_gone_is_reported_on_its_mounting_layout_page() {
+    let mut prj = demo_project();
+    let page = prj.pages.iter().position(|p| matches!(p.kind, PageKind::Mounting(_))).unwrap();
+    let found = |prj: &Project| check_layout(prj).iter().filter(|i| i.message().ends_with("its enclosure no longer exists")).count();
+    prj.pages[page].mounting_views = vec![FaceView::default()];
+    assert_eq!(found(&prj), 0);
+    prj.pages[page].mounting_views.push(FaceView { enclosure: Some(u64::MAX), ..FaceView::default() });
+    assert_eq!(found(&prj), 1);
+}

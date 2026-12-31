@@ -31,6 +31,8 @@ pub enum TabId {
     Simulation,
     /// Context tab of the lighting calculation.
     Lighting,
+    /// Context tab of a mounting layout page.
+    MountingPage,
 }
 
 /// An entry of a group.
@@ -353,6 +355,14 @@ pub static TABS: &[Tab] = &[
             g("show", tr_const!("Show"), &[S(C::LightingColours), S(C::LightingIsolines), S(C::LightingValues), S(C::LightingGlare)]).icon(openecraft_ui::icons::Icon::Eye),
             g("panes", tr_const!("Panes"), &[S(C::LightingView), S(C::LightingPane), S(C::LightingResults)]),
         ],
+    },
+    Tab {
+        id: TabId::MountingPage,
+        key: "mounting_page",
+        title: tr_const!("Mounting layout"),
+        key_tip: 'B',
+        context: true,
+        groups: &[g("views", tr_const!("Views"), &[L(C::MountingViewAdd), L(C::MountingDetail), S(C::MountingCrop), L(C::MountingViewDimension), L(C::MountingViewsAutomatic), L(C::MountingTags), L(C::MountingTagLegend), L(C::MountingTagHeight), S(C::MountingIndependent)])],
     },
 ];
 

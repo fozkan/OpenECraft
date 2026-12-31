@@ -240,6 +240,7 @@ Email	E-posta
 Emergency stop	Acil durdurma
 Empty: the default. Set other values where the edition of the standard the installation is verified against differs.	Boş: varsayılan değer. Tesisatın doğrulandığı standart baskısı farklıysa başka değerler girin.
 Enclosure	Pano
+Enclosure not found	Pano bulunamadı
 Enclosures	Panolar
 Engineering	Mühendislik
 Enterprise integration	Kurumsal entegrasyon
@@ -455,6 +456,7 @@ Mounted	Monte edildi
 Mounting	Montaj
 Mounting data	Montaj verileri
 Mounting holes	Montaj delikleri
+Mounting layout	Montaj planı
 Mounting layout {}	Montaj planı {}
 Mounting plate	Montaj plakası
 Mounting rail	Montaj rayı
@@ -825,6 +827,7 @@ Show history	Geçmişi göster
 Show the logos of the catalogs	Katalogların logolarını göster
 Show the page that was open last in the reopened project	Yeniden açılan projede en son açık olan sayfayı göster
 Show the row after the column	Satırı sütundan sonra göster
+Shown instead of the length; empty: the length	Uzunluğun yerine gösterilir; boş: uzunluk
 Side	Taraf
 Sign in	Oturum aç
 Sign in with Cloudflare Access	Cloudflare Access ile oturum aç
@@ -910,6 +913,7 @@ The PLC plugin is switched off	PLC eklentisi kapalı
 The change could not be made an undo step and was not made	Değişiklik bir geri alma adımı yapılamadı ve uygulanmadı
 The changes are listed as files only: {}	Değişiklikler yalnızca dosya olarak listelenir: {}
 The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	Sırasıyla komutlar: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
+The door and its devices dashed over the mounting plate	Montaj plakasının üstünde kapak ve cihazları kesik çizgiyle
 The doors shown closed (otherwise they are left out and the inside shows)	Kapılar kapalı gösterilir (aksi halde çıkarılır ve iç kısım görünür)
 The first {} of {} rows	İlk {} satır (toplam {})
 The freestanding PV array {} stands outside the plot boundary	Arazi tipi PV dizisi {} arsa sınırının dışında duruyor
@@ -939,6 +943,7 @@ The required values are reached	Gerekli değerlere ulaşıldı
 The sign-in was cancelled	Oturum açma iptal edildi
 The symbol is placed in the project	Sembol projede kullanılıyor
 The template has no parameter {}	Şablonda {} parametresi yok
+The width and height of what the view shows dimensioned	Görünüşte gösterilen kısmın genişliği ve yüksekliği ölçülendirilir
 There is a connection symbol at this point already	Bu noktada zaten bir bağlantı sembolü var
 Thermal	Termik
 This page sets no cookies, uses no tracking and loads nothing from other servers.	Bu sayfa çerez kullanmaz, izleme yapmaz ve başka sunuculardan hiçbir şey yüklemez.

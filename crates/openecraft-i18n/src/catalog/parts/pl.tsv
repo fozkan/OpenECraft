@@ -653,6 +653,7 @@ access denied – check the personal access token	odmowa dostępu – sprawdź o
 by file name	według nazwy pliku
 changed, not saved	zmieniono, nie zapisano
 connection failed: {}	połączenie nie powiodło się: {}
+connection points without designation: {}	punkty połączeń bez oznaczenia: {}
 directory:group	katalog:grupa
 from the name	z nazwy
 ldap:// or ldaps://, with the port if it is not the usual one	ldap:// lub ldaps://, z portem, jeśli nie jest standardowy

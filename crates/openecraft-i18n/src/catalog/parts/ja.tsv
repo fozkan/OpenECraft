@@ -648,6 +648,7 @@ access denied – check the personal access token	アクセスが拒否されま
 by file name	ファイル名で
 changed, not saved	変更済み、未保存
 connection failed: {}	接続に失敗しました: {}
+connection points without designation: {}	名称のない接続点: {}
 directory:group	ディレクトリ:グループ
 from the name	名前から
 ldap:// or ldaps://, with the port if it is not the usual one	ldap:// または ldaps://。標準以外のポートの場合はポートを含めます

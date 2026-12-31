@@ -55,6 +55,29 @@ pub fn card_header_with<R>(ui: &mut Ui, title: &str, right: impl FnOnce(&mut Ui)
     .inner
 }
 
+/// A part of a card that folds; whether it is open is remembered. Closed, its header shows `summary`, strong with `own`:
+/// something in it was set by hand.
+pub fn fold_group(ui: &mut Ui, id: &str, title: &str, summary: &str, own: bool, open: bool, body: impl FnOnce(&mut Ui)) {
+    let id = ui.make_persistent_id(id);
+    let state = egui::collapsing_header::CollapsingState::load_with_default_open(ui.ctx(), id, open);
+    let closed = !state.is_open();
+    let mut clicked = false;
+    let mut header = state.show_header(ui, |ui| {
+        clicked = ui.add(egui::Label::new(RichText::new(title).strong()).selectable(false).sense(Sense::click())).clicked();
+        if closed && !summary.is_empty() {
+            let text = if own { RichText::new(summary).strong() } else { RichText::new(summary).weak() };
+            clicked |= ui.add(egui::Label::new(text).selectable(false).truncate().sense(Sense::click())).clicked();
+        }
+    });
+    if clicked {
+        header.toggle();
+    }
+    header.body_unindented(|ui| {
+        body(ui);
+        ui.add_space(4.0);
+    });
+}
+
 /// Hero identity card: vector icon in a soft tinted box, title, subtitle and optional tag chip.
 pub fn identity_header<R>(
     ui: &mut Ui,

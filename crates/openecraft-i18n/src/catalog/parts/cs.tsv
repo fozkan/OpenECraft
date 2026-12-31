@@ -653,6 +653,7 @@ access denied – check the personal access token	přístup odepřen – zkontro
 by file name	podle názvu souboru
 changed, not saved	změněno, neuloženo
 connection failed: {}	připojení se nezdařilo: {}
+connection points without designation: {}	přípojné body bez označení: {}
 directory:group	adresář:skupina
 from the name	z názvu
 ldap:// or ldaps://, with the port if it is not the usual one	ldap:// nebo ldaps://, s portem, pokud není obvyklý

@@ -653,6 +653,7 @@ access denied – check the personal access token	toegang geweigerd – controle
 by file name	op bestandsnaam
 changed, not saved	gewijzigd, niet opgeslagen
 connection failed: {}	verbinding mislukt: {}
+connection points without designation: {}	aansluitpunten zonder aanduiding: {}
 directory:group	directory:groep
 from the name	uit de naam
 ldap:// or ldaps://, with the port if it is not the usual one	ldap:// of ldaps://, met de poort als het niet de gebruikelijke is

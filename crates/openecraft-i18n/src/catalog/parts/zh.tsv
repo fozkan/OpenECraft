@@ -648,6 +648,7 @@ access denied – check the personal access token	访问被拒绝 – 请检查�
 by file name	按文件名
 changed, not saved	已更改，未保存
 connection failed: {}	连接失败：{}
+connection points without designation: {}	没有名称的连接点：{}
 directory:group	目录:组
 from the name	根据名称
 ldap:// or ldaps://, with the port if it is not the usual one	ldap:// 或 ldaps://，如端口不是常用端口则带上端口

@@ -924,11 +924,34 @@ fn a_placement_with_nothing_to_connect_lacks_only_its_drawing() {
 
 #[test]
 fn an_unresolved_placement_tells_its_device_and_function() {
-    let text = MACRO.replace(r#"<O17 A185="9" A1261="0" A1262="999" A1263="1">"#, r#"<O17 A185="9;;10" A194="X1" A1261="0" A1262="999" A1263="1" A1381="200" A1382="5" A1383="1"><P150 P20013="Q" P20014="2"/>"#);
+    let text = MACRO.replace(r#"<O17 A185="9" A1261="0" A1262="999" A1263="1">"#, r#"<O17 A185="9;;10" A194="X1" A1261="0" A1262="999" A1263="1" A1381="200" A1382="5" A1383="1"><P11 P20006="-Q2"/><P150 P20013="K" P20014="7"/>"#);
     let unknown = &decode(&text).unwrap()[0].unresolved[0];
     assert_eq!((unknown.device.as_str(), unknown.function.as_str()), ("-Q2", "200/5/1"));
-    assert_eq!(unknown.points(), ["X1.9", "X1.10"]);
+    assert_eq!((unknown.points(), unknown.unnamed()), (vec!["X1.9".to_string(), "X1.10".to_string()], 1));
+    // The number a single device had in the project of the vendor says nothing.
+    let single = &decode(&text.replace(r#"<P11 P20006="-Q2"/>"#, "")).unwrap()[0].unresolved[0];
+    assert!(single.device.is_empty());
     // A part imported before this has neither.
     let old: Reference = serde_json::from_str(r#"{"object":"17/2","record":"O17","master":"SPECIAL/999/1","placement":{"x":0,"y":0},"plug":"","designations":["9"],"descriptions":[],"reason":"function master or pin layout unavailable"}"#).unwrap();
     assert!(old.device.is_empty() && !old.drawing_only);
+}
+
+#[test]
+fn points_a_macro_lists_without_a_designation_stay_unnamed_with_a_definition() {
+    // As the current transformers inside a breaker: two points, no designation.
+    let mapping = UserSymbol {
+        key: "user:eplan-lib:SPECIAL:999:1".into(),
+        pins: vec![UserPin { pos: p(0., 0.), label: "1".into(), ..Default::default() }, UserPin { pos: p(0., 4.), label: "2".into(), ..Default::default() }],
+        ..Default::default()
+    };
+    let labels = |designations: &str| {
+        let v = decode_with_library(&MACRO.replace(r#"A185="9""#, designations), std::slice::from_ref(&mapping)).unwrap();
+        assert!(v[0].unresolved.is_empty(), "{designations}: {:?}", v[0].unresolved);
+        v[0].symbol.pins.iter().map(|pin| pin.label.clone()).collect::<Vec<_>>()
+    };
+    // The numbers of the definition would repeat the `1` of the other function.
+    assert_eq!(labels(r#"A185=";""#), ["1", "", ""]);
+    // A macro that lists no points leaves the names to the definition; a named one keeps its names.
+    assert_eq!(labels(""), ["1", "1", "2"]);
+    assert_eq!(labels(r#"A185="7;8""#), ["1", "7", "8"]);
 }

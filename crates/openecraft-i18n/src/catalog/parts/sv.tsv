@@ -653,6 +653,7 @@ access denied – check the personal access token	åtkomst nekad – kontrollera
 by file name	efter filnamn
 changed, not saved	ändrad, inte sparad
 connection failed: {}	anslutningen misslyckades: {}
+connection points without designation: {}	anslutningspunkter utan beteckning: {}
 directory:group	katalog:grupp
 from the name	från namnet
 ldap:// or ldaps://, with the port if it is not the usual one	ldap:// eller ldaps://, med porten om den inte är den vanliga

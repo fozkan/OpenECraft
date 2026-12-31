@@ -10,8 +10,8 @@ with the narration as the sound track. Needs Edge, Node and Python; no ffmpeg.
 | File | What it is |
 | --- | --- |
 | `record.mjs` | Recorder of a tutorial (16:9): browser, mouse and keys, the narration, the encoding |
-| `video-<name>.mjs` | A tutorial: its steps (`play`), each said with one text, and what it sets up before the camera starts (`prepare`). `first-circuit` draws the first example project, `self-holding-relay` the second; `star-delta`, `conveyor`, `press` and `pump-station` walk through the third to the sixth and run them in the simulation; `ai-symbol` shows an AI agent making the symbol of a part |
-| `narration.json`, `self-holding-relay.json`, `star-delta.json`, `conveyor.json`, `press.json`, `pump-station.json`, `ai-symbol.json` | The texts of the tutorials, one per step (`narration.json`: "first circuit") |
+| `video-<name>.mjs` | A tutorial: its steps (`play`), each said with one text, and what it sets up before the camera starts (`prepare`). `first-circuit` draws the first example project, `self-holding-relay` the second; `star-delta`, `conveyor`, `press` and `pump-station` walk through the third to the sixth and run them in the simulation; `revisions` and `line-up` walk through the seventh and the eighth; `ai-symbol` shows an AI agent making the symbol of a part |
+| `narration.json`, `self-holding-relay.json`, `star-delta.json`, `conveyor.json`, `press.json`, `pump-station.json`, `revisions.json`, `line-up.json`, `ai-symbol.json` | The texts of the tutorials, one per step (`narration.json`: "first circuit") |
 | `walk.mjs` | What the videos that walk through an example share: the places of the window, the views of a page (`near`), a pointer that keeps time with the text of its step (`point`) and a step that waits for what the simulation shows (`shows`); the Shorts of the simulation use it too |
 | `ai-symbol/` | The session of the agent of `ai-symbol`: `symbols.py` (the symbol definitions, from the data sheet of the part), `session.py` (sends the tool calls to `openecraft-cli mcp` and writes the project, its page and `transcript.json` into `session/`), `replay.html` (shows the transcript in the video) |
 | `make_short.py` | Writes `short.mjs`: the head of `record.mjs` with the engine of the Shorts |
@@ -103,9 +103,16 @@ and run it in the simulation (`walk.mjs`).
   shows its voltage, current and power in a box that covers what is beside it: the
   pointer waits beside a symbol unless the box is what the step shows
   (`scene-meter.mjs`), and `shows` looks at a place the box does not cover.
-- **An example below the edge of the start page**: `openExample(api, level)` of `walk.mjs`
-  drags the bar of the list and clicks the title (the wheel does not move that list). A
-  new example, or a longer description, moves those below it (`EXAMPLES`).
+- **An example of the welcome page**: `openExample(api, level)` of `walk.mjs` scrolls the
+  page to its end and a fixed way back, and clicks the link of the example (24 pixels a
+  row, counted from the last one). A new example moves the links (`LINK`).
+- **An example in 3D**: `threeD(api, level, row, show)` of `walk.mjs` opens the example in
+  the workspace *Panel layout*, closes the Messages pane, selects a row of *Layout spaces*
+  (`ROW(n)`; the row "Site" cannot be selected) and clicks entries of the menu *Show*
+  (`WHOLE_BUILDING`, `NO_WALLS_IN_FRONT`, `NO_CEILING`). The 3D view draws what it shows
+  now only once it is moved, so it ends with a small drag.
+- **The workspace menu** stands behind the name of the page in the title bar and moves
+  with the length of that name: x = 400 is in it with a long name and with a short one.
 - **A push button that stays pressed** is a click with the Shift key (`shiftClick`); a
   plain click presses it for a moment only.
 - **A short row of page tabs.** Every page opened adds a tab, and a row longer than the
@@ -196,10 +203,10 @@ The status bar of a screenshot shows the coordinates of the pointer on the page.
 - **Fit page depends on the pane.** In the wide page pane of the window as it opens
   the page is fitted at 42 %, beside the 3D view at 30 %: the same number of *Zoom in*
   gives another size, and the pan after it another place.
-- **The start page is a backstage.** The editor opens with it and without a project,
-  so there is no Messages pane to close: the recorders open a new project, close the
-  pane and bring the start page back with *File*. It then has no ribbon above it, and
-  the examples are 71 pixels higher than on the first start page.
+- **The welcome page is a tab** (editor 0.1.8; before, a backstage without panes). The
+  editor opens with it beside the panes, so the recorders only close the Messages pane.
+  Each workspace has a Messages pane of its own. At the width of a Short the ribbon
+  writes its groups out, and the UI scale button is elsewhere (`record.mjs`).
 - **A pointer move took as long as the editor needed.** At the size of a video a frame
   of the start page takes 80 ms, and a move of 50 steps four seconds instead of one.
   `move` of `record.mjs` now goes by the clock and takes fewer steps on a slow page.

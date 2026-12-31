@@ -203,6 +203,10 @@ impl PageRef {
 #[derive(Clone, Debug)]
 pub enum Open {
     PageDescription { page: PageRef, text: String },
+    /// The views placed by hand of a mounting layout page.
+    MountingViews { page: PageRef, views: Vec<openecraft_core::model::FaceView> },
+    /// What a mounting layout page writes and its views take from it, with the views that changed with it.
+    MountingPage { page: PageRef, shows: Box<crate::app::mounting_views_ui::PageShows>, views: Option<Vec<openecraft_core::model::FaceView>> },
     /// The function text of several symbols.
     FunctionText { page: PageRef, symbols: Vec<u64>, text: String },
     Wire { page: PageRef, wire: u64, before: Box<WireFields>, after: Box<WireFields> },
@@ -329,6 +333,19 @@ impl Open {
             Open::PageDescription { page, text } => {
                 let pi = page_at(prj, page)?;
                 prj.pages[pi].description = text;
+            }
+            Open::MountingViews { page, views } => {
+                let pi = page_at(prj, page)?;
+                prj.pages[pi].mounting_views = views;
+            }
+            Open::MountingPage { page, shows, views } => {
+                let pi = page_at(prj, page)?;
+                let pg = &mut prj.pages[pi];
+                (pg.hide_enclosure_info, pg.hide_scale, pg.tag_legend_at) = (shows.hide_enclosure_info, shows.hide_scale, shows.legend_at);
+                pg.mounting_defaults = shows.defaults;
+                if let Some(views) = views {
+                    pg.mounting_views = views;
+                }
             }
             Open::FunctionText { page, symbols, text } => {
                 for id in symbols {

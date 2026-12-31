@@ -1107,7 +1107,10 @@ fn poles_of_one_device(prj: &Project, tag: &str, mains: &[openecraft_core::index
 fn check_layout(prj: &Project) -> Vec<Issue> {
     let mut v = Vec::new();
     for (pi, pg) in prj.pages.iter().enumerate() {
-        if let Some(id) = pg.kind.enclosure() {
+        // A mounting layout page can show further enclosures in its views.
+        let views = pg.mounting_views.iter().filter(|_| matches!(pg.kind, PageKind::Mounting(_))).filter_map(|x| x.enclosure);
+        let shown: BTreeSet<u64> = pg.kind.enclosure().into_iter().chain(views).collect();
+        for id in shown {
             if !prj.layout.enclosures.iter().any(|e| e.id == id) {
                 v.push(openecraft_core::issue!(Severity::Warning, Some((pi, 0)), "Page {}: its enclosure no longer exists", pg.name).about([pg.id]).discriminated(id.to_string()));
             }

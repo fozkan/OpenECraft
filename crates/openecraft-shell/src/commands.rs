@@ -410,6 +410,15 @@ pub enum Cmd {
     LayoutModelViewPage,
     ModelViewSection,
     ModelViewExplode,
+    MountingViewAdd,
+    MountingViewDimension,
+    MountingViewsAutomatic,
+    MountingDetail,
+    MountingCrop,
+    MountingTagLegend,
+    MountingTags,
+    MountingIndependent,
+    MountingTagHeight,
     // Wiring and mounting assistants
     WiringMode,
     MountingMode,
@@ -565,6 +574,43 @@ pub fn changes_page(cmd: Cmd) -> bool {
             | Cmd::DimVertical
             | Cmd::ModelViewSection
             | Cmd::ModelViewExplode
+    )
+}
+
+/// The commands of [`changes_page`] that work on texts, graphics and pictures: they are offered on mounting layout
+/// pages too, which take no symbols and wires.
+pub fn draws(cmd: Cmd) -> bool {
+    matches!(
+        cmd,
+        Cmd::Cut
+            | Cmd::Paste
+            | Cmd::Delete
+            | Cmd::Rotate
+            | Cmd::Mirror
+            | Cmd::BringToFront
+            | Cmd::BringForward
+            | Cmd::SendBackward
+            | Cmd::SendToBack
+            | Cmd::MoveBy
+            | Cmd::MultipleCopy
+            | Cmd::Align
+            | Cmd::Distribute
+            | Cmd::SpecialText
+            | Cmd::TextTool
+            | Cmd::LineTool
+            | Cmd::RectTool
+            | Cmd::CircleTool
+            | Cmd::EllipseTool
+            | Cmd::ArcTool
+            | Cmd::SectorTool
+            | Cmd::SplineTool
+            | Cmd::PolylineTool
+            | Cmd::PolygonTool
+            | Cmd::InsertImage
+            | Cmd::InsertDrawing
+            | Cmd::DimAligned
+            | Cmd::DimHorizontal
+            | Cmd::DimVertical
     )
 }
 
@@ -1342,6 +1388,24 @@ pub static ALL: &[Def] = &[
     d(C::LayoutModelViewPage, "layout_model_view_page", tr_const!("New model view page"), I::FileNew),
     d(C::ModelViewSection, "model_view_section", tr_const!("Section view on or off"), I::Cut).toggle(),
     d(C::ModelViewExplode, "model_view_explode", tr_const!("Exploded view on or off"), I::Distribute).toggle(),
+    d(C::MountingViewAdd, "mounting_view_add", tr_const!("Add view"), I::Plus)
+        .menu()
+        .tip(tr_const!("Adds a view of a face to the mounting layout page: drag it to its place, click it for its settings in the Properties pane")),
+    d(C::MountingViewDimension, "mounting_view_dimension", tr_const!("Add dimension"), I::Dimension)
+        .toggle()
+        .tip(tr_const!("Dimensions the view selected on the mounting layout page")),
+    d(C::MountingDetail, "mounting_detail", tr_const!("Add detail view"), I::Region)
+        .toggle()
+        .tip(tr_const!("Draw a rectangle on the view selected: this part is added as a new, larger view, framed with its letter")),
+    d(C::MountingCrop, "mounting_crop", tr_const!("Crop view"), I::Cut).toggle().tip(tr_const!("Draw a rectangle on the view selected: it shows only this part of the face")),
+    d(C::MountingTagHeight, "mounting_tag_height", tr_const!("Tag height"), I::Text).menu().tip(tr_const!("Text height of the device tags on the page (0: by the size of the device)")),
+    d(C::MountingTagLegend, "mounting_tag_legend", tr_const!("Legend"), I::Report).toggle().tip(tr_const!("Devices too small for their tag show a number, listed in a legend at the right; off: they show the tag itself, made to fit")),
+    d(C::MountingTags, "mounting_tags", tr_const!("Tags"), I::LabelField).toggle().tip(tr_const!("The device tags of the view selected, else of all views of the page")),
+    d(C::MountingIndependent, "mounting_independent", tr_const!("Independent"), I::Lock)
+        .toggle()
+        .tip(tr_const!("The views of an enclosure are dragged together and have one scale and enclosure; this one stands for itself")),
+    d(C::MountingViewsAutomatic, "mounting_views_automatic", tr_const!("Automatic places"), I::Align)
+        .tip(tr_const!("The faces side by side at one scale again; the places and scales set by hand are lost")),
     // ---------------------------------------------------------------- wiring
     d(C::WiringMode, "wiring_mode", tr_const!("Wiring"), I::Wiring).toggle(),
     d(C::MountingMode, "mounting_mode", tr_const!("Mounting"), I::Mounting).toggle(),

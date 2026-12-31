@@ -946,7 +946,9 @@ fn the_label_of_an_upright_duct_stays_in_the_duct_on_a_page_of_one_face() {
     ];
     prj.layout.enclosures.push(Enclosure { id: 2, width: 600.0, height: 600.0, items, ..Default::default() });
     let mut d = Rec::default();
-    draw_mounting_page(&mut d, &prj, 2, Some(Face::Plate), &crate::frame::PlotFrame::default());
+    prj.pages.push(plate_page());
+    let frame = crate::frame::of_page(&prj, prj.pages.len() - 1);
+    draw_mounting_page(&mut d, &prj, 2, prj.pages.len() - 1, &frame);
     let (c, text, style) = d.styled.iter().find(|t| t.1.contains("500 mm")).expect("the label of the duct");
     assert_eq!(style.angle, 90.0);
     let half = p(0.0, text_width(text, style.size) / 2.0);
@@ -973,7 +975,9 @@ fn the_label_beside_a_full_rail_stays_on_a_page_of_one_face() {
     assert!(end > 260.0 + m.y + 40.0, "the label reaches further than the margin: {end}");
     assert!(face_window(&prj, e, Face::Plate).max.y >= end);
     let mut d = Rec::default();
-    draw_mounting_page(&mut d, &prj, 2, Some(Face::Plate), &crate::frame::PlotFrame::default());
+    prj.pages.push(plate_page());
+    let frame = crate::frame::of_page(&prj, prj.pages.len() - 1);
+    draw_mounting_page(&mut d, &prj, 2, prj.pages.len() - 1, &frame);
     assert!(d.styled.iter().any(|t| t.1 == label && t.2.angle == 90.0), "{:?}", d.styled);
 }
 
@@ -983,9 +987,10 @@ fn a_mounting_page_shows_the_dimensions_of_the_layout_in_its_units() {
     let mut prj = Project::default();
     let rail = PanelItem { id: 3, kind: ItemKind::Rail, x: 60.0, y: 200.0, w: 400.0, h: 35.0, d: 7.5, ..Default::default() };
     prj.layout.enclosures.push(Enclosure { id: 2, name: "+C1".into(), width: 600.0, height: 800.0, depth: 210.0, items: vec![rail], ..Default::default() });
+    prj.pages.push(Page::new(1, "1", "", PageKind::Mounting(2)));
     let page = |prj: &Project| {
         let mut d = Rec::default();
-        draw_mounting_page(&mut d, prj, 2, None, &crate::frame::PlotFrame::default());
+        draw_mounting_page(&mut d, prj, 2, prj.pages.len() - 1, &crate::frame::PlotFrame::default());
         d
     };
     let texts = |d: &Rec| d.texts.iter().map(|t| t.1.clone()).collect::<Vec<_>>();
@@ -1031,18 +1036,18 @@ fn tags_that_do_not_fit_their_devices_are_numbered_from_left_to_right() {
     let prj = Project::default();
     let mut e = rail_of_modules(9);
     e.items.reverse();
-    let (numbers, list) = numbered_tags(&prj, &e, &[Face::Plate], 0.1);
+    let (numbers, list) = numbered_tags(&prj, &[(&e, &plate(10.0))]);
     assert_eq!(list, (1..=9).map(|i| format!("-ADI{i}")).collect::<Vec<_>>());
     assert_eq!(numbers.len(), 9);
     for i in 0..9u64 {
         assert_eq!(numbers[&(10 + i)], TagNumber { number: i as usize + 1, rank: i as usize });
     }
     // At 1:1 every tag fits its device.
-    assert!(numbered_tags(&prj, &e, &[Face::Plate], 1.0).1.is_empty());
+    assert!(numbered_tags(&prj, &[(&e, &plate(1.0))]).1.is_empty());
     // Modules with the same tag share a number; a terminal of a strip is not numbered.
     e.items[0].tag = e.items[1].tag.clone();
     e.items[2].terminal = "3".into();
-    let (numbers, list) = numbered_tags(&prj, &e, &[Face::Plate], 0.1);
+    let (numbers, list) = numbered_tags(&prj, &[(&e, &plate(10.0))]);
     assert_eq!((list.len(), numbers.len()), (7, 8));
     assert_eq!(numbers[&e.items[0].id].number, numbers[&e.items[1].id].number);
 }
@@ -1051,7 +1056,7 @@ fn tags_that_do_not_fit_their_devices_are_numbered_from_left_to_right() {
 fn numbers_of_narrow_devices_take_turns_on_three_heights_and_stay_readable() {
     let prj = Project::default();
     let e = rail_of_modules(9);
-    let (numbers, _) = numbered_tags(&prj, &e, &[Face::Plate], 0.1);
+    let (numbers, _) = numbered_tags(&prj, &[(&e, &plate(10.0))]);
     let mut d = Rec::default();
     let tags = PageTags::page(Some(&numbers));
     draw_enclosure_tagged(&mut d, &e, Face::Plate, false, p(0.0, 0.0), 0.1, &BTreeSet::new(), &BTreeSet::new(), &prj, &tags);
@@ -1075,7 +1080,7 @@ fn devices_of_different_heights_on_one_rail_share_a_row() {
     let order: Vec<u64> = reading_order(items.iter().collect()).iter().map(|i| i.id).collect();
     assert_eq!(order, [5, 2, 3, 1, 4]);
     let e = Enclosure { name: "+1E62".into(), width: 600.0, height: 400.0, items, ..Default::default() };
-    let (numbers, list) = numbered_tags(&Project::default(), &e, &[Face::Plate], 0.1);
+    let (numbers, list) = numbered_tags(&Project::default(), &[(&e, &plate(10.0))]);
     assert_eq!(list, ["-K5", "-K2", "-K3", "-K1", "-K4"]);
     assert_eq!(numbers[&4], TagNumber { number: 5, rank: 4 });
 }
@@ -1087,7 +1092,7 @@ fn neighbours_with_the_same_tag_still_take_turns() {
     for (it, tag) in e.items.iter_mut().zip(["-K1", "-K2", "-K3", "-K1", "-K4"]) {
         it.tag = tag.into();
     }
-    let (numbers, list) = numbered_tags(&prj, &e, &[Face::Plate], 0.1);
+    let (numbers, list) = numbered_tags(&prj, &[(&e, &plate(10.0))]);
     assert_eq!(list.len(), 4);
     assert_eq!(numbers.values().map(|n| n.number).collect::<Vec<_>>(), [1, 2, 3, 1, 4]);
     let mut d = Rec::default();
@@ -3433,7 +3438,7 @@ fn a_legend_plate_is_as_wide_as_its_drawn_text() {
     let mut e = Enclosure::default();
     e.items.push(PanelItem { id: 1, kind: ItemKind::Device, face: Face::Door, tag: "-P99".into(), x: 300.0, y: 300.0, w: 29.0, h: 29.0, ..Default::default() });
     let mut d = Rec::default();
-    draw_legend_plates(&mut d, &prj, &e, Face::Door, p(0.0, 0.0), 0.1);
+    draw_legend_plates(&mut d, &prj, &e, Face::Door, p(0.0, 0.0), 0.1, LEGEND_TEXT);
     let (a, b) = d.rects[0];
     let drawn = crate::text::drawn_width(text, LEGEND_TEXT, false);
     assert!((b.x - a.x).abs() > drawn + 1.0, "{} for a text of {drawn}", (b.x - a.x).abs());
@@ -3698,6 +3703,438 @@ fn a_contact_with_a_symbol_of_the_project_is_no_reserve_as_well() {
     prj.symbols.push(crate::symlib::UserSymbol { key: "user:contact".into(), func: Func::Aux(ContactKind::No), pins: vec![Default::default(); 2], ..Default::default() });
     prj.pages[0].symbols[1].sym = "user:contact".into();
     assert_eq!(rows(&prj), expected);
+}
+
+#[test]
+fn placed_faces_stand_where_and_as_large_as_they_are_set() {
+    let mut prj = crate::sample::demo_project();
+    let pi = prj.pages.iter().position(|p| matches!(p.kind, PageKind::Mounting(_))).unwrap();
+    let texts = |prj: &Project| {
+        let an = Analysis::build(prj);
+        let mut d = Rec::default();
+        draw_page(&mut d, prj, &an.index, &an, pi, &Opts::default());
+        d.texts.iter().map(|t| (t.0, t.1.clone())).collect::<Vec<(P, String)>>()
+    };
+    let at = |t: &[(P, String)], s: &str| t.iter().find(|(_, x)| x.starts_with(s)).map(|(q, _)| *q).unwrap_or_else(|| panic!("no {s} in {t:?}"));
+    // Placed where the page drew them, the views stay there.
+    let before = at(&texts(&prj), "Mounting plate");
+    prj.pages[pi].mounting_views = mounting_views(&prj, pi);
+    let after = at(&texts(&prj), "Mounting plate");
+    assert!((before.x - after.x).abs() < 0.2 && (before.y - after.y).abs() < 0.2, "{before:?} {after:?}");
+    // The top above the bottom, the bottom at another scale; both without items.
+    let area = crate::frame::of_page(&prj, pi).area();
+    prj.pages[pi].mounting_views = vec![
+        FaceView { face: Face::Roof, at: [200.0, 60.0], scale: 10.0, ..FaceView::default() },
+        FaceView { face: Face::Bottom, at: [200.0, 150.0], scale: 20.0, ..FaceView::default() },
+    ];
+    let t = texts(&prj);
+    let (top, bottom) = (t.iter().find(|x| x.1.ends_with("1:10")).unwrap().0, t.iter().find(|x| x.1.ends_with("1:20")).unwrap().0);
+    assert!((top.x - area.min.x - 200.0).abs() < 0.1 && (bottom.x - top.x).abs() < 0.1 && top.y < bottom.y, "{top:?} {bottom:?}");
+    assert!(!t.iter().any(|x| x.1 == "Mounting plate"));
+}
+
+/// A mounting layout page of the enclosure 2 that shows its plate alone.
+fn plate(scale: f32) -> FaceView {
+    FaceView { face: Face::Plate, scale, ..FaceView::default() }
+}
+
+fn plate_page() -> Page {
+    let mut page = Page::new(1, "1", "", PageKind::Mounting(2));
+    page.mounting_face = Some(Face::Plate);
+    page
+}
+
+#[test]
+fn a_region_of_a_face_shows_only_what_lies_in_it() {
+    let mut prj = crate::sample::demo_project();
+    let pi = prj.pages.iter().position(|p| matches!(p.kind, PageKind::Mounting(_))).unwrap();
+    let PageKind::Mounting(id) = prj.pages[pi].kind else { unreachable!() };
+    let e = prj.layout.enclosures.iter().find(|e| e.id == id).unwrap().clone();
+    let it = e.items.iter().find(|i| i.face == Face::Plate && i.kind == ItemKind::Device && !i.tag.is_empty()).unwrap();
+    let m = e.face_offset(Face::Plate);
+    // The device alone, at 1 : 2.
+    let region = [it.x + m.x, it.y + m.y, it.w, it.h];
+    let view = FaceView { face: Face::Plate, at: [150.0, 100.0], scale: 2.0, region: Some(region), ..FaceView::default() };
+    prj.pages[pi].mounting_views = vec![view.clone()];
+    let r = placed_view_rects(&prj, pi)[0];
+    assert!((r.width() - it.w / 2.0).abs() < 0.1 && (r.height() - it.h / 2.0).abs() < 0.1, "{r:?}");
+    let all = numbered_tags(&prj, &[(&e, &plate(100.0))]).0.len();
+    let some = numbered_tags(&prj, &[(&e, &FaceView { scale: 100.0, ..view.clone() })]).0;
+    assert!(some.contains_key(&it.id) && some.len() < all, "{} of {all}", some.len());
+    // Out of the face it is held to it.
+    let out = view_part(&e, &FaceView { region: Some([-50.0, 1e6, 1e6, 0.0]), ..view });
+    assert!(out.min.x == 0.0 && out.max.x <= e.view_size(Face::Plate).0 && out.height() >= 1.0, "{out:?}");
+}
+
+#[test]
+fn neighbouring_cabinets_stand_beside_each_other_on_one_page() {
+    let mut prj = crate::sample::demo_project();
+    let pi = prj.pages.iter().position(|p| matches!(p.kind, PageKind::Mounting(_))).unwrap();
+    let kind = prj.pages[pi].kind;
+    let first = prj.layout.enclosures.iter().find(|e| Some(e.id) == kind.enclosure()).unwrap().clone();
+    let mut second = Enclosure { id: prj.new_id(), name: "+CAB2".into(), ..first.clone() };
+    second.height -= 200.0;
+    second.items.clear();
+    prj.layout.enclosures.push(second.clone());
+    let plate = FaceView { face: Face::Plate, at: [100.0, 110.0], scale: 20.0, ..FaceView::default() };
+    let next = next_face_view(&prj, kind, std::slice::from_ref(&plate), &second, Face::Plate);
+    prj.pages[pi].mounting_views = vec![plate, next.clone()];
+    let r = placed_view_rects(&prj, pi);
+    assert!((r[0].max.x - r[1].min.x).abs() < 0.01 && (r[0].max.y - r[1].max.y).abs() < 0.01, "{r:?}");
+    // Where a view stands already it goes right of all.
+    let again = next_face_view(&prj, kind, &[prj.pages[pi].mounting_views[0].clone(), FaceView { enclosure: None, face: Face::Door, ..next }], &second, Face::Plate);
+    assert!(again.at[0] > r[1].max.x, "{again:?}");
+    let texts = |prj: &Project| {
+        let an = Analysis::build(prj);
+        let mut d = Rec::default();
+        draw_page(&mut d, prj, &an.index, &an, pi, &Opts::default());
+        d.texts.iter().map(|t| t.1.clone()).collect::<Vec<_>>()
+    };
+    let t = texts(&prj);
+    assert!(t.iter().any(|x| x.starts_with("+CAB2  -  ")) && t.iter().any(|x| x.starts_with(&format!("{}  -  ", first.name))), "{t:?}");
+    // An enclosure that is gone leaves a note.
+    prj.layout.enclosures.pop();
+    assert!(texts(&prj).iter().any(|x| x == "Enclosure not found"));
+}
+
+#[test]
+fn a_view_without_numbers_shows_the_tags_on_the_small_devices() {
+    let mut prj = crate::sample::demo_project();
+    let pi = prj.pages.iter().position(|p| matches!(p.kind, PageKind::Mounting(_))).unwrap();
+    prj.pages[pi].mounting_views = vec![FaceView { face: Face::Plate, at: [150.0, 100.0], scale: 50.0, ..FaceView::default() }];
+    let e = prj.layout.enclosures.iter().find(|e| Some(e.id) == prj.pages[pi].kind.enclosure()).unwrap().clone();
+    let (_, list) = numbered_tags(&prj, &[(&e, &plate(50.0))]);
+    assert!(!list.is_empty());
+    let texts = |prj: &Project| {
+        let an = Analysis::build(prj);
+        let mut d = Rec::default();
+        draw_page(&mut d, prj, &an.index, &an, pi, &Opts::default());
+        d.texts.iter().map(|t| t.1.clone()).collect::<Vec<_>>()
+    };
+    let numbered = format!("1  {}", list[0]);
+    assert!(texts(&prj).contains(&numbered), "the legend");
+    prj.pages[pi].mounting_views[0].own_tags = true;
+    let t = texts(&prj);
+    assert!(!t.contains(&numbered) && list.iter().all(|tag| t.contains(tag)), "{t:?}");
+    // A height of the view's own holds for every tag that fits.
+    prj.pages[pi].mounting_views[0].own_tags = false;
+    prj.pages[pi].mounting_views[0].tag_height = Some(5.0);
+    prj.pages[pi].mounting_views[0].scale = 2.0;
+    let an = Analysis::build(&prj);
+    let mut d = Rec::default();
+    draw_page(&mut d, &prj, &an.index, &an, pi, &Opts::default());
+    let (numbers, _) = numbered_tags(&prj, &[(&e, &FaceView { tag_height: Some(5.0), ..plate(2.0) })]);
+    let it = e.items.iter().find(|i| i.face == Face::Plate && i.kind == ItemKind::Device && i.terminal.is_empty() && !i.tag.is_empty() && i.label.is_auto() && !numbers.contains_key(&i.id)).unwrap();
+    let tag = PageTags::page(None).text(&prj, &e, it);
+    assert!(d.texts.iter().any(|t| t.1 == tag && t.2 == 5.0), "{tag}");
+    // A narrow device has its tag upright, and never larger than it.
+    let (size, angle) = PageTags::default().fitted("-XDI01", 2.0, (2.0, 12.0));
+    assert!(angle == 90.0 && size <= 2.0 && text_width("-XDI01", size) <= 12.0);
+}
+
+#[test]
+fn a_placed_view_has_a_title_above_and_a_text_below() {
+    let mut prj = crate::sample::demo_project();
+    let pi = prj.pages.iter().position(|p| matches!(p.kind, PageKind::Mounting(_))).unwrap();
+    let texts = |prj: &Project| {
+        let an = Analysis::build(prj);
+        let mut d = Rec::default();
+        draw_page(&mut d, prj, &an.index, &an, pi, &Opts::default());
+        d.texts
+    };
+    let view = FaceView { face: Face::Roof, at: [200.0, 80.0], scale: 10.0, ..FaceView::default() };
+    prj.pages[pi].mounting_views = vec![view.clone()];
+    assert!(texts(&prj).iter().any(|t| t.1 == "Roof"));
+    prj.pages[pi].mounting_views = vec![FaceView { title: Some("From above".into()), title_below: "Without glands".into(), ..view.clone() }];
+    let (t, r) = (texts(&prj), placed_view_rects(&prj, pi)[0]);
+    let y = |s: &str| t.iter().find(|x| x.1 == s).unwrap().0.y;
+    assert!(y("From above") < r.min.y && y("Without glands") > r.max.y && !t.iter().any(|x| x.1 == "Roof"));
+    prj.pages[pi].mounting_views = vec![FaceView { title: Some(String::new()), ..view }];
+    assert!(!texts(&prj).iter().any(|t| t.1 == "Roof"), "no title");
+}
+
+#[test]
+fn a_placed_view_shows_only_what_is_wanted() {
+    let mut prj = crate::sample::demo_project();
+    let pi = prj.pages.iter().position(|p| matches!(p.kind, PageKind::Mounting(_))).unwrap();
+    let drawn = |prj: &Project| {
+        let an = Analysis::build(prj);
+        let mut d = Rec::default();
+        draw_page(&mut d, prj, &an.index, &an, pi, &Opts::default());
+        (d.texts.iter().map(|t| t.1.clone()).collect::<Vec<_>>(), d.lines.len())
+    };
+    let view = FaceView { face: Face::Plate, at: [150.0, 110.0], scale: 5.0, own_tags: true, ..FaceView::default() };
+    let mut show = |v: FaceView| {
+        prj.pages[pi].mounting_views = vec![v];
+        drawn(&prj)
+    };
+    let all = show(view.clone());
+    let e = crate::sample::demo_project().layout.enclosures.iter().find(|e| e.items.iter().any(|i| i.face == Face::Door)).unwrap().clone();
+    let device = e.items.iter().find(|i| i.face == Face::Plate && i.kind == ItemKind::Device && !i.tag.is_empty()).unwrap();
+    let tag = PageTags::page(None).text(&Project::default(), &e, device);
+    assert!(all.0.contains(&tag), "{tag}: {:?}", all.0);
+    assert!(!show(FaceView { hide_tags: true, ..view.clone() }).0.contains(&tag));
+    let without = show(FaceView { hide_devices: true, ..view.clone() });
+    assert!(!without.0.contains(&tag));
+    assert!(show(FaceView { hide_devices: true, hide_profiles: true, ..view.clone() }).1 < without.1);
+    assert!(show(FaceView { door_outline: true, ..view }).1 > all.1);
+}
+
+#[test]
+fn a_detail_is_framed_with_its_letter_in_the_view_it_enlarges() {
+    let mut prj = crate::sample::demo_project();
+    let pi = prj.pages.iter().position(|p| matches!(p.kind, PageKind::Mounting(_))).unwrap();
+    prj.pages[pi].mounting_views = vec![FaceView { face: Face::Plate, at: [100.0, 110.0], scale: 10.0, ..FaceView::default() }];
+    let detail = detail_view(&prj, pi, 0, [100.0, 100.0, 200.0, 150.0]).unwrap();
+    assert!(detail.independent && detail.detail == "A" && detail.scale == 4.0);
+    prj.pages[pi].mounting_views.push(detail);
+    assert_eq!(detail_view(&prj, pi, 0, [0.0, 0.0, 50.0, 50.0]).unwrap().detail, "B");
+    let an = Analysis::build(&prj);
+    let mut d = Rec::default();
+    draw_page(&mut d, &prj, &an.index, &an, pi, &Opts::default());
+    let rects = placed_view_rects(&prj, pi);
+    let framed = rects[0].min + p(10.0, 10.0);
+    assert!(d.texts.iter().any(|t| t.1 == "A" && t.0.dist(framed + p(3.0, 3.0)) < 0.1), "the letter at the region");
+    assert!(d.texts.iter().any(|t| t.1.starts_with("A  -  ") && t.1.contains("1:4")), "the title of the detail");
+    // Another face has no region of this one.
+    prj.pages[pi].mounting_views[1].show(None, Face::Roof);
+    assert!(prj.pages[pi].mounting_views[1].detail.is_empty());
+}
+
+#[test]
+fn the_legend_of_placed_views_stands_where_it_is_put() {
+    let mut prj = crate::sample::demo_project();
+    let pi = prj.pages.iter().position(|p| matches!(p.kind, PageKind::Mounting(_))).unwrap();
+    assert!(placed_legend(&prj, pi).is_some(), "the legend of the automatic places can be put elsewhere too");
+    prj.pages[pi].mounting_views = vec![FaceView { face: Face::Plate, at: [150.0, 100.0], scale: 50.0, ..FaceView::default() }];
+    let (_, right) = placed_legend(&prj, pi).unwrap();
+    prj.pages[pi].tag_legend_at = Some([20.0, 60.0]);
+    let (at, r) = placed_legend(&prj, pi).unwrap();
+    assert!(at == [20.0, 60.0] && r.max.x < right.min.x, "{r:?} {right:?}");
+    prj.pages[pi].mounting_views[0].own_tags = true;
+    assert!(placed_legend(&prj, pi).is_none());
+}
+
+#[test]
+fn the_labels_of_a_region_stay_inside_it() {
+    let mut prj = crate::sample::demo_project();
+    let pi = prj.pages.iter().position(|p| matches!(p.kind, PageKind::Mounting(_))).unwrap();
+    let id = prj.pages[pi].kind.enclosure().unwrap();
+    let duct = prj.layout.enclosures.iter().find(|e| e.id == id).unwrap().items.iter().find(|i| i.face == Face::Plate && i.kind == ItemKind::Duct && i.w > 300.0).unwrap().clone();
+    let e = prj.layout.enclosures.iter().find(|e| e.id == id).unwrap();
+    let m = panel::EnclosureExt::face_offset(e, Face::Plate);
+    // The left third of a duct, whose label stands at its middle.
+    let region = [duct.x + m.x, duct.y + m.y - 20.0, duct.w / 3.0, duct.h + 40.0];
+    prj.pages[pi].mounting_views = vec![FaceView { face: Face::Plate, at: [150.0, 100.0], scale: 2.0, region: Some(region), ..FaceView::default() }];
+    let an = Analysis::build(&prj);
+    let mut d = Rec::default();
+    draw_page(&mut d, &prj, &an.index, &an, pi, &Opts::default());
+    let r = placed_view_rects(&prj, pi)[0];
+    let label = d.texts.iter().find(|t| t.1.contains("L = ")).expect("the label of the duct");
+    let half = text_width(&label.1, label.2) / 2.0;
+    assert!(label.0.x - half >= r.min.x - 0.1 && label.0.x + half <= r.max.x + 0.1, "{label:?} {r:?}");
+}
+
+#[test]
+fn enclosure_info_and_scale_can_be_left_out() {
+    let mut prj = crate::sample::demo_project();
+    let pi = prj.pages.iter().position(|p| matches!(p.kind, PageKind::Mounting(_))).unwrap();
+    let texts = |prj: &Project| {
+        let an = Analysis::build(prj);
+        let mut d = Rec::default();
+        draw_page(&mut d, prj, &an.index, &an, pi, &Opts::default());
+        d.texts.iter().map(|t| t.1.clone()).collect::<Vec<_>>()
+    };
+    let e = prj.layout.enclosures.iter().find(|e| Some(e.id) == prj.pages[pi].kind.enclosure()).unwrap().clone();
+    let size = format!("{:.0} x {:.0} x {:.0} mm", e.width, e.height, e.depth);
+    let placed = mounting_views(&prj, pi);
+    for views in [Vec::new(), placed] {
+        prj.pages[pi].mounting_views = views;
+        (prj.pages[pi].hide_enclosure_info, prj.pages[pi].hide_scale) = (false, false);
+        assert!(texts(&prj).iter().any(|t| t.contains(&size) && t.contains("Scale 1:")));
+        // Without the line the titles name the scale.
+        prj.pages[pi].hide_enclosure_info = true;
+        let t = texts(&prj);
+        assert!(!t.iter().any(|t| t.contains(&size)) && t.iter().any(|t| t.contains("Scale 1:")), "{t:?}");
+        prj.pages[pi].hide_scale = true;
+        assert!(!texts(&prj).iter().any(|t| t.contains("Scale 1:")));
+    }
+}
+
+#[test]
+fn one_face_alone_keeps_its_region_when_its_view_is_placed() {
+    let mut prj = crate::sample::demo_project();
+    let pi = prj.pages.iter().position(|p| matches!(p.kind, PageKind::Mounting(_))).unwrap();
+    prj.pages[pi].mounting_face = Some(Face::Plate);
+    let views = mounting_views(&prj, pi);
+    assert_eq!(views.len(), 1);
+    let e = view_enclosure(&prj, prj.pages[pi].kind, &views[0]).unwrap();
+    let shown = view_part(e, &views[0]);
+    let whole = e.view_size(Face::Plate);
+    assert!(views[0].region.is_some() && shown.width() <= whole.0 && shown.height() <= whole.1);
+    let before = placed_view_rects(&prj, pi);
+    prj.pages[pi].mounting_views = views;
+    assert_eq!(before, placed_view_rects(&prj, pi));
+}
+
+#[test]
+fn a_label_without_room_in_the_region_is_left_out() {
+    let mut prj = crate::sample::demo_project();
+    let pi = prj.pages.iter().position(|p| matches!(p.kind, PageKind::Mounting(_))).unwrap();
+    let id = prj.pages[pi].kind.enclosure().unwrap();
+    let e = prj.layout.enclosures.iter().find(|e| e.id == id).unwrap().clone();
+    let duct = e.items.iter().find(|i| i.face == Face::Plate && i.kind == ItemKind::Duct && i.w > 300.0).unwrap();
+    let m = e.face_offset(Face::Plate);
+    let region = [duct.x + m.x + 10.0, duct.y + m.y - 5.0, 30.0, 80.0];
+    prj.pages[pi].mounting_views = vec![FaceView { face: Face::Plate, at: [150.0, 100.0], scale: 4.0, region: Some(region), ..FaceView::default() }];
+    let r = placed_view_rects(&prj, pi)[0];
+    let an = Analysis::build(&prj);
+    let mut d = Rec::default();
+    draw_page(&mut d, &prj, &an.index, &an, pi, &Opts::default());
+    let inside: Vec<_> = d.texts.iter().filter(|t| r.contains(t.0)).collect();
+    assert!(inside.iter().all(|t| text_width(&t.1, t.2) <= r.width().max(r.height())), "{inside:?}");
+    assert!(!inside.iter().any(|t| t.1.contains("40 ")), "{inside:?}");
+}
+
+#[test]
+fn the_label_of_a_rail_keeps_off_the_devices_in_a_part_of_a_face() {
+    let mut prj = crate::sample::demo_project();
+    let pi = prj.pages.iter().position(|p| matches!(p.kind, PageKind::Mounting(_))).unwrap();
+    let id = prj.pages[pi].kind.enclosure().unwrap();
+    let e = prj.layout.enclosures.iter().find(|e| e.id == id).unwrap().clone();
+    let k1 = e.items.iter().find(|i| i.tag == "-K1").unwrap();
+    let m = e.face_offset(Face::Plate);
+    // The free end of the rail lies outside the part shown for the most.
+    let region = [k1.x + m.x - 15.0, k1.y + m.y - 20.0, 230.0, 140.0];
+    let scale = 2.0;
+    prj.pages[pi].mounting_views = vec![FaceView { face: Face::Plate, at: [150.0, 100.0], scale, region: Some(region), ..FaceView::default() }];
+    let corner = placed_view_rects(&prj, pi)[0].min;
+    let an = Analysis::build(&prj);
+    let mut d = Rec::default();
+    draw_page(&mut d, &prj, &an.index, &an, pi, &Opts::default());
+    let on_page = |x: f32, y: f32| corner + p(x + m.x - region[0], y + m.y - region[1]) * (1.0 / scale);
+    let devices: Vec<R> = e.items.iter().filter(|i| i.face == Face::Plate && i.kind == ItemKind::Device).map(|i| R::from_points(on_page(i.x, i.y), on_page(i.x + i.w, i.y + i.h))).collect();
+    for t in d.texts.iter().filter(|t| t.1.contains("L = ")) {
+        let half = p(text_width(&t.1, t.2) / 2.0, t.2 / 2.0);
+        let label = R::from_points(t.0 - half, t.0 + half);
+        assert!(t.2 <= 3.0, "{t:?}");
+        assert!(devices.iter().all(|r| r.max.x <= label.min.x || r.min.x >= label.max.x || r.max.y <= label.min.y || r.min.y >= label.max.y), "{t:?} {devices:?}");
+    }
+}
+
+#[test]
+fn the_dimensions_above_a_view_stand_over_its_title() {
+    let mut prj = crate::sample::demo_project();
+    let pi = prj.pages.iter().position(|p| matches!(p.kind, PageKind::Mounting(_))).unwrap();
+    let dim = |y, offset| crate::model::FaceDim { kind: crate::model::DimKind::Horizontal, a: [0.0, y], b: [300.0, y], offset, ..Default::default() };
+    let height = view_enclosure(&prj, prj.pages[pi].kind, &FaceView::default()).unwrap().view_size(Face::Plate).1;
+    let mut view = FaceView { face: Face::Plate, at: [150.0, 110.0], scale: 20.0, title_below: "Below".into(), dims: vec![dim(0.0, 4.0), dim(height, -11.0)], overall: true, ..FaceView::default() };
+    view.overall_width.side = Some(crate::model::DimSide::Far);
+    prj.pages[pi].mounting_views = vec![view];
+    let draw = |prj: &Project| {
+        let an = Analysis::build(prj);
+        let mut d = Rec::default();
+        draw_page(&mut d, prj, &an.index, &an, pi, &Opts::default());
+        d
+    };
+    let r = placed_view_rects(&prj, pi)[0];
+    let d = draw(&prj);
+    let title = d.texts.iter().find(|t| t.1 == "Mounting plate").unwrap().0.y;
+    assert!((title - (r.min.y - 3.0)).abs() < 0.01, "right above the view");
+    let lines = |prj: &Project| {
+        let v = face_dims::placed(prj, pi, 0).unwrap();
+        v.dims().iter().map(|(_, dim)| crate::graphics::dim_geom(&v.dimension(dim)).line.0.y).collect::<Vec<_>>()
+    };
+    let y = lines(&prj);
+    assert!((y[0] - (r.min.y - 13.0)).abs() < 0.01 && (y[2] - (r.min.y - 11.0)).abs() < 0.01, "{y:?} {r:?}");
+    assert!(d.texts.iter().find(|t| t.1 == "Below").unwrap().0.y > r.max.y + 11.0);
+    // Dropped between the view and its title the line goes right above the title, and comes to where it is dropped above.
+    let v = face_dims::placed(&prj, pi, 0).unwrap();
+    for (to, stands) in [(r.min.y - 3.0, r.min.y - 7.5), (r.min.y - 20.0, r.min.y - 20.0)] {
+        let mut next = v.view.clone();
+        v.move_line(&mut next, crate::model::DimRef::Own(0), p(r.center().x, to));
+        let mut moved = prj.clone();
+        moved.pages[pi].mounting_views = vec![next];
+        assert!((lines(&moved)[2] - stands).abs() < 0.3, "{to}: {:?}", lines(&moved));
+    }
+    // Without a title no room is kept for it.
+    prj.pages[pi].mounting_views[0].title = Some(String::new());
+    assert!((lines(&prj)[0] - (r.min.y - 6.0)).abs() < 0.01);
+}
+
+#[test]
+fn a_view_takes_the_settings_of_its_page_it_does_not_have_itself() {
+    use crate::model::{Decimals, DimLook, DimSide, DimUnit, FaceDim, MountingDefaults, OverallDim, TagOrientation};
+    let page = MountingDefaults {
+        title: Some("{enclosure}".into()),
+        tag_height: Some(3.0),
+        tag_min: Some(1.2),
+        tag_orientation: Some(TagOrientation::Vertical),
+        look: DimLook { color: Some([255, 0, 0]), height: Some(3.5), decimals: Some(Decimals::Places(2)), unit: Some(DimUnit::M), ..DimLook::default() },
+        overall_width: OverallDim { side: Some(DimSide::Far), ..OverallDim::default() },
+        ..MountingDefaults::default()
+    };
+    let own = DimLook { unit: Some(DimUnit::Mm), decimals: Some(Decimals::Auto), text: "x".into(), ..DimLook::default() };
+    let view = FaceView { dims: vec![FaceDim { look: own, ..FaceDim::default() }], tag_height: Some(0.0), ..FaceView::default() };
+    let v = page.applied(&view);
+    assert_eq!((v.title.as_deref(), v.tag_height, v.tag_min, v.tag_orientation), (Some("{enclosure}"), Some(0.0), Some(1.2), Some(TagOrientation::Vertical)));
+    assert_eq!((v.overall_width.side, v.overall_width.offset, v.overall_height.side), (Some(DimSide::Far), Some(6.0), Some(DimSide::Near)));
+    let look = &v.dims[0].look;
+    assert_eq!((look.color, look.height, look.decimals, look.unit, look.text.as_str()), (Some([255, 0, 0]), Some(3.5), Some(Decimals::Auto), Some(DimUnit::Mm), "x"));
+    assert_eq!(v.overall_width.look.unit, Some(DimUnit::M));
+    // What a view hands to its page looks the same from there.
+    let mut page = MountingDefaults::default();
+    let mut handed = FaceView { title: Some("{view}".into()), tag_min: Some(1.0), ..view.clone() };
+    handed.overall_height.offset = Some(9.0);
+    let before = page.applied(&handed);
+    page.take_view(&mut handed);
+    assert!(handed.title.is_none() && handed.overall_height.offset.is_none() && page.applied(&handed) == before);
+    let mut look = handed.dims[0].look.clone();
+    page.take_look(&mut look);
+    assert_eq!((look.unit, look.text.as_str(), page.look.unit, page.look.text.as_str()), (None, "x", Some(DimUnit::Mm), ""));
+}
+
+#[test]
+fn a_length_is_written_in_its_unit() {
+    use crate::model::{Decimals, DimUnit};
+    let text = |unit: DimUnit, mm| unit.text(mm, Decimals::Auto);
+    assert_eq!([text(DimUnit::None, 2000.0), text(DimUnit::Mm, 2000.5), text(DimUnit::Cm, 2000.0), text(DimUnit::M, 2000.0), text(DimUnit::In, 2000.0)], ["2000", "2000.5 mm", "200 cm", "2 m", "78.74 in"]);
+    assert_eq!(DimUnit::M.text(1234.5, Decimals::Places(2)), "1.23 m");
+    assert_eq!(text(DimUnit::None, 0.0), "0");
+}
+
+#[test]
+fn an_upright_tag_of_a_mounting_page_is_drawn_turned() {
+    use crate::model::{MountingDefaults, TagOrientation};
+    let mut prj = crate::sample::demo_project();
+    let pi = prj.pages.iter().position(|p| matches!(p.kind, PageKind::Mounting(_))).unwrap();
+    let turned = |prj: &Project| {
+        let an = Analysis::build(prj);
+        let mut d = Rec::default();
+        draw_page(&mut d, prj, &an.index, &an, pi, &Opts::default());
+        let tags: BTreeSet<String> = prj.layout.enclosures.iter().flat_map(|e| &e.items).filter(|i| i.kind == ItemKind::Device).map(|i| i.tag.clone()).collect();
+        d.styled.iter().filter(|(_, text, style)| style.angle == 90.0 && tags.iter().any(|t| t.ends_with(text.as_str()))).count()
+    };
+    prj.pages[pi].mounting_defaults = MountingDefaults { tag_orientation: Some(TagOrientation::Horizontal), ..Default::default() };
+    assert_eq!(turned(&prj), 0);
+    prj.pages[pi].mounting_defaults.tag_orientation = Some(TagOrientation::Vertical);
+    assert!(turned(&prj) > 0);
+}
+
+#[test]
+fn a_tag_lies_stands_or_becomes_a_number() {
+    use crate::model::TagOrientation;
+    let tags = |orientation, min_size| PageTags { orientation, min_size, ..PageTags::page(None) };
+    let placed = |t: PageTags, w, h| t.placed("-F4", 2.0, (w, h)).map(|(size, angle)| ((size * 100.0).round() / 100.0, angle));
+    let auto = tags(TagOrientation::Automatic, 2.0);
+    assert_eq!(placed(auto, 20.0, 5.0), Some((2.0, 0.0)));
+    assert_eq!(placed(auto, 2.5, 9.0), Some((2.0, 90.0)), "too narrow, but high");
+    assert_eq!(placed(auto, 1.5, 9.0), None);
+    assert_eq!(placed(tags(TagOrientation::Automatic, 1.2), 1.5, 9.0), Some((1.5, 90.0)), "a smaller one fits");
+    assert_eq!(placed(tags(TagOrientation::Horizontal, 2.0), 2.5, 9.0), None);
+    assert_eq!(placed(tags(TagOrientation::Vertical, 2.0), 20.0, 9.0), Some((2.0, 90.0)));
+    // The smallest height does not make the other tags smaller.
+    assert_eq!(tags(TagOrientation::Automatic, 1.2).size(0.5), 2.0);
 }
 
 #[test]

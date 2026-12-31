@@ -653,6 +653,7 @@ access denied – check the personal access token	доступ забороне�
 by file name	за назвою файлу
 changed, not saved	змінено, не збережено
 connection failed: {}	помилка підключення: {}
+connection points without designation: {}	точки підключення без позначення: {}
 directory:group	каталог:група
 from the name	з назви
 ldap:// or ldaps://, with the port if it is not the usual one	ldap:// або ldaps://, з портом, якщо він не звичайний

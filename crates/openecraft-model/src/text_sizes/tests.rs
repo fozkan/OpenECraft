@@ -137,7 +137,7 @@ fn a_new_project_is_marked_and_a_file_without_the_mark_is_not() {
 #[test]
 fn every_size_of_the_model_is_known() {
     let expected: BTreeMap<&str, usize> = [
-        ("model.rs", 5),                   // installation plan tag, room, legend: font sizes in pt; PlacedProp, TextItem
+        ("model.rs", 6),                   // DimLook::end_size is no text; installation plan tag, room, legend: font sizes in pt; PlacedProp, TextItem
         ("model/arrangement.rs", 3),       // ArrangedText, TagText, TextSettings
         ("model/panel.rs", 1),             // ItemLabel
         ("model/field.rs", 1),             // FieldText

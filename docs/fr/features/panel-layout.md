@@ -225,16 +225,65 @@ tuyaux. Les projets d'exemple `conveyor`, `cabinet_lineup`, `electrical_room` et
   sous chaque appareil son porte-étiquette avec le texte de la propriété *Texte de
   l'étiquette* (`device.legend`, lignes séparées par `|`), pour imprimer une porte
   avec ses voyants et commutateurs et des étiquettes lisibles.
+- Les vues d'une page d'implantation se placent automatiquement côte à côte jusqu'au premier
+  changement : une vue déplacée, ajoutée ou supprimée donne à chaque vue sa place, à partir de
+  l'endroit où la page la montre, et *Places automatiques* remet les faces côte à côte. *Ajouter
+  une vue* de l'onglet *Implantation* du ruban ajoute n'importe quelle face, même sans appareil :
+  le toit peut ainsi se trouver au-dessus du fond à côté de la platine. Les vues d'une armoire se
+  déplacent ensemble et ont une même échelle ; une vue *Indépendante* ou déplacée avec Maj bouge
+  seule. Suppr supprime la vue choisie. Commande :
+  `set_mounting_view --view --face --at --scale --independent --region --remove`.
+  Une vue déplacée s'aligne sur les autres, un groupe aussi sur les bords et le milieu de la page
+  et sur le milieu des autres groupes ; Alt désactive cela. *Écart horizontal* et *Écart vertical*
+  gardent l'espace entre les vues d'une armoire à toute échelle (`--horizontal_gap`,
+  `--vertical_gap`).
+  Ctrl choisit plusieurs vues ou plusieurs cotes : un changement dans le volet Propriétés vaut pour toutes.
+  Un clic sur une vue montre ses réglages dans le volet Propriétés ; *Recadrer la vue*
+  montre une partie tracée de la face, par exemple un bornier à plus grande échelle
+  (`--region x,y,width,height`).
+  *Nom de la vue* écrit au-dessus d'une vue, par défaut le nom de la face : un texte propre, ou un
+  texte avec les champs `{default}`, `{view}`, `{enclosure}` et `{scale}` ; *Description* écrit
+  au-dessous (`--title`, `--title_below`).
+  *Ajouter une cote* mesure entre deux points, qui s'accrochent aux coins, aux bords et aux milieux
+  des appareils et des rails : la longueur réelle à toute échelle, déplacée avec la vue
+  (`--dimension x1,y1,x2,y2`). Un clic choisit une cote : elle se déplace par sa ligne et ses
+  extrémités et a son texte, sa hauteur de texte, ses décimales, ses extrémités de ligne, sa couleur et son unité
+  (`set_mounting_dimension`). Les *Cotes hors tout* se placent à gauche et en bas, de l'autre côté ou
+  pas du tout (`--overall_dimensions`, `--overall_width top,8`, `--overall_height right`).
+  Une page peut montrer plusieurs armoires (`--enclosure`) : la même face d'une deuxième se
+  place juste à côté de la première, comme les armoires.
+  Chaque vue a son propre contenu : *Appareils*, *Rails et goulottes*, *Repères* et, sur la plaque
+  de montage, le *Contour de la porte* en tirets (`--hide devices,rails,tags`, `--door_outline`).
+  *Légende* désactive les numéros des petits appareils, qui montrent alors leur repère, réduit à
+  leur taille (`--numbers false`) ; *Hauteur des repères* fixe la hauteur du texte
+  (`--tag_height`). *Orientation des repères* les écrit à l'horizontale, à la verticale ou en
+  *Automatique* : à l'horizontale si le repère tient sur son appareil, réduit au besoin jusqu'à la
+  *Hauteur minimale des repères*, sinon à la verticale, sinon par un numéro (`--tag_orientation`,
+  `--smallest_tag`). Les noms, descriptions et plaques indicatrices ont aussi
+  leur hauteur de texte (`--name_height`, `--description_height`, `--name_color`, `--plate_height` ; `--hide plates`). La légende se fait glisser à sa place (`set_page --tag_legend_at x,y`).
+  *Ajouter une vue de détail* agrandit une zone tracée à la souris en une vue à part, encadrée avec sa lettre
+  dans la vue d'où elle vient (`--region`, `--detail A`).
+  Sans vue choisie, le volet Propriétés liste les vues avec leur place et leur échelle et masque la
+  ligne du bas sur les armoires et l'échelle (*Infos de l'enveloppe*, *Afficher l'échelle* ;
+  `set_page --enclosure_info`, `--show_scale`). Les groupes *Par défaut* contiennent le nom de
+  la vue, les espaces, les réglages des repères, les places des cotes hors tout et l'aspect des cotes pour
+  chaque vue et cote sans réglage propre (`set_mounting_defaults`) ; *Utiliser comme valeur de la
+  page* les reprend de la vue ou de la cote choisie. Paramètres › *Implantation* fixe ce que
+  reçoivent les nouvelles pages.
+  Textes, graphismes, images et cotes de dessin se tracent sur la page, par-dessus les vues ; ils
+  restent en place quand une vue est déplacée. La page ne prend ni symboles ni fils.
 - Pages de vue du modèle (*Nouvelle page de vue du modèle*) : l'armoire, ou avec
   *Juxtaposition entière* les armoires juxtaposées avec elle, dessinée en 3D en polygones
   à ombrage plat, pour que le PDF, le SVG et le DXF montrent l'armoire construite. Une
   page porte plusieurs vues côte à côte à une même échelle (celle de la page ou la plus
-  grande qui tient) : avant, arrière, côté gauche ou droit, dessus ou isométrique,
+  grande qui tient) : avant, arrière, côté gauche ou droit, dessus, dessous ou isométrique,
   chacune avec les portes fermées ou omises (*Portes fermées*), la largeur et la hauteur
   hors tout cotées (*Cotes hors tout*) et, si on le souhaite, placée en un point de la
   page (*Placé*). La première vue peut être coupée, éclatée et porter des cotes
   manuelles. Commandes : `add_page --kind model_view`, `set_page --view --lineup --scale`,
   `set_model_view --view --dir --doors --overall_dimensions --at --remove`.
+  *Avant, dessus et dessous* crée ces trois vues : l'avant à gauche, à côté le dessus
+  au-dessus du dessous.
 - Saut entre un appareil du schéma et son emplacement dans l'implantation d'armoire.
 
 ## Cotations et unités

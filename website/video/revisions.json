@@ -1,0 +1,12 @@
+{
+  "intro": "Drawings change. The seventh example project of Open E Craft shows a project on its way through its life: a released revision, a change request from the customer, comments on the page, and a second revision that waits for its approval.",
+  "open": "Example 7 is the conveyor of example 4, a few weeks later. Above the page it says: released page. Revision A went to manufacturing, and its pages are locked since then. Nothing here is moved by accident. The title block shows the revision, too.",
+  "revisions": "The Review workspace keeps all of this in one place. The tab Revisions lists them: A is released, B is in review. Below is the approval workflow, with two approvers. One of them has approved revision B already. And eight of nine pages are still locked.",
+  "request": "Why is there a revision B? The tab Change requests tells it. The customer wants a second start button, at the operator station. The request has a number, a priority and a status. And it names the revision, the device and the page it belongs to.",
+  "page": "This is that page, the control circuit. The customer marked the place with a red cloud, and left a comment there. The designer unlocked this one page, added the push button S 5 in parallel to the first one, and answered in green: S 5 added.",
+  "marks": "The small triangles with a B are revision marks. The editor sets them by itself, at everything that changed since revision A. Nobody has to search for what is new.",
+  "comments": "The pane Review lists what is on this page. One comment is still open: should the lamp flash while the conveyor starts? And every markup can be ticked off, once it is taken over into the drawing.",
+  "compare": "What changed, exactly? Compare and checkpoints puts the project beside revision A. Seven differences: a symbol, four wires and a device were added, and the approvers were set. Each one can be selected and taken back from here.",
+  "overview": "The last page of the project is the revision overview. It is a report: the editor writes down what changed since the last release, page by page, and it goes out with the documents.",
+  "outro": "Open example 7 from the welcome page and try it yourself: write a comment, draw a cloud, or release revision B. Open E Craft is free and open source, and it runs in your browser. The link is in the description."
+}

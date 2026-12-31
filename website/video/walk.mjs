@@ -29,22 +29,56 @@ export const REPORT = [409, 282];
 // The colours of the simulation: live, the return path, working, actuated.
 export const [RED, BLUE, ORANGE, GREEN] = [[214, 48, 49], [38, 110, 214], [232, 150, 0], [30, 150, 70]];
 
-// The examples of the start page that are below its edge: where the bar of the list is
-// dragged to, from its top, and the pixel of the title then (the start page as the
-// recorders leave it, above a project).
-const EXAMPLES = { 5: [0, 637], 6: [260, 174], 7: [260, 247], 8: [260, 320], 9: [260, 392], 10: [260, 466], 11: [260, 554], 12: [350, 340], 13: [350, 428], 14: [440, 199], 15: [440, 361], 16: [440, 464], 17: [440, 583], 19: [600, 173] };
-export async function openExample({ click, move, drag, sleep }, level, wait = 4500) {
-    const [to, y] = EXAMPLES[level];
-    if (to) {
-        // The bar is only there once the pointer has been beside it.
-        await move(1100, 400, 300);
-        await move(1262, 130, 400);
-        await sleep(600);
-        await drag(1262, 130, 1262, to, "left", 900);
-        await sleep(700);
-    }
-    await click(860, y, 300);
+// The welcome page of 0.1.8 is a tab with the examples as a list of links: the wheel
+// brings its end into the pane, where the links stand at the same place whatever is
+// above them.
+const LINK = level => [430, 390 - 24 * (19 - level) + BACK];
+const BACK = 240;
+export async function openExample({ scroll, click, sleep, shot, mode }, level, wait = 4500) {
+    await scroll(650, 450, 2400, 60);
+    await scroll(650, 450, -BACK, 12);
+    if (mode === "check") await shot("check-examples");
+    await click(...LINK(level), 300);
     await sleep(wait);
+}
+
+// A row of the pane Layout spaces, counted from its first.
+export const ROW = n => [90, 222 + 26 * n];
+// An example in the 3D view of the Panel layout workspace, without the Messages pane
+// (the panes of a workspace are its own): for the Shorts that turn a cabinet, a room or
+// a site. `row` is what the view shows, when it is not the first enclosure, `show` the
+// entries of the menu Show to click then (WHOLE_BUILDING, ...). The workspace menu
+// stands behind the name of the page: this place is in it with a long name and with a
+// short one.
+export const [WHOLE_BUILDING, NO_WALLS_IN_FRONT, NO_CEILING] = [329, 353, 377];
+export async function threeD(api, level, row = null, show = []) {
+    const { click, drag, sleep } = api;
+    await openExample(api, level, 7000);
+    await click(390, 12, 250);
+    await sleep(700);
+    await click(390, 65, 250);
+    await sleep(4000);
+    await click(997, 597, 250);
+    await sleep(600);
+    await click(1032, 546, 250);
+    await sleep(800);
+    if (row) {
+        await click(...row, 250);
+        await sleep(1500);
+    }
+    await click(930, 75, 250);
+    await sleep(600);
+    await click(934, 137, 250);
+    await sleep(10000);
+    for (const entry of show) {
+        await click(1001, 75, 250);
+        await sleep(700);
+        await click(1030, entry, 250);
+        await sleep(2500);
+    }
+    // The view draws what it shows now only once it is moved.
+    await drag(600, 560, 612, 562);
+    await sleep(1500);
 }
 
 // The helpers of a video, from what record.mjs gives its steps.

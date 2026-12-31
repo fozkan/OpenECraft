@@ -1,0 +1,12 @@
+{
+  "intro": "A schematic says what is connected. It does not say where anything is. The eighth example project of Open E Craft takes the pump station of example 6 and builds it into its cabinets: two enclosures in a line-up, with rails, ducts, doors and every wire.",
+  "open": "Here is example 8, on its cover sheet: pump station cabinets, a line-up of two bays. The schematic pages are the ones of example 6. New are the reports at the end of the navigator, and the panel layout.",
+  "layout": "The Panel layout workspace shows the mounting plate of the first cabinet, plus CAB 1. Mounting rails, cable ducts, and the devices of the schematic on them. On the left are both enclosures with their sizes, and below them every device that is placed.",
+  "threed": "And this is the same cabinet in 3D. Both enclosures stand on their plinths, bayed side by side, with the doors open. The devices in the doors are wired to the plate inside.",
+  "doors": "Close the doors, and you see what the operator sees: the meters, the lamps and the handles. The doors stay see-through, so nothing behind them is hidden.",
+  "wires": "Now a closer look. Every wire is routed in 3D, through the cable ducts and along the plate. So each wire has a real length, and each duct knows how full it is.",
+  "properties": "On the right are the properties of the enclosure: its size, its plinth, the door and its hinge, and the weight. Below that is the line-up: which enclosure is bayed to which, and where the cables pass from one into the other.",
+  "reports": "The reports take their numbers from this model. Duct fill levels: every duct with its wires. Enclosure climate: the surface, the power loss, and the temperature inside. Thirty-six degrees, where forty are allowed. And the routing list: every wire with its length, ready to be cut.",
+  "mounting": "The mounting layout is the drawing for the workshop: the plate, the door from the front, both sides, roof and bottom, to scale and with a legend.",
+  "outro": "Open example 8 from the welcome page, turn the cabinets around, and move a device: the wires and the reports follow. Open E Craft is free and open source, and it runs in your browser. The link is in the description."
+}

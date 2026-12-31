@@ -193,7 +193,7 @@ impl App {
                     cancel = ui.button(tr("Cancel")).clicked();
                 });
             });
-            if apply && !self.editor.selection.is_empty() && self.page_editable() {
+            if apply && !self.editor.selection.is_empty() && self.page_takes_graphics() {
                 let (dx, dy) = self.arrange_ui.move_by;
                 let items = self.editor.items(&self.session.prj, page);
                 let page_id = self.session.prj.pages[page].id;
@@ -233,7 +233,7 @@ impl App {
                     cancel = ui.button(tr("Cancel")).clicked();
                 });
             });
-            if apply && !self.editor.selection.is_empty() && self.page_editable() {
+            if apply && !self.editor.selection.is_empty() && self.page_takes_graphics() {
                 let (count, by) = (self.arrange_ui.count, self.arrange_ui.copy_by);
                 let items = self.editor.items(&self.session.prj, page);
                 if self.shell.copy_with_mouse {

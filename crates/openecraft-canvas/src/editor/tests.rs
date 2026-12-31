@@ -2003,6 +2003,128 @@ fn devices_and_walls_are_dragged_on_an_installation_plan_page() {
     assert_eq!(socket_at(&prj), at);
 }
 
+#[test]
+fn placed_views_are_dragged_on_a_mounting_layout_page_with_those_of_their_enclosure() {
+    use openecraft_core::model::FaceView;
+    use openecraft_core::panel::Face;
+    let mut prj = openecraft_core::sample::demo_project();
+    let page = prj.pages.iter().position(|p| matches!(p.kind, PageKind::Mounting(_))).unwrap();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    frame(&mut ed, &ctx, &mut prj, page, vec![]);
+    frame(&mut ed, &ctx, &mut prj, page, vec![]);
+    // Beside the views of a page with automatic places nothing is dragged; a view takes its own place with the first drag.
+    drag(&mut ed, &ctx, &mut prj, page, p(2.0, 2.0), p(30.0, 30.0));
+    assert!(prj.pages[page].mounting_views.is_empty());
+    let (count, r) = (render::mounting_views(&prj, page).len(), render::placed_view_rects(&prj, page)[0]);
+    let grab = r.min + p(4.0, r.height() * 0.5);
+    click(&mut ed, &ctx, &mut prj, page, grab);
+    assert!(ed.selected_view(&prj, page) == Some(0) && prj.pages[page].mounting_views.is_empty(), "a click changes nothing");
+    drag(&mut ed, &ctx, &mut prj, page, grab, grab + p(0.0, 13.0));
+    assert!(prj.pages[page].mounting_views.len() == count && render::placed_view_rects(&prj, page)[0].min.y > r.min.y + 5.0);
+    let view = |face, at, independent| FaceView { face, at, scale: 20.0, independent, ..FaceView::default() };
+    prj.pages[page].mounting_views = vec![view(Face::Plate, [80.0, 100.0], true), view(Face::Roof, [200.0, 60.0], false), view(Face::Bottom, [200.0, 130.0], false)];
+    let at = |prj: &Project| prj.pages[page].mounting_views.iter().map(|v| v.at).collect::<Vec<_>>();
+    let grab = render::placed_view_rects(&prj, page)[1].center() + p(3.0, 2.0);
+    drag(&mut ed, &ctx, &mut prj, page, grab, grab + p(12.0, 7.0));
+    // The middle of the two comes in line with the middle of the view that stays.
+    assert_eq!(at(&prj), [[80.0, 100.0], [212.0, 65.0], [212.0, 135.0]]);
+    prj.pages[page].mounting_views[1].at = [200.0, 60.0];
+    prj.pages[page].mounting_views[2].at = [200.0, 130.0];
+    // With Alt nothing snaps.
+    drag_with(&mut ed, &ctx, &mut prj, page, grab, grab + p(12.0, 7.0), Modifiers::ALT);
+    assert_eq!(at(&prj), [[80.0, 100.0], [212.0, 67.0], [212.0, 137.0]]);
+    assert!(ed.view_drag.is_none() && ed.selection.is_empty());
+    assert_eq!(ed.selected_view(&prj, page), Some(1), "its settings show in the Properties pane");
+    // Beside the views, and on a locked page, nothing moves.
+    let before = at(&prj);
+    drag(&mut ed, &ctx, &mut prj, page, p(2.0, 2.0), p(30.0, 30.0));
+    prj.pages[page].locked = true;
+    drag(&mut ed, &ctx, &mut prj, page, grab + p(12.0, 7.0), grab);
+    assert_eq!(at(&prj), before);
+}
+
+#[test]
+fn a_view_of_a_mounting_layout_page_is_dimensioned_by_dragging() {
+    use openecraft_core::model::FaceView;
+    use openecraft_core::panel::Face;
+    let mut prj = openecraft_core::sample::demo_project();
+    let page = prj.pages.iter().position(|p| matches!(p.kind, PageKind::Mounting(_))).unwrap();
+    prj.pages[page].mounting_views = vec![FaceView { face: Face::Plate, at: [120.0, 110.0], scale: 10.0, ..FaceView::default() }];
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    frame(&mut ed, &ctx, &mut prj, page, vec![]);
+    frame(&mut ed, &ctx, &mut prj, page, vec![]);
+    let r = render::placed_view_rects(&prj, page)[0];
+    ed.view_selected = Some((prj.pages[page].id, 0));
+    ed.measure_view(&prj, page);
+    // From corner to corner, then the place of the line.
+    drag(&mut ed, &ctx, &mut prj, page, r.min, p(r.max.x, r.min.y));
+    assert!(prj.pages[page].mounting_views[0].dims.is_empty(), "the line is not placed yet");
+    click(&mut ed, &ctx, &mut prj, page, p(r.center().x, r.min.y - 10.0));
+    let dim = prj.pages[page].mounting_views[0].dims[0].clone();
+    // The line is drawn where the click was, above the title of the view.
+    let line = |prj: &Project| {
+        let view = render::face_dims::placed(prj, page, 0).unwrap();
+        graphics::dim_geom(&view.dimension(&prj.pages[page].mounting_views[0].dims[0])).line.0.y
+    };
+    assert!((render::face_dims::length(&dim) - r.width() * 10.0).abs() < 1.0 && (line(&prj) - (r.min.y - 10.0)).abs() < 0.6, "{dim:?}");
+    assert_eq!(prj.pages[page].mounting_views[0].at, [120.0, 110.0], "the view stays while measuring");
+    // Escape ends it; then the line is dragged.
+    frame(&mut ed, &ctx, &mut prj, page, vec![Event::Key { key: Key::Escape, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::default() }]);
+    assert!(!ed.measures_view());
+    let on = p(r.min.x + 5.0, line(&prj));
+    drag(&mut ed, &ctx, &mut prj, page, on, on + p(0.0, -5.0));
+    let moved = prj.pages[page].mounting_views[0].dims[0].clone();
+    assert!((moved.offset - (dim.offset + 5.0)).abs() < 0.6 && moved.a == dim.a, "{moved:?}");
+    assert_eq!(prj.pages[page].mounting_views[0].at, [120.0, 110.0]);
+}
+
+#[test]
+fn a_region_drawn_on_a_view_becomes_a_detail_or_limits_the_view() {
+    use openecraft_core::model::FaceView;
+    use openecraft_core::panel::Face;
+    let mut prj = openecraft_core::sample::demo_project();
+    let page = prj.pages.iter().position(|p| matches!(p.kind, PageKind::Mounting(_))).unwrap();
+    prj.pages[page].mounting_views = vec![FaceView { face: Face::Plate, at: [120.0, 110.0], scale: 10.0, ..FaceView::default() }];
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    frame(&mut ed, &ctx, &mut prj, page, vec![]);
+    frame(&mut ed, &ctx, &mut prj, page, vec![]);
+    let r = render::placed_view_rects(&prj, page)[0];
+    ed.view_selected = Some((prj.pages[page].id, 0));
+    ed.pick_region(&prj, page, true);
+    drag(&mut ed, &ctx, &mut prj, page, r.min, r.min + p(20.0, 15.0));
+    let views = prj.pages[page].mounting_views.clone();
+    assert!(views.len() == 2 && views[1].detail == "A" && views[1].scale == 4.0, "{views:?}");
+    let [x, y, w, h] = views[1].region.unwrap();
+    assert!(x == 0.0 && y == 0.0 && (w - 200.0).abs() < 25.0 && (h - 150.0).abs() < 25.0, "{:?}", views[1].region);
+    assert!(ed.selected_view(&prj, page) == Some(1) && ed.picks_region().is_none() && ed.selection.is_empty());
+    ed.view_selected = Some((prj.pages[page].id, 0));
+    ed.pick_region(&prj, page, false);
+    drag(&mut ed, &ctx, &mut prj, page, r.min, r.min + p(20.0, 15.0));
+    assert!(prj.pages[page].mounting_views.len() == 2 && prj.pages[page].mounting_views[0].region.is_some());
+}
+
+#[test]
+fn the_legend_of_a_mounting_layout_page_is_dragged() {
+    use openecraft_core::model::FaceView;
+    use openecraft_core::panel::Face;
+    let mut prj = openecraft_core::sample::demo_project();
+    let page = prj.pages.iter().position(|p| matches!(p.kind, PageKind::Mounting(_))).unwrap();
+    prj.pages[page].mounting_views = vec![FaceView { face: Face::Plate, at: [80.0, 100.0], scale: 50.0, ..FaceView::default() }];
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    frame(&mut ed, &ctx, &mut prj, page, vec![]);
+    frame(&mut ed, &ctx, &mut prj, page, vec![]);
+    let (at, area) = render::placed_legend(&prj, page).unwrap();
+    let grab = area.min + p(5.0, 3.0);
+    drag(&mut ed, &ctx, &mut prj, page, grab, grab + p(-40.0, 10.0));
+    let to = prj.pages[page].tag_legend_at.unwrap();
+    assert!((to[0] - at[0] + 40.0).abs() <= 1.0 && (to[1] - at[1] - 10.0).abs() <= 1.0, "{at:?} {to:?}");
+    assert_eq!(prj.pages[page].mounting_views[0].at, [80.0, 100.0]);
+}
+
 /// Horizontal extent (min, max) of the text mesh drawn for `style`, in screen pixels.
 fn drawn_text_extent(style: &TextStyle) -> (f32, f32) {
     let ctx = egui::Context::default();
@@ -5411,6 +5533,112 @@ fn many_copies_of_a_large_selection_show_as_outlines() {
     // The copies beyond the right edge of the canvas are not drawn.
     assert!((40..60).contains(&boxes), "{boxes}");
     assert!((4_000..12_000).contains(&shapes), "two copies with their wires, the rest as outlines: {shapes}");
+}
+
+#[test]
+fn delete_takes_the_dimension_selected_then_the_view() {
+    use openecraft_core::model::{DimKind, DimRef, DimSide, FaceDim, FaceView};
+    use openecraft_core::panel::Face;
+    let mut prj = openecraft_core::sample::demo_project();
+    let page = prj.pages.iter().position(|p| matches!(p.kind, PageKind::Mounting(_))).unwrap();
+    let dim = FaceDim { kind: DimKind::Horizontal, a: [0.0, 0.0], b: [300.0, 0.0], offset: 12.0, ..FaceDim::default() };
+    let plate = FaceView { face: Face::Plate, at: [120.0, 110.0], scale: 10.0, overall: true, dims: vec![dim], ..FaceView::default() };
+    prj.pages[page].mounting_views = vec![plate, FaceView { face: Face::Roof, at: [260.0, 60.0], scale: 10.0, ..FaceView::default() }];
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    frame(&mut ed, &ctx, &mut prj, page, vec![]);
+    frame(&mut ed, &ctx, &mut prj, page, vec![]);
+    let r = render::placed_view_rects(&prj, page)[0];
+    let delete = |ed: &mut Editor, prj: &mut Project| {
+        frame(ed, &ctx, prj, page, vec![Event::Key { key: Key::Delete, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::default() }]);
+    };
+    click(&mut ed, &ctx, &mut prj, page, p(r.min.x + 5.0, r.min.y - 19.0));
+    assert_eq!(ed.selected_dimension(&prj, page), Some((0, DimRef::Own(0))));
+    delete(&mut ed, &mut prj);
+    assert!(prj.pages[page].mounting_views.len() == 2 && prj.pages[page].mounting_views[0].dims.is_empty());
+    // The overall height is one too; dragged over the view it stands at the other side.
+    let on = p(r.min.x - 6.0, r.min.y + 5.0);
+    drag(&mut ed, &ctx, &mut prj, page, on, p(r.max.x + 9.0, on.y));
+    let height = prj.pages[page].mounting_views[0].overall_height.clone();
+    assert!(height.side == Some(DimSide::Far) && (height.offset.unwrap() - 9.0).abs() < 0.6, "{height:?}");
+    delete(&mut ed, &mut prj);
+    let v = &prj.pages[page].mounting_views[0];
+    assert!(v.overall && v.overall_height.side == Some(DimSide::None) && v.overall_width.side.is_none());
+    click(&mut ed, &ctx, &mut prj, page, r.center());
+    assert_eq!((ed.selected_view(&prj, page), ed.selected_dimension(&prj, page)), (Some(0), None));
+    delete(&mut ed, &mut prj);
+    assert!(prj.pages[page].mounting_views.len() == 1 && prj.pages[page].mounting_views[0].face == Face::Roof);
+}
+
+#[test]
+fn a_mounting_layout_page_takes_texts_and_graphics_but_no_symbols() {
+    use openecraft_core::model::FaceView;
+    use openecraft_core::panel::Face;
+    let mut prj = openecraft_core::sample::demo_project();
+    let page = prj.pages.iter().position(|p| matches!(p.kind, PageKind::Mounting(_))).unwrap();
+    prj.pages[page].mounting_views = vec![FaceView { face: Face::Plate, at: [120.0, 110.0], scale: 10.0, ..FaceView::default() }];
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    frame(&mut ed, &ctx, &mut prj, page, vec![]);
+    frame(&mut ed, &ctx, &mut prj, page, vec![]);
+    let c = render::placed_view_rects(&prj, page)[0].center();
+    ed.set_tool(Tool::Line);
+    click(&mut ed, &ctx, &mut prj, page, c - p(20.0, 0.0));
+    click(&mut ed, &ctx, &mut prj, page, c + p(20.0, 0.0));
+    assert_eq!(prj.pages[page].graphics().shapes().len(), 1);
+    // Over the view the line is taken first; the view stays.
+    ed.set_tool(Tool::Select);
+    let views = prj.pages[page].mounting_views.clone();
+    click(&mut ed, &ctx, &mut prj, page, c + p(10.0, 0.0));
+    assert!(ed.selection.len() == 1 && ed.selected_view(&prj, page).is_none());
+    drag(&mut ed, &ctx, &mut prj, page, c + p(10.0, 0.0), c + p(10.0, 15.0));
+    assert_eq!(prj.pages[page].mounting_views, views);
+    click(&mut ed, &ctx, &mut prj, page, c - p(0.0, 20.0));
+    assert!(ed.selection.is_empty() && ed.selected_view(&prj, page) == Some(0));
+    ed.set_tool(Tool::Place("no_contact"));
+    click(&mut ed, &ctx, &mut prj, page, c);
+    ed.set_tool(Tool::Wire);
+    drag(&mut ed, &ctx, &mut prj, page, c, c + p(20.0, 0.0));
+    assert!(prj.pages[page].symbols.is_empty() && prj.pages[page].wires.is_empty());
+}
+
+#[test]
+fn ctrl_selects_several_views_or_dimensions_of_a_mounting_layout_page() {
+    use openecraft_core::model::{DimKind, DimRef, FaceDim, FaceView};
+    use openecraft_core::panel::Face;
+    let mut prj = openecraft_core::sample::demo_project();
+    let page = prj.pages.iter().position(|p| matches!(p.kind, PageKind::Mounting(_))).unwrap();
+    let dim = |offset| FaceDim { kind: DimKind::Horizontal, a: [0.0, 0.0], b: [300.0, 0.0], offset, ..FaceDim::default() };
+    let plate = FaceView { face: Face::Plate, at: [120.0, 110.0], scale: 10.0, dims: vec![dim(12.0), dim(24.0)], ..FaceView::default() };
+    let roof = FaceView { face: Face::Roof, at: [260.0, 60.0], scale: 10.0, ..FaceView::default() };
+    prj.pages[page].mounting_views = vec![plate, roof.clone(), FaceView { at: [260.0, 160.0], ..roof }];
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    frame(&mut ed, &ctx, &mut prj, page, vec![]);
+    frame(&mut ed, &ctx, &mut prj, page, vec![]);
+    let ctrl = Modifiers::COMMAND | Modifiers::CTRL;
+    let add = |ed: &mut Editor, prj: &mut Project, q: P| {
+        let at = ed.w2s(SCREEN, q);
+        let press = |pressed| Event::PointerButton { pos: at, button: PointerButton::Primary, pressed, modifiers: ctrl };
+        for event in [Event::PointerMoved(at), press(true), press(false), Event::PointerMoved(at + vec2(300.0, 0.0))] {
+            frame_with(ed, &ctx, prj, page, vec![event], ctrl);
+        }
+    };
+    let r = render::placed_view_rects(&prj, page);
+    click(&mut ed, &ctx, &mut prj, page, r[1].center());
+    add(&mut ed, &mut prj, r[2].center());
+    assert_eq!(ed.selected_items(&prj, page), [(2, None), (1, None)], "the one clicked last comes first");
+    add(&mut ed, &mut prj, r[2].center());
+    assert_eq!(ed.selected_items(&prj, page), [(1, None)]);
+    // A dimension starts a selection of its own.
+    add(&mut ed, &mut prj, p(r[0].min.x + 5.0, r[0].min.y - 19.0));
+    add(&mut ed, &mut prj, p(r[0].min.x + 5.0, r[0].min.y - 31.0));
+    assert_eq!(ed.selected_items(&prj, page), [(0, Some(DimRef::Own(1))), (0, Some(DimRef::Own(0)))]);
+    assert!(ed.views_without_selected(&prj, page).unwrap()[0].dims.is_empty());
+    ed.select_view_items(prj.pages[page].id, &[(1, None), (2, None)]);
+    assert_eq!(ed.views_without_selected(&prj, page).unwrap().len(), 1);
+    click(&mut ed, &ctx, &mut prj, page, r[1].center());
+    assert_eq!(ed.selected_items(&prj, page), [(1, None)], "a click without Ctrl selects one");
 }
 
 /// #2756: on a cover sheet with its own layout the mouse and the keys draw, move and delete; the built-in one stays as it is.

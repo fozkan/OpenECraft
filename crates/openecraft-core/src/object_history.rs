@@ -329,7 +329,7 @@ fn property(prop: PropRef) -> (ObjectKind, &'static str) {
         PropRef::PageFrame => tr_const!("Plot frame"),
         PropRef::PageScale => tr_const!("Scale"),
         PropRef::PageGrid => tr_const!("Grid"),
-        PropRef::PagePlan | PropRef::PageModel | PropRef::PageMountingFace => tr_const!("View"),
+        PropRef::PagePlan | PropRef::PageModel | PropRef::PageMountingFace | PropRef::PageMountingViews | PropRef::PageTagLegendAt | PropRef::PageHideEnclosureInfo | PropRef::PageHideScale | PropRef::PageMountingDefaults => tr_const!("View"),
         PropRef::PageType => tr_const!("Page type"),
         PropRef::SymbolTag => return (ObjectKind::Symbol, tr_const!("Device tag")),
         PropRef::SymbolLabel => return (ObjectKind::Symbol, tr_const!("Designation")),
