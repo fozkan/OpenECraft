@@ -80,6 +80,31 @@ fn moved_inside(auto: &Auto, of: R, r: R) -> Option<(P, f32)> {
     Some((P { x: inside(auto.centre.x, w, r.min.x, r.max.x), y: inside(auto.centre.y, h, r.min.y, r.max.y) }, size))
 }
 
+/// The text height of the label of a rail, duct or busbar in a view that shows a part of a face, at most, mm.
+const PART_LABEL: f32 = 3.0;
+
+/// The label of a rail, duct or busbar in the window `r` of the page: on the longest stretch that is free and shown.
+/// Its place along the item, its text and its height; none where no stretch has room.
+fn profile_label_in(e: &Enclosure, it: &PanelItem, r: R, tf: &dyn Fn(f32, f32) -> P, k: f32, units: LayoutUnits) -> Option<(f32, String, f32)> {
+    let (a, b) = (tf(it.x, it.y), tf(it.x + it.w, it.y + it.h));
+    // The part of `len` shown, from `a` to `b` on the page; a face seen from the other side runs backwards.
+    let shown = |a: f32, b: f32, lo: f32, hi: f32, len: f32| {
+        let along = |v: f32| (v.clamp(a.min(b), a.max(b)) - a) / (b - a) * len;
+        let (s, t) = (along(lo), along(hi));
+        (s.min(t), s.max(t))
+    };
+    let between = if it.horizontal() {
+        let (s, t) = shown(a.x, b.x, r.min.x, r.max.x, it.w);
+        (it.x + s, it.x + t)
+    } else {
+        let (s, t) = shown(a.y, b.y, r.min.y, r.max.y, it.h);
+        (it.y + s, it.y + t)
+    };
+    let (from, to) = panel::free_stretch_between(e, it, between);
+    let (text, size) = super::profile_label_fit(it, to - from, k, units)?;
+    Some(((from + to) / 2.0, text, size.min(PART_LABEL)))
+}
+
 /// The automatic label of an item before what the user set: middle, text, height, angle and
 /// whether it stands on a background.
 struct Auto {
@@ -144,7 +169,11 @@ fn auto_label(prj: &Project, e: &Enclosure, it: &PanelItem, face: Face, inside: 
         }
         _ if it.kind.is_profile() && !(it.kind == ItemKind::Duct && face == Face::Door && !inside) => {
             let angle = if it.horizontal() { 0.0 } else { 90.0 };
-            match profile_label_place(e, it, k, prj.layout.units) {
+            let place = match tags.window {
+                Some(r) => profile_label_in(e, it, r, tf, k, prj.layout.units),
+                None => profile_label_place(e, it, k, prj.layout.units),
+            };
+            match place {
                 Some((t, text, size)) => {
                     let centre = if it.horizontal() { tf(t, it.y + it.h / 2.0) } else { tf(it.x + it.w / 2.0, t) };
                     Some(Auto { centre, text, size, angle, plate: true, kind: ItemLabelKind::Profile })

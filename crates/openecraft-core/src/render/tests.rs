@@ -987,7 +987,7 @@ fn a_mounting_page_shows_the_dimensions_of_the_layout_in_its_units() {
     let mut prj = Project::default();
     let rail = PanelItem { id: 3, kind: ItemKind::Rail, x: 60.0, y: 200.0, w: 400.0, h: 35.0, d: 7.5, ..Default::default() };
     prj.layout.enclosures.push(Enclosure { id: 2, name: "+C1".into(), width: 600.0, height: 800.0, depth: 210.0, items: vec![rail], ..Default::default() });
-    prj.pages.push(Page { kind: PageKind::Mounting(2), ..Page::default() });
+    prj.pages.push(Page::new(1, "1", "", PageKind::Mounting(2)));
     let page = |prj: &Project| {
         let mut d = Rec::default();
         draw_mounting_page(&mut d, prj, 2, prj.pages.len() - 1, &crate::frame::PlotFrame::default());
@@ -3975,6 +3975,32 @@ fn a_label_wider_than_the_region_is_made_to_fit() {
     draw_page(&mut d, &prj, &an.index, &an, pi, &Opts::default());
     let inside: Vec<_> = d.texts.iter().filter(|t| r.contains(t.0)).collect();
     assert!(!inside.is_empty() && inside.iter().all(|t| text_width(&t.1, t.2) <= r.width().max(r.height())), "{inside:?}");
+}
+
+#[test]
+fn the_label_of_a_rail_keeps_off_the_devices_in_a_part_of_a_face() {
+    let mut prj = crate::sample::demo_project();
+    let pi = prj.pages.iter().position(|p| matches!(p.kind, PageKind::Mounting(_))).unwrap();
+    let id = prj.pages[pi].kind.enclosure().unwrap();
+    let e = prj.layout.enclosures.iter().find(|e| e.id == id).unwrap().clone();
+    let k1 = e.items.iter().find(|i| i.tag == "-K1").unwrap();
+    let m = e.face_offset(Face::Plate);
+    // The free end of the rail lies outside the part shown for the most.
+    let region = [k1.x + m.x - 15.0, k1.y + m.y - 20.0, 230.0, 140.0];
+    let scale = 2.0;
+    prj.pages[pi].mounting_views = vec![FaceView { face: Face::Plate, at: [150.0, 100.0], scale, region: Some(region), ..FaceView::default() }];
+    let corner = placed_view_rects(&prj, pi)[0].min;
+    let an = Analysis::build(&prj);
+    let mut d = Rec::default();
+    draw_page(&mut d, &prj, &an.index, &an, pi, &Opts::default());
+    let on_page = |x: f32, y: f32| corner + p(x + m.x - region[0], y + m.y - region[1]) * (1.0 / scale);
+    let devices: Vec<R> = e.items.iter().filter(|i| i.face == Face::Plate && i.kind == ItemKind::Device).map(|i| R::from_points(on_page(i.x, i.y), on_page(i.x + i.w, i.y + i.h))).collect();
+    for t in d.texts.iter().filter(|t| t.1.contains("L = ")) {
+        let half = p(text_width(&t.1, t.2) / 2.0, t.2 / 2.0);
+        let label = R::from_points(t.0 - half, t.0 + half);
+        assert!(t.2 <= 3.0, "{t:?}");
+        assert!(devices.iter().all(|r| r.max.x <= label.min.x || r.min.x >= label.max.x || r.max.y <= label.min.y || r.min.y >= label.max.y), "{t:?} {devices:?}");
+    }
 }
 
 #[test]

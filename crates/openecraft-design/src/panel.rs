@@ -365,8 +365,12 @@ pub fn bars_along_x(parts: &[crate::parts::Part], bar: &PanelItem) -> bool {
 /// Rails, ducts and busbars: the longest stretch along the item (start and end in face
 /// coordinates) that no item drawn over it covers, the place of its label.
 pub fn free_stretch(e: &Enclosure, it: &PanelItem) -> (f32, f32) {
+    free_stretch_between(e, it, if it.horizontal() { (it.x, it.x + it.w) } else { (it.y, it.y + it.h) })
+}
+
+/// As [`free_stretch`], of the part of the item from `start` to `end`.
+pub fn free_stretch_between(e: &Enclosure, it: &PanelItem, (start, end): (f32, f32)) -> (f32, f32) {
     let along = it.horizontal();
-    let (start, end) = if along { (it.x, it.x + it.w) } else { (it.y, it.y + it.h) };
     let r = it.rect();
     let mut covered: Vec<(f32, f32)> = e
         .items
