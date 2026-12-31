@@ -27,6 +27,7 @@ const NOT_VISITED: &[(&str, &str)] = &[
     ("Station.device", "description of the head, not a device tag"),
     ("PortRef.device_name", "names a bus port that does not exist, as the file wrote it; one that exists is referred to by its ID"),
     ("Dock.to", "property key of a placed text"),
+    ("CableDef.shown", "keys of the properties shown at the line"),
     ("ClassRule.a", "name of a collision class"),
     ("ClassRule.b", "name of a collision class"),
     ("Clip.devices", "the clipboard, not the project"),

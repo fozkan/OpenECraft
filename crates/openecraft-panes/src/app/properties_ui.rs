@@ -75,6 +75,7 @@ pub struct PropertiesUi {
     pub target_key: String,
     pub device_grid: GridState,
     pub function_grid: GridState,
+    pub cable_grid: GridState,
     pub values_grid: GridState,
     pub gallery_filter: String,
     /// The entry of the gallery selected, with the object it is shown at and what it gives there.

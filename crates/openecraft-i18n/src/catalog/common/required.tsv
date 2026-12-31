@@ -93,6 +93,7 @@ Cabinet	Schrank	Armoire	Armario
 Cable	Kabel	Câble	Cable
 Cable clamp rail	Kabelabfangschiene	Rail de fixation des câbles	Riel de sujeción de cables
 Cable core	Kabelader	Conducteur du câble	Conductor del cable
+Cable definition	Kabeldefinition	Définition de câble	Definición de manguera
 Cable duct	Kabelkanal	Goulotte	Canaleta
 Cable overview	Kabelübersicht	Vue d'ensemble des câbles	Resumen de cables
 Cable tag	Kabel-BMK	Repère du câble	Identificador del cable
@@ -118,6 +119,7 @@ Centred	Zentriert	Centré	Centrado
 Certificates	Zertifikate	Certificats	Certificados
 Change	Änderung	Modification	Cambio
 Change nothing: run the commands on a copy and answer with the changes they would make to each object	Nichts ändern: die Befehle auf einer Kopie ausführen und mit den Änderungen antworten, die sie an jedem Objekt vornehmen würden	Ne rien modifier : exécuter les commandes sur une copie et répondre avec les modifications qu'elles apporteraient à chaque objet	No cambiar nada: ejecutar los comandos en una copia y responder con los cambios que harían en cada objeto
+Changed	Geändert	Modifié	Modificado
 Changing the data or the results afterwards takes the signature away.	Werden Daten oder Ergebnisse danach geändert, entfällt die Unterschrift.	Modifier ensuite les données ou les résultats retire la signature.	Cambiar después los datos o los resultados retira la firma.
 Channel	Kanal	Canal	Canal
 Channel designation	Kanalbezeichnung	Désignation du canal	Designación del canal
@@ -264,10 +266,12 @@ Drive: device type	Antrieb: Gerätetyp	Entraînement : type d'appareil	Accionami
 Drives	Antriebe	Entraînements	Accionamientos
 EMC clearance	EMV-Abstand	Distance CEM	Distancia CEM
 EPLAN macro	EPLAN-Makro	Macro EPLAN	Macro de EPLAN
+EPLAN symbol libraries	EPLAN-Symbolbibliotheken	Bibliothèques de symboles EPLAN	Bibliotecas de símbolos de EPLAN
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN, TIA Portal und andere Namen sind Marken ihrer Inhaber. OpenECraft ist ein unabhängiges Projekt.	EPLAN, TIA Portal et les autres noms sont des marques de leurs propriétaires. OpenECraft est un projet indépendant.	EPLAN, TIA Portal y otros nombres son marcas de sus propietarios. OpenECraft es un proyecto independiente.
 ERP number	ERP-Nummer	Numéro ERP	Número ERP
 Earth electrode resistance RA (Ω)	Erdungswiderstand RA (Ω)	Résistance de la prise de terre RA (Ω)	Resistencia del electrodo de tierra RA (Ω)
 Edit	Bearbeiten	Édition	Edición
+Edit cover sheet layout	Layout des Deckblatts bearbeiten	Modifier la mise en page de la page de garde	Editar el diseño de la portada
 Edit symbol	Symbol bearbeiten	Modifier le symbole	Editar símbolo
 Editor	Bearbeiter	Éditeur	Editor
 Electrical engineering	Elektrotechnik	Électrotechnique	Electrotecnia
@@ -324,6 +328,7 @@ Fluid device	Fluidgerät	Appareil fluidique	Dispositivo de fluidos
 Fluid device groups	Fluid-Gerätegruppen	Groupes d'appareils fluidiques	Grupos de dispositivos de fluidos
 Fluid netlist	Fluid-Netzliste	Liste des réseaux fluidiques	Lista de redes de fluidos
 Format	Format	Format	Formato
+Forms and frames	Formulare und Rahmen	Formulaires et cadres	Formularios y marcos
 Frame	Rahmen	Cadre	Marco
 Frequency	Frequenz	Fréquence	Frecuencia
 Frequency converter	Frequenzumrichter	Variateur de fréquence	Variador de frecuencia
@@ -678,6 +683,7 @@ Operating pressure	Betriebsdruck	Pression de service	Presión de servicio
 Option {}: {} is not one of its choices	Option {}: {} ist keiner ihrer Auswahlwerte	Option {} : {} ne fait pas partie de ses choix	Opción {}: {} no es una de sus opciones
 Order number	Bestellnummer	Référence de commande	Número de pedido
 Orientation	Ausrichtung	Orientation	Orientación
+Origin	Herkunft	Origine	Origen
 Other	Sonstiges	Autre	Otro
 Other aspect	Sonstiger Aspekt	Autre aspect	Otro aspecto
 Out of date	Veraltet	Périmé	Desactualizado
@@ -1162,6 +1168,7 @@ Update	Aktualisieren	Mettre à jour	Actualizar
 Upload	Hochladen	Envoyer	Subir
 Uploading {}…	{} wird hochgeladen…	Envoi de {}…	Subiendo {}…
 Use	Nutzung	Usage	Uso
+Used	Verwendet	Utilisé	Usado
 User	Benutzer	Utilisateur	Usuario
 User name	Benutzername	Nom d'utilisateur	Nombre de usuario
 Users	Benutzer	Utilisateurs	Usuarios

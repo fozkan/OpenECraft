@@ -43,7 +43,8 @@ fn follow(merged: &mut Project, sides: [&Project; 2]) {
                 *r = id.clone();
             }
         };
-        let uses = |pg: &Page| pg.is_editable() && symbols_of(pg).any(|s| heirs.contains_key(&s.scheme));
+        let editable = merged.editable_pages();
+        let uses = |pg: &Page| editable.contains(&pg.id) && symbols_of(pg).any(|s| heirs.contains_key(&s.scheme));
         merged.whole_pages_mut_if(uses).flat_map(symbols_of_mut).for_each(|s| to_heir(&mut s.scheme));
         merged.property_db.symbol_schemes.values_mut().for_each(to_heir);
         merged.property_db.functions.iter_mut().for_each(|d| to_heir(&mut d.scheme));
@@ -68,7 +69,7 @@ struct Now {
 
 fn place(merged: &mut Project, sides: [&Project; 2]) {
     let alike = |a: &Scheme, b: &Scheme| (&a.entries, &a.pin_labels, &a.contact_image) == (&b.entries, &b.pin_labels, &b.contact_image);
-    let used: BTreeSet<&String> = merged.whole_pages().filter(|pg| pg.is_editable()).flat_map(symbols_of).map(|s| &s.scheme).filter(|r| !r.is_empty()).collect();
+    let used: BTreeSet<&String> = merged.whole_pages().filter(|pg| merged.page_editable(pg)).flat_map(symbols_of).map(|s| &s.scheme).filter(|r| !r.is_empty()).collect();
     let by_id = names_by_id(merged);
     let mut changed = BTreeMap::<String, Now>::new();
     for r in used {
@@ -91,7 +92,8 @@ fn place(merged: &mut Project, sides: [&Project; 2]) {
         (0..2).any(|i| now.same[i] && placed[i].get(&s.id).is_some_and(as_there))
     };
     let to_place = |s: &SymbolInst| changed.get(&s.scheme).filter(|now| !settled(s, now));
-    let uses = |pg: &Page| pg.is_editable() && symbols_of(pg).any(|s| to_place(s).is_some());
+    let editable = merged.editable_pages();
+    let uses = |pg: &Page| editable.contains(&pg.id) && symbols_of(pg).any(|s| to_place(s).is_some());
     for s in merged.whole_pages_mut_if(uses).flat_map(symbols_of_mut) {
         if let Some(now) = to_place(s) {
             place_again(&table, s, &now.scheme, &now.id);

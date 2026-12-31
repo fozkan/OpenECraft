@@ -8611,6 +8611,27 @@
           "description": "The motors behind a protective device run together",
           "title": "project.motors_together"
         },
+        "0.551": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/value"
+            }
+          ],
+          "description": "Function text",
+          "title": "cable.function_text"
+        },
         "0.76": {
           "anyOf": [
             {

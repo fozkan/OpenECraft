@@ -99,6 +99,7 @@ Compressors	Kompresörler
 Condensate drain	Kondensat tahliyesi
 Connect to a parts server	Bir parça sunucusuna bağlan
 Connection splicer / line connector	Hat dağıtıcı / hat bağlayıcı
+Connections of the EPLAN macro missing in its symbols: {}	EPLAN makrosunun sembollerinde eksik olan bağlantıları: {}
 Contact block	Kontak bloğu
 Contact insert	Kontak ucu
 Contactors	Kontaktörler
@@ -524,6 +525,7 @@ Switch NO	Şalter NA
 Switching jumper	Anahtarlama köprüsü
 Switching lock	Anahtarlama kilidi
 Swivel drives	Döner tahrikler
+Symbols of the EPLAN macro without connections that are not drawn: {}	EPLAN makrosunun çizilmeyen bağlantısız sembolleri: {}
 System monitoring	Sistem izleme
 Temperature sensors	Sıcaklık sensörleri
 Terminal label	Klemens etiketi
@@ -667,7 +669,6 @@ unchanged if empty	boşsa değişmez
 unexpected answer: {}	beklenmeyen yanıt: {}
 you	siz
 {} ({}, {})	{} ({}, {})
-{} connections of the EPLAN macro are missing in its symbols	EPLAN makrosunun {} bağlantısı sembollerinde eksik
 {} has no checksum in SHA256SUMS	{} için SHA256SUMS içinde sağlama toplamı yok
 {} parts in {} catalogs, revision {}	{} katalogda {} parça, revizyon {}
 {} parts, {} catalogs, {}	{} parça, {} katalog, {}

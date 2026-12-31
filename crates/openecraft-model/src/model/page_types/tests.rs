@@ -33,3 +33,24 @@ fn a_page_takes_its_behaviour_from_its_type() {
     let text = serde_json::to_string(&prj.page_types[0]).unwrap();
     assert_eq!(text, r#"{"key":"draft","name":"Draft","base":"schematic"}"#);
 }
+
+/// #2756: a cover sheet is changed like a graphics page once it has a layout of its own.
+#[test]
+fn a_cover_sheet_with_its_own_layout_can_be_edited() {
+    let mut prj = Project { pages: vec![Page::new(1, "1", "", PageKind::Cover), Page::new(2, "2", "", PageKind::Graphic), Page::new(3, "3", "", PageKind::Mounting(1))].into(), ..Default::default() };
+    let editable = |prj: &Project| prj.pages.iter().map(|pg| prj.page_editable(pg)).collect::<Vec<_>>();
+    assert_eq!(editable(&prj), [false, true, false]);
+    assert!(prj.built_in_cover_hint(&prj.pages[0]).unwrap().contains("edit_cover_layout"));
+    assert_eq!(prj.built_in_cover_hint(&prj.pages[2]), None, "the hint is for cover sheets");
+    crate::properties::set(&mut prj, &crate::properties::Object::Page(1), COVER_LAYOUT, OWN_LAYOUT).unwrap();
+    assert_eq!(editable(&prj), [true, true, false]);
+    assert_eq!(prj.editable_pages(), std::collections::HashSet::from([1, 2]));
+    assert_eq!(prj.built_in_cover_hint(&prj.pages[0]), None);
+    prj.pages[0].locked = true;
+    assert!(prj.drawn_by_hand(&prj.pages[0]) && !prj.page_editable(&prj.pages[0]), "released");
+    // A page just made from a template, or read from an older file, has the value in its map.
+    let mut old = Page::new(4, "4", "", PageKind::Cover);
+    old.values.extend([(COVER_LAYOUT.to_string(), OWN_LAYOUT.to_string())]);
+    prj.pages.push(old);
+    assert!(prj.page_editable(&prj.pages[3]));
+}

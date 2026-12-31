@@ -193,6 +193,7 @@ Adds the workspaces of a file exported on this or another computer; a name in us
 Adds up the prices per currency in the total row below the last row of the report	在报表最后一行下方的合计行中按币种汇总价格
 Adds user defined properties, function definitions and schemes of a property library file	添加属性库文件中的用户定义属性、功能定义和方案
 Affected pages ({})	受影响的页（{}）
+After the page (page 20: 2001)	按页编号（第 20 页：2001）
 Agent	智能体
 Agents set up with the old token lose access	使用旧令牌设置的智能体将失去访问权限
 Agents that start a program (Claude Desktop)	启动程序的智能体（Claude Desktop）
@@ -393,7 +394,6 @@ CSV or Excel	CSV 或 Excel
 CSV or JSON from another system; known numbers are updated	来自其他系统的 CSV 或 JSON；已知编号将被更新
 Cabinets in the room	房间内的机柜
 Cable accessories	电缆附件
-Cable definition	电缆定义
 Cable definition on page {}	页 {} 上的电缆定义
 Cable definition: draw a line across the wires that are cores of a cable	电缆定义：画一条线穿过作为电缆芯线的导线
 Cable end reserve	电缆端余量
@@ -420,7 +420,6 @@ Change project properties of the selected projects	更改所选项目的项目�
 Change request	变更请求
 Change requests	变更请求
 Change requests (CSV, JSON)	变更请求（CSV、JSON）
-Changed	已更改
 Changed against the frozen routes:	相对于冻结布线的更改：
 Changed by another user before you got the lock	在你获得锁定之前已被其他用户更改
 Changed by another user in the meantime: {}. Your version is kept in the Project server pane.	在此期间已被其他用户更改：{}。你的版本保留在项目服务器窗格中。
@@ -858,6 +857,7 @@ Discard the corrected tags	放弃更正的标识符
 Disconnection of distribution circuits	配电电路的切断
 Disconnection of final circuits	终端电路的切断
 Distance	距离
+Distance between rungs (mm)	梯级间距 (mm)
 Distance from devices, rails and busbars	与设备、导轨和母线的距离
 Distance in mm	距离 (mm)
 Distance of signals and fluids from power	信号和流体与动力线路的距离
@@ -1120,6 +1120,7 @@ Finish or cancel the drawing, then back to selecting	完成或取消绘制，然
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	从项目服务器打开的项目，其已完成的更改会自动保存到服务器；正在进行的输入在完成后保存。锁定保持不变。保存 (Ctrl+S) 仍会立即保存。
 First of the list	列表中的第一个
 First row	第一行
+First rung	第一个梯级
 First value	第一个值
 Fit all plastic covers	安装所有塑料盖板
 Fit into the drawing area	适合绘图区域
@@ -1267,6 +1268,7 @@ Height above sea level	海拔高度
 Height above the floor	离地高度
 Height above the plate	板以上高度
 Height of its lower edge above the floor: a shelf on a wall, a cabinet that hangs	其下缘距地面的高度：墙上的搁板、悬挂的柜子
+Height of the column strip	列条的高度
 Height of the eyes	眼睛高度
 Height of the lower edge of the modules above the ground	组件下边缘距地面的高度
 Height of the plinth, 0 without plinth	底座高度，0 表示无底座
@@ -1478,6 +1480,7 @@ LM Studio (on this computer)	LM Studio（在此计算机上）
 Label (grey)	标签（灰色）
 Label field	标签字段
 Labeling scheme	标记方案
+Ladder rungs	梯形图梯级
 Landscape	横向
 Large dot	大圆点
 Large points	大点
@@ -1930,6 +1933,7 @@ Number cores	为芯线编号
 Number devices	为设备编号
 Number of points	点数
 Number of recently used entries	最近使用条目的数量
+Number of rungs	梯级数
 Number prefix	编号前缀
 Number wires	为导线编号
 Numbering	编号
@@ -2048,7 +2052,6 @@ Orbit direction	旋转方向
 Orbit the 3D view	旋转 3D 视图
 Order	顺序
 Ordinary cable	普通电缆
-Origin	来源
 Origin of the plant	设施原点
 Origin x	原点 x
 Origin y	原点 y
@@ -2481,6 +2484,7 @@ Reset	重置
 Reset all to the defaults	全部恢复为默认值
 Reset base point	重置基点
 Reset pane layout	重置窗口布局
+Reset shield position	重置屏蔽位置
 Reset text position	重置文本位置
 Reset the ribbon	重置功能区
 Reset to automatic placement	恢复自动放置
@@ -2572,6 +2576,7 @@ Run the simulation first	请先运行仿真
 Run the simulation to operate the push buttons and switches on the page and to see which wires are live.	运行仿真以操作页上的按钮和开关，并查看哪些导线带电。
 Run the simulation to record its timing diagram.	运行仿真以记录其时序图。
 Run the simulation to watch the inputs, outputs and variables of the PLC and to set them by hand.	运行仿真以监视 PLC 的输入、输出和变量，并手动设置它们。
+Rung numbers of a ladder diagram at any place of a page: cross references name the symbols to the right of a number by it	位于页面任意位置的梯形图梯级编号：交叉引用以该编号表示其右侧的符号
 Runs through {} points	经过 {} 个点
 SVG drawing	SVG 图纸
 Safety functions of ISO 13849-1: each subsystem (input, logic, output) with the devices of a channel, its category, diagnostic coverage and operations per year. Devices count with PL / PFHd, MTTFd or B10d of their parts.	ISO 13849-1 的安全功能：每个子系统（输入、逻辑、输出）及一个通道的设备、其类别、诊断覆盖率和每年操作次数。设备按其部件的 PL / PFHd、MTTFd 或 B10d 计入。
@@ -3413,7 +3418,6 @@ Use for all pages	用于所有页
 Use key	使用密钥
 Use the project's list	使用项目的列表
 Use the title bar of the system	使用系统标题栏
-Used	已使用
 Used by {} pages	由 {} 个页使用
 Used on {} of {} pages	在 {} / {} 页上使用
 User / group	用户 / 组
@@ -3517,6 +3521,7 @@ Width / height (mm)	宽度 / 高度 (mm)
 Width factor	宽度系数
 Width of the left leaf; the right one takes the rest of the front	左门扇的宽度；右门扇占据正面其余部分
 Width of the letters to their usual width (0.8: narrow lettering)	字母宽度与常规宽度之比（0.8：紧凑字体）
+Width of the row strip	行条的宽度
 Width × depth	宽度 × 深度
 Width × height	宽 × 高
 Width × height (mm)	宽 × 高 (mm)
@@ -3702,6 +3707,7 @@ with bus cables	带总线电缆
 x y	x y
 x y from the base point · @dx dy or @length<angle from the last point · !x y on the page (always mm, also in grid units; degrees counter-clockwise) · Enter on the empty field ends the shape	相对基点的 x y · 相对上一点的 @dx dy 或 @长度<角度 · 页面上的 !x y（始终为 mm，栅格单位下也是；逆时针角度） · 在空字段中按 Enter 结束图形
 x {}, z {}	x {}, z {}
+{rung} in the text is the number of the rung.	文本中的 {rung} 是梯级的编号。
 {}   {} m east, {} m north of the reference point	{}   参考点以东 {} m、以北 {} m
 {}  (door)	{}  （柜门）
 {}  (free)	{}  （空闲）

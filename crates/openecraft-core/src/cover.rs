@@ -14,15 +14,11 @@ use crate::symbols::Anchor;
 use openecraft_i18n::{tr, tr_fmt};
 use std::collections::BTreeSet;
 
-/// The page property that gives a cover sheet a layout of its own: `own`; empty or `built_in`: the
-/// built-in layout.
-pub const LAYOUT: &str = "page.cover_layout";
-/// The value of [`LAYOUT`] of a cover sheet drawn as the user draws it.
-pub const OWN: &str = "own";
+pub use crate::model::page_types::{COVER_LAYOUT as LAYOUT, OWN_LAYOUT as OWN};
 
 /// Whether the cover sheet `page` draws its own layout instead of the built-in one.
 pub fn own_layout(prj: &Project, page: &Page) -> bool {
-    page.kind == PageKind::Cover && properties::get(prj, &Object::Page(page.id), LAYOUT) == OWN
+    prj.own_cover_layout(page)
 }
 
 /// The places of the built-in layout in the drawing area `a` of a frame: its middle, the scale of

@@ -99,6 +99,7 @@ Compressors	Compresoare
 Condensate drain	Separator de condens
 Connect to a parts server	Conectare la un server de articole
 Connection splicer / line connector	Distribuitor / conector de linie
+Connections of the EPLAN macro missing in its symbols: {}	Conexiuni ale macroului EPLAN care lipsesc din simbolurile sale: {}
 Contact block	Bloc de contacte
 Contact insert	Inserție de contacte
 Contactors	Contactoare
@@ -524,6 +525,7 @@ Switch NO	Comutator ND
 Switching jumper	Punte de comutare
 Switching lock	Blocaj de comutare
 Swivel drives	Actuatoare pivotante
+Symbols of the EPLAN macro without connections that are not drawn: {}	Simboluri ale macroului EPLAN fără conexiuni care nu sunt desenate: {}
 System monitoring	Monitorizarea sistemului
 Temperature sensors	Senzori de temperatură
 Terminal label	Etichetă de bornă
@@ -667,7 +669,6 @@ unchanged if empty	neschimbat dacă este gol
 unexpected answer: {}	răspuns neașteptat: {}
 you	tu
 {} ({}, {})	{} ({}, {})
-{} connections of the EPLAN macro are missing in its symbols	{} conexiuni ale macroului EPLAN lipsesc din simbolurile sale
 {} has no checksum in SHA256SUMS	{} nu are sumă de control în SHA256SUMS
 {} parts in {} catalogs, revision {}	{} articole în {} cataloage, revizia {}
 {} parts, {} catalogs, {}	{} articole, {} cataloage, {}

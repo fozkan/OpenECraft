@@ -1715,7 +1715,9 @@ Les hôtes qui annoncent `form_customization` acceptent ces champs supplémentai
   `bottom_strip` répètent les repères de lignes à droite de la zone de dessin et les
   repères de colonnes en dessous (absents : false). `set_frame` n'enregistre pas de
   `margin_y` pour null ou la valeur de `margin`, et `list_frames` donne null pour un cadre
-  qui n'en a pas.
+  qui n'en a pas. `strip` est la hauteur de la bande de colonnes et `row_strip` la largeur de
+  la bande de lignes en mm (absente : `strip`, alors la taille des deux), enregistrée et
+  listée de la même façon.
 - `forms.stamp` (`draft`, `review`, `approved`, `released`, `size`, `angle`, `color`)
   est un texte dessiné en travers de chaque page selon l'état du flux de révision ; les
   espaces réservés `{rev.status}`, `{rev.approved_by}`, `{rev.approved_date}` et
@@ -1727,7 +1729,7 @@ Les hôtes qui annoncent `form_customization` acceptent ces champs supplémentai
   rapport figées les gardent dans `totals`, `shade_rows` et `align` de leur tableau.
 
 Commandes : `set_stamp`, `set_default_title_block` (`page_type`), `set_frame`
-(`title_block`, `title_height`, `margin_y`, `right_strip`, `bottom_strip`) ; `set_title_block` prend les nouveaux champs d'élément. La bibliothèque de
+(`title_block`, `title_height`, `margin_y`, `strip`, `row_strip`, `right_strip`, `bottom_strip`) ; `set_title_block` prend les nouveaux champs d'élément. La bibliothèque de
 formulaires (fichier et bibliothèque `forms` du serveur d'articles, `GET` /
 `PUT /api/v1/libraries/forms`) porte aussi `frames` ; la ligne de commande la charge et la
 publie avec `parts_company_forms` (avec `publish`).

@@ -280,12 +280,12 @@ impl App {
     /// What objects released over the window of the project `to` do, or why they cannot go there.
     fn describe_objects_copy(&self, to: u32) -> Result<String, String> {
         let name = self.plain_name(to);
-        let target = self.session_of(to).and_then(|s| Some((s.page, s.prj.pages.get(s.page)?)));
-        let Some((i, page)) = target else { return Err(tr_fmt!("{} has no page to copy the objects onto.", name)) };
+        let target = self.session_of(to).and_then(|s| Some((s.page, &s.prj, s.prj.pages.get(s.page)?)));
+        let Some((i, prj, page)) = target else { return Err(tr_fmt!("{} has no page to copy the objects onto.", name)) };
         if let Some(e) = self.copy_refused(to, Some(i)) {
             return Err(e);
         }
-        transfer::takes_objects(page)?;
+        transfer::takes_objects(prj, page)?;
         Ok(tr_fmt!("Copies to {}", name))
     }
 

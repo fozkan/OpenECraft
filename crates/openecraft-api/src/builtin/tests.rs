@@ -805,6 +805,23 @@ fn frames_take_strips_on_all_sides_and_margins_of_their_own() {
 }
 
 #[test]
+fn frames_take_sizes_of_their_own_for_the_column_and_the_row_strip() {
+    let p = Plugins::new(Vec::<String>::new());
+    let mut prj = openecraft_core::model::Project::default();
+    let mut run = |args: serde_json::Value| p.run(p.command("set_frame").unwrap(), &mut prj, args.as_object().unwrap());
+    let f = run(serde_json::json!({ "name": "Own", "strip": 6.0 })).unwrap();
+    assert_eq!((f["strip"].as_f64(), f["row_strip"].is_null()), (Some(6.0), true));
+    let f = run(serde_json::json!({ "name": "Own", "row_strip": 12.0 })).unwrap();
+    assert_eq!((f["strip"].as_f64(), f["row_strip"].as_f64()), (Some(6.0), Some(12.0)));
+    assert!(run(serde_json::json!({ "name": "Own", "row_strip": 1.0 })).is_err());
+    assert!(run(serde_json::json!({ "name": "Own", "strip": 21.0 })).is_err());
+    let f = run(serde_json::json!({ "name": "Own", "row_strip": null })).unwrap();
+    assert!(f["row_strip"].is_null());
+    run(serde_json::json!({ "name": "Own", "row_strip": 12.0 })).unwrap();
+    assert_eq!(prj.forms.frames.iter().find(|f| f.name == "Own").unwrap().area().min, openecraft_core::geom::p(22.0, 16.0));
+}
+
+#[test]
 fn frames_take_path_areas_of_their_own() {
     let p = Plugins::new(Vec::<String>::new());
     let mut prj = openecraft_core::model::Project::default();

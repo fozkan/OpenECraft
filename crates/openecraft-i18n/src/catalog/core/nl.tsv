@@ -433,6 +433,7 @@ Copy ({}) of the archive of {}	Kopie ({}) van het archief van {}
 Copy ({}) of the archive of {}: {}	Kopie ({}) van het archief van {}: {}
 Core {}	Ader {}
 Core {} occurs more than once on cable {}	Ader {} komt meer dan eens voor op kabel {}
+Cores and cross-section	Aders en doorsnede
 Cores used	Gebruikte aders
 Cores × cross-section	Aders × doorsnede
 Corner on page {} does not fit its wires: it needs one wire in each of its two directions and no connection point there	De hoek op pagina {} past niet bij zijn draden: hij heeft één draad in elk van zijn twee richtingen en geen aansluitpunt daar nodig
@@ -446,6 +447,7 @@ Counter switch NO	Telschakelaar maakcontact
 Country of origin	Land van herkomst
 Cover	Voorblad
 Cover and front matter	Voorblad en voorwerk
+Cover sheet {} draws the built-in layout – {} ({} › {}, command edit_cover_layout) puts it on the page as texts and a box to change	Voorblad {} tekent de ingebouwde indeling – {} ({} › {}, opdracht edit_cover_layout) zet deze als teksten en een kader op de pagina om te wijzigen
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Voorblad, inhoudsopgave, schemapagina's met functie en plaats, apparatenlijst, stuklijst, klem- en kabelschema's
 Create projects	Projecten maken
 Creation date	Aanmaakdatum
@@ -2818,6 +2820,10 @@ starts with	begint met
 suction	zuig
 supply	voeding
 terminals {} – {}	klemmen {} – {}
+the definition of the library symbol has other connection points	de definitie van het bibliotheeksymbool heeft andere aansluitpunten
+the library symbol is not in the file	het bibliotheeksymbool zit niet in het bestand
+the macro names no library symbol for it	de macro noemt er geen bibliotheeksymbool voor
+this version cannot read the object	deze versie kan het object niet lezen
 through cable passages into the neighbouring enclosure	door kabeldoorvoeren naar de naastgelegen behuizing
 turquoise	turquoise
 unlimited	onbeperkt

@@ -9,7 +9,7 @@ use super::{Editor, FieldKey};
 use openecraft_core::text_fields;
 use egui::{vec2, FontId, Key, KeyboardShortcut, Modifiers, Rect};
 use openecraft_core::engine::CopyOnWrite;
-use openecraft_core::model::Project;
+use openecraft_core::model::{Project, TextItem};
 use std::collections::BTreeSet;
 
 /// A free text being edited on the page.
@@ -102,7 +102,7 @@ impl Editor {
         let page = &prj.pages[page_i];
         let place = match frame.field {
             Some(key) => self.text_fields.iter().find(|f| f.owner == frame.id && f.key == key).filter(|_| page.id == frame.page).map(|f| (f.bounds, text_fields::format_of(prj, page_i, f.owner, key).size.unwrap_or(2.5))),
-            None => page.texts.iter().find(|t| t.id == frame.id).filter(|_| page.id == frame.page).map(|t| (openecraft_core::render::text_bounds(prj, page_i, t), t.size)),
+            None => page.texts.iter().find(|t| t.id == frame.id).filter(|_| page.id == frame.page).map(|t| (openecraft_core::render::text_bounds(prj, page_i, &TextItem { rungs: None, ..t.clone() }), t.size)),
         };
         let Some((bounds, size)) = place else {
             self.text_frame = None;

@@ -24,6 +24,7 @@ mod bundled;
 mod cloudflare;
 mod folder_zip;
 mod groups;
+mod master_data;
 mod routes;
 mod settings;
 mod storage;
@@ -201,12 +202,11 @@ async fn main() {
         let config = uploads::Config {
             dir: args.data.with_extension("uploads"),
             importer,
-            master_data: args.master_data.clone(),
             max_bytes: args.max_upload_gb << 30,
             server: uploads::local_address(own.as_ref().and_then(|l| l.local_addr().ok()).unwrap_or(args.bind)),
         };
-        log::info!("EDZ files of at most {} GB can be uploaded, imported by {}{}", args.max_upload_gb, config.importer.display(), config.master_data.as_ref().map_or(String::new(), |d| format!(" with the master data of {}", d.display())));
-        match uploads::Uploads::new(config) {
+        log::info!("EDZ files of at most {} GB can be uploaded, imported by {}{}", args.max_upload_gb, config.importer.display(), args.master_data.as_ref().map_or(String::new(), |d| format!(" with the master data of {}", d.display())));
+        match master_data::Libraries::new(args.master_data.clone(), &args.data).and_then(|libraries| uploads::Uploads::new(config, libraries)) {
             Ok(u) => state = state.with_uploads(u),
             Err(e) => log::warn!("uploads not possible: {e}"),
         }

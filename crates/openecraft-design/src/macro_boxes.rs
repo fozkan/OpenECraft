@@ -236,7 +236,7 @@ pub fn update_except(prj: &mut Project, lib: &MacroLibrary, name: Option<&str>, 
             }
             continue;
         };
-        if !prj.pages[pi].is_editable() {
+        if !prj.page_editable(&prj.pages[pi]) {
             res.locked += 1;
             continue;
         }
@@ -684,7 +684,7 @@ struct Source {
 }
 
 /// The macros of a macro project, as EPLAN's "Generate macros" makes them: every box of a
-/// drawing page a window macro, every page with a macro name a page macro. Boxes of one name
+/// page drawn by hand a window macro, every page with a macro name a page macro. Boxes of one name
 /// are its variants and representation types (multi-line or single-line, from the box or its
 /// page); a further type belongs to the macro, for every variant. The library is the same for
 /// the same project: sorted by name, its own type and first variant first.
@@ -694,7 +694,7 @@ pub fn generate(prj: &Project) -> Result<MacroLibrary, String> {
         return Err(openecraft_i18n::tr("The project is no macro project (project property Macro project)").into());
     }
     let mut sources = Vec::new();
-    for (i, pg) in prj.pages.iter().enumerate().filter(|(_, pg)| pg.kind.is_drawing()) {
+    for (i, pg) in prj.pages.iter().enumerate().filter(|(_, pg)| prj.drawn_by_hand(pg)) {
         let own = page_representation(pg);
         let name = crate::properties::get(prj, &crate::properties::Object::Page(pg.id), PAGE_MACRO_NAME).trim().to_string();
         if !name.is_empty() {

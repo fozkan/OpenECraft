@@ -136,7 +136,6 @@ Folder for pages.html and changes.md	Kansio tiedostoille pages.html ja changes.m
 Folder for the log of each project (<project file>.log)	Kansio kunkin projektin lokille (<projektitiedosto>.log)
 Folder id (default root)	Kansion ID (oletus root)
 Folder in the git work tree (default: the folder of the open project, on the command line the current folder)	Kansio git-työhakemistossa (oletus: avoimen projektin kansio, komentorivillä nykyinen kansio)
-Folder of EPLAN symbol library exports (.esl): the definitions of the symbols the macros only name are taken from it	EPLAN-symbolikirjastovientien (.esl) kansio: siitä haetaan sellaisten symbolien määrittelyt, jotka makrot vain nimeävät
 Folder of the plugin	Lisäosan kansio
 Folder of the plugin in the source	Lisäosan kansio lähteessä
 Folder the copies go into	Kansio, johon kopiot tulevat
@@ -144,6 +143,7 @@ Folder the macro files are written to	Kansio, johon makrotiedostot kirjoitetaan
 Folder to write the schemas into	Kansio, johon skeemat kirjoitetaan
 Folder with project files	Projektitiedostojen kansio
 Folder with project files (instead of a database; default: the current folder)	Projektitiedostojen kansio (tietokannan sijaan; oletus: nykyinen kansio)
+Folders or files of EPLAN symbol library exports (.esl), separated by ;: the definitions of the symbols the macros only name are taken from them	EPLAN-symbolikirjastovientien (.esl) kansiot tai tiedostot ;-merkillä erotettuina: niistä haetaan sellaisten symbolien määrittelyt, jotka makrot vain nimeävät
 For the pre-commit hook of git: asks the program that has the project folder open (the editor or an MCP server) to write the changes of its operation journal into the files now, and fails while changes of the journal are not in the files (no program answered, or one that ended left them), so that the commit is refused. The commit of a merge is not refused: the changes stay in the journal for the next commit	Gitin pre-commit-koukulle: pyytää ohjelmaa, jossa projektikansio on auki (editoria tai MCP-palvelinta), kirjoittamaan toimintolokinsa muutokset tiedostoihin nyt, ja epäonnistuu niin kauan kuin lokin muutoksia ei ole tiedostoissa (mikään ohjelma ei vastannut tai päättynyt ohjelma jätti ne sinne), jotta commit hylätään. Yhdistämisen (merge) committia ei hylätä: muutokset jäävät lokiin seuraavaa committia varten
 Function kind for parts and function templates, e.g. Coil, No or Motor3 (default: that of the symbol or of the built-in symbol it copies)	Toimintolaji komponenteille ja toimintomalleille, esim. Coil, No tai Motor3 (oletus: symbolin tai sen kopioiman sisäänrakennetun symbolin laji)
 Further parameters of the export as name=value, separated by commas	Viennin muut parametrit muodossa nimi=arvo pilkuilla erotettuina

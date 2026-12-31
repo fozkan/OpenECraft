@@ -898,3 +898,37 @@ fn designations_that_are_no_multiple_of_the_points_or_stacked_in_a_multi_line_dr
         assert_eq!(v[0].unresolved[0].reason, "supplied mapping has a different pin count");
     }
 }
+
+#[test]
+fn a_placement_with_nothing_to_connect_lacks_only_its_drawing() {
+    let library = MACRO.replace(r#"<ESymLib ID="0" Name="SPECIAL"/>"#, r#"<ESymLib ID="0" Name="SPECIAL"/><ESymLib ID="1" Name="IEC_symbol"/>"#);
+    let placed = |record: &str| {
+        let v = decode(&library.replace(r#"<O17 A185="9" A1261="0" A1262="999" A1263="1"><S40x1201 A762="96/84"/></O17>"#, record)).unwrap();
+        assert_eq!(v[0].unresolved.len(), 1, "{record}");
+        v[0].unresolved[0].clone()
+    };
+    // Its master is still named, so that the EPLAN master data can draw it.
+    let shaft = r#"<O17 A1261="1" A1262="78" A1263="0"><S61x183 A1061="0"/></O17>"#;
+    assert_eq!((placed(shaft).drawing_only, placed(shaft).master.as_str()), (true, "IEC_symbol/78/0"));
+    assert!(placed(r#"<O93 A1261="0" A1262="25" A1263="0"/>"#).drawing_only, "the glyph of a potential point");
+    assert!(placed(r#"<O59 A1261="0" A1262="308" A1263="0"/>"#).drawing_only, "the glyph of a connection definition point");
+    // A designation, a connection point or a connection symbol has something to connect.
+    for record in [
+        r#"<O17 A185="1" A1261="1" A1262="78" A1263="0"><S61x183 A1061="0"/></O17>"#,
+        r#"<O17 A1261="1" A1262="78" A1263="0"><S61x183 A1061="1"/></O17>"#,
+        r#"<O42 A1261="0" A1262="64" A1263="0"/>"#,
+    ] {
+        assert!(!placed(record).drawing_only, "{record}");
+    }
+}
+
+#[test]
+fn an_unresolved_placement_tells_its_device_and_function() {
+    let text = MACRO.replace(r#"<O17 A185="9" A1261="0" A1262="999" A1263="1">"#, r#"<O17 A185="9;;10" A194="X1" A1261="0" A1262="999" A1263="1" A1381="200" A1382="5" A1383="1"><P150 P20013="Q" P20014="2"/>"#);
+    let unknown = &decode(&text).unwrap()[0].unresolved[0];
+    assert_eq!((unknown.device.as_str(), unknown.function.as_str()), ("-Q2", "200/5/1"));
+    assert_eq!(unknown.points(), ["X1.9", "X1.10"]);
+    // A part imported before this has neither.
+    let old: Reference = serde_json::from_str(r#"{"object":"17/2","record":"O17","master":"SPECIAL/999/1","placement":{"x":0,"y":0},"plug":"","designations":["9"],"descriptions":[],"reason":"function master or pin layout unavailable"}"#).unwrap();
+    assert!(old.device.is_empty() && !old.drawing_only);
+}

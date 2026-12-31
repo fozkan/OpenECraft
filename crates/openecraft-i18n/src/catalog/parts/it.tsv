@@ -99,6 +99,7 @@ Compressors	Compressori
 Condensate drain	Scaricatore di condensa
 Connect to a parts server	Connetti a un server articoli
 Connection splicer / line connector	Giunzione / connettore di linea
+Connections of the EPLAN macro missing in its symbols: {}	Connessioni della macro EPLAN mancanti nei suoi simboli: {}
 Contact block	Blocco contatti
 Contact insert	Inserto contatti
 Contactors	Contattori
@@ -524,6 +525,7 @@ Switch NO	Interruttore NA
 Switching jumper	Ponticello di commutazione
 Switching lock	Blocco di commutazione
 Swivel drives	Attuatori rotanti
+Symbols of the EPLAN macro without connections that are not drawn: {}	Simboli della macro EPLAN senza connessioni che non vengono disegnati: {}
 System monitoring	Monitoraggio del sistema
 Temperature sensors	Sensori di temperatura
 Terminal label	Targhetta del morsetto
@@ -667,7 +669,6 @@ unchanged if empty	invariato se vuoto
 unexpected answer: {}	risposta imprevista: {}
 you	tu
 {} ({}, {})	{} ({}, {})
-{} connections of the EPLAN macro are missing in its symbols	{} connessioni della macro EPLAN mancano nei suoi simboli
 {} has no checksum in SHA256SUMS	{} non ha un checksum in SHA256SUMS
 {} parts in {} catalogs, revision {}	{} articoli in {} cataloghi, revisione {}
 {} parts, {} catalogs, {}	{} articoli, {} cataloghi, {}

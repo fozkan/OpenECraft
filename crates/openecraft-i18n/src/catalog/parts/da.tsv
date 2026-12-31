@@ -99,6 +99,7 @@ Compressors	Kompressorer
 Condensate drain	Kondensatafleder
 Connect to a parts server	Opret forbindelse til en artikelserver
 Connection splicer / line connector	Ledningsfordeler / -forbinder
+Connections of the EPLAN macro missing in its symbols: {}	Tilslutninger i EPLAN-makroen, der mangler i dens symboler: {}
 Contact block	Kontaktblok
 Contact insert	Kontaktindsats
 Contactors	Kontaktorer
@@ -524,6 +525,7 @@ Switch NO	Afbryder sluttekontakt
 Switching jumper	Koblingsbro
 Switching lock	Koblingsspærre
 Swivel drives	Drejeaktuatorer
+Symbols of the EPLAN macro without connections that are not drawn: {}	Symboler i EPLAN-makroen uden tilslutninger, der ikke tegnes: {}
 System monitoring	Systemovervågning
 Temperature sensors	Temperatursensorer
 Terminal label	Klemmeskilt
@@ -667,7 +669,6 @@ unchanged if empty	uændret, hvis tom
 unexpected answer: {}	uventet svar: {}
 you	dig
 {} ({}, {})	{} ({}, {})
-{} connections of the EPLAN macro are missing in its symbols	{} tilslutninger i EPLAN-makroen mangler i dens symboler
 {} has no checksum in SHA256SUMS	{} har ingen kontrolsum i SHA256SUMS
 {} parts in {} catalogs, revision {}	{} artikler i {} kataloger, revision {}
 {} parts, {} catalogs, {}	{} artikler, {} kataloger, {}

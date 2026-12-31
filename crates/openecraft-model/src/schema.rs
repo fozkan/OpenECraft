@@ -173,6 +173,7 @@ pub fn rename(prj: &mut Project, id: PropId, new_key: &str) -> Result<usize, Str
     values(&mut prj.property_db.project_defaults);
     prj.whole_pages_mut().flat_map(|pg| pg.regions.iter_mut()).for_each(|r| values(&mut r.values));
     prj.each_symbol_mut(&mut |s| s.props.iter_mut().for_each(|pp| names.placed(pp)));
+    prj.each_cable_def_mut(&mut |c| names.shown(c));
     rename_in_texts_and_rules(prj, names);
     rename_in_items(prj, names);
     for (i, f) in renamed {
@@ -227,6 +228,14 @@ impl NewKey<'_> {
     fn placed(self, pp: &mut crate::model::PlacedProp) {
         if let Some(k) = self.moved(&pp.key) {
             pp.key = k;
+        }
+    }
+
+    fn shown(self, c: &mut crate::model::CableDef) {
+        for k in c.shown.iter_mut().flatten() {
+            if let Some(to) = self.moved(k) {
+                *k = to;
+            }
         }
     }
 
@@ -338,6 +347,7 @@ fn rename_in_items(prj: &mut Project, names: NewKey) {
             s.values.edit(rekeyed);
             s.props.iter_mut().for_each(rekey);
         }
+        content.cable_defs.iter_mut().for_each(|c| names.shown(c));
         content.devices.values_mut().for_each(|d| _ = rekeyed(&mut d.values));
         content.cables.iter_mut().for_each(|c| _ = rekeyed(&mut c.values));
         content.regions.iter_mut().for_each(|r| _ = rekeyed(&mut r.values));

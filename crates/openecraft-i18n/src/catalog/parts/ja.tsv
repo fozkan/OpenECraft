@@ -98,6 +98,7 @@ Compressors	圧縮機
 Condensate drain	スチームトラップ
 Connect to a parts server	部品サーバーに接続
 Connection splicer / line connector	ケーブル分岐 / 接続器
+Connections of the EPLAN macro missing in its symbols: {}	EPLAN マクロの接続のうちシンボルにないもの: {}
 Contact block	接点ブロック
 Contact insert	コンタクトインサート
 Contactors	電磁接触器
@@ -522,6 +523,7 @@ Switch NO	スイッチ a接点
 Switching jumper	スイッチングジャンパー
 Switching lock	スイッチングロック
 Swivel drives	揺動アクチュエーター
+Symbols of the EPLAN macro without connections that are not drawn: {}	EPLAN マクロの接続のないシンボルのうち描画されないもの: {}
 System monitoring	システム監視
 Temperature sensors	温度センサー
 Terminal label	端子ラベル
@@ -662,7 +664,6 @@ unchanged if empty	空欄の場合は変更なし
 unexpected answer: {}	予期しない応答: {}
 you	あなた
 {} ({}, {})	{} ({}, {})
-{} connections of the EPLAN macro are missing in its symbols	EPLAN マクロの {} 個の接続がシンボルにありません
 {} has no checksum in SHA256SUMS	SHA256SUMS に {} のチェックサムがありません
 {} parts in {} catalogs, revision {}	部品 {} 個 (カタログ {} 個)、リビジョン {}
 {} parts, {} catalogs, {}	部品 {} 個、カタログ {} 個、{}

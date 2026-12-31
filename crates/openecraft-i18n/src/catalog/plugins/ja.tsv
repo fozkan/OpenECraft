@@ -142,6 +142,7 @@ Category, e.g. coils, contacts, terminals, plc	カテゴリ (例: coils、contac
 Centre from the rear wall in mm	背板からの中心位置 (mm)
 Centre from the top of the enclosure in mm	エンクロージャー上端からの中心位置 (mm)
 Changes a T-junction (direction, variant, representation), a corner (arms), a crossing (line, variant, representation) or a bridge (direction, representation)	T分岐（方向、種類、表示）、コーナー（側）、交差（線、種類、表示）またはブリッジ（方向、表示）を変更します
+Changes a cable definition line: its ends (the wires it crosses then take free cores as when it is drawn, those it no longer crosses keep theirs) and the properties of the cable shown at it	ケーブル定義線を変更します: その端点（交差する電線は描画時と同じく空き心線を取り、交差しなくなった電線は心線を保持します）と、線に表示するケーブルのプロパティ
 Changes a cell of a table: device tag, function text, description, part; wire number, colour, cross-section, cable, core; strip, terminal	表のセルを変更します: デバイスタグ、機能テキスト、説明、部品。電線番号、色、断面積、ケーブル、心線。端子台、端子
 Changes a door or a window of a room: how it opens (hinged left or right, inwards or outwards, or sliding), its place along the wall, its size and sill	部屋のドアまたは窓を変更します：開き方（左または右吊り元、内開きまたは外開き、または引き戸）、壁に沿った位置、寸法、窓台
 Changes a placed symbol; when it moves, connected wire ends follow	配置済みのシンボルを変更します。移動すると、接続された電線端が追従します
@@ -326,6 +327,7 @@ Dimension id	寸法の ID
 Direction of the stem: left, right, up or down (default: from the wires there)	軸の方向：left、right、up または down（既定：その位置の接続線から）
 Direction of view in degrees, clockwise on the plan: 0 looks along x	視線の向き(度)、平面図で時計回り: 0はx方向を向く
 Distance between power and signal or fluid in mm	動力と信号または流体の間の距離 (mm)
+Distance between two rungs in mm (1 to 500, default 20)	2 つのラングの間隔 (mm、1 ～ 500、既定値 20)
 Distance from devices, rails and busbars in mm	デバイス、レール、ブスバーからの距離 (mm)
 Distance from row to row on a flat roof or freestanding in mm (0: free of shade in winter)	陸屋根または野立てでの列間隔 (mm) (0：冬に影がかからない間隔)
 Distance from the face in mm (rails: standoff height)	面からの距離 (mm、レール: スタンドオフの高さ)
@@ -345,6 +347,7 @@ Doors and windows: left_in (default, hinged left seen from inside, opens into th
 Draw a circuit	回路を描く
 Draw the contact image of coils and overload relays (default true)	コイルと熱動形過負荷継電器の接点イメージを描画 (既定 true)
 Draw the junction as a connection dot; its routing stays	分岐を接続点として描きます。経路は保たれます
+Draw the shield of the cable at the line	線にケーブルのシールドを描く
 Draw wires in their colour	電線を色付きで描画
 Draw wires to the connection points facing its free arms	空いている側に向き合う接続点へ接続線を描きます
 Drawing scale: real length per millimetre on the page, e.g. 50 for 1 : 50 (sizes of shapes, new dimensions)	図面の尺度: ページ上の 1 mm あたりの実長 (例: 1 : 50 では 50、図形のサイズと新しい寸法)
@@ -495,6 +498,7 @@ Height in mm without plinth; negative: unknown (wall mounted)	台座を除く高
 Height in mm; the image keeps its aspect ratio inside	高さ（mm）。画像はその中で縦横比を保ちます
 Height in mm; the logo keeps its aspect ratio inside	高さ（mm）。ロゴはその中で縦横比を保ちます
 Height of its lower edge above the floor in mm (0: it stands on the floor)	下端の床からの高さ(mm)(0: 床に立つ)
+Height of the column strip in mm (2 to 20), also the width of the row strip unless row_strip is given	列の区域帯の高さ (mm、2 ～ 20)。row_strip がなければ行の区域帯の幅にもなります
 Height of the eyes above the floor in mm: 1200 seated (the default), 1700 standing	目の床からの高さ(mm): 座位 1200(初期値)、立位 1700
 Height of the rod above the covering, mm (default 1500)	屋根葺き材からの突針の高さ、mm (既定 1500)
 Height of the test joints above the ground, mm (default 1000)	試験用接続端子の地表からの高さ、mm (既定 1000)
@@ -515,8 +519,10 @@ Hoses / pipes: length in m	ホース / 配管: 長さ (m)
 Hoses / pipes: medium (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; empty = project default)	ホース / 配管: 媒体 (compressed_air、vacuum、hydraulic_oil、water、coolant、lubricant、gas、steam、product。空 = プロジェクトの既定値)
 Hoses, fluid nets and groups, electro-fluid links and PCT loops	ホース、流体ネットと流体グループ、電気-流体リンク、計装ループ
 How contact images are drawn: mirror (the contacts with their connection points, default) or cross (the cross references below a normally open and a normally closed contact)	接点イメージの描き方: mirror (接点とその接続ポイント、既定) または cross (a接点とb接点の下に相互参照)
+How far below the middle of the line the shield is drawn, in mm	シールドを線の中央から下へどれだけ離して描くか (mm)
 How far it hangs below the ceiling in mm (0: on the ceiling)	天井からどれだけ下がるか(mm)(0: 天井に付く)
 How far it is lowered from the upper edge of the window, 0 (up) to 1 (all the way down)	窓の上端からどこまで下ろすか、0(上げた状態)～1(いっぱいまで下げた状態)
+How far right of the middle of the line the shield is drawn, in mm	シールドを線の中央から右へどれだけ離して描くか (mm)
 Hyperlink (URL)	ハイパーリンク (URL)
 ID of the routing path	配線経路の ID
 IP address or bus address	IP アドレスまたはバスアドレス
@@ -530,6 +536,7 @@ Id of the item it is mounted on, 0 for the face; by default the rail, or for a h
 Id of the panel item (from mounting_list)	盤アイテムの ID (mounting_list から)
 Id of the path or reservation	経路または予約領域の ID
 Id of the region	領域の id
+Id of the symbol, wire or cable definition line the text belongs to	テキストが属するシンボル、電線またはケーブル定義線の ID
 Id of the text	テキストの ID
 Id of the wire	電線の ID
 Identifier or code of the same level to put it before; empty: at the end	その前に置く同じレベルの識別子またはコード。空: 末尾
@@ -596,6 +603,7 @@ Key of the type	タイプのキー
 Key of the type (list_page_types)	タイプのキー (list_page_types)
 Key, e.g. user.coupling_relay	キー (例: user.coupling_relay)
 Key, e.g. user.customer_code	キー (例: user.customer_code)
+Keys of the properties of the cable and its part shown at the line, in order; as a rule cable.tag, cable.type and cable.size, an empty list shows none	線に順番に表示するケーブルと部品のプロパティのキー。通常は cable.tag, cable.type と cable.size、空のリストは何も表示しません
 Keys of the routes, comma separated (all if missing)	ルートのキー (カンマ区切り、省略時はすべて)
 Kind of furniture: desk, shelf, partition or machine	家具の種類: desk、shelf、partition または machine
 Kind of library item a standard can hold, as can_hold of list_standards names it: e.g. plot_frame, title_block or symbol	規格が含められるライブラリ項目の種類 (list_standards の can_hold にある名前): 例 plot_frame、title_block、symbol
@@ -604,6 +612,7 @@ Kind: machining, punching or busbar	種類: machining、punching または busba
 Known length of the cable in m (taken instead of the 3D route)	ケーブルの既知の長さ m（3D ルートの代わりに使用）
 Label shown when the value is asked for	値の入力時に表示されるラベル
 Label shown with the value	値とともに表示されるラベル
+Ladder: how many rungs the text numbers from its position down (1 to 999), {rung} in the text is the number; cross references name the symbols to its right by the rung; 0: an ordinary text	ラダー: テキストがその位置から下へ番号を付けるラングの数 (1 ～ 999)。テキスト内の {rung} が番号です。右にあるシンボルは相互参照でラングで示されます。0: 通常のテキスト
 Landscape (true) or portrait (false)	横 (true) または縦 (false)
 Language of the project texts and reports (a project language, default the source language)	プロジェクトテキストとレポートの言語 (プロジェクト言語のいずれか、既定はソース言語)
 Language the project texts are written in, e.g. en	プロジェクトテキストの記述言語 (例: en)
@@ -706,6 +715,7 @@ Lists the subprojects taken out of the project, or the project it was taken from
 Lists the symbols offered for placing, with their connection points relative to the insertion point; a retired one only when the query is its key or name	配置可能なシンボルを、挿入点からの相対位置で表した接続ポイントと共に一覧表示します。使用停止のシンボルは、検索がそのキーまたは名前の場合だけ表示します
 Lists the terminal strips with their number of terminals and length on the rail	端子台を端子数とレール上の長さとともに一覧表示します
 Lists the terminations chosen for wire ends and the kinds there are	電線端末に選んだ端末処理と使用できる種類を一覧表示します
+Lists the texts of the symbols, wires and cable definition lines of a page as text mode shows them, empty ones too: the field name, its text, its area in mm and its settings	ページのシンボル、電線、ケーブル定義線のテキストをテキストモードの表示どおりに一覧表示します。空のものも含みます: フィールド名、テキスト、mm 単位の領域、設定
 Lists the title blocks (built-in and the project's own) with their elements, the project default and the placeholders	表題欄（組み込みとプロジェクト独自）を要素、プロジェクトの既定、プレースホルダーとともに一覧表示します
 Lists the translation dictionary of the project texts (source line and translations)	プロジェクトテキストの翻訳辞書 (ソース行と翻訳) を一覧表示します
 Lists the uses a room can have for the lighting calculation, with the illuminance (lx), the uniformity and the limit of the glare rating (UGR) each asks for	照明計算で部屋が持てる用途を、それぞれが求める照度(lx)、均斉度、グレア評価の上限(UGR)とともに一覧にします
@@ -786,6 +796,7 @@ Moves a structure identifier among the identifiers of its level, or a code of a 
 Moves a symbol of a device, also to another page: it keeps its id, its tag and its links; wires of the page it leaves stay there. On the same page move_items moves several items	デバイスのシンボルを移動します。別のページにも移動できます。ID、タグ、リンクは保持され、元のページの電線はそのページに残ります。同じページ内では move_items で複数のアイテムを移動できます
 Moves a symbol of the project library before another symbol of its library in the Insert center; only sort keys change	挿入センターでプロジェクトライブラリのシンボルを同じライブラリの別のシンボルの前に移動します。変わるのは並べ替えキーだけです
 Moves a terminal before another terminal of its strip; in a strip with levels on its symbols the whole block moves; nothing is renumbered	端子を端子台の別の端子の前に移動します。シンボルに段がある端子台ではブロック全体が移動します。番号は振り直しません
+Moves a text of a symbol, wire or cable definition line by an offset in mm, as dragging it in text mode does	シンボル、電線またはケーブル定義線のテキストを mm 単位のオフセットだけ移動します。テキストモードでドラッグするのと同じです
 Moves an air-termination rod, changes its height, renames or removes it	突針を移動し、高さを変更し、名前を変更または削除します
 Moves an enclosure or a room in the order of the tree of enclosures and rooms: before or after another one (a bayed enclosure within its line-up, bayed again, or with its line-up; a room among the rooms, onto the level of the other one)	エンクロージャーまたは部屋を、エンクロージャーと部屋のツリーの順序で別のものの前か後ろに移動します (連結されたエンクロージャーは列盤内で連結し直すか列盤ごと、部屋は部屋の間で相手のフロアへ)
 Moves one end of a wire: it leaves what it is connected to and connects to what it meets; the wire stays square	電線の一方の端を移動します。端は接続先から離れ、接触したものに接続されます。電線は直角のままです
@@ -900,6 +911,7 @@ No sky is \"{}\": clear, partly_cloudy or overcast	空 \"{}\" はありません
 No source {}	電源 {} がありません
 No standard of the project has {} {}	プロジェクトのどの規格にも {} {} がありません
 No standard size of {} holds the layout of {}	{} の標準サイズには {} のレイアウトが収まりません
+No symbol, wire or cable definition line with id {} on this page	このページに ID {} のシンボル、電線、ケーブル定義線はありません
 No text with id {}	ID {} のテキストがありません
 No three wires meet at {} / {} mm: give the direction of the stem	{} / {} mm に3本の接続線が交わっていません：軸の方向を指定してください
 No transformer: set {} first	変圧器がありません: 先に {} を設定してください
@@ -937,6 +949,7 @@ Numbers the pages with a start value and step; released pages keep their name	�
 Numbers the terminals of a strip 1 … n in strip order; non-numeric designations such as PE stay	端子台の端子に端子台の順序で 1 … n の番号を付けます。PE などの数字以外の名称はそのまま残ります
 Numbers the wires by the numbering scheme of the project	プロジェクトの番号付けスキームで電線に番号を付けます
 OPTION=value, OPTION!=value, OPTION=a|b joined by & (empty: always)	OPTION=値、OPTION!=値、OPTION=a|b を & で連結 (空: 常に)
+Object {} has no text field {}	オブジェクト {} にテキストフィールド {} はありません
 Objects of the open project repeat an id: repair them first (Verify project, check_project_data with repair)	開いているプロジェクトのオブジェクトの ID が重複しています: 先に修復してください (プロジェクトを検証、check_project_data と repair)
 Observer: its id as list_lighting shows it	観測者: list_lighting が示す ID
 Offset of the cable tag shown at the wire from its automatic place, one point [dx, dy] in mm (no point = automatic)	電線に表示するケーブルタグの自動位置からのオフセット、1 点 [dx, dy]（mm）（点なし = 自動）
@@ -969,6 +982,7 @@ Only the pages of this structure node, e.g. =A1, +L1 or =A1+L1	この構造ノ�
 Only the pages of this work area (list_structure)	この作業領域のページのみ (list_structure)
 Only the settings that come from this level: default, company, workstation, user or project	このレベルからの設定のみ: default、company、workstation、user または project
 Only the symbols of this device or the cable definitions of this cable (its tag)	このデバイスのシンボルまたはこのケーブルのケーブル定義のみ (そのタグ)
+Only the texts of this symbol, wire or cable definition line	このシンボル、電線またはケーブル定義線のテキストのみ
 Only these devices (tags separated by commas)	これらのデバイスのみ (タグをコンマで区切る)
 Only these identifying letters (separated by commas, e.g. K,Q)	これらの識別文字のみ (カンマ区切り、例: K,Q)
 Only these items, as <kind>:<key> separated by commas (the names the answer lists). An item marked uncertain is sent only when named here: the history does not show that its state was made from the one in the master library, which sending overwrites for everyone	これらの項目のみ。<kind>:<key> をコンマで区切ります (回答が一覧表示する名前)。uncertain と示された項目は、ここで指定した場合のみ送信されます。その状態がマスターライブラリの状態から作成されたことを履歴が示しておらず、送信するとすべてのユーザーの状態が上書きされるためです
@@ -1427,6 +1441,7 @@ Take the light distribution away	配光を取り除く
 Take the year of weather away	年間気象を取り除く
 Takes a piece of furniture out of its room	家具を部屋から取り除きます
 Takes a task area out of its room	作業領域を部屋から取り除きます
+Takes a text of a symbol, wire or cable definition line back to its automatic place and settings; without a field only the places of the tag, the label or name, the cross reference and the texts of the graphics of a symbol	シンボル、電線またはケーブル定義線のテキストを自動の位置と設定に戻します。フィールドを指定しない場合は、シンボルのタグ、名前、相互参照、図形のテキストの位置のみを戻します
 Takes an escape route off its level	避難経路をレベルから取り除きます
 Takes an observer out of its room	観測者を部屋から取り除きます
 Takes over an enclosure configured in the configurator of the enclosure maker (JSON): system, size, components, accessories and cutouts	エンクロージャーメーカーのコンフィギュレーターで構成したエンクロージャー (JSON) を取り込みます: システム、サイズ、コンポーネント、付属品、切り欠き
@@ -1443,6 +1458,7 @@ Terminal designation to put it before; without it: at the end	その前に置く
 Terminal designation, or the key of a terminal on a level set on its symbol (3@2)	端子の名称、または記号に段がある端子のキー (3@2)
 Terminal designations in strip order, separated by commas	端子台の順序の端子の名称 (カンマ区切り)
 Terminal order, levels, jumpers, spare terminals and accessories	端子の順序、段、ジャンパー、予備端子、付属品
+Text field as list_text_fields names it: tag, prop:<n>, pin:<n>, only_pin, name, cross_reference, contact_image, symbol:<n>, label:<n>, core, cable or cable_definition	list_text_fields が示すテキストフィールド名: tag, prop:<n>, pin:<n>, only_pin, name, cross_reference, contact_image, symbol:<n>, label:<n>, core, cable または cable_definition
 Text height in mm (0: fitted to the page)	文字の高さ（mm）（0: ページに合わせる）
 Text height in mm (default 3.5)	テキストの高さ (mm、既定値 3.5)
 Text in id, name or order number	ID、名前、または注文番号内のテキスト
@@ -1498,8 +1514,8 @@ The name of a view definition must be snake_case: {}	ビュー定義の名前は
 The name of that file	そのファイルの名前
 The number of copies must be between 1 and 100	コピー数は 1 から 100 の範囲である必要があります
 The number of cores must be from 1 to 60	心線数は 1 から 60 の間でなければなりません
+The number of the first rung of the ladder (default 1)	ラダーの最初のラングの番号 (既定値 1)
 The ordered standards of the project that library items are looked up in, first match down to General	ライブラリ項目を探すプロジェクトの順序付き規格。最初の一致から General まで
-The page is released	ページはリリース済みです
 The pages to move (names separated by commas)	移動するページ（名前をコンマ区切り）
 The plinth height must not be negative	台座の高さに負の値は指定できません
 The plot frame {} is in use	図枠 {} は使用中です
@@ -1523,6 +1539,7 @@ The report definition {} is used by {}: after this change no standard of the pro
 The report scheme {} is used by {}: after this change no standard of the project would have it	レポートスキーム {} は {} で使用されています。この変更後はプロジェクトのどの規格にも存在しなくなります
 The report {} has no column with device tags	レポート {} にはデバイスタグの列がありません
 The rotation must be 0, 90, 180 or 270	回転は 0、90、180、270 のいずれかである必要があります
+The rung numbers start with the page name (page 20: 2001)	ラング番号はページ名で始まります (ページ 20: 2001)
 The scheme names columns the report does not have: {}	スキームにレポートにない列が指定されています: {}
 The segments in their order: objects with a key (a segment points is compared with the connection points of the item), a name shown for it (default: that of the shipped segment of the key) and the step of new numbers (default 1)	順番どおりのセグメント: キー key (セグメント points は項目の接続点と比較されます)、表示名 name (既定: そのキーの同梱セグメントの名前)、新しい番号のステップ step (既定 1) を持つオブジェクト
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	窓のガラスに汚れが残す昼光の割合、0より大きく1まで(初期値 0.9)
@@ -1537,6 +1554,7 @@ The standard; empty takes the pin back	規格。空なら固定を解除しま�
 The straight line of a crossing: vertical or horizontal (default vertical)	交差の直線：vertical または horizontal（既定 vertical）
 The symbol {} is used by the pages {}: after this change no standard of the project would have it	シンボル {} はページ {} で使われています。この変更後はプロジェクトのどの規格にもなくなります
 The symbol {} of the standard {} is shipped with the program: copy it into the project (copy_symbol_to_project), change the copy and copy that into the standard with as = {}	シンボル {}（規格 {}）はプログラムに付属しています。プロジェクトにコピーし (copy_symbol_to_project)、コピーを変更してから as = {} で規格にコピーしてください
+The text has no ladder rungs: give rungs	テキストにラダーのラングがありません: rungs を指定してください
 The text height must be at least 0.5 mm	文字の高さは 0.5 mm 以上である必要があります
 The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	ビューの各入力のテキスト (入力の名前ごと)、例: {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	モーションの時間は 0.01 から 3600 s の範囲である必要があります
@@ -1649,6 +1667,7 @@ Unknown state: {}	不明な状態: {}
 Unknown station kind: {}	不明なステーションの種類: {}
 Unknown table: {}	不明な表: {}
 Unknown termination: {}	不明な端末処理：{}
+Unknown text field: {} (tag, prop:<n>, pin:<n>, only_pin, name, cross_reference, contact_image, symbol:<n>, label:<n>, core, cable or cable_definition)	不明なテキストフィールド: {} (tag, prop:<n>, pin:<n>, only_pin, name, cross_reference, contact_image, symbol:<n>, label:<n>, core, cable または cable_definition)
 Unknown units: {} (mm, in or fraction)	不明な単位: {}（mm、in または fraction）
 Unknown value for per: {} (connection or wire)	per の値が不明です: {}（connection または wire）
 Unknown vertical anchor: {}	不明な垂直アンカー: {}
@@ -1692,6 +1711,7 @@ Width in mm	幅 (mm)
 Width of the letters to their usual width, 0.1 … 10 (0.8: narrow lettering; default 1)	通常の幅に対する文字の幅、0.1 … 10（0.8：細い文字。既定 1）
 Width of the path in mm (default 50)	経路の幅 (mm、既定値 50)
 Width of the route in mm, 500 to 2000 (default 1000)	経路の幅(mm)、500～2000(初期値 1000)
+Width of the row strip in mm (2 to 20); null or equal to strip: as the column strip	行の区域帯の幅 (mm、2 ～ 20)。null または strip と同じ値: 列の区域帯と同じ
 Width, depth and height of a room are at least {} mm	部屋の幅、奥行き、高さは {} mm 以上です
 Width, height and depth of an enclosure are at least {} mm	エンクロージャーの幅、高さ、奥行きは {} mm 以上です
 Window: its id as list_lighting shows it	窓: list_lighting が示す ID

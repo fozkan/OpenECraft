@@ -199,6 +199,7 @@ Adds the workspaces of a file exported on this or another computer; a name in us
 Adds up the prices per currency in the total row below the last row of the report	Fiyatları para birimine göre raporun son satırının altındaki toplam satırında toplar
 Adds user defined properties, function definitions and schemes of a property library file	Bir özellik kütüphanesi dosyasının kullanıcı tanımlı özelliklerini, fonksiyon tanımlarını ve şemalarını ekler
 Affected pages ({})	Etkilenen sayfalar ({})
+After the page (page 20: 2001)	Sayfaya göre (sayfa 20: 2001)
 Agent	Ajan
 Agents set up with the old token lose access	Eski belirteçle kurulan ajanlar erişimi kaybeder
 Agents that start a program (Claude Desktop)	Bir program başlatan ajanlar (Claude Desktop)
@@ -419,7 +420,6 @@ CSV or Excel	CSV veya Excel
 CSV or JSON from another system; known numbers are updated	Başka bir sistemden CSV veya JSON; bilinen numaralar güncellenir
 Cabinets in the room	Odadaki panolar
 Cable accessories	Kablo aksesuarları
-Cable definition	Kablo tanımı
 Cable definition on page {}	{} sayfasında kablo tanımı
 Cable definition: draw a line across the wires that are cores of a cable	Kablo tanımı: bir kablonun damarları olan tellerin üzerinden bir çizgi çizin
 Cable end reserve	Kablo ucu payı
@@ -448,7 +448,6 @@ Change project properties of the selected projects	Seçili projelerin proje öze
 Change request	Değişiklik talebi
 Change requests	Değişiklik talepleri
 Change requests (CSV, JSON)	Değişiklik talepleri (CSV, JSON)
-Changed	Değiştirildi
 Changed against the frozen routes:	Dondurulmuş güzergâhlara göre değişenler:
 Changed by another user before you got the lock	Siz kilidi almadan önce başka bir kullanıcı tarafından değiştirildi
 Changed by another user in the meantime: {}. Your version is kept in the Project server pane.	Bu arada başka bir kullanıcı tarafından değiştirildi: {}. Sizin sürümünüz Proje sunucusu bölmesinde saklanır.
@@ -915,6 +914,7 @@ Discard the corrected tags	Düzeltilen etiketleri at
 Disconnection of distribution circuits	Dağıtım devrelerinin açması
 Disconnection of final circuits	Son devrelerin açması
 Distance	Mesafe
+Distance between rungs (mm)	Basamaklar arası mesafe (mm)
 Distance from devices, rails and busbars	Cihazlara, raylara ve baralara olan mesafe
 Distance in mm	Mesafe (mm)
 Distance of signals and fluids from power	Sinyallerin ve akışkanların güç hatlarına olan mesafesi
@@ -1199,6 +1199,7 @@ Finish or cancel the drawing, then back to selecting	Çizimi bitir veya iptal et
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	Proje sunucusundan açılan bir projenin tamamlanan değişiklikleri kendiliğinden sunucuya kaydedilir; süren giriş tamamlanınca kaydedilir. Kilitler korunur. Kaydet (Ctrl+S) yine hemen kaydeder.
 First of the list	Listenin ilki
 First row	İlk satır
+First rung	İlk basamak
 First value	İlk değer
 Fit all plastic covers	Tüm plastik kapakları tak
 Fit into the drawing area	Çizim alanına sığdır
@@ -1353,6 +1354,7 @@ Height above sea level	Deniz seviyesinden yükseklik
 Height above the floor	Zeminden yükseklik
 Height above the plate	Plaka üzerindeki yükseklik
 Height of its lower edge above the floor: a shelf on a wall, a cabinet that hangs	Alt kenarının tabandan yüksekliği: duvardaki bir raf, asılı bir dolap
+Height of the column strip	Sütun şeridinin yüksekliği
 Height of the eyes	Göz yüksekliği
 Height of the lower edge of the modules above the ground	Modüllerin alt kenarının zeminden yüksekliği
 Height of the plinth, 0 without plinth	Kaidenin yüksekliği, kaide yoksa 0
@@ -1576,6 +1578,7 @@ LM Studio (on this computer)	LM Studio (bu bilgisayarda)
 Label (grey)	Yazı (gri)
 Label field	Yazı alanı
 Labeling scheme	Etiketleme şeması
+Ladder rungs	Merdiven basamakları
 Landscape	Yatay
 Large dot	Büyük nokta
 Large points	Büyük noktalar
@@ -2057,6 +2060,7 @@ Number cores	Damarları numaralandır
 Number devices	Cihazları numaralandır
 Number of points	Nokta sayısı
 Number of recently used entries	Son kullanılan girdi sayısı
+Number of rungs	Basamak sayısı
 Number prefix	Numara öneki
 Number wires	Telleri numaralandır
 Number within the section if the target is in the same section	Hedef aynı bölümdeyse bölüm içindeki numara
@@ -2181,7 +2185,6 @@ Orbit direction	Döndürme yönü
 Orbit the 3D view	3B görünümü döndür
 Order	Sıra
 Ordinary cable	Normal kablo
-Origin	Köken
 Origin of the plant	Tesisin orijini
 Origin x	Köken x
 Origin y	Köken y
@@ -2643,6 +2646,7 @@ Reset	Sıfırla
 Reset all to the defaults	Tümünü varsayılanlara sıfırla
 Reset base point	Temel noktayı sıfırla
 Reset pane layout	Panel düzenini sıfırla
+Reset shield position	Ekran konumunu sıfırla
 Reset text position	Metin konumunu sıfırla
 Reset the ribbon	Şeridi sıfırla
 Reset to automatic placement	Otomatik yerleşime dön
@@ -2737,6 +2741,7 @@ Run the simulation first	Önce simülasyonu başlatın
 Run the simulation to operate the push buttons and switches on the page and to see which wires are live.	Sayfadaki butonlara ve şalterlere kumanda etmek ve hangi tellerin gerilim altında olduğunu görmek için simülasyonu başlatın.
 Run the simulation to record its timing diagram.	Zaman diyagramını kaydetmek için simülasyonu başlatın.
 Run the simulation to watch the inputs, outputs and variables of the PLC and to set them by hand.	PLC'nin girişlerini, çıkışlarını ve değişkenlerini izlemek ve elle ayarlamak için simülasyonu başlatın.
+Rung numbers of a ladder diagram at any place of a page: cross references name the symbols to the right of a number by it	Sayfanın herhangi bir yerinde merdiven diyagramının basamak numaraları: çapraz referanslar bir numaranın sağındaki sembolleri onunla adlandırır
 Runs through {} points	{} noktadan geçer
 SVG drawing	SVG çizimi
 SVG import failed: {}	SVG içe aktarma başarısız: {}
@@ -3646,7 +3651,6 @@ Use for all pages	Tüm sayfalar için kullan
 Use key	Anahtarı kullan
 Use the project's list	Projenin listesini kullan
 Use the title bar of the system	Sistemin başlık çubuğunu kullan
-Used	Kullanılan
 Used by {} pages	{} sayfa tarafından kullanılıyor
 Used on {} of {} pages	{} / {} sayfada kullanılıyor
 User / group	Kullanıcı / grup
@@ -3757,6 +3761,7 @@ Width / height (mm)	Genişlik / yükseklik (mm)
 Width factor	Genişlik faktörü
 Width of the left leaf; the right one takes the rest of the front	Sol kanadın genişliği; sağ kanat önün geri kalanını kaplar
 Width of the letters to their usual width (0.8: narrow lettering)	Harflerin olağan genişliklerine göre genişliği (0,8: dar yazı)
+Width of the row strip	Satır şeridinin genişliği
 Width × depth	Genişlik × derinlik
 Width × height	Genişlik × yükseklik
 Width × height (mm)	Genişlik × yükseklik (mm)
@@ -3954,6 +3959,7 @@ with bus cables	bus kablolarıyla
 x y	x y
 x y from the base point · @dx dy or @length<angle from the last point · !x y on the page (always mm, also in grid units; degrees counter-clockwise) · Enter on the empty field ends the shape	temel noktadan x y · son noktadan @dx dy veya @uzunluk<açı · sayfada !x y (her zaman mm, ızgara biriminde de; saat yönünün tersine derece) · Boş alanda Enter şekli bitirir
 x {}, z {}	x {}, z {}
+{rung} in the text is the number of the rung.	Metindeki {rung} basamağın numarasıdır.
 {}   {} m east, {} m north of the reference point	{}   referans noktasının {} m doğusu, {} m kuzeyi
 {}  (door)	{}  (kapı)
 {}  (free)	{}  (boş)

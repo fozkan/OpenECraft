@@ -98,6 +98,7 @@ Compressors	압축기
 Condensate drain	응축수 배출기
 Connect to a parts server	부품 서버에 연결
 Connection splicer / line connector	연결 스플라이서 / 라인 커넥터
+Connections of the EPLAN macro missing in its symbols: {}	심볼에 없는 EPLAN 매크로의 연결: {}
 Contact block	접점 블록
 Contact insert	접점 인서트
 Contactors	접촉기
@@ -522,6 +523,7 @@ Switch NO	스위치 a접점
 Switching jumper	스위칭 점퍼
 Switching lock	스위칭 잠금
 Swivel drives	회전 구동 장치
+Symbols of the EPLAN macro without connections that are not drawn: {}	연결이 없고 그려지지 않는 EPLAN 매크로의 심볼: {}
 System monitoring	시스템 모니터링
 Temperature sensors	온도 센서
 Terminal label	단자 라벨
@@ -662,7 +664,6 @@ unchanged if empty	비워 두면 변경 안 함
 unexpected answer: {}	예기치 않은 응답: {}
 you	나
 {} ({}, {})	{}({}, {})
-{} connections of the EPLAN macro are missing in its symbols	EPLAN 매크로의 연결 {}개가 심볼에 없음
 {} has no checksum in SHA256SUMS	SHA256SUMS에 {}의 SHA-256 값이 없습니다
 {} parts in {} catalogs, revision {}	부품 {}개, 카탈로그 {}개, 개정 {}
 {} parts, {} catalogs, {}	부품 {}개, 카탈로그 {}개, {}

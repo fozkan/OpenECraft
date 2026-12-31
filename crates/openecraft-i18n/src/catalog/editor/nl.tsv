@@ -196,6 +196,7 @@ Adds the workspaces of a file exported on this or another computer; a name in us
 Adds up the prices per currency in the total row below the last row of the report	Telt de prijzen per valuta op in de totaalregel onder de laatste regel van het rapport
 Adds user defined properties, function definitions and schemes of a property library file	Voegt door de gebruiker gedefinieerde eigenschappen, functiedefinities en schema's van een eigenschappenbibliotheekbestand toe
 Affected pages ({})	Betrokken pagina's ({})
+After the page (page 20: 2001)	Naar de pagina (pagina 20: 2001)
 Agent	Agent
 Agents set up with the old token lose access	Agents die met het oude token zijn ingesteld, verliezen de toegang
 Agents that start a program (Claude Desktop)	Agents die een programma starten (Claude Desktop)
@@ -405,7 +406,6 @@ CSV or Excel	CSV of Excel
 CSV or JSON from another system; known numbers are updated	CSV of JSON uit een ander systeem; bekende nummers worden bijgewerkt
 Cabinets in the room	Kasten in de ruimte
 Cable accessories	Kabeltoebehoren
-Cable definition	Kabeldefinitie
 Cable definition on page {}	Kabeldefinitie op pagina {}
 Cable definition: draw a line across the wires that are cores of a cable	Kabeldefinitie: trek een lijn over de draden die aders van een kabel zijn
 Cable end reserve	Reserve per kabeleinde
@@ -434,7 +434,6 @@ Change project properties of the selected projects	Projecteigenschappen van de g
 Change request	Wijzigingsverzoek
 Change requests	Wijzigingsverzoeken
 Change requests (CSV, JSON)	Wijzigingsverzoeken (CSV, JSON)
-Changed	Gewijzigd
 Changed against the frozen routes:	Gewijzigd ten opzichte van de bevroren routes:
 Changed by another user before you got the lock	Gewijzigd door een andere gebruiker voordat je de vergrendeling kreeg
 Changed by another user in the meantime: {}. Your version is kept in the Project server pane.	Ondertussen gewijzigd door een andere gebruiker: {}. Je versie blijft bewaard in het deelvenster Projectserver.
@@ -885,6 +884,7 @@ Discard the corrected tags	Gecorrigeerde aanduidingen verwerpen
 Disconnection of distribution circuits	Uitschakeling van verdeelstroomkringen
 Disconnection of final circuits	Uitschakeling van eindgroepen
 Distance	Afstand
+Distance between rungs (mm)	Afstand tussen de rungen (mm)
 Distance from devices, rails and busbars	Afstand tot apparaten, rails en stroomrails
 Distance in mm	Afstand in mm
 Distance of signals and fluids from power	Afstand van signalen en fluïda tot vermogen
@@ -1154,6 +1154,7 @@ Finish or cancel the drawing, then back to selecting	Tekenen afronden of annuler
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	Voltooide wijzigingen van een project dat van de projectserver is geopend, worden daar vanzelf opgeslagen; lopende invoer wordt opgeslagen zodra die is voltooid. Vergrendelingen blijven behouden. Opslaan (Ctrl+S) slaat nog steeds direct op.
 First of the list	Eerste van de lijst
 First row	Eerste rij
+First rung	Eerste rung
 First value	Eerste waarde
 Fit all plastic covers	Alle kunststof afdekkingen aanbrengen
 Fit into the drawing area	Passend maken in het tekengebied
@@ -1303,6 +1304,7 @@ Height above sea level	Hoogte boven zeeniveau
 Height above the floor	Hoogte boven de vloer
 Height above the plate	Hoogte boven de plaat
 Height of its lower edge above the floor: a shelf on a wall, a cabinet that hangs	Hoogte van zijn onderkant boven de vloer: een plank aan een wand, een hangende kast
+Height of the column strip	Hoogte van de kolomstrook
 Height of the eyes	Hoogte van de ogen
 Height of the lower edge of the modules above the ground	Hoogte van de onderrand van de modules boven de grond
 Height of the plinth, 0 without plinth	Hoogte van de sokkel, 0 zonder sokkel
@@ -1523,6 +1525,7 @@ LM Studio (on this computer)	LM Studio (op deze computer)
 Label (grey)	Label (grijs)
 Label field	Labelveld
 Labeling scheme	Markeringsschema
+Ladder rungs	Ladderrungen
 Landscape	Liggend
 Large dot	Grote punt
 Large points	Grote punten
@@ -1992,6 +1995,7 @@ Number cores	Aders nummeren
 Number devices	Apparaten nummeren
 Number of points	Aantal punten
 Number of recently used entries	Aantal recent gebruikte items
+Number of rungs	Aantal rungen
 Number prefix	Nummervoorvoegsel
 Number wires	Draden nummeren
 Number within the section if the target is in the same section	Nummer binnen de sectie als het doel in dezelfde sectie ligt
@@ -2115,7 +2119,6 @@ Orbit direction	Draairichting
 Orbit the 3D view	De 3D-weergave draaien
 Order	Volgorde
 Ordinary cable	Gewone kabel
-Origin	Herkomst
 Origin of the plant	Oorsprong van de installatie
 Origin x	Oorsprong x
 Origin y	Oorsprong y
@@ -2567,6 +2570,7 @@ Reset	Herstellen
 Reset all to the defaults	Alles terugzetten naar de standaardwaarden
 Reset base point	Basispunt herstellen
 Reset pane layout	Indeling van de deelvensters herstellen
+Reset shield position	Positie van de afscherming herstellen
 Reset text position	Tekstpositie herstellen
 Reset the ribbon	Het lint herstellen
 Reset to automatic placement	Terug naar automatische plaatsing
@@ -2659,6 +2663,7 @@ Run the simulation first	Start eerst de simulatie
 Run the simulation to operate the push buttons and switches on the page and to see which wires are live.	Start de simulatie om de drukknoppen en schakelaars op de pagina te bedienen en te zien welke draden onder spanning staan.
 Run the simulation to record its timing diagram.	Start de simulatie om het tijddiagram ervan te registreren.
 Run the simulation to watch the inputs, outputs and variables of the PLC and to set them by hand.	Start de simulatie om de ingangen, uitgangen en variabelen van de PLC te volgen en handmatig in te stellen.
+Rung numbers of a ladder diagram at any place of a page: cross references name the symbols to the right of a number by it	Rungnummers van een ladderdiagram op elke plaats van een pagina: kruisverwijzingen noemen de symbolen rechts van een nummer daarnaar
 Runs through {} points	Loopt door {} punten
 SVG drawing	SVG-tekening
 Safety functions of ISO 13849-1: each subsystem (input, logic, output) with the devices of a channel, its category, diagnostic coverage and operations per year. Devices count with PL / PFHd, MTTFd or B10d of their parts.	Veiligheidsfuncties volgens ISO 13849-1: elk subsysteem (ingang, logica, uitgang) met de apparaten van een kanaal, de categorie, de diagnostische dekkingsgraad en het aantal schakelcycli per jaar. Apparaten tellen mee met PL / PFHd, MTTFd of B10d van hun artikelen.
@@ -3529,7 +3534,6 @@ Use for all pages	Voor alle pagina's gebruiken
 Use key	Sleutel gebruiken
 Use the project's list	Lijst van het project gebruiken
 Use the title bar of the system	Titelbalk van het systeem gebruiken
-Used	Gebruikt
 Used by {} pages	Gebruikt door {} pagina's
 Used on {} of {} pages	Gebruikt op {} van {} pagina's
 User / group	Gebruiker / groep
@@ -3636,6 +3640,7 @@ Width / height (mm)	Breedte / hoogte (mm)
 Width factor	Breedtefactor
 Width of the left leaf; the right one takes the rest of the front	Breedte van de linkervleugel; de rechter neemt de rest van de voorkant in
 Width of the letters to their usual width (0.8: narrow lettering)	Breedte van de letters ten opzichte van hun gewone breedte (0,8: smalle letters)
+Width of the row strip	Breedte van de rijstrook
 Width × depth	Breedte × diepte
 Width × height	Breedte × hoogte
 Width × height (mm)	Breedte × hoogte (mm)
@@ -3827,6 +3832,7 @@ with bus cables	met buskabels
 x y	x y
 x y from the base point · @dx dy or @length<angle from the last point · !x y on the page (always mm, also in grid units; degrees counter-clockwise) · Enter on the empty field ends the shape	x y vanaf het basispunt · @dx dy of @lengte<hoek vanaf het laatste punt · !x y op de pagina (altijd mm, ook in rastereenheden; graden tegen de klok in) · Enter in het lege veld beëindigt de vorm
 x {}, z {}	x {}, z {}
+{rung} in the text is the number of the rung.	{rung} in de tekst is het nummer van de rung.
 {}   {} m east, {} m north of the reference point	{}   {} m ten oosten, {} m ten noorden van het referentiepunt
 {}  (door)	{}  (deur)
 {}  (free)	{}  (vrij)

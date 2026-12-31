@@ -138,6 +138,23 @@ orden para los conductores libres; las asignaciones existentes conservan su cond
 Los conductores ya usados en otro lugar del proyecto no están disponibles. El texto del
 cable (por ejemplo `4x1.5`) describe el cable introducido, no el número de cruces.
 
+Una línea de definición de manguera seleccionada tiene un tirador en cada extremo. Con él se
+alarga o acorta la línea, por ejemplo sobre un hilo añadido para PE: los hilos que cruza
+entonces toman conductores libres del cable como al trazar la línea, en el mismo paso de
+deshacer. Los hilos que ya no cruza conservan su cable y su conductor. Los textos de la línea
+se arrastran por sí solos mientras está seleccionada, y en el modo de texto; *Restablecer la
+posición del texto* los devuelve al extremo de la línea.
+
+Una línea que muestra la pantalla de su cable tiene un tercer tirador, en el centro de la
+pantalla: con él se mueve solo la pantalla, por ejemplo a lo largo de los hilos junto a otros
+textos. *Restablecer la posición de la pantalla* la devuelve al centro de la línea.
+
+Las propiedades de la línea siguen el orden datos, artículo y presentación: los datos de su
+cable con texto de función y descripción, el artículo del cable, elegido como en
+*Conexiones › Cables*, con su fabricante, número de tipo y descripción, y las propiedades del
+cable y de su artículo mostradas en la línea. Son la identificación, el tipo y los
+conductores con la sección mientras no se elijan otras; una sin valor no ocupa ninguna línea.
+
 Si hay demasiado pocos conductores libres o un hilo cruzado ya tiene una asignación en
 conflicto, **no se asigna ninguno de los hilos pendientes**. La línea permanece en el
 plano con una advertencia de la comprobación y una indicación de corrección en sus
@@ -162,6 +179,12 @@ el `id` de la definición, y devuelve `changed` además de su `assignment` resul
 `add_cable_definition` conserva sus campos de respuesta existentes y añade `assignment`,
 con los recuentos, los conductores libres, los conflictos y los candidatos ordenados de
 hilo/conductor.
+`update_cable_definition` toma `page` y el `id` de la definición con nuevos `points`, la
+lista `shown` de claves de propiedades, o ambos. `move_text` y `reset_text` con el campo
+`cable_definition` mueven los textos de la línea; `apply_cable_part` establece el artículo
+del cable, `set_properties` su texto de función (`cable.function_text`).
+Con `shield`, `shield_dx` y `shield_dy`, `update_cable_definition` dibuja la pantalla y
+establece su distancia al centro de la línea en mm.
 
 Un punto de definición de conexión sobre un hilo fija
 el número, el color y la sección de toda la conexión y el conductor de su hilo; una

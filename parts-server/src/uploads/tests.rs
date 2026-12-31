@@ -1,7 +1,7 @@
 use super::*;
 
 fn config(dir: &Path) -> Config {
-    Config { dir: dir.to_path_buf(), importer: dir.join("no-such-importer"), master_data: Some("C:/eplan".into()), max_bytes: 1 << 20, server: "http://127.0.0.1:8090".into() }
+    Config { dir: dir.to_path_buf(), importer: dir.join("no-such-importer"), max_bytes: 1 << 20, server: "http://127.0.0.1:8090".into() }
 }
 
 fn temp(name: &str) -> PathBuf {
@@ -52,9 +52,12 @@ fn the_importer_gets_its_own_listener_where_it_cannot_use_the_one_of_the_server(
 
 #[test]
 fn the_token_goes_in_the_environment_not_on_the_command_line() {
-    let c = command(&config(Path::new("up")), Path::new("up/1.edz"), "secret");
+    let libraries = [PathBuf::from("C:/eplan/IEC_symbol.esl"), PathBuf::from("up.master-data/SPECIAL.esl")];
+    let c = command(&config(Path::new("up")), Path::new("up/1.edz"), "secret", &libraries);
     let args: Vec<String> = c.get_args().map(|a| a.to_string_lossy().into_owned()).collect();
-    assert_eq!(args, ["parts_import", "--path", "up/1.edz", "--master_data", "C:/eplan"]);
+    assert_eq!(args, ["parts_import", "--path", "up/1.edz", "--master_data", "C:/eplan/IEC_symbol.esl;up.master-data/SPECIAL.esl"]);
+    let c = command(&config(Path::new("up")), Path::new("up/1.edz"), "secret", &[]);
+    assert_eq!(c.get_args().count(), 3, "no libraries, no master data");
     let env: Vec<(String, String)> = c.get_envs().filter_map(|(k, v)| Some((k.to_string_lossy().into_owned(), v?.to_string_lossy().into_owned()))).collect();
     assert!(env.contains(&("OPENECRAFT_TOKEN".into(), "secret".into())));
     assert!(env.contains(&("OPENECRAFT_SERVER".into(), "http://127.0.0.1:8090".into())));
@@ -71,7 +74,7 @@ fn the_answer_of_the_importer_is_its_json_or_its_last_error() {
 fn an_upload_whose_import_cannot_start_fails_and_its_file_is_removed() {
     let dir = temp("fail");
     std::fs::create_dir_all(&dir).unwrap();
-    let uploads = Uploads::new(config(&dir)).unwrap();
+    let uploads = Uploads::new(config(&dir), crate::master_data::Libraries::new(None, &dir.join("parts-db.sqlite")).unwrap()).unwrap();
     let (job, path) = uploads.begin("Pilz.edz", "admin");
     assert_eq!((job.id, job.state), (1, JobState::Uploading));
     std::fs::write(&path, b"7z").unwrap();
@@ -97,7 +100,7 @@ fn only_uploads_of_an_earlier_run_are_removed_at_the_start() {
     for name in others.iter().chain(&["upload-1.edz", "upload-42.edz"]) {
         std::fs::write(dir.join(name), b"7z").unwrap();
     }
-    let uploads = Uploads::new(config(&dir)).unwrap();
+    let uploads = Uploads::new(config(&dir), crate::master_data::Libraries::new(None, &dir.join("parts-db.sqlite")).unwrap()).unwrap();
     assert!(!dir.join("upload-1.edz").exists() && !dir.join("upload-42.edz").exists(), "uploads of an earlier run are removed");
     for name in others {
         assert!(dir.join(name).exists(), "{name} is not an upload");
@@ -112,7 +115,7 @@ fn only_uploads_of_an_earlier_run_are_removed_at_the_start() {
 #[test]
 fn an_upload_that_ends_before_it_is_queued_is_removed_and_failed() {
     let dir = temp("broken");
-    let uploads = Uploads::new(config(&dir)).unwrap();
+    let uploads = Uploads::new(config(&dir), crate::master_data::Libraries::new(None, &dir.join("parts-db.sqlite")).unwrap()).unwrap();
     // The client went away: the request and its file are dropped.
     let (job, path) = uploads.begin("a.edz", "admin");
     std::fs::write(&path, b"7z").unwrap();
@@ -131,7 +134,7 @@ fn an_upload_that_ends_before_it_is_queued_is_removed_and_failed() {
 #[test]
 fn the_newest_jobs_are_kept() {
     let dir = temp("kept");
-    let uploads = Uploads::new(config(&dir)).unwrap();
+    let uploads = Uploads::new(config(&dir), crate::master_data::Libraries::new(None, &dir.join("parts-db.sqlite")).unwrap()).unwrap();
     for i in 0..KEPT_JOBS + 5 {
         let (job, _) = uploads.begin(&format!("{i}.edz"), "admin");
         uploads.failed(job.id, "x");

@@ -100,6 +100,8 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("row_labels", Kind::Str, tr_const!("numbers or letters")),
             optional("column_numbering", Kind::Str, tr_const!("Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)")),
             optional("strips", Kind::Bool, tr_const!("Column and row strips")),
+            optional("strip", Kind::Num, tr_const!("Height of the column strip in mm (2 to 20), also the width of the row strip unless row_strip is given")),
+            optional("row_strip", Kind::Num, tr_const!("Width of the row strip in mm (2 to 20); null or equal to strip: as the column strip")),
             optional("right_strip", Kind::Bool, tr_const!("Row labels also on the right of the drawing area")),
             optional("bottom_strip", Kind::Bool, tr_const!("Column labels also below the drawing area")),
             optional("ladder", Kind::Bool, tr_const!("The rows are numbered rungs of a ladder diagram, one ladder per column (NFPA 79): cross references and device numbers name the rung")),
@@ -300,6 +302,8 @@ fn frame_json(f: &PlotFrame) -> Value {
         "row_labels": snake(f.row_labels),
         "column_numbering": f.column_numbering.key(),
         "strips": f.strips,
+        "strip": f.strip,
+        "row_strip": f.row_strip,
         "right_strip": f.right_strip,
         "bottom_strip": f.bottom_strip,
         "ladder": f.ladder.map(|l| json!({ "first_rung": l.first, "rungs_after_page": l.page_prefix })),
@@ -392,6 +396,13 @@ fn set_frame(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         }
         if let Some(st) = a.value("strips").and_then(Value::as_bool) {
             f.strips = st;
+        }
+        if let Some(s) = num_in(a, "strip", 2.0, 20.0)? {
+            f.strip = s;
+        }
+        let row_strip = num_in(a, "row_strip", 2.0, 20.0)?;
+        if row_strip.is_some() || a.value("row_strip").is_some_and(Value::is_null) {
+            f.set_row_strip(row_strip);
         }
         if let Some(on) = a.value("ladder").and_then(Value::as_bool) {
             f.ladder = on.then(|| f.ladder.unwrap_or_default());

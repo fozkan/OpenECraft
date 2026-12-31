@@ -146,6 +146,7 @@ Category, e.g. coils, contacts, terminals, plc	Kategória, pl. coils, contacts, 
 Centre from the rear wall in mm	Középpont a hátfaltól mm-ben
 Centre from the top of the enclosure in mm	Középpont a szekrény tetejétől mm-ben
 Changes a T-junction (direction, variant, representation), a corner (arms), a crossing (line, variant, representation) or a bridge (direction, representation)	Megváltoztat egy T-elemet (irány, változat, ábrázolás), egy sarkot (karok), egy kereszteződést (vonal, változat, ábrázolás) vagy egy hidat (irány, ábrázolás)
+Changes a cable definition line: its ends (the wires it crosses then take free cores as when it is drawn, those it no longer crosses keep theirs) and the properties of the cable shown at it	Módosít egy kábeldefiníciós vonalat: a végeit (a keresztezett vezetékek szabad ereket kapnak, mint rajzoláskor, a már nem keresztezettek megtartják a sajátjukat) és a kábel mellette megjelenő tulajdonságait
 Changes a cell of a table: device tag, function text, description, part; wire number, colour, cross-section, cable, core; strip, terminal	Módosítja egy táblázat egy celláját: készülékazonosító, funkciószöveg, leírás, alkatrész; vezetékszám, szín, keresztmetszet, kábel, ér; sorkapocsléc, sorkapocs
 Changes a door or a window of a room: how it opens (hinged left or right, inwards or outwards, or sliding), its place along the wall, its size and sill	Módosítja egy helyiség ajtaját vagy ablakát: hogyan nyílik (zsanér balra vagy jobbra, befelé vagy kifelé, vagy toló), helyét a fal mentén, méretét és parapetjét
 Changes a placed symbol; when it moves, connected wire ends follow	Módosít egy elhelyezett szimbólumot; ha elmozdul, a csatlakozó vezetékvégek követik
@@ -330,6 +331,7 @@ Dimension id	A méretezés azonosítója
 Direction of the stem: left, right, up or down (default: from the wires there)	A szár iránya: left, right, up vagy down (alapértelmezés: az ottani vezetékek szerint)
 Direction of view in degrees, clockwise on the plan: 0 looks along x	Látásirány fokban, az alaprajzon az óramutató járásával megegyezően: a 0 az x mentén néz
 Distance between power and signal or fluid in mm	Távolság az erősáram és a jel vagy fluid között mm-ben
+Distance between two rungs in mm (1 to 500, default 20)	Két létrafok távolsága mm-ben (1–500, alapértelmezés: 20)
 Distance from devices, rails and busbars in mm	Távolság a készülékektől, sínektől és gyűjtősínektől mm-ben
 Distance from row to row on a flat roof or freestanding in mm (0: free of shade in winter)	Sortávolság lapostetőn vagy szabadföldi mezőnél mm-ben (0: télen árnyékmentes)
 Distance from the face in mm (rails: standoff height)	Távolság a felülettől mm-ben (síneknél: távtartó magassága)
@@ -349,6 +351,7 @@ Doors and windows: left_in (default, hinged left seen from inside, opens into th
 Draw a circuit	Áramkör rajzolása
 Draw the contact image of coils and overload relays (default true)	Tekercsek és hőkioldók érintkezőtükrének rajzolása (alapértelmezés: true)
 Draw the junction as a connection dot; its routing stays	A T-elemet csatlakozási pontként rajzolja; az útvonala megmarad
+Draw the shield of the cable at the line	A kábel árnyékolásának rajzolása a vonalnál
 Draw wires in their colour	Vezetékek rajzolása a saját színükben
 Draw wires to the connection points facing its free arms	Vezetékek rajzolása a szabad karjaival szemközti csatlakozási pontokhoz
 Drawing scale: real length per millimetre on the page, e.g. 50 for 1 : 50 (sizes of shapes, new dimensions)	Rajz léptéke: valós hossz az oldal milliméterenként, pl. 50 az 1 : 50 léptékhez (alakzatok méretei, új méretezések)
@@ -500,6 +503,7 @@ Height in mm without plinth; negative: unknown (wall mounted)	Magasság mm-ben l
 Height in mm; the image keeps its aspect ratio inside	Magasság mm-ben; a kép megtartja benne a méretarányát
 Height in mm; the logo keeps its aspect ratio inside	Magasság mm-ben; a logó megtartja benne a méretarányát
 Height of its lower edge above the floor in mm (0: it stands on the floor)	Alsó élének magassága a padló felett mm-ben (0: a padlón áll)
+Height of the column strip in mm (2 to 20), also the width of the row strip unless row_strip is given	Az oszlopsáv magassága mm-ben (2–20), a sorsáv szélessége is, ha nincs megadva row_strip
 Height of the eyes above the floor in mm: 1200 seated (the default), 1700 standing	A szemek magassága a padló felett mm-ben: 1200 ülve (alapérték), 1700 állva
 Height of the rod above the covering, mm (default 1500)	A rúd magassága a tetőfedés felett, mm (alapértelmezés 1500)
 Height of the test joints above the ground, mm (default 1000)	A mérési csatlakozók magassága a terep felett, mm (alapértelmezés 1000)
@@ -520,8 +524,10 @@ Hoses / pipes: length in m	Tömlők / csövek: hossz m-ben
 Hoses / pipes: medium (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; empty = project default)	Tömlők / csövek: közeg (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; üres = projekt alapértelmezése)
 Hoses, fluid nets and groups, electro-fluid links and PCT loops	Tömlők, fluidhálózatok és -csoportok, elektro-fluid kapcsolatok és PCT-körök
 How contact images are drawn: mirror (the contacts with their connection points, default) or cross (the cross references below a normally open and a normally closed contact)	Hogyan rajzolódnak az érintkezőtükrök: mirror (az érintkezők a csatlakozási pontjaikkal, alapértelmezés) vagy cross (a kereszthivatkozások egy záró- és egy nyitóérintkező alatt)
+How far below the middle of the line the shield is drawn, in mm	Milyen messze a vonal közepe alatt rajzolódik az árnyékolás, mm-ben
 How far it hangs below the ceiling in mm (0: on the ceiling)	Milyen messze lóg a mennyezet alatt mm-ben (0: a mennyezeten)
 How far it is lowered from the upper edge of the window, 0 (up) to 1 (all the way down)	Milyen messze van leengedve az ablak felső szélétől, 0 (fent) – 1 (teljesen lent)
+How far right of the middle of the line the shield is drawn, in mm	Milyen messze jobbra a vonal közepétől rajzolódik az árnyékolás, mm-ben
 Hyperlink (URL)	Hivatkozás (URL)
 ID of the routing path	A fektetési út azonosítója
 IP address or bus address	IP-cím vagy buszcím
@@ -535,6 +541,7 @@ Id of the item it is mounted on, 0 for the face; by default the rail, or for a h
 Id of the panel item (from mounting_list)	Az elrendezési elem azonosítója (a mounting_list alapján)
 Id of the path or reservation	Az út vagy foglalás azonosítója
 Id of the region	A tartomány azonosítója
+Id of the symbol, wire or cable definition line the text belongs to	Annak a szimbólumnak, vezetéknek vagy kábeldefiníciós vonalnak az azonosítója, amelyhez a szöveg tartozik
 Id of the text	A szöveg azonosítója
 Id of the wire	A vezeték azonosítója
 Identifier or code of the same level to put it before; empty: at the end	Az ugyanazon a szinten lévő azonosító vagy kód, amely elé kerül; üres: a végére
@@ -603,6 +610,7 @@ Key of the type	A típus kulcsa
 Key of the type (list_page_types)	A típus kulcsa (list_page_types)
 Key, e.g. user.coupling_relay	Kulcs, pl. user.coupling_relay
 Key, e.g. user.customer_code	Kulcs, pl. user.customer_code
+Keys of the properties of the cable and its part shown at the line, in order; as a rule cable.tag, cable.type and cable.size, an empty list shows none	A vonalnál megjelenő kábel- és cikktulajdonságok kulcsai sorrendben; rendszerint cable.tag, cable.type és cable.size, üres lista egyet sem mutat
 Keys of the routes, comma separated (all if missing)	A nyomvonalak kulcsai vesszővel elválasztva (ha hiányzik: az összes)
 KiCad board: the content of its .kicad_pcb, whose outline gives the size of the part	KiCad NYÁK (a .kicad_pcb fájl tartalma): a körvonala adja az alkatrész méretét
 KiCad netlist of the board: the content of its .net export	A NYÁK KiCad hálózati listája (a .net fájl tartalma)
@@ -614,6 +622,7 @@ Kind: machining, punching or busbar	Típus: machining, punching vagy busbar
 Known length of the cable in m (taken instead of the 3D route)	A kábel ismert hossza m-ben (a 3D nyomvonal helyett ezt használja)
 Label shown when the value is asked for	A felirat, amely az érték lekérdezésekor jelenik meg
 Label shown with the value	Az értékkel együtt megjelenő felirat
+Ladder: how many rungs the text numbers from its position down (1 to 999), {rung} in the text is the number; cross references name the symbols to its right by the rung; 0: an ordinary text	Létra: hány létrafokot számoz a szöveg a helyétől lefelé (1–999), a szövegben {rung} a szám; a kereszthivatkozások a tőle jobbra lévő szimbólumokat a létrafokkal nevezik meg; 0: közönséges szöveg
 Landscape (true) or portrait (false)	Fekvő (true) vagy álló (false)
 Language of the project texts and reports (a project language, default the source language)	A projektszövegek és kimutatások nyelve (egy projektnyelv, alapértelmezés: a forrásnyelv)
 Language the project texts are written in, e.g. en	A projektszövegek nyelve, pl. en
@@ -717,6 +726,7 @@ Lists the subprojects taken out of the project, or the project it was taken from
 Lists the symbols offered for placing, with their connection points relative to the insertion point; a retired one only when the query is its key or name	Felsorolja az elhelyezésre felkínált szimbólumokat a beszúrási ponthoz viszonyított csatlakozási pontjaikkal; a kivontat csak akkor, ha a keresés a kulcsa vagy a neve
 Lists the terminal strips with their number of terminals and length on the rail	Felsorolja a sorkapocsléceket a sorkapcsok számával és a sínen elfoglalt hosszal
 Lists the terminations chosen for wire ends and the kinds there are	Felsorolja a vezetékvégekhez választott lezárásokat és a meglévő fajtákat
+Lists the texts of the symbols, wires and cable definition lines of a page as text mode shows them, empty ones too: the field name, its text, its area in mm and its settings	Felsorolja egy oldal szimbólumainak, vezetékeinek és kábeldefiníciós vonalainak szövegeit úgy, ahogyan a szöveg mód mutatja, az üreseket is: a mező nevét, szövegét, területét mm-ben és beállításait
 Lists the title blocks (built-in and the project's own) with their elements, the project default and the placeholders	Felsorolja a szövegmezőket (beépített és a projekt saját) elemeikkel, a projekt alapértelmezését és a helyőrzőket
 Lists the translation dictionary of the project texts (source line and translations)	Felsorolja a projektszövegek fordítási szótárát (forrássor és fordítások)
 Lists the uses a room can have for the lighting calculation, with the illuminance (lx), the uniformity and the limit of the glare rating (UGR) each asks for	Felsorolja a használatokat, amelyeket egy helyiség a világításszámításhoz kaphat, a megvilágítással (lx), az egyenletességgel és a káprázási érték határával (UGR), amelyet mindegyik kér
@@ -797,6 +807,7 @@ Moves a structure identifier among the identifiers of its level, or a code of a 
 Moves a symbol of a device, also to another page: it keeps its id, its tag and its links; wires of the page it leaves stay there. On the same page move_items moves several items	Áthelyezi egy készülék szimbólumát, akár másik oldalra is: megtartja azonosítóját, készülékazonosítóját és kapcsolatait; az elhagyott oldal vezetékei ott maradnak. Ugyanazon az oldalon a move_items több elemet helyez át
 Moves a symbol of the project library before another symbol of its library in the Insert center; only sort keys change	A projektkönyvtár egy szimbólumát a könyvtára egy másik szimbóluma elé helyezi a beszúrási központban; csak a rendezési kulcsok változnak
 Moves a terminal before another terminal of its strip; in a strip with levels on its symbols the whole block moves; nothing is renumbered	Egy sorkapcsot a léce egy másik sorkapcsa elé helyez; olyan lécen, amelynek szimbólumain szintek vannak, az egész blokk mozog; semmit sem számoz újra
+Moves a text of a symbol, wire or cable definition line by an offset in mm, as dragging it in text mode does	Egy szimbólum, vezeték vagy kábeldefiníciós vonal szövegét mm-ben megadott eltolással mozgatja, mint a húzás szöveg módban
 Moves an air-termination rod, changes its height, renames or removes it	Áthelyez egy felfogórudat, módosítja a magasságát, átnevezi vagy eltávolítja
 Moves an enclosure or a room in the order of the tree of enclosures and rooms: before or after another one (a bayed enclosure within its line-up, bayed again, or with its line-up; a room among the rooms, onto the level of the other one)	Áthelyez egy szekrényt vagy helyiséget a szekrények és helyiségek fájának sorrendjében: egy másik elé vagy mögé (a sorolt szekrényt a szekrénysorán belül, újra sorolva, vagy a szekrénysorral együtt; a helyiséget a helyiségek között, a másik szintjére)
 Moves one end of a wire: it leaves what it is connected to and connects to what it meets; the wire stays square	Egy vezeték egyik végét mozgatja: leválik arról, amihez csatlakozik, és csatlakozik ahhoz, amibe ütközik; a vezeték derékszögű marad
@@ -915,6 +926,7 @@ No sky is \"{}\": clear, partly_cloudy or overcast	Nincs ilyen ég: \"{}\": clea
 No source {}	Nincs {} forrás
 No standard of the project has {} {}	A projekt egyik szabványában sincs {} {}
 No standard size of {} holds the layout of {}	A(z) {} egyik szabványos mérete sem fogadja be a(z) {} elrendezését
+No symbol, wire or cable definition line with id {} on this page	Ezen az oldalon nincs {} azonosítójú szimbólum, vezeték vagy kábeldefiníciós vonal
 No text with id {}	Nincs {} azonosítójú szöveg
 No three wires meet at {} / {} mm: give the direction of the stem	A(z) {} / {} mm pontban nem találkozik három vezeték: adja meg a szár irányát
 No transformer: set {} first	Nincs transzformátor: előbb állítsa be ezt: {}
@@ -952,6 +964,7 @@ Numbers the pages with a start value and step; released pages keep their name	Sz
 Numbers the terminals of a strip 1 … n in strip order; non-numeric designations such as PE stay	Lécsorrendben 1 … n számozza egy léc sorkapcsait; a nem numerikus megnevezések, például PE, megmaradnak
 Numbers the wires by the numbering scheme of the project	A projekt számozási sémája szerint számozza a vezetékeket
 OPTION=value, OPTION!=value, OPTION=a|b joined by & (empty: always)	OPTION=érték, OPTION!=érték, OPTION=a|b, & jellel összekapcsolva (üres: mindig)
+Object {} has no text field {}	A(z) {} objektumnak nincs {} szövegmezője
 Objects of the open project repeat an id: repair them first (Verify project, check_project_data with repair)	A megnyitott projekt objektumai ismétlik az azonosítót: előbb javítsa ki őket (Projekt ellenőrzése, check_project_data a repair beállítással)
 Observer: its id as list_lighting shows it	Megfigyelő: azonosítója, ahogy a list_lighting mutatja
 Offset of the cable tag shown at the wire from its automatic place, one point [dx, dy] in mm (no point = automatic)	A vezetéknél megjelenített kábelazonosító eltolása az automatikus helyétől, egy pont [dx, dy] mm-ben (nincs pont = automatikus)
@@ -984,6 +997,7 @@ Only the pages of this structure node, e.g. =A1, +L1 or =A1+L1	Csak ennek a stru
 Only the pages of this work area (list_structure)	Csak ennek a munkaterületnek az oldalai (list_structure)
 Only the settings that come from this level: default, company, workstation, user or project	Csak az erről a szintről származó beállítások: default, company, workstation, user vagy project
 Only the symbols of this device or the cable definitions of this cable (its tag)	Csak ennek az eszköznek a szimbólumai vagy ennek a kábelnek a kábeldefiníciói (a jelölése)
+Only the texts of this symbol, wire or cable definition line	Csak ennek a szimbólumnak, vezetéknek vagy kábeldefiníciós vonalnak a szövegei
 Only these devices (tags separated by commas)	Csak ezek a készülékek (vesszővel elválasztott azonosítók)
 Only these identifying letters (separated by commas, e.g. K,Q)	Csak ezek a kódbetűk (vesszővel elválasztva, pl. K,Q)
 Only these items, as <kind>:<key> separated by commas (the names the answer lists). An item marked uncertain is sent only when named here: the history does not show that its state was made from the one in the master library, which sending overwrites for everyone	Csak ezek az elemek, <kind>:<key> alakban, vesszővel elválasztva (a válaszban felsorolt nevek). Az uncertain jelölésű elem csak akkor kerül elküldésre, ha itt szerepel: az előzmények nem mutatják, hogy az állapota a törzskönyvtárban lévőből készült, amelyet a küldés mindenkinél felülír
@@ -1446,6 +1460,7 @@ Take the light distribution away	A fényeloszlás eltávolítása
 Take the year of weather away	Az időjárási év eltávolítása
 Takes a piece of furniture out of its room	Kiveszi a bútort a helyiségéből
 Takes a task area out of its room	Kiveszi a látási feladat területét a helyiségéből
+Takes a text of a symbol, wire or cable definition line back to its automatic place and settings; without a field only the places of the tag, the label or name, the cross reference and the texts of the graphics of a symbol	Egy szimbólum, vezeték vagy kábeldefiníciós vonal szövegét visszaállítja automatikus helyére és beállításaira; mező nélkül csak egy szimbólum jelének, nevének, kereszthivatkozásának és grafikus szövegeinek helyét
 Takes an escape route off its level	Eltávolít egy menekülési útvonalat a szintjéről
 Takes an observer out of its room	Kiveszi a megfigyelőt a helyiségéből
 Takes over an enclosure configured in the configurator of the enclosure maker (JSON): system, size, components, accessories and cutouts	Átvesz egy szekrénygyártó konfigurátorában konfigurált szekrényt (JSON): rendszer, méret, komponensek, tartozékok és kivágások
@@ -1462,6 +1477,7 @@ Terminal designation to put it before; without it: at the end	Annak a sorkapocsn
 Terminal designation, or the key of a terminal on a level set on its symbol (3@2)	Sorkapocs megnevezése, vagy a szimbólumon megadott szinten lévő sorkapocs kulcsa (3@2)
 Terminal designations in strip order, separated by commas	Sorkapocs-megnevezések lécsorrendben, vesszővel elválasztva
 Terminal order, levels, jumpers, spare terminals and accessories	Sorkapocssorrend, szintek, áthidalások, tartalék sorkapcsok és tartozékok
+Text field as list_text_fields names it: tag, prop:<n>, pin:<n>, only_pin, name, cross_reference, contact_image, symbol:<n>, label:<n>, core, cable or cable_definition	Szövegmező, ahogyan a list_text_fields megnevezi: tag, prop:<n>, pin:<n>, only_pin, name, cross_reference, contact_image, symbol:<n>, label:<n>, core, cable vagy cable_definition
 Text height in mm (0: fitted to the page)	Szövegmagasság mm-ben (0: az oldalhoz igazítva)
 Text height in mm (default 3.5)	Szövegmagasság mm-ben (alapértelmezés: 3.5)
 Text in id, name or order number	Szöveg az azonosítóban, a névben vagy a rendelési számban
@@ -1520,8 +1536,8 @@ The name of a view definition must be snake_case: {}	A nézetdefiníció nevéne
 The name of that file	Ennek a fájlnak a neve
 The number of copies must be between 1 and 100	A másolatok száma 1 és 100 között legyen
 The number of cores must be from 1 to 60	Az erek száma 1 és 60 között legyen
+The number of the first rung of the ladder (default 1)	A létra első létrafokának száma (alapértelmezés: 1)
 The ordered standards of the project that library items are looked up in, first match down to General	A projekt rendezett szabványai, amelyekben a könyvtárelemeket keresik, az első találattól a General-ig
-The page is released	Az oldal kiadva
 The pages to move (names separated by commas)	Az áthelyezendő oldalak (nevek vesszővel elválasztva)
 The plinth height must not be negative	A lábazat magassága nem lehet negatív
 The plot frame {} is in use	A(z) {} rajzkeret használatban van
@@ -1548,6 +1564,7 @@ The report definition {} is used by {}: after this change no standard of the pro
 The report scheme {} is used by {}: after this change no standard of the project would have it	A(z) {} kimutatássémát ezek használják: {}. A módosítás után a projekt egyik szabványában sem lenne meg
 The report {} has no column with device tags	A(z) {} jelentésnek nincs készülékazonosítókat tartalmazó oszlopa
 The rotation must be 0, 90, 180 or 270	Az elforgatás csak 0, 90, 180 vagy 270 lehet
+The rung numbers start with the page name (page 20: 2001)	A létrafokok száma az oldalnévvel kezdődik (20. oldal: 2001)
 The scheme names columns the report does not have: {}	A séma olyan oszlopokat nevez meg, amelyek nincsenek a kimutatásban: {}
 The segments in their order: objects with a key (a segment points is compared with the connection points of the item), a name shown for it (default: that of the shipped segment of the key) and the step of new numbers (default 1)	A szegmensek sorrendben: objektumok key kulccsal (a points szegmenst az elem csatlakozási pontjaival veti össze), megjelenített name névvel (alapértelmezés: az adott kulcsú szállított szegmensé) és az új számok step lépésközével (alapértelmezés: 1)
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	A nappali fény hányada, amelyet a szennyeződés az ablakok üvegén meghagy, 0 fölött 1-ig (alapérték 0,9)
@@ -1562,6 +1579,7 @@ The standard; empty takes the pin back	A szabvány; üres esetén megszűnik a r
 The straight line of a crossing: vertical or horizontal (default vertical)	A kereszteződés egyenes vonala: vertical vagy horizontal (alapértelmezés vertical)
 The symbol {} is used by the pages {}: after this change no standard of the project would have it	A(z) {} szimbólumot a(z) {} oldalak használják: e módosítás után a projekt egyik szabványában sem lenne meg
 The symbol {} of the standard {} is shipped with the program: copy it into the project (copy_symbol_to_project), change the copy and copy that into the standard with as = {}	A(z) {} szimbólum a(z) {} szabványban a programmal érkezik: másolja a projektbe (copy_symbol_to_project), módosítsa a másolatot, és másolja azt a szabványba ezzel: as = {}
+The text has no ladder rungs: give rungs	A szövegnek nincsenek létrafokai: adja meg a rungs értékét
 The text height must be at least 0.5 mm	A szövegmagasságnak legalább 0,5 mm-nek kell lennie
 The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	A nézet egyes beviteleibe írt szöveg a bevitel neve szerint, pl. {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	A mozgás ideje 0,01 és 3600 s között legyen
@@ -1674,6 +1692,7 @@ Unknown state: {}	Ismeretlen állapot: {}
 Unknown station kind: {}	Ismeretlen állomásfajta: {}
 Unknown table: {}	Ismeretlen táblázat: {}
 Unknown termination: {}	Ismeretlen lezárás: {}
+Unknown text field: {} (tag, prop:<n>, pin:<n>, only_pin, name, cross_reference, contact_image, symbol:<n>, label:<n>, core, cable or cable_definition)	Ismeretlen szövegmező: {} (tag, prop:<n>, pin:<n>, only_pin, name, cross_reference, contact_image, symbol:<n>, label:<n>, core, cable vagy cable_definition)
 Unknown units: {} (mm, in or fraction)	Ismeretlen mértékegység: {} (mm, in vagy fraction)
 Unknown value for per: {} (connection or wire)	Ismeretlen per érték: {} (connection vagy wire)
 Unknown vertical anchor: {}	Ismeretlen függőleges horgony: {}
@@ -1717,6 +1736,7 @@ Width in mm	Szélesség mm-ben
 Width of the letters to their usual width, 0.1 … 10 (0.8: narrow lettering; default 1)	A betűk szélessége a szokásos szélességükhöz képest, 0,1 … 10 (0,8: keskeny írás; alapértelmezett 1)
 Width of the path in mm (default 50)	Az út szélessége mm-ben (alapértelmezés: 50)
 Width of the route in mm, 500 to 2000 (default 1000)	Az útvonal szélessége mm-ben, 500–2000 (alapérték 1000)
+Width of the row strip in mm (2 to 20); null or equal to strip: as the column strip	A sorsáv szélessége mm-ben (2–20); null vagy strip értékével egyenlő: mint az oszlopsáv
 Width, depth and height of a room are at least {} mm	A helyiség szélessége, mélysége és magassága legalább {} mm
 Width, height and depth of an enclosure are at least {} mm	A szekrény szélessége, magassága és mélysége legalább {} mm
 Window: its id as list_lighting shows it	Ablak: azonosítója, ahogy a list_lighting mutatja

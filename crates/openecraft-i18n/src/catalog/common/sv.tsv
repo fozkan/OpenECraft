@@ -69,6 +69,7 @@ CPU	CPU
 Cable	Kabel
 Cable clamp rail	Kabelfästskena
 Cable core	Kabelledare
+Cable definition	Kabeldefinition
 Cable duct	Kabelkanal
 Cable overview	Kabelöversikt
 Cable tag	Kabelbeteckning
@@ -91,6 +92,7 @@ Centre point	Centrum
 Centred	Centrerad
 Certificates	Certifikat
 Change	Ändring
+Changed	Ändrad
 Changing the data or the results afterwards takes the signature away.	Ändras data eller resultat i efterhand tas signaturen bort.
 Channel	Kanal
 Characteristic	Karakteristik
@@ -229,6 +231,7 @@ EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is 
 ERP number	ERP-nummer
 Earth electrode resistance RA (Ω)	Jordtagsresistans RA (Ω)
 Edit	Redigera
+Edit cover sheet layout	Redigera försättsbladets layout
 Editor	Redigerare
 Electrical engineering	Elektroteknik
 Electrical separation	Elektrisk separation
@@ -276,6 +279,7 @@ Fluid device	Fluidapparat
 Fluid device groups	Fluidapparatgrupper
 Fluid netlist	Fluidnätlista
 Format	Format
+Forms and frames	Formulär och ramar
 Frame	Ram
 Frequency	Frekvens
 Frequency converter	Frekvensomriktare
@@ -574,6 +578,7 @@ Operating pressure	Drifttryck
 Option {}: {} is not one of its choices	Alternativ {}: {} är inte ett av dess val
 Order number	Beställningsnummer
 Orientation	Orientering
+Origin	Ursprung
 Other	Övrigt
 Other aspect	Annan aspekt
 Outer diameter	Ytterdiameter
@@ -994,6 +999,7 @@ Update	Uppdatera
 Upload	Ladda upp
 Uploading {}…	Laddar upp {}…
 Use	Användning
+Used	Används
 User	Användare
 User name	Användarnamn
 Users	Användare

@@ -304,7 +304,7 @@ impl Editor {
                     None if ctrl => {
                         // Ctrl-click on another symbol or wire: its fields are shown too.
                         let page = &prj.pages[page_i];
-                        if let Some(id) = self.hit_for_action(prj, page_i, w).filter(|id| page.symbols.iter().any(|s| s.id == *id) || page.wires.iter().any(|x| x.id == *id)) {
+                        if let Some(id) = self.hit_for_action(prj, page_i, w).filter(|id| page.symbols.iter().any(|s| s.id == *id) || page.wires.iter().any(|x| x.id == *id) || page.cable_defs.iter().any(|c| c.id == *id)) {
                             self.selection.insert(id);
                             self.text_owners.insert(id);
                         }
@@ -313,7 +313,7 @@ impl Editor {
                         // Beside every field: the fields of the symbol or wire clicked are shown
                         // instead, none beside every object; text mode stays on.
                         let page = &prj.pages[page_i];
-                        let picked = self.hit_for_action(prj, page_i, w).filter(|id| page.symbols.iter().any(|s| s.id == *id) || page.wires.iter().any(|x| x.id == *id));
+                        let picked = self.hit_for_action(prj, page_i, w).filter(|id| page.symbols.iter().any(|s| s.id == *id) || page.wires.iter().any(|x| x.id == *id) || page.cable_defs.iter().any(|c| c.id == *id));
                         self.text_active.clear();
                         self.selection = picked.into_iter().collect();
                         self.text_owners = self.selection.clone();
@@ -442,7 +442,7 @@ impl Editor {
     /// While texts are dragged: a line from each to what it belongs to, from the nearest point
     /// of its frame to the nearest point of its symbol, to the middle of the straight wire of its
     /// connection a placed label goes to ([`text_fields::label_segment`]), to the crossing of the wire with its cable definition line for a core text, or
-    /// to the nearest point of that line for the cable tag.
+    /// to the nearest point of that line for the cable tag and the texts of the line itself.
     pub(super) fn drag_anchor_lines(&self, prj: &Project, idx: &Index, an: &Analysis, page_i: usize) -> Vec<(P, P)> {
         let Drag::Prop { moving, .. } = &self.drag else { return Vec::new() };
         let page = &prj.pages[page_i];
@@ -478,6 +478,8 @@ impl Editor {
                         .unwrap_or(crossing),
                     _ => crossing,
                 }
+            } else if let Some(c) = page.cable_defs.iter().find(|c| c.id == h.0) {
+                text_frames::nearest_on(c.a, c.b, middle)
             } else {
                 continue;
             };

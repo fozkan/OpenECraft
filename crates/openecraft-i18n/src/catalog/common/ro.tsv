@@ -69,6 +69,7 @@ CPU	CPU
 Cable	Cablu
 Cable clamp rail	Șină de fixare a cablurilor
 Cable core	Fir de cablu
+Cable definition	Definire cablu
 Cable duct	Canal de cablu
 Cable overview	Prezentare cabluri
 Cable tag	Identificator cablu
@@ -91,6 +92,7 @@ Centre point	Centru
 Centred	Centrat
 Certificates	Certificate
 Change	Modificare
+Changed	Modificat
 Changing the data or the results afterwards takes the signature away.	Modificarea ulterioară a datelor sau rezultatelor anulează semnătura.
 Channel	Canal
 Characteristic	Caracteristică
@@ -229,6 +231,7 @@ EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is 
 ERP number	Număr ERP
 Earth electrode resistance RA (Ω)	Rezistența prizei de pământ RA (Ω)
 Edit	Editare
+Edit cover sheet layout	Editați aspectul paginii de copertă
 Editor	Editor
 Electrical engineering	Electrotehnică
 Electrical separation	Separare electrică
@@ -276,6 +279,7 @@ Fluid device	Dispozitiv de fluid
 Fluid device groups	Grupuri de dispozitive de fluid
 Fluid netlist	Listă de rețele de fluid
 Format	Format
+Forms and frames	Formulare și chenare
 Frame	Cadru
 Frequency	Frecvență
 Frequency converter	Convertizor de frecvență
@@ -574,6 +578,7 @@ Operating pressure	Presiune de lucru
 Option {}: {} is not one of its choices	Opțiunea {}: {} nu este una dintre opțiunile sale de alegere
 Order number	Număr de comandă
 Orientation	Orientare
+Origin	Origine
 Other	Altele
 Other aspect	Alt aspect
 Outer diameter	Diametru exterior
@@ -994,6 +999,7 @@ Update	Actualizare
 Upload	Încărcare
 Uploading {}…	Se încarcă {}…
 Use	Utilizare
+Used	Utilizat
 User	Utilizator
 User name	Nume de utilizator
 Users	Utilizatori

@@ -94,6 +94,7 @@ pub enum Cmd {
     // Insert
     SpecialText,
     PathFunctionText,
+    LadderRungs,
     WireTool,
     TextTool,
     ConnDefTool,
@@ -539,6 +540,7 @@ pub fn changes_page(cmd: Cmd) -> bool {
             | Cmd::JoinCollinear
             | Cmd::SpecialText
             | Cmd::PathFunctionText
+            | Cmd::LadderRungs
             | Cmd::WireTool
             | Cmd::TextTool
             | Cmd::TextMode
@@ -816,6 +818,8 @@ pub static ALL: &[Def] = &[
         .tip(tr_const!("Special text: project and page properties such as {page} or {prop:Name} are filled in when the page is drawn")),
     d(C::PathFunctionText, "path_function_text", tr_const!("Path function text"), I::PathText)
         .tip(tr_const!("Function text of the functions in this column that have none of their own (device list, terminal, plug and PLC diagrams)")),
+    d(C::LadderRungs, "ladder_rungs", tr_const!("Ladder rungs"), I::LadderRungs)
+        .tip(tr_const!("Rung numbers of a ladder diagram at any place of a page: cross references name the symbols to the right of a number by it")),
     d(C::WireTool, "wire_tool", tr_const!("Wire"), I::Wire).keys("W").tip(tr_const!("Draw connections")),
     d(C::TextTool, "text_tool", tr_const!("Text"), I::Text).keys("T").tip(tr_const!("Place text")),
     d(C::ConnDefTool, "connection_definition", tr_const!("Connection definition point"), I::ConnDef)

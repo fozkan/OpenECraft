@@ -67,6 +67,7 @@ CPU	CPU
 Cable	케이블
 Cable clamp rail	케이블 고정 레일
 Cable core	케이블 심선
+Cable definition	케이블 정의
 Cable duct	케이블 덕트
 Cable overview	케이블 개요
 Cable tag	케이블 태그
@@ -87,6 +88,7 @@ Centre point	중심
 Centred	가운데
 Certificates	인증서
 Change	변경
+Changed	변경됨
 Changing the data or the results afterwards takes the signature away.	나중에 데이터나 결과를 변경하면 서명이 취소됩니다.
 Channel	채널
 Characteristic	특성
@@ -222,6 +224,7 @@ EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is 
 ERP number	ERP 번호
 Earth electrode resistance RA (Ω)	접지 전극 저항 RA (Ω)
 Edit	편집
+Edit cover sheet layout	표지 레이아웃 편집
 Editor	편집자
 Electrical engineering	전기 공학
 Electrical separation	전기적 분리
@@ -269,6 +272,7 @@ Fluid device	유체 장치
 Fluid device groups	유체 장치 그룹
 Fluid netlist	유체 네트 목록
 Format	형식
+Forms and frames	양식 및 프레임
 Frame	프레임
 Frequency	주파수
 Frequency converter	주파수 변환기
@@ -565,6 +569,7 @@ Operating pressure	작동 압력
 Option {}: {} is not one of its choices	옵션 {0}: {1}은(는) 선택 항목에 없습니다
 Order number	주문 번호
 Orientation	방향
+Origin	출처
 Other	기타
 Other aspect	기타 측면
 Outer diameter	외경
@@ -979,6 +984,7 @@ Update	업데이트
 Upload	업로드
 Uploading {}…	{} 업로드 중…
 Use	용도
+Used	사용됨
 User	사용자
 User name	사용자 이름
 Users	사용자

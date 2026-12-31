@@ -548,3 +548,5 @@
 548	project.plc_symbolic_fallback
 549	device.motors_together
 550	project.motors_together
+551	cable.function_text
+552	cable.size

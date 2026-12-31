@@ -238,7 +238,7 @@ pas être modifié : copiez-le pour le modifier. `{rev.status}`,
 révisions et qui a approuvé la dernière révision.
 **Cadres de traçage** : ils fixent le papier, la distance du cadre au bord du papier (à
 gauche et à droite, en haut et en bas séparément si besoin), les colonnes et les lignes
-des renvois et leurs bandes, aussi répétées à droite de la zone de dessin et en dessous
+des renvois et leurs bandes, chacune avec sa taille (`strip`, `row_strip`), aussi répétées à droite de la zone de dessin et en dessous
 (*Repères de lignes aussi à droite*, *Repères de colonnes aussi en bas* ; `set_frame` avec
 `margin_y`, `right_strip`, `bottom_strip`). Un cadre pris dans une norme du projet
 (*Normes* ci-dessous) est listé avec sa norme et ne peut pas être modifié : copiez-le pour

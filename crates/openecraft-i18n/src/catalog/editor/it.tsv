@@ -196,6 +196,7 @@ Adds the workspaces of a file exported on this or another computer; a name in us
 Adds up the prices per currency in the total row below the last row of the report	Somma i prezzi per valuta nella riga del totale sotto l'ultima riga del report
 Adds user defined properties, function definitions and schemes of a property library file	Aggiunge proprietà definite dall'utente, definizioni di funzione e schemi di un file di libreria di proprietà
 Affected pages ({})	Pagine interessate ({})
+After the page (page 20: 2001)	Secondo la pagina (pagina 20: 2001)
 Agent	Agente
 Agents set up with the old token lose access	Gli agenti configurati con il vecchio token perdono l'accesso
 Agents that start a program (Claude Desktop)	Agenti che avviano un programma (Claude Desktop)
@@ -405,7 +406,6 @@ CSV or Excel	CSV o Excel
 CSV or JSON from another system; known numbers are updated	CSV o JSON da un altro sistema; i numeri noti vengono aggiornati
 Cabinets in the room	Armadi nel locale
 Cable accessories	Accessori per cavi
-Cable definition	Definizione cavo
 Cable definition on page {}	Definizione cavo a pagina {}
 Cable definition: draw a line across the wires that are cores of a cable	Definizione cavo: traccia una linea attraverso i conduttori che sono anime di un cavo
 Cable end reserve	Riserva per estremità cavo
@@ -434,7 +434,6 @@ Change project properties of the selected projects	Modifica le proprietà di pro
 Change request	Richiesta di modifica
 Change requests	Richieste di modifica
 Change requests (CSV, JSON)	Richieste di modifica (CSV, JSON)
-Changed	Modificato
 Changed against the frozen routes:	Modificato rispetto ai percorsi congelati:
 Changed by another user before you got the lock	Modificato da un altro utente prima che tu ottenessi il blocco
 Changed by another user in the meantime: {}. Your version is kept in the Project server pane.	Modificato nel frattempo da un altro utente: {}. La tua versione resta nel pannello Server di progetto.
@@ -885,6 +884,7 @@ Discard the corrected tags	Scarta le sigle corrette
 Disconnection of distribution circuits	Interruzione dei circuiti di distribuzione
 Disconnection of final circuits	Interruzione dei circuiti terminali
 Distance	Distanza
+Distance between rungs (mm)	Distanza tra i pioli (mm)
 Distance from devices, rails and busbars	Distanza da dispositivi, guide e sbarre
 Distance in mm	Distanza in mm
 Distance of signals and fluids from power	Distanza di segnali e fluidi dalla potenza
@@ -1154,6 +1154,7 @@ Finish or cancel the drawing, then back to selecting	Terminare o annullare il di
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	Le modifiche concluse di un progetto aperto dal server di progetto vi vengono salvate automaticamente; un inserimento in corso viene salvato appena è concluso. I blocchi restano. Salva (Ctrl+S) continua a salvare subito.
 First of the list	Prima dell'elenco
 First row	Prima riga
+First rung	Primo piolo
 First value	Primo valore
 Fit all plastic covers	Monta tutte le coperture in plastica
 Fit into the drawing area	Adatta all'area di disegno
@@ -1303,6 +1304,7 @@ Height above sea level	Quota sul livello del mare
 Height above the floor	Altezza dal pavimento
 Height above the plate	Altezza sopra la piastra
 Height of its lower edge above the floor: a shelf on a wall, a cabinet that hangs	Altezza del suo bordo inferiore dal pavimento: una mensola a parete, un pensile
+Height of the column strip	Altezza della banda delle colonne
 Height of the eyes	Altezza degli occhi
 Height of the lower edge of the modules above the ground	Altezza del bordo inferiore dei moduli dal suolo
 Height of the plinth, 0 without plinth	Altezza dello zoccolo, 0 senza zoccolo
@@ -1523,6 +1525,7 @@ LM Studio (on this computer)	LM Studio (su questo computer)
 Label (grey)	Etichetta (grigia)
 Label field	Campo etichetta
 Labeling scheme	Schema di marcatura
+Ladder rungs	Pioli della scala
 Landscape	Orizzontale
 Large dot	Punto grande
 Large points	Punti grandi
@@ -1992,6 +1995,7 @@ Number cores	Numera anime
 Number devices	Numera dispositivi
 Number of points	Numero di punti
 Number of recently used entries	Numero di voci usate di recente
+Number of rungs	Numero di pioli
 Number prefix	Prefisso numero
 Number wires	Numera conduttori
 Number within the section if the target is in the same section	Numero nella sezione se la destinazione è nella stessa sezione
@@ -2115,7 +2119,6 @@ Orbit direction	Direzione di rotazione
 Orbit the 3D view	Ruotare la vista 3D
 Order	Ordine
 Ordinary cable	Cavo normale
-Origin	Origine
 Origin of the plant	Origine dell'impianto
 Origin x	Origine x
 Origin y	Origine y
@@ -2567,6 +2570,7 @@ Reset	Reimposta
 Reset all to the defaults	Ripristina tutto ai valori predefiniti
 Reset base point	Reimposta punto base
 Reset pane layout	Reimposta disposizione dei riquadri
+Reset shield position	Reimposta posizione dello schermo
 Reset text position	Reimposta posizione del testo
 Reset the ribbon	Ripristina la barra multifunzione
 Reset to automatic placement	Ripristina il posizionamento automatico
@@ -2659,6 +2663,7 @@ Run the simulation first	Avvia prima la simulazione
 Run the simulation to operate the push buttons and switches on the page and to see which wires are live.	Avvia la simulazione per azionare i pulsanti e gli interruttori sulla pagina e vedere quali conduttori sono in tensione.
 Run the simulation to record its timing diagram.	Avvia la simulazione per registrarne il diagramma temporale.
 Run the simulation to watch the inputs, outputs and variables of the PLC and to set them by hand.	Avvia la simulazione per osservare gli ingressi, le uscite e le variabili del PLC e impostarli a mano.
+Rung numbers of a ladder diagram at any place of a page: cross references name the symbols to the right of a number by it	Numeri dei pioli di uno schema a contatti in qualsiasi punto di una pagina: i riferimenti incrociati indicano con esso i simboli a destra di un numero
 Runs through {} points	Passa per {} punti
 SVG drawing	Disegno SVG
 Safety functions of ISO 13849-1: each subsystem (input, logic, output) with the devices of a channel, its category, diagnostic coverage and operations per year. Devices count with PL / PFHd, MTTFd or B10d of their parts.	Funzioni di sicurezza della ISO 13849-1: ogni sottosistema (ingresso, logica, uscita) con i dispositivi di un canale, la sua categoria, la copertura diagnostica e le manovre all'anno. I dispositivi contano con PL / PFHd, MTTFd o B10d dei loro articoli.
@@ -3529,7 +3534,6 @@ Use for all pages	Usa per tutte le pagine
 Use key	Usa chiave
 Use the project's list	Usa l'elenco del progetto
 Use the title bar of the system	Usa la barra del titolo del sistema
-Used	Utilizzato
 Used by {} pages	Utilizzata da {} pagine
 Used on {} of {} pages	Utilizzato in {} di {} pagine
 User / group	Utente / gruppo
@@ -3636,6 +3640,7 @@ Width / height (mm)	Larghezza / altezza (mm)
 Width factor	Fattore di larghezza
 Width of the left leaf; the right one takes the rest of the front	Larghezza dell'anta sinistra; la destra occupa il resto del fronte
 Width of the letters to their usual width (0.8: narrow lettering)	Larghezza delle lettere rispetto alla loro larghezza abituale (0,8: scrittura stretta)
+Width of the row strip	Larghezza della banda delle righe
 Width × depth	Larghezza × profondità
 Width × height	Larghezza × altezza
 Width × height (mm)	Larghezza × altezza (mm)
@@ -3827,6 +3832,7 @@ with bus cables	con cavi bus
 x y	x y
 x y from the base point · @dx dy or @length<angle from the last point · !x y on the page (always mm, also in grid units; degrees counter-clockwise) · Enter on the empty field ends the shape	x y dal punto base · @dx dy o @lunghezza<angolo dall'ultimo punto · !x y sulla pagina (sempre mm, anche in unità di griglia; gradi in senso antiorario) · Invio nel campo vuoto termina la forma
 x {}, z {}	x {}, z {}
+{rung} in the text is the number of the rung.	{rung} nel testo è il numero del piolo.
 {}   {} m east, {} m north of the reference point	{}   {} m a est, {} m a nord del punto di riferimento
 {}  (door)	{}  (porta)
 {}  (free)	{}  (libero)

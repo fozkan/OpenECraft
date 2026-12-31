@@ -1553,7 +1553,7 @@ pub fn function_held(prj: &Project, limits: &PageLimits<'_>, page: usize, s: &Sy
 }
 
 /// The open edits for what the user did in a property grid.
-fn grid_edits(object: &properties::Object, edits: Vec<properties_ui::GridEdit>) -> Vec<Open> {
+pub(super) fn grid_edits(object: &properties::Object, edits: Vec<properties_ui::GridEdit>) -> Vec<Open> {
     edits
         .into_iter()
         .map(|edit| match edit {

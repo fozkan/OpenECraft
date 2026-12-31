@@ -196,6 +196,7 @@ Adds the workspaces of a file exported on this or another computer; a name in us
 Adds up the prices per currency in the total row below the last row of the report	Soma os preços por moeda na linha de total abaixo da última linha do relatório
 Adds user defined properties, function definitions and schemes of a property library file	Adiciona propriedades definidas pelo usuário, definições de função e esquemas de um arquivo de biblioteca de propriedades
 Affected pages ({})	Páginas afetadas ({})
+After the page (page 20: 2001)	Conforme a página (página 20: 2001)
 Agent	Agente
 Agents set up with the old token lose access	Agentes configurados com o token antigo perdem o acesso
 Agents that start a program (Claude Desktop)	Agentes que iniciam um programa (Claude Desktop)
@@ -405,7 +406,6 @@ CSV or Excel	CSV ou Excel
 CSV or JSON from another system; known numbers are updated	CSV ou JSON de outro sistema; os números conhecidos são atualizados
 Cabinets in the room	Armários na sala
 Cable accessories	Acessórios de cabo
-Cable definition	Definição de cabo
 Cable definition on page {}	Definição de cabo na página {}
 Cable definition: draw a line across the wires that are cores of a cable	Definição de cabo: desenhe uma linha atravessando os fios que são veias de um cabo
 Cable end reserve	Reserva por extremidade de cabo
@@ -434,7 +434,6 @@ Change project properties of the selected projects	Alterar propriedades de proje
 Change request	Solicitação de alteração
 Change requests	Solicitações de alteração
 Change requests (CSV, JSON)	Solicitações de alteração (CSV, JSON)
-Changed	Alterado
 Changed against the frozen routes:	Alterado em relação às rotas congeladas:
 Changed by another user before you got the lock	Alterado por outro usuário antes de você obter o bloqueio
 Changed by another user in the meantime: {}. Your version is kept in the Project server pane.	Alterado por outro usuário nesse meio-tempo: {}. Sua versão fica guardada no painel Servidor de projetos.
@@ -885,6 +884,7 @@ Discard the corrected tags	Descartar os identificadores corrigidos
 Disconnection of distribution circuits	Seccionamento de circuitos de distribuição
 Disconnection of final circuits	Seccionamento de circuitos terminais
 Distance	Distância
+Distance between rungs (mm)	Distância entre os degraus (mm)
 Distance from devices, rails and busbars	Distância de dispositivos, trilhos e barramentos
 Distance in mm	Distância em mm
 Distance of signals and fluids from power	Distância dos sinais e fluidos em relação à potência
@@ -1154,6 +1154,7 @@ Finish or cancel the drawing, then back to selecting	Concluir ou cancelar o dese
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	As alterações concluídas de um projeto aberto do servidor de projetos são salvas nele automaticamente; uma entrada em andamento é salva assim que é concluída. Os bloqueios são mantidos. Salvar (Ctrl+S) continua salvando imediatamente.
 First of the list	Primeira da lista
 First row	Primeira linha
+First rung	Primeiro degrau
 First value	Primeiro valor
 Fit all plastic covers	Montar todas as tampas plásticas
 Fit into the drawing area	Ajustar à área de desenho
@@ -1303,6 +1304,7 @@ Height above sea level	Altitude
 Height above the floor	Altura acima do piso
 Height above the plate	Altura acima da placa
 Height of its lower edge above the floor: a shelf on a wall, a cabinet that hangs	Altura de sua borda inferior acima do piso: uma prateleira em uma parede, um armário suspenso
+Height of the column strip	Altura da faixa de colunas
 Height of the eyes	Altura dos olhos
 Height of the lower edge of the modules above the ground	Altura da borda inferior dos módulos acima do solo
 Height of the plinth, 0 without plinth	Altura da base, 0 sem base
@@ -1523,6 +1525,7 @@ LM Studio (on this computer)	LM Studio (neste computador)
 Label (grey)	Rótulo (cinza)
 Label field	Campo de rótulo
 Labeling scheme	Esquema de etiquetagem
+Ladder rungs	Degraus da escada
 Landscape	Paisagem
 Large dot	Ponto grande
 Large points	Pontos grandes
@@ -1992,6 +1995,7 @@ Number cores	Numerar veias
 Number devices	Numerar dispositivos
 Number of points	Número de pontos
 Number of recently used entries	Número de entradas usadas recentemente
+Number of rungs	Número de degraus
 Number prefix	Prefixo de número
 Number wires	Numerar fios
 Number within the section if the target is in the same section	Número na seção se o destino estiver na mesma seção
@@ -2115,7 +2119,6 @@ Orbit direction	Direção de rotação
 Orbit the 3D view	Orbitar a vista 3D
 Order	Ordem
 Ordinary cable	Cabo comum
-Origin	Origem
 Origin of the plant	Origem da instalação
 Origin x	Origem x
 Origin y	Origem y
@@ -2567,6 +2570,7 @@ Reset	Redefinir
 Reset all to the defaults	Redefinir tudo para os padrões
 Reset base point	Redefinir ponto base
 Reset pane layout	Redefinir disposição dos painéis
+Reset shield position	Redefinir posição da blindagem
 Reset text position	Redefinir posição do texto
 Reset the ribbon	Redefinir a faixa de opções
 Reset to automatic placement	Voltar ao posicionamento automático
@@ -2659,6 +2663,7 @@ Run the simulation first	Inicie a simulação primeiro
 Run the simulation to operate the push buttons and switches on the page and to see which wires are live.	Inicie a simulação para acionar os botões e as chaves na página e ver quais fios estão energizados.
 Run the simulation to record its timing diagram.	Inicie a simulação para registrar seu diagrama de tempo.
 Run the simulation to watch the inputs, outputs and variables of the PLC and to set them by hand.	Inicie a simulação para observar as entradas, saídas e variáveis do CLP e defini-las manualmente.
+Rung numbers of a ladder diagram at any place of a page: cross references name the symbols to the right of a number by it	Números dos degraus de um diagrama ladder em qualquer lugar de uma página: as referências cruzadas indicam por ele os símbolos à direita de um número
 Runs through {} points	Passa por {} pontos
 SVG drawing	Desenho SVG
 Safety functions of ISO 13849-1: each subsystem (input, logic, output) with the devices of a channel, its category, diagnostic coverage and operations per year. Devices count with PL / PFHd, MTTFd or B10d of their parts.	Funções de segurança da ISO 13849-1: cada subsistema (entrada, lógica, saída) com os dispositivos de um canal, sua categoria, cobertura de diagnóstico e manobras por ano. Os dispositivos contam com PL / PFHd, MTTFd ou B10d de suas peças.
@@ -3529,7 +3534,6 @@ Use for all pages	Usar para todas as páginas
 Use key	Usar chave
 Use the project's list	Usar a lista do projeto
 Use the title bar of the system	Usar a barra de título do sistema
-Used	Usado
 Used by {} pages	Usado por {} páginas
 Used on {} of {} pages	Usado em {} de {} páginas
 User / group	Usuário / grupo
@@ -3636,6 +3640,7 @@ Width / height (mm)	Largura / altura (mm)
 Width factor	Fator de largura
 Width of the left leaf; the right one takes the rest of the front	Largura da folha esquerda; a direita ocupa o resto da frente
 Width of the letters to their usual width (0.8: narrow lettering)	Largura das letras em relação à sua largura habitual (0,8: letras estreitas)
+Width of the row strip	Largura da faixa de linhas
 Width × depth	Largura × profundidade
 Width × height	Largura × altura
 Width × height (mm)	Largura × altura (mm)
@@ -3827,6 +3832,7 @@ with bus cables	com cabos de barramento
 x y	x y
 x y from the base point · @dx dy or @length<angle from the last point · !x y on the page (always mm, also in grid units; degrees counter-clockwise) · Enter on the empty field ends the shape	x y a partir do ponto base · @dx dy ou @comprimento<ângulo a partir do último ponto · !x y na página (sempre mm, também em unidades de grade; graus no sentido anti-horário) · Enter no campo vazio termina a forma
 x {}, z {}	x {}, z {}
+{rung} in the text is the number of the rung.	{rung} no texto é o número do degrau.
 {}   {} m east, {} m north of the reference point	{}   {} m a leste, {} m ao norte do ponto de referência
 {}  (door)	{}  (porta)
 {}  (free)	{}  (livre)

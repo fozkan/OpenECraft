@@ -193,6 +193,7 @@ Adds the workspaces of a file exported on this or another computer; a name in us
 Adds up the prices per currency in the total row below the last row of the report	レポートの最終行の下の合計行に通貨ごとの価格の合計を表示します
 Adds user defined properties, function definitions and schemes of a property library file	プロパティライブラリファイルのユーザー定義プロパティ、機能定義、スキームを追加します
 Affected pages ({})	影響を受けるページ ({})
+After the page (page 20: 2001)	ページに続ける (ページ 20: 2001)
 Agent	エージェント
 Agents set up with the old token lose access	古いトークンで設定したエージェントはアクセスできなくなります
 Agents that start a program (Claude Desktop)	プログラムを起動するエージェント (Claude Desktop)
@@ -395,7 +396,6 @@ CSV or Excel	CSV または Excel
 CSV or JSON from another system; known numbers are updated	他のシステムからの CSV または JSON。既知の番号は更新されます
 Cabinets in the room	部屋内の盤
 Cable accessories	ケーブル付属品
-Cable definition	ケーブル定義
 Cable definition on page {}	ページ {} のケーブル定義
 Cable definition: draw a line across the wires that are cores of a cable	ケーブル定義: ケーブルの心線となる電線を横切る線を描画します
 Cable end reserve	ケーブル端の余長
@@ -422,7 +422,6 @@ Change project properties of the selected projects	選択したプロジェク�
 Change request	変更依頼
 Change requests	変更依頼
 Change requests (CSV, JSON)	変更依頼 (CSV、JSON)
-Changed	変更
 Changed against the frozen routes:	固定されたルートからの変更:
 Changed by another user before you got the lock	ロックを取得する前に別のユーザーが変更しました
 Changed by another user in the meantime: {}. Your version is kept in the Project server pane.	その間に別のユーザーが変更しました: {}。あなたの版はプロジェクトサーバーのペインに保管されています。
@@ -860,6 +859,7 @@ Discard the corrected tags	修正したタグを破棄
 Disconnection of distribution circuits	分岐回路の遮断
 Disconnection of final circuits	最終回路の遮断
 Distance	距離
+Distance between rungs (mm)	ラングの間隔 (mm)
 Distance from devices, rails and busbars	デバイス、レール、ブスバーからの距離
 Distance in mm	距離 (mm)
 Distance of signals and fluids from power	信号と流体の動力からの距離
@@ -1123,6 +1123,7 @@ Finish or cancel the drawing, then back to selecting	描画を終了またはキ
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	プロジェクトサーバーから開いたプロジェクトの完了した変更は、自動的にサーバーに保存されます。入力中の内容は完了後に保存されます。ロックは保持されます。保存 (Ctrl+S) は引き続きただちに保存します。
 First of the list	リストの最初
 First row	最初の行
+First rung	最初のラング
 First value	最初の値
 Fit all plastic covers	すべての樹脂カバーを取り付ける
 Fit into the drawing area	作図領域に合わせる
@@ -1270,6 +1271,7 @@ Height above sea level	標高
 Height above the floor	床面からの高さ
 Height above the plate	板からの高さ
 Height of its lower edge above the floor: a shelf on a wall, a cabinet that hangs	下端の床からの高さ: 壁の棚、吊り戸棚
+Height of the column strip	列の区域帯の高さ
 Height of the eyes	目の高さ
 Height of the lower edge of the modules above the ground	地面からのモジュール下端の高さ
 Height of the plinth, 0 without plinth	台座の高さ (0 は台座なし)
@@ -1481,6 +1483,7 @@ LM Studio (on this computer)	LM Studio (このコンピューター上)
 Label (grey)	ラベル (グレー)
 Label field	ラベルフィールド
 Labeling scheme	ラベリングスキーム
+Ladder rungs	ラダーのラング
 Landscape	横
 Large dot	大きい点
 Large points	大きい点
@@ -1934,6 +1937,7 @@ Number cores	心線に番号を付ける
 Number devices	デバイスに番号を付ける
 Number of points	点の数
 Number of recently used entries	最近使用した項目の数
+Number of rungs	ラング数
 Number prefix	番号のプレフィックス
 Number wires	電線に番号を付ける
 Numbering	番号付け
@@ -2053,7 +2057,6 @@ Orbit direction	回転方向
 Orbit the 3D view	3D ビューを回転
 Order	順序
 Ordinary cable	通常のケーブル
-Origin	発生元
 Origin of the plant	設備の原点
 Origin x	原点 x
 Origin y	原点 y
@@ -2486,6 +2489,7 @@ Reset	リセット
 Reset all to the defaults	すべて既定値にリセット
 Reset base point	基点をリセット
 Reset pane layout	パネル配置をリセット
+Reset shield position	シールドの位置をリセット
 Reset text position	テキスト位置をリセット
 Reset the ribbon	リボンをリセット
 Reset to automatic placement	自動配置に戻す
@@ -2577,6 +2581,7 @@ Run the simulation first	先にシミュレーションを開始してくださ�
 Run the simulation to operate the push buttons and switches on the page and to see which wires are live.	シミュレーションを開始すると、ページ上の押しボタンやスイッチを操作し、どの電線が通電しているかを確認できます。
 Run the simulation to record its timing diagram.	シミュレーションを開始すると、タイムチャートが記録されます。
 Run the simulation to watch the inputs, outputs and variables of the PLC and to set them by hand.	シミュレーションを開始すると、PLC の入力、出力、変数を監視し、手動で設定できます。
+Rung numbers of a ladder diagram at any place of a page: cross references name the symbols to the right of a number by it	ページの任意の位置に置くラダー図のラング番号: 番号の右にあるシンボルは相互参照でその番号で示されます
 Runs through {} points	{} 個の点を通過
 SVG drawing	SVG 図面
 Safety functions of ISO 13849-1: each subsystem (input, logic, output) with the devices of a channel, its category, diagnostic coverage and operations per year. Devices count with PL / PFHd, MTTFd or B10d of their parts.	ISO 13849-1 の安全機能: 各サブシステム (入力、ロジック、出力) と、そのチャンネルのデバイス、カテゴリ、診断範囲、年間動作回数。デバイスは部品の PL / PFHd、MTTFd、または B10d で計算されます。
@@ -3419,7 +3424,6 @@ Use for all pages	すべてのページに使用
 Use key	キーを使用
 Use the project's list	プロジェクトのリストを使用
 Use the title bar of the system	システムのタイトル バーを使う
-Used	使用済み
 Used by {} pages	{} ページで使用
 Used on {} of {} pages	{} / {} ページで使用
 User / group	ユーザー / グループ
@@ -3524,6 +3528,7 @@ Width / height (mm)	幅 / 高さ (mm)
 Width factor	幅係数
 Width of the left leaf; the right one takes the rest of the front	左扉の幅。右扉が前面の残りを占めます
 Width of the letters to their usual width (0.8: narrow lettering)	通常の幅に対する文字の幅（0.8：細い文字）
+Width of the row strip	行の区域帯の幅
 Width × depth	幅 × 奥行
 Width × height	幅 × 高さ
 Width × height (mm)	幅 × 高さ (mm)
@@ -3709,6 +3714,7 @@ with bus cables	バスケーブル付き
 x y	x y
 x y from the base point · @dx dy or @length<angle from the last point · !x y on the page (always mm, also in grid units; degrees counter-clockwise) · Enter on the empty field ends the shape	基点からの x y · 前の点からの @dx dy または @長さ<角度 · ページ上の !x y（常に mm、グリッド単位でも同じ。反時計回りの度） · 空の欄で Enter を押すと図形を終了
 x {}, z {}	x {}, z {}
+{rung} in the text is the number of the rung.	テキスト内の {rung} はラングの番号です。
 {}   {} m east, {} m north of the reference point	{}   基準点から東へ {} m、北へ {} m
 {}  (door)	{}  (扉)
 {}  (free)	{}  (空き)

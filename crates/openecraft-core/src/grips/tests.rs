@@ -309,3 +309,65 @@ fn a_corner_of_a_device_box_with_corners_moves_alone() {
     assert_eq!(prj.to_json(), before, "back where it was");
     assert!(prj.pages[0].symbols.iter().any(|s| s.id == pt && s.pos == p(100.0, 60.0)));
 }
+
+/// A cable definition line over the first two of three wires, its cable with three cores.
+fn cable_line() -> (Project, u64) {
+    let mut prj = Project::default();
+    for (id, x) in [(100, 20.0), (101, 28.0), (102, 36.0)] {
+        prj.pages[0].wires.push(Wire { id, a: p(x, 20.0), b: p(x, 80.0), ..Default::default() });
+    }
+    prj.cables.push(Cable { id: 90, tag: "-W1".into(), cores: "BN BU GNYE".into(), ..Default::default() });
+    prj.fix_next_id();
+    let id = cabledef::add(&mut prj, 0, p(16.0, 48.0), p(32.0, 48.0), "-W1");
+    (prj, id)
+}
+
+fn cores(prj: &Project) -> Vec<&str> {
+    prj.pages[0].wires.iter().map(|w| w.core.as_str()).collect()
+}
+
+#[test]
+fn a_longer_cable_definition_line_gives_the_wires_it_now_crosses_their_cores() {
+    let (mut prj, id) = cable_line();
+    assert_eq!((cores(&prj), grips(&prj, 0, id)), (vec!["BN", "BU", ""], vec![(Grip::Point(0), p(16.0, 48.0)), (Grip::Point(1), p(32.0, 48.0))]));
+    let g = grab(&prj, 0, id, Grip::Point(1)).unwrap();
+    assert!(finish(&mut prj, 0, &g).is_none(), "not moved");
+    drag(&mut prj, 0, &g, p(40.0, 48.0)).unwrap();
+    assert_eq!(cores(&prj), ["BN", "BU", ""], "only the end of the drag assigns");
+    assert_eq!(finish(&mut prj, 0, &g).unwrap().unassigned(), 0);
+    assert_eq!(cores(&prj), ["BN", "BU", "GNYE"]);
+    // Shorter again: the wires no longer crossed keep their cores.
+    let g = grab(&prj, 0, id, Grip::Point(1)).unwrap();
+    drag(&mut prj, 0, &g, p(24.0, 48.0)).unwrap();
+    assert_eq!(finish(&mut prj, 0, &g).unwrap().crossed, [100]);
+    assert_eq!(cores(&prj), ["BN", "BU", "GNYE"]);
+}
+
+#[test]
+fn a_cable_definition_line_keeps_its_length_and_a_missing_core_changes_no_wire() {
+    let (mut prj, id) = cable_line();
+    let g = grab(&prj, 0, id, Grip::Point(1)).unwrap();
+    drag(&mut prj, 0, &g, p(16.0, 48.0)).unwrap();
+    assert_eq!(prj.pages[0].cable_defs[0].b, p(32.0, 48.0), "an end never lands on the other one");
+    prj.cables[0].cores = "BN BU".into();
+    let g = grab(&prj, 0, id, Grip::Point(1)).unwrap();
+    drag(&mut prj, 0, &g, p(40.0, 48.0)).unwrap();
+    let plan = finish(&mut prj, 0, &g).unwrap();
+    assert_eq!((plan.missing, cores(&prj)), (vec![102], vec!["BN", "BU", ""]));
+}
+
+#[test]
+fn the_shield_of_a_cable_definition_line_is_moved_on_its_own() {
+    let (mut prj, id) = cable_line();
+    assert!(grab(&prj, 0, id, Grip::Point(2)).is_none(), "no shield, no grip");
+    prj.pages[0].cable_defs[0].shield = true;
+    let before = prj.clone();
+    let g = grab(&prj, 0, id, Grip::Point(2)).unwrap();
+    assert_eq!(grips(&prj, 0, id)[2].1, p(24.0, 48.0), "at the middle of the line");
+    drag(&mut prj, 0, &g, p(24.0, 60.0)).unwrap();
+    drag(&mut prj, 0, &g, p(28.0, 64.0)).unwrap();
+    assert!(finish(&mut prj, 0, &g).is_none(), "no wire is assigned");
+    assert_eq!(grips(&prj, 0, id)[2].1, p(28.0, 64.0));
+    assert_eq!(std::mem::take(&mut prj.pages[0].cable_defs[0].shield_offset), p(4.0, 16.0));
+    assert_eq!(prj, before, "nothing else changed");
+}

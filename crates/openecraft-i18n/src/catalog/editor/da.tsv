@@ -196,6 +196,7 @@ Adds the workspaces of a file exported on this or another computer; a name in us
 Adds up the prices per currency in the total row below the last row of the report	Lægger priserne sammen pr. valuta i sumrækken under rapportens sidste række
 Adds user defined properties, function definitions and schemes of a property library file	Tilføjer brugerdefinerede egenskaber, funktionsdefinitioner og skemaer fra en egenskabsbiblioteksfil
 Affected pages ({})	Berørte sider ({})
+After the page (page 20: 2001)	Efter siden (side 20: 2001)
 Agent	Agent
 Agents set up with the old token lose access	Agenter, der er sat op med det gamle token, mister adgangen
 Agents that start a program (Claude Desktop)	Agenter, der starter et program (Claude Desktop)
@@ -405,7 +406,6 @@ CSV or Excel	CSV eller Excel
 CSV or JSON from another system; known numbers are updated	CSV eller JSON fra et andet system; kendte numre opdateres
 Cabinets in the room	Skabe i rummet
 Cable accessories	Kabeltilbehør
-Cable definition	Kabeldefinition
 Cable definition on page {}	Kabeldefinition på side {}
 Cable definition: draw a line across the wires that are cores of a cable	Kabeldefinition: Tegn en linje hen over de ledninger, der er ledere i et kabel
 Cable end reserve	Reserve pr. kabelende
@@ -434,7 +434,6 @@ Change project properties of the selected projects	Ændr projektegenskaber for d
 Change request	Ændringsanmodning
 Change requests	Ændringsanmodninger
 Change requests (CSV, JSON)	Ændringsanmodninger (CSV, JSON)
-Changed	Ændret
 Changed against the frozen routes:	Ændret i forhold til de fastlåste føringer:
 Changed by another user before you got the lock	Ændret af en anden bruger, før du fik låsen
 Changed by another user in the meantime: {}. Your version is kept in the Project server pane.	Ændret af en anden bruger i mellemtiden: {}. Din version gemmes i ruden Projektserver.
@@ -885,6 +884,7 @@ Discard the corrected tags	Kassér de rettede betegnelser
 Disconnection of distribution circuits	Udkobling af fordelingskredse
 Disconnection of final circuits	Udkobling af slutkredse
 Distance	Afstand
+Distance between rungs (mm)	Afstand mellem trin (mm)
 Distance from devices, rails and busbars	Afstand fra enheder, skinner og samleskinner
 Distance in mm	Afstand i mm
 Distance of signals and fluids from power	Afstand fra signaler og fluider til kraft
@@ -1154,6 +1154,7 @@ Finish or cancel the drawing, then back to selecting	Afslut eller annullér tegn
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	Afsluttede ændringer i et projekt, der er åbnet fra projektserveren, gemmes der af sig selv; igangværende indtastning gemmes, når den er afsluttet. Låse bevares. Gem (Ctrl+S) gemmer stadig med det samme.
 First of the list	Første på listen
 First row	Første række
+First rung	Første trin
 First value	Første værdi
 Fit all plastic covers	Monter alle plastafdækninger
 Fit into the drawing area	Tilpas til tegneområdet
@@ -1303,6 +1304,7 @@ Height above sea level	Højde over havet
 Height above the floor	Højde over gulvet
 Height above the plate	Højde over pladen
 Height of its lower edge above the floor: a shelf on a wall, a cabinet that hangs	Højde af dets underkant over gulvet: en hylde på en væg, et hængeskab
+Height of the column strip	Højde på kolonnelisten
 Height of the eyes	Øjenhøjde
 Height of the lower edge of the modules above the ground	Højde af modulernes underkant over jorden
 Height of the plinth, 0 without plinth	Soklens højde, 0 uden sokkel
@@ -1523,6 +1525,7 @@ LM Studio (on this computer)	LM Studio (på denne computer)
 Label (grey)	Etiket (grå)
 Label field	Etiketfelt
 Labeling scheme	Mærkningsskema
+Ladder rungs	Stigetrin
 Landscape	Liggende
 Large dot	Stor prik
 Large points	Store punkter
@@ -1992,6 +1995,7 @@ Number cores	Nummerér ledere
 Number devices	Nummerér enheder
 Number of points	Antal punkter
 Number of recently used entries	Antal senest brugte poster
+Number of rungs	Antal trin
 Number prefix	Nummerpræfiks
 Number wires	Nummerér ledninger
 Number within the section if the target is in the same section	Nummer i afsnittet, hvis målet er i samme afsnit
@@ -2115,7 +2119,6 @@ Orbit direction	Rotationsretning
 Orbit the 3D view	Rotér 3D-visningen
 Order	Rækkefølge
 Ordinary cable	Almindeligt kabel
-Origin	Oprindelse
 Origin of the plant	Anlæggets origo
 Origin x	Oprindelse x
 Origin y	Oprindelse y
@@ -2567,6 +2570,7 @@ Reset	Nulstil
 Reset all to the defaults	Nulstil alle til standarderne
 Reset base point	Nulstil basispunkt
 Reset pane layout	Nulstil panelarrangement
+Reset shield position	Nulstil skærmens position
 Reset text position	Nulstil tekstposition
 Reset the ribbon	Nulstil båndet
 Reset to automatic placement	Nulstil til automatisk placering
@@ -2659,6 +2663,7 @@ Run the simulation first	Start simuleringen først
 Run the simulation to operate the push buttons and switches on the page and to see which wires are live.	Start simuleringen for at betjene trykknapperne og afbryderne på siden og se, hvilke ledninger der er spændingsførende.
 Run the simulation to record its timing diagram.	Start simuleringen for at registrere dens tidsdiagram.
 Run the simulation to watch the inputs, outputs and variables of the PLC and to set them by hand.	Start simuleringen for at iagttage PLC'ens indgange, udgange og variabler og sætte dem manuelt.
+Rung numbers of a ladder diagram at any place of a page: cross references name the symbols to the right of a number by it	Trinnumre i et stigediagram et vilkårligt sted på en side: krydshenvisninger angiver symbolerne til højre for et nummer med det
 Runs through {} points	Går gennem {} punkter
 SVG drawing	SVG-tegning
 Safety functions of ISO 13849-1: each subsystem (input, logic, output) with the devices of a channel, its category, diagnostic coverage and operations per year. Devices count with PL / PFHd, MTTFd or B10d of their parts.	Sikkerhedsfunktioner efter ISO 13849-1: hvert delsystem (indgang, logik, udgang) med enhederne i en kanal, dets kategori, diagnostisk dækning og antal koblinger pr. år. Enheder tæller med PL / PFHd, MTTFd eller B10d for deres artikler.
@@ -3529,7 +3534,6 @@ Use for all pages	Brug til alle sider
 Use key	Brug nøgle
 Use the project's list	Brug projektets liste
 Use the title bar of the system	Brug systemets titellinje
-Used	Brugt
 Used by {} pages	Bruges af {} sider
 Used on {} of {} pages	Brugt på {} af {} sider
 User / group	Bruger / gruppe
@@ -3636,6 +3640,7 @@ Width / height (mm)	Bredde / højde (mm)
 Width factor	Breddefaktor
 Width of the left leaf; the right one takes the rest of the front	Bredde af venstre fløj; den højre fylder resten af fronten
 Width of the letters to their usual width (0.8: narrow lettering)	Bogstavernes bredde i forhold til deres sædvanlige bredde (0,8: smal skrift)
+Width of the row strip	Bredde på rækkelisten
 Width × depth	Bredde × dybde
 Width × height	Bredde × højde
 Width × height (mm)	Bredde × højde (mm)
@@ -3827,6 +3832,7 @@ with bus cables	med buskabler
 x y	x y
 x y from the base point · @dx dy or @length<angle from the last point · !x y on the page (always mm, also in grid units; degrees counter-clockwise) · Enter on the empty field ends the shape	x y fra basispunktet · @dx dy eller @længde<vinkel fra det sidste punkt · !x y på siden (altid mm, også i gitterenheder; grader mod uret) · Enter i det tomme felt afslutter formen
 x {}, z {}	x {}, z {}
+{rung} in the text is the number of the rung.	{rung} i teksten er trinnets nummer.
 {}   {} m east, {} m north of the reference point	{}   {} m øst, {} m nord for referencepunktet
 {}  (door)	{}  (dør)
 {}  (free)	{}  (ledig)

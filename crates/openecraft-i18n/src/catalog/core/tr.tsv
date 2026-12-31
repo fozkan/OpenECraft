@@ -433,6 +433,7 @@ Copy ({}) of the archive of {}	{1} tarihli arşivin kopyası ({0})
 Copy ({}) of the archive of {}: {}	{1} tarihli arşivin kopyası ({0}): {2}
 Core {}	Damar {}
 Core {} occurs more than once on cable {}	{1} kablosunda {0} damarı birden fazla kez var
+Cores and cross-section	Damarlar ve kesit
 Cores used	Kullanılan damarlar
 Cores × cross-section	Damar × kesit
 Corner on page {} does not fit its wires: it needs one wire in each of its two directions and no connection point there	Sayfa {} üzerindeki köşe tellerine uymuyor: iki yönünün her birinde bir tel gerekir ve orada bağlantı noktası olmamalı
@@ -446,6 +447,7 @@ Counter switch NO	Sayma şalteri NA
 Country of origin	Menşe ülke
 Cover	Kapak
 Cover and front matter	Kapak ve ön sayfalar
+Cover sheet {} draws the built-in layout – {} ({} › {}, command edit_cover_layout) puts it on the page as texts and a box to change	Kapak sayfası {} yerleşik düzeni çiziyor – {} ({} › {}, edit_cover_layout komutu) onu değiştirilebilir metinler ve bir kutu olarak sayfaya yerleştirir
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Kapak sayfası, içindekiler, fonksiyon ve konumlu şema sayfaları, cihaz listesi, malzeme listesi, klemens ve kablo şemaları
 Create projects	Proje oluştur
 Creation date	Oluşturma tarihi
@@ -2823,6 +2825,10 @@ starts with	ile başlar
 suction	emme
 supply	besleme
 terminals {} – {}	klemensler {} – {}
+the definition of the library symbol has other connection points	kitaplık sembolünün tanımında başka bağlantı noktaları var
+the library symbol is not in the file	kitaplık sembolü dosyada yok
+the macro names no library symbol for it	makro bunun için bir kitaplık sembolü belirtmiyor
+this version cannot read the object	bu sürüm nesneyi okuyamıyor
 through cable passages into the neighbouring enclosure	kablo geçişleri üzerinden komşu panoya
 turquoise	turkuaz
 unlimited	sınırsız

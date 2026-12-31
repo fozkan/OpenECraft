@@ -146,6 +146,7 @@ Category, e.g. coils, contacts, terminals, plc	Categorie, de ex. coils, contacts
 Centre from the rear wall in mm	Centrul de la peretele din spate în mm
 Centre from the top of the enclosure in mm	Centrul de la partea de sus a carcasei în mm
 Changes a T-junction (direction, variant, representation), a corner (arms), a crossing (line, variant, representation) or a bridge (direction, representation)	Modifică o piesă T (direcție, variantă, reprezentare), un colț (brațe), o încrucișare (linie, variantă, reprezentare) sau o punte (direcție, reprezentare)
+Changes a cable definition line: its ends (the wires it crosses then take free cores as when it is drawn, those it no longer crosses keep theirs) and the properties of the cable shown at it	Modifică o linie de definire a cablului: capetele ei (conductoarele intersectate primesc fire libere ca la desenare, cele care nu mai sunt intersectate le păstrează pe ale lor) și proprietățile cablului afișate lângă ea
 Changes a cell of a table: device tag, function text, description, part; wire number, colour, cross-section, cable, core; strip, terminal	Modifică o celulă a unui tabel: identificator de dispozitiv, text de funcție, descriere, articol; număr de conductor, culoare, secțiune, cablu, fir; șir, bornă
 Changes a door or a window of a room: how it opens (hinged left or right, inwards or outwards, or sliding), its place along the wall, its size and sill	Modifică o ușă sau o fereastră a unei încăperi: cum se deschide (balamale în stânga sau în dreapta, spre interior sau exterior, sau glisant), locul de-a lungul peretelui, dimensiunea și parapetul
 Changes a placed symbol; when it moves, connected wire ends follow	Modifică un simbol plasat; când acesta se mută, capetele conductoarelor conectate îl urmează
@@ -330,6 +331,7 @@ Dimension id	Id-ul cotei
 Direction of the stem: left, right, up or down (default: from the wires there)	Direcția tijei: left, right, up sau down (implicit: după firele de acolo)
 Direction of view in degrees, clockwise on the plan: 0 looks along x	Direcția privirii în grade, în sens orar pe plan: 0 privește de-a lungul lui x
 Distance between power and signal or fluid in mm	Distanța dintre putere și semnal sau fluid în mm
+Distance between two rungs in mm (1 to 500, default 20)	Distanța dintre două trepte în mm (1 până la 500, implicit 20)
 Distance from devices, rails and busbars in mm	Distanța față de dispozitive, șine și bare colectoare în mm
 Distance from row to row on a flat roof or freestanding in mm (0: free of shade in winter)	Distanța dintre rânduri pe un acoperiș plat sau la sol în mm (0: fără umbră iarna)
 Distance from the face in mm (rails: standoff height)	Distanța de la față în mm (șine: înălțimea distanțierului)
@@ -349,6 +351,7 @@ Doors and windows: left_in (default, hinged left seen from inside, opens into th
 Draw a circuit	Desenează un circuit
 Draw the contact image of coils and overload relays (default true)	Desenarea imaginii contactelor bobinelor și releelor termice (implicit true)
 Draw the junction as a connection dot; its routing stays	Desenează piesa T ca punct de conexiune; traseul ei rămâne
+Draw the shield of the cable at the line	Desenează ecranul cablului la linie
 Draw wires in their colour	Desenare conductoare în culoarea lor
 Draw wires to the connection points facing its free arms	Desenează fire către punctele de conexiune aflate în fața brațelor sale libere
 Drawing scale: real length per millimetre on the page, e.g. 50 for 1 : 50 (sizes of shapes, new dimensions)	Scara desenului: lungimea reală pe milimetru pe pagină, de ex. 50 pentru 1 : 50 (dimensiunile formelor, cote noi)
@@ -500,6 +503,7 @@ Height in mm without plinth; negative: unknown (wall mounted)	Înălțime în mm
 Height in mm; the image keeps its aspect ratio inside	Înălțime în mm; imaginea își păstrează proporțiile în interior
 Height in mm; the logo keeps its aspect ratio inside	Înălțime în mm; sigla își păstrează proporțiile în interior
 Height of its lower edge above the floor in mm (0: it stands on the floor)	Înălțimea muchiei sale inferioare deasupra podelei în mm (0: stă pe podea)
+Height of the column strip in mm (2 to 20), also the width of the row strip unless row_strip is given	Înălțimea benzii de coloane în mm (2 până la 20), și lățimea benzii de rânduri dacă row_strip nu este dat
 Height of the eyes above the floor in mm: 1200 seated (the default), 1700 standing	Înălțimea ochilor deasupra podelei în mm: 1200 așezat (implicit), 1700 în picioare
 Height of the rod above the covering, mm (default 1500)	Înălțimea tijei deasupra învelitorii, mm (implicit 1500)
 Height of the test joints above the ground, mm (default 1000)	Înălțimea pieselor de separație deasupra terenului, mm (implicit 1000)
@@ -520,8 +524,10 @@ Hoses / pipes: length in m	Furtunuri / conducte: lungime în m
 Hoses / pipes: medium (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; empty = project default)	Furtunuri / conducte: mediu (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; gol = implicit proiect)
 Hoses, fluid nets and groups, electro-fluid links and PCT loops	Furtunuri, rețele și grupuri fluidice, legături electro-fluidice și bucle PCT
 How contact images are drawn: mirror (the contacts with their connection points, default) or cross (the cross references below a normally open and a normally closed contact)	Cum se desenează imaginile contactelor: mirror (contactele cu punctele lor de conexiune, implicit) sau cross (referințele încrucișate sub un contact normal deschis și un contact normal închis)
+How far below the middle of the line the shield is drawn, in mm	Cât de departe sub mijlocul liniei se desenează ecranul, în mm
 How far it hangs below the ceiling in mm (0: on the ceiling)	Cât de jos este suspendat sub tavan, în mm (0: pe tavan)
 How far it is lowered from the upper edge of the window, 0 (up) to 1 (all the way down)	Cât de mult este coborâtă de la muchia superioară a ferestrei, de la 0 (sus) la 1 (complet coborâtă)
+How far right of the middle of the line the shield is drawn, in mm	Cât de departe la dreapta mijlocului liniei se desenează ecranul, în mm
 Hyperlink (URL)	Hyperlink (URL)
 ID of the routing path	ID-ul căii de pozare
 IP address or bus address	Adresă IP sau adresă de magistrală
@@ -535,6 +541,7 @@ Id of the item it is mounted on, 0 for the face; by default the rail, or for a h
 Id of the panel item (from mounting_list)	ID-ul elementului de tablou (din mounting_list)
 Id of the path or reservation	ID-ul căii sau al rezervării
 Id of the region	Id-ul regiunii
+Id of the symbol, wire or cable definition line the text belongs to	Id-ul simbolului, al conductorului sau al liniei de definire a cablului de care aparține textul
 Id of the text	ID-ul textului
 Id of the wire	ID-ul conductorului
 Identifier or code of the same level to put it before; empty: at the end	Identificatorul sau codul de același nivel înaintea căruia să fie plasat; gol: la sfârșit
@@ -603,6 +610,7 @@ Key of the type	Cheia tipului
 Key of the type (list_page_types)	Cheia tipului (list_page_types)
 Key, e.g. user.coupling_relay	Cheie, de ex. user.coupling_relay
 Key, e.g. user.customer_code	Cheie, de ex. user.customer_code
+Keys of the properties of the cable and its part shown at the line, in order; as a rule cable.tag, cable.type and cable.size, an empty list shows none	Cheile proprietăților cablului și ale articolului său afișate lângă linie, în ordine; de regulă cable.tag, cable.type și cable.size, o listă goală nu afișează niciuna
 Keys of the routes, comma separated (all if missing)	Cheile traseelor, separate prin virgulă (toate, dacă lipsesc)
 KiCad board: the content of its .kicad_pcb, whose outline gives the size of the part	Placă KiCad (conținutul fișierului .kicad_pcb): conturul ei dă dimensiunea articolului
 KiCad netlist of the board: the content of its .net export	Lista de conexiuni KiCad a plăcii (conținutul fișierului .net)
@@ -614,6 +622,7 @@ Kind: machining, punching or busbar	Tip: machining, punching sau busbar
 Known length of the cable in m (taken instead of the 3D route)	Lungimea cunoscută a cablului în m (folosită în locul traseului 3D)
 Label shown when the value is asked for	Eticheta afișată la cererea valorii
 Label shown with the value	Eticheta afișată împreună cu valoarea
+Ladder: how many rungs the text numbers from its position down (1 to 999), {rung} in the text is the number; cross references name the symbols to its right by the rung; 0: an ordinary text	Scară: câte trepte numerotează textul de la poziția sa în jos (1 până la 999), {rung} în text este numărul; referințele încrucișate numesc simbolurile din dreapta lui după treaptă; 0: un text obișnuit
 Landscape (true) or portrait (false)	Vedere (true) sau portret (false)
 Language of the project texts and reports (a project language, default the source language)	Limba textelor și rapoartelor proiectului (o limbă a proiectului, implicit limba sursă)
 Language the project texts are written in, e.g. en	Limba în care sunt scrise textele proiectului, de ex. en
@@ -717,6 +726,7 @@ Lists the subprojects taken out of the project, or the project it was taken from
 Lists the symbols offered for placing, with their connection points relative to the insertion point; a retired one only when the query is its key or name	Listează simbolurile oferite pentru plasare, cu punctele lor de conexiune relativ la punctul de inserare; unul retras numai când căutarea este cheia sau numele lui
 Lists the terminal strips with their number of terminals and length on the rail	Listează șirurile de borne cu numărul de borne și lungimea pe șină
 Lists the terminations chosen for wire ends and the kinds there are	Listează terminațiile alese pentru capetele conductoarelor și tipurile existente
+Lists the texts of the symbols, wires and cable definition lines of a page as text mode shows them, empty ones too: the field name, its text, its area in mm and its settings	Listează textele simbolurilor, conductoarelor și liniilor de definire a cablurilor de pe o pagină așa cum le arată modul text, și pe cele goale: numele câmpului, textul, zona în mm și setările
 Lists the title blocks (built-in and the project's own) with their elements, the project default and the placeholders	Listează cartușele (încorporate și ale proiectului) cu elementele lor, cartușul implicit și substituenții
 Lists the translation dictionary of the project texts (source line and translations)	Listează dicționarul de traduceri al textelor proiectului (rândul sursă și traducerile)
 Lists the uses a room can have for the lighting calculation, with the illuminance (lx), the uniformity and the limit of the glare rating (UGR) each asks for	Listează utilizările pe care le poate avea o încăpere pentru calculul iluminatului, cu iluminarea (lx), uniformitatea și limita indicelui de orbire (UGR) pe care le cere fiecare
@@ -797,6 +807,7 @@ Moves a structure identifier among the identifiers of its level, or a code of a 
 Moves a symbol of a device, also to another page: it keeps its id, its tag and its links; wires of the page it leaves stay there. On the same page move_items moves several items	Mută un simbol al unui dispozitiv, și pe altă pagină: își păstrează ID-ul, identificatorul și legăturile; conductoarele paginii părăsite rămân acolo. Pe aceeași pagină, move_items mută mai multe elemente
 Moves a symbol of the project library before another symbol of its library in the Insert center; only sort keys change	Mută un simbol al bibliotecii proiectului înaintea altui simbol din biblioteca sa în centrul de inserare; se schimbă doar cheile de sortare
 Moves a terminal before another terminal of its strip; in a strip with levels on its symbols the whole block moves; nothing is renumbered	Mută o bornă înaintea altei borne din șirul ei; într-un șir cu niveluri pe simboluri se mută tot blocul; nu se renumerotează nimic
+Moves a text of a symbol, wire or cable definition line by an offset in mm, as dragging it in text mode does	Mută un text al unui simbol, conductor sau al unei linii de definire a cablului cu un decalaj în mm, ca la tragerea în modul text
 Moves an air-termination rod, changes its height, renames or removes it	Mută o tijă de captare, îi modifică înălțimea, o redenumește sau o elimină
 Moves an enclosure or a room in the order of the tree of enclosures and rooms: before or after another one (a bayed enclosure within its line-up, bayed again, or with its line-up; a room among the rooms, onto the level of the other one)	Mută o carcasă sau o încăpere în ordinea arborelui de carcase și încăperi: înainte sau după alta (o carcasă alăturată în rândul ei, alăturată din nou, sau cu rândul ei; o încăpere printre încăperi, pe nivelul celeilalte)
 Moves one end of a wire: it leaves what it is connected to and connects to what it meets; the wire stays square	Mută un capăt al unui conductor: acesta părăsește ceea ce era conectat și se conectează la ceea ce întâlnește; conductorul rămâne ortogonal
@@ -915,6 +926,7 @@ No sky is \"{}\": clear, partly_cloudy or overcast	Niciun cer nu se numește \"{
 No source {}	Nicio sursă {}
 No standard of the project has {} {}	Niciun standard al proiectului nu are {} {}
 No standard size of {} holds the layout of {}	Nicio mărime standard a {} nu cuprinde amplasarea din {}
+No symbol, wire or cable definition line with id {} on this page	Niciun simbol, conductor sau linie de definire a cablului cu id-ul {} pe această pagină
 No text with id {}	Niciun text cu ID-ul {}
 No three wires meet at {} / {} mm: give the direction of the stem	La {} / {} mm nu se întâlnesc trei fire: indicați direcția tijei
 No transformer: set {} first	Niciun transformator: setați mai întâi {}
@@ -952,6 +964,7 @@ Numbers the pages with a start value and step; released pages keep their name	Nu
 Numbers the terminals of a strip 1 … n in strip order; non-numeric designations such as PE stay	Numerotează bornele unui șir 1 … n în ordinea din șir; denumirile nenumerice, precum PE, rămân
 Numbers the wires by the numbering scheme of the project	Numerotează conductoarele după schema de numerotare a proiectului
 OPTION=value, OPTION!=value, OPTION=a|b joined by & (empty: always)	OPTION=valoare, OPTION!=valoare, OPTION=a|b legate prin & (gol: întotdeauna)
+Object {} has no text field {}	Obiectul {} nu are câmpul de text {}
 Objects of the open project repeat an id: repair them first (Verify project, check_project_data with repair)	Obiecte ale proiectului deschis repetă un ID: reparați-le mai întâi (Validare proiect, check_project_data cu repair)
 Observer: its id as list_lighting shows it	Observator: id-ul său așa cum îl arată list_lighting
 Offset of the cable tag shown at the wire from its automatic place, one point [dx, dy] in mm (no point = automatic)	Decalajul identificatorului cablului afișat la fir față de poziția automată, un punct [dx, dy] în mm (fără punct = automat)
@@ -984,6 +997,7 @@ Only the pages of this structure node, e.g. =A1, +L1 or =A1+L1	Doar paginile ace
 Only the pages of this work area (list_structure)	Doar paginile acestei zone de lucru (list_structure)
 Only the settings that come from this level: default, company, workstation, user or project	Doar setările care provin de la acest nivel: default, company, workstation, user sau project
 Only the symbols of this device or the cable definitions of this cable (its tag)	Doar simbolurile acestui dispozitiv sau definițiile de cablu ale acestui cablu (marcajul lui)
+Only the texts of this symbol, wire or cable definition line	Numai textele acestui simbol, conductor sau acestei linii de definire a cablului
 Only these devices (tags separated by commas)	Numai aceste dispozitive (identificatori separați prin virgule)
 Only these identifying letters (separated by commas, e.g. K,Q)	Numai aceste litere de identificare (separate prin virgule, de ex. K,Q)
 Only these items, as <kind>:<key> separated by commas (the names the answer lists). An item marked uncertain is sent only when named here: the history does not show that its state was made from the one in the master library, which sending overwrites for everyone	Numai aceste elemente, ca <kind>:<key> separate prin virgule (numele listate de răspuns). Un element marcat uncertain se trimite numai dacă este numit aici: istoricul nu arată că starea lui provine din cea a bibliotecii principale, pe care trimiterea o suprascrie pentru toți
@@ -1446,6 +1460,7 @@ Take the light distribution away	Eliminare distribuție luminoasă
 Take the year of weather away	Eliminare an meteorologic
 Takes a piece of furniture out of its room	Scoate o piesă de mobilier din încăperea ei
 Takes a task area out of its room	Scoate o zonă de lucru din încăperea ei
+Takes a text of a symbol, wire or cable definition line back to its automatic place and settings; without a field only the places of the tag, the label or name, the cross reference and the texts of the graphics of a symbol	Readuce un text al unui simbol, conductor sau al unei linii de definire a cablului la locul și setările automate; fără câmp numai locurile etichetei, denumirii sau numelui, referinței încrucișate și ale textelor din grafica unui simbol
 Takes an escape route off its level	Elimină o cale de evacuare de pe nivelul ei
 Takes an observer out of its room	Scoate un observator din încăperea sa
 Takes over an enclosure configured in the configurator of the enclosure maker (JSON): system, size, components, accessories and cutouts	Preia o carcasă configurată în configuratorul producătorului de carcase (JSON): sistem, mărime, componente, accesorii și decupaje
@@ -1462,6 +1477,7 @@ Terminal designation to put it before; without it: at the end	Denumirea bornei �
 Terminal designation, or the key of a terminal on a level set on its symbol (3@2)	Denumire bornă sau cheia unei borne pe un nivel setat pe simbol (3@2)
 Terminal designations in strip order, separated by commas	Denumirile bornelor în ordinea din șir, separate prin virgule
 Terminal order, levels, jumpers, spare terminals and accessories	Ordinea bornelor, niveluri, punți, borne de rezervă și accesorii
+Text field as list_text_fields names it: tag, prop:<n>, pin:<n>, only_pin, name, cross_reference, contact_image, symbol:<n>, label:<n>, core, cable or cable_definition	Câmpul de text așa cum îl numește list_text_fields: tag, prop:<n>, pin:<n>, only_pin, name, cross_reference, contact_image, symbol:<n>, label:<n>, core, cable sau cable_definition
 Text height in mm (0: fitted to the page)	Înălțimea textului în mm (0: potrivită paginii)
 Text height in mm (default 3.5)	Înălțimea textului în mm (implicit 3.5)
 Text in id, name or order number	Text în ID, nume sau număr de comandă
@@ -1520,8 +1536,8 @@ The name of a view definition must be snake_case: {}	Numele unei definiții de v
 The name of that file	Numele acelui fișier
 The number of copies must be between 1 and 100	Numărul de copii trebuie să fie între 1 și 100
 The number of cores must be from 1 to 60	Numărul de fire trebuie să fie între 1 și 60
+The number of the first rung of the ladder (default 1)	Numărul primei trepte a scării (implicit 1)
 The ordered standards of the project that library items are looked up in, first match down to General	Standardele ordonate ale proiectului în care sunt căutate elementele de bibliotecă, de la prima potrivire până la General
-The page is released	Pagina este aprobată
 The pages to move (names separated by commas)	Paginile de mutat (nume separate prin virgule)
 The plinth height must not be negative	Înălțimea soclului nu trebuie să fie negativă
 The plot frame {} is in use	Chenarul {} este în uz
@@ -1548,6 +1564,7 @@ The report definition {} is used by {}: after this change no standard of the pro
 The report scheme {} is used by {}: after this change no standard of the project would have it	Schema de raport {} este folosită de {}: după această modificare niciun standard al proiectului nu ar mai avea-o
 The report {} has no column with device tags	Raportul {} nu are nicio coloană cu identificatori de dispozitiv
 The rotation must be 0, 90, 180 or 270	Rotația trebuie să fie 0, 90, 180 sau 270
+The rung numbers start with the page name (page 20: 2001)	Numerele treptelor încep cu numele paginii (pagina 20: 2001)
 The scheme names columns the report does not have: {}	Schema numește coloane pe care raportul nu le are: {}
 The segments in their order: objects with a key (a segment points is compared with the connection points of the item), a name shown for it (default: that of the shipped segment of the key) and the step of new numbers (default 1)	Segmentele în ordinea lor: obiecte cu o cheie key (un segment points este comparat cu punctele de conexiune ale elementului), un nume afișat name (implicit: cel al segmentului livrat cu această cheie) și pasul step al numerelor noi (implicit 1)
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	Ponderea luminii naturale pe care o lasă murdăria de pe sticla ferestrelor, peste 0 până la 1 (implicit 0,9)
@@ -1562,6 +1579,7 @@ The standard; empty takes the pin back	Standardul; gol anulează fixarea
 The straight line of a crossing: vertical or horizontal (default vertical)	Linia dreaptă a unei încrucișări: vertical sau horizontal (implicit vertical)
 The symbol {} is used by the pages {}: after this change no standard of the project would have it	Simbolul {} este folosit de paginile {}: după această modificare niciun standard al proiectului nu l-ar avea
 The symbol {} of the standard {} is shipped with the program: copy it into the project (copy_symbol_to_project), change the copy and copy that into the standard with as = {}	Simbolul {} al standardului {} este livrat cu programul: copiați-l în proiect (copy_symbol_to_project), modificați copia și copiați-o în standard cu as = {}
+The text has no ladder rungs: give rungs	Textul nu are trepte de scară: indicați rungs
 The text height must be at least 0.5 mm	Înălțimea textului trebuie să fie de cel puțin 0,5 mm
 The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	Textul introdus în fiecare intrare a vizualizării, după numele ei, de ex. {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	Timpul unei mișcări trebuie să fie între 0,01 și 3600 s
@@ -1674,6 +1692,7 @@ Unknown state: {}	Stare necunoscută: {}
 Unknown station kind: {}	Tip de stație necunoscut: {}
 Unknown table: {}	Tabel necunoscut: {}
 Unknown termination: {}	Terminație necunoscută: {}
+Unknown text field: {} (tag, prop:<n>, pin:<n>, only_pin, name, cross_reference, contact_image, symbol:<n>, label:<n>, core, cable or cable_definition)	Câmp de text necunoscut: {} (tag, prop:<n>, pin:<n>, only_pin, name, cross_reference, contact_image, symbol:<n>, label:<n>, core, cable sau cable_definition)
 Unknown units: {} (mm, in or fraction)	Unități necunoscute: {} (mm, in sau fraction)
 Unknown value for per: {} (connection or wire)	Valoare necunoscută pentru per: {} (connection sau wire)
 Unknown vertical anchor: {}	Ancoră verticală necunoscută: {}
@@ -1717,6 +1736,7 @@ Width in mm	Lățime în mm
 Width of the letters to their usual width, 0.1 … 10 (0.8: narrow lettering; default 1)	Lățimea literelor față de lățimea lor obișnuită, 0,1 … 10 (0,8: scris îngust; implicit 1)
 Width of the path in mm (default 50)	Lățimea căii în mm (implicit 50)
 Width of the route in mm, 500 to 2000 (default 1000)	Lățimea căii în mm, de la 500 la 2000 (implicit 1000)
+Width of the row strip in mm (2 to 20); null or equal to strip: as the column strip	Lățimea benzii de rânduri în mm (2 până la 20); null sau egală cu strip: ca banda de coloane
 Width, depth and height of a room are at least {} mm	Lățimea, adâncimea și înălțimea unei încăperi sunt de cel puțin {} mm
 Width, height and depth of an enclosure are at least {} mm	Lățimea, înălțimea și adâncimea unei carcase sunt de cel puțin {} mm
 Window: its id as list_lighting shows it	Fereastră: id-ul ei așa cum îl arată list_lighting

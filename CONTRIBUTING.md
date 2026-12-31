@@ -15,6 +15,7 @@ without exceptions, and every pull request confirms it in its checklist:
 > public sources only: published standards (IEC 81346, IEC 60617, IEC 61082,
 > IEC 60204-1, …), public documentation, manuals and help pages, public data sheets,
 > published file format specifications and general engineering knowledge.
+> Nothing in it is taken from the API reference of EPLAN, although that is public.
 > I did not copy, translate, trace or lightly adapt code, symbols, symbol libraries,
 > macros, forms, title blocks, templates, project files, part data, screenshots or
 > texts of a commercial product, and I did not decompile, disassemble or debug its
@@ -29,6 +30,11 @@ What this means in practice:
   knowledge. Reproducing a vendor's dialog layout, wording, icons or symbol drawings is
   not. Symbols are drawn from the IEC 60617 description, never traced from a vendor
   library.
+- **EPLAN's API reference is no source.** Names, numbers of properties and types, lists of
+  options and rules from the reference of its programming interface (the `api` pages of
+  `eplan.help`) are not used, not even in your own words. The user guide may inform
+  concepts. If a search shows you such a page, do not work from it and say so in the pull
+  request.
 - **File formats** (EDZ, EPLAN XML, DWG, DXF, STEP, Parasolid, JT, …) are implemented
   from published specifications, from libraries whose licence allows it, and from files
   you made yourself or are allowed to share, by looking at what the files contain.
@@ -41,7 +47,8 @@ What this means in practice:
 - **Vendor documentation is never committed**, not even as a reference in `docs/`;
   link to the public page instead.
 - **AI assistants:** you are responsible for what they write for you. Do not ask them
-  to reproduce a vendor's code, symbols or texts.
+  to reproduce a vendor's code, symbols or texts, and keep their searches away from
+  EPLAN's API reference.
 - **When in doubt, ask first:** open an issue or a discussion and describe the source
   before you write the code. If you work, or worked, for a vendor of electrical CAE
   software, say so in your first pull request, so that we can agree on what you can

@@ -177,7 +177,7 @@ fn a_stored_grid_size_out_of_the_offered_sizes_gives_the_users() {
     assert_eq!(pg.own_grid(), None);
     pg.grid = 8.0;
     assert_eq!(pg.own_grid(), Some(8.0));
-    pg.kind = PageKind::Cover;
+    pg.kind = PageKind::Document;
     assert_eq!(pg.own_grid(), None);
 }
 

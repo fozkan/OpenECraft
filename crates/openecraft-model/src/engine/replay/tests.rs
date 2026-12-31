@@ -132,6 +132,22 @@ fn different_properties_of_an_object_are_merged() {
     assert_eq!((again.already, again.merged), (1, 0));
 }
 
+/// One side places a ladder elsewhere, the other gives it more rungs.
+#[test]
+fn a_ladder_moved_by_one_and_numbered_by_the_other_takes_both() {
+    let rungs = |count| Some(crate::frame::Rungs { count, ..Default::default() });
+    let mut before = project();
+    before.pages[0].texts[0].rungs = rungs(10);
+    let mut ours = before.clone();
+    ours.pages[0].texts[0].pos = P { x: 40.0, y: 60.0 };
+    let line = line_between(1, &before, &ours);
+    let mut p = before.clone();
+    p.pages[0].texts[0].rungs = rungs(12);
+    let report = replay_all(&mut p, &[line]);
+    assert_eq!((report.merged, report.conflicts.len()), (1, 0), "{:?}", report.conflicts);
+    assert_eq!((p.pages[0].texts[0].pos, p.pages[0].texts[0].rungs), (P { x: 40.0, y: 60.0 }, rungs(12)));
+}
+
 #[test]
 fn the_same_property_of_an_object_is_a_conflict_with_the_line_value_to_take() {
     let before = project();

@@ -153,7 +153,7 @@ fn plain(path: &Path) -> Vec<String> {
 
 /// Names of parameters that are files or folders in every tool, unless the tool declares otherwise (`Param::no_file`). A
 /// parameter nobody declared goes by these names, so that a plugin that says nothing about its files is confined too.
-const PATH_PARAMS: [&str; 14] = ["path", "output", "folder", "database", "target", "template", "macros", "logo", "base", "ours", "theirs", "board", "workspaces", "master_data"];
+const PATH_PARAMS: [&str; 13] = ["path", "output", "folder", "database", "target", "template", "macros", "logo", "base", "ours", "theirs", "board", "workspaces"];
 
 /// Parameters of one tool that name a file unless they hold its content (JSON, starting with `{`), where the
 /// same name is no file in other tools (the check scheme of `check`, the report scheme of `report`).
@@ -164,7 +164,7 @@ const TOOL_PATH_PARAMS: [(&str, &str); 3] = [("batch", "script"), ("check", "sch
 const TOOL_PATHS: [(&str, &str); 4] = [("sync_library", "source"), ("plugin_install", "source"), ("plugin_sign", "key"), ("file_schemas", "project")];
 
 /// Parameters of the tools that name several files, separated by `;`.
-const PATH_LIST_PARAMS: [&str; 1] = ["files"];
+const PATH_LIST_PARAMS: [&str; 2] = ["files", "master_data"];
 
 /// A path as people write it: without the `\\?\` prefix of a canonical Windows path.
 fn shown(path: &Path) -> String {

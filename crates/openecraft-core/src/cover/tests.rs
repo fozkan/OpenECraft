@@ -67,3 +67,20 @@ fn a_copy_of_the_built_in_cover_sheet_is_editable() {
     let schematic = copy_template(&prj, "Schematic", "My schematic").unwrap();
     assert!(schematic.content.is_empty() && schematic.values.is_empty());
 }
+
+/// #2756: switching back to the built-in layout keeps the items of the page, and switching to the own one again shows
+/// them alone.
+#[test]
+fn the_built_in_layout_set_again_keeps_the_items_of_the_page() {
+    let mut prj = demo_project();
+    edit_layout(&mut prj, 0).unwrap();
+    let (items, own) = (prj.pages[0].texts.clone(), texts(&svg(&prj, 0)));
+    let page = Object::Page(prj.pages[0].id);
+    properties::set(&mut prj, &page, LAYOUT, "built_in").unwrap();
+    assert!(!prj.page_editable(&prj.pages[0]));
+    assert_eq!((prj.pages[0].texts.clone(), prj.pages[0].graphics().shapes().len()), (items, 1));
+    assert!(texts(&svg(&prj, 0)).len() > own.len(), "both are drawn");
+    properties::set(&mut prj, &page, LAYOUT, OWN).unwrap();
+    assert!(prj.page_editable(&prj.pages[0]));
+    assert_eq!(texts(&svg(&prj, 0)), own);
+}

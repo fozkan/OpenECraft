@@ -302,7 +302,7 @@ pub fn main_row(prj: &Project, tag: &str, number: &str) -> Option<u64> {
 /// Assigns a picked part and retains the placed function's explicit selection. A part the device did not
 /// have brings its required accessories, unless the project turned that off (roadmap F13.4).
 pub fn assign_placed_function_part(prj: &mut Project, db: &PartsDb, page: usize, id: u64, number: &str) -> bool {
-    let Some(s) = prj.pages.get(page).filter(|p| p.is_editable()).and_then(|p| p.symbols.iter().find(|s| s.id == id && !s.tag.is_empty())) else { return false };
+    let Some(s) = prj.pages.get(page).filter(|p| prj.page_editable(p)).and_then(|p| p.symbols.iter().find(|s| s.id == id && !s.tag.is_empty())) else { return false };
     let (key, tag) = (s.sym.clone(), s.tag.clone());
     let had = main_row(prj, &tag, number).is_some();
     assign_placed_part(prj, db, &key, &tag, number);

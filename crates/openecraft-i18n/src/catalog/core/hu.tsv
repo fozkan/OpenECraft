@@ -431,6 +431,7 @@ Copy ({}) of the archive of {}	A(z) {1} napi archívum másolata ({0})
 Copy ({}) of the archive of {}: {}	A(z) {1} napi archívum másolata ({0}): {2}
 Core {}	{}. ér
 Core {} occurs more than once on cable {}	A(z) {} ér többször is előfordul a(z) {} kábelen
+Cores and cross-section	Erek és keresztmetszet
 Cores used	Felhasznált erek
 Cores × cross-section	Erek × keresztmetszet
 Corner on page {} does not fit its wires: it needs one wire in each of its two directions and no connection point there	A(z) {}. lapon lévő sarok nem illik a vezetékeihez: mindkét irányában egy vezeték kell, és nem lehet ott csatlakozási pont
@@ -444,6 +445,7 @@ Counter switch NO	Számlálókapcsoló, záróérintkező
 Country of origin	Származási ország
 Cover	Fedlap
 Cover and front matter	Fedlap és bevezető oldalak
+Cover sheet {} draws the built-in layout – {} ({} › {}, command edit_cover_layout) puts it on the page as texts and a box to change	A(z) {} fedlap a beépített elrendezést rajzolja – {} ({} › {}, edit_cover_layout parancs) módosítható szövegekként és keretként az oldalra helyezi
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Fedlap, tartalomjegyzék, kapcsolásirajz-oldalak funkcióval és szerelési hellyel, készüléklista, anyagjegyzék, sorkapocs- és kábeltervek
 Create projects	Projektek létrehozása
 Creation date	Létrehozás dátuma
@@ -2809,6 +2811,10 @@ starts with	ezzel kezdődik
 suction	szívó
 supply	táp
 terminals {} – {}	sorkapcsok: {} – {}
+the definition of the library symbol has other connection points	a könyvtári szimbólum definíciójának más csatlakozási pontjai vannak
+the library symbol is not in the file	a könyvtári szimbólum nincs a fájlban
+the macro names no library symbol for it	a makró nem nevez meg hozzá könyvtári szimbólumot
+this version cannot read the object	ez a verzió nem tudja beolvasni az objektumot
 through cable passages into the neighbouring enclosure	kábelátvezetéseken át a szomszédos szekrénybe
 turquoise	türkiz
 unlimited	korlátlan

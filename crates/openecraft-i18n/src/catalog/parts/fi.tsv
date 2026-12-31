@@ -101,6 +101,7 @@ Compressors	Kompressorit
 Condensate drain	Lauhteenpoistin
 Connect to a parts server	Yhdistä osapalvelimeen
 Connection splicer / line connector	Johdonjakaja / johdonliitin
+Connections of the EPLAN macro missing in its symbols: {}	EPLAN-makron liitännät, jotka puuttuvat sen symboleista: {}
 Contact block	Kosketinelementti
 Contact insert	Kosketinosa
 Contactors	Kontaktorit
@@ -555,6 +556,7 @@ Switch NO	Kytkin sulkeutuva
 Switching jumper	Kytkentäsilta
 Switching lock	Kytkentälukitus
 Swivel drives	Kääntötoimilaitteet
+Symbols of the EPLAN macro without connections that are not drawn: {}	EPLAN-makron liitännättömät symbolit, joita ei piirretä: {}
 Symbols the macros only name are taken from the EPLAN master data of the server.	Symbolit, jotka makrot vain nimeävät, haetaan palvelimen EPLAN-perustiedoista.
 System monitoring	Järjestelmän valvonta
 Temperature sensors	Lämpötila-anturit
@@ -728,7 +730,6 @@ unchanged if empty	ennallaan, jos tyhjä
 unexpected answer: {}	odottamaton vastaus: {}
 you	sinä
 {} ({}, {})	{} ({}, {})
-{} connections of the EPLAN macro are missing in its symbols	EPLAN-makron {} liitäntää puuttuu sen symboleista
 {} files skipped	{} tiedostoa ohitettu
 {} has no checksum in SHA256SUMS	Tiedostolla {} ei ole tarkistussummaa SHA256SUMS-tiedostossa
 {} imported, {} merged	{} tuotu, {} yhdistetty

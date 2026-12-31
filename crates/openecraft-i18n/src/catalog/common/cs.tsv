@@ -69,6 +69,7 @@ CPU	CPU
 Cable	Kabel
 Cable clamp rail	Kotevní lišta kabelů
 Cable core	Žíla kabelu
+Cable definition	Definice kabelu
 Cable duct	Kabelový kanál
 Cable overview	Přehled kabelů
 Cable tag	Označení kabelu
@@ -91,6 +92,7 @@ Centre point	Střed
 Centred	Na střed
 Certificates	Certifikáty
 Change	Změna
+Changed	Změněno
 Changing the data or the results afterwards takes the signature away.	Pozdější změna údajů nebo výsledků odstraní podpis.
 Channel	Kanál
 Characteristic	Charakteristika
@@ -229,6 +231,7 @@ EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is 
 ERP number	Číslo ERP
 Earth electrode resistance RA (Ω)	Odpor uzemnění RA (Ω)
 Edit	Úpravy
+Edit cover sheet layout	Upravit rozvržení titulního listu
 Editor	Editor
 Electrical engineering	Elektrotechnika
 Electrical separation	Elektrické oddělení
@@ -276,6 +279,7 @@ Fluid device	Tekutinový přístroj
 Fluid device groups	Skupiny tekutinových přístrojů
 Fluid netlist	Seznam sítí tekutin
 Format	Formát
+Forms and frames	Formuláře a rámečky
 Frame	Rámeček
 Frequency	Kmitočet
 Frequency converter	Frekvenční měnič
@@ -574,6 +578,7 @@ Operating pressure	Provozní tlak
 Option {}: {} is not one of its choices	Volba {}: {} není jednou z jejích možností
 Order number	Objednací číslo
 Orientation	Orientace
+Origin	Původ
 Other	Ostatní
 Other aspect	Jiný aspekt
 Outer diameter	Vnější průměr
@@ -994,6 +999,7 @@ Update	Aktualizovat
 Upload	Nahrát
 Uploading {}…	Nahrávání {}…
 Use	Využití
+Used	Použito
 User	Uživatel
 User name	Uživatelské jméno
 Users	Uživatelé

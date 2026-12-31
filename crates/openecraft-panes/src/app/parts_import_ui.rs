@@ -109,6 +109,9 @@ pub fn part_facts(ui: &mut egui::Ui, part: &PartFacts, warning: Color32) {
                 icons::show(ui, Icon::Warning, 12.0);
                 ui.label(RichText::new(problem.text()).color(warning));
             });
+            for missing in problem.missing() {
+                ui.label(missing.text()).on_hover_text(&missing.placement.reason);
+            }
         }
         ui.add_space(4.0);
     }

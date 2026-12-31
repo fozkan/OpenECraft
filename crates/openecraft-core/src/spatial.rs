@@ -278,6 +278,9 @@ impl PageIndex {
         }
         for (i, c) in page.cable_defs.iter().enumerate() {
             item(Kind::CableDef, i, R::from_points(c.a, c.b));
+            let mut shield = R::nothing();
+            c.shield_outline().into_iter().for_each(|q| shield.extend(q));
+            item(Kind::CableDef, i, shield);
             for r in render::cable_def_text_bounds(prj, page, c) {
                 item(Kind::CableDef, i, r);
             }

@@ -146,6 +146,7 @@ Category, e.g. coils, contacts, terminals, plc	Kategorie, např. coils, contacts
 Centre from the rear wall in mm	Střed od zadní stěny v mm
 Centre from the top of the enclosure in mm	Střed od horního okraje skříně v mm
 Changes a T-junction (direction, variant, representation), a corner (arms), a crossing (line, variant, representation) or a bridge (direction, representation)	Změní T-kus (směr, variantu, zobrazení), roh (ramena), křížení (čáru, variantu, zobrazení) nebo most (směr, zobrazení)
+Changes a cable definition line: its ends (the wires it crosses then take free cores as when it is drawn, those it no longer crosses keep theirs) and the properties of the cable shown at it	Změní čáru definice kabelu: její konce (křížené vodiče dostanou volné žíly jako při kreslení, již nekřížené si své ponechají) a vlastnosti kabelu zobrazené u ní
 Changes a cell of a table: device tag, function text, description, part; wire number, colour, cross-section, cable, core; strip, terminal	Změní buňku tabulky: označení přístroje, text funkce, popis, artikl; číslo vodiče, barva, průřez, kabel, žíla; svorkovnice, svorka
 Changes a door or a window of a room: how it opens (hinged left or right, inwards or outwards, or sliding), its place along the wall, its size and sill	Změní dveře nebo okno místnosti: způsob otevírání (závěsy vlevo nebo vpravo, dovnitř nebo ven, nebo posuvně), polohu podél stěny, velikost a parapet
 Changes a placed symbol; when it moves, connected wire ends follow	Změní umístěný symbol; při jeho přesunu se připojené konce vodičů posunou s ním
@@ -331,6 +332,7 @@ Dimension id	Id kóty
 Direction of the stem: left, right, up or down (default: from the wires there)	Směr stopky: left, right, up nebo down (výchozí: podle vodičů v místě)
 Direction of view in degrees, clockwise on the plan: 0 looks along x	Směr pohledu ve stupních, ve směru hodinových ručiček v plánu: 0 se dívá podél x
 Distance between power and signal or fluid in mm	Vzdálenost mezi silovými a signálními obvody nebo tekutinami v mm
+Distance between two rungs in mm (1 to 500, default 20)	Vzdálenost dvou příček v mm (1 až 500, výchozí 20)
 Distance from devices, rails and busbars in mm	Vzdálenost od přístrojů, lišt a přípojnic v mm
 Distance from row to row on a flat roof or freestanding in mm (0: free of shade in winter)	Vzdálenost mezi řadami na ploché střeše nebo u pozemního pole v mm (0: v zimě bez zastínění)
 Distance from the face in mm (rails: standoff height)	Vzdálenost od plochy v mm (lišty: výška distančních sloupků)
@@ -350,6 +352,7 @@ Doors and windows: left_in (default, hinged left seen from inside, opens into th
 Draw a circuit	Nakreslit obvod
 Draw the contact image of coils and overload relays (default true)	Kreslit zrcadlo kontaktů cívek a tepelných relé (výchozí true)
 Draw the junction as a connection dot; its routing stays	Kreslit T-kus jako spojovací bod; jeho vedení zůstává
+Draw the shield of the cable at the line	Kreslit stínění kabelu u čáry
 Draw wires in their colour	Kreslit vodiče v jejich barvě
 Draw wires to the connection points facing its free arms	Nakreslit vodiče k připojovacím bodům naproti jeho volným ramenům
 Drawing scale: real length per millimetre on the page, e.g. 50 for 1 : 50 (sizes of shapes, new dimensions)	Měřítko výkresu: skutečná délka na milimetr stránky, např. 50 pro 1 : 50 (velikosti tvarů, nové kóty)
@@ -501,6 +504,7 @@ Height in mm without plinth; negative: unknown (wall mounted)	Výška v mm bez s
 Height in mm; the image keeps its aspect ratio inside	Výška v mm; obrázek si v ní zachová poměr stran
 Height in mm; the logo keeps its aspect ratio inside	Výška v mm; logo si v ní zachová poměr stran
 Height of its lower edge above the floor in mm (0: it stands on the floor)	Výška jeho dolní hrany nad podlahou v mm (0: stojí na podlaze)
+Height of the column strip in mm (2 to 20), also the width of the row strip unless row_strip is given	Výška pruhu sloupců v mm (2 až 20), také šířka pruhu řádků, není-li zadáno row_strip
 Height of the eyes above the floor in mm: 1200 seated (the default), 1700 standing	Výška očí nad podlahou v mm: 1200 vsedě (výchozí), 1700 vestoje
 Height of the rod above the covering, mm (default 1500)	Výška tyče nad krytinou, mm (výchozí 1500)
 Height of the test joints above the ground, mm (default 1000)	Výška zkušebních svorek nad terénem, mm (výchozí 1000)
@@ -521,8 +525,10 @@ Hoses / pipes: length in m	Hadice / potrubí: délka v m
 Hoses / pipes: medium (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; empty = project default)	Hadice / potrubí: médium (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; prázdné = výchozí nastavení projektu)
 Hoses, fluid nets and groups, electro-fluid links and PCT loops	Hadice, tekutinové sítě a skupiny, elektro-tekutinová propojení a smyčky PCT
 How contact images are drawn: mirror (the contacts with their connection points, default) or cross (the cross references below a normally open and a normally closed contact)	Jak se kreslí zrcadla kontaktů: mirror (kontakty s jejich přípojnými body, výchozí) nebo cross (křížové odkazy pod spínacím a rozpínacím kontaktem)
+How far below the middle of the line the shield is drawn, in mm	Jak daleko pod středem čáry se kreslí stínění, v mm
 How far it hangs below the ceiling in mm (0: on the ceiling)	Jak hluboko visí pod stropem v mm (0: na stropě)
 How far it is lowered from the upper edge of the window, 0 (up) to 1 (all the way down)	Jak daleko je spuštěno od horní hrany okna, 0 (nahoře) až 1 (zcela dole)
+How far right of the middle of the line the shield is drawn, in mm	Jak daleko vpravo od středu čáry se kreslí stínění, v mm
 Hyperlink (URL)	Hypertextový odkaz (URL)
 ID of the routing path	ID trasy vedení
 IP address or bus address	Adresa IP nebo adresa na sběrnici
@@ -536,6 +542,7 @@ Id of the item it is mounted on, 0 for the face; by default the rail, or for a h
 Id of the panel item (from mounting_list)	ID prvku rozváděče (z mounting_list)
 Id of the path or reservation	ID trasy nebo rezervace
 Id of the region	Id oblasti
+Id of the symbol, wire or cable definition line the text belongs to	Id symbolu, vodiče nebo čáry definice kabelu, ke které text patří
 Id of the text	ID textu
 Id of the wire	ID vodiče
 Identifier or code of the same level to put it before; empty: at the end	Identifikátor nebo kód téže úrovně, před který ho umístit; prázdné: na konec
@@ -604,6 +611,7 @@ Key of the type	Klíč typu
 Key of the type (list_page_types)	Klíč typu (list_page_types)
 Key, e.g. user.coupling_relay	Klíč, např. user.coupling_relay
 Key, e.g. user.customer_code	Klíč, např. user.customer_code
+Keys of the properties of the cable and its part shown at the line, in order; as a rule cable.tag, cable.type and cable.size, an empty list shows none	Klíče vlastností kabelu a jeho artiklu zobrazených u čáry v pořadí; zpravidla cable.tag, cable.type a cable.size, prázdný seznam nezobrazí žádnou
 Keys of the routes, comma separated (all if missing)	Klíče tras oddělené čárkou (všechny, pokud chybí)
 KiCad board: the content of its .kicad_pcb, whose outline gives the size of the part	Deska KiCad (obsah souboru .kicad_pcb): její obrys určuje velikost artiklu
 KiCad netlist of the board: the content of its .net export	Seznam sítí KiCad desky (obsah souboru .net)
@@ -615,6 +623,7 @@ Kind: machining, punching or busbar	Druh: machining, punching nebo busbar
 Known length of the cable in m (taken instead of the 3D route)	Známá délka kabelu v m (použije se místo 3D trasy)
 Label shown when the value is asked for	Popisek zobrazený při dotazu na hodnotu
 Label shown with the value	Popisek zobrazený s hodnotou
+Ladder: how many rungs the text numbers from its position down (1 to 999), {rung} in the text is the number; cross references name the symbols to its right by the rung; 0: an ordinary text	Žebříček: kolik příček text čísluje od své polohy dolů (1 až 999), {rung} v textu je číslo; křížové odkazy označují symboly vpravo od něj příčkou; 0: běžný text
 Landscape (true) or portrait (false)	Na šířku (true) nebo na výšku (false)
 Language of the project texts and reports (a project language, default the source language)	Jazyk textů projektu a výkazů (jazyk projektu, výchozí je zdrojový jazyk)
 Language the project texts are written in, e.g. en	Jazyk, ve kterém jsou texty projektu napsány, např. en
@@ -718,6 +727,7 @@ Lists the subprojects taken out of the project, or the project it was taken from
 Lists the symbols offered for placing, with their connection points relative to the insertion point; a retired one only when the query is its key or name	Vypíše symboly nabízené k umístění s jejich přípojnými body vzhledem k bodu vložení; vyřazený jen tehdy, když je dotaz jeho klíčem nebo názvem
 Lists the terminal strips with their number of terminals and length on the rail	Vypíše svorkovnice s počtem svorek a délkou na liště
 Lists the terminations chosen for wire ends and the kinds there are	Vypíše zvolená zakončení konců vodičů a dostupné druhy
+Lists the texts of the symbols, wires and cable definition lines of a page as text mode shows them, empty ones too: the field name, its text, its area in mm and its settings	Vypíše texty symbolů, vodičů a čar definice kabelu na stránce tak, jak je ukazuje textový režim, i prázdné: název pole, jeho text, plochu v mm a nastavení
 Lists the title blocks (built-in and the project's own) with their elements, the project default and the placeholders	Vypíše rohová razítka (vestavěná i vlastní razítka projektu) s jejich prvky, výchozí razítko projektu a zástupné symboly
 Lists the translation dictionary of the project texts (source line and translations)	Vypíše překladový slovník textů projektu (zdrojový řádek a překlady)
 Lists the uses a room can have for the lighting calculation, with the illuminance (lx), the uniformity and the limit of the glare rating (UGR) each asks for	Vypíše využití, která může místnost mít pro výpočet osvětlení, s osvětleností (lx), rovnoměrností a mezní hodnotou hodnocení oslnění (UGR), které každé požaduje
@@ -798,6 +808,7 @@ Moves a structure identifier among the identifiers of its level, or a code of a 
 Moves a symbol of a device, also to another page: it keeps its id, its tag and its links; wires of the page it leaves stay there. On the same page move_items moves several items	Přesune symbol přístroje, i na jinou stránku: ponechá si své ID, označení a vazby; vodiče opuštěné stránky na ní zůstanou. Na téže stránce přesouvá move_items více prvků
 Moves a symbol of the project library before another symbol of its library in the Insert center; only sort keys change	Přesune symbol knihovny projektu před jiný symbol jeho knihovny v centru vkládání; mění se jen klíče řazení
 Moves a terminal before another terminal of its strip; in a strip with levels on its symbols the whole block moves; nothing is renumbered	Přesune svorku před jinou svorku její svorkovnice; ve svorkovnici s patry na symbolech se přesune celý blok; nic se nepřečísluje
+Moves a text of a symbol, wire or cable definition line by an offset in mm, as dragging it in text mode does	Posune text symbolu, vodiče nebo čáry definice kabelu o posun v mm, jako při tažení v textovém režimu
 Moves an air-termination rod, changes its height, renames or removes it	Přesune jímací tyč, změní její výšku, přejmenuje ji nebo odstraní
 Moves an enclosure or a room in the order of the tree of enclosures and rooms: before or after another one (a bayed enclosure within its line-up, bayed again, or with its line-up; a room among the rooms, onto the level of the other one)	Přesune skříň nebo místnost v pořadí stromu skříní a místností: před jinou nebo za ni (skříň v řadě v rámci své řady, znovu seřazenou, nebo s celou řadou; místnost mezi místnostmi, na podlaží té druhé)
 Moves one end of a wire: it leaves what it is connected to and connects to what it meets; the wire stays square	Přesune jeden konec vodiče: odpojí se od toho, k čemu je připojen, a připojí se k tomu, na co narazí; vodič zůstane pravoúhlý
@@ -916,6 +927,7 @@ No sky is \"{}\": clear, partly_cloudy or overcast	Žádná obloha není \"{}\":
 No source {}	Žádný zdroj {}
 No standard of the project has {} {}	Žádná norma projektu nemá {} {}
 No standard size of {} holds the layout of {}	Žádná standardní velikost {} nepojme rozvržení {}
+No symbol, wire or cable definition line with id {} on this page	Na této stránce není žádný symbol, vodič ani čára definice kabelu s id {}
 No text with id {}	Žádný text s ID {}
 No three wires meet at {} / {} mm: give the direction of the stem	V {} / {} mm se nestýkají tři vodiče: zadejte směr stopky
 No transformer: set {} first	Žádný transformátor: nejprve nastavte {}
@@ -953,6 +965,7 @@ Numbers the pages with a start value and step; released pages keep their name	O�
 Numbers the terminals of a strip 1 … n in strip order; non-numeric designations such as PE stay	Očísluje svorky svorkovnice 1 … n v pořadí svorkovnice; nečíselná označení jako PE zůstanou
 Numbers the wires by the numbering scheme of the project	Očísluje vodiče podle schématu číslování projektu
 OPTION=value, OPTION!=value, OPTION=a|b joined by & (empty: always)	OPTION=hodnota, OPTION!=hodnota, OPTION=a|b spojené pomocí & (prázdné: vždy)
+Object {} has no text field {}	Objekt {} nemá textové pole {}
 Objects of the open project repeat an id: repair them first (Verify project, check_project_data with repair)	Objekty otevřeného projektu opakují ID: nejprve je opravte (Ověřit projekt, check_project_data s repair)
 Observer: its id as list_lighting shows it	Pozorovatel: jeho id, jak ho zobrazuje list_lighting
 Offset of the cable tag shown at the wire from its automatic place, one point [dx, dy] in mm (no point = automatic)	Posun označení kabelu u vodiče od jeho automatického místa, jeden bod [dx, dy] v mm (žádný bod = automaticky)
@@ -985,6 +998,7 @@ Only the pages of this structure node, e.g. =A1, +L1 or =A1+L1	Jen stránky toho
 Only the pages of this work area (list_structure)	Jen stránky této pracovní oblasti (list_structure)
 Only the settings that come from this level: default, company, workstation, user or project	Jen nastavení z této úrovně: default, company, workstation, user nebo project
 Only the symbols of this device or the cable definitions of this cable (its tag)	Jen symboly tohoto zařízení nebo definice kabelu tohoto kabelu (jeho označení)
+Only the texts of this symbol, wire or cable definition line	Pouze texty tohoto symbolu, vodiče nebo čáry definice kabelu
 Only these devices (tags separated by commas)	Pouze tyto přístroje (označení oddělená čárkami)
 Only these identifying letters (separated by commas, e.g. K,Q)	Pouze tato identifikační písmena (oddělená čárkami, např. K,Q)
 Only these items, as <kind>:<key> separated by commas (the names the answer lists). An item marked uncertain is sent only when named here: the history does not show that its state was made from the one in the master library, which sending overwrites for everyone	Jen tyto položky, jako <kind>:<key> oddělené čárkami (názvy, které vypisuje odpověď). Položka označená uncertain se odešle jen tehdy, je-li zde uvedena: historie neukazuje, že její stav vznikl ze stavu v hlavní knihovně, který odeslání všem přepíše
@@ -1447,6 +1461,7 @@ Take the light distribution away	Odebrat rozložení svítivosti
 Take the year of weather away	Odebrat meteorologický rok
 Takes a piece of furniture out of its room	Odebere kus nábytku z jeho místnosti
 Takes a task area out of its room	Odebere oblast zrakového úkolu z její místnosti
+Takes a text of a symbol, wire or cable definition line back to its automatic place and settings; without a field only the places of the tag, the label or name, the cross reference and the texts of the graphics of a symbol	Vrátí text symbolu, vodiče nebo čáry definice kabelu na automatické místo a k automatickému nastavení; bez pole jen místa označení, popisu nebo názvu, křížového odkazu a textů grafiky symbolu
 Takes an escape route off its level	Odebere únikovou cestu z jejího podlaží
 Takes an observer out of its room	Odebere pozorovatele z jeho místnosti
 Takes over an enclosure configured in the configurator of the enclosure maker (JSON): system, size, components, accessories and cutouts	Převezme skříň nakonfigurovanou v konfigurátoru výrobce skříní (JSON): systém, velikost, komponenty, příslušenství a výřezy
@@ -1463,6 +1478,7 @@ Terminal designation to put it before; without it: at the end	Označení svorky,
 Terminal designation, or the key of a terminal on a level set on its symbol (3@2)	Označení svorky, nebo klíč svorky na patře nastaveném na symbolu (3@2)
 Terminal designations in strip order, separated by commas	Označení svorek v pořadí svorkovnice, oddělená čárkami
 Terminal order, levels, jumpers, spare terminals and accessories	Pořadí svorek, patra, propojky, rezervní svorky a příslušenství
+Text field as list_text_fields names it: tag, prop:<n>, pin:<n>, only_pin, name, cross_reference, contact_image, symbol:<n>, label:<n>, core, cable or cable_definition	Textové pole, jak je pojmenuje list_text_fields: tag, prop:<n>, pin:<n>, only_pin, name, cross_reference, contact_image, symbol:<n>, label:<n>, core, cable nebo cable_definition
 Text height in mm (0: fitted to the page)	Výška textu v mm (0: přizpůsobená stránce)
 Text height in mm (default 3.5)	Výška textu v mm (výchozí 3.5)
 Text in id, name or order number	Text v ID, názvu nebo objednacím čísle
@@ -1521,8 +1537,8 @@ The name of a view definition must be snake_case: {}	Název definice pohledu mus
 The name of that file	Název tohoto souboru
 The number of copies must be between 1 and 100	Počet kopií musí být mezi 1 a 100
 The number of cores must be from 1 to 60	Počet žil musí být od 1 do 60
+The number of the first rung of the ladder (default 1)	Číslo první příčky žebříčku (výchozí 1)
 The ordered standards of the project that library items are looked up in, first match down to General	Seřazené normy projektu, ve kterých se hledají položky knihovny, první shoda až po General
-The page is released	Stránka je uvolněna
 The pages to move (names separated by commas)	Stránky k přesunutí (názvy oddělené čárkami)
 The plinth height must not be negative	Výška soklu nesmí být záporná
 The plot frame {} is in use	Rámeček výkresu {} se používá
@@ -1549,6 +1565,7 @@ The report definition {} is used by {}: after this change no standard of the pro
 The report scheme {} is used by {}: after this change no standard of the project would have it	Schéma výkazu {} používají {}: po této změně by je neměla žádná norma projektu
 The report {} has no column with device tags	Sestava {} nemá žádný sloupec s označením přístrojů
 The rotation must be 0, 90, 180 or 270	Otočení musí být 0, 90, 180 nebo 270
+The rung numbers start with the page name (page 20: 2001)	Čísla příček začínají názvem stránky (stránka 20: 2001)
 The scheme names columns the report does not have: {}	Schéma uvádí sloupce, které výkaz nemá: {}
 The segments in their order: objects with a key (a segment points is compared with the connection points of the item), a name shown for it (default: that of the shipped segment of the key) and the step of new numbers (default 1)	Segmenty v pořadí: objekty s klíčem key (segment points se porovnává s přípojnými body položky), zobrazovaným názvem name (výchozí: název dodaného segmentu s tímto klíčem) a krokem step nových čísel (výchozí 1)
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	Podíl denního světla, který znečištění ponechá na skle oken, nad 0 až po 1 (výchozí 0,9)
@@ -1563,6 +1580,7 @@ The standard; empty takes the pin back	Norma; prázdné zruší připnutí
 The straight line of a crossing: vertical or horizontal (default vertical)	Přímá čára křížení: vertical nebo horizontal (výchozí vertical)
 The symbol {} is used by the pages {}: after this change no standard of the project would have it	Symbol {} používají stránky {}: po této změně by jej neměla žádná norma projektu
 The symbol {} of the standard {} is shipped with the program: copy it into the project (copy_symbol_to_project), change the copy and copy that into the standard with as = {}	Symbol {} normy {} se dodává s programem: zkopírujte jej do projektu (copy_symbol_to_project), upravte kopii a zkopírujte ji do normy s as = {}
+The text has no ladder rungs: give rungs	Text nemá příčky žebříčku: zadejte rungs
 The text height must be at least 0.5 mm	Výška textu musí být alespoň 0,5 mm
 The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	Text zadaný do každého vstupu pohledu podle jeho názvu, např. {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	Doba pohybu musí být mezi 0,01 a 3600 s
@@ -1675,6 +1693,7 @@ Unknown state: {}	Neznámý stav: {}
 Unknown station kind: {}	Neznámý druh stanice: {}
 Unknown table: {}	Neznámá tabulka: {}
 Unknown termination: {}	Neznámé zakončení: {}
+Unknown text field: {} (tag, prop:<n>, pin:<n>, only_pin, name, cross_reference, contact_image, symbol:<n>, label:<n>, core, cable or cable_definition)	Neznámé textové pole: {} (tag, prop:<n>, pin:<n>, only_pin, name, cross_reference, contact_image, symbol:<n>, label:<n>, core, cable nebo cable_definition)
 Unknown units: {} (mm, in or fraction)	Neznámé jednotky: {} (mm, in nebo fraction)
 Unknown value for per: {} (connection or wire)	Neznámá hodnota pro per: {} (connection nebo wire)
 Unknown vertical anchor: {}	Neznámé svislé ukotvení: {}
@@ -1718,6 +1737,7 @@ Width in mm	Šířka v mm
 Width of the letters to their usual width, 0.1 … 10 (0.8: narrow lettering; default 1)	Šířka písmen vůči jejich obvyklé šířce, 0,1 … 10 (0,8: úzké písmo; výchozí 1)
 Width of the path in mm (default 50)	Šířka trasy v mm (výchozí 50)
 Width of the route in mm, 500 to 2000 (default 1000)	Šířka cesty v mm, 500 až 2000 (výchozí 1000)
+Width of the row strip in mm (2 to 20); null or equal to strip: as the column strip	Šířka pruhu řádků v mm (2 až 20); null nebo rovno strip: jako pruh sloupců
 Width, depth and height of a room are at least {} mm	Šířka, hloubka a výška místnosti jsou alespoň {} mm
 Width, height and depth of an enclosure are at least {} mm	Šířka, výška a hloubka skříně jsou alespoň {} mm
 Window: its id as list_lighting shows it	Okno: jeho id, jak ho zobrazuje list_lighting

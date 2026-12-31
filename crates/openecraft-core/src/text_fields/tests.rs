@@ -796,3 +796,27 @@ fn the_name_of_a_point_with_a_type_is_dragged_from_where_it_is_drawn() {
     place(&mut prj, &an.index, 0, 21, key, from, p(1.0, 0.0));
     assert_eq!(point(&prj).label_place.map(|t| (t.offset, t.anchor)), Some((drawn.offset + p(1.0, 0.0), drawn.anchor)));
 }
+
+#[test]
+fn the_texts_of_a_cable_definition_line_are_one_field() {
+    let mut prj = sample();
+    prj.cables.push(Cable { id: 20, tag: "-W1".into(), cable_type: "NYM-J".into(), ..Default::default() });
+    prj.pages[0].cable_defs.push(CableDef { id: 21, a: p(60.0, 50.0), b: p(60.0, 70.0), cable: "-W1".into(), ..Default::default() });
+    prj.fix_next_id();
+    let at = |prj: &Project| page_fields(prj, 0, None).into_iter().find(|f| f.owner == 21).unwrap();
+    let before = at(&prj);
+    assert_eq!((before.key, before.text.as_str()), (FieldKey::CableDef, "-W1\nNYM-J"));
+    assert_eq!(FieldKey::parse(&before.key.id()), Some(FieldKey::CableDef));
+    let snapshot = Snapshot::take(&prj, 0, &[21].into());
+    move_by(&mut prj, 0, 21, FieldKey::CableDef, p(8.0, -4.0));
+    move_by(&mut prj, 0, 21, FieldKey::CableDef, p(4.0, 0.0));
+    let def = &prj.pages[0].cable_defs[0];
+    assert_eq!((def.a, def.b, def.text_offset), (p(60.0, 50.0), p(60.0, 70.0), p(12.0, -4.0)), "the line stays");
+    assert!((at(&prj).bounds.min - before.bounds.min).dist(p(12.0, -4.0)) < 1e-3);
+    let moved = prj.clone();
+    assert!(reset(&mut prj, 0, 21, FieldKey::CableDef) && !reset(&mut prj, 0, 21, FieldKey::CableDef));
+    assert_eq!(at(&prj).bounds, before.bounds);
+    prj = moved;
+    assert!(snapshot.changed(&prj, 0, 21, FieldKey::CableDef) && snapshot.discard(&mut prj, 0, 21, FieldKey::CableDef));
+    assert_eq!(prj.pages[0].cable_defs[0].text_offset, P::default());
+}

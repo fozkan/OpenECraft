@@ -150,8 +150,7 @@ impl Clip {
             c.pos = f(c.pos);
         }
         for c in &mut self.cable_defs {
-            c.a = f(c.a);
-            c.b = f(c.b);
+            c.map(f);
         }
         for j in &mut self.junctions {
             j.pos = f(j.pos);

@@ -181,6 +181,20 @@ fn a_device_placed_by_format_is_tagged_by_page_column_and_row() {
     assert_eq!(prj.allocate_device_tag(None, "", "Q"), "-Q1");
 }
 
+/// The rung names the page: the tag has it once, at a placed ladder and at that of the frame.
+#[test]
+fn a_device_placed_at_a_ladder_is_tagged_by_its_rung() {
+    let mut prj = project("20");
+    prj.device_tags = DeviceTags { by_format: true, format: "page & column & letter".into(), ..DeviceTags::default() };
+    let rungs = crate::frame::Rungs { first: 5, ..Default::default() };
+    prj.pages[0].texts.push(crate::model::TextItem { id: 900, pos: p(100.0, 60.0), rungs: Some(rungs), ..Default::default() });
+    let at = |prj: &Project, pos: P| prj.preview_device_tag(Some((0, pos)), "", "K", &BTreeSet::new());
+    assert_eq!(at(&prj, p(120.0, 80.0)), "-2006K");
+    prj.forms.default_frame = crate::frame::LADDER.into();
+    let rung = crate::frame::of_page(&prj, 0).rung("20", p(60.0, 80.0)).unwrap();
+    assert_eq!(at(&prj, p(60.0, 80.0)), format!("-{rung}K"));
+}
+
 #[test]
 fn a_format_with_a_counter_counts_per_place() {
     let mut prj = project("35");

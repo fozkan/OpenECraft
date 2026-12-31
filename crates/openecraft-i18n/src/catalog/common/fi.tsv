@@ -93,6 +93,7 @@ Cabinet	Keskuskaappi
 Cable	Kaapeli
 Cable clamp rail	Kaapelinkiinnityskisko
 Cable core	Kaapelin johdin
+Cable definition	Kaapelimääritys
 Cable duct	Johtokouru
 Cable overview	Kaapelien yleiskatsaus
 Cable tag	Kaapelitunnus
@@ -118,6 +119,7 @@ Centred	Keskitetty
 Certificates	Sertifikaatit
 Change	Muutos
 Change nothing: run the commands on a copy and answer with the changes they would make to each object	Älä muuta mitään: suorita komennot kopiolla ja vastaa muutoksilla, jotka ne tekisivät kullekin kohteelle
+Changed	Muutettu
 Changing the data or the results afterwards takes the signature away.	Tietojen tai tulosten muuttaminen jälkikäteen poistaa allekirjoituksen.
 Channel	Kanava
 Channel designation	Kanavan merkintä
@@ -264,10 +266,12 @@ Drive: device type	Taajuusmuuttaja: laitetyyppi
 Drives	Käytöt
 EMC clearance	EMC-etäisyys
 EPLAN macro	EPLAN-makro
+EPLAN symbol libraries	EPLAN-symbolikirjastot
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN, TIA Portal ja muut nimet ovat omistajiensa tavaramerkkejä. OpenECraft on itsenäinen projekti.
 ERP number	ERP-numero
 Earth electrode resistance RA (Ω)	Maadoituselektrodin resistanssi RA (Ω)
 Edit	Muokkaa
+Edit cover sheet layout	Muokkaa kansilehden asettelua
 Edit symbol	Muokkaa symbolia
 Editor	Muokkaaja
 Electrical engineering	Sähkötekniikka
@@ -323,6 +327,7 @@ Fluid device	Fluidilaite
 Fluid device groups	Fluidilaiteryhmät
 Fluid netlist	Fluidiverkkoluettelo
 Format	Muoto
+Forms and frames	Lomakkeet ja kehykset
 Frame	Kehys
 Frequency	Taajuus
 Frequency converter	Taajuusmuuttaja
@@ -677,6 +682,7 @@ Operating pressure	Käyttöpaine
 Option {}: {} is not one of its choices	Vaihtoehto {}: {} ei ole sen valinnoissa
 Order number	Tilausnumero
 Orientation	Suunta
+Origin	Alkuperä
 Other	Muu
 Other aspect	Muu aspekti
 Out of date	Vanhentunut
@@ -1158,6 +1164,7 @@ Update	Päivitä
 Upload	Lataa palvelimelle
 Uploading {}…	Ladataan {} palvelimelle…
 Use	Käyttötarkoitus
+Used	Käytetty
 User	Käyttäjä
 User name	Käyttäjänimi
 Users	Käyttäjät

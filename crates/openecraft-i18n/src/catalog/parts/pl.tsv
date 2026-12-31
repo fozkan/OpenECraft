@@ -99,6 +99,7 @@ Compressors	Sprężarki
 Condensate drain	Odwadniacz kondensatu
 Connect to a parts server	Połącz z serwerem artykułów
 Connection splicer / line connector	Rozdzielacz / łącznik przewodów
+Connections of the EPLAN macro missing in its symbols: {}	Połączenia makra EPLAN brakujące w jego symbolach: {}
 Contact block	Blok styków
 Contact insert	Wkład stykowy
 Contactors	Styczniki
@@ -524,6 +525,7 @@ Switch NO	Łącznik NO
 Switching jumper	Mostek łączeniowy
 Switching lock	Blokada łączeniowa
 Swivel drives	Napędy obrotowe
+Symbols of the EPLAN macro without connections that are not drawn: {}	Symbole makra EPLAN bez połączeń, które nie są rysowane: {}
 System monitoring	Monitorowanie systemu
 Temperature sensors	Czujniki temperatury
 Terminal label	Oznacznik zacisku
@@ -667,7 +669,6 @@ unchanged if empty	bez zmian, jeśli puste
 unexpected answer: {}	nieoczekiwana odpowiedź: {}
 you	ty
 {} ({}, {})	{} ({}, {})
-{} connections of the EPLAN macro are missing in its symbols	W symbolach makra EPLAN brakuje połączeń: {}
 {} has no checksum in SHA256SUMS	{} nie ma sumy kontrolnej w SHA256SUMS
 {} parts in {} catalogs, revision {}	Artykuły: {} w katalogach: {}, rewizja {}
 {} parts, {} catalogs, {}	Artykuły: {}, katalogi: {}, {}

@@ -439,6 +439,7 @@ Copy ({}) of the archive of {}	Kopia ({}) archiwum z {}
 Copy ({}) of the archive of {}: {}	Kopia ({}) archiwum z {}: {}
 Core {}	Żyła {}
 Core {} occurs more than once on cable {}	Żyła {} występuje w kablu {} więcej niż raz
+Cores and cross-section	Żyły i przekrój
 Cores used	Użyte żyły
 Cores × cross-section	Żyły × przekrój
 Corner on page {} does not fit its wires: it needs one wire in each of its two directions and no connection point there	Narożnik na stronie {} nie pasuje do swoich przewodów: potrzebuje jednego przewodu w każdym ze swoich dwu kierunków i braku punktu przyłączenia w tym miejscu
@@ -452,6 +453,7 @@ Counter switch NO	Łącznik licznikowy, zwierny
 Country of origin	Kraj pochodzenia
 Cover	Strona tytułowa
 Cover and front matter	Strona tytułowa i część wstępna
+Cover sheet {} draws the built-in layout – {} ({} › {}, command edit_cover_layout) puts it on the page as texts and a box to change	Strona tytułowa {} rysuje wbudowany układ – {} ({} › {}, polecenie edit_cover_layout) umieszcza go na stronie jako teksty i ramkę do zmiany
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Strona tytułowa, spis treści, strony schematu z funkcją i miejscem montażu, lista urządzeń, zestawienie materiałów, schematy zacisków i kabli
 Create projects	Tworzenie projektów
 Creation date	Data utworzenia
@@ -2831,6 +2833,10 @@ starts with	zaczyna się od
 suction	ssanie
 supply	zasilanie
 terminals {} – {}	zaciski {} – {}
+the definition of the library symbol has other connection points	definicja symbolu z biblioteki ma inne punkty połączeń
+the library symbol is not in the file	symbolu z biblioteki nie ma w pliku
+the macro names no library symbol for it	makro nie podaje dla niego symbolu z biblioteki
+this version cannot read the object	ta wersja nie może odczytać obiektu
 through cable passages into the neighbouring enclosure	przez przepusty kablowe do sąsiedniej obudowy
 turquoise	turkusowy
 unlimited	nieograniczony

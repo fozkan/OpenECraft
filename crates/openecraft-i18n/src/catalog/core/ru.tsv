@@ -431,6 +431,7 @@ Copy ({}) of the archive of {}	Копия ({}) архива от {}
 Copy ({}) of the archive of {}: {}	Копия ({}) архива от {}: {}
 Core {}	Жила {}
 Core {} occurs more than once on cable {}	Жила {} встречается в кабеле {} более одного раза
+Cores and cross-section	Жилы и сечение
 Cores used	Занято жил
 Cores × cross-section	Жилы × сечение
 Corner on page {} does not fit its wires: it needs one wire in each of its two directions and no connection point there	Угол на странице {} не соответствует своим проводам: нужен один провод в каждом из его двух направлений и никакой точки подключения там
@@ -444,6 +445,7 @@ Counter switch NO	Выключатель счётчика, замыкающий 
 Country of origin	Страна происхождения
 Cover	Титульный лист
 Cover and front matter	Титульный лист и вводная часть
+Cover sheet {} draws the built-in layout – {} ({} › {}, command edit_cover_layout) puts it on the page as texts and a box to change	Титульный лист {} показывает встроенный макет – {} ({} › {}, команда edit_cover_layout) помещает его на лист как тексты и рамку для изменения
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Титульный лист, содержание, листы схем с функциональным назначением и местом установки, список устройств, спецификация, схемы клемм и кабелей
 Create projects	Создание проектов
 Creation date	Дата создания
@@ -2810,6 +2812,10 @@ starts with	начинается с
 suction	всасывание
 supply	питание
 terminals {} – {}	клеммы {} – {}
+the definition of the library symbol has other connection points	в определении библиотечного символа другие точки подключения
+the library symbol is not in the file	библиотечного символа нет в файле
+the macro names no library symbol for it	макрос не указывает для него библиотечный символ
+this version cannot read the object	эта версия не может прочитать объект
 through cable passages into the neighbouring enclosure	через кабельные проходы в соседний шкаф
 turquoise	бирюзовый
 unlimited	не ограничено

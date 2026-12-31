@@ -1168,7 +1168,7 @@ pub fn page_properties_pane(session: &mut Session, ref_folder: Option<&std::path
                         steps.push(PageStep::Frame(frame));
                     }
                     ui.end_row();
-                    if pg.kind.is_drawing() {
+                    if prj.drawn_by_hand(pg) {
                         ui.label(tr("Scale"));
                         ui.horizontal_wrapped(|ui| {
                             let mut scale = pg.scale;
@@ -1194,7 +1194,7 @@ pub fn page_properties_pane(session: &mut Session, ref_folder: Option<&std::path
                 if matches!(pg.kind, PageKind::Mounting(_)) {
                     ui.add_enabled_ui(read_only.is_none(), |ui| mounting_views_ui::page_settings(ui, prj, pg, mounting_defaults));
                 }
-                if matches!(pg.kind, PageKind::Overview | PageKind::Graphic) {
+                if matches!(pg.kind, PageKind::Overview | PageKind::Graphic) || prj.own_cover_layout(pg) {
                     openecraft_ui::ui_kit::hairline(ui);
                     ui.weak(tr("Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports)."));
                 } else if !pg.kind.is_drawing() && !empty {

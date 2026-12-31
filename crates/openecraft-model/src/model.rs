@@ -198,6 +198,7 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// The project can have display languages ([`translation::Languages::display`]) and a free text the languages it
 /// shows ([`TextItem::languages`], roadmap F22.3), both left out when not set.
 /// A part can have mounting points and a macro of its maker (roadmap 4.5), which the builds before would drop on a save.
+/// A free text can number the rungs of a ladder ([`TextItem::rungs`], #2766), left out when it does not.
 /// The enclosures can have dimensions on their faces ([`panel::Enclosure::face_dimensions`]) and the layout units it is shown
 /// in ([`panel::Layout::units`]), left out where there are none and for mm, which 0.1.8 would drop on a save.
 /// 2026.12.28 writes numbers as the IDs of the nodes, segments, protections and fixings of harnesses and in what refers to
@@ -2263,8 +2264,8 @@ impl Page {
         crate::properties::own(prj, self.id, &self.values, key)
     }
 
-    /// Its content can be changed: a schematic, overview or graphics page that is
-    /// not released. Report, cover and mounting pages are generated.
+    /// A schematic, overview or graphics page that is not released. A cover sheet with a layout of
+    /// its own can be changed too, which only the project tells: ask [`Project::page_editable`].
     pub fn is_editable(&self) -> bool {
         self.kind.is_drawing() && !self.locked
     }
@@ -2306,9 +2307,9 @@ impl Page {
 
     /// The grid size the page keeps, as shown and snapped to; none when the user's applies. A size
     /// that is none of [`Page::GRIDS`] (set in memory, NaN) or on a page that is no drawing gives
-    /// none; files are read and written through `grid_size` and `no_grid_size`.
+    /// none (a cover sheet can have a layout of its own); files are read and written through `grid_size` and `no_grid_size`.
     pub fn own_grid(&self) -> Option<f32> {
-        Some(self.grid).filter(|g| self.kind.is_drawing() && Page::GRIDS.contains(g))
+        Some(self.grid).filter(|g| (self.kind.is_drawing() || self.kind == PageKind::Cover) && Page::GRIDS.contains(g))
     }
 
     /// Sets the type of the page; one that is no drawing keeps no grid size, which nothing could
@@ -4049,6 +4050,10 @@ pub struct TextItem {
     /// Which languages of the project the text shows.
     #[serde(skip_serializing_if = "is_zero")]
     pub languages: PropLanguages,
+    /// The text numbers the rungs of a ladder: it is drawn at each of them, `{rung}` in it is the
+    /// number.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rungs: Option<frame::Rungs>,
     /// Fields this version does not know, kept as they were read.
     #[serde(flatten, skip_serializing_if = "extra::Extra::is_empty")]
     pub extra: extra::Extra,
@@ -4076,6 +4081,7 @@ impl Default for TextItem {
             link: String::new(),
             path_function: false,
             languages: PropLanguages::Source,
+            rungs: None,
             extra: Default::default(),
         }
     }
@@ -4814,6 +4820,16 @@ pub struct CableDef {
     /// Draw a shield (ellipse around the crossing).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub shield: bool,
+    /// How far the shield is from the middle of the line.
+    #[serde(skip_serializing_if = "stored_default")]
+    pub shield_offset: P,
+    /// How far its texts are from their usual place at the end of the line.
+    #[serde(skip_serializing_if = "stored_default")]
+    pub text_offset: P,
+    /// Keys of the properties of the cable shown at the line, in order; without them its tag,
+    /// type and cores with cross-section ([`CableDef::shown_keys`]).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub shown: Option<Vec<String>>,
 }
 
 device_ref::ref_pairs!(CableDef, |w| [device_ref::pair::cable(w.cable_ref, &w.cable), 0], |w, [id, _]| if id != 0 {
@@ -4894,11 +4910,57 @@ struct PointIds {
 /// How near to a wire a definition point lies on it, in millimetres.
 pub const ON_WIRE: f32 = 0.01;
 
+/// The properties a cable definition line shows as long as none are chosen for it.
+pub const CABLE_DEF_SHOWN: [&str; 3] = ["cable.tag", "cable.type", "cable.size"];
+
 impl CableDef {
     /// Sets the cable tag (see [`Wire::set_cable`]).
     pub fn set_cable(&mut self, tag: impl Into<String>) {
         self.cable = tag.into();
         self.cable_ref = Default::default();
+    }
+
+    /// The keys of the properties shown at the line, in order.
+    pub fn shown_keys(&self) -> Vec<&str> {
+        self.shown.as_ref().map_or_else(|| CABLE_DEF_SHOWN.to_vec(), |keys| keys.iter().map(String::as_str).collect())
+    }
+
+    /// Shows the properties `keys` at the line; the usual ones are kept as no choice.
+    pub fn show(&mut self, keys: Vec<String>) {
+        self.shown = Some(keys).filter(|keys| *keys != CABLE_DEF_SHOWN);
+    }
+
+    /// The middle of the shield drawn at the line.
+    pub fn shield_middle(&self) -> P {
+        (self.a + self.b) * 0.5 + self.shield_offset
+    }
+
+    /// The outline of the shield, an ellipse along the line; empty without one.
+    pub fn shield_outline(&self) -> Vec<P> {
+        let v = self.b - self.a;
+        let len = v.len();
+        if !self.shield || len < 0.1 {
+            return Vec::new();
+        }
+        let (u, c) = (v * (1.0 / len), self.shield_middle());
+        let n = p(-u.y, u.x);
+        (0..48)
+            .map(|i| {
+                let t = (i as f32 / 48.0) * std::f32::consts::TAU;
+                c + u * (t.cos() * len * 0.42) + n * (t.sin() * 1.6)
+            })
+            .collect()
+    }
+
+    /// Moves, turns or mirrors the line by `f`; what was moved by hand turns with it.
+    pub fn map(&mut self, f: impl Fn(P) -> P) {
+        for offset in [&mut self.text_offset, &mut self.shield_offset] {
+            let turned = f(self.a + *offset) - f(self.a);
+            if !turned.same(*offset) {
+                *offset = turned;
+            }
+        }
+        (self.a, self.b) = (f(self.a), f(self.b));
     }
 }
 

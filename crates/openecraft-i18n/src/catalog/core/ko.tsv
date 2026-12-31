@@ -407,6 +407,7 @@ Copy ({}) of the archive of {}	{1} 아카이브의 사본({0})
 Copy ({}) of the archive of {}: {}	{1} 아카이브의 사본({0}): {2}
 Core {}	심선 {}
 Core {} occurs more than once on cable {}	케이블 {1}에 심선 {0}이(가) 두 번 이상 있습니다
+Cores and cross-section	심선 및 단면적
 Cores used	사용된 심선
 Cores × cross-section	심선 × 단면적
 Corner on page {} does not fit its wires: it needs one wire in each of its two directions and no connection point there	페이지 {}의 모서리가 연결선과 맞지 않습니다: 두 방향에 각각 하나의 연결선이 필요하며 그 지점에 접속점이 없어야 합니다
@@ -420,6 +421,7 @@ Counter switch NO	카운터 스위치 a접점
 Country of origin	원산지
 Cover	표지
 Cover and front matter	표지 및 앞부분
+Cover sheet {} draws the built-in layout – {} ({} › {}, command edit_cover_layout) puts it on the page as texts and a box to change	표지 {}은(는) 기본 제공 레이아웃을 표시합니다 – {} ({} › {}, 명령 edit_cover_layout)을(를) 사용하면 변경할 수 있는 텍스트와 상자로 페이지에 배치됩니다
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	표지, 목차, 기능 및 위치가 있는 회로도 페이지, 장치 목록, 부품 목록, 단자 및 케이블 다이어그램
 Create projects	프로젝트 만들기
 Creation date	작성 날짜
@@ -2685,6 +2687,10 @@ starts with	시작 문자
 suction	흡입
 supply	공급
 terminals {} – {}	단자 {} – {}
+the definition of the library symbol has other connection points	라이브러리 심볼의 정의에 다른 연결점이 있음
+the library symbol is not in the file	라이브러리 심볼이 파일에 없음
+the macro names no library symbol for it	매크로에 라이브러리 심볼이 지정되어 있지 않음
+this version cannot read the object	이 버전에서는 개체를 읽을 수 없음
 through cable passages into the neighbouring enclosure	케이블 통로를 통해 인접 외함으로
 turquoise	청록
 unlimited	무제한

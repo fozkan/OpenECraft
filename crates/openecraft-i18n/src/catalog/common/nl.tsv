@@ -69,6 +69,7 @@ CPU	CPU
 Cable	Kabel
 Cable clamp rail	Kabelopvangrail
 Cable core	Kabelader
+Cable definition	Kabeldefinitie
 Cable duct	Kabelgoot
 Cable overview	Kabeloverzicht
 Cable tag	Kabelaanduiding
@@ -91,6 +92,7 @@ Centre point	Centrum
 Centred	Gecentreerd
 Certificates	Certificaten
 Change	Wijziging
+Changed	Gewijzigd
 Changing the data or the results afterwards takes the signature away.	Wijzigen van de gegevens of resultaten achteraf trekt de handtekening in.
 Channel	Kanaal
 Characteristic	Karakteristiek
@@ -229,6 +231,7 @@ EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is 
 ERP number	ERP-nummer
 Earth electrode resistance RA (Ω)	Aardingsweerstand RA (Ω)
 Edit	Bewerken
+Edit cover sheet layout	Indeling van voorblad bewerken
 Editor	Bewerker
 Electrical engineering	Elektrotechniek
 Electrical separation	Elektrische scheiding
@@ -276,6 +279,7 @@ Fluid device	Vloeistoftechnisch apparaat
 Fluid device groups	Vloeistoftechnische apparaatgroepen
 Fluid netlist	Fluïdumnetlijst
 Format	Indeling
+Forms and frames	Formulieren en kaders
 Frame	Kader
 Frequency	Frequentie
 Frequency converter	Frequentieomvormer
@@ -574,6 +578,7 @@ Operating pressure	Werkdruk
 Option {}: {} is not one of its choices	Optie {}: {} is geen van de keuzes
 Order number	Bestelnummer
 Orientation	Oriëntatie
+Origin	Herkomst
 Other	Overig
 Other aspect	Ander aspect
 Outer diameter	Buitendiameter
@@ -993,6 +998,7 @@ Update	Bijwerken
 Upload	Uploaden
 Uploading {}…	{} uploaden…
 Use	Gebruik
+Used	Gebruikt
 User	Gebruiker
 User name	Gebruikersnaam
 Users	Gebruikers

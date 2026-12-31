@@ -682,7 +682,7 @@ pub fn copy_pages_at(from: &Project, chosen: &[usize], to: &mut Project, at: usi
 /// `to`, their top left corner at `at` (`None`: where they were), as a paste: device
 /// tags taken in the target get new numbers. Options, PLC stations and property
 /// definitions follow the rules of [`copy_pages_between`]. The target page must be a
-/// drawing page that is not released.
+/// page drawn by hand that is not released.
 pub fn copy_objects(from: &Project, page: u64, sel: &BTreeSet<u64>, to: &mut Project, target: u64, at: Option<P>) -> Result<Copied, String> {
     copy_objects_to(from, page, sel, to, target, |corner| at.unwrap_or(corner))
 }
@@ -692,13 +692,13 @@ pub fn copy_objects_by(from: &Project, page: u64, sel: &BTreeSet<u64>, to: &mut 
     copy_objects_to(from, page, sel, to, target, |corner| corner + by)
 }
 
-/// Why no objects can be copied onto the page: it is released, or no drawing page.
-pub fn takes_objects(page: &Page) -> Result<(), String> {
+/// Why no objects can be copied onto the page: it is released, or not drawn by hand.
+pub fn takes_objects(prj: &Project, page: &Page) -> Result<(), String> {
     if page.locked {
         return Err(tr_fmt!("Page {} is released: it cannot be changed", page.name));
     }
-    if !page.kind.is_drawing() {
-        return Err(tr_fmt!("Objects are copied onto a schematic, overview or graphics page only; page {} is none of them", page.name));
+    if !prj.drawn_by_hand(page) {
+        return Err(prj.built_in_cover_hint(page).unwrap_or_else(|| tr_fmt!("Objects are copied onto a schematic, overview or graphics page only; page {} is none of them", page.name)));
     }
     Ok(())
 }
@@ -707,7 +707,7 @@ pub fn takes_objects(page: &Page) -> Result<(), String> {
 fn copy_objects_to(from: &Project, page: u64, sel: &BTreeSet<u64>, to: &mut Project, target: u64, place: impl FnOnce(P) -> P) -> Result<Copied, String> {
     let i = from.pages.iter().position(|p| p.id == page).ok_or_else(|| tr_fmt!("No page with id {}", page))?;
     let k = to.pages.iter().position(|p| p.id == target).ok_or_else(|| tr_fmt!("No page with id {}", target))?;
-    takes_objects(&to.pages[k])?;
+    takes_objects(to, &to.pages[k])?;
     let mut clip = clip_for(from, i, sel, to);
     if clip.is_empty() {
         return Err(tr("Choose the objects to copy").into());

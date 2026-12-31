@@ -288,6 +288,7 @@ Category, e.g. coils, contacts, terminals, plc	Luokka, esim. coils, contacts, te
 Centre from the rear wall in mm	Keskikohta takaseinästä millimetreinä
 Centre from the top of the enclosure in mm	Keskikohta kotelon yläreunasta millimetreinä
 Changes a T-junction (direction, variant, representation), a corner (arms), a crossing (line, variant, representation) or a bridge (direction, representation)	Muuttaa T-haaraa (suunta, variantti, esitystapa), kulmaa (haarat), risteystä (linja, variantti, esitystapa) tai siltaa (suunta, esitystapa)
+Changes a cable definition line: its ends (the wires it crosses then take free cores as when it is drawn, those it no longer crosses keep theirs) and the properties of the cable shown at it	Muuttaa kaapelimääritysviivaa: sen päitä (risteävät johdot saavat tällöin vapaita johtimia kuten piirrettäessä, ne joita se ei enää risteä pitävät omansa) ja sen vieressä näytettäviä kaapelin ominaisuuksia
 Changes a cell of a table: device tag, function text, description, part; wire number, colour, cross-section, cable, core; strip, terminal	Muuttaa taulukon solua: laitetunnus, toimintoteksti, kuvaus, osa; johtonumero, väri, poikkipinta-ala, kaapeli, johdin; rima, riviliitin
 Changes a crossing of a door leaf; what is not given stays	Muuttaa ovilehden ylitystä; antamattomat arvot pysyvät ennallaan
 Changes a device box: its outline (points on a moved edge and their wires go with it), its device tag (its connection points go with it) or its function text	Muuttaa laitelaatikkoa: sen ääriviivaa (siirretyn reunan pisteet ja niiden johtimet seuraavat mukana), sen laitetunnusta (sen liitäntäpisteet seuraavat mukana) tai sen toimintotekstiä
@@ -634,6 +635,7 @@ Direction of the stem: left, right, up or down (default: from the wires there)	R
 Direction of view in degrees, clockwise on the plan: 0 looks along x	Katselusuunta asteina, myötäpäivään pohjapiirroksessa: 0 katsoo x:n suuntaan
 Direction the connection leads away: up, right, down or left (default: away from the edge of the box it is on)	Suunta, johon liitäntä lähtee: up, right, down tai left (oletus: poispäin laatikon reunasta, jolla se on)
 Distance between power and signal or fluid in mm	Tehon ja signaalin tai fluidin välinen etäisyys millimetreinä
+Distance between two rungs in mm (1 to 500, default 20)	Kahden askelman väli millimetreinä (1–500, oletus 20)
 Distance from devices, rails and busbars in mm	Etäisyys laitteista, kiskoista ja kokoojakiskoista millimetreinä
 Distance from rail top to device rear in mm	Etäisyys asennuskiskon yläreunasta laitteen takaosaan millimetreinä
 Distance from row to row on a flat roof or freestanding in mm (0: free of shade in winter)	Riviväli tasakatolla tai maa-asennuksessa mm (0: varjoton talvella)
@@ -666,6 +668,7 @@ Doors and windows: left_in (default, hinged left seen from inside, opens into th
 Draw a circuit	Piirrä virtapiiri
 Draw the contact image of coils and overload relays (default true)	Piirrä kelojen ja lämpöreleiden kosketinkuvio (oletus true)
 Draw the junction as a connection dot; its routing stays	Piirrä T-haara liitospisteenä; sen reititys säilyy
+Draw the shield of the cable at the line	Piirrä kaapelin suojavaippa viivan kohdalle
 Draw the texts of the box in the scale of the page, on schematic pages only (at 1 : 2 half as large)	Piirrä laatikon tekstit sivun mittakaavassa vain kytkentäkaaviosivuilla (mittakaavassa 1 : 2 puolet pienempinä)
 Draw wires in their colour	Piirrä johdot niiden värillä
 Draw wires to the connection points facing its free arms	Piirrä johtimet sen vapaita haaroja vastapäätä oleviin liitäntäpisteisiin
@@ -933,6 +936,7 @@ Height in mm; the image keeps its aspect ratio inside	Korkeus millimetreinä; ku
 Height in mm; the logo keeps its aspect ratio inside	Korkeus millimetreinä; logo säilyttää sen sisällä kuvasuhteensa
 Height of its floor above the ground level of the building in mm	Sen lattian korkeus rakennuksen maanpinnan tasosta millimetreinä
 Height of its lower edge above the floor in mm (0: it stands on the floor)	Sen alareunan korkeus lattiasta mm:nä (0: se seisoo lattialla)
+Height of the column strip in mm (2 to 20), also the width of the row strip unless row_strip is given	Sarakenauhan korkeus millimetreinä (2–20), myös rivinauhan leveys, jos row_strip puuttuu
 Height of the eyes above the floor in mm: 1200 seated (the default), 1700 standing	Silmien korkeus lattiasta mm:nä: 1200 istuen (oletus), 1700 seisten
 Height of the revision markers in mm (1.5 to 20); 0: the default of 3.8 mm	Revisiomerkkien korkeus millimetreinä (1,5–20); 0: oletus 3,8 mm
 Height of the rod above the covering, mm (default 1500)	Tangon korkeus katteen yläpuolella, mm (oletus 1500)
@@ -963,8 +967,10 @@ Hoses / pipes: medium (compressed_air, vacuum, hydraulic_oil, water, coolant, lu
 Hoses, fluid nets and groups, electro-fluid links and PCT loops	Letkut, fluidiverkot ja -ryhmät, sähkö-fluidilinkit ja PCT-piirit
 How a PLC outside the simulation keeps time: lockstep (each cycle of the simulation is one of the PLC; the default) or free (it runs on its own clock, the simulation follows the clock of the computer)	Miten simulaation ulkopuolinen PLC pitää aikaa: lockstep (jokainen simulaation kierto on yksi PLC:n kierto; oletus) tai free (se käy omalla kellollaan, simulaatio seuraa tietokoneen kelloa)
 How contact images are drawn: mirror (the contacts with their connection points, default) or cross (the cross references below a normally open and a normally closed contact)	Miten kosketinkuviot piirretään: mirror (koskettimet liitäntäpisteineen, oletus) tai cross (ristiviittaukset sulkeutuvan ja avautuvan koskettimen alla)
+How far below the middle of the line the shield is drawn, in mm	Kuinka kauas viivan keskikohdan alapuolelle suojavaippa piirretään, mm
 How far it hangs below the ceiling in mm (0: on the ceiling)	Kuinka alas se riippuu katosta mm:nä (0: katossa)
 How far it is lowered from the upper edge of the window, 0 (up) to 1 (all the way down)	Kuinka alas kaihdin on laskettu ikkunan yläreunasta, 0 (ylhäällä) – 1 (aivan alhaalla)
+How far right of the middle of the line the shield is drawn, in mm	Kuinka kauas viivan keskikohdan oikealle puolelle suojavaippa piirretään, mm
 How lines are laid in rooms: surface, wall (flush-mounted in the walls) or floor	Linjojen asennustapa huoneissa: surface (pinta-asennus), wall (uppoasennus seinissä) tai floor (lattiassa)
 How many of the first texts docked to this one are centred on it (0 to 3)	Kuinka monta ensimmäisistä tähän telakoiduista teksteistä keskitetään siihen (0–3)
 How strongly it is shown, 0 (hidden) to 1	Näkyvyyden voimakkuus, 0 (piilotettu) – 1
@@ -1001,8 +1007,8 @@ Id of the second item	Toisen elementin tunnus
 Id of the shape	Muodon ID
 Id of the shield	Suojan ID
 Id of the structure box	Rakennekehyksen ID
-Id of the symbol or wire the text belongs to	Sen symbolin tai johdon tunnus (ID), johon teksti kuuluu
 Id of the symbol whose texts are the example	Sen symbolin tunnus (ID), jonka tekstit ovat mallina
+Id of the symbol, wire or cable definition line the text belongs to	Sen symbolin, johdon tai kaapelimääritysviivan tunnus (ID), johon teksti kuuluu
 Id of the tables the conductors are sized with, as sizing_tables_available lists them; empty: by the standard of the project	Johtimien mitoitukseen käytettävien taulukoiden tunnus, kuten sizing_tables_available ne listaa; tyhjä: projektin standardin mukaan
 Id of the text	Tekstin ID
 Id of the wire	Johdon tunnus
@@ -1151,6 +1157,7 @@ Key, e.g. user.coupling_relay	Avain, esim. user.coupling_relay
 Key, e.g. user.customer_code	Avain, esim. user.customer_code
 Keys of symbols and texts of a variant: key to id; null removes the key	Muunnelman symbolien ja tekstien avaimet: avain tunnukseen; null poistaa avaimen
 Keys of the connections as list_connections gives them, separated by blanks; without them every connection between devices of different locations	Kytkentöjen avaimet list_connections-muodossa välilyönneillä erotettuina; ilman niitä jokainen eri sijaintien laitteiden välinen kytkentä
+Keys of the properties of the cable and its part shown at the line, in order; as a rule cable.tag, cable.type and cable.size, an empty list shows none	Viivan vieressä näytettävien kaapelin ja sen osan ominaisuuksien avaimet järjestyksessä; yleensä cable.tag, cable.type ja cable.size, tyhjä luettelo ei näytä mitään
 Keys of the routes laid beside it, which go along with it from now on	Sen vierelle vedettyjen reittien avaimet, jotka kulkevat tästä lähtien sen mukana
 Keys of the routes, comma separated (all if missing)	Reittien avaimet pilkuin erotettuina (kaikki, jos puuttuu)
 KiCad board: the content of its .kicad_pcb, whose outline gives the size of the part	KiCad-piirilevy (.kicad_pcb-tiedoston sisältö): sen ääriviiva antaa osan koon
@@ -1169,6 +1176,7 @@ Known length of the cable in m (taken instead of the 3D route)	Kaapelin tunnettu
 Label shown when the value is asked for	Merkintä, joka näytetään arvoa kysyttäessä
 Label shown with the value	Merkintä, joka näytetään arvon kanssa
 Label: terminal number, PLC address or potential name; for a terminal 3@2 is number 3 on level 2, set on the symbol	Merkintä: riviliitinnumero, PLC-osoite tai potentiaalin nimi; riviliittimelle 3@2 tarkoittaa numeroa 3 tasolla 2 symboliin asetettuna
+Ladder: how many rungs the text numbers from its position down (1 to 999), {rung} in the text is the number; cross references name the symbols to its right by the rung; 0: an ordinary text	Tikapuu: montako askelmaa teksti numeroi paikastaan alaspäin (1–999), {rung} tekstissä on numero; ristiviittaukset nimeävät sen oikealla puolella olevat symbolit askelman mukaan; 0: tavallinen teksti
 Landscape (true) or portrait (false)	Vaakasuunta (true) tai pystysuunta (false)
 Language code of description and note (default: the text of every language without its own)	Kuvauksen ja huomautuksen kielikoodi (oletus: teksti jokaiselle kielelle ilman omaa)
 Language of the project texts and reports (a project language, default the source language)	Projektin tekstien ja raporttien kieli (projektin kieli, oletus lähdekieli)
@@ -1373,7 +1381,7 @@ Lists the symbols offered to exchange every one of the given symbols of a page f
 Lists the symbols placed in the project with the number of their placements, those on released and generated pages and on pages that working sections keep apart: what replace_symbol_for_all can replace	Luettelee projektiin sijoitetut symbolit ja niiden sijoitusten määrän eritellen julkaistut ja luodut sivut sekä työosioiden pitämät sivut: kohteet, jotka replace_symbol_for_all voi korvata
 Lists the terminal strips with their number of terminals and length on the rail	Luettelee riviliitinrimat sekä niiden riviliittimien määrän ja pituuden kiskolla
 Lists the terminations chosen for wire ends and the kinds there are	Luettelee johdinten päille valitut päätteet ja käytettävissä olevat tyypit
-Lists the texts of the symbols and wires of a page as text mode shows them, empty ones too: the field name, its text, its area in mm and its settings	Luettelee sivun symbolien ja johtojen tekstit sellaisina kuin tekstitila ne näyttää, myös tyhjät: kentän nimi, sen teksti, alue millimetreinä ja sen asetukset
+Lists the texts of the symbols, wires and cable definition lines of a page as text mode shows them, empty ones too: the field name, its text, its area in mm and its settings	Luettelee sivun symbolien, johtojen ja kaapelimääritysviivojen tekstit sellaisina kuin tekstitila ne näyttää, myös tyhjät: kentän nimi, sen teksti, alue millimetreinä ja sen asetukset
 Lists the texts that are not translated	Luettelee tekstit, joita ei käännetä
 Lists the title blocks (built-in and the project's own) with their elements, the project default and the placeholders	Luettelee nimiöt (sisäänrakennetut ja projektin omat) elementteineen, projektin oletuksen ja paikkamerkit
 Lists the translation dictionary of the project texts (source line and translations)	Luettelee projektin tekstien käännössanakirjan (lähderivi ja käännökset)
@@ -1519,7 +1527,7 @@ Moves a structure identifier among the identifiers of its level, or a code of a 
 Moves a symbol of a device, also to another page: it keeps its id, its tag and its links; wires of the page it leaves stay there. On the same page move_items moves several items	Siirtää laitteen symbolin, myös toiselle sivulle: se säilyttää tunnisteensa, laitetunnuksensa ja linkkinsä; sen jättämän sivun johdot jäävät sinne. Samalla sivulla move_items siirtää useita kohteita
 Moves a symbol of the project library before another symbol of its library in the Insert center; only sort keys change	Siirtää projektikirjaston symbolin saman kirjaston toisen symbolin eteen lisäyskeskuksessa; vain lajitteluavaimet muuttuvat
 Moves a terminal before another terminal of its strip; in a strip with levels on its symbols the whole block moves; nothing is renumbered	Siirtää riviliittimen saman riman toisen riviliittimen eteen; rimassa, jonka symboleilla on kerroksia, koko lohko siirtyy; mitään ei numeroida uudelleen
-Moves a text of a symbol or wire by an offset in mm, as dragging it in text mode does	Siirtää symbolin tai johdon tekstiä annetun siirtymän verran millimetreinä, kuten vetäminen tekstitilassa
+Moves a text of a symbol, wire or cable definition line by an offset in mm, as dragging it in text mode does	Siirtää symbolin, johdon tai kaapelimääritysviivan tekstiä annetun siirtymän verran millimetreinä, kuten vetäminen tekstitilassa
 Moves a wall of a room outwards (negative: inwards) or gives it a length; the neighbouring walls follow	Siirtää huoneen seinää ulospäin (negatiivinen: sisäänpäin) tai antaa sille pituuden; viereiset seinät seuraavat mukana
 Moves an air-termination rod, changes its height, renames or removes it	Siirtää ukkosenjohdatintankoa, muuttaa sen korkeutta, nimeää sen uudelleen tai poistaa sen
 Moves an enclosure or a room in the order of the tree of enclosures and rooms: before or after another one (a bayed enclosure within its line-up, bayed again, or with its line-up; a room among the rooms, onto the level of the other one)	Siirtää koteloa tai tilaa kotelo- ja tilapuun järjestyksessä: toisen eteen tai taakse (rivitetyn kotelon rivityksensä sisällä uudelleen rivitettynä tai koko rivityksen; tilan tilojen kesken toisen tilan kerrokseen)
@@ -1759,6 +1767,7 @@ No such roof window	Tällaista kattoikkunaa ei ole
 No suggestion {}	Ei ehdotusta {}
 No symbol draws a {} function with {} connection points	Mikään symboli ei piirrä toimintoa {}, jossa on {} liitäntäpistettä
 No symbol or wire with id {} on this page	Tällä sivulla ei ole symbolia tai johtoa tunnuksella {}
+No symbol, wire or cable definition line with id {} on this page	Tällä sivulla ei ole symbolia, johtoa tai kaapelimääritysviivaa tunnuksella {}
 No text with id {}	Tekstiä tunnuksella {} ei ole
 No three wires meet at {} / {} mm: give the direction of the stem	Kohdassa {} / {} mm ei kohtaa kolmea johdinta: anna rungon suunta
 No transformer: set {} first	Ei muuntajaa: aseta ensin {}
@@ -1833,6 +1842,7 @@ Object classes the property applies to, separated by commas (default: the class)
 Object id	Kohteen ID
 Object to show them at, e.g. device:-A1 (default: the first of the project that gives a text)	Objekti, jossa ne näytetään, esim. device:-A1 (oletus: projektin ensimmäinen tekstin tuottava objekti)
 Object with pairs of from and to symbol IDs and zero-based pin indices	Objekti, joka sisältää alku- ja loppusymbolien ID-pareja sekä nollapohjaisia nastaindeksejä
+Object {} has no text field {}	Objektilla {} ei ole tekstikenttää {}
 Objects of the open project repeat an id: repair them first (Verify project, check_project_data with repair)	Avoimen projektin objektit toistavat tunnusta: korjaa ne ensin (Validoi projekti, check_project_data ja repair)
 Observer: its id as list_lighting shows it	Tarkkailija: sen tunnus, kuten list_lighting sen näyttää
 Offset downwards in mm	Siirtymä alaspäin millimetreinä
@@ -1913,7 +1923,7 @@ Only the spare ones (feeding nothing yet)	Vain varalla olevat (jotka eivät viel
 Only the symbols of this device or the cable definitions of this cable (its tag)	Vain tämän laitteen symbolit tai tämän kaapelin kaapelimääritykset (sen tunnus)
 Only the texts of the pages of this working section (list_working_sections) and of the devices and cables on them	Vain tämän työosion (list_working_sections) sivujen sekä niillä olevien laitteiden ja kaapeleiden tekstit
 Only the texts of these pages and of the devices and cables on them: names and ranges, e.g. 1-3, 5 (default: the whole project)	Vain näiden sivujen sekä niillä olevien laitteiden ja kaapeleiden tekstit: nimet ja välit, esim. 1-3, 5 (oletus: koko projekti)
-Only the texts of this symbol or wire	Vain tämän symbolin tai johdon tekstit
+Only the texts of this symbol, wire or cable definition line	Vain tämän symbolin, johdon tai kaapelimääritysviivan tekstit
 Only the values of this property, by key or name	Vain tämän ominaisuuden arvot avaimen tai nimen perusteella
 Only these cards, separated by commas	Vain nämä kortit pilkuilla erotettuina
 Only these devices (tags separated by commas)	Vain nämä laitteet (tunnukset pilkuilla erotettuina)
@@ -2697,7 +2707,6 @@ Symbol ids (default: every function of the project)	Symbolitunnisteet (oletus: p
 Symbol key from list_symbols	Symbolin avain list_symbols-luettelosta
 Symbol key, e.g. inst_thermostat; empty: the symbol of its kind	Symbolin avain, esim. inst_thermostat; tyhjä: sen lajin symboli
 Symbol library key	Symbolin kirjastoavain
-Symbol or wire {} has no text field {}	Symbolilla tai johdolla {} ei ole tekstikenttää {}
 Symbol to place: an imported EPLAN variant of the part or a symbol of the project with the connection points of a function of the part	Sijoitettava symboli: osan tuotu EPLAN-variantti tai projektin symboli, jolla on osan jonkin toiminnon liitäntäpisteet
 Symbol to put it before; without it: at the end of its library	Symboli, jonka eteen se siirretään; ilman: kirjastonsa loppuun
 Symbol {} draws no contact image	Symboli {} ei piirrä kosketinkuviota
@@ -2730,7 +2739,7 @@ Takes a line off the list of the texts that are not translated	Poistaa rivin kä
 Takes a piece of furniture out of its room	Poistaa kalusteen sen tilasta
 Takes a symbol variant away from a part of the project; symbols already placed keep it, and another import of the part does not bring it back	Poistaa symbolimuunnelman projektin osalta; jo sijoitetut symbolit säilyttävät sen, eikä osan uusi tuonti tuo sitä takaisin
 Takes a task area out of its room	Poistaa tehtäväalueen sen tilasta
-Takes a text of a symbol or wire back to its automatic place and settings; without a field only the places of the tag, the label or name, the cross reference and the texts of the graphics of a symbol	Palauttaa symbolin tai johdon tekstin automaattiselle paikalleen ja automaattisiin asetuksiinsa; ilman kenttää vain symbolin tunnuksen, nimen, ristiviittauksen ja grafiikan tekstien paikat
+Takes a text of a symbol, wire or cable definition line back to its automatic place and settings; without a field only the places of the tag, the label or name, the cross reference and the texts of the graphics of a symbol	Palauttaa symbolin, johdon tai kaapelimääritysviivan tekstin automaattiselle paikalleen ja automaattisiin asetuksiinsa; ilman kenttää vain symbolin tunnuksen, nimen, ristiviittauksen ja grafiikan tekstien paikat
 Takes an accessory or an accessory list from a project part; devices keep the accessories they have	Poistaa lisävarusteen tai lisävarusteluettelon projektin osalta; laitteet säilyttävät niillä olevat lisävarusteet
 Takes an escape route off its level	Poistaa poistumisreitin sen kerroksesta
 Takes an observer out of its room	Poistaa tarkkailijan sen tilasta
@@ -2760,7 +2769,7 @@ Terminal designations separated by commas, or the keys of terminals on a level s
 Terminal diagram: only the devices wired directly to each terminal, with cable and core (the default); false: every device of its potential	Riviliitinkaavio: vain suoraan kuhunkin riviliittimeen johdotetut laitteet kaapeleineen ja johtimineen (oletus); false: kaikki sen potentiaalin laitteet
 Terminal order, levels, jumpers, spare terminals and accessories	Riviliittimien järjestys, kerrokset, sillat, varariviliittimet ja tarvikkeet
 Text box size: project (with the margin of the project) or fitted	Tekstilaatikon koko: project (projektin reunuksella) tai fitted
-Text field as list_text_fields names it: tag, prop:<n>, pin:<n>, only_pin, name, cross_reference, contact_image, symbol:<n>, label:<n>, core or cable	Tekstikenttä komennon list_text_fields nimeämänä: tag, prop:<n>, pin:<n>, only_pin, name, cross_reference, contact_image, symbol:<n>, label:<n>, core tai cable
+Text field as list_text_fields names it: tag, prop:<n>, pin:<n>, only_pin, name, cross_reference, contact_image, symbol:<n>, label:<n>, core, cable or cable_definition	Tekstikenttä komennon list_text_fields nimeämänä: tag, prop:<n>, pin:<n>, only_pin, name, cross_reference, contact_image, symbol:<n>, label:<n>, core, cable tai cable_definition
 Text field as list_text_fields names it; without it the places of the tag, label and cross reference of the symbol	Tekstikenttä sellaisena kuin list_text_fields sen nimeää; ilman sitä symbolin tunnuksen, nimikkeen ja ristiviittauksen paikat
 Text field {} keeps none of the settings given	Tekstikenttä {} ei säilytä mitään annetuista asetuksista
 Text height in mm (0: fitted to the page)	Tekstin korkeus millimetreinä (0: sovitettu sivulle)
@@ -2894,11 +2903,11 @@ The number of copies must be between 1 and 100	Kopioiden määrän on oltava vä
 The number of cores must be from 1 to 60	Johdinten määrän on oltava 1–60
 The number of points must be between 1 and 200	Pisteiden lukumäärän on oltava välillä 1–200
 The number of the first rung of a page: 0 or 1	Sivun ensimmäisen askelman numero: 0 tai 1
+The number of the first rung of the ladder (default 1)	Tikapuun ensimmäisen askelman numero (oletus 1)
 The numbering scheme of the revision index {} is the one the project uses: after this change no standard of the project would have it	Revisioindeksin numerointimalli {} on projektin käytössä: tämän muutoksen jälkeen sitä ei olisi missään projektin standardissa
 The open project holds no working section named {} for a branch; on a branch, switch back to the project first	Avoimessa projektissa ei ole työosiota nimeltä {} haaralle; jos olet haarassa, vaihda ensin takaisin projektiin
 The operation {} changes {}, which it does not declare	Toiminto {} muuttaa kohdetta {}, mitä se ei ilmoita
 The ordered standards of the project that library items are looked up in, first match down to General	Projektin järjestetyt standardit, joista kirjaston kohteita haetaan, ensimmäisestä osumasta Generaliin asti
-The page is released	Sivu on vapautettu
 The pages to copy (names separated by commas)	Kopioitavat sivut (nimet pilkuin erotettuina)
 The pages to move (names separated by commas)	Siirrettävät sivut (nimet pilkuilla erotettuina)
 The part does not work without it: it is added when the part is placed or selected (default: as it is, off for a new one)	Osa ei toimi ilman sitä: se lisätään, kun osa sijoitetaan tai valitaan (oletus: nykyinen tila, uudella pois päältä)
@@ -3014,6 +3023,7 @@ The stretch to the point runs straight at any angle, not in right angles	Osuus p
 The symbol {} is used by the pages {}: after this change no standard of the project would have it	Symbolia {} käyttävät sivut {}: tämän muutoksen jälkeen millään projektin standardilla ei olisi sitä
 The symbol {} of the standard {} is shipped with the program: copy it into the project (copy_symbol_to_project), change the copy and copy that into the standard with as = {}	Symboli {} standardissa {} tulee ohjelman mukana: kopioi se projektiin (copy_symbol_to_project), muuta kopiota ja kopioi se standardiin arvolla as = {}
 The temperatures must rise from t_min over t_mean to t_max	Lämpötilojen on noustava arvosta t_min arvon t_mean kautta arvoon t_max
+The text has no ladder rungs: give rungs	Tekstissä ei ole tikapuun askelmia: anna rungs
 The text height must be at least 0.5 mm	Tekstin korkeuden on oltava vähintään 0,5 mm
 The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	Näkymän kuhunkin syötteeseen kirjoitettu teksti syötteen nimen mukaan, esim. {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	Liikkeen ajan on oltava välillä 0,01–3600 s
@@ -3204,7 +3214,7 @@ Unknown state: {}	Tuntematon tila: {}
 Unknown station kind: {}	Tuntematon asematyyppi: {}
 Unknown table: {}	Tuntematon taulukko: {}
 Unknown termination: {}	Tuntematon pääte: {}
-Unknown text field: {} (tag, prop:<n>, pin:<n>, only_pin, name, cross_reference, contact_image, symbol:<n>, label:<n>, core or cable)	Tuntematon tekstikenttä: {} (tag, prop:<n>, pin:<n>, only_pin, name, cross_reference, contact_image, symbol:<n>, label:<n>, core tai cable)
+Unknown text field: {} (tag, prop:<n>, pin:<n>, only_pin, name, cross_reference, contact_image, symbol:<n>, label:<n>, core, cable or cable_definition)	Tuntematon tekstikenttä: {} (tag, prop:<n>, pin:<n>, only_pin, name, cross_reference, contact_image, symbol:<n>, label:<n>, core, cable tai cable_definition)
 Unknown translator: {}	Tuntematon kääntäjä: {}
 Unknown turn: {}	Tuntematon kääntösuunta: {}
 Unknown type of check: {}	Tuntematon tarkistuksen tyyppi: {}
@@ -3296,6 +3306,7 @@ Width of the letters to their usual width, 0.1 … 10 (0.8: narrow lettering; de
 Width of the path in mm (default 50)	Polun leveys millimetreinä (oletus 50)
 Width of the pipe run in mm (default 100)	Putkireitin leveys millimetreinä (oletus 100)
 Width of the route in mm, 500 to 2000 (default 1000)	Reitin leveys mm:nä, 500–2000 (oletus 1000)
+Width of the row strip in mm (2 to 20); null or equal to strip: as the column strip	Rivinauhan leveys millimetreinä (2–20); null tai sama kuin strip: kuten sarakenauha
 Width of the text box in mm, the text wraps at it (0: as wide as the text)	Tekstikehyksen leveys millimetreinä, teksti rivittyy sen mukaan (0: tekstin levyinen)
 Width, depth and height of a room are at least {} mm	Tilan leveys, syvyys ja korkeus ovat vähintään {} mm
 Width, height and depth of an enclosure are at least {} mm	Kotelon leveys, korkeus ja syvyys ovat vähintään {} mm

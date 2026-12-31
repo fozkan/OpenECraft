@@ -98,6 +98,7 @@ Compressors	压缩机
 Condensate drain	疏水阀
 Connect to a parts server	连接到部件服务器
 Connection splicer / line connector	线路分接器 / 线路连接器
+Connections of the EPLAN macro missing in its symbols: {}	EPLAN 宏在其符号中缺失的连接：{}
 Contact block	触点元件
 Contact insert	触点插芯
 Contactors	接触器
@@ -522,6 +523,7 @@ Switch NO	开关 常开触点
 Switching jumper	开关跳线
 Switching lock	开关锁
 Swivel drives	摆动驱动器
+Symbols of the EPLAN macro without connections that are not drawn: {}	EPLAN 宏中没有连接且未绘制的符号：{}
 System monitoring	系统监控
 Temperature sensors	温度传感器
 Terminal label	端子标签
@@ -662,7 +664,6 @@ unchanged if empty	留空则不更改
 unexpected answer: {}	意外的响应：{}
 you	您
 {} ({}, {})	{} ({}, {})
-{} connections of the EPLAN macro are missing in its symbols	EPLAN 宏的 {} 个连接在其符号中缺失
 {} has no checksum in SHA256SUMS	SHA256SUMS 中没有 {} 的校验和
 {} parts in {} catalogs, revision {}	{1} 个目录中共 {0} 个部件，修订 {2}
 {} parts, {} catalogs, {}	{} 个部件，{} 个目录，{}

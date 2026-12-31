@@ -87,7 +87,23 @@ standards and the pages without a frame of their own take the frame *Tabloid lad
 and then the right one: page 20 has the rungs 2001 to 2030 and 2031 to 2060, and cross
 references and device numbers by position name the rung. In the plot frame editor,
 *Ladder rungs* turns any frame into one, with the first rung (0 or 1) and whether the
-numbers start with the page.
+numbers start with the page. The column strip and the row strip have a size each
+(*Column / row strips*; `strip` and `row_strip` of `set_frame`), so the rung numbers get
+room without a high column strip.
+
+**A ladder at any place of a page** is placed with *Insert › Text › Ladder rungs* and needs
+no ladder frame. It is a text that stands at each of its rungs, from the point clicked
+down, and is selected, moved, copied and deleted as one. Its properties give the first
+rung (any number, so a second ladder can count on from the first), the number of rungs,
+the distance between them and whether the numbers start with the page; `{rung}` in the text
+is the number. Cross references and device numbers by position name a symbol by the rung
+to its left: of the ladders left of it, the nearest one that has a rung at its height counts,
+each rung reaching half the distance to the next one. Beside, above and below all ladders
+the plot frame gives the place as before. With ladders of 10 rungs, 20 mm apart, at the left
+edge (from 1) and in the middle (from 11) of page 20, a coil right of the middle ladder at
+its third rung is `/2013`. A ladder is no device: it has no tag and is in no device list.
+Command line / MCP: `add_text` and `update_text` with `rungs` (how many; 0 makes it an
+ordinary text), `rung_distance`, `first_rung` and `rungs_after_page`.
 
 **Edit symbol** in the right-click menu of a placed symbol, or *Master data › Symbols* for
 the selected one, opens the symbol editor on its definition: a change there shows on every placement of the symbol in the project.

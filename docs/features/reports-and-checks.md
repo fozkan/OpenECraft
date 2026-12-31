@@ -214,7 +214,7 @@ own, else the one of its page type (*Title block by page type*), of its plot fra
 and who approved the last revision.
 **Plot frames** set the paper, the distance of the border from the paper edge (left and
 right, top and bottom on their own if needed), the columns and rows of the cross
-references and their strips, also repeated right of the drawing area and below it
+references and their strips, each with a size of its own (`strip`, `row_strip`), also repeated right of the drawing area and below it
 (*Row labels also on the right*, *Column labels also at the bottom*; `set_frame` with
 `margin_y`, `right_strip`, `bottom_strip`). A frame taken from a standard of the project
 (*Standards* below) is listed with its standard and cannot be edited: copy it to change it.

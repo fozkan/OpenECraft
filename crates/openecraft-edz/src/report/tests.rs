@@ -52,7 +52,7 @@ fn the_facts_of_a_part_list_what_it_got() {
     part.mounting_data.holes = vec![[6.0, 249.0], [6.0, 5.0]];
     part.model_3d = Some(Mesh3d { vertices: vec![[0.0; 3], [90.0, 0.0, 0.0], [0.0, 250.0, 230.0]], triangles: vec![[0, 1, 2]], colors: Vec::new() }.into());
     part.eplan_variants = vec![
-        serde_json::json!({"function_type": 1, "symbol": {"key": "a"}, "unresolved": [{}, {}]}).into(),
+        serde_json::json!({"function_type": 1, "symbol": {"key": "a"}, "variant_id": 0, "unresolved": [{"master": "LIB/7/0", "designations": ["1", "2"]}, {}, {"master": "LIB/8/0", "drawing_only": true}]}).into(),
         serde_json::json!({"function_type": 6, "symbol": {"key": "b"}}).into(),
         serde_json::json!({"source": "Drive_3D.ema", "error": "1 bodies of the 3D macro have no mesh this version reads"}).into(),
     ];
@@ -71,12 +71,15 @@ fn the_facts_of_a_part_list_what_it_got() {
             Item::Model { triangles: 1, size: [90.0, 250.0, 230.0] },
         ]
     );
-    assert_eq!(
-        facts.problems,
-        [Problem::Macro { file: "Drive_3D.ema".into(), error: "1 bodies of the 3D macro have no mesh this version reads".into() }, Problem::Unresolved(2)]
-    );
+    assert_eq!(facts.problems[0], Problem::Macro { file: "Drive_3D.ema".into(), error: "1 bodies of the 3D macro have no mesh this version reads".into() });
     assert_eq!(facts.items[1].text(), "Size: 90.0 × 250.0 × 230.0 mm");
-    assert_eq!(facts.problems[1].text(), "2 connections of the EPLAN macro are missing in its symbols");
+    // Each designation is a connection, and so is a placement without one.
+    assert_eq!(facts.problems[1].text(), "Connections of the EPLAN macro missing in its symbols: 3");
+    let lines = |problem: &Problem| problem.missing().iter().map(Missing::text).collect::<Vec<_>>();
+    assert_eq!(lines(&facts.problems[1]), ["1, 2 · LIB/7/0: the library symbol is not in the file", "the macro names no library symbol for it"]);
+    assert_eq!(facts.problems[2].text(), "Symbols of the EPLAN macro without connections that are not drawn: 1");
+    assert_eq!(lines(&facts.problems[2]), ["LIB/8/0: the library symbol is not in the file"]);
+    assert_eq!(facts.problems.len(), 3);
 
     // A front view of its own counts as that; a part without models says so.
     part.model_2d = Some(Model2d { width: 90.0, height: 250.0, prims: vec![Prim2d::Line { a: [0.0, 0.0], b: [1.0, 1.0] }; 3] }.into());
@@ -172,4 +175,57 @@ fn an_incomplete_import_reports_its_problems_in_english() {
     // Nothing to report when all was read.
     let fine = Report { source: Source::read("", b"x"), outcome: Ok(vec![PartFacts::default()]), merged: 0 };
     assert!(!fine.reportable());
+}
+
+/// A breaker as a window macro: a device connection point the reader knows, the three poles
+/// as one library symbol, `extra` functions.
+fn breaker(extra: &str) -> String {
+    format!(
+        r#"<EplanPxfRoot Name="Breaker" Type="WindowMacro" Version="2.2.6338">
+ <MacroVariant MacroFuncType="1" VariantId="0" ReferencePoint="0/0/0">
+  <ESymLib ID="0" Name="SPECIAL"/><ESymLib ID="1" Name="IEC_symbol"/><O4><O26>
+   <O17 A1="17/1" A1261="0" A1262="17" A1263="0" A185="U1"><S61x183 A1061="1"/></O17>
+   <O17 A1="17/2" A1261="1" A1262="77" A1263="0" A1381="200" A1382="5" A1383="1" A185="1;2;3;4;5;6"><P11 P20006="-Q1"/><S61x183 A1061="1"/><S40x1201 A762="20/0"/></O17>
+   {extra}
+  </O26></O4>
+ </MacroVariant>
+</EplanPxfRoot>"#
+    )
+}
+
+#[test]
+fn a_bug_report_names_the_connections_of_a_macro_that_are_missing_and_why() {
+    let facts = |macro_text: &str, mappings: &[openecraft_core::symlib::UserSymbol]| {
+        let variants = openecraft_core::symlib::ema::decode_with_library(macro_text, mappings).unwrap();
+        let part = Part { number: "A.1".into(), eplan_variants: variants.iter().map(|v| serde_json::json!(v).into()).collect(), ..Default::default() };
+        PartFacts::of(&part, Kind::Edz, &no_front_views())
+    };
+    let report = |facts: PartFacts| Report { source: Source::read("Breaker.edz", b""), outcome: Ok(vec![facts]), merged: 0 };
+    let incomplete = facts(&breaker(""), &[]);
+    assert_eq!(incomplete.problems[0].missing()[0].text(), "-Q1 · 1, 2, 3, 4, 5, 6 · IEC_symbol/77/0: the library symbol is not in the file");
+    let issue = with_lang(Lang::De, || report(incomplete).issue());
+    assert_eq!(issue.title, "Parts import incomplete: Connections of the EPLAN macro missing in its symbols: 6");
+    let line = "- Problem: Connections of the EPLAN macro missing in its symbols: 6\n  - representation 1/0, O17, device `-Q1`, points `1, 2, 3, 4, 5, 6`, symbol `IEC_symbol/77/0`, function `200/5/1`: function master or pin layout unavailable\n";
+    assert!(issue.details.contains(line), "{}", issue.details);
+
+    // A function without a connection point misses none: only its symbol is not drawn.
+    let shaft = r#"<O17 A1="17/3" A1261="1" A1262="78" A1263="0" A1381="200"><S61x183 A1061="0" A1063="0"/></O17>"#;
+    let problems = facts(&breaker(shaft), &[]).problems;
+    assert_eq!(problems.iter().map(|p| p.missing().len()).collect::<Vec<_>>(), [1, 1]);
+    assert_eq!(problems[1].text(), "Symbols of the EPLAN macro without connections that are not drawn: 1");
+
+    // A definition of the symbol gives all connections; one with other points says so.
+    let definition = |points: usize| openecraft_core::symlib::UserSymbol { key: "user:eplan-lib:IEC_symbol:77:0".into(), pins: vec![Default::default(); points], ..Default::default() };
+    assert!(facts(&breaker(""), &[definition(6)]).problems.is_empty());
+    let other = facts(&breaker(""), &[definition(4)]).problems;
+    assert!(other[0].missing()[0].text().ends_with("the definition of the library symbol has other connection points"), "{other:?}");
+}
+
+#[test]
+fn a_bug_report_lists_the_first_missing_connections_of_many() {
+    let problem = Problem::Unresolved(vec![Missing { representation: "1/0".into(), ..Default::default() }; 33]);
+    let part = PartFacts { number: "A.1".into(), problems: vec![problem], ..Default::default() };
+    let details = Report { source: Source::read("", b"x"), outcome: Ok(vec![part]), merged: 0 }.issue().details;
+    assert_eq!(details.matches("  - representation 1/0").count(), 30);
+    assert!(details.contains("  - … and 3 more\n"), "{details}");
 }

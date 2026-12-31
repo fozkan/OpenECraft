@@ -389,15 +389,21 @@ pub fn text_shown(prj: &Project, page_i: usize, t: &TextItem) -> String {
 /// Area of a free text as shown (picking).
 pub fn text_bounds(prj: &Project, page_i: usize, t: &TextItem) -> R {
     let t = &graphics::Look::of(prj, &t.layer).text(t);
-    text::bounds(t, &text_shown(prj, page_i, t))
+    text::rows_bounds(t, text_shown(prj, page_i, t), &prj.pages[page_i].name)
 }
 
-/// Draws a free text: background and frame, its lines with rotation, alignment and
-/// style, and its hyperlink.
+/// Draws a free text, that of a ladder at each of its rungs.
 pub fn draw_text_item(d: &mut dyn Draw, prj: &Project, page_i: usize, t: &TextItem, ink: Ink) {
-    let shown = text_shown(prj, page_i, t);
+    for (t, shown) in text::rows(t, text_shown(prj, page_i, t), &prj.pages[page_i].name) {
+        draw_shown_text(d, &t, &shown, ink);
+    }
+}
+
+/// Draws a free text that shows `shown`: background and frame, its lines with rotation,
+/// alignment and style, and its hyperlink.
+fn draw_shown_text(d: &mut dyn Draw, t: &TextItem, shown: &str, ink: Ink) {
     if t.background || t.frame {
-        let c = text::corners(t, &shown, 0.25);
+        let c = text::corners(t, shown, 0.25);
         if t.background {
             d.poly(&c, true, 0.0, Ink::Paper, true);
         }
@@ -406,11 +412,11 @@ pub fn draw_text_item(d: &mut dyn Draw, prj: &Project, page_i: usize, t: &TextIt
         }
     }
     let style = TextStyle::of(t);
-    for (q, line) in text::lines(t, &shown) {
+    for (q, line) in text::lines(t, shown) {
         d.styled_text(q, &line, &style, ink);
     }
     if openecraft_parts::api::is_web_link(&t.link) {
-        let b = text::bounds(t, &shown);
+        let b = text::bounds(t, shown);
         d.link_url(b.min, b.max, &t.link);
     }
 }
@@ -785,22 +791,9 @@ fn draw_conn_def(d: &mut dyn Draw, page: &Page, cd: &ConnDef, ink: Ink) {
 /// Cable definition line, shield and the cable data at its end.
 fn draw_cable_def(d: &mut dyn Draw, prj: &Project, page: &Page, cd: &CableDef, ink: Ink) {
     d.line(cd.a, cd.b, SYMBOL_W, ink, false);
-    let v = cd.b - cd.a;
-    let len = v.len();
-    if len < 0.1 {
-        return;
-    }
-    let u = v * (1.0 / len);
-    if cd.shield {
-        let c = cd.a + v * 0.5;
-        let n = p(-u.y, u.x);
-        let pts: Vec<P> = (0..48)
-            .map(|i| {
-                let t = (i as f32 / 48.0) * std::f32::consts::TAU;
-                c + u * (t.cos() * len * 0.42) + n * (t.sin() * 1.6)
-            })
-            .collect();
-        d.poly(&pts, true, SYMBOL_W * 0.7, ink, false);
+    let shield = cd.shield_outline();
+    if !shield.is_empty() {
+        d.poly(&shield, true, SYMBOL_W * 0.7, ink, false);
     }
     let text_ink = if ink == Ink::Line { Ink::CrossRef } else { ink };
     for (t, q, size, anchor) in cable_def_texts(prj, page, cd) {
@@ -814,17 +807,28 @@ fn cable_def_texts(prj: &Project, page: &Page, cd: &CableDef) -> Vec<(String, P,
     let u = v * (1.0 / v.len());
     let lines = crate::cabledef::label(prj, page, cd);
     let horizontal = u.x.abs() >= u.y.abs();
-    lines.iter().enumerate().map(|(i, t)| {
-        let size = if i == 0 { TAG_SIZE } else { SMALL_SIZE };
+    lines.iter().enumerate().map(|(i, line)| {
+        let size = if line.tag { TAG_SIZE } else { SMALL_SIZE };
         if horizontal {
             let anchor = if u.x >= 0.0 { Anchor::Left } else { Anchor::Right };
             let q = cd.b + u * 1.2 + p(0.0, i as f32 * 3.0 - (lines.len() as f32 - 1.0) * 1.5);
-            (t.clone(), q, size, anchor)
+            (line.text.clone(), q + cd.text_offset, size, anchor)
         } else {
             let q = cd.b + u * 2.0 + p(0.0, if u.y >= 0.0 { i as f32 * 3.0 + 1.0 } else { -((lines.len() - 1 - i) as f32) * 3.0 - 1.0 });
-            (t.clone(), q, size, Anchor::Center)
+            (line.text.clone(), q + cd.text_offset, size, Anchor::Center)
         }
     }).collect()
+}
+
+/// The texts of a cable definition line as one field: what they say, their area and the baseline of
+/// the first line. None when the line shows no text.
+pub fn cable_def_text_field(prj: &Project, page: &Page, cd: &CableDef) -> Option<(String, R, P)> {
+    let texts = cable_def_texts(prj, page, cd);
+    let (_, at, size, anchor) = texts.first()?;
+    let base = readability::baseline_of(*at, &TextStyle::plain(*size, *anchor, VAnchor::Middle)).0;
+    let mut area = R::nothing();
+    cable_def_text_bounds(prj, page, cd).into_iter().for_each(|r| area.union(r));
+    Some((texts.into_iter().map(|t| t.0).collect::<Vec<_>>().join("\n"), area, base))
 }
 
 /// The same label positions used by the canvas and exports, for picking a cable.
@@ -2530,6 +2534,7 @@ pub fn draw_bare_frame(d: &mut dyn Draw, prj: &Project, page_i: usize, f: &crate
     if f.strips && crate::frame::has_strips(page.kind) && a.min.x > b.min.x {
         // Column strip
         let size = ((a.min.y - b.min.y) * 0.5).min(2.5);
+        let row_size = if f.row_strip.is_some() { ((a.min.x - b.min.x) * 0.5).min(2.5) } else { size };
         // Lower end of the side strips: the drawing area, or the column strip below it.
         let (bottom, right) = (f.bottom_strip.then(|| f.title_origin().y), f.right_strip.then_some(b.max.x));
         let low = bottom.unwrap_or(a.max.y);
@@ -2564,15 +2569,15 @@ pub fn draw_bare_frame(d: &mut dyn Draw, prj: &Project, page_i: usize, f: &crate
                 }
             }
             let label = f.rung_label(&page.name, 0, r).unwrap_or_else(|| f.row_labels.label(r));
-            d.text(p((b.min.x + a.min.x) / 2.0, y + rh / 2.0), &label, size, Anchor::Center, VAnchor::Middle, Ink::FrameText);
+            d.text(p((b.min.x + a.min.x) / 2.0, y + rh / 2.0), &label, row_size, Anchor::Center, VAnchor::Middle, Ink::FrameText);
             if let Some(x) = right {
                 let last = f.rung_label(&page.name, f.column_count() - 1, r).unwrap_or(label);
-                d.text(p((a.max.x + x) / 2.0, y + rh / 2.0), &last, size, Anchor::Center, VAnchor::Middle, Ink::FrameText);
+                d.text(p((a.max.x + x) / 2.0, y + rh / 2.0), &last, row_size, Anchor::Center, VAnchor::Middle, Ink::FrameText);
             }
             // The rungs of the further ladders at their left edge.
             for c in 1..f.column_count() {
                 if let Some(rung) = f.rung_label(&page.name, c, r) {
-                    d.text(p(f.column_span(c).0 + 1.0, y + rh / 2.0), &rung, size, Anchor::Left, VAnchor::Middle, Ink::FrameText);
+                    d.text(p(f.column_span(c).0 + 1.0, y + rh / 2.0), &rung, row_size, Anchor::Left, VAnchor::Middle, Ink::FrameText);
                 }
             }
         }

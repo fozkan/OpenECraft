@@ -711,6 +711,7 @@ Copy ({}) of the archive of {}: {}	Kopie ({}) des Archivs vom {}: {}	Copie ({}) 
 Core {}	Ader {}	Âme {}	Núcleo {}
 Core {} occurs more than once on cable {}	Ader {} kommt am Kabel {} mehr als einmal vor	Le conducteur {} apparaît plus d'une fois sur le câble {}	El conductor {} aparece más de una vez en la manguera {}
 Cores against the cable part	Adern gegen den Kabelartikel	Conducteurs par rapport à l'article de câble	Conductores frente al artículo de cable
+Cores and cross-section	Adern und Querschnitt	Conducteurs et section	Conductores y sección
 Cores used	Adern belegt	Âmes utilisées	Núcleos usados
 Cores × cross-section	Adern × Querschnitt	Âmes × section	Núcleos × sección
 Corner on page {} does not fit its wires: it needs one wire in each of its two directions and no connection point there	Ecke auf Seite {} passt nicht zu ihren Verbindungslinien: sie braucht je eine Linie in ihren beiden Richtungen und keinen Anschlusspunkt dort	Le coin en page {} ne correspond pas à ses fils : il lui faut un fil dans chacune de ses deux directions et aucun point de connexion à cet endroit	La esquina en la página {} no se ajusta a sus cables: necesita un cable en cada una de sus dos direcciones y ningún punto de conexión allí
@@ -727,6 +728,7 @@ Coupling	Kupplung	Prolongateur	Acoplador
 Cover	Deckblatt	Page de garde	Portada
 Cover and front matter	Deckblatt und Vorspann	Page de garde et pages liminaires	Portada y páginas preliminares
 Cover sheet layout	Layout des Deckblatts	Mise en page de la page de garde	Diseño de la portada
+Cover sheet {} draws the built-in layout – {} ({} › {}, command edit_cover_layout) puts it on the page as texts and a box to change	Deckblatt {} zeichnet das eingebaute Layout – {} ({} › {}, Befehl edit_cover_layout) legt es als Texte und Rahmen zum Ändern auf die Seite	La page de garde {} dessine la mise en page intégrée – {} ({} › {}, commande edit_cover_layout) la place sur la page comme textes et cadre à modifier	La portada {} dibuja el diseño integrado – {} ({} › {}, comando edit_cover_layout) lo coloca en la página como textos y un recuadro para cambiar
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Deckblatt, Inhaltsverzeichnis, Schaltplanseiten mit Funktion und Ort, Betriebsmittelliste, Stückliste, Klemmen- und Kabelpläne	Page de garde, sommaire, pages de schéma avec fonction et emplacement, liste des appareils, nomenclature, plans de bornes et de câbles	Portada, índice, páginas de esquema con función y ubicación, lista de dispositivos, lista de materiales, diagramas de bornes y cables
 Create projects	Projekte anlegen	Créer des projets	Crear proyectos
 Creation date	Erstellungsdatum	Date de création	Fecha de creación
@@ -4256,6 +4258,7 @@ temperature rating of the terminals missing (Electrical calculations, installati
 terminals not stated, by the size (NFPA 70, 110.14(C))	Anschlussklemmen nicht angegeben, nach der Leitergröße (NFPA 70, 110.14(C))	bornes non indiquées, selon la section (NFPA 70, 110.14(C))	bornes no indicados, según el tamaño (NFPA 70, 110.14(C))
 terminals {} – {}	Klemmen {} – {}	bornes {} – {}	bornas {} – {}
 the catalog cannot be read: {}	der Katalog kann nicht gelesen werden: {}	le catalogue ne peut pas être lu : {}	no se puede leer el catálogo: {}
+the definition of the library symbol has other connection points	die Definition des Bibliothekssymbols hat andere Anschlüsse	la définition du symbole de bibliothèque a d'autres points de connexion	la definición del símbolo de biblioteca tiene otros puntos de conexión
 the file belongs to no part (a part file of the same name, or the folder of its files)	die Datei gehört zu keinem Artikel (einer Artikeldatei gleichen Namens oder dem Ordner ihrer Dateien)	le fichier n'appartient à aucun article (un fichier d'article du même nom ou le dossier de ses fichiers)	el archivo no pertenece a ningún artículo (un archivo de artículo del mismo nombre o la carpeta de sus archivos)
 the file cannot be read: {}	die Datei kann nicht gelesen werden: {}	le fichier ne peut pas être lu : {}	no se puede leer el archivo: {}
 the file holds a part but has the name of the 3D model of the part beside it	die Datei enthält einen Artikel, hat aber den Namen des 3D-Modells des Artikels daneben	le fichier contient un article mais porte le nom du modèle 3D de l'article à côté	el archivo contiene un artículo pero tiene el nombre del modelo 3D del artículo de al lado
@@ -4269,6 +4272,8 @@ the file of the part would have the name of a 3D model: {}	die Datei des Artikel
 the file {} of the operation journal cannot be read: {}	die Datei {} des Operationsjournals kann nicht gelesen werden: {}	le fichier {} du journal des transactions ne peut pas être lu : {}	no se puede leer el archivo {} del diario de operaciones: {}
 the file {} of the part '{}' is not in its folder {} of the parts folder	die Datei {} des Artikels '{}' liegt nicht in seinem Ordner {} des Artikelordners	le fichier {} de l'article '{}' n'est pas dans son dossier {} du dossier d'articles	el archivo {} del artículo '{}' no está en su carpeta {} de la carpeta de artículos
 the insulation is not suitable for the ambient temperature	die Isolierung ist für die Umgebungstemperatur nicht geeignet	l'isolant ne convient pas à la température ambiante	el aislamiento no es adecuado para la temperatura ambiente
+the library symbol is not in the file	das Bibliothekssymbol ist nicht in der Datei	le symbole de bibliothèque n'est pas dans le fichier	el símbolo de biblioteca no está en el archivo
+the macro names no library symbol for it	das Makro nennt dafür kein Bibliothekssymbol	la macro ne nomme aucun symbole de bibliothèque pour cet objet	la macro no nombra ningún símbolo de biblioteca para ello
 the part '{}' cannot be written	der Artikel '{}' kann nicht geschrieben werden	l'article '{}' ne peut pas être écrit	el artículo '{}' no se puede escribir
 the part file names a file of the folder: the files of a part are found by its folder	die Artikeldatei nennt eine Datei des Ordners: die Dateien eines Artikels werden über seinen Ordner gefunden	le fichier d'article nomme un fichier du dossier : les fichiers d'un article sont trouvés par son dossier	el archivo del artículo nombra un archivo de la carpeta: los archivos de un artículo se encuentran por su carpeta
 the parts '{}' and '{}' would have the same file {}	die Artikel '{}' und '{}' hätten dieselbe Datei {}	les articles '{}' et '{}' auraient le même fichier {}	los artículos '{}' y '{}' tendrían el mismo archivo {}
@@ -4278,6 +4283,7 @@ the picture or the 3D model is in the part file: it belongs in a file beside it	
 the sizing table has no value for this size, material, installation or temperature	die Bemessungstabelle hat keinen Wert für diese Größe, dieses Material, diese Verlegung oder Temperatur	la table de dimensionnement n'a pas de valeur pour cette section, ce matériau, cette pose ou cette température	la tabla de dimensionado no tiene valor para este tamaño, material, instalación o temperatura
 the sizing tables the project names are not in this version	die im Projekt genannten Bemessungstabellen fehlen in dieser Version	les tables de dimensionnement nommées par le projet ne sont pas dans cette version	las tablas de dimensionado que nombra el proyecto no están en esta versión
 the variant {} of the file cannot be read: {}	die Variante {} der Datei kann nicht gelesen werden: {}	la variante {} du fichier ne peut pas être lue : {}	la variante {} del archivo no se puede leer: {}
+this version cannot read the object	diese Version kann das Objekt nicht lesen	cette version ne peut pas lire l'objet	esta versión no puede leer el objeto
 through cable passages into the neighbouring enclosure	durch Kabeldurchführungen in den Nachbarschrank	par des passages de câbles vers l'armoire voisine	a través de pasos de cables al armario vecino
 turquoise	türkis	turquoise	turquesa
 unknown row {}	unbekannte Zeile {}	ligne inconnue {}	fila desconocida {}

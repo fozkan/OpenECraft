@@ -711,6 +711,7 @@ Copy ({}) of the archive of {}: {}	Kopio ({}) arkistosta {}: {}
 Core {}	Johdin {}
 Core {} occurs more than once on cable {}	Johdin {0} esiintyy kaapelissa {1} useammin kuin kerran
 Cores against the cable part	Johtimet kaapeliosaa vasten
+Cores and cross-section	Johtimet ja poikkipinta
 Cores used	Käytetyt johtimet
 Cores × cross-section	Johtimet × poikkipinta
 Corner on page {} does not fit its wires: it needs one wire in each of its two directions and no connection point there	Sivun {} kulma ei sovi johtimiinsa: se tarvitsee yhden johtimen kumpaankin suuntaansa eikä liitäntäpistettä siinä
@@ -727,6 +728,7 @@ Coupling	Kytkentä
 Cover	Kansilehti
 Cover and front matter	Kansilehti ja alkusivut
 Cover sheet layout	Kansilehden asettelu
+Cover sheet {} draws the built-in layout – {} ({} › {}, command edit_cover_layout) puts it on the page as texts and a box to change	Kansilehti {} piirtää sisäänrakennetun asettelun – {} ({} › {}, komento edit_cover_layout) asettaa sen sivulle muokattavina teksteinä ja laatikkona
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Kansilehti, sisällysluettelo, piirikaaviosivut toiminnolla ja sijainnilla, laiteluettelo, osaluettelo, riviliitin- ja kaapelikaaviot
 Create projects	Luo projekteja
 Creation date	Luontipäivä
@@ -4256,6 +4258,7 @@ temperature rating of the terminals missing (Electrical calculations, installati
 terminals not stated, by the size (NFPA 70, 110.14(C))	liittimiä ei ilmoitettu, johdinkoon mukaan (NFPA 70, 110.14(C))
 terminals {} – {}	riviliittimet {} – {}
 the catalog cannot be read: {}	luetteloa ei voi lukea: {}
+the definition of the library symbol has other connection points	kirjastosymbolin määrityksessä on muut liitäntäpisteet
 the file belongs to no part (a part file of the same name, or the folder of its files)	tiedosto ei kuulu millekään osalle (samannimiselle osatiedostolle tai sen tiedostojen kansiolle)
 the file cannot be read: {}	tiedostoa ei voi lukea: {}
 the file holds a part but has the name of the 3D model of the part beside it	tiedosto sisältää osan, mutta sen nimi on vieressä olevan osan 3D-mallin nimi
@@ -4269,6 +4272,8 @@ the file of the part would have the name of a 3D model: {}	osan tiedostolla olis
 the file {} of the operation journal cannot be read: {}	toimintolokin tiedostoa {} ei voi lukea: {}
 the file {} of the part '{}' is not in its folder {} of the parts folder	osan '{1}' tiedosto {0} ei ole omassa kansiossaan {2} osakansiossa
 the insulation is not suitable for the ambient temperature	eristys ei sovellu ympäristön lämpötilaan
+the library symbol is not in the file	kirjastosymboli ei ole tiedostossa
+the macro names no library symbol for it	makro ei nimeä sille kirjastosymbolia
 the part '{}' cannot be written	osaa '{}' ei voi kirjoittaa
 the part file names a file of the folder: the files of a part are found by its folder	osatiedosto mainitsee kansion tiedoston: osan tiedostot löytyvät sen kansion perusteella
 the parts '{}' and '{}' would have the same file {}	osilla '{}' ja '{}' olisi sama tiedosto {}
@@ -4278,6 +4283,7 @@ the picture or the 3D model is in the part file: it belongs in a file beside it	
 the sizing table has no value for this size, material, installation or temperature	mitoitustaulukossa ei ole arvoa tälle koolle, materiaalille, asennustavalle tai lämpötilalle
 the sizing tables the project names are not in this version	projektin nimeämiä mitoitustaulukoita ei ole tässä versiossa
 the variant {} of the file cannot be read: {}	tiedoston varianttia {} ei voi lukea: {}
+this version cannot read the object	tämä versio ei pysty lukemaan objektia
 through cable passages into the neighbouring enclosure	kaapelin läpivientiaukkojen kautta viereiseen koteloon
 turquoise	turkoosi
 unknown row {}	tuntematon rivi {}

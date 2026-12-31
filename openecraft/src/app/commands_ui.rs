@@ -45,12 +45,16 @@ impl App {
         Some([openecraft_core::netlist::pin_designation(prj, c.a), openecraft_core::netlist::pin_designation(prj, c.b)])
     }
 
-    /// The right the user lacks for a command on the open project (roadmap 4.11), as text, or why working sections keep the
-    /// panel layout it changes.
+    /// The right the user lacks for a command on the open project (roadmap 4.11), as text, why working sections keep the
+    /// panel layout it changes, or what makes the cover sheet it would change editable.
     pub(super) fn cmd_refusal(&self, cmd: Cmd) -> Option<String> {
         let layout = matches!(self.active_doc, Pane::LayoutView | Pane::LightingView);
         let missing = missing_right(cmd, layout, self.plugins.rights()).map(openecraft_core::collab::needs);
-        missing.or_else(|| changes_layout(cmd, layout).then(|| self.layout_outside()).flatten())
+        let cover = || {
+            let page = self.session.prj.pages.get(self.session.page).filter(|_| commands::changes_page(cmd) && !layout && !self.closed)?;
+            self.session.prj.built_in_cover_hint(page)
+        };
+        missing.or_else(|| changes_layout(cmd, layout).then(|| self.layout_outside()).flatten()).or_else(cover)
     }
 
     /// Whether a command can run now.
@@ -272,7 +276,7 @@ impl App {
     /// Whether the texts and graphics of the page may be changed: of a mounting layout page too.
     pub(super) fn page_takes_graphics(&self) -> bool {
         let page = self.session.page;
-        self.session.prj.pages.get(page).is_some_and(Page::takes_graphics)
+        self.session.prj.pages.get(page).is_some_and(|p| p.takes_graphics() || self.session.prj.page_editable(p))
             && !self.simulation.sim.running()
             && !(self.page_held_by_other(page) || self.view_only())
             && self.page_id().is_none_or(|id| !self.is_page_outside(id))
@@ -886,6 +890,10 @@ impl App {
             Cmd::PathFunctionText => {
                 self.set_tool(Tool::Text);
                 self.editor.text_proto = Some(TextItem { text: "Function text".into(), path_function: true, ..Default::default() });
+            }
+            Cmd::LadderRungs => {
+                self.set_tool(Tool::Text);
+                self.editor.text_proto = Some(TextItem { text: openecraft_core::text::RUNG.into(), rungs: Some(Default::default()), ..Default::default() });
             }
             Cmd::WireTool => self.set_tool(Tool::Wire),
             Cmd::TextTool => self.set_tool(Tool::Text),

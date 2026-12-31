@@ -196,6 +196,7 @@ Adds the workspaces of a file exported on this or another computer; a name in us
 Adds up the prices per currency in the total row below the last row of the report	Підсумовує ціни за валютами в рядку підсумку під останнім рядком звіту
 Adds user defined properties, function definitions and schemes of a property library file	Додає користувацькі властивості, визначення функцій і схеми з файлу бібліотеки властивостей
 Affected pages ({})	Сторінки, яких це стосується ({})
+After the page (page 20: 2001)	За сторінкою (сторінка 20: 2001)
 Agent	Агент
 Agents set up with the old token lose access	Агенти, налаштовані зі старим токеном, втрачають доступ
 Agents that start a program (Claude Desktop)	Агенти, що запускають програму (Claude Desktop)
@@ -405,7 +406,6 @@ CSV or Excel	CSV або Excel
 CSV or JSON from another system; known numbers are updated	CSV або JSON з іншої системи; відомі номери оновлюються
 Cabinets in the room	Шафи в приміщенні
 Cable accessories	Кабельні аксесуари
-Cable definition	Визначення кабелю
 Cable definition on page {}	Визначення кабелю на сторінці {}
 Cable definition: draw a line across the wires that are cores of a cable	Визначення кабелю: проведіть лінію через проводи, які є жилами кабелю
 Cable end reserve	Запас на кінець кабелю
@@ -434,7 +434,6 @@ Change project properties of the selected projects	Змінити властив
 Change request	Запит на зміну
 Change requests	Запити на зміни
 Change requests (CSV, JSON)	Запити на зміни (CSV, JSON)
-Changed	Змінено
 Changed against the frozen routes:	Змінено відносно зафіксованих трас:
 Changed by another user before you got the lock	Змінено іншим користувачем до того, як ви отримали блокування
 Changed by another user in the meantime: {}. Your version is kept in the Project server pane.	Тим часом змінено іншим користувачем: {}. Вашу версію збережено на панелі «Сервер проєктів».
@@ -884,6 +883,7 @@ Discard the corrected tags	Скасувати виправлені познач�
 Disconnection of distribution circuits	Вимкнення розподільних кіл
 Disconnection of final circuits	Вимкнення кінцевих кіл
 Distance	Відстань
+Distance between rungs (mm)	Відстань між щаблями (мм)
 Distance from devices, rails and busbars	Відстань від пристроїв, рейок і збірних шин
 Distance in mm	Відстань у мм
 Distance of signals and fluids from power	Відстань сигнальних ліній і гідропневматики від силових
@@ -1153,6 +1153,7 @@ Finish or cancel the drawing, then back to selecting	Завершити або �
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	Завершені зміни проєкту, відкритого із сервера проєктів, зберігаються на ньому самі; незавершене введення зберігається після його завершення. Блокування залишаються. Зберегти (Ctrl+S) і далі зберігає одразу.
 First of the list	Перший зі списку
 First row	Перший рядок
+First rung	Перший щабель
 First value	Перше значення
 Fit all plastic covers	Встановити всі пластикові кришки
 Fit into the drawing area	Вписати в область креслення
@@ -1302,6 +1303,7 @@ Height above sea level	Висота над рівнем моря
 Height above the floor	Висота над підлогою
 Height above the plate	Висота над панеллю
 Height of its lower edge above the floor: a shelf on a wall, a cabinet that hangs	Висота його нижнього краю над підлогою: полиця на стіні, підвісна шафа
+Height of the column strip	Висота смуги стовпців
 Height of the eyes	Висота очей
 Height of the lower edge of the modules above the ground	Висота нижнього краю модулів над землею
 Height of the plinth, 0 without plinth	Висота цоколя, 0 – без цоколя
@@ -1522,6 +1524,7 @@ LM Studio (on this computer)	LM Studio (на цьому комп'ютері)
 Label (grey)	Мітка (сіра)
 Label field	Поле мітки
 Labeling scheme	Схема маркування
+Ladder rungs	Щаблі драбинної схеми
 Landscape	Альбомна
 Large dot	Велика крапка
 Large points	Великі точки
@@ -1991,6 +1994,7 @@ Number cores	Нумерувати жили
 Number devices	Нумерувати пристрої
 Number of points	Кількість точок
 Number of recently used entries	Кількість нещодавно використаних записів
+Number of rungs	Кількість щаблів
 Number prefix	Префікс номера
 Number wires	Нумерувати проводи
 Number within the section if the target is in the same section	Номер у розділі, якщо ціль у тому самому розділі
@@ -2114,7 +2118,6 @@ Orbit direction	Напрямок обертання
 Orbit the 3D view	Обертати 3D-вигляд
 Order	Порядок
 Ordinary cable	Звичайний кабель
-Origin	Походження
 Origin of the plant	Початок координат установки
 Origin x	Початкова точка x
 Origin y	Початкова точка y
@@ -2566,6 +2569,7 @@ Reset	Скинути
 Reset all to the defaults	Скинути все до стандартних значень
 Reset base point	Скинути базову точку
 Reset pane layout	Скинути розташування панелей
+Reset shield position	Скинути положення екрана
 Reset text position	Скинути положення тексту
 Reset the ribbon	Скинути стрічку
 Reset to automatic placement	Повернути автоматичне розміщення
@@ -2658,6 +2662,7 @@ Run the simulation first	Спочатку запустіть симуляцію
 Run the simulation to operate the push buttons and switches on the page and to see which wires are live.	Запустіть симуляцію, щоб приводити в дію кнопки й вимикачі на сторінці та бачити, які проводи під напругою.
 Run the simulation to record its timing diagram.	Запустіть симуляцію, щоб записати її часову діаграму.
 Run the simulation to watch the inputs, outputs and variables of the PLC and to set them by hand.	Запустіть симуляцію, щоб спостерігати за входами, виходами та змінними ПЛК і задавати їх вручну.
+Rung numbers of a ladder diagram at any place of a page: cross references name the symbols to the right of a number by it	Номери щаблів драбинної схеми в будь-якому місці сторінки: перехресні посилання вказують за номером символи праворуч від нього
 Runs through {} points	Точок кривої: {}
 SVG drawing	Креслення SVG
 Safety functions of ISO 13849-1: each subsystem (input, logic, output) with the devices of a channel, its category, diagnostic coverage and operations per year. Devices count with PL / PFHd, MTTFd or B10d of their parts.	Функції безпеки за ISO 13849-1: кожна підсистема (вхід, логіка, вихід) з пристроями каналу, її категорією, охопленням діагностикою та кількістю циклів комутації на рік. Пристрої враховуються з PL / PFHd, MTTFd або B10d їхніх виробів.
@@ -3528,7 +3533,6 @@ Use for all pages	Використовувати для всіх сторіно�
 Use key	Використати ключ
 Use the project's list	Використати список проєкту
 Use the title bar of the system	Використовувати заголовок вікна системи
-Used	Використовується
 Used by {} pages	Використовується на {} сторінках
 Used on {} of {} pages	Використовується на {} з {} сторінок
 User / group	Користувач / група
@@ -3635,6 +3639,7 @@ Width / height (mm)	Ширина / висота (мм)
 Width factor	Коефіцієнт ширини
 Width of the left leaf; the right one takes the rest of the front	Ширина лівої стулки; права займає решту фасаду
 Width of the letters to their usual width (0.8: narrow lettering)	Ширина літер відносно їхньої звичайної ширини (0,8: вузький шрифт)
+Width of the row strip	Ширина смуги рядків
 Width × depth	Ширина × глибина
 Width × height	Ширина × висота
 Width × height (mm)	Ширина × висота (мм)
@@ -3826,6 +3831,7 @@ with bus cables	із шинними кабелями
 x y	x y
 x y from the base point · @dx dy or @length<angle from the last point · !x y on the page (always mm, also in grid units; degrees counter-clockwise) · Enter on the empty field ends the shape	x y від базової точки · @dx dy або @довжина<кут від останньої точки · !x y на сторінці (завжди мм, також в одиницях сітки; градуси проти годинникової стрілки) · Enter у порожньому полі завершує фігуру
 x {}, z {}	x {}, z {}
+{rung} in the text is the number of the rung.	{rung} у тексті — номер щабля.
 {}   {} m east, {} m north of the reference point	{}   {} м на схід, {} м на північ від опорної точки
 {}  (door)	{}  (двері)
 {}  (free)	{}  (вільна)

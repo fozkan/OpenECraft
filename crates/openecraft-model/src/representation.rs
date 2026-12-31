@@ -65,6 +65,7 @@ pub fn symbol_type(prj: &Project, page: usize, sym: &str) -> &'static Representa
     let key = match (&prj.pages[page].kind, category) {
         (PageKind::Overview, _) if !prj.analysed(&prj.pages[page]) => "overview",
         (PageKind::Graphic, _) => "graphics",
+        (PageKind::Cover, _) if !prj.analysed(&prj.pages[page]) => "graphics",
         (_, Some(Category::SingleLine)) => "single_line",
         (_, Some(Category::Process)) => "pid",
         _ if func == Some(Func::Overview) => "overview",

@@ -427,7 +427,7 @@ pub fn place_scheme_again(prj: &Project, s: &mut SymbolInst) {
 /// Area of a text as written (placeholders not filled in; `render::text_bounds`
 /// knows the project).
 pub fn text_bounds(t: &TextItem) -> R {
-    crate::text::bounds(t, &t.text)
+    crate::text::rows_bounds(t, t.text.clone(), "")
 }
 
 /// Bounding box of any item on a page.
@@ -526,8 +526,7 @@ fn map_items(page: &mut Page, sel: &BTreeSet<u64>, f: impl Fn(P) -> P) {
         c.pos = f(c.pos);
     }
     for c in page.cable_defs.iter_mut().filter(|c| sel.contains(&c.id)) {
-        c.a = f(c.a);
-        c.b = f(c.b);
+        c.map(&f);
     }
     for j in page.junctions.iter_mut().filter(|j| sel.contains(&j.id)) {
         j.pos = f(j.pos);
@@ -821,21 +820,22 @@ pub fn of_symbol_type(prj: &Project, key: &str, held: &BTreeSet<u64>) -> OfSymbo
     let mut out = OfSymbolType::default();
     for (i, pg) in prj.pages.iter().enumerate() {
         let ids: Vec<u64> = pg.symbols.iter().filter(|s| crate::symlib::library_key(&s.sym) == key).map(|s| s.id).collect();
-        out.add(i, pg, ids, held);
+        out.add(prj, i, ids, held);
     }
     out
 }
 
 impl OfSymbolType {
-    /// Counts the placements `ids` of page `pg` (index `i`) by what may change on it.
-    fn add(&mut self, i: usize, pg: &Page, ids: Vec<u64>, held: &BTreeSet<u64>) {
+    /// Counts the placements `ids` of the page of index `i` by what may change on it.
+    fn add(&mut self, prj: &Project, i: usize, ids: Vec<u64>, held: &BTreeSet<u64>) {
+        let pg = &prj.pages[i];
         if ids.is_empty() {
             return;
         }
         if pg.locked {
             self.released += ids.len();
             self.released_pages.push(pg.id);
-        } else if !pg.is_editable() {
+        } else if !prj.page_editable(pg) {
             self.generated += ids.len();
         } else if held.contains(&pg.id) {
             self.held += ids.len();
@@ -866,7 +866,7 @@ pub fn symbol_types(prj: &Project, held: &BTreeSet<u64>) -> BTreeMap<String, OfS
             }
         }
         for (key, ids) in ids {
-            out.entry(key.to_string()).or_default().add(i, pg, ids, held);
+            out.entry(key.to_string()).or_default().add(prj, i, ids, held);
         }
     }
     out

@@ -146,6 +146,7 @@ Category, e.g. coils, contacts, terminals, plc	Kategori, t.ex. coils, contacts, 
 Centre from the rear wall in mm	Mitt från bakväggen i mm
 Centre from the top of the enclosure in mm	Mitt från kapslingens överkant i mm
 Changes a T-junction (direction, variant, representation), a corner (arms), a crossing (line, variant, representation) or a bridge (direction, representation)	Ändrar ett T-stycke (riktning, variant, framställning), ett hörn (armar), en korsning (linje, variant, framställning) eller en brygga (riktning, framställning)
+Changes a cable definition line: its ends (the wires it crosses then take free cores as when it is drawn, those it no longer crosses keep theirs) and the properties of the cable shown at it	Ändrar en kabeldefinitionslinje: dess ändar (ledningarna den korsar får då lediga ledare som när den ritas, de den inte längre korsar behåller sina) och de egenskaper för kabeln som visas vid den
 Changes a cell of a table: device tag, function text, description, part; wire number, colour, cross-section, cable, core; strip, terminal	Ändrar en cell i en tabell: apparatbeteckning, funktionstext, beskrivning, artikel; ledningsnummer, färg, tvärsnitt, kabel, ledare; plintrad, plint
 Changes a door or a window of a room: how it opens (hinged left or right, inwards or outwards, or sliding), its place along the wall, its size and sill	Ändrar en dörr eller ett fönster i ett rum: hur det öppnas (gångjärn till vänster eller höger, inåt eller utåt, eller skjutbart), dess plats längs väggen, storlek och bröstning
 Changes a placed symbol; when it moves, connected wire ends follow	Ändrar en placerad symbol; när den flyttas följer anslutna ledningsändar med
@@ -331,6 +332,7 @@ Dimension id	Måttsättningens id
 Direction of the stem: left, right, up or down (default: from the wires there)	Stammens riktning: left, right, up eller down (standard: efter ledarna där)
 Direction of view in degrees, clockwise on the plan: 0 looks along x	Blickriktning i grader, medurs i planen: 0 tittar längs x
 Distance between power and signal or fluid in mm	Avstånd mellan kraft och signal eller fluid i mm
+Distance between two rungs in mm (1 to 500, default 20)	Avstånd mellan två stegpinnar i mm (1 till 500, standard 20)
 Distance from devices, rails and busbars in mm	Avstånd från apparater, skenor och samlingsskenor i mm
 Distance from row to row on a flat roof or freestanding in mm (0: free of shade in winter)	Avstånd från rad till rad på ett platt tak eller markmonterat i mm (0: skuggfritt på vintern)
 Distance from the face in mm (rails: standoff height)	Avstånd från ytan i mm (skenor: distanshöjd)
@@ -350,6 +352,7 @@ Doors and windows: left_in (default, hinged left seen from inside, opens into th
 Draw a circuit	Rita en krets
 Draw the contact image of coils and overload relays (default true)	Rita kontaktavbildningen för spolar och termiska reläer (standard true)
 Draw the junction as a connection dot; its routing stays	Rita T-stycket som en förbindelsepunkt; dess dragning behålls
+Draw the shield of the cable at the line	Rita kabelns skärm vid linjen
 Draw wires in their colour	Rita ledningar i deras färg
 Draw wires to the connection points facing its free arms	Rita ledare till anslutningspunkterna som är vända mot dess fria armar
 Drawing scale: real length per millimetre on the page, e.g. 50 for 1 : 50 (sizes of shapes, new dimensions)	Ritningsskala: verklig längd per millimeter på sidan, t.ex. 50 för 1 : 50 (storlekar på former, nya måttsättningar)
@@ -501,6 +504,7 @@ Height in mm without plinth; negative: unknown (wall mounted)	Höjd i mm utan so
 Height in mm; the image keeps its aspect ratio inside	Höjd i mm; bilden behåller sitt bildförhållande inuti
 Height in mm; the logo keeps its aspect ratio inside	Höjd i mm; logotypen behåller sitt bildförhållande inuti
 Height of its lower edge above the floor in mm (0: it stands on the floor)	Höjd på dess underkant över golvet i mm (0: den står på golvet)
+Height of the column strip in mm (2 to 20), also the width of the row strip unless row_strip is given	Höjd på kolumnlisten i mm (2 till 20), även bredden på radlisten om row_strip inte anges
 Height of the eyes above the floor in mm: 1200 seated (the default), 1700 standing	Ögonhöjd över golvet i mm: 1200 sittande (standard), 1700 stående
 Height of the rod above the covering, mm (default 1500)	Stavens höjd över taktäckningen, mm (standard 1500)
 Height of the test joints above the ground, mm (default 1000)	Provklämmornas höjd över mark, mm (standard 1000)
@@ -521,8 +525,10 @@ Hoses / pipes: length in m	Slangar / rör: längd i m
 Hoses / pipes: medium (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; empty = project default)	Slangar / rör: medium (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; tomt = projektstandard)
 Hoses, fluid nets and groups, electro-fluid links and PCT loops	Slangar, fluidnät och fluidgrupper, el-fluid-länkar och PCT-slingor
 How contact images are drawn: mirror (the contacts with their connection points, default) or cross (the cross references below a normally open and a normally closed contact)	Hur kontaktavbildningar ritas: mirror (kontakterna med sina anslutningspunkter, standard) eller cross (korsreferenserna under en slutande och en brytande kontakt)
+How far below the middle of the line the shield is drawn, in mm	Hur långt under linjens mitt skärmen ritas, i mm
 How far it hangs below the ceiling in mm (0: on the ceiling)	Hur långt den hänger under taket i mm (0: i taket)
 How far it is lowered from the upper edge of the window, 0 (up) to 1 (all the way down)	Hur långt det är neddraget från fönstrets överkant, 0 (uppe) till 1 (helt nere)
+How far right of the middle of the line the shield is drawn, in mm	Hur långt till höger om linjens mitt skärmen ritas, i mm
 Hyperlink (URL)	Hyperlänk (URL)
 ID of the routing path	Dragningsvägens ID
 IP address or bus address	IP-adress eller bussadress
@@ -536,6 +542,7 @@ Id of the item it is mounted on, 0 for the face; by default the rail, or for a h
 Id of the panel item (from mounting_list)	Layoutobjektets ID (från mounting_list)
 Id of the path or reservation	ID för vägen eller reservationen
 Id of the region	Områdets id
+Id of the symbol, wire or cable definition line the text belongs to	Id för symbolen, ledningen eller kabeldefinitionslinjen som texten hör till
 Id of the text	Textens ID
 Id of the wire	Ledningens ID
 Identifier or code of the same level to put it before; empty: at the end	Beteckning eller kod på samma nivå som den ska placeras före; tom: sist
@@ -604,6 +611,7 @@ Key of the type	Typens nyckel
 Key of the type (list_page_types)	Typens nyckel (list_page_types)
 Key, e.g. user.coupling_relay	Nyckel, t.ex. user.coupling_relay
 Key, e.g. user.customer_code	Nyckel, t.ex. user.customer_code
+Keys of the properties of the cable and its part shown at the line, in order; as a rule cable.tag, cable.type and cable.size, an empty list shows none	Nycklar för de egenskaper för kabeln och dess artikel som visas vid linjen, i ordning; som regel cable.tag, cable.type och cable.size, en tom lista visar ingen
 Keys of the routes, comma separated (all if missing)	Nycklar för dragningarna, kommaseparerade (alla om de saknas)
 KiCad board: the content of its .kicad_pcb, whose outline gives the size of the part	KiCad-kretskort (innehållet i .kicad_pcb-filen): dess kontur ger artikelns storlek
 KiCad netlist of the board: the content of its .net export	Kretskortets KiCad-nätlista (innehållet i .net-filen)
@@ -615,6 +623,7 @@ Kind: machining, punching or busbar	Typ: machining, punching eller busbar
 Known length of the cable in m (taken instead of the 3D route)	Känd längd på kabeln i m (används i stället för 3D-dragningen)
 Label shown when the value is asked for	Etikett som visas när värdet efterfrågas
 Label shown with the value	Etikett som visas med värdet
+Ladder: how many rungs the text numbers from its position down (1 to 999), {rung} in the text is the number; cross references name the symbols to its right by the rung; 0: an ordinary text	Stege: hur många stegpinnar texten numrerar från sin position och nedåt (1 till 999), {rung} i texten är numret; korsreferenser anger symbolerna till höger om den med stegpinnen; 0: en vanlig text
 Landscape (true) or portrait (false)	Liggande (true) eller stående (false)
 Language of the project texts and reports (a project language, default the source language)	Språk för projekttexterna och rapporterna (ett projektspråk, standard är källspråket)
 Language the project texts are written in, e.g. en	Språk som projekttexterna är skrivna på, t.ex. en
@@ -718,6 +727,7 @@ Lists the subprojects taken out of the project, or the project it was taken from
 Lists the symbols offered for placing, with their connection points relative to the insertion point; a retired one only when the query is its key or name	Listar de symboler som erbjuds för placering, med deras anslutningspunkter relativt insättningspunkten; en utgången endast när sökningen är dess nyckel eller namn
 Lists the terminal strips with their number of terminals and length on the rail	Listar plintraderna med deras antal plintar och längd på skenan
 Lists the terminations chosen for wire ends and the kinds there are	Listar valda avslutningar för ledarändar och vilka typer som finns
+Lists the texts of the symbols, wires and cable definition lines of a page as text mode shows them, empty ones too: the field name, its text, its area in mm and its settings	Listar texterna för symbolerna, ledningarna och kabeldefinitionslinjerna på en sida så som textläget visar dem, även tomma: fältnamnet, dess text, dess yta i mm och dess inställningar
 Lists the title blocks (built-in and the project's own) with their elements, the project default and the placeholders	Listar namnrutorna (inbyggda och projektets egna) med deras element, projektets standard och platshållarna
 Lists the translation dictionary of the project texts (source line and translations)	Listar översättningsordlistan för projekttexterna (källrad och översättningar)
 Lists the uses a room can have for the lighting calculation, with the illuminance (lx), the uniformity and the limit of the glare rating (UGR) each asks for	Listar de användningar ett rum kan ha för belysningsberäkningen, med den belysningsstyrka (lx), jämnhet och det gränsvärde för bländningsvärderingen (UGR) som var och en kräver
@@ -798,6 +808,7 @@ Moves a structure identifier among the identifiers of its level, or a code of a 
 Moves a symbol of a device, also to another page: it keeps its id, its tag and its links; wires of the page it leaves stay there. On the same page move_items moves several items	Flyttar en symbol för en apparat, även till en annan sida: den behåller sitt ID, sin beteckning och sina länkar; ledningar på sidan den lämnar blir kvar där. På samma sida flyttar move_items flera objekt
 Moves a symbol of the project library before another symbol of its library in the Insert center; only sort keys change	Flyttar en symbol i projektbiblioteket före en annan symbol i dess bibliotek i infogningscentret; bara sorteringsnycklar ändras
 Moves a terminal before another terminal of its strip; in a strip with levels on its symbols the whole block moves; nothing is renumbered	Flyttar en plint före en annan plint på dess plintrad; på en plintrad med våningar på symbolerna flyttas hela blocket; inget numreras om
+Moves a text of a symbol, wire or cable definition line by an offset in mm, as dragging it in text mode does	Flyttar en text för en symbol, ledning eller kabeldefinitionslinje med en förskjutning i mm, som när den dras i textläget
 Moves an air-termination rod, changes its height, renames or removes it	Flyttar en spetsledare, ändrar dess höjd, byter namn på den eller tar bort den
 Moves an enclosure or a room in the order of the tree of enclosures and rooms: before or after another one (a bayed enclosure within its line-up, bayed again, or with its line-up; a room among the rooms, onto the level of the other one)	Flyttar en kapsling eller ett rum i ordningen i trädet av kapslingar och rum: före eller efter en annan (en sammanbyggd kapsling inom sin skåprad, sammanbyggd på nytt, eller med sin skåprad; ett rum bland rummen, till den andras våning)
 Moves one end of a wire: it leaves what it is connected to and connects to what it meets; the wire stays square	Flyttar en ände av en ledning: den lämnar det den är ansluten till och ansluts till det den möter; ledningen förblir vinkelrät
@@ -916,6 +927,7 @@ No sky is \"{}\": clear, partly_cloudy or overcast	Ingen himmel heter \"{}\": cl
 No source {}	Ingen källa {}
 No standard of the project has {} {}	Ingen standard i projektet har {} {}
 No standard size of {} holds the layout of {}	Ingen standardstorlek av {} rymmer layouten för {}
+No symbol, wire or cable definition line with id {} on this page	Ingen symbol, ledning eller kabeldefinitionslinje med id {} på denna sida
 No text with id {}	Ingen text med ID {}
 No three wires meet at {} / {} mm: give the direction of the stem	Inga tre ledare möts vid {} / {} mm: ange stammens riktning
 No transformer: set {} first	Ingen transformator: ange {} först
@@ -953,6 +965,7 @@ Numbers the pages with a start value and step; released pages keep their name	Nu
 Numbers the terminals of a strip 1 … n in strip order; non-numeric designations such as PE stay	Numrerar plintarna i en plintrad 1 … n i plintradsordning; icke-numeriska beteckningar som PE behålls
 Numbers the wires by the numbering scheme of the project	Numrerar ledningarna enligt projektets numreringsschema
 OPTION=value, OPTION!=value, OPTION=a|b joined by & (empty: always)	OPTION=värde, OPTION!=värde, OPTION=a|b sammanfogade med & (tomt: alltid)
+Object {} has no text field {}	Objektet {} har inget textfält {}
 Objects of the open project repeat an id: repair them first (Verify project, check_project_data with repair)	Objekt i det öppna projektet upprepar ett id: reparera dem först (Verifiera projekt, check_project_data med repair)
 Observer: its id as list_lighting shows it	Observatör: dess id som list_lighting visar det
 Offset of the cable tag shown at the wire from its automatic place, one point [dx, dy] in mm (no point = automatic)	Förskjutning av kabelbeteckningen vid ledningen från dess automatiska plats, en punkt [dx, dy] i mm (ingen punkt = automatiskt)
@@ -985,6 +998,7 @@ Only the pages of this structure node, e.g. =A1, +L1 or =A1+L1	Endast sidorna i 
 Only the pages of this work area (list_structure)	Endast sidorna i det här arbetsområdet (list_structure)
 Only the settings that come from this level: default, company, workstation, user or project	Bara inställningarna som kommer från denna nivå: default, company, workstation, user eller project
 Only the symbols of this device or the cable definitions of this cable (its tag)	Endast symbolerna för denna enhet eller kabeldefinitionerna för denna kabel (dess beteckning)
+Only the texts of this symbol, wire or cable definition line	Endast texterna för denna symbol, ledning eller kabeldefinitionslinje
 Only these devices (tags separated by commas)	Endast dessa apparater (beteckningar åtskilda med kommatecken)
 Only these identifying letters (separated by commas, e.g. K,Q)	Endast de här kodbokstäverna (åtskilda med kommatecken, t.ex. K,Q)
 Only these items, as <kind>:<key> separated by commas (the names the answer lists). An item marked uncertain is sent only when named here: the history does not show that its state was made from the one in the master library, which sending overwrites for everyone	Endast dessa objekt, som <kind>:<key> åtskilda av kommatecken (namnen som svaret listar). Ett objekt markerat uncertain skickas bara när det anges här: historiken visar inte att dess läge gjordes av det i huvudbiblioteket, som sändningen skriver över för alla
@@ -1447,6 +1461,7 @@ Take the light distribution away	Ta bort ljusfördelningen
 Take the year of weather away	Ta bort väderåret
 Takes a piece of furniture out of its room	Tar bort en möbel från dess rum
 Takes a task area out of its room	Tar bort ett synuppgiftsområde från dess rum
+Takes a text of a symbol, wire or cable definition line back to its automatic place and settings; without a field only the places of the tag, the label or name, the cross reference and the texts of the graphics of a symbol	Återställer en text för en symbol, ledning eller kabeldefinitionslinje till dess automatiska plats och inställningar; utan fält endast platserna för beteckningen, namnet, korsreferensen och texterna i en symbols grafik
 Takes an escape route off its level	Tar bort en utrymningsväg från dess nivå
 Takes an observer out of its room	Tar bort en observatör från dess rum
 Takes over an enclosure configured in the configurator of the enclosure maker (JSON): system, size, components, accessories and cutouts	Överför en kapsling som konfigurerats i kapslingstillverkarens konfigurator (JSON): system, storlek, komponenter, tillbehör och urtag
@@ -1463,6 +1478,7 @@ Terminal designation to put it before; without it: at the end	Beteckning på pli
 Terminal designation, or the key of a terminal on a level set on its symbol (3@2)	Plintbeteckning, eller nyckeln för en plint på en våning satt på symbolen (3@2)
 Terminal designations in strip order, separated by commas	Plintbeteckningar i plintradsordning, åtskilda med kommatecken
 Terminal order, levels, jumpers, spare terminals and accessories	Plintordning, våningar, byglar, reservplintar och tillbehör
+Text field as list_text_fields names it: tag, prop:<n>, pin:<n>, only_pin, name, cross_reference, contact_image, symbol:<n>, label:<n>, core, cable or cable_definition	Textfält så som list_text_fields benämner det: tag, prop:<n>, pin:<n>, only_pin, name, cross_reference, contact_image, symbol:<n>, label:<n>, core, cable eller cable_definition
 Text height in mm (0: fitted to the page)	Texthöjd i mm (0: anpassad till sidan)
 Text height in mm (default 3.5)	Texthöjd i mm (standard 3.5)
 Text in id, name or order number	Text i ID, namn eller beställningsnummer
@@ -1521,8 +1537,8 @@ The name of a view definition must be snake_case: {}	Namnet på en vydefinition 
 The name of that file	Namnet på den filen
 The number of copies must be between 1 and 100	Antalet kopior måste ligga mellan 1 och 100
 The number of cores must be from 1 to 60	Antalet ledare måste vara från 1 till 60
+The number of the first rung of the ladder (default 1)	Numret på stegens första stegpinne (standard 1)
 The ordered standards of the project that library items are looked up in, first match down to General	Projektets ordnade standarder som biblioteksobjekt söks i, första träffen ner till General
-The page is released	Sidan är frisläppt
 The pages to move (names separated by commas)	Sidorna som ska flyttas (namn åtskilda med kommatecken)
 The plinth height must not be negative	Sockelhöjden får inte vara negativ
 The plot frame {} is in use	Ritningsramen {} används
@@ -1549,6 +1565,7 @@ The report definition {} is used by {}: after this change no standard of the pro
 The report scheme {} is used by {}: after this change no standard of the project would have it	Rapportschemat {} används av {}: efter denna ändring skulle ingen standard i projektet ha det
 The report {} has no column with device tags	Rapporten {} har ingen kolumn med apparatbeteckningar
 The rotation must be 0, 90, 180 or 270	Rotationen måste vara 0, 90, 180 eller 270
+The rung numbers start with the page name (page 20: 2001)	Stegpinnarnas nummer börjar med sidnamnet (sida 20: 2001)
 The scheme names columns the report does not have: {}	Schemat nämner kolumner som rapporten inte har: {}
 The segments in their order: objects with a key (a segment points is compared with the connection points of the item), a name shown for it (default: that of the shipped segment of the key) and the step of new numbers (default 1)	Segmenten i ordning: objekt med en nyckel key (ett segment points jämförs med objektets anslutningspunkter), ett namn name som visas (standard: det medföljande segmentets med nyckeln) och steget step för nya nummer (standard 1)
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	Den andel av dagsljuset som smutsen lämnar på fönstrens glas, över 0 upp till 1 (standard 0,9)
@@ -1563,6 +1580,7 @@ The standard; empty takes the pin back	Standarden; tomt tar bort fästningen
 The straight line of a crossing: vertical or horizontal (default vertical)	En korsnings raka linje: vertical eller horizontal (standard vertical)
 The symbol {} is used by the pages {}: after this change no standard of the project would have it	Symbolen {} används av sidorna {}: efter denna ändring skulle ingen standard i projektet ha den
 The symbol {} of the standard {} is shipped with the program: copy it into the project (copy_symbol_to_project), change the copy and copy that into the standard with as = {}	Symbolen {} i standarden {} följer med programmet: kopiera den till projektet (copy_symbol_to_project), ändra kopian och kopiera den till standarden med as = {}
+The text has no ladder rungs: give rungs	Texten har inga stegpinnar: ange rungs
 The text height must be at least 0.5 mm	Texthöjden måste vara minst 0,5 mm
 The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	Texten som skrivits i varje inmatning i vyn, efter dess namn, t.ex. {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	Tiden för en rörelse måste ligga mellan 0,01 och 3600 s
@@ -1675,6 +1693,7 @@ Unknown state: {}	Okänd status: {}
 Unknown station kind: {}	Okänd stationstyp: {}
 Unknown table: {}	Okänd tabell: {}
 Unknown termination: {}	Okänd avslutning: {}
+Unknown text field: {} (tag, prop:<n>, pin:<n>, only_pin, name, cross_reference, contact_image, symbol:<n>, label:<n>, core, cable or cable_definition)	Okänt textfält: {} (tag, prop:<n>, pin:<n>, only_pin, name, cross_reference, contact_image, symbol:<n>, label:<n>, core, cable eller cable_definition)
 Unknown units: {} (mm, in or fraction)	Okända enheter: {} (mm, in eller fraction)
 Unknown value for per: {} (connection or wire)	Okänt värde för per: {} (connection eller wire)
 Unknown vertical anchor: {}	Okänd lodrät förankring: {}
@@ -1718,6 +1737,7 @@ Width in mm	Bredd i mm
 Width of the letters to their usual width, 0.1 … 10 (0.8: narrow lettering; default 1)	Bokstävernas bredd i förhållande till deras vanliga bredd, 0,1 … 10 (0,8: smal text; standard 1)
 Width of the path in mm (default 50)	Vägens bredd i mm (standard 50)
 Width of the route in mm, 500 to 2000 (default 1000)	Vägens bredd i mm, 500 till 2000 (standard 1000)
+Width of the row strip in mm (2 to 20); null or equal to strip: as the column strip	Bredd på radlisten i mm (2 till 20); null eller lika med strip: som kolumnlisten
 Width, depth and height of a room are at least {} mm	Bredd, djup och höjd för ett rum är minst {} mm
 Width, height and depth of an enclosure are at least {} mm	Bredd, höjd och djup för en kapsling är minst {} mm
 Window: its id as list_lighting shows it	Fönster: dess id som list_lighting visar det

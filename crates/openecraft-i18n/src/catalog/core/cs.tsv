@@ -433,6 +433,7 @@ Copy ({}) of the archive of {}	Kopie ({}) archivu z {}
 Copy ({}) of the archive of {}: {}	Kopie ({}) archivu z {}: {}
 Core {}	Žíla {}
 Core {} occurs more than once on cable {}	Žíla {} se na kabelu {} vyskytuje více než jednou
+Cores and cross-section	Žíly a průřez
 Cores used	Použité žíly
 Cores × cross-section	Žíly × průřez
 Corner on page {} does not fit its wires: it needs one wire in each of its two directions and no connection point there	Roh na straně {} neodpovídá svým vodičům: potřebuje jeden vodič v každém ze svých dvou směrů a žádný připojovací bod v místě
@@ -446,6 +447,7 @@ Counter switch NO	Čítací spínač, spínací
 Country of origin	Země původu
 Cover	Titulní list
 Cover and front matter	Titulní list a úvodní část
+Cover sheet {} draws the built-in layout – {} ({} › {}, command edit_cover_layout) puts it on the page as texts and a box to change	Titulní list {} kreslí vestavěné rozvržení – {} ({} › {}, příkaz edit_cover_layout) je umístí na stránku jako texty a rámeček k úpravám
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Titulní list, obsah, stránky schématu s funkcí a umístěním, seznam přístrojů, kusovník, schémata svorek a kabelů
 Create projects	Vytvářet projekty
 Creation date	Datum vytvoření
@@ -2812,6 +2814,10 @@ starts with	začíná na
 suction	sací
 supply	napájení
 terminals {} – {}	svorky {} – {}
+the definition of the library symbol has other connection points	definice symbolu z knihovny má jiné přípojné body
+the library symbol is not in the file	symbol z knihovny není v souboru
+the macro names no library symbol for it	makro pro něj neuvádí žádný symbol z knihovny
+this version cannot read the object	tato verze nedokáže objekt přečíst
 through cable passages into the neighbouring enclosure	kabelovými průchodkami do sousední skříně
 turquoise	tyrkysová
 unlimited	neomezeno

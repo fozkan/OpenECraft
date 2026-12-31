@@ -241,6 +241,20 @@ fn devices_are_numbered_by_the_types_of_their_pages() {
     assert_eq!(tags(&prj), ["-K1", "-K2", "-K3"]);
 }
 
+#[test]
+fn a_device_beside_a_placed_ladder_is_numbered_by_its_rung() {
+    let mut prj = project();
+    prj.pages[0].name = "20".into();
+    let q = prj.pages[0].symbols[0].pos;
+    let rungs = crate::frame::Rungs { first: 5, count: 1, ..Default::default() };
+    prj.pages[0].texts.push(crate::model::TextItem { id: 900, pos: q - p(4.0, 0.0), rungs: Some(rungs), ..Default::default() });
+    let opts = DeviceNumbering { format: "page & column & letter".into(), ..Default::default() };
+    let plan = plan_devices(&prj, &opts);
+    let new = |tag: &str| plan.iter().find(|(old, _)| old == tag).map(|(_, new)| new.as_str());
+    assert_eq!(new("-K7"), Some("-2005K"));
+    assert_eq!(new("-K3"), Some("-202K"), "left of the ladder: page and column");
+}
+
 /// One page with a coil for every tag, side by side.
 fn row(tags: &[&str]) -> Project {
     let mut prj = Project::default();

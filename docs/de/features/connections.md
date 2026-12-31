@@ -144,6 +144,24 @@ verwendet werden, stehen nicht zur Verfügung. Die Kabelbeschriftung (zum Beispi
 `4x1.5`) beschreibt das eingetragene Kabel,
 nicht die Zahl der Kreuzungen.
 
+Eine ausgewählte Kabeldefinitionslinie hat an jedem Ende einen Griff. Mit ihm wird die
+Linie länger oder kürzer gezogen, zum Beispiel über eine für PE ergänzte Leitung: Die dann
+gekreuzten Leitungen erhalten freie Adern des Kabels wie beim Zeichnen der Linie, im selben
+Rückgängig-Schritt. Nicht mehr gekreuzte Leitungen behalten Kabel und Ader. Die Texte an
+der Linie werden für sich gezogen, solange sie ausgewählt ist, und im Textmodus;
+*Textposition zurücksetzen* bringt sie an das Ende der Linie zurück.
+
+Eine Linie, die den Schirm ihres Kabels zeigt, hat einen dritten Griff in der Mitte des
+Schirms: Mit ihm wird der Schirm allein verschoben, zum Beispiel entlang der Leitungen an
+anderen Beschriftungen vorbei. *Schirmposition zurücksetzen* bringt ihn in die Mitte der
+Linie zurück.
+
+Die Eigenschaften der Linie stehen in der Reihenfolge Daten, Artikel und Darstellung: die
+Daten ihres Kabels mit Funktionstext und Beschreibung, der Artikel des Kabels, gewählt wie
+in *Verbindungen › Kabel*, mit Hersteller, Typnummer und Beschreibung, und die an der Linie
+angezeigten Eigenschaften des Kabels und seines Artikels. Das sind Kennzeichen, Typ und
+Adern mit Querschnitt, bis andere gewählt werden; eine ohne Wert belegt keine Zeile.
+
 Gibt es zu wenige freie Adern oder hat eine gekreuzte Leitung bereits eine
 widersprechende Zuordnung, wird **keine der anstehenden Leitungen zugeordnet**. Die Linie
 bleibt mit einer Prüfwarnung und einem Korrekturhinweis in ihren Eigenschaften im
@@ -171,6 +189,12 @@ einem optionalen `cable` für eine reine Lesevorschau. `apply_cable_definition` 
 `add_cable_definition` behält seine bisherigen Antwortfelder und ergänzt `assignment`,
 einschließlich Zählwerten, freier Adern, Konflikten und geordneter
 Leitungs-/Ader-Kandidaten.
+`update_cable_definition` nimmt `page` und die `id` der Definition mit neuen `points`, der
+Liste `shown` von Eigenschaftsschlüsseln oder beidem. `move_text` und `reset_text` mit dem
+Feld `cable_definition` verschieben die Texte der Linie; `apply_cable_part` setzt den
+Artikel des Kabels, `set_properties` seinen Funktionstext (`cable.function_text`).
+Mit `shield`, `shield_dx` und `shield_dy` zeichnet `update_cable_definition` den Schirm und
+setzt seinen Abstand von der Mitte der Linie in mm.
 
 Ein Verbindungsdefinitionspunkt auf einer Leitung legt
 Nummer, Farbe und Querschnitt der ganzen Verbindung und die Ader seiner Leitung fest; eine

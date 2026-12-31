@@ -171,19 +171,28 @@ pub fn add(prj: &mut Project, page: usize, a: P, b: P, cable: &str) -> u64 {
     id
 }
 
-/// Text at the end of the line: cable tag, type, cores × cross-section.
-pub fn label(prj: &Project, page: &Page, def: &CableDef) -> Vec<String> {
-    let mut v = vec![prj.structures.notation.show(&crate::structure::relative(page, &def.cable))];
-    if let Some(c) = prj.cable(&def.cable) {
-        if !c.cable_type.is_empty() {
-            v.push(c.cable_type.clone());
+/// A line of the text at a cable definition line.
+#[derive(Clone, Debug, PartialEq)]
+pub struct LabelLine {
+    pub text: String,
+    /// The tag of the cable, written larger.
+    pub tag: bool,
+}
+
+/// Text at the end of the line: the properties of the cable it shows ([`CableDef::shown_keys`]),
+/// each on a line of its own, without those that have no value.
+pub fn label(prj: &Project, page: &Page, def: &CableDef) -> Vec<LabelLine> {
+    let cable = crate::properties::Object::Cable(def.cable.clone());
+    let mut lines = Vec::new();
+    for key in def.shown_keys() {
+        if key == "cable.tag" {
+            lines.push(LabelLine { text: prj.structures.notation.show(&crate::structure::relative(page, &def.cable)), tag: true });
+            continue;
         }
-        let n = c.core_list().len();
-        if n > 0 && !c.cross_section.is_empty() {
-            v.push(format!("{n}x{}", c.cross_section));
-        }
+        let text = crate::props::object_text(prj, &cable, key);
+        lines.extend(text.lines().filter(|t| !t.trim().is_empty()).map(|t| LabelLine { text: t.to_string(), tag: false }));
     }
-    v
+    lines
 }
 
 /// Lines of unknown cables and lines that cross no wire.

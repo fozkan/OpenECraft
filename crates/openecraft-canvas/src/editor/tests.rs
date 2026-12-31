@@ -1079,6 +1079,26 @@ fn texts_are_placed_one_after_the_other() {
 }
 
 #[test]
+fn a_ladder_is_placed_and_selected_at_any_of_its_rungs() {
+    let mut prj = Project::default();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    ed.set_tool(Tool::Text);
+    ed.text_proto = Some(TextItem { text: "{rung}".into(), rungs: Some(Default::default()), ..Default::default() });
+    click(&mut ed, &ctx, &mut prj, 0, p(40.0, 40.0));
+    ed.set_tool(Tool::Select);
+    let id = prj.pages[0].texts[0].id;
+    click(&mut ed, &ctx, &mut prj, 0, p(200.0, 200.0));
+    assert!(ed.selection.is_empty());
+    click(&mut ed, &ctx, &mut prj, 0, p(41.0, 180.0));
+    assert_eq!(ed.selection, BTreeSet::from([id]));
+    // A copy keeps its rungs.
+    let clip = ops::copy(&prj.pages[0], &ed.selection);
+    assert_eq!(clip.texts[0].rungs, prj.pages[0].texts[0].rungs);
+}
+
+#[test]
 fn paste_goes_to_the_cursor_then_to_the_last_click() {
     let mut ed = Editor::default();
     let corner = ed.paste_point();
@@ -5619,4 +5639,85 @@ fn ctrl_selects_several_views_or_dimensions_of_a_mounting_layout_page() {
     assert_eq!(ed.views_without_selected(&prj, page).unwrap().len(), 1);
     click(&mut ed, &ctx, &mut prj, page, r[1].center());
     assert_eq!(ed.selected_items(&prj, page), [(1, None)], "a click without Ctrl selects one");
+}
+
+/// #2756: on a cover sheet with its own layout the mouse and the keys draw, move and delete; the built-in one stays as it is.
+#[test]
+fn a_cover_sheet_with_its_own_layout_is_drawn_on() {
+    let mut prj = demo_project();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    ed.set_tool(Tool::Rect);
+    drag(&mut ed, &ctx, &mut prj, 0, p(40.0, 40.0), p(80.0, 60.0));
+    assert!(prj.pages[0].graphics().shapes().is_empty(), "the built-in layout");
+    openecraft_core::cover::edit_layout(&mut prj, 0).unwrap();
+    let frame_box = prj.pages[0].graphics().shapes()[0].id;
+    ed.cancel();
+    ed.set_tool(Tool::Rect);
+    click(&mut ed, &ctx, &mut prj, 0, p(40.0, 40.0));
+    click(&mut ed, &ctx, &mut prj, 0, p(80.0, 60.0));
+    assert_eq!(prj.pages[0].graphics().shapes().len(), 2);
+    ed.cancel();
+    ed.set_tool(Tool::Select);
+    let title = prj.pages[0].texts.iter().find(|t| t.text == "{project}").unwrap().clone();
+    drag(&mut ed, &ctx, &mut prj, 0, title.pos, title.pos + p(0.0, 20.0));
+    let y = prj.pages[0].texts.iter().find(|t| t.id == title.id).unwrap().pos.y;
+    assert!((y - title.pos.y - 20.0).abs() < 4.0, "moved from {} to {y}", title.pos.y);
+    ed.selection = [frame_box].into();
+    frame(&mut ed, &ctx, &mut prj, 0, vec![key(Key::Delete)]);
+    assert!(prj.pages[0].graphics().shapes().iter().all(|s| s.id != frame_box));
+}
+
+/// Three wires with a cable definition line (id 30) over the first two, seen and selected.
+fn cable_line() -> (Project, Editor, egui::Context) {
+    let mut prj = Project::default();
+    for (id, x) in [(100, 40.0), (101, 48.0), (102, 56.0)] {
+        prj.pages[0].wires.push(Wire { id, a: p(x, 40.0), b: p(x, 100.0), ..Default::default() });
+    }
+    prj.cables.push(Cable { id: 90, tag: "-W1".into(), cores: "BN BU GNYE".into(), ..Default::default() });
+    prj.fix_next_id();
+    let id = cabledef::add(&mut prj, 0, p(36.0, 72.0), p(52.0, 72.0), "-W1");
+    let mut ed = Editor { selection: BTreeSet::from([id]), ..Default::default() };
+    let ctx = egui::Context::default();
+    ready(&mut ed, &ctx, &mut prj);
+    (prj, ed, ctx)
+}
+
+#[test]
+fn the_text_of_a_cable_definition_line_is_dragged_without_the_line() {
+    let (mut prj, mut ed, ctx) = cable_line();
+    let before = prj.clone();
+    let at = render::cable_def_text_bounds(&prj, &prj.pages[0], &prj.pages[0].cable_defs[0])[0].center();
+    drag(&mut ed, &ctx, &mut prj, 0, at, at + p(20.0, 12.0));
+    let def = prj.pages[0].cable_defs[0].clone();
+    assert!(def.text_offset.dist(p(20.0, 12.0)) < 3.0, "{:?}", def.text_offset);
+    prj.pages[0].cable_defs[0].text_offset = P::default();
+    assert_eq!(prj, before, "nothing else moved");
+}
+
+#[test]
+fn dragging_the_end_of_a_cable_definition_line_assigns_the_wire_it_reaches() {
+    let (mut prj, mut ed, ctx) = cable_line();
+    drag(&mut ed, &ctx, &mut prj, 0, p(52.0, 72.0), p(60.0, 72.0));
+    let def = &prj.pages[0].cable_defs[0];
+    assert_eq!((def.a, def.b), (p(36.0, 72.0), p(60.0, 72.0)));
+    assert_eq!(prj.pages[0].wires.iter().map(|w| w.core.as_str()).collect::<Vec<_>>(), ["BN", "BU", "GNYE"]);
+}
+
+#[test]
+fn a_moved_shield_is_dragged_by_its_grip_and_clicked_at_its_outline() {
+    let (mut prj, mut ed, ctx) = cable_line();
+    prj.pages[0].cable_defs[0].shield = true;
+    ready(&mut ed, &ctx, &mut prj);
+    let before = prj.clone();
+    drag(&mut ed, &ctx, &mut prj, 0, p(44.0, 72.0), p(44.0, 88.0));
+    let def = prj.pages[0].cable_defs[0].clone();
+    assert_eq!((def.a, def.b, def.shield_offset), (p(36.0, 72.0), p(52.0, 72.0), p(0.0, 16.0)));
+    assert_eq!(prj.pages[0].wires, before.pages[0].wires);
+    // Zoomed in, so that the wire beside it is out of reach of the click.
+    ed.zoom = 8.0;
+    let at = def.shield_outline()[0];
+    assert_eq!(ed.hit(&prj, 0, at), Some(def.id));
+    assert_ne!(ed.hit(&before, 0, at), Some(def.id));
 }

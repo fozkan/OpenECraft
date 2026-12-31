@@ -99,6 +99,7 @@ Compressors	Kompresory
 Condensate drain	Odvaděč kondenzátu
 Connect to a parts server	Připojit k serveru artiklů
 Connection splicer / line connector	Rozbočovač / spojka vedení
+Connections of the EPLAN macro missing in its symbols: {}	Přípoje makra EPLAN chybějící v jeho symbolech: {}
 Contact block	Kontaktní prvek
 Contact insert	Kontaktní vložka
 Contactors	Stykače
@@ -524,6 +525,7 @@ Switch NO	Spínač spínací
 Switching jumper	Spínací můstek
 Switching lock	Spínací blokování
 Swivel drives	Kyvné pohony
+Symbols of the EPLAN macro without connections that are not drawn: {}	Symboly makra EPLAN bez přípojů, které se nekreslí: {}
 System monitoring	Monitorování systému
 Temperature sensors	Teplotní senzory
 Terminal label	Štítek svorky
@@ -667,7 +669,6 @@ unchanged if empty	beze změny, pokud je prázdné
 unexpected answer: {}	neočekávaná odpověď: {}
 you	vy
 {} ({}, {})	{} ({}, {})
-{} connections of the EPLAN macro are missing in its symbols	V symbolech makra EPLAN chybí přípoje: {}
 {} has no checksum in SHA256SUMS	{} nemá kontrolní součet v SHA256SUMS
 {} parts in {} catalogs, revision {}	Artikly: {}, katalogy: {}, revize {}
 {} parts, {} catalogs, {}	Artikly: {}, katalogy: {}, {}

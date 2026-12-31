@@ -196,6 +196,7 @@ Adds the workspaces of a file exported on this or another computer; a name in us
 Adds up the prices per currency in the total row below the last row of the report	Sečte ceny podle měny v řádku součtu pod posledním řádkem sestavy
 Adds user defined properties, function definitions and schemes of a property library file	Přidá uživatelské vlastnosti, definice funkcí a schémata ze souboru knihovny vlastností
 Affected pages ({})	Dotčené stránky ({})
+After the page (page 20: 2001)	Podle stránky (stránka 20: 2001)
 Agent	Agent
 Agents set up with the old token lose access	Agenti nastavení se starým tokenem ztratí přístup
 Agents that start a program (Claude Desktop)	Agenti, kteří spouštějí program (Claude Desktop)
@@ -405,7 +406,6 @@ CSV or Excel	CSV nebo Excel
 CSV or JSON from another system; known numbers are updated	CSV nebo JSON z jiného systému; známá čísla se aktualizují
 Cabinets in the room	Rozváděče v místnosti
 Cable accessories	Kabelové příslušenství
-Cable definition	Definice kabelu
 Cable definition on page {}	Definice kabelu na stránce {}
 Cable definition: draw a line across the wires that are cores of a cable	Definice kabelu: nakreslete čáru přes vodiče, které jsou žílami kabelu
 Cable end reserve	Rezerva na konec kabelu
@@ -434,7 +434,6 @@ Change project properties of the selected projects	Změnit vlastnosti vybraných
 Change request	Požadavek na změnu
 Change requests	Požadavky na změnu
 Change requests (CSV, JSON)	Požadavky na změnu (CSV, JSON)
-Changed	Změněno
 Changed against the frozen routes:	Změněno oproti zmrazeným trasám:
 Changed by another user before you got the lock	Změněno jiným uživatelem dříve, než jste získali zámek
 Changed by another user in the meantime: {}. Your version is kept in the Project server pane.	Mezitím změněno jiným uživatelem: {}. Vaše verze zůstává v podokně Projektový server.
@@ -885,6 +884,7 @@ Discard the corrected tags	Zahodit opravená označení
 Disconnection of distribution circuits	Odpojení distribučních obvodů
 Disconnection of final circuits	Odpojení koncových obvodů
 Distance	Vzdálenost
+Distance between rungs (mm)	Vzdálenost příček (mm)
 Distance from devices, rails and busbars	Vzdálenost od přístrojů, lišt a přípojnic
 Distance in mm	Vzdálenost v mm
 Distance of signals and fluids from power	Vzdálenost signálů a tekutin od silových obvodů
@@ -1154,6 +1154,7 @@ Finish or cancel the drawing, then back to selecting	Dokončit nebo zrušit kres
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	Dokončené změny projektu otevřeného z projektového serveru se na něj ukládají samy; probíhající zadávání se uloží, jakmile je dokončeno. Zámky zůstávají. Uložit (Ctrl+S) nadále ukládá ihned.
 First of the list	První ze seznamu
 First row	První řádek
+First rung	První příčka
 First value	První hodnota
 Fit all plastic covers	Nasadit všechny plastové kryty
 Fit into the drawing area	Přizpůsobit kreslicí ploše
@@ -1303,6 +1304,7 @@ Height above sea level	Nadmořská výška
 Height above the floor	Výška nad podlahou
 Height above the plate	Výška nad deskou
 Height of its lower edge above the floor: a shelf on a wall, a cabinet that hangs	Výška jeho dolní hrany nad podlahou: police na stěně, závěsná skříňka
+Height of the column strip	Výška pruhu sloupců
 Height of the eyes	Výška očí
 Height of the lower edge of the modules above the ground	Výška spodní hrany modulů nad terénem
 Height of the plinth, 0 without plinth	Výška soklu, 0 bez soklu
@@ -1523,6 +1525,7 @@ LM Studio (on this computer)	LM Studio (na tomto počítači)
 Label (grey)	Popisek (šedý)
 Label field	Pole popisku
 Labeling scheme	Schéma popisování
+Ladder rungs	Příčky žebříčku
 Landscape	Na šířku
 Large dot	Velká tečka
 Large points	Velké body
@@ -1992,6 +1995,7 @@ Number cores	Očíslovat žíly
 Number devices	Očíslovat přístroje
 Number of points	Počet bodů
 Number of recently used entries	Počet naposledy použitých položek
+Number of rungs	Počet příček
 Number prefix	Předpona čísla
 Number wires	Očíslovat vodiče
 Number within the section if the target is in the same section	Číslo v oddílu, pokud je cíl ve stejném oddílu
@@ -2115,7 +2119,6 @@ Orbit direction	Směr otáčení
 Orbit the 3D view	Otáčet 3D pohled
 Order	Pořadí
 Ordinary cable	Běžný kabel
-Origin	Původ
 Origin of the plant	Počátek zařízení
 Origin x	Původ x
 Origin y	Původ y
@@ -2567,6 +2570,7 @@ Reset	Obnovit
 Reset all to the defaults	Obnovit vše na výchozí hodnoty
 Reset base point	Obnovit základní bod
 Reset pane layout	Obnovit uspořádání panelů
+Reset shield position	Obnovit polohu stínění
 Reset text position	Obnovit polohu textu
 Reset the ribbon	Obnovit pás karet
 Reset to automatic placement	Obnovit automatické umístění
@@ -2659,6 +2663,7 @@ Run the simulation first	Nejprve spusťte simulaci
 Run the simulation to operate the push buttons and switches on the page and to see which wires are live.	Spusťte simulaci, abyste mohli ovládat tlačítka a spínače na stránce a viděli, které vodiče jsou pod napětím.
 Run the simulation to record its timing diagram.	Spusťte simulaci, aby se zaznamenal její časový diagram.
 Run the simulation to watch the inputs, outputs and variables of the PLC and to set them by hand.	Spusťte simulaci, abyste mohli sledovat vstupy, výstupy a proměnné PLC a nastavovat je ručně.
+Rung numbers of a ladder diagram at any place of a page: cross references name the symbols to the right of a number by it	Čísla příček žebříčkového schématu na libovolném místě stránky: křížové odkazy podle nich označují symboly vpravo od čísla
 Runs through {} points	Body křivky: {}
 SVG drawing	Výkres SVG
 Safety functions of ISO 13849-1: each subsystem (input, logic, output) with the devices of a channel, its category, diagnostic coverage and operations per year. Devices count with PL / PFHd, MTTFd or B10d of their parts.	Bezpečnostní funkce podle ISO 13849-1: každý subsystém (vstup, logika, výstup) s přístroji jednoho kanálu, jeho kategorií, diagnostickým pokrytím a počtem operací za rok. Přístroje se započítávají s PL / PFHd, MTTFd nebo B10d svých artiklů.
@@ -3529,7 +3534,6 @@ Use for all pages	Použít pro všechny stránky
 Use key	Použít klíč
 Use the project's list	Použít seznam projektu
 Use the title bar of the system	Použít záhlaví systému
-Used	Použito
 Used by {} pages	Používá stránek: {}
 Used on {} of {} pages	Použito na {} z {} stránek
 User / group	Uživatel / skupina
@@ -3636,6 +3640,7 @@ Width / height (mm)	Šířka / výška (mm)
 Width factor	Šířkový faktor
 Width of the left leaf; the right one takes the rest of the front	Šířka levého křídla; pravé zabírá zbytek čela
 Width of the letters to their usual width (0.8: narrow lettering)	Šířka písmen vůči jejich obvyklé šířce (0,8: úzké písmo)
+Width of the row strip	Šířka pruhu řádků
 Width × depth	Šířka × hloubka
 Width × height	Šířka × výška
 Width × height (mm)	Šířka × výška (mm)
@@ -3827,6 +3832,7 @@ with bus cables	se sběrnicovými kabely
 x y	x y
 x y from the base point · @dx dy or @length<angle from the last point · !x y on the page (always mm, also in grid units; degrees counter-clockwise) · Enter on the empty field ends the shape	x y od základního bodu · @dx dy nebo @délka<úhel od posledního bodu · !x y na stránce (vždy mm, i v jednotkách mřížky; stupně proti směru hodinových ručiček) · Enter v prázdném poli ukončí tvar
 x {}, z {}	x {}, z {}
+{rung} in the text is the number of the rung.	{rung} v textu je číslo příčky.
 {}   {} m east, {} m north of the reference point	{}   {} m východně, {} m severně od referenčního bodu
 {}  (door)	{}  (dveře)
 {}  (free)	{}  (volná)

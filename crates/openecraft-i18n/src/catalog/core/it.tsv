@@ -433,6 +433,7 @@ Copy ({}) of the archive of {}	Copia ({}) dell'archivio del {}
 Copy ({}) of the archive of {}: {}	Copia ({}) dell'archivio del {}: {}
 Core {}	Anima {}
 Core {} occurs more than once on cable {}	L'anima {} compare più di una volta sul cavo {}
+Cores and cross-section	Anime e sezione
 Cores used	Anime utilizzate
 Cores × cross-section	Anime × sezione
 Corner on page {} does not fit its wires: it needs one wire in each of its two directions and no connection point there	L'angolo a pagina {} non corrisponde ai suoi conduttori: serve un conduttore in ciascuna delle sue due direzioni e nessun punto di collegamento lì
@@ -446,6 +447,7 @@ Counter switch NO	Interruttore contatore NA
 Country of origin	Paese di origine
 Cover	Copertina
 Cover and front matter	Copertina e pagine iniziali
+Cover sheet {} draws the built-in layout – {} ({} › {}, command edit_cover_layout) puts it on the page as texts and a box to change	La pagina di copertina {} disegna il layout integrato – {} ({} › {}, comando edit_cover_layout) lo mette sulla pagina come testi e un riquadro da modificare
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Copertina, indice, pagine di schema con funzione e luogo, elenco dispositivi, distinta base, schemi di morsettiere e cavi
 Create projects	Crea progetti
 Creation date	Data di creazione
@@ -2817,6 +2819,10 @@ starts with	inizia con
 suction	aspirazione
 supply	alimentazione
 terminals {} – {}	morsetti {} – {}
+the definition of the library symbol has other connection points	la definizione del simbolo di libreria ha altri punti di connessione
+the library symbol is not in the file	il simbolo di libreria non è nel file
+the macro names no library symbol for it	la macro non indica alcun simbolo di libreria per questo oggetto
+this version cannot read the object	questa versione non può leggere l'oggetto
 through cable passages into the neighbouring enclosure	attraverso passaggi cavi nell'armadio vicino
 turquoise	turchese
 unlimited	illimitato

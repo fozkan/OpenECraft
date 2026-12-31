@@ -403,6 +403,7 @@ Copy ({}) of the archive of {}	{1} 的归档的副本（{0}）
 Copy ({}) of the archive of {}: {}	{1} 的归档的副本（{0}）：{2}
 Core {}	芯线 {}
 Core {} occurs more than once on cable {}	电缆 {1} 上的芯线 {0} 出现不止一次
+Cores and cross-section	芯线和截面积
 Cores used	已用芯线
 Cores × cross-section	芯线 × 截面积
 Corner on page {} does not fit its wires: it needs one wire in each of its two directions and no connection point there	第 {} 页上的拐角与其连接线不匹配：需要两个方向各一条连接线，且该处不能有连接点
@@ -416,6 +417,7 @@ Counter switch NO	计数开关，常开
 Country of origin	原产国
 Cover	封面
 Cover and front matter	封面和前言
+Cover sheet {} draws the built-in layout – {} ({} › {}, command edit_cover_layout) puts it on the page as texts and a box to change	封面 {} 显示内置布局 – {}（{} › {}，命令 edit_cover_layout）将其作为可更改的文本和方框放到页上
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	封面、目录、带功能和位置的原理图页、设备列表、物料清单、端子图和电缆图
 Create projects	创建项目
 Creation date	创建日期
@@ -2675,6 +2677,10 @@ starts with	开头为
 suction	吸入
 supply	供给
 terminals {} – {}	端子 {} – {}
+the definition of the library symbol has other connection points	库符号的定义具有不同的连接点
+the library symbol is not in the file	库符号不在文件中
+the macro names no library symbol for it	宏没有为其指定库符号
+this version cannot read the object	此版本无法读取该对象
 through cable passages into the neighbouring enclosure	通过电缆过孔进入相邻机柜
 turquoise	青绿色
 unlimited	不受限

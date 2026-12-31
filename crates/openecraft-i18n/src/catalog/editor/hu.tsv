@@ -197,6 +197,7 @@ Adds the workspaces of a file exported on this or another computer; a name in us
 Adds up the prices per currency in the total row below the last row of the report	Pénznemenként összeadja az árakat az összesítő sorban a jelentés utolsó sora alatt
 Adds user defined properties, function definitions and schemes of a property library file	Egy tulajdonságkönyvtár-fájl felhasználói tulajdonságait, funkciódefinícióit és sémáit adja hozzá
 Affected pages ({})	Érintett oldalak ({})
+After the page (page 20: 2001)	Az oldal után (20. oldal: 2001)
 Agent	Ügynök
 Agents set up with the old token lose access	A régi tokennel beállított ügynökök elveszítik a hozzáférést
 Agents that start a program (Claude Desktop)	Programot indító ügynökök (Claude Desktop)
@@ -406,7 +407,6 @@ CSV or Excel	CSV vagy Excel
 CSV or JSON from another system; known numbers are updated	CSV vagy JSON egy másik rendszerből; az ismert számok frissülnek
 Cabinets in the room	Szekrények a helyiségben
 Cable accessories	Kábeltartozékok
-Cable definition	Kábeldefiníció
 Cable definition on page {}	Kábeldefiníció a(z) {}. oldalon
 Cable definition: draw a line across the wires that are cores of a cable	Kábeldefiníció: húzzon egy vonalat egy kábel ereit alkotó vezetékeken keresztül
 Cable end reserve	Kábelvégtartalék
@@ -435,7 +435,6 @@ Change project properties of the selected projects	A kijelölt projektek projekt
 Change request	Módosítási kérelem
 Change requests	Módosítási kérelmek
 Change requests (CSV, JSON)	Módosítási kérelmek (CSV, JSON)
-Changed	Módosítva
 Changed against the frozen routes:	Módosult a rögzített nyomvonalakhoz képest:
 Changed by another user before you got the lock	Egy másik felhasználó módosította, mielőtt megkapta a zárolást
 Changed by another user in the meantime: {}. Your version is kept in the Project server pane.	Időközben egy másik felhasználó módosította: {}. Az Ön változata megmarad a Projektszerver panelen.
@@ -886,6 +885,7 @@ Discard the corrected tags	A javított azonosítók elvetése
 Disconnection of distribution circuits	Elosztó áramkörök lekapcsolása
 Disconnection of final circuits	Végáramkörök lekapcsolása
 Distance	Távolság
+Distance between rungs (mm)	Létrafokok távolsága (mm)
 Distance from devices, rails and busbars	Távolság a készülékektől, sínektől és gyűjtősínektől
 Distance in mm	Távolság mm-ben
 Distance of signals and fluids from power	A jelek és fluidok távolsága az erősáramtól
@@ -998,7 +998,6 @@ Duct fill	Csatornatöltöttség
 Duct fill limit	Csatornatöltöttség határértéke
 Duplicate	Kettőzés
 EPLAN master data: {}	EPLAN-törzsadatok: {}
-EPLAN symbol libraries	EPLAN szimbólumkönyvtárak
 Each device tag of the column links to its device on a report page	Az oszlop minden eszközjele egy jelentésoldalon az eszközére mutat
 Each example builds on the one before and shows more of the features.	Minden példa az előzőre épül, és több funkciót mutat be.
 Each point-to-point connection can belong to a harness	Minden pont-pont összeköttetés tartozhat egy kábelköteghez
@@ -1157,6 +1156,7 @@ Finish or cancel the drawing, then back to selecting	A rajzolás befejezése vag
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	A projektszerverről megnyitott projekt befejezett módosításai maguktól mentődnek oda; a folyamatban lévő bevitel a befejezése után mentődik. A zárolások megmaradnak. A Mentés (Ctrl+S) továbbra is azonnal ment.
 First of the list	A lista első eleme
 First row	Első sor
+First rung	Első létrafok
 First value	Első érték
 Fit all plastic covers	Az összes műanyag burkolat felhelyezése
 Fit into the drawing area	Igazítás a rajzterülethez
@@ -1306,6 +1306,7 @@ Height above sea level	Tengerszint feletti magasság
 Height above the floor	Padló feletti magasság
 Height above the plate	Magasság a lap fölött
 Height of its lower edge above the floor: a shelf on a wall, a cabinet that hangs	Alsó élének magassága a padló felett: egy polc a falon, egy függő szekrény
+Height of the column strip	Az oszlopsáv magassága
 Height of the eyes	A szemek magassága
 Height of the lower edge of the modules above the ground	A modulok alsó élének magassága a talaj felett
 Height of the plinth, 0 without plinth	A lábazat magassága, 0 lábazat nélkül
@@ -1526,6 +1527,7 @@ LM Studio (on this computer)	LM Studio (ezen a számítógépen)
 Label (grey)	Felirat (szürke)
 Label field	Feliratmező
 Labeling scheme	Feliratozási séma
+Ladder rungs	Létrafokok
 Landscape	Fekvő
 Large dot	Nagy pont
 Large points	Nagy pontok
@@ -1997,6 +1999,7 @@ Number cores	Erek számozása
 Number devices	Készülékek számozása
 Number of points	Pontok száma
 Number of recently used entries	Legutóbb használt bejegyzések száma
+Number of rungs	Létrafokok száma
 Number prefix	Számelőtag
 Number wires	Vezetékek számozása
 Number within the section if the target is in the same section	Szakaszon belüli szám, ha a cél ugyanabban a szakaszban van
@@ -2120,7 +2123,6 @@ Orbit direction	Forgatási irány
 Orbit the 3D view	A 3D nézet forgatása
 Order	Sorrend
 Ordinary cable	Normál kábel
-Origin	Eredet
 Origin of the plant	A létesítmény origója
 Origin x	Eredet x
 Origin y	Eredet y
@@ -2572,6 +2574,7 @@ Reset	Alaphelyzet
 Reset all to the defaults	Az összes visszaállítása alapértelmezésre
 Reset base point	Bázispont visszaállítása
 Reset pane layout	A panelek elrendezésének visszaállítása
+Reset shield position	Árnyékolás helyének visszaállítása
 Reset text position	Szövegpozíció visszaállítása
 Reset the ribbon	A menüszalag visszaállítása
 Reset to automatic placement	Automatikus elhelyezés visszaállítása
@@ -2664,6 +2667,7 @@ Run the simulation first	Előbb indítsa el a szimulációt
 Run the simulation to operate the push buttons and switches on the page and to see which wires are live.	Indítsa el a szimulációt, hogy működtethesse az oldalon lévő nyomógombokat és kapcsolókat, és lássa, mely vezetékek vannak feszültség alatt.
 Run the simulation to record its timing diagram.	Indítsa el a szimulációt az idődiagram rögzítéséhez.
 Run the simulation to watch the inputs, outputs and variables of the PLC and to set them by hand.	Indítsa el a szimulációt a PLC bemeneteinek, kimeneteinek és változóinak megfigyeléséhez és kézi beállításához.
+Rung numbers of a ladder diagram at any place of a page: cross references name the symbols to the right of a number by it	Egy létradiagram létrafokszámai az oldal bármely helyén: a kereszthivatkozások a számtól jobbra lévő szimbólumokat ezzel nevezik meg
 Runs through {} points	{} ponton halad át
 SVG drawing	SVG-rajz
 Safety functions of ISO 13849-1: each subsystem (input, logic, output) with the devices of a channel, its category, diagnostic coverage and operations per year. Devices count with PL / PFHd, MTTFd or B10d of their parts.	Az ISO 13849-1 biztonsági funkciói: minden alrendszer (bemenet, logika, kimenet) egy csatorna készülékeivel, a kategóriájával, diagnosztikai lefedettségével és évenkénti kapcsolási számával. A készülékek az alkatrészeik PL / PFHd, MTTFd vagy B10d értékével számítanak.
@@ -3534,7 +3538,6 @@ Use for all pages	Használat az összes oldalhoz
 Use key	Kulcs használata
 Use the project's list	A projekt listájának használata
 Use the title bar of the system	A rendszer címsorának használata
-Used	Használatban
 Used by {} pages	{} oldal használja
 Used on {} of {} pages	{} / {} oldalon használatban
 User / group	Felhasználó / csoport
@@ -3641,6 +3644,7 @@ Width / height (mm)	Szélesség / magasság (mm)
 Width factor	Szélességi tényező
 Width of the left leaf; the right one takes the rest of the front	A bal szárny szélessége; a jobb a homlokoldal többi részét foglalja el
 Width of the letters to their usual width (0.8: narrow lettering)	A betűk szélessége a szokásos szélességükhöz képest (0,8: keskeny írás)
+Width of the row strip	A sorsáv szélessége
 Width × depth	Szélesség × mélység
 Width × height	Szélesség × magasság
 Width × height (mm)	Szélesség × magasság (mm)
@@ -3832,6 +3836,7 @@ with bus cables	buszkábelekkel
 x y	x y
 x y from the base point · @dx dy or @length<angle from the last point · !x y on the page (always mm, also in grid units; degrees counter-clockwise) · Enter on the empty field ends the shape	x y a bázisponttól · @dx dy vagy @hossz<szög az utolsó ponttól · !x y a lapon (mindig mm, rácsegységben is; fok az óramutatóval ellentétesen) · Enter az üres mezőben befejezi az alakzatot
 x {}, z {}	x {}, z {}
+{rung} in the text is the number of the rung.	A szövegben {rung} a létrafok száma.
 {}   {} m east, {} m north of the reference point	{}   {} m-re keletre, {} m-re északra a referenciaponttól
 {}  (door)	{}  (ajtó)
 {}  (free)	{}  (szabad)

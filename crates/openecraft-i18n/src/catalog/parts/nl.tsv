@@ -99,6 +99,7 @@ Compressors	Compressoren
 Condensate drain	Condensaatafleider
 Connect to a parts server	Verbinden met een artikelserver
 Connection splicer / line connector	Leidingverdeler / -verbinder
+Connections of the EPLAN macro missing in its symbols: {}	Aansluitingen van de EPLAN-macro die in de symbolen ervan ontbreken: {}
 Contact block	Contactelement
 Contact insert	Contactinsert
 Contactors	Magneetschakelaars
@@ -524,6 +525,7 @@ Switch NO	Schakelaar maakcontact
 Switching jumper	Schakelbrug
 Switching lock	Schakelvergrendeling
 Swivel drives	Zwenkaandrijvingen
+Symbols of the EPLAN macro without connections that are not drawn: {}	Symbolen van de EPLAN-macro zonder aansluitingen die niet worden getekend: {}
 System monitoring	Systeembewaking
 Temperature sensors	Temperatuursensoren
 Terminal label	Klemmarkering
@@ -667,7 +669,6 @@ unchanged if empty	ongewijzigd als leeg
 unexpected answer: {}	onverwacht antwoord: {}
 you	u
 {} ({}, {})	{} ({}, {})
-{} connections of the EPLAN macro are missing in its symbols	{} aansluitingen van de EPLAN-macro ontbreken in de symbolen ervan
 {} has no checksum in SHA256SUMS	{} heeft geen controlesom in SHA256SUMS
 {} parts in {} catalogs, revision {}	{} artikelen in {} catalogi, revisie {}
 {} parts, {} catalogs, {}	{} artikelen, {} catalogi, {}

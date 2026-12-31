@@ -1149,9 +1149,9 @@ fn objects_dragged_into_another_project_are_moved_by_as_much_on_the_grid() {
     let (from, moved) = (pos(&src, &sel), pos(&to, &r.objects));
     assert!(!from.is_empty() && from.len() == moved.len());
     assert!(from.iter().zip(&moved).all(|(a, b)| (*a + p(20.0, -12.0)).same(*b)), "{from:?} {moved:?}");
-    assert!(takes_objects(&to.pages[0]).is_ok());
+    assert!(takes_objects(&to, &to.pages[0]).is_ok());
     to.pages[0].locked = true;
-    assert_eq!(copy_objects_by(&src, page, &sel, &mut to, onto, p(0.0, 0.0)).unwrap_err(), takes_objects(&to.pages[0]).unwrap_err());
+    assert_eq!(copy_objects_by(&src, page, &sel, &mut to, onto, p(0.0, 0.0)).unwrap_err(), takes_objects(&to, &to.pages[0]).unwrap_err());
 }
 
 /// A page copied into another project brings the definition of its plug with it; where the tag is
@@ -1194,4 +1194,19 @@ fn devices_nested_in_a_device_follow_its_new_tag_into_the_target() {
     assert_eq!(tags_on(&to, &r.pages), ["-A3", "-A3-K1", "-A2-K1"], "a tag of the source is no new one");
     let r = copy_pages(&src, &[page], &mut to, 1).unwrap();
     assert_eq!(tags_on(&to, &r.pages), ["-A4", "-A4-K1", "-A2-K2"]);
+}
+
+
+/// #2756: a cover sheet takes objects once it has a layout of its own, and says before how it gets one.
+#[test]
+fn objects_are_copied_onto_a_cover_sheet_with_its_own_layout() {
+    let (src, page) = source();
+    let sel: BTreeSet<u64> = src.pages.iter().find(|x| x.id == page).unwrap().symbols.iter().map(|s| s.id).collect();
+    let mut to = crate::sample::demo_project();
+    let cover = to.pages[0].id;
+    let why = copy_objects(&src, page, &sel, &mut to, cover, None).unwrap_err();
+    assert!(why.contains("edit_cover_layout"), "{why}");
+    crate::cover::edit_layout(&mut to, 0).unwrap();
+    let copied = copy_objects(&src, page, &sel, &mut to, cover, None).unwrap();
+    assert!(!copied.objects.is_empty() && to.pages[0].symbols.len() == sel.len());
 }

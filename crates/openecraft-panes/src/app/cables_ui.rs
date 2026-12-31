@@ -54,16 +54,28 @@ pub enum Step {
     Pick(usize, u64, Box<Part>),
 }
 
-/// The cable parts a row offers.
-struct PartChoices<'a> {
-    prj: &'a Project,
-    parts: Vec<&'a Part>,
-    /// Why no part may be added to the project.
-    no_new: Option<&'a str>,
+/// The menu "…" beside a part number with the cable parts of the project and of `parts_db`; the one chosen.
+/// `no_new`: why no part may be added to the project.
+pub fn part_menu(ui: &mut egui::Ui, prj: &Project, parts_db: &PartsDb, no_new: Option<&str>) -> Option<Box<Part>> {
+    let mut chosen = None;
+    ui.menu_button("…", |ui| {
+        let choices = parts::group_choices(&prj.parts, Some(parts_db), "Cables");
+        for p in &choices {
+            // A part the project does not have yet comes into its parts.
+            let new = no_new.filter(|_| !prj.parts.iter().any(|x| x.number == p.number));
+            if ui.add_enabled(new.is_none(), egui::Button::new(format!("{}  {}", p.number, p.description))).on_disabled_hover_text(new.unwrap_or_default()).clicked() {
+                chosen = Some(Box::new(Part::clone(p)));
+            }
+        }
+        if choices.is_empty() {
+            ui.weak(tr("No parts of the product group Cables in the parts database."));
+        }
+    });
+    chosen
 }
 
 /// The cells of the cable `c` in the row `i` whose data may change, from its type to its description.
-fn cable_fields(ui: &mut egui::Ui, i: usize, c: &mut Cable, sections: &[Arc<ReadOnly>], choices: &PartChoices, steps: &mut Vec<Step>) {
+fn cable_fields(ui: &mut egui::Ui, i: usize, c: &mut Cable, sections: &[Arc<ReadOnly>], (prj, parts_db): (&Project, &PartsDb), steps: &mut Vec<Step>) {
     ui.add_sized([120.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut c.cable_type));
     egui::ComboBox::from_id_salt(("cablebus", i)).width(90.0).selected_text(c.bus.map(|b| b.title()).unwrap_or("–")).show_ui(ui, |ui| {
         ui.selectable_value(&mut c.bus, None, "–").on_hover_text(tr("Ordinary cable"));
@@ -79,18 +91,9 @@ fn cable_fields(ui: &mut egui::Ui, i: usize, c: &mut Cable, sections: &[Arc<Read
     } else {
         ui.horizontal(|ui| {
             ui.add(openecraft_ui::ui_kit::text_field(ui, &mut c.part, 120.0));
-            ui.menu_button("…", |ui| {
-                for p in &choices.parts {
-                    // A part the project does not have yet comes into its parts.
-                    let new = choices.no_new.filter(|_| !choices.prj.parts.iter().any(|x| x.number == p.number));
-                    if ui.add_enabled(new.is_none(), egui::Button::new(format!("{}  {}", p.number, p.description))).on_disabled_hover_text(new.unwrap_or_default()).clicked() {
-                        steps.push(Step::Pick(i, c.id, Box::new(Part::clone(p))));
-                    }
-                }
-                if choices.parts.is_empty() {
-                    ui.weak(tr("No parts of the product group Cables in the parts database."));
-                }
-            });
+            if let Some(part) = part_menu(ui, prj, parts_db, kept(sections, |l| l.parts())) {
+                steps.push(Step::Pick(i, c.id, part));
+            }
         });
     }
     ui.add_sized([160.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut c.description));
@@ -126,7 +129,6 @@ pub fn cables_pane(session: &mut Session, parts_db: &PartsDb, sections: &[Arc<Re
             });
         });
         let prj = &session.prj;
-        let choices = PartChoices { prj, parts: parts::group_choices(&prj.parts, Some(parts_db), "Cables"), no_new: kept(sections, |l| l.parts()) };
         egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
             openecraft_ui::ui_kit::table("cables").num_columns(10).spacing([8.0, 4.0]).show(ui, |ui| {
                 openecraft_ui::ui_kit::table_header(ui, &[tr("Cable"), tr("Type"), tr("Bus"), tr("Cores"), tr("Cross-section"), tr("Length"), tr("Part"), tr("Description"), tr("Used"), ""]);
@@ -148,7 +150,7 @@ pub fn cables_pane(session: &mut Session, parts_db: &PartsDb, sections: &[Arc<Re
                             ui.label(text).on_hover_text(why);
                         }
                     } else {
-                        cable_fields(ui, i, c, sections, &choices, &mut steps);
+                        cable_fields(ui, i, c, sections, (prj, parts_db), &mut steps);
                     }
                     let links = bus_links.get(&c.tag).copied().unwrap_or(0);
                     if links > 0 {

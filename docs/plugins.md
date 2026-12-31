@@ -1605,7 +1605,9 @@ Hosts advertising `form_customization` accept these further fields of
   paper edges (left out: `margin`, then the distance on all sides); `right_strip` and
   `bottom_strip` repeat the row labels right of the drawing area and the column labels
   below it (left out: false). `set_frame` stores no `margin_y` for null or the value of
-  `margin`, and `list_frames` gives null for a frame without one.
+  `margin`, and `list_frames` gives null for a frame without one. `strip` is the height of
+  the column strip and `row_strip` the width of the row strip in mm (left out: `strip`, then
+  the size of both), stored and listed the same way.
 - `forms.stamp` (`draft`, `review`, `approved`, `released`, `size`, `angle`, `color`)
   is a text drawn across every page by the state of the revision workflow; placeholders
   `{rev.status}`, `{rev.approved_by}`, `{rev.approved_date}` and
@@ -1617,7 +1619,7 @@ Hosts advertising `form_customization` accept these further fields of
   `totals`, `shade_rows` and `align` of their table.
 
 Commands: `set_stamp`, `set_default_title_block` (`page_type`), `set_frame`
-(`title_block`, `title_height`, `margin_y`, `right_strip`, `bottom_strip`, `ladder`, `first_rung`,
+(`title_block`, `title_height`, `margin_y`, `strip`, `row_strip`, `right_strip`, `bottom_strip`, `ladder`, `first_rung`,
 `rungs_after_page`: the rows of a ladder frame are numbered rungs, one ladder per column, after NFPA 79;
 `list_frames` gives `ladder` as null or `{first_rung, rungs_after_page}`); `set_title_block` takes the new element fields. The form library
 (file and the parts server library `forms`, `GET` / `PUT /api/v1/libraries/forms`)

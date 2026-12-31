@@ -1049,3 +1049,37 @@ fn a_new_mounting_layout_page_gets_the_defaults_of_the_settings() {
     app.add_page(PageKind::Graphic);
     assert_eq!(app.session.prj.pages[app.session.page].mounting_defaults, Default::default());
 }
+
+/// #2756: the commands offered on a cover sheet with its own layout are those of a graphics page, each edit one step
+/// that undo takes back; with the built-in layout they are greyed out and say what makes the page editable.
+#[test]
+fn a_cover_sheet_with_its_own_layout_offers_the_commands_of_a_graphics_page() {
+    use openecraft_core::engine::Origin;
+    use openecraft_core::model::PageKind;
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    app.replace_project(openecraft_core::sample::demo_project(), None);
+    app.closed = false;
+    app.session.page = 0;
+    assert_eq!(app.session.prj.pages[0].kind, PageKind::Cover);
+    assert!(!app.cmd_enabled(Cmd::RectTool));
+    assert!(app.cmd_refusal(Cmd::RectTool).unwrap().contains("edit_cover_layout"));
+    assert_eq!(app.cmd_refusal(Cmd::NextPage), None, "only commands that change the page");
+    app.session.edit(Origin::Editor, "edit_cover_layout", |prj| _ = openecraft_core::cover::edit_layout(prj, 0).unwrap());
+    let ids: Vec<u64> = openecraft_core::ops::all_ids(&app.session.prj.pages[0]).into_iter().collect();
+    app.editor.selection = ids.iter().copied().collect();
+    let offered = |app: &App| commands::ALL.iter().map(|d| d.cmd).filter(|c| commands::changes_page(*c) && app.cmd_enabled(*c)).collect::<Vec<_>>();
+    let on_cover = offered(&app);
+    for cmd in [Cmd::RectTool, Cmd::TextTool, Cmd::DimAligned, Cmd::Delete, Cmd::Cut, Cmd::MoveBy] {
+        assert!(on_cover.contains(&cmd), "{cmd:?}");
+    }
+    assert_eq!(app.cmd_refusal(Cmd::RectTool), None);
+    let texts = app.session.prj.pages[0].texts.len();
+    app.run(&ctx, Cmd::Delete);
+    assert!(app.session.prj.pages[0].texts.is_empty());
+    app.session.undo();
+    assert_eq!(app.session.prj.pages[0].texts.len(), texts);
+    app.session.edit(Origin::Editor, "set_page", |prj| prj.pages[0].set_kind(PageKind::Graphic));
+    app.editor.selection = ids.into_iter().collect();
+    assert_eq!(offered(&app), on_cover);
+}

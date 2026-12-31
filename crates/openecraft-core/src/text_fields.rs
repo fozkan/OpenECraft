@@ -1,4 +1,4 @@
-//! The texts of the symbols and wires of a page as one layer of text fields, whatever form
+//! The texts of the symbols, wires and cable definition lines of a page as one layer of text fields, whatever form
 //! the project keeps them in: the tag block, the placed properties, the connection point
 //! designations, the name and cross reference of an interruption point, the contact image,
 //! the placed labels of a wire and its cable core texts. A field is found with its area,
@@ -45,6 +45,8 @@ pub enum FieldKey {
     Label(usize),
     /// A cable core text of a wire.
     Core(CoreText),
+    /// The texts of a cable definition line, moved together.
+    CableDef,
     /// The label of an item of a layout view (see [`panel`]).
     ItemLabel,
     /// A text kept as an element of a drawing by itself (see [`symbol`] and [`form`]) or a
@@ -144,6 +146,11 @@ pub fn fields(prj: &Project, idx: &Index, nets: (&Netlist, &Netlist), page_i: us
         let base = baseline_of(c.pos, &TextStyle::plain(render::SMALL_SIZE, c.anchor, c.v));
         out.push(field(c.wire, FieldKey::Core(c.which), name.to_string(), c.text.clone(), rect_corners(c.bounds), c.text.is_empty(), base));
     }
+    for c in page.cable_defs.iter().filter(|c| owners.contains(&c.id)) {
+        if let Some((text, area, base)) = render::cable_def_text_field(prj, page, c) {
+            out.push(field(c.id, FieldKey::CableDef, tr("Cable definition").to_string(), text, rect_corners(area), false, (base, 0.0)));
+        }
+    }
     reading_order(&mut out);
     out
 }
@@ -214,6 +221,9 @@ pub fn origin(prj: &Project, idx: &Index, page_i: usize, owner: u64, key: FieldK
     if let FieldKey::Label(i) = key {
         return offset(page.wires.iter().find(|w| w.id == owner).and_then(|w| w.labels.get(i)).map(|l| l.offset).unwrap_or_default());
     }
+    if key == FieldKey::CableDef {
+        return offset(page.cable_defs.iter().find(|c| c.id == owner).map(|c| c.text_offset).unwrap_or_default());
+    }
     let Some(s) = page.symbols.iter().find(|s| s.id == owner) else { return Origin::default() };
     let def = prj.symbol(&s.sym);
     let pin = |i| def.as_deref().and_then(|d| pin_place(prj, idx, page_i, d, s, i));
@@ -225,7 +235,7 @@ pub fn origin(prj: &Project, idx: &Index, page_i: usize, owner: u64, key: FieldK
         FieldKey::Intr(t) => offset(def.as_deref().map(|d| intr_place(prj, d, s, t).offset).unwrap_or_default()),
         FieldKey::ContactImage => offset(def.as_deref().and_then(|d| render::contact_image(prj, idx, page_i, d, s)).map(|c| c.origin - s.pos).unwrap_or_default()),
         FieldKey::Symbol(i) => offset(def.as_deref().map(|d| origin_of_symbol_field(prj, page_i, d, s, i)).unwrap_or_default()),
-        FieldKey::Label(_) | FieldKey::Core(_) | FieldKey::ItemLabel | FieldKey::Element => Origin::default(),
+        FieldKey::Label(_) | FieldKey::Core(_) | FieldKey::CableDef | FieldKey::ItemLabel | FieldKey::Element => Origin::default(),
     }
 }
 
@@ -292,7 +302,7 @@ pub fn reset_places(prj: &mut Project, page_i: usize, owners: &BTreeSet<u64>) ->
 /// them anyway: the index of the page, the symbol and what stays, for each that has some to drop.
 fn without_given(prj: &Project, owners: &BTreeSet<u64>) -> Vec<(usize, u64, UserDefined)> {
     let mut out = Vec::new();
-    for (page_i, page) in prj.pages.iter().enumerate().filter(|(_, pg)| pg.is_editable()) {
+    for (page_i, page) in prj.pages.iter().enumerate().filter(|(_, pg)| prj.page_editable(pg)) {
         for s in page.symbols.iter().filter(|s| owners.contains(&s.id) && !s.user_defined.is_empty()) {
             let Some(def) = prj.symbol(&s.sym) else { continue };
             let mut kept = s.user_defined.clone();
@@ -413,6 +423,11 @@ pub fn place(prj: &mut Project, idx: &Index, page_i: usize, owner: u64, key: Fie
                 *which.offset_mut(w) = Some(to);
             }
         }
+        FieldKey::CableDef => {
+            if let Some(c) = cable_def_mut(prj, page_i, owner) {
+                c.text_offset = to;
+            }
+        }
         FieldKey::Prop(i) => edit_local(prj, page_i, owner, i, |pp| pp.offset = to),
         FieldKey::Symbol(i) => {
             let Some(s) = prj.pages[page_i].symbols.iter().find(|s| s.id == owner) else { return };
@@ -441,7 +456,7 @@ pub fn place(prj: &mut Project, idx: &Index, page_i: usize, owner: u64, key: Fie
                         }
                     }
                 }
-                FieldKey::Prop(_) | FieldKey::Symbol(_) | FieldKey::Label(_) | FieldKey::Core(_) | FieldKey::ItemLabel | FieldKey::Element => {}
+                FieldKey::Prop(_) | FieldKey::Symbol(_) | FieldKey::Label(_) | FieldKey::Core(_) | FieldKey::CableDef | FieldKey::ItemLabel | FieldKey::Element => {}
             }
         }
     }
@@ -466,6 +481,10 @@ fn origin_of_symbol_field(prj: &Project, page_i: usize, def: &SymbolDef, s: &Sym
 
 fn wire_mut(prj: &mut Project, page_i: usize, id: u64) -> Option<&mut Wire> {
     prj.pages[page_i].wires.iter_mut().find(|w| w.id == id)
+}
+
+fn cable_def_mut(prj: &mut Project, page_i: usize, id: u64) -> Option<&mut CableDef> {
+    prj.pages[page_i].cable_defs.iter_mut().find(|c| c.id == id)
 }
 
 /// Every change of a placed property text at a symbol goes through here (moving, turning,
@@ -553,7 +572,7 @@ pub fn format_of(prj: &Project, page_i: usize, owner: u64, key: FieldKey) -> For
             layer: None,
             width: None,
         }),
-        FieldKey::Core(_) | FieldKey::Label(_) | FieldKey::ItemLabel | FieldKey::Element => Format::default(),
+        FieldKey::Core(_) | FieldKey::Label(_) | FieldKey::CableDef | FieldKey::ItemLabel | FieldKey::Element => Format::default(),
     }
 }
 
@@ -638,7 +657,7 @@ pub fn set_format(prj: &mut Project, page_i: usize, owner: u64, key: FieldKey, f
             t.bold = f.bold.or(t.bold);
             t.italic = f.italic.or(t.italic);
         }),
-        FieldKey::Core(_) | FieldKey::ItemLabel | FieldKey::Element => return false,
+        FieldKey::Core(_) | FieldKey::CableDef | FieldKey::ItemLabel | FieldKey::Element => return false,
     }
     format_of(prj, page_i, owner, key) != before
 }
@@ -654,6 +673,9 @@ fn normal_angle(a: f32) -> f32 {
 /// arrangement (none: it stays), a wire label to the place of a new one. True when anything
 /// changed.
 pub fn reset(prj: &mut Project, page_i: usize, owner: u64, key: FieldKey) -> bool {
+    if key == FieldKey::CableDef {
+        return cable_def_mut(prj, page_i, owner).is_some_and(|c| std::mem::take(&mut c.text_offset) != P::default());
+    }
     let symbols = prj.symbol_table();
     let scheme = |s: &SymbolInst, i: usize| {
         let pp = s.props.get(i)?;
@@ -692,7 +714,7 @@ pub fn reset(prj: &mut Project, page_i: usize, owner: u64, key: FieldKey) -> boo
                 FieldKey::OnlyPin => s.pin_label = None,
                 FieldKey::Intr(IntrText::Label) => s.label_place = None,
                 FieldKey::Intr(IntrText::Xref) => s.xref_place = None,
-                FieldKey::Prop(_) | FieldKey::Symbol(_) | FieldKey::Label(_) | FieldKey::Core(_) | FieldKey::ItemLabel | FieldKey::Element => {}
+                FieldKey::Prop(_) | FieldKey::Symbol(_) | FieldKey::Label(_) | FieldKey::Core(_) | FieldKey::CableDef | FieldKey::ItemLabel | FieldKey::Element => {}
             }
         }
     }
@@ -839,6 +861,8 @@ pub struct Snapshot {
     page: usize,
     symbols: Vec<SymbolInst>,
     wires: Vec<Wire>,
+    /// How far the texts of the cable definition lines are moved.
+    cable_defs: Vec<(u64, P)>,
     /// The texts of the graphics of each symbol.
     graphics: Vec<(u64, Vec<render::symbol_fields::SymbolField>)>,
     /// The texts of the fields that take one.
@@ -859,7 +883,7 @@ impl Snapshot {
             return;
         }
         let page = &prj.pages[page_i];
-        let kept: BTreeSet<u64> = self.symbols.iter().map(|s| s.id).chain(self.wires.iter().map(|w| w.id)).collect();
+        let kept: BTreeSet<u64> = self.symbols.iter().map(|s| s.id).chain(self.wires.iter().map(|w| w.id)).chain(self.cable_defs.iter().map(|c| c.0)).collect();
         for s in page.symbols.iter().filter(|s| owners.contains(&s.id) && !kept.contains(&s.id)) {
             for i in 0..s.props.len() {
                 self.values.push((s.id, FieldKey::Prop(i), value_of(prj, page_i, s.id, FieldKey::Prop(i))));
@@ -871,6 +895,7 @@ impl Snapshot {
         for w in page.wires.iter().filter(|w| owners.contains(&w.id) && !kept.contains(&w.id)) {
             self.wires.push(w.clone());
         }
+        self.cable_defs.extend(page.cable_defs.iter().filter(|c| owners.contains(&c.id) && !kept.contains(&c.id)).map(|c| (c.id, c.text_offset)));
     }
 
     fn graphic(&self, owner: u64, i: usize) -> Option<&render::symbol_fields::SymbolField> {
@@ -885,6 +910,9 @@ impl Snapshot {
                 FieldKey::Core(which) => Kept::Core(which.offset(w)),
                 _ => return None,
             });
+        }
+        if let Some((_, offset)) = self.cable_defs.iter().find(|c| c.0 == owner) {
+            return (key == FieldKey::CableDef).then_some(Kept::CableDef(*offset));
         }
         let s = self.symbols.iter().find(|s| s.id == owner)?;
         let value = || self.values.iter().find(|(o, k, _)| *o == owner && *k == key).map(|v| v.2.clone());
@@ -926,6 +954,11 @@ impl Snapshot {
                 }
             }
             Kept::Label(None) => {}
+            Kept::CableDef(offset) => {
+                if let Some(c) = cable_def_mut(prj, page_i, owner) {
+                    c.text_offset = offset;
+                }
+            }
             Kept::Core(o) => {
                 if let (Some(w), FieldKey::Core(which)) = (wire_mut(prj, page_i, owner), key) {
                     *which.offset_mut(w) = o;
@@ -993,11 +1026,13 @@ enum Kept {
     Contact(Option<P>, Option<ArrangedText>),
     Label(Option<wiring::WireLabel>),
     Core(Option<P>),
+    CableDef(P),
 }
 
 impl FieldKey {
     /// The name of the field for the command line and agents: `tag`, `prop:<i>`, `pin:<i>`,
-    /// `only_pin`, `name`, `cross_reference`, `contact_image`, `symbol:<i>`, `label:<i>`, `core`, `cable`.
+    /// `only_pin`, `name`, `cross_reference`, `contact_image`, `symbol:<i>`, `label:<i>`, `core`, `cable`,
+    /// `cable_definition`.
     pub fn id(self) -> String {
         match self {
             FieldKey::Tag => "tag".into(),
@@ -1011,12 +1046,13 @@ impl FieldKey {
             FieldKey::Label(i) => format!("label:{i}"),
             FieldKey::Core(CoreText::Core) => "core".into(),
             FieldKey::Core(CoreText::Cable) => "cable".into(),
+            FieldKey::CableDef => "cable_definition".into(),
             FieldKey::ItemLabel => "item_label".into(),
             FieldKey::Element => "element".into(),
         }
     }
 
-    /// The field named `id` ([`Self::id`]) of a symbol or a wire.
+    /// The field named `id` ([`Self::id`]) of a symbol, a wire or a cable definition line.
     pub fn parse(id: &str) -> Option<FieldKey> {
         let (kind, index) = match id.trim().split_once(':') {
             Some((k, i)) => (k, Some(i.trim().parse::<usize>().ok()?)),
@@ -1034,17 +1070,18 @@ impl FieldKey {
             ("label", Some(i)) => FieldKey::Label(i),
             ("core", None) => FieldKey::Core(CoreText::Core),
             ("cable", None) => FieldKey::Core(CoreText::Cable),
+            ("cable_definition", None) => FieldKey::CableDef,
             _ => return None,
         })
     }
 }
 
-/// The text fields of the symbols and wires `owners` of page `page_i` (all of the page without
+/// The text fields of the symbols, wires and cable definition lines `owners` of page `page_i` (all of the page without
 /// owners), with the netlists and the cable core texts worked out here: for front ends that do
 /// not draw the page (the command line, agents).
 pub fn page_fields(prj: &Project, page_i: usize, owners: Option<&BTreeSet<u64>>) -> Vec<TextField> {
     let page = &prj.pages[page_i];
-    let all: BTreeSet<u64> = page.symbols.iter().map(|s| s.id).chain(page.wires.iter().map(|w| w.id)).collect();
+    let all: BTreeSet<u64> = page.symbols.iter().map(|s| s.id).chain(page.wires.iter().map(|w| w.id)).chain(page.cable_defs.iter().map(|c| c.id)).collect();
     let owners = owners.unwrap_or(&all);
     let idx = Index::build(prj);
     let (netlist, open) = (Netlist::build(prj, true), Netlist::build(prj, false));

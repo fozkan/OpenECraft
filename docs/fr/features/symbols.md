@@ -102,7 +102,27 @@ barreaux numérotés d'après la page, en descendant l'échelle de gauche puis c
 droite : la page 20 a les barreaux 2001 à 2030 et 2031 à 2060, et les renvois et les
 numéros d'appareils par position indiquent le barreau. Dans l'éditeur de cadres,
 *Barreaux d'échelle* fait de tout cadre un tel cadre, avec le premier barreau (0 ou 1)
-et le choix de faire commencer les numéros par la page.
+et le choix de faire commencer les numéros par la page. La bande de colonnes et la bande de
+lignes ont chacune leur taille (*Bandes de colonnes / lignes* ; `strip` et `row_strip` de
+`set_frame`) : les numéros de barreaux ont de la place sans que la bande de colonnes soit
+haute.
+
+**Une échelle à n'importe quel endroit d'une page** se place avec *Insertion › Texte ›
+Barreaux d'échelle* et n'a pas besoin d'un cadre à échelle. C'est un texte qui figure à
+chacun de ses barreaux, à partir du point cliqué vers le bas, et qui se sélectionne, se
+déplace, se copie et se supprime d'un bloc. Ses propriétés donnent le premier barreau (un
+numéro quelconque, une deuxième échelle peut donc continuer la première), le nombre de
+barreaux, la distance entre eux et si les numéros commencent par la page ; `{rung}` dans le
+texte est le numéro. Les renvois et les numéros d'appareils par position désignent un symbole
+par le barreau à sa gauche : parmi les échelles à sa gauche compte la plus proche qui a un
+barreau à sa hauteur, chaque barreau s'étendant jusqu'à la moitié de la distance au suivant.
+À côté, au-dessus et au-dessous de toutes les échelles, le cadre donne l'emplacement comme
+avant. Avec des échelles de 10 barreaux espacés de 20 mm au bord gauche (à partir de 1) et au
+milieu (à partir de 11) de la page 20, une bobine à droite de l'échelle du milieu, à son
+troisième barreau, est `/2013`. Une échelle n'est pas un appareil : elle n'a pas de repère et
+ne figure dans aucune liste d'appareils. Ligne de commande / MCP : `add_text` et
+`update_text` avec `rungs` (leur nombre ; 0 en fait un texte ordinaire), `rung_distance`,
+`first_rung` et `rungs_after_page`.
 
 **Modifier le symbole** dans le menu contextuel d'un symbole placé ou, pour le symbole
 sélectionné, sous *Données de base › Symboles* ouvre l'éditeur de

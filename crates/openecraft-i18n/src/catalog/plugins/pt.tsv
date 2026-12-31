@@ -146,6 +146,7 @@ Category, e.g. coils, contacts, terminals, plc	Categoria, por exemplo, coils, co
 Centre from the rear wall in mm	Centro a partir da parede traseira em mm
 Centre from the top of the enclosure in mm	Centro a partir do topo do gabinete em mm
 Changes a T-junction (direction, variant, representation), a corner (arms), a crossing (line, variant, representation) or a bridge (direction, representation)	Altera uma peça em T (direção, variante, representação), um canto (braços), um cruzamento (linha, variante, representação) ou uma ponte (direção, representação)
+Changes a cable definition line: its ends (the wires it crosses then take free cores as when it is drawn, those it no longer crosses keep theirs) and the properties of the cable shown at it	Altera uma linha de definição de cabo: suas extremidades (os fios que ela atravessa recebem veias livres como ao desenhá-la, os que não atravessa mais mantêm as suas) e as propriedades do cabo mostradas nela
 Changes a cell of a table: device tag, function text, description, part; wire number, colour, cross-section, cable, core; strip, terminal	Altera uma célula de uma tabela: identificador de dispositivo, texto de função, descrição, peça; número do fio, cor, seção transversal, cabo, veia; régua, borne
 Changes a door or a window of a room: how it opens (hinged left or right, inwards or outwards, or sliding), its place along the wall, its size and sill	Altera uma porta ou janela de um ambiente: como abre (dobradiças à esquerda ou à direita, para dentro ou para fora, ou de correr), a sua posição ao longo da parede, o seu tamanho e peitoril
 Changes a placed symbol; when it moves, connected wire ends follow	Altera um símbolo posicionado; quando ele é movido, as extremidades dos fios conectados acompanham
@@ -331,6 +332,7 @@ Dimension id	Id da cota
 Direction of the stem: left, right, up or down (default: from the wires there)	Direção da haste: left, right, up ou down (padrão: conforme os fios no local)
 Direction of view in degrees, clockwise on the plan: 0 looks along x	Direção do olhar em graus, no sentido horário na planta: 0 olha ao longo de x
 Distance between power and signal or fluid in mm	Distância entre potência e sinal ou fluido em mm
+Distance between two rungs in mm (1 to 500, default 20)	Distância entre dois degraus em mm (1 a 500, padrão 20)
 Distance from devices, rails and busbars in mm	Distância de dispositivos, trilhos e barramentos em mm
 Distance from row to row on a flat roof or freestanding in mm (0: free of shade in winter)	Distância entre fileiras num telhado plano ou no solo em mm (0: sem sombra no inverno)
 Distance from the face in mm (rails: standoff height)	Distância da face em mm (trilhos: altura do espaçador)
@@ -350,6 +352,7 @@ Doors and windows: left_in (default, hinged left seen from inside, opens into th
 Draw a circuit	Desenhar um circuito
 Draw the contact image of coils and overload relays (default true)	Desenhar o espelho de contatos de bobinas e relés térmicos (padrão true)
 Draw the junction as a connection dot; its routing stays	Desenhar a peça em T como ponto de conexão; o seu encaminhamento permanece
+Draw the shield of the cable at the line	Desenhar a blindagem do cabo na linha
 Draw wires in their colour	Desenhar os fios em sua cor
 Draw wires to the connection points facing its free arms	Desenhar fios até os pontos de conexão voltados para os seus braços livres
 Drawing scale: real length per millimetre on the page, e.g. 50 for 1 : 50 (sizes of shapes, new dimensions)	Escala do desenho: comprimento real por milímetro na página, por exemplo, 50 para 1 : 50 (tamanhos das formas, novas cotas)
@@ -501,6 +504,7 @@ Height in mm without plinth; negative: unknown (wall mounted)	Altura em mm sem b
 Height in mm; the image keeps its aspect ratio inside	Altura em mm; a imagem mantém sua proporção dentro dela
 Height in mm; the logo keeps its aspect ratio inside	Altura em mm; o logotipo mantém sua proporção dentro dela
 Height of its lower edge above the floor in mm (0: it stands on the floor)	Altura de sua borda inferior acima do piso em mm (0: ela fica sobre o piso)
+Height of the column strip in mm (2 to 20), also the width of the row strip unless row_strip is given	Altura da faixa de colunas em mm (2 a 20), também a largura da faixa de linhas se row_strip não for indicado
 Height of the eyes above the floor in mm: 1200 seated (the default), 1700 standing	Altura dos olhos acima do piso em mm: 1200 sentado (o padrão), 1700 em pé
 Height of the rod above the covering, mm (default 1500)	Altura da haste acima da cobertura, mm (padrão 1500)
 Height of the test joints above the ground, mm (default 1000)	Altura das conexões de medição acima do solo, mm (padrão 1000)
@@ -521,8 +525,10 @@ Hoses / pipes: length in m	Mangueiras / tubulações: comprimento em m
 Hoses / pipes: medium (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; empty = project default)	Mangueiras / tubulações: meio (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; vazio = padrão do projeto)
 Hoses, fluid nets and groups, electro-fluid links and PCT loops	Mangueiras, redes e grupos de fluidos, vínculos eletrofluídicos e malhas PCT
 How contact images are drawn: mirror (the contacts with their connection points, default) or cross (the cross references below a normally open and a normally closed contact)	Como os espelhos de contatos são desenhados: mirror (os contatos com seus pontos de conexão, padrão) ou cross (as referências cruzadas abaixo de um contato NA e um contato NF)
+How far below the middle of the line the shield is drawn, in mm	Distância abaixo do meio da linha em que a blindagem é desenhada, em mm
 How far it hangs below the ceiling in mm (0: on the ceiling)	Quanto ela fica suspensa abaixo do teto em mm (0: no teto)
 How far it is lowered from the upper edge of the window, 0 (up) to 1 (all the way down)	Quanto está abaixada a partir da borda superior da janela, 0 (levantada) a 1 (totalmente abaixada)
+How far right of the middle of the line the shield is drawn, in mm	Distância à direita do meio da linha em que a blindagem é desenhada, em mm
 Hyperlink (URL)	Hiperlink (URL)
 ID of the routing path	ID do caminho de roteamento
 IP address or bus address	Endereço IP ou endereço de barramento
@@ -536,6 +542,7 @@ Id of the item it is mounted on, 0 for the face; by default the rail, or for a h
 Id of the panel item (from mounting_list)	ID do item do painel (de mounting_list)
 Id of the path or reservation	ID do caminho ou da reserva
 Id of the region	Id da região
+Id of the symbol, wire or cable definition line the text belongs to	ID do símbolo, do fio ou da linha de definição de cabo ao qual o texto pertence
 Id of the text	ID do texto
 Id of the wire	ID do fio
 Identifier or code of the same level to put it before; empty: at the end	Identificador ou código do mesmo nível antes do qual colocá-lo; vazio: no final
@@ -604,6 +611,7 @@ Key of the type	Chave do tipo
 Key of the type (list_page_types)	Chave do tipo (list_page_types)
 Key, e.g. user.coupling_relay	Chave, por exemplo, user.coupling_relay
 Key, e.g. user.customer_code	Chave, por exemplo, user.customer_code
+Keys of the properties of the cable and its part shown at the line, in order; as a rule cable.tag, cable.type and cable.size, an empty list shows none	Chaves das propriedades do cabo e de seu artigo mostradas na linha, em ordem; em geral cable.tag, cable.type e cable.size, uma lista vazia não mostra nenhuma
 Keys of the routes, comma separated (all if missing)	Chaves das rotas, separadas por vírgula (todas, se ausente)
 KiCad board: the content of its .kicad_pcb, whose outline gives the size of the part	Placa do KiCad (conteúdo do arquivo .kicad_pcb): seu contorno define o tamanho da peça
 KiCad netlist of the board: the content of its .net export	Netlist do KiCad da placa (conteúdo do arquivo .net)
@@ -615,6 +623,7 @@ Kind: machining, punching or busbar	Tipo: machining, punching ou busbar
 Known length of the cable in m (taken instead of the 3D route)	Comprimento conhecido do cabo em m (usado em vez da rota 3D)
 Label shown when the value is asked for	Rótulo exibido quando o valor é solicitado
 Label shown with the value	Rótulo exibido com o valor
+Ladder: how many rungs the text numbers from its position down (1 to 999), {rung} in the text is the number; cross references name the symbols to its right by the rung; 0: an ordinary text	Escada: quantos degraus o texto numera a partir da sua posição para baixo (1 a 999), {rung} no texto é o número; as referências cruzadas indicam os símbolos à sua direita pelo degrau; 0: um texto comum
 Landscape (true) or portrait (false)	Paisagem (true) ou retrato (false)
 Language of the project texts and reports (a project language, default the source language)	Idioma dos textos e relatórios do projeto (um idioma do projeto, padrão o idioma de origem)
 Language the project texts are written in, e.g. en	Idioma em que os textos do projeto são escritos, por exemplo, en
@@ -718,6 +727,7 @@ Lists the subprojects taken out of the project, or the project it was taken from
 Lists the symbols offered for placing, with their connection points relative to the insertion point; a retired one only when the query is its key or name	Lista os símbolos oferecidos para posicionamento, com seus pontos de conexão relativos ao ponto de inserção; um retirado somente quando a consulta é sua chave ou seu nome
 Lists the terminal strips with their number of terminals and length on the rail	Lista as réguas de bornes com seu número de bornes e comprimento no trilho
 Lists the terminations chosen for wire ends and the kinds there are	Lista as terminações escolhidas para pontas de fio e os tipos existentes
+Lists the texts of the symbols, wires and cable definition lines of a page as text mode shows them, empty ones too: the field name, its text, its area in mm and its settings	Lista os textos dos símbolos, fios e linhas de definição de cabo de uma página como o modo de texto os mostra, também os vazios: o nome do campo, seu texto, sua área em mm e suas configurações
 Lists the title blocks (built-in and the project's own) with their elements, the project default and the placeholders	Lista os selos (integrados e os do projeto) com seus elementos, o padrão do projeto e os marcadores
 Lists the translation dictionary of the project texts (source line and translations)	Lista o dicionário de tradução dos textos do projeto (linha de origem e traduções)
 Lists the uses a room can have for the lighting calculation, with the illuminance (lx), the uniformity and the limit of the glare rating (UGR) each asks for	Lista os usos que uma sala pode ter para o cálculo de iluminação, com a iluminância (lx), a uniformidade e o limite do índice de ofuscamento (UGR) que cada um exige
@@ -798,6 +808,7 @@ Moves a structure identifier among the identifiers of its level, or a code of a 
 Moves a symbol of a device, also to another page: it keeps its id, its tag and its links; wires of the page it leaves stay there. On the same page move_items moves several items	Move um símbolo de um dispositivo, também para outra página: ele mantém o seu ID, o seu identificador e os seus vínculos; os fios da página que ele deixa ficam lá. Na mesma página, move_items move vários itens
 Moves a symbol of the project library before another symbol of its library in the Insert center; only sort keys change	Move um símbolo da biblioteca do projeto para antes de outro símbolo da sua biblioteca na central de inserção; só mudam as chaves de ordenação
 Moves a terminal before another terminal of its strip; in a strip with levels on its symbols the whole block moves; nothing is renumbered	Move um borne para antes de outro borne da sua régua; numa régua com níveis nos seus símbolos o bloco inteiro se move; nada é renumerado
+Moves a text of a symbol, wire or cable definition line by an offset in mm, as dragging it in text mode does	Move um texto de um símbolo, fio ou linha de definição de cabo por um deslocamento em mm, como ao arrastá-lo no modo de texto
 Moves an air-termination rod, changes its height, renames or removes it	Move um captor tipo haste, altera a sua altura, renomeia-o ou remove-o
 Moves an enclosure or a room in the order of the tree of enclosures and rooms: before or after another one (a bayed enclosure within its line-up, bayed again, or with its line-up; a room among the rooms, onto the level of the other one)	Move um gabinete ou uma sala na ordem da árvore de gabinetes e salas: antes ou depois de outro (um gabinete acoplado dentro da sua fileira, acoplado de novo, ou com a sua fileira; uma sala entre as salas, para o pavimento da outra)
 Moves one end of a wire: it leaves what it is connected to and connects to what it meets; the wire stays square	Move uma extremidade de um fio: ela deixa aquilo a que está conectada e se conecta ao que encontra; o fio continua ortogonal
@@ -916,6 +927,7 @@ No sky is \"{}\": clear, partly_cloudy or overcast	Nenhum céu é \"{}\": clear,
 No source {}	Nenhuma fonte {}
 No standard of the project has {} {}	Nenhuma norma do projeto tem {} {}
 No standard size of {} holds the layout of {}	Nenhum tamanho padrão de {} comporta o layout de {}
+No symbol, wire or cable definition line with id {} on this page	Nenhum símbolo, fio ou linha de definição de cabo com o ID {} nesta página
 No text with id {}	Nenhum texto com o ID {}
 No three wires meet at {} / {} mm: give the direction of the stem	Em {} / {} mm não se encontram três fios: indique a direção da haste
 No transformer: set {} first	Nenhum transformador: defina {} primeiro
@@ -953,6 +965,7 @@ Numbers the pages with a start value and step; released pages keep their name	Nu
 Numbers the terminals of a strip 1 … n in strip order; non-numeric designations such as PE stay	Numera os bornes de uma régua de 1 … n na ordem da régua; designações não numéricas, como PE, permanecem
 Numbers the wires by the numbering scheme of the project	Numera os fios conforme o esquema de numeração do projeto
 OPTION=value, OPTION!=value, OPTION=a|b joined by & (empty: always)	OPTION=valor, OPTION!=valor, OPTION=a|b unidos por & (vazio: sempre)
+Object {} has no text field {}	O objeto {} não tem o campo de texto {}
 Objects of the open project repeat an id: repair them first (Verify project, check_project_data with repair)	Objetos do projeto aberto repetem um ID: repare-os primeiro (Verificar projeto, check_project_data com repair)
 Observer: its id as list_lighting shows it	Observador: seu id como list_lighting o mostra
 Offset of the cable tag shown at the wire from its automatic place, one point [dx, dy] in mm (no point = automatic)	Deslocamento do identificador do cabo mostrado no fio em relação à posição automática, um ponto [dx, dy] em mm (sem ponto = automático)
@@ -985,6 +998,7 @@ Only the pages of this structure node, e.g. =A1, +L1 or =A1+L1	Somente as págin
 Only the pages of this work area (list_structure)	Apenas as páginas desta área de trabalho (list_structure)
 Only the settings that come from this level: default, company, workstation, user or project	Só as configurações que vêm deste nível: default, company, workstation, user ou project
 Only the symbols of this device or the cable definitions of this cable (its tag)	Somente os símbolos deste dispositivo ou as definições de cabo deste cabo (sua identificação)
+Only the texts of this symbol, wire or cable definition line	Somente os textos deste símbolo, fio ou linha de definição de cabo
 Only these devices (tags separated by commas)	Somente estes dispositivos (identificadores separados por vírgulas)
 Only these identifying letters (separated by commas, e.g. K,Q)	Somente estas letras de identificação (separadas por vírgulas, por exemplo, K,Q)
 Only these items, as <kind>:<key> separated by commas (the names the answer lists). An item marked uncertain is sent only when named here: the history does not show that its state was made from the one in the master library, which sending overwrites for everyone	Somente estes itens, como <kind>:<key> separados por vírgulas (os nomes que a resposta lista). Um item marcado uncertain só é enviado se for indicado aqui: o histórico não mostra que o seu estado foi feito a partir do da biblioteca mestre, que o envio sobrescreve para todos
@@ -1447,6 +1461,7 @@ Take the light distribution away	Remover a distribuição luminosa
 Take the year of weather away	Remover o ano de clima
 Takes a piece of furniture out of its room	Remove uma mobília de sua sala
 Takes a task area out of its room	Remove uma área de tarefa de sua sala
+Takes a text of a symbol, wire or cable definition line back to its automatic place and settings; without a field only the places of the tag, the label or name, the cross reference and the texts of the graphics of a symbol	Devolve um texto de um símbolo, fio ou linha de definição de cabo ao lugar e às configurações automáticos; sem campo, somente os lugares da identificação, da designação ou do nome, da referência cruzada e dos textos do gráfico de um símbolo
 Takes an escape route off its level	Remove uma rota de fuga de seu nível
 Takes an observer out of its room	Remove um observador de sua sala
 Takes over an enclosure configured in the configurator of the enclosure maker (JSON): system, size, components, accessories and cutouts	Adota um gabinete configurado no configurador do fabricante de gabinetes (JSON): sistema, tamanho, componentes, acessórios e recortes
@@ -1463,6 +1478,7 @@ Terminal designation to put it before; without it: at the end	Designação do bo
 Terminal designation, or the key of a terminal on a level set on its symbol (3@2)	Designação do borne, ou a chave de um borne num nível definido no símbolo (3@2)
 Terminal designations in strip order, separated by commas	Designações dos bornes na ordem da régua, separadas por vírgulas
 Terminal order, levels, jumpers, spare terminals and accessories	Ordem dos bornes, níveis, pontes, bornes de reserva e acessórios
+Text field as list_text_fields names it: tag, prop:<n>, pin:<n>, only_pin, name, cross_reference, contact_image, symbol:<n>, label:<n>, core, cable or cable_definition	Campo de texto como list_text_fields o nomeia: tag, prop:<n>, pin:<n>, only_pin, name, cross_reference, contact_image, symbol:<n>, label:<n>, core, cable ou cable_definition
 Text height in mm (0: fitted to the page)	Altura do texto em mm (0: ajustada à página)
 Text height in mm (default 3.5)	Altura do texto em mm (padrão 3.5)
 Text in id, name or order number	Texto no ID, nome ou número de pedido
@@ -1521,8 +1537,8 @@ The name of a view definition must be snake_case: {}	O nome de uma definição d
 The name of that file	O nome desse arquivo
 The number of copies must be between 1 and 100	O número de cópias deve estar entre 1 e 100
 The number of cores must be from 1 to 60	O número de veias deve estar entre 1 e 60
+The number of the first rung of the ladder (default 1)	O número do primeiro degrau da escada (padrão 1)
 The ordered standards of the project that library items are looked up in, first match down to General	As normas ordenadas do projeto em que os itens de biblioteca são procurados, da primeira correspondência até General
-The page is released	A página está liberada
 The pages to move (names separated by commas)	As páginas a mover (nomes separados por vírgulas)
 The plinth height must not be negative	A altura da base não pode ser negativa
 The plot frame {} is in use	A moldura de plotagem {} está em uso
@@ -1549,6 +1565,7 @@ The report definition {} is used by {}: after this change no standard of the pro
 The report scheme {} is used by {}: after this change no standard of the project would have it	O esquema de relatório {} é usado por {}: após esta alteração nenhuma norma do projeto o teria
 The report {} has no column with device tags	O relatório {} não tem coluna com identificadores de dispositivos
 The rotation must be 0, 90, 180 or 270	A rotação deve ser 0, 90, 180 ou 270
+The rung numbers start with the page name (page 20: 2001)	Os números dos degraus começam pelo nome da página (página 20: 2001)
 The scheme names columns the report does not have: {}	O esquema cita colunas que o relatório não tem: {}
 The segments in their order: objects with a key (a segment points is compared with the connection points of the item), a name shown for it (default: that of the shipped segment of the key) and the step of new numbers (default 1)	Os segmentos na sua ordem: objetos com uma chave key (um segmento points é comparado com os pontos de conexão do item), um nome exibido name (padrão: o do segmento fornecido com essa chave) e o passo step dos novos números (padrão 1)
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	A parcela da luz do dia que a sujeira deixa passar no vidro das janelas, acima de 0 até 1 (padrão 0,9)
@@ -1563,6 +1580,7 @@ The standard; empty takes the pin back	A norma; vazio retira a fixação
 The straight line of a crossing: vertical or horizontal (default vertical)	A linha reta de um cruzamento: vertical ou horizontal (padrão vertical)
 The symbol {} is used by the pages {}: after this change no standard of the project would have it	O símbolo {} é usado pelas páginas {}: após esta alteração nenhuma norma do projeto o teria
 The symbol {} of the standard {} is shipped with the program: copy it into the project (copy_symbol_to_project), change the copy and copy that into the standard with as = {}	O símbolo {} da norma {} é fornecido com o programa: copie-o para o projeto (copy_symbol_to_project), altere a cópia e copie-a para a norma com as = {}
+The text has no ladder rungs: give rungs	O texto não tem degraus de escada: indique rungs
 The text height must be at least 0.5 mm	A altura do texto deve ser de pelo menos 0,5 mm
 The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	O texto digitado em cada entrada da vista, pelo seu nome, p. ex. {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	O tempo de um movimento deve estar entre 0,01 e 3600 s
@@ -1675,6 +1693,7 @@ Unknown state: {}	Estado desconhecido: {}
 Unknown station kind: {}	Tipo de estação desconhecido: {}
 Unknown table: {}	Tabela desconhecida: {}
 Unknown termination: {}	Terminação desconhecida: {}
+Unknown text field: {} (tag, prop:<n>, pin:<n>, only_pin, name, cross_reference, contact_image, symbol:<n>, label:<n>, core, cable or cable_definition)	Campo de texto desconhecido: {} (tag, prop:<n>, pin:<n>, only_pin, name, cross_reference, contact_image, symbol:<n>, label:<n>, core, cable ou cable_definition)
 Unknown units: {} (mm, in or fraction)	Unidades desconhecidas: {} (mm, in ou fraction)
 Unknown value for per: {} (connection or wire)	Valor desconhecido para per: {} (connection ou wire)
 Unknown vertical anchor: {}	Âncora vertical desconhecida: {}
@@ -1718,6 +1737,7 @@ Width in mm	Largura em mm
 Width of the letters to their usual width, 0.1 … 10 (0.8: narrow lettering; default 1)	Largura das letras em relação à sua largura habitual, 0,1 … 10 (0,8: letras estreitas; padrão 1)
 Width of the path in mm (default 50)	Largura do caminho em mm (padrão 50)
 Width of the route in mm, 500 to 2000 (default 1000)	Largura da rota em mm, 500 a 2000 (padrão 1000)
+Width of the row strip in mm (2 to 20); null or equal to strip: as the column strip	Largura da faixa de linhas em mm (2 a 20); null ou igual a strip: como a faixa de colunas
 Width, depth and height of a room are at least {} mm	Largura, profundidade e altura de uma sala são de pelo menos {} mm
 Width, height and depth of an enclosure are at least {} mm	Largura, altura e profundidade de um gabinete são de pelo menos {} mm
 Window: its id as list_lighting shows it	Janela: seu id como list_lighting o mostra

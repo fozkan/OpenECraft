@@ -433,6 +433,7 @@ Copy ({}) of the archive of {}	Kopi ({}) af arkivet fra {}
 Copy ({}) of the archive of {}: {}	Kopi ({}) af arkivet fra {}: {}
 Core {}	Leder {}
 Core {} occurs more than once on cable {}	Leder {} forekommer mere end én gang i kabel {}
+Cores and cross-section	Ledere og tværsnit
 Cores used	Ledere i brug
 Cores × cross-section	Ledere × tværsnit
 Corner on page {} does not fit its wires: it needs one wire in each of its two directions and no connection point there	Hjørnet på side {} passer ikke til sine ledere: det kræver en leder i hver af dets to retninger og intet tilslutningspunkt der
@@ -446,6 +447,7 @@ Counter switch NO	Tællerafbryder, slutte
 Country of origin	Oprindelsesland
 Cover	Forside
 Cover and front matter	Forside og indledende sider
+Cover sheet {} draws the built-in layout – {} ({} › {}, command edit_cover_layout) puts it on the page as texts and a box to change	Forside {} tegner det indbyggede layout – {} ({} › {}, kommando edit_cover_layout) lægger det på siden som tekster og en ramme, der kan ændres
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Forside, indholdsfortegnelse, diagramsider med funktion og placering, enhedsliste, stykliste, klemme- og kabeldiagrammer
 Create projects	Opret projekter
 Creation date	Oprettelsesdato
@@ -2812,6 +2814,10 @@ starts with	begynder med
 suction	suge
 supply	forsyning
 terminals {} – {}	klemmer {} – {}
+the definition of the library symbol has other connection points	definitionen af bibliotekssymbolet har andre tilslutningspunkter
+the library symbol is not in the file	bibliotekssymbolet findes ikke i filen
+the macro names no library symbol for it	makroen angiver intet bibliotekssymbol for det
+this version cannot read the object	denne version kan ikke læse objektet
 through cable passages into the neighbouring enclosure	gennem kabelgennemføringer ind i nabokapslingen
 turquoise	turkis
 unlimited	ubegrænset

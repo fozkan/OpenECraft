@@ -146,6 +146,7 @@ Category, e.g. coils, contacts, terminals, plc	Категория, наприм�
 Centre from the rear wall in mm	Центр от задней стенки в мм
 Centre from the top of the enclosure in mm	Центр от верха шкафа в мм
 Changes a T-junction (direction, variant, representation), a corner (arms), a crossing (line, variant, representation) or a bridge (direction, representation)	Изменяет Т-образный узел (направление, вариант, изображение), угол (плечи), пересечение (линия, вариант, изображение) или мост (направление, изображение)
+Changes a cable definition line: its ends (the wires it crosses then take free cores as when it is drawn, those it no longer crosses keep theirs) and the properties of the cable shown at it	Изменяет линию определения кабеля: её концы (пересекаемые провода получают свободные жилы, как при рисовании, уже не пересекаемые сохраняют свои) и показанные у неё свойства кабеля
 Changes a cell of a table: device tag, function text, description, part; wire number, colour, cross-section, cable, core; strip, terminal	Изменяет ячейку таблицы: обозначение устройства, текст функции, описание, изделие; номер провода, цвет, сечение, кабель, жила; колодка, клемма
 Changes a door or a window of a room: how it opens (hinged left or right, inwards or outwards, or sliding), its place along the wall, its size and sill	Изменяет дверь или окно помещения: как открывается (петли слева или справа, внутрь или наружу, или раздвижная), положение вдоль стены, размер и подоконник
 Changes a placed symbol; when it moves, connected wire ends follow	Изменяет размещённый символ; при его перемещении подключённые концы проводов следуют за ним
@@ -330,6 +331,7 @@ Dimension id	Id размера
 Direction of the stem: left, right, up or down (default: from the wires there)	Направление ножки: left, right, up или down (по умолчанию: по проводам в этой точке)
 Direction of view in degrees, clockwise on the plan: 0 looks along x	Направление взгляда в градусах, по часовой стрелке на плане: 0 смотрит вдоль x
 Distance between power and signal or fluid in mm	Расстояние между силовыми и сигнальными линиями или гидропневматикой в мм
+Distance between two rungs in mm (1 to 500, default 20)	Расстояние между двумя ступенями в мм (от 1 до 500, по умолчанию 20)
 Distance from devices, rails and busbars in mm	Расстояние от устройств, реек и шин в мм
 Distance from row to row on a flat roof or freestanding in mm (0: free of shade in winter)	Расстояние между рядами на плоской крыше или у наземного поля в мм (0: без затенения зимой)
 Distance from the face in mm (rails: standoff height)	Расстояние от поверхности в мм (рейки: высота стоек)
@@ -349,6 +351,7 @@ Doors and windows: left_in (default, hinged left seen from inside, opens into th
 Draw a circuit	Нарисовать цепь
 Draw the contact image of coils and overload relays (default true)	Рисовать зеркало контактов катушек и тепловых реле (по умолчанию true)
 Draw the junction as a connection dot; its routing stays	Рисовать узел как точку соединения; его маршрут сохраняется
+Draw the shield of the cable at the line	Рисовать экран кабеля у линии
 Draw wires in their colour	Рисовать провода их цветом
 Draw wires to the connection points facing its free arms	Провести провода к точкам подключения напротив его свободных плеч
 Drawing scale: real length per millimetre on the page, e.g. 50 for 1 : 50 (sizes of shapes, new dimensions)	Масштаб чертежа: реальная длина на миллиметр листа, например 50 для 1 : 50 (размеры фигур, новые размерные линии)
@@ -500,6 +503,7 @@ Height in mm without plinth; negative: unknown (wall mounted)	Высота в м
 Height in mm; the image keeps its aspect ratio inside	Высота в мм; изображение сохраняет внутри свои пропорции
 Height in mm; the logo keeps its aspect ratio inside	Высота в мм; логотип сохраняет внутри свои пропорции
 Height of its lower edge above the floor in mm (0: it stands on the floor)	Высота его нижнего края над полом в mm (0: стоит на полу)
+Height of the column strip in mm (2 to 20), also the width of the row strip unless row_strip is given	Высота полосы столбцов в мм (от 2 до 20), также ширина полосы строк, если row_strip не задан
 Height of the eyes above the floor in mm: 1200 seated (the default), 1700 standing	Высота глаз над полом в mm: 1200 сидя (по умолчанию), 1700 стоя
 Height of the rod above the covering, mm (default 1500)	Высота стержня над кровлей, мм (по умолчанию 1500)
 Height of the test joints above the ground, mm (default 1000)	Высота контрольных соединений над землёй, мм (по умолчанию 1000)
@@ -520,8 +524,10 @@ Hoses / pipes: length in m	Шланги / трубы: длина в м
 Hoses / pipes: medium (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; empty = project default)	Шланги / трубы: среда (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; пусто = по умолчанию для проекта)
 Hoses, fluid nets and groups, electro-fluid links and PCT loops	Шланги, гидропневматические сети и группы, электро-гидропневматические связи и контуры PCT
 How contact images are drawn: mirror (the contacts with their connection points, default) or cross (the cross references below a normally open and a normally closed contact)	Как рисуются зеркала контактов: mirror (контакты с их точками подключения, по умолчанию) или cross (перекрёстные ссылки под замыкающим и размыкающим контактом)
+How far below the middle of the line the shield is drawn, in mm	На сколько мм ниже середины линии рисуется экран
 How far it hangs below the ceiling in mm (0: on the ceiling)	Насколько он свисает ниже потолка в mm (0: на потолке)
 How far it is lowered from the upper edge of the window, 0 (up) to 1 (all the way down)	Насколько опущены от верхнего края окна, от 0 (вверх) до 1 (полностью вниз)
+How far right of the middle of the line the shield is drawn, in mm	На сколько мм правее середины линии рисуется экран
 Hyperlink (URL)	Гиперссылка (URL)
 ID of the routing path	ID пути прокладки
 IP address or bus address	IP-адрес или адрес на шине
@@ -535,6 +541,7 @@ Id of the item it is mounted on, 0 for the face; by default the rail, or for a h
 Id of the panel item (from mounting_list)	Идентификатор элемента компоновки (из mounting_list)
 Id of the path or reservation	ID пути или резервирования
 Id of the region	Id области
+Id of the symbol, wire or cable definition line the text belongs to	Id символа, провода или линии определения кабеля, к которой относится текст
 Id of the text	Идентификатор текста
 Id of the wire	ID провода
 Identifier or code of the same level to put it before; empty: at the end	Идентификатор или код того же уровня, перед которым его поставить; пусто: в конец
@@ -603,6 +610,7 @@ Key of the type	Ключ типа
 Key of the type (list_page_types)	Ключ типа (list_page_types)
 Key, e.g. user.coupling_relay	Ключ, например user.coupling_relay
 Key, e.g. user.customer_code	Ключ, например user.customer_code
+Keys of the properties of the cable and its part shown at the line, in order; as a rule cable.tag, cable.type and cable.size, an empty list shows none	Ключи свойств кабеля и его изделия, показанных у линии, по порядку; обычно cable.tag, cable.type и cable.size, пустой список не показывает ничего
 Keys of the routes, comma separated (all if missing)	Ключи трасс через запятую (если не указаны – все)
 KiCad board: the content of its .kicad_pcb, whose outline gives the size of the part	Плата KiCad (содержимое файла .kicad_pcb): её контур задаёт размер изделия
 KiCad netlist of the board: the content of its .net export	Список цепей KiCad платы (содержимое файла .net)
@@ -614,6 +622,7 @@ Kind: machining, punching or busbar	Тип: machining, punching или busbar
 Known length of the cable in m (taken instead of the 3D route)	Известная длина кабеля в m (берётся вместо 3D-трассы)
 Label shown when the value is asked for	Надпись, показываемая при запросе значения
 Label shown with the value	Надпись, показываемая вместе со значением
+Ladder: how many rungs the text numbers from its position down (1 to 999), {rung} in the text is the number; cross references name the symbols to its right by the rung; 0: an ordinary text	Лестница: сколько ступеней нумерует текст от своей позиции вниз (от 1 до 999), {rung} в тексте — номер; перекрёстные ссылки указывают символы справа от него по ступени; 0: обычный текст
 Landscape (true) or portrait (false)	Альбомная (true) или книжная (false)
 Language of the project texts and reports (a project language, default the source language)	Язык текстов проекта и отчётов (язык проекта, по умолчанию исходный язык)
 Language the project texts are written in, e.g. en	Язык, на котором написаны тексты проекта, например en
@@ -717,6 +726,7 @@ Lists the subprojects taken out of the project, or the project it was taken from
 Lists the symbols offered for placing, with their connection points relative to the insertion point; a retired one only when the query is its key or name	Выводит список символов, предлагаемых для размещения, с их точками подключения относительно точки вставки; выведенный из употребления только тогда, когда запрос равен его ключу или имени
 Lists the terminal strips with their number of terminals and length on the rail	Выводит список клеммных колодок с числом клемм и длиной на рейке
 Lists the terminations chosen for wire ends and the kinds there are	Перечисляет выбранные оконцевания концов проводов и доступные виды
+Lists the texts of the symbols, wires and cable definition lines of a page as text mode shows them, empty ones too: the field name, its text, its area in mm and its settings	Перечисляет тексты символов, проводов и линий определения кабеля листа, как их показывает режим текста, включая пустые: имя поля, его текст, область в мм и настройки
 Lists the title blocks (built-in and the project's own) with their elements, the project default and the placeholders	Перечисляет основные надписи (встроенные и собственные проекта) с их элементами, надпись по умолчанию и заполнители
 Lists the translation dictionary of the project texts (source line and translations)	Выводит словарь переводов текстов проекта (исходная строка и переводы)
 Lists the uses a room can have for the lighting calculation, with the illuminance (lx), the uniformity and the limit of the glare rating (UGR) each asks for	Перечисляет назначения, которые помещение может иметь для расчёта освещения, с освещённостью (lx), равномерностью и пределом оценки блескости (UGR), которые требует каждое
@@ -797,6 +807,7 @@ Moves a structure identifier among the identifiers of its level, or a code of a 
 Moves a symbol of a device, also to another page: it keeps its id, its tag and its links; wires of the page it leaves stay there. On the same page move_items moves several items	Перемещает символ устройства, в том числе на другой лист: он сохраняет свой ID, обозначение и связи; провода покидаемого листа остаются на нём. На том же листе move_items перемещает несколько элементов
 Moves a symbol of the project library before another symbol of its library in the Insert center; only sort keys change	Перемещает символ библиотеки проекта перед другим символом его библиотеки в центре вставки; меняются только ключи сортировки
 Moves a terminal before another terminal of its strip; in a strip with levels on its symbols the whole block moves; nothing is renumbered	Перемещает клемму перед другой клеммой её колодки; в колодке с ярусами на символах перемещается весь блок; ничего не перенумеровывается
+Moves a text of a symbol, wire or cable definition line by an offset in mm, as dragging it in text mode does	Сдвигает текст символа, провода или линии определения кабеля на смещение в мм, как при перетаскивании в режиме текста
 Moves an air-termination rod, changes its height, renames or removes it	Перемещает молниеприёмный стержень, изменяет его высоту, переименовывает или удаляет его
 Moves an enclosure or a room in the order of the tree of enclosures and rooms: before or after another one (a bayed enclosure within its line-up, bayed again, or with its line-up; a room among the rooms, onto the level of the other one)	Перемещает корпус или помещение в порядке дерева корпусов и помещений: до или после другого (корпус в ряду — внутри ряда с новой стыковкой или вместе с рядом; помещение — среди помещений, на уровень другого)
 Moves one end of a wire: it leaves what it is connected to and connects to what it meets; the wire stays square	Перемещает один конец провода: он отсоединяется от того, к чему подключён, и подключается к тому, чего касается; провод остаётся прямоугольным
@@ -915,6 +926,7 @@ No sky is \"{}\": clear, partly_cloudy or overcast	Неба \"{}\" не быва
 No source {}	Нет источника {}
 No standard of the project has {} {}	Ни в одном стандарте проекта нет {} {}
 No standard size of {} holds the layout of {}	Ни один стандартный размер {} не вмещает компоновку {}
+No symbol, wire or cable definition line with id {} on this page	На этом листе нет символа, провода или линии определения кабеля с id {}
 No text with id {}	Нет текста с идентификатором {}
 No three wires meet at {} / {} mm: give the direction of the stem	В точке {} / {} мм не сходятся три провода: укажите направление ножки
 No transformer: set {} first	Нет трансформатора: сначала задайте {}
@@ -952,6 +964,7 @@ Numbers the pages with a start value and step; released pages keep their name	Н
 Numbers the terminals of a strip 1 … n in strip order; non-numeric designations such as PE stay	Нумерует клеммы колодки 1 … n в порядке колодки; нечисловые обозначения, например PE, сохраняются
 Numbers the wires by the numbering scheme of the project	Нумерует провода по схеме нумерации проекта
 OPTION=value, OPTION!=value, OPTION=a|b joined by & (empty: always)	OPTION=значение, OPTION!=значение, OPTION=a|b, объединённые через & (пусто: всегда)
+Object {} has no text field {}	У объекта {} нет текстового поля {}
 Objects of the open project repeat an id: repair them first (Verify project, check_project_data with repair)	Объекты открытого проекта повторяют идентификатор: сначала исправьте их (Проверить проект, check_project_data с repair)
 Observer: its id as list_lighting shows it	Наблюдатель: его id, как его показывает list_lighting
 Offset of the cable tag shown at the wire from its automatic place, one point [dx, dy] in mm (no point = automatic)	Смещение обозначения кабеля у провода от его автоматического места, одна точка [dx, dy] в мм (без точки = автоматически)
@@ -984,6 +997,7 @@ Only the pages of this structure node, e.g. =A1, +L1 or =A1+L1	Только ли
 Only the pages of this work area (list_structure)	Только листы этой рабочей области (list_structure)
 Only the settings that come from this level: default, company, workstation, user or project	Только настройки этого уровня: default, company, workstation, user или project
 Only the symbols of this device or the cable definitions of this cable (its tag)	Только символы этого устройства или определения кабеля этого кабеля (его обозначение)
+Only the texts of this symbol, wire or cable definition line	Только тексты этого символа, провода или линии определения кабеля
 Only these devices (tags separated by commas)	Только эти устройства (обозначения через запятую)
 Only these identifying letters (separated by commas, e.g. K,Q)	Только эти буквенные коды (через запятую, например K,Q)
 Only these items, as <kind>:<key> separated by commas (the names the answer lists). An item marked uncertain is sent only when named here: the history does not show that its state was made from the one in the master library, which sending overwrites for everyone	Только эти элементы, в виде <kind>:<key> через запятую (имена, которые перечисляет ответ). Элемент с пометкой uncertain отправляется, только если назван здесь: история не показывает, что его состояние получено из состояния в главной библиотеке, которое отправка перезапишет для всех
@@ -1446,6 +1460,7 @@ Take the light distribution away	Убрать светораспределени
 Take the year of weather away	Убрать год погоды
 Takes a piece of furniture out of its room	Убирает предмет мебели из его помещения
 Takes a task area out of its room	Убирает рабочую зону из её помещения
+Takes a text of a symbol, wire or cable definition line back to its automatic place and settings; without a field only the places of the tag, the label or name, the cross reference and the texts of the graphics of a symbol	Возвращает текст символа, провода или линии определения кабеля на автоматическое место и к автоматическим настройкам; без поля только места обозначения, надписи или имени, перекрёстной ссылки и текстов графики символа
 Takes an escape route off its level	Убирает эвакуационный путь с его уровня
 Takes an observer out of its room	Убирает наблюдателя из его помещения
 Takes over an enclosure configured in the configurator of the enclosure maker (JSON): system, size, components, accessories and cutouts	Принимает корпус, сконфигурированный в конфигураторе производителя корпусов (JSON): система, размер, компоненты, принадлежности и вырезы
@@ -1462,6 +1477,7 @@ Terminal designation to put it before; without it: at the end	Обозначен
 Terminal designation, or the key of a terminal on a level set on its symbol (3@2)	Обозначение клеммы или ключ клеммы на ярусе, заданном на символе (3@2)
 Terminal designations in strip order, separated by commas	Обозначения клемм в порядке колодки через запятую
 Terminal order, levels, jumpers, spare terminals and accessories	Порядок клемм, ярусы, перемычки, резервные клеммы и принадлежности
+Text field as list_text_fields names it: tag, prop:<n>, pin:<n>, only_pin, name, cross_reference, contact_image, symbol:<n>, label:<n>, core, cable or cable_definition	Текстовое поле, как его называет list_text_fields: tag, prop:<n>, pin:<n>, only_pin, name, cross_reference, contact_image, symbol:<n>, label:<n>, core, cable или cable_definition
 Text height in mm (0: fitted to the page)	Высота текста в мм (0: по размеру листа)
 Text height in mm (default 3.5)	Высота текста в мм (по умолчанию 3.5)
 Text in id, name or order number	Текст в ID, имени или номере для заказа
@@ -1520,8 +1536,8 @@ The name of a view definition must be snake_case: {}	Имя определени
 The name of that file	Имя этого файла
 The number of copies must be between 1 and 100	Число копий должно быть от 1 до 100
 The number of cores must be from 1 to 60	Число жил должно быть от 1 до 60
+The number of the first rung of the ladder (default 1)	Номер первой ступени лестницы (по умолчанию 1)
 The ordered standards of the project that library items are looked up in, first match down to General	Упорядоченные стандарты проекта, в которых ищутся элементы библиотеки, от первого совпадения до General
-The page is released	Лист выпущен
 The pages to move (names separated by commas)	Перемещаемые страницы (имена через запятую)
 The plinth height must not be negative	Высота цоколя не может быть отрицательной
 The plot frame {} is in use	Рамка листа {} используется
@@ -1548,6 +1564,7 @@ The report definition {} is used by {}: after this change no standard of the pro
 The report scheme {} is used by {}: after this change no standard of the project would have it	Схему отчёта {} используют {}: после этого изменения её не будет ни в одном стандарте проекта
 The report {} has no column with device tags	В отчёте {} нет столбца с обозначениями устройств
 The rotation must be 0, 90, 180 or 270	Поворот должен быть 0, 90, 180 или 270
+The rung numbers start with the page name (page 20: 2001)	Номера ступеней начинаются с имени листа (лист 20: 2001)
 The scheme names columns the report does not have: {}	Схема называет столбцы, которых нет в отчёте: {}
 The segments in their order: objects with a key (a segment points is compared with the connection points of the item), a name shown for it (default: that of the shipped segment of the key) and the step of new numbers (default 1)	Сегменты по порядку: объекты с ключом key (сегмент points сравнивается с точками подключения элемента), отображаемым именем name (по умолчанию имя поставляемого сегмента с этим ключом) и шагом step новых номеров (по умолчанию 1)
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	Доля дневного света, которую загрязнение оставляет на стекле окон, больше 0 до 1 (по умолчанию 0.9)
@@ -1562,6 +1579,7 @@ The standard; empty takes the pin back	Стандарт; пусто снимае
 The straight line of a crossing: vertical or horizontal (default vertical)	Прямая линия пересечения: vertical или horizontal (по умолчанию vertical)
 The symbol {} is used by the pages {}: after this change no standard of the project would have it	Символ {} используется листами {}: после этого изменения его не было бы ни в одном стандарте проекта
 The symbol {} of the standard {} is shipped with the program: copy it into the project (copy_symbol_to_project), change the copy and copy that into the standard with as = {}	Символ {} стандарта {} поставляется с программой: скопируйте его в проект (copy_symbol_to_project), измените копию и скопируйте её в стандарт с as = {}
+The text has no ladder rungs: give rungs	У текста нет ступеней лестничной схемы: задайте rungs
 The text height must be at least 0.5 mm	Высота текста должна быть не меньше 0,5 мм
 The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	Текст, введённый в каждое поле ввода представления, по имени поля, например {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	Время движения должно быть от 0,01 до 3600 s
@@ -1674,6 +1692,7 @@ Unknown state: {}	Неизвестное состояние: {}
 Unknown station kind: {}	Неизвестный вид станции: {}
 Unknown table: {}	Неизвестная таблица: {}
 Unknown termination: {}	Неизвестное оконцевание: {}
+Unknown text field: {} (tag, prop:<n>, pin:<n>, only_pin, name, cross_reference, contact_image, symbol:<n>, label:<n>, core, cable or cable_definition)	Неизвестное текстовое поле: {} (tag, prop:<n>, pin:<n>, only_pin, name, cross_reference, contact_image, symbol:<n>, label:<n>, core, cable или cable_definition)
 Unknown units: {} (mm, in or fraction)	Неизвестные единицы: {} (mm, in или fraction)
 Unknown value for per: {} (connection or wire)	Неизвестное значение per: {} (connection или wire)
 Unknown vertical anchor: {}	Неизвестная вертикальная привязка: {}
@@ -1717,6 +1736,7 @@ Width in mm	Ширина в мм
 Width of the letters to their usual width, 0.1 … 10 (0.8: narrow lettering; default 1)	Ширина букв относительно их обычной ширины, 0,1 … 10 (0,8: узкий шрифт; по умолчанию 1)
 Width of the path in mm (default 50)	Ширина пути в мм (по умолчанию 50)
 Width of the route in mm, 500 to 2000 (default 1000)	Ширина пути в mm, от 500 до 2000 (по умолчанию 1000)
+Width of the row strip in mm (2 to 20); null or equal to strip: as the column strip	Ширина полосы строк в мм (от 2 до 20); null или равно strip: как полоса столбцов
 Width, depth and height of a room are at least {} mm	Ширина, глубина и высота помещения — не менее {} мм
 Width, height and depth of an enclosure are at least {} mm	Ширина, высота и глубина корпуса — не менее {} мм
 Window: its id as list_lighting shows it	Окно: его id, как его показывает list_lighting

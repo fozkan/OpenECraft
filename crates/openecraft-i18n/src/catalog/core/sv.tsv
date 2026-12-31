@@ -433,6 +433,7 @@ Copy ({}) of the archive of {}	Kopia ({}) av arkivet från {}
 Copy ({}) of the archive of {}: {}	Kopia ({}) av arkivet från {}: {}
 Core {}	Ledare {}
 Core {} occurs more than once on cable {}	Ledaren {} förekommer mer än en gång i kabeln {}
+Cores and cross-section	Ledare och area
 Cores used	Använda ledare
 Cores × cross-section	Ledare × tvärsnitt
 Corner on page {} does not fit its wires: it needs one wire in each of its two directions and no connection point there	Hörnet på sida {} passar inte sina ledare: det behöver en ledare i var och en av sina två riktningar och ingen anslutningspunkt där
@@ -446,6 +447,7 @@ Counter switch NO	Räknarbrytare, slutande
 Country of origin	Ursprungsland
 Cover	Försättsblad
 Cover and front matter	Försättsblad och inledande sidor
+Cover sheet {} draws the built-in layout – {} ({} › {}, command edit_cover_layout) puts it on the page as texts and a box to change	Försättsblad {} ritar den inbyggda layouten – {} ({} › {}, kommandot edit_cover_layout) lägger den på sidan som texter och en ruta att ändra
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Försättsblad, innehållsförteckning, schemasidor med funktion och placering, apparatlista, stycklista, plint- och kabelscheman
 Create projects	Skapa projekt
 Creation date	Skapandedatum
@@ -2813,6 +2815,10 @@ starts with	börjar med
 suction	sug
 supply	matning
 terminals {} – {}	plintar {} – {}
+the definition of the library symbol has other connection points	definitionen av bibliotekssymbolen har andra anslutningspunkter
+the library symbol is not in the file	bibliotekssymbolen finns inte i filen
+the macro names no library symbol for it	makrot anger ingen bibliotekssymbol för det
+this version cannot read the object	den här versionen kan inte läsa objektet
 through cable passages into the neighbouring enclosure	genom kabelgenomföringar till grannkapslingen
 turquoise	turkos
 unlimited	obegränsad

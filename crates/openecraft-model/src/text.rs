@@ -7,6 +7,7 @@ use crate::geom::{p, P, R};
 use crate::model::{Project, SymbolInst, TextItem, VAnchor};
 use crate::symbols::Anchor;
 use crate::text_height::EM;
+use std::borrow::Cow;
 
 /// Line pitch in text heights (about one em of the reference font).
 pub const LINE: f32 = 1.4;
@@ -188,6 +189,31 @@ pub fn bounds(t: &TextItem, shown: &str) -> R {
     let mut r = R::nothing();
     for q in corners(t, shown, 0.0) {
         r.extend(q);
+    }
+    r
+}
+
+/// Where the number of the rung goes in the text of a ladder ([`TextItem::rungs`]).
+pub const RUNG: &str = "{rung}";
+
+/// The texts a free text draws, each with what it shows (`shown`: its text with the other
+/// placeholders filled in): the text itself, or that of a ladder at each of its rungs on the page
+/// named `page`, with the number of the rung in place of [`RUNG`], without that after the text.
+pub fn rows<'a>(t: &'a TextItem, shown: String, page: &str) -> Vec<(Cow<'a, TextItem>, String)> {
+    let Some(rungs) = t.rungs else { return vec![(Cow::Borrowed(t), shown)] };
+    let numbered = |i: usize| {
+        let number = rungs.label(page, i);
+        let text = if shown.contains(RUNG) { shown.replace(RUNG, &number) } else { format!("{shown}{number}") };
+        (Cow::Owned(TextItem { pos: t.pos + p(0.0, i as f32 * rungs.distance), ..t.clone() }), text)
+    };
+    (0..rungs.count()).map(numbered).collect()
+}
+
+/// Axis-aligned area of all [`rows`] of a text.
+pub fn rows_bounds(t: &TextItem, shown: String, page: &str) -> R {
+    let mut r = R::nothing();
+    for (t, shown) in rows(t, shown, page) {
+        r.union(bounds(&t, &shown));
     }
     r
 }

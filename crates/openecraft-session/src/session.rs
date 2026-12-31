@@ -4408,7 +4408,7 @@ impl Session {
     /// (reports, mounting layouts), not read only for this user (locked by another user
     /// of a shared project, a viewer).
     pub fn may_edit_page(&self, page: usize, read_only: bool) -> bool {
-        self.prj.pages.get(page).is_some_and(|p| p.is_editable()) && !read_only
+        self.prj.pages.get(page).is_some_and(|p| self.prj.page_editable(p)) && !read_only
     }
 
     /// Whether page `page` may be deleted: not the last one, not released, not locked

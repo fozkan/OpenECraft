@@ -69,6 +69,7 @@ CPU	CPU
 Cable	Cabo
 Cable clamp rail	Trilho de fixação de cabos
 Cable core	Veia do cabo
+Cable definition	Definição de cabo
 Cable duct	Canaleta
 Cable overview	Visão geral de cabos
 Cable tag	Identificador do cabo
@@ -91,6 +92,7 @@ Centre point	Centro
 Centred	Centralizado
 Certificates	Certificados
 Change	Alteração
+Changed	Alterado
 Changing the data or the results afterwards takes the signature away.	Alterar depois os dados ou os resultados remove a assinatura.
 Channel	Canal
 Characteristic	Característica
@@ -229,6 +231,7 @@ EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is 
 ERP number	Número ERP
 Earth electrode resistance RA (Ω)	Resistência do eletrodo de aterramento RA (Ω)
 Edit	Editar
+Edit cover sheet layout	Editar layout da folha de rosto
 Editor	Editor
 Electrical engineering	Engenharia elétrica
 Electrical separation	Separação elétrica
@@ -276,6 +279,7 @@ Fluid device	Dispositivo de fluido
 Fluid device groups	Grupos de dispositivos de fluido
 Fluid netlist	Lista de redes de fluido
 Format	Formato
+Forms and frames	Formulários e molduras
 Frame	Moldura
 Frequency	Frequência
 Frequency converter	Inversor de frequência
@@ -574,6 +578,7 @@ Operating pressure	Pressão de operação
 Option {}: {} is not one of its choices	Opção {}: {} não é uma de suas opções
 Order number	Número de pedido
 Orientation	Orientação
+Origin	Origem
 Other	Outro
 Other aspect	Outro aspecto
 Outer diameter	Diâmetro externo
@@ -994,6 +999,7 @@ Update	Atualizar
 Upload	Enviar
 Uploading {}…	Enviando {}…
 Use	Uso
+Used	Usado
 User	Usuário
 User name	Nome de usuário
 Users	Usuários

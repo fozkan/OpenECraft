@@ -431,6 +431,7 @@ Copy ({}) of the archive of {}	Копія ({}) архіву від {}
 Copy ({}) of the archive of {}: {}	Копія ({}) архіву від {}: {}
 Core {}	Жила {}
 Core {} occurs more than once on cable {}	Жила {} трапляється в кабелі {} більше одного разу
+Cores and cross-section	Жили та переріз
 Cores used	Зайняті жили
 Cores × cross-section	Жили × переріз
 Corner on page {} does not fit its wires: it needs one wire in each of its two directions and no connection point there	Кут на сторінці {} не відповідає своїм проводам: потрібен один провід у кожному з його двох напрямків і жодної точки підключення там
@@ -444,6 +445,7 @@ Counter switch NO	Лічильний вимикач, замикальний
 Country of origin	Країна походження
 Cover	Титульний аркуш
 Cover and front matter	Титульний аркуш і вступна частина
+Cover sheet {} draws the built-in layout – {} ({} › {}, command edit_cover_layout) puts it on the page as texts and a box to change	Титульний аркуш {} показує вбудований макет – {} ({} › {}, команда edit_cover_layout) розміщує його на сторінці як тексти й рамку для змінення
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Титульний аркуш, зміст, сторінки схем із функцією та місцем, перелік пристроїв, специфікація, схеми клем і кабелів
 Create projects	Створювати проєкти
 Creation date	Дата створення
@@ -2809,6 +2811,10 @@ starts with	починається з
 suction	всмоктування
 supply	живлення
 terminals {} – {}	клеми {} – {}
+the definition of the library symbol has other connection points	визначення бібліотечного символу має інші точки підключення
+the library symbol is not in the file	бібліотечного символу немає у файлі
+the macro names no library symbol for it	макрос не вказує для нього бібліотечного символу
+this version cannot read the object	ця версія не може прочитати об'єкт
 through cable passages into the neighbouring enclosure	через кабельні проходи в сусідній корпус
 turquoise	бірюзовий
 unlimited	необмежено

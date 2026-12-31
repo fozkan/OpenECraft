@@ -140,12 +140,12 @@ pub fn check_placeholders(format: &str, known: &[&str]) -> Result<(), String> {
     Ok(())
 }
 
-/// Page whose content may be changed: like in the editor only unreleased schematic
-/// pages, the others are generated.
+/// Page whose content may be changed: like in the editor only unreleased pages drawn
+/// by hand ([`Project::page_editable`]), the others are generated.
 pub fn editable(prj: &Project, name: &str) -> Result<usize, String> {
     let i = unlocked(prj, name)?;
-    if !prj.pages[i].is_editable() {
-        return Err(crate::coded(crate::ErrorKind::Locked, tr_fmt!("Page {} is generated and cannot be edited", name)));
+    if !prj.page_editable(&prj.pages[i]) {
+        return Err(generated(prj, i));
     }
     Ok(i)
 }
@@ -154,6 +154,12 @@ pub fn editable(prj: &Project, name: &str) -> Result<usize, String> {
 pub fn drawable(prj: &Project, name: &str) -> Result<usize, String> {
     let i = unlocked(prj, name)?;
     if prj.pages[i].takes_graphics() { Ok(i) } else { editable(prj, name) }
+}
+
+/// Why the content of page `i`, which the program draws, cannot be changed.
+pub fn generated(prj: &Project, i: usize) -> String {
+    let page = &prj.pages[i];
+    crate::coded(crate::ErrorKind::Locked, prj.built_in_cover_hint(page).unwrap_or_else(|| tr_fmt!("Page {} is generated and cannot be edited", page.name)))
 }
 
 /// A colour written `#RRGGBB` (the `#` may be left out).

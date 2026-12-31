@@ -69,6 +69,7 @@ CPU	CPU
 Cable	Кабель
 Cable clamp rail	Шина крепления кабелей
 Cable core	Жила кабеля
+Cable definition	Определение кабеля
 Cable duct	Кабельный канал
 Cable overview	Обзор кабелей
 Cable tag	Обозначение кабеля
@@ -91,6 +92,7 @@ Centre point	Центр
 Centred	По центру
 Certificates	Сертификаты
 Change	Изменение
+Changed	Изменено
 Changing the data or the results afterwards takes the signature away.	Последующее изменение данных или результатов снимает подпись.
 Channel	Канал
 Characteristic	Характеристика
@@ -229,6 +231,7 @@ EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is 
 ERP number	Номер ERP
 Earth electrode resistance RA (Ω)	Сопротивление заземлителя RA (Ом)
 Edit	Правка
+Edit cover sheet layout	Изменить макет титульного листа
 Editor	Редактор
 Electrical engineering	Электротехника
 Electrical separation	Электрическое разделение
@@ -276,6 +279,7 @@ Fluid device	Устройство гидропневматики
 Fluid device groups	Группы устройств гидропневматики
 Fluid netlist	Список цепей гидропневматики
 Format	Формат
+Forms and frames	Формы и рамки
 Frame	Рамка
 Frequency	Частота
 Frequency converter	Преобразователь частоты
@@ -574,6 +578,7 @@ Operating pressure	Рабочее давление
 Option {}: {} is not one of its choices	Параметр {}: {} не входит в его варианты выбора
 Order number	Номер для заказа
 Orientation	Ориентация
+Origin	Источник
 Other	Прочее
 Other aspect	Прочий аспект
 Outer diameter	Наружный диаметр
@@ -994,6 +999,7 @@ Update	Обновить
 Upload	Выгрузить
 Uploading {}…	Выгрузка {}…
 Use	Назначение
+Used	Используется
 User	Пользователь
 User name	Имя пользователя
 Users	Пользователи

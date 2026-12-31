@@ -1719,6 +1719,8 @@ Hosts, die `form_customization` bekannt geben, nehmen diese weiteren Felder von
   `bottom_strip` wiederholen die Zeilenbeschriftung rechts der Zeichenfläche und die
   Spaltenbeschriftung darunter (fehlt: false). `set_frame` speichert für null oder den
   Wert von `margin` kein `margin_y`, und `list_frames` gibt für einen Rahmen ohne es null an.
+  `strip` ist die Höhe der Spaltenleiste und `row_strip` die Breite der Zeilenleiste in mm
+  (fehlt: `strip`, dann das Maß beider), ebenso gespeichert und aufgeführt.
 - `forms.stamp` (`draft`, `review`, `approved`, `released`, `size`, `angle`, `color`)
   ist ein Text, der je nach Zustand des Revisionsablaufs quer über jede Seite gezeichnet
   wird; die Platzhalter `{rev.status}`, `{rev.approved_by}`, `{rev.approved_date}` und
@@ -1731,7 +1733,7 @@ Hosts, die `form_customization` bekannt geben, nehmen diese weiteren Felder von
   Berichtsseiten behalten sie in `totals`, `shade_rows` und `align` ihrer Tabelle.
 
 Befehle: `set_stamp`, `set_default_title_block` (`page_type`), `set_frame`
-(`title_block`, `title_height`, `margin_y`, `right_strip`, `bottom_strip`); `set_title_block` nimmt die neuen Elementfelder an. Die
+(`title_block`, `title_height`, `margin_y`, `strip`, `row_strip`, `right_strip`, `bottom_strip`); `set_title_block` nimmt die neuen Elementfelder an. Die
 Formularbibliothek (Datei und die Bibliothek `forms` des Artikelservers, `GET` /
 `PUT /api/v1/libraries/forms`) trägt auch `frames`; die Kommandozeile lädt und
 veröffentlicht sie mit `parts_company_forms` (mit `publish`).

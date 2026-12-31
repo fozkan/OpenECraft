@@ -22,7 +22,7 @@ fn app() -> (App, egui::Context) {
 fn the_headline_tells_the_result_and_its_level() {
     let one = Report { source: source("parts.csv"), outcome: Ok(vec![facts("A.1", Vec::new())]), merged: 0 };
     assert_eq!(headline(&one), (Level::Ok, "Imported A.1 into the parts database".to_string()));
-    let unresolved = Report { source: source("parts.csv"), outcome: Ok(vec![facts("A.1", Vec::new()), facts("A.2", vec![Problem::Unresolved(2)])]), merged: 1 };
+    let unresolved = Report { source: source("parts.csv"), outcome: Ok(vec![facts("A.1", Vec::new()), facts("A.2", vec![Problem::Unresolved(vec![Default::default(); 2])])]), merged: 1 };
     assert_eq!(headline(&unresolved), (Level::Warning, "Imported 2 parts into the database".to_string()));
     assert_eq!(headline(&Report::failed(source("parts.csv"), "no parts".into())), (Level::Error, "parts.csv could not be imported as parts.".to_string()));
     // A file without a name (from Vault).
@@ -50,7 +50,7 @@ fn the_message_of_an_import_lists_its_parts_or_its_reason() {
 
 #[test]
 fn the_dialog_opens_on_the_first_part_with_a_problem() {
-    let parts = vec![facts("A.1", Vec::new()), facts("A.2", vec![Problem::Unresolved(1)]), facts("A.3", vec![Problem::Unresolved(1)])];
+    let parts = vec![facts("A.1", Vec::new()), facts("A.2", vec![Problem::Unresolved(vec![Default::default()])]), facts("A.3", vec![Problem::Unresolved(vec![Default::default()])])];
     assert_eq!(PartsImport::new(Report { source: source("x"), outcome: Ok(parts), merged: 0 }).selected, 1);
     assert_eq!(PartsImport::new(Report { source: source("x"), outcome: Ok(vec![facts("A.1", Vec::new())]), merged: 0 }).selected, 0);
     assert_eq!(PartsImport::new(Report::failed(source("x"), "no".into())).selected, 0);
@@ -109,4 +109,16 @@ fn an_import_takes_the_names_of_the_manufacturers_of_the_database() {
         std::thread::yield_now();
     }
     assert_eq!(app.parts_db.get("SE.TEST-1").unwrap().manufacturer, "Sample Cables");
+}
+
+#[test]
+fn the_dialog_lists_the_missing_connections_under_their_problem() {
+    let placement = openecraft_core::symlib::ema::Reference { master: "LIB/7/0".into(), designations: vec!["1".into(), "2".into()], device: "-Q1".into(), ..Default::default() };
+    let part = facts("A.1", vec![Problem::Unresolved(vec![openecraft_edz::report::Missing { representation: "1/0".into(), placement }])]);
+    let ctx = egui::Context::default();
+    let mut full = ctx.run_ui(egui::RawInput::default(), |ui| part_facts(ui, &part, egui::Color32::RED));
+    let texts: Vec<String> = std::mem::take(&mut full.shapes).into_iter().filter_map(|s| if let egui::Shape::Text(t) = s.shape { Some(t.galley.text().to_string()) } else { None }).collect();
+    full.drop_without_applying_deltas();
+    let at = |text: &str| texts.iter().position(|t| t == text).unwrap_or_else(|| panic!("{text}: {texts:?}"));
+    assert!(at("Connections of the EPLAN macro missing in its symbols: 2") < at("-Q1 · 1, 2 · LIB/7/0: the library symbol is not in the file"));
 }

@@ -196,6 +196,7 @@ Adds the workspaces of a file exported on this or another computer; a name in us
 Adds up the prices per currency in the total row below the last row of the report	Summerar priserna per valuta i summaraden under rapportens sista rad
 Adds user defined properties, function definitions and schemes of a property library file	Lägger till användardefinierade egenskaper, funktionsdefinitioner och scheman från en egenskapsbiblioteksfil
 Affected pages ({})	Berörda sidor ({})
+After the page (page 20: 2001)	Efter sidan (sida 20: 2001)
 Agent	Agent
 Agents set up with the old token lose access	Agenter som konfigurerats med den gamla token förlorar åtkomsten
 Agents that start a program (Claude Desktop)	Agenter som startar ett program (Claude Desktop)
@@ -405,7 +406,6 @@ CSV or Excel	CSV eller Excel
 CSV or JSON from another system; known numbers are updated	CSV eller JSON från ett annat system; kända nummer uppdateras
 Cabinets in the room	Skåp i rummet
 Cable accessories	Kabeltillbehör
-Cable definition	Kabeldefinition
 Cable definition on page {}	Kabeldefinition på sida {}
 Cable definition: draw a line across the wires that are cores of a cable	Kabeldefinition: rita en linje tvärs över de ledningar som är ledare i en kabel
 Cable end reserve	Reserv per kabelände
@@ -434,7 +434,6 @@ Change project properties of the selected projects	Ändra projektegenskaper för
 Change request	Ändringsbegäran
 Change requests	Ändringsbegäranden
 Change requests (CSV, JSON)	Ändringsbegäranden (CSV, JSON)
-Changed	Ändrad
 Changed against the frozen routes:	Ändrat jämfört med de frysta dragningarna:
 Changed by another user before you got the lock	Ändrad av en annan användare innan du fick låset
 Changed by another user in the meantime: {}. Your version is kept in the Project server pane.	Ändrad av en annan användare under tiden: {}. Din version sparas i fönstret Projektserver.
@@ -885,6 +884,7 @@ Discard the corrected tags	Ignorera de rättade beteckningarna
 Disconnection of distribution circuits	Frånkoppling av fördelningsledningar
 Disconnection of final circuits	Frånkoppling av gruppledningar
 Distance	Avstånd
+Distance between rungs (mm)	Avstånd mellan stegpinnar (mm)
 Distance from devices, rails and busbars	Avstånd från apparater, skenor och samlingsskenor
 Distance in mm	Avstånd i mm
 Distance of signals and fluids from power	Avstånd för signaler och fluider från kraft
@@ -1154,6 +1154,7 @@ Finish or cancel the drawing, then back to selecting	Avsluta eller avbryt ritand
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	Avslutade ändringar i ett projekt som öppnats från projektservern sparas dit av sig själva; pågående inmatning sparas när den är avslutad. Lås behålls. Spara (Ctrl+S) sparar fortfarande direkt.
 First of the list	Första i listan
 First row	Första raden
+First rung	Första stegpinnen
 First value	Första värde
 Fit all plastic covers	Montera alla plastkåpor
 Fit into the drawing area	Anpassa till ritområdet
@@ -1303,6 +1304,7 @@ Height above sea level	Höjd över havet
 Height above the floor	Höjd över golvet
 Height above the plate	Höjd över plåten
 Height of its lower edge above the floor: a shelf on a wall, a cabinet that hangs	Höjd på dess underkant över golvet: en hylla på en vägg, ett hängskåp
+Height of the column strip	Höjd på kolumnlisten
 Height of the eyes	Ögonhöjd
 Height of the lower edge of the modules above the ground	Höjd för modulernas nederkant över marken
 Height of the plinth, 0 without plinth	Sockelns höjd, 0 utan sockel
@@ -1523,6 +1525,7 @@ LM Studio (on this computer)	LM Studio (på den här datorn)
 Label (grey)	Etikett (grå)
 Label field	Etikettfält
 Labeling scheme	Märkningsschema
+Ladder rungs	Stegpinnar
 Landscape	Liggande
 Large dot	Stor punkt
 Large points	Stora punkter
@@ -1992,6 +1995,7 @@ Number cores	Numrera ledare
 Number devices	Numrera apparater
 Number of points	Antal punkter
 Number of recently used entries	Antal senast använda poster
+Number of rungs	Antal stegpinnar
 Number prefix	Nummerprefix
 Number wires	Numrera ledningar
 Number within the section if the target is in the same section	Nummer inom avsnittet om målet ligger i samma avsnitt
@@ -2115,7 +2119,6 @@ Orbit direction	Rotationsriktning
 Orbit the 3D view	Rotera 3D-vyn
 Order	Ordning
 Ordinary cable	Vanlig kabel
-Origin	Ursprung
 Origin of the plant	Anläggningens origo
 Origin x	Ursprung x
 Origin y	Ursprung y
@@ -2567,6 +2570,7 @@ Reset	Återställ
 Reset all to the defaults	Återställ alla till standardvärdena
 Reset base point	Återställ baspunkt
 Reset pane layout	Återställ panellayout
+Reset shield position	Återställ skärmens position
 Reset text position	Återställ textposition
 Reset the ribbon	Återställ menyfliksområdet
 Reset to automatic placement	Återställ automatisk placering
@@ -2659,6 +2663,7 @@ Run the simulation first	Starta simuleringen först
 Run the simulation to operate the push buttons and switches on the page and to see which wires are live.	Starta simuleringen för att manövrera tryckknapparna och brytarna på sidan och se vilka ledningar som är spänningsförande.
 Run the simulation to record its timing diagram.	Starta simuleringen för att registrera dess tidsdiagram.
 Run the simulation to watch the inputs, outputs and variables of the PLC and to set them by hand.	Starta simuleringen för att följa PLC:ns ingångar, utgångar och variabler och sätta dem manuellt.
+Rung numbers of a ladder diagram at any place of a page: cross references name the symbols to the right of a number by it	Stegpinnarnas nummer i ett stegschema var som helst på en sida: korsreferenser anger symbolerna till höger om ett nummer med det
 Runs through {} points	Går genom {} punkter
 SVG drawing	SVG-ritning
 Safety functions of ISO 13849-1: each subsystem (input, logic, output) with the devices of a channel, its category, diagnostic coverage and operations per year. Devices count with PL / PFHd, MTTFd or B10d of their parts.	Säkerhetsfunktioner enligt ISO 13849-1: varje delsystem (ingång, logik, utgång) med apparaterna i en kanal, dess kategori, diagnostisk täckning och antal manövrer per år. Apparater räknas med PL / PFHd, MTTFd eller B10d för sina artiklar.
@@ -3529,7 +3534,6 @@ Use for all pages	Använd för alla sidor
 Use key	Använd nyckel
 Use the project's list	Använd projektets lista
 Use the title bar of the system	Använd systemets namnlist
-Used	Används
 Used by {} pages	Används av {} sidor
 Used on {} of {} pages	Används på {} av {} sidor
 User / group	Användare / grupp
@@ -3636,6 +3640,7 @@ Width / height (mm)	Bredd / höjd (mm)
 Width factor	Breddfaktor
 Width of the left leaf; the right one takes the rest of the front	Bredd på vänster blad; det högra tar resten av fronten
 Width of the letters to their usual width (0.8: narrow lettering)	Bokstävernas bredd i förhållande till deras vanliga bredd (0,8: smal text)
+Width of the row strip	Bredd på radlisten
 Width × depth	Bredd × djup
 Width × height	Bredd × höjd
 Width × height (mm)	Bredd × höjd (mm)
@@ -3827,6 +3832,7 @@ with bus cables	med busskablar
 x y	x y
 x y from the base point · @dx dy or @length<angle from the last point · !x y on the page (always mm, also in grid units; degrees counter-clockwise) · Enter on the empty field ends the shape	x y från baspunkten · @dx dy eller @längd<vinkel från senaste punkten · !x y på sidan (alltid mm, även i rutnätsenheter; grader moturs) · Enter i det tomma fältet avslutar formen
 x {}, z {}	x {}, z {}
+{rung} in the text is the number of the rung.	{rung} i texten är stegpinnens nummer.
 {}   {} m east, {} m north of the reference point	{}   {} m öster, {} m norr om referenspunkten
 {}  (door)	{}  (dörr)
 {}  (free)	{}  (ledig)

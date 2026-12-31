@@ -622,7 +622,6 @@ Cabinet system	Schranksystem	Système d'armoire	Sistema de armario
 Cabinets	Schränke	Armoires	Armarios
 Cabinets in the room	Schaltschränke im Raum	Armoires dans la salle	Armarios en la sala
 Cable accessories	Kabelzubehör	Accessoires de câble	Accesorios de cable
-Cable definition	Kabeldefinition	Définition de câble	Definición de manguera
 Cable definition on page {}	Kabeldefinition auf Seite {}	Définition de câble en page {}	Definición de manguera en la página {}
 Cable definition: draw a line across the wires that are cores of a cable	Kabeldefinition: eine Linie über die Verbindungen ziehen, die Adern eines Kabels sind	Définition de câble : tracer une ligne à travers les fils qui sont des conducteurs d'un câble	Definición de manguera: trace una línea a través de los cables que son conductores de una manguera
 Cable end reserve	Reserve je Kabelende	Réserve par extrémité de câble	Reserva por extremo de manguera
@@ -666,7 +665,6 @@ Change requests (CSV, JSON)	Änderungsanträge (CSV, JSON)	Demandes de modificat
 Change the address	Adresse ändern	Modifier l’adresse	Cambiar la dirección
 Change the project	Projekt ändern	Modifier le projet	Cambiar el proyecto
 Change user…	Benutzer wechseln…	Changer d'utilisateur…	Cambiar de usuario…
-Changed	Geändert	Modifié	Modificado
 Changed against the frozen routes:	Geändert gegenüber den eingefrorenen Verlegungen:	Modifié par rapport aux tracés figés :	Cambiado respecto a los recorridos congelados:
 Changed by another user before you got the lock	Von einem anderen Benutzer geändert, bevor Sie die Sperre erhielten	Modifié par un autre utilisateur avant que vous obteniez le verrou	Modificado por otro usuario antes de que obtuviera el bloqueo
 Changed by another user in the meantime: {}. Your version is kept in the Project server pane.	Inzwischen von einem anderen Benutzer geändert: {}. Ihre Fassung bleibt im Bereich Projektserver erhalten.	Modifié entre-temps par un autre utilisateur : {}. Votre version est conservée dans le volet Serveur de projets.	Modificado mientras tanto por otro usuario: {}. Su versión se conserva en el panel Servidor de proyectos.
@@ -1376,6 +1374,7 @@ Display language {}	Anzeigesprache {}	Langue d'affichage {}	Idioma de visualizac
 Display languages	Anzeigesprachen	Langues d'affichage	Idiomas de visualización
 Display unit; values are stored in SI	Anzeigeeinheit; die Werte werden in SI gespeichert	Unité d'affichage ; les valeurs sont enregistrées en SI	Unidad de visualización; los valores se guardan en SI
 Distance	Abstand	Distance	Distancia
+Distance between rungs (mm)	Abstand der Sprossen (mm)	Distance entre les barreaux (mm)	Distancia entre peldaños (mm)
 Distance from devices, rails and busbars	Abstand zu Geräten, Schienen und Sammelschienen	Distance aux appareils, rails et jeux de barres	Distancia a aparatos, carriles y barras colectoras
 Distance in mm	Abstand in mm	Distance en mm	Distancia en mm
 Distance of signals and fluids from power	Abstand von Signalen und Fluiden zur Energie	Distance des signaux et fluides à la puissance	Distancia de señales y fluidos a la potencia
@@ -1532,7 +1531,6 @@ Duplicate page	Seite duplizieren	Dupliquer la page	Duplicar página
 Dwelling units	Wohneinheiten	Logements	Viviendas
 Dynamic input	Dynamische Eingabe	Saisie dynamique	Entrada dinámica
 EPLAN master data: {}	EPLAN-Stammdaten: {}	Données de base EPLAN : {}	Datos maestros de EPLAN: {}
-EPLAN symbol libraries	EPLAN-Symbolbibliotheken	Bibliothèques de symboles EPLAN	Bibliotecas de símbolos de EPLAN
 Each cycle of the simulation is one cycle of the PLC: the simulation waits for it	Jeder Zyklus der Simulation ist ein Zyklus der SPS: die Simulation wartet auf sie	Chaque cycle de la simulation est un cycle de l'automate : la simulation l'attend	Cada ciclo de la simulación es un ciclo del PLC: la simulación lo espera
 Each device tag of the column links to its device on a report page	Jedes Betriebsmittelkennzeichen der Spalte verweist auf einer Auswertungsseite auf sein Betriebsmittel	Chaque repère d'appareil de la colonne renvoie à son appareil sur une page de rapport	Cada identificador de dispositivo de la columna enlaza con su dispositivo en una página de informe
 Each example builds on the one before and shows more of the features.	Jedes Beispiel baut auf dem vorigen auf und zeigt mehr der Funktionen.	Chaque exemple s'appuie sur le précédent et montre davantage de fonctions.	Cada ejemplo se basa en el anterior y muestra más funciones.
@@ -1558,7 +1556,6 @@ Eaves	Traufe	Égout	Alero
 Edge length of the routing grid: smaller is finer and slower	Kantenlänge des Verlegerasters: kleiner ist feiner und langsamer	Longueur d'arête de la grille de routage : plus petit est plus fin et plus lent	Longitud de arista de la rejilla de tendido: más pequeña es más fina y más lenta
 Edge the door is hinged at, seen from the front: the 3D view opens the door there and the door wires run over it	Kante, an der die Tür angeschlagen ist, von vorn gesehen: die 3D-Ansicht öffnet die Tür dort, und die Türleitungen laufen darüber	Bord où la porte est montée sur charnières, vu de face : la vue 3D ouvre la porte de ce côté et les fils de la porte passent par là	Borde en el que la puerta tiene las bisagras, visto de frente: la vista 3D abre la puerta por ahí y los cables de la puerta pasan por él
 Edge the swing frame is hinged at, seen from the front: its wires cross to the cabinet there	Kante, an der der Schwenkrahmen angeschlagen ist, von vorn gesehen: Dort gehen seine Drähte in den Schaltschrank über	Bord où le cadre pivotant est monté sur charnières, vu de face : ses fils passent vers l'armoire à cet endroit	Borde en el que el bastidor pivotante tiene las bisagras, visto de frente: allí pasan sus hilos al armario
-Edit cover sheet layout	Layout des Deckblatts bearbeiten	Modifier la mise en page de la page de garde	Editar el diseño de la portada
 Edit date, author and description	Datum, Autor und Beschreibung bearbeiten	Modifier la date, l'auteur et la description	Editar fecha, autor y descripción
 Edit in table	In Tabelle bearbeiten	Modifier dans un tableau	Editar en tabla
 Edit in table…	In Tabelle bearbeiten…	Modifier dans un tableau…	Editar en tabla…
@@ -1818,7 +1815,6 @@ Format…	Format…	Format…	Formato…
 Formboard drawing of the harness to scale with branch lengths and the pin tables of the connectors	Nagelbrett-Zeichnung des Kabelbaums maßstäblich mit Abzweiglängen und den Pin-Tabellen der Stecker	Plan de clouage du faisceau à l'échelle avec les longueurs des branches et les tableaux de broches des connecteurs	Plano de clavos del mazo a escala con las longitudes de las ramas y las tablas de pines de los conectores
 Formboard length	Formbrettlänge	Longueur sur planche	Longitud en tablero
 Forms	Formulare	Formulaires	Formularios
-Forms and frames	Formulare und Rahmen	Formulaires et cadres	Formularios y marcos
 Formula	Formel	Formule	Fórmula
 Formulas	Formeln	Formules	Fórmulas
 Form…	Formular…	Formulaire…	Formulario…
@@ -1987,6 +1983,7 @@ Height above sea level	Höhe über dem Meeresspiegel	Altitude	Altura sobre el ni
 Height above the floor	Höhe über dem Boden	Hauteur au-dessus du sol	Altura sobre el suelo
 Height above the plate	Höhe über der Platte	Hauteur au-dessus de la plaque	Altura sobre la placa
 Height of its lower edge above the floor: a shelf on a wall, a cabinet that hangs	Höhe seiner Unterkante über dem Boden: ein Regal an einer Wand, ein Hängeschrank	Hauteur de son bord inférieur au-dessus du sol : une étagère murale, une armoire suspendue	Altura de su borde inferior sobre el suelo: una estantería en una pared, un armario colgado
+Height of the column strip	Höhe der Spaltenleiste	Hauteur de la bande de colonnes	Altura de la banda de columnas
 Height of the eyes	Augenhöhe	Hauteur des yeux	Altura de los ojos
 Height of the lower edge of the modules above the ground	Höhe der Unterkante der Module über dem Boden	Hauteur du bord inférieur des modules au-dessus du sol	Altura del borde inferior de los módulos sobre el terreno
 Height of the plinth, 0 without plinth	Höhe des Sockels, 0 ohne Sockel	Hauteur du socle, 0 sans socle	Altura del zócalo, 0 sin zócalo
@@ -2968,6 +2965,7 @@ Number of entries	Anzahl der Einträge	Nombre d'entrées	Número de entradas
 Number of objects	Anzahl der Objekte	Nombre d'objets	Número de objetos
 Number of points	Anzahl der Punkte	Nombre de points	Número de puntos
 Number of recently used entries	Anzahl zuletzt verwendeter Einträge	Nombre d'entrées utilisées récemment	Número de entradas usadas recientemente
+Number of rungs	Anzahl der Sprossen	Nombre de barreaux	Número de peldaños
 Number prefix	Nummernpräfix	Préfixe de numéro	Prefijo de número
 Number the rows as rungs	Zeilen als Sprossen nummerieren	Numéroter les lignes comme barreaux	Numerar las filas como peldaños
 Number the slots	Steckplätze nummerieren	Numéroter les emplacements	Numerar las ranuras
@@ -3127,7 +3125,6 @@ Orbit the 3D view	3D-Ansicht drehen	Faire pivoter la vue 3D	Orbitar la vista 3D
 Order	Reihenfolge	Ordre	Orden
 Order follows the line start. Existing assignments stay in place.	Die Reihenfolge beginnt am Linienanfang. Vorhandene Zuordnungen bleiben bestehen.	L'ordre suit le début de la ligne. Les affectations existantes sont conservées.	El orden sigue el inicio de la línea. Las asignaciones existentes se conservan.
 Ordinary cable	Normales Kabel	Câble ordinaire	Cable normal
-Origin	Herkunft	Origine	Origen
 Origin of the building's floor plan in the plant; its rooms move with it	Ursprung des Gebäudegrundrisses in der Anlage; seine Räume bewegen sich mit	Origine du plan du bâtiment dans l'installation ; ses pièces le suivent	Origen de la planta del edificio en la instalación; sus salas se mueven con él
 Origin of the plant	Ursprung der Anlage	Origine de l'installation	Origen de la instalación
 Origin x	Ursprung x	Origine x	Origen x
@@ -3808,6 +3805,7 @@ Reset base point	Basispunkt zurücksetzen	Réinitialiser le point de base	Restab
 Reset database	Datenbank zurücksetzen	Réinitialiser la base	Restablecer la base
 Reset pane layout	Anordnung der Fenster zurücksetzen	Réinitialiser la disposition des panneaux	Restablecer la disposición de los paneles
 Reset parts database…	Artikeldatenbank zurücksetzen…	Réinitialiser la base d'articles…	Restablecer la base de datos de artículos…
+Reset shield position	Schirmposition zurücksetzen	Réinitialiser la position du blindage	Restablecer la posición de la pantalla
 Reset text position	Textposition zurücksetzen	Réinitialiser la position du texte	Restablecer la posición del texto
 Reset the parts database? Its {} parts are dropped and the example catalog is restored.	Artikeldatenbank zurücksetzen? Ihre {} Artikel werden verworfen und der Beispielkatalog wiederhergestellt.	Réinitialiser la base d'articles ? Ses {} articles sont supprimés et le catalogue d'exemple est restauré.	¿Restablecer la base de datos de artículos? Se descartan sus {} artículos y se restaura el catálogo de ejemplo.
 Reset the ribbon	Menüband zurücksetzen	Réinitialiser le ruban	Restablecer la cinta de opciones
@@ -3927,6 +3925,7 @@ Run the simulation first	Zuerst die Simulation starten	Lancez d'abord la simulat
 Run the simulation to operate the push buttons and switches on the page and to see which wires are live.	Starten Sie die Simulation, um die Taster und Schalter auf der Seite zu betätigen und zu sehen, welche Leitungen Spannung führen.	Lancez la simulation pour actionner les boutons-poussoirs et les interrupteurs sur la page et voir quels fils sont sous tension.	Inicie la simulación para accionar los pulsadores e interruptores en la página y ver qué hilos tienen tensión.
 Run the simulation to record its timing diagram.	Die Simulation starten, um ihr Zeitdiagramm aufzuzeichnen.	Lancez la simulation pour enregistrer son chronogramme.	Inicie la simulación para registrar su cronograma.
 Run the simulation to watch the inputs, outputs and variables of the PLC and to set them by hand.	Simulation ausführen, um die Ein- und Ausgänge und Variablen der SPS zu beobachten und von Hand zu setzen.	Lancez la simulation pour observer les entrées, sorties et variables de l'automate et les régler à la main.	Ejecute la simulación para observar las entradas, salidas y variables del PLC y fijarlas a mano.
+Rung numbers of a ladder diagram at any place of a page: cross references name the symbols to the right of a number by it	Sprossennummern eines Kontaktplans an beliebiger Stelle einer Seite: Querverweise nennen die Symbole rechts einer Nummer nach ihr	Numéros de barreaux d'un schéma à contacts à n'importe quel endroit d'une page : les renvois désignent les symboles à droite d'un numéro par celui-ci	Números de peldaño de un esquema de contactos en cualquier lugar de una página: las referencias cruzadas nombran por él los símbolos a la derecha de un número
 Rung {}	Sprosse {}	Barreau {}	Peldaño {}
 Runs through {} points	Läuft durch {} Punkte	Passe par {} points	Pasa por {} puntos
 SVG drawing	SVG-Zeichnung	Dessin SVG	Dibujo SVG
@@ -5331,7 +5330,6 @@ Use plugin default	Plugin-Standard verwenden	Utiliser la valeur par défaut du p
 Use saved sign-in	Gespeicherte Anmeldung verwenden	Utiliser la connexion enregistrée	Usar la sesión guardada
 Use the project's list	Liste des Projekts verwenden	Utiliser la liste du projet	Usar la lista del proyecto
 Use the title bar of the system	Titelleiste des Systems verwenden	Utiliser la barre de titre du système	Usar la barra de título del sistema
-Used	Verwendet	Utilisé	Usado
 Used by {} pages	Von {} Seiten verwendet	Utilisé par {} pages	Usado por {} páginas
 Used on {} of {} pages	Auf {} von {} Seiten verwendet	Utilisé sur {} pages sur {}	Usado en {} de {} páginas
 User / group	Benutzer / Gruppe	Utilisateur / groupe	Usuario / grupo
@@ -5471,6 +5469,7 @@ Width along the eaves and length up the slope	Breite entlang der Traufe und Län
 Width factor	Breitenfaktor	Facteur de largeur	Factor de anchura
 Width of the left leaf; the right one takes the rest of the front	Breite des linken Flügels; der rechte nimmt den Rest der Front ein	Largeur du vantail gauche ; le droit occupe le reste de la façade	Ancho de la hoja izquierda; la derecha ocupa el resto del frente
 Width of the letters to their usual width (0.8: narrow lettering)	Breite der Buchstaben zu ihrer üblichen Breite (0,8: schmale Schrift)	Largeur des lettres par rapport à leur largeur habituelle (0,8 : écriture étroite)	Anchura de las letras respecto a su anchura habitual (0,8: letra estrecha)
+Width of the row strip	Breite der Zeilenleiste	Largeur de la bande de lignes	Anchura de la banda de filas
 Width × depth	Breite × Tiefe	Largeur × profondeur	Ancho × profundidad
 Width × height	Breite × Höhe	Largeur × hauteur	Ancho × alto
 Width × height (mm)	Breite × Höhe (mm)	Largeur × hauteur (mm)	Ancho × alto (mm)
@@ -5746,6 +5745,7 @@ x y	x y	x y	x y
 x y from the base point · @dx dy or @length<angle from the last point · !x y on the page (always mm, also in grid units; degrees counter-clockwise) · Enter on the empty field ends the shape	x y vom Basispunkt · @dx dy oder @Länge<Winkel vom letzten Punkt · !x y auf der Seite (immer mm, auch in Rastereinheiten; Grad gegen den Uhrzeigersinn) · Enter im leeren Feld beendet die Form	x y depuis le point de base · @dx dy ou @longueur<angle depuis le dernier point · !x y sur la page (toujours en mm, même en unités de grille ; degrés dans le sens antihoraire) · Entrée dans le champ vide termine la forme	x y desde el punto base · @dx dy o @longitud<ángulo desde el último punto · !x y en la página (siempre mm, también en unidades de rejilla; grados en sentido antihorario) · Intro en el campo vacío termina la forma
 x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 x {}, z {}	x {}, z {}	x {}, z {}	x {}, z {}
+{rung} in the text is the number of the rung.	{rung} im Text ist die Nummer der Sprosse.	{rung} dans le texte est le numéro du barreau.	{rung} en el texto es el número del peldaño.
 {}   {} m east, {} m north of the reference point	{}   {} m östlich, {} m nördlich des Bezugspunkts	{}   {} m à l'est, {} m au nord du point de référence	{}   {} m al este, {} m al norte del punto de referencia
 {}  (door)	{}  (Tür)	{}  (porte)	{}  (puerta)
 {}  (free)	{}  (frei)	{}  (libre)	{}  (libre)

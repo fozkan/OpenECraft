@@ -140,6 +140,24 @@ conducteur. Les conducteurs déjà utilisés ailleurs dans le projet ne sont pas
 disponibles. Le texte du câble (par exemple `4x1.5`) décrit le câble saisi, pas le nombre
 de croisements.
 
+Une ligne de définition de câble sélectionnée a une poignée à chaque extrémité. Elle
+allonge ou raccourcit la ligne, par exemple par-dessus un fil ajouté pour le PE : les fils
+alors croisés prennent des conducteurs libres du câble comme au tracé de la ligne, dans la
+même étape d'annulation. Les fils qu'elle ne croise plus gardent leur câble et leur
+conducteur. Les textes de la ligne se glissent seuls tant qu'elle est sélectionnée, ainsi
+qu'en mode texte ; *Réinitialiser la position du texte* les ramène au bout de la ligne.
+
+Une ligne qui montre le blindage de son câble a une troisième poignée, au milieu du
+blindage : elle déplace le blindage seul, par exemple le long des fils à côté d'autres
+textes. *Réinitialiser la position du blindage* le ramène au milieu de la ligne.
+
+Les propriétés de la ligne suivent l'ordre données, article et affichage : les données de
+son câble avec texte de fonction et description, l'article du câble, choisi comme dans
+*Liaisons › Câbles*, avec son fabricant, sa référence et sa description, et les propriétés du
+câble et de son article affichées près de la ligne. Ce sont le repère, le type et les
+conducteurs avec la section tant que d'autres ne sont pas choisies ; une propriété sans
+valeur n'occupe pas de ligne.
+
 S'il y a trop peu de conducteurs libres ou si un fil croisé a déjà une affectation
 contradictoire, **aucun des fils en attente n'est affecté**. La ligne reste dans le plan
 avec un avertissement de vérification et une indication de correction dans ses
@@ -164,6 +182,12 @@ et l'`id` de la définition, et rapporte `changed` ainsi que l'`assignment` qui 
 `add_cable_definition` garde ses champs de réponse existants et ajoute `assignment`,
 avec les nombres, les conducteurs libres, les conflits et les candidats fil/conducteur
 ordonnés.
+`update_cable_definition` prend `page` et l'`id` de la définition avec de nouveaux `points`,
+la liste `shown` de clés de propriétés, ou les deux. `move_text` et `reset_text` avec le
+champ `cable_definition` déplacent les textes de la ligne ; `apply_cable_part` fixe
+l'article du câble, `set_properties` son texte de fonction (`cable.function_text`).
+Avec `shield`, `shield_dx` et `shield_dy`, `update_cable_definition` dessine le blindage et
+fixe sa distance au milieu de la ligne en mm.
 
 Un point de définition de liaison sur un fil fixe
 le numéro, la couleur et la section de toute la liaison et le conducteur de son fil ; une

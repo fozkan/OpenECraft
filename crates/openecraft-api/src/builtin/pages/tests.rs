@@ -115,7 +115,7 @@ fn set_page_stores_and_clears_the_grid_size_of_the_page() {
 #[test]
 fn set_page_refuses_a_grid_size_on_a_page_that_is_no_drawing() {
     let (p, mut prj) = setup();
-    prj.pages[0].kind = PageKind::Cover;
+    prj.pages[0].kind = PageKind::Document;
     let name = prj.pages[0].name.clone();
     let mut work = prj.clone();
     let mut h = History::new(&work);

@@ -184,8 +184,8 @@ pub fn device_plan(prj: &Project, opts: &DeviceNumbering) -> Vec<PlannedDevice> 
         let dt = Dt::parse(&tag);
         let letter = letters_of(&dt.name).unwrap_or_default();
         let frame = crate::frame::of_page(prj, loc.page);
-        // The rung of a ladder frame numbered after the page names the page itself.
-        let page = if crate::frame::rungs_name_page(prj, loc.page) { "" } else { prj.pages[loc.page].name.as_str() };
+        // A rung numbered after the page names the page itself.
+        let page = if crate::frame::rung_names_page(prj, loc.page, loc.pos) { "" } else { prj.pages[loc.page].name.as_str() };
         let (column, row) = (crate::frame::column_of(prj, loc.page, loc.pos), frame.row_of(loc.pos));
         let filled = format.fill(&letter, page, &column, &row);
         let base = filled.head;

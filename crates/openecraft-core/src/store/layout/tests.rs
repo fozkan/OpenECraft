@@ -17,6 +17,8 @@ fn with_document() -> Project {
     let mut doc = Page::new(id, "8", "Data sheet", PageKind::Document);
     *doc.graphics_mut().document_mut() = Some(Document::new("sheet.pdf", b"%PDF-1.4 test"));
     prj.pages.push(doc);
+    let id = prj.new_id();
+    prj.pages[0].texts.push(crate::model::TextItem { id, text: "{rung}".into(), rungs: Some(crate::frame::Rungs { count: 12, ..Default::default() }), ..Default::default() });
     prj
 }
 

@@ -39,7 +39,9 @@ impl Project {
         let filled = match at {
             Some((page, pos)) => {
                 let frame = crate::frame::of_page(self, page);
-                format.fill(letter, &self.pages[page].name, &crate::frame::column_of(self, page, pos), &frame.row_of(pos))
+                // A rung numbered after the page names the page itself.
+                let name = if crate::frame::rung_names_page(self, page, pos) { "" } else { self.pages[page].name.as_str() };
+                format.fill(letter, name, &crate::frame::column_of(self, page, pos), &frame.row_of(pos))
             }
             None => format.fill(letter, "", "", ""),
         };

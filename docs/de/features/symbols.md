@@ -96,7 +96,25 @@ Seine Zeilen sind Sprossen, nach der Seite nummeriert, die linke Leiter hinab un
 rechte: Seite 20 hat die Sprossen 2001 bis 2030 und 2031 bis 2060, und Querverweise und
 Gerätenummern nach Position nennen die Sprosse. Im Editor der Plotrahmen macht
 *Leitersprossen* jeden Rahmen zu einem solchen, mit der ersten Sprosse (0 oder 1) und der
-Wahl, ob die Nummern mit der Seite beginnen.
+Wahl, ob die Nummern mit der Seite beginnen. Die Spaltenleiste und die Zeilenleiste haben je
+ein eigenes Maß (*Spalten- / Zeilenleisten*; `strip` und `row_strip` von `set_frame`), sodass
+die Sprossennummern Platz haben, ohne dass die Spaltenleiste hoch wird.
+
+**Eine Leiter an beliebiger Stelle einer Seite** wird mit *Einfügen › Text › Leitersprossen*
+platziert und braucht keinen Leiterrahmen. Sie ist ein Text, der an jeder ihrer Sprossen
+steht, vom angeklickten Punkt abwärts, und wird als Ganzes ausgewählt, verschoben, kopiert
+und gelöscht. Ihre Eigenschaften geben die erste Sprosse an (eine beliebige Nummer, sodass
+eine zweite Leiter die erste fortsetzen kann), die Anzahl der Sprossen, ihren Abstand und ob
+die Nummern mit der Seite beginnen; `{rung}` im Text ist die Nummer. Querverweise und
+Gerätenummern nach Position nennen ein Symbol nach der Sprosse links von ihm: von den Leitern
+links davon zählt die nächste, die auf seiner Höhe eine Sprosse hat, wobei jede Sprosse bis
+zur Hälfte des Abstands zur nächsten reicht. Neben, über und unter allen Leitern gibt der
+Plotrahmen den Ort an wie bisher. Mit Leitern von 10 Sprossen im Abstand von 20 mm am linken
+Rand (ab 1) und in der Mitte (ab 11) der Seite 20 ist eine Spule rechts der mittleren Leiter
+an deren dritter Sprosse `/2013`. Eine Leiter ist kein Betriebsmittel: sie hat kein
+Kennzeichen und steht in keiner Betriebsmittelliste. Befehlszeile / MCP: `add_text` und
+`update_text` mit `rungs` (wie viele; 0 macht daraus einen gewöhnlichen Text),
+`rung_distance`, `first_rung` und `rungs_after_page`.
 
 **Symbol bearbeiten** im Kontextmenü eines platzierten Symbols oder, für das ausgewählte,
 unter *Stammdaten › Symbole* öffnet den Symboleditor mit seiner Definition: eine Änderung dort gilt für jede Platzierung des Symbols im

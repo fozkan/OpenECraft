@@ -108,7 +108,7 @@ fn five_crossings_need_five_cores_and_never_partially_assign_in_either_direction
         assert_eq!(prj.pages[0].wires, before.pages[0].wires);
         assert_eq!(prj.cables, before.cables, "never invent a larger physical cable");
         assert_eq!(apply(&mut prj, 0, id), 0);
-        assert_eq!(label(&prj, &prj.pages[0], &prj.pages[0].cable_defs[0]), ["-W1", "4x1.5"]);
+        assert_eq!(texts(&prj), ["-W1", "4x1.5"]);
         assert_eq!(problems(&prj).len(), 1);
         assert_eq!(problems(&prj)[0].target, Some((0, id)));
         prj.cables[0].cores = "BN BK GY BU GNYE".into();
@@ -254,4 +254,43 @@ fn definition_line_crosses_drawn_bend() {
 fn commit(h: &mut openecraft_model::history::History, prj: &Project) -> bool {
     let ops = openecraft_model::engine::diff(h.committed(), prj).into_iter().map(openecraft_model::engine::Op::Typed).collect();
     h.track_ops(prj, ops, "")
+}
+
+/// The texts at the first cable definition line.
+fn texts(prj: &Project) -> Vec<String> {
+    label(prj, &prj.pages[0], &prj.pages[0].cable_defs[0]).into_iter().map(|l| l.text).collect()
+}
+
+#[test]
+fn the_line_shows_the_properties_chosen_for_it_in_their_order() {
+    use crate::properties::{self, Object};
+    let mut prj = five_wires();
+    let id = add(&mut prj, 0, p(16., 50.), p(40., 50.), "-W1");
+    prj.cables[0].cable_type = "NYM-J".into();
+    assert_eq!(texts(&prj), ["-W1", "NYM-J", "4x1.5"]);
+    let mut part = crate::parts::Part { number: "LAPP.1".into(), manufacturer: "Lapp".into(), ..Default::default() };
+    part.description = "Control cable".into();
+    prj.parts.push(part);
+    prj.cables[0].part = "LAPP.1".into();
+    properties::set(&mut prj, &Object::Cable("-W1".into()), "cable.function_text", "Supply\nPump").unwrap();
+    let def = prj.pages[0].cable_defs.iter_mut().find(|d| d.id == id).unwrap();
+    def.show(["part.manufacturer", "cable.tag", "cable.function_text", "part.number", "cable.description"].map(String::from).to_vec());
+    // A text of two lines takes two, a property without a value none.
+    assert_eq!(texts(&prj), ["Lapp", "-W1", "Supply", "Pump", "LAPP.1"]);
+    let lines = label(&prj, &prj.pages[0], &prj.pages[0].cable_defs[0]);
+    assert_eq!(lines.iter().map(|l| l.tag).collect::<Vec<_>>(), [false, true, false, false, false], "only the tag is written larger");
+    prj.pages[0].cable_defs[0].show(Vec::new());
+    assert!(texts(&prj).is_empty());
+    assert_eq!(Project::from_json(&prj.to_json()).unwrap(), prj, "an empty choice is kept");
+    prj.pages[0].cable_defs[0].show(CABLE_DEF_SHOWN.map(String::from).to_vec());
+    assert_eq!(prj.pages[0].cable_defs[0].shown, None, "the usual ones are no choice");
+}
+
+#[test]
+fn a_moved_text_turns_with_its_line_and_stays_when_the_line_is_moved() {
+    let mut def = CableDef { a: p(10., 20.), b: p(40., 20.), text_offset: p(6., -4.), shield: true, shield_offset: p(2., 8.), ..Default::default() };
+    def.map(|q| q + p(3.3, 7.7));
+    assert_eq!(def.text_offset, p(6., -4.));
+    def.map(|q| p(-q.y, q.x));
+    assert!(def.text_offset.dist(p(4., 6.)) < 0.001 && def.shield_offset.dist(p(-8., 2.)) < 0.001, "{def:?}");
 }

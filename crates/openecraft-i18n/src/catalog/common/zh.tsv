@@ -67,6 +67,7 @@ CPU	CPU
 Cable	电缆
 Cable clamp rail	电缆夹紧导轨
 Cable core	电缆芯线
+Cable definition	电缆定义
 Cable duct	线槽
 Cable overview	电缆概览
 Cable tag	电缆标识符
@@ -87,6 +88,7 @@ Centre point	圆心
 Centred	居中
 Certificates	证书
 Change	更改
+Changed	已更改
 Changing the data or the results afterwards takes the signature away.	之后修改数据或结果会撤销签名。
 Channel	通道
 Characteristic	特性
@@ -222,6 +224,7 @@ EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is 
 ERP number	ERP 编号
 Earth electrode resistance RA (Ω)	接地电极电阻 RA (Ω)
 Edit	编辑
+Edit cover sheet layout	编辑封面布局
 Editor	编辑者
 Electrical engineering	电气工程
 Electrical separation	电气隔离
@@ -269,6 +272,7 @@ Fluid device	流体设备
 Fluid device groups	流体设备组
 Fluid netlist	流体网络表
 Format	格式
+Forms and frames	表单和图框
 Frame	外框
 Frequency	频率
 Frequency converter	变频器
@@ -565,6 +569,7 @@ Operating pressure	工作压力
 Option {}: {} is not one of its choices	选项 {}：{} 不是其选项值之一
 Order number	订货号
 Orientation	方向
+Origin	来源
 Other	其他
 Other aspect	其他方面
 Outer diameter	外径
@@ -979,6 +984,7 @@ Update	更新
 Upload	上传
 Uploading {}…	正在上传 {}…
 Use	用途
+Used	已使用
 User	用户
 User name	用户名
 Users	用户

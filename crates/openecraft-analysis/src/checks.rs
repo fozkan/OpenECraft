@@ -184,7 +184,7 @@ pub fn builtin() -> Vec<Check> {
 /// The connection definition points on no line, each with a quick fix that deletes it unless its page is released.
 fn check_orphan_points(prj: &Project) -> Vec<Issue> {
     let fixed = |found: Issue| {
-        let Some((pi, id)) = found.target.filter(|t| !prj.pages[t.0].locked && prj.pages[t.0].is_editable()) else { return found };
+        let Some((pi, id)) = found.target.filter(|t| prj.page_editable(&prj.pages[t.0])) else { return found };
         match openecraft_core::structure::name_of_page(prj, pi) {
             Some(page) => found.fixed_by(quick_fix(tr_const!("Delete the connection definition point"), &[], "delete_items", json!({ "page": page, "ids": [id] }))),
             None => found,
@@ -1134,7 +1134,7 @@ fn check_open_wire_ends(prj: &Project, open: &Netlist) -> Vec<Issue> {
         let at_edge = |x: f32| x - area.min.x <= EDGE || area.max.x - x <= EDGE;
         for (id, q) in openecraft_core::netlist::open_wire_ends(prj, pg).into_iter().filter(|(_, q)| !at_edge(q.x)) {
             let found = openecraft_core::issue!(Severity::Warning, Some((pi, id)), "Wire ends open at {}", loc_str(prj, pi, q)).discriminated(wire_end(pg, id, q));
-            let fix = loose_line(pg, pi, open, id).zip(openecraft_core::structure::name_of_page(prj, pi)).map(|(ids, page)| {
+            let fix = loose_line(prj, pi, open, id).zip(openecraft_core::structure::name_of_page(prj, pi)).map(|(ids, page)| {
                 quick_fix(tr_const!("Delete the line, which reaches no connection point"), &[], "delete_items", json!({ "page": page, "ids": ids }))
             });
             v.push(match fix { Some(fix) => found.fixed_by(fix), None => found });
@@ -1145,8 +1145,9 @@ fn check_open_wire_ends(prj: &Project, open: &Netlist) -> Vec<Issue> {
 
 /// The wires joined to wire `id` of page `pi` with the connection symbols on them, when they reach no connection point and
 /// carry no data of the user (a cable, a connection definition point): what nothing is lost by deleting.
-fn loose_line(pg: &Page, pi: usize, open: &Netlist, id: u64) -> Option<BTreeSet<u64>> {
-    if pg.locked || !pg.is_editable() {
+fn loose_line(prj: &Project, pi: usize, open: &Netlist, id: u64) -> Option<BTreeSet<u64>> {
+    let pg = &prj.pages[pi];
+    if !prj.page_editable(pg) {
         return None;
     }
     let net = open.net_of_wire(id).filter(|n| n.pins.is_empty() && n.view_pins.is_empty() && n.wires.iter().all(|w| w.0 == pi))?;

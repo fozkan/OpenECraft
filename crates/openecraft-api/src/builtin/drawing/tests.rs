@@ -42,6 +42,10 @@ fn drawing_commands_make_only_typed_ops() {
     go(&mut prj, "bring_forward", json!({"page": pg, "ids": [sym]}));
     go(&mut prj, "send_backward", json!({"page": pg, "ids": [sym]}));
     go(&mut prj, "add_cable_definition", json!({"page": pg, "points": [[50, 0], [50, 20]]}));
+    let line = prj.pages[0].cable_defs.last().unwrap().id;
+    go(&mut prj, "update_cable_definition", json!({"page": pg, "id": line, "points": [[50, 0], [50, 24]], "shown": ["cable.tag"], "shield": true, "shield_dy": 8}));
+    go(&mut prj, "move_text", json!({"page": pg, "id": line, "field": "cable_definition", "dx": 8, "dy": 4}));
+    go(&mut prj, "reset_text", json!({"page": pg, "id": line, "field": "cable_definition"}));
     go(&mut prj, "add_connection_definition", json!({"page": pg, "x": 70, "y": 10}));
     go(&mut prj, "place_definition_point", json!({"page": pg, "line": wire, "t": 0.25}));
     go(&mut prj, "add_t_junction", json!({"page": pg, "x": 40, "y": 10, "direction": "down"}));
@@ -758,6 +762,29 @@ fn texts_with_style_placeholders_and_links() {
     let item = s.project().unwrap().pages[0].texts.iter().find(|t| t.id == id).cloned().unwrap();
     assert!(item.path_function && item.link == "https://example.org" && item.width == 40.0);
     assert_eq!(run(&mut s, "update_text", json!({ "page": "1", "id": 999 })).unwrap_err(), "No text with id 999");
+}
+
+#[test]
+fn a_ladder_is_placed_and_changed_by_the_text_commands() {
+    let mut s = new_session();
+    s.project_mut().unwrap().pages[0].name = "20".into();
+    let t = run(&mut s, "add_text", json!({ "page": "20", "x": 40, "y": 60, "text": "{rung}", "rungs": 12, "first_rung": 0 })).unwrap();
+    assert_eq!(t["rungs"], json!({ "count": 12, "distance": 20.0, "first_rung": 0, "rungs_after_page": true }));
+    let id = t["id"].as_u64().unwrap();
+    let place = |s: &Session| openecraft_core::frame::reference(s.project().unwrap(), 0, p(60.0, 80.0));
+    assert_eq!(place(&s), "/2001");
+    // Only what is given changes.
+    let t = run(&mut s, "update_text", json!({ "page": "20", "id": id, "rung_distance": 10, "rungs_after_page": false })).unwrap();
+    assert_eq!(t["rungs"], json!({ "count": 12, "distance": 10.0, "first_rung": 0, "rungs_after_page": false }));
+    assert_eq!(place(&s), "/20.2");
+    for wrong in [json!({ "rungs": 1000 }), json!({ "rung_distance": 0 }), json!({ "first_rung": -1 })] {
+        let mut args = json!({ "page": "20", "id": id });
+        args.as_object_mut().unwrap().extend(wrong.as_object().unwrap().clone());
+        assert!(run(&mut s, "update_text", args).is_err(), "{wrong}");
+    }
+    let t = run(&mut s, "update_text", json!({ "page": "20", "id": id, "rungs": 0 })).unwrap();
+    assert!(t["rungs"].is_null());
+    assert!(run(&mut s, "update_text", json!({ "page": "20", "id": id, "first_rung": 3 })).unwrap_err().contains("rungs"));
 }
 
 #[test]
@@ -3976,4 +4003,35 @@ fn the_parts_that_name_a_symbol_are_told_when_it_is_retired_or_deleted_and_stay(
     let part = s.project().unwrap().parts[0].clone();
     assert_eq!(run(&mut s, "delete_symbol_definition", json!({ "symbol": "user:a" })).unwrap()["parts"], named);
     assert!(s.project().unwrap().symbols.is_empty() && s.project().unwrap().parts[0] == part);
+}
+
+#[test]
+fn a_cable_definition_is_made_longer_and_shows_chosen_properties() {
+    let mut session = new_session();
+    let prj = session.project_mut().unwrap();
+    for i in 0..3 {
+        prj.pages[0].wires.push(Wire { id: 100 + i, a: p(40. + i as f32 * 8., 40.), b: p(40. + i as f32 * 8., 100.), ..Default::default() });
+    }
+    prj.cables.push(Cable { id: 90, tag: "-W1".into(), cores: "BN BU GNYE".into(), cable_type: "NYM-J".into(), ..Default::default() });
+    prj.fix_next_id();
+    let id = run(&mut session, "add_cable_definition", json!({"page": "1", "points": [[36, 60], [52, 60]], "cable": "-W1"})).unwrap()["id"].clone();
+    let longer = run(&mut session, "update_cable_definition", json!({"page": "1", "id": id, "points": [[36, 60], [60, 60]]})).unwrap();
+    assert_eq!((&longer["assignment"]["unassigned"], &longer["text"]), (&json!(0), &json!(["-W1", "NYM-J"])));
+    let cores = |s: &Project| s.pages[0].wires.iter().map(|w| w.core.clone()).collect::<Vec<_>>();
+    assert_eq!(cores(session.project().unwrap()), ["BN", "BU", "GNYE"]);
+    let shown = run(&mut session, "update_cable_definition", json!({"page": "1", "id": id, "shown": ["cable.type", "cable.tag"]})).unwrap();
+    assert_eq!(shown["text"], json!(["NYM-J", "-W1"]));
+    let shield = run(&mut session, "update_cable_definition", json!({"page": "1", "id": id, "shield": true, "shield_dy": 12})).unwrap();
+    assert_eq!((&shield["shield"], &shield["shield_offset"], &shield["text"]), (&json!(true), &json!([0.0, 12.0]), &json!(["NYM-J", "-W1"])));
+    let before = session.project().unwrap().clone();
+    for (args, says) in [
+        (json!({"page": "1", "id": 5, "shown": []}), "No cable definition 5"),
+        (json!({"page": "1", "id": id, "shown": ["device.note"]}), "Unknown property: device.note"),
+        (json!({"page": "1", "id": id, "points": [[36, 200], [60, 200]]}), "crosses no wire"),
+    ] {
+        let e = run(&mut session, "update_cable_definition", args).unwrap_err();
+        assert!(e.contains(says), "{e}");
+    }
+    assert_eq!(session.project().unwrap(), &before);
+    assert!(run(&mut session, "update_cable_definition", json!({"page": "1", "id": id, "shown": []})).unwrap()["text"].as_array().unwrap().is_empty());
 }

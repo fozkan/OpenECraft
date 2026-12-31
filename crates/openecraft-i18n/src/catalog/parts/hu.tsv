@@ -99,6 +99,7 @@ Compressors	Kompresszorok
 Condensate drain	Kondenzlevezető
 Connect to a parts server	Csatlakozás alkatrészszerverhez
 Connection splicer / line connector	Vezetékelosztó / -összekötő
+Connections of the EPLAN macro missing in its symbols: {}	Az EPLAN-makró szimbólumaiból hiányzó csatlakozások: {}
 Contact block	Érintkezőelem
 Contact insert	Érintkezőbetét
 Contactors	Mágneskapcsolók
@@ -132,6 +133,7 @@ Delete group {}? The grants to it are removed.	Törli a(z) {} csoportot? A hozz�
 Delete part {} from the server? This cannot be undone.	Törli a(z) {} alkatrészt a szerverről? Ez nem vonható vissza.
 Delete part {}?	Törli a(z) {} alkatrészt?
 Delete parts	Alkatrészek törlése
+Delete the symbol library {}?	Törlöd a(z) {} szimbólumkönyvtárat?
 Delete user {}? Their open projects are closed.	Törli a(z) {} felhasználót? A megnyitott projektjei bezárulnak.
 Delete user {}? Their sessions and favorites are removed.	Törli a(z) {} felhasználót? A munkamenetei és kedvencei eltávolításra kerülnek.
 Device description (GSD, ESI)	Eszközleírás (GSD, ESI)
@@ -316,6 +318,7 @@ No grants: users have the rights of their role	Nincsenek hozzárendelések: a fe
 No groups	Nincsenek csoportok
 No open sessions	Nincsenek nyitott munkamenetek
 No settings file for the level {}	Nincs beállításfájl a(z) {} szinthez
+No symbol libraries yet	Még nincs szimbólumkönyvtár
 No uploads yet	Még nincs feltöltés
 No users	Nincsenek felhasználók
 Nobody works on a project	Senki sem dolgozik projekten
@@ -469,6 +472,7 @@ Sensor NC	Érzékelő, nyitóérintkező
 Sensor, switch, and pushbutton	Érzékelők, kapcsolók és nyomógombok
 Sensors - pressure gauges	Érzékelők – nyomásmérők
 Serial sub-plates	Soros csatlakozólapok
+Server folder	A szerver mappája
 Service account	Szolgáltatásfiók
 Sessions	Munkamenetek
 Set by the start options of the server (--dashboard or OPENECRAFT_DASHBOARD).	A kiszolgáló indítási beállításai határozzák meg (--dashboard vagy OPENECRAFT_DASHBOARD).
@@ -527,6 +531,8 @@ Switch NO	Kapcsoló, záróérintkező
 Switching jumper	Kapcsolóhíd
 Switching lock	Kapcsolási retesz
 Swivel drives	Lengőhajtások
+Symbol library exports of EPLAN (.esl, Master data > Symbols > Export). The imports take the symbols their macros only name from the libraries switched on; an uploaded library comes before one of the server's folder with the same name.	EPLAN szimbólumkönyvtár-exportok (.esl, Törzsadatok > Szimbólumok > Exportálás). Az importok a bekapcsolt könyvtárakból veszik azokat a szimbólumokat, amelyeket a makróik csak megneveznek; a feltöltött könyvtár megelőzi a szerver mappájában lévő azonos nevűt.
+Symbols of the EPLAN macro without connections that are not drawn: {}	Az EPLAN-makró csatlakozás nélküli, meg nem rajzolt szimbólumai: {}
 Symbols the macros only name are taken from the EPLAN master data of the server.	A makrók által csak megnevezett szimbólumokat a szerver EPLAN-törzsadataiból veszi.
 System monitoring	Rendszerfelügyelet
 Temperature sensors	Hőmérséklet-érzékelők
@@ -613,6 +619,7 @@ Unknown conflict rule: {} (refuse or rename)	Ismeretlen ütközési szabály: {}
 Unknown format	Ismeretlen formátum
 Unknown workspace template: {} ({})	Ismeretlen munkaterület-sablon: {} ({})
 Upload EDZ files	EDZ-fájlok feltöltése
+Uploaded	Feltöltött
 Uploaded: the import runs on the server	Feltöltve: az import a szerveren fut
 Uploading	Feltöltés alatt
 Uploading {} to Vault ({} %)…	{} feltöltése a Vaultba ({} %)…
@@ -679,7 +686,6 @@ unchanged if empty	változatlan, ha üres
 unexpected answer: {}	váratlan válasz: {}
 you	Ön
 {} ({}, {})	{} ({}, {})
-{} connections of the EPLAN macro are missing in its symbols	Az EPLAN-makró {} csatlakozása hiányzik a szimbólumaiból
 {} files skipped	{} fájl kihagyva
 {} has no checksum in SHA256SUMS	A(z) {} fájlnak nincs ellenőrzőösszege az SHA256SUMS fájlban
 {} imported, {} merged	{} importálva, {} összevonva

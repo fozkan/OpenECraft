@@ -5,7 +5,7 @@
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use crate::geom::{p, P, R};
 use crate::model::{PageKind, Project};
-pub use crate::model::frame::{ColumnNumbering, Labels, Ladder, Paper, PlotFrame};
+pub use crate::model::frame::{ColumnNumbering, Labels, Ladder, Paper, PlotFrame, Rungs};
 use crate::model::structure::Aspect;
 
 /// Width of the title block forms at scale 1 (they shrink on narrower frames).
@@ -50,6 +50,37 @@ impl Paper {
 
     pub fn from_name(s: &str) -> Option<Paper> {
         Paper::ALL.into_iter().find(|p| p.name().eq_ignore_ascii_case(s.trim()) || (*p == Paper::Custom && s.trim().eq_ignore_ascii_case("custom")))
+    }
+}
+
+/// `n` as the number of a rung, after the page name if `page` is given, then with as many digits as
+/// the last rung (at least 2: page 20, 2001).
+fn rung_number(page: Option<&str>, n: usize, last: usize) -> String {
+    match page {
+        Some(page) => format!("{page}{n:0width$}", width = last.to_string().len().max(2)),
+        None => n.to_string(),
+    }
+}
+
+impl Rungs {
+    /// The most rungs a ladder has.
+    pub const MOST: u32 = 999;
+
+    pub fn count(&self) -> usize {
+        self.count.clamp(1, Self::MOST) as usize
+    }
+
+    /// The number of rung `i` (0-based) on the page named `page`.
+    pub fn label(&self, page: &str, i: usize) -> String {
+        let first = self.first as usize;
+        rung_number(self.page_prefix.then_some(page), first + i, first + self.count() - 1)
+    }
+
+    /// The rung a height is at, `down` mm below the first one: each reaches half the distance to
+    /// the next one up and down.
+    pub fn at(&self, down: f32) -> Option<usize> {
+        let i = (down / self.distance + 0.5).floor();
+        (self.distance > 0.0 && i >= 0.0 && i < self.count() as f32).then_some(i as usize)
     }
 }
 
@@ -124,6 +155,7 @@ impl Default for PlotFrame {
             margin: 10.0,
             margin_y: None,
             strip: 5.0,
+            row_strip: None,
             columns: 10,
             rows: 6,
             column_areas: Vec::new(),
@@ -150,8 +182,8 @@ impl PlotFrame {
     /// frame equal to itself).
     pub fn same(&self, other: &PlotFrame) -> bool {
         let areas = |f: &PlotFrame| f.column_areas.iter().chain(&f.row_areas).flatten().map(|v| v.to_bits()).collect::<Vec<_>>();
-        let bits = |f: &PlotFrame| (f.custom.map(f32::to_bits), f.margin.to_bits(), f.margin_y.map(f32::to_bits), f.strip.to_bits(), f.title_height.to_bits(), areas(f));
-        let bare = |f: &PlotFrame| PlotFrame { custom: [0.0; 2], margin: 0.0, margin_y: None, strip: 0.0, title_height: 0.0, column_areas: Vec::new(), row_areas: Vec::new(), ..f.clone() };
+        let bits = |f: &PlotFrame| (f.custom.map(f32::to_bits), f.margin.to_bits(), f.margin_y.map(f32::to_bits), f.strip.to_bits(), f.row_strip.map(f32::to_bits), f.title_height.to_bits(), areas(f));
+        let bare = |f: &PlotFrame| PlotFrame { custom: [0.0; 2], margin: 0.0, margin_y: None, strip: 0.0, row_strip: None, title_height: 0.0, column_areas: Vec::new(), row_areas: Vec::new(), ..f.clone() };
         self == other || (bits(self) == bits(other) && bare(self) == bare(other))
     }
 
@@ -186,8 +218,15 @@ impl PlotFrame {
         R { min: p(mx, my), max: p(w - mx, h - my) }
     }
 
-    fn strip_w(&self) -> f32 {
-        if self.strips { self.strip.max(0.0) } else { 0.0 }
+    /// Sets the width of the row strip; none or the value of `strip`: both strips have
+    /// one size again.
+    pub fn set_row_strip(&mut self, width: Option<f32>) {
+        self.row_strip = width.filter(|&w| w != self.strip);
+    }
+
+    /// Width of the row strip and height of the column strip.
+    fn strip_sizes(&self) -> (f32, f32) {
+        if self.strips { (self.row_strip.unwrap_or(self.strip).max(0.0), self.strip.max(0.0)) } else { (0.0, 0.0) }
     }
 
     /// Scale of the title block forms (they are drawn for a 400 mm wide border).
@@ -210,9 +249,9 @@ impl PlotFrame {
     /// Drawing area: inside the strips, above the title block.
     pub fn area(&self) -> R {
         let b = self.border();
-        let s = self.strip_w();
-        let (right, bottom) = (if self.right_strip { s } else { 0.0 }, if self.bottom_strip { s } else { 0.0 });
-        R { min: p(b.min.x + s, b.min.y + s), max: p(b.max.x - right, self.title_origin().y - bottom) }
+        let (w, h) = self.strip_sizes();
+        let (right, bottom) = (if self.right_strip { w } else { 0.0 }, if self.bottom_strip { h } else { 0.0 });
+        R { min: p(b.min.x + w, b.min.y + h), max: p(b.max.x - right, self.title_origin().y - bottom) }
     }
 
     pub fn column_width(&self) -> f32 {
@@ -306,9 +345,8 @@ impl PlotFrame {
     pub fn rung_label(&self, page: &str, column: usize, row: usize) -> Option<String> {
         let ladder = self.ladder?;
         let first = ladder.first as usize;
-        let n = first + column * self.row_count() + row;
-        let width = (first + self.column_count() * self.row_count() - 1).to_string().len().max(2);
-        Some(if ladder.page_prefix { format!("{page}{n:0width$}") } else { n.to_string() })
+        let last = first + self.column_count() * self.row_count() - 1;
+        Some(rung_number(ladder.page_prefix.then_some(page), first + column * self.row_count() + row, last))
     }
 
     /// Designation of column `index` on a page whose columns start after `offset` others
@@ -575,19 +613,35 @@ fn scoped_offsets(prj: &Project) -> Option<Scoped> {
     SCOPES.read().unwrap_or_else(std::sync::PoisonError::into_inner).iter().find(|(k, _)| *k == key).map(|(_, s)| s.clone())
 }
 
+/// The number of the rung at `pos` of a page with the frame `frame`, and whether it names the page
+/// too: the rung of the nearest ladder placed to the left of `pos` that has one at its height
+/// ([`Rungs`]), else that of the ladder frame. `page` stands for the page name.
+pub fn rung_at(prj: &Project, frame: &PlotFrame, page_i: usize, page: &str, pos: P) -> Option<(String, bool)> {
+    let placed = prj.pages[page_i]
+        .texts
+        .iter()
+        .filter(|t| t.pos.x <= pos.x)
+        .filter_map(|t| t.rungs.and_then(|r| Some((t, r, r.at(pos.y - t.pos.y)?))))
+        .max_by(|a, b| a.0.pos.x.total_cmp(&b.0.pos.x).then(a.0.id.cmp(&b.0.id)));
+    match placed {
+        Some((_, r, i)) => Some((r.label(page, i), r.page_prefix)),
+        None => frame.rung(page, pos).map(|rung| (rung, frame.ladder.is_some_and(|l| l.page_prefix))),
+    }
+}
+
 /// Column designation of a position on a page, counted after the numbering of its frame; the
-/// rung on a ladder frame.
+/// rung at a ladder ([`rung_at`]).
 pub fn column_of(prj: &Project, page_i: usize, pos: P) -> String {
     let frame = page_frame(prj, page_i);
-    if let Some(rung) = frame.rung(&prj.pages[page_i].name, pos) {
+    if let Some((rung, _)) = rung_at(prj, &frame, page_i, &prj.pages[page_i].name, pos) {
         return rung;
     }
     frame.column_label(frame.column_index(pos), column_offset(prj, page_i, frame.column_numbering))
 }
 
-/// The rung numbers of the page's ladder frame name the page too ([`Ladder::page_prefix`]).
-pub fn rungs_name_page(prj: &Project, page_i: usize) -> bool {
-    of_page(prj, page_i).ladder.is_some_and(|l| l.page_prefix)
+/// The number of the rung at `pos` names the page too ([`Ladder::page_prefix`], [`Rungs::page_prefix`]).
+pub fn rung_names_page(prj: &Project, page_i: usize, pos: P) -> bool {
+    rung_at(prj, &page_frame(prj, page_i), page_i, &prj.pages[page_i].name, pos).is_some_and(|(_, names_page)| names_page)
 }
 
 /// [`column_of`] as a cross reference shows it: none outside the border of the frame.
@@ -636,10 +690,10 @@ pub fn reference_named(prj: &Project, page_i: usize, page: &str, pos: P) -> Stri
 fn reference_in(prj: &Project, frame: &PlotFrame, page_i: usize, page: &str, pos: P) -> String {
     let x = &prj.xref;
     // A rung names its place alone (and the page, if numbered after it): no row.
-    match (frame.rung(page, pos), frame.ladder) {
-        (Some(rung), Some(l)) if l.page_prefix => return format!("{}{rung}", x.prefix),
-        (Some(rung), _) => return format!("{}{page}{}{rung}", x.prefix, x.separator),
-        _ => {}
+    match rung_at(prj, frame, page_i, page, pos) {
+        Some((rung, true)) => return format!("{}{rung}", x.prefix),
+        Some((rung, false)) => return format!("{}{page}{}{rung}", x.prefix, x.separator),
+        None => {}
     }
     let row = if x.row { format!("{}{}", x.effective_row_separator(), frame.row_of(pos)) } else { String::new() };
     let column = frame.column_label(frame.column_index(pos), column_offset(prj, page_i, frame.column_numbering));

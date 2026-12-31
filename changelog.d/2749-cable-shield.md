@@ -1,0 +1,1 @@
+- **Shield of a cable definition line (#2749):** the shield drawn at a cable definition line is moved on its own by a grip at its middle, or with `update_cable_definition` (`shield`, `shield_dx`, `shield_dy`); *Reset shield position* takes it back to the middle of the line

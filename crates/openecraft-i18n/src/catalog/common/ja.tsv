@@ -67,6 +67,7 @@ CPU	CPU
 Cable	ケーブル
 Cable clamp rail	ケーブルクランプレール
 Cable core	ケーブル心線
+Cable definition	ケーブル定義
 Cable duct	配線ダクト
 Cable overview	ケーブル概要
 Cable tag	ケーブルタグ
@@ -88,6 +89,7 @@ Centre point	中心
 Centred	中央
 Certificates	証明書
 Change	変更
+Changed	変更
 Changing the data or the results afterwards takes the signature away.	後からデータや結果を変更するとサインは取り消されます。
 Channel	チャンネル
 Characteristic	特性
@@ -223,6 +225,7 @@ EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is 
 ERP number	ERP 番号
 Earth electrode resistance RA (Ω)	接地極抵抗 RA (Ω)
 Edit	編集
+Edit cover sheet layout	表紙のレイアウトを編集
 Editor	編集者
 Electrical engineering	電気工学
 Electrical separation	電気的分離
@@ -270,6 +273,7 @@ Fluid device	流体デバイス
 Fluid device groups	流体デバイスグループ
 Fluid netlist	流体ネットリスト
 Format	書式
+Forms and frames	フォームと図枠
 Frame	枠
 Frequency	周波数
 Frequency converter	インバーター
@@ -566,6 +570,7 @@ Operating pressure	使用圧力
 Option {}: {} is not one of its choices	オプション {}: {} は選択肢にありません
 Order number	注文番号
 Orientation	向き
+Origin	発生元
 Other	その他
 Other aspect	その他のアスペクト
 Outer diameter	外径
@@ -980,6 +985,7 @@ Update	更新
 Upload	アップロード
 Uploading {}…	{} をアップロードしています…
 Use	用途
+Used	使用済み
 User	ユーザー
 User name	ユーザー名
 Users	ユーザー

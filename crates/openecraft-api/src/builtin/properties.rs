@@ -1003,7 +1003,7 @@ fn arrange_symbol_text(prj: &mut Project, a: &Args) -> Result<Value, String> {
         .enumerate()
         .find_map(|(pi, pg)| pg.symbols.iter().position(|x| x.id == id).map(|si| (pi, si)))
         .ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No symbol with id {}", id)))?;
-    if !prj.pages[pi].is_editable() {
+    if !prj.page_editable(&prj.pages[pi]) {
         return Err(not_editable(prj, pi));
     }
     let sym = &mut prj.pages[pi].symbols[si];
@@ -1195,7 +1195,7 @@ fn editable_symbol(prj: &Project, id: u64) -> Result<(usize, usize), String> {
         .enumerate()
         .find_map(|(pi, pg)| pg.symbols.iter().position(|x| x.id == id).map(|si| (pi, si)))
         .ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No symbol with id {}", id)))?;
-    if !prj.pages[pi].is_editable() {
+    if !prj.page_editable(&prj.pages[pi]) {
         return Err(not_editable(prj, pi));
     }
     Ok((pi, si))
@@ -1214,7 +1214,7 @@ fn on_symbol_page(c: &mut Ctx, a: &Args, f: fn(&mut Project, &Args) -> Result<Va
 fn not_editable(prj: &Project, pi: usize) -> String {
     match prj.pages[pi].locked {
         true => openecraft_core::model::released::Refusal::of(prj, [prj.pages[pi].id]).refuse(),
-        false => tr("The page is released").into(),
+        false => super::common::generated(prj, pi),
     }
 }
 

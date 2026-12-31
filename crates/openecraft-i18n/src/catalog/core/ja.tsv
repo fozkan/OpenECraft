@@ -406,6 +406,7 @@ Copy ({}) of the archive of {}	{1} のアーカイブのコピー（{0}）
 Copy ({}) of the archive of {}: {}	{1} のアーカイブのコピー（{0}）：{2}
 Core {}	心線 {}
 Core {} occurs more than once on cable {}	ケーブル {1} に心線 {0} が複数あります
+Cores and cross-section	心線と断面積
 Cores used	使用心線
 Cores × cross-section	心線 × 断面積
 Corner on page {} does not fit its wires: it needs one wire in each of its two directions and no connection point there	ページ {} のコーナーがその接続線と合いません：2つの方向にそれぞれ1本の接続線が必要で、その位置に接続点があってはなりません
@@ -419,6 +420,7 @@ Counter switch NO	カウンタースイッチ a接点
 Country of origin	原産国
 Cover	表紙
 Cover and front matter	表紙と前付け
+Cover sheet {} draws the built-in layout – {} ({} › {}, command edit_cover_layout) puts it on the page as texts and a box to change	表紙 {} は組み込みのレイアウトを表示しています – {} ({} › {}、コマンド edit_cover_layout) でテキストと枠としてページに配置し、変更できます
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	表紙、目次、機能と取付場所付きの回路図ページ、デバイスリスト、部品表、端子図、ケーブル図
 Create projects	プロジェクトの作成
 Creation date	作成日
@@ -2704,6 +2706,10 @@ starts with	で始まる
 suction	吸込
 supply	供給
 terminals {} – {}	端子 {} – {}
+the definition of the library symbol has other connection points	ライブラリシンボルの定義の接続点が異なります
+the library symbol is not in the file	ライブラリシンボルがファイルにありません
+the macro names no library symbol for it	マクロにライブラリシンボルの指定がありません
+this version cannot read the object	このバージョンではオブジェクトを読み込めません
 through cable passages into the neighbouring enclosure	ケーブル貫通口を通って隣のエンクロージャーへ
 turquoise	ターコイズ
 unlimited	制限なし

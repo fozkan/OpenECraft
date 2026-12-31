@@ -433,6 +433,7 @@ Copy ({}) of the archive of {}	Cópia ({}) do arquivo de {}
 Copy ({}) of the archive of {}: {}	Cópia ({}) do arquivo de {}: {}
 Core {}	Veia {}
 Core {} occurs more than once on cable {}	A veia {} aparece mais de uma vez no cabo {}
+Cores and cross-section	Veias e seção
 Cores used	Veias usadas
 Cores × cross-section	Veias × seção
 Corner on page {} does not fit its wires: it needs one wire in each of its two directions and no connection point there	O canto na página {} não corresponde aos seus fios: precisa de um fio em cada uma das suas duas direções e nenhum ponto de conexão ali
@@ -446,6 +447,7 @@ Counter switch NO	Chave contadora NA
 Country of origin	País de origem
 Cover	Capa
 Cover and front matter	Capa e páginas preliminares
+Cover sheet {} draws the built-in layout – {} ({} › {}, command edit_cover_layout) puts it on the page as texts and a box to change	A folha de rosto {} desenha o layout integrado – {} ({} › {}, comando edit_cover_layout) o coloca na página como textos e uma caixa para alterar
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Folha de rosto, sumário, páginas de esquema elétrico com função e localização, lista de dispositivos, lista de materiais, diagramas de bornes e de cabos
 Create projects	Criar projetos
 Creation date	Data de criação
@@ -2817,6 +2819,10 @@ starts with	começa com
 suction	sucção
 supply	alimentação
 terminals {} – {}	bornes {} – {}
+the definition of the library symbol has other connection points	a definição do símbolo da biblioteca tem outros pontos de conexão
+the library symbol is not in the file	o símbolo da biblioteca não está no arquivo
+the macro names no library symbol for it	a macro não indica um símbolo de biblioteca para ele
+this version cannot read the object	esta versão não consegue ler o objeto
 through cable passages into the neighbouring enclosure	por passagens de cabos para o gabinete vizinho
 turquoise	turquesa
 unlimited	ilimitado

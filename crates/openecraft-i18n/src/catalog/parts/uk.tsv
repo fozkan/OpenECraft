@@ -99,6 +99,7 @@ Compressors	Компресори
 Condensate drain	Конденсатовідвідник
 Connect to a parts server	Підключитися до сервера виробів
 Connection splicer / line connector	Розгалужувач / з’єднувач ліній
+Connections of the EPLAN macro missing in its symbols: {}	Підключення макросу EPLAN, яких бракує в його символах: {}
 Contact block	Контактний блок
 Contact insert	Контактна вставка
 Contactors	Контактори
@@ -524,6 +525,7 @@ Switch NO	Вимикач, замикальний
 Switching jumper	Комутаційна перемичка
 Switching lock	Блокування перемикання
 Swivel drives	Поворотні приводи
+Symbols of the EPLAN macro without connections that are not drawn: {}	Символи макросу EPLAN без підключень, які не малюються: {}
 System monitoring	Моніторинг системи
 Temperature sensors	Датчики температури
 Terminal label	Маркування клеми
@@ -667,7 +669,6 @@ unchanged if empty	без змін, якщо порожньо
 unexpected answer: {}	неочікувана відповідь: {}
 you	ви
 {} ({}, {})	{} ({}, {})
-{} connections of the EPLAN macro are missing in its symbols	У символах макросу EPLAN бракує підключень: {}
 {} has no checksum in SHA256SUMS	Для {} немає контрольної суми в SHA256SUMS
 {} parts in {} catalogs, revision {}	Виробів: {}, каталогів: {}, ревізія {}
 {} parts, {} catalogs, {}	Виробів: {}, каталогів: {}, {}

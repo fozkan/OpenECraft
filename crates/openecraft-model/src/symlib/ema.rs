@@ -3,6 +3,7 @@
 use super::{UserPin, UserSymbol};
 use crate::geom::{p, P};
 use crate::symbols::{Anchor, Prim};
+use openecraft_i18n::tr;
 use openecraft_parts::eplan_variants::first_placed;
 use openecraft_parts::xml::{self, Element};
 use openecraft_parts::PartRef;
@@ -88,7 +89,9 @@ pub struct CableLine {
     pub cross_section: String,
 }
 
-#[derive(Debug, Serialize, Deserialize)]
+/// A placement of a macro this version could not map.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct Reference {
     pub object: String,
     pub record: String,
@@ -99,7 +102,47 @@ pub struct Reference {
     pub descriptions: Vec<String>,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub bus_interface: String,
+    /// The device tag its function names, empty when it names none.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub device: String,
+    /// The function definition as the macro numbers it: category, group and ID (`200/1/1`).
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub function: String,
+    /// It has nothing to connect: only its graphics are missing.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub drawing_only: bool,
     pub reason: String,
+}
+
+const NO_ANCHORS: &str = "mapping has artwork but no pin anchors";
+const PIN_COUNT: &str = "supplied mapping has a different pin count";
+const NO_DEFINITION_GLYPH: &str = "visible connection-definition glyph unavailable";
+const NO_POTENTIAL_GLYPH: &str = "potential master anchor unavailable";
+const BAD_STRUCTURE_BOX: &str = "invalid structure box";
+const UNKNOWN_RECORD: &str = "unsupported placement record";
+
+impl Reference {
+    /// The names of its connection points as the pins of a symbol have them (`X1.2`); a
+    /// point without a designation is left out.
+    pub fn points(&self) -> Vec<String> {
+        let named = self.designations.iter().filter(|d| !d.is_empty());
+        named.map(|d| if self.plug.is_empty() { d.clone() } else { format!("{}.{d}", self.plug) }).collect()
+    }
+
+    /// Whether it names a symbol of a library.
+    pub fn names_symbol(&self) -> bool {
+        matches!(self.master.rsplitn(3, '/').collect::<Vec<_>>()[..], [_, number, library] if !number.is_empty() && !library.is_empty())
+    }
+
+    /// Why it could not be mapped, in the language of the user; `reason` has the technical one.
+    pub fn why(&self) -> &'static str {
+        match self.reason.as_str() {
+            NO_ANCHORS | PIN_COUNT => tr("the definition of the library symbol has other connection points"),
+            BAD_STRUCTURE_BOX | UNKNOWN_RECORD => tr("this version cannot read the object"),
+            _ if !self.names_symbol() => tr("the macro names no library symbol for it"),
+            _ => tr("the library symbol is not in the file"),
+        }
+    }
 }
 
 /// The bytes of a hex coded text (white space between them ignored).
@@ -288,6 +331,9 @@ impl Reader<'_> {
             designations: fields(el, "A185"),
             descriptions: fields(el, "A186"),
             bus_interface: el.child("P11").and_then(|p| p.attribute("P20447")).unwrap_or("").into(),
+            device: device_tag(el).map_or_else(|| designation_of(el), str::to_string),
+            function: ["A1381", "A1382", "A1383"].iter().filter_map(|key| el.attribute(key)).collect::<Vec<_>>().join("/"),
+            drawing_only: matches!(reason, NO_DEFINITION_GLYPH | NO_POTENTIAL_GLYPH) || (el.name == "O17" && contact::no_point(el)),
             reason: reason.into(),
         });
     }
@@ -608,7 +654,7 @@ impl Reader<'_> {
         if symbol.pins.is_empty()
             && (labels.iter().any(|s| !s.trim().is_empty()) || el.child("S61x183").is_some_and(|r| r.child("S16x1062").is_some()))
         {
-            self.unresolved(el, f, "mapping has artwork but no pin anchors");
+            self.unresolved(el, f, NO_ANCHORS);
             return;
         }
         // A single-line placement names every pole on the drawn points: designation i
@@ -619,7 +665,7 @@ impl Reader<'_> {
         let poles = labels.len() / k.max(1);
         if k > 0 && (labels.len() != k * poles || (poles > 1 && self.result.function_type != 2)) {
             self.result.warnings.insert(format!("pin count {}", symbol.key));
-            self.unresolved(el, f, "supplied mapping has a different pin count");
+            self.unresolved(el, f, PIN_COUNT);
             return;
         }
         let base = target.pins.len();
@@ -736,7 +782,7 @@ impl Reader<'_> {
                     ("O59", Some("SPECIAL"), Some("308")) => {
                         self.marker(el, f, "connection definition point");
                         if el.attribute("R9").is_none() && el.child("S31x5").is_none() {
-                            self.unresolved(el, f, "visible connection-definition glyph unavailable");
+                            self.unresolved(el, f, NO_DEFINITION_GLYPH);
                         }
                     }
                     ("O93", Some("SPECIAL"), Some(id @ ("18" | "25"))) => {
@@ -748,7 +794,7 @@ impl Reader<'_> {
                                 let glyph = UserSymbol { pins: Vec::new(), ..mapping.clone() };
                                 self.mapped_symbol(&glyph, el, f);
                             }
-                            None => self.unresolved(el, f, "potential master anchor unavailable"),
+                            None => self.unresolved(el, f, NO_POTENTIAL_GLYPH),
                         }
                     }
                     // A placeholder object: of SPECIAL 323, or without a symbol (Pilz).
@@ -784,7 +830,7 @@ impl Reader<'_> {
             }
             "O88" if el.attribute("A1261").and_then(|id| self.libraries.get(id)).copied() == Some("SPECIAL") && el.attribute("A1262") == Some("2") => {
                 if !self.connection(el, f, "2") {
-                    self.unresolved(el, f, "invalid structure box");
+                    self.unresolved(el, f, BAD_STRUCTURE_BOX);
                 }
                 return Ok(());
             }
@@ -801,7 +847,7 @@ impl Reader<'_> {
                 } else {
                     self.result.warnings.insert(el.name.clone());
                     if el.attribute("A1261").is_some() && el.attribute("A1262").is_some() {
-                        self.unresolved(el, f, "unsupported placement record");
+                        self.unresolved(el, f, UNKNOWN_RECORD);
                     }
                 }
                 return Ok(());

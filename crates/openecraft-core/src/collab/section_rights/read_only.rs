@@ -380,7 +380,7 @@ impl Judge<'_> {
 pub fn kept_symbols(prj: &Project, key: &str, limits: &[impl std::ops::Deref<Target = ReadOnly>]) -> Option<(usize, String)> {
     let key = crate::symlib::library_key(key);
     let mut out: Option<(usize, String)> = None;
-    for p in prj.pages.iter().filter(|p| p.is_editable()) {
+    for p in prj.pages.iter().filter(|p| prj.page_editable(p)) {
         let Some(why) = limits.iter().find_map(|l| l.page(p.id)) else { continue };
         let n = p.symbols.iter().filter(|s| s.library_key() == key).count();
         if n > 0 {
@@ -402,7 +402,7 @@ pub fn kept_boxes(prj: &Project, lib: &MacroLibrary, name: Option<&str>, limits:
     let (mut ids, mut told) = (BTreeSet::new(), None);
     for (at, b) in macro_boxes::all(prj) {
         let page = &prj.pages[at];
-        if name.is_some_and(|n| b.name != n) || macro_boxes::state(prj, lib, b) != macro_boxes::State::Outdated || !page.is_editable() {
+        if name.is_some_and(|n| b.name != n) || macro_boxes::state(prj, lib, b) != macro_boxes::State::Outdated || !prj.page_editable(page) {
             continue;
         }
         let in_place = macro_boxes::in_place(prj, lib, b);

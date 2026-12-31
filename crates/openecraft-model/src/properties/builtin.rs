@@ -658,4 +658,6 @@ pub(super) const ROWS: &[Row] = &[
     // Read by the sizing after the NFPA (`sizing::together`): the netlist does not tell whether motors are interlocked.
     r("device.motors_together", tr_const!("The motors behind it run together"), Device, Protection, Bool, ""),
     r("project.motors_together", tr_const!("The motors behind a protective device run together"), Project, Electrical, Bool, ""),
+    r("cable.function_text", tr_const!("Function text"), Cable, General, MultiLine, ""),
+    r("cable.size", tr_const!("Cores and cross-section"), Cable, General, Text, "").ro(),
 ];

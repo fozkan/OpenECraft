@@ -131,3 +131,47 @@ fn cover_sheets_are_edited_and_frames_number_rungs_by_commands() {
     assert!(run("set_frame", &prj, json!({ "name": "Rungs", "first_rung": 0 })).is_err(), "rungs need a ladder");
     assert!(run("set_frame", &prj, json!({ "name": "Rungs", "ladder": true, "first_rung": 5 })).is_err());
 }
+
+/// #2756: the items of a cover sheet with its own layout are changed by the commands as those of a graphics page; one
+/// with the built-in layout refuses them and names the command that makes it editable.
+#[test]
+fn a_cover_sheet_with_its_own_layout_is_edited_by_commands() {
+    use crate::builtin::step_testing::{setup, step};
+    let (p, prj) = setup();
+    let run = |name: &str, prj: &Project, args: Value| p.run(p.command(name).unwrap(), &mut prj.clone(), args.as_object().unwrap());
+    let line = json!({ "page": "1", "kind": "line", "points": [[40, 40], [80, 40]] });
+    let why = run("add_shape", &prj, line.clone()).unwrap_err();
+    assert!(why.contains("edit_cover_layout"), "{why}");
+    assert!(run("set_page", &prj, json!({ "page": "1", "grid": 2 })).unwrap_err().contains("edit_cover_layout"));
+    let cover = prj.pages[0].id;
+    let prj = step(&p, &prj, "edit_cover_layout", json!({ "page": "1" }), true, &[cover]);
+    let (text, frame) = (prj.pages[0].texts[0].clone(), prj.pages[0].graphics().shapes()[0].id);
+    let prj = step(&p, &prj, "add_shape", line, true, &[cover]);
+    let prj = step(&p, &prj, "add_text", json!({ "page": "1", "x": 40, "y": 60, "text": "Ours" }), false, &[cover]);
+    let prj = step(&p, &prj, "update_text", json!({ "page": "1", "id": text.id, "text": "{project} – ours" }), false, &[cover]);
+    let prj = step(&p, &prj, "move_items", json!({ "page": "1", "ids": [text.id], "dx": 8, "dy": 0 }), false, &[cover]);
+    let prj = step(&p, &prj, "delete_items", json!({ "page": "1", "ids": [frame] }), false, &[cover]);
+    let prj = step(&p, &prj, "set_page", json!({ "page": "1", "grid": 2 }), true, &[cover]);
+    let page = &prj.pages[0];
+    let moved = page.texts.iter().find(|t| t.id == text.id).unwrap();
+    assert_eq!((moved.text.as_str(), moved.pos.x), ("{project} – ours", text.pos.x + 8.0));
+    assert!(page.texts.iter().any(|t| t.text == "Ours") && page.graphics().shapes().iter().all(|s| s.id != frame));
+    assert_eq!((page.graphics().shapes().len(), page.own_grid()), (1, Some(2.0)));
+    let mut released = prj.clone();
+    released.pages[0].locked = true;
+    assert!(run("delete_items", &released, json!({ "page": "1", "ids": [text.id] })).is_err(), "released");
+}
+
+/// #2756: a page made from a copy of the cover sheet template is edited at once.
+#[test]
+fn a_page_of_a_copied_cover_template_is_edited_by_commands() {
+    use crate::builtin::step_testing::{setup, step};
+    let (p, prj) = setup();
+    let mut prj = step(&p, &prj, "copy_page_template", json!({ "name": "Cover sheet", "new_name": "ACME cover" }), true, &[]);
+    let template = openecraft_core::page_templates::find(&prj, "ACME cover").unwrap();
+    let at = openecraft_core::page_templates::insert(&mut prj, &template, 1);
+    prj.pages[at].name = "C1".into();
+    let ids: Vec<u64> = prj.pages[at].texts.iter().map(|t| t.id).collect();
+    let prj = step(&p, &prj, "delete_items", json!({ "page": "C1", "ids": ids }), false, &[]);
+    assert!(prj.pages[at].texts.is_empty() && prj.pages[at].graphics().shapes().len() == 1);
+}

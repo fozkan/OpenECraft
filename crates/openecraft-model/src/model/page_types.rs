@@ -4,9 +4,15 @@
 //! based on one built-in type, and a page names its type by `Page::type_key`.
 
 use super::{Page, PageKind, Project};
-use openecraft_i18n::{tr, tr_const};
+use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde::{Deserialize, Serialize};
 use std::borrow::Cow;
+
+/// The page property that gives a cover sheet a layout of its own: [`OWN_LAYOUT`]; empty or
+/// `built_in`: the built-in layout.
+pub const COVER_LAYOUT: &str = "page.cover_layout";
+/// The value of [`COVER_LAYOUT`] of a cover sheet drawn as the user draws it.
+pub const OWN_LAYOUT: &str = "own";
 
 /// Who makes the pages of a type.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -155,6 +161,29 @@ impl Project {
     pub fn analysed(&self, page: &Page) -> bool {
         // Of the built-in types only the schematic is.
         self.own_page_type(page).map_or(page.kind == PageKind::Schematic, |t| t.analysed)
+    }
+
+    /// Whether the cover sheet `page` draws its own layout instead of the built-in one.
+    pub fn own_cover_layout(&self, page: &Page) -> bool {
+        page.kind == PageKind::Cover && crate::properties::get(self, &crate::properties::Object::Page(page.id), COVER_LAYOUT) == OWN_LAYOUT
+    }
+
+    /// Whether the content of `page` is drawn by hand: a schematic, overview or graphics page or a
+    /// cover sheet with a layout of its own. The program draws the others.
+    pub fn drawn_by_hand(&self, page: &Page) -> bool {
+        page.kind.is_drawing() || self.own_cover_layout(page)
+    }
+
+    /// Whether the content of `page` can be changed: drawn by hand and not released.
+    pub fn page_editable(&self, page: &Page) -> bool {
+        !page.locked && self.drawn_by_hand(page)
+    }
+
+    /// What makes `page` editable when it is a cover sheet that draws the built-in layout and is not released.
+    pub fn built_in_cover_hint(&self, page: &Page) -> Option<String> {
+        (page.kind == PageKind::Cover && !page.locked && !self.own_cover_layout(page)).then(|| {
+            tr_fmt!("Cover sheet {} draws the built-in layout – {} ({} › {}, command edit_cover_layout) puts it on the page as texts and a box to change", page.name, tr("Edit cover sheet layout"), tr("Forms and frames"), tr("Page templates"))
+        })
     }
 
     /// What the devices have on `page`.

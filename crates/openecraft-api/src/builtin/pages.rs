@@ -1050,8 +1050,9 @@ fn set_page(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             let sizes = Page::GRIDS.map(|s| s.to_string()).join(", ");
             return Err(tr_fmt!("{} must be 0 or one of {}", "grid", sizes));
         }
-        if g != 0.0 && !ctx.project().pages[i].kind.is_drawing() {
-            return Err(tr("Only schematic, overview and graphics pages keep a grid size").to_string());
+        let (prj, page) = (ctx.project(), &ctx.project().pages[i]);
+        if g != 0.0 && !prj.drawn_by_hand(page) {
+            return Err(prj.built_in_cover_hint(page).unwrap_or_else(|| tr("Only schematic, overview and graphics pages keep a grid size").to_string()));
         }
         ctx.set(id, PropRef::PageGrid, Prop::Num(g))?;
     }

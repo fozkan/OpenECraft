@@ -246,7 +246,7 @@ Kopieren Sie es, um es zu ändern. `{rev.status}`,
 und wer die letzte Revision genehmigt hat.
 **Plotrahmen** legen das Papier, den Abstand des Rahmens vom Papierrand (links und rechts,
 bei Bedarf oben und unten eigens), die Spalten und Zeilen der Querverweise und ihre
-Leisten fest, auch rechts der Zeichenfläche und darunter wiederholt (*Zeilenbeschriftung
+Leisten fest, jede mit eigenem Maß (`strip`, `row_strip`), auch rechts der Zeichenfläche und darunter wiederholt (*Zeilenbeschriftung
 auch rechts*, *Spaltenbeschriftung auch unten*; `set_frame` mit `margin_y`,
 `right_strip`, `bottom_strip`). Ein Rahmen aus einer Norm des Projekts (*Normen* unten)
 wird mit seiner Norm aufgeführt und kann nicht bearbeitet werden: Kopieren Sie ihn, um ihn

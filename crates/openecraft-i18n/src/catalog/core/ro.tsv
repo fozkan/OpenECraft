@@ -432,6 +432,7 @@ Copy ({}) of the archive of {}	Copie ({}) a arhivei din {}
 Copy ({}) of the archive of {}: {}	Copie ({}) a arhivei din {}: {}
 Core {}	Fir {}
 Core {} occurs more than once on cable {}	Firul {} apare de mai multe ori pe cablul {}
+Cores and cross-section	Fire și secțiune
 Cores used	Fire utilizate
 Cores × cross-section	Conductoare × secțiune
 Corner on page {} does not fit its wires: it needs one wire in each of its two directions and no connection point there	Colțul de pe pagina {} nu se potrivește firelor sale: are nevoie de un fir în fiecare dintre cele două direcții și niciun punct de conexiune acolo
@@ -445,6 +446,7 @@ Counter switch NO	Comutator de numărare ND
 Country of origin	Țara de origine
 Cover	Copertă
 Cover and front matter	Copertă și pagini introductive
+Cover sheet {} draws the built-in layout – {} ({} › {}, command edit_cover_layout) puts it on the page as texts and a box to change	Pagina de copertă {} desenează aspectul integrat – {} ({} › {}, comanda edit_cover_layout) îl pune pe pagină ca texte și un chenar de modificat
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Pagină de copertă, cuprins, pagini de schemă cu funcție și loc de montare, listă de dispozitive, listă de materiale, scheme de borne și de cabluri
 Create projects	Creare proiecte
 Creation date	Data creării
@@ -2811,6 +2813,10 @@ starts with	începe cu
 suction	aspirație
 supply	alimentare
 terminals {} – {}	bornele {} – {}
+the definition of the library symbol has other connection points	definiția simbolului din bibliotecă are alte puncte de conexiune
+the library symbol is not in the file	simbolul din bibliotecă nu este în fișier
+the macro names no library symbol for it	macroul nu indică niciun simbol din bibliotecă pentru acesta
+this version cannot read the object	această versiune nu poate citi obiectul
 through cable passages into the neighbouring enclosure	prin treceri de cabluri în carcasa vecină
 turquoise	turcoaz
 unlimited	nelimitat

@@ -418,3 +418,18 @@ fn remove_works_by_id() {
     assert!(Schema::of(&prj).by_id(id).is_none());
     assert!(remove(&mut prj, id).is_err());
 }
+
+#[test]
+fn a_property_shown_at_a_cable_definition_line_is_renamed_and_removed_with_its_definition() {
+    use crate::model::CableDef;
+    let mut prj = project();
+    define(&mut prj, user("user.routing", ObjectClass::Cable)).unwrap();
+    let id = Schema::of(&prj).by_name("user.routing").unwrap().id;
+    let mut def = CableDef { id: 20, cable: "-W1".into(), ..Default::default() };
+    def.show(vec!["user.routing".into(), "cable.tag".into()]);
+    prj.pages[0].cable_defs.push(def);
+    rename(&mut prj, id, "user.route").unwrap();
+    assert_eq!(prj.pages[0].cable_defs[0].shown_keys(), ["user.route", "cable.tag"]);
+    crate::properties::undefine(&mut prj, "user.route").unwrap();
+    assert_eq!(prj.pages[0].cable_defs[0].shown_keys(), ["cable.tag"]);
+}

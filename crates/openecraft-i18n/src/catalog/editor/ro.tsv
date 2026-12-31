@@ -196,6 +196,7 @@ Adds the workspaces of a file exported on this or another computer; a name in us
 Adds up the prices per currency in the total row below the last row of the report	Adună prețurile pe monedă în rândul de total de sub ultimul rând al raportului
 Adds user defined properties, function definitions and schemes of a property library file	Adaugă proprietăți definite de utilizator, definiții de funcție și scheme dintr-un fișier de bibliotecă de proprietăți
 Affected pages ({})	Pagini afectate ({})
+After the page (page 20: 2001)	După pagină (pagina 20: 2001)
 Agent	Agent
 Agents set up with the old token lose access	Agenții configurați cu tokenul vechi pierd accesul
 Agents that start a program (Claude Desktop)	Agenți care pornesc un program (Claude Desktop)
@@ -405,7 +406,6 @@ CSV or Excel	CSV sau Excel
 CSV or JSON from another system; known numbers are updated	CSV sau JSON din alt sistem; numerele cunoscute se actualizează
 Cabinets in the room	Dulapuri în încăpere
 Cable accessories	Accesorii de cablu
-Cable definition	Definire cablu
 Cable definition on page {}	Definire cablu pe pagina {}
 Cable definition: draw a line across the wires that are cores of a cable	Definire cablu: trasați o linie peste conductoarele care sunt fire ale unui cablu
 Cable end reserve	Rezervă la capăt de cablu
@@ -434,7 +434,6 @@ Change project properties of the selected projects	Modificarea proprietăților 
 Change request	Cerere de modificare
 Change requests	Cereri de modificare
 Change requests (CSV, JSON)	Cereri de modificare (CSV, JSON)
-Changed	Modificat
 Changed against the frozen routes:	Modificat față de traseele fixate:
 Changed by another user before you got the lock	Modificat de alt utilizator înainte să obțineți blocarea
 Changed by another user in the meantime: {}. Your version is kept in the Project server pane.	Modificat între timp de alt utilizator: {}. Versiunea dvs. este păstrată în panoul Server de proiecte.
@@ -885,6 +884,7 @@ Discard the corrected tags	Renunțare la identificatorii corectați
 Disconnection of distribution circuits	Deconectarea circuitelor de distribuție
 Disconnection of final circuits	Deconectarea circuitelor finale
 Distance	Distanță
+Distance between rungs (mm)	Distanța dintre trepte (mm)
 Distance from devices, rails and busbars	Distanța față de dispozitive, șine și bare colectoare
 Distance in mm	Distanța în mm
 Distance of signals and fluids from power	Distanța semnalelor și fluidelor față de circuitele de putere
@@ -1154,6 +1154,7 @@ Finish or cancel the drawing, then back to selecting	Terminarea sau anularea des
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	Modificările încheiate ale unui proiect deschis de pe serverul de proiecte sunt salvate acolo de la sine; o introducere în curs este salvată după ce se încheie. Blocările se păstrează. Salvare (Ctrl+S) salvează în continuare imediat.
 First of the list	Primul din listă
 First row	Primul rând
+First rung	Prima treaptă
 First value	Prima valoare
 Fit all plastic covers	Montează toate capacele din plastic
 Fit into the drawing area	Încadrare în zona de desen
@@ -1303,6 +1304,7 @@ Height above sea level	Altitudine
 Height above the floor	Înălțime deasupra podelei
 Height above the plate	Înălțime deasupra plăcii
 Height of its lower edge above the floor: a shelf on a wall, a cabinet that hangs	Înălțimea muchiei sale inferioare deasupra podelei: un raft pe perete, un dulap suspendat
+Height of the column strip	Înălțimea benzii de coloane
 Height of the eyes	Înălțimea ochilor
 Height of the lower edge of the modules above the ground	Înălțimea marginii inferioare a modulelor deasupra solului
 Height of the plinth, 0 without plinth	Înălțimea soclului, 0 fără soclu
@@ -1523,6 +1525,7 @@ LM Studio (on this computer)	LM Studio (pe acest computer)
 Label (grey)	Etichetă (gri)
 Label field	Câmp de etichetă
 Labeling scheme	Schemă de marcare
+Ladder rungs	Trepte de scară
 Landscape	Vedere
 Large dot	Punct mare
 Large points	Puncte mari
@@ -1992,6 +1995,7 @@ Number cores	Numerotare fire
 Number devices	Numerotare dispozitive
 Number of points	Numărul de puncte
 Number of recently used entries	Numărul intrărilor folosite recent
+Number of rungs	Număr de trepte
 Number prefix	Prefix număr
 Number wires	Numerotare conductoare
 Number within the section if the target is in the same section	Număr în secțiune dacă ținta este în aceeași secțiune
@@ -2115,7 +2119,6 @@ Orbit direction	Direcția de rotire
 Orbit the 3D view	Rotirea vederii 3D
 Order	Ordine
 Ordinary cable	Cablu obișnuit
-Origin	Origine
 Origin of the plant	Originea instalației
 Origin x	Origine x
 Origin y	Origine y
@@ -2567,6 +2570,7 @@ Reset	Resetare
 Reset all to the defaults	Resetare totală la valorile implicite
 Reset base point	Resetați punctul de bază
 Reset pane layout	Resetare aranjare panouri
+Reset shield position	Resetează poziția ecranului
 Reset text position	Resetați poziția textului
 Reset the ribbon	Resetarea panglicii
 Reset to automatic placement	Revenire la plasarea automată
@@ -2659,6 +2663,7 @@ Run the simulation first	Porniți mai întâi simularea
 Run the simulation to operate the push buttons and switches on the page and to see which wires are live.	Porniți simularea pentru a acționa butoanele și comutatoarele din pagină și pentru a vedea ce conductoare sunt sub tensiune.
 Run the simulation to record its timing diagram.	Porniți simularea pentru a-i înregistra diagrama de timp.
 Run the simulation to watch the inputs, outputs and variables of the PLC and to set them by hand.	Porniți simularea pentru a urmări intrările, ieșirile și variabilele PLC-ului și pentru a le seta manual.
+Rung numbers of a ladder diagram at any place of a page: cross references name the symbols to the right of a number by it	Numerele treptelor unei scheme în scară în orice loc al unei pagini: referințele încrucișate numesc după el simbolurile din dreapta unui număr
 Runs through {} points	Trece prin {} puncte
 SVG drawing	Desen SVG
 Safety functions of ISO 13849-1: each subsystem (input, logic, output) with the devices of a channel, its category, diagnostic coverage and operations per year. Devices count with PL / PFHd, MTTFd or B10d of their parts.	Funcții de securitate conform ISO 13849-1: fiecare subsistem (intrare, logică, ieșire) cu dispozitivele unui canal, categoria sa, acoperirea diagnosticului și manevrele pe an. Dispozitivele contează cu PL / PFHd, MTTFd sau B10d ale articolelor lor.
@@ -3528,7 +3533,6 @@ Use for all pages	Utilizare pentru toate paginile
 Use key	Folosește cheia
 Use the project's list	Folosește lista proiectului
 Use the title bar of the system	Folosește bara de titlu a sistemului
-Used	Utilizat
 Used by {} pages	Utilizat de {} pagini
 Used on {} of {} pages	Utilizat pe {} din {} pagini
 User / group	Utilizator / grup
@@ -3635,6 +3639,7 @@ Width / height (mm)	Lățime / înălțime (mm)
 Width factor	Factor de lățime
 Width of the left leaf; the right one takes the rest of the front	Lățimea canatului stâng; cel drept ocupă restul feței
 Width of the letters to their usual width (0.8: narrow lettering)	Lățimea literelor față de lățimea lor obișnuită (0,8: scris îngust)
+Width of the row strip	Lățimea benzii de rânduri
 Width × depth	Lățime × adâncime
 Width × height	Lățime × înălțime
 Width × height (mm)	Lățime × înălțime (mm)
@@ -3826,6 +3831,7 @@ with bus cables	cu cabluri de magistrală
 x y	x y
 x y from the base point · @dx dy or @length<angle from the last point · !x y on the page (always mm, also in grid units; degrees counter-clockwise) · Enter on the empty field ends the shape	x y de la punctul de bază · @dx dy sau @lungime<unghi de la ultimul punct · !x y pe pagină (mereu mm, și în unități de grilă; grade în sens antiorar) · Enter în câmpul gol încheie forma
 x {}, z {}	x {}, z {}
+{rung} in the text is the number of the rung.	{rung} în text este numărul treptei.
 {}   {} m east, {} m north of the reference point	{}   {} m est, {} m nord de punctul de referință
 {}  (door)	{}  (ușă)
 {}  (free)	{}  (liber)

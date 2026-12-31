@@ -614,7 +614,6 @@ Cabinet system	Keskuskaappijärjestelmä
 Cabinets	Keskuskaapit
 Cabinets in the room	Kaapit tilassa
 Cable accessories	Kaapelitarvikkeet
-Cable definition	Kaapelimääritys
 Cable definition on page {}	Kaapelimääritys sivulla {}
 Cable definition: draw a line across the wires that are cores of a cable	Kaapelimääritys: piirrä viiva niiden johtojen poikki, jotka ovat kaapelin johtimia
 Cable end reserve	Kaapelin päävara
@@ -658,7 +657,6 @@ Change requests (CSV, JSON)	Muutospyynnöt (CSV, JSON)
 Change the address	Muuta osoite
 Change the project	Muuta projektia
 Change user…	Vaihda käyttäjää…
-Changed	Muutettu
 Changed against the frozen routes:	Muuttunut lukittuihin reitteihin verrattuna:
 Changed by another user before you got the lock	Toinen käyttäjä muutti ennen kuin sait lukituksen
 Changed by another user in the meantime: {}. Your version is kept in the Project server pane.	Toinen käyttäjä muutti tätä sillä välin: {}. Versiosi säilyy Projektipalvelin-ruudussa.
@@ -1355,6 +1353,7 @@ Display language {}	Näyttökieli {}
 Display languages	Näyttökielet
 Display unit; values are stored in SI	Näyttöyksikkö; arvot tallennetaan SI-yksiköissä
 Distance	Etäisyys
+Distance between rungs (mm)	Askelmien väli (mm)
 Distance from devices, rails and busbars	Etäisyys laitteista, kiskoista ja kokoojakiskoista
 Distance in mm	Etäisyys (mm)
 Distance of signals and fluids from power	Signaalien ja fluidien etäisyys teholinjoista
@@ -1503,7 +1502,6 @@ Duplicate page	Monista sivu
 Dwelling units	Asuinhuoneistot
 Dynamic input	Dynaaminen syöttö
 EPLAN master data: {}	EPLAN-perustiedot: {}
-EPLAN symbol libraries	EPLAN-symbolikirjastot
 Each cycle of the simulation is one cycle of the PLC: the simulation waits for it	Jokainen simulaation kierto on yksi PLC:n kierto: simulaatio odottaa sitä
 Each device tag of the column links to its device on a report page	Sarakkeen jokainen laitetunnus linkittää laitteeseensa raporttisivulla
 Each example builds on the one before and shows more of the features.	Jokainen esimerkki rakentuu edellisen päälle ja näyttää enemmän toiminnoista.
@@ -1529,7 +1527,6 @@ Eaves	Räystäs
 Edge length of the routing grid: smaller is finer and slower	Reititysruudukon sivun pituus: pienempi on tarkempi ja hitaampi
 Edge the door is hinged at, seen from the front: the 3D view opens the door there and the door wires run over it	Reuna, johon ovi on saranoitu, edestä katsottuna: 3D-näkymä avaa oven siitä ja oven johdot kulkevat sen yli
 Edge the swing frame is hinged at, seen from the front: its wires cross to the cabinet there	Reuna, jossa kääntökehyksen saranat ovat, edestä katsottuna: siinä sen johtimet siirtyvät kaappiin
-Edit cover sheet layout	Muokkaa kansilehden asettelua
 Edit date, author and description	Muokkaa päivämäärää, tekijää ja kuvausta
 Edit in table	Muokkaa taulukossa
 Edit in table…	Muokkaa taulukossa…
@@ -1785,7 +1782,6 @@ Format…	Muoto…
 Formboard drawing of the harness to scale with branch lengths and the pin tables of the connectors	Johtosarjan naulalautapiirustus mittakaavassa haarojen pituuksineen ja liittimien nastataulukoineen
 Formboard length	Kaapelointitaulun pituus
 Forms	Lomakkeet
-Forms and frames	Lomakkeet ja kehykset
 Formula	Kaava
 Formulas	Kaavat
 Form…	Lomake…
@@ -1950,6 +1946,7 @@ Height above sea level	Korkeus merenpinnasta
 Height above the floor	Korkeus lattiasta
 Height above the plate	Korkeus levyn yläpuolella
 Height of its lower edge above the floor: a shelf on a wall, a cabinet that hangs	Sen alareunan korkeus lattiasta: hylly seinällä, roikkuva kaappi
+Height of the column strip	Sarakenauhan korkeus
 Height of the eyes	Silmien korkeus
 Height of the lower edge of the modules above the ground	Moduulien alareunan korkeus maasta
 Height of the plinth, 0 without plinth	Sokkelin korkeus, 0 ilman sokkelia
@@ -2918,6 +2915,7 @@ Number of entries	Tietueiden määrä
 Number of objects	Objektien määrä
 Number of points	Pisteiden määrä
 Number of recently used entries	Viimeksi käytettyjen kohteiden määrä
+Number of rungs	Askelmien määrä
 Number prefix	Numeron etuliite
 Number the rows as rungs	Numeroi rivit askelmina
 Number the slots	Numeroi paikat
@@ -3076,7 +3074,6 @@ Orbit the 3D view	Kierrä 3D-näkymää
 Order	Järjestys
 Order follows the line start. Existing assignments stay in place.	Järjestys seuraa viivan alkupäätä. Aiemmat kohdistukset säilyvät.
 Ordinary cable	Tavallinen kaapeli
-Origin	Alkuperä
 Origin of the building's floor plan in the plant; its rooms move with it	Rakennuksen pohjapiirroksen origo laitoksessa; sen tilat siirtyvät mukana
 Origin of the plant	Laitoksen origo
 Origin x	Origo x
@@ -3751,6 +3748,7 @@ Reset base point	Palauta peruspiste
 Reset database	Palauta tietokanta
 Reset pane layout	Palauta paneelien asettelu
 Reset parts database…	Palauta osatietokanta…
+Reset shield position	Palauta suojavaipan sijainti
 Reset text position	Palauta tekstin paikka
 Reset the parts database? Its {} parts are dropped and the example catalog is restored.	Palautetaanko osatietokanta? Sen {} osaa poistetaan ja esimerkkiluettelo palautetaan.
 Reset the ribbon	Palauta valintanauha
@@ -3869,6 +3867,7 @@ Run the simulation first	Käynnistä ensin simulaatio
 Run the simulation to operate the push buttons and switches on the page and to see which wires are live.	Käynnistä simulaatio, niin voit käyttää sivun painikkeita ja kytkimiä ja nähdä, mitkä johdot ovat jännitteisiä.
 Run the simulation to record its timing diagram.	Käynnistä simulaatio tallentaaksesi sen ajoituskaavion.
 Run the simulation to watch the inputs, outputs and variables of the PLC and to set them by hand.	Käynnistä simulaatio seurataksesi PLC:n tuloja, lähtöjä ja muuttujia ja asettaaksesi niitä käsin.
+Rung numbers of a ladder diagram at any place of a page: cross references name the symbols to the right of a number by it	Tikapuukaavion askelmien numerot missä tahansa sivun kohdassa: ristiviittaukset nimeävät numeron oikealla puolella olevat symbolit sen mukaan
 Rung {}	Askelma {}
 Runs through {} points	Kulkee {} pisteen kautta
 SVG drawing	SVG-piirustus
@@ -5245,7 +5244,6 @@ Use plugin default	Käytä laajennuksen oletusta
 Use saved sign-in	Käytä tallennettua kirjautumista
 Use the project's list	Käytä projektin luetteloa
 Use the title bar of the system	Käytä järjestelmän otsikkopalkkia
-Used	Käytetty
 Used by {} pages	Käytössä {} sivulla
 Used on {} of {} pages	Käytössä {} sivulla {} sivusta
 User / group	Käyttäjä / ryhmä
@@ -5382,6 +5380,7 @@ Width along the eaves and length up the slope	Leveys räystään suuntaisesti ja
 Width factor	Leveyskerroin
 Width of the left leaf; the right one takes the rest of the front	Vasemman lehden leveys; oikea vie loput etupuolesta
 Width of the letters to their usual width (0.8: narrow lettering)	Kirjainten leveys suhteessa niiden tavalliseen leveyteen (0,8: kapea teksti)
+Width of the row strip	Rivinauhan leveys
 Width × depth	Leveys × syvyys
 Width × height	Leveys × korkeus
 Width × height (mm)	Leveys × korkeus (mm)
@@ -5654,6 +5653,7 @@ x y	x y
 x y from the base point · @dx dy or @length<angle from the last point · !x y on the page (always mm, also in grid units; degrees counter-clockwise) · Enter on the empty field ends the shape	x y peruspisteestä · @dx dy tai @pituus<kulma viimeisestä pisteestä · !x y sivulla (aina mm, myös ruudukon yksiköissä; astetta vastapäivään) · Enter tyhjässä kentässä päättää muodon
 x {} mm, z {} mm	x {} mm, z {} mm
 x {}, z {}	x {}, z {}
+{rung} in the text is the number of the rung.	{rung} tekstissä on askelman numero.
 {}   {} m east, {} m north of the reference point	{}   {} m itään, {} m pohjoiseen vertailupisteestä
 {}  (door)	{}  (ovi)
 {}  (free)	{}  (vapaa)
