@@ -1102,6 +1102,8 @@ fn views_of_a_mounting_page_are_placed_and_scaled() {
     set(&mut s, serde_json::json!({ "view": 1, "dimension": "none", "title": "Plate", "title_below": "35 kg" })).unwrap();
     assert_eq!((views(&s)[0].title.as_deref(), views(&s)[0].title_below.as_str()), (Some("Plate"), "35 kg"));
     set(&mut s, serde_json::json!({ "view": 1, "title": "auto" })).unwrap();
+    assert_eq!(views(&s)[0].title.as_deref(), Some("{default}"), "the name of the face, whatever the page has");
+    set(&mut s, serde_json::json!({ "view": 1, "title": "default" })).unwrap();
     assert_eq!(views(&s)[0].title, None);
     assert!(views(&s)[0].dims.is_empty());
     set(&mut s, serde_json::json!({ "view": 1, "region": "all" })).unwrap();
@@ -1139,7 +1141,7 @@ fn the_dimensions_and_gaps_of_mounting_views_are_set() {
         run(s, command, a)
     };
     go(&mut s, "set_mounting_view", serde_json::json!({ "view": 1, "dimension": "0,0,300,0", "overall_dimensions": true, "overall_width": "top,8", "overall_height": "right" })).unwrap();
-    let set = serde_json::json!({ "view": 1, "dimension": "1", "color": "#ff0000", "text_height": 3.5, "decimals": "2", "text": "Rail", "offset": 9 });
+    let set = serde_json::json!({ "view": 1, "dimension": "1", "color": "#ff0000", "text_height": "3.5", "decimals": "2", "text": "Rail", "offset": 9 });
     go(&mut s, "set_mounting_dimension", set).unwrap();
     let v = page(&s).mounting_views[0].clone();
     let dim = &v.dims[0];

@@ -362,7 +362,7 @@ pub static TABS: &[Tab] = &[
         title: tr_const!("Mounting layout"),
         key_tip: 'B',
         context: true,
-        groups: &[g("views", tr_const!("Views"), &[L(C::MountingViewAdd), L(C::MountingDetail), S(C::MountingCrop), L(C::MountingViewDimension), L(C::MountingViewsAutomatic), L(C::MountingTags), L(C::MountingTagLegend), L(C::MountingTagHeight), S(C::MountingIndependent), S(C::PageProperties)])],
+        groups: &[g("views", tr_const!("Views"), &[L(C::MountingViewAdd), L(C::MountingDetail), S(C::MountingCrop), L(C::MountingViewDimension), L(C::MountingViewsAutomatic), L(C::MountingTags), L(C::MountingTagLegend), L(C::MountingTagHeight), S(C::MountingIndependent)])],
     },
 ];
 

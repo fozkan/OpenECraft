@@ -8,6 +8,7 @@ use rstar::{RTree, RTreeObject, AABB};
 
 use crate::geom::{dist_to_segment, p, P, R};
 use crate::graphics;
+pub use crate::graphics::SnapKind;
 use crate::model::{PageGraphics, Project, ShapeKind};
 use crate::render;
 
@@ -53,41 +54,6 @@ pub struct Near([Vec<usize>; KINDS]);
 impl Near {
     pub fn of(&self, kind: Kind) -> &[usize] {
         &self.0[kind as usize]
-    }
-}
-
-/// One kind of object snap.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub enum SnapKind {
-    Endpoint,
-    Intersection,
-    Midpoint,
-    Centre,
-    /// Foot of the perpendicular from the last point.
-    Perpendicular,
-    /// Where a line from the last point touches a circle or arc.
-    Tangent,
-}
-
-impl SnapKind {
-    pub const ALL: [SnapKind; 6] =
-        [SnapKind::Endpoint, SnapKind::Midpoint, SnapKind::Intersection, SnapKind::Perpendicular, SnapKind::Tangent, SnapKind::Centre];
-
-    /// English name (translate with `tr`).
-    pub const fn name(self) -> &'static str {
-        use openecraft_i18n::tr_const;
-        match self {
-            SnapKind::Endpoint => tr_const!("Endpoint"),
-            SnapKind::Midpoint => tr_const!("Midpoint"),
-            SnapKind::Intersection => tr_const!("Intersection"),
-            SnapKind::Perpendicular => tr_const!("Perpendicular"),
-            SnapKind::Tangent => tr_const!("Tangent"),
-            SnapKind::Centre => tr_const!("Centre point"),
-        }
-    }
-
-    fn bit(self) -> u8 {
-        1 << self as u8
     }
 }
 

@@ -5,7 +5,7 @@ use super::{view_part, Draw, Ink};
 use crate::geom::{p, P, R};
 use crate::graphics;
 use crate::model::{DimEnd, DimKind, DimLook, DimRef, DimSide, Dimension, FaceDim, FaceView, OverallDim, Page, Project, VAnchor};
-use crate::spatial::SnapKind;
+use crate::graphics::SnapKind;
 use crate::symbols::Anchor;
 use crate::text::TextStyle;
 use crate::panel::{Enclosure, EnclosureExt};

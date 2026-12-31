@@ -150,7 +150,7 @@ fn place(ui: &mut egui::Ui, page: &MountingDefaults, views: &mut [FaceView], i: 
 
 fn scale(ui: &mut egui::Ui, prj: &Project, kind: PageKind, page: &MountingDefaults, views: &mut [FaceView], i: usize) {
     let mut scale = views[i].scale;
-    if ui.add(egui::DragValue::new(&mut scale).speed(0.1).range(0.1..=1000.0).max_decimals(1).prefix("1 : ")).changed() {
+    if ui.add(egui::DragValue::new(&mut scale).speed(0.1).range(0.1..=1000.0).clamp_existing_to_range(false).max_decimals(1).prefix("1 : ")).changed() {
         face_views::scale_to(prj, kind, page, views, i, scale);
     }
 }
