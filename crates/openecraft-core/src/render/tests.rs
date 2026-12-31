@@ -3960,7 +3960,7 @@ fn one_face_alone_keeps_its_region_when_its_view_is_placed() {
 }
 
 #[test]
-fn a_label_wider_than_the_region_is_made_to_fit() {
+fn a_label_without_room_in_the_region_is_left_out() {
     let mut prj = crate::sample::demo_project();
     let pi = prj.pages.iter().position(|p| matches!(p.kind, PageKind::Mounting(_))).unwrap();
     let id = prj.pages[pi].kind.enclosure().unwrap();
@@ -3974,7 +3974,8 @@ fn a_label_wider_than_the_region_is_made_to_fit() {
     let mut d = Rec::default();
     draw_page(&mut d, &prj, &an.index, &an, pi, &Opts::default());
     let inside: Vec<_> = d.texts.iter().filter(|t| r.contains(t.0)).collect();
-    assert!(!inside.is_empty() && inside.iter().all(|t| text_width(&t.1, t.2) <= r.width().max(r.height())), "{inside:?}");
+    assert!(inside.iter().all(|t| text_width(&t.1, t.2) <= r.width().max(r.height())), "{inside:?}");
+    assert!(!inside.iter().any(|t| t.1.contains("40 ")), "{inside:?}");
 }
 
 #[test]

@@ -83,9 +83,17 @@ fn moved_inside(auto: &Auto, of: R, r: R) -> Option<(P, f32)> {
 /// The text height of the label of a rail, duct or busbar in a view that shows a part of a face, at most, mm.
 const PART_LABEL: f32 = 3.0;
 
-/// The label of a rail, duct or busbar in the window `r` of the page: on the longest stretch that is free and shown.
-/// Its place along the item, its text and its height; none where no stretch has room.
+/// The label of a rail, duct or busbar in the window `r` of the page: where it stands on the whole face when that lies in
+/// the window, else on the longest stretch that is free and shown. Its place along the item, its text and its height; none where no stretch has room.
 fn profile_label_in(e: &Enclosure, it: &PanelItem, r: R, tf: &dyn Fn(f32, f32) -> P, k: f32, units: LayoutUnits) -> Option<(f32, String, f32)> {
+    let usual = profile_label_place(e, it, k, units).filter(|(t, text, size)| {
+        let half = super::text_width(text, *size) / 2.0;
+        let (c, half) = if it.horizontal() { (tf(*t, it.y + it.h / 2.0), p(half, size / 2.0)) } else { (tf(it.x + it.w / 2.0, *t), p(size / 2.0, half)) };
+        r.contains(c - half) && r.contains(c + half)
+    });
+    if usual.is_some() {
+        return usual;
+    }
     let (a, b) = (tf(it.x, it.y), tf(it.x + it.w, it.y + it.h));
     // The part of `len` shown, from `a` to `b` on the page; a face seen from the other side runs backwards.
     let shown = |a: f32, b: f32, lo: f32, hi: f32, len: f32| {
