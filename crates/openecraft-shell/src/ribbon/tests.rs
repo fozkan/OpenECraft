@@ -18,9 +18,9 @@ fn tabs_and_groups_have_unique_keys_and_tips() {
 }
 
 #[test]
-fn context_tabs_are_the_layout_space_the_wiring_the_simulation_and_the_lighting() {
+fn context_tabs_are_the_layout_space_the_wiring_the_simulation_the_lighting_and_the_mounting_layout() {
     let ctx: Vec<TabId> = TABS.iter().filter(|t| t.context).map(|t| t.id).collect();
-    assert_eq!(ctx, vec![TabId::LayoutSpace, TabId::Wiring, TabId::Simulation, TabId::Lighting]);
+    assert_eq!(ctx, vec![TabId::LayoutSpace, TabId::Wiring, TabId::Simulation, TabId::Lighting, TabId::MountingPage]);
 }
 
 #[test]

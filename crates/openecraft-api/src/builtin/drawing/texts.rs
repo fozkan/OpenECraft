@@ -76,7 +76,7 @@ pub(super) fn list_text_fields(prj: &Project, a: &Args) -> Result<Value, String>
 }
 
 pub(super) fn move_text(prj: &mut Project, a: &Args) -> Result<Value, String> {
-    let i = editable(prj, a.req("page"))?;
+    let i = drawable(prj, a.req("page"))?;
     let f = field_of(prj, i, a)?;
     let (dx, dy) = (num_in(a, "dx", -10_000.0, 10_000.0)?.unwrap_or(0.0), num_in(a, "dy", -10_000.0, 10_000.0)?.unwrap_or(0.0));
     text_fields::move_by(prj, i, f.owner, f.key, p(dx, dy));
@@ -86,7 +86,7 @@ pub(super) fn move_text(prj: &mut Project, a: &Args) -> Result<Value, String> {
 }
 
 pub(super) fn format_text(prj: &mut Project, a: &Args) -> Result<Value, String> {
-    let i = editable(prj, a.req("page"))?;
+    let i = drawable(prj, a.req("page"))?;
     let f = field_of(prj, i, a)?;
     let anchor = match a.str("align") {
         None => None,
@@ -125,7 +125,7 @@ pub(super) fn format_text(prj: &mut Project, a: &Args) -> Result<Value, String> 
 }
 
 pub(super) fn reset_text(prj: &mut Project, a: &Args) -> Result<Value, String> {
-    let i = editable(prj, a.req("page"))?;
+    let i = drawable(prj, a.req("page"))?;
     if a.str("field").is_none() {
         let id = a.int("id").unwrap_or_default() as u64;
         if !prj.pages[i].symbols.iter().any(|s| s.id == id) {
@@ -140,7 +140,7 @@ pub(super) fn reset_text(prj: &mut Project, a: &Args) -> Result<Value, String> {
 }
 
 pub(super) fn copy_text_settings(prj: &mut Project, a: &Args) -> Result<Value, String> {
-    let i = editable(prj, a.req("page"))?;
+    let i = drawable(prj, a.req("page"))?;
     let from = a.int("id").unwrap_or_default() as u64;
     let to: BTreeSet<u64> = a.ids("ids").into_iter().filter(|id| *id != from).collect();
     if let Some(id) = std::iter::once(&from).chain(&to).find(|id| !prj.pages[i].symbols.iter().any(|s| s.id == **id)) {

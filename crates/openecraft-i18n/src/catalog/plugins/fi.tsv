@@ -1292,7 +1292,6 @@ Lists the fluid devices with solenoids or links and the electrical devices linke
 Lists the fluid netlist: each hose line with its line kind (pressure, working, return, pilot …), medium, size and the ports with their function	Luettelee fluidiverkkoluettelon: jokainen letkulinja linjatyyppeineen (paine, työ, paluu, ohjaus …), väliaineineen, kokoineen ja portteineen toimintoineen
 Lists the function definitions with category, function template kind, letter, default symbol and usage	Luettelee toimintomäärittelyt sekä niiden luokan, toimintomallin lajin, tunnuskirjaimen, oletussymbolin ja käytön
 Lists the function templates of a device's parts that no placed function fills, each with its number among the templates of the parts	Luettelee laitteen osien toimintomallit, joita mikään sijoitettu toiminto ei täytä, kunkin järjestyksellään osien mallien joukossa
-Lists the functions of a part of the project in their order: number, kind, connection points, description, the symbol each names and which one is marked as the default	Listaa projektin osan toiminnot järjestyksessä: numero, laji, liitäntäpisteet, kuvaus, kunkin nimeämä symboli ja mikä niistä on merkitty oletukseksi
 Lists the harnesses with wires, connectors, wire length, bundle diameter and where their 3D topology comes from	Luettelee johtosarjat johtimineen, liittimineen, johdinpituuksineen, nipun halkaisijoineen ja 3D-topologian lähteineen
 Lists the hoses and pipes (connections between fluid ports) with medium, nominal size, colour and length	Luettelee letkut ja putket (fluidiporttien väliset yhteydet) väliaineineen, nimelliskokoineen, väreineen ja pituuksineen
 Lists the import schemes of the project: how the columns of a file of another system become devices (import_into scheme)	Luettelee projektin tuontikaaviot: miten toisen järjestelmän tiedoston sarakkeet muunnetaan laitteiksi (import_into scheme)
@@ -1464,7 +1463,7 @@ Model view: how far the parts move apart (0: not exploded, 1: twice as far from 
 Model view: leave out what lies before the section plane instead	Mallinäkymä: jätä sen sijaan pois se, mikä on leikkaustason edessä
 Model view: the axis (x, y or z) of the plane the model is cut at; none: no section	Mallinäkymä: akseli (x, y tai z), jonka tasolla malli leikataan; none: ei leikkausta
 Model view: the axis (x, y or z) the parts move apart along	Mallinäkymä: akseli (x, y tai z), jota pitkin osat siirtyvät erilleen
-Model view: the direction its first view looks from: front, back, left, right, top or iso (set_model_view for further views)	Mallinäkymä: ensimmäisen näkymän katselusuunta: front, back, left, right, top tai iso (lisänäkymiin set_model_view)
+Model view: the direction its first view looks from: front, back, left, right, top, bottom or iso (set_model_view for further views)	Mallinäkymä: ensimmäisen näkymän katselusuunta: front, back, left, right, top, bottom tai iso (lisänäkymiin set_model_view)
 Model view: the whole line-up the enclosure is bayed in instead of the enclosure alone	Mallinäkymä: koko rivitys, johon kotelo kuuluu, pelkän kotelon sijaan
 Model view: where the section plane cuts its axis in mm (what lies beyond is left out)	Mallinäkymä: kohta, jossa leikkaustaso leikkaa akselinsa millimetreinä (sen takana oleva jätetään pois)
 Modification time of the linked file, seconds since 1970	Linkitetyn tiedoston muokkausaika, sekunteja vuodesta 1970
@@ -2804,7 +2803,7 @@ The definition as JSON with its name (snake_case) and title: root (page, device,
 The definition as JSON: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety, rule_check, inspection_circuit, inspection_source, inspection_item, load, power_supply_load or assembly), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total	Määritys JSON-muodossa: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety, rule_check, inspection_circuit, inspection_source, inspection_item, load, power_supply_load tai assembly), filter, each, sorts (format, descending) ja columns (header, format, width, optional, aggregate, tags, device_links), groups, total
 The design specification as a sheet (CSV, ; separated): rows name, description, company, date, then a header row tag;description;kind;starter;power_kw and one load per row	Suunnittelumäärittely taulukkona (CSV, ;-eroteltu): rivit name, description, company, date, sitten otsikkorivi tag;description;kind;starter;power_kw ja yksi kuorma riviä kohden
 The devices do not fit onto rail {}	Laitteet eivät mahdu kiskolle {}
-The direction the view looks from: front, back, left, right, top or iso	Näkymän katselusuunta: front, back, left, right, top tai iso
+The direction the view looks from: front, back, left, right, top, bottom or iso	Näkymän katselusuunta: front, back, left, right, top, bottom tai iso
 The door of {} has {} leaves: name one with leaf	Kohteen {} ovessa on {} ovilehteä: nimeä yksi parametrilla leaf
 The drawing as DXF text	Piirustus DXF-tekstinä
 The elements in their order: objects of the kind separator with a text, or of the kind counter with its characters (empty: numeric), width and filler	Elementit järjestyksessään: tyypin separator objektit teksteineen tai tyypin counter objektit merkkeineen (tyhjä: numeerinen), leveyden ja täytemerkin kanssa
@@ -3183,7 +3182,7 @@ Unknown value for per: {} (connection or wire)	Tuntematon per-arvo: {} (connecti
 Unknown value for reuse: {} (never or fill_gaps)	Tuntematon arvo parametrille reuse: {} (never tai fill_gaps)
 Unknown value {} for {}	Tuntematon arvo {} parametrille {}
 Unknown vertical anchor: {}	Tuntematon pystyankkuri: {}
-Unknown view: {} (front, back, left, right, top or iso)	Tuntematon näkymä: {} (front, back, left, right, top tai iso)
+Unknown view: {} (front, back, left, right, top, bottom or iso)	Tuntematon näkymä: {} (front, back, left, right, top, bottom tai iso)
 Unknown way of opening: {}	Tuntematon avautumistapa: {}
 Unknown wire colour {} (IEC 60757: {})	Tuntematon johtoväri {} (IEC 60757: {})
 Unknown wire colour {} (IEC 60757: {}; project: {})	Tuntematon johtoväri {} (IEC 60757: {}; projekti: {})

@@ -1065,3 +1065,122 @@ fn a_repair_that_is_the_users_choice_is_no_quick_fix() {
     prj.devices.entry("-ZZ-K2".into()).or_default().parts.push(openecraft_core::model::PartRef { number: "zz.k1".into(), id, ..Default::default() });
     assert_eq!(fixes(&prj, "part_number_case"), [false]);
 }
+
+#[test]
+fn views_of_a_mounting_page_are_placed_and_scaled() {
+    use crate::builtin::testing::*;
+    use openecraft_core::model::PageKind;
+    let mut prj = demo_project();
+    let (id, pid) = (prj.layout.enclosures[0].id, prj.new_id());
+    prj.pages.push(openecraft_core::model::Page::new(pid, "ML1", "", PageKind::Mounting(id)));
+    let mut s = with_project(prj);
+    let views = |s: &Session| s.project().unwrap().pages.iter().find(|p| p.name == "ML1").unwrap().mounting_views.clone();
+    let set = |s: &mut Session, v: serde_json::Value| {
+        let mut a = serde_json::json!({ "page": "ML1" });
+        a.as_object_mut().unwrap().extend(v.as_object().unwrap().clone());
+        run(s, "set_mounting_view", a)
+    };
+    set(&mut s, serde_json::json!({ "face": "roof", "at": "300,50" })).unwrap();
+    let n = views(&s).len();
+    assert!(n > 1, "the views the page showed stay");
+    // One scale for the views of the enclosure, but for one that stands for itself.
+    set(&mut s, serde_json::json!({ "face": "bottom", "at": "300,120", "independent": true, "scale": 5 })).unwrap();
+    let before = views(&s);
+    set(&mut s, serde_json::json!({ "view": n, "scale": 40 })).unwrap();
+    let after = views(&s);
+    assert!(after[..n].iter().all(|v| v.scale == 40.0) && after[n] == before[n], "{after:?}");
+    assert_eq!(after[n - 1].at, [300.0, 50.0], "the others move around the view named");
+    set(&mut s, serde_json::json!({ "view": n, "at": "310,60" })).unwrap();
+    assert_eq!((views(&s)[n - 1].at, views(&s)[0].at), ([310.0, 60.0], after[0].at));
+    assert!(set(&mut s, serde_json::json!({ "face": "door", "enclosure": "+NONE" })).is_err());
+    set(&mut s, serde_json::json!({ "view": 1, "region": "0,100,400,300" })).unwrap();
+    assert_eq!(views(&s)[0].region, Some([0.0, 100.0, 400.0, 300.0]));
+    assert!(set(&mut s, serde_json::json!({ "view": 1, "region": "0,100,400" })).is_err());
+    set(&mut s, serde_json::json!({ "view": 1, "dimension": "0,100,350,100", "overall_dimensions": true })).unwrap();
+    assert!(views(&s)[0].overall && openecraft_core::render::face_dims::length(&views(&s)[0].dims[0]) == 350.0);
+    assert!(set(&mut s, serde_json::json!({ "view": 1, "dimension": "0,100,350" })).is_err());
+    set(&mut s, serde_json::json!({ "view": 1, "dimension": "none", "title": "Plate", "title_below": "35 kg" })).unwrap();
+    assert_eq!((views(&s)[0].title.as_deref(), views(&s)[0].title_below.as_str()), (Some("Plate"), "35 kg"));
+    set(&mut s, serde_json::json!({ "view": 1, "title": "auto" })).unwrap();
+    assert_eq!(views(&s)[0].title, None);
+    assert!(views(&s)[0].dims.is_empty());
+    set(&mut s, serde_json::json!({ "view": 1, "region": "all" })).unwrap();
+    assert_eq!(views(&s)[0].region, None);
+    set(&mut s, serde_json::json!({ "view": n + 1, "remove": true })).unwrap();
+    assert_eq!(views(&s).len(), n);
+    for wrong in [serde_json::json!({ "face": "sideways" }), serde_json::json!({ "at": "1,2" }), serde_json::json!({ "view": 1, "scale": 0 }), serde_json::json!({ "view": 1, "at": "1" })] {
+        assert!(set(&mut s, wrong.clone()).is_err(), "{wrong}");
+    }
+    run(&mut s, "set_page", serde_json::json!({ "page": "ML1", "tag_legend_at": "20,60" })).unwrap();
+    assert_eq!(run(&mut s, "get_page", serde_json::json!({ "page": "ML1" })).unwrap()["tag_legend_at"], serde_json::json!([20.0, 60.0]));
+    set(&mut s, serde_json::json!({ "view": 1, "hide": "devices, tags", "numbers": false, "tag_height": 2.5, "door_outline": true })).unwrap();
+    let v = views(&s)[0].clone();
+    assert!(v.hide_devices && !v.hide_profiles && v.hide_tags && v.own_tags && v.door_outline && v.tag_height == Some(2.5));
+    assert!(set(&mut s, serde_json::json!({ "view": 1, "hide": "doors" })).is_err());
+    let (count, scale) = (views(&s).len(), views(&s)[0].scale);
+    set(&mut s, serde_json::json!({ "face": "plate", "region": "0,0,200,150", "detail": "A", "scale": 4 })).unwrap();
+    let v = views(&s)[count].clone();
+    assert!(v.independent && v.detail == "A" && v.scale == 4.0 && views(&s)[0].scale == scale);
+    run(&mut s, "set_page", serde_json::json!({ "page": "ML1", "mounting_face": "all" })).unwrap();
+    assert!(views(&s).is_empty(), "automatic again");
+}
+
+#[test]
+fn the_dimensions_and_gaps_of_mounting_views_are_set() {
+    use crate::builtin::testing::{run, with_project, Session};
+    use openecraft_core::model::{DimKind, DimSide};
+    let mut prj = demo_project();
+    let (id, pid) = (prj.layout.enclosures[0].id, prj.new_id());
+    prj.pages.push(openecraft_core::model::Page::new(pid, "ML1", "", openecraft_core::model::PageKind::Mounting(id)));
+    let mut s = with_project(prj);
+    let page = |s: &Session| s.project().unwrap().pages.iter().find(|p| p.name == "ML1").unwrap().clone();
+    let go = |s: &mut Session, command: &str, mut a: serde_json::Value| {
+        a["page"] = serde_json::json!("ML1");
+        run(s, command, a)
+    };
+    go(&mut s, "set_mounting_view", serde_json::json!({ "view": 1, "dimension": "0,0,300,0", "overall_dimensions": true, "overall_width": "top,8", "overall_height": "right" })).unwrap();
+    let set = serde_json::json!({ "view": 1, "dimension": "1", "color": "#ff0000", "text_height": 3.5, "decimals": "2", "text": "Rail", "offset": 9 });
+    go(&mut s, "set_mounting_dimension", set).unwrap();
+    let v = page(&s).mounting_views[0].clone();
+    let dim = &v.dims[0];
+    assert!((v.overall_width.side, v.overall_width.offset, v.overall_height.side) == (Some(DimSide::Far), Some(8.0), Some(DimSide::Far)));
+    assert!(dim.look.color == Some([255, 0, 0]) && dim.look.height == Some(3.5) && dim.look.decimals == Some(openecraft_core::model::Decimals::Places(2)) && dim.look.text == "Rail" && dim.offset == 9.0);
+    go(&mut s, "set_mounting_dimension", serde_json::json!({ "view": 1, "dimension": "1", "points": "0,0,300,400", "direction": "vertical", "color": "default" })).unwrap();
+    let dim = page(&s).mounting_views[0].dims[0].clone();
+    assert!(dim.kind == DimKind::Vertical && dim.look.color.is_none());
+    for wrong in [serde_json::json!({ "view": 1, "dimension": "5" }), serde_json::json!({ "view": 1, "dimension": "width", "points": "0,0,1,1" }), serde_json::json!({ "view": 1, "dimension": "1", "decimals": "9" })] {
+        assert!(go(&mut s, "set_mounting_dimension", wrong.clone()).is_err(), "{wrong}");
+    }
+    go(&mut s, "set_mounting_dimension", serde_json::json!({ "view": 1, "dimension": "width", "remove": true })).unwrap();
+    go(&mut s, "set_mounting_dimension", serde_json::json!({ "view": 1, "dimension": "1", "remove": true })).unwrap();
+    let v = page(&s).mounting_views[0].clone();
+    assert!(v.overall_width.side == Some(DimSide::None) && v.dims.is_empty());
+    go(&mut s, "set_mounting_view", serde_json::json!({ "view": 1, "horizontal_gap": "20", "vertical_gap": "10" })).unwrap();
+    assert!(page(&s).mounting_views.iter().all(|v| v.gaps == [Some(openecraft_core::model::Gap::Mm(20.0)), Some(openecraft_core::model::Gap::Mm(10.0))]));
+    go(&mut s, "set_page", serde_json::json!({ "enclosure_info": false, "show_scale": false })).unwrap();
+    assert!(page(&s).hide_enclosure_info && page(&s).hide_scale);
+    let defaults = serde_json::json!({ "title": "{enclosure}", "smallest_tag": "1.2", "tag_orientation": "vertical", "overall_height": "right,9", "unit": "m", "decimals": "auto" });
+    go(&mut s, "set_mounting_defaults", defaults).unwrap();
+    let d = page(&s).mounting_defaults;
+    assert_eq!((d.title.as_deref(), d.tag_min, d.overall_height.side, d.overall_height.offset, d.look.unit), (Some("{enclosure}"), Some(1.2), Some(DimSide::Far), Some(9.0), Some(openecraft_core::model::DimUnit::M)));
+    go(&mut s, "set_mounting_defaults", serde_json::json!({ "title": "default", "unit": "default", "overall_height": "default" })).unwrap();
+    let d = page(&s).mounting_defaults;
+    assert!(d.title.is_none() && d.look.unit.is_none() && d.overall_height == Default::default() && d.tag_min == Some(1.2));
+    for wrong in [serde_json::json!({ "unit": "km" }), serde_json::json!({ "tag_orientation": "up" }), serde_json::json!({ "smallest_tag": "0.1" })] {
+        assert!(go(&mut s, "set_mounting_defaults", wrong.clone()).is_err(), "{wrong}");
+    }
+    go(&mut s, "set_mounting_defaults", serde_json::json!({ "horizontal_gap": "none", "vertical_gap": "12", "name_height": "3.5", "name_color": "#0000ff", "plate_height": "2", "line_end": "dot", "line_end_size": "3" })).unwrap();
+    let d = page(&s).mounting_defaults;
+    assert_eq!((d.title_height, d.plate_height, d.look.end, d.look.end_size), (Some(3.5), Some(2.0), Some(openecraft_core::model::DimEnd::Dot), Some(3.0)));
+    assert_eq!(d.title_color, Some([0, 0, 255]));
+    assert!(go(&mut s, "set_mounting_defaults", serde_json::json!({ "line_end": "star" })).is_err());
+    assert_eq!(page(&s).mounting_defaults.gaps, [Some(openecraft_core::model::Gap::Placed), Some(openecraft_core::model::Gap::Mm(12.0))]);
+    // Texts and graphics, but no symbols and wires.
+    go(&mut s, "add_text", serde_json::json!({ "x": 50, "y": 50, "text": "Note" })).unwrap();
+    assert_eq!(page(&s).texts.len(), 1);
+    assert!(go(&mut s, "add_wire", serde_json::json!({ "x1": 0, "y1": 0, "x2": 10, "y2": 0 })).is_err());
+    // Without its last view the page has its automatic places again.
+    while !page(&s).mounting_views.is_empty() {
+        go(&mut s, "set_mounting_view", serde_json::json!({ "view": 1, "remove": true })).unwrap();
+    }
+}

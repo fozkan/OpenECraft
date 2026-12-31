@@ -331,6 +331,14 @@ pub enum PropRef {
     PageType,
     /// The one face a mounting layout page shows; added after `PageType` for the same reason.
     PageMountingFace,
+    /// The views of a mounting layout page placed by hand; added after `PageMountingFace` for the same reason.
+    PageMountingViews,
+    /// Where the legend of a mounting layout page stands; added after `PageMountingViews` for the same reason.
+    PageTagLegendAt,
+    /// What a mounting layout page leaves out; added after `PageTagLegendAt` for the same reason.
+    PageHideEnclosureInfo,
+    PageHideScale,
+    PageMountingDefaults,
     SymbolTag,
     SymbolLabel,
     SymbolFunctionText,
@@ -355,11 +363,15 @@ pub enum Value {
     Map(std::collections::BTreeMap<String, String>),
     Plan(Box<PlanView>),
     Model(Box<ModelView>),
+    FaceViews(Vec<FaceView>),
+    MountingDefaults(Box<MountingDefaults>),
+    /// A place in mm; none: the automatic one.
+    Place(Option<[f32; 2]>),
 }
 
 impl PropRef {
     /// The fields of a page.
-    pub const PAGE: [PropRef; 18] = [
+    pub const PAGE: [PropRef; 23] = [
         PropRef::PageName,
         PropRef::PageDescription,
         PropRef::PageSection,
@@ -378,6 +390,11 @@ impl PropRef {
         PropRef::PageModel,
         PropRef::PageType,
         PropRef::PageMountingFace,
+        PropRef::PageMountingViews,
+        PropRef::PageTagLegendAt,
+        PropRef::PageHideEnclosureInfo,
+        PropRef::PageHideScale,
+        PropRef::PageMountingDefaults,
     ];
 
     pub(crate) fn kind(self) -> ObjectKind {
@@ -405,6 +422,11 @@ impl PropRef {
             PropRef::PageModel => Value::Model(Box::new(pg.model.clone())),
             PropRef::PageType => Value::Text(pg.type_key.clone()),
             PropRef::PageMountingFace => Value::Text(pg.mounting_face.map(|f| f.key().to_string()).unwrap_or_default()),
+            PropRef::PageMountingViews => Value::FaceViews(pg.mounting_views.clone()),
+            PropRef::PageTagLegendAt => Value::Place(pg.tag_legend_at),
+            PropRef::PageHideEnclosureInfo => Value::Flag(pg.hide_enclosure_info),
+            PropRef::PageHideScale => Value::Flag(pg.hide_scale),
+            PropRef::PageMountingDefaults => Value::MountingDefaults(Box::new(pg.mounting_defaults.clone())),
             _ => unreachable!("{self:?} is no page field"),
         }
     }
@@ -446,6 +468,11 @@ impl PropRef {
             (PropRef::PagePlan, Value::Plan(x)) => pg.plan = (**x).clone(),
             (PropRef::PageModel, Value::Model(x)) => pg.model = (**x).clone(),
             (PropRef::PageType, Value::Text(t)) => pg.type_key = t.clone(),
+            (PropRef::PageHideEnclosureInfo, Value::Flag(x)) => pg.hide_enclosure_info = *x,
+            (PropRef::PageHideScale, Value::Flag(x)) => pg.hide_scale = *x,
+            (PropRef::PageMountingDefaults, Value::MountingDefaults(x)) => pg.mounting_defaults = (**x).clone(),
+            (PropRef::PageTagLegendAt, Value::Place(x)) => pg.tag_legend_at = *x,
+            (PropRef::PageMountingViews, Value::FaceViews(x)) => pg.mounting_views = x.clone(),
             (PropRef::PageMountingFace, Value::Text(t)) if t.is_empty() => pg.mounting_face = None,
             (PropRef::PageMountingFace, Value::Text(t)) => pg.mounting_face = Some(crate::model::panel::Face::from_key(t).filter(|f| crate::model::panel::Face::ALL.contains(f)).ok_or_else(wrong)?),
             _ => return Err(wrong()),

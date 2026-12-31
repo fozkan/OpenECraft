@@ -42,6 +42,7 @@ use std::sync::{Arc, Mutex};
 mod preview;
 mod views;
 mod dynamic_input;
+mod mounting;
 mod text_frame;
 mod text_mode;
 pub use text_frame::TextFrame;
@@ -877,6 +878,29 @@ pub struct Editor {
     /// plan when the drag began (the page is laid out anew with every change) and
     /// where it was grabbed: from its middle to the pointer, in the plant.
     plan_drag: Option<(openecraft_core::installation::PlanHit, render::installation_plan::Map, [f32; 2])>,
+    /// The view dragged on a mounting layout page: the ID of the page, its number, and where it was grabbed, from
+    /// its middle to the pointer.
+    view_drag: Option<(u64, usize, P)>,
+    /// The view clicked on a mounting layout page, whose settings the Properties pane shows: the ID of the page, its number.
+    pub view_selected: Option<(u64, usize)>,
+    /// What Ctrl selected before it on that page: other views, or other dimensions with the numbers of their views.
+    view_more: Vec<(usize, Option<DimRef>)>,
+    /// The view selected gets dimensions: the points of the face taken for the next one.
+    view_measure: Option<Vec<[f32; 2]>>,
+    /// The dimension of the view selected whose line is dragged.
+    view_dim_drag: Option<DimRef>,
+    /// The end of the dimension selected that is dragged: its number, and whether the second end.
+    view_dim_end: Option<(usize, bool)>,
+    /// The dimension selected of the view selected.
+    pub view_dim_selected: Option<DimRef>,
+    /// What a point of a view snaps to now.
+    view_snap: Option<(P, SnapKind)>,
+    /// The lines a view dragged is in line with.
+    view_guides: Vec<crate::align::Guide>,
+    /// A region of the view selected is drawn: for a detail of its own (else for the view itself), and its first corner.
+    view_region: Option<(bool, Option<[f32; 2]>)>,
+    /// The legend of a mounting layout page dragged: from its corner to the pointer.
+    legend_drag: Option<P>,
     /// What was clicked on an installation plan page: it stays marked.
     plan_selected: Option<openecraft_core::installation::PlanHit>,
     /// What is marked on the plan page this frame: its points on the page, the
@@ -1132,6 +1156,17 @@ impl Default for Editor {
             pts: Vec::new(),
             drag: Drag::None,
             plan_drag: None,
+            view_drag: None,
+            view_selected: None,
+            view_more: Vec::new(),
+            view_measure: None,
+            view_dim_drag: None,
+            view_dim_end: None,
+            view_dim_selected: None,
+            view_snap: None,
+            view_guides: Vec::new(),
+            view_region: None,
+            legend_drag: None,
             plan_selected: None,
             plan_marks: Vec::new(),
             canvas_size: vec2(800.0, 600.0),
@@ -1630,7 +1665,7 @@ impl Editor {
     /// The grips of the single selected item that can be dragged: none for several
     /// selected items or on a page that cannot be changed.
     fn selected_grips(&self, prj: &Project, page_i: usize) -> (u64, Vec<(Grip, P)>) {
-        let editable = prj.pages[page_i].is_editable() && !self.read_only;
+        let editable = self.may_edit(&prj.pages[page_i]);
         match (self.tool == Tool::Select && editable && self.selection.len() == 1).then(|| *self.selection.iter().next().unwrap()) {
             Some(id) => (id, grips::grips(prj, page_i, id)),
             None => (0, Vec::new()),
@@ -1647,7 +1682,7 @@ impl Editor {
     /// The turning handle of the single selected item that can be turned (screen): the
     /// point it grows from on the item, the handle, and the middle it turns about.
     fn turn_handle(&self, prj: &Project, page_i: usize, rect: Rect) -> Option<(Pos2, Pos2, P)> {
-        let editable = prj.pages[page_i].is_editable() && !self.read_only;
+        let editable = self.may_edit(&prj.pages[page_i]);
         if self.tool != Tool::Select || !editable || self.selection.len() != 1 {
             return None;
         }
@@ -1836,6 +1871,16 @@ impl Editor {
 
     /// [`Self::hit`] for a user action (click, right click, drag start, simulation click): shapes,
     /// dimensions and images are always hit (their fields load).
+    /// Whether the page can be changed with the tool: a mounting layout page takes texts and graphics only.
+    fn may_edit(&self, page: &Page) -> bool {
+        let draws = match self.tool {
+            Tool::Select | Tool::Text | Tool::Dimension(_) => true,
+            Tool::Insert => self.insert_macro.is_none() && self.insert.as_ref().is_some_and(Clip::only_graphics),
+            _ => self.tool.shape_kind().is_some(),
+        };
+        !self.read_only && (page.is_editable() || (page.takes_graphics() && draws && !self.text_mode))
+    }
+
     pub fn hit_for_action(&self, prj: &Project, page_i: usize, q: P) -> Option<u64> {
         self.hit_with(prj, page_i, q, Some(prj.pages[page_i].graphics()))
     }
@@ -2129,7 +2174,9 @@ impl Editor {
         let pointer_tools = !navigating || !matches!(self.drag, Drag::None);
 
         let locked = prj.pages[page_i].locked;
-        let editable = prj.pages[page_i].is_editable() && !self.read_only;
+        // A mounting layout page takes no symbols and parts.
+        let dropped = resp.dnd_hover_payload::<PlacePayload>().is_some() || resp.dnd_hover_payload::<PartDrag>().is_some();
+        let editable = self.may_edit(&prj.pages[page_i]) && (prj.pages[page_i].is_editable() || !dropped);
         if !editable && matches!(self.drag, Drag::Row { .. }) {
             self.drag = Drag::None;
         }
@@ -2169,6 +2216,7 @@ impl Editor {
         let world = key_at.or(mouse_at);
         if pointer_tools {
             self.plan_page(ui, &resp, rect, prj, an, page_i, mouse_at, &mut out);
+            self.placed_views(ui, &resp, rect, prj, page_i, mouse_at);
         }
         // Hit the actual galley drawn at this zoom/DPI, rather than an estimated
         // model text box. This also gives unselected texts their own drag target.
@@ -2295,6 +2343,8 @@ impl Editor {
             // The fingers navigate.
         } else if self.tool.is_review() {
             self.review_mouse(&resp, world, &mut out);
+        } else if self.view_measure.is_some() || self.view_region.is_some() {
+            // The points go to the view of the mounting layout.
         } else if editable && self.text_mode {
             self.text_mouse(ui, &resp, prj, an, idx, page_i, rect, world, &mut out);
         } else if editable {
@@ -2339,7 +2389,7 @@ impl Editor {
         let page_rect = Rect::from_min_max(self.w2s(rect, p(0.0, 0.0)), self.w2s(rect, p(self.frame.width(), self.frame.height())));
         painter.rect_filled(page_rect.translate(vec2(3.0, 3.0)), 0.0, Color32::from_black_alpha(60));
         painter.rect_filled(page_rect, 0.0, pal.paper);
-        if self.show_grid && editable {
+        if self.show_grid && editable && prj.pages[page_i].is_editable() {
             self.draw_grid(&painter, page_rect, &pal);
         }
 
@@ -2622,8 +2672,15 @@ impl Editor {
             let sr = Rect::from_min_max(self.w2s(rect, label.bounds.min), self.w2s(rect, label.bounds.max)).expand(2.);
             painter.rect_stroke(sr, 0., Stroke::new(1., if label.conflict { pal.error } else { pal.ghost }), egui::StrokeKind::Outside);
         }
-        if !editable {
-            let msg = if locked {
+        let mounting = editable && self.tool == Tool::Select && matches!(prj.pages[page_i].kind, PageKind::Mounting(_));
+        if !editable || mounting {
+            let msg = if mounting && self.view_region.is_some() {
+                tr("Drag a rectangle over the view, Esc cancels")
+            } else if mounting && self.view_measure.is_some() {
+                tr("Drag from one point to the other or click both, then click where the line goes; Esc ends")
+            } else if mounting {
+                tr("Mounting layout – drag a view to move those of its enclosure, with Shift this one alone, with Alt without snapping; click a view or a dimension for its settings in the Properties pane")
+            } else if locked {
                 tr("Released page – unlock it in Project data › Revisions to change it")
             } else if self.read_only && !self.read_only_reason.is_empty() {
                 self.read_only_reason.as_str()
@@ -2928,6 +2985,18 @@ impl Editor {
     /// around the symbol of a device, a bar along a window or wall, a door along all
     /// that is drawn of it.
     fn paint_plan_marks(&self, painter: &Painter, rect: Rect, pal: &Palette) {
+        for guide in &self.view_guides {
+            let line = guide.line.map(|q| self.w2s(rect, q));
+            let stroke = Stroke::new(1.0, crate::style::snap());
+            if guide.middle {
+                painter.extend(EShape::dashed_line(&line, stroke, 6.0, 4.0));
+            } else {
+                painter.line_segment(line, stroke);
+            }
+        }
+        if let Some((at, kind)) = self.view_snap {
+            snap_marker(painter, self.w2s(rect, at), kind);
+        }
         for (marks, radius, strong) in &self.plan_marks {
             let ink = if *strong { pal.selected } else { pal.selected.gamma_multiply(0.55) };
             match marks.as_slice() {
@@ -2944,7 +3013,7 @@ impl Editor {
     }
 
     fn keyboard(&mut self, ui: &egui::Ui, prj: &mut CopyOnWrite<'_>, page_i: usize, out: &mut CanvasOutput) {
-        let editable = prj.pages[page_i].is_editable() && !self.read_only;
+        let editable = self.may_edit(&prj.pages[page_i]);
         // The arrow keys step by the increment (the grid size unless one is chosen).
         let g = self.coords.increment(self.grid);
         let sc = &self.shortcuts;
@@ -3001,6 +3070,9 @@ impl Editor {
                 ui.ctx().copy_text(text.clone());
                 self.copied(clip, text, prj.pages[page_i].id);
             }
+        }
+        if del && self.selection.is_empty() && !prj.pages[page_i].locked && !self.read_only && self.delete_of_views(prj, page_i) {
+            return;
         }
         if !editable {
             return;
@@ -3134,7 +3206,7 @@ impl Editor {
         }
         self.key_cursor.at = Some((page, at));
         if enter {
-            let editable = prj.pages[page_i].is_editable() && !self.read_only;
+            let editable = self.may_edit(&prj.pages[page_i]);
             let ends = editable && !self.coords.picking_base && matches!(self.tool, Tool::Wire | Tool::Polyline | Tool::Polygon | Tool::Spline | Tool::Region | Tool::DeviceBoxOutline);
             if ends && (self.wire_start.is_some_and(|w| w.same(at)) || self.pts.last().is_some_and(|q| q.same(at))) {
                 self.finish_shape(prj, page_i, out);
@@ -3978,7 +4050,7 @@ impl Editor {
                 let lines = snap_lines::SnapLines::without(prj, page, self.grid, &points);
                 let known = Some(known(self.state_now, prj, page_i));
                 self.drag = Drag::Move { page: page.id, known, start: ow, applied: p(0.0, 0.0), moving, items, points, lines, preview: None, else_wrote: false };
-            } else if self.plan_drag.is_none() {
+            } else if self.plan_drag.is_none() && self.view_drag.is_none() && self.legend_drag.is_none() && self.view_dim_drag.is_none() && self.view_measure.is_none() && self.view_region.is_none() {
                 self.drag = Drag::Box { start: origin };
             }
         }

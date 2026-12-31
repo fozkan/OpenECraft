@@ -75,7 +75,7 @@ impl App {
 
     /// What the Properties pane draws on.
     pub(super) fn properties_state(&mut self) -> PropertiesState<'_> {
-        let (editable, view_only) = (self.page_editable(), self.view_only());
+        let (editable, view_only) = (self.page_takes_graphics(), self.view_only());
         let (sections, outside) = (self.limits().collect(), self.selection_outside());
         let commands = if self.editor.selection.len() > 1 { SEVERAL_COMMANDS.map(|c| self.command_state(c)).into() } else { Vec::new() };
         PropertiesState {
@@ -88,6 +88,7 @@ impl App {
             tab_step: self.tab_step.filter(|step| step.0 == super::commands_ui::Tabbed::Properties).map(|step| step.1),
             limits: PageLimits { shared: self.remote.shared.as_ref().filter(|_| self.current == crate::projects::MAIN), sections },
             outside,
+            mounting_defaults: &self.shell.mounting_defaults,
             editable,
             view_only,
             commands,

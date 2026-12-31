@@ -98,19 +98,25 @@ pub(super) fn draw_page(d: &mut dyn Draw, prj: &Project, id: u64, page: &Page, f
     let k = 1.0 / n;
     // Where the top left corner of each drawing goes on the page.
     let mut corner: Vec<Option<P>> = views.iter().map(|_| None).collect();
-    let row_h = |row: &[usize]| row.iter().map(|&i| views[i].bounds.height() * k).fold(0.0, f32::max);
-    let row_room = |row: &[usize]| row.iter().map(|&i| views[i].room().1).fold(0.0, f32::max);
+    let cell_h = |c: &Cell| c.iter().map(|&i| views[i].bounds.height() * k).sum::<f32>() + inner_room(&views, c);
+    let row_h = |row: &[Cell]| row.iter().map(cell_h).fold(0.0, f32::max);
+    let row_room = |row: &[Cell]| row.iter().map(|c| tail_room(&views, c)).fold(0.0, f32::max);
     if !auto.is_empty() {
         let total = rows.iter().map(|r| row_h(r) + row_room(r)).sum::<f32>() + GAP * (rows.len() - 1) as f32;
         let mut y = space.min.y + ((space.height() - total) / 2.0).max(0.0);
         for row in &rows {
-            let width = row.iter().map(|&i| views[i].bounds.width() * k + views[i].room().0).sum::<f32>() + GAP * (row.len() - 1) as f32;
+            let width = row.iter().map(|c| cell_width(&views, c) * k + side_room(&views, c)).sum::<f32>() + GAP * (row.len() - 1) as f32;
             let mut x = space.min.x + ((space.width() - width) / 2.0).max(0.0);
             let h = row_h(row);
-            for &i in row {
-                let b = &views[i].bounds;
-                corner[i] = Some(p(x, y + (h - b.height() * k) / 2.0));
-                x += b.width() * k + views[i].room().0 + GAP;
+            for cell in row {
+                let w = cell_width(&views, cell) * k;
+                let mut top = y + (h - cell_h(cell)) / 2.0;
+                for &i in cell {
+                    let b = &views[i].bounds;
+                    corner[i] = Some(p(x + (w - b.width() * k) / 2.0, top));
+                    top += b.height() * k + views[i].room().1 + GAP;
+                }
+                x += w + side_room(&views, cell) + GAP;
             }
             y += h + row_room(row) + GAP;
         }
@@ -132,20 +138,55 @@ pub(super) fn draw_page(d: &mut dyn Draw, prj: &Project, id: u64, page: &Page, f
     d.text(p(a.min.x + 8.0, a.max.y - 7.0), &title, 3.0, Anchor::Left, VAnchor::Middle, Ink::Text);
 }
 
+/// Views one above the other, a place in a row: one view, or the top above the bottom.
+type Cell = Vec<usize>;
+
+/// The width of the widest view of a cell (real mm).
+fn cell_width(views: &[View], c: &Cell) -> f32 {
+    c.iter().map(|&i| views[i].bounds.width()).fold(0.0, f32::max)
+}
+
+/// The room on the page beside a cell.
+fn side_room(views: &[View], c: &Cell) -> f32 {
+    c.iter().map(|&i| views[i].room().0).fold(0.0, f32::max)
+}
+
+/// The room on the page between the views of a cell.
+fn inner_room(views: &[View], c: &Cell) -> f32 {
+    c.iter().rev().skip(1).map(|&i| views[i].room().1 + GAP).sum()
+}
+
+/// The room on the page below the last view of a cell.
+fn tail_room(views: &[View], c: &Cell) -> f32 {
+    c.last().map_or(0.0, |&i| views[i].room().1)
+}
+
+/// The cells of the views: a top and a bottom view share one, at the place of the first of them.
+fn cells(views: &[View], which: &[usize]) -> Vec<Cell> {
+    let of = |dir: ViewDir| which.iter().copied().find(|&i| views[i].place.dir == dir);
+    let (Some(top), Some(bottom)) = (of(ViewDir::Top), of(ViewDir::Bottom)) else {
+        return which.iter().map(|&i| vec![i]).collect();
+    };
+    let (first, second) = (top.min(bottom), top.max(bottom));
+    which.iter().filter(|&&i| i != second).map(|&i| if i == first { vec![top, bottom] } else { vec![i] }).collect()
+}
+
 /// The scale the views need (real mm per mm on the page, not yet rounded) and their rows:
-/// the number of rows that gives the largest drawing.
-fn arrange(views: &[View], which: &[usize], space: &R) -> (f32, Vec<Vec<usize>>) {
-    let mut best: Option<(f32, Vec<Vec<usize>>)> = None;
-    for r in 1..=which.len().max(1) {
-        let rows: Vec<Vec<usize>> = which.chunks(which.len().div_ceil(r).max(1)).map(<[usize]>::to_vec).collect();
+/// the number of rows that gives the largest drawing, one with a top above a bottom view.
+fn arrange(views: &[View], which: &[usize], space: &R) -> (f32, Vec<Vec<Cell>>) {
+    let cells = cells(views, which);
+    let most = if cells.len() < which.len() { 1 } else { cells.len().max(1) };
+    let mut best: Option<(f32, Vec<Vec<Cell>>)> = None;
+    for r in 1..=most {
+        let rows: Vec<Vec<Cell>> = cells.chunks(cells.len().div_ceil(r).max(1)).map(<[Cell]>::to_vec).collect();
         let mut needed = 0.0f32;
         for row in &rows {
-            let real: f32 = row.iter().map(|&i| views[i].bounds.width()).sum();
-            let room = row.iter().map(|&i| views[i].room().0).sum::<f32>() + GAP * (row.len() - 1) as f32;
+            let real: f32 = row.iter().map(|c| cell_width(views, c)).sum();
+            let room = row.iter().map(|c| side_room(views, c)).sum::<f32>() + GAP * (row.len() - 1) as f32;
             needed = needed.max(real / (space.width() - room).max(1.0));
         }
-        let real: f32 = rows.iter().map(|row| row.iter().map(|&i| views[i].bounds.height()).fold(0.0, f32::max)).sum();
-        let room = rows.iter().map(|row| row.iter().map(|&i| views[i].room().1).fold(0.0, f32::max)).sum::<f32>() + GAP * (rows.len() - 1) as f32;
+        let real: f32 = rows.iter().map(|row| row.iter().map(|c| c.iter().map(|&i| views[i].bounds.height()).sum()).fold(0.0, f32::max)).sum();
+        let room = rows.iter().map(|row| row.iter().map(|c| inner_room(views, c) + tail_room(views, c)).fold(0.0, f32::max)).sum::<f32>() + GAP * (rows.len() - 1) as f32;
         needed = needed.max(real / (space.height() - room).max(1.0));
         if best.as_ref().is_none_or(|b| needed < b.0) {
             best = Some((needed, rows));

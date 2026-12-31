@@ -194,15 +194,61 @@ line-ups, rooms of the building with their floor-standing equipment and pipe run
   its legend plate with the text of the device property *Legend plate text*
   (`device.legend`, lines separated by `|`), so a door with its lamps and switches can
   be printed with readable labels.
+- The views of a mounting layout page are placed automatically side by side until the first
+  change: a view dragged, added or deleted gives every view its own place, starting from where
+  the page shows it, and *Automatic places* puts the faces side by side again. *Add view* of the
+  ribbon tab *Mounting layout* adds any face, one without devices too, so the roof can stand
+  above the bottom beside the plate. The views of an enclosure are dragged together and have one
+  scale; one that is *Independent* or dragged with Shift moves alone. Delete removes the view
+  selected. Command: `set_mounting_view --view --face --at --scale --independent --region --remove`.
+  A dragged view snaps in line with the others, a group also with the edges and the middle of
+  the page and the middle of other groups; Alt switches that off. *Horizontal gap* and *Vertical
+  gap* keep the room between the views of an enclosure at every scale (`--horizontal_gap`,
+  `--vertical_gap`).
+  Ctrl selects several views or several dimensions: a change in the Properties pane applies to all.
+  A click on a view shows its settings in the Properties pane; *Crop view* shows a drawn part
+  of the face, such as one terminal strip at a larger scale (`--region x,y,width,height`).
+  *View name* writes above a view, by default the name of the face: a text of its own, or one
+  with the fields `{default}`, `{view}`, `{enclosure}` and `{scale}`; *Description* writes below
+  it (`--title`, `--title_below`).
+  *Add dimension* measures between two points, which snap to the corners, edges and middles of
+  devices and rails: the real length at every scale, moved with the view (`--dimension
+  x1,y1,x2,y2`). A click selects a dimension: it is dragged by its line and its ends, and has its
+  own text, text height, decimals, line ends, colour and unit (`set_mounting_dimension`). *Overall dimensions*
+  stand left and at the bottom, on the other side or not at all (`--overall_dimensions`,
+  `--overall_width top,8`, `--overall_height right`).
+  A page can show several enclosures (`--enclosure`): the same face of a second one is placed
+  right beside the first, as the cabinets stand.
+  Each view has its own contents: *Devices*, *Rails and ducts*, *Tags* and, on the mounting plate,
+  the dashed *Door outline* (`--hide devices,rails,tags`, `--door_outline`). *Legend* switches off
+  the numbers of small devices, which then show their tags, made to fit (`--numbers false`);
+  *Tag height* sets the text height of the tags (`--tag_height`). *Tag orientation* writes them
+  horizontal, vertical or *Automatic*: horizontal where the tag fits its device, made as small as
+  *Smallest tag height* if need be, else vertical, else a number (`--tag_orientation`,
+  `--smallest_tag`). The names, descriptions and legend plates have text
+  heights too (`--name_height`, `--description_height`, `--name_color`, `--plate_height`; `--hide plates`). The legend is dragged to its
+  place (`set_page --tag_legend_at x,y`).
+  *Add detail view* enlarges a region drawn with the mouse as a view of its own, framed with its
+  letter in the view it comes from (`--region`, `--detail A`).
+  With no view selected, the Properties pane lists the views with place and scale and switches
+  the line about the enclosures at the bottom and the scale off (*Enclosure info*, *Show scale*;
+  `set_page --enclosure_info`, `--show_scale`). The groups *Default* hold the view name, the gaps, the
+  settings of the tags, the places of the overall dimensions and the look of the dimensions for
+  every view and dimension without a setting of its own (`set_mounting_defaults`); *Use as page
+  default* takes them from the one selected. Settings › *Mounting layout* sets what new pages get.
+  Texts, graphics, pictures and drawing dimensions can be drawn on the page, over the views; they
+  stay where they are when a view is moved. Symbols and wires are not taken.
 - Model view pages (*New model view page*): the enclosure, or with *Whole line-up* the
   enclosures bayed with it, drawn in 3D as flat-shaded polygons, so the PDF, SVG and DXF
   show the built panel. A page holds several views side by side at one scale (that of
-  the page or the largest that fits): front, rear, left or right side, top or
+  the page or the largest that fits): front, rear, left or right side, top, bottom or
   isometric, each with the doors closed or left out (*Doors closed*), the overall width
   and height dimensioned (*Overall dimensions*) and, if wanted, placed at a point of the
   page (*Placed*). The first view can be cut open, exploded and carry hand dimensions.
   Commands: `add_page --kind model_view`, `set_page --view --lineup --scale`,
   `set_model_view --view --dir --doors --overall_dimensions --at --remove`.
+  *Front, top and bottom* makes these three views: the front on the left, the top above the
+  bottom beside it.
 - Jump between a device in the schematic and its place in the panel layout.
 
 ## Collision and boundary checks

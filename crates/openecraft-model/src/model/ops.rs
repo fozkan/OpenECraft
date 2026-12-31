@@ -79,6 +79,11 @@ pub struct Clip {
 }
 
 impl Clip {
+    /// Whether it holds texts, graphics and pictures only, which every page with drawings takes.
+    pub fn only_graphics(&self) -> bool {
+        self.symbols.is_empty() && self.wires.is_empty() && self.conn_defs.is_empty() && self.cable_defs.is_empty() && self.junctions.is_empty() && self.structure_boxes.is_empty() && self.regions.is_empty() && self.devices.is_empty()
+    }
+
     /// Scales the shapes and texts of a drawing around the origin.
     pub fn scale_drawing(&mut self, scale: f32) {
         self.anchor = self.anchor.map(|q| q * scale);

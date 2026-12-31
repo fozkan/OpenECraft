@@ -98,6 +98,7 @@ pub fn project(dir: ViewDir, q: [f32; 3]) -> [f32; 3] {
         ViewDir::Left => [z, y, -x],
         ViewDir::Right => [-z, y, x],
         ViewDir::Top => [x, -z, y],
+        ViewDir::Bottom => [x, z, -y],
         ViewDir::Iso => [(x - z) / 2f32.sqrt(), (2.0 * y - x - z) / 6f32.sqrt(), (x + y + z) / 3f32.sqrt()],
     }
 }

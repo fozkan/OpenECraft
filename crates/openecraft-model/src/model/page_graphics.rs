@@ -936,6 +936,11 @@ impl Page {
             plan,
             model,
             mounting_face,
+            mounting_views,
+            tag_legend_at,
+            hide_enclosure_info,
+            hide_scale,
+            mounting_defaults,
             report,
             symbols,
             wires,
@@ -980,6 +985,11 @@ impl Page {
             && *plan == other.plan
             && *model == other.model
             && *mounting_face == other.mounting_face
+            && *mounting_views == other.mounting_views
+            && *tag_legend_at == other.tag_legend_at
+            && *hide_enclosure_info == other.hide_enclosure_info
+            && *hide_scale == other.hide_scale
+            && *mounting_defaults == other.mounting_defaults
             && *report == other.report
             && *symbols == other.symbols
             && *wires == other.wires

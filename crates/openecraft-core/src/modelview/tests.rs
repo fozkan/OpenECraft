@@ -59,3 +59,10 @@ fn closed_doors_are_shown_only_when_asked_for() {
     assert_eq!(shown(&solids, &v, false).len(), 1);
     assert_eq!(shown(&solids, &v, true).len(), 2);
 }
+
+#[test]
+fn the_bottom_view_looks_up_with_the_front_edge_at_the_top() {
+    assert_eq!(project(ViewDir::Bottom, [1.0, 2.0, 3.0]), [1.0, 3.0, -2.0]);
+    let depth = |y: f32| project(ViewDir::Bottom, [0.0, y, 0.0])[2];
+    assert!(depth(0.0) > depth(100.0), "the bottom is nearer than the top");
+}

@@ -16,6 +16,7 @@ pub struct PropertiesKit {
     pub editor: Editor,
     pub tab: PropTab,
     pub grids: super::properties_ui::PropertiesUi,
+    pub mounting_defaults: openecraft_core::model::MountingDefaults,
 }
 
 impl PropertiesKit {
@@ -26,7 +27,7 @@ impl PropertiesKit {
         let plugins = Plugins::new(Vec::<String>::new());
         session.wait_opened(&plugins);
         session.refresh(&plugins, false);
-        PropertiesKit { session, plugins, parts_db: PartsDb::default(), editor: Editor::default(), tab: PropTab::Device, grids: Default::default() }
+        PropertiesKit { session, plugins, parts_db: PartsDb::default(), editor: Editor::default(), tab: PropTab::Device, grids: Default::default(), mounting_defaults: Default::default() }
     }
 
     pub fn state(&mut self) -> PropertiesState<'_> {
@@ -40,6 +41,7 @@ impl PropertiesKit {
             tab_step: None,
             limits: Default::default(),
             outside: None,
+            mounting_defaults: &self.mounting_defaults,
             editable: true,
             view_only: false,
             commands: SEVERAL_COMMANDS.map(|cmd| CommandState { cmd, enabled: true, on: false, refusal: None }).into(),

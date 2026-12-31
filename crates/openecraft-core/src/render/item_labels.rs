@@ -66,6 +66,20 @@ impl PlacedItemLabel {
     }
 }
 
+/// The middle and the text height of a label of the item `of`, moved inside the window `r` and made to fit it; none for an
+/// item outside.
+fn moved_inside(auto: &Auto, of: R, r: R) -> Option<(P, f32)> {
+    if of.max.x <= r.min.x || of.min.x >= r.max.x || of.max.y <= r.min.y || of.min.y >= r.max.y {
+        return None;
+    }
+    let room = if auto.angle == 0.0 { r.width() } else { r.height() } - 1.0;
+    let size = auto.size * (room / (super::text_width(&auto.text, auto.size) + auto.size * 0.6)).clamp(0.1, 1.0);
+    let (long, high) = (super::text_width(&auto.text, size) / 2.0 + size * 0.3, size * 0.65);
+    let (w, h) = if auto.angle == 0.0 { (long, high) } else { (high, long) };
+    let inside = |v: f32, half: f32, from: f32, to: f32| if to - from > 2.0 * half { v.clamp(from + half, to - half) } else { (from + to) / 2.0 };
+    Some((P { x: inside(auto.centre.x, w, r.min.x, r.max.x), y: inside(auto.centre.y, h, r.min.y, r.max.y) }, size))
+}
+
 /// The automatic label of an item before what the user set: middle, text, height, angle and
 /// whether it stands on a background.
 struct Auto {
@@ -81,8 +95,15 @@ struct Auto {
 /// scale `k`; none where the item has none or a rail, duct or busbar has no room for it.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn item_label(prj: &Project, e: &Enclosure, it: &PanelItem, face: Face, inside: bool, tags: &PageTags, tf: &dyn Fn(f32, f32) -> P, k: f32) -> Option<PlacedItemLabel> {
+    if tags.hide_tags {
+        return None;
+    }
     let item_centre = tf(it.x + it.w / 2.0, it.y + it.h / 2.0);
     let auto = auto_label(prj, e, it, face, inside, tags, tf, k)?;
+    let mut auto = auto;
+    if let Some(r) = tags.window {
+        (auto.centre, auto.size) = moved_inside(&auto, R::from_points(tf(it.x, it.y), tf(it.x + it.w, it.y + it.h)), r)?;
+    }
     Some(placed(it, &it.label, auto, item_centre, tags, k))
 }
 
@@ -99,9 +120,14 @@ fn auto_label(prj: &Project, e: &Enclosure, it: &PanelItem, face: Face, inside: 
             let on_bars = panel::busbars::terminals_on_bars(prj, it).is_some();
             let labelled = model.is_some() || on_bars;
             let size = tags.size(tag_size(it, k, labelled));
-            let number = tags.numbers.and_then(|n| n.get(&it.id)).copied();
-            let text = number.map_or_else(|| tags.text(prj, e, it), |n| n.number.to_string());
+            // A device numbered in one view shows its tag in another whose scale has room for it.
+            let tag = tags.text(prj, e, it);
+            let on_page = (it.w * k, it.h * k);
+            let fits = tags.numbers.and_then(|_| tags.placed(&tag, size, on_page));
+            let number = tags.numbers.and_then(|n| n.get(&it.id)).copied().filter(|_| fits.is_none());
+            let text = number.map_or(tag, |n| n.number.to_string());
             let lift = p(0.0, number.map_or(0.0, |n| number_lift(it, n.rank, &text, size, k)));
+            let (size, angle) = if tags.fit { tags.fitted(&text, size, on_page) } else { fits.unwrap_or((size, 0.0)) };
             // Accessories on the main part: the tag over the main part.
             let centre = match panel::mounted(prj, it) {
                 Some(a) if model.is_some() && !on_bars => {
@@ -110,7 +136,7 @@ fn auto_label(prj: &Project, e: &Enclosure, it: &PanelItem, face: Face, inside: 
                 }
                 _ => centre,
             };
-            Some(Auto { centre: centre + lift, text, size, angle: 0.0, plate: labelled, kind: ItemLabelKind::Tag })
+            Some(Auto { centre: centre + lift, text, size, angle, plate: labelled, kind: ItemLabelKind::Tag })
         }
         ItemKind::Accessory => {
             let size = (it.w.min(it.h) * 0.18).clamp(2.0, 7.0) * k;
@@ -136,7 +162,7 @@ fn auto_label(prj: &Project, e: &Enclosure, it: &PanelItem, face: Face, inside: 
 }
 
 fn placed(it: &PanelItem, set: &ItemLabel, auto: Auto, item_centre: P, tags: &PageTags, k: f32) -> PlacedItemLabel {
-    let size = set.size.map_or(auto.size, |s| tags.size(s * k));
+    let size = set.size.map_or(auto.size, |s| (s * k).max(tags.min_size));
     let angle = set.angle.unwrap_or(auto.angle);
     let centre = set.offset.map_or(auto.centre, |o| item_centre + o * k);
     let width = set.width.max(0.0) * k;
@@ -167,7 +193,8 @@ pub(super) fn draw(d: &mut dyn Draw, l: &PlacedItemLabel, ink: Ink) -> R {
     if l.text.is_empty() {
         return R::from_points(l.centre, l.centre);
     }
-    if l.auto {
+    // A tag written upright is drawn as one the user turned.
+    if l.auto && (l.kind == ItemLabelKind::Profile || l.style.angle == 0.0) {
         return match l.kind {
             ItemLabelKind::Profile => draw_profile_label(d, l.style.angle != 0.0, l.centre, &l.text, l.style.size, ink),
             _ if l.plate => {

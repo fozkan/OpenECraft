@@ -340,6 +340,9 @@ pub fn model_page_options(ui: &mut egui::Ui, pg: &mut openecraft_core::model::Pa
         let dir = if m.dir == ViewDir::Iso { ViewDir::Front } else { ViewDir::Iso };
         m.views.push(ViewPlace { dir, ..ViewPlace::default() });
     }
+    if ui.button(tr("Front, top and bottom")).on_hover_text(tr("The front on the left, the top above the bottom beside it; views placed by hand go back to the automatic places")).clicked() {
+        m.front_top_bottom();
+    }
     if !m.views.is_empty() {
         ui.weak(tr("Section, exploded view and dimensions below belong to view 1."));
     }
@@ -640,7 +643,7 @@ impl PageAt {
 }
 
 /// The fields of a page the page properties edit by typing and dragging, and those the options of report, model
-/// view and installation plan pages change.
+/// view, installation plan and mounting layout pages change.
 #[derive(Clone, Debug, PartialEq, serde::Serialize)]
 pub struct PageFields {
     pub name: String,
@@ -653,6 +656,11 @@ pub struct PageFields {
     pub plan: PlanView,
     pub model: ModelView,
     pub report: Option<ReportPart>,
+    pub hide_enclosure_info: bool,
+    pub hide_scale: bool,
+    pub tag_legend_at: Option<[f32; 2]>,
+    pub mounting_defaults: openecraft_core::model::MountingDefaults,
+    pub mounting_views: Vec<openecraft_core::model::FaceView>,
 }
 
 impl PageFields {
@@ -668,6 +676,11 @@ impl PageFields {
             plan: pg.plan.clone(),
             model: pg.model.clone(),
             report: pg.report.clone(),
+            hide_enclosure_info: pg.hide_enclosure_info,
+            hide_scale: pg.hide_scale,
+            tag_legend_at: pg.tag_legend_at,
+            mounting_defaults: pg.mounting_defaults.clone(),
+            mounting_views: pg.mounting_views.clone(),
         }
     }
 
@@ -682,6 +695,9 @@ impl PageFields {
         out.plan = self.plan.clone();
         out.model = self.model.clone();
         out.report = self.report.clone();
+        (out.hide_enclosure_info, out.hide_scale, out.tag_legend_at) = (self.hide_enclosure_info, self.hide_scale, self.tag_legend_at);
+        out.mounting_defaults = self.mounting_defaults.clone();
+        out.mounting_views = self.mounting_views.clone();
         out.assignment = pg.assignment.clone();
         out.function = pg.function.clone();
         out.installation = pg.installation.clone();
@@ -706,7 +722,7 @@ impl PageFields {
                 pg.$f = self.$f.clone();
             })*};
         }
-        put!(name, description, kind, title_block, frame, scale, generated, plan, model, report);
+        put!(name, description, kind, title_block, frame, scale, generated, plan, model, report, hide_enclosure_info, hide_scale, tag_legend_at, mounting_defaults, mounting_views);
     }
 }
 
@@ -1046,9 +1062,10 @@ pub struct PagePropertiesOut {
 /// the user typed or dragged is an edit that stays open (`open_page`), a click or a choice
 /// one undo step (`page_step`), both refused when the row holds another page by then.
 /// `ref_folder`: where the files of reference drawings are looked for; `grid_editable`: by the rule of the Grid size menu
-/// and `set_page --grid`; `read_only`: why the page may not be edited.
+/// and `set_page --grid`; `read_only`: why the page may not be edited; `mounting_defaults`: what new mounting
+/// layout pages get.
 #[allow(clippy::too_many_lines)]
-pub fn page_properties_pane(session: &mut Session, ref_folder: Option<&std::path::Path>, grid_editable: bool, read_only: Option<&str>, ui: &mut egui::Ui) -> PagePropertiesOut {
+pub fn page_properties_pane(session: &mut Session, ref_folder: Option<&std::path::Path>, grid_editable: bool, read_only: Option<&str>, mounting_defaults: &openecraft_core::model::MountingDefaults, ui: &mut egui::Ui) -> PagePropertiesOut {
     let pi = session.page;
     let mut out = PagePropertiesOut::default();
     let mut steps = Vec::new();
@@ -1083,7 +1100,7 @@ pub fn page_properties_pane(session: &mut Session, ref_folder: Option<&std::path
             }
             ui.add_space(6.0);
             openecraft_ui::ui_kit::card(ui, |ui| {
-                egui::Grid::new("pgprops").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
+                openecraft_ui::ui_kit::fold_group(ui, "pggeneral", tr("General"), &pg.kind.label(), false, true, |ui| egui::Grid::new("pgprops").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
                     ui.label(tr("Page name / number"));
                     ui.add(egui::TextEdit::singleline(&mut pg.name).desired_width(ui.available_width().max(140.0)));
                     ui.end_row();
@@ -1123,6 +1140,8 @@ pub fn page_properties_pane(session: &mut Session, ref_folder: Option<&std::path
                         steps.push(PageStep::Kind(kind));
                     }
                     ui.end_row();
+                }).inner);
+                openecraft_ui::ui_kit::fold_group(ui, "pgsheet", tr("Sheet"), "", false, true, |ui| egui::Grid::new("pgsheetrows").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
                     ui.label(tr("Title block"));
                     let mut title_block = pg.title_block.clone();
                     let shown = if title_block.is_empty() { tr("(project default)").to_string() } else { title_block.clone() };
@@ -1171,7 +1190,10 @@ pub fn page_properties_pane(session: &mut Session, ref_folder: Option<&std::path
                         }
                         ui.end_row();
                     }
-                });
+                }).inner);
+                if matches!(pg.kind, PageKind::Mounting(_)) {
+                    ui.add_enabled_ui(read_only.is_none(), |ui| mounting_views_ui::page_settings(ui, prj, pg, mounting_defaults));
+                }
                 if matches!(pg.kind, PageKind::Overview | PageKind::Graphic) {
                     openecraft_ui::ui_kit::hairline(ui);
                     ui.weak(tr("Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports)."));
@@ -1228,13 +1250,15 @@ pub fn page_properties_pane(session: &mut Session, ref_folder: Option<&std::path
             }
             ui.add_space(6.0);
             openecraft_ui::ui_kit::card(ui, |ui| {
-                let label_width = identifier_label_width(ui, pg, &page_aspects, &structures);
-                if let Some((dt, move_devices)) = page_structure_ui(ui, pg, pi, &page_aspects, &structures, label_width) {
-                    steps.push(PageStep::Structure(dt, move_devices));
-                }
-                if let Some((kind, code)) = page_aspects_ui(ui, pg, pi, &structures, label_width) {
-                    steps.push(PageStep::Aspect(kind, code));
-                }
+                openecraft_ui::ui_kit::fold_group(ui, "pgstructure", tr("Structure"), &page_title, false, true, |ui| {
+                    let label_width = identifier_label_width(ui, pg, &page_aspects, &structures);
+                    if let Some((dt, move_devices)) = page_structure_ui(ui, pg, pi, &page_aspects, &structures, label_width) {
+                        steps.push(PageStep::Structure(dt, move_devices));
+                    }
+                    if let Some((kind, code)) = page_aspects_ui(ui, pg, pi, &structures, label_width) {
+                        steps.push(PageStep::Aspect(kind, code));
+                    }
+                });
             });
             ui.add_space(6.0);
             openecraft_ui::ui_kit::card(ui, |ui| {

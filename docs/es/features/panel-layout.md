@@ -222,16 +222,65 @@ los muestran.
   y bajo cada aparato su placa de rotulación con el texto de la propiedad *Texto de la
   placa* (`device.legend`, líneas separadas por `|`), para imprimir una
   puerta con sus pilotos y conmutadores y rótulos legibles.
+- Las vistas de una página de distribución de montaje se colocan automáticamente una al lado de
+  otra hasta el primer cambio: una vista arrastrada, añadida o borrada da a cada vista su lugar, a
+  partir de donde la muestra la página, y *Lugares automáticos* vuelve a poner las caras una al
+  lado de otra. *Añadir vista* de la pestaña *Distribución de montaje* de la cinta añade cualquier
+  cara, también una sin aparatos: así el techo puede estar sobre el fondo junto a la placa. Las
+  vistas de un armario se arrastran juntas y tienen una misma escala; una *Independiente* o
+  arrastrada con Mayús se mueve sola. Supr borra la vista elegida. Comando:
+  `set_mounting_view --view --face --at --scale --independent --region --remove`.
+  Una vista arrastrada se alinea con las demás, un grupo también con los bordes y el centro de la
+  página y con el centro de otros grupos; Alt lo desactiva. *Separación horizontal* y *Separación
+  vertical* mantienen el espacio entre las vistas de un armario a cualquier escala
+  (`--horizontal_gap`, `--vertical_gap`).
+  Ctrl elige varias vistas o varias cotas: un cambio en el panel Propiedades vale para todas.
+  Un clic en una vista muestra sus ajustes en el panel Propiedades; *Recortar vista* muestra
+  una parte dibujada de la cara, por ejemplo un bornero a mayor escala (`--region x,y,width,height`).
+  *Nombre de la vista* escribe encima de una vista, por defecto el nombre de la cara: un texto
+  propio, o uno con los campos `{default}`, `{view}`, `{enclosure}` y `{scale}`; *Descripción*
+  escribe debajo (`--title`, `--title_below`).
+  *Añadir cota* mide entre dos puntos, que se ajustan a las esquinas, los bordes y los centros de
+  aparatos y carriles: la longitud real a cualquier escala, movida con la vista
+  (`--dimension x1,y1,x2,y2`). Un clic elige una cota: se arrastra por su línea y sus extremos y
+  tiene su texto, altura del texto, decimales, extremos de línea, color y unidad (`set_mounting_dimension`). Las
+  *Dimensiones totales* están a la izquierda y abajo, al otro lado o no están (`--overall_dimensions`,
+  `--overall_width top,8`, `--overall_height right`).
+  Una página puede mostrar varios armarios (`--enclosure`): la misma cara de un segundo se
+  coloca justo al lado de la primera, como están los armarios.
+  Cada vista tiene su propio contenido: *Dispositivos*, *Carriles y canaletas*, *Identificadores* y,
+  en la placa de montaje, el *Contorno de la puerta* en trazos (`--hide devices,rails,tags`,
+  `--door_outline`). *Leyenda* desactiva los números de los aparatos pequeños, que muestran
+  entonces su identificador, ajustado a su tamaño (`--numbers false`); *Altura de los
+  identificadores* fija la altura del texto (`--tag_height`). *Orientación de los identificadores*
+  los escribe en horizontal, en vertical o en *Automático*: en horizontal donde el identificador
+  cabe en su aparato, reducido si hace falta hasta la *Altura mínima de los identificadores*, si no
+  en vertical, si no con un número (`--tag_orientation`, `--smallest_tag`). Los nombres, las descripciones y las placas de leyenda también
+  tienen altura de texto (`--name_height`, `--description_height`, `--name_color`, `--plate_height`; `--hide plates`). La leyenda se arrastra a su sitio
+  (`set_page --tag_legend_at x,y`).
+  *Añadir vista de detalle* amplía una zona dibujada con el ratón como vista propia, enmarcada con su
+  letra en la vista de la que procede (`--region`, `--detail A`).
+  Sin vista elegida, el panel Propiedades lista las vistas con su sitio y escala y oculta la línea
+  inferior sobre los armarios y la escala (*Datos de la envolvente*, *Mostrar escala*;
+  `set_page --enclosure_info`, `--show_scale`). Los grupos *Predeterminado* contienen el
+  nombre de la vista, los espacios, los ajustes de los identificadores, los lugares de las cotas totales y el
+  aspecto de las cotas para cada vista y cota sin ajuste propio (`set_mounting_defaults`); *Usar
+  como valor de la página* los toma de la vista o cota elegida. Ajustes › *Distribución de montaje*
+  fija lo que reciben las páginas nuevas.
+  Textos, gráficos, imágenes y cotas de dibujo se dibujan en la página, sobre las vistas; se quedan
+  en su sitio al mover una vista. La página no admite símbolos ni hilos.
 - Páginas de vista del modelo (*Nueva página de vista del modelo*): la envolvente, o con
   *Fila completa* las envolventes acopladas a ella, dibujada en 3D como polígonos de
   sombreado plano, para que el PDF, el SVG y el DXF muestren el armario construido. Una
   página lleva varias vistas una junto a otra a una misma escala (la de la página o la
-  mayor que cabe): frente, atrás, lado izquierdo o derecho, superior o isométrica, cada
+  mayor que cabe): frente, atrás, lado izquierdo o derecho, superior, inferior o isométrica, cada
   una con las puertas cerradas u omitidas (*Puertas cerradas*), el ancho y el alto
   totales acotados (*Dimensiones totales*) y, si se quiere, colocada en un punto de la
   página (*Colocado*). La primera vista puede seccionarse, explosionarse y llevar cotas
   manuales. Comandos: `add_page --kind model_view`, `set_page --view --lineup --scale`,
   `set_model_view --view --dir --doors --overall_dimensions --at --remove`.
+  *Frente, arriba y abajo* crea estas tres vistas: el frente a la izquierda y, al lado, la
+  superior sobre la inferior.
 - Salto entre un dispositivo en el esquema y su posición en el diseño del armario.
 
 ## Comprobaciones de colisión y de límites
