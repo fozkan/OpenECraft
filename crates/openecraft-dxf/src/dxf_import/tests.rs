@@ -451,7 +451,8 @@ fn values_that_are_no_finite_number_become_no_coordinates() {
     );
     let (prj, _) = import(&text, false);
     let page = format!("{:?}", prj.pages[0]);
-    assert!(!page.contains("NaN") && !page.contains("inf"), "{page}");
+    // Whole words: a field may have `inf` in its name.
+    assert!(!page.split(|c: char| !c.is_alphanumeric() && c != '_').any(|word| matches!(word, "NaN" | "inf")), "{page}");
 }
 
 #[test]
