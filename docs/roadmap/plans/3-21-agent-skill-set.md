@@ -118,6 +118,16 @@ roadmap's done-when).
 **Done when:** an installed program writes the skill folder, and CI fails on an example block of a context file
 that does not validate.
 
+- **Taken:** `openecraft-cli skill --path <dir>` (`cli/src/tools/skill.rs`) holds the texts and scripts and makes the
+  schemas as `file_schemas` does, so nothing is stored twice; a test compares what it writes with `skill/`. Every package
+  has the command line, so no package gets a copy of the folder; the MCP server names the tool in its instructions and
+  the bundle in its description. A second run replaces the files of the skill that differ and names them, leaves other
+  files, and refuses a folder that holds other files with these names.
+- **Taken:** the example of a context file is a file the program wrote for the demo or an example project (that of the
+  graphics after `add_shape`: no example draws). `cargo test` (`cli/src/tools/skill/tests.rs`) matches each against its
+  schema and against the form of `fmt`, which finds a key a model type no longer has; the commands named are looked up
+  (`the_skill_names_only_commands_that_exist`), not run: most change a project and need one that fits.
+
 ## Risks
 
 - Deriving schemas on the model types touches many files of other lanes' areas; PR 2 starts with the spike and

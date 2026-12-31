@@ -713,6 +713,7 @@ access denied – check the personal access token	käyttö estetty – tarkista 
 by file name	tiedostonimen mukaan
 changed, not saved	muutettu, ei tallennettu
 connection failed: {}	yhteys epäonnistui: {}
+connection points without designation: {}	liitäntäpisteet ilman tunnusta: {}
 directory:group	hakemisto:ryhmä
 from the name	nimestä
 ldap:// or ldaps://, with the port if it is not the usual one	ldap:// tai ldaps://, portin kanssa jos se ei ole tavallinen

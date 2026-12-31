@@ -1472,7 +1472,6 @@ Inverter or charge controller (devices with PV input data)	Inverter vagy tölté
 Isolines	Izovonalak
 It stands through the working plane: the points in it are no part of the plane	A munkasíkon áthaladva áll: a benne lévő pontok nem tartoznak a síkhoz
 It takes the place of the bundled template of this name.	Az ilyen nevű mellékelt sablon helyébe lép.
-Item number	Tételszám
 Items copied: {}	Másolt elemek: {}
 Items copied: {} (devices left out: {}, a device is placed once)	Másolt elemek: {} (kihagyott készülékek: {}, egy készüléket csak egyszer lehet elhelyezni)
 Items cut: {}	Kivágott elemek: {}

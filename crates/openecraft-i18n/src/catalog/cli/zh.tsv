@@ -91,6 +91,7 @@ Finds projects in the project database or a folder: terms separated by ';', each
 Finds the Vault items of the project parts (by item number or Part Number property) and lists the changes of item ID, revision and lifecycle state; with apply they are taken over	查找项目部件对应的 Vault 项（按项编号或 Part Number 属性），并列出物料 ID、修订和生命周期状态的更改；使用 apply 时采用这些更改
 Finds the files and lines of a device: a full tag such as =PLANT+CAB1-K1, or a tag without structure such as -K1 for every device of that name	查找设备的文件和行：完整标识符（例如 =PLANT+CAB1-K1），或不带结构的标识符（例如 -K1，用于该名称的每个设备）
 Folder id (default root)	文件夹 ID（默认 root）
+Folder of the skill, made if it is missing, for example .claude/skills/openecraft-project-files	技能的文件夹，不存在时创建，例如 .claude/skills/openecraft-project-files
 Folder the copies go into	副本所在的文件夹
 Folder with project files	包含项目文件的文件夹
 Folder with project files (instead of a database; default: the current folder)	包含项目文件的文件夹（代替数据库；默认：当前文件夹）
@@ -174,6 +175,7 @@ Not a valid catalog: {}	不是有效的目录：{}
 Not connected to a vault: use vault_connect first	未连接到 Vault：请先使用 vault_connect
 Not in the canonical form ({}): {}	不是规范格式（{}）：{}
 Nothing to change: pass set, remove, replace or rename	无需更改：请指定 set、remove、replace 或 rename
+Nothing was written: {} already has other files with the names of the skill, or links that lead out of it ({}). Choose another folder	未写入任何内容：{} 中已有与技能文件同名的其他文件，或指向文件夹外的链接 ({})。请选择其他文件夹
 Number of hits to skip	要跳过的命中数
 Only show the changes, write nothing	仅显示更改，不写入
 Only the pages of this report block; default all report pages	仅限此报表块的页；默认为所有报表页
@@ -323,6 +325,7 @@ Works out the values of a project template for the given parameters (rated curre
 Workspace file (JSON, exported by the editor)	工作区文件（JSON，由编辑器导出）
 Workspace file to take the workspaces of	要从中获取工作区的工作区文件
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	不写入任何内容：列出不是规范格式的文件，如有则失败
+Writes the agent skill of this version of the program into a folder: the steps to edit the files of a project by hand (SKILL.md), a context file with an example and a JSON Schema per kind of file, and the scripts that validate a project. Run it again after an update: files of the skill that differ are replaced, your changes in them too, and named in replaced. Other files stay; those in the folders of the skill are named in other. Refused when files with the names of the skill are there without it	将此程序版本的代理技能写入文件夹：手动编辑项目文件的步骤 (SKILL.md)、每种文件的带示例的上下文文件和 JSON Schema，以及检查项目的脚本。更新后请再次运行：不同的技能文件会被替换，包括您在其中的更改，并在 replaced 中列出。其他文件保留；技能文件夹中的其他文件在 other 中列出。如果有与技能文件同名的文件但没有该技能，则拒绝
 Writes the check scheme of the project (checks switched off, message levels) to a file	将项目的检查方案（已关闭的检查、消息级别）写入文件
 Writes the embedded file of a document page	写出文档页的嵌入文件
 Writes the files of a project folder or split project in the form the editor writes them, without changing what they hold: one property per line and, in the files the merge driver reads by their type (pages, devices, cables, ...), the keys in the writer's order and the values at their default left out. For files edited by hand or by an agent	按编辑器写入的格式写入项目文件夹或拆分项目的文件，不改变其内容：每行一个属性；在合并驱动程序按类型读取的文件（页、设备、电缆……）中，键按写入顺序排列，默认值省略。用于手动或由代理编辑的文件

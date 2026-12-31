@@ -357,6 +357,7 @@ Invalid segment name: {}	Geçersiz segment adı: {}
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	Bu adların sahipleriyle bağlantılı değildir, onlar tarafından onaylanmamış ve desteklenmemiştir.
 Italic	İtalik
 Item ids (default: the whole page)	Öğe kimlikleri (varsayılan: sayfanın tamamı)
+Item number	Öğe numarası
 Items	Öğeler
 Its MPP tracker (input), from 1	MPP izleyicisi (giriş), 1'den itibaren
 Job	İş emri

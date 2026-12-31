@@ -1,0 +1,1 @@
+- **Privacy notice:** *Help › Legal and privacy* also says what a connected AI service, a git server and the other users of a shared folder receive, and names the privacy policy.

@@ -1470,7 +1470,6 @@ Inverter or charge controller (devices with PV input data)	Växelriktare eller l
 Isolines	Isolinjer
 It stands through the working plane: the points in it are no part of the plane	Den står genom arbetsplanet: punkterna i den ingår inte i planet
 It takes the place of the bundled template of this name.	Den ersätter den medföljande mallen med detta namn.
-Item number	Objektnummer
 Items copied: {}	Kopierade element: {}
 Items copied: {} (devices left out: {}, a device is placed once)	Kopierade element: {} (utelämnade apparater: {}, en apparat placeras bara en gång)
 Items cut: {}	Urklippta element: {}

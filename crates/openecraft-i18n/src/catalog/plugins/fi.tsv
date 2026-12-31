@@ -2839,7 +2839,6 @@ The definition as JSON: root (page, device, function, cable, part, net, plc_chan
 The design specification as a sheet (CSV, ; separated): rows name, description, company, date, then a header row tag;description;kind;starter;power_kw and one load per row	Suunnittelumäärittely taulukkona (CSV, ;-eroteltu): rivit name, description, company, date, sitten otsikkorivi tag;description;kind;starter;power_kw ja yksi kuorma riviä kohden
 The devices do not fit onto rail {}	Laitteet eivät mahdu kiskolle {}
 The devices on the pages get the new structure too (default true)	Myös sivujen laitteet saavat uuden rakenteen (oletus true)
-The direction the view looks from: front, back, left, right, top or iso	Näkymän katselusuunta: front, back, left, right, top tai iso
 The direction the view looks from: front, back, left, right, top, bottom or iso	Näkymän katselusuunta: front, back, left, right, top, bottom tai iso
 The door of {} has {} leaves: name one with leaf	Kohteen {} ovessa on {} ovilehteä: nimeä yksi parametrilla leaf
 The drawing as DXF text	Piirustus DXF-tekstinä

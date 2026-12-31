@@ -26,6 +26,63 @@ its own, `data/devices/<x>/<key>~<hash>.json` holding `{"<key>": {…}}`.
 - A record referenced by ID elsewhere (a page's connection definition, a harness) must
   exist.
 
+## Example
+
+`data/cables/0.128-143.json` of the demo:
+
+```json
+{
+  "0.136": {
+    "id": 136,
+    "tag": "-W1",
+    "cable_type": "CBL-4G1.5",
+    "cores": "BN BK GY GNYE",
+    "cross_section": "1.5 mm²",
+    "length": 15,
+    "part": "GEN.CBL-4G1.5",
+    "description": "Conveyor motor",
+    "core_rows": [
+      {
+        "id": 173,
+        "name": "BN",
+        "connection": "22:1-34:0"
+      },
+      {
+        "id": 174,
+        "name": "BK",
+        "connection": "25:1-34:1"
+      },
+      {
+        "id": 175,
+        "name": "GY",
+        "connection": "28:1-34:2"
+      },
+      {
+        "id": 176,
+        "name": "GNYE",
+        "connection": "31:1-34:3"
+      }
+    ]
+  }
+}
+```
+
+`data/devices/0.128-143.json` of the example `star_delta_starter`:
+
+```json
+{
+  "0.143": {
+    "parts": [
+      {
+        "id": 164,
+        "number": "GEN.MOT-1.5KW-PTC",
+        "count": 1
+      }
+    ]
+  }
+}
+```
+
 ## Code
 
 `Rule::Group` in `crates/openecraft-core/src/storage.rs`, `crates/openecraft-model/src/objectid.rs`.

@@ -217,10 +217,9 @@ impl App {
         self.session.prj.layout.enclosures.iter().find(|e| e.id == id)
     }
 
-    /// Whether the views of the page shown can be changed: a mounting layout page neither locked nor held by another.
+    /// Whether the views of the page shown can be changed: a mounting layout page whose texts and graphics can be too.
     fn mounting_views_open(&self) -> bool {
-        let page = self.session.page;
-        self.mounting_page().is_some() && !self.session.prj.pages[page].locked && !self.page_held_by_other(page) && !self.view_only()
+        self.mounting_page().is_some() && self.page_takes_graphics()
     }
 
     /// Whether Delete takes the view or the dimension selected on the mounting layout page shown.

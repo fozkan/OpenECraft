@@ -653,6 +653,7 @@ access denied – check the personal access token	acces refuzat – verificați 
 by file name	după numele fișierului
 changed, not saved	modificat, nesalvat
 connection failed: {}	conexiunea nu a reușit: {}
+connection points without designation: {}	puncte de conexiune fără denumire: {}
 directory:group	director:grup
 from the name	din nume
 ldap:// or ldaps://, with the port if it is not the usual one	ldap:// sau ldaps://, cu portul dacă nu este cel obișnuit

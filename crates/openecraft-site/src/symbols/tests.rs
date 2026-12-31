@@ -55,6 +55,26 @@ fn a_category_shows_its_symbols_in_the_language_of_the_page() {
 }
 
 #[test]
+fn a_category_groups_its_symbols_by_the_segments_of_their_numbers() {
+    openecraft_i18n::with_lang(Lang::En, || {
+        for category in categories() {
+            let page = category_page(category, Lang::En).main;
+            let groups = groups(category);
+            // Every symbol once: none is without a number.
+            assert_eq!(page.matches("<article class=\"card symbol\"").count(), of(category).len(), "{}", slug(category));
+            let numbers: BTreeSet<&str> = groups.iter().map(|(number, ..)| number.as_str()).collect();
+            assert_eq!(numbers.len(), groups.len(), "{}: two groups of one number", slug(category));
+            for (number, title, symbols) in &groups {
+                assert!(!title.is_empty() && page.contains(&format!("id=\"{number}\"")), "{number}");
+                assert!(symbols.iter().all(|def| symbol_number(def.key).unwrap().to_string().starts_with(&format!("{number}."))), "{number}");
+            }
+        }
+        let page = symbol_page(library().iter().find(|def| def.key == "no").unwrap(), Lang::En).main;
+        assert!(page.contains("<dt>Item number</dt><dd><code>1.10.20.10.2.0.1.A</code></dd>"));
+    });
+}
+
+#[test]
 fn every_page_has_a_title_and_a_description_search_engines_show_whole() {
     let mut titles = BTreeSet::new();
     for lang in Lang::REQUIRED {

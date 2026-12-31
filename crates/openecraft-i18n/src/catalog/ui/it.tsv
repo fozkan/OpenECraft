@@ -24,6 +24,7 @@ Added or changed by you	Aggiunto o modificato da te
 Adds the macros of the file to the macro library	Aggiunge le macro del file alla libreria delle macro
 All parts are up to date	Tutti gli articoli sono aggiornati
 Already in the parts database	Già nel database articoli
+An AI service you connect to the assistant receives your messages, what you attach and what the assistant reads from the project. The chats are kept with your settings.	Un servizio di IA che Lei collega all'assistente riceve i Suoi messaggi, ciò che allega e ciò che l'assistente legge dal progetto. Le chat sono conservate con le Sue impostazioni.
 An accessory cannot have accessories of its own.	Un accessorio non può avere accessori propri.
 Apply {} updates	Applica {} aggiornamenti
 Areas of the enclosure kept free of devices (placing) or of cutouts and holes (cut-out); place and size in the coordinates of the face, as its items have them.	Aree dell'armadio libere da apparecchi (posizionamento) o da forature e fori (foratura); posizione e dimensioni nelle coordinate della faccia, come i suoi elementi.
@@ -203,6 +204,7 @@ The part takes the project symbols its functions name along into other projects.
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	La gestione articoli non imposta cookie. Conserva l'indirizzo del server e le Sue impostazioni nella memoria del Suo browser; la cancellazione dei dati del sito nel browser li rimuove. Il token di accesso e la Sua password non vengono memorizzati.
 The parts manager uses no tracking and no analytics; nothing is sent to the makers of OpenECraft.	La gestione articoli non utilizza né tracciamento né analisi; nulla viene inviato agli autori di OpenECraft.
 The parts server has no library {} yet	Il server articoli non ha ancora la libreria {}
+The privacy policy of OpenECraft has the details: {}	L'informativa sulla privacy di OpenECraft contiene i dettagli: {}
 The project does not have this symbol yet: place the variant first	Il progetto non ha ancora questo simbolo: piazzare prima la variante
 The report includes the version, the system and counts of what the open project holds, but no project contents. Review the details before sharing them.	La segnalazione contiene la versione, il sistema e il numero degli elementi del progetto aperto, ma nessun contenuto del progetto. Controlla i dettagli prima di condividerli.
 The screenshot is not attached by itself: copy or save it, then add it to the GitHub issue form.	Lo screenshot non viene allegato da solo: copialo o salvalo, poi aggiungilo al modulo delle issue di GitHub.
@@ -243,6 +245,7 @@ Where the wires are connected in the panel layout: the designation as in the fun
 Width / Ø	Larghezza / Ø
 Wire connection	Collegamento dei conduttori
 Wire leaves	Uscita conduttore
+With git, the server of the repository receives the project you commit and push, with the name and email address of your git settings. In a shared folder, the programs of the users exchange their names, the names of their computers and the changes of the project.	Con git, il server del repository riceve il progetto di cui Lei esegue commit e push, con il nome e l'indirizzo e-mail delle Sue impostazioni git. In una cartella condivisa, i programmi degli utenti si scambiano i loro nomi, i nomi dei loro computer e le modifiche del progetto.
 Your settings and the data to restore your work are kept in your user folder on this computer.	Le Sue impostazioni e i dati per ripristinare il Suo lavoro sono conservati nella Sua cartella utente su questo computer.
 Zoom only	Solo zoom
 Zooms (mouse wheel)	Zoom (rotella del mouse)

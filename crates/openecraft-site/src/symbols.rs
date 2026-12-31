@@ -8,6 +8,7 @@
 
 use crate::frame::{attribute, escape, files, hero, shortened, File, Kind, Langs, Page, Place, DESCRIPTION};
 use openecraft_core::geom::p;
+use openecraft_core::item_schemes::{self, symbol_number};
 use openecraft_core::model::SymbolInst;
 use openecraft_core::render::{draw_symbol, Ink};
 use openecraft_core::dxf::drawing_dxf;
@@ -99,6 +100,24 @@ pub fn by_folder(folder: &str) -> Option<&'static SymbolDef> {
 /// The symbols of a category, in the order of the library.
 pub fn of(category: Category) -> Vec<&'static SymbolDef> {
     library().iter().filter(|def| def.category == category).collect()
+}
+
+/// The symbols of a category by trade, area and category of their item numbers (the first
+/// three segments), in number order: the number of a group, its title in the current
+/// language and its symbols.
+pub fn groups(category: Category) -> Vec<(String, String, Vec<&'static SymbolDef>)> {
+    let Some(scheme) = item_schemes::scheme("symbol") else { return Vec::new() };
+    let mut numbered: Vec<_> = of(category).into_iter().filter_map(|def| Some((symbol_number(def.key)?, def))).collect();
+    numbered.sort_by_key(|(number, _)| *number);
+    numbered
+        .chunk_by(|(a, _), (b, _)| a.prefix(3) == b.prefix(3))
+        .map(|group| {
+            let prefix = group[0].0.prefix(3);
+            let mut titles = scheme.titles(&prefix);
+            titles.dedup();
+            (prefix.to_string(), titles.join(" › "), group.iter().map(|(_, def)| *def).collect())
+        })
+        .collect()
 }
 
 /// The categories that have symbols.
@@ -226,11 +245,15 @@ pub fn category_page(category: Category, lang: Lang) -> Page {
     let names: Vec<&str> = symbols.iter().map(|def| tr(def.name)).collect();
     let lead = tr_fmt!("{} symbols of the category {} with their drawings, identifying letters and connection points. They come with OpenECraft, free to use in your schematics.", symbols.len(), title);
     let mut main = hero(tr("Symbol library"), title, &lead, &actions(place));
-    main.push_str(&format!("\n<section class=\"band\">\n    <h2>{}</h2>\n    <p class=\"sub\">{}</p>\n    <div class=\"cards symbols\">\n", escape(&tr_fmt!("{} symbols", symbols.len())), escape(&names.join(" · "))));
-    for def in &symbols {
-        main.push_str(&card(def, place));
+    main.push_str(&format!("\n<section class=\"band\">\n    <h2>{}</h2>\n    <p class=\"sub\">{}</p>\n", escape(&tr_fmt!("{} symbols", symbols.len())), escape(&names.join(" · "))));
+    for (number, title, symbols) in groups(category) {
+        main.push_str(&format!("    <h3 class=\"sub-head symbol-group\" id=\"{}\">{} <code>{}</code></h3>\n    <div class=\"cards symbols\">\n", attribute(&number), escape(&title), escape(&number)));
+        for def in symbols {
+            main.push_str(&card(def, place));
+        }
+        main.push_str("    </div>\n");
     }
-    main.push_str("    </div>\n</section>\n\n");
+    main.push_str("</section>\n\n");
     main.push_str(&others(Some(category), place));
     Page {
         title: crate::frame::title(tr_fmt!("{} – schematic symbols | OpenECraft", title), title),
@@ -274,6 +297,9 @@ pub fn symbol_page(def: &SymbolDef, lang: Lang) -> Page {
     let mut facts = format!("<dt>{}</dt><dd><code>{}</code></dd>", escape(tr("Key")), escape(def.key));
     if !def.letter.is_empty() {
         facts.push_str(&format!("<dt>{}</dt><dd>{}</dd>", escape(tr("Identifying letter")), escape(def.letter)));
+    }
+    if let Some(number) = symbol_number(def.key) {
+        facts.push_str(&format!("<dt>{}</dt><dd><code>{}</code></dd>", escape(tr("Item number")), escape(&number.to_string())));
     }
     if !def.pins.is_empty() {
         let labels: Vec<&str> = def.pins.iter().map(|pin| pin.label).filter(|label| !label.is_empty()).collect();

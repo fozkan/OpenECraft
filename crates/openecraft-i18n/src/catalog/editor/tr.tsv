@@ -1523,7 +1523,6 @@ Inverter or charge controller (devices with PV input data)	İnvertör veya şarj
 Isolines	İzoçizgiler
 It stands through the working plane: the points in it are no part of the plane	Çalışma düzleminden geçer: içindeki noktalar düzlemin parçası değildir
 It takes the place of the bundled template of this name.	Bu adlı birlikte gelen şablonun yerini alır.
-Item number	Öğe numarası
 Items copied: {}	Kopyalanan öğeler: {}
 Items copied: {} (devices left out: {}, a device is placed once)	Kopyalanan öğeler: {} (atlanan cihazlar: {}, bir cihaz yalnızca bir kez yerleştirilir)
 Items cut: {}	Kesilen öğeler: {}

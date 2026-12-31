@@ -1430,7 +1430,6 @@ Inverter or charge controller (devices with PV input data)	인버터 또는 충�
 Isolines	등조도선
 It stands through the working plane: the points in it are no part of the plane	작업면을 관통해 서 있음: 그 안의 점은 작업면에 속하지 않습니다
 It takes the place of the bundled template of this name.	이 이름의 기본 제공 템플릿을 대신합니다.
-Item number	항목 번호
 Items copied: {}	복사한 요소: {}
 Items copied: {} (devices left out: {}, a device is placed once)	복사한 요소: {} (제외된 장치: {}, 장치는 한 번만 배치됩니다)
 Items cut: {}	잘라낸 요소: {}

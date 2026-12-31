@@ -1,5 +1,5 @@
-# Validates the files of an OpenECraft project with the engine (skill/SKILL.md, step 4):
-#   powershell -File skill/scripts/validate.ps1 <project.oecproj | project.oecp>
+# Validates the files of an OpenECraft project with the engine (SKILL.md, step 4):
+#   powershell -File scripts/validate.ps1 <project.oecproj | project.oecp>
 # OPENECRAFT_CLI: the command line program (default: openecraft-cli on the path).
 # OPENECRAFT_FAIL_ON: error (default) or warning, the messages of `check` that fail it.
 param([Parameter(Mandatory = $true)][string]$Project)

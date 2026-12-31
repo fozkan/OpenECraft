@@ -138,6 +138,7 @@ Folder id (default root)	Kansion ID (oletus root)
 Folder in the git work tree (default: the folder of the open project, on the command line the current folder)	Kansio git-työhakemistossa (oletus: avoimen projektin kansio, komentorivillä nykyinen kansio)
 Folder of the plugin	Lisäosan kansio
 Folder of the plugin in the source	Lisäosan kansio lähteessä
+Folder of the skill, made if it is missing, for example .claude/skills/openecraft-project-files	Taidon kansio, luodaan jos se puuttuu, esimerkiksi .claude/skills/openecraft-project-files
 Folder the copies go into	Kansio, johon kopiot tulevat
 Folder the macro files are written to	Kansio, johon makrotiedostot kirjoitetaan
 Folder to write the schemas into	Kansio, johon skeemat kirjoitetaan
@@ -292,6 +293,7 @@ Not in the canonical form ({}): {}	Ei kanonisessa muodossa ({}): {}
 Not saved: another program changed the same values in {} meanwhile, which has its values. The changes not saved: {}	Ei tallennettu: toinen ohjelma muutti samoja arvoja kohteessa {} sillä välin, ja siinä on sen arvot. Tallentamattomat muutokset: {}
 Not saved: pages were released in {} meanwhile, and a released page is not changed: {}	Ei tallennettu: kohteessa {} julkaistiin sivuja sillä välin, eikä julkaistua sivua muuteta: {}
 Nothing to change: pass set, remove, replace or rename	Ei muutettavaa: anna set, remove, replace tai rename
+Nothing was written: {} already has other files with the names of the skill, or links that lead out of it ({}). Choose another folder	Mitään ei kirjoitettu: kansiossa {} on jo muita taidon nimisiä tiedostoja tai linkkejä, jotka johtavat kansion ulkopuolelle ({}). Valitse toinen kansio
 Number of hits to skip	Ohitettavien osumien määrä
 Only list the files (default: true)	Luettele vain tiedostot (oletus: true)
 Only list the new values, change nothing	Luettele vain uudet arvot, älä muuta mitään
@@ -561,6 +563,7 @@ Writes a JSON Schema (draft 2020-12) for each kind of file of a project folder o
 Writes a file collected into the project to the disk	Kirjoittaa projektiin kerätyn tiedoston levylle
 Writes a title block as a DXF, DWG or SVG drawing to change in another program; title_block_from_file reads it back	Kirjoittaa nimiön DXF-, DWG- tai SVG-piirustuksena muokattavaksi toisessa ohjelmassa; title_block_from_file lukee sen takaisin
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Ei kirjoita mitään: luettelee tiedostot, jotka eivät ole kanonisessa muodossa, ja epäonnistuu, jos niitä on
+Writes the agent skill of this version of the program into a folder: the steps to edit the files of a project by hand (SKILL.md), a context file with an example and a JSON Schema per kind of file, and the scripts that validate a project. Run it again after an update: files of the skill that differ are replaced, your changes in them too, and named in replaced. Other files stay; those in the folders of the skill are named in other. Refused when files with the names of the skill are there without it	Kirjoittaa tämän ohjelmaversion agenttitaidon kansioon: vaiheet projektin tiedostojen muokkaamiseen käsin (SKILL.md), kullekin tiedostotyypille kontekstitiedoston esimerkkeineen ja JSON-skeeman sekä komentosarjat, jotka tarkistavat projektin. Suorita uudelleen päivityksen jälkeen: taidon poikkeavat tiedostot korvataan, myös niihin tekemäsi muutokset, ja nimetään kohdassa replaced. Muut tiedostot jäävät; taidon kansioissa olevat nimetään kohdassa other. Hylätään, jos siellä on taidon nimisiä tiedostoja ilman taitoa
 Writes the check scheme of the project (checks switched off, message levels) to a file	Kirjoittaa projektin tarkistusskeeman (käytöstä poistetut tarkistukset, ilmoitustasot) tiedostoon
 Writes the embedded file of a document page	Kirjoittaa dokumenttisivun upotetun tiedoston
 Writes the files of a project folder or split project in the form the editor writes them, without changing what they hold: one property per line and, in the files the merge driver reads by their type (pages, devices, cables, ...), the keys in the writer's order and the values at their default left out. For files edited by hand or by an agent	Kirjoittaa projektikansion tai jaetun projektin tiedostot muotoon, jossa editori ne kirjoittaa, muuttamatta niiden sisältöä: yksi ominaisuus riville ja tiedostoissa, jotka yhdistämisajuri lukee tyyppinsä mukaan (sivut, laitteet, kaapelit, ...), avaimet kirjoittajan järjestyksessä ja oletusarvot pois jätettyinä. Käsin tai agentin muokkaamille tiedostoille

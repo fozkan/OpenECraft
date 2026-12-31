@@ -670,6 +670,7 @@ access denied – check the personal access token	hozzáférés megtagadva – e
 by file name	fájlnév szerint
 changed, not saved	módosítva, nincs mentve
 connection failed: {}	sikertelen csatlakozás: {}
+connection points without designation: {}	jelölés nélküli csatlakozási pontok: {}
 directory:group	címtár:csoport
 from the name	a névből
 ldap:// or ldaps://, with the port if it is not the usual one	ldap:// vagy ldaps://, a porttal, ha nem a szokásos

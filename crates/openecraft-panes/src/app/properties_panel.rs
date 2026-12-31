@@ -269,9 +269,9 @@ impl PropertiesState<'_> {
         }
     }
 
-    #[allow(clippy::too_many_lines)]
     /// The settings of a mounting layout page: of the dimension or the view selected, else its views and what it writes.
     /// Whether something of the page is selected.
+    #[allow(clippy::too_many_lines)]
     fn mounting_properties(&mut self, ui: &mut egui::Ui, pi: usize, opens: &mut Vec<Open>) -> bool {
         use super::mounting_views_ui::{add_view_menu, dimension_card, give_to_dimensions, give_to_views, page_options, view_card, view_list, Ask, PageShows};
         let prj = &self.session.prj;
@@ -371,6 +371,7 @@ impl PropertiesState<'_> {
         selected.is_some()
     }
 
+    #[allow(clippy::too_many_lines)]
     fn properties_draw(&mut self, ui: &mut egui::Ui, idx: &Index, out: &mut Edits) {
         // The pane's tab and the window are titled Properties already.
         let sel: Vec<u64> = self.editor.selection.iter().copied().collect();

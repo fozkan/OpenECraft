@@ -1469,7 +1469,6 @@ Inverter or charge controller (devices with PV input data)	Інвертор аб
 Isolines	Ізолінії
 It stands through the working plane: the points in it are no part of the plane	Він проходить крізь робочу площину: точки в ньому не належать площині
 It takes the place of the bundled template of this name.	Він замінює вбудований шаблон із цією назвою.
-Item number	Номер елемента
 Items copied: {}	Скопійовано елементів: {}
 Items copied: {} (devices left out: {}, a device is placed once)	Скопійовано елементів: {} (пропущено пристроїв: {}, пристрій розміщується лише один раз)
 Items cut: {}	Вирізано елементів: {}

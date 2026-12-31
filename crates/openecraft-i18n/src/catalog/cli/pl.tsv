@@ -97,6 +97,7 @@ Finds projects in the project database or a folder: terms separated by ';', each
 Finds the Vault items of the project parts (by item number or Part Number property) and lists the changes of item ID, revision and lifecycle state; with apply they are taken over	Znajduje elementy Vault artykułów projektu (według numeru elementu lub właściwości Part Number) i wyświetla listę zmian identyfikatora pozycji, rewizji i stanu cyklu życia; z apply są one przejmowane
 Finds the files and lines of a device: a full tag such as =PLANT+CAB1-K1, or a tag without structure such as -K1 for every device of that name	Znajduje pliki i wiersze urządzenia: pełne oznaczenie, np. =PLANT+CAB1-K1, lub oznaczenie bez struktury, np. -K1, dla każdego urządzenia o tej nazwie
 Folder id (default root)	Identyfikator folderu (domyślnie root)
+Folder of the skill, made if it is missing, for example .claude/skills/openecraft-project-files	Folder umiejętności, tworzony, jeśli go brakuje, na przykład .claude/skills/openecraft-project-files
 Folder the copies go into	Folder, do którego trafiają kopie
 Folder with project files	Folder z plikami projektów
 Folder with project files (instead of a database; default: the current folder)	Folder z plikami projektów (zamiast bazy danych; domyślnie: bieżący folder)
@@ -182,6 +183,7 @@ Not a valid catalog: {}	To nie jest prawidłowy katalog: {}
 Not connected to a vault: use vault_connect first	Brak połączenia z magazynem Vault: najpierw użyj vault_connect
 Not in the canonical form ({}): {}	Nie w postaci kanonicznej ({}): {}
 Nothing to change: pass set, remove, replace or rename	Nic do zmiany: podaj set, remove, replace lub rename
+Nothing was written: {} already has other files with the names of the skill, or links that lead out of it ({}). Choose another folder	Nic nie zapisano: {} ma już inne pliki o nazwach umiejętności lub dowiązania prowadzące poza folder ({}). Wybierz inny folder
 Number of hits to skip	Liczba wyników do pominięcia
 Only show the changes, write nothing	Tylko pokaż zmiany, niczego nie zapisuj
 Only the pages of this report block; default all report pages	Tylko strony tego bloku raportu; domyślnie wszystkie strony raportów
@@ -336,6 +338,7 @@ Works out the values of a project template for the given parameters (rated curre
 Workspace file (JSON, exported by the editor)	Plik obszarów roboczych (JSON, wyeksportowany przez edytor)
 Workspace file to take the workspaces of	Plik obszarów roboczych, z którego pobierane są obszary robocze
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Niczego nie zapisuje: wypisuje pliki, które nie są w postaci kanonicznej, i kończy się błędem, jeśli takie są
+Writes the agent skill of this version of the program into a folder: the steps to edit the files of a project by hand (SKILL.md), a context file with an example and a JSON Schema per kind of file, and the scripts that validate a project. Run it again after an update: files of the skill that differ are replaced, your changes in them too, and named in replaced. Other files stay; those in the folders of the skill are named in other. Refused when files with the names of the skill are there without it	Zapisuje umiejętność dla agentów tej wersji programu w folderze: kroki ręcznej edycji plików projektu (SKILL.md), plik kontekstu z przykładem i JSON Schema dla każdego rodzaju pliku oraz skrypty sprawdzające projekt. Po aktualizacji uruchom ponownie: różniące się pliki umiejętności są zastępowane, także z Twoimi zmianami, i wymieniane w replaced. Inne pliki zostają; te w folderach umiejętności są wymieniane w other. Odmowa, gdy są tam pliki o nazwach umiejętności bez niej samej
 Writes the check scheme of the project (checks switched off, message levels) to a file	Zapisuje schemat kontroli projektu (wyłączone kontrole, poziomy komunikatów) do pliku
 Writes the embedded file of a document page	Zapisuje osadzony plik strony dokumentu
 Writes the files of a project folder or split project in the form the editor writes them, without changing what they hold: one property per line and, in the files the merge driver reads by their type (pages, devices, cables, ...), the keys in the writer's order and the values at their default left out. For files edited by hand or by an agent	Zapisuje pliki folderu projektu lub projektu podzielonego w postaci, w jakiej zapisuje je edytor, bez zmiany ich treści: jedna właściwość w wierszu, a w plikach, które sterownik scalania czyta według ich typu (strony, urządzenia, kable, ...), klucze w kolejności zapisu i pominięte wartości domyślne. Dla plików edytowanych ręcznie lub przez agenta

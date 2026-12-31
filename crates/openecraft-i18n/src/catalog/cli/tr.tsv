@@ -98,6 +98,7 @@ Finds projects in the project database or a folder: terms separated by ';', each
 Finds the Vault items of the project parts (by item number or Part Number property) and lists the changes of item ID, revision and lifecycle state; with apply they are taken over	Proje parçalarının Vault öğelerini bulur (öğe numarasına veya Part Number özelliğine göre) ve öğe kimliği, revizyon ve yaşam döngüsü durumundaki değişiklikleri listeler; apply ile devralınır
 Finds the files and lines of a device: a full tag such as =PLANT+CAB1-K1, or a tag without structure such as -K1 for every device of that name	Bir cihazın dosyalarını ve satırlarını bulur: =PLANT+CAB1-K1 gibi tam bir etiket veya o adı taşıyan her cihaz için -K1 gibi yapısız bir etiket
 Folder id (default root)	Klasör kimliği (varsayılan root)
+Folder of the skill, made if it is missing, for example .claude/skills/openecraft-project-files	Becerinin klasörü, yoksa oluşturulur, örneğin .claude/skills/openecraft-project-files
 Folder the copies go into	Kopyaların gideceği klasör
 Folder with project files	Proje dosyalarını içeren klasör
 Folder with project files (instead of a database; default: the current folder)	Proje dosyalarını içeren klasör (veritabanı yerine; varsayılan: geçerli klasör)
@@ -184,6 +185,7 @@ Not a valid catalog: {}	Geçerli bir katalog değil: {}
 Not connected to a vault: use vault_connect first	Bir kasaya bağlı değil: önce vault_connect kullanın
 Not in the canonical form ({}): {}	Kanonik biçimde değil ({}): {}
 Nothing to change: pass set, remove, replace or rename	Değiştirilecek bir şey yok: set, remove, replace veya rename belirtin
+Nothing was written: {} already has other files with the names of the skill, or links that lead out of it ({}). Choose another folder	Hiçbir şey yazılmadı: {} içinde becerinin adlarını taşıyan başka dosyalar veya klasörün dışına çıkan bağlantılar zaten var ({}). Başka bir klasör seçin
 Number of hits to skip	Atlanacak isabet sayısı
 Only show the changes, write nothing	Yalnızca değişiklikleri göster, hiçbir şey yazma
 Only the pages of this report block; default all report pages	Yalnızca bu rapor bloğunun sayfaları; varsayılan tüm rapor sayfaları
@@ -340,6 +342,7 @@ Workspace file (JSON, exported by the editor)	Çalışma alanı dosyası (JSON, 
 Workspace file to take the workspaces of	Çalışma alanları alınacak çalışma alanı dosyası
 Writes a title block as a DXF, DWG or SVG drawing to change in another program; title_block_from_file reads it back	Bir anteti başka bir programda değiştirmek üzere DXF, DWG veya SVG çizimi olarak yazar; title_block_from_file geri okur
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Hiçbir şey yazmaz: kanonik biçimde olmayan dosyaları listeler ve varsa başarısız olur
+Writes the agent skill of this version of the program into a folder: the steps to edit the files of a project by hand (SKILL.md), a context file with an example and a JSON Schema per kind of file, and the scripts that validate a project. Run it again after an update: files of the skill that differ are replaced, your changes in them too, and named in replaced. Other files stay; those in the folders of the skill are named in other. Refused when files with the names of the skill are there without it	Programın bu sürümünün ajan becerisini bir klasöre yazar: bir projenin dosyalarını elle düzenleme adımları (SKILL.md), her dosya türü için örnekli bir bağlam dosyası ve bir JSON Schema ile projeyi doğrulayan betikler. Güncellemeden sonra yeniden çalıştırın: becerinin farklı olan dosyaları, içlerindeki değişiklikleriniz de dahil, değiştirilir ve replaced içinde adlandırılır. Diğer dosyalar kalır; becerinin klasörlerindekiler other içinde adlandırılır. Beceri olmadan onun adlarını taşıyan dosyalar varsa reddedilir
 Writes the check scheme of the project (checks switched off, message levels) to a file	Projenin kontrol şemasını (kapatılan kontroller, mesaj seviyeleri) bir dosyaya yazar
 Writes the embedded file of a document page	Bir belge sayfasının gömülü dosyasını yazar
 Writes the files of a project folder or split project in the form the editor writes them, without changing what they hold: one property per line and, in the files the merge driver reads by their type (pages, devices, cables, ...), the keys in the writer's order and the values at their default left out. For files edited by hand or by an agent	Bir proje klasörünün veya bölünmüş projenin dosyalarını, içeriklerini değiştirmeden düzenleyicinin yazdığı biçimde yazar: satır başına bir özellik ve birleştirme sürücüsünün türlerine göre okuduğu dosyalarda (sayfalar, cihazlar, kablolar, ...) anahtarlar yazıcının sırasında ve varsayılan değerler atlanmış olarak. Elle veya bir ajan tarafından düzenlenen dosyalar için

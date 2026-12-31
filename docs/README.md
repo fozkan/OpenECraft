@@ -5,7 +5,7 @@ Agents: start with [For agents](#for-agents) below.
 
 | Set | Holds |
 | --- | --- |
-| User documentation | [tutorial.md](tutorial.md), [installation.md](installation.md), [user-interface.md](user-interface.md), [features/](features/), [command-line.md](command-line.md), [plugins.md](plugins.md), [parts-server.md](parts-server.md), [project-server.md](project-server.md), [access-control.md](access-control.md) (translated in `de/`, `fr/`, `es/`; shown on the website) |
+| User documentation | [tutorial.md](tutorial.md), [installation.md](installation.md), [user-interface.md](user-interface.md), [features/](features/), [command-line.md](command-line.md), [plugins.md](plugins.md), [parts-server.md](parts-server.md), [project-server.md](project-server.md), [access-control.md](access-control.md), [privacy.md](privacy.md) (translated in `de/`, `fr/`, `es/`; shown on the website) |
 | Today's code | [architecture.md](architecture.md) (crates, layers, enforced rules), [code-structure.md](code-structure.md) (where each feature lives) |
 | Target design | [architecture/](architecture/README.md) (the architecture OpenECraft is moving to), [adr/](adr/README.md) (its decisions) |
 | Plan | [roadmap/](roadmap/README.md): phases, items, decisions, progress; [roadmap/baseline.md](roadmap/baseline.md) for what existed when it started |
@@ -54,5 +54,5 @@ Shown on the website, translated in `de/`, `fr/`, `es/` (same path one folder de
 `openecraft-site` compare them, so change all four together): [tutorial.md](tutorial.md),
 [installation.md](installation.md), [user-interface.md](user-interface.md), [features/](features/),
 [command-line.md](command-line.md), [plugins.md](plugins.md), [parts-server.md](parts-server.md),
-[project-server.md](project-server.md), [access-control.md](access-control.md). Their paths are listed in
+[project-server.md](project-server.md), [access-control.md](access-control.md), [privacy.md](privacy.md). Their paths are listed in
 `crates/openecraft-site/src/docs.rs` (`DOCUMENTS`): do not move or rename them without changing that list.

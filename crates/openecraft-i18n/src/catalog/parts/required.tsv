@@ -718,6 +718,7 @@ access denied – check the personal access token	Zugriff verweigert – prüfen
 by file name	nach Dateiname	d'après le nom de fichier	según el nombre del archivo
 changed, not saved	geändert, nicht gespeichert	modifié, non enregistré	modificado, sin guardar
 connection failed: {}	Verbindung fehlgeschlagen: {}	échec de la connexion : {}	conexión fallida: {}
+connection points without designation: {}	Anschlusspunkte ohne Bezeichnung: {}	points de connexion sans désignation : {}	puntos de conexión sin designación: {}
 directory:group	verzeichnis:gruppe	annuaire:groupe	directorio:grupo
 from the name	aus dem Namen	d'après le nom	a partir del nombre
 ldap:// or ldaps://, with the port if it is not the usual one	ldap:// oder ldaps://, mit dem Port, wenn es nicht der übliche ist	ldap:// ou ldaps://, avec le port s'il n'est pas le port habituel	ldap:// o ldaps://, con el puerto si no es el habitual

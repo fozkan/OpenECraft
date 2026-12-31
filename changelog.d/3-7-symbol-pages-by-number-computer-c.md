@@ -1,0 +1,1 @@
+- **Item numbers on the website:** the pages of the symbol library group the symbols of a category by trade, area and category of their item numbers, and the page of a symbol names its number.

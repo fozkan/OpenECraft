@@ -887,7 +887,7 @@ fn overall_side(t: &str, names: [&str; 2], of: &mut OverallDim) -> Result<(), St
         _ => return Err(wrong()),
     };
     if let Some(offset) = offset {
-        of.offset = Some(offset.trim().parse().ok().filter(|v: &f32| v.is_finite()).ok_or_else(wrong)?);
+        of.offset = Some(offset.trim().parse().ok().filter(|v: &f32| v.abs() <= 1000.0).ok_or_else(wrong)?);
     }
     Ok(())
 }

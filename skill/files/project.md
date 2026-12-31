@@ -23,6 +23,141 @@
 - `journal/`, `.cache/`, `.session/`, `.save/`, `output/` and `backup.oecz` are written by
   the engine and are not part of the project's text; leave them alone.
 
+## Example
+
+`lamp_circuit.oecproj`, the manifest of the example `lamp_circuit`:
+
+```json
+{
+  "name": "First circuit",
+  "format": 20261228,
+  "layout": 31,
+  "id": "01a2cae6-a1a5-78f3-a328-7381fca51f99",
+  "standards": [
+    "general"
+  ]
+}
+```
+
+`project.json`, its index:
+
+```json
+{
+  "layout": 10,
+  "library": 2,
+  "pages": [
+    "2",
+    "3",
+    "26"
+  ],
+  "project": {
+    "format": 20261228,
+    "info": {
+      "id": "01a2cae6-a1a5-78f3-a328-7381fca51f99",
+      "name": "First circuit",
+      "description": "Push buttons and lamps\non one schematic page",
+      "company": "OpenECraft",
+      "creator": "OpenECraft",
+      "date": "2026-10-27",
+      "revision": "A",
+      "properties": {
+        "project.iso_text_heights": "true"
+      }
+    },
+    "names": [
+      {
+        "id": 27,
+        "name": "-F1"
+      },
+      {
+        "id": 28,
+        "name": "-P1"
+      },
+      {
+        "id": 29,
+        "name": "-P2"
+      },
+      {
+        "id": 30,
+        "name": "-S1"
+      },
+      {
+        "id": 31,
+        "name": "-S2"
+      }
+    ],
+    "potentials": [
+      {
+        "name": "L1",
+        "kind": "L",
+        "voltage": "400 V AC",
+        "color": "BK",
+        "cross_section": "2.5 mm²",
+        "description": ""
+      },
+      {
+        "name": "L2",
+        "kind": "L",
+        "voltage": "400 V AC",
+        "color": "BK",
+        "cross_section": "2.5 mm²",
+        "description": ""
+      },
+      {
+        "name": "L3",
+        "kind": "L",
+        "voltage": "400 V AC",
+        "color": "BK",
+        "cross_section": "2.5 mm²",
+        "description": ""
+      },
+      {
+        "name": "N",
+        "kind": "N",
+        "voltage": "230 V AC",
+        "color": "BU",
+        "cross_section": "2.5 mm²",
+        "description": ""
+      },
+      {
+        "name": "PE",
+        "kind": "Pe",
+        "voltage": "",
+        "color": "GNYE",
+        "cross_section": "2.5 mm²",
+        "description": ""
+      },
+      {
+        "name": "+24V",
+        "kind": "DcPlus",
+        "voltage": "24 V DC",
+        "color": "BU",
+        "cross_section": "0.75 mm²",
+        "description": ""
+      },
+      {
+        "name": "0V",
+        "kind": "DcMinus",
+        "voltage": "24 V DC",
+        "color": "BU",
+        "cross_section": "0.75 mm²",
+        "description": ""
+      }
+    ],
+    "wire_colors": true,
+    "wire_defaults": {
+      "color": "BU",
+      "cross_section": "0.75 mm²"
+    },
+    "wire_numbering": {
+      "scheme": "Sequential",
+      "prefix": "",
+      "start": 1
+    }
+  }
+}
+```
+
 ## Code
 
 `crates/openecraft-core/src/storage.rs` (the files and their rules),

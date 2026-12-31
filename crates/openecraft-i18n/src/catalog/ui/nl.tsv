@@ -24,6 +24,7 @@ Added or changed by you	Door u toegevoegd of gewijzigd
 Adds the macros of the file to the macro library	Voegt de macro's uit het bestand toe aan de macrobibliotheek
 All parts are up to date	Alle artikelen zijn actueel
 Already in the parts database	Al in de artikeldatabase
+An AI service you connect to the assistant receives your messages, what you attach and what the assistant reads from the project. The chats are kept with your settings.	Een AI-dienst die u met de assistent verbindt, ontvangt uw berichten, wat u bijvoegt en wat de assistent uit het project leest. De chats worden bij uw instellingen bewaard.
 An accessory cannot have accessories of its own.	Een accessoire kan geen eigen accessoires hebben.
 Apply {} updates	{} updates toepassen
 Areas of the enclosure kept free of devices (placing) or of cutouts and holes (cut-out); place and size in the coordinates of the face, as its items have them.	Zones van de behuizing zonder apparaten (plaatsing) of zonder uitsparingen en gaten (uitsparing); positie en grootte in de coördinaten van het vlak, zoals zijn onderdelen.
@@ -203,6 +204,7 @@ The part takes the project symbols its functions name along into other projects.
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	Het artikelbeheer plaatst geen cookies. Het bewaart het adres van de server en uw instellingen in de opslag van uw browser; het wissen van de sitegegevens in de browser verwijdert ze. Het toegangstoken en uw wachtwoord worden niet opgeslagen.
 The parts manager uses no tracking and no analytics; nothing is sent to the makers of OpenECraft.	Het artikelbeheer gebruikt geen tracking en geen analyse; er wordt niets naar de makers van OpenECraft verzonden.
 The parts server has no library {} yet	De onderdelenserver heeft nog geen bibliotheek {}
+The privacy policy of OpenECraft has the details: {}	De details staan in het privacybeleid van OpenECraft: {}
 The project does not have this symbol yet: place the variant first	Het project heeft dit symbool nog niet: plaats eerst de variant
 The report includes the version, the system and counts of what the open project holds, but no project contents. Review the details before sharing them.	Het rapport bevat de versie, het systeem en aantallen van wat het open project bevat, maar geen projectinhoud. Controleer de gegevens voordat u ze deelt.
 The screenshot is not attached by itself: copy or save it, then add it to the GitHub issue form.	De schermafbeelding wordt niet vanzelf bijgevoegd: kopieer of bewaar haar en voeg haar dan toe aan het GitHub-issueformulier.
@@ -243,6 +245,7 @@ Where the wires are connected in the panel layout: the designation as in the fun
 Width / Ø	Breedte / Ø
 Wire connection	Draadaansluiting
 Wire leaves	Draadvertrek
+With git, the server of the repository receives the project you commit and push, with the name and email address of your git settings. In a shared folder, the programs of the users exchange their names, the names of their computers and the changes of the project.	Met git ontvangt de server van de repository het project dat u commit en pusht, met de naam en het e-mailadres uit uw git-instellingen. In een gedeelde map wisselen de programma's van de gebruikers hun namen, de namen van hun computers en de wijzigingen van het project uit.
 Your settings and the data to restore your work are kept in your user folder on this computer.	Uw instellingen en de gegevens om uw werk te herstellen worden bewaard in uw gebruikersmap op deze computer.
 Zoom only	Alleen zoomen
 Zooms (mouse wheel)	Zoomt (muiswiel)

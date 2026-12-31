@@ -356,6 +356,7 @@ Invalid segment name: {}	Недопустимое имя сегмента: {}
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	Он не связан с владельцами этих названий, не одобрен и не спонсируется ими.
 Italic	Курсив
 Item ids (default: the whole page)	ID элементов (по умолчанию: весь лист)
+Item number	Номер элемента
 Items	Элементы
 Its MPP tracker (input), from 1	Его MPP-трекер (вход), с 1
 Job	Задание

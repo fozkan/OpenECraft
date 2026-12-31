@@ -20,6 +20,7 @@ Added or changed by you	自分で追加または変更した項目
 Adds the macros of the file to the macro library	ファイル内のマクロをマクロライブラリに追加します
 All parts are up to date	すべての部品は最新です
 Already in the parts database	部品データベースに登録済み
+An AI service you connect to the assistant receives your messages, what you attach and what the assistant reads from the project. The chats are kept with your settings.	アシスタントに接続した AI サービスは、メッセージ、添付した内容、およびアシスタントがプロジェクトから読み取った内容を受け取ります。チャットは設定と一緒に保存されます。
 Apply {} updates	{} 件の更新を適用
 Areas of the enclosure kept free of devices (placing) or of cutouts and holes (cut-out); place and size in the coordinates of the face, as its items have them.	機器（配置）または切り欠きと穴（切り欠き）を置かないエンクロージャーの領域。位置とサイズは面の座標で、その面の部品と同じです。
 Change {}	{} を変更
@@ -193,6 +194,7 @@ The part takes the project symbols its functions name along into other projects.
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	部品マネージャーは Cookie を設定しません。サーバーのアドレスと設定はブラウザーのストレージに保持され、ブラウザーのサイトデータを消去すると削除されます。アクセストークンとパスワードは保存されません。
 The parts manager uses no tracking and no analytics; nothing is sent to the makers of OpenECraft.	部品マネージャーはトラッキングもアクセス解析も使用しません。OpenECraft の開発者には何も送信されません。
 The parts server has no library {} yet	部品サーバーにはまだライブラリ {} がありません
+The privacy policy of OpenECraft has the details: {}	詳細は OpenECraft のプライバシーポリシーをご覧ください: {}
 The project does not have this symbol yet: place the variant first	プロジェクトにこのシンボルがまだありません。先にバリアントを配置してください
 The report includes the version, the system and counts of what the open project holds, but no project contents. Review the details before sharing them.	報告にはバージョン、システム、開いているプロジェクトの項目数が含まれますが、プロジェクトの内容は含まれません。共有する前に詳細を確認してください。
 The screenshot is not attached by itself: copy or save it, then add it to the GitHub issue form.	スクリーンショットは自動では添付されません。コピーまたは保存してから、GitHub の Issue フォームに追加してください。
@@ -232,6 +234,7 @@ Where the wires are connected in the panel layout: the designation as in the fun
 Width / Ø	幅 / Ø
 Wire connection	電線の接続
 Wire leaves	電線の出る方向
+With git, the server of the repository receives the project you commit and push, with the name and email address of your git settings. In a shared folder, the programs of the users exchange their names, the names of their computers and the changes of the project.	git を使用すると、リポジトリのサーバーは、コミットしてプッシュしたプロジェクトと、git の設定にある名前とメールアドレスを受け取ります。共有フォルダーでは、各ユーザーのプログラムが、ユーザー名、コンピューター名、およびプロジェクトの変更を交換します。
 Your settings and the data to restore your work are kept in your user folder on this computer.	設定と作業を復元するためのデータは、このコンピューターのユーザーフォルダーに保存されます。
 Zoom only	ズームのみ
 Zooms (mouse wheel)	ズーム（マウスホイール）

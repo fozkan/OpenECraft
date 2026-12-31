@@ -97,6 +97,7 @@ Finds projects in the project database or a folder: terms separated by ';', each
 Finds the Vault items of the project parts (by item number or Part Number property) and lists the changes of item ID, revision and lifecycle state; with apply they are taken over	Finder Vault-elementerne for projektartiklerne (via varenummer eller egenskaben Part Number) og viser ændringerne af vare-id, revision og livscyklusstatus; med apply overtages de
 Finds the files and lines of a device: a full tag such as =PLANT+CAB1-K1, or a tag without structure such as -K1 for every device of that name	Finder filerne og linjerne for en enhed: en fuld mærkning som =PLANT+CAB1-K1, eller en mærkning uden struktur som -K1 for hver enhed med det navn
 Folder id (default root)	Mappe-id (standard root)
+Folder of the skill, made if it is missing, for example .claude/skills/openecraft-project-files	Færdighedens mappe, oprettes hvis den mangler, for eksempel .claude/skills/openecraft-project-files
 Folder the copies go into	Mappe, som kopierne lægges i
 Folder with project files	Mappe med projektfiler
 Folder with project files (instead of a database; default: the current folder)	Mappe med projektfiler (i stedet for en database; standard: den aktuelle mappe)
@@ -182,6 +183,7 @@ Not a valid catalog: {}	Ikke et gyldigt katalog: {}
 Not connected to a vault: use vault_connect first	Ikke forbundet til en vault: brug først vault_connect
 Not in the canonical form ({}): {}	Ikke i kanonisk form ({}): {}
 Nothing to change: pass set, remove, replace or rename	Intet at ændre: angiv set, remove, replace eller rename
+Nothing was written: {} already has other files with the names of the skill, or links that lead out of it ({}). Choose another folder	Intet blev skrevet: {} har allerede andre filer med færdighedens navne eller links, der fører ud af mappen ({}). Vælg en anden mappe
 Number of hits to skip	Antal resultater, der skal springes over
 Only show the changes, write nothing	Vis kun ændringerne, skriv intet
 Only the pages of this report block; default all report pages	Kun siderne i denne rapportblok; standard alle rapportsider
@@ -336,6 +338,7 @@ Works out the values of a project template for the given parameters (rated curre
 Workspace file (JSON, exported by the editor)	Fil med arbejdsområder (JSON, eksporteret af editoren)
 Workspace file to take the workspaces of	Fil med arbejdsområder, hvis arbejdsområder overtages
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Skriver intet: viser de filer, der ikke er i kanonisk form, og fejler, hvis der er nogen
+Writes the agent skill of this version of the program into a folder: the steps to edit the files of a project by hand (SKILL.md), a context file with an example and a JSON Schema per kind of file, and the scripts that validate a project. Run it again after an update: files of the skill that differ are replaced, your changes in them too, and named in replaced. Other files stay; those in the folders of the skill are named in other. Refused when files with the names of the skill are there without it	Skriver agentfærdigheden for denne programversion til en mappe: trinnene til at redigere et projekts filer i hånden (SKILL.md), en kontekstfil med et eksempel og et JSON Schema pr. filtype samt scripts, der validerer et projekt. Kør det igen efter en opdatering: færdighedens filer, der afviger, erstattes, også dine ændringer i dem, og nævnes i replaced. Andre filer bliver; dem i færdighedens mapper nævnes i other. Afvises, hvis der er filer med færdighedens navne uden den
 Writes the check scheme of the project (checks switched off, message levels) to a file	Skriver projektets kontrolskema (kontroller, der er slået fra, meddelelsesniveauer) til en fil
 Writes the embedded file of a document page	Skriver den integrerede fil fra en dokumentside
 Writes the files of a project folder or split project in the form the editor writes them, without changing what they hold: one property per line and, in the files the merge driver reads by their type (pages, devices, cables, ...), the keys in the writer's order and the values at their default left out. For files edited by hand or by an agent	Skriver filerne i en projektmappe eller et opdelt projekt i den form, editoren skriver dem, uden at ændre indholdet: én egenskab pr. linje og, i de filer, flettedriveren læser efter deres type (sider, enheder, kabler, ...), nøglerne i skriverens rækkefølge og standardværdierne udeladt. Til filer, der er redigeret i hånden eller af en agent

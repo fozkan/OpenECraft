@@ -2168,7 +2168,6 @@ It only reads the project.	Se vain lukee projektia.
 It runs with your rights and may reach machines on the network. Start it only if you trust its plugin.	Se toimii sinun oikeuksillasi ja voi tavoittaa verkon koneita. Käynnistä se vain, jos luotat sen laajennukseen.
 It stands through the working plane: the points in it are no part of the plane	Se seisoo työtason läpi: sen pisteet eivät kuulu tasoon
 It takes the place of the bundled template of this name.	Se korvaa tämännimisen mukana tulevan mallin.
-Item number	Nimikenumero
 Items changed on both sides without a history are dated by their files: check the proposal.	Molemmin puolin ilman historiaa muutetut kohteet on päivätty tiedostojensa mukaan: tarkista ehdotus.
 Items copied: {}	Kopioidut kohteet: {}
 Items copied: {} (devices left out: {}, a device is placed once)	Kopioidut kohteet: {} (pois jätetyt laitteet: {}, laite sijoitetaan vain kerran)

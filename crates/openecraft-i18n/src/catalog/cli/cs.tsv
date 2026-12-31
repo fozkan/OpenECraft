@@ -97,6 +97,7 @@ Finds projects in the project database or a folder: terms separated by ';', each
 Finds the Vault items of the project parts (by item number or Part Number property) and lists the changes of item ID, revision and lifecycle state; with apply they are taken over	Najde položky Vault artiklů projektu (podle čísla položky nebo vlastnosti Part Number) a vypíše změny ID položky, revize a stavu životního cyklu; s apply se převezmou
 Finds the files and lines of a device: a full tag such as =PLANT+CAB1-K1, or a tag without structure such as -K1 for every device of that name	Najde soubory a řádky přístroje: úplné označení, např. =PLANT+CAB1-K1, nebo označení bez struktury, např. -K1, pro každý přístroj s tímto názvem
 Folder id (default root)	ID složky (výchozí root)
+Folder of the skill, made if it is missing, for example .claude/skills/openecraft-project-files	Složka dovednosti, vytvoří se, pokud chybí, například .claude/skills/openecraft-project-files
 Folder the copies go into	Složka, do které jdou kopie
 Folder with project files	Složka s projektovými soubory
 Folder with project files (instead of a database; default: the current folder)	Složka s projektovými soubory (místo databáze; výchozí: aktuální složka)
@@ -182,6 +183,7 @@ Not a valid catalog: {}	Není platný katalog: {}
 Not connected to a vault: use vault_connect first	Není připojeno k Vault: nejprve použijte vault_connect
 Not in the canonical form ({}): {}	Není v kanonickém tvaru ({}): {}
 Nothing to change: pass set, remove, replace or rename	Není co měnit: zadejte set, remove, replace nebo rename
+Nothing was written: {} already has other files with the names of the skill, or links that lead out of it ({}). Choose another folder	Nic nebylo zapsáno: {} už má jiné soubory s názvy dovednosti nebo odkazy, které vedou mimo složku ({}). Zvolte jinou složku
 Number of hits to skip	Počet výsledků, které se mají přeskočit
 Only show the changes, write nothing	Pouze zobrazit změny, nic nezapisovat
 Only the pages of this report block; default all report pages	Jen stránky tohoto bloku výkazů; výchozí všechny stránky výkazů
@@ -336,6 +338,7 @@ Works out the values of a project template for the given parameters (rated curre
 Workspace file (JSON, exported by the editor)	Soubor pracovních prostorů (JSON, exportovaný editorem)
 Workspace file to take the workspaces of	Soubor pracovních prostorů, jehož pracovní prostory se převezmou
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Nic nezapisuje: vypíše soubory, které nejsou v kanonickém tvaru, a selže, pokud nějaké jsou
+Writes the agent skill of this version of the program into a folder: the steps to edit the files of a project by hand (SKILL.md), a context file with an example and a JSON Schema per kind of file, and the scripts that validate a project. Run it again after an update: files of the skill that differ are replaced, your changes in them too, and named in replaced. Other files stay; those in the folders of the skill are named in other. Refused when files with the names of the skill are there without it	Zapíše dovednost pro agenty této verze programu do složky: kroky pro ruční úpravu souborů projektu (SKILL.md), pro každý druh souboru kontextový soubor s příkladem a JSON Schema a skripty, které ověřují projekt. Po aktualizaci spusťte znovu: lišící se soubory dovednosti se nahradí, i s vašimi změnami, a uvedou se v replaced. Ostatní soubory zůstanou; ty ve složkách dovednosti se uvedou v other. Odmítne se, jsou-li tam soubory s názvy dovednosti bez ní
 Writes the check scheme of the project (checks switched off, message levels) to a file	Zapíše schéma kontroly projektu (vypnuté kontroly, úrovně hlášení) do souboru
 Writes the embedded file of a document page	Zapíše vložený soubor stránky dokumentu
 Writes the files of a project folder or split project in the form the editor writes them, without changing what they hold: one property per line and, in the files the merge driver reads by their type (pages, devices, cables, ...), the keys in the writer's order and the values at their default left out. For files edited by hand or by an agent	Zapíše soubory složky projektu nebo rozděleného projektu v tvaru, v jakém je zapisuje editor, beze změny jejich obsahu: jedna vlastnost na řádek a v souborech, které ovladač slučování čte podle jejich typu (stránky, přístroje, kabely, ...), klíče v pořadí zapisovače a výchozí hodnoty vynechané. Pro soubory upravené ručně nebo agentem

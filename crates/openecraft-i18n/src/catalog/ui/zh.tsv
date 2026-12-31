@@ -20,6 +20,7 @@ Added or changed by you	由您添加或更改
 Adds the macros of the file to the macro library	将文件中的宏添加到宏库
 All parts are up to date	所有部件均为最新
 Already in the parts database	已在部件数据库中
+An AI service you connect to the assistant receives your messages, what you attach and what the assistant reads from the project. The chats are kept with your settings.	您连接到助手的 AI 服务会收到您的消息、您附加的内容以及助手从项目中读取的内容。对话记录与您的设置保存在一起。
 Apply {} updates	应用 {} 项更新
 Areas of the enclosure kept free of devices (placing) or of cutouts and holes (cut-out); place and size in the coordinates of the face, as its items have them.	机柜中禁止放置设备（放置）或禁止开孔和钻孔（开孔）的区域；位置和尺寸采用该面的坐标，与其上的元件相同。
 Change {}	更改 {}
@@ -192,6 +193,7 @@ The part takes the project symbols its functions name along into other projects.
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	部件管理器不设置任何 Cookie。它将服务器的地址和您的设置保存在浏览器的存储中；清除浏览器的网站数据会将其删除。访问令牌和您的密码不会被存储。
 The parts manager uses no tracking and no analytics; nothing is sent to the makers of OpenECraft.	部件管理器不使用跟踪，也不使用分析；不会向 OpenECraft 的开发者发送任何内容。
 The parts server has no library {} yet	零件服务器上还没有库 {}
+The privacy policy of OpenECraft has the details: {}	详细信息请参阅 OpenECraft 的隐私条款：{}
 The project does not have this symbol yet: place the variant first	项目中还没有此符号：请先放置该变体
 The report includes the version, the system and counts of what the open project holds, but no project contents. Review the details before sharing them.	报告包含版本、系统以及打开的项目中各类内容的数量，但不包含项目内容。分享前请检查这些信息。
 The screenshot is not attached by itself: copy or save it, then add it to the GitHub issue form.	屏幕截图不会自动附加：请复制或保存它，然后将其添加到 GitHub 的问题表单中。
@@ -231,6 +233,7 @@ Where the wires are connected in the panel layout: the designation as in the fun
 Width / Ø	宽度 / Ø
 Wire connection	导线连接
 Wire leaves	导线引出方向
+With git, the server of the repository receives the project you commit and push, with the name and email address of your git settings. In a shared folder, the programs of the users exchange their names, the names of their computers and the changes of the project.	使用 git 时，存储库的服务器会收到您提交并推送的项目，以及 git 设置中的名称和电子邮件地址。在共享文件夹中，各用户的程序会交换用户名称、计算机名称和项目的更改。
 Your settings and the data to restore your work are kept in your user folder on this computer.	您的设置和用于恢复工作的数据保存在此计算机上您的用户文件夹中。
 Zoom only	仅缩放
 Zooms (mouse wheel)	缩放（鼠标滚轮）

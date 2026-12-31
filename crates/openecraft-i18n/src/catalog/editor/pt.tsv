@@ -1470,7 +1470,6 @@ Inverter or charge controller (devices with PV input data)	Inversor ou controlad
 Isolines	Isolinhas
 It stands through the working plane: the points in it are no part of the plane	Ela atravessa o plano de trabalho: os pontos nela não fazem parte do plano
 It takes the place of the bundled template of this name.	Ele substitui o modelo incluído com este nome.
-Item number	Número de item
 Items copied: {}	Elementos copiados: {}
 Items copied: {} (devices left out: {}, a device is placed once)	Elementos copiados: {} (dispositivos omitidos: {}, um dispositivo é posicionado uma única vez)
 Items cut: {}	Elementos recortados: {}

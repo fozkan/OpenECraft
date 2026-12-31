@@ -20,6 +20,7 @@ Added or changed by you	직접 추가하거나 변경한 항목
 Adds the macros of the file to the macro library	파일의 매크로를 매크로 라이브러리에 추가합니다
 All parts are up to date	모든 부품이 최신 상태입니다
 Already in the parts database	이미 부품 데이터베이스에 있음
+An AI service you connect to the assistant receives your messages, what you attach and what the assistant reads from the project. The chats are kept with your settings.	어시스턴트에 연결한 AI 서비스는 사용자의 메시지, 첨부한 내용 및 어시스턴트가 프로젝트에서 읽은 내용을 받습니다. 채팅은 설정과 함께 보관됩니다.
 Apply {} updates	업데이트 {}개 적용
 Areas of the enclosure kept free of devices (placing) or of cutouts and holes (cut-out); place and size in the coordinates of the face, as its items have them.	장치(배치) 또는 컷아웃과 구멍(컷아웃)을 두지 않는 외함 영역입니다. 위치와 크기는 해당 면의 좌표로, 면의 항목과 같습니다.
 Change {}	{} 변경
@@ -193,6 +194,7 @@ The part takes the project symbols its functions name along into other projects.
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	부품 관리자는 쿠키를 설정하지 않습니다. 서버 주소와 설정은 브라우저의 저장소에 보관되며, 브라우저의 사이트 데이터를 지우면 삭제됩니다. 액세스 토큰과 암호는 저장되지 않습니다.
 The parts manager uses no tracking and no analytics; nothing is sent to the makers of OpenECraft.	부품 관리자는 추적이나 분석을 사용하지 않으며, OpenECraft 제작자에게는 아무것도 전송되지 않습니다.
 The parts server has no library {} yet	부품 서버에 아직 라이브러리 {}이(가) 없습니다
+The privacy policy of OpenECraft has the details: {}	자세한 내용은 OpenECraft의 개인정보 처리방침에 있습니다: {}
 The project does not have this symbol yet: place the variant first	프로젝트에 아직 이 심볼이 없습니다. 먼저 변형을 배치하세요
 The report includes the version, the system and counts of what the open project holds, but no project contents. Review the details before sharing them.	보고서에는 버전, 시스템, 열린 프로젝트에 들어 있는 항목의 개수가 포함되지만 프로젝트 내용은 포함되지 않습니다. 공유하기 전에 세부 정보를 검토하세요.
 The screenshot is not attached by itself: copy or save it, then add it to the GitHub issue form.	스크린샷은 자동으로 첨부되지 않습니다. 복사하거나 저장한 다음 GitHub 이슈 양식에 추가하세요.
@@ -232,6 +234,7 @@ Where the wires are connected in the panel layout: the designation as in the fun
 Width / Ø	너비 / Ø
 Wire connection	전선 연결
 Wire leaves	전선 인출 방향
+With git, the server of the repository receives the project you commit and push, with the name and email address of your git settings. In a shared folder, the programs of the users exchange their names, the names of their computers and the changes of the project.	git을 사용하면 저장소의 서버가 사용자가 커밋하고 푸시한 프로젝트와 git 설정의 이름 및 이메일 주소를 받습니다. 공유 폴더에서는 사용자들의 프로그램이 사용자 이름, 컴퓨터 이름 및 프로젝트의 변경 사항을 서로 교환합니다.
 Your settings and the data to restore your work are kept in your user folder on this computer.	설정과 작업 복원을 위한 데이터는 이 PC의 사용자 폴더에 보관됩니다.
 Zoom only	확대/축소만
 Zooms (mouse wheel)	확대/축소(마우스 휠)

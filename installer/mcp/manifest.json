@@ -4,7 +4,7 @@
   "display_name": "OpenECraft",
   "version": "0.0.0",
   "description": "Electrical CAE editor: draw, check and export schematics, panel layouts and reports",
-  "long_description": "OpenECraft is an electrical CAE editor in the style of EPLAN. This server lets an agent create and open projects, place symbols and parts, draw wires and cables, run the checks and write reports and exports (PDF, SVG, DXF and more). It offers the about 50 tools for schematics and reaches all others (panel layout in 3D, PLC, terminals, harnesses, fluid power, buildings, parts server) through `find_tools`, `describe_tool` and `call_tool`.\n\nThe server reads and writes project files only in the folder chosen at installation. Parts are searched in the project, the built-in catalog and the public parts server of OpenECraft.",
+  "long_description": "OpenECraft is an electrical CAE editor in the style of EPLAN. This server lets an agent create and open projects, place symbols and parts, draw wires and cables, run the checks and write reports and exports (PDF, SVG, DXF and more). It offers the about 50 tools for schematics and reaches all others (panel layout in 3D, PLC, terminals, harnesses, fluid power, buildings, parts server) through `find_tools`, `describe_tool` and `call_tool`. For an agent that edits the files of a project by hand, the tool `skill` writes a skill folder: how each kind of file is made, with examples, schemas and validation scripts.\n\nThe server reads and writes project files only in the folder chosen at installation. Parts are searched in the project, the built-in catalog and the public parts server of OpenECraft.",
   "author": {
     "name": "OpenECraft contributors",
     "url": "https://github.com/nilres/OpenECraft"

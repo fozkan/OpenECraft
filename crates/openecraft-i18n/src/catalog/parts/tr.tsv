@@ -653,6 +653,7 @@ access denied – check the personal access token	erişim reddedildi – kişise
 by file name	dosya adına göre
 changed, not saved	değiştirildi, kaydedilmedi
 connection failed: {}	bağlantı başarısız oldu: {}
+connection points without designation: {}	adı olmayan bağlantı noktaları: {}
 directory:group	dizin:grup
 from the name	addan
 ldap:// or ldaps://, with the port if it is not the usual one	ldap:// veya ldaps://, olağan değilse bağlantı noktasıyla

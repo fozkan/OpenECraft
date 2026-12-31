@@ -18,6 +18,32 @@ kind. The standard is `general` until a project uses standards.
   changed file: a file holds no hash, revision or date.
 - A file not in the canonical form merges badly in git: run `fmt`.
 
+## Example
+
+`library/general/property/user.drive_power~e57d0f68.json` of the example `star_delta_starter`:
+
+```json
+{
+  "id": "74e4fa65f69331c2e13044d5056272be",
+  "name": "Drive power",
+  "format": 1,
+  "kind": "property",
+  "standard": "general",
+  "key": "user.drive_power",
+  "item": {
+    "id": "0.65536",
+    "name": "Drive power",
+    "key": "user.drive_power",
+    "class": "Device",
+    "group": "Drive",
+    "type": "Quantity",
+    "unit": "kW",
+    "description": "Rated power of the drive",
+    "unit_group": "power"
+  }
+}
+```
+
 ## Code
 
 `crates/openecraft-core/src/storage/library.rs`.

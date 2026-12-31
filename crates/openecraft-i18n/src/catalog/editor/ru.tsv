@@ -1469,7 +1469,6 @@ Inverter or charge controller (devices with PV input data)	Инвертор ил
 Isolines	Изолинии
 It stands through the working plane: the points in it are no part of the plane	Он стоит сквозь рабочую плоскость: точки в нём не входят в плоскость
 It takes the place of the bundled template of this name.	Он заменяет поставляемый шаблон с этим именем.
-Item number	Номер элемента
 Items copied: {}	Скопировано элементов: {}
 Items copied: {} (devices left out: {}, a device is placed once)	Скопировано элементов: {} (пропущено устройств: {}, устройство размещается только один раз)
 Items cut: {}	Вырезано элементов: {}

@@ -393,7 +393,7 @@ impl Host for Cli<'_> {
     }
 
     fn instructions(&self) -> String {
-        let mut instructions = INSTRUCTIONS.to_string();
+        let mut instructions = format!("{INSTRUCTIONS} Before you edit files of a project folder by hand, write the agent skill into a folder with the tool skill and follow its SKILL.md.");
         if let Some(root) = &self.0.mcp_root {
             instructions += &format!(" Files: relative paths are in {}; paths outside this folder are refused.", shown(&resolve(root)));
         }

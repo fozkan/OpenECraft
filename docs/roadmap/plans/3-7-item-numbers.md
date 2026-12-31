@@ -102,4 +102,9 @@ tested.
   their numbers (`title_block.1`, `<report kind>.1`) say no more than their names.
 - **Slice 3, part 2:** the device list by product group, once F04.13 (#2309) has built it.
 - **Slice 4:** sort keys for drag-to-reorder in the tree; the item number as the key 3.6 resolves by.
-- **Slice 5:** the website's symbol pages by segment, with redirects from the old addresses.
+- **Slice 5, part 1 (built):** a category page of the website groups its symbols by trade, area and
+  category of their numbers, and the page of a symbol names its number. A group has an address
+  (`symbols/contacts/#1.10.20`). The addresses of the pages stay.
+- **Slice 5, part 2 (open):** whether the pages themselves move to addresses by segment, with redirects from the old
+  ones. Against it: the folder of a symbol is its English name because people search for it, and search engines know
+  these addresses.

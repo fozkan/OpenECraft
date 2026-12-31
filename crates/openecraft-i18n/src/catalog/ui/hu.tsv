@@ -24,6 +24,7 @@ Added or changed by you	Ön adta hozzá vagy módosította
 Adds the macros of the file to the macro library	Hozzáadja a fájl makróit a makrókönyvtárhoz
 All parts are up to date	Minden alkatrész naprakész
 Already in the parts database	Már szerepel az alkatrész-adatbázisban
+An AI service you connect to the assistant receives your messages, what you attach and what the assistant reads from the project. The chats are kept with your settings.	Az asszisztenshez csatlakoztatott MI-szolgáltatás megkapja az Ön üzeneteit, a csatolt tartalmat és azt, amit az asszisztens a projektből olvas. A csevegések az Ön beállításaival együtt tárolódnak.
 An accessory cannot have accessories of its own.	Egy tartozéknak nem lehet saját tartozéka.
 Apply {} updates	{} frissítés alkalmazása
 Areas of the enclosure kept free of devices (placing) or of cutouts and holes (cut-out); place and size in the coordinates of the face, as its items have them.	A szekrény eszközöktől (elhelyezés) vagy kivágásoktól és furatoktól (kivágás) mentes területei; hely és méret a felület koordinátáiban, ahogy elemeinél.
@@ -203,6 +204,7 @@ The part takes the project symbols its functions name along into other projects.
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	Az alkatrészkezelő nem helyez el sütiket. A szerver címét és az Ön beállításait a böngészője tárhelyén tartja; a böngészőben a webhelyadatok törlése eltávolítja őket. A hozzáférési token és az Ön jelszava nem kerül tárolásra.
 The parts manager uses no tracking and no analytics; nothing is sent to the makers of OpenECraft.	Az alkatrészkezelő nem használ nyomkövetést és analitikát; az OpenECraft készítőinek semmi sem kerül elküldésre.
 The parts server has no library {} yet	Az alkatrészkiszolgálón még nincs {} könyvtár
+The privacy policy of OpenECraft has the details: {}	A részleteket az OpenECraft adatvédelmi szabályzata tartalmazza: {}
 The project does not have this symbol yet: place the variant first	A projektben még nincs meg ez a szimbólum: előbb helyezze el a változatot
 The report includes the version, the system and counts of what the open project holds, but no project contents. Review the details before sharing them.	A jelentés tartalmazza a verziót, a rendszert és a nyitott projekt elemeinek számát, de a projekt tartalmát nem. Megosztás előtt ellenőrizze az adatokat.
 The screenshot is not attached by itself: copy or save it, then add it to the GitHub issue form.	A képernyőkép nem csatolódik magától: másolja ki vagy mentse el, majd adja hozzá a GitHub issue-űrlapjához.
@@ -243,6 +245,7 @@ Where the wires are connected in the panel layout: the designation as in the fun
 Width / Ø	Szélesség / Ø
 Wire connection	Vezetékcsatlakozás
 Wire leaves	Vezeték kilépése
+With git, the server of the repository receives the project you commit and push, with the name and email address of your git settings. In a shared folder, the programs of the users exchange their names, the names of their computers and the changes of the project.	Git használatakor a tároló szervere megkapja a véglegesített és elküldött projektet, a git-beállításokban megadott névvel és e-mail-címmel. Megosztott mappában a felhasználók programjai kicserélik a felhasználók nevét, számítógépeik nevét és a projekt módosításait.
 Your settings and the data to restore your work are kept in your user folder on this computer.	Az Ön beállításai és a munkája visszaállításához szükséges adatok a felhasználói mappájában találhatók ezen a számítógépen.
 Zoom only	Csak nagyítás
 Zooms (mouse wheel)	Nagyít (egérgörgő)

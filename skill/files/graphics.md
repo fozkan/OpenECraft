@@ -13,6 +13,25 @@ content has no graphics file.
 - Its objects have IDs like every other object: unique in the whole project.
 - An image names its embedded file as `file:<name>` ([project.md](project.md)).
 
+## Example
+
+`pages/3.graphics.json` after a dashed rectangle was drawn on that page of the example
+`lamp_circuit` (its `id` is of client 46, [client.md](client.md)):
+
+```json
+{
+  "shapes": [
+    {
+      "id": 6473924464345088,
+      "kind": "Rect",
+      "a": {"x": 40, "y": 40},
+      "b": {"x": 160, "y": 120},
+      "dashed": true
+    }
+  ]
+}
+```
+
 ## Code
 
 `crates/openecraft-core/src/storage/graphics.rs`, `crates/openecraft-model/src/graphics.rs`.

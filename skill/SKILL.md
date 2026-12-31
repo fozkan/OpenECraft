@@ -24,14 +24,17 @@ what you need, or when you resolve a merge conflict of git.
 3. **Edit** the file. Keep IDs: never renumber or reuse one; a new object takes the next
    counter of your client (`client.md`).
 4. **Validate** with the engine:
-   `bash skill/scripts/validate.sh <project>` or
-   `powershell -File skill/scripts/validate.ps1 <project>`, where `<project>` is the
+   `bash scripts/validate.sh <project>` or
+   `powershell -File scripts/validate.ps1 <project>` (the scripts are beside this file),
+   where `<project>` is the
    `.oecproj` file of a project folder or the `.oecp` index of a split project. It runs
    `check_files` (each problem with its file and line, values the schema of their kind
    of file does not allow too), `fmt --check true` (the files in
    the form the editor writes) and `check --fail_on error` (the engineering checks). Set
-   `OPENECRAFT_CLI` to the program if `openecraft-cli` is not on the path and
-   `OPENECRAFT_FAIL_ON=warning` to fail on warnings too.
+   `OPENECRAFT_CLI` to the program if `openecraft-cli` is not on the path (`program` in
+   the answer of `skill`) and
+   `OPENECRAFT_FAIL_ON=warning` to fail on warnings too. With the MCP server alone, call
+   the three tools.
 5. **Fix and repeat** until it passes. `openecraft-cli fmt --path <project>` writes the
    files in the canonical form for you.
 6. **Hand over** only a project that passes.
@@ -48,6 +51,9 @@ what you need, or when you resolve a merge conflict of git.
 | `library/<standard>/part/<prefix>/<rest>.json`, `data/parts/…` | [part.md](files/part.md) |
 | `data/clients/<number>.json` | [client.md](files/client.md) |
 | `library/<standard>/<kind>/<stem>.json` | [library-item.md](files/library-item.md) |
+
+Each context file has an example the program wrote. The paths under `## Code` are in the
+repository, https://github.com/nilres/OpenECraft.
 
 ## Schemas
 
@@ -73,4 +79,5 @@ maps every file to its schema, so VS Code checks and completes a file while you 
 - `find_device`: the files and lines of a device tag
 - `list_examples`: example projects to learn the files from
 - `file_schemas`: write the schemas of the kinds of file (`--path <dir>`, or `--project <folder>` with its own properties)
+- `skill`: write this folder again, after an update of the program (`--path <this folder>`)
 - `new_project`: write an example as a project folder (`--example <name> --path <dir>/<name>.oecproj`)

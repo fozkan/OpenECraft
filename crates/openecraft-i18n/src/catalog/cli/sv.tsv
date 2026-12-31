@@ -97,6 +97,7 @@ Finds projects in the project database or a folder: terms separated by ';', each
 Finds the Vault items of the project parts (by item number or Part Number property) and lists the changes of item ID, revision and lifecycle state; with apply they are taken over	Söker Vault-objekten för projektartiklarna (via objektnummer eller egenskapen Part Number) och listar ändringarna av artikel-ID, revision och livscykelstatus; med apply överförs de
 Finds the files and lines of a device: a full tag such as =PLANT+CAB1-K1, or a tag without structure such as -K1 for every device of that name	Hittar filerna och raderna för en apparat: en fullständig beteckning som =PLANT+CAB1-K1, eller en beteckning utan struktur som -K1 för varje apparat med det namnet
 Folder id (default root)	Mapp-ID (standard root)
+Folder of the skill, made if it is missing, for example .claude/skills/openecraft-project-files	Färdighetens mapp, skapas om den saknas, till exempel .claude/skills/openecraft-project-files
 Folder the copies go into	Mapp som kopiorna hamnar i
 Folder with project files	Mapp med projektfiler
 Folder with project files (instead of a database; default: the current folder)	Mapp med projektfiler (i stället för en databas; standard: aktuell mapp)
@@ -182,6 +183,7 @@ Not a valid catalog: {}	Ingen giltig katalog: {}
 Not connected to a vault: use vault_connect first	Inte ansluten till ett vault: använd vault_connect först
 Not in the canonical form ({}): {}	Inte i kanonisk form ({}): {}
 Nothing to change: pass set, remove, replace or rename	Inget att ändra: ange set, remove, replace eller rename
+Nothing was written: {} already has other files with the names of the skill, or links that lead out of it ({}). Choose another folder	Inget skrevs: {} har redan andra filer med färdighetens namn, eller länkar som leder ut ur mappen ({}). Välj en annan mapp
 Number of hits to skip	Antal träffar att hoppa över
 Only show the changes, write nothing	Visa bara ändringarna, skriv ingenting
 Only the pages of this report block; default all report pages	Endast sidorna i det här rapportblocket; standard alla rapportsidor
@@ -336,6 +338,7 @@ Works out the values of a project template for the given parameters (rated curre
 Workspace file (JSON, exported by the editor)	Fil med arbetsytor (JSON, exporterad av redigeraren)
 Workspace file to take the workspaces of	Fil med arbetsytor vars arbetsytor tas över
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Skriver ingenting: listar filerna som inte är i kanonisk form och misslyckas om det finns några
+Writes the agent skill of this version of the program into a folder: the steps to edit the files of a project by hand (SKILL.md), a context file with an example and a JSON Schema per kind of file, and the scripts that validate a project. Run it again after an update: files of the skill that differ are replaced, your changes in them too, and named in replaced. Other files stay; those in the folders of the skill are named in other. Refused when files with the names of the skill are there without it	Skriver agentfärdigheten för den här programversionen till en mapp: stegen för att redigera ett projekts filer för hand (SKILL.md), en kontextfil med ett exempel och ett JSON Schema per filtyp samt skripten som validerar ett projekt. Kör det igen efter en uppdatering: färdighetens filer som skiljer sig ersätts, även dina ändringar i dem, och nämns i replaced. Andra filer blir kvar; de i färdighetens mappar nämns i other. Nekas om filer med färdighetens namn finns där utan den
 Writes the check scheme of the project (checks switched off, message levels) to a file	Skriver projektets kontrollschema (avstängda kontroller, meddelandenivåer) till en fil
 Writes the embedded file of a document page	Skriver den inbäddade filen för en dokumentsida
 Writes the files of a project folder or split project in the form the editor writes them, without changing what they hold: one property per line and, in the files the merge driver reads by their type (pages, devices, cables, ...), the keys in the writer's order and the values at their default left out. For files edited by hand or by an agent	Skriver filerna i en projektmapp eller ett delat projekt i den form editorn skriver dem, utan att ändra innehållet: en egenskap per rad och, i filerna som sammanslagningsdrivrutinen läser efter deras typ (sidor, apparater, kablar, ...), nycklarna i skrivarens ordning och standardvärdena utelämnade. För filer som redigerats för hand eller av en agent

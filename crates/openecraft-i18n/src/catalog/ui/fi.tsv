@@ -30,6 +30,7 @@ Adds the macros of the file to the macro library	Lisää tiedoston makrot makrok
 After a successful connection test, save the token securely for OpenECraft and MCP under this user of the computer.	Tallenna tunniste onnistuneen yhteystestin jälkeen turvallisesti OpenECraftille ja MCP:lle tämän tietokoneen käyttäjän tietoihin.
 All parts are up to date	Kaikki osat ovat ajan tasalla
 Already in the parts database	On jo osatietokannassa
+An AI service you connect to the assistant receives your messages, what you attach and what the assistant reads from the project. The chats are kept with your settings.	Avustajaan yhdistämäsi tekoälypalvelu saa viestisi, liittämäsi sisällön ja sen, mitä avustaja lukee projektista. Keskustelut säilytetään asetustesi kanssa.
 An accessory cannot have accessories of its own.	Lisävarusteella ei voi olla omia lisävarusteita.
 Apply {} updates	Ota käyttöön {} päivitystä
 Areas of the enclosure kept free of devices (placing) or of cutouts and holes (cut-out); place and size in the coordinates of the face, as its items have them.	Kotelon alueet, joilla ei saa olla laitteita (sijoittelu) tai aukkoja ja reikiä (aukko); sijainti ja koko pinnan koordinaateissa kuten sen kohteilla.
@@ -239,6 +240,7 @@ The part takes the project symbols its functions name along into other projects.
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	Osien hallinta ei aseta evästeitä. Se säilyttää palvelimen osoitteen ja asetuksesi selaimesi tallennustilassa; selaimen sivustotietojen tyhjentäminen poistaa ne. Käyttöoikeustokenia ja salasanaasi ei tallenneta.
 The parts manager uses no tracking and no analytics; nothing is sent to the makers of OpenECraft.	Osien hallinta ei käytä seurantaa eikä analytiikkaa; OpenECraftin tekijöille ei lähetetä mitään.
 The parts server has no library {} yet	Osapalvelimella ei ole vielä kirjastoa {}
+The privacy policy of OpenECraft has the details: {}	Lisätietoja on OpenECraftin tietosuojakäytännössä: {}
 The project does not have this symbol yet: place the variant first	Projektissa ei vielä ole tätä symbolia: sijoita variantti ensin
 The report includes the version, the system and counts of what the open project holds, but no project contents. Review the details before sharing them.	Raportissa on versio, järjestelmä ja avoimen projektin sisältämien kohteiden määrät, mutta ei projektin sisältöä. Tarkista tiedot ennen niiden jakamista.
 The screenshot is not attached by itself: copy or save it, then add it to the GitHub issue form.	Kuvakaappausta ei liitetä itsestään: kopioi tai tallenna se ja lisää se sitten GitHubin issue-lomakkeeseen.
@@ -289,6 +291,7 @@ Where the wires are connected in the panel layout: the designation as in the fun
 Width / Ø	Leveys / Ø
 Wire connection	Johtoliitäntä
 Wire leaves	Johdon lähtösuunta
+With git, the server of the repository receives the project you commit and push, with the name and email address of your git settings. In a shared folder, the programs of the users exchange their names, the names of their computers and the changes of the project.	Gitiä käytettäessä tietovaraston palvelin saa projektin, jonka vahvistat ja lähetät, sekä git-asetustesi nimen ja sähköpostiosoitteen. Jaetussa kansiossa käyttäjien ohjelmat vaihtavat keskenään käyttäjien nimet, heidän tietokoneidensa nimet ja projektin muutokset.
 Your settings and the data to restore your work are kept in your user folder on this computer.	Asetuksesi ja työsi palauttamiseen tarvittavat tiedot säilytetään käyttäjäkansiossasi tällä tietokoneella.
 Zoom only	Vain zoomaus
 Zooms (mouse wheel)	Zoomaa (hiiren rulla)

@@ -91,6 +91,7 @@ Finds projects in the project database or a folder: terms separated by ';', each
 Finds the Vault items of the project parts (by item number or Part Number property) and lists the changes of item ID, revision and lifecycle state; with apply they are taken over	プロジェクト部品の Vault アイテムを (アイテム番号または Part Number プロパティで) 検索し、アイテム ID、リビジョン、ライフサイクル状態の変更を一覧表示します。apply を指定すると反映されます
 Finds the files and lines of a device: a full tag such as =PLANT+CAB1-K1, or a tag without structure such as -K1 for every device of that name	デバイスのファイルと行を検索します: =PLANT+CAB1-K1 のような完全なタグ、またはその名前のすべてのデバイスに対する -K1 のような構造なしのタグ
 Folder id (default root)	フォルダー ID (既定 root)
+Folder of the skill, made if it is missing, for example .claude/skills/openecraft-project-files	スキルのフォルダー。ない場合は作成されます。例: .claude/skills/openecraft-project-files
 Folder the copies go into	コピーの保存先フォルダー
 Folder with project files	プロジェクトファイルのあるフォルダー
 Folder with project files (instead of a database; default: the current folder)	プロジェクトファイルのあるフォルダー (データベースの代わり、既定: 現在のフォルダー)
@@ -174,6 +175,7 @@ Not a valid catalog: {}	有効なカタログではありません: {}
 Not connected to a vault: use vault_connect first	Vault に接続されていません: 先に vault_connect を使用してください
 Not in the canonical form ({}): {}	正規の形式ではありません ({}): {}
 Nothing to change: pass set, remove, replace or rename	変更する内容がありません。set、remove、replace または rename を指定してください
+Nothing was written: {} already has other files with the names of the skill, or links that lead out of it ({}). Choose another folder	何も書き込まれませんでした: {} にはスキルと同じ名前の別のファイル、またはフォルダーの外へのリンクがあります ({})。別のフォルダーを選択してください
 Number of hits to skip	スキップするヒット数
 Only show the changes, write nothing	変更内容を表示するだけで書き込まない
 Only the pages of this report block; default all report pages	このレポートブロックのページのみ。既定はすべてのレポートページ
@@ -323,6 +325,7 @@ Works out the values of a project template for the given parameters (rated curre
 Workspace file (JSON, exported by the editor)	ワークスペースのファイル (JSON、エディターでエクスポート)
 Workspace file to take the workspaces of	ワークスペースを取り込むワークスペースのファイル
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	何も書き込みません: 正規の形式でないファイルを一覧表示し、ある場合は失敗します
+Writes the agent skill of this version of the program into a folder: the steps to edit the files of a project by hand (SKILL.md), a context file with an example and a JSON Schema per kind of file, and the scripts that validate a project. Run it again after an update: files of the skill that differ are replaced, your changes in them too, and named in replaced. Other files stay; those in the folders of the skill are named in other. Refused when files with the names of the skill are there without it	このプログラムのバージョンのエージェント用スキルをフォルダーに書き込みます: プロジェクトのファイルを手で編集する手順 (SKILL.md)、ファイルの種類ごとの例付きの説明ファイルと JSON Schema、プロジェクトを検証するスクリプト。更新後に再度実行してください: 異なるスキルのファイルは、その中の変更も含めて置き換えられ、replaced に表示されます。他のファイルは残り、スキルのフォルダー内のものは other に表示されます。スキルがないのに同じ名前のファイルがある場合は拒否されます
 Writes the check scheme of the project (checks switched off, message levels) to a file	プロジェクトのチェックスキーム (オフにしたチェック、メッセージレベル) をファイルに書き込みます
 Writes the embedded file of a document page	ドキュメントページの埋め込みファイルを書き出します
 Writes the files of a project folder or split project in the form the editor writes them, without changing what they hold: one property per line and, in the files the merge driver reads by their type (pages, devices, cables, ...), the keys in the writer's order and the values at their default left out. For files edited by hand or by an agent	プロジェクトフォルダーまたは分割プロジェクトのファイルを、内容を変えずにエディターが書き込む形式で書き込みます: 1 行に 1 つのプロパティ、またマージドライバーが型で読み込むファイル (ページ、デバイス、ケーブル、...) ではキーを書き込み順に並べ、既定値を省略します。手動またはエージェントで編集したファイル用

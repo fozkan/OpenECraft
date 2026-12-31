@@ -97,6 +97,7 @@ Finds projects in the project database or a folder: terms separated by ';', each
 Finds the Vault items of the project parts (by item number or Part Number property) and lists the changes of item ID, revision and lifecycle state; with apply they are taken over	Ищет элементы Vault для изделий проекта (по номеру элемента или свойству Part Number) и выводит изменения ID позиции, ревизии и состояния жизненного цикла; с apply они принимаются
 Finds the files and lines of a device: a full tag such as =PLANT+CAB1-K1, or a tag without structure such as -K1 for every device of that name	Находит файлы и строки устройства: полное обозначение, например =PLANT+CAB1-K1, или обозначение без структуры, например -K1, для каждого устройства с этим именем
 Folder id (default root)	ID папки (по умолчанию root)
+Folder of the skill, made if it is missing, for example .claude/skills/openecraft-project-files	Папка навыка, создаётся, если её нет, например .claude/skills/openecraft-project-files
 Folder the copies go into	Папка, в которую помещаются копии
 Folder with project files	Папка с файлами проектов
 Folder with project files (instead of a database; default: the current folder)	Папка с файлами проектов (вместо базы данных; по умолчанию: текущая папка)
@@ -182,6 +183,7 @@ Not a valid catalog: {}	Недопустимый каталог: {}
 Not connected to a vault: use vault_connect first	Нет подключения к хранилищу Vault: сначала используйте vault_connect
 Not in the canonical form ({}): {}	Не в канонической форме ({}): {}
 Nothing to change: pass set, remove, replace or rename	Нечего изменять: укажите set, remove, replace или rename
+Nothing was written: {} already has other files with the names of the skill, or links that lead out of it ({}). Choose another folder	Ничего не записано: в {} уже есть другие файлы с именами навыка или ссылки, ведущие за пределы папки ({}). Выберите другую папку
 Number of hits to skip	Число пропускаемых результатов
 Only show the changes, write nothing	Только показать изменения, ничего не записывать
 Only the pages of this report block; default all report pages	Только листы этого блока отчёта; по умолчанию все листы отчётов
@@ -336,6 +338,7 @@ Works out the values of a project template for the given parameters (rated curre
 Workspace file (JSON, exported by the editor)	Файл рабочих пространств (JSON, экспортированный редактором)
 Workspace file to take the workspaces of	Файл рабочих пространств, из которого берутся рабочие пространства
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Ничего не записывает: перечисляет файлы не в канонической форме и завершается с ошибкой, если они есть
+Writes the agent skill of this version of the program into a folder: the steps to edit the files of a project by hand (SKILL.md), a context file with an example and a JSON Schema per kind of file, and the scripts that validate a project. Run it again after an update: files of the skill that differ are replaced, your changes in them too, and named in replaced. Other files stay; those in the folders of the skill are named in other. Refused when files with the names of the skill are there without it	Записывает навык для агентов этой версии программы в папку: шаги для ручного редактирования файлов проекта (SKILL.md), для каждого вида файла файл контекста с примером и JSON Schema, а также скрипты, проверяющие проект. После обновления запустите снова: отличающиеся файлы навыка заменяются, включая ваши изменения в них, и называются в replaced. Другие файлы остаются; файлы в папках навыка называются в other. Отклоняется, если там есть файлы с именами навыка без самого навыка
 Writes the check scheme of the project (checks switched off, message levels) to a file	Записывает схему проверки проекта (отключённые проверки, уровни сообщений) в файл
 Writes the embedded file of a document page	Записывает встроенный файл листа документа
 Writes the files of a project folder or split project in the form the editor writes them, without changing what they hold: one property per line and, in the files the merge driver reads by their type (pages, devices, cables, ...), the keys in the writer's order and the values at their default left out. For files edited by hand or by an agent	Записывает файлы папки проекта или разделённого проекта в той форме, в которой их пишет редактор, не меняя их содержимого: одно свойство на строку, а в файлах, которые драйвер слияния читает по их типу (листы, устройства, кабели, ...), ключи в порядке записи и значения по умолчанию опущены. Для файлов, изменённых вручную или агентом

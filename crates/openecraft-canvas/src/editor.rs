@@ -1869,8 +1869,6 @@ impl Editor {
         self.hit_with(prj, page_i, q, prj.pages[page_i].graphics_ready())
     }
 
-    /// [`Self::hit`] for a user action (click, right click, drag start, simulation click): shapes,
-    /// dimensions and images are always hit (their fields load).
     /// Whether the page can be changed with the tool: a mounting layout page takes texts and graphics only.
     fn may_edit(&self, prj: &Project, page_i: usize) -> bool {
         let page = &prj.pages[page_i];
@@ -1882,6 +1880,8 @@ impl Editor {
         !self.read_only && (prj.page_editable(page) || (page.takes_graphics() && draws && !self.text_mode))
     }
 
+    /// [`Self::hit`] for a user action (click, right click, drag start, simulation click): shapes,
+    /// dimensions and images are always hit (their fields load).
     pub fn hit_for_action(&self, prj: &Project, page_i: usize, q: P) -> Option<u64> {
         self.hit_with(prj, page_i, q, Some(prj.pages[page_i].graphics()))
     }
@@ -2393,7 +2393,7 @@ impl Editor {
         let page_rect = Rect::from_min_max(self.w2s(rect, p(0.0, 0.0)), self.w2s(rect, p(self.frame.width(), self.frame.height())));
         painter.rect_filled(page_rect.translate(vec2(3.0, 3.0)), 0.0, Color32::from_black_alpha(60));
         painter.rect_filled(page_rect, 0.0, pal.paper);
-        if self.show_grid && editable && prj.pages[page_i].is_editable() {
+        if self.show_grid && editable && prj.page_editable(&prj.pages[page_i]) {
             self.draw_grid(&painter, page_rect, &pal);
         }
 

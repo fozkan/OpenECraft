@@ -24,6 +24,7 @@ Added or changed by you	Tilføjet eller ændret af dig
 Adds the macros of the file to the macro library	Føjer filens makroer til makrobiblioteket
 All parts are up to date	Alle artikler er opdaterede
 Already in the parts database	Findes allerede i artikeldatabasen
+An AI service you connect to the assistant receives your messages, what you attach and what the assistant reads from the project. The chats are kept with your settings.	En AI-tjeneste, som du forbinder med assistenten, modtager dine beskeder, det du vedhæfter, og det assistenten læser fra projektet. Chattene gemmes sammen med dine indstillinger.
 An accessory cannot have accessories of its own.	Et tilbehør kan ikke have eget tilbehør.
 Apply {} updates	Anvend {} opdateringer
 Areas of the enclosure kept free of devices (placing) or of cutouts and holes (cut-out); place and size in the coordinates of the face, as its items have them.	Områder i kapslingen fri for apparater (placering) eller for udskæringer og huller (udskæring); position og størrelse i fladens koordinater, som dens elementer har dem.
@@ -203,6 +204,7 @@ The part takes the project symbols its functions name along into other projects.
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	Artikelstyringen sætter ingen cookies. Den opbevarer serverens adresse og dine indstillinger i din browsers lager; hvis du rydder browserens webstedsdata, fjernes de. Adgangstokenet og din adgangskode gemmes ikke.
 The parts manager uses no tracking and no analytics; nothing is sent to the makers of OpenECraft.	Artikelstyringen bruger hverken sporing eller analyse; intet sendes til udviklerne af OpenECraft.
 The parts server has no library {} yet	Komponentserveren har endnu intet bibliotek {}
+The privacy policy of OpenECraft has the details: {}	Detaljerne står i OpenECrafts privatlivspolitik: {}
 The project does not have this symbol yet: place the variant first	Projektet har ikke dette symbol endnu: placer varianten først
 The report includes the version, the system and counts of what the open project holds, but no project contents. Review the details before sharing them.	Rapporten indeholder versionen, systemet og antal af det, det åbne projekt indeholder, men intet projektindhold. Gennemse oplysningerne, før du deler dem.
 The screenshot is not attached by itself: copy or save it, then add it to the GitHub issue form.	Skærmbilledet vedhæftes ikke af sig selv: kopiér eller gem det, og tilføj det derefter i GitHubs issue-formular.
@@ -243,6 +245,7 @@ Where the wires are connected in the panel layout: the designation as in the fun
 Width / Ø	Bredde / Ø
 Wire connection	Ledningstilslutning
 Wire leaves	Ledningsudgang
+With git, the server of the repository receives the project you commit and push, with the name and email address of your git settings. In a shared folder, the programs of the users exchange their names, the names of their computers and the changes of the project.	Med git modtager serveren for repositoriet det projekt, du committer og sender, med navnet og e-mailadressen fra dine git-indstillinger. I en delt mappe udveksler brugernes programmer deres navne, navnene på deres computere og ændringerne i projektet.
 Your settings and the data to restore your work are kept in your user folder on this computer.	Dine indstillinger og de data, der bruges til at gendanne dit arbejde, opbevares i din brugermappe på denne computer.
 Zoom only	Kun zoom
 Zooms (mouse wheel)	Zoomer (musehjul)

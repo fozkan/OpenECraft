@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Validates the files of an OpenECraft project with the engine (skill/SKILL.md, step 4):
-#   bash skill/scripts/validate.sh <project.oecproj | project.oecp>
+# Validates the files of an OpenECraft project with the engine (SKILL.md, step 4):
+#   bash scripts/validate.sh <project.oecproj | project.oecp>
 # OPENECRAFT_CLI: the command line program (default: openecraft-cli on the path).
 # OPENECRAFT_FAIL_ON: error (default) or warning, the messages of `check` that fail it.
 set -euo pipefail

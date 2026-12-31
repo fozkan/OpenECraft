@@ -1,14 +1,14 @@
 # Stores and package managers
 
 What OpenECraft needs to appear in the app stores and package managers people search,
-prepared for version 0.1.3. Every file here points at the assets of the GitHub release
-`v0.1.3` (checksums from the release's asset digests); the maintainer submits them. The
+prepared for version 0.1.3, winget for 0.1.8. Every file here points at the assets of the GitHub release
+of its version (checksums from the release's asset digests); the maintainer submits them. The
 packages themselves are built by CI ([releasing](../../docs/releasing.md)), nothing here
 builds anything.
 
 | Store | Prepared | Repository / place | Notes |
 | --- | --- | --- | --- |
-| winget | `winget/manifests/o/OpenECraft/OpenECraft/0.1.3/` | PR to `microsoft/winget-pkgs` | open to anyone, no notability rule |
+| winget | `winget/manifests/o/OpenECraft/OpenECraft/0.1.8/` | PR to `microsoft/winget-pkgs` | open to anyone, no notability rule |
 | Homebrew | `homebrew/Casks/openecraft.rb` | own tap `nilres/homebrew-openecraft` | `homebrew/cask` needs notarized apps and 225 stars for a self-submission |
 | AUR | `aur/openecraft-bin/` (`PKGBUILD`, `.SRCINFO`) | `ssh://aur@aur.archlinux.org/openecraft-bin.git` | from the Linux tar.gz |
 | Scoop | `scoop/openecraft.json` | own bucket or PR to `ScoopInstaller/Extras` | unpacks the Windows setup |
@@ -26,7 +26,8 @@ Package `OpenECraft.OpenECraft` (publisher `OpenECraft` as in `AppPublisher` of
 `installer/windows/openecraft.iss`), an installer for the user (`/CURRENTUSER`, the
 default of the setup) and one for all users (`/ALLUSERS`), English as default locale
 and German, French and Spanish locales. `winget install OpenECraft.OpenECraft`
-installs the editor only (the setup type *Editor*); the other components:
+installs the editor only (the setup type *Editor*). `PrivacyUrl` names the
+[privacy policy](../../docs/privacy.md), which winget requires: keep the address. The other components:
 
 ```powershell
 winget install OpenECraft.OpenECraft --custom "/COMPONENTS=main,partsmanager,cli,servers /TASKS=fileassoc,addtopath"
@@ -37,11 +38,11 @@ Steps:
 1. Check locally (Windows, `winget settings --enable LocalManifestFiles` once, as
    administrator):
    ```powershell
-   winget validate --manifest installer\stores\winget\manifests\o\OpenECraft\OpenECraft\0.1.3
-   winget install --manifest installer\stores\winget\manifests\o\OpenECraft\OpenECraft\0.1.3
+   winget validate --manifest installer\stores\winget\manifests\o\OpenECraft\OpenECraft\0.1.8
+   winget install --manifest installer\stores\winget\manifests\o\OpenECraft\OpenECraft\0.1.8
    ```
 2. Fork `microsoft/winget-pkgs`, copy the folder to the same path
-   `manifests/o/OpenECraft/OpenECraft/0.1.3/` in the fork, open a PR (one package
+   `manifests/o/OpenECraft/OpenECraft/0.1.8/` in the fork, open a PR (one package
    version per PR; fill in its checklist). Alternatively `wingetcreate submit <folder>`
    or `komac submit <folder>` do fork, branch and PR in one go.
 3. The validation pipeline installs the setup in a VM and scans it; a bot labels the PR.

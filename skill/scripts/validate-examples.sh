@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Writes the demo and every example project as a project folder and validates each with
 # validate.sh, failing on warnings too (roadmap 3.21; run by the CI job `skill`):
-#   bash skill/scripts/validate-examples.sh [openecraft-cli]
+#   bash scripts/validate-examples.sh [openecraft-cli]
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 export OPENECRAFT_CLI=${1:-${OPENECRAFT_CLI:-openecraft-cli}}

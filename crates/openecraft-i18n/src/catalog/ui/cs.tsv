@@ -24,6 +24,7 @@ Added or changed by you	Přidáno nebo změněno vámi
 Adds the macros of the file to the macro library	Přidá makra ze souboru do knihovny maker
 All parts are up to date	Všechny artikly jsou aktuální
 Already in the parts database	Již v databázi artiklů
+An AI service you connect to the assistant receives your messages, what you attach and what the assistant reads from the project. The chats are kept with your settings.	Služba AI, kterou připojíte k asistentovi, obdrží vaše zprávy, to, co přiložíte, a to, co asistent přečte z projektu. Chaty se uchovávají s vaším nastavením.
 An accessory cannot have accessories of its own.	Příslušenství nemůže mít vlastní příslušenství.
 Apply {} updates	Použít aktualizace ({})
 Areas of the enclosure kept free of devices (placing) or of cutouts and holes (cut-out); place and size in the coordinates of the face, as its items have them.	Oblasti skříně bez přístrojů (umístění) nebo bez výřezů a otvorů (výřez); poloha a velikost v souřadnicích plochy, stejně jako její prvky.
@@ -203,6 +204,7 @@ The part takes the project symbols its functions name along into other projects.
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	Správce artiklů neukládá žádné soubory cookie. Adresu serveru a vaše nastavení uchovává v úložišti vašeho prohlížeče; vymazáním dat webu v prohlížeči je odstraníte. Přístupový token a vaše heslo se neukládají.
 The parts manager uses no tracking and no analytics; nothing is sent to the makers of OpenECraft.	Správce artiklů nepoužívá žádné sledování ani analytiku; tvůrcům OpenECraft se nic neodesílá.
 The parts server has no library {} yet	Server dílů zatím nemá knihovnu {}
+The privacy policy of OpenECraft has the details: {}	Podrobnosti obsahují zásady ochrany osobních údajů OpenECraft: {}
 The project does not have this symbol yet: place the variant first	Projekt tento symbol ještě nemá: nejprve umístěte variantu
 The report includes the version, the system and counts of what the open project holds, but no project contents. Review the details before sharing them.	Hlášení obsahuje verzi, systém a počty toho, co otevřený projekt obsahuje, ale žádný obsah projektu. Před sdílením údaje zkontrolujte.
 The screenshot is not attached by itself: copy or save it, then add it to the GitHub issue form.	Snímek obrazovky se nepřipojí sám: zkopírujte ho nebo uložte a pak ho přidejte do formuláře issue na GitHubu.
@@ -243,6 +245,7 @@ Where the wires are connected in the panel layout: the designation as in the fun
 Width / Ø	Šířka / Ø
 Wire connection	Připojení vodičů
 Wire leaves	Vývod vodiče
+With git, the server of the repository receives the project you commit and push, with the name and email address of your git settings. In a shared folder, the programs of the users exchange their names, the names of their computers and the changes of the project.	S gitem obdrží server repozitáře projekt, který zapíšete a odešlete, se jménem a e-mailovou adresou z vašeho nastavení gitu. Ve sdílené složce si programy uživatelů vyměňují jejich jména, názvy jejich počítačů a změny projektu.
 Your settings and the data to restore your work are kept in your user folder on this computer.	Vaše nastavení a data pro obnovení vaší práce jsou uložena ve vaší uživatelské složce v tomto počítači.
 Zoom only	Jen přibližovat
 Zooms (mouse wheel)	Přibližuje (kolečko myši)

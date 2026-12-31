@@ -2,10 +2,13 @@
 //! manager's Legal and privacy): the legal notice of who runs a web build
 //! ([`crate::io::site_legal`]), the disclaimer of OpenECraft and the privacy notice of
 //! the application. Keep the privacy texts true: a change that stores or sends
-//! something else changes them too.
+//! something else changes them and `docs/privacy.md` too.
 
-use openecraft_i18n::tr;
+use openecraft_i18n::{tr, tr_fmt};
 use openecraft_parts::legal::LegalNotice;
+
+/// The privacy policy of the project: `docs/privacy.md`, which says at length what the notice sums up.
+pub const POLICY_URL: &str = "https://github.com/nilres/OpenECraft/blob/master/docs/privacy.md";
 
 /// The application the privacy notice is about.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -75,9 +78,14 @@ pub fn sections(notice: &LegalNotice, desktop: bool, program: Program) -> Vec<(&
     };
     privacy.insert(2, tr("The one exception is the preset parts server: the public parts server of the OpenECraft project, https://parts-server.openecraft.org, receives your requests and the IP address of your device when the program connects to it. Enter the address of another parts server to use that one instead."));
     if program == Program::Editor {
+        privacy.insert(3, tr("An AI service you connect to the assistant receives your messages, what you attach and what the assistant reads from the project. The chats are kept with your settings."));
+        if desktop {
+            privacy.insert(4, tr("With git, the server of the repository receives the project you commit and push, with the name and email address of your git settings. In a shared folder, the programs of the users exchange their names, the names of their computers and the changes of the project."));
+        }
         privacy.push(tr("Reporting a bug opens GitHub in your browser with the details the form shows; nothing is sent before."));
     }
     let mut privacy: Vec<String> = privacy.into_iter().map(String::from).collect();
+    privacy.push(tr_fmt!("The privacy policy of OpenECraft has the details: {}", POLICY_URL));
     privacy.extend(notice.lines("privacy").into_iter().map(String::from));
     out.push((tr("Privacy"), privacy));
     out

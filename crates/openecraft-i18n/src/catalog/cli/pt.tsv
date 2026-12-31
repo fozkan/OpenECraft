@@ -97,6 +97,7 @@ Finds projects in the project database or a folder: terms separated by ';', each
 Finds the Vault items of the project parts (by item number or Part Number property) and lists the changes of item ID, revision and lifecycle state; with apply they are taken over	Localiza os itens do Vault das peças do projeto (pelo número do item ou pela propriedade Part Number) e lista as alterações de ID do item, revisão e estado do ciclo de vida; com apply elas são adotadas
 Finds the files and lines of a device: a full tag such as =PLANT+CAB1-K1, or a tag without structure such as -K1 for every device of that name	Encontra os arquivos e as linhas de um dispositivo: um identificador completo como =PLANT+CAB1-K1, ou um identificador sem estrutura como -K1 para cada dispositivo com esse nome
 Folder id (default root)	ID da pasta (padrão root)
+Folder of the skill, made if it is missing, for example .claude/skills/openecraft-project-files	Pasta da skill, criada se faltar, por exemplo .claude/skills/openecraft-project-files
 Folder the copies go into	Pasta para onde vão as cópias
 Folder with project files	Pasta com arquivos de projeto
 Folder with project files (instead of a database; default: the current folder)	Pasta com arquivos de projeto (em vez de um banco de dados; padrão: a pasta atual)
@@ -182,6 +183,7 @@ Not a valid catalog: {}	Não é um catálogo válido: {}
 Not connected to a vault: use vault_connect first	Não conectado a um vault: use vault_connect primeiro
 Not in the canonical form ({}): {}	Fora da forma canônica ({}): {}
 Nothing to change: pass set, remove, replace or rename	Nada a alterar: informe set, remove, replace ou rename
+Nothing was written: {} already has other files with the names of the skill, or links that lead out of it ({}). Choose another folder	Nada foi gravado: {} já tem outros arquivos com os nomes da skill, ou links que levam para fora da pasta ({}). Escolha outra pasta
 Number of hits to skip	Número de resultados a ignorar
 Only show the changes, write nothing	Somente mostrar as alterações, não gravar nada
 Only the pages of this report block; default all report pages	Apenas as páginas deste bloco de relatório; padrão: todas as páginas de relatório
@@ -336,6 +338,7 @@ Works out the values of a project template for the given parameters (rated curre
 Workspace file (JSON, exported by the editor)	Arquivo de espaços de trabalho (JSON, exportado pelo editor)
 Workspace file to take the workspaces of	Arquivo de espaços de trabalho cujos espaços de trabalho são usados
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Não grava nada: lista os arquivos que não estão na forma canônica e falha se houver algum
+Writes the agent skill of this version of the program into a folder: the steps to edit the files of a project by hand (SKILL.md), a context file with an example and a JSON Schema per kind of file, and the scripts that validate a project. Run it again after an update: files of the skill that differ are replaced, your changes in them too, and named in replaced. Other files stay; those in the folders of the skill are named in other. Refused when files with the names of the skill are there without it	Grava a skill para agentes desta versão do programa em uma pasta: os passos para editar à mão os arquivos de um projeto (SKILL.md), um arquivo de contexto com um exemplo e um JSON Schema por tipo de arquivo, e os scripts que validam um projeto. Execute novamente após uma atualização: os arquivos da skill que diferem são substituídos, inclusive as suas alterações neles, e listados em replaced. Os outros arquivos ficam; os das pastas da skill são listados em other. Recusado se houver arquivos com os nomes da skill sem ela
 Writes the check scheme of the project (checks switched off, message levels) to a file	Grava o esquema de verificação do projeto (verificações desativadas, níveis de mensagem) em um arquivo
 Writes the embedded file of a document page	Grava o arquivo incorporado de uma página de documento
 Writes the files of a project folder or split project in the form the editor writes them, without changing what they hold: one property per line and, in the files the merge driver reads by their type (pages, devices, cables, ...), the keys in the writer's order and the values at their default left out. For files edited by hand or by an agent	Grava os arquivos de uma pasta de projeto ou de um projeto dividido na forma em que o editor os grava, sem alterar o que contêm: uma propriedade por linha e, nos arquivos que o driver de mesclagem lê pelo tipo (páginas, dispositivos, cabos, ...), as chaves na ordem do gravador e os valores padrão omitidos. Para arquivos editados à mão ou por um agente

@@ -24,6 +24,7 @@ Added or changed by you	Sizin eklediğiniz veya değiştirdiğiniz
 Adds the macros of the file to the macro library	Dosyadaki makroları makro kütüphanesine ekler
 All parts are up to date	Tüm parçalar güncel
 Already in the parts database	Zaten parça veritabanında
+An AI service you connect to the assistant receives your messages, what you attach and what the assistant reads from the project. The chats are kept with your settings.	Asistana bağladığınız bir yapay zekâ hizmeti mesajlarınızı, eklediklerinizi ve asistanın projeden okuduklarını alır. Sohbetler ayarlarınızla birlikte saklanır.
 An accessory cannot have accessories of its own.	Bir aksesuarın kendi aksesuarları olamaz.
 Apply {} updates	{} güncellemeyi uygula
 Areas of the enclosure kept free of devices (placing) or of cutouts and holes (cut-out); place and size in the coordinates of the face, as its items have them.	Panoda cihaz (yerleştirme) ya da kesim ve delik (kesim) bulunmayan alanlar; konum ve boyut, öğelerindeki gibi yüzeyin koordinatlarında.
@@ -203,6 +204,7 @@ The part takes the project symbols its functions name along into other projects.
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	Parça yöneticisi çerez yerleştirmez. Sunucunun adresini ve ayarlarınızı tarayıcınızın depolama alanında tutar; tarayıcının site verilerini temizlemek bunları kaldırır. Erişim belirteci ve parolanız saklanmaz.
 The parts manager uses no tracking and no analytics; nothing is sent to the makers of OpenECraft.	Parça yöneticisi izleme ve analiz kullanmaz; OpenECraft geliştiricilerine hiçbir şey gönderilmez.
 The parts server has no library {} yet	Parça sunucusunda henüz {} kütüphanesi yok
+The privacy policy of OpenECraft has the details: {}	Ayrıntılar OpenECraft gizlilik politikasında yer alır: {}
 The project does not have this symbol yet: place the variant first	Projede bu sembol henüz yok: önce varyantı yerleştirin
 The report includes the version, the system and counts of what the open project holds, but no project contents. Review the details before sharing them.	Rapor sürümü, sistemi ve açık projenin içerdiklerinin sayılarını içerir, ancak proje içeriği içermez. Paylaşmadan önce ayrıntıları gözden geçirin.
 The screenshot is not attached by itself: copy or save it, then add it to the GitHub issue form.	Ekran görüntüsü kendiliğinden eklenmez: kopyalayın veya kaydedin, ardından GitHub issue formuna ekleyin.
@@ -243,6 +245,7 @@ Where the wires are connected in the panel layout: the designation as in the fun
 Width / Ø	Genişlik / Ø
 Wire connection	Tel bağlantısı
 Wire leaves	Tel çıkışı
+With git, the server of the repository receives the project you commit and push, with the name and email address of your git settings. In a shared folder, the programs of the users exchange their names, the names of their computers and the changes of the project.	Git ile deponun sunucusu, commit edip gönderdiğiniz projeyi git ayarlarınızdaki ad ve e-posta adresiyle birlikte alır. Paylaşılan bir klasörde kullanıcıların programları kullanıcı adlarını, bilgisayar adlarını ve projedeki değişiklikleri birbirine iletir.
 Your settings and the data to restore your work are kept in your user folder on this computer.	Ayarlarınız ve çalışmanızı geri yüklemek için gereken veriler bu bilgisayardaki kullanıcı klasörünüzde tutulur.
 Zoom only	Yalnızca yakınlaştır
 Zooms (mouse wheel)	Yakınlaştırır (fare tekerleği)

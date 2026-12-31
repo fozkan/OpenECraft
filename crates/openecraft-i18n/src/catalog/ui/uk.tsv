@@ -24,6 +24,7 @@ Added or changed by you	Додано або змінено вами
 Adds the macros of the file to the macro library	Додає макроси з файлу до бібліотеки макросів
 All parts are up to date	Усі вироби актуальні
 Already in the parts database	Уже є в базі даних виробів
+An AI service you connect to the assistant receives your messages, what you attach and what the assistant reads from the project. The chats are kept with your settings.	Служба ШІ, яку ви підключаєте до помічника, отримує ваші повідомлення, те, що ви додаєте, і те, що помічник читає з проєкту. Чати зберігаються разом із вашими налаштуваннями.
 An accessory cannot have accessories of its own.	Приладдя не може мати власного приладдя.
 Apply {} updates	Застосувати оновлення ({})
 Areas of the enclosure kept free of devices (placing) or of cutouts and holes (cut-out); place and size in the coordinates of the face, as its items have them.	Зони корпусу без пристроїв (розміщення) або без вирізів і отворів (виріз); положення й розмір у координатах грані, як у її елементів.
@@ -203,6 +204,7 @@ The part takes the project symbols its functions name along into other projects.
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	Керування виробами не встановлює файли cookie. Адреса сервера та ваші параметри зберігаються у сховищі вашого браузера; очищення даних сайту в браузері видаляє їх. Токен доступу та ваш пароль не зберігаються.
 The parts manager uses no tracking and no analytics; nothing is sent to the makers of OpenECraft.	Керування виробами не використовує відстеження та аналітику; розробникам OpenECraft нічого не надсилається.
 The parts server has no library {} yet	На сервері виробів ще немає бібліотеки {}
+The privacy policy of OpenECraft has the details: {}	Подробиці наведено в політиці конфіденційності OpenECraft: {}
 The project does not have this symbol yet: place the variant first	У проєкті ще немає цього символу: спершу розмістіть варіант
 The report includes the version, the system and counts of what the open project holds, but no project contents. Review the details before sharing them.	Звіт містить версію, систему й кількість елементів відкритого проєкту, але не вміст проєкту. Перевірте дані, перш ніж ділитися ними.
 The screenshot is not attached by itself: copy or save it, then add it to the GitHub issue form.	Знімок екрана не додається сам: скопіюйте або збережіть його, а потім додайте у форму issue на GitHub.
@@ -243,6 +245,7 @@ Where the wires are connected in the panel layout: the designation as in the fun
 Width / Ø	Ширина / Ø
 Wire connection	Під'єднання проводів
 Wire leaves	Вихід проводу
+With git, the server of the repository receives the project you commit and push, with the name and email address of your git settings. In a shared folder, the programs of the users exchange their names, the names of their computers and the changes of the project.	Під час роботи з git сервер репозиторію отримує проєкт, який ви фіксуєте та надсилаєте, з іменем та адресою електронної пошти з ваших налаштувань git. У спільній папці програми користувачів обмінюються їхніми іменами, іменами їхніх комп'ютерів і змінами проєкту.
 Your settings and the data to restore your work are kept in your user folder on this computer.	Ваші параметри та дані для відновлення вашої роботи зберігаються у вашій папці користувача на цьому комп’ютері.
 Zoom only	Лише масштабування
 Zooms (mouse wheel)	Масштабує (коліщатко миші)

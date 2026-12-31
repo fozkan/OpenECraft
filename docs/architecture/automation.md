@@ -28,7 +28,8 @@ the same powers as the editor.
   - the steps an agent follows: read the context, edit, run the validation, and only then hand the file over.
   CI runs every script against the engine and every example in the context files, so the skills cannot drift from
   the software.
-  The skill set is `skill/` ([plan 3.21](../roadmap/plans/3-21-agent-skill-set.md)).
+  The skill set is `skill/` ([plan 3.21](../roadmap/plans/3-21-agent-skill-set.md)); every installed command line
+  writes it with `openecraft-cli skill --path <folder>`.
 - **Side by side with people.** When a project is open in the editor, the editor hosts a session, as on a network
   share, and the command line or MCP server of an agent joins it as a guest instead of opening the files a second
   time. Agent and person then work in the same project at the same time without taking focus from each other: the

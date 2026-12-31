@@ -27,6 +27,46 @@ their own ([part.md](part.md)), clients too ([client.md](client.md)).
 - `data/next_id.json` is the ID counter of client 0 only; never lower it.
 - A field the engine does not know is dropped by the next save.
 
+## Example
+
+`data/structures.json` of the example `office_lighting`:
+
+```json
+{
+  "segments": [
+    {
+      "id": 54,
+      "aspect": 4,
+      "text": "CO1",
+      "description": "Corridor",
+      "defined": true
+    },
+    {
+      "id": 55,
+      "aspect": 4,
+      "text": "MR1",
+      "description": "Meeting room",
+      "defined": true
+    },
+    {
+      "id": 56,
+      "aspect": 4,
+      "text": "OF1",
+      "description": "Open-plan office",
+      "defined": true
+    }
+  ]
+}
+```
+
+`data/cables/order.json` of the example `star_delta_starter`, the order of its cables:
+
+```json
+[
+  "0.142"
+]
+```
+
 ## Code
 
 `RULES` in `crates/openecraft-core/src/storage.rs`.

@@ -24,6 +24,7 @@ Added or changed by you	Adăugat sau modificat de dvs.
 Adds the macros of the file to the macro library	Adaugă macro-urile din fișier în biblioteca de macro-uri
 All parts are up to date	Toate articolele sunt actualizate
 Already in the parts database	Deja în baza de date de articole
+An AI service you connect to the assistant receives your messages, what you attach and what the assistant reads from the project. The chats are kept with your settings.	Un serviciu de IA pe care îl conectați la asistent primește mesajele dumneavoastră, ceea ce atașați și ceea ce asistentul citește din proiect. Conversațiile sunt păstrate împreună cu setările dumneavoastră.
 An accessory cannot have accessories of its own.	Un accesoriu nu poate avea accesorii proprii.
 Apply {} updates	Aplicare {} actualizări
 Areas of the enclosure kept free of devices (placing) or of cutouts and holes (cut-out); place and size in the coordinates of the face, as its items have them.	Zone ale carcasei fără aparate (amplasare) sau fără decupaje și găuri (decupaj); poziție și dimensiune în coordonatele feței, ca la elementele ei.
@@ -203,6 +204,7 @@ The part takes the project symbols its functions name along into other projects.
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	Gestionarul de articole nu setează cookie-uri. Păstrează adresa serverului și setările dumneavoastră în spațiul de stocare al browserului; ștergerea datelor site-ului din browser le elimină. Tokenul de acces și parola dumneavoastră nu sunt stocate.
 The parts manager uses no tracking and no analytics; nothing is sent to the makers of OpenECraft.	Gestionarul de articole nu folosește nici urmărire, nici analiză a utilizării; nimic nu este trimis autorilor OpenECraft.
 The parts server has no library {} yet	Serverul de piese nu are încă biblioteca {}
+The privacy policy of OpenECraft has the details: {}	Detaliile se află în politica de confidențialitate OpenECraft: {}
 The project does not have this symbol yet: place the variant first	Proiectul nu are încă acest simbol: plasați mai întâi varianta
 The report includes the version, the system and counts of what the open project holds, but no project contents. Review the details before sharing them.	Raportul include versiunea, sistemul și numărul elementelor din proiectul deschis, dar niciun conținut al proiectului. Verificați detaliile înainte de a le partaja.
 The screenshot is not attached by itself: copy or save it, then add it to the GitHub issue form.	Captura de ecran nu se atașează singură: copiați-o sau salvați-o, apoi adăugați-o în formularul de issue GitHub.
@@ -243,6 +245,7 @@ Where the wires are connected in the panel layout: the designation as in the fun
 Width / Ø	Lățime / Ø
 Wire connection	Conectarea conductoarelor
 Wire leaves	Ieșire conductor
+With git, the server of the repository receives the project you commit and push, with the name and email address of your git settings. In a shared folder, the programs of the users exchange their names, the names of their computers and the changes of the project.	Cu git, serverul depozitului primește proiectul pe care îl validați și îl trimiteți, cu numele și adresa de e-mail din setările dumneavoastră git. Într-un folder partajat, programele utilizatorilor fac schimb de numele acestora, numele computerelor lor și modificările proiectului.
 Your settings and the data to restore your work are kept in your user folder on this computer.	Setările dumneavoastră și datele pentru restaurarea lucrului dumneavoastră sunt păstrate în dosarul dumneavoastră de utilizator de pe acest computer.
 Zoom only	Doar mărire
 Zooms (mouse wheel)	Mărește (rotița mouse-ului)

@@ -1,0 +1,1 @@
+- **Privacy policy:** a document says what the programs, the servers and the public services store and send, for how long and what you can switch off (`docs/privacy.md`, also on the website, in English, German, French and Spanish).

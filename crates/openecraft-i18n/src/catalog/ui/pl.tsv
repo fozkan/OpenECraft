@@ -24,6 +24,7 @@ Added or changed by you	Dodane lub zmienione przez Ciebie
 Adds the macros of the file to the macro library	Dodaje makra z pliku do biblioteki makr
 All parts are up to date	Wszystkie artykuły są aktualne
 Already in the parts database	Już w bazie danych artykułów
+An AI service you connect to the assistant receives your messages, what you attach and what the assistant reads from the project. The chats are kept with your settings.	Usługa AI, którą Państwo połączą z asystentem, otrzymuje Państwa wiadomości, załączone treści i to, co asystent odczytuje z projektu. Czaty są przechowywane razem z Państwa ustawieniami.
 An accessory cannot have accessories of its own.	Akcesorium nie może mieć własnych akcesoriów.
 Apply {} updates	Zastosuj aktualizacje ({})
 Areas of the enclosure kept free of devices (placing) or of cutouts and holes (cut-out); place and size in the coordinates of the face, as its items have them.	Obszary obudowy wolne od urządzeń (montaż) lub od wycięć i otworów (wycięcie); położenie i rozmiar we współrzędnych powierzchni, jak jej elementy.
@@ -203,6 +204,7 @@ The part takes the project symbols its functions name along into other projects.
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	Menedżer artykułów nie ustawia plików cookie. Przechowuje adres serwera i Państwa ustawienia w pamięci przeglądarki; wyczyszczenie danych witryny w przeglądarce je usuwa. Token dostępu i Państwa hasło nie są zapisywane.
 The parts manager uses no tracking and no analytics; nothing is sent to the makers of OpenECraft.	Menedżer artykułów nie stosuje śledzenia ani analityki; nic nie jest wysyłane do twórców OpenECraft.
 The parts server has no library {} yet	Serwer części nie ma jeszcze biblioteki {}
+The privacy policy of OpenECraft has the details: {}	Szczegóły zawiera polityka prywatności OpenECraft: {}
 The project does not have this symbol yet: place the variant first	Projekt nie ma jeszcze tego symbolu: najpierw umieść wariant
 The report includes the version, the system and counts of what the open project holds, but no project contents. Review the details before sharing them.	Zgłoszenie zawiera wersję, system i liczby elementów otwartego projektu, ale żadnej treści projektu. Sprawdź dane, zanim je udostępnisz.
 The screenshot is not attached by itself: copy or save it, then add it to the GitHub issue form.	Zrzut ekranu nie jest dołączany sam: skopiuj go lub zapisz, a potem dodaj do formularza zgłoszenia na GitHubie.
@@ -243,6 +245,7 @@ Where the wires are connected in the panel layout: the designation as in the fun
 Width / Ø	Szerokość / Ø
 Wire connection	Podłączenie przewodów
 Wire leaves	Wyprowadzenie przewodu
+With git, the server of the repository receives the project you commit and push, with the name and email address of your git settings. In a shared folder, the programs of the users exchange their names, the names of their computers and the changes of the project.	W przypadku git serwer repozytorium otrzymuje projekt, który Państwo zatwierdzają i wysyłają, wraz z nazwą i adresem e-mail z ustawień git. W folderze udostępnionym programy użytkowników wymieniają ich nazwy, nazwy ich komputerów i zmiany projektu.
 Your settings and the data to restore your work are kept in your user folder on this computer.	Państwa ustawienia i dane do przywrócenia pracy są przechowywane w Państwa folderze użytkownika na tym komputerze.
 Zoom only	Tylko powiększanie
 Zooms (mouse wheel)	Powiększa (kółko myszy)
