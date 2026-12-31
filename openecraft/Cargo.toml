@@ -58,7 +58,7 @@ proc-macro2 = "1"
 quote = "1"
 syn = { version = "2.0.119", features = ["full", "visit"] }
 
-# Not used either, there is no build script: the feature for the build scripts of
+# Not used either, not by `build.rs`: the feature for the build scripts of
 # blake3, ring and wayland-backend, see the comment below.
 [build-dependencies]
 cc = { version = "1", features = ["parallel"] }

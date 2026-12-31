@@ -1049,13 +1049,12 @@ impl App {
     /// (`openecraft_core::share::server_project_of`), which [`App::start`] opens, or the
     /// server address of the link that is not one the editor opens
     /// (`openecraft_core::share::server_address`), which is told.
-    pub fn link(mut self, ctx: &egui::Context, link: Option<Result<crate::startup::ServerProject, String>>) -> Self {
+    pub fn link(&mut self, ctx: &egui::Context, link: Option<Result<crate::startup::ServerProject, String>>) {
         match link {
             Some(Ok(project)) => self.link = Some(project),
             Some(Err(server)) => self.notify_error(ctx, tr_fmt!("The project of the link could not be opened: {}", server)),
             None => {}
         }
-        self
     }
 
     /// Opens the wiring assistant instead of the schematic and a project file, e.g. one
@@ -1064,7 +1063,7 @@ impl App {
     /// startup settings: the project of the last session is not opened on the server
     /// first, so that only one project is being opened. `system_title_bar`: the main
     /// window was opened with the frame of the system (`--system-title-bar`).
-    pub fn start(mut self, wiring: bool, system_title_bar: bool, file: Option<String>) -> Self {
+    pub fn start(&mut self, wiring: bool, system_title_bar: bool, file: Option<String>) {
         if wiring {
             self.set_workspace(Workspace::Wiring);
             self.shell.tablet_once = true;
@@ -1077,7 +1076,6 @@ impl App {
         self.open_first(file, discarded);
         self.autosave.started(&self.session);
         self.remote.restore_sign_in();
-        self
     }
 
     /// What the start opens: the file of the command line, the project of a link, else what

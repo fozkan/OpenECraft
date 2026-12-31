@@ -206,15 +206,14 @@ impl App {
     }
 
     /// Opens the workspace the command line left for this start (`workspace_open`).
-    pub fn open_workspace_of_command_line(mut self, ctx: &egui::Context) -> Self {
-        let Some(bytes) = openecraft_ui::io::read_setting(file::OPEN_FILE).filter(|b| !b.is_empty()) else { return self };
+    pub fn open_workspace_of_command_line(&mut self, ctx: &egui::Context) {
+        let Some(bytes) = openecraft_ui::io::read_setting(file::OPEN_FILE).filter(|b| !b.is_empty()) else { return };
         if let Err(e) = openecraft_ui::io::write_setting(file::OPEN_FILE, b"") {
             self.notify_error(ctx, e);
         }
         if let Err(e) = self.open_layout_file(&String::from_utf8_lossy(&bytes)) {
             self.notify_error(ctx, tr_fmt!("The workspace of the command line could not be opened: {}", e));
         }
-        self
     }
 
     /// Opens the first workspace of a workspace file: a saved one that is the same (also

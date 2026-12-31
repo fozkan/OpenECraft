@@ -559,7 +559,8 @@ fn a_stored_copy_that_cannot_be_read_and_its_file_stay_after_the_start_up() {
     let mut cc = eframe::CreationContext::_new_kittest(egui::Context::default());
     cc.storage = Some(&storage);
     // The default start-up (the welcome page) closes the project: no change of the user.
-    let mut app = App::new(&cc).start(false, false, None);
+    let mut app = App::new(&cc);
+    app.start(false, false, None);
     eframe::App::save(&mut app, &mut storage);
     assert_eq!((storage.get_string("project_packed"), storage.get_string("file_name")), (Some(packed), Some(file_name)));
 }
@@ -640,7 +641,8 @@ fn a_recovery_copy_of_an_older_project_file_asks_at_the_start() {
     assert_eq!(app.session.file_name.as_deref(), Some(file.display().to_string().as_str()));
     assert_eq!(std::fs::read_to_string(&backup).unwrap(), old);
     // A start-up that opens no project of the last session drops the question.
-    let app = App::new(&cc).start(false, false, None);
+    let mut app = App::new(&cc);
+    app.start(false, false, None);
     assert!(app.upgrade.pending().is_none());
     assert_eq!(std::fs::read_to_string(&file).unwrap(), old);
     let _ = std::fs::remove_dir_all(&dir);
@@ -699,10 +701,10 @@ fn a_file_given_at_the_start_drops_the_question_about_the_restored_one() {
     let storage = restored(&old, false);
     let mut cc = eframe::CreationContext::_new_kittest(egui::Context::default());
     cc.storage = Some(&storage);
-    let app = App::new(&cc);
+    let mut app = App::new(&cc);
     assert!(app.upgrade.pending().is_some());
     // The question is about a project the user does not open: dropped, not answered.
-    let app = app.start(false, false, Some(other.display().to_string()));
+    app.start(false, false, Some(other.display().to_string()));
     assert!(app.upgrade.pending().is_none());
     assert_eq!(app.session.file_name.as_deref(), Some(old.display().to_string().as_str()), "not detached");
     assert!(!dir.join("old.oec.format0.bak").exists());
@@ -1031,7 +1033,7 @@ fn a_project_chosen_while_the_last_folder_is_read_at_the_start_stays() {
     app.reopen_folder(&ctx, manifest.clone(), false);
     let mut linked = Project::new_with_id();
     linked.info.name = "Linked".into();
-    let mut app = app.open_shared(&ctx, Some(&openecraft_core::share::code(&linked).unwrap()));
+    app.open_shared(&ctx, Some(&openecraft_core::share::code(&linked).unwrap()));
     app.finish_reading(&ctx);
     assert_eq!(app.session.prj.info.name, "Linked");
     assert_eq!(app.session.file_name, None);
@@ -1357,4 +1359,18 @@ pub(super) fn one_named_step(app: &mut App, command: &str, f: impl FnOnce(&mut A
     assert_eq!(snapshot(app), before, "{command}: undo");
     app.session.redo();
     assert_eq!(snapshot(app), after, "{command}: redo");
+}
+
+/// The start needs most of the 1 MB a Windows program has by default: `build.rs` asks for 8 MB, read here from the
+/// header of this program (`SizeOfStackReserve`).
+#[cfg(windows)]
+#[test]
+fn the_main_thread_has_a_stack_of_8_mb_on_windows() {
+    use std::io::Read;
+    let mut head = Vec::new();
+    std::fs::File::open(std::env::current_exe().unwrap()).unwrap().take(4096).read_to_end(&mut head).unwrap();
+    let pe = u32::from_le_bytes(head[0x3c..0x40].try_into().unwrap()) as usize;
+    assert_eq!(&head[pe..pe + 4], b"PE\0\0");
+    let reserve = pe + 24 + 72;
+    assert_eq!(u64::from_le_bytes(head[reserve..reserve + 8].try_into().unwrap()), 8 << 20);
 }

@@ -54,10 +54,21 @@ fn main() -> eframe::Result {
             Box::new(move |cc| {
                 openecraft_ui::io::dialogs_over(cc);
                 app::App::write_caches_beside(&cc.egui_ctx);
-                Ok(Box::new(app::App::new(cc).link(&cc.egui_ctx, None).start(wiring, system_title_bar, file).open_shared(&cc.egui_ctx, shared.as_deref()).open_workspace_of_command_line(&cc.egui_ctx)))
+                Ok(started(cc, None, wiring, system_title_bar, file, shared.as_deref()))
             }),
         )
     })
+}
+
+/// The editor with what its start opens. It is large: on the heap before the first step, so that the steps
+/// do not copy it on the stack of the main thread (`build.rs`).
+fn started(cc: &eframe::CreationContext<'_>, link: Option<Result<startup::ServerProject, String>>, wiring: bool, system_title_bar: bool, file: Option<String>, shared: Option<&str>) -> Box<app::App> {
+    let mut app = Box::new(app::App::new(cc));
+    app.link(&cc.egui_ctx, link);
+    app.start(wiring, system_title_bar, file);
+    app.open_shared(&cc.egui_ctx, shared);
+    app.open_workspace_of_command_line(&cc.egui_ctx);
+    app
 }
 
 /// Window and taskbar icon (`assets/icon.png`, generated with `installer/icon.py`).
@@ -111,7 +122,7 @@ fn main() {
                 eframe::WebOptions::default(),
                 Box::new(move |cc| {
                     app::App::write_caches_beside(&cc.egui_ctx);
-                    Ok(Box::new(app::App::new(cc).link(&cc.egui_ctx, linked).start(wiring, false, None).open_shared(&cc.egui_ctx, shared.as_deref()).open_workspace_of_command_line(&cc.egui_ctx)))
+                    Ok(started(cc, linked, wiring, false, None, shared.as_deref()))
                 }),
             )
             .await;

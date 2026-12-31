@@ -534,7 +534,8 @@ fn a_link_opens_its_server_project_instead_of_the_one_of_the_last_session() {
         let mut app = App::new(&creation);
         app.remote = Remote::default();
         app.link = link;
-        app.start(true, false, None)
+        app.start(true, false, None);
+        app
     };
     // Settings › On startup reopens the project of the last session ...
     let reopened = app(None);

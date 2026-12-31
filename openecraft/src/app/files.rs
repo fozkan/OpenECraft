@@ -1556,13 +1556,12 @@ impl App {
 
     /// Opens the project of a share link: the code after `#project=` in the address of
     /// the web editor. Unsaved work of the last session is asked about first.
-    pub fn open_shared(mut self, ctx: &egui::Context, code: Option<&str>) -> Self {
+    pub fn open_shared(&mut self, ctx: &egui::Context, code: Option<&str>) {
         match code.map(openecraft_core::share::project) {
             Some(Ok(prj)) => self.request_replace(ctx, Replace::Project(Box::new(prj), None)),
             Some(Err(e)) => self.notify_error(ctx, tr_fmt!("The project of the link could not be opened: {}", e)),
             None => {}
         }
-        self
     }
 
     /// Whether the rights on the open project let something of it out (roadmap 4.11); a refusal is shown.

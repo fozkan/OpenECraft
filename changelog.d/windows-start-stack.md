@@ -1,0 +1,1 @@
+- **The editor starts on Windows again:** a build could end right at the start, without a window or a message, because the start needed more stack than Windows gives a program. The stack is now 8 MB on Windows and in the browser, as on Linux and macOS, and the start needs less of it

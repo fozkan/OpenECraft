@@ -15,9 +15,9 @@ fn welcome_shown(app: &App) -> bool {
 
 #[test]
 fn every_start_shows_the_welcome_page_without_a_project() {
-    let (app, _) = app();
+    let (mut app, _) = app();
     assert_eq!(app.shell.startup, crate::startup::Startup::ProjectManager);
-    let app = app.start(false, false, None);
+    app.start(false, false, None);
     assert!(app.closed, "the project of the last session is not opened");
     assert_eq!(app.backstage_page(), None, "the workspace, not File");
     assert!(welcome_shown(&app));
@@ -32,7 +32,7 @@ fn the_welcome_page_can_be_switched_off() {
     app.shell.welcome = false;
     let stored: ShellState = serde_json::from_str(&serde_json::to_string(&app.shell).unwrap()).unwrap();
     assert!(!stored.welcome, "stored with the shell");
-    let app = app.start(false, false, None);
+    app.start(false, false, None);
     assert!(app.closed);
     assert!(crate::dock::find(&app.dock, Pane::Tool(ToolPane::Start)).is_none());
     // Stores of earlier versions show it.
@@ -44,7 +44,7 @@ fn the_welcome_page_can_be_switched_off() {
 fn unsaved_work_of_the_last_session_stays_behind_the_welcome_page() {
     let (mut app, _) = app();
     app.session.mark_unsaved();
-    let app = app.start(false, false, None);
+    app.start(false, false, None);
     assert!(!app.closed, "the unsaved project stays open");
     assert_eq!(app.backstage_page(), None);
     assert!(welcome_shown(&app));
@@ -59,7 +59,8 @@ fn changes_discarded_at_close_do_not_come_back_behind_the_welcome_page() {
     last.shell.discarded = true;
     let stored: ShellState = serde_json::from_str(&serde_json::to_string(&last.shell).unwrap()).unwrap();
     assert!(stored.discarded, "stored with the shell");
-    let started = last.start(false, false, None);
+    last.start(false, false, None);
+    let started = last;
     assert!(started.closed, "the discarded project is not opened");
     assert!(!started.session.dirty());
     assert!(!started.shell.discarded, "only the next start passes over the discarded changes");
@@ -68,7 +69,8 @@ fn changes_discarded_at_close_do_not_come_back_behind_the_welcome_page() {
     server.shell.startup = crate::startup::Startup::ProjectServer;
     server.session.mark_unsaved();
     server.shell.discarded = true;
-    let started = server.start(false, false, None);
+    server.start(false, false, None);
+    let started = server;
     assert!(!started.session.dirty(), "an empty project instead of the discarded one");
 }
 
@@ -76,7 +78,7 @@ fn changes_discarded_at_close_do_not_come_back_behind_the_welcome_page() {
 fn reopen_last_project_keeps_the_project() {
     let (mut app, _) = app();
     app.shell.startup = crate::startup::Startup::ReopenLast;
-    let app = app.start(false, false, None);
+    app.start(false, false, None);
     assert!(!app.closed);
     assert_eq!(app.backstage_page(), None);
     assert!(!welcome_shown(&app), "the welcome page does not cover the project");
@@ -84,8 +86,8 @@ fn reopen_last_project_keeps_the_project() {
 
 #[test]
 fn opening_a_project_brings_its_pages_to_the_front() {
-    let (app, ctx) = app();
-    let mut app = app.start(false, false, None);
+    let (mut app, ctx) = app();
+    app.start(false, false, None);
     app.run(&ctx, Cmd::OpenDemo);
     assert!(!app.closed);
     assert_eq!(app.backstage_page(), None);
@@ -100,8 +102,8 @@ fn opening_a_project_brings_its_pages_to_the_front() {
 
 #[test]
 fn without_a_project_its_free_panes_open_where_they_are_kept() {
-    let (app, ctx) = app();
-    let mut app = app.start(false, false, None);
+    let (mut app, ctx) = app();
+    app.start(false, false, None);
     // Docked in the workspace: shown there, as with a project.
     crate::dock::show(&mut app.dock, Pane::Tool(ToolPane::Parts));
     for (cmd, pane) in [
