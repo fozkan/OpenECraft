@@ -2007,6 +2007,12 @@ fn placed_views_are_dragged_on_a_mounting_layout_page_with_those_of_their_enclos
     let at = |prj: &Project| prj.pages[page].mounting_views.iter().map(|v| v.at).collect::<Vec<_>>();
     let grab = render::placed_view_rects(&prj, page)[1].center() + p(3.0, 2.0);
     drag(&mut ed, &ctx, &mut prj, page, grab, grab + p(12.0, 7.0));
+    // The middle of the two comes in line with the middle of the view that stays.
+    assert_eq!(at(&prj), [[80.0, 100.0], [212.0, 65.0], [212.0, 135.0]]);
+    prj.pages[page].mounting_views[1].at = [200.0, 60.0];
+    prj.pages[page].mounting_views[2].at = [200.0, 130.0];
+    // With Alt nothing snaps.
+    drag_with(&mut ed, &ctx, &mut prj, page, grab, grab + p(12.0, 7.0), Modifiers::ALT);
     assert_eq!(at(&prj), [[80.0, 100.0], [212.0, 67.0], [212.0, 137.0]]);
     assert!(ed.view_drag.is_none() && ed.selection.is_empty());
     assert_eq!(ed.selected_view(&prj, page), Some(1), "its settings show in the Properties pane");
@@ -2037,15 +2043,20 @@ fn a_view_of_a_mounting_layout_page_is_dimensioned_by_dragging() {
     assert!(prj.pages[page].mounting_views[0].dims.is_empty(), "the line is not placed yet");
     click(&mut ed, &ctx, &mut prj, page, p(r.center().x, r.min.y - 10.0));
     let dim = prj.pages[page].mounting_views[0].dims[0].clone();
-    assert!((render::face_dims::length(&dim) - r.width() * 10.0).abs() < 1.0 && (dim.offset - 10.0).abs() < 0.6, "{dim:?}");
+    // The line is drawn where the click was, above the title of the view.
+    let line = |prj: &Project| {
+        let view = render::face_dims::placed(prj, page, 0).unwrap();
+        graphics::dim_geom(&view.dimension(&prj.pages[page].mounting_views[0].dims[0])).line.0.y
+    };
+    assert!((render::face_dims::length(&dim) - r.width() * 10.0).abs() < 1.0 && (line(&prj) - (r.min.y - 10.0)).abs() < 0.6, "{dim:?}");
     assert_eq!(prj.pages[page].mounting_views[0].at, [120.0, 110.0], "the view stays while measuring");
     // Escape ends it; then the line is dragged.
     frame(&mut ed, &ctx, &mut prj, page, vec![Event::Key { key: Key::Escape, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::default() }]);
     assert!(!ed.measures_view());
-    let on = p(r.min.x + 5.0, r.min.y - dim.offset);
-    drag(&mut ed, &ctx, &mut prj, page, on, on + p(0.0, 5.0));
+    let on = p(r.min.x + 5.0, line(&prj));
+    drag(&mut ed, &ctx, &mut prj, page, on, on + p(0.0, -5.0));
     let moved = prj.pages[page].mounting_views[0].dims[0].clone();
-    assert!((moved.offset - (dim.offset - 5.0)).abs() < 0.6 && moved.a == dim.a, "{moved:?}");
+    assert!((moved.offset - (dim.offset + 5.0)).abs() < 0.6 && moved.a == dim.a, "{moved:?}");
     assert_eq!(prj.pages[page].mounting_views[0].at, [120.0, 110.0]);
 }
 
