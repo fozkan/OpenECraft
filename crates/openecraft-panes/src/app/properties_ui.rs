@@ -209,6 +209,7 @@ pub fn differ<T: PartialEq + std::fmt::Debug>(a: &T, b: &T) -> bool {
 // ------------------------------------------------------------------ definitions
 
 /// Draws the property definitions; `commands`: the commands of the properties plugin are there.
+#[allow(clippy::too_many_lines)]
 pub fn definitions_tab(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi, out: &mut Out, commands: bool) {
     toolbar(ui, |ui| {
         ui.horizontal_wrapped(|ui| {

@@ -89,6 +89,7 @@ pub const NEW_CODE_RGB: [u8; 3] = [90, 170, 230];
 /// becomes an edit of the session while it is typed (one undo step when the typing ends); the clicks that
 /// change the list are steps of their own, a refused one shows its reason on top of the pane. `sections`: what working
 /// sections keep off the project; the potentials are data of the whole project, read only then.
+#[allow(clippy::too_many_lines)]
 pub fn potentials_pane(session: &mut Session, sections: &[Arc<ReadOnly>], ui: &mut egui::Ui) -> bool {
     show_refusal(ui, ERROR_KEY);
     let shut = kept(sections, |l| l.potentials());

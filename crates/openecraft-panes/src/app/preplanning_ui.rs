@@ -336,6 +336,7 @@ fn unsigned(t: &str) -> String {
 }
 
 /// Draws the selected segment into `pre`, the pre-planning as edited; buttons add to `actions`.
+#[allow(clippy::too_many_lines)]
 pub fn preplanning_segment(session: &Session, st: &mut PreplanningUi, lib: &MacroLibrary, pre: &mut Preplanning, edited: &mut Edited, actions: &mut Vec<Action>, ui: &mut egui::Ui) {
     let Some(id) = st.selected.filter(|id| pp::segment(&session.prj, *id).is_some()) else {
         ui.weak(tr("Select a segment."));

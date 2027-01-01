@@ -584,6 +584,7 @@ fn enclosure_choice(ui: &mut egui::Ui, prj: &Project, h: &Harness, at: At, steps
     });
 }
 
+#[allow(clippy::too_many_lines)]
 pub fn topology_section(ui: &mut egui::Ui, view: &mut usize, h: &mut Harness, t: &Topology, problems: usize, at: At, steps: &mut Vec<Step>) {
     ui.horizontal_wrapped(|ui| {
         ui.label(source_text(t.source));
@@ -653,8 +654,8 @@ pub fn topology_section(ui: &mut egui::Ui, view: &mut usize, h: &mut Harness, t:
         match h.nodes.get_mut(i).filter(|s| editable && s.id == n.id) {
             Some(s) => {
                 if s.item != 0 {
-                    for c in 0..3 {
-                        row.col(|ui| { ui.label(&node_cells[i][c]); });
+                    for cell in &node_cells[i][0..3] {
+                        row.col(|ui| { ui.label(cell); });
                     }
                 } else {
                     for p in &mut s.pos {
@@ -672,8 +673,8 @@ pub fn topology_section(ui: &mut egui::Ui, view: &mut usize, h: &mut Harness, t:
                 });
             }
             None => {
-                for c in 0..4 {
-                    row.col(|ui| { ui.label(&node_cells[i][c]); });
+                for cell in &node_cells[i][0..4] {
+                    row.col(|ui| { ui.label(cell); });
                 }
             }
         }

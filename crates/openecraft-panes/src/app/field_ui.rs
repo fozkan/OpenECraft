@@ -572,6 +572,7 @@ fn field_plant(session: &Session, fu: &mut FieldUi, ui: &mut egui::Ui, field: &m
     }
 }
 
+#[allow(clippy::too_many_lines)]
 fn field_network(session: &Session, fu: &mut FieldUi, ui: &mut egui::Ui, f: &mut Field, steps: &mut Vec<Step>, on: bool) {
     let names: Vec<(u64, String)> = f.nodes.iter().map(|n| (n.id, f.node_name(n.id))).collect();
     let node_combo = |ui: &mut egui::Ui, id_source: (&str, usize), v: &mut u64| {
@@ -861,10 +862,10 @@ fn field_cables(session: &Session, fu: &mut FieldUi, ui: &mut egui::Ui, steps: &
                         select = Some(c.cable.clone());
                     }
                 });
-                for col in 1..7 {
+                for cell in &cells[1..7] {
                     row.col(|ui| {
-                        let label = if wrap { egui::Label::new(&cells[col]).wrap() } else { egui::Label::new(&cells[col]).truncate() };
-                        ui.add(label).on_hover_text(&cells[col]);
+                        let label = if wrap { egui::Label::new(cell).wrap() } else { egui::Label::new(cell).truncate() };
+                        ui.add(label).on_hover_text(cell);
                     });
                 }
                 row.col(|ui| {

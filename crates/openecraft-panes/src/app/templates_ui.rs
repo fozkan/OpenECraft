@@ -93,6 +93,7 @@ pub struct Draft {
 /// The Template pane: the project as a template; true when the user asks to save it as a template. The fields
 /// edit a copy that becomes an edit of the session while it is typed (one undo step when the typing ends); the
 /// clicks that add or remove a row are steps of their own, a refused one shows its reason on top of the pane.
+#[allow(clippy::too_many_lines)]
 pub fn template_pane(session: &mut Session, ui: &mut egui::Ui) -> bool {
     show_refusal(ui, ERROR_KEY);
     let defaults: BTreeMap<String, String> = templates::values(&session.prj.template, &BTreeMap::new()).unwrap_or_default().into_iter().collect();

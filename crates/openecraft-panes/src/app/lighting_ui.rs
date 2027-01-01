@@ -2234,6 +2234,7 @@ fn task_state(shown: Option<&Shown>, t: &lighting::result::TaskResult) -> (&'sta
 /// The rooms and below each its task areas and its observers with the values asked for
 /// and reached. A click on a room, a task area or an observer shows it in the lighting
 /// view: `true` when one was chosen.
+#[allow(clippy::too_many_lines)]
 pub fn lighting_results_pane(session: &mut Session, st: &mut LightingPanes, ui: &mut egui::Ui) -> bool {
     st.refresh(session, ui.ctx());
     let prj: &Project = &session.prj;

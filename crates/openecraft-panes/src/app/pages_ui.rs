@@ -542,6 +542,7 @@ pub struct TemplatesOut {
     pub action: Option<TemplateAction>,
 }
 
+#[allow(clippy::too_many_lines)]
 pub fn template_tab(session: &mut Session, pu: &mut PagesUi, ui: &mut egui::Ui) -> TemplatesOut {
     let mut out = TemplatesOut::default();
     let mut remove = None;

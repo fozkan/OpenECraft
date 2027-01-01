@@ -518,6 +518,7 @@ pub enum Action {
 }
 
 /// The body of the dialog.
+#[allow(clippy::too_many_lines)]
 pub fn library_sync_body(st: &mut LibrarySyncUi, ui: &mut egui::Ui) -> Option<Action> {
     let mut action = None;
     if let Some(send) = st.send.as_mut() {

@@ -77,6 +77,7 @@ pub fn part_menu(ui: &mut egui::Ui, prj: &Project, parts_db: &PartsDb, no_new: O
 }
 
 /// Draws the pane; `parts_db` offers the cable parts. `sections`: what working sections keep off the project, shown read only.
+#[allow(clippy::too_many_lines)]
 pub fn cables_pane(session: &mut Session, parts_db: &PartsDb, sections: &[Arc<ReadOnly>], ui: &mut egui::Ui) -> CablesOut {
     let mut out = CablesOut::default();
     let mut steps = Vec::new();

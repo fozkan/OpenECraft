@@ -145,6 +145,7 @@ pub fn target(prj: &Project, objects: &[u64]) -> Option<(usize, u64)> {
 }
 
 /// Draws the pane; `selected` is the single object selected in the editor.
+#[allow(clippy::too_many_lines)]
 pub fn history_pane(session: &mut Session, st: &mut HistoryUi, selected: Option<u64>, ui: &mut egui::Ui) -> HistoryOut {
     let mut out = HistoryOut::default();
     let Some(dir) = folder(session) else {

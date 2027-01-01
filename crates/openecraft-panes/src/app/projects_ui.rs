@@ -487,8 +487,8 @@ fn database_tab(st: &mut ProjectsUi, open_file: Option<&str>, ui: &mut egui::Ui)
                         action = Some(Action::Open(e.path.clone()));
                     }
                 });
-                for col in 1..7 {
-                    row.col(|ui| cell_label(ui, &texts[col]));
+                for text in &texts[1..7] {
+                    row.col(|ui| cell_label(ui, text));
                 }
             }
             row.col(|ui| {

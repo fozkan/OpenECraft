@@ -273,6 +273,7 @@ pub fn shape_size_rows(ui: &mut egui::Ui, s: &Shape, scale: f32) {
 /// `origin` (the base point of the page), the straight segments between them with their
 /// length at the drawing scale `scale` and their angle, all typed; points of polylines,
 /// polygons and splines are inserted and removed. Nothing for a shape without points.
+#[allow(clippy::too_many_lines)]
 pub fn segment_table(ui: &mut egui::Ui, s: &mut Shape, origin: openecraft_core::geom::P, scale: f32) {
     use graphics::segments;
     let points = segments::points(s);

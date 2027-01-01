@@ -716,6 +716,7 @@ fn loads_tab(session: &Session, ui: &mut egui::Ui, out: &mut ElectricalOut) {
     }
 }
 
+#[allow(clippy::too_many_lines)]
 fn safety_tab(session: &Session, ui: &mut egui::Ui, el: &mut Electrical, out: &mut ElectricalOut, actions: &mut Vec<Action>) {
     openecraft_ui::ui_kit::toolbar(ui, |ui| {
         ui.horizontal_wrapped(|ui| {

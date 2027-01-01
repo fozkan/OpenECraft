@@ -596,6 +596,7 @@ pub fn electro_fluid_tab(session: &mut Session, st: &mut ProcessUi, ui: &mut egu
     open_fluid(session, fluid);
 }
 
+#[allow(clippy::too_many_lines)]
 pub fn loops_tab(session: &mut Session, ui: &mut egui::Ui, jump: &mut Option<(usize, u64)>, report: &mut Option<ReportId>, action: &mut Option<Action>) {
     let idx = openecraft_core::index::Index::build(&session.prj);
     let loops = process::loops(&session.prj, &idx);

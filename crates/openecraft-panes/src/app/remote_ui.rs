@@ -94,6 +94,7 @@ pub enum TreeAction {
 /// users, who created and changed them, when. Folders open and close with a click; projects
 /// and folders are dragged onto a folder (or onto *Top level*) to move them there, and a
 /// right click offers the same. Servers without folders show the projects alone.
+#[allow(clippy::too_many_lines)]
 pub fn project_tree(ui: &mut egui::Ui, remote: &mut Remote, selected: Option<&str>, has_user: bool) -> Vec<TreeAction> {
     use crate::remote::folders::{rows, Row};
     use openecraft_core::collab::folders::{folder_name, parent};
