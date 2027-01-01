@@ -1205,6 +1205,7 @@ Freeze page	Zmrazit stránku
 Freeze page: cross references and jumps from the navigators open their target in a second page	Zmrazit stránku: křížové odkazy a skoky z navigátorů otevírají cíl na druhé stránce
 Freeze route	Zmrazit trasu
 From / to	Od / do
+From a drawing…	Z výkresu…
 From a region that contains it	Z oblasti, která jej obsahuje
 From a template file…	Ze souboru šablony…
 From row to row; 0: free of shade in winter	Od řady k řadě; 0: bez zastínění v zimě
@@ -2611,7 +2612,6 @@ Right edges	Pravé hrany
 Right neighbour	Pravý soused
 Right or bottom end	Pravý nebo dolní konec
 Right-click the route to add a control point, then drag it	Klepněte pravým tlačítkem na trasu, přidejte průchozí bod a pak jej přetáhněte
-Rights	Práva
 Risers	Podstupnice
 Rod holder	Držák tyče
 Roof pitch	Sklon střechy
@@ -3165,6 +3165,7 @@ The copy is created from the state saved on the project server. Changes other us
 The copy of the last session may hold changes the repaired folder lacks: it stays open, and the repaired project opens in a window of its own.	Kopie z poslední relace může obsahovat změny, které v opravené složce chybí: zůstane otevřená a opravený projekt se otevře ve vlastním okně.
 The crossed wires get free cores of the cable in order	Překřížené vodiče dostanou postupně volné žíly kabelu
 The current page belongs to option {}.	Aktuální stránka patří k volbě {}.
+The cutout has the outline of the drawing	Výřez má obrys výkresu
 The darkest point on the edges of the band half as wide as the route: half of what the centre line asks for	Nejtmavší bod na okrajích pásu poloviční šířky než cesta: polovina toho, co požaduje osa
 The day, the time and the sky the daylight at a moment is shown at, and where the sun stands then	Den, čas a obloha, pro které se denní světlo v určitém okamžiku zobrazuje, a kde pak slunce stojí
 The daylight factor half of the working plane has to reach under an overcast sky; 0: that of the use	Činitel denní osvětlenosti, který musí polovina pracovní roviny dosáhnout při zatažené obloze; 0: hodnota využití
@@ -3220,6 +3221,7 @@ The items are written into this folder for everyone who uses it. Undo does not t
 The items selected on the page go along with the request	Prvky vybrané na stránce se odešlou s požadavkem
 The key {} cannot be written in a format.	Klíč {} nelze zapsat do formátu.
 The labeling scheme comes from the standard {}: copy it to change it	Schéma popisování pochází z normy {}: chcete-li je změnit, zkopírujte je
+The largest closed outline of a DXF or DWG drawing becomes the cutout	Největší uzavřený obrys výkresu DXF nebo DWG se stane výřezem
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	Poslední uložení se nezdařilo: {}. Vaše změny nejsou uloženy na projektovém serveru; automatické ukládání to zkusí znovu.
 The level whose rooms the lighting view shows, or all levels beside each other	Podlaží, jehož místnosti zobrazení osvětlení ukazuje, nebo všechna podlaží vedle sebe
 The levels of the pages grouped by structure: navigator, PDF bookmarks, table of contents and sorting. Without levels the pages are grouped by their whole designation.	Úrovně stránek seskupených podle struktury: navigátor, záložky PDF, obsah a řazení. Bez úrovní se stránky seskupují podle celého označení.

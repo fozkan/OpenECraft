@@ -267,6 +267,7 @@ Face	Yüzey
 Failed	Başarısız
 Fastening	Sabitleme
 Favorites	Sık kullanılanlar
+Ferrule	Kablo yüksüğü
 Field	Alan
 Field cables	Saha kabloları
 Field wiring	Saha kablolaması
@@ -437,7 +438,9 @@ Main	Ana
 Main earthing busbar (device) it is connected to; empty: none	Bağlı olduğu ana topraklama barası (cihaz); boş: yok
 Main earthing terminal	Ana topraklama barası
 Main equipotential bonding (Ω)	Ana eş potansiyel kuşaklama (Ω)
+Main function	Ana fonksiyon
 Maintenance factor	Bakım faktörü
+Manual	Kılavuz
 Manufacturer	Üretici
 Manufacturers	Üreticiler
 Manufacturing	Üretim
@@ -500,6 +503,7 @@ No connection point {}	{} bağlantı noktası yok
 No connection {}	{} bağlantısı yok
 No core {} on cable {}	{1} kablosunda {0} damarı yok
 No device {}	{} cihazı yok
+No enclosure named {}	{} adlı pano yok
 No enclosure {}	{} panosu yok
 No escape route {}	Kaçış yolu {} yok
 No fixing {}	Sabitleme {} yok
@@ -792,6 +796,7 @@ Revision {}	Revizyon {}
 Rework	Yeniden işleme
 Right	Sağ
 Right side	Sağ taraf
+Rights	Haklar
 Role	Rol
 Roles	Roller
 Roof	Üst
@@ -876,6 +881,7 @@ Stairs	Merdivenler
 Stand-offs	Mesafe parçaları
 Standard	Standart
 Standards	Standartlar
+Star source	Yıldız kaynağı
 Start	Başlat
 Started	Başladı
 State	Durum

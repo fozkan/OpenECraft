@@ -71,6 +71,8 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("interruptions", Kind::Str, tr_const!("Interruption points refer to: all (default), star, pairs or chain")),
             optional("interruption_text", Kind::Str, tr_const!("Cross reference text of interruption points with placeholders: {ref} (default), {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}")),
             optional("fluid_interruption_text", Kind::Str, tr_const!("The same of interruption points on fluid lines, for example {label}-{medium}{page}-{row}/{column} after ISO 1219-2 (empty: as the other points)")),
+            optional("interruption_columns", Kind::Int, tr_const!("How many cross references of an interruption point stand side by side before the next row: 0 all in one line (default), 1 one below the other")),
+            optional("interruption_limit", Kind::Int, tr_const!("How many cross references of an interruption point are drawn, the others as their number: 0 all (default)")),
             optional("contact_image", Kind::Bool, tr_const!("Draw the contact image of coils and overload relays (default true)")),
             optional("contact_image_devices", Kind::Bool, tr_const!("Other main functions (motor protection switches, circuit breakers …) draw a contact image of their auxiliary contacts too (default false)")),
             optional_values("contact_image_place", tr_const!("Where contact images are drawn: symbol (below the symbol, default) or bottom (at the bottom of the page)"), &ContactImagePlace::KEYS),
@@ -1196,6 +1198,11 @@ fn set_cross_references(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         if let Some(v) = a.str("fluid_interruption_text") {
             x.fluid_interruption_text = v.trim().to_string();
         }
+        for (name, value) in [("interruption_columns", &mut x.interruption_columns), ("interruption_limit", &mut x.interruption_limit)] {
+            if let Some(v) = a.int(name) {
+                *value = u32::try_from(v).ok().filter(|v| *v <= 1000).ok_or_else(|| tr_fmt!("{} must be between {} and {}", name, 0, 1000))?;
+            }
+        }
         let structure = match x.structure {
             XrefStructure::Different => "different",
             XrefStructure::Always => "always",
@@ -1205,7 +1212,7 @@ fn set_cross_references(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             XrefPage::Full => "full",
             XrefPage::LocalInSection => "local",
         };
-        Ok(json!({ "prefix": x.prefix, "separator": x.separator, "row": x.row, "row_separator": x.effective_row_separator(), "structure": structure, "page": page, "interruptions": x.interruptions.code(), "interruption_text": x.interruption_text, "fluid_interruption_text": x.fluid_interruption_text, "contact_image": !x.hide_contact_image, "contact_image_devices": x.contact_image_devices, "contact_image_place": x.contact_image_place.code(), "contact_image_form": x.contact_image_form.code(), "first_only": x.first_only }))
+        Ok(json!({ "prefix": x.prefix, "separator": x.separator, "row": x.row, "row_separator": x.effective_row_separator(), "structure": structure, "page": page, "interruptions": x.interruptions.code(), "interruption_text": x.interruption_text, "fluid_interruption_text": x.fluid_interruption_text, "interruption_columns": x.interruption_columns, "interruption_limit": x.interruption_limit, "contact_image": !x.hide_contact_image, "contact_image_devices": x.contact_image_devices, "contact_image_place": x.contact_image_place.code(), "contact_image_form": x.contact_image_form.code(), "first_only": x.first_only }))
     })
 }
 

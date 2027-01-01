@@ -1,0 +1,1 @@
+- **Many references at an interruption point:** they can stand one below the other or in rows and columns instead of one long line, and a limit draws the first ones and the number of the others (`/3.2 /4.2 +12`). Set both in *Connections › Cross references…* or with `set_cross_references --interruption_columns --interruption_limit` (roadmap F07.3).

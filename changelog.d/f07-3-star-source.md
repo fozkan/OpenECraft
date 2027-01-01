@@ -1,0 +1,1 @@
+- **A star per name of interruption points:** a point can be the *Star source* of its name: all other points of the name refer to it and it to them, whatever the project sets, so that stars and chains can be in one project. Set it in the properties of a point or with the new command `set_star_source` (roadmap F07.3).

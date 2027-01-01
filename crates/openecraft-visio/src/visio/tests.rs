@@ -788,3 +788,19 @@ fn polylines_keep_all_points_and_unreadable_ones_are_reported() {
     assert_eq!(imported.project.pages[0].graphics().shapes().len(), 1);
     assert_eq!(imported.left_out.len(), 1);
 }
+
+#[test]
+fn masters_behind_the_pages_are_found_and_the_shapes_keep_their_order() {
+    let master = r#"<Masters><Master ID="5"><Shapes><Shape ID="1" Type="Shape"><XForm><Width>1</Width><Height>1</Height></XForm><Text>of the master</Text></Shape></Shapes></Master></Masters>"#;
+    let text = |id: usize, t: &str| format!(r#"<Shape ID="{id}"><XForm><PinX>{id}</PinX><PinY>2</PinY><Width>1</Width><Height>1</Height></XForm><Text>{t}</Text></Shape>"#);
+    let placed = r#"<Shape ID="9" Master="5"><XForm><PinX>3</PinX><PinY>3</PinY></XForm></Shape>"#;
+    let page = |name: &str, shapes: &str| format!(r#"<Page ID="0" Name="{name}"><Shapes>{shapes}</Shapes></Page>"#);
+    let pages = format!("<Pages>{}{}{}</Pages>", page("One", &(text(1, "a") + &text(2, "b") + placed)), page("Empty", ""), page("Two", &text(1, "c")));
+    let doc = |inner: &str| format!(r#"<?xml version="1.0"?><VisioDocument xmlns="urn:schemas-microsoft-com:office:visio">{inner}</VisioDocument>"#);
+    let behind = import(doc(&format!("{pages}{master}")).as_bytes()).unwrap();
+    let texts = |i: usize| behind.project.pages[i].texts.iter().map(|t| t.text.as_str()).collect::<Vec<_>>();
+    assert_eq!(behind.project.pages.iter().map(|p| p.description.as_str()).collect::<Vec<_>>(), ["One", "Empty", "Two"]);
+    assert_eq!((texts(0), texts(1), texts(2)), (vec!["a", "b", "of the master"], vec![], vec!["c"]));
+    assert!(behind.left_out.is_empty(), "{:?}", behind.left_out);
+    assert_eq!(import(doc(&format!("{master}{pages}")).as_bytes()).unwrap(), behind);
+}

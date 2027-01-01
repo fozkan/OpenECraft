@@ -1,0 +1,1 @@
+- **Contact data and projects of users (F20.1, F01.10):** on the web page of the project server users change their own phone and email (*My contact data…*), and administrators see which projects a user may see, with their rights (*Projects…*).

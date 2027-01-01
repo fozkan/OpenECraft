@@ -140,7 +140,7 @@ pub fn side_places(def: &SymbolDef, s: &SymbolInst, side: TextSide) -> (TextPlac
 pub type XrefTargets = Vec<(String, usize, u64)>;
 
 /// The cross reference of an interruption point: its text, ink and one entry per
-/// counterpart, the text that names it, its page and its symbol (None for a point without name,
+/// counterpart drawn ([`crate::model::CrossRefs::interruption_limit`]; the text ends with the number of the others), the text that names it, its page and its symbol (None for a point without name,
 /// or whose reference property field shows the references).
 pub fn interruption_xref(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, s: &SymbolInst) -> Option<(String, Ink, XrefTargets)> {
     let key = s.interruption_key();
@@ -152,9 +152,60 @@ pub fn interruption_xref(prj: &Project, idx: &Index, page_i: usize, def: &Symbol
         return Some(("?".to_string(), Ink::Error, Vec::new()));
     }
     let texts = references::interruption_texts(prj, idx, page_i, s, &others);
-    let targets: XrefTargets = others.iter().zip(texts).map(|(l, text)| (text, l.page, l.sym_id)).collect();
-    let txt = targets.iter().map(|t| t.0.as_str()).collect::<Vec<_>>().join(" ");
+    let shown = match prj.xref.interruption_limit as usize {
+        0 => others.len(),
+        limit => limit.min(others.len()),
+    };
+    let targets: XrefTargets = others.iter().zip(texts).take(shown).map(|(l, text)| (text, l.page, l.sym_id)).collect();
+    let mut txt = targets.iter().map(|t| t.0.as_str()).collect::<Vec<_>>().join(" ");
+    if shown < others.len() {
+        txt.push_str(&format!(" +{}", others.len() - shown));
+    }
     Some((txt, Ink::CrossRef, targets))
+}
+
+/// Distance of the rows of cross references ([`crate::model::CrossRefs::interruption_columns`]).
+const ROW: f32 = SMALL_SIZE * 1.5;
+
+/// The page and the symbol a cross reference leads to, none for the number of those left out.
+type Leads = Option<(usize, u64)>;
+
+/// A cross reference in rows and columns: its text, where it is anchored and where it leads.
+struct Cell<'a> {
+    text: &'a str,
+    at: P,
+    anchor: Anchor,
+    target: Leads,
+}
+
+/// The cells of the cross reference `txt` of a point whose references are drawn in rows, at the place `xref`; `None`
+/// when they stand in one line. A single column is aligned as the place says, several begin below each other. The rows
+/// run down from the place, or up where the conductor or the symbol is below it.
+fn cells<'a>(prj: &Project, def: &SymbolDef, s: &SymbolInst, txt: &'a str, targets: &'a XrefTargets, xref: TextPlace) -> Option<Vec<Cell<'a>>> {
+    let columns = prj.xref.interruption_columns as usize;
+    let drawn: usize = targets.iter().map(|t| t.0.len() + 1).sum();
+    let rest = txt.get(drawn..).filter(|t| !t.is_empty());
+    let all: Vec<(&str, Leads)> = targets.iter().map(|(t, page, id)| (t.as_str(), Some((*page, *id)))).chain(rest.map(|t| (t, None))).collect();
+    if columns == 0 || all.len() <= columns {
+        return None;
+    }
+    let mut widths = vec![0.0f32; columns];
+    for (i, (text, _)) in all.iter().enumerate() {
+        widths[i % columns] = widths[i % columns].max(name_width(text, SMALL_SIZE));
+    }
+    let total = widths.iter().sum::<f32>() + TEXT_GAP * (columns - 1) as f32;
+    let left = match xref.anchor {
+        Anchor::Left => 0.0,
+        Anchor::Center => -total / 2.0,
+        Anchor::Right => -total,
+    };
+    let up = s.xref_place.is_none() && s.text_side != TextSide::Auto && xref.angle == 0.0 && s.pos.y + xref.offset.y < arrow(def, s).0.y - GAP;
+    let row = if up { -ROW } else { ROW };
+    let cell = |(i, (text, target)): (usize, (&'a str, Leads))| {
+        let (x, anchor) = if columns == 1 { (0.0, xref.anchor) } else { (left + widths[..i % columns].iter().map(|w| w + TEXT_GAP).sum::<f32>(), Anchor::Left) };
+        Cell { text, at: s.pos + xref.offset + crate::text::rotate(p(x, row * (i / columns) as f32), xref.angle), anchor, target }
+    };
+    Some(all.into_iter().enumerate().map(cell).collect())
 }
 
 /// The name, drawn with the symbol graphics.
@@ -186,11 +237,25 @@ pub(super) fn draw_xref(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: us
     let Some((txt, ink, targets)) = interruption_xref(prj, idx, page_i, def, s) else { return };
     let (_, xref) = interruption_places(def, s);
     let q = s.pos + xref.offset;
+    if let Some(cells) = cells(prj, def, s, &txt, &targets, xref) {
+        for c in cells {
+            let place = TextPlace { anchor: c.anchor, ..xref };
+            put_text(d, c.at, c.text, SMALL_SIZE, place, ink);
+            if let Some((page, id)) = c.target.filter(|_| d.links()) {
+                let area = place_area(c.at, c.text, SMALL_SIZE, place);
+                d.link_symbol(id);
+                d.link(area.min, area.max, page);
+            }
+        }
+        return;
+    }
     put_text(d, q, &txt, SMALL_SIZE, xref, ink);
     if !d.links() {
         return;
     }
-    if let [(_, page, id)] = targets[..] {
+    // Not with a limit of one: the number of the others behind it leads nowhere.
+    if targets.len() == 1 && targets[0].0 == txt {
+        let (_, page, id) = targets[0];
         d.link_symbol(id);
         if xref.angle == 0.0 {
             link_text(d, q, &txt, SMALL_SIZE, xref.anchor, page);
@@ -236,8 +301,14 @@ pub fn interruption_text_bounds(prj: &Project, idx: &Index, page_i: usize, def: 
     if !s.label.is_empty() {
         v.push((IntrText::Label, place_area(s.pos + label.offset, &s.label, label_size(def), label)));
     }
-    if let Some((txt, _, _)) = interruption_xref(prj, idx, page_i, def, s) {
-        v.push((IntrText::Xref, place_area(s.pos + xref.offset, &txt, SMALL_SIZE, xref)));
+    if let Some((txt, _, targets)) = interruption_xref(prj, idx, page_i, def, s) {
+        let in_rows = cells(prj, def, s, &txt, &targets, xref).and_then(|cells| {
+            cells.iter().map(|c| place_area(c.at, c.text, SMALL_SIZE, TextPlace { anchor: c.anchor, ..xref })).reduce(|mut a, b| {
+                a.union(b);
+                a
+            })
+        });
+        v.push((IntrText::Xref, in_rows.unwrap_or_else(|| place_area(s.pos + xref.offset, &txt, SMALL_SIZE, xref))));
     }
     v
 }

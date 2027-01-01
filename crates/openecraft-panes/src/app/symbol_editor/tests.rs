@@ -1,15 +1,79 @@
 use super::*;
 use openecraft_core::symbols::LabelSide;
 
+fn canvas_positions(pixels_per_point: f32, floating: bool, moving_pointer: bool) -> Vec<(egui::Rect, egui::Rect)> {
+    let ctx = egui::Context::default();
+    ctx.set_pixels_per_point(pixels_per_point);
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.symbols.clear();
+    prj.symbols.push(UserSymbol {
+        key: "user:voltmeter".into(),
+        name: "Voltmeter".into(),
+        prims: vec![Prim::Circle { c: p(0.0, 0.0), r: 4.0, fill: false, color: None, width: 0.0, dashed: Default::default(), paint: Default::default() }],
+        ..Default::default()
+    });
+    let mut session = Session::new(prj, None);
+    let before = session.prj.clone();
+    let mut se = SymbolEditor::default();
+    let mut drawing = DrawingExport::default();
+    let mut positions = Vec::new();
+    for frame in 0..40 {
+        let mut input = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(Pos2::ZERO, vec2(1400.0, 1000.0))),
+            time: Some(f64::from(frame) / 60.0),
+            ..Default::default()
+        };
+        if moving_pointer && frame > 2 {
+            input.events.push(egui::Event::PointerMoved(se.view.center() + vec2((frame % 7) as f32 * 5.0, (frame % 5) as f32 * 5.0)));
+        }
+        let mut editor_rect = egui::Rect::NOTHING;
+        ctx.run_ui(input, |ui| {
+            editor_rect = if floating {
+                egui::Window::new("symbols").default_size([960.0, 640.0]).max_size([1300.0, 900.0]).show(ui.ctx(), |ui| {
+                    symbol_editor_pane(&mut session, &mut se, &mut drawing, &[], ui);
+                }).unwrap().response.rect
+            } else {
+                ui.scope_builder(egui::UiBuilder::new().max_rect(egui::Rect::from_min_size(pos2(27.3, 63.7), vec2(1078.4, 731.3))), |ui| {
+                    symbol_editor_pane(&mut session, &mut se, &mut drawing, &[], ui);
+                }).response.rect
+            };
+        }).drop_without_applying_deltas();
+        if frame > 2 {
+            positions.push((se.view, editor_rect));
+            assert_eq!(se.pan, egui::Vec2::ZERO);
+        }
+    }
+    assert_eq!(session.prj, before);
+    positions
+}
+
+#[test]
+fn the_symbol_canvas_stays_in_place_without_navigation() {
+    for pixels_per_point in [1.0, 1.25, 1.5, 2.0] {
+        for floating in [false, true] {
+            for moving_pointer in [false, true] {
+                let positions = canvas_positions(pixels_per_point, floating, moving_pointer);
+                for &(canvas, editor) in &positions[1..] {
+                    let (first_canvas, first_editor) = positions[0];
+                    assert!((canvas.min - first_canvas.min).length() < 0.1 && (canvas.max - first_canvas.max).length() < 0.1,
+                        "scale {pixels_per_point}, floating {floating}, moving pointer {moving_pointer}: {first_canvas:?} -> {canvas:?}");
+                    assert!((editor.min - first_editor.min).length() < 0.1 && (editor.max - first_editor.max).length() < 0.1,
+                        "scale {pixels_per_point}, floating {floating}, moving pointer {moving_pointer}: {first_editor:?} -> {editor:?}");
+                }
+            }
+        }
+    }
+}
+
 #[test]
 fn the_canvas_takes_the_room_the_window_leaves() {
-    assert_eq!(canvas_size(vec2(900.0, 700.0), 20.0), vec2(900.0, 680.0));
+    assert_eq!(canvas_size(vec2(900.0, 700.0)), vec2(900.0, 700.0));
 }
 
 #[test]
 fn the_canvas_shrinks_to_the_room_that_is_left() {
-    assert_eq!(canvas_size(vec2(50.0, 100.0), 20.0), vec2(50.0, 80.0));
-    assert_eq!(canvas_size(vec2(-10.0, 10.0), 20.0), vec2(1.0, 1.0));
+    assert_eq!(canvas_size(vec2(50.0, 100.0)), vec2(50.0, 100.0));
+    assert_eq!(canvas_size(vec2(-10.0, -10.0)), vec2(1.0, 1.0));
 }
 
 #[test]

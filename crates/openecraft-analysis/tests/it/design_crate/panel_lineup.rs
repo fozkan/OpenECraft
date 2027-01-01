@@ -110,6 +110,7 @@ fn passages_through_facing_cutouts_and_open_sides() {
 
 #[test]
 fn a_drawn_cutout_gets_its_facing_cutout() {
+    use openecraft_core::geom::p;
     use openecraft_core::model::panel::{CutoutForm, CutoutShape};
     let mut prj = three();
     bay_right_of(&mut prj, 1, 0);
@@ -129,6 +130,17 @@ fn a_drawn_cutout_gets_its_facing_cutout() {
     assert_eq!((f.x, f.w, f.h), (250.0 - 30.0 - 80.0, 80.0, 40.0));
     assert_eq!(f.cutout, CutoutForm { shape: CutoutShape::Slot, angle: 330.0, radius: 0.0 });
     assert_eq!(f.y + pos[2][1], 900.0 + pos[1][1]);
+    // A free outline is mirrored with its corners.
+    let free = prj.new_id();
+    let mut cut = PanelItem { id: free, kind: ItemKind::Cutout, face: Face::Right, x: 30.0, y: 300.0, w: 80.0, h: 40.0, z: -2.0, d: 2.0, ..Default::default() };
+    cut.set_cutout_outline(&[p(0.0, 0.0), p(80.0, 0.0), p(0.0, 40.0)]);
+    prj.layout.enclosures[1].items.push(cut);
+    let other = add_facing_cutout(&mut prj, 1, free).unwrap();
+    let f = prj.layout.enclosures[2].item(other).unwrap();
+    assert_eq!((f.cutout.shape, &f.outline), (CutoutShape::Free, &vec![[1.0, 0.0], [0.0, 0.0], [1.0, 1.0]]));
+    for (enclosure, id) in [(1, free), (2, other)] {
+        prj.layout.enclosures[enclosure].items.retain(|i| i.id != id);
+    }
     // And back from the left wall; nothing for the plate or a wall without neighbour.
     assert!(add_facing_cutout(&mut prj, 2, facing).is_some());
     assert_eq!(passages(&prj.layout, &pos, 1).len(), 2);

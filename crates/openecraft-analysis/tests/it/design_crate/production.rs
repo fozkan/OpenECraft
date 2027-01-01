@@ -499,7 +499,7 @@ CUTOUT
 
 #[test]
 fn rounded_outlines_stay_inside_their_rectangle() {
-    let o = Opening { item: 1, center: p(0.0, 0.0), w: 40.0, h: 20.0, round: false, shape: Default::default(), angle: 0.0, radius: 5.0 };
+    let o = Opening { item: 1, center: p(0.0, 0.0), w: 40.0, h: 20.0, round: false, shape: Default::default(), angle: 0.0, radius: 5.0, points: Vec::new() };
     let pts = o.outline();
     assert_eq!(pts.len(), 4 * 7);
     assert!(pts.iter().all(|q| q.x.abs() <= 20.0 + 1e-4 && q.y.abs() <= 10.0 + 1e-4));
@@ -793,12 +793,49 @@ fn shapes_reach_the_nc_data_and_the_program() {
     let csv = nc_csv(&prj, 0, Face::Plate);
     assert!(csv.contains(";Cutout hexagonal;") && csv.contains(";Cutout octagonal;") && csv.contains(";45.0;10.0"), "{csv}");
     let dxf = nc_dxf(&prj, 0, Face::Plate);
-    // The outline of the plate, 6 + 8 corners and the slot with its rounded ends.
-    assert_eq!(dxf.matches("0\nVERTEX\n").count(), 4 + 6 + 8 + 28);
+    // The outline of the plate, 6 + 8 corners and the slot with two arcs at each end.
+    assert_eq!(dxf.matches("0\nVERTEX\n").count(), 4 + 6 + 8 + 6);
     let m = openecraft_core::manufacturing::machines::builtin().remove(0);
     let plan = openecraft_core::manufacturing::strategy::plan(&prj, 0, Face::Plate, &m, &Default::default());
     assert_eq!((plan.count("mill_contour"), plan.ops.len()), (3, 3), "{:?}", plan.problems);
     let d = drilling(&prj.layout.enclosures[0], &prj.parts);
     let sizes: Vec<String> = d[0].kinds.iter().map(|k| k.size()).collect();
     assert_eq!(sizes, ["HEX 30", "OCT 40", "60 x 20 R10 45°"]);
+}
+
+/// A free outline reaches the NC data and the program, and one that cannot be cut is refused.
+#[test]
+fn a_free_outline_is_cut_along_its_corners() {
+    let corners = |v: &[(f32, f32)]| v.iter().map(|(x, y)| p(*x, *y)).collect::<Vec<_>>();
+    let cut = |v: &[(f32, f32)]| {
+        let mut it = item(1, ItemKind::Cutout, 100.0, 200.0, 40.0, 40.0);
+        it.set_cutout_outline(&corners(v));
+        it
+    };
+    // An L, y down; its middle stays where the cutout was.
+    let shape = cut(&[(0.0, 0.0), (80.0, 0.0), (80.0, 30.0), (30.0, 30.0), (30.0, 60.0), (0.0, 60.0)]);
+    check_cutout(&shape).unwrap();
+    assert_eq!((shape.w, shape.h, shape.center()), (80.0, 60.0, p(120.0, 220.0)));
+    let o = item_opening(&shape);
+    assert_eq!(o.size_text(), "OUTLINE 80 x 60");
+    for (x, y) in [(80.0, 190.0), (160.0, 190.0), (160.0, 220.0), (110.0, 220.0), (110.0, 250.0), (80.0, 250.0)] {
+        assert!(o.outline().iter().any(|q| q.dist(p(x, y)) < 1e-3), "{x} {y}: {:?}", o.outline());
+    }
+    let mut prj = Project::default();
+    prj.layout.enclosures.push(Enclosure { items: vec![shape.clone()], ..Default::default() });
+    assert!(nc_csv(&prj, 0, Face::Plate).contains(";Cutout outline;"));
+    assert_eq!(nc_dxf(&prj, 0, Face::Plate).matches("0\nVERTEX\n").count(), 4 + 6);
+    let m = openecraft_core::manufacturing::machines::builtin().remove(0);
+    let plan = openecraft_core::manufacturing::strategy::plan(&prj, 0, Face::Plate, &m, &Default::default());
+    assert_eq!((plan.count("mill_contour"), plan.problems.len()), (1, 0), "{:?}", plan.problems);
+    let program = openecraft_core::manufacturing::post::program(&plan, &m);
+    assert_eq!(program.matches("\nG2 X").count(), 1, "{program}");
+    // A neck no tool gets through is left to the hand, and the plan says so.
+    prj.layout.enclosures[0].items = vec![cut(&[(0.0, 0.0), (30.0, 0.0), (30.0, 18.0), (60.0, 18.0), (60.0, 0.0), (90.0, 0.0), (90.0, 40.0), (60.0, 40.0), (60.0, 21.0), (30.0, 21.0), (30.0, 40.0), (0.0, 40.0)])];
+    let plan = openecraft_core::manufacturing::strategy::plan(&prj, 0, Face::Plate, &m, &Default::default());
+    assert_eq!((plan.count("manual"), plan.problems.len()), (1, 1), "{:?}", plan.problems);
+
+    for bad in [&[(0.0, 0.0), (10.0, 0.0)][..], &[(0.0, 0.0), (10.0, 0.0), (20.0, 0.0)], &[(0.0, 0.0), (20.0, 20.0), (20.0, 0.0), (0.0, 20.0)], &[(0.0, 0.0), (40.0, 0.0), (40.0, 20.0), (20.0, 0.0), (0.0, 20.0)], &[(0.0, 0.0), (40.0, 0.0), (40.0, 40.0), (40.0, 20.0), (0.0, 20.0)]] {
+        assert!(check_cutout(&cut(bad)).is_err(), "{bad:?}");
+    }
 }

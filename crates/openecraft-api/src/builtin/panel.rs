@@ -10,7 +10,7 @@ use crate::builtin::common::{enclosure_index, int_in, num_in, NO_MAX};
 use crate::params::{optional, param, Args, Kind, Param};
 use crate::{Ctx, Info, Plugin, Registry};
 use super::{add_ctx_commands, info, CtxSpec};
-use openecraft_core::geom::{p, R};
+use openecraft_core::geom::{p, P, R};
 use openecraft_core::model::Project;
 use openecraft_core::production::CutoutShape;
 use openecraft_core::routing3d::manual;
@@ -262,6 +262,8 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             CUTOUT_DIAMETER,
             CUTOUT_ANGLE,
             CUTOUT_RADIUS,
+            CUTOUT_OUTLINE,
+            CUTOUT_DXF,
         ],
         run: place_cutout,
     },
@@ -396,6 +398,8 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             CUTOUT_DIAMETER,
             CUTOUT_ANGLE,
             CUTOUT_RADIUS,
+            CUTOUT_OUTLINE,
+            CUTOUT_DXF,
         ],
         run: set_panel_item,
     },
@@ -822,6 +826,10 @@ pub(super) fn item_json(prj: &Project, it: &PanelItem) -> Value {
         v["shape"] = if it.round { "round" } else { it.cutout.shape.key() }.into();
         v["angle"] = it.cutout.angle.into();
         v["radius"] = it.cutout.radius.into();
+        if !it.outline.is_empty() {
+            // From the left and top edge of the cutout.
+            v["outline"] = it.outline.iter().map(|[x, y]| json!([x * it.w, y * it.h])).collect::<Vec<_>>().into();
+        }
     }
     v
 }
@@ -1222,20 +1230,49 @@ fn place_accessory(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     })
 }
 
-const CUTOUT_SHAPE: Param = optional("shape", Kind::Str, tr_const!("Shape of a cutout: rect, round, slot, hexagon or octagon"));
+const CUTOUT_SHAPE: Param = optional("shape", Kind::Str, tr_const!("Shape of a cutout: rect, round, slot, hexagon or octagon (a free one by outline or dxf)"));
 const CUTOUT_DIAMETER: Param = optional("diameter", Kind::Num, tr_const!("Diameter of a round cutout, size across the flats of a hexagon or octagon, in mm"));
 const CUTOUT_ANGLE: Param = optional("angle", Kind::Num, tr_const!("Turn of a cutout about its middle in degrees, counter-clockwise"));
 const CUTOUT_RADIUS: Param = optional("radius", Kind::Num, tr_const!("Corner radius of a rectangular cutout in mm"));
+const CUTOUT_OUTLINE: Param = optional("outline", Kind::Str, tr_const!("Corners of a free cutout in mm from any point, x to the right and y down, e.g. 0,0; 60,0; 60,40; 20,40"));
+const CUTOUT_DXF: Param = optional("dxf", Kind::Str, tr_const!("Text of a DXF drawing whose largest closed outline is the cutout (lines, arcs, polylines and circles, in the unit of the drawing)"));
+
+/// The corners `0,0; 60,0; 60,40` of an outline.
+fn corners(text: &str) -> Result<Vec<P>, String> {
+    let corner = |t: &str| {
+        let (x, y) = t.split_once(',')?;
+        let (x, y): (f32, f32) = (x.trim().parse().ok()?, y.trim().parse().ok()?);
+        (x.is_finite() && y.is_finite()).then_some(p(x, y))
+    };
+    text.split(';').map(str::trim).filter(|t| !t.is_empty()).map(|t| corner(t).ok_or_else(|| tr_fmt!("\"{}\" is no corner: two numbers with a comma, e.g. 60,40", t))).collect()
+}
+
+/// The free outline given by its corners or a drawing.
+fn outline_arg(a: &Args) -> Result<Option<Vec<P>>, String> {
+    match (a.str("outline"), a.str("dxf")) {
+        (Some(_), Some(_)) => Err(tr("Give the corners of the outline or a drawing, not both").into()),
+        (Some(text), None) => corners(text).map(Some),
+        // A drawing has y up.
+        (None, Some(text)) => Ok(Some(openecraft_core::dxf_geometry::largest_outline(text)?.into_iter().map(|q| p(q.x, -q.y)).collect())),
+        (None, None) => Ok(None),
+    }
+}
 
 /// Takes the shape, turn, corner radius and diameter of a cutout from the arguments.
 fn cutout_args(it: &mut PanelItem, a: &Args) -> Result<(), String> {
-    let given = ["shape", "diameter", "angle", "radius"].iter().any(|n| a.value(n).is_some());
+    let given = ["shape", "diameter", "angle", "radius", "outline", "dxf"].iter().any(|n| a.value(n).is_some());
     if it.kind != ItemKind::Cutout || !it.opening.is_cutout() {
         return if given { Err(tr("Only a cutout has a shape, a diameter, a turn and a corner radius").into()) } else { Ok(()) };
     }
     if let Some(key) = a.str("shape") {
         let shape = if key == "round" { None } else { Some(CutoutShape::from_key(key).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown shape {}: rect, round, slot, hexagon or octagon", key)))?) };
         it.set_cutout_shape(shape);
+    }
+    if let Some(corners) = outline_arg(a)? {
+        if a.value("shape").is_some() || a.value("width").is_some() || a.value("height").is_some() {
+            return Err(tr("An outline is the shape and the size of the cutout").into());
+        }
+        it.set_cutout_outline(&corners);
     }
     if let Some(d) = num_in(a, "diameter", 0.1, NO_MAX)? {
         if !it.round && !it.cutout.shape.is_regular() {
@@ -1273,7 +1310,8 @@ fn place_cutout(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             return Err(tr("The walls of a room have doors and windows, no cutouts").into());
         }
         let face = face_arg(&prj.layout.enclosures[ei], a, "face")?.unwrap_or_default();
-        let single = num_in(a, "diameter", 0.1, NO_MAX)?;
+        // A free outline brings its size.
+        let single = num_in(a, "diameter", 0.1, NO_MAX)?.or((a.value("outline").is_some() || a.value("dxf").is_some()).then_some(1.0));
         let side = |name| num_in(a, name, 0.1, NO_MAX).map(|v| v.or(single));
         let (Some(w), Some(h)) = (side("width")?, side("height")?) else { return Err(tr("A cutout needs a width and a height").into()) };
         let c = p(a.num("x").unwrap_or(0.0), a.num("y").unwrap_or(0.0));

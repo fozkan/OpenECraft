@@ -3633,7 +3633,7 @@ fn draw_enclosure_tagged(
                     d.poly(&pts, true, 0.3, ink, false);
                     // Two lines through the middle, from corner to corner.
                     let half = pts.len() / 2;
-                    for i in [0, half / 2] {
+                    for i in [0, half / 2].into_iter().filter(|_| it.cutout.shape != crate::model::panel::CutoutShape::Free) {
                         d.line(pts[i], pts[i + half], 0.12, line_ink, false);
                     }
                 }

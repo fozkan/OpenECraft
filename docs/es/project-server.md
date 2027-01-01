@@ -33,9 +33,9 @@ Como contenedor: `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOK
   acceso). Los jefes de proyecto editan las asignaciones de un proyecto (*Permisos*). Los
   administradores disponen de un área de *Administración*: una vista general (proyectos en
   uso, sesiones abiertas, usuarios por rol, ajustes de acceso), las sesiones (las abiertas
-  con su usuario, proyecto, inicio, última actividad, guardados y páginas bloqueadas, y el
+  con su usuario y su perfil, proyecto, inicio, última actividad, guardados y páginas bloqueadas, y el
   historial de las terminadas con su duración y cómo terminaron: cerrada, caducada, sesión
-  cerrada o usuario eliminado), los usuarios (rol, proyectos, grupos, contraseña), los
+  cerrada o usuario eliminado), los usuarios (rol, proyectos, grupos, perfil, contraseña), los
   derechos de acceso (acceso sin inicio de sesión, roles definidos, asignaciones) y los
   directorios (Active Directory, LDAP, con una prueba de la conexión y de un inicio de
   sesión). *Informe de inspección y ensayo* de un proyecto muestra su informe para la
@@ -186,7 +186,18 @@ Como contenedor: `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOK
   proyecto pueden añadirle denegaciones, pero solo los administradores las levantan. Los
   nombres de usuario tienen como máximo 64 caracteres y ningún carácter de control; un
   usuario nuevo necesita un rol, grupos de directorio o una asignación en los ajustes de
-  acceso. Cerrar sesión cierra los proyectos abiertos con ese inicio de sesión y libera sus
+  acceso. Los administradores pueden dar un **perfil** a una cuenta (nombre completo, código,
+  teléfono, correo electrónico): quien trabaja en el mismo proyecto lo ve en el panel
+  *Servidor de proyectos* (*También en este proyecto*) y en el aviso de un bloqueo o cambio
+  rechazado, que nombra a todos los que tienen bloqueada una parte. Los llamantes anónimos
+  solo reciben los nombres de usuario. Los usuarios cambian
+  ellos mismos su teléfono y su correo con *Mis datos de contacto…* sobre la lista de proyectos. *Proyectos…* de un usuario
+  en la administración enumera los proyectos que puede ver, con sus derechos. *Importar usuarios…* en la
+  administración añade y modifica cuentas a partir de un archivo CSV (un encabezado y un usuario por línea: name,
+  role, projects, groups, full_name, code, phone, email, password, provider): primero muestra qué hace cada fila y
+  las toma todas o ninguna. Una celda vacía conserva lo que tiene la cuenta, una cuenta existente conserva su
+  contraseña, y un usuario con el ID de un directorio como `provider` inicia sesión allí, con los grupos que
+  indica el directorio. Cerrar sesión cierra los proyectos abiertos con ese inicio de sesión y libera sus
   bloqueos; eliminar un usuario cierra todos los suyos. Un inicio de sesión fallido
   responde `wrong user name or password`, sea cual sea de los dos el incorrecto.
 - **Control de acceso** (`access.json` en el directorio de datos, `--access`): los usuarios
@@ -360,7 +371,7 @@ Como contenedor: `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOK
   `GET /projects/{name}/inspection.xlsx?lang=de` (el informe como libro de Excel: un
   resumen, los circuitos y las fuentes),
   `POST /login` (`user` y `password`; `name` se acepta por `user`, como en el servidor de
-  artículos), `POST /logout`, `GET /users`, `PUT|DELETE /users/{name}`, `GET|PUT /access`,
+  artículos), `POST /logout`, `GET|POST /users` (`POST`: cuentas a partir de una tabla, `{csv, apply}`), `PUT|DELETE /users/{name}`, `GET /users/{name}/projects`, `PUT /session/contact`, `GET|PUT /access`,
   `GET /directories`, `PUT|DELETE /directories/{id}`, `POST /directories/{id}/test`
   (administradores; las contraseñas de las cuentas de servicio nunca se devuelven),
   `GET /sessions?limit=` (administradores: las sesiones abiertas y las últimas terminadas,

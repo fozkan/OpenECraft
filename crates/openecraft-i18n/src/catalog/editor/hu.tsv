@@ -1207,6 +1207,7 @@ Freeze page	Oldal rögzítése
 Freeze page: cross references and jumps from the navigators open their target in a second page	Oldal rögzítése: a kereszthivatkozások és a navigátorokból induló ugrások egy második oldalon nyitják meg a céljukat
 Freeze route	Nyomvonal rögzítése
 From / to	Forrás / cél
+From a drawing…	Rajzból…
 From a region that contains it	Az őt tartalmazó tartományból
 From a template file…	Sablonfájlból…
 From row to row; 0: free of shade in winter	Sortól sorig; 0: télen árnyékmentes
@@ -2615,7 +2616,6 @@ Right edges	Jobb élek
 Right neighbour	Jobb oldali szomszéd
 Right or bottom end	Jobb vagy alsó vég
 Right-click the route to add a control point, then drag it	Kattintson jobb gombbal a nyomvonalra támpont hozzáadásához, majd húzza el
-Rights	Jogosultságok
 Risers	Fellépők
 Rod holder	Rúdtartó
 Roof pitch	Tetőhajlásszög
@@ -3170,6 +3170,7 @@ The copy is created from the state saved on the project server. Changes other us
 The copy of the last session may hold changes the repaired folder lacks: it stays open, and the repaired project opens in a window of its own.	Az utolsó munkamenet másolata olyan módosításokat tartalmazhat, amelyek a javított mappából hiányoznak: nyitva marad, a javított projekt pedig saját ablakban nyílik meg.
 The crossed wires get free cores of the cable in order	A keresztezett vezetékek sorban megkapják a kábel szabad ereit
 The current page belongs to option {}.	Az aktuális oldal a(z) {} opcióhoz tartozik.
+The cutout has the outline of the drawing	A kivágás a rajz körvonalát kapta
 The darkest point on the edges of the band half as wide as the route: half of what the centre line asks for	A legsötétebb pont az útvonal felényi széles sávjának szélein: a fele annak, amit a középvonal kér
 The day, the time and the sky the daylight at a moment is shown at, and where the sun stands then	A nap, az időpont és az ég, amelyre a nappali fényt egy időpontban mutatják, és hogy hol áll akkor a nap
 The daylight factor half of the working plane has to reach under an overcast sky; 0: that of the use	A nappali fénytényező, amelyet a munkasík felének el kell érnie borult ég alatt; 0: a használaté
@@ -3225,6 +3226,7 @@ The items are written into this folder for everyone who uses it. Undo does not t
 The items selected on the page go along with the request	Az oldalon kijelölt elemek a kéréssel együtt mennek
 The key {} cannot be written in a format.	A(z) {} kulcs nem írható formátumba.
 The labeling scheme comes from the standard {}: copy it to change it	A feliratozási séma a(z) {} szabványból származik: a módosításhoz másolja le
+The largest closed outline of a DXF or DWG drawing becomes the cutout	Egy DXF- vagy DWG-rajz legnagyobb zárt körvonala lesz a kivágás
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	Az utolsó mentés sikertelen volt: {}. A módosításai nincsenek mentve a projektszerverre; az automatikus mentés újra megpróbálja.
 The level whose rooms the lighting view shows, or all levels beside each other	A szint, amelynek helyiségeit a világítási nézet mutatja, vagy az összes szint egymás mellett
 The levels of the pages grouped by structure: navigator, PDF bookmarks, table of contents and sorting. Without levels the pages are grouped by their whole designation.	A struktúra szerint csoportosított oldalak szintjei: navigátor, PDF-könyvjelzők, tartalomjegyzék és rendezés. Szintek nélkül az oldalak a teljes jelölésük szerint csoportosulnak.

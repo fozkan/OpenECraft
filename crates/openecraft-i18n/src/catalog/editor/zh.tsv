@@ -1170,6 +1170,7 @@ Freeze page	冻结页
 Freeze page: cross references and jumps from the navigators open their target in a second page	冻结页：交叉引用和导航器中的跳转在第二页中打开其目标
 Freeze route	冻结布线
 From / to	从 / 到
+From a drawing…	从图纸…
 From a region that contains it	来自包含它的区域
 From a template file…	来自模板文件…
 From row to row; 0: free of shade in winter	行与行之间；0：冬季无遮挡
@@ -2524,7 +2525,6 @@ Right edges	右边缘
 Right neighbour	右侧相邻机柜
 Right or bottom end	右端或下端
 Right-click the route to add a control point, then drag it	右键单击布线以添加控制点，然后拖动它
-Rights	权限
 Risers	踏步数
 Rod holder	接闪杆支架
 Roof pitch	屋顶坡度
@@ -3061,6 +3061,7 @@ The copy is created from the state saved on the project server. Changes other us
 The copy of the last session may hold changes the repaired folder lacks: it stays open, and the repaired project opens in a window of its own.	上次会话的副本可能包含修复后的文件夹所缺少的更改:它会保持打开,修复后的项目将在单独的窗口中打开。
 The crossed wires get free cores of the cable in order	穿过的导线按顺序获得电缆的空闲芯线
 The current page belongs to option {}.	当前页属于选项 {}。
+The cutout has the outline of the drawing	开孔已采用图纸的轮廓
 The darkest point on the edges of the band half as wide as the route: half of what the centre line asks for	宽度为路线一半的带，其边缘上的最暗点：中心线要求值的一半
 The day, the time and the sky the daylight at a moment is shown at, and where the sun stands then	显示某一时刻日光所用的日期、时间和天空，以及此时太阳所在的位置
 The daylight factor half of the working plane has to reach under an overcast sky; 0: that of the use	阴天天空下工作面一半须达到的采光系数；0：采用用途的值
@@ -3113,6 +3114,7 @@ The items are written into this folder for everyone who uses it. Undo does not t
 The items selected on the page go along with the request	页上所选对象随请求一起发送
 The key {} cannot be written in a format.	键 {} 无法写入格式。
 The labeling scheme comes from the standard {}: copy it to change it	标记方案来自标准 {}：复制后才能更改
+The largest closed outline of a DXF or DWG drawing becomes the cutout	DXF 或 DWG 图纸中最大的封闭轮廓成为开孔
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	上次保存失败：{}。您的更改未保存到项目服务器；自动保存将重试。
 The level whose rooms the lighting view shows, or all levels beside each other	照明视图显示其房间的楼层，或并排显示所有楼层
 The levels of the pages grouped by structure: navigator, PDF bookmarks, table of contents and sorting. Without levels the pages are grouped by their whole designation.	按结构分组的页的层级：导航器、PDF 书签、目录和排序。没有层级时，页按其完整标识分组。

@@ -670,4 +670,6 @@ pub(super) const ROWS: &[Row] = &[
     r("project.path_text_terminals", tr_const!("Path function text of terminals"), Project, General, Choice, "").of(&crate::text::PathSearch::KEYS).setting(),
     r("project.path_text_plugs", tr_const!("Path function text of plug pins"), Project, General, Choice, "").of(&crate::text::PathSearch::KEYS).setting(),
     r("project.path_text_plc", tr_const!("Path function text of PLC connection points"), Project, General, Choice, "").of(&crate::text::PathSearch::KEYS).setting(),
+    // An interruption point all others of its name refer to (F07.3).
+    r("function.star_source", tr_const!("Star source"), Function, General, Bool, ""),
 ];

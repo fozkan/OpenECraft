@@ -118,3 +118,11 @@ fn a_point_is_inside_a_polygon_or_beside_it() {
     assert!(!inside_polygon(&l, p(15.0, 15.0)), "in the notch of the L");
     assert!(!inside_polygon(&[], p(0.0, 0.0)));
 }
+
+#[test]
+fn two_segments_cross_at_a_part_of_the_first() {
+    let at = |c, d| segment_crossing(p(0.0, 0.0), p(10.0, 0.0), c, d);
+    assert_eq!(at(p(2.5, -5.0), p(2.5, 5.0)), Some(0.25));
+    assert_eq!(at(p(10.0, 0.0), p(10.0, 5.0)), Some(1.0));
+    assert!(at(p(2.5, 1.0), p(2.5, 5.0)).is_none() && at(p(0.0, 1.0), p(10.0, 1.0)).is_none() && at(p(11.0, -5.0), p(11.0, 5.0)).is_none());
+}

@@ -121,6 +121,7 @@ An escape route has at least two points	疏散路线至少有两个点
 An escape route is {} to {} mm wide; a wider one is an open area or several routes	疏散路线宽 {} 至 {} mm；更宽的是开放区域或多条路线
 An observer has to stand in the floor plan of {}	观察者必须位于 {} 的平面图内
 An option cannot hide all pages	选项不能隐藏所有页
+An outline has 3 to {} corners, not {}	轮廓有 3 到 {} 个角，而不是 {} 个
 Analog input module	模拟量输入模块
 Analog output module	模拟量输出模块
 Analysis	分析
@@ -412,6 +413,7 @@ Cores and cross-section	芯线和截面积
 Cores used	已用芯线
 Cores × cross-section	芯线 × 截面积
 Corner on page {} does not fit its wires: it needs one wire in each of its two directions and no connection point there	第 {} 页上的拐角与其连接线不匹配：需要两个方向各一条连接线，且该处不能有连接点
+Corner radius (mm)	圆角半径 (mm)
 Corridor	走廊
 Counter contact NC	计数器触点，常闭
 Counter contact NC, cam operated	计数器触点，常闭，凸轮操作
@@ -426,6 +428,7 @@ Cover sheet {} draws the built-in layout – {} ({} › {}, command edit_cover_l
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	封面、目录、带功能和位置的原理图页、设备列表、物料清单、端子图和电缆图
 Create projects	创建项目
 Creation date	创建日期
+Cross fitting	十字接头
 Cross reference display	交叉引用显示
 Cross-section of the motor circuit	电机电路的截面积
 Cross-section {} carries {} A, less than the {} A of {}	截面积 {0} 的载流量为 {1} A，小于 {3} 的 {2} A
@@ -452,6 +455,7 @@ Customer phone	客户电话
 Customs tariff number	海关税则号
 Cut length (m)	下料长度 (m)
 Cut length (mm)	下料长度 (mm)
+Cutout legend	开孔图例
 Cylinder	气缸
 Cylinder, double-acting	气缸，双作用
 Cylinder, single-acting	气缸，单作用
@@ -598,6 +602,7 @@ Edit project data	编辑项目数据
 Edit the library	编辑库
 Efficiency	效率
 Efficiency class	能效等级
+Elbow fitting	弯接头
 Electrical data	电气数据
 Electrical device	电气设备
 Electrical endurance (operating cycles)	电气寿命（操作循环次数）
@@ -684,7 +689,6 @@ Fan 3-phase	三相风扇
 Fan 3-phase, 6 terminals	三相风扇，6 个接线端
 Feeder 1	馈线 1
 Feeder 2	馈线 2
-Ferrule	冷压端子
 Ferrule from	起点端冷压端子
 Ferrule to	终点端冷压端子
 Ferrule {} mm² {}	管型端子 {} mm² {}
@@ -749,6 +753,7 @@ Foundation earth electrode	基础接地极
 Frame size	机座号
 Free	自由
 Free air (mm)	自由布线 (mm)
+Free outline	自由轮廓
 Free run	自由敷设
 Freestanding on posts	立柱上的地面安装
 Frequency meter	频率表
@@ -853,6 +858,7 @@ Heating (W)	加热 (W)
 Heating element	加热元件
 Heating element three-phase	三相加热元件
 Heating, ventilation and air conditioning	供暖、通风与空调
+Height (mm)	高度 (mm)
 Height of the room	房间高度
 Hexagon	6边形
 Hide the axis triad of the 3D view	隐藏 3D 视图的坐标轴
@@ -868,6 +874,7 @@ Hip roof	四坡屋顶
 Hold-up time	掉电保持时间
 Holding power	保持功率
 Holds both sides of a merge conflict of git	包含 git 合并冲突的两侧内容
+Holes	孔
 Horizontal, above the floor	水平，地面以上
 Horizontal, below the ceiling	水平，顶棚以下
 Horn (NFPA)	报警喇叭 (NFPA)
@@ -1101,7 +1108,6 @@ Main contacts 3-pole NC	主触点，3 极，常闭
 Main contacts 3-pole, automatic tripping	主触点，3 极，自动脱扣
 Main contacts 4-pole	主触点 4 极
 Main distribution board	总配电箱
-Main function	主功能
 Main function with contact image	带触点映像的主功能
 Main functions	主功能
 Main switch	主开关
@@ -1120,7 +1126,6 @@ Make the drawing on page {} a further placement of the function on page {}	将�
 Make the drawing on page {} a pair cross-reference of the function on page {}	将页面 {} 上的图形设为页面 {} 上功能的成对交叉引用
 Manage project access	管理项目访问权限
 Manifold	汇流板
-Manual	手册
 Manual switch NC	手动开关，常闭
 Manual switch NC, latching	手动开关，常闭，自锁
 Manual switch NO	手动开关，常开
@@ -1272,6 +1277,8 @@ No blind is \"{}\": {}	没有名为 \"{}\" 的遮阳帘：{}
 No connection between {} and {}	{} 和 {} 之间没有连接
 No devices to add to the single-line diagram	没有要添加到单线图的设备
 No document embedded - choose a file in the page properties	未嵌入文档 - 请在页属性中选择文件
+No enclosure has a hole or a cutout	没有机柜有孔或开孔
+No enclosure in the panel layout yet.	面板布局中还没有机柜。
 No free place for a cable gland on the faces the cable can leave through: make room or add a cable entry flange	电缆可穿出的面上没有空位安装电缆密封接头：请留出空间或添加电缆入口法兰
 No furniture and no task area {}	没有家具和任务区 {}
 No identifying letter for the device tag.	设备标识符没有标识字母。
@@ -2067,6 +2074,7 @@ Stop category	停止类别
 Storage temperature range	存储温度范围
 Storeroom	储藏室
 Straight	直跑
+Straight fitting	直接头
 Straight through from {} to {}, across from {} to {} and from {} to {}	直通：从{}到{}；横向：从{}到{}以及从{}到{}
 Strain relief	拉力释放
 Stretched	拉伸
@@ -2143,6 +2151,7 @@ Symbol {} of the standard {} has other connection points than the shipped one it
 Symbol {} of the standard {} joins its connection points in another way than the shipped one it replaces: the nets of its pages may differ	符号 {}（标准 {}）连接其连接点的方式与它所替换的自带符号不同：其所在页面的网络可能不同
 Symbols as single lines and texts instead of blocks with their device tags and connection points as attributes	符号作为单独的线条和文字，而不是以设备标识和连接点为属性的块
 Syntax error in the formula at {}	公式在 {} 处有语法错误
+T fitting	T 型接头
 T-junction on page {} does not fit its wires: it needs one wire in its direction, two across and no connection point there	第 {} 页上的T型节点与其连接线不匹配：需要一条沿其方向的连接线、两条横向连接线，且该处不能有连接点
 Tabloid landscape	Tabloid 横向
 Tachometer	转速表
@@ -2216,9 +2225,11 @@ The corners of the plot boundary must be numbers	场地边界的角点必须是�
 The daylight of the plot is set to a moment, and its reference point has no latitude and longitude: the sun cannot be placed	场地的日光设定为某一时刻，但其参考点没有纬度和经度：无法确定太阳的位置
 The demo project: PLC inputs and outputs, panel layout of the enclosure with rails, ducts and door devices, door harness and motor cable.	演示项目：PLC 输入和输出、带导轨、线槽和柜门设备的机柜布置、柜门线束和电机电缆。
 The drawing has more than {} points	图纸超过 {} 个点
+The drawing has no closed outline	图纸中没有封闭的轮廓
 The drawing of {} sheets is larger than the drawing area of the page: the option to fit scales it down	{} 页的图大于页的绘图区域：适合选项可将其缩小
 The embedded copy of the reference drawing is damaged	参考图纸的嵌入副本已损坏
 The embedded document {} is damaged	嵌入的文档 {} 已损坏
+The exception for Ø{} needs a drill, on a punching machine a round punch: T{} is none	Ø{} 的例外需要钻头（冲床上为圆形冲头）：T{} 不是
 The export profile {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	导出配置 {} 来自标准 {}：要更改项目自己的，请将其从该标准中移除，或将该标准移出列表
 The eyes of an observer are at least 300 mm above the floor and below the ceiling at {} mm	观察者的眼睛至少距地面 300 mm，且位于天花板下方 {} mm 处
 The file holds no symbols: export the symbol library itself in EPLAN	文件中没有符号：请在 EPLAN 中导出符号库本身
@@ -2250,11 +2261,13 @@ The key {} is written more than once	键 {} 被写了多次
 The kind of the devices drawn as {} in floor plans: they stand in their rooms as device connection boxes	平面图中绘制为 {} 的设备的类型：它们在房间中作为设备接线盒
 The labeling scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	标记方案 {} 来自标准 {}：要更改项目自己的，请将其从该标准中移除，或将该标准移出列表
 The last page cannot be deleted	无法删除最后一页
+The layer {} has two colours	图层 {} 有两种颜色
 The letter code scheme needs a name	字母代码方案需要名称
 The levels of multi-level terminals: terminals with the same number were put on levels in their order	多层端子的层：编号相同的端子已按顺序放到各层
 The library holds {} macros; name one	库中有 {} 个宏；请指定一个
 The light transmittance of a glass is above 0 and at most 1	玻璃的透光率大于 0 且至多为 1
 The lighting of an office floor: an open-plan office, a corridor and a meeting room with their uses, LED panels with a light distribution of their own and downlights as the fields the Lighting area arranges for the illuminance each use asks for; the lux map of the level, the report of the rooms with what they ask for and reach, the luminaires on the installation plan.	办公楼层的照明：含其用途的开放式办公室、走廊和会议室，带有自身配光的 LED 面板，以及按各用途所要求照度由“照明”区域排布的筒灯阵列；楼层的勒克斯分布图、含房间要求值和达到值的房间报告，以及安装平面图上的灯具。
+The limit diameter is not a length	极限直径不是长度
 The lock {} was left by a program that stopped and was taken over	锁 {} 由已停止的程序留下，已被接管
 The loop does not end within a cycle	循环未在一个周期内结束
 The luminaire can hang 0 to {} mm below the ceiling	灯具可悬吊在天花板下方 0 到 {} mm
@@ -2278,6 +2291,7 @@ The operation journal cannot be written ({}): {}	无法写入操作日志（{}�
 The operation journal stopped: its lines are not written	操作日志已停止：其中的行未写入
 The option needs a name	选项需要名称
 The outer walls of a room are 0 to 2000 mm thick	房间的外墙厚 0 到 2000 mm
+The outline encloses no area	轮廓没有围成面积
 The outline of region {} on page {} crosses itself	区域 {}（页 {}）的轮廓自相交
 The outline of the region crosses itself	区域的轮廓自相交
 The outline of the region encloses no area	区域的轮廓没有围成面积
@@ -2303,6 +2317,7 @@ The project folder holds a backup of {}: {}	项目文件夹中有 {} 的备份�
 The project folder is too large for the daily backup (more than {} MB)	项目文件夹太大，无法进行每日备份（超过 {} MB）
 The project has no panel layout	项目没有安装板布局
 The project has no report blocks	项目中没有报表块
+The project has several enclosures: name one	项目有多个机柜：请指定一个
 The project is in file format {}, written by a newer version of OpenECraft; this version ({}) opens file formats up to {}. Update OpenECraft to open it.	该项目的文件格式为 {}，由较新版本的 OpenECraft 写入；此版本（{}）最多可打开文件格式 {}。请更新 OpenECraft 以打开它。
 The project is in the older file format {}: upgrade it first	该项目为较旧的文件格式 {}：请先升级
 The project name must not contain these characters: {}	项目名称不得包含以下字符：{}
@@ -2330,6 +2345,7 @@ The revision style chosen is in no standard of the project any more and does not
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	并柜排列所在的房间及其泵：泵电机经柜顶的电缆密封接头供电，泵和储罐落地放置，球阀和压力表装在墙上，水回路的 DN25 管道沿墙面管道走线进行 3D 布线。
 The scale must be greater than 0	比例必须大于 0
 The separator of join stays its first argument	join 的分隔符仍是其第一个参数
+The sides of the outline cross or touch each other	轮廓的边相交或接触
 The simulation stopped at {} s in the step {}: the circuit and the program of the PLC have too much to compute. Wait for a shorter time or give the PLC a longer cycle	仿真在 {} s 时停在步骤 {}：电路和 PLC 程序的计算量过大。请缩短等待时间或加长 PLC 的周期
 The slanted walls of {} rooms: they got corners at right angles	{} 个房间的斜墙：已改为直角
 The subproject needs a name	子项目需要名称
@@ -2369,6 +2385,7 @@ Thermometer / pyrometer	温度计 / 高温计
 This format needs a page	此格式需要一个页
 This is subproject {} of {}	这是 {1} 的子项目 {0}
 This project is not a subproject	此项目不是子项目
+Threads	螺纹
 Through hole	通孔
 Through hole with nut	带螺母的通孔
 Through-beam receiver, 3-wire	对射式接收器，3 线制
@@ -2437,6 +2454,7 @@ Tubes	管子
 Tubing	管材
 Tubing / piping list	管材 / 管道列表
 Tubing {}	管材 {}
+Turn (°)	旋转 (°)
 Turned once (quarter landing)	单转（转角平台）
 Turned twice (two quarter landings)	双转（两个转角平台）
 Twin ferrule	双线管型端子
@@ -2545,6 +2563,7 @@ Wattmeter, recording	功率记录仪
 Wavemeter	波长计
 Wearing part	易损件
 Weld stud	焊接螺柱
+Weld studs	焊接螺柱
 Wetted material	接液材料
 What dirt leaves of the daylight on the glass is above 0 and at most 1	窗玻璃上污垢留下的日光大于 0 且至多为 1
 What the floor plan sheets draw beside their rooms, such as legends and notes	平面图页在房间旁边绘制的内容，例如图例和说明
@@ -2589,6 +2608,8 @@ Wrong number of values for {}	{} 的值数量错误
 XLPE / EPR (90 °C)	XLPE / EPR (90 °C)
 Year of construction	制造年份
 Zener diode	齐纳二极管
+\"{}\" is no exception: a diameter and a tool, e.g. 4.1 T4	“{}”不是例外：需要直径和刀具，例如 4.1 T4
+\"{}\" is not a file name	\"{}\" 不是文件名
 above	上方
 accepted	已接受
 added	已添加
@@ -2743,6 +2764,7 @@ yellow	黄色
 {} from the right	{}（从右侧看）
 {} frozen routes changed their length	{} 条冻结布线的长度已更改
 {} further placements repaired	已修复 {} 个附加放置
+{} has an unknown placeholder. Known are: {}	{} 含有未知的占位符。已知的有：{}
 {} has neither a light distribution nor a luminous flux	{} 既没有配光也没有光通量
 {} has no MTTFd, B10d, PL or PFHd	{} 没有 MTTFd、B10d、PL 或 PFHd
 {} has no door or window {}	{0} 没有门或窗 {1}
@@ -2873,6 +2895,8 @@ yellow	黄色
 {}: PV arrays {} and {} lie over each other	{}：光伏阵列 {} 与 {} 相互重叠
 {}: \"{}\" is not one of {}	{}：\"{}\" 不是 {} 之一
 {}: a TT system needs a residual current device	{}：TT 系统需要剩余电流保护装置
+{}: a layer name has at most {} characters	{}：图层名称最多 {} 个字符
+{}: a layer name has only letters A to Z, digits and the characters _ - $ .	{}：图层名称只能包含字母 A 到 Z、数字和字符 _ - $ .
 {}: a shield is drawn, but the cable is set to have none	{}: 已绘制屏蔽, 但电缆设置为无屏蔽
 {}: a terminal number with a level is set by set_terminal, the terminals table or the properties of the editor	{}：带层的端子号由 set_terminal、端子表或编辑器的属性设置
 {}: a wire of {} mm² is thicker than the connection point takes (at most {} mm²)	{}：{} mm² 的导线比连接点可接的粗（最多 {} mm²）
@@ -2912,6 +2936,7 @@ yellow	黄色
 {}: fault current {} A at {} does not disconnect within {} s (needs {} A)	{0}：{2} 处的故障电流 {1} A 无法在 {3} s 内切断（需要 {4} A）
 {}: function definition {} declares no pairs that fit the connection points, the potential stops there	{}: 功能定义 {} 没有声明与连接点相符的连接点对，电位在此停止
 {}: function texts differ in the single-line diagram and the schematic	{}：单线图和原理图中的功能文本不同
+{}: holding tabs of {} mm cannot hold the piece of this cutout, it comes loose	{}：{} mm 的连接点无法固定此开孔的工件，工件会脱落
 {}: hole of {} is too close to the cutout of {} on the {}	{0}：{1} 的孔距离 {3} 上 {2} 的开孔太近
 {}: hole of {} on the {} lies in a restricted cut-out area	{0}：{2} 上 {1} 的孔位于禁止开孔区域内
 {}: hole Ø{} of {} on the {} is {} mm from the edge, at least {} mm required	{0}：{3} 上 {2} 的孔 Ø{1} 距边缘 {4} mm，至少需要 {5} mm
@@ -2989,6 +3014,7 @@ yellow	黄色
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}：端子 {} 离地 {} mm，至少需要 {} mm
 {}: the busbar {} of earth electrode {} does not exist	{0}：接地极 {2} 的母线 {1} 不存在
 {}: the class {} has the letter code {} in {}	{}：类别 {} 的字母代码为 {}（{}）
+{}: the colour is a number from 1 to 255	{}：颜色是 1 到 255 的数字
 {}: the constraint {} ({}) names an item or a point that does not exist	{}：约束 {}（{}）指向不存在的元件或点
 {}: the constraint {} ({}) of {} is off by {}	{}：约束 {}（{}），{}：偏差 {}
 {}: the cutout for {} reaches over the joint between the door leaves and is cut by hand	{}：{} 的开孔跨过了门扇之间的连接处，需手工加工
@@ -3010,6 +3036,7 @@ yellow	黄色
 {}: the history does not show that the project's state was made from the one in the master library ({}). Sending it overwrites that state for everyone	{}：历史未显示项目的状态是由主库中的状态 ({}) 生成的。发送会为所有人覆盖该状态
 {}: the history of the project cannot be read whole, and the project may have removed the item. It is taken only when you choose it	{}：无法完整读取项目的历史，项目可能已删除该条目。仅在您选择时才会获取
 {}: the labels of the two symbols differ	{}: 两个符号的标签不同
+{}: the layer has no name	{}：图层没有名称
 {}: the lightning protection has no earth electrode	{}：防雷没有接地极
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}：防雷没有可沿着敷设的墙：建筑物没有房间或屋顶
 {}: the module {} of PV array {} has no electrical data	{0}：光伏阵列 {2} 的组件 {1} 没有电气数据
@@ -3059,6 +3086,7 @@ yellow	黄色
 {}: {} is too large (at most {})	{}：{} 过大（最大 {}）
 {}: {} is {} … {} mm above the floor, allowed {} … {} mm	{}：{} 离地 {} … {} mm，允许 {} … {} mm
 {}: {} kg on the {} exceed its load of {} kg	{0}：{2} 上的 {1} kg 超过其承载能力 {3} kg
+{}: {} leaves up to {} mm of the outline in a corner or a narrow place, to be finished by hand	{}：{} 在角或间距小的地方最多留下 {} mm 的轮廓，需手动完成
 {}: {} lies in a restricted placing area of the {}	{0}：{1} 位于 {2} 上的禁止放置区域内
 {}: {} lx, {}	{}：{} lx，{}
 {}: {} modules of PV array {} are not connected to a string	{0}：光伏阵列 {2} 中有 {1} 块组件未接入组串
@@ -3083,6 +3111,8 @@ yellow	黄色
 {}: {} values of undefined properties	{}：{} 个未定义属性的值
 {}: {} wires end there, the connection point takes {}	{}：有 {} 根导线接在此处，连接点可接 {} 根
 {}: {}× {} placed, assigned parts provide {}	{}：已放置 {}× {}，分配的部件提供 {}
+{}: Ø{} with {}	{}：Ø{} 使用 {}
 {}{} has to be reworked: {}	{}{} 需要返工：{}
 {}{} is {} mm off its position (tolerance {} mm)	{}{} 偏离其位置 {} mm（公差 {} mm）
 ~ length assumed: no wire of the connector has a length	~ 假定长度：该连接器的导线均无长度
+Ø{} has two exceptions	Ø{} 有两个例外

@@ -80,6 +80,7 @@ pub(crate) fn step_table(prj: &Project, an: &Analysis, kind: ReportKind) -> Tabl
         ReportKind::DuctFill => duct_fill_report(prj, &an.duct_fill),
         ReportKind::PanelLegend => diagrams::panel_legend(prj, idx),
         ReportKind::DrillingPattern => drilling_pattern(prj),
+        ReportKind::CutoutLegend => cutout_legend(prj),
         ReportKind::Climate => climate_report(prj),
         ReportKind::TemperatureRise => openecraft_core::climate::rise::table(prj),
         ReportKind::Marking => marking_report(&openecraft_core::marking::markers(prj, idx, conns)),
@@ -228,6 +229,7 @@ fn reads(k: ReportKind) -> Option<(Vec<Area>, Arc<ReadsFn>)> {
         ReportKind::Climate => Some((vec![Pages, Rest], Arc::new(move |rd: &Reader| Ok(climate_report(&rd.view(&project)))))),
         // The pages are where its rows lead to.
         ReportKind::DrillingPattern => Some((vec![Pages, Layout, Parts], Arc::new(|rd: &Reader| Ok(drilling_pattern(&rd.view(&[Pages, Layout, Parts])))))),
+        ReportKind::CutoutLegend => Some((vec![Pages, Layout, Parts], Arc::new(|rd: &Reader| Ok(cutout_legend(&rd.view(&[Pages, Layout, Parts])))))),
         // The pages as they are and as the marked revision holds them.
         ReportKind::RevisionOverview => Some((vec![Pages, Rest, Printing], Arc::new(|rd: &Reader| Ok(revision_overview(&rd.view(&[Pages, Rest, Printing])))))),
         // The locations of the hoses count the columns: a scope of its own, as for the connection list.
@@ -272,6 +274,7 @@ pub fn keywords(k: ReportKind) -> &'static [&'static str] {
         K::BillOfMaterials => &["BOM", "Parts list"],
         K::KnxDevices => &["KNX", "ETS", "Physical address", "Bus load", "Line coupler", "Physikalische Adresse", "Busspannungsversorgung"],
         K::DrillingPattern => &["Drilling plan", "Hole pattern", "Bohrbild", "NC"],
+        K::CutoutLegend => &["Cut-out legend", "Openings", "Drilling view", "Ausbruchlegende", "Durchbrüche"],
         K::StructureOverview => &["IEC 81346", "IEC 61355", "Legend", "Strukturkennzeichenübersicht"],
         K::CableTotals => &["Cable drums", "Kabeltrommel"],
         K::DuctsRailsTotals => &["Wiring duct", "Mounting rail", "Cut list", "Kabelkanal", "Tragschiene"],
@@ -338,18 +341,64 @@ fn drilling_pattern(prj: &Project) -> Table {
     ]);
     t.other_tag_columns = vec![8];
     for e in &prj.layout.enclosures {
-        // Jumps go to the drilling pattern page of the enclosure, else to its layout.
-        let page = prj.pages.iter().position(|pg| pg.kind == PageKind::Drilling(e.id)).or_else(|| prj.pages.iter().position(|pg| pg.kind == PageKind::Mounting(e.id)));
+        let page = drilling_page(prj, e);
         for f in openecraft_core::production::drilling(e, &prj.parts) {
             let face = panel::Sheet { face: f.face, leaf: f.leaf }.front_title(e);
             for (k, kind) in f.kinds.iter().enumerate() {
                 for x in f.features.iter().filter(|x| x.kind == k) {
-                    let item = e.item(x.item).map(|i| if i.tag.is_empty() { i.kind.title().to_string() } else { i.tag.clone() }).or_else(|| panel::plane(e, x.item).map(|pl| pl.name.clone())).unwrap_or_default();
+                    let item = machined_for(e, x.item);
                     let row = vec![e.name.clone(), face.clone(), kind.label.clone(), openecraft_core::production::dim(x.x), openecraft_core::production::dim(x.y), kind.size(), kind.thread(), kind.operation().to_string(), item];
                     t.push(row, page.map(|pg| (pg, x.item)));
                 }
                 let total = vec![e.name.clone(), face.clone(), kind.label.clone(), String::new(), String::new(), kind.size(), kind.thread(), tr_fmt!("{} in all", kind.count), String::new()];
                 t.push(total, None);
+            }
+        }
+    }
+    t
+}
+
+/// The page the holes and cutouts of an enclosure are shown on: its drilling pattern, else its layout.
+fn drilling_page(prj: &Project, e: &panel::Enclosure) -> Option<usize> {
+    let of = |kind: PageKind| prj.pages.iter().position(|pg| pg.kind == kind);
+    of(PageKind::Drilling(e.id)).or_else(|| of(PageKind::Mounting(e.id)))
+}
+
+/// What a hole or cutout is for: the tag of the item, else its kind, or the name of the mounting plane.
+fn machined_for(e: &panel::Enclosure, id: u64) -> String {
+    e.item(id).map(|i| if i.tag.is_empty() { i.kind.title().to_string() } else { i.tag.clone() }).or_else(|| panel::plane(e, id).map(|pl| pl.name.clone())).unwrap_or_default()
+}
+
+/// Every cutout of the faces of the enclosures: its letter on the drilling pattern page, its shape, its middle from the
+/// bottom left corner of the face (as the NC data), its size before it is turned, corner radius and turn, and the item
+/// it is for.
+fn cutout_legend(prj: &Project) -> Table {
+    use openecraft_core::production::dim;
+    let mut t = Table::with_widths(&[
+        (tr_const!("Enclosure"), 0.7),
+        (tr_const!("Face"), 0.9),
+        (tr_const!("Kind"), 0.4),
+        (tr_const!("Shape"), 0.9),
+        (tr_const!("X (mm)"), 0.6),
+        (tr_const!("Y (mm)"), 0.6),
+        (tr_const!("Width (mm)"), 0.6),
+        (tr_const!("Height (mm)"), 0.6),
+        (tr_const!("Corner radius (mm)"), 0.6),
+        (tr_const!("Turn (°)"), 0.5),
+        (tr_const!("Item"), 0.9),
+    ]);
+    t.other_tag_columns = vec![10];
+    let some = |v: f32| if v.abs() < 0.05 { String::new() } else { dim(v) };
+    for e in &prj.layout.enclosures {
+        let page = drilling_page(prj, e);
+        for f in openecraft_core::production::drilling(e, &prj.parts) {
+            let face = panel::Sheet { face: f.face, leaf: f.leaf }.front_title(e);
+            for x in &f.features {
+                let kind = &f.kinds[x.kind];
+                let Some(o) = &kind.opening else { continue };
+                let (radius, turn) = if o.is_round() { (0.0, 0.0) } else { (o.radius, o.angle) };
+                let row = vec![e.name.clone(), face.clone(), kind.label.clone(), o.shape_title().to_string(), dim(x.x), dim(x.y), dim(o.w), dim(o.h), some(radius), some(turn), machined_for(e, x.item)];
+                t.push(row, page.map(|pg| (pg, x.item)));
             }
         }
     }

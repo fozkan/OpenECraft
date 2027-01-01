@@ -119,3 +119,17 @@ fn the_menu_of_a_grant_removes_that_grant() {
     choose(&ctx, tr("Remove"), &mut pane);
     assert_eq!(remote.access.as_ref().unwrap().grants, [grant("Anna")]);
 }
+
+#[test]
+fn a_page_locked_by_another_user_names_them_with_their_profile() {
+    use openecraft_core::collab::{Lock, Profile};
+    let session = Session::new(openecraft_core::sample::demo_project(), None);
+    let id = session.prj.pages[0].id;
+    let mut sh = shared(&session, Vec::new()).shared.unwrap();
+    sh.locks.push(Lock { target: Target::Page(id), user: "ben".into(), session: "2".into() });
+    sh.people = vec![Present { user: "ben".into(), profile: Profile { phone: "+49 30 1234".into(), ..Default::default() } }];
+    assert_eq!(page_holder(&session.prj, Some(&sh), 0).as_deref(), Some("ben (+49 30 1234)"));
+    let limits = PageLimits { shared: Some(&sh), sections: Vec::new() };
+    assert!(limits.read_only(id).is_some_and(|why| why.contains("ben (+49 30 1234)")));
+    assert_eq!(page_lock_mark(&limits, id).map(|m| m.0).as_deref(), Some("🔒 ben"), "the page list keeps the short name");
+}

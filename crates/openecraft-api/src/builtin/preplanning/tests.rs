@@ -49,6 +49,10 @@ fn the_preplanning_commands_make_typed_steps_that_undo() {
     let prj = step(&p, &prj, "plan_device", json!({ "segment": "Plant/Area 1", "tag": "-M1", "kind": "Motor", "power": 5.5 }), true, &[]);
     let prj = step(&p, &prj, "save_segment_template", json!({ "segment": "Plant/Area 1", "name": "Drive" }), true, &[]);
     let prj = step(&p, &prj, "apply_segment_template", json!({ "segment": "Plant/Area 2", "template": "Drive" }), true, &[]);
+    let prj = step(&p, &prj, "set_segment_template", json!({ "template": "Drive", "property": "description", "value": "A drive" }), true, &[]);
+    let prj = step(&p, &prj, "add_segment", json!({ "name": "Area 3", "parent": "Plant", "template": "Drive" }), true, &[]);
+    let made = prj.preplanning.segments.iter().find(|s| s.name == "Area 3").unwrap();
+    assert_eq!((made.description.as_str(), made.function.as_str(), made.location.as_str(), made.devices.len()), ("A drive", "A5", "L2", 1));
     let prj = step(&p, &prj, "remove_planned_device", json!({ "segment": "Plant/Area 2", "tag": "-M1" }), true, &[]);
     step(&p, &prj, "remove_segment", json!({ "segment": "Plant/Area 2" }), true, &[]);
 }

@@ -61,7 +61,8 @@ These services have privacy policies of their own. Some of them process data out
 
 A server stores what its users save on it, so that a team can work together:
 
-- **Accounts:** user name, role, groups and, for local accounts, the password as an Argon2 hash. With a company
+- **Accounts:** user name, role, groups, the profile an administrator or the user entered (full name, code, phone, email) and, for
+  local accounts, the password as an Argon2 hash. With a company
   directory or Cloudflare Access, the name (which can be an email address) and the groups come from there. A
   sign-in ends after 30 days.
 - **Projects and parts:** their content and files, with who created and changed them and when. A project server
@@ -72,7 +73,7 @@ A server stores what its users save on it, so that a team can work together:
 - **Failed sign-ins:** the user name and the IP address, in memory, forgotten an hour after the last attempt.
 
 Other users who may see a project see who created it, who changed it last, who works on it and which pages they
-have locked. Administrators see the accounts and the session history. Who may see and change what is set by the
+have locked; signed-in users who have the same project open also see the profiles of each other. Administrators see the accounts and the session history. Who may see and change what is set by the
 roles and grants of the operator ([access control](access-control.md)).
 
 Deleting a project or an account on the server removes it there. Copies in backups, in session histories and on

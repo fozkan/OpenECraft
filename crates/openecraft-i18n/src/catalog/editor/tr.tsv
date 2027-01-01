@@ -1252,6 +1252,7 @@ Freeze page	Sayfayı sabitle
 Freeze page: cross references and jumps from the navigators open their target in a second page	Sayfayı sabitle: çapraz referanslar ve gezginlerden atlamalar hedeflerini ikinci bir sayfada açar
 Freeze route	Güzergâhı dondur
 From / to	Başlangıç / hedef
+From a drawing…	Bir çizimden…
 From a region that contains it	Onu içeren bir bölgeden
 From a template file…	Bir şablon dosyasından…
 From row to row; 0: free of shade in winter	Sıradan sıraya; 0: kışın gölgesiz
@@ -2687,7 +2688,6 @@ Right edges	Sağ kenarlar
 Right neighbour	Sağ komşu
 Right or bottom end	Sağ veya alt uç
 Right-click the route to add a control point, then drag it	Ara nokta eklemek için güzergâha sağ tıklayın, ardından sürükleyin
-Rights	Haklar
 Risers	Rıhtlar
 Rod holder	Çubuk tutucu
 Roof pitch	Çatı eğimi
@@ -3263,6 +3263,7 @@ The copy is created from the state saved on the project server. Changes other us
 The copy of the last session may hold changes the repaired folder lacks: it stays open, and the repaired project opens in a window of its own.	Son oturumun kopyası, onarılan klasörde eksik olan değişiklikler içerebilir: açık kalır ve onarılan proje kendi penceresinde açılır.
 The crossed wires get free cores of the cable in order	Kesişen teller kablonun boş damarlarını sırayla alır
 The current page belongs to option {}.	Geçerli sayfa {} seçeneğine ait.
+The cutout has the outline of the drawing	Kesim, çizimin dış hattını aldı
 The darkest point on the edges of the band half as wide as the route: half of what the centre line asks for	Yolun yarısı genişliğindeki şeridin kenarlarındaki en karanlık nokta: orta çizginin istediğinin yarısı
 The day, the time and the sky the daylight at a moment is shown at, and where the sun stands then	Bir andaki gün ışığının gösterildiği gün, saat ve gökyüzü ve güneşin o zaman nerede durduğu
 The daylight factor half of the working plane has to reach under an overcast sky; 0: that of the use	Çalışma düzleminin yarısının kapalı gökyüzü altında ulaşması gereken gün ışığı faktörü; 0: kullanımınki
@@ -3322,6 +3323,7 @@ The items selected on the page go along with the request	Sayfada seçili öğele
 The key {} cannot be written in a format.	{} anahtarı bir biçimde yazılamaz.
 The labeling scheme comes from the standard {}: copy it to change it	Etiketleme şeması {} standardından geliyor: değiştirmek için kopyalayın
 The labels under the devices with their property Legend plate text	Cihazların altındaki, Legend plate text özelliğini gösteren etiketler
+The largest closed outline of a DXF or DWG drawing becomes the cutout	Bir DXF veya DWG çiziminin en büyük kapalı dış hattı kesim olur
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	Son kayıt başarısız oldu: {}. Değişiklikleriniz proje sunucusuna kaydedilmedi; otomatik kayıt yeniden dener.
 The legend of the numbers stands at the right edge again	Numaraların lejantı yeniden sağ kenarda durur
 The level whose rooms the lighting view shows, or all levels beside each other	Aydınlatma görünümünün odalarını gösterdiği seviye veya tüm seviyeler yan yana

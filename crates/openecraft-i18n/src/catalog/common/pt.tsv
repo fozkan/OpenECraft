@@ -266,6 +266,7 @@ Face	Face
 Failed	Falhou
 Fastening	Fixação
 Favorites	Favoritos
+Ferrule	Ponteira
 Field	Campo
 Field cables	Cabos de campo
 Field wiring	Fiação de campo
@@ -436,7 +437,9 @@ Main	Principal
 Main earthing busbar (device) it is connected to; empty: none	Barramento de equipotencialização principal (dispositivo) ao qual está ligado; vazio: nenhum
 Main earthing terminal	Barramento de aterramento principal
 Main equipotential bonding (Ω)	Equipotencialização principal (Ω)
+Main function	Função principal
 Maintenance factor	Fator de manutenção
+Manual	Manual
 Manufacturer	Fabricante
 Manufacturers	Fabricantes
 Manufacturing	Fabricação
@@ -499,6 +502,7 @@ No connection point {}	Nenhum ponto de conexão {}
 No connection {}	Nenhuma conexão {}
 No core {} on cable {}	Nenhuma veia {} no cabo {}
 No device {}	Nenhum dispositivo {}
+No enclosure named {}	Nenhum gabinete chamado {}
 No enclosure {}	Nenhum gabinete {}
 No escape route {}	Nenhuma rota de fuga {}
 No fixing {}	Nenhuma fixação {}
@@ -791,6 +795,7 @@ Revision {}	Revisão {}
 Rework	Retrabalho
 Right	Direita
 Right side	Lado direito
+Rights	Direitos
 Role	Função
 Roles	Funções
 Roof	Teto
@@ -874,6 +879,7 @@ Stairs	Escadas
 Stand-offs	Espaçadores
 Standard	Norma
 Standards	Normas
+Star source	Origem da estrela
 Start	Início
 Started	Iniciado
 State	Estado

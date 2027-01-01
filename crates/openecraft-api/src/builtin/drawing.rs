@@ -939,6 +939,12 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: |c, a| c.edit(|p| set_interruption_direction(p, a)),
     },
     CtxSpec {
+        name: "set_star_source",
+        help: tr_const!("Makes interruption points the source of a star or not: all other points of the name refer to the source and it to them, whatever set_cross_references says for the project"),
+        params: &[PAGE, param("ids", Kind::Ids, tr_const!("Ids of interruption points")), param("source", Kind::Bool, tr_const!("true: source of a star, false: a point as the others"))],
+        run: |c, a| c.edit(|p| set_star_source(p, a)),
+    },
+    CtxSpec {
         name: "rename_interruption_points",
         help: tr_const!("Gives interruption points one name in one step; points with the same name are connected"),
         params: &[PAGE, param("ids", Kind::Ids, tr_const!("Ids of interruption points")), param("name", Kind::Str, tr_const!("New name"))],
@@ -3500,6 +3506,19 @@ fn set_interruption_direction(prj: &mut Project, a: &Args) -> Result<Value, Stri
     let ids = interruption_points(prj, i, a)?;
     for &id in &ids {
         openecraft_core::interruption::set_direction(prj, i, id, direction);
+    }
+    Ok(json!({ "points": ids }))
+}
+
+fn set_star_source(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    use openecraft_core::references::{star_source, STAR_PROPERTY};
+    let i = editable(prj, a.req("page"))?;
+    let source = a.value("source").and_then(Value::as_bool).unwrap_or(true);
+    let ids = interruption_points(prj, i, a)?;
+    for &id in &ids {
+        if prj.pages[i].symbols.iter().any(|s| s.id == id && star_source(s) != source) {
+            openecraft_core::properties::put(prj, &openecraft_core::properties::Object::Function(id), STAR_PROPERTY, if source { "true" } else { "" });
+        }
     }
     Ok(json!({ "points": ids }))
 }

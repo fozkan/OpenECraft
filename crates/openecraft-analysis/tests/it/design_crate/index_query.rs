@@ -106,6 +106,25 @@ fn edits_keep_the_result_equal_to_a_full_build() {
     assert_eq!((copy.recomputed("page_index"), copy.merges()), (pages, merged));
 }
 
+#[test]
+fn a_star_source_set_and_taken_back_is_patched_into_the_index() {
+    let mut prj = sample::demo_project();
+    let mut db = IndexDb::default();
+    let idx = db.build(&prj);
+    assert!(idx.star_sources.is_empty());
+    let (name, at) = idx.interruptions.iter().find(|(_, l)| l.len() > 1).map(|(n, l)| (n.clone(), l[1])).unwrap();
+    let set = |prj: &mut Project, value: &str| openecraft_core::properties::put(prj, &openecraft_core::properties::Object::Function(at.sym_id), openecraft_core::references::STAR_PROPERTY, value);
+    let merged = db.merges();
+    set(&mut prj, "true");
+    let idx = db.build(&prj);
+    assert_same(&prj, &idx, "source set");
+    assert_eq!(idx.star_sources.get(&name), Some(&vec![at]));
+    set(&mut prj, "");
+    let idx = db.build(&prj);
+    assert_same(&prj, &idx, "source taken back");
+    assert!(idx.star_sources.is_empty() && db.merges() == merged);
+}
+
 /// Roadmap 1.4: a drag has an index built in every frame, which copies the one before only while it is held.
 #[test]
 fn an_edit_writes_into_the_index_given_up_and_leaves_one_still_held_alone() {

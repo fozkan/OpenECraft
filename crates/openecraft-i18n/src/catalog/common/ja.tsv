@@ -260,6 +260,7 @@ Face	面
 Failed	失敗
 Fastening	固定方法
 Favorites	お気に入り
+Ferrule	フェルール
 Field	フィールド
 Field cables	フィールドケーブル
 Field wiring	フィールド配線
@@ -429,7 +430,9 @@ Main	メイン
 Main earthing busbar (device) it is connected to; empty: none	接続先の主接地ブスバー (デバイス)。空欄: なし
 Main earthing terminal	主接地端子
 Main equipotential bonding (Ω)	主等電位ボンディング (Ω)
+Main function	主機能
 Maintenance factor	保守率
+Manual	マニュアル
 Manufacturer	メーカー
 Manufacturers	メーカー
 Manufacturing	製造
@@ -491,6 +494,7 @@ No connection point {}	接続点 {} がありません
 No connection {}	接続 {} はありません
 No core {} on cable {}	ケーブル {1} に心線 {0} がありません
 No device {}	デバイス {} はありません
+No enclosure named {}	{} という名前のエンクロージャーはありません
 No enclosure {}	エンクロージャー {} はありません
 No escape route {}	避難経路 {} はありません
 No fixing {}	固定具 {} がありません
@@ -781,6 +785,7 @@ Revision {}	リビジョン {}
 Rework	手直し
 Right	右
 Right side	右側
+Rights	権限
 Role	ロール
 Roles	ロール
 Roof	天板

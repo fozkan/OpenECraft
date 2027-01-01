@@ -8,13 +8,13 @@ use openecraft_core::manufacturing::bars::CopperBarExt;
 use openecraft_core::panel::EnclosureExt;
 use openecraft_core::production::SheetExt;
 use crate::builtin::common::{int_in, num_in, NO_MAX};
-use crate::params::{optional, param, Args, Kind};
+use crate::params::{optional, param, Args, Kind, Param};
 use super::{add_ctx_commands, CtxSpec};
 use crate::{Ctx, Registry, Table};
-use crate::{Info, Plugin, Text};
-use openecraft_core::manufacturing::{self as mf, bars, configurator, feedback, handoff, machines, post, strategy, BarPlace, BarRules, CopperBar, Machine, Method, Strategy};
+use crate::{Export, Info, Plugin, Text};
+use openecraft_core::manufacturing::{self as mf, bars, configurator, feedback, handoff, machines, nc_files, post, strategy, strategy::NextTool, BarPlace, BarRules, CopperBar, Machine, Method, Strategy};
 use openecraft_core::model::Project;
-use openecraft_core::production;
+use openecraft_core::production::{self, nc_dxf, nc_dxf::{NcDxf, ThreadCircle}};
 use openecraft_core::panel::{self, Face};
 use openecraft_core::issue::{Issue, Severity};
 use openecraft_core::report_queries::Area;
@@ -24,6 +24,8 @@ use serde_json::{json, Value};
 const ENCLOSURE: &str = tr_const!("Enclosure (location, e.g. +CAB1)");
 const FACE: &str = tr_const!("Face: plate, door, left, right, rear, roof or bottom");
 const SHEET: &str = tr_const!("Face: plate, door, left, right, rear, roof or bottom; door_left and door_right for the leaves of a double door; plane1, plane2, ... for the sheets of the mounting planes");
+const ONE_ENCLOSURE: Param = optional("enclosure", Kind::Str, tr_const!("Enclosure (location, e.g. +CAB1; default: the only one of the project)"));
+const NC_SHEET: Param = optional("face", Kind::Str, tr_const!("Face (default: plate), door, left, right, rear, roof or bottom; door_left and door_right for the leaves of a double door; plane1, plane2, ... for the sheets of the mounting planes"));
 const MACHINE: &str = tr_const!("Machine id (default: the machine of the face)");
 const DATE: &str = tr_const!("Date (YYYY-MM-DD)");
 
@@ -61,6 +63,31 @@ impl Plugin for PanelManufacturing {
             .exporter("copper_bar_program", tr_const!("Busbar machine program (CSV)"), "csv", |prj| {
                 let m = machines::get(prj, &prj.layout.manufacturing.bar_machine)?;
                 Ok(bars::program(prj, &m, None).0)
+            })
+            .exporter_with("nc_dxf", tr_const!("NC data of a sheet (DXF)"), "dxf", false, vec![ONE_ENCLOSURE, NC_SHEET], |prj, _, a| {
+                let (enc, sheet) = nc_sheet(prj, a)?;
+                Ok(Export::Text(production::nc_dxf(prj, enc, sheet)))
+            })
+            .exporter_with("nc_dwg", tr_const!("NC data of a sheet (DWG)"), "dwg", true, vec![ONE_ENCLOSURE, NC_SHEET], |prj, _, a| {
+                let (enc, sheet) = nc_sheet(prj, a)?;
+                Ok(Export::Binary(openecraft_dwg::dwg::nc_dwg(prj, enc, sheet)?))
+            })
+            .exporter_with("nc_csv", tr_const!("Drilling list of a sheet (CSV)"), "csv", false, vec![ONE_ENCLOSURE, NC_SHEET], |prj, _, a| {
+                let (enc, sheet) = nc_sheet(prj, a)?;
+                Ok(Export::Text(production::nc_csv(prj, enc, sheet)))
+            })
+            .exporter_with("nc_zip", tr_const!("NC data of all sheets (ZIP)"), "zip", true, vec![
+                optional("enclosure", Kind::Str, tr_const!("Enclosure (location, e.g. +CAB1; default: all)")),
+                optional("files", Kind::Str, tr_const!("Files: dxf (default), dwg or csv")),
+            ], |prj, _, a| {
+                let ext = a.str("files").unwrap_or("dxf");
+                let write = |enc, sheet| match ext {
+                    "dxf" => Ok(production::nc_dxf(prj, enc, sheet).into_bytes()),
+                    "dwg" => openecraft_dwg::dwg::nc_dwg(prj, enc, sheet),
+                    "csv" => Ok(production::nc_csv(prj, enc, sheet).into_bytes()),
+                    _ => Err(tr_fmt!("Unknown format: {}", ext)),
+                };
+                Ok(Export::Binary(nc_files::zip(prj, a.str("enclosure"), ext, write)?))
             });
         Ok(())
     }
@@ -84,6 +111,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("kind", Kind::Str, tr_const!("Kind: machining, punching or busbar")),
             optional("dialect", Kind::Str, tr_const!("Program format: iso, heidenhain, punch or csv")),
             optional("tools", Kind::Str, tr_const!("Tools, e.g. D4.2 T1; M5 T21; F10 T30; R22.5 T101; Q92x92 T120")),
+            optional("exceptions", Kind::Str, tr_const!("Diameters made with a drill or round punch of another size, e.g. 4.1 T4; 22 T116; empty: none")),
             optional("area_x", Kind::Num, tr_const!("Working area in x, mm")),
             optional("area_y", Kind::Num, tr_const!("Working area in y, mm")),
             optional("max_thickness", Kind::Num, tr_const!("Thickest sheet or bar, mm")),
@@ -110,9 +138,36 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("tolerance", Kind::Num, tr_const!("Largest difference between hole and tool, mm")),
             optional("nibble_overlap", Kind::Num, tr_const!("Overlap of nibbling hits (0 … 0.9)")),
             optional("optimize", Kind::Bool, tr_const!("Shortest path between the hits of a tool")),
+            optional("next_tool", Kind::Str, tr_const!("Holes without a tool of their size: none (milled, nibbled or left to the hand), smaller or bigger (the next drill or punch; not for threads)")),
+            optional("next_limit", Kind::Num, tr_const!("Largest difference of the next tool from the hole, mm")),
+            optional("tab_width", Kind::Num, tr_const!("Width of the holding tabs that keep the piece of a milled cutout in the sheet, mm; 0: none")),
+            optional("one_tab_from", Kind::Num, tr_const!("Length from which an edge of a cutout gets one holding tab, mm")),
+            optional("two_tabs_from", Kind::Num, tr_const!("Length from which an edge of a cutout gets two holding tabs, mm")),
+            optional("three_tabs_from", Kind::Num, tr_const!("Length from which an edge of a cutout gets three holding tabs, mm")),
             optional("reset", Kind::Bool, tr_const!("Back to the default strategy first")),
         ],
         run: set_strategy,
+    },
+    CtxSpec {
+        name: "nc_dxf_settings",
+        help: tr_const!("Shows or changes how the NC data of the sheets is written as DXF and DWG: layers and their colours, limit diameter, circles of the threads and file name. Layer names may hold {face}, {diameter} and {thread}"),
+        params: &[
+            optional("outline_layer", Kind::Str, tr_const!("Layer of the outline of the sheet (placeholder {face})")),
+            optional("outline_color", Kind::Int, tr_const!("Its colour (AutoCAD colour index, 1 to 255)")),
+            optional("hole_layer", Kind::Str, tr_const!("Layer of the holes (placeholders {face}, {diameter})")),
+            optional("hole_color", Kind::Int, tr_const!("Its colour (AutoCAD colour index, 1 to 255)")),
+            optional("thread_layer", Kind::Str, tr_const!("Layer of the threads (placeholders {face}, {diameter}, {thread})")),
+            optional("thread_color", Kind::Int, tr_const!("Its colour (AutoCAD colour index, 1 to 255)")),
+            optional("stud_layer", Kind::Str, tr_const!("Layer of the weld studs (placeholders {face}, {diameter}, {thread})")),
+            optional("stud_color", Kind::Int, tr_const!("Its colour (AutoCAD colour index, 1 to 255)")),
+            optional("cutout_layer", Kind::Str, tr_const!("Layer of the cutouts (placeholder {face})")),
+            optional("cutout_color", Kind::Int, tr_const!("Its colour (AutoCAD colour index, 1 to 255)")),
+            optional("limit_diameter", Kind::Num, tr_const!("Round holes and cutouts up to this diameter are holes, larger ones cutouts, mm (0: each as it is defined)")),
+            optional("thread_circle", Kind::Str, tr_const!("Circle of a tapped hole: both (tap drill as a hole, nominal diameter as a thread), core (only the tap drill) or nominal")),
+            optional("file_name", Kind::Str, tr_const!("Name of the files without extension (placeholders {project}, {enclosure}, {face})")).no_file(),
+            optional("reset", Kind::Bool, tr_const!("Back to the default settings first")),
+        ],
+        run: nc_dxf_settings,
     },
     CtxSpec {
         name: "machining_plan",
@@ -298,6 +353,7 @@ fn machine_json(m: &Machine) -> Value {
         "area": [m.area.0, m.area.1],
         "max_thickness": m.max_thickness,
         "tools": machines::tools_text(&m.tools),
+        "exceptions": machines::exceptions_text(&m.exceptions),
         "rapid": m.rapid,
         "feed": m.feed,
         "hit_time": m.hit_time,
@@ -345,6 +401,10 @@ fn set_machine(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         if let Some(v) = a.str("tools") {
             m.tools = machines::parse_tools(v)?;
         }
+        if let Some(v) = a.str("exceptions") {
+            m.exceptions = machines::parse_exceptions(v)?;
+        }
+        machines::check_exceptions(&m)?;
         for (name, field) in [
             ("area_x", &mut m.area.0),
             ("area_y", &mut m.area.1),
@@ -381,6 +441,12 @@ fn strategy_json(prj: &Project) -> Value {
         "tolerance": s.tolerance,
         "nibble_overlap": s.nibble_overlap,
         "optimize": s.optimize,
+        "next_tool": s.next_tool.key(),
+        "next_limit": s.next_limit,
+        "tab_width": s.tab_width,
+        "one_tab_from": s.tabs_from[0],
+        "two_tabs_from": s.tabs_from[1],
+        "three_tabs_from": s.tabs_from[2],
     })
 }
 
@@ -425,6 +491,25 @@ fn set_strategy(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         if a.value("optimize").is_some() {
             s.optimize = a.flag("optimize");
         }
+        if let Some(v) = a.str("next_tool") {
+            s.next_tool = NextTool::from_key(v).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown rule {}: none, smaller or bigger", v)))?;
+        }
+        if let Some(v) = num_in(a, "next_limit", 0.0, 5.0)? {
+            s.next_limit = v;
+        }
+        // Thinner than 0.5 mm a tab holds nothing.
+        let thinnest = if a.num("tab_width") == Some(0.0) { 0.0 } else { 0.5 };
+        if let Some(v) = num_in(a, "tab_width", thinnest, 20.0)? {
+            s.tab_width = v;
+        }
+        for (key, from) in ["one_tab_from", "two_tabs_from", "three_tabs_from"].into_iter().zip(&mut s.tabs_from) {
+            if let Some(v) = num_in(a, key, 0.0, NO_MAX)? {
+                *from = v;
+            }
+        }
+        if !s.tabs_from.is_sorted() {
+            return Err(tr("The lengths for one, two and three holding tabs must not fall").to_string());
+        }
         if let Some(v) = num_in(a, "drill_max", 0.0, NO_MAX)? {
             s.drill_max = v;
         }
@@ -435,6 +520,45 @@ fn set_strategy(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             s.nibble_overlap = v;
         }
         Ok(strategy_json(prj))
+    })
+}
+
+/// The enclosure and the sheet of an export of the NC data.
+fn nc_sheet(prj: &Project, a: &Args) -> Result<(usize, panel::Sheet), String> {
+    let enc = nc_files::enclosure(prj, a.str("enclosure"))?;
+    let key = a.str("face").unwrap_or("plate");
+    let sheet = production::sheet_from_key(&prj.layout.enclosures[enc], key).ok_or_else(|| tr_fmt!("Unknown face {}", key))?;
+    Ok((enc, sheet))
+}
+
+fn nc_dxf_settings(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let mut s = if a.flag("reset") { NcDxf::default() } else { prj.layout.manufacturing.nc_dxf.clone() };
+        for ((key, _, _), layer) in nc_dxf::LAYERS.iter().zip(nc_dxf::layers_mut(&mut s)) {
+            if let Some(name) = a.str(&format!("{key}_layer")) {
+                layer.name = name.trim().into();
+            }
+            if let Some(color) = int_in(a, &format!("{key}_color"), 1, 255)? {
+                layer.color = color as u8;
+            }
+        }
+        if let Some(v) = num_in(a, "limit_diameter", 0.0, NO_MAX)? {
+            s.limit_diameter = v;
+        }
+        if let Some(v) = a.str("thread_circle") {
+            s.thread_circle = ThreadCircle::from_key(v).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown circle {}: both, core or nominal", v)))?;
+        }
+        if let Some(v) = a.str("file_name") {
+            s.file_name = v.trim().into();
+        }
+        nc_dxf::check(&s)?;
+        let mut v = json!({ "limit_diameter": s.limit_diameter, "thread_circle": s.thread_circle.key(), "file_name": s.file_name });
+        for ((key, _, _), layer) in nc_dxf::LAYERS.iter().zip(nc_dxf::layers_of(&s)) {
+            v[format!("{key}_layer")] = layer.name.clone().into();
+            v[format!("{key}_color")] = layer.color.into();
+        }
+        prj.layout.manufacturing.nc_dxf = s;
+        Ok(v)
     })
 }
 
@@ -473,6 +597,8 @@ fn plan_json(prj: &Project, a: &Args, with_program: bool) -> Result<Value, Strin
         "time_s": plan.time.round(),
         "time": strategy::duration(plan.time),
         "problems": plan.problems,
+        "other_size": plan.other_size,
+        "tabs": plan.tabs(),
     });
     if with_program {
         v["file"] = post::file_name(&plan, &m).into();

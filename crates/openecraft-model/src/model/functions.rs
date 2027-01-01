@@ -233,7 +233,7 @@ pub(crate) const ROWS: &[Row] = {
         ("fn.directional_valve", tr_const!("Directional valve"), C::Fluid, K::DirectionalValve, "QM", &["fl_valve42", "fl_valve52"], "2.10.10.20.n.0"),
         ("fn.cylinder", tr_const!("Cylinder"), C::Fluid, K::Cylinder, "MM", &["fl_cylinder", "fl_cylinder_sa"], "2.10.10.30.n.0"),
         ("fn.pump", tr_const!("Pump"), C::Fluid, K::Pump, "GP", &["fl_pump", "fl_compressor"], "2.10.10.40.2.0"),
-        ("fn.fluid_component", tr_const!("Fluid component"), C::Fluid, K::FluidComponent, "", &["fl_filter", "fl_gauge", "fl_tank", "fl_source", "fl_silencer", "fl_throttle", "fl_shutoff", "fl_regulator", "fl_receiver", "fl_dryer", "fl_lubricator", "fl_coupling"], "2.10.10.50.n.0"),
+        ("fn.fluid_component", tr_const!("Fluid component"), C::Fluid, K::FluidComponent, "", &["fl_filter", "fl_gauge", "fl_tank", "fl_source", "fl_silencer", "fl_throttle", "fl_shutoff", "fl_regulator", "fl_receiver", "fl_dryer", "fl_lubricator", "fl_coupling", "fl_tee", "fl_cross", "fl_union", "fl_elbow"], "2.10.10.50.n.0"),
         ("fn.process_pump", tr_const!("Process pump"), C::Process, K::Pump, "GP", &["pid_pump"], "3.10.10.10.2.0"),
         ("fn.process_component", tr_const!("Process component"), C::Process, K::FluidComponent, "", &["pid_vessel", "pid_valve", "pid_control_valve", "pid_check_valve", "pid_heat_exchanger", "pid_motor_valve", "pid_flow_meter", "pid_connection", "pid_heat_pump", "pid_buffer"], "3.10.10.20.n.0"),
         ("fn.generic", tr_const!("Generic function"), C::General, K::Generic, "", &[], "9.10.10.10.n.0"),

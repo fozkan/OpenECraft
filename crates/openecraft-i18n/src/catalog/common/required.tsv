@@ -64,6 +64,7 @@ Author	Autor	Auteur	Autor
 Automatic	Automatisch	Automatique	Automático
 Automation	Automatisierung	Automatisation	Automatización
 Aux	Hilfs	Aux	Aux
+Auxiliary function	Hilfsfunktion	Fonction auxiliaire	Función auxiliar
 Average	Mittel	Moyenne	Media
 Average illuminance	Mittlere Beleuchtungsstärke	Éclairement moyen	Iluminancia media
 Barrier	Abdeckung	Barrière	Barrera
@@ -196,6 +197,7 @@ Count once for the whole device or terminal strip	Einmal für das gesamte Gerät
 Counterpart	Gegenstecker	Contre-connecteur	Conector complementario
 Cover sheet	Deckblatt	Page de garde	Portada
 Created by	Erstellt von	Créé par	Creado por
+Cross reference	Querverweis	Renvoi	Referencia cruzada
 Cross reference text	Querverweistext	Texte du renvoi	Texto de la referencia cruzada
 Cross references	Querverweise	Renvois	Referencias cruzadas
 Cross-section	Querschnitt	Section	Sección
@@ -313,6 +315,7 @@ Fan	Lüfter	Ventilateur	Ventilador
 Fastening	Befestigung	Fixation	Fijación
 Favorites	Favoriten	Favoris	Favoritos
 Feed-through terminals: the wires on both sides of a terminal get the same wire number when the connections are numbered	Durchgangsklemmen: Die Leitungen auf beiden Seiten einer Klemme erhalten beim Nummerieren der Verbindungen dieselbe Leitungsnummer	Bornes de passage : les fils des deux côtés d'une borne reçoivent le même numéro de fil lors de la numérotation des liaisons	Bornes de paso: los hilos a ambos lados de un borne reciben el mismo número de hilo al numerar las conexiones
+Ferrule	Aderendhülse	Embout	Punta
 Field	Feld	Champ	Campo
 Field cables	Feldkabel	Câbles de terrain	Cables de campo
 Field wiring	Feldverdrahtung	Câblage de terrain	Cableado de campo
@@ -513,7 +516,9 @@ Main	Haupt	Principal	Principal
 Main earthing busbar (device) it is connected to; empty: none	Haupterdungsschiene (Gerät), an die er angeschlossen ist; leer: keine	Borne principale de terre (appareil) à laquelle elle est raccordée ; vide : aucune	Barra principal de tierra (equipo) a la que está conectado; vacío: ninguna
 Main earthing terminal	Haupterdungsschiene	Borne principale de terre	Borne principal de tierra
 Main equipotential bonding (Ω)	Schutzpotentialausgleich (Ω)	Liaison équipotentielle principale (Ω)	Conexión equipotencial principal (Ω)
+Main function	Hauptfunktion	Fonction principale	Función principal
 Maintenance factor	Wartungsfaktor	Facteur de maintenance	Factor de mantenimiento
+Manual	Handbuch	Manuel	Manual
 Manufacturer	Hersteller	Fabricant	Fabricante
 Manufacturers	Hersteller	Fabricants	Fabricantes
 Manufacturing	Fertigung	Fabrication	Fabricación
@@ -590,6 +595,7 @@ No core {} on cable {}	Keine Ader {} am Kabel {}	Aucun conducteur {} sur le câb
 No data folder on this computer to keep the answer in	Kein Datenordner auf diesem Rechner, um die Antwort zu speichern	Aucun dossier de données sur cet ordinateur pour garder la réponse	No hay carpeta de datos en este equipo para guardar la respuesta
 No device {}	Kein Betriebsmittel {}	Aucun appareil {}	No existe el equipo {}
 No editable symbol of this type was found	Kein bearbeitbares Symbol dieses Typs gefunden	Aucun symbole modifiable de ce type n'a été trouvé	No se encontró ningún símbolo editable de este tipo
+No enclosure named {}	Kein Gehäuse namens {}	Aucune armoire nommée {}	Ningún armario llamado {}
 No enclosure {}	Kein Gehäuse {}	Aucune armoire {}	No hay armario {}
 No escape route {}	Kein Rettungsweg {}	Pas de chemin d'évacuation {}	No hay ruta de evacuación {}
 No export profile named {}	Kein Exportprofil namens {}	Aucun profil d'exportation nommé {}	Ningún perfil de exportación llamado {}
@@ -834,6 +840,7 @@ Property	Eigenschaft	Propriété	Propiedad
 Propose to delete it	Zum Löschen vorschlagen	Proposer de le supprimer	Proponer su eliminación
 Prospective fault current at the origin (kA)	Kurzschlussstrom am Speisepunkt (kA)	Courant de défaut présumé à l'origine (kA)	Corriente de defecto presunta en el origen (kA)
 Protection	Schutz	Protection	Protección
+Protective conductor	Schutzleiter	Conducteur de protection	Conductor de protección
 Protective conductor (Ω)	Schutzleiter (Ω)	Conducteur de protection (Ω)	Conductor de protección (Ω)
 Protective device	Schutzorgan	Appareil de protection	Dispositivo de protección
 Protective measure	Schutzmaßnahme	Mesure de protection	Medida de protección
@@ -914,6 +921,7 @@ Revision {}	Revision {}	Révision {}	Revisión {}
 Rework	Nacharbeit	Reprise	Retrabajo
 Right	Rechts	Droite	Derecha
 Right side	Rechte Seite	Côté droit	Lado derecho
+Rights	Rechte	Droits	Derechos
 Role	Rolle	Rôle	Rol
 Roles	Rollen	Rôles	Roles
 Roof	Dach	Toit	Techo
@@ -1010,6 +1018,7 @@ Stairs	Treppen	Escaliers	Escaleras
 Stand-offs	Abstandsbolzen	Entretoises	Separadores
 Standard	Norm	Norme	Norma
 Standards	Normen	Normes	Normas
+Star source	Sternquelle	Source en étoile	Origen en estrella
 Start	Start	Départ	Inicio
 Started	Begonnen	Commencé	Iniciado
 Starts the next revision when the change would edit released pages: they are unlocked and the revision keeps what they look like now	Startet die nächste Revision, wenn die Änderung freigegebene Seiten ändern würde: Sie werden entsperrt, und die Revision behält ihren jetzigen Stand	Démarre la révision suivante quand la modification changerait des pages libérées : elles sont déverrouillées et la révision garde leur état actuel	Inicia la revisión siguiente cuando el cambio modificaría páginas liberadas: se desbloquean y la revisión conserva su aspecto actual

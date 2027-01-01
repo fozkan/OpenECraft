@@ -56,6 +56,8 @@ pub enum Step {
     /// Interruption points made incoming or outgoing in a chain (`Incoming`, `Outgoing`), or with an empty value taken
     /// from their arrows again (page row, symbol rows and ids).
     InterruptionDirection(usize, Vec<(usize, u64)>, String),
+    /// Interruption points made the source of a star or not (page row, symbol rows and ids).
+    StarSource(usize, Vec<(usize, u64)>, bool),
     /// What the interruption points of the whole project refer to.
     InterruptionMode(InterruptionMode),
     /// Interruption points given one name (page row, symbol rows and ids).
@@ -333,6 +335,11 @@ pub fn drawing_step(session: &mut Session, plugins: &Plugins, step: Step) -> Res
             let ids = symbol_ids(&session.prj, page, &rows)?;
             let direction = if direction.is_empty() { "arrow" } else { &direction };
             run_named(session, plugins, "set_interruption_direction", json!({ "page": page_name(&session.prj, page)?, "ids": ids, "direction": direction }))?;
+            Ok(Done::Nothing)
+        }
+        Step::StarSource(page, rows, source) => {
+            let ids = symbol_ids(&session.prj, page, &rows)?;
+            run_named(session, plugins, "set_star_source", json!({ "page": page_name(&session.prj, page)?, "ids": ids, "source": source }))?;
             Ok(Done::Nothing)
         }
         Step::InterruptionMode(mode) => {

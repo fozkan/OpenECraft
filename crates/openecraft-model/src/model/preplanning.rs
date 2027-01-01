@@ -201,12 +201,15 @@ fn is_none_u32(v: &u32) -> bool {
     *v == 0
 }
 
-/// A reusable set of planned devices.
+/// A reusable set of planned devices, with the values a new segment made from it starts with.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct SegmentTemplate {
     pub name: String,
     #[serde(skip_serializing_if = "String::is_empty")]
     pub description: String,
+    /// Values of a new segment by property (`description`, `function`, `location`, `level`; roadmap F11.6).
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub presets: BTreeMap<String, String>,
     pub devices: Vec<PlannedDevice>,
 }

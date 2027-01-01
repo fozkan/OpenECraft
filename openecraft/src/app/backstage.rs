@@ -62,6 +62,9 @@ impl App {
                         self.backstage_command(ui, c);
                     }
                 }
+                if page == Page::Help {
+                    self.backstage_help(ui);
+                }
             });
         });
     }
@@ -250,6 +253,28 @@ impl App {
         self.browser_remove = None;
         if let (true, Some(Err(e))) = (remove, self.browser.as_mut().map(|b| b.remove(&kept))) {
             self.notify_error(ctx, tr_fmt!("{} could not be removed from the browser: {}", kept.name, e));
+        }
+    }
+
+    /// What File › Help shows below its commands.
+    fn backstage_help(&mut self, ui: &mut egui::Ui) {
+        let version = env!("CARGO_PKG_VERSION");
+        let build = openecraft_core::store::cache::build_id().filter(|build| *build != version);
+        let graphics = self.graphics.clone().unwrap_or_else(|| "?".to_string());
+        let mut facts = vec![(tr("Version"), format!("OpenECraft {version}"))];
+        facts.extend(build.map(|build| (tr("Build"), build.to_string())));
+        facts.extend([
+            (tr("System"), openecraft_ui::io::platform()),
+            (tr("Graphics"), graphics.clone()),
+            (tr("Language"), openecraft_i18n::lang().native_name().to_string()),
+        ]);
+        let mut copied = openecraft_ui::bug_report::environment(ui.ctx(), "OpenECraft", version);
+        copied.push_str(&format!("- Graphics: {graphics}\n"));
+        for p in self.plugins.list().iter().filter(|p| matches!(p.origin, openecraft_api::Origin::External(_))) {
+            copied.push_str(&format!("- Plugin: {} {}{}\n", p.info.id, p.info.version, if p.enabled { "" } else { " (disabled)" }));
+        }
+        if help_facts(ui, &facts, &copied, self.plugins.list()) {
+            self.run(&ui.ctx().clone(), Cmd::ReportBug);
         }
     }
 
