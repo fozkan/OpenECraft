@@ -11,6 +11,7 @@
 3D routing	Pozare 3D
 3D view	Vedere 3D
 A connection class needs a name	O clasă de conexiune are nevoie de un nume
+A cutout needs a width and a height	Un decupaj are nevoie de o lățime și o înălțime
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	Un corp de iluminat este calculat numai după fluxul său luminos: atribuiți articolului său o distribuție luminoasă
 A motion named {} already exists	Există deja o mișcare cu numele {}
 A routing path needs {} points at least	O cale de pozare necesită cel puțin {} puncte
@@ -148,6 +149,7 @@ Contact voltage UB (V)	Tensiune de atingere UB (V)
 Contactor	Contactor
 Contacts bounce when they close	Contactele vibrează la închidere
 Content	Conținut
+Contents	Conținut
 Control	Comandă
 Control voltage	Tensiune de comandă
 Controller	Controler
@@ -157,6 +159,7 @@ Copper bars	Bare de cupru
 Core	Fir
 Cores	Fire
 Corner	Colț
+Corner radius	Rază de colț
 Cost of running closer than the segregation distance	Costul trecerii mai aproape decât distanța de separare
 Count	Număr
 Counterpart	Contrapiesă
@@ -478,6 +481,7 @@ Name of the template	Numele șablonului
 Name of the title block	Numele cartușului
 Net	Rețea
 Never	Niciodată
+New	Nou
 New accessory list	Listă nouă de accesorii
 New group	Grup nou
 New installation	Instalație nouă
@@ -950,6 +954,7 @@ The reference point of the plot has no latitude and longitude: the sun cannot be
 The required values are not reached	Valorile necesare nu sunt atinse
 The required values are reached	Valorile necesare sunt atinse
 The scheme needs a name	Schema necesită un nume
+The short and long names of the manufacturers and suppliers	Numele scurte și lungi ale producătorilor și furnizorilor
 The sign-in was cancelled	Autentificarea a fost anulată
 The symbol is placed in the project	Simbolul este plasat în proiect
 The template has no parameter {}	Șablonul nu are parametrul {}

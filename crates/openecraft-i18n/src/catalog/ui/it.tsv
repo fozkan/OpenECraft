@@ -20,7 +20,7 @@ Add language	Aggiungi lingua
 Add marked parts to the parts database ({})	Aggiungi gli articoli contrassegnati al database articoli ({})
 Add restricted area	Aggiungi area interdetta
 Add to the parts database	Aggiungi al database articoli
-Added or changed by you	Aggiunto o modificato da te
+Added or changed	Aggiunto o modificato
 Adds the macros of the file to the macro library	Aggiunge le macro del file alla libreria delle macro
 All parts are up to date	Tutti gli articoli sono aggiornati
 Already in the parts database	Già nel database articoli
@@ -44,7 +44,6 @@ Connection sizes	Dimensioni degli attacchi
 Copy report	Copia la segnalazione
 Copy screenshot	Copia lo screenshot
 Copy symbols into the part	Copia i simboli nell'articolo
-Corner radius	Raggio dell'angolo
 Could not save the screenshot: {}	Impossibile salvare lo screenshot: {}
 Create from the 3D model	Crea dal modello 3D
 Cut-out	Foratura
@@ -161,8 +160,10 @@ Save screenshot…	Salva lo screenshot…
 Save the file	Salva il file
 Saved part {}	Articolo {} salvato
 Saved the library {}	Libreria {} salvata
+Saved the manufacturers	Produttori salvati
 Saves the sign-in securely for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Salva l'accesso in modo sicuro per questo utente del computer; OpenECraft, la riga di comando e MCP lo usano. La disconnessione lo rimuove.
 Saving favorites…	Salvataggio dei preferiti…
+Saving the manufacturers…	Salvataggio dei produttori…
 Saving {}…	Salvataggio di {}…
 Scale to the width of the part	Scala alla larghezza dell'articolo
 Scale ×	Scala ×

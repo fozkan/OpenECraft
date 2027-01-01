@@ -51,7 +51,7 @@ use crate::symlib::ema::{self, definitions, Source, Which};
 use crate::symlib::UserSymbol;
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_parts::xml::{self, Element};
-use openecraft_parts::{from_project_properties, function_templates_from_export, Part, PartRef};
+use openecraft_parts::{from_project_properties, function_templates_from_export, Manufacturers, Part, PartRef, BUILT_IN};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// A project read from an export.
@@ -121,11 +121,16 @@ struct ExportPage {
 }
 
 pub fn import(bytes: &[u8]) -> Result<Import, String> {
-    Ok(apply(read(bytes)?))
+    import_with(bytes, &BUILT_IN)
+}
+
+/// [`import`] with the manufacturers of a parts database: the parts get the long names of its list.
+pub fn import_with(bytes: &[u8], makers: &Manufacturers) -> Result<Import, String> {
+    Ok(apply(read(bytes, makers)?))
 }
 
 /// Reads the records of an export into an [`Export`].
-fn read(bytes: &[u8]) -> Result<Export, String> {
+fn read(bytes: &[u8], makers: &Manufacturers) -> Result<Export, String> {
     let text = match std::str::from_utf8(bytes) {
         Ok(text) => std::borrow::Cow::Borrowed(text),
         Err(_) => String::from_utf8_lossy(bytes),
@@ -206,7 +211,7 @@ fn read(bytes: &[u8]) -> Result<Export, String> {
     if pages.is_empty() {
         return Err(tr("None of the schematic pages of the export could be read").into());
     }
-    let (parts, cores) = parts(text);
+    let (parts, cores) = parts(text, makers);
     Ok(Export { name: name.trim().to_string(), parts, cores, pages, left_out, notes })
 }
 
@@ -655,7 +660,7 @@ fn forms(text: &str) -> BTreeMap<String, (f32, f32)> {
 /// `P11` child by number and its `S99x5` function templates, read into a part. Two
 /// records of the same part number give one part. Also the cores of the cables among them
 /// ([`cores_of`]) by part number.
-fn parts(text: &str) -> (Vec<Part>, BTreeMap<String, Vec<String>>) {
+fn parts(text: &str, makers: &Manufacturers) -> (Vec<Part>, BTreeMap<String, Vec<String>>) {
     let mut out: Vec<Part> = Vec::new();
     let mut cores = BTreeMap::new();
     let mut numbers = BTreeSet::new();
@@ -671,7 +676,7 @@ fn parts(text: &str) -> (Vec<Part>, BTreeMap<String, Vec<String>>) {
             if let Some(p11) = el.child("P11") {
                 let props: BTreeMap<String, String> = p11.attributes.iter().cloned().collect();
                 let templates = function_templates_from_export(&el);
-                if let Some(part) = from_project_properties(&props, &templates) {
+                if let Some(part) = from_project_properties(&props, &templates, makers) {
                     if numbers.insert(part.number.clone()) {
                         let names = cores_of(&el);
                         if !names.is_empty() {

@@ -355,7 +355,8 @@ Wert) als
 Zeilen; filtern, Zellen direkt bearbeiten, eine
 Spalte füllen oder in den gefilterten Zeilen suchen und ersetzen; CSV-Export / -Import
 für Änderungen in einer
-Tabellenkalkulation (Zeilen nach Schlüssel, nur geänderte Zellen werden übernommen);
+Tabellenkalkulation (Zeilen nach Schlüssel, nur geänderte Zellen werden übernommen;
+hinzugefügte Zeilen ohne Schlüssel werden nicht übernommen und genannt);
 Zeilen auf freigegebenen Seiten
 bleiben unverändert. Das Umbenennen eines Betriebsmittels nimmt seine Leisten-, Stecker-
 und SPS-Kartendaten mit.

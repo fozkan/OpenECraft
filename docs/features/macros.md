@@ -318,7 +318,8 @@ terminals (strip, number, function text) and the inspection and test report (the
 results, one row per circuit; its data and visual inspection, one row per value) as
 rows; filter, edit cells in place, fill a
 column or find and replace in the filtered rows; CSV export / import for changes in a
-spreadsheet (rows by key, only changed cells are applied); rows on released pages
+spreadsheet (rows by key, only changed cells are applied; rows added without a key are not taken
+and are named); rows on released pages
 stay unchanged. Renaming a device moves its strip, plug and PLC card data along.
 The round trip also works with **Excel** files (`.xlsx`: export, change, import), and
 without the editor: `table_get --table devices --path devices.xlsx` writes a table,

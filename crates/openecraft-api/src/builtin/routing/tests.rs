@@ -239,6 +239,9 @@ fn the_routing_commands_make_typed_steps_that_undo() {
     c.step("add_shield", json!({ "cable": "-W1", "extent": "group", "cores": "BN GNYE" }));
     let shield = c.prepare("list_cable_cores", json!({ "cable": "-W1" }))["shields"][0]["id"].clone();
     c.step("remove_shield", json!({ "cable": "-W1", "shield": shield }));
+    let page = c.prj.pages[1].name.clone();
+    let point = c.prepare("place_symbol", json!({ "page": page, "symbol": "cable_shield", "x": 20, "y": 20 }))["id"].clone();
+    c.step("set_shield_point", json!({ "id": point, "cable": "-W1" }));
     c.step("set_core_values", json!({ "cable": "-W1", "core": "BN", "color": "VT" }));
     c.step("select_line", json!({ "cable": "-W5", "parts": "GEN.CBL-5G2.5" }));
     let bare = c.prepare("list_connections", json!({})).as_array().unwrap().iter().find(|x| x["cable"] == "" && x["from"]["symbol"] != x["to"]["symbol"]).unwrap()["key"].clone();
@@ -1530,4 +1533,32 @@ fn a_cable_between_enclosures_in_no_common_room_is_partly_routed() {
     let list = run(&mut s, "list_routing", json!({ "kind": "cable" })).unwrap();
     let it = &list["items"][0];
     assert!(it["status"] == "routed" && it["part_length_mm"].is_null() && it["length_mm"].as_f64().unwrap() > 2000.0, "{it}");
+}
+
+/// Issue #2749: a cable shield symbol as the command line and AI agents place it.
+#[test]
+fn a_shield_point_is_placed_and_bound() {
+    let mut s = demo();
+    let page = s.project().unwrap().pages[1].name.clone();
+    run(&mut s, "set_cable_shield", json!({ "cable": "-W1", "shielded": true })).unwrap();
+    let cables = |s: &Session| s.project().unwrap().cables.clone();
+    let was = cables(&s);
+    assert!(run(&mut s, "place_symbol", json!({ "page": page, "symbol": "cable_shield", "x": 20, "y": 20, "tag": "-W99" })).is_err());
+    assert!(!s.project().unwrap().pages[1].symbols.iter().any(|s| s.is_shield_point()), "a refused one leaves no symbol");
+    let placed = run(&mut s, "place_symbol", json!({ "page": page, "symbol": "cable_shield", "x": 20, "y": 20, "tag": "-W1" })).unwrap();
+    let shield = was.iter().find(|c| c.tag == "-W1").unwrap().overall_shield().unwrap().id;
+    assert_eq!((placed["tag"].as_str(), placed["shield"].as_u64(), placed["pins"][0]["pin"].as_str()), (Some("-W1"), Some(shield), Some("SH")));
+    let bare = run(&mut s, "place_symbol", json!({ "page": page, "symbol": "cable_shield", "x": 60, "y": 20 })).unwrap();
+    assert_eq!((bare["tag"].as_str(), bare["shield"].as_u64()), (Some(""), Some(0)));
+    let bound = run(&mut s, "set_shield_point", json!({ "id": bare["id"], "cable": "-W1", "shield": shield })).unwrap();
+    assert_eq!(bound["shield"].as_u64(), Some(shield));
+    assert!(run(&mut s, "set_shield_point", json!({ "id": bare["id"], "cable": "-W1", "shield": 1 })).is_err());
+    // The command line gives every number with a fraction part.
+    assert!(run(&mut s, "set_shield_point", json!({ "id": bare["id"], "cable": "-W1", "shield": 1.0 })).is_err());
+    assert!(run(&mut s, "remove_shield", json!({ "cable": "-W1", "shield": 1.0 })).unwrap_err().contains("No shield 1 on"));
+    assert_eq!(cables(&s), was, "the cable and its cores are untouched");
+    // A shield given a name renames its connection points.
+    run(&mut s, "set_cable_shield", json!({ "cable": "-W1", "shielded": false })).unwrap();
+    run(&mut s, "add_shield", json!({ "cable": "-W1", "name": "Braid" })).unwrap();
+    assert!(s.project().unwrap().pages[1].symbols.iter().filter(|s| s.is_shield_point()).all(|s| s.pins == ["Braid"]));
 }

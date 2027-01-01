@@ -16,6 +16,8 @@ pub struct Options {
     pub plugins: Option<String>,
     /// Folder of the project templates of the user.
     pub templates: Option<String>,
+    /// `--parts_database`: the parts folder or JSON parts database whose manufacturers the commands use.
+    pub parts_database: Option<String>,
     /// The author of the revision lines of library items and of the history lines (`--author`).
     pub author: Option<String>,
     /// All parameters as one JSON object (`--json '{…}'`).
@@ -119,6 +121,7 @@ pub fn parse_for(argv: &[String], command_params: &[&str]) -> Result<Invocation,
             "lang" => &mut inv.options.lang,
             "plugins" => &mut inv.options.plugins,
             "templates" => &mut inv.options.templates,
+            "parts_database" | "parts-database" => &mut inv.options.parts_database,
             "author" => &mut inv.options.author,
             "json" => &mut inv.options.json,
             "project-server" => &mut inv.options.project_server,

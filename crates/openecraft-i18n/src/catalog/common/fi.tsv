@@ -13,6 +13,7 @@
 3D routing	3D-reititys
 3D view	3D-näkymä
 A connection class needs a name	Yhteysluokalla on oltava nimi
+A cutout needs a width and a height	Aukko tarvitsee leveyden ja korkeuden
 A device box that extends or shows a device needs the tag of that device	Laitelaatikko, joka laajentaa tai esittää laitetta, tarvitsee kyseisen laitteen tunnuksen
 A format that gives true for the objects of the working section, e.g. page.location = \"+CAB1\"; empty: all of them	Muotoilu, joka palauttaa tosi työosion objekteille, esim. page.location = \"+CAB1\"; tyhjä: kaikki
 A further stretch beside another route needs the place where it goes over to it (from)	Lisäosuus toisen reitin vieressä tarvitsee kohdan, jossa se siirtyy siihen (from)
@@ -178,6 +179,7 @@ Contact voltage UB (V)	Kosketusjännite UB (V)
 Contactor	Kontaktori
 Contacts bounce when they close	Koskettimet värähtelevät sulkeutuessaan
 Content	Sisältö
+Contents	Sisältö
 Control	Ohjaus
 Control voltage	Ohjausjännite
 Controller	Ohjain
@@ -187,6 +189,7 @@ Copper bars	Kuparikiskot
 Core	Johdin
 Cores	Johtimet
 Corner	Kulma
+Corner radius	Kulman säde
 Cost of running closer than the segregation distance	Kustannus kulkemisesta erotteluetäisyyttä lähempänä
 Count	Lukumäärä
 Count once for the whole device or terminal strip	Laske kerran koko laitteelle tai riviliitinrimoille
@@ -562,6 +565,7 @@ Name of the working section (snake_case)	Työosion nimi (snake_case)
 Names changed because the target does not accept them: {}	Nimet muutettu, koska kohde ei hyväksy niitä: {}
 Net	Verkko
 Never	Ei koskaan
+New	Uusi
 New accessory list	Uusi lisävarusteluettelo
 New group	Uusi ryhmä
 New installation	Uusi asennus
@@ -625,6 +629,7 @@ No rule {}	Ei sääntöä {}
 No scenario named {}	Ei skenaariota nimeltä {}
 No segment definition {}	Segmenttimääritystä {} ei löydy
 No segment {}	Segmenttiä {} ei ole
+No shield {} on cable {}	Kaapelissa {1} ei ole suojaa {0}
 No socket outlet, switch or light {}	Pistorasiaa, kytkintä tai valaisinta {} ei löydy
 No station {}	Ei asemaa {}
 No such PV array	Ei tällaista aurinkopaneelikenttää
@@ -1103,6 +1108,7 @@ The required values are reached	Vaaditut arvot saavutetaan
 The ridge (or the slope of a shed roof) runs along z instead of x	Harja (tai pulpettikaton kallistus) kulkee z-akselin suuntaisesti x-akselin sijaan
 The scheme needs a name	Skeema tarvitsee nimen
 The selected symbols are drawn with different symbols	Valitut symbolit on piirretty eri symboleilla
+The short and long names of the manufacturers and suppliers	Valmistajien ja toimittajien lyhyet ja pitkät nimet
 The sign-in was cancelled	Kirjautuminen peruttiin
 The source language changed meanwhile	Lähdekieli on muuttunut sillä välin
 The symbol is placed in the project	Symbolia käytetään projektissa
@@ -1135,6 +1141,7 @@ Type designation	Tyyppimerkintä
 Type number	Tyyppinumero
 UGR	UGR
 UGR {}	UGR {}
+Unchanged	Muuttumaton
 Underline	Alleviivaus
 Undo	Kumoa
 Unexpected argument: {}	Odottamaton argumentti: {}

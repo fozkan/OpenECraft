@@ -201,6 +201,8 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// A free text can number the rungs of a ladder ([`TextItem::rungs`], #2766), left out when it does not.
 /// The enclosures can have dimensions on their faces ([`panel::Enclosure::face_dimensions`]) and the layout units it is shown
 /// in ([`panel::Layout::units`]), left out where there are none and for mm, which 0.1.8 would drop on a save.
+/// The layout can have saved views of its 3D view ([`panel::Layout::views`], F16.6), left out where there are none, which
+/// 0.1.8 would drop on a save.
 /// The numbering schemes can hold the order of the tree ([`numbering_schemes::ItemScheme::order`], roadmap 3.7), left out
 /// when nothing was moved, which 0.1.8 would drop on a save.
 /// 2026.12.28 writes numbers as the IDs of the nodes, segments, protections and fixings of harnesses and in what refers to
@@ -1501,7 +1503,9 @@ pub enum DimEnd {
 impl DimEnd {
     pub const ALL: [DimEnd; 6] = [DimEnd::Filled, DimEnd::Closed, DimEnd::Open, DimEnd::Oblique, DimEnd::Dot, DimEnd::None];
 
-    pub fn key(self) -> &'static str {
+    pub const KEYS: [&'static str; Self::ALL.len()] = openecraft_base::enum_keys!(DimEnd);
+
+    pub const fn key(self) -> &'static str {
         match self {
             DimEnd::Filled => "filled",
             DimEnd::Closed => "closed",
@@ -2501,6 +2505,10 @@ pub struct SymbolInst {
     /// templates of the parts, from 1; 0 is none ([`crate::parts::pair_templates`], roadmap 2.22).
     #[serde(skip_serializing_if = "is_zero")]
     pub template: u32,
+    /// Shield points ([`SymbolInst::is_shield_point`]): the id of the shield row ([`line::Shield`]) the symbol
+    /// connects, which also names its cable; 0: none chosen.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub shield: u64,
     /// Further properties shown beside the symbol (part number, description …).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub props: Vec<PlacedProp>,
@@ -2615,6 +2623,24 @@ impl SymbolInst {
     /// a cable symbol belongs to the cable, not to a device.
     pub fn is_cable_symbol(&self) -> bool {
         !self.values.cable().is_empty() && self.values.cable() == self.tag
+    }
+
+    /// Whether the symbol is the connection point of a cable shield: a cable symbol that stands for the shield row
+    /// [`SymbolInst::shield`] and is no function of a device, no core and no load.
+    pub fn is_shield_point(&self) -> bool {
+        self.library_key() == crate::symbols::CABLE_SHIELD
+    }
+
+    /// The cable of a shield point: no function data, it stands at the point itself and has no further placements.
+    pub fn shield_cable(&self) -> &str {
+        self.values.cable()
+    }
+
+    /// Makes a shield point show the shield `shield` of the cable `cable` (empty and 0: none).
+    pub fn set_shield(&mut self, cable: &str, shield: u64) {
+        self.set_tag(cable);
+        self.values.set_cable(cable);
+        self.shield = shield;
     }
 
     /// The own text of a property of the symbol ([`crate::properties::own`]).
@@ -2788,6 +2814,7 @@ impl Default for SymbolInst {
             sort_key: String::new(),
             block: 0,
             template: 0,
+            shield: 0,
             props: Vec::new(),
             scheme: String::new(),
             pin_text: None,
@@ -3716,6 +3743,9 @@ pub struct CrossRefs {
     /// a point may have its own ([`crate::references::TEXT_PROPERTY`]).
     #[serde(skip_serializing_if = "is_default_interruption_text")]
     pub interruption_text: String,
+    /// The same of the points on fluid lines (roadmap F17.10); empty: as the other points.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub fluid_interruption_text: String,
     /// Coils draw no contact image.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub hide_contact_image: bool,
@@ -3746,6 +3776,7 @@ impl Default for CrossRefs {
             page: XrefPage::Full,
             interruptions: InterruptionMode::All,
             interruption_text: DEFAULT_INTERRUPTION_TEXT.into(),
+            fluid_interruption_text: String::new(),
             hide_contact_image: false,
             contact_image_devices: false,
             contact_image_place: ContactImagePlace::Symbol,
@@ -3825,6 +3856,10 @@ impl ContactImageForm {
 
 /// The cross reference text of interruption points unless the project sets another.
 pub const DEFAULT_INTERRUPTION_TEXT: &str = "{ref}";
+
+/// The text of interruption points on fluid lines as ISO 1219-2 marks interrupted lines: the name, then the letter of the
+/// medium with the page of the counterpart and its row and column there (`001-P4-B/2`).
+pub const ISO_1219_INTERRUPTION_TEXT: &str = "{label}-{medium}{page}-{row}/{column}";
 
 fn is_default_interruption_text(text: &String) -> bool {
     text == DEFAULT_INTERRUPTION_TEXT
@@ -4181,6 +4216,15 @@ fn is_text_size(v: &f32) -> bool {
     stored_default(&()) && *v == TextItem::default().size
 }
 
+/// What a dimension that is not of an angle has as its leg.
+fn is_origin(v: &P) -> bool {
+    *v == P::default()
+}
+
+fn is_filled_arrow(v: &DimEnd) -> bool {
+    *v == DimEnd::Filled
+}
+
 /// [`stored_default`] of the offset of a new dimension ([`Dimension::default`]).
 fn is_dimension_offset(v: &f32) -> bool {
     stored_default(&()) && *v == Dimension::default().offset
@@ -4401,9 +4445,35 @@ pub enum DimKind {
     Aligned,
     Horizontal,
     Vertical,
+    /// The radius of a circle: `a` is its centre, `b` the point on it the line goes to.
+    Radius,
+    /// The diameter of a circle: `a` is its centre, `b` a point on it.
+    Diameter,
+    /// The angle at `a` between the legs to `b` and along [`Dimension::leg`].
+    Angle,
 }
 
-/// A dimension between the points `a` and `b`.
+impl DimKind {
+    pub const ALL: [DimKind; 6] = [Self::Aligned, Self::Horizontal, Self::Vertical, Self::Radius, Self::Diameter, Self::Angle];
+
+    pub fn key(self) -> &'static str {
+        match self {
+            DimKind::Aligned => "aligned",
+            DimKind::Horizontal => "horizontal",
+            DimKind::Vertical => "vertical",
+            DimKind::Radius => "radius",
+            DimKind::Diameter => "diameter",
+            DimKind::Angle => "angle",
+        }
+    }
+
+    /// Whether it measures a distance between two points.
+    pub fn is_linear(self) -> bool {
+        matches!(self, DimKind::Aligned | DimKind::Horizontal | DimKind::Vertical)
+    }
+}
+
+/// A dimension between the points `a` and `b`, or of a circle or an angle ([`DimKind`]).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Dimension {
@@ -4415,12 +4485,25 @@ pub struct Dimension {
     #[serde(skip_serializing_if = "stored_default")]
     pub b: P,
     /// Distance of the dimension line from the measured points (along the normal
-    /// of the measuring direction).
+    /// of the measuring direction). Of a radius or a diameter: how far the line goes on
+    /// outside the circle, negative with the text inside. Of an angle: the radius of its
+    /// arc, negative for the angle above 180 degrees round the other side.
     #[serde(skip_serializing_if = "is_dimension_offset")]
     pub offset: f32,
+    /// From the corner `a` of an angle to a point on its second leg.
+    #[serde(skip_serializing_if = "is_origin")]
+    pub leg: P,
     /// Shown instead of the measured value when not empty.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub text: String,
+    /// Before and after the measured value, e.g. `4 x `.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub prefix: String,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub suffix: String,
+    /// What its line ends with.
+    #[serde(skip_serializing_if = "is_filled_arrow")]
+    pub end: DimEnd,
     /// Real length per millimetre on the page (drawing scale).
     #[serde(skip_serializing_if = "is_stored_unit")]
     pub scale: f32,
@@ -4440,7 +4523,11 @@ impl Default for Dimension {
             a: P::default(),
             b: P::default(),
             offset: 8.0,
+            leg: P::default(),
             text: String::new(),
+            prefix: String::new(),
+            suffix: String::new(),
+            end: DimEnd::Filled,
             scale: 1.0,
             decimals: 0,
             unit: String::new(),
@@ -5616,7 +5703,7 @@ impl Project {
             .pages
             .iter()
             .flat_map(|pg| pg.symbols.iter())
-            .filter(|s| !s.tag.is_empty())
+            .filter(|s| !s.tag.is_empty() && !s.is_shield_point())
             .map(|s| s.tag.clone())
             .collect();
         v.sort_by(|a, b| natural_cmp(a, b));

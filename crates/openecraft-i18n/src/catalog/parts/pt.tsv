@@ -414,6 +414,7 @@ Rail standoff	Espaçador de trilho
 Rails	Trilhos
 Reactor	Reator
 Read only: sign in with a user who may change parts of this manufacturer	Somente leitura: entre com um usuário que possa alterar peças deste fabricante
+Read only: sign in with a user who may change the catalogs of every manufacturer	Somente leitura: entre com um usuário que possa alterar os catálogos de todos os fabricantes
 Read parts	Ler peças
 Reader	Leitor
 Readers keep favorites, manufacturers maintain the parts and catalogs of their manufacturer, editors all parts, administrators also the users.	Leitores mantêm favoritos, fabricantes mantêm as peças e os catálogos do seu fabricante, editores todas as peças, administradores também os usuários.
@@ -585,6 +586,7 @@ The upload is finished	O envio foi concluído
 The users with their role, manufacturer, groups and last sign-in, without passwords.	Os usuários com função, fabricante, grupos e último acesso, sem senhas.
 Thermometers	Termômetros
 Thermostat valves	Válvulas termostáticas
+This server is of an older version and uses the built-in manufacturers.	Este servidor é de uma versão mais antiga e usa os fabricantes integrados.
 This user name cannot be used	Este nome de usuário não pode ser usado
 This user name is taken	Este nome de usuário já está em uso
 Three-phase motor	Motor trifásico

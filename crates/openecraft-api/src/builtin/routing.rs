@@ -16,6 +16,7 @@ use openecraft_core::model::{Cable, Project};
 use openecraft_core::netlist::Netlist;
 use openecraft_core::parts::Part;
 use openecraft_core::production::cross_section_mm2;
+use openecraft_core::shield_point;
 use openecraft_core::routing3d::{self, Class, DoorCrossing, InstallationZone, Laying, PathKind, ReserveMode, Reservation, RouteRule, RouteStep, RoutingPath, RuleTarget, ShieldEnds, Take, ZoneKind};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
@@ -447,8 +448,18 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     CtxSpec {
         name: "remove_shield",
         help: tr_const!("Removes a shield of a cable"),
-        params: &[param("cable", Kind::Str, tr_const!("Cable tag")), param("shield", Kind::Num, tr_const!("Id of the shield"))],
+        params: &[param("cable", Kind::Str, tr_const!("Cable tag")), param("shield", Kind::Int, tr_const!("Id of the shield"))],
         run: remove_shield,
+    },
+    CtxSpec {
+        name: "set_shield_point",
+        help: tr_const!("Binds a cable shield symbol to a shield of a cable: its connections are those of the shield"),
+        params: &[
+            param("id", Kind::Int, tr_const!("Symbol id")),
+            param("cable", Kind::Str, tr_const!("Cable tag")),
+            optional("shield", Kind::Int, tr_const!("Id of the shield (without it the overall shield, else the only one)")),
+        ],
+        run: set_shield_point,
     },
     CtxSpec {
         name: "set_core_values",
@@ -1927,12 +1938,14 @@ fn add_shield(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let decides = matches!(extent, ShieldExtent::All | ShieldExtent::None);
         let opposite = prj.cables[index].overall_shield().filter(|s| decides && s.extent != extent).map(|s| s.id);
         if let Some(id) = opposite {
+            let old = shield_point::designation(&prj.cables[index], id);
             if let Some(s) = prj.cables[index].shields.iter_mut().find(|s| s.id == id) {
                 s.extent = extent;
                 if !name.is_empty() {
                     s.name = name;
                 }
             }
+            shield_point::redesignate(prj, index, id, &old);
             return Ok(json!({ "cable": tag, "shield": id, "extent": extent.key() }));
         }
         let id = prj.new_id();
@@ -1941,11 +1954,22 @@ fn add_shield(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     })
 }
 
+fn set_shield_point(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let (tag, symbol) = (a.req("cable"), a.int("id").unwrap_or_default() as u64);
+        if !tag.is_empty() {
+            cable_index(prj, tag)?;
+        }
+        let shield = shield_point::choose(prj, symbol, tag, a.int("shield").map(|id| id as u64))?;
+        Ok(json!({ "id": symbol, "cable": tag, "shield": shield }))
+    })
+}
+
 fn remove_shield(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let tag = a.req("cable");
         let index = cable_index(prj, tag)?;
-        let id = a.value("shield").and_then(Value::as_u64).unwrap_or_default();
+        let id = a.int("shield").unwrap_or_default() as u64;
         let shields = &mut prj.cables[index].shields;
         let at = shields.iter().position(|s| s.id == id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No shield {} on cable {}", id, tag)))?;
         shields.remove(at);

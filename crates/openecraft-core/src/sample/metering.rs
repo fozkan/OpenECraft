@@ -101,7 +101,7 @@ pub(super) fn project() -> Project {
         section_page(&mut prj, layout, &(n + 1).to_string(), &format!("Mounting layout {name}"), PageKind::Mounting(*id), "", "");
     }
     crate::sections::sort_pages(&mut prj);
-    crate::sizing::size_wires(&mut prj);
+    crate::sizing::size_wires(&mut prj, crate::shortcircuit::rated_bars);
     number_wires(&mut prj);
     super::bare_large_conductors(&mut prj);
     prj

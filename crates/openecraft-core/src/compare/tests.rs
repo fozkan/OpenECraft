@@ -642,3 +642,22 @@ fn configurations_taken_from_another_project_repeat_no_id() {
     let next = to.new_id();
     assert!(!ids.contains(&next) && next > far + 1000);
 }
+
+#[test]
+fn a_page_taken_from_another_project_connects_no_shield_of_another_cable() {
+    use crate::model::line::Shield;
+    use crate::model::{Cable, SymbolInst};
+    let cable = |id: u64, tag: &str| Cable { id, tag: tag.into(), shields: vec![Shield { id: 903, ..Default::default() }], ..Default::default() };
+    for (here, kept) in [(cable(902, "-W1"), 903), (cable(905, "-W5"), 0)] {
+        let (mut cur, mut other) = (Project::default(), Project::default());
+        let mut page = Page::new(900, "2", "", crate::model::PageKind::Schematic);
+        let mut s = SymbolInst { id: 901, sym: crate::symbols::CABLE_SHIELD.into(), ..Default::default() };
+        s.set_shield("-W1", 903);
+        page.symbols.push(s);
+        other.pages.push(page);
+        other.cables.push(cable(902, "-W1"));
+        cur.cables.push(here);
+        take_all(&mut cur, &other, &[Item::Page(900)]);
+        assert_eq!(cur.pages[1].symbols[0].shield, kept);
+    }
+}

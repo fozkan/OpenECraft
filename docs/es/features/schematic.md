@@ -318,8 +318,8 @@ página remite hacia delante, la última hacia atrás; los puntos de una sola p�
 remiten entre sí.
 
 El texto de la referencia cruzada es un patrón con marcadores, *Texto de la referencia
-cruzada* en el mismo diálogo: `{ref}` la referencia como arriba (por defecto), `{page}`
-y `{column}` de la contraparte, `{label}` su nombre, `{device}` la designación del
+cruzada* en el mismo diálogo: `{ref}` la referencia como arriba (por defecto), `{page}`,
+`{column}` y `{row}` de la contraparte, `{label}` su nombre, `{device}` la designación del
 dispositivo al que el conductor llega primero desde la contraparte (un borne, un pin de
 conector o un punto de conexión de un dispositivo en su página), `{device.short}` esa
 designación sin la estructura igual a la del punto, `{pin}` su punto de conexión (`A1`,
@@ -328,6 +328,14 @@ el borne `3@2`, con su punto de conexión `1:a`). `{device.short}:{pin} {ref}` m
 un punto cuyo conductor no llega a ningún dispositivo solo muestra `/3.2`. Un punto de
 interrupción puede tener un texto propio en su propiedad *Texto de la referencia
 cruzada*. Comando: `set_cross_references --interruption_text`.
+
+*En las líneas de fluido* da a los puntos de interrupción cuya línea llega a un dispositivo de fluidos un texto propio
+(vacío: como los demás puntos). `{medium}` es allí la letra del medio: `P` aire comprimido y vacío, `H` aceite hidráulico,
+`C` refrigerante, `L` lubricante, `G` gas, ninguna para los medios de un edificio o de una planta de proceso. *Como en ISO
+1219-2* escribe `{label}-{medium}{page}-{row}/{column}`: una línea `001` cortada entre dos páginas muestra en un extremo
+`001-P4-B/2`, su nombre, el medio y la página del otro extremo y la fila y la columna allí, y el otro extremo remite de la
+misma manera. Ambos siguen cuando se mueve una página o un punto. Comando:
+`set_cross_references --fluid_interruption_text`.
 
 Un punto de interrupción es *entrante* o *saliente*. Las propiedades muestran ambos tipos
 como imágenes, para el punto que se coloca (Tab: el otro tipo) y para los colocados, uno o
@@ -521,7 +529,12 @@ página: los marcadores de posición como `{page}`, `{project}` o `{prop:Name}` 
 mismos que en los cajetines, Insertar › Texto especial) se rellenan cuando se dibuja la
 página. Un **texto de función de camino** (Insertar › Texto de función de camino) es el
 texto de función de todas las funciones de su columna que no tienen uno propio; lo usan
-la lista de dispositivos y los diagramas de bornes, de conectores y de PLC. Los textos
+la lista de dispositivos y los diagramas de bornes, de conectores y de PLC. Si una columna tiene varios, *Ajustes ›
+Más ajustes del proyecto › Textos de función de camino* indica cuál cuenta: el primero de la columna (por defecto), el de
+la misma columna y fila, el más cercano por encima o por debajo, o ninguno; las funciones auxiliares, los bornes, los
+pines de conector y los puntos de conexión PLC pueden tener cada uno su propia regla. Comando: `set_setting --key path_text`
+(`path_text_contacts`, `path_text_terminals`, `path_text_plugs`,
+`path_text_plc`) con `column`, `field`, `above`, `below` u `off`. Los textos
 giran con una selección girada; la importación DXF / DWG conserva el giro, la
 alineación y el factor de anchura de los textos. Los textos de un símbolo también tienen
 un factor de anchura, que se ajusta en las propiedades del editor de símbolos. Línea de comandos /
@@ -603,6 +616,18 @@ elipse, un arco, un sector, una polilínea o un polígono con sus puntos, tipo d
 `update_shape` cambia sus puntos y su pluma. `spline` convierte una polilínea o un polígono
 en la curva suave que pasa por sus puntos. Una forma se dibuja en trazo y punto en una
 capa de ese tipo de línea.
+
+**Cotas** (*Insertar › Cota*): además de las distancias, *Radio* y *Diámetro* toman el centro, un punto del círculo y
+el lugar del texto, dentro o fuera del círculo; *Ángulo* toma el vértice, un punto de cada lado y el lugar del arco, que
+mide el ángulo del lado en que está. *Cadena* y *Línea base* toman
+dos puntos y el lugar de la línea, horizontal o vertical según dónde esté, y luego cada punto siguiente: cada uno medido desde
+el anterior en una línea, o todos desde el primero, línea sobre línea, hasta Esc. Las propiedades dan a una cota un *Prefijo* y un *Sufijo* alrededor del valor
+medido y sus *Extremos de línea* (flecha, trazo oblicuo, punto o ninguno). Línea de comandos / MCP: `list_dimensions`,
+`add_dimension` y `update_dimension`; `add_dimension` con más de dos puntos dibuja una cadena, `continued` en una línea
+o como `baseline` desde el primer punto. *Ajustes › Más ajustes del proyecto › Cotas nuevas* fija los extremos de línea, los decimales y
+la distancia entre las líneas de una acotación con línea base para las cotas dibujadas después
+(`set_setting`: `project.dimension_ends`, `project.dimension_decimals`, `project.dimension_spacing`); como los demás
+ajustes, pueden venir de la empresa o del usuario.
 
 ## Cruces de hilos y conexiones en T
 

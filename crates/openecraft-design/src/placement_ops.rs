@@ -187,8 +187,14 @@ pub fn move_to(prj: &mut Project, id: u64, page: usize, pos: P) -> Result<usize,
 /// and the points of a device box; as the main function of its device also the parts of the device and its panel
 /// item. What it inherited comes from the new device. A device left without functions is deleted; one whose only
 /// function moves to a free tag is renamed, so that it keeps its id and every reference. A symbol of no device
-/// (a cable symbol, one without a tag) only shows the new text. Gives whether anything changed.
+/// (a cable symbol, one without a tag) only shows the new text; a shield point takes the shield of the cable `new`. Gives whether anything changed.
 pub fn retag(prj: &mut Project, id: u64, new: &str) -> Result<bool, String> {
+    if let Some((_, s)) = find_symbol(prj, id).filter(|(_, s)| s.is_shield_point()) {
+        if s.tag == new {
+            return Ok(false);
+        }
+        return crate::shield_point::choose(prj, id, new, None).map(|_| true);
+    }
     let function = prj.function_id(id)?;
     let Ok((page, s, _)) = drawn(prj, function) else {
         let (page, s) = find_symbol(prj, id).ok_or_else(|| missing(id))?;

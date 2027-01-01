@@ -349,6 +349,8 @@ pub fn value_with_unit(text: &str, unit: &str) -> Option<f32> {
 pub trait ConditionsExt {
     /// Factor applied to the current-carrying capacity of the table.
     fn factor(&self) -> f32;
+    /// The part of it for the circuits bunched together.
+    fn grouping(&self) -> f32;
 }
 
 impl ConditionsExt for Conditions {
@@ -363,9 +365,12 @@ impl ConditionsExt for Conditions {
             Material::Copper => 1.0,
             Material::Aluminium => 0.78,
         };
+        temp * insulation * material * self.grouping()
+    }
+
+    fn grouping(&self) -> f32 {
         // Between two numbers of the table the factor of the larger one, above the table its last.
-        let group = GROUPING.iter().find(|g| self.grouped <= g.0).unwrap_or(&GROUPING[GROUPING.len() - 1]).1;
-        temp * insulation * material * group
+        GROUPING.iter().find(|g| self.grouped <= g.0).unwrap_or(&GROUPING[GROUPING.len() - 1]).1
     }
 }
 

@@ -493,6 +493,65 @@ fn dimension_tool_takes_three_clicks() {
 }
 
 #[test]
+fn a_radius_takes_three_clicks_and_an_angle_four() {
+    let mut prj = Project::default();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    ed.set_tool(Tool::Dimension(DimKind::Radius));
+    for q in [p(40.0, 40.0), p(60.0, 40.0), p(72.0, 40.0)] {
+        click(&mut ed, &ctx, &mut prj, 0, q);
+    }
+    let d = prj.pages[0].graphics().dimensions()[0].clone();
+    assert_eq!((openecraft_core::graphics::dim_text(&d), d.offset), ("R20".to_string(), 12.0));
+    ed.set_tool(Tool::Dimension(DimKind::Angle));
+    for q in [p(40.0, 80.0), p(80.0, 80.0), p(40.0, 120.0)] {
+        click(&mut ed, &ctx, &mut prj, 0, q);
+        assert_eq!(prj.pages[0].graphics().dimensions().len(), 1);
+    }
+    click(&mut ed, &ctx, &mut prj, 0, p(60.0, 100.0));
+    assert_eq!(openecraft_core::graphics::dim_text(&prj.pages[0].graphics().dimensions()[1]), "90°");
+}
+
+#[test]
+fn a_chain_goes_on_with_every_click_until_it_is_ended() {
+    for (baseline, texts, offsets) in [(false, ["20", "40"], [12.0, 20.0]), (true, ["20", "60"], [12.0, 19.0])] {
+        let mut prj = Project::default();
+        let ctx = egui::Context::default();
+        let mut ed = Editor::default();
+        ready(&mut ed, &ctx, &mut prj);
+        ed.set_tool(Tool::DimensionChain { baseline });
+        // The place of the line above the points makes it horizontal. The last click has no distance in that direction.
+        for q in [p(40.0, 40.0), p(60.0, 48.0), p(52.0, 28.0), p(100.0, 48.0), p(100.0, 60.0)] {
+            click(&mut ed, &ctx, &mut prj, 0, q);
+        }
+        let made = prj.pages[0].graphics().dimensions().to_vec();
+        let n = if baseline { 3 } else { 2 };
+        assert_eq!(made.len(), n, "baseline {baseline}");
+        for (d, (text, offset)) in made.iter().zip(texts.into_iter().zip(offsets)) {
+            assert_eq!((d.kind, openecraft_core::graphics::dim_text(d).as_str()), (DimKind::Horizontal, text));
+            assert!((d.offset - offset).abs() < 1e-3, "{} instead of {offset}", d.offset);
+        }
+        assert!(ed.cancel_step() && !ed.busy(), "Esc ends the chain, the tool stays");
+        assert_eq!(ed.tool, Tool::DimensionChain { baseline });
+    }
+}
+
+#[test]
+fn a_mounting_layout_page_takes_every_dimension_tool() {
+    let mut prj = openecraft_core::sample::demo_project();
+    let page = prj.pages.iter().position(|pg| matches!(pg.kind, PageKind::Mounting(_))).unwrap();
+    prj.pages[page].locked = false;
+    let mut ed = Editor::default();
+    for tool in [Tool::Dimension(DimKind::Radius), Tool::DimensionChain { baseline: false }, Tool::DimensionChain { baseline: true }] {
+        ed.set_tool(tool.clone());
+        assert!(ed.may_edit(&prj, page), "{tool:?}");
+    }
+    ed.set_tool(Tool::Wire);
+    assert!(!ed.may_edit(&prj, page));
+}
+
+#[test]
 fn cable_definition_tool_makes_a_new_cable_for_every_line() {
     let mut prj = Project::default();
     for (i, x) in [40.0, 48.0, 80.0, 88.0, 96.0].into_iter().enumerate() {

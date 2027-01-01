@@ -41,12 +41,8 @@ fn normal(s: &str) -> String {
 /// order number (at least 6 letters and digits) from a manufacturer of a similar name,
 /// else the only part with that order number.
 /// A variant, imported or known, is known by its number only: the order number it has may be that of the whole part.
-pub fn find_known<'a>(part: &Part, known: &[&'a Part]) -> Option<&'a Part> {
-    find_known_with(part, known, &BUILT_IN)
-}
-
-/// [`find_known`] with the manufacturers of a parts database.
-fn find_known_with<'a>(part: &Part, known: &[&'a Part], makers: &Manufacturers) -> Option<&'a Part> {
+/// `makers`: the manufacturers of the parts database.
+pub fn find_known<'a>(part: &Part, known: &[&'a Part], makers: &Manufacturers) -> Option<&'a Part> {
     if let Some(k) = known.iter().find(|k| k.number.eq_ignore_ascii_case(&part.number)) {
         return Some(k);
     }
@@ -160,7 +156,7 @@ pub fn merge_imported_with<'a>(imported: Vec<Part>, known: impl IntoIterator<Ite
     let known: Vec<&Part> = known.into_iter().collect();
     let mut out = Merged::default();
     for p in imported {
-        let k = find_known_with(&p, &known, makers);
+        let k = find_known(&p, &known, makers);
         out.add(p, k);
     }
     let renamed = std::mem::take(&mut out.renamed);

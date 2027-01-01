@@ -59,6 +59,7 @@ A region has at most {} corners	Et område har højst {} hjørner
 A region needs at least 3 corners	Et område skal have mindst 3 hjørner
 A room goes before or after another room	Et rum flyttes før eller efter et andet rum
 A room needs at least four walls	Et rum skal have mindst fire vægge
+A round cutout has no turn and no corner radius	En rund udskæring har hverken drejning eller hjørneradius
 A save of the project was stopped: open the project once, which finishes it	En lagring af projektet blev afbrudt: åbn projektet én gang, det fuldfører den
 A save of this project was stopped before it was finished. Open the project once in the desktop program, which finishes the save, then open it here again.	En gemning af projektet blev afbrudt, før den var færdig. Åbn projektet én gang i skrivebordsprogrammet, som fuldfører gemningen, og åbn det derefter her igen.
 A section number consists of letters and digits and does not start with 0	Et afsnitsnummer består af bogstaver og cifre og begynder ikke med 0
@@ -251,6 +252,8 @@ Cable gland	Kabelforskruning
 Cable ladder	Kabelstige
 Cable marker	Kabelmærkat
 Cable route	Kabelføring
+Cable shield	Kabelskærm
+Cable shield on page {}: no cable is chosen	Kabelskærm på side {}: intet kabel er valgt
 Cable sizing	Kabeldimensionering
 Cable sizing (voltage drop)	Kabeldimensionering (spændingsfald)
 Cable ties	Kabelbindere
@@ -266,6 +269,8 @@ Cable {} already exists	Kablet {} findes allerede
 Cable {} carries analogue signals of {} and must be shielded	Kablet {} fører analoge signaler fra {} og skal være skærmet
 Cable {} carries power and signal conductors together	Kablet {} fører kraft- og signalledere sammen
 Cable {} defined {} times	Kabel {} defineret {} gange
+Cable {} has no shield: add one first	Kabel {} har ingen skærm: tilføj først en
+Cable {} has several shields: give the id of one	Kabel {} har flere skærme: angiv ID'et for en af dem
 Cable {} is a {} cable on a {} connection	Kablet {} er et {}-kabel på en {}-forbindelse
 Cable {} is used for {} bus connections	Kablet {} bruges til {} busforbindelser
 Cable {} needs a bend radius of {} mm, drag chain {} has {} mm	Kabel {} kræver en bøjningsradius på {} mm, slæbekæde {} har {} mm
@@ -397,7 +402,6 @@ Contactor main contacts KM (GOST)	Kontaktorhovedkontakter KM (GOST)
 Contactor main contacts MC (JIS)	Kontaktorhovedkontakter MC (JIS)
 Contacts	Kontakter
 Contacts of relays, contactors and timers	Kontakter på relæer, kontaktorer og tidsrelæer
-Contents	Indhold
 Continued on the next page	Fortsættes på næste side
 Contractor	Entreprenør
 Control cabinet	Styretavle
@@ -455,6 +459,7 @@ Creation date	Oprettelsesdato
 Cross reference display	Visning af krydsreferencer
 Cross-section of the motor circuit	Motorkredsens tværsnit
 Cross-section {} carries {} A, less than the {} A of {}	Tværsnittet {} kan bære {} A, mindre end de {} A for {}
+Cross-section {} carries {} A, less than the {} A of {} ({})	Tværsnittet {} kan bære {} A, mindre end de {} A for {} ({})
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Krydsningen på side {} passer ikke til sine ledere: den kræver en leder i alle fire retninger og intet tilslutningspunkt der
 Cubic metre per hour	Kubikmeter pr. time
 Cubic metre per second	Kubikmeter pr. sekund
@@ -895,6 +900,7 @@ Heating element three-phase	Varmelegeme trefaset
 Heating, ventilation and air conditioning	Varme, ventilation og aircondition
 Height of the room	Rumhøjde
 Hertz	Hertz
+Hexagon	Sekskant
 Hide the axis triad of the 3D view	Skjul aksekorset i 3D-visningen
 High-risk task area	Højrisiko-arbejdsplads
 Higher-level product (-)	Overordnet produkt (-)
@@ -1444,6 +1450,7 @@ Numbers (1, 2, 3)	Tal (1, 2, 3)
 OK, Not OK or Not applicable	OK, Ikke OK eller Ikke relevant
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	Objekter kopieres kun til en diagram-, oversigts- eller grafikside; side {} er ingen af dem
 Observer {}	Observatør {}
+Octagon	Ottekant
 Office	Kontor
 Ohm	Ohm
 Ohmmeter	Ohmmeter
@@ -1457,6 +1464,7 @@ One-way flow control valve	Envejs-strømningsventil
 Only a luminaire on the ceiling hangs below it	Kun en armatur på loftet hænger under det
 Only a luminaire on the ceiling is moved on the floor plan	Kun en armatur på loftet flyttes i plantegningen
 Only a place on the line of the rail takes an offset	Kun en plads på skinnens linje har en afstand
+Only a rectangular cutout has a corner radius	Kun en rektangulær udskæring har en hjørneradius
 Only another enclosure can be bayed there	Kun en anden kapsling kan sammenbygges der
 Only devices are mounted on a rail	Kun apparater monteres på en skinne
 Only revisions that are not released can be submitted	Kun revisioner, der ikke er frigivet, kan sendes
@@ -1945,6 +1953,7 @@ Routing list (3D)	Føringsliste (3D)
 Routing rule {}: nothing it applies to runs over the door hinge of the {}, step {} is skipped	Føringsregel {}: intet af det, den gælder for, går over hængslet ved: {}. Trin {} springes over
 Routing rule {}: the cable duct, routing path or door crossing of step {} is gone, the step is skipped	Føringsregel {}: kabelkanalen, føringsvejen eller dørovergangen i trin {} findes ikke mere, trinnet springes over
 Routing rule {}: the wire {} does not run over the door hinge of the {}, step {} is skipped	Føringsregel {}: ledningen {} går ikke over hængslet ved: {}. Trin {} springes over
+Row without a key not taken: {}	Række uden nøgle er ikke overtaget: {}
 Row {} not found	Rækken {} blev ikke fundet
 Row {}: no job	Række {}: ingen ordre
 Row {}: unknown status {}	Række {}: ukendt status {}
@@ -2102,6 +2111,7 @@ Slats are tilted by -90 to 90 degrees	Lameller hælder -90 til 90 grader
 Slats reflect 0 to less than 1 of the light	Lameller reflekterer 0 til mindre end 1 af lyset
 Sliding to the left	Skydes til venstre
 Sliding to the right	Skydes til højre
+Slotted hole	Langhul
 Smallest (lx)	Mindste (lx)
 Smoke alarm	Røgalarm
 Smoke detector	Røgdetektor
@@ -2230,6 +2240,7 @@ Switchgear assembly {}	Tavle {}
 Switching frequency	Koblingshyppighed
 Switching output	Koblingsudgang
 Symbol {} belongs to no device: it is no placement of a function	Symbol {} hører ikke til nogen enhed: det er ikke en placering af en funktion
+Symbol {} is no cable shield	Symbol {} er ikke en kabelskærm
 Symbol {} of the standard {} has another function than the shipped one it replaces: the nets of its pages may differ	Symbolet {} i standarden {} har en anden funktion end det medfølgende, som det erstatter: nettene på dets sider kan være anderledes
 Symbol {} of the standard {} has other connection points than the shipped one it replaces: wires may no longer reach it	Symbolet {} i standarden {} har andre tilslutningspunkter end det medfølgende, som det erstatter: ledninger når det måske ikke længere
 Symbol {} of the standard {} joins its connection points in another way than the shipped one it replaces: the nets of its pages may differ	Symbolet {} i standarden {} forbinder sine tilslutningspunkter anderledes end det medfølgende, som det erstatter: nettene på dets sider kan være anderledes
@@ -2313,6 +2324,7 @@ The connection point at {} has no name.	Tilslutningspunktet ved {} har intet nav
 The conveyor after its first release: a released and locked revision, changes marked since, review comments with redlining, a change request, revision B in the approval workflow and a baseline to compare with.	Transportbåndet efter den første frigivelse: en frigivet og låst revision, ændringer markeret siden, gennemgangskommentarer med rødmarkering, en ændringsanmodning, revision B i godkendelsesforløbet og en baseline at sammenligne med.
 The coordinates of the reference point must be numbers	Referencepunktets koordinater skal være tal
 The coordinates of the reference point {} are not valid	Referencepunktets {} koordinater er ugyldige
+The corner radius is at most half the short side: {} mm	Hjørneradius er højst halvdelen af den korte side: {} mm
 The corners of the plot boundary must be numbers	Grundgrænsens hjørner skal være tal
 The daylight of the plot is set to a moment, and its reference point has no latitude and longitude: the sun cannot be placed	Grundens dagslys er sat til et tidspunkt, og dens referencepunkt har ingen breddegrad og længdegrad: solen kan ikke placeres
 The demo project: PLC inputs and outputs, panel layout of the enclosure with rails, ducts and door devices, door harness and motor cable.	Demoprojektet: PLC-ind- og udgange, tavlelayout med skinner, kabelkanaler og dørkomponenter, dørkabelbundt og motorkabel.
@@ -2404,6 +2416,7 @@ The pages were changed after the submission; submit the revision again	Siderne b
 The pairs the current passes through name connection point {}, which the definition does not have	Parrene, som strømmen løber igennem, nævner tilslutningspunktet {}, som definitionen ikke har
 The part numbers {} differ only in case	Artikelnumrene {} adskiller sig kun ved store og små bogstaver
 The part {} belongs in {}	Artiklen {} hører til i {}
+The plan draws the shield at other ends than the cable says; the connection list follows the plan. Fix: place a cable shield symbol at each end where the shield is connected, or change the ends of the shield of the cable.	Diagrammet tegner skærmen ved andre ender, end kablet angiver; forbindelseslisten følger diagrammet. Løsning: placer et kabelskærmsymbol ved hver ende, hvor skærmen er tilsluttet, eller ret enderne for kablets skærm.
 The plot boundary crosses itself	Grundgrænsen krydser sig selv
 The plot boundary encloses no area	Grundgrænsen omslutter intet areal
 The plot boundary is no polygon: it crosses itself or has fewer than three corners	Grundgrænsen er ingen polygon: den krydser sig selv eller har færre end tre hjørner
@@ -2449,6 +2462,7 @@ The separator of join stays its first argument	Separatoren for join forbliver de
 The simulation stopped at {} s in the step {}: the circuit and the program of the PLC have too much to compute. Wait for a shorter time or give the PLC a longer cycle	Simuleringen stoppede ved {} s i trinnet {}: kredsløbet og PLC-programmet har for meget at beregne. Vent kortere tid, eller giv PLC'en en længere cyklus
 The slanted walls of {} rooms: they got corners at right angles	De skrå vægge i {} rum: de har fået retvinklede hjørner
 The subproject needs a name	Delprojektet skal have et navn
+The symbol connects the shield of a cable, and no cable is chosen for it or the shield was removed. Fix: choose the cable and its shield in the properties of the symbol, or delete the symbol.	Symbolet tilslutter et kabels skærm, og intet kabel er valgt, eller skærmen er fjernet. Løsning: vælg kablet og dets skærm i symbolets egenskaber, eller slet symbolet.
 The symbol has no connection points.	Symbolet har ingen tilslutningspunkter.
 The symbol has no inputs	Symbolet har ingen indgange
 The symbol has no name.	Symbolet har intet navn.
@@ -2457,6 +2471,7 @@ The symbol {} would have other connection points than the one it replaces: missi
 The time of day is 0 to 24 hours	Klokkeslættet er 0 til 24 timer
 The time zone is -12 to 14 hours from UTC	Tidszonen er -12 til 14 timer fra UTC
 The title block {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Tegningshovedet {} kommer fra standarden {}: for at ændre projektets eget skal du fjerne det fra standarden eller tage standarden ud af listen
+The turn or the corner radius is not a number	Drejningen eller hjørneradius er ikke et tal
 The view {} has no input named {}	Visningen {} har intet input med navnet {}
 The wall zone and the distance of the points cannot be negative	Vægzonen og afstanden mellem punkterne kan ikke være negative
 The weather file has {} of the 8760 hours of a year	Vejrfilen har {} af et års 8760 timer
@@ -2802,6 +2817,7 @@ pigtail {} mm	pigtail {} mm
 pilot	styre
 pink	lyserød
 pressure	tryk
+rated current of the busbar {}	mærkestrøm for samleskinnen {}
 red	rød
 released	frigivet
 rerouted (frozen route no longer possible)	ført igen (fastlåst føring ikke længere mulig)
@@ -2999,6 +3015,7 @@ yellow	gul
 {}, MPP tracker {}: the strings deliver {} A, more than the {} A it uses (the power is limited)	{}, MPP-tracker {}: strengene leverer {} A, mere end de {} A, den bruger (effekten begrænses)
 {}, MPP tracker {}: the strings reach a short-circuit current of {} A, more than the {} A it takes	{}, MPP-tracker {}: strengene når en kortslutningsstrøm på {} A, mere end de {} A, den tåler
 {}, {} m apart	{}, {} m mellem dem
+{}, {}, installation method {}, {} × {}	{}, {}, installationsmetode {}, {} × {}
 {}: MTTFd {} years is below 3 years	{}: MTTFd {} år er under 3 år
 {}: PV array {} covers a roof window	{}: solcelleanlæg {} dækker et ovenlysvindue
 {}: PV array {} has {} modules, its device {} has {}	{}: solcelleanlæg {} har {} moduler, dets enhed {} har {}
@@ -3009,6 +3026,7 @@ yellow	gul
 {}: PV arrays {} and {} lie over each other	{}: solcelleanlæg {} og {} ligger over hinanden
 {}: \"{}\" is not one of {}	{}: \"{}\" er ikke en af {}
 {}: a TT system needs a residual current device	{}: Et TT-system kræver en fejlstrømsafbryder
+{}: a shield is drawn, but the cable is set to have none	{}: en skærm er tegnet, men kablet er indstillet til ingen skærm
 {}: a terminal number with a level is set by set_terminal, the terminals table or the properties of the editor	{}: et klemnummer med etage sættes med set_terminal, klemtabellen eller editorens egenskaber
 {}: a wire of {} mm² is thicker than the connection point takes (at most {} mm²)	{}: en ledning på {} mm² er tykkere, end tilslutningspunktet tager (højst {} mm²)
 {}: a wire of {} mm² is thinner than the connection point takes (at least {} mm²)	{}: en ledning på {} mm² er tyndere, end tilslutningspunktet tager (mindst {} mm²)
@@ -3080,6 +3098,7 @@ yellow	gul
 {}: none for this cross-section	{}: ingen til dette tværsnit
 {}: not in the single-line diagram	{}: ikke i enstregsdiagrammet
 {}: not placed in the panel layout	{}: ikke placeret i tavlelayoutet
+{}: not verified, the part data of the busbar {} behind it lacks the rated current or the bar size	{}: ikke eftervist, i komponentdataene for samleskinnen {} bagved mangler mærkestrømmen eller skinnestørrelsen
 {}: only a single-line or overview symbol can be a further placement	{}: kun et enstreget symbol eller et oversigtssymbol kan være en yderligere placering
 {}: only terminals on schematic pages have levels ({})	{}: kun klemmer på diagramsider har etager ({})
 {}: open the project and save it before the folder is reorganised	{}: åbn projektet, og gem det, før mappen reorganiseres
@@ -3099,6 +3118,7 @@ yellow	gul
 {}: room {} stands outside the plot boundary	{}: rum {} står uden for grundgrænsen
 {}: routing path {} is full ({} % of its usable cross-section)	{}: Føringsvejen {} er fuld ({} % af dens anvendelige tværsnit)
 {}: second fault current {} A at {} does not disconnect within {} s (needs {} A)	{}: dobbeltfejlstrøm {} A ved {} afbryder ikke inden for {} s (kræver {} A)
+{}: shield {} is drawn at {} points, but its ends are set to: {}	{}: skærm {} er tegnet ved {} punkter, men dens ender er indstillet til: {}
 {}: short-circuit current {} kA at the busbar system {} above its rated short-time withstand current {} kA	{}: kortslutningsstrøm {} kA ved samleskinnesystemet {} over dets mærkekorttidsstrøm {} kA
 {}: single-line symbol '{}' does not match the schematic ('{}')	{}: det enstregede symbol '{}' passer ikke til diagrammet ('{}')
 {}: slot {} of rack {} is used by {} and {}	{}: Slot {} i rack {} bruges af {} og {}
@@ -3156,6 +3176,7 @@ yellow	gul
 {}: the rated current \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: Mærkestrømmen \"{}\" angivet for apparatet er ikke et tal over 0, beregningerne bruger artiklens
 {}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: Mærkeeffekten \"{}\" angivet for apparatet er ikke et tal over 0, beregningerne bruger artiklens
 {}: the representation type {} is not active in this project	{}: repræsentationstypen {} er ikke aktiv i dette projekt
+{}: the shield of this symbol is no longer there	{}: skærmen for dette symbol findes ikke længere
 {}: the station has no port {}	{}: Stationen har ingen port {}
 {}: the strings of PV array {} connect {} modules, the array has {}	{}: strengene i solcelleanlæg {} forbinder {} moduler, anlægget har {}
 {}: the symbol is the function of further placements	{}: symbolet er funktionen for yderligere placeringer
@@ -3176,6 +3197,8 @@ yellow	gul
 {}: {} blocks the service space in front of {}	{}: {} spærrer serviceområdet foran {}
 {}: {} cannot be made on {}	{}: {} kan ikke fremstilles på {}
 {}: {} carries {} A, the load {} needs {} A	{}: {} kan bære {} A, belastningen {} kræver {} A
+{}: {} carries {} A, the load {} of {} A needs {} A ({})	{}: {} kan bære {} A, belastningen {} på {} A kræver {} A ({})
+{}: {} carries {} A, the loads {} of {} A together need {} A ({})	{}: {} kan bære {} A, belastningerne {} på i alt {} A kræver {} A ({})
 {}: {} changed after it was mounted	{}: {} er ændret, efter at det blev monteret
 {}: {} collides with {}	{}: {} kolliderer med {}
 {}: {} down conductors, class {} needs {} round the building	{}: {} nedledere, klasse {} kræver {} rundt om bygningen

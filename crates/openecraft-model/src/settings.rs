@@ -6,7 +6,7 @@
 //! [`install`] here, never a field of the project.
 
 use crate::model::properties::{PropDef, Values};
-use crate::model::Project;
+use crate::model::{DimEnd, Project};
 use crate::properties::{self, Object, Origin};
 use openecraft_i18n::{tr_const, tr_fmt};
 use std::cell::RefCell;
@@ -348,6 +348,24 @@ pub const PIN_LABEL_OFFSET_X: &str = "project.pin_label_offset_x";
 pub const PIN_LABEL_OFFSET_Y: &str = "project.pin_label_offset_y";
 const PIN_LABEL_OFFSET_RANGE: (f32, f32) = (-50.0, 50.0);
 
+/// Which path function text a function without one of its own takes, a key of `text::PathSearch`; none: the first in its column.
+pub const PATH_TEXT: &str = "project.path_text";
+/// The same for auxiliary functions, terminals, plug pins and PLC connection points; none: [`PATH_TEXT`].
+pub const PATH_TEXT_CONTACTS: &str = "project.path_text_contacts";
+pub const PATH_TEXT_TERMINALS: &str = "project.path_text_terminals";
+pub const PATH_TEXT_PLUGS: &str = "project.path_text_plugs";
+pub const PATH_TEXT_PLC: &str = "project.path_text_plc";
+
+/// What the line of a new dimension ends with, a key of [`DimEnd`]; none: a filled arrow.
+pub const DIMENSION_ENDS: &str = "project.dimension_ends";
+/// The decimal places of a new dimension; none: two in inches, else whole numbers.
+pub const DIMENSION_DECIMALS: &str = "project.dimension_decimals";
+const DIMENSION_DECIMALS_RANGE: (i64, i64) = (0, 4);
+/// The distance between the lines of a baseline chain of dimensions, mm on the page; none:
+/// [`BASELINE_SPACING`](crate::graphics::BASELINE_SPACING).
+pub const DIMENSION_SPACING: &str = "project.dimension_spacing";
+pub const DIMENSION_SPACING_RANGE: (f32, f32) = (1.0, 100.0);
+
 /// The highest level of detail of a planning object (roadmap 2.28): the check `preplanning`
 /// reports one above it; none: [`MAX_PLANNING_LEVEL_DEFAULT`].
 pub const MAX_PLANNING_LEVEL: &str = "project.max_planning_level";
@@ -530,6 +548,7 @@ pub fn range(key: &str) -> Option<(i64, i64)> {
         UNDO_STEPS => Some(UNDO_STEPS_RANGE),
         RECENT_PROJECTS => Some(RECENT_PROJECTS_RANGE),
         MAX_PLANNING_LEVEL => Some(MAX_PLANNING_LEVEL_RANGE),
+        DIMENSION_DECIMALS => Some(DIMENSION_DECIMALS_RANGE),
         HANDLE_SIZE => Some(HANDLE_SIZE_RANGE),
         KEY_POINT_RADIUS => Some(KEY_POINT_RADIUS_RANGE),
         KEY_POINT_TIME => Some(KEY_POINT_TIME_RANGE),
@@ -546,6 +565,7 @@ pub fn check_range(key: &str, value: &str) -> Result<(), String> {
     let lengths = match key {
         MIN_TEXT_HEIGHT | MIN_TEXT_HEIGHT_FLOOR | TEXT_CLEARANCE => Some(TEXT_LIMIT_RANGE),
         PIN_LABEL_OFFSET_X | PIN_LABEL_OFFSET_Y => Some(PIN_LABEL_OFFSET_RANGE),
+        DIMENSION_SPACING => Some(DIMENSION_SPACING_RANGE),
         _ => None,
     };
     if let Some((least, most)) = lengths {
@@ -647,6 +667,24 @@ pub fn pin_label_placing(prj: &Project, page_i: usize) -> PinLabelPlacing {
         _ => None,
     };
     PinLabelPlacing { right, offset: [mm("page.pin_label_offset_x", PIN_LABEL_OFFSET_X), mm("page.pin_label_offset_y", PIN_LABEL_OFFSET_Y)] }
+}
+
+/// What the line of a new dimension ends with ([`DIMENSION_ENDS`]).
+pub fn dimension_end(prj: &Project) -> DimEnd {
+    let key = resolve(prj, DIMENSION_ENDS).0;
+    DimEnd::ALL.into_iter().find(|e| e.key() == key.trim()).unwrap_or_default()
+}
+
+/// The decimal places set for new dimensions ([`DIMENSION_DECIMALS`]), none without a setting.
+pub fn dimension_decimals(prj: &Project) -> Option<u8> {
+    let (least, most) = DIMENSION_DECIMALS_RANGE;
+    resolve(prj, DIMENSION_DECIMALS).0.trim().parse::<i64>().ok().map(|n| n.clamp(least, most) as u8)
+}
+
+/// The distance between the lines of a baseline chain ([`DIMENSION_SPACING`]), mm; `default` without a setting.
+pub fn dimension_spacing(prj: &Project, default: f32) -> f32 {
+    let (least, most) = DIMENSION_SPACING_RANGE;
+    resolve(prj, DIMENSION_SPACING).0.trim().parse::<f32>().ok().filter(|n| n.is_finite()).map_or(default, |n| n.clamp(least, most))
 }
 
 /// The highest level of detail of a planning object ([`MAX_PLANNING_LEVEL`]).

@@ -13,7 +13,7 @@ use std::sync::Arc;
 /// Whether the pages of `prj` read like `was`: each page is the same, or on it only symbols with a tag were moved, with
 /// the wires at them, and
 ///
-/// - every moved symbol has the page reference, the column, the regions, the structure boxes and the device boxes it had;
+/// - every moved symbol has the path function text, the page reference, the column, the regions, the structure boxes and the device boxes it had;
 /// - on the page the same connection points, wires and junctions touch each other;
 /// - the connection points of its nets follow each other in the same order ([`super::chained_pins`]);
 /// - no net with a moved wire has two definition points on the page (the one nearer the source gives the number).
@@ -33,7 +33,7 @@ fn page_reads_alike(prj: &Project, open: &Netlist, page: usize, was: &Page) -> b
     }
     let mut moved = HashSet::new();
     for (i, (a, b)) in was.symbols.iter().zip(&now.symbols).enumerate().filter(|(_, (a, b))| a != b) {
-        if !same_but_place(prj, a, b) || !same_place(prj, page, a.pos, b.pos) {
+        if !same_but_place(prj, a, b) || !same_place(prj, page, a.pos, b.pos) || path_text(prj, page, a) != path_text(prj, page, b) {
             return false;
         }
         moved.insert(i);
@@ -79,8 +79,13 @@ fn same_but_place(prj: &Project, a: &SymbolInst, b: &SymbolInst) -> bool {
         && (SymbolInst { pos: b.pos, ..a.clone() }) == *b
 }
 
-/// Whether a symbol at `a` on the page `page` is shown at the same place as one at `b`, and takes its path function text
-/// and its structure from the same things.
+/// The path function text the symbol takes where it is.
+fn path_text(prj: &Project, page: usize, s: &SymbolInst) -> Option<u64> {
+    crate::text::path_text_of(prj, page, s, s.pos).map(|t| t.id)
+}
+
+/// Whether a symbol at `a` on the page `page` is shown at the same place as one at `b`, and takes its structure from the
+/// same things.
 fn same_place(prj: &Project, page: usize, a: P, b: P) -> bool {
     let (pg, frame) = (&prj.pages[page], frame::page_frame(prj, page));
     let regions = |q: P| pg.regions_at(q).into_iter().map(|r| r.id).collect::<Vec<u64>>();

@@ -7,7 +7,7 @@
 use crate::engine::Ctx;
 pub use crate::model::structure::LetterScheme;
 use crate::model::Project;
-use crate::params::{Args, Param, Text};
+use crate::params::{Args, Kind, Param, Text};
 use crate::analysis::Analysis;
 use crate::charset::{Changed, Charset};
 use crate::interchange::Proposal;
@@ -19,7 +19,8 @@ use crate::simulation::plc::{PlcError, PlcLink, PlcProgram, PlcSetup};
 use crate::simulation::Model;
 use crate::table::Table;
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
+use openecraft_parts::Manufacturers;
+use serde_json::{Map, Value};
 use std::any::Any;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
@@ -555,7 +556,26 @@ pub struct Importer {
     pub notes: Option<Arc<NotesFn>>,
 }
 
+/// The parameter an importer declares, as an object, to get the manufacturers of the parts
+/// database in use ([`Importer::import`]): the long name by the short name of the entries the
+/// user added or changed, `null` for a deleted one.
+pub const MANUFACTURERS: &str = "manufacturers";
+
 impl Importer {
+    /// Runs the importer with `args` of the user and what the host gives it: the
+    /// manufacturers of the parts database in use ([`MANUFACTURERS`]).
+    pub fn import(&self, bytes: &[u8], mut args: Map<String, Value>, makers: &Manufacturers) -> Result<Imported, String> {
+        if self.params.iter().any(from_host) {
+            args.insert(MANUFACTURERS.into(), serde_json::to_value(makers).map_err(|e| e.to_string())?);
+        }
+        (self.run)(bytes, &Args(&args))
+    }
+
+    /// The parameters the user is asked for: all but those the host gives.
+    pub fn asked(&self) -> Vec<Param> {
+        self.params.iter().filter(|p| !from_host(p)).cloned().collect()
+    }
+
     /// Whether the importer reads files with this name.
     pub fn reads(&self, file: &str) -> bool {
         let extension = file.rsplit_once('.').map_or("", |(_, e)| e).to_lowercase();
@@ -567,6 +587,11 @@ impl Importer {
     pub fn notes_of(&self, bytes: &[u8]) -> Result<Vec<String>, String> {
         self.notes.as_ref().map_or(Ok(Vec::new()), |notes| notes(bytes))
     }
+}
+
+/// Whether the host gives the parameter of an importer, not the user.
+fn from_host(p: &Param) -> bool {
+    p.name == MANUFACTURERS && p.kind == Kind::Object
 }
 
 /// Reads a file of another system that is imported into the open project (command line and

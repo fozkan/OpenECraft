@@ -156,6 +156,16 @@ Schirms: Mit ihm wird der Schirm allein verschoben, zum Beispiel entlang der Lei
 anderen Beschriftungen vorbei. *Schirmposition zurücksetzen* bringt ihn in die Mitte der
 Linie zurück.
 
+Um einen Schirm anzuschließen, zum Beispiel an die Klemme `-X1:PE`, wird an jedem Ende, an
+dem er aufgelegt ist, das Symbol *Kabelschirm* (Kategorie Black Boxes) platziert, in seinen
+Eigenschaften das Kabel und sein Schirm gewählt und sein Anschlusspunkt verdrahtet. Die
+Verbindungsliste zeigt dann `-W1:SH` nach `-X1:PE`; der Schirm belegt keine Ader und ist kein
+Betriebsmittel. Alle Symbole eines Schirms haben dasselbe Potential. Das Symbol bleibt bei
+seinem Schirm, wenn das Kabel umbenannt wird; eine Kopie hat den Schirm des kopierten Kabels
+oder keinen, wenn das Kabel nicht mitkopiert wird. Die Prüfung meldet ein Symbol ohne Kabel
+oder mit einem Schirm, den es nicht mehr gibt, und einen Schirm, der an anderen Enden
+gezeichnet ist, als für das Kabel eingestellt.
+
 Die Eigenschaften der Linie stehen in der Reihenfolge Daten, Artikel und Darstellung: die
 Daten ihres Kabels mit Funktionstext und Beschreibung, der Artikel des Kabels, gewählt wie
 in *Verbindungen › Kabel*, mit Hersteller, Typnummer und Beschreibung, und die an der Linie
@@ -195,6 +205,8 @@ Feld `cable_definition` verschieben die Texte der Linie; `apply_cable_part` setz
 Artikel des Kabels, `set_properties` seinen Funktionstext (`cable.function_text`).
 Mit `shield`, `shield_dx` und `shield_dy` zeichnet `update_cable_definition` den Schirm und
 setzt seinen Abstand von der Mitte der Linie in mm.
+`set_shield_point` (`id` des Symbols, `cable`, optional `shield`) bindet ein Symbol *Kabelschirm*;
+`place_symbol` mit `cable_shield` und dem Kabel als `tag` platziert es gebunden.
 
 Ein Verbindungsdefinitionspunkt auf einer Leitung legt
 Nummer, Farbe und Querschnitt der ganzen Verbindung und die Ader seiner Leitung fest; eine

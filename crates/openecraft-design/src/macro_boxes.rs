@@ -322,6 +322,11 @@ fn replace(prj: &mut Project, pi: usize, b: &MacroBox, m: &Macro) {
     let old_tags: Vec<(String, crate::geom::P, String, u64)> =
         prj.pages[pi].symbols.iter().filter(|s| old.contains(&s.id) && !s.tag.is_empty()).map(|s| (s.sym.clone(), s.pos - at, s.tag.clone(), s.id)).collect();
     let auxiliary: std::collections::BTreeSet<u64> = prj.pages[pi].symbols.iter().filter(|s| old.contains(&s.id) && s.auxiliary).map(|s| s.id).collect();
+    // The ids of these devices with the properties set for them: a device no symbol shows for a moment loses both.
+    let had: BTreeMap<String, (u64, Vec<_>)> = old_tags
+        .iter()
+        .filter_map(|(_, _, tag, _)| prj.device_id(tag).map(|id| (tag.clone(), (id, prj.property_rows.of_object(id).map(|(prop, index, v)| (prop, index, v.clone())).collect()))))
+        .collect();
     ops::delete(&mut prj.pages[pi], &old);
     let numbering = prj.numbering.clone();
     let known: BTreeSet<String> = prj.unplaced_tags().map(String::from).collect();
@@ -342,6 +347,17 @@ fn replace(prj: &mut Project, pi: usize, b: &MacroBox, m: &Macro) {
             s.set_tag(tag.clone());
         }
     }
+    let mut lost = false;
+    for (tag, (id, rows)) in had {
+        if prj.device_id(&tag) == Some(id) || !prj.pages.iter().flat_map(|pg| &pg.symbols).any(|s| s.tag == tag) {
+            continue;
+        }
+        lost = true;
+        prj.names.insert(tag, id);
+        for (prop, index, value) in rows {
+            prj.property_rows.set(id, prop, index, Some(value));
+        }
+    }
     // The data of the macro the paste filed under the new tag goes with it: a device that has its own keeps that.
     let placed = prj.all_tags();
     back.retain(|from, to| from != to && !known.contains(from) && !placed.contains(from));
@@ -357,6 +373,8 @@ fn replace(prj: &mut Project, pi: usize, b: &MacroBox, m: &Macro) {
                 *owner = to.clone();
             }
         }
+    }
+    if lost || !back.is_empty() {
         prj.sync_device_ids();
     }
     prj.drop_unused_tags(numbering);

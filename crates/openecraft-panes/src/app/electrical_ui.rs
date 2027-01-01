@@ -520,7 +520,7 @@ fn supply_tab(session: &Session, ui: &mut egui::Ui, el: &mut Electrical, tables:
             ui.end_row();
         });
         match tables {
-            Some(t) if t.metric() => ui.weak(tr_fmt!("Current-carrying capacity: {} × IEC 60204-1, table 6", format!("{:.2}", el.conditions.factor()))),
+            Some(t) if t.metric() => ui.weak(tr_fmt!("Current-carrying capacity: {} × IEC 60204-1, table 6; above 120 mm² IEC 60364-5-52, tables B.52.4 and B.52.5", format!("{:.2}", el.conditions.factor()))),
             Some(t) => ui.weak(tr_fmt!("Current-carrying capacity: {}. The values were read by software and not checked by a person against the standard.", t.title())),
             None => ui.weak(conductors::Gap::Tables.title()),
         };

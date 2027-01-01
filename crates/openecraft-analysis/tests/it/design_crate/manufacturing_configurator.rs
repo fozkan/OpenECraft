@@ -99,3 +99,26 @@ fn smallest_fitting_size() {
     assert!(suggest(e, "terminal_box").is_none());
     assert!(suggest(e, "nope").is_none());
 }
+/// Every shape of a cutout is the same after an export and an import, and one the import does not know is left out.
+#[test]
+fn the_shapes_of_cutouts_are_exchanged_with_the_configurator() {
+    use openecraft_core::panel::Enclosure;
+    use openecraft_core::production::{item_opening, CutoutForm, CutoutShape};
+    let mut prj = Project::default();
+    let (w, h) = CutoutShape::Hexagon.size(30.0);
+    // The sizes of the file have one decimal: half of 20.1 is 10.05.
+    let cuts = [(CutoutShape::Rect, 60.0, 40.0, 30.0, 5.0), (CutoutShape::Slot, 60.0, 20.1, 45.0, 0.0), (CutoutShape::Hexagon, w, h, 90.0, 0.0), (CutoutShape::Octagon, 40.0, 40.0, 10.0, 0.0)];
+    let items = cuts.iter().enumerate().map(|(i, &(shape, w, h, angle, radius))| PanelItem { id: i as u64 + 1, kind: ItemKind::Cutout, x: 100.0 * (i + 1) as f32, y: 200.0, w, h, cutout: CutoutForm { shape, angle, radius }, ..Default::default() }).collect();
+    prj.layout.enclosures.push(Enclosure { name: "+CAB1".into(), width: 800.0, height: 1000.0, depth: 300.0, items, ..Default::default() });
+    prj.next_id = 100;
+    let mut file = export(&prj, 0);
+    let mut other = Project::default();
+    let done = import(&mut other, &file.to_string()).unwrap();
+    assert_eq!((done.cutouts, done.skipped), (4, vec![]));
+    let sizes = |prj: &Project| prj.layout.enclosures[0].items.iter().map(|i| item_opening(i).size_text()).collect::<Vec<_>>();
+    assert_eq!(sizes(&other), sizes(&prj));
+    file["enclosure"] = json!("+CAB9");
+    file["machining"] = json!([{ "x": 100, "y": 100, "w": 40, "h": 40, "shape": "star" }, { "x": 200, "y": 100, "w": 40, "h": 40, "radius": 30 }, { "x": 300, "y": 100, "w": 40, "h": 40, "shape": "rectangle" }]);
+    let done = import(&mut other, &file.to_string()).unwrap();
+    assert_eq!((done.cutouts, done.skipped.len()), (1, 2));
+}

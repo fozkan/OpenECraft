@@ -7,7 +7,7 @@ Dimensionado de conductores, cortocircuito y coordinación de protecciones, cál
 **Dimensionado eléctrico** (IEC 60204-1): los hilos situados detrás de un dispositivo de
 protección – desde su lado de carga, a través de contactos principales y relés de
 sobrecarga – deben soportar su corriente asignada (`Current` del artículo, el valor
-superior de un rango de ajuste; intensidad admisible según la tabla 6, método B2); los
+superior de un rango de ajuste; intensidad admisible según la tabla 6, método B1); los
 cables reciben su caída de tensión hasta las cargas aguas
 abajo (√3 para tres conductores, cobre a temperatura de servicio), informe
 *Dimensionado de cables*; la comprobación notifica los hilos y cables demasiado delgados
@@ -19,7 +19,16 @@ sus fases. Una nota de la comprobación indica esa corriente; si la caída de te
 entonces excesiva, el cable queda *no verificado* (no en proyectos NFPA). La intensidad
 admisible se corrige
 según la temperatura ambiente, la agrupación de circuitos (IEC 60364-5-52, B.52.17; un
-número entre dos de la tabla toma el factor del mayor), el aluminio y el aislamiento de XLPE. Un interruptor-seccionador con fusibles equipado con
+número entre dos de la tabla toma el factor del mayor), el aluminio y el aislamiento de XLPE. De 150 a 300 mm²
+rigen los valores de IEC 60364-5-52 (tablas B.52.4 y B.52.5, método B1, tres conductores
+cargados, para 30 °C y corregidos del mismo modo); los mensajes y el informe indican esa
+fuente. Un cable cuenta con el material conductor que indica él mismo o su artículo (datos
+del artículo `Conductor material: Aluminium`) y, si no, con el del proyecto. Una barra de
+un juego de barras del montaje del armario soporta la corriente asignada que indica su
+artículo (`Rated current: 800 A`), sin corrección: un hilo en sus conductores con la
+sección de la barra (`Bar: Cu 30 x 10 mm`: 300 mm²) que no pertenece a ningún cable ni
+tiene tipo de hilo es la barra. Un artículo sin estos datos queda *no verificado*. Un
+interruptor-seccionador con fusibles equipado con
 cuchillas seccionadoras (subgrupo de artículos `Solid link`, el seccionamiento antes y
 después de los transformadores de una medida) solo secciona: no protege nada, no tiene
 selectividad propia y la corriente lo atraviesa; la carga de un cable es la corriente
@@ -195,8 +204,9 @@ punto de alimentación, una corriente de defecto mínima deducida de la máxima,
 protección de la misma sección que los de fase, 40 °C y un solo circuito.
 
 Cada hilo cuenta con su propia sección, un conductor de cable con la que indica su fila en
-el cable y, si no, con la del cable; una sección superior a 120 mm² cuenta con la corriente
-de 120 mm² y no está verificada donde esta no basta. Los conductores en paralelo entre los
+el cable y, si no, con la del cable; una entre dos de las tablas cuenta con la corriente
+de la menor, y una superior a 300 mm² con la de 300 mm² y no está verificada donde esta no
+basta. Los conductores en paralelo entre los
 mismos dos puntos de conexión cuentan juntos si son iguales; si no, no están verificados.
 Los cables en serie detrás de un dispositivo de protección se suman, y cada uno debe
 soportar la energía pasante en su comienzo; donde el dibujo no indica el orden (en paralelo,

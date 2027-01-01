@@ -5,13 +5,10 @@ use crate::geom::p;
 use crate::model::*;
 use crate::parts::{FnKind, FunctionTemplate, PartRef};
 
-/// Data the parts of the demo, the examples, the templates and the project wizard do not state (or the table
-/// of the current-carrying capacity does not have), so that a check cannot verify them: nobody invents the
-/// values. Everything else a check finds there is a mistake in the project.
-const KNOWN_GAPS: [(&str, &str); 8] = [
+/// Data the parts of the demo, the examples, the templates and the project wizard do not state, so that a
+/// check cannot verify them: nobody invents the values. Everything else a check finds there is a mistake in the project.
+const KNOWN_GAPS: [(&str, &str); 6] = [
     ("short_circuit", "{}: not verified, let-through energy for cable {} missing"),
-    ("cable_sizing", "{}: not verified, no current-carrying capacity known for the cross-section {} behind it"),
-    ("cable_sizing", "{}: not verified, no current-carrying capacity known for its cross-section {}"),
     // The motors of the templates have no part yet: their current is only computed from the power.
     ("cable_sizing", "{}: not verified, rated current of the motor {} missing: its overload protection"),
     ("cable_sizing", "{}: not verified, what {} draws is not stated"),

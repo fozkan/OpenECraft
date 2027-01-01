@@ -230,6 +230,7 @@ Accepted as checked on {}	Hyväksytty tarkastetuksi {}
 Accepted messages ({})	Hyväksytyt ilmoitukset ({})
 Accepted messages that are no longer found disappear; the other messages stay as they are	Hyväksytyt ilmoitukset, joita ei enää löydy, katoavat; muut ilmoitukset pysyvät ennallaan
 Acquiring locks for the cable rename…	Haetaan lukituksia kaapelin uudelleennimeämistä varten…
+Across flats	Avainväli
 Active	Aktiivinen
 Actuators on the door	Oven käyttöelimet
 Add I/O point texts	Lisää I/O-pisteen tekstit
@@ -1090,6 +1091,7 @@ Could not prepare the recovery data.	Palautustietoja ei voitu valmistella.
 Could not save the sign-in preference on this device.	Kirjautumisasetusta ei voitu tallentaa tälle laitteelle.
 Counted as 0 kg, no part: {}	Laskettu 0 kg:ksi, ei osaa: {}
 Counted as 0 kg, no weight: {}	Laskettu 0 kg:ksi, ei painoa: {}
+Counter-clockwise, about the middle of the cutout	Vastapäivään aukon keskipisteen ympäri
 Counter-clockwise, e.g. 90 for texts running upwards	Vastapäivään, esim. 90 ylöspäin kulkeville teksteille
 Counting the findings of the safety checks	Lasketaan turvallisuustarkistusten havaintoja
 Country	Maa
@@ -1133,7 +1135,7 @@ Ctrl+click: this one follows too · Backspace: back · Enter or Esc: finish	Ctrl
 Current at maximum power	Virta maksimiteholla
 Current page only	Vain nykyinen sivu
 Current passes through	Virta kulkee läpi
-Current-carrying capacity: {} × IEC 60204-1, table 6	Virrankestoisuus: {} × IEC 60204-1, taulukko 6
+Current-carrying capacity: {} × IEC 60204-1, table 6; above 120 mm² IEC 60364-5-52, tables B.52.4 and B.52.5	Virrankestoisuus: {} × IEC 60204-1, taulukko 6; yli 120 mm²: IEC 60364-5-52, taulukot B.52.4 ja B.52.5
 Current-carrying capacity: {}. The values were read by software and not checked by a person against the standard.	Kuormitettavuus: {}. Arvot on luettu ohjelmallisesti eikä ihminen ole tarkistanut niitä standardia vasten.
 Current-carrying conductors together	Virtaa johtavat johtimet yhdessä
 Current: {} A	Virta: {} A
@@ -1241,6 +1243,7 @@ Delete the released revision {}? The pages it kept are lost; the project goes ba
 Delete the symbol {}?	Poistetaanko symboli {}?
 Delete the workspace {}?	Poistetaanko työtila {}?
 Delete the {} checked parts?	Poistetaanko {} valittua osaa?
+Delete this view	Poista tämä näkymä
 Delete this workspace	Poista tämä työtila
 Delete variant	Poista muunnelma
 Delete zone	Poista vyöhyke
@@ -2610,7 +2613,6 @@ Navigators	Navigaattorit
 Nested in {}	Sisäkkäin laitteessa {}
 Network system	Jakelujärjestelmä
 Neutral exchange file…	Neutraali siirtotiedosto…
-New	Uusi
 New and recent projects, the demo and example projects, the tutorial and what is new	Uudet ja viimeisimmät projektit, demo- ja esimerkkiprojektit, opastus sekä uudet ominaisuudet
 New barrier	Uusi suojus
 New block	Uusi lohko
@@ -2815,6 +2817,7 @@ No rooms in the plant yet	Laitoksessa ei ole vielä tiloja
 No rooms: draw the rooms in the layout space and place luminaires on their ceilings	Ei tiloja: piirrä tilat asettelutilassa ja aseta valaisimet niiden katoille
 No routed wires: place the devices in the panel layout.	Ei reititettyjä johtoja: sijoita laitteet kaappiasennukseen.
 No saved sign-in is available. Sign in with your password.	Tallennettua kirjautumista ei ole. Kirjaudu salasanalla.
+No saved views yet.	Ei vielä tallennettuja näkymiä.
 No saved workspaces yet.	Ei vielä tallennettuja työtiloja.
 No segments yet: add one, or import a CSV / Excel file.	Ei vielä segmenttejä: lisää segmentti tai tuo CSV- / Excel-tiedosto.
 No segments yet: draw them in the plant layout.	Ei vielä osuuksia: piirrä ne laitoksen sijoituskuvaan.
@@ -3297,7 +3300,7 @@ Placeholders	Paikkamerkit
 Placeholders are filled, e.g. a link with {project} and {page}	Paikkamerkit täytetään, esim. linkki, jossa on {project} ja {page}
 Placeholders like {MOTOR} in tags, texts and function texts are filled in when inserting.	Paikkamerkit, kuten {MOTOR}, tunnuksissa, teksteissä ja toimintoteksteissä täytetään lisättäessä.
 Placeholders: {n} counter (counted per value of the rest), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Without {n}, connections with the same text share the number.	Paikkamerkit: {n} laskuri (lasketaan muun tekstin kunkin arvon mukaan), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Ilman merkkiä {n} saman tekstin yhteydet jakavat saman numeron.
-Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	Paikkamerkit: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}
+Placeholders: {ref}, {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}	Paikkamerkit: {ref}, {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}
 Placement schemes	Sijoitteluskeemat
 Placements: {} of {} checked	Sijoitukset: {}/{} valittu
 Places	Paikat
@@ -3910,6 +3913,7 @@ Save to project server: {} – sign in again first	Tallennus projektipalvelimell
 Save to project server: {} – the connection is lost, saving tries again	Tallenna projektipalvelimelle: {} – yhteys on katkennut, tallennus yrittää uudelleen
 Save to project server: {} – the project is being opened again first	Tallennus projektipalvelimelle: {} – projekti avataan ensin uudelleen
 Save under another name…	Tallenna toisella nimellä…
+Save view	Tallenna näkymä
 Save workspace	Tallenna työtila
 Save workspace…	Tallenna työtila…
 Save {} before closing its window.	Tallenna {} ennen ikkunan sulkemista.
@@ -3918,6 +3922,7 @@ Saved in {}, where the command line finds it too	Tallennettu kohteeseen {}, jost
 Saved the properties of {} (revision {})	Projektin {} ominaisuudet tallennettu (revisio {})
 Saved to	Tallennettu kohteeseen
 Saved to the project server (revision {})	Tallennettu projektipalvelimelle (revisio {})
+Saved views	Tallennetut näkymät
 Saved workspaces	Tallennetut työtilat
 Saved {}, but the changes of another program could not be read: {}	{} tallennettu, mutta toisen ohjelman muutoksia ei voitu lukea: {}
 Saved {}. Another program changed files of the project meanwhile ({}): the project was read again with their changes	{} tallennettu. Toinen ohjelma on sillä välin muuttanut projektin tiedostoja ({}): projekti luettiin uudelleen niiden muutoksineen
@@ -4588,6 +4593,7 @@ The bundle moves with the enclosure, and its connectors stand where their device
 The bundle with protections, fixings and connectors in 3D	Johdinnippu suojauksineen, kiinnityksineen ja liittimineen 3D:nä
 The cable changed while this dialog was open. Reopen it to rename the cable.	Kaapeli muuttui tämän valintaikkunan ollessa auki. Avaa ikkuna uudelleen nimetäksesi kaapelin uudelleen.
 The cable ends here; from here on its cores run one by one to their connection points, through the slots of the cable ducts too	Kaapeli päättyy tähän; tästä eteenpäin sen johtimet kulkevat yksitellen liitäntäpisteisiinsä, myös johtokourujen aukkojen kautta
+The cable whose shield this symbol connects	Kaapeli, jonka suojan tämä symboli liittää
 The canvas shows the symbol with these values; what is not there is faint and can still be selected	Piirtoalue näyttää symbolin näillä arvoilla; poissa olevat elementit näkyvät haaleina ja ne voidaan silti valita
 The change request is gone	Muutospyyntöä ei enää ole
 The changes are written in English.	Muutokset on kirjoitettu englanniksi.
@@ -4993,7 +4999,6 @@ The share of the light the glass lets through (light transmittance)	Lasin läpä
 The share of the light the slats reflect	Lamellien heijastaman valon osuus
 The share of the opening its frame and bars take	Karmin ja ristikkojen viemän aukon osuus
 The share of the working plane where the daylight alone is enough in at least half of the hours of use	Työtason osuus, jolla pelkkä päivänvalo riittää vähintään puolella käyttötunneista
-The short and long names of the manufacturers and suppliers	Valmistajien ja toimittajien lyhyet ja pitkät nimet
 The side of {} is open	Kohteen {} puoli on avoin
 The simulation is to start this program to reach a PLC outside it:	Simulaation tulee käynnistää tämä ohjelma tavoittaakseen ulkopuolisen PLC:n:
 The simulation is {} ms behind the clock	Simulaatio on {} ms jäljessä kelloa
@@ -5183,7 +5188,6 @@ UI scale	Käyttöliittymän koko
 US: inches, NFPA symbols and ladder rungs	US: tuumat, NFPA-symbolit ja tikapuun askelmat
 UTC {} h	UTC {} h
 UTC; first at {}	UTC; ensin {}
-Unchanged	Muuttumaton
 Uncheck all	Poista kaikki valinnat
 Under all other wires and cables, on the floor of the duct	Kaikkien muiden johtojen ja kaapelien alle, johtokourun pohjalle
 Under another one…	Toisen alle…

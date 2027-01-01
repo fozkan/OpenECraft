@@ -75,6 +75,7 @@ Create a terminal diagram	Sorkapocsterv készítése
 Create a terminal diagram from a schematic with OpenECraft, the free electrical CAE: place terminals, order the strip and insert the diagram as a page.	Sorkapocsterv készítése kapcsolási rajzból az OpenECrafttal, az ingyenes villamos CAE-vel: sorkapcsok elhelyezése, a léc rendezése és a terv beszúrása oldalként.
 Create the bill of materials of a control cabinet with OpenECraft: assign parts to the devices and the list sums them, with terminals, cables and panel material.	Kapcsolószekrény anyagjegyzéke az OpenECrafttal: rendeljen alkatrészeket a készülékekhez, és a lista összesíti őket, sorkapcsokkal, kábelekkel és szekrényanyaggal.
 Cross-section (mm²)	Keresztmetszet (mm²)
+Cross-sections from 150 to 300 mm² take the values of IEC 60364-5-52, tables B.52.4 and B.52.5, for the same installation method.	A 150 és 300 mm² közötti keresztmetszetek az IEC 60364-5-52 B.52.4 és B.52.5 táblázatának értékeit kapják, azonos fektetési módra.
 Customers and mechanical designers often ask for drawings in their CAD format. OpenECraft writes its pages as DXF or DWG, and reads such drawings as well.	Az ügyfelek és a gépésztervezők gyakran saját CAD-formátumukban kérik a rajzokat. Az OpenECraft DXF vagy DWG formátumban írja ki az oldalait, és be is olvassa az ilyen rajzokat.
 DXF and DWG export	DXF- és DWG-exportálás
 DXF and DWG viewer	DXF- és DWG-megjelenítő

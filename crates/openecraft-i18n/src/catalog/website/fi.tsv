@@ -213,6 +213,7 @@ Create the bill of materials of a control cabinet with OpenECraft: assign parts 
 Cross section inside	Sisäpoikkipinta-ala
 Cross section of the wires and cables	Johtimien ja kaapelien poikkipinta-ala
 Cross-section (mm²)	Poikkipinta-ala (mm²)
+Cross-sections from 150 to 300 mm² take the values of IEC 60364-5-52, tables B.52.4 and B.52.5, for the same installation method.	Poikkipinnat 150–300 mm² saavat IEC 60364-5-52 -standardin taulukoiden B.52.4 ja B.52.5 arvot samalle asennustavalle.
 Current the protective device has to trip at	Virta, jolla suojalaitteen on lauettava
 Current-carrying capacity	Kuormitettavuus
 Curve	Käyrä
@@ -888,7 +889,7 @@ The colours of wire end ferrules after DIN 46228-4, by cross-section.	Päätehol
 The contact 13/14 of -Q2 reports to the input I0.1 that the pump runs; the float switch -BL1 at I0.2 keeps it from running dry.	Kontaktorin -Q2 kosketin 13/14 ilmoittaa tuloon I0.1 pumpun käyvän; uimurikytkin -BL1 tulossa I0.2 estää kuivakäynnin.
 The converter -T1 feeds the motor +FLD-M1 through the terminals -X1. It protects the motor against overload itself, so there is no motor protection switch.	Taajuusmuuttaja -T1 syöttää moottoria +FLD-M1 riviliittimien -X1 kautta. Se suojaa moottoria ylikuormitukselta itse, joten erillistä moottorinsuojakatkaisijaa ei tarvita.
 The converter keeps the starting current near the rated current and lets the pump run at the speed the process needs.	Taajuusmuuttaja pitää käynnistysvirran lähellä nimellisvirtaa ja antaa pumpun käydä prosessin tarvitsemalla nopeudella.
-The current-carrying capacity is the one of IEC 60204-1, table 6, for installation method B2: copper conductors with PVC insulation in a duct or conduit at 40 °C, from 0.75 to 120 mm².	Kuormitettavuus perustuu IEC 60204-1 -standardin taulukkoon 6 asennustavalle B2: PVC-eristeiset kuparijohtimet johdotuskourussa tai asennusputkessa 40 °C:ssa, 0,75–120 mm².
+The current-carrying capacity is the one of IEC 60204-1, table 6, for installation method B1: copper conductors with PVC insulation in a duct or conduit at 40 °C, from 0.75 to 120 mm².	Kuormitettavuus perustuu IEC 60204-1 -standardin taulukkoon 6 asennustavalle B1: PVC-eristeiset kuparijohtimet johdotuskourussa tai asennusputkessa 40 °C:ssa, 0,75–120 mm².
 The curves B, C and D of IEC 60898-1: when the magnetic release trips and what each is used for.	IEC 60898-1:n käyrät B, C ja D: milloin magneettinen laukaisin toimii ja mihin kutakin käytetään.
 The demo could not start in this browser. It needs WebGL and WebAssembly.	Demoa ei voitu käynnistää tässä selaimessa. Se tarvitsee WebGL:n ja WebAssemblyn.
 The device itself is the last level of the product aspect: its letter code after IEC 81346-2 says what it is for, its number tells it apart.	Laite itse on tuoteaspektin viimeinen taso: sen IEC 81346-2:n mukainen kirjaintunnus kertoo, mihin se on tarkoitettu, ja numero erottaa sen muista.

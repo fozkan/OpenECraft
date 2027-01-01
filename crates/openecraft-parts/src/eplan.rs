@@ -528,12 +528,13 @@ pub fn function_templates_from_export(el: &Element) -> Vec<Element> {
 
 /// The part of the properties of one `O117` record of an EPLAN project export (its `P11`
 /// attributes by their numbers, [`PROJECT_FIELDS`]) and its function templates
-/// ([`function_templates_from_export`]); `None` when the record names no part number.
-pub fn from_project_properties(props: &BTreeMap<String, String>, templates: &[Element]) -> Option<Part> {
+/// ([`function_templates_from_export`]), with the manufacturers of a parts database; `None`
+/// when the record names no part number.
+pub fn from_project_properties(props: &BTreeMap<String, String>, templates: &[Element], makers: &Manufacturers) -> Option<Part> {
     let get = |name: &str| {
         PROJECT_FIELDS.iter().find(|(n, _)| *n == name).and_then(|(_, number)| props.get(*number)).map(String::as_str)
     };
-    part_from(&get, templates.iter().collect(), &BUILT_IN)
+    part_from(&get, templates.iter().collect(), makers)
 }
 
 fn part_from<'a>(get: &dyn Fn(&str) -> Option<&'a str>, templates: Vec<&Element>, makers: &Manufacturers) -> Option<Part> {

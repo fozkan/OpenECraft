@@ -48,6 +48,7 @@ A polyline needs at least two points	Murtoviiva tarvitsee vähintään kaksi pis
 A project table asks the global table of the same name for the values it does not list; without it a value it lacks stays as it is	Projektitaulukko kysyy samannimisestä yleisestä taulukosta arvot, joita se ei luettele; ilman tätä puuttuva arvo jää ennalleen
 A report definition named {} exists already	Raporttimääritys nimeltä {} on jo olemassa
 A room asks for a daylight factor it does not reach or has no window to the sky, or the place of the plot is missing for a calculation at a set moment. Fix: add or enlarge windows, lower the daylight factor asked for if the use of the room allows it, or enter latitude and longitude of the reference point.	Huone vaatii päivävalosuhteen, jota se ei saavuta, tai sillä ei ole ikkunaa taivaalle, tai tontin sijainti puuttuu tietyn ajankohdan laskentaa varten. Korjaus: lisää tai suurenna ikkunoita, laske vaadittua päivävalosuhdetta jos huoneen käyttö sallii sen, tai syötä vertailupisteen leveys- ja pituusaste.
+A round cutout, a hexagon and an octagon have one size: give a diameter	Pyöreällä aukolla, kuusikulmiolla ja kahdeksankulmiolla on yksi koko: anna halkaisija
 A routing rule applies to one of these: a wire, a potential, a class, all cables or all wires	Reitityssääntö koskee yhtä näistä: johtoa, potentiaalia, luokkaa, kaikkia kaapeleita tai kaikkia johtoja
 A routing rule needs a cable duct, routing path or door crossing to run through or to avoid	Reitityssääntö tarvitsee johtokourun, reitityspolun tai oven ylityksen, jonka kautta kuljetaan tai jota vältetään
 A row needs a count of at least 1 and takes no label or pins: they are of one symbol	Rivi vaatii määrän vähintään 1 eikä ota label- tai pins-kenttiä: ne kuuluvat yhdelle symbolille
@@ -245,6 +246,7 @@ Bend radius of wires as a multiple of the diameter	Johtojen taivutussäde halkai
 Bends between the segments: angle, e for edgewise, r<radius>, e.g. 90; -90 e; 45 r10	Taivutukset osuuksien välillä: kulma, e syrjälleen, r<säde>, esim. 90; -90 e; 45 r10
 Between column and row when row is shown (default: same as separator; empty string joins them, e.g. /3.4B)	Sarakkeen ja rivin välissä, kun rivi näytetään (oletus: sama kuin erotin; tyhjä merkkijono yhdistää ne, esim. /3.4B)
 Between page and column (default .)	Sivun ja sarakkeen välissä (oletus .)
+Binds a cable shield symbol to a shield of a cable: its connections are those of the shield	Sitoo kaapelin suojan symbolin kaapelin suojaan: sen liitännät ovat suojan liitäntöjä
 Black on white, as printed in black and white	Mustaa valkoisella, kuten mustavalkoisena tulostettuna
 Bold letters	Lihavoidut kirjaimet
 Bonding point	Potentiaalintasauksen liitäntäpiste
@@ -443,6 +445,7 @@ Core designations separated by blanks, e.g. BN BK GY GNYE	Johdintunnukset välil
 Corner of the identifiers: top_left, top_right, bottom_left or bottom_right	Tunnusten kulma: top_left, top_right, bottom_left tai bottom_right
 Corner points in metres	Kulmapisteet metreinä
 Corner points on the mounting plate in mm	Kulmapisteet asennuslevyllä millimetreinä
+Corner radius of a rectangular cutout in mm	Suorakulmaisen aukon kulman säde millimetreinä
 Corners as x,z pairs in mm separated by semicolons, e.g. 0,0; 6000,0; 6000,6000; 3000,6000; 3000,3000; 0,3000	Kulmapisteet x,z-pareina millimetreinä puolipistein erotettuina, esim. 0,0; 6000,0; 6000,6000; 3000,6000; 3000,3000; 0,3000
 Corners of an outline that is no rectangle in mm, on the grid (instead of position and size)	Muun kuin suorakulmaisen ääriviivan kulmat millimetreinä ruudukossa (sijainnin ja koon sijaan)
 Corners of the outline in mm, at least 3, e.g. 0,0 100,0 100,80	Ääriviivan kulmat millimetreinä, vähintään 3, esim. 0,0 100,0 100,80
@@ -490,7 +493,7 @@ Creates, renames or removes a configuration project, which groups PLC stations f
 Creator	Laatija
 Cross reference placed by hand: X offset from the insertion point in mm	Käsin sijoitettu ristiviittaus: X-siirtymä lisäyspisteestä mm
 Cross reference placed by hand: Y offset from the insertion point in mm	Käsin sijoitettu ristiviittaus: Y-siirtymä lisäyspisteestä mm
-Cross reference text of interruption points with placeholders: {ref} (default), {page}, {column}, {device}, {device.short}, {pin}, {label}	Katkospisteiden ristiviittauksen teksti paikkamerkein: {ref} (oletus), {page}, {column}, {device}, {device.short}, {pin}, {label}
+Cross reference text of interruption points with placeholders: {ref} (default), {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}	Katkospisteiden ristiviittauksen teksti paikkamerkein: {ref} (oletus), {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}
 Cross reference: rotation in degrees counter-clockwise (90 reads from bottom to top); without offsets, 90 or 270 on a vertical point lays it along the conductor, another angle turns it about its anchor	Ristiviite: kierto asteina vastapäivään (90 luetaan alhaalta ylös); ilman siirtymiä 90 tai 270 pystysuoralla pisteellä asettaa tekstin johtimen suuntaan, muu kulma kiertää sen ankkurin ympäri
 Cross section, e.g. 0.75 mm²	Poikkipinta-ala, esim. 0.75 mm²
 Cross section, e.g. 1.5 mm²	Poikkipinta-ala, esim. 1.5 mm²
@@ -506,6 +509,7 @@ Cut lengths of tubes rounded up to this step in mm	Putkien katkaisupituudet pyö
 Cut lengths of wires rounded up to this step in mm	Johtojen katkaisupituudet pyöristetään ylöspäin tähän askeleeseen millimetreinä
 Cut lengths rounded up to this step in metres	Katkaisupituudet pyöristetään ylöspäin tähän askeleeseen metreinä
 Cut threads on the machine	Tee kierteet koneella
+Cuts an opening into a face of an enclosure: a rectangle, a round one, a slot, a hexagon or an octagon	Leikkaa aukon kotelon pintaan: suorakulmio, pyöreä, pitkä reikä, kuusikulmio tai kahdeksankulmio
 Cutting allowance per tube end in mm	Katkaisuvara putken päätä kohden millimetreinä
 Cycle time in ms (default: 10)	Kiertoaika millisekunteina (oletus: 10)
 Data length of the inputs in bits	Tulojen datapituus bitteinä
@@ -622,6 +626,7 @@ Devices with parts that are phased out or discontinued, and their change to the 
 Devices, wires, potentials, cables, terminal strips, PLC, panel, fluid, electrical calculations, structure and translations	Laitteet, johdot, potentiaalit, kaapelit, riviliitinrimat, PLC, kaappi, fluidi, sähkölaskelmat, rakenne ja käännökset
 Diameter in mm	Halkaisija millimetreinä
 Diameter of a hole at both ends (0: none)	Reiän halkaisija molemmissa päissä (0: ei reikää)
+Diameter of a round cutout, size across the flats of a hexagon or octagon, in mm	Pyöreän aukon halkaisija, kuusikulmion tai kahdeksankulmion avainväli, millimetreinä
 Diameter of the conductors, mm (default 8)	Johtimien halkaisija, mm (oletus 8)
 Diameter of the rod, mm (default 16)	Tangon halkaisija, mm (oletus 16)
 Dictionary entries of texts that are gone (default: true)	Sanakirjamerkinnät poistuneille teksteille (oletus: true)
@@ -1006,6 +1011,7 @@ Id of the routing rule	Reitityssäännön tunnus
 Id of the second item	Toisen elementin tunnus
 Id of the shape	Muodon ID
 Id of the shield	Suojan ID
+Id of the shield (without it the overall shield, else the only one)	Suojan ID (ilman sitä kokonaissuoja, muuten ainoa suoja)
 Id of the structure box	Rakennekehyksen ID
 Id of the symbol whose texts are the example	Sen symbolin tunnus (ID), jonka tekstit ovat mallina
 Id of the symbol, wire or cable definition line the text belongs to	Sen symbolin, johdon tai kaapelimääritysviivan tunnus (ID), johon teksti kuuluu
@@ -1474,6 +1480,8 @@ Message code, e.g. wires.3f9a1c, or the name of a check	Ilmoituskoodi, esim. wir
 Middle of the PV array in the floor plan of the building (freestanding: in the plant), x in mm	Aurinkopaneelikentän keskikohta rakennuksen pohjapiirroksessa (maa-asennus: laitoksessa), x mm
 Middle of the PV array in the floor plan of the building (freestanding: in the plant), z in mm	Aurinkopaneelikentän keskikohta rakennuksen pohjapiirroksessa (maa-asennus: laitoksessa), z mm
 Middle of the crossing at the hinge, in mm from the top edge of the door	Ylityksen keskipiste saranalla, mm:nä oven yläreunasta
+Middle of the cutout from the left edge of the face in mm	Aukon keskipiste pinnan vasemmasta reunasta millimetreinä
+Middle of the cutout from the top edge of the face in mm	Aukon keskipiste pinnan yläreunasta millimetreinä
 Middle of the front edge of the lowest step in the floor plan of the building, x in mm	Alimman askelman etureunan keskikohta rakennuksen pohjapiirroksessa, x millimetreinä
 Middle of the front edge of the lowest step in the floor plan of the building, z in mm	Alimman askelman etureunan keskikohta rakennuksen pohjapiirroksessa, z millimetreinä
 Middle of the window in the floor plan of the building, x in mm	Ikkunan keskikohta rakennuksen pohjapiirroksessa, x millimetreinä
@@ -1754,7 +1762,6 @@ No section numbered {}	Osiota numerolla {} ei ole
 No segment {} (1 to {})	Osuutta {} ei ole (1–{})
 No shaft {} in {}	Kohteessa {1} ei ole kuilua {0}
 No shape with id {}	Muotoa ID:llä {} ei ole
-No shield {} on cable {}	Kaapelissa {1} ei ole suojaa {0}
 No sky is \"{}\": clear, partly_cloudy or overcast	Ei ole taivasta \"{}\": clear, partly_cloudy tai overcast
 No socket outlet, switch, light or heating element behind {} in the schematic	Piirikaaviossa ei ole pistorasiaa, kytkintä, valaisinta tai lämmityselementtiä kohteen {} takana
 No source {}	Ei lähdettä {}
@@ -1860,7 +1867,9 @@ One pattern in mm, separated by spaces: above 0 a stroke, below 0 a gap, 0 a dot
 One row per printed label instead of a count	Yksi rivi tulostettua merkintäkilpeä kohden määrän sijaan
 Only a Git repository has versions to choose from	Vain Git-tietovarastolla on valittavia versioita
 Only a cable duct can be closed or preferred	Vain johtokouru voidaan sulkea tai asettaa suosituksi
+Only a cutout has a shape, a diameter, a turn and a corner radius	Vain aukolla on muoto, halkaisija, kierto ja kulman säde
 Only a point of a polyline, polygon or spline can be removed, and two points of an open one and three of a closed one stay	Vain murtoviivan, monikulmion tai splinin piste voidaan poistaa; avoimeen jää vähintään kaksi ja suljettuun kolme pistettä
+Only a round cutout, a hexagon and an octagon have a diameter	Vain pyöreällä aukolla, kuusikulmiolla ja kahdeksankulmiolla on halkaisija
 Only a symbol can be copied under another key, that of a shipped symbol: {}	Vain symbolin voi kopioida toisella avaimella, ohjelman mukana tulevan symbolin avaimella: {}
 Only align, distance and offset have an axis	Vain align-, distance- ja offset-rajoitteilla on akseli
 Only arcs and sectors have a start and an end angle	Vain kaarilla ja sektoreilla on alku- ja loppukulma
@@ -2548,6 +2557,7 @@ Several configurations are named {}: give the id	Useilla kokoonpanoilla on nimi 
 Several groups on one page (per_group false): a group starts on a page only where at least this many of its rows, or all of them, fit; 0: the rows run on whatever their group	Useita ryhmiä samalla sivulla (per_group false): ryhmä alkaa sivulla vain, jos vähintään näin monta sen riviä tai kaikki niistä mahtuvat; 0: rivit jatkuvat ryhmästä riippumatta
 Several wires have the number {}: {}	Useilla johdoilla on numero {}: {}
 Shaft: its name	Kuilu: sen nimi
+Shape of a cutout: rect, round, slot, hexagon or octagon	Aukon muoto: rect, round, slot, hexagon tai octagon
 Share of the capacity kept free in percent	Vapaaksi jätettävä kapasiteetin osuus prosentteina
 Share of the opening that frame and bars take, 0 to less than 1	Karmin ja ristikkojen viemän aukon osuus, 0 – alle 1
 Share of the wire's length from its start, 0 to 1	Osuus johdon pituudesta alusta, 0:sta 1:een
@@ -3044,6 +3054,7 @@ The values and the texts that replace them, e.g. {\"PE\": \"green-yellow\"}	Arvo
 The values are texts in the source language: the dictionary translates them and missing_words lists them (text properties only; left out, a redefinition keeps the flag)	Arvot ovat lähdekielisiä tekstejä: sanasto kääntää ne ja missing_words luettelee ne (vain tekstiominaisuudet; pois jätettynä uudelleenmäärittely säilyttää merkinnän)
 The values to set by the name of the field; null removes a value, the others stay	Asetettavat arvot kentän nimen mukaan; null poistaa arvon, muut säilyvät
 The view {} has no group {}	Näkymässä {} ei ole ryhmää {}
+The walls of a room have doors and windows, no cutouts	Huoneen seinissä on ovia ja ikkunoita, ei aukkoja
 The width factor must be from 0.1 to 10	Leveyskertoimen on oltava 0,1–10
 The wire has no length	Yhteydellä ei ole pituutta
 The wire that jumps: vertical or horizontal	Hyppäävä johdin: vertical tai horizontal
@@ -3093,6 +3104,7 @@ Turn about the vertical in degrees, clockwise on the plan	Kierto pystyakselin ym
 Turn about the vertical in degrees, counter-clockwise seen from above	Kääntö pystyakselin ympäri asteina ylhäältä katsottuna vastapäivään
 Turn about the vertical in degrees, counter-clockwise seen from above (90: the fronts face to the right)	Kierto pystyakselin ympäri asteina, ylhäältä katsottuna vastapäivään (90: etupuolet osoittavat oikealle)
 Turn about the vertical in degrees: 0, 90, 180 or 270	Kierto pystyakselin ympäri asteina: 0, 90, 180 tai 270
+Turn of a cutout about its middle in degrees, counter-clockwise	Aukon kierto keskipisteensä ympäri asteina, vastapäivään
 Turns the value a property's format computes into the object's own value (one undo step); reset_property lets the format apply again	Muuttaa ominaisuuden muotoilun laskeman arvon kohteen omaksi arvoksi (yksi kumousaskel); reset_property palauttaa muotoilun jälleen käyttöön
 Two Bézier handle offsets from the wire ends in mm; empty to straighten	Kaksi Bezier-kahvasiirtymää johdinpäistä millimetreinä; tyhjä suoristaa
 Two points needed: the ends or the corners	Tarvitaan kaksi pistettä: päät tai kulmat
@@ -3200,6 +3212,7 @@ Unknown setting {}: use ask, always or never	Tuntematon asetus {}: käytä arvoa
 Unknown setting: {} (all, suggest_safety or none)	Tuntematon asetus: {} (all, suggest_safety tai none)
 Unknown severity {}: give error or warning	Tuntematon vakavuus {}: anna error tai warning
 Unknown shape kind: {} (line, rectangle, circle, ellipse, arc, sector, polyline or polygon)	Tuntematon muototyyppi: {} (line, rectangle, circle, ellipse, arc, sector, polyline tai polygon)
+Unknown shape {}: rect, round, slot, hexagon or octagon	Tuntematon muoto {}: rect, round, slot, hexagon tai octagon
 Unknown shield ends: {}	Tuntemattomat suojavaipan päät: {}
 Unknown shield extent: {}	Tuntematon suojan laajuus: {}
 Unknown side of a rack: {} (front or rear)	Tuntematon räkin puoli: {} (front tai rear)

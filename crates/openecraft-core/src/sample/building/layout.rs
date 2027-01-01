@@ -9,7 +9,7 @@ use crate::panel::{self, Face, ItemKind};
 
 /// Cables: tag, part, length in m, what it connects.
 const CABLES: &[(&str, &str, f32, &str)] = &[
-    ("=GRID-W1", "GEN.CBL-NAYY-4X150", 35.0, "Utility supply"),
+    ("=GRID-W1", "GEN.CBL-NAYY-4X240", 35.0, "Utility supply"),
     ("=GRID-W2", "GEN.CBL-NYY-4X150", 6.0, "Main cable"),
     ("=MD-W11", "GEN.CBL-NYY-5X25", 14.0, "Automation cabinet"),
     ("=MD-W12", "GEN.CBL-NYY-5X35", 16.0, "Battery storage"),

@@ -9,7 +9,7 @@ use openecraft_core::fluid::PortKind;
 use openecraft_core::geom::P;
 use openecraft_core::graphics::{self, LineTypeDef};
 use openecraft_core::model::arrangement::PropLanguages;
-use openecraft_core::model::{DimKind, Junction, JunctionKind, LineEnd, TeeDir, VAnchor};
+use openecraft_core::model::{DimEnd, DimKind, Junction, JunctionKind, LineEnd, TeeDir, VAnchor};
 use openecraft_core::netlist::junctions;
 use openecraft_core::potentials::{Palette, Source, WireProps};
 use openecraft_core::render;
@@ -96,11 +96,16 @@ pub enum Attr {
     WireType(String),
     Class(String),
     DimDirection(DimKind),
+    /// A radius or a diameter: both have the same points.
+    DimRound(DimKind),
     Scale(f32),
     Decimals(u8),
     Unit(String),
     /// Shown instead of the measured value.
     DimText(String),
+    DimPrefix(String),
+    DimSuffix(String),
+    DimEnds(DimEnd),
     Distance(f32),
 }
 
@@ -289,7 +294,7 @@ impl Section {
             Attr::Direction(_) | Attr::Routing(_) | Attr::Dot(_) => Section::Connection,
             Attr::WireColor(_) | Attr::CrossSection(_) | Attr::WireType(_) | Attr::Class(_) => Section::Connection,
             Attr::FunctionText(_) | Attr::Languages(_) => Section::Text,
-            Attr::Mirror(_) | Attr::DimDirection(_) | Attr::Scale(_) | Attr::Decimals(_) | Attr::Unit(_) | Attr::DimText(_) | Attr::Distance(_) => Section::Geometry,
+            Attr::Mirror(_) | Attr::DimDirection(_) | Attr::DimRound(_) | Attr::Scale(_) | Attr::Decimals(_) | Attr::Unit(_) | Attr::DimText(_) | Attr::DimPrefix(_) | Attr::DimSuffix(_) | Attr::DimEnds(_) | Attr::Distance(_) => Section::Geometry,
         }
     }
 }
@@ -569,10 +574,14 @@ fn row_name(attr: &Attr, env: &Env<'_>) -> &'static str {
         Attr::WireType(_) => tr("Wire type"),
         Attr::Class(_) => tr("Connection class"),
         Attr::DimDirection(_) => tr("Direction"),
+        Attr::DimRound(_) => tr("Kind"),
         Attr::Scale(_) => tr("Scale"),
         Attr::Decimals(_) => tr("Decimals"),
         Attr::Unit(_) => tr("Unit"),
         Attr::DimText(_) => tr("Text"),
+        Attr::DimPrefix(_) => tr("Prefix"),
+        Attr::DimSuffix(_) => tr("Suffix"),
+        Attr::DimEnds(_) => tr("Line ends"),
         Attr::Distance(_) => tr("Distance"),
         Attr::Field(_) | Attr::Picture(_) | Attr::RowStep(_) | Attr::Stroke(_) | Attr::Color(_) | Attr::FillColor(_) | Attr::X(..) | Attr::Y(..) => "",
     }
@@ -588,7 +597,10 @@ fn value(ui: &mut egui::Ui, attr: &mut Attr, varies: bool, dir: Option<TeeDir>, 
         Attr::Text(text) | Attr::WireType(text) => typed(ui, text, varies, "", 160.0).changed(),
         Attr::Unit(unit) => typed(ui, unit, varies, "mm", 60.0).changed(),
         Attr::DimText(text) => typed(ui, text, varies, tr("Measured"), 120.0).on_hover_text(tr("Shown instead of the measured value")).changed(),
+        Attr::DimPrefix(text) | Attr::DimSuffix(text) => typed(ui, text, varies, "", 120.0).changed(),
+        Attr::DimEnds(end) => choice(ui, "dimends", end, varies, DimEnd::ALL, |e| super::mounting_views_ui::line_end_title(*e).to_string()),
         Attr::FunctionText(_) | Attr::WireColor(_) | Attr::CrossSection(_) | Attr::Class(_) => wire_value(ui, attr, varies, env),
+        Attr::DimRound(kind) => choice(ui, "dimround", kind, varies, [DimKind::Radius, DimKind::Diameter], |k| dim_title(*k).to_string()),
         Attr::DimDirection(kind) => choice(ui, "dimkind", kind, varies, [DimKind::Aligned, DimKind::Horizontal, DimKind::Vertical], |k| dim_title(*k).to_string()),
         Attr::Scale(scale) => {
             let part = ui.scope(|ui| number(ui, scale, varies, 0.001..=10000.0, |d| d.speed(0.1).prefix("× ")));

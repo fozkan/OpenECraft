@@ -635,7 +635,7 @@ fn an_article_is_imported_in_pieces_as_it_was_at_once() {
         // The server has the shipped catalogs: their parts keep them.
         srv.catalogs.borrow_mut().extend(catalogs.iter().cloned());
         let mut s = session_with(&srv);
-        let r = import_article(&mut s, openecraft_edz::folder::Article::new(&file, &content).unwrap(), piece, None, &mut Default::default()).unwrap();
+        let r = import_article(&mut s, openecraft_edz::folder::Article::new(&file, &content, &openecraft_parts::BUILT_IN).unwrap(), piece, None, &mut Default::default(), &openecraft_parts::BUILT_IN).unwrap();
         let all = srv.files.borrow();
         let mut files: Vec<(String, String, Vec<u8>)> = srv
             .parts
@@ -680,8 +680,8 @@ fn a_catalog_of_many_small_parts_is_imported_with_few_requests() {
     std::fs::write(&file, format!(r#"<?xml version="1.0" encoding="utf-8"?><EplanPxfRoot><partsmanagement>{xml}</partsmanagement></EplanPxfRoot>"#)).unwrap();
     let srv = server();
     let mut s = session_with(&srv);
-    let article = openecraft_edz::folder::Article::new(&file, &std::fs::read(&file).unwrap()).unwrap();
-    let r = import_article(&mut s, article, PIECE, None, &mut Default::default()).unwrap();
+    let article = openecraft_edz::folder::Article::new(&file, &std::fs::read(&file).unwrap(), &openecraft_parts::BUILT_IN).unwrap();
+    let r = import_article(&mut s, article, PIECE, None, &mut Default::default(), &openecraft_parts::BUILT_IN).unwrap();
     assert_eq!(r["imported"], 300);
     let requests = srv.requests.borrow();
     let count = |what: &str| requests.iter().filter(|r| r.contains(what)).count();
@@ -927,4 +927,79 @@ fn the_texts_of_the_quality_gate_are_translated() {
     for &text in openecraft_parts::quality::TEXTS {
         assert_ne!(openecraft_i18n::translate(text, openecraft_i18n::Lang::De), text, "catalog/cli/required.tsv lacks {text:?}");
     }
+}
+
+/// A parts folder and a JSON parts database with the manufacturer `ACME`, Acme Controls.
+fn databases_with_makers(dir: &std::path::Path) -> [std::path::PathBuf; 2] {
+    use openecraft_core::store::parts_folder;
+    let none = Manufacturers::default();
+    let mut list = none.clone();
+    list.set(None, "ACME", "Acme Controls").unwrap();
+    let (folder, file) = (dir.join("parts-db"), dir.join("parts.json"));
+    parts_folder::write(&openecraft_core::fsys::Native, &folder, &[part("X.1", "Contactors")]).unwrap();
+    parts_folder::update_manufacturers(&openecraft_core::fsys::Native, &folder, &none, &list).unwrap();
+    std::fs::write(&file, json!({ "parts": [], "manufacturers": list }).to_string()).unwrap();
+    [folder, file]
+}
+
+#[test]
+fn eplan_symbols_get_the_manufacturers_of_the_parts_database() {
+    let dir = temp_dir("eplan-symbols-makers");
+    let xml = dir.join("acme.xml");
+    std::fs::write(&xml, r#"<partsmanagement><part P_ARTICLE_PARTNR="ACME.K1" P_ARTICLE_MANUFACTURER="ACME"/></partsmanagement>"#).unwrap();
+    let imported = |database: Option<std::path::PathBuf>| {
+        let mut s = new_session();
+        s.parts_database = database;
+        run(&mut s, "import_eplan_symbols", json!({ "path": xml.to_str().unwrap() })).map(|_| s.project().unwrap().parts.iter().find(|p| p.number == "ACME.K1").unwrap().manufacturer.clone())
+    };
+    assert_eq!(imported(None).unwrap(), "ACME");
+    for database in databases_with_makers(&dir) {
+        assert_eq!(imported(Some(database)).unwrap(), "Acme Controls");
+    }
+    // A mistyped name is no database without changes.
+    assert!(imported(Some(dir.join("none.json"))).unwrap_err().contains("none.json"));
+    assert!(imported(Some(dir.clone())).unwrap_err().contains("parts/"));
+}
+
+#[test]
+fn check_parts_uses_the_manufacturers_of_the_checked_database() {
+    let dir = temp_dir("check-parts-makers");
+    let checked = Part { description: "Contactor".into(), manufacturer: "Acme Controls".into(), order_number: "1".into(), type_number: "1".into(), ..part("X.1", "Contactors") };
+    let [folder, file] = databases_with_makers(&dir);
+    openecraft_core::store::parts_folder::write(&openecraft_core::fsys::Native, &folder, std::slice::from_ref(&checked)).unwrap();
+    std::fs::write(&file, json!({ "catalog": { "id": "x" }, "parts": [checked], "manufacturers": { "ACME": "Acme Controls" } }).to_string()).unwrap();
+    let mut s = new_session();
+    for path in [folder, file] {
+        let found = run(&mut s, "check_parts", json!({ "path": path.to_str().unwrap() })).unwrap();
+        assert!(found["findings"][0]["message"].as_str().unwrap().contains("ACME"), "{found}");
+    }
+}
+
+#[test]
+fn the_manufacturers_of_the_chosen_server_are_used() {
+    let dir = temp_dir("server-makers");
+    let xml = dir.join("acme.xml");
+    std::fs::write(&xml, r#"<partsmanagement><part P_ARTICLE_PARTNR="ACME.K1" P_ARTICLE_MANUFACTURER="ACME"/></partsmanagement>"#).unwrap();
+    let args = json!({ "path": xml.to_str().unwrap() });
+    let server = FakeServer::default();
+    let mut s = session_with(&server);
+    run(&mut s, "new_project", json!({})).unwrap();
+    let maker = |s: &Session| s.project().unwrap().parts.iter().find(|p| p.number == "ACME.K1").unwrap().manufacturer.clone();
+    // A server of an older version has no list.
+    let out = run(&mut s, "import_eplan_symbols", args.clone()).unwrap();
+    assert_eq!((maker(&s).as_str(), out.get("manufacturers_error")), ("ACME", None));
+    let mut list = Manufacturers::default();
+    list.set(None, "ACME", "Acme Controls").unwrap();
+    *server.manufacturers.borrow_mut() = Some(list);
+    let mut s2 = session_with(&server);
+    run(&mut s2, "new_project", json!({})).unwrap();
+    run(&mut s2, "import_eplan_symbols", args.clone()).unwrap();
+    assert_eq!(maker(&s2), "Acme Controls");
+    // A server that does not answer holds up no import.
+    let mut s3 = session_with(&server);
+    run(&mut s3, "new_project", json!({})).unwrap();
+    s3.server.endpoint.url = "http://elsewhere".into();
+    let out = run(&mut s3, "import_eplan_symbols", args).unwrap();
+    assert_eq!(maker(&s3), "ACME");
+    assert!(out["manufacturers_error"].is_string(), "{out}");
 }

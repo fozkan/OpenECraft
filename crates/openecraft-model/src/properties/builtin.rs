@@ -660,4 +660,14 @@ pub(super) const ROWS: &[Row] = &[
     r("project.motors_together", tr_const!("The motors behind a protective device run together"), Project, Electrical, Bool, ""),
     r("cable.function_text", tr_const!("Function text"), Cable, General, MultiLine, ""),
     r("cable.size", tr_const!("Cores and cross-section"), Cable, General, Text, "").ro(),
+    // What a new dimension takes (F02.11).
+    r("project.dimension_ends", tr_const!("Line ends of new dimensions"), Project, General, Choice, "").of(&crate::model::DimEnd::KEYS).setting(),
+    r("project.dimension_decimals", tr_const!("Decimal places of new dimensions"), Project, General, Integer, "").setting(),
+    r("project.dimension_spacing", tr_const!("Distance between the lines of a baseline dimension"), Project, General, Real, "mm").setting(),
+    // Which path function text a function takes (F02.13).
+    r("project.path_text", tr_const!("Path function text of a function"), Project, General, Choice, "").of(&crate::text::PathSearch::KEYS).setting(),
+    r("project.path_text_contacts", tr_const!("Path function text of auxiliary functions"), Project, General, Choice, "").of(&crate::text::PathSearch::KEYS).setting(),
+    r("project.path_text_terminals", tr_const!("Path function text of terminals"), Project, General, Choice, "").of(&crate::text::PathSearch::KEYS).setting(),
+    r("project.path_text_plugs", tr_const!("Path function text of plug pins"), Project, General, Choice, "").of(&crate::text::PathSearch::KEYS).setting(),
+    r("project.path_text_plc", tr_const!("Path function text of PLC connection points"), Project, General, Choice, "").of(&crate::text::PathSearch::KEYS).setting(),
 ];

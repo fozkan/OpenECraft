@@ -282,7 +282,7 @@ fn assembly_ratings(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 
 fn size_wires(ctx: &mut Ctx, _: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
-        let changed = sizing::size_wires(prj);
+        let changed = sizing::size_wires(prj, openecraft_core::shortcircuit::rated_bars);
         Ok(json!({ "changed": changed }))
     })
 }
@@ -290,7 +290,7 @@ fn size_wires(ctx: &mut Ctx, _: &Args) -> Result<Value, String> {
 fn electrical_sizing(prj: &Project, _: &Args) -> Result<Value, String> {
     let (nl, open) = (Netlist::build(prj, true), Netlist::build(prj, false));
     let an = Analysis::build(prj);
-    let wires = sizing::wires(prj, &nl, &open);
+    let wires = sizing::wires(prj, &nl, &open, &openecraft_core::shortcircuit::rated_bars(prj, &nl));
     let overloads: Vec<Value> = wires
         .thin
         .iter()

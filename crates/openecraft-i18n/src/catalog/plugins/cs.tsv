@@ -15,6 +15,7 @@ A page type key is lower case letters, digits and _: {}	Klíč typu stránky tvo
 A page type that connects automatically must be analysed	Typ stránky, který spojuje automaticky, musí být vyhodnocován
 A pipe run keeps its corners: remove it and add it anew	Potrubní trasa si ponechává své rohy: odstraňte ji a přidejte znovu
 A report definition named {} exists already	Definice výkazu s názvem {} již existuje
+A round cutout, a hexagon and an octagon have one size: give a diameter	Kruhový výřez, šestiúhelník a osmiúhelník mají jeden rozměr: zadejte průměr
 A routing rule needs a cable duct, routing path or door crossing to run through or to avoid	Pravidlo vedení potřebuje kabelový kanál, trasu vedení nebo přechod dveří, kterým má vést nebo kterému se má vyhnout
 A segment cannot be moved below itself	Segment nelze přesunout pod sebe sama
 A segment needs two different nodes	Úsek potřebuje dva různé uzly
@@ -115,6 +116,7 @@ Bend radius of tubes as a multiple of the diameter	Poloměr ohybu trubek jako n�
 Bend radius of wires as a multiple of the diameter	Poloměr ohybu vodičů jako násobek průměru
 Bends between the segments: angle, e for edgewise, r<radius>, e.g. 90; -90 e; 45 r10	Ohyby mezi úseky: úhel, e pro ohyb na výšku, r<poloměr>, např. 90; -90 e; 45 r10
 Between page and column (default .)	Mezi stránkou a sloupcem (výchozí .)
+Binds a cable shield symbol to a shield of a cable: its connections are those of the shield	Přiřadí symbol stínění kabelu ke stínění kabelu: jeho spojení jsou spojení stínění
 Black on white, as printed in black and white	Černá na bílé, jako při černobílém tisku
 Bonding point	Bod pospojování
 Border around the text	Ohraničení kolem textu
@@ -224,6 +226,7 @@ Core designation	Označení žíly
 Core designation to put it before; without it: at the end	Označení žíly, před kterou ji umístit; bez něj: na konec
 Corner points in metres	Rohové body v metrech
 Corner points on the mounting plate in mm	Rohové body na montážní desce v mm
+Corner radius of a rectangular cutout in mm	Poloměr rohu obdélníkového výřezu v mm
 Corners of the outline in mm, at least 3, e.g. 0,0 100,0 100,80	Rohy obrysu v mm, alespoň 3, např. 0,0 100,0 100,80
 Correction of the time estimate	Korekce odhadu času
 Cost of free air against ducts and routing paths	Cena volného vedení oproti kanálům a trasám vedení
@@ -251,7 +254,7 @@ Creates or replaces a report scheme	Vytvoří nebo nahradí schéma výkazu
 Creator	Autor
 Cross reference placed by hand: X offset from the insertion point in mm	Křížový odkaz umístěný ručně: posun X od bodu vložení v mm
 Cross reference placed by hand: Y offset from the insertion point in mm	Křížový odkaz umístěný ručně: posun Y od bodu vložení v mm
-Cross reference text of interruption points with placeholders: {ref} (default), {page}, {column}, {device}, {device.short}, {pin}, {label}	Text křížového odkazu bodů přerušení se zástupnými symboly: {ref} (výchozí), {page}, {column}, {device}, {device.short}, {pin}, {label}
+Cross reference text of interruption points with placeholders: {ref} (default), {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}	Text křížového odkazu bodů přerušení se zástupnými symboly: {ref} (výchozí), {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}
 Cross reference: rotation in degrees counter-clockwise (90 reads from bottom to top); without offsets, 90 or 270 on a vertical point lays it along the conductor, another angle turns it about its anchor	Křížový odkaz: otočení ve stupních proti směru hodinových ručiček (90 se čte zdola nahoru); bez posunů 90 nebo 270 na svislém bodě uloží text podél vodiče, jiný úhel jej otočí kolem kotvy
 Cross section, e.g. 0.75 mm²	Průřez, např. 0.75 mm²
 Cross section, e.g. 1.5 mm²	Průřez, např. 1.5 mm²
@@ -266,6 +269,7 @@ Cut lengths of tubes rounded up to this step in mm	Délky řezu trubek zaokrouhl
 Cut lengths of wires rounded up to this step in mm	Délky řezu vodičů zaokrouhlené nahoru na tento krok v mm
 Cut lengths rounded up to this step in metres	Délky řezu zaokrouhlené nahoru na tento krok v metrech
 Cut threads on the machine	Řezat závity na stroji
+Cuts an opening into a face of an enclosure: a rectangle, a round one, a slot, a hexagon or an octagon	Vyřízne otvor do plochy skříně: obdélník, kruh, podélný otvor, šestiúhelník nebo osmiúhelník
 Cutting allowance per tube end in mm	Přídavek na řez na každý konec trubky v mm
 Cycle time in ms (default: 10)	Doba cyklu v ms (výchozí: 10)
 Date (YYYY-MM-DD)	Datum (RRRR-MM-DD)
@@ -326,6 +330,7 @@ Devices with parts that are phased out or discontinued, and their change to the 
 Devices, wires, potentials, cables, terminal strips, PLC, panel, fluid, electrical calculations, structure and translations	Přístroje, vodiče, potenciály, kabely, svorkovnice, PLC, rozváděč, tekutiny, elektrické výpočty, struktura a překlady
 Diameter in mm	Průměr v mm
 Diameter of a hole at both ends (0: none)	Průměr otvoru na obou koncích (0: žádný)
+Diameter of a round cutout, size across the flats of a hexagon or octagon, in mm	Průměr kruhového výřezu, rozměr klíče šestiúhelníku nebo osmiúhelníku, v mm
 Diameter of the conductors, mm (default 8)	Průměr vodičů, mm (výchozí 8)
 Diameter of the rod, mm (default 16)	Průměr tyče, mm (výchozí 16)
 Dimension id	Id kóty
@@ -542,6 +547,7 @@ Id of the item it is mounted on, 0 for the face; by default the rail, or for a h
 Id of the panel item (from mounting_list)	ID prvku rozváděče (z mounting_list)
 Id of the path or reservation	ID trasy nebo rezervace
 Id of the region	Id oblasti
+Id of the shield (without it the overall shield, else the only one)	ID stínění (bez něj celkové stínění, jinak jediné)
 Id of the symbol, wire or cable definition line the text belongs to	Id symbolu, vodiče nebo čáry definice kabelu, ke které text patří
 Id of the text	ID textu
 Id of the wire	ID vodiče
@@ -784,6 +790,8 @@ Measuring range or set point	Měřicí rozsah nebo žádaná hodnota
 Message code, e.g. wires.3f9a1c	Kód hlášení, např. wires.3f9a1c
 Middle of the PV array in the floor plan of the building (freestanding: in the plant), x in mm	Střed FV pole v půdorysu budovy (pozemní pole: v zařízení), x v mm
 Middle of the PV array in the floor plan of the building (freestanding: in the plant), z in mm	Střed FV pole v půdorysu budovy (pozemní pole: v zařízení), z v mm
+Middle of the cutout from the left edge of the face in mm	Střed výřezu od levého okraje plochy v mm
+Middle of the cutout from the top edge of the face in mm	Střed výřezu od horního okraje plochy v mm
 Milling feed, mm/min	Posuv frézování, mm/min
 Mirror the symbol	Zrcadlit symbol
 Modification time of the linked file, seconds since 1970	Čas změny propojeného souboru, sekundy od roku 1970
@@ -976,6 +984,8 @@ One end of the connection, e.g. -K1:13	Jeden konec spojení, např. -K1:13
 One end, e.g. -K1:A1	Jeden konec, např. -K1:A1
 One row per printed label instead of a count	Jeden řádek na každý vytištěný štítek místo počtu
 Only a cable duct can be closed or preferred	Uzavřít nebo upřednostnit lze jen kabelový kanál
+Only a cutout has a shape, a diameter, a turn and a corner radius	Tvar, průměr, otočení a poloměr rohu má jen výřez
+Only a round cutout, a hexagon and an octagon have a diameter	Průměr má jen kruhový výřez, šestiúhelník a osmiúhelník
 Only a symbol can be copied under another key, that of a shipped symbol: {}	Pod jiným klíčem, klíčem dodávaného symbolu, lze kopírovat jen symbol: {}
 Only devices on these pages (names separated by commas)	Pouze přístroje na těchto stránkách (názvy oddělené čárkami)
 Only doors and windows open	Otevírají se jen dveře a okna
@@ -1337,6 +1347,7 @@ Sets what the lighting calculation knows of a room: its use or a required illumi
 Sets whether a cable that leaves an enclosure and finds no free gland gets one of its size: in the roof for a device in the room, in the bottom for the field or a cabinet hanging on the wall (on by default)	Nastaví, zda kabel, který opouští skříň a nenajde volnou vývodku, dostane vývodku své velikosti: ve stropě pro přístroj v místnosti, ve dně pro pole nebo skříň zavěšenou na stěně (výchozí zapnuto)
 Settings levels	Úrovně nastavení
 Settings of the project resolved through the program default, company, workstation, user and project levels	Nastavení projektu určená úrovněmi výchozí hodnota programu, firma, pracovní stanice, uživatel a projekt
+Shape of a cutout: rect, round, slot, hexagon or octagon	Tvar výřezu: rect, round, slot, hexagon nebo octagon
 Share of the capacity kept free in percent	Podíl kapacity ponechaný volný v procentech
 Share of the opening that frame and bars take, 0 to less than 1	Podíl otvoru, který zabírají rám a příčky, 0 až méně než 1
 Share of the wire's length from its start, 0 to 1	Podíl délky vodiče od začátku, 0 až 1
@@ -1593,6 +1604,7 @@ The value of {} must be a text, a number or true/false	Hodnota {} musí být tex
 The value; empty removes the project's value	Hodnota; prázdná odstraní hodnotu projektu
 The values are texts in the source language: the dictionary translates them and missing_words lists them (text properties only; left out, a redefinition keeps the flag)	Hodnoty jsou texty ve zdrojovém jazyce: slovník je překládá a missing_words je vypíše (jen textové vlastnosti; při vynechání nová definice příznak zachová)
 The view {} has no group {}	Pohled {} nemá skupinu {}
+The walls of a room have doors and windows, no cutouts	Stěny místnosti mají dveře a okna, ne výřezy
 The width factor must be from 0.1 to 10	Šířkový faktor musí být od 0,1 do 10
 The wire has no length	Spoj nemá délku
 The wire that jumps: vertical or horizontal	Vodič, který přeskakuje: vertical nebo horizontal
@@ -1622,6 +1634,7 @@ Turn about the origin in degrees, counter-clockwise	Natočení kolem původu ve 
 Turn about the vertical in degrees, clockwise on the plan	Otočení kolem svislice ve stupních, ve směru hodinových ručiček v plánu
 Turn about the vertical in degrees, counter-clockwise seen from above (90: the fronts face to the right)	Otočení kolem svislé osy ve stupních, proti směru hodinových ručiček při pohledu shora (90: čela směřují doprava)
 Turn about the vertical in degrees: 0, 90, 180 or 270	Otočení kolem svislice ve stupních: 0, 90, 180 nebo 270
+Turn of a cutout about its middle in degrees, counter-clockwise	Otočení výřezu kolem jeho středu ve stupních, proti směru hodinových ručiček
 Two wires at a connection point share a twin ferrule	Dva vodiče v přípojném bodu sdílejí dvojitou dutinku
 Undoes the last change	Vrátí zpět poslední změnu
 Unit, e.g. A	Jednotka, např. A
@@ -1684,6 +1697,7 @@ Unknown prompt: {}	Neznámý prompt: {}
 Unknown report scheme: {}	Neznámé schéma výkazu: {}
 Unknown segment kind: {}	Neznámý druh úseku: {}
 Unknown separator: {}	Neznámý oddělovač: {}
+Unknown shape {}: rect, round, slot, hexagon or octagon	Neznámý tvar {}: rect, round, slot, hexagon nebo octagon
 Unknown shield ends: {}	Neznámé konce stínění: {}
 Unknown side of a rack: {} (front or rear)	Neznámá strana racku: {} (front nebo rear)
 Unknown side {} (socket or pin)	Neznámá strana {} (socket nebo pin)

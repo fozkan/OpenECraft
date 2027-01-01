@@ -1106,6 +1106,7 @@ Breaking capacity: 100 kA".into();
         ("GEN.CBL-SENS-3X0.34", "Sensor cable M12 3 x 0.34, PUR", "Control cable", 1.6, 0.04, "BN BU BK", "0.34 mm²"),
         ("GEN.CBL-NAYY-4X150", "Power cable NAYY-J 4 x 150 SE 0.6/1 kV, aluminium, for laying in the ground", "Power cable", 14.5, 2.2, "BN BK GY GNYE", "150 mm²"),
         ("GEN.CBL-NAYY-4X240", "Power cable NAYY-J 4 x 240 SE 0.6/1 kV, aluminium, for laying in the ground", "Power cable", 21.5, 3.3, "BN BK GY GNYE", "240 mm²"),
+        ("GEN.CBL-NAYY-4X300", "Power cable NAYY-J 4 x 300 SE 0.6/1 kV, aluminium, for laying in the ground", "Power cable", 27.0, 5.7, "BN BK GY GNYE", "300 mm²"),
         ("GEN.CBL-NYY-5X95", "Power cable NYY-J 5 x 95 SM 0.6/1 kV", "Power cable", 46.0, 5.0, "BN BK GY BU GNYE", "95 mm²"),
         ("GEN.CBL-NYY-5X185", "Power cable NYY-J 5 x 185 SM 0.6/1 kV", "Power cable", 88.0, 9.6, "BN BK GY BU GNYE", "185 mm²"),
         ("GEN.CBL-NYY-4X150", "Power cable NYY-J 4 x 150 SM 0.6/1 kV", "Power cable", 52.0, 6.3, "BN BK GY GNYE", "150 mm²"),
@@ -1125,6 +1126,9 @@ Breaking capacity: 100 kA".into();
         let p = c.add(number, desc, "Cables", subgroup, "W", price, (0.0, 0.0, 0.0, kg), &[]);
         p.quantity_unit = "m".into();
         p.tech_data = format!("Cores: {cores}\nCross-section: {cs}");
+        if desc.contains("aluminium") {
+            p.set_tech_value("Conductor material", Some("Aluminium"));
+        }
     }
     // Flat cables: ribbon cables for IDC connectors (core 1 marked red) and flat
     // cables for festoon systems; the cores lie side by side.

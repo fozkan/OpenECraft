@@ -530,8 +530,11 @@ bleiben, wie sie gespeichert sind. Ein eingebauter Name, der nur anders geschrie
 (`Siemens AG`), gilt weiter für die als `Siemens` gespeicherten Artikel. Die Liste gehört
 zur Artikeldatenbank: Der Artikelordner hält die Änderungen in `manufacturers.json`
 (`{ "ACME": "Acme Controls", "GE": null }`, `null` für einen gelöschten Eintrag), sodass
-spätere eingebaute Codes dazukommen. Der Artikelserver, seine Rechte, die Befehlszeile und
-der Import von EPLAN-Projekten verwenden die eingebauten Codes.
+spätere eingebaute Codes dazukommen. Ein Artikelserver hält eine eigene Liste, die
+*Hersteller* im Parts Manager zeigt und bearbeitet; *In Datenbank laden* übernimmt
+ihre Einträge mit den Artikeln. Der Import von EPLAN-Projekten verwendet die Liste der
+Artikeldatenbank, die Befehlszeile die von `--parts_database` oder des gewählten
+Artikelservers. Die Rechte auf einem Artikelserver richten sich nach den eingebauten Codes.
 
 Ein
 BMEcat-Import baut eine neue Nummer aus dem ersten Wort des Hersteller- oder

@@ -119,6 +119,13 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   todos modos de estas carpetas: un enlace a una carpeta, fuera de la carpeta de proyecto
   o a nada se omite, y la respuesta lo nombra en `left_out`. Lo mismo vale para un archivo
   comprimido.
+- **Archivar y restaurar**: `archive_project --path <archivo>.oecz` admite un `--scope` como una copia (`full`, `without_reports`,
+  `header`, `interactive`); el de una parte lo dice y es un proyecto propio. `archive_info --path <archivo>.oecz
+  --folder <carpeta>` lista, sin escribir nada, qué archivos sustituiría, eliminaría, añadiría o dejaría como están la
+  restauración allí. `restore_archive --path <archivo>.oecz --folder <carpeta>` lo restaura como carpeta de proyecto en una carpeta
+  nueva o vacía; sobre un proyecto solo con `--replace`, que primero mueve ese proyecto al lado de la carpeta como
+  `<carpeta>.before-restore-<fecha>.bak`. Una carpeta con otros archivos, un repositorio git o un proyecto abierto se rechaza, y un
+  agente de IA no sustituye ningún proyecto. La respuesta contiene cada mensaje de la ejecución. En el editor: *Gestión de proyectos › Archivo y versión › Restaurar archivo comprimido…*.
 - **Rescatar un proyecto**: `rescue_project` guarda una copia de un proyecto que no se
   puede guardar o abrir porque contiene números que ningún archivo puede contener (NaN,
   infinito, demasiado grande para el campo). `--path <archivo>` indica un archivo de
@@ -148,6 +155,13 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   de los caracteres.
 - **Autor y fecha de un proyecto nuevo**: `new_project` ahora también admite `--creator`
   y `--date`; vacíos, se mantienen los de la plantilla.
+- **Fabricantes**: `--parts_database <carpeta o archivo>` nombra una carpeta de artículos o una
+  base de datos de artículos JSON cuya [lista de fabricantes](features/parts.md) usan
+  `import_project` e `import_eplan_symbols`, por ejemplo `import_project --path plant.epj
+  --parts_database D:\parts`. Sin la opción usan la lista del servidor de artículos nombrado
+  con `--server` y, si no lo hay, los nombres integrados; si ese servidor no responde, usan los
+  nombres integrados y lo indican en `manufacturers_error`. `check_parts` usa la lista de la
+  carpeta o del archivo que comprueba, `import` y la exportación a EPLAN la del servidor.
 - **Plantillas de proyecto**: `list_project_templates` lista las plantillas incluidas y
   las de la carpeta de plantillas (`--templates <carpeta>`, `OPENECRAFT_TEMPLATES`, si
   no `OpenECraft/data/templates` en la carpeta de datos del usuario, que también usa el

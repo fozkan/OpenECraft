@@ -119,3 +119,11 @@ fn the_confirmed_host_keys_are_taken_out_of_the_arguments() {
     assert_eq!(left, ["open", "p.oecproj"]);
     assert!(host_key_confirmed(&key));
 }
+
+#[test]
+fn the_parts_database_is_an_option_of_every_command() {
+    for words in ["--parts_database parts import_project --path a.epj", "import_project --parts-database parts --path a.epj"] {
+        let inv = parse(&argv(words)).unwrap();
+        assert_eq!((inv.options.parts_database.as_deref(), inv.params.len()), (Some("parts"), 1));
+    }
+}

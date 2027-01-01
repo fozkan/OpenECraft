@@ -20,7 +20,7 @@ Add language	Přidat jazyk
 Add marked parts to the parts database ({})	Přidat označené artikly do databáze artiklů ({})
 Add restricted area	Přidat zakázanou oblast
 Add to the parts database	Přidat do databáze artiklů
-Added or changed by you	Přidáno nebo změněno vámi
+Added or changed	Přidáno nebo změněno
 Adds the macros of the file to the macro library	Přidá makra ze souboru do knihovny maker
 All parts are up to date	Všechny artikly jsou aktuální
 Already in the parts database	Již v databázi artiklů
@@ -44,7 +44,6 @@ Connection sizes	Velikosti připojení
 Copy report	Kopírovat hlášení
 Copy screenshot	Kopírovat snímek obrazovky
 Copy symbols into the part	Kopírovat symboly do artiklu
-Corner radius	Poloměr rohu
 Could not save the screenshot: {}	Snímek obrazovky nelze uložit: {}
 Create from the 3D model	Vytvořit z 3D modelu
 Cut-out	Výřez
@@ -161,8 +160,10 @@ Save screenshot…	Uložit snímek obrazovky…
 Save the file	Uložit soubor
 Saved part {}	Artikl {} uložen
 Saved the library {}	Knihovna {} uložena
+Saved the manufacturers	Výrobci uloženi
 Saves the sign-in securely for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Bezpečně uloží přihlášení pro tohoto uživatele počítače; používají ho OpenECraft, příkazový řádek a MCP. Odhlášení ho odstraní.
 Saving favorites…	Ukládání oblíbených…
+Saving the manufacturers…	Ukládání výrobců…
 Saving {}…	Ukládání {}…
 Scale to the width of the part	Přizpůsobit šířce artiklu
 Scale ×	Měřítko ×

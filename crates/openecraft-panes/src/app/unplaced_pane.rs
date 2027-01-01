@@ -133,7 +133,7 @@ impl UnplacedPane {
                         let count: usize = devices.iter().map(|d| d.1.len()).sum();
                         openecraft_ui::tree::node(ui, egui::CollapsingHeader::new(RichText::new(tr_fmt!("{} ({})", title, count)).strong()).default_open(true), title, |ui| {
                             for (tag, items) in &devices {
-                                openecraft_ui::tree::node(ui, egui::CollapsingHeader::new(RichText::new(format!("{tag}  ({})", items.len())).monospace()), (title, tag), |ui| {
+                                let mut entries = |ui: &mut egui::Ui| {
                                     let shut = kept(sections, |l| l.symbols(tag));
                                     for u in items {
                                         if let Some(why) = shut {
@@ -148,7 +148,13 @@ impl UnplacedPane {
                                         }
                                         menu.end(ui);
                                     }
-                                });
+                                };
+                                // Potentials are of no device: no level of its own without a name.
+                                if tag.is_empty() {
+                                    entries(ui);
+                                } else {
+                                    openecraft_ui::tree::node(ui, egui::CollapsingHeader::new(RichText::new(format!("{tag}  ({})", items.len())).monospace()), (title, tag), entries);
+                                }
                             }
                             if devices.is_empty() {
                                 ui.weak(tr("(no entries)"));

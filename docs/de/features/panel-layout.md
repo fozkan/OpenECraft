@@ -316,6 +316,20 @@ und Koordinaten und die Größen auf Montageplanseiten. Eingabefelder für Grö�
 Befehle: `add_panel_dimension`, `edit_panel_dimension`, `delete_panel_dimension`,
 `list_panel_dimensions` und `set_layout_units`.
 
+*Layoutbereich › Ansicht › Gespeicherte Ansichten* legt Ansichten der 3D-Ansicht im Projekt
+ab: Geben Sie einen Namen ein und klicken Sie auf *Ansicht speichern*. Eine Ansicht enthält
+ihr Gehäuse, Richtung und Ort, von denen aus geschaut wird, und was unter *Anzeigen*
+eingeschaltet ist; ein Klick auf ihren Namen stellt all das wieder her. Mit dem Stern führt
+*Start* am Ansichtswürfel zu dieser Ansicht, solange ihr Gehäuse gezeigt wird.
+
+*Anzeigen › Schnitt in 3D* schneidet die 3D-Ansicht an einer Ebene auf: Wählen Sie unten in
+der Ansicht ihre Achse, ziehen Sie den Schieber, und nehmen Sie *Andere Seite* für den Rest.
+Was geschnitten ist, zeigt sein Inneres in Rot. Angeklickt wird nur, was übrig ist. Eine
+gespeicherte Ansicht behält den Schnitt.
+
+Befehle: `save_layout_view`, `set_layout_view`, `delete_layout_view` und
+`list_layout_views`.
+
 ## Kollisions- und Grenzprüfungen
 
 Überlappungen, außerhalb der Platte, zu tief für das Gehäuse einschließlich eines
@@ -445,6 +459,18 @@ gedrehter bleibt auf dem Flügel unter seiner Mitte und wird von Hand gemacht. D
 Konfiguration für den Gehäusehersteller (`export_enclosure_configuration`) listet die
 Flügel (`door_leaves`) und für alles auf der Tür seinen Flügel und seinen Platz darauf
 (`leaf`, `leaf_x`); der Import liest sie zurück.
+
+Ein Ausschnitt im Schaltschrankaufbau ist rechteckig, rund, ein Langloch, ein Sechseck oder ein
+Achteck (*Form* in seinen Eigenschaften). Ein Rechteck kann einen *Eckenradius* haben und jeder
+Ausschnitt außer einem runden eine *Drehung* um seine Mitte; Sechseck und Achteck erhalten ihre
+Größe als *Schlüsselweite*. Die Seite des Montageaufbaus, das Bohrbild, die NC-Daten und die
+Programme zeigen die Form; die 3D-Ansicht zeigt nur Breite und Höhe. Die Befehle sind
+`place_cutout` (nach der Mitte) und `set_panel_item` (`shape`, `diameter`, `angle`, `radius`).
+
+Gedrehte Ausschnitte und solche mit runden Ecken werden entlang ihrer Kontur gefräst, mit dem
+dicksten Werkzeug, das in die Ecken passt; eine Stanzmaschine nibbelt sie mit einem runden
+Stempel oder nimmt den rechteckigen Stempel der Größe. Ist jedes Werkzeug für den Eckenradius
+zu dick, sagen der Plan und die Prüfung, welchen Radius die Ecken erhalten.
 
 ## Virtuelle Verdrahtung und Füllgrade der Kabelkanäle
 

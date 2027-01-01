@@ -139,17 +139,19 @@ pub struct ViewCube {
     /// The buttons beside the cube: turn left and right, home and (with `fit`) fit.
     pub buttons: bool,
     pub fit: bool,
+    /// Home goes to a view the user chose, which its button says.
+    pub own_home: bool,
 }
 
 impl ViewCube {
     /// The cube with labels and buttons of the large 3D views.
     pub fn full() -> Self {
-        ViewCube { half: 26.0, labels: true, buttons: true, fit: true }
+        ViewCube { half: 26.0, labels: true, buttons: true, fit: true, own_home: false }
     }
 
     /// A small cube without labels and buttons (previews).
     pub fn compact() -> Self {
-        ViewCube { half: 10.0, labels: false, buttons: false, fit: false }
+        ViewCube { half: 10.0, labels: false, buttons: false, fit: false, own_home: false }
     }
 
     /// Offset of the buttons from the centre, along both axes.
@@ -189,7 +191,7 @@ impl ViewCube {
             let mut buttons = vec![
                 (Icon::TurnLeft, vec2(-o, -o), tr("Turn the view 90° to the left"), Action::Turn(1)),
                 (Icon::TurnRight, vec2(o, -o), tr("Turn the view 90° to the right"), Action::Turn(-1)),
-                (Icon::Home, vec2(-o, o), tr("Isometric view, everything shown"), Action::Home),
+                (Icon::Home, vec2(-o, o), if self.own_home { tr("The saved view chosen for Home") } else { tr("Isometric view, everything shown") }, Action::Home),
             ];
             if self.fit {
                 buttons.push((Icon::Fit, vec2(o, o), tr("Show everything (Home)"), Action::Fit));

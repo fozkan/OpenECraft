@@ -2,7 +2,7 @@
  "id": "iec60204-1",
  "standard": "IEC 60204-1",
  "edition": "",
- "note": "The values the program has always used: copper, PVC, one circuit. The edition and the installation method (the program named B2) are not established.",
+ "note": "The values the program has always used: copper, PVC, one circuit. The edition is not established. The values are those of installation method B1 (120 mm²: 208 A; B2 would be 179 A).",
  "rules": "iec60204-1",
  "columns": [70],
  "ambient": 40,

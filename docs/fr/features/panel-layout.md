@@ -311,6 +311,19 @@ Les champs de saisie des tailles et la vue 3D restent en mm, l'unité enregistr�
 Commandes : `add_panel_dimension`, `edit_panel_dimension`, `delete_panel_dimension`,
 `list_panel_dimensions` et `set_layout_units`.
 
+*Espace de montage › Affichage › Vues enregistrées* conserve des vues de la vue 3D dans le
+projet : saisissez un nom et cliquez sur *Enregistrer la vue*. Une vue contient son armoire,
+la direction et l'endroit d'où l'on regarde et ce que *Afficher* a activé ; un clic sur son
+nom rétablit le tout. Avec l'étoile, *Accueil* du cube de vue mène à cette vue tant que son
+armoire est affichée.
+
+*Afficher › Coupe en 3D* ouvre la vue 3D selon un plan : choisissez son axe en bas de la vue,
+faites glisser le curseur, et prenez *Autre côté* pour voir le reste. Ce qui est coupé montre
+son intérieur en rouge. Seul ce qui reste se clique. Une vue enregistrée conserve la coupe.
+
+Commandes : `save_layout_view`, `set_layout_view`, `delete_layout_view` et
+`list_layout_views`.
+
 ## Contrôles de collision et de limites
 
 Chevauchements, hors de la plaque, trop profond pour l'armoire compte tenu d'un
@@ -439,6 +452,18 @@ ronde ou tournée reste sur le vantail sous son milieu et est faite à la main. 
 configuration pour le fabricant de l'armoire (`export_enclosure_configuration`) liste
 les vantaux (`door_leaves`) et, pour tout ce qui est sur la porte, son vantail et sa
 place sur lui (`leaf`, `leaf_x`) ; l'import les relit.
+
+Une découpe dans l'implantation est un rectangle, ronde, un trou oblong, un hexagone ou un octogone
+(*Forme* dans ses propriétés). Un rectangle peut avoir un *Rayon d'angle*, et toute découpe sauf
+une ronde une *Rotation* autour de son milieu ; un hexagone et un octogone prennent leur taille
+*Sur plats*. La page d'implantation, le plan de perçage, les données CN et les programmes
+montrent la forme ; la vue 3D ne montre que la largeur et la hauteur. Les commandes sont
+`place_cutout` (par son milieu) et `set_panel_item` (`shape`, `diameter`, `angle`, `radius`).
+
+Les découpes tournées et celles aux angles arrondis sont fraisées le long de leur contour,
+avec l'outil le plus épais qui entre dans les angles ; une poinçonneuse les grignote avec un
+poinçon rond ou prend le poinçon rectangulaire de la taille. Si chaque outil est trop épais
+pour le rayon d'angle, le plan et le contrôle disent quel rayon les angles reçoivent.
 
 ## Câblage virtuel et taux de remplissage des goulottes
 

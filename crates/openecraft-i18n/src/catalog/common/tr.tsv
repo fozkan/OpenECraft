@@ -11,6 +11,7 @@
 3D routing	3D yönlendirme
 3D view	3B görünüm
 A connection class needs a name	Bir bağlantı sınıfının adı olmalıdır
+A cutout needs a width and a height	Kesim için genişlik ve yükseklik gerekir
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	Bir armatür yalnızca ışık akısından hesaplanır: parçasına bir ışık dağılımı verin
 A motion named {} already exists	{} adlı bir hareket zaten var
 A routing path needs {} points at least	Bir yönlendirme yolu en az {} nokta gerektirir
@@ -148,6 +149,7 @@ Contact voltage UB (V)	Dokunma gerilimi UB (V)
 Contactor	Kontaktör
 Contacts bounce when they close	Kontaklar kapanırken sıçrar
 Content	İçerik
+Contents	İçerik
 Control	Kumanda
 Control voltage	Kumanda gerilimi
 Controller	Kontrolör
@@ -157,6 +159,7 @@ Copper bars	Bakır baralar
 Core	Damar
 Cores	Damarlar
 Corner	Köşe
+Corner radius	Köşe yarıçapı
 Cost of running closer than the segregation distance	Ayırma mesafesinden daha yakın geçmenin maliyeti
 Count	Adet
 Counterpart	Karşı parça
@@ -479,6 +482,7 @@ Name of the template	Şablonun adı
 Name of the title block	Antedin adı
 Net	Ağ
 Never	Hiçbir zaman
+New	Yeni
 New accessory list	Yeni aksesuar listesi
 New group	Yeni grup
 New installation	Yeni tesisat
@@ -953,6 +957,7 @@ The reference point of the plot has no latitude and longitude: the sun cannot be
 The required values are not reached	Gerekli değerlere ulaşılmadı
 The required values are reached	Gerekli değerlere ulaşıldı
 The scheme needs a name	Şema için bir ad gerekli
+The short and long names of the manufacturers and suppliers	Üreticilerin ve tedarikçilerin kısa ve uzun adları
 The sign-in was cancelled	Oturum açma iptal edildi
 The symbol is placed in the project	Sembol projede kullanılıyor
 The template has no parameter {}	Şablonda {} parametresi yok

@@ -11,6 +11,7 @@
 3D routing	3D 布线
 3D view	3D 视图
 A connection class needs a name	连接类别需要名称
+A cutout needs a width and a height	开孔需要宽度和高度
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	灯具仅根据其光通量计算：请为其部件指定配光
 A motion named {} already exists	名为 {} 的运动已存在
 A routing path needs {} points at least	布线路径至少需要 {} 个点
@@ -143,6 +144,7 @@ Contact voltage UB (V)	接触电压 UB (V)
 Contactor	接触器
 Contacts bounce when they close	触点闭合时弹跳
 Content	内容
+Contents	内容
 Control	控制
 Control voltage	控制电压
 Controller	控制器
@@ -152,6 +154,7 @@ Copper bars	铜排
 Core	芯线
 Cores	芯线
 Corner	角
+Corner radius	圆角半径
 Cost of running closer than the segregation distance	布线距离小于隔离距离时的成本
 Count	数量
 Cover sheet	封面
@@ -470,6 +473,7 @@ Name of the template	模板名称
 Name of the title block	标题栏名称
 Net	网络
 Never	从不
+New	新建
 New group	新建组
 New installation	新安装
 New name	新名称
@@ -935,6 +939,7 @@ The reference point of the plot has no latitude and longitude: the sun cannot be
 The required values are not reached	未达到要求值
 The required values are reached	已达到要求值
 The scheme needs a name	方案需要名称
+The short and long names of the manufacturers and suppliers	制造商和供应商的简称和全称
 The sign-in was cancelled	登录已取消
 The symbol is placed in the project	该符号已在项目中使用
 The template has no parameter {}	模板没有参数 {}

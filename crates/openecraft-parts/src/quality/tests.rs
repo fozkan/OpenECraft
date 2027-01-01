@@ -187,7 +187,7 @@ fn real_manufacturer_numbers_keep_special_characters_and_dots() {
         assert!(!part.order_number.is_empty() && !part.type_number.is_empty(), "{}", part.number);
         assert!(number_problems(&part.number).is_empty(), "{}", part.number);
         assert_eq!(problems(part, &[], true), Vec::<String>::new(), "{}", part.number);
-        assert_eq!(consistency(part, true), Vec::new(), "{}", part.number);
+        assert_eq!(consistency(part, true, &BUILT_IN), Vec::new(), "{}", part.number);
         assert_eq!(check_parts(std::slice::from_ref(part), true), Vec::new(), "{}", part.number);
         let stem = crate::part_file::stem(&part.number);
         let names: Vec<&str> = stem.split('/').collect();
@@ -475,4 +475,17 @@ fn discrepancy_texts_are_listed() {
     for text in [DISCREPANCY_FIELD, DISCREPANCY_FIELD_CONTROL, DISCREPANCY_FIELD_UNKNOWN, DISCREPANCY_FIELD_TWICE, DISCREPANCY_SOURCES, DISCREPANCY_VALUE, DISCREPANCY_VALUE_CONTROL, DISCREPANCY_SOURCE_CONTROL, DISCREPANCY_URL, DISCREPANCY_URL_LEN, DISCREPANCY_MANY, DISCREPANCY_SOURCES_MANY, DISCREPANCY_REASON, DISCREPANCY_DATE] {
         assert!(TEXTS.contains(&text), "{text}");
     }
+}
+
+#[test]
+fn the_prefix_and_the_spelling_follow_the_manufacturers_of_the_parts_database() {
+    let mut makers = Manufacturers::default();
+    makers.set(None, "ACM", "Acme Controls").unwrap();
+    let part = Part { number: "XYZ.K1".into(), manufacturer: "Acme Controls".into(), order_number: "K1".into(), type_number: "K1".into(), ..good() };
+    let of = |part: &Part, makers: &Manufacturers| -> Vec<&'static str> { check_parts_with(std::slice::from_ref(part), false, makers).into_iter().map(|(_, f)| f.template).collect() };
+    assert_eq!(of(&part, &makers), [PREFIX_MISMATCH]);
+    assert_eq!(of(&part, &BUILT_IN), [""; 0]);
+    let spelled = Part { number: "ACM.K1".into(), manufacturer: "ACME controls".into(), ..part };
+    assert_eq!(of(&spelled, &makers), [SPELLING]);
+    assert_eq!(of(&spelled, &BUILT_IN), [""; 0]);
 }

@@ -55,6 +55,7 @@ A region has at most {} corners	영역의 꼭짓점은 최대 {}개입니다
 A region needs at least 3 corners	영역에는 최소 3개의 꼭짓점이 필요합니다
 A room goes before or after another room	방은 다른 방의 앞이나 뒤로만 이동할 수 있습니다
 A room needs at least four walls	방에는 벽이 4개 이상 필요합니다
+A round cutout has no turn and no corner radius	원형 컷아웃에는 회전과 모서리 반경이 없습니다
 A section number consists of letters and digits and does not start with 0	구역 번호는 문자와 숫자로 이루어지며 0으로 시작하지 않습니다
 A section number must not be empty or contain a dot	구역 번호는 비어 있거나 점을 포함할 수 없습니다
 A task area is at least 100 mm wide and deep	작업 영역의 너비와 깊이는 최소 100 mm입니다
@@ -231,6 +232,8 @@ Cable gland	케이블 글랜드
 Cable ladder	케이블 래더
 Cable marker	케이블 마커
 Cable route	케이블 경로
+Cable shield	케이블 실드
+Cable shield on page {}: no cable is chosen	페이지 {}의 케이블 실드: 선택된 케이블이 없습니다
 Cable sizing	케이블 사이징
 Cable sizing (voltage drop)	케이블 선정(전압 강하)
 Cable ties	케이블 타이
@@ -245,6 +248,8 @@ Cable {} already exists	케이블 {}이(가) 이미 있습니다
 Cable {} carries analogue signals of {} and must be shielded	케이블 {0}은(는) {1}의 아날로그 신호를 전달하므로 차폐되어야 합니다
 Cable {} carries power and signal conductors together	케이블 {}이(가) 전력 도체와 신호 도체를 함께 전달합니다
 Cable {} defined {} times	케이블 {0}이(가) {1}번 정의됨
+Cable {} has no shield: add one first	케이블 {}에 실드가 없습니다: 먼저 추가하세요
+Cable {} has several shields: give the id of one	케이블 {}에 실드가 여러 개 있습니다: 하나의 ID를 지정하세요
 Cable {} is a {} cable on a {} connection	케이블 {0}은(는) {2} 연결에 사용된 {1} 케이블입니다
 Cable {} is used for {} bus connections	케이블 {0}이(가) 버스 연결 {1}개에 사용됨
 Cable {} needs a bend radius of {} mm, drag chain {} has {} mm	케이블 {}에는 {} mm의 굽힘 반경이 필요하지만 케이블 체인 {}은(는) {} mm입니다
@@ -371,7 +376,6 @@ Contactor main contacts KM (GOST)	접촉기 주접점 KM(GOST)
 Contactor main contacts MC (JIS)	접촉기 주접점 MC(JIS)
 Contacts	접점
 Contacts of relays, contactors and timers	릴레이, 접촉기 및 타이머의 접점
-Contents	내용
 Continued on the next page	다음 페이지에 계속
 Contractor	계약자
 Control cabinet	제어반
@@ -429,6 +433,7 @@ Creation date	작성 날짜
 Cross reference display	상호 참조 표시
 Cross-section of the motor circuit	모터 회로의 단면적
 Cross-section {} carries {} A, less than the {} A of {}	단면적 {0}의 허용 전류 {1} A가 {3}의 {2} A보다 작습니다
+Cross-section {} carries {} A, less than the {} A of {} ({})	단면적 {0}의 허용 전류 {1} A가 {3}의 {2} A보다 작습니다 ({4})
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	페이지 {}의 교차가 연결선과 맞지 않습니다: 네 방향 모두에 연결선이 필요하며 그 지점에 접속점이 없어야 합니다
 Current capacity (A)	허용 전류(A)
 Current consumption	소비 전류
@@ -852,6 +857,7 @@ Heating element	발열체
 Heating element three-phase	3상 발열체
 Heating, ventilation and air conditioning	난방, 환기 및 공조
 Height of the room	방의 높이
+Hexagon	6각형
 Hide the axis triad of the 3D view	3D 보기의 좌표축 숨기기
 High-risk task area	고위험 작업 영역
 Higher-level product (-)	상위 제품 (-)
@@ -1364,6 +1370,7 @@ Numbers (1, 2, 3)	숫자(1, 2, 3)
 OK, Not OK or Not applicable	OK, 불합격 또는 해당 없음
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	개체는 회로도, 개요 또는 그래픽 페이지에만 복사됩니다. 페이지 {}은(는) 그중 어느 것도 아닙니다
 Observer {}	관찰자 {}
+Octagon	8각형
 Office	사무실
 Ohm	옴
 Ohmmeter	저항계
@@ -1377,6 +1384,7 @@ One-way flow control valve	일방향 유량 제어 밸브
 Only a luminaire on the ceiling hangs below it	천장의 조명기구만 아래로 매달 수 있습니다
 Only a luminaire on the ceiling is moved on the floor plan	천장의 조명기구만 평면도에서 이동할 수 있습니다
 Only a place on the line of the rail takes an offset	레일의 선 위의 위치에만 거리를 지정할 수 있습니다
+Only a rectangular cutout has a corner radius	사각형 컷아웃에만 모서리 반경이 있습니다
 Only another enclosure can be bayed there	그곳에는 다른 외함만 연결할 수 있습니다
 Only devices are mounted on a rail	레일에는 기기만 장착됩니다
 Only revisions that are not released can be submitted	릴리스되지 않은 개정만 제출할 수 있습니다
@@ -1856,6 +1864,7 @@ Routing list (3D)	배선 경로 목록(3D)
 Routing rule {}: nothing it applies to runs over the door hinge of the {}, step {} is skipped	배선 경로 규칙 {}: 적용 대상 중 다음 위치의 힌지를 지나는 것이 없습니다: {}. 단계 {}을(를) 건너뜁니다
 Routing rule {}: the cable duct, routing path or door crossing of step {} is gone, the step is skipped	배선 경로 규칙 {}: 단계 {}의 케이블 덕트, 배선 경로 또는 도어 통과부가 없어져 이 단계를 건너뜁니다
 Routing rule {}: the wire {} does not run over the door hinge of the {}, step {} is skipped	배선 경로 규칙 {}: 전선 {}은(는) 다음 위치의 힌지를 지나지 않습니다: {}. 단계 {}을(를) 건너뜁니다
+Row without a key not taken: {}	키가 없는 행은 가져오지 않음: {}
 Row {} not found	행 {}을(를) 찾을 수 없음
 Row {}: no job	{}행: 작업 없음
 Row {}: unknown status {}	{}행: 알 수 없는 상태 {}
@@ -2011,6 +2020,7 @@ Slats are tilted by -90 to 90 degrees	슬랫의 기울기는 -90~90도입니다
 Slats reflect 0 to less than 1 of the light	슬랫은 빛의 0 이상 1 미만을 반사합니다
 Sliding to the left	왼쪽으로 미닫이
 Sliding to the right	오른쪽으로 미닫이
+Slotted hole	슬롯 구멍
 Smallest (lx)	최소 (lx)
 Smoke alarm	연기 감지기
 Smoke detector	연기 감지기
@@ -2134,6 +2144,7 @@ Switchgear assembly {}	배전반 {}
 Switching frequency	개폐 빈도
 Switching output	스위칭 출력
 Symbol {} belongs to no device: it is no placement of a function	심볼 {}은(는) 어떤 장치에도 속하지 않습니다: 기능의 배치가 아닙니다
+Symbol {} is no cable shield	심볼 {}은(는) 케이블 실드가 아닙니다
 Symbol {} of the standard {} has another function than the shipped one it replaces: the nets of its pages may differ	심벌 {}(표준 {})의 기능이 대체하는 기본 제공 심벌과 다릅니다. 배치된 페이지의 네트가 달라질 수 있습니다
 Symbol {} of the standard {} has other connection points than the shipped one it replaces: wires may no longer reach it	심벌 {}(표준 {})의 연결점이 대체하는 기본 제공 심벌과 다릅니다. 전선이 더 이상 닿지 않을 수 있습니다
 Symbol {} of the standard {} joins its connection points in another way than the shipped one it replaces: the nets of its pages may differ	심벌 {}(표준 {})이(가) 연결점을 연결하는 방식이 대체하는 기본 제공 심벌과 다릅니다. 배치된 페이지의 네트가 달라질 수 있습니다
@@ -2207,6 +2218,7 @@ The connection point at {} has no name.	{}의 연결 지점에 이름이 없습�
 The conveyor after its first release: a released and locked revision, changes marked since, review comments with redlining, a change request, revision B in the approval workflow and a baseline to compare with.	첫 릴리스 이후의 컨베이어: 릴리스되어 잠긴 개정, 그 이후 표시된 변경 사항, 레드라인이 있는 검토 의견, 변경 요청, 승인 워크플로 중인 개정 B 및 비교할 기준선.
 The coordinates of the reference point must be numbers	기준점의 좌표는 숫자여야 합니다
 The coordinates of the reference point {} are not valid	기준점 {}의 좌표가 유효하지 않습니다
+The corner radius is at most half the short side: {} mm	모서리 반경은 짧은 변의 절반 이하입니다: {} mm
 The corners of the plot boundary must be numbers	부지 경계의 꼭짓점은 숫자여야 합니다
 The daylight of the plot is set to a moment, and its reference point has no latitude and longitude: the sun cannot be placed	부지의 주광이 한 시점으로 설정되었지만 기준점에 위도와 경도가 없어 태양의 위치를 정할 수 없습니다
 The demo project: PLC inputs and outputs, panel layout of the enclosure with rails, ducts and door devices, door harness and motor cable.	데모 프로젝트: PLC 입력 및 출력, 레일, 덕트, 도어 장치가 있는 외함 배치도, 도어 하네스 및 모터 케이블.
@@ -2286,6 +2298,7 @@ The pages were changed after the submission; submit the revision again	제출 �
 The pairs the current passes through name connection point {}, which the definition does not have	전류가 통과하는 쌍에 정의에 없는 연결 지점 {}이(가) 있습니다
 The part numbers {} differ only in case	부품 번호 {}은(는) 대소문자만 다릅니다
 The part {} belongs in {}	부품 {}은(는) {}에 있어야 합니다
+The plan draws the shield at other ends than the cable says; the connection list follows the plan. Fix: place a cable shield symbol at each end where the shield is connected, or change the ends of the shield of the cable.	도면의 실드 연결 끝이 케이블 설정과 다릅니다. 연결 목록은 도면을 따릅니다. 해결: 실드가 연결되는 각 끝에 케이블 실드 심볼을 배치하거나 케이블 실드의 끝 설정을 변경하세요.
 The plot boundary crosses itself	부지 경계가 자기 자신과 교차합니다
 The plot boundary encloses no area	부지 경계가 면적을 둘러싸지 않습니다
 The plot boundary is no polygon: it crosses itself or has fewer than three corners	부지 경계가 다각형이 아닙니다: 자기 교차하거나 꼭짓점이 3개 미만입니다
@@ -2327,6 +2340,7 @@ The separator of join stays its first argument	join의 구분 기호는 첫 번�
 The simulation stopped at {} s in the step {}: the circuit and the program of the PLC have too much to compute. Wait for a shorter time or give the PLC a longer cycle	시뮬레이션이 {} s에서 단계 {} 중에 중단되었습니다: 회로와 PLC 프로그램이 계산할 것이 너무 많습니다. 더 짧게 기다리거나 PLC 사이클을 늘리세요
 The slanted walls of {} rooms: they got corners at right angles	방 {}개의 경사진 벽: 직각 모서리가 되었습니다
 The subproject needs a name	하위 프로젝트에는 이름이 필요합니다
+The symbol connects the shield of a cable, and no cable is chosen for it or the shield was removed. Fix: choose the cable and its shield in the properties of the symbol, or delete the symbol.	이 심볼은 케이블의 실드를 연결하지만 케이블이 선택되지 않았거나 실드가 제거되었습니다. 해결: 심볼 속성에서 케이블과 실드를 선택하거나 심볼을 삭제하세요.
 The symbol has no connection points.	심볼에 연결 지점이 없습니다.
 The symbol has no name.	심볼에 이름이 없습니다.
 The symbol {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	심볼 {}은(는) 표준 {}에서 왔습니다. 프로젝트 자체의 것을 변경하려면 표준에서 제거하거나 표준을 목록에서 제외하십시오
@@ -2334,6 +2348,7 @@ The symbol {} would have other connection points than the one it replaces: missi
 The time of day is 0 to 24 hours	시각은 0~24시간입니다
 The time zone is -12 to 14 hours from UTC	시간대는 UTC 기준 -12~14시간입니다
 The title block {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	표제란 {}은(는) 표준 {}에서 왔습니다. 프로젝트 자체의 것을 변경하려면 표준에서 제거하거나 표준을 목록에서 제외하십시오
+The turn or the corner radius is not a number	회전 또는 모서리 반경이 숫자가 아닙니다
 The view {} has no input named {}	보기 {}에 이름이 {}인 입력이 없습니다
 The wall zone and the distance of the points cannot be negative	벽 구역과 점 간격은 음수일 수 없습니다
 The weather file has {} of the 8760 hours of a year	기상 파일에는 한 해 8760시간 중 {}시간이 있습니다
@@ -2675,6 +2690,7 @@ pigtail {} mm	피그테일 {} mm
 pilot	파일럿
 pink	분홍
 pressure	압력
+rated current of the busbar {}	부스바 {}의 정격 전류
 red	빨강
 released	릴리스됨
 rerouted (frozen route no longer possible)	경로 재지정됨(고정된 경로가 더 이상 불가능)
@@ -2857,6 +2873,7 @@ yellow	노랑
 {}, MPP tracker {}: the strings deliver {} A, more than the {} A it uses (the power is limited)	{}, MPP 트래커 {}: 스트링이 {} A를 공급하여 사용 가능한 {} A를 초과합니다 (출력 제한)
 {}, MPP tracker {}: the strings reach a short-circuit current of {} A, more than the {} A it takes	{}, MPP 트래커 {}: 스트링 단락 전류가 {} A로 허용치 {} A를 초과합니다
 {}, {} m apart	{}, {} m 간격
+{}, {}, installation method {}, {} × {}	{}, {}, 포설 방법 {}, {} × {}
 {}: MTTFd {} years is below 3 years	{0}: MTTFd {1}년이 3년 미만입니다
 {}: PV array {} covers a roof window	{}: 태양광 어레이 {}이(가) 지붕창을 덮습니다
 {}: PV array {} has {} modules, its device {} has {}	{}: 태양광 어레이 {}의 모듈은 {}개, 그 장치 {}의 모듈은 {}개
@@ -2867,6 +2884,7 @@ yellow	노랑
 {}: PV arrays {} and {} lie over each other	{}: 태양광 어레이 {}와(과) {}이(가) 겹칩니다
 {}: \"{}\" is not one of {}	{}: \"{}\"은(는) {} 중 하나가 아닙니다
 {}: a TT system needs a residual current device	{}: TT 계통에는 누전 차단기가 필요합니다
+{}: a shield is drawn, but the cable is set to have none	{}: 실드가 그려져 있지만 케이블은 실드 없음으로 설정되어 있습니다
 {}: a terminal number with a level is set by set_terminal, the terminals table or the properties of the editor	{}: 단이 있는 단자 번호는 set_terminal, 단자 표 또는 편집기 속성에서 설정합니다
 {}: a wire of {} mm² is thicker than the connection point takes (at most {} mm²)	{}: {} mm² 전선이 연결 지점이 받는 것보다 굵습니다 (최대 {} mm²)
 {}: a wire of {} mm² is thinner than the connection point takes (at least {} mm²)	{}: {} mm² 전선이 연결 지점이 받는 것보다 작습니다 (최소 {} mm²)
@@ -2938,6 +2956,7 @@ yellow	노랑
 {}: none for this cross-section	{}: 이 단면적용 없음
 {}: not in the single-line diagram	{}: 단선도에 없습니다
 {}: not placed in the panel layout	{}: 패널 레이아웃에 배치되지 않음
+{}: not verified, the part data of the busbar {} behind it lacks the rated current or the bar size	{}: 검증되지 않음, 뒤쪽 부스바 {}의 부품 데이터에 정격 전류 또는 바 크기가 없습니다
 {}: only a single-line or overview symbol can be a further placement	{}: 단선 심볼 또는 개요 심볼만 추가 배치가 될 수 있습니다
 {}: only terminals on schematic pages have levels ({})	{}: 회로도 페이지의 단자만 단이 있습니다({})
 {}: open the project and save it before the folder is reorganised	{}: 폴더를 재구성하기 전에 프로젝트를 열고 저장하십시오
@@ -2956,6 +2975,7 @@ yellow	노랑
 {}: room {} stands outside the plot boundary	{}: 실 {}이(가) 부지 경계 밖에 있습니다
 {}: routing path {} is full ({} % of its usable cross-section)	{0}: 배선 경로 {1}이(가) 가득 참(사용 가능 단면적의 {2} %)
 {}: second fault current {} A at {} does not disconnect within {} s (needs {} A)	{0}: {2}에서 이중 고장 전류 {1} A로는 {3} s 이내에 차단되지 않습니다({4} A 필요)
+{}: shield {} is drawn at {} points, but its ends are set to: {}	{}: 실드 {}이(가) {}개 지점에 그려져 있지만 끝 설정은 다음과 같습니다: {}
 {}: single-line symbol '{}' does not match the schematic ('{}')	{}: 단선 심볼 '{}'이(가) 회로도('{}')와 일치하지 않습니다
 {}: slot {} of rack {} is used by {} and {}	{0}: 랙 {2}의 슬롯 {1}을(를) {3}와(과) {4}이(가) 사용합니다
 {}: solenoid coil not linked to a valve	{}: 밸브에 연결되지 않은 솔레노이드 코일
@@ -3009,6 +3029,7 @@ yellow	노랑
 {}: the rated current \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: 장치에 설정된 정격 전류 \"{}\"이(가) 0보다 큰 숫자가 아니므로 계산에 부품의 값을 사용합니다
 {}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: 장치에 설정된 정격 전력 \"{}\"이(가) 0보다 큰 숫자가 아니므로 계산에 부품의 값을 사용합니다
 {}: the representation type {} is not active in this project	{}: 표현 유형 {}은(는) 이 프로젝트에서 활성화되어 있지 않습니다
+{}: the shield of this symbol is no longer there	{}: 이 심볼의 실드가 더 이상 없습니다
 {}: the station has no port {}	{0}: 스테이션에 포트 {1}이(가) 없습니다
 {}: the strings of PV array {} connect {} modules, the array has {}	{}: 태양광 어레이 {}의 스트링이 모듈 {}개를 연결하지만 어레이에는 {}개가 있습니다
 {}: the symbol is the function of further placements	{}: 이 심볼은 추가 배치의 기능입니다
@@ -3029,6 +3050,8 @@ yellow	노랑
 {}: {} blocks the service space in front of {}	{}: {}이(가) {} 앞의 서비스 공간을 막고 있습니다
 {}: {} cannot be made on {}	{}: {}은(는) {}에서 가공할 수 없습니다
 {}: {} carries {} A, the load {} needs {} A	{0}: {1}의 허용 전류는 {2} A이며, 부하 {3}에는 {4} A가 필요합니다
+{}: {} carries {} A, the load {} of {} A needs {} A ({})	{0}: {1}의 허용 전류는 {2} A이며, {4} A 부하 {3}에는 {5} A가 필요합니다 ({6})
+{}: {} carries {} A, the loads {} of {} A together need {} A ({})	{0}: {1}의 허용 전류는 {2} A이며, 합계 {4} A인 부하 {3}에는 {5} A가 필요합니다 ({6})
 {}: {} changed after it was mounted	{}: 장착 후 {}이(가) 변경되었습니다
 {}: {} collides with {}	{0}: {1}이(가) {2}와(과) 충돌함
 {}: {} down conductors, class {} needs {} round the building	{}: 인하 도선 {}개, 등급 {}에는 건물 주위에 {}개가 필요합니다

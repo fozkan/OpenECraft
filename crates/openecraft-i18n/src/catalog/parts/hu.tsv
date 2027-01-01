@@ -419,6 +419,7 @@ Rail standoff	Sín távtartó
 Rails	Sínek
 Reactor	Reaktor
 Read only: sign in with a user who may change parts of this manufacturer	Csak olvasható: jelentkezzen be olyan felhasználóval, aki módosíthatja e gyártó alkatrészeit
+Read only: sign in with a user who may change the catalogs of every manufacturer	Csak olvasható: jelentkezzen be olyan felhasználóval, aki minden gyártó katalógusát módosíthatja
 Read parts	Alkatrészek olvasása
 Reader	Olvasó
 Readers keep favorites, manufacturers maintain the parts and catalogs of their manufacturer, editors all parts, administrators also the users.	Az olvasók kedvenceket menthetnek, a gyártók a saját gyártójuk alkatrészeit és katalógusait kezelik, a szerkesztők az összes alkatrészt, a rendszergazdák a felhasználókat is.
@@ -595,6 +596,7 @@ The users with their role, manufacturer, groups and last sign-in, without passwo
 Thermometers	Hőmérők
 Thermostat valves	Termosztátszelepek
 This server imports no uploaded files: put openecraft-cli beside it or start it with --importer.	Ez a szerver nem importál feltöltött fájlokat: tegye mellé az openecraft-cli programot, vagy indítsa a --importer kapcsolóval.
+This server is of an older version and uses the built-in manufacturers.	Ez a kiszolgáló régebbi verziójú, és a beépített gyártókat használja.
 This user name cannot be used	Ez a felhasználónév nem használható
 This user name is taken	Ez a felhasználónév foglalt
 Three-phase motor	Háromfázisú motor

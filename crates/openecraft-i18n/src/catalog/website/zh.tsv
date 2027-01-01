@@ -55,6 +55,7 @@ Create a terminal diagram	创建端子图
 Create a terminal diagram from a schematic with OpenECraft, the free electrical CAE: place terminals, order the strip and insert the diagram as a page.	使用免费电气 CAE OpenECraft 从原理图创建端子图：放置端子、排列端子排，并将端子图作为页插入。
 Create the bill of materials of a control cabinet with OpenECraft: assign parts to the devices and the list sums them, with terminals, cables and panel material.	使用 OpenECraft 创建控制柜的物料清单：为设备分配部件，清单会将其汇总，包括端子、电缆和机柜材料。
 Cross-section (mm²)	截面积 (mm²)
+Cross-sections from 150 to 300 mm² take the values of IEC 60364-5-52, tables B.52.4 and B.52.5, for the same installation method.	150 至 300 mm² 的截面积采用 IEC 60364-5-52 表 B.52.4 和 B.52.5 中同一敷设方式的值。
 Customers and mechanical designers often ask for drawings in their CAD format. OpenECraft writes its pages as DXF or DWG, and reads such drawings as well.	客户和机械设计人员常常要求提供其 CAD 格式的图纸。OpenECraft 可将页面写为 DXF 或 DWG，也能读取这类图纸。
 DXF and DWG export	DXF 和 DWG 导出
 DXF and DWG viewer	DXF 和 DWG 查看器

@@ -16,7 +16,7 @@ Add function	機能を追加
 Add marked parts to the parts database ({})	マークした部品を部品データベースに追加 ({})
 Add restricted area	禁止領域を追加
 Add to the parts database	部品データベースに追加
-Added or changed by you	自分で追加または変更した項目
+Added or changed	追加または変更した項目
 Adds the macros of the file to the macro library	ファイル内のマクロをマクロライブラリに追加します
 All parts are up to date	すべての部品は最新です
 Already in the parts database	部品データベースに登録済み
@@ -39,7 +39,6 @@ Connection sizes	接続サイズ
 Copy report	報告をコピー
 Copy screenshot	スクリーンショットをコピー
 Copy symbols into the part	シンボルを部品にコピー
-Corner radius	角の半径
 Could not save the screenshot: {}	スクリーンショットを保存できませんでした: {}
 Create from the 3D model	3D モデルから作成
 Cut-out	切り欠き
@@ -151,8 +150,10 @@ Save screenshot…	スクリーンショットを保存…
 Save the file	ファイルを保存
 Saved part {}	部品 {} を保存しました
 Saved the library {}	ライブラリ {} を保存しました
+Saved the manufacturers	メーカーを保存しました
 Saves the sign-in securely for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	このコンピューターのユーザーのサインインを安全に保存します。OpenECraft、コマンドライン、MCP が使用します。サインアウトすると削除されます。
 Saving favorites…	お気に入りを保存しています…
+Saving the manufacturers…	メーカーを保存中…
 Saving {}…	{} を保存中…
 Scale to the width of the part	部品の幅に合わせる
 Scale ×	尺度 ×

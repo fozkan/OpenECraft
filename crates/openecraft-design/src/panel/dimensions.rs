@@ -37,7 +37,7 @@ pub fn drawn(prj: &Project, e: &Enclosure, d: &LayoutDimension) -> Dimension {
     let length = match d.kind {
         DimKind::Horizontal => (b.x - a.x).abs(),
         DimKind::Vertical => (b.y - a.y).abs(),
-        DimKind::Aligned => a.dist(b),
+        _ => a.dist(b),
     };
     Dimension { id: d.id, kind: d.kind, a, b, offset: d.offset, text: prj.layout.units.dimension(length), ..Default::default() }
 }

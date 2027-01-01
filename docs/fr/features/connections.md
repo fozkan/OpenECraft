@@ -151,6 +151,16 @@ Une ligne qui montre le blindage de son câble a une troisième poignée, au mil
 blindage : elle déplace le blindage seul, par exemple le long des fils à côté d'autres
 textes. *Réinitialiser la position du blindage* le ramène au milieu de la ligne.
 
+Pour raccorder un blindage, par exemple à la borne `-X1:PE`, placer le symbole *Blindage de
+câble* (catégorie boîtes noires) à chaque extrémité où il est raccordé, choisir dans ses
+propriétés le câble et son blindage et câbler son point de connexion. La liste des liaisons
+montre alors `-W1:SH` vers `-X1:PE` ; le blindage n'occupe aucun conducteur et n'est pas un
+appareil. Tous les symboles d'un blindage ont le même potentiel. Le symbole reste avec son
+blindage quand le câble est renommé ; une copie a le blindage du câble copié, ou aucun si le
+câble n'est pas copié avec elle. La vérification signale un symbole sans câble ou dont le
+blindage n'existe plus, et un blindage dessiné à d'autres extrémités que celles réglées pour
+le câble.
+
 Les propriétés de la ligne suivent l'ordre données, article et affichage : les données de
 son câble avec texte de fonction et description, l'article du câble, choisi comme dans
 *Liaisons › Câbles*, avec son fabricant, sa référence et sa description, et les propriétés du
@@ -188,6 +198,8 @@ champ `cable_definition` déplacent les textes de la ligne ; `apply_cable_part` 
 l'article du câble, `set_properties` son texte de fonction (`cable.function_text`).
 Avec `shield`, `shield_dx` et `shield_dy`, `update_cable_definition` dessine le blindage et
 fixe sa distance au milieu de la ligne en mm.
+`set_shield_point` (`id` du symbole, `cable`, `shield` facultatif) lie un symbole *Blindage de câble* ;
+`place_symbol` avec `cable_shield` et le câble comme `tag` le place déjà lié.
 
 Un point de définition de liaison sur un fil fixe
 le numéro, la couleur et la section de toute la liaison et le conducteur de son fil ; une
