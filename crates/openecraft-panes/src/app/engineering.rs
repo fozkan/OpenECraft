@@ -942,6 +942,7 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
         let levels: Vec<String> = rows.iter().map(|r| if r.terminal.is_some() { r.level.to_string() } else { String::new() }).collect();
         let jumpers: Vec<String> = rows.iter().map(|r| if r.terminal.is_some() { r.jumper.to_string() } else { String::new() }).collect();
         let ext_texts: Vec<&str> = rows.iter().map(|r| if r.terminal.is_some() { r.external.as_str() } else { tr("spare") }).collect();
+        let fn_texts: Vec<&str> = rows.iter().map(|r| r.function_text.as_str()).collect();
         if table.fit_all_requested() {
             table.fit_all_content(ui, |col| -> Vec<&str> {
                 match col {
@@ -951,7 +952,7 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
                     4 => ext_texts.iter().take(500).copied().collect(),
                     5 => rows.iter().take(500).map(|r| r.internal.as_str()).collect(),
                     6 => rows.iter().take(500).map(|r| r.potential.as_str()).collect(),
-                    7 => rows.iter().take(500).map(|r| r.function_text.as_str()).collect(),
+                    7 => fn_texts.iter().take(500).copied().collect(),
                     8 => rows.iter().take(500).map(|r| r.location.as_str()).collect(),
                     _ => Vec::new(),
                 }
@@ -964,7 +965,7 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
                 4 => table.fit_content(ui, col, ext_texts.iter().copied()),
                 5 => table.fit_content(ui, col, rows.iter().map(|r| r.internal.as_str())),
                 6 => table.fit_content(ui, col, rows.iter().map(|r| r.potential.as_str())),
-                7 => table.fit_content(ui, col, rows.iter().map(|r| r.function_text.as_str())),
+                7 => table.fit_content(ui, col, fn_texts.iter().copied()),
                 8 => table.fit_content(ui, col, rows.iter().map(|r| r.location.as_str())),
                 _ => {}
             }
@@ -980,7 +981,7 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
                     4 => ext_texts[i],
                     5 => rows[i].internal.as_str(),
                     6 => rows[i].potential.as_str(),
-                    7 => rows[i].function_text.as_str(),
+                    7 => fn_texts[i],
                     8 => rows[i].location.as_str(),
                     _ => "",
                 };
@@ -993,7 +994,7 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
             let font = egui::TextStyle::Body.resolve(ui.style());
             order.iter().map(|&i| {
                 let r = &rows[i];
-                [(4, ext_texts[i]), (5, r.internal.as_str()), (6, r.potential.as_str()), (7, r.function_text.as_str()), (8, r.location.as_str())]
+                [(4, ext_texts[i]), (5, r.internal.as_str()), (6, r.potential.as_str()), (7, fn_texts[i]), (8, r.location.as_str())]
                     .into_iter()
                     .fold(base_height, |h, (c, txt)| {
                         let Some(&w) = widths.get(c) else { return h };
@@ -1080,7 +1081,7 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
             row.col(|ui| cell_label(ui, &r.external));
             row.col(|ui| cell_label(ui, &r.internal));
             row.col(|ui| cell_label(ui, &r.potential));
-            row.col(|ui| cell_label(ui, &r.function_text));
+            row.col(|ui| cell_label(ui, fn_texts[i]));
             row.col(|ui| {
                 if wrap {
                     ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Wrap);
