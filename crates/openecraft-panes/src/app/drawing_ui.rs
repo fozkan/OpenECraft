@@ -20,6 +20,7 @@ use openecraft_core::netlist::{junctions, pin_designation, PinRef};
 use openecraft_core::{conndef, forms, properties, props, references, structure, translation};
 use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::row_menu::{self, Offered};
+use openecraft_ui::table::{Column, Table};
 use super::attrs::{Attr, PlaceRows};
 use super::xref_ui::interruption_title;
 use egui::RichText;
@@ -291,54 +292,153 @@ pub fn segment_table(ui: &mut egui::Ui, s: &mut Shape, origin: openecraft_core::
         if origin != openecraft_core::geom::P::default() {
             ui.weak(tr("Coordinates from the base point of the page"));
         }
-        egui::Grid::new("segment_points").num_columns(4).striped(true).show(ui, |ui| {
-            for h in [tr("Point"), tr("X (mm)"), tr("Y (mm)"), ""] {
-                ui.label(RichText::new(h).strong());
-            }
-            ui.end_row();
-            for (i, (role, q)) in points.iter().enumerate() {
-                ui.label(point_title(s, *role));
-                let (mut x, mut y) = (q.x - origin.x, q.y - origin.y);
-                let cx = ui.add(egui::DragValue::new(&mut x).speed(0.5).max_decimals(3)).changed();
-                let cy = ui.add(egui::DragValue::new(&mut y).speed(0.5).max_decimals(3)).changed();
-                if cx || cy {
-                    act = Some(Act::Point(i, openecraft_core::geom::p(x + origin.x, y + origin.y)));
+        let pt_cols = [
+            Column::new("point", tr("Point")),
+            Column::new("x", tr("X (mm)")),
+            Column::new("y", tr("Y (mm)")),
+            Column::new("actions", "").fixed(32.0),
+        ];
+        let mut pt_table = Table::new(ui, "segment_points", &pt_cols).max_height(200.0);
+        let pt_titles: Vec<String> = points.iter().map(|(role, _)| point_title(s, *role)).collect();
+        let pt_xs: Vec<String> = points.iter().map(|(_, q)| format!("{:.3}", q.x - origin.x)).collect();
+        let pt_ys: Vec<String> = points.iter().map(|(_, q)| format!("{:.3}", q.y - origin.y)).collect();
+        if pt_table.fit_all_requested() {
+            pt_table.fit_all_content(ui, |col| -> Vec<&str> {
+                match col {
+                    0 => pt_titles.iter().take(500).map(String::as_str).collect(),
+                    1 => pt_xs.iter().take(500).map(String::as_str).collect(),
+                    2 => pt_ys.iter().take(500).map(String::as_str).collect(),
+                    _ => Vec::new(),
                 }
+            });
+        } else if let Some(col) = pt_table.auto_size_column() {
+            match col {
+                0 => pt_table.fit_content(ui, col, pt_titles.iter().map(String::as_str)),
+                1 => pt_table.fit_content(ui, col, pt_xs.iter().map(String::as_str)),
+                2 => pt_table.fit_content(ui, col, pt_ys.iter().map(String::as_str)),
+                _ => {}
+            }
+        }
+        let mut pt_order: Vec<usize> = (0..points.len()).collect();
+        if let Some(sort) = pt_table.sort() {
+            pt_order.sort_by(|&a, &b| {
+                let cell = |i: usize| match sort.column {
+                    0 => pt_titles[i].as_str(),
+                    1 => pt_xs[i].as_str(),
+                    2 => pt_ys[i].as_str(),
+                    _ => "",
+                };
+                sort.compare(cell(a), cell(b))
+            });
+        }
+        pt_table.show(ui, pt_order.len(), |_, _| {}, |_, mut row| {
+            let i = pt_order[row.index()];
+            let (_, q) = points[i];
+            row.col(|ui| {
+                ui.add(egui::Label::new(&pt_titles[i]).truncate()).on_hover_text(&pt_titles[i]);
+            });
+            let (mut x, mut y) = (q.x - origin.x, q.y - origin.y);
+            let mut changed = false;
+            row.col(|ui| {
+                ui.push_id(i, |ui| {
+                    changed |= ui.add(egui::DragValue::new(&mut x).speed(0.5).max_decimals(3)).changed();
+                });
+            });
+            row.col(|ui| {
+                ui.push_id(i, |ui| {
+                    changed |= ui.add(egui::DragValue::new(&mut y).speed(0.5).max_decimals(3)).changed();
+                });
+            });
+            if changed {
+                act = Some(Act::Point(i, openecraft_core::geom::p(x + origin.x, y + origin.y)));
+            }
+            row.col(|ui| {
                 if free && ui.add_enabled_ui(segments::removable(s, i), |ui| icons::button(ui, Icon::Delete, tr("Removes the point"))).inner.clicked() {
                     act = Some(Act::Remove(i));
                 }
-                ui.end_row();
-            }
+            });
         });
         if segs.is_empty() {
             return;
         }
         ui.add_space(4.0);
-        egui::Grid::new("segment_lengths").num_columns(4).striped(true).show(ui, |ui| {
-            for h in [tr("Segment"), tr("Length"), tr("Angle"), ""] {
-                ui.label(RichText::new(h).strong());
-            }
-            ui.end_row();
-            for (i, g) in segs.iter().enumerate() {
-                let (from, to) = if s.kind == ShapeKind::Rect { (g.from, g.to) } else { (g.from + 1, g.to + 1) };
-                ui.label(format!("{from} – {to}"));
-                if g.editable {
-                    let (mut l, mut a) = (g.length * scale, g.angle);
-                    if ui.add(egui::DragValue::new(&mut l).range(0.0..=1_000_000.0).clamp_existing_to_range(false).speed(0.5 * scale).max_decimals(3).suffix(" mm")).changed() {
-                        act = Some(Act::Segment(i, Some(l / scale), None));
-                    }
-                    if ui.add(egui::DragValue::new(&mut a).range(0.0..=360.0).clamp_existing_to_range(false).speed(1.0).max_decimals(3).suffix(" °")).changed() {
-                        act = Some(Act::Segment(i, None, Some(a)));
-                    }
-                } else {
-                    ui.label(format!("{:.2} mm", g.length * scale));
-                    ui.label(format!("{:.2} °", g.angle));
+        let seg_cols = [
+            Column::new("segment", tr("Segment")),
+            Column::new("length", tr("Length")),
+            Column::new("angle", tr("Angle")),
+            Column::new("actions", "").fixed(32.0),
+        ];
+        let mut seg_table = Table::new(ui, "segment_lengths", &seg_cols).max_height(200.0);
+        let seg_names: Vec<String> = segs.iter().map(|g| {
+            let (from, to) = if s.kind == ShapeKind::Rect { (g.from, g.to) } else { (g.from + 1, g.to + 1) };
+            format!("{from} – {to}")
+        }).collect();
+        let seg_lens: Vec<String> = segs.iter().map(|g| format!("{:.2} mm", g.length * scale)).collect();
+        let seg_angs: Vec<String> = segs.iter().map(|g| format!("{:.2} °", g.angle)).collect();
+        if seg_table.fit_all_requested() {
+            seg_table.fit_all_content(ui, |col| -> Vec<&str> {
+                match col {
+                    0 => seg_names.iter().take(500).map(String::as_str).collect(),
+                    1 => seg_lens.iter().take(500).map(String::as_str).collect(),
+                    2 => seg_angs.iter().take(500).map(String::as_str).collect(),
+                    _ => Vec::new(),
                 }
+            });
+        } else if let Some(col) = seg_table.auto_size_column() {
+            match col {
+                0 => seg_table.fit_content(ui, col, seg_names.iter().map(String::as_str)),
+                1 => seg_table.fit_content(ui, col, seg_lens.iter().map(String::as_str)),
+                2 => seg_table.fit_content(ui, col, seg_angs.iter().map(String::as_str)),
+                _ => {}
+            }
+        }
+        let mut seg_order: Vec<usize> = (0..segs.len()).collect();
+        if let Some(sort) = seg_table.sort() {
+            seg_order.sort_by(|&a, &b| {
+                let cell = |i: usize| match sort.column {
+                    0 => seg_names[i].as_str(),
+                    1 => seg_lens[i].as_str(),
+                    2 => seg_angs[i].as_str(),
+                    _ => "",
+                };
+                sort.compare(cell(a), cell(b))
+            });
+        }
+        seg_table.show(ui, seg_order.len(), |_, _| {}, |_, mut row| {
+            let i = seg_order[row.index()];
+            let g = &segs[i];
+            row.col(|ui| {
+                ui.label(&seg_names[i]);
+            });
+            if g.editable {
+                let (mut l, mut a) = (g.length * scale, g.angle);
+                row.col(|ui| {
+                    ui.push_id(i, |ui| {
+                        if ui.add(egui::DragValue::new(&mut l).range(0.0..=1_000_000.0).clamp_existing_to_range(false).speed(0.5 * scale).max_decimals(3).suffix(" mm")).changed() {
+                            act = Some(Act::Segment(i, Some(l / scale), None));
+                        }
+                    });
+                });
+                row.col(|ui| {
+                    ui.push_id(i, |ui| {
+                        if ui.add(egui::DragValue::new(&mut a).range(0.0..=360.0).clamp_existing_to_range(false).speed(1.0).max_decimals(3).suffix(" °")).changed() {
+                            act = Some(Act::Segment(i, None, Some(a)));
+                        }
+                    });
+                });
+            } else {
+                row.col(|ui| {
+                    ui.label(&seg_lens[i]);
+                });
+                row.col(|ui| {
+                    ui.label(&seg_angs[i]);
+                });
+            }
+            row.col(|ui| {
                 if free && icons::button(ui, Icon::Plus, tr("Inserts a point in the middle of the segment")).clicked() {
                     act = Some(Act::Insert(i));
                 }
-                ui.end_row();
-            }
+            });
         });
     });
     match act {
@@ -855,18 +955,65 @@ fn line_type_table(ui: &mut egui::Ui, table: &[graphics::LineTypeDef]) -> (Optio
         ui.weak(tr("Solid, dashed, dash-dot, dotted and dash-dot-dot are built in"));
         return (None, out);
     }
-    egui::Grid::new("line_types").num_columns(6).striped(true).show(ui, |ui| {
-        for h in [tr("Name"), tr("Pattern"), tr("Pattern length"), tr("Colour index"), tr("Projection"), ""] {
-            ui.label(RichText::new(h).strong());
+    let lt_cols = [
+        Column::new("name", tr("Name")),
+        Column::new("pattern", tr("Pattern")),
+        Column::new("length", tr("Pattern length")),
+        Column::new("color", tr("Colour index")),
+        Column::new("projection", tr("Projection")),
+        Column::new("actions", "").fixed(32.0),
+    ];
+    let mut lt_table = Table::new(ui, "line_types", &lt_cols).max_height(260.0);
+    let patterns: Vec<String> = rows.iter().map(|t| graphics::pattern_text(&t.pattern)).collect();
+    let lengths: Vec<String> = rows.iter().map(|t| format!("{:.1} mm", if t.length == 0.0 { t.own_length() } else { t.length })).collect();
+    let colors: Vec<String> = rows.iter().map(|t| t.color_index.to_string()).collect();
+    if lt_table.fit_all_requested() {
+        lt_table.fit_all_content(ui, |col| -> Vec<&str> {
+            match col {
+                0 => rows.iter().take(500).map(|t| t.name.as_str()).collect(),
+                1 => patterns.iter().take(500).map(String::as_str).collect(),
+                2 => lengths.iter().take(500).map(String::as_str).collect(),
+                3 => colors.iter().take(500).map(String::as_str).collect(),
+                4 => rows.iter().take(500).map(|t| projection_title(t.projection)).collect(),
+                _ => Vec::new(),
+            }
+        });
+    } else if let Some(col) = lt_table.auto_size_column() {
+        match col {
+            0 => lt_table.fit_content(ui, col, rows.iter().map(|t| t.name.as_str())),
+            1 => lt_table.fit_content(ui, col, patterns.iter().map(String::as_str)),
+            2 => lt_table.fit_content(ui, col, lengths.iter().map(String::as_str)),
+            3 => lt_table.fit_content(ui, col, colors.iter().map(String::as_str)),
+            4 => lt_table.fit_content(ui, col, rows.iter().map(|t| projection_title(t.projection))),
+            _ => {}
         }
-        ui.end_row();
-        for (i, t) in rows.iter_mut().enumerate() {
-            let menu = row_menu::begin(ui, ("line type", &t.name));
+    }
+    let mut lt_order: Vec<usize> = (0..rows.len()).collect();
+    if let Some(sort) = lt_table.sort() {
+        lt_order.sort_by(|&a, &b| {
+            let cell = |i: usize| match sort.column {
+                0 => rows[i].name.as_str(),
+                1 => patterns[i].as_str(),
+                2 => lengths[i].as_str(),
+                3 => colors[i].as_str(),
+                4 => projection_title(rows[i].projection),
+                _ => "",
+            };
+            sort.compare(cell(a), cell(b))
+        });
+    }
+    lt_table.show(ui, lt_order.len(), |_, _| {}, |row_ui, mut row| {
+        let i = lt_order[row.index()];
+        let t = &mut rows[i];
+        let menu = row_menu::begin(row_ui, ("line type", &t.name));
+        let mut renamed = None;
+        row.col(|ui| {
             // The name is edited in a scratch copy and renamed once on Enter or when the field is left.
             let buffer = ui.make_persistent_id(("line_type_name", &t.name));
             let mut name = ui.data(|d| d.get_temp::<String>(buffer)).unwrap_or_else(|| t.name.clone());
             let problem = graphics::line_type_rename_problem(table, &t.name, &name);
-            let mut edit = openecraft_ui::ui_kit::text_field(ui, &mut name, 110.0);
+            let w = ui.available_width().max(40.0);
+            let mut edit = openecraft_ui::ui_kit::text_field(ui, &mut name, w);
             if problem.is_some() {
                 edit = edit.text_color(ui.visuals().error_fg_color);
             }
@@ -875,18 +1022,20 @@ fn line_type_table(ui: &mut egui::Ui, table: &[graphics::LineTypeDef]) -> (Optio
                 Some(p) => r.on_hover_text(p),
                 None => r,
             };
-            let mut renamed = None;
             if r.lost_focus() {
                 ui.data_mut(|d| d.remove::<String>(buffer));
                 renamed = (name.trim() != t.name).then_some(name);
             } else if r.has_focus() {
                 ui.data_mut(|d| d.insert_temp(buffer, name));
             }
+        });
+        row.col(|ui| {
             // The pattern is edited as text and taken while it reads as numbers.
             let buffer = ui.make_persistent_id(("line_type_pattern", i));
             let mut text = ui.data(|d| d.get_temp::<String>(buffer)).unwrap_or_else(|| graphics::pattern_text(&t.pattern));
             let parsed = graphics::parse_pattern(&text);
-            let mut edit = openecraft_ui::ui_kit::text_field(ui, &mut text, 110.0);
+            let w = ui.available_width().max(40.0);
+            let mut edit = openecraft_ui::ui_kit::text_field(ui, &mut text, w);
             if parsed.is_none() {
                 edit = edit.text_color(ui.visuals().error_fg_color);
             }
@@ -901,34 +1050,46 @@ fn line_type_table(ui: &mut egui::Ui, table: &[graphics::LineTypeDef]) -> (Optio
             } else {
                 ui.data_mut(|d| d.remove::<String>(buffer));
             }
-            ui.horizontal(|ui| {
-                ui.add(egui::DragValue::new(&mut t.length).range(0.0..=graphics::MAX_PATTERN).clamp_existing_to_range(false).speed(0.1).suffix(" mm"));
-                if t.length == 0.0 {
-                    ui.weak(tr_fmt!("{} mm", t.own_length()));
-                }
+        });
+        row.col(|ui| {
+            ui.push_id(i, |ui| {
+                ui.horizontal(|ui| {
+                    ui.add(egui::DragValue::new(&mut t.length).range(0.0..=graphics::MAX_PATTERN).clamp_existing_to_range(false).speed(0.1).suffix(" mm"));
+                    if t.length == 0.0 {
+                        ui.weak(tr_fmt!("{} mm", t.own_length()));
+                    }
+                });
             });
-            ui.horizontal(|ui| {
-                ui.add(egui::DragValue::new(&mut t.color_index).range(0..=255).clamp_existing_to_range(false)).on_hover_text(tr("AutoCAD colour index of the lines without a colour of their own; 0 = none"));
-                if t.color_index > 0 {
-                    let [r, g, b] = graphics::aci_rgb(t.color_index);
-                    let (rect, _) = ui.allocate_exact_size(egui::vec2(12.0, 12.0), egui::Sense::hover());
-                    ui.painter().rect_filled(rect, 2.0, egui::Color32::from_rgb(r, g, b));
-                }
+        });
+        row.col(|ui| {
+            ui.push_id(i, |ui| {
+                ui.horizontal(|ui| {
+                    ui.add(egui::DragValue::new(&mut t.color_index).range(0..=255).clamp_existing_to_range(false)).on_hover_text(tr("AutoCAD colour index of the lines without a colour of their own; 0 = none"));
+                    if t.color_index > 0 {
+                        let [r, g, b] = graphics::aci_rgb(t.color_index);
+                        let (rect, _) = ui.allocate_exact_size(egui::vec2(12.0, 12.0), egui::Sense::hover());
+                        ui.painter().rect_filled(rect, 2.0, egui::Color32::from_rgb(r, g, b));
+                    }
+                });
             });
-            egui::ComboBox::from_id_salt(("line_type_projection", i)).selected_text(projection_title(t.projection)).show_ui(ui, |ui| {
+        });
+        row.col(|ui| {
+            let w = ui.available_width().max(40.0);
+            egui::ComboBox::from_id_salt(("line_type_projection", i)).width(w).selected_text(projection_title(t.projection)).show_ui(ui, |ui| {
                 for p in graphics::Projection::ALL {
                     ui.selectable_value(&mut t.projection, p, projection_title(p));
                 }
             });
+        });
+        row.col(|ui| {
             if icons::button(ui, Icon::Delete, tr("Delete the line type; its shapes and layers keep the look older versions draw")).clicked() {
                 // The click also ends the editing of the name, which goes with the line type.
                 out.push(("remove_line_type", serde_json::json!({ "name": t.name })));
             } else if let Some(name) = renamed {
                 out.push(("rename_line_type", serde_json::json!({ "line_type": t.name, "name": name })));
             }
-            ui.end_row();
-            menu.end(ui);
-        }
+        });
+        menu.end_at(row_ui, &[row.response().rect]);
     });
     let edited = !same(&rows.as_slice(), &table);
     (edited.then_some(Step::OpenLineTypes(rows)), out)

@@ -4,6 +4,7 @@
 
 use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::row_menu::{self, Offered};
+use openecraft_ui::table::{Column, Table};
 use openecraft_i18n::{tr, tr_fmt};
 use super::edit_copy;
 use crate::jobs::Job;
@@ -478,60 +479,96 @@ fn dictionary_grid(ui: &mut egui::Ui, st: &LanguagesUi, langs: &mut openecraft_c
     let kept: BTreeSet<String> = langs.dictionary.keys().filter(|line| langs.keeps(line)).cloned().collect();
     let filter = st.filter.to_lowercase();
     let targets = langs.targets.clone();
-    let width = ((ui.available_width() - 40.0) / (targets.len() + 1) as f32).max(120.0);
-    egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
-        egui::Grid::new("dictionary").striped(true).num_columns(targets.len() + 1).show(ui, |ui| {
-            ui.label(RichText::new(language_name(&langs.source)).strong());
-            for l in &targets {
-                ui.label(RichText::new(language_name(l)).strong());
+    let keys: Vec<String> = langs.dictionary.iter()
+        .filter(|(line, tr_map)| {
+            !kept.contains(*line)
+                && (filter.is_empty() || line.to_lowercase().contains(&filter) || tr_map.values().any(|t| t.to_lowercase().contains(&filter)))
+                && untranslated.as_ref().is_none_or(|open| open.contains(*line))
+        })
+        .map(|(line, _)| line.clone())
+        .collect();
+    let mut cols = vec![Column::new("source", language_name(&langs.source))];
+    for l in &targets {
+        cols.push(Column::new(format!("lang:{l}"), language_name(l)));
+    }
+    let mut table = Table::new(ui, "dictionary", &cols);
+    if table.fit_all_requested() {
+        table.fit_all_content(ui, |col| -> Vec<&str> {
+            if col == 0 {
+                keys.iter().take(500).map(String::as_str).collect()
+            } else if let Some(l) = targets.get(col - 1) {
+                keys.iter().take(500).map(|k| langs.dictionary.get(k).and_then(|m| m.get(l)).map_or("", String::as_str)).collect()
+            } else {
+                Vec::new()
             }
-            ui.end_row();
-            for (line, tr_map) in langs.dictionary.iter_mut().filter(|(line, _)| !kept.contains(*line)) {
-                if !filter.is_empty() && !line.to_lowercase().contains(&filter) && !tr_map.values().any(|t| t.to_lowercase().contains(&filter)) {
-                    continue;
+        });
+    } else if let Some(col) = table.auto_size_column() {
+        if col == 0 {
+            table.fit_content(ui, col, keys.iter().map(String::as_str));
+        } else if let Some(l) = targets.get(col - 1) {
+            table.fit_content(ui, col, keys.iter().map(|k| langs.dictionary.get(k).and_then(|m| m.get(l)).map_or("", String::as_str)));
+        }
+    }
+    let mut order: Vec<usize> = (0..keys.len()).collect();
+    if let Some(sort) = table.sort() {
+        order.sort_by(|&a, &b| {
+            let cell = |i: usize| {
+                if sort.column == 0 {
+                    keys[i].as_str()
+                } else if let Some(l) = targets.get(sort.column - 1) {
+                    langs.dictionary.get(&keys[i]).and_then(|m| m.get(l)).map_or("", String::as_str)
+                } else {
+                    ""
                 }
-                if untranslated.as_ref().is_some_and(|open| !open.contains(line)) {
-                    continue;
+            };
+            sort.compare(cell(a), cell(b))
+        });
+    }
+    table.show(ui, order.len(), |_, _| {}, |_, mut row| {
+        let line = &keys[order[row.index()]];
+        row.col(|ui| {
+            ui.add(egui::Label::new(line.as_str()).truncate().sense(egui::Sense::click())).on_hover_text(line.as_str()).context_menu(|ui| {
+                if ui.button(tr("Do not translate")).clicked() {
+                    steps.push(Step::Keep(line.clone()));
                 }
-                ui.add_sized([width, 18.0], egui::Label::new(line.as_str()).truncate().sense(egui::Sense::click())).context_menu(|ui| {
-                    if ui.button(tr("Do not translate")).clicked() {
-                        steps.push(Step::Keep(line.clone()));
+            });
+        });
+        for l in &targets {
+            row.col(|ui| {
+                let id = egui::Id::unique(("dictionary_edit", line, l));
+                let typed = ui.data(|d| d.get_temp::<String>(id));
+                let wrong = typed.as_ref().and_then(|t| translation::placeholders::check(line, t).err());
+                let mut value = typed.unwrap_or_else(|| langs.dictionary.get(line).and_then(|m| m.get(l)).cloned().unwrap_or_default());
+                let machine = langs.machine.get(line).is_some_and(|m| m.contains(l));
+                let w = ui.available_width().max(40.0);
+                let mut edit = egui::TextEdit::singleline(&mut value).id(id).desired_width(w);
+                if wrong.is_some() {
+                    edit = edit.text_color(crate::style::error());
+                } else if machine {
+                    edit = edit.text_color(crate::style::warning());
+                }
+                let resp = ui.add(edit);
+                let resp = if let Some(e) = &wrong { resp.on_hover_text(e) } else if machine { resp.on_hover_text(tr("Machine translation: editing it marks it reviewed")) } else { resp };
+                if resp.changed() && translation::placeholders::check(line, &value).is_err() {
+                    ui.data_mut(|d| d.insert_temp(id, value));
+                } else if resp.changed() {
+                    ui.data_mut(|d| d.remove_temp::<String>(id));
+                    if machine {
+                        translation::unmark(&mut langs.machine, line, l);
                     }
-                });
-                for l in &targets {
-                    let id = egui::Id::unique(("dictionary_edit", line, l));
-                    let typed = ui.data(|d| d.get_temp::<String>(id));
-                    let wrong = typed.as_ref().and_then(|t| translation::placeholders::check(line, t).err());
-                    let mut value = typed.unwrap_or_else(|| tr_map.get(l).cloned().unwrap_or_default());
-                    let machine = langs.machine.get(line).is_some_and(|m| m.contains(l));
-                    let mut edit = egui::TextEdit::singleline(&mut value).id(id).desired_width(width);
-                    if wrong.is_some() {
-                        edit = edit.text_color(crate::style::error());
-                    } else if machine {
-                        edit = edit.text_color(crate::style::warning());
-                    }
-                    let resp = ui.add(edit);
-                    let resp = if let Some(e) = &wrong { resp.on_hover_text(e) } else if machine { resp.on_hover_text(tr("Machine translation: editing it marks it reviewed")) } else { resp };
-                    if resp.changed() && translation::placeholders::check(line, &value).is_err() {
-                        ui.data_mut(|d| d.insert_temp(id, value));
-                    } else if resp.changed() {
-                        ui.data_mut(|d| d.remove_temp::<String>(id));
-                        if machine {
-                            translation::unmark(&mut langs.machine, line, l);
-                        }
+                    if let Some(tr_map) = langs.dictionary.get_mut(line) {
                         if value.is_empty() {
                             tr_map.remove(l);
                         } else {
                             tr_map.insert(l.clone(), value);
                         }
-                    } else if wrong.is_some() && !resp.has_focus() {
-                        ui.data_mut(|d| d.remove_temp::<String>(id));
-                        refused.extend(wrong);
                     }
+                } else if wrong.is_some() && !resp.has_focus() {
+                    ui.data_mut(|d| d.remove_temp::<String>(id));
+                    refused.extend(wrong);
                 }
-                ui.end_row();
-            }
-        });
+            });
+        }
     });
     refused
 }

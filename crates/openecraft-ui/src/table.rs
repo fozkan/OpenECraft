@@ -236,13 +236,11 @@ fn show_menu(ui: &mut Ui, state: &mut State, fit_column: Option<usize>) {
         ui.ctx().request_repaint();
         ui.close();
     }
-    ui.add_enabled_ui(state.sort.is_some(), |ui| {
-        if icons::text_button(ui, Icon::ClearSort, tr("Reset sort")).clicked() {
-            state.sort = None;
-            ui.ctx().request_repaint();
-            ui.close();
-        }
-    });
+    if state.sort.is_some() && icons::text_button(ui, Icon::ClearSort, tr("Reset sort")).clicked() {
+        state.sort = None;
+        ui.ctx().request_repaint();
+        ui.close();
+    }
 }
 
 pub struct Table<'a> {
@@ -397,7 +395,11 @@ impl<'a> Table<'a> {
                             if response.double_clicked() {
                                 self.state.auto_size = Some(index);
                             } else if response.clicked() {
-                                self.state.sort = Some(Sort { column: index, descending: self.state.sort.is_some_and(|sort| sort.column == index && !sort.descending) });
+                                self.state.sort = match self.state.sort {
+                                    Some(sort) if sort.column == index && !sort.descending => Some(Sort { column: index, descending: true }),
+                                    Some(sort) if sort.column == index => None,
+                                    _ => Some(Sort { column: index, descending: false }),
+                                };
                             }
                             if response.clicked() {
                                 ui.ctx().request_repaint();

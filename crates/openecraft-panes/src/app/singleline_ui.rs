@@ -3,6 +3,7 @@
 
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_ui::row_menu::{self, Offered};
+use openecraft_ui::table::{Column, Table, wrapped_cell_height};
 use super::edit_copy;
 use crate::session::Session;
 use openecraft_core::singleline::{self, Status};
@@ -120,34 +121,94 @@ pub fn singleline_pane(session: &mut Session, st: &mut SingleLineUi, ui: &mut eg
             ui.weak(tr("No single-line symbols and no power devices in the schematic."));
             return;
         }
-        egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
-            egui::Grid::new("singleline").striped(true).num_columns(4).spacing([12.0, 4.0]).show(ui, |ui| {
-                for h in [tr("Device"), tr("Single-line"), tr("Schematic"), tr("Status")] {
-                    ui.label(RichText::new(h).strong());
-                }
-                ui.end_row();
-                for d in &devices {
-                    let menu = row_menu::begin(ui, &d.tag);
-                    ui.label(&d.tag);
-                    for side in [&d.single, &d.multi] {
-                        match side {
-                            Some((key, at)) => {
-                                let name = session.prj.symbol(key).map(|s| tr(s.name)).unwrap_or_default();
-                                let text = format!("{} ({})", name, session.prj.pages[at.0].name);
-                                if ui.link(&text).offered(&text).clicked() {
-                                    jump = Some(*at);
-                                }
-                            }
-                            None => {
-                                ui.weak("–");
-                            }
-                        }
-                    }
-                    ui.colored_label(status_color(d.status), d.status.title());
-                    ui.end_row();
-                    menu.end(ui);
+        let cols = [
+            Column::new("device", tr("Device")),
+            Column::new("single", tr("Single-line")),
+            Column::new("multi", tr("Schematic")),
+            Column::new("status", tr("Status")),
+        ];
+        let mut table = Table::new(ui, "singleline", &cols);
+        let side_text = |side: &Option<(String, (usize, u64))>| match side {
+            Some((key, at)) => {
+                let name = session.prj.symbol(key).map(|s| tr(s.name)).unwrap_or_default();
+                format!("{} ({})", name, session.prj.pages[at.0].name)
+            }
+            None => "–".to_string(),
+        };
+        let singles: Vec<String> = devices.iter().map(|d| side_text(&d.single)).collect();
+        let multis: Vec<String> = devices.iter().map(|d| side_text(&d.multi)).collect();
+        if table.fit_all_requested() {
+            table.fit_all_content(ui, |col| -> Vec<&str> {
+                match col {
+                    0 => devices.iter().take(500).map(|d| d.tag.as_str()).collect(),
+                    1 => singles.iter().take(500).map(String::as_str).collect(),
+                    2 => multis.iter().take(500).map(String::as_str).collect(),
+                    _ => devices.iter().take(500).map(|d| d.status.title()).collect(),
                 }
             });
+        } else if let Some(col) = table.auto_size_column() {
+            match col {
+                0 => table.fit_content(ui, col, devices.iter().map(|d| d.tag.as_str())),
+                1 => table.fit_content(ui, col, singles.iter().map(String::as_str)),
+                2 => table.fit_content(ui, col, multis.iter().map(String::as_str)),
+                _ => table.fit_content(ui, col, devices.iter().map(|d| d.status.title())),
+            }
+        }
+        let mut order: Vec<usize> = (0..devices.len()).collect();
+        if let Some(sort) = table.sort() {
+            order.sort_by(|&a, &b| {
+                let cell = |i: usize| match sort.column {
+                    0 => devices[i].tag.as_str(),
+                    1 => singles[i].as_str(),
+                    2 => multis[i].as_str(),
+                    _ => devices[i].status.title(),
+                };
+                sort.compare(cell(a), cell(b))
+            });
+        }
+        let wrap = table.wrap();
+        table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
+            let font = egui::TextStyle::Body.resolve(ui.style());
+            order.iter().map(|&i| {
+                [devices[i].tag.as_str(), singles[i].as_str(), multis[i].as_str(), devices[i].status.title()]
+                    .iter()
+                    .enumerate()
+                    .fold(base_height, |h, (c, txt)| {
+                        let Some(&w) = widths.get(c) else { return h };
+                        h.max(wrapped_cell_height(ui, txt, &font, w))
+                    })
+            }).collect()
+        }, |_, _| {}, |row_ui, mut row| {
+            let i = order[row.index()];
+            let d = &devices[i];
+            let menu = row_menu::begin(row_ui, &d.tag);
+            row.col(|ui| {
+                let label = if wrap { egui::Label::new(&d.tag).wrap() } else { egui::Label::new(&d.tag).truncate() };
+                ui.add(label).on_hover_text(&d.tag);
+            });
+            for (side, text) in [(&d.single, &singles[i]), (&d.multi, &multis[i])] {
+                row.col(|ui| {
+                    if wrap {
+                        ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Wrap);
+                    }
+                    match side {
+                        Some((_, at)) => {
+                            if ui.link(text).offered(text).clicked() {
+                                jump = Some(*at);
+                            }
+                        }
+                        None => {
+                            ui.weak("–");
+                        }
+                    }
+                });
+            }
+            row.col(|ui| {
+                let text = RichText::new(d.status.title()).color(status_color(d.status));
+                let label = if wrap { egui::Label::new(text).wrap() } else { egui::Label::new(text).truncate() };
+                ui.add(label).on_hover_text(d.status.title());
+            });
+            menu.end_at(row_ui, &[row.response().rect]);
         });
     });
     if let Some(step) = step {

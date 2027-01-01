@@ -23,6 +23,7 @@ use openecraft_core::store::layout;
 use openecraft_core::store::library_send::{self, Sent};
 use openecraft_core::store::library_sync::{self, Case, Field, Moved, Row, Side, SyncPlan};
 use openecraft_i18n::{tr, tr_fmt};
+use openecraft_ui::table::{Column, Table, wrapped_cell_height};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::path::{Path, PathBuf};
 
@@ -551,38 +552,110 @@ pub fn library_sync_body(st: &mut LibrarySyncUi, ui: &mut egui::Ui) -> Option<Ac
     if rows.is_empty() {
         ui.label(tr("Nothing to synchronize: the library of the project is up to date."));
     } else {
-        let height = if d.shown.is_some() { (ui.available_height() - 40.0) * 0.5 } else { ui.available_height() - 40.0 };
-        egui::ScrollArea::vertical().id_salt("library_sync_rows").max_height(height).auto_shrink([false, true]).show(ui, |ui| {
-            egui::Grid::new("library_sync_grid").striped(true).num_columns(7).show(ui, |ui| {
-                for title in [tr("Take"), tr("Kind"), tr("Key"), tr("Case"), tr("Project"), tr("Source"), tr("Proposed")] {
-                    ui.strong(title);
-                }
-                ui.end_row();
-                for r in &rows {
-                    let mut take = d.is_chosen(r);
-                    if ui.add_enabled(r.case.takeable(), egui::Checkbox::without_text(&mut take)).on_hover_text(choice_text(r)).on_disabled_hover_text(choice_text(r)).changed() {
-                        d.choose(&r.name(), take);
-                    }
-                    ui.label(&r.kind);
-                    let selected = d.shown.as_ref().is_some_and(|(n, _)| *n == r.name());
-                    let key = ui.selectable_label(selected, &r.key).on_hover_text(tr("Shows the fields the source changes in the item"));
-                    if key.clicked() {
-                        d.show(Some(&r.name()));
-                    }
-                    if let Some(old) = &r.project_key {
-                        key.on_hover_text(tr_fmt!("Named {} in the project", old));
-                    }
-                    if r.case.taken_by_default() && r.moves.is_none() {
-                        ui.label(case_text(r.case));
-                    } else {
-                        ui.colored_label(ui.visuals().warn_fg_color, case_text(r.case));
-                    }
-                    ui.label(r.project_changed.as_deref().map(time_text).unwrap_or_default());
-                    ui.label(r.source_changed.as_deref().map(time_text).unwrap_or_default());
-                    ui.label(proposal_text(r));
-                    ui.end_row();
+        let height = (if d.shown.is_some() { (ui.available_height() - 40.0) * 0.5 } else { ui.available_height() - 40.0 }).max(100.0);
+        let cols = [
+            Column::new("take", tr("Take")).fixed(48.0),
+            Column::new("kind", tr("Kind")),
+            Column::new("key", tr("Key")),
+            Column::new("case", tr("Case")),
+            Column::new("project", tr("Project")),
+            Column::new("source", tr("Source")),
+            Column::new("proposed", tr("Proposed")),
+        ];
+        let mut table = Table::new(ui, "library_sync_grid", &cols).max_height(height);
+        let proj_times: Vec<String> = rows.iter().map(|r| r.project_changed.as_deref().map(time_text).unwrap_or_default()).collect();
+        let src_times: Vec<String> = rows.iter().map(|r| r.source_changed.as_deref().map(time_text).unwrap_or_default()).collect();
+        let proposals: Vec<String> = rows.iter().map(proposal_text).collect();
+        if table.fit_all_requested() {
+            table.fit_all_content(ui, |col| -> Vec<&str> {
+                match col {
+                    1 => rows.iter().take(500).map(|r| r.kind.as_str()).collect(),
+                    2 => rows.iter().take(500).map(|r| r.key.as_str()).collect(),
+                    3 => rows.iter().take(500).map(|r| case_text(r.case)).collect(),
+                    4 => proj_times.iter().take(500).map(String::as_str).collect(),
+                    5 => src_times.iter().take(500).map(String::as_str).collect(),
+                    6 => proposals.iter().take(500).map(String::as_str).collect(),
+                    _ => Vec::new(),
                 }
             });
+        } else if let Some(col) = table.auto_size_column() {
+            match col {
+                1 => table.fit_content(ui, col, rows.iter().map(|r| r.kind.as_str())),
+                2 => table.fit_content(ui, col, rows.iter().map(|r| r.key.as_str())),
+                3 => table.fit_content(ui, col, rows.iter().map(|r| case_text(r.case))),
+                4 => table.fit_content(ui, col, proj_times.iter().map(String::as_str)),
+                5 => table.fit_content(ui, col, src_times.iter().map(String::as_str)),
+                6 => table.fit_content(ui, col, proposals.iter().map(String::as_str)),
+                _ => {}
+            }
+        }
+        let mut order: Vec<usize> = (0..rows.len()).collect();
+        if let Some(sort) = table.sort() {
+            order.sort_by(|&a, &b| {
+                let cell = |i: usize| match sort.column {
+                    1 => rows[i].kind.as_str(),
+                    2 => rows[i].key.as_str(),
+                    3 => case_text(rows[i].case),
+                    4 => proj_times[i].as_str(),
+                    5 => src_times[i].as_str(),
+                    6 => proposals[i].as_str(),
+                    _ => "",
+                };
+                sort.compare(cell(a), cell(b))
+            });
+        }
+        let wrap = table.wrap();
+        table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
+            let font = egui::TextStyle::Body.resolve(ui.style());
+            order.iter().map(|&i| {
+                let r = &rows[i];
+                [(1, r.kind.as_str()), (2, r.key.as_str()), (3, case_text(r.case)), (4, proj_times[i].as_str()), (5, src_times[i].as_str()), (6, proposals[i].as_str())]
+                    .into_iter()
+                    .fold(base_height, |h, (c, txt)| {
+                        let Some(&w) = widths.get(c) else { return h };
+                        h.max(wrapped_cell_height(ui, txt, &font, w))
+                    })
+            }).collect()
+        }, |_, _| {}, |_, mut row| {
+            let i = order[row.index()];
+            let r = &rows[i];
+            let cell_label = |ui: &mut egui::Ui, txt: &str| {
+                let label = if wrap { egui::Label::new(txt).wrap() } else { egui::Label::new(txt).truncate() };
+                ui.add(label).on_hover_text(txt);
+            };
+            row.col(|ui| {
+                let mut take = d.is_chosen(r);
+                if ui.add_enabled(r.case.takeable(), egui::Checkbox::without_text(&mut take)).on_hover_text(choice_text(r)).on_disabled_hover_text(choice_text(r)).changed() {
+                    d.choose(&r.name(), take);
+                }
+            });
+            row.col(|ui| cell_label(ui, &r.kind));
+            row.col(|ui| {
+                if wrap {
+                    ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Wrap);
+                }
+                let selected = d.shown.as_ref().is_some_and(|(n, _)| *n == r.name());
+                let key = ui.selectable_label(selected, &r.key).on_hover_text(tr("Shows the fields the source changes in the item"));
+                if key.clicked() {
+                    d.show(Some(&r.name()));
+                }
+                if let Some(old) = &r.project_key {
+                    key.on_hover_text(tr_fmt!("Named {} in the project", old));
+                }
+            });
+            row.col(|ui| {
+                let txt = case_text(r.case);
+                if r.case.taken_by_default() && r.moves.is_none() {
+                    cell_label(ui, txt);
+                } else {
+                    let rt = egui::RichText::new(txt).color(ui.visuals().warn_fg_color);
+                    let label = if wrap { egui::Label::new(rt).wrap() } else { egui::Label::new(rt).truncate() };
+                    ui.add(label).on_hover_text(txt);
+                }
+            });
+            row.col(|ui| cell_label(ui, &proj_times[i]));
+            row.col(|ui| cell_label(ui, &src_times[i]));
+            row.col(|ui| cell_label(ui, &proposals[i]));
         });
     }
     if let Some((name, fields)) = &d.shown {
@@ -625,28 +698,73 @@ pub(super) fn diff_body(ui: &mut egui::Ui, name: &str, fields: Option<&[Field]>,
         return;
     }
     ui.strong(tr_fmt!("{}: {} fields differ", name, fields.len()));
-    egui::ScrollArea::vertical().id_salt("library_sync_diff").max_height(ui.available_height() - 40.0).auto_shrink([false, true]).show(ui, |ui| diff_grid(ui, fields, sides));
+    diff_grid_with_height(ui, fields, sides, Some((ui.available_height() - 40.0).max(100.0)));
 }
 
 /// The value of each field before beside the one after, under the names `sides`.
 pub fn diff_grid(ui: &mut egui::Ui, fields: &[Field], sides: [&str; 2]) {
-    egui::Grid::new("library_sync_diff_grid").striped(true).num_columns(3).show(ui, |ui| {
-        for title in [tr("Field"), sides[0], sides[1]] {
-            ui.strong(title);
-        }
-        ui.end_row();
-        for f in fields {
-            ui.monospace(&f.path);
-            for value in [&f.before, &f.after] {
-                let full = value.as_ref().map(|v| v.to_string()).unwrap_or_default();
-                let short: String = if full.chars().count() > 80 { full.chars().take(79).chain(['…']).collect() } else { full.clone() };
-                let label = ui.monospace(short);
-                if full.chars().count() > 80 {
-                    label.on_hover_text(full);
-                }
+    diff_grid_with_height(ui, fields, sides, Some(260.0));
+}
+
+fn diff_grid_with_height(ui: &mut egui::Ui, fields: &[Field], sides: [&str; 2], max_height: Option<f32>) {
+    let cols = [
+        Column::new("field", tr("Field")),
+        Column::new("before", sides[0]),
+        Column::new("after", sides[1]),
+    ];
+    let mut table = Table::new(ui, "library_sync_diff_grid", &cols);
+    if let Some(h) = max_height {
+        table = table.max_height(h);
+    }
+    let vals: Vec<[String; 2]> = fields.iter().map(|f| [
+        f.before.as_ref().map(|v| v.to_string()).unwrap_or_default(),
+        f.after.as_ref().map(|v| v.to_string()).unwrap_or_default(),
+    ]).collect();
+    if table.fit_all_requested() {
+        table.fit_all_content(ui, |col| -> Vec<&str> {
+            match col {
+                0 => fields.iter().take(500).map(|f| f.path.as_str()).collect(),
+                1 => vals.iter().take(500).map(|v| v[0].as_str()).collect(),
+                _ => vals.iter().take(500).map(|v| v[1].as_str()).collect(),
             }
-            ui.end_row();
+        });
+    } else if let Some(col) = table.auto_size_column() {
+        match col {
+            0 => table.fit_content(ui, col, fields.iter().map(|f| f.path.as_str())),
+            1 => table.fit_content(ui, col, vals.iter().map(|v| v[0].as_str())),
+            _ => table.fit_content(ui, col, vals.iter().map(|v| v[1].as_str())),
         }
+    }
+    let mut order: Vec<usize> = (0..fields.len()).collect();
+    if let Some(sort) = table.sort() {
+        order.sort_by(|&a, &b| {
+            let cell = |i: usize| match sort.column {
+                0 => fields[i].path.as_str(),
+                1 => vals[i][0].as_str(),
+                _ => vals[i][1].as_str(),
+            };
+            sort.compare(cell(a), cell(b))
+        });
+    }
+    let wrap = table.wrap();
+    table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
+        let font = egui::TextStyle::Monospace.resolve(ui.style());
+        order.iter().map(|&i| {
+            [fields[i].path.as_str(), vals[i][0].as_str(), vals[i][1].as_str()].iter().enumerate().fold(base_height, |h, (c, txt)| {
+                let Some(&w) = widths.get(c) else { return h };
+                h.max(wrapped_cell_height(ui, txt, &font, w))
+            })
+        }).collect()
+    }, |_, _| {}, |_, mut row| {
+        let i = order[row.index()];
+        let mono_cell = |ui: &mut egui::Ui, txt: &str| {
+            let rt = egui::RichText::new(txt).monospace();
+            let label = if wrap { egui::Label::new(rt).wrap() } else { egui::Label::new(rt).truncate() };
+            ui.add(label).on_hover_text(txt);
+        };
+        row.col(|ui| mono_cell(ui, &fields[i].path));
+        row.col(|ui| mono_cell(ui, &vals[i][0]));
+        row.col(|ui| mono_cell(ui, &vals[i][1]));
     });
 }
 

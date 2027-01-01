@@ -16,6 +16,7 @@ use openecraft_core::working_sections::{all, find, members, Members};
 use openecraft_i18n::{lang, tr, tr_const, tr_fmt, with_lang, Lang};
 use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::row_menu::{self, Offered};
+use openecraft_ui::table::{Column, Table, wrapped_cell_height};
 use serde_json::{json, Value};
 use std::collections::HashMap;
 
@@ -281,31 +282,102 @@ fn table(ui: &mut egui::Ui, sections: Option<&Result<Value, String>>, current: b
     let text = |v: &Value, key: &str| v[key].as_str().unwrap_or_default().to_string();
     let title_of = |name: &Value| sections.iter().find(|s| s["name"] == *name).map(|s| text(s, "title")).unwrap_or_default();
     let mut picked = None;
-    egui::ScrollArea::both().id_salt("working_sections_scroll").max_height(ui.available_height() * 0.4).auto_shrink([false, true]).show(ui, |ui| {
-        egui::Grid::new("working_sections").num_columns(5).striped(true).spacing([14.0, 4.0]).show(ui, |ui| {
-            for h in [tr_const!("Title"), tr_const!("Kind"), tr_const!("Number of objects"), tr_const!("Overlaps with"), tr_const!("Held by")] {
-                ui.strong(tr(h));
-            }
-            ui.end_row();
-            for s in sections {
-                let menu = row_menu::begin(ui, ("section", &s["name"].to_string()));
-                let name = text(s, "name");
-                if ui.selectable_label(name == selected, text(s, "title")).on_hover_text(&name).opens("working_section", &name, name == selected).clicked() {
-                    picked = Some(name);
-                }
-                ui.label(OBJECTS.iter().find(|(_, key)| s["objects"] == *key).map_or("", |(root, _)| root.title()));
-                ui.label(s["count"].as_u64().map(|n| n.to_string()).unwrap_or_default());
-                if let Some(e) = s["error"].as_str() {
-                    ui.colored_label(ui.visuals().error_fg_color, e);
-                } else {
-                    let overlaps = s["overlaps"].as_array().into_iter().flatten().map(|o| format!("{} ({})", title_of(&o["name"]), o["count"]));
-                    ui.label(overlaps.collect::<Vec<_>>().join(", "));
-                }
-                ui.label(s["held_by"].as_str().unwrap_or_default());
-                ui.end_row();
-                menu.end(ui);
+    let cols = [
+        Column::new("title", tr(tr_const!("Title"))),
+        Column::new("kind", tr(tr_const!("Kind"))),
+        Column::new("count", tr(tr_const!("Number of objects"))),
+        Column::new("overlaps", tr(tr_const!("Overlaps with"))),
+        Column::new("held_by", tr(tr_const!("Held by"))),
+    ];
+    let mut table = Table::new(ui, "working_sections", &cols).max_height((ui.available_height() * 0.4).max(120.0));
+    let rows_data: Vec<(String, String, &str, String, bool, String, &str)> = sections
+        .iter()
+        .map(|s| {
+            let name = text(s, "name");
+            let title = text(s, "title");
+            let kind = OBJECTS.iter().find(|(_, key)| s["objects"] == *key).map_or("", |(root, _)| root.title());
+            let count = s["count"].as_u64().map(|n| n.to_string()).unwrap_or_default();
+            let (is_err, overlaps) = if let Some(e) = s["error"].as_str() {
+                (true, e.to_string())
+            } else {
+                let list = s["overlaps"].as_array().into_iter().flatten().map(|o| format!("{} ({})", title_of(&o["name"]), o["count"]));
+                (false, list.collect::<Vec<_>>().join(", "))
+            };
+            let held = s["held_by"].as_str().unwrap_or_default();
+            (name, title, kind, count, is_err, overlaps, held)
+        })
+        .collect();
+    if table.fit_all_requested() {
+        table.fit_all_content(ui, |col| -> Vec<&str> {
+            match col {
+                0 => rows_data.iter().take(500).map(|r| r.1.as_str()).collect(),
+                1 => rows_data.iter().take(500).map(|r| r.2).collect(),
+                2 => rows_data.iter().take(500).map(|r| r.3.as_str()).collect(),
+                3 => rows_data.iter().take(500).map(|r| r.5.as_str()).collect(),
+                _ => rows_data.iter().take(500).map(|r| r.6).collect(),
             }
         });
+    } else if let Some(col) = table.auto_size_column() {
+        match col {
+            0 => table.fit_content(ui, col, rows_data.iter().map(|r| r.1.as_str())),
+            1 => table.fit_content(ui, col, rows_data.iter().map(|r| r.2)),
+            2 => table.fit_content(ui, col, rows_data.iter().map(|r| r.3.as_str())),
+            3 => table.fit_content(ui, col, rows_data.iter().map(|r| r.5.as_str())),
+            _ => table.fit_content(ui, col, rows_data.iter().map(|r| r.6)),
+        }
+    }
+    let mut order: Vec<usize> = (0..rows_data.len()).collect();
+    if let Some(sort) = table.sort() {
+        order.sort_by(|&a, &b| {
+            let cell = |i: usize| match sort.column {
+                0 => rows_data[i].1.as_str(),
+                1 => rows_data[i].2,
+                2 => rows_data[i].3.as_str(),
+                3 => rows_data[i].5.as_str(),
+                _ => rows_data[i].6,
+            };
+            sort.compare(cell(a), cell(b))
+        });
+    }
+    let wrap = table.wrap();
+    table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
+        let font = egui::TextStyle::Body.resolve(ui.style());
+        order.iter().map(|&i| {
+            let r = &rows_data[i];
+            [r.1.as_str(), r.2, r.3.as_str(), r.5.as_str(), r.6].iter().enumerate().fold(base_height, |h, (c, txt)| {
+                let Some(&w) = widths.get(c) else { return h };
+                h.max(wrapped_cell_height(ui, txt, &font, w))
+            })
+        }).collect()
+    }, |_, _| {}, |row_ui, mut row| {
+        let i = order[row.index()];
+        let (ref name, ref title, kind, ref count, is_err, ref overlaps, held) = rows_data[i];
+        let menu = row_menu::begin(row_ui, ("section", &sections[i]["name"].to_string()));
+        let cell_label = |ui: &mut egui::Ui, txt: &str| {
+            let label = if wrap { egui::Label::new(txt).wrap() } else { egui::Label::new(txt).truncate() };
+            ui.add(label).on_hover_text(txt);
+        };
+        row.col(|ui| {
+            if wrap {
+                ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Wrap);
+            }
+            if ui.selectable_label(name == selected, title).on_hover_text(name).opens("working_section", name, name == selected).clicked() {
+                picked = Some(name.clone());
+            }
+        });
+        row.col(|ui| cell_label(ui, kind));
+        row.col(|ui| cell_label(ui, count));
+        row.col(|ui| {
+            if is_err {
+                let text = egui::RichText::new(overlaps).color(ui.visuals().error_fg_color);
+                let label = if wrap { egui::Label::new(text).wrap() } else { egui::Label::new(text).truncate() };
+                ui.add(label).on_hover_text(overlaps);
+            } else {
+                cell_label(ui, overlaps);
+            }
+        });
+        row.col(|ui| cell_label(ui, held));
+        menu.end_at(row_ui, &[row.response().rect]);
     });
     picked
 }

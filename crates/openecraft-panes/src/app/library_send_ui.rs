@@ -14,6 +14,7 @@ use openecraft_core::model::standards::GENERAL;
 use openecraft_core::store::library_send::{self, Case, SendPlan, SendRow, Sent};
 use openecraft_core::store::library_sync::{self, Field, Side};
 use openecraft_i18n::{tr, tr_fmt};
+use openecraft_ui::table::{Column, Table, wrapped_cell_height};
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 
@@ -134,40 +135,106 @@ pub fn library_send_body(d: &mut SendDialog, error: Option<&str>, ui: &mut egui:
     if rows.is_empty() {
         ui.label(tr("Nothing to send: the target has every library item of the project as it is."));
     } else {
-        let height = if d.shown.is_some() { (ui.available_height() - 40.0) * 0.5 } else { ui.available_height() - 40.0 };
-        egui::ScrollArea::vertical().id_salt("library_send_rows").max_height(height).auto_shrink([false, true]).show(ui, |ui| {
-            egui::Grid::new("library_send_grid").striped(true).num_columns(6).show(ui, |ui| {
-                for title in [tr("Send"), tr("Kind"), tr("Key"), tr("Case"), tr("Project"), tr("Target folder")] {
-                    ui.strong(title);
-                }
-                ui.end_row();
-                for r in &rows {
-                    let name = r.name();
-                    let mut send = d.is_chosen(r);
-                    let hover = match &r.blocked {
-                        Some(why) => why.clone(),
-                        None if r.case.sendable() => r.warning().unwrap_or_else(|| tr("Chosen: the item is written into the target with its revisions").to_string()),
-                        None => tr("The target's state is never overwritten: synchronize the item first").to_string(),
-                    };
-                    if ui.add_enabled(r.sendable(), egui::Checkbox::without_text(&mut send)).on_hover_text(&hover).on_disabled_hover_text(&hover).changed() {
-                        d.choose(&name, send);
-                    }
-                    ui.label(&r.row.kind);
-                    let selected = d.shown.as_ref().is_some_and(|(n, _)| *n == name);
-                    let key = ui.selectable_label(selected, &r.row.key);
-                    if key.clicked() {
-                        d.show(&name);
-                    }
-                    if r.sendable() && r.warning().is_none() {
-                        ui.label(case_text(r.case));
-                    } else {
-                        ui.colored_label(ui.visuals().warn_fg_color, case_text(r.case));
-                    }
-                    ui.label(r.project_changed().map(time_text).unwrap_or_default());
-                    ui.label(r.master_changed().map(time_text).unwrap_or_default());
-                    ui.end_row();
+        let height = (if d.shown.is_some() { (ui.available_height() - 40.0) * 0.5 } else { ui.available_height() - 40.0 }).max(100.0);
+        let cols = [
+            Column::new("send", tr("Send")).fixed(48.0),
+            Column::new("kind", tr("Kind")),
+            Column::new("key", tr("Key")),
+            Column::new("case", tr("Case")),
+            Column::new("project", tr("Project")),
+            Column::new("target", tr("Target folder")),
+        ];
+        let mut table = Table::new(ui, "library_send_grid", &cols).max_height(height);
+        let proj_times: Vec<String> = rows.iter().map(|r| r.project_changed().map(time_text).unwrap_or_default()).collect();
+        let master_times: Vec<String> = rows.iter().map(|r| r.master_changed().map(time_text).unwrap_or_default()).collect();
+        if table.fit_all_requested() {
+            table.fit_all_content(ui, |col| -> Vec<&str> {
+                match col {
+                    1 => rows.iter().take(500).map(|r| r.row.kind.as_str()).collect(),
+                    2 => rows.iter().take(500).map(|r| r.row.key.as_str()).collect(),
+                    3 => rows.iter().take(500).map(|r| case_text(r.case)).collect(),
+                    4 => proj_times.iter().take(500).map(String::as_str).collect(),
+                    5 => master_times.iter().take(500).map(String::as_str).collect(),
+                    _ => Vec::new(),
                 }
             });
+        } else if let Some(col) = table.auto_size_column() {
+            match col {
+                1 => table.fit_content(ui, col, rows.iter().map(|r| r.row.kind.as_str())),
+                2 => table.fit_content(ui, col, rows.iter().map(|r| r.row.key.as_str())),
+                3 => table.fit_content(ui, col, rows.iter().map(|r| case_text(r.case))),
+                4 => table.fit_content(ui, col, proj_times.iter().map(String::as_str)),
+                5 => table.fit_content(ui, col, master_times.iter().map(String::as_str)),
+                _ => {}
+            }
+        }
+        let mut order: Vec<usize> = (0..rows.len()).collect();
+        if let Some(sort) = table.sort() {
+            order.sort_by(|&a, &b| {
+                let cell = |i: usize| match sort.column {
+                    1 => rows[i].row.kind.as_str(),
+                    2 => rows[i].row.key.as_str(),
+                    3 => case_text(rows[i].case),
+                    4 => proj_times[i].as_str(),
+                    5 => master_times[i].as_str(),
+                    _ => "",
+                };
+                sort.compare(cell(a), cell(b))
+            });
+        }
+        let wrap = table.wrap();
+        table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
+            let font = egui::TextStyle::Body.resolve(ui.style());
+            order.iter().map(|&i| {
+                let r = &rows[i];
+                [(1, r.row.kind.as_str()), (2, r.row.key.as_str()), (3, case_text(r.case)), (4, proj_times[i].as_str()), (5, master_times[i].as_str())]
+                    .into_iter()
+                    .fold(base_height, |h, (c, txt)| {
+                        let Some(&w) = widths.get(c) else { return h };
+                        h.max(wrapped_cell_height(ui, txt, &font, w))
+                    })
+            }).collect()
+        }, |_, _| {}, |_, mut row| {
+            let i = order[row.index()];
+            let r = &rows[i];
+            let name = r.name();
+            let cell_label = |ui: &mut egui::Ui, txt: &str| {
+                let label = if wrap { egui::Label::new(txt).wrap() } else { egui::Label::new(txt).truncate() };
+                ui.add(label).on_hover_text(txt);
+            };
+            row.col(|ui| {
+                let mut send = d.is_chosen(r);
+                let hover = match &r.blocked {
+                    Some(why) => why.clone(),
+                    None if r.case.sendable() => r.warning().unwrap_or_else(|| tr("Chosen: the item is written into the target with its revisions").to_string()),
+                    None => tr("The target's state is never overwritten: synchronize the item first").to_string(),
+                };
+                if ui.add_enabled(r.sendable(), egui::Checkbox::without_text(&mut send)).on_hover_text(&hover).on_disabled_hover_text(&hover).changed() {
+                    d.choose(&name, send);
+                }
+            });
+            row.col(|ui| cell_label(ui, &r.row.kind));
+            row.col(|ui| {
+                if wrap {
+                    ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Wrap);
+                }
+                let selected = d.shown.as_ref().is_some_and(|(n, _)| *n == name);
+                if ui.selectable_label(selected, &r.row.key).clicked() {
+                    d.show(&name);
+                }
+            });
+            row.col(|ui| {
+                let txt = case_text(r.case);
+                if r.sendable() && r.warning().is_none() {
+                    cell_label(ui, txt);
+                } else {
+                    let rt = egui::RichText::new(txt).color(ui.visuals().warn_fg_color);
+                    let label = if wrap { egui::Label::new(rt).wrap() } else { egui::Label::new(rt).truncate() };
+                    ui.add(label).on_hover_text(txt);
+                }
+            });
+            row.col(|ui| cell_label(ui, &proj_times[i]));
+            row.col(|ui| cell_label(ui, &master_times[i]));
         });
     }
     if let Some((name, fields)) = &d.shown {

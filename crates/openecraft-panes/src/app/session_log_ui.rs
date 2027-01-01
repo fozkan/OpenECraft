@@ -7,6 +7,7 @@ use egui::RichText;
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_parts::csv_escape;
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::table::{Column, Table, wrapped_cell_height};
 use openecraft_ui::ui_kit;
 
 /// The most entries kept; the oldest go first.
@@ -133,35 +134,84 @@ pub fn session_log_pane(log: &mut SessionLog, ui: &mut egui::Ui) -> Option<Strin
         });
     });
     let dark = ui.visuals().dark_mode;
-    egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
-        let mut any = false;
-        ui_kit::table("session_log").num_columns(3).show(ui, |ui| {
-            ui_kit::table_header(ui, &[tr("Time"), "", tr("Message")]);
-            for e in log.entries.iter().rev().filter(|e| log.least.shows(e.level)) {
-                any = true;
-                ui.label(RichText::new(shown(e.last)).monospace()).on_hover_text(tr_fmt!("UTC; first at {}", shown(e.first)));
-                ui.label(RichText::new(title(e.level)).color(e.level.color(dark, ui.visuals().text_color())));
-                ui.vertical(|ui| {
-                    let text = if e.count > 1 { format!("{} ({}×)", e.text, e.count) } else { e.text.clone() };
-                    let row = ui.add(egui::Label::new(text).sense(egui::Sense::click()));
-                    row.context_menu(|ui| {
-                        if ui.button(tr("Copy")).clicked() {
-                            let lines = [e.text.as_str(), e.detail.as_str()];
-                            ui.ctx().copy_text(lines.into_iter().filter(|l| !l.is_empty()).collect::<Vec<_>>().join("\n"));
-                            ui.close();
-                        }
-                    });
-                    if !e.detail.is_empty() {
-                        ui.weak(&e.detail);
+    let entries: Vec<&Entry> = log.entries.iter().rev().filter(|e| log.least.shows(e.level)).collect();
+    if entries.is_empty() {
+        ui.weak(tr("(no entries)"));
+    } else {
+        let cols = [
+            Column::new("time", tr("Time")),
+            Column::new("level", ""),
+            Column::new("message", tr("Message")),
+        ];
+        let mut table = Table::new(ui, "session_log", &cols);
+        let times: Vec<String> = entries.iter().map(|e| shown(e.last)).collect();
+        let levels: Vec<&str> = entries.iter().map(|e| title(e.level)).collect();
+        let msgs: Vec<String> = entries.iter().map(|e| {
+            let head = if e.count > 1 { format!("{} ({}×)", e.text, e.count) } else { e.text.clone() };
+            if e.detail.is_empty() { head } else { format!("{head}\n{}", e.detail) }
+        }).collect();
+        if table.fit_all_requested() {
+            table.fit_all_content(ui, |col| -> Vec<&str> {
+                match col {
+                    0 => times.iter().take(500).map(String::as_str).collect(),
+                    1 => levels.iter().take(500).copied().collect(),
+                    _ => msgs.iter().take(500).map(String::as_str).collect(),
+                }
+            });
+        } else if let Some(col) = table.auto_size_column() {
+            match col {
+                0 => table.fit_content(ui, col, times.iter().map(String::as_str)),
+                1 => table.fit_content(ui, col, levels.iter().copied()),
+                _ => table.fit_content(ui, col, msgs.iter().map(String::as_str)),
+            }
+        }
+        let mut order: Vec<usize> = (0..entries.len()).collect();
+        if let Some(sort) = table.sort() {
+            order.sort_by(|&a, &b| {
+                let cell = |i: usize| match sort.column {
+                    0 => times[i].as_str(),
+                    1 => levels[i],
+                    _ => msgs[i].as_str(),
+                };
+                sort.compare(cell(a), cell(b))
+            });
+        }
+        let wrap = table.wrap();
+        table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
+            let font = egui::TextStyle::Body.resolve(ui.style());
+            order.iter().map(|&i| {
+                [times[i].as_str(), levels[i], msgs[i].as_str()].iter().enumerate().fold(base_height, |h, (col, txt)| {
+                    let Some(&w) = widths.get(col) else { return h };
+                    h.max(wrapped_cell_height(ui, txt, &font, w))
+                })
+            }).collect()
+        }, |_, _| {}, |_, mut row| {
+            let i = order[row.index()];
+            let e = entries[i];
+            row.col(|ui| {
+                ui.add(egui::Label::new(RichText::new(&times[i]).monospace()).truncate())
+                    .on_hover_text(tr_fmt!("UTC; first at {}", shown(e.first)));
+            });
+            row.col(|ui| {
+                ui.add(egui::Label::new(RichText::new(levels[i]).color(e.level.color(dark, ui.visuals().text_color()))).truncate());
+            });
+            row.col(|ui| {
+                let label = if wrap {
+                    egui::Label::new(&msgs[i]).wrap().sense(egui::Sense::click())
+                } else {
+                    egui::Label::new(msgs[i].replace('\n', " — ")).truncate().sense(egui::Sense::click())
+                };
+                let resp = ui.add(label).on_hover_text(&msgs[i]);
+                resp.context_menu(|ui| {
+                    if ui.button(tr("Copy")).clicked() {
+                        let lines = [e.text.as_str(), e.detail.as_str()];
+                        ui.ctx().copy_text(lines.into_iter().filter(|l| !l.is_empty()).collect::<Vec<_>>().join("\n"));
+                        ui.close();
                     }
                 });
-                ui.end_row();
-            }
+            });
         });
-        if !any {
-            ui.weak(tr("(no entries)"));
-        }
-    });
+    }
     export.then(|| log.to_csv())
 }
 

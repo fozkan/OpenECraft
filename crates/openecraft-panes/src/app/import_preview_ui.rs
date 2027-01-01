@@ -16,6 +16,7 @@ use openecraft_dxf::dxf_import::{self, AttMap, DxfOptions};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::row_menu::{self, Offered};
+use openecraft_ui::table::{Column, Table, wrapped_cell_height};
 use std::collections::BTreeSet;
 
 /// How a file is read.
@@ -616,47 +617,107 @@ pub fn import_preview_pane(session: &mut Session, st: &mut ImportPreviewUi, ui: 
                     .collect();
                 // Grouped by what happens to them, in the order of the file within a group.
                 rows.sort_by_key(|r| group(r.action));
-                egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
-                    egui::Grid::new("import_preview_rows").striped(true).num_columns(4).spacing([10.0, 4.0]).show(ui, |ui| {
-                        for h in ["", tr("Status"), tr("Object"), tr("Changes")] {
-                            ui.label(RichText::new(h).strong());
+                let cols = [
+                    Column::new("select", "").fixed(28.0),
+                    Column::new("status", tr("Status")),
+                    Column::new("object", tr("Object")),
+                    Column::new("changes", tr("Changes")),
+                ];
+                let mut table = Table::new(ui, "import_preview_rows", &cols);
+                let keys: Vec<String> = rows.iter().map(|r| {
+                    let key = if r.kind == Kind::Wire { r.key.replace('|', " – ") } else { r.key.clone() };
+                    if p.whole || r.kind != Kind::Device { format!("{} {}", kind_title(r.kind), key) } else { key }
+                }).collect();
+                let change_texts: Vec<String> = rows.iter().map(|r| {
+                    let mut lines: Vec<String> = r.changes.iter().map(|c| {
+                        let field = if r.kind == Kind::Text { openecraft_core::translation::language_name(&c.field) } else { field_title(&c.field) };
+                        let old = if c.old.is_empty() { "-" } else { c.old.as_str() };
+                        if c.conflict {
+                            tr_fmt!("{}: {} stays, the file has {} (changed on both sides since the last export)", field, old, c.new)
+                        } else {
+                            tr_fmt!("{}: {} becomes {}", field, old, c.new)
                         }
-                        ui.end_row();
-                        for r in rows {
-                            let menu = row_menu::begin(ui, ("record", format!("{:?}", r.kind), &r.key));
-                            let mut on = if p.whole { selectable(r) } else { st.checked.contains(&r.key) };
-                            if ui.add_enabled(selectable(r) && !p.whole, egui::Checkbox::without_text(&mut on)).offered_switch(tr("Select"), &mut on).changed() {
-                                if on {
-                                    st.checked.insert(r.key.clone());
-                                } else {
-                                    st.checked.remove(&r.key);
-                                }
-                            }
-                            ui.label(RichText::new(action_title(r.action)).color(action_color(r.action)));
-                            // The two ends of a wire are its key.
-                            let key = if r.kind == Kind::Wire { r.key.replace('|', " – ") } else { r.key.clone() };
-                            let key = if p.whole || r.kind != Kind::Device { format!("{} {}", kind_title(r.kind), key) } else { key };
-                            ui.label(key).on_hover_text(if r.foreign.is_empty() { String::new() } else { tr_fmt!("ID {}", r.foreign) });
-                            ui.vertical(|ui| {
-                                for c in &r.changes {
-                                    let field = if r.kind == Kind::Text { openecraft_core::translation::language_name(&c.field) } else { field_title(&c.field) };
-                                    let old = if c.old.is_empty() { "-" } else { c.old.as_str() };
-                                    if c.conflict {
-                                        ui.colored_label(crate::style::warning(), tr_fmt!("{}: {} stays, the file has {} (changed on both sides since the last export)", field, old, c.new));
-                                    } else {
-                                        ui.label(tr_fmt!("{}: {} becomes {}", field, old, c.new));
-                                    }
-                                }
-                                if !r.reason.is_empty() {
-                                    ui.weak(&r.reason);
-                                } else if r.records_key {
-                                    ui.weak(tr_fmt!("Remembers the ID {}", r.foreign));
-                                }
-                            });
-                            ui.end_row();
-                            menu.end(ui);
+                    }).collect();
+                    if !r.reason.is_empty() {
+                        lines.push(r.reason.clone());
+                    } else if r.records_key {
+                        lines.push(tr_fmt!("Remembers the ID {}", r.foreign));
+                    }
+                    lines.join("\n")
+                }).collect();
+                if table.fit_all_requested() {
+                    table.fit_all_content(ui, |col| -> Vec<&str> {
+                        match col {
+                            1 => rows.iter().take(500).map(|r| action_title(r.action)).collect(),
+                            2 => keys.iter().take(500).map(String::as_str).collect(),
+                            3 => change_texts.iter().take(500).map(String::as_str).collect(),
+                            _ => Vec::new(),
                         }
                     });
+                } else if let Some(col) = table.auto_size_column() {
+                    match col {
+                        1 => table.fit_content(ui, col, rows.iter().map(|r| action_title(r.action))),
+                        2 => table.fit_content(ui, col, keys.iter().map(String::as_str)),
+                        3 => table.fit_content(ui, col, change_texts.iter().map(String::as_str)),
+                        _ => {}
+                    }
+                }
+                let mut order: Vec<usize> = (0..rows.len()).collect();
+                if let Some(sort) = table.sort() {
+                    order.sort_by(|&a, &b| {
+                        let cell = |i: usize| match sort.column {
+                            1 => action_title(rows[i].action),
+                            2 => keys[i].as_str(),
+                            3 => change_texts[i].as_str(),
+                            _ => "",
+                        };
+                        sort.compare(cell(a), cell(b))
+                    });
+                }
+                let wrap = table.wrap();
+                table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
+                    let font = egui::TextStyle::Body.resolve(ui.style());
+                    order.iter().map(|&i| {
+                        [(1, action_title(rows[i].action)), (2, keys[i].as_str()), (3, change_texts[i].as_str())].into_iter().fold(base_height, |h, (c, txt)| {
+                            let Some(&w) = widths.get(c) else { return h };
+                            h.max(wrapped_cell_height(ui, txt, &font, w))
+                        })
+                    }).collect()
+                }, |_, _| {}, |row_ui, mut row| {
+                    let i = order[row.index()];
+                    let r = rows[i];
+                    let menu = row_menu::begin(row_ui, ("record", format!("{:?}", r.kind), &r.key));
+                    row.col(|ui| {
+                        let mut on = if p.whole { selectable(r) } else { st.checked.contains(&r.key) };
+                        if ui.add_enabled(selectable(r) && !p.whole, egui::Checkbox::without_text(&mut on)).offered_switch(tr("Select"), &mut on).changed() {
+                            if on {
+                                st.checked.insert(r.key.clone());
+                            } else {
+                                st.checked.remove(&r.key);
+                            }
+                        }
+                    });
+                    row.col(|ui| {
+                        let rt = RichText::new(action_title(r.action)).color(action_color(r.action));
+                        let label = if wrap { egui::Label::new(rt).wrap() } else { egui::Label::new(rt).truncate() };
+                        ui.add(label).on_hover_text(action_title(r.action));
+                    });
+                    row.col(|ui| {
+                        let label = if wrap { egui::Label::new(&keys[i]).wrap() } else { egui::Label::new(&keys[i]).truncate() };
+                        let resp = ui.add(label);
+                        if !r.foreign.is_empty() {
+                            resp.on_hover_text(tr_fmt!("ID {}", r.foreign));
+                        } else {
+                            resp.on_hover_text(&keys[i]);
+                        }
+                    });
+                    row.col(|ui| {
+                        let has_conflict = r.changes.iter().any(|c| c.conflict);
+                        let rt = if has_conflict { RichText::new(if wrap { change_texts[i].clone() } else { change_texts[i].replace('\n', "; ") }).color(crate::style::warning()) } else if r.changes.is_empty() { RichText::new(if wrap { change_texts[i].clone() } else { change_texts[i].replace('\n', "; ") }).weak() } else { RichText::new(if wrap { change_texts[i].clone() } else { change_texts[i].replace('\n', "; ") }) };
+                        let label = if wrap { egui::Label::new(rt).wrap() } else { egui::Label::new(rt).truncate() };
+                        ui.add(label).on_hover_text(&change_texts[i]);
+                    });
+                    menu.end_at(row_ui, &[row.response().rect]);
                 });
             });
         }

@@ -3,6 +3,7 @@
 
 use openecraft_i18n::{tr, tr_fmt};
 use crate::icons::{self, Icon};
+use crate::table::{Column, Table};
 use openecraft_base::issue::Severity;
 use crate::io::{short_name, FileKind};
 use crate::row_menu::Offered;
@@ -528,35 +529,100 @@ fn restricted_table(ui: &mut egui::Ui, list: &mut Vec<RestrictedArea>) {
     header.show(ui, |ui| {
         ui.weak(tr("Areas of the enclosure kept free of devices (placing) or of cutouts and holes (cut-out); place and size in the coordinates of the face, as its items have them."));
         let mut remove = None;
-        egui::ScrollArea::both().id_salt("prestricted_rows").max_height(260.0).show(ui, |ui| {
-            egui::Grid::new("prestricted_grid").num_columns(7).striped(true).spacing([6.0, 4.0]).show(ui, |ui| {
-                for h in [tr("Kind"), tr("Face"), "X", "Y", tr("Width"), tr("Height"), ""] {
-                    ui.label(RichText::new(h).strong());
+        let cols = [
+            Column::new("kind", tr("Kind")),
+            Column::new("face", tr("Face")),
+            Column::new("x", "X"),
+            Column::new("y", "Y"),
+            Column::new("w", tr("Width")),
+            Column::new("h", tr("Height")),
+            Column::new("actions", "").fixed(32.0),
+        ];
+        let mut table = Table::new(ui, "prestricted_grid", &cols).max_height(260.0);
+        let kind_title = |k: Restriction| if k == Restriction::Placing { tr("Placing") } else { tr("Cut-out") };
+        let xs: Vec<String> = list.iter().map(|a| format!("{:.1}", a.x)).collect();
+        let ys: Vec<String> = list.iter().map(|a| format!("{:.1}", a.y)).collect();
+        let ws: Vec<String> = list.iter().map(|a| format!("{:.1}", a.w)).collect();
+        let hs: Vec<String> = list.iter().map(|a| format!("{:.1}", a.h)).collect();
+        if table.fit_all_requested() {
+            table.fit_all_content(ui, |col| -> Vec<&str> {
+                match col {
+                    0 => list.iter().take(500).map(|a| kind_title(a.kind)).collect(),
+                    1 => list.iter().take(500).map(|a| face_title(&a.face)).collect(),
+                    2 => xs.iter().take(500).map(String::as_str).collect(),
+                    3 => ys.iter().take(500).map(String::as_str).collect(),
+                    4 => ws.iter().take(500).map(String::as_str).collect(),
+                    5 => hs.iter().take(500).map(String::as_str).collect(),
+                    _ => Vec::new(),
                 }
-                ui.end_row();
-                for (i, a) in list.iter_mut().enumerate() {
-                    let kind = |k: Restriction| if k == Restriction::Placing { tr("Placing") } else { tr("Cut-out") };
-                    egui::ComboBox::from_id_salt(("prestricted_kind", i)).selected_text(kind(a.kind)).width(80.0).show_ui(ui, |ui| {
-                        for k in [Restriction::Placing, Restriction::Cutout] {
-                            ui.selectable_value(&mut a.kind, k, kind(k));
+            });
+        } else if let Some(col) = table.auto_size_column() {
+            match col {
+                0 => table.fit_content(ui, col, list.iter().map(|a| kind_title(a.kind))),
+                1 => table.fit_content(ui, col, list.iter().map(|a| face_title(&a.face))),
+                2 => table.fit_content(ui, col, xs.iter().map(String::as_str)),
+                3 => table.fit_content(ui, col, ys.iter().map(String::as_str)),
+                4 => table.fit_content(ui, col, ws.iter().map(String::as_str)),
+                5 => table.fit_content(ui, col, hs.iter().map(String::as_str)),
+                _ => {}
+            }
+        }
+        let mut order: Vec<usize> = (0..list.len()).collect();
+        if let Some(sort) = table.sort() {
+            order.sort_by(|&a, &b| {
+                let cell = |i: usize| match sort.column {
+                    0 => kind_title(list[i].kind),
+                    1 => face_title(&list[i].face),
+                    2 => xs[i].as_str(),
+                    3 => ys[i].as_str(),
+                    4 => ws[i].as_str(),
+                    5 => hs[i].as_str(),
+                    _ => "",
+                };
+                sort.compare(cell(a), cell(b))
+            });
+        }
+        table.show(ui, order.len(), |_, _| {}, |_, mut row| {
+            let i = order[row.index()];
+            let a = &mut list[i];
+            row.col(|ui| {
+                let w = ui.available_width().max(40.0);
+                egui::ComboBox::from_id_salt(("prestricted_kind", i)).selected_text(kind_title(a.kind)).width(w).show_ui(ui, |ui| {
+                    for k in [Restriction::Placing, Restriction::Cutout] {
+                        ui.selectable_value(&mut a.kind, k, kind_title(k));
+                    }
+                });
+            });
+            row.col(|ui| {
+                let w = ui.available_width().max(40.0);
+                egui::ComboBox::from_id_salt(("prestricted_face", i)).selected_text(face_title(&a.face)).width(w).show_ui(ui, |ui| {
+                    for f in ENCLOSURE_FACES {
+                        if ui.selectable_label(a.face == f, face_title(f)).clicked() {
+                            a.face = f.to_string();
                         }
-                    });
-                    egui::ComboBox::from_id_salt(("prestricted_face", i)).selected_text(face_title(&a.face)).width(110.0).show_ui(ui, |ui| {
-                        for f in ENCLOSURE_FACES {
-                            if ui.selectable_label(a.face == f, face_title(f)).clicked() {
-                                a.face = f.to_string();
-                            }
-                        }
-                    });
-                    for v in [&mut a.x, &mut a.y] {
+                    }
+                });
+            });
+            for v in [&mut a.x, &mut a.y] {
+                row.col(|ui| {
+                    ui.push_id(i, |ui| {
                         ui.add(egui::DragValue::new(v).speed(0.5).range(-5000.0..=5000.0).clamp_existing_to_range(false).suffix(" mm"));
-                    }
+                    });
+                });
+            }
+            row.col(|ui| {
+                ui.push_id(i, |ui| {
                     ui.add(cutout_size(&mut a.w));
+                });
+            });
+            row.col(|ui| {
+                ui.push_id(i, |ui| {
                     ui.add(cutout_size(&mut a.h));
-                    if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
-                        remove = Some(i);
-                    }
-                    ui.end_row();
+                });
+            });
+            row.col(|ui| {
+                if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
+                    remove = Some(i);
                 }
             });
         });
@@ -577,47 +643,118 @@ fn cutout_size(v: &mut f32) -> egui::DragValue<'_> {
 fn cutout_table(ui: &mut egui::Ui, id: &str, list: &mut Vec<PlacedCutout>) {
     let mut remove = None;
     if !list.is_empty() {
-        egui::ScrollArea::horizontal().id_salt((id, "h")).auto_shrink([false, true]).show(ui, |ui| {
-            egui::Grid::new(id).num_columns(8).striped(true).spacing([6.0, 4.0]).show(ui, |ui| {
-                for h in [tr("Shape"), tr("Width / Ø"), tr("Height"), "X", "Y", tr("Angle"), tr("Corner radius"), ""] {
-                    ui.label(RichText::new(h).strong());
+        let cols = [
+            Column::new("shape", tr("Shape")),
+            Column::new("w", tr("Width / Ø")),
+            Column::new("h", tr("Height")),
+            Column::new("x", "X"),
+            Column::new("y", "Y"),
+            Column::new("angle", tr("Angle")),
+            Column::new("radius", tr("Corner radius")),
+            Column::new("actions", "").fixed(32.0),
+        ];
+        let mut table = Table::new(ui, ("cutout_table", id), &cols).max_height(240.0);
+        let nums: Vec<[String; 6]> = list.iter().map(|c| {
+            let [w, h] = c.size();
+            let round = matches!(c.shape, Cutout::Round { .. });
+            [
+                format!("{w:.1}"),
+                if round { String::new() } else { format!("{h:.1}") },
+                format!("{:.1}", c.offset[0]),
+                format!("{:.1}", c.offset[1]),
+                if round { String::new() } else { format!("{:.1}", c.angle) },
+                if round { String::new() } else { format!("{:.1}", c.radius) },
+            ]
+        }).collect();
+        if table.fit_all_requested() {
+            table.fit_all_content(ui, |col| -> Vec<&str> {
+                match col {
+                    0 => list.iter().take(500).map(|c| if matches!(c.shape, Cutout::Round { .. }) { tr("Round") } else { tr("Rectangular") }).collect(),
+                    1..=6 => nums.iter().take(500).map(|n| n[col - 1].as_str()).collect(),
+                    _ => Vec::new(),
                 }
-                ui.end_row();
-                for (i, c) in list.iter_mut().enumerate() {
-                    let mut round = matches!(c.shape, Cutout::Round { .. });
-                    let was = round;
-                    egui::ComboBox::from_id_salt((id, "shape", i)).selected_text(if round { tr("Round") } else { tr("Rectangular") }).width(90.0).show_ui(ui, |ui| {
-                        ui.selectable_value(&mut round, true, tr("Round"));
-                        ui.selectable_value(&mut round, false, tr("Rectangular"));
-                    });
-                    if round != was {
-                        let [w, h] = c.size();
-                        c.shape = if round { Cutout::Round { d: w.min(h) } } else { Cutout::Rect { w, h } };
-                    }
-                    match &mut c.shape {
-                        Cutout::Round { d } => {
+            });
+        } else if let Some(col) = table.auto_size_column() {
+            match col {
+                0 => table.fit_content(ui, col, list.iter().map(|c| if matches!(c.shape, Cutout::Round { .. }) { tr("Round") } else { tr("Rectangular") })),
+                1..=6 => table.fit_content(ui, col, nums.iter().map(|n| n[col - 1].as_str())),
+                _ => {}
+            }
+        }
+        let mut order: Vec<usize> = (0..list.len()).collect();
+        if let Some(sort) = table.sort() {
+            order.sort_by(|&a, &b| {
+                let cell = |i: usize| match sort.column {
+                    0 => if matches!(list[i].shape, Cutout::Round { .. }) { tr("Round") } else { tr("Rectangular") },
+                    1..=6 => nums[i][sort.column - 1].as_str(),
+                    _ => "",
+                };
+                sort.compare(cell(a), cell(b))
+            });
+        }
+        table.show(ui, order.len(), |_, _| {}, |_, mut row| {
+            let i = order[row.index()];
+            let c = &mut list[i];
+            let mut round = matches!(c.shape, Cutout::Round { .. });
+            let was = round;
+            row.col(|ui| {
+                let w = ui.available_width().max(40.0);
+                egui::ComboBox::from_id_salt((id, "shape", i)).selected_text(if round { tr("Round") } else { tr("Rectangular") }).width(w).show_ui(ui, |ui| {
+                    ui.selectable_value(&mut round, true, tr("Round"));
+                    ui.selectable_value(&mut round, false, tr("Rectangular"));
+                });
+            });
+            if round != was {
+                let [w, h] = c.size();
+                c.shape = if round { Cutout::Round { d: w.min(h) } } else { Cutout::Rect { w, h } };
+            }
+            match &mut c.shape {
+                Cutout::Round { d } => {
+                    row.col(|ui| {
+                        ui.push_id(i, |ui| {
                             ui.add(cutout_size(d));
-                            ui.label("");
-                        }
-                        Cutout::Rect { w, h } => {
+                        });
+                    });
+                    row.col(|_| {});
+                }
+                Cutout::Rect { w, h } => {
+                    row.col(|ui| {
+                        ui.push_id(i, |ui| {
                             ui.add(cutout_size(w));
+                        });
+                    });
+                    row.col(|ui| {
+                        ui.push_id(i, |ui| {
                             ui.add(cutout_size(h));
-                        }
-                    }
-                    for v in &mut c.offset {
+                        });
+                    });
+                }
+            }
+            for v in &mut c.offset {
+                row.col(|ui| {
+                    ui.push_id(i, |ui| {
                         ui.add(egui::DragValue::new(v).speed(0.5).range(-5000.0..=5000.0).clamp_existing_to_range(false).suffix(" mm"));
-                    }
-                    if round {
-                        ui.label("");
-                        ui.label("");
-                    } else {
+                    });
+                });
+            }
+            if round {
+                row.col(|_| {});
+                row.col(|_| {});
+            } else {
+                row.col(|ui| {
+                    ui.push_id(i, |ui| {
                         ui.add(egui::DragValue::new(&mut c.angle).speed(1.0).range(-360.0..=360.0).clamp_existing_to_range(false).suffix("°"));
+                    });
+                });
+                row.col(|ui| {
+                    ui.push_id(i, |ui| {
                         ui.add(egui::DragValue::new(&mut c.radius).speed(0.25).range(0.0..=1000.0).clamp_existing_to_range(false).suffix(" mm"));
-                    }
-                    if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
-                        remove = Some(i);
-                    }
-                    ui.end_row();
+                    });
+                });
+            }
+            row.col(|ui| {
+                if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
+                    remove = Some(i);
                 }
             });
         });
@@ -1100,33 +1237,101 @@ fn functions_tab(ui: &mut egui::Ui, part: &mut Part, symbols: &[FunctionSymbol])
     let fluid = |k: FnKind| matches!(k, FnKind::Valve | FnKind::Cylinder | FnKind::Pump | FnKind::FluidComponent);
     let sized = part.functions.iter().any(|f| fluid(f.kind) || !f.sizes.is_empty());
     let (mut remove, mut default) = (None, None);
-    egui::Grid::new("pf").num_columns(if sized { 7 } else { 6 }).striped(true).spacing([8.0, 4.0]).show(ui, |ui| {
-        let sizes = sized.then(|| tr("Connection sizes"));
-        for title in [tr("Default"), tr("Function"), tr("Connection designations")].into_iter().chain(sizes).chain([tr("Symbol"), tr("Description")]) {
-            ui.label(RichText::new(title).strong());
-        }
-        ui.label("");
-        ui.end_row();
-        for (i, f) in part.functions.iter_mut().enumerate() {
-            if ui.radio(f.default, "").on_hover_text(tr("The part is placed with this function. Without a mark it is placed with its default symbol variant or its first function. Click again to take the mark away.")).clicked() {
-                default = Some((!f.default).then_some(i));
+    let mut cols = vec![
+        Column::new("default", tr("Default")).fixed(54.0),
+        Column::new("function", tr("Function")),
+        Column::new("pins", tr("Connection designations")),
+    ];
+    if sized {
+        cols.push(Column::new("sizes", tr("Connection sizes")));
+    }
+    cols.push(Column::new("symbol", tr("Symbol")));
+    cols.push(Column::new("description", tr("Description")));
+    cols.push(Column::new("actions", "").fixed(32.0));
+    let mut table = Table::new(ui, ("pf", sized), &cols).max_height(260.0);
+    let sym_col = if sized { 4 } else { 3 };
+    let desc_col = sym_col + 1;
+    if table.fit_all_requested() {
+        table.fit_all_content(ui, |col| -> Vec<&str> {
+            match col {
+                1 => part.functions.iter().take(500).map(|f| tr(f.kind.title())).collect(),
+                2 => part.functions.iter().take(500).map(|f| f.pins.as_str()).collect(),
+                3 if sized => part.functions.iter().take(500).map(|f| f.sizes.as_str()).collect(),
+                c if c == sym_col => part.functions.iter().take(500).map(|f| f.symbol.as_str()).collect(),
+                c if c == desc_col => part.functions.iter().take(500).map(|f| f.description.as_str()).collect(),
+                _ => Vec::new(),
             }
-            egui::ComboBox::from_id_salt(("fk", i)).selected_text(tr(f.kind.title())).width(170.0).show_ui(ui, |ui| {
+        });
+    } else if let Some(col) = table.auto_size_column() {
+        match col {
+            1 => table.fit_content(ui, col, part.functions.iter().map(|f| tr(f.kind.title()))),
+            2 => table.fit_content(ui, col, part.functions.iter().map(|f| f.pins.as_str())),
+            3 if sized => table.fit_content(ui, col, part.functions.iter().map(|f| f.sizes.as_str())),
+            c if c == sym_col => table.fit_content(ui, col, part.functions.iter().map(|f| f.symbol.as_str())),
+            c if c == desc_col => table.fit_content(ui, col, part.functions.iter().map(|f| f.description.as_str())),
+            _ => {}
+        }
+    }
+    let mut order: Vec<usize> = (0..part.functions.len()).collect();
+    if let Some(sort) = table.sort() {
+        order.sort_by(|&a, &b| {
+            let cell = |i: usize| match sort.column {
+                1 => tr(part.functions[i].kind.title()),
+                2 => part.functions[i].pins.as_str(),
+                3 if sized => part.functions[i].sizes.as_str(),
+                c if c == sym_col => part.functions[i].symbol.as_str(),
+                c if c == desc_col => part.functions[i].description.as_str(),
+                _ => "",
+            };
+            sort.compare(cell(a), cell(b))
+        });
+    }
+    table.show(ui, order.len(), |_, _| {}, |_, mut row| {
+        let i = order[row.index()];
+        let f = &mut part.functions[i];
+        row.col(|ui| {
+            ui.push_id(i, |ui| {
+                if ui.radio(f.default, "").on_hover_text(tr("The part is placed with this function. Without a mark it is placed with its default symbol variant or its first function. Click again to take the mark away.")).clicked() {
+                    default = Some((!f.default).then_some(i));
+                }
+            });
+        });
+        row.col(|ui| {
+            let w = ui.available_width().max(40.0);
+            egui::ComboBox::from_id_salt(("fk", i)).selected_text(tr(f.kind.title())).width(w).show_ui(ui, |ui| {
                 for k in FnKind::ALL {
                     ui.selectable_value(&mut f.kind, k, tr(k.title()));
                 }
             });
-            ui.add(crate::ui_kit::text_field(ui, &mut f.pins, 140.0).font(egui::TextStyle::Monospace));
-            if sized {
-                ui.add(crate::ui_kit::text_field(ui, &mut f.sizes, 110.0)).on_hover_text(tr("Threads or outside diameters of the ports of a fluid part, e.g. G1/4 or 8 mm: one for all connection points, or one for each in their order, separated by semicolons"));
-            }
+        });
+        row.col(|ui| {
+            ui.push_id(i, |ui| {
+                let w = ui.available_width().max(40.0);
+                ui.add(crate::ui_kit::text_field(ui, &mut f.pins, w).font(egui::TextStyle::Monospace));
+            });
+        });
+        if sized {
+            row.col(|ui| {
+                ui.push_id(i, |ui| {
+                    let w = ui.available_width().max(40.0);
+                    ui.add(crate::ui_kit::text_field(ui, &mut f.sizes, w)).on_hover_text(tr("Threads or outside diameters of the ports of a fluid part, e.g. G1/4 or 8 mm: one for all connection points, or one for each in their order, separated by semicolons"));
+                });
+            });
+        }
+        row.col(|ui| {
             symbol_choice(ui, i, f, &part.eplan_variants, &part.symbols, symbols);
-            ui.add(crate::ui_kit::text_field(ui, &mut f.description, 160.0));
+        });
+        row.col(|ui| {
+            ui.push_id(i, |ui| {
+                let w = ui.available_width().max(40.0);
+                ui.add(crate::ui_kit::text_field(ui, &mut f.description, w));
+            });
+        });
+        row.col(|ui| {
             if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
                 remove = Some(i);
             }
-            ui.end_row();
-        }
+        });
     });
     if let Some(default) = default {
         part.set_default_function(default);
@@ -1481,44 +1686,156 @@ fn connections_tab(ui: &mut egui::Ui, part: &mut Part, selected: &mut Option<usi
     });
     if own {
         let mut remove = None;
-        egui::ScrollArea::horizontal().id_salt("pcp_h").auto_shrink([false, true]).show(ui, |ui| {
-            egui::Grid::new("pcp").num_columns(14).striped(true).spacing([8.0, 4.0]).show(ui, |ui| {
-                ui.label("");
-                for h in [tr("Designation"), "X", "Y", "Z", tr("Wire leaves")] {
-                    ui.label(RichText::new(h).strong());
+        let cols = [
+            Column::new("pick", "").fixed(28.0),
+            Column::new("pin", tr("Designation")),
+            Column::new("x", "X"),
+            Column::new("y", "Y"),
+            Column::new("z", "Z"),
+            Column::new("exit", tr("Wire leaves")),
+            Column::new("turn", tr("Turned")),
+            Column::new("tilt", tr("Tilted")),
+            Column::new("min_cs", tr("Min. mm²")),
+            Column::new("max_cs", tr("Max. mm²")),
+            Column::new("wires", tr("Wires")),
+            Column::new("depth", tr("Opening")),
+            Column::new("actions", "").fixed(32.0),
+        ];
+        let mut table = Table::new(ui, "pcp", &cols).max_height(260.0);
+        let nums: Vec<[String; 9]> = part.connection_points.iter().map(|c| [
+            format!("{:.1}", c.pos[0]),
+            format!("{:.1}", c.pos[1]),
+            format!("{:.1}", c.pos[2]),
+            format!("{:.1}", c.turn),
+            format!("{:.1}", c.tilt),
+            format!("{:.2}", c.min_cross_section),
+            format!("{:.2}", c.max_cross_section),
+            c.max_wires.to_string(),
+            format!("{:.1}", c.depth),
+        ]).collect();
+        if table.fit_all_requested() {
+            table.fit_all_content(ui, |col| -> Vec<&str> {
+                match col {
+                    1 => part.connection_points.iter().take(500).map(|c| c.pin.as_str()).collect(),
+                    2 => nums.iter().take(500).map(|n| n[0].as_str()).collect(),
+                    3 => nums.iter().take(500).map(|n| n[1].as_str()).collect(),
+                    4 => nums.iter().take(500).map(|n| n[2].as_str()).collect(),
+                    5 => part.connection_points.iter().take(500).map(|c| exit_title(c.exit)).collect(),
+                    6 => nums.iter().take(500).map(|n| n[3].as_str()).collect(),
+                    7 => nums.iter().take(500).map(|n| n[4].as_str()).collect(),
+                    8 => nums.iter().take(500).map(|n| n[5].as_str()).collect(),
+                    9 => nums.iter().take(500).map(|n| n[6].as_str()).collect(),
+                    10 => nums.iter().take(500).map(|n| n[7].as_str()).collect(),
+                    11 => nums.iter().take(500).map(|n| n[8].as_str()).collect(),
+                    _ => Vec::new(),
                 }
-                ui.label(RichText::new(tr("Turned")).strong()).on_hover_text(tr("A terminal entered at an angle: how far the wire is turned from this direction, clockwise seen from the front (from up for one to the front)"));
-                ui.label(RichText::new(tr("Tilted")).strong()).on_hover_text(tr("How far the wire is tilted to the front (one to the front: to the side it is turned to); negative: to the mounting surface"));
-                ui.label(RichText::new(tr("Min. mm²")).strong()).on_hover_text(tr("Smallest conductor the clamp takes (0: not known)"));
-                ui.label(RichText::new(tr("Max. mm²")).strong()).on_hover_text(tr("Largest conductor the clamp takes (0: not known)"));
-                ui.label(RichText::new(tr("Wires")).strong()).on_hover_text(tr("Most wires the clamp takes (0: not known)"));
-                ui.label(RichText::new(tr("Opening")).strong()).on_hover_text(tr("How deep the opening for the conductor is from the connection point: a longer ferrule looks out of it (0: not known, taken as 8 mm)"));
-                ui.label("");
-                ui.end_row();
-                for (i, c) in part.connection_points.iter_mut().enumerate() {
+            });
+        } else if let Some(col) = table.auto_size_column() {
+            match col {
+                1 => table.fit_content(ui, col, part.connection_points.iter().map(|c| c.pin.as_str())),
+                2 => table.fit_content(ui, col, nums.iter().map(|n| n[0].as_str())),
+                3 => table.fit_content(ui, col, nums.iter().map(|n| n[1].as_str())),
+                4 => table.fit_content(ui, col, nums.iter().map(|n| n[2].as_str())),
+                5 => table.fit_content(ui, col, part.connection_points.iter().map(|c| exit_title(c.exit))),
+                6 => table.fit_content(ui, col, nums.iter().map(|n| n[3].as_str())),
+                7 => table.fit_content(ui, col, nums.iter().map(|n| n[4].as_str())),
+                8 => table.fit_content(ui, col, nums.iter().map(|n| n[5].as_str())),
+                9 => table.fit_content(ui, col, nums.iter().map(|n| n[6].as_str())),
+                10 => table.fit_content(ui, col, nums.iter().map(|n| n[7].as_str())),
+                11 => table.fit_content(ui, col, nums.iter().map(|n| n[8].as_str())),
+                _ => {}
+            }
+        }
+        let mut order: Vec<usize> = (0..part.connection_points.len()).collect();
+        if let Some(sort) = table.sort() {
+            order.sort_by(|&a, &b| {
+                let cell = |i: usize| match sort.column {
+                    1 => part.connection_points[i].pin.as_str(),
+                    2 => nums[i][0].as_str(),
+                    3 => nums[i][1].as_str(),
+                    4 => nums[i][2].as_str(),
+                    5 => exit_title(part.connection_points[i].exit),
+                    6 => nums[i][3].as_str(),
+                    7 => nums[i][4].as_str(),
+                    8 => nums[i][5].as_str(),
+                    9 => nums[i][6].as_str(),
+                    10 => nums[i][7].as_str(),
+                    11 => nums[i][8].as_str(),
+                    _ => "",
+                };
+                sort.compare(cell(a), cell(b))
+            });
+        }
+        table.show(ui, order.len(), |_, _| {}, |_, mut row| {
+            let i = order[row.index()];
+            let c = &mut part.connection_points[i];
+            row.col(|ui| {
+                ui.push_id(i, |ui| {
                     if ui.radio(*selected == Some(i), "").on_hover_text(tr("Place by clicking into the view")).clicked() {
                         *selected = Some(i);
                     }
-                    ui.add(egui::TextEdit::singleline(&mut c.pin).desired_width(60.0).font(egui::TextStyle::Monospace));
-                    for v in &mut c.pos {
+                });
+            });
+            row.col(|ui| {
+                ui.push_id(i, |ui| {
+                    let w = ui.available_width().max(40.0);
+                    ui.add(egui::TextEdit::singleline(&mut c.pin).desired_width(w).font(egui::TextStyle::Monospace));
+                });
+            });
+            for v in &mut c.pos {
+                row.col(|ui| {
+                    ui.push_id(i, |ui| {
                         ui.add(egui::DragValue::new(v).speed(0.5).range(0.0..=5000.0).clamp_existing_to_range(false).suffix(" mm"));
-                    }
-                    egui::ComboBox::from_id_salt(("cpx", i)).selected_text(exit_title(c.exit)).width(110.0).show_ui(ui, |ui| {
-                        for e in Exit::ALL {
-                            ui.selectable_value(&mut c.exit, e, exit_title(e));
-                        }
                     });
-                    for (angle, most) in [(&mut c.turn, 180.0), (&mut c.tilt, 90.0)] {
-                        ui.add(egui::DragValue::new(angle).speed(1.0).range(-most..=most).clamp_existing_to_range(false).max_decimals(1).suffix("°"));
+                });
+            }
+            row.col(|ui| {
+                let w = ui.available_width().max(40.0);
+                egui::ComboBox::from_id_salt(("cpx", i)).selected_text(exit_title(c.exit)).width(w).show_ui(ui, |ui| {
+                    for e in Exit::ALL {
+                        ui.selectable_value(&mut c.exit, e, exit_title(e));
                     }
-                    ui.add(egui::DragValue::new(&mut c.min_cross_section).speed(0.05).range(0.0..=1000.0).clamp_existing_to_range(false).max_decimals(2));
-                    ui.add(egui::DragValue::new(&mut c.max_cross_section).speed(0.05).range(0.0..=1000.0).clamp_existing_to_range(false).max_decimals(2));
-                    ui.add(egui::DragValue::new(&mut c.max_wires).range(0..=99).clamp_existing_to_range(false));
-                    ui.add(egui::DragValue::new(&mut c.depth).speed(0.1).range(0.0..=200.0).clamp_existing_to_range(false).max_decimals(1).suffix(" mm"));
-                    if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
-                        remove = Some(i);
-                    }
-                    ui.end_row();
+                });
+            });
+            row.col(|ui| {
+                ui.push_id(i, |ui| {
+                    ui.add(egui::DragValue::new(&mut c.turn).speed(1.0).range(-180.0..=180.0).clamp_existing_to_range(false).max_decimals(1).suffix("°"))
+                        .on_hover_text(tr("A terminal entered at an angle: how far the wire is turned from this direction, clockwise seen from the front (from up for one to the front)"));
+                });
+            });
+            row.col(|ui| {
+                ui.push_id(i, |ui| {
+                    ui.add(egui::DragValue::new(&mut c.tilt).speed(1.0).range(-90.0..=90.0).clamp_existing_to_range(false).max_decimals(1).suffix("°"))
+                        .on_hover_text(tr("How far the wire is tilted to the front (one to the front: to the side it is turned to); negative: to the mounting surface"));
+                });
+            });
+            row.col(|ui| {
+                ui.push_id(i, |ui| {
+                    ui.add(egui::DragValue::new(&mut c.min_cross_section).speed(0.05).range(0.0..=1000.0).clamp_existing_to_range(false).max_decimals(2))
+                        .on_hover_text(tr("Smallest conductor the clamp takes (0: not known)"));
+                });
+            });
+            row.col(|ui| {
+                ui.push_id(i, |ui| {
+                    ui.add(egui::DragValue::new(&mut c.max_cross_section).speed(0.05).range(0.0..=1000.0).clamp_existing_to_range(false).max_decimals(2))
+                        .on_hover_text(tr("Largest conductor the clamp takes (0: not known)"));
+                });
+            });
+            row.col(|ui| {
+                ui.push_id(i, |ui| {
+                    ui.add(egui::DragValue::new(&mut c.max_wires).range(0..=99).clamp_existing_to_range(false))
+                        .on_hover_text(tr("Most wires the clamp takes (0: not known)"));
+                });
+            });
+            row.col(|ui| {
+                ui.push_id(i, |ui| {
+                    ui.add(egui::DragValue::new(&mut c.depth).speed(0.1).range(0.0..=200.0).clamp_existing_to_range(false).max_decimals(1).suffix(" mm"))
+                        .on_hover_text(tr("How deep the opening for the conductor is from the connection point: a longer ferrule looks out of it (0: not known, taken as 8 mm)"));
+                });
+            });
+            row.col(|ui| {
+                if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
+                    remove = Some(i);
                 }
             });
         });
@@ -2366,27 +2683,81 @@ pub fn links_editor(ui: &mut egui::Ui, id: &str, links: &mut Vec<PartLink>) {
     let hint = "https://…";
     let mut remove = None;
     if !links.is_empty() {
-        egui::Grid::new(id).num_columns(5).striped(true).spacing([8.0, 4.0]).show(ui, |ui| {
-            ui.label(RichText::new(tr("Kind")).strong());
-            ui.label(RichText::new(tr("Address")).strong());
-            ui.label(RichText::new(tr("Archived copy")).strong());
-            ui.label(RichText::new(tr("Name")).strong());
-            ui.label("");
-            ui.end_row();
-            for (i, l) in links.iter_mut().enumerate() {
-                egui::ComboBox::from_id_salt((id, i)).selected_text(tr(l.kind.title())).width(190.0).show_ui(ui, |ui| {
+        let cols = [
+            Column::new("kind", tr("Kind")),
+            Column::new("url", tr("Address")),
+            Column::new("archive", tr("Archived copy")),
+            Column::new("title", tr("Name")),
+            Column::new("actions", "").fixed(120.0),
+        ];
+        let mut table = Table::new(ui, ("links_editor", id), &cols).max_height(240.0);
+        if table.fit_all_requested() {
+            table.fit_all_content(ui, |col| -> Vec<&str> {
+                match col {
+                    0 => links.iter().take(500).map(|l| tr(l.kind.title())).collect(),
+                    1 => links.iter().take(500).map(|l| l.url.as_str()).collect(),
+                    2 => links.iter().take(500).map(|l| l.archive_url.as_deref().unwrap_or("")).collect(),
+                    3 => links.iter().take(500).map(|l| l.title.as_str()).collect(),
+                    _ => Vec::new(),
+                }
+            });
+        } else if let Some(col) = table.auto_size_column() {
+            match col {
+                0 => table.fit_content(ui, col, links.iter().map(|l| tr(l.kind.title()))),
+                1 => table.fit_content(ui, col, links.iter().map(|l| l.url.as_str())),
+                2 => table.fit_content(ui, col, links.iter().map(|l| l.archive_url.as_deref().unwrap_or(""))),
+                3 => table.fit_content(ui, col, links.iter().map(|l| l.title.as_str())),
+                _ => {}
+            }
+        }
+        let mut order: Vec<usize> = (0..links.len()).collect();
+        if let Some(sort) = table.sort() {
+            order.sort_by(|&a, &b| {
+                let cell = |i: usize| match sort.column {
+                    0 => tr(links[i].kind.title()),
+                    1 => links[i].url.as_str(),
+                    2 => links[i].archive_url.as_deref().unwrap_or(""),
+                    3 => links[i].title.as_str(),
+                    _ => "",
+                };
+                sort.compare(cell(a), cell(b))
+            });
+        }
+        table.show(ui, order.len(), |_, _| {}, |_, mut row| {
+            let i = order[row.index()];
+            let l = &mut links[i];
+            row.col(|ui| {
+                let w = ui.available_width().max(40.0);
+                egui::ComboBox::from_id_salt((id, i)).selected_text(tr(l.kind.title())).width(w).show_ui(ui, |ui| {
                     for k in LinkKind::ALL {
                         ui.selectable_value(&mut l.kind, k, tr(k.title()));
                     }
                 });
-                if ui.add(crate::ui_kit::text_field(ui, &mut l.url, 280.0).hint_text(hint)).changed() && l.kind == LinkKind::Other {
-                    l.kind = LinkKind::guess(&l.url);
-                }
-                let mut archive = l.archive_url.clone().unwrap_or_default();
-                if ui.add(crate::ui_kit::text_field(ui, &mut archive, 220.0).hint_text(hint)).changed() {
-                    l.archive_url = if archive.trim().is_empty() { None } else { Some(archive) };
-                }
-                ui.add(crate::ui_kit::text_field(ui, &mut l.title, 150.0).hint_text(tr(l.kind.title())));
+            });
+            row.col(|ui| {
+                ui.push_id(i, |ui| {
+                    let w = ui.available_width().max(40.0);
+                    if ui.add(crate::ui_kit::text_field(ui, &mut l.url, w).hint_text(hint)).changed() && l.kind == LinkKind::Other {
+                        l.kind = LinkKind::guess(&l.url);
+                    }
+                });
+            });
+            row.col(|ui| {
+                ui.push_id(i, |ui| {
+                    let mut archive = l.archive_url.clone().unwrap_or_default();
+                    let w = ui.available_width().max(40.0);
+                    if ui.add(crate::ui_kit::text_field(ui, &mut archive, w).hint_text(hint)).changed() {
+                        l.archive_url = if archive.trim().is_empty() { None } else { Some(archive) };
+                    }
+                });
+            });
+            row.col(|ui| {
+                ui.push_id(i, |ui| {
+                    let w = ui.available_width().max(40.0);
+                    ui.add(crate::ui_kit::text_field(ui, &mut l.title, w).hint_text(tr(l.kind.title())));
+                });
+            });
+            row.col(|ui| {
                 ui.horizontal(|ui| {
                     if let Some(r) = crate::links::link(ui, "🔗", &l.url) {
                         r.on_hover_text(if l.is_web() { tr("Open in the browser") } else { tr("Open link") });
@@ -2404,8 +2775,7 @@ pub fn links_editor(ui: &mut egui::Ui, id: &str, links: &mut Vec<PartLink>) {
                         remove = Some(i);
                     }
                 });
-                ui.end_row();
-            }
+            });
         });
     }
     if let Some(i) = remove {

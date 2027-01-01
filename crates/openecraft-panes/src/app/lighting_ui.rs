@@ -9,6 +9,7 @@
 
 use crate::session::Session;
 use openecraft_ui::row_menu::{self, Offered};
+use openecraft_ui::table::{Column, Table, wrapped_cell_height};
 use egui::RichText;
 use openecraft_api::Plugins;
 use openecraft_canvas::lighting_ui::{Action, LightingUi, Picked};
@@ -837,69 +838,117 @@ pub fn lighting_year_pane(session: &mut Session, plugins: &Plugins, st: &mut Lig
         }
         ui.add_space(6.0);
         openecraft_ui::ui_kit::card(ui, |ui| {
-            egui::ScrollArea::horizontal().id_salt("lighting_year").auto_shrink([false, true]).show(ui, |ui| {
-                egui::Grid::new("lighting_year").striped(true).num_columns(11).spacing([14.0, 4.0]).show(ui, |ui| {
-                    let titles = [
-                        (tr("Room"), ""),
-                        (tr("Required"), ""),
-                        (tr("Hours of use"), tr_const!("The hours of a year the room is in use, by its use")),
-                        (tr("Daylight autonomy"), tr_const!("The share of the hours of use in which the daylight alone reaches the required illuminance, on average over the working plane")),
-                        (tr("In half of the hours"), tr_const!("The share of the working plane where the daylight alone is enough in at least half of the hours of use")),
-                        (tr("Too dark"), tr_const!("The share of the hours of use with less than 100 lx of daylight, over all points of the working plane")),
-                        (tr("Too bright"), tr_const!("The share of the hours of use with more than 3000 lx of daylight, over all points of the working plane")),
-                        (tr("Sun"), tr_const!("The hours of a year the sun shines on the working plane through the bare windows: on average over its points, and at the point with the most")),
-                        (tr("Blinds"), tr_const!("The hours of use with the blinds as they are set")),
-                        (tr("Glare"), GLARE_TIP),
-                        (tr("Result"), ""),
-                    ];
-                    for (title, tip) in titles {
-                        let label = ui.label(RichText::new(title).strong());
-                        if !tip.is_empty() {
-                            label.on_hover_text(tr(tip));
-                        }
-                    }
-                    ui.end_row();
-                    for &ri in &rooms {
-                        let menu = row_menu::begin(ui, ("room", prj.layout.enclosures[ri].id));
-                        let e = &prj.layout.enclosures[ri];
-                        if ui.selectable_label(picked == Some(e.id), &e.name).on_hover_text(tr("Shows the room in the lighting view")).offered(tr("Show")).clicked() {
-                            chosen = Some(e.id);
-                        }
-                        let shown = st.years.get(e.id);
-                        match shown.as_ref().map(|s| &s.year) {
-                            Some(y) => {
-                                ui.label(tr_fmt!("{} lx", format!("{:.0}", y.target)));
-                                ui.label(tr_fmt!("{} h", y.used));
-                                ui.label(tr_fmt!("{} %", format!("{:.0}", y.autonomy)));
-                                ui.label(tr_fmt!("{} %", format!("{:.0}", y.half * 100.0)));
-                                ui.label(tr_fmt!("{} %", format!("{:.0}", y.bands[0] * 100.0)));
-                                ui.label(tr_fmt!("{} %", format!("{:.0}", y.bands[2] * 100.0)));
-                                ui.label(tr_fmt!("{} h, at most {} h", format!("{:.0}", y.sun[0]), format!("{:.0}", y.sun[1])));
-                                ui.label(y.lowered.map_or(String::new(), |hours| tr_fmt!("{} h", hours)));
-                                ui.label(y.glare.worst().map_or(String::new(), |s| tr_fmt!("{} %", format!("{:.0}", s.share * 100.0))));
-                            }
-                            None => (0..9).for_each(|_| {
-                                ui.label("");
-                            }),
-                        }
-                        match (st.years.progress(e.id), shown.as_ref()) {
-                            (Some(done), _) => {
-                                ui.add(egui::ProgressBar::new(done).desired_width(80.0).desired_height(8.0)).on_hover_text(tr("The year of the room is calculated sky patch by sky patch"));
-                            }
-                            (None, Some(s)) if s.current => {
-                                ui.label("");
-                            }
-                            (None, _) if st.years.stopped() => {
-                                ui.label(RichText::new(tr("Stopped")).weak()).on_hover_text(tr("Calculate in the Lighting tab starts the calculation again"));
-                            }
-                            (None, _) => {
-                                ui.label(RichText::new(tr("Calculating …")).weak());
-                            }
-                        }
-                        ui.end_row();
-                        menu.end(ui);
+            let cols = [
+                Column::new("room", tr("Room")),
+                Column::new("required", tr("Required")),
+                Column::new("hours", tr("Hours of use")),
+                Column::new("autonomy", tr("Daylight autonomy")),
+                Column::new("half", tr("In half of the hours")),
+                Column::new("dark", tr("Too dark")),
+                Column::new("bright", tr("Too bright")),
+                Column::new("sun", tr("Sun")),
+                Column::new("blinds", tr("Blinds")),
+                Column::new("glare", tr("Glare")),
+                Column::new("result", tr("Result")),
+            ];
+            let mut table = Table::new(ui, "lighting_year", &cols).max_height(260.0);
+            let rows_txt: Vec<[String; 11]> = rooms.iter().map(|&ri| {
+                let e = &prj.layout.enclosures[ri];
+                let shown = st.years.get(e.id);
+                let result = match (st.years.progress(e.id), shown.as_ref()) {
+                    (Some(done), _) => format!("{:.0} %", done * 100.0),
+                    (None, Some(s)) if s.current => String::new(),
+                    (None, _) if st.years.stopped() => tr("Stopped").to_string(),
+                    (None, _) => tr("Calculating …").to_string(),
+                };
+                match shown.as_ref().map(|s| &s.year) {
+                    Some(y) => [
+                        e.name.clone(),
+                        tr_fmt!("{} lx", format!("{:.0}", y.target)),
+                        tr_fmt!("{} h", y.used),
+                        tr_fmt!("{} %", format!("{:.0}", y.autonomy)),
+                        tr_fmt!("{} %", format!("{:.0}", y.half * 100.0)),
+                        tr_fmt!("{} %", format!("{:.0}", y.bands[0] * 100.0)),
+                        tr_fmt!("{} %", format!("{:.0}", y.bands[2] * 100.0)),
+                        tr_fmt!("{} h, at most {} h", format!("{:.0}", y.sun[0]), format!("{:.0}", y.sun[1])),
+                        y.lowered.map_or(String::new(), |hours| tr_fmt!("{} h", hours)),
+                        y.glare.worst().map_or(String::new(), |s| tr_fmt!("{} %", format!("{:.0}", s.share * 100.0))),
+                        result,
+                    ],
+                    None => [e.name.clone(), String::new(), String::new(), String::new(), String::new(), String::new(), String::new(), String::new(), String::new(), String::new(), result],
+                }
+            }).collect();
+            if table.fit_all_requested() {
+                table.fit_all_content(ui, |col| -> Vec<&str> {
+                    rows_txt.iter().take(500).map(|r| r[col].as_str()).collect()
+                });
+            } else if let Some(col) = table.auto_size_column() {
+                table.fit_content(ui, col, rows_txt.iter().map(|r| r[col].as_str()));
+            }
+            let mut order: Vec<usize> = (0..rooms.len()).collect();
+            if let Some(sort) = table.sort() {
+                order.sort_by(|&a, &b| sort.compare(&rows_txt[a][sort.column], &rows_txt[b][sort.column]));
+            }
+            let wrap = table.wrap();
+            let tips = [
+                "",
+                "",
+                tr_const!("The hours of a year the room is in use, by its use"),
+                tr_const!("The share of the hours of use in which the daylight alone reaches the required illuminance, on average over the working plane"),
+                tr_const!("The share of the working plane where the daylight alone is enough in at least half of the hours of use"),
+                tr_const!("The share of the hours of use with less than 100 lx of daylight, over all points of the working plane"),
+                tr_const!("The share of the hours of use with more than 3000 lx of daylight, over all points of the working plane"),
+                tr_const!("The hours of a year the sun shines on the working plane through the bare windows: on average over its points, and at the point with the most"),
+                tr_const!("The hours of use with the blinds as they are set"),
+                GLARE_TIP,
+                "",
+            ];
+            table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
+                let font = egui::TextStyle::Body.resolve(ui.style());
+                order.iter().map(|&i| {
+                    rows_txt[i].iter().enumerate().fold(base_height, |h, (c, txt)| {
+                        let Some(&w) = widths.get(c) else { return h };
+                        h.max(wrapped_cell_height(ui, txt, &font, w))
+                    })
+                }).collect()
+            }, |_, _| {}, |row_ui, mut row| {
+                let i = order[row.index()];
+                let ri = rooms[i];
+                let e = &prj.layout.enclosures[ri];
+                let shown = st.years.get(e.id);
+                let cells = &rows_txt[i];
+                let menu = row_menu::begin(row_ui, ("room", e.id));
+                row.col(|ui| {
+                    if ui.selectable_label(picked == Some(e.id), &e.name).on_hover_text(tr("Shows the room in the lighting view")).offered(tr("Show")).clicked() {
+                        chosen = Some(e.id);
                     }
                 });
+                for c in 1..10 {
+                    row.col(|ui| {
+                        let label = if wrap { egui::Label::new(&cells[c]).wrap() } else { egui::Label::new(&cells[c]).truncate() };
+                        let resp = ui.add(label);
+                        if !tips[c].is_empty() {
+                            resp.on_hover_text(tr(tips[c]));
+                        } else {
+                            resp.on_hover_text(&cells[c]);
+                        }
+                    });
+                }
+                row.col(|ui| {
+                    match (st.years.progress(e.id), shown.as_ref()) {
+                        (Some(done), _) => {
+                            ui.add(egui::ProgressBar::new(done).desired_width(ui.available_width().max(50.0)).desired_height(8.0)).on_hover_text(tr("The year of the room is calculated sky patch by sky patch"));
+                        }
+                        (None, Some(s)) if s.current => {}
+                        (None, _) if st.years.stopped() => {
+                            ui.label(RichText::new(tr("Stopped")).weak()).on_hover_text(tr("Calculate in the Lighting tab starts the calculation again"));
+                        }
+                        (None, _) => {
+                            ui.label(RichText::new(tr("Calculating …")).weak());
+                        }
+                    }
+                });
+                menu.end_at(row_ui, &[row.response().rect]);
             });
         });
         // Every hour of the year of the room picked, or of the first with a year.
@@ -1098,40 +1147,87 @@ fn windows_form(ui: &mut egui::Ui, panes: &[Glass], edit: &Option<Edit>) -> (Opt
         ui.label(RichText::new(tr("None: no daylight comes into the room")).weak());
         return (typed, ask);
     }
-    egui::Grid::new("lighting_room_windows").num_columns(4).spacing([10.0, 4.0]).show(ui, |ui| {
-        for title in [tr("Window"), tr("Glass"), tr("Frame"), ""] {
-            ui.label(RichText::new(title).strong());
+    let cols = [
+        Column::new("window", tr("Window")),
+        Column::new("glass", tr("Glass")),
+        Column::new("frame", tr("Frame")),
+        Column::new("actions", "").fixed(64.0),
+    ];
+    let mut table = Table::new(ui, "lighting_room_windows", &cols).max_height(220.0);
+    let names: Vec<String> = panes.iter().map(|p| {
+        let size = format!("{:.0} × {:.0} mm", p.size[0], p.size[1]);
+        match (p.wall, p.open) {
+            (0, _) => tr_fmt!("Roof window, {}", size),
+            (wall, true) => tr_fmt!("Wall {}, {}", wall, size),
+            (wall, false) => tr_fmt!("Wall {}, {}, to another room", wall, size),
         }
-        ui.end_row();
-        for p in panes {
-            let menu = row_menu::begin(ui, ("window", p.id));
-            let size = format!("{:.0} × {:.0} mm", p.size[0], p.size[1]);
-            let name = match (p.wall, p.open) {
-                (0, _) => tr_fmt!("Roof window, {}", size),
-                (wall, true) => tr_fmt!("Wall {}, {}", wall, size),
-                (wall, false) => tr_fmt!("Wall {}, {}, to another room", wall, size),
+    }).collect();
+    let trans: Vec<String> = panes.iter().map(|p| format!("{:.2}", p.transmittance)).collect();
+    let frames: Vec<String> = panes.iter().map(|p| format!("{:.2}", p.frame)).collect();
+    if table.fit_all_requested() {
+        table.fit_all_content(ui, |col| -> Vec<&str> {
+            match col {
+                0 => names.iter().take(500).map(String::as_str).collect(),
+                1 => trans.iter().take(500).map(String::as_str).collect(),
+                2 => frames.iter().take(500).map(String::as_str).collect(),
+                _ => Vec::new(),
+            }
+        });
+    } else if let Some(col) = table.auto_size_column() {
+        match col {
+            0 => table.fit_content(ui, col, names.iter().map(String::as_str)),
+            1 => table.fit_content(ui, col, trans.iter().map(String::as_str)),
+            2 => table.fit_content(ui, col, frames.iter().map(String::as_str)),
+            _ => {}
+        }
+    }
+    let mut order: Vec<usize> = (0..panes.len()).collect();
+    if let Some(sort) = table.sort() {
+        order.sort_by(|&a, &b| {
+            let cell = |i: usize| match sort.column {
+                0 => names[i].as_str(),
+                1 => trans[i].as_str(),
+                2 => frames[i].as_str(),
+                _ => "",
             };
-            ui.label(name);
-            let mut v = match edit {
-                Some(Edit::Glazing(id, v)) if *id == p.id => *v,
-                _ => [p.transmittance, p.frame],
-            };
-            field(ui, &mut v[0], 0.01..=1.0, 0.01, 2, "").on_hover_text(tr("The share of the light the glass lets through (light transmittance)"));
-            field(ui, &mut v[1], 0.0..=0.95, 0.01, 2, "").on_hover_text(tr("The share of the opening its frame and bars take"));
+            sort.compare(cell(a), cell(b))
+        });
+    }
+    table.show(ui, order.len(), |_, _| {}, |row_ui, mut row| {
+        let i = order[row.index()];
+        let p = &panes[i];
+        let menu = row_menu::begin(row_ui, ("window", p.id));
+        row.col(|ui| {
+            ui.add(egui::Label::new(&names[i]).truncate()).on_hover_text(&names[i]);
+        });
+        let mut v = match edit {
+            Some(Edit::Glazing(id, v)) if *id == p.id => *v,
+            _ => [p.transmittance, p.frame],
+        };
+        row.col(|ui| {
+            ui.push_id(p.id, |ui| {
+                field(ui, &mut v[0], 0.01..=1.0, 0.01, 2, "").on_hover_text(tr("The share of the light the glass lets through (light transmittance)"));
+            });
+        });
+        row.col(|ui| {
+            ui.push_id(p.id, |ui| {
+                field(ui, &mut v[1], 0.0..=0.95, 0.01, 2, "").on_hover_text(tr("The share of the opening its frame and bars take"));
+            });
+        });
+        row.col(|ui| {
             if ui.add_enabled(p.typed.contains(&true), egui::Button::new(tr("Reset"))).on_hover_text(tr("Back to what the part of the window says, or to the usual values")).offered(tr("Reset")).clicked() {
                 ask = Some(json!({ "id": p.id, "reset": true }));
             }
-            ui.end_row();
-            if v != [p.transmittance, p.frame] {
-                // A field being dragged writes when it is let go.
-                if ui.ctx().egui_is_using_pointer() {
-                    typed = Some(Edit::Glazing(p.id, v));
-                } else {
-                    ask = Some(glazing_args(p, v));
-                }
+        });
+        if v != [p.transmittance, p.frame] {
+            // A field being dragged writes when it is let go.
+            if row_ui.ctx().egui_is_using_pointer() {
+                typed = Some(Edit::Glazing(p.id, v));
+            } else {
+                ask = Some(glazing_args(p, v));
             }
-            menu.end(ui);
         }
+        menu.end_at(row_ui, &[row.response().rect]);
     });
     (typed, ask)
 }
@@ -2135,32 +2231,6 @@ fn task_state(shown: Option<&Shown>, t: &lighting::result::TaskResult) -> (&'sta
 }
 
 /// The daylight of the rooms a daylight factor is asked of: the room clicked.
-fn daylight_rows(prj: &Project, st: &LightingPanes, ui: &mut egui::Ui) -> Option<usize> {
-    let mut chosen = None;
-    for ri in daylight::rooms(prj) {
-        let e = &prj.layout.enclosures[ri];
-        let Some(shown) = st.daylight.get(e.id) else { continue };
-        let menu = row_menu::begin(ui, ("daylight", e.id));
-        let r = report::daylight_row(&prj.layout.daylight, e, &shown.result, daylight::panes(prj, ri).iter().filter(|p| p.open).count());
-        if ui.selectable_label(false, &r.name).on_hover_text(tr("Shows the room in the lighting view")).offered(tr("Show")).clicked() {
-            chosen = Some(ri);
-        }
-        ui.label(&r.kind);
-        ui.label(&r.required);
-        ui.label(tr_fmt!("{} %", r.average));
-        ui.label(tr_fmt!("{} %", r.smallest));
-        ui.label(tr_fmt!("Median {} %", r.median));
-        (0..3).for_each(|_| {
-            ui.label("");
-        });
-        let (text, colour) = if shown.current { verdict_text(r.verdict) } else { (tr("Calculating …"), None) };
-        ui.label(RichText::new(text).color(colour.unwrap_or(ui.visuals().text_color())));
-        ui.end_row();
-        menu.end(ui);
-    }
-    chosen
-}
-
 /// The rooms and below each its task areas and its observers with the values asked for
 /// and reached. A click on a room, a task area or an observer shows it in the lighting
 /// view: `true` when one was chosen.
@@ -2173,127 +2243,254 @@ pub fn lighting_results_pane(session: &mut Session, st: &mut LightingPanes, ui: 
         ui.label(tr("No rooms: draw the rooms in the layout space and place luminaires on their ceilings"));
         return false;
     }
+    enum TargetRow {
+        Room(usize),
+        Task(usize, Picked),
+        Route(u64),
+    }
+    struct ResultRow {
+        menu_key: String,
+        selected: bool,
+        tip: &'static str,
+        target: TargetRow,
+        cells: [String; 10],
+        ugr_tip: Option<&'static str>,
+        lum_tip: bool,
+        color: Option<egui::Color32>,
+    }
+    let mut rows: Vec<ResultRow> = Vec::new();
+    for ri in rooms {
+        let e = &prj.layout.enclosures[ri];
+        let shown = st.results.get(e.id);
+        let (avg, min, unif, ugr, ugr_tip, lum, lum_tip, pwr) = match shown.as_ref().map(|s| &s.result) {
+            Some(c) => (
+                tr_fmt!("{} lx", format!("{:.0}", c.average)),
+                tr_fmt!("{} lx", format!("{:.0}", c.minimum)),
+                format!("{:.2}", c.uniformity),
+                lighting::report::rating(c),
+                Some(c.glare.as_ref().and_then(|g| g.unrated).map_or(tr("The glare rating of the luminaires at the seat where they glare most"), |u| tr(u.text()))),
+                if c.dark > 0 { format!("{} + {}", c.lights, c.dark) } else { c.lights.to_string() },
+                true,
+                format!("{:.1} W/m²", c.power_density()),
+            ),
+            None => (String::new(), String::new(), String::new(), String::new(), None, String::new(), false, String::new()),
+        };
+        let (text, color) = state(&e.lighting, shown.as_ref());
+        rows.push(ResultRow {
+            menu_key: format!("room:{}", e.id),
+            selected: st.view.picked == Some(Picked::Room(e.id)),
+            tip: tr("Shows the room in the lighting view"),
+            target: TargetRow::Room(ri),
+            cells: [
+                e.name.clone(),
+                lighting::use_of(&e.lighting.usage).map_or("", |u| tr(u.name)).to_string(),
+                lighting::report::required(&e.lighting),
+                avg,
+                min,
+                unif,
+                ugr,
+                lum,
+                pwr,
+                text.to_string(),
+            ],
+            ugr_tip,
+            lum_tip,
+            color,
+        });
+        for t in shown.iter().flat_map(|s| &s.result.tasks) {
+            let picked = Picked::TaskArea(e.id, t.id);
+            let (text, color) = task_state(shown.as_ref(), t);
+            rows.push(ResultRow {
+                menu_key: format!("task:{}", t.id),
+                selected: st.view.picked == Some(picked),
+                tip: tr("Shows the task area in the lighting view"),
+                target: TargetRow::Task(ri, picked),
+                cells: [
+                    format!("    {}", t.name),
+                    e.task_areas.iter().find(|a| a.id == t.id).and_then(|a| lighting::use_of(&a.usage)).map_or("", |u| tr(u.name)).to_string(),
+                    lighting::report::asked(t.target),
+                    tr_fmt!("{} lx", format!("{:.0}", t.average)),
+                    tr_fmt!("{} lx", format!("{:.0}", t.minimum)),
+                    format!("{:.2}", t.uniformity),
+                    String::new(),
+                    String::new(),
+                    String::new(),
+                    text.to_string(),
+                ],
+                ugr_tip: None,
+                lum_tip: false,
+                color,
+            });
+        }
+        let glare = shown.as_ref().filter(|s| s.current).and_then(|s| s.result.glare.as_ref());
+        for (i, o) in e.observers.iter().enumerate() {
+            let picked = Picked::Observer(e.id, o.id);
+            let limit = glare.map_or(0.0, |g| g.limit);
+            let seat = glare.and_then(|g| g.of(o.id));
+            let (text, color) = match (glare, seat) {
+                (None, _) => (tr("Calculating …"), None),
+                (Some(_), None) => (tr("Not rated"), None),
+                (Some(_), Some(_)) if limit <= 0.0 => (tr(Verdict::NothingRequired.text()), None),
+                (Some(_), Some(s)) if glare::within(s.ugr, limit) => (tr(Verdict::Reached.text()), Some(crate::style::ok())),
+                (Some(_), Some(_)) => (tr(Verdict::NotReached.text()), Some(crate::style::error())),
+            };
+            rows.push(ResultRow {
+                menu_key: format!("observer:{}", o.id),
+                selected: st.view.picked == Some(picked),
+                tip: tr("Shows the observer in the lighting view"),
+                target: TargetRow::Task(ri, picked),
+                cells: [
+                    format!("    {}", glare::observer_name(o, i)),
+                    String::new(),
+                    if limit > 0.0 { tr_fmt!("UGR at most {}", limit) } else { String::new() },
+                    String::new(),
+                    String::new(),
+                    String::new(),
+                    seat.map_or(String::new(), |s| glare::written(s.ugr)),
+                    String::new(),
+                    String::new(),
+                    text.to_string(),
+                ],
+                ugr_tip: None,
+                lum_tip: false,
+                color,
+            });
+        }
+    }
+    let push_emergency = |rows: &mut Vec<ResultRow>, key: String, r: &EmergencyRow, selected: bool, current: bool, tip: &'static str, target: TargetRow| {
+        let (text, color) = if current { verdict_text(r.verdict) } else { (tr("Calculating …"), None) };
+        rows.push(ResultRow {
+            menu_key: key,
+            selected,
+            tip,
+            target,
+            cells: [
+                r.name.clone(),
+                r.kind.clone(),
+                r.required.clone(),
+                if r.average.is_empty() { String::new() } else { tr_fmt!("{} lx", r.average) },
+                if r.smallest.is_empty() { String::new() } else { tr_fmt!("{} lx", r.smallest) },
+                r.evenness.clone(),
+                String::new(),
+                String::new(),
+                String::new(),
+                text.to_string(),
+            ],
+            ugr_tip: None,
+            lum_tip: false,
+            color,
+        });
+    };
+    for r in &st.routes {
+        push_emergency(&mut rows, format!("route:{}", r.id), &report::route_row(r), st.view.picked == Some(Picked::Route(r.level, r.id)), true, tr("Shows the escape route in the lighting view"), TargetRow::Route(r.id));
+    }
+    for ri in emergency::rooms(prj) {
+        let e = &prj.layout.enclosures[ri];
+        let Some(shown) = st.emergency.get(e.id) else { continue };
+        for r in report::room_rows(e, &shown.result) {
+            push_emergency(&mut rows, format!("emergency:{}:{}", e.id, r.name), &r, false, shown.current, tr("Shows the room in the lighting view"), TargetRow::Room(ri));
+        }
+    }
+    for ri in daylight::rooms(prj) {
+        let e = &prj.layout.enclosures[ri];
+        let Some(shown) = st.daylight.get(e.id) else { continue };
+        let r = report::daylight_row(&prj.layout.daylight, e, &shown.result, daylight::panes(prj, ri).iter().filter(|p| p.open).count());
+        let (text, color) = if shown.current { verdict_text(r.verdict) } else { (tr("Calculating …"), None) };
+        rows.push(ResultRow {
+            menu_key: format!("daylight:{}", e.id),
+            selected: false,
+            tip: tr("Shows the room in the lighting view"),
+            target: TargetRow::Room(ri),
+            cells: [
+                r.name,
+                r.kind,
+                r.required,
+                tr_fmt!("{} %", r.average),
+                tr_fmt!("{} %", r.smallest),
+                tr_fmt!("Median {} %", r.median),
+                String::new(),
+                String::new(),
+                String::new(),
+                text.to_string(),
+            ],
+            ugr_tip: None,
+            lum_tip: false,
+            color,
+        });
+    }
     let mut chosen = None;
     let mut task = None;
     let mut route = None;
     openecraft_ui::ui_kit::card(ui, |ui| {
-        egui::ScrollArea::both().id_salt("lighting_results").auto_shrink([false, false]).show(ui, |ui| {
-            openecraft_ui::ui_kit::table("lighting_results").num_columns(10).spacing([14.0, 4.0]).show(ui, |ui| {
-                openecraft_ui::ui_kit::table_header(ui, &[tr("Room"), tr("Use"), tr("Required"), tr("Average"), tr("Smallest"), tr("Uniformity"), tr("UGR"), tr("Luminaires"), tr("Power"), tr("Result")]);
-                for ri in rooms {
-                    let menu = row_menu::begin(ui, ("room", prj.layout.enclosures[ri].id));
-                    let e = &prj.layout.enclosures[ri];
-                    let shown = st.results.get(e.id);
-                    if ui.selectable_label(st.view.picked == Some(Picked::Room(e.id)), &e.name).on_hover_text(tr("Shows the room in the lighting view")).offered(tr("Show")).clicked() {
-                        chosen = Some(ri);
-                    }
-                    ui.label(lighting::use_of(&e.lighting.usage).map_or("", |u| tr(u.name)));
-                    ui.label(lighting::report::required(&e.lighting));
-                    match shown.as_ref().map(|s| &s.result) {
-                        Some(c) => {
-                            ui.label(tr_fmt!("{} lx", format!("{:.0}", c.average)));
-                            ui.label(tr_fmt!("{} lx", format!("{:.0}", c.minimum)));
-                            ui.label(format!("{:.2}", c.uniformity));
-                            let why = c.glare.as_ref().and_then(|g| g.unrated).map_or(tr("The glare rating of the luminaires at the seat where they glare most"), |u| tr(u.text()));
-                            ui.label(lighting::report::rating(c)).on_hover_text(why);
-                            ui.label(if c.dark > 0 { format!("{} + {}", c.lights, c.dark) } else { c.lights.to_string() }).on_hover_text(tr("Luminaires that shine, and those that stay dark for lack of data"));
-                            ui.label(format!("{:.1} W/m²", c.power_density()));
-                        }
-                        None => (0..6).for_each(|_| {
-                            ui.label("");
-                        }),
-                    }
-                    let (text, colour) = state(&e.lighting, shown.as_ref());
-                    ui.label(RichText::new(text).color(colour.unwrap_or(ui.visuals().text_color())));
-                    ui.end_row();
-                    // Its task areas below it, each with what it asks for itself.
-                    for t in shown.iter().flat_map(|s| &s.result.tasks) {
-                        let menu = row_menu::begin(ui, ("task area", t.id));
-                        let picked = Picked::TaskArea(e.id, t.id);
-                        if ui.selectable_label(st.view.picked == Some(picked), format!("    {}", t.name)).on_hover_text(tr("Shows the task area in the lighting view")).offered(tr("Show")).clicked() {
-                            task = Some((ri, picked));
-                        }
-                        ui.label(e.task_areas.iter().find(|a| a.id == t.id).and_then(|a| lighting::use_of(&a.usage)).map_or("", |u| tr(u.name)));
-                        ui.label(lighting::report::asked(t.target));
-                        ui.label(tr_fmt!("{} lx", format!("{:.0}", t.average)));
-                        ui.label(tr_fmt!("{} lx", format!("{:.0}", t.minimum)));
-                        ui.label(format!("{:.2}", t.uniformity));
-                        ui.label("");
-                        ui.label("");
-                        ui.label("");
-                        let (text, colour) = task_state(shown.as_ref(), t);
-                        ui.label(RichText::new(text).color(colour.unwrap_or(ui.visuals().text_color())));
-                        ui.end_row();
-                        menu.end(ui);
-                    }
-                    // Its observers, each with the glare where it is.
-                    let glare = shown.as_ref().filter(|s| s.current).and_then(|s| s.result.glare.as_ref());
-                    for (i, o) in e.observers.iter().enumerate() {
-                        let menu = row_menu::begin(ui, ("observer", o.id));
-                        let picked = Picked::Observer(e.id, o.id);
-                        if ui.selectable_label(st.view.picked == Some(picked), format!("    {}", glare::observer_name(o, i))).on_hover_text(tr("Shows the observer in the lighting view")).offered(tr("Show")).clicked() {
-                            task = Some((ri, picked));
-                        }
-                        let limit = glare.map_or(0.0, |g| g.limit);
-                        ui.label("");
-                        ui.label(if limit > 0.0 { tr_fmt!("UGR at most {}", limit) } else { String::new() });
-                        (0..3).for_each(|_| {
-                            ui.label("");
-                        });
-                        let seat = glare.and_then(|g| g.of(o.id));
-                        ui.label(seat.map_or(String::new(), |s| glare::written(s.ugr)));
-                        ui.label("");
-                        ui.label("");
-                        let (text, colour) = match (glare, seat) {
-                            (None, _) => (tr("Calculating …"), None),
-                            (Some(_), None) => (tr("Not rated"), None),
-                            (Some(_), Some(_)) if limit <= 0.0 => (tr(Verdict::NothingRequired.text()), None),
-                            (Some(_), Some(s)) if glare::within(s.ugr, limit) => (tr(Verdict::Reached.text()), Some(crate::style::ok())),
-                            (Some(_), Some(_)) => (tr(Verdict::NotReached.text()), Some(crate::style::error())),
-                        };
-                        ui.label(RichText::new(text).color(colour.unwrap_or(ui.visuals().text_color())));
-                        ui.end_row();
-                        menu.end(ui);
-                    }
-                    menu.end(ui);
-                }
-                // The emergency lighting below the rooms: escape routes, open areas, high-risk task areas.
-                let emergency_row = |ui: &mut egui::Ui, r: &EmergencyRow, picked: bool, current: bool, tip: &str| {
-                    let clicked = ui.selectable_label(picked, &r.name).on_hover_text(tip).offered(tr("Show")).clicked();
-                    ui.label(&r.kind);
-                    ui.label(&r.required);
-                    for lux in [&r.average, &r.smallest] {
-                        ui.label(if lux.is_empty() { String::new() } else { tr_fmt!("{} lx", lux) });
-                    }
-                    ui.label(&r.evenness);
-                    (0..3).for_each(|_| {
-                        ui.label("");
-                    });
-                    let (text, colour) = if current { verdict_text(r.verdict) } else { (tr("Calculating …"), None) };
-                    ui.label(RichText::new(text).color(colour.unwrap_or(ui.visuals().text_color())));
-                    ui.end_row();
-                    clicked
-                };
-                for r in &st.routes {
-                    let menu = row_menu::begin(ui, ("route", r.id));
-                    if emergency_row(ui, &report::route_row(r), st.view.picked == Some(Picked::Route(r.level, r.id)), true, tr("Shows the escape route in the lighting view")) {
-                        route = Some(r.id);
-                    }
-                    menu.end(ui);
-                }
-                for ri in emergency::rooms(prj) {
-                    let e = &prj.layout.enclosures[ri];
-                    let Some(shown) = st.emergency.get(e.id) else { continue };
-                    for r in report::room_rows(e, &shown.result) {
-                        let menu = row_menu::begin(ui, ("emergency", e.id, &r.name));
-                        if emergency_row(ui, &r, false, shown.current, tr("Shows the room in the lighting view")) {
-                            chosen = Some(ri);
-                        }
-                        menu.end(ui);
-                    }
-                }
-                chosen = daylight_rows(prj, st, ui).or(chosen);
+        let cols = [
+            Column::new("room", tr("Room")),
+            Column::new("use", tr("Use")),
+            Column::new("required", tr("Required")),
+            Column::new("average", tr("Average")),
+            Column::new("smallest", tr("Smallest")),
+            Column::new("uniformity", tr("Uniformity")),
+            Column::new("ugr", tr("UGR")),
+            Column::new("luminaires", tr("Luminaires")),
+            Column::new("power", tr("Power")),
+            Column::new("result", tr("Result")),
+        ];
+        let mut table = Table::new(ui, "lighting_results", &cols);
+        if table.fit_all_requested() {
+            table.fit_all_content(ui, |col| -> Vec<&str> {
+                rows.iter().take(500).map(|r| r.cells[col].as_str()).collect()
             });
+        } else if let Some(col) = table.auto_size_column() {
+            table.fit_content(ui, col, rows.iter().map(|r| r.cells[col].as_str()));
+        }
+        let mut order: Vec<usize> = (0..rows.len()).collect();
+        if let Some(sort) = table.sort() {
+            order.sort_by(|&a, &b| sort.compare(&rows[a].cells[sort.column], &rows[b].cells[sort.column]));
+        }
+        let wrap = table.wrap();
+        table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
+            let font = egui::TextStyle::Body.resolve(ui.style());
+            order.iter().map(|&i| {
+                rows[i].cells.iter().enumerate().fold(base_height, |h, (c, txt)| {
+                    let Some(&w) = widths.get(c) else { return h };
+                    h.max(wrapped_cell_height(ui, txt, &font, w))
+                })
+            }).collect()
+        }, |_, _| {}, |row_ui, mut row| {
+            let r = &rows[order[row.index()]];
+            let menu = row_menu::begin(row_ui, &r.menu_key);
+            row.col(|ui| {
+                if wrap {
+                    ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Wrap);
+                }
+                if ui.selectable_label(r.selected, &r.cells[0]).on_hover_text(r.tip).offered(tr("Show")).clicked() {
+                    match r.target {
+                        TargetRow::Room(ri) => chosen = Some(ri),
+                        TargetRow::Task(ri, p) => task = Some((ri, p)),
+                        TargetRow::Route(id) => route = Some(id),
+                    }
+                }
+            });
+            for c in 1..9 {
+                row.col(|ui| {
+                    let label = if wrap { egui::Label::new(&r.cells[c]).wrap() } else { egui::Label::new(&r.cells[c]).truncate() };
+                    let resp = ui.add(label);
+                    if c == 6 {
+                        if let Some(tip) = r.ugr_tip {
+                            resp.on_hover_text(tip);
+                        }
+                    } else if c == 7 && r.lum_tip {
+                        resp.on_hover_text(tr("Luminaires that shine, and those that stay dark for lack of data"));
+                    } else if !r.cells[c].is_empty() {
+                        resp.on_hover_text(&r.cells[c]);
+                    }
+                });
+            }
+            row.col(|ui| {
+                let rt = RichText::new(&r.cells[9]).color(r.color.unwrap_or(ui.visuals().text_color()));
+                let label = if wrap { egui::Label::new(rt).wrap() } else { egui::Label::new(rt).truncate() };
+                ui.add(label).on_hover_text(&r.cells[9]);
+            });
+            menu.end_at(row_ui, &[row.response().rect]);
         });
     });
     if let Some(id) = route {

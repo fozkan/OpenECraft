@@ -2,6 +2,7 @@
 //! values of any object) and the property grid shown in the property editor.
 
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::table::{Column, Table, wrapped_cell_height};
 use openecraft_i18n::{tr, tr_fmt};
 use super::edit_copy;
 use crate::session::Session;
@@ -261,42 +262,99 @@ pub fn definitions_tab(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi, 
     let mut edit = None;
     let mut remove = None;
     card(ui, |ui| {
-        egui::ScrollArea::both().id_salt("pdb_defs_scroll").auto_shrink([false, false]).show(ui, |ui| {
-            egui::Grid::new("pdb_defs").num_columns(7).striped(true).show(ui, |ui| {
-                for h in [tr("Name"), tr("Key"), tr("Object"), tr("Group"), tr("Type"), tr("Unit"), ""] {
-                    ui.label(RichText::new(h).strong());
-                }
-                ui.end_row();
-                for d in &rows {
-                    let menu = row_menu::begin(ui, ("definition", &d.key));
-                    let name = if d.indices > 0 { format!("{} [1…{}]", d.title(), d.indices) } else { d.title() };
-                    ui.label(name);
-                    ui.label(RichText::new(&d.key).monospace().small());
-                    ui.label(d.class.title());
-                    ui.label(d.group.title());
-                    let ty = if d.ty == DataType::Choice && !d.choices.is_empty() { format!("{}: {}", d.ty.title(), d.choices.join(", ")) } else { d.ty.title().into() };
-                    ui.add(egui::Label::new(ty).truncate());
-                    ui.label(&d.unit);
-                    ui.horizontal(|ui| {
-                        if d.builtin {
-                            let kind = if d.read_only { tr("computed") } else if d.field { tr("model") } else { tr("built-in") };
-                            ui.weak(kind);
-                        } else {
-                            if icons::button(ui, Icon::Markup, tr("Edit")).clicked() {
-                                edit = Some(d.clone());
-                            }
-                            if d.indices == 0 && ui.small_button(tr("Format…")).on_hover_text(tr("Edits the format of a block property as text or as a list of elements")).offered(tr("Format…")).clicked() {
-                                out.action = Some(Action::EditFormat(d.key.clone()));
-                            }
-                            if ui.add_enabled_ui(commands, |ui| icons::button(ui, Icon::Delete, tr("Delete the property and all its values"))).inner.refused(tr("The plugin of properties is switched off")).clicked() {
-                                remove = Some((d.key.clone(), d.id));
-                            }
-                        }
-                    });
-                    ui.end_row();
-                    menu.end(ui);
+        let cols = [
+            Column::new("name", tr("Name")),
+            Column::new("key", tr("Key")),
+            Column::new("object", tr("Object")),
+            Column::new("group", tr("Group")),
+            Column::new("type", tr("Type")),
+            Column::new("unit", tr("Unit")),
+            Column::new("actions", "").fixed(140.0),
+        ];
+        let mut table = Table::new(ui, "pdb_defs", &cols);
+        let names: Vec<String> = rows.iter().map(|d| if d.indices > 0 { format!("{} [1…{}]", d.title(), d.indices) } else { d.title() }).collect();
+        let types: Vec<String> = rows.iter().map(|d| if d.ty == DataType::Choice && !d.choices.is_empty() { format!("{}: {}", d.ty.title(), d.choices.join(", ")) } else { d.ty.title().into() }).collect();
+        if table.fit_all_requested() {
+            table.fit_all_content(ui, |col| -> Vec<&str> {
+                match col {
+                    0 => names.iter().take(500).map(String::as_str).collect(),
+                    1 => rows.iter().take(500).map(|d| d.key.as_str()).collect(),
+                    2 => rows.iter().take(500).map(|d| d.class.title()).collect(),
+                    3 => rows.iter().take(500).map(|d| d.group.title()).collect(),
+                    4 => types.iter().take(500).map(String::as_str).collect(),
+                    5 => rows.iter().take(500).map(|d| d.unit.as_str()).collect(),
+                    _ => Vec::new(),
                 }
             });
+        } else if let Some(col) = table.auto_size_column() {
+            match col {
+                0 => table.fit_content(ui, col, names.iter().map(String::as_str)),
+                1 => table.fit_content(ui, col, rows.iter().map(|d| d.key.as_str())),
+                2 => table.fit_content(ui, col, rows.iter().map(|d| d.class.title())),
+                3 => table.fit_content(ui, col, rows.iter().map(|d| d.group.title())),
+                4 => table.fit_content(ui, col, types.iter().map(String::as_str)),
+                5 => table.fit_content(ui, col, rows.iter().map(|d| d.unit.as_str())),
+                _ => {}
+            }
+        }
+        let mut order: Vec<usize> = (0..rows.len()).collect();
+        if let Some(sort) = table.sort() {
+            order.sort_by(|&a, &b| {
+                let cell = |i: usize| match sort.column {
+                    0 => names[i].as_str(),
+                    1 => rows[i].key.as_str(),
+                    2 => rows[i].class.title(),
+                    3 => rows[i].group.title(),
+                    4 => types[i].as_str(),
+                    5 => rows[i].unit.as_str(),
+                    _ => "",
+                };
+                sort.compare(cell(a), cell(b))
+            });
+        }
+        let wrap = table.wrap();
+        table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
+            let font = egui::TextStyle::Body.resolve(ui.style());
+            order.iter().map(|&i| {
+                let d = &rows[i];
+                [names[i].as_str(), d.key.as_str(), d.class.title(), d.group.title(), types[i].as_str(), d.unit.as_str()].iter().enumerate().fold(base_height, |h, (c, txt)| {
+                    let Some(&w) = widths.get(c) else { return h };
+                    h.max(wrapped_cell_height(ui, txt, &font, w))
+                })
+            }).collect()
+        }, |_, _| {}, |row_ui, mut row| {
+            let i = order[row.index()];
+            let d = &rows[i];
+            let menu = row_menu::begin(row_ui, ("definition", &d.key));
+            let cell_label = |ui: &mut egui::Ui, rt: RichText, tip: &str| {
+                let label = if wrap { egui::Label::new(rt).wrap() } else { egui::Label::new(rt).truncate() };
+                ui.add(label).on_hover_text(tip);
+            };
+            row.col(|ui| cell_label(ui, RichText::new(&names[i]), &names[i]));
+            row.col(|ui| cell_label(ui, RichText::new(&d.key).monospace().small(), &d.key));
+            row.col(|ui| cell_label(ui, RichText::new(d.class.title()), d.class.title()));
+            row.col(|ui| cell_label(ui, RichText::new(d.group.title()), d.group.title()));
+            row.col(|ui| cell_label(ui, RichText::new(&types[i]), &types[i]));
+            row.col(|ui| cell_label(ui, RichText::new(&d.unit), &d.unit));
+            row.col(|ui| {
+                ui.horizontal(|ui| {
+                    if d.builtin {
+                        let kind = if d.read_only { tr("computed") } else if d.field { tr("model") } else { tr("built-in") };
+                        ui.weak(kind);
+                    } else {
+                        if icons::button(ui, Icon::Markup, tr("Edit")).clicked() {
+                            edit = Some(d.clone());
+                        }
+                        if d.indices == 0 && ui.small_button(tr("Format…")).on_hover_text(tr("Edits the format of a block property as text or as a list of elements")).offered(tr("Format…")).clicked() {
+                            out.action = Some(Action::EditFormat(d.key.clone()));
+                        }
+                        if ui.add_enabled_ui(commands, |ui| icons::button(ui, Icon::Delete, tr("Delete the property and all its values"))).inner.refused(tr("The plugin of properties is switched off")).clicked() {
+                            remove = Some((d.key.clone(), d.id));
+                        }
+                    }
+                });
+            });
+            menu.end_at(row_ui, &[row.response().rect]);
         });
     });
     if let Some(d) = edit {

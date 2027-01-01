@@ -10,6 +10,7 @@ use openecraft_core::ref_drawing::{self, Owner};
 use openecraft_dwg::dwg;
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::table::{Column, Table};
 use serde_json::{json, Value};
 use std::path::Path;
 
@@ -141,23 +142,40 @@ pub fn one(ui: &mut egui::Ui, r: &RefDrawing, owner: Owner, folder: Option<&Path
         });
         if !r.layers.is_empty() {
             egui::CollapsingHeader::new(tr_fmt!("Layers ({})", r.layers.len())).id_salt("layers").show(ui, |ui| {
-                egui::Grid::new("layers").num_columns(3).striped(true).show(ui, |ui| {
-                    ui.label(RichText::new(tr("Layer")).weak());
-                    ui.label(RichText::new(tr("Shown")).weak());
-                    ui.label(RichText::new(tr("Printed")).weak());
-                    ui.end_row();
-                    for l in &r.layers {
-                        ui.label(l.name.as_str());
+                let cols = [
+                    Column::new("layer", tr("Layer")),
+                    Column::new("shown", tr("Shown")).fixed(56.0),
+                    Column::new("printed", tr("Printed")).fixed(56.0),
+                ];
+                let mut table = Table::new(ui, ("ref_layers", r.id), &cols).max_height(220.0);
+                if table.fit_all_requested() {
+                    table.fit_all_content(ui, |col| -> Vec<&str> {
+                        if col == 0 { r.layers.iter().take(500).map(|l| l.name.as_str()).collect() } else { Vec::new() }
+                    });
+                } else if let Some(0) = table.auto_size_column() {
+                    table.fit_content(ui, 0, r.layers.iter().map(|l| l.name.as_str()));
+                }
+                let mut order: Vec<usize> = (0..r.layers.len()).collect();
+                if let Some(sort) = table.sort() {
+                    order.sort_by(|&a, &b| sort.compare(&r.layers[a].name, &r.layers[b].name));
+                }
+                table.show(ui, order.len(), |_, _| {}, |_, mut row| {
+                    let l = &r.layers[order[row.index()]];
+                    row.col(|ui| {
+                        ui.add(egui::Label::new(l.name.as_str()).truncate()).on_hover_text(l.name.as_str());
+                    });
+                    row.col(|ui| {
                         let mut visible = l.visible;
                         if ui.checkbox(&mut visible, "").changed() {
                             set(&mut action, json!({ (if visible { "show" } else { "hide" }): l.name }));
                         }
+                    });
+                    row.col(|ui| {
                         let mut print = l.print;
                         if ui.checkbox(&mut print, "").changed() {
                             set(&mut action, json!({ (if print { "print" } else { "no_print" }): l.name }));
                         }
-                        ui.end_row();
-                    }
+                    });
                 });
             });
         }

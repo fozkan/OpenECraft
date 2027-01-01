@@ -6,12 +6,12 @@
 
 use super::library_items_ui::{folder, time_text};
 use crate::session::Session;
-use egui::RichText;
 use openecraft_api::builtin::history::DEFAULT_LIMIT;
 use openecraft_core::engine::{kind_on, PROJECT};
 use openecraft_core::model::Project;
 use openecraft_core::store::journal_history::{self, Query};
 use openecraft_i18n::{tr, tr_fmt};
+use openecraft_ui::table::{Column, Table, wrapped_cell_height};
 use serde_json::Value;
 use std::path::PathBuf;
 
@@ -215,36 +215,90 @@ pub fn history_pane(session: &mut Session, st: &mut HistoryUi, selected: Option<
     if listing.matched > listing.rows.len() {
         ui.weak(tr_fmt!("The latest {} of {} changes", listing.rows.len(), listing.matched));
     }
-    egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
-        egui::Grid::new("history").striped(true).num_columns(5).spacing([10.0, 4.0]).show(ui, |ui| {
-            for h in [tr("Time"), tr("Author"), tr("Front end"), tr("Command"), tr("Kinds of operations")] {
-                ui.label(RichText::new(h).strong());
-            }
-            ui.end_row();
-            // Newest first.
-            for (r, shown) in listing.rows.iter().zip(shown).rev() {
-                let time = time_text(&r.time);
-                if *shown {
-                    let link = ui.link(time).on_hover_text(tr("Show the object of the change"));
-                    if link.clicked() {
-                        out.jump = target(&session.prj, &r.objects);
-                    }
-                    link.context_menu(|ui| {
-                        if ui.button(tr("Show")).clicked() {
-                            out.jump = target(&session.prj, &r.objects);
-                            ui.close();
-                        }
-                    });
-                } else {
-                    ui.label(time);
-                }
-                ui.label(&r.author);
-                ui.label(&r.front_end);
-                ui.label(&r.command);
-                ui.label(r.ops.join(", "));
-                ui.end_row();
+    let cols = [
+        Column::new("time", tr("Time")),
+        Column::new("author", tr("Author")),
+        Column::new("front_end", tr("Front end")),
+        Column::new("command", tr("Command")),
+        Column::new("ops", tr("Kinds of operations")),
+    ];
+    let mut table = Table::new(ui, "history", &cols);
+    let times: Vec<String> = listing.rows.iter().map(|r| time_text(&r.time)).collect();
+    let ops_texts: Vec<String> = listing.rows.iter().map(|r| r.ops.join(", ")).collect();
+    if table.fit_all_requested() {
+        table.fit_all_content(ui, |col| -> Vec<&str> {
+            match col {
+                0 => times.iter().rev().take(500).map(String::as_str).collect(),
+                1 => listing.rows.iter().rev().take(500).map(|r| r.author.as_str()).collect(),
+                2 => listing.rows.iter().rev().take(500).map(|r| r.front_end.as_str()).collect(),
+                3 => listing.rows.iter().rev().take(500).map(|r| r.command.as_str()).collect(),
+                _ => ops_texts.iter().rev().take(500).map(String::as_str).collect(),
             }
         });
+    } else if let Some(col) = table.auto_size_column() {
+        match col {
+            0 => table.fit_content(ui, col, times.iter().map(String::as_str)),
+            1 => table.fit_content(ui, col, listing.rows.iter().map(|r| r.author.as_str())),
+            2 => table.fit_content(ui, col, listing.rows.iter().map(|r| r.front_end.as_str())),
+            3 => table.fit_content(ui, col, listing.rows.iter().map(|r| r.command.as_str())),
+            _ => table.fit_content(ui, col, ops_texts.iter().map(String::as_str)),
+        }
+    }
+    // Newest first by default.
+    let mut order: Vec<usize> = (0..listing.rows.len()).rev().collect();
+    if let Some(sort) = table.sort() {
+        order.sort_by(|&a, &b| {
+            let cell = |i: usize| match sort.column {
+                0 => times[i].as_str(),
+                1 => listing.rows[i].author.as_str(),
+                2 => listing.rows[i].front_end.as_str(),
+                3 => listing.rows[i].command.as_str(),
+                _ => ops_texts[i].as_str(),
+            };
+            sort.compare(cell(a), cell(b))
+        });
+    }
+    let wrap = table.wrap();
+    table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
+        let font = egui::TextStyle::Body.resolve(ui.style());
+        order.iter().map(|&i| {
+            let r = &listing.rows[i];
+            [times[i].as_str(), r.author.as_str(), r.front_end.as_str(), r.command.as_str(), ops_texts[i].as_str()]
+                .iter()
+                .enumerate()
+                .fold(base_height, |h, (c, txt)| {
+                    let Some(&w) = widths.get(c) else { return h };
+                    h.max(wrapped_cell_height(ui, txt, &font, w))
+                })
+        }).collect()
+    }, |_, _| {}, |_, mut row| {
+        let i = order[row.index()];
+        let r = &listing.rows[i];
+        let is_shown = shown[i];
+        let cell_label = |ui: &mut egui::Ui, text: &str| {
+            let label = if wrap { egui::Label::new(text).wrap() } else { egui::Label::new(text).truncate() };
+            ui.add(label).on_hover_text(text);
+        };
+        row.col(|ui| {
+            if is_shown {
+                let link = ui.link(&times[i]).on_hover_text(tr("Show the object of the change"));
+                if link.clicked() {
+                    out.jump = target(&session.prj, &r.objects);
+                }
+                link.context_menu(|ui| {
+                    if ui.button(tr("Show")).clicked() {
+                        out.jump = target(&session.prj, &r.objects);
+                        ui.close();
+                    }
+                });
+            } else {
+                cell_label(ui, &times[i]);
+            }
+        });
+        row.col(|ui| cell_label(ui, &r.author));
+        row.col(|ui| cell_label(ui, &r.front_end));
+        row.col(|ui| cell_label(ui, &r.command));
+        row.col(|ui| cell_label(ui, &ops_texts[i]));
     });
     out
 }

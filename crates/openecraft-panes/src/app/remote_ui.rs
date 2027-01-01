@@ -14,6 +14,7 @@ use openecraft_core::collab::{restore, valid_name, CopySource, Grant, Kept, Kept
 use openecraft_core::model::Project;
 use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::row_menu::{self, Offered};
+use openecraft_ui::table::{Column, Table};
 use openecraft_parts::date_time_from_unix;
 use openecraft_i18n::{tr, tr_fmt};
 use std::collections::HashMap;
@@ -114,22 +115,51 @@ pub fn project_tree(ui: &mut egui::Ui, remote: &mut Remote, selected: Option<&st
             }
         }
     };
-    egui::Grid::new("remote_projects").striped(true).num_columns(7).show(ui, |ui| {
-        for h in [tr("Name"), tr("Project"), tr("Pages"), tr("Users"), tr("Created by"), tr("Last changed by"), tr("Last changed")] {
-            ui.strong(h);
+    if organize && dragging {
+        let r = ui.selectable_label(false, RichText::new(tr("Top level")).italics()).on_hover_text(tr("Drop here to move to the top level"));
+        dropped(&r, "", &mut actions);
+    }
+    let cols = [
+        Column::new("name", tr("Name")),
+        Column::new("project", tr("Project")),
+        Column::new("pages", tr("Pages")),
+        Column::new("users", tr("Users")),
+        Column::new("created_by", tr("Created by")),
+        Column::new("changed_by", tr("Last changed by")),
+        Column::new("changed_at", tr("Last changed")),
+    ];
+    let mut table = Table::new(ui, "remote_projects", &cols).max_height(280.0);
+    let row_texts: Vec<[String; 7]> = rows.iter().map(|row| match row {
+        Row::Folder { path, projects, .. } => [folder_name(path).to_string(), tr_fmt!("{} projects", projects), String::new(), String::new(), String::new(), String::new(), String::new()],
+        Row::Project { index, .. } => {
+            let p = &remote.projects[*index];
+            let [created_by, changed_by, changed_at] = meta_texts(&p.meta);
+            [p.name.clone(), p.title.clone(), p.pages.to_string(), p.users.join(", "), created_by, changed_by, changed_at]
         }
-        ui.end_row();
-        if organize && dragging {
-            let r = ui.selectable_label(false, RichText::new(tr("Top level")).italics()).on_hover_text(tr("Drop here to move to the top level"));
-            dropped(&r, "", &mut actions);
-            ui.end_row();
-        }
-        for row in &rows {
-            match row {
-                Row::Folder { path, depth, open, projects } => {
+    }).collect();
+    if table.fit_all_requested() {
+        table.fit_all_content(ui, |col| -> Vec<&str> {
+            row_texts.iter().take(500).map(|r| r[col].as_str()).collect()
+        });
+    } else if let Some(col) = table.auto_size_column() {
+        table.fit_content(ui, col, row_texts.iter().map(|r| r[col].as_str()));
+    }
+    let mut order: Vec<usize> = (0..rows.len()).collect();
+    if let Some(sort) = table.sort() {
+        order.sort_by(|&a, &b| sort.compare(&row_texts[a][sort.column], &row_texts[b][sort.column]));
+    }
+    let sorted = table.sort().is_some();
+    table.show(ui, order.len(), |_, _| {}, |_, mut tbl_row| {
+        let idx = order[tbl_row.index()];
+        let texts = &row_texts[idx];
+        match &rows[idx] {
+            Row::Folder { path, depth, open, projects } => {
+                tbl_row.col(|ui| {
                     let r = ui
                         .horizontal(|ui| {
-                            indent(ui, *depth);
+                            if !sorted {
+                                indent(ui, *depth);
+                            }
                             let (rect, toggle) = ui.allocate_exact_size(egui::vec2(14.0, 14.0), egui::Sense::click());
                             icons::paint(ui.painter(), rect, if *open { Icon::ChevronDown } else { Icon::ChevronRight }, ui.visuals().weak_text_color());
                             icons::show(ui, Icon::FolderOpen, 16.0);
@@ -164,15 +194,22 @@ pub fn project_tree(ui: &mut egui::Ui, remote: &mut Remote, selected: Option<&st
                             }
                         });
                     }
-                    ui.weak(tr_fmt!("{} projects", projects));
-                    ui.end_row();
+                });
+                tbl_row.col(|ui| {
+                    ui.weak(&texts[1]);
+                });
+                for _ in 0..5 {
+                    tbl_row.col(|_| {});
                 }
-                Row::Project { index, depth } => {
-                    let p = &remote.projects[*index];
-                    let [created_by, changed_by, changed_at] = meta_texts(&p.meta);
+            }
+            Row::Project { index, depth } => {
+                let p = &remote.projects[*index];
+                tbl_row.col(|ui| {
                     let r = ui
                         .horizontal(|ui| {
-                            indent(ui, *depth + usize::from(organize));
+                            if !sorted {
+                                indent(ui, *depth + usize::from(organize));
+                            }
                             ui.selectable_label(selected == Some(p.name.as_str()), &p.name).interact(egui::Sense::drag())
                         })
                         .inner;
@@ -202,17 +239,30 @@ pub fn project_tree(ui: &mut egui::Ui, remote: &mut Remote, selected: Option<&st
                             });
                         });
                     }
-                    ui.label(&p.title);
-                    ui.label(p.pages.to_string());
-                    ui.label(p.users.join(", "));
-                    let created = ui.label(created_by);
+                });
+                tbl_row.col(|ui| {
+                    ui.add(egui::Label::new(&texts[1]).truncate()).on_hover_text(&texts[1]);
+                });
+                tbl_row.col(|ui| {
+                    ui.label(&texts[2]);
+                });
+                tbl_row.col(|ui| {
+                    ui.add(egui::Label::new(&texts[3]).truncate()).on_hover_text(&texts[3]);
+                });
+                tbl_row.col(|ui| {
+                    let created = ui.add(egui::Label::new(&texts[4]).truncate());
                     if p.meta.created_at > 0 {
                         created.on_hover_text(tr_fmt!("Created {}", utc(p.meta.created_at)));
+                    } else {
+                        created.on_hover_text(&texts[4]);
                     }
-                    ui.label(changed_by);
-                    ui.label(changed_at);
-                    ui.end_row();
-                }
+                });
+                tbl_row.col(|ui| {
+                    ui.add(egui::Label::new(&texts[5]).truncate()).on_hover_text(&texts[5]);
+                });
+                tbl_row.col(|ui| {
+                    ui.add(egui::Label::new(&texts[6]).truncate()).on_hover_text(&texts[6]);
+                });
             }
         }
     });
@@ -812,34 +862,83 @@ fn access_section(remote: &mut Remote, ui: &mut egui::Ui) {
         return;
     };
     let mut remove = None;
-    egui::Grid::new("project_access").striped(true).num_columns(5).show(ui, |ui| {
-        for h in [tr("User / group"), tr("Name"), tr("Role"), tr("Deny"), ""] {
-            ui.strong(h);
+    let cols = [
+        Column::new("kind", tr("User / group")),
+        Column::new("name", tr("Name")),
+        Column::new("role", tr("Role")),
+        Column::new("deny", tr("Deny")).fixed(48.0),
+        Column::new("actions", "").fixed(32.0),
+    ];
+    let mut table = Table::new(ui, "project_access", &cols).max_height(240.0);
+    if table.fit_all_requested() {
+        table.fit_all_content(ui, |col| -> Vec<&str> {
+            match col {
+                0 => access.grants.iter().take(500).map(|g| if matches!(g.subject, Subject::Group(_)) { tr("Group") } else { tr("User") }).collect(),
+                1 => access.grants.iter().take(500).map(|g| g.subject.name()).collect(),
+                2 => access.grants.iter().take(500).map(|g| g.role.as_str()).collect(),
+                _ => Vec::new(),
+            }
+        });
+    } else if let Some(col) = table.auto_size_column() {
+        match col {
+            0 => table.fit_content(ui, col, access.grants.iter().map(|g| if matches!(g.subject, Subject::Group(_)) { tr("Group") } else { tr("User") })),
+            1 => table.fit_content(ui, col, access.grants.iter().map(|g| g.subject.name())),
+            2 => table.fit_content(ui, col, access.grants.iter().map(|g| g.role.as_str())),
+            _ => {}
         }
-        ui.end_row();
-        for (i, g) in access.grants.iter_mut().enumerate() {
-            let menu = row_menu::begin(ui, ("grant", row_menu::content(g)));
-            let group = matches!(g.subject, Subject::Group(_));
-            let mut kind = group;
-            egui::ComboBox::from_id_salt(("grant_kind", i)).selected_text(if group { tr("Group") } else { tr("User") }).show_ui(ui, |ui| {
+    }
+    let mut order: Vec<usize> = (0..access.grants.len()).collect();
+    if let Some(sort) = table.sort() {
+        order.sort_by(|&a, &b| {
+            let cell = |i: usize| match sort.column {
+                0 => if matches!(access.grants[i].subject, Subject::Group(_)) { tr("Group") } else { tr("User") },
+                1 => access.grants[i].subject.name(),
+                2 => access.grants[i].role.as_str(),
+                _ => "",
+            };
+            sort.compare(cell(a), cell(b))
+        });
+    }
+    table.show(ui, order.len(), |_, _| {}, |row_ui, mut row| {
+        let i = order[row.index()];
+        let g = &mut access.grants[i];
+        let menu = row_menu::begin(row_ui, ("grant", row_menu::content(g)));
+        let group = matches!(g.subject, Subject::Group(_));
+        let mut kind = group;
+        row.col(|ui| {
+            let w = ui.available_width().max(40.0);
+            egui::ComboBox::from_id_salt(("grant_kind", i)).width(w).selected_text(if group { tr("Group") } else { tr("User") }).show_ui(ui, |ui| {
                 ui.selectable_value(&mut kind, false, tr("User"));
                 ui.selectable_value(&mut kind, true, tr("Group"));
             });
-            let mut name = g.subject.name().to_string();
-            ui.add(openecraft_ui::ui_kit::text_field(ui, &mut name, 160.0).hint_text(tr("e.g. corp:Engineering")));
-            g.subject = if kind { Subject::Group(name) } else { Subject::User(name) };
-            egui::ComboBox::from_id_salt(("grant_role", i)).selected_text(g.role.as_str()).show_ui(ui, |ui| {
+        });
+        let mut name = g.subject.name().to_string();
+        row.col(|ui| {
+            ui.push_id(i, |ui| {
+                let w = ui.available_width().max(40.0);
+                ui.add(openecraft_ui::ui_kit::text_field(ui, &mut name, w).hint_text(tr("e.g. corp:Engineering")));
+            });
+        });
+        g.subject = if kind { Subject::Group(name) } else { Subject::User(name) };
+        row.col(|ui| {
+            let w = ui.available_width().max(40.0);
+            egui::ComboBox::from_id_salt(("grant_role", i)).width(w).selected_text(g.role.as_str()).show_ui(ui, |ui| {
                 for r in &access.roles {
                     ui.selectable_value(&mut g.role, r.clone(), r.as_str());
                 }
             });
-            ui.checkbox(&mut g.deny, "").on_hover_text(tr("Takes the rights of the role away, whatever other grants give"));
+        });
+        row.col(|ui| {
+            ui.push_id(i, |ui| {
+                ui.checkbox(&mut g.deny, "").on_hover_text(tr("Takes the rights of the role away, whatever other grants give"));
+            });
+        });
+        row.col(|ui| {
             if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
                 remove = Some(i);
             }
-            ui.end_row();
-            menu.end(ui);
-        }
+        });
+        menu.end_at(row_ui, &[row.response().rect]);
     });
     if let Some(i) = remove {
         access.grants.remove(i);

@@ -4,6 +4,7 @@
 
 use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::row_menu::{self, Offered};
+use openecraft_ui::table::{Column, Table, wrapped_cell_height};
 use crate::session::Session;
 use openecraft_core::engine::{FieldValue, Op, TypedOp};
 use openecraft_core::model::revision_style::MarkerLook;
@@ -130,35 +131,93 @@ pub fn revisions_pane(session: &mut Session, st: &mut RevisionsUi, user: &str, m
         ui.scope(|ui| {
             egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
                 openecraft_ui::ui_kit::card(ui, |ui| {
-                    egui::ScrollArea::horizontal().id_salt("revs_scroll").auto_shrink([false, true]).show(ui, |ui| {
-                        egui::Grid::new("revs").striped(true).num_columns(6).spacing([10.0, 4.0]).show(ui, |ui| {
-                            for h in [tr("Index"), tr("Status"), tr("Date"), tr("Author"), tr("Description")] {
-                                ui.label(RichText::new(h).strong());
-                            }
-                            ui.label("");
-                            ui.end_row();
-                            for (i, r) in session.prj.revisions.iter().enumerate() {
-                                let menu = row_menu::begin(ui, ("revision", &r.name, &r.date, &r.author, &r.description));
-                                let s = revision::status(&session.prj, i);
-                                ui.label(&r.name);
-                                ui.label(RichText::new(revision::status_text(&session.prj, i)).color(status_color(s)));
-                                ui.label(&r.date);
-                                ui.label(&r.author);
-                                ui.label(&r.description);
-                                ui.horizontal(|ui| {
-                                    if icons::button(ui, Icon::PageProperties, tr("Edit date, author and description")).clicked() {
-                                        st.editing = Some(RevisionEdit { index: i, date: r.date.clone(), author: r.author.clone(), description: r.description.clone() });
-                                        st.deleting = None;
-                                    }
-                                    if icons::button(ui, Icon::Delete, tr("Delete revision")).clicked() {
-                                        st.deleting = Some(i);
-                                        st.editing = None;
-                                    }
-                                });
-                                ui.end_row();
-                                menu.end(ui);
+                    let rev_cols = [
+                        Column::new("index", tr("Index")),
+                        Column::new("status", tr("Status")),
+                        Column::new("date", tr("Date")),
+                        Column::new("author", tr("Author")),
+                        Column::new("description", tr("Description")),
+                        Column::new("actions", "").fixed(56.0),
+                    ];
+                    let mut rev_table = Table::new(ui, "revs", &rev_cols).max_height(240.0);
+                    let rev_statuses: Vec<(Status, String)> = (0..session.prj.revisions.len())
+                        .map(|i| (revision::status(&session.prj, i), revision::status_text(&session.prj, i)))
+                        .collect();
+                    if rev_table.fit_all_requested() {
+                        rev_table.fit_all_content(ui, |col| -> Vec<&str> {
+                            match col {
+                                0 => session.prj.revisions.iter().take(500).map(|r| r.name.as_str()).collect(),
+                                1 => rev_statuses.iter().take(500).map(|(_, s)| s.as_str()).collect(),
+                                2 => session.prj.revisions.iter().take(500).map(|r| r.date.as_str()).collect(),
+                                3 => session.prj.revisions.iter().take(500).map(|r| r.author.as_str()).collect(),
+                                4 => session.prj.revisions.iter().take(500).map(|r| r.description.as_str()).collect(),
+                                _ => Vec::new(),
                             }
                         });
+                    } else if let Some(col) = rev_table.auto_size_column() {
+                        match col {
+                            0 => rev_table.fit_content(ui, col, session.prj.revisions.iter().map(|r| r.name.as_str())),
+                            1 => rev_table.fit_content(ui, col, rev_statuses.iter().map(|(_, s)| s.as_str())),
+                            2 => rev_table.fit_content(ui, col, session.prj.revisions.iter().map(|r| r.date.as_str())),
+                            3 => rev_table.fit_content(ui, col, session.prj.revisions.iter().map(|r| r.author.as_str())),
+                            4 => rev_table.fit_content(ui, col, session.prj.revisions.iter().map(|r| r.description.as_str())),
+                            _ => {}
+                        }
+                    }
+                    let mut rev_order: Vec<usize> = (0..session.prj.revisions.len()).collect();
+                    if let Some(sort) = rev_table.sort() {
+                        rev_order.sort_by(|&a, &b| {
+                            let cell = |i: usize| match sort.column {
+                                0 => session.prj.revisions[i].name.as_str(),
+                                1 => rev_statuses[i].1.as_str(),
+                                2 => session.prj.revisions[i].date.as_str(),
+                                3 => session.prj.revisions[i].author.as_str(),
+                                4 => session.prj.revisions[i].description.as_str(),
+                                _ => "",
+                            };
+                            sort.compare(cell(a), cell(b))
+                        });
+                    }
+                    let rev_wrap = rev_table.wrap();
+                    rev_table.show_wrapped(ui, rev_order.len(), |ui, widths, base_height| {
+                        let font = egui::TextStyle::Body.resolve(ui.style());
+                        rev_order.iter().map(|&i| {
+                            let r = &session.prj.revisions[i];
+                            [r.name.as_str(), rev_statuses[i].1.as_str(), r.date.as_str(), r.author.as_str(), r.description.as_str()]
+                                .iter()
+                                .enumerate()
+                                .fold(base_height, |h, (c, txt)| {
+                                    let Some(&w) = widths.get(c) else { return h };
+                                    h.max(wrapped_cell_height(ui, txt, &font, w))
+                                })
+                        }).collect()
+                    }, |_, _| {}, |row_ui, mut row| {
+                        let i = rev_order[row.index()];
+                        let r = &session.prj.revisions[i];
+                        let (s, ref s_text) = rev_statuses[i];
+                        let menu = row_menu::begin(row_ui, ("revision", &r.name, &r.date, &r.author, &r.description));
+                        let cell_label = |ui: &mut egui::Ui, text: RichText, tip: &str| {
+                            let label = if rev_wrap { egui::Label::new(text).wrap() } else { egui::Label::new(text).truncate() };
+                            ui.add(label).on_hover_text(tip);
+                        };
+                        row.col(|ui| cell_label(ui, RichText::new(&r.name), &r.name));
+                        row.col(|ui| cell_label(ui, RichText::new(s_text).color(status_color(s)), s_text));
+                        row.col(|ui| cell_label(ui, RichText::new(&r.date), &r.date));
+                        row.col(|ui| cell_label(ui, RichText::new(&r.author), &r.author));
+                        row.col(|ui| cell_label(ui, RichText::new(&r.description), &r.description));
+                        row.col(|ui| {
+                            ui.horizontal(|ui| {
+                                if icons::button(ui, Icon::PageProperties, tr("Edit date, author and description")).clicked() {
+                                    st.editing = Some(RevisionEdit { index: i, date: r.date.clone(), author: r.author.clone(), description: r.description.clone() });
+                                    st.deleting = None;
+                                }
+                                if icons::button(ui, Icon::Delete, tr("Delete revision")).clicked() {
+                                    st.deleting = Some(i);
+                                    st.editing = None;
+                                }
+                            });
+                        });
+                        menu.end_at(row_ui, &[row.response().rect]);
                     });
                     if session.prj.revisions.is_empty() {
                         ui.weak(tr("No revision yet. Changes are tracked from the first revision on."));

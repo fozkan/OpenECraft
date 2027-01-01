@@ -2,6 +2,7 @@
 //! ([`openecraft_parts::Manufacturers`]).
 
 use crate::icons::{self, Icon};
+use crate::table::{Column, Table, wrapped_cell_height};
 use crate::ui_kit::card_header;
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_parts::{natural_cmp, Manufacturers, Refused};
@@ -90,28 +91,68 @@ pub fn manufacturers(ui: &mut egui::Ui, list: &mut Manufacturers, state: &mut St
     }
     let mut entries: Vec<(String, String)> = list.entries().map(|(c, n)| (c.to_string(), n.to_string())).collect();
     entries.sort_by(|a, b| natural_cmp(&a.0.to_lowercase(), &b.0.to_lowercase()));
-    egui::ScrollArea::vertical().id_salt("manufacturers").max_height(220.0).show(ui, |ui| {
-        egui::Grid::new("manufacturers").num_columns(3).striped(true).spacing([16.0, 4.0]).show(ui, |ui| {
-            ui.strong(tr("Short name"));
-            ui.strong(tr("Long name"));
-            ui.end_row();
-            for (code, name) in &entries {
-                if list.is_own(code) {
-                    ui.strong(code).on_hover_text(tr("Added or changed by you"));
-                } else {
-                    ui.label(code);
-                }
-                ui.label(name);
-                ui.horizontal(|ui| {
-                    if icons::button(ui, Icon::Properties, &tr_fmt!("Change {}", code)).clicked() {
-                        state.begin(code, name);
-                    }
-                    if icons::button(ui, Icon::Delete, &tr_fmt!("Delete {}", code)).clicked() {
-                        state.remove(list, code);
-                    }
-                });
-                ui.end_row();
+    let cols = [
+        Column::new("code", tr("Short name")),
+        Column::new("name", tr("Long name")),
+        Column::new("actions", "").fixed(56.0),
+    ];
+    let mut table = Table::new(ui, "manufacturers", &cols).max_height(220.0);
+    if table.fit_all_requested() {
+        table.fit_all_content(ui, |col| -> Vec<&str> {
+            match col {
+                0 => entries.iter().take(500).map(|(c, _)| c.as_str()).collect(),
+                1 => entries.iter().take(500).map(|(_, n)| n.as_str()).collect(),
+                _ => Vec::new(),
             }
+        });
+    } else if let Some(col) = table.auto_size_column() {
+        match col {
+            0 => table.fit_content(ui, col, entries.iter().map(|(c, _)| c.as_str())),
+            1 => table.fit_content(ui, col, entries.iter().map(|(_, n)| n.as_str())),
+            _ => {}
+        }
+    }
+    if let Some(sort) = table.sort() {
+        entries.sort_by(|a, b| match sort.column {
+            0 => sort.compare(&a.0, &b.0),
+            1 => sort.compare(&a.1, &b.1),
+            _ => std::cmp::Ordering::Equal,
+        });
+    }
+    let wrap = table.wrap();
+    table.show_wrapped(ui, entries.len(), |ui, widths, base_height| {
+        let font = egui::TextStyle::Body.resolve(ui.style());
+        entries.iter().map(|(code, name)| {
+            [code.as_str(), name.as_str()].iter().enumerate().fold(base_height, |h, (c, txt)| {
+                let Some(&w) = widths.get(c) else { return h };
+                h.max(wrapped_cell_height(ui, txt, &font, w))
+            })
+        }).collect()
+    }, |_, _| {}, |_, mut row| {
+        let (code, name) = &entries[row.index()];
+        row.col(|ui| {
+            let text = if list.is_own(code) { egui::RichText::new(code).strong() } else { egui::RichText::new(code) };
+            let label = if wrap { egui::Label::new(text).wrap() } else { egui::Label::new(text).truncate() };
+            let r = ui.add(label);
+            if list.is_own(code) {
+                r.on_hover_text(tr("Added or changed by you"));
+            } else {
+                r.on_hover_text(code);
+            }
+        });
+        row.col(|ui| {
+            let label = if wrap { egui::Label::new(name).wrap() } else { egui::Label::new(name).truncate() };
+            ui.add(label).on_hover_text(name);
+        });
+        row.col(|ui| {
+            ui.horizontal(|ui| {
+                if icons::button(ui, Icon::Properties, &tr_fmt!("Change {}", code)).clicked() {
+                    state.begin(code, name);
+                }
+                if icons::button(ui, Icon::Delete, &tr_fmt!("Delete {}", code)).clicked() {
+                    state.remove(list, code);
+                }
+            });
         });
     });
 }

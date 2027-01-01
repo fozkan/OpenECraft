@@ -6,6 +6,7 @@ use openecraft_core::model::{Decimals, DimEnd, DimKind, DimLook, DimRef, DimSide
 use openecraft_core::panel::{EnclosureExt, Face};
 use openecraft_core::render::{self, face_dims, face_views};
 use openecraft_i18n::{tr, tr_fmt};
+use openecraft_ui::table::{Column, Table};
 use openecraft_ui::ui_kit::fold_group;
 
 /// The width of the box of a setting, and of one of two beside each other.
@@ -774,25 +775,80 @@ pub fn add_view_menu(ui: &mut egui::Ui, prj: &Project, kind: PageKind) -> Option
 pub fn view_list(ui: &mut egui::Ui, prj: &Project, pg: &Page, views: &mut [FaceView]) -> Option<usize> {
     let (kind, page) = (pg.kind, &pg.mounting_defaults);
     let mut clicked = None;
-    egui::Grid::new("mountviews").num_columns(4).striped(true).show(ui, |ui| {
-        ui.strong(tr("View"));
-        ui.strong("x");
-        ui.strong("y");
-        ui.strong(tr("Scale"));
-        ui.end_row();
-        for i in 0..views.len() {
-            let e = render::view_enclosure(prj, kind, &views[i]);
-            let mut name = e.map_or_else(|| tr("Enclosure not found").to_string(), |e| format!("{} {}", e.name, e.face_title(views[i].face)));
-            if !views[i].detail.is_empty() {
-                name = format!("{} - {name}", views[i].detail);
+    let cols = [
+        Column::new("view", tr("View")),
+        Column::new("x", "x"),
+        Column::new("y", "y"),
+        Column::new("scale", tr("Scale")),
+    ];
+    let mut table = Table::new(ui, "mountviews", &cols).max_height(240.0);
+    let names: Vec<String> = (0..views.len()).map(|i| {
+        let e = render::view_enclosure(prj, kind, &views[i]);
+        let mut name = e.map_or_else(|| tr("Enclosure not found").to_string(), |e| format!("{} {}", e.name, e.face_title(views[i].face)));
+        if !views[i].detail.is_empty() {
+            name = format!("{} - {name}", views[i].detail);
+        }
+        name
+    }).collect();
+    let xs: Vec<String> = views.iter().map(|v| format!("{:.1}", v.at[0])).collect();
+    let ys: Vec<String> = views.iter().map(|v| format!("{:.1}", v.at[1])).collect();
+    let scales: Vec<String> = views.iter().map(|v| format!("{:.1}", v.scale)).collect();
+    if table.fit_all_requested() {
+        table.fit_all_content(ui, |col| -> Vec<&str> {
+            match col {
+                0 => names.iter().take(500).map(String::as_str).collect(),
+                1 => xs.iter().take(500).map(String::as_str).collect(),
+                2 => ys.iter().take(500).map(String::as_str).collect(),
+                _ => scales.iter().take(500).map(String::as_str).collect(),
             }
-            if ui.selectable_label(false, name).clicked() {
+        });
+    } else if let Some(col) = table.auto_size_column() {
+        match col {
+            0 => table.fit_content(ui, col, names.iter().map(String::as_str)),
+            1 => table.fit_content(ui, col, xs.iter().map(String::as_str)),
+            2 => table.fit_content(ui, col, ys.iter().map(String::as_str)),
+            _ => table.fit_content(ui, col, scales.iter().map(String::as_str)),
+        }
+    }
+    let mut order: Vec<usize> = (0..views.len()).collect();
+    if let Some(sort) = table.sort() {
+        order.sort_by(|&a, &b| {
+            let cell = |i: usize| match sort.column {
+                0 => names[i].as_str(),
+                1 => xs[i].as_str(),
+                2 => ys[i].as_str(),
+                _ => scales[i].as_str(),
+            };
+            sort.compare(cell(a), cell(b))
+        });
+    }
+    table.show(ui, order.len(), |_, _| {}, |_, mut row| {
+        let i = order[row.index()];
+        row.col(|ui| {
+            if ui.selectable_label(false, &names[i]).clicked() {
                 clicked = Some(i);
             }
-            place(ui, page, views, i, ["", ""]);
-            scale(ui, prj, kind, page, views, i);
-            ui.end_row();
+        });
+        let mut at = views[i].at;
+        let mut moved = false;
+        row.col(|ui| {
+            ui.push_id(i, |ui| {
+                moved |= ui.add(mm(&mut at[0], "")).changed();
+            });
+        });
+        row.col(|ui| {
+            ui.push_id(i, |ui| {
+                moved |= ui.add(mm(&mut at[1], "")).changed();
+            });
+        });
+        if moved {
+            FaceView::move_alone(page, views, i, at);
         }
+        row.col(|ui| {
+            ui.push_id(i, |ui| {
+                scale(ui, prj, kind, page, views, i);
+            });
+        });
     });
     clicked
 }

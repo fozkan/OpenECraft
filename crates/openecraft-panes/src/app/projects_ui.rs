@@ -16,6 +16,7 @@ use egui::RichText;
 use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::io as fs;
 use openecraft_ui::row_menu::{self, Offered};
+use openecraft_ui::table::{Column, Table, wrapped_cell_height};
 use serde_json::json;
 use std::collections::BTreeSet;
 
@@ -354,56 +355,108 @@ fn database_tab(st: &mut ProjectsUi, open_file: Option<&str>, ui: &mut egui::Ui)
     let found: Vec<Entry> = st.db.search(&st.query).into_iter().cloned().collect();
     ui.add_space(6.0);
     openecraft_ui::ui_kit::card(ui, |ui| {
-        egui::ScrollArea::both().id_salt("project_db").max_height(260.0).auto_shrink([false, true]).show(ui, |ui| {
-            egui::Grid::new("project_db_grid").striped(true).num_columns(9).spacing([10.0, 4.0]).show(ui, |ui| {
-                ui.label("");
-                for h in [tr("Name"), tr("Description"), tr("Company"), tr("Date"), tr("Revision"), tr("Pages"), tr("Check"), tr("File")] {
-                    ui.strong(h);
-                }
-                ui.end_row();
-                for e in &found {
-                    let menu = row_menu::begin(ui, ("project", &e.path));
-                    let mut on = st.selected.contains(&e.path);
-                    if ui.checkbox(&mut on, "").changed() {
-                        if on {
-                            st.selected.insert(e.path.clone());
-                        } else {
-                            st.selected.remove(&e.path);
-                        }
-                    }
-                    if !e.error.is_empty() {
-                        ui.colored_label(crate::style::error(), &e.error);
-                        for _ in 0..6 {
-                            ui.label("");
-                        }
-                    } else {
-                        let name = if open_file == Some(e.path.as_str()) { RichText::new(&e.name).strong() } else { RichText::new(&e.name) };
-                        if ui.link(name).on_hover_text(tr("Open the project")).offered(tr("Open the project")).clicked() {
-                            action = Some(Action::Open(e.path.clone()));
-                        }
-                        ui.label(&e.description);
-                        ui.label(&e.company);
-                        ui.label(&e.date);
-                        ui.label(&e.revision);
-                        ui.label(e.pages.to_string());
-                        match e.verified {
-                            Some((0, 0)) => ui.label("✔"),
-                            Some((err, warn)) => ui.label(super::errors_warnings(err, warn)),
-                            None => ui.label("–"),
-                        };
-                    }
-                    let mut file = io::short_name(&e.path).to_string();
-                    if e.archive {
-                        file = tr_fmt!("{} (archive)", file);
-                    }
-                    if !e.parent.is_empty() {
-                        file = tr_fmt!("{} (subproject of {})", file, e.parent);
-                    }
-                    ui.label(file).on_hover_text(&e.path);
-                    ui.end_row();
-                    menu.end(ui);
+        let cols = [
+            Column::new("select", "").fixed(28.0),
+            Column::new("name", tr("Name")),
+            Column::new("description", tr("Description")),
+            Column::new("company", tr("Company")),
+            Column::new("date", tr("Date")),
+            Column::new("revision", tr("Revision")),
+            Column::new("pages", tr("Pages")),
+            Column::new("check", tr("Check")),
+            Column::new("file", tr("File")),
+        ];
+        let mut table = Table::new(ui, "project_db_grid", &cols).max_height(260.0);
+        let row_texts: Vec<[String; 8]> = found.iter().map(|e| {
+            let mut file = io::short_name(&e.path).to_string();
+            if e.archive {
+                file = tr_fmt!("{} (archive)", file);
+            }
+            if !e.parent.is_empty() {
+                file = tr_fmt!("{} (subproject of {})", file, e.parent);
+            }
+            if !e.error.is_empty() {
+                [e.error.clone(), String::new(), String::new(), String::new(), String::new(), String::new(), String::new(), file]
+            } else {
+                let check = match e.verified {
+                    Some((0, 0)) => "✔".to_string(),
+                    Some((err, warn)) => super::errors_warnings(err, warn),
+                    None => "–".to_string(),
+                };
+                [e.name.clone(), e.description.clone(), e.company.clone(), e.date.clone(), e.revision.clone(), e.pages.to_string(), check, file]
+            }
+        }).collect();
+        if table.fit_all_requested() {
+            table.fit_all_content(ui, |col| -> Vec<&str> {
+                if col == 0 {
+                    Vec::new()
+                } else {
+                    row_texts.iter().take(500).map(|r| r[col - 1].as_str()).collect()
                 }
             });
+        } else if let Some(col) = table.auto_size_column().filter(|&c| c > 0) {
+            table.fit_content(ui, col, row_texts.iter().map(|r| r[col - 1].as_str()));
+        }
+        let mut order: Vec<usize> = (0..found.len()).collect();
+        if let Some(sort) = table.sort() {
+            order.sort_by(|&a, &b| sort.compare(&row_texts[a][sort.column - 1], &row_texts[b][sort.column - 1]));
+        }
+        let wrap = table.wrap();
+        table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
+            let font = egui::TextStyle::Body.resolve(ui.style());
+            order.iter().map(|&i| {
+                row_texts[i].iter().enumerate().fold(base_height, |h, (c, txt)| {
+                    let Some(&w) = widths.get(c + 1) else { return h };
+                    h.max(wrapped_cell_height(ui, txt, &font, w))
+                })
+            }).collect()
+        }, |_, _| {}, |row_ui, mut row| {
+            let i = order[row.index()];
+            let e = &found[i];
+            let texts = &row_texts[i];
+            let menu = row_menu::begin(row_ui, ("project", &e.path));
+            let cell_label = |ui: &mut egui::Ui, txt: &str| {
+                let label = if wrap { egui::Label::new(txt).wrap() } else { egui::Label::new(txt).truncate() };
+                ui.add(label).on_hover_text(txt);
+            };
+            row.col(|ui| {
+                let mut on = st.selected.contains(&e.path);
+                if ui.checkbox(&mut on, "").changed() {
+                    if on {
+                        st.selected.insert(e.path.clone());
+                    } else {
+                        st.selected.remove(&e.path);
+                    }
+                }
+            });
+            if !e.error.is_empty() {
+                row.col(|ui| {
+                    let text = RichText::new(&e.error).color(crate::style::error());
+                    let label = if wrap { egui::Label::new(text).wrap() } else { egui::Label::new(text).truncate() };
+                    ui.add(label).on_hover_text(&e.error);
+                });
+                for _ in 0..6 {
+                    row.col(|_| {});
+                }
+            } else {
+                row.col(|ui| {
+                    if wrap {
+                        ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Wrap);
+                    }
+                    let name = if open_file == Some(e.path.as_str()) { RichText::new(&e.name).strong() } else { RichText::new(&e.name) };
+                    if ui.link(name).on_hover_text(tr("Open the project")).offered(tr("Open the project")).clicked() {
+                        action = Some(Action::Open(e.path.clone()));
+                    }
+                });
+                for col in 1..7 {
+                    row.col(|ui| cell_label(ui, &texts[col]));
+                }
+            }
+            row.col(|ui| {
+                let label = if wrap { egui::Label::new(&texts[7]).wrap() } else { egui::Label::new(&texts[7]).truncate() };
+                ui.add(label).on_hover_text(&e.path);
+            });
+            menu.end_at(row_ui, &[row.response().rect]);
         });
         if found.is_empty() {
             ui.weak(tr("No projects. Add a folder with project files."));
@@ -495,29 +548,77 @@ fn subprojects_tab(prj: &Project, plugins: &Plugins, st: &mut ProjectsUi, ui: &m
         if prj.subprojects.children.is_empty() {
             ui.weak(tr("No subprojects were taken out of this project."));
         } else {
-            egui::ScrollArea::horizontal().id_salt("subprojects_grid_scroll").auto_shrink([false, true]).show(ui, |ui| {
-                egui::Grid::new("subprojects_grid").striped(true).num_columns(4).spacing([10.0, 4.0]).show(ui, |ui| {
-                    for h in [tr("Name"), tr("Pages"), tr("State"), ""] {
-                        ui.strong(h);
-                    }
-                    ui.end_row();
-                    for c in &prj.subprojects.children {
-                        let menu = row_menu::begin(ui, ("subproject", &c.name));
-                        ui.label(&c.name).on_hover_text(&c.description);
-                        ui.label(c.pages.iter().map(page_name).collect::<Vec<_>>().join(", "));
-                        if c.out {
-                            ui.label(tr_fmt!("Out since {} (pages locked)", c.exported));
-                            if ui.add_enabled(on, egui::Button::new(tr("Discard"))).on_hover_text(tr("Gives up a subproject: its pages are unlocked again")).offered(tr("Discard")).refused(plugin_off()).clicked() {
-                                discard = Some(c.name.clone());
-                            }
-                        } else {
-                            ui.label(tr_fmt!("Inserted {}", c.inserted));
-                            ui.label("");
-                        }
-                        ui.end_row();
-                        menu.end(ui);
+            let cols = [
+                Column::new("name", tr("Name")),
+                Column::new("pages", tr("Pages")),
+                Column::new("state", tr("State")),
+                Column::new("actions", "").fixed(88.0),
+            ];
+            let mut table = Table::new(ui, "subprojects_grid", &cols).max_height(220.0);
+            let sub_pages: Vec<String> = prj.subprojects.children.iter().map(|c| c.pages.iter().map(page_name).collect::<Vec<_>>().join(", ")).collect();
+            let sub_states: Vec<String> = prj.subprojects.children.iter().map(|c| if c.out { tr_fmt!("Out since {} (pages locked)", c.exported) } else { tr_fmt!("Inserted {}", c.inserted) }).collect();
+            if table.fit_all_requested() {
+                table.fit_all_content(ui, |col| -> Vec<&str> {
+                    match col {
+                        0 => prj.subprojects.children.iter().take(500).map(|c| c.name.as_str()).collect(),
+                        1 => sub_pages.iter().take(500).map(String::as_str).collect(),
+                        2 => sub_states.iter().take(500).map(String::as_str).collect(),
+                        _ => Vec::new(),
                     }
                 });
+            } else if let Some(col) = table.auto_size_column() {
+                match col {
+                    0 => table.fit_content(ui, col, prj.subprojects.children.iter().map(|c| c.name.as_str())),
+                    1 => table.fit_content(ui, col, sub_pages.iter().map(String::as_str)),
+                    2 => table.fit_content(ui, col, sub_states.iter().map(String::as_str)),
+                    _ => {}
+                }
+            }
+            let mut order: Vec<usize> = (0..prj.subprojects.children.len()).collect();
+            if let Some(sort) = table.sort() {
+                order.sort_by(|&a, &b| {
+                    let cell = |i: usize| match sort.column {
+                        0 => prj.subprojects.children[i].name.as_str(),
+                        1 => sub_pages[i].as_str(),
+                        2 => sub_states[i].as_str(),
+                        _ => "",
+                    };
+                    sort.compare(cell(a), cell(b))
+                });
+            }
+            let wrap = table.wrap();
+            table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
+                let font = egui::TextStyle::Body.resolve(ui.style());
+                order.iter().map(|&i| {
+                    [prj.subprojects.children[i].name.as_str(), sub_pages[i].as_str(), sub_states[i].as_str()].iter().enumerate().fold(base_height, |h, (col, txt)| {
+                        let Some(&w) = widths.get(col) else { return h };
+                        h.max(wrapped_cell_height(ui, txt, &font, w))
+                    })
+                }).collect()
+            }, |_, _| {}, |row_ui, mut row| {
+                let i = order[row.index()];
+                let c = &prj.subprojects.children[i];
+                let menu = row_menu::begin(row_ui, ("subproject", &c.name));
+                row.col(|ui| {
+                    let label = if wrap { egui::Label::new(&c.name).wrap() } else { egui::Label::new(&c.name).truncate() };
+                    ui.add(label).on_hover_text(&c.description);
+                });
+                row.col(|ui| {
+                    let label = if wrap { egui::Label::new(&sub_pages[i]).wrap() } else { egui::Label::new(&sub_pages[i]).truncate() };
+                    ui.add(label).on_hover_text(&sub_pages[i]);
+                });
+                row.col(|ui| {
+                    let label = if wrap { egui::Label::new(&sub_states[i]).wrap() } else { egui::Label::new(&sub_states[i]).truncate() };
+                    ui.add(label).on_hover_text(&sub_states[i]);
+                });
+                row.col(|ui| {
+                    if c.out
+                        && ui.add_enabled(on, egui::Button::new(tr("Discard"))).on_hover_text(tr("Gives up a subproject: its pages are unlocked again")).offered(tr("Discard")).refused(plugin_off()).clicked()
+                    {
+                        discard = Some(c.name.clone());
+                    }
+                });
+                menu.end_at(row_ui, &[row.response().rect]);
             });
         }
         if ui.button(tr("Insert edited subproject…")).on_hover_text(tr("Its pages replace the pages taken out")).clicked() {
@@ -585,26 +686,78 @@ fn options_tab(session: &Session, plugins: &Plugins, st: &mut ProjectsUi, select
             ui.label(tr_fmt!("The current page belongs to option {}.", o.name));
         }
         let config = &prj.configuration;
-        egui::ScrollArea::horizontal().id_salt("model_options_scroll").auto_shrink([false, true]).show(ui, |ui| {
-            egui::Grid::new("model_options").striped(true).num_columns(6).spacing([10.0, 4.0]).show(ui, |ui| {
-                for h in [tr("Active"), tr("Name"), tr("Description"), tr("Condition"), tr("Content"), ""] {
-                    ui.strong(h);
+        let opt_cols = [
+            Column::new("active", tr("Active")).fixed(52.0),
+            Column::new("name", tr("Name")),
+            Column::new("description", tr("Description")),
+            Column::new("condition", tr("Condition")),
+            Column::new("content", tr("Content")),
+            Column::new("actions", "").fixed(250.0),
+        ];
+        let mut opt_table = Table::new(ui, "model_options", &opt_cols).max_height(260.0);
+        let contents: Vec<String> = prj.model_options.options.iter().map(|o| tr_fmt!("{} objects, {} pages", o.members.len(), options::page_count(prj, o))).collect();
+        if opt_table.fit_all_requested() {
+            opt_table.fit_all_content(ui, |col| -> Vec<&str> {
+                match col {
+                    1 => prj.model_options.options.iter().take(500).map(|o| o.name.as_str()).collect(),
+                    2 => prj.model_options.options.iter().take(500).map(|o| o.description.as_str()).collect(),
+                    3 => prj.model_options.options.iter().take(500).map(|o| o.condition.as_str()).collect(),
+                    4 => contents.iter().take(500).map(String::as_str).collect(),
+                    _ => Vec::new(),
                 }
-                ui.end_row();
-                for (i, o) in prj.model_options.options.iter().enumerate() {
-                    let menu = row_menu::begin(ui, ("option", &o.name));
-                    let pages = options::page_count(prj, o);
-                    let mut fields = OptionFields { row: i, name: o.name.clone(), description: o.description.clone(), condition: o.condition.clone() };
+            });
+        } else if let Some(col) = opt_table.auto_size_column() {
+            match col {
+                1 => opt_table.fit_content(ui, col, prj.model_options.options.iter().map(|o| o.name.as_str())),
+                2 => opt_table.fit_content(ui, col, prj.model_options.options.iter().map(|o| o.description.as_str())),
+                3 => opt_table.fit_content(ui, col, prj.model_options.options.iter().map(|o| o.condition.as_str())),
+                4 => opt_table.fit_content(ui, col, contents.iter().map(String::as_str)),
+                _ => {}
+            }
+        }
+        let mut opt_order: Vec<usize> = (0..prj.model_options.options.len()).collect();
+        if let Some(sort) = opt_table.sort() {
+            opt_order.sort_by(|&a, &b| {
+                let cell = |i: usize| match sort.column {
+                    1 => prj.model_options.options[i].name.as_str(),
+                    2 => prj.model_options.options[i].description.as_str(),
+                    3 => prj.model_options.options[i].condition.as_str(),
+                    4 => contents[i].as_str(),
+                    _ => "",
+                };
+                sort.compare(cell(a), cell(b))
+            });
+        }
+        opt_table.show(ui, opt_order.len(), |_, _| {}, |row_ui, mut row| {
+            let i = opt_order[row.index()];
+            let o = &prj.model_options.options[i];
+            let menu = row_menu::begin(row_ui, ("option", &o.name));
+            let mut fields = OptionFields { row: i, name: o.name.clone(), description: o.description.clone(), condition: o.condition.clone() };
+            row.col(|ui| {
+                ui.push_id(&o.name, |ui| {
                     let mut active = o.active;
                     let by_hand = o.condition.trim().is_empty();
                     let r = ui.add_enabled(by_hand && on, egui::Checkbox::new(&mut active, ""));
                     if r.on_disabled_hover_text(if on { tr("Follows its condition: use Apply conditions") } else { off }).changed() {
                         step = Some(Step::SetActive(o.name.clone(), active));
                     }
-                    ui.label(&o.name);
-                    why(ui.add_enabled(on, openecraft_ui::ui_kit::text_field(ui, &mut fields.description, 180.0)));
+                });
+            });
+            row.col(|ui| {
+                ui.add(egui::Label::new(&o.name).truncate()).on_hover_text(&o.name);
+            });
+            row.col(|ui| {
+                ui.push_id(&o.name, |ui| {
+                    let w = ui.available_width().max(40.0);
+                    why(ui.add_enabled(on, openecraft_ui::ui_kit::text_field(ui, &mut fields.description, w)));
+                });
+            });
+            row.col(|ui| {
+                ui.push_id(&o.name, |ui| {
                     ui.horizontal(|ui| {
-                        let r = why(ui.add_enabled(on, egui::TextEdit::singleline(&mut fields.condition).hint_text(tr("HEATER=yes")).desired_width(140.0)));
+                        let invalid = !fields.condition.trim().is_empty() && config.holds(&fields.condition).is_err();
+                        let w = (ui.available_width() - if invalid { 22.0 } else { 0.0 }).max(40.0);
+                        let r = why(ui.add_enabled(on, egui::TextEdit::singleline(&mut fields.condition).hint_text(tr("HEATER=yes")).desired_width(w)));
                         if !fields.condition.trim().is_empty() {
                             if let Err(e) = config.holds(&fields.condition) {
                                 r.on_hover_text(&e);
@@ -612,23 +765,26 @@ fn options_tab(session: &Session, plugins: &Plugins, st: &mut ProjectsUi, select
                             }
                         }
                     });
-                    ui.label(tr_fmt!("{} objects, {} pages", o.members.len(), pages));
-                    ui.horizontal(|ui| {
-                        if why(ui.add_enabled(on && !selection.is_empty(), egui::Button::new(tr("Assign selection"))).offered(tr("Assign selection"))).clicked() {
-                            step = Some(Step::Assign(o.name.clone(), selection.clone()));
-                        }
-                        if ui.add_enabled(on, egui::Button::new(tr("Assign page"))).on_hover_text(tr("Makes the current page content of the option")).offered(tr("Assign page")).refused(off).clicked() {
-                            step = Some(Step::Assign(o.name.clone(), vec![page_id]));
-                        }
-                        if ui.add_enabled_ui(on, |ui| icons::button(ui, Icon::Delete, tr("Removes the option; its content stays in the project"))).inner.refused(off).clicked() {
-                            step = Some(Step::Remove(o.name.clone()));
-                        }
-                    });
-                    typed.push(fields);
-                    ui.end_row();
-                    menu.end(ui);
-                }
+                });
             });
+            row.col(|ui| {
+                ui.add(egui::Label::new(&contents[i]).truncate()).on_hover_text(&contents[i]);
+            });
+            row.col(|ui| {
+                ui.horizontal(|ui| {
+                    if why(ui.add_enabled(on && !selection.is_empty(), egui::Button::new(tr("Assign selection"))).offered(tr("Assign selection"))).clicked() {
+                        step = Some(Step::Assign(o.name.clone(), selection.clone()));
+                    }
+                    if ui.add_enabled(on, egui::Button::new(tr("Assign page"))).on_hover_text(tr("Makes the current page content of the option")).offered(tr("Assign page")).refused(off).clicked() {
+                        step = Some(Step::Assign(o.name.clone(), vec![page_id]));
+                    }
+                    if ui.add_enabled_ui(on, |ui| icons::button(ui, Icon::Delete, tr("Removes the option; its content stays in the project"))).inner.refused(off).clicked() {
+                        step = Some(Step::Remove(o.name.clone()));
+                    }
+                });
+            });
+            typed.push(fields);
+            menu.end_at(row_ui, &[row.response().rect]);
         });
         openecraft_ui::ui_kit::hairline(ui);
         ui.horizontal_wrapped(|ui| {

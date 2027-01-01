@@ -3,6 +3,7 @@
 
 use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::row_menu::{self, Offered};
+use openecraft_ui::table::{Column, Table};
 use openecraft_i18n::{tr, tr_fmt};
 use super::edit_copy;
 use super::remote_ui::kept;
@@ -20,7 +21,8 @@ pub const FORMAT_HINT: &str = "{page}.{column}.{n}";
 pub fn cable_tag_input(ui:&mut egui::Ui,cable:&Cable)->Option<String> {
     let key=ui.make_persistent_id(("cable_tag",cable.id,cable.tag.as_str()));
     let mut text=ui.data(|data|data.get_temp::<String>(key)).unwrap_or_else(||cable.tag.clone());
-    let response=ui.add_sized([240.,ui.spacing().interact_size.y],egui::TextEdit::singleline(&mut text).id(key).font(egui::TextStyle::Monospace))
+    let w = ui.available_width().max(60.0);
+    let response=ui.add_sized([w,ui.spacing().interact_size.y],egui::TextEdit::singleline(&mut text).id(key).font(egui::TextStyle::Monospace))
         .on_hover_text(tr("Cable tag, e.g. -W20"));
     if (response.has_focus() || response.lost_focus()) && ui.input(|input|input.key_pressed(egui::Key::Escape)) {
         ui.data_mut(|data|data.remove_temp::<String>(key));response.surrender_focus();return None
@@ -74,31 +76,6 @@ pub fn part_menu(ui: &mut egui::Ui, prj: &Project, parts_db: &PartsDb, no_new: O
     chosen
 }
 
-/// The cells of the cable `c` in the row `i` whose data may change, from its type to its description.
-fn cable_fields(ui: &mut egui::Ui, i: usize, c: &mut Cable, sections: &[Arc<ReadOnly>], (prj, parts_db): (&Project, &PartsDb), steps: &mut Vec<Step>) {
-    ui.add_sized([120.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut c.cable_type));
-    egui::ComboBox::from_id_salt(("cablebus", i)).width(90.0).selected_text(c.bus.map(|b| b.title()).unwrap_or("–")).show_ui(ui, |ui| {
-        ui.selectable_value(&mut c.bus, None, "–").on_hover_text(tr("Ordinary cable"));
-        for b in openecraft_core::plc_hw::BusKind::ALL {
-            ui.selectable_value(&mut c.bus, Some(b), b.title());
-        }
-    });
-    ui.add_sized([140.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut c.cores)).on_hover_text(tr("Core designations separated by blanks"));
-    ui.add_sized([70.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut c.cross_section));
-    ui.add(egui::DragValue::new(&mut c.length).speed(0.5).range(0.0..=100000.0).clamp_existing_to_range(false).suffix(" m"));
-    if let Some(why) = kept(sections, |l| l.cable_part(&c.tag)) {
-        ui.label(&c.part).on_hover_text(why);
-    } else {
-        ui.horizontal(|ui| {
-            ui.add(openecraft_ui::ui_kit::text_field(ui, &mut c.part, 120.0));
-            if let Some(part) = part_menu(ui, prj, parts_db, kept(sections, |l| l.parts())) {
-                steps.push(Step::Pick(i, c.id, part));
-            }
-        });
-    }
-    ui.add_sized([160.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut c.description));
-}
-
 /// Draws the pane; `parts_db` offers the cable parts. `sections`: what working sections keep off the project, shown read only.
 pub fn cables_pane(session: &mut Session, parts_db: &PartsDb, sections: &[Arc<ReadOnly>], ui: &mut egui::Ui) -> CablesOut {
     let mut out = CablesOut::default();
@@ -129,14 +106,87 @@ pub fn cables_pane(session: &mut Session, parts_db: &PartsDb, sections: &[Arc<Re
             });
         });
         let prj = &session.prj;
-        egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
-            openecraft_ui::ui_kit::table("cables").num_columns(10).spacing([8.0, 4.0]).show(ui, |ui| {
-                openecraft_ui::ui_kit::table_header(ui, &[tr("Cable"), tr("Type"), tr("Bus"), tr("Cores"), tr("Cross-section"), tr("Length"), tr("Part"), tr("Description"), tr("Used"), ""]);
-                for (i, c) in cables.iter_mut().enumerate() {
-                    let menu = row_menu::begin(ui, c.id);
-                    let (row, name, gone) = (kept(sections, |l| l.cable(&c.tag)), kept(sections, |l| l.cable_name(&c.tag)), kept(sections, |l| l.cable_row(&c.tag)));
+        if cables.is_empty() {
+            ui.weak(tr("No cables defined."));
+        } else {
+            let cols = [
+                Column::new("cable", tr("Cable")),
+                Column::new("type", tr("Type")),
+                Column::new("bus", tr("Bus")),
+                Column::new("cores", tr("Cores")),
+                Column::new("cross_section", tr("Cross-section")),
+                Column::new("length", tr("Length")),
+                Column::new("part", tr("Part")),
+                Column::new("description", tr("Description")),
+                Column::new("used", tr("Used")),
+                Column::new("actions", "").fixed(32.0),
+            ];
+            let mut table = Table::new(ui, "cables", &cols);
+            let lengths: Vec<String> = cables.iter().map(|c| format!("{} m", c.length)).collect();
+            let used_texts: Vec<String> = cables.iter().map(|c| {
+                let links = bus_links.get(&c.tag).copied().unwrap_or(0);
+                if links > 0 {
+                    tr_fmt!("{} bus connections", links)
+                } else {
+                    let n = used.get(&c.tag).map(|s| s.len()).unwrap_or(0);
+                    format!("{n}/{}", c.core_list().len())
+                }
+            }).collect();
+            if table.fit_all_requested() {
+                table.fit_all_content(ui, |col| -> Vec<&str> {
+                    match col {
+                        0 => cables.iter().take(500).map(|c| c.tag.as_str()).collect(),
+                        1 => cables.iter().take(500).map(|c| c.cable_type.as_str()).collect(),
+                        2 => cables.iter().take(500).map(|c| c.bus.map_or("–", |b| b.title())).collect(),
+                        3 => cables.iter().take(500).map(|c| c.cores.as_str()).collect(),
+                        4 => cables.iter().take(500).map(|c| c.cross_section.as_str()).collect(),
+                        5 => lengths.iter().take(500).map(String::as_str).collect(),
+                        6 => cables.iter().take(500).map(|c| c.part.as_str()).collect(),
+                        7 => cables.iter().take(500).map(|c| c.description.as_str()).collect(),
+                        8 => used_texts.iter().take(500).map(String::as_str).collect(),
+                        _ => Vec::new(),
+                    }
+                });
+            } else if let Some(col) = table.auto_size_column() {
+                match col {
+                    0 => table.fit_content(ui, col, cables.iter().map(|c| c.tag.as_str())),
+                    1 => table.fit_content(ui, col, cables.iter().map(|c| c.cable_type.as_str())),
+                    2 => table.fit_content(ui, col, cables.iter().map(|c| c.bus.map_or("–", |b| b.title()))),
+                    3 => table.fit_content(ui, col, cables.iter().map(|c| c.cores.as_str())),
+                    4 => table.fit_content(ui, col, cables.iter().map(|c| c.cross_section.as_str())),
+                    5 => table.fit_content(ui, col, lengths.iter().map(String::as_str)),
+                    6 => table.fit_content(ui, col, cables.iter().map(|c| c.part.as_str())),
+                    7 => table.fit_content(ui, col, cables.iter().map(|c| c.description.as_str())),
+                    8 => table.fit_content(ui, col, used_texts.iter().map(String::as_str)),
+                    _ => {}
+                }
+            }
+            let mut order: Vec<usize> = (0..cables.len()).collect();
+            if let Some(sort) = table.sort() {
+                order.sort_by(|&a, &b| {
+                    let cell = |i: usize| match sort.column {
+                        0 => cables[i].tag.as_str(),
+                        1 => cables[i].cable_type.as_str(),
+                        2 => cables[i].bus.map_or("–", |b| b.title()),
+                        3 => cables[i].cores.as_str(),
+                        4 => cables[i].cross_section.as_str(),
+                        5 => lengths[i].as_str(),
+                        6 => cables[i].part.as_str(),
+                        7 => cables[i].description.as_str(),
+                        8 => used_texts[i].as_str(),
+                        _ => "",
+                    };
+                    sort.compare(cell(a), cell(b))
+                });
+            }
+            table.show(ui, order.len(), |_, _| {}, |row_ui, mut row| {
+                let i = order[row.index()];
+                let c = &mut cables[i];
+                let menu = row_menu::begin(row_ui, c.id);
+                let (locked_row, name, gone) = (kept(sections, |l| l.cable(&c.tag)), kept(sections, |l| l.cable_name(&c.tag)), kept(sections, |l| l.cable_row(&c.tag)));
+                row.col(|ui| {
                     ui.horizontal(|ui| {
-                        if let Some(why) = row.or(name).or(gone) {
+                        if let Some(why) = locked_row.or(name).or(gone) {
                             ui.label(egui::RichText::new("🔒").color(crate::style::lock())).on_hover_text(why);
                         }
                         if let Some(why) = name {
@@ -145,32 +195,80 @@ pub fn cables_pane(session: &mut Session, parts_db: &PartsDb, sections: &[Arc<Re
                             steps.push(Step::Rename(c.id, tag));
                         }
                     });
-                    if let Some(why) = row {
-                        for text in [c.cable_type.as_str(), c.bus.map_or("–", |b| b.title()), &c.cores, &c.cross_section, &format!("{} m", c.length), &c.part, &c.description] {
-                            ui.label(text).on_hover_text(why);
-                        }
-                    } else {
-                        cable_fields(ui, i, c, sections, (prj, parts_db), &mut steps);
+                });
+                if let Some(why) = locked_row {
+                    for text in [c.cable_type.as_str(), c.bus.map_or("–", |b| b.title()), &c.cores, &c.cross_section, &lengths[i], &c.part, &c.description] {
+                        row.col(|ui| {
+                            ui.add(egui::Label::new(text).truncate()).on_hover_text(why);
+                        });
                     }
-                    let links = bus_links.get(&c.tag).copied().unwrap_or(0);
-                    if links > 0 {
-                        ui.label(tr_fmt!("{} bus connections", links));
-                    } else {
-                        let n = used.get(&c.tag).map(|s| s.len()).unwrap_or(0);
-                        ui.label(format!("{n}/{}", c.core_list().len()));
-                    }
+                } else {
+                    row.col(|ui| {
+                        ui.push_id(c.id, |ui| {
+                            let w = ui.available_width().max(40.0);
+                            ui.add(egui::TextEdit::singleline(&mut c.cable_type).desired_width(w));
+                        });
+                    });
+                    row.col(|ui| {
+                        let w = ui.available_width().max(40.0);
+                        egui::ComboBox::from_id_salt(("cablebus", i)).width(w).selected_text(c.bus.map(|b| b.title()).unwrap_or("–")).show_ui(ui, |ui| {
+                            ui.selectable_value(&mut c.bus, None, "–").on_hover_text(tr("Ordinary cable"));
+                            for b in openecraft_core::plc_hw::BusKind::ALL {
+                                ui.selectable_value(&mut c.bus, Some(b), b.title());
+                            }
+                        });
+                    });
+                    row.col(|ui| {
+                        ui.push_id(c.id, |ui| {
+                            let w = ui.available_width().max(40.0);
+                            ui.add(egui::TextEdit::singleline(&mut c.cores).desired_width(w)).on_hover_text(tr("Core designations separated by blanks"));
+                        });
+                    });
+                    row.col(|ui| {
+                        ui.push_id(c.id, |ui| {
+                            let w = ui.available_width().max(40.0);
+                            ui.add(egui::TextEdit::singleline(&mut c.cross_section).desired_width(w));
+                        });
+                    });
+                    row.col(|ui| {
+                        ui.push_id(c.id, |ui| {
+                            ui.add(egui::DragValue::new(&mut c.length).speed(0.5).range(0.0..=100000.0).clamp_existing_to_range(false).suffix(" m"));
+                        });
+                    });
+                    row.col(|ui| {
+                        ui.push_id(c.id, |ui| {
+                            if let Some(why) = kept(sections, |l| l.cable_part(&c.tag)) {
+                                ui.add(egui::Label::new(&c.part).truncate()).on_hover_text(why);
+                            } else {
+                                ui.horizontal(|ui| {
+                                    let w = (ui.available_width() - 28.0).max(40.0);
+                                    ui.add(openecraft_ui::ui_kit::text_field(ui, &mut c.part, w));
+                                    if let Some(part) = part_menu(ui, prj, parts_db, kept(sections, |l| l.parts())) {
+                                        steps.push(Step::Pick(i, c.id, part));
+                                    }
+                                });
+                            }
+                        });
+                    });
+                    row.col(|ui| {
+                        ui.push_id(c.id, |ui| {
+                            let w = ui.available_width().max(40.0);
+                            ui.add(egui::TextEdit::singleline(&mut c.description).desired_width(w));
+                        });
+                    });
+                }
+                row.col(|ui| {
+                    ui.add(egui::Label::new(&used_texts[i]).truncate()).on_hover_text(&used_texts[i]);
+                });
+                row.col(|ui| {
                     let delete = ui.add_enabled_ui(gone.is_none(), |ui| icons::button(ui, Icon::Delete, tr("Delete cable (its wires are removed from it)"))).inner;
                     if delete.refused(gone.unwrap_or_default()).clicked() {
                         steps.push(Step::Remove(i, c.id));
                     }
-                    ui.end_row();
-                    menu.end(ui);
-                }
+                });
+                menu.end_at(row_ui, &[row.response().rect]);
             });
-            if cables.is_empty() {
-                ui.weak(tr("No cables defined."));
-            }
-        });
+        }
     });
     if let Err(error) = open_cables(session, cables) {
         out.errors.push(error);

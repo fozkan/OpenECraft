@@ -4,6 +4,7 @@
 
 use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::row_menu;
+use openecraft_ui::table::{Column, Table};
 use openecraft_i18n::{tr, tr_fmt};
 use crate::session::Session;
 use super::remote_ui::{kept, kept_note};
@@ -11,7 +12,7 @@ use super::{edit_copy, keep_refusal, show_refusal, stale_list};
 use openecraft_core::collab::ReadOnly;
 use openecraft_core::engine::{FieldValue, Op, TypedOp};
 use openecraft_core::potentials::{self, ColorCode, ConnectionClass, Palette, PotentialDef, PotentialKind, Preset};
-use egui::{Color32, RichText};
+use egui::Color32;
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -135,32 +136,112 @@ pub fn potentials_pane(session: &mut Session, sections: &[Arc<ReadOnly>], ui: &m
                 ui.disable();
             }
             openecraft_ui::ui_kit::card(ui, |ui| {
-                egui::ScrollArea::horizontal().id_salt("potentials_scroll").auto_shrink([false, true]).show(ui, |ui| {
-                    egui::Grid::new("potentials").striped(true).num_columns(8).spacing([10.0, 4.0]).show(ui, |ui| {
-                        for h in [tr("Potential"), tr("Type"), tr("Voltage"), tr("Colour"), tr("Cross-section"), tr("Description"), tr("Wires"), ""] {
-                            ui.label(RichText::new(h).strong());
-                        }
-                        ui.end_row();
-                        for (i, d) in prj.potentials.iter_mut().enumerate() {
-                            let menu = row_menu::begin(ui, ("potential", row_menu::content(d)));
-                            ui.add(egui::TextEdit::singleline(&mut d.name).desired_width(70.0));
-                            egui::ComboBox::from_id_salt(("potkind", i)).selected_text(d.kind.title()).show_ui(ui, |ui| {
-                                for k in PotentialKind::ALL {
-                                    ui.selectable_value(&mut d.kind, k, k.title());
-                                }
-                            });
-                            ui.add(egui::TextEdit::singleline(&mut d.voltage).hint_text(tr("e.g. 400 V AC")).desired_width(110.0));
-                            ui.horizontal(|ui| color_field(ui, palette, &mut d.color, "", "", 60.0));
-                            ui.add(egui::TextEdit::singleline(&mut d.cross_section).hint_text(tr("e.g. 1.5 mm²")).desired_width(80.0));
-                            ui.add(openecraft_ui::ui_kit::text_field(ui, &mut d.description, 180.0));
-                            ui.label(wires.get(d.name.as_str()).copied().unwrap_or(0).to_string());
-                            if icons::button(ui, Icon::Delete, tr("Delete")).clicked() {
-                                steps.push(Step::Remove(i, d.name.clone()));
-                            }
-                            ui.end_row();
-                            menu.end(ui);
+                let pot_cols = [
+                    Column::new("name", tr("Potential")),
+                    Column::new("kind", tr("Type")),
+                    Column::new("voltage", tr("Voltage")),
+                    Column::new("color", tr("Colour")),
+                    Column::new("cross_section", tr("Cross-section")),
+                    Column::new("description", tr("Description")),
+                    Column::new("wires", tr("Wires")),
+                    Column::new("actions", "").fixed(32.0),
+                ];
+                let mut pot_table = Table::new(ui, "potentials", &pot_cols).max_height(280.0);
+                let pot_wires: Vec<String> = prj.potentials.iter().map(|d| wires.get(d.name.as_str()).copied().unwrap_or(0).to_string()).collect();
+                if pot_table.fit_all_requested() {
+                    pot_table.fit_all_content(ui, |col| -> Vec<&str> {
+                        match col {
+                            0 => prj.potentials.iter().take(500).map(|d| d.name.as_str()).collect(),
+                            1 => prj.potentials.iter().take(500).map(|d| d.kind.title()).collect(),
+                            2 => prj.potentials.iter().take(500).map(|d| d.voltage.as_str()).collect(),
+                            3 => prj.potentials.iter().take(500).map(|d| d.color.as_str()).collect(),
+                            4 => prj.potentials.iter().take(500).map(|d| d.cross_section.as_str()).collect(),
+                            5 => prj.potentials.iter().take(500).map(|d| d.description.as_str()).collect(),
+                            6 => pot_wires.iter().take(500).map(String::as_str).collect(),
+                            _ => Vec::new(),
                         }
                     });
+                } else if let Some(col) = pot_table.auto_size_column() {
+                    match col {
+                        0 => pot_table.fit_content(ui, col, prj.potentials.iter().map(|d| d.name.as_str())),
+                        1 => pot_table.fit_content(ui, col, prj.potentials.iter().map(|d| d.kind.title())),
+                        2 => pot_table.fit_content(ui, col, prj.potentials.iter().map(|d| d.voltage.as_str())),
+                        3 => pot_table.fit_content(ui, col, prj.potentials.iter().map(|d| d.color.as_str())),
+                        4 => pot_table.fit_content(ui, col, prj.potentials.iter().map(|d| d.cross_section.as_str())),
+                        5 => pot_table.fit_content(ui, col, prj.potentials.iter().map(|d| d.description.as_str())),
+                        6 => pot_table.fit_content(ui, col, pot_wires.iter().map(String::as_str)),
+                        _ => {}
+                    }
+                }
+                let mut pot_order: Vec<usize> = (0..prj.potentials.len()).collect();
+                if let Some(sort) = pot_table.sort() {
+                    pot_order.sort_by(|&a, &b| {
+                        let cell = |i: usize| match sort.column {
+                            0 => prj.potentials[i].name.as_str(),
+                            1 => prj.potentials[i].kind.title(),
+                            2 => prj.potentials[i].voltage.as_str(),
+                            3 => prj.potentials[i].color.as_str(),
+                            4 => prj.potentials[i].cross_section.as_str(),
+                            5 => prj.potentials[i].description.as_str(),
+                            6 => pot_wires[i].as_str(),
+                            _ => "",
+                        };
+                        sort.compare(cell(a), cell(b))
+                    });
+                }
+                pot_table.show(ui, pot_order.len(), |_, _| {}, |row_ui, mut row| {
+                    let i = pot_order[row.index()];
+                    let d = &mut prj.potentials[i];
+                    let menu = row_menu::begin(row_ui, ("potential", row_menu::content(d)));
+                    row.col(|ui| {
+                        ui.push_id(i, |ui| {
+                            let w = ui.available_width().max(40.0);
+                            ui.add(egui::TextEdit::singleline(&mut d.name).desired_width(w));
+                        });
+                    });
+                    row.col(|ui| {
+                        let w = ui.available_width().max(40.0);
+                        egui::ComboBox::from_id_salt(("potkind", i)).width(w).selected_text(d.kind.title()).show_ui(ui, |ui| {
+                            for k in PotentialKind::ALL {
+                                ui.selectable_value(&mut d.kind, k, k.title());
+                            }
+                        });
+                    });
+                    row.col(|ui| {
+                        ui.push_id(i, |ui| {
+                            let w = ui.available_width().max(40.0);
+                            ui.add(egui::TextEdit::singleline(&mut d.voltage).hint_text(tr("e.g. 400 V AC")).desired_width(w));
+                        });
+                    });
+                    row.col(|ui| {
+                        ui.push_id(i, |ui| {
+                            ui.horizontal(|ui| {
+                                let w = (ui.available_width() - 44.0).max(32.0);
+                                color_field(ui, palette, &mut d.color, "", "", w);
+                            });
+                        });
+                    });
+                    row.col(|ui| {
+                        ui.push_id(i, |ui| {
+                            let w = ui.available_width().max(40.0);
+                            ui.add(egui::TextEdit::singleline(&mut d.cross_section).hint_text(tr("e.g. 1.5 mm²")).desired_width(w));
+                        });
+                    });
+                    row.col(|ui| {
+                        ui.push_id(i, |ui| {
+                            let w = ui.available_width().max(40.0);
+                            ui.add(openecraft_ui::ui_kit::text_field(ui, &mut d.description, w));
+                        });
+                    });
+                    row.col(|ui| {
+                        ui.label(&pot_wires[i]);
+                    });
+                    row.col(|ui| {
+                        if icons::button(ui, Icon::Delete, tr("Delete")).clicked() {
+                            steps.push(Step::Remove(i, d.name.clone()));
+                        }
+                    });
+                    menu.end_at(row_ui, &[row.response().rect]);
                 });
             });
             ui.add_space(6.0);
@@ -181,30 +262,85 @@ pub fn potentials_pane(session: &mut Session, sections: &[Arc<ReadOnly>], ui: &m
                     }
                 });
                 ui.weak(tr("Beside those of IEC 60757, e.g. LBU light blue and DBU dark blue; accepted wherever a wire colour is."));
-                egui::ScrollArea::horizontal().id_salt("color_codes").auto_shrink([false, true]).show(ui, |ui| {
-                    egui::Grid::new("color_codes").striped(true).num_columns(5).spacing([10.0, 4.0]).show(ui, |ui| {
-                        for h in [tr("Code"), tr("Name"), tr("Colour"), tr("Used"), ""] {
-                            ui.label(RichText::new(h).strong());
-                        }
-                        ui.end_row();
-                        let height = ui.spacing().interact_size.y;
-                        for (i, c) in prj.wire_defaults.colors.iter_mut().enumerate() {
-                            let menu = row_menu::begin(ui, ("colour code", row_menu::content(c)));
-                            ui.add_sized([60.0, height], egui::TextEdit::singleline(&mut c.code).hint_text(tr("e.g. LBU")));
-                            ui.add_sized([140.0, height], egui::TextEdit::singleline(&mut c.name).hint_text(tr("e.g. light blue")));
-                            ui.color_edit_button_srgb(&mut c.rgb);
-                            match potentials::own_color_code(&c.code) {
-                                _ if c.code.trim().is_empty() => ui.label(""),
-                                Err(e) => ui.colored_label(ui.visuals().error_fg_color, e),
-                                Ok(_) => ui.label(tr_fmt!("used {} times", uses.get(i).copied().unwrap_or(0))),
-                            };
-                            if icons::button(ui, Icon::Delete, tr("Delete")).clicked() {
-                                steps.push(Step::RemoveCode(i, c.code.clone()));
-                            }
-                            ui.end_row();
-                            menu.end(ui);
+                let code_cols = [
+                    Column::new("code", tr("Code")),
+                    Column::new("name", tr("Name")),
+                    Column::new("color", tr("Colour")).fixed(56.0),
+                    Column::new("used", tr("Used")),
+                    Column::new("actions", "").fixed(32.0),
+                ];
+                let mut code_table = Table::new(ui, "color_codes", &code_cols).max_height(220.0);
+                let code_used: Vec<(bool, String)> = prj.wire_defaults.colors.iter().enumerate().map(|(i, c)| {
+                    match potentials::own_color_code(&c.code) {
+                        _ if c.code.trim().is_empty() => (false, String::new()),
+                        Err(e) => (true, e),
+                        Ok(_) => (false, tr_fmt!("used {} times", uses.get(i).copied().unwrap_or(0))),
+                    }
+                }).collect();
+                if code_table.fit_all_requested() {
+                    code_table.fit_all_content(ui, |col| -> Vec<&str> {
+                        match col {
+                            0 => prj.wire_defaults.colors.iter().take(500).map(|c| c.code.as_str()).collect(),
+                            1 => prj.wire_defaults.colors.iter().take(500).map(|c| c.name.as_str()).collect(),
+                            3 => code_used.iter().take(500).map(|(_, s)| s.as_str()).collect(),
+                            _ => Vec::new(),
                         }
                     });
+                } else if let Some(col) = code_table.auto_size_column() {
+                    match col {
+                        0 => code_table.fit_content(ui, col, prj.wire_defaults.colors.iter().map(|c| c.code.as_str())),
+                        1 => code_table.fit_content(ui, col, prj.wire_defaults.colors.iter().map(|c| c.name.as_str())),
+                        3 => code_table.fit_content(ui, col, code_used.iter().map(|(_, s)| s.as_str())),
+                        _ => {}
+                    }
+                }
+                let mut code_order: Vec<usize> = (0..prj.wire_defaults.colors.len()).collect();
+                if let Some(sort) = code_table.sort() {
+                    code_order.sort_by(|&a, &b| {
+                        let cell = |i: usize| match sort.column {
+                            0 => prj.wire_defaults.colors[i].code.as_str(),
+                            1 => prj.wire_defaults.colors[i].name.as_str(),
+                            3 => code_used[i].1.as_str(),
+                            _ => "",
+                        };
+                        sort.compare(cell(a), cell(b))
+                    });
+                }
+                code_table.show(ui, code_order.len(), |_, _| {}, |row_ui, mut row| {
+                    let i = code_order[row.index()];
+                    let c = &mut prj.wire_defaults.colors[i];
+                    let menu = row_menu::begin(row_ui, ("colour code", row_menu::content(c)));
+                    row.col(|ui| {
+                        ui.push_id(i, |ui| {
+                            let w = ui.available_width().max(40.0);
+                            ui.add(egui::TextEdit::singleline(&mut c.code).hint_text(tr("e.g. LBU")).desired_width(w));
+                        });
+                    });
+                    row.col(|ui| {
+                        ui.push_id(i, |ui| {
+                            let w = ui.available_width().max(40.0);
+                            ui.add(egui::TextEdit::singleline(&mut c.name).hint_text(tr("e.g. light blue")).desired_width(w));
+                        });
+                    });
+                    row.col(|ui| {
+                        ui.push_id(i, |ui| {
+                            ui.color_edit_button_srgb(&mut c.rgb);
+                        });
+                    });
+                    row.col(|ui| {
+                        let (is_err, text) = &code_used[i];
+                        if *is_err {
+                            ui.colored_label(ui.visuals().error_fg_color, text);
+                        } else {
+                            ui.label(text);
+                        }
+                    });
+                    row.col(|ui| {
+                        if icons::button(ui, Icon::Delete, tr("Delete")).clicked() {
+                            steps.push(Step::RemoveCode(i, c.code.clone()));
+                        }
+                    });
+                    menu.end_at(row_ui, &[row.response().rect]);
                 });
             });
         });

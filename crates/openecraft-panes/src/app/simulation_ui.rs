@@ -7,6 +7,7 @@
 
 use super::*;
 use openecraft_ui::row_menu::{self, Offered};
+use openecraft_ui::table::{Column, Table, wrapped_cell_height};
 use openecraft_api::Plugins;
 use openecraft_canvas::simulation::{fault_title, rgb};
 use openecraft_core::model::simulation::{Fault, Step};
@@ -403,29 +404,92 @@ fn watch_card(ui: &mut egui::Ui, sim: &openecraft_session::simulator::Simulator)
     let mut set = None;
     ui.add_space(6.0);
     openecraft_ui::ui_kit::card(ui, |ui| {
-        egui::ScrollArea::horizontal().id_salt("simulation_watch_scroll").auto_shrink([false, true]).show(ui, |ui| {
-            egui::Grid::new("simulation_watch").striped(true).num_columns(5).spacing([10.0, 3.0]).show(ui, |ui| {
-                for h in [tr("Variable"), tr("Address"), tr("Type"), tr("Value"), tr("Set by hand")] {
-                    ui.label(RichText::new(h).strong());
+        let cols = [
+            Column::new("variable", tr("Variable")),
+            Column::new("address", tr("Address")),
+            Column::new("type", tr("Type")),
+            Column::new("value", tr("Value")),
+            Column::new("set", tr("Set by hand")),
+        ];
+        let mut table = Table::new(ui, "simulation_watch", &cols).max_height(260.0);
+        let vals: Vec<String> = rows.iter().map(|w| if w.block.is_empty() { w.value.text() } else { w.block.clone() }).collect();
+        if table.fit_all_requested() {
+            table.fit_all_content(ui, |col| -> Vec<&str> {
+                match col {
+                    0 => rows.iter().take(500).map(|w| w.name.as_str()).collect(),
+                    1 => rows.iter().take(500).map(|w| w.address.as_str()).collect(),
+                    2 => rows.iter().take(500).map(|w| w.type_name).collect(),
+                    3 => vals.iter().take(500).map(String::as_str).collect(),
+                    _ => Vec::new(),
                 }
-                ui.end_row();
-                for w in &rows {
-                    let menu = row_menu::begin(ui, ("variable", &w.name));
-                    ui.label(&w.name).on_hover_text(match w.input {
-                        Some(true) => tr("Input of the PLC"),
-                        Some(false) => tr("Output of the PLC"),
-                        None => tr("Variable of the program"),
-                    });
-                    ui.label(&w.address);
-                    ui.weak(w.type_name);
-                    let value = if w.block.is_empty() { w.value.text() } else { w.block.clone() };
-                    if w.forced {
-                        ui.colored_label(rgb(live::ACTUATED), value).on_hover_text(tr("This value is set by hand"));
-                    } else if w.ty == Type::Bool && w.value.truth() {
-                        ui.colored_label(crate::style::ok(), value);
-                    } else {
-                        ui.label(value);
-                    }
+            });
+        } else if let Some(col) = table.auto_size_column() {
+            match col {
+                0 => table.fit_content(ui, col, rows.iter().map(|w| w.name.as_str())),
+                1 => table.fit_content(ui, col, rows.iter().map(|w| w.address.as_str())),
+                2 => table.fit_content(ui, col, rows.iter().map(|w| w.type_name)),
+                3 => table.fit_content(ui, col, vals.iter().map(String::as_str)),
+                _ => {}
+            }
+        }
+        let mut order: Vec<usize> = (0..rows.len()).collect();
+        if let Some(sort) = table.sort() {
+            order.sort_by(|&a, &b| {
+                let cell = |i: usize| match sort.column {
+                    0 => rows[i].name.as_str(),
+                    1 => rows[i].address.as_str(),
+                    2 => rows[i].type_name,
+                    3 => vals[i].as_str(),
+                    _ => "",
+                };
+                sort.compare(cell(a), cell(b))
+            });
+        }
+        let wrap = table.wrap();
+        table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
+            let font = egui::TextStyle::Body.resolve(ui.style());
+            order.iter().map(|&i| {
+                let w = &rows[i];
+                [w.name.as_str(), w.address.as_str(), w.type_name, vals[i].as_str()].iter().enumerate().fold(base_height, |h, (c, txt)| {
+                    let Some(&cw) = widths.get(c) else { return h };
+                    h.max(wrapped_cell_height(ui, txt, &font, cw))
+                })
+            }).collect()
+        }, |_, _| {}, |row_ui, mut row| {
+            let i = order[row.index()];
+            let w = &rows[i];
+            let menu = row_menu::begin(row_ui, ("variable", &w.name));
+            row.col(|ui| {
+                let label = if wrap { egui::Label::new(&w.name).wrap() } else { egui::Label::new(&w.name).truncate() };
+                ui.add(label).on_hover_text(match w.input {
+                    Some(true) => tr("Input of the PLC"),
+                    Some(false) => tr("Output of the PLC"),
+                    None => tr("Variable of the program"),
+                });
+            });
+            row.col(|ui| {
+                let label = if wrap { egui::Label::new(&w.address).wrap() } else { egui::Label::new(&w.address).truncate() };
+                ui.add(label).on_hover_text(&w.address);
+            });
+            row.col(|ui| {
+                let label = if wrap { egui::Label::new(RichText::new(w.type_name).weak()).wrap() } else { egui::Label::new(RichText::new(w.type_name).weak()).truncate() };
+                ui.add(label).on_hover_text(w.type_name);
+            });
+            row.col(|ui| {
+                let value = &vals[i];
+                if w.forced {
+                    let label = if wrap { egui::Label::new(RichText::new(value).color(rgb(live::ACTUATED))).wrap() } else { egui::Label::new(RichText::new(value).color(rgb(live::ACTUATED))).truncate() };
+                    ui.add(label).on_hover_text(tr("This value is set by hand"));
+                } else if w.ty == Type::Bool && w.value.truth() {
+                    let label = if wrap { egui::Label::new(RichText::new(value).color(crate::style::ok())).wrap() } else { egui::Label::new(RichText::new(value).color(crate::style::ok())).truncate() };
+                    ui.add(label).on_hover_text(value);
+                } else {
+                    let label = if wrap { egui::Label::new(value).wrap() } else { egui::Label::new(value).truncate() };
+                    ui.add(label).on_hover_text(value);
+                }
+            });
+            row.col(|ui| {
+                ui.push_id(&w.name, |ui| {
                     ui.horizontal(|ui| {
                         // What a function block holds is its own.
                         if !w.block.is_empty() {
@@ -447,10 +511,9 @@ fn watch_card(ui: &mut egui::Ui, sim: &openecraft_session::simulator::Simulator)
                             set = Some((w.variable, None));
                         }
                     });
-                    ui.end_row();
-                    menu.end(ui);
-                }
+                });
             });
+            menu.end_at(row_ui, &[row.response().rect]);
         });
         ui.weak(tr("An input or output stays as it is set until it is let go, also with a click on its symbol on the page; a variable of the program is written once."));
     });
@@ -556,54 +619,117 @@ pub fn simulation_pane(session: &mut Session, plugins: &Plugins, st: &mut Simula
 fn simulation_devices(st: &mut SimulationUi, ui: &mut egui::Ui, out: &mut SimulationOut) {
     let rows = st.sim.devices();
     let mut fault = None;
-    egui::ScrollArea::horizontal().id_salt("simulation_devices_scroll").show(ui, |ui| {
-        egui::Grid::new("simulation_devices").striped(true).num_columns(5).spacing([10.0, 3.0]).show(ui, |ui| {
-            for h in [tr("Device"), "", tr("State"), tr("Voltage"), tr("Current")] {
-                ui.label(RichText::new(h).strong());
+    let cols = [
+        Column::new("device", tr("Device")),
+        Column::new("operate", "").fixed(76.0),
+        Column::new("state", tr("State")),
+        Column::new("voltage", tr("Voltage")),
+        Column::new("current", tr("Current")),
+    ];
+    let mut table = Table::new(ui, "simulation_devices", &cols).max_height(260.0);
+    let states: Vec<&str> = rows.iter().map(|row| match (row.fault, row.forward) {
+        (Some(kind), _) => fault_title(kind),
+        (None, Some(true)) => tr("Forward"),
+        (None, Some(false)) => tr("Reverse"),
+        (None, None) if row.on => tr("On"),
+        (None, None) => tr("Off"),
+    }).collect();
+    let volts: Vec<String> = rows.iter().map(|r| format!("{} V", scenario::rounded(r.voltage))).collect();
+    let amps: Vec<String> = rows.iter().map(|r| format!("{} A", scenario::rounded(r.current))).collect();
+    if table.fit_all_requested() {
+        table.fit_all_content(ui, |col| -> Vec<&str> {
+            match col {
+                0 => rows.iter().take(500).map(|r| r.tag.as_str()).collect(),
+                2 => states.iter().take(500).copied().collect(),
+                3 => volts.iter().take(500).map(String::as_str).collect(),
+                4 => amps.iter().take(500).map(String::as_str).collect(),
+                _ => Vec::new(),
             }
-            ui.end_row();
-            for row in &rows {
-                let tag = ui.link(&row.tag).on_hover_text(tr("Show on the page; the right mouse button puts a fault into the device"));
-                if tag.clicked() {
+        });
+    } else if let Some(col) = table.auto_size_column() {
+        match col {
+            0 => table.fit_content(ui, col, rows.iter().map(|r| r.tag.as_str())),
+            2 => table.fit_content(ui, col, states.iter().copied()),
+            3 => table.fit_content(ui, col, volts.iter().map(String::as_str)),
+            4 => table.fit_content(ui, col, amps.iter().map(String::as_str)),
+            _ => {}
+        }
+    }
+    let mut order: Vec<usize> = (0..rows.len()).collect();
+    if let Some(sort) = table.sort() {
+        order.sort_by(|&a, &b| {
+            let cell = |i: usize| match sort.column {
+                0 => rows[i].tag.as_str(),
+                2 => states[i],
+                3 => volts[i].as_str(),
+                4 => amps[i].as_str(),
+                _ => "",
+            };
+            sort.compare(cell(a), cell(b))
+        });
+    }
+    let wrap = table.wrap();
+    table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
+        let font = egui::TextStyle::Body.resolve(ui.style());
+        order.iter().map(|&i| {
+            [(0, rows[i].tag.as_str()), (2, states[i]), (3, volts[i].as_str()), (4, amps[i].as_str())].into_iter().fold(base_height, |h, (c, txt)| {
+                let Some(&w) = widths.get(c) else { return h };
+                h.max(wrapped_cell_height(ui, txt, &font, w))
+            })
+        }).collect()
+    }, |_, _| {}, |_, mut tbl_row| {
+        let i = order[tbl_row.index()];
+        let row = &rows[i];
+        tbl_row.col(|ui| {
+            let tag = ui.link(&row.tag).on_hover_text(tr("Show on the page; the right mouse button puts a fault into the device"));
+            if tag.clicked() {
+                out.jump = row.place;
+            }
+            tag.context_menu(|ui| {
+                if ui.add_enabled(row.place.is_some(), egui::Button::new(tr("Show"))).clicked() {
                     out.jump = row.place;
                 }
-                tag.context_menu(|ui| {
-                    if ui.add_enabled(row.place.is_some(), egui::Button::new(tr("Show"))).clicked() {
-                        out.jump = row.place;
-                    }
-                    if row.operable && ui.button(tr("Operate")).clicked() {
-                        out.operate = Some(row.device);
-                    }
-                    let blocked = row.motor.then_some(Fault::Blocked);
-                    for kind in [Fault::Short, Fault::Open, Fault::Earth].into_iter().chain(blocked) {
-                        if ui.selectable_label(row.fault == Some(kind), fault_title(kind)).clicked() {
-                            fault = Some((row.device, Some(kind)));
-                            ui.close();
-                        }
-                    }
-                    if ui.add_enabled(row.fault.is_some(), egui::Button::new(tr("No fault"))).clicked() {
-                        fault = Some((row.device, None));
+                if row.operable && ui.button(tr("Operate")).clicked() {
+                    out.operate = Some(row.device);
+                }
+                let blocked = row.motor.then_some(Fault::Blocked);
+                for kind in [Fault::Short, Fault::Open, Fault::Earth].into_iter().chain(blocked) {
+                    if ui.selectable_label(row.fault == Some(kind), fault_title(kind)).clicked() {
+                        fault = Some((row.device, Some(kind)));
                         ui.close();
                     }
-                });
-                if row.operable {
-                    if ui.small_button(tr("Operate")).on_hover_text(tr("As a click on the page: a switch changes over, a push button is pressed for a moment")).offered(tr("Operate")).clicked() {
-                        out.operate = Some(row.device);
-                    }
-                } else {
-                    ui.label(String::new());
                 }
-                match (row.fault, row.forward) {
-                    (Some(kind), _) => ui.colored_label(rgb(live::FAULT), fault_title(kind)),
-                    (None, Some(true)) => ui.colored_label(crate::style::ok(), tr("Forward")),
-                    (None, Some(false)) => ui.colored_label(crate::style::ok(), tr("Reverse")),
-                    (None, None) if row.on => ui.colored_label(crate::style::ok(), tr("On")),
-                    (None, None) => ui.weak(tr("Off")),
-                };
-                ui.label(format!("{} V", scenario::rounded(row.voltage)));
-                ui.label(format!("{} A", scenario::rounded(row.current)));
-                ui.end_row();
+                if ui.add_enabled(row.fault.is_some(), egui::Button::new(tr("No fault"))).clicked() {
+                    fault = Some((row.device, None));
+                    ui.close();
+                }
+            });
+        });
+        tbl_row.col(|ui| {
+            if row.operable
+                && ui.small_button(tr("Operate")).on_hover_text(tr("As a click on the page: a switch changes over, a push button is pressed for a moment")).offered(tr("Operate")).clicked()
+            {
+                out.operate = Some(row.device);
             }
+        });
+        tbl_row.col(|ui| {
+            let text = match (row.fault, row.forward) {
+                (Some(kind), _) => RichText::new(fault_title(kind)).color(rgb(live::FAULT)),
+                (None, Some(true)) => RichText::new(tr("Forward")).color(crate::style::ok()),
+                (None, Some(false)) => RichText::new(tr("Reverse")).color(crate::style::ok()),
+                (None, None) if row.on => RichText::new(tr("On")).color(crate::style::ok()),
+                (None, None) => RichText::new(tr("Off")).weak(),
+            };
+            let label = if wrap { egui::Label::new(text).wrap() } else { egui::Label::new(text).truncate() };
+            ui.add(label).on_hover_text(states[i]);
+        });
+        tbl_row.col(|ui| {
+            let label = if wrap { egui::Label::new(&volts[i]).wrap() } else { egui::Label::new(&volts[i]).truncate() };
+            ui.add(label).on_hover_text(&volts[i]);
+        });
+        tbl_row.col(|ui| {
+            let label = if wrap { egui::Label::new(&amps[i]).wrap() } else { egui::Label::new(&amps[i]).truncate() };
+            ui.add(label).on_hover_text(&amps[i]);
         });
     });
     if let Some((device, kind)) = fault {

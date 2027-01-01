@@ -4,6 +4,7 @@
 
 use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::row_menu::{self, Offered};
+use openecraft_ui::table::{Column, Table};
 use openecraft_i18n::{tr, tr_fmt};
 use super::edit_copy;
 use crate::session::Session;
@@ -136,41 +137,116 @@ pub fn harness_pane(session: &mut Session, plugins: &Plugins, st: &mut HarnessUi
             .collect();
         egui::ScrollArea::vertical().id_salt("harness_pane").auto_shrink([false, false]).show(ui, |ui| {
             openecraft_ui::ui_kit::card(ui, |ui| {
-                egui::ScrollArea::horizontal().id_salt("harnesses_scroll").auto_shrink([false, true]).show(ui, |ui| {
-                    egui::Grid::new("harnesses").striped(true).num_columns(8).spacing([8.0, 4.0]).show(ui, |ui| {
-                        for h in [tr("Harness"), tr("Description"), tr("Field length"), tr("Part"), tr("Wires"), tr("Connectors"), tr("Bundle Ø"), ""] {
-                            ui.label(RichText::new(h).strong());
+                let cols = [
+                    Column::new("harness", tr("Harness")),
+                    Column::new("description", tr("Description")),
+                    Column::new("length", tr("Field length")),
+                    Column::new("part", tr("Part")),
+                    Column::new("wires", tr("Wires")),
+                    Column::new("connectors", tr("Connectors")),
+                    Column::new("diameter", tr("Bundle Ø")),
+                    Column::new("actions", "").fixed(32.0),
+                ];
+                let mut table = Table::new(ui, "harnesses", &cols).max_height(260.0);
+                let lengths: Vec<String> = after.iter().map(|h| format!("{:.1} m", h.length)).collect();
+                let wire_n: Vec<String> = stats.iter().map(|(n, _, _)| n.to_string()).collect();
+                let conn_n: Vec<String> = stats.iter().map(|(_, c, _)| c.to_string()).collect();
+                let dias: Vec<String> = stats.iter().map(|(_, _, dia)| format!("{dia:.1} mm")).collect();
+                if table.fit_all_requested() {
+                    table.fit_all_content(ui, |col| -> Vec<&str> {
+                        match col {
+                            0 => after.iter().take(500).map(|h| h.tag.as_str()).collect(),
+                            1 => after.iter().take(500).map(|h| h.description.as_str()).collect(),
+                            2 => lengths.iter().take(500).map(String::as_str).collect(),
+                            3 => after.iter().take(500).map(|h| h.part.as_str()).collect(),
+                            4 => wire_n.iter().take(500).map(String::as_str).collect(),
+                            5 => conn_n.iter().take(500).map(String::as_str).collect(),
+                            6 => dias.iter().take(500).map(String::as_str).collect(),
+                            _ => Vec::new(),
                         }
-                        ui.end_row();
-                        for (i, h) in after.iter_mut().enumerate() {
-                            let menu = row_menu::begin(ui, h.id);
-                            let sel = st.sel.as_deref() == Some(session.prj.harnesses[i].tag.as_str());
+                    });
+                } else if let Some(col) = table.auto_size_column() {
+                    match col {
+                        0 => table.fit_content(ui, col, after.iter().map(|h| h.tag.as_str())),
+                        1 => table.fit_content(ui, col, after.iter().map(|h| h.description.as_str())),
+                        2 => table.fit_content(ui, col, lengths.iter().map(String::as_str)),
+                        3 => table.fit_content(ui, col, after.iter().map(|h| h.part.as_str())),
+                        4 => table.fit_content(ui, col, wire_n.iter().map(String::as_str)),
+                        5 => table.fit_content(ui, col, conn_n.iter().map(String::as_str)),
+                        6 => table.fit_content(ui, col, dias.iter().map(String::as_str)),
+                        _ => {}
+                    }
+                }
+                let mut order: Vec<usize> = (0..after.len()).collect();
+                if let Some(sort) = table.sort() {
+                    order.sort_by(|&a, &b| {
+                        let cell = |i: usize| match sort.column {
+                            0 => after[i].tag.as_str(),
+                            1 => after[i].description.as_str(),
+                            2 => lengths[i].as_str(),
+                            3 => after[i].part.as_str(),
+                            4 => wire_n[i].as_str(),
+                            5 => conn_n[i].as_str(),
+                            6 => dias[i].as_str(),
+                            _ => "",
+                        };
+                        sort.compare(cell(a), cell(b))
+                    });
+                }
+                table.show(ui, order.len(), |_, _| {}, |row_ui, mut row| {
+                    let i = order[row.index()];
+                    let h = &mut after[i];
+                    let menu = row_menu::begin(row_ui, h.id);
+                    let sel = st.sel.as_deref() == Some(session.prj.harnesses[i].tag.as_str());
+                    row.col(|ui| {
+                        ui.push_id(h.id, |ui| {
                             let tag_edit = ui
                                 .horizontal(|ui| {
                                     if ui.selectable_label(sel, "▶").on_hover_text(tr("Show connectors")).offered(tr("Show connectors")).clicked() {
                                         st.sel = Some(session.prj.harnesses[i].tag.clone());
                                     }
-                                    ui.add_sized([100.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut h.tag).font(egui::TextStyle::Monospace))
+                                    let w = ui.available_width().max(40.0);
+                                    ui.add(egui::TextEdit::singleline(&mut h.tag).desired_width(w).font(egui::TextStyle::Monospace))
                                 })
                                 .inner;
                             if tag_edit.lost_focus() {
                                 trim_tag(h);
                             }
-                            ui.add_sized([180.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut h.description));
+                        });
+                    });
+                    row.col(|ui| {
+                        ui.push_id(h.id, |ui| {
+                            let w = ui.available_width().max(40.0);
+                            ui.add(egui::TextEdit::singleline(&mut h.description).desired_width(w));
+                        });
+                    });
+                    row.col(|ui| {
+                        ui.push_id(h.id, |ui| {
                             ui.add(egui::DragValue::new(&mut h.length).speed(0.1).range(0.0..=1000.0).clamp_existing_to_range(false).suffix(" m"))
                                 .on_hover_text(tr("Length of wires that are not routed in the panel layout"));
-                            ui.add_sized([110.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut h.part).hint_text(tr("part number")));
-                            let (n, c, dia) = stats[i];
-                            ui.label(n.to_string());
-                            ui.label(c.to_string());
-                            ui.label(format!("{dia:.1} mm"));
-                            if icons::button(ui, Icon::Delete, tr("Delete harness (its wires are removed from it)")).clicked() {
-                                steps.push(Step::Remove(i, h.id));
-                            }
-                            ui.end_row();
-                            menu.end(ui);
+                        });
+                    });
+                    row.col(|ui| {
+                        ui.push_id(h.id, |ui| {
+                            let w = ui.available_width().max(40.0);
+                            ui.add(egui::TextEdit::singleline(&mut h.part).hint_text(tr("part number")).desired_width(w));
+                        });
+                    });
+                    row.col(|ui| {
+                        ui.label(&wire_n[i]);
+                    });
+                    row.col(|ui| {
+                        ui.label(&conn_n[i]);
+                    });
+                    row.col(|ui| {
+                        ui.label(&dias[i]);
+                    });
+                    row.col(|ui| {
+                        if icons::button(ui, Icon::Delete, tr("Delete harness (its wires are removed from it)")).clicked() {
+                            steps.push(Step::Remove(i, h.id));
                         }
                     });
+                    menu.end_at(row_ui, &[row.response().rect]);
                 });
                 if session.prj.harnesses.is_empty() {
                     ui.weak(tr("No harnesses defined."));
@@ -526,64 +602,154 @@ pub fn topology_section(ui: &mut egui::Ui, view: &mut usize, h: &mut Harness, t:
     openecraft_ui::ui_kit::segmented_tabs(ui, "htopo_view", &[(0, tr("Front")), (1, tr("Top")), (2, tr("Side"))], view);
     preview(ui, *view, t);
     let editable = t.source == Source::Stored;
-    egui::ScrollArea::vertical().id_salt("htopo").max_height(200.0).show(ui, |ui| {
-        egui::Grid::new("hnodes").striped(true).num_columns(6).show(ui, |ui| {
-            for head in [tr("Node"), "x", "y", "z", tr("Bend radius"), tr("Connectors")] {
-                ui.label(RichText::new(head).strong());
-            }
-            ui.end_row();
-            for (i, n) in t.nodes.iter().enumerate() {
-                ui.monospace(&n.name);
-                let place = |ui: &mut egui::Ui| {
-                    for (p, o) in n.pos.iter().zip(at.origin) {
-                        ui.label(format!("{:.0}", p - o));
-                    }
-                };
-                match h.nodes.get_mut(i).filter(|s| editable && s.id == n.id) {
-                    Some(s) => {
-                        if s.item != 0 {
-                            // Mounted on its device.
-                            place(ui);
-                        } else {
-                            for p in &mut s.pos {
-                                ui.add(egui::DragValue::new(p).speed(1.0).suffix(" mm"));
-                            }
-                        }
-                        ui.add(egui::DragValue::new(&mut s.bend_radius).speed(1.0).range(0.0..=10_000.0).clamp_existing_to_range(false).suffix(" mm"));
-                    }
-                    None => {
-                        place(ui);
-                        ui.label(if n.bend_radius > 0.0 { format!("{:.0} mm", n.bend_radius) } else { "–".into() });
-                    }
-                }
-                ui.label(n.connectors.join(", "));
-                ui.end_row();
+    let node_cols = [
+        Column::new("node", tr("Node")),
+        Column::new("x", "x"),
+        Column::new("y", "y"),
+        Column::new("z", "z"),
+        Column::new("bend", tr("Bend radius")),
+        Column::new("connectors", tr("Connectors")),
+    ];
+    let mut node_table = Table::new(ui, "hnodes", &node_cols).max_height(180.0);
+    let node_cells: Vec<[String; 5]> = t.nodes.iter().map(|n| [
+        format!("{:.0}", n.pos[0] - at.origin[0]),
+        format!("{:.0}", n.pos[1] - at.origin[1]),
+        format!("{:.0}", n.pos[2] - at.origin[2]),
+        if n.bend_radius > 0.0 { format!("{:.0} mm", n.bend_radius) } else { "–".into() },
+        n.connectors.join(", "),
+    ]).collect();
+    if node_table.fit_all_requested() {
+        node_table.fit_all_content(ui, |col| -> Vec<&str> {
+            match col {
+                0 => t.nodes.iter().take(500).map(|n| n.name.as_str()).collect(),
+                1..=5 => node_cells.iter().take(500).map(|c| c[col - 1].as_str()).collect(),
+                _ => Vec::new(),
             }
         });
-        ui.separator();
-        egui::Grid::new("hsegments").striped(true).num_columns(7).show(ui, |ui| {
-            for head in [tr("Segment"), tr("Nodes"), tr("Formboard length"), tr("Centre curve"), tr("Bundle Ø"), tr("Wires"), ""] {
-                ui.label(RichText::new(head).strong());
+    } else if let Some(col) = node_table.auto_size_column() {
+        match col {
+            0 => node_table.fit_content(ui, col, t.nodes.iter().map(|n| n.name.as_str())),
+            1..=5 => node_table.fit_content(ui, col, node_cells.iter().map(|c| c[col - 1].as_str())),
+            _ => {}
+        }
+    }
+    let mut node_order: Vec<usize> = (0..t.nodes.len()).collect();
+    if let Some(sort) = node_table.sort() {
+        node_order.sort_by(|&a, &b| {
+            let cell = |i: usize| match sort.column {
+                0 => t.nodes[i].name.as_str(),
+                1..=5 => node_cells[i][sort.column - 1].as_str(),
+                _ => "",
+            };
+            sort.compare(cell(a), cell(b))
+        });
+    }
+    node_table.show(ui, node_order.len(), |_, _| {}, |_, mut row| {
+        let i = node_order[row.index()];
+        let n = &t.nodes[i];
+        row.col(|ui| {
+            ui.monospace(&n.name);
+        });
+        match h.nodes.get_mut(i).filter(|s| editable && s.id == n.id) {
+            Some(s) => {
+                if s.item != 0 {
+                    for c in 0..3 {
+                        row.col(|ui| { ui.label(&node_cells[i][c]); });
+                    }
+                } else {
+                    for p in &mut s.pos {
+                        row.col(|ui| {
+                            ui.push_id(i, |ui| {
+                                ui.add(egui::DragValue::new(p).speed(1.0).suffix(" mm"));
+                            });
+                        });
+                    }
+                }
+                row.col(|ui| {
+                    ui.push_id(i, |ui| {
+                        ui.add(egui::DragValue::new(&mut s.bend_radius).speed(1.0).range(0.0..=10_000.0).clamp_existing_to_range(false).suffix(" mm"));
+                    });
+                });
             }
-            ui.end_row();
-            for (i, s) in t.segments.iter().enumerate() {
-                ui.monospace(&s.name);
-                ui.label(format!("{} – {}", t.nodes[s.start].name, t.nodes[s.end].name));
-                match h.segments.get_mut(i).filter(|x| editable && x.id == s.id) {
-                    Some(x) => {
+            None => {
+                for c in 0..4 {
+                    row.col(|ui| { ui.label(&node_cells[i][c]); });
+                }
+            }
+        }
+        row.col(|ui| {
+            ui.add(egui::Label::new(&node_cells[i][4]).truncate()).on_hover_text(&node_cells[i][4]);
+        });
+    });
+    ui.separator();
+    let seg_cols = [
+        Column::new("segment", tr("Segment")),
+        Column::new("nodes", tr("Nodes")),
+        Column::new("length", tr("Formboard length")),
+        Column::new("physical", tr("Centre curve")),
+        Column::new("diameter", tr("Bundle Ø")),
+        Column::new("wires", tr("Wires")),
+        Column::new("closed", "").fixed(220.0),
+    ];
+    let mut seg_table = Table::new(ui, "hsegments", &seg_cols).max_height(180.0);
+    let seg_cells: Vec<[String; 5]> = t.segments.iter().map(|s| [
+        format!("{} – {}", t.nodes[s.start].name, t.nodes[s.end].name),
+        format!("{:.0} mm", s.length),
+        format!("{:.0} mm", s.physical),
+        format!("{:.1} mm", s.diameter),
+        s.wires.len().to_string(),
+    ]).collect();
+    if seg_table.fit_all_requested() {
+        seg_table.fit_all_content(ui, |col| -> Vec<&str> {
+            match col {
+                0 => t.segments.iter().take(500).map(|s| s.name.as_str()).collect(),
+                1..=5 => seg_cells.iter().take(500).map(|c| c[col - 1].as_str()).collect(),
+                _ => Vec::new(),
+            }
+        });
+    } else if let Some(col) = seg_table.auto_size_column() {
+        match col {
+            0 => seg_table.fit_content(ui, col, t.segments.iter().map(|s| s.name.as_str())),
+            1..=5 => seg_table.fit_content(ui, col, seg_cells.iter().map(|c| c[col - 1].as_str())),
+            _ => {}
+        }
+    }
+    let mut seg_order: Vec<usize> = (0..t.segments.len()).collect();
+    if let Some(sort) = seg_table.sort() {
+        seg_order.sort_by(|&a, &b| {
+            let cell = |i: usize| match sort.column {
+                0 => t.segments[i].name.as_str(),
+                1..=5 => seg_cells[i][sort.column - 1].as_str(),
+                _ => "",
+            };
+            sort.compare(cell(a), cell(b))
+        });
+    }
+    seg_table.show(ui, seg_order.len(), |_, _| {}, |_, mut row| {
+        let i = seg_order[row.index()];
+        let s = &t.segments[i];
+        row.col(|ui| { ui.monospace(&s.name); });
+        row.col(|ui| { ui.label(&seg_cells[i][0]); });
+        row.col(|ui| {
+            match h.segments.get_mut(i).filter(|x| editable && x.id == s.id) {
+                Some(x) => {
+                    ui.push_id(i, |ui| {
                         ui.add(egui::DragValue::new(&mut x.length).speed(1.0).range(0.0..=1e6).clamp_existing_to_range(false).suffix(" mm")).on_hover_text(tr("0: the length of the centre curve"));
-                    }
-                    None => {
-                        ui.label(format!("{:.0} mm", s.length));
-                    }
+                    });
                 }
-                ui.label(format!("{:.0} mm", s.physical));
-                ui.label(format!("{:.1} mm", s.diameter));
-                ui.label(s.wires.len().to_string());
-                if let Some(x) = h.segments.get_mut(i).filter(|x| editable && x.id == s.id) {
+                None => {
+                    ui.label(&seg_cells[i][1]);
+                }
+            }
+        });
+        row.col(|ui| { ui.label(&seg_cells[i][2]); });
+        row.col(|ui| { ui.label(&seg_cells[i][3]); });
+        row.col(|ui| { ui.label(&seg_cells[i][4]); });
+        row.col(|ui| {
+            if let Some(x) = h.segments.get_mut(i).filter(|x| editable && x.id == s.id) {
+                ui.push_id(i, |ui| {
                     ui.checkbox(&mut x.closed, tr("Closed: nothing is routed along it"));
-                }
-                ui.end_row();
+                });
             }
         });
     });
@@ -722,32 +888,90 @@ pub fn protections_section(ui: &mut egui::Ui, h: &mut Harness, t: &Topology, at:
 
 pub fn ends_section(ui: &mut egui::Ui, h: &mut Harness, devices: &[String]) {
     let before = h.ends.clone();
-    egui::Grid::new("hends").striped(true).num_columns(5).show(ui, |ui| {
-        for head in [tr("Connector"), tr("Terminal"), tr("Seal"), tr("Cavity plug"), tr("KBL usage")] {
-            ui.label(RichText::new(head).strong());
+    let cols = [
+        Column::new("connector", tr("Connector")),
+        Column::new("terminal", tr("Terminal")),
+        Column::new("seal", tr("Seal")),
+        Column::new("plug", tr("Cavity plug")),
+        Column::new("usage", tr("KBL usage")),
+    ];
+    let mut table = Table::new(ui, "hends", &cols).max_height(220.0);
+    let end_indices: Vec<usize> = devices.iter().map(|d| {
+        match h.ends.iter().position(|e| e.device == *d && e.pin.is_empty()) {
+            Some(i) => i,
+            None => {
+                h.ends.push(End { device: d.clone(), ..Default::default() });
+                h.ends.len() - 1
+            }
         }
-        ui.end_row();
-        for d in devices {
-            let i = match h.ends.iter().position(|e| e.device == *d && e.pin.is_empty()) {
-                Some(i) => i,
-                None => {
-                    h.ends.push(End { device: d.clone(), ..Default::default() });
-                    h.ends.len() - 1
+    }).collect();
+    if table.fit_all_requested() {
+        table.fit_all_content(ui, |col| -> Vec<&str> {
+            match col {
+                0 => devices.iter().take(500).map(String::as_str).collect(),
+                1 => end_indices.iter().take(500).map(|&i| h.ends[i].terminal.as_str()).collect(),
+                2 => end_indices.iter().take(500).map(|&i| h.ends[i].seal.as_str()).collect(),
+                3 => end_indices.iter().take(500).map(|&i| h.ends[i].cavity_plug.as_str()).collect(),
+                _ => end_indices.iter().take(500).map(|&i| if h.ends[i].usage.is_empty() { "–" } else { h.ends[i].usage.as_str() }).collect(),
+            }
+        });
+    } else if let Some(col) = table.auto_size_column() {
+        match col {
+            0 => table.fit_content(ui, col, devices.iter().map(String::as_str)),
+            1 => table.fit_content(ui, col, end_indices.iter().map(|&i| h.ends[i].terminal.as_str())),
+            2 => table.fit_content(ui, col, end_indices.iter().map(|&i| h.ends[i].seal.as_str())),
+            3 => table.fit_content(ui, col, end_indices.iter().map(|&i| h.ends[i].cavity_plug.as_str())),
+            _ => table.fit_content(ui, col, end_indices.iter().map(|&i| if h.ends[i].usage.is_empty() { "–" } else { h.ends[i].usage.as_str() })),
+        }
+    }
+    let mut order: Vec<usize> = (0..devices.len()).collect();
+    if let Some(sort) = table.sort() {
+        order.sort_by(|&a, &b| {
+            let cell = |k: usize| {
+                let ei = end_indices[k];
+                match sort.column {
+                    0 => devices[k].as_str(),
+                    1 => h.ends[ei].terminal.as_str(),
+                    2 => h.ends[ei].seal.as_str(),
+                    3 => h.ends[ei].cavity_plug.as_str(),
+                    _ => if h.ends[ei].usage.is_empty() { "–" } else { h.ends[ei].usage.as_str() },
                 }
             };
-            let e = &mut h.ends[i];
-            ui.monospace(d);
-            ui.add_sized([120.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut e.terminal).hint_text(tr("from the cross-section")));
-            ui.add_sized([100.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut e.seal));
-            ui.add_sized([100.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut e.cavity_plug));
-            egui::ComboBox::from_id_salt(("husage", d)).selected_text(if e.usage.is_empty() { "–" } else { e.usage.as_str() }).show_ui(ui, |ui| {
+            sort.compare(cell(a), cell(b))
+        });
+    }
+    table.show(ui, order.len(), |_, _| {}, |_, mut row| {
+        let k = order[row.index()];
+        let d = &devices[k];
+        let e = &mut h.ends[end_indices[k]];
+        row.col(|ui| { ui.monospace(d); });
+        row.col(|ui| {
+            ui.push_id(d, |ui| {
+                let w = ui.available_width().max(40.0);
+                ui.add(egui::TextEdit::singleline(&mut e.terminal).hint_text(tr("from the cross-section")).desired_width(w));
+            });
+        });
+        row.col(|ui| {
+            ui.push_id(d, |ui| {
+                let w = ui.available_width().max(40.0);
+                ui.add(egui::TextEdit::singleline(&mut e.seal).desired_width(w));
+            });
+        });
+        row.col(|ui| {
+            ui.push_id(d, |ui| {
+                let w = ui.available_width().max(40.0);
+                ui.add(egui::TextEdit::singleline(&mut e.cavity_plug).desired_width(w));
+            });
+        });
+        row.col(|ui| {
+            let w = ui.available_width().max(40.0);
+            egui::ComboBox::from_id_salt(("husage", d)).width(w).selected_text(if e.usage.is_empty() { "–" } else { e.usage.as_str() }).show_ui(ui, |ui| {
                 ui.selectable_value(&mut e.usage, String::new(), "–");
                 for u in harness::USAGES {
                     ui.selectable_value(&mut e.usage, u.to_string(), u);
                 }
             });
-            ui.end_row();
-        }
+        });
     });
     // Entries without any setting are not kept (those the project holds as they are stay: drawing changes nothing).
     h.ends.retain(|e| !e.pin.is_empty() || !(e.terminal.is_empty() && e.seal.is_empty() && e.cavity_plug.is_empty() && e.usage.is_empty() && e.strip == 0.0) || before.contains(e));

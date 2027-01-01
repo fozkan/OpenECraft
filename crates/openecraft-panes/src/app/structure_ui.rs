@@ -5,6 +5,7 @@
 
 use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::row_menu::{self, Offered};
+use openecraft_ui::table::{Column, Table, wrapped_cell_height};
 use openecraft_i18n::{tr, tr_fmt};
 use super::{edit_copy, plugins_ui};
 use crate::session::Session;
@@ -241,18 +242,66 @@ pub fn letter_code_table(ui: &mut egui::Ui, st: &mut StructureUi, rows: &[letter
         ui.weak(tr("A changed code makes the scheme the project's own; a project template passes it on. Devices keep their tags until they are renamed."));
         ui.add(egui::TextEdit::singleline(&mut st.letter_filter).hint_text(tr("Filter…")).desired_width(160.0));
         let f = st.letter_filter.to_lowercase();
-        egui::ScrollArea::vertical().id_salt("letter_codes").max_height(260.0).auto_shrink([false, true]).show(ui, |ui| {
-            egui::Grid::new("letter_code_grid").num_columns(3).striped(true).spacing([10.0, 4.0]).show(ui, |ui| {
-                ui.strong(tr("Class"));
-                ui.strong(tr("Letters of the symbols"));
-                ui.strong(tr("Code"));
-                ui.end_row();
-                for r in rows.iter().filter(|r| f.is_empty() || r.title.to_lowercase().contains(&f) || r.class.contains(&f)) {
-                    ui.label(&r.title).on_hover_text(&r.class);
-                    ui.label(RichText::new(&r.symbols).monospace());
+        let filtered: Vec<&letter_codes::CodeRow> = rows.iter().filter(|r| f.is_empty() || r.title.to_lowercase().contains(&f) || r.class.contains(&f)).collect();
+        let cols = [
+            Column::new("class", tr("Class")),
+            Column::new("symbols", tr("Letters of the symbols")),
+            Column::new("code", tr("Code")),
+        ];
+        let mut table = Table::new(ui, "letter_code_grid", &cols).max_height(260.0);
+        if table.fit_all_requested() {
+            table.fit_all_content(ui, |col| -> Vec<&str> {
+                match col {
+                    0 => filtered.iter().take(500).map(|r| r.title.as_str()).collect(),
+                    1 => filtered.iter().take(500).map(|r| r.symbols.as_str()).collect(),
+                    _ => filtered.iter().take(500).map(|r| r.code.as_deref().unwrap_or("")).collect(),
+                }
+            });
+        } else if let Some(col) = table.auto_size_column() {
+            match col {
+                0 => table.fit_content(ui, col, filtered.iter().map(|r| r.title.as_str())),
+                1 => table.fit_content(ui, col, filtered.iter().map(|r| r.symbols.as_str())),
+                _ => table.fit_content(ui, col, filtered.iter().map(|r| r.code.as_deref().unwrap_or(""))),
+            }
+        }
+        let mut order: Vec<usize> = (0..filtered.len()).collect();
+        if let Some(sort) = table.sort() {
+            order.sort_by(|&a, &b| {
+                let cell = |i: usize| match sort.column {
+                    0 => filtered[i].title.as_str(),
+                    1 => filtered[i].symbols.as_str(),
+                    _ => filtered[i].code.as_deref().unwrap_or(""),
+                };
+                sort.compare(cell(a), cell(b))
+            });
+        }
+        let wrap = table.wrap();
+        table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
+            let font = egui::TextStyle::Body.resolve(ui.style());
+            order.iter().map(|&i| {
+                let r = filtered[i];
+                [r.title.as_str(), r.symbols.as_str()].iter().enumerate().fold(base_height, |h, (c, txt)| {
+                    let Some(&w) = widths.get(c) else { return h };
+                    h.max(wrapped_cell_height(ui, txt, &font, w))
+                })
+            }).collect()
+        }, |_, _| {}, |_, mut row| {
+            let r = filtered[order[row.index()]];
+            row.col(|ui| {
+                let label = if wrap { egui::Label::new(&r.title).wrap() } else { egui::Label::new(&r.title).truncate() };
+                ui.add(label).on_hover_text(&r.class);
+            });
+            row.col(|ui| {
+                let text = RichText::new(&r.symbols).monospace();
+                let label = if wrap { egui::Label::new(text).wrap() } else { egui::Label::new(text).truncate() };
+                ui.add(label).on_hover_text(&r.symbols);
+            });
+            row.col(|ui| {
+                ui.push_id(&r.class, |ui| {
                     let typing = st.letter_code.as_ref().filter(|(c, _)| *c == r.class).map(|(_, t)| t.clone());
                     let mut text = typing.clone().unwrap_or_else(|| r.code.clone().unwrap_or_default());
-                    let resp = ui.add(egui::TextEdit::singleline(&mut text).font(egui::TextStyle::Monospace).desired_width(110.0).hint_text(tr("none")));
+                    let w = ui.available_width().max(40.0);
+                    let resp = ui.add(egui::TextEdit::singleline(&mut text).font(egui::TextStyle::Monospace).desired_width(w).hint_text(tr("none")));
                     let resp = resp.on_hover_text(tr("Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols"));
                     if resp.changed() {
                         st.letter_code = Some((r.class.clone(), text.clone()));
@@ -261,8 +310,7 @@ pub fn letter_code_table(ui: &mut egui::Ui, st: &mut StructureUi, rows: &[letter
                         st.letter_code = None;
                         *action = Some(Action::Edit(Step::LetterCode(r.class.clone(), text)));
                     }
-                    ui.end_row();
-                }
+                });
             });
         });
     });
@@ -283,71 +331,128 @@ pub fn code_list(ui: &mut egui::Ui, st: &mut StructureUi, structures: &mut Struc
     });
     let rows: Vec<&structure::CodeUsage> = codes.iter().filter(|u| u.kind == kind).collect();
     let defined: Vec<String> = rows.iter().filter(|u| u.defined).map(|u| u.id.clone()).collect();
-    egui::ScrollArea::horizontal().id_salt(("structure_codes_scroll", kind.key)).auto_shrink([false, true]).show(ui, |ui| {
-        egui::Grid::new(("structure_codes", kind.key)).num_columns(4).striped(true).spacing([10.0, 4.0]).show(ui, |ui| {
-            ui.strong(tr("Code"));
-            ui.strong(tr("Description"));
-            ui.strong(tr("Pages"));
-            ui.label("");
-            ui.end_row();
-            for r in rows {
-                let menu = row_menu::begin(ui, ("code", kind.key, &r.id));
+    let cols = [
+        Column::new("code", tr("Code")),
+        Column::new("description", tr("Description")),
+        Column::new("pages", tr("Pages")),
+        Column::new("actions", "").fixed(120.0),
+    ];
+    let mut table = Table::new(ui, ("structure_codes", kind.key), &cols).max_height(240.0);
+    let formatted: Vec<String> = rows.iter().map(|r| kind.format(&r.id)).collect();
+    let descs: Vec<String> = rows
+        .iter()
+        .map(|r| {
+            structures
+                .page_aspects
+                .iter()
+                .find(|p| p.key == kind.key)
+                .and_then(|p| p.entries.iter().find(|c| c.id == r.id))
+                .map(|c| c.description.clone())
+                .unwrap_or_else(|| tr("not defined").to_string())
+        })
+        .collect();
+    let page_counts: Vec<String> = rows.iter().map(|r| r.pages.to_string()).collect();
+    if table.fit_all_requested() {
+        table.fit_all_content(ui, |col| -> Vec<&str> {
+            match col {
+                0 => formatted.iter().take(500).map(String::as_str).collect(),
+                1 => descs.iter().take(500).map(String::as_str).collect(),
+                2 => page_counts.iter().take(500).map(String::as_str).collect(),
+                _ => Vec::new(),
+            }
+        });
+    } else if let Some(col) = table.auto_size_column() {
+        match col {
+            0 => table.fit_content(ui, col, formatted.iter().map(String::as_str)),
+            1 => table.fit_content(ui, col, descs.iter().map(String::as_str)),
+            2 => table.fit_content(ui, col, page_counts.iter().map(String::as_str)),
+            _ => {}
+        }
+    }
+    let mut order: Vec<usize> = (0..rows.len()).collect();
+    let sorted = table.sort().is_some();
+    if let Some(sort) = table.sort() {
+        order.sort_by(|&a, &b| {
+            let cell = |i: usize| match sort.column {
+                0 => formatted[i].as_str(),
+                1 => descs[i].as_str(),
+                2 => page_counts[i].as_str(),
+                _ => "",
+            };
+            sort.compare(cell(a), cell(b))
+        });
+    }
+    table.show(ui, order.len(), |_, _| {}, |row_ui, mut row| {
+        let idx = order[row.index()];
+        let r = rows[idx];
+        let menu = row_menu::begin(row_ui, ("code", kind.key, &r.id));
+        row.col(|ui| {
+            ui.push_id(&r.id, |ui| {
                 match &mut st.renaming_code {
                     Some((k, old, new)) if *k == kind && *old == r.id => {
                         ui.horizontal(|ui| {
                             ui.label(kind.prefix);
-                            ui.add(egui::TextEdit::singleline(new).desired_width(70.0));
+                            let w = ui.available_width().max(40.0);
+                            ui.add(egui::TextEdit::singleline(new).desired_width(w));
                         });
                     }
                     _ => {
-                        ui.label(RichText::new(kind.format(&r.id)).monospace().strong());
+                        ui.add(egui::Label::new(RichText::new(&formatted[idx]).monospace().strong()).truncate()).on_hover_text(&formatted[idx]);
                     }
                 }
+            });
+        });
+        row.col(|ui| {
+            ui.push_id(&r.id, |ui| {
                 match structures.page_aspects.iter_mut().find(|p| p.key == kind.key).and_then(|p| p.entries.iter_mut().find(|c| c.id == r.id)) {
                     Some(c) => {
-                        ui.add(egui::TextEdit::singleline(&mut c.description).min_size(egui::vec2(220.0, 0.0)));
+                        let w = ui.available_width().max(40.0);
+                        ui.add(egui::TextEdit::singleline(&mut c.description).desired_width(w));
                     }
                     None => {
                         ui.colored_label(crate::style::lock(), tr("not defined"));
                     }
                 }
-                ui.label(r.pages.to_string());
-                ui.horizontal(|ui| {
-                    if st.renaming_code.as_ref().is_some_and(|(k, old, _)| *k == kind && *old == r.id) {
-                        if ui.button(tr("Rename")).on_hover_text(tr("Renames the code on all pages")).offered(tr("Rename")).clicked() {
-                            if let Some((k, old, new)) = st.renaming_code.take() {
-                                *action = Some(Action::Edit(Step::RenameCode(k, old, new)));
-                            }
-                        }
-                        if icons::button(ui, Icon::Close, tr("Cancel")).clicked() {
-                            st.renaming_code = None;
-                        }
-                        return;
-                    }
-                    if icons::button(ui, Icon::Markup, tr("Rename in the whole project")).clicked() {
-                        st.renaming_code = Some((kind, r.id.clone(), r.id.clone()));
-                    }
-                    if !r.defined {
-                        if icons::button(ui, Icon::Plus, tr("Define")).clicked() {
-                            *action = Some(Action::Edit(Step::DefineCode(kind, r.id.clone(), String::new())));
-                        }
-                        return;
-                    }
-                    let at = defined.iter().position(|d| *d == r.id).unwrap_or(0);
-                    if ui.add_enabled_ui(at > 0, |ui| icons::button(ui, Icon::ChevronUp, tr("Earlier in the order of the pages"))).inner.clicked() {
-                        *action = Some(Action::Edit(Step::MoveCode(kind, r.id.clone(), Some(defined[at - 1].clone()))));
-                    }
-                    if ui.add_enabled_ui(at + 1 < defined.len(), |ui| icons::button(ui, Icon::ChevronDown, tr("Later in the order of the pages"))).inner.clicked() {
-                        *action = Some(Action::Edit(Step::MoveCode(kind, r.id.clone(), defined.get(at + 2).cloned())));
-                    }
-                    if icons::button(ui, Icon::Delete, tr("Remove the definition (pages and devices keep the identifier)")).clicked() {
-                        *action = Some(Action::Edit(Step::RemoveCode(kind, r.id.clone())));
-                    }
-                });
-                ui.end_row();
-                menu.end(ui);
-            }
+            });
         });
+        row.col(|ui| {
+            ui.label(&page_counts[idx]);
+        });
+        row.col(|ui| {
+            ui.horizontal(|ui| {
+                if st.renaming_code.as_ref().is_some_and(|(k, old, _)| *k == kind && *old == r.id) {
+                    if ui.button(tr("Rename")).on_hover_text(tr("Renames the code on all pages")).offered(tr("Rename")).clicked() {
+                        if let Some((k, old, new)) = st.renaming_code.take() {
+                            *action = Some(Action::Edit(Step::RenameCode(k, old, new)));
+                        }
+                    }
+                    if icons::button(ui, Icon::Close, tr("Cancel")).clicked() {
+                        st.renaming_code = None;
+                    }
+                    return;
+                }
+                if icons::button(ui, Icon::Markup, tr("Rename in the whole project")).clicked() {
+                    st.renaming_code = Some((kind, r.id.clone(), r.id.clone()));
+                }
+                if !r.defined {
+                    if icons::button(ui, Icon::Plus, tr("Define")).clicked() {
+                        *action = Some(Action::Edit(Step::DefineCode(kind, r.id.clone(), String::new())));
+                    }
+                    return;
+                }
+                let at = defined.iter().position(|d| *d == r.id).unwrap_or(0);
+                if ui.add_enabled_ui(!sorted && at > 0, |ui| icons::button(ui, Icon::ChevronUp, tr("Earlier in the order of the pages"))).inner.clicked() {
+                    *action = Some(Action::Edit(Step::MoveCode(kind, r.id.clone(), Some(defined[at - 1].clone()))));
+                }
+                if ui.add_enabled_ui(!sorted && at + 1 < defined.len(), |ui| icons::button(ui, Icon::ChevronDown, tr("Later in the order of the pages"))).inner.clicked() {
+                    *action = Some(Action::Edit(Step::MoveCode(kind, r.id.clone(), defined.get(at + 2).cloned())));
+                }
+                if icons::button(ui, Icon::Delete, tr("Remove the definition (pages and devices keep the identifier)")).clicked() {
+                    *action = Some(Action::Edit(Step::RemoveCode(kind, r.id.clone())));
+                }
+            });
+        });
+        menu.end_at(row_ui, &[row.response().rect]);
     });
     ui.horizontal_wrapped(|ui| {
         ui.add(egui::TextEdit::singleline(&mut st.new_code).hint_text(tr("Code")).desired_width(70.0));
@@ -546,51 +651,100 @@ pub fn structure_pane(session: &mut Session, plugins: &Plugins, st: &mut Structu
                     }
                 });
                 let f = st.filter.to_lowercase();
-                egui::ScrollArea::both().id_salt("structure_ids").max_height(260.0).auto_shrink([false, true]).show(ui, |ui| {
-                    egui::Grid::new("structure_grid").num_columns(5).striped(true).spacing([10.0, 4.0]).show(ui, |ui| {
-                        ui.strong(tr("Identifier"));
-                        ui.strong(tr("Description"));
-                        ui.strong(tr("Pages"));
-                        ui.strong(tr("Devices"));
-                        ui.label("");
-                        ui.end_row();
-                        // The identifiers as a tree of their levels (A1 › .P2); a filter lists the matches flat.
-                        let tree = structure::tree_rows(&rows);
-                        // The identifiers of each level in their order, for moving one among them.
-                        let parent = |a: Aspect, id: &str| structure::levels(a, id).into_iter().rev().nth(1);
-                        let mut siblings: HashMap<(Aspect, Option<String>), Vec<&String>> = HashMap::new();
-                        for (_, a, id, _) in &tree {
-                            siblings.entry((*a, parent(*a, id))).or_default().push(id);
+                // The identifiers as a tree of their levels (A1 › .P2); a filter lists the matches flat.
+                let tree = structure::tree_rows(&rows);
+                // The identifiers of each level in their order, for moving one among them.
+                let parent = |a: Aspect, id: &str| structure::levels(a, id).into_iter().rev().nth(1);
+                let mut siblings: HashMap<(Aspect, Option<String>), Vec<String>> = HashMap::new();
+                for (_, a, id, _) in &tree {
+                    siblings.entry((*a, parent(*a, id))).or_default().push(id.clone());
+                }
+                let mut hidden: Option<(Aspect, usize)> = None;
+                let mut visible: Vec<(usize, Aspect, String, Option<usize>, bool, String, String, String, String)> = Vec::new();
+                for (i, (depth, aspect, id, own)) in tree.iter().enumerate() {
+                    let (aspect, depth) = (*aspect, *depth);
+                    let r = own.map(|k| &rows[k]);
+                    let ident = aspect.format(id);
+                    if !f.is_empty() {
+                        let desc = r.map_or("", |r| r.description.as_str());
+                        if !ident.to_lowercase().contains(&f) && !desc.to_lowercase().contains(&f) {
+                            continue;
                         }
-                        let mut hidden: Option<(Aspect, usize)> = None;
-                        for (i, (depth, aspect, id, own)) in tree.iter().enumerate() {
-                            let menu = row_menu::begin(ui, ("identifier", aspect, id));
-                            let (aspect, depth) = (*aspect, *depth);
-                            let r = own.map(|k| &rows[k]);
-                            let ident = aspect.format(id);
-                            if !f.is_empty() {
-                                let desc = r.map_or("", |r| r.description.as_str());
-                                if !ident.to_lowercase().contains(&f) && !desc.to_lowercase().contains(&f) {
-                                    continue;
-                                }
-                            } else {
-                                if let Some((a, d)) = hidden {
-                                    if a == aspect && depth > d {
-                                        continue;
-                                    }
-                                    hidden = None;
-                                }
-                                if st.collapsed.contains(&(aspect, id.clone())) {
-                                    hidden = Some((aspect, depth));
-                                }
+                    } else {
+                        if let Some((a, d)) = hidden {
+                            if a == aspect && depth > d {
+                                continue;
                             }
-                            let children = f.is_empty() && tree.get(i + 1).is_some_and(|n| n.1 == aspect && n.0 > depth);
-                            let depth = if f.is_empty() { depth } else { 0 };
+                            hidden = None;
+                        }
+                        if st.collapsed.contains(&(aspect, id.clone())) {
+                            hidden = Some((aspect, depth));
+                        }
+                    }
+                    let children = f.is_empty() && tree.get(i + 1).is_some_and(|n| n.1 == aspect && n.0 > depth);
+                    let desc = structures
+                        .segments
+                        .iter()
+                        .find(|e| e.defined && e.aspect == aspect && e.identifier == *id)
+                        .map(|e| e.description.clone())
+                        .unwrap_or_else(|| tr("not defined").to_string());
+                    let pages_txt = r.map(|r| r.pages.to_string()).unwrap_or_default();
+                    let devices_txt = r.map(|r| r.devices.to_string()).unwrap_or_default();
+                    visible.push((depth, aspect, id.clone(), *own, children, ident, desc, pages_txt, devices_txt));
+                }
+                let cols = [
+                    Column::new("identifier", tr("Identifier")),
+                    Column::new("description", tr("Description")),
+                    Column::new("pages", tr("Pages")),
+                    Column::new("devices", tr("Devices")),
+                    Column::new("actions", "").fixed(120.0),
+                ];
+                let mut table = Table::new(ui, "structure_grid", &cols).max_height(260.0);
+                if table.fit_all_requested() {
+                    table.fit_all_content(ui, |col| -> Vec<&str> {
+                        match col {
+                            0 => visible.iter().take(500).map(|v| v.5.as_str()).collect(),
+                            1 => visible.iter().take(500).map(|v| v.6.as_str()).collect(),
+                            2 => visible.iter().take(500).map(|v| v.7.as_str()).collect(),
+                            3 => visible.iter().take(500).map(|v| v.8.as_str()).collect(),
+                            _ => Vec::new(),
+                        }
+                    });
+                } else if let Some(col) = table.auto_size_column() {
+                    match col {
+                        0 => table.fit_content(ui, col, visible.iter().map(|v| v.5.as_str())),
+                        1 => table.fit_content(ui, col, visible.iter().map(|v| v.6.as_str())),
+                        2 => table.fit_content(ui, col, visible.iter().map(|v| v.7.as_str())),
+                        3 => table.fit_content(ui, col, visible.iter().map(|v| v.8.as_str())),
+                        _ => {}
+                    }
+                }
+                let mut order: Vec<usize> = (0..visible.len()).collect();
+                let sorted = table.sort().is_some();
+                if let Some(sort) = table.sort() {
+                    order.sort_by(|&a, &b| {
+                        let cell = |i: usize| match sort.column {
+                            0 => visible[i].5.as_str(),
+                            1 => visible[i].6.as_str(),
+                            2 => visible[i].7.as_str(),
+                            3 => visible[i].8.as_str(),
+                            _ => "",
+                        };
+                        sort.compare(cell(a), cell(b))
+                    });
+                }
+                table.show(ui, order.len(), |_, _| {}, |row_ui, mut row| {
+                    let (raw_depth, aspect, ref id, _, children, ref ident, _, ref pages_txt, ref devices_txt) = visible[order[row.index()]];
+                    let menu = row_menu::begin(row_ui, ("identifier", aspect, id));
+                    let depth = if f.is_empty() && !sorted { raw_depth } else { 0 };
+                    row.col(|ui| {
+                        ui.push_id((aspect, id), |ui| {
                             match &mut st.renaming {
                                 Some((a, old, new)) if *a == aspect && old == id => {
                                     ui.horizontal(|ui| {
                                         ui.label(aspect.prefix());
-                                        ui.add(egui::TextEdit::singleline(new).desired_width(90.0));
+                                        let w = ui.available_width().max(40.0);
+                                        ui.add(egui::TextEdit::singleline(new).desired_width(w));
                                     });
                                 }
                                 _ => {
@@ -598,7 +752,7 @@ pub fn structure_pane(session: &mut Session, plugins: &Plugins, st: &mut Structu
                                         ui.add_space(depth as f32 * 14.0);
                                         let key = (aspect, id.clone());
                                         let closed = st.collapsed.contains(&key);
-                                        if children {
+                                        if children && !sorted {
                                             let (icon, tip) = if closed { (Icon::ChevronRight, tr("Show the levels below")) } else { (Icon::ChevronDown, tr("Hide the levels below")) };
                                             if icons::button(ui, icon, tip).clicked() {
                                                 if closed {
@@ -607,7 +761,7 @@ pub fn structure_pane(session: &mut Session, plugins: &Plugins, st: &mut Structu
                                                     st.collapsed.insert(key);
                                                 }
                                             }
-                                        } else if f.is_empty() {
+                                        } else if f.is_empty() && !sorted {
                                             // In line with the identifiers that have a chevron.
                                             ui.add_space(ui.spacing().interact_size.y + ui.spacing().item_spacing.x);
                                         }
@@ -616,58 +770,68 @@ pub fn structure_pane(session: &mut Session, plugins: &Plugins, st: &mut Structu
                                             Some(above) => id[above.len()..].to_string(),
                                             None => ident.clone(),
                                         };
-                                        ui.label(RichText::new(text).monospace().strong()).on_hover_text(format!("{ident}  {}", aspect.title()));
+                                        ui.add(egui::Label::new(RichText::new(text).monospace().strong()).truncate()).on_hover_text(format!("{ident}  {}", aspect.title()));
                                     });
                                 }
                             }
+                        });
+                    });
+                    row.col(|ui| {
+                        ui.push_id((aspect, id), |ui| {
                             match structures.segments.iter_mut().find(|e| e.defined && e.aspect == aspect && e.identifier == *id) {
                                 Some(e) => {
-                                    ui.add(egui::TextEdit::singleline(&mut e.description).min_size(egui::vec2(220.0, 0.0)));
+                                    let w = ui.available_width().max(40.0);
+                                    ui.add(egui::TextEdit::singleline(&mut e.description).desired_width(w));
                                 }
                                 None => {
                                     ui.colored_label(crate::style::lock(), tr("not defined"));
                                 }
                             }
-                            ui.label(r.map(|r| r.pages.to_string()).unwrap_or_default());
-                            ui.label(r.map(|r| r.devices.to_string()).unwrap_or_default());
-                            ui.horizontal(|ui| {
-                                let renaming = st.renaming.as_ref().is_some_and(|(a, old, _)| *a == aspect && old == id);
-                                if renaming {
-                                    if ui.button(tr("Rename")).on_hover_text(tr("Renames the identifier and the levels below it on all pages and in all device tags")).offered(tr("Rename")).clicked() {
-                                        if let Some((a, old, new)) = st.renaming.take() {
-                                            action = Some(Action::Edit(Step::Rename(a, old, new)));
-                                        }
-                                    }
-                                    if icons::button(ui, Icon::Close, tr("Cancel")).clicked() {
-                                        st.renaming = None;
-                                    }
-                                } else {
-                                    if icons::button(ui, Icon::Markup, tr("Rename in the whole project")).clicked() {
-                                        st.renaming = Some((aspect, id.clone(), id.clone()));
-                                    }
-                                    let level = siblings.get(&(aspect, parent(aspect, id))).map_or(&[][..], Vec::as_slice);
-                                    let at = level.iter().position(|s| *s == id).unwrap_or(0);
-                                    // Among the rows of the level, which a filter hides.
-                                    let movable = f.is_empty() && structures.segment(aspect, id).is_some();
-                                    if ui.add_enabled_ui(movable && at > 0, |ui| icons::button(ui, Icon::ChevronUp, tr("Move up"))).inner.clicked() {
-                                        action = Some(Action::Edit(Step::Move(aspect, id.clone(), Some(level[at - 1].clone()))));
-                                    }
-                                    if ui.add_enabled_ui(movable && at + 1 < level.len(), |ui| icons::button(ui, Icon::ChevronDown, tr("Move down"))).inner.clicked() {
-                                        action = Some(Action::Edit(Step::Move(aspect, id.clone(), level.get(at + 2).map(|s| s.to_string()))));
-                                    }
-                                    if structures.entry(aspect, id).is_none() {
-                                        if icons::button(ui, Icon::Plus, tr("Define")).clicked() {
-                                            action = Some(Action::Edit(Step::Define(aspect, id.clone(), String::new())));
-                                        }
-                                    } else if icons::button(ui, Icon::Delete, tr("Remove the definition (pages and devices keep the identifier)")).clicked() {
-                                        action = Some(Action::Edit(Step::Remove(aspect, id.clone())));
+                        });
+                    });
+                    row.col(|ui| {
+                        ui.label(pages_txt);
+                    });
+                    row.col(|ui| {
+                        ui.label(devices_txt);
+                    });
+                    row.col(|ui| {
+                        ui.horizontal(|ui| {
+                            let renaming = st.renaming.as_ref().is_some_and(|(a, old, _)| *a == aspect && old == id);
+                            if renaming {
+                                if ui.button(tr("Rename")).on_hover_text(tr("Renames the identifier and the levels below it on all pages and in all device tags")).offered(tr("Rename")).clicked() {
+                                    if let Some((a, old, new)) = st.renaming.take() {
+                                        action = Some(Action::Edit(Step::Rename(a, old, new)));
                                     }
                                 }
-                            });
-                            ui.end_row();
-                            menu.end(ui);
-                        }
+                                if icons::button(ui, Icon::Close, tr("Cancel")).clicked() {
+                                    st.renaming = None;
+                                }
+                            } else {
+                                if icons::button(ui, Icon::Markup, tr("Rename in the whole project")).clicked() {
+                                    st.renaming = Some((aspect, id.clone(), id.clone()));
+                                }
+                                let level = siblings.get(&(aspect, parent(aspect, id))).map_or(&[][..], Vec::as_slice);
+                                let at = level.iter().position(|s| s == id).unwrap_or(0);
+                                // Among the rows of the level, which a filter or sort hides.
+                                let movable = f.is_empty() && !sorted && structures.segment(aspect, id).is_some();
+                                if ui.add_enabled_ui(movable && at > 0, |ui| icons::button(ui, Icon::ChevronUp, tr("Move up"))).inner.clicked() {
+                                    action = Some(Action::Edit(Step::Move(aspect, id.clone(), Some(level[at - 1].clone()))));
+                                }
+                                if ui.add_enabled_ui(movable && at + 1 < level.len(), |ui| icons::button(ui, Icon::ChevronDown, tr("Move down"))).inner.clicked() {
+                                    action = Some(Action::Edit(Step::Move(aspect, id.clone(), level.get(at + 2).cloned())));
+                                }
+                                if structures.entry(aspect, id).is_none() {
+                                    if icons::button(ui, Icon::Plus, tr("Define")).clicked() {
+                                        action = Some(Action::Edit(Step::Define(aspect, id.clone(), String::new())));
+                                    }
+                                } else if icons::button(ui, Icon::Delete, tr("Remove the definition (pages and devices keep the identifier)")).clicked() {
+                                    action = Some(Action::Edit(Step::Remove(aspect, id.clone())));
+                                }
+                            }
+                        });
                     });
+                    menu.end_at(row_ui, &[row.response().rect]);
                 });
                 ui.horizontal_wrapped(|ui| {
                     egui::ComboBox::from_id_salt("structure_new_aspect").selected_text(st.new_aspect.title()).show_ui(ui, |ui| {
@@ -709,27 +873,68 @@ pub fn structure_pane(session: &mut Session, plugins: &Plugins, st: &mut Structu
             openecraft_ui::ui_kit::card(ui, |ui| {
                 openecraft_ui::ui_kit::card_header(ui, tr("Work areas"));
                 ui.weak(tr("A work area limits the pages and devices in the navigator to a part of the project. Filters: empty = any, * = any characters; A1 also covers A1.2."));
-                egui::ScrollArea::horizontal().id_salt("work_areas_scroll").auto_shrink([false, true]).show(ui, |ui| {
-                    egui::Grid::new("work_areas").num_columns(Aspect::ALL.len() + 2).striped(true).show(ui, |ui| {
-                        ui.strong(tr("Name"));
-                        for a in Aspect::ALL {
-                            ui.strong(format!("{} {}", a.title(), a.prefix()));
-                        }
-                        ui.label("");
-                        ui.end_row();
-                        for (i, w) in structures.work_areas.iter_mut().enumerate() {
-                            let menu = row_menu::begin(ui, ("work area", row_menu::content(w)));
-                            ui.add(openecraft_ui::ui_kit::text_field(ui, &mut w.name, 120.0));
-                            for a in Aspect::ALL {
-                                ui.add(egui::TextEdit::singleline(w.filter.get_mut(a)).desired_width(80.0));
-                            }
-                            if icons::button(ui, Icon::Delete, tr("Delete")).clicked() {
-                                action = Some(Action::Edit(Step::DeleteWorkArea(i, w.name.clone())));
-                            }
-                            ui.end_row();
-                            menu.end(ui);
+                let mut wa_cols = vec![Column::new("name", tr("Name"))];
+                for a in Aspect::ALL {
+                    wa_cols.push(Column::new(format!("aspect:{a:?}"), format!("{} {}", a.title(), a.prefix())));
+                }
+                wa_cols.push(Column::new("actions", "").fixed(32.0));
+                let mut wa_table = Table::new(ui, "work_areas", &wa_cols).max_height(220.0);
+                if wa_table.fit_all_requested() {
+                    wa_table.fit_all_content(ui, |col| -> Vec<&str> {
+                        if col == 0 {
+                            structures.work_areas.iter().take(500).map(|w| w.name.as_str()).collect()
+                        } else if let Some(&a) = Aspect::ALL.get(col - 1) {
+                            structures.work_areas.iter().take(500).map(|w| w.filter.get(a)).collect()
+                        } else {
+                            Vec::new()
                         }
                     });
+                } else if let Some(col) = wa_table.auto_size_column() {
+                    if col == 0 {
+                        wa_table.fit_content(ui, col, structures.work_areas.iter().map(|w| w.name.as_str()));
+                    } else if let Some(&a) = Aspect::ALL.get(col - 1) {
+                        wa_table.fit_content(ui, col, structures.work_areas.iter().map(|w| w.filter.get(a)));
+                    }
+                }
+                let mut wa_order: Vec<usize> = (0..structures.work_areas.len()).collect();
+                if let Some(sort) = wa_table.sort() {
+                    wa_order.sort_by(|&a, &b| {
+                        let cell = |i: usize| {
+                            if sort.column == 0 {
+                                structures.work_areas[i].name.as_str()
+                            } else if let Some(&asp) = Aspect::ALL.get(sort.column - 1) {
+                                structures.work_areas[i].filter.get(asp)
+                            } else {
+                                ""
+                            }
+                        };
+                        sort.compare(cell(a), cell(b))
+                    });
+                }
+                wa_table.show(ui, wa_order.len(), |_, _| {}, |row_ui, mut row| {
+                    let i = wa_order[row.index()];
+                    let w = &mut structures.work_areas[i];
+                    let menu = row_menu::begin(row_ui, ("work area", row_menu::content(w)));
+                    row.col(|ui| {
+                        ui.push_id(i, |ui| {
+                            let width = ui.available_width().max(40.0);
+                            ui.add(openecraft_ui::ui_kit::text_field(ui, &mut w.name, width));
+                        });
+                    });
+                    for a in Aspect::ALL {
+                        row.col(|ui| {
+                            ui.push_id((i, a), |ui| {
+                                let width = ui.available_width().max(40.0);
+                                ui.add(egui::TextEdit::singleline(w.filter.get_mut(a)).desired_width(width));
+                            });
+                        });
+                    }
+                    row.col(|ui| {
+                        if icons::button(ui, Icon::Delete, tr("Delete")).clicked() {
+                            action = Some(Action::Edit(Step::DeleteWorkArea(i, w.name.clone())));
+                        }
+                    });
+                    menu.end_at(row_ui, &[row.response().rect]);
                 });
                 if icons::text_button(ui, Icon::Plus, tr("Work area")).clicked() {
                     action = Some(Action::Edit(Step::AddWorkArea));

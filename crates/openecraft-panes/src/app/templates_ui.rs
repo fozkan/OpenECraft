@@ -6,13 +6,13 @@
 
 use super::{edit_copy, keep_refusal, show_refusal, stale_list};
 use crate::session::Session;
-use egui::RichText;
 use openecraft_core::engine::{self, FieldValue, Op, TypedOp};
 use openecraft_core::model::Project;
 use openecraft_core::project_templates::{self as templates, TemplateFormula, TemplateParameter};
 use openecraft_i18n::tr;
 use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::row_menu;
+use openecraft_ui::table::{Column, Table, wrapped_cell_height};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
@@ -120,30 +120,100 @@ pub fn template_pane(session: &mut Session, ui: &mut egui::Ui) -> bool {
                     steps.push(Step::AddParameter);
                 }
             });
-            egui::ScrollArea::horizontal().id_salt("template_parameters_scroll").auto_shrink([false, true]).show(ui, |ui| {
-                egui::Grid::new("template_parameters").striped(true).num_columns(7).spacing([10.0, 4.0]).show(ui, |ui| {
-                    for h in [tr("Name"), tr("Label"), tr("Unit"), tr("Default"), tr("Choices (separated by commas)"), tr("Numeric"), ""] {
-                        ui.label(RichText::new(h).strong());
-                    }
-                    ui.end_row();
-                    for (i, p) in prj.template.parameters.iter_mut().enumerate() {
-                        let menu = row_menu::begin(ui, ("parameter", row_menu::content(p)));
-                        ui.add_sized([100.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut p.name));
-                        ui.add_sized([160.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut p.label));
-                        ui.add_sized([40.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut p.unit));
-                        ui.add_sized([90.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut p.default));
-                        let mut choices = p.choices.join(", ");
-                        if ui.add_sized([140.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut choices)).changed() {
-                            p.choices = choices.split(',').map(|c| c.trim().to_string()).filter(|c| !c.is_empty()).collect();
-                        }
-                        ui.checkbox(&mut p.number, "");
-                        if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
-                            steps.push(Step::DeleteParameter(i, p.name.clone()));
-                        }
-                        ui.end_row();
-                        menu.end(ui);
+            let param_cols = [
+                Column::new("name", tr("Name")),
+                Column::new("label", tr("Label")),
+                Column::new("unit", tr("Unit")),
+                Column::new("default", tr("Default")),
+                Column::new("choices", tr("Choices (separated by commas)")),
+                Column::new("numeric", tr("Numeric")).fixed(64.0),
+                Column::new("actions", "").fixed(32.0),
+            ];
+            let mut param_table = Table::new(ui, "template_parameters", &param_cols).max_height(260.0);
+            let param_choices: Vec<String> = prj.template.parameters.iter().map(|p| p.choices.join(", ")).collect();
+            if param_table.fit_all_requested() {
+                param_table.fit_all_content(ui, |col| -> Vec<&str> {
+                    match col {
+                        0 => prj.template.parameters.iter().take(500).map(|p| p.name.as_str()).collect(),
+                        1 => prj.template.parameters.iter().take(500).map(|p| p.label.as_str()).collect(),
+                        2 => prj.template.parameters.iter().take(500).map(|p| p.unit.as_str()).collect(),
+                        3 => prj.template.parameters.iter().take(500).map(|p| p.default.as_str()).collect(),
+                        4 => param_choices.iter().take(500).map(String::as_str).collect(),
+                        _ => Vec::new(),
                     }
                 });
+            } else if let Some(col) = param_table.auto_size_column() {
+                match col {
+                    0 => param_table.fit_content(ui, col, prj.template.parameters.iter().map(|p| p.name.as_str())),
+                    1 => param_table.fit_content(ui, col, prj.template.parameters.iter().map(|p| p.label.as_str())),
+                    2 => param_table.fit_content(ui, col, prj.template.parameters.iter().map(|p| p.unit.as_str())),
+                    3 => param_table.fit_content(ui, col, prj.template.parameters.iter().map(|p| p.default.as_str())),
+                    4 => param_table.fit_content(ui, col, param_choices.iter().map(String::as_str)),
+                    _ => {}
+                }
+            }
+            let mut param_order: Vec<usize> = (0..prj.template.parameters.len()).collect();
+            if let Some(sort) = param_table.sort() {
+                param_order.sort_by(|&a, &b| {
+                    let cell = |i: usize| match sort.column {
+                        0 => prj.template.parameters[i].name.as_str(),
+                        1 => prj.template.parameters[i].label.as_str(),
+                        2 => prj.template.parameters[i].unit.as_str(),
+                        3 => prj.template.parameters[i].default.as_str(),
+                        4 => param_choices[i].as_str(),
+                        _ => "",
+                    };
+                    sort.compare(cell(a), cell(b))
+                });
+            }
+            param_table.show(ui, param_order.len(), |_, _| {}, |row_ui, mut row| {
+                let i = param_order[row.index()];
+                let p = &mut prj.template.parameters[i];
+                let menu = row_menu::begin(row_ui, ("parameter", row_menu::content(p)));
+                row.col(|ui| {
+                    ui.push_id(i, |ui| {
+                        let w = ui.available_width().max(40.0);
+                        ui.add(egui::TextEdit::singleline(&mut p.name).desired_width(w));
+                    });
+                });
+                row.col(|ui| {
+                    ui.push_id(i, |ui| {
+                        let w = ui.available_width().max(40.0);
+                        ui.add(egui::TextEdit::singleline(&mut p.label).desired_width(w));
+                    });
+                });
+                row.col(|ui| {
+                    ui.push_id(i, |ui| {
+                        let w = ui.available_width().max(32.0);
+                        ui.add(egui::TextEdit::singleline(&mut p.unit).desired_width(w));
+                    });
+                });
+                row.col(|ui| {
+                    ui.push_id(i, |ui| {
+                        let w = ui.available_width().max(40.0);
+                        ui.add(egui::TextEdit::singleline(&mut p.default).desired_width(w));
+                    });
+                });
+                row.col(|ui| {
+                    ui.push_id(i, |ui| {
+                        let mut choices = p.choices.join(", ");
+                        let w = ui.available_width().max(40.0);
+                        if ui.add(egui::TextEdit::singleline(&mut choices).desired_width(w)).changed() {
+                            p.choices = choices.split(',').map(|c| c.trim().to_string()).filter(|c| !c.is_empty()).collect();
+                        }
+                    });
+                });
+                row.col(|ui| {
+                    ui.push_id(i, |ui| {
+                        ui.checkbox(&mut p.number, "");
+                    });
+                });
+                row.col(|ui| {
+                    if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
+                        steps.push(Step::DeleteParameter(i, p.name.clone()));
+                    }
+                });
+                menu.end_at(row_ui, &[row.response().rect]);
             });
         });
         ui.add_space(6.0);
@@ -153,43 +223,153 @@ pub fn template_pane(session: &mut Session, ui: &mut egui::Ui) -> bool {
                     steps.push(Step::AddFormula);
                 }
             });
-            egui::ScrollArea::horizontal().id_salt("template_formulas_scroll").auto_shrink([false, true]).show(ui, |ui| {
-                egui::Grid::new("template_formulas").striped(true).num_columns(6).spacing([10.0, 4.0]).show(ui, |ui| {
-                    for h in [tr("Name"), tr("Label"), tr("Unit"), tr("Formula"), tr("Value"), ""] {
-                        ui.label(RichText::new(h).strong());
-                    }
-                    ui.end_row();
-                    for (i, f) in prj.template.formulas.iter_mut().enumerate() {
-                        let menu = row_menu::begin(ui, ("formula", row_menu::content(f)));
-                        ui.add_sized([100.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut f.name));
-                        ui.add_sized([160.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut f.label));
-                        ui.add_sized([40.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut f.unit));
-                        ui.add_sized([320.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut f.formula).hint_text(tr("e.g. round(POWER_KW * 2, 1)")));
-                        ui.label(defaults.get(&f.name).cloned().unwrap_or_default());
-                        if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
-                            steps.push(Step::DeleteFormula(i, f.name.clone()));
-                        }
-                        ui.end_row();
-                        menu.end(ui);
+            let form_cols = [
+                Column::new("name", tr("Name")),
+                Column::new("label", tr("Label")),
+                Column::new("unit", tr("Unit")),
+                Column::new("formula", tr("Formula")),
+                Column::new("value", tr("Value")),
+                Column::new("actions", "").fixed(32.0),
+            ];
+            let mut form_table = Table::new(ui, "template_formulas", &form_cols).max_height(260.0);
+            let form_vals: Vec<String> = prj.template.formulas.iter().map(|f| defaults.get(&f.name).cloned().unwrap_or_default()).collect();
+            if form_table.fit_all_requested() {
+                form_table.fit_all_content(ui, |col| -> Vec<&str> {
+                    match col {
+                        0 => prj.template.formulas.iter().take(500).map(|f| f.name.as_str()).collect(),
+                        1 => prj.template.formulas.iter().take(500).map(|f| f.label.as_str()).collect(),
+                        2 => prj.template.formulas.iter().take(500).map(|f| f.unit.as_str()).collect(),
+                        3 => prj.template.formulas.iter().take(500).map(|f| f.formula.as_str()).collect(),
+                        4 => form_vals.iter().take(500).map(String::as_str).collect(),
+                        _ => Vec::new(),
                     }
                 });
+            } else if let Some(col) = form_table.auto_size_column() {
+                match col {
+                    0 => form_table.fit_content(ui, col, prj.template.formulas.iter().map(|f| f.name.as_str())),
+                    1 => form_table.fit_content(ui, col, prj.template.formulas.iter().map(|f| f.label.as_str())),
+                    2 => form_table.fit_content(ui, col, prj.template.formulas.iter().map(|f| f.unit.as_str())),
+                    3 => form_table.fit_content(ui, col, prj.template.formulas.iter().map(|f| f.formula.as_str())),
+                    4 => form_table.fit_content(ui, col, form_vals.iter().map(String::as_str)),
+                    _ => {}
+                }
+            }
+            let mut form_order: Vec<usize> = (0..prj.template.formulas.len()).collect();
+            if let Some(sort) = form_table.sort() {
+                form_order.sort_by(|&a, &b| {
+                    let cell = |i: usize| match sort.column {
+                        0 => prj.template.formulas[i].name.as_str(),
+                        1 => prj.template.formulas[i].label.as_str(),
+                        2 => prj.template.formulas[i].unit.as_str(),
+                        3 => prj.template.formulas[i].formula.as_str(),
+                        4 => form_vals[i].as_str(),
+                        _ => "",
+                    };
+                    sort.compare(cell(a), cell(b))
+                });
+            }
+            form_table.show(ui, form_order.len(), |_, _| {}, |row_ui, mut row| {
+                let i = form_order[row.index()];
+                let f = &mut prj.template.formulas[i];
+                let menu = row_menu::begin(row_ui, ("formula", row_menu::content(f)));
+                row.col(|ui| {
+                    ui.push_id(i, |ui| {
+                        let w = ui.available_width().max(40.0);
+                        ui.add(egui::TextEdit::singleline(&mut f.name).desired_width(w));
+                    });
+                });
+                row.col(|ui| {
+                    ui.push_id(i, |ui| {
+                        let w = ui.available_width().max(40.0);
+                        ui.add(egui::TextEdit::singleline(&mut f.label).desired_width(w));
+                    });
+                });
+                row.col(|ui| {
+                    ui.push_id(i, |ui| {
+                        let w = ui.available_width().max(32.0);
+                        ui.add(egui::TextEdit::singleline(&mut f.unit).desired_width(w));
+                    });
+                });
+                row.col(|ui| {
+                    ui.push_id(i, |ui| {
+                        let w = ui.available_width().max(40.0);
+                        ui.add(egui::TextEdit::singleline(&mut f.formula).hint_text(tr("e.g. round(POWER_KW * 2, 1)")).desired_width(w));
+                    });
+                });
+                row.col(|ui| {
+                    ui.add(egui::Label::new(&form_vals[i]).truncate()).on_hover_text(&form_vals[i]);
+                });
+                row.col(|ui| {
+                    if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
+                        steps.push(Step::DeleteFormula(i, f.name.clone()));
+                    }
+                });
+                menu.end_at(row_ui, &[row.response().rect]);
             });
         });
         ui.add_space(6.0);
         openecraft_ui::ui_kit::card(ui, |ui| {
             openecraft_ui::ui_kit::card_header(ui, tr("Page conditions"));
-            egui::ScrollArea::horizontal().id_salt("template_pages_scroll").auto_shrink([false, true]).show(ui, |ui| {
-                egui::Grid::new("template_pages").striped(true).num_columns(3).spacing([10.0, 4.0]).show(ui, |ui| {
-                    for h in [tr("Page"), tr("Description"), tr("Condition")] {
-                        ui.label(RichText::new(h).strong());
+            let page_cols = [
+                Column::new("page", tr("Page")),
+                Column::new("description", tr("Description")),
+                Column::new("condition", tr("Condition")),
+            ];
+            let mut page_table = Table::new(ui, "template_pages", &page_cols).max_height(260.0);
+            let page_count = session.prj.pages.len().min(prj.conditions.len());
+            if page_table.fit_all_requested() {
+                page_table.fit_all_content(ui, |col| -> Vec<&str> {
+                    match col {
+                        0 => session.prj.pages.iter().take(page_count).take(500).map(|pg| pg.name.as_str()).collect(),
+                        1 => session.prj.pages.iter().take(page_count).take(500).map(|pg| pg.description.as_str()).collect(),
+                        _ => prj.conditions.iter().take(page_count).take(500).map(String::as_str).collect(),
                     }
-                    ui.end_row();
-                    for (pg, condition) in session.prj.pages.iter().zip(&mut prj.conditions) {
-                        ui.label(&pg.name);
-                        ui.label(&pg.description);
-                        ui.add_sized([200.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(condition).hint_text(tr("always")));
-                        ui.end_row();
-                    }
+                });
+            } else if let Some(col) = page_table.auto_size_column() {
+                match col {
+                    0 => page_table.fit_content(ui, col, session.prj.pages.iter().take(page_count).map(|pg| pg.name.as_str())),
+                    1 => page_table.fit_content(ui, col, session.prj.pages.iter().take(page_count).map(|pg| pg.description.as_str())),
+                    _ => page_table.fit_content(ui, col, prj.conditions.iter().take(page_count).map(String::as_str)),
+                }
+            }
+            let mut page_order: Vec<usize> = (0..page_count).collect();
+            if let Some(sort) = page_table.sort() {
+                page_order.sort_by(|&a, &b| {
+                    let cell = |i: usize| match sort.column {
+                        0 => session.prj.pages[i].name.as_str(),
+                        1 => session.prj.pages[i].description.as_str(),
+                        _ => prj.conditions[i].as_str(),
+                    };
+                    sort.compare(cell(a), cell(b))
+                });
+            }
+            let page_wrap = page_table.wrap();
+            page_table.show_wrapped(ui, page_order.len(), |ui, widths, base_height| {
+                let font = egui::TextStyle::Body.resolve(ui.style());
+                page_order.iter().map(|&i| {
+                    let pg = &session.prj.pages[i];
+                    [pg.name.as_str(), pg.description.as_str()].iter().enumerate().fold(base_height, |h, (c, txt)| {
+                        let Some(&w) = widths.get(c) else { return h };
+                        h.max(wrapped_cell_height(ui, txt, &font, w))
+                    })
+                }).collect()
+            }, |_, _| {}, |_, mut row| {
+                let i = page_order[row.index()];
+                let pg = &session.prj.pages[i];
+                let condition = &mut prj.conditions[i];
+                row.col(|ui| {
+                    let label = if page_wrap { egui::Label::new(&pg.name).wrap() } else { egui::Label::new(&pg.name).truncate() };
+                    ui.add(label).on_hover_text(&pg.name);
+                });
+                row.col(|ui| {
+                    let label = if page_wrap { egui::Label::new(&pg.description).wrap() } else { egui::Label::new(&pg.description).truncate() };
+                    ui.add(label).on_hover_text(&pg.description);
+                });
+                row.col(|ui| {
+                    ui.push_id(i, |ui| {
+                        let w = ui.available_width().max(40.0);
+                        ui.add(egui::TextEdit::singleline(condition).hint_text(tr("always")).desired_width(w));
+                    });
                 });
             });
         });

@@ -13,6 +13,7 @@ use openecraft_i18n::{tr, tr_fmt};
 use openecraft_integration::integration::{self, Change, Connector, Direction, Field, Preview, Profile, CONNECTORS};
 use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::row_menu::{self, Offered};
+use openecraft_ui::table::{Column, Table, wrapped_cell_height};
 use serde_json::json;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -268,37 +269,89 @@ fn changes(prj: &Project, st: &mut IntegrationUi, ui: &mut egui::Ui, actions: &m
     if p.conflicts() > 0 {
         ui.colored_label(ui.visuals().warn_fg_color, tr("⚠ Conflicts: changed in the project and in the other system since the last export; checked conflicts are overwritten"));
     }
-    egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
-        egui::Grid::new("integration_changes").striped(true).num_columns(6).show(ui, |ui| {
-            ui.label("");
-            for h in [tr("Object"), tr("Field"), tr("In the project"), tr("Imported"), ""] {
-                ui.label(RichText::new(h).strong());
-            }
-            ui.end_row();
-            for (i, ch) in p.changes.iter().enumerate() {
-                let menu = row_menu::begin(ui, ("change", row_menu::content(ch)));
-                let mut on = imp.checked.contains(&i);
-                if ui.checkbox(&mut on, "").offered_switch(tr("Select"), &mut on).changed() {
-                    if on {
-                        imp.checked.insert(i);
-                    } else {
-                        imp.checked.remove(&i);
-                    }
-                }
-                let key = if ch.key.is_empty() { prj.info.name.clone() } else { ch.key.replace('|', " – ") };
-                ui.label(format!("{} {}", ch.target.title(), key));
-                ui.label(ch.field.title());
-                ui.label(&ch.old);
-                ui.label(RichText::new(&ch.new).color(crate::style::changed()));
-                if ch.conflict {
-                    ui.colored_label(ui.visuals().warn_fg_color, tr("⚠ conflict"));
-                } else {
-                    ui.label("");
-                }
-                ui.end_row();
-                menu.end(ui);
+    let cols = [
+        Column::new("select", "").fixed(28.0),
+        Column::new("object", tr("Object")),
+        Column::new("field", tr("Field")),
+        Column::new("old", tr("In the project")),
+        Column::new("new", tr("Imported")),
+        Column::new("conflict", "").fixed(84.0),
+    ];
+    let mut table = Table::new(ui, "integration_changes", &cols);
+    let objs: Vec<String> = p.changes.iter().map(|ch| {
+        let key = if ch.key.is_empty() { prj.info.name.clone() } else { ch.key.replace('|', " – ") };
+        format!("{} {}", ch.target.title(), key)
+    }).collect();
+    if table.fit_all_requested() {
+        table.fit_all_content(ui, |col| -> Vec<&str> {
+            match col {
+                1 => objs.iter().take(500).map(String::as_str).collect(),
+                2 => p.changes.iter().take(500).map(|ch| ch.field.title()).collect(),
+                3 => p.changes.iter().take(500).map(|ch| ch.old.as_str()).collect(),
+                4 => p.changes.iter().take(500).map(|ch| ch.new.as_str()).collect(),
+                _ => Vec::new(),
             }
         });
+    } else if let Some(col) = table.auto_size_column() {
+        match col {
+            1 => table.fit_content(ui, col, objs.iter().map(String::as_str)),
+            2 => table.fit_content(ui, col, p.changes.iter().map(|ch| ch.field.title())),
+            3 => table.fit_content(ui, col, p.changes.iter().map(|ch| ch.old.as_str())),
+            4 => table.fit_content(ui, col, p.changes.iter().map(|ch| ch.new.as_str())),
+            _ => {}
+        }
+    }
+    let mut order: Vec<usize> = (0..p.changes.len()).collect();
+    if let Some(sort) = table.sort() {
+        order.sort_by(|&a, &b| {
+            let cell = |i: usize| match sort.column {
+                1 => objs[i].as_str(),
+                2 => p.changes[i].field.title(),
+                3 => p.changes[i].old.as_str(),
+                4 => p.changes[i].new.as_str(),
+                _ => "",
+            };
+            sort.compare(cell(a), cell(b))
+        });
+    }
+    let wrap = table.wrap();
+    table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
+        let font = egui::TextStyle::Body.resolve(ui.style());
+        order.iter().map(|&i| {
+            let ch = &p.changes[i];
+            [(1, objs[i].as_str()), (2, ch.field.title()), (3, ch.old.as_str()), (4, ch.new.as_str())].into_iter().fold(base_height, |h, (c, txt)| {
+                let Some(&w) = widths.get(c) else { return h };
+                h.max(wrapped_cell_height(ui, txt, &font, w))
+            })
+        }).collect()
+    }, |_, _| {}, |row_ui, mut row| {
+        let i = order[row.index()];
+        let ch = &p.changes[i];
+        let menu = row_menu::begin(row_ui, ("change", row_menu::content(ch)));
+        let cell_label = |ui: &mut egui::Ui, rt: RichText, tip: &str| {
+            let label = if wrap { egui::Label::new(rt).wrap() } else { egui::Label::new(rt).truncate() };
+            ui.add(label).on_hover_text(tip);
+        };
+        row.col(|ui| {
+            let mut on = imp.checked.contains(&i);
+            if ui.checkbox(&mut on, "").offered_switch(tr("Select"), &mut on).changed() {
+                if on {
+                    imp.checked.insert(i);
+                } else {
+                    imp.checked.remove(&i);
+                }
+            }
+        });
+        row.col(|ui| cell_label(ui, RichText::new(&objs[i]), &objs[i]));
+        row.col(|ui| cell_label(ui, RichText::new(ch.field.title()), ch.field.title()));
+        row.col(|ui| cell_label(ui, RichText::new(&ch.old), &ch.old));
+        row.col(|ui| cell_label(ui, RichText::new(&ch.new).color(crate::style::changed()), &ch.new));
+        row.col(|ui| {
+            if ch.conflict {
+                ui.colored_label(ui.visuals().warn_fg_color, tr("⚠ conflict"));
+            }
+        });
+        menu.end_at(row_ui, &[row.response().rect]);
     });
 }
 
@@ -369,62 +422,103 @@ fn linked(prj: &Project, ui: &mut egui::Ui) {
         ui.label(tr("No data of other systems imported yet."));
         return;
     }
-    egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
+    egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
         if !i.items.is_empty() {
             ui.label(RichText::new(tr("Parts")).strong());
-            egui::Grid::new("integration_items").striped(true).num_columns(10).show(ui, |ui| {
-                for f in [Field::PartNumber, Field::ErpNumber, Field::ItemId, Field::Revision, Field::Lifecycle, Field::Stock, Field::LeadTime, Field::OrderStatus, Field::Ordered, Field::Delivery] {
-                    ui.label(RichText::new(f.title()).strong());
-                }
-                ui.end_row();
-                let num = |v: Option<f32>| v.map(integration::fmt_number).unwrap_or_default();
-                for (part, l) in &i.items {
-                    ui.label(part);
-                    ui.label(&l.erp_number);
-                    ui.label(&l.item_id);
-                    ui.label(&l.revision);
-                    if integration::blocked_state(&l.lifecycle) {
-                        ui.colored_label(ui.visuals().warn_fg_color, format!("⚠ {}", l.lifecycle));
-                    } else {
-                        ui.label(&l.lifecycle);
-                    }
-                    ui.label(num(l.stock));
-                    ui.label(l.lead_time.map(|d| d.to_string()).unwrap_or_default());
-                    ui.label(&l.order_status);
-                    ui.label(num(l.ordered));
-                    ui.label(&l.delivery);
-                    ui.end_row();
+            let fields = [Field::PartNumber, Field::ErpNumber, Field::ItemId, Field::Revision, Field::Lifecycle, Field::Stock, Field::LeadTime, Field::OrderStatus, Field::Ordered, Field::Delivery];
+            let cols: Vec<Column> = fields.iter().map(|f| Column::new(f.code(), f.title())).collect();
+            let num = |v: Option<f32>| v.map(integration::fmt_number).unwrap_or_default();
+            let rows: Vec<([String; 10], bool)> = i.items.iter().map(|(part, l)| {
+                let blocked = integration::blocked_state(&l.lifecycle);
+                let lc = if blocked { format!("⚠ {}", l.lifecycle) } else { l.lifecycle.clone() };
+                ([part.clone(), l.erp_number.clone(), l.item_id.clone(), l.revision.clone(), lc, num(l.stock), l.lead_time.map(|d| d.to_string()).unwrap_or_default(), l.order_status.clone(), num(l.ordered), l.delivery.clone()], blocked)
+            }).collect();
+            let mut table = Table::new(ui, "integration_items", &cols).max_height(280.0);
+            if table.fit_all_requested() {
+                table.fit_all_content(ui, |col| -> Vec<&str> {
+                    rows.iter().take(500).map(|(r, _)| r[col].as_str()).collect()
+                });
+            } else if let Some(col) = table.auto_size_column() {
+                table.fit_content(ui, col, rows.iter().map(|(r, _)| r[col].as_str()));
+            }
+            let mut order: Vec<usize> = (0..rows.len()).collect();
+            if let Some(sort) = table.sort() {
+                order.sort_by(|&a, &b| sort.compare(&rows[a].0[sort.column], &rows[b].0[sort.column]));
+            }
+            let wrap = table.wrap();
+            table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
+                let font = egui::TextStyle::Body.resolve(ui.style());
+                order.iter().map(|&idx| {
+                    rows[idx].0.iter().enumerate().fold(base_height, |h, (c, txt)| {
+                        let Some(&w) = widths.get(c) else { return h };
+                        h.max(wrapped_cell_height(ui, txt, &font, w))
+                    })
+                }).collect()
+            }, |_, _| {}, |_, mut row| {
+                let (ref cells, blocked) = rows[order[row.index()]];
+                for (c, txt) in cells.iter().enumerate() {
+                    row.col(|ui| {
+                        let rt = if c == 4 && blocked { RichText::new(txt).color(ui.visuals().warn_fg_color) } else { RichText::new(txt) };
+                        let label = if wrap { egui::Label::new(rt).wrap() } else { egui::Label::new(rt).truncate() };
+                        ui.add(label).on_hover_text(txt);
+                    });
                 }
             });
             ui.add_space(8.0);
         }
         if !i.page_links.is_empty() || !i.documents.is_empty() || !i.project.is_default() {
             ui.label(RichText::new(tr("Documents")).strong());
-            egui::Grid::new("integration_docs").striped(true).num_columns(4).show(ui, |ui| {
-                for f in [Field::Document, Field::DocumentNumber, Field::Revision, Field::State] {
-                    ui.label(RichText::new(f.title()).strong());
-                }
-                ui.end_row();
-                let project = (prj.info.name.clone(), &i.project);
-                // Pages in project order, then the links of older files that belong to no page.
-                let pages = prj.pages.iter().zip(i.links_of_pages(&prj.pages)).filter_map(|(p, d)| d.map(|d| (openecraft_core::structure::page_full_name(p), d)));
-                let unplaced = i.unplaced_links(&prj.pages).into_iter().map(|(k, v, why)| {
-                    let name = match why {
-                        integration::Unplaced::NoPage => tr_fmt!("{} (no page)", k),
-                        integration::Unplaced::SeveralPages => tr_fmt!("{} (several pages)", k),
-                        integration::Unplaced::Replaced => tr_fmt!("{} (older link)", k),
-                    };
-                    (name, v)
+            let project = (prj.info.name.clone(), &i.project);
+            // Pages in project order, then the links of older files that belong to no page.
+            let pages = prj.pages.iter().zip(i.links_of_pages(&prj.pages)).filter_map(|(p, d)| d.map(|d| (openecraft_core::structure::page_full_name(p), d)));
+            let unplaced = i.unplaced_links(&prj.pages).into_iter().map(|(k, v, why)| {
+                let name = match why {
+                    integration::Unplaced::NoPage => tr_fmt!("{} (no page)", k),
+                    integration::Unplaced::SeveralPages => tr_fmt!("{} (several pages)", k),
+                    integration::Unplaced::Replaced => tr_fmt!("{} (older link)", k),
+                };
+                (name, v)
+            });
+            let docs: Vec<[String; 4]> = std::iter::once(project)
+                .chain(pages)
+                .chain(unplaced)
+                .filter(|(_, d)| !d.is_default())
+                .map(|(name, d)| [name, d.number.clone(), d.revision.clone(), d.state.clone()])
+                .collect();
+            let cols = [
+                Column::new("doc", Field::Document.title()),
+                Column::new("num", Field::DocumentNumber.title()),
+                Column::new("rev", Field::Revision.title()),
+                Column::new("state", Field::State.title()),
+            ];
+            let mut table = Table::new(ui, "integration_docs", &cols).max_height(260.0);
+            if table.fit_all_requested() {
+                table.fit_all_content(ui, |col| -> Vec<&str> {
+                    docs.iter().take(500).map(|d| d[col].as_str()).collect()
                 });
-                for (name, d) in std::iter::once(project).chain(pages).chain(unplaced) {
-                    if d.is_default() {
-                        continue;
-                    }
-                    ui.label(name);
-                    ui.label(&d.number);
-                    ui.label(&d.revision);
-                    ui.label(&d.state);
-                    ui.end_row();
+            } else if let Some(col) = table.auto_size_column() {
+                table.fit_content(ui, col, docs.iter().map(|d| d[col].as_str()));
+            }
+            let mut order: Vec<usize> = (0..docs.len()).collect();
+            if let Some(sort) = table.sort() {
+                order.sort_by(|&a, &b| sort.compare(&docs[a][sort.column], &docs[b][sort.column]));
+            }
+            let wrap = table.wrap();
+            table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
+                let font = egui::TextStyle::Body.resolve(ui.style());
+                order.iter().map(|&idx| {
+                    docs[idx].iter().enumerate().fold(base_height, |h, (c, txt)| {
+                        let Some(&w) = widths.get(c) else { return h };
+                        h.max(wrapped_cell_height(ui, txt, &font, w))
+                    })
+                }).collect()
+            }, |_, _| {}, |_, mut row| {
+                let cells = &docs[order[row.index()]];
+                for txt in cells {
+                    row.col(|ui| {
+                        let label = if wrap { egui::Label::new(txt).wrap() } else { egui::Label::new(txt).truncate() };
+                        ui.add(label).on_hover_text(txt);
+                    });
                 }
             });
         }
@@ -437,23 +531,48 @@ fn log(prj: &Project, ui: &mut egui::Ui) {
         ui.label(tr("Nothing exchanged yet."));
         return;
     }
-    egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
-        egui::Grid::new("integration_log").striped(true).num_columns(5).show(ui, |ui| {
-            for h in [tr("Date"), tr("Connector"), tr("Direction"), tr("Count"), tr("Conflicts")] {
-                ui.label(RichText::new(h).strong());
-            }
-            ui.end_row();
-            for e in log.iter().rev() {
-                ui.label(&e.date);
-                ui.label(integration::connector(&e.connector).map(|c| c.system.title()).unwrap_or(e.connector.as_str()));
-                ui.label(match e.direction {
-                    Direction::Export => tr("Export"),
-                    Direction::Import => tr("Import"),
-                });
-                ui.label(e.count.to_string());
-                ui.label(if e.conflicts > 0 { e.conflicts.to_string() } else { String::new() });
-                ui.end_row();
-            }
+    let cols = [
+        Column::new("date", tr("Date")),
+        Column::new("connector", tr("Connector")),
+        Column::new("direction", tr("Direction")),
+        Column::new("count", tr("Count")),
+        Column::new("conflicts", tr("Conflicts")),
+    ];
+    let rows: Vec<[String; 5]> = log.iter().rev().map(|e| [
+        e.date.clone(),
+        integration::connector(&e.connector).map(|c| c.system.title()).unwrap_or(e.connector.as_str()).to_string(),
+        match e.direction { Direction::Export => tr("Export"), Direction::Import => tr("Import") }.to_string(),
+        e.count.to_string(),
+        if e.conflicts > 0 { e.conflicts.to_string() } else { String::new() },
+    ]).collect();
+    let mut table = Table::new(ui, "integration_log", &cols);
+    if table.fit_all_requested() {
+        table.fit_all_content(ui, |col| -> Vec<&str> {
+            rows.iter().take(500).map(|r| r[col].as_str()).collect()
         });
+    } else if let Some(col) = table.auto_size_column() {
+        table.fit_content(ui, col, rows.iter().map(|r| r[col].as_str()));
+    }
+    let mut order: Vec<usize> = (0..rows.len()).collect();
+    if let Some(sort) = table.sort() {
+        order.sort_by(|&a, &b| sort.compare(&rows[a][sort.column], &rows[b][sort.column]));
+    }
+    let wrap = table.wrap();
+    table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
+        let font = egui::TextStyle::Body.resolve(ui.style());
+        order.iter().map(|&idx| {
+            rows[idx].iter().enumerate().fold(base_height, |h, (c, txt)| {
+                let Some(&w) = widths.get(c) else { return h };
+                h.max(wrapped_cell_height(ui, txt, &font, w))
+            })
+        }).collect()
+    }, |_, _| {}, |_, mut row| {
+        let cells = &rows[order[row.index()]];
+        for txt in cells {
+            row.col(|ui| {
+                let label = if wrap { egui::Label::new(txt).wrap() } else { egui::Label::new(txt).truncate() };
+                ui.add(label).on_hover_text(txt);
+            });
+        }
     });
 }

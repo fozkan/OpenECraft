@@ -11,7 +11,7 @@ use openecraft_core::macros::{available, MacroKind, MacroLibrary};
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::row_menu;
-use egui::RichText;
+use openecraft_ui::table::{Column, Table, wrapped_cell_height};
 use configurations::{configuration_step, configurations_card, Act, Asked};
 use serde_json::json;
 use std::collections::BTreeSet;
@@ -139,35 +139,82 @@ pub fn config_pane(session: &mut Session, plugins: &Plugins, lib: &MacroLibrary,
                         steps.push(Step::AddOption);
                     }
                 });
-                egui::ScrollArea::horizontal().id_salt("cfgoptions_scroll").auto_shrink([false, true]).show(ui, |ui| {
-                    egui::Grid::new("cfgoptions").striped(true).num_columns(4).spacing([10.0, 4.0]).show(ui, |ui| {
-                        for h in [tr("Name"), tr("Choices (separated by commas)"), tr("Value"), ""] {
-                            ui.label(RichText::new(h).strong());
+                let opt_cols = [
+                    Column::new("name", tr("Name")),
+                    Column::new("choices", tr("Choices (separated by commas)")),
+                    Column::new("value", tr("Value")),
+                    Column::new("actions", "").fixed(32.0),
+                ];
+                let mut opt_table = Table::new(ui, "cfgoptions", &opt_cols).max_height(260.0);
+                let opt_choices: Vec<String> = cfg.options.iter().map(|o| o.choices.join(", ")).collect();
+                if opt_table.fit_all_requested() {
+                    opt_table.fit_all_content(ui, |col| -> Vec<&str> {
+                        match col {
+                            0 => cfg.options.iter().take(500).map(|o| o.name.as_str()).collect(),
+                            1 => opt_choices.iter().take(500).map(String::as_str).collect(),
+                            2 => cfg.options.iter().take(500).map(|o| o.value.as_str()).collect(),
+                            _ => Vec::new(),
                         }
-                        ui.end_row();
-                        for (i, o) in cfg.options.iter_mut().enumerate() {
-                            let menu = row_menu::begin(ui, ("option", row_menu::content(o)));
-                            ui.add(openecraft_ui::ui_kit::text_field(ui, &mut o.name, 110.0));
+                    });
+                } else if let Some(col) = opt_table.auto_size_column() {
+                    match col {
+                        0 => opt_table.fit_content(ui, col, cfg.options.iter().map(|o| o.name.as_str())),
+                        1 => opt_table.fit_content(ui, col, opt_choices.iter().map(String::as_str)),
+                        2 => opt_table.fit_content(ui, col, cfg.options.iter().map(|o| o.value.as_str())),
+                        _ => {}
+                    }
+                }
+                let mut opt_order: Vec<usize> = (0..cfg.options.len()).collect();
+                if let Some(sort) = opt_table.sort() {
+                    opt_order.sort_by(|&a, &b| {
+                        let cell = |i: usize| match sort.column {
+                            0 => cfg.options[i].name.as_str(),
+                            1 => opt_choices[i].as_str(),
+                            2 => cfg.options[i].value.as_str(),
+                            _ => "",
+                        };
+                        sort.compare(cell(a), cell(b))
+                    });
+                }
+                opt_table.show(ui, opt_order.len(), |_, _| {}, |row_ui, mut row| {
+                    let i = opt_order[row.index()];
+                    let o = &mut cfg.options[i];
+                    let menu = row_menu::begin(row_ui, ("option", row_menu::content(o)));
+                    row.col(|ui| {
+                        ui.push_id(i, |ui| {
+                            let w = ui.available_width().max(40.0);
+                            ui.add(openecraft_ui::ui_kit::text_field(ui, &mut o.name, w));
+                        });
+                    });
+                    row.col(|ui| {
+                        ui.push_id(i, |ui| {
                             let mut choices = o.choices.join(", ");
-                            if ui.add(openecraft_ui::ui_kit::text_field(ui, &mut choices, 220.0)).changed() {
+                            let w = ui.available_width().max(40.0);
+                            if ui.add(openecraft_ui::ui_kit::text_field(ui, &mut choices, w)).changed() {
                                 o.choices = choices.split(',').map(|c| c.trim().to_string()).filter(|c| !c.is_empty()).collect();
                             }
+                        });
+                    });
+                    row.col(|ui| {
+                        ui.push_id(i, |ui| {
+                            let w = ui.available_width().max(40.0);
                             if o.choices.is_empty() {
-                                ui.add(openecraft_ui::ui_kit::text_field(ui, &mut o.value, 120.0));
+                                ui.add(openecraft_ui::ui_kit::text_field(ui, &mut o.value, w));
                             } else {
-                                egui::ComboBox::from_id_salt(("cfgval", i)).selected_text(o.value.clone()).show_ui(ui, |ui| {
+                                egui::ComboBox::from_id_salt(("cfgval", i)).width(w).selected_text(o.value.clone()).show_ui(ui, |ui| {
                                     for c in &o.choices {
                                         ui.selectable_value(&mut o.value, c.clone(), c);
                                     }
                                 });
                             }
-                            if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
-                                steps.push(Step::RemoveOption(i, shown.options[i].name.clone()));
-                            }
-                            ui.end_row();
-                            menu.end(ui);
+                        });
+                    });
+                    row.col(|ui| {
+                        if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
+                            steps.push(Step::RemoveOption(i, shown.options[i].name.clone()));
                         }
                     });
+                    menu.end_at(row_ui, &[row.response().rect]);
                 });
             });
             ui.add_space(6.0);
@@ -180,36 +227,117 @@ pub fn config_pane(session: &mut Session, plugins: &Plugins, lib: &MacroLibrary,
                 if page_macros.is_empty() {
                     ui.weak(tr("The macro library has no macro of a whole page (Macros › Save page as macro…)."));
                 }
-                egui::ScrollArea::horizontal().id_salt("cfgrules_scroll").auto_shrink([false, true]).show(ui, |ui| {
-                    egui::Grid::new("cfgrules").striped(true).num_columns(6).spacing([10.0, 4.0]).show(ui, |ui| {
-                        for h in ["", tr("Macro"), tr("Variant"), tr("Values (KEY=value; …)"), tr("Condition (OPTION=value & …)"), ""] {
-                            ui.label(RichText::new(h).strong());
-                        }
-                        ui.end_row();
-                        for (i, r) in cfg.rules.iter_mut().enumerate() {
-                            let menu = row_menu::begin(ui, ("rule", row_menu::content(r)));
-                            ui.label(format!("{}", i + 1));
-                            egui::ComboBox::from_id_salt(("cfgmacro", i)).selected_text(r.macro_name.clone()).width(150.0).show_ui(ui, |ui| {
-                                for (name, _) in &page_macros {
-                                    ui.selectable_value(&mut r.macro_name, name.clone(), name);
-                                }
-                            });
-                            let variants = page_macros.iter().find(|m| m.0 == r.macro_name).map(|m| m.1.clone()).unwrap_or_default();
-                            egui::ComboBox::from_id_salt(("cfgvar", i)).selected_text(if r.variant.is_empty() { variants.first().cloned().unwrap_or_default() } else { r.variant.clone() }).width(50.0).show_ui(ui, |ui| {
-                                for (vi, v) in variants.iter().enumerate() {
-                                    let value = if vi == 0 { String::new() } else { v.clone() };
-                                    ui.selectable_value(&mut r.variant, value, v);
-                                }
-                            });
-                            ui.add(egui::TextEdit::singleline(&mut r.values).hint_text(tr("e.g. NAME=Pump; POWER={POWER}")).desired_width(220.0));
-                            ui.add(egui::TextEdit::singleline(&mut r.condition).hint_text(tr("e.g. STARTER=DOL")).desired_width(170.0));
-                            if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
-                                steps.push(Step::RemoveRule(i, shown.rules[i].clone()));
-                            }
-                            ui.end_row();
-                            menu.end(ui);
+                let rule_cols = [
+                    Column::new("num", "").fixed(32.0),
+                    Column::new("macro", tr("Macro")),
+                    Column::new("variant", tr("Variant")),
+                    Column::new("values", tr("Values (KEY=value; …)")),
+                    Column::new("condition", tr("Condition (OPTION=value & …)")),
+                    Column::new("actions", "").fixed(32.0),
+                ];
+                let mut rule_table = Table::new(ui, "cfgrules", &rule_cols).max_height(260.0);
+                let rule_variants: Vec<String> = cfg.rules.iter().map(|r| {
+                    if r.variant.is_empty() {
+                        page_macros.iter().find(|m| m.0 == r.macro_name).and_then(|m| m.1.first()).cloned().unwrap_or_default()
+                    } else {
+                        r.variant.clone()
+                    }
+                }).collect();
+                if rule_table.fit_all_requested() {
+                    rule_table.fit_all_content(ui, |col| -> Vec<&str> {
+                        match col {
+                            1 => cfg.rules.iter().take(500).map(|r| r.macro_name.as_str()).collect(),
+                            2 => rule_variants.iter().take(500).map(String::as_str).collect(),
+                            3 => cfg.rules.iter().take(500).map(|r| r.values.as_str()).collect(),
+                            4 => cfg.rules.iter().take(500).map(|r| r.condition.as_str()).collect(),
+                            _ => Vec::new(),
                         }
                     });
+                } else if let Some(col) = rule_table.auto_size_column() {
+                    match col {
+                        1 => rule_table.fit_content(ui, col, cfg.rules.iter().map(|r| r.macro_name.as_str())),
+                        2 => rule_table.fit_content(ui, col, rule_variants.iter().map(String::as_str)),
+                        3 => rule_table.fit_content(ui, col, cfg.rules.iter().map(|r| r.values.as_str())),
+                        4 => rule_table.fit_content(ui, col, cfg.rules.iter().map(|r| r.condition.as_str())),
+                        _ => {}
+                    }
+                }
+                let mut rule_order: Vec<usize> = (0..cfg.rules.len()).collect();
+                if let Some(sort) = rule_table.sort() {
+                    rule_order.sort_by(|&a, &b| {
+                        let cell = |i: usize| match sort.column {
+                            1 => cfg.rules[i].macro_name.as_str(),
+                            2 => rule_variants[i].as_str(),
+                            3 => cfg.rules[i].values.as_str(),
+                            4 => cfg.rules[i].condition.as_str(),
+                            _ => "",
+                        };
+                        sort.compare(cell(a), cell(b))
+                    });
+                }
+                let rule_wrap = rule_table.wrap();
+                rule_table.show_wrapped(ui, rule_order.len(), |ui, widths, base_height| {
+                    let font = egui::TextStyle::Body.resolve(ui.style());
+                    let pad_x = (ui.spacing().button_padding.x * 2.0 + 4.0).max(8.0);
+                    let pad_y = (ui.spacing().button_padding.y * 2.0 + 4.0).max(6.0);
+                    rule_order.iter().map(|&i| {
+                        let r = &shown.rules[i];
+                        [(3, r.values.as_str()), (4, r.condition.as_str())].into_iter().fold(base_height, |h, (c, txt)| {
+                            let Some(&w) = widths.get(c) else { return h };
+                            h.max(wrapped_cell_height(ui, txt, &font, (w - pad_x).max(16.0)) + pad_y)
+                        })
+                    }).collect()
+                }, |_, _| {}, |row_ui, mut row| {
+                    let i = rule_order[row.index()];
+                    let r = &mut cfg.rules[i];
+                    let menu = row_menu::begin(row_ui, ("rule", row_menu::content(r)));
+                    row.col(|ui| {
+                        ui.label(format!("{}", i + 1));
+                    });
+                    row.col(|ui| {
+                        let w = ui.available_width().max(40.0);
+                        egui::ComboBox::from_id_salt(("cfgmacro", i)).selected_text(r.macro_name.clone()).width(w).show_ui(ui, |ui| {
+                            for (name, _) in &page_macros {
+                                ui.selectable_value(&mut r.macro_name, name.clone(), name);
+                            }
+                        });
+                    });
+                    row.col(|ui| {
+                        let w = ui.available_width().max(40.0);
+                        let variants = page_macros.iter().find(|m| m.0 == r.macro_name).map(|m| m.1.clone()).unwrap_or_default();
+                        egui::ComboBox::from_id_salt(("cfgvar", i)).selected_text(if r.variant.is_empty() { variants.first().cloned().unwrap_or_default() } else { r.variant.clone() }).width(w).show_ui(ui, |ui| {
+                            for (vi, v) in variants.iter().enumerate() {
+                                let value = if vi == 0 { String::new() } else { v.clone() };
+                                ui.selectable_value(&mut r.variant, value, v);
+                            }
+                        });
+                    });
+                    row.col(|ui| {
+                        ui.push_id(i, |ui| {
+                            let w = ui.available_width().max(40.0);
+                            if rule_wrap {
+                                ui.add(egui::TextEdit::multiline(&mut r.values).hint_text(tr("e.g. NAME=Pump; POWER={POWER}")).desired_width(w).desired_rows(1));
+                            } else {
+                                ui.add(egui::TextEdit::singleline(&mut r.values).hint_text(tr("e.g. NAME=Pump; POWER={POWER}")).desired_width(w));
+                            }
+                        });
+                    });
+                    row.col(|ui| {
+                        ui.push_id(i, |ui| {
+                            let w = ui.available_width().max(40.0);
+                            if rule_wrap {
+                                ui.add(egui::TextEdit::multiline(&mut r.condition).hint_text(tr("e.g. STARTER=DOL")).desired_width(w).desired_rows(1));
+                            } else {
+                                ui.add(egui::TextEdit::singleline(&mut r.condition).hint_text(tr("e.g. STARTER=DOL")).desired_width(w));
+                            }
+                        });
+                    });
+                    row.col(|ui| {
+                        if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
+                            steps.push(Step::RemoveRule(i, shown.rules[i].clone()));
+                        }
+                    });
+                    menu.end_at(row_ui, &[row.response().rect]);
                 });
             });
             ui.add_space(6.0);

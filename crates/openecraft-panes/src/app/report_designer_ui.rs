@@ -18,6 +18,7 @@ use openecraft_core::table::Table;
 use openecraft_i18n::{lang, tr, tr_const, tr_fmt, with_lang, Lang};
 use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::row_menu;
+use openecraft_ui::table::{Column as UiColumn, Table as UiTable};
 use std::borrow::Cow;
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -440,43 +441,112 @@ fn aggregate_title(a: Option<&Aggregate>) -> &str {
 
 fn columns_ui(ui: &mut egui::Ui, columns: &mut Vec<ReportColumn>) {
     let (mut remove, mut up) = (None, None);
-    let grid = |ui: &mut egui::Ui| {
-        for h in [tr_const!("Header"), tr_const!("Format"), tr_const!("Width"), tr_const!("Aggregate"), tr_const!("Optional"), tr_const!("Device tags"), tr_const!("Device links")] {
-            ui.strong(tr(h));
-        }
-        ui.label("");
-        ui.label("");
-        ui.end_row();
-        for (i, c) in columns.iter_mut().enumerate() {
-            let menu = row_menu::begin(ui, ("column", row_menu::content(c)));
-            let mut header = c.header.to_string();
-            if ui.add(openecraft_ui::ui_kit::text_field(ui, &mut header, 140.0)).changed() {
-                c.header = Cow::Owned(header);
+    let cols = [
+        UiColumn::new("header", tr(tr_const!("Header"))),
+        UiColumn::new("format", tr(tr_const!("Format"))),
+        UiColumn::new("width", tr(tr_const!("Width"))),
+        UiColumn::new("aggregate", tr(tr_const!("Aggregate"))),
+        UiColumn::new("optional", tr(tr_const!("Optional"))).fixed(58.0),
+        UiColumn::new("tags", tr(tr_const!("Device tags"))).fixed(76.0),
+        UiColumn::new("links", tr(tr_const!("Device links"))).fixed(76.0),
+        UiColumn::new("actions", "").fixed(56.0),
+    ];
+    let mut table = UiTable::new(ui, "report_designer_columns", &cols).max_height(260.0);
+    let widths_txt: Vec<String> = columns.iter().map(|c| format!("{:.1}", c.width)).collect();
+    if table.fit_all_requested() {
+        table.fit_all_content(ui, |col| -> Vec<&str> {
+            match col {
+                0 => columns.iter().take(500).map(|c| c.header.as_ref()).collect(),
+                1 => columns.iter().take(500).map(|c| c.format.as_str()).collect(),
+                2 => widths_txt.iter().take(500).map(String::as_str).collect(),
+                3 => columns.iter().take(500).map(|c| aggregate_title(c.aggregate.as_ref())).collect(),
+                _ => Vec::new(),
             }
-            ui.add(egui::TextEdit::singleline(&mut c.format).code_editor().desired_width(220.0));
-            ui.add(egui::DragValue::new(&mut c.width).range(0.0..=20.0).clamp_existing_to_range(false).speed(0.1));
+        });
+    } else if let Some(col) = table.auto_size_column() {
+        match col {
+            0 => table.fit_content(ui, col, columns.iter().map(|c| c.header.as_ref())),
+            1 => table.fit_content(ui, col, columns.iter().map(|c| c.format.as_str())),
+            2 => table.fit_content(ui, col, widths_txt.iter().map(String::as_str)),
+            3 => table.fit_content(ui, col, columns.iter().map(|c| aggregate_title(c.aggregate.as_ref()))),
+            _ => {}
+        }
+    }
+    let mut order: Vec<usize> = (0..columns.len()).collect();
+    let sorted = table.sort().is_some();
+    if let Some(sort) = table.sort() {
+        order.sort_by(|&a, &b| {
+            let cell = |i: usize| match sort.column {
+                0 => columns[i].header.as_ref(),
+                1 => columns[i].format.as_str(),
+                2 => widths_txt[i].as_str(),
+                3 => aggregate_title(columns[i].aggregate.as_ref()),
+                _ => "",
+            };
+            sort.compare(cell(a), cell(b))
+        });
+    }
+    table.show(ui, order.len(), |_, _| {}, |row_ui, mut row| {
+        let i = order[row.index()];
+        let c = &mut columns[i];
+        let menu = row_menu::begin(row_ui, ("column", row_menu::content(c)));
+        row.col(|ui| {
+            ui.push_id(i, |ui| {
+                let mut header = c.header.to_string();
+                let w = ui.available_width().max(40.0);
+                if ui.add(openecraft_ui::ui_kit::text_field(ui, &mut header, w)).changed() {
+                    c.header = Cow::Owned(header);
+                }
+            });
+        });
+        row.col(|ui| {
+            ui.push_id(i, |ui| {
+                let w = ui.available_width().max(40.0);
+                ui.add(egui::TextEdit::singleline(&mut c.format).code_editor().desired_width(w));
+            });
+        });
+        row.col(|ui| {
+            ui.push_id(i, |ui| {
+                ui.add(egui::DragValue::new(&mut c.width).range(0.0..=20.0).clamp_existing_to_range(false).speed(0.1));
+            });
+        });
+        row.col(|ui| {
+            let w = ui.available_width().max(40.0);
             let shown = aggregate_title(c.aggregate.as_ref()).to_string();
-            egui::ComboBox::from_id_salt(("report_designer_aggregate", i)).selected_text(shown).show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt(("report_designer_aggregate", i)).width(w).selected_text(shown).show_ui(ui, |ui| {
                 ui.selectable_value(&mut c.aggregate, None, aggregate_title(None));
                 for a in Aggregate::ALL {
                     ui.selectable_value(&mut c.aggregate, Some(a.clone()), a.title());
                 }
             });
-            ui.checkbox(&mut c.optional, "").on_hover_text(tr("Left out when it is empty in every row"));
-            ui.checkbox(&mut c.tags, "").on_hover_text(tr("The column holds device tags"));
-            ui.checkbox(&mut c.device_links, "").on_hover_text(tr("Each device tag of the column links to its device on a report page"));
-            if ui.add_enabled_ui(i > 0, |ui| icons::button(ui, Icon::Previous, tr("Move up"))).inner.clicked() {
-                up = Some(i);
-            }
-            if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
-                remove = Some(i);
-            }
-            ui.end_row();
-            menu.end(ui);
-        }
-    };
-    // Wider than a pane at the side of the window.
-    egui::ScrollArea::horizontal().id_salt("report_designer_columns_scroll").show(ui, |ui| egui::Grid::new("report_designer_columns").num_columns(9).striped(true).show(ui, grid));
+        });
+        row.col(|ui| {
+            ui.push_id(i, |ui| {
+                ui.checkbox(&mut c.optional, "").on_hover_text(tr("Left out when it is empty in every row"));
+            });
+        });
+        row.col(|ui| {
+            ui.push_id(i, |ui| {
+                ui.checkbox(&mut c.tags, "").on_hover_text(tr("The column holds device tags"));
+            });
+        });
+        row.col(|ui| {
+            ui.push_id(i, |ui| {
+                ui.checkbox(&mut c.device_links, "").on_hover_text(tr("Each device tag of the column links to its device on a report page"));
+            });
+        });
+        row.col(|ui| {
+            ui.horizontal(|ui| {
+                if ui.add_enabled_ui(!sorted && i > 0, |ui| icons::button(ui, Icon::Previous, tr("Move up"))).inner.clicked() {
+                    up = Some(i);
+                }
+                if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
+                    remove = Some(i);
+                }
+            });
+        });
+        menu.end_at(row_ui, &[row.response().rect]);
+    });
     if let Some(i) = up {
         columns.swap(i - 1, i);
     }

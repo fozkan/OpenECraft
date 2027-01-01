@@ -17,6 +17,7 @@ use openecraft_core::text_fields::{plant, Format};
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::row_menu::{self, Offered};
+use openecraft_ui::table::{Column, Table, wrapped_cell_height};
 
 #[derive(Default, Clone, Copy, PartialEq, Eq)]
 pub enum Tab {
@@ -587,48 +588,158 @@ fn field_network(session: &Session, fu: &mut FieldUi, ui: &mut egui::Ui, f: &mut
             openecraft_ui::ui_kit::card_header(ui, tr("Segments"));
             let mut remove = None;
             let lengths: Vec<f32> = f.segments.iter().map(|s| f.segment_length(s)).collect();
-            egui::ScrollArea::horizontal().id_salt("fsegs_scroll").auto_shrink([false, true]).show(ui, |ui| {
-                egui::Grid::new("fsegs").striped(true).spacing([6.0, 4.0]).show(ui, |ui| {
-                    for h in [tr("Name"), tr("From"), tr("To"), tr("Kind"), tr("Width × height (mm)"), tr("Classes"), tr("Divider"), tr("Reserve"), tr("Length"), tr("Bend radius"), tr("Part"), tr("Closed segment"), tr("Fill"), ""] {
-                        ui.label(RichText::new(h).strong());
+            let cols = [
+                Column::new("name", tr("Name")),
+                Column::new("from", tr("From")),
+                Column::new("to", tr("To")),
+                Column::new("kind", tr("Kind")),
+                Column::new("size", tr("Width × height (mm)")),
+                Column::new("classes", tr("Classes")),
+                Column::new("divider", tr("Divider")).fixed(54.0),
+                Column::new("reserve", tr("Reserve")),
+                Column::new("length", tr("Length")),
+                Column::new("bend", tr("Bend radius")),
+                Column::new("part", tr("Part")),
+                Column::new("closed", tr("Closed segment")).fixed(64.0),
+                Column::new("fill", tr("Fill")),
+                Column::new("actions", "").fixed(32.0),
+            ];
+            let mut table = Table::new(ui, "fsegs", &cols).max_height(260.0);
+            let seg_names: Vec<String> = f.segments.iter().map(|s| if s.name.is_empty() { format!("S{}", s.id) } else { s.name.clone() }).collect();
+            let seg_a: Vec<String> = f.segments.iter().map(|s| f.node_name(s.a)).collect();
+            let seg_b: Vec<String> = f.segments.iter().map(|s| f.node_name(s.b)).collect();
+            let seg_sizes: Vec<String> = f.segments.iter().map(|s| format!("{:.0} × {:.0}", s.width, s.height)).collect();
+            let seg_lens: Vec<String> = f.segments.iter().enumerate().map(|(i, s)| format!("{:.1} m", if s.length == 0.0 { lengths[i] } else { s.length })).collect();
+            let seg_fills: Vec<String> = f.segments.iter().map(|s| match fill(s.id) {
+                Some(u) => match u.fill(s) {
+                    Some(x) => tr_fmt!("{} cables, {} %", u.cables.len(), format!("{x:.0}")),
+                    None => tr_fmt!("{} cables", u.cables.len()),
+                },
+                None => "–".to_string(),
+            }).collect();
+            if table.fit_all_requested() {
+                table.fit_all_content(ui, |col| -> Vec<&str> {
+                    match col {
+                        0 => seg_names.iter().take(500).map(String::as_str).collect(),
+                        1 => seg_a.iter().take(500).map(String::as_str).collect(),
+                        2 => seg_b.iter().take(500).map(String::as_str).collect(),
+                        3 => f.segments.iter().take(500).map(|s| s.kind.title()).collect(),
+                        4 => seg_sizes.iter().take(500).map(String::as_str).collect(),
+                        5 => f.segments.iter().take(500).map(|s| if s.classes == 0 { tr("all") } else { tr("some") }).collect(),
+                        8 => seg_lens.iter().take(500).map(String::as_str).collect(),
+                        10 => f.segments.iter().take(500).map(|s| s.part.as_str()).collect(),
+                        12 => seg_fills.iter().take(500).map(String::as_str).collect(),
+                        _ => Vec::new(),
                     }
-                    ui.end_row();
-                    for (i, s) in f.segments.iter_mut().enumerate() {
-                        let menu = row_menu::begin(ui, ("segment", s.id));
-                        ui.add(egui::TextEdit::singleline(&mut s.name).desired_width(50.0).hint_text(format!("S{}", s.id)));
-                        node_combo(ui, ("fa", i), &mut s.a);
-                        node_combo(ui, ("fb", i), &mut s.b);
-                        egui::ComboBox::from_id_salt(("fk", i)).selected_text(s.kind.title()).show_ui(ui, |ui| {
-                            for k in SegmentKind::ALL {
-                                ui.selectable_value(&mut s.kind, k, k.title());
-                            }
-                        });
+                });
+            } else if let Some(col) = table.auto_size_column() {
+                match col {
+                    0 => table.fit_content(ui, col, seg_names.iter().map(String::as_str)),
+                    1 => table.fit_content(ui, col, seg_a.iter().map(String::as_str)),
+                    2 => table.fit_content(ui, col, seg_b.iter().map(String::as_str)),
+                    3 => table.fit_content(ui, col, f.segments.iter().map(|s| s.kind.title())),
+                    4 => table.fit_content(ui, col, seg_sizes.iter().map(String::as_str)),
+                    5 => table.fit_content(ui, col, f.segments.iter().map(|s| if s.classes == 0 { tr("all") } else { tr("some") })),
+                    8 => table.fit_content(ui, col, seg_lens.iter().map(String::as_str)),
+                    10 => table.fit_content(ui, col, f.segments.iter().map(|s| s.part.as_str())),
+                    12 => table.fit_content(ui, col, seg_fills.iter().map(String::as_str)),
+                    _ => {}
+                }
+            }
+            let mut order: Vec<usize> = (0..f.segments.len()).collect();
+            if let Some(sort) = table.sort() {
+                order.sort_by(|&a, &b| {
+                    let cell = |i: usize| match sort.column {
+                        0 => seg_names[i].as_str(),
+                        1 => seg_a[i].as_str(),
+                        2 => seg_b[i].as_str(),
+                        3 => f.segments[i].kind.title(),
+                        4 => seg_sizes[i].as_str(),
+                        5 => if f.segments[i].classes == 0 { tr("all") } else { tr("some") },
+                        8 => seg_lens[i].as_str(),
+                        10 => f.segments[i].part.as_str(),
+                        12 => seg_fills[i].as_str(),
+                        _ => "",
+                    };
+                    sort.compare(cell(a), cell(b))
+                });
+            }
+            table.show(ui, order.len(), |_, _| {}, |row_ui, mut row| {
+                let i = order[row.index()];
+                let s = &mut f.segments[i];
+                let menu = row_menu::begin(row_ui, ("segment", s.id));
+                row.col(|ui| {
+                    ui.push_id(s.id, |ui| {
+                        let w = ui.available_width().max(40.0);
+                        ui.add(egui::TextEdit::singleline(&mut s.name).desired_width(w).hint_text(format!("S{}", s.id)));
+                    });
+                });
+                row.col(|ui| { node_combo(ui, ("fa", i), &mut s.a); });
+                row.col(|ui| { node_combo(ui, ("fb", i), &mut s.b); });
+                row.col(|ui| {
+                    let w = ui.available_width().max(40.0);
+                    egui::ComboBox::from_id_salt(("fk", i)).width(w).selected_text(s.kind.title()).show_ui(ui, |ui| {
+                        for k in SegmentKind::ALL {
+                            ui.selectable_value(&mut s.kind, k, k.title());
+                        }
+                    });
+                });
+                row.col(|ui| {
+                    ui.push_id(s.id, |ui| {
                         ui.horizontal(|ui| {
                             ui.add(egui::DragValue::new(&mut s.width).speed(5.0).range(0.0..=2000.0).clamp_existing_to_range(false));
                             ui.add(egui::DragValue::new(&mut s.height).speed(5.0).range(0.0..=500.0).clamp_existing_to_range(false));
                         });
+                    });
+                });
+                row.col(|ui| {
+                    ui.push_id(s.id, |ui| {
                         ui.menu_button(if s.classes == 0 { tr("all") } else { tr("some") }, |ui| classes_ui(ui, &mut s.classes));
-                        ui.checkbox(&mut s.divider, "");
+                    });
+                });
+                row.col(|ui| {
+                    ui.push_id(s.id, |ui| { ui.checkbox(&mut s.divider, ""); });
+                });
+                row.col(|ui| {
+                    ui.push_id(s.id, |ui| {
                         ui.add(egui::DragValue::new(&mut s.reserve).speed(1.0).range(0.0..=90.0).clamp_existing_to_range(false).suffix(" %"));
+                    });
+                });
+                row.col(|ui| {
+                    ui.push_id(s.id, |ui| {
                         ui.add(egui::DragValue::new(&mut s.length).speed(0.1).range(0.0..=10000.0).clamp_existing_to_range(false).suffix(" m").custom_formatter(|v, _| if v == 0.0 { format!("{:.1} m", lengths[i]) } else { format!("{v:.1} m") }))
                             .on_hover_text(tr("0 = from the node positions"));
+                    });
+                });
+                row.col(|ui| {
+                    ui.push_id(s.id, |ui| {
                         ui.add(egui::DragValue::new(&mut s.bend_radius).speed(5.0).range(0.0..=2000.0).clamp_existing_to_range(false).suffix(" mm"));
-                        ui.add(egui::TextEdit::singleline(&mut s.part).desired_width(90.0).hint_text(tr("part number")));
+                    });
+                });
+                row.col(|ui| {
+                    ui.push_id(s.id, |ui| {
+                        let w = ui.available_width().max(40.0);
+                        ui.add(egui::TextEdit::singleline(&mut s.part).desired_width(w).hint_text(tr("part number")));
+                    });
+                });
+                row.col(|ui| {
+                    ui.push_id(s.id, |ui| {
                         ui.checkbox(&mut s.closed, "").on_hover_text(tr("Closed: nothing is routed along it"));
-                        match fill(s.id) {
-                            Some(u) => ui.label(match u.fill(s) {
-                                Some(x) => tr_fmt!("{} cables, {} %", u.cables.len(), format!("{x:.0}")),
-                                None => tr_fmt!("{} cables", u.cables.len()),
-                            }),
-                            None => ui.weak("–"),
-                        };
-                        if gated(ui, on, true, |ui| icons::button(ui, Icon::Delete, tr("Remove"))).clicked() {
-                            remove = Some((i, s.id));
-                        }
-                        ui.end_row();
-                        menu.end(ui);
+                    });
+                });
+                row.col(|ui| {
+                    if seg_fills[i] == "–" {
+                        ui.weak("–");
+                    } else {
+                        ui.add(egui::Label::new(&seg_fills[i]).truncate()).on_hover_text(&seg_fills[i]);
                     }
                 });
+                row.col(|ui| {
+                    if gated(ui, on, true, |ui| icons::button(ui, Icon::Delete, tr("Remove"))).clicked() {
+                        remove = Some((i, s.id));
+                    }
+                });
+                menu.end_at(row_ui, &[row.response().rect]);
             });
             steps.extend(remove.map(|(i, id)| Step::RemoveSegment(i, id)));
             if f.segments.is_empty() {
@@ -700,29 +811,66 @@ fn field_cables(session: &Session, fu: &mut FieldUi, ui: &mut egui::Ui, steps: &
             if plan.cables.is_empty() {
                 ui.weak(tr("No field cables: place the enclosures and field devices at nodes of the route network."));
             }
-            egui::ScrollArea::horizontal().id_salt("fcab").auto_shrink([false, true]).show(ui, |ui| {
-                egui::Grid::new("fcables").striped(true).spacing([8.0, 4.0]).show(ui, |ui| {
-                    for h in [tr("Cable"), tr("From"), tr("To"), tr("Class"), tr("Route"), tr("Length"), tr("Cut length"), tr("Status")] {
-                        ui.label(RichText::new(h).strong());
+            let cols = [
+                Column::new("cable", tr("Cable")),
+                Column::new("from", tr("From")),
+                Column::new("to", tr("To")),
+                Column::new("class", tr("Class")),
+                Column::new("route", tr("Route")),
+                Column::new("length", tr("Length")),
+                Column::new("cut", tr("Cut length")),
+                Column::new("status", tr("Status")),
+            ];
+            let mut table = Table::new(ui, "fcables", &cols).max_height(280.0);
+            let rows_txt: Vec<[String; 8]> = plan.cables.iter().map(|c| [
+                c.cable.clone(),
+                c.ends[0].clone(),
+                c.ends[1].clone(),
+                c.class.title().to_string(),
+                c.segments.iter().map(|&s| f.segment_name(s)).collect::<Vec<_>>().join(" › "),
+                if c.routed() { format!("{:.1} m", c.length) } else { "–".into() },
+                if c.routed() { format!("{:.1} m", c.cut) } else { "–".into() },
+                c.status_text(),
+            ]).collect();
+            if table.fit_all_requested() {
+                table.fit_all_content(ui, |col| -> Vec<&str> {
+                    rows_txt.iter().take(500).map(|r| r[col].as_str()).collect()
+                });
+            } else if let Some(col) = table.auto_size_column() {
+                table.fit_content(ui, col, rows_txt.iter().map(|r| r[col].as_str()));
+            }
+            let mut order: Vec<usize> = (0..plan.cables.len()).collect();
+            if let Some(sort) = table.sort() {
+                order.sort_by(|&a, &b| sort.compare(&rows_txt[a][sort.column], &rows_txt[b][sort.column]));
+            }
+            let wrap = table.wrap();
+            table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
+                let font = egui::TextStyle::Body.resolve(ui.style());
+                order.iter().map(|&i| {
+                    rows_txt[i].iter().enumerate().fold(base_height, |h, (col, txt)| {
+                        let Some(&w) = widths.get(col) else { return h };
+                        h.max(wrapped_cell_height(ui, txt, &font, w))
+                    })
+                }).collect()
+            }, |_, _| {}, |_, mut row| {
+                let i = order[row.index()];
+                let c = &plan.cables[i];
+                let cells = &rows_txt[i];
+                row.col(|ui| {
+                    if ui.selectable_label(fu.cable.as_deref() == Some(c.cable.as_str()), RichText::new(&c.cable).monospace()).clicked() {
+                        select = Some(c.cable.clone());
                     }
-                    ui.end_row();
-                    for c in &plan.cables {
-                        if ui.selectable_label(fu.cable.as_deref() == Some(c.cable.as_str()), RichText::new(&c.cable).monospace()).clicked() {
-                            select = Some(c.cable.clone());
-                        }
-                        ui.label(&c.ends[0]);
-                        ui.label(&c.ends[1]);
-                        ui.label(c.class.title());
-                        ui.label(c.segments.iter().map(|&s| f.segment_name(s)).collect::<Vec<_>>().join(" › "));
-                        ui.label(if c.routed() { format!("{:.1} m", c.length) } else { "–".into() });
-                        ui.label(if c.routed() { format!("{:.1} m", c.cut) } else { "–".into() });
-                        if c.routed() {
-                            ui.label(c.status_text());
-                        } else {
-                            ui.colored_label(crate::style::error(), c.status_text());
-                        }
-                        ui.end_row();
-                    }
+                });
+                for col in 1..7 {
+                    row.col(|ui| {
+                        let label = if wrap { egui::Label::new(&cells[col]).wrap() } else { egui::Label::new(&cells[col]).truncate() };
+                        ui.add(label).on_hover_text(&cells[col]);
+                    });
+                }
+                row.col(|ui| {
+                    let rt = if c.routed() { RichText::new(&cells[7]) } else { RichText::new(&cells[7]).color(crate::style::error()) };
+                    let label = if wrap { egui::Label::new(rt).wrap() } else { egui::Label::new(rt).truncate() };
+                    ui.add(label).on_hover_text(&cells[7]);
                 });
             });
         });
@@ -815,31 +963,92 @@ fn field_bonding(session: &Session, ui: &mut egui::Ui, field: &mut Field, steps:
     let mut remove = None;
     egui::ScrollArea::vertical().id_salt("fbond_pane").auto_shrink([false, false]).show(ui, |ui| {
         openecraft_ui::ui_kit::card(ui, |ui| {
-            egui::ScrollArea::horizontal().id_salt("fbonds_scroll").auto_shrink([false, true]).show(ui, |ui| {
-                egui::Grid::new("fbonds").striped(true).spacing([6.0, 4.0]).show(ui, |ui| {
-                    for h in [tr("From"), tr("To"), tr("Kind"), tr("Cross-section"), tr("Length"), tr("Part"), ""] {
-                        ui.label(RichText::new(h).strong());
-                    }
-                    ui.end_row();
-                    for (i, b) in field.bonds.iter_mut().enumerate() {
-                        let menu = row_menu::begin(ui, ("bond", b.id));
-                        point_combo(ui, ("fba", i), &mut b.a);
-                        point_combo(ui, ("fbb", i), &mut b.b);
-                        egui::ComboBox::from_id_salt(("fbk", i)).selected_text(b.kind.title()).show_ui(ui, |ui| {
-                            for k in BondKind::ALL {
-                                ui.selectable_value(&mut b.kind, k, k.title());
-                            }
-                        });
-                        ui.add(egui::TextEdit::singleline(&mut b.cross_section).desired_width(40.0).hint_text("mm²"));
-                        ui.add(egui::DragValue::new(&mut b.length).speed(0.1).range(0.0..=1000.0).clamp_existing_to_range(false).suffix(" m"));
-                        ui.add(egui::TextEdit::singleline(&mut b.part).desired_width(90.0).hint_text(tr("part number")));
-                        if gated(ui, on, true, |ui| icons::button(ui, Icon::Delete, tr("Remove"))).clicked() {
-                            remove = Some((i, b.id));
-                        }
-                        ui.end_row();
-                        menu.end(ui);
+            let cols = [
+                Column::new("from", tr("From")),
+                Column::new("to", tr("To")),
+                Column::new("kind", tr("Kind")),
+                Column::new("cross_section", tr("Cross-section")),
+                Column::new("length", tr("Length")),
+                Column::new("part", tr("Part")),
+                Column::new("actions", "").fixed(32.0),
+            ];
+            let mut table = Table::new(ui, "fbonds", &cols).max_height(240.0);
+            let lens: Vec<String> = field.bonds.iter().map(|b| format!("{:.1} m", b.length)).collect();
+            if table.fit_all_requested() {
+                table.fit_all_content(ui, |col| -> Vec<&str> {
+                    match col {
+                        0 => field.bonds.iter().take(500).map(|b| b.a.as_str()).collect(),
+                        1 => field.bonds.iter().take(500).map(|b| b.b.as_str()).collect(),
+                        2 => field.bonds.iter().take(500).map(|b| b.kind.title()).collect(),
+                        3 => field.bonds.iter().take(500).map(|b| b.cross_section.as_str()).collect(),
+                        4 => lens.iter().take(500).map(String::as_str).collect(),
+                        5 => field.bonds.iter().take(500).map(|b| b.part.as_str()).collect(),
+                        _ => Vec::new(),
                     }
                 });
+            } else if let Some(col) = table.auto_size_column() {
+                match col {
+                    0 => table.fit_content(ui, col, field.bonds.iter().map(|b| b.a.as_str())),
+                    1 => table.fit_content(ui, col, field.bonds.iter().map(|b| b.b.as_str())),
+                    2 => table.fit_content(ui, col, field.bonds.iter().map(|b| b.kind.title())),
+                    3 => table.fit_content(ui, col, field.bonds.iter().map(|b| b.cross_section.as_str())),
+                    4 => table.fit_content(ui, col, lens.iter().map(String::as_str)),
+                    5 => table.fit_content(ui, col, field.bonds.iter().map(|b| b.part.as_str())),
+                    _ => {}
+                }
+            }
+            let mut order: Vec<usize> = (0..field.bonds.len()).collect();
+            if let Some(sort) = table.sort() {
+                order.sort_by(|&a, &b| {
+                    let cell = |i: usize| match sort.column {
+                        0 => field.bonds[i].a.as_str(),
+                        1 => field.bonds[i].b.as_str(),
+                        2 => field.bonds[i].kind.title(),
+                        3 => field.bonds[i].cross_section.as_str(),
+                        4 => lens[i].as_str(),
+                        5 => field.bonds[i].part.as_str(),
+                        _ => "",
+                    };
+                    sort.compare(cell(a), cell(b))
+                });
+            }
+            table.show(ui, order.len(), |_, _| {}, |row_ui, mut row| {
+                let i = order[row.index()];
+                let b = &mut field.bonds[i];
+                let menu = row_menu::begin(row_ui, ("bond", b.id));
+                row.col(|ui| { point_combo(ui, ("fba", i), &mut b.a); });
+                row.col(|ui| { point_combo(ui, ("fbb", i), &mut b.b); });
+                row.col(|ui| {
+                    let w = ui.available_width().max(40.0);
+                    egui::ComboBox::from_id_salt(("fbk", i)).width(w).selected_text(b.kind.title()).show_ui(ui, |ui| {
+                        for k in BondKind::ALL {
+                            ui.selectable_value(&mut b.kind, k, k.title());
+                        }
+                    });
+                });
+                row.col(|ui| {
+                    ui.push_id(b.id, |ui| {
+                        let w = ui.available_width().max(32.0);
+                        ui.add(egui::TextEdit::singleline(&mut b.cross_section).desired_width(w).hint_text("mm²"));
+                    });
+                });
+                row.col(|ui| {
+                    ui.push_id(b.id, |ui| {
+                        ui.add(egui::DragValue::new(&mut b.length).speed(0.1).range(0.0..=1000.0).clamp_existing_to_range(false).suffix(" m"));
+                    });
+                });
+                row.col(|ui| {
+                    ui.push_id(b.id, |ui| {
+                        let w = ui.available_width().max(40.0);
+                        ui.add(egui::TextEdit::singleline(&mut b.part).desired_width(w).hint_text(tr("part number")));
+                    });
+                });
+                row.col(|ui| {
+                    if gated(ui, on, true, |ui| icons::button(ui, Icon::Delete, tr("Remove"))).clicked() {
+                        remove = Some((i, b.id));
+                    }
+                });
+                menu.end_at(row_ui, &[row.response().rect]);
             });
         });
         ui.add_space(6.0);
@@ -876,24 +1085,73 @@ fn field_accessories(session: &Session, fu: &mut FieldUi, ui: &mut egui::Ui, fie
     });
     let mut remove = None;
     openecraft_ui::ui_kit::card(ui, |ui| {
-        egui::ScrollArea::both().id_salt("facc").auto_shrink([false, false]).show(ui, |ui| {
-            egui::Grid::new("faccs").striped(true).spacing([6.0, 4.0]).show(ui, |ui| {
-                for h in [tr("Cable"), tr("End"), tr("Kind"), tr("Part"), tr("Quantity"), ""] {
-                    ui.label(RichText::new(h).strong());
+        if session.prj.field.accessories.is_empty() {
+            ui.weak(tr("No accessories: glands, connectors, shield clamps … go into the bill of materials and are checked against the cable."));
+        } else {
+            let cols = [
+                Column::new("cable", tr("Cable")),
+                Column::new("end", tr("End")),
+                Column::new("kind", tr("Kind")),
+                Column::new("part", tr("Part")),
+                Column::new("qty", tr("Quantity")),
+                Column::new("actions", "").fixed(32.0),
+            ];
+            let mut table = Table::new(ui, "faccs", &cols);
+            let counts: Vec<String> = field.accessories.iter().map(|a| a.count.to_string()).collect();
+            if table.fit_all_requested() {
+                table.fit_all_content(ui, |col| -> Vec<&str> {
+                    match col {
+                        0 => field.accessories.iter().take(500).map(|a| a.cable.as_str()).collect(),
+                        1 => field.accessories.iter().take(500).map(|a| if a.at.is_empty() { tr("both ends") } else { a.at.as_str() }).collect(),
+                        2 => field.accessories.iter().take(500).map(|a| a.kind.title()).collect(),
+                        3 => field.accessories.iter().take(500).map(|a| a.part.as_str()).collect(),
+                        4 => counts.iter().take(500).map(String::as_str).collect(),
+                        _ => Vec::new(),
+                    }
+                });
+            } else if let Some(col) = table.auto_size_column() {
+                match col {
+                    0 => table.fit_content(ui, col, field.accessories.iter().map(|a| a.cable.as_str())),
+                    1 => table.fit_content(ui, col, field.accessories.iter().map(|a| if a.at.is_empty() { tr("both ends") } else { a.at.as_str() })),
+                    2 => table.fit_content(ui, col, field.accessories.iter().map(|a| a.kind.title())),
+                    3 => table.fit_content(ui, col, field.accessories.iter().map(|a| a.part.as_str())),
+                    4 => table.fit_content(ui, col, counts.iter().map(String::as_str)),
+                    _ => {}
                 }
-                ui.end_row();
-                for (i, a) in field.accessories.iter_mut().enumerate() {
-                    let menu = row_menu::begin(ui, ("accessory", a.id));
-                    egui::ComboBox::from_id_salt(("fac", i)).width(80.0).selected_text(a.cable.as_str()).show_ui(ui, |ui| {
+            }
+            let mut order: Vec<usize> = (0..field.accessories.len()).collect();
+            if let Some(sort) = table.sort() {
+                order.sort_by(|&a, &b| {
+                    let cell = |i: usize| match sort.column {
+                        0 => field.accessories[i].cable.as_str(),
+                        1 => if field.accessories[i].at.is_empty() { tr("both ends") } else { field.accessories[i].at.as_str() },
+                        2 => field.accessories[i].kind.title(),
+                        3 => field.accessories[i].part.as_str(),
+                        4 => counts[i].as_str(),
+                        _ => "",
+                    };
+                    sort.compare(cell(a), cell(b))
+                });
+            }
+            table.show(ui, order.len(), |_, _| {}, |row_ui, mut row| {
+                let i = order[row.index()];
+                let a = &mut field.accessories[i];
+                let menu = row_menu::begin(row_ui, ("accessory", a.id));
+                row.col(|ui| {
+                    let w = ui.available_width().max(40.0);
+                    egui::ComboBox::from_id_salt(("fac", i)).width(w).selected_text(a.cable.as_str()).show_ui(ui, |ui| {
                         for c in &cables {
                             if ui.selectable_label(a.cable == *c, c).clicked() {
                                 a.cable.set(c.clone());
                             }
                         }
                     });
+                });
+                row.col(|ui| {
                     let shown = if a.at.is_empty() { tr("both ends").to_string() } else { a.at.clone() };
                     let mut at = a.at.clone();
-                    egui::ComboBox::from_id_salt(("fae", i)).width(90.0).selected_text(shown).show_ui(ui, |ui| {
+                    let w = ui.available_width().max(40.0);
+                    egui::ComboBox::from_id_salt(("fae", i)).width(w).selected_text(shown).show_ui(ui, |ui| {
                         ui.selectable_value(&mut at, String::new(), tr("both ends"));
                         for e in ends(&a.cable).into_iter().flatten() {
                             ui.selectable_value(&mut at, e.clone(), e);
@@ -902,24 +1160,34 @@ fn field_accessories(session: &Session, fu: &mut FieldUi, ui: &mut egui::Ui, fie
                     if at != a.at {
                         a.set_at(at);
                     }
-                    egui::ComboBox::from_id_salt(("fak", i)).selected_text(a.kind.title()).show_ui(ui, |ui| {
+                });
+                row.col(|ui| {
+                    let w = ui.available_width().max(40.0);
+                    egui::ComboBox::from_id_salt(("fak", i)).width(w).selected_text(a.kind.title()).show_ui(ui, |ui| {
                         for k in AccessoryKind::ALL {
                             ui.selectable_value(&mut a.kind, k, k.title());
                         }
                     });
-                    ui.add(openecraft_ui::ui_kit::text_field(ui, &mut a.part, 110.0).hint_text(tr("part number")));
-                    ui.add(egui::DragValue::new(&mut a.count).range(1..=999).clamp_existing_to_range(false));
+                });
+                row.col(|ui| {
+                    ui.push_id(a.id, |ui| {
+                        let w = ui.available_width().max(40.0);
+                        ui.add(openecraft_ui::ui_kit::text_field(ui, &mut a.part, w).hint_text(tr("part number")));
+                    });
+                });
+                row.col(|ui| {
+                    ui.push_id(a.id, |ui| {
+                        ui.add(egui::DragValue::new(&mut a.count).range(1..=999).clamp_existing_to_range(false));
+                    });
+                });
+                row.col(|ui| {
                     if gated(ui, on, true, |ui| icons::button(ui, Icon::Delete, tr("Remove"))).clicked() {
                         remove = Some((i, a.id));
                     }
-                    ui.end_row();
-                    menu.end(ui);
-                }
+                });
+                menu.end_at(row_ui, &[row.response().rect]);
             });
-            if session.prj.field.accessories.is_empty() {
-                ui.weak(tr("No accessories: glands, connectors, shield clamps … go into the bill of materials and are checked against the cable."));
-            }
-        });
+        }
     });
     steps.extend(remove.map(|(i, id)| Step::RemoveAccessory(i, id)));
 }

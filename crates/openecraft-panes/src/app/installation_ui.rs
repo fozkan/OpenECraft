@@ -7,6 +7,7 @@
 
 use super::buildings_ui::{At, Step, Target};
 use openecraft_ui::row_menu::{self, Offered};
+use openecraft_ui::table::{Column, Table, wrapped_cell_height};
 use crate::panel_ui::site_plan;
 use egui::{vec2, RichText};
 use openecraft_core::analysis::Analysis;
@@ -198,48 +199,125 @@ impl InstallationUi {
         ui.weak(tr("From the schematic: the devices behind each protective device, their connections and cables; the lengths of the 3D routes."));
         let supply = inst::Supply::of(prj, &an.netlist, &an.connections);
         let limit = openecraft_core::rules::limits(prj).voltage_drop;
-        egui::Grid::new("instcircuits").num_columns(6).striped(true).spacing([8.0, 4.0]).show(ui, |ui| {
-            for h in [tr("Circuit"), tr("Devices"), tr("Cables"), tr("Length"), tr("Voltage drop"), tr("From the supply")] {
-                ui.label(RichText::new(h).weak());
+        let cols = [
+            Column::new("circuit", tr("Circuit")),
+            Column::new("devices", tr("Devices")),
+            Column::new("cables", tr("Cables")),
+            Column::new("length", tr("Length")),
+            Column::new("drop", tr("Voltage drop")),
+            Column::new("supply", tr("From the supply")),
+        ];
+        let mut table = Table::new(ui, "instcircuits", &cols).max_height(260.0);
+        let rows: Vec<_> = self.circuits.iter().map(|c| {
+            let r = inst::run(prj, &supply, c);
+            let title = c.title();
+            let devs = format!("{}/{}", c.placed(), c.devices.len());
+            let cables_list = c.cables();
+            let cables_txt = if cables_list.is_empty() { "–".to_string() } else { cables_list.join(", ") };
+            let cables_tip = c.legs.iter().filter(|l| !l.cable.is_empty()).map(|l| format!("{} {} ({})", l.cable, l.cable_type, l.length.map_or_else(|| "–".to_string(), |m| format!("{m:.1} m")))).collect::<Vec<_>>().join("\n");
+            let len_txt = if r.routed { format!("{:.1} m", r.length) } else { format!("~{:.1} m", r.length) };
+            let drop_txt = match r.drop { Some((_, pct)) => format!("{pct:.2} %"), None => "–".to_string() };
+            let total_pct = r.total();
+            let total_txt = match total_pct { Some(pct) => format!("{pct:.2} %"), None => "–".to_string() };
+            let feeder = r.upstream.map_or_else(|| tr("No feeder cables with lengths up to the board").to_string(), |u| tr_fmt!("Of it the feeder cables up to the board: {} %", format!("{u:.2}")));
+            (title, devs, cables_txt, cables_tip, cables_list.is_empty(), len_txt, r.routed, drop_txt, r.drop.is_some(), total_txt, total_pct, feeder)
+        }).collect();
+        if table.fit_all_requested() {
+            table.fit_all_content(ui, |col| -> Vec<&str> {
+                match col {
+                    0 => rows.iter().take(500).map(|r| r.0.as_str()).collect(),
+                    1 => rows.iter().take(500).map(|r| r.1.as_str()).collect(),
+                    2 => rows.iter().take(500).map(|r| r.2.as_str()).collect(),
+                    3 => rows.iter().take(500).map(|r| r.5.as_str()).collect(),
+                    4 => rows.iter().take(500).map(|r| r.7.as_str()).collect(),
+                    _ => rows.iter().take(500).map(|r| r.9.as_str()).collect(),
+                }
+            });
+        } else if let Some(col) = table.auto_size_column() {
+            match col {
+                0 => table.fit_content(ui, col, rows.iter().map(|r| r.0.as_str())),
+                1 => table.fit_content(ui, col, rows.iter().map(|r| r.1.as_str())),
+                2 => table.fit_content(ui, col, rows.iter().map(|r| r.2.as_str())),
+                3 => table.fit_content(ui, col, rows.iter().map(|r| r.5.as_str())),
+                4 => table.fit_content(ui, col, rows.iter().map(|r| r.7.as_str())),
+                _ => table.fit_content(ui, col, rows.iter().map(|r| r.9.as_str())),
             }
-            ui.end_row();
-            for (k, c) in self.circuits.iter().enumerate() {
-                let menu = row_menu::begin(ui, ("circuit", &c.breaker));
-                let r = inst::run(prj, &supply, c);
+        }
+        let mut order: Vec<usize> = (0..self.circuits.len()).collect();
+        if let Some(sort) = table.sort() {
+            order.sort_by(|&a, &b| {
+                let cell = |i: usize| match sort.column {
+                    0 => rows[i].0.as_str(),
+                    1 => rows[i].1.as_str(),
+                    2 => rows[i].2.as_str(),
+                    3 => rows[i].5.as_str(),
+                    4 => rows[i].7.as_str(),
+                    _ => rows[i].9.as_str(),
+                };
+                sort.compare(cell(a), cell(b))
+            });
+        }
+        let wrap = table.wrap();
+        table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
+            let font = egui::TextStyle::Body.resolve(ui.style());
+            order.iter().map(|&i| {
+                let r = &rows[i];
+                [r.0.as_str(), r.1.as_str(), r.2.as_str(), r.5.as_str(), r.7.as_str(), r.9.as_str()].iter().enumerate().fold(base_height, |h, (col, txt)| {
+                    let Some(&w) = widths.get(col) else { return h };
+                    h.max(wrapped_cell_height(ui, txt, &font, w))
+                })
+            }).collect()
+        }, |_, _| {}, |row_ui, mut row| {
+            let k = order[row.index()];
+            let c = &self.circuits[k];
+            let r = &rows[k];
+            let menu = row_menu::begin(row_ui, ("circuit", &c.breaker));
+            row.col(|ui| {
                 ui.horizontal(|ui| {
                     let (rect, _) = ui.allocate_exact_size(vec2(10.0, 10.0), egui::Sense::hover());
                     ui.painter().circle_filled(rect.center(), 4.0, site_plan::circuit_color(k));
-                    if ui.selectable_label(self.breaker == c.breaker, c.title()).on_hover_text(format!("{} {:.0} A", c.characteristic, c.rated)).offered(tr("Select")).clicked() {
+                    if ui.selectable_label(self.breaker == c.breaker, &r.0).on_hover_text(format!("{} {:.0} A", c.characteristic, c.rated)).offered(tr("Select")).clicked() {
                         self.breaker = c.breaker.clone();
                         self.device = None;
                     }
                 });
-                ui.label(format!("{}/{}", c.placed(), c.devices.len()));
-                let cables = c.cables();
-                if cables.is_empty() {
+            });
+            row.col(|ui| {
+                ui.label(&r.1);
+            });
+            row.col(|ui| {
+                if r.4 {
                     ui.weak("–");
                 } else {
-                    let types: Vec<String> = c.legs.iter().filter(|l| !l.cable.is_empty()).map(|l| format!("{} {} ({})", l.cable, l.cable_type, l.length.map_or_else(|| "–".to_string(), |m| format!("{m:.1} m")))).collect();
-                    ui.label(cables.join(", ")).on_hover_text(types.join("\n"));
+                    let label = if wrap { egui::Label::new(&r.2).wrap() } else { egui::Label::new(&r.2).truncate() };
+                    ui.add(label).on_hover_text(&r.3);
                 }
-                if r.routed {
-                    ui.label(format!("{:.1} m", r.length)).on_hover_text(tr("From the 3D routing"));
+            });
+            row.col(|ui| {
+                let tip = if r.6 { tr("From the 3D routing") } else { tr("Estimated along the installation zones: not all connections are routed in 3D yet") };
+                ui.add(egui::Label::new(&r.5).truncate()).on_hover_text(tip);
+            });
+            row.col(|ui| {
+                if r.8 {
+                    ui.label(&r.7);
                 } else {
-                    ui.label(format!("~{:.1} m", r.length)).on_hover_text(tr("Estimated along the installation zones: not all connections are routed in 3D yet"));
+                    ui.weak("–");
                 }
-                match r.drop {
-                    Some((_, pct)) => ui.label(format!("{pct:.2} %")),
-                    None => ui.weak("–"),
-                };
-                let feeder = r.upstream.map_or_else(|| tr("No feeder cables with lengths up to the board").to_string(), |u| tr_fmt!("Of it the feeder cables up to the board: {} %", format!("{u:.2}")));
-                match r.total() {
-                    Some(pct) if pct > limit => ui.colored_label(crate::style::warning(), format!("{pct:.2} %")).on_hover_text(feeder),
-                    Some(pct) => ui.label(format!("{pct:.2} %")).on_hover_text(feeder),
-                    None => ui.weak("–"),
-                };
-                ui.end_row();
-                menu.end(ui);
-            }
+            });
+            row.col(|ui| {
+                match r.10 {
+                    Some(pct) if pct > limit => {
+                        ui.colored_label(crate::style::warning(), &r.9).on_hover_text(&r.11);
+                    }
+                    Some(_) => {
+                        ui.label(&r.9).on_hover_text(&r.11);
+                    }
+                    None => {
+                        ui.weak("–");
+                    }
+                }
+            });
+            menu.end_at(row_ui, &[row.response().rect]);
         });
     }
 

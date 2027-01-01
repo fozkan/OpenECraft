@@ -7,7 +7,7 @@
 
 use crate::session::Session;
 use openecraft_ui::row_menu::{self, Offered};
-use egui::RichText;
+use openecraft_ui::table::{Column, Table, wrapped_cell_height};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use openecraft_session::conflicts;
 use std::collections::BTreeSet;
@@ -198,39 +198,92 @@ pub fn replay_pane(session: &mut Session, st: &mut ReplayUi, ui: &mut egui::Ui) 
     st.rows(session);
     let rows = st.cache.as_ref().map_or(&[][..], |(_, rows)| rows.as_slice());
     let picked = &mut st.picked;
-    egui::ScrollArea::vertical().auto_shrink([false, false]).max_height(ui.available_height() - 32.0).show(ui, |ui| {
-        egui::Grid::new("replay_conflict_rows").striped(true).num_columns(4).show(ui, |ui| {
-            ui.label(RichText::new(tr("Object")).strong());
-            ui.label(RichText::new(tr("Property")).strong());
-            ui.label(RichText::new(tr("Value of the project")).strong());
-            ui.label(RichText::new(tr("Value of the journal")).strong());
-            ui.end_row();
-            for r in rows {
-                let menu = row_menu::begin(ui, ("conflict", r.index, &r.subject, &r.property));
-                let on = picked.contains(&r.index);
-                ui.label(&r.subject);
-                ui.label(&r.property);
-                let files = ui.radio(!on, r.files.as_str());
-                let files = match &r.files_full {
-                    Some(full) => files.on_hover_text(full),
-                    _ => files,
-                };
-                if files.offered(tr("Value of the project")).clicked() {
-                    picked.remove(&r.index);
-                }
-                let journal = ui.add_enabled(r.takes, egui::RadioButton::new(on, r.journal.as_str()));
-                let journal = match journal_hover(r) {
-                    Some(text) if r.takes => journal.on_hover_text(text),
-                    Some(text) => journal.on_disabled_hover_text(text),
-                    None => journal,
-                };
-                if journal.offered(tr("Value of the journal")).clicked() {
-                    picked.insert(r.index);
-                }
-                ui.end_row();
-                menu.end(ui);
+    let cols = [
+        Column::new("object", tr("Object")),
+        Column::new("property", tr("Property")),
+        Column::new("files", tr("Value of the project")),
+        Column::new("journal", tr("Value of the journal")),
+    ];
+    let mut table = Table::new(ui, "replay_conflict_rows", &cols).max_height((ui.available_height() - 32.0).max(120.0));
+    if table.fit_all_requested() {
+        table.fit_all_content(ui, |col| -> Vec<&str> {
+            match col {
+                0 => rows.iter().take(500).map(|r| r.subject.as_str()).collect(),
+                1 => rows.iter().take(500).map(|r| r.property.as_str()).collect(),
+                2 => rows.iter().take(500).map(|r| r.files.as_str()).collect(),
+                _ => rows.iter().take(500).map(|r| r.journal.as_str()).collect(),
             }
         });
+    } else if let Some(col) = table.auto_size_column() {
+        match col {
+            0 => table.fit_content(ui, col, rows.iter().map(|r| r.subject.as_str())),
+            1 => table.fit_content(ui, col, rows.iter().map(|r| r.property.as_str())),
+            2 => table.fit_content(ui, col, rows.iter().map(|r| r.files.as_str())),
+            _ => table.fit_content(ui, col, rows.iter().map(|r| r.journal.as_str())),
+        }
+    }
+    let mut order: Vec<usize> = (0..rows.len()).collect();
+    if let Some(sort) = table.sort() {
+        order.sort_by(|&a, &b| {
+            let cell = |i: usize| match sort.column {
+                0 => rows[i].subject.as_str(),
+                1 => rows[i].property.as_str(),
+                2 => rows[i].files.as_str(),
+                _ => rows[i].journal.as_str(),
+            };
+            sort.compare(cell(a), cell(b))
+        });
+    }
+    let wrap = table.wrap();
+    table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
+        let font = egui::TextStyle::Body.resolve(ui.style());
+        order.iter().map(|&i| {
+            let r = &rows[i];
+            [r.subject.as_str(), r.property.as_str(), r.files.as_str(), r.journal.as_str()].iter().enumerate().fold(base_height, |h, (c, txt)| {
+                let Some(&w) = widths.get(c) else { return h };
+                h.max(wrapped_cell_height(ui, txt, &font, w))
+            })
+        }).collect()
+    }, |_, _| {}, |row_ui, mut row| {
+        let r = &rows[order[row.index()]];
+        let menu = row_menu::begin(row_ui, ("conflict", r.index, &r.subject, &r.property));
+        let on = picked.contains(&r.index);
+        row.col(|ui| {
+            let label = if wrap { egui::Label::new(&r.subject).wrap() } else { egui::Label::new(&r.subject).truncate() };
+            ui.add(label).on_hover_text(&r.subject);
+        });
+        row.col(|ui| {
+            let label = if wrap { egui::Label::new(&r.property).wrap() } else { egui::Label::new(&r.property).truncate() };
+            ui.add(label).on_hover_text(&r.property);
+        });
+        row.col(|ui| {
+            if wrap {
+                ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Wrap);
+            }
+            let files = ui.radio(!on, r.files.as_str());
+            let files = match &r.files_full {
+                Some(full) => files.on_hover_text(full),
+                _ => files,
+            };
+            if files.offered(tr("Value of the project")).clicked() {
+                picked.remove(&r.index);
+            }
+        });
+        row.col(|ui| {
+            if wrap {
+                ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Wrap);
+            }
+            let journal = ui.add_enabled(r.takes, egui::RadioButton::new(on, r.journal.as_str()));
+            let journal = match journal_hover(r) {
+                Some(text) if r.takes => journal.on_hover_text(text),
+                Some(text) => journal.on_disabled_hover_text(text),
+                None => journal,
+            };
+            if journal.offered(tr("Value of the journal")).clicked() {
+                picked.insert(r.index);
+            }
+        });
+        menu.end_at(row_ui, &[row.response().rect]);
     });
     ui.horizontal(|ui| {
         let n = st.picked.len();

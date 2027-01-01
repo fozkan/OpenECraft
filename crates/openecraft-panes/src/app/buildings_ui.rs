@@ -23,6 +23,7 @@ use openecraft_core::model::{PageKind, Project};
 use openecraft_core::parts::vec3;
 use openecraft_core::panel::solar::strings;
 use openecraft_core::panel::{self, buildings as bld, earthing, floorplan, lightning, plot, roofs, solar, stairs, ElectrodeKind, FloorPlan, GeoReference, Layout, LinkKind, Opening, PvMounting, RoofShape, StairKind, Turn};
+use openecraft_ui::table::{Column, Table, wrapped_cell_height};
 use openecraft_core::wallscan::Scan;
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_ui::icons::{self, Icon};
@@ -1350,53 +1351,104 @@ pub fn levels_section(ui: &mut egui::Ui, prj: &Project, site: &mut Layout, b: At
     let room = |r: usize| At::new(r, prj.layout.enclosures[r].id);
     let free_rooms: Vec<(At, String)> = panel::rooms(&prj.layout).into_iter().filter(|&r| prj.layout.enclosures[r].level == 0).map(|r| (room(r), prj.layout.enclosures[r].name.clone())).collect();
     let levels = &prj.layout.buildings[bi].levels;
-    egui::ScrollArea::horizontal().id_salt("bldlevels_scroll").show(ui, |ui| {
-        egui::Grid::new("bldlevels").num_columns(5).striped(true).spacing([10.0, 4.0]).show(ui, |ui| {
-            ui.label(RichText::new(tr("Name")).weak());
-            ui.label(RichText::new(tr("Floor above ground")).weak());
-            ui.label(RichText::new(tr("Height")).weak());
-            ui.label(RichText::new(tr("Rooms")).weak());
-            ui.label("");
-            ui.end_row();
-            for (k, l) in levels.iter().enumerate().rev() {
-                let menu = row_menu::begin(ui, ("level", l.id));
+    let cols = [
+        Column::new("name", tr("Name")),
+        Column::new("elevation", tr("Floor above ground")),
+        Column::new("height", tr("Height")),
+        Column::new("rooms", tr("Rooms")),
+        Column::new("actions", "").fixed(32.0),
+    ];
+    let mut table = Table::new(ui, "bldlevels", &cols).max_height(240.0);
+    let elevs: Vec<String> = levels.iter().map(|l| format!("{:.0} mm", l.elevation)).collect();
+    let heights: Vec<String> = levels.iter().map(|l| format!("{:.0} mm", l.height)).collect();
+    let room_names: Vec<String> = levels.iter().map(|l| bld::rooms_on(&prj.layout, l.id).into_iter().map(|r| prj.layout.enclosures[r].name.as_str()).collect::<Vec<_>>().join(", ")).collect();
+    if table.fit_all_requested() {
+        table.fit_all_content(ui, |col| -> Vec<&str> {
+            match col {
+                0 => levels.iter().take(500).map(|l| l.name.as_str()).collect(),
+                1 => elevs.iter().take(500).map(String::as_str).collect(),
+                2 => heights.iter().take(500).map(String::as_str).collect(),
+                3 => room_names.iter().take(500).map(String::as_str).collect(),
+                _ => Vec::new(),
+            }
+        });
+    } else if let Some(col) = table.auto_size_column() {
+        match col {
+            0 => table.fit_content(ui, col, levels.iter().map(|l| l.name.as_str())),
+            1 => table.fit_content(ui, col, elevs.iter().map(String::as_str)),
+            2 => table.fit_content(ui, col, heights.iter().map(String::as_str)),
+            3 => table.fit_content(ui, col, room_names.iter().map(String::as_str)),
+            _ => {}
+        }
+    }
+    let mut order: Vec<usize> = (0..levels.len()).rev().collect();
+    if let Some(sort) = table.sort() {
+        order.sort_by(|&a, &b| {
+            let cell = |i: usize| match sort.column {
+                0 => levels[i].name.as_str(),
+                1 => elevs[i].as_str(),
+                2 => heights[i].as_str(),
+                3 => room_names[i].as_str(),
+                _ => "",
+            };
+            sort.compare(cell(a), cell(b))
+        });
+    }
+    table.show(ui, order.len(), |_, _| {}, |row_ui, mut row| {
+        let k = order[row.index()];
+        let l = &levels[k];
+        let menu = row_menu::begin(row_ui, ("level", l.id));
+        row.col(|ui| {
+            ui.push_id(l.id, |ui| {
+                let w = ui.available_width().max(40.0);
                 // The name is edited in place (designations, not checked while typing).
-                ui.add(egui::TextEdit::singleline(&mut site.buildings[bi].levels[k].name).desired_width(60.0));
+                ui.add(egui::TextEdit::singleline(&mut site.buildings[bi].levels[k].name).desired_width(w));
+            });
+        });
+        row.col(|ui| {
+            ui.push_id(l.id, |ui| {
                 let mut elevation = l.elevation;
                 if ui.add(egui::DragValue::new(&mut elevation).speed(50.0).suffix(" mm")).changed() {
                     changes.push(Change::Level { building: b, id: l.id, elevation: Some(elevation), height: None });
                 }
+            });
+        });
+        row.col(|ui| {
+            ui.push_id(l.id, |ui| {
                 let mut height = l.height;
                 if ui.add(egui::DragValue::new(&mut height).speed(50.0).range(1000.0..=50_000.0).clamp_existing_to_range(false).suffix(" mm")).changed() {
                     changes.push(Change::Level { building: b, id: l.id, elevation: None, height: Some(height) });
                 }
-                ui.horizontal(|ui| {
-                    for r in bld::rooms_on(&prj.layout, l.id) {
-                        ui.label(prj.layout.enclosures[r].name.as_str());
-                        if icons::button(ui, Icon::Close, tr("Take the room out of the building; it stays where it stands")).clicked() {
-                            steps.push(Step::TakeOutRoom(room(r)));
-                        }
+            });
+        });
+        row.col(|ui| {
+            ui.horizontal(|ui| {
+                for r in bld::rooms_on(&prj.layout, l.id) {
+                    ui.label(prj.layout.enclosures[r].name.as_str());
+                    if icons::button(ui, Icon::Close, tr("Take the room out of the building; it stays where it stands")).clicked() {
+                        steps.push(Step::TakeOutRoom(room(r)));
                     }
-                    if icons::button(ui, Icon::Wall, tr("New room on this level")).clicked() {
-                        steps.push(Step::AddRoom(l.id));
-                    }
-                    if !free_rooms.is_empty() {
-                        egui::ComboBox::from_id_salt(("bldput", l.id)).selected_text(tr("Put a room here")).width(140.0).show_ui(ui, |ui| {
-                            for (r, n) in &free_rooms {
-                                if ui.selectable_label(false, n.as_str()).clicked() {
-                                    steps.push(Step::PutRoom(*r, l.id));
-                                }
-                            }
-                        });
-                    }
-                });
-                if icons::button(ui, Icon::Delete, tr("Delete level; its rooms stay where they stand")).clicked() {
-                    steps.push(Step::RemoveLevel(b, l.id));
                 }
-                ui.end_row();
-                menu.end(ui);
+                if icons::button(ui, Icon::Wall, tr("New room on this level")).clicked() {
+                    steps.push(Step::AddRoom(l.id));
+                }
+                if !free_rooms.is_empty() {
+                    egui::ComboBox::from_id_salt(("bldput", l.id)).selected_text(tr("Put a room here")).width(140.0).show_ui(ui, |ui| {
+                        for (r, n) in &free_rooms {
+                            if ui.selectable_label(false, n.as_str()).clicked() {
+                                steps.push(Step::PutRoom(*r, l.id));
+                            }
+                        }
+                    });
+                }
+            });
+        });
+        row.col(|ui| {
+            if icons::button(ui, Icon::Delete, tr("Delete level; its rooms stay where they stand")).clicked() {
+                steps.push(Step::RemoveLevel(b, l.id));
             }
         });
+        menu.end_at(row_ui, &[row.response().rect]);
     });
     ui.weak(tr("A room on a level stands at its place in the building's floor plan (Layout space › room properties); without one next to the other rooms of the level."));
 }
@@ -1419,44 +1471,103 @@ pub fn shafts_section(ui: &mut egui::Ui, prj: &Project, site: &mut Layout, b: At
     let levels: Vec<(u64, String)> = was.levels.iter().map(|l| (l.id, l.name.clone())).collect();
     let level_name = |id: u64| levels.iter().find(|l| l.0 == id).map_or_else(String::new, |l| l.1.clone());
     let bd = &mut site.buildings[bi];
-    egui::ScrollArea::horizontal().id_salt("bldshafts_scroll").show(ui, |ui| {
-        egui::Grid::new("bldshafts").num_columns(6).striped(true).spacing([8.0, 4.0]).show(ui, |ui| {
-            for t in [tr("Name"), tr("Place"), tr("Size"), tr("Levels"), tr("Joins"), ""] {
-                ui.label(RichText::new(t).weak());
+    let cols = [
+        Column::new("name", tr("Name")),
+        Column::new("place", tr("Place")),
+        Column::new("size", tr("Size")),
+        Column::new("levels", tr("Levels")),
+        Column::new("joins", tr("Joins")),
+        Column::new("actions", "").fixed(32.0),
+    ];
+    let mut table = Table::new(ui, "bldshafts", &cols).max_height(220.0);
+    let places: Vec<String> = bd.shafts.iter().map(|s| format!("x {:.0} z {:.0}", s.x, s.z)).collect();
+    let sizes: Vec<String> = bd.shafts.iter().map(|s| format!("{:.0} × {:.0} mm", s.width, s.depth)).collect();
+    let lvl_txt: Vec<String> = bd.shafts.iter().map(|s| format!("{} – {}", level_name(s.bottom), level_name(s.top))).collect();
+    if table.fit_all_requested() {
+        table.fit_all_content(ui, |col| -> Vec<&str> {
+            match col {
+                0 => bd.shafts.iter().take(500).map(|s| s.name.as_str()).collect(),
+                1 => places.iter().take(500).map(String::as_str).collect(),
+                2 => sizes.iter().take(500).map(String::as_str).collect(),
+                3 => lvl_txt.iter().take(500).map(String::as_str).collect(),
+                4 => joins.iter().take(500).map(|j| if j.is_empty() { tr("no rooms") } else { j.as_str() }).collect(),
+                _ => Vec::new(),
             }
-            ui.end_row();
-            for (k, s) in bd.shafts.iter_mut().enumerate() {
-                let menu = row_menu::begin(ui, ("shaft", s.id));
-                ui.add(egui::TextEdit::singleline(&mut s.name).desired_width(50.0));
+        });
+    } else if let Some(col) = table.auto_size_column() {
+        match col {
+            0 => table.fit_content(ui, col, bd.shafts.iter().map(|s| s.name.as_str())),
+            1 => table.fit_content(ui, col, places.iter().map(String::as_str)),
+            2 => table.fit_content(ui, col, sizes.iter().map(String::as_str)),
+            3 => table.fit_content(ui, col, lvl_txt.iter().map(String::as_str)),
+            4 => table.fit_content(ui, col, joins.iter().map(|j| if j.is_empty() { tr("no rooms") } else { j.as_str() })),
+            _ => {}
+        }
+    }
+    let mut order: Vec<usize> = (0..bd.shafts.len()).collect();
+    if let Some(sort) = table.sort() {
+        order.sort_by(|&a, &b| {
+            let cell = |i: usize| match sort.column {
+                0 => bd.shafts[i].name.as_str(),
+                1 => places[i].as_str(),
+                2 => sizes[i].as_str(),
+                3 => lvl_txt[i].as_str(),
+                4 => if joins[i].is_empty() { tr("no rooms") } else { joins[i].as_str() },
+                _ => "",
+            };
+            sort.compare(cell(a), cell(b))
+        });
+    }
+    table.show(ui, order.len(), |_, _| {}, |row_ui, mut row| {
+        let k = order[row.index()];
+        let s = &mut bd.shafts[k];
+        let menu = row_menu::begin(row_ui, ("shaft", s.id));
+        row.col(|ui| {
+            ui.push_id(s.id, |ui| {
+                let w = ui.available_width().max(40.0);
+                ui.add(egui::TextEdit::singleline(&mut s.name).desired_width(w));
+            });
+        });
+        row.col(|ui| {
+            ui.push_id(s.id, |ui| {
                 ui.horizontal(|ui| {
                     ui.add(egui::DragValue::new(&mut s.x).speed(10.0).prefix("x ").suffix(" mm"));
                     ui.add(egui::DragValue::new(&mut s.z).speed(10.0).prefix("z ").suffix(" mm"));
                 });
+            });
+        });
+        row.col(|ui| {
+            ui.push_id(s.id, |ui| {
                 ui.horizontal(|ui| {
                     ui.add(egui::DragValue::new(&mut s.width).speed(10.0).range(100.0..=20_000.0).clamp_existing_to_range(false));
                     ui.add(egui::DragValue::new(&mut s.depth).speed(10.0).range(100.0..=20_000.0).clamp_existing_to_range(false).suffix(" mm"));
                 });
-                ui.horizontal(|ui| {
-                    for (id_source, value) in [("bot", &mut s.bottom), ("top", &mut s.top)] {
-                        egui::ComboBox::from_id_salt(("bldshaft", id_source, k)).selected_text(level_name(*value)).width(60.0).show_ui(ui, |ui| {
-                            for (id, n) in &levels {
-                                ui.selectable_value(value, *id, n.as_str());
-                            }
-                        });
-                    }
-                });
-                if joins[k].is_empty() {
-                    ui.colored_label(crate::style::warning(), tr("no rooms"));
-                } else {
-                    ui.label(joins[k].as_str());
+            });
+        });
+        row.col(|ui| {
+            ui.horizontal(|ui| {
+                for (id_source, value) in [("bot", &mut s.bottom), ("top", &mut s.top)] {
+                    egui::ComboBox::from_id_salt(("bldshaft", id_source, k)).selected_text(level_name(*value)).width(60.0).show_ui(ui, |ui| {
+                        for (id, n) in &levels {
+                            ui.selectable_value(value, *id, n.as_str());
+                        }
+                    });
                 }
-                if icons::button(ui, Icon::Delete, tr("Delete shaft")).clicked() {
-                    steps.push(Step::RemoveShaft(b, At::new(k, s.id)));
-                }
-                ui.end_row();
-                menu.end(ui);
+            });
+        });
+        row.col(|ui| {
+            if joins[k].is_empty() {
+                ui.colored_label(crate::style::warning(), tr("no rooms"));
+            } else {
+                ui.add(egui::Label::new(joins[k].as_str()).truncate()).on_hover_text(joins[k].as_str());
             }
         });
+        row.col(|ui| {
+            if icons::button(ui, Icon::Delete, tr("Delete shaft")).clicked() {
+                steps.push(Step::RemoveShaft(b, At::new(k, s.id)));
+            }
+        });
+        menu.end_at(row_ui, &[row.response().rect]);
     });
     // Levels chosen from the top down are turned round, in a shaft changed.
     for k in 0..bd.shafts.len() {
@@ -1499,29 +1610,81 @@ pub fn stairs_section(ui: &mut egui::Ui, prj: &Project, site: &mut Layout, st: &
     let levels: Vec<(u64, String)> = was.levels.iter().map(|l| (l.id, l.name.clone())).collect();
     let risers: Vec<String> = was.stairs.iter().map(|s| stairs::geometry(was, s).map_or_else(|| tr("no valid levels").to_string(), |g| tr_fmt!("{} × {} mm", g.risers, format!("{:.0}", g.rise)))).collect();
     let bd = &mut site.buildings[bi];
-    egui::ScrollArea::horizontal().id_salt("bldstairs_scroll").show(ui, |ui| {
-        egui::Grid::new("bldstairs").num_columns(7).striped(true).spacing([8.0, 4.0]).show(ui, |ui| {
-            for t in [tr("Name"), tr("Kind"), tr("Foot"), tr("Width / going"), tr("Levels"), tr("Risers"), ""] {
-                ui.label(RichText::new(t).weak());
+    let cols = [
+        Column::new("name", tr("Name")),
+        Column::new("kind", tr("Kind")),
+        Column::new("foot", tr("Foot")),
+        Column::new("size", tr("Width / going")),
+        Column::new("levels", tr("Levels")),
+        Column::new("risers", tr("Risers")),
+        Column::new("actions", "").fixed(32.0),
+    ];
+    let mut table = Table::new(ui, "bldstairs", &cols).max_height(220.0);
+    let foots: Vec<String> = bd.stairs.iter().map(|s| format!("x {:.0} z {:.0} {:.0}°", s.x, s.z, s.angle)).collect();
+    let sizes: Vec<String> = bd.stairs.iter().map(|s| format!("{:.0} / {:.0} mm", s.width, s.tread)).collect();
+    if table.fit_all_requested() {
+        table.fit_all_content(ui, |col| -> Vec<&str> {
+            match col {
+                0 => bd.stairs.iter().take(500).map(|s| s.name.as_str()).collect(),
+                1 => bd.stairs.iter().take(500).map(|s| tr(s.kind.title())).collect(),
+                2 => foots.iter().take(500).map(String::as_str).collect(),
+                3 => sizes.iter().take(500).map(String::as_str).collect(),
+                5 => risers.iter().take(500).map(String::as_str).collect(),
+                _ => Vec::new(),
             }
-            ui.end_row();
-            for (k, s) in bd.stairs.iter_mut().enumerate() {
-                let menu = row_menu::begin(ui, ("stair", s.id));
-                ui.add(egui::TextEdit::singleline(&mut s.name).desired_width(40.0));
-                ui.horizontal(|ui| {
-                    egui::ComboBox::from_id_salt(("bldstair", k)).selected_text(tr(s.kind.title())).width(120.0).show_ui(ui, |ui| {
-                        for kind in StairKind::ALL {
-                            ui.selectable_value(&mut s.kind, kind, tr(kind.title()));
-                        }
-                    });
-                    if s.kind != StairKind::Straight {
-                        egui::ComboBox::from_id_salt(("bldstairturn", k)).selected_text(tr(s.turn.title())).width(60.0).show_ui(ui, |ui| {
-                            for turn in [Turn::Left, Turn::Right] {
-                                ui.selectable_value(&mut s.turn, turn, tr(turn.title()));
-                            }
-                        });
+        });
+    } else if let Some(col) = table.auto_size_column() {
+        match col {
+            0 => table.fit_content(ui, col, bd.stairs.iter().map(|s| s.name.as_str())),
+            1 => table.fit_content(ui, col, bd.stairs.iter().map(|s| tr(s.kind.title()))),
+            2 => table.fit_content(ui, col, foots.iter().map(String::as_str)),
+            3 => table.fit_content(ui, col, sizes.iter().map(String::as_str)),
+            5 => table.fit_content(ui, col, risers.iter().map(String::as_str)),
+            _ => {}
+        }
+    }
+    let mut order: Vec<usize> = (0..bd.stairs.len()).collect();
+    if let Some(sort) = table.sort() {
+        order.sort_by(|&a, &b| {
+            let cell = |i: usize| match sort.column {
+                0 => bd.stairs[i].name.as_str(),
+                1 => tr(bd.stairs[i].kind.title()),
+                2 => foots[i].as_str(),
+                3 => sizes[i].as_str(),
+                5 => risers[i].as_str(),
+                _ => "",
+            };
+            sort.compare(cell(a), cell(b))
+        });
+    }
+    table.show(ui, order.len(), |_, _| {}, |row_ui, mut row| {
+        let k = order[row.index()];
+        let s = &mut bd.stairs[k];
+        let menu = row_menu::begin(row_ui, ("stair", s.id));
+        row.col(|ui| {
+            ui.push_id(s.id, |ui| {
+                let w = ui.available_width().max(40.0);
+                ui.add(egui::TextEdit::singleline(&mut s.name).desired_width(w));
+            });
+        });
+        row.col(|ui| {
+            ui.horizontal(|ui| {
+                egui::ComboBox::from_id_salt(("bldstair", k)).selected_text(tr(s.kind.title())).width(120.0).show_ui(ui, |ui| {
+                    for kind in StairKind::ALL {
+                        ui.selectable_value(&mut s.kind, kind, tr(kind.title()));
                     }
                 });
+                if s.kind != StairKind::Straight {
+                    egui::ComboBox::from_id_salt(("bldstairturn", k)).selected_text(tr(s.turn.title())).width(60.0).show_ui(ui, |ui| {
+                        for turn in [Turn::Left, Turn::Right] {
+                            ui.selectable_value(&mut s.turn, turn, tr(turn.title()));
+                        }
+                    });
+                }
+            });
+        });
+        row.col(|ui| {
+            ui.push_id(s.id, |ui| {
                 ui.horizontal(|ui| {
                     ui.add(egui::DragValue::new(&mut s.x).speed(10.0).prefix("x ").suffix(" mm"));
                     ui.add(egui::DragValue::new(&mut s.z).speed(10.0).prefix("z ").suffix(" mm"));
@@ -1529,22 +1692,31 @@ pub fn stairs_section(ui: &mut egui::Ui, prj: &Project, site: &mut Layout, st: &
                 })
                 .response
                 .on_hover_text(tr("Middle of the front edge of the lowest step in the building's floor plan, and the direction of the first flight"));
+            });
+        });
+        row.col(|ui| {
+            ui.push_id(s.id, |ui| {
                 ui.horizontal(|ui| {
                     ui.add(egui::DragValue::new(&mut s.width).speed(10.0).range(500.0..=5000.0).clamp_existing_to_range(false));
                     ui.add(egui::DragValue::new(&mut s.tread).speed(1.0).range(150.0..=500.0).clamp_existing_to_range(false).suffix(" mm"));
                 });
-                ui.horizontal(|ui| {
-                    level_combo(ui, ("bldstairbot", k), &levels, &mut s.bottom);
-                    level_combo(ui, ("bldstairtop", k), &levels, &mut s.top);
-                });
-                ui.label(risers[k].as_str());
-                if icons::button(ui, Icon::Delete, tr("Delete stair")).clicked() {
-                    steps.push(Step::RemoveStair(b, At::new(k, s.id)));
-                }
-                ui.end_row();
-                menu.end(ui);
+            });
+        });
+        row.col(|ui| {
+            ui.horizontal(|ui| {
+                level_combo(ui, ("bldstairbot", k), &levels, &mut s.bottom);
+                level_combo(ui, ("bldstairtop", k), &levels, &mut s.top);
+            });
+        });
+        row.col(|ui| {
+            ui.add(egui::Label::new(risers[k].as_str()).truncate()).on_hover_text(risers[k].as_str());
+        });
+        row.col(|ui| {
+            if icons::button(ui, Icon::Delete, tr("Delete stair")).clicked() {
+                steps.push(Step::RemoveStair(b, At::new(k, s.id)));
             }
         });
+        menu.end_at(row_ui, &[row.response().rect]);
     });
 }
 
@@ -1717,22 +1889,81 @@ pub fn links_section(ui: &mut egui::Ui, prj: &Project, site: &mut Layout, st: &m
     let poses = panel::site_poses(prj);
     let lengths: Vec<Option<f32>> = prj.layout.site_links.iter().map(|l| bld::site_link_length(prj, &poses, l)).collect();
     if !site.site_links.is_empty() {
-        egui::ScrollArea::horizontal().id_salt("bldlinks_scroll").show(ui, |ui| {
-            egui::Grid::new("bldlinks").num_columns(6).striped(true).spacing([8.0, 4.0]).show(ui, |ui| {
-                for t in [tr("Name"), tr("Kind"), tr("From"), tr("To"), tr("Length"), ""] {
-                    ui.label(RichText::new(t).weak());
+        let cols = [
+            Column::new("name", tr("Name")),
+            Column::new("kind", tr("Kind")),
+            Column::new("from", tr("From")),
+            Column::new("to", tr("To")),
+            Column::new("length", tr("Length")),
+            Column::new("actions", "").fixed(32.0),
+        ];
+        let mut table = Table::new(ui, "bldlinks", &cols).max_height(220.0);
+        let froms: Vec<String> = site.site_links.iter().map(|l| entry_label(&choices, l.a)).collect();
+        let tos: Vec<String> = site.site_links.iter().map(|l| entry_label(&choices, l.b)).collect();
+        let lens: Vec<String> = site.site_links.iter().enumerate().map(|(k, l)| {
+            if l.length > 0.0 { format!("{:.0} mm", l.length) } else { lengths[k].map_or_else(|| tr("unknown").to_string(), |v| format!("{:.1} m", v / 1000.0)) }
+        }).collect();
+        if table.fit_all_requested() {
+            table.fit_all_content(ui, |col| -> Vec<&str> {
+                match col {
+                    0 => site.site_links.iter().take(500).map(|l| l.name.as_str()).collect(),
+                    1 => site.site_links.iter().take(500).map(|l| l.kind.title()).collect(),
+                    2 => froms.iter().take(500).map(String::as_str).collect(),
+                    3 => tos.iter().take(500).map(String::as_str).collect(),
+                    4 => lens.iter().take(500).map(String::as_str).collect(),
+                    _ => Vec::new(),
                 }
-                ui.end_row();
-                for (k, l) in site.site_links.iter_mut().enumerate() {
-                    let menu = row_menu::begin(ui, ("link", l.id));
-                    ui.add(egui::TextEdit::singleline(&mut l.name).desired_width(50.0));
-                    egui::ComboBox::from_id_salt(("bldlinkkind", k)).selected_text(l.kind.title()).show_ui(ui, |ui| {
-                        for kind in LinkKind::ALL {
-                            ui.selectable_value(&mut l.kind, kind, kind.title());
-                        }
-                    });
-                    ui.label(entry_label(&choices, l.a));
-                    ui.label(entry_label(&choices, l.b));
+            });
+        } else if let Some(col) = table.auto_size_column() {
+            match col {
+                0 => table.fit_content(ui, col, site.site_links.iter().map(|l| l.name.as_str())),
+                1 => table.fit_content(ui, col, site.site_links.iter().map(|l| l.kind.title())),
+                2 => table.fit_content(ui, col, froms.iter().map(String::as_str)),
+                3 => table.fit_content(ui, col, tos.iter().map(String::as_str)),
+                4 => table.fit_content(ui, col, lens.iter().map(String::as_str)),
+                _ => {}
+            }
+        }
+        let mut order: Vec<usize> = (0..site.site_links.len()).collect();
+        if let Some(sort) = table.sort() {
+            order.sort_by(|&a, &b| {
+                let cell = |i: usize| match sort.column {
+                    0 => site.site_links[i].name.as_str(),
+                    1 => site.site_links[i].kind.title(),
+                    2 => froms[i].as_str(),
+                    3 => tos[i].as_str(),
+                    4 => lens[i].as_str(),
+                    _ => "",
+                };
+                sort.compare(cell(a), cell(b))
+            });
+        }
+        table.show(ui, order.len(), |_, _| {}, |row_ui, mut row| {
+            let k = order[row.index()];
+            let l = &mut site.site_links[k];
+            let menu = row_menu::begin(row_ui, ("link", l.id));
+            row.col(|ui| {
+                ui.push_id(l.id, |ui| {
+                    let w = ui.available_width().max(40.0);
+                    ui.add(egui::TextEdit::singleline(&mut l.name).desired_width(w));
+                });
+            });
+            row.col(|ui| {
+                let w = ui.available_width().max(40.0);
+                egui::ComboBox::from_id_salt(("bldlinkkind", k)).width(w).selected_text(l.kind.title()).show_ui(ui, |ui| {
+                    for kind in LinkKind::ALL {
+                        ui.selectable_value(&mut l.kind, kind, kind.title());
+                    }
+                });
+            });
+            row.col(|ui| {
+                ui.add(egui::Label::new(&froms[k]).truncate()).on_hover_text(&froms[k]);
+            });
+            row.col(|ui| {
+                ui.add(egui::Label::new(&tos[k]).truncate()).on_hover_text(&tos[k]);
+            });
+            row.col(|ui| {
+                ui.push_id(l.id, |ui| {
                     ui.horizontal(|ui| {
                         let mut given = l.length > 0.0;
                         if ui.checkbox(&mut given, tr("given")).on_hover_text(tr("Otherwise along its way from entry to entry")).changed() {
@@ -1741,16 +1972,17 @@ pub fn links_section(ui: &mut egui::Ui, prj: &Project, site: &mut Layout, st: &m
                         if given {
                             ui.add(egui::DragValue::new(&mut l.length).speed(100.0).range(1.0..=10_000_000.0).clamp_existing_to_range(false).suffix(" mm"));
                         } else {
-                            ui.label(lengths[k].map_or_else(|| tr("unknown").to_string(), |v| format!("{:.1} m", v / 1000.0)));
+                            ui.label(&lens[k]);
                         }
                     });
-                    if icons::button(ui, Icon::Delete, tr("Delete link")).clicked() {
-                        steps.push(Step::RemoveLink(At::new(k, l.id)));
-                    }
-                    ui.end_row();
-                    menu.end(ui);
+                });
+            });
+            row.col(|ui| {
+                if icons::button(ui, Icon::Delete, tr("Delete link")).clicked() {
+                    steps.push(Step::RemoveLink(At::new(k, l.id)));
                 }
             });
+            menu.end_at(row_ui, &[row.response().rect]);
         });
     }
     if choices.len() < 2 {
@@ -1957,19 +2189,11 @@ pub fn pv_summary(ui: &mut egui::Ui, prj: &Project, at: solar::ArrayRef) -> bool
         }
     });
     ui.add_space(4.0);
-    egui::Grid::new(("pvpropsmaterial", a.id)).num_columns(3).striped(true).spacing([12.0, 3.0]).show(ui, |ui| {
-        ui.label(RichText::new(tr("Part number")).weak());
-        ui.label(RichText::new(tr("Description")).weak());
-        ui.label(RichText::new(tr("Quantity")).weak());
-        ui.end_row();
-        for (number, qty) in solar::material(prj, a) {
-            let desc = prj.parts.iter().chain(openecraft_core::parts::catalog()).find(|p| p.number == number).map_or("", |p| p.description.as_str());
-            ui.label(number.as_str());
-            ui.add(egui::Label::new(desc).truncate()).on_hover_text(desc);
-            ui.label(if qty.fract() == 0.0 { format!("{qty:.0}") } else { format!("{qty:.2}") });
-            ui.end_row();
-        }
-    });
+    let pv_mat_rows: Vec<(String, f32, String)> = solar::material(prj, a).into_iter().map(|(number, qty)| {
+        let desc = prj.parts.iter().chain(openecraft_core::parts::catalog()).find(|p| p.number == number).map_or("", |p| p.description.as_str()).to_string();
+        (number, qty, desc)
+    }).collect();
+    material_rows(ui, ("pvpropsmaterial", a.id), &pv_mat_rows);
     ui.add_space(6.0);
     let mut add_string = false;
     ui.horizontal(|ui| {
@@ -1982,29 +2206,60 @@ pub fn pv_summary(ui: &mut egui::Ui, prj: &Project, at: solar::ArrayRef) -> bool
         ui.weak(tr("No string yet: the modules are not connected."));
     } else {
         let m = solar::strings::module_data(prj, &a.module);
-        egui::Grid::new(("pvpropsstrings", a.id)).num_columns(6).striped(true).spacing([12.0, 3.0]).show(ui, |ui| {
-            for h in [tr("Name"), tr("Modules"), tr("Inverter"), tr("Voltage"), tr("Current"), tr("DC leads")] {
-                ui.label(RichText::new(h).weak());
-            }
-            ui.end_row();
-            for (si, s) in a.strings.iter().enumerate() {
-                ui.label(s.name.as_str());
-                ui.label(format!("{} × {}", s.series, s.parallel));
-                ui.label(format!("{}  MPPT {}", placed(&s.inverter), s.mppt));
-                match m {
-                    Some(m) => {
-                        let v = solar::strings::values(&m, &prj.layout.pv_design, s);
-                        ui.label(format!("{:.0} / {:.0} / {:.0} V", v.voc_max, v.vmp_mean, v.vmp_min)).on_hover_text(tr("Highest voltage (open circuit at the lowest temperature), mean and lowest voltage (at maximum power at the mean and the highest temperature), current at maximum power, peak power"));
-                        ui.label(format!("{:.1} A", v.imp));
-                    }
-                    None => {
-                        ui.label("–");
-                        ui.label("–");
-                    }
+        let cols = [
+            Column::new("name", tr("Name")),
+            Column::new("modules", tr("Modules")),
+            Column::new("inverter", tr("Inverter")),
+            Column::new("voltage", tr("Voltage")),
+            Column::new("current", tr("Current")),
+            Column::new("leads", tr("DC leads")),
+        ];
+        let mut table = Table::new(ui, ("pvpropsstrings", a.id), &cols).max_height(220.0);
+        let str_rows: Vec<[String; 6]> = a.strings.iter().enumerate().map(|(si, s)| {
+            let (volt, curr) = match m {
+                Some(m) => {
+                    let v = solar::strings::values(&m, &prj.layout.pv_design, s);
+                    (format!("{:.0} / {:.0} / {:.0} V", v.voc_max, v.vmp_mean, v.vmp_min), format!("{:.1} A", v.imp))
                 }
-                let leads: f32 = cabling.iter().filter(|l| l.string == Some(si) && !l.to.is_empty() && matches!(l.lead, solar::cabling::Lead::Plus | solar::cabling::Lead::Minus)).map(|l| vec3::path_length(&l.points)).sum();
-                ui.label(metres(leads)).on_hover_text(tr("Plus and minus leads from the modules to the inverter"));
-                ui.end_row();
+                None => ("–".to_string(), "–".to_string()),
+            };
+            let leads: f32 = cabling.iter().filter(|l| l.string == Some(si) && !l.to.is_empty() && matches!(l.lead, solar::cabling::Lead::Plus | solar::cabling::Lead::Minus)).map(|l| vec3::path_length(&l.points)).sum();
+            [s.name.clone(), format!("{} × {}", s.series, s.parallel), format!("{}  MPPT {}", placed(&s.inverter), s.mppt), volt, curr, metres(leads)]
+        }).collect();
+        if table.fit_all_requested() {
+            table.fit_all_content(ui, |col| -> Vec<&str> {
+                str_rows.iter().take(500).map(|r| r[col].as_str()).collect()
+            });
+        } else if let Some(col) = table.auto_size_column() {
+            table.fit_content(ui, col, str_rows.iter().map(|r| r[col].as_str()));
+        }
+        let mut order: Vec<usize> = (0..str_rows.len()).collect();
+        if let Some(sort) = table.sort() {
+            order.sort_by(|&a, &b| sort.compare(&str_rows[a][sort.column], &str_rows[b][sort.column]));
+        }
+        let wrap = table.wrap();
+        table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
+            let font = egui::TextStyle::Body.resolve(ui.style());
+            order.iter().map(|&i| {
+                str_rows[i].iter().enumerate().fold(base_height, |h, (c, txt)| {
+                    let Some(&w) = widths.get(c) else { return h };
+                    h.max(wrapped_cell_height(ui, txt, &font, w))
+                })
+            }).collect()
+        }, |_, _| {}, |_, mut row| {
+            let cells = &str_rows[order[row.index()]];
+            for (c, txt) in cells.iter().enumerate() {
+                row.col(|ui| {
+                    let label = if wrap { egui::Label::new(txt).wrap() } else { egui::Label::new(txt).truncate() };
+                    let resp = ui.add(label);
+                    if c == 3 && m.is_some() {
+                        resp.on_hover_text(tr("Highest voltage (open circuit at the lowest temperature), mean and lowest voltage (at maximum power at the mean and the highest temperature), current at maximum power, peak power"));
+                    } else if c == 5 {
+                        resp.on_hover_text(tr("Plus and minus leads from the modules to the inverter"));
+                    } else {
+                        resp.on_hover_text(txt);
+                    }
+                });
             }
         });
     }
@@ -2060,17 +2315,58 @@ pub fn material_combo(ui: &mut egui::Ui, id_source: impl std::hash::Hash + std::
 
 /// The material list of `rows` (part, quantity, description).
 pub fn material_rows(ui: &mut egui::Ui, id_source: impl std::hash::Hash + std::fmt::Debug, rows: &[(String, f32, String)]) {
-    egui::Grid::new(id_source).num_columns(3).striped(true).spacing([12.0, 3.0]).show(ui, |ui| {
-        ui.label(RichText::new(tr("Part number")).weak());
-        ui.label(RichText::new(tr("Description")).weak());
-        ui.label(RichText::new(tr("Quantity")).weak());
-        ui.end_row();
-        for (number, qty, desc) in rows {
-            ui.label(number.as_str());
-            ui.add(egui::Label::new(desc.as_str()).truncate()).on_hover_text(desc.as_str());
-            ui.label(if qty.fract() == 0.0 { format!("{qty:.0}") } else { format!("{qty:.2}") });
-            ui.end_row();
+    let cols = [
+        Column::new("part", tr("Part number")),
+        Column::new("description", tr("Description")),
+        Column::new("qty", tr("Quantity")),
+    ];
+    let mut table = Table::new(ui, id_source, &cols).max_height(220.0);
+    let qtys: Vec<String> = rows.iter().map(|(_, qty, _)| if qty.fract() == 0.0 { format!("{qty:.0}") } else { format!("{qty:.2}") }).collect();
+    if table.fit_all_requested() {
+        table.fit_all_content(ui, |col| -> Vec<&str> {
+            match col {
+                0 => rows.iter().take(500).map(|(n, _, _)| n.as_str()).collect(),
+                1 => rows.iter().take(500).map(|(_, _, d)| d.as_str()).collect(),
+                _ => qtys.iter().take(500).map(String::as_str).collect(),
+            }
+        });
+    } else if let Some(col) = table.auto_size_column() {
+        match col {
+            0 => table.fit_content(ui, col, rows.iter().map(|(n, _, _)| n.as_str())),
+            1 => table.fit_content(ui, col, rows.iter().map(|(_, _, d)| d.as_str())),
+            _ => table.fit_content(ui, col, qtys.iter().map(String::as_str)),
         }
+    }
+    let mut order: Vec<usize> = (0..rows.len()).collect();
+    if let Some(sort) = table.sort() {
+        order.sort_by(|&a, &b| {
+            let cell = |i: usize| match sort.column {
+                0 => rows[i].0.as_str(),
+                1 => rows[i].2.as_str(),
+                _ => qtys[i].as_str(),
+            };
+            sort.compare(cell(a), cell(b))
+        });
+    }
+    let wrap = table.wrap();
+    table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
+        let font = egui::TextStyle::Body.resolve(ui.style());
+        order.iter().map(|&i| {
+            [rows[i].0.as_str(), rows[i].2.as_str(), qtys[i].as_str()].iter().enumerate().fold(base_height, |h, (c, txt)| {
+                let Some(&w) = widths.get(c) else { return h };
+                h.max(wrapped_cell_height(ui, txt, &font, w))
+            })
+        }).collect()
+    }, |_, _| {}, |_, mut row| {
+        let i = order[row.index()];
+        let (number, _, desc) = &rows[i];
+        let cell_label = |ui: &mut egui::Ui, txt: &str| {
+            let label = if wrap { egui::Label::new(txt).wrap() } else { egui::Label::new(txt).truncate() };
+            ui.add(label).on_hover_text(txt);
+        };
+        row.col(|ui| cell_label(ui, number));
+        row.col(|ui| cell_label(ui, desc));
+        row.col(|ui| cell_label(ui, &qtys[i]));
     });
 }
 

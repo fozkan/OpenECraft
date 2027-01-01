@@ -14,6 +14,7 @@ use openecraft_integration::integration::CONNECTORS;
 use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::part_editor::{self as pe, ModelKind};
 use openecraft_ui::row_menu::{self, Offered};
+use openecraft_ui::table::{Column, Table, wrapped_cell_height};
 
 /// Puts the model of the vault file `name` into the part `number`: into the project's part as the step
 /// `assign_model`, else into the database's. Gives the message to show; a model that cannot be read changes
@@ -182,54 +183,108 @@ fn browser(v: &mut Vault, st: &mut VaultUi, ui: &mut egui::Ui, actions: &mut Vec
             actions.push(Action::Search);
         }
     });
-    egui::ScrollArea::both().id_salt("vault_entries").max_height(240.0).auto_shrink([false, true]).show(ui, |ui| {
-        egui::Grid::new("vault_grid").num_columns(4).striped(true).show(ui, |ui| {
-            ui.strong(tr("Name"));
-            ui.strong(tr("Version"));
-            ui.strong(tr("Revision"));
-            ui.strong(tr("State"));
-            ui.end_row();
-            for (i, e) in v.entries.iter().enumerate() {
-                let id = match e {
-                    Entry::Folder(f) => &f.id,
-                    Entry::File(f) => &f.id,
-                    Entry::Item(item) => &item.id,
-                };
-                let menu = row_menu::begin(ui, ("entry", id));
-                match e {
-                    Entry::Folder(f) => {
-                        if ui.selectable_label(false, format!("🗀 {}", f.name)).offered(tr("Open")).clicked() {
-                            actions.push(Action::Enter(f.id.clone(), f.name.clone()));
-                        }
-                        ui.label("");
-                        ui.label("");
-                        ui.label("");
-                    }
-                    Entry::File(f) => {
-                        let name = if f.is_checked_out { format!("{} 🔒", f.name) } else { f.name.clone() };
-                        let r = ui.selectable_label(v.selected == Some(i), name).opens("vault", id, v.selected == Some(i));
-                        if r.clicked() {
-                            v.selected = Some(i);
-                            st.using = None;
-                        }
-                        if f.is_checked_out {
-                            r.on_hover_text(tr("Checked out"));
-                        }
-                        ui.label(f.version_number().to_string());
-                        ui.label(&f.revision);
-                        ui.label(&f.state);
-                    }
-                    Entry::Item(it) => {
-                        ui.label(format!("{} {}", it.number, it.title));
-                        ui.label(it.version.round().to_string());
-                        ui.label(&it.revision);
-                        ui.label(&it.state);
-                    }
-                }
-                ui.end_row();
-                menu.end(ui);
+    let cols = [
+        Column::new("name", tr("Name")),
+        Column::new("version", tr("Version")),
+        Column::new("revision", tr("Revision")),
+        Column::new("state", tr("State")),
+    ];
+    let mut table = Table::new(ui, "vault_grid", &cols).max_height(240.0);
+    let cells: Vec<(String, String, String, String)> = v.entries.iter().map(|e| match e {
+        Entry::Folder(f) => (format!("🗀 {}", f.name), String::new(), String::new(), String::new()),
+        Entry::File(f) => (
+            if f.is_checked_out { format!("{} 🔒", f.name) } else { f.name.clone() },
+            f.version_number().to_string(),
+            f.revision.clone(),
+            f.state.clone(),
+        ),
+        Entry::Item(it) => (
+            format!("{} {}", it.number, it.title),
+            it.version.round().to_string(),
+            it.revision.clone(),
+            it.state.clone(),
+        ),
+    }).collect();
+    if table.fit_all_requested() {
+        table.fit_all_content(ui, |col| -> Vec<&str> {
+            match col {
+                0 => cells.iter().take(500).map(|c| c.0.as_str()).collect(),
+                1 => cells.iter().take(500).map(|c| c.1.as_str()).collect(),
+                2 => cells.iter().take(500).map(|c| c.2.as_str()).collect(),
+                _ => cells.iter().take(500).map(|c| c.3.as_str()).collect(),
             }
         });
+    } else if let Some(col) = table.auto_size_column() {
+        match col {
+            0 => table.fit_content(ui, col, cells.iter().map(|c| c.0.as_str())),
+            1 => table.fit_content(ui, col, cells.iter().map(|c| c.1.as_str())),
+            2 => table.fit_content(ui, col, cells.iter().map(|c| c.2.as_str())),
+            _ => table.fit_content(ui, col, cells.iter().map(|c| c.3.as_str())),
+        }
+    }
+    let mut order: Vec<usize> = (0..v.entries.len()).collect();
+    if let Some(sort) = table.sort() {
+        order.sort_by(|&a, &b| {
+            let cell = |i: usize| match sort.column {
+                0 => cells[i].0.as_str(),
+                1 => cells[i].1.as_str(),
+                2 => cells[i].2.as_str(),
+                _ => cells[i].3.as_str(),
+            };
+            sort.compare(cell(a), cell(b))
+        });
+    }
+    let wrap = table.wrap();
+    table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
+        let font = egui::TextStyle::Body.resolve(ui.style());
+        order.iter().map(|&i| {
+            let c = &cells[i];
+            [c.0.as_str(), c.1.as_str(), c.2.as_str(), c.3.as_str()].iter().enumerate().fold(base_height, |h, (col, txt)| {
+                let Some(&w) = widths.get(col) else { return h };
+                h.max(wrapped_cell_height(ui, txt, &font, w))
+            })
+        }).collect()
+    }, |_, _| {}, |row_ui, mut row| {
+        let i = order[row.index()];
+        let e = &v.entries[i];
+        let id = match e {
+            Entry::Folder(f) => &f.id,
+            Entry::File(f) => &f.id,
+            Entry::Item(item) => &item.id,
+        };
+        let menu = row_menu::begin(row_ui, ("entry", id));
+        let cell_label = |ui: &mut egui::Ui, txt: &str| {
+            let label = if wrap { egui::Label::new(txt).wrap() } else { egui::Label::new(txt).truncate() };
+            ui.add(label).on_hover_text(txt);
+        };
+        let (ref name, ref version, ref revision, ref state) = cells[i];
+        row.col(|ui| {
+            if wrap {
+                ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Wrap);
+            }
+            match e {
+                Entry::Folder(f) => {
+                    if ui.selectable_label(false, name).offered(tr("Open")).clicked() {
+                        actions.push(Action::Enter(f.id.clone(), f.name.clone()));
+                    }
+                }
+                Entry::File(f) => {
+                    let r = ui.selectable_label(v.selected == Some(i), name).opens("vault", id, v.selected == Some(i));
+                    if r.clicked() {
+                        v.selected = Some(i);
+                        st.using = None;
+                    }
+                    if f.is_checked_out {
+                        r.on_hover_text(tr("Checked out"));
+                    }
+                }
+                Entry::Item(_) => cell_label(ui, name),
+            }
+        });
+        row.col(|ui| cell_label(ui, version));
+        row.col(|ui| cell_label(ui, revision));
+        row.col(|ui| cell_label(ui, state));
+        menu.end_at(row_ui, &[row.response().rect]);
     });
     if v.total > v.entries.len() {
         ui.weak(tr_fmt!("{} of {} entries shown: search to narrow the list", v.entries.len(), v.total));

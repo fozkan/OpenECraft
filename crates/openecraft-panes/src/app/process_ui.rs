@@ -4,6 +4,7 @@
 
 use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::row_menu::{self, Offered};
+use openecraft_ui::table::{Column, Table, wrapped_cell_height};
 use openecraft_i18n::{tr, tr_fmt};
 use super::typed_text::{parse_tags, typed_text};
 use crate::session::Session;
@@ -264,24 +265,86 @@ pub fn hoses_tab(session: &mut Session, ui: &mut egui::Ui, jump: &mut Option<(us
     openecraft_ui::ui_kit::card(ui, |ui| {
         openecraft_ui::ui_kit::card_header(ui, tr("Fluid netlist"));
         let nets = fluid::fluid_nets(&session.prj, &session.analysis.open);
-        egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
-            openecraft_ui::ui_kit::table("fluidnets").num_columns(6).spacing([10.0, 4.0]).show(ui, |ui| {
-                openecraft_ui::ui_kit::table_header(ui, &[tr("Net"), tr("Hose no."), tr("Line"), tr("Medium"), tr("Nominal size"), tr("Ports")]);
-                for n in &nets {
-                    let menu = row_menu::begin(ui, ("net", &n.net, &n.number));
-                    ui.label(&n.net);
-                    ui.label(&n.number);
-                    ui.label(n.line.title());
-                    ui.label(n.medium.title());
-                    ui.label(&n.size);
-                    let ports: Vec<String> = n.ports.iter().map(|p| format!("{} ({})", p.designation, p.kind.title())).collect();
-                    if ui.link(ports.join(", ")).offered(tr("Show")).clicked() {
-                        *jump = n.ports.first().map(|p| (p.pin.page, session.prj.pages[p.pin.page].symbols[p.pin.sym].id));
-                    }
-                    ui.end_row();
-                    menu.end(ui);
+        let cols = [
+            Column::new("net", tr("Net")),
+            Column::new("number", tr("Hose no.")),
+            Column::new("line", tr("Line")),
+            Column::new("medium", tr("Medium")),
+            Column::new("size", tr("Nominal size")),
+            Column::new("ports", tr("Ports")),
+        ];
+        let mut table = Table::new(ui, "fluidnets", &cols).max_height(260.0);
+        let ports_text: Vec<String> = nets.iter().map(|n| n.ports.iter().map(|p| format!("{} ({})", p.designation, p.kind.title())).collect::<Vec<_>>().join(", ")).collect();
+        if table.fit_all_requested() {
+            table.fit_all_content(ui, |col| -> Vec<&str> {
+                match col {
+                    0 => nets.iter().take(500).map(|n| n.net.as_str()).collect(),
+                    1 => nets.iter().take(500).map(|n| n.number.as_str()).collect(),
+                    2 => nets.iter().take(500).map(|n| n.line.title()).collect(),
+                    3 => nets.iter().take(500).map(|n| n.medium.title()).collect(),
+                    4 => nets.iter().take(500).map(|n| n.size.as_str()).collect(),
+                    _ => ports_text.iter().take(500).map(String::as_str).collect(),
                 }
             });
+        } else if let Some(col) = table.auto_size_column() {
+            match col {
+                0 => table.fit_content(ui, col, nets.iter().map(|n| n.net.as_str())),
+                1 => table.fit_content(ui, col, nets.iter().map(|n| n.number.as_str())),
+                2 => table.fit_content(ui, col, nets.iter().map(|n| n.line.title())),
+                3 => table.fit_content(ui, col, nets.iter().map(|n| n.medium.title())),
+                4 => table.fit_content(ui, col, nets.iter().map(|n| n.size.as_str())),
+                _ => table.fit_content(ui, col, ports_text.iter().map(String::as_str)),
+            }
+        }
+        let mut order: Vec<usize> = (0..nets.len()).collect();
+        if let Some(sort) = table.sort() {
+            order.sort_by(|&a, &b| {
+                let cell = |i: usize| match sort.column {
+                    0 => nets[i].net.as_str(),
+                    1 => nets[i].number.as_str(),
+                    2 => nets[i].line.title(),
+                    3 => nets[i].medium.title(),
+                    4 => nets[i].size.as_str(),
+                    _ => ports_text[i].as_str(),
+                };
+                sort.compare(cell(a), cell(b))
+            });
+        }
+        let wrap = table.wrap();
+        table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
+            let font = egui::TextStyle::Body.resolve(ui.style());
+            order.iter().map(|&i| {
+                let n = &nets[i];
+                [n.net.as_str(), n.number.as_str(), n.line.title(), n.medium.title(), n.size.as_str(), ports_text[i].as_str()]
+                    .iter()
+                    .enumerate()
+                    .fold(base_height, |h, (col, txt)| {
+                        let Some(&w) = widths.get(col) else { return h };
+                        h.max(wrapped_cell_height(ui, txt, &font, w))
+                    })
+            }).collect()
+        }, |_, _| {}, |row_ui, mut row| {
+            let i = order[row.index()];
+            let n = &nets[i];
+            let menu = row_menu::begin(row_ui, ("net", &n.net, &n.number));
+            let cell_label = |ui: &mut egui::Ui, txt: &str| {
+                let label = if wrap { egui::Label::new(txt).wrap() } else { egui::Label::new(txt).truncate() };
+                ui.add(label).on_hover_text(txt);
+            };
+            row.col(|ui| cell_label(ui, &n.net));
+            row.col(|ui| cell_label(ui, &n.number));
+            row.col(|ui| cell_label(ui, n.line.title()));
+            row.col(|ui| cell_label(ui, n.medium.title()));
+            row.col(|ui| cell_label(ui, &n.size));
+            row.col(|ui| {
+                if wrap {
+                    ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Wrap);
+                }
+                if ui.link(&ports_text[i]).offered(tr("Show")).clicked() {
+                    *jump = n.ports.first().map(|p| (p.pin.page, session.prj.pages[p.pin.page].symbols[p.pin.sym].id));
+                }
+            });
+            menu.end_at(row_ui, &[row.response().rect]);
         });
     });
 }
@@ -298,34 +361,108 @@ pub fn groups_tab(session: &mut Session, ui: &mut egui::Ui, report: &mut Option<
             ui.weak(tr("Valve terminals, service units and manifolds: their fluid devices in slot order, separated by blanks."));
         });
     });
-    egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
-        openecraft_ui::ui_kit::table("fluidgroups").num_columns(7).spacing([10.0, 4.0]).show(ui, |ui| {
-            openecraft_ui::ui_kit::table_header(ui, &[tr("Group"), tr("Kind"), tr("Description"), tr("Places"), tr("Devices"), tr("Part"), ""]);
-            let mut fluid = session.prj.fluid.clone();
-            for (i, g) in fluid.groups.iter_mut().enumerate() {
-                let menu = row_menu::begin(ui, ("group", row_menu::content(g)));
+    let mut fluid = session.prj.fluid.clone();
+    let cols = [
+        Column::new("group", tr("Group")),
+        Column::new("kind", tr("Kind")),
+        Column::new("description", tr("Description")),
+        Column::new("slots", tr("Places")),
+        Column::new("devices", tr("Devices")),
+        Column::new("part", tr("Part")),
+        Column::new("actions", "").fixed(32.0),
+    ];
+    let mut table = Table::new(ui, "fluidgroups", &cols);
+    let tags_txt: Vec<String> = fluid.groups.iter().map(|g| g.tag.to_string()).collect();
+    let slots_txt: Vec<String> = fluid.groups.iter().map(|g| g.slots.to_string()).collect();
+    let members_txt: Vec<String> = fluid.groups.iter().map(|g| g.members.iter().map(|m| m.as_str()).collect::<Vec<_>>().join(" ")).collect();
+    if table.fit_all_requested() {
+        table.fit_all_content(ui, |col| -> Vec<&str> {
+            match col {
+                0 => tags_txt.iter().take(500).map(String::as_str).collect(),
+                1 => fluid.groups.iter().take(500).map(|g| g.kind.title()).collect(),
+                2 => fluid.groups.iter().take(500).map(|g| g.description.as_str()).collect(),
+                3 => slots_txt.iter().take(500).map(String::as_str).collect(),
+                4 => members_txt.iter().take(500).map(String::as_str).collect(),
+                5 => fluid.groups.iter().take(500).map(|g| g.part.as_str()).collect(),
+                _ => Vec::new(),
+            }
+        });
+    } else if let Some(col) = table.auto_size_column() {
+        match col {
+            0 => table.fit_content(ui, col, tags_txt.iter().map(String::as_str)),
+            1 => table.fit_content(ui, col, fluid.groups.iter().map(|g| g.kind.title())),
+            2 => table.fit_content(ui, col, fluid.groups.iter().map(|g| g.description.as_str())),
+            3 => table.fit_content(ui, col, slots_txt.iter().map(String::as_str)),
+            4 => table.fit_content(ui, col, members_txt.iter().map(String::as_str)),
+            5 => table.fit_content(ui, col, fluid.groups.iter().map(|g| g.part.as_str())),
+            _ => {}
+        }
+    }
+    let mut order: Vec<usize> = (0..fluid.groups.len()).collect();
+    if let Some(sort) = table.sort() {
+        order.sort_by(|&a, &b| {
+            let cell = |i: usize| match sort.column {
+                0 => tags_txt[i].as_str(),
+                1 => fluid.groups[i].kind.title(),
+                2 => fluid.groups[i].description.as_str(),
+                3 => slots_txt[i].as_str(),
+                4 => members_txt[i].as_str(),
+                5 => fluid.groups[i].part.as_str(),
+                _ => "",
+            };
+            sort.compare(cell(a), cell(b))
+        });
+    }
+    table.show(ui, order.len(), |_, _| {}, |row_ui, mut row| {
+        let i = order[row.index()];
+        let g = &mut fluid.groups[i];
+        let menu = row_menu::begin(row_ui, ("group", row_menu::content(g)));
+        row.col(|ui| {
+            ui.push_id(i, |ui| {
                 let mut tag = g.tag.to_string();
-                if ui.add(egui::TextEdit::singleline(&mut tag).desired_width(60.0)).changed() {
+                let w = ui.available_width().max(40.0);
+                if ui.add(egui::TextEdit::singleline(&mut tag).desired_width(w)).changed() {
                     g.tag.set(tag);
                 }
-                egui::ComboBox::from_id_salt(("gkind", i)).selected_text(g.kind.title()).show_ui(ui, |ui| {
-                    for k in GroupKind::ALL {
-                        ui.selectable_value(&mut g.kind, k, k.title());
-                    }
-                });
-                ui.add(openecraft_ui::ui_kit::text_field(ui, &mut g.description, 160.0));
-                ui.add(egui::DragValue::new(&mut g.slots).range(0..=128).clamp_existing_to_range(false)).on_hover_text(tr("0 = not limited"));
-                tags_edit(ui, ("gmembers", i), &mut g.members, "-QM1 -QM2", 200.0);
-                ui.add(egui::TextEdit::singleline(&mut g.part).desired_width(100.0));
-                if icons::button(ui, Icon::Delete, tr("Delete group")).clicked() {
-                    *action = Some(Action::RemoveGroup(i));
-                }
-                ui.end_row();
-                menu.end(ui);
-            }
-            open_fluid(session, fluid);
+            });
         });
+        row.col(|ui| {
+            let w = ui.available_width().max(40.0);
+            egui::ComboBox::from_id_salt(("gkind", i)).width(w).selected_text(g.kind.title()).show_ui(ui, |ui| {
+                for k in GroupKind::ALL {
+                    ui.selectable_value(&mut g.kind, k, k.title());
+                }
+            });
+        });
+        row.col(|ui| {
+            ui.push_id(i, |ui| {
+                let w = ui.available_width().max(40.0);
+                ui.add(openecraft_ui::ui_kit::text_field(ui, &mut g.description, w));
+            });
+        });
+        row.col(|ui| {
+            ui.push_id(i, |ui| {
+                ui.add(egui::DragValue::new(&mut g.slots).range(0..=128).clamp_existing_to_range(false)).on_hover_text(tr("0 = not limited"));
+            });
+        });
+        row.col(|ui| {
+            let w = ui.available_width().max(40.0);
+            tags_edit(ui, ("gmembers", i), &mut g.members, "-QM1 -QM2", w);
+        });
+        row.col(|ui| {
+            ui.push_id(i, |ui| {
+                let w = ui.available_width().max(40.0);
+                ui.add(egui::TextEdit::singleline(&mut g.part).desired_width(w));
+            });
+        });
+        row.col(|ui| {
+            if icons::button(ui, Icon::Delete, tr("Delete group")).clicked() {
+                *action = Some(Action::RemoveGroup(i));
+            }
+        });
+        menu.end_at(row_ui, &[row.response().rect]);
     });
+    open_fluid(session, fluid);
 }
 
 pub fn electro_fluid_tab(session: &mut Session, st: &mut ProcessUi, ui: &mut egui::Ui, jump: &mut Option<(usize, u64)>, report: &mut Option<ReportId>, action: &mut Option<Action>) {
@@ -352,42 +489,111 @@ pub fn electro_fluid_tab(session: &mut Session, st: &mut ProcessUi, ui: &mut egu
             Some((t.clone(), tr(def.name).to_string(), electrofluid::solenoids(&def), (loc.page, loc.sym_id)))
         })
         .collect();
-    egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
-        openecraft_ui::ui_kit::table("electrofluid").num_columns(4).spacing([10.0, 4.0]).show(ui, |ui| {
-            openecraft_ui::ui_kit::table_header(ui, &[tr("Fluid device"), tr("Function"), tr("Electrical devices"), tr("Status")]);
-            let mut fluid = session.prj.fluid.clone();
-            for (tag, function, solenoids, target) in rows {
-                let menu = row_menu::begin(ui, ("electrofluid", &tag));
-                if ui.link(&tag).offered(tr("Show")).clicked() {
-                    *jump = Some(target);
-                }
-                ui.label(function);
-                let mut els = fluid.links.get(tag.as_str()).cloned().unwrap_or_default();
-                let before = els.clone();
-                tags_edit(ui, ("links", &tag), &mut els, "-MB1", 160.0);
-                if els != before {
-                    if els.is_empty() {
-                        fluid.links.remove(tag.as_str());
-                    } else {
-                        fluid.links.insert(tag.as_str().into(), els.clone());
-                    }
-                }
-                let missing: Vec<&str> = els.iter().map(|e| e.as_str()).filter(|e| !idx.devices.contains_key(*e)).collect();
-                if solenoids > 0 && els.is_empty() {
-                    ui.colored_label(crate::style::warning(), tr("Solenoid not linked"));
-                } else if !missing.is_empty() {
-                    ui.colored_label(crate::style::warning(), tr("Not in the schematic"));
-                } else if !els.is_empty() {
-                    ui.colored_label(crate::style::ok(), tr("Linked"));
-                } else {
-                    ui.label("");
-                }
-                ui.end_row();
-                menu.end(ui);
+    let mut fluid = session.prj.fluid.clone();
+    let cols = [
+        Column::new("device", tr("Fluid device")),
+        Column::new("function", tr("Function")),
+        Column::new("electrical", tr("Electrical devices")),
+        Column::new("status", tr("Status")),
+    ];
+    let mut table = Table::new(ui, "electrofluid", &cols);
+    let el_texts: Vec<String> = rows.iter().map(|(tag, ..)| {
+        fluid.links.get(tag.as_str()).map(|v| v.iter().map(|e| e.as_str()).collect::<Vec<_>>().join(" ")).unwrap_or_default()
+    }).collect();
+    let status_texts: Vec<&str> = rows.iter().map(|(tag, _, solenoids, _)| {
+        let els = fluid.links.get(tag.as_str());
+        let empty = els.is_none_or(Vec::is_empty);
+        let missing = els.is_some_and(|v| v.iter().any(|e| !idx.devices.contains_key(e.as_str())));
+        if *solenoids > 0 && empty {
+            tr("Solenoid not linked")
+        } else if missing {
+            tr("Not in the schematic")
+        } else if !empty {
+            tr("Linked")
+        } else {
+            ""
+        }
+    }).collect();
+    if table.fit_all_requested() {
+        table.fit_all_content(ui, |col| -> Vec<&str> {
+            match col {
+                0 => rows.iter().take(500).map(|r| r.0.as_str()).collect(),
+                1 => rows.iter().take(500).map(|r| r.1.as_str()).collect(),
+                2 => el_texts.iter().take(500).map(String::as_str).collect(),
+                _ => status_texts.iter().take(500).copied().collect(),
             }
-            open_fluid(session, fluid);
         });
+    } else if let Some(col) = table.auto_size_column() {
+        match col {
+            0 => table.fit_content(ui, col, rows.iter().map(|r| r.0.as_str())),
+            1 => table.fit_content(ui, col, rows.iter().map(|r| r.1.as_str())),
+            2 => table.fit_content(ui, col, el_texts.iter().map(String::as_str)),
+            _ => table.fit_content(ui, col, status_texts.iter().copied()),
+        }
+    }
+    let mut order: Vec<usize> = (0..rows.len()).collect();
+    if let Some(sort) = table.sort() {
+        order.sort_by(|&a, &b| {
+            let cell = |i: usize| match sort.column {
+                0 => rows[i].0.as_str(),
+                1 => rows[i].1.as_str(),
+                2 => el_texts[i].as_str(),
+                _ => status_texts[i],
+            };
+            sort.compare(cell(a), cell(b))
+        });
+    }
+    let wrap = table.wrap();
+    table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
+        let font = egui::TextStyle::Body.resolve(ui.style());
+        order.iter().map(|&i| {
+            [rows[i].0.as_str(), rows[i].1.as_str(), "", status_texts[i]].iter().enumerate().fold(base_height, |h, (col, txt)| {
+                let Some(&w) = widths.get(col) else { return h };
+                h.max(wrapped_cell_height(ui, txt, &font, w))
+            })
+        }).collect()
+    }, |_, _| {}, |row_ui, mut row| {
+        let i = order[row.index()];
+        let (ref tag, ref function, solenoids, target) = rows[i];
+        let menu = row_menu::begin(row_ui, ("electrofluid", tag));
+        row.col(|ui| {
+            if wrap {
+                ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Wrap);
+            }
+            if ui.link(tag).offered(tr("Show")).clicked() {
+                *jump = Some(target);
+            }
+        });
+        row.col(|ui| {
+            let label = if wrap { egui::Label::new(function).wrap() } else { egui::Label::new(function).truncate() };
+            ui.add(label).on_hover_text(function);
+        });
+        let mut els = fluid.links.get(tag.as_str()).cloned().unwrap_or_default();
+        let before = els.clone();
+        row.col(|ui| {
+            let w = ui.available_width().max(40.0);
+            tags_edit(ui, ("links", tag), &mut els, "-MB1", w);
+        });
+        if els != before {
+            if els.is_empty() {
+                fluid.links.remove(tag.as_str());
+            } else {
+                fluid.links.insert(tag.as_str().into(), els.clone());
+            }
+        }
+        row.col(|ui| {
+            let missing: Vec<&str> = els.iter().map(|e| e.as_str()).filter(|e| !idx.devices.contains_key(*e)).collect();
+            if solenoids > 0 && els.is_empty() {
+                ui.colored_label(crate::style::warning(), tr("Solenoid not linked"));
+            } else if !missing.is_empty() {
+                ui.colored_label(crate::style::warning(), tr("Not in the schematic"));
+            } else if !els.is_empty() {
+                ui.colored_label(crate::style::ok(), tr("Linked"));
+            }
+        });
+        menu.end_at(row_ui, &[row.response().rect]);
     });
+    open_fluid(session, fluid);
 }
 
 pub fn loops_tab(session: &mut Session, ui: &mut egui::Ui, jump: &mut Option<(usize, u64)>, report: &mut Option<ReportId>, action: &mut Option<Action>) {
@@ -404,47 +610,144 @@ pub fn loops_tab(session: &mut Session, ui: &mut egui::Ui, jump: &mut Option<(us
             ui.weak(tr("Instruments in the P&ID carry function letters and loop number in their label (TIC 101); their device tag links them with the schematic."));
         });
     });
-    egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
-        openecraft_ui::ui_kit::table("pctloops").num_columns(8).spacing([10.0, 4.0]).show(ui, |ui| {
-            openecraft_ui::ui_kit::table_header(ui, &[tr("PCT loop"), tr("Description"), tr("Range"), tr("Further devices"), tr("Functions"), tr("Devices"), tr("Status"), ""]);
-            let mut defined = session.prj.pct_loops.clone();
-            for l in &loops {
-                let menu = row_menu::begin(ui, ("loop", &l.name));
-                match defined.iter().position(|d| d.name == l.name) {
-                    Some(i) => {
-                        let d = &mut defined[i];
-                        ui.add(egui::TextEdit::singleline(&mut d.name).desired_width(60.0));
-                        ui.add(openecraft_ui::ui_kit::text_field(ui, &mut d.description, 200.0));
-                        ui.add(egui::TextEdit::singleline(&mut d.range).desired_width(100.0));
-                        tags_edit(ui, ("ldevices", i), &mut d.devices, "-KF101", 120.0);
-                    }
-                    None => {
-                        ui.label(&l.name);
-                        if ui.button(tr("Add to the pre-planning")).offered(tr("Add to the pre-planning")).clicked() {
-                            *action = Some(Action::DefineLoop(l.name.clone()));
-                        }
-                        ui.label("");
-                        ui.label("");
-                    }
-                }
-                let funcs = l.functions.join(", ");
-                if l.target.is_some() && ui.link(&funcs).offered(tr("Show")).clicked() {
-                    *jump = l.target;
-                } else if l.target.is_none() {
-                    ui.weak(tr("not in the P&ID"));
-                }
-                let devices = l.devices.iter().map(|d| if l.missing.contains(d) { format!("{d}?") } else { d.clone() }).collect::<Vec<_>>().join(", ");
-                ui.label(devices).on_hover_text(tr("? = not in the schematic yet"));
-                ui.colored_label(status_color(l.status), l.status.title());
-                if l.defined && icons::button(ui, Icon::Delete, tr("Delete loop")).clicked() {
-                    *action = Some(Action::RemoveLoop(l.name.clone()));
-                }
-                ui.end_row();
-                menu.end(ui);
+    let mut defined = session.prj.pct_loops.clone();
+    let cols = [
+        Column::new("loop", tr("PCT loop")),
+        Column::new("description", tr("Description")),
+        Column::new("range", tr("Range")),
+        Column::new("further", tr("Further devices")),
+        Column::new("functions", tr("Functions")),
+        Column::new("devices", tr("Devices")),
+        Column::new("status", tr("Status")),
+        Column::new("actions", "").fixed(32.0),
+    ];
+    let mut table = Table::new(ui, "pctloops", &cols);
+    let descs: Vec<String> = loops.iter().map(|l| defined.iter().find(|d| d.name == l.name).map(|d| d.description.clone()).unwrap_or_default()).collect();
+    let ranges: Vec<String> = loops.iter().map(|l| defined.iter().find(|d| d.name == l.name).map(|d| d.range.clone()).unwrap_or_default()).collect();
+    let furthers: Vec<String> = loops.iter().map(|l| defined.iter().find(|d| d.name == l.name).map(|d| d.devices.iter().map(|x| x.as_str()).collect::<Vec<_>>().join(" ")).unwrap_or_default()).collect();
+    let funcs_txt: Vec<String> = loops.iter().map(|l| if l.target.is_some() { l.functions.join(", ") } else { tr("not in the P&ID").to_string() }).collect();
+    let devs_txt: Vec<String> = loops.iter().map(|l| l.devices.iter().map(|d| if l.missing.contains(d) { format!("{d}?") } else { d.clone() }).collect::<Vec<_>>().join(", ")).collect();
+    if table.fit_all_requested() {
+        table.fit_all_content(ui, |col| -> Vec<&str> {
+            match col {
+                0 => loops.iter().take(500).map(|l| l.name.as_str()).collect(),
+                1 => descs.iter().take(500).map(String::as_str).collect(),
+                2 => ranges.iter().take(500).map(String::as_str).collect(),
+                3 => furthers.iter().take(500).map(String::as_str).collect(),
+                4 => funcs_txt.iter().take(500).map(String::as_str).collect(),
+                5 => devs_txt.iter().take(500).map(String::as_str).collect(),
+                6 => loops.iter().take(500).map(|l| l.status.title()).collect(),
+                _ => Vec::new(),
             }
-            open_loops(session, defined);
         });
+    } else if let Some(col) = table.auto_size_column() {
+        match col {
+            0 => table.fit_content(ui, col, loops.iter().map(|l| l.name.as_str())),
+            1 => table.fit_content(ui, col, descs.iter().map(String::as_str)),
+            2 => table.fit_content(ui, col, ranges.iter().map(String::as_str)),
+            3 => table.fit_content(ui, col, furthers.iter().map(String::as_str)),
+            4 => table.fit_content(ui, col, funcs_txt.iter().map(String::as_str)),
+            5 => table.fit_content(ui, col, devs_txt.iter().map(String::as_str)),
+            6 => table.fit_content(ui, col, loops.iter().map(|l| l.status.title())),
+            _ => {}
+        }
+    }
+    let mut order: Vec<usize> = (0..loops.len()).collect();
+    if let Some(sort) = table.sort() {
+        order.sort_by(|&a, &b| {
+            let cell = |i: usize| match sort.column {
+                0 => loops[i].name.as_str(),
+                1 => descs[i].as_str(),
+                2 => ranges[i].as_str(),
+                3 => furthers[i].as_str(),
+                4 => funcs_txt[i].as_str(),
+                5 => devs_txt[i].as_str(),
+                6 => loops[i].status.title(),
+                _ => "",
+            };
+            sort.compare(cell(a), cell(b))
+        });
+    }
+    let wrap = table.wrap();
+    table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
+        let font = egui::TextStyle::Body.resolve(ui.style());
+        order.iter().map(|&i| {
+            [(4, funcs_txt[i].as_str()), (5, devs_txt[i].as_str()), (6, loops[i].status.title())].into_iter().fold(base_height, |h, (col, txt)| {
+                let Some(&w) = widths.get(col) else { return h };
+                h.max(wrapped_cell_height(ui, txt, &font, w))
+            })
+        }).collect()
+    }, |_, _| {}, |row_ui, mut row| {
+        let idx_l = order[row.index()];
+        let l = &loops[idx_l];
+        let menu = row_menu::begin(row_ui, ("loop", &l.name));
+        let def_pos = defined.iter().position(|d| d.name == l.name);
+        match def_pos {
+            Some(i) => {
+                let d = &mut defined[i];
+                row.col(|ui| {
+                    ui.push_id(i, |ui| {
+                        let w = ui.available_width().max(40.0);
+                        ui.add(egui::TextEdit::singleline(&mut d.name).desired_width(w));
+                    });
+                });
+                row.col(|ui| {
+                    ui.push_id(i, |ui| {
+                        let w = ui.available_width().max(40.0);
+                        ui.add(openecraft_ui::ui_kit::text_field(ui, &mut d.description, w));
+                    });
+                });
+                row.col(|ui| {
+                    ui.push_id(i, |ui| {
+                        let w = ui.available_width().max(40.0);
+                        ui.add(egui::TextEdit::singleline(&mut d.range).desired_width(w));
+                    });
+                });
+                row.col(|ui| {
+                    let w = ui.available_width().max(40.0);
+                    tags_edit(ui, ("ldevices", i), &mut d.devices, "-KF101", w);
+                });
+            }
+            None => {
+                row.col(|ui| {
+                    ui.add(egui::Label::new(&l.name).truncate()).on_hover_text(&l.name);
+                });
+                row.col(|ui| {
+                    if ui.button(tr("Add to the pre-planning")).offered(tr("Add to the pre-planning")).clicked() {
+                        *action = Some(Action::DefineLoop(l.name.clone()));
+                    }
+                });
+                row.col(|_| {});
+                row.col(|_| {});
+            }
+        }
+        row.col(|ui| {
+            if wrap {
+                ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Wrap);
+            }
+            if l.target.is_some() && ui.link(&funcs_txt[idx_l]).offered(tr("Show")).clicked() {
+                *jump = l.target;
+            } else if l.target.is_none() {
+                ui.weak(tr("not in the P&ID"));
+            }
+        });
+        row.col(|ui| {
+            let label = if wrap { egui::Label::new(&devs_txt[idx_l]).wrap() } else { egui::Label::new(&devs_txt[idx_l]).truncate() };
+            ui.add(label).on_hover_text(tr("? = not in the schematic yet"));
+        });
+        row.col(|ui| {
+            let text = RichText::new(l.status.title()).color(status_color(l.status));
+            let label = if wrap { egui::Label::new(text).wrap() } else { egui::Label::new(text).truncate() };
+            ui.add(label).on_hover_text(l.status.title());
+        });
+        row.col(|ui| {
+            if l.defined && icons::button(ui, Icon::Delete, tr("Delete loop")).clicked() {
+                *action = Some(Action::RemoveLoop(l.name.clone()));
+            }
+        });
+        menu.end_at(row_ui, &[row.response().rect]);
     });
+    open_loops(session, defined);
 }
 
 /// Properties of a wire of a fluid net (hose / pipe); they apply to the whole hose.

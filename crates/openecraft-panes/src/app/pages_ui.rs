@@ -12,6 +12,7 @@ use openecraft_core::page_templates::{self, PageTemplate};
 use egui::{vec2, Color32, RichText, Sense};
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::table::{Column, Table, wrapped_cell_height};
 use openecraft_ui::ui_kit::{card, card_column, toolbar};
 use openecraft_ui::row_menu::{self, Offered};
 
@@ -570,46 +571,109 @@ pub fn template_tab(session: &mut Session, pu: &mut PagesUi, ui: &mut egui::Ui) 
     ui.weak(tr("A template sets the page type, plot frame, title block, structure and description of a new page and places its content."));
     ui.add_space(6.0);
     card(ui, |ui| {
-        egui::ScrollArea::both().id_salt("page_templates_scroll").auto_shrink([false, false]).show(ui, |ui| {
-            egui::Grid::new("page_templates").num_columns(6).striped(true).spacing([12.0, 4.0]).show(ui, |ui| {
-                ui.strong(tr("Name"));
-                ui.strong(tr("Page type"));
-                ui.strong(tr("Plot frame"));
-                ui.strong(tr("Description"));
-                ui.strong(tr("Content"));
-                ui.label("");
-                ui.end_row();
-                for t in page_templates::all(&session.prj) {
-                    let menu = row_menu::begin(ui, ("template", &t.name));
-                    let standard = session.prj.shadowed("page_template", &t.name).map(str::to_string);
-                    let own = standard.is_none() && session.prj.page_templates.iter().any(|x| x.name == t.name);
-                    let name = page_templates::display_name(&t.name);
-                    ui.label(match &standard {
-                        Some(standard) => RichText::new(tr_fmt!("{} (standard {})", name, standard)),
-                        None if own => RichText::new(&name).strong(),
-                        None => RichText::new(tr_fmt!("{} (built-in)", name)),
-                    });
-                    ui.label(t.kind.label());
-                    ui.label(if t.frame.is_empty() { tr("(project default)").to_string() } else { frame::display_name(&t.frame) });
-                    ui.label(&t.description);
-                    let n = t.content.symbols.len() + t.content.wires.len() + t.content.texts.len() + t.content.shapes.len();
-                    ui.label(n.to_string());
-                    ui.horizontal(|ui| {
-                        if ui.button(tr("Insert page")).on_hover_text(tr("New page after the current one")).offered(tr("Insert page")).clicked() {
-                            out.insert = Some(t.clone());
-                        }
-                        let copy_hover = if t.kind == openecraft_core::model::PageKind::Cover { tr("A template of the project to change; a cover sheet gets its layout as texts and a box to edit") } else { tr("A template of the project to change") };
-                        if icons::button(ui, Icon::Copy, copy_hover).clicked() {
-                            pu.copy_template = Some((t.name.clone(), tr_fmt!("{} (copy)", name)));
-                        }
-                        if own && icons::button(ui, Icon::Delete, tr("Delete")).clicked() {
-                            remove = Some(t.name.clone());
-                        }
-                    });
-                    ui.end_row();
-                    menu.end(ui);
+        let all = page_templates::all(&session.prj);
+        let cols = [
+            Column::new("name", tr("Name")),
+            Column::new("kind", tr("Page type")),
+            Column::new("frame", tr("Plot frame")),
+            Column::new("description", tr("Description")),
+            Column::new("content", tr("Content")),
+            Column::new("actions", "").fixed(140.0),
+        ];
+        let mut table = Table::new(ui, "page_templates", &cols);
+        let meta: Vec<(Option<String>, bool, String, String, String, String, String)> = all.iter().map(|t| {
+            let standard = session.prj.shadowed("page_template", &t.name).map(str::to_string);
+            let own = standard.is_none() && session.prj.page_templates.iter().any(|x| x.name == t.name);
+            let base_name = page_templates::display_name(&t.name);
+            let display = match &standard {
+                Some(s) => tr_fmt!("{} (standard {})", base_name, s),
+                None if own => base_name.clone(),
+                None => tr_fmt!("{} (built-in)", base_name),
+            };
+            let kind_txt = t.kind.label();
+            let frame_txt = if t.frame.is_empty() { tr("(project default)").to_string() } else { frame::display_name(&t.frame) };
+            let n = (t.content.symbols.len() + t.content.wires.len() + t.content.texts.len() + t.content.shapes.len()).to_string();
+            (standard, own, base_name, display, kind_txt, frame_txt, n)
+        }).collect();
+        if table.fit_all_requested() {
+            table.fit_all_content(ui, |col| -> Vec<&str> {
+                match col {
+                    0 => meta.iter().take(500).map(|m| m.3.as_str()).collect(),
+                    1 => meta.iter().take(500).map(|m| m.4.as_str()).collect(),
+                    2 => meta.iter().take(500).map(|m| m.5.as_str()).collect(),
+                    3 => all.iter().take(500).map(|t| t.description.as_str()).collect(),
+                    4 => meta.iter().take(500).map(|m| m.6.as_str()).collect(),
+                    _ => Vec::new(),
                 }
             });
+        } else if let Some(col) = table.auto_size_column() {
+            match col {
+                0 => table.fit_content(ui, col, meta.iter().map(|m| m.3.as_str())),
+                1 => table.fit_content(ui, col, meta.iter().map(|m| m.4.as_str())),
+                2 => table.fit_content(ui, col, meta.iter().map(|m| m.5.as_str())),
+                3 => table.fit_content(ui, col, all.iter().map(|t| t.description.as_str())),
+                4 => table.fit_content(ui, col, meta.iter().map(|m| m.6.as_str())),
+                _ => {}
+            }
+        }
+        let mut order: Vec<usize> = (0..all.len()).collect();
+        if let Some(sort) = table.sort() {
+            order.sort_by(|&a, &b| {
+                let cell = |i: usize| match sort.column {
+                    0 => meta[i].3.as_str(),
+                    1 => meta[i].4.as_str(),
+                    2 => meta[i].5.as_str(),
+                    3 => all[i].description.as_str(),
+                    4 => meta[i].6.as_str(),
+                    _ => "",
+                };
+                sort.compare(cell(a), cell(b))
+            });
+        }
+        let wrap = table.wrap();
+        table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
+            let font = egui::TextStyle::Body.resolve(ui.style());
+            order.iter().map(|&i| {
+                [meta[i].3.as_str(), meta[i].4.as_str(), meta[i].5.as_str(), all[i].description.as_str(), meta[i].6.as_str()]
+                    .iter()
+                    .enumerate()
+                    .fold(base_height, |h, (c, txt)| {
+                        let Some(&w) = widths.get(c) else { return h };
+                        h.max(wrapped_cell_height(ui, txt, &font, w))
+                    })
+            }).collect()
+        }, |_, _| {}, |row_ui, mut row| {
+            let i = order[row.index()];
+            let t = &all[i];
+            let (ref standard, own, ref name, ref display, ref kind_txt, ref frame_txt, ref n) = meta[i];
+            let menu = row_menu::begin(row_ui, ("template", &t.name));
+            let cell_label = |ui: &mut egui::Ui, rt: RichText, tip: &str| {
+                let label = if wrap { egui::Label::new(rt).wrap() } else { egui::Label::new(rt).truncate() };
+                ui.add(label).on_hover_text(tip);
+            };
+            row.col(|ui| {
+                let rt = if standard.is_none() && own { RichText::new(display).strong() } else { RichText::new(display) };
+                cell_label(ui, rt, display);
+            });
+            row.col(|ui| cell_label(ui, RichText::new(kind_txt), kind_txt));
+            row.col(|ui| cell_label(ui, RichText::new(frame_txt), frame_txt));
+            row.col(|ui| cell_label(ui, RichText::new(&t.description), &t.description));
+            row.col(|ui| cell_label(ui, RichText::new(n), n));
+            row.col(|ui| {
+                ui.horizontal(|ui| {
+                    if ui.button(tr("Insert page")).on_hover_text(tr("New page after the current one")).offered(tr("Insert page")).clicked() {
+                        out.insert = Some(t.clone());
+                    }
+                    let copy_hover = if t.kind == openecraft_core::model::PageKind::Cover { tr("A template of the project to change; a cover sheet gets its layout as texts and a box to edit") } else { tr("A template of the project to change") };
+                    if icons::button(ui, Icon::Copy, copy_hover).clicked() {
+                        pu.copy_template = Some((t.name.clone(), tr_fmt!("{} (copy)", name)));
+                    }
+                    if own && icons::button(ui, Icon::Delete, tr("Delete")).clicked() {
+                        remove = Some(t.name.clone());
+                    }
+                });
+            });
+            menu.end_at(row_ui, &[row.response().rect]);
         });
     });
     if let Some((from, mut name)) = pu.copy_template.take() {
