@@ -210,6 +210,19 @@ fn wrap_toggle_persists_and_measures_multiline_row_height() {
     assert!(taller > single * 1.5, "{taller} vs {single}");
 }
 
+fn find_text_center(shapes: &[egui::epaint::ClippedShape], needle: &str) -> Option<egui::Pos2> {
+    fn walk(shape: &egui::Shape, needle: &str) -> Option<egui::Pos2> {
+        match shape {
+            egui::Shape::Text(text) if text.galley.job.text == needle => {
+                Some(text.galley.rect.translate(text.pos.to_vec2()).center())
+            }
+            egui::Shape::Vec(children) => children.iter().find_map(|c| walk(c, needle)),
+            _ => None,
+        }
+    }
+    shapes.iter().find_map(|cs| walk(&cs.shape, needle))
+}
+
 #[test]
 fn reset_sort_button_clears_active_sort() {
     let ctx = egui::Context::default();
@@ -223,10 +236,11 @@ fn reset_sort_button_clears_active_sort() {
     let mut menu_pos = None;
     let run = |events: Vec<egui::Event>, slot: &mut Option<egui::Pos2>| {
         let out = ctx.run_ui(egui::RawInput { screen_rect: Some(screen), events, ..Default::default() }, |ui| {
-            let size = ui.spacing().interact_size.y;
+            let size = ui.spacing().interact_size.y.max(ui.text_style_height(&egui::TextStyle::Body));
             let header_h = size + ui.visuals().table.cell_margin.sum().y + ui.visuals().table.outer_stroke.width;
-            let btn = size.min(header_h);
-            *slot = Some(egui::pos2(ui.max_rect().right() - btn * 0.5, ui.max_rect().top() + header_h * 0.5));
+            let btn = ui.spacing().interact_size.y.min(header_h);
+            let right = ui.cursor().left() + ui.available_width();
+            *slot = Some(egui::pos2(right - btn * 0.5, ui.cursor().top() + header_h * 0.5));
             Table::new(ui, "test_table", &cols).show(ui, 2, |_, _| {}, |_, mut row| {
                 for _column in &cols {
                     row.col(|ui| { ui.label("cell"); });
@@ -240,15 +254,9 @@ fn reset_sort_button_clears_active_sort() {
     run(Vec::new(), &mut menu_pos);
     let pos = menu_pos.unwrap();
     run(vec![egui::Event::PointerMoved(pos), egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed: true, modifiers: Default::default() }], &mut menu_pos);
-    let popup_shapes = run(vec![egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed: false, modifiers: Default::default() }], &mut menu_pos);
-    let reset_pos = popup_shapes.iter().find_map(|shape| {
-        if let egui::Shape::Text(text) = &shape.shape {
-            if text.galley.job.text == "Reset sort" {
-                return Some(text.galley.rect.translate(text.pos.to_vec2()).center());
-            }
-        }
-        None
-    }).expect("Reset sort menu item");
+    run(vec![egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed: false, modifiers: Default::default() }], &mut menu_pos);
+    let popup_shapes = run(Vec::new(), &mut menu_pos);
+    let reset_pos = find_text_center(&popup_shapes, "Reset sort").expect("Reset sort menu item");
     run(vec![egui::Event::PointerMoved(reset_pos), egui::Event::PointerButton { pos: reset_pos, button: egui::PointerButton::Primary, pressed: true, modifiers: Default::default() }], &mut menu_pos);
     run(vec![egui::Event::PointerButton { pos: reset_pos, button: egui::PointerButton::Primary, pressed: false, modifiers: Default::default() }], &mut menu_pos);
     let after: State = ctx.data_mut(|data| data.get_persisted(initial.id)).unwrap();
@@ -322,85 +330,47 @@ fn header_click_cycles_asc_desc_none_and_hides_reset_when_unsorted() {
     let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(600.0, 300.0));
     let mut header_pos = None;
     let mut menu_pos = None;
-    let run = |events: Vec<egui::Event>, h_slot: &mut Option<egui::Pos2>, m_slot: &mut Option<egui::Pos2>| {
-        let out = ctx.run_ui(egui::RawInput { screen_rect: Some(screen), events, ..Default::default() }, |ui| {
-            let size = ui.spacing().interact_size.y;
+    let run = |t: f64, events: Vec<egui::Event>, h_slot: &mut Option<egui::Pos2>, m_slot: &mut Option<egui::Pos2>| {
+        let out = ctx.run_ui(egui::RawInput { time: Some(t), screen_rect: Some(screen), events, ..Default::default() }, |ui| {
+            let size = ui.spacing().interact_size.y.max(ui.text_style_height(&egui::TextStyle::Body));
             let header_h = size + ui.visuals().table.cell_margin.sum().y + ui.visuals().table.outer_stroke.width;
-            let btn = size.min(header_h);
-            *m_slot = Some(egui::pos2(ui.max_rect().right() - btn * 0.5, ui.max_rect().top() + header_h * 0.5));
+            let btn = ui.spacing().interact_size.y.min(header_h);
+            let right = ui.cursor().left() + ui.available_width();
+            *m_slot = Some(egui::pos2(right - btn * 0.5, ui.cursor().top() + header_h * 0.5));
             Table::new(ui, "cycle_test", &cols).show(ui, 2, |_, _| {}, |_, mut row| {
                 for _column in &cols {
                     row.col(|ui| { ui.label("cell"); });
                 }
             });
         });
-        for shape in &out.shapes {
-            if let egui::Shape::Text(text) = &shape.shape {
-                if text.galley.job.text == "Name" {
-                    *h_slot = Some(text.galley.rect.translate(text.pos.to_vec2()).center());
-                }
-            }
+        if let Some(p) = find_text_center(&out.shapes, "Name") {
+            *h_slot = Some(p);
         }
         let shapes = out.shapes.clone();
         out.drop_without_applying_deltas();
         shapes
     };
     let click = |pos: egui::Pos2, t: f64, h_slot: &mut Option<egui::Pos2>, m_slot: &mut Option<egui::Pos2>| {
-        let out1 = ctx.run_ui(egui::RawInput {
-            time: Some(t),
-            screen_rect: Some(screen),
-            events: vec![
-                egui::Event::PointerMoved(pos),
-                egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed: true, modifiers: Default::default() },
-            ],
-            ..Default::default()
-        }, |ui| {
-            Table::new(ui, "cycle_test", &cols).show(ui, 2, |_, _| {}, |_, mut row| {
-                for _column in &cols {
-                    row.col(|ui| { ui.label("cell"); });
-                }
-            });
-        });
-        out1.drop_without_applying_deltas();
-        let out2 = ctx.run_ui(egui::RawInput {
-            time: Some(t + 0.05),
-            screen_rect: Some(screen),
-            events: vec![
-                egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed: false, modifiers: Default::default() },
-            ],
-            ..Default::default()
-        }, |ui| {
-            let size = ui.spacing().interact_size.y;
-            let header_h = size + ui.visuals().table.cell_margin.sum().y + ui.visuals().table.outer_stroke.width;
-            let btn = size.min(header_h);
-            *m_slot = Some(egui::pos2(ui.max_rect().right() - btn * 0.5, ui.max_rect().top() + header_h * 0.5));
-            Table::new(ui, "cycle_test", &cols).show(ui, 2, |_, _| {}, |_, mut row| {
-                for _column in &cols {
-                    row.col(|ui| { ui.label("cell"); });
-                }
-            });
-        });
-        for shape in &out2.shapes {
-            if let egui::Shape::Text(text) = &shape.shape {
-                if text.galley.job.text == "Name" {
-                    *h_slot = Some(text.galley.rect.translate(text.pos.to_vec2()).center());
-                }
-            }
-        }
-        let shapes = out2.shapes.clone();
-        out2.drop_without_applying_deltas();
-        shapes
+        run(t, vec![
+            egui::Event::PointerMoved(pos),
+            egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed: true, modifiers: Default::default() },
+        ], h_slot, m_slot);
+        run(t + 0.05, vec![
+            egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed: false, modifiers: Default::default() },
+        ], h_slot, m_slot)
     };
-    run(Vec::new(), &mut header_pos, &mut menu_pos);
+    run(0.0, Vec::new(), &mut header_pos, &mut menu_pos);
     let id = egui::Id::unique(("openecraft_table", "cycle_test", cols.iter().map(|c| &c.key).collect::<Vec<_>>()));
     let hpos = header_pos.expect("Name header");
     let mpos = menu_pos.expect("menu button");
-    // Open menu while unsorted: Reset sort must not appear.
-    let popup_shapes = click(mpos, 0.5, &mut header_pos, &mut menu_pos);
-    let has_reset = popup_shapes.iter().any(|s| matches!(&s.shape, egui::Shape::Text(t) if t.galley.job.text == "Reset sort"));
-    assert!(!has_reset, "Reset sort should be hidden when unsorted");
+    // Open menu while unsorted: Fit width must appear, Reset sort must not.
+    click(mpos, 0.5, &mut header_pos, &mut menu_pos);
+    let popup_shapes = run(0.6, Vec::new(), &mut header_pos, &mut menu_pos);
+    assert!(find_text_center(&popup_shapes, "Fit width").is_some(), "expected Fit width in corner menu");
+    assert!(find_text_center(&popup_shapes, "Reset sort").is_none(), "expected Reset sort hidden when unsorted");
     // Close menu by clicking it again.
     click(mpos, 1.5, &mut header_pos, &mut menu_pos);
+    run(1.6, Vec::new(), &mut header_pos, &mut menu_pos);
     // 1st click -> asc, 2nd click -> desc, 3rd click -> none (spaced >1s apart so not double-click).
     click(hpos, 3.0, &mut header_pos, &mut menu_pos);
     let s1: State = ctx.data_mut(|d| d.get_persisted(id)).unwrap();

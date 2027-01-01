@@ -383,7 +383,7 @@ impl<'a> Table<'a> {
                         header_rect = ui.max_rect();
                         let response = ui.interact(header_rect, ui.scope_id().with("header"), Sense::click());
                         ui.horizontal(|ui| {
-                            ui.add(egui::Label::new(RichText::new(&column.title).strong()).truncate());
+                            ui.add(egui::Label::new(RichText::new(&column.title).strong()).truncate().selectable(false));
                             if let Some(sort) = self.state.sort.filter(|sort| sort.column == index) {
                                 let (rect, _) = ui.allocate_exact_size(egui::vec2(12.0, 12.0), Sense::hover());
                                 icons::paint(ui.painter(), rect, if sort.descending { Icon::ChevronDown } else { Icon::ChevronUp }, ui.visuals().text_color());
