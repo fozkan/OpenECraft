@@ -524,6 +524,7 @@ fn dictionary_grid(ui: &mut egui::Ui, st: &LanguagesUi, langs: &mut openecraft_c
             sort.compare(cell(a), cell(b))
         });
     }
+    table.hold_order(ui, &mut order);
     table.show(ui, order.len(), |_, _| {}, |_, mut row| {
         let line = &keys[order[row.index()]];
         row.col(|ui| {

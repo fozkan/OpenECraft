@@ -1,4 +1,5 @@
 use super::*;
+use crate::geom::p;
 use crate::sample::{bench_project, demo_project, EXAMPLES};
 use crate::storage::{join, split, Files, EMBEDDED};
 use std::time::Instant;
@@ -195,12 +196,15 @@ fn the_shape_of_a_cutout_is_kept_and_left_out_of_a_rectangle() {
     use crate::model::panel::{CutoutForm, CutoutShape, Enclosure, ItemKind, PanelItem};
     let mut prj = Project::default();
     let forms = [(CutoutShape::Rect, 0.0, 0.0), (CutoutShape::Rect, 30.0, 5.0), (CutoutShape::Slot, 45.0, 0.0), (CutoutShape::Hexagon, -90.0, 0.0), (CutoutShape::Octagon, 0.0, 0.0)];
-    let items = forms.iter().enumerate().map(|(i, &(shape, angle, radius))| PanelItem { id: 901 + i as u64, kind: ItemKind::Cutout, w: 40.0, h: 30.0, cutout: CutoutForm { shape, angle, radius }, ..Default::default() }).collect();
+    let items = forms.iter().enumerate().map(|(i, &(shape, angle, radius))| PanelItem { id: 901 + i as u64, kind: ItemKind::Cutout, w: 40.0, h: 30.0, cutout: CutoutForm { shape, angle, radius }, ..Default::default() }).collect::<Vec<_>>();
     prj.layout.enclosures.push(Enclosure { id: 900, name: "+C1".into(), items, ..Default::default() });
+    let mut free = PanelItem { id: 950, kind: ItemKind::Cutout, w: 40.0, h: 30.0, ..Default::default() };
+    free.set_cutout_outline(&[p(0.0, 0.0), p(70.0, 0.0), p(70.0, 30.0), p(23.3, 30.0), p(23.3, 61.7), p(0.0, 61.7)]);
+    prj.layout.enclosures[0].items.push(free);
     prj.next_id = 1000;
     let files = split(&prj).unwrap();
     let layout = String::from_utf8(files["data/layout.json"].clone()).unwrap();
-    assert_eq!(layout.matches("\"cutout\"").count(), 4, "{layout}");
+    assert_eq!((layout.matches("\"cutout\"").count(), layout.matches("\"outline\":").count()), (5, 1), "{layout}");
     let (read, _) = join(&files).unwrap();
     assert_eq!(read.layout, prj.layout);
     assert!(split(&read).unwrap() == files);

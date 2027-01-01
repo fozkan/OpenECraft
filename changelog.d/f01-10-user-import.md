@@ -1,0 +1,1 @@
+- **Importing users (F01.10):** *Import users…* on the web page of the project server adds and changes accounts from a CSV file, with their roles, groups and profiles; it shows first what each row does and takes all of them or none. Users of a directory can be entered before they sign in for the first time. The list of the open sessions shows the profile of each user.

@@ -1,0 +1,1 @@
+- **Symbol editor:** keep the grid and graphics still when the pointer moves or the editor is idle. The hint takes its actual height before the canvas is laid out, so font rounding no longer makes a floating editor grow on every frame.

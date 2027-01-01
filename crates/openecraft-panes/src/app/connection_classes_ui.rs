@@ -111,6 +111,7 @@ pub fn connection_classes_pane(session: &mut Session, ui: &mut egui::Ui) -> Opti
                 sort.compare(cell(a), cell(b))
             });
         }
+        table.hold_order(ui, &mut order);
         table.show(ui, order.len(), |_, _| {}, |row_ui, mut row| {
             let i = order[row.index()];
             let c = &mut classes[i];
@@ -125,7 +126,7 @@ pub fn connection_classes_pane(session: &mut Session, ui: &mut egui::Ui) -> Opti
             row.col(|ui| {
                 ui.push_id(i, |ui| {
                     ui.horizontal(|ui| {
-                        let w = (ui.available_width() - 44.0).max(32.0);
+                        let w = (ui.available_width() - 12.0 - ui.spacing().interact_size.y - 2.0 * ui.spacing().item_spacing.x).max(32.0);
                         color_field(ui, palette, &mut c.color, "", "", w);
                     });
                 });
@@ -179,7 +180,9 @@ pub fn connection_classes_pane(session: &mut Session, ui: &mut egui::Ui) -> Opti
 /// stays with the class when the rows change; the rename when the field is left ([`rename_step`]).
 fn name_field(ui: &mut egui::Ui, i: usize, name: &str) -> Option<Step> {
     let id = ui.scope_id().with(("connection_class_name", name));
-    let mut text = ui.data(|d| d.get_temp::<String>(id)).unwrap_or_else(|| name.to_string());
+    let typed = ui.data(|d| d.get_temp::<String>(id));
+    let pending = typed.is_some();
+    let mut text = typed.unwrap_or_else(|| name.to_string());
     let w = ui.available_width().max(40.0);
     let r = ui.add(openecraft_ui::ui_kit::text_field(ui, &mut text, w));
     if r.has_focus() {
@@ -188,7 +191,8 @@ fn name_field(ui: &mut egui::Ui, i: usize, name: &str) -> Option<Step> {
         ui.data_mut(|d| d.remove_temp::<String>(id));
     }
     let escaped = ui.input(|i| i.key_pressed(egui::Key::Escape));
-    rename_step(i, name, &text, r.lost_focus(), escaped)
+    // Left, or scrolled out of the table while it was typed.
+    rename_step(i, name, &text, r.lost_focus() || (pending && !r.has_focus()), escaped)
 }
 
 /// The step of a name field of the class `name` in row `i` holding `text`: a rename when the field was `left` with

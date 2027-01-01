@@ -159,6 +159,7 @@ pub fn one(ui: &mut egui::Ui, r: &RefDrawing, owner: Owner, folder: Option<&Path
                 if let Some(sort) = table.sort() {
                     order.sort_by(|&a, &b| sort.compare(&r.layers[a].name, &r.layers[b].name));
                 }
+                table.hold_order(ui, &mut order);
                 table.show(ui, order.len(), |_, _| {}, |_, mut row| {
                     let l = &r.layers[order[row.index()]];
                     row.col(|ui| {

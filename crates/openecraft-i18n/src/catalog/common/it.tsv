@@ -266,6 +266,7 @@ Face	Faccia
 Failed	Non riuscito
 Fastening	Fissaggio
 Favorites	Preferiti
+Ferrule	Puntalino
 Field	Campo
 Field cables	Cavi di campo
 Field wiring	Cablatura di campo
@@ -436,7 +437,9 @@ Main	Princ.
 Main earthing busbar (device) it is connected to; empty: none	Collettore principale di terra (apparecchio) a cui è collegato; vuoto: nessuno
 Main earthing terminal	Collettore principale di terra
 Main equipotential bonding (Ω)	Collegamento equipotenziale principale (Ω)
+Main function	Funzione principale
 Maintenance factor	Fattore di manutenzione
+Manual	Manuale
 Manufacturer	Produttore
 Manufacturers	Produttori
 Manufacturing	Produzione
@@ -499,6 +502,7 @@ No connection point {}	Nessun punto di connessione {}
 No connection {}	Nessun collegamento {}
 No core {} on cable {}	Nessuna anima {} sul cavo {}
 No device {}	Nessun dispositivo {}
+No enclosure named {}	Nessun armadio denominato {}
 No enclosure {}	Nessun armadio {}
 No escape route {}	Nessuna via di fuga {}
 No fixing {}	Nessun fissaggio {}
@@ -791,6 +795,7 @@ Revision {}	Revisione {}
 Rework	Rilavorazione
 Right	Destra
 Right side	Lato destro
+Rights	Diritti
 Role	Ruolo
 Roles	Ruoli
 Roof	Tetto
@@ -874,6 +879,7 @@ Stairs	Scale
 Stand-offs	Distanziali
 Standard	Norma
 Standards	Norme
+Star source	Sorgente a stella
 Start	Inizio
 Started	Avviato
 State	Stato

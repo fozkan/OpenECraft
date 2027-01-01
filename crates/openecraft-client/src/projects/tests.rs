@@ -152,7 +152,7 @@ fn snapshots() -> (openecraft_core::collab::Snapshot, openecraft_core::collab::S
     // Two sessions can have the same display name. Only the status authenticates
     // which lock is ours; the GET snapshot redacts both session identifiers.
     let other = Lock { target: Target::Page(2), user: "anna".into(), session: String::new() };
-    let status = Status { revision: 7, locks: vec![own.clone(), other.clone()] };
+    let status = Status { revision: 7, locks: vec![own.clone(), other.clone()], people: Vec::new() };
     let mut snapshot = Snapshot { revision: 7, locks: vec![own, other], ..Default::default() };
     snapshot.locks[0].session.clear();
     snapshot.project.pages.push(openecraft_core::model::Page::new(1, "1", "foreign edit", openecraft_core::model::PageKind::Schematic));

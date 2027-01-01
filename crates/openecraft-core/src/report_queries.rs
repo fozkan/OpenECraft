@@ -539,6 +539,8 @@ fn index_reads_alike(a: &Index, b: &Index) -> bool {
         && a.devices.iter().zip(b.devices.iter()).all(|((x, a), (y, b))| x == y && device(a, b))
         && a.interruptions.len() == b.interruptions.len()
         && a.interruptions.iter().zip(b.interruptions.iter()).all(|((x, a), (y, b))| x == y && same(a, b))
+        && a.star_sources.len() == b.star_sources.len()
+        && a.star_sources.iter().zip(b.star_sources.iter()).all(|((x, a), (y, b))| x == y && same(a, b))
 }
 
 /// The project of [`Area::Rest`] as it was compared last, with the `id` of the analysis it was compared for.

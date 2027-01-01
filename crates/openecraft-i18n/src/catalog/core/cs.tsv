@@ -133,6 +133,7 @@ An escape route has at least two points	Úniková cesta má alespoň dva body
 An escape route is {} to {} mm wide; a wider one is an open area or several routes	Úniková cesta je široká {} až {} mm; širší je protipanická oblast nebo několik cest
 An observer has to stand in the floor plan of {}	Pozorovatel musí stát v půdorysu místnosti {}
 An option cannot hide all pages	Volba nemůže skrýt všechny stránky
+An outline has 3 to {} corners, not {}	Obrys má 3 až {} rohů, ne {}
 Analog input module	Modul analogových vstupů
 Analog output module	Modul analogových výstupů
 Analysis	Analýza
@@ -442,6 +443,7 @@ Cores and cross-section	Žíly a průřez
 Cores used	Použité žíly
 Cores × cross-section	Žíly × průřez
 Corner on page {} does not fit its wires: it needs one wire in each of its two directions and no connection point there	Roh na straně {} neodpovídá svým vodičům: potřebuje jeden vodič v každém ze svých dvou směrů a žádný připojovací bod v místě
+Corner radius (mm)	Poloměr rohu (mm)
 Corridor	Chodba
 Counter contact NC	Kontakt čítače, rozpínací
 Counter contact NC, cam operated	Kontakt čítače, rozpínací, ovládaný vačkou
@@ -456,6 +458,7 @@ Cover sheet {} draws the built-in layout – {} ({} › {}, command edit_cover_l
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Titulní list, obsah, stránky schématu s funkcí a umístěním, seznam přístrojů, kusovník, schémata svorek a kabelů
 Create projects	Vytvářet projekty
 Creation date	Datum vytvoření
+Cross fitting	Křížové šroubení
 Cross reference display	Zobrazení křížových odkazů
 Cross-section of the motor circuit	Průřez obvodu motoru
 Cross-section {} carries {} A, less than the {} A of {}	Průřez {} snese {} A, méně než {} A z {}
@@ -483,6 +486,7 @@ Customer phone	Telefon zákazníka
 Customs tariff number	Celní sazebníkové číslo
 Cut length (m)	Délka řezu (m)
 Cut length (mm)	Délka řezu (mm)
+Cutout legend	Legenda výřezů
 Cylinder	Válec
 Cylinder, double-acting	Válec, dvojčinný
 Cylinder, single-acting	Válec, jednočinný
@@ -634,6 +638,7 @@ Edit project data	Upravovat data projektu
 Edit the library	Upravovat knihovnu
 Efficiency	Účinnost
 Efficiency class	Třída účinnosti
+Elbow fitting	Úhlové šroubení
 Electrical data	Elektrické údaje
 Electrical device	Elektrický přístroj
 Electrical endurance (operating cycles)	Elektrická životnost (spínací cykly)
@@ -722,7 +727,6 @@ Fan 3-phase	Ventilátor 3fázový
 Fan 3-phase, 6 terminals	Ventilátor 3fázový, 6 svorek
 Feeder 1	Vývod 1
 Feeder 2	Vývod 2
-Ferrule	Dutinka
 Ferrule from	Dutinka od
 Ferrule to	Dutinka do
 Ferrule {} mm² {}	Dutinka {} mm² {}
@@ -789,6 +793,7 @@ Foundation earth electrode	Základový zemnič
 Frame size	Konstrukční velikost
 Free	Volné
 Free air (mm)	Volné vedení (mm)
+Free outline	Volný obrys
 Free run	Volné uložení
 FreeCAD panel layout (macro, .FCStd)	Rozvržení rozváděče pro FreeCAD (makro, .FCStd)
 Freestanding on posts	Pozemní na sloupcích
@@ -898,6 +903,7 @@ Heating (W)	Topení (W)
 Heating element	Topné těleso
 Heating element three-phase	Topné těleso třífázové
 Heating, ventilation and air conditioning	Vytápění, větrání a klimatizace
+Height (mm)	Výška (mm)
 Height of the room	Výška místnosti
 Hertz	Hertz
 Hexagon	Šestiúhelník
@@ -914,6 +920,7 @@ Hip roof	Valbová střecha
 Hold-up time	Doba přemostění výpadku
 Holding power	Přídržný výkon
 Holds both sides of a merge conflict of git	Obsahuje obě strany konfliktu sloučení gitu
+Holes	Otvory
 Horizontal, above the floor	Vodorovně, nad podlahou
 Horizontal, below the ceiling	Vodorovně, pod stropem
 Horn (NFPA)	Houkačka (NFPA)
@@ -1171,7 +1178,6 @@ Main contacts 3-pole NC	Hlavní kontakty 3pólové, rozpínací
 Main contacts 3-pole, automatic tripping	Hlavní kontakty 3pólové, samočinné vybavení
 Main contacts 4-pole	Hlavní kontakty 4pólové
 Main distribution board	Hlavní rozváděč
-Main function	Hlavní funkce
 Main function with contact image	Hlavní funkce se zrcadlem kontaktů
 Main functions	Hlavní funkce přístrojů
 Main switch	Hlavní vypínač
@@ -1191,7 +1197,6 @@ Make the drawing on page {} a pair cross-reference of the function on page {}	Ud
 Maker's enclosure models	Modely skříní výrobce
 Manage project access	Spravovat přístup k projektu
 Manifold	Rozvodový blok
-Manual	Příručka
 Manual switch NC	Ruční spínač, rozpínací
 Manual switch NC, latching	Ruční spínač, rozpínací, s aretací
 Manual switch NO	Ruční spínač, spínací
@@ -1352,6 +1357,8 @@ No client number is left for this working copy	Pro tuto pracovní kopii nezbýv�
 No connection between {} and {}	Žádné spojení mezi {} a {}
 No devices to add to the single-line diagram	Žádné přístroje k přidání do jednopólového schématu
 No document embedded - choose a file in the page properties	Není vložen žádný dokument - vyberte soubor ve vlastnostech stránky
+No enclosure has a hole or a cutout	Žádná skříň nemá otvor ani výřez
+No enclosure in the panel layout yet.	V panelovém uspořádání zatím není žádná skříň.
 No free place for a cable gland on the faces the cable can leave through: make room or add a cable entry flange	Na plochách, kterými může kabel vystupovat, není volné místo pro vývodku: uvolněte místo nebo přidejte přírubu kabelových vstupů
 No furniture and no task area {}	Žádný nábytek ani oblast zrakového úkolu {}
 No identifying letter for the device tag.	Žádné kódové písmeno pro označení přístroje.
@@ -2168,6 +2175,7 @@ Stop category	Kategorie zastavení
 Storage temperature range	Rozsah skladovací teploty
 Storeroom	Sklad
 Straight	Přímé
+Straight fitting	Přímé šroubení
 Straight through from {} to {}, across from {} to {} and from {} to {}	Rovně z {} do {}, napříč z {} do {} a z {} do {}
 Strain relief	Odlehčení tahu
 Stretched	Roztaženo
@@ -2246,6 +2254,7 @@ Symbol {} of the standard {} joins its connection points in another way than the
 Symbols as single lines and texts instead of blocks with their device tags and connection points as attributes	Symboly jako jednotlivé čáry a texty místo bloků s označeními zařízení a připojovacími body jako atributy
 Symbols {} and {} have the same item number {}	Symboly {} a {} mají stejné číslo položky {}
 Syntax error in the formula at {}	Chyba syntaxe ve vzorci na místě {}
+T fitting	Šroubení T
 T-junction on page {} does not fit its wires: it needs one wire in its direction, two across and no connection point there	T-kus na straně {} neodpovídá svým vodičům: potřebuje jeden vodič ve svém směru, dva napříč a žádný připojovací bod v místě
 Tabloid landscape	Tabloid na šířku
 Tachometer	Otáčkoměr
@@ -2331,11 +2340,13 @@ The drawing has more than one symbol (block OEC_SYMBOL)	Výkres má více než j
 The drawing has more than {} MB	Výkres má více než {} MB
 The drawing has more than {} objects	Výkres má více než {} objektů
 The drawing has more than {} points	Výkres má více než {} bodů
+The drawing has no closed outline	Výkres nemá žádný uzavřený obrys
 The drawing of page {} cannot be read: {}	Výkres stránky {} nelze přečíst: {}
 The drawing of {} sheets is larger than the drawing area of the page: the option to fit scales it down	Výkres je větší než kreslicí plocha stránky (listů: {}): volba přizpůsobení jej zmenší
 The drawing refers to the block {}, which it does not define	Výkres odkazuje na blok {}, který nedefinuje
 The embedded copy of the reference drawing is damaged	Vložená kopie referenčního výkresu je poškozena
 The embedded document {} is damaged	Vložený dokument {} je poškozen
+The exception for Ø{} needs a drill, on a punching machine a round punch: T{} is none	Výjimka pro Ø{} potřebuje vrták, na děrovacím lisu kruhový razník: T{} jím není
 The export profile {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Profil exportu {} pochází z normy {}: chcete-li změnit profil projektu, odeberte jej z normy nebo odeberte normu ze seznamu
 The eyes of an observer are at least 300 mm above the floor and below the ceiling at {} mm	Oči pozorovatele jsou alespoň 300 mm nad podlahou a pod stropem ve výšce {} mm
 The file holds no symbols: export the symbol library itself in EPLAN	Soubor neobsahuje žádné symboly: exportujte v EPLANu samotnou knihovnu symbolů
@@ -2371,12 +2382,14 @@ The key {} is written more than once	Klíč {} je zapsán vícekrát
 The kind of the devices drawn as {} in floor plans: they stand in their rooms as device connection boxes	Druh přístrojů nakreslených v půdorysech jako {}: stojí ve svých místnostech jako přípojné krabice přístrojů
 The labeling scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Schéma popisování {} pochází z normy {}: chcete-li změnit schéma projektu, odeberte je z normy nebo odeberte normu ze seznamu
 The last page cannot be deleted	Poslední stránku nelze odstranit
+The layer {} has two colours	Vrstva {} má dvě barvy
 The letter code scheme needs a name	Systém písmenných kódů potřebuje název
 The levels of multi-level terminals: terminals with the same number were put on levels in their order	Patra vícepatrových svorek: svorky se stejným číslem byly umístěny do pater v jejich pořadí
 The library files could not be applied: {}	Soubory knihovny nelze použít: {}
 The library holds {} macros; name one	Počet maker v knihovně: {}; zadejte název jednoho z nich
 The light transmittance of a glass is above 0 and at most 1	Světelná propustnost skla je nad 0 a nanejvýš 1
 The lighting of an office floor: an open-plan office, a corridor and a meeting room with their uses, LED panels with a light distribution of their own and downlights as the fields the Lighting area arranges for the illuminance each use asks for; the lux map of the level, the report of the rooms with what they ask for and reach, the luminaires on the installation plan.	Osvětlení kancelářského podlaží: open space, chodba a zasedací místnost s jejich využitím, LED panely s vlastním rozložením svítivosti a stropní svítidla jako pole, která oblast Osvětlení uspořádá pro osvětlenost požadovanou každým využitím; mapa luxů podlaží, zpráva o místnostech s tím, co požadují a dosahují, svítidla na instalačním plánu.
+The limit diameter is not a length	Mezní průměr není délka
 The lock {} was left by a program that stopped and was taken over	Zámek {} zanechaný zastaveným programem byl převzat
 The loop does not end within a cycle	Smyčka neskončí během jednoho cyklu
 The luminaire can hang 0 to {} mm below the ceiling	Svítidlo může viset 0 až {} mm pod stropem
@@ -2402,6 +2415,7 @@ The operation journal cannot be written ({}): {}	Deník operací nelze zapsat ({
 The operation journal stopped: its lines are not written	Deník operací se zastavil: jeho řádky se nezapisují
 The option needs a name	Volba potřebuje název
 The outer walls of a room are 0 to 2000 mm thick	Vnější stěny místnosti jsou tlusté 0 až 2000 mm
+The outline encloses no area	Obrys neuzavírá žádnou plochu
 The outline of region {} on page {} crosses itself	Obrys oblasti {} na stránce {} protíná sám sebe
 The outline of the region crosses itself	Obrys oblasti protíná sám sebe
 The outline of the region encloses no area	Obrys oblasti neuzavírá žádnou plochu
@@ -2429,6 +2443,7 @@ The project folder holds a backup of {}: {}	Složka projektu obsahuje zálohu z 
 The project folder is too large for the daily backup (more than {} MB)	Složka projektu je pro denní zálohu příliš velká (více než {} MB)
 The project has no panel layout	Projekt nemá rozvržení rozváděče
 The project has no report blocks	Projekt nemá žádné bloky výkazů
+The project has several enclosures: name one	Projekt má několik skříní: uveďte jednu
 The project is in file format {}, written by a newer version of OpenECraft; this version ({}) opens file formats up to {}. Update OpenECraft to open it.	Projekt je ve formátu souboru {}, zapsaném novější verzí OpenECraft; tato verze ({}) otevírá formáty souborů do {}. Aktualizujte OpenECraft, abyste jej mohli otevřít.
 The project is in the older file format {}: upgrade it first	Projekt je ve starším formátu souboru {}: nejprve jej převeďte
 The project name must not contain these characters: {}	Název projektu nesmí obsahovat tyto znaky: {}
@@ -2458,6 +2473,7 @@ The revision style chosen is in no standard of the project any more and does not
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	Místnost s řadou skříní a jejími čerpadly: motory čerpadel napájené kabelovými vývodkami ve střechách skříní, čerpadlo a nádrž stojící na podlaze, kulové kohouty a manometr na stěně a potrubí DN25 vodního okruhu vedené ve 3D podél potrubní trasy na stěně.
 The scale must be greater than 0	Měřítko musí být větší než 0
 The separator of join stays its first argument	Oddělovač funkce join zůstává jejím prvním argumentem
+The sides of the outline cross or touch each other	Strany obrysu se kříží nebo dotýkají
 The simulation stopped at {} s in the step {}: the circuit and the program of the PLC have too much to compute. Wait for a shorter time or give the PLC a longer cycle	Simulace se zastavila v čase {} s v kroku {}: obvod a program PLC mají příliš mnoho k výpočtu. Čekejte kratší dobu nebo dejte PLC delší cyklus
 The slanted walls of {} rooms: they got corners at right angles	Šikmé stěny místností (počet: {}): dostaly pravoúhlé rohy
 The subproject needs a name	Podprojekt potřebuje název
@@ -2502,6 +2518,7 @@ This format needs a page	Tento formát vyžaduje stránku
 This is subproject {} of {}	Toto je podprojekt {} projektu {}
 This project is not a subproject	Tento projekt není podprojekt
 Thousand circular mils	Tisíc kruhových milů
+Threads	Závity
 Through hole	Průchozí otvor
 Through hole with nut	Průchozí otvor s maticí
 Through-beam receiver, 3-wire	Přijímač jednocestné závory, 3vodičový
@@ -2571,6 +2588,7 @@ Tubes	Trubky
 Tubing	Trubky
 Tubing / piping list	Seznam trubek / potrubí
 Tubing {}	Trubka {}
+Turn (°)	Otočení (°)
 Turned once (quarter landing)	Jednou zalomené (čtvrtinová podesta)
 Turned twice (two quarter landings)	Dvakrát zalomené (dvě čtvrtinové podesty)
 Twin ferrule	Dvojitá dutinka
@@ -2682,6 +2700,7 @@ Wattmeter, recording	Wattmetr, zapisovací
 Wavemeter	Vlnoměr
 Wearing part	Rychle opotřebitelný díl
 Weld stud	Přivařovací svorník
+Weld studs	Přivařovací svorníky
 Wetted material	Materiál ve styku s médiem
 What dirt leaves of the daylight on the glass is above 0 and at most 1	To, co znečištění ponechá z denního světla na skle, je nad 0 a nanejvýš 1
 What the floor plan sheets draw beside their rooms, such as legends and notes	Co listy půdorysů kreslí vedle svých místností, například legendy a poznámky
@@ -2726,6 +2745,8 @@ Wrong number of values for {}	Nesprávný počet hodnot pro {}
 XLPE / EPR (90 °C)	XLPE / EPR (90 °C)
 Year of construction	Rok výroby
 Zener diode	Zenerova dioda
+\"{}\" is no exception: a diameter and a tool, e.g. 4.1 T4	„{}“ není výjimka: průměr a nástroj, např. 4.1 T4
+\"{}\" is not a file name	„{}“ není název souboru
 above	nahoře
 accepted	přijatý
 added	přidáno
@@ -2884,6 +2905,7 @@ yellow	žlutá
 {} from the right	{} – pohled zprava
 {} frozen routes changed their length	Zmrazené trasy se změněnou délkou: {}
 {} further placements repaired	Opravená další umístění: {}
+{} has an unknown placeholder. Known are: {}	{} obsahuje neznámý zástupný symbol. Známé jsou: {}
 {} has neither a light distribution nor a luminous flux	{} nemá rozložení svítivosti ani světelný tok
 {} has no MTTFd, B10d, PL or PFHd	{} nemá MTTFd, B10d, PL ani PFHd
 {} has no door or window {}	{} nemá dveře ani okno {}
@@ -3025,6 +3047,8 @@ yellow	žlutá
 {}: PV arrays {} and {} lie over each other	{}: FV pole {} a {} se překrývají
 {}: \"{}\" is not one of {}	{}: \"{}\" není jednou z hodnot {}
 {}: a TT system needs a residual current device	{}: soustava TT vyžaduje proudový chránič
+{}: a layer name has at most {} characters	{}: název vrstvy má nejvýše {} znaků
+{}: a layer name has only letters A to Z, digits and the characters _ - $ .	{}: název vrstvy má jen písmena A až Z, číslice a znaky _ - $ .
 {}: a shield is drawn, but the cable is set to have none	{}: stínění je nakresleno, ale kabel je nastaven bez stínění
 {}: a terminal number with a level is set by set_terminal, the terminals table or the properties of the editor	{}: číslo svorky s patrem nastaví set_terminal, tabulka svorek nebo vlastnosti editoru
 {}: a wire of {} mm² is thicker than the connection point takes (at most {} mm²)	{}: vodič {} mm² je silnější, než přípojný bod pojme (nejvýše {} mm²)
@@ -3064,6 +3088,7 @@ yellow	žlutá
 {}: fault current {} A at {} does not disconnect within {} s (needs {} A)	{}: poruchový proud {} A na {} neodpojí do {} s (potřeba {} A)
 {}: function definition {} declares no pairs that fit the connection points, the potential stops there	{}: definice funkce {} neuvádí žádné páry odpovídající přípojným bodům, potenciál tam končí
 {}: function texts differ in the single-line diagram and the schematic	{}: texty funkcí se v jednopólovém schématu a ve schématu zapojení liší
+{}: holding tabs of {} mm cannot hold the piece of this cutout, it comes loose	{}: přídržné můstky o šířce {} mm nemohou udržet kus tohoto výřezu, uvolní se
 {}: hole of {} is too close to the cutout of {} on the {}	{}: otvor {} je příliš blízko výřezu {} na {}
 {}: hole of {} on the {} lies in a restricted cut-out area	{}: otvor {} na {} leží v oblasti zakázané pro výřezy
 {}: hole Ø{} of {} on the {} is {} mm from the edge, at least {} mm required	{}: otvor Ø{} prvku {} na {} je {} mm od okraje, vyžaduje se alespoň {} mm
@@ -3145,6 +3170,7 @@ yellow	žlutá
 {}: the busbar system with {} bars joins {} conductors ({}): short circuit	{}: přípojnicový systém s {} přípojnicemi spojuje {} vodiče ({}): zkrat
 {}: the busbar {} of earth electrode {} does not exist	{}: přípojnice {} zemniče {} neexistuje
 {}: the class {} has the letter code {} in {}	{}: třída {} má písmenný kód {} v {}
+{}: the colour is a number from 1 to 255	{}: barva je číslo od 1 do 255
 {}: the constraint {} ({}) names an item or a point that does not exist	{}: vazba {} ({}) uvádí prvek nebo bod, který neexistuje
 {}: the constraint {} ({}) of {} is off by {}	{}: vazba {} ({}) prvků {} se odchyluje o {}
 {}: the cutout for {} reaches over the joint between the door leaves and is cut by hand	{}: výřez pro {} přesahuje spáru mezi křídly dveří a vyřezává se ručně
@@ -3167,6 +3193,7 @@ yellow	žlutá
 {}: the history does not show that the project's state was made from the one in the master library ({}). Sending it overwrites that state for everyone	{}: historie neukazuje, že stav projektu vznikl ze stavu v hlavní knihovně ({}). Odeslání tento stav všem přepíše
 {}: the history of the project cannot be read whole, and the project may have removed the item. It is taken only when you choose it	{}: historii projektu nelze přečíst celou a projekt mohl položku odebrat. Převezme se, jen když ji vyberete
 {}: the labels of the two symbols differ	{}: popisky obou symbolů se liší
+{}: the layer has no name	{}: vrstva nemá název
 {}: the lightning protection has no earth electrode	{}: ochrana před bleskem nemá zemnič
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}: ochrana před bleskem nemá zdi, podél kterých by vedla: budova nemá místnosti ani střechy
 {}: the module {} of PV array {} has no electrical data	{}: modul {} FV pole {} nemá elektrická data
@@ -3218,6 +3245,7 @@ yellow	žlutá
 {}: {} is too large (at most {})	{}: {} je příliš velké (nejvýše {})
 {}: {} is {} … {} mm above the floor, allowed {} … {} mm	{}: {} je {} … {} mm nad podlahou, povoleno {} … {} mm
 {}: {} kg on the {} exceed its load of {} kg	{}: {} kg na {} překračuje nosnost {} kg
+{}: {} leaves up to {} mm of the outline in a corner or a narrow place, to be finished by hand	{}: {} nechá až {} mm obrysu v rohu nebo úzkém místě, dokončit ručně
 {}: {} lets through {} A²s at {} kA, the busbar system {} withstands {} A²s	{}: {} propouští {} A²s při {} kA, přípojnicový systém {} vydrží {} A²s
 {}: {} lies in a restricted placing area of the {}	{}: {} leží v oblasti zakázané pro umístění na {}
 {}: {} lx, {}	{}: {} lx, {}
@@ -3244,6 +3272,8 @@ yellow	žlutá
 {}: {} values of undefined properties	{}: {} hodnot nedefinovaných vlastností
 {}: {} wires end there, the connection point takes {}	{}: končí tam {} vodičů, přípojný bod pojme {}
 {}: {}× {} placed, assigned parts provide {}	{}: {}× {} umístěno, přiřazené artikly poskytují {}
+{}: Ø{} with {}	{}: Ø{} nástrojem {}
 {}{} has to be reworked: {}	{}{} je nutné přepracovat: {}
 {}{} is {} mm off its position (tolerance {} mm)	{}{} se odchyluje o {} mm od své polohy (tolerance {} mm)
 ~ length assumed: no wire of the connector has a length	~ předpokládaná délka: žádný vodič konektoru nemá délku
+Ø{} has two exceptions	Ø{} má dvě výjimky

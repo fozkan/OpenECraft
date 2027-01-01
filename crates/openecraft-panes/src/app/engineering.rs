@@ -179,7 +179,7 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                                 macro_boxes::State::Missing => (tr("not in the library"), crate::style::error()),
                             };
                             ui.horizontal(|ui| {
-                                if icons::button(ui, Icon::Next, tr("Show")).clicked() {
+                                if icons::button(ui, Icon::SchematicPage, tr("Show")).clicked() {
                                     out.action = Some(MacroAction::GotoBox(*pi, *id));
                                 }
                                 ui.label(tr_fmt!("Page {}: {}", page, name));
@@ -362,6 +362,7 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                                 sort.compare(cell(a), cell(b))
                             });
                         }
+                        table.hold_order(ui, &mut order);
                         table.show(ui, order.len(), |_, _| {}, |row_ui, mut row| {
                             let vi = order[row.index()];
                             let vs = &mut m.value_sets[vi];
@@ -697,7 +698,8 @@ pub fn number_field(ui: &mut egui::Ui, slot: egui::Id, id: u64, current: &str, w
         if mine {
             ui.data_mut(|d| d.remove::<(u64, String)>(slot));
         }
-        return (field.lost_focus() && !escape && text != current).then_some(text);
+        // `mine`: the row was scrolled out of its table while the number was typed.
+        return ((field.lost_focus() || mine) && !escape && text != current).then_some(text);
     }
     if field.changed() {
         ui.data_mut(|d| d.insert_temp(slot, (id, text)));
@@ -990,6 +992,7 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
         }
         let placed = rows.iter().filter(|r| r.terminal.is_some()).count();
         let wrap = table.wrap();
+        table.hold_order(ui, &mut order);
         table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
             let font = egui::TextStyle::Body.resolve(ui.style());
             order.iter().map(|&i| {

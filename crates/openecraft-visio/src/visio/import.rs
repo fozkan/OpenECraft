@@ -51,173 +51,17 @@ pub fn import(bytes: &[u8]) -> Result<Import, String> {
 
 /// Imports a `.vsdx` (ZIP) or `.vdx` (XML) Visio document into a new OpenECraft [`Project`].
 pub fn import_with(bytes: &[u8], options: Options) -> Result<Import, String> {
-    let raw_doc = if bytes.starts_with(b"PK\x03\x04") {
-        read_vsdx(bytes)?
-    } else {
-        read_vdx(bytes)?
-    };
-
-    if raw_doc.pages.is_empty() {
-        return Err(tr("The Visio file contains no pages").to_string());
-    }
-
     let mut prj = Project::default();
     prj.pages.clear();
-    let mut left_out = Vec::new();
-    let mut walk = Walk::new(&raw_doc.masters);
-
-    let area = frame::project_default(&prj).area();
-    let draw_area = (area.min.x + 2.0, area.min.y + 2.0, area.max.x - 2.0, area.max.y - 2.0);
-    let (aw, ah) = ((draw_area.2 - draw_area.0).max(10.0), (draw_area.3 - draw_area.1).max(10.0));
-
-    for (idx, vp) in raw_doc.pages.into_iter().enumerate() {
-        for shape in &vp.elements {
-            collect_shape(shape, Place { tf: Transform::identity(), scale: (1.0, 1.0), inherited: None, levels: 0 }, &mut walk)?;
-        }
-        let mut prims = std::mem::take(&mut walk.out);
-        prims.retain(ParsedPrim::is_drawable);
-
-        let at = ops::add_page(&mut prj, PageKind::Schematic, idx);
-        prj.pages[at].description = vp.name.clone();
-        if !vp.name.is_empty() && prj.pages[at].name.is_empty() {
-            prj.pages[at].name = format!("{}", idx + 1);
-        }
-
-        if prims.is_empty() {
-            continue;
-        }
-
-        // Compute bounds in mm (y down: y_mm = (page_h - y_in) * 25.4).
-        let page_h_in = vp.height_in.max(1.0);
-        let to_mm = |x_in: f64, y_in: f64| p((x_in * MM_PER_INCH) as f32, ((page_h_in - y_in) * MM_PER_INCH) as f32);
-
-        let (mut min, mut max) = (p(f32::MAX, f32::MAX), p(f32::MIN, f32::MIN));
-        let mut extend = |q: P| {
-            min = p(min.x.min(q.x), min.y.min(q.y));
-            max = p(max.x.max(q.x), max.y.max(q.y));
-        };
-        for pr in &prims {
-            match pr {
-                ParsedPrim::Poly { pts, .. } => {
-                    for &(x, y) in pts {
-                        extend(to_mm(x, y));
-                    }
-                }
-                ParsedPrim::Ellipse { cx, cy, rx, ry, .. } => {
-                    extend(to_mm(cx - rx, cy - ry));
-                    extend(to_mm(cx + rx, cy + ry));
-                }
-                ParsedPrim::Text { x, y, .. } => extend(to_mm(*x, *y)),
-            }
-        }
-
-        let (w, h) = ((max.x - min.x).max(1e-3), (max.y - min.y).max(1e-3));
-        let fits_directly = min.x >= draw_area.0 && min.y >= draw_area.1 && max.x <= draw_area.2 && max.y <= draw_area.3;
-        let (scale, ox, oy) = if fits_directly {
-            (1.0f32, 0.0f32, 0.0f32)
-        } else {
-            let s = if options.fit { (aw / w).min(ah / h).min(1.0) } else { 1.0 };
-            (s, draw_area.0 - min.x * s, draw_area.1 - min.y * s)
-        };
-        let map_pt = |x_in: f64, y_in: f64| {
-            let q = to_mm(x_in, y_in);
-            p(ox + q.x * scale, oy + q.y * scale)
-        };
-
-        for pr in prims {
-            let id = prj.new_id();
-            match pr {
-                ParsedPrim::Poly { pts, closed, width_mm, color, dashed, fill } => {
-                    let mut mpts: Vec<P> = pts.into_iter().map(|(x, y)| map_pt(x, y)).collect();
-                    mpts.dedup_by(|a, b| (a.x - b.x).abs() + (a.y - b.y).abs() < 1e-4);
-                    if mpts.len() < 2 {
-                        continue;
-                    }
-                    let shape = if mpts.len() == 2 && !closed {
-                        Shape {
-                            id,
-                            kind: ShapeKind::Line,
-                            a: mpts[0],
-                            b: mpts[1],
-                            dashed,
-                            width: (width_mm * scale).max(0.0),
-                            color,
-                            ..Default::default()
-                        }
-                    } else if closed {
-                        Shape {
-                            id,
-                            kind: ShapeKind::Polygon,
-                            pts: mpts,
-                            dashed,
-                            width: (width_mm * scale).max(0.0),
-                            color,
-                            fill,
-                            ..Default::default()
-                        }
-                    } else {
-                        Shape {
-                            id,
-                            kind: ShapeKind::Polyline,
-                            pts: mpts,
-                            dashed,
-                            width: (width_mm * scale).max(0.0),
-                            color,
-                            ..Default::default()
-                        }
-                    };
-                    prj.pages[at].graphics_mut().shapes_mut().push(shape);
-                }
-                ParsedPrim::Ellipse { cx, cy, rx, ry, width_mm, color, dashed, fill } => {
-                    let center = map_pt(cx, cy);
-                    let rx_mm = (rx * MM_PER_INCH) as f32 * scale;
-                    let ry_mm = (ry * MM_PER_INCH) as f32 * scale;
-                    let shape = if (rx_mm - ry_mm).abs() < 0.05 {
-                        Shape {
-                            id,
-                            kind: ShapeKind::Circle,
-                            a: center,
-                            b: center + p(rx_mm, 0.0),
-                            dashed,
-                            width: (width_mm * scale).max(0.0),
-                            color,
-                            fill,
-                            ..Default::default()
-                        }
-                    } else {
-                        Shape {
-                            id,
-                            kind: ShapeKind::Ellipse,
-                            a: center - p(rx_mm, ry_mm),
-                            b: center + p(rx_mm, ry_mm),
-                            dashed,
-                            width: (width_mm * scale).max(0.0),
-                            color,
-                            fill,
-                            ..Default::default()
-                        }
-                    };
-                    prj.pages[at].graphics_mut().shapes_mut().push(shape);
-                }
-                ParsedPrim::Text { x, y, text, size_mm, color, align, valign, angle_deg } => {
-                    let size = (size_mm * scale).max(1.0);
-                    prj.pages[at].texts.push(TextItem {
-                        id,
-                        pos: map_pt(x, y),
-                        text,
-                        size,
-                        color,
-                        angle: angle_deg.rem_euclid(360.0),
-                        align,
-                        valign,
-                        ..Default::default()
-                    });
-                }
-            }
-        }
+    let skipped = if bytes.starts_with(b"PK\x03\x04") {
+        read_vsdx(bytes, options, &mut prj)?
+    } else {
+        read_vdx(bytes, options, &mut prj)?
+    };
+    if prj.pages.is_empty() {
+        return Err(tr("The Visio file contains no pages").to_string());
     }
-
-    let skipped = walk.skipped;
+    let mut left_out = Vec::new();
     if skipped.rows > 0 {
         left_out.push(tr_fmt!("{} Visio geometry rows of an unknown kind were left out", skipped.rows));
     }
@@ -228,19 +72,164 @@ pub fn import_with(bytes: &[u8], options: Options) -> Result<Import, String> {
     Ok(Import { project: prj, left_out })
 }
 
-struct RawVisioDoc {
-    pages: Vec<RawVisioPage>,
-    /// Master ID -> shape of the master (`master_shape`).
-    masters: HashMap<String, Element>,
+/// Adds a page with what was collected from its shapes.
+fn place_page(prj: &mut Project, name: &str, height_in: f64, mut prims: Vec<ParsedPrim>, options: Options) {
+    let idx = prj.pages.len();
+    let area = frame::project_default(prj).area();
+    let draw_area = (area.min.x + 2.0, area.min.y + 2.0, area.max.x - 2.0, area.max.y - 2.0);
+    let (aw, ah) = ((draw_area.2 - draw_area.0).max(10.0), (draw_area.3 - draw_area.1).max(10.0));
+
+    prims.retain(ParsedPrim::is_drawable);
+
+    let at = ops::add_page(prj, PageKind::Schematic, idx);
+    prj.pages[at].description = name.to_string();
+    if !name.is_empty() && prj.pages[at].name.is_empty() {
+        prj.pages[at].name = format!("{}", idx + 1);
+    }
+
+    if prims.is_empty() {
+        return;
+    }
+
+    // Compute bounds in mm (y down: y_mm = (page_h - y_in) * 25.4).
+    let page_h_in = height_in.max(1.0);
+    let to_mm = |x_in: f64, y_in: f64| p((x_in * MM_PER_INCH) as f32, ((page_h_in - y_in) * MM_PER_INCH) as f32);
+
+    let (mut min, mut max) = (p(f32::MAX, f32::MAX), p(f32::MIN, f32::MIN));
+    let mut extend = |q: P| {
+        min = p(min.x.min(q.x), min.y.min(q.y));
+        max = p(max.x.max(q.x), max.y.max(q.y));
+    };
+    for pr in &prims {
+        match pr {
+            ParsedPrim::Poly { pts, .. } => {
+                for &(x, y) in pts {
+                    extend(to_mm(x, y));
+                }
+            }
+            ParsedPrim::Ellipse { cx, cy, rx, ry, .. } => {
+                extend(to_mm(cx - rx, cy - ry));
+                extend(to_mm(cx + rx, cy + ry));
+            }
+            ParsedPrim::Text { x, y, .. } => extend(to_mm(*x, *y)),
+        }
+    }
+
+    let (w, h) = ((max.x - min.x).max(1e-3), (max.y - min.y).max(1e-3));
+    let fits_directly = min.x >= draw_area.0 && min.y >= draw_area.1 && max.x <= draw_area.2 && max.y <= draw_area.3;
+    let (scale, ox, oy) = if fits_directly {
+        (1.0f32, 0.0f32, 0.0f32)
+    } else {
+        let s = if options.fit { (aw / w).min(ah / h).min(1.0) } else { 1.0 };
+        (s, draw_area.0 - min.x * s, draw_area.1 - min.y * s)
+    };
+    let map_pt = |x_in: f64, y_in: f64| {
+        let q = to_mm(x_in, y_in);
+        p(ox + q.x * scale, oy + q.y * scale)
+    };
+
+    for pr in prims {
+        let id = prj.new_id();
+        match pr {
+            ParsedPrim::Poly { pts, closed, width_mm, color, dashed, fill } => {
+                let mut mpts: Vec<P> = pts.into_iter().map(|(x, y)| map_pt(x, y)).collect();
+                mpts.dedup_by(|a, b| (a.x - b.x).abs() + (a.y - b.y).abs() < 1e-4);
+                if mpts.len() < 2 {
+                    continue;
+                }
+                let shape = if mpts.len() == 2 && !closed {
+                    Shape {
+                        id,
+                        kind: ShapeKind::Line,
+                        a: mpts[0],
+                        b: mpts[1],
+                        dashed,
+                        width: (width_mm * scale).max(0.0),
+                        color,
+                        ..Default::default()
+                    }
+                } else if closed {
+                    Shape {
+                        id,
+                        kind: ShapeKind::Polygon,
+                        pts: mpts,
+                        dashed,
+                        width: (width_mm * scale).max(0.0),
+                        color,
+                        fill,
+                        ..Default::default()
+                    }
+                } else {
+                    Shape {
+                        id,
+                        kind: ShapeKind::Polyline,
+                        pts: mpts,
+                        dashed,
+                        width: (width_mm * scale).max(0.0),
+                        color,
+                        ..Default::default()
+                    }
+                };
+                prj.pages[at].graphics_mut().shapes_mut().push(shape);
+            }
+            ParsedPrim::Ellipse { cx, cy, rx, ry, width_mm, color, dashed, fill } => {
+                let center = map_pt(cx, cy);
+                let rx_mm = (rx * MM_PER_INCH) as f32 * scale;
+                let ry_mm = (ry * MM_PER_INCH) as f32 * scale;
+                let shape = if (rx_mm - ry_mm).abs() < 0.05 {
+                    Shape {
+                        id,
+                        kind: ShapeKind::Circle,
+                        a: center,
+                        b: center + p(rx_mm, 0.0),
+                        dashed,
+                        width: (width_mm * scale).max(0.0),
+                        color,
+                        fill,
+                        ..Default::default()
+                    }
+                } else {
+                    Shape {
+                        id,
+                        kind: ShapeKind::Ellipse,
+                        a: center - p(rx_mm, ry_mm),
+                        b: center + p(rx_mm, ry_mm),
+                        dashed,
+                        width: (width_mm * scale).max(0.0),
+                        color,
+                        fill,
+                        ..Default::default()
+                    }
+                };
+                prj.pages[at].graphics_mut().shapes_mut().push(shape);
+            }
+            ParsedPrim::Text { x, y, text, size_mm, color, align, valign, angle_deg } => {
+                let size = (size_mm * scale).max(1.0);
+                prj.pages[at].texts.push(TextItem {
+                    id,
+                    pos: map_pt(x, y),
+                    text,
+                    size,
+                    color,
+                    angle: angle_deg.rem_euclid(360.0),
+                    align,
+                    valign,
+                    ..Default::default()
+                });
+            }
+        }
+    }
 }
 
-struct RawVisioPage {
-    name: String,
-    height_in: f64,
-    elements: Vec<Element>,
+/// Whether an element that ends inside of `around` is a shape of the page itself, not of a group; `page`: how deep the
+/// element of the page is. Only the first `<Shapes>` of a page counts.
+fn is_page_shape(around: &[Element], el: &Element, page: usize) -> bool {
+    el.name == "Shape" && around.len() == page + 2 && around[page + 1].name == "Shapes" && around[page].child("Shapes").is_none()
 }
 
-fn read_vsdx(bytes: &[u8]) -> Result<RawVisioDoc, String> {
+/// Reads the pages into `prj`. A shape is drawn as soon as it is read and not kept: the elements of a large drawing take
+/// many times the memory of the file.
+fn read_vsdx(bytes: &[u8], options: Options, prj: &mut Project) -> Result<Skipped, String> {
     let entries = zip::read_zip(bytes)?;
     let mut map: HashMap<String, Vec<u8>> = HashMap::with_capacity(entries.len());
     for (k, v) in entries {
@@ -280,24 +269,25 @@ fn read_vsdx(bytes: &[u8]) -> Result<RawVisioDoc, String> {
         }
     }
 
-    let mut pages = Vec::new();
+    let masters = read_vsdx_masters(&map);
+    let mut walk = Walk::new(&masters);
     let mut seen = HashSet::new();
     for (name, height_in, path) in ordered {
         // Every page has a part of its own.
         if !seen.insert(path.clone()) {
             continue;
         }
-        let Some(xml_bytes) = map.get(&path) else { continue };
-        let root = xml::parse(&String::from_utf8_lossy(xml_bytes))?;
-        let elements = root
-            .child("Shapes")
-            .map(|s| s.children("Shape").cloned().collect())
-            .unwrap_or_default();
-        pages.push(RawVisioPage { name, height_in, elements });
+        let Some(xml_bytes) = map.remove(&path) else { continue };
+        xml::parse_with(&String::from_utf8_lossy(&xml_bytes), &mut |around, el| {
+            if is_page_shape(around, &el, 0) {
+                collect_shape(&el, Place::page(), &mut walk)?;
+                return Ok(None);
+            }
+            Ok(Some(el))
+        })?;
+        place_page(prj, &name, height_in, std::mem::take(&mut walk.out), options);
     }
-
-    let masters = read_vsdx_masters(&map);
-    Ok(RawVisioDoc { pages, masters })
+    Ok(walk.skipped)
 }
 
 fn read_vsdx_masters(map: &HashMap<String, Vec<u8>>) -> HashMap<String, Element> {
@@ -411,23 +401,10 @@ fn part_path(base_dir: &str, target: &str) -> String {
     parts.join("/")
 }
 
-fn read_vdx(bytes: &[u8]) -> Result<RawVisioDoc, String> {
+/// As [`read_vsdx`]. The masters may stand behind the pages, so the file is gone through twice.
+fn read_vdx(bytes: &[u8], options: Options, prj: &mut Project) -> Result<Skipped, String> {
     let text = String::from_utf8_lossy(bytes);
-    let root = xml::parse(&text)?;
-    let mut pages = Vec::new();
-    for (idx, pg) in root.descendants("Page").into_iter().enumerate() {
-        let name = pg.attr("Name").or_else(|| pg.attr("NameU")).map(str::to_string).unwrap_or_else(|| format!("Page {}", idx + 1));
-        let height_in = pg
-            .child("PageSheet")
-            .and_then(|ps| cell_f64(ps, "PageHeight").or_else(|| vdx_tag_f64(ps, "PageHeight")))
-            .unwrap_or(11.6929);
-        let elements = pg
-            .child("Shapes")
-            .map(|s| s.children("Shape").cloned().collect())
-            .unwrap_or_default();
-        pages.push(RawVisioPage { name, height_in, elements });
-    }
-
+    let root = xml::parse_with(&text, &mut |_, el| Ok(Some(el).filter(|el| el.name != "Page")))?;
     let mut masters = HashMap::new();
     if let Some(masters_el) = root.child("Masters") {
         for m in masters_el.children("Master") {
@@ -437,7 +414,25 @@ fn read_vdx(bytes: &[u8]) -> Result<RawVisioDoc, String> {
             }
         }
     }
-    Ok(RawVisioDoc { pages, masters })
+    drop(root);
+
+    let mut walk = Walk::new(&masters);
+    xml::parse_with(&text, &mut |around, el| {
+        let page = around.iter().position(|e| e.name == "Page");
+        if page.is_some_and(|page| is_page_shape(around, &el, page)) {
+            collect_shape(&el, Place::page(), &mut walk)?;
+            return Ok(None);
+        }
+        if el.name == "Page" && page.is_none() {
+            let name = el.attr("Name").or_else(|| el.attr("NameU")).map(str::to_string).unwrap_or_else(|| format!("Page {}", prj.pages.len() + 1));
+            let height_in = el.child("PageSheet").and_then(|ps| cell_f64(ps, "PageHeight").or_else(|| vdx_tag_f64(ps, "PageHeight"))).unwrap_or(11.6929);
+            place_page(prj, &name, height_in, std::mem::take(&mut walk.out), options);
+            return Ok(None);
+        }
+        // The masters are read already.
+        Ok(Some(el).filter(|el| page.is_some() || el.name != "Master"))
+    })?;
+    Ok(walk.skipped)
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -620,6 +615,13 @@ struct Place<'e> {
     inherited: Option<&'e Element>,
     /// Levels inside of masters; 0 for a shape of the page.
     levels: usize,
+}
+
+impl Place<'_> {
+    /// A shape of the page itself.
+    fn page() -> Self {
+        Self { tf: Transform::identity(), scale: (1.0, 1.0), inherited: None, levels: 0 }
+    }
 }
 
 fn collect_shape(el: &Element, at: Place, walk: &mut Walk) -> Result<(), String> {

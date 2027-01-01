@@ -4245,6 +4245,7 @@ dependencies = [
  "openecraft-analysis",
  "openecraft-base",
  "openecraft-core",
+ "openecraft-dwg",
  "openecraft-dxf",
  "openecraft-formats",
  "openecraft-harness-formats",

@@ -43,6 +43,19 @@ fn nc_data_as_dwg() {
 }
 
 #[test]
+fn rounded_cutouts_keep_their_arcs_as_dwg() {
+    use openecraft_core::panel::{ItemKind, PanelItem};
+    use openecraft_core::parts::{Cutout, Part, PlacedCutout};
+    let mut demo = demo_project();
+    let mut part = Part { number: "T.SLOT".into(), ..Default::default() };
+    part.mounting_data.door_cutouts = vec![PlacedCutout { radius: 20.0, ..PlacedCutout::centered(Cutout::Rect { w: 92.0, h: 40.0 }) }];
+    demo.parts.push(part);
+    demo.layout.enclosures[0].items.push(PanelItem { id: 9000, kind: ItemKind::Device, tag: "-P900".into(), part: "T.SLOT".into(), face: Face::Door, x: 100.0, y: 400.0, w: 92.0, h: 40.0, ..Default::default() });
+    let dxf = to_dxf(&nc_dwg(&demo, 0, Face::Door).unwrap()).unwrap();
+    assert_eq!(dxf.lines().collect::<Vec<_>>().windows(2).filter(|l| l[0].trim() == "42" && l[1].trim().starts_with("-0.414")).count(), 4);
+}
+
+#[test]
 fn drawings_are_told_apart_by_content() {
     let demo = demo_project();
     let page = k1_page(&demo);

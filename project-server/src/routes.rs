@@ -1,5 +1,7 @@
 //! HTTP routes of the project server (see `openecraft_core::collab` for the API).
 
+mod user_import;
+
 use crate::folders::{FolderError, Folders};
 use crate::sessions::{LockError, Sessions};
 use crate::project_locks::ProjectLocks;
@@ -16,10 +18,10 @@ use axum::{Json, Router};
 use openecraft_auth::admin::{self, DirectoryEntry, DirectoryTestRequest};
 use openecraft_auth::{AccessFile, ClientIp, Directory, SignInError, Throttle};
 use openecraft_core::collab::{
-    changes, check_section_grants, copy_of, merge, save_plan, SavePlan, section_scope, valid_name, with_tied, Access, CopyRequest, CopySource, CreateRequest, CurrentAccount, FolderList, FolderRename, FolderRequest, Grant, Lock, LockRequest,
+    changes, check_section_grants, copy_of, merge, named, save_plan, SavePlan, section_scope, valid_name, with_tied, Access, CopyRequest, CopySource, Contact, CreateRequest, CurrentAccount, FolderList, FolderRename, FolderRequest, Grant, Lock, LockRequest,
     LoginRequest, LoginResponse, ProjectMove,
-    InspectionSheet, InspectionUpdate, OpenRequest, Opened, Owned, Policy, ProjectAccess, ProjectProperties, ProjectRight, ProjectRole, ProjectSummary, ProjectUser, PropertiesUpdate, Right, SaveRequest, SectionRights, ServerInfo, Session, SessionList, Settings, Snapshot, Status, Subject,
-    Target, UserUpdate, API_PREFIX, SERVER,
+    InspectionSheet, InspectionUpdate, OpenRequest, Opened, Owned, Policy, Present, Profile, ProjectAccess, ProjectProperties, ProjectRight, ProjectRole, ProjectSummary, ProjectUser, PropertiesUpdate, Right, SaveRequest, SectionRights, ServerInfo, Session, SessionList, Settings, Snapshot, Status, Subject,
+    Target, UserProject, UserUpdate, API_PREFIX, SERVER,
 };
 use openecraft_core::finite::first_not_finite;
 use openecraft_core::inspection;
@@ -263,15 +265,21 @@ impl From<LockError> for AppError {
     fn from(e: LockError) -> Self {
         match e {
             LockError::Expired => AppError::new(StatusCode::GONE, "the session has expired, open the project again".into()),
-            LockError::Held(l) => AppError::new(StatusCode::CONFLICT, format!("{} is locked by {}", describe(l.target, None), l.user)).code(error_codes::LOCKED),
+            LockError::Held(held) => held_error(&held, None, &[]),
         }
     }
 }
 
-/// A lock error naming the page as the users see it.
-fn lock_error(e: LockError, project: Option<&Project>) -> AppError {
+/// Names everything `held` and who holds it, with what `people` tells about them.
+fn held_error(held: &[Lock], project: Option<&Project>, people: &[Present]) -> AppError {
+    let held: Vec<String> = held.iter().map(|l| format!("{} is locked by {}", describe(l.target, project), named(people, &l.user))).collect();
+    AppError::new(StatusCode::CONFLICT, held.join("; ")).code(error_codes::LOCKED)
+}
+
+/// A lock error naming the page as the users see it and every holder with their profile.
+fn lock_error(e: LockError, project: &Project, people: &[Present]) -> AppError {
     match e {
-        LockError::Held(l) => AppError::new(StatusCode::CONFLICT, format!("{} is locked by {}", describe(l.target, project), l.user)).code(error_codes::LOCKED),
+        LockError::Held(held) => held_error(&held, Some(project), people),
         e => e.into(),
     }
 }
@@ -329,8 +337,10 @@ pub fn router(state: AppState) -> Router {
         .route(&format!("{API_PREFIX}/login"), post(login).layer(DefaultBodyLimit::max(SMALL_BODY)))
         .route(&format!("{API_PREFIX}/logout"), post(logout))
         .route(&format!("{API_PREFIX}/session"), get(current_account))
-        .route(&format!("{API_PREFIX}/users"), get(list_users))
+        .route(&format!("{API_PREFIX}/session/contact"), put(save_contact))
+        .route(&format!("{API_PREFIX}/users"), get(list_users).post(user_import::import_users))
         .route(&format!("{API_PREFIX}/users/{{name}}"), put(save_user).delete(delete_user))
+        .route(&format!("{API_PREFIX}/users/{{name}}/projects"), get(user_projects))
         .route(&format!("{API_PREFIX}/access"), get(access).put(save_access))
         .route(&format!("{API_PREFIX}/sessions"), get(sessions))
         .route(&format!("{API_PREFIX}/directories"), get(directories))
@@ -562,9 +572,18 @@ impl Server {
         Ok(Snapshot { revision: entry.revision, project: entry.project.clone(), locks: redact(self.sessions.locks(name), own), ignored: Vec::new(), saves: entry.saves.clone() })
     }
 
-    fn status(&self, name: &str, own: Option<&str>) -> Result<Status> {
+    fn status(&self, name: &str, own: Option<&str>, caller: &Caller) -> Result<Status> {
         let entry = self.store.get(name).ok_or_else(|| not_found(name))?;
-        Ok(Status { revision: entry.revision, locks: redact(self.sessions.locks(name), own) })
+        Ok(Status { revision: entry.revision, locks: redact(self.sessions.locks(name), own), people: self.people(name, caller) })
+    }
+
+    /// Who has the project open, as `caller` may see it: anonymous callers get no profiles.
+    fn people(&self, name: &str, caller: &Caller) -> Vec<Present> {
+        let profile = |user: &str| {
+            let account = self.users.accounts.iter().filter(|_| caller.kind != CallerKind::Anonymous).find(|a| a.user.name.eq_ignore_ascii_case(user));
+            account.map(|a| a.user.profile.clone()).unwrap_or_default()
+        };
+        self.sessions.users(name).into_iter().map(|user| Present { profile: profile(&user), user }).collect()
     }
 
     fn exists(&self, name: &str) -> Result<()> {
@@ -582,7 +601,7 @@ impl Server {
         }
         log::info!("{user} opened {name}");
         let snapshot = self.snapshot(name, Some(&session.session))?;
-        Ok(Opened { session, first_id, snapshot, rights: caller.offered(name).into_iter().collect(), sections: caller.sections(name) })
+        Ok(Opened { session, first_id, snapshot, rights: caller.offered(name).into_iter().collect(), sections: caller.sections(name), people: self.people(name, caller) })
     }
 
     /// The grants on a project and the roles `caller` may give.
@@ -824,7 +843,7 @@ async fn save_properties(State(state): State<AppState>, headers: HeaderMap, Path
             let user = caller.name(&req.user, &server.users)?;
             let entry = server.store.get(&name).ok_or_else(|| not_found(&name))?;
             if let Some(l) = server.sessions.locks(&name).into_iter().find(|l| l.target == Target::Project) {
-                return Err(AppError::new(StatusCode::CONFLICT, format!("the project data is locked by {}", l.user)).code(error_codes::LOCKED));
+                return Err(held_error(&[l], None, &server.people(&name, &caller)));
             }
             if server.store.at(&name, req.revision).is_none_or(|base| base.info != entry.project.info) {
                 return Err(changed(&name, entry.revision));
@@ -985,7 +1004,7 @@ fn planned(req: &SaveRequest, name: &str, caller: &Caller, stored: &Project, bas
 
 /// `mine` merged into `stored` with what the session `own` has locked but for `ignored`. The inner error: the grants on
 /// working sections do not allow it.
-fn merged(mine: &Project, name: &str, caller: &Caller, stored: &Project, locks: &[Lock], own: &str, ignored: &[Target]) -> Result<Result<Project>> {
+fn merged(mine: &Project, name: &str, caller: &Caller, stored: &Project, (locks, people): (&[Lock], &[Present]), own: &str, ignored: &[Target]) -> Result<Result<Project>> {
     let mut owned = Owned::of(locks, own);
     for t in ignored {
         owned.remove(*t);
@@ -997,7 +1016,7 @@ fn merged(mine: &Project, name: &str, caller: &Caller, stored: &Project, locks: 
             Target::Project => false,
         });
         if let Some(l) = removed {
-            return Err(AppError::new(StatusCode::CONFLICT, format!("{} cannot be deleted, it is locked by {}", describe(l.target, Some(stored)), l.user)).code(error_codes::LOCKED));
+            return Err(AppError::new(StatusCode::CONFLICT, format!("{} cannot be deleted, it is locked by {}", describe(l.target, Some(stored)), named(people, &l.user))).code(error_codes::LOCKED));
         }
     }
     if !owned.pages.is_empty() {
@@ -1057,20 +1076,20 @@ async fn save(State(state): State<AppState>, headers: HeaderMap, Path(name): Pat
         let (req, entry, SavePlan { ignored, lock: locked, .. }, changed) = planned.await??;
         #[cfg(test)]
         compared(&state).await;
-        let locks = {
+        let (locks, people) = {
             let mut server = lock_server(&state);
             // The session may have ended while the projects were compared, and its locks with it.
             server.sessions.touch(&name, &session, Instant::now())?;
             if !locked.is_empty() {
-                server.sessions.lock(&name, &session, &locked, Instant::now()).map_err(|e| lock_error(e, Some(&entry.project)))?;
+                server.sessions.lock(&name, &session, &locked, Instant::now()).map_err(|e| lock_error(e, &entry.project, &server.people(&name, &caller)))?;
             }
-            server.sessions.locks(&name)
+            (server.sessions.locks(&name), server.people(&name, &caller))
         };
         let (of, own, without) = (name.clone(), session.session.clone(), ignored.clone());
         let merged = blocking(move || -> Result<_> {
             let (mine, old) = (&req.project, &entry.project);
             // One the rights on working sections do not allow frees what was locked for this save alone.
-            let merged = merged(mine, &of, &caller, old, &locks, &own, &without)?;
+            let merged = merged(mine, &of, &caller, old, (&locks, &people), &own, &without)?;
             let prepared = match merged.and_then(|project| Ok(Prepared::save(&of, &entry, project, &user, openecraft_auth::unix_now())?)) {
                 Ok(prepared) => prepared,
                 refused => return Ok(refused),
@@ -1114,7 +1133,7 @@ async fn status(State(state): State<AppState>, headers: HeaderMap, Path(name): P
     caller.owns(&session)?;
     server.exists(&name)?;
     server.sessions.touch(&name, &session, Instant::now())?;
-    Ok(Json(server.status(&name, Some(&session.session))?))
+    Ok(Json(server.status(&name, Some(&session.session), &caller)?))
 }
 
 async fn session_snapshot(State(state): State<AppState>, headers: HeaderMap, Path(name): Path<String>, Json(session): Json<Session>) -> Result<Json<Snapshot>> {
@@ -1148,8 +1167,8 @@ async fn lock(State(state): State<AppState>, headers: HeaderMap, Path(name): Pat
         if let Some(sections) = caller.sections(&name) {
             req.targets.iter().try_for_each(|t| sections.may_lock(&project, *t)).map_err(|reason| AppError::new(StatusCode::FORBIDDEN, reason))?;
         }
-        server.sessions.lock(&name, &req.session, &req.targets, Instant::now()).map_err(|e| lock_error(e, Some(&project)))?;
-        Ok(Json(server.status(&name, Some(&req.session.session))?))
+        server.sessions.lock(&name, &req.session, &req.targets, Instant::now()).map_err(|e| lock_error(e, &project, &server.people(&name, &caller)))?;
+        Ok(Json(server.status(&name, Some(&req.session.session), &caller)?))
     })
     .await
 }
@@ -1163,7 +1182,7 @@ async fn release(State(state): State<AppState>, headers: HeaderMap, Path(name): 
         caller.owns(&req.session)?;
         server.exists(&name)?;
         server.sessions.release(&name, &req.session, &req.targets, Instant::now())?;
-        Ok(Json(server.status(&name, Some(&req.session.session))?))
+        Ok(Json(server.status(&name, Some(&req.session.session), &caller)?))
     })
     .await
 }
@@ -1178,7 +1197,7 @@ async fn close(State(state): State<AppState>, headers: HeaderMap, Path(name): Pa
         server.exists(&name)?;
         server.sessions.close(&name, &session)?;
         log::info!("{} closed {name}", session.user);
-        Ok(Json(server.status(&name, None)?))
+        Ok(Json(server.status(&name, None, &caller)?))
     })
     .await
 }
@@ -1497,6 +1516,16 @@ async fn current_account(State(state): State<AppState>, headers: HeaderMap) -> R
     Ok(([(header::CACHE_CONTROL, "no-store")], Json(CurrentAccount { user, access })).into_response())
 }
 
+/// A signed-in user changes their phone number and e-mail address; name and code stay as an administrator entered them.
+async fn save_contact(State(state): State<AppState>, headers: HeaderMap, Json(req): Json<Contact>) -> Result<Json<ProjectUser>> {
+    let (mut server, caller) = server(&state, &headers)?;
+    let account = caller.user.as_ref().and_then(|name| server.users.find_mut(name)).ok_or_else(|| AppError::new(StatusCode::UNAUTHORIZED, "a signed-in user session is required".into()))?;
+    account.user.profile = Profile { phone: req.phone, email: req.email, ..account.user.profile.clone() }.checked().map_err(bad)?;
+    let user = account.user.clone();
+    server.users.save()?;
+    Ok(Json(user))
+}
+
 async fn logout(State(state): State<AppState>, headers: HeaderMap) -> Result<StatusCode> {
     let Some(token) = presented(&headers).map(str::to_string) else { return Ok(StatusCode::NO_CONTENT) };
     let mut server = lock_server(&state);
@@ -1518,62 +1547,108 @@ async fn list_users(State(state): State<AppState>, ClientIp(client): ClientIp, h
     Ok(Json(server.users.accounts.iter().map(|a| a.user.clone()).collect()))
 }
 
+/// A checked change of an account, with the password as its hash.
+struct AccountChange {
+    name: String,
+    hash: Option<String>,
+    role: Option<ProjectRole>,
+    projects: Vec<String>,
+    groups: Option<Vec<String>>,
+    profile: Option<Profile>,
+    /// The directory the user signs in with; `None`: as the account has it, a new one is local.
+    provider: Option<String>,
+}
+
+impl AccountChange {
+    fn of(name: &str, req: UserUpdate) -> Result<AccountChange> {
+        let name = user(name)?;
+        if name.chars().any(|c| c.is_whitespace() || c.is_control()) {
+            return Err(bad(format!("'{name}' cannot be used as a user name")));
+        }
+        let profile = req.profile.map(Profile::checked).transpose().map_err(bad)?;
+        let hash = match req.password.as_deref().filter(|p| !p.is_empty()) {
+            Some(p) => {
+                openecraft_auth::check_password(p).map_err(bad)?;
+                Some(openecraft_auth::hash_password(p).map_err(|e| AppError::new(StatusCode::INTERNAL_SERVER_ERROR, e))?)
+            }
+            None => None,
+        };
+        let groups = req.groups.map(|g| g.into_iter().map(|g| g.trim().to_string()).filter(|g| !g.is_empty()).collect());
+        Ok(AccountChange { name, hash, role: req.role, projects: req.projects, groups, profile, provider: None })
+    }
+}
+
+impl Server {
+    /// Changes an account or adds it, without storing the accounts; `token`: the server token.
+    fn change_account(&mut self, token: &Option<String>, change: AccountChange) -> Result<ProjectUser> {
+        let AccountChange { name, hash, role, projects, groups, profile, provider } = change;
+        // The account as it will be: administrators by role, grant or group count.
+        let mut after = self.user_list();
+        for u in after.iter_mut().filter(|u| u.name.eq_ignore_ascii_case(&name)) {
+            u.role = role;
+            if let Some(g) = groups.clone().filter(|_| u.provider.is_empty()) {
+                u.groups = g;
+            }
+        }
+        if self.loses_admin(token, &self.access.config.policy, &after) {
+            return Err(AppError::new(StatusCode::CONFLICT, "the last administrator cannot be demoted".into()));
+        }
+        let granted = self.access.config.policy.grants.iter().any(|g| matches!(&g.subject, Subject::User(u) if u.eq_ignore_ascii_case(&name)));
+        let directory = provider.as_ref().map(|p| self.access.config.directories.iter().find(|d| d.id.eq_ignore_ascii_case(p)).map(|d| d.id.clone()).ok_or_else(|| bad(format!("there is no directory '{p}'")))).transpose()?;
+        match self.users.find_mut(&name) {
+            Some(a) => {
+                if directory.as_ref().is_some_and(|d| !d.eq_ignore_ascii_case(&a.user.provider)) {
+                    return Err(AppError::new(StatusCode::CONFLICT, format!("the name '{name}' belongs to another account")).code(error_codes::NAME_CONFLICT));
+                }
+                if !a.user.provider.is_empty() && hash.is_some() {
+                    return Err(bad(format!("'{name}' signs in with directory {}, which keeps the password", a.user.provider)));
+                }
+                a.user.role = role;
+                a.user.projects = projects;
+                if let Some(g) = groups.filter(|_| a.user.provider.is_empty()) {
+                    a.user.groups = g;
+                }
+                if let Some(p) = profile {
+                    a.user.profile = p;
+                }
+                if let Some(h) = hash {
+                    a.password = h;
+                    a.sessions.clear();
+                }
+                Ok(a.user.clone())
+            }
+            None => {
+                let mut user = ProjectUser { name: name.clone(), role, projects, profile: profile.unwrap_or_default(), ..Default::default() };
+                let password = match directory {
+                    // The directory has the password and names the groups at the first sign-in.
+                    Some(_) if hash.is_some() => return Err(bad(format!("'{name}' signs in with a directory, which keeps the password"))),
+                    Some(d) => {
+                        user.provider = d;
+                        String::new()
+                    }
+                    None => {
+                        user.groups = groups.unwrap_or_default();
+                        let password = hash.ok_or_else(|| bad("a new user needs a password"))?;
+                        // Without role, groups or grants of their own the account could do nothing.
+                        if role.is_none() && user.groups.is_empty() && !granted {
+                            return Err(bad("a new user needs a role (viewer, reviewer, editor, manager or admin), groups or grants in the access settings"));
+                        }
+                        password
+                    }
+                };
+                self.users.accounts.push(Account { user: user.clone(), password, sessions: Vec::new() });
+                Ok(user)
+            }
+        }
+    }
+}
+
 async fn save_user(State(state): State<AppState>, ClientIp(client): ClientIp, headers: HeaderMap, Path(name): Path<String>, Json(req): Json<UserUpdate>) -> Result<Json<ProjectUser>> {
     let (mut server, caller) = server(&state, &headers)?;
     caller.admin(client)?;
-    let name = user(&name)?;
-    if name.chars().any(|c| c.is_whitespace() || c.is_control()) {
-        return Err(bad(format!("'{name}' cannot be used as a user name")));
-    }
-    let hash = match req.password.as_deref().filter(|p| !p.is_empty()) {
-        Some(p) => {
-            openecraft_auth::check_password(p).map_err(bad)?;
-            Some(openecraft_auth::hash_password(p).map_err(|e| AppError::new(StatusCode::INTERNAL_SERVER_ERROR, e))?)
-        }
-        None => None,
-    };
-    let groups = req.groups.map(|g| g.into_iter().map(|g| g.trim().to_string()).filter(|g| !g.is_empty()).collect::<Vec<_>>());
-    // The account as it will be: administrators by role, grant or group count.
-    let mut after = server.user_list();
-    for u in after.iter_mut().filter(|u| u.name.eq_ignore_ascii_case(&name)) {
-        u.role = req.role;
-        if let Some(g) = groups.clone().filter(|_| u.provider.is_empty()) {
-            u.groups = g;
-        }
-    }
-    if server.loses_admin(&state.token, &server.access.config.policy, &after) {
-        return Err(AppError::new(StatusCode::CONFLICT, "the last administrator cannot be demoted".into()));
-    }
-    let user = match server.users.find_mut(&name) {
-        Some(a) => {
-            if !a.user.provider.is_empty() && hash.is_some() {
-                return Err(bad(format!("'{name}' signs in with directory {}, which keeps the password", a.user.provider)));
-            }
-            a.user.role = req.role;
-            a.user.projects = req.projects;
-            if let Some(g) = groups.filter(|_| a.user.provider.is_empty()) {
-                a.user.groups = g;
-            }
-            if let Some(h) = hash {
-                a.password = h;
-                a.sessions.clear();
-            }
-            a.user.clone()
-        }
-        None => {
-            let password = hash.ok_or_else(|| bad("a new user needs a password"))?;
-            let granted = server.access.config.policy.grants.iter().any(|g| matches!(&g.subject, Subject::User(u) if u.eq_ignore_ascii_case(&name)));
-            // Without role, groups or grants of their own the account could do nothing.
-            if req.role.is_none() && groups.as_ref().is_none_or(Vec::is_empty) && !granted {
-                return Err(bad("a new user needs a role (viewer, reviewer, editor, manager or admin), groups or grants in the access settings"));
-            }
-            let user = ProjectUser { name: name.clone(), role: req.role, projects: req.projects, groups: groups.unwrap_or_default(), ..Default::default() };
-            server.users.accounts.push(Account { user: user.clone(), password, sessions: Vec::new() });
-            user
-        }
-    };
+    let user = server.change_account(&state.token, AccountChange::of(&name, req)?)?;
     server.users.save()?;
-    log::info!("user {name} saved");
+    log::info!("user {} saved", user.name);
     Ok(Json(user))
 }
 
@@ -1594,6 +1669,16 @@ async fn delete_user(State(state): State<AppState>, ClientIp(client): ClientIp, 
     let closed = server.sessions.close_user(&name);
     log::info!("user {} deleted ({closed} project sessions closed)", name.trim());
     Ok(StatusCode::NO_CONTENT)
+}
+
+/// The projects a user may see, with their rights on each, as their next request finds them.
+async fn user_projects(State(state): State<AppState>, ClientIp(client): ClientIp, headers: HeaderMap, Path(name): Path<String>) -> Result<Json<Vec<UserProject>>> {
+    let (mut server, caller) = server(&state, &headers)?;
+    caller.admin(client)?;
+    let user = server.users.find_mut(name.trim()).map(|a| a.user.clone()).ok_or_else(|| AppError::new(StatusCode::NOT_FOUND, format!("user '{name}' not found")))?;
+    let access = server.access_of(&user);
+    let of = |name: &String| UserProject { name: name.clone(), rights: access.rights(name).into_iter().collect() };
+    Ok(Json(server.store.projects.keys().map(of).filter(|p| p.rights.contains(&ProjectRight::View)).collect()))
 }
 
 async fn access(State(state): State<AppState>, ClientIp(client): ClientIp, headers: HeaderMap) -> Result<Json<Settings<ProjectRight>>> {
@@ -1640,6 +1725,7 @@ async fn sessions(State(state): State<AppState>, ClientIp(client): ClientIp, hea
     caller.admin(client)?;
     let mut active = server.sessions.active(Instant::now());
     for r in &mut active {
+        r.profile = server.users.accounts.iter().find(|a| a.user.name.eq_ignore_ascii_case(&r.user)).map(|a| a.user.profile.clone()).unwrap_or_default();
         let Some(entry) = server.store.get(&r.project) else { continue };
         r.pages = r
             .locks

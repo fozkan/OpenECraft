@@ -675,6 +675,7 @@ pub fn import_preview_pane(session: &mut Session, st: &mut ImportPreviewUi, ui: 
                     });
                 }
                 let wrap = table.wrap();
+                table.hold_order(ui, &mut order);
                 table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
                     let font = egui::TextStyle::Body.resolve(ui.style());
                     order.iter().map(|&i| {

@@ -133,6 +133,7 @@ An escape route has at least two points	En utrymningsväg har minst två punkter
 An escape route is {} to {} mm wide; a wider one is an open area or several routes	En utrymningsväg är {} till {} mm bred; en bredare är en öppen yta eller flera vägar
 An observer has to stand in the floor plan of {}	En observatör måste stå i planritningen för {}
 An option cannot hide all pages	Ett alternativ kan inte dölja alla sidor
+An outline has 3 to {} corners, not {}	En kontur har 3 till {} hörn, inte {}
 Analog input module	Analog ingångsmodul
 Analog output module	Analog utgångsmodul
 Analysis	Analys
@@ -442,6 +443,7 @@ Cores and cross-section	Ledare och area
 Cores used	Använda ledare
 Cores × cross-section	Ledare × tvärsnitt
 Corner on page {} does not fit its wires: it needs one wire in each of its two directions and no connection point there	Hörnet på sida {} passar inte sina ledare: det behöver en ledare i var och en av sina två riktningar och ingen anslutningspunkt där
+Corner radius (mm)	Hörnradie (mm)
 Corridor	Korridor
 Counter contact NC	Räknarkontakt, brytande
 Counter contact NC, cam operated	Räknarkontakt, brytande, kammanövrerad
@@ -456,6 +458,7 @@ Cover sheet {} draws the built-in layout – {} ({} › {}, command edit_cover_l
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Försättsblad, innehållsförteckning, schemasidor med funktion och placering, apparatlista, stycklista, plint- och kabelscheman
 Create projects	Skapa projekt
 Creation date	Skapandedatum
+Cross fitting	Korskoppling
 Cross reference display	Visning av korsreferenser
 Cross-section of the motor circuit	Motorkretsens tvärsnitt
 Cross-section {} carries {} A, less than the {} A of {}	Tvärsnitt {} klarar {} A, mindre än {} A för {}
@@ -483,6 +486,7 @@ Customer phone	Kundens telefon
 Customs tariff number	Tulltaxenummer
 Cut length (m)	Kaplängd (m)
 Cut length (mm)	Kaplängd (mm)
+Cutout legend	Urtagsförteckning
 Cylinder	Cylinder
 Cylinder, double-acting	Cylinder, dubbelverkande
 Cylinder, single-acting	Cylinder, enkelverkande
@@ -634,6 +638,7 @@ Edit project data	Redigera projektdata
 Edit the library	Redigera biblioteket
 Efficiency	Verkningsgrad
 Efficiency class	Verkningsgradsklass
+Elbow fitting	Vinkelkoppling
 Electrical data	Elektriska data
 Electrical device	Elektrisk apparat
 Electrical endurance (operating cycles)	Elektrisk livslängd (kopplingscykler)
@@ -722,7 +727,6 @@ Fan 3-phase	Fläkt 3-fas
 Fan 3-phase, 6 terminals	Fläkt 3-fas, 6 anslutningar
 Feeder 1	Avgång 1
 Feeder 2	Avgång 2
-Ferrule	Ändhylsa
 Ferrule from	Ändhylsa från
 Ferrule to	Ändhylsa till
 Ferrule {} mm² {}	Ändhylsa {} mm² {}
@@ -789,6 +793,7 @@ Foundation earth electrode	Grundjordtag
 Frame size	Byggstorlek
 Free	Fri
 Free air (mm)	Fri förläggning (mm)
+Free outline	Fri kontur
 Free run	Fri förläggning
 FreeCAD panel layout (macro, .FCStd)	FreeCAD-skåplayout (makro, .FCStd)
 Freestanding on posts	Markmonterat på stolpar
@@ -898,6 +903,7 @@ Heating (W)	Värme (W)
 Heating element	Värmeelement
 Heating element three-phase	Värmeelement trefas
 Heating, ventilation and air conditioning	Värme, ventilation och luftkonditionering
+Height (mm)	Höjd (mm)
 Height of the room	Rummets höjd
 Hertz	Hertz
 Hexagon	Sexkant
@@ -914,6 +920,7 @@ Hip roof	Valmat tak
 Hold-up time	Hålltid vid nätbortfall
 Holding power	Hålleffekt
 Holds both sides of a merge conflict of git	Innehåller båda sidorna av en sammanslagningskonflikt i git
+Holes	Hål
 Horizontal, above the floor	Horisontell, över golvet
 Horizontal, below the ceiling	Horisontell, under taket
 Horn (NFPA)	Signalhorn (NFPA)
@@ -1172,7 +1179,6 @@ Main contacts 3-pole NC	Huvudkontakter 3-poliga, brytande
 Main contacts 3-pole, automatic tripping	Huvudkontakter 3-poliga, automatisk utlösning
 Main contacts 4-pole	Huvudkontakter 4-poliga
 Main distribution board	Huvudcentral
-Main function	Huvudfunktion
 Main function with contact image	Huvudfunktion med kontaktbild
 Main functions	Huvudfunktioner
 Main switch	Huvudbrytare
@@ -1192,7 +1198,6 @@ Make the drawing on page {} a pair cross-reference of the function on page {}	G�
 Maker's enclosure models	Tillverkarens kapslingsmodeller
 Manage project access	Hantera projektåtkomst
 Manifold	Fördelarblock
-Manual	Handbok
 Manual switch NC	Manuell brytare, brytande
 Manual switch NC, latching	Manuell brytare, brytande, låsande
 Manual switch NO	Manuell brytare, slutande
@@ -1353,6 +1358,8 @@ No client number is left for this working copy	Inget klientnummer finns kvar fö
 No connection between {} and {}	Ingen förbindelse mellan {} och {}
 No devices to add to the single-line diagram	Inga apparater att lägga till i enlinjeschemat
 No document embedded - choose a file in the page properties	Inget dokument inbäddat - välj en fil i sidegenskaperna
+No enclosure has a hole or a cutout	Ingen kapsling har ett hål eller ett urtag
+No enclosure in the panel layout yet.	Det finns ännu ingen kapsling i skåplayouten.
 No free place for a cable gland on the faces the cable can leave through: make room or add a cable entry flange	Ingen ledig plats för en kabelförskruvning på de sidor kabeln kan gå ut genom: gör plats eller lägg till en kabelinföringsfläns
 No furniture and no task area {}	Ingen möbel och inget synuppgiftsområde {}
 No identifying letter for the device tag.	Ingen kodbokstav för apparatbeteckningen.
@@ -2169,6 +2176,7 @@ Stop category	Stoppkategori
 Storage temperature range	Lagringstemperaturområde
 Storeroom	Förråd
 Straight	Rak
+Straight fitting	Rak koppling
 Straight through from {} to {}, across from {} to {} and from {} to {}	Rakt fram från {} till {}, tvärs över från {} till {} och från {} till {}
 Strain relief	Dragavlastning
 Stretched	Utsträckt
@@ -2247,6 +2255,7 @@ Symbol {} of the standard {} joins its connection points in another way than the
 Symbols as single lines and texts instead of blocks with their device tags and connection points as attributes	Symboler som enskilda linjer och texter i stället för block med apparatbeteckningar och anslutningspunkter som attribut
 Symbols {} and {} have the same item number {}	Symbolerna {} och {} har samma objektnummer {}
 Syntax error in the formula at {}	Syntaxfel i formeln vid {}
+T fitting	T-koppling
 T-junction on page {} does not fit its wires: it needs one wire in its direction, two across and no connection point there	T-stycket på sida {} passar inte sina ledare: det behöver en ledare i sin riktning, två tvärs över och ingen anslutningspunkt där
 Tabloid landscape	Tabloid liggande
 Tachometer	Varvtalsmätare
@@ -2332,11 +2341,13 @@ The drawing has more than one symbol (block OEC_SYMBOL)	Ritningen har mer än en
 The drawing has more than {} MB	Ritningen är större än {} MB
 The drawing has more than {} objects	Ritningen har fler än {} objekt
 The drawing has more than {} points	Ritningen har fler än {} punkter
+The drawing has no closed outline	Ritningen har ingen sluten kontur
 The drawing of page {} cannot be read: {}	Ritningen på sidan {} kan inte läsas: {}
 The drawing of {} sheets is larger than the drawing area of the page: the option to fit scales it down	Ritningen på {} blad är större än sidans ritområde: alternativet för anpassning förminskar den
 The drawing refers to the block {}, which it does not define	Ritningen hänvisar till blocket {}, som den inte definierar
 The embedded copy of the reference drawing is damaged	Referensritningens inbäddade kopia är skadad
 The embedded document {} is damaged	Det inbäddade dokumentet {} är skadat
+The exception for Ø{} needs a drill, on a punching machine a round punch: T{} is none	Undantaget för Ø{} behöver ett borr, i en stansmaskin en rund stans: T{} är inget sådant
 The export profile {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Exportprofilen {} kommer från standarden {}: för att ändra projektets egen, ta bort den från standarden eller ta bort standarden ur listan
 The eyes of an observer are at least 300 mm above the floor and below the ceiling at {} mm	En observatörs ögon är minst 300 mm över golvet och under taket på {} mm
 The file holds no symbols: export the symbol library itself in EPLAN	Filen innehåller inga symboler: exportera själva symbolbiblioteket i EPLAN
@@ -2372,12 +2383,14 @@ The key {} is written more than once	Nyckeln {} står mer än en gång
 The kind of the devices drawn as {} in floor plans: they stand in their rooms as device connection boxes	Typen av de apparater som ritats som {} i planritningar: de står i sina rum som apparatanslutningsdosor
 The labeling scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Märkningsschemat {} kommer från standarden {}: för att ändra projektets eget, ta bort det från standarden eller ta bort standarden ur listan
 The last page cannot be deleted	Den sista sidan kan inte tas bort
+The layer {} has two colours	Lagret {} har två färger
 The letter code scheme needs a name	Schemat för bokstavskoder behöver ett namn
 The levels of multi-level terminals: terminals with the same number were put on levels in their order	Våningarna hos våningsplintar: plintar med samma nummer har lagts på våningar i sin ordning
 The library files could not be applied: {}	Biblioteksfilerna kunde inte tillämpas: {}
 The library holds {} macros; name one	Biblioteket innehåller {} makron; ange ett
 The light transmittance of a glass is above 0 and at most 1	Ett glas ljustransmittans är över 0 och högst 1
 The lighting of an office floor: an open-plan office, a corridor and a meeting room with their uses, LED panels with a light distribution of their own and downlights as the fields the Lighting area arranges for the illuminance each use asks for; the lux map of the level, the report of the rooms with what they ask for and reach, the luminaires on the installation plan.	Belysningen på ett kontorsplan: ett kontorslandskap, en korridor och ett mötesrum med sina användningar, LED-paneler med egen ljusfördelning och downlights som de fält som Belysningsområdet ordnar för den belysningsstyrka varje användning kräver; luxkartan för nivån, rapporten över rummen med vad de kräver och når, armaturerna på installationsplanen.
+The limit diameter is not a length	Gränsdiametern är ingen längd
 The lock {} was left by a program that stopped and was taken over	Låset {} lämnades av ett program som stoppades och har tagits över
 The loop does not end within a cycle	Slingan avslutas inte inom en cykel
 The luminaire can hang 0 to {} mm below the ceiling	Armaturen kan hänga 0 till {} mm under taket
@@ -2403,6 +2416,7 @@ The operation journal cannot be written ({}): {}	Operationsjournalen kan inte sk
 The operation journal stopped: its lines are not written	Operationsjournalen har stoppats: dess rader skrivs inte
 The option needs a name	Alternativet behöver ett namn
 The outer walls of a room are 0 to 2000 mm thick	Ett rums ytterväggar är 0 till 2000 mm tjocka
+The outline encloses no area	Konturen omsluter ingen yta
 The outline of region {} on page {} crosses itself	Konturen av området {} på sidan {} korsar sig själv
 The outline of the region crosses itself	Områdets kontur korsar sig själv
 The outline of the region encloses no area	Områdets kontur omsluter ingen yta
@@ -2430,6 +2444,7 @@ The project folder holds a backup of {}: {}	Projektmappen innehåller en säkerh
 The project folder is too large for the daily backup (more than {} MB)	Projektmappen är för stor för den dagliga säkerhetskopian (mer än {} MB)
 The project has no panel layout	Projektet har ingen skåplayout
 The project has no report blocks	Projektet har inga rapportblock
+The project has several enclosures: name one	Projektet har flera kapslingar: ange en
 The project is in file format {}, written by a newer version of OpenECraft; this version ({}) opens file formats up to {}. Update OpenECraft to open it.	Projektet har filformat {}, skrivet av en nyare version av OpenECraft; den här versionen ({}) öppnar filformat upp till {}. Uppdatera OpenECraft för att öppna det.
 The project is in the older file format {}: upgrade it first	Projektet har det äldre filformatet {}: uppgradera det först
 The project name must not contain these characters: {}	Projektnamnet får inte innehålla dessa tecken: {}
@@ -2459,6 +2474,7 @@ The revision style chosen is in no standard of the project any more and does not
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	Rummet med skåpraden och dess pumpar: pumpmotorer matade genom kabelförskruvningar i skåpens tak, en pump och en tank på golvet, kulventiler och en manometer på väggen och vattenkretsens DN25-rör dragna i 3D längs en rörgata på väggen.
 The scale must be greater than 0	Skalan måste vara större än 0
 The separator of join stays its first argument	Avgränsaren för join förblir dess första argument
+The sides of the outline cross or touch each other	Konturens sidor korsar eller rör varandra
 The simulation stopped at {} s in the step {}: the circuit and the program of the PLC have too much to compute. Wait for a shorter time or give the PLC a longer cycle	Simuleringen stannade vid {} s i steget {}: kretsen och PLC-programmet har för mycket att beräkna. Vänta kortare tid eller ge PLC:n en längre cykel
 The slanted walls of {} rooms: they got corners at right angles	De sneda väggarna i {} rum: de har fått räta hörn
 The subproject needs a name	Delprojektet behöver ett namn
@@ -2503,6 +2519,7 @@ This format needs a page	Det här formatet kräver en sida
 This is subproject {} of {}	Det här är delprojekt {} av {}
 This project is not a subproject	Det här projektet är inte ett delprojekt
 Thousand circular mils	Tusen circular mils
+Threads	Gängor
 Through hole	Genomgående hål
 Through hole with nut	Genomgående hål med mutter
 Through-beam receiver, 3-wire	Envägsfotocell, mottagare, 3-tråds
@@ -2572,6 +2589,7 @@ Tubes	Slangar
 Tubing	Rör
 Tubing / piping list	Rör- / slanglista
 Tubing {}	Rör {}
+Turn (°)	Vridning (°)
 Turned once (quarter landing)	Svängd en gång (kvartsvilplan)
 Turned twice (two quarter landings)	Svängd två gånger (två kvartsvilplan)
 Twin ferrule	Dubbel ändhylsa
@@ -2683,6 +2701,7 @@ Wattmeter, recording	Wattmeter, registrerande
 Wavemeter	Våglängdsmätare
 Wearing part	Slitdel
 Weld stud	Svetsbult
+Weld studs	Svetsbultar
 Wetted material	Medieberört material
 What dirt leaves of the daylight on the glass is above 0 and at most 1	Vad smutsen lämnar av dagsljuset på glaset är över 0 och högst 1
 What the floor plan sheets draw beside their rooms, such as legends and notes	Det som planritningsbladen ritar bredvid sina rum, t.ex. teckenförklaringar och anmärkningar
@@ -2727,6 +2746,8 @@ Wrong number of values for {}	Fel antal värden för {}
 XLPE / EPR (90 °C)	PEX / EPR (90 °C)
 Year of construction	Tillverkningsår
 Zener diode	Zenerdiod
+\"{}\" is no exception: a diameter and a tool, e.g. 4.1 T4	”{}” är inget undantag: en diameter och ett verktyg, t.ex. 4.1 T4
+\"{}\" is not a file name	\"{}\" är inget filnamn
 above	ovan
 accepted	accepterad
 added	tillagd
@@ -2885,6 +2906,7 @@ yellow	gul
 {} from the right	{} från höger
 {} frozen routes changed their length	{} frysta dragningar har ändrat längd
 {} further placements repaired	{} ytterligare placeringar reparerade
+{} has an unknown placeholder. Known are: {}	{} har en okänd platshållare. Kända är: {}
 {} has neither a light distribution nor a luminous flux	{} har varken ljusfördelning eller ljusflöde
 {} has no MTTFd, B10d, PL or PFHd	{} har varken MTTFd, B10d, PL eller PFHd
 {} has no door or window {}	{} har ingen dörr eller fönster {}
@@ -3027,6 +3049,8 @@ yellow	gul
 {}: PV arrays {} and {} lie over each other	{}: solcellsfälten {} och {} ligger över varandra
 {}: \"{}\" is not one of {}	{}: \"{}\" är inte ett av {}
 {}: a TT system needs a residual current device	{}: ett TT-system kräver en jordfelsbrytare
+{}: a layer name has at most {} characters	{}: ett lagernamn har högst {} tecken
+{}: a layer name has only letters A to Z, digits and the characters _ - $ .	{}: ett lagernamn har bara bokstäverna A till Z, siffror och tecknen _ - $ .
 {}: a shield is drawn, but the cable is set to have none	{}: en skärm är ritad, men kabeln är inställd utan skärm
 {}: a terminal number with a level is set by set_terminal, the terminals table or the properties of the editor	{}: ett plintnummer med våning sätts med set_terminal, plinttabellen eller redigerarens egenskaper
 {}: a wire of {} mm² is thicker than the connection point takes (at most {} mm²)	{}: en ledning på {} mm² är grövre än anslutningspunkten tar (högst {} mm²)
@@ -3066,6 +3090,7 @@ yellow	gul
 {}: fault current {} A at {} does not disconnect within {} s (needs {} A)	{}: felströmmen {} A vid {} kopplar inte från inom {} s (kräver {} A)
 {}: function definition {} declares no pairs that fit the connection points, the potential stops there	{}: funktionsdefinitionen {} anger inga par som passar anslutningspunkterna, potentialen stannar där
 {}: function texts differ in the single-line diagram and the schematic	{}: funktionstexterna skiljer sig mellan enlinjeschemat och kretsschemat
+{}: holding tabs of {} mm cannot hold the piece of this cutout, it comes loose	{}: hållflikar på {} mm kan inte hålla biten i det här urtaget, den lossnar
 {}: hole of {} is too close to the cutout of {} on the {}	{}: hålet för {} ligger för nära urtaget för {} på {}
 {}: hole of {} on the {} lies in a restricted cut-out area	{}: hålet för {} på {} ligger i ett område där inga urtag får göras
 {}: hole Ø{} of {} on the {} is {} mm from the edge, at least {} mm required	{}: hålet Ø{} för {} på {} ligger {} mm från kanten, minst {} mm krävs
@@ -3147,6 +3172,7 @@ yellow	gul
 {}: the busbar system with {} bars joins {} conductors ({}): short circuit	{}: skensystemet med {} skenor förbinder {} ledare ({}): kortslutning
 {}: the busbar {} of earth electrode {} does not exist	{}: skenan {} för jordtag {} finns inte
 {}: the class {} has the letter code {} in {}	{}: klassen {} har bokstavskoden {} i {}
+{}: the colour is a number from 1 to 255	{}: färgen är ett tal från 1 till 255
 {}: the constraint {} ({}) names an item or a point that does not exist	{}: villkoret {} ({}) anger ett objekt eller en punkt som inte finns
 {}: the constraint {} ({}) of {} is off by {}	{}: villkoret {} ({}) för {} avviker med {}
 {}: the cutout for {} reaches over the joint between the door leaves and is cut by hand	{}: urtaget för {} sträcker sig över fogen mellan dörrbladen och görs för hand
@@ -3169,6 +3195,7 @@ yellow	gul
 {}: the history does not show that the project's state was made from the one in the master library ({}). Sending it overwrites that state for everyone	{}: historiken visar inte att projektets läge gjordes av det i huvudbiblioteket ({}). Sändningen skriver över det läget för alla
 {}: the history of the project cannot be read whole, and the project may have removed the item. It is taken only when you choose it	{}: projektets historik kan inte läsas helt, och projektet kan ha tagit bort objektet. Det tas bara när du väljer det
 {}: the labels of the two symbols differ	{}: de två symbolernas etiketter skiljer sig åt
+{}: the layer has no name	{}: lagret har inget namn
 {}: the lightning protection has no earth electrode	{}: åskskyddet har inget jordtag
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}: åskskyddet har inga väggar att löpa längs: byggnaden har inga rum eller tak
 {}: the module {} of PV array {} has no electrical data	{}: modulen {} i solcellsfält {} har inga elektriska data
@@ -3220,6 +3247,7 @@ yellow	gul
 {}: {} is too large (at most {})	{}: {} är för stort (högst {})
 {}: {} is {} … {} mm above the floor, allowed {} … {} mm	{}: {} ligger {} … {} mm över golvet, tillåtet {} … {} mm
 {}: {} kg on the {} exceed its load of {} kg	{}: {} kg på {} överskrider dess bärförmåga på {} kg
+{}: {} leaves up to {} mm of the outline in a corner or a narrow place, to be finished by hand	{}: {} lämnar upp till {} mm av konturen i ett hörn eller på ett trångt ställe, färdigställs för hand
 {}: {} lets through {} A²s at {} kA, the busbar system {} withstands {} A²s	{}: {} släpper igenom {} A²s vid {} kA, samlingsskensystemet {} tål {} A²s
 {}: {} lies in a restricted placing area of the {}	{}: {} ligger i ett område på {} där inget får placeras
 {}: {} lx, {}	{}: {} lx, {}
@@ -3246,6 +3274,8 @@ yellow	gul
 {}: {} values of undefined properties	{}: {} värden för odefinierade egenskaper
 {}: {} wires end there, the connection point takes {}	{}: {} ledningar slutar där, anslutningspunkten tar {}
 {}: {}× {} placed, assigned parts provide {}	{}: {}× {} placerad, tilldelade artiklar tillhandahåller {}
+{}: Ø{} with {}	{}: Ø{} med {}
 {}{} has to be reworked: {}	{}{} måste omarbetas: {}
 {}{} is {} mm off its position (tolerance {} mm)	{}{} avviker {} mm från sin position (tolerans {} mm)
 ~ length assumed: no wire of the connector has a length	~ längd antagen: ingen ledning i kontaktdonet har en längd
+Ø{} has two exceptions	Ø{} har två undantag

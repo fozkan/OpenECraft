@@ -12,6 +12,7 @@
 
 use crate::production::SheetExt;
 use crate::panel::EnclosureExt;
+use crate::geom::{p, P};
 use crate::model::Project;
 use crate::panel::{self, doors, Enclosure, Face, Fastening, ItemKind, PanelItem, Sheet, PLATE_MARGIN, PLATE_THICKNESS, PLATE_Z, SYSTEMS};
 use crate::production::{check_cutout, CutoutForm, CutoutShape, sheet_from_key, sheet_holes, sheet_openings, sheets};
@@ -73,8 +74,14 @@ pub fn export(prj: &Project, enc: usize) -> Value {
                 if o.radius > 0.0 {
                     c["radius"] = json!(r(o.radius));
                 }
-                if o.shape.is_regular() {
+                if !o.is_rect() {
                     c["shape"] = json!(o.shape.key());
+                }
+                if !o.points.is_empty() {
+                    // Millimetres from the middle, y down as `y` of the panel layout, before the turn.
+                    // Finer than the sizes, or the short sides of a small arc fall together.
+                    let fine = |v: f64| (v * 1000.0).round() / 1000.0;
+                    c["outline"] = json!(o.points.iter().map(|[x, y]| [fine(*x), fine(-*y)]).collect::<Vec<_>>());
                 }
                 c
             };
@@ -242,7 +249,13 @@ pub fn import(prj: &mut Project, text_in: &str) -> Result<Imported, String> {
                     // The sizes of the file are rounded: the radius of a slot can be just over half its short side.
                     let radius = if radius > most && radius < most + 0.1 { most } else { radius };
                     let cutout = CutoutForm { shape: shape.unwrap_or_default(), angle: number(c, &["angle"]).unwrap_or(0.0), radius };
-                    let item = PanelItem { kind: ItemKind::Cutout, face, w, h, cutout, ..Default::default() };
+                    let mut item = PanelItem { kind: ItemKind::Cutout, face, w, h, cutout, ..Default::default() };
+                    if shape == Some(CutoutShape::Free) {
+                        let point = |q: &Value| Some(p(q.get(0)?.as_f64()? as f32, q.get(1)?.as_f64()? as f32));
+                        // With a corner that cannot be read there is no outline, and none is refused below.
+                        let corners: Option<Vec<P>> = c.get("outline").and_then(Value::as_array).and_then(|l| l.iter().map(point).collect());
+                        item.set_cutout_outline(&corners.unwrap_or_default());
+                    }
                     if shape.is_none() || check_cutout(&item).is_err() {
                         out.skipped.push(format!("{c:?}"));
                         continue;

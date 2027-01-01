@@ -44,6 +44,24 @@ fn one_step(session: &mut Session, plugins: &Plugins, st: &mut PreplanningUi, ma
 }
 
 #[test]
+fn a_segment_from_a_template_is_one_step_with_its_values_and_devices() {
+    let (mut session, plant, macros) = setup();
+    let plugins = Plugins::new(Vec::<String>::new());
+    let mut st = PreplanningUi { selected: Some(plant), ..Default::default() };
+    session.prj.test_edit().preplanning.segments.iter_mut().find(|s| s.id == plant).unwrap().description = "Pumps".into();
+    session.commit(true);
+    one_step(&mut session, &plugins, &mut st, &macros, Action::SaveTemplate(plant, "Skid".into()));
+    one_step(&mut session, &plugins, &mut st, &macros, Action::AddFromTemplate(plant, "Skid".into()));
+    let made = session.prj.preplanning.segments.iter().find(|s| s.parent == plant).unwrap();
+    assert_eq!((made.description.as_str(), made.devices.len()), ("Pumps", 1));
+    // The values of the chosen template are drawn without writing.
+    st.template = "Skid".into();
+    let rev = session.history.rev;
+    frame(&mut session, &plugins, &mut st, &macros);
+    assert_eq!((session.history.rev, session.has_open_ops()), (rev, false));
+}
+
+#[test]
 fn the_pane_shows_a_segment_without_asking_the_app_or_writing() {
     let (mut session, plant, macros) = setup();
     let plugins = Plugins::new(Vec::<String>::new());

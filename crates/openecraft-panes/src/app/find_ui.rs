@@ -173,6 +173,7 @@ pub fn find_pane(session: &mut Session, st: &mut FindUi, ui: &mut egui::Ui) -> F
                 });
             }
             let wrap = table.wrap();
+            table.hold_order(ui, &mut order);
             table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
                 let font = egui::TextStyle::Body.resolve(ui.style());
                 order.iter().map(|&i| {
@@ -200,12 +201,12 @@ pub fn find_pane(session: &mut Session, st: &mut FindUi, ui: &mut egui::Ui) -> F
                     }
                     match (h.page, pane_of(h.kind)) {
                         (Some(p), _) => {
-                            if ui.link(&h.text).offered(tr("Show")).clicked() {
+                            if ui.link(&h.text).on_hover_text(&h.text).offered(tr("Show")).clicked() {
                                 jump = Some((p, h.item));
                             }
                         }
                         (None, Some(pane)) => {
-                            if ui.link(&h.text).on_hover_text(tr("Not on a page: shows it in its pane")).offered(tr("Show")).clicked() {
+                            if ui.link(&h.text).on_hover_text(&h.text).on_hover_text(tr("Not on a page: shows it in its pane")).offered(tr("Show")).clicked() {
                                 show = Some(pane);
                             }
                         }

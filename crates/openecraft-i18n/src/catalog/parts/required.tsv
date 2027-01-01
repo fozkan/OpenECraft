@@ -4,6 +4,7 @@
 2D front view from the EPLAN macro: {} elements	2D-Frontansicht aus dem EPLAN-Makro: {} Elemente	Vue de face 2D issue de la macro EPLAN : {} éléments	Vista frontal 2D de la macro EPLAN: {} elementos
 2D front view: {} elements	2D-Frontansicht: {} Elemente	Vue de face 2D : {} éléments	Vista frontal 2D: {} elementos
 3D model: {} triangles, {} × {} × {} mm	3D-Modell: {} Dreiecke, {} × {} × {} mm	Modèle 3D : {} triangles, {} × {} × {} mm	Modelo 3D: {} triángulos, {} × {} × {} mm
+A CSV file with a header and a user per line; only the name is needed. Several projects or groups are separated by |. An empty cell keeps what the account has, and an account that exists keeps its password. With the ID of a directory in the column provider the user signs in there.	Eine CSV-Datei mit einer Kopfzeile und einem Benutzer je Zeile; nur der Name ist nötig. Mehrere Projekte oder Gruppen werden durch | getrennt. Eine leere Zelle behält, was das Konto hat, und ein vorhandenes Konto behält sein Passwort. Mit der ID eines Verzeichnisdienstes in der Spalte provider meldet sich der Benutzer dort an.	Un fichier CSV avec un en-tête et un utilisateur par ligne ; seul le nom est nécessaire. Plusieurs projets ou groupes sont séparés par |. Une cellule vide garde ce qu'a le compte, et un compte existant garde son mot de passe. Avec l'ID d'un annuaire dans la colonne provider, l'utilisateur s'y connecte.	Un archivo CSV con un encabezado y un usuario por línea; solo se necesita el nombre. Varios proyectos o grupos se separan con |. Una celda vacía conserva lo que tiene la cuenta, y una cuenta existente conserva su contraseña. Con el ID de un directorio en la columna provider, el usuario inicia sesión allí.
 A catalog id must not be empty or contain blanks	Eine Katalogkennung darf nicht leer sein oder Leerzeichen enthalten	Un identifiant de catalogue ne doit pas être vide ni contenir d'espaces	Un identificador de catálogo no puede estar vacío ni contener espacios
 A confirmed save is not in the files yet, the server keeps trying: {}	Eine bestätigte Speicherung steht noch nicht in den Dateien, der Server versucht es weiter: {}	Un enregistrement confirmé n'est pas encore dans les fichiers, le serveur continue d'essayer : {}	Un guardado confirmado aún no está en los archivos, el servidor sigue intentándolo: {}
 A directory id must not be empty or contain blanks or ':'	Eine Verzeichnisdienst-ID darf nicht leer sein und keine Leerzeichen oder ':' enthalten	Un identifiant d'annuaire ne doit pas être vide ni contenir d'espaces ou ':'	Un id de directorio no puede estar vacío ni contener espacios o ':'
@@ -228,6 +229,7 @@ Fluid power components	Fluidtechnik-Komponenten	Composants fluidiques	Componente
 For a user account the server stores the user name, the role, the groups and the password as a hash only. With an account of a directory, the directory checks the password and names the groups.	Für ein Benutzerkonto speichert der Server den Benutzernamen, die Rolle, die Gruppen und das Passwort nur als Hash. Bei einem Konto eines Verzeichnisses prüft das Verzeichnis das Passwort und nennt die Gruppen.	Pour un compte utilisateur, le serveur enregistre le nom d'utilisateur, le rôle, les groupes et le mot de passe uniquement sous forme de hachage. Pour un compte d'annuaire, l'annuaire vérifie le mot de passe et indique les groupes.	Para una cuenta de usuario, el servidor guarda el nombre de usuario, el rol, los grupos y la contraseña solo como hash. Con una cuenta de un directorio, el directorio comprueba la contraseña e indica los grupos.
 Former	Formgeber	Formeuse	Moldeadora
 Front view (2D)	Frontansicht (2D)	Vue de face (2D)	Vista frontal (2D)
+Full name	Vollständiger Name	Nom complet	Nombre completo
 Function templates: {}	Funktionsvorlagen: {}	Modèles de fonction : {}	Plantillas de función: {}
 Funnel	Trichter	Trémie	Embudo
 Furnace	Ofen	Four	Horno
@@ -257,6 +259,8 @@ Images (PNG, JPEG, GIF, WebP, SVG)	Bilder (PNG, JPEG, GIF, WebP, SVG)	Images (PN
 Import / export	Import / Export	Import / export	Importar / exportar
 Import ZIP…	ZIP importieren…	Importer un ZIP…	Importar ZIP…
 Import parts	Artikel importieren	Importer des articles	Importar artículos
+Import users	Benutzer importieren	Importer des utilisateurs	Importar usuarios
+Import users…	Benutzer importieren…	Importer des utilisateurs…	Importar usuarios…
 Imported {} parts (revision {})	{} Artikel importiert (Revision {})	{} articles importés (révision {})	{} artículos importados (revisión {})
 Importing	Wird importiert	Importation	Importando
 Imports the parts of a parts folder (ZIP) into the catalog; parts that fail the quality check are listed	Importiert die Artikel eines Artikelordners (ZIP) in den Katalog; Artikel, die die Qualitätsprüfung nicht bestehen, werden aufgelistet	Importe les articles d'un dossier d'articles (ZIP) dans le catalogue ; les articles qui échouent au contrôle qualité sont listés	Importa los artículos de una carpeta de artículos (ZIP) al catálogo; se listan los artículos que no superan el control de calidad
@@ -309,6 +313,8 @@ Modulators	Modulatoren	Modulateurs	Moduladores
 Motor overload switch	Motorschutzschalter	Disjoncteur-protecteur moteur	Interruptor guardamotor
 Mounting chassis	Montage-Chassis	Châssis de montage	Chasis de montaje
 Mounting panels	Montageplatten	Plaques de montage	Placas de montaje
+My contact data	Meine Kontaktdaten	Mes coordonnées	Mis datos de contacto
+My contact data…	Meine Kontaktdaten…	Mes coordonnées…	Mis datos de contacto…
 Name attribute	Namensattribut	Attribut du nom	Atributo del nombre
 New accounts need the approval of an administrator	Neue Konten brauchen die Freigabe eines Administrators	Les nouveaux comptes doivent être approuvés par un administrateur	Las cuentas nuevas necesitan la aprobación de un administrador
 New catalog	Neuer Katalog	Nouveau catalogue	Nuevo catálogo
@@ -330,6 +336,7 @@ No grants: the roles of the users apply	Keine Zuweisungen: es gelten die Rollen 
 No grants: users have the rights of their role	Keine Zuweisungen: Benutzer haben die Rechte ihrer Rolle	Aucune attribution : les utilisateurs ont les droits de leur rôle	Sin asignaciones: los usuarios tienen los derechos de su rol
 No groups	Keine Gruppen	Aucun groupe	Sin grupos
 No open sessions	Keine offenen Sitzungen	Aucune session ouverte	No hay sesiones abiertas
+No projects	Keine Projekte	Aucun projet	Ningún proyecto
 No settings file for the level {}	Keine Einstellungsdatei für die Ebene {}	Aucun fichier de réglages pour le niveau {}	Ningún archivo de ajustes para el nivel {}
 No submissions	Keine Vorschläge	Aucune proposition	No hay propuestas
 No symbol libraries yet	Noch keine Symbolbibliotheken	Aucune bibliothèque de symboles pour l'instant	Todavía no hay bibliotecas de símbolos
@@ -342,6 +349,7 @@ Not a workspace file: {}	Keine Arbeitsbereichsdatei: {}	Pas un fichier d'espaces
 Not mounted	Nicht montiert	Non monté	No montado
 Not saved	Nicht gespeichert	Non enregistré	No guardado
 Notes on saves	Hinweise zu Speicherungen	Remarques sur les enregistrements	Notas sobre los guardados
+Nothing is imported while a row is refused	Solange eine Zeile abgelehnt ist, wird nichts importiert	Rien n'est importé tant qu'une ligne est refusée	No se importa nada mientras se rechace una fila
 Nothing to save	Nichts zu speichern	Rien à enregistrer	Nada que guardar
 Nut	Mutter	Écrou	Tuerca
 On the front	Vorne	Sur la face avant	En el frente
@@ -428,6 +436,8 @@ Project {} not found	Projekt {} nicht gefunden	Projet {} introuvable	Proyecto {}
 Projects	Projekte	Projets	Proyectos
 Projects in use	Projekte in Bearbeitung	Projets utilisés	Proyectos en uso
 Projects not opened	Nicht geöffnete Projekte	Projets non ouverts	Proyectos no abiertos
+Projects {} may see	Projekte, die {} sehen darf	Projets que {} peut voir	Proyectos que {} puede ver
+Projects…	Projekte…	Projets…	Proyectos…
 Protection devices	Schutzeinrichtungen	Dispositifs de protection	Dispositivos de protección
 Proximity switches	Näherungsschalter	Détecteur de proximité	Interruptor de proximidad
 Pump brackets	Pumpenträger	Supports pour pompes	Porta bombas
@@ -445,6 +455,7 @@ Reading Vault items ({} of {})…	Vault-Elemente werden gelesen ({} von {})…	L
 Rear / side panel	Rück- / Seitenwand	Plaque arrière / paroi latérale	Pared posterior / lateral
 Reducer	Reduzierung	Réduction	Reducción
 Reducing plates	Reduzierplatten	Plaques de réduction	Placas de reducción
+Refused	Abgelehnt	Refusé	Rechazado
 Register	Registrieren	S'inscrire	Registrarse
 Registered users become readers: they keep favorites and read the parts even when reading needs a sign-in. Give them more rights in Users.	Registrierte Benutzer werden Leser: Sie speichern Favoriten und lesen die Artikel auch dann, wenn das Lesen eine Anmeldung braucht. Weitere Rechte geben Sie ihnen unter Benutzer.	Les utilisateurs inscrits deviennent lecteurs : ils gardent des favoris et lisent les articles même si la lecture demande une connexion. Donnez-leur d'autres droits dans Utilisateurs.	Los usuarios registrados pasan a ser lectores: guardan favoritos y leen los artículos aunque la lectura requiera iniciar sesión. Deles más derechos en Usuarios.
 Registration	Registrierung	Inscription	Registro
@@ -503,6 +514,7 @@ Set by the start options of the server (--registration or OPENECRAFT_REGISTRATIO
 Short name without blanks; qualifies the groups (id:group)	Kurzname ohne Leerzeichen; kennzeichnet die Gruppen (id:gruppe)	Nom court sans espaces ; qualifie les groupes (id:groupe)	Nombre corto sin espacios; califica los grupos (id:grupo)
 Show parts	Artikel anzeigen	Afficher les articles	Mostrar artículos
 Show the dashboard with graphs of the parts	Dashboard mit Grafiken der Artikel anzeigen	Afficher le tableau de bord avec les graphiques des articles	Mostrar el panel con gráficos de los artículos
+Shown to the signed-in users who work on the same project. An administrator changes your name and code.	Sichtbar für die angemeldeten Benutzer, die am selben Projekt arbeiten. Ihren Namen und Ihr Kurzzeichen ändert ein Administrator.	Visible pour les utilisateurs connectés qui travaillent sur le même projet. Un administrateur modifie votre nom et votre code.	Visible para los usuarios con sesión iniciada que trabajan en el mismo proyecto. Un administrador cambia su nombre y su código.
 Shut-off accumulators	Absperrspeicher	Accumulateurs d'arrêt	Acumuladores de cierre
 Shut-off control valve	Absperrarmatur	Armature d'arrêt	Dispositivo de cierre
 Shut-off flap	Absperrklappe	Clapet d'arrêt	Mariposa de cierre
@@ -528,6 +540,7 @@ Signal device, optical	Meldeeinrichtung, optisch	Unité d'alarme, optique	Dispos
 Signed in	Angemeldet	Connectés	Con sesión abierta
 Signed in with Cloudflare Access. You can close this window and go back to OpenECraft.	Mit Cloudflare Access angemeldet. Sie können dieses Fenster schließen und zu OpenECraft zurückkehren.	Connecté avec Cloudflare Access. Vous pouvez fermer cette fenêtre et revenir à OpenECraft.	Sesión iniciada con Cloudflare Access. Puede cerrar esta ventana y volver a OpenECraft.
 Signed-in users may ask for a part to be removed; an administrator decides	Angemeldete Benutzer dürfen das Entfernen eines Artikels verlangen; ein Administrator entscheidet	Les utilisateurs connectés peuvent demander le retrait d'un article ; un administrateur décide	Los usuarios con sesión iniciada pueden pedir que se elimine un artículo; un administrador decide
+Signed-in users who work on the same project see these values, so that they can ask for a locked page	Angemeldete Benutzer, die am selben Projekt arbeiten, sehen diese Angaben, damit sie nach einer gesperrten Seite fragen können	Les utilisateurs connectés qui travaillent sur le même projet voient ces valeurs, pour pouvoir demander une page verrouillée	Los usuarios con sesión iniciada que trabajan en el mismo proyecto ven estos datos, para poder pedir una página bloqueada
 Silencers	Schalldämpfer	Amortisseurs	Silenciadores
 Silo	Silo	Silo	Silo
 Single-phase motor	Wechselstrommotor	Moteur monophasé	Motor monofásico
@@ -603,6 +616,7 @@ The manufacturer's download pages, online catalog and EPLAN data of the catalog'
 The part number is not allowed	Die Artikelnummer ist nicht erlaubt	Le numéro d'article n'est pas autorisé	El número de artículo no está permitido
 The password needs at least {} characters	Das Passwort braucht mindestens {} Zeichen	Le mot de passe doit comporter au moins {} caractères	La contraseña necesita al menos {} caracteres
 The passwords do not match	Die Passwörter stimmen nicht überein	Les mots de passe ne correspondent pas	Las contraseñas no coinciden
+The profile of an account (full name, code, phone, email), as an administrator or the user entered it, is shown to the signed-in users who work on the same project.	Das Profil eines Kontos (vollständiger Name, Kurzzeichen, Telefon, E-Mail), wie es ein Administrator oder der Benutzer eingetragen hat, sehen die angemeldeten Benutzer, die am selben Projekt arbeiten.	Le profil d'un compte (nom complet, code, téléphone, e-mail), tel qu'un administrateur ou l'utilisateur l'a saisi, est montré aux utilisateurs connectés qui travaillent sur le même projet.	El perfil de una cuenta (nombre completo, código, teléfono, correo electrónico), tal como lo introdujo un administrador o el usuario, se muestra a los usuarios con sesión iniciada que trabajan en el mismo proyecto.
 The project changed while loading. Its changes will be loaded again.	Das Projekt wurde während des Ladens geändert. Die Änderungen werden erneut geladen.	Le projet a changé pendant le chargement. Ses modifications seront rechargées.	El proyecto cambió durante la carga. Se volverán a cargar sus cambios.
 The project has no devices	Das Projekt hat keine Betriebsmittel	Le projet n'a aucun appareil	El proyecto no tiene dispositivos
 The project has no pages	Das Projekt hat keine Seiten	Le projet n'a aucune page	El proyecto no tiene páginas
@@ -749,6 +763,7 @@ you	Sie	vous	usted
 {} parts, {} catalogs, {}	{} Artikel, {} Kataloge, {}	{} articles, {} catalogues, {}	{} artículos, {} catálogos, {}
 {} steps failed: {}	{} Schritte fehlgeschlagen: {}	{} étapes en échec : {}	{} pasos fallidos: {}
 {} symbols missing in the master data	{} Symbole fehlen in den Stammdaten	{} symboles manquent dans les données de base	faltan {} símbolos en los datos maestros
+{} users imported	{} Benutzer importiert	{} utilisateurs importés	{} usuarios importados
 {} – save to upload it	{} – zum Hochladen speichern	{} – enregistrer pour l'envoyer	{} – guardar para subirlo
 {}: a logo has at most 512 kB	{}: ein Logo hat höchstens 512 kB	{} : un logo fait au plus 512 Ko	{}: un logotipo tiene como máximo 512 kB
 {}: the catalog is no longer open	{}: der Katalog ist nicht mehr geöffnet	{} : le catalogue n'est plus ouvert	{}: el catálogo ya no está abierto

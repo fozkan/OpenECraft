@@ -1205,6 +1205,7 @@ Freeze page	Fastlås side
 Freeze page: cross references and jumps from the navigators open their target in a second page	Fastlås side: krydsreferencer og spring fra navigatorerne åbner deres mål på en anden side
 Freeze route	Fastlås føring
 From / to	Fra / til
+From a drawing…	Fra en tegning…
 From a region that contains it	Fra et område, der indeholder det
 From a template file…	Fra en skabelonfil…
 From row to row; 0: free of shade in winter	Fra række til række; 0: skyggefrit om vinteren
@@ -2611,7 +2612,6 @@ Right edges	Højre kanter
 Right neighbour	Højre nabo
 Right or bottom end	Højre eller nederste ende
 Right-click the route to add a control point, then drag it	Højreklik på føringen for at tilføje et støttepunkt, og træk det derefter
-Rights	Rettigheder
 Risers	Stigninger
 Rod holder	Stangholder
 Roof pitch	Taghældning
@@ -3165,6 +3165,7 @@ The copy is created from the state saved on the project server. Changes other us
 The copy of the last session may hold changes the repaired folder lacks: it stays open, and the repaired project opens in a window of its own.	Kopien fra den sidste session kan indeholde ændringer, som mangler i den reparerede mappe: den forbliver åben, og det reparerede projekt åbnes i sit eget vindue.
 The crossed wires get free cores of the cable in order	De krydsede ledninger får kablets ledige ledere i rækkefølge
 The current page belongs to option {}.	Den aktuelle side tilhører option {}.
+The cutout has the outline of the drawing	Udskæringen har tegningens omrids
 The darkest point on the edges of the band half as wide as the route: half of what the centre line asks for	Det mørkeste punkt på kanterne af båndet, der er halvt så bredt som vejen: halvdelen af det, midterlinjen kræver
 The day, the time and the sky the daylight at a moment is shown at, and where the sun stands then	Dagen, klokkeslættet og himlen, som dagslyset på et tidspunkt vises ved, og hvor solen da står
 The daylight factor half of the working plane has to reach under an overcast sky; 0: that of the use	Den dagslysfaktor, halvdelen af arbejdsplanet skal nå under overskyet himmel; 0: den for anvendelsen
@@ -3220,6 +3221,7 @@ The items are written into this folder for everyone who uses it. Undo does not t
 The items selected on the page go along with the request	De elementer, der er markeret på siden, følger med anmodningen
 The key {} cannot be written in a format.	Nøglen {} kan ikke skrives i et format.
 The labeling scheme comes from the standard {}: copy it to change it	Mærkningsskemaet kommer fra standarden {}: kopiér det for at ændre det
+The largest closed outline of a DXF or DWG drawing becomes the cutout	Det største lukkede omrids i en DXF- eller DWG-tegning bliver udskæringen
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	Den seneste lagring mislykkedes: {}. Dine ændringer er ikke gemt på projektserveren; den automatiske lagring prøver igen.
 The level whose rooms the lighting view shows, or all levels beside each other	Det niveau, hvis rum belysningsvisningen viser, eller alle niveauer ved siden af hinanden
 The levels of the pages grouped by structure: navigator, PDF bookmarks, table of contents and sorting. Without levels the pages are grouped by their whole designation.	Niveauerne for siderne grupperet efter struktur: navigator, PDF-bogmærker, indholdsfortegnelse og sortering. Uden niveauer grupperes siderne efter hele deres betegnelse.

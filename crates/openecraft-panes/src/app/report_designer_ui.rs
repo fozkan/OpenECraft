@@ -486,6 +486,7 @@ fn columns_ui(ui: &mut egui::Ui, columns: &mut Vec<ReportColumn>) {
             sort.compare(cell(a), cell(b))
         });
     }
+    table.hold_order(ui, &mut order);
     table.show(ui, order.len(), |_, _| {}, |row_ui, mut row| {
         let i = order[row.index()];
         let c = &mut columns[i];

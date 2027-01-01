@@ -409,7 +409,7 @@ fn watch_card(ui: &mut egui::Ui, sim: &openecraft_session::simulator::Simulator)
             Column::new("address", tr("Address")),
             Column::new("type", tr("Type")),
             Column::new("value", tr("Value")),
-            Column::new("set", tr("Set by hand")),
+            Column::new("set", tr("Set by hand")).fixed(200.0),
         ];
         let mut table = Table::new(ui, "simulation_watch", &cols).max_height(260.0);
         let vals: Vec<String> = rows.iter().map(|w| if w.block.is_empty() { w.value.text() } else { w.block.clone() }).collect();
@@ -446,6 +446,7 @@ fn watch_card(ui: &mut egui::Ui, sim: &openecraft_session::simulator::Simulator)
             });
         }
         let wrap = table.wrap();
+        table.hold_order(ui, &mut order);
         table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
             let font = egui::TextStyle::Body.resolve(ui.style());
             order.iter().map(|&i| {
@@ -661,14 +662,17 @@ fn simulation_devices(st: &mut SimulationUi, ui: &mut egui::Ui, out: &mut Simula
             let cell = |i: usize| match sort.column {
                 0 => rows[i].tag.as_str(),
                 2 => states[i],
-                3 => volts[i].as_str(),
-                4 => amps[i].as_str(),
                 _ => "",
             };
-            sort.compare(cell(a), cell(b))
+            match sort.column {
+                3 => sort.compare(&scenario::rounded(rows[a].voltage), &scenario::rounded(rows[b].voltage)),
+                4 => sort.compare(&scenario::rounded(rows[a].current), &scenario::rounded(rows[b].current)),
+                _ => sort.compare(cell(a), cell(b)),
+            }
         });
     }
     let wrap = table.wrap();
+    table.hold_order(ui, &mut order);
     table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
         let font = egui::TextStyle::Body.resolve(ui.style());
         order.iter().map(|&i| {

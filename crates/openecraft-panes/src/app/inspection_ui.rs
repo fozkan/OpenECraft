@@ -455,7 +455,7 @@ pub fn circuit_card(ui: &mut egui::Ui, st: &mut InspectionUi, c: &insp::Circuit,
                 ui.end_row();
                 fact(ui, "Zs max (Ω)", c.zs_max.map(insp::limit_text));
             });
-            if icons::text_button(ui, Icon::Find, tr("Show in the schematic")).clicked() {
+            if icons::text_button(ui, Icon::SchematicPage, tr("Show in the schematic")).clicked() {
                 *jump = Some(c.target);
             }
             egui::Grid::new(("insp_circuit", &c.circuit)).num_columns(2).striped(true).show(ui, |ui| {

@@ -441,6 +441,7 @@ fn database_tab(st: &mut ProjectsUi, open_file: Option<&str>, ui: &mut egui::Ui)
             order.sort_by(|&a, &b| sort.compare(&row_texts[a][sort.column - 1], &row_texts[b][sort.column - 1]));
         }
         let wrap = table.wrap();
+        table.hold_order(ui, &mut order);
         table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
             let font = egui::TextStyle::Body.resolve(ui.style());
             order.iter().map(|&i| {
@@ -626,6 +627,7 @@ fn subprojects_tab(prj: &Project, plugins: &Plugins, st: &mut ProjectsUi, ui: &m
                 });
             }
             let wrap = table.wrap();
+            table.hold_order(ui, &mut order);
             table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
                 let font = egui::TextStyle::Body.resolve(ui.style());
                 order.iter().map(|&i| {
@@ -731,7 +733,7 @@ fn options_tab(session: &Session, plugins: &Plugins, st: &mut ProjectsUi, select
             Column::new("description", tr("Description")),
             Column::new("condition", tr("Condition")),
             Column::new("content", tr("Content")),
-            Column::new("actions", "").fixed(250.0),
+            Column::new("actions", "").fixed(320.0),
         ];
         let mut opt_table = Table::new(ui, "model_options", &opt_cols).max_height(260.0);
         let contents: Vec<String> = prj.model_options.options.iter().map(|o| tr_fmt!("{} objects, {} pages", o.members.len(), options::page_count(prj, o))).collect();
@@ -767,6 +769,7 @@ fn options_tab(session: &Session, plugins: &Plugins, st: &mut ProjectsUi, select
                 sort.compare(cell(a), cell(b))
             });
         }
+        opt_table.hold_order(ui, &mut opt_order);
         opt_table.show(ui, opt_order.len(), |_, _| {}, |row_ui, mut row| {
             let i = opt_order[row.index()];
             let o = &prj.model_options.options[i];

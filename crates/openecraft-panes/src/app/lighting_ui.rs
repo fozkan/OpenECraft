@@ -903,6 +903,7 @@ pub fn lighting_year_pane(session: &mut Session, plugins: &Plugins, st: &mut Lig
                 GLARE_TIP,
                 "",
             ];
+            table.hold_order(ui, &mut order);
             table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
                 let font = egui::TextStyle::Body.resolve(ui.style());
                 order.iter().map(|&i| {
@@ -927,11 +928,8 @@ pub fn lighting_year_pane(session: &mut Session, plugins: &Plugins, st: &mut Lig
                     row.col(|ui| {
                         let label = if wrap { egui::Label::new(&cells[c]).wrap() } else { egui::Label::new(&cells[c]).truncate() };
                         let resp = ui.add(label);
-                        if !tips[c].is_empty() {
-                            resp.on_hover_text(tr(tips[c]));
-                        } else {
-                            resp.on_hover_text(&cells[c]);
-                        }
+                        let tip = if tips[c].is_empty() { cells[c].clone() } else { format!("{}\n{}", cells[c], tr(tips[c])) };
+                        resp.on_hover_text(tip);
                     });
                 }
                 row.col(|ui| {
@@ -1151,7 +1149,7 @@ fn windows_form(ui: &mut egui::Ui, panes: &[Glass], edit: &Option<Edit>) -> (Opt
         Column::new("window", tr("Window")),
         Column::new("glass", tr("Glass")),
         Column::new("frame", tr("Frame")),
-        Column::new("actions", "").fixed(64.0),
+        Column::new("actions", "").fixed(110.0),
     ];
     let mut table = Table::new(ui, "lighting_room_windows", &cols).max_height(220.0);
     let names: Vec<String> = panes.iter().map(|p| {
@@ -1193,6 +1191,7 @@ fn windows_form(ui: &mut egui::Ui, panes: &[Glass], edit: &Option<Edit>) -> (Opt
             sort.compare(cell(a), cell(b))
         });
     }
+    table.hold_order(ui, &mut order);
     table.show(ui, order.len(), |_, _| {}, |row_ui, mut row| {
         let i = order[row.index()];
         let p = &panes[i];
@@ -2445,9 +2444,25 @@ pub fn lighting_results_pane(session: &mut Session, st: &mut LightingPanes, ui: 
         }
         let mut order: Vec<usize> = (0..rows.len()).collect();
         if let Some(sort) = table.sort() {
-            order.sort_by(|&a, &b| sort.compare(&rows[a].cells[sort.column], &rows[b].cells[sort.column]));
+            // The task areas and observers stay below their room.
+            let mut room = 0;
+            let rooms: Vec<usize> = rows.iter().enumerate().map(|(i, r)| {
+                if !matches!(r.target, TargetRow::Task(..)) {
+                    room = i;
+                }
+                room
+            }).collect();
+            order.sort_by(|&a, &b| {
+                let (ra, rb) = (rooms[a], rooms[b]);
+                if ra == rb {
+                    a.cmp(&b)
+                } else {
+                    sort.compare(&rows[ra].cells[sort.column], &rows[rb].cells[sort.column]).then(ra.cmp(&rb))
+                }
+            });
         }
         let wrap = table.wrap();
+        table.hold_order(ui, &mut order);
         table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
             let font = egui::TextStyle::Body.resolve(ui.style());
             order.iter().map(|&i| {

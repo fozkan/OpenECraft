@@ -289,6 +289,7 @@ impl App {
                         sort.compare(cell(a), cell(b))
                     });
                 }
+                table.hold_order(ui, &mut order);
                 table.show(ui, order.len(), |_, _| {}, |_, mut row| {
                     let i = order[row.index()];
                     let l = &mut self.layouts[i];

@@ -197,7 +197,7 @@ fn locks_granted_on_an_old_state_are_checked_on_update() {
     prj.pages[1].description = "mine B".into();
     sh.requested.extend([Target::Page(a), Target::Page(b)]);
     let mine = vec![lock(Target::Page(a), "s1"), lock(Target::Page(b), "s1")];
-    assert!(sh.status(Status { revision: 4, locks: mine.clone() }, &[Target::Page(a), Target::Page(b)]));
+    assert!(sh.status(Status { revision: 4, locks: mine.clone(), people: Vec::new() }, &[Target::Page(a), Target::Page(b)]));
     assert!(sh.requested.is_empty());
     // Not used before the newer project is loaded.
     assert!(!sh.owned().contains(Target::Page(a)));
@@ -224,12 +224,12 @@ fn a_status_older_than_the_taken_state_keeps_the_locks() {
     sh.requested.insert(Target::Page(b));
     // Revision 2 was answered before revision 3 was taken: page A was not released.
     let stale = vec![lock(Target::Page(b), "s1"), lock(Target::Page(a), "s2")];
-    assert!(!sh.status(Status { revision: 2, locks: stale }, &[Target::Page(b)]));
+    assert!(!sh.status(Status { revision: 2, locks: stale, people: Vec::new() }, &[Target::Page(b)]));
     assert!(sh.owns(Target::Page(a)) && sh.owns(Target::Page(b)));
     assert!(sh.holder(Target::Project).is_some() && sh.requested.is_empty());
     assert_eq!(sh.revision, 3);
     // An answer of the same revision is current.
-    assert!(!sh.status(Status { revision: 3, locks: Vec::new() }, &[]));
+    assert!(!sh.status(Status { revision: 3, locks: Vec::new(), people: Vec::new() }, &[]));
     assert!(sh.locks.is_empty());
 }
 
@@ -257,7 +257,7 @@ fn denied_locks_are_no_longer_requested() {
     sh.requested.insert(Target::Project);
     sh.denied(&[Target::Project]);
     assert!(sh.requested.is_empty());
-    assert!(!sh.status(Status { revision: 3, locks: Vec::new() }, &[]));
+    assert!(!sh.status(Status { revision: 3, locks: Vec::new(), people: Vec::new() }, &[]));
 }
 
 #[test]
@@ -820,4 +820,16 @@ fn changes_of_property_rows_are_those_of_the_rows_grouped_whole() {
     }
     assert_eq!(changes(&base, &singles[1]), [Target::Page(base.pages[0].id)].into());
     assert_eq!(changes(&base, &singles[7]), [Target::Project].into());
+}
+
+#[test]
+fn a_status_brings_who_else_has_the_project_open() {
+    let (mut sh, _) = shared(Vec::new());
+    assert_eq!((sh.others().count(), sh.named("anna")), (0, "anna".to_string()), "an older server tells nobody");
+    let anna = Present { user: "anna".into(), profile: Profile { full_name: "Anna Berg".into(), code: "AB".into(), ..Default::default() } };
+    sh.status(Status { revision: 3, people: vec![anna, Present { user: "me".into(), ..Default::default() }], ..Default::default() }, &[]);
+    assert_eq!(sh.others().map(|p| p.user.as_str()).collect::<Vec<_>>(), ["anna"]);
+    assert_eq!(sh.named("anna"), "anna (Anna Berg, AB)");
+    sh.status(Status { revision: 3, ..Default::default() }, &[]);
+    assert_eq!(sh.others().count(), 0);
 }

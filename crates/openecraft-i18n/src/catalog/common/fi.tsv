@@ -64,6 +64,7 @@ Author	Tekijä
 Automatic	Automaattinen
 Automation	Automaatio
 Aux	Apu
+Auxiliary function	Aputoiminto
 Average	Keskiarvo
 Average illuminance	Keskimääräinen valaistusvoimakkuus
 Barrier	Suojus
@@ -196,6 +197,7 @@ Count once for the whole device or terminal strip	Laske kerran koko laitteelle t
 Counterpart	Vastaliitin
 Cover sheet	Kansilehti
 Created by	Luonut
+Cross reference	Ristiviittaus
 Cross reference text	Ristiviittauksen teksti
 Cross references	Ristiviittaukset
 Cross-section	Poikkipinta-ala
@@ -312,6 +314,7 @@ Fan	Puhallin
 Fastening	Kiinnitys
 Favorites	Suosikit
 Feed-through terminals: the wires on both sides of a terminal get the same wire number when the connections are numbered	Läpivientiriviliittimet: riviliittimen molempien puolien johtimet saavat saman johdinnumeron yhteyksiä numeroitaessa
+Ferrule	Pääteholkki
 Field	Kenttä
 Field cables	Kenttäkaapelit
 Field wiring	Kenttäjohdotus
@@ -512,7 +515,9 @@ Main	Pää
 Main earthing busbar (device) it is connected to; empty: none	Päämaadoituskisko (laite), johon se on liitetty; tyhjä: ei mitään
 Main earthing terminal	Päämaadoituskisko
 Main equipotential bonding (Ω)	Pääpotentiaalintasaus (Ω)
+Main function	Päätoiminto
 Maintenance factor	Huoltokerroin
+Manual	Käsikirja
 Manufacturer	Valmistaja
 Manufacturers	Valmistajat
 Manufacturing	Valmistus
@@ -589,6 +594,7 @@ No core {} on cable {}	Kaapelissa {1} ei ole johdinta {0}
 No data folder on this computer to keep the answer in	Tällä tietokoneella ei ole datakansiota vastauksen tallentamiseen
 No device {}	Ei laitetta {}
 No editable symbol of this type was found	Tämän tyyppistä muokattavaa symbolia ei löytynyt
+No enclosure named {}	Ei koteloa nimeltä {}
 No enclosure {}	Ei koteloa {}
 No escape route {}	Ei poistumisreittiä {}
 No export profile named {}	Vientiprofiilia nimeltä {} ei löydy
@@ -833,6 +839,7 @@ Property	Ominaisuus
 Propose to delete it	Ehdota poistettavaksi
 Prospective fault current at the origin (kA)	Odotettavissa oleva vikavirta liittymiskohdassa (kA)
 Protection	Suojaus
+Protective conductor	Suojajohdin
 Protective conductor (Ω)	Suojajohdin (Ω)
 Protective device	Suojalaite
 Protective measure	Suojaus
@@ -913,6 +920,7 @@ Revision {}	Revisio {}
 Rework	Jälkityö
 Right	Oikea
 Right side	Oikea puoli
+Rights	Oikeudet
 Role	Rooli
 Roles	Roolit
 Roof	Katto
@@ -1008,6 +1016,7 @@ Stairs	Portaat
 Stand-offs	Välitapit
 Standard	Standardi
 Standards	Standardit
+Star source	Tähden lähde
 Start	Aloitus
 Started	Aloitettu
 Starts the next revision when the change would edit released pages: they are unlocked and the revision keeps what they look like now	Aloittaa uuden revision, jos muutos muokkaisi hyväksyttyjä sivuja: niiden lukitus avataan ja revisio säilyttää nykyisen tilan

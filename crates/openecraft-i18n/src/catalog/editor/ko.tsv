@@ -1171,6 +1171,7 @@ Freeze page	페이지 고정
 Freeze page: cross references and jumps from the navigators open their target in a second page	페이지 고정: 상호 참조와 탐색기에서의 이동은 대상을 두 번째 페이지에서 엽니다
 Freeze route	경로 고정
 From / to	시작 / 끝
+From a drawing…	도면에서…
 From a region that contains it	그것을 포함하는 영역에서
 From a template file…	템플릿 파일에서…
 From row to row; 0: free of shade in winter	열에서 열까지; 0: 겨울에 그늘 없음
@@ -2526,7 +2527,6 @@ Right edges	오른쪽 가장자리
 Right neighbour	오른쪽 인접 외함
 Right or bottom end	오른쪽 또는 아래쪽 끝
 Right-click the route to add a control point, then drag it	경로를 마우스 오른쪽 단추로 클릭하여 경유점을 추가한 다음 끄십시오
-Rights	권한
 Risers	단 수
 Rod holder	피뢰침 지지대
 Roof pitch	지붕 경사
@@ -3064,6 +3064,7 @@ The copy is created from the state saved on the project server. Changes other us
 The copy of the last session may hold changes the repaired folder lacks: it stays open, and the repaired project opens in a window of its own.	마지막 세션의 사본에는 복구된 폴더에 없는 변경 사항이 있을 수 있습니다. 사본은 열린 상태로 유지되고 복구된 프로젝트는 별도의 창에서 열립니다.
 The crossed wires get free cores of the cable in order	교차된 전선이 케이블의 빈 심선을 순서대로 받습니다
 The current page belongs to option {}.	현재 페이지는 옵션 {}에 속합니다.
+The cutout has the outline of the drawing	컷아웃이 도면의 외곽선을 가집니다
 The darkest point on the edges of the band half as wide as the route: half of what the centre line asks for	경로 너비의 절반인 띠의 가장자리에서 가장 어두운 점: 중심선에 요구되는 값의 절반
 The day, the time and the sky the daylight at a moment is shown at, and where the sun stands then	특정 시점의 주광을 표시하는 날, 시각, 하늘과 그때 태양의 위치
 The daylight factor half of the working plane has to reach under an overcast sky; 0: that of the use	흐린 하늘에서 작업면의 절반이 도달해야 하는 주광률; 0: 용도의 값
@@ -3116,6 +3117,7 @@ The items are written into this folder for everyone who uses it. Undo does not t
 The items selected on the page go along with the request	페이지에서 선택한 항목을 요청과 함께 보냅니다
 The key {} cannot be written in a format.	키 {}은(는) 형식에 쓸 수 없습니다.
 The labeling scheme comes from the standard {}: copy it to change it	라벨링 스키마는 표준 {}에서 왔습니다. 변경하려면 복사하십시오
+The largest closed outline of a DXF or DWG drawing becomes the cutout	DXF 또는 DWG 도면의 가장 큰 닫힌 외곽선이 컷아웃이 됩니다
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	마지막 저장 실패: {}. 변경 내용이 프로젝트 서버에 저장되지 않았습니다. 자동 저장이 다시 시도합니다.
 The level whose rooms the lighting view shows, or all levels beside each other	조명 보기가 방을 표시하는 레벨, 또는 모든 레벨을 나란히
 The levels of the pages grouped by structure: navigator, PDF bookmarks, table of contents and sorting. Without levels the pages are grouped by their whole designation.	구조별로 그룹화된 페이지의 레벨: 탐색기, PDF 책갈피, 목차 및 정렬. 레벨이 없으면 페이지는 전체 식별자별로 그룹화됩니다.

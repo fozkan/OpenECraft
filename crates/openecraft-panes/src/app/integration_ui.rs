@@ -315,6 +315,7 @@ fn changes(prj: &Project, st: &mut IntegrationUi, ui: &mut egui::Ui, actions: &m
         });
     }
     let wrap = table.wrap();
+    table.hold_order(ui, &mut order);
     table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
         let font = egui::TextStyle::Body.resolve(ui.style());
         order.iter().map(|&i| {
@@ -446,6 +447,7 @@ fn linked(prj: &Project, ui: &mut egui::Ui) {
                 order.sort_by(|&a, &b| sort.compare(&rows[a].0[sort.column], &rows[b].0[sort.column]));
             }
             let wrap = table.wrap();
+            table.hold_order(ui, &mut order);
             table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
                 let font = egui::TextStyle::Body.resolve(ui.style());
                 order.iter().map(|&idx| {
@@ -504,6 +506,7 @@ fn linked(prj: &Project, ui: &mut egui::Ui) {
                 order.sort_by(|&a, &b| sort.compare(&docs[a][sort.column], &docs[b][sort.column]));
             }
             let wrap = table.wrap();
+            table.hold_order(ui, &mut order);
             table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
                 let font = egui::TextStyle::Body.resolve(ui.style());
                 order.iter().map(|&idx| {
@@ -558,6 +561,7 @@ fn log(prj: &Project, ui: &mut egui::Ui) {
         order.sort_by(|&a, &b| sort.compare(&rows[a][sort.column], &rows[b][sort.column]));
     }
     let wrap = table.wrap();
+    table.hold_order(ui, &mut order);
     table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
         let font = egui::TextStyle::Body.resolve(ui.style());
         order.iter().map(|&idx| {

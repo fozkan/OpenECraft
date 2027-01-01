@@ -183,6 +183,7 @@ pub fn library_send_body(d: &mut SendDialog, error: Option<&str>, ui: &mut egui:
             });
         }
         let wrap = table.wrap();
+        table.hold_order(ui, &mut order);
         table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
             let font = egui::TextStyle::Body.resolve(ui.style());
             order.iter().map(|&i| {
@@ -219,7 +220,7 @@ pub fn library_send_body(d: &mut SendDialog, error: Option<&str>, ui: &mut egui:
                     ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Wrap);
                 }
                 let selected = d.shown.as_ref().is_some_and(|(n, _)| *n == name);
-                if ui.selectable_label(selected, &r.row.key).clicked() {
+                if ui.selectable_label(selected, &r.row.key).on_hover_text(&r.row.key).clicked() {
                     d.show(&name);
                 }
             });

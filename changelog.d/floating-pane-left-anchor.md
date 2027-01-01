@@ -1,0 +1,1 @@
+- **Floating panes:** anchor floating tool windows (including **Edit in table**, **Reports**, and **Symbol editor**) by their top-left corner instead of top-right so resizing keeps the left edge steady while preserving the right-side initial placement.

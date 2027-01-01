@@ -826,10 +826,11 @@ pub fn view_list(ui: &mut egui::Ui, prj: &Project, pg: &Page, views: &mut [FaceV
             sort.compare(cell(a), cell(b))
         });
     }
+    table.hold_order(ui, &mut order);
     table.show(ui, order.len(), |_, _| {}, |_, mut row| {
         let i = order[row.index()];
         row.col(|ui| {
-            if ui.selectable_label(false, &names[i]).clicked() {
+            if ui.selectable_label(false, &names[i]).on_hover_text(&names[i]).clicked() {
                 clicked = Some(i);
             }
         });

@@ -1173,6 +1173,7 @@ Freeze page	ページを固定
 Freeze page: cross references and jumps from the navigators open their target in a second page	ページを固定：相互参照とナビゲーターからのジャンプは対象を2番目のページで開きます
 Freeze route	ルートを固定
 From / to	接続元 / 接続先
+From a drawing…	図面から…
 From a region that contains it	それを含む領域から
 From a template file…	テンプレートファイルから…
 From row to row; 0: free of shade in winter	列から列まで。0：冬に影ができない
@@ -2529,7 +2530,6 @@ Right edges	右端
 Right neighbour	右隣
 Right or bottom end	右端または下端
 Right-click the route to add a control point, then drag it	ルートを右クリックして経由点を追加し、ドラッグします
-Rights	権限
 Risers	蹴上げ数
 Rod holder	突針支持金具
 Roof pitch	屋根勾配
@@ -3067,6 +3067,7 @@ The copy is created from the state saved on the project server. Changes other us
 The copy of the last session may hold changes the repaired folder lacks: it stays open, and the repaired project opens in a window of its own.	前回のセッションのコピーには、修復したフォルダーにない変更が含まれている可能性があります。コピーは開いたままになり、修復したプロジェクトは別のウィンドウで開きます。
 The crossed wires get free cores of the cable in order	横切った電線にケーブルの空き心線が順番に割り当てられます
 The current page belongs to option {}.	現在のページはオプション {} に属しています。
+The cutout has the outline of the drawing	切り欠きは図面の輪郭になりました
 The darkest point on the edges of the band half as wide as the route: half of what the centre line asks for	経路の半分の幅の帯の縁で最も暗い点: 中心線が求める値の半分
 The day, the time and the sky the daylight at a moment is shown at, and where the sun stands then	ある時刻の昼光を表示する日、時刻、空と、そのときの太陽の位置
 The daylight factor half of the working plane has to reach under an overcast sky; 0: that of the use	曇天下で作業面の半分が達する必要のある昼光率。0: 用途の値
@@ -3119,6 +3120,7 @@ The items are written into this folder for everyone who uses it. Undo does not t
 The items selected on the page go along with the request	ページで選択した項目がリクエストに添付されます
 The key {} cannot be written in a format.	キー {} は書式に書けません。
 The labeling scheme comes from the standard {}: copy it to change it	ラベリングスキームは規格 {} からのものです。変更するにはコピーしてください
+The largest closed outline of a DXF or DWG drawing becomes the cutout	DXF または DWG 図面の最大の閉じた輪郭が切り欠きになります
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	最後の保存に失敗しました: {}。変更はプロジェクトサーバーに保存されていません。自動保存が再試行します。
 The level whose rooms the lighting view shows, or all levels beside each other	照明ビューが部屋を表示するレベル、または全レベルを並べて
 The levels of the pages grouped by structure: navigator, PDF bookmarks, table of contents and sorting. Without levels the pages are grouped by their whole designation.	構造でグループ化したページのレベル: ナビゲーター、PDF ブックマーク、目次、並べ替え。レベルがない場合、ページは識別子全体でグループ化されます。

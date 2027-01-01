@@ -179,6 +179,7 @@ pub fn revisions_pane(session: &mut Session, st: &mut RevisionsUi, user: &str, m
                         });
                     }
                     let rev_wrap = rev_table.wrap();
+                    rev_table.hold_order(ui, &mut rev_order);
                     rev_table.show_wrapped(ui, rev_order.len(), |ui, widths, base_height| {
                         let font = egui::TextStyle::Body.resolve(ui.style());
                         rev_order.iter().map(|&i| {

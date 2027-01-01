@@ -276,6 +276,7 @@ pub fn letter_code_table(ui: &mut egui::Ui, st: &mut StructureUi, rows: &[letter
             });
         }
         let wrap = table.wrap();
+        table.hold_order(ui, &mut order);
         table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
             let font = egui::TextStyle::Body.resolve(ui.style());
             order.iter().map(|&i| {
@@ -306,7 +307,8 @@ pub fn letter_code_table(ui: &mut egui::Ui, st: &mut StructureUi, rows: &[letter
                     if resp.changed() {
                         st.letter_code = Some((r.class.clone(), text.clone()));
                     }
-                    if resp.lost_focus() && typing.is_some() {
+                    // Also when the row was scrolled out of the table meanwhile and its field lost the focus unseen.
+                    if typing.is_some() && (resp.lost_focus() || (!resp.has_focus() && !resp.changed())) {
                         st.letter_code = None;
                         *action = Some(Action::Edit(Step::LetterCode(r.class.clone(), text)));
                     }
@@ -382,6 +384,7 @@ pub fn code_list(ui: &mut egui::Ui, st: &mut StructureUi, structures: &mut Struc
             sort.compare(cell(a), cell(b))
         });
     }
+    table.hold_order(ui, &mut order);
     table.show(ui, order.len(), |_, _| {}, |row_ui, mut row| {
         let idx = order[row.index()];
         let r = rows[idx];
@@ -733,6 +736,7 @@ pub fn structure_pane(session: &mut Session, plugins: &Plugins, st: &mut Structu
                         sort.compare(cell(a), cell(b))
                     });
                 }
+                table.hold_order(ui, &mut order);
                 table.show(ui, order.len(), |_, _| {}, |row_ui, mut row| {
                     let (raw_depth, aspect, ref id, _, children, ref ident, _, ref pages_txt, ref devices_txt) = visible[order[row.index()]];
                     let menu = row_menu::begin(row_ui, ("identifier", aspect, id));
@@ -911,6 +915,7 @@ pub fn structure_pane(session: &mut Session, plugins: &Plugins, st: &mut Structu
                         sort.compare(cell(a), cell(b))
                     });
                 }
+                wa_table.hold_order(ui, &mut wa_order);
                 wa_table.show(ui, wa_order.len(), |_, _| {}, |row_ui, mut row| {
                     let i = wa_order[row.index()];
                     let w = &mut structures.work_areas[i];

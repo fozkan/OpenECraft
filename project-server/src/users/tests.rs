@@ -9,6 +9,10 @@ fn accounts_are_stored_and_found() {
     assert!(users.accounts.is_empty());
     assert!(users.set_admin("Anna", "pw").is_err(), "too short");
     users.set_admin("Anna", "long-password").unwrap();
+    // The start-up option sets the password again, the profile stays.
+    users.find_mut("Anna").unwrap().user.profile.phone = "123".into();
+    users.set_admin("Anna", "long-password").unwrap();
+    assert_eq!(users.find_mut("Anna").unwrap().user.profile.phone, "123");
     let token = openecraft_auth::start_session(&mut users.find_mut("anna").unwrap().sessions, openecraft_auth::unix_now());
     users.save().unwrap();
     let back = Users::open(&dir).unwrap();

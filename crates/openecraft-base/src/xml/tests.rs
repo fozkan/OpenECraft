@@ -42,3 +42,20 @@ fn deep_nesting_is_refused() {
     assert!(parse(&doc(MAX_DEPTH + 1)).unwrap_err().contains("nested"));
     assert!(parse(&doc(1_000_000)).is_err());
 }
+
+#[test]
+fn elements_taken_while_reading_are_not_kept() {
+    let mut taken = Vec::new();
+    let root = parse_with("<A><S><B n='1'><C/></B><B n='2'/></S><B n='3'/></A>", &mut |around, el| {
+        if el.name == "B" && around.last().is_some_and(|e| e.name == "S") {
+            taken.push((around.len(), el.attr("n").unwrap().to_string(), el.children.len()));
+            return Ok(None);
+        }
+        Ok(Some(el))
+    })
+    .unwrap();
+    assert_eq!(taken, [(2, "1".to_string(), 1), (2, "2".to_string(), 0)]);
+    assert!(root.child("S").unwrap().children.is_empty());
+    assert_eq!(root.child("B").and_then(|b| b.attr("n")), Some("3"));
+    assert_eq!(parse_with("<A><B/></A>", &mut |_, _| Err("enough".into())), Err("enough".to_string()));
+}

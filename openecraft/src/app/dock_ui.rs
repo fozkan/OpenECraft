@@ -225,15 +225,21 @@ impl App {
             };
             let size = egui::vec2(w.min(screen.width() * 0.9), h.min(screen.height() * 0.8));
             // Over the right side of the editor (the Insert center and the properties),
-            // so that the page stays visible; egui keeps where and how large the user
-            // left the window.
-            let at = egui::pos2(screen.right() - 16.0, screen.top() + 140.0) + egui::vec2(-24.0, 24.0) * (i % 8) as f32;
+            // so that the page stays visible; anchored by the left-top corner so resizing
+            // keeps the left edge fixed. Old RIGHT_TOP states are converted once.
+            let offset = egui::vec2(-24.0, 24.0) * (i % 8) as f32;
+            let at = egui::pos2((screen.right() - 16.0 - size.x + offset.x).max(screen.left()), screen.top() + 140.0 + offset.y);
+            let layer = egui::LayerId::new(egui::Order::Middle, id);
+            if let Some(area) = egui::AreaState::load(ctx, id).filter(|area| area.pivot != egui::Align2::LEFT_TOP) {
+                let left_top = if area.size.is_some() { area.left_top_pos() } else { at };
+                ctx.memory_mut(|mem| mem.areas_mut().set_state(layer, egui::AreaState { pivot: egui::Align2::LEFT_TOP, pivot_pos: Some(left_top), ..area }));
+            }
             if self.raise == Some(pane) {
                 self.raise = None;
-                ctx.move_to_top(egui::LayerId::new(egui::Order::Middle, id));
+                ctx.move_to_top(layer);
             }
             let max = egui::vec2(screen.width() * 0.95, screen.height() * 0.9);
-            egui::Window::new(title).id(id).open(&mut open).default_size(size).max_size(max).constrain(true).default_pos(at).pivot(egui::Align2::RIGHT_TOP).show(ctx, |ui| {
+            egui::Window::new(title).id(id).open(&mut open).default_size(size).max_size(max).constrain(true).default_pos(at).show(ctx, |ui| {
                 // A pane of a window of panes waits there for a project.
                 if !self.closed || self.shell.windows.find(pane).is_none() {
                     ui.horizontal(|ui| {

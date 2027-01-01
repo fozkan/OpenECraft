@@ -420,3 +420,35 @@ fn corner_menu_button_does_not_leak_into_enclosing_row_menu() {
     assert!(texts.iter().any(|t| t == "Delete"), "expected card Delete entry: {texts:?}");
     assert!(!texts.iter().any(|t| t == "Table options"), "table chrome leaked into card row_menu: {texts:?}");
 }
+
+#[test]
+fn the_rows_keep_their_places_while_a_field_of_the_table_has_the_focus() {
+    let ctx = egui::Context::default();
+    let cols = columns();
+    let field = Id::unique("edited_cell");
+    let draw = |mut order: Vec<usize>, focus: bool| {
+        ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(600.0, 300.0))), ..Default::default() }, |ui| {
+            Table::new(ui, "held_table", &cols).hold_order(ui, &mut order);
+            let mut text = String::new();
+            let response = ui.add(egui::TextEdit::singleline(&mut text).id(field));
+            if focus {
+                response.request_focus();
+            } else {
+                response.surrender_focus();
+            }
+        }).drop_without_applying_deltas();
+        order
+    };
+    assert_eq!(draw(vec![0, 1, 2], true), [0, 1, 2]);
+    assert_eq!(draw(vec![2, 0, 1], true), [0, 1, 2], "the value typed sorts the row elsewhere");
+    assert_eq!(draw(vec![1, 0], true), [1, 0], "another set of rows is taken as it is");
+    draw(vec![1, 0], false);
+    assert_eq!(draw(vec![0, 1], false), [0, 1]);
+}
+
+#[test]
+fn a_column_starts_with_the_room_its_controls_need() {
+    let cols = vec![Column::new("name", "Name"), Column::new("place", "Place").min(300.0)];
+    assert_eq!(fit_to_width(&cols, 400.0), [200.0, 300.0]);
+    assert_eq!(fit_to_width(&cols, 800.0), [400.0, 400.0]);
+}

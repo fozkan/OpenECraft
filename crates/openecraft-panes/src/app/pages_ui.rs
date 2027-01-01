@@ -579,7 +579,7 @@ pub fn template_tab(session: &mut Session, pu: &mut PagesUi, ui: &mut egui::Ui) 
             Column::new("frame", tr("Plot frame")),
             Column::new("description", tr("Description")),
             Column::new("content", tr("Content")),
-            Column::new("actions", "").fixed(140.0),
+            Column::new("actions", "").fixed(190.0),
         ];
         let mut table = Table::new(ui, "page_templates", &cols);
         let meta: Vec<_> = all.iter().map(|t| {
@@ -632,6 +632,7 @@ pub fn template_tab(session: &mut Session, pu: &mut PagesUi, ui: &mut egui::Ui) 
             });
         }
         let wrap = table.wrap();
+        table.hold_order(ui, &mut order);
         table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
             let font = egui::TextStyle::Body.resolve(ui.style());
             order.iter().map(|&i| {

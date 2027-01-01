@@ -430,7 +430,7 @@ pub fn add_facing_cutout(prj: &mut Project, ei: usize, id: u64) -> Option<u64> {
     let t = o.wall();
     let y = it.y + pos[ei][1] - pos[other][1];
     let id = prj.new_id();
-    let cutout = PanelItem { id, kind: ItemKind::Cutout, round: it.round, cutout: CutoutForm { angle: (360.0 - it.cutout.angle).rem_euclid(360.0), ..it.cutout }, x, y, w: it.w, h: it.h, z: -t, d: t, face, ..Default::default() };
+    let cutout = PanelItem { id, kind: ItemKind::Cutout, round: it.round, cutout: CutoutForm { angle: (360.0 - it.cutout.angle).rem_euclid(360.0), ..it.cutout }, outline: it.outline.iter().map(|[x, y]| [1.0 - x, *y]).collect(), x, y, w: it.w, h: it.h, z: -t, d: t, face, ..Default::default() };
     prj.layout.enclosures[other].items.push(cutout);
     Some(id)
 }

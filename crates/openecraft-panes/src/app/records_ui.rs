@@ -74,7 +74,7 @@ pub fn table(ui: &mut egui::Ui, cell: &mut Cell, prj: &Project, key: &str, kind:
     }
     let fields: Vec<(&String, _)> = kind.fields.iter().collect();
     let mut columns: Vec<Column> = fields.iter().map(|(name, field)| Column::new(name.as_str(), if field.title.is_empty() { name.as_str() } else { field.title.as_str() })).collect();
-    columns.push(Column::new("_delete", "").fixed(72.0));
+    columns.push(Column::new("_delete", "").fixed(96.0));
     let mut table = Table::new(ui, ("plugin_records", key), &columns);
     let shown_rows: Vec<Vec<String>> = records.iter().map(|(_, record)| {
         fields.iter().map(|(name, field)| cell_text(prj, field.kind, record.fields.get(*name))).collect()
@@ -94,8 +94,11 @@ pub fn table(ui: &mut egui::Ui, cell: &mut Cell, prj: &Project, key: &str, kind:
     if let Some(sort) = table.sort().filter(|sort| sort.column < fields.len()) {
         order.sort_by(|&left, &right| sort.compare(&shown_rows[left][sort.column], &shown_rows[right][sort.column]));
     }
+    // By the record and not by the row, which another record takes when the rows are sorted again.
+    let edit_id = |id: u64, name: &str| egui::Id::unique(("plugin_record", key, id, name));
     let wrap = table.wrap();
     let draft_snap = if wrap { cell.clone() } else { None };
+    table.hold_order(ui, &mut order);
     table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
         let font = egui::TextStyle::Body.resolve(ui.style());
         let pad_x = (ui.spacing().button_padding.x * 2.0 + 4.0).max(8.0);
@@ -130,10 +133,13 @@ pub fn table(ui: &mut egui::Ui, cell: &mut Cell, prj: &Project, key: &str, kind:
                 let typed = cell.as_ref().filter(|(r, f, _)| *r == id && f == *name).map(|(_, _, t)| t.clone());
                 let mut text = typed.unwrap_or_else(|| shown.clone());
                 let r = if wrap {
-                    ui.add_enabled(editable, egui::TextEdit::multiline(&mut text).id_salt((key, id, *name)).desired_rows(1).desired_width(ui.available_width()))
+                    ui.add_enabled(editable, egui::TextEdit::multiline(&mut text).id(edit_id(id, name.as_str())).return_key(None::<egui::KeyboardShortcut>).desired_rows(1).desired_width(ui.available_width()))
                 } else {
-                    ui.add_enabled(editable, egui::TextEdit::singleline(&mut text).id_salt((key, id, *name)).desired_width(ui.available_width()))
+                    ui.add_enabled(editable, egui::TextEdit::singleline(&mut text).id(edit_id(id, name.as_str())).desired_width(ui.available_width()))
                 };
+                if wrap && r.has_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+                    r.surrender_focus();
+                }
                 if r.lost_focus() {
                     *cell = None;
                     if text != *shown {
@@ -151,6 +157,15 @@ pub fn table(ui: &mut egui::Ui, cell: &mut Cell, prj: &Project, key: &str, kind:
         });
         menu.end_at(row_ui, &[row.response().rect]);
     });
+    // A cell that was scrolled out of the table is no longer drawn and loses the focus unseen: what was typed is kept.
+    let left = cell.as_ref().is_some_and(|(id, name, _)| !ui.memory(|m| m.has_focus(edit_id(*id, name.as_str()))));
+    if left && out.is_none() {
+        if let Some((id, name, text)) = cell.take() {
+            if let Some(field) = kind.fields.get(&name).filter(|_| prj.records.get(&id).is_some_and(|r| r.kind == key)) {
+                out = Some(cell_value(prj, field.kind, &text).map(|v| ("set_record", json!({ "id": id, "fields": { name.as_str(): v } }))));
+            }
+        }
+    }
     out
 }
 

@@ -582,6 +582,7 @@ fn restricted_table(ui: &mut egui::Ui, list: &mut Vec<RestrictedArea>) {
                 sort.compare(cell(a), cell(b))
             });
         }
+        table.hold_order(ui, &mut order);
         table.show(ui, order.len(), |_, _| {}, |_, mut row| {
             let i = order[row.index()];
             let a = &mut list[i];
@@ -692,6 +693,7 @@ fn cutout_table(ui: &mut egui::Ui, id: &str, list: &mut Vec<PlacedCutout>) {
                 sort.compare(cell(a), cell(b))
             });
         }
+        table.hold_order(ui, &mut order);
         table.show(ui, order.len(), |_, _| {}, |_, mut row| {
             let i = order[row.index()];
             let c = &mut list[i];
@@ -1286,6 +1288,7 @@ fn functions_tab(ui: &mut egui::Ui, part: &mut Part, symbols: &[FunctionSymbol])
             sort.compare(cell(a), cell(b))
         });
     }
+    table.hold_order(ui, &mut order);
     table.show(ui, order.len(), |_, _| {}, |_, mut row| {
         let i = order[row.index()];
         let f = &mut part.functions[i];
@@ -1390,7 +1393,8 @@ fn symbol_choice(ui: &mut egui::Ui, i: usize, f: &mut FunctionTemplate, variants
         .or_else(|| copies.iter().find(|c| eplan_variants::key(c) == f.symbol).map(|c| name_of(c)));
     let shown = if f.symbol.is_empty() { tr("(by its kind)").to_string() } else { name.unwrap_or_else(|| f.symbol.clone()) };
     let hover = if f.symbol.is_empty() { tr("The symbol the function is placed with; by its kind: the built-in one") } else { f.symbol.as_str() }.to_string();
-    egui::ComboBox::from_id_salt(("fs", i)).selected_text(shown).width(170.0).truncate().show_ui(ui, |ui| {
+    let width = ui.available_width().max(40.0);
+    egui::ComboBox::from_id_salt(("fs", i)).selected_text(shown).width(width).truncate().show_ui(ui, |ui| {
         ui.selectable_value(&mut f.symbol, String::new(), tr("(by its kind)"));
         let copies = copies.iter().filter(|c| !symbols.iter().any(|s| eplan_variants::key(c) == s.key));
         let own = variants.iter().chain(copies).filter(|v| eplan_variants::fits(v, f)).map(|v| (eplan_variants::key(v).to_string(), name_of(v)));
@@ -1766,6 +1770,7 @@ fn connections_tab(ui: &mut egui::Ui, part: &mut Part, selected: &mut Option<usi
                 sort.compare(cell(a), cell(b))
             });
         }
+        table.hold_order(ui, &mut order);
         table.show(ui, order.len(), |_, _| {}, |_, mut row| {
             let i = order[row.index()];
             let c = &mut part.connection_points[i];
@@ -2688,7 +2693,7 @@ pub fn links_editor(ui: &mut egui::Ui, id: &str, links: &mut Vec<PartLink>) {
             Column::new("url", tr("Address")),
             Column::new("archive", tr("Archived copy")),
             Column::new("title", tr("Name")),
-            Column::new("actions", "").fixed(120.0),
+            Column::new("actions", "").fixed(200.0),
         ];
         let mut table = Table::new(ui, ("links_editor", id), &cols).max_height(240.0);
         if table.fit_all_requested() {
@@ -2723,6 +2728,7 @@ pub fn links_editor(ui: &mut egui::Ui, id: &str, links: &mut Vec<PartLink>) {
                 sort.compare(cell(a), cell(b))
             });
         }
+        table.hold_order(ui, &mut order);
         table.show(ui, order.len(), |_, _| {}, |_, mut row| {
             let i = order[row.index()];
             let l = &mut links[i];

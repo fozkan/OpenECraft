@@ -1355,7 +1355,7 @@ pub fn levels_section(ui: &mut egui::Ui, prj: &Project, site: &mut Layout, b: At
         Column::new("name", tr("Name")),
         Column::new("elevation", tr("Floor above ground")),
         Column::new("height", tr("Height")),
-        Column::new("rooms", tr("Rooms")),
+        Column::new("rooms", tr("Rooms")).min(260.0),
         Column::new("actions", "").fixed(32.0),
     ];
     let mut table = Table::new(ui, "bldlevels", &cols).max_height(240.0);
@@ -1386,7 +1386,7 @@ pub fn levels_section(ui: &mut egui::Ui, prj: &Project, site: &mut Layout, b: At
         order.sort_by(|&a, &b| {
             let cell = |i: usize| match sort.column {
                 0 => levels[i].name.as_str(),
-                1 => elevs[i].as_str(),
+                1 => elevs[i].trim_end_matches(" mm"),
                 2 => heights[i].as_str(),
                 3 => room_names[i].as_str(),
                 _ => "",
@@ -1394,6 +1394,7 @@ pub fn levels_section(ui: &mut egui::Ui, prj: &Project, site: &mut Layout, b: At
             sort.compare(cell(a), cell(b))
         });
     }
+    table.hold_order(ui, &mut order);
     table.show(ui, order.len(), |_, _| {}, |row_ui, mut row| {
         let k = order[row.index()];
         let l = &levels[k];
@@ -1473,9 +1474,9 @@ pub fn shafts_section(ui: &mut egui::Ui, prj: &Project, site: &mut Layout, b: At
     let bd = &mut site.buildings[bi];
     let cols = [
         Column::new("name", tr("Name")),
-        Column::new("place", tr("Place")),
-        Column::new("size", tr("Size")),
-        Column::new("levels", tr("Levels")),
+        Column::new("place", tr("Place")).min(170.0),
+        Column::new("size", tr("Size")).min(170.0),
+        Column::new("levels", tr("Levels")).min(200.0),
         Column::new("joins", tr("Joins")),
         Column::new("actions", "").fixed(32.0),
     ];
@@ -1518,6 +1519,7 @@ pub fn shafts_section(ui: &mut egui::Ui, prj: &Project, site: &mut Layout, b: At
             sort.compare(cell(a), cell(b))
         });
     }
+    table.hold_order(ui, &mut order);
     table.show(ui, order.len(), |_, _| {}, |row_ui, mut row| {
         let k = order[row.index()];
         let s = &mut bd.shafts[k];
@@ -1612,16 +1614,18 @@ pub fn stairs_section(ui: &mut egui::Ui, prj: &Project, site: &mut Layout, st: &
     let bd = &mut site.buildings[bi];
     let cols = [
         Column::new("name", tr("Name")),
-        Column::new("kind", tr("Kind")),
-        Column::new("foot", tr("Foot")),
-        Column::new("size", tr("Width / going")),
-        Column::new("levels", tr("Levels")),
+        Column::new("kind", tr("Kind")).min(140.0),
+        Column::new("foot", tr("Foot")).min(250.0),
+        Column::new("size", tr("Width / going")).min(140.0),
+        Column::new("levels", tr("Levels")).min(200.0),
         Column::new("risers", tr("Risers")),
         Column::new("actions", "").fixed(32.0),
     ];
     let mut table = Table::new(ui, "bldstairs", &cols).max_height(220.0);
     let foots: Vec<String> = bd.stairs.iter().map(|s| format!("x {:.0} z {:.0} {:.0}°", s.x, s.z, s.angle)).collect();
     let sizes: Vec<String> = bd.stairs.iter().map(|s| format!("{:.0} / {:.0} mm", s.width, s.tread)).collect();
+    let level_of = |id: u64| levels.iter().find(|l| l.0 == id).map_or("", |l| l.1.as_str());
+    let spans: Vec<String> = bd.stairs.iter().map(|s| format!("{} – {}", level_of(s.bottom), level_of(s.top))).collect();
     if table.fit_all_requested() {
         table.fit_all_content(ui, |col| -> Vec<&str> {
             match col {
@@ -1629,6 +1633,7 @@ pub fn stairs_section(ui: &mut egui::Ui, prj: &Project, site: &mut Layout, st: &
                 1 => bd.stairs.iter().take(500).map(|s| tr(s.kind.title())).collect(),
                 2 => foots.iter().take(500).map(String::as_str).collect(),
                 3 => sizes.iter().take(500).map(String::as_str).collect(),
+                4 => spans.iter().take(500).map(String::as_str).collect(),
                 5 => risers.iter().take(500).map(String::as_str).collect(),
                 _ => Vec::new(),
             }
@@ -1639,6 +1644,7 @@ pub fn stairs_section(ui: &mut egui::Ui, prj: &Project, site: &mut Layout, st: &
             1 => table.fit_content(ui, col, bd.stairs.iter().map(|s| tr(s.kind.title()))),
             2 => table.fit_content(ui, col, foots.iter().map(String::as_str)),
             3 => table.fit_content(ui, col, sizes.iter().map(String::as_str)),
+            4 => table.fit_content(ui, col, spans.iter().map(String::as_str)),
             5 => table.fit_content(ui, col, risers.iter().map(String::as_str)),
             _ => {}
         }
@@ -1651,12 +1657,14 @@ pub fn stairs_section(ui: &mut egui::Ui, prj: &Project, site: &mut Layout, st: &
                 1 => tr(bd.stairs[i].kind.title()),
                 2 => foots[i].as_str(),
                 3 => sizes[i].as_str(),
+                4 => spans[i].as_str(),
                 5 => risers[i].as_str(),
                 _ => "",
             };
             sort.compare(cell(a), cell(b))
         });
     }
+    table.hold_order(ui, &mut order);
     table.show(ui, order.len(), |_, _| {}, |row_ui, mut row| {
         let k = order[row.index()];
         let s = &mut bd.stairs[k];
@@ -1924,6 +1932,10 @@ pub fn links_section(ui: &mut egui::Ui, prj: &Project, site: &mut Layout, st: &m
                 _ => {}
             }
         }
+        // A length given is shown in mm, a calculated one in m: both are sorted in mm.
+        let len_keys: Vec<String> = site.site_links.iter().enumerate().map(|(k, l)| {
+            if l.length > 0.0 { l.length.to_string() } else { lengths[k].map_or_else(String::new, |v| v.to_string()) }
+        }).collect();
         let mut order: Vec<usize> = (0..site.site_links.len()).collect();
         if let Some(sort) = table.sort() {
             order.sort_by(|&a, &b| {
@@ -1932,12 +1944,13 @@ pub fn links_section(ui: &mut egui::Ui, prj: &Project, site: &mut Layout, st: &m
                     1 => site.site_links[i].kind.title(),
                     2 => froms[i].as_str(),
                     3 => tos[i].as_str(),
-                    4 => lens[i].as_str(),
+                    4 => len_keys[i].as_str(),
                     _ => "",
                 };
                 sort.compare(cell(a), cell(b))
             });
         }
+        table.hold_order(ui, &mut order);
         table.show(ui, order.len(), |_, _| {}, |row_ui, mut row| {
             let k = order[row.index()];
             let l = &mut site.site_links[k];
@@ -2238,6 +2251,7 @@ pub fn pv_summary(ui: &mut egui::Ui, prj: &Project, at: solar::ArrayRef) -> bool
             order.sort_by(|&a, &b| sort.compare(&str_rows[a][sort.column], &str_rows[b][sort.column]));
         }
         let wrap = table.wrap();
+        table.hold_order(ui, &mut order);
         table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
             let font = egui::TextStyle::Body.resolve(ui.style());
             order.iter().map(|&i| {
@@ -2349,6 +2363,7 @@ pub fn material_rows(ui: &mut egui::Ui, id_source: impl std::hash::Hash + std::f
         });
     }
     let wrap = table.wrap();
+    table.hold_order(ui, &mut order);
     table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
         let font = egui::TextStyle::Body.resolve(ui.style());
         order.iter().map(|&i| {

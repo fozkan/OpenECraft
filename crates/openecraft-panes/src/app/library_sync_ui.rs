@@ -606,6 +606,7 @@ pub fn library_sync_body(st: &mut LibrarySyncUi, ui: &mut egui::Ui) -> Option<Ac
             });
         }
         let wrap = table.wrap();
+        table.hold_order(ui, &mut order);
         table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
             let font = egui::TextStyle::Body.resolve(ui.style());
             order.iter().map(|&i| {
@@ -699,24 +700,36 @@ pub(super) fn diff_body(ui: &mut egui::Ui, name: &str, fields: Option<&[Field]>,
         return;
     }
     ui.strong(tr_fmt!("{}: {} fields differ", name, fields.len()));
-    diff_grid_with_height(ui, fields, sides, Some((ui.available_height() - 40.0).max(100.0)));
+    diff_grid_with_height(ui, fields, sides, (ui.available_height() - 40.0).max(100.0));
 }
 
-/// The value of each field before beside the one after, under the names `sides`.
+/// The value of each field before beside the one after, under the names `sides`, for a tooltip: it does not scroll, so
+/// every row is drawn and a long value is cut.
 pub fn diff_grid(ui: &mut egui::Ui, fields: &[Field], sides: [&str; 2]) {
-    diff_grid_with_height(ui, fields, sides, Some(260.0));
+    egui::Grid::new("library_sync_diff_tip").striped(true).num_columns(3).show(ui, |ui| {
+        for title in [tr("Field"), sides[0], sides[1]] {
+            ui.strong(title);
+        }
+        ui.end_row();
+        for field in fields {
+            ui.monospace(&field.path);
+            for value in [&field.before, &field.after] {
+                let full = value.as_ref().map(|v| v.to_string()).unwrap_or_default();
+                let short: String = if full.chars().count() > 80 { full.chars().take(79).chain(['…']).collect() } else { full };
+                ui.monospace(short);
+            }
+            ui.end_row();
+        }
+    });
 }
 
-fn diff_grid_with_height(ui: &mut egui::Ui, fields: &[Field], sides: [&str; 2], max_height: Option<f32>) {
+fn diff_grid_with_height(ui: &mut egui::Ui, fields: &[Field], sides: [&str; 2], max_height: f32) {
     let cols = [
         Column::new("field", tr("Field")),
         Column::new("before", sides[0]),
         Column::new("after", sides[1]),
     ];
-    let mut table = Table::new(ui, "library_sync_diff_grid", &cols);
-    if let Some(h) = max_height {
-        table = table.max_height(h);
-    }
+    let mut table = Table::new(ui, "library_sync_diff_grid", &cols).max_height(max_height);
     let vals: Vec<[String; 2]> = fields.iter().map(|f| [
         f.before.as_ref().map(|v| v.to_string()).unwrap_or_default(),
         f.after.as_ref().map(|v| v.to_string()).unwrap_or_default(),
@@ -748,6 +761,7 @@ fn diff_grid_with_height(ui: &mut egui::Ui, fields: &[Field], sides: [&str; 2], 
         });
     }
     let wrap = table.wrap();
+    table.hold_order(ui, &mut order);
     table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
         let font = egui::TextStyle::Monospace.resolve(ui.style());
         order.iter().map(|&i| {

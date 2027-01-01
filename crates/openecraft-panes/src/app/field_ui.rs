@@ -591,17 +591,17 @@ fn field_network(session: &Session, fu: &mut FieldUi, ui: &mut egui::Ui, f: &mut
             let lengths: Vec<f32> = f.segments.iter().map(|s| f.segment_length(s)).collect();
             let cols = [
                 Column::new("name", tr("Name")),
-                Column::new("from", tr("From")),
-                Column::new("to", tr("To")),
-                Column::new("kind", tr("Kind")),
-                Column::new("size", tr("Width × height (mm)")),
+                Column::new("from", tr("From")).min(90.0),
+                Column::new("to", tr("To")).min(90.0),
+                Column::new("kind", tr("Kind")).min(90.0),
+                Column::new("size", tr("Width × height (mm)")).min(130.0),
                 Column::new("classes", tr("Classes")),
-                Column::new("divider", tr("Divider")).fixed(54.0),
-                Column::new("reserve", tr("Reserve")),
+                Column::new("divider", tr("Divider")).fixed(80.0),
+                Column::new("reserve", tr("Reserve")).min(70.0),
                 Column::new("length", tr("Length")),
-                Column::new("bend", tr("Bend radius")),
+                Column::new("bend", tr("Bend radius")).min(80.0),
                 Column::new("part", tr("Part")),
-                Column::new("closed", tr("Closed segment")).fixed(64.0),
+                Column::new("closed", tr("Closed segment")).fixed(130.0),
                 Column::new("fill", tr("Fill")),
                 Column::new("actions", "").fixed(32.0),
             ];
@@ -618,6 +618,8 @@ fn field_network(session: &Session, fu: &mut FieldUi, ui: &mut egui::Ui, f: &mut
                 },
                 None => "–".to_string(),
             }).collect();
+            let seg_reserves: Vec<String> = f.segments.iter().map(|s| s.reserve.to_string()).collect();
+            let seg_bends: Vec<String> = f.segments.iter().map(|s| s.bend_radius.to_string()).collect();
             if table.fit_all_requested() {
                 table.fit_all_content(ui, |col| -> Vec<&str> {
                     match col {
@@ -627,7 +629,9 @@ fn field_network(session: &Session, fu: &mut FieldUi, ui: &mut egui::Ui, f: &mut
                         3 => f.segments.iter().take(500).map(|s| s.kind.title()).collect(),
                         4 => seg_sizes.iter().take(500).map(String::as_str).collect(),
                         5 => f.segments.iter().take(500).map(|s| if s.classes == 0 { tr("all") } else { tr("some") }).collect(),
+                        7 => seg_reserves.iter().take(500).map(String::as_str).collect(),
                         8 => seg_lens.iter().take(500).map(String::as_str).collect(),
+                        9 => seg_bends.iter().take(500).map(String::as_str).collect(),
                         10 => f.segments.iter().take(500).map(|s| s.part.as_str()).collect(),
                         12 => seg_fills.iter().take(500).map(String::as_str).collect(),
                         _ => Vec::new(),
@@ -641,7 +645,9 @@ fn field_network(session: &Session, fu: &mut FieldUi, ui: &mut egui::Ui, f: &mut
                     3 => table.fit_content(ui, col, f.segments.iter().map(|s| s.kind.title())),
                     4 => table.fit_content(ui, col, seg_sizes.iter().map(String::as_str)),
                     5 => table.fit_content(ui, col, f.segments.iter().map(|s| if s.classes == 0 { tr("all") } else { tr("some") })),
+                    7 => table.fit_content(ui, col, seg_reserves.iter().map(String::as_str)),
                     8 => table.fit_content(ui, col, seg_lens.iter().map(String::as_str)),
+                    9 => table.fit_content(ui, col, seg_bends.iter().map(String::as_str)),
                     10 => table.fit_content(ui, col, f.segments.iter().map(|s| s.part.as_str())),
                     12 => table.fit_content(ui, col, seg_fills.iter().map(String::as_str)),
                     _ => {}
@@ -657,7 +663,9 @@ fn field_network(session: &Session, fu: &mut FieldUi, ui: &mut egui::Ui, f: &mut
                         3 => f.segments[i].kind.title(),
                         4 => seg_sizes[i].as_str(),
                         5 => if f.segments[i].classes == 0 { tr("all") } else { tr("some") },
+                        7 => seg_reserves[i].as_str(),
                         8 => seg_lens[i].as_str(),
+                        9 => seg_bends[i].as_str(),
                         10 => f.segments[i].part.as_str(),
                         12 => seg_fills[i].as_str(),
                         _ => "",
@@ -665,6 +673,7 @@ fn field_network(session: &Session, fu: &mut FieldUi, ui: &mut egui::Ui, f: &mut
                     sort.compare(cell(a), cell(b))
                 });
             }
+            table.hold_order(ui, &mut order);
             table.show(ui, order.len(), |_, _| {}, |row_ui, mut row| {
                 let i = order[row.index()];
                 let s = &mut f.segments[i];
@@ -845,6 +854,7 @@ fn field_cables(session: &Session, fu: &mut FieldUi, ui: &mut egui::Ui, steps: &
                 order.sort_by(|&a, &b| sort.compare(&rows_txt[a][sort.column], &rows_txt[b][sort.column]));
             }
             let wrap = table.wrap();
+            table.hold_order(ui, &mut order);
             table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
                 let font = egui::TextStyle::Body.resolve(ui.style());
                 order.iter().map(|&i| {
@@ -1013,6 +1023,7 @@ fn field_bonding(session: &Session, ui: &mut egui::Ui, field: &mut Field, steps:
                     sort.compare(cell(a), cell(b))
                 });
             }
+            table.hold_order(ui, &mut order);
             table.show(ui, order.len(), |_, _| {}, |row_ui, mut row| {
                 let i = order[row.index()];
                 let b = &mut field.bonds[i];
@@ -1134,6 +1145,7 @@ fn field_accessories(session: &Session, fu: &mut FieldUi, ui: &mut egui::Ui, fie
                     sort.compare(cell(a), cell(b))
                 });
             }
+            table.hold_order(ui, &mut order);
             table.show(ui, order.len(), |_, _| {}, |row_ui, mut row| {
                 let i = order[row.index()];
                 let a = &mut field.accessories[i];

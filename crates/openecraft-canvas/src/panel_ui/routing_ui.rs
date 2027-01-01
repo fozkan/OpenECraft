@@ -1466,7 +1466,7 @@ impl PanelUi {
                 if ui.link(RichText::new(&item.tag).monospace()).on_hover_text(tr("Select device")).clicked() {
                     select = Some((ei, id));
                 }
-                if ui.small_button(tr("Show in schematic")).clicked() {
+                if icons::text_button(ui, Icon::SchematicPage, tr("Show in schematic")).clicked() {
                     self.goto_schematic = Some(item.tag.clone());
                 }
             });
@@ -1540,6 +1540,7 @@ impl PanelUi {
             });
         }
         let wrap = table.wrap();
+        table.hold_order(ui, &mut order);
         table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
             let font = egui::TextStyle::Body.resolve(ui.style());
             order.iter().map(|&i| {
@@ -1792,6 +1793,7 @@ fn installation_zones(ui: &mut egui::Ui, r: &mut routing3d::RoutingRules) {
                 sort.compare(cell(a), cell(b))
             });
         }
+        table.hold_order(ui, &mut order);
         table.show(ui, order.len(), |_, _| {}, |_, mut row| {
             let k = order[row.index()];
             let z = &mut r.zones[k];

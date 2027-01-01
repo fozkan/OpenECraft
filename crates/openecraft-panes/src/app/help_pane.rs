@@ -2,15 +2,17 @@
 //! the keyboard shortcuts, the version, the version history (one page per version of
 //! `CHANGELOG.md`, grouped by series: `whats_new`) and the legal texts (the legal
 //! notice of who runs a web editor, the disclaimer, the privacy notice). F1 or the pane
-//! menu › Help opens the tutorial chapter of the pane in use.
+//! menu › Help opens the tutorial chapter of the pane in use. The whole manual is there too
+//! (`manual`), with a search that knows other names of the terms of the glossary (`glossary`).
 
 use super::whats_new::{self, VERSION};
 use super::*;
+use crate::glossary::TERMS;
+use crate::manual::{self, Kind};
 use crate::shortcuts;
 use openecraft_parts::changelog;
 use openecraft_ui::ui_kit::{card, card_header};
 
-pub const TUTORIAL: &str = include_str!("../../../../docs/tutorial.md");
 pub const PRODUCT: &str = "OpenECraft";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -18,6 +20,9 @@ pub enum Section {
     Guide,
     /// Chapter of the tutorial (index of its `##` heading; 0 is the introduction).
     Tutorial(usize),
+    /// A page of the manual (index in `manual::pages`).
+    Manual(usize),
+    Glossary,
     Shortcuts,
     About,
     Legal,
@@ -32,11 +37,22 @@ pub struct HelpUi {
     pub scroll_top: bool,
     /// The legal notice of who runs this web editor, read when first shown.
     pub legal: Option<openecraft_parts::legal::LegalNotice>,
+    /// What is searched for, and among which pages (`None`: all).
+    pub query: String,
+    pub kind: Option<Kind>,
+    found: Option<(Asked, Vec<manual::Hit>)>,
+    /// The terms on the page shown, by the page and the language.
+    terms: Option<(usize, openecraft_i18n::Lang, Vec<usize>)>,
+    /// The term in the window of its own (index in `glossary::TERMS`).
+    pub term: Option<usize>,
 }
+
+/// What a search was made for.
+type Asked = (String, Option<Kind>, openecraft_i18n::Lang);
 
 impl Default for HelpUi {
     fn default() -> Self {
-        HelpUi { section: Section::Guide, scroll_top: false, legal: None }
+        HelpUi { section: Section::Guide, scroll_top: false, legal: None, query: String::new(), kind: None, found: None, terms: None, term: None }
     }
 }
 
@@ -46,21 +62,27 @@ impl HelpUi {
         self.section = section;
         self.scroll_top = true;
     }
+
+    /// Shows a page of the manual; the tutorial has its own section.
+    pub fn open_page(&mut self, page: usize) {
+        self.open(if page < chapters().len() { Section::Tutorial(page) } else { Section::Manual(page) });
+    }
+
+    /// The pages found for the query, searched again when it, the filter or the language changed.
+    fn hits(&mut self) -> &[manual::Hit] {
+        let asked: Asked = (self.query.trim().to_string(), self.kind, openecraft_i18n::lang());
+        if self.found.as_ref().is_none_or(|(a, _)| *a != asked) {
+            let hits = manual::search(&asked.0, asked.1);
+            self.found = Some((asked, hits));
+        }
+        self.found.as_ref().map_or(&[], |(_, hits)| hits)
+    }
 }
 
-/// The chapters of the tutorial: heading and lines.
-pub fn chapters() -> Vec<(String, Vec<&'static str>)> {
-    let mut out: Vec<(String, Vec<&'static str>)> = vec![(String::new(), Vec::new())];
-    for line in TUTORIAL.lines() {
-        if let Some(h) = line.strip_prefix("## ") {
-            out.push((h.trim().to_string(), Vec::new()));
-        } else if let Some(h) = line.strip_prefix("# ") {
-            out[0].0 = h.trim().to_string();
-        } else if let Some(last) = out.last_mut() {
-            last.1.push(line);
-        }
-    }
-    out
+/// The chapters of the tutorial, the first document of the manual; the first is its introduction.
+pub fn chapters() -> &'static [manual::Page] {
+    let pages = manual::pages();
+    &pages[..pages.iter().position(|p| p.doc != 0).unwrap_or(pages.len())]
 }
 
 /// The tutorial chapter of a pane (by the number in its heading).
@@ -91,8 +113,8 @@ pub fn key_help(active: Option<Pane>, doc: Pane) -> Option<usize> {
     }
 }
 
-/// Renders the Markdown of the tutorial and the changelog: headings, lists, paragraphs,
-/// code blocks, `code`, *emphasis*, **strong** and the text of [links](address).
+/// Renders the Markdown of the manual and the changelog: headings, lists, paragraphs, the rows
+/// of tables as paragraphs, code blocks, `code`, *emphasis*, **strong** and the text of [links](address).
 pub fn markdown(ui: &mut egui::Ui, lines: &[&str]) {
     let mut para = String::new();
     let mut code = false;
@@ -114,9 +136,16 @@ pub fn markdown(ui: &mut egui::Ui, lines: &[&str]) {
             ui.monospace(t);
             continue;
         }
-        if let Some(h) = t.strip_prefix("### ") {
+        if let Some(h) = t.strip_prefix("### ").or_else(|| t.strip_prefix("#### ")) {
             flush(ui, &mut para);
-            ui.label(RichText::new(h).strong());
+            ui.label(RichText::new(link_texts(h).replace(['`', '*'], "")).strong());
+        } else if t.starts_with("![") || t.starts_with("<!--") {
+            // The pictures are on the website.
+            flush(ui, &mut para);
+        } else if t.starts_with('|') {
+            flush(ui, &mut para);
+            para = table_row(t);
+            flush(ui, &mut para);
         } else if t.trim_start().starts_with("- ") || starts_numbered(t) {
             flush(ui, &mut para);
             para.push_str(t.trim_start());
@@ -130,6 +159,32 @@ pub fn markdown(ui: &mut egui::Ui, lines: &[&str]) {
         }
     }
     flush(ui, &mut para);
+}
+
+/// A row of a table as a line of text: its first cell in bold, then the others; empty for the line below the header.
+pub fn table_row(line: &str) -> String {
+    let mut cells = vec![String::new()];
+    let mut chars = line.trim().trim_matches('|').chars().peekable();
+    while let Some(c) = chars.next() {
+        match c {
+            // A stroke of the text itself.
+            '\\' if chars.peek() == Some(&'|') => cells.last_mut().expect("a cell").extend(chars.next()),
+            '|' => cells.push(String::new()),
+            c => cells.last_mut().expect("a cell").push(c),
+        }
+    }
+    let cells: Vec<&str> = cells.iter().map(|c| c.trim()).collect();
+    if cells.iter().all(|c| c.chars().all(|c| matches!(c, '-' | ':'))) {
+        return String::new();
+    }
+    let rest: Vec<&str> = cells[1..].iter().copied().filter(|c| !c.is_empty()).collect();
+    match (cells[0].is_empty(), rest.is_empty()) {
+        (true, _) => rest.join(" – "),
+        (false, true) => cells[0].to_string(),
+        // Code keeps its own look: no stars around it.
+        (false, false) if cells[0].contains(['`', '*']) => format!("{} – {}", cells[0], rest.join(" – ")),
+        (false, false) => format!("**{}** – {}", cells[0], rest.join(" – ")),
+    }
 }
 
 pub fn starts_numbered(t: &str) -> bool {
@@ -206,9 +261,14 @@ pub fn help_pane(editor: &Editor, st: &mut HelpUi, ui: &mut egui::Ui) -> HelpOut
     let mut out = HelpOut::default();
     let chapters = chapters();
     egui::Panel::left("help_sections").resizable(true).default_size(220.0).show(ui, |ui| {
+        search_field(st, ui);
         egui::ScrollArea::vertical().id_salt("help_sections").auto_shrink([false, false]).show(ui, |ui| {
+            if !st.query.trim().is_empty() {
+                hit_list(st, ui);
+                return;
+            }
             card(ui, |ui| {
-                for (s, title) in [(Section::Guide, tr("Quick guide")), (Section::Shortcuts, tr("Keyboard shortcuts")), (Section::About, tr("About OpenECraft")), (Section::Legal, tr("Legal and privacy"))] {
+                for (s, title) in [(Section::Guide, tr("Quick guide")), (Section::Shortcuts, tr("Keyboard shortcuts")), (Section::Glossary, tr("Glossary")), (Section::About, tr("About OpenECraft")), (Section::Legal, tr("Legal and privacy"))] {
                     if ui.selectable_label(st.section == s, title).clicked() {
                         st.section = s;
                         st.scroll_top = true;
@@ -218,13 +278,18 @@ pub fn help_pane(editor: &Editor, st: &mut HelpUi, ui: &mut egui::Ui) -> HelpOut
             ui.add_space(6.0);
             card(ui, |ui| {
                 card_header(ui, tr("Tutorial"));
-                for (i, (title, _)) in chapters.iter().enumerate() {
-                    let title = if i == 0 { tr("Introduction").to_string() } else { title.clone() };
+                for (i, page) in chapters.iter().enumerate() {
+                    let title = if i == 0 { tr("Introduction") } else { page.title.as_str() };
                     if ui.selectable_label(st.section == Section::Tutorial(i), title).clicked() {
                         st.section = Section::Tutorial(i);
                         st.scroll_top = true;
                     }
                 }
+            });
+            ui.add_space(6.0);
+            card(ui, |ui| {
+                card_header(ui, tr("Manual"));
+                manual_tree(st, ui);
             });
             ui.add_space(6.0);
             card(ui, |ui| {
@@ -242,12 +307,8 @@ pub fn help_pane(editor: &Editor, st: &mut HelpUi, ui: &mut egui::Ui) -> HelpOut
             ui.set_max_width(ui.available_width().min(760.0));
             card(ui, |ui| match st.section {
                 Section::Guide => out.show |= quick_guide(editor, st, ui),
-                Section::Tutorial(i) => {
-                    if let Some((title, lines)) = chapters.get(i) {
-                        ui.heading(title);
-                        markdown(ui, lines);
-                    }
-                }
+                Section::Tutorial(i) | Section::Manual(i) => manual_page(st, ui, i),
+                Section::Glossary => glossary_list(st, ui),
                 Section::Shortcuts => out.shortcuts = shortcut_list(editor, ui),
                 Section::About => {
                     ui.heading(PRODUCT);
@@ -267,7 +328,152 @@ pub fn help_pane(editor: &Editor, st: &mut HelpUi, ui: &mut egui::Ui) -> HelpOut
             });
         });
     });
+    term_window(st, ui.ctx());
     out
+}
+
+/// The field of the full-text search and the filter by the kind of page.
+fn search_field(st: &mut HelpUi, ui: &mut egui::Ui) {
+    ui.add_space(4.0);
+    ui.horizontal(|ui| {
+        let clear = !st.query.is_empty();
+        let width = ui.available_width() - if clear { 28.0 } else { 0.0 };
+        ui.add(egui::TextEdit::singleline(&mut st.query).id_salt("help_search").hint_text(tr("Search the manual")).desired_width(width.max(60.0)));
+        if clear && icons::button(ui, Icon::Close, tr("Clear the search")).clicked() {
+            st.query.clear();
+        }
+    });
+    egui::ComboBox::from_id_salt("help_kind").width(ui.available_width()).selected_text(st.kind.map_or(tr("All pages"), Kind::title)).show_ui(ui, |ui| {
+        ui.selectable_value(&mut st.kind, None, tr("All pages"));
+        for kind in Kind::ALL {
+            ui.selectable_value(&mut st.kind, Some(kind), kind.title());
+        }
+    });
+    ui.add_space(4.0);
+}
+
+/// The most pages a search lists.
+const HITS: usize = 60;
+
+/// The pages found, the best first; a click opens one and keeps the list.
+fn hit_list(st: &mut HelpUi, ui: &mut egui::Ui) {
+    let shown = match st.section {
+        Section::Tutorial(i) | Section::Manual(i) => Some(i),
+        _ => None,
+    };
+    let (hits, pages) = (st.hits(), manual::pages());
+    if hits.is_empty() {
+        ui.weak(tr("No page has all these words."));
+        return;
+    }
+    ui.weak(tr_fmt!("{} pages found", hits.len()));
+    let mut open = None;
+    for hit in hits.iter().take(HITS) {
+        let page = &pages[hit.page];
+        ui.add_space(4.0);
+        if ui.selectable_label(shown == Some(hit.page), RichText::new(&page.title).strong()).clicked() {
+            open = Some(hit.page);
+        }
+        if !page.first {
+            ui.label(RichText::new(page.document_title()).small());
+        }
+        if let Some(term) = hit.term {
+            ui.label(RichText::new(tr_fmt!("Here called: {}", tr(term.name))).small());
+        }
+        if !hit.excerpt.is_empty() {
+            ui.label(RichText::new(&hit.excerpt).small().weak());
+        }
+    }
+    if let Some(page) = open {
+        st.open_page(page);
+    }
+}
+
+/// The documents of the manual with their pages, without the tutorial, those of the kind chosen.
+fn manual_tree(st: &mut HelpUi, ui: &mut egui::Ui) {
+    let pages = manual::pages();
+    let mut open = None;
+    for (d, document) in manual::DOCUMENTS.iter().enumerate().skip(1).filter(|(_, d)| st.kind.is_none_or(|k| k == d.kind)) {
+        let own: Vec<usize> = (0..pages.len()).filter(|&i| pages[i].doc == d).collect();
+        let Some(&first) = own.first() else { continue };
+        egui::CollapsingHeader::new(&pages[first].title).id_salt(("help_document", document.file)).show(ui, |ui| {
+            for &i in &own {
+                let title = if i == first { tr("Introduction") } else { pages[i].title.as_str() };
+                if ui.selectable_label(st.section == Section::Manual(i), title).clicked() {
+                    open = Some(i);
+                }
+            }
+        });
+    }
+    if let Some(page) = open {
+        st.open_page(page);
+    }
+}
+
+/// A page of the manual with its address on the website and the terms of the glossary on it.
+fn manual_page(st: &mut HelpUi, ui: &mut egui::Ui, i: usize) {
+    let Some(page) = manual::pages().get(i) else { return };
+    ui.heading(&page.title);
+    ui.horizontal_wrapped(|ui| {
+        let address = page.address();
+        if ui.button(tr("Copy the address")).on_hover_text(&address).clicked() {
+            ui.ctx().copy_text(address.clone());
+        }
+        ui.hyperlink_to(tr("Open on the website"), address);
+    });
+    let lang = openecraft_i18n::lang();
+    if manual::language() != lang {
+        ui.weak(tr("The manual is shown in English."));
+    }
+    ui.add_space(6.0);
+    markdown(ui, &page.lines);
+    if st.terms.as_ref().is_none_or(|(p, l, _)| (*p, *l) != (i, lang)) {
+        st.terms = Some((i, lang, page.terms()));
+    }
+    let Some((_, _, terms)) = st.terms.as_ref().filter(|(_, _, terms)| !terms.is_empty()) else { return };
+    ui.separator();
+    ui.label(RichText::new(tr("Terms on this page")).strong());
+    ui.horizontal_wrapped(|ui| {
+        for &t in terms {
+            if ui.link(tr(TERMS[t].name)).clicked() {
+                st.term = Some(t);
+            }
+        }
+    });
+}
+
+/// Every term with its meaning, in the order of the language; a click opens the term in its window.
+fn glossary_list(st: &mut HelpUi, ui: &mut egui::Ui) {
+    ui.heading(tr("Glossary"));
+    let mut order: Vec<usize> = (0..TERMS.len()).collect();
+    order.sort_by_cached_key(|&t| tr(TERMS[t].name).to_lowercase());
+    for t in order {
+        ui.add_space(6.0);
+        if ui.link(RichText::new(tr(TERMS[t].name)).strong()).clicked() {
+            st.term = Some(t);
+        }
+        ui.label(tr(TERMS[t].meaning));
+    }
+}
+
+/// A term of the glossary in a window of its own, beside the page that uses it.
+fn term_window(st: &mut HelpUi, ctx: &egui::Context) {
+    let Some(term) = st.term.and_then(|t| TERMS.get(t)) else { return };
+    let (mut open, mut search) = (true, false);
+    egui::Window::new(tr(term.name)).id(egui::Id::unique("help_term")).open(&mut open).collapsible(false).default_width(320.0).show(ctx, |ui| {
+        ui.label(tr(term.meaning));
+        ui.add_space(6.0);
+        ui.weak(tr_fmt!("Also called: {}", term.others().collect::<Vec<_>>().join(", ")));
+        ui.add_space(6.0);
+        search = ui.button(tr("Find in the manual")).clicked();
+    });
+    if search {
+        st.query = tr(term.name).to_string();
+        st.kind = None;
+    }
+    if !open {
+        st.term = None;
+    }
 }
 
 /// The versions in the list of sections: the overview, below it the series (`0.1`)
@@ -375,8 +581,8 @@ fn quick_guide(editor: &Editor, st: &mut HelpUi, ui: &mut egui::Ui) -> bool {
     let mut open = None;
     for (text, chapter) in &steps {
         ui.label(text);
-        if let Some((title, _)) = chapters.get(*chapter) {
-            if ui.link(tr_fmt!("Tutorial: {}", title)).clicked() {
+        if let Some(page) = chapters.get(*chapter) {
+            if ui.link(tr_fmt!("Tutorial: {}", page.title)).clicked() {
                 open = Some(*chapter);
             }
         }

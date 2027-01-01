@@ -170,3 +170,8 @@ fn former_ids_still_name_their_command() {
         assert!(ALL.iter().all(|d| d.id != *former), "{former} is the id of a command");
     }
 }
+
+#[test]
+fn show_in_schematic_uses_the_schematic_page_icon() {
+    assert_eq!(def(Cmd::ShowInSchematic).icon, Icon::SchematicPage);
+}

@@ -235,6 +235,7 @@ pub fn replay_pane(session: &mut Session, st: &mut ReplayUi, ui: &mut egui::Ui) 
         });
     }
     let wrap = table.wrap();
+    table.hold_order(ui, &mut order);
     table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
         let font = egui::TextStyle::Body.resolve(ui.style());
         order.iter().map(|&i| {
@@ -263,7 +264,7 @@ pub fn replay_pane(session: &mut Session, st: &mut ReplayUi, ui: &mut egui::Ui) 
             let files = ui.radio(!on, r.files.as_str());
             let files = match &r.files_full {
                 Some(full) => files.on_hover_text(full),
-                _ => files,
+                _ => files.on_hover_text(r.files.as_str()),
             };
             if files.offered(tr("Value of the project")).clicked() {
                 picked.remove(&r.index);
@@ -277,7 +278,7 @@ pub fn replay_pane(session: &mut Session, st: &mut ReplayUi, ui: &mut egui::Ui) 
             let journal = match journal_hover(r) {
                 Some(text) if r.takes => journal.on_hover_text(text),
                 Some(text) => journal.on_disabled_hover_text(text),
-                None => journal,
+                None => journal.on_hover_text(r.journal.as_str()),
             };
             if journal.offered(tr("Value of the journal")).clicked() {
                 picked.insert(r.index);

@@ -66,7 +66,7 @@ pub fn locks(remote: &Remote, before: &Project, after: &Project) -> Result<Vec<T
         let right = match target { Target::Project => ProjectRight::EditProject, Target::Page(_) => ProjectRight::EditPages };
         if !remote.may(right) { return Err(tr("Renaming this cable requires permission to edit the project data and all affected pages.").into()); }
         if let Some(holder) = shared.holder(target) {
-            return Err(tr_fmt!("{} (locked by {})", Remote::describe(before, target), holder.user));
+            return Err(tr_fmt!("{} (locked by {})", Remote::describe(before, target), shared.named(&holder.user)));
         }
         if !shared.owned().contains(target) { free.push(target); }
     }

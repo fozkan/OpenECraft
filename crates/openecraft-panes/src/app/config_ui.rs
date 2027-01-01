@@ -176,6 +176,7 @@ pub fn config_pane(session: &mut Session, plugins: &Plugins, lib: &MacroLibrary,
                         sort.compare(cell(a), cell(b))
                     });
                 }
+                opt_table.hold_order(ui, &mut opt_order);
                 opt_table.show(ui, opt_order.len(), |_, _| {}, |row_ui, mut row| {
                     let i = opt_order[row.index()];
                     let o = &mut cfg.options[i];
@@ -276,6 +277,7 @@ pub fn config_pane(session: &mut Session, plugins: &Plugins, lib: &MacroLibrary,
                     });
                 }
                 let rule_wrap = rule_table.wrap();
+                rule_table.hold_order(ui, &mut rule_order);
                 rule_table.show_wrapped(ui, rule_order.len(), |ui, widths, base_height| {
                     let font = egui::TextStyle::Body.resolve(ui.style());
                     let pad_x = (ui.spacing().button_padding.x * 2.0 + 4.0).max(8.0);
@@ -316,7 +318,7 @@ pub fn config_pane(session: &mut Session, plugins: &Plugins, lib: &MacroLibrary,
                         ui.push_id(i, |ui| {
                             let w = ui.available_width().max(40.0);
                             if rule_wrap {
-                                ui.add(egui::TextEdit::multiline(&mut r.values).hint_text(tr("e.g. NAME=Pump; POWER={POWER}")).desired_width(w).desired_rows(1));
+                                ui.add(egui::TextEdit::multiline(&mut r.values).hint_text(tr("e.g. NAME=Pump; POWER={POWER}")).return_key(None::<egui::KeyboardShortcut>).desired_width(w).desired_rows(1));
                             } else {
                                 ui.add(egui::TextEdit::singleline(&mut r.values).hint_text(tr("e.g. NAME=Pump; POWER={POWER}")).desired_width(w));
                             }
@@ -326,7 +328,7 @@ pub fn config_pane(session: &mut Session, plugins: &Plugins, lib: &MacroLibrary,
                         ui.push_id(i, |ui| {
                             let w = ui.available_width().max(40.0);
                             if rule_wrap {
-                                ui.add(egui::TextEdit::multiline(&mut r.condition).hint_text(tr("e.g. STARTER=DOL")).desired_width(w).desired_rows(1));
+                                ui.add(egui::TextEdit::multiline(&mut r.condition).hint_text(tr("e.g. STARTER=DOL")).return_key(None::<egui::KeyboardShortcut>).desired_width(w).desired_rows(1));
                             } else {
                                 ui.add(egui::TextEdit::singleline(&mut r.condition).hint_text(tr("e.g. STARTER=DOL")).desired_width(w));
                             }

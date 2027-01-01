@@ -71,11 +71,11 @@ impl App {
         let sh = self.remote.shared.as_ref()?;
         // New pages and the data of devices, parts and symbols are project data.
         if let Some(holder) = sh.holder(openecraft_core::collab::Target::Project) {
-            return Some(tr_fmt!("The project data of {} is locked by {}: nothing can be copied into it.", name, holder.user));
+            return Some(tr_fmt!("The project data of {} is locked by {}: nothing can be copied into it.", name, sh.named(&holder.user)));
         }
         let pg = self.session_of(to)?.prj.pages.get(page?)?;
         let holder = sh.holder(openecraft_core::collab::Target::Page(pg.id))?;
-        Some(tr_fmt!("Page {} is locked by {}: nothing can be copied onto it.", pg.name, holder.user))
+        Some(tr_fmt!("Page {} is locked by {}: nothing can be copied onto it.", pg.name, sh.named(&holder.user)))
     }
 
     /// The pages chosen in the page list that can be copied: those marked, else the

@@ -5,14 +5,14 @@
 
 use crate::production::SheetExt;
 use crate::panel::EnclosureExt;
-use super::machines::{Machine, MachineKind, Tool, ToolKind};
+use super::machines::{check_exceptions, Machine, MachineKind, Tool, ToolExt, ToolKind};
 use crate::geom::{p, P};
 use crate::model::Project;
 use crate::panel::{Face, Fastening, ItemKind, Sheet, PLATE_THICKNESS};
 use crate::production::{sheet_holes, sheet_openings, CutoutShape, Opening};
 use super::contour;
 use openecraft_i18n::tr_fmt;
-pub use crate::model::manufacturing::{Method, OpKind, Operation, Strategy};
+pub use crate::model::manufacturing::{Method, NextTool, OpKind, Operation, Strategy};
 
 /// Machining of one sheet (a face or a leaf of the door) on one machine.
 #[derive(Clone, Debug, PartialEq)]
@@ -38,12 +38,19 @@ pub struct Plan {
     /// Estimated machine time, s.
     pub time: f32,
     pub problems: Vec<String>,
+    /// The holes made with a tool of another size, by an exception or the rule of the next tool.
+    pub other_size: Vec<String>,
 }
 
 impl Plan {
     /// Number of operations of a kind.
     pub fn count(&self, key: &str) -> usize {
         self.ops.iter().filter(|o| o.kind.key() == key).count()
+    }
+
+    /// Number of holding tabs that are left to be removed.
+    pub fn tabs(&self) -> usize {
+        self.ops.iter().map(|o| o.tabs.len()).sum()
     }
 }
 
@@ -87,16 +94,29 @@ fn circle_hits(c: P, d: f32, a: f32, pitch: f32) -> Vec<P> {
     }).collect()
 }
 
+/// What a round tool leaves in a square corner, as a part of its diameter (0.207), and a little more.
+const SQUARE_CORNER: f32 = 0.22;
+
 struct Builder<'a> {
     m: &'a Machine,
     s: &'a Strategy,
     ops: Vec<Operation>,
     problems: Vec<String>,
+    other_size: Vec<String>,
+}
+
+/// What a round opening is.
+#[derive(Clone, Copy, PartialEq)]
+enum Round<'a> {
+    Hole,
+    /// The hole of this thread.
+    Core(&'a str),
+    Cutout,
 }
 
 impl Builder<'_> {
     fn push(&mut self, item: u64, tool: Option<&Tool>, pos: P, kind: OpKind) {
-        self.ops.push(Operation { seq: 0, item, tool: tool.map(|t| t.number), pos, kind });
+        self.ops.push(Operation { seq: 0, item, tool: tool.map(|t| t.number), pos, kind, tabs: Vec::new() });
     }
 
     fn manual(&mut self, item: u64, pos: P, what: String, name: &str) {
@@ -104,14 +124,62 @@ impl Builder<'_> {
         self.push(item, None, pos, OpKind::Manual { what });
     }
 
+    /// Leaves the holding tabs of the strategy in the milled cutouts.
+    fn hold(&mut self, name: impl Fn(u64) -> String) {
+        if self.s.tab_width <= 0.0 {
+            return;
+        }
+        for o in &mut self.ops {
+            let Some(t) = o.tool.and_then(|n| self.m.tool_by_number(n)) else { continue };
+            let Some(path) = contour::tool_path(o, t.diameter) else { continue };
+            match contour::tabs(&path, t.diameter, self.s.tab_width, self.s.tabs_from) {
+                Some(tabs) => o.tabs = tabs,
+                None => self.problems.push(tr_fmt!("{}: holding tabs of {} mm cannot hold the piece of this cutout, it comes loose", name(o.item), super::num(self.s.tab_width))),
+            }
+        }
+    }
+
     fn pitch(&self, a: f32) -> f32 {
         (a * (1.0 - self.s.nibble_overlap.clamp(0.0, 0.9))).max(0.5)
     }
 
+    /// The drill or round punch of another size for a hole of diameter `d`: that of an exception, or the next one
+    /// by the strategy where the hole has none of its size.
+    fn other_tool(&self, d: f32, what: Round) -> Option<&Tool> {
+        let kind = self.m.kind.hole_tool()?;
+        let off = |size: f32| (size - d).abs();
+        let exception = self.m.exceptions.iter().filter(|x| off(x.diameter) < 0.05).min_by(|a, b| off(a.diameter).total_cmp(&off(b.diameter)));
+        if let Some(t) = exception.and_then(|x| self.m.tool_by_number(x.tool)).filter(|t| t.kind == kind) {
+            return Some(t);
+        }
+        let milled = kind == ToolKind::Drill && d > self.s.drill_max + 1e-4;
+        if what != Round::Hole || milled || self.m.tool(kind, d, self.s.tolerance).is_some() {
+            return None;
+        }
+        let next = |t: &&Tool| match self.s.next_tool {
+            NextTool::None => false,
+            NextTool::Smaller => t.diameter < d,
+            NextTool::Bigger => t.diameter > d,
+        };
+        self.m.tools.iter().filter(|t| t.kind == kind && off(t.diameter) <= self.s.next_limit + 1e-4).filter(next).min_by(|a, b| off(a.diameter).total_cmp(&off(b.diameter)))
+    }
+
     /// A round hole or opening of diameter `d`.
-    fn round(&mut self, item: u64, c: P, d: f32, name: &str, opening: bool) {
+    fn round(&mut self, item: u64, c: P, d: f32, name: &str, what: Round) {
         let tol = self.s.tolerance;
-        let contour = opening && self.s.cutouts == Method::Contour;
+        let contour = what == Round::Cutout && self.s.cutouts == Method::Contour;
+        if let Some(t) = self.other_tool(d, what).cloned() {
+            if (t.diameter - d).abs() > tol + 1e-4 {
+                let of = if let Round::Core(thread) = what { format!("{name} {thread}") } else { name.to_string() };
+                let text = tr_fmt!("{}: Ø{} with {}", of, super::num(d), t.name());
+                // Equal holes of an item are named once.
+                if !self.other_size.contains(&text) {
+                    self.other_size.push(text);
+                }
+            }
+            let kind = if t.kind == ToolKind::Drill { OpKind::Drill { diameter: t.diameter } } else { OpKind::Punch { turned: false } };
+            return self.push(item, Some(&t), c, kind);
+        }
         match self.m.kind {
             MachineKind::Punching => {
                 if let Some(t) = self.m.tool(ToolKind::PunchRound, d, tol).filter(|_| !contour).cloned() {
@@ -155,14 +223,34 @@ impl Builder<'_> {
         let short = w.min(h);
         // As far as a corner can be rounded.
         let radius = o.radius.clamp(0.0, short / 2.0);
-        let tool = if punching { self.round_tool(ToolKind::PunchRound, short * 0.5, radius) } else { self.round_tool(ToolKind::Mill, short - 0.5, radius) };
-        let Some(t) = tool else {
+        let (kind, most) = if punching { (ToolKind::PunchRound, short * 0.5) } else { (ToolKind::Mill, short - 0.5) };
+        let found = if o.shape == CutoutShape::Free {
+            // The thickest that leaves no more than in a square corner, else the thinnest that gets round.
+            let mut tools: Vec<&Tool> = self.m.tools.iter().filter(|t| t.kind == kind && t.diameter <= most + 1e-4).collect();
+            tools.sort_by(|a, b| b.diameter.total_cmp(&a.diameter));
+            let mut best: Option<(Tool, Vec<_>, f32)> = None;
+            for t in tools {
+                let Some(path) = contour::path(o, t.diameter) else { continue };
+                let left = contour::left_over(o, &path, t.diameter);
+                let done = left <= t.diameter * SQUARE_CORNER;
+                best = Some((t.clone(), path, left));
+                if done {
+                    break;
+                }
+            }
+            if let Some((t, _, left)) = best.as_ref().filter(|(t, _, left)| *left > t.diameter * SQUARE_CORNER) {
+                self.problems.push(tr_fmt!("{}: {} leaves up to {} mm of the outline in a corner or a narrow place, to be finished by hand", name, t.name(), super::num((*left * 10.0).round() / 10.0)));
+            }
+            best.map(|(t, path, _)| (t, path))
+        } else {
+            self.round_tool(kind, most, radius).and_then(|t| contour::path(o, t.diameter).map(|path| (t, path)))
+        };
+        let Some((t, path)) = found else {
             return self.manual(o.item, o.center, o.size_text(), name);
         };
         if radius > 0.0 && t.diameter / 2.0 > radius + 0.01 {
             self.problems.push(tr_fmt!("{}: the corners of the cutout get a radius of {} mm instead of {} mm, {} has no thinner tool", name, super::num(t.diameter / 2.0), super::num(radius), self.m.name));
         }
-        let path = contour::path(o, t.diameter);
         let kind = if punching { OpKind::Nibble { hits: contour::hits(&path, self.pitch(t.diameter)) } } else { OpKind::MillContour { shape: o.shape, w, h, angle: o.angle, radius, path } };
         self.push(o.item, Some(&t), o.center, kind);
     }
@@ -206,9 +294,12 @@ pub fn plan(prj: &Project, enc: usize, sheet: impl Into<Sheet>, m: &Machine, s: 
     let title = sheet.title(e);
     let t = thickness(e, face);
     let name = |id: u64| e.item(id).map(|i| if i.kind == ItemKind::Device { i.tag.clone() } else { i.kind.title().to_string() }).unwrap_or_default();
-    let mut b = Builder { m, s, ops: Vec::new(), problems: Vec::new() };
+    let mut b = Builder { m, s, ops: Vec::new(), problems: Vec::new(), other_size: Vec::new() };
     if m.kind == MachineKind::Busbar {
         b.problems.push(tr_fmt!("{} is a busbar machine and makes no sheets", m.name));
+    } else if let Err(e) = check_exceptions(m) {
+        // A merge or another program can leave an exception without its tool.
+        b.problems.push(e);
     }
     let fits = |a: f32, b: f32| (fw <= a + 0.01 && fh <= b + 0.01) || (fw <= b + 0.01 && fh <= a + 0.01);
     if !fits(m.area.0, m.area.1) {
@@ -225,7 +316,7 @@ pub fn plan(prj: &Project, enc: usize, sheet: impl Into<Sheet>, m: &Machine, s: 
             b.push(h.item, None, h.pos, OpKind::Stud { thread: h.thread_size.clone() });
             continue;
         }
-        b.round(h.item, h.pos, h.diameter, &n, false);
+        b.round(h.item, h.pos, h.diameter, &n, if h.thread.is_empty() { Round::Hole } else { Round::Core(&h.thread) });
         if !h.thread.is_empty() {
             taps.push((h.item, h.pos, h.thread.clone(), n));
         }
@@ -250,15 +341,16 @@ pub fn plan(prj: &Project, enc: usize, sheet: impl Into<Sheet>, m: &Machine, s: 
             continue;
         }
         if o.round {
-            b.round(o.item, o.center, o.w, &n, true);
-        } else if o.angle != 0.0 || o.radius > 0.0 || o.shape.is_regular() {
+            b.round(o.item, o.center, o.w, &n, Round::Cutout);
+        } else if o.angle != 0.0 || o.radius > 0.0 || !o.is_rect() {
             b.shaped(&o, &n);
         } else {
             b.rect(o.item, o.center, o.w, o.h, &n);
         }
     }
-    let Builder { ops, problems, .. } = b;
-    let mut out = Plan { enclosure: e.name.clone(), stem: super::program_stem(prj, enc), face, leaf: sheet.leaf, sheet: sheet.key(e), machine: m.id.clone(), width: fw, height: fh, thickness: t, ops: order(ops, m, s.optimize), travel: 0.0, milled: 0.0, tool_changes: 0, time: 0.0, problems };
+    b.hold(name);
+    let Builder { ops, problems, other_size, .. } = b;
+    let mut out = Plan { enclosure: e.name.clone(), stem: super::program_stem(prj, enc), face, leaf: sheet.leaf, sheet: sheet.key(e), machine: m.id.clone(), width: fw, height: fh, thickness: t, ops: order(ops, m, s.optimize), travel: 0.0, milled: 0.0, tool_changes: 0, time: 0.0, problems, other_size };
     estimate(&mut out, m);
     out
 }
@@ -371,6 +463,10 @@ pub fn estimate(plan: &mut Plan, m: &Machine) {
             OpKind::MillContour { path, .. } => milled += contour::length(path),
             _ => {}
         }
+        // Over a tab the tool goes at rapid speed.
+        let lifted: f32 = o.tabs.iter().map(|[from, to]| to - from).sum();
+        milled -= lifted;
+        travel += lifted;
     }
     travel += at.dist(p(0.0, 0.0));
     plan.travel = travel;

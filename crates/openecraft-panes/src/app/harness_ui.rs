@@ -193,6 +193,7 @@ pub fn harness_pane(session: &mut Session, plugins: &Plugins, st: &mut HarnessUi
                         sort.compare(cell(a), cell(b))
                     });
                 }
+                table.hold_order(ui, &mut order);
                 table.show(ui, order.len(), |_, _| {}, |row_ui, mut row| {
                     let i = order[row.index()];
                     let h = &mut after[i];
@@ -645,6 +646,7 @@ pub fn topology_section(ui: &mut egui::Ui, view: &mut usize, h: &mut Harness, t:
             sort.compare(cell(a), cell(b))
         });
     }
+    node_table.hold_order(ui, &mut node_order);
     node_table.show(ui, node_order.len(), |_, _| {}, |_, mut row| {
         let i = node_order[row.index()];
         let n = &t.nodes[i];
@@ -690,7 +692,7 @@ pub fn topology_section(ui: &mut egui::Ui, view: &mut usize, h: &mut Harness, t:
         Column::new("physical", tr("Centre curve")),
         Column::new("diameter", tr("Bundle Ø")),
         Column::new("wires", tr("Wires")),
-        Column::new("closed", "").fixed(220.0),
+        Column::new("closed", "").fixed(280.0),
     ];
     let mut seg_table = Table::new(ui, "hsegments", &seg_cols).max_height(180.0);
     let seg_cells: Vec<[String; 5]> = t.segments.iter().map(|s| [
@@ -726,6 +728,7 @@ pub fn topology_section(ui: &mut egui::Ui, view: &mut usize, h: &mut Harness, t:
             sort.compare(cell(a), cell(b))
         });
     }
+    seg_table.hold_order(ui, &mut seg_order);
     seg_table.show(ui, seg_order.len(), |_, _| {}, |_, mut row| {
         let i = seg_order[row.index()];
         let s = &t.segments[i];
@@ -941,6 +944,7 @@ pub fn ends_section(ui: &mut egui::Ui, h: &mut Harness, devices: &[String]) {
             sort.compare(cell(a), cell(b))
         });
     }
+    table.hold_order(ui, &mut order);
     table.show(ui, order.len(), |_, _| {}, |_, mut row| {
         let k = order[row.index()];
         let d = &devices[k];

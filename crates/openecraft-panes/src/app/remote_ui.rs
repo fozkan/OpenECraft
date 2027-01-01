@@ -10,7 +10,7 @@ use crate::remote::{Link, Remote};
 use crate::server_save::{Settings, State};
 use crate::session::Session;
 use egui::RichText;
-use openecraft_core::collab::{restore, valid_name, CopySource, Grant, Kept, KeptReason, ProjectMeta, ProjectRight, ReadOnly, Right, Shared, Subject, Target};
+use openecraft_core::collab::{restore, valid_name, CopySource, Grant, Kept, KeptReason, Present, ProjectMeta, ProjectRight, ReadOnly, Right, Shared, Subject, Target};
 use openecraft_core::model::Project;
 use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::row_menu::{self, Offered};
@@ -29,10 +29,11 @@ pub enum DraftAction {
     Close,
 }
 
-/// The other user of the shared project `shared` holding the lock of page `page`.
+/// The other user of the shared project `shared` holding the lock of page `page`, with their profile.
 pub fn page_holder(prj: &Project, shared: Option<&Shared>, page: usize) -> Option<String> {
     let id = prj.pages.get(page)?.id;
-    Some(shared?.holder(Target::Page(id))?.user.clone())
+    let shared = shared?;
+    Some(shared.named(&shared.holder(Target::Page(id))?.user))
 }
 
 /// Who created a project on the server and when, and what it was copied from; none
@@ -150,6 +151,7 @@ pub fn project_tree(ui: &mut egui::Ui, remote: &mut Remote, selected: Option<&st
         order.sort_by(|&a, &b| sort.compare(&row_texts[a][sort.column], &row_texts[b][sort.column]));
     }
     let sorted = table.sort().is_some();
+    table.hold_order(ui, &mut order);
     table.show(ui, order.len(), |_, _| {}, |_, mut tbl_row| {
         let idx = order[tbl_row.index()];
         let texts = &row_texts[idx];
@@ -601,7 +603,7 @@ pub fn remote_step(session: &mut Session, remote: &mut Remote, step: RemoteStep)
                 if targets.is_empty() {
                     return Err(tr("The open project already has your version").to_string());
                 }
-                let held: Vec<&str> = locks_needed(k, prj, &targets).iter().filter_map(|t| sh.holder(*t).map(|l| l.user.as_str())).collect();
+                let held: Vec<String> = locks_needed(k, prj, &targets).iter().filter_map(|t| sh.holder(*t).map(|l| sh.named(&l.user))).collect();
                 if !held.is_empty() {
                     return Err(tr_fmt!("Locked by {}", held.join(", ")));
                 }
@@ -656,7 +658,7 @@ fn kept_section(session: &mut Session, remote: &mut Remote, ui: &mut egui::Ui, h
                         action = Some((i, KeptAction::Compare));
                     }
                     let differing = k.differing(&session.prj);
-                    let held: Vec<String> = locks_needed(k, &session.prj, &differing).iter().filter_map(|t| sh.holder(*t).map(|l| l.user.clone())).collect();
+                    let held: Vec<String> = locks_needed(k, &session.prj, &differing).iter().filter_map(|t| sh.holder(*t).map(|l| sh.named(&l.user))).collect();
                     let hover = if differing.is_empty() {
                         tr("The open project already has your version").to_string()
                     } else if !held.is_empty() {
@@ -703,7 +705,8 @@ fn shared_section(session: &mut Session, remote: &mut Remote, autosave: &mut Set
         ui.colored_label(crate::style::lock(), tr("You may only view this project."));
     }
     let mine = my_locks(remote);
-    let others: Vec<(Target, String)> = sh.locks.iter().filter(|l| l.session != sh.session.session).map(|l| (l.target, l.user.clone())).collect();
+    let others: Vec<(Target, String)> = sh.locks.iter().filter(|l| l.session != sh.session.session).map(|l| (l.target, sh.named(&l.user))).collect();
+    let people: Vec<Present> = sh.others().cloned().collect();
     let page_id = session.prj.pages.get(session.page).map(|p| p.id);
     connection_state(session, remote, autosave, backup, ui, out);
     ui.add_space(4.0);
@@ -746,6 +749,14 @@ fn shared_section(session: &mut Session, remote: &mut Remote, autosave: &mut Set
     }
     // The lock is released once its changes are taken back.
     let mut step = revert.map(RemoteStep::RevertShared);
+    ui.add_space(4.0);
+    ui.strong(tr("Also in this project"));
+    if people.is_empty() {
+        ui.weak(tr("Nobody"));
+    }
+    for p in &people {
+        ui.label(openecraft_core::collab::named(&people, &p.user));
+    }
     ui.add_space(4.0);
     ui.strong(tr("Locked by other users"));
     if others.is_empty() {
@@ -900,6 +911,7 @@ fn access_section(remote: &mut Remote, ui: &mut egui::Ui) {
             sort.compare(cell(a), cell(b))
         });
     }
+    table.hold_order(ui, &mut order);
     table.show(ui, order.len(), |_, _| {}, |row_ui, mut row| {
         let i = order[row.index()];
         let g = &mut access.grants[i];
@@ -991,7 +1003,7 @@ impl PageLimits<'_> {
 
     /// Why the page is read only here: another user has locked it, or working sections keep it.
     pub fn read_only(&self, id: u64) -> Option<String> {
-        self.holder(id).map(|user| tr_fmt!("Locked by {} – read only", user)).or_else(|| self.outside(id))
+        self.holder(id).map(|user| tr_fmt!("Locked by {} – read only", self.shared.map_or_else(|| user.to_string(), |sh| sh.named(user)))).or_else(|| self.outside(id))
     }
 
     /// The page may not be deleted: another user has locked it, or working sections keep something on it.

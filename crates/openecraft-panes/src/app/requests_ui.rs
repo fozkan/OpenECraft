@@ -290,7 +290,7 @@ pub fn request_details(session: &Session, st: &mut RequestsUi, user: &str, out: 
                                 e.pages.retain(|p| *p != pg.id);
                             }
                         }
-                        if on && icons::button(ui, Icon::Next, tr("Go to page")).clicked() {
+                        if on && icons::button(ui, Icon::SchematicPage, tr("Go to page")).clicked() {
                             goto = Some(i);
                         }
                     });

@@ -31,7 +31,13 @@ pub fn cable_tag_input(ui:&mut egui::Ui,cable:&Cable)->Option<String> {
         ui.data_mut(|data|data.remove_temp::<String>(key));response.surrender_focus();
         return (text.trim()!=cable.tag).then(||text.trim().to_string())
     }
-    if response.has_focus() {ui.data_mut(|data|data.insert_temp(key,text));}
+    if response.has_focus() {
+        ui.data_mut(|data|data.insert_temp(key,text));
+    } else if ui.data(|data|data.get_temp::<String>(key)).is_some() {
+        // The row was scrolled out of the table while its tag was typed, and the field lost the focus unseen.
+        ui.data_mut(|data|data.remove_temp::<String>(key));
+        return (text.trim()!=cable.tag).then(||text.trim().to_string())
+    }
     None
 }
 
@@ -171,7 +177,7 @@ pub fn cables_pane(session: &mut Session, parts_db: &PartsDb, sections: &[Arc<Re
                         2 => cables[i].bus.map_or("–", |b| b.title()),
                         3 => cables[i].cores.as_str(),
                         4 => cables[i].cross_section.as_str(),
-                        5 => lengths[i].as_str(),
+                        5 => lengths[i].trim_end_matches(" m"),
                         6 => cables[i].part.as_str(),
                         7 => cables[i].description.as_str(),
                         8 => used_texts[i].as_str(),
@@ -180,6 +186,7 @@ pub fn cables_pane(session: &mut Session, parts_db: &PartsDb, sections: &[Arc<Re
                     sort.compare(cell(a), cell(b))
                 });
             }
+            table.hold_order(ui, &mut order);
             table.show(ui, order.len(), |_, _| {}, |row_ui, mut row| {
                 let i = order[row.index()];
                 let c = &mut cables[i];

@@ -190,6 +190,7 @@ pub fn potentials_pane(session: &mut Session, sections: &[Arc<ReadOnly>], ui: &m
                         sort.compare(cell(a), cell(b))
                     });
                 }
+                pot_table.hold_order(ui, &mut pot_order);
                 pot_table.show(ui, pot_order.len(), |_, _| {}, |row_ui, mut row| {
                     let i = pot_order[row.index()];
                     let d = &mut prj.potentials[i];
@@ -217,7 +218,7 @@ pub fn potentials_pane(session: &mut Session, sections: &[Arc<ReadOnly>], ui: &m
                     row.col(|ui| {
                         ui.push_id(i, |ui| {
                             ui.horizontal(|ui| {
-                                let w = (ui.available_width() - 44.0).max(32.0);
+                                let w = (ui.available_width() - 12.0 - ui.spacing().interact_size.y - 2.0 * ui.spacing().item_spacing.x).max(32.0);
                                 color_field(ui, palette, &mut d.color, "", "", w);
                             });
                         });
@@ -307,6 +308,7 @@ pub fn potentials_pane(session: &mut Session, sections: &[Arc<ReadOnly>], ui: &m
                         sort.compare(cell(a), cell(b))
                     });
                 }
+                code_table.hold_order(ui, &mut code_order);
                 code_table.show(ui, code_order.len(), |_, _| {}, |row_ui, mut row| {
                     let i = code_order[row.index()];
                     let c = &mut prj.wire_defaults.colors[i];

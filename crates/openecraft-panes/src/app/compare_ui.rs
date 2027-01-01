@@ -614,6 +614,7 @@ pub fn compare_pane(session: &mut Session, st: &mut CompareUi, user: &str, ui: &
                     });
                 }
                 let cp_wrap = cp_table.wrap();
+                cp_table.hold_order(ui, &mut cp_order);
                 cp_table.show_wrapped(ui, cp_order.len(), |ui, widths, base_height| {
                     let font = egui::TextStyle::Body.resolve(ui.style());
                     cp_order.iter().map(|&idx| {

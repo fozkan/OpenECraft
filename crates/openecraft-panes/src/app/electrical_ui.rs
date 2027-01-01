@@ -75,7 +75,9 @@ fn table_rows_with_height(ui: &mut egui::Ui, id: &str, t: &Table, jump: &mut Opt
     }
     let mut order: Vec<usize> = (0..t.rows.len()).collect();
     if let Some(sort) = ui_table.sort() {
-        order.sort_by(|&left, &right| {
+        // The total rows stay at the end.
+        let data_rows = t.rows.len().saturating_sub(t.sum_rows);
+        order[..data_rows].sort_by(|&left, &right| {
             sort.compare(
                 t.rows[left].get(sort.column - 1).map_or("", String::as_str),
                 t.rows[right].get(sort.column - 1).map_or("", String::as_str),
@@ -83,6 +85,7 @@ fn table_rows_with_height(ui: &mut egui::Ui, id: &str, t: &Table, jump: &mut Opt
         });
     }
     let wrap = ui_table.wrap();
+    ui_table.hold_order(ui, &mut order);
     ui_table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
         let font = egui::TextStyle::Body.resolve(ui.style());
         order.iter().map(|&row_index| {
@@ -98,7 +101,7 @@ fn table_rows_with_height(ui: &mut egui::Ui, id: &str, t: &Table, jump: &mut Opt
         let menu = row_menu::begin(row_ui, (target, data));
         row.col(|ui| {
             if let Some(tg) = target {
-                if icons::button(ui, Icon::Next, tr("Click to show")).clicked() {
+                if icons::button(ui, Icon::SchematicPage, tr("Click to show")).clicked() {
                     *jump = Some(tg);
                 }
             }
@@ -663,6 +666,7 @@ fn short_circuit_tab(session: &Session, ui: &mut egui::Ui, el: &mut Electrical, 
                 sort.compare(cell(a), cell(b))
             });
         }
+        ui_table.hold_order(ui, &mut order);
         ui_table.show(ui, order.len(), |_, _| {}, |row_ui, mut row| {
             let i = order[row.index()];
             let c = &mut table[i];
@@ -811,6 +815,7 @@ fn safety_tab(session: &Session, ui: &mut egui::Ui, el: &mut Electrical, out: &m
                     sort.compare(cell(a), cell(b))
                 });
             }
+            ui_table.hold_order(ui, &mut order);
             ui_table.show(ui, order.len(), |_, _| {}, |row_ui, mut row| {
                 let si = order[row.index()];
                 let s = &mut f.subsystems[si];

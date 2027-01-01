@@ -329,6 +329,11 @@ un punto cuyo conductor no llega a ningún dispositivo solo muestra `/3.2`. Un p
 interrupción puede tener un texto propio en su propiedad *Texto de la referencia
 cruzada*. Comando: `set_cross_references --interruption_text`.
 
+*Referencias por fila*, en el mismo diálogo, dispone las referencias de un punto que tiene muchas: 0 las escribe todas en
+una línea, 1 una debajo de otra, un número mayor en filas y columnas. Las filas bajan desde el lugar del texto, encima
+del conductor suben. *Referencias dibujadas* las limita: sigue el número de las demás, por ejemplo `+12` (0: todas).
+`list_cross_references` las conserva todas. Comando: `set_cross_references --interruption_columns --interruption_limit`.
+
 *En las líneas de fluido* da a los puntos de interrupción cuya línea llega a un dispositivo de fluidos un texto propio
 (vacío: como los demás puntos). `{medium}` es allí la letra del medio: `P` aire comprimido y vacío, `H` aceite hidráulico,
 `C` refrigerante, `L` lubricante, `G` gas, ninguna para los medios de un edificio o de una planta de proceso. *Como en ISO
@@ -348,6 +353,10 @@ los hilos y el punto de conexión. *Según la flecha* quita el tipo. Comando:
 Bajo el tipo, las propiedades muestran a qué remiten los puntos de interrupción y lo cambian,
 para todo el proyecto (comando: `set_cross_references --interruptions`). El tipo decide las
 referencias cruzadas solo en una cadena; con otra opción, las propiedades lo indican.
+*Origen en estrella* convierte un nombre en una estrella, sea cual sea el ajuste del proyecto:
+todos los demás puntos del nombre remiten al origen y el origen a ellos, de modo que un proyecto
+puede tener estrellas junto a sus cadenas. De varios orígenes, cada uno remite a los puntos que
+no lo son. Comando: `set_star_source`.
 Con varios puntos seleccionados, las propiedades dan un nombre a todos o a cada uno el
 suyo (Intro: el siguiente). Comando: `rename_interruption_points`.
 

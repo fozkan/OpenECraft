@@ -1,5 +1,6 @@
 //! Resizable, persistent tables with a fixed header and virtualized rows.
 
+use std::borrow::Cow;
 use std::cmp::Ordering;
 use std::hash::Hash;
 use egui::{emath::GuiRounding as _, Id, RichText, Sense, Ui};
@@ -9,20 +10,30 @@ use serde::{Deserialize, Serialize};
 use crate::icons::{self, Icon};
 
 const MIN_WIDTH: f32 = 48.0;
+/// The height of a control in the compact density, which the widths of [`Column::fixed`] and [`Column::min`] are given for.
+const COMPACT: f32 = 20.0;
 
+#[derive(Clone)]
 pub struct Column {
     key: String,
     title: String,
     fixed: Option<f32>,
+    min: f32,
 }
 
 impl Column {
     pub fn new(key: impl Into<String>, title: impl Into<String>) -> Self {
-        Self { key: key.into(), title: title.into(), fixed: None }
+        Self { key: key.into(), title: title.into(), fixed: None, min: MIN_WIDTH }
     }
 
     pub fn fixed(mut self, width: f32) -> Self {
         self.fixed = Some(width);
+        self
+    }
+
+    /// The least width the column starts with and is fitted to: what its controls need. The user may drag it narrower.
+    pub fn min(mut self, width: f32) -> Self {
+        self.min = width;
         self
     }
 }
@@ -157,6 +168,9 @@ fn fit_to_width(columns: &[Column], target_inner: f32) -> Vec<f32> {
     if !resizable.is_empty() && budget > resizable.len() as f32 * MIN_WIDTH {
         round_widths_to_budget(&mut out, &resizable, budget);
     }
+    for &index in &resizable {
+        out[index] = out[index].max(columns[index].min);
+    }
     out
 }
 
@@ -209,7 +223,7 @@ fn apply_drag(state: &mut State, columns: &[Column], effective: &mut [f32], poin
     }
 }
 
-fn show_menu(ui: &mut Ui, state: &mut State, fit_column: Option<usize>) {
+fn show_menu(ui: &mut Ui, state: &mut State, fit_column: Option<usize>, wraps: bool) {
     if let Some(index) = fit_column {
         if icons::text_button(ui, Icon::FitContents, tr("Fit this column")).clicked() {
             state.auto_size = Some(index);
@@ -232,7 +246,7 @@ fn show_menu(ui: &mut Ui, state: &mut State, fit_column: Option<usize>) {
         ui.ctx().request_repaint();
         ui.close();
     }
-    if ui.checkbox(&mut state.wrap, tr("Wrap text")).changed() {
+    if wraps && ui.checkbox(&mut state.wrap, tr("Wrap text")).changed() {
         ui.ctx().request_repaint();
         ui.close();
     }
@@ -245,9 +259,11 @@ fn show_menu(ui: &mut Ui, state: &mut State, fit_column: Option<usize>) {
 
 pub struct Table<'a> {
     id: Id,
-    columns: &'a [Column],
+    columns: Cow<'a, [Column]>,
     state: State,
     max_height: Option<f32>,
+    /// Whether the rows grow with a wrapped text ([`Table::show_wrapped`]).
+    wraps: bool,
 }
 
 impl<'a> Table<'a> {
@@ -261,8 +277,15 @@ impl<'a> Table<'a> {
             state.drag = None;
             state.fit_all = None;
         }
+        // Larger controls need more room than the compact ones the widths are given for.
+        let scale = ui.spacing().interact_size.y / COMPACT;
+        let columns = if scale > 1.0 {
+            Cow::Owned(columns.iter().cloned().map(|column| Column { fixed: column.fixed.map(|width| width * scale), min: column.min * scale, ..column }).collect())
+        } else {
+            Cow::Borrowed(columns)
+        };
         state.sort = state.sort.filter(|sort| columns.get(sort.column).is_some_and(|column| column.fixed.is_none()));
-        Self { id, columns, state, max_height: None }
+        Self { id, columns, state, max_height: None, wraps: true }
     }
 
     /// Cap the vertical scroll area height for embedded tables.
@@ -273,6 +296,31 @@ impl<'a> Table<'a> {
 
     pub fn sort(&self) -> Option<Sort> {
         self.state.sort
+    }
+
+    /// Keeps the rows where they are while a cell is edited, a value dragged or a menu open, so that the field or the menu
+    /// does not change to another row when the value sorted by changes. `order`: the rows as they are sorted now.
+    pub fn hold_order(&self, ui: &Ui, order: &mut Vec<usize>) {
+        let area = ui.available_rect_before_wrap();
+        let used = [ui.memory(|memory| memory.focused()), ui.ctx().dragged_id()];
+        let busy = egui::Popup::is_any_open(ui.ctx())
+            || used.into_iter().flatten().any(|id| ui.ctx().read_response(id).is_some_and(|response| response.rect.intersects(area)));
+        let id = self.id.with("order");
+        let same_rows = |held: &[usize]| {
+            let (mut held, mut now) = (held.to_vec(), order.to_vec());
+            held.sort_unstable();
+            now.sort_unstable();
+            held == now
+        };
+        let held = if busy { ui.data(|data| data.get_temp::<(Option<Sort>, Vec<usize>)>(id)) } else { None };
+        let held = held.filter(|(sort, rows)| *sort == self.state.sort && same_rows(rows));
+        match held {
+            Some((_, rows)) => *order = rows,
+            None => {
+                let now = (self.state.sort, order.clone());
+                ui.data_mut(|data| data.insert_temp(id, now));
+            }
+        }
     }
 
     pub fn wrap(&self) -> bool {
@@ -291,7 +339,7 @@ impl<'a> Table<'a> {
     pub fn fit_content<'text>(&mut self, ui: &Ui, column: usize, texts: impl IntoIterator<Item = &'text str>) {
         self.state.auto_size = None;
         let Some(width) = self.state.widths.get_mut(column) else { return };
-        *width = measure_column_width(ui, &self.columns[column].title, texts);
+        *width = measure_column_width(ui, &self.columns[column].title, texts).max(self.columns[column].min);
         self.state.rendered = self.state.widths.clone();
     }
 
@@ -305,21 +353,27 @@ impl<'a> Table<'a> {
             .columns
             .iter()
             .enumerate()
-            .map(|(index, column)| column.fixed.unwrap_or_else(|| measure_column_width(ui, &column.title, column_texts(index))))
+            .map(|(index, column)| column.fixed.unwrap_or_else(|| measure_column_width(ui, &column.title, column_texts(index)).max(column.min)))
             .collect();
         self.state.widths = match mode {
             Some(FitAll::Contents) => measured,
             _ => {
-                let budget = self.state.target.unwrap_or_else(|| target_inner_width(ui, ui.available_width(), self.columns));
-                fit_proportional(self.columns, &measured, budget)
+                let budget = self.state.target.unwrap_or_else(|| target_inner_width(ui, ui.available_width(), &self.columns));
+                fit_proportional(&self.columns, &measured, budget)
             }
         };
+        for (width, column) in self.state.widths.iter_mut().zip(self.columns.iter()) {
+            if column.fixed.is_none() {
+                *width = width.max(column.min);
+            }
+        }
         self.state.rendered = self.state.widths.clone();
-        self.state.target = Some(self.state.target.unwrap_or_else(|| target_inner_width(ui, ui.available_width(), self.columns)));
+        self.state.target = Some(self.state.target.unwrap_or_else(|| target_inner_width(ui, ui.available_width(), &self.columns)));
     }
 
     /// `row_ui` is for row-wide interactions; put cell widgets inside `row.col`.
-    pub fn show(self, ui: &mut Ui, row_count: usize, header_extra: impl FnMut(&mut Ui, usize), draw_row: impl FnMut(&mut Ui, TableRow<'_, '_>)) {
+    pub fn show(mut self, ui: &mut Ui, row_count: usize, header_extra: impl FnMut(&mut Ui, usize), draw_row: impl FnMut(&mut Ui, TableRow<'_, '_>)) {
+        self.wraps = false;
         self.show_wrapped(ui, row_count, |_, _, _| Vec::new(), header_extra, draw_row);
     }
 
@@ -347,7 +401,11 @@ impl<'a> Table<'a> {
         }
         hscroll.show(ui, |ui| {
             ui.set_width(viewport_width);
-            let target_inner = target_inner_width(ui, viewport_width, self.columns);
+            if !(self.wraps && self.state.wrap) {
+                // A row is one line high: what does not fit ends with "…", links and buttons too.
+                ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Truncate);
+            }
+            let target_inner = target_inner_width(ui, viewport_width, &self.columns);
             let (pointer_x, pointer_down) = ui.input(|input| (input.pointer.latest_pos().map(|pos| pos.x), input.pointer.any_down()));
             let viewport_changed = self.state.target.is_none_or(|prev| (prev - target_inner).abs() > 0.5);
             // Only rescale proportionally when the pane width actually changed; during/after
@@ -355,8 +413,14 @@ impl<'a> Table<'a> {
             let mut effective = if (self.state.drag.is_some() || !viewport_changed) && self.state.rendered.len() == self.columns.len() {
                 self.state.rendered.clone()
             } else {
-                effective_widths(self.columns, &self.state.widths, target_inner)
+                effective_widths(&self.columns, &self.state.widths, target_inner)
             };
+            // The widths shown last may be those of another density.
+            for (width, column) in effective.iter_mut().zip(self.columns.iter()) {
+                if let Some(fixed) = column.fixed {
+                    *width = fixed;
+                }
+            }
             if self.state.widths.len() != self.columns.len() {
                 self.state.widths = effective.clone();
             }
@@ -365,7 +429,7 @@ impl<'a> Table<'a> {
             let local_pointer_x = pointer_x.map(|px| px - table_left);
             // Apply active column drag before TableBuilder draws so header, cells,
             // vertical borders and the resize guide all move on the same frame.
-            apply_drag(&mut self.state, self.columns, &mut effective, local_pointer_x, pointer_down);
+            apply_drag(&mut self.state, &self.columns, &mut effective, local_pointer_x, pointer_down);
             self.state.rendered = effective.clone();
             self.state.target = Some(target_inner);
             let mut builder = TableBuilder::new(ui).id_salt(self.id).striped(true).resizable(false);
@@ -407,7 +471,7 @@ impl<'a> Table<'a> {
                             response.clone().on_hover_text(tr("Click to sort. Double-click to fit contents."));
                         }
                         if row_count > 0 {
-                            response.context_menu(|ui| show_menu(ui, &mut self.state, column.fixed.is_none().then_some(index)));
+                            response.context_menu(|ui| show_menu(ui, &mut self.state, column.fixed.is_none().then_some(index), self.wraps));
                         }
                     });
                     if column.fixed.is_none() && row.response().ctx.input(|input| {
@@ -420,9 +484,9 @@ impl<'a> Table<'a> {
                     }
                 }
             }).body(|mut body| {
-                let heights = if self.state.wrap { row_heights(body.ui_mut(), &effective, height) } else { Vec::new() };
+                let heights = if self.wraps && self.state.wrap { row_heights(body.ui_mut(), &effective, height) } else { Vec::new() };
                 let mut row_ui = body.ui_mut().new_child(egui::UiBuilder::new().id_salt("row_interactions"));
-                if self.state.wrap && heights.len() == row_count {
+                if self.wraps && self.state.wrap && heights.len() == row_count {
                     body.heterogeneous_rows(heights.into_iter(), |row| draw_row(&mut row_ui, row));
                 } else {
                     body.rows(height, row_count, |row| draw_row(&mut row_ui, row));
@@ -480,7 +544,7 @@ impl<'a> Table<'a> {
             let menu_button = icons::button(&mut corner_ui, Icon::Dots, "");
             menu_button.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tr("Table options")));
             let menu_button = menu_button.on_hover_text(tr("Table options"));
-            let open = egui::Popup::menu(&menu_button).show(|ui| show_menu(ui, &mut self.state, None)).is_some();
+            let open = egui::Popup::menu(&menu_button).show(|ui| show_menu(ui, &mut self.state, None, self.wraps)).is_some();
             if !open && menu_button.has_focus() {
                 menu_button.surrender_focus();
             }

@@ -86,6 +86,7 @@ Also what inactive project options switch off; these hits name their option	Anch
 Altitude of the site in m	Altitudine del sito in m
 Ambient temperature of the conductors in °C	Temperatura ambiente dei conduttori in °C
 An object without a value of its own takes the value of the innermost region that contains it and has one	Un oggetto senza un valore proprio prende il valore della regione più interna che lo contiene e ne ha uno
+An outline is the shape and the size of the cutout	Un contorno è la forma e la misura dell'apertura
 An outline needs {} points at least	Un contorno richiede almeno {} punti
 Anchor along the axis: free, start:<mm>, center:<mm>, end:<mm> or stretch:<mm>,<mm>	Ancoraggio lungo l'asse: free, start:<mm>, center:<mm>, end:<mm> o stretch:<mm>,<mm>
 Angle in degrees, counter-clockwise	Angolo in gradi, in senso antiorario
@@ -99,6 +100,7 @@ Author (default: the signer of the project)	Autore (predefinito: il firmatario d
 Automatic hardware configuration: stations for CPUs and bus couplers, bus systems, cards to stations, slots, start addresses, point addresses, IP addresses and a line topology	Configurazione hardware automatica: stazioni per CPU e accoppiatori bus, sistemi bus, schede alle stazioni, slot, indirizzi iniziali, indirizzi dei punti, indirizzi IP e una topologia in linea
 AutomationML content	Contenuto AutomationML
 Back to the default rules first	Ripristina prima le regole predefinite
+Back to the default settings first	Prima tornare alle impostazioni predefinite
 Back to the default strategy first	Ripristina prima la strategia predefinita
 Back to the defaults first: no use, no required values	Prima ripristina i valori predefiniti: nessun uso, nessun valore richiesto
 Back to the place above the project name	Torna al posto sopra il nome del progetto
@@ -179,6 +181,7 @@ Checks the project (errors, warnings, hints), or a part of it: pages, a structur
 Checks the project and explains its errors and warnings	Verifica il progetto e ne spiega errori e avvisi
 Chooses how wire ends are terminated: bare, with a ferrule or a crimped terminal; at a connection point, at all connection points of a device or for one wire only	Sceglie come sono terminate le estremità dei fili: spelate, con puntalino o capocorda crimpato; a un punto di connessione, a tutti i punti di connessione di un dispositivo o solo per un filo
 Chosen value	Valore scelto
+Circle of a tapped hole: both (tap drill as a hole, nominal diameter as a thread), core (only the tap drill) or nominal	Cerchio di un foro filettato: both (preforo come foro, diametro nominale come filettatura), core (solo il preforo) o nominal
 Class name	Nome della classe
 Class name, e.g. Control 24 V	Nome della classe, ad es. Comando 24 V
 Class of the lightning protection system, 1 … 4 (I … IV; default III)	Classe del sistema di protezione contro i fulmini, 1 … 4 (I … IV; predefinita III)
@@ -227,6 +230,7 @@ Core designation to put it before; without it: at the end	Designazione dell'anim
 Corner points in metres	Vertici in metri
 Corner points on the mounting plate in mm	Punti d'angolo sulla piastra di montaggio in mm
 Corner radius of a rectangular cutout in mm	Raggio dell'angolo di un'apertura rettangolare in mm
+Corners of a free cutout in mm from any point, x to the right and y down, e.g. 0,0; 60,0; 60,40; 20,40	Vertici di un'apertura libera in mm da un punto qualsiasi, x verso destra e y verso il basso, ad es. 0,0; 60,0; 60,40; 20,40
 Corners of the outline in mm, at least 3, e.g. 0,0 100,0 100,80	Vertici del contorno in mm, almeno 3, ad es. 0,0 100,0 100,80
 Correction of the time estimate	Correzione della stima dei tempi
 Cost of free air against ducts and routing paths	Costo dell'aria libera rispetto a canaline e percorsi di instradamento
@@ -333,6 +337,7 @@ Diameter of a hole at both ends (0: none)	Diametro di un foro a entrambe le estr
 Diameter of a round cutout, size across the flats of a hexagon or octagon, in mm	Diametro di un'apertura rotonda, larghezza chiave di un esagono o ottagono, in mm
 Diameter of the conductors, mm (default 8)	Diametro dei conduttori, mm (predefinito 8)
 Diameter of the rod, mm (default 16)	Diametro dell'asta, mm (predefinito 16)
+Diameters made with a drill or round punch of another size, e.g. 4.1 T4; 22 T116; empty: none	Diametri eseguiti con una punta o un punzone tondo di un'altra misura, ad es. 4.1 T4; 22 T116; vuoto: nessuno
 Dimension id	Id della quota
 Direction of the stem: left, right, up or down (default: from the wires there)	Direzione del gambo: left, right, up o down (predefinito: dai conduttori presenti)
 Direction of view in degrees, clockwise on the plan: 0 looks along x	Direzione dello sguardo in gradi, in senso orario sulla pianta: 0 guarda lungo x
@@ -369,6 +374,7 @@ Draws a wire between two connection points, e.g. -K1:A1 to -S1:14 (#id:pin for a
 Draws a wire through two or more points	Disegna un conduttore attraverso due o più punti
 Draws the wires in their colour on the schematic pages and in PDF / SVG export, or in black	Disegna i conduttori nel loro colore sulle pagine di schema e nell'esportazione PDF / SVG, oppure in nero
 Draws wires between free connection points of symbols that face each other, and to the free arms of T-junctions and corners	Disegna conduttori tra punti di collegamento liberi di simboli che si fronteggiano e verso i bracci liberi di pezzi a T e angoli
+Drilling list of a sheet (CSV)	Elenco forature di una lamiera (CSV)
 EMC classes of the cables (drive output, analogue, power, signal, shield) and the EMC problems	Classi EMC dei cavi (uscita azionamento, analogico, potenza, segnale, schermo) e problemi EMC
 Each end of a dimension needs a place (x and y) or an item	Ogni estremità di una quota richiede una posizione (x e y) o un elemento
 Earth electrode: its name	Dispersore: il suo nome
@@ -383,6 +389,8 @@ Elements (Line, Rect, Text, Image) in mm from the top left corner of the title b
 Emergency lighting: escape routes, open areas and high-risk task areas	Illuminazione di emergenza: vie di fuga, aree antipanico e aree di lavoro a rischio elevato
 Enclosure (location, e.g. +CAB1)	Armadio (luogo, ad es. +CAB1)
 Enclosure (location, e.g. +CAB1) whose settings change	Armadio (luogo, ad es. +CAB1) di cui modificare le impostazioni
+Enclosure (location, e.g. +CAB1; default: all)	Armadio (luogo, ad es. +CAB1; predefinito: tutti)
+Enclosure (location, e.g. +CAB1; default: the only one of the project)	Armadio (luogo, ad es. +CAB1; predefinito: l'unico del progetto)
 Enclosure it stands right of; empty to take it out of its line-up	Armadio alla cui destra si trova; vuoto per toglierlo dall'affiancamento
 Enclosure name (all if missing)	Nome armadio (tutti se omesso)
 Enclosure or room it goes before or after	Armadio o locale prima o dopo il quale va
@@ -405,6 +413,7 @@ Explains the circuits and devices of a page	Spiega i circuiti e i dispositivi di
 Exports the project in a format of list_exports; binary formats (dwg, jt) need an output file	Esporta il progetto in un formato di list_exports; i formati binari (dwg, jt) richiedono un file di output
 Fabric: the share of the light it lets through in all, 0 to 1	Tessuto: la quota di luce che lascia passare in totale, da 0 a 1
 Fabric: the share that is openings, where the light goes straight on, 0 up to the transmittance	Tessuto: la quota costituita da aperture, dove la luce prosegue dritta, da 0 fino alla trasmittanza
+Face (default: plate), door, left, right, rear, roof or bottom; door_left and door_right for the leaves of a double door; plane1, plane2, ... for the sheets of the mounting planes	Faccia: plate (predefinita), door, left, right, rear, roof o bottom; door_left e door_right per le ante di una porta doppia; plane1, plane2, ... per le lamiere dei piani di montaggio
 Face the plane is parallel to: plate, left, right, rear, roof or bottom (a swing frame: plate)	Faccia a cui il piano è parallelo: plate, left, right, rear, roof o bottom (un telaio girevole: plate)
 Face with the points, the mounting plate by default	Faccia con i punti, per impostazione predefinita la piastra di montaggio
 Face: plate, door, left, right, rear, roof or bottom	Faccia: plate, door, left, right, rear, roof o bottom
@@ -414,6 +423,7 @@ Figure	Indicatore
 File to write (xlsx)	File da scrivere (xlsx)
 Files cannot be read here: give the content instead	Qui non si possono leggere file: indicare il contenuto
 Files cannot be written here: leave out the path to get the content	Qui non si possono scrivere file: ometti il percorso per ottenere il contenuto
+Files: dxf (default), dwg or csv	File: dxf (predefinito), dwg o csv
 Finds and replaces text in a column of all (filtered) rows; without find the column is filled with the replacement	Trova e sostituisce il testo in una colonna di tutte le righe (filtrate); senza testo da trovare la colonna viene compilata con il testo sostitutivo
 Finds text in the whole project: pages, device tags, function texts, free texts, wire numbers, terminals, cables, parts, descriptions and the values of defined properties	Cerca testo in tutto il progetto: pagine, sigle dispositivo, testi di funzione, testi liberi, numeri conduttore, morsetti, cavi, articoli, descrizioni e i valori delle proprietà definite
 Finds the smallest regular field of luminaires of a part on the ceiling of a room that reaches the illuminance asked for, by calculating fields of rows and columns: the number of luminaires, the columns, the rows and their spacing (mm), the places in the floor plan of the room (x, z in mm) and what the room gets with them: the maintained illuminance on average and at the darkest point (lx), the uniformity, whether illuminance and uniformity are reached, the share of the luminous flux that is on the working plane and the power (W, W/m²). Luminaires on the walls stay and count. Changes nothing	Trova il più piccolo campo regolare di apparecchi di illuminazione di un articolo sul soffitto di un locale che raggiunge l'illuminamento richiesto, calcolando campi di righe e colonne: il numero di apparecchi di illuminazione, le colonne, le righe e la loro spaziatura (mm), le posizioni nella pianta del locale (x, z in mm) e ciò che il locale ottiene con essi: l'illuminamento mantenuto in media e nel punto più buio (lx), l'uniformità, se illuminamento e uniformità sono raggiunti, la quota del flusso luminoso che arriva sul piano di lavoro e la potenza (W, W/m²). Gli apparecchi di illuminazione alle pareti restano e vengono conteggiati. Non modifica nulla
@@ -477,6 +487,7 @@ Give a macro or the name of one the project has	Indica una macro o il nome di un
 Give either a page or a building and a level	Indica una pagina oppure un edificio e un piano
 Give either view or definition	Indicare view oppure definition
 Give only one of {}	Indicare solo uno tra {}
+Give the corners of the outline or a drawing, not both	Indicare i vertici del contorno o un disegno, non entrambi
 Give the latitude and the longitude together	Indicare insieme latitudine e longitudine
 Give the latitude and the longitude: the reference point of the plot has none	Indicare latitudine e longitudine: il punto di riferimento del lotto non ne ha
 Give the month and the day together	Indicare insieme mese e giorno
@@ -521,6 +532,7 @@ Highest ambient temperature in °C	Temperatura ambiente massima in °C
 Highest device above the floor (0: not checked)	Dispositivo più alto dal pavimento (0: non verificato)
 Highest inside temperature in °C	Temperatura interna massima in °C
 Highest three-phase short-circuit current at the supply in kA	Corrente di cortocircuito trifase massima all'alimentazione in kA
+Holes without a tool of their size: none (milled, nibbled or left to the hand), smaller or bigger (the next drill or punch; not for threads)	Fori senza un utensile della loro misura: none (fresati, roditi o lasciati al lavoro manuale), smaller o bigger (la punta o il punzone successivo più piccolo o più grande; non per le filettature)
 Horizontal alignment: left, center or right	Allineamento orizzontale: left, center o right
 Horizontal pitch of the pattern in mm	Passo orizzontale della matrice in mm
 Hose colour	Colore tubo flessibile
@@ -600,6 +612,7 @@ Item the second end follows, 0 for the face	Elemento seguito dalla seconda estre
 Item {} is in the panel layout: change it with set_panel_item or place_panel_device	L'elemento {} si trova nel layout del quadro: modificarlo con set_panel_item o place_panel_device
 Items drawn selected, which centre_view shows (in the editor: default the selection)	Elementi disegnati selezionati, che centre_view mostra (nell'editor: predefinita la selezione)
 Items of these kinds belong to the plant or to this project, whatever the standard: a change of the list must not change parts, connections or data	Gli elementi di questi tipi appartengono all'impianto o a questo progetto, qualunque sia la norma: una modifica dell'elenco non deve cambiare articoli, collegamenti o dati
+Its colour (AutoCAD colour index, 1 to 255)	Il suo colore (indice di colore AutoCAD, da 1 a 255)
 Its name	Il suo nome
 Join the device of the new tag when it exists: functions, parts and data go to it (default off)	Unisce al dispositivo della nuova sigla, se esiste: funzioni, articoli e dati passano a esso (predefinito: no)
 Jumper number	Numero di ponticello
@@ -635,9 +648,15 @@ Language of the project texts and reports (a project language, default the sourc
 Language the project texts are written in, e.g. en	Lingua in cui sono scritti i testi del progetto, ad es. en
 Larger round holes are milled, mm	I fori tondi più grandi vengono fresati, mm
 Largest difference between hole and tool, mm	Differenza massima tra foro e utensile, mm
+Largest difference of the next tool from the hole, mm	Differenza massima dell'utensile successivo dal foro, mm
 Latitude in degrees, north positive; give it with the longitude	Latitudine in gradi, positiva a nord; da indicare con la longitudine
 Latitude of the year without a file in degrees, north positive; without: that of the plot (with the longitude)	Latitudine dell'anno senza file in gradi, positiva a nord; senza: quella del lotto (con la longitudine)
 Layer name	Nome del livello
+Layer of the cutouts (placeholder {face})	Livello dei ritagli (segnaposto {face})
+Layer of the holes (placeholders {face}, {diameter})	Livello dei fori (segnaposto {face}, {diameter})
+Layer of the outline of the sheet (placeholder {face})	Livello del contorno della lamiera (segnaposto {face})
+Layer of the threads (placeholders {face}, {diameter}, {thread})	Livello delle filettature (segnaposto {face}, {diameter}, {thread})
+Layer of the weld studs (placeholders {face}, {diameter}, {thread})	Livello dei perni a saldare (segnaposto {face}, {diameter}, {thread})
 Layer to put it before; without it: at the end	Livello prima del quale inserirlo; senza: alla fine
 Layers not to print, separated by commas (* for all)	Livelli da non stampare, separati da virgole (* per tutti)
 Layers to hide, separated by commas (* for all)	Livelli da nascondere, separati da virgole (* per tutti)
@@ -654,6 +673,9 @@ Left side bayed (no side panel)	Lato sinistro affiancato (senza parete laterale)
 Length added at each cable end in metres	Lunghezza aggiunta a ogni estremità del cavo in metri
 Length added to each cable end in mm	Lunghezza aggiunta a ogni estremità del cavo in mm
 Length from the node to the device in metres	Lunghezza dal nodo al dispositivo in metri
+Length from which an edge of a cutout gets one holding tab, mm	Lunghezza a partire dalla quale un bordo di un taglio riceve un ponticello di tenuta, mm
+Length from which an edge of a cutout gets three holding tabs, mm	Lunghezza a partire dalla quale un bordo di un taglio riceve tre ponticelli di tenuta, mm
+Length from which an edge of a cutout gets two holding tabs, mm	Lunghezza a partire dalla quale un bordo di un taglio riceve due ponticelli di tenuta, mm
 Length in metres	Lunghezza in metri
 Length in metres (default from the node positions)	Lunghezza in metri (predefinita dalle posizioni dei nodi)
 Length inside an enclosure per end in metres	Lunghezza all'interno di un armadio per estremità in metri
@@ -827,6 +849,9 @@ Moves the page before this page of its section (or of the section given)	Sposta 
 Moves the section before this section of its parent (or of the parent given); it keeps its number unless that number is taken there (renumber with renumber_pages sections)	Sposta la sezione prima di questa sezione del suo padre (o del padre indicato); mantiene il suo numero, a meno che lì non sia già occupato (rinumerare con renumber_pages sections)
 Moves, turns or resizes a piece of furniture of a room, lifts it off the floor (a shelf on a wall) or changes its name or its reflectance	Sposta, ruota o ridimensiona un arredo di un locale, lo solleva dal pavimento (una mensola a parete) oppure ne cambia il nome o il fattore di riflessione
 Moves, turns or resizes a task area of a room, or changes its name, its height, its use or the values it has to reach	Sposta, ruota o ridimensiona un'area del compito visivo di un locale, oppure ne cambia il nome, l'altezza, l'uso o i valori che deve raggiungere
+NC data of a sheet (DWG)	Dati NC di una lamiera (DWG)
+NC data of a sheet (DXF)	Dati NC di una lamiera (DXF)
+NC data of all sheets (ZIP)	Dati NC di tutte le lamiere (ZIP)
 Nailboard layout of a harness: the branches from the common node to the connectors with length, direction, bundle diameter and pins, and the drawing scale	Layout della tavola chiodata di un cablaggio: le diramazioni dal nodo comune ai connettori con lunghezza, direzione, diametro del fascio e pin, e la scala del disegno
 Name (default E1, E2, …)	Nome (predefinito E1, E2, …)
 Name (default F1, F2, …)	Nome (predefinito F1, F2, …)
@@ -843,6 +868,7 @@ Name of the check	Nome della verifica
 Name of the checkpoint	Nome del punto di controllo
 Name of the customer rule set to remove	Nome del set di regole del cliente da rimuovere
 Name of the file with its extension (.ldt or .ies)	Nome del file con la sua estensione (.ldt o .ies)
+Name of the files without extension (placeholders {project}, {enclosure}, {face})	Nome dei file senza estensione (segnaposto {project}, {enclosure}, {face})
 Name of the frame	Nome della cornice
 Name of the machine	Nome della macchina
 Name of the main earthing terminal	Nome del collettore principale di terra
@@ -904,7 +930,6 @@ No device description {}	Nessuna descrizione dispositivo {}
 No device group {}	Nessun gruppo di dispositivi {}
 No dimension {}	Nessuna quota {}
 No earth electrode {} in building {}	Nessun dispersore {} nell'edificio {}
-No enclosure named {}	Nessun armadio denominato {}
 No entry for {} and {}	Nessuna voce per {} e {}
 No freestanding PV array {}	Nessun campo FV a terra {}
 No hose {}	Nessun tubo flessibile {}
@@ -1282,6 +1307,7 @@ Room {} exists already	Il locale {} esiste già
 Room {} stands on no level of a building: an escape route belongs to a level	Il locale {} non si trova su alcun livello di un edificio: una via di fuga appartiene a un livello
 Rotation in degrees clockwise: 0, 90, 180 or 270	Rotazione in gradi in senso orario: 0, 90, 180 o 270
 Rotation in degrees, counter-clockwise (90 reads from bottom to top)	Rotazione in gradi, in senso antiorario (90 si legge dal basso verso l'alto)
+Round holes and cutouts up to this diameter are holes, larger ones cutouts, mm (0: each as it is defined)	I fori e i ritagli rotondi fino a questo diametro sono fori, quelli più grandi ritagli, mm (0: ciascuno come è definito)
 Route the connections of moved items anew: shortest way with the fewest bends and crossings	Ritracciare i collegamenti degli elementi spostati: il percorso più breve con il minor numero di curve e incroci
 Route the wires in 3D as well (otherwise through the cable ducts)	Instrada anche i conduttori in 3D (altrimenti attraverso le canaline)
 Routing rules, paths, reservations, frozen routes and cable shields	Regole di instradamento, percorsi, prenotazioni, instradamenti congelati e schermature dei cavi
@@ -1347,7 +1373,7 @@ Sets what the lighting calculation knows of a room: its use or a required illumi
 Sets whether a cable that leaves an enclosure and finds no free gland gets one of its size: in the roof for a device in the room, in the bottom for the field or a cabinet hanging on the wall (on by default)	Imposta se un cavo che esce da un armadio e non trova un pressacavo libero ne riceve uno della sua misura: sul tetto per un dispositivo nel locale, sul fondo per il campo o un armadio appeso alla parete (attivo per impostazione predefinita)
 Settings levels	Livelli di impostazioni
 Settings of the project resolved through the program default, company, workstation, user and project levels	Impostazioni del progetto risolte attraverso i livelli predefinito del programma, azienda, postazione di lavoro, utente e progetto
-Shape of a cutout: rect, round, slot, hexagon or octagon	Forma di un'apertura: rect, round, slot, hexagon o octagon
+Shape of a cutout: rect, round, slot, hexagon or octagon (a free one by outline or dxf)	Forma di un'apertura: rect, round, slot, hexagon o octagon (una libera con outline o dxf)
 Share of the capacity kept free in percent	Quota della capacità lasciata libera in percentuale
 Share of the opening that frame and bars take, 0 to less than 1	Quota dell'apertura occupata da telaio e montanti, da 0 a meno di 1
 Share of the wire's length from its start, 0 to 1	Frazione della lunghezza del conduttore dall'inizio, da 0 a 1
@@ -1370,6 +1396,7 @@ Shows a table (devices, connections, terminals, cables, plugs, PLC, pages or par
 Shows a terminal strip: terminals in strip order with level, jumper and targets, the blocks on the rail and the jumpers	Mostra una morsettiera: morsetti nell'ordine della morsettiera con livello, ponticello e destinazioni, i blocchi sulla guida e i ponticelli
 Shows how wires cross and connect on the pages and whether moving items routes their connections anew, and changes those given	Mostra come i fili si incrociano e si uniscono nelle pagine e se lo spostamento degli elementi ne ritraccia i collegamenti, e modifica i valori indicati
 Shows one group of a view: the groups below it with their number of objects and the objects directly in it	Mostra un gruppo di una vista: i gruppi sottostanti con il loro numero di oggetti e gli oggetti direttamente al suo interno
+Shows or changes how the NC data of the sheets is written as DXF and DWG: layers and their colours, limit diameter, circles of the threads and file name. Layer names may hold {face}, {diameter} and {thread}	Mostra o modifica come i dati NC delle lamiere vengono scritti in DXF e DWG: livelli e loro colori, diametro limite, cerchi delle filettature e nome del file. I nomi dei livelli possono contenere {face}, {diameter} e {thread}
 Shows or changes the machining strategy and which machine makes which face	Mostra o modifica la strategia di lavorazione e quale macchina produce quale faccia
 Shows or changes the rules of copper bars; lengths in mm	Mostra o modifica le regole delle barre di rame; lunghezze in mm
 Shows or changes the rules of the panel layout checks; values in mm (temperature in °C)	Mostra o modifica le regole delle verifiche del layout del quadro; valori in mm (temperatura in °C)
@@ -1495,6 +1522,7 @@ Text height in mm (default 3.5)	Altezza del testo in mm (predefinito 3.5)
 Text in id, name or order number	Testo in ID, nome o codice d'ordine
 Text in the key or name	Testo nella chiave o nel nome
 Text in the line or a translation	Testo nella riga o in una traduzione
+Text of a DXF drawing whose largest closed outline is the cutout (lines, arcs, polylines and circles, in the unit of the drawing)	Testo di un disegno DXF il cui maggiore contorno chiuso è l'apertura (linee, archi, polilinee e cerchi, nell'unità del disegno)
 Text of the file	Testo del file
 Text to find; empty: fill	Testo da trovare; vuoto: compila
 Text when everything is released, e.g. AS BUILT	Testo quando tutto è rilasciato, ad es. COME COSTRUITO
@@ -1537,6 +1565,7 @@ The key of the project in the record of this computer, under which the numbers g
 The kind of the item, e.g. part, symbol or title_block	Il tipo dell'elemento, ad es. part, symbol o title_block
 The labeling scheme {} is chosen for the export of the markers: after this change no standard of the project would have it	Lo schema di marcatura {} è selezionato per l'esportazione della marcatura: dopo questa modifica nessuna norma del progetto lo avrebbe
 The length must not be negative	La lunghezza non deve essere negativa
+The lengths for one, two and three holding tabs must not fall	Le lunghezze per uno, due e tre ponticelli di tenuta non devono diminuire
 The library items of the project with their IDs and content hashes	Gli elementi di libreria del progetto con i loro ID e hash del contenuto
 The line of a crossing is vertical or horizontal, not {}	La linea di un incrocio è vertical o horizontal, non {}
 The linked file, relative to the project folder or absolute	Il file collegato, relativo alla cartella del progetto o assoluto
@@ -1652,6 +1681,7 @@ Unknown bonding point: {}	Punto di collegamento equipotenziale sconosciuto: {}
 Unknown bus system: {}	Sistema bus sconosciuto: {}
 Unknown cable: {}	Cavo sconosciuto: {}
 Unknown check: {}	Verifica sconosciuta: {}
+Unknown circle {}: both, core or nominal	Cerchio sconosciuto {}: both, core o nominal
 Unknown class: {}	Classe sconosciuta: {}
 Unknown column numbering: {}	Numerazione delle colonne sconosciuta: {}
 Unknown connection end: {}	Estremità di connessione sconosciuta: {}
@@ -1695,6 +1725,7 @@ Unknown preset: {}	Preimpostazione sconosciuta: {}
 Unknown program format {}	Formato di programma sconosciuto {}
 Unknown prompt: {}	Prompt sconosciuto: {}
 Unknown report scheme: {}	Schema di report sconosciuto: {}
+Unknown rule {}: none, smaller or bigger	Regola sconosciuta {}: none, smaller o bigger
 Unknown segment kind: {}	Tipo di tratto sconosciuto: {}
 Unknown separator: {}	Separatore sconosciuto: {}
 Unknown shape {}: rect, round, slot, hexagon or octagon	Forma sconosciuta {}: rect, round, slot, hexagon o octagon
@@ -1748,6 +1779,7 @@ Which line the position is on: top (first), middle or bottom (last)	Riga su cui 
 Who accepted it	Chi lo ha accettato
 Whole words only	Solo parole intere
 Width in mm	Larghezza in mm
+Width of the holding tabs that keep the piece of a milled cutout in the sheet, mm; 0: none	Larghezza dei ponticelli di tenuta che trattengono nella lamiera il pezzo di un taglio fresato, mm; 0: nessuno
 Width of the letters to their usual width, 0.1 … 10 (0.8: narrow lettering; default 1)	Larghezza delle lettere rispetto alla loro larghezza abituale, 0,1 … 10 (0,8: scrittura stretta; predefinito 1)
 Width of the path in mm (default 50)	Larghezza del percorso in mm (predefinito 50)
 Width of the route in mm, 500 to 2000 (default 1000)	Larghezza del percorso in mm, da 500 a 2000 (predefinito 1000)
@@ -1779,6 +1811,7 @@ X of the point in mm from the left of the enclosure	X del punto in mm dalla sini
 X position in mm	Posizione X in mm
 Y of the point in mm from the top of the enclosure	Y del punto in mm dall'alto dell'armadio
 Y position in mm (downwards)	Posizione Y in mm (verso il basso)
+\"{}\" is no corner: two numbers with a comma, e.g. 60,40	\"{}\" non è un vertice: due numeri con una virgola, ad es. 60,40
 along needs the side auto	along richiede il lato auto
 any, wires, cables or tubes	any, wires, cables o tubes
 assignment (==), function (=), installation (++), location (+), other (#), product (-) or document (&)	assignment (==), function (=), installation (++), location (+), other (#), product (-) o document (&)

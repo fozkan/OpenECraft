@@ -994,7 +994,9 @@ pub fn reports_pane(session: &mut Session, plugins: &openecraft_api::Plugins, fi
                 (row_index, index)
             }).collect();
             if let Some(sort) = ui_table.sort() {
-                view_rows.sort_by(|&(left, _), &(right, _)| {
+                // The total rows stay at the end.
+                let data_rows = table.rows.len().saturating_sub(table.sum_rows);
+                view_rows[..data_rows].sort_by(|&(left, _), &(right, _)| {
                     sort.compare(
                         table.rows[left].get(sort.column).map_or("", String::as_str),
                         table.rows[right].get(sort.column).map_or("", String::as_str),
@@ -1031,7 +1033,7 @@ pub fn reports_pane(session: &mut Session, plugins: &openecraft_api::Plugins, fi
                                 out.probe_row = index;
                             }
                         } else if i == 0 && target.is_some() {
-                            if ui.link(cell).offered(tr("Show")).clicked() {
+                            if ui.link(cell).on_hover_text(cell).offered(tr("Show")).clicked() {
                                 out.jump = target;
                             }
                         } else {
@@ -1043,6 +1045,9 @@ pub fn reports_pane(session: &mut Session, plugins: &openecraft_api::Plugins, fi
                             ui.add(label).on_hover_text(cell);
                         }
                     });
+                }
+                if data.is_empty() {
+                    row.col(|_| {});
                 }
                 menu.end_at(row_ui, &[row.response().rect]);
             });

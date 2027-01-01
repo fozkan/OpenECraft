@@ -133,6 +133,7 @@ An escape route has at least two points	A menekülési útvonalnak legalább ké
 An escape route is {} to {} mm wide; a wider one is an open area or several routes	A menekülési útvonal {}–{} mm széles; a szélesebb nyílt terület vagy több útvonal
 An observer has to stand in the floor plan of {}	A megfigyelőnek a(z) {} alaprajzán kell állnia
 An option cannot hide all pages	Egy opció nem rejtheti el az összes oldalt
+An outline has 3 to {} corners, not {}	Egy körvonalnak 3–{} sarka van, nem {}
 Analog input module	Analóg bemeneti modul
 Analog output module	Analóg kimeneti modul
 Analysis	Analízis
@@ -440,6 +441,7 @@ Cores and cross-section	Erek és keresztmetszet
 Cores used	Felhasznált erek
 Cores × cross-section	Erek × keresztmetszet
 Corner on page {} does not fit its wires: it needs one wire in each of its two directions and no connection point there	A(z) {}. lapon lévő sarok nem illik a vezetékeihez: mindkét irányában egy vezeték kell, és nem lehet ott csatlakozási pont
+Corner radius (mm)	Sarokrádiusz (mm)
 Corridor	Folyosó
 Counter contact NC	Számlálóérintkező, nyitó
 Counter contact NC, cam operated	Számlálóérintkező, nyitó, bütyökműködtetésű
@@ -454,6 +456,7 @@ Cover sheet {} draws the built-in layout – {} ({} › {}, command edit_cover_l
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Fedlap, tartalomjegyzék, kapcsolásirajz-oldalak funkcióval és szerelési hellyel, készüléklista, anyagjegyzék, sorkapocs- és kábeltervek
 Create projects	Projektek létrehozása
 Creation date	Létrehozás dátuma
+Cross fitting	Kereszt csatlakozó
 Cross reference display	Kereszthivatkozások megjelenítése
 Cross-section of the motor circuit	A motoráramkör keresztmetszete
 Cross-section {} carries {} A, less than the {} A of {}	A(z) {} keresztmetszet {} A-t visel el, kevesebbet, mint a(z) {} A ({})
@@ -481,6 +484,7 @@ Customer phone	Ügyfél telefonszáma
 Customs tariff number	Vámtarifaszám
 Cut length (m)	Vágási hossz (m)
 Cut length (mm)	Vágási hossz (mm)
+Cutout legend	Kivágások jegyzéke
 Cylinder	Henger
 Cylinder, double-acting	Henger, kettős működésű
 Cylinder, single-acting	Henger, egyszeres működésű
@@ -632,6 +636,7 @@ Edit project data	Projektadatok szerkesztése
 Edit the library	Könyvtár szerkesztése
 Efficiency	Hatásfok
 Efficiency class	Hatásfokosztály
+Elbow fitting	Könyök csatlakozó
 Electrical data	Villamos adatok
 Electrical device	Villamos készülék
 Electrical endurance (operating cycles)	Villamos élettartam (kapcsolási ciklusok)
@@ -720,7 +725,6 @@ Fan 3-phase	Ventilátor, háromfázisú
 Fan 3-phase, 6 terminals	Ventilátor, háromfázisú, 6 csatlakozós
 Feeder 1	1. leágazás
 Feeder 2	2. leágazás
-Ferrule	Érvéghüvely
 Ferrule from	Érvéghüvely kezdet
 Ferrule to	Érvéghüvely vég
 Ferrule {} mm² {}	Érvéghüvely {} mm² {}
@@ -787,6 +791,7 @@ Foundation earth electrode	Alapföldelő
 Frame size	Építési méret
 Free	Szabad
 Free air (mm)	Szabad vezetés (mm)
+Free outline	Szabad körvonal
 Free run	Szabad fektetés
 FreeCAD panel layout (macro, .FCStd)	FreeCAD szekrényelrendezés (makró, .FCStd)
 Freestanding on posts	Szabadföldi, oszlopokon
@@ -896,6 +901,7 @@ Heating (W)	Fűtés (W)
 Heating element	Fűtőelem
 Heating element three-phase	Háromfázisú fűtőelem
 Heating, ventilation and air conditioning	Fűtés, szellőzés és légkondicionálás
+Height (mm)	Magasság (mm)
 Height of the room	A helyiség magassága
 Hertz	Hertz
 Hexagon	Hatszög
@@ -912,6 +918,7 @@ Hip roof	Kontytető
 Hold-up time	Áthidalási idő
 Holding power	Tartóteljesítmény
 Holds both sides of a merge conflict of git	Egy git-egyesítési ütközés mindkét oldalát tartalmazza
+Holes	Furatok
 Horizontal, above the floor	Vízszintes, a padló felett
 Horizontal, below the ceiling	Vízszintes, a mennyezet alatt
 Horn (NFPA)	Kürt (NFPA)
@@ -1169,7 +1176,6 @@ Main contacts 3-pole NC	Főérintkezők, 3 pólusú, nyitó
 Main contacts 3-pole, automatic tripping	Főérintkezők, 3 pólusú, automatikus kioldással
 Main contacts 4-pole	Főérintkezők, 4 pólusú
 Main distribution board	Főelosztó
-Main function	Főfunkció
 Main function with contact image	Főfunkció érintkezőtükörrel
 Main functions	Főfunkciók
 Main switch	Főkapcsoló
@@ -1189,7 +1195,6 @@ Make the drawing on page {} a pair cross-reference of the function on page {}	A(
 Maker's enclosure models	A gyártó szekrénymodelljei
 Manage project access	Projekthozzáférés kezelése
 Manifold	Elosztóblokk
-Manual	Kézikönyv
 Manual switch NC	Kézi kapcsoló, nyitóérintkező
 Manual switch NC, latching	Kézi kapcsoló, nyitóérintkező, reteszelő
 Manual switch NO	Kézi kapcsoló, záróérintkező
@@ -1350,6 +1355,8 @@ No client number is left for this working copy	Ennek a munkapéldánynak nem mar
 No connection between {} and {}	Nincs kapcsolat {} és {} között
 No devices to add to the single-line diagram	Nincs az egyvonalas rajzhoz hozzáadandó készülék
 No document embedded - choose a file in the page properties	Nincs beágyazott dokumentum – válasszon fájlt az oldaltulajdonságokban
+No enclosure has a hole or a cutout	Egyik szekrényen sincs furat vagy kivágás
+No enclosure in the panel layout yet.	A szekrényelrendezésben még nincs szekrény.
 No free place for a cable gland on the faces the cable can leave through: make room or add a cable entry flange	Nincs szabad hely tömszelencének azokon az oldalakon, amelyeken a kábel kiléphet: csináljon helyet, vagy adjon hozzá kábelbevezető karimát
 No furniture and no task area {}	Nincs ilyen bútor és látási feladat területe: {}
 No identifying letter for the device tag.	Nincs kódbetű a készülékazonosítóhoz.
@@ -2165,6 +2172,7 @@ Stop category	Leállítási kategória
 Storage temperature range	Tárolási hőmérséklet-tartomány
 Storeroom	Raktár
 Straight	Egyenes
+Straight fitting	Egyenes csatlakozó
 Straight through from {} to {}, across from {} to {} and from {} to {}	Egyenesen {} – {}, keresztben {} – {} és {} – {}
 Strain relief	Húzásmentesítő
 Stretched	Nyújtott
@@ -2243,6 +2251,7 @@ Symbol {} of the standard {} joins its connection points in another way than the
 Symbols as single lines and texts instead of blocks with their device tags and connection points as attributes	Szimbólumok különálló vonalakként és szövegekként blokkok helyett, amelyekben az eszközjelölések és a csatlakozási pontok attribútumok
 Symbols {} and {} have the same item number {}	A(z) {} és {} szimbólumnak azonos a tételszáma: {}
 Syntax error in the formula at {}	Szintaktikai hiba a képletben itt: {}
+T fitting	T csatlakozó
 T-junction on page {} does not fit its wires: it needs one wire in its direction, two across and no connection point there	A(z) {}. lapon lévő T-elem nem illik a vezetékeihez: egy vezeték kell az irányában, kettő keresztben, és nem lehet ott csatlakozási pont
 Tabloid landscape	Tabloid fekvő
 Tachometer	Fordulatszámmérő
@@ -2328,11 +2337,13 @@ The drawing has more than one symbol (block OEC_SYMBOL)	A rajzban egynél több 
 The drawing has more than {} MB	A rajz nagyobb, mint {} MB
 The drawing has more than {} objects	A rajzban több mint {} objektum van
 The drawing has more than {} points	A rajz több mint {} pontot tartalmaz
+The drawing has no closed outline	A rajzon nincs zárt körvonal
 The drawing of page {} cannot be read: {}	A(z) {} oldal rajza nem olvasható: {}
 The drawing of {} sheets is larger than the drawing area of the page: the option to fit scales it down	{} lap rajza nagyobb az oldal rajzterületénél: az illesztés opció lekicsinyíti
 The drawing refers to the block {}, which it does not define	A rajz a(z) {} blokkra hivatkozik, amelyet nem definiál
 The embedded copy of the reference drawing is damaged	A referenciarajz beágyazott másolata sérült
 The embedded document {} is damaged	A(z) {} beágyazott dokumentum sérült
+The exception for Ø{} needs a drill, on a punching machine a round punch: T{} is none	A(z) Ø{} kivételéhez fúró kell, lyukasztógépen kerek lyukasztó: a T{} nem az
 The export profile {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	A(z) {} exportálási profil a(z) {} szabványból származik: a projekt sajátjának módosításához távolítsa el a szabványból, vagy vegye ki a szabványt a listából
 The eyes of an observer are at least 300 mm above the floor and below the ceiling at {} mm	A megfigyelő szeme legalább 300 mm-rel van a padló felett és a mennyezet alatt {} mm-nél
 The file holds no symbols: export the symbol library itself in EPLAN	A fájl nem tartalmaz szimbólumot: magát a szimbólumkönyvtárat exportáld az EPLAN-ban
@@ -2368,12 +2379,14 @@ The key {} is written more than once	A(z) {} kulcs többször szerepel
 The kind of the devices drawn as {} in floor plans: they stand in their rooms as device connection boxes	Az alaprajzokon {} jellel rajzolt készülékek fajtája: helyiségeikben készülékcsatlakozó dobozként állnak
 The labeling scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	A(z) {} feliratozási séma a(z) {} szabványból származik: a projekt sajátjának módosításához távolítsa el a szabványból, vagy vegye ki a szabványt a listából
 The last page cannot be deleted	Az utolsó oldal nem törölhető
+The layer {} has two colours	A(z) {} rétegnek két színe van
 The letter code scheme needs a name	A betűkódsémához név szükséges
 The levels of multi-level terminals: terminals with the same number were put on levels in their order	Az emeletes sorkapcsok szintjei: az azonos számú sorkapcsok a sorrendjük szerint kerültek szintekre
 The library files could not be applied: {}	A könyvtárfájlokat nem sikerült alkalmazni: {}
 The library holds {} macros; name one	A könyvtárban {} makró van; nevezzen meg egyet
 The light transmittance of a glass is above 0 and at most 1	Az üveg fényáteresztési tényezője 0 fölött van és legfeljebb 1
 The lighting of an office floor: an open-plan office, a corridor and a meeting room with their uses, LED panels with a light distribution of their own and downlights as the fields the Lighting area arranges for the illuminance each use asks for; the lux map of the level, the report of the rooms with what they ask for and reach, the luminaires on the installation plan.	Egy irodaszint világítása: egy nyitott tér irodája, egy folyosó és egy tárgyaló a használatukkal, saját fényeloszlású LED-panelek és mélysugárzók mint a mezők, amelyeket a Világítás terület rendez el a megvilágításhoz, amelyet mindegyik használat kér; a szint lux-térképe, a helyiségek jelentése azzal, amit kérnek és elérnek, a lámpatestek az installációs tervben.
+The limit diameter is not a length	A határátmérő nem hossz
 The lock {} was left by a program that stopped and was taken over	A leállt program által hagyott {} zárolás át lett véve
 The loop does not end within a cycle	A hurok nem ér véget egy cikluson belül
 The luminaire can hang 0 to {} mm below the ceiling	A lámpatest 0–{} mm-rel lóghat a mennyezet alatt
@@ -2399,6 +2412,7 @@ The operation journal cannot be written ({}): {}	A műveletnapló nem írható (
 The operation journal stopped: its lines are not written	A műveletnapló leállt: a sorai nem íródnak ki
 The option needs a name	Az opcióhoz név szükséges
 The outer walls of a room are 0 to 2000 mm thick	A helyiség külső falai 0–2000 mm vastagok
+The outline encloses no area	A körvonal nem zár körül területet
 The outline of region {} on page {} crosses itself	A(z) {} tartomány körvonala a(z) {} oldalon önmagát metszi
 The outline of the region crosses itself	A tartomány körvonala önmagát metszi
 The outline of the region encloses no area	A tartomány körvonala nem zár be területet
@@ -2426,6 +2440,7 @@ The project folder holds a backup of {}: {}	A projektmappában van egy {} napi b
 The project folder is too large for the daily backup (more than {} MB)	A projektmappa túl nagy a napi biztonsági mentéshez (több mint {} MB)
 The project has no panel layout	A projektnek nincs szekrényelrendezése
 The project has no report blocks	A projektnek nincsenek kimutatásblokkjai
+The project has several enclosures: name one	A projektben több szekrény van: nevezzen meg egyet
 The project is in file format {}, written by a newer version of OpenECraft; this version ({}) opens file formats up to {}. Update OpenECraft to open it.	A projekt {} fájlformátumú, az OpenECraft egy újabb verziója írta; ez a verzió ({}) legfeljebb a(z) {} fájlformátumot nyitja meg. Frissítse az OpenECraftot a megnyitásához.
 The project is in the older file format {}: upgrade it first	A projekt a régebbi {} fájlformátumú: előbb frissítse
 The project name must not contain these characters: {}	A projekt neve nem tartalmazhatja ezeket a karaktereket: {}
@@ -2455,6 +2470,7 @@ The revision style chosen is in no standard of the project any more and does not
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	A szekrénysor helyisége a szivattyúival: a szivattyúmotorok a szekrénytetők kábeltömszelencéin át kapnak tápot, egy szivattyú és egy tartály a padlón, golyóscsapok és egy nyomásmérő a falon, a vízkör DN25-ös csövei pedig 3D-ben egy fali csővezeték-nyomvonal mentén haladnak.
 The scale must be greater than 0	A méretaránynak 0-nál nagyobbnak kell lennie
 The separator of join stays its first argument	A join elválasztója az első argumentuma marad
+The sides of the outline cross or touch each other	A körvonal oldalai keresztezik vagy érintik egymást
 The simulation stopped at {} s in the step {}: the circuit and the program of the PLC have too much to compute. Wait for a shorter time or give the PLC a longer cycle	A szimuláció {} s-nál megállt a(z) {} lépésben: az áramkörnek és a PLC-programnak túl sok a számítanivalója. Várjon rövidebb ideig, vagy adjon a PLC-nek hosszabb ciklust
 The slanted walls of {} rooms: they got corners at right angles	{} helyiség ferde falai: derékszögű sarkokat kaptak
 The subproject needs a name	Az alprojekthez név szükséges
@@ -2499,6 +2515,7 @@ This format needs a page	Ehhez a formátumhoz oldal szükséges
 This is subproject {} of {}	Ez a(z) {} alprojekt, szülőprojekt: {}
 This project is not a subproject	Ez a projekt nem alprojekt
 Thousand circular mils	Ezer circular mil
+Threads	Menetek
 Through hole	Átmenő furat
 Through hole with nut	Átmenő furat anyával
 Through-beam receiver, 3-wire	Egyutas fénysorompó vevője, 3 vezetékes
@@ -2568,6 +2585,7 @@ Tubes	Csövek
 Tubing	Csövek
 Tubing / piping list	Cső- / tömlőanyag-lista
 Tubing {}	{}. cső
+Turn (°)	Elforgatás (°)
 Turned once (quarter landing)	Egyszer forduló (negyedpihenő)
 Turned twice (two quarter landings)	Kétszer forduló (két negyedpihenő)
 Twin ferrule	Iker érvéghüvely
@@ -2679,6 +2697,7 @@ Wattmeter, recording	Teljesítményíró
 Wavemeter	Hullámhosszmérő
 Wearing part	Kopóalkatrész
 Weld stud	Hegesztőcsap
+Weld studs	Hegesztőcsapok
 Wetted material	Közeggel érintkező anyag
 What dirt leaves of the daylight on the glass is above 0 and at most 1	Amit a szennyeződés a nappali fényből az üvegen meghagy, 0 fölött van és legfeljebb 1
 What the floor plan sheets draw beside their rooms, such as legends and notes	Amit az alaprajzlapok a helyiségeik mellé rajzolnak, például jelmagyarázatok és megjegyzések
@@ -2723,6 +2742,8 @@ Wrong number of values for {}	Hibás az értékek száma ennél: {}
 XLPE / EPR (90 °C)	XLPE / EPR (90 °C)
 Year of construction	Gyártási év
 Zener diode	Zener-dióda
+\"{}\" is no exception: a diameter and a tool, e.g. 4.1 T4	„{}” nem kivétel: egy átmérő és egy szerszám, pl. 4.1 T4
+\"{}\" is not a file name	„{}” nem fájlnév
 above	fent
 accepted	elfogadva
 added	hozzáadva
@@ -2881,6 +2902,7 @@ yellow	sárga
 {} from the right	{} jobbról
 {} frozen routes changed their length	{} rögzített nyomvonal hossza megváltozott
 {} further placements repaired	{} további elhelyezés javítva
+{} has an unknown placeholder. Known are: {}	{}: ismeretlen helyőrző. Az ismertek: {}
 {} has neither a light distribution nor a luminous flux	A(z) {} nem rendelkezik sem fényeloszlással, sem fényárammal
 {} has no MTTFd, B10d, PL or PFHd	{} esetén nincs MTTFd, B10d, PL vagy PFHd
 {} has no door or window {}	{0} nem tartalmaz {1} ajtót vagy ablakot
@@ -3020,6 +3042,8 @@ yellow	sárga
 {}: PV arrays {} and {} lie over each other	{}: a(z) {} és {} PV-mezők egymásra fekszenek
 {}: \"{}\" is not one of {}	{}: \"{}\" nem szerepel ezek között: {}
 {}: a TT system needs a residual current device	{}: a TT-rendszerhez áram-védőkapcsoló szükséges
+{}: a layer name has at most {} characters	{}: a rétegnév legfeljebb {} karakter
+{}: a layer name has only letters A to Z, digits and the characters _ - $ .	{}: a rétegnév csak A–Z betűkből, számjegyekből és a _ - $ . karakterekből állhat
 {}: a shield is drawn, but the cable is set to have none	{}: árnyékolás van rajzolva, de a kábel árnyékolás nélkülire van állítva
 {}: a terminal number with a level is set by set_terminal, the terminals table or the properties of the editor	{}: a szinttel megadott sorkapocsszámot a set_terminal, a sorkapocstábla vagy a szerkesztő tulajdonságai állítják be
 {}: a wire of {} mm² is thicker than the connection point takes (at most {} mm²)	{}: egy {} mm²-es vezeték vastagabb, mint amit a csatlakozási pont befogad (legfeljebb {} mm²)
@@ -3059,6 +3083,7 @@ yellow	sárga
 {}: fault current {} A at {} does not disconnect within {} s (needs {} A)	{}: a(z) {} A hibaáram a(z) {} helyen nem kapcsol le {} s-on belül ({} A szükséges)
 {}: function definition {} declares no pairs that fit the connection points, the potential stops there	{}: a(z) {} funkciódefiníció nem ad meg a csatlakozási pontokhoz illő párokat, a potenciál ott megáll
 {}: function texts differ in the single-line diagram and the schematic	{}: a funkciószövegek eltérnek az egyvonalas rajzon és a kapcsolási rajzon
+{}: holding tabs of {} mm cannot hold the piece of this cutout, it comes loose	{}: a {} mm-es tartóhidak nem tudják megtartani ennek a kivágásnak a darabját, az kiesik
 {}: hole of {} is too close to the cutout of {} on the {}	{}: {} furata túl közel van {} kivágásához ezen: {}
 {}: hole of {} on the {} lies in a restricted cut-out area	{}: {} furata ezen: {} kivágásra tiltott területen van
 {}: hole Ø{} of {} on the {} is {} mm from the edge, at least {} mm required	{0}: {2} Ø{1} furata ezen: {3} {4} mm-re van a széltől, legalább {5} mm szükséges
@@ -3140,6 +3165,7 @@ yellow	sárga
 {}: the busbar system with {} bars joins {} conductors ({}): short circuit	{}: a(z) {} sínes gyűjtősín-rendszer {} vezetőt köt össze ({}): rövidzárlat
 {}: the busbar {} of earth electrode {} does not exist	{}: a(z) {} sín a(z) {} földelőhöz nem létezik
 {}: the class {} has the letter code {} in {}	{}: a(z) {} osztály betűkódja {} itt: {}
+{}: the colour is a number from 1 to 255	{}: a szín 1 és 255 közötti szám
 {}: the constraint {} ({}) names an item or a point that does not exist	{}: a(z) {} kényszer ({}) nem létező elemre vagy pontra hivatkozik
 {}: the constraint {} ({}) of {} is off by {}	{}: a(z) {} kényszer ({}), {}: az eltérés {}
 {}: the cutout for {} reaches over the joint between the door leaves and is cut by hand	{}: a(z) {} kivágása átnyúlik az ajtószárnyak közötti illesztésen, kézzel készül
@@ -3162,6 +3188,7 @@ yellow	sárga
 {}: the history does not show that the project's state was made from the one in the master library ({}). Sending it overwrites that state for everyone	{}: az előzmények nem mutatják, hogy a projekt állapota a törzskönyvtárban lévőből készült ({}). A küldés mindenkinél felülírja azt az állapotot
 {}: the history of the project cannot be read whole, and the project may have removed the item. It is taken only when you choose it	{}: a projekt előzményei nem olvashatók teljesen, és lehet, hogy a projekt eltávolította az elemet. Csak akkor kerül átvételre, ha kiválasztja
 {}: the labels of the two symbols differ	{}: a két szimbólum felirata eltér
+{}: the layer has no name	{}: a rétegnek nincs neve
 {}: the lightning protection has no earth electrode	{}: a villámvédelemnek nincs földelője
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}: a villámvédelemnek nincsenek falai, amelyek mentén futhatna: az épületnek nincsenek helyiségei vagy tetői
 {}: the module {} of PV array {} has no electrical data	{0}: a(z) {2} PV-mező {1} moduljának nincsenek elektromos adatai
@@ -3213,6 +3240,7 @@ yellow	sárga
 {}: {} is too large (at most {})	{}: a(z) {} túl nagy (legfeljebb {})
 {}: {} is {} … {} mm above the floor, allowed {} … {} mm	{}: {} {} … {} mm-rel van a padló felett, megengedett {} … {} mm
 {}: {} kg on the {} exceed its load of {} kg	{}: {} kg ezen: {} meghaladja a(z) {} kg-os teherbírást
+{}: {} leaves up to {} mm of the outline in a corner or a narrow place, to be finished by hand	{}: {} legfeljebb {} mm-t hagy a körvonalból egy sarokban vagy szűk helyen, kézzel kell befejezni
 {}: {} lets through {} A²s at {} kA, the busbar system {} withstands {} A²s	{}: {} {} A²s-t enged át {} kA-nél, a(z) {} gyűjtősínrendszer {} A²s-t bír ki
 {}: {} lies in a restricted placing area of the {}	{}: {} elhelyezésre tiltott területen van ezen: {}
 {}: {} lx, {}	{}: {} lx, {}
@@ -3239,6 +3267,8 @@ yellow	sárga
 {}: {} values of undefined properties	{}: {} nem definiált tulajdonság értéke
 {}: {} wires end there, the connection point takes {}	{}: {} vezeték végződik ott, a csatlakozási pont {} vezetéket fogad be
 {}: {}× {} placed, assigned parts provide {}	{}: {}× {} elhelyezve, a hozzárendelt alkatrészek ennyit biztosítanak: {}
+{}: Ø{} with {}	{}: Ø{} ezzel: {}
 {}{} has to be reworked: {}	{}{} utómunkát igényel: {}
 {}{} is {} mm off its position (tolerance {} mm)	{}{} {} mm-rel eltér a pozíciójától (tűrés {} mm)
 ~ length assumed: no wire of the connector has a length	~ feltételezett hossz: a csatlakozó egyik erének sincs hossza
+Ø{} has two exceptions	A(z) Ø{} átmérőnek két kivétele van

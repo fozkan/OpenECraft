@@ -69,6 +69,28 @@ fn templates_add_their_devices_once() {
 }
 
 #[test]
+fn a_segment_made_from_a_template_starts_with_its_values() {
+    let mut prj = demo_project();
+    let a = add_segment(&mut prj, 0, "A");
+    let s = segment_mut(&mut prj, a).unwrap();
+    (s.description, s.function, s.level, s.devices) = ("Pump skid".into(), "P1".into(), 2, vec![device("-M1", 1.0)]);
+    save_template(&mut prj, a, "Skid").unwrap();
+    set_preset(&mut prj, "Skid", "function", "").unwrap();
+    set_preset(&mut prj, "Skid", "location", " +L2 ").unwrap();
+    assert!(set_preset(&mut prj, "Skid", "colour", "red").is_err() && set_preset(&mut prj, "Skid", "level", "-1").is_err());
+    let b = add_segment_from(&mut prj, a, "B", "Skid").unwrap();
+    let s = segment(&prj, b).unwrap();
+    assert_eq!((s.description.as_str(), s.function.as_str(), s.location.as_str(), s.level, s.devices.len()), ("Pump skid", "", "L2", 2, 1));
+    // The values are for new segments: one that is there keeps its own.
+    let c = add_segment(&mut prj, 0, "C");
+    apply_template(&mut prj, c, "Skid").unwrap();
+    assert_eq!((segment(&prj, c).unwrap().location.as_str(), segment(&prj, c).unwrap().devices.len()), ("", 1));
+    let n = prj.preplanning.segments.len();
+    assert!(add_segment_from(&mut prj, 0, "D", "Nope").is_err());
+    assert_eq!(prj.preplanning.segments.len(), n, "nothing is left of a refused one");
+}
+
+#[test]
 fn csv_round_trip_creates_segments_and_devices() {
     let mut prj = demo_project();
     let unit = {

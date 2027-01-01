@@ -264,7 +264,9 @@ impl App {
                         }
                         let mut order: Vec<usize> = (0..t.rows.len()).collect();
                         if let Some(sort) = ui_table.sort() {
-                            order.sort_by(|&left, &right| {
+                            // The total rows stay at the end.
+                            let data_rows = t.rows.len().saturating_sub(t.sum_rows);
+                            order[..data_rows].sort_by(|&left, &right| {
                                 sort.compare(
                                     t.rows[left].get(sort.column).map_or("", String::as_str),
                                     t.rows[right].get(sort.column).map_or("", String::as_str),
@@ -272,6 +274,7 @@ impl App {
                             });
                         }
                         let wrap = ui_table.wrap();
+                        ui_table.hold_order(ui, &mut order);
                         ui_table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
                             let font = egui::TextStyle::Body.resolve(ui.style());
                             order.iter().map(|&idx| {
@@ -290,7 +293,7 @@ impl App {
                                         ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Wrap);
                                     }
                                     if i == 0 && target.is_some() {
-                                        if ui.link(cell).clicked() {
+                                        if ui.link(cell).on_hover_text(cell).clicked() {
                                             jump = target;
                                         }
                                     } else {

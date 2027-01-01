@@ -269,6 +269,7 @@ Face	Felület
 Failed	Sikertelen
 Fastening	Rögzítés
 Favorites	Kedvencek
+Ferrule	Érvéghüvely
 Field	Mező
 Field cables	Terepi kábelek
 Field wiring	Terepi huzalozás
@@ -439,7 +440,9 @@ Main	Fő
 Main earthing busbar (device) it is connected to; empty: none	Fő földelősín (eszköz), amelyhez csatlakozik; üres: nincs
 Main earthing terminal	Fő földelősín
 Main equipotential bonding (Ω)	Fő egyenpotenciálú összekötés (Ω)
+Main function	Főfunkció
 Maintenance factor	Karbantartási tényező
+Manual	Kézikönyv
 Manufacturer	Gyártó
 Manufacturers	Gyártók
 Manufacturing	Gyártás
@@ -502,6 +505,7 @@ No connection point {}	Nincs {} csatlakozási pont
 No connection {}	Nincs {} összeköttetés
 No core {} on cable {}	Nincs {} ér a(z) {} kábelen
 No device {}	Nincs {} készülék
+No enclosure named {}	Nincs {} nevű szekrény
 No enclosure {}	Nincs {} szekrény
 No escape route {}	Nincs ilyen menekülési útvonal: {}
 No fixing {}	Nincs rögzítés: {}
@@ -794,6 +798,7 @@ Revision {}	{}. revízió
 Rework	Utómunka
 Right	Jobb
 Right side	Jobb oldal
+Rights	Jogosultságok
 Role	Szerepkör
 Roles	Szerepkörök
 Roof	Tető
@@ -878,6 +883,7 @@ Stairs	Lépcsők
 Stand-offs	Távtartók
 Standard	Szabvány
 Standards	Szabványok
+Star source	Csillag forrása
 Start	Kezdés
 Started	Elkezdve
 State	Állapot

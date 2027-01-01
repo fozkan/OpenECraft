@@ -273,7 +273,7 @@ pub fn hoses_tab(session: &mut Session, ui: &mut egui::Ui, jump: &mut Option<(us
             Column::new("size", tr("Nominal size")),
             Column::new("ports", tr("Ports")),
         ];
-        let mut table = Table::new(ui, "fluidnets", &cols).max_height(260.0);
+        let mut table = Table::new(ui, "fluidnets", &cols);
         let ports_text: Vec<String> = nets.iter().map(|n| n.ports.iter().map(|p| format!("{} ({})", p.designation, p.kind.title())).collect::<Vec<_>>().join(", ")).collect();
         if table.fit_all_requested() {
             table.fit_all_content(ui, |col| -> Vec<&str> {
@@ -311,6 +311,7 @@ pub fn hoses_tab(session: &mut Session, ui: &mut egui::Ui, jump: &mut Option<(us
             });
         }
         let wrap = table.wrap();
+        table.hold_order(ui, &mut order);
         table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
             let font = egui::TextStyle::Body.resolve(ui.style());
             order.iter().map(|&i| {
@@ -340,7 +341,7 @@ pub fn hoses_tab(session: &mut Session, ui: &mut egui::Ui, jump: &mut Option<(us
                 if wrap {
                     ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Wrap);
                 }
-                if ui.link(&ports_text[i]).offered(tr("Show")).clicked() {
+                if ui.link(&ports_text[i]).on_hover_text(&ports_text[i]).offered(tr("Show")).clicked() {
                     *jump = n.ports.first().map(|p| (p.pin.page, session.prj.pages[p.pin.page].symbols[p.pin.sym].id));
                 }
             });
@@ -413,6 +414,7 @@ pub fn groups_tab(session: &mut Session, ui: &mut egui::Ui, report: &mut Option<
             sort.compare(cell(a), cell(b))
         });
     }
+    table.hold_order(ui, &mut order);
     table.show(ui, order.len(), |_, _| {}, |row_ui, mut row| {
         let i = order[row.index()];
         let g = &mut fluid.groups[i];
@@ -544,6 +546,7 @@ pub fn electro_fluid_tab(session: &mut Session, st: &mut ProcessUi, ui: &mut egu
         });
     }
     let wrap = table.wrap();
+    table.hold_order(ui, &mut order);
     table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
         let font = egui::TextStyle::Body.resolve(ui.style());
         order.iter().map(|&i| {
@@ -670,6 +673,7 @@ pub fn loops_tab(session: &mut Session, ui: &mut egui::Ui, jump: &mut Option<(us
         });
     }
     let wrap = table.wrap();
+    table.hold_order(ui, &mut order);
     table.show_wrapped(ui, order.len(), |ui, widths, base_height| {
         let font = egui::TextStyle::Body.resolve(ui.style());
         order.iter().map(|&i| {
@@ -726,7 +730,7 @@ pub fn loops_tab(session: &mut Session, ui: &mut egui::Ui, jump: &mut Option<(us
             if wrap {
                 ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Wrap);
             }
-            if l.target.is_some() && ui.link(&funcs_txt[idx_l]).offered(tr("Show")).clicked() {
+            if l.target.is_some() && ui.link(&funcs_txt[idx_l]).on_hover_text(&funcs_txt[idx_l]).offered(tr("Show")).clicked() {
                 *jump = l.target;
             } else if l.target.is_none() {
                 ui.weak(tr("not in the P&ID"));

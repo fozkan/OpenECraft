@@ -447,7 +447,10 @@ Größe, Gewinde und Bearbeitung; eine Bohrung mit glattem Durchmesser
 *Durchgangsbohrung*. Eine Seite *Bohrbild* eines Gehäuses (*Neue
 Bohrbild-Seite*, `add_page kind=drilling enclosure=+CAB1`) zeichnet seine Flächen mit
 ihren Bohrungen und Ausschnitten in einem Maßstab, bemaßt von dieser Ecke, daneben die
-Arten der Bohrungen und Ausschnitte mit ihrer Anzahl.
+Arten der Bohrungen und Ausschnitte mit ihrer Anzahl. Die Auswertung *Ausschnittlegende*
+(`cutout_legend`) listet nur die Ausschnitte, jeden mit seinem Buchstaben auf dieser Seite,
+seiner Form, seiner Mitte von der linken unteren Ecke der Fläche, seiner Breite und Höhe vor der
+Drehung, seinem Eckenradius, seiner Drehung und dem Element, für das er ist.
 
 Eine zweiflügelige Tür (siehe [Gehäusetür](#gehäusetür)) wird Flügel für Flügel
 gebohrt: Auswertung, Seite und *NC-Daten* nehmen jeden Flügel als eigenes Blech, bemaßt
@@ -467,10 +470,52 @@ Größe als *Schlüsselweite*. Die Seite des Montageaufbaus, das Bohrbild, die N
 Programme zeigen die Form; die 3D-Ansicht zeigt nur Breite und Höhe. Die Befehle sind
 `place_cutout` (nach der Mitte) und `set_panel_item` (`shape`, `diameter`, `angle`, `radius`).
 
+*Aus einer Zeichnung…* nimmt die größte geschlossene Kontur einer DXF- oder DWG-Zeichnung als
+Form: eine geschlossene Polylinie, einen Kreis oder Linien und Bögen, die sich treffen. Die
+Befehle nehmen sie als `dxf` oder die Ecken als `outline` (`0,0; 60,0; 60,40; 20,40`, y nach
+unten). Die Kontur wird mit dem dicksten Werkzeug gefräst, das ganz an ihr entlangkommt. Wo
+jedes Werkzeug in einer spitzen Ecke oder engen Stelle etwas stehen lässt, sagt der Plan, wie
+viel; ein Ausschnitt, um den kein Werkzeug herumkommt, bleibt Handarbeit.
+
 Gedrehte Ausschnitte und solche mit runden Ecken werden entlang ihrer Kontur gefräst, mit dem
 dicksten Werkzeug, das in die Ecken passt; eine Stanzmaschine nibbelt sie mit einem runden
 Stempel oder nimmt den rechteckigen Stempel der Größe. Ist jedes Werkzeug für den Eckenradius
 zu dick, sagen der Plan und die Prüfung, welchen Radius die Ecken erhalten.
+
+Das Teil eines gefrästen Ausschnitts löst sich am Ende des Schnitts und kann das Werkzeug
+verklemmen. Die Strategie kann es mit Haltestegen im Blech halten: Geben Sie ihre Breite an und die
+Längen, ab denen eine Kante einen, zwei oder drei erhält
+(`machining_strategy tab_width=2 one_tab_from=100`). Das Werkzeug wird über jedem Steg abgehoben; er
+bleibt so dick wie das Blech und ist von Hand zu entfernen. Ein Viertel eines Kreises zählt als
+Kante. Hielten weniger als drei Stege ein Teil, erhält jede dieser Kanten einen mehr, damit es nicht
+kippt. Der Plan zählt die Stege (`tabs`) und nennt einen Ausschnitt, dessen Teil sie nicht halten
+können, weil es zu schmal ist, in Stücke zerfällt oder nur an einer Kante Stege hätte: Er wird ohne
+Stege geschnitten. Programme für Stanzmaschinen haben keine, und die CSV-Liste zählt sie nur: Eine
+Maschine, die sie liest, muss die Stege selbst stehen lassen.
+
+Für eine Maschine, die eine Zeichnung liest, legt der Befehl `nc_dxf_settings` fest, wie die
+NC-Daten der Bleche als DXF und DWG geschrieben werden (im Editor: *Plugins ›
+Plugin-Befehle*): die Ebene und die Farbe der Kontur, der Bohrungen, der Gewinde, der
+Schweißbolzen und der Ausschnitte (`hole_layer`, `hole_color`, …). Ein Ebenenname kann
+`{face}`, `{diameter}` und `{thread}` enthalten: `HOLE_D{diameter}` ergibt eine Ebene je
+Durchmesser. `limit_diameter` entscheidet, was gebohrt wird: runde Bohrungen und Ausschnitte
+bis zu ihm werden als Bohrungen geschrieben, größere als Ausschnitte, eine Gewindebohrung ist
+aber immer eine Bohrung. Eine Gewindebohrung erhält ihr Kernloch und ihren Nenndurchmesser
+oder nur eines davon, dann auf der Ebene der Gewinde (`thread_circle`). `file_name` nimmt
+`{project}`, `{enclosure}` und `{face}`; auch der Editor benennt die Dateien danach, die er
+speichert. Die Exporte sind `nc_dxf`, `nc_dwg` und `nc_csv` (`enclosure`, `face`) und `nc_zip`
+(`files=dxf`, `dwg` oder `csv`), der jedes Blech mit einer Bohrung oder einem Ausschnitt in
+eine ZIP-Datei schreibt. Abgerundete Ecken von Ausschnitten und die Enden von Langlöchern
+sind in DXF und DWG Bögen.
+
+Eine Bohrung ohne Bohrer oder Stempel ihrer Größe wird gefräst oder genibbelt oder bleibt
+Handarbeit. Die Strategie kann stattdessen das nächstkleinere oder nächstgrößere Werkzeug nehmen
+(`machining_strategy next_tool=bigger next_limit=0.3`), aber nicht für das Kernloch eines
+Gewindes und nicht für Ausschnitte. Die Ausnahmen einer Maschine sagen, welcher Bohrer oder runde
+Stempel runde Bohrungen und Ausschnitte eines Durchmessers macht
+(`set_cnc_machine id=drill_mill_iso exceptions="4.1 T4"`), auch ein Kernloch. Der Plan nennt jede
+Bohrung, die mit einer anderen Größe gemacht wird (`other_size` von `machining_plan`
+und jedes Programms im Fertigungspaket).
 
 ## Virtuelle Verdrahtung und Füllgrade der Kabelkanäle
 

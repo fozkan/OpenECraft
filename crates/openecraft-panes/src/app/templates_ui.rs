@@ -167,6 +167,7 @@ pub fn template_pane(session: &mut Session, ui: &mut egui::Ui) -> bool {
                     sort.compare(cell(a), cell(b))
                 });
             }
+            param_table.hold_order(ui, &mut param_order);
             param_table.show(ui, param_order.len(), |_, _| {}, |row_ui, mut row| {
                 let i = param_order[row.index()];
                 let p = &mut prj.template.parameters[i];
@@ -269,6 +270,7 @@ pub fn template_pane(session: &mut Session, ui: &mut egui::Ui) -> bool {
                     sort.compare(cell(a), cell(b))
                 });
             }
+            form_table.hold_order(ui, &mut form_order);
             form_table.show(ui, form_order.len(), |_, _| {}, |row_ui, mut row| {
                 let i = form_order[row.index()];
                 let f = &mut prj.template.formulas[i];
@@ -345,6 +347,7 @@ pub fn template_pane(session: &mut Session, ui: &mut egui::Ui) -> bool {
                 });
             }
             let page_wrap = page_table.wrap();
+            page_table.hold_order(ui, &mut page_order);
             page_table.show_wrapped(ui, page_order.len(), |ui, widths, base_height| {
                 let font = egui::TextStyle::Body.resolve(ui.style());
                 page_order.iter().map(|&i| {
