@@ -412,3 +412,41 @@ fn header_click_cycles_asc_desc_none_and_hides_reset_when_unsorted() {
     let s3: State = ctx.data_mut(|d| d.get_persisted(id)).unwrap();
     assert_eq!(s3.sort, None);
 }
+
+#[test]
+fn corner_menu_button_does_not_leak_into_enclosing_row_menu() {
+    let ctx = egui::Context::default();
+    let cols = columns();
+    let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(600.0, 300.0));
+    let mut card_pos = None;
+    let draw = |events: Vec<egui::Event>, pos_slot: &mut Option<egui::Pos2>| {
+        let out = ctx.run_ui(egui::RawInput { screen_rect: Some(screen), events, ..Default::default() }, |ui| {
+            let menu = crate::row_menu::begin(ui, "outer_card");
+            ui.horizontal(|ui| {
+                let r = ui.label("Card title");
+                *pos_slot = Some(r.rect.center());
+                let _ = icons::button(ui, Icon::Delete, "Delete");
+            });
+            Table::new(ui, "nested_table", &cols).max_height(140.0).show(ui, 1, |_, _| {}, |_, mut row| {
+                for _column in &cols {
+                    row.col(|ui| { ui.label("row"); });
+                }
+            });
+            menu.end(ui);
+        });
+        let texts: Vec<String> = out.shapes.iter().filter_map(|s| match &s.shape {
+            egui::Shape::Text(t) => Some(t.galley.job.text.clone()),
+            _ => None,
+        }).collect();
+        out.drop_without_applying_deltas();
+        texts
+    };
+    draw(Vec::new(), &mut card_pos);
+    let pos = card_pos.expect("card title position");
+    let right = |pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Secondary, pressed, modifiers: Default::default() };
+    draw(vec![egui::Event::PointerMoved(pos), right(true)], &mut card_pos);
+    draw(vec![right(false)], &mut card_pos);
+    let texts = draw(Vec::new(), &mut card_pos);
+    assert!(texts.iter().any(|t| t == "Delete"), "expected card Delete entry: {texts:?}");
+    assert!(!texts.iter().any(|t| t == "Table options"), "table chrome leaked into card row_menu: {texts:?}");
+}

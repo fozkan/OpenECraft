@@ -473,7 +473,10 @@ impl<'a> Table<'a> {
         );
         ui.painter().rect_filled(corner_rect, ui.visuals().widgets.inactive.corner_radius, ui.visuals().table.header_fill);
         let mut corner_ui = ui.new_child(egui::UiBuilder::new().id_salt(self.id.with("corner_menu")).max_rect(corner_rect).layout(egui::Layout::centered_and_justified(egui::Direction::LeftToRight)));
-        let menu_button = icons::button(&mut corner_ui, Icon::Dots, tr("Table options"));
+        // Draw without `row_menu::Offered` so table chrome never leaks into an enclosing card's row menu.
+        let menu_button = icons::button(&mut corner_ui, Icon::Dots, "");
+        menu_button.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tr("Table options")));
+        let menu_button = menu_button.on_hover_text(tr("Table options"));
         let open = egui::Popup::menu(&menu_button).show(|ui| show_menu(ui, &mut self.state, None)).is_some();
         if !open && menu_button.has_focus() {
             menu_button.surrender_focus();

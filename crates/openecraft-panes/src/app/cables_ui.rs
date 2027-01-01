@@ -258,7 +258,9 @@ pub fn cables_pane(session: &mut Session, parts_db: &PartsDb, sections: &[Arc<Re
                     });
                 }
                 row.col(|ui| {
-                    ui.add(egui::Label::new(&used_texts[i]).truncate()).on_hover_text(&used_texts[i]);
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        ui.add(egui::Label::new(&used_texts[i]).truncate()).on_hover_text(&used_texts[i]);
+                    });
                 });
                 row.col(|ui| {
                     let delete = ui.add_enabled_ui(gone.is_none(), |ui| icons::button(ui, Icon::Delete, tr("Delete cable (its wires are removed from it)"))).inner;
