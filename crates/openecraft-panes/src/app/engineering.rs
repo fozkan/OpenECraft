@@ -178,7 +178,7 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                                 macro_boxes::State::Missing => (tr("not in the library"), crate::style::error()),
                             };
                             ui.horizontal(|ui| {
-                                if icons::button(ui, Icon::Next, tr("Show")).clicked() {
+                                if icons::button(ui, Icon::SchematicPage, tr("Show")).clicked() {
                                     out.action = Some(MacroAction::GotoBox(*pi, *id));
                                 }
                                 ui.label(tr_fmt!("Page {}: {}", page, name));

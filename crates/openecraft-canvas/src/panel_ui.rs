@@ -2235,7 +2235,7 @@ impl PanelUi {
                     ui.label(tr("Device"));
                     ui.horizontal(|ui| {
                         ui.label(RichText::new(&it.tag).monospace().strong());
-                        if ui.small_button(tr("Show in schematic")).clicked() {
+                        if icons::text_button(ui, Icon::SchematicPage, tr("Show in schematic")).clicked() {
                             self.goto_schematic = Some(it.tag.clone());
                         }
                     });
@@ -3369,7 +3369,7 @@ impl PanelUi {
                     if ui.link(RichText::new(&it.tag).monospace()).on_hover_text(tr("Select device")).offered(tr("Select device")).clicked() {
                         select = Some((ei, id));
                     }
-                    if ui.small_button(tr("Show in schematic")).offered(tr("Show in schematic")).clicked() {
+                    if icons::text_button(ui, Icon::SchematicPage, tr("Show in schematic")).clicked() {
                         self.goto_schematic = Some(it.tag.clone());
                     }
                 });

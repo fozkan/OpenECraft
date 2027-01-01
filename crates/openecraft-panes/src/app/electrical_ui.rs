@@ -58,7 +58,7 @@ pub fn table_rows(ui: &mut egui::Ui, id: &str, t: &Table, jump: &mut Option<(usi
             let menu = row_menu::begin(ui, (target, row));
             match target {
                 Some(tg) => {
-                    if icons::button(ui, Icon::Next, tr("Click to show")).clicked() {
+                    if icons::button(ui, Icon::SchematicPage, tr("Click to show")).clicked() {
                         *jump = Some(*tg);
                     }
                 }

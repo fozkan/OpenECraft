@@ -1465,7 +1465,7 @@ impl PanelUi {
                 if ui.link(RichText::new(&item.tag).monospace()).on_hover_text(tr("Select device")).clicked() {
                     select = Some((ei, id));
                 }
-                if ui.small_button(tr("Show in schematic")).clicked() {
+                if icons::text_button(ui, Icon::SchematicPage, tr("Show in schematic")).clicked() {
                     self.goto_schematic = Some(item.tag.clone());
                 }
             });

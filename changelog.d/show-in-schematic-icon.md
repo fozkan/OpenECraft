@@ -1,0 +1,1 @@
+- **Show in schematic:** use the `SchematicPage` icon consistently across the ribbon/context-menu command, **Edit in table**, **Inspection**, **Change requests**, **Electrical**, **Macro boxes**, and the panel layout / 3D routing buttons.

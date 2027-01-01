@@ -115,7 +115,7 @@ fn rows_stay((n, why): (usize, String)) -> String {
 fn row_start(ui: &mut egui::Ui, r: &tables::Row, kept: Option<&str>, actions: &mut Vec<Action>) {
     ui.horizontal(|ui| {
         if let Some((page, id)) = r.target {
-            if icons::button(ui, Icon::Next, tr("Show in the schematic")).clicked() {
+            if icons::button(ui, Icon::SchematicPage, tr("Show in the schematic")).clicked() {
                 actions.push(Action::Jump(page, id));
             }
         }
