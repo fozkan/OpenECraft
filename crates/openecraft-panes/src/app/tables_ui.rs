@@ -4,6 +4,7 @@
 
 use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::row_menu;
+use openecraft_ui::table::{wrapped_cell_height, Column, Table};
 use openecraft_i18n::{tr, tr_fmt};
 use super::edit_copy;
 use super::remote_ui::{kept, Answers};
@@ -14,7 +15,7 @@ use openecraft_core::model::Project;
 use openecraft_core::netlist::Netlist;
 use openecraft_core::tables::{self, Imported, TableKind};
 use egui::RichText;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 pub struct TablesUi {
@@ -125,6 +126,10 @@ fn row_start(ui: &mut egui::Ui, r: &tables::Row, kept: Option<&str>, actions: &m
     });
 }
 
+fn cell_id(kind: TableKind, row: &str, column: usize) -> egui::Id {
+    egui::Id::unique(("edit_table_cell", kind.key(), row, column))
+}
+
 /// `sections`: what working sections keep off the project; their cells are shown read only and left out of a change of
 /// many rows.
 pub fn tables_pane(session: &mut Session, st: &mut TablesUi, sections: &[Arc<ReadOnly>], ui: &mut egui::Ui) -> TablesOut {
@@ -133,7 +138,7 @@ pub fn tables_pane(session: &mut Session, st: &mut TablesUi, sections: &[Arc<Rea
         let values = session.values();
         tables::rows_with(&session.prj, &|o, k| values.get(o, k), &session.analysis.netlist, &session.analysis.open, &session.analysis.connections, kind, &st.units)
     };
-    let (rows, filter_error) = tables::filter_rows(&session.prj, kind, &all, &st.filter).map_or_else(|e| (Vec::new(), Some(e)), |rows| (rows, None));
+    let (mut rows, filter_error) = tables::filter_rows(&session.prj, kind, &all, &st.filter).map_or_else(|e| (Vec::new(), Some(e)), |rows| (rows, None));
     let columns = kind.columns();
     let prop_columns = tables::property_columns(&session.prj, kind, &st.units);
     let total = columns.len() + prop_columns.len();
@@ -147,6 +152,29 @@ pub fn tables_pane(session: &mut Session, st: &mut TablesUi, sections: &[Arc<Rea
     let mut fill = None;
     let mut answers = std::mem::take(&mut st.answers);
     let mut steps: Vec<Step> = Vec::new();
+    let mut table_columns = vec![Column::new("actions", "").fixed(48.0)];
+    table_columns.extend(columns.iter().enumerate().map(|(index, column)| Column::new(format!("column:{index}"), tr(column.name))));
+    table_columns.extend(prop_columns.iter().map(|column| Column::new(format!("property:{}", column.key), &column.name)));
+    let mut table = Table::new(ui, ("edit_in_table", kind.key()), &table_columns);
+    if table.fit_all_requested() {
+        let sample: Vec<Vec<String>> = (0..table_columns.len()).map(|column| {
+            if column == 0 {
+                Vec::new()
+            } else {
+                rows.iter().take(500).filter_map(|row| row.cells.get(column - 1)).map(|cell| cell.replace('\n', "\\n")).collect()
+            }
+        }).collect();
+        table.fit_all_content(ui, |column| sample[column].iter().map(String::as_str));
+    } else if let Some(column) = table.auto_size_column().filter(|&column| column > 0) {
+        let cells: Vec<_> = rows.iter().filter_map(|row| row.cells.get(column - 1)).map(|cell| cell.replace('\n', "\\n")).collect();
+        table.fit_content(ui, column, cells.iter().map(String::as_str));
+    }
+    if let Some(sort) = table.sort() {
+        rows.sort_by(|left, right| sort.compare(left.cells.get(sort.column - 1).map_or("", String::as_str), right.cells.get(sort.column - 1).map_or("", String::as_str)));
+    }
+    let wrap = table.wrap();
+    let wrap_drafts = if wrap && !st.buffer.is_empty() { st.buffer.clone() } else { HashMap::new() };
+    let mut visible_cells = HashSet::new();
     ui.scope(|ui| {
         let tabs: Vec<(TableKind, &str)> = TableKind::ALL.iter().map(|&k| (k, k.title())).collect();
         let prev = st.kind;
@@ -196,63 +224,99 @@ pub fn tables_pane(session: &mut Session, st: &mut TablesUi, sections: &[Arc<Rea
                 }
             });
         });
-        egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
-            egui::Grid::new(("tbl", kind.key())).striped(true).num_columns(total + 1).spacing([8.0, 3.0]).show(ui, |ui| {
-                ui.label("");
-                for c in columns {
-                    ui.label(RichText::new(tr(c.name)).strong());
-                }
-                for c in &prop_columns {
-                    ui.horizontal(|ui| {
-                        ui.label(RichText::new(&c.name).strong());
-                        if c.units.len() > 1 {
-                            egui::ComboBox::from_id_salt(("tbl_unit", &c.key)).selected_text(&c.unit).width(60.0).show_ui(ui, |ui| {
-                                for u in &c.units {
-                                    if ui.selectable_label(c.unit == *u, *u).clicked() {
-                                        st.units.insert(c.key.clone(), u.to_string());
-                                    }
-                                }
-                            });
-                        }
-                    });
-                }
-                ui.end_row();
-                for r in &rows {
-                    let menu = row_menu::begin(ui, (kind.key(), &r.key));
-                    let whys = kept_cells(session, &mut answers, kind, r, &editable, sections);
-                    let why = |c: usize| whys.get(c).and_then(Option::as_deref);
-                    row_start(ui, r, editable.iter().find_map(|&c| why(c)), &mut actions);
-                    for (c, cell) in r.cells.iter().enumerate() {
-                        if !column_editable(c) || r.locked {
-                            ui.label(cell.replace('\n', " "));
-                            continue;
-                        }
-                        if let Some(why) = why(c) {
-                            ui.label(cell.replace('\n', " ")).on_hover_text(why);
-                            continue;
-                        }
-                        let id = (r.key.clone(), c);
-                        let mut text = st.buffer.get(&id).cloned().unwrap_or_else(|| cell.replace('\n', "\\n"));
-                        let width = if c == 0 { 90.0 } else { 130.0 };
-                        let resp = ui.add(egui::TextEdit::singleline(&mut text).desired_width(width));
-                        if resp.changed() {
-                            st.buffer.insert(id.clone(), text.clone());
-                        }
-                        if resp.lost_focus() {
-                            if let Some(t) = st.buffer.remove(&id) {
-                                if t != cell.replace('\n', "\\n") {
-                                    steps.push(Step::Set(r.key.clone(), c, t));
+        ui.allocate_ui_with_layout(ui.available_size(), egui::Layout::bottom_up(egui::Align::Min), |ui| {
+            let hint = tr("Rows on released pages cannot be changed. A line break in a text is written as \\n.");
+            ui.add(egui::Label::new(RichText::new(hint).weak()).truncate()).on_hover_text(hint);
+            ui.allocate_ui_with_layout(ui.available_size(), egui::Layout::top_down(egui::Align::Min), |ui| {
+                table.show_wrapped(ui, rows.len(), |ui, widths, base_height| {
+                    let font = egui::TextStyle::Body.resolve(ui.style());
+                    let pad_x = (ui.spacing().button_padding.x * 2.0 + 4.0).max(8.0);
+                    let pad_y = (ui.spacing().button_padding.y * 2.0 + 4.0).max(6.0);
+                    rows.iter().map(|data| {
+                        data.cells.iter().enumerate().fold(base_height, |max_h, (column, cell)| {
+                            let Some(&width) = widths.get(column + 1) else { return max_h };
+                            let editable_cell = column_editable(column) && !data.locked;
+                            let draft = if editable_cell && !wrap_drafts.is_empty() { wrap_drafts.get(&(data.key.clone(), column)).map(|s| s.replace("\\n", "\n")) } else { None };
+                            let text = draft.as_deref().unwrap_or(cell.as_str());
+                            let wrap_width = if editable_cell { (width - pad_x).max(16.0) } else { width.max(16.0) };
+                            let measured = wrapped_cell_height(ui, text, &font, wrap_width) + if editable_cell { pad_y } else { 0.0 };
+                            max_h.max(measured)
+                        })
+                    }).collect()
+                }, |ui, column| {
+                    if let Some(column) = column.checked_sub(columns.len() + 1).and_then(|index| prop_columns.get(index)).filter(|column| column.units.len() > 1) {
+                        egui::ComboBox::from_id_salt(("tbl_unit", &column.key)).selected_text(&column.unit).width(60.0).show_ui(ui, |ui| {
+                            for unit in &column.units {
+                                if ui.selectable_label(column.unit == *unit, *unit).clicked() {
+                                    st.units.insert(column.key.clone(), unit.to_string());
                                 }
                             }
-                        }
+                        });
                     }
-                    ui.end_row();
-                    menu.end(ui);
-                }
+                }, |row_ui, mut row| {
+                    let data = rows[row.index()];
+                    let menu = row_menu::begin(row_ui, (kind.key(), &data.key));
+                    let whys = kept_cells(session, &mut answers, kind, data, &editable, sections);
+                    let why = |column: usize| whys.get(column).and_then(Option::as_deref);
+                    row.col(|ui| row_start(ui, data, editable.iter().find_map(|&column| why(column)), &mut actions));
+                    for (column, cell) in data.cells.iter().enumerate() {
+                        row.col(|ui| {
+                            if !column_editable(column) || data.locked || why(column).is_some() {
+                                let label = if wrap {
+                                    egui::Label::new(cell.as_str()).wrap()
+                                } else {
+                                    egui::Label::new(cell.replace('\n', " ")).truncate()
+                                };
+                                let response = ui.add(label).on_hover_text(cell);
+                                if let Some(why) = why(column) {
+                                    response.on_hover_text(why);
+                                }
+                                return;
+                            }
+                            let id = (data.key.clone(), column);
+                            visible_cells.insert(id.clone());
+                            let raw = st.buffer.get(&id).cloned().unwrap_or_else(|| cell.replace('\n', "\\n"));
+                            let (mut text, response) = if wrap {
+                                let mut shown = raw.replace("\\n", "\n");
+                                let response = ui.add(egui::TextEdit::multiline(&mut shown).id(cell_id(kind, &data.key, column)).desired_rows(1).desired_width(ui.available_width()));
+                                (shown.replace('\n', "\\n"), response)
+                            } else {
+                                let mut shown = raw;
+                                let response = ui.add(egui::TextEdit::singleline(&mut shown).id(cell_id(kind, &data.key, column)).desired_width(ui.available_width()));
+                                (shown, response)
+                            };
+                            if response.changed() {
+                                st.buffer.insert(id.clone(), std::mem::take(&mut text));
+                            }
+                            if response.lost_focus() {
+                                if let Some(text) = st.buffer.remove(&id).filter(|text| text != &cell.replace('\n', "\\n")) {
+                                    steps.push(Step::Set(data.key.clone(), column, text));
+                                }
+                            }
+                        });
+                    }
+                    menu.end_at(row_ui, &[row.response().rect]);
+                });
             });
         });
-        ui.weak(tr("Rows on released pages cannot be changed. A line break in a text is written as \\n."));
     });
+    let hidden: Vec<_> = st.buffer.keys().filter(|id| !visible_cells.contains(*id)).cloned().collect();
+    for (key, column) in hidden {
+        ui.memory_mut(|memory| memory.surrender_focus(cell_id(kind, &key, column)));
+        let Some(row) = all.iter().find(|row| row.key == key) else {
+            st.buffer.remove(&(key, column));
+            continue;
+        };
+        if row.locked || !column_editable(column) || kept_cells(session, &mut answers, kind, row, &editable, sections).get(column).is_some_and(Option::is_some) {
+            continue;
+        }
+        let Some(cell) = row.cells.get(column) else { continue };
+        if let Some(text) = st.buffer.remove(&(key.clone(), column)) {
+            if text != cell.replace('\n', "\\n") {
+                steps.push(Step::Set(key, column, text));
+            }
+        }
+    }
     st.answers = answers;
     let mut out = TablesOut::default();
     let mut problems: Vec<String> = Vec::new();

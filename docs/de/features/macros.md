@@ -346,6 +346,14 @@ Die Schaltfläche *In eine Konfiguration umwandeln* unter den Regeln tut es mit 
 
 ## Bearbeiten in Tabellen
 
+Ziehen Sie die Spaltengrenzen, um die Breite zu ändern. Ein Klick auf eine Überschrift
+sortiert auf- oder absteigend (Zahlen nach Wert, Kennzeichen in natürlicher Reihenfolge);
+ein Doppelklick auf die Überschrift oder Grenze passt die Spalte an ihren Inhalt an.
+**Breite einpassen** verteilt die verfügbare Breite und wird beim ersten Öffnen ohne
+gespeicherte Breiten automatisch angewendet. Die Breiten werden je Tabelle auf diesem
+Computer gespeichert. Die Kopfzeile bleibt beim Scrollen sichtbar; große Tabellen
+zeichnen nur sichtbare Zeilen. Die Sortierung ändert die Ansicht, nicht die Projektdaten.
+
 **Bearbeiten in Tabellen** (*Projektdaten › In Tabelle bearbeiten…*): Betriebsmittel
 (Kennzeichen, Funktionstext,
 Beschreibung, Artikel), Verbindungen (Verbindungsnummer, Farbe, Querschnitt, Kabel, Ader),

@@ -8,6 +8,7 @@ license = "MIT OR Apache-2.0"
 [dependencies]
 # Bundle the symbol / emoji fonts: native builds have no browser font fallback.
 egui = { workspace = true }
+egui_extras = { version = "=0.38.1", default-features = false, features = ["serde"] }
 log = { workspace = true }
 rfd = "0.17"
 serde = { workspace = true, features = ["derive"] }

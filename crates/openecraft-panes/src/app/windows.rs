@@ -4,6 +4,7 @@
 
 use super::*;
 use openecraft_ui::row_menu::{self, Offered};
+use openecraft_ui::table::{wrapped_cell_height, Column, Table};
 use super::report_page_ui::ReportAction;
 use openecraft_core::parts::PartsDb;
 use crate::parts_ui::{PartsAction, PartsUi};
@@ -967,46 +968,83 @@ pub fn reports_pane(session: &mut Session, plugins: &openecraft_api::Plugins, fi
             return;
         };
         openecraft_ui::ui_kit::card(ui, |ui| {
-            egui::ScrollArea::both().id_salt("report_table").auto_shrink([false, false]).show(ui, |ui| {
-                egui::Grid::new("report").striped(true).spacing([14.0, 4.0]).show(ui, |ui| {
-                    for h in table.header_texts() {
-                        ui.label(RichText::new(h).strong());
-                    }
-                    ui.end_row();
-                    // A row is looked up in the bill of materials of the analysis shown: only a table made for it can be clicked.
-                    let is_bom = kind == ReportKind::BillOfMaterials.into() && session.report_current(kind);
-                    let bom = if is_bom { openecraft_integration::integration::bom(&session.prj, &session.analysis) } else { Vec::new() };
-                    let shown = session.probe.shown(&session.prj, &session.analysis, session.page, &bom, &[]);
-                    // `integration::bom` leaves out the rows without a part: count the lines it keeps.
-                    let mut line = 0;
-                    for (row, target) in table.rows.iter().zip(&table.targets) {
-                        let menu = row_menu::begin(ui, (target, row));
-                        let index = (is_bom && row.len() > 7 && !row[3].is_empty()).then(|| {
-                            line += 1;
-                            line - 1
-                        });
-                        let here = index.is_some_and(|i| shown.bom.contains(&i));
-                        for (i, cell) in row.iter().enumerate() {
-                            if is_bom && i == 3 {
-                                let text = if here { RichText::new(cell).strong() } else { RichText::new(cell) };
-                                if ui.selectable_label(here, text).clicked() {
-                                    out.probe_row = index;
-                                }
-                            } else if i == 0 && target.is_some() {
-                                if ui.link(cell).offered(tr("Show")).clicked() {
-                                    out.jump = *target;
-                                }
-                            } else {
-                                ui.label(cell);
-                            }
-                        }
-                        ui.end_row();
-                        menu.end(ui);
-                    }
+            let headers = table.header_texts();
+            let table_columns: Vec<Column> = headers.iter().enumerate().map(|(index, &title)| Column::new(format!("col:{index}"), title)).collect();
+            let mut ui_table = Table::new(ui, ("report_table", kind.as_str()), &table_columns);
+            if ui_table.fit_all_requested() {
+                let sample: Vec<Vec<String>> = (0..table_columns.len()).map(|column| {
+                    table.rows.iter().take(500).filter_map(|row| row.get(column)).map(|cell| cell.replace('\n', " ")).collect()
+                }).collect();
+                ui_table.fit_all_content(ui, |column| sample[column].iter().map(String::as_str));
+            } else if let Some(column) = ui_table.auto_size_column() {
+                let cells: Vec<_> = table.rows.iter().filter_map(|row| row.get(column)).map(|cell| cell.replace('\n', " ")).collect();
+                ui_table.fit_content(ui, column, cells.iter().map(String::as_str));
+            }
+            // A row is looked up in the bill of materials of the analysis shown: only a table made for it can be clicked.
+            let is_bom = kind == ReportKind::BillOfMaterials.into() && session.report_current(kind);
+            let bom = if is_bom { openecraft_integration::integration::bom(&session.prj, &session.analysis) } else { Vec::new() };
+            let shown = session.probe.shown(&session.prj, &session.analysis, session.page, &bom, &[]);
+            // `integration::bom` leaves out the rows without a part: count the lines it keeps before sorting the view.
+            let mut line = 0;
+            let mut view_rows: Vec<(usize, Option<usize>)> = table.rows.iter().enumerate().map(|(row_index, row)| {
+                let index = (is_bom && row.len() > 7 && !row[3].is_empty()).then(|| {
+                    line += 1;
+                    line - 1
                 });
-                if table.rows.is_empty() {
-                    ui.weak(tr("(no entries)"));
+                (row_index, index)
+            }).collect();
+            if let Some(sort) = ui_table.sort() {
+                view_rows.sort_by(|&(left, _), &(right, _)| {
+                    sort.compare(
+                        table.rows[left].get(sort.column).map_or("", String::as_str),
+                        table.rows[right].get(sort.column).map_or("", String::as_str),
+                    )
+                });
+            }
+            let wrap = ui_table.wrap();
+            if table.rows.is_empty() {
+                ui.weak(tr("(no entries)"));
+                return;
+            }
+            ui_table.show_wrapped(ui, view_rows.len(), |ui, widths, base_height| {
+                let font = egui::TextStyle::Body.resolve(ui.style());
+                view_rows.iter().map(|&(row_index, _)| {
+                    table.rows[row_index].iter().enumerate().fold(base_height, |max_h, (column, cell)| {
+                        let Some(&width) = widths.get(column) else { return max_h };
+                        max_h.max(wrapped_cell_height(ui, cell, &font, width))
+                    })
+                }).collect()
+            }, |_, _| {}, |row_ui, mut row| {
+                let (row_index, index) = view_rows[row.index()];
+                let data = &table.rows[row_index];
+                let target = table.targets.get(row_index).copied().flatten();
+                let menu = row_menu::begin(row_ui, (target, data));
+                let here = index.is_some_and(|i| shown.bom.contains(&i));
+                for (i, cell) in data.iter().enumerate() {
+                    row.col(|ui| {
+                        if wrap {
+                            ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Wrap);
+                        }
+                        if is_bom && i == 3 {
+                            let text = if here { RichText::new(cell).strong() } else { RichText::new(cell) };
+                            if ui.selectable_label(here, text).clicked() {
+                                out.probe_row = index;
+                            }
+                        } else if i == 0 && target.is_some() {
+                            if ui.link(cell).offered(tr("Show")).clicked() {
+                                out.jump = target;
+                            }
+                        } else {
+                            let label = if wrap {
+                                egui::Label::new(cell.as_str()).wrap()
+                            } else {
+                                egui::Label::new(cell.replace('\n', " ")).truncate()
+                            };
+                            ui.add(label).on_hover_text(cell);
+                        }
+                    });
                 }
+                menu.end_at(row_ui, &[row.response().rect]);
             });
         });
     });

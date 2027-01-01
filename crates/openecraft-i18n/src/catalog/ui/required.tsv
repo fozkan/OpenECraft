@@ -44,6 +44,7 @@ Clearance front	Abstand vorne	Dégagement à l'avant	Distancia delantera
 Clearance left	Abstand links	Dégagement à gauche	Distancia izquierda
 Clearance right	Abstand rechts	Dégagement à droite	Distancia derecha
 Click a face, edge or corner to look from there; drag to orbit	Auf eine Fläche, Kante oder Ecke klicken, um von dort zu schauen; ziehen zum Drehen	Cliquer sur une face, une arête ou un coin pour regarder depuis là ; faire glisser pour tourner autour	Haga clic en una cara, una arista o una esquina para mirar desde allí; arrastre para orbitar
+Click to sort. Double-click to fit contents.	Zum Sortieren klicken. Doppelklicken, um den Inhalt einzupassen.	Cliquez pour trier. Double-cliquez pour ajuster au contenu.	Haga clic para ordenar. Haga doble clic para ajustar al contenido.
 Comfortable	Komfortabel	Confortable	Cómoda
 Compact (desktop)	Kompakt (Desktop)	Compacte (bureau)	Compacta (escritorio)
 Compared with {} parts of the server	Mit {} Artikeln des Servers verglichen	Comparé avec {} articles du serveur	Comparado con {} artículos del servidor
@@ -82,6 +83,8 @@ Faces	Flächen	Faces	Caras
 Files like {} are not opened from a project	Dateien wie {} werden nicht aus einem Projekt geöffnet	Les fichiers comme {} ne sont pas ouverts depuis un projet	Los archivos como {} no se abren desde un proyecto
 Filter (number, type, manufacturer, text …)	Filter (Nummer, Typ, Hersteller, Text …)	Filtre (numéro, type, fabricant, texte …)	Filtro (número, tipo, fabricante, texto …)
 Filter criteria	Filterkriterien	Critères de filtre	Criterios de filtro
+Fit contents	An Inhalt anpassen	Ajuster au contenu	Ajustar al contenido
+Fit width	Breite einpassen	Ajuster à la largeur	Ajustar al ancho
 Fits these parts	Passt zu diesen Artikeln	Compatible avec ces articles	Compatible con estos artículos
 Floor mounting	Bodenmontage	Montage au sol	Montaje en suelo
 Forget saved token	Gespeichertes Token entfernen	Supprimer le jeton enregistré	Eliminar token guardado
@@ -178,6 +181,7 @@ Report copied. Paste it into the GitHub issue form and submit it there.	Bericht 
 Reporting a bug opens GitHub in your browser with the details the form shows; nothing is sent before.	Das Melden eines Fehlers öffnet GitHub in Ihrem Browser mit den Angaben, die das Formular zeigt; vorher wird nichts gesendet.	Signaler un bogue ouvre GitHub dans votre navigateur avec les détails affichés par le formulaire ; rien n'est envoyé auparavant.	Informar de un error abre GitHub en su navegador con los detalles que muestra el formulario; antes no se envía nada.
 Reports are public. A GitHub account is needed to submit them.	Berichte sind öffentlich. Zum Absenden ist ein GitHub-Konto nötig.	Les rapports sont publics. Un compte GitHub est nécessaire pour les envoyer.	Los informes son públicos. Se necesita una cuenta de GitHub para enviarlos.
 Require encryption	Verschlüsselung erzwingen	Exiger le chiffrement	Exigir cifrado
+Reset sort	Sortierung zurücksetzen	Réinitialiser le tri	Restablecer orden
 Restore the built-in entries	Eingebaute Einträge wiederherstellen	Restaurer les entrées intégrées	Restaurar las entradas integradas
 Restricted areas: {}	Sperrflächen: {}	Zones interdites : {}	Zonas restringidas: {}
 Retake screenshot	Bildschirmfoto neu aufnehmen	Reprendre la capture d'écran	Repetir la captura de pantalla
@@ -293,6 +297,7 @@ Width / Ø	Breite / Ø	Largeur / Ø	Ancho / Ø
 Wire connection	Leiteranschluss	Raccordement des fils	Conexión de cables
 Wire leaves	Abgang	Départ du fil	Salida del cable
 With git, the server of the repository receives the project you commit and push, with the name and email address of your git settings. In a shared folder, the programs of the users exchange their names, the names of their computers and the changes of the project.	Mit Git erhält der Server des Repositorys das Projekt, das Sie committen und übertragen, mit Name und E-Mail-Adresse aus Ihren Git-Einstellungen. In einem freigegebenen Ordner tauschen die Programme der Benutzer deren Namen, die Namen ihrer Computer und die Änderungen des Projekts aus.	Avec git, le serveur du dépôt reçoit le projet que vous validez et poussez, avec le nom et l'adresse e-mail de vos réglages git. Dans un dossier partagé, les programmes des utilisateurs échangent leurs noms, les noms de leurs ordinateurs et les modifications du projet.	Con git, el servidor del repositorio recibe el proyecto que confirma y envía, con el nombre y el correo electrónico de su configuración de git. En una carpeta compartida, los programas de los usuarios intercambian sus nombres, los nombres de sus equipos y los cambios del proyecto.
+Wrap text	Text umbrechen	Renvoyer le texte à la ligne	Ajustar texto
 Your settings and the data to restore your work are kept in your user folder on this computer.	Ihre Einstellungen und die Daten zum Wiederherstellen Ihrer Arbeit liegen in Ihrem Benutzerordner auf diesem Computer.	Vos paramètres et les données de restauration de votre travail sont conservés dans votre dossier utilisateur sur cet ordinateur.	Sus ajustes y los datos para restaurar su trabajo se guardan en su carpeta de usuario en este equipo.
 Zoom only	Nur zoomen	Zoomer seulement	Solo zoom
 Zooms (mouse wheel)	Zoomt (Mausrad)	Zoome (molette)	Hace zoom (rueda del ratón)

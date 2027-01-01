@@ -312,6 +312,13 @@ The button *Convert to a configuration* below the rules does it with the macro l
 
 ## Editing in tables
 
+Drag the column borders to resize them. Click a heading to sort ascending or descending
+(numbers by value, device tags in natural order); double-click a heading or its border
+to fit the column to its contents. **Fit width** shares the available width between
+columns and runs automatically on first opening when no saved widths exist. Widths
+are remembered per table on this computer. The header stays visible while scrolling;
+large tables draw only the visible rows. Sorting changes the view, not the project data.
+
 **Editing in tables** (*Project data › Edit in table…*): devices (tag, function text,
 description, part), connections (wire number, colour, cross-section, cable, core),
 terminals (strip, number, function text) and the inspection and test report (the

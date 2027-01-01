@@ -343,6 +343,14 @@ Le bouton *Convertir en configuration* sous les règles le fait avec la biblioth
 
 ## Édition en tableaux
 
+Faites glisser les séparations pour redimensionner les colonnes. Cliquez sur un en-tête
+pour trier dans l'ordre croissant ou décroissant (nombres par valeur, repères dans l'ordre
+naturel) ; double-cliquez sur l'en-tête ou sa séparation pour ajuster la colonne au contenu.
+**Ajuster à la largeur** répartit la largeur disponible, automatiquement à la première
+ouverture sans largeurs enregistrées. Les largeurs sont mémorisées par tableau sur cet
+ordinateur. L'en-tête reste visible pendant le défilement ; seuls les rangs visibles
+sont dessinés. Le tri modifie la vue, pas les données du projet.
+
 **Édition en tableaux** (*Données de projet › Modifier dans un tableau…*) : appareils
 (repère, texte de fonction, description, article), liaisons (numéro de fil, couleur,
 section, câble, conducteur), bornes (bornier, numéro, texte de fonction) et le rapport de

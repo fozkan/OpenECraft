@@ -337,6 +337,14 @@ El botón *Convertir en configuración* bajo las reglas lo hace con la bibliotec
 
 ## Edición en tablas
 
+Arrastre los bordes para cambiar el ancho de las columnas. Pulse una cabecera para
+ordenar de forma ascendente o descendente (números por valor, identificadores en orden
+natural); haga doble clic en la cabecera o su borde para ajustar la columna al contenido.
+**Ajustar al ancho** reparte el espacio disponible y se aplica automáticamente al abrir
+por primera vez sin anchos guardados. Los anchos se recuerdan por tabla en este equipo.
+La cabecera permanece visible al desplazarse; solo se dibujan las filas visibles.
+La ordenación cambia la vista, no los datos del proyecto.
+
 **Edición en tablas** (*Datos de proyecto › Editar en tabla…*): dispositivos
 (identificador, texto de función, descripción, artículo), conexiones (número de hilo,
 color, sección, cable, conductor), bornes (regleta, número, texto de función) y el

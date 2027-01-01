@@ -1,0 +1,284 @@
+use super::*;
+
+fn columns() -> Vec<Column> {
+    vec![Column::new("actions", "").fixed(48.0), Column::new("name", "Name"), Column::new("description", "Description")]
+}
+
+struct Shown {
+    id: Id,
+    state: State,
+    rows: usize,
+}
+
+fn frame(ctx: &egui::Context, columns: &[Column], row_count: usize) -> Shown {
+    frame_sized(ctx, columns, row_count, 600.0)
+}
+
+fn frame_sized(ctx: &egui::Context, columns: &[Column], row_count: usize, width: f32) -> Shown {
+    let mut id = Id::NULL;
+    let mut rendered = 0;
+    let value = |index| if index == 9_999 { "The last row has a description much wider than every visible row combined" } else { "short" };
+    ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(width, 300.0))), ..Default::default() }, |ui| {
+        let mut table = Table::new(ui, "test_table", columns);
+        id = table.id;
+        if let Some(column) = table.auto_size_column() {
+            table.fit_content(ui, column, (0..row_count).map(value));
+        }
+        table.show(ui, row_count, |_, _| {}, |_, mut row| {
+            rendered += 1;
+            for _column in columns {
+                let text = value(row.index());
+                row.col(|ui| { ui.label(text); });
+            }
+        });
+    }).drop_without_applying_deltas();
+    Shown { id, state: ctx.data_mut(|data| data.get_persisted(id)).unwrap(), rows: rendered }
+}
+
+#[test]
+fn first_open_fits_the_available_width_and_draws_only_visible_rows() {
+    let shown = frame(&egui::Context::default(), &columns(), 10_000);
+    assert!(shown.rows > 0 && shown.rows < 100, "{} rows rendered", shown.rows);
+    assert!(shown.state.widths.iter().all(|width| width.is_finite() && *width > 0.0));
+    let width: f32 = shown.state.widths.iter().sum();
+    assert!(width > 450.0 && width < 600.0, "{width}");
+}
+
+#[test]
+fn saved_widths_survive_a_new_context_and_translated_headings() {
+    let shown = frame(&egui::Context::default(), &columns(), 1);
+    let state = State { widths: vec![48.0, 120.0, 240.0], sort: Some(Sort { column: 1, descending: true }), ..Default::default() };
+    let stored = serde_json::to_string(&state).unwrap();
+    let ctx = egui::Context::default();
+    ctx.data_mut(|data| data.insert_persisted(shown.id, serde_json::from_str::<State>(&stored).unwrap()));
+    let translated = vec![Column::new("actions", "").fixed(48.0), Column::new("name", "Name translated"), Column::new("description", "Description translated")];
+    let reopened = frame(&ctx, &translated, 1);
+    assert_eq!(reopened.state.widths, state.widths);
+    assert_eq!(reopened.state.sort, state.sort);
+}
+
+#[test]
+fn fit_contents_includes_rows_outside_the_viewport() {
+    let ctx = egui::Context::default();
+    let initial = frame(&ctx, &columns(), 10_000);
+    let mut state = initial.state;
+    let before = state.widths[2];
+    state.auto_size = Some(2);
+    ctx.data_mut(|data| data.insert_persisted(initial.id, state));
+    let fitted = frame(&ctx, &columns(), 10_000);
+    assert!(fitted.rows < 100);
+    assert!(fitted.state.widths[2] > before + 100.0, "{:?}", fitted.state.widths);
+}
+
+#[test]
+fn numbers_and_device_tags_sort_by_value_without_reordering_equal_values() {
+    let ascending = Sort { column: 1, descending: false };
+    let mut values = ["K10", "2", "K2", "10", "-2.5"];
+    values.sort_by(|left, right| ascending.compare(left, right));
+    assert_eq!(values, ["-2.5", "2", "10", "K2", "K10"]);
+    let mut equal = ["1.0", "1", "1.00"];
+    equal.sort_by(|left, right| ascending.compare(left, right));
+    assert_eq!(equal, ["1.0", "1", "1.00"]);
+    values.sort_by(|left, right| Sort { descending: true, ..ascending }.compare(left, right));
+    assert_eq!(values, ["K10", "K2", "10", "2", "-2.5"]);
+}
+
+#[test]
+fn invalid_saved_state_cannot_sort_the_action_column_or_create_infinite_widths() {
+    let ctx = egui::Context::default();
+    let initial = frame(&ctx, &columns(), 0);
+    ctx.data_mut(|data| data.insert_persisted(initial.id, State { widths: vec![f32::INFINITY; 3], sort: Some(Sort { column: 0, descending: false }), ..Default::default() }));
+    let shown = frame(&ctx, &columns(), 0);
+    assert!(shown.state.sort.is_none());
+    assert!(shown.state.widths.iter().all(|width| width.is_finite()));
+}
+
+#[test]
+fn widening_and_narrowing_tracks_the_right_edge_without_growing_saved_widths() {
+    let ctx = egui::Context::default();
+    let cols = columns();
+    let initial = frame_sized(&ctx, &cols, 5, 600.0);
+    let base_sum: f32 = initial.state.widths.iter().sum();
+
+    let widened = frame_sized(&ctx, &cols, 5, 900.0);
+    let widened_sum: f32 = widened.state.rendered.iter().sum();
+    assert_eq!(widened.state.widths, initial.state.widths);
+    assert!(widened_sum > base_sum + 280.0 && widened_sum < 900.0, "{widened_sum} vs {base_sum}");
+    assert!((widened_sum - (widened.state.target.unwrap())).abs() < 1.0, "{widened_sum} vs {:?}", widened.state.target);
+
+    let restored = frame_sized(&ctx, &cols, 5, 600.0);
+    let restored_sum: f32 = restored.state.rendered.iter().sum();
+    assert_eq!(restored.state.widths, initial.state.widths);
+    assert!((restored_sum - base_sum).abs() < 1.0, "{restored_sum} vs {base_sum}");
+
+    let narrow = frame_sized(&ctx, &cols, 5, 400.0);
+    assert_eq!(narrow.state.widths, initial.state.widths);
+    assert_eq!(narrow.state.rendered, initial.state.widths);
+}
+
+#[test]
+fn manual_resize_while_stretched_preserves_drag_and_allows_overflow() {
+    let cols = columns();
+    let mut state = State { widths: vec![48.0, 200.0, 200.0], ..Default::default() };
+    let target = 848.0;
+    let mut effective = effective_widths(&cols, &state.widths, target);
+    assert_eq!(effective, vec![48.0, 400.0, 400.0]);
+
+    // Drag moves immediately on the same frame without altering other columns.
+    state.drag = Some((1, 400.0, 500.0));
+    apply_drag(&mut state, &cols, &mut effective, Some(450.4), true);
+    assert_eq!(effective, vec![48.0, 350.0, 400.0]);
+    assert_eq!(state.widths, vec![48.0, 350.0, 400.0]);
+
+    // Dragging wider past the right edge keeps exact widths for horizontal scrolling.
+    apply_drag(&mut state, &cols, &mut effective, Some(720.0), true);
+    assert_eq!(effective, vec![48.0, 620.0, 400.0]);
+    assert_eq!(state.widths, vec![48.0, 620.0, 400.0]);
+
+    // Pointer release clears the active drag without snapping any column.
+    apply_drag(&mut state, &cols, &mut effective, Some(720.0), false);
+    assert!(state.drag.is_none());
+    assert_eq!(state.widths, vec![48.0, 620.0, 400.0]);
+}
+
+#[test]
+fn shrinking_a_column_never_widens_columns_to_its_left_on_next_frame() {
+    let ctx = egui::Context::default();
+    let cols = vec![Column::new("a", "A"), Column::new("b", "B"), Column::new("c", "C")];
+    let initial = frame_sized(&ctx, &cols, 2, 600.0);
+    let mut state = initial.state.clone();
+    let target = state.target.unwrap();
+    let before_a = state.rendered[0];
+    let before_c = state.rendered[2];
+    state.drag = Some((1, state.rendered[1], 300.0));
+    ctx.data_mut(|data| data.insert_persisted(initial.id, state));
+
+    let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(600.0, 300.0));
+    for events in [
+        vec![egui::Event::PointerMoved(egui::pos2(240.0, 80.0)), egui::Event::PointerButton { pos: egui::pos2(240.0, 80.0), button: egui::PointerButton::Primary, pressed: true, modifiers: Default::default() }],
+        vec![egui::Event::PointerMoved(egui::pos2(240.0, 80.0))],
+        vec![egui::Event::PointerButton { pos: egui::pos2(240.0, 80.0), button: egui::PointerButton::Primary, pressed: false, modifiers: Default::default() }],
+    ] {
+        ctx.run_ui(egui::RawInput { screen_rect: Some(screen), events, ..Default::default() }, |ui| {
+            Table::new(ui, "test_table", &cols).show(ui, 2, |_, _| {}, |_, mut row| {
+                for _column in &cols {
+                    row.col(|ui| { ui.label("x"); });
+                }
+            });
+        }).drop_without_applying_deltas();
+    }
+    let after: State = ctx.data_mut(|data| data.get_persisted(initial.id)).unwrap();
+    assert!((after.target.unwrap() - target).abs() < 0.5);
+    assert!((after.rendered[0] - before_a).abs() < 0.01, "{:?} vs {before_a}", after.rendered);
+    assert!((after.rendered[2] - before_c).abs() < 0.01, "{:?} vs {before_c}", after.rendered);
+}
+
+#[test]
+fn wrap_toggle_persists_and_measures_multiline_row_height() {
+    let ctx = egui::Context::default();
+    let cols = columns();
+    let initial = frame(&ctx, &cols, 2);
+    assert!(!initial.state.wrap);
+
+    let mut measured = false;
+    let mut wrapped_state = initial.state.clone();
+    wrapped_state.wrap = true;
+    let stored = serde_json::to_string(&wrapped_state).unwrap();
+    let restored: State = serde_json::from_str(&stored).unwrap();
+    assert!(restored.wrap);
+
+    ctx.data_mut(|data| data.insert_persisted(initial.id, restored));
+    let mut taller = 0.0;
+    let mut single = 0.0;
+    ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(600.0, 300.0))), ..Default::default() }, |ui| {
+        let font = egui::TextStyle::Body.resolve(ui.style());
+        single = wrapped_cell_height(ui, "short", &font, 120.0);
+        taller = wrapped_cell_height(ui, "This long description should wrap onto multiple lines inside a narrow column", &font, 80.0);
+        let table = Table::new(ui, "test_table", &cols);
+        assert!(table.wrap());
+        table.show_wrapped(ui, 2, |_, widths, base| {
+            measured = true;
+            assert_eq!(widths.len(), cols.len());
+            vec![base, taller.max(base)]
+        }, |_, _| {}, |_, mut row| {
+            for _column in &cols {
+                row.col(|ui| { ui.label("text"); });
+            }
+        });
+    }).drop_without_applying_deltas();
+    assert!(measured);
+    assert!(taller > single * 1.5, "{taller} vs {single}");
+}
+
+#[test]
+fn reset_sort_button_clears_active_sort() {
+    let ctx = egui::Context::default();
+    let cols = columns();
+    let initial = frame(&ctx, &cols, 1);
+    let mut sorted = initial.state.clone();
+    sorted.sort = Some(Sort { column: 1, descending: true });
+    ctx.data_mut(|data| data.insert_persisted(initial.id, sorted));
+
+    let mut pos = None;
+    ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(600.0, 300.0))), ..Default::default() }, |ui| {
+        let size = ui.spacing().interact_size.y;
+        pos = Some(egui::pos2(ui.max_rect().right() - size * 0.5, ui.max_rect().top() + size * 0.5));
+        Table::new(ui, "test_table", &cols).show(ui, 1, |_, _| {}, |_, mut row| {
+            for _column in &cols {
+                row.col(|ui| { ui.label("cell"); });
+            }
+        });
+    }).drop_without_applying_deltas();
+    let pos = pos.unwrap();
+    for events in [
+        vec![egui::Event::PointerMoved(pos), egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed: true, modifiers: Default::default() }],
+        vec![egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed: false, modifiers: Default::default() }],
+    ] {
+        ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(600.0, 300.0))), events, ..Default::default() }, |ui| {
+            Table::new(ui, "test_table", &cols).show(ui, 1, |_, _| {}, |_, mut row| {
+                for _column in &cols {
+                    row.col(|ui| { ui.label("cell"); });
+                }
+            });
+        }).drop_without_applying_deltas();
+    }
+    let after: State = ctx.data_mut(|data| data.get_persisted(initial.id)).unwrap();
+    assert!(after.sort.is_none());
+}
+
+#[test]
+fn fit_proportional_preserves_short_columns_and_fits_exact_budget() {
+    let cols = vec![Column::new("tag", "Device tag"), Column::new("main", "Main function"), Column::new("text", "Function text"), Column::new("loc", "Location")];
+    let natural = vec![64.0, 180.0, 82.0, 58.0];
+    let fitted = fit_proportional(&cols, &natural, 360.0);
+    let sum: f32 = fitted.iter().sum();
+    assert!((sum - 360.0).abs() < 0.01, "{fitted:?} ({sum})");
+    assert!(fitted[1] > fitted[0] * 2.0 && fitted[3] > 55.0, "{fitted:?}");
+
+    let expanded = fit_proportional(&cols, &natural, 500.0);
+    let expanded_sum: f32 = expanded.iter().sum();
+    assert!((expanded_sum - 500.0).abs() < 0.01, "{expanded:?} ({expanded_sum})");
+    assert!(expanded[1] > expanded[0] * 2.5, "{expanded:?}");
+}
+
+#[test]
+fn fit_all_contents_keeps_full_measured_widths_beyond_viewport() {
+    let ctx = egui::Context::default();
+    let cols = columns();
+    let initial = frame(&ctx, &cols, 1);
+    let mut state = initial.state.clone();
+    state.fit_all = Some(FitAll::Contents);
+    state.target = Some(200.0);
+    ctx.data_mut(|data| data.insert_persisted(initial.id, state));
+    let long = "A very long description that must not be shrunk to the narrow viewport width";
+    let mut widths = Vec::new();
+    ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(200.0, 200.0))), ..Default::default() }, |ui| {
+        let mut table = Table::new(ui, "test_table", &cols);
+        assert!(table.fit_all_requested());
+        table.fit_all_content(ui, |col| if col == 2 { vec![long] } else { vec!["x"] });
+        widths = table.state.widths.clone();
+        assert!(!table.fit_all_requested());
+    }).drop_without_applying_deltas();
+    assert!(widths[2] > 200.0, "{widths:?}");
+    assert_eq!(widths[0], 48.0);
+}

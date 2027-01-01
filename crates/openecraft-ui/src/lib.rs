@@ -36,6 +36,7 @@ pub mod portal;
 pub mod row_menu;
 pub mod style;
 pub mod tabs;
+pub mod table;
 pub mod theme;
 pub mod tree;
 pub mod ui_kit;

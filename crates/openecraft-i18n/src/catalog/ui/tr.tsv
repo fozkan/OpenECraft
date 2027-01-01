@@ -35,6 +35,7 @@ Clearance front	Ön mesafe
 Clearance left	Sol mesafe
 Clearance right	Sağ mesafe
 Click a face, edge or corner to look from there; drag to orbit	Oradan bakmak için bir yüze, kenara veya köşeye tıklayın; döndürmek için sürükleyin
+Click to sort. Double-click to fit contents.	Sıralamak için tıklayın. İçeriğe sığdırmak için çift tıklayın.
 Compared with {} parts of the server	Sunucunun {} parçasıyla karşılaştırıldı
 Compares the local parts with the parts server: newer versions, phase-out, discontinued and removed parts	Yerel parçaları parça sunucusuyla karşılaştırır: daha yeni sürümler, üretimden kalkan, üretimi durdurulan ve kaldırılan parçalar
 Connect to a parts server and search.	Bir parça sunucusuna bağlanın ve arayın.
@@ -70,6 +71,8 @@ FLOOR	ZEMİN
 Faces	Yüzeyler
 Filter (number, type, manufacturer, text …)	Filtre (numara, tip, üretici, metin …)
 Filter criteria	Filtre ölçütleri
+Fit contents	İçeriğe sığdır
+Fit width	Genişliğe sığdır
 Fits these parts	Bu parçalarla uyumlu
 Floor mounting	Zemine montaj
 Front cutout	Ön kesim
@@ -151,6 +154,7 @@ Report copied. Keep it to submit on GitHub when you are online.	Rapor kopyaland�
 Report copied. Paste it into the GitHub issue form and submit it there.	Rapor kopyalandı. GitHub issue formuna yapıştırın ve orada gönderin.
 Reporting a bug opens GitHub in your browser with the details the form shows; nothing is sent before.	Hata bildirmek, GitHub'ı tarayıcınızda formun gösterdiği ayrıntılarla açar; öncesinde hiçbir şey gönderilmez.
 Reports are public. A GitHub account is needed to submit them.	Raporlar herkese açıktır. Göndermek için bir GitHub hesabı gerekir.
+Reset sort	Sıralamayı sıfırla
 Restore the built-in entries	Yerleşik girdileri geri yükle
 Restricted areas: {}	Yasak alanlar: {}
 Retake screenshot	Ekran görüntüsünü yeniden al
@@ -247,6 +251,7 @@ Width / Ø	Genişlik / Ø
 Wire connection	Tel bağlantısı
 Wire leaves	Tel çıkışı
 With git, the server of the repository receives the project you commit and push, with the name and email address of your git settings. In a shared folder, the programs of the users exchange their names, the names of their computers and the changes of the project.	Git ile deponun sunucusu, commit edip gönderdiğiniz projeyi git ayarlarınızdaki ad ve e-posta adresiyle birlikte alır. Paylaşılan bir klasörde kullanıcıların programları kullanıcı adlarını, bilgisayar adlarını ve projedeki değişiklikleri birbirine iletir.
+Wrap text	Metni kaydır
 Your settings and the data to restore your work are kept in your user folder on this computer.	Ayarlarınız ve çalışmanızı geri yüklemek için gereken veriler bu bilgisayardaki kullanıcı klasörünüzde tutulur.
 Zoom only	Yalnızca yakınlaştır
 Zooms (mouse wheel)	Yakınlaştırır (fare tekerleği)
