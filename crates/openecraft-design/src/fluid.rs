@@ -88,7 +88,7 @@ pub fn port_kind(def: &SymbolDef, label: &str) -> PortKind {
         "fl_pump" | "fl_compressor" => return if label == "S" { PortKind::Suction } else { PortKind::Supply },
         "fl_hyd_motor" => return PortKind::Working,
         "fl_accumulator" => return PortKind::Pressure,
-        "fl_check" | "fl_shutoff" | "fl_flow_valve" | "fl_regulator" | "fl_frl" | "fl_cooler" | "fl_receiver" | "fl_dryer" | "fl_lubricator" => return PortKind::Passage,
+        "fl_check" | "fl_shutoff" | "fl_flow_valve" | "fl_regulator" | "fl_frl" | "fl_cooler" | "fl_receiver" | "fl_dryer" | "fl_lubricator" | "fl_tee" | "fl_cross" | "fl_union" | "fl_elbow" => return PortKind::Passage,
         "fl_coupling" => return PortKind::Working,
         "fl_tank" => return PortKind::Return,
         "fl_silencer" => return PortKind::Exhaust,

@@ -1,0 +1,1 @@
+- **Manufacturing package:** each program of the package names the holes made with a tool of another size (`other_size`), as the plan does (#2356).

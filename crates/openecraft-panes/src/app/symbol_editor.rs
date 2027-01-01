@@ -421,10 +421,9 @@ pub fn builtin_def(key: &str) -> Option<&'static symbols::SymbolDef> {
 /// Size of the drawing canvas in pixels before it has been drawn.
 pub const CANVAS: egui::Vec2 = vec2(400.0, 340.0);
 
-/// The size of the canvas in the room `available` leaves, `reserve` pixels of height kept for what
-/// stands below it: all of it (never more, so that it does not cover the properties in a narrow pane).
-pub fn canvas_size(available: egui::Vec2, reserve: f32) -> egui::Vec2 {
-    vec2(available.x, available.y - reserve).max(egui::Vec2::splat(1.0))
+/// The size of the canvas after the toolbar and hint have taken their space, at least one pixel.
+pub fn canvas_size(available: egui::Vec2) -> egui::Vec2 {
+    available.max(egui::Vec2::splat(1.0))
 }
 
 /// The width range of the properties column and the width it starts with, in pixels.
@@ -2302,11 +2301,11 @@ pub fn symbol_editor_pane(session: &mut Session, se: &mut SymbolEditor, drawing:
                             ui.text_edit_singleline(&mut se.text);
                         });
                     }
-                    let reserve = ui.text_style_height(&egui::TextStyle::Body) + ui.spacing().item_spacing.y;
-                    canvas(ui, se, u, canvas_size(ui.available_size(), reserve));
-                    // One line whatever the width, so that the room kept for it is the room it takes.
-                    let hint = tr("Wheel: zoom · right click: cancel · graphics snap to 0.5 mm, connection points to the 4 mm grid");
-                    ui.add(egui::Label::new(RichText::new(hint).weak()).truncate()).on_hover_text(hint);
+                    ui.allocate_ui_with_layout(ui.available_size(), egui::Layout::bottom_up(egui::Align::Min), |ui| {
+                        let hint = tr("Wheel: zoom · right click: cancel · graphics snap to 0.5 mm, connection points to the 4 mm grid");
+                        ui.add(egui::Label::new(RichText::new(hint).weak()).truncate()).on_hover_text(hint);
+                        canvas(ui, se, u, canvas_size(ui.available_size()));
+                    });
                 });
             }
         });

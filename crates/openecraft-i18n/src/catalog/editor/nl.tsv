@@ -1205,6 +1205,7 @@ Freeze page	Pagina vastzetten
 Freeze page: cross references and jumps from the navigators open their target in a second page	Pagina vastzetten: kruisverwijzingen en sprongen vanuit de navigators openen hun doel in een tweede pagina
 Freeze route	Route bevriezen
 From / to	Van / naar
+From a drawing…	Uit een tekening…
 From a region that contains it	Van een gebied dat het bevat
 From a template file…	Uit een sjabloonbestand…
 From row to row; 0: free of shade in winter	Van rij tot rij; 0: schaduwvrij in de winter
@@ -2611,7 +2612,6 @@ Right edges	Rechterranden
 Right neighbour	Rechterbuur
 Right or bottom end	Rechter- of onderuiteinde
 Right-click the route to add a control point, then drag it	Klik met rechts op de route om een steunpunt toe te voegen en sleep het dan
-Rights	Rechten
 Risers	Optreden
 Rod holder	Staafhouder
 Roof pitch	Dakhelling
@@ -3165,6 +3165,7 @@ The copy is created from the state saved on the project server. Changes other us
 The copy of the last session may hold changes the repaired folder lacks: it stays open, and the repaired project opens in a window of its own.	De kopie van de laatste sessie kan wijzigingen bevatten die in de gerepareerde map ontbreken: ze blijft open en het gerepareerde project wordt in een eigen venster geopend.
 The crossed wires get free cores of the cable in order	De gekruiste draden krijgen op volgorde vrije aders van de kabel
 The current page belongs to option {}.	De huidige pagina hoort bij optie {}.
+The cutout has the outline of the drawing	De uitsparing heeft de contour van de tekening
 The darkest point on the edges of the band half as wide as the route: half of what the centre line asks for	Het donkerste punt op de randen van de band half zo breed als de route: de helft van wat de hartlijn vraagt
 The day, the time and the sky the daylight at a moment is shown at, and where the sun stands then	De dag, de tijd en de hemel waarop het daglicht op een moment wordt getoond, en waar de zon dan staat
 The daylight factor half of the working plane has to reach under an overcast sky; 0: that of the use	De daglichtfactor die de helft van het werkvlak onder een bewolkte hemel moet halen; 0: die van het gebruik
@@ -3220,6 +3221,7 @@ The items are written into this folder for everyone who uses it. Undo does not t
 The items selected on the page go along with the request	De op de pagina geselecteerde elementen gaan mee met de aanvraag
 The key {} cannot be written in a format.	De sleutel {} kan niet in een indeling worden geschreven.
 The labeling scheme comes from the standard {}: copy it to change it	Het markeringsschema komt uit norm {}: kopieer het om het te wijzigen
+The largest closed outline of a DXF or DWG drawing becomes the cutout	De grootste gesloten contour van een DXF- of DWG-tekening wordt de uitsparing
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	De laatste opslag is mislukt: {}. Uw wijzigingen zijn niet op de projectserver opgeslagen; de automatische opslag probeert het opnieuw.
 The level whose rooms the lighting view shows, or all levels beside each other	Het niveau waarvan de ruimtes de verlichtingsweergave toont, of alle niveaus naast elkaar
 The levels of the pages grouped by structure: navigator, PDF bookmarks, table of contents and sorting. Without levels the pages are grouped by their whole designation.	De niveaus van de pagina's gegroepeerd per structuur: navigator, PDF-bladwijzers, inhoudsopgave en sortering. Zonder niveaus worden de pagina's gegroepeerd op hun volledige aanduiding.

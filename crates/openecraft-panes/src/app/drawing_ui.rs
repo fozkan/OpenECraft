@@ -91,9 +91,15 @@ pub fn interruption_direction(ui: &mut egui::Ui, prj: &Project, plugins: &Plugin
         chosen.map(|outgoing| if outgoing { "Outgoing" } else { "Incoming" })
     });
     row.response.on_hover_text(tr("In a chain an incoming point refers to the previous page, an outgoing one to the next. From the arrow: to the right or down is outgoing."));
-    let rows = syms.iter().map(|&i| (i, page.symbols[i].id)).collect();
+    let rows: Vec<(usize, u64)> = syms.iter().map(|&i| (i, page.symbols[i].id)).collect();
+    let sources = syms.iter().filter(|&&i| references::star_source(&page.symbols[i])).count();
+    let some = sources > 0 && sources < syms.len();
+    let mut source = sources == syms.len();
+    let star = ui.add_enabled(plugins.command("set_star_source").is_some(), egui::Checkbox::new(&mut source, tr("Star source")).indeterminate(some));
+    let star = star.on_hover_text(tr("All other points of this name refer to the source and the source to them, whatever the project sets below.")).changed();
     let mode = interruption_mode(ui, prj, plugins);
-    row.inner.map(|value| Step::InterruptionDirection(pi, rows, value.into())).or(mode)
+    let direction = row.inner.map(|value| Step::InterruptionDirection(pi, rows.clone(), value.into()));
+    direction.or_else(|| star.then_some(Step::StarSource(pi, rows, source))).or(mode)
 }
 
 /// What the interruption points of the project refer to, as in the cross reference settings, below their type, which only

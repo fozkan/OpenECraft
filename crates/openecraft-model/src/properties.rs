@@ -1777,16 +1777,18 @@ fn values_mut<'a>(prj: &'a mut Project, obj: &Object) -> Option<&'a mut dyn Valu
 }
 
 /// Built-in properties the model reads where it has no project (the wiring of a page, the
-/// cable of a symbol, the scope of an interruption point, the pins left free on purpose)
-/// and the values the views of a PLC channel share (`plc_hw::bindings`): fields of the values
-/// of a page or a symbol ([`PageValues`], [`SymbolValues`]), written under `values` as before.
-pub const MODEL_KEYS: [&str; 10] = [
+/// cable of a symbol, the scope of an interruption point and whether it is the source of a star,
+/// the pins left free on purpose) and the values the views of a PLC channel share
+/// (`plc_hw::bindings`): in the values of a page or a symbol ([`PageValues`], [`SymbolValues`]),
+/// most of them as fields, written under `values` as before.
+pub const MODEL_KEYS: [&str; 11] = [
     "page.explicit_wire_junctions",
     "page.use_drawn_wire_targets",
     "page.cable_per_connection",
     "function.cable",
     "function.connection_scope",
     "function.unused_pins",
+    "function.star_source",
     "function.plc_address",
     "function.plc_symbol",
     "function.plc_comment",

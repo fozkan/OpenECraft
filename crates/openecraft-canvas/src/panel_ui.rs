@@ -842,6 +842,8 @@ pub struct PanelUi {
     pub clip: Option<panel::PanelClip>,
     /// NC export of a sheet of an enclosure (a face or a leaf of the door).
     pub export: Option<(usize, panel::Sheet, NcFormat)>,
+    /// The cutout (item) whose outline is to be read from a drawing.
+    pub outline_file: Option<u64>,
     pattern: Option<PatternDialog>,
     /// Name of the 3D macro being saved from the selection.
     save_macro: Option<String>,
@@ -1118,6 +1120,7 @@ impl Default for PanelUi {
             open_properties: false,
             clip: None,
             export: None,
+            outline_file: None,
             pattern: None,
             save_macro: None,
             save_updates: true,
@@ -2356,13 +2359,18 @@ impl PanelUi {
                 } else if it.kind == ItemKind::Cutout {
                     ui.label(tr("Shape"));
                     ui.horizontal(|ui| {
-                        for shape in CutoutShape::ALL {
+                        // A free one comes from a drawing.
+                        let now = it.cutout.shape;
+                        for shape in CutoutShape::ALL.into_iter().filter(|s| *s != CutoutShape::Free || now == *s) {
                             if ui.selectable_label(!it.round && it.cutout.shape == shape, shape.title()).clicked() {
                                 it.set_cutout_shape(Some(shape));
                             }
                         }
                         if ui.selectable_label(it.round, tr("Round")).clicked() {
                             it.set_cutout_shape(None);
+                        }
+                        if ui.button(tr("From a drawing…")).on_hover_text(tr("The largest closed outline of a DXF or DWG drawing becomes the cutout")).clicked() {
+                            self.outline_file = Some(it.id);
                         }
                     });
                     ui.end_row();

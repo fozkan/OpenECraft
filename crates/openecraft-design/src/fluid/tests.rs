@@ -348,3 +348,29 @@ fn a_tube_has_to_fit_a_push_in_port() {
     let wrong = size_messages(&mut prj, "T.G14-8", "");
     assert!(wrong.len() == 1 && wrong[0].contains("T.G14-8 (8 mm) does not fit its size 10"), "{wrong:?}");
 }
+
+/// A source over a ball valve and a T fitting to two cylinders.
+#[test]
+fn a_fitting_ends_the_hoses_of_its_arms_like_a_device() {
+    let mut prj = Project { next_id: 100, ..Default::default() };
+    let pg = &mut prj.pages[0];
+    pg.symbols.push(sym(1, "fl_tee", p(100.0, 100.0), "-XM1"));
+    pg.symbols.push(sym(2, "fl_source", p(100.0, 120.0), "-GQ1"));
+    pg.symbols.push(sym(3, "fl_gauge", p(100.0, 60.0), "-PG1"));
+    pg.symbols.push(sym(4, "fl_elbow", p(140.0, 100.0), "-XM2"));
+    let at = |prj: &Project, i: usize, pin: usize| {
+        let s = &prj.pages[0].symbols[i];
+        prj.symbol(&s.sym).unwrap().pin_world(pin, s.pos, s.rot, s.mirror)
+    };
+    let ends = [(at(&prj, 0, 1), at(&prj, 1, 0)), (at(&prj, 0, 0), at(&prj, 2, 0)), (at(&prj, 0, 2), at(&prj, 3, 0))];
+    for (i, (a, b)) in ends.into_iter().enumerate() {
+        prj.pages[0].wires.push(wire(10 + i as u64, a, b));
+    }
+    let nl = Netlist::build(&prj, false);
+    let hoses = hoses(&prj, &nl);
+    assert_eq!(hoses.len(), 3, "{hoses:?}");
+    assert!(hoses.iter().all(|h| h.from.starts_with("-XM1:") || h.to.starts_with("-XM1:")), "{hoses:?}");
+    let nets = fluid_nets(&prj, &nl);
+    assert!(nets.iter().all(|n| n.branches() == 0), "the fitting is the branch");
+    assert!(nets.iter().flat_map(|n| &n.ports).filter(|q| q.designation.starts_with("-XM")).all(|q| q.kind == PortKind::Passage));
+}

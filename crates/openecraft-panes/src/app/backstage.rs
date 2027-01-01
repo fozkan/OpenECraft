@@ -139,5 +139,54 @@ pub fn tile(ui: &mut egui::Ui, icon: Icon, title: &str) -> egui::Response {
     resp
 }
 
+/// The links and facts below the commands of File › Help: the manual, the system information and the plugins. `facts`: the
+/// system information as shown; `copied`: as it is copied, in English for the support. `true`: the bug report is to open.
+pub fn help_facts(ui: &mut egui::Ui, facts: &[(&str, String)], copied: &str, plugins: &[openecraft_api::Loaded]) -> bool {
+    let heading = |ui: &mut egui::Ui, title: &str| {
+        ui.add_space(16.0);
+        ui.label(RichText::new(title).strong());
+        ui.add_space(4.0);
+    };
+    heading(ui, tr("Manual and support"));
+    let manual = crate::manual::pages().first().map_or(crate::manual::SITE.to_string(), |p| p.address());
+    ui.hyperlink_to(tr("Manual on the website"), manual);
+    let report = ui.link(tr("Report a bug or ask for support")).clicked();
+    ui.hyperlink_to(tr("Ask other users on Discord"), openecraft_ui::bug_report::DISCORD_URL);
+    heading(ui, tr("System information"));
+    egui::Grid::new("backstage_system").num_columns(2).spacing([16.0, 4.0]).show(ui, |ui| {
+        for (name, value) in facts {
+            ui.label(RichText::new(*name).strong());
+            ui.label(value);
+            ui.end_row();
+        }
+    });
+    if icons::text_button(ui, Icon::Copy, tr("Copy the system information")).clicked() {
+        ui.ctx().copy_text(copied.to_string());
+    }
+    heading(ui, tr("Installed plugins"));
+    // Those of the program after the others, which are the ones to look for.
+    let (own, external): (Vec<_>, Vec<_>) = plugins.iter().partition(|p| matches!(p.origin, openecraft_api::Origin::BuiltIn));
+    if external.is_empty() {
+        ui.weak(tr("No plugins besides those of the program."));
+    }
+    for (id, title, list) in [("external", None, &external), ("own", Some(tr_fmt!("Plugins of the program ({})", own.len())), &own)] {
+        let table = |ui: &mut egui::Ui| {
+            egui::Grid::new(("backstage_plugins", id)).num_columns(3).striped(true).spacing([16.0, 4.0]).show(ui, |ui| {
+                for p in list {
+                    ui.label(openecraft_api::params::text(&p.info.name)).on_hover_text(openecraft_api::params::text(&p.info.description));
+                    ui.label(&p.info.version);
+                    ui.weak(if p.enabled { "" } else { tr("Disabled") });
+                    ui.end_row();
+                }
+            });
+        };
+        match title {
+            Some(title) => drop(egui::CollapsingHeader::new(title).id_salt(id).show(ui, table)),
+            None => table(ui),
+        }
+    }
+    report
+}
+
 #[cfg(test)]
 mod tests;

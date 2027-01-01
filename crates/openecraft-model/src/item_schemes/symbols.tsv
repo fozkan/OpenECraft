@@ -553,6 +553,10 @@ fl_frl	2.10.10.50.n.0.16.A
 fl_accumulator	2.10.10.50.n.0.17.A
 fl_hyd_motor	2.10.10.50.n.0.18.A
 fl_cooler	2.10.10.50.n.0.19.A
+fl_tee	2.10.10.50.n.0.20.A
+fl_cross	2.10.10.50.n.0.21.A
+fl_union	2.10.10.50.n.0.22.A
+fl_elbow	2.10.10.50.n.0.23.A
 counter_1stage	1.10.10.10.n.0.28.A
 counter_2stage	1.10.10.10.n.0.29.A
 jbox	1.180.10.100.n.0.8.A

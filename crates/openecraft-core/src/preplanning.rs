@@ -161,6 +161,49 @@ pub fn rows(prj: &Project, idx: &Index) -> Vec<Row> {
     out
 }
 
+/// The properties a segment template can preset, in the order they are shown.
+pub const PRESETS: [&str; 4] = ["description", "function", "location", "level"];
+
+/// Sets the text properties of a segment that `values` names, the structure without its sign.
+fn set_texts(s: &mut Segment, values: &BTreeMap<String, String>) {
+    for (key, field) in [("description", &mut s.description), ("function", &mut s.function), ("location", &mut s.location)] {
+        if let Some(v) = values.get(key) {
+            *field = v.trim().trim_start_matches(['=', '+']).to_string();
+        }
+    }
+}
+
+/// Adds a segment as [`add_segment`] does from the template `template`: with its preset values and its devices.
+pub fn add_segment_from(prj: &mut Project, parent: u64, name: &str, template: &str) -> Result<u64, String> {
+    let presets = prj.preplanning.templates.iter().find(|t| t.name == template).map(|t| t.presets.clone()).ok_or_else(|| openecraft_i18n::tr_fmt!("No segment template named {}", template))?;
+    let id = add_segment(prj, parent, name);
+    if let Some(s) = segment_mut(prj, id) {
+        set_texts(s, &presets);
+        s.level = presets.get("level").and_then(|l| l.trim().parse().ok()).unwrap_or_default();
+    }
+    apply_template(prj, id, template)?;
+    Ok(id)
+}
+
+/// Sets what the template `template` presets for `property` (one of [`PRESETS`]); an empty value removes it.
+pub fn set_preset(prj: &mut Project, template: &str, property: &str, value: &str) -> Result<(), String> {
+    if !PRESETS.contains(&property) {
+        return Err(openecraft_i18n::tr_fmt!("{} is none of: {}", property, PRESETS.join(", ")));
+    }
+    let t = prj.preplanning.templates.iter_mut().find(|t| t.name == template).ok_or_else(|| openecraft_i18n::tr_fmt!("No segment template named {}", template))?;
+    let value = value.trim();
+    let value = if matches!(property, "function" | "location") { value.trim_start_matches(['=', '+']) } else { value };
+    if value.is_empty() {
+        t.presets.remove(property);
+        return Ok(());
+    }
+    if property == "level" && value.parse::<u32>().is_err() {
+        return Err(tr("The level of detail is a whole number from 0").into());
+    }
+    t.presets.insert(property.into(), value.into());
+    Ok(())
+}
+
 /// Adds the devices of a template to a segment (devices with a tag the segment already
 /// has are left out); returns the number added.
 pub fn apply_template(prj: &mut Project, seg: u64, template: &str) -> Result<usize, String> {
@@ -181,11 +224,14 @@ pub fn unlinked(d: PlannedDevice) -> PlannedDevice {
     PlannedDevice { id: 0, refined: 0, parent: 0, transfer: 0, macro_key: String::new(), hash: Default::default(), ..d }
 }
 
-/// Saves the devices of a segment as a template (replacing one of the same name).
+/// Saves the devices of a segment and its own values as a template (replacing one of the same name).
 pub fn save_template(prj: &mut Project, seg: u64, name: &str) -> Result<(), String> {
     let s = segment(prj, seg).ok_or_else(|| tr("Unknown segment").to_string())?;
     let devices = s.devices.iter().cloned().map(unlinked).collect();
-    let t = SegmentTemplate { name: name.trim().to_string(), description: s.description.clone(), devices };
+    let level = if s.level == 0 { String::new() } else { s.level.to_string() };
+    let values = [s.description.clone(), s.function.clone(), s.location.clone(), level];
+    let presets = PRESETS.iter().map(|p| p.to_string()).zip(values).filter(|(_, v)| !v.is_empty()).collect();
+    let t = SegmentTemplate { name: name.trim().to_string(), description: s.description.clone(), presets, devices };
     prj.preplanning.templates.retain(|x| x.name != t.name);
     prj.preplanning.templates.push(t);
     Ok(())
@@ -457,11 +503,7 @@ fn create_defined(prj: &mut Project, key: &str, seg: u64, container: u64, name: 
     if def.kind == PlanningKind::Segment {
         let s = segment_mut(prj, id).ok_or_else(|| tr("Unknown segment").to_string())?;
         s.definition = def.key.clone();
-        for (key, field) in [("description", &mut s.description), ("function", &mut s.function), ("location", &mut s.location)] {
-            if let Some(v) = def.properties.get(key) {
-                *field = v.trim().trim_start_matches(['=', '+']).to_string();
-            }
-        }
+        set_texts(s, &def.properties);
     } else {
         let d = segment_mut(prj, seg).and_then(|s| s.devices.iter_mut().find(|d| d.id == id)).ok_or_else(|| tr("Unknown segment").to_string())?;
         d.definition = def.key.clone();

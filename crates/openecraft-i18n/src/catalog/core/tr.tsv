@@ -134,6 +134,7 @@ An escape route has at least two points	Bir kaçış yolunun en az iki noktası 
 An escape route is {} to {} mm wide; a wider one is an open area or several routes	Bir kaçış yolu {} ila {} mm genişliğindedir; daha geniş olan bir panik önleme alanı veya birkaç yoldur
 An observer has to stand in the floor plan of {}	Bir gözlemci {} kat planı içinde durmalıdır
 An option cannot hide all pages	Bir seçenek tüm sayfaları gizleyemez
+An outline has 3 to {} corners, not {}	Bir dış hattın 3 ile {} arasında köşesi olur, {} değil
 Analog input module	Analog giriş modülü
 Analog output module	Analog çıkış modülü
 Analysis	Analiz
@@ -442,6 +443,7 @@ Cores and cross-section	Damarlar ve kesit
 Cores used	Kullanılan damarlar
 Cores × cross-section	Damar × kesit
 Corner on page {} does not fit its wires: it needs one wire in each of its two directions and no connection point there	Sayfa {} üzerindeki köşe tellerine uymuyor: iki yönünün her birinde bir tel gerekir ve orada bağlantı noktası olmamalı
+Corner radius (mm)	Köşe yarıçapı (mm)
 Corridor	Koridor
 Counter contact NC	Sayaç kontağı NK
 Counter contact NC, cam operated	Sayaç kontağı NK, kam tahrikli
@@ -456,6 +458,7 @@ Cover sheet {} draws the built-in layout – {} ({} › {}, command edit_cover_l
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Kapak sayfası, içindekiler, fonksiyon ve konumlu şema sayfaları, cihaz listesi, malzeme listesi, klemens ve kablo şemaları
 Create projects	Proje oluştur
 Creation date	Oluşturma tarihi
+Cross fitting	Haç rakor
 Cross reference display	Çapraz referans gösterimi
 Cross-section of the motor circuit	Motor devresinin kesiti
 Cross-section {} carries {} A, less than the {} A of {}	{} kesiti {} A taşıyor, {} A gerektiren {} için yetersiz
@@ -483,6 +486,7 @@ Customer phone	Müşteri telefonu
 Customs tariff number	Gümrük tarife numarası
 Cut length (m)	Kesim uzunluğu (m)
 Cut length (mm)	Kesim uzunluğu (mm)
+Cutout legend	Kesim listesi
 Cylinder	Silindir
 Cylinder, double-acting	Silindir, çift etkili
 Cylinder, single-acting	Silindir, tek etkili
@@ -637,6 +641,7 @@ Edit project data	Proje verilerini düzenle
 Edit the library	Kitaplığı düzenle
 Efficiency	Verim
 Efficiency class	Verimlilik sınıfı
+Elbow fitting	Dirsek rakor
 Electrical data	Elektriksel veriler
 Electrical device	Elektrik cihazı
 Electrical endurance (operating cycles)	Elektriksel ömür (anahtarlama çevrimi)
@@ -725,7 +730,6 @@ Fan 3-phase	Fan 3 fazlı
 Fan 3-phase, 6 terminals	Fan 3 fazlı, 6 bağlantı ucu
 Feeder 1	Fider 1
 Feeder 2	Fider 2
-Ferrule	Kablo yüksüğü
 Ferrule from	Başlangıçta yüksük
 Ferrule to	Bitişte yüksük
 Ferrule {} mm² {}	Yüksük {} mm² {}
@@ -792,6 +796,7 @@ Foundation earth electrode	Temel topraklaması
 Frame size	Yapı boyutu
 Free	Serbest
 Free air (mm)	Serbest hava (mm)
+Free outline	Serbest dış hat
 Free run	Serbest döşeme
 FreeCAD panel layout (macro, .FCStd)	FreeCAD pano yerleşimi (makro, .FCStd)
 Freestanding on posts	Direkler üzerinde arazi tipi
@@ -901,6 +906,7 @@ Heating (W)	Isıtma (W)
 Heating element	Isıtıcı eleman
 Heating element three-phase	Üç fazlı ısıtıcı eleman
 Heating, ventilation and air conditioning	Isıtma, havalandırma ve iklimlendirme
+Height (mm)	Yükseklik (mm)
 Height of the room	Odanın yüksekliği
 Hertz	Hertz
 Hexagon	Altıgen
@@ -917,6 +923,7 @@ Hip roof	Kırma çatı
 Hold-up time	Şebeke kesintisi köprüleme süresi
 Holding power	Tutma gücü
 Holds both sides of a merge conflict of git	Bir git birleştirme çakışmasının iki tarafını da içeriyor
+Holes	Delikler
 Horizontal, above the floor	Yatay, zeminin üstünde
 Horizontal, below the ceiling	Yatay, tavanın altında
 Horn (NFPA)	Korna (NFPA)
@@ -1174,7 +1181,6 @@ Main contacts 3-pole NC	Ana kontaklar 3 kutuplu NK
 Main contacts 3-pole, automatic tripping	Ana kontaklar 3 kutuplu, otomatik açmalı
 Main contacts 4-pole	Ana kontaklar 4 kutuplu
 Main distribution board	Ana dağıtım panosu
-Main function	Ana fonksiyon
 Main function with contact image	Kontak görüntülü ana fonksiyon
 Main functions	Ana fonksiyonlar
 Main switch	Ana şalter
@@ -1194,7 +1200,6 @@ Make the drawing on page {} a pair cross-reference of the function on page {}	{}
 Maker's enclosure models	Üreticinin pano modelleri
 Manage project access	Proje erişimini yönet
 Manifold	Manifold
-Manual	Kılavuz
 Manual switch NC	El şalteri NK
 Manual switch NC, latching	El şalteri NK, kalıcı
 Manual switch NO	El şalteri NA
@@ -1355,6 +1360,8 @@ No client number is left for this working copy	Bu çalışma kopyası için iste
 No connection between {} and {}	{} ile {} arasında bağlantı yok
 No devices to add to the single-line diagram	Tek hat şemasına eklenecek cihaz yok
 No document embedded - choose a file in the page properties	Gömülü belge yok - sayfa özelliklerinde bir dosya seçin
+No enclosure has a hole or a cutout	Hiçbir panoda delik veya kesim yok
+No enclosure in the panel layout yet.	Pano yerleşiminde henüz pano yok.
 No free place for a cable gland on the faces the cable can leave through: make room or add a cable entry flange	Kablonun çıkabileceği yüzeylerde rakor için boş yer yok: yer açın veya bir kablo giriş flanşı ekleyin
 No furniture and no task area {}	Mobilya ve görev alanı {} yok
 No identifying letter for the device tag.	Cihaz etiketi için tanıtıcı harf yok.
@@ -2173,6 +2180,7 @@ Stop category	Durdurma kategorisi
 Storage temperature range	Depolama sıcaklığı aralığı
 Storeroom	Depo
 Straight	Düz
+Straight fitting	Düz rakor
 Straight through from {} to {}, across from {} to {} and from {} to {}	Düz {} ile {} arasında, enine {} ile {} ve {} ile {} arasında
 Strain relief	Çekme kuvveti giderici
 Stretched	Uzatılmış
@@ -2251,6 +2259,7 @@ Symbol {} of the standard {} joins its connection points in another way than the
 Symbols as single lines and texts instead of blocks with their device tags and connection points as attributes	Semboller, cihaz etiketleri ve bağlantı noktaları öznitelik olan bloklar yerine tek tek çizgiler ve metinler olarak
 Symbols {} and {} have the same item number {}	{} ve {} sembolleri aynı {} öğe numarasına sahip
 Syntax error in the formula at {}	Formülde {} konumunda sözdizimi hatası
+T fitting	T rakor
 T-junction on page {} does not fit its wires: it needs one wire in its direction, two across and no connection point there	Sayfa {} üzerindeki T parçası tellerine uymuyor: yönünde bir tel, enine iki tel gerekir ve orada bağlantı noktası olmamalı
 Tabloid landscape	Tabloid yatay
 Tachometer	Takometre
@@ -2338,11 +2347,13 @@ The drawing has more than one symbol (block OEC_SYMBOL)	Çizimde birden fazla se
 The drawing has more than {} MB	Çizim {} MB'den büyük
 The drawing has more than {} objects	Çizimde {} nesneden fazlası var
 The drawing has more than {} points	Çizimde {} noktadan fazlası var
+The drawing has no closed outline	Çizimde kapalı dış hat yok
 The drawing of page {} cannot be read: {}	{} sayfasının çizimi okunamıyor: {}
 The drawing of {} sheets is larger than the drawing area of the page: the option to fit scales it down	{} sayfanın çizimi sayfanın çizim alanından büyük: sığdırma seçeneği onu küçültür
 The drawing refers to the block {}, which it does not define	Çizim, tanımlamadığı {} bloğuna başvuruyor
 The embedded copy of the reference drawing is damaged	Referans çiziminin gömülü kopyası hasarlı
 The embedded document {} is damaged	Gömülü belge {} hasarlı
+The exception for Ø{} needs a drill, on a punching machine a round punch: T{} is none	Ø{} istisnası bir matkap, zımbalama makinesinde yuvarlak bir zımba gerektirir: T{} böyle bir takım değil
 The export profile {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Dışa aktarma profili {}, {} standardından geliyor: projeninkini değiştirmek için onu standarttan kaldırın veya standardı listeden çıkarın
 The eyes of an observer are at least 300 mm above the floor and below the ceiling at {} mm	Bir gözlemcinin gözleri tabandan en az 300 mm yukarıda ve tavanın {} mm altındadır
 The file holds no symbols: export the symbol library itself in EPLAN	Dosyada sembol yok: EPLAN'da sembol kütüphanesinin kendisini dışa aktarın
@@ -2379,12 +2390,14 @@ The key {} is written more than once	{} anahtarı birden fazla kez yazılmış
 The kind of the devices drawn as {} in floor plans: they stand in their rooms as device connection boxes	Kat planlarında {} olarak çizilen cihazların türü: odalarında cihaz bağlantı kutusu olarak dururlar
 The labeling scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Etiketleme şeması {}, {} standardından geliyor: projeninkini değiştirmek için onu standarttan kaldırın veya standardı listeden çıkarın
 The last page cannot be deleted	Son sayfa silinemez
+The layer {} has two colours	{} katmanının iki rengi var
 The letter code scheme needs a name	Harf kodu düzeninin bir adı olmalıdır
 The levels of multi-level terminals: terminals with the same number were put on levels in their order	Çok katlı klemenslerin katları: aynı numaralı klemensler sıralarına göre katlara yerleştirildi
 The library files could not be applied: {}	Kütüphane dosyaları uygulanamadı: {}
 The library holds {} macros; name one	Kütüphanede {} makro var; birinin adını verin
 The light transmittance of a glass is above 0 and at most 1	Bir camın ışık geçirgenliği 0'ın üzerinde ve en çok 1'dir
 The lighting of an office floor: an open-plan office, a corridor and a meeting room with their uses, LED panels with a light distribution of their own and downlights as the fields the Lighting area arranges for the illuminance each use asks for; the lux map of the level, the report of the rooms with what they ask for and reach, the luminaires on the installation plan.	Bir ofis katının aydınlatması: kullanımlarıyla bir açık plan ofis, bir koridor ve bir toplantı odası, kendi ışık dağılımlı LED paneller ve her kullanımın istediği aydınlık şiddeti için Aydınlatma alanının düzenlediği alanlar olarak spot armatürler; seviyenin lüks haritası, odaların istediği ve ulaştığı değerlerle raporu, kurulum planındaki armatürler.
+The limit diameter is not a length	Sınır çapı bir uzunluk değil
 The lock {} was left by a program that stopped and was taken over	Durmuş bir programın bıraktığı {} kilidi devralındı
 The loop does not end within a cycle	Döngü bir çevrim içinde sonlanmıyor
 The luminaire can hang 0 to {} mm below the ceiling	Armatür tavanın 0 ila {} mm altında asılabilir
@@ -2410,6 +2423,7 @@ The operation journal cannot be written ({}): {}	İşlem günlüğü yazılamıy
 The operation journal stopped: its lines are not written	İşlem günlüğü durdu: satırları yazılmıyor
 The option needs a name	Seçenek için bir ad gerekli
 The outer walls of a room are 0 to 2000 mm thick	Bir odanın dış duvarları 0 ila 2000 mm kalınlığındadır
+The outline encloses no area	Dış hat hiçbir alanı çevrelemiyor
 The outline of region {} on page {} crosses itself	{} bölgesinin (sayfa {}) dış hattı kendini kesiyor
 The outline of the region crosses itself	Bölgenin dış hattı kendini kesiyor
 The outline of the region encloses no area	Bölgenin dış hattı hiçbir alanı çevrelemiyor
@@ -2437,6 +2451,7 @@ The project folder holds a backup of {}: {}	Proje klasöründe {} tarihli bir ye
 The project folder is too large for the daily backup (more than {} MB)	Proje klasörü günlük yedek için çok büyük ({} MB üzerinde)
 The project has no panel layout	Projede pano yerleşimi yok
 The project has no report blocks	Projede rapor bloğu yok
+The project has several enclosures: name one	Projede birden fazla pano var: birini belirtin
 The project is in file format {}, written by a newer version of OpenECraft; this version ({}) opens file formats up to {}. Update OpenECraft to open it.	Proje {} dosya biçiminde, OpenECraft'ın daha yeni bir sürümüyle yazılmış; bu sürüm ({}) {} dosya biçimine kadar olan dosya biçimlerini açar. Açmak için OpenECraft'ı güncelleyin.
 The project is in the older file format {}: upgrade it first	Proje eski dosya biçimi {} içinde: önce yükseltin
 The project name must not contain these characters: {}	Proje adı şu karakterleri içeremez: {}
@@ -2466,6 +2481,7 @@ The revision style chosen is in no standard of the project any more and does not
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	Pano dizilimi ve pompalarıyla oda: panoların tavanlarındaki kablo rakorlarından beslenen pompa motorları, zeminde duran bir pompa ve tank, duvarda küresel vanalar ve bir manometre, ve duvardaki boru güzergâhı boyunca 3D olarak döşenen su devresinin DN25 boruları.
 The scale must be greater than 0	Ölçek 0’dan büyük olmalıdır
 The separator of join stays its first argument	join ayırıcısı ilk bağımsız değişkeni olarak kalır
+The sides of the outline cross or touch each other	Dış hattın kenarları kesişiyor veya birbirine değiyor
 The simulation stopped at {} s in the step {}: the circuit and the program of the PLC have too much to compute. Wait for a shorter time or give the PLC a longer cycle	Simülasyon {} s anında {} adımında durdu: devrenin ve PLC programının hesaplayacağı çok fazla şey var. Daha kısa bekleyin veya PLC'ye daha uzun bir çevrim verin
 The slanted walls of {} rooms: they got corners at right angles	{} odanın eğik duvarları: dik açılı köşeler aldılar
 The subproject needs a name	Alt proje için bir ad gerekli
@@ -2512,6 +2528,7 @@ This format needs a page	Bu biçim bir sayfa gerektirir
 This is subproject {} of {}	Bu, {1} projesinin {0} alt projesidir
 This project is not a subproject	Bu proje bir alt proje değil
 Thousand circular mils	Bin dairesel mil
+Threads	Dişler
 Through hole	Geçiş deliği
 Through hole with nut	Somunlu geçiş deliği
 Through-beam receiver, 3-wire	Karşılıklı tip alıcı, 3 telli
@@ -2581,6 +2598,7 @@ Tubes	Tüpler
 Tubing	Tüpler
 Tubing / piping list	Tüp / boru listesi
 Tubing {}	Tüp {}
+Turn (°)	Dönüş (°)
 Turned once (quarter landing)	Bir kez dönen (köşe sahanlığı)
 Turned twice (two quarter landings)	İki kez dönen (iki köşe sahanlığı)
 Twin ferrule	İkiz yüksük
@@ -2692,6 +2710,7 @@ Wattmeter, recording	Vatmetre, kaydedici
 Wavemeter	Dalga ölçer
 Wearing part	Aşınan parça
 Weld stud	Kaynak saplaması
+Weld studs	Kaynak saplamaları
 Wetted material	Akışkanla temas eden malzeme
 What dirt leaves of the daylight on the glass is above 0 and at most 1	Camdaki kirin gün ışığından bıraktığı pay 0'ın üzerinde ve en çok 1'dir
 What the floor plan sheets draw beside their rooms, such as legends and notes	Kat planı sayfalarının odalarının yanına çizdikleri, örneğin lejantlar ve notlar
@@ -2737,6 +2756,8 @@ Wrong number of values for {}	{} için yanlış sayıda değer
 XLPE / EPR (90 °C)	XLPE / EPR (90 °C)
 Year of construction	Üretim yılı
 Zener diode	Zener diyot
+\"{}\" is no exception: a diameter and a tool, e.g. 4.1 T4	\"{}\" bir istisna değil: bir çap ve bir takım, ör. 4.1 T4
+\"{}\" is not a file name	\"{}\" bir dosya adı değil
 above	üstte
 accepted	kabul edildi
 added	eklendi
@@ -2895,6 +2916,7 @@ yellow	sarı
 {} from the right	{} – sağdan
 {} frozen routes changed their length	{} dondurulmuş güzergâhın uzunluğu değişti
 {} further placements repaired	{} ek yerleştirme onarıldı
+{} has an unknown placeholder. Known are: {}	{} bilinmeyen bir yer tutucu içeriyor. Bilinenler: {}
 {} has neither a light distribution nor a luminous flux	{} öğesinin ne ışık dağılımı ne de ışık akısı var
 {} has no MTTFd, B10d, PL or PFHd	{} için MTTFd, B10d, PL veya PFHd yok
 {} has no door or window {}	{0} içinde {1} kapısı veya penceresi yok
@@ -3038,6 +3060,8 @@ yellow	sarı
 {}: PV arrays {} and {} lie over each other	{}: PV dizileri {} ve {} üst üste biniyor
 {}: \"{}\" is not one of {}	{}: \"{}\", {} değerlerinden biri değil
 {}: a TT system needs a residual current device	{}: TT sistemi bir kaçak akım koruma cihazı gerektirir
+{}: a layer name has at most {} characters	{}: katman adı en çok {} karakterdir
+{}: a layer name has only letters A to Z, digits and the characters _ - $ .	{}: katman adında yalnızca A ile Z arası harfler, rakamlar ve _ - $ . karakterleri bulunur
 {}: a shield is drawn, but the cable is set to have none	{}: bir ekran çizilmiş, ancak kablo ekransız olarak ayarlı
 {}: a terminal number with a level is set by set_terminal, the terminals table or the properties of the editor	{}: katlı bir klemens numarası set_terminal, klemens tablosu ya da düzenleyici özellikleriyle ayarlanır
 {}: a wire of {} mm² is thicker than the connection point takes (at most {} mm²)	{}: {} mm² tel, bağlantı noktasının aldığından kalın (en fazla {} mm²)
@@ -3079,6 +3103,7 @@ yellow	sarı
 {}: fault current {} A at {} does not disconnect within {} s (needs {} A)	{}: {} A arıza akımı ({} noktasında) {} s içinde açma yapmıyor ({} A gerekli)
 {}: function definition {} declares no pairs that fit the connection points, the potential stops there	{}: {} fonksiyon tanımı bağlantı noktalarına uyan çift bildirmiyor, potansiyel orada durur
 {}: function texts differ in the single-line diagram and the schematic	{}: fonksiyon metinleri tek hat şeması ile şemada farklı
+{}: holding tabs of {} mm cannot hold the piece of this cutout, it comes loose	{}: {} mm tutma köprüleri bu kesimin parçasını tutamaz, parça serbest kalır
 {}: hole of {} is too close to the cutout of {} on the {}	{0}: {1} deliği, {3} üzerindeki {2} kesimine çok yakın
 {}: hole of {} on the {} lies in a restricted cut-out area	{0}: {2} üzerindeki {1} deliği kesim yasak alanında
 {}: hole Ø{} of {} on the {} is {} mm from the edge, at least {} mm required	{0}: {2} üzerindeki {1} Ø{3} deliği kenardan {4} mm uzakta, en az {5} mm gerekli
@@ -3161,6 +3186,7 @@ yellow	sarı
 {}: the busbar system with {} bars joins {} conductors ({}): short circuit	{}: {} baralı bara sistemi {} iletkeni birleştiriyor ({}): kısa devre
 {}: the busbar {} of earth electrode {} does not exist	{0}: topraklama elektrodu {2} için {1} barası yok
 {}: the class {} has the letter code {} in {}	{}: {} sınıfının harf kodu {} ({})
+{}: the colour is a number from 1 to 255	{}: renk 1 ile 255 arasında bir sayıdır
 {}: the constraint {} ({}) names an item or a point that does not exist	{}: {} kısıtı ({}) var olmayan bir öğeyi veya noktayı gösteriyor
 {}: the constraint {} ({}) of {} is off by {}	{}: {} kısıtı ({}), {} için {} sapıyor
 {}: the cutout for {} reaches over the joint between the door leaves and is cut by hand	{}: {} için kesim kapı kanatları arasındaki ek yerinin üzerine taşıyor ve elle yapılır
@@ -3183,6 +3209,7 @@ yellow	sarı
 {}: the history does not show that the project's state was made from the one in the master library ({}). Sending it overwrites that state for everyone	{}: geçmiş, projedeki durumun ana kitaplıktakinden ({}) yapıldığını göstermiyor. Gönderim bu durumu herkes için değiştirir
 {}: the history of the project cannot be read whole, and the project may have removed the item. It is taken only when you choose it	{}: projenin geçmişi tam olarak okunamıyor ve proje öğeyi kaldırmış olabilir. Yalnızca seçtiğinizde alınır
 {}: the labels of the two symbols differ	{}: iki sembolün etiketleri farklı
+{}: the layer has no name	{}: katmanın adı yok
 {}: the lightning protection has no earth electrode	{}: yıldırımdan korunmanın topraklama elektrodu yok
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}: yıldırımdan korunmanın boyunca uzanacağı duvarlar yok: binada oda veya çatı yok
 {}: the module {} of PV array {} has no electrical data	{0}: PV dizisi {2} içindeki {1} modülünün elektrik verisi yok
@@ -3234,6 +3261,7 @@ yellow	sarı
 {}: {} is too large (at most {})	{}: {} çok büyük (en fazla {})
 {}: {} is {} … {} mm above the floor, allowed {} … {} mm	{}: {} zeminden {} … {} mm yukarıda, izin verilen {} … {} mm
 {}: {} kg on the {} exceed its load of {} kg	{0}: {2} üzerindeki {1} kg, {3} kg taşıma yükünü aşıyor
+{}: {} leaves up to {} mm of the outline in a corner or a narrow place, to be finished by hand	{}: {}, bir köşede veya dar bir yerde dış hattın {} mm kadarını bırakır, elle bitirilmeli
 {}: {} lets through {} A²s at {} kA, the busbar system {} withstands {} A²s	{}: {} cihazı {} A²s enerjiyi {} kA'de geçiriyor, {} bara sistemi {} A²s dayanıyor
 {}: {} lies in a restricted placing area of the {}	{0}: {1}, {2} üzerinde yerleştirme yasak alanında
 {}: {} lx, {}	{}: {} lx, {}
@@ -3260,6 +3288,8 @@ yellow	sarı
 {}: {} values of undefined properties	{}: tanımlanmamış özelliklere ait {} değer
 {}: {} wires end there, the connection point takes {}	{}: orada {} tel bitiyor, bağlantı noktası {} alıyor
 {}: {}× {} placed, assigned parts provide {}	{}: {}× {} yerleştirildi, atanan parçalar {} sağlıyor
+{}: Ø{} with {}	{}: Ø{}, {} ile
 {}{} has to be reworked: {}	{}{} yeniden işlenmeli: {}
 {}{} is {} mm off its position (tolerance {} mm)	{}{} konumundan {} mm sapıyor (tolerans {} mm)
 ~ length assumed: no wire of the connector has a length	~ uzunluk varsayıldı: konnektörün hiçbir telinin uzunluğu yok
+Ø{} has two exceptions	Ø{} için iki istisna var

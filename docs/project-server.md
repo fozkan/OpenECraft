@@ -31,10 +31,10 @@ As a container: `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOKE
   may see (the access settings). Project managers edit the grants of a project
   (*Permissions*). Administrators get an *Administration* area: an overview (projects
   in use, open sessions, users per role, access settings), the sessions (the open ones
-  with their user, project, start, last activity, saves and locked pages, and the
+  with their user and profile, project, start, last activity, saves and locked pages, and the
   history of the ended ones with their duration and how they ended: closed, expired,
   signed out or user deleted), the users (role, projects, groups,
-  password), the access rights (access without sign-in, defined roles, grants) and the
+  profile, password), the access rights (access without sign-in, defined roles, grants) and the
   directories (Active Directory, LDAP, with a test of the connection and of a
   sign-in). *Inspection and test report* of a project shows its report for the
   inspection on site, made for a tablet or a phone: reviewers and editors enter the
@@ -174,7 +174,16 @@ As a container: `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOKE
   they are). Anonymous callers cannot use the name of an account. Managers of a project
   may add denials on it but only administrators lift them. User names have at most 64
   characters and no control characters; a new user needs a role, directory groups or a
-  grant in the access settings. Signing out closes the projects opened with that
+  grant in the access settings. Administrators can give an account a **profile** (full name,
+  code, phone, email): whoever works on the same project sees it in the *Project server*
+  pane (*Also in this project*) and in the notice of a refused lock or change, which names
+  everyone who holds something of it. Anonymous callers get the user names only. Users change their own
+  phone and email with *My contact data…* above the list of projects. *Projects…* of a user in the administration lists the
+  projects they may see, with their rights. *Import users…* in the
+  administration adds and changes accounts from a CSV file (a header and a user per line: name, role, projects,
+  groups, full_name, code, phone, email, password, provider): it first shows what each row does and takes
+  all of them or none. An empty cell keeps what the account has, an account that exists keeps its password, and
+  a user with the ID of a directory as `provider` signs in there, with the groups the directory names. Signing out closes the projects opened with that
   sign-in and releases their locks; deleting a user closes all of theirs. A failed
   sign-in answers `wrong user name or password` whichever of the two was wrong.
 - **Access control** (`access.json` in the data directory, `--access`): users sign in
@@ -334,7 +343,7 @@ As a container: `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOKE
   `GET /projects/{name}/inspection.xlsx?lang=de` (the report as an Excel workbook: a
   summary, the circuits and the sources),
   `POST /login` (`user` and `password`; `name` is taken for `user`, as on the parts
-  server), `POST /logout`, `GET /users`, `PUT|DELETE /users/{name}`, `GET|PUT /access`,
+  server), `POST /logout`, `GET|POST /users` (`POST`: accounts from a table, `{csv, apply}`), `PUT|DELETE /users/{name}`, `GET /users/{name}/projects`, `PUT /session/contact`, `GET|PUT /access`,
   `GET /directories`, `PUT|DELETE /directories/{id}`, `POST /directories/{id}/test`
   (administrators; the passwords of the service accounts are never sent back),
   `GET /sessions?limit=` (administrators: the open sessions and the last ended ones,
@@ -386,7 +395,7 @@ page; the values are shown as they are set.
 The privacy notice says what the page and the server do, in the language of the page:
 no cookies, no tracking, nothing loaded from other servers; the language, the settings
 of the page and the key of the session in the storage of the browser; the accounts
-(name, role, groups, the password as a hash); the failed sign-ins remembered for a
+(name, role, groups, profile, the password as a hash); the failed sign-ins remembered for a
 short time; who works on which project and when (sessions, locks, the latest ended sessions) and who changed a project last. What only the operator knows (who hosts the
 server, what a reverse proxy logs and for how long, whom to ask, as Article 13 GDPR
 asks for) is set in `privacy` and shown below it. Keep the texts true: a change that

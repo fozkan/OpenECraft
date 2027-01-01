@@ -277,7 +277,7 @@ fn check_interruption_directions(prj: &Project, idx: &Index) -> Vec<Issue> {
         return Vec::new();
     }
     let mut v = Vec::new();
-    for locs in idx.interruptions.values() {
+    for (_, locs) in idx.interruptions.iter().filter(|(name, _)| !idx.star_sources.contains_key(*name)) {
         let mut all = locs.clone();
         all.sort_by_key(|l| l.order(prj));
         let (first, last) = (all[0].page, all[all.len() - 1].page);
@@ -809,6 +809,11 @@ pub fn check(prj: &Project, idx: &Index, nl: &Netlist) -> Vec<Issue> {
         let label = &prj.pages[locs[0].page].symbols.iter().find(|s| s.id == locs[0].sym_id).unwrap().label;
         if locs.len() == 1 {
             v.push(openecraft_core::issue!(Severity::Warning, Some((locs[0].page, locs[0].sym_id)), "Interruption point '{}' has no counterpart", label).discriminated(""));
+        } else if let Some(sources) = idx.star_sources.get(name) {
+            // Sources alone refer to nothing.
+            for l in sources.iter().filter(|_| sources.len() == locs.len()) {
+                v.push(openecraft_core::issue!(Severity::Warning, Some((l.page, l.sym_id)), "Interruption point '{}' has no counterpart", label).discriminated(""));
+            }
         } else if prj.xref.interruptions == InterruptionMode::Pairs {
             // In pairs the last point of an odd number has no partner.
             if let Some(l) = locs.iter().find(|l| idx.interruption_targets(prj, name, l.sym_id).is_empty()) {

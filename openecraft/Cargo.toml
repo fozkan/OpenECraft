@@ -65,6 +65,8 @@ cc = { version = "1", features = ["parallel"] }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 env_logger = { workspace = true }
+# The manual in every language it is written in; the web editor has it in English (its size).
+openecraft-panes = { path = "../crates/openecraft-panes", features = ["manual-languages"] }
 # Not used by the code: these and `cc` above turn on features that other members of the
 # workspace turn on in the same crates. Cargo resolves the features for the packages it
 # builds, so without them `cargo build -p openecraft` after a build of the workspace

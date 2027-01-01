@@ -614,6 +614,15 @@ impl Builder<'_> {
         }
     }
 
+    /// A fitting with several arms: each passes to the first one connected.
+    fn branch(&mut self, s: &SymbolInst, arms: usize) {
+        let ports: Vec<Port> = (0..arms).filter_map(|i| self.port(s, i)).collect();
+        let Some((&a, others)) = ports.split_first() else { return };
+        let g = self.rate(&s.tag, self.medium(&[Some(a)]), FITTING, false);
+        self.plan.by_symbol.insert(s.id, Spot::Line(a.line));
+        self.plan.passages.extend(others.iter().map(|&b| Passage { symbol: s.id, a, b, g, pass: Pass::Open }));
+    }
+
     fn source(&mut self, s: &SymbolInst, pin: usize, pressure: Option<f64>, drives: Vec<usize>) {
         let Some(port) = self.port(s, pin) else { return };
         let medium = self.plan.lines[port.line].medium;
@@ -700,7 +709,8 @@ impl Builder<'_> {
                 let pass = ratings::number(self.prj, &s.tag, "device.operating_pressure").map_or(Pass::Open, Pass::Regulator);
                 self.passage(s, pass, FITTING, false);
             }
-            "fl_filter" | "fl_shutoff" | "fl_dryer" | "fl_lubricator" | "fl_cooler" | "fl_receiver" => self.passage(s, Pass::Open, FITTING, false),
+            "fl_filter" | "fl_shutoff" | "fl_dryer" | "fl_lubricator" | "fl_cooler" | "fl_receiver" | "fl_union" | "fl_elbow" => self.passage(s, Pass::Open, FITTING, false),
+            "fl_tee" | "fl_cross" => self.branch(s, def.pins.len()),
             // Whatever else shows the pressure of its line.
             _ => {
                 if let Some(port) = (0..def.pins.len()).find_map(|i| self.port(s, i)) {

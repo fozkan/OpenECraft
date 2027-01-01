@@ -383,6 +383,78 @@ fn a_back_end_without_links_draws_the_cross_reference_without_placing_them() {
     assert_eq!((without.linked, without.measured.get()), (0, 0));
 }
 
+/// Six points of one name on six pages: what the first draws with these settings, and its area.
+fn drawn_in_rows(columns: u32, limit: u32, change: impl Fn(&mut SymbolInst)) -> (Linked, R) {
+    let mut prj = Project::default();
+    for name in ["2", "3", "4", "5", "6"] {
+        let id = prj.new_id();
+        prj.pages.push(Page::new(id, name, "", PageKind::Schematic));
+    }
+    for (page, id) in prj.pages.iter_mut().zip(100..) {
+        page.symbols.push(SymbolInst { id, ..point(3, false) });
+    }
+    (prj.xref.interruption_columns, prj.xref.interruption_limit) = (columns, limit);
+    change(&mut prj.pages[0].symbols[0]);
+    let (def, idx) = (prj.symbol("intr").unwrap(), Index::build(&prj));
+    let s = &prj.pages[0].symbols[0];
+    let mut d = Linked::default();
+    draw_xref(&mut d, &prj, &idx, 0, &def, s);
+    (d, interruption_text_bounds(&prj, &idx, 0, &def, s).into_iter().find(|t| t.0 == IntrText::Xref).unwrap().1)
+}
+
+/// F07.3: one point per row, per column and as a matrix.
+#[test]
+fn cross_references_stand_in_a_line_in_a_column_or_in_a_matrix() {
+    let places = |d: &Linked| {
+        let (mut x, mut y): (Vec<i64>, Vec<i64>) = d.texts.iter().map(|(at, _)| ((at.x * 100.0) as i64, (at.y * 100.0) as i64)).unzip();
+        for v in [&mut x, &mut y] {
+            v.sort_unstable();
+            v.dedup();
+        }
+        (x.len(), y.len())
+    };
+    let width = |r: R| r.max.x - r.min.x;
+    let (line, line_area) = drawn_in_rows(0, 0, |_| {});
+    assert_eq!((line.texts.len(), line.links.len()), (1, 5), "one text with five links");
+    let (column, column_area) = drawn_in_rows(1, 0, |_| {});
+    assert_eq!((column.texts.len(), places(&column)), (5, (1, 5)));
+    let (matrix, matrix_area) = drawn_in_rows(2, 0, |_| {});
+    assert_eq!((matrix.texts.len(), places(&matrix)), (5, (2, 3)));
+    // The first reference stays at the place of the line, the rows run down from it.
+    assert!(column.texts[0].0.same(line.texts[0].0) && column.texts[4].0.y > column.texts[0].0.y);
+    assert!(width(column_area) < width(matrix_area) && width(matrix_area) < width(line_area));
+    for (d, area) in [(&column, column_area), (&matrix, matrix_area)] {
+        let targets: Vec<(usize, u64)> = d.links.iter().map(|&(_, page, id)| (page, id)).collect();
+        assert_eq!(targets, [(1, 101), (2, 102), (3, 103), (4, 104), (5, 105)], "each leads to its own point");
+        assert!(d.links.iter().all(|(r, ..)| area.expand(0.1).contains(r.min) && area.expand(0.1).contains(r.max)));
+    }
+    // As many as fit into one row stay one text.
+    assert_eq!(drawn_in_rows(5, 0, |_| {}).0.texts.len(), 1);
+}
+
+#[test]
+fn cross_references_above_the_conductor_run_up_and_turned_ones_beside_each_other() {
+    let (above, _) = drawn_in_rows(1, 0, |s| s.text_side = TextSide::Above);
+    assert!(above.texts[4].0.y < above.texts[0].0.y);
+    let (turned, _) = drawn_in_rows(1, 0, |s| s.xref_place = Some(TextPlace { offset: p(0.0, -20.0), anchor: Anchor::Left, angle: 90.0 }));
+    let (first, last) = (turned.texts[0].0, turned.texts[4].0);
+    assert!((first.y - last.y).abs() < 0.01 && last.x > first.x, "{first:?} {last:?}");
+}
+
+#[test]
+fn the_references_over_the_limit_are_drawn_as_their_number() {
+    let text = |columns, limit| drawn_in_rows(columns, limit, |_| {}).0.texts.into_iter().map(|t| t.1).collect::<Vec<_>>();
+    let all = text(1, 0);
+    assert_eq!(text(0, 2), [format!("{} {} +3", all[0], all[1])]);
+    assert_eq!(text(1, 2), [all[0].clone(), all[1].clone(), "+3".to_string()]);
+    assert_eq!((text(1, 5), text(1, 9)), (all.clone(), all));
+    assert_eq!(drawn_in_rows(1, 2, |_| {}).0.links.len(), 2, "the number leads nowhere");
+    let (one, area) = drawn_in_rows(0, 1, |_| {});
+    assert_eq!((one.texts.len(), one.links.len()), (1, 1));
+    let link = one.links[0].0;
+    assert!(link.max.x - link.min.x < (area.max.x - area.min.x) * 0.8, "not behind the only reference either");
+}
+
 /// Collects the texts and links of a drawing and counts the letters measured for them.
 #[derive(Default)]
 struct Linked {

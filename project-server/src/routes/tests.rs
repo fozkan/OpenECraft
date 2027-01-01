@@ -2,7 +2,7 @@ use super::*;
 use axum::body::Body;
 use axum::http::Request;
 use http_body_util::BodyExt;
-use openecraft_core::collab::ProjectMeta;
+use openecraft_core::collab::{Outcome, ProjectMeta, UserImport, UserImportResult};
 use openecraft_core::model::{Page, PageKind, Project};
 use serde::de::DeserializeOwned;
 use serde::Serialize;
@@ -227,7 +227,7 @@ async fn users_roles_and_projects() {
     let app = app(Some(TOKEN));
     // The server token creates the users.
     for (name, role, projects) in [("anna", ProjectRole::Editor, vec![]), ("vic", ProjectRole::Viewer, vec![]), ("eve", ProjectRole::Editor, vec!["Office".to_string()])] {
-        let req = UserUpdate { password: Some(format!("{name}-password")), role: Some(role), projects, groups: None };
+        let req = UserUpdate { password: Some(format!("{name}-password")), role: Some(role), projects, groups: None, profile: None };
         let (s, text) = with(&app, "PUT", &format!("/api/v1/users/{name}"), TOKEN, &req).await;
         assert!(s.is_success(), "{s} {text}");
     }
@@ -290,7 +290,7 @@ async fn users_roles_and_projects() {
 async fn sign_in(app: &Router, users: &[(&str, Option<ProjectRole>, &[&str])]) -> Vec<String> {
     let mut tokens = Vec::new();
     for (name, role, groups) in users {
-        let req = UserUpdate { password: Some(format!("{name}-password")), role: *role, projects: vec![], groups: Some(groups.iter().map(|g| g.to_string()).collect()) };
+        let req = UserUpdate { password: Some(format!("{name}-password")), role: *role, projects: vec![], groups: Some(groups.iter().map(|g| g.to_string()).collect()), profile: None };
         let (s, text) = with(app, "PUT", &format!("/api/v1/users/{name}"), TOKEN, &req).await;
         assert!(s.is_success(), "{s} {text}");
         let login = LoginRequest { user: name.to_string(), password: format!("{name}-password"), ..Default::default() };
@@ -461,14 +461,81 @@ async fn lock_errors_name_the_page_and_hide_other_sessions() {
 }
 
 #[tokio::test]
+async fn a_refused_lock_names_every_holder_with_the_profile_of_the_account() {
+    let app = app(Some(TOKEN));
+    let tokens = sign_in(&app, &[("anna", Some(ProjectRole::Editor), &[]), ("ben", Some(ProjectRole::Editor), &[]), ("carl", Some(ProjectRole::Editor), &[])]).await;
+    let profile = |full_name: &str, phone: &str| Some(Profile { full_name: full_name.into(), phone: phone.into(), ..Default::default() });
+    for (name, profile) in [("anna", profile("Anna Berg", " +49 30 1234 ")), ("ben", profile("Ben Roth", ""))] {
+        let (s, text) = with(&app, "PUT", &format!("/api/v1/users/{name}"), TOKEN, &UserUpdate { role: Some(ProjectRole::Editor), profile, ..Default::default() }).await;
+        assert!(s.is_success(), "{text}");
+    }
+    // An update without a profile (an older program) keeps it; one over two lines is refused.
+    let (_, text) = with(&app, "PUT", "/api/v1/users/anna", TOKEN, &UserUpdate { role: Some(ProjectRole::Editor), ..Default::default() }).await;
+    assert_eq!(serde_json::from_str::<ProjectUser>(&text).unwrap().profile.phone, "+49 30 1234");
+    let bad = UserUpdate { role: Some(ProjectRole::Editor), profile: profile("Anna\nBerg", ""), ..Default::default() };
+    assert_eq!(with(&app, "PUT", "/api/v1/users/anna", TOKEN, &bad).await.0, StatusCode::BAD_REQUEST);
+
+    let (_, text) = with(&app, "POST", "/api/v1/projects", &tokens[0], &CreateRequest { name: "Plant 1".into(), user: String::new(), project: two_pages() }).await;
+    let anna: Opened = serde_json::from_str(&text).unwrap();
+    let path = "/api/v1/projects/Plant%201";
+    let mut opened = Vec::new();
+    for token in &tokens[1..] {
+        opened.push(serde_json::from_str::<Opened>(&with(&app, "POST", &format!("{path}/open"), token, &OpenRequest::default()).await.1).unwrap());
+    }
+    let page = &anna.snapshot.project.pages[1];
+    for (session, token, target) in [(&anna.session, &tokens[0], Target::Project), (&opened[0].session, &tokens[1], Target::Page(page.id))] {
+        let (s, text) = with(&app, "POST", &format!("{path}/lock"), token, &LockRequest { session: session.clone(), targets: vec![target] }).await;
+        assert!(s.is_success(), "{text}");
+    }
+    let both = LockRequest { session: opened[1].session.clone(), targets: vec![Target::Page(page.id), Target::Project] };
+    let (s, text) = with(&app, "POST", &format!("{path}/lock"), &tokens[2], &both).await;
+    let answer: ApiError = serde_json::from_str(&text).unwrap();
+    assert_eq!((s, answer.code.as_deref()), (StatusCode::CONFLICT, Some(error_codes::LOCKED)));
+    assert_eq!(answer.error, format!("the project data is locked by anna (Anna Berg, +49 30 1234); page {} is locked by ben (Ben Roth)", page.name));
+
+    // Everyone who has the project open is told of everyone else.
+    let (_, text) = with(&app, "POST", &format!("{path}/status"), &tokens[2], &opened[1].session).await;
+    let people = serde_json::from_str::<Status>(&text).unwrap().people;
+    assert_eq!(people.iter().map(|p| (p.user.as_str(), p.profile.full_name.as_str())).collect::<Vec<_>>(), [("anna", "Anna Berg"), ("ben", "Ben Roth"), ("carl", "")]);
+    assert_eq!(opened[1].people, people);
+
+    // A save is told with its user: that is what a client names when it refuses an undo (`OthersSaves::who`).
+    let mut project = opened[0].snapshot.project.clone();
+    project.pages[1].description = "Changed by Ben".into();
+    let save = SaveRequest { session: opened[0].session.clone(), project, base_revision: opened[0].snapshot.revision, ..Default::default() };
+    let (s, text) = with(&app, "PUT", path, &tokens[1], &save).await;
+    assert!(s.is_success(), "{text}");
+    let (_, text) = with(&app, "POST", &format!("{path}/snapshot"), &tokens[2], &opened[1].session).await;
+    let last = serde_json::from_str::<Snapshot>(&text).unwrap().saves.pop().unwrap();
+    assert_eq!((last.user.as_str(), last.targets), ("ben", vec![Target::Page(page.id)]));
+}
+
+#[tokio::test]
+async fn anonymous_callers_see_who_works_on_a_project_but_no_profile() {
+    let app = app(Some(TOKEN));
+    let anonymous = Policy::<ProjectRight> { anonymous: "viewer".into(), ..Default::default() };
+    assert!(with(&app, "PUT", "/api/v1/access", TOKEN, &anonymous).await.0.is_success());
+    let token = sign_in(&app, &[("anna", Some(ProjectRole::Editor), &[])]).await.remove(0);
+    let profile = Some(Profile { email: "anna@example.com".into(), ..Default::default() });
+    assert!(with(&app, "PUT", "/api/v1/users/anna", TOKEN, &UserUpdate { role: Some(ProjectRole::Editor), profile, ..Default::default() }).await.0.is_success());
+    let (s, text) = with(&app, "POST", "/api/v1/projects", &token, &CreateRequest { name: "Plant 1".into(), user: String::new(), project: two_pages() }).await;
+    assert_eq!(s, StatusCode::CREATED, "{text}");
+    let (s, text) = call(&app, "POST", "/api/v1/projects/Plant%201/open", None, serde_json::to_string(&OpenRequest { user: "guest".into() }).unwrap()).await;
+    assert!(s.is_success(), "{text}");
+    assert!(!text.contains("anna@example.com"), "{text}");
+    let people = serde_json::from_str::<Opened>(&text).unwrap().people;
+    assert_eq!(people.iter().map(|p| p.user.as_str()).collect::<Vec<_>>(), ["anna", "guest"]);
+}
+
+#[tokio::test]
 async fn user_names_passwords_and_the_last_administrator() {
     let app = app(None);
-    let admin = UserUpdate { password: Some("root-password".into()), role: Some(ProjectRole::Admin), projects: vec![], groups: None };
+    let admin = UserUpdate { password: Some("root-password".into()), role: Some(ProjectRole::Admin), projects: vec![], groups: None, profile: None };
     let _: ProjectUser = ok(&app, "PUT", "/api/v1/users/root", &admin).await;
     let login = LoginRequest { user: "root".into(), password: "root-password".into(), ..Default::default() };
     let (_, text) = call(&app, "POST", "/api/v1/login", None, serde_json::to_string(&login).unwrap()).await;
     let root = serde_json::from_str::<LoginResponse>(&text).unwrap().token;
-    let user = |password: &str| UserUpdate { password: Some(password.into()), role: Some(ProjectRole::Editor), projects: vec![], groups: None };
+    let user = |password: &str| UserUpdate { password: Some(password.into()), role: Some(ProjectRole::Editor), projects: vec![], groups: None, profile: None };
     assert_eq!(with(&app, "PUT", "/api/v1/users/a%20b", &root, &user("long-password")).await.0, StatusCode::BAD_REQUEST);
     assert_eq!(with(&app, "PUT", "/api/v1/users/weak", &root, &user("1")).await.0, StatusCode::BAD_REQUEST);
     // Without server token someone must stay able to manage the users.
@@ -481,7 +548,7 @@ async fn user_names_passwords_and_the_last_administrator() {
 #[tokio::test]
 async fn failed_sign_ins_are_throttled() {
     let app = app(None);
-    let admin = UserUpdate { password: Some("root-password".into()), role: Some(ProjectRole::Admin), projects: vec![], groups: None };
+    let admin = UserUpdate { password: Some("root-password".into()), role: Some(ProjectRole::Admin), projects: vec![], groups: None, profile: None };
     let _: ProjectUser = ok(&app, "PUT", "/api/v1/users/root", &admin).await;
     let login = |password: &str| serde_json::to_string(&LoginRequest { user: "root".into(), password: password.into(), ..Default::default() }).unwrap();
     for _ in 0..openecraft_auth::throttle::FREE_ATTEMPTS {
@@ -493,7 +560,7 @@ async fn failed_sign_ins_are_throttled() {
 #[tokio::test]
 async fn a_spoofed_client_address_does_not_avoid_the_throttle() {
     let app = router(AppState { trusted_proxies: openecraft_auth::TrustedProxies { addresses: vec![std::net::IpAddr::from([127, 0, 0, 1])], ..Default::default() }, ..state(None, false) });
-    let admin = UserUpdate { password: Some("root-password".into()), role: Some(ProjectRole::Admin), projects: vec![], groups: None };
+    let admin = UserUpdate { password: Some("root-password".into()), role: Some(ProjectRole::Admin), projects: vec![], groups: None, profile: None };
     let _: ProjectUser = ok(&app, "PUT", "/api/v1/users/root", &admin).await;
     let app = &app;
     let login = |spoofed: String, client: &'static str| async move {
@@ -663,7 +730,7 @@ async fn from(app: &Router, ip: [u8; 4], method: &str, uri: &str, body: &impl Se
 #[tokio::test]
 async fn open_servers_are_not_taken_over_from_outside() {
     let app = app(None);
-    let admin = UserUpdate { password: Some("intruder-password".into()), role: Some(ProjectRole::Admin), projects: vec![], groups: None };
+    let admin = UserUpdate { password: Some("intruder-password".into()), role: Some(ProjectRole::Admin), projects: vec![], groups: None, profile: None };
     assert_eq!(from(&app, [203, 0, 113, 9], "PUT", "/api/v1/users/intruder", &admin).await, StatusCode::FORBIDDEN);
     assert_eq!(from(&app, [203, 0, 113, 9], "PUT", "/api/v1/access", &Policy::<ProjectRight>::default()).await, StatusCode::FORBIDDEN);
     // The machine of the server sets up the first administrator.
@@ -673,7 +740,7 @@ async fn open_servers_are_not_taken_over_from_outside() {
 #[tokio::test]
 async fn clients_of_a_proxy_do_not_pass_as_the_machine_of_the_server() {
     let app = router(AppState { trusted_proxies: openecraft_auth::TrustedProxies { addresses: vec![std::net::IpAddr::from([127, 0, 0, 1])], ..Default::default() }, ..state(None, false) });
-    let admin = UserUpdate { password: Some("intruder-password".into()), role: Some(ProjectRole::Admin), projects: vec![], groups: None };
+    let admin = UserUpdate { password: Some("intruder-password".into()), role: Some(ProjectRole::Admin), projects: vec![], groups: None, profile: None };
     let req = Request::builder()
         .method("PUT")
         .uri("/api/v1/users/intruder")
@@ -750,7 +817,7 @@ async fn anonymous_callers_cannot_take_names_of_accounts() {
 async fn the_last_administrator_stays_also_by_grant_and_access_settings() {
     let app = app(None);
     let login = |name: &str| serde_json::to_string(&LoginRequest { user: name.into(), password: format!("{name}-password"), ..Default::default() }).unwrap();
-    let account = |role, password: &str| UserUpdate { password: Some(password.into()), role: Some(role), projects: vec![], groups: None };
+    let account = |role, password: &str| UserUpdate { password: Some(password.into()), role: Some(role), projects: vec![], groups: None, profile: None };
     let _: ProjectUser = ok(&app, "PUT", "/api/v1/users/root", &account(ProjectRole::Admin, "root-password")).await;
     let root = serde_json::from_str::<LoginResponse>(&call(&app, "POST", "/api/v1/login", None, login("root")).await.1).unwrap().token;
     // Access settings that take the administration from everybody are refused.
@@ -2200,4 +2267,81 @@ async fn a_name_the_data_directory_has_already_is_a_conflict() {
     assert!(answer.error.contains("something named 'Plant'"), "{text}");
     assert_eq!(std::fs::read_to_string(dir.join("Plant")).unwrap(), "a file");
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[tokio::test]
+async fn users_are_imported_from_a_table_together_or_not_at_all() {
+    let app = app(Some(TOKEN));
+    let anna = sign_in(&app, &[("anna", Some(ProjectRole::Editor), &["Site"])]).await.remove(0);
+    let import = |csv: &str, apply| UserImport { csv: csv.into(), apply };
+    let users = || async { serde_json::from_str::<Vec<ProjectUser>>(&with(&app, "GET", "/api/v1/users", TOKEN, &()).await.1).unwrap() };
+    let csv = "name;role;groups;full_name;phone;password\nanna;;;Anna Berg;123;other-password\nben;viewer;Planning|Site;Ben Roth;;ben-password\n";
+    // Only administrators, and a look changes nothing.
+    assert_eq!(with(&app, "POST", "/api/v1/users", &anna, &import(csv, true)).await.0, StatusCode::FORBIDDEN);
+    let look: UserImportResult = serde_json::from_str(&with(&app, "POST", "/api/v1/users", TOKEN, &import(csv, false)).await.1).unwrap();
+    assert_eq!(look.users.iter().map(|u| (u.row, u.outcome)).collect::<Vec<_>>(), [(2, Outcome::Changed), (3, Outcome::New)]);
+    assert!(!look.applied && users().await.len() == 1);
+    // A refused row (no password for a new local user, an unknown directory) keeps the whole table out.
+    let bad = format!("{csv}carl;viewer;;;;\n");
+    let refused: UserImportResult = serde_json::from_str(&with(&app, "POST", "/api/v1/users", TOKEN, &import(&bad, true)).await.1).unwrap();
+    assert!(!refused.applied && refused.users[2].outcome == Outcome::Refused && refused.users[2].error.contains("password"), "{refused:?}");
+    assert!(users().await.len() == 1 && users().await[0].profile.is_empty());
+    let unknown: UserImportResult = serde_json::from_str(&with(&app, "POST", "/api/v1/users", TOKEN, &import("name;provider\ndora;corp\n", true)).await.1).unwrap();
+    assert!(unknown.users[0].error.contains("corp"), "{unknown:?}");
+
+    let (s, text) = with(&app, "POST", "/api/v1/users", TOKEN, &import(csv, true)).await;
+    assert!(s.is_success() && serde_json::from_str::<UserImportResult>(&text).unwrap().applied, "{text}");
+    let all = users().await;
+    let ben = all.iter().find(|u| u.name == "ben").unwrap();
+    assert_eq!((ben.role, ben.groups.join(" ")), (Some(ProjectRole::Viewer), "Planning Site".to_string()));
+    let kept = all.iter().find(|u| u.name == "anna").unwrap();
+    assert_eq!((kept.role, kept.groups.join(" "), kept.profile.phone.as_str()), (Some(ProjectRole::Editor), "Site".to_string(), "123"));
+    // Anna is still signed in with her own password; her session comes with her profile.
+    let (s, text) = with(&app, "POST", "/api/v1/projects", &anna, &CreateRequest { name: "Plant 1".into(), user: String::new(), project: two_pages() }).await;
+    assert_eq!(s, StatusCode::CREATED, "{text}");
+    let (_, text) = with(&app, "GET", "/api/v1/sessions", TOKEN, &()).await;
+    assert_eq!(serde_json::from_str::<SessionList>(&text).unwrap().active[0].profile.full_name, "Anna Berg");
+}
+
+#[test]
+fn a_user_of_a_directory_is_imported_without_a_password() {
+    let mut server = Server { store: Store::in_memory(), sessions: Sessions::default(), users: Users::default(), access: AccessFile::in_memory(Default::default()), throttle: Throttle::default(), views: Views::default() };
+    server.users.set_admin("root", "root-password").unwrap();
+    server.access.config.directories.push(openecraft_auth::Directory { id: "corp".into(), ..Default::default() });
+    let change = |name: &str, password: Option<&str>, provider: &str| {
+        let c = AccountChange::of(name, UserUpdate { password: password.map(String::from), role: Some(ProjectRole::Viewer), ..Default::default() }).ok().unwrap();
+        AccountChange { provider: Some(provider.into()), ..c }
+    };
+    let user = server.change_account(&None, change("dora", None, "CORP")).ok().unwrap();
+    assert_eq!((user.provider.as_str(), user.role), ("corp", Some(ProjectRole::Viewer)));
+    assert!(server.change_account(&None, change("emil", Some("long-password"), "corp")).is_err(), "the directory keeps the password");
+    assert!(server.change_account(&None, change("root", None, "corp")).is_err(), "a local account is none of the directory");
+}
+
+#[tokio::test]
+async fn users_change_how_to_reach_them_and_administrators_see_their_projects() {
+    let app = app(Some(TOKEN));
+    let anna = sign_in(&app, &[("anna", Some(ProjectRole::Editor), &[])]).await.remove(0);
+    let named = UserUpdate { role: Some(ProjectRole::Editor), projects: vec!["Plant*".into()], profile: Some(Profile { full_name: "Anna Berg".into(), phone: "1".into(), ..Default::default() }), ..Default::default() };
+    assert!(with(&app, "PUT", "/api/v1/users/anna", TOKEN, &named).await.0.is_success());
+    for name in ["Plant 1", "Secret"] {
+        let (s, text) = with(&app, "POST", "/api/v1/projects", TOKEN, &CreateRequest { name: name.into(), user: "office".into(), project: two_pages() }).await;
+        assert_eq!(s, StatusCode::CREATED, "{text}");
+    }
+
+    let contact = Contact { phone: " 22 ".into(), email: "anna@example.com".into() };
+    let (s, text) = with(&app, "PUT", "/api/v1/session/contact", &anna, &contact).await;
+    assert!(s.is_success(), "{text}");
+    let user: ProjectUser = serde_json::from_str(&text).unwrap();
+    assert_eq!(user.profile, Profile { full_name: "Anna Berg".into(), code: String::new(), phone: "22".into(), email: "anna@example.com".into() });
+    assert_eq!((user.role, user.projects), (named.role, named.projects), "nothing else of the account");
+    assert_eq!(with(&app, "PUT", "/api/v1/session/contact", &anna, &Contact { phone: "1\n2".into(), ..Default::default() }).await.0, StatusCode::BAD_REQUEST);
+    assert_eq!(with(&app, "PUT", "/api/v1/session/contact", TOKEN, &contact).await.0, StatusCode::UNAUTHORIZED, "the server token is no user");
+
+    let (_, text) = with(&app, "GET", "/api/v1/users/Anna/projects", TOKEN, &()).await;
+    let list: Vec<UserProject> = serde_json::from_str(&text).unwrap();
+    assert_eq!(list.iter().map(|p| p.name.as_str()).collect::<Vec<_>>(), ["Plant 1"]);
+    assert!(list[0].rights.contains(&ProjectRight::EditPages) && !list[0].rights.contains(&ProjectRight::Administer));
+    assert_eq!(with(&app, "GET", "/api/v1/users/anna/projects", &anna, &()).await.0, StatusCode::FORBIDDEN);
+    assert_eq!(with(&app, "GET", "/api/v1/users/nobody/projects", TOKEN, &()).await.0, StatusCode::NOT_FOUND);
 }

@@ -162,6 +162,41 @@ fn the_direction_property_makes_a_point_incoming_or_outgoing_whatever_its_arrow(
     assert_eq!(targets(&prj, out1), [in2, out2]);
 }
 
+/// The acceptance of F07.3: two stars and a chain in one project.
+#[test]
+fn a_name_with_a_star_source_is_a_star_in_a_project_of_chains() {
+    use openecraft_core::references::STAR_PROPERTY;
+    let mut prj = Project::default();
+    for name in ["2", "3"] {
+        let id = prj.new_id();
+        prj.pages.push(Page::new(id, name, "", PageKind::Schematic));
+    }
+    let mut put = |page: usize, label: &str, y: f32, source: bool| {
+        let id = prj.new_id();
+        let mut s = SymbolInst { id, sym: "intr".into(), pos: p(100.0, y), rot: 3, label: label.into(), ..Default::default() };
+        if source {
+            s.values.insert(STAR_PROPERTY.into(), "true".into());
+        }
+        prj.pages[page].symbols.push(s);
+        id
+    };
+    let (a1, a2, a3) = (put(0, "A", 40.0, false), put(1, "A", 40.0, true), put(2, "A", 40.0, false));
+    let (b1, b2, b3, b4) = (put(0, "B", 80.0, true), put(1, "B", 80.0, false), put(2, "B", 90.0, false), put(2, "B", 80.0, true));
+    let (c1, c2, c3) = (put(0, "C", 120.0, false), put(1, "C", 120.0, false), put(2, "C", 120.0, false));
+    prj.xref.interruptions = InterruptionMode::Chain;
+    let targets = |prj: &Project, name: &str, me: u64| Index::build(prj).interruption_targets(prj, name, me).iter().map(|l| l.sym_id).collect::<Vec<_>>();
+    assert_eq!(targets(&prj, "A", a2), [a1, a3], "the source is not the first point");
+    assert_eq!((targets(&prj, "A", a1), targets(&prj, "A", a3)), (vec![a2], vec![a2]));
+    assert_eq!((targets(&prj, "B", b1), targets(&prj, "B", b4)), (vec![b2, b3], vec![b2, b3]), "two sources do not refer to each other");
+    assert_eq!((targets(&prj, "B", b2), targets(&prj, "B", b3)), (vec![b1, b4], vec![b1, b4]));
+    assert_eq!((targets(&prj, "C", c1), targets(&prj, "C", c3)), (vec![c2], vec![c2]), "the chain goes on as before");
+    // The value goes through the property as any other; without it the name is a chain again.
+    openecraft_core::tables::set_property(&mut prj, &openecraft_core::properties::Object::Function(a2), STAR_PROPERTY, "no").unwrap();
+    assert_eq!(targets(&prj, "A", a1), [a2]);
+    assert_eq!(targets(&prj, "A", a3), [a2]);
+    assert_ne!(targets(&prj, "A", a2), [a1, a3]);
+}
+
 #[test]
 fn a_chain_runs_on_from_the_first_page_and_back_from_the_last_whatever_the_arrows() {
     let mut prj = Project::default();

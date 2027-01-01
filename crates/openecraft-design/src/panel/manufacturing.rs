@@ -19,12 +19,12 @@ fn opening_distance(o: &Opening, q: crate::geom::P) -> f32 {
         return q.dist(o.center) - o.w / 2.0;
     }
     let l = o.local(q);
-    if o.shape.is_regular() {
+    if !o.is_rect() {
         // The nearest side; outside its corners the distance to the corner.
         let c: Vec<_> = o.corners().into_iter().map(|[x, y]| crate::geom::p(x as f32, -y as f32)).collect();
         let sides = || c.iter().enumerate().map(|(i, a)| (*a, c[(i + 1) % c.len()]));
         let off = sides().map(|(a, b)| crate::geom::dist_to_segment(l, a, b)).fold(f32::INFINITY, f32::min);
-        let inside = sides().all(|(a, b)| (b.x - a.x) * (l.y - a.y) - (b.y - a.y) * (l.x - a.x) <= 0.0);
+        let inside = crate::geom::inside_polygon(&c, l);
         return if inside { -off } else { off };
     }
     let dx = l.x.abs() - o.w / 2.0;

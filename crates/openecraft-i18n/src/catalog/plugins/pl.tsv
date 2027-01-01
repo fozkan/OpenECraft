@@ -86,6 +86,7 @@ Also what inactive project options switch off; these hits name their option	Tak�
 Altitude of the site in m	Wysokość miejsca instalacji w m n.p.m.
 Ambient temperature of the conductors in °C	Temperatura otoczenia przewodów w °C
 An object without a value of its own takes the value of the innermost region that contains it and has one	Obiekt bez własnej wartości przejmuje wartość najbardziej wewnętrznego obszaru, który go zawiera i ma wartość
+An outline is the shape and the size of the cutout	Obrys to kształt i rozmiar wycięcia
 An outline needs {} points at least	Obrys wymaga co najmniej {} punktów
 Anchor along the axis: free, start:<mm>, center:<mm>, end:<mm> or stretch:<mm>,<mm>	Zakotwiczenie wzdłuż osi: free, start:<mm>, center:<mm>, end:<mm> lub stretch:<mm>,<mm>
 Angle in degrees, counter-clockwise	Kąt w stopniach, przeciwnie do ruchu wskazówek zegara
@@ -99,6 +100,7 @@ Author (default: the signer of the project)	Autor (domyślnie: podpisujący proj
 Automatic hardware configuration: stations for CPUs and bus couplers, bus systems, cards to stations, slots, start addresses, point addresses, IP addresses and a line topology	Automatyczna konfiguracja sprzętowa: stacje dla CPU i sprzęgieł magistrali, systemy magistral, przypisanie kart do stacji, gniazda, adresy początkowe, adresy punktów, adresy IP i topologia liniowa
 AutomationML content	Zawartość AutomationML
 Back to the default rules first	Najpierw przywróć reguły domyślne
+Back to the default settings first	Najpierw powrót do ustawień domyślnych
 Back to the default strategy first	Najpierw przywróć strategię domyślną
 Back to the defaults first: no use, no required values	Najpierw z powrotem do wartości domyślnych: bez przeznaczenia, bez wymaganych wartości
 Back to the place above the project name	Powrót na miejsce nad nazwą projektu
@@ -179,6 +181,7 @@ Checks the project (errors, warnings, hints), or a part of it: pages, a structur
 Checks the project and explains its errors and warnings	Sprawdza projekt i wyjaśnia jego błędy i ostrzeżenia
 Chooses how wire ends are terminated: bare, with a ferrule or a crimped terminal; at a connection point, at all connection points of a device or for one wire only	Wybiera sposób zakończenia końców przewodów: goły, z tulejką lub zaciskaną końcówką; w punkcie przyłączenia, we wszystkich punktach przyłączenia urządzenia lub tylko dla jednego przewodu
 Chosen value	Wybrana wartość
+Circle of a tapped hole: both (tap drill as a hole, nominal diameter as a thread), core (only the tap drill) or nominal	Okrąg otworu gwintowanego: both (otwór pod gwint jako otwór, średnica nominalna jako gwint), core (tylko otwór pod gwint) lub nominal
 Class name	Nazwa klasy
 Class name, e.g. Control 24 V	Nazwa klasy, np. Sterowanie 24 V
 Class of the lightning protection system, 1 … 4 (I … IV; default III)	Klasa ochrony odgromowej, 1 … 4 (I … IV; domyślnie III)
@@ -227,6 +230,7 @@ Core designation to put it before; without it: at the end	Oznaczenie żyły, prz
 Corner points in metres	Punkty narożne w metrach
 Corner points on the mounting plate in mm	Punkty narożne na płycie montażowej w mm
 Corner radius of a rectangular cutout in mm	Promień narożnika prostokątnego wycięcia w mm
+Corners of a free cutout in mm from any point, x to the right and y down, e.g. 0,0; 60,0; 60,40; 20,40	Narożniki dowolnego wycięcia w mm od dowolnego punktu, x w prawo i y w dół, np. 0,0; 60,0; 60,40; 20,40
 Corners of the outline in mm, at least 3, e.g. 0,0 100,0 100,80	Narożniki obrysu w mm, co najmniej 3, np. 0,0 100,0 100,80
 Correction of the time estimate	Korekta szacowania czasu
 Cost of free air against ducts and routing paths	Koszt prowadzenia swobodnego w porównaniu z kanałami i ścieżkami prowadzenia
@@ -333,6 +337,7 @@ Diameter of a hole at both ends (0: none)	Średnica otworu na obu końcach (0: b
 Diameter of a round cutout, size across the flats of a hexagon or octagon, in mm	Średnica okrągłego wycięcia, rozmiar klucza sześciokąta lub ośmiokąta, w mm
 Diameter of the conductors, mm (default 8)	Średnica przewodów, mm (domyślnie 8)
 Diameter of the rod, mm (default 16)	Średnica iglicy, mm (domyślnie 16)
+Diameters made with a drill or round punch of another size, e.g. 4.1 T4; 22 T116; empty: none	Średnice wykonywane wiertłem lub okrągłym stemplem innej wielkości, np. 4.1 T4; 22 T116; puste: brak
 Dimension id	Id wymiaru
 Direction of the stem: left, right, up or down (default: from the wires there)	Kierunek trzonu: left, right, up lub down (domyślnie: według przewodów w tym miejscu)
 Direction of view in degrees, clockwise on the plan: 0 looks along x	Kierunek patrzenia w stopniach, na planie zgodnie z ruchem wskazówek zegara: 0 patrzy wzdłuż x
@@ -369,6 +374,7 @@ Draws a wire between two connection points, e.g. -K1:A1 to -S1:14 (#id:pin for a
 Draws a wire through two or more points	Rysuje przewód przez dwa lub więcej punktów
 Draws the wires in their colour on the schematic pages and in PDF / SVG export, or in black	Rysuje przewody w ich kolorze na stronach schematu i w eksporcie PDF / SVG lub na czarno
 Draws wires between free connection points of symbols that face each other, and to the free arms of T-junctions and corners	Rysuje przewody między wolnymi punktami przyłączenia symboli leżącymi naprzeciw siebie oraz do wolnych ramion trójników i narożników
+Drilling list of a sheet (CSV)	Lista otworów blachy (CSV)
 EMC classes of the cables (drive output, analogue, power, signal, shield) and the EMC problems	Klasy EMC kabli (wyjście napędu, analogowe, mocy, sygnałowe, ekran) i problemy EMC
 Each end of a dimension needs a place (x and y) or an item	Każdy koniec wymiaru wymaga miejsca (x i y) lub elementu
 Earth electrode: its name	Uziom: jego nazwa
@@ -383,6 +389,8 @@ Elements (Line, Rect, Text, Image) in mm from the top left corner of the title b
 Emergency lighting: escape routes, open areas and high-risk task areas	Oświetlenie awaryjne: drogi ewakuacyjne, strefy antypaniczne i stanowiska pracy o szczególnym zagrożeniu
 Enclosure (location, e.g. +CAB1)	Obudowa (miejsce montażu, np. +CAB1)
 Enclosure (location, e.g. +CAB1) whose settings change	Obudowa (miejsce montażu, np. +CAB1), której ustawienia się zmieniają
+Enclosure (location, e.g. +CAB1; default: all)	Obudowa (miejsce montażu, np. +CAB1; domyślnie: wszystkie)
+Enclosure (location, e.g. +CAB1; default: the only one of the project)	Obudowa (miejsce montażu, np. +CAB1; domyślnie: jedyna w projekcie)
 Enclosure it stands right of; empty to take it out of its line-up	Obudowa, z której prawej strony stoi; puste, aby wyjąć ją z szeregu
 Enclosure name (all if missing)	Nazwa obudowy (wszystkie, jeśli nie podano)
 Enclosure or room it goes before or after	Obudowa lub pomieszczenie, przed które lub za które trafia
@@ -405,6 +413,7 @@ Explains the circuits and devices of a page	Objaśnia obwody i urządzenia stron
 Exports the project in a format of list_exports; binary formats (dwg, jt) need an output file	Eksportuje projekt w formacie z list_exports; formaty binarne (dwg, jt) wymagają pliku wyjściowego
 Fabric: the share of the light it lets through in all, 0 to 1	Tkanina: udział światła, który przepuszcza w całości, od 0 do 1
 Fabric: the share that is openings, where the light goes straight on, 0 up to the transmittance	Tkanina: udział stanowiący otwory, przez które światło przechodzi prosto, od 0 do współczynnika przepuszczania
+Face (default: plate), door, left, right, rear, roof or bottom; door_left and door_right for the leaves of a double door; plane1, plane2, ... for the sheets of the mounting planes	Powierzchnia: plate (domyślnie), door, left, right, rear, roof lub bottom; door_left i door_right dla skrzydeł drzwi dwuskrzydłowych; plane1, plane2, ... dla blach płaszczyzn montażowych
 Face the plane is parallel to: plate, left, right, rear, roof or bottom (a swing frame: plate)	Powierzchnia, do której płaszczyzna jest równoległa: plate, left, right, rear, roof lub bottom (rama uchylna: plate)
 Face with the points, the mounting plate by default	Powierzchnia z punktami, domyślnie płyta montażowa
 Face: plate, door, left, right, rear, roof or bottom	Powierzchnia: plate, door, left, right, rear, roof lub bottom
@@ -414,6 +423,7 @@ Figure	Wskaźnik
 File to write (xlsx)	Plik do zapisania (xlsx)
 Files cannot be read here: give the content instead	Nie można tu odczytać plików: podaj zawartość
 Files cannot be written here: leave out the path to get the content	Tutaj nie można zapisywać plików: pomiń ścieżkę, aby otrzymać zawartość
+Files: dxf (default), dwg or csv	Pliki: dxf (domyślnie), dwg lub csv
 Finds and replaces text in a column of all (filtered) rows; without find the column is filled with the replacement	Znajduje i zastępuje tekst w kolumnie wszystkich (przefiltrowanych) wierszy; bez szukanego tekstu kolumna jest wypełniana zamiennikiem
 Finds text in the whole project: pages, device tags, function texts, free texts, wire numbers, terminals, cables, parts, descriptions and the values of defined properties	Wyszukuje tekst w całym projekcie: strony, oznaczenia urządzeń, teksty funkcji, teksty swobodne, numery przewodów, zaciski, kable, artykuły, opisy i wartości zdefiniowanych właściwości
 Finds the smallest regular field of luminaires of a part on the ceiling of a room that reaches the illuminance asked for, by calculating fields of rows and columns: the number of luminaires, the columns, the rows and their spacing (mm), the places in the floor plan of the room (x, z in mm) and what the room gets with them: the maintained illuminance on average and at the darkest point (lx), the uniformity, whether illuminance and uniformity are reached, the share of the luminous flux that is on the working plane and the power (W, W/m²). Luminaires on the walls stay and count. Changes nothing	Znajduje najmniejsze regularne pole opraw danego artykułu na suficie pomieszczenia, które osiąga wymagane natężenie oświetlenia, obliczając pola z rzędów i kolumn: liczbę opraw, kolumny, rzędy i ich rozstaw (mm), miejsca na rzucie pomieszczenia (x, z w mm) oraz to, co pomieszczenie dzięki nim uzyskuje: utrzymywane natężenie oświetlenia średnio i w najciemniejszym punkcie (lx), równomierność, czy natężenie oświetlenia i równomierność są osiągnięte, udział strumienia świetlnego, który trafia na płaszczyznę roboczą, oraz moc (W, W/m²). Oprawy na ścianach pozostają i są liczone. Niczego nie zmienia
@@ -477,6 +487,7 @@ Give a macro or the name of one the project has	Podaj makro lub nazwę makra pro
 Give either a page or a building and a level	Podaj stronę albo budynek i poziom
 Give either view or definition	Podaj albo view, albo definition
 Give only one of {}	Podaj tylko jedno z {}
+Give the corners of the outline or a drawing, not both	Podaj narożniki obrysu albo rysunek, nie oba
 Give the latitude and the longitude together	Podaj szerokość i długość geograficzną razem
 Give the latitude and the longitude: the reference point of the plot has none	Podaj szerokość i długość geograficzną: punkt odniesienia działki ich nie ma
 Give the month and the day together	Podaj miesiąc i dzień razem
@@ -522,6 +533,7 @@ Highest ambient temperature in °C	Najwyższa temperatura otoczenia w °C
 Highest device above the floor (0: not checked)	Najwyższe urządzenie nad podłogą (0: nie sprawdzane)
 Highest inside temperature in °C	Najwyższa temperatura wewnętrzna w °C
 Highest three-phase short-circuit current at the supply in kA	Największy trójfazowy prąd zwarciowy na zasilaniu w kA
+Holes without a tool of their size: none (milled, nibbled or left to the hand), smaller or bigger (the next drill or punch; not for threads)	Otwory bez narzędzia swojej wielkości: none (frezowane, nadkrawane lub wykonywane ręcznie), smaller lub bigger (następne mniejsze lub większe wiertło albo stempel; nie dla gwintów)
 Horizontal alignment: left, center or right	Wyrównanie poziome: left, center lub right
 Horizontal pitch of the pattern in mm	Rozstaw poziomy wzoru w mm
 Hose colour	Kolor węża
@@ -601,6 +613,7 @@ Item the second end follows, 0 for the face	Element, za którym podąża drugi k
 Item {} is in the panel layout: change it with set_panel_item or place_panel_device	Element {} znajduje się w zabudowie szafy: zmień go za pomocą set_panel_item lub place_panel_device
 Items drawn selected, which centre_view shows (in the editor: default the selection)	Elementy rysowane jako zaznaczone, które pokazuje centre_view (w edytorze: domyślnie zaznaczenie)
 Items of these kinds belong to the plant or to this project, whatever the standard: a change of the list must not change parts, connections or data	Elementy tych rodzajów należą do instalacji lub do tego projektu, niezależnie od normy: zmiana listy nie może zmieniać części, połączeń ani danych
+Its colour (AutoCAD colour index, 1 to 255)	Jej kolor (indeks koloru AutoCAD, od 1 do 255)
 Its name	Jego nazwa
 Join the device of the new tag when it exists: functions, parts and data go to it (default off)	Połącz z urządzeniem o nowym oznaczeniu, jeśli istnieje: funkcje, artykuły i dane przechodzą do niego (domyślnie wyłączone)
 Jumper number	Numer mostka
@@ -636,9 +649,15 @@ Language of the project texts and reports (a project language, default the sourc
 Language the project texts are written in, e.g. en	Język, w którym są pisane teksty projektu, np. en
 Larger round holes are milled, mm	Większe otwory okrągłe są frezowane, mm
 Largest difference between hole and tool, mm	Największa różnica między otworem a narzędziem, mm
+Largest difference of the next tool from the hole, mm	Największa różnica między następnym narzędziem a otworem, mm
 Latitude in degrees, north positive; give it with the longitude	Szerokość geograficzna w stopniach, północ dodatnia; podaj ją razem z długością geograficzną
 Latitude of the year without a file in degrees, north positive; without: that of the plot (with the longitude)	Szerokość geograficzna roku bez pliku w stopniach, północ dodatnia; bez: wartość działki (z długością geograficzną)
 Layer name	Nazwa warstwy
+Layer of the cutouts (placeholder {face})	Warstwa wycięć (symbol zastępczy {face})
+Layer of the holes (placeholders {face}, {diameter})	Warstwa otworów (symbole zastępcze {face}, {diameter})
+Layer of the outline of the sheet (placeholder {face})	Warstwa obrysu blachy (symbol zastępczy {face})
+Layer of the threads (placeholders {face}, {diameter}, {thread})	Warstwa gwintów (symbole zastępcze {face}, {diameter}, {thread})
+Layer of the weld studs (placeholders {face}, {diameter}, {thread})	Warstwa kołków do przyspawania (symbole zastępcze {face}, {diameter}, {thread})
 Layer to put it before; without it: at the end	Warstwa, przed którą ją umieścić; bez niej: na końcu
 Layers not to print, separated by commas (* for all)	Warstwy, które nie są drukowane, rozdzielone przecinkami (* dla wszystkich)
 Layers to hide, separated by commas (* for all)	Warstwy do ukrycia, rozdzielone przecinkami (* dla wszystkich)
@@ -655,6 +674,9 @@ Left side bayed (no side panel)	Lewa strona szeregowana (bez ściany bocznej)
 Length added at each cable end in metres	Naddatek na każdym końcu kabla w metrach
 Length added to each cable end in mm	Długość dodawana do każdego końca kabla w mm
 Length from the node to the device in metres	Długość od węzła do urządzenia w metrach
+Length from which an edge of a cutout gets one holding tab, mm	Długość, od której krawędź wycięcia otrzymuje jeden mostek podtrzymujący, mm
+Length from which an edge of a cutout gets three holding tabs, mm	Długość, od której krawędź wycięcia otrzymuje trzy mostki podtrzymujące, mm
+Length from which an edge of a cutout gets two holding tabs, mm	Długość, od której krawędź wycięcia otrzymuje dwa mostki podtrzymujące, mm
 Length in metres	Długość w metrach
 Length in metres (default from the node positions)	Długość w metrach (domyślnie z pozycji węzłów)
 Length inside an enclosure per end in metres	Długość wewnątrz obudowy na koniec w metrach
@@ -828,6 +850,9 @@ Moves the page before this page of its section (or of the section given)	Przenos
 Moves the section before this section of its parent (or of the parent given); it keeps its number unless that number is taken there (renumber with renumber_pages sections)	Przenosi sekcję przed tę sekcję jej sekcji nadrzędnej (lub podanej); sekcja zachowuje swój numer, chyba że jest tam już zajęty (przenumerowanie: renumber_pages sections)
 Moves, turns or resizes a piece of furniture of a room, lifts it off the floor (a shelf on a wall) or changes its name or its reflectance	Przesuwa, obraca lub zmienia rozmiar mebla w pomieszczeniu, unosi go nad podłogę (półka na ścianie) albo zmienia jego nazwę lub współczynnik odbicia
 Moves, turns or resizes a task area of a room, or changes its name, its height, its use or the values it has to reach	Przesuwa, obraca lub zmienia rozmiar obszaru zadania wzrokowego pomieszczenia albo zmienia jego nazwę, wysokość, przeznaczenie lub wartości, które musi osiągnąć
+NC data of a sheet (DWG)	Dane NC blachy (DWG)
+NC data of a sheet (DXF)	Dane NC blachy (DXF)
+NC data of all sheets (ZIP)	Dane NC wszystkich blach (ZIP)
 Nailboard layout of a harness: the branches from the common node to the connectors with length, direction, bundle diameter and pins, and the drawing scale	Układ deski montażowej wiązki: odgałęzienia od wspólnego węzła do złączy z długością, kierunkiem, średnicą wiązki i pinami oraz skala rysunku
 Name (default E1, E2, …)	Nazwa (domyślnie E1, E2, …)
 Name (default F1, F2, …)	Nazwa (domyślnie F1, F2, …)
@@ -844,6 +869,7 @@ Name of the check	Nazwa kontroli
 Name of the checkpoint	Nazwa punktu kontrolnego
 Name of the customer rule set to remove	Nazwa zestawu reguł klienta do usunięcia
 Name of the file with its extension (.ldt or .ies)	Nazwa pliku z rozszerzeniem (.ldt lub .ies)
+Name of the files without extension (placeholders {project}, {enclosure}, {face})	Nazwa plików bez rozszerzenia (symbole zastępcze {project}, {enclosure}, {face})
 Name of the frame	Nazwa ramki
 Name of the machine	Nazwa maszyny
 Name of the main earthing terminal	Nazwa głównej szyny uziemiającej
@@ -905,7 +931,6 @@ No device description {}	Brak opisu urządzenia {}
 No device group {}	Brak grupy urządzeń {}
 No dimension {}	Brak wymiaru {}
 No earth electrode {} in building {}	Brak uziomu {} w budynku {}
-No enclosure named {}	Brak obudowy o nazwie {}
 No entry for {} and {}	Brak wpisu dla {} i {}
 No freestanding PV array {}	Brak naziemnego pola PV {}
 No hose {}	Brak węża {}
@@ -1283,6 +1308,7 @@ Room {} exists already	Pomieszczenie {} już istnieje
 Room {} stands on no level of a building: an escape route belongs to a level	Pomieszczenie {} nie stoi na żadnym poziomie budynku: droga ewakuacyjna należy do poziomu
 Rotation in degrees clockwise: 0, 90, 180 or 270	Obrót w stopniach zgodnie z ruchem wskazówek zegara: 0, 90, 180 lub 270
 Rotation in degrees, counter-clockwise (90 reads from bottom to top)	Obrót w stopniach, przeciwnie do ruchu wskazówek zegara (90 czyta się od dołu do góry)
+Round holes and cutouts up to this diameter are holes, larger ones cutouts, mm (0: each as it is defined)	Okrągłe otwory i wycięcia do tej średnicy są otworami, większe wycięciami, mm (0: każde tak, jak jest zdefiniowane)
 Route the connections of moved items anew: shortest way with the fewest bends and crossings	Prowadź połączenia przesuniętych elementów na nowo: najkrótsza droga z najmniejszą liczbą załamań i skrzyżowań
 Route the wires in 3D as well (otherwise through the cable ducts)	Prowadź również przewody w 3D (w przeciwnym razie przez kanały kablowe)
 Routing rules, paths, reservations, frozen routes and cable shields	Reguły prowadzenia, trasy, rezerwacje, zamrożone trasy i ekrany kabli
@@ -1348,7 +1374,7 @@ Sets what the lighting calculation knows of a room: its use or a required illumi
 Sets whether a cable that leaves an enclosure and finds no free gland gets one of its size: in the roof for a device in the room, in the bottom for the field or a cabinet hanging on the wall (on by default)	Ustawia, czy kabel wychodzący z obudowy, który nie znajduje wolnej dławnicy, dostaje dławnicę swojego rozmiaru: w dachu dla urządzenia w pomieszczeniu, w dnie dla pola lub obudowy wiszącej na ścianie (domyślnie włączone)
 Settings levels	Poziomy ustawień
 Settings of the project resolved through the program default, company, workstation, user and project levels	Ustawienia projektu ustalane przez poziomy: domyślne programu, firma, stanowisko, użytkownik i projekt
-Shape of a cutout: rect, round, slot, hexagon or octagon	Kształt wycięcia: rect, round, slot, hexagon lub octagon
+Shape of a cutout: rect, round, slot, hexagon or octagon (a free one by outline or dxf)	Kształt wycięcia: rect, round, slot, hexagon lub octagon (dowolny przez outline lub dxf)
 Share of the capacity kept free in percent	Część pojemności pozostawiona wolna w procentach
 Share of the opening that frame and bars take, 0 to less than 1	Udział otworu, który zajmują rama i szprosy, od 0 do mniej niż 1
 Share of the wire's length from its start, 0 to 1	Udział długości przewodu od początku, od 0 do 1
@@ -1371,6 +1397,7 @@ Shows a table (devices, connections, terminals, cables, plugs, PLC, pages or par
 Shows a terminal strip: terminals in strip order with level, jumper and targets, the blocks on the rail and the jumpers	Wyświetla listwę zaciskową: zaciski w kolejności listwy z piętrem, mostkiem i celami, bloki na szynie oraz mostki
 Shows how wires cross and connect on the pages and whether moving items routes their connections anew, and changes those given	Pokazuje, jak przewody krzyżują się i łączą na stronach oraz czy przesuwanie elementów prowadzi ich połączenia na nowo, i zmienia podane wartości
 Shows one group of a view: the groups below it with their number of objects and the objects directly in it	Pokazuje jedną grupę widoku: grupy poniżej niej z liczbą ich obiektów oraz obiekty bezpośrednio w niej
+Shows or changes how the NC data of the sheets is written as DXF and DWG: layers and their colours, limit diameter, circles of the threads and file name. Layer names may hold {face}, {diameter} and {thread}	Pokazuje lub zmienia sposób zapisu danych NC blach jako DXF i DWG: warstwy i ich kolory, średnica graniczna, okręgi gwintów i nazwa pliku. Nazwy warstw mogą zawierać {face}, {diameter} i {thread}
 Shows or changes the machining strategy and which machine makes which face	Wyświetla lub zmienia strategię obróbki oraz przypisanie maszyn do powierzchni
 Shows or changes the rules of copper bars; lengths in mm	Wyświetla lub zmienia reguły dla szyn miedzianych; długości w mm
 Shows or changes the rules of the panel layout checks; values in mm (temperature in °C)	Wyświetla lub zmienia reguły kontroli zabudowy szafy; wartości w mm (temperatura w °C)
@@ -1496,6 +1523,7 @@ Text height in mm (default 3.5)	Wysokość tekstu w mm (domyślnie 3.5)
 Text in id, name or order number	Tekst w identyfikatorze, nazwie lub numerze zamówieniowym
 Text in the key or name	Tekst w kluczu lub nazwie
 Text in the line or a translation	Tekst w wierszu lub w tłumaczeniu
+Text of a DXF drawing whose largest closed outline is the cutout (lines, arcs, polylines and circles, in the unit of the drawing)	Tekst rysunku DXF, którego największy zamknięty obrys jest wycięciem (linie, łuki, polilinie i okręgi, w jednostce rysunku)
 Text of the file	Tekst pliku
 Text to find; empty: fill	Szukany tekst; puste: wypełnij
 Text when everything is released, e.g. AS BUILT	Tekst, gdy wszystko jest wydane, np. POWYKONAWCZY
@@ -1538,6 +1566,7 @@ The key of the project in the record of this computer, under which the numbers g
 The kind of the item, e.g. part, symbol or title_block	Rodzaj elementu, np. part, symbol lub title_block
 The labeling scheme {} is chosen for the export of the markers: after this change no standard of the project would have it	Schemat oznaczania {} jest wybrany do eksportu oznaczeń: po tej zmianie nie miałaby go żadna norma projektu
 The length must not be negative	Długość nie może być ujemna
+The lengths for one, two and three holding tabs must not fall	Długości dla jednego, dwóch i trzech mostków podtrzymujących nie mogą maleć
 The library items of the project with their IDs and content hashes	Elementy biblioteki projektu z ich identyfikatorami i skrótami zawartości
 The line of a crossing is vertical or horizontal, not {}	Linia skrzyżowania to vertical lub horizontal, nie {}
 The linked file, relative to the project folder or absolute	Powiązany plik, względem folderu projektu lub bezwzględny
@@ -1655,6 +1684,7 @@ Unknown bonding point: {}	Nieznany punkt połączenia wyrównawczego: {}
 Unknown bus system: {}	Nieznany system magistrali: {}
 Unknown cable: {}	Nieznany kabel: {}
 Unknown check: {}	Nieznane sprawdzenie: {}
+Unknown circle {}: both, core or nominal	Nieznany okrąg {}: both, core lub nominal
 Unknown class: {}	Nieznana klasa: {}
 Unknown column numbering: {}	Nieznana numeracja kolumn: {}
 Unknown connection end: {}	Nieznany koniec połączenia: {}
@@ -1698,6 +1728,7 @@ Unknown preset: {}	Nieznane ustawienie wstępne: {}
 Unknown program format {}	Nieznany format programu {}
 Unknown prompt: {}	Nieznany prompt: {}
 Unknown report scheme: {}	Nieznany wzorzec raportu: {}
+Unknown rule {}: none, smaller or bigger	Nieznana reguła {}: none, smaller lub bigger
 Unknown segment kind: {}	Nieznany rodzaj odcinka: {}
 Unknown separator: {}	Nieznany separator: {}
 Unknown shape {}: rect, round, slot, hexagon or octagon	Nieznany kształt {}: rect, round, slot, hexagon lub octagon
@@ -1751,6 +1782,7 @@ Which line the position is on: top (first), middle or bottom (last)	Wiersz, w kt
 Who accepted it	Kto go zaakceptował
 Whole words only	Tylko całe wyrazy
 Width in mm	Szerokość w mm
+Width of the holding tabs that keep the piece of a milled cutout in the sheet, mm; 0: none	Szerokość mostków podtrzymujących, które trzymają element frezowanego wycięcia w blasze, mm; 0: brak
 Width of the letters to their usual width, 0.1 … 10 (0.8: narrow lettering; default 1)	Szerokość liter względem ich zwykłej szerokości, 0,1 … 10 (0,8: wąskie pismo; domyślnie 1)
 Width of the path in mm (default 50)	Szerokość ścieżki w mm (domyślnie 50)
 Width of the route in mm, 500 to 2000 (default 1000)	Szerokość drogi w mm, od 500 do 2000 (domyślnie 1000)
@@ -1782,6 +1814,7 @@ X of the point in mm from the left of the enclosure	X punktu w mm od lewej stron
 X position in mm	Położenie X w mm
 Y of the point in mm from the top of the enclosure	Y punktu w mm od góry obudowy
 Y position in mm (downwards)	Położenie Y w mm (w dół)
+\"{}\" is no corner: two numbers with a comma, e.g. 60,40	„{}” nie jest narożnikiem: dwie liczby z przecinkiem, np. 60,40
 along needs the side auto	along wymaga strony auto
 any, wires, cables or tubes	any, wires, cables lub tubes
 assignment (==), function (=), installation (++), location (+), other (#), product (-) or document (&)	assignment (==), function (=), installation (++), location (+), other (#), product (-) lub document (&)

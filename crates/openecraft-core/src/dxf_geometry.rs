@@ -998,6 +998,92 @@ pub fn geometry(text: &str) -> Result<Decoded, String> {
     Ok((geo, d.layers, skipped.into_iter().collect()))
 }
 
+/// Ends of lines this near to each other meet, mm.
+const MEET: f32 = 0.01;
+
+/// The largest closed outline of a drawing as its corners (mm, y up), arcs as points: a closed polyline, a circle or
+/// lines and arcs that meet at their ends.
+pub fn largest_outline(text: &str) -> Result<Vec<P>, String> {
+    let (mut rings, mut open): (Vec<Vec<P>>, Vec<Vec<P>>) = Default::default();
+    for (_, g) in geometry(text)?.0 {
+        match g.plain() {
+            Geo::Line(a, b, _) => open.push(vec![a, b]),
+            Geo::Poly(pts, true, _) => rings.push(pts),
+            Geo::Poly(pts, false, _) => open.push(pts),
+            Geo::Circle(c, r, _) => rings.push(arc_points(c, r, 0.0, 360.0)),
+            Geo::Arc(c, r, from, sweep, _) => open.push(arc_points(c, r, from, from + sweep)),
+            Geo::Ellipse(c, m, ratio, _) => rings.push(ellipse_points(c, m, ratio, 0.0, std::f32::consts::TAU)),
+            Geo::Styled(..) | Geo::Text { .. } => {}
+        }
+    }
+    rings.extend(joined(&open));
+    let area = |r: &[P]| (0..r.len()).map(|i| (r[i] - r[0], r[(i + 1) % r.len()] - r[0])).map(|(a, b)| a.x * b.y - b.x * a.y).sum::<f32>().abs() / 2.0;
+    rings.into_iter().filter(|r| area(r) > MEET).max_by(|a, b| area(a).total_cmp(&area(b))).ok_or_else(|| tr("The drawing has no closed outline").to_string())
+}
+
+/// The outlines that open lines form where their ends meet: every field between them, and what is around all of them.
+fn joined(lines: &[Vec<P>]) -> Vec<Vec<P>> {
+    // The points where ends meet, found by the cell of a grid they lie in.
+    let mut nodes: Vec<P> = Vec::new();
+    let mut cells: HashMap<(i64, i64), Vec<usize>> = HashMap::new();
+    let mut node = |q: P| {
+        let (x, y) = ((q.x / MEET).floor() as i64, (q.y / MEET).floor() as i64);
+        let near = (x - 1..=x + 1).flat_map(|x| (y - 1..=y + 1).map(move |y| (x, y))).filter_map(|c| cells.get(&c)).flatten().copied().find(|n| nodes[*n].dist(q) < MEET);
+        near.unwrap_or_else(|| {
+            nodes.push(q);
+            cells.entry((x, y)).or_default().push(nodes.len() - 1);
+            nodes.len() - 1
+        })
+    };
+    // Every line there (an even number) and back (the odd one after it).
+    let (mut ways, mut ends): (Vec<Vec<P>>, Vec<[usize; 2]>) = Default::default();
+    for l in lines.iter().filter(|l| l.len() > 1) {
+        let (a, b) = (node(l[0]), node(l[l.len() - 1]));
+        if a != b || l.len() > 2 {
+            ways.extend([l.clone(), l.iter().rev().copied().collect()]);
+            ends.extend([[a, b], [b, a]]);
+        }
+    }
+    let mut out: Vec<Vec<usize>> = vec![Vec::new(); nodes.len()];
+    for (w, [from, _]) in ends.iter().enumerate() {
+        out[*from].push(w);
+    }
+    // A line with a loose end is part of no outline.
+    let mut loose: Vec<usize> = (0..out.len()).collect();
+    while let Some(n) = loose.pop() {
+        if let [w] = out[n][..] {
+            out[n].clear();
+            out[ends[w][1]].retain(|v| *v != (w ^ 1));
+            loose.push(ends[w][1]);
+        }
+    }
+    // Along each way and at its end into the next one to the right.
+    let mut rings = Vec::new();
+    let mut used = vec![false; ways.len()];
+    for start in out.iter().flatten().copied() {
+        let (mut run, mut at): (Vec<usize>, usize) = (Vec::new(), start);
+        while !used[at] {
+            used[at] = true;
+            run.push(at);
+            let came = &ways[at];
+            let along = came[came.len() - 1] - came[came.len() - 2];
+            let turn = |w: &usize| {
+                let go = ways[*w][1] - ways[*w][0];
+                let angle = (along.x * go.y - along.y * go.x).atan2(along.x * go.x + along.y * go.y);
+                // Straight back, along a line drawn twice, is the last choice.
+                if angle < 1e-3 - std::f32::consts::PI { -angle } else { angle }
+            };
+            let Some(next) = out[ends[at][1]].iter().copied().filter(|w| *w != (at ^ 1)).min_by(|a, b| turn(a).total_cmp(&turn(b))) else { break };
+            if let Some(k) = run.iter().position(|w| *w == next) {
+                rings.push(run[k..].iter().flat_map(|w| &ways[*w][..ways[*w].len() - 1]).copied().collect());
+                break;
+            }
+            at = next;
+        }
+    }
+    rings
+}
+
 /// A drawing element as a primitive of a symbol: `local` maps drawing millimetres to the
 /// symbol, `scale` sizes the circles and texts; curves become polylines.
 pub fn symbol_prim(g: Geo, local: impl Fn(P) -> P, scale: f32) -> Prim {
@@ -1677,3 +1763,6 @@ fn picture(attribs: &HashMap<String, String>) -> Option<Prim> {
         None => Prim::Image { name, data, corners },
     })
 }
+
+#[cfg(test)]
+mod tests;

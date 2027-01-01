@@ -83,6 +83,7 @@ Also what inactive project options switch off; these hits name their option	無�
 Altitude of the site in m	設置場所の標高 (m)
 Ambient temperature of the conductors in °C	導体の周囲温度 (°C)
 An object without a value of its own takes the value of the innermost region that contains it and has one	自身の値を持たないオブジェクトは、それを含み値を持つ最も内側の領域の値を受け取ります
+An outline is the shape and the size of the cutout	輪郭は切り欠きの形状と寸法です
 An outline needs {} points at least	輪郭には {} 点以上が必要です
 Anchor along the axis: free, start:<mm>, center:<mm>, end:<mm> or stretch:<mm>,<mm>	軸方向のアンカー: free、start:<mm>、center:<mm>、end:<mm>、または stretch:<mm>,<mm>
 Angle in degrees, counter-clockwise	角度（度）、反時計回り
@@ -95,6 +96,7 @@ Asynchronous motors add to the short-circuit current	誘導電動機が短絡電
 Automatic hardware configuration: stations for CPUs and bus couplers, bus systems, cards to stations, slots, start addresses, point addresses, IP addresses and a line topology	自動ハードウェア構成: CPU とバスカプラーのステーション、バスシステム、カードのステーションへの割り当て、スロット、開始アドレス、ポイントアドレス、IP アドレス、ライントポロジー
 AutomationML content	AutomationML の内容
 Back to the default rules first	先に既定のルールに戻す
+Back to the default settings first	最初に既定の設定に戻す
 Back to the default strategy first	先に既定の加工方針に戻す
 Back to the defaults first: no use, no required values	最初に初期値に戻す: 用途なし、必要値なし
 Back to the place above the project name	プロジェクト名の上の位置に戻す
@@ -175,6 +177,7 @@ Checks the project (errors, warnings, hints), or a part of it: pages, a structur
 Checks the project and explains its errors and warnings	プロジェクトをチェックし、エラーと警告を説明します
 Chooses how wire ends are terminated: bare, with a ferrule or a crimped terminal; at a connection point, at all connection points of a device or for one wire only	電線端末の処理を選びます：被覆除去のみ、フェルール、圧着端子。接続点ごと、機器の全接続点、または1本の電線のみ
 Chosen value	選択した値
+Circle of a tapped hole: both (tap drill as a hole, nominal diameter as a thread), core (only the tap drill) or nominal	ねじ穴の円: both (下穴を穴として、呼び径をねじとして)、core (下穴のみ) または nominal
 Class name	クラス名
 Class name, e.g. Control 24 V	クラス名 (例: 制御 24 V)
 Class of the lightning protection system, 1 … 4 (I … IV; default III)	雷保護システムのクラス、1 … 4 (I … IV、既定 III)
@@ -223,6 +226,7 @@ Core designation to put it before; without it: at the end	その前に置く心�
 Corner points in metres	頂点 (m)
 Corner points on the mounting plate in mm	取付板上のコーナー点 (mm)
 Corner radius of a rectangular cutout in mm	四角形の切り欠きの角の半径 (mm)
+Corners of a free cutout in mm from any point, x to the right and y down, e.g. 0,0; 60,0; 60,40; 20,40	自由な切り欠きの角 (mm)。任意の点から x は右、y は下。例: 0,0; 60,0; 60,40; 20,40
 Corners of the outline in mm, at least 3, e.g. 0,0 100,0 100,80	輪郭の角 (mm)、少なくとも 3 つ。例: 0,0 100,0 100,80
 Correction of the time estimate	時間見積もりの補正
 Cost of free air against ducts and routing paths	ダクトと配線経路に対する空中のコスト
@@ -328,6 +332,7 @@ Diameter of a hole at both ends (0: none)	両端の穴の直径 (0: なし)
 Diameter of a round cutout, size across the flats of a hexagon or octagon, in mm	円形の切り欠きの直径、6角形または8角形の二面幅 (mm)
 Diameter of the conductors, mm (default 8)	導体の直径、mm (既定 8)
 Diameter of the rod, mm (default 16)	突針の直径、mm (既定 16)
+Diameters made with a drill or round punch of another size, e.g. 4.1 T4; 22 T116; empty: none	別のサイズのドリルまたは丸パンチで加工する直径 (例: 4.1 T4; 22 T116)。空: なし
 Dimension id	寸法の ID
 Direction of the stem: left, right, up or down (default: from the wires there)	軸の方向：left、right、up または down（既定：その位置の接続線から）
 Direction of view in degrees, clockwise on the plan: 0 looks along x	視線の向き(度)、平面図で時計回り: 0はx方向を向く
@@ -364,6 +369,7 @@ Draws a wire between two connection points, e.g. -K1:A1 to -S1:14 (#id:pin for a
 Draws a wire through two or more points	2 つ以上の点を通る電線を描画します
 Draws the wires in their colour on the schematic pages and in PDF / SVG export, or in black	回路図ページと PDF / SVG エクスポートで電線を色付きまたは黒で描画します
 Draws wires between free connection points of symbols that face each other, and to the free arms of T-junctions and corners	向き合うシンボルの空き接続点の間、およびT分岐とコーナーの空いている側へ接続線を描きます
+Drilling list of a sheet (CSV)	板の穴あけリスト (CSV)
 EMC classes of the cables (drive output, analogue, power, signal, shield) and the EMC problems	ケーブルの EMC クラス (ドライブ出力、アナログ、動力、信号、シールド) と EMC の問題
 Each end of a dimension needs a place (x and y) or an item	寸法の各端には位置（x と y）または要素が必要です
 Earth electrode: its name	接地極：その名前
@@ -378,6 +384,8 @@ Elements (Line, Rect, Text, Image) in mm from the top left corner of the title b
 Emergency lighting: escape routes, open areas and high-risk task areas	非常用照明: 避難経路、開放領域、高リスクの作業領域
 Enclosure (location, e.g. +CAB1)	エンクロージャー (取付場所、例: +CAB1)
 Enclosure (location, e.g. +CAB1) whose settings change	設定を変更するエンクロージャー (取付場所、例: +CAB1)
+Enclosure (location, e.g. +CAB1; default: all)	エンクロージャー (取付場所、例: +CAB1。既定: すべて)
+Enclosure (location, e.g. +CAB1; default: the only one of the project)	エンクロージャー (取付場所、例: +CAB1。プロジェクトに 1 つだけなら省略可)
 Enclosure it stands right of; empty to take it out of its line-up	右側に設置する基準のエンクロージャー。空の場合は列盤から外します
 Enclosure name (all if missing)	エンクロージャー名 (省略時はすべて)
 Enclosure or room it goes before or after	前または後ろに移動する先のエンクロージャーまたは部屋
@@ -400,6 +408,7 @@ Explains the circuits and devices of a page	ページの回路とデバイスを
 Exports the project in a format of list_exports; binary formats (dwg, jt) need an output file	list_exports の形式でプロジェクトをエクスポートします。バイナリ形式 (dwg、jt) には出力ファイルが必要です
 Fabric: the share of the light it lets through in all, 0 to 1	生地: 透過する光の全体の割合、0～1
 Fabric: the share that is openings, where the light goes straight on, 0 up to the transmittance	生地: 開口部の割合。光はそこをそのまま通ります。0から透過率まで
+Face (default: plate), door, left, right, rear, roof or bottom; door_left and door_right for the leaves of a double door; plane1, plane2, ... for the sheets of the mounting planes	面: plate (既定)、door、left、right、rear、roof または bottom。両開き扉の扉には door_left と door_right。取付面の板には plane1、plane2、...
 Face the plane is parallel to: plate, left, right, rear, roof or bottom (a swing frame: plate)	取付面が平行になる面: plate、left、right、rear、roof または bottom (スイングフレーム: plate)
 Face with the points, the mounting plate by default	点のある面、既定は取付板
 Face: plate, door, left, right, rear, roof or bottom	面: plate、door、left、right、rear、roof または bottom
@@ -409,6 +418,7 @@ Figure	指標
 File to write (xlsx)	書き込むファイル (xlsx)
 Files cannot be read here: give the content instead	ここではファイルを読み込めません: 内容を指定してください
 Files cannot be written here: leave out the path to get the content	ここではファイルを書き込めません: パスを省略すると内容を取得できます
+Files: dxf (default), dwg or csv	ファイル: dxf (既定)、dwg または csv
 Finds and replaces text in a column of all (filtered) rows; without find the column is filled with the replacement	すべての (フィルター処理された) 行の列内のテキストを検索して置換します。検索テキストがない場合、列は置換テキストで埋められます
 Finds text in the whole project: pages, device tags, function texts, free texts, wire numbers, terminals, cables, parts, descriptions and the values of defined properties	プロジェクト全体でテキストを検索します: ページ、デバイスタグ、機能テキスト、フリーテキスト、電線番号、端子、ケーブル、部品、説明、定義済みプロパティの値
 Finds the smallest regular field of luminaires of a part on the ceiling of a room that reaches the illuminance asked for, by calculating fields of rows and columns: the number of luminaires, the columns, the rows and their spacing (mm), the places in the floor plan of the room (x, z in mm) and what the room gets with them: the maintained illuminance on average and at the darkest point (lx), the uniformity, whether illuminance and uniformity are reached, the share of the luminous flux that is on the working plane and the power (W, W/m²). Luminaires on the walls stay and count. Changes nothing	行と列のフィールドを計算して、求められた照度に達する、部屋の天井上の部品の最小の規則的な照明器具フィールドを求めます: 照明器具の数、列、行とその間隔(mm)、部屋の平面図での位置(x、z、mm)、そしてそれによる部屋の値: 維持照度の平均と最も暗い点(lx)、均斉度、照度と均斉度に達するか、作業面に届く光束の割合、電力(W、W/m²)。壁の照明器具はそのまま残り、含まれます。何も変更しません
@@ -472,6 +482,7 @@ Give a macro or the name of one the project has	マクロ、またはプロジ�
 Give either a page or a building and a level	ページ、または建物とレベルのどちらかを指定してください
 Give either view or definition	view または definition のどちらか一方を指定してください
 Give only one of {}	{} のうち 1 つだけを指定してください
+Give the corners of the outline or a drawing, not both	輪郭の角または図面のどちらか一方を指定してください
 Give the latitude and the longitude together	緯度と経度を一緒に指定してください
 Give the latitude and the longitude: the reference point of the plot has none	緯度と経度を指定してください: 敷地の基準点にはありません
 Give the month and the day together	月と日を一緒に指定してください
@@ -515,6 +526,7 @@ Highest ambient temperature in °C	最高周囲温度 (°C)
 Highest device above the floor (0: not checked)	床面からの最高デバイス高さ (0: チェックしない)
 Highest inside temperature in °C	最高内部温度 (°C)
 Highest three-phase short-circuit current at the supply in kA	電源供給点での最大三相短絡電流 (kA)
+Holes without a tool of their size: none (milled, nibbled or left to the hand), smaller or bigger (the next drill or punch; not for threads)	同じサイズの工具がない穴: none (フライス加工、ニブリング、または手作業)、smaller または bigger (次に小さい、または大きいドリルかパンチ。ねじには使いません)
 Horizontal alignment: left, center or right	水平方向の配置: left、center または right
 Horizontal pitch of the pattern in mm	パターンの水平ピッチ (mm)
 Hose colour	ホースの色
@@ -593,6 +605,7 @@ Item the second end follows, 0 for the face	2 番目の端が追従する要素�
 Item {} is in the panel layout: change it with set_panel_item or place_panel_device	アイテム {} は盤レイアウトにあります: set_panel_item または place_panel_device で変更してください
 Items drawn selected, which centre_view shows (in the editor: default the selection)	選択状態で描画される要素。centre_view はこれを表示します（エディターでは既定で選択範囲）
 Items of these kinds belong to the plant or to this project, whatever the standard: a change of the list must not change parts, connections or data	これらの種類の項目は規格に関係なく設備またはこのプロジェクトのものです。リストの変更で部品、接続、データが変わってはなりません
+Its colour (AutoCAD colour index, 1 to 255)	その色 (AutoCAD の色番号、1 から 255)
 Its name	その名前
 Join the device of the new tag when it exists: functions, parts and data go to it (default off)	新しい名前のデバイスが存在する場合は結合します：機能、部品、データはそのデバイスに移ります（既定はオフ）
 Jumper number	ジャンパー番号
@@ -624,9 +637,15 @@ Language of the project texts and reports (a project language, default the sourc
 Language the project texts are written in, e.g. en	プロジェクトテキストの記述言語 (例: en)
 Larger round holes are milled, mm	これより大きい丸穴はフライス加工 (mm)
 Largest difference between hole and tool, mm	穴と工具の最大差 (mm)
+Largest difference of the next tool from the hole, mm	次の工具と穴の最大差 (mm)
 Latitude in degrees, north positive; give it with the longitude	緯度(度)、北が正。経度とともに指定
 Latitude of the year without a file in degrees, north positive; without: that of the plot (with the longitude)	ファイルなしの年の緯度(度)、北が正。省略時: 敷地の値(経度とともに)
 Layer name	レイヤー名
+Layer of the cutouts (placeholder {face})	切り欠きのレイヤー (プレースホルダー {face})
+Layer of the holes (placeholders {face}, {diameter})	穴のレイヤー (プレースホルダー {face}、{diameter})
+Layer of the outline of the sheet (placeholder {face})	板の輪郭のレイヤー (プレースホルダー {face})
+Layer of the threads (placeholders {face}, {diameter}, {thread})	ねじのレイヤー (プレースホルダー {face}、{diameter}、{thread})
+Layer of the weld studs (placeholders {face}, {diameter}, {thread})	溶接スタッドのレイヤー (プレースホルダー {face}、{diameter}、{thread})
 Layer to put it before; without it: at the end	その前に置くレイヤー。省略時: 末尾
 Layers not to print, separated by commas (* for all)	印刷しないレイヤー、カンマ区切り（* ですべて）
 Layers to hide, separated by commas (* for all)	非表示にするレイヤー、カンマ区切り（* ですべて）
@@ -643,6 +662,9 @@ Left side bayed (no side panel)	左側を連結 (側板なし)
 Length added at each cable end in metres	各ケーブル端に加算する長さ (m)
 Length added to each cable end in mm	各ケーブル端に加算する長さ (mm)
 Length from the node to the device in metres	ノードからデバイスまでの長さ (m)
+Length from which an edge of a cutout gets one holding tab, mm	切り欠きの辺に保持タブを 1 つ付ける長さ (mm)
+Length from which an edge of a cutout gets three holding tabs, mm	切り欠きの辺に保持タブを 3 つ付ける長さ (mm)
+Length from which an edge of a cutout gets two holding tabs, mm	切り欠きの辺に保持タブを 2 つ付ける長さ (mm)
 Length in metres	長さ (m)
 Length in metres (default from the node positions)	長さ (m) (既定はノード位置から算出)
 Length inside an enclosure per end in metres	端ごとのエンクロージャー内の長さ (m)
@@ -815,6 +837,9 @@ Moves the page before this page of its section (or of the section given)	ペー�
 Moves the section before this section of its parent (or of the parent given); it keeps its number unless that number is taken there (renumber with renumber_pages sections)	セクションをその親（または指定した親）のこのセクションの前に移動します。番号は、移動先で使われていない限りそのままです（番号の振り直しは renumber_pages sections）
 Moves, turns or resizes a piece of furniture of a room, lifts it off the floor (a shelf on a wall) or changes its name or its reflectance	部屋の家具を移動、回転、サイズ変更し、床から持ち上げ(壁の棚)、または名前や反射率を変更します
 Moves, turns or resizes a task area of a room, or changes its name, its height, its use or the values it has to reach	部屋の作業領域を移動、回転、サイズ変更し、または名前、高さ、用途、達するべき値を変更します
+NC data of a sheet (DWG)	板の NC データ (DWG)
+NC data of a sheet (DXF)	板の NC データ (DXF)
+NC data of all sheets (ZIP)	すべての板の NC データ (ZIP)
 Nailboard layout of a harness: the branches from the common node to the connectors with length, direction, bundle diameter and pins, and the drawing scale	ハーネスの布線板レイアウト: 共通ノードからコネクターまでの分岐 (長さ、方向、束径、ピン) と図面の縮尺
 Name (default E1, E2, …)	名前 (既定 E1、E2、…)
 Name (default F1, F2, …)	名前 (既定 F1、F2、…)
@@ -829,6 +854,7 @@ Name of the block	ブロックの名前
 Name of the check	チェックの名前
 Name of the customer rule set to remove	削除する顧客ルールセットの名前
 Name of the file with its extension (.ldt or .ies)	拡張子付きのファイル名(.ldt または .ies)
+Name of the files without extension (placeholders {project}, {enclosure}, {face})	拡張子なしのファイル名 (プレースホルダー {project}、{enclosure}、{face})
 Name of the frame	図枠の名前
 Name of the machine	機械の名前
 Name of the main earthing terminal	主接地端子の名前
@@ -889,7 +915,6 @@ No device description {}	デバイス記述 {} はありません
 No device group {}	デバイスグループ {} はありません
 No dimension {}	寸法 {} はありません
 No earth electrode {} in building {}	建物 {1} に接地極 {0} はありません
-No enclosure named {}	{} という名前のエンクロージャーはありません
 No entry for {} and {}	{} と {} のエントリがありません
 No freestanding PV array {}	野立てPVアレイ {} はありません
 No hose {}	ホース {} はありません
@@ -1262,6 +1287,7 @@ Room {} exists already	部屋 {} は既に存在します
 Room {} stands on no level of a building: an escape route belongs to a level	部屋 {} は建物のどのレベルにもありません: 避難経路はレベルに属します
 Rotation in degrees clockwise: 0, 90, 180 or 270	時計回りの回転角度 (度): 0、90、180、270
 Rotation in degrees, counter-clockwise (90 reads from bottom to top)	回転角度 (度、反時計回り。90 で下から上に読む向き)
+Round holes and cutouts up to this diameter are holes, larger ones cutouts, mm (0: each as it is defined)	この直径までの丸い穴と切り欠きは穴、それより大きいものは切り欠き、mm (0: それぞれ定義のとおり)
 Route the connections of moved items anew: shortest way with the fewest bends and crossings	移動した項目の接続を再配線: 曲がりと交差が最も少ない最短経路
 Route the wires in 3D as well (otherwise through the cable ducts)	電線も 3D で配線する (それ以外は配線ダクト経由)
 Routing rules, paths, reservations, frozen routes and cable shields	配線ルールとルート、予約、固定されたルート、ケーブルシールド
@@ -1327,7 +1353,7 @@ Sets what the lighting calculation knows of a room: its use or a required illumi
 Sets whether a cable that leaves an enclosure and finds no free gland gets one of its size: in the roof for a device in the room, in the bottom for the field or a cabinet hanging on the wall (on by default)	盤から出て空いているグランドが見つからないケーブルが、そのサイズのグランドを得るかどうかを設定します：室内の機器には天井面、フィールドまたは壁掛けの盤には底面（既定でオン）
 Settings levels	設定レベル
 Settings of the project resolved through the program default, company, workstation, user and project levels	プログラムの既定値、会社、ワークステーション、ユーザー、プロジェクトの各レベルで決まるプロジェクトの設定
-Shape of a cutout: rect, round, slot, hexagon or octagon	切り欠きの形状: rect、round、slot、hexagon、octagon
+Shape of a cutout: rect, round, slot, hexagon or octagon (a free one by outline or dxf)	切り欠きの形状: rect、round、slot、hexagon、octagon (自由な形状は outline または dxf)
 Share of the capacity kept free in percent	空けておく容量の割合 (%)
 Share of the opening that frame and bars take, 0 to less than 1	枠と桟が占める開口部の割合、0以上1未満
 Share of the wire's length from its start, 0 to 1	始点からの電線の長さの割合、0 から 1
@@ -1350,6 +1376,7 @@ Shows a table (devices, connections, terminals, cables, plugs, PLC, pages or par
 Shows a terminal strip: terminals in strip order with level, jumper and targets, the blocks on the rail and the jumpers	端子台を表示します: 端子台の順序の端子 (段、ジャンパー、接続先を含む)、レール上のブロック、ジャンパー
 Shows how wires cross and connect on the pages and whether moving items routes their connections anew, and changes those given	ページ上で配線がどのように交差・接続するか、および移動した項目の接続を再配線するかを表示し、指定した値を変更します
 Shows one group of a view: the groups below it with their number of objects and the objects directly in it	ビューの 1 つのグループを表示します: その下のグループとオブジェクトの数、およびグループに直接含まれるオブジェクト
+Shows or changes how the NC data of the sheets is written as DXF and DWG: layers and their colours, limit diameter, circles of the threads and file name. Layer names may hold {face}, {diameter} and {thread}	板の NC データを DXF と DWG に書き出す方法を表示または変更します: レイヤーとその色、限界直径、ねじの円、ファイル名。レイヤー名には {face}、{diameter}、{thread} を使えます
 Shows or changes the machining strategy and which machine makes which face	加工方針と、どの面をどの機械で加工するかを表示または変更します
 Shows or changes the rules of copper bars; lengths in mm	銅バーのルールを表示または変更します。長さは mm
 Shows or changes the rules of the panel layout checks; values in mm (temperature in °C)	盤レイアウトチェックのルールを表示または変更します。値は mm (温度は °C)
@@ -1475,6 +1502,7 @@ Text height in mm (default 3.5)	テキストの高さ (mm、既定値 3.5)
 Text in id, name or order number	ID、名前、または注文番号内のテキスト
 Text in the key or name	キーまたは名前内のテキスト
 Text in the line or a translation	行または翻訳内のテキスト
+Text of a DXF drawing whose largest closed outline is the cutout (lines, arcs, polylines and circles, in the unit of the drawing)	最大の閉じた輪郭が切り欠きになる DXF 図面のテキスト (線、円弧、ポリライン、円、図面の単位)
 Text of the file	ファイルのテキスト
 Text to find; empty: fill	検索するテキスト。空: 入力
 Text when everything is released, e.g. AS BUILT	すべてリリースされたときの文字（例: 完成）
@@ -1514,6 +1542,7 @@ The key of the item; to unpin also the ID of the pin, as list_library_items give
 The kind of the item, e.g. part, symbol or title_block	項目の種類（例: part、symbol、title_block）
 The labeling scheme {} is chosen for the export of the markers: after this change no standard of the project would have it	ラベリングスキーム {} はマーキングのエクスポート用に選択されています。この変更後はプロジェクトのどの規格にも存在しなくなります
 The length must not be negative	長さに負の値は指定できません
+The lengths for one, two and three holding tabs must not fall	保持タブ 1 つ、2 つ、3 つの長さは順に小さくできません
 The library items of the project with their IDs and content hashes	プロジェクトのライブラリ項目とその ID およびコンテンツハッシュ
 The line of a crossing is vertical or horizontal, not {}	交差の線は vertical または horizontal です。{} は無効です
 The linked file, relative to the project folder or absolute	リンクされたファイル、プロジェクトフォルダーからの相対パスまたは絶対パス
@@ -1626,6 +1655,7 @@ Unknown bonding point: {}	不明なボンディング点: {}
 Unknown bus system: {}	不明なバスシステム: {}
 Unknown cable: {}	不明なケーブル: {}
 Unknown check: {}	不明なチェック: {}
+Unknown circle {}: both, core or nominal	不明な円 {}: both、core または nominal
 Unknown class: {}	不明なクラス: {}
 Unknown column numbering: {}	不明な列の番号付け: {}
 Unknown connection end: {}	不明な接続端：{}
@@ -1669,6 +1699,7 @@ Unknown preset: {}	不明なプリセット: {}
 Unknown program format {}	不明なプログラム形式 {}
 Unknown prompt: {}	不明なプロンプト: {}
 Unknown report scheme: {}	不明なレポートスキーム: {}
+Unknown rule {}: none, smaller or bigger	不明な規則 {}: none、smaller または bigger
 Unknown segment kind: {}	不明な区間の種類: {}
 Unknown separator: {}	不明な区切り文字: {}
 Unknown shape {}: rect, round, slot, hexagon or octagon	不明な形状 {}: rect、round、slot、hexagon、octagon
@@ -1722,6 +1753,7 @@ Which line the position is on: top (first), middle or bottom (last)	位置に合
 Who accepted it	承認者
 Whole words only	単語単位のみ
 Width in mm	幅 (mm)
+Width of the holding tabs that keep the piece of a milled cutout in the sheet, mm; 0: none	フライス加工した切り欠きの部品を板に保持するタブの幅 (mm)、0: なし
 Width of the letters to their usual width, 0.1 … 10 (0.8: narrow lettering; default 1)	通常の幅に対する文字の幅、0.1 … 10（0.8：細い文字。既定 1）
 Width of the path in mm (default 50)	経路の幅 (mm、既定値 50)
 Width of the route in mm, 500 to 2000 (default 1000)	経路の幅(mm)、500～2000(初期値 1000)
@@ -1753,6 +1785,7 @@ X of the point in mm from the left of the enclosure	エンクロージャー左�
 X position in mm	X 位置 (mm)
 Y of the point in mm from the top of the enclosure	エンクロージャー上端からの点の Y (mm)
 Y position in mm (downwards)	Y 位置 (mm、下向き)
+\"{}\" is no corner: two numbers with a comma, e.g. 60,40	「{}」は角ではありません: コンマで区切った 2 つの数値、例: 60,40
 along needs the side auto	along には側 auto が必要です
 any, wires, cables or tubes	any、wires、cables、または tubes
 assignment (==), function (=), installation (++), location (+), other (#), product (-) or document (&)	assignment (==)、function (=)、installation (++)、location (+)、other (#)、product (-)、または document (&)

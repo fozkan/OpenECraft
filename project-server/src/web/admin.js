@@ -71,9 +71,10 @@ async function adminSessions() {
   let html = '<div class="toolbar"><strong>' + esc(t("Open sessions")) + " (" + list.active.length + ')</strong><button id="sessions-refresh">' + esc(t("Refresh")) + "</button></div>";
   html += '<div class="table-wrap"><table class="plain"><thead><tr><th class="num">#</th><th>' + esc(t("User")) + "</th><th>" + esc(t("Project")) + "</th><th>" + esc(t("Started")) + '</th><th class="hide-narrow">' +
     esc(t("Last activity")) + '</th><th class="num">' + esc(t("Saves")) + "</th><th>" + esc(t("Locked")) + "</th></tr></thead><tbody>";
+  const person = r => { const p = profileText(r.profile); return esc(r.user) + (p ? '<div class="muted">' + esc(p) + "</div>" : ""); };
   for (const r of list.active) {
     const locked = ((r.locks || []).includes("project") ? [t("Project data")] : []).concat(r.pages || []);
-    html += '<tr><td class="num">' + r.number + "</td><td>" + esc(r.user) + "</td><td>" + projectLink(r.project) + "</td><td>" + esc(dateTime(r.started)) + " (" + duration(now - r.started) + ')</td><td class="hide-narrow">' +
+    html += '<tr><td class="num">' + r.number + "</td><td>" + person(r) + "</td><td>" + projectLink(r.project) + "</td><td>" + esc(dateTime(r.started)) + " (" + duration(now - r.started) + ')</td><td class="hide-narrow">' +
       esc(dateTime(r.last_seen)) + '</td><td class="num">' + r.saves + "</td><td>" + esc(locked.join(", ")) + "</td></tr>";
   }
   if (!list.active.length) html += '<tr><td colspan="7" class="muted">' + esc(t("No open sessions")) + "</td></tr>";
@@ -99,30 +100,91 @@ async function adminSessions() {
 
 // Users
 
+/// The values of a profile there are, as the editor shows them.
+function profileText(p) { return p ? [p.full_name, p.code, p.phone, p.email].filter(Boolean).join(", ") : ""; }
+
 const PROJECT_ROLES = ["viewer", "reviewer", "editor", "manager", "admin"];
 
 async function adminUsers() {
   const users = await api("/users");
   users.sort((a, b) => a.name.localeCompare(b.name));
   const me = session && session.user ? session.user.name.toLowerCase() : "";
-  let html = '<div id="user-form"></div><div class="toolbar"><strong>' + tf("{} users", users.length) + '</strong><button class="primary" id="new-user">' + esc(t("New user")) + "</button></div>";
+  let html = '<div id="user-form"></div><div class="toolbar"><strong>' + tf("{} users", users.length) + '</strong><button class="primary" id="new-user">' + esc(t("New user")) + '</button><button id="import-users">' + esc(t("Import users…")) + "</button></div>";
   html += '<div class="table-wrap"><table class="plain"><thead><tr><th>' + esc(t("User name")) + "</th><th>" + esc(t("Role")) + '</th><th class="hide-narrow">' + esc(t("Projects")) + "</th><th>" + esc(t("Groups")) +
     '</th><th class="hide-narrow">' + esc(t("Directory")) + "</th><th></th></tr></thead><tbody>";
   users.forEach((u, i) => {
-    html += "<tr><td><strong>" + esc(u.name) + "</strong>" + (u.name.toLowerCase() === me ? ' <span class="muted">(' + esc(t("you")) + ")</span>" : "") + "</td><td>" + esc(userRole(u) || "–") +
+    const profile = profileText(u.profile);
+    html += "<tr><td><strong>" + esc(u.name) + "</strong>" + (u.name.toLowerCase() === me ? ' <span class="muted">(' + esc(t("you")) + ")</span>" : "") +
+      (profile ? '<div class="muted">' + esc(profile) + "</div>" : "") + "</td><td>" + esc(userRole(u) || "–") +
       '</td><td class="hide-narrow">' + esc((u.projects || []).join(", ") || (u.role ? t("All projects") : "")) + "</td><td>" + esc((u.groups || []).join(", ")) + '</td><td class="hide-narrow">' + esc(u.provider || t("Local")) +
-      '</td><td class="actions"><button class="small" data-edit="' + i + '">' + esc(t("Edit")) + '</button><button class="small danger" data-del="' + i + '">' + esc(t("Delete")) + "</button></td></tr>";
+      '</td><td class="actions"><button class="small" data-projects="' + i + '">' + esc(t("Projects…")) + '</button><button class="small" data-edit="' + i + '">' + esc(t("Edit")) + '</button><button class="small danger" data-del="' + i + '">' + esc(t("Delete")) + "</button></td></tr>";
   });
   if (!users.length) html += '<tr><td colspan="6" class="muted">' + esc(t("No users")) + "</td></tr>";
   adminBody(html + '</tbody></table></div><p id="users-msg"></p>');
   document.getElementById("new-user").onclick = () => userForm(null, users);
+  document.getElementById("import-users").onclick = importForm;
   document.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => userForm(users[+b.dataset.edit], users));
+  document.querySelectorAll("[data-projects]").forEach(b => b.onclick = () => userProjects(users[+b.dataset.projects].name));
   document.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
     const u = users[+b.dataset.del];
     if (!confirm(tp("Delete user {}? Their open projects are closed.", u.name))) return;
     try { await api("/users/" + encodeURIComponent(u.name), { method: "DELETE" }); await adminUsers(); refreshSession(); }
     catch (e) { message("users-msg", e.status === 409 ? t("The last administrator cannot lose the right to manage users") : e.message); }
   });
+}
+
+/// The projects a user may see, with their rights.
+async function userProjects(name) {
+  let list;
+  try { list = await api("/users/" + encodeURIComponent(name) + "/projects"); }
+  catch (e) { message("users-msg", e.message); return; }
+  const box = document.getElementById("user-form");
+  if (!box) return;
+  const row = p => '<tr><td><a href="#' + esc(new URLSearchParams({ project: p.name }).toString()) + '">' + esc(p.name) + '</a></td><td><div class="rights">' + rightsBadges(p.rights) + "</div></td></tr>";
+  box.innerHTML = '<div class="box section"><h3>' + tf("Projects {} may see", name) + '</h3><div class="table-wrap"><table class="plain"><thead><tr><th>' + esc(t("Project")) + "</th><th>" + esc(t("Rights")) + "</th></tr></thead><tbody>" +
+    (list.map(row).join("") || '<tr><td colspan="2" class="muted">' + esc(t("No projects")) + "</td></tr>") + '</tbody></table></div><div class="buttons"><button id="up-close">' + esc(t("Close")) + "</button></div></div>";
+  document.getElementById("up-close").onclick = () => { box.innerHTML = ""; };
+  box.scrollIntoView({ block: "nearest" });
+}
+
+const IMPORT_OUTCOMES = { new: "New", changed: "Changed", unchanged: "Unchanged", refused: "Refused" };
+const IMPORT_COLUMNS = "name;role;projects;groups;full_name;code;phone;email;password;provider";
+
+/// Users from a CSV file: first what it would do, then all of them or none.
+function importForm() {
+  const box = document.getElementById("user-form");
+  box.innerHTML = '<div class="box section"><h3>' + esc(t("Import users")) + "</h3><p>" +
+    esc(t("A CSV file with a header and a user per line; only the name is needed. Several projects or groups are separated by |. An empty cell keeps what the account has, and an account that exists keeps its password. With the ID of a directory in the column provider the user signs in there.")) +
+    "</p><p><code>" + esc(IMPORT_COLUMNS) + '</code></p><input type="file" id="import-file" accept=".csv,text/csv" aria-label="' + esc(t("Import users")) + '"><div id="import-rows"></div><div class="buttons"><button class="primary" id="import-apply" disabled>' +
+    esc(t("Import")) + '</button><button id="import-cancel">' + esc(t("Cancel")) + '</button><span id="import-msg"></span></div></div>';
+  const el = id => document.getElementById(id);
+  let csv = "";
+  const send = apply => api("/users", { method: "POST", json: { csv, apply } });
+  const draw = result => {
+    el("import-rows").innerHTML = '<div class="table-wrap"><table class="plain"><thead><tr><th class="num">#</th><th>' + esc(t("User name")) + "</th><th></th></tr></thead><tbody>" +
+      result.users.map(u => '<tr><td class="num">' + u.row + "</td><td>" + esc(u.name) + "</td><td>" + esc(t(IMPORT_OUTCOMES[u.outcome] || u.outcome)) + (u.error ? ": " + esc(u.error) : "") + "</td></tr>").join("") + "</tbody></table></div>";
+    const refused = result.users.some(u => u.outcome === "refused");
+    el("import-apply").disabled = refused || !result.users.some(u => u.outcome !== "unchanged");
+    message("import-msg", refused ? t("Nothing is imported while a row is refused") : "");
+  };
+  el("import-file").onchange = async e => {
+    const file = e.target.files[0];
+    el("import-rows").innerHTML = "";
+    el("import-apply").disabled = true;
+    if (!file) return;
+    try { csv = await file.text(); draw(await send(false)); } catch (err) { message("import-msg", err.message); }
+  };
+  el("import-cancel").onclick = () => { box.innerHTML = ""; };
+  el("import-apply").onclick = async () => {
+    el("import-apply").disabled = true;
+    try {
+      const result = await send(true);
+      if (!result.applied) { draw(result); return; }
+      await adminUsers();
+      message("users-msg", tp("{} users imported", result.users.filter(u => u.outcome !== "unchanged").length), true);
+      refreshSession();
+    } catch (err) { message("import-msg", err.message); el("import-apply").disabled = false; }
+  };
 }
 
 /// The form of a new (`u` null) or an existing user.
@@ -136,6 +198,12 @@ function userForm(u, users) {
   html += field("Projects", '<input id="uf-projects" autocomplete="off" value="' + esc(u ? (u.projects || []).join(", ") : "") + '" placeholder="' + esc(t("All projects")) + '">', t("The projects the role applies to (* and ? as wildcards), separated by commas; empty: all"));
   html += field("Groups", '<input id="uf-groups" autocomplete="off" value="' + esc(u ? (u.groups || []).join(", ") : "") + '" placeholder="' + esc(t("separated by commas")) + '"' + (directory ? " disabled" : "") + ">",
     directory ? t("The directory checks the password and sets the groups at every sign-in") : t("Grants of the server's access settings can refer to them"));
+  const profile = (u && u.profile) || {};
+  const value = (id, key) => '<input id="' + id + '" maxlength="200" autocomplete="off" value="' + esc(profile[key] || "") + '">';
+  html += field("Full name", value("uf-full", "full_name"), t("Signed-in users who work on the same project see these values, so that they can ask for a locked page"));
+  html += field("Code", value("uf-code", "code"));
+  html += field("Phone", value("uf-phone", "phone"));
+  html += field("Email", value("uf-email", "email"));
   if (!directory) {
     html += field(u ? "New password" : "Password", '<input id="uf-pw" type="password" autocomplete="new-password"' + (u ? ' placeholder="' + esc(t("unchanged if empty")) + '"' : " required") + ">", tf("At least {} characters", 8));
     html += field("Repeat password", '<input id="uf-pw2" type="password" autocomplete="new-password">');
@@ -155,7 +223,8 @@ function userForm(u, users) {
     if (!directory && password !== el("uf-pw2").value) { message("uf-msg", t("The passwords do not match")); return; }
     if (password && password.length < 8) { message("uf-msg", tp("The password needs at least {} characters", 8)); return; }
     if (!u && users.some(x => x.name.toLowerCase() === name.toLowerCase()) && !confirm(tp("User {} exists already. Change it?", name))) return;
-    const update = { role: el("uf-role").value || null, projects: list(el("uf-projects").value) };
+    const update = { role: el("uf-role").value || null, projects: list(el("uf-projects").value),
+      profile: { full_name: el("uf-full").value, code: el("uf-code").value, phone: el("uf-phone").value, email: el("uf-email").value } };
     if (!directory) update.groups = list(el("uf-groups").value);
     if (password) update.password = password;
     try {

@@ -4329,4 +4329,8 @@ fn the_shape_of_a_cutout_is_chosen_in_its_properties() {
     assert!(text_at(&shapes, tr("Diameter")).is_some() && text_at(&shapes, tr("Turn")).is_none());
     let it = prj.layout.enclosures[0].item(id).unwrap();
     assert!(it.round && it.cutout.is_upright() && it.w == 30.0 && it.center().dist(p(125.0, 215.0)) < 1e-3);
+    // A free one is not offered as a shape: it is read from a drawing.
+    assert!(text_at(&shapes, CutoutShape::Free.title()).is_none());
+    choose(&mut prj, tr("From a drawing…"));
+    assert_eq!(ui.outline_file, Some(id));
 }

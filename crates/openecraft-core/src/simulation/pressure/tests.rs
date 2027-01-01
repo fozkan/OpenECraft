@@ -310,3 +310,22 @@ fn hoses_let_more_through_the_wider_and_the_shorter_they_are() {
     assert!(hose(1.0, 5.6, density(Medium::HydraulicOil, 160.0)) < g / 5.0);
     assert!(near(series(&[2.0, 2.0]), 1.0) && near(series(&[1.0, 1e9]), 1.0));
 }
+
+#[test]
+fn a_fitting_passes_the_pressure_to_all_its_arms() {
+    let mut k = axis(false);
+    // The source feeds the valve over a T fitting, with a gauge at the third arm.
+    let source = k.sym("fl_source", 300.0, 180.0, "-GQ2", "");
+    let tee = k.sym("fl_tee", 300.0, 140.0, "-XM1", "");
+    let elbow = k.sym("fl_elbow", 340.0, 140.0, "-XM2", "");
+    let cylinder = k.sym("fl_cylinder_sa", 300.0, 60.0, "-MM2", "");
+    k.wire((source, "1"), (tee, "2"));
+    k.wire((tee, "1"), (cylinder, "1"));
+    k.wire((tee, "3"), (elbow, "1"));
+    let run = run_of(&k);
+    let plan = &run.circuit().fluid;
+    let c = plan.cylinders.iter().position(|c| c.tag == "-MM2").unwrap();
+    assert!(plan.cylinders[c].driven, "a source reaches it through the fitting");
+    assert_eq!(plan.passages.len(), 2, "two arms pass to the first, the elbow has one line only");
+    assert!(near(run.fluid().pressure[line(&run, c, true)], 6.0), "{:?}", run.fluid());
+}

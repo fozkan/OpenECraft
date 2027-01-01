@@ -269,7 +269,7 @@ impl App {
         if !held.is_empty() {
             let who: Vec<String> = held
                 .iter()
-                .map(|t| tr_fmt!("{} (locked by {})", Remote::describe(&self.session.prj, *t), sh.holder(*t).map(|l| l.user.as_str()).unwrap_or_default()))
+                .map(|t| tr_fmt!("{} (locked by {})", Remote::describe(&self.session.prj, *t), sh.holder(*t).map(|l| sh.named(&l.user)).unwrap_or_default()))
                 .collect();
             let kept = self.remote.revert(&mut self.session, &held, KeptReason::Refused, openecraft_ui::io::now_text());
             // The revert is a new revision with nothing left to lock.

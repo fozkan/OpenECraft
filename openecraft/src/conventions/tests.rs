@@ -621,7 +621,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("panel", &["climate", "electrofluid", "functions", "geom", "harness", "issue", "model", "netlist", "parts", "production", "raster", "shortest", "sizing", "strips", "symbols", "symlib", "wallscan"]),
     // climate: the power loss of a device is its property `device.power_loss` (#1473)
     ("climate", &["issue", "model", "panel", "parts", "properties", "ratings", "sizing", "strips", "table"]),
-    ("manufacturing", &["geom", "model", "panel", "parts", "production"]),
+    ("manufacturing", &["geom", "model", "panel", "parts", "production", "zip"]),
     // a pump put on a pipe is cut in at both ports (roadmap F05.2)
     ("flow", &["fluid", "geom", "model", "symbols", "symlib"]),
     ("placing", &["device_boxes", "geom", "model", "ops", "routing", "symbols"]),

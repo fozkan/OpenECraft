@@ -1,4 +1,3 @@
-use openecraft_core::production::SheetExt;
 use super::*;
 pub(crate) use openecraft_panes::app::layout_panes::*;
 
@@ -68,24 +67,26 @@ impl App {
             }
         }
         if let Some((ei, face, format)) = self.panel_ui.export.take() {
-            if let Some(e) = self.session.prj.layout.enclosures.get(ei) {
-                let base: String = e.name.chars().map(|c| if c.is_alphanumeric() { c } else { '_' }).collect();
-                let what = face.key(e);
+            if ei < self.session.prj.layout.enclosures.len() {
+                let name = openecraft_core::production::nc_dxf::file_name(&self.session.prj, ei, face);
                 match format {
                     NcFormat::Dxf => {
                         let content = openecraft_core::production::nc_dxf(&self.session.prj, ei, face);
-                        self.export(ctx, format!("{what}{base}.dxf"), (tr("DXF drawing"), "dxf"), content);
+                        self.export(ctx, format!("{name}.dxf"), (tr("DXF drawing"), "dxf"), content);
                     }
                     NcFormat::Dwg => {
                         let content = openecraft_dwg::dwg::nc_dwg(&self.session.prj, ei, face);
-                        self.export_dwg(ctx, format!("{what}{base}.dwg"), content);
+                        self.export_dwg(ctx, format!("{name}.dwg"), content);
                     }
                     NcFormat::Csv => {
                         let content = openecraft_core::production::nc_csv(&self.session.prj, ei, face);
-                        self.export(ctx, format!("{what}{base}_drilling.csv"), ("CSV", "csv"), content);
+                        self.export(ctx, format!("{name}_drilling.csv"), ("CSV", "csv"), content);
                     }
                 }
             }
+        }
+        if let Some(id) = self.panel_ui.outline_file.take() {
+            self.io.open(ctx, crate::io::Purpose::CutoutOutline(id));
         }
         if std::mem::take(&mut self.panel_ui.open_parts) {
             self.run(ctx, crate::commands::Cmd::PartsManagement);
@@ -96,6 +97,18 @@ impl App {
         if let Some(id) = self.panel_ui.add_page.take() {
             self.add_page(PageKind::Mounting(id));
             self.set_workspace(Workspace::Schematic);
+        }
+    }
+
+    /// Gives the cutout `id` the outline of a drawing.
+    pub(super) fn cutout_outline(&mut self, ctx: &egui::Context, id: u64, bytes: &[u8]) {
+        let Some(name) = self.session.prj.layout.enclosures.iter().find(|e| e.item(id).is_some()).map(|e| e.name.clone()) else { return };
+        let done = openecraft_dwg::dwg::drawing_dxf(bytes).and_then(|dxf| {
+            openecraft_panes::app::plugins_ui::run_named(&mut self.session, &self.plugins, "set_panel_item", serde_json::json!({ "enclosure": name, "id": id, "dxf": dxf }))
+        });
+        match done {
+            Ok(_) => self.notify(ctx, tr("The cutout has the outline of the drawing")),
+            Err(e) => self.notify_error(ctx, e),
         }
     }
 }

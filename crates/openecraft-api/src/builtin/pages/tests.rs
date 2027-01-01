@@ -219,6 +219,8 @@ fn set_cross_references_is_a_typed_field_op() {
     let reset = step(&p, &after, "set_cross_references", json!({ "row_separator": "." }), true, &[]);
     assert_eq!(reset.xref.row_separator, None);
     assert!(changes(&p, &prj, "set_cross_references", json!({ "prefix": "#" })).contains(Input::Area("xref")));
+    let rows = step(&p, &prj, "set_cross_references", json!({ "interruption_columns": 2, "interruption_limit": 12 }), true, &[]);
+    assert_eq!((rows.xref.interruption_columns, rows.xref.interruption_limit), (2, 12));
 }
 
 #[test]

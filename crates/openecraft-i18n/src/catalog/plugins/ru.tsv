@@ -86,6 +86,7 @@ Also what inactive project options switch off; these hits name their option	Та
 Altitude of the site in m	Высота места установки над уровнем моря в м
 Ambient temperature of the conductors in °C	Температура окружающей среды проводников в °C
 An object without a value of its own takes the value of the innermost region that contains it and has one	Объект без собственного значения получает значение самой внутренней содержащей его области, у которой оно есть
+An outline is the shape and the size of the cutout	Контур — это форма и размер выреза
 An outline needs {} points at least	Для контура требуется не менее {} точек
 Anchor along the axis: free, start:<mm>, center:<mm>, end:<mm> or stretch:<mm>,<mm>	Привязка вдоль оси: free, start:<mm>, center:<mm>, end:<mm> или stretch:<mm>,<mm>
 Angle in degrees, counter-clockwise	Угол в градусах, против часовой стрелки
@@ -99,6 +100,7 @@ Author (default: the signer of the project)	Автор (по умолчанию:
 Automatic hardware configuration: stations for CPUs and bus couplers, bus systems, cards to stations, slots, start addresses, point addresses, IP addresses and a line topology	Автоматическая аппаратная конфигурация: станции для CPU и шинных соединителей, шинные системы, назначение плат станциям, слоты, начальные адреса, адреса точек, IP-адреса и линейная топология
 AutomationML content	Содержимое AutomationML
 Back to the default rules first	Сначала вернуться к правилам по умолчанию
+Back to the default settings first	Сначала вернуть настройки по умолчанию
 Back to the default strategy first	Сначала вернуться к стратегии по умолчанию
 Back to the defaults first: no use, no required values	Сначала вернуть значения по умолчанию: без назначения, без требуемых значений
 Back to the place above the project name	Вернуть на место над названием проекта
@@ -179,6 +181,7 @@ Checks the project (errors, warnings, hints), or a part of it: pages, a structur
 Checks the project and explains its errors and warnings	Проверяет проект и объясняет его ошибки и предупреждения
 Chooses how wire ends are terminated: bare, with a ferrule or a crimped terminal; at a connection point, at all connection points of a device or for one wire only	Выбирает оконцевание проводов: зачищенный конец, наконечник-гильза или опрессованный наконечник; в точке подключения, во всех точках подключения устройства или только для одного провода
 Chosen value	Выбранное значение
+Circle of a tapped hole: both (tap drill as a hole, nominal diameter as a thread), core (only the tap drill) or nominal	Окружность резьбового отверстия: both (отверстие под резьбу как отверстие, номинальный диаметр как резьба), core (только отверстие под резьбу) или nominal
 Class name	Имя класса
 Class name, e.g. Control 24 V	Имя класса, напр. Управление 24 V
 Class of the lightning protection system, 1 … 4 (I … IV; default III)	Класс молниезащиты, 1 … 4 (I … IV; по умолчанию III)
@@ -227,6 +230,7 @@ Core designation to put it before; without it: at the end	Обозначение
 Corner points in metres	Угловые точки в метрах
 Corner points on the mounting plate in mm	Угловые точки на монтажной панели в мм
 Corner radius of a rectangular cutout in mm	Радиус угла прямоугольного выреза в мм
+Corners of a free cutout in mm from any point, x to the right and y down, e.g. 0,0; 60,0; 60,40; 20,40	Углы свободного выреза в мм от любой точки, x вправо и y вниз, напр. 0,0; 60,0; 60,40; 20,40
 Corners of the outline in mm, at least 3, e.g. 0,0 100,0 100,80	Углы контура в мм, не менее 3, например 0,0 100,0 100,80
 Correction of the time estimate	Поправка оценки времени
 Cost of free air against ducts and routing paths	Стоимость открытой прокладки по сравнению с каналами и путями прокладки
@@ -332,6 +336,7 @@ Diameter of a hole at both ends (0: none)	Диаметр отверстия на
 Diameter of a round cutout, size across the flats of a hexagon or octagon, in mm	Диаметр круглого выреза, размер под ключ шестиугольника или восьмиугольника, в мм
 Diameter of the conductors, mm (default 8)	Диаметр проводников, мм (по умолчанию 8)
 Diameter of the rod, mm (default 16)	Диаметр стержня, мм (по умолчанию 16)
+Diameters made with a drill or round punch of another size, e.g. 4.1 T4; 22 T116; empty: none	Диаметры, выполняемые сверлом или круглым пуансоном другого размера, например 4.1 T4; 22 T116; пусто: нет
 Dimension id	Id размера
 Direction of the stem: left, right, up or down (default: from the wires there)	Направление ножки: left, right, up или down (по умолчанию: по проводам в этой точке)
 Direction of view in degrees, clockwise on the plan: 0 looks along x	Направление взгляда в градусах, по часовой стрелке на плане: 0 смотрит вдоль x
@@ -368,6 +373,7 @@ Draws a wire between two connection points, e.g. -K1:A1 to -S1:14 (#id:pin for a
 Draws a wire through two or more points	Рисует провод через две или более точек
 Draws the wires in their colour on the schematic pages and in PDF / SVG export, or in black	Рисует провода на листах схем и при экспорте в PDF / SVG их цветом или чёрным
 Draws wires between free connection points of symbols that face each other, and to the free arms of T-junctions and corners	Проводит провода между свободными точками подключения символов, расположенными напротив друг друга, и к свободным плечам Т-образных узлов и углов
+Drilling list of a sheet (CSV)	Список отверстий листа (CSV)
 EMC classes of the cables (drive output, analogue, power, signal, shield) and the EMC problems	Классы ЭМС кабелей (выход привода, аналоговые, силовые, сигнальные, экран) и проблемы ЭМС
 Each end of a dimension needs a place (x and y) or an item	Каждому концу размера нужно место (x и y) или элемент
 Earth electrode: its name	Заземлитель: его имя
@@ -382,6 +388,8 @@ Elements (Line, Rect, Text, Image) in mm from the top left corner of the title b
 Emergency lighting: escape routes, open areas and high-risk task areas	Аварийное освещение: эвакуационные пути, открытые зоны и рабочие зоны повышенной опасности
 Enclosure (location, e.g. +CAB1)	Корпус (место установки, например +CAB1)
 Enclosure (location, e.g. +CAB1) whose settings change	Корпус (место установки, например +CAB1), настройки которого изменяются
+Enclosure (location, e.g. +CAB1; default: all)	Корпус (место установки, например +CAB1; по умолчанию: все)
+Enclosure (location, e.g. +CAB1; default: the only one of the project)	Корпус (место установки, например +CAB1; по умолчанию: единственный в проекте)
 Enclosure it stands right of; empty to take it out of its line-up	Шкаф, справа от которого он стоит; пусто, чтобы вывести его из ряда
 Enclosure name (all if missing)	Имя корпуса (если не указано – все)
 Enclosure or room it goes before or after	Корпус или помещение, до или после которого он перемещается
@@ -404,6 +412,7 @@ Explains the circuits and devices of a page	Объясняет цепи и ус�
 Exports the project in a format of list_exports; binary formats (dwg, jt) need an output file	Экспортирует проект в формат из list_exports; для двоичных форматов (dwg, jt) требуется выходной файл
 Fabric: the share of the light it lets through in all, 0 to 1	Ткань: доля света, которую она пропускает в целом, от 0 до 1
 Fabric: the share that is openings, where the light goes straight on, 0 up to the transmittance	Ткань: доля отверстий, где свет идёт прямо, от 0 до коэффициента пропускания
+Face (default: plate), door, left, right, rear, roof or bottom; door_left and door_right for the leaves of a double door; plane1, plane2, ... for the sheets of the mounting planes	Поверхность: plate (по умолчанию), door, left, right, rear, roof или bottom; door_left и door_right для створок двустворчатой двери; plane1, plane2, ... для листов монтажных плоскостей
 Face the plane is parallel to: plate, left, right, rear, roof or bottom (a swing frame: plate)	Поверхность, которой плоскость параллельна: plate, left, right, rear, roof или bottom (поворотная рама: plate)
 Face with the points, the mounting plate by default	Поверхность с точками, по умолчанию монтажная панель
 Face: plate, door, left, right, rear, roof or bottom	Поверхность: plate, door, left, right, rear, roof или bottom
@@ -413,6 +422,7 @@ Figure	Показатель
 File to write (xlsx)	Записываемый файл (xlsx)
 Files cannot be read here: give the content instead	Здесь нельзя читать файлы: укажите содержимое
 Files cannot be written here: leave out the path to get the content	Здесь нельзя записывать файлы: не указывайте путь, чтобы получить содержимое
+Files: dxf (default), dwg or csv	Файлы: dxf (по умолчанию), dwg или csv
 Finds and replaces text in a column of all (filtered) rows; without find the column is filled with the replacement	Находит и заменяет текст в столбце всех (отфильтрованных) строк; без искомого текста столбец заполняется заменой
 Finds text in the whole project: pages, device tags, function texts, free texts, wire numbers, terminals, cables, parts, descriptions and the values of defined properties	Ищет текст во всём проекте: листы, обозначения устройств, тексты функций, свободные тексты, номера проводов, клеммы, кабели, изделия, описания и значения заданных свойств
 Finds the smallest regular field of luminaires of a part on the ceiling of a room that reaches the illuminance asked for, by calculating fields of rows and columns: the number of luminaires, the columns, the rows and their spacing (mm), the places in the floor plan of the room (x, z in mm) and what the room gets with them: the maintained illuminance on average and at the darkest point (lx), the uniformity, whether illuminance and uniformity are reached, the share of the luminous flux that is on the working plane and the power (W, W/m²). Luminaires on the walls stay and count. Changes nothing	Находит наименьшее правильное поле светильников изделия на потолке помещения, достигающее требуемой освещённости, расчётом полей из рядов и столбцов: число светильников, столбцы, ряды и их шаг (mm), места в плане помещения (x, z в mm) и что получает помещение с ними: поддерживаемую освещённость в среднем и в самой тёмной точке (lx), равномерность, достигаются ли освещённость и равномерность, долю светового потока, попадающую на рабочую плоскость, и мощность (W, W/m²). Светильники на стенах остаются и учитываются. Ничего не изменяет
@@ -476,6 +486,7 @@ Give a macro or the name of one the project has	Укажите макрос ил
 Give either a page or a building and a level	Укажите либо страницу, либо здание и уровень
 Give either view or definition	Укажите либо view, либо definition
 Give only one of {}	Укажите только одно из {}
+Give the corners of the outline or a drawing, not both	Укажите углы контура или чертёж, но не оба
 Give the latitude and the longitude together	Задайте широту и долготу вместе
 Give the latitude and the longitude: the reference point of the plot has none	Задайте широту и долготу: у опорной точки участка их нет
 Give the month and the day together	Задайте месяц и день вместе
@@ -520,6 +531,7 @@ Highest ambient temperature in °C	Максимальная температур
 Highest device above the floor (0: not checked)	Самое высокое устройство над полом (0: не проверяется)
 Highest inside temperature in °C	Максимальная внутренняя температура в °C
 Highest three-phase short-circuit current at the supply in kA	Наибольший ток трёхфазного короткого замыкания на вводе питания в kA
+Holes without a tool of their size: none (milled, nibbled or left to the hand), smaller or bigger (the next drill or punch; not for threads)	Отверстия без инструмента их размера: none (фрезеруются, высекаются или делаются вручную), smaller или bigger (ближайшее меньшее или большее сверло либо пуансон; не для резьбы)
 Horizontal alignment: left, center or right	Горизонтальное выравнивание: left, center или right
 Horizontal pitch of the pattern in mm	Шаг массива по горизонтали в мм
 Hose colour	Цвет шланга
@@ -599,6 +611,7 @@ Item the second end follows, 0 for the face	Элемент, за которым 
 Item {} is in the panel layout: change it with set_panel_item or place_panel_device	Элемент {} находится в компоновке шкафа: измените его с помощью set_panel_item или place_panel_device
 Items drawn selected, which centre_view shows (in the editor: default the selection)	Элементы, отрисованные выделенными, которые показывает centre_view (в редакторе: по умолчанию выделение)
 Items of these kinds belong to the plant or to this project, whatever the standard: a change of the list must not change parts, connections or data	Элементы этих видов относятся к установке или к этому проекту независимо от стандарта: изменение списка не должно менять изделия, соединения и данные
+Its colour (AutoCAD colour index, 1 to 255)	Его цвет (индекс цвета AutoCAD, от 1 до 255)
 Its name	Его имя
 Join the device of the new tag when it exists: functions, parts and data go to it (default off)	Объединить с устройством нового обозначения, если оно существует: функции, изделия и данные переходят к нему (по умолчанию выкл.)
 Jumper number	Номер перемычки
@@ -634,9 +647,15 @@ Language of the project texts and reports (a project language, default the sourc
 Language the project texts are written in, e.g. en	Язык, на котором написаны тексты проекта, например en
 Larger round holes are milled, mm	Круглые отверстия большего размера фрезеруются, мм
 Largest difference between hole and tool, mm	Максимальная разница между отверстием и инструментом, мм
+Largest difference of the next tool from the hole, mm	Максимальная разница между ближайшим инструментом и отверстием, мм
 Latitude in degrees, north positive; give it with the longitude	Широта в градусах, север положителен; задайте её вместе с долготой
 Latitude of the year without a file in degrees, north positive; without: that of the plot (with the longitude)	Широта года без файла в градусах, север положителен; без указания: широта участка (вместе с долготой)
 Layer name	Имя слоя
+Layer of the cutouts (placeholder {face})	Слой вырезов (заполнитель {face})
+Layer of the holes (placeholders {face}, {diameter})	Слой отверстий (заполнители {face}, {diameter})
+Layer of the outline of the sheet (placeholder {face})	Слой контура листа (заполнитель {face})
+Layer of the threads (placeholders {face}, {diameter}, {thread})	Слой резьбы (заполнители {face}, {diameter}, {thread})
+Layer of the weld studs (placeholders {face}, {diameter}, {thread})	Слой приварных шпилек (заполнители {face}, {diameter}, {thread})
 Layer to put it before; without it: at the end	Слой, перед которым его поставить; без него: в конец
 Layers not to print, separated by commas (* for all)	Слои, которые не печатать, через запятую (* для всех)
 Layers to hide, separated by commas (* for all)	Слои, которые скрыть, через запятую (* для всех)
@@ -653,6 +672,9 @@ Left side bayed (no side panel)	Левая сторона пристыкован
 Length added at each cable end in metres	Запас на каждом конце кабеля в метрах
 Length added to each cable end in mm	Длина, прибавляемая к каждому концу кабеля, в мм
 Length from the node to the device in metres	Длина от узла до устройства в метрах
+Length from which an edge of a cutout gets one holding tab, mm	Длина, начиная с которой кромка выреза получает одну удерживающую перемычку, мм
+Length from which an edge of a cutout gets three holding tabs, mm	Длина, начиная с которой кромка выреза получает три удерживающие перемычки, мм
+Length from which an edge of a cutout gets two holding tabs, mm	Длина, начиная с которой кромка выреза получает две удерживающие перемычки, мм
 Length in metres	Длина в метрах
 Length in metres (default from the node positions)	Длина в метрах (по умолчанию по положениям узлов)
 Length inside an enclosure per end in metres	Длина внутри корпуса на конец в метрах
@@ -826,6 +848,9 @@ Moves the page before this page of its section (or of the section given)	Пер�
 Moves the section before this section of its parent (or of the parent given); it keeps its number unless that number is taken there (renumber with renumber_pages sections)	Перемещает раздел перед этим разделом его родительского раздела (или указанного); раздел сохраняет свой номер, если он там не занят (перенумерация: renumber_pages sections)
 Moves, turns or resizes a piece of furniture of a room, lifts it off the floor (a shelf on a wall) or changes its name or its reflectance	Перемещает, поворачивает или изменяет размер предмета мебели помещения, поднимает его над полом (полка на стене) или изменяет его имя или коэффициент отражения
 Moves, turns or resizes a task area of a room, or changes its name, its height, its use or the values it has to reach	Перемещает, поворачивает или изменяет размер рабочей зоны помещения или изменяет её имя, высоту, назначение или требуемые значения
+NC data of a sheet (DWG)	Данные ЧПУ листа (DWG)
+NC data of a sheet (DXF)	Данные ЧПУ листа (DXF)
+NC data of all sheets (ZIP)	Данные ЧПУ всех листов (ZIP)
 Nailboard layout of a harness: the branches from the common node to the connectors with length, direction, bundle diameter and pins, and the drawing scale	Компоновка плаза жгута: ответвления от общего узла к разъёмам с длиной, направлением, диаметром пучка и контактами, а также масштаб чертежа
 Name (default E1, E2, …)	Имя (по умолчанию E1, E2, …)
 Name (default F1, F2, …)	Имя (по умолчанию F1, F2, …)
@@ -842,6 +867,7 @@ Name of the check	Имя проверки
 Name of the checkpoint	Имя контрольной точки
 Name of the customer rule set to remove	Имя удаляемого набора правил заказчика
 Name of the file with its extension (.ldt or .ies)	Имя файла с расширением (.ldt или .ies)
+Name of the files without extension (placeholders {project}, {enclosure}, {face})	Имя файлов без расширения (заполнители {project}, {enclosure}, {face})
 Name of the frame	Имя рамки
 Name of the machine	Имя станка
 Name of the main earthing terminal	Имя главной заземляющей шины
@@ -903,7 +929,6 @@ No device description {}	Нет описания устройства {}
 No device group {}	Нет группы устройств {}
 No dimension {}	Нет размера {}
 No earth electrode {} in building {}	Нет заземлителя {} в здании {}
-No enclosure named {}	Нет корпуса с именем {}
 No entry for {} and {}	Нет записи для {} и {}
 No freestanding PV array {}	Нет наземного фотоэлектрического поля {}
 No hose {}	Нет шланга {}
@@ -1281,6 +1306,7 @@ Room {} exists already	Помещение {} уже существует
 Room {} stands on no level of a building: an escape route belongs to a level	Помещение {} не стоит ни на одном уровне здания: эвакуационный путь относится к уровню
 Rotation in degrees clockwise: 0, 90, 180 or 270	Поворот в градусах по часовой стрелке: 0, 90, 180 или 270
 Rotation in degrees, counter-clockwise (90 reads from bottom to top)	Поворот в градусах против часовой стрелки (при 90 текст читается снизу вверх)
+Round holes and cutouts up to this diameter are holes, larger ones cutouts, mm (0: each as it is defined)	Круглые отверстия и вырезы до этого диаметра являются отверстиями, большие вырезами, мм (0: каждый, как он задан)
 Route the connections of moved items anew: shortest way with the fewest bends and crossings	Прокладывать соединения перемещённых элементов заново: кратчайший путь с наименьшим числом изгибов и пересечений
 Route the wires in 3D as well (otherwise through the cable ducts)	Прокладывать провода тоже в 3D (иначе по кабельным каналам)
 Routing rules, paths, reservations, frozen routes and cable shields	Правила прокладки, пути, резервирования, зафиксированные трассы и экраны кабелей
@@ -1346,7 +1372,7 @@ Sets what the lighting calculation knows of a room: its use or a required illumi
 Sets whether a cable that leaves an enclosure and finds no free gland gets one of its size: in the roof for a device in the room, in the bottom for the field or a cabinet hanging on the wall (on by default)	Задаёт, получает ли кабель, выходящий из шкафа и не находящий свободного ввода, ввод своего размера: в крыше для устройства в помещении, в днище для поля или шкафа, висящего на стене (по умолчанию включено)
 Settings levels	Уровни настроек
 Settings of the project resolved through the program default, company, workstation, user and project levels	Настройки проекта, определяемые уровнями: значение программы по умолчанию, компания, рабочее место, пользователь и проект
-Shape of a cutout: rect, round, slot, hexagon or octagon	Форма выреза: rect, round, slot, hexagon или octagon
+Shape of a cutout: rect, round, slot, hexagon or octagon (a free one by outline or dxf)	Форма выреза: rect, round, slot, hexagon или octagon (свободная через outline или dxf)
 Share of the capacity kept free in percent	Доля ёмкости, оставляемая свободной, в процентах
 Share of the opening that frame and bars take, 0 to less than 1	Доля проёма, которую занимают рама и переплёты, от 0 до менее 1
 Share of the wire's length from its start, 0 to 1	Доля длины провода от начала, от 0 до 1
@@ -1369,6 +1395,7 @@ Shows a table (devices, connections, terminals, cables, plugs, PLC, pages or par
 Shows a terminal strip: terminals in strip order with level, jumper and targets, the blocks on the rail and the jumpers	Показывает клеммную колодку: клеммы в порядке колодки с ярусом, перемычкой и целями, блоки на рейке и перемычки
 Shows how wires cross and connect on the pages and whether moving items routes their connections anew, and changes those given	Показывает, как провода пересекаются и соединяются на страницах и прокладываются ли соединения перемещённых элементов заново, и изменяет заданные значения
 Shows one group of a view: the groups below it with their number of objects and the objects directly in it	Показывает одну группу представления: группы под ней с числом их объектов и объекты непосредственно в ней
+Shows or changes how the NC data of the sheets is written as DXF and DWG: layers and their colours, limit diameter, circles of the threads and file name. Layer names may hold {face}, {diameter} and {thread}	Показывает или изменяет, как данные ЧПУ листов записываются в DXF и DWG: слои и их цвета, предельный диаметр, окружности резьбы и имя файла. Имена слоёв могут содержать {face}, {diameter} и {thread}
 Shows or changes the machining strategy and which machine makes which face	Показывает или изменяет стратегию обработки и то, какой станок обрабатывает какую поверхность
 Shows or changes the rules of copper bars; lengths in mm	Показывает или изменяет правила для медных шин; длины в мм
 Shows or changes the rules of the panel layout checks; values in mm (temperature in °C)	Показывает или изменяет правила проверок компоновки шкафа; значения в мм (температура в °C)
@@ -1494,6 +1521,7 @@ Text height in mm (default 3.5)	Высота текста в мм (по умол
 Text in id, name or order number	Текст в ID, имени или номере для заказа
 Text in the key or name	Текст в ключе или имени
 Text in the line or a translation	Текст в строке или в переводе
+Text of a DXF drawing whose largest closed outline is the cutout (lines, arcs, polylines and circles, in the unit of the drawing)	Текст чертежа DXF, самый большой замкнутый контур которого является вырезом (линии, дуги, полилинии и окружности, в единицах чертежа)
 Text of the file	Текст файла
 Text to find; empty: fill	Искомый текст; пусто: заполнить
 Text when everything is released, e.g. AS BUILT	Текст, когда всё выпущено, например ИСПОЛНИТЕЛЬНЫЙ
@@ -1536,6 +1564,7 @@ The key of the project in the record of this computer, under which the numbers g
 The kind of the item, e.g. part, symbol or title_block	Вид элемента, например part, symbol или title_block
 The labeling scheme {} is chosen for the export of the markers: after this change no standard of the project would have it	Схема маркировки {} выбрана для экспорта маркировки: после этого изменения её не будет ни в одном стандарте проекта
 The length must not be negative	Длина не может быть отрицательной
+The lengths for one, two and three holding tabs must not fall	Длины для одной, двух и трёх удерживающих перемычек не должны уменьшаться
 The library items of the project with their IDs and content hashes	Элементы библиотеки проекта с их ID и хешами содержимого
 The line of a crossing is vertical or horizontal, not {}	Линия пересечения – vertical или horizontal, а не {}
 The linked file, relative to the project folder or absolute	Связанный файл, относительно папки проекта или абсолютный
@@ -1651,6 +1680,7 @@ Unknown bonding point: {}	Неизвестная точка подключени
 Unknown bus system: {}	Неизвестная шинная система: {}
 Unknown cable: {}	Неизвестный кабель: {}
 Unknown check: {}	Неизвестная проверка: {}
+Unknown circle {}: both, core or nominal	Неизвестная окружность {}: both, core или nominal
 Unknown class: {}	Неизвестный класс: {}
 Unknown column numbering: {}	Неизвестная нумерация столбцов: {}
 Unknown connection end: {}	Неизвестный конец соединения: {}
@@ -1694,6 +1724,7 @@ Unknown preset: {}	Неизвестный шаблон: {}
 Unknown program format {}	Неизвестный формат программы {}
 Unknown prompt: {}	Неизвестный промпт: {}
 Unknown report scheme: {}	Неизвестная схема отчёта: {}
+Unknown rule {}: none, smaller or bigger	Неизвестное правило {}: none, smaller или bigger
 Unknown segment kind: {}	Неизвестный вид участка: {}
 Unknown separator: {}	Неизвестный разделитель: {}
 Unknown shape {}: rect, round, slot, hexagon or octagon	Неизвестная форма {}: rect, round, slot, hexagon или octagon
@@ -1747,6 +1778,7 @@ Which line the position is on: top (first), middle or bottom (last)	На как�
 Who accepted it	Кто принял сообщение
 Whole words only	Только слова целиком
 Width in mm	Ширина в мм
+Width of the holding tabs that keep the piece of a milled cutout in the sheet, mm; 0: none	Ширина удерживающих перемычек, которые держат деталь фрезеруемого выреза в листе, мм; 0: нет
 Width of the letters to their usual width, 0.1 … 10 (0.8: narrow lettering; default 1)	Ширина букв относительно их обычной ширины, 0,1 … 10 (0,8: узкий шрифт; по умолчанию 1)
 Width of the path in mm (default 50)	Ширина пути в мм (по умолчанию 50)
 Width of the route in mm, 500 to 2000 (default 1000)	Ширина пути в mm, от 500 до 2000 (по умолчанию 1000)
@@ -1778,6 +1810,7 @@ X of the point in mm from the left of the enclosure	X точки в мм от л
 X position in mm	Положение по X в мм
 Y of the point in mm from the top of the enclosure	Y точки в мм от верхнего края корпуса
 Y position in mm (downwards)	Положение по Y в мм (вниз)
+\"{}\" is no corner: two numbers with a comma, e.g. 60,40	«{}» не угол: два числа через запятую, напр. 60,40
 along needs the side auto	along требует сторону auto
 any, wires, cables or tubes	any, wires, cables или tubes
 assignment (==), function (=), installation (++), location (+), other (#), product (-) or document (&)	assignment (==), function (=), installation (++), location (+), other (#), product (-) или document (&)
