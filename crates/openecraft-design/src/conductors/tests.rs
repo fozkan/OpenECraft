@@ -91,7 +91,8 @@ fn the_iec_table_is_unchanged() {
     ];
     let rows: Vec<(f32, f32)> = by_id(IEC_60204_1).unwrap().ampacity[0].rows.iter().map(|r| (r.key.mm2(), r.values[0].unwrap())).collect();
     assert_eq!(rows, old);
-    assert_eq!(crate::sizing::sections().map(|s| crate::sizing::ampacity(s).unwrap()).collect::<Vec<_>>(), old.map(|x| x.1));
+    assert_eq!(old.map(|x| crate::sizing::ampacity(x.0)), old.map(|x| Some(x.1)));
+    assert_eq!(crate::sizing::sections().collect::<Vec<_>>(), old.iter().map(|x| x.0).chain([150.0, 185.0, 240.0, 300.0]).collect::<Vec<_>>());
 }
 
 #[test]

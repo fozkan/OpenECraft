@@ -29,9 +29,10 @@ pub(super) fn grips(d: &Dimension) -> [P; 3] {
 
 fn title(kind: DimKind) -> &'static str {
     match kind {
-        DimKind::Aligned => tr("Aligned"),
         DimKind::Horizontal => tr("Horizontal"),
         DimKind::Vertical => tr("Vertical"),
+        // The layout measures distances only.
+        _ => tr("Aligned"),
     }
 }
 

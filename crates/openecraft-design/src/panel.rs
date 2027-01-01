@@ -1309,6 +1309,22 @@ pub fn allowed_faces(part: &crate::parts::Part) -> Vec<Face> {
     }
 }
 
+/// A cutout item over `area` of a face, through its sheet.
+pub fn new_cutout(prj: &mut Project, ei: usize, face: Face, area: R) -> PanelItem {
+    let e = &prj.layout.enclosures[ei];
+    let (z, d) = match face {
+        Face::Plate => (-PLATE_THICKNESS, PLATE_THICKNESS),
+        Face::Door => (0.0, 2.0),
+        // Through the sheet of a mounting plane.
+        Face::Plane(..) => {
+            let sheet = plane_of(e, face).map_or(PLATE_THICKNESS, |pl| pl.thickness);
+            (-sheet, sheet)
+        }
+        _ => (-e.wall(), e.wall()),
+    };
+    PanelItem { id: prj.new_id(), kind: ItemKind::Cutout, x: area.min.x, y: area.min.y, w: area.width(), h: area.height(), z, d, face, ..Default::default() }
+}
+
 /// An accessory (fan, gland, light, …) of a part with its top left corner at `at` on
 /// a face: its size from the part, sticking out of the face as far as the part data
 /// `Outside` says.
@@ -1505,8 +1521,9 @@ pub fn collisions(e: &Enclosure, parts: &[crate::parts::Part]) -> Vec<(u64, u64)
     let mut v = Vec::new();
     for (i, a) in e.items.iter().enumerate() {
         for b in &e.items[i + 1..] {
-            let ra = a.rect();
-            let rb = b.rect();
+            // A turned cutout reaches over its width and height.
+            let area = |i: &PanelItem| if i.kind == ItemKind::Cutout && i.cutout.angle != 0.0 { crate::production::item_opening(i).bounds() } else { i.rect() };
+            let (ra, rb) = (area(a), area(b));
             let eps = 0.01;
             let xy = ra.min.x < rb.max.x - eps && rb.min.x < ra.max.x - eps && ra.min.y < rb.max.y - eps && rb.min.y < ra.max.y - eps;
             if a.kind == ItemKind::Cutout || b.kind == ItemKind::Cutout {

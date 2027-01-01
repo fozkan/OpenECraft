@@ -680,7 +680,7 @@ pub struct LayoutDimensionLook {
 /// A dimension of a layout ([`panel::dimensions::drawn`]) on its face, which starts at `origin`
 /// at the scale `k`.
 pub fn draw_layout_dimension(d: &mut dyn Draw, dm: &Dimension, origin: P, k: f32, look: LayoutDimensionLook, ink: Ink) {
-    let dm = Dimension { a: origin + dm.a * k, b: origin + dm.b * k, offset: dm.offset * k, ..dm.clone() };
+    let dm = Dimension { a: origin + dm.a * k, b: origin + dm.b * k, offset: dm.offset * k, leg: dm.leg * k, ..dm.clone() };
     draw_dimension_sized(d, &dm, ink, graphics::Look::NONE, look);
 }
 
@@ -703,13 +703,23 @@ fn draw_dimension_sized(d: &mut dyn Draw, dm: &Dimension, ink: Ink, look: graphi
         (_, Some(pt)) => patterned(d, &[a, b], false, w, ink, pt.period, &pt.marks),
         (_, None) => d.line(a, b, w, ink, false),
     };
-    line(d, g.line.0, g.line.1);
-    for (a, b) in g.ext {
+    if g.arc.is_empty() {
+        line(d, g.line.0, g.line.1);
+    } else {
+        match &pattern {
+            Some(pt) => patterned(d, &g.arc, false, w, ink, pt.period, &pt.marks),
+            None => d.poly(&g.arc, false, w, ink, false),
+        }
+    }
+    for &(a, b) in &g.ext {
         line(d, a, b);
     }
-    if g.line.0.dist(g.line.1) > graphics::ARROW * 1.5 * size {
-        for a in g.arrows {
-            d.poly(&a, true, 0.0, ink, true);
+    let length = if g.arc.is_empty() { g.line.0.dist(g.line.1) } else { g.arc.windows(2).map(|s| s[0].dist(s[1])).sum() };
+    // Arrows that do not fit on the line are left out; a stroke or a dot has room on the shortest.
+    if length > graphics::ARROW * 1.5 * size || !dm.end.is_arrow() {
+        for head in g.arrows {
+            let back = (head[1] + head[2]) * 0.5 - head[0];
+            face_dims::draw_end(d, dm.end, head, back * (1.0 / back.len().max(1e-6)), graphics::ARROW * size, w, ink);
         }
     }
     let text_ink = if ink == Ink::Line { Ink::Text } else { ink };
@@ -3614,10 +3624,18 @@ fn draw_enclosure_tagged(
                     let r = it.w / 2.0 * k * std::f32::consts::FRAC_1_SQRT_2;
                     d.line(c + p(-r, -r), c + p(r, r), 0.12, line_ink, false);
                     d.line(c + p(-r, r), c + p(r, -r), 0.12, line_ink, false);
-                } else {
+                } else if it.cutout.is_upright() {
                     d.rect(a, b, 0.3, ink, false);
                     d.line(a, b, 0.12, line_ink, false);
                     d.line(p(a.x, b.y), p(b.x, a.y), 0.12, line_ink, false);
+                } else {
+                    let pts: Vec<P> = crate::production::item_opening(it).outline().into_iter().map(|q| tf(q.x, q.y)).collect();
+                    d.poly(&pts, true, 0.3, ink, false);
+                    // Two lines through the middle, from corner to corner.
+                    let half = pts.len() / 2;
+                    for i in [0, half / 2] {
+                        d.line(pts[i], pts[i + half], 0.12, line_ink, false);
+                    }
                 }
             }
             ItemKind::MountingPlate => {

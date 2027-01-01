@@ -175,7 +175,7 @@ impl App {
             Cmd::LayoutOpenWalls => self.panel_ui.view == crate::panel_ui::View::ThreeD && self.panel_ui.in_room,
             Cmd::LayoutCoversOff => openecraft_core::panel::fit::covers(&self.session.prj, None) != (0, 0),
             Cmd::LayoutDoorOpen | Cmd::LayoutFramesOpen => self.panel_ui.view == crate::panel_ui::View::ThreeD && !self.panel_ui.in_room,
-            Cmd::LayoutLineup | Cmd::LayoutSite | Cmd::LayoutHideFrontWalls | Cmd::LayoutHideCeiling | Cmd::LayoutHidePvModules | Cmd::LayoutSeeThroughPv | Cmd::LayoutOpenDucts => self.panel_ui.view == crate::panel_ui::View::ThreeD,
+            Cmd::LayoutLineup | Cmd::LayoutSite | Cmd::LayoutHideFrontWalls | Cmd::LayoutHideCeiling | Cmd::LayoutHidePvModules | Cmd::LayoutSeeThroughPv | Cmd::LayoutOpenDucts | Cmd::LayoutSection => self.panel_ui.view == crate::panel_ui::View::ThreeD,
             Cmd::SimulationPause | Cmd::SimulationReset | Cmd::SimulationExport => self.simulation.sim.running(),
             Cmd::SimulationStep => self.simulation.sim.running() && self.simulation.sim.paused,
             // A point is typed while a tool waits for one (or for the base point), on a page
@@ -393,6 +393,11 @@ impl App {
             Cmd::DimAligned => *tool == Tool::Dimension(DimKind::Aligned),
             Cmd::DimHorizontal => *tool == Tool::Dimension(DimKind::Horizontal),
             Cmd::DimVertical => *tool == Tool::Dimension(DimKind::Vertical),
+            Cmd::DimRadius => *tool == Tool::Dimension(DimKind::Radius),
+            Cmd::DimDiameter => *tool == Tool::Dimension(DimKind::Diameter),
+            Cmd::DimAngle => *tool == Tool::Dimension(DimKind::Angle),
+            Cmd::DimChain => *tool == Tool::DimensionChain { baseline: false },
+            Cmd::DimBaseline => *tool == Tool::DimensionChain { baseline: true },
             Cmd::LayoutSelect => self.panel_ui.tool == crate::panel_ui::Tool::Select,
             Cmd::LayoutRail => self.panel_ui.tool == crate::panel_ui::Tool::Rail,
             Cmd::LayoutDuct => self.panel_ui.tool == crate::panel_ui::Tool::Duct,
@@ -426,6 +431,7 @@ impl App {
             Cmd::LayoutRoomWindow => self.panel_ui.tool == crate::panel_ui::Tool::Opening(openecraft_core::panel::Opening::Window),
             Cmd::LayoutRoomPenetration => self.panel_ui.tool == crate::panel_ui::Tool::Opening(openecraft_core::panel::Opening::Penetration),
             Cmd::LayoutRoomEntry => self.panel_ui.tool == crate::panel_ui::Tool::Opening(openecraft_core::panel::Opening::Entry),
+            Cmd::LayoutSection => self.panel_ui.section.is_some(),
             Cmd::LayoutCoversOff => matches!(openecraft_core::panel::fit::covers(&self.session.prj, None), (0, off) if off > 0),
             Cmd::WiringMode => !self.mounting_ui.active,
             Cmd::MountingMode => self.mounting_ui.active,
@@ -945,6 +951,11 @@ impl App {
             Cmd::DimAligned => self.set_tool(Tool::Dimension(DimKind::Aligned)),
             Cmd::DimHorizontal => self.set_tool(Tool::Dimension(DimKind::Horizontal)),
             Cmd::DimVertical => self.set_tool(Tool::Dimension(DimKind::Vertical)),
+            Cmd::DimRadius => self.set_tool(Tool::Dimension(DimKind::Radius)),
+            Cmd::DimDiameter => self.set_tool(Tool::Dimension(DimKind::Diameter)),
+            Cmd::DimAngle => self.set_tool(Tool::Dimension(DimKind::Angle)),
+            Cmd::DimChain => self.set_tool(Tool::DimensionChain { baseline: false }),
+            Cmd::DimBaseline => self.set_tool(Tool::DimensionChain { baseline: true }),
             Cmd::CommentTool => self.set_tool(Tool::Comment),
             // ------------------------------------------------------------ edit
             Cmd::AutoConnect => self.editor.autoconnect = !self.editor.autoconnect,
@@ -1244,6 +1255,7 @@ impl App {
                 }
             }
             Cmd::LayoutFit => self.panel_ui.fit(),
+            Cmd::LayoutSection => self.panel_ui.toggle_section(&self.session.prj),
             Cmd::LayoutReports => {
                 self.report_kind = ReportKind::PanelWiring.into();
                 self.show_pane(Pane::Tool(ToolPane::Reports));
@@ -1754,6 +1766,7 @@ impl App {
                     }
                 }
             }
+            Cmd::LayoutViews => self.layout_views_menu(ui),
             Cmd::LayoutNcData => {
                 let ei = self.panel_ui.enclosure;
                 let face = self.panel_ui.face;
@@ -1824,6 +1837,8 @@ impl App {
             && self.ribbon.tips.is_none()
             && !self.search.is_open()
             && ctx.memory(|m| m.top_modal_layer().is_none())
+            // A menu or a list of choices open over the dialog closes first, by itself.
+            && !egui::Popup::is_any_open(ctx)
             && ctx.input(|i| i.key_pressed(Key::Escape) && i.modifiers.is_none());
         let order: Vec<egui::Id> = ctx.memory(|m| m.layer_ids().filter(|l| l.order == egui::Order::Middle).map(|l| l.id).collect());
         // The hidden pane shown over the dock is on top of the dialogs while it is shown.

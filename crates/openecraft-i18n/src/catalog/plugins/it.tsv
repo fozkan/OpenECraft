@@ -15,6 +15,7 @@ A page type key is lower case letters, digits and _: {}	La chiave di un tipo di 
 A page type that connects automatically must be analysed	Un tipo di pagina che collega automaticamente deve essere analizzato
 A pipe run keeps its corners: remove it and add it anew	Un percorso tubazioni mantiene i suoi vertici: rimuoverlo e aggiungerlo di nuovo
 A report definition named {} exists already	Esiste già una definizione di report chiamata {}
+A round cutout, a hexagon and an octagon have one size: give a diameter	Un'apertura rotonda, un esagono e un ottagono hanno una sola misura: indicare un diametro
 A routing rule needs a cable duct, routing path or door crossing to run through or to avoid	Una regola di instradamento richiede una canalina, un percorso di instradamento o un passaggio porta da attraversare o da evitare
 A segment cannot be moved below itself	Un segmento non può essere spostato sotto se stesso
 A segment needs two different nodes	Un tratto richiede due nodi diversi
@@ -115,6 +116,7 @@ Bend radius of tubes as a multiple of the diameter	Raggio di curvatura dei tubi 
 Bend radius of wires as a multiple of the diameter	Raggio di curvatura dei conduttori come multiplo del diametro
 Bends between the segments: angle, e for edgewise, r<radius>, e.g. 90; -90 e; 45 r10	Piegature tra i tratti: angolo, e per piegatura di taglio, r<raggio>, ad es. 90; -90 e; 45 r10
 Between page and column (default .)	Tra pagina e colonna (predefinito .)
+Binds a cable shield symbol to a shield of a cable: its connections are those of the shield	Lega un simbolo schermo del cavo a uno schermo di un cavo: i suoi collegamenti sono quelli dello schermo
 Black on white, as printed in black and white	Nero su bianco, come stampato in bianco e nero
 Bonding point	Punto di collegamento equipotenziale
 Border around the text	Bordo attorno al testo
@@ -224,6 +226,7 @@ Core designation	Designazione dell'anima
 Core designation to put it before; without it: at the end	Designazione dell'anima prima della quale inserirla; senza: alla fine
 Corner points in metres	Vertici in metri
 Corner points on the mounting plate in mm	Punti d'angolo sulla piastra di montaggio in mm
+Corner radius of a rectangular cutout in mm	Raggio dell'angolo di un'apertura rettangolare in mm
 Corners of the outline in mm, at least 3, e.g. 0,0 100,0 100,80	Vertici del contorno in mm, almeno 3, ad es. 0,0 100,0 100,80
 Correction of the time estimate	Correzione della stima dei tempi
 Cost of free air against ducts and routing paths	Costo dell'aria libera rispetto a canaline e percorsi di instradamento
@@ -251,7 +254,7 @@ Creates or replaces a report scheme	Crea o sostituisce uno schema di report
 Creator	Creatore
 Cross reference placed by hand: X offset from the insertion point in mm	Riferimento incrociato posizionato manualmente: scostamento X dal punto di inserimento in mm
 Cross reference placed by hand: Y offset from the insertion point in mm	Riferimento incrociato posizionato manualmente: scostamento Y dal punto di inserimento in mm
-Cross reference text of interruption points with placeholders: {ref} (default), {page}, {column}, {device}, {device.short}, {pin}, {label}	Testo del riferimento incrociato dei punti di interruzione con segnaposto: {ref} (predefinito), {page}, {column}, {device}, {device.short}, {pin}, {label}
+Cross reference text of interruption points with placeholders: {ref} (default), {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}	Testo del riferimento incrociato dei punti di interruzione con segnaposto: {ref} (predefinito), {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}
 Cross reference: rotation in degrees counter-clockwise (90 reads from bottom to top); without offsets, 90 or 270 on a vertical point lays it along the conductor, another angle turns it about its anchor	Riferimento incrociato: rotazione in gradi in senso antiorario (90 si legge dal basso in alto); senza scostamenti, 90 o 270 su un punto verticale lo dispone lungo il conduttore, un altro angolo lo ruota attorno al suo ancoraggio
 Cross section, e.g. 0.75 mm²	Sezione, ad es. 0.75 mm²
 Cross section, e.g. 1.5 mm²	Sezione, ad es. 1.5 mm²
@@ -266,6 +269,7 @@ Cut lengths of tubes rounded up to this step in mm	Lunghezze di taglio dei tubi 
 Cut lengths of wires rounded up to this step in mm	Lunghezze di taglio dei conduttori arrotondate per eccesso a questo passo in mm
 Cut lengths rounded up to this step in metres	Lunghezze di taglio arrotondate per eccesso a questo passo in metri
 Cut threads on the machine	Esegui le filettature sulla macchina
+Cuts an opening into a face of an enclosure: a rectangle, a round one, a slot, a hexagon or an octagon	Taglia un'apertura in una faccia di un armadio: rettangolo, rotonda, asola, esagono o ottagono
 Cutting allowance per tube end in mm	Maggiorazione di taglio per estremità del tubo in mm
 Cycle time in ms (default: 10)	Tempo di ciclo in ms (predefinito: 10)
 Date (YYYY-MM-DD)	Data (AAAA-MM-GG)
@@ -326,6 +330,7 @@ Devices with parts that are phased out or discontinued, and their change to the 
 Devices, wires, potentials, cables, terminal strips, PLC, panel, fluid, electrical calculations, structure and translations	Dispositivi, conduttori, potenziali, cavi, morsettiere, PLC, quadro, fluidica, calcoli elettrici, struttura e traduzioni
 Diameter in mm	Diametro in mm
 Diameter of a hole at both ends (0: none)	Diametro di un foro a entrambe le estremità (0: nessuno)
+Diameter of a round cutout, size across the flats of a hexagon or octagon, in mm	Diametro di un'apertura rotonda, larghezza chiave di un esagono o ottagono, in mm
 Diameter of the conductors, mm (default 8)	Diametro dei conduttori, mm (predefinito 8)
 Diameter of the rod, mm (default 16)	Diametro dell'asta, mm (predefinito 16)
 Dimension id	Id della quota
@@ -542,6 +547,7 @@ Id of the item it is mounted on, 0 for the face; by default the rail, or for a h
 Id of the panel item (from mounting_list)	ID dell'elemento del layout (da mounting_list)
 Id of the path or reservation	ID del percorso o dello spazio riservato
 Id of the region	Id della regione
+Id of the shield (without it the overall shield, else the only one)	ID dello schermo (senza di esso lo schermo generale, altrimenti l'unico)
 Id of the symbol, wire or cable definition line the text belongs to	ID del simbolo, del conduttore o della linea di definizione cavo a cui appartiene il testo
 Id of the text	ID del testo
 Id of the wire	ID del conduttore
@@ -784,6 +790,8 @@ Measuring range or set point	Campo di misura o valore di riferimento
 Message code, e.g. wires.3f9a1c	Codice del messaggio, ad es. wires.3f9a1c
 Middle of the PV array in the floor plan of the building (freestanding: in the plant), x in mm	Centro del campo FV nella pianta dell'edificio (a terra: nell'impianto), x in mm
 Middle of the PV array in the floor plan of the building (freestanding: in the plant), z in mm	Centro del campo FV nella pianta dell'edificio (a terra: nell'impianto), z in mm
+Middle of the cutout from the left edge of the face in mm	Centro dell'apertura dal bordo sinistro della faccia in mm
+Middle of the cutout from the top edge of the face in mm	Centro dell'apertura dal bordo superiore della faccia in mm
 Milling feed, mm/min	Avanzamento di fresatura, mm/min
 Mirror the symbol	Specchia il simbolo
 Modification time of the linked file, seconds since 1970	Data di modifica del file collegato, secondi dal 1970
@@ -976,6 +984,8 @@ One end of the connection, e.g. -K1:13	Un'estremità della connessione, ad es. -
 One end, e.g. -K1:A1	Un'estremità, ad es. -K1:A1
 One row per printed label instead of a count	Una riga per ogni etichetta stampata invece di un conteggio
 Only a cable duct can be closed or preferred	Solo una canalina può essere bloccata o preferita
+Only a cutout has a shape, a diameter, a turn and a corner radius	Solo un'apertura ha una forma, un diametro, una rotazione e un raggio dell'angolo
+Only a round cutout, a hexagon and an octagon have a diameter	Solo un'apertura rotonda, un esagono e un ottagono hanno un diametro
 Only a symbol can be copied under another key, that of a shipped symbol: {}	Solo un simbolo può essere copiato sotto un'altra chiave, quella di un simbolo fornito: {}
 Only devices on these pages (names separated by commas)	Solo i dispositivi su queste pagine (nomi separati da virgole)
 Only doors and windows open	Solo porte e finestre si aprono
@@ -1337,6 +1347,7 @@ Sets what the lighting calculation knows of a room: its use or a required illumi
 Sets whether a cable that leaves an enclosure and finds no free gland gets one of its size: in the roof for a device in the room, in the bottom for the field or a cabinet hanging on the wall (on by default)	Imposta se un cavo che esce da un armadio e non trova un pressacavo libero ne riceve uno della sua misura: sul tetto per un dispositivo nel locale, sul fondo per il campo o un armadio appeso alla parete (attivo per impostazione predefinita)
 Settings levels	Livelli di impostazioni
 Settings of the project resolved through the program default, company, workstation, user and project levels	Impostazioni del progetto risolte attraverso i livelli predefinito del programma, azienda, postazione di lavoro, utente e progetto
+Shape of a cutout: rect, round, slot, hexagon or octagon	Forma di un'apertura: rect, round, slot, hexagon o octagon
 Share of the capacity kept free in percent	Quota della capacità lasciata libera in percentuale
 Share of the opening that frame and bars take, 0 to less than 1	Quota dell'apertura occupata da telaio e montanti, da 0 a meno di 1
 Share of the wire's length from its start, 0 to 1	Frazione della lunghezza del conduttore dall'inizio, da 0 a 1
@@ -1593,6 +1604,7 @@ The value of {} must be a text, a number or true/false	Il valore di {} deve esse
 The value; empty removes the project's value	Il valore; vuoto rimuove il valore del progetto
 The values are texts in the source language: the dictionary translates them and missing_words lists them (text properties only; left out, a redefinition keeps the flag)	I valori sono testi nella lingua di origine: il dizionario li traduce e missing_words li elenca (solo proprietà di testo; se omesso, una ridefinizione mantiene il contrassegno)
 The view {} has no group {}	La vista {} non ha nessun gruppo {}
+The walls of a room have doors and windows, no cutouts	Le pareti di un locale hanno porte e finestre, non aperture
 The width factor must be from 0.1 to 10	Il fattore di larghezza deve essere da 0,1 a 10
 The wire has no length	Il collegamento non ha lunghezza
 The wire that jumps: vertical or horizontal	Il filo che salta: vertical o horizontal
@@ -1622,6 +1634,7 @@ Turn about the origin in degrees, counter-clockwise	Rotazione attorno all'origin
 Turn about the vertical in degrees, clockwise on the plan	Rotazione intorno alla verticale in gradi, in senso orario sulla pianta
 Turn about the vertical in degrees, counter-clockwise seen from above (90: the fronts face to the right)	Rotazione attorno all'asse verticale in gradi, in senso antiorario visto dall'alto (90: i fronti sono rivolti a destra)
 Turn about the vertical in degrees: 0, 90, 180 or 270	Rotazione intorno alla verticale in gradi: 0, 90, 180 o 270
+Turn of a cutout about its middle in degrees, counter-clockwise	Rotazione di un'apertura attorno al suo centro in gradi, in senso antiorario
 Two wires at a connection point share a twin ferrule	Due conduttori su un punto di connessione condividono un puntalino doppio
 Undoes the last change	Annulla l'ultima modifica
 Unit, e.g. A	Unità, ad es. A
@@ -1684,6 +1697,7 @@ Unknown prompt: {}	Prompt sconosciuto: {}
 Unknown report scheme: {}	Schema di report sconosciuto: {}
 Unknown segment kind: {}	Tipo di tratto sconosciuto: {}
 Unknown separator: {}	Separatore sconosciuto: {}
+Unknown shape {}: rect, round, slot, hexagon or octagon	Forma sconosciuta {}: rect, round, slot, hexagon o octagon
 Unknown shield ends: {}	Estremità dello schermo sconosciute: {}
 Unknown side of a rack: {} (front or rear)	Lato del rack sconosciuto: {} (front o rear)
 Unknown side {} (socket or pin)	Lato sconosciuto {} (socket o pin)

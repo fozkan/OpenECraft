@@ -860,6 +860,27 @@ pub fn busbar_systems(prj: &Project, nl: &Netlist) -> Vec<Bars> {
         .collect()
 }
 
+/// The bars of the busbar systems of the panel layout with the rated current their parts state, for the sizing of the
+/// wires that are drawn for them ([`crate::sizing::problems`]).
+pub fn rated_bars(prj: &Project, nl: &Netlist) -> Vec<crate::sizing::RatedBar> {
+    use crate::panel::busbars;
+    if !prj.layout.enclosures.iter().flat_map(|e| &e.items).any(|i| i.kind == crate::panel::ItemKind::Busbar) {
+        return Vec::new();
+    }
+    busbars::uses(prj, nl)
+        .into_iter()
+        .map(|u| {
+            let part = crate::sizing::part(prj, &u.part);
+            crate::sizing::RatedBar {
+                area: part.as_deref().and_then(busbars::section_of).map(|s| s.bars as f32 * s.width * s.thickness),
+                current: part.as_deref().and_then(|p| BarRatings::of(p).current),
+                name: if u.part.is_empty() { prj.layout.enclosures[u.enclosure].name.clone() } else { u.part },
+                nets: u.conductors,
+            }
+        })
+        .collect()
+}
+
 /// A busbar system for [`busbar_problems`].
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Bars {

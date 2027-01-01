@@ -278,6 +278,20 @@ const TERMINAL_STRIPS_AND_PLC: Kinds = &[
 const CABLE_CORES: Kinds = &[
     (
         &[
+            "Cable shield on page {}: no cable is chosen",
+            "{}: the shield of this symbol is no longer there",
+        ],
+        tr_const!("The symbol connects the shield of a cable, and no cable is chosen for it or the shield was removed. Fix: choose the cable and its shield in the properties of the symbol, or delete the symbol."),
+    ),
+    (
+        &[
+            "{}: a shield is drawn, but the cable is set to have none",
+            "{}: shield {} is drawn at {} points, but its ends are set to: {}",
+        ],
+        tr_const!("The plan draws the shield at other ends than the cable says; the connection list follows the plan. Fix: place a cable shield symbol at each end where the shield is connected, or change the ends of the shield of the cable."),
+    ),
+    (
+        &[
             "{}: core {} has data but is not a core of the cable",
             "{}: shield {} covers a core the cable does not have",
         ],

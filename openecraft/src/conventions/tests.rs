@@ -554,21 +554,24 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("model", &["finite", "geom", "graphics", "item_number", "objectid", "options", "phases", "placements", "properties", "sort_key", "structure", "symbols", "symlib", "table", "units", "uuid"]),
     // 4 evaluation of the model
     ("index", &["changes", "frame", "geom", "model", "properties", "references", "sections", "structure", "symbols", "symlib"]),
-    ("netlist", &["changes", "device_boxes", "frame", "geom", "harness", "issue", "model", "panel", "parallel", "potentials", "strips", "symbols", "symlib", "wirenum"]),
+    // text: a moved symbol still takes the path function text it took (`read_alike`, F02.13)
+    ("netlist", &["changes", "device_boxes", "frame", "geom", "harness", "issue", "model", "panel", "parallel", "potentials", "strips", "symbols", "symlib", "text", "wirenum"]),
     ("structure", &["geom", "model", "ops", "sections", "sort_key"]),
     ("sections", &["model"]),
     ("placements", &["engine", "model", "representation", "symbols"]),
     ("points", &["model", "symbols", "symlib"]),
     ("representation", &["model", "settings", "symbols"]),
     ("symbol_inputs", &["geom", "issue", "model", "netlist", "ops", "symbols", "symlib"]),
-    ("placement_ops", &["device_boxes", "geom", "model", "ops", "panel", "part_macros", "placements", "properties", "representation", "routing", "symbols", "symlib"]),
+    ("placement_ops", &["device_boxes", "geom", "model", "ops", "panel", "part_macros", "placements", "properties", "representation", "routing", "shield_point", "symbols", "symlib"]),
+    ("shield_point", &["issue", "model"]),
     ("engine", &["finite", "geom", "limits", "model", "objectid", "options"]),
     ("page_tree", &["model", "sections", "structure"]),
     ("allocation", &["frame", "geom", "model"]),
     ("frame", &["geom", "model"]),
     ("draw", &["geom", "model", "symbols", "text", "text_height"]),
     ("dxf_header", &[]),
-    ("text", &["frame", "geom", "model", "symbols", "text_height"]),
+    // settings: which path function text a kind of function takes (F02.13)
+    ("text", &["frame", "geom", "model", "settings", "symbols", "text_height"]),
     ("numbering", &["allocation", "frame", "index", "model", "ops", "sections", "structure"]),
     ("arrange", &["geom", "model", "ops", "routing", "symlib"]),
     ("search", &["model", "properties", "schema", "symbols"]),
@@ -760,16 +763,19 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     // a batch over a project folder is a step of its history, made by a registered working copy
     ("projects", &["archive", "engine", "error_kind", "fsys", "index", "issue", "model", "properties", "revision", "signoff", "storage", "store", "uuid", "verify", "working_copy"]),
     ("project_copy", &["archive", "model", "projects", "store"]),
+    ("restore", &["archive", "fsys", "project_copy", "store"]),
     // a copy made by a program is judged by the gate of the sign-offs, and takes the journal along
     ("rescue", &["archive", "engine", "error_kind", "fsys", "model", "projects", "signoff", "storage", "store"]),
     ("numbers", &["issue", "model"]),
     ("share", &["archive", "model", "parts"]),
-    ("project_wizard", &["geom", "grid", "model", "panel", "parts", "potentials", "sample", "sections", "sizing", "structure"]),
+    // project_wizard: the rated bars of the panel layout, which the sizing of the wires leaves alone (#2779)
+    ("project_wizard", &["geom", "grid", "model", "panel", "parts", "potentials", "sample", "sections", "shortcircuit", "sizing", "structure"]),
     ("design_spec", &["geom", "model", "ops", "parts", "potentials", "project_templates", "sample", "structure", "symbols", "transfer", "xlsx"]),
     ("project_templates", &["archive", "config", "formula", "geom", "model", "panel", "parts", "potentials", "sample", "simulation", "structure", "uuid"]),
     ("verify", &["analysis", "issue", "macro_class", "model", "objectid", "options", "placements", "properties", "structure", "symbols"]),
     ("working_copy", &["fsys", "issue", "model", "objectid"]),
-    ("sample", &["checks", "config", "electrofluid", "geom", "harness", "installation", "issue", "lighting", "line", "macro_class", "macros", "model", "netlist", "ops", "options", "panel", "parts", "pinout", "potentials", "properties", "ref_drawing", "review", "revision", "sections", "simulation", "sizing", "structure", "symbols", "wirenum"]),
+    // sample: the rated bars of the panel layout, which the sizing of the wires leaves alone (#2779)
+    ("sample", &["checks", "config", "electrofluid", "geom", "harness", "installation", "issue", "lighting", "line", "macro_class", "macros", "model", "netlist", "ops", "options", "panel", "parts", "pinout", "potentials", "properties", "ref_drawing", "review", "revision", "sections", "shortcircuit", "simulation", "sizing", "structure", "symbols", "wirenum"]),
 ];
 
 #[test]
@@ -2125,6 +2131,7 @@ fn switched_off_content_is_read_by_the_listed_files_alone() {
         ("crates/openecraft-model/src/model.rs", "the field of a page"),
         ("crates/openecraft-model/src/model/config.rs", "the key of a rule is not given again while a switched-off page has it"),
         ("crates/openecraft-model/src/model/jumper_links.rs", "the upgrade of older files"),
+        ("crates/openecraft-model/src/model/line.rs", "a shield point that is switched off follows its shield into the copy of a cable"),
         ("crates/openecraft-model/src/model/macro_box.rs", "the box of a generated page is switched off with its items"),
         ("crates/openecraft-model/src/model/options.rs", "the lists themselves"),
         ("crates/openecraft-model/src/model/page_graphics.rs", "the drawings of all pages"),
@@ -2270,7 +2277,7 @@ fn every_place_of_a_program_that_writes_a_project_file_is_listed() {
         ("cli/src/tools/config.rs", 1, "a setting of the computer; the name a person signs with is refused (`signoff::persons_setting`)"),
         ("cli/src/tools/files.rs", 5, "damaged files of a folder from its own backup and history, for an agent only as last saved; the schemas of the files"),
         ("cli/src/tools/library.rs", 1, "the file of a symbol in a library folder"),
-        ("cli/src/tools/management.rs", 15, "batch_project_properties asks `settle_file`; merge_project_file is refused to agents; the others write a project as it is, copied, converted or reorganized, or the part taken out of it, an agent to a new file only"),
+        ("cli/src/tools/management.rs", 17, "batch_project_properties asks `settle_file`; merge_project_file is refused to agents; the others write a project as it is, copied, archived, restored, converted or reorganized, or the part taken out of it, an agent to a new file only"),
         ("cli/src/tools/reports.rs", 1, "output_reports asks `settle_file`"),
         ("cli/src/tools/sheets.rs", 2, "a title block, through `write_output`"),
         ("cli/src/tools/vault.rs", 2, "a file of the vault, for an agent a new one only; the open project sent to the vault as it is"),
@@ -2299,7 +2306,7 @@ fn every_place_of_a_program_that_writes_a_project_file_is_listed() {
 
 /// Whether a line of code writes a project file, or makes its content, or writes a setting of the computer.
 fn writes_a_project_file(code: &str) -> bool {
-    const CALLS: [&str; 17] = ["fs::write(", " write(", "write_atomic(", "save_file(", "FolderStore::create", "FolderStore::save_to(", "FolderStore::replace_at(", ".checked_json()", "write_copy(", "copy_into(", "layout::reorganize(", "merge_file(", "repair::plan(", ".apply_on_disk(", ".apply_to_file(", "output_to_file(", "places::set_setting_level("];
+    const CALLS: [&str; 18] = ["fs::write(", " write(", "write_atomic(", "save_file(", "FolderStore::create", "FolderStore::save_to(", "FolderStore::replace_at(", ".checked_json()", "write_copy(", "copy_into(", "layout::reorganize(", "merge_file(", "repair::plan(", ".apply_on_disk(", ".apply_to_file(", "output_to_file(", "places::set_setting_level(", "restore::restore("];
     !code.contains("fn ") && CALLS.iter().any(|c| code.contains(c))
 }
 

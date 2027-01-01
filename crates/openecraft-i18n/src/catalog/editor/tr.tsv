@@ -143,6 +143,7 @@ Above the project name	Proje adının üstünde
 Accept as checked	Kontrol edildi olarak kabul et
 Accepted messages ({})	Kabul edilen mesajlar ({})
 Accepted messages that are no longer found disappear; the other messages stay as they are	Artık bulunmayan kabul edilmiş mesajlar kaybolur; diğer mesajlar olduğu gibi kalır
+Across flats	Anahtar ağzı
 Active	Etkin
 Actuators on the door	Kapıdaki kumanda elemanları
 Add I/O point texts	G/Ç noktası metinlerini ekle
@@ -717,6 +718,7 @@ Correct the element in its field, or switch to the Text tab to drop it.	Öğeyi 
 Correct the tags in red to number the devices.	Cihazları numaralandırmak için kırmızı etiketleri düzeltin.
 Counted as 0 kg, no part: {}	0 kg sayıldı, parçası yok: {}
 Counted as 0 kg, no weight: {}	0 kg sayıldı, ağırlığı yok: {}
+Counter-clockwise, about the middle of the cutout	Saat yönünün tersine, kesimin ortası etrafında
 Counter-clockwise, e.g. 90 for texts running upwards	Saat yönünün tersine, ör. yukarı doğru giden metinler için 90
 Cover sheet, overview, graphics, report, mounting layout or a page template	Kapak sayfası, genel bakış, grafik, rapor, montaj yerleşimi veya bir sayfa şablonu
 Covers	Kapsar
@@ -748,7 +750,7 @@ Ctrl+A	Ctrl+A
 Current at maximum power	Maksimum güçteki akım
 Current page only	Yalnızca geçerli sayfa
 Current passes through	Akım geçişi
-Current-carrying capacity: {} × IEC 60204-1, table 6	Akım taşıma kapasitesi: {} × IEC 60204-1, tablo 6
+Current-carrying capacity: {} × IEC 60204-1, table 6; above 120 mm² IEC 60364-5-52, tables B.52.4 and B.52.5	Akım taşıma kapasitesi: {} × IEC 60204-1, tablo 6; 120 mm² üzerinde IEC 60364-5-52, tablo B.52.4 ve B.52.5
 Current: {} A	Akım: {} A
 Customer rule sets	Müşteri kural setleri
 Customer, plant or standard	Müşteri, tesis veya standart
@@ -833,6 +835,7 @@ Delete the group	Grubu sil
 Delete the layer; its items move to the default layer	Katmanı sil; öğeleri varsayılan katmana taşınır
 Delete the property and all its values	Özelliği ve tüm değerlerini sil
 Delete the symbol {}?	{} sembolü silinsin mi?
+Delete this view	Bu görünümü sil
 Delete this workspace	Bu çalışma alanını sil
 Delete variant	Varyantı sil
 Delete view (Del)	Görünümü sil (Del)
@@ -1854,7 +1857,6 @@ Names: letter (identifying letters), n (counter), page, column and row (where th
 Navigators	Gezginler
 Nested in {}	{} içinde
 Neutral exchange file…	Nötr değişim dosyası…
-New	Yeni
 New barrier	Yeni bariyer
 New block	Yeni blok
 New building	Yeni bina
@@ -1990,6 +1992,7 @@ No report pages to output	Çıktısı alınacak rapor sayfası yok
 No revision yet. Changes are tracked from the first revision on.	Henüz revizyon yok. Değişiklikler ilk revizyondan itibaren izlenir.
 No rooms: draw the rooms in the layout space and place luminaires on their ceilings	Oda yok: odaları yerleşim alanına çizin ve tavanlarına armatür yerleştirin
 No routed wires: place the devices in the panel layout.	Yönlendirilmiş tel yok: cihazları pano yerleşimine yerleştirin.
+No saved views yet.	Henüz kaydedilmiş görünüm yok.
 No saved workspaces yet.	Henüz kaydedilmiş çalışma alanı yok.
 No segments yet: add one, or import a CSV / Excel file.	Henüz segment yok: bir segment ekleyin veya bir CSV / Excel dosyası içe aktarın.
 No segments yet: draw them in the plant layout.	Henüz segment yok: bunları tesis yerleşiminde çizin.
@@ -2349,7 +2352,7 @@ Placeholders	Yer tutucular
 Placeholders are filled, e.g. a link with {project} and {page}	Yer tutucular doldurulur, ör. {project} ve {page} içeren bir bağlantı
 Placeholders like {MOTOR} in tags, texts and function texts are filled in when inserting.	Etiketlerdeki, metinlerdeki ve fonksiyon metinlerindeki {MOTOR} gibi yer tutucular ekleme sırasında doldurulur.
 Placeholders: {n} counter (counted per value of the rest), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Without {n}, connections with the same text share the number.	Yer tutucular: {n} sayaç (metnin geri kalanının her değeri için ayrı sayılır), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. {n} olmadan aynı metne sahip bağlantılar aynı numarayı paylaşır.
-Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	Yer tutucular: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}
+Placeholders: {ref}, {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}	Yer tutucular: {ref}, {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}
 Placement schemes	Yerleştirme şemaları
 Placements: {} of {} checked	Yerleşimler: {} / {} işaretli
 Places	Yerler
@@ -2777,6 +2780,7 @@ Save the box content as the macro in the library	Kutu içeriğini kütüphanede 
 Save to project server	Proje sunucusuna kaydet
 Save to project server: {}	Proje sunucusuna kaydet: {}
 Save to project server: {} – the connection is lost, saving tries again	Proje sunucusuna kaydet: {} – bağlantı kesildi, kaydetme yeniden dener
+Save view	Görünümü kaydet
 Save workspace	Çalışma alanını kaydet
 Save workspace…	Çalışma alanını kaydet…
 Saved in the browser	Tarayıcıda kaydedildi
@@ -2784,6 +2788,7 @@ Saved in {}, where the command line finds it too	{} konumuna kaydedildi; komut s
 Saved the properties of {} (revision {})	{} özellikleri kaydedildi (revizyon {})
 Saved to	Kaydedildiği yer
 Saved to the project server (revision {})	Proje sunucusuna kaydedildi (revizyon {})
+Saved views	Kaydedilmiş görünümler
 Saved workspaces	Kaydedilmiş çalışma alanları
 Saved {}, but the changes of another program could not be read: {}	{} kaydedildi, ancak başka bir programın değişiklikleri okunamadı: {}
 Saved {}. Another program changed files of the project meanwhile ({}): the project was read again with their changes	{} kaydedildi. Bu arada başka bir program projenin dosyalarını değiştirdi ({}): proje bu değişikliklerle yeniden okundu
@@ -3238,6 +3243,7 @@ The browser cannot store the project any more, and it is not tried again: the ch
 The browser keeps no settings file: the environment keeps the program default.	Tarayıcı ayar dosyası tutmaz: ortam programın varsayılanını korur.
 The browser keeps no settings file: the name and the recent projects keep the program default; the number of undo steps comes from the project or the program default.	Tarayıcı ayar dosyası tutmaz: ad ve son projeler programın varsayılanını korur; geri alma adımı sayısı projeden veya programın varsayılanından gelir.
 The browser's file system cannot be used	Tarayıcının dosya sistemi kullanılamıyor
+The cable whose shield this symbol connects	Bu sembolün ekranını bağladığı kablo
 The change request is gone	Değişiklik talebi artık yok
 The changes are written in English.	Değişiklikler İngilizce yazılmıştır.
 The check failed: {}	Denetim başarısız oldu: {}
@@ -3483,7 +3489,6 @@ The share of the light the glass lets through (light transmittance)	Camın geçi
 The share of the light the slats reflect	Lamellerin yansıttığı ışık payı
 The share of the opening its frame and bars take	Çerçevesinin ve kayıtlarının açıklıktan aldığı pay
 The share of the working plane where the daylight alone is enough in at least half of the hours of use	Yalnızca gün ışığının kullanım saatlerinin en az yarısında yettiği çalışma düzlemi payı
-The short and long names of the manufacturers and suppliers	Üreticilerin ve tedarikçilerin kısa ve uzun adları
 The side of {} is open	{} tarafı açık
 The standard {} has a macro of this name: that one is inserted.	{} standardında bu adda bir makro var: eklenen odur.
 The standard {} has a template of this name: choose another name	{} standardında bu adda bir şablon var: başka bir ad seçin
@@ -3591,6 +3596,7 @@ Trust and start	Güven ve başlat
 Trust it only if you know who made it. It is then kept for the next sessions; another version of it asks again.	Yalnızca kimin yaptığını biliyorsanız güvenin. Ardından sonraki oturumlar için saklanır; başka bir sürümünde yeniden sorulur.
 Trust this plugin?	Bu eklentiye güvenilsin mi?
 Try again	Yeniden dene
+Turn	Dönüş
 Turn about the vertical, counter-clockwise seen from above (90 °: the fronts face to the right)	Dikey eksen etrafında dönüş, yukarıdan bakıldığında saat yönünün tersine (90 °: ön yüzler sağa bakar)
 Turn along a vertical conductor	Dikey iletken boyunca döndür
 Turn on when the window has a black edge and clicks land beside the mouse pointer: some graphics drivers draw a window without the title bar of the system shifted	Pencerede siyah bir kenar varsa ve tıklamalar fare işaretçisinin yanına düşüyorsa açın: bazı grafik sürücüleri sistemin başlık çubuğu olmayan bir pencereyi kaydırılmış çizer

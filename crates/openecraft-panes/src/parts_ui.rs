@@ -311,10 +311,18 @@ impl PartsUi {
                         // shortcut: the portal's answer has the built-in names already, so a short name removed or
                         // given to another manufacturer keeps its built-in one; pass the list to `eplan::part` then.
                         list.parts.iter_mut().for_each(|p| db.manufacturers.enter(p));
+                    } else {
+                        // The parts may carry names only the list of the server knows.
+                        self.server.manufacturers(ctx);
                     }
                     let n = list.parts.len();
                     let (added, updated) = db.merge(list.parts);
                     self.server.status = tr_fmt!("Downloaded {} parts (revision {}): {} new, {} updated", n, list.revision, added, updated);
+                }
+                // As with the parts, the entries of the server replace the local ones and the others stay.
+                Reply::Manufacturers(Ok(list)) => {
+                    db.manufacturers.take_changes(&Default::default(), &list.unwrap_or_default());
+                    continue;
                 }
                 Reply::File(name, FileUse::Save, Ok(data)) => actions.push(PartsAction::SaveFile { name, data }),
                 Reply::File(name, FileUse::Macros, Ok(data)) => match String::from_utf8(data) {
@@ -590,7 +598,7 @@ impl PartsUi {
             ui.add_space(6.0);
             self.confirm_bar(ui, db, prj, &mut actions);
             if self.show_makers {
-                card(ui, |ui| openecraft_ui::manufacturers::manufacturers(ui, &mut db.manufacturers, &mut self.makers));
+                card(ui, |ui| openecraft_ui::manufacturers::manufacturers(ui, &mut db.manufacturers, &mut self.makers, 220.0, true));
                 ui.add_space(6.0);
             }
             if self.show_server {

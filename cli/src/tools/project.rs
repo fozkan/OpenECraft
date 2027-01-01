@@ -292,20 +292,25 @@ fn import_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     .clone();
     let bytes = std::fs::read(path).map_err(|e| tr_fmt!("Cannot read {}: {}", path, e))?;
     if inspect {
-        let parameters: Vec<Value> = importer.params.iter().map(|p| json!({ "name": p.name, "help": openecraft_api::params::text(&p.help) })).collect();
+        let parameters: Vec<Value> = importer.asked().iter().map(|p| json!({ "name": p.name, "help": openecraft_api::params::text(&p.help) })).collect();
         return Ok(json!({ "importer": importer.name, "notes": importer.notes_of(&bytes)?, "parameters": parameters }));
     }
+    let asked = importer.asked();
     let mut options = serde_json::Map::new();
     for (k, v) in super::output::split_options(a.str("options").unwrap_or_default())? {
-        let p = importer.params.iter().find(|p| p.name == k).ok_or_else(|| tr_fmt!("Unknown parameter: {}", k))?;
+        let p = asked.iter().find(|p| p.name == k).ok_or_else(|| tr_fmt!("Unknown parameter: {}", k))?;
         let value = p.kind.parse(&v).ok_or_else(|| tr_fmt!("Parameter {} has the wrong type", k))?;
         options.insert(k, value);
     }
-    let got = (importer.run)(&bytes, &openecraft_api::Args(&options))?;
+    let (makers, unread) = s.manufacturers()?;
+    let got = importer.import(&bytes, options, &makers)?;
     s.replace(got.project, None);
     let mut out = summary(s)?;
     out["importer"] = json!(importer.name);
     out["not_imported"] = json!(got.left_out);
+    if let Some(error) = unread {
+        out["manufacturers_error"] = json!(error);
+    }
     Ok(out)
 }
 

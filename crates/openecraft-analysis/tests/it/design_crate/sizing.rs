@@ -9,6 +9,7 @@ use openecraft_core::geom::p;
 use openecraft_core::parts::{FunctionTemplate, PartRef};
 use openecraft_core::analysis::Analysis;
 use openecraft_core::issue::Severity;
+use openecraft_core::shortcircuit::rated_bars;
 
 pub(crate) fn sym(prj: &mut Project, key: &str, x: f32, y: f32, tag: &str, label: &str) {
     let def = prj.symbol(key).unwrap();
@@ -143,11 +144,11 @@ fn wires_behind_protective_devices_are_sized() {
     let (mut prj, feed, load) = circuit("1.5 mm²", "0.75 mm²", "16 A");
     assert_eq!(cross_section_for(&prj, 16.0), Some(1.5 + 1.0));
     assert_eq!(cross_section_for(&prj, 500.0), None);
-    assert_eq!(size_wires(&mut prj), 2);
+    assert_eq!(size_wires(&mut prj, rated_bars), 2);
     let cs = |id: u64| prj.pages[0].wires.iter().find(|w| w.id == id).unwrap().cross_section.clone();
     assert_eq!((cs(feed), cs(load)), ("2.5 mm²".to_string(), "2.5 mm²".to_string()));
     assert!(overloads(&prj, &Netlist::build(&prj, true), &Netlist::build(&prj, false)).is_empty());
-    assert_eq!(size_wires(&mut prj), 0, "nothing left to change");
+    assert_eq!(size_wires(&mut prj, rated_bars), 0, "nothing left to change");
 }
 
 #[test]
@@ -262,7 +263,7 @@ fn wires_of_a_core_row_keep_their_cross_section() {
     let (nl, open) = (Netlist::build(&prj, true), Netlist::build(&prj, false));
     let key = openecraft_core::netlist::connections(&prj, &nl, &open).into_iter().find(|c| c.wires.iter().any(|w| w.1 == load)).unwrap().key;
     prj.cables[0].core_row_mut("1", || 901).unwrap().connection = Some(key);
-    assert_eq!(size_wires(&mut prj), 1);
+    assert_eq!(size_wires(&mut prj, rated_bars), 1);
     assert_eq!(prj.pages[0].wires.iter().find(|w| w.id == load).unwrap().cross_section, "0.75 mm²");
 }
 
@@ -287,7 +288,7 @@ fn a_part_without_function_templates_protects_by_the_symbol_of_its_device() {
     prj.parts[0].functions.clear();
     assert_eq!(protective_current(&prj, "-F1"), Some(16.0));
     assert_eq!(openecraft_core::protection::of_device(&prj, "-F1").map(|p| p.rated), Some(16.0));
-    assert_eq!(size_wires(&mut prj), 2);
+    assert_eq!(size_wires(&mut prj, rated_bars), 2);
     assert_eq!(prj.pages[0].wires.iter().find(|w| w.id == feed).unwrap().cross_section, "2.5 mm²");
     // A part whose templates name another function does not protect.
     prj.parts[0].functions = vec![FunctionTemplate::new(FnKind::No, "13 14")];
@@ -401,7 +402,7 @@ fn a_thin_tap_is_found_in_whatever_order_it_is_drawn() {
         // Only the wires that carry too little are changed: the thick ones stay.
         prj.pages[0].wires[0].cross_section = "50 mm²".into();
         let kept: Vec<(u64, String)> = prj.pages[0].wires.iter().filter(|w| w.cross_section != "1.5 mm²").map(|w| (w.id, w.cross_section.clone())).collect();
-        assert_eq!(size_wires(&mut prj), 2);
+        assert_eq!(size_wires(&mut prj, rated_bars), 2);
         assert!(kept.iter().all(|(id, cs)| prj.pages[0].wires.iter().any(|w| w.id == *id && w.cross_section == *cs)));
         assert!(thin_wires(&prj).is_empty());
     }
@@ -428,7 +429,7 @@ fn a_tap_to_a_surge_arrester_alone_carries_no_load_current() {
     for first in [true, false] {
         let (mut prj, thin) = branch("1.5 mm²", ("spd", "-F9"), first);
         assert!(thin_wires(&prj).is_empty(), "{first}: {:?}", thin_wires(&prj));
-        assert_eq!(size_wires(&mut prj), 0);
+        assert_eq!(size_wires(&mut prj, rated_bars), 0);
         // A lamp on the same tap draws one.
         wire(&mut prj, 140.0, 110.0, 180.0, 110.0, "16 mm²");
         wire(&mut prj, 180.0, 110.0, 180.0, 116.0, "16 mm²");
@@ -449,17 +450,73 @@ fn the_cores_of_a_cable_count_with_their_own_cross_section() {
     assert_eq!(thin_wires(&prj).iter().map(|o| (o.target.1, o.cross_section.as_str())).collect::<Vec<_>>(), [(load, "1.5 mm²")]);
 }
 
+/// What the check finds of the wires and cables, without notes.
+fn findings(prj: &Project) -> BTreeSet<String> {
+    let (nl, open) = (Netlist::build(prj, true), Netlist::build(prj, false));
+    problems(prj, &nl, &open, &openecraft_core::netlist::connections(prj, &nl, &open), &rated_bars(prj, &nl)).into_iter().filter(|i| i.severity != Severity::Info).map(|i| i.message()).collect()
+}
+
+/// The supply busbar 30 x 10 mm of the example behind the 315 A fuses, made of a part with the technical data.
+fn on_bars(tech_data: &str) -> Project {
+    let mut prj = openecraft_core::sample::example("industrial_main_distribution").unwrap();
+    let nl = Netlist::build(&prj, true);
+    let u = openecraft_core::panel::busbars::uses(&prj, &nl).into_iter().find(|u| u.devices.iter().any(|d| d == "=MS+HV1-F10")).unwrap();
+    prj.layout.enclosures[u.enclosure].items.iter_mut().find(|i| i.id == u.busbar).unwrap().part = "ACME.BB".into();
+    prj.parts.push(Part { number: "ACME.BB".into(), subgroup: "Busbar system".into(), tech_data: tech_data.into(), ..Default::default() });
+    prj
+}
+
+#[test]
+fn a_busbar_carries_the_rated_current_of_its_part() {
+    let size = "Bars: 3\nBar: Cu 30 x 10 mm\nCentre distance: 185 mm";
+    let of_fuse = |prj: &Project| findings(prj).into_iter().filter(|m| m.contains("=GRID+HAK1-F1")).collect::<Vec<_>>();
+    assert_eq!(of_fuse(&on_bars(&format!("{size}\nRated current: 315 A"))), [""; 0]);
+    let mut weak = on_bars(&format!("{size}\nRated current: 200 A"));
+    assert_eq!(of_fuse(&weak), ["Cross-section 300 mm² carries 200.0 A, less than the 315 A of =GRID+HAK1-F1 (rated current of the busbar ACME.BB)"]);
+    // No other cross-section makes the bar carry more.
+    let drawn = |prj: &Project| prj.pages.iter().flat_map(|p| &p.wires).filter(|w| w.cross_section == "300 mm²").count();
+    let before = drawn(&weak);
+    size_wires(&mut weak, rated_bars);
+    assert_eq!(drawn(&weak), before);
+    // What the part does not state stays a gap.
+    for data in [size, "Bars: 3\nRated current: 800 A"] {
+        assert_eq!(of_fuse(&on_bars(data)).first().map(String::as_str), Some("=GRID+HAK1-F1: not verified, the part data of the busbar ACME.BB behind it lacks the rated current or the bar size"), "{data}");
+    }
+    // A wire type makes it a wire.
+    weak.pages.iter_mut().flat_map(|p| &mut p.wires).filter(|w| w.cross_section == "300 mm²").for_each(|w| w.wire_type = "NSGAFÖU".into());
+    assert_eq!(of_fuse(&weak), [""; 0]);
+}
+
+/// 240 mm² of aluminium carry 233 A at 40 °C, of copper 300 A.
+#[test]
+fn a_cable_of_aluminium_counts_as_aluminium() {
+    let (mut prj, _, load) = circuit("300 mm²", "", "250 A");
+    prj.cables.push(Cable { id: 900, tag: "-W1".into(), cores: "1 2".into(), cross_section: "240 mm²".into(), ..Default::default() });
+    let w = prj.pages[0].wires.iter_mut().find(|w| w.id == load).unwrap();
+    (w.cable, w.core) = ("-W1".into(), "1".into());
+    assert!(thin_wires(&prj).is_empty());
+    prj.cables[0].values.insert("cable.conductor_material".into(), "Aluminium".into());
+    let thin = thin_wires(&prj);
+    assert_eq!(thin.iter().map(|o| (o.target.1, o.ampacity.round())).collect::<Vec<_>>(), [(load, 233.0)]);
+    assert_eq!(thin[0].basis, "IEC 60364-5-52, table B.52.4, installation method B1, Aluminium × 0.87");
+}
+
 #[test]
 fn a_cross_section_the_table_does_not_have_is_not_verified() {
     let messages = |cs: &str, breaker: &str| -> Vec<(Severity, String)> {
-        let (prj, _, _) = circuit("300 mm²", cs, breaker);
+        let (prj, _, _) = circuit(cs, cs, breaker);
         let (nl, open) = (Netlist::build(&prj, true), Netlist::build(&prj, false));
-        problems(&prj, &nl, &open, &openecraft_core::netlist::connections(&prj, &nl, &open)).into_iter().filter(|i| i.severity != Severity::Info).map(|i| (i.severity, i.message())).collect()
+        problems(&prj, &nl, &open, &openecraft_core::netlist::connections(&prj, &nl, &open), &[]).into_iter().filter(|i| i.severity != Severity::Info).map(|i| (i.severity, i.message())).collect::<BTreeSet<_>>().into_iter().collect()
     };
     let not = |text: &str| (Severity::Warning, format!("-F1: not verified, {text}"));
-    // 300 mm² carry more than the 208 A of the last cross-section of the table.
     assert!(messages("300 mm²", "160 A").is_empty());
-    assert_eq!(messages("300 mm²", "400 A"), [not("no current-carrying capacity known for the cross-section 300 mm² behind it")]);
+    // Above 120 mm² the table of IEC 60364-5-52 counts, at 40 °C.
+    assert!(messages("300 mm²", "320 A").is_empty());
+    let source = "IEC 60364-5-52, table B.52.4, installation method B1, Copper × 0.87";
+    assert_eq!(messages("300 mm²", "400 A"), [(Severity::Error, format!("Cross-section 300 mm² carries 341.2 A, less than the 400 A of -F1 ({source})"))]);
+    // What no table has carries at least as much as the last cross-section.
+    assert!(messages("400 mm²", "320 A").is_empty());
+    assert_eq!(messages("400 mm²", "400 A"), [not("no current-carrying capacity known for the cross-section 400 mm² behind it")]);
     assert_eq!(messages("thick", "16 A"), [not("no current-carrying capacity known for the cross-section thick behind it")]);
     assert_eq!(messages("", "16 A"), [not("cross-section of wires behind it missing")]);
     assert_eq!(messages("1.5 mm²", ""), [not("rated current missing: the wires behind it are not checked")]);

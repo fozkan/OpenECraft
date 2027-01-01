@@ -142,6 +142,7 @@ Above the project name	Over projektnavnet
 Accept as checked	Accepter som kontrolleret
 Accepted messages ({})	Accepterede meddelelser ({})
 Accepted messages that are no longer found disappear; the other messages stay as they are	Accepterede meddelelser, der ikke længere findes, forsvinder; de andre meddelelser forbliver, som de er
+Across flats	Nøglevidde
 Active	Aktiv
 Actuators on the door	Betjeningselementer på døren
 Add I/O point texts	Tilføj tekster for et I/O-punkt
@@ -700,6 +701,7 @@ Correct the element in its field, or switch to the Text tab to drop it.	Ret elem
 Correct the tags in red to number the devices.	Ret de røde betegnelser for at nummerere enhederne.
 Counted as 0 kg, no part: {}	Talt som 0 kg, uden del: {}
 Counted as 0 kg, no weight: {}	Talt som 0 kg, uden vægt: {}
+Counter-clockwise, about the middle of the cutout	Mod uret, om midten af udskæringen
 Counter-clockwise, e.g. 90 for texts running upwards	Mod uret, f.eks. 90 for tekster, der løber opad
 Cover sheet, overview, graphics, report, mounting layout or a page template	Forside, oversigt, grafik, rapport, monteringslayout eller en sideskabelon
 Covers	Dækker
@@ -729,7 +731,7 @@ Ctrl+A	Ctrl+A
 Current at maximum power	Strøm ved maksimal effekt
 Current page only	Kun aktuel side
 Current passes through	Strøm går igennem
-Current-carrying capacity: {} × IEC 60204-1, table 6	Strømbelastningsevne: {} × IEC 60204-1, tabel 6
+Current-carrying capacity: {} × IEC 60204-1, table 6; above 120 mm² IEC 60364-5-52, tables B.52.4 and B.52.5	Strømbelastningsevne: {} × IEC 60204-1, tabel 6; over 120 mm² IEC 60364-5-52, tabel B.52.4 og B.52.5
 Current: {} A	Strøm: {} A
 Customer rule sets	Kunderegelsæt
 Customer, plant or standard	Kunde, anlæg eller standard
@@ -808,6 +810,7 @@ Delete the group	Slet gruppen
 Delete the layer; its items move to the default layer	Slet laget; dets elementer flyttes til standardlaget
 Delete the property and all its values	Slet egenskaben og alle dens værdier
 Delete the symbol {}?	Slet symbolet {}?
+Delete this view	Slet denne visning
 Delete this workspace	Slet dette arbejdsområde
 Delete variant	Slet variant
 Delete zone	Slet zone
@@ -1792,7 +1795,6 @@ Names: letter (identifying letters), n (counter), page, column and row (where th
 Navigators	Navigatorer
 Nested in {}	Indlejret i {}
 Neutral exchange file…	Neutral udvekslingsfil…
-New	Ny
 New barrier	Ny afskærmning
 New block	Ny blok
 New building	Ny bygning
@@ -1927,6 +1929,7 @@ No report pages to output	Ingen rapportsider at udskrive
 No revision yet. Changes are tracked from the first revision on.	Endnu ingen revision. Ændringer spores fra den første revision.
 No rooms: draw the rooms in the layout space and place luminaires on their ceilings	Ingen rum: tegn rummene i layoutrummet og placer armaturer på deres lofter
 No routed wires: place the devices in the panel layout.	Ingen førte ledninger: Placer enhederne i tavlelayoutet.
+No saved views yet.	Der er endnu ingen gemte visninger.
 No saved workspaces yet.	Der er endnu ingen gemte arbejdsområder.
 No segments yet: add one, or import a CSV / Excel file.	Ingen segmenter endnu: tilføj et, eller importér en CSV- / Excel-fil.
 No segments yet: draw them in the plant layout.	Ingen afsnit endnu: tegn dem i anlægslayoutet.
@@ -2279,7 +2282,7 @@ Placeholders	Pladsholdere
 Placeholders are filled, e.g. a link with {project} and {page}	Pladsholdere udfyldes, f.eks. et link med {project} og {page}
 Placeholders like {MOTOR} in tags, texts and function texts are filled in when inserting.	Pladsholdere som {MOTOR} i mærkninger, tekster og funktionstekster udfyldes ved indsættelse.
 Placeholders: {n} counter (counted per value of the rest), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Without {n}, connections with the same text share the number.	Pladsholdere: {n} tæller (tælles pr. værdi af resten), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Uden {n} deler forbindelser med samme tekst nummeret.
-Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	Pladsholdere: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}
+Placeholders: {ref}, {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}	Pladsholdere: {ref}, {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}
 Placement schemes	Placeringsskemaer
 Placements: {} of {} checked	Placeringer: {} af {} markeret
 Places	Pladser
@@ -2698,6 +2701,7 @@ Save the box content as the macro in the library	Gem boksens indhold som makroen
 Save to project server	Gem på projektserveren
 Save to project server: {}	Gem på projektserveren: {}
 Save to project server: {} – the connection is lost, saving tries again	Gem på projektserveren: {} – forbindelsen er mistet, gemning prøver igen
+Save view	Gem visning
 Save workspace	Gem arbejdsområde
 Save workspace…	Gem arbejdsområde…
 Saved in the browser	Gemt i browseren
@@ -2705,6 +2709,7 @@ Saved in {}, where the command line finds it too	Gemt i {}, hvor kommandolinjen 
 Saved the properties of {} (revision {})	Egenskaberne for {} er gemt (revision {})
 Saved to	Gemt i
 Saved to the project server (revision {})	Gemt på projektserveren (revision {})
+Saved views	Gemte visninger
 Saved workspaces	Gemte arbejdsområder
 Saved {}, but the changes of another program could not be read: {}	{} gemt, men ændringerne fra et andet program kunne ikke læses: {}
 Saved {}. Another program changed files of the project meanwhile ({}): the project was read again with their changes	{} gemt. Et andet program har i mellemtiden ændret filer i projektet ({}): projektet blev læst igen med deres ændringer
@@ -3140,6 +3145,7 @@ The browser cannot store the project any more, and it is not tried again: the ch
 The browser keeps no settings file: the environment keeps the program default.	Browseren har ingen indstillingsfil: miljøet beholder programmets standard.
 The browser keeps no settings file: the name and the recent projects keep the program default; the number of undo steps comes from the project or the program default.	Browseren har ingen indstillingsfil: navnet og de seneste projekter beholder programmets standard; antallet af fortryd-trin kommer fra projektet eller programmets standard.
 The browser's file system cannot be used	Browserens filsystem kan ikke bruges
+The cable whose shield this symbol connects	Kablet, hvis skærm dette symbol tilslutter
 The change request is gone	Ændringsanmodningen findes ikke mere
 The changes are written in English.	Ændringerne er skrevet på engelsk.
 The check failed: {}	Kontrollen mislykkedes: {}
@@ -3371,7 +3377,6 @@ The share of the light the glass lets through (light transmittance)	Den andel af
 The share of the light the slats reflect	Den andel af lyset, lamellerne reflekterer
 The share of the opening its frame and bars take	Den andel af åbningen, dets ramme og sprosser optager
 The share of the working plane where the daylight alone is enough in at least half of the hours of use	Den andel af arbejdsplanet, hvor dagslyset alene rækker i mindst halvdelen af brugstimerne
-The short and long names of the manufacturers and suppliers	De korte og lange navne på producenter og leverandører
 The side of {} is open	Siden af {} er åben
 The standard {} has a macro of this name: that one is inserted.	Standarden {} har en makro med dette navn: det er den, der indsættes.
 The standard {} has a template of this name: choose another name	Standarden {} har en skabelon med dette navn: vælg et andet navn
@@ -3476,6 +3481,7 @@ Trust and start	Stol på og start
 Trust it only if you know who made it. It is then kept for the next sessions; another version of it asks again.	Stol kun på det, hvis du ved, hvem der har lavet det. Det beholdes derefter til de næste sessioner; ved en anden version spørges der igen.
 Trust this plugin?	Stol på dette plugin?
 Try again	Prøv igen
+Turn	Drejning
 Turn about the vertical, counter-clockwise seen from above (90 °: the fronts face to the right)	Drejning om lodret akse, mod uret set ovenfra (90 °: fronterne vender mod højre)
 Turn along a vertical conductor	Drej langs en lodret leder
 Turn on when the window has a black edge and clicks land beside the mouse pointer: some graphics drivers draw a window without the title bar of the system shifted	Slå til, når vinduet har en sort kant, og klik lander ved siden af musemarkøren: nogle grafikdrivere tegner et vindue uden systemets titellinje forskudt

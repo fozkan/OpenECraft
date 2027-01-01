@@ -20,7 +20,7 @@ Add language	Taal toevoegen
 Add marked parts to the parts database ({})	Gemarkeerde artikelen toevoegen aan de artikeldatabase ({})
 Add restricted area	Verboden zone toevoegen
 Add to the parts database	Toevoegen aan de artikeldatabase
-Added or changed by you	Door u toegevoegd of gewijzigd
+Added or changed	Toegevoegd of gewijzigd
 Adds the macros of the file to the macro library	Voegt de macro's uit het bestand toe aan de macrobibliotheek
 All parts are up to date	Alle artikelen zijn actueel
 Already in the parts database	Al in de artikeldatabase
@@ -44,7 +44,6 @@ Connection sizes	Aansluitmaten
 Copy report	Rapport kopiëren
 Copy screenshot	Schermafbeelding kopiëren
 Copy symbols into the part	Symbolen naar het artikel kopiëren
-Corner radius	Hoekradius
 Could not save the screenshot: {}	De schermafbeelding kon niet worden opgeslagen: {}
 Create from the 3D model	Maken uit het 3D-model
 Cut-out	Uitsparing
@@ -161,8 +160,10 @@ Save screenshot…	Schermafbeelding opslaan…
 Save the file	Het bestand opslaan
 Saved part {}	Artikel {} opgeslagen
 Saved the library {}	Bibliotheek {} opgeslagen
+Saved the manufacturers	Fabrikanten opgeslagen
 Saves the sign-in securely for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Slaat de aanmelding veilig op voor deze gebruiker van de computer; OpenECraft, de opdrachtregel en MCP gebruiken haar. Afmelden verwijdert haar.
 Saving favorites…	Favorieten opslaan…
+Saving the manufacturers…	Fabrikanten opslaan…
 Saving {}…	{} opslaan…
 Scale to the width of the part	Schalen naar de breedte van het artikel
 Scale ×	Schaal ×

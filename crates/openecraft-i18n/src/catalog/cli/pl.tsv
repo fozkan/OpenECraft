@@ -274,7 +274,6 @@ Settings scheme file (JSON)	Plik schematu ustawień (JSON)
 Shows a file of a project folder or split project with the name of every object ID after it (device and cable tag, page name, wire number, structure identifier)	Pokazuje plik folderu projektu lub projektu podzielonego z nazwą po każdym ID obiektu (oznaczenie urządzenia i kabla, nazwa strony, numer przewodu, oznaczenie struktury)
 Shows the changes of a part on the parts server, or the part as of one change	Wyświetla zmiany artykułu na serwerze artykułów lub artykuł w stanie z danej zmiany
 Shows the favorites of the signed in user, optionally adding or removing a part	Wyświetla ulubione zalogowanego użytkownika, opcjonalnie dodając lub usuwając artykuł
-Shows the manifest of a project archive	Wyświetla manifest archiwum projektu
 Shows the roles, grants and directories of the parts server, optionally setting the role of anonymous requests (administrators only)	Wyświetla role, przydziały i usługi katalogowe serwera artykułów, opcjonalnie ustawiając rolę żądań anonimowych (tylko administratorzy)
 Shows the system dictionary that all projects share: its file, number of entries and languages	Pokazuje słownik systemowy wspólny dla wszystkich projektów: jego plik, liczbę wpisów i języki
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	Pokazuje, czy użytkownicy mogą sami rejestrować się na serwerze artykułów (jako czytelnicy), opcjonalnie otwierając lub zamykając rejestrację (tylko administratorzy)
@@ -334,6 +333,7 @@ Vault user name (signs in)	Nazwa użytkownika Vault (logowanie)
 What the copy holds: full (default), without_reports, header (header data only) or interactive (header data and interactive pages)	Zawartość kopii: full (domyślnie), without_reports, header (tylko dane nagłówkowe) lub interactive (dane nagłówkowe i strony interaktywne)
 What to write: oec (project file), oecproj (project folder in a folder of its own), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	Co jest zapisywane: oec (plik projektu), oecproj (folder projektu we własnym folderze), oecp (projekt podzielony we własnym folderze) lub oecz (archiwum); domyślnie: według rozszerzenia wyjścia
 Who creates the project (Created by)	Kto tworzy projekt (Utworzone przez)
+With --parts_database, the imports of projects and EPLAN symbols use the manufacturers of this parts folder or JSON parts database	Z --parts_database importy projektów i symboli EPLAN używają producentów z tego folderu artykułów lub bazy artykułów JSON
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Oblicza wartości szablonu projektu dla podanych parametrów (prąd znamionowy, zakresy nastawy, artykuły) bez rozpoczynania projektu
 Workspace file (JSON, exported by the editor)	Plik obszarów roboczych (JSON, wyeksportowany przez edytor)
 Workspace file to take the workspaces of	Plik obszarów roboczych, z którego pobierane są obszary robocze

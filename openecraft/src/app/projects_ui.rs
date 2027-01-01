@@ -5,7 +5,7 @@ use openecraft_core::archive::{self, ArchiveOptions};
 use crate::io::{self, Purpose};
 use openecraft_core::model::*;
 use openecraft_core::projects::{self, Batch};
-use openecraft_core::subproject;
+use openecraft_core::{project_copy, subproject};
 use openecraft_ui::io as fs;
 pub(crate) use openecraft_panes::app::projects_ui::*;
 
@@ -22,10 +22,18 @@ impl App {
             Some(Action::Extract) => self.extract_subproject(ctx),
             Some(Action::Insert) => self.io.open(ctx, Purpose::Subproject),
             Some(Action::OpenArchive) => self.io.open(ctx, Purpose::Project),
+            Some(Action::RestoreFrom) => self.io.open(ctx, Purpose::RestoreArchive),
+            Some(Action::RestoreInto) => {
+                if let (Some(r), Some(folder)) = (&mut self.projects_ui.restoring, fs::pick_folder()) {
+                    r.choose(folder);
+                }
+            }
+            Some(Action::Restore) => self.restore_archive(ctx),
             Some(Action::Archive) => {
                 let st = &self.projects_ui;
-                let opts = ArchiveOptions { comment: st.comment.clone(), date: fs::today(), pdf: st.pdf.then_some(openecraft_pdf::pdf::document_with), compact: st.compact, no_history: st.no_history };
-                self.after_files(ctx, Need::Archive, move |app, ctx| app.start_archive(ctx, opts));
+                let opts = ArchiveOptions { comment: st.comment.clone(), date: fs::today(), pdf: st.pdf.then_some(openecraft_pdf::pdf::document_with), compact: st.compact, no_history: st.no_history, ..Default::default() };
+                let scope = st.archive_scope;
+                self.after_files(ctx, Need::Archive, move |app, ctx| app.start_archive(ctx, opts, scope));
             }
             // The projects read and copied may be open here.
             Some(Action::Scan(folders)) => self.after_files(ctx, Need::Read, move |app, _| app.scan_folders(&folders)),
@@ -172,10 +180,33 @@ impl App {
         }
     }
 
+    /// Restores the archive chosen in the pane into the folder chosen there; what it did is listed in the pane.
+    pub(super) fn restore_archive(&mut self, ctx: &egui::Context) {
+        let Some(r) = self.projects_ui.restoring.take_if(|r| r.ready()) else { return };
+        let folder = std::path::Path::new(&r.folder);
+        let own = self.session.file_name.as_deref().and_then(|f| std::path::Path::new(f).parent().map(fs_path));
+        let done = if own.is_some_and(|own| own == fs_path(folder)) {
+            Err(tr("The folder holds the open project: close it first or choose another folder").to_string())
+        } else {
+            openecraft_core::restore::restore(&r.bytes, folder, r.replace)
+        };
+        match done {
+            Ok(done) => {
+                self.notify_ok(ctx, tr_fmt!("{} restored into {}", io::short_name(&r.file), r.folder));
+                self.projects_ui.messages = done.messages;
+            }
+            Err(e) => {
+                self.projects_ui.messages = vec![e.clone()];
+                self.projects_ui.restoring = Some(r);
+                self.notify_error(ctx, e);
+            }
+        }
+    }
+
     /// Writes an archive of the project beside the window (with the folder's files of a
     /// project folder); the file is saved once it is ready. The drawings on disk are read page
     /// by page and not kept loaded (plan 3.27, PR 9).
-    fn start_archive(&mut self, ctx: &egui::Context, opts: ArchiveOptions) {
+    fn start_archive(&mut self, ctx: &egui::Context, opts: ArchiveOptions, scope: project_copy::Scope) {
         // Those of the project too (its report definitions); asked for by the job, as an export does.
         let reports = self.plugins.report_list();
         self.session.finish_fold();
@@ -193,13 +224,18 @@ impl App {
         let label = tr_fmt!("Exporting {}", name);
         self.jobs.push(crate::jobs::Job::start(label, ctx, move || {
             let reports = reports.of(&prj);
-            let out = match folder {
-                Some((f, beside)) => f.archive_beside(&prj, &opts, reports, beside),
-                None => archive::archive_with(&prj, &opts, reports),
-            };
+            let out = project_copy::archive_scoped(&prj, scope, &opts, reports, |opts, reports| match folder {
+                Some((f, beside)) => f.archive_beside(&prj, opts, reports, beside),
+                None => archive::archive_with(&prj, opts, reports),
+            });
             openecraft_panes::app::files::Done::Export { name, title, extension, out: out.map(|bytes| (bytes, Vec::new())), left_out }
         }));
     }
+}
+
+/// A folder as the file system names it, to compare two.
+fn fs_path(path: &std::path::Path) -> std::path::PathBuf {
+    openecraft_core::fsys::resolved_path(path)
 }
 
 #[cfg(test)]

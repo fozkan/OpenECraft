@@ -31,7 +31,7 @@ const TOUCH: f32 = 0.01;
 /// The fields of a text and of a symbol that say where and what it is: compared by themselves, or not at all.
 const TEXT: &[&str] = &["id", "pos"];
 const SYMBOL: &[&str] = &[
-    "id", "sym", "pos", "rot", "mirror", "tag", "label", "function", "block", "auxiliary", "pins", "pin_placements", "point_ids", "point_max", "point_values", "plc_bindings", "template", "sort_key", "values",
+    "id", "sym", "pos", "rot", "mirror", "tag", "label", "function", "block", "auxiliary", "pins", "pin_placements", "point_ids", "point_max", "point_values", "plc_bindings", "template", "sort_key", "shield", "values",
 ];
 /// Those of them a symbol that is reset takes from the drawing too.
 const OF_POINTS: &[&str] = &["pin_placements", "point_values", "plc_bindings"];
@@ -1064,6 +1064,15 @@ impl<'a> Change<'a> {
         }
         let symbols: Vec<u64> = page.symbols.iter().map(|s| s.id).filter(|id| new.contains_key(id)).collect();
         for id in symbols {
+            // A shield point goes to the same shield of the cable it gets.
+            let point = prj.pages[self.page].symbols.iter().find(|s| s.id == id).filter(|s| s.is_shield_point());
+            if let Some((was, shield)) = point.map(|s| (s.shield_cable(), s.shield)) {
+                let copy = prj.cable(was).zip(prj.cable(&new[&id])).and_then(|(from, to)| from.shields_in(to).find(|(old, _)| *old == shield)).map_or(0, |(_, new)| new);
+                if let Some(s) = prj.pages[self.page].symbols.iter_mut().find(|s| s.id == id) {
+                    s.set_shield(&new[&id], copy);
+                }
+                continue;
+            }
             prj.put_function_value(id, "function.cable", &new[&id]);
         }
         let page = &mut prj.pages[self.page];

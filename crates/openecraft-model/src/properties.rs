@@ -2822,7 +2822,7 @@ pub enum DeviceRole {
 }
 
 /// The role of a symbol on a page of which the devices have `scope` ([`Project::device_scope`]); none without a device
-/// tag, for a symbol that is no function of a device, and for one its page does not count.
+/// tag, for a symbol that is no function of a device (a shield point), and for one its page does not count.
 pub fn device_role(scope: DeviceScope, def: &SymbolDef, s: &SymbolInst) -> Option<DeviceRole> {
     let func = s.func(def);
     let counts = match scope {
@@ -2830,7 +2830,7 @@ pub fn device_role(scope: DeviceScope, def: &SymbolDef, s: &SymbolInst) -> Optio
         DeviceScope::Overviews => func == Func::Overview,
         DeviceScope::Nothing => false,
     };
-    if s.tag.is_empty() || !counts {
+    if s.tag.is_empty() || !counts || s.is_shield_point() {
         return None;
     }
     Some(match func {

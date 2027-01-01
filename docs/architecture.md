@@ -354,7 +354,8 @@ Layers, bottom up (a module may use its own layer and the layers below):
    analysis of the files in `storage::merge::analysis`; run by the tool `merge_check` before a merge and by
    `check_merged` after one, for the git hook of `setup_git` and for the editor, which starts the command line beside it; `merge_check::values` gives the automatic
    tags and wire numbers of the incoming side again after the merge, run by the tool `merge_renumber`), `project_copy` (copies of a project by scope:
-   whole, without reports, header data only, header data and interactive pages), `verify`, `sample`,
+   whole, without reports, header data only, header data and interactive pages), `restore` (an archive restored into a folder:
+   what it holds, what that replaces, the project there kept beside it), `verify`, `sample`,
    `project_templates` (bundled and user templates, their parameters, formulas and page
    conditions, the templates folder, read through `archive::convert`; the bundled motor starters are drawn with the
    page builder of `sample`).

@@ -142,6 +142,7 @@ Above the project name	Nad názvem projektu
 Accept as checked	Přijmout jako zkontrolované
 Accepted messages ({})	Přijatá hlášení ({})
 Accepted messages that are no longer found disappear; the other messages stay as they are	Přijatá hlášení, která již nejsou nalezena, zmizí; ostatní hlášení zůstanou beze změny
+Across flats	Rozměr klíče
 Active	Aktivní
 Actuators on the door	Ovládací prvky na dveřích
 Add I/O point texts	Přidat texty bodu V/V
@@ -700,6 +701,7 @@ Correct the element in its field, or switch to the Text tab to drop it.	Opravte 
 Correct the tags in red to number the devices.	Opravte červená označení, aby bylo možné přístroje očíslovat.
 Counted as 0 kg, no part: {}	Počítáno jako 0 kg, bez dílu: {}
 Counted as 0 kg, no weight: {}	Počítáno jako 0 kg, bez hmotnosti: {}
+Counter-clockwise, about the middle of the cutout	Proti směru hodinových ručiček, kolem středu výřezu
 Counter-clockwise, e.g. 90 for texts running upwards	Proti směru hodinových ručiček, např. 90 pro texty směřující nahoru
 Cover sheet, overview, graphics, report, mounting layout or a page template	Titulní list, přehled, grafika, výkaz, montážní rozvržení nebo šablona stránky
 Covers	Zakrývá
@@ -729,7 +731,7 @@ Ctrl+A	Ctrl+A
 Current at maximum power	Proud při maximálním výkonu
 Current page only	Jen aktuální stránka
 Current passes through	Proud prochází
-Current-carrying capacity: {} × IEC 60204-1, table 6	Proudová zatížitelnost: {} × IEC 60204-1, tabulka 6
+Current-carrying capacity: {} × IEC 60204-1, table 6; above 120 mm² IEC 60364-5-52, tables B.52.4 and B.52.5	Proudová zatížitelnost: {} × IEC 60204-1, tabulka 6; nad 120 mm² IEC 60364-5-52, tabulky B.52.4 a B.52.5
 Current: {} A	Proud: {} A
 Customer rule sets	Zákaznické sady pravidel
 Customer, plant or standard	Zákazník, závod nebo norma
@@ -808,6 +810,7 @@ Delete the group	Odstranit skupinu
 Delete the layer; its items move to the default layer	Odstranit vrstvu; její objekty se přesunou do výchozí vrstvy
 Delete the property and all its values	Odstranit vlastnost se všemi hodnotami
 Delete the symbol {}?	Smazat symbol {}?
+Delete this view	Odstranit tento pohled
 Delete this workspace	Odstranit tento pracovní prostor
 Delete variant	Odstranit variantu
 Delete zone	Smazat zónu
@@ -1792,7 +1795,6 @@ Names: letter (identifying letters), n (counter), page, column and row (where th
 Navigators	Navigátory
 Nested in {}	Vnořeno do {}
 Neutral exchange file…	Neutrální výměnný soubor…
-New	Nový
 New barrier	Nový kryt
 New block	Nový blok
 New building	Nová budova
@@ -1927,6 +1929,7 @@ No report pages to output	Žádné stránky výkazů k vydání
 No revision yet. Changes are tracked from the first revision on.	Zatím žádná revize. Změny se sledují od první revize.
 No rooms: draw the rooms in the layout space and place luminaires on their ceilings	Žádné místnosti: nakreslete místnosti v montážním prostoru a umístěte svítidla na jejich stropy
 No routed wires: place the devices in the panel layout.	Žádné vedené vodiče: umístěte přístroje v rozvržení rozváděče.
+No saved views yet.	Zatím žádné uložené pohledy.
 No saved workspaces yet.	Zatím žádné uložené pracovní prostory.
 No segments yet: add one, or import a CSV / Excel file.	Zatím žádné segmenty: přidejte segment nebo importujte soubor CSV / Excel.
 No segments yet: draw them in the plant layout.	Zatím žádné úseky: nakreslete je v dispozici zařízení.
@@ -2279,7 +2282,7 @@ Placeholders	Zástupné symboly
 Placeholders are filled, e.g. a link with {project} and {page}	Zástupné symboly se vyplní, např. odkaz s {project} a {page}
 Placeholders like {MOTOR} in tags, texts and function texts are filled in when inserting.	Zástupné symboly jako {MOTOR} v označeních, textech a textech funkcí se vyplní při vkládání.
 Placeholders: {n} counter (counted per value of the rest), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Without {n}, connections with the same text share the number.	Zástupné symboly: {n} čítač (počítá se pro každou hodnotu zbytku), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Bez {n} sdílejí spojení se stejným textem stejné číslo.
-Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	Zástupné symboly: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}
+Placeholders: {ref}, {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}	Zástupné symboly: {ref}, {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}
 Placement schemes	Schémata umístění
 Placements: {} of {} checked	Umístění: zaškrtnuto {} z {}
 Places	Místa
@@ -2698,6 +2701,7 @@ Save the box content as the macro in the library	Uložit obsah rámečku jako ma
 Save to project server	Uložit na server projektů
 Save to project server: {}	Uložit na server projektů: {}
 Save to project server: {} – the connection is lost, saving tries again	Uložit na server projektů: {} – spojení je ztraceno, ukládání to zkusí znovu
+Save view	Uložit pohled
 Save workspace	Uložit pracovní prostor
 Save workspace…	Uložit pracovní prostor…
 Saved in the browser	Uloženo v prohlížeči
@@ -2705,6 +2709,7 @@ Saved in {}, where the command line finds it too	Uloženo do {}, kde ji najde i 
 Saved the properties of {} (revision {})	Vlastnosti {} uloženy (revize {})
 Saved to	Uloženo do
 Saved to the project server (revision {})	Uloženo na projektový server (revize {})
+Saved views	Uložené pohledy
 Saved workspaces	Uložené pracovní prostory
 Saved {}, but the changes of another program could not be read: {}	Uloženo {}, ale změny jiného programu se nepodařilo načíst: {}
 Saved {}. Another program changed files of the project meanwhile ({}): the project was read again with their changes	Uloženo {}. Jiný program mezitím změnil soubory projektu ({}): projekt byl znovu načten s jejich změnami
@@ -3140,6 +3145,7 @@ The browser cannot store the project any more, and it is not tried again: the ch
 The browser keeps no settings file: the environment keeps the program default.	Prohlížeč nemá soubor nastavení: prostředí ponechává výchozí hodnotu programu.
 The browser keeps no settings file: the name and the recent projects keep the program default; the number of undo steps comes from the project or the program default.	Prohlížeč neuchovává soubor nastavení: jméno a poslední projekty si ponechávají výchozí hodnotu programu; počet kroků zpět pochází z projektu nebo z výchozí hodnoty programu.
 The browser's file system cannot be used	Souborový systém prohlížeče nelze použít
+The cable whose shield this symbol connects	Kabel, jehož stínění tento symbol připojuje
 The change request is gone	Požadavek na změnu už neexistuje
 The changes are written in English.	Změny jsou popsány anglicky.
 The check failed: {}	Kontrola se nezdařila: {}
@@ -3371,7 +3377,6 @@ The share of the light the glass lets through (light transmittance)	Podíl svět
 The share of the light the slats reflect	Podíl světla, který lamely odrážejí
 The share of the opening its frame and bars take	Podíl otvoru, který zabírá jeho rám a příčky
 The share of the working plane where the daylight alone is enough in at least half of the hours of use	Podíl pracovní roviny, kde samotné denní světlo stačí alespoň v polovině hodin využití
-The short and long names of the manufacturers and suppliers	Krátké a dlouhé názvy výrobců a dodavatelů
 The side of {} is open	Strana {} je otevřená
 The standard {} has a macro of this name: that one is inserted.	Norma {} má makro tohoto názvu: vloží se to z normy.
 The standard {} has a template of this name: choose another name	Norma {} má šablonu tohoto názvu: zvolte jiný název
@@ -3476,6 +3481,7 @@ Trust and start	Důvěřovat a spustit
 Trust it only if you know who made it. It is then kept for the next sessions; another version of it asks again.	Důvěřujte mu, jen pokud víte, kdo ho vytvořil. Pak zůstane uložen pro další relace; u jiné verze se zeptá znovu.
 Trust this plugin?	Důvěřovat tomuto pluginu?
 Try again	Zkusit znovu
+Turn	Otočení
 Turn about the vertical, counter-clockwise seen from above (90 °: the fronts face to the right)	Otočení kolem svislé osy, proti směru hodinových ručiček při pohledu shora (90 °: čela směřují doprava)
 Turn along a vertical conductor	Otočit podél svislého vodiče
 Turn on when the window has a black edge and clicks land beside the mouse pointer: some graphics drivers draw a window without the title bar of the system shifted	Zapněte, když má okno černý okraj a kliknutí dopadají vedle ukazatele myši: některé grafické ovladače vykreslují okno bez záhlaví systému posunuté

@@ -83,6 +83,8 @@ pub enum PinKind {
 pub const DEVICE_BOX: &str = "devbox";
 /// Symbol of a device connection point.
 pub const DEVICE_POINT: &str = "devconn";
+/// Symbol of the connection point of a cable shield ([`crate::model::SymbolInst::is_shield_point`]).
+pub const CABLE_SHIELD: &str = "cable_shield";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Func {

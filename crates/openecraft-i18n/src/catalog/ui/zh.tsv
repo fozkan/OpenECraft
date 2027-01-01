@@ -16,7 +16,7 @@ Add function	添加功能
 Add marked parts to the parts database ({})	将标记的部件添加到部件数据库 ({})
 Add restricted area	添加禁止区域
 Add to the parts database	添加到部件数据库
-Added or changed by you	由您添加或更改
+Added or changed	已添加或更改
 Adds the macros of the file to the macro library	将文件中的宏添加到宏库
 All parts are up to date	所有部件均为最新
 Already in the parts database	已在部件数据库中
@@ -39,7 +39,6 @@ Connection sizes	连接尺寸
 Copy report	复制报告
 Copy screenshot	复制屏幕截图
 Copy symbols into the part	将符号复制到部件
-Corner radius	圆角半径
 Could not save the screenshot: {}	无法保存屏幕截图：{}
 Create from the 3D model	从 3D 模型创建
 Cut-out	开孔
@@ -150,8 +149,10 @@ Save screenshot…	保存屏幕截图…
 Save the file	保存文件
 Saved part {}	已保存部件 {}
 Saved the library {}	已保存库 {}
+Saved the manufacturers	已保存制造商
 Saves the sign-in securely for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	为此计算机用户安全保存登录信息；OpenECraft、命令行和 MCP 会使用它。注销时将其删除。
 Saving favorites…	正在保存收藏夹…
+Saving the manufacturers…	正在保存制造商…
 Saving {}…	正在保存 {}…
 Scale to the width of the part	缩放到部件的宽度
 Scale ×	比例 ×

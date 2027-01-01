@@ -390,6 +390,8 @@ impl PageScan {
             match (def.func, nodes.first()) {
                 (Func::Potential, Some(&n)) if !s.label.is_empty() => scan.named.push((format!("pot:{}", s.label), n)),
                 (Func::Interruption, Some(&n)) if !s.label.is_empty() => scan.named.push((format!("int:{}", s.interruption_key()), n)),
+                // The shield connects its points; drawn connections end at them, as at the sides of a terminal.
+                (Func::Connection, Some(&n)) if bridge_terminals && s.shield != 0 && s.is_shield_point() => scan.named.push((format!("shield:{}", s.shield), n)),
                 _ => {}
             }
         }
@@ -745,6 +747,7 @@ impl Netlist {
                     Some(("pot", n)) => {
                         labels.entry(ni).or_default().insert(n.to_string(), true);
                     }
+                    Some(("shield", _)) => {}
                     Some((_, n)) => {
                         let label = n.strip_prefix('\0').and_then(|n| n.split_once('\0')).map_or(n, |(_, label)| label);
                         labels.entry(ni).or_default().entry(label.to_string()).or_insert(false);
@@ -1167,7 +1170,8 @@ fn net_connections(cx: &Ctx, net: &Net, chain: Option<&[PinRef]>, passed: &mut H
         pairs.clone()
     } else if on.is_empty() {
         let pins = chain.map_or_else(|| chained_pins(prj, net), <[PinRef]>::to_vec);
-        chained_order(prj, cx.assigned, net, pins, cx.place).windows(2).map(|w| [w[0], w[1]]).collect()
+        let (pins, shields) = shields_apart(prj, chained_order(prj, cx.assigned, net, pins, cx.place));
+        pins.windows(2).map(|w| [w[0], w[1]]).chain(shields).collect()
     } else {
         junctions::trace(prj, net, &on).pairs
     };
@@ -1229,9 +1233,11 @@ fn net_connections(cx: &Ctx, net: &Net, chain: Option<&[PinRef]>, passed: &mut H
             let q = prj.symbol(&s.sym)?.pin_world(p.pin, s.pos, s.rot, s.mirror);
             prj.pages[p.page].wires.iter().find(|w| !w.cross_section.is_empty() && (w.a.same(q) || w.b.same(q)) && inside.contains(&(p.page, w.id))).map(|w| w.cross_section.clone())
         };
-        let core_wire=own.as_ref().map_or(first_core,|v|v[i]).filter(|_|route.is_none_or(|r|!r.is_empty()));
+        // The connection of a cable shield is no core, also where it joins the wire of one.
+        let shield = pair.iter().find(|p| prj.pages[p.page].symbols[p.sym].is_shield_point());
+        let core_wire=own.as_ref().map_or(first_core,|v|v[i]).filter(|_|shield.is_none() && route.is_none_or(|r|!r.is_empty()));
         // A row names the connection, not its wires: the core of a pair without a core wire.
-        let row = cx.rows.get(&connection_key(prj, pair[0], pair[1])).filter(|_| core_wire.is_none());
+        let row = cx.rows.get(&connection_key(prj, pair[0], pair[1])).filter(|_| core_wire.is_none() && shield.is_none());
         let cored = core_wire.is_some() || row.is_some();
         let (cable,core) = core_wire.map(|w| (w.cable.clone(),w.core.clone())).unwrap_or_default();
         // The values of the wire the pair runs on (#1059): its own core or that of its traced route, else the wire at an end, else the core of the connection.
@@ -1260,6 +1266,9 @@ fn net_connections(cx: &Ctx, net: &Net, chain: Option<&[PinRef]>, passed: &mut H
         };
         let number = if std::ptr::eq(unit, net) && held.is_none() { net_number.get_or_init(number_of).clone() } else { number_of() };
         let [a, b] = ends::orient(prj, *pair, stated);
+        // Without a way of its own it has the wires at its point, not those of the cores of the net.
+        let at_shield = shield.filter(|_| route.is_none() && ways.is_none() && net_core.is_some()).and_then(|p| Some((p.page, p.world(prj)?)));
+        let at_shield = at_shield.map(|(page, q)| on_page.get(&page).into_iter().flatten().filter(|w| w.cable.is_empty() && (w.a.same(q) || w.b.same(q))).map(|w| (page, w.id)).collect::<Vec<_>>());
         out.push(Connection {
             key: connection_key(prj, a, b),
             net: potential.clone(),
@@ -1274,7 +1283,7 @@ fn net_connections(cx: &Ctx, net: &Net, chain: Option<&[PinRef]>, passed: &mut H
             core,
             harness,
             joint,
-            wires: route.or_else(|| ways.as_ref().map(|w| &w[i])).map_or_else(|| net_list.clone(), |r| r.as_slice().into()),
+            wires: route.or(at_shield.as_ref()).or_else(|| ways.as_ref().map(|w| &w[i])).map_or_else(|| net_list.clone(), |r| r.as_slice().into()),
             route_traced: traced.is_some(),
         });
     }
@@ -1509,13 +1518,15 @@ fn sourced_pairs<'a>(prj: &'a Project, net: &Net) -> Option<Sourced<'a>> {
         own.push(wires.iter().copied().find(|w| w.cable == c));
     }
     let targets: Vec<PinRef> = pairs.iter().map(|p| p[1]).collect();
-    let rest: Vec<PinRef> = pins.iter().copied().filter(|p| !targets.contains(p)).collect();
+    let (rest, shields) = shields_apart(prj, pins.iter().copied().filter(|p| !targets.contains(p)).collect());
     let (mut all, mut cables): (Vec<[PinRef; 2]>, Vec<Option<&'a crate::model::Wire>>) = (Vec::new(), Vec::new());
     for w in rest.windows(2) {
         let (x, y) = (cable_wires_at(prj, net, &wires, w[0]), cable_wires_at(prj, net, &wires, w[1]));
         all.push([w[0], w[1]]);
         cables.push(y.first().or(x.first()).copied());
     }
+    cables.extend(shields.iter().map(|_| None));
+    all.extend(shields);
     all.extend(pairs);
     cables.extend(own);
     Some((all, cables))
@@ -1552,6 +1563,19 @@ fn chained_order(prj: &Project, assigned: &HashMap<ConnectionKey, String>, net: 
         start = end;
     }
     crate::harness::keep_assigned(prj, assigned, pins)
+}
+
+/// The chained `pins` without the cable shields, and a connection from each of these to the nearest of the others: a
+/// shield is joined to a connection, it passes none on. Shields alone are chained as they are.
+fn shields_apart(prj: &Project, pins: Vec<PinRef>) -> (Vec<PinRef>, Vec<[PinRef; 2]>) {
+    let (shields, others): (Vec<PinRef>, Vec<PinRef>) = pins.iter().partition(|p| prj.pages[p.page].symbols[p.sym].is_shield_point());
+    if shields.is_empty() || others.is_empty() {
+        return (pins, Vec::new());
+    }
+    let away = |a: PinRef, b: PinRef| a.world(prj).zip(b.world(prj)).filter(|_| a.page == b.page).map_or(f32::INFINITY, |(a, b)| (a - b).len());
+    let nearest = |s: PinRef| others.iter().copied().min_by(|a, b| away(s, *a).total_cmp(&away(s, *b))).map(|o| [s, o]);
+    let joined = shields.into_iter().filter_map(nearest).collect();
+    (others, joined)
 }
 
 /// Connection points of the devices in a net in schematic order (page, then left to

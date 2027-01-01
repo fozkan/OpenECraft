@@ -20,7 +20,9 @@ Los parámetros de un importador (`Registry::importer_with`) son lo que el usuar
 elegir: el editor los pide antes de la importación, la línea de comandos los toma como
 `--options`. Un importador puede decir además lo que hay que saber de un archivo antes
 de importarlo (`Registry::notes`): el editor muestra estas frases sobre los parámetros,
-la línea de comandos con `import_project --inspect`. El plugin integrado
+la línea de comandos con `import_project --inspect`. Un importador que declara un parámetro opcional `manufacturers` de
+tipo `object` recibe en él los fabricantes modificados de la base de datos de artículos en uso
+(`{ "ACME": "Acme Controls", "GE": null }`); a nadie se le pregunta por él. El plugin integrado
 `project_imports` lee los proyectos de Elektroplanung (`.epr`), las exportaciones de proyecto de EPLAN
 (`.epj`) y los dibujos de Visio (`.vsdx`, `.vdx`); con `.epr` nombra también las hojas que no caben en su página.
 
@@ -1046,7 +1048,7 @@ conductor de reserva, `add_shield` (`extent` `all`, `group` con los `cores` que 
 `list_cable_cores` lista conductores y pantallas con sus ID y extremos. La pantalla sobre todos
 los conductores, o una de extensión `none`, indica si el cable está apantallado y dónde se
 conecta su pantalla (`set_cable_shield` la escribe); sin ella lo indican el tipo y el bus del
-cable. `add_shield` con lo contrario de esa pantalla la cambia en lugar de añadir otra. `shielded` y `shield_ends` de un archivo anterior pasan a ser esa pantalla. Un cable pegado no lleva ninguna conexión. La comprobación `cable_cores`
+cable. `add_shield` con lo contrario de esa pantalla la cambia en lugar de añadir otra. `set_shield_point` (`id`, `cable`, `shield` opcional) vincula un símbolo `cable_shield` colocado a una pantalla, cuya conexión dibuja entonces. `shielded` y `shield_ends` de un archivo anterior pasan a ser esa pantalla. Un cable pegado no lleva ninguna conexión. La comprobación `cable_cores`
 informa de un conductor cuya conexión no está dibujada, una conexión que llevan dos
 conductores, y datos o una pantalla de grupo en un conductor que el cable no tiene. Los hilos
 conservan `cable` y `core` hasta que se lean los conductores en su lugar.
@@ -1150,6 +1152,8 @@ Use `add_enclosure` / `set_enclosure` con `assembly:true`, `place_mounting_plate
 `add_constraint` indica cómo están situados entre sí puntos de dos elementos de un armario: `coincide`, `align`, `distance`, `offset`, `angle`, o `fix` para un elemento que se queda donde está. Un `point` es `origin` (la esquina superior izquierda en la superficie de montaje), `start`, `center` o `end` de un carril o de un clip de carril, o uno de los nueve puntos o un taladro del dorso del elemento; un `axis` es una dirección en el armario. Sin `value` se toma el valor actual. `list_constraints` da el valor medido y el estado `state` (`satisfied`, `broken`). Ningún elemento sigue una restricción: la comprobación `layout_constraints` avisa de una que no se cumple, salvo que `driving` sea false, y de una cuyo elemento se eliminó. `edit_constraint` y `delete_constraint` la cambian y la eliminan.
 
 `add_panel_dimension` dibuja una cota (`kind`: `horizontal`, `vertical` o `aligned`) en una cara (`face`) de un armario. Cada extremo es un lugar en mm (`x1`, `y1` y `x2`, `y2`) o un punto de un elemento (`item`, `point` y `other`, `other_point`; el elemento 0 es la cara), al que entonces sigue. `offset` es la distancia de la línea al primer punto. `list_panel_dimensions` da la `length` en mm y el `text` en las unidades del montaje, que elige `set_layout_units`: `mm`, `in` o `fraction`. Todos los demás comandos siguen en mm.
+
+`save_layout_view` conserva una vista de la vista 3D con el nombre `view`: su armario (`enclosure`), la dirección desde la que se mira (`yaw` y `pitch` en grados), la `distance` en mm al punto mirado (`x`, `y`, `z`) y los ajustes de vista activados (`shown`). Sin `distance` se ajusta todo lo mostrado. `section_axis`, `section_at` y `section_flip` la abren por un plano. Una vista del mismo nombre se reemplaza. `set_layout_view` le da un nombre nuevo (`new_name`) o la convierte en la de inicio (`home`) de su armario, `delete_layout_view` la elimina y `list_layout_views` las lista todas. Solo el editor muestra una vista.
 
 Un elemento de un dispositivo en el diseño del armario aparece dos veces en `list_placements` (hoja de ruta 2.26), como `panel_2d` y como `layout_3d`, ambos con el mismo `id`: es un solo elemento, y un cambio se ve en los dos. La fila `layout_3d` tiene además su posición `pose` en el armario, su tamaño `size` a lo largo de sus propios ejes, `support` con el `id` del carril, la placa o el dispositivo sobre el que está montado y su posición respecto a él, y `room` con el nombre `name` de la sala donde está el armario y su posición en ella; si no, `support` y `room` son `null`. Una posición es un lugar `at` en mm y un giro `rotation` como cuaternión `[x, y, z, w]`, en las coordenadas de la vista 3D: x hacia la derecha, y hacia arriba desde el fondo del armario, z hacia el frente. Los ejes propios parten de la esquina trasera inferior izquierda; en un carril, x va a lo largo de él. Un cliente que cuenta elementos cuenta cada `id` una vez.
 

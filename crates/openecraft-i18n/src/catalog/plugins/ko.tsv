@@ -15,6 +15,7 @@ A page type key is lower case letters, digits and _: {}	페이지 유형 키는 
 A page type that connects automatically must be analysed	자동으로 연결하는 페이지 유형은 분석되어야 합니다
 A pipe run keeps its corners: remove it and add it anew	배관 경로의 모서리는 변경할 수 없습니다: 제거한 후 다시 추가하십시오
 A report definition named {} exists already	{}라는 이름의 보고서 정의가 이미 있습니다
+A round cutout, a hexagon and an octagon have one size: give a diameter	원형 컷아웃, 6각형, 8각형은 크기가 하나입니다: 직경을 지정하십시오
 A routing rule needs a cable duct, routing path or door crossing to run through or to avoid	배선 경로 규칙에는 통과하거나 피할 케이블 덕트, 배선 경로 또는 도어 통과부가 필요합니다
 A segment cannot be moved below itself	세그먼트를 자기 자신 아래로 이동할 수 없습니다
 A segment needs two different nodes	구간에는 서로 다른 두 노드가 필요합니다
@@ -111,6 +112,7 @@ Bend radius of tubes as a multiple of the diameter	직경의 배수로 나타낸
 Bend radius of wires as a multiple of the diameter	직경의 배수로 나타낸 전선 굽힘 반경
 Bends between the segments: angle, e for edgewise, r<radius>, e.g. 90; -90 e; 45 r10	구간 사이의 굽힘: 각도, e는 에지와이즈, r<반경>(예: 90; -90 e; 45 r10)
 Between page and column (default .)	페이지와 열 사이(기본값 .)
+Binds a cable shield symbol to a shield of a cable: its connections are those of the shield	케이블 실드 심볼을 케이블의 실드에 연결합니다: 그 연결은 실드의 연결입니다
 Black on white, as printed in black and white	흰색 위에 검은색, 단색 인쇄처럼
 Bonding point	본딩 지점
 Border around the text	텍스트 주위 테두리
@@ -220,6 +222,7 @@ Core designation	심선 명칭
 Core designation to put it before; without it: at the end	그 앞에 둘 심선의 명칭, 생략 시: 끝에
 Corner points in metres	꼭짓점(m)
 Corner points on the mounting plate in mm	장착 플레이트 위의 꺾임점(mm)
+Corner radius of a rectangular cutout in mm	사각형 컷아웃의 모서리 반경(mm)
 Corners of the outline in mm, at least 3, e.g. 0,0 100,0 100,80	윤곽의 꼭짓점(mm), 최소 3개. 예: 0,0 100,0 100,80
 Correction of the time estimate	시간 추정 보정
 Cost of free air against ducts and routing paths	덕트 및 배선 경로 대비 자유 공간의 비용
@@ -247,7 +250,7 @@ Creates or replaces a report scheme	보고서 스키마를 만들거나 교체�
 Creator	작성자
 Cross reference placed by hand: X offset from the insertion point in mm	수동으로 배치된 상호 참조: 삽입점으로부터의 X 오프셋(mm)
 Cross reference placed by hand: Y offset from the insertion point in mm	수동으로 배치된 상호 참조: 삽입점으로부터의 Y 오프셋(mm)
-Cross reference text of interruption points with placeholders: {ref} (default), {page}, {column}, {device}, {device.short}, {pin}, {label}	중단점의 상호 참조 텍스트, 자리 표시자: {ref} (기본값), {page}, {column}, {device}, {device.short}, {pin}, {label}
+Cross reference text of interruption points with placeholders: {ref} (default), {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}	중단점의 상호 참조 텍스트, 자리 표시자: {ref} (기본값), {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}
 Cross reference: rotation in degrees counter-clockwise (90 reads from bottom to top); without offsets, 90 or 270 on a vertical point lays it along the conductor, another angle turns it about its anchor	상호 참조: 시계 반대 방향 회전 각도. 90은 아래에서 위로 읽음. 오프셋이 없으면 수직 점에서 90 또는 270은 도체를 따라 배치하고, 다른 각도는 앵커를 중심으로 회전
 Cross section, e.g. 0.75 mm²	단면적(예: 0.75 mm²)
 Cross section, e.g. 1.5 mm²	단면적(예: 1.5 mm²)
@@ -262,6 +265,7 @@ Cut lengths of tubes rounded up to this step in mm	이 단위(mm)로 올림한 �
 Cut lengths of wires rounded up to this step in mm	이 단위(mm)로 올림한 전선 절단 길이
 Cut lengths rounded up to this step in metres	이 단위(m)로 올림한 절단 길이
 Cut threads on the machine	기계에서 나사 가공
+Cuts an opening into a face of an enclosure: a rectangle, a round one, a slot, a hexagon or an octagon	외함의 면에 개구부를 만듭니다: 사각형, 원형, 슬롯, 6각형 또는 8각형
 Cutting allowance per tube end in mm	튜브 끝당 절단 여유(mm)
 Cycle time in ms (default: 10)	사이클 타임(ms, 기본값: 10)
 Date (YYYY-MM-DD)	날짜(YYYY-MM-DD)
@@ -321,6 +325,7 @@ Devices with parts that are phased out or discontinued, and their change to the 
 Devices, wires, potentials, cables, terminal strips, PLC, panel, fluid, electrical calculations, structure and translations	장치, 전선, 전위, 케이블, 단자대, PLC, 패널, 유체, 전기 계산, 구조 및 번역
 Diameter in mm	직경(mm)
 Diameter of a hole at both ends (0: none)	양쪽 끝 구멍의 직경(0: 없음)
+Diameter of a round cutout, size across the flats of a hexagon or octagon, in mm	원형 컷아웃의 직경, 6각형 또는 8각형의 맞변 거리(mm)
 Diameter of the conductors, mm (default 8)	도체 직경, mm (기본값 8)
 Diameter of the rod, mm (default 16)	피뢰침 직경, mm (기본값 16)
 Dimension id	치수 ID
@@ -536,6 +541,7 @@ Id of the item it is mounted on, 0 for the face; by default the rail, or for a h
 Id of the panel item (from mounting_list)	패널 항목의 ID(mounting_list에서)
 Id of the path or reservation	경로 또는 예약의 ID
 Id of the region	영역의 id
+Id of the shield (without it the overall shield, else the only one)	실드의 ID (없으면 전체 실드, 그것도 없으면 유일한 실드)
 Id of the symbol, wire or cable definition line the text belongs to	텍스트가 속한 심볼, 전선 또는 케이블 정의 선의 ID
 Id of the text	텍스트의 ID
 Id of the wire	전선 ID
@@ -772,6 +778,8 @@ Measuring range or set point	측정 범위 또는 설정값
 Message code, e.g. wires.3f9a1c	메시지 코드(예: wires.3f9a1c)
 Middle of the PV array in the floor plan of the building (freestanding: in the plant), x in mm	건물 평면도에서 태양광 어레이의 중심 (지상형: 설비 안), x (mm)
 Middle of the PV array in the floor plan of the building (freestanding: in the plant), z in mm	건물 평면도에서 태양광 어레이의 중심 (지상형: 설비 안), z (mm)
+Middle of the cutout from the left edge of the face in mm	면의 왼쪽 가장자리에서 컷아웃 중심까지(mm)
+Middle of the cutout from the top edge of the face in mm	면의 위쪽 가장자리에서 컷아웃 중심까지(mm)
 Milling feed, mm/min	밀링 이송(mm/min)
 Mirror the symbol	심볼 대칭
 Modification time of the linked file, seconds since 1970	연결된 파일의 수정 시간, 1970년부터의 초
@@ -960,6 +968,8 @@ One end of the connection, e.g. -K1:13	연결의 한쪽 끝, 예: -K1:13
 One end, e.g. -K1:A1	한쪽 끝(예: -K1:A1)
 One row per printed label instead of a count	개수 대신 인쇄된 라벨당 한 행
 Only a cable duct can be closed or preferred	케이블 덕트만 닫거나 우선으로 지정할 수 있습니다
+Only a cutout has a shape, a diameter, a turn and a corner radius	컷아웃에만 모양, 직경, 회전, 모서리 반경이 있습니다
+Only a round cutout, a hexagon and an octagon have a diameter	원형 컷아웃, 6각형, 8각형에만 직경이 있습니다
 Only a symbol can be copied under another key, that of a shipped symbol: {}	다른 키(기본 제공 심볼의 키)로 복사할 수 있는 것은 심볼뿐입니다: {}
 Only devices on these pages (names separated by commas)	이 페이지의 장치만(이름은 쉼표로 구분)
 Only doors and windows open	문과 창만 열립니다
@@ -1317,6 +1327,7 @@ Sets what the lighting calculation knows of a room: its use or a required illumi
 Sets whether a cable that leaves an enclosure and finds no free gland gets one of its size: in the roof for a device in the room, in the bottom for the field or a cabinet hanging on the wall (on by default)	외함을 나가면서 빈 글랜드를 찾지 못한 케이블이 크기에 맞는 글랜드를 받을지 설정합니다: 실내 기기는 천장면, 필드 또는 벽걸이 외함은 바닥면(기본값: 켜짐)
 Settings levels	설정 수준
 Settings of the project resolved through the program default, company, workstation, user and project levels	프로그램 기본값, 회사, 워크스테이션, 사용자, 프로젝트 수준을 거쳐 정해지는 프로젝트 설정
+Shape of a cutout: rect, round, slot, hexagon or octagon	컷아웃의 모양: rect, round, slot, hexagon 또는 octagon
 Share of the capacity kept free in percent	비워 두는 용량 비율(%)
 Share of the opening that frame and bars take, 0 to less than 1	프레임과 창살이 차지하는 개구부의 비율, 0 이상 1 미만
 Share of the wire's length from its start, 0 to 1	시작점부터의 전선 길이 비율, 0에서 1
@@ -1567,6 +1578,7 @@ The value of {} must be a text, a number or true/false	{}의 값은 텍스트, �
 The value; empty removes the project's value	값. 비워 두면 프로젝트의 값을 제거합니다
 The values are texts in the source language: the dictionary translates them and missing_words lists them (text properties only; left out, a redefinition keeps the flag)	값은 원본 언어의 텍스트입니다: 사전이 번역하고 missing_words가 나열합니다(텍스트 속성만; 생략하면 재정의 시 표시가 유지됨)
 The view {} has no group {}	보기 {}에 그룹 {}이(가) 없습니다
+The walls of a room have doors and windows, no cutouts	방의 벽에는 문과 창문이 있고 컷아웃은 없습니다
 The width factor must be from 0.1 to 10	폭 계수는 0.1에서 10 사이여야 합니다
 The wire has no length	연결의 길이가 없습니다
 The wire that jumps: vertical or horizontal	점프하는 전선: vertical 또는 horizontal
@@ -1596,6 +1608,7 @@ Turn about the origin in degrees, counter-clockwise	원점을 중심으로 한 �
 Turn about the vertical in degrees, clockwise on the plan	수직축을 기준으로 한 회전(도), 평면도에서 시계 방향
 Turn about the vertical in degrees, counter-clockwise seen from above (90: the fronts face to the right)	수직축 기준 회전 각도(도), 위에서 볼 때 시계 반대 방향(90: 전면이 오른쪽을 향함)
 Turn about the vertical in degrees: 0, 90, 180 or 270	수직축을 기준으로 한 회전(도): 0, 90, 180 또는 270
+Turn of a cutout about its middle in degrees, counter-clockwise	컷아웃 중심을 기준으로 한 회전 각도, 반시계 방향
 Two wires at a connection point share a twin ferrule	연결 지점의 두 전선이 이중 페룰 하나를 공유합니다
 Undoes the last change	마지막 변경을 실행 취소합니다
 Unit, e.g. A	단위(예: A)
@@ -1658,6 +1671,7 @@ Unknown prompt: {}	알 수 없는 지시문: {}
 Unknown report scheme: {}	알 수 없는 보고서 스키마: {}
 Unknown segment kind: {}	알 수 없는 구간 종류: {}
 Unknown separator: {}	알 수 없는 구분 기호: {}
+Unknown shape {}: rect, round, slot, hexagon or octagon	알 수 없는 모양 {}: rect, round, slot, hexagon 또는 octagon
 Unknown shield ends: {}	알 수 없는 차폐 끝: {}
 Unknown side of a rack: {} (front or rear)	알 수 없는 랙의 쪽: {}(front 또는 rear)
 Unknown side {} (socket or pin)	알 수 없는 측 {} (socket 또는 pin)

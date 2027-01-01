@@ -15,6 +15,7 @@ A page type key is lower case letters, digits and _: {}	Ключ типа лис
 A page type that connects automatically must be analysed	Тип листа с автоматическим соединением должен анализироваться
 A pipe run keeps its corners: remove it and add it anew	Трасса трубопровода сохраняет свои углы: удалите её и добавьте заново
 A report definition named {} exists already	Определение отчёта с именем {} уже существует
+A round cutout, a hexagon and an octagon have one size: give a diameter	У круглого выреза, шестиугольника и восьмиугольника один размер: укажите диаметр
 A routing rule needs a cable duct, routing path or door crossing to run through or to avoid	Правилу прокладки нужен кабельный канал, путь прокладки или дверной переход, через который идти или который обходить
 A segment cannot be moved below itself	Сегмент нельзя переместить под самого себя
 A segment needs two different nodes	Для участка требуются два разных узла
@@ -115,6 +116,7 @@ Bend radius of tubes as a multiple of the diameter	Радиус изгиба т�
 Bend radius of wires as a multiple of the diameter	Радиус изгиба проводов в диаметрах
 Bends between the segments: angle, e for edgewise, r<radius>, e.g. 90; -90 e; 45 r10	Гибы между участками: угол, e – на ребро, r<радиус>, например 90; -90 e; 45 r10
 Between page and column (default .)	Между листом и столбцом (по умолчанию .)
+Binds a cable shield symbol to a shield of a cable: its connections are those of the shield	Привязывает символ экрана кабеля к экрану кабеля: его соединения являются соединениями экрана
 Black on white, as printed in black and white	Чёрное на белом, как при чёрно-белой печати
 Bonding point	Точка подключения уравнивания потенциалов
 Border around the text	Граница вокруг текста
@@ -224,6 +226,7 @@ Core designation	Обозначение жилы
 Core designation to put it before; without it: at the end	Обозначение жилы, перед которой её поставить; без него: в конец
 Corner points in metres	Угловые точки в метрах
 Corner points on the mounting plate in mm	Угловые точки на монтажной панели в мм
+Corner radius of a rectangular cutout in mm	Радиус угла прямоугольного выреза в мм
 Corners of the outline in mm, at least 3, e.g. 0,0 100,0 100,80	Углы контура в мм, не менее 3, например 0,0 100,0 100,80
 Correction of the time estimate	Поправка оценки времени
 Cost of free air against ducts and routing paths	Стоимость открытой прокладки по сравнению с каналами и путями прокладки
@@ -251,7 +254,7 @@ Creates or replaces a report scheme	Создаёт или заменяет сх�
 Creator	Создатель
 Cross reference placed by hand: X offset from the insertion point in mm	Перекрёстная ссылка размещена вручную: смещение по X от точки вставки в мм
 Cross reference placed by hand: Y offset from the insertion point in mm	Перекрёстная ссылка размещена вручную: смещение по Y от точки вставки в мм
-Cross reference text of interruption points with placeholders: {ref} (default), {page}, {column}, {device}, {device.short}, {pin}, {label}	Текст перекрёстной ссылки точек разрыва с заполнителями: {ref} (по умолчанию), {page}, {column}, {device}, {device.short}, {pin}, {label}
+Cross reference text of interruption points with placeholders: {ref} (default), {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}	Текст перекрёстной ссылки точек разрыва с заполнителями: {ref} (по умолчанию), {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}
 Cross reference: rotation in degrees counter-clockwise (90 reads from bottom to top); without offsets, 90 or 270 on a vertical point lays it along the conductor, another angle turns it about its anchor	Перекрёстная ссылка: поворот в градусах против часовой стрелки (90 читается снизу вверх); без смещений 90 или 270 у вертикальной точки размещает текст вдоль проводника, другой угол поворачивает его вокруг якоря
 Cross section, e.g. 0.75 mm²	Сечение, например 0.75 mm²
 Cross section, e.g. 1.5 mm²	Сечение, например 1.5 mm²
@@ -266,6 +269,7 @@ Cut lengths of tubes rounded up to this step in mm	Длины отрезков �
 Cut lengths of wires rounded up to this step in mm	Длины отрезков проводов округляются вверх до этого шага в мм
 Cut lengths rounded up to this step in metres	Длины отрезков округляются вверх до этого шага в метрах
 Cut threads on the machine	Нарезать резьбу на станке
+Cuts an opening into a face of an enclosure: a rectangle, a round one, a slot, a hexagon or an octagon	Вырезает отверстие в поверхности корпуса: прямоугольник, круг, продолговатое отверстие, шестиугольник или восьмиугольник
 Cutting allowance per tube end in mm	Припуск на резку на каждый конец трубки в мм
 Cycle time in ms (default: 10)	Время цикла в ms (по умолчанию: 10)
 Date (YYYY-MM-DD)	Дата (ГГГГ-ММ-ДД)
@@ -325,6 +329,7 @@ Devices with parts that are phased out or discontinued, and their change to the 
 Devices, wires, potentials, cables, terminal strips, PLC, panel, fluid, electrical calculations, structure and translations	Устройства, провода, потенциалы, кабели, клеммные колодки, ПЛК, шкаф, гидропневматика, электрические расчёты, структура и переводы
 Diameter in mm	Диаметр в мм
 Diameter of a hole at both ends (0: none)	Диаметр отверстия на обоих концах (0: нет)
+Diameter of a round cutout, size across the flats of a hexagon or octagon, in mm	Диаметр круглого выреза, размер под ключ шестиугольника или восьмиугольника, в мм
 Diameter of the conductors, mm (default 8)	Диаметр проводников, мм (по умолчанию 8)
 Diameter of the rod, mm (default 16)	Диаметр стержня, мм (по умолчанию 16)
 Dimension id	Id размера
@@ -541,6 +546,7 @@ Id of the item it is mounted on, 0 for the face; by default the rail, or for a h
 Id of the panel item (from mounting_list)	Идентификатор элемента компоновки (из mounting_list)
 Id of the path or reservation	ID пути или резервирования
 Id of the region	Id области
+Id of the shield (without it the overall shield, else the only one)	ID экрана (без него общий экран, иначе единственный)
 Id of the symbol, wire or cable definition line the text belongs to	Id символа, провода или линии определения кабеля, к которой относится текст
 Id of the text	Идентификатор текста
 Id of the wire	ID провода
@@ -783,6 +789,8 @@ Measuring range or set point	Диапазон измерения или уста
 Message code, e.g. wires.3f9a1c	Код сообщения, например wires.3f9a1c
 Middle of the PV array in the floor plan of the building (freestanding: in the plant), x in mm	Середина фотоэлектрического поля на плане здания (наземное поле: в установке), x в мм
 Middle of the PV array in the floor plan of the building (freestanding: in the plant), z in mm	Середина фотоэлектрического поля на плане здания (наземное поле: в установке), z в мм
+Middle of the cutout from the left edge of the face in mm	Центр выреза от левого края поверхности в мм
+Middle of the cutout from the top edge of the face in mm	Центр выреза от верхнего края поверхности в мм
 Milling feed, mm/min	Подача при фрезеровании, мм/мин
 Mirror the symbol	Отразить символ
 Modification time of the linked file, seconds since 1970	Время изменения связанного файла, секунды с 1970 года
@@ -975,6 +983,8 @@ One end of the connection, e.g. -K1:13	Один конец соединения,
 One end, e.g. -K1:A1	Один конец, например -K1:A1
 One row per printed label instead of a count	Одна строка на каждый печатаемый маркер вместо количества
 Only a cable duct can be closed or preferred	Закрыть или сделать предпочтительным можно только кабельный канал
+Only a cutout has a shape, a diameter, a turn and a corner radius	Форма, диаметр, поворот и радиус угла есть только у выреза
+Only a round cutout, a hexagon and an octagon have a diameter	Диаметр есть только у круглого выреза, шестиугольника и восьмиугольника
 Only a symbol can be copied under another key, that of a shipped symbol: {}	Под другим ключом, ключом поставляемого символа, можно скопировать только символ: {}
 Only devices on these pages (names separated by commas)	Только устройства на этих листах (имена через запятую)
 Only doors and windows open	Открываются только двери и окна
@@ -1336,6 +1346,7 @@ Sets what the lighting calculation knows of a room: its use or a required illumi
 Sets whether a cable that leaves an enclosure and finds no free gland gets one of its size: in the roof for a device in the room, in the bottom for the field or a cabinet hanging on the wall (on by default)	Задаёт, получает ли кабель, выходящий из шкафа и не находящий свободного ввода, ввод своего размера: в крыше для устройства в помещении, в днище для поля или шкафа, висящего на стене (по умолчанию включено)
 Settings levels	Уровни настроек
 Settings of the project resolved through the program default, company, workstation, user and project levels	Настройки проекта, определяемые уровнями: значение программы по умолчанию, компания, рабочее место, пользователь и проект
+Shape of a cutout: rect, round, slot, hexagon or octagon	Форма выреза: rect, round, slot, hexagon или octagon
 Share of the capacity kept free in percent	Доля ёмкости, оставляемая свободной, в процентах
 Share of the opening that frame and bars take, 0 to less than 1	Доля проёма, которую занимают рама и переплёты, от 0 до менее 1
 Share of the wire's length from its start, 0 to 1	Доля длины провода от начала, от 0 до 1
@@ -1592,6 +1603,7 @@ The value of {} must be a text, a number or true/false	Значение {} до�
 The value; empty removes the project's value	Значение; пустое удаляет значение проекта
 The values are texts in the source language: the dictionary translates them and missing_words lists them (text properties only; left out, a redefinition keeps the flag)	Значения — тексты на исходном языке: словарь переводит их, а missing_words выводит их (только текстовые свойства; если не указано, переопределение сохраняет признак)
 The view {} has no group {}	В представлении {} нет группы {}
+The walls of a room have doors and windows, no cutouts	В стенах помещения двери и окна, а не вырезы
 The width factor must be from 0.1 to 10	Коэффициент ширины должен быть от 0,1 до 10
 The wire has no length	У соединения нет длины
 The wire that jumps: vertical or horizontal	Провод, который перескакивает: vertical или horizontal
@@ -1621,6 +1633,7 @@ Turn about the origin in degrees, counter-clockwise	Поворот вокруг 
 Turn about the vertical in degrees, clockwise on the plan	Поворот вокруг вертикали в градусах, по часовой стрелке на плане
 Turn about the vertical in degrees, counter-clockwise seen from above (90: the fronts face to the right)	Поворот вокруг вертикальной оси в градусах, против часовой стрелки при виде сверху (90: лицевые стороны обращены вправо)
 Turn about the vertical in degrees: 0, 90, 180 or 270	Поворот вокруг вертикали в градусах: 0, 90, 180 или 270
+Turn of a cutout about its middle in degrees, counter-clockwise	Поворот выреза вокруг его центра в градусах, против часовой стрелки
 Two wires at a connection point share a twin ferrule	Два провода в точке подключения получают общий двойной наконечник
 Undoes the last change	Отменяет последнее изменение
 Unit, e.g. A	Единица, например A
@@ -1683,6 +1696,7 @@ Unknown prompt: {}	Неизвестный промпт: {}
 Unknown report scheme: {}	Неизвестная схема отчёта: {}
 Unknown segment kind: {}	Неизвестный вид участка: {}
 Unknown separator: {}	Неизвестный разделитель: {}
+Unknown shape {}: rect, round, slot, hexagon or octagon	Неизвестная форма {}: rect, round, slot, hexagon или octagon
 Unknown shield ends: {}	Неизвестные концы экрана: {}
 Unknown side of a rack: {} (front or rear)	Неизвестная сторона стойки: {} (front или rear)
 Unknown side {} (socket or pin)	Неизвестная сторона {} (socket или pin)

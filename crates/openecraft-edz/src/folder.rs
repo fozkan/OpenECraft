@@ -288,7 +288,7 @@ pub fn read_with_library(path: &Path, data: &[u8], mappings: &[openecraft_core::
     if crate::is_edz(data) {
         return crate::archive::read_with_library(data, mappings, makers);
     }
-    let article = Article::read(path, data, makers)?;
+    let article = Article::new(path, data, makers)?;
     let all: Vec<usize> = (0..article.parts.len()).collect();
     article.load(&all, mappings)
 }
@@ -330,11 +330,8 @@ impl Article {
     /// The parts of a parts XML file (`path`, `data`). Loose catalogs resolve companion
     /// EMAs in their own directory; a macro that cannot be read fails here already.
     /// Browser file selections have no local absolute path and use the catalog data alone.
-    pub fn new(path: &Path, data: &[u8]) -> Result<Article, String> {
-        Article::read(path, data, &BUILT_IN)
-    }
-
-    fn read(path: &Path, data: &[u8], makers: &Manufacturers) -> Result<Article, String> {
+    /// `makers` are the manufacturers of the parts database the parts are for.
+    pub fn new(path: &Path, data: &[u8], makers: &Manufacturers) -> Result<Article, String> {
         let local = path.is_absolute() && path.extension().is_some_and(|s| s.eq_ignore_ascii_case("xml"));
         let source = text(data);
         let parts = if openecraft_parts::is_eplan_xml(&source) {
@@ -529,8 +526,9 @@ impl Unpacked {
 
     /// The parts of the parts XML files `paths` without the data of their files, which
     /// [`Article::load`] adds. Files without parts (connection points, drilling patterns:
-    /// read as companions of their parts) and other XML files are skipped.
-    pub fn article(&self, paths: &[&Path]) -> Result<Article, String> {
+    /// read as companions of their parts) and other XML files are skipped. `makers` as for
+    /// [`Article::new`].
+    pub fn article(&self, paths: &[&Path], makers: &Manufacturers) -> Result<Article, String> {
         let mut docs = Vec::new();
         let mut pictures = Vec::new();
         let mut models = Vec::new();
@@ -556,7 +554,7 @@ impl Unpacked {
             docs.push(source);
             docs.extend(found);
         }
-        let mut parts = openecraft_parts::from_eplan_documents(&docs.iter().map(String::as_str).collect::<Vec<_>>())?;
+        let mut parts = openecraft_parts::from_eplan_documents_with(&docs.iter().map(String::as_str).collect::<Vec<_>>(), makers)?;
         for p in &mut parts {
             p.migrate_tech_data();
         }
@@ -602,10 +600,10 @@ impl Folder {
 
     /// Load only a selected article. Per-product XML takes priority over aggregate catalogs.
     pub fn part(&self, number: &str) -> Result<Edz, String> {
-        self.part_with_library(number, &[])
+        self.part_with_library(number, &[], &BUILT_IN)
     }
 
-    pub fn part_with_library(&self, number: &str, mappings: &[openecraft_core::symlib::UserSymbol]) -> Result<Edz, String> {
+    pub fn part_with_library(&self, number: &str, mappings: &[openecraft_core::symlib::UserSymbol], makers: &Manufacturers) -> Result<Edz, String> {
         let mut found = Vec::new();
         for path in &self.xml {
             let source = text(&bytes(path)?);
@@ -614,7 +612,7 @@ impl Folder {
             if !source.contains(named) || !openecraft_parts::is_eplan_xml(&source) {
                 continue;
             }
-            let parts = openecraft_parts::from_eplan_xml(&source).map_err(|e| format!("{}: {e}", path.display()))?;
+            let parts = openecraft_parts::from_eplan_documents_with(&[&source], makers).map_err(|e| format!("{}: {e}", path.display()))?;
             let count = parts.len();
             for p in parts.into_iter().filter(|p| p.number == number) {
                 found.push((count, path, p, source.clone()));
@@ -628,7 +626,7 @@ impl Folder {
         let others = companions(source, &article);
         if !others.is_empty() {
             let docs: Vec<&str> = std::iter::once(article.as_str()).chain(others.iter().map(String::as_str)).collect();
-            let parts = openecraft_parts::from_eplan_documents(&docs).map_err(|e| format!("{}: {e}", source.display()))?;
+            let parts = openecraft_parts::from_eplan_documents_with(&docs, makers).map_err(|e| format!("{}: {e}", source.display()))?;
             if let Some(p) = parts.into_iter().find(|p| p.number == number) {
                 part = p;
             }

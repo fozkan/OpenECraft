@@ -277,7 +277,6 @@ Settings scheme file (JSON)	Ayar şeması dosyası (JSON)
 Shows a file of a project folder or split project with the name of every object ID after it (device and cable tag, page name, wire number, structure identifier)	Bir proje klasörünün veya bölünmüş projenin dosyasını her nesne kimliğinin ardından adıyla gösterir (cihaz ve kablo etiketi, sayfa adı, tel numarası, yapı tanımlayıcısı)
 Shows the changes of a part on the parts server, or the part as of one change	Parça sunucusundaki bir parçanın değişikliklerini veya parçayı bir değişiklik anındaki haliyle gösterir
 Shows the favorites of the signed in user, optionally adding or removing a part	Oturum açmış kullanıcının sık kullanılanlarını gösterir, isteğe bağlı olarak bir parça ekler veya kaldırır
-Shows the manifest of a project archive	Bir proje arşivinin manifestosunu gösterir
 Shows the roles, grants and directories of the parts server, optionally setting the role of anonymous requests (administrators only)	Parça sunucusunun rollerini, yetki atamalarını ve dizin hizmetlerini gösterir, isteğe bağlı olarak anonim isteklerin rolünü ayarlar (yalnızca yöneticiler)
 Shows the system dictionary that all projects share: its file, number of entries and languages	Tüm projelerin paylaştığı sistem sözlüğünü gösterir: dosyası, kayıt sayısı ve dilleri
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	Kullanıcıların parça sunucusuna kendilerinin kayıt olup olamayacağını (okuyucu olarak) gösterir, isteğe bağlı olarak kaydı açar veya kapatır (yalnızca yöneticiler)
@@ -337,6 +336,7 @@ Vault user name (signs in)	Vault kullanıcı adı (oturum açar)
 What the copy holds: full (default), without_reports, header (header data only) or interactive (header data and interactive pages)	Kopyanın içeriği: full (varsayılan), without_reports, header (yalnızca başlık verileri) veya interactive (başlık verileri ve etkileşimli sayfalar)
 What to write: oec (project file), oecproj (project folder in a folder of its own), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	Ne yazılacağı: oec (proje dosyası), oecproj (kendi klasöründe proje klasörü), oecp (kendi klasöründe bölünmüş proje) veya oecz (arşiv); varsayılan: çıktının uzantısına göre
 Who creates the project (Created by)	Projeyi kimin oluşturduğu (Oluşturan)
+With --parts_database, the imports of projects and EPLAN symbols use the manufacturers of this parts folder or JSON parts database	--parts_database ile projelerin ve EPLAN sembollerinin içe aktarımı bu parça klasörünün veya JSON parça veritabanının üreticilerini kullanır
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Bir proje başlatmadan, verilen parametreler için bir proje şablonunun değerlerini (anma akımı, ayar aralıkları, parçalar) hesaplar
 Workspace file (JSON, exported by the editor)	Çalışma alanı dosyası (JSON, düzenleyici tarafından dışa aktarılan)
 Workspace file to take the workspaces of	Çalışma alanları alınacak çalışma alanı dosyası

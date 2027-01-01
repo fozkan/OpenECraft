@@ -10,7 +10,7 @@ use openecraft_core::symbols::Func;
 use openecraft_core::engine::Object;
 use openecraft_core::geom::{p, P, R};
 use openecraft_core::graphics::{self, LineTypeDef};
-use openecraft_core::model::{JunctionKind, Page, Project, Shape, ShapeKind};
+use openecraft_core::model::{DimKind, JunctionKind, Page, Project, Shape, ShapeKind};
 use openecraft_core::netlist::{junctions, pin_designation};
 use openecraft_core::translation::Suggestion;
 use openecraft_core::{conndef, potentials, render};
@@ -154,11 +154,20 @@ pub fn visit(object: &mut Object, on: &On<'_>, f: &mut dyn FnMut(&mut Attr)) {
             field!(f, Layer, s.layer);
         }
         Object::Dimension(d) => {
-            field!(f, DimDirection, d.kind);
-            field!(f, Scale, d.scale);
+            if d.kind.is_linear() {
+                field!(f, DimDirection, d.kind);
+            } else if d.kind != DimKind::Angle {
+                field!(f, DimRound, d.kind);
+            }
+            if d.kind != DimKind::Angle {
+                field!(f, Scale, d.scale);
+                field!(f, Unit, d.unit);
+            }
             field!(f, Decimals, d.decimals);
-            field!(f, Unit, d.unit);
             field!(f, DimText, d.text);
+            field!(f, DimPrefix, d.prefix);
+            field!(f, DimSuffix, d.suffix);
+            field!(f, DimEnds, d.end);
             field!(f, Distance, d.offset);
             field!(f, Layer, d.layer);
         }

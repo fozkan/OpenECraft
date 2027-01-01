@@ -282,8 +282,8 @@ lists them all, and each of them refers back to it. The first page refers on, th
 back; points all on one page refer to each other.
 
 The text of the cross reference is a pattern with placeholders, *Cross reference text*
-in the same dialog: `{ref}` the reference as above (the default), `{page}` and
-`{column}` of the counterpart, `{label}` its name, `{device}` the tag of the device the
+in the same dialog: `{ref}` the reference as above (the default), `{page}`,
+`{column}` and `{row}` of the counterpart, `{label}` its name, `{device}` the tag of the device the
 conductor reaches first from the counterpart (a terminal, plug pin or connection point
 of a device on its page), `{device.short}` that tag without the structure equal to the
 point's, `{pin}` its connection point (`A1`, the terminal `3@2`, with its connection
@@ -291,6 +291,13 @@ point `1:a`). `{device.short}:{pin} {ref}` shows `-XD1:1:a /3.2`. A placeholder 
 a value takes the text up to the next one along, so that a point whose conductor reaches
 no device shows only `/3.2`. An interruption point can have a text of its own in its
 property *Cross reference text*. Command: `set_cross_references --interruption_text`.
+
+*On fluid lines* gives the interruption points whose line reaches a fluid device a text of their own (empty: as the
+other points). `{medium}` is the letter of the medium there: `P` compressed air and vacuum, `H` hydraulic oil, `C`
+coolant, `L` lubricant, `G` gas, none for the media of a building or a process plant. *As in ISO 1219-2* fills in
+`{label}-{medium}{page}-{row}/{column}`: a line `001` cut between two pages shows at one end `001-P4-B/2`, its name, the
+medium and page of the other end and the row and column there, and the other end refers back in the same way. Both
+follow when a page or a point moves. Command: `set_cross_references --fluid_interruption_text`.
 
 An interruption point is *incoming* or *outgoing*. The properties show both types as
 pictures, for the point being placed (Tab: the other type) and for placed ones, one or
@@ -469,7 +476,11 @@ project and page properties anywhere on a page: placeholders such as `{page}`,
 `{project}` or `{prop:Name}` (the same as in title blocks, Insert › Special text) are
 filled in when the page is drawn. A **path function text** (Insert › Path function
 text) is the function text of all functions in its column that have none of their
-own; the device list, terminal, plug and PLC diagrams use it. Texts turn with a
+own; the device list, terminal, plug and PLC diagrams use it. Where a column has several, *Settings › Further
+project settings › Path function texts* says which one counts: the first of the column (the default), the one in
+the same column and row, the nearest above or below, or none; auxiliary functions, terminals, plug pins and PLC
+connection points can each have a rule of their own. Command: `set_setting --key path_text` (`path_text_contacts`,
+`path_text_terminals`, `path_text_plugs`, `path_text_plc`) with `column`, `field`, `above`, `below` or `off`. Texts turn with a
 rotated selection; DXF / DWG import keeps text rotation, alignment and width factor. The texts of a symbol
 have a width factor too, set in the properties of the symbol editor. Command line /
 MCP: `add_text`, `update_text`.
@@ -545,6 +556,18 @@ polyline or polygon with its points, line type (solid or dashed), line width, co
 fill and layer and returns its id; `update_shape` changes its points and pen. `spline`
 makes a polyline or polygon the smooth curve through its points. A shape
 draws dash-dot on a layer of that line type.
+
+**Dimensions** (*Insert › Dimension*): besides distances, *Radius* and *Diameter* take the centre, a point on
+the circle and the place of the text, inside or outside the circle; *Angle* takes the corner, a point on each leg and
+the place of the arc, which measures the angle on the side it lies on. *Chain* and *Baseline* take two points and the place of
+the line, across or upright by where it lies, then every further point: each measured from the one before in one line, or all
+from the first, line above line, until Esc. The properties give a dimension a *Prefix* and a
+*Suffix* around the measured value and its *Line ends* (arrow, oblique stroke, dot or none). Command line / MCP:
+`list_dimensions`, `add_dimension` and `update_dimension`; `add_dimension` with more than two points draws a
+chain, `continued` in one line or as `baseline` from the first point. *Settings › Further project settings › New dimensions* sets the line
+ends, the decimal places and the distance between the lines of a baseline of dimensions drawn from then on
+(`set_setting`: `project.dimension_ends`, `project.dimension_decimals`, `project.dimension_spacing`); like other
+settings they can come from the company or the user.
 
 ## Wire crossings and T-connections
 

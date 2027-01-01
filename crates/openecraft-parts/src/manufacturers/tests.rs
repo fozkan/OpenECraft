@@ -91,3 +91,29 @@ fn changes_of_two_editors_are_both_kept() {
     theirs.take_changes(&mine, &Manufacturers::default());
     assert_eq!(theirs, list(&[("B2", "Theirs")]));
 }
+
+#[test]
+fn a_change_sent_to_a_server_holds_only_what_changed() {
+    use crate::api::ManufacturersChange;
+    let before = list(&[("ACME", "Acme"), ("OLD", "Old Ltd"), ("SIE", "Siemens AG")]);
+    let mut after = before.clone();
+    after.remove("OLD");
+    after.set(Some("SIE"), "SIE", "Siemens").unwrap();
+    after.set(None, "NEW", "New Ltd").unwrap();
+    let sent = ManufacturersChange::new(&before, &after);
+    assert_eq!(serde_json::to_value(&sent).unwrap(), serde_json::json!({ "before": { "OLD": "Old Ltd", "SIE": "Siemens AG" }, "after": { "NEW": "New Ltd" } }));
+    // Another user added an entry meanwhile: it stays.
+    let mut server = before;
+    server.set(None, "ELSE", "Someone Else").unwrap();
+    server.take_changes(&sent.before, &sent.after);
+    assert_eq!(server, list(&[("ACME", "Acme"), ("NEW", "New Ltd"), ("ELSE", "Someone Else")]));
+}
+
+#[test]
+fn a_server_keeps_no_endless_list() {
+    let many = |n: usize| Manufacturers::from((0..n).map(|i| (format!("M{i}"), Some(format!("Maker {i}")))).collect::<Changes>());
+    assert!(many(MAX_CHANGES).storable() && !many(MAX_CHANGES + 1).storable());
+    assert!(list(&[("A1", &"x".repeat(MAX_NAME))]).storable());
+    assert!(!list(&[("A1", &"x".repeat(MAX_NAME + 1))]).storable() && !list(&[(&"x".repeat(MAX_NAME + 1), "A")]).storable());
+    assert!(!list(&[("A1", "two\nlines")]).storable());
+}

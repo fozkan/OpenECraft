@@ -3,7 +3,7 @@
 //! to the importers of plugins.
 
 use crate::eplan_symbols;
-use crate::ext::{Imported, Importer, Merger, Registry};
+use crate::ext::{Imported, Importer, Merger, Registry, MANUFACTURERS};
 use crate::params::{optional, Kind, Param};
 use openecraft_core::exporters::missing_words;
 use openecraft_i18n::tr_const;
@@ -13,6 +13,9 @@ const FIT: Param = optional("fit", Kind::Bool, tr_const!("Scale sheets whose dra
 const ROOMS: Param = optional("rooms", Kind::Bool, tr_const!("Build the floor plans of the sheets as a building with levels and rooms in the layout, with their doors and devices; such a sheet becomes the installation plan page of its level"));
 const PLAN_SCALE: Param = optional("plan_scale", Kind::Num, tr_const!("Scale of the floor plans, 1 : n (default: what a text of the sheet says, such as M 1:50, else 50)"));
 
+/// Given by the host, so it has no help text.
+const MAKERS: Param = optional(MANUFACTURERS, Kind::Object, "");
+
 /// The built-in importers.
 pub fn builtin() -> Vec<Importer> {
     let mut reg = Registry::default();
@@ -21,8 +24,9 @@ pub fn builtin() -> Vec<Importer> {
         crate::epr::import_with(bytes, options).map(|i| Imported { project: i.project, left_out: i.left_out })
     })
     .notes(crate::epr::notes);
-    reg.importer_with("epj", tr_const!("EPLAN project export (.epj)"), &["epj"], vec![], |bytes, _| {
-        crate::epj::import(bytes).map(|i| Imported { project: i.project, left_out: i.left_out })
+    reg.importer_with("epj", tr_const!("EPLAN project export (.epj)"), &["epj"], vec![MAKERS], |bytes, a| {
+        let makers = a.value(MANUFACTURERS).and_then(|v| serde_json::from_value(v.clone()).ok()).unwrap_or_default();
+        crate::epj::import_with(bytes, &makers).map(|i| Imported { project: i.project, left_out: i.left_out })
     });
     reg.importer_with("visio", tr_const!("Visio drawing (.vsdx, .vdx)"), &["vsdx", "vdx"], vec![FIT], |bytes, a| {
         let options = crate::visio::Options { fit: a.flag("fit") };

@@ -414,6 +414,7 @@ Rail standoff	Distanční držák lišty
 Rails	Lišty
 Reactor	Reaktor
 Read only: sign in with a user who may change parts of this manufacturer	Jen pro čtení: přihlaste se jako uživatel, který smí měnit díly tohoto výrobce
+Read only: sign in with a user who may change the catalogs of every manufacturer	Jen pro čtení: přihlaste se jako uživatel, který smí měnit katalogy všech výrobců
 Read parts	Číst artikly
 Reader	Čtenář
 Readers keep favorites, manufacturers maintain the parts and catalogs of their manufacturer, editors all parts, administrators also the users.	Čtenáři ukládají oblíbené, výrobci spravují artikly a katalogy svého výrobce, editoři všechny artikly, správci také uživatele.
@@ -585,6 +586,7 @@ The upload is finished	Nahrávání je dokončeno
 The users with their role, manufacturer, groups and last sign-in, without passwords.	Uživatelé s rolí, výrobcem, skupinami a posledním přihlášením, bez hesel.
 Thermometers	Teploměry
 Thermostat valves	Termostatické ventily
+This server is of an older version and uses the built-in manufacturers.	Tento server má starší verzi a používá vestavěné výrobce.
 This user name cannot be used	Toto uživatelské jméno nelze použít
 This user name is taken	Toto uživatelské jméno je obsazené
 Three-phase motor	Třífázový motor

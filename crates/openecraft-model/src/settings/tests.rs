@@ -547,3 +547,16 @@ fn the_placing_of_the_designations_is_the_pages_else_the_projects() {
     properties::set(&mut prj, &page, "page.pin_label_side", "Left").unwrap();
     assert_eq!(pin_label_placing(&prj, 0).right, Some(false));
 }
+
+#[test]
+fn new_dimensions_follow_their_settings_within_the_ranges() {
+    let mut prj = Project::default();
+    assert_eq!((dimension_end(&prj), dimension_decimals(&prj), dimension_spacing(&prj, 7.0)), (DimEnd::Filled, None, 7.0));
+    for (key, value) in [(DIMENSION_ENDS, "oblique"), (DIMENSION_DECIMALS, "1"), (DIMENSION_SPACING, "9.5")] {
+        set(&mut prj, key, value).unwrap();
+    }
+    assert_eq!((dimension_end(&prj), dimension_decimals(&prj), dimension_spacing(&prj, 7.0)), (DimEnd::Oblique, Some(1), 9.5));
+    for (key, value) in [(DIMENSION_ENDS, "star"), (DIMENSION_DECIMALS, "5"), (DIMENSION_SPACING, "0")] {
+        assert!(set(&mut prj, key, value).is_err(), "{key} {value}");
+    }
+}

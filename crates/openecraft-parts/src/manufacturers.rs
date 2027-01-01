@@ -15,6 +15,10 @@ type Changes = BTreeMap<String, Option<String>>;
 /// The built-in table without changes.
 pub static BUILT_IN: Manufacturers = Manufacturers { changes: BTreeMap::new(), renamed: Vec::new() };
 
+/// Most changes of a list a parts server keeps, and most bytes of a short or long name in it.
+pub const MAX_CHANGES: usize = 1000;
+pub const MAX_NAME: usize = 200;
+
 /// The built-in table with the changes of the user.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(from = "Changes", into = "Changes")]
@@ -51,9 +55,10 @@ impl From<Changes> for Manufacturers {
         for (code, name) in changes {
             let (code, name) = (code.trim(), name.as_deref().map(str::trim));
             if !code.is_empty() && name != Some("") {
-                out.put(code, Some(name));
+                out.change_entry(code, Some(name));
             }
         }
+        out.find_renamed();
         out
     }
 }
@@ -111,10 +116,19 @@ impl Manufacturers {
 
     /// Replaces the change of `code`; none: the built-in entry again, if there is one.
     fn put(&mut self, code: &str, change: Option<Option<&str>>) {
+        self.change_entry(code, change);
+        self.find_renamed();
+    }
+
+    /// [`Manufacturers::put`]; the caller calls [`Manufacturers::find_renamed`] after the last one.
+    fn change_entry(&mut self, code: &str, change: Option<Option<&str>>) {
         self.changes.retain(|c, _| !same(c, code));
         if let Some(name) = change.filter(|name| name.is_none() || built_in(code) != name.map(|n| (code, n))) {
             self.changes.insert(code.to_string(), name.map(str::to_string));
         }
+    }
+
+    fn find_renamed(&mut self) {
         let renamed = |(code, name): (&String, &Option<String>)| {
             let (_, before) = built_in(code)?;
             let (a, b) = (key(before), key(name.as_deref()?));
@@ -129,9 +143,27 @@ impl Manufacturers {
         for code in before.changes.keys().chain(after.changes.keys()) {
             let now = after.change(code);
             if before.change(code) != now {
-                self.put(now.map_or(code, |(c, _)| c), now.map(|(_, name)| name));
+                self.change_entry(now.map_or(code, |(c, _)| c), now.map(|(_, name)| name));
             }
         }
+        self.find_renamed();
+    }
+
+    /// The changes that are others in `other`, or none there.
+    pub(crate) fn unlike(&self, other: &Manufacturers) -> Manufacturers {
+        self.changes.iter().filter(|(c, _)| self.change(c) != other.change(c)).map(|(c, n)| (c.clone(), n.clone())).collect::<Changes>().into()
+    }
+
+    /// Whether a parts server keeps the list: at most [`MAX_CHANGES`] changes, their names of
+    /// at most [`MAX_NAME`] bytes without control characters.
+    pub fn storable(&self) -> bool {
+        let fits = |text: &str| text.len() <= MAX_NAME && !text.chars().any(char::is_control);
+        self.changes.len() <= MAX_CHANGES && self.changes.iter().all(|(c, n)| fits(c) && n.as_deref().is_none_or(fits))
+    }
+
+    /// Whether `text` (in lower case) is in a name of an entry the user added, changed or deleted.
+    pub fn changed_contains(&self, text: &str) -> bool {
+        self.changes.iter().any(|(c, n)| c.to_lowercase().contains(text) || n.as_deref().is_some_and(|n| n.to_lowercase().contains(text)))
     }
 
     /// The long name of a short name (`SIE` → `Siemens`).

@@ -173,3 +173,43 @@ fn the_look_resolves_the_line_type_of_a_shape() {
     assert_eq!(on("", &Shape { line_type: "Gone".into(), ..Default::default() }), "solid");
     assert_eq!(Look::NONE.line_type().name, "solid");
 }
+
+#[test]
+fn the_line_of_a_radius_and_a_diameter_ends_on_the_circle_or_outside_at_the_text() {
+    let d = |kind, offset| Dimension { kind, a: p(50.0, 50.0), b: p(70.0, 50.0), offset, ..Default::default() };
+    let g = dim_geom(&d(DimKind::Radius, 10.0));
+    assert_eq!((g.line, g.arrows.len(), g.text_side), ((p(50.0, 50.0), p(80.0, 50.0)), 1, Some(true)));
+    assert_eq!(g.arrows[0][0], p(70.0, 50.0), "the arrow touches the circle");
+    let g = dim_geom(&d(DimKind::Diameter, -5.0));
+    assert_eq!((g.line, g.arrows.len()), ((p(30.0, 50.0), p(70.0, 50.0)), 2));
+    assert!(g.text_pos.dist(p(50.0, 48.8)) < 1e-3, "above the middle of the line: {:?}", g.text_pos);
+    assert!((dim_offset_through(&d(DimKind::Radius, 0.0), p(83.0, 55.0)) - 13.0).abs() < 1e-3);
+}
+
+#[test]
+fn the_place_of_the_line_tells_the_direction_of_a_distance() {
+    let (a, b) = (p(40.0, 40.0), p(80.0, 60.0));
+    for (place, kind) in [(p(60.0, 20.0), DimKind::Horizontal), (p(60.0, 75.0), DimKind::Horizontal), (p(20.0, 50.0), DimKind::Vertical), (p(95.0, 50.0), DimKind::Vertical)] {
+        assert_eq!(dim_kind_at(a, b, place), kind, "{place:?}");
+    }
+    assert_eq!(dim_kind_at(a, p(80.0, 40.0), p(95.0, 40.0)), DimKind::Horizontal, "points side by side have no height");
+    assert_eq!(dim_kind_at(a, p(40.0, 80.0), p(40.0, 20.0)), DimKind::Vertical, "points above each other have no width");
+}
+
+#[test]
+fn an_angle_is_measured_on_the_side_its_arc_lies_on() {
+    let mut d = Dimension { kind: DimKind::Angle, a: p(50.0, 50.0), b: p(90.0, 50.0), leg: p(0.0, 10.0), ..Default::default() };
+    for (place, text) in [(p(65.0, 65.0), "90\u{b0}"), (p(35.0, 35.0), "270\u{b0}"), (p(65.0, 35.0), "270\u{b0}")] {
+        d.offset = dim_offset_through(&d, place);
+        assert_eq!(dim_text(&d), text, "{place:?}");
+        let g = dim_geom(&d);
+        assert!(g.arc.iter().all(|q| (q.dist(d.a) - place.dist(d.a)).abs() < 1e-2));
+        assert!(dim_hit(&d, place, 0.2), "the arc goes through {place:?}");
+        assert!(dim_bounds(&d).contains(place));
+    }
+    assert_eq!(dim_geom(&d).ext.len(), 1, "only the leg that ends before the arc goes on to it");
+    // The legs the other way round measure the same.
+    (d.b, d.leg) = (p(50.0, 60.0), p(40.0, 0.0));
+    d.offset = dim_offset_through(&d, p(65.0, 65.0));
+    assert_eq!(dim_text(&d), "90\u{b0}");
+}

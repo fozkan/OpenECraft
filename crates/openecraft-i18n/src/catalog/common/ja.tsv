@@ -11,6 +11,7 @@
 3D routing	3D 配線ルート
 3D view	3D ビュー
 A connection class needs a name	接続クラスには名前が必要です
+A cutout needs a width and a height	切り欠きには幅と高さが必要です
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	照明器具は光束だけから計算されます。その部品に配光を指定してください
 A motion named {} already exists	{} という名前のモーションは既に存在します
 A routing path needs {} points at least	配線経路には少なくとも {} 個の点が必要です
@@ -144,6 +145,7 @@ Contact voltage UB (V)	接触電圧 UB (V)
 Contactor	電磁接触器
 Contacts bounce when they close	接点は閉じるときにバウンスする
 Content	内容
+Contents	内容
 Control	制御
 Control voltage	制御電圧
 Controller	コントローラー
@@ -153,6 +155,7 @@ Copper bars	銅バー
 Core	心線
 Cores	心線
 Corner	コーナー
+Corner radius	角の半径
 Cost of running closer than the segregation distance	離隔距離より近くを通る場合のコスト
 Count	個数
 Cover sheet	表紙
@@ -471,6 +474,7 @@ Name of the template	テンプレートの名前
 Name of the title block	表題欄の名前
 Net	ネット
 Never	表示しない
+New	新規
 New group	新しいグループ
 New installation	新設
 New name	新しい名前
@@ -936,6 +940,7 @@ The reference point of the plot has no latitude and longitude: the sun cannot be
 The required values are not reached	求められた値に達していません
 The required values are reached	求められた値に達しています
 The scheme needs a name	スキームには名前が必要です
+The short and long names of the manufacturers and suppliers	メーカーと仕入先の略称と正式名称
 The sign-in was cancelled	サインインはキャンセルされました
 The symbol is placed in the project	シンボルはプロジェクト内で使用されています
 The template has no parameter {}	テンプレートにパラメーター {} はありません

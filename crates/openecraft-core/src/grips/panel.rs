@@ -1,5 +1,5 @@
 //! Grips of the front view of the panel layout: the corners and edge middles of cutouts
-//! and openings (a round cutout has its corners only and stays round) and of routing
+//! and openings (a round cutout, a hexagon and an octagon have the corners of their area only and stay so) and of routing
 //! reservations, the corners of routing paths. Positions are face coordinates of the
 //! item (cutouts) or enclosure coordinates (reservations and paths, x and y).
 
@@ -15,9 +15,15 @@ fn item_rect(it: &PanelItem) -> R {
     R { min: p(it.x, it.y), max: p(it.x + it.w, it.y + it.h) }
 }
 
+/// Round, hexagon and octagon stay so.
+fn keeps_aspect(it: &PanelItem) -> bool {
+    it.round || it.cutout.shape.is_regular()
+}
+
 /// The grips of a cutout; none for other items (they take the size of their part).
 pub fn item_grips(it: &PanelItem) -> Vec<(Grip, P)> {
-    if it.kind == ItemKind::Cutout { frame(item_rect(it), !it.round) } else { Vec::new() }
+    // The grips lie on the width and height: a turned one takes its size in its properties.
+    if it.kind == ItemKind::Cutout && it.cutout.angle == 0.0 { frame(item_rect(it), !keeps_aspect(it)) } else { Vec::new() }
 }
 
 /// Moves grip `grip` of the cutout `from` (as it was at the start of the drag) to `to`.
@@ -26,8 +32,9 @@ pub fn drag_item(it: &mut PanelItem, from: &PanelItem, grip: Grip, to: P) {
     if from.kind != ItemKind::Cutout {
         return;
     }
-    let r = if from.round { reframe_keeping_aspect(item_rect(from), (x, y), to, MIN_SIZE) } else { reframe(item_rect(from), (x, y), to, MIN_SIZE) };
+    let r = if keeps_aspect(from) { reframe_keeping_aspect(item_rect(from), (x, y), to, MIN_SIZE) } else { reframe(item_rect(from), (x, y), to, MIN_SIZE) };
     (it.x, it.y, it.w, it.h) = (r.min.x, r.min.y, r.width(), r.height());
+    it.cutout.radius = it.cutout.radius.min(it.w.min(it.h) / 2.0);
 }
 
 fn reservation_rect(r: &Reservation) -> R {

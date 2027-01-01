@@ -691,6 +691,7 @@ impl Check<'_> {
                 refer(&["enclosures"], "bayed_to", &enclosures, ENCLOSURE);
                 refer(&["enclosures"], "room", &enclosures, ENCLOSURE);
                 refer(&["enclosures"], "level", &levels, LEVEL);
+                refer(&["views"], "enclosure", &enclosures, ENCLOSURE);
             }
             // The structure identifiers of pages, report blocks and pre-planning name their rows.
             let Some(rows) = &rows else { continue };

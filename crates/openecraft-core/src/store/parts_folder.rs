@@ -18,7 +18,7 @@ use crate::model::Project;
 use crate::storage::canonical::{written, Node};
 use crate::storage::{canonical, library, part_file, split};
 use openecraft_parts::portal::{Attachment, AttachmentKind};
-use openecraft_parts::quality::{check_parts, Finding};
+use openecraft_parts::quality::{check_parts_with, Finding};
 use openecraft_i18n::{tr_const, tr_fmt};
 use openecraft_parts::variant::{self, PartRecord};
 use openecraft_parts::{base64, natural_cmp, Manufacturers, Mesh3d, Part, Shared};
@@ -326,11 +326,26 @@ fn find_beside(fs: &dyn FileSystem, dir: &Path, stem: &str) -> Found {
 /// of a variant that does not read or repeats an ID (`variant`), a file
 /// that belongs to no part (`stray`), and the
 /// findings of [`check_parts`] over the parts as [`read`] gives them (`shared`: they are parts of
-/// the shared catalogs of OpenECraft, which state their licence).
+/// the shared catalogs of OpenECraft, which state their licence), with the manufacturers of the
+/// folder; a list that does not read is a finding too (`read`).
 pub fn check(fs: &dyn FileSystem, dir: &Path, shared: bool) -> Vec<FileFinding> {
+    let (makers, error) = match manufacturers(fs, dir) {
+        Ok(makers) => (makers, None),
+        Err(e) => (Manufacturers::default(), Some(e)),
+    };
+    let unread = error.map(|e| FileFinding {
+        file: MANUFACTURERS.into(),
+        number: String::new(),
+        finding: Finding::error("read", tr_const!("the file cannot be read: {}"), vec![e]),
+    });
+    unread.into_iter().chain(check_with(fs, dir, shared, &makers)).collect()
+}
+
+/// [`check`] with the manufacturers of the parts database the parts are to be in.
+pub fn check_with(fs: &dyn FileSystem, dir: &Path, shared: bool, makers: &Manufacturers) -> Vec<FileFinding> {
     let scan = scan(fs, dir);
     let mut out = scan.findings;
-    out.extend(check_parts(&scan.parts, shared).into_iter().map(|(i, finding)| FileFinding { file: scan.files[i].clone(), number: scan.parts[i].number.clone(), finding }));
+    out.extend(check_parts_with(&scan.parts, shared, makers).into_iter().map(|(i, finding)| FileFinding { file: scan.files[i].clone(), number: scan.parts[i].number.clone(), finding }));
     out
 }
 

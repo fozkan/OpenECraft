@@ -59,6 +59,7 @@ A region has at most {} corners	Een gebied heeft hoogstens {} hoeken
 A region needs at least 3 corners	Een gebied heeft minstens 3 hoeken nodig
 A room goes before or after another room	Een ruimte gaat voor of na een andere ruimte
 A room needs at least four walls	Een ruimte heeft minstens vier wanden nodig
+A round cutout has no turn and no corner radius	Een ronde uitsparing heeft geen draaiing en geen hoekradius
 A save of the project was stopped: open the project once, which finishes it	Het opslaan van het project is afgebroken: open het project één keer, dat voltooit het
 A save of this project was stopped before it was finished. Open the project once in the desktop program, which finishes the save, then open it here again.	Het opslaan van dit project is afgebroken voordat het klaar was. Open het project eenmaal in het desktopprogramma, dat het opslaan voltooit, en open het daarna hier opnieuw.
 A section number consists of letters and digits and does not start with 0	Een sectienummer bestaat uit letters en cijfers en begint niet met 0
@@ -251,6 +252,8 @@ Cable gland	Kabelwartel
 Cable ladder	Kabelladder
 Cable marker	Kabelmarkering
 Cable route	Kabelroute
+Cable shield	Kabelafscherming
+Cable shield on page {}: no cable is chosen	Kabelafscherming op pagina {}: geen kabel gekozen
 Cable sizing	Kabeldimensionering
 Cable sizing (voltage drop)	Kabeldimensionering (spanningsval)
 Cable ties	Kabelbinders
@@ -266,6 +269,8 @@ Cable {} already exists	Kabel {} bestaat al
 Cable {} carries analogue signals of {} and must be shielded	Kabel {} voert analoge signalen van {} en moet afgeschermd zijn
 Cable {} carries power and signal conductors together	Kabel {} voert vermogens- en signaalgeleiders samen
 Cable {} defined {} times	Kabel {} {} keer gedefinieerd
+Cable {} has no shield: add one first	Kabel {} heeft geen afscherming: voeg er eerst een toe
+Cable {} has several shields: give the id of one	Kabel {} heeft meerdere afschermingen: geef de ID van één ervan
 Cable {} is a {} cable on a {} connection	Kabel {} is een {}-kabel op een {}-verbinding
 Cable {} is used for {} bus connections	Kabel {} wordt gebruikt voor {} busverbindingen
 Cable {} needs a bend radius of {} mm, drag chain {} has {} mm	Kabel {} heeft een buigradius van {} mm nodig, sleepketting {} heeft {} mm
@@ -397,7 +402,6 @@ Contactor main contacts KM (GOST)	Hoofdcontacten magneetschakelaar KM (GOST)
 Contactor main contacts MC (JIS)	Hoofdcontacten magneetschakelaar MC (JIS)
 Contacts	Contacten
 Contacts of relays, contactors and timers	Contacten van relais, magneetschakelaars en tijdrelais
-Contents	Inhoud
 Continued on the next page	Vervolg op de volgende pagina
 Contractor	Aannemer
 Control cabinet	Schakelkast
@@ -455,6 +459,7 @@ Creation date	Aanmaakdatum
 Cross reference display	Weergave van kruisverwijzingen
 Cross-section of the motor circuit	Doorsnede van de motorstroomkring
 Cross-section {} carries {} A, less than the {} A of {}	Doorsnede {} voert {} A, minder dan de {} A van {}
+Cross-section {} carries {} A, less than the {} A of {} ({})	Doorsnede {} voert {} A, minder dan de {} A van {} ({})
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	De kruising op pagina {} past niet bij zijn draden: hij heeft een draad in alle vier richtingen en geen aansluitpunt daar nodig
 Cubic metre per hour	Kubieke meter per uur
 Cubic metre per second	Kubieke meter per seconde
@@ -895,6 +900,7 @@ Heating element three-phase	Verwarmingselement driefasig
 Heating, ventilation and air conditioning	Verwarming, ventilatie en airconditioning
 Height of the room	Hoogte van de ruimte
 Hertz	Hertz
+Hexagon	Zeshoek
 Hide the axis triad of the 3D view	Assenkruis van de 3D-weergave verbergen
 High-risk task area	Hoogrisico-taakgebied
 Higher-level product (-)	Bovenliggend product (-)
@@ -1446,6 +1452,7 @@ Numbers (1, 2, 3)	Cijfers (1, 2, 3)
 OK, Not OK or Not applicable	OK, Niet OK of Niet van toepassing
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	Objecten worden alleen op een schema-, overzichts- of grafiekpagina gekopieerd; pagina {} is geen van deze
 Observer {}	Waarnemer {}
+Octagon	Achthoek
 Office	Kantoor
 Ohm	Ohm
 Ohmmeter	Ohmmeter
@@ -1459,6 +1466,7 @@ One-way flow control valve	Smoorterugslagventiel
 Only a luminaire on the ceiling hangs below it	Alleen een armatuur op het plafond hangt eronder
 Only a luminaire on the ceiling is moved on the floor plan	Alleen een armatuur op het plafond wordt in de plattegrond verplaatst
 Only a place on the line of the rail takes an offset	Alleen een plaats op de lijn van de rail heeft een afstand
+Only a rectangular cutout has a corner radius	Alleen een rechthoekige uitsparing heeft een hoekradius
 Only another enclosure can be bayed there	Daar kan alleen een andere behuizing aangebouwd worden
 Only devices are mounted on a rail	Alleen apparaten worden op een rail gemonteerd
 Only revisions that are not released can be submitted	Alleen revisies die niet zijn vrijgegeven, kunnen worden ingediend
@@ -1947,6 +1955,7 @@ Routing list (3D)	Routeringslijst (3D)
 Routing rule {}: nothing it applies to runs over the door hinge of the {}, step {} is skipped	Routeringsregel {}: niets waarvoor hij geldt loopt over het scharnier bij: {}. Stap {} wordt overgeslagen
 Routing rule {}: the cable duct, routing path or door crossing of step {} is gone, the step is skipped	Routeringsregel {}: de kabelgoot, het routeringspad of de deurovergang van stap {} bestaat niet meer, de stap wordt overgeslagen
 Routing rule {}: the wire {} does not run over the door hinge of the {}, step {} is skipped	Routeringsregel {}: de draad {} loopt niet over het scharnier bij: {}. Stap {} wordt overgeslagen
+Row without a key not taken: {}	Rij zonder sleutel niet overgenomen: {}
 Row {} not found	Rij {} niet gevonden
 Row {}: no job	Rij {}: geen opdracht
 Row {}: unknown status {}	Rij {}: onbekende status {}
@@ -2104,6 +2113,7 @@ Slats are tilted by -90 to 90 degrees	Lamellen zijn gekanteld met -90 tot 90 gra
 Slats reflect 0 to less than 1 of the light	Lamellen weerkaatsen 0 tot minder dan 1 van het licht
 Sliding to the left	Schuivend naar links
 Sliding to the right	Schuivend naar rechts
+Slotted hole	Sleufgat
 Smallest (lx)	Kleinste (lx)
 Smoke alarm	Rookmelder
 Smoke detector	Rookmelder
@@ -2232,6 +2242,7 @@ Switchgear assembly {}	Schakel- en verdeelinrichting {}
 Switching frequency	Schakelfrequentie
 Switching output	Schakeluitgang
 Symbol {} belongs to no device: it is no placement of a function	Symbool {} hoort bij geen apparaat: het is geen plaatsing van een functie
+Symbol {} is no cable shield	Symbool {} is geen kabelafscherming
 Symbol {} of the standard {} has another function than the shipped one it replaces: the nets of its pages may differ	Symbool {} van de norm {} heeft een andere functie dan het meegeleverde symbool dat het vervangt: de netten van zijn pagina's kunnen anders zijn
 Symbol {} of the standard {} has other connection points than the shipped one it replaces: wires may no longer reach it	Symbool {} van de norm {} heeft andere aansluitpunten dan het meegeleverde symbool dat het vervangt: draden bereiken het misschien niet meer
 Symbol {} of the standard {} joins its connection points in another way than the shipped one it replaces: the nets of its pages may differ	Symbool {} van de norm {} verbindt zijn aansluitpunten anders dan het meegeleverde symbool dat het vervangt: de netten van zijn pagina's kunnen anders zijn
@@ -2318,6 +2329,7 @@ The connection point at {} has no name.	Het aansluitpunt op {} heeft geen naam.
 The conveyor after its first release: a released and locked revision, changes marked since, review comments with redlining, a change request, revision B in the approval workflow and a baseline to compare with.	De transportband na de eerste vrijgave: een vrijgegeven en vergrendelde revisie, sindsdien gemarkeerde wijzigingen, reviewopmerkingen met redlining, een wijzigingsverzoek, revisie B in de goedkeuringsworkflow en een baseline om mee te vergelijken.
 The coordinates of the reference point must be numbers	De coördinaten van het referentiepunt moeten getallen zijn
 The coordinates of the reference point {} are not valid	De coördinaten van het referentiepunt {} zijn ongeldig
+The corner radius is at most half the short side: {} mm	De hoekradius is hoogstens de helft van de korte zijde: {} mm
 The corners of the plot boundary must be numbers	De hoeken van de perceelgrens moeten getallen zijn
 The daylight of the plot is set to a moment, and its reference point has no latitude and longitude: the sun cannot be placed	Het daglicht van het perceel is op een moment ingesteld en zijn referentiepunt heeft geen breedtegraad en lengtegraad: de zon kan niet worden geplaatst
 The demo project: PLC inputs and outputs, panel layout of the enclosure with rails, ducts and door devices, door harness and motor cable.	Het demoproject: PLC-in- en uitgangen, opbouwtekening van de kast met rails, kabelgoten en deurapparaten, deurkabelboom en motorkabel.
@@ -2409,6 +2421,7 @@ The pages were changed after the submission; submit the revision again	De pagina
 The pairs the current passes through name connection point {}, which the definition does not have	De paren waar de stroom doorheen gaat noemen aansluitpunt {}, dat de definitie niet heeft
 The part numbers {} differ only in case	De artikelnummers {} verschillen alleen in hoofdletters
 The part {} belongs in {}	Het artikel {} hoort in {}
+The plan draws the shield at other ends than the cable says; the connection list follows the plan. Fix: place a cable shield symbol at each end where the shield is connected, or change the ends of the shield of the cable.	Het schema tekent de afscherming aan andere uiteinden dan de kabel aangeeft; de verbindingslijst volgt het schema. Oplossing: plaats een symbool kabelafscherming aan elk uiteinde waar de afscherming is aangesloten, of wijzig de uiteinden van de afscherming van de kabel.
 The plot boundary crosses itself	De perceelgrens snijdt zichzelf
 The plot boundary encloses no area	De perceelgrens omsluit geen oppervlak
 The plot boundary is no polygon: it crosses itself or has fewer than three corners	De perceelgrens is geen veelhoek: ze snijdt zichzelf of heeft minder dan drie hoeken
@@ -2454,6 +2467,7 @@ The separator of join stays its first argument	Het scheidingsteken van join blij
 The simulation stopped at {} s in the step {}: the circuit and the program of the PLC have too much to compute. Wait for a shorter time or give the PLC a longer cycle	De simulatie is bij {} s gestopt in de stap {}: de schakeling en het PLC-programma hebben te veel te berekenen. Wacht korter of geef de PLC een langere cyclus
 The slanted walls of {} rooms: they got corners at right angles	De schuine wanden van {} ruimtes: ze hebben rechte hoeken gekregen
 The subproject needs a name	Het deelproject heeft een naam nodig
+The symbol connects the shield of a cable, and no cable is chosen for it or the shield was removed. Fix: choose the cable and its shield in the properties of the symbol, or delete the symbol.	Het symbool sluit de afscherming van een kabel aan, maar er is geen kabel gekozen of de afscherming is verwijderd. Oplossing: kies de kabel en de afscherming in de eigenschappen van het symbool, of verwijder het symbool.
 The symbol has no connection points.	Het symbool heeft geen aansluitpunten.
 The symbol has no inputs	Het symbool heeft geen invoeren
 The symbol has no name.	Het symbool heeft geen naam.
@@ -2462,6 +2476,7 @@ The symbol {} would have other connection points than the one it replaces: missi
 The time of day is 0 to 24 hours	De tijd van de dag is 0 tot 24 uur
 The time zone is -12 to 14 hours from UTC	De tijdzone is -12 tot 14 uur ten opzichte van UTC
 The title block {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Titelblok {} komt uit norm {}: om dat van het project te wijzigen, verwijder het uit de norm of haal de norm uit de lijst
+The turn or the corner radius is not a number	De draaiing of de hoekradius is geen getal
 The view {} has no input named {}	De weergave {} heeft geen invoer met de naam {}
 The wall zone and the distance of the points cannot be negative	De wandstrook en de afstand van de punten kunnen niet negatief zijn
 The weather file has {} of the 8760 hours of a year	Het weerbestand heeft {} van de 8760 uren van een jaar
@@ -2808,6 +2823,7 @@ pigtail {} mm	pigtail {} mm
 pilot	stuur
 pink	roze
 pressure	druk
+rated current of the busbar {}	nominale stroom van de stroomrail {}
 red	rood
 released	vrijgegeven
 rerouted (frozen route no longer possible)	opnieuw gerouteerd (bevroren route niet meer mogelijk)
@@ -3005,6 +3021,7 @@ yellow	geel
 {}, MPP tracker {}: the strings deliver {} A, more than the {} A it uses (the power is limited)	{}, MPP-tracker {}: de strings leveren {} A, meer dan de {} A die hij gebruikt (het vermogen wordt begrensd)
 {}, MPP tracker {}: the strings reach a short-circuit current of {} A, more than the {} A it takes	{}, MPP-tracker {}: de strings bereiken een kortsluitstroom van {} A, meer dan de {} A die hij verdraagt
 {}, {} m apart	{}, {} m uit elkaar
+{}, {}, installation method {}, {} × {}	{}, {}, installatiemethode {}, {} × {}
 {}: MTTFd {} years is below 3 years	{}: MTTFd {} jaar is minder dan 3 jaar
 {}: PV array {} covers a roof window	{}: PV-veld {} bedekt een dakraam
 {}: PV array {} has {} modules, its device {} has {}	{}: PV-veld {} heeft {} modules, zijn apparaat {} heeft er {}
@@ -3015,6 +3032,7 @@ yellow	geel
 {}: PV arrays {} and {} lie over each other	{}: PV-velden {} en {} liggen over elkaar
 {}: \"{}\" is not one of {}	{}: \"{}\" is niet een van {}
 {}: a TT system needs a residual current device	{}: een TT-stelsel heeft een aardlekbeveiliging nodig
+{}: a shield is drawn, but the cable is set to have none	{}: er is een afscherming getekend, maar de kabel is ingesteld zonder afscherming
 {}: a terminal number with a level is set by set_terminal, the terminals table or the properties of the editor	{}: een klemnummer met etage zet je met set_terminal, de klemmentabel of de eigenschappen van de editor
 {}: a wire of {} mm² is thicker than the connection point takes (at most {} mm²)	{}: een draad van {} mm² is dikker dan het aansluitpunt opneemt (hoogstens {} mm²)
 {}: a wire of {} mm² is thinner than the connection point takes (at least {} mm²)	{}: een draad van {} mm² is dunner dan het aansluitpunt opneemt (minstens {} mm²)
@@ -3086,6 +3104,7 @@ yellow	geel
 {}: none for this cross-section	{}: geen voor deze doorsnede
 {}: not in the single-line diagram	{}: niet in het eenlijnschema
 {}: not placed in the panel layout	{}: niet in de kastlay-out geplaatst
+{}: not verified, the part data of the busbar {} behind it lacks the rated current or the bar size	{}: niet aangetoond, in de artikelgegevens van de stroomrail {} erachter ontbreekt de nominale stroom of de railafmeting
 {}: only a single-line or overview symbol can be a further placement	{}: alleen een eenlijnig symbool of een overzichtssymbool kan een extra plaatsing zijn
 {}: only terminals on schematic pages have levels ({})	{}: alleen klemmen op schemapagina's hebben etages ({})
 {}: open the project and save it before the folder is reorganised	{}: open het project en sla het op voordat de map wordt gereorganiseerd
@@ -3105,6 +3124,7 @@ yellow	geel
 {}: room {} stands outside the plot boundary	{}: ruimte {} staat buiten de perceelgrens
 {}: routing path {} is full ({} % of its usable cross-section)	{}: routeringspad {} is vol ({} % van de bruikbare doorsnede)
 {}: second fault current {} A at {} does not disconnect within {} s (needs {} A)	{}: dubbele foutstroom {} A bij {} schakelt niet af binnen {} s (vereist {} A)
+{}: shield {} is drawn at {} points, but its ends are set to: {}	{}: afscherming {} is op {} punten getekend, maar de uiteinden zijn ingesteld op: {}
 {}: short-circuit current {} kA at the busbar system {} above its rated short-time withstand current {} kA	{}: kortsluitstroom {} kA op het railsysteem {} boven zijn nominale kortstondig toelaatbare stroom {} kA
 {}: single-line symbol '{}' does not match the schematic ('{}')	{}: eenlijnig symbool '{}' komt niet overeen met het schema ('{}')
 {}: slot {} of rack {} is used by {} and {}	{}: slot {} van rack {} wordt gebruikt door {} en {}
@@ -3162,6 +3182,7 @@ yellow	geel
 {}: the rated current \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: de voor het apparaat ingestelde nominale stroom \"{}\" is geen getal boven 0, de berekeningen nemen die van het artikel
 {}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: het voor het apparaat ingestelde nominale vermogen \"{}\" is geen getal boven 0, de berekeningen nemen dat van het artikel
 {}: the representation type {} is not active in this project	{}: het weergavetype {} is niet actief in dit project
+{}: the shield of this symbol is no longer there	{}: de afscherming van dit symbool bestaat niet meer
 {}: the station has no port {}	{}: het station heeft geen poort {}
 {}: the strings of PV array {} connect {} modules, the array has {}	{}: de strings van PV-veld {} verbinden {} modules, het veld heeft er {}
 {}: the symbol is the function of further placements	{}: het symbool is de functie van extra plaatsingen
@@ -3182,6 +3203,8 @@ yellow	geel
 {}: {} blocks the service space in front of {}	{}: {} blokkeert de serviceruimte voor {}
 {}: {} cannot be made on {}	{}: {} kan niet op {} worden gemaakt
 {}: {} carries {} A, the load {} needs {} A	{}: {} voert {} A, de belasting {} heeft {} A nodig
+{}: {} carries {} A, the load {} of {} A needs {} A ({})	{}: {} voert {} A, de belasting {} van {} A heeft {} A nodig ({})
+{}: {} carries {} A, the loads {} of {} A together need {} A ({})	{}: {} voert {} A, de belastingen {} van samen {} A hebben {} A nodig ({})
 {}: {} changed after it was mounted	{}: {} is gewijzigd nadat het is gemonteerd
 {}: {} collides with {}	{}: {} botst met {}
 {}: {} down conductors, class {} needs {} round the building	{}: {} afleidingen, klasse {} heeft er {} nodig rond het gebouw

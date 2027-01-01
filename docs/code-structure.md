@@ -62,6 +62,7 @@ Where the code of each feature lives. [architecture.md](architecture.md) describ
 | `crates/openecraft-design/src/sizing.rs` | Electrical sizing: current-carrying capacity behind protective devices (fuse links set the rating of fuse switches), sizing of the wires behind them, voltage drop |
 | `crates/openecraft-design/src/electrical.rs` | Supply, installation conditions, circuits of the mains |
 | `crates/openecraft-design/src/protection.rs` | Protective devices: characteristics, time-current bands, let-through energy |
+| `crates/openecraft-design/src/shield_point.rs` | Connection points of cable shields: binding to a cable and its shield, checks |
 | `crates/openecraft-design/src/shortcircuit.rs` | Short-circuit currents, disconnection, withstand, selectivity |
 | `crates/openecraft-design/src/loads.rs` | Load calculation, diversity, phase balance, power supply budgets |
 | `crates/openecraft-core/src/emc.rs` | EMC checks of the cables |

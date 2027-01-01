@@ -578,7 +578,7 @@ fn on_the_whole_project(name: &str, prj: &Project, an: &Analysis) -> Vec<Issue> 
         "separation" => openecraft_core::panel::separation::problems(prj, &an.netlist),
         "loads" => openecraft_core::loads::problems(prj, &an.netlist),
         "motor_rotation" => check_motor_rotation(prj, &an.netlist),
-        "cable_sizing" => openecraft_core::sizing::problems(prj, &an.netlist, &an.open, &an.connections),
+        "cable_sizing" => openecraft_core::sizing::problems(prj, &an.netlist, &an.open, &an.connections, &openecraft_core::shortcircuit::rated_bars(prj, &an.netlist)),
         "short_circuit" => openecraft_core::shortcircuit::problems(prj, &an.netlist, &an.connections),
         "terminal_clamps" => check_terminal_clamps(prj, &an.connections, &an.ends),
         "installation" => openecraft_core::installation::problems(prj, &an.netlist, &an.connections, Some(&|k: &str| an.routing.routed_length(k))),
@@ -2196,4 +2196,39 @@ fn a_view_of_an_enclosure_that_is_gone_is_reported_on_its_mounting_layout_page()
     assert_eq!(found(&prj), 0);
     prj.pages[page].mounting_views.push(FaceView { enclosure: Some(u64::MAX), ..FaceView::default() });
     assert_eq!(found(&prj), 1);
+}
+
+/// Issue #2749: the shield of -W1 wired to PE is no device, core or load, and only what is missing is reported.
+#[test]
+fn a_wired_shield_point_brings_no_findings_and_an_open_one_is_reported() {
+    use openecraft_core::{geom::p, model::{routing3d::ShieldEnds, Wire}, ops, shield_point, symbols::CABLE_SHIELD};
+    let mut prj = demo_project();
+    prj.normalize();
+    // Where the texts of the sheet run into each other is not looked at.
+    let found = |prj: &Project| {
+        let mut v: Vec<String> = crate::checked_analysis(prj).issues.iter().map(|i| i.message()).filter(|m| !m.starts_with("A text of")).collect();
+        v.sort();
+        v
+    };
+    let devices = |prj: &Project| crate::checked_analysis(prj).index.sorted_tags().iter().map(|t| t.to_string()).collect::<Vec<String>>();
+    let cable = prj.cables.iter().position(|c| c.tag == "-W1").unwrap();
+    let id = prj.new_id();
+    prj.cables[cable].shields.push(line::Shield { id, ends: ShieldEnds::First, ..Default::default() });
+    prj.normalize();
+    let (before, tags) = (found(&prj), devices(&prj));
+    // Beside -X1:PE, from which the PE core of the cable goes to the motor.
+    let (at, earth) = (p(100.0, 148.0), p(84.0, 148.0));
+    let def = prj.symbol(CABLE_SHIELD).unwrap();
+    let s = ops::new_symbol(&mut prj, 1, &Default::default(), &def, at - def.pins[0].pos, 0, false);
+    let point = s.id;
+    prj.pages[1].symbols.push(s);
+    assert!(found(&prj).iter().any(|m| m.contains("no cable is chosen")), "{:?}", found(&prj));
+    shield_point::choose(&mut prj, point, "-W1", None).unwrap();
+    assert!(found(&prj).iter().any(|m| m.contains("Open connection point -W1:SH")), "{:?}", found(&prj));
+    let wire = prj.new_id();
+    prj.pages[1].wires.push(Wire { id: wire, a: at, b: earth, ..Default::default() });
+    prj.normalize();
+    let (clamp, rest): (Vec<String>, Vec<String>) = found(&prj).into_iter().partition(|m| m.contains("2 wires at one clamp"));
+    assert_eq!((clamp.len(), rest), (1, before), "the core and the shield share the lower clamp of -X1:PE");
+    assert_eq!(devices(&prj), tags);
 }

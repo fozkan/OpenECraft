@@ -535,9 +535,12 @@ los artículos quedan como están guardados. Un nombre integrado que solo se esc
 forma (`Siemens AG`) sigue abarcando los artículos guardados como `Siemens`. La lista
 pertenece a la base de datos de artículos: la carpeta de artículos guarda los cambios en
 `manufacturers.json` (`{ "ACME": "Acme Controls", "GE": null }`, `null` para una entrada
-eliminada), de modo que los códigos integrados más adelante se añaden a ella. El servidor
-de artículos, sus permisos, la línea de comandos y la importación de proyectos de EPLAN
-usan los códigos integrados.
+eliminada), de modo que los códigos integrados más adelante se añaden a ella. Un servidor
+de artículos tiene una lista propia, que *Fabricantes* en Parts Manager muestra y
+modifica; *Descargar a la base de datos* toma sus entradas con los artículos. La
+importación de proyectos de EPLAN usa la lista de la base de datos de artículos, la línea de
+comandos la de `--parts_database` o la del servidor de artículos elegido. Los permisos en un
+servidor de artículos siguen los códigos integrados.
 
 Una importación BMEcat construye un número nuevo a partir de la primera palabra
 del nombre del fabricante o del proveedor, solo letras y dígitos ASCII, en mayúsculas

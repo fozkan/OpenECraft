@@ -20,7 +20,7 @@ Add language	Dodaj język
 Add marked parts to the parts database ({})	Dodaj oznaczone artykuły do bazy danych artykułów ({})
 Add restricted area	Dodaj obszar zastrzeżony
 Add to the parts database	Dodaj do bazy danych artykułów
-Added or changed by you	Dodane lub zmienione przez Ciebie
+Added or changed	Dodane lub zmienione
 Adds the macros of the file to the macro library	Dodaje makra z pliku do biblioteki makr
 All parts are up to date	Wszystkie artykuły są aktualne
 Already in the parts database	Już w bazie danych artykułów
@@ -44,7 +44,6 @@ Connection sizes	Rozmiary przyłączy
 Copy report	Kopiuj zgłoszenie
 Copy screenshot	Kopiuj zrzut ekranu
 Copy symbols into the part	Kopiuj symbole do artykułu
-Corner radius	Promień narożnika
 Could not save the screenshot: {}	Nie można zapisać zrzutu ekranu: {}
 Create from the 3D model	Utwórz z modelu 3D
 Cut-out	Wycięcie
@@ -161,8 +160,10 @@ Save screenshot…	Zapisz zrzut ekranu…
 Save the file	Zapisz plik
 Saved part {}	Zapisano artykuł {}
 Saved the library {}	Zapisano bibliotekę {}
+Saved the manufacturers	Zapisano producentów
 Saves the sign-in securely for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Bezpiecznie zapisuje logowanie dla tego użytkownika komputera; korzystają z niego OpenECraft, wiersz poleceń i MCP. Wylogowanie je usuwa.
 Saving favorites…	Zapisywanie ulubionych…
+Saving the manufacturers…	Zapisywanie producentów…
 Saving {}…	Zapisywanie {}…
 Scale to the width of the part	Skaluj do szerokości artykułu
 Scale ×	Skala ×

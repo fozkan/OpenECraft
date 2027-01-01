@@ -708,7 +708,7 @@ fn a_junction_box_is_no_load_of_its_cable() {
     let conns = openecraft_core::netlist::connections(&prj, &nl, &open);
     let d = openecraft_core::sizing::cable_drops(&prj, &conns).into_iter().find(|d| d.cable == cable).unwrap();
     assert_ne!(d.load, tag);
-    assert!(openecraft_core::sizing::problems(&prj, &nl, &open, &conns).iter().all(|i| !i.message().contains(&tag)));
+    assert!(openecraft_core::sizing::problems(&prj, &nl, &open, &conns, &[]).iter().all(|i| !i.message().contains(&tag)));
 }
 
 #[test]

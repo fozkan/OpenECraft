@@ -240,10 +240,12 @@ fn insert_whole(prj: &mut Project, sub: &Project, off: &[String], child: Child, 
     // The cores name the symbols by their IDs there too; a row or shield whose id another object has now gets a new one.
     let replaced: BTreeSet<u64> = prj.cables.iter().filter(|x| sub.cable(&x.tag).is_some()).flat_map(|x| x.row_ids()).collect();
     let mut used: BTreeSet<u64> = prj.object_ids().into_iter().filter(|id| !replaced.contains(id)).collect();
-    for c in &sub.cables {
-        let mut c = c.clone();
+    let mut shields: BTreeMap<u64, u64> = BTreeMap::new();
+    for old in &sub.cables {
+        let mut c = old.clone();
         c.remap_connections(renamed);
         c.renew_ids(|id| !used.insert(id), || prj.new_id());
+        shields.extend(old.shields_in(&c));
         match prj.cables.iter_mut().find(|x| x.tag == c.tag) {
             Some(x) => *x = Cable { id: x.id, ..c },
             None => {
@@ -251,6 +253,9 @@ fn insert_whole(prj: &mut Project, sub: &Project, off: &[String], child: Child, 
                 prj.cables.push(Cable { id, ..c });
             }
         }
+    }
+    for pg in prj.pages.iter_mut().skip(at).take(pages_inserted) {
+        pg.map_shields(|id| shields.get(&id).copied().unwrap_or(id));
     }
     prj.migrate_shields();
     for p in &sub.parts {

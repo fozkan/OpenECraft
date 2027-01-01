@@ -225,11 +225,11 @@ fn roles_and_file_kinds_are_read_in_either_case() {
 /// every facet filters all parts again. Must give the same result.
 fn search_by_reference(q: &PartQuery, parts: &[Part], revision: u64) -> SearchResult {
     let mut hits: Vec<&Part> = parts.iter().filter(|p| q.matches(p)).collect();
-    q.sort(&mut hits);
+    q.sort(&mut hits, &BUILT_IN);
     let total = hits.len();
     let facets = FACETS
         .iter()
-        .map(|name| Facet { name: name.to_string(), values: count(parts.iter().filter(|p| q.matches_except(p, Skip::Facet(name))).map(|p| facet_value(p, name))) })
+        .map(|name| Facet { name: name.to_string(), values: count(parts.iter().filter(|p| q.matches_except(p, Skip::Facet(name), &BUILT_IN)).map(|p| facet_value(p, name, &BUILT_IN))) })
         .collect();
     let mut frequency: BTreeMap<String, (String, usize)> = BTreeMap::new();
     for p in &hits {
@@ -246,7 +246,7 @@ fn search_by_reference(q: &PartQuery, parts: &[Part], revision: u64) -> SearchRe
         .into_iter()
         .take(MAX_ATTRIBUTE_FACETS)
         .map(|(name, _)| {
-            let values = count(parts.iter().filter(|p| q.matches_except(p, Skip::Attribute(&name))).filter_map(|p| {
+            let values = count(parts.iter().filter(|p| q.matches_except(p, Skip::Attribute(&name), &BUILT_IN)).filter_map(|p| {
                 search_attributes(p, Has::of(p)).into_iter().find(|(k, _)| k.eq_ignore_ascii_case(&name)).map(|(_, v)| v)
             }));
             Facet { name, values }
@@ -287,7 +287,7 @@ fn sorting_by_keys_orders_like_the_comparison() {
         for descending in [false, true] {
             let q = PartQuery { sort, descending, ..Default::default() };
             let mut by_keys: Vec<&Part> = parts.iter().collect();
-            q.sort(&mut by_keys);
+            q.sort(&mut by_keys, &BUILT_IN);
             let mut by_cmp: Vec<&Part> = parts.iter().collect();
             by_cmp.sort_by(|a, b| q.compare(a, b));
             if descending {
@@ -374,10 +374,10 @@ fn the_search_filters_by_series_and_by_what_parts_have() {
     assert_eq!(q.apply(&all).0, 1, "the list filters alike");
     // Told by `search_with` (parts without models, as the server keeps them).
     let slim: Vec<Part> = all.iter().map(|p| Part { model_3d: None, ..p.clone() }).collect();
-    assert_eq!(q.search_with(&slim, 1, |i| Has::of(&all[i])).total, 1);
+    assert_eq!(q.search_with(&slim, 1, &BUILT_IN, |i| Has::of(&all[i])).total, 1);
     assert_eq!(q.search(&slim, 1).total, 0);
     let numbers = |(n, parts): (usize, Vec<Part>)| (n, parts.into_iter().map(|p| p.number).collect::<Vec<_>>());
-    assert_eq!(numbers(q.apply_with(&slim, |i| Has::of(&all[i]))), numbers(q.apply(&all)), "the list told alike");
+    assert_eq!(numbers(q.apply_with(&slim, &BUILT_IN, |i| Has::of(&all[i]))), numbers(q.apply(&all)), "the list told alike");
 }
 
 /// A part's own Series line (the connectors of the bundled catalog) wins over the
@@ -493,4 +493,18 @@ fn an_edited_list_of_manufacturers_widens_no_rights() {
     assert!(u.may_edit("SIE") && u.may_edit("Siemens"));
     assert_eq!(PartsRight::same_scopes("Siemens", false), ["SIE"]);
     assert!(PartsRight::same_scopes("XYZ", false).is_empty() && PartsRight::same_scopes("X*", true).is_empty());
+}
+
+#[test]
+fn lists_and_searches_follow_the_manufacturers_of_the_parts_database() {
+    let parts = [part("X.1", "ACME", "", ""), part("X.2", "Acme Controls", "", ""), part("X.3", "ABB", "", "")];
+    let mut makers = Manufacturers::default();
+    makers.set(None, "ACME", "Acme Controls").unwrap();
+    let has = |i: usize| Has::of(&parts[i]);
+    let facet = |makers: &Manufacturers| values(PartQuery::default().search_with(&parts, 0, makers, has).facet("manufacturer").unwrap()).len();
+    assert_eq!((facet(&BUILT_IN), facet(&makers)), (3, 2));
+    for q in [PartQuery { manufacturer: Some("acme".into()), ..Default::default() }, PartQuery { q: Some("controls".into()), ..Default::default() }] {
+        assert_eq!((q.apply_with(&parts, &BUILT_IN, has).0, q.apply_with(&parts, &makers, has).0), (1, 2));
+        assert_eq!(q.search_with(&parts, 0, &makers, has).total, 2);
+    }
 }

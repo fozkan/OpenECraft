@@ -19,7 +19,7 @@ use openecraft_auth::{log_text, unix_now, AccessConfig, AccessFile, ClientIp, Di
 use openecraft_parts::access::{groups_of, with_groups, Access, Grant, Group, Policy, Right, Settings, Subject, SERVER};
 use openecraft_parts::api::error_codes;
 use openecraft_parts::api::{
-    bearer_token, token_matches, Accessories, ApiError, BundledCatalog, DashboardSettings, DirectoryTest, ExportInfo, ImportFailure, ImportResult, Installed, Login, PartList,
+    bearer_token, token_matches, Accessories, ApiError, BundledCatalog, DashboardSettings, DirectoryTest, ExportInfo, ImportFailure, ImportResult, Installed, Login, ManufacturersChange, PartList,
     PartQuery, PartsExport, Registration, ServerInfo, Session, UserEntry, UserUpdate, API_PREFIX, SERVER_VERSION_HEADER, Compact, Compacted, HistoryRetention,
 };
 use openecraft_parts::dashboard::Dashboard;
@@ -27,7 +27,8 @@ use openecraft_parts::portal::{
     catalog_scope, content_type, scopes, AttachmentKind, Catalog, HistoryEntry, PartsRight, Role, SearchResult, Submission, SubmissionKind, User,
 };
 use openecraft_core::store::parts_folder;
-use openecraft_parts::{import, quality, to_csv, Part};
+use openecraft_parts::manufacturers::{MAX_CHANGES, MAX_NAME};
+use openecraft_parts::{import_with, quality, to_csv, Manufacturers, Part};
 use serde::Deserialize;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Instant;
@@ -232,6 +233,7 @@ pub fn router(state: AppState) -> Router {
         .route(&api("/dashboard"), get(dashboard))
         .route(&api("/dashboard/settings"), get(dashboard_settings).put(set_dashboard_settings))
         .route(&api("/libraries/{name}"), get(get_library).put(put_library))
+        .route(&api("/manufacturers"), get(manufacturers).put(change_manufacturers).layer(DefaultBodyLimit::max(SMALL_BODY)))
         .route(&api("/login"), post(login).layer(DefaultBodyLimit::max(SMALL_BODY)))
         .route(&api("/logout"), post(logout))
         .route(&api("/register"), post(register).layer(DefaultBodyLimit::max(SMALL_BODY)))
@@ -684,7 +686,8 @@ async fn import_parts(State(state): State<AppState>, headers: HeaderMap, body: S
     if !access.anywhere(PartsRight::EditParts) {
         return Err(forbidden(format!("user '{}' is not allowed to do this", user.name)));
     }
-    let mut parts = import(&body).map_err(|e| bad(format!("invalid parts data: {e}")))?;
+    let makers = store(&state).makers().clone();
+    let mut parts = import_with(&body, &makers).map_err(|e| bad(format!("invalid parts data: {e}")))?;
     if parts.iter().any(|p| p.number.trim().is_empty()) {
         return Err(bad("every part needs a part number"));
     }
@@ -771,8 +774,11 @@ async fn import_catalog_zip(State(state): State<AppState>, headers: HeaderMap, P
     }
     // A part that names no licence has the one of its catalog (decision 7): that of the archive's
     // catalog.json, else that of the stored catalog the part goes into.
-    let stored_licence = store(&state).catalog(&id)?.map(|c| c.licence).unwrap_or_default();
-    let unpacked = crate::folder_zip::unpack(&body, &stored_licence, state.shared_parts).map_err(|e| bad(format!("invalid parts folder: {e}")))?;
+    let (stored_licence, makers) = {
+        let store = store(&state);
+        (store.catalog(&id)?.map(|c| c.licence).unwrap_or_default(), store.makers().clone())
+    };
+    let unpacked = crate::folder_zip::unpack(&body, &stored_licence, state.shared_parts, &makers).map_err(|e| bad(format!("invalid parts folder: {e}")))?;
     let mut store = store(&state);
     let catalog = match store.catalog(&id)? {
         Some(catalog) => {
@@ -1170,6 +1176,27 @@ async fn put_library(State(state): State<AppState>, headers: HeaderMap, Path(nam
     Ok(StatusCode::NO_CONTENT)
 }
 
+async fn manufacturers(State(state): State<AppState>, headers: HeaderMap) -> Result<Json<Manufacturers>> {
+    reader(&state, &headers)?;
+    Ok(Json(store(&state).makers().clone()))
+}
+
+/// Changes the list of the manufacturers, which belongs to every catalog of the server: the right
+/// to edit the catalogs of the whole server. The rights never read the list (they go by the
+/// built-in names), so no entry gives anyone a right on a part.
+async fn change_manufacturers(State(state): State<AppState>, headers: HeaderMap, Json(change): Json<ManufacturersChange>) -> Result<Json<Manufacturers>> {
+    let (user, _) = with_right(&state, &headers, PartsRight::EditCatalogs, SERVER)?;
+    let mut store = store(&state);
+    let mut makers = store.makers().clone();
+    makers.take_changes(&change.before, &change.after);
+    if !makers.storable() {
+        return Err(bad(format!("the list takes at most {MAX_CHANGES} changed manufacturers, their names at most {MAX_NAME} bytes without control characters")));
+    }
+    store.set_makers(makers.clone())?;
+    log::info!("changed the manufacturers ({})", user.name);
+    Ok(Json(makers))
+}
+
 async fn delete_catalog(State(state): State<AppState>, headers: HeaderMap, Path(id): Path<String>) -> Result<StatusCode> {
     let (user, access) = user(&state, &headers)?;
     let mut store = store(&state);
@@ -1488,7 +1515,7 @@ fn check_suggestion(store: &Store, part: &Part, shared: bool) -> Result<()> {
         id => store.catalog(id)?.map(|c| c.licence).unwrap_or_default(),
     };
     let gated = Part { licence: if part.licence.trim().is_empty() { licence } else { part.licence.clone() }, ..part.clone() };
-    let mut problems = quality::problems(&gated, &store.manufacturers()?, shared);
+    let mut problems = quality::problems_with(&gated, &store.manufacturers()?, shared, store.makers());
     problems.extend(parts_folder::check_unwritten(std::slice::from_ref(part)).map_err(bad)?.into_iter().map(|(_, f)| f.finding.message));
     if !problems.is_empty() {
         return Err(bad(format!("part '{}': {}", part.number, problems.join("; "))));

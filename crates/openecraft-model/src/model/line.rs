@@ -194,6 +194,11 @@ impl Cable {
         c
     }
 
+    /// The ids of the shields of this cable, each with that of the same shield in its copy `copy`.
+    pub fn shields_in<'a>(&'a self, copy: &'a Cable) -> impl Iterator<Item = (u64, u64)> + 'a {
+        self.shields.iter().zip(&copy.shields).map(|(from, to)| (from.id, to.id))
+    }
+
     /// Gives the rows and shields whose id `renew` names the ids `id()` gives; a group shield
     /// follows its cores.
     pub fn renew_ids(&mut self, mut renew: impl FnMut(u64) -> bool, mut id: impl FnMut() -> u64) {
@@ -309,6 +314,19 @@ pub fn carried(cables: &[Cable], current: impl Fn(&str, &str, ConnectionKey) -> 
         }
     }
     out
+}
+
+impl super::Page {
+    /// Gives the shield points of the page, switched off or not, the shield `new` names for the one they have.
+    pub fn map_shields(&mut self, new: impl Fn(u64) -> u64) {
+        let off = self.switched_off.iter_mut().filter_map(|off| match &mut off.item {
+            super::options::Item::Symbol(s) => Some(&mut **s),
+            _ => None,
+        });
+        for s in self.symbols.iter_mut().chain(off).filter(|s| s.shield != 0) {
+            s.shield = new(s.shield);
+        }
+    }
 }
 
 impl Project {
