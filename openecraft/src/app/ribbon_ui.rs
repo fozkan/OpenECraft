@@ -209,6 +209,25 @@ impl App {
                 if icons::button(ui, Icon::Help, tr("Help")).clicked() {
                     self.run(&ui.ctx().clone(), Cmd::Help);
                 }
+                if !self.ribbon_window {
+                    ui.separator();
+                    for (cmd, on_icon, off_icon) in [
+                        (Cmd::ToggleRightPanel, Icon::PanelRight, Icon::PanelRightOff),
+                        (Cmd::ToggleBottomPanel, Icon::PanelBottom, Icon::PanelBottomOff),
+                        (Cmd::ToggleLeftPanel, Icon::PanelLeft, Icon::PanelLeftOff),
+                    ] {
+                        let def = commands::def(cmd);
+                        let on = self.cmd_checked(cmd).unwrap_or(false);
+                        let enabled = self.cmd_enabled(cmd);
+                        let keys = self.editor.shortcuts.cmd_text(cmd);
+                        let tip = if keys.is_empty() { tr(def.title).to_string() } else { format!("{} ({keys})", tr(def.title)) };
+                        let r = ui.add_enabled_ui(enabled, |ui| icons::button(ui, if on { on_icon } else { off_icon }, &tip)).inner;
+                        if r.clicked() {
+                            r.surrender_focus();
+                            self.run(&ui.ctx().clone(), cmd);
+                        }
+                    }
+                }
             });
         });
     }

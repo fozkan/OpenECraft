@@ -157,6 +157,8 @@ pub struct App {
     raise: Option<Pane>,
     /// The pane hidden to an edge shown over the dock (`edge_tabs_ui`).
     peek: crate::dock::Peek,
+    /// Side-panel visibility state (manual toggles and document-driven auto-hiding).
+    side_panels: crate::dock::SidePanels,
     /// The dock without the edge tabs, where a hidden pane shows.
     dock_rect: egui::Rect,
     /// The window of panes to bring to the front.
@@ -749,6 +751,7 @@ impl App {
             panes_before: Vec::new(),
             raise: None,
             peek: crate::dock::Peek::default(),
+            side_panels: crate::dock::SidePanels::default(),
             dock_rect: egui::Rect::NOTHING,
             raise_window: None,
             cross: cross_select_ui::CrossState::default(),
@@ -2204,6 +2207,9 @@ impl App {
         crate::dock::show(&mut self.dock, pane);
         if pane.is_document() {
             self.active_doc = pane;
+            self.side_panels.sync(&mut self.dock, &self.shell.panel_auto_hide);
+        } else {
+            self.side_panels.reveal_pane(&mut self.dock, pane);
         }
         self.active_pane = Some(pane);
     }
@@ -2244,6 +2250,7 @@ impl App {
     }
 
     fn swap_workspace(&mut self, w: Workspace) {
+        self.side_panels.restore(&mut self.dock);
         let tree = self.docks.remove(&w).unwrap_or_else(|| crate::dock::default_tree_for(w));
         let old = std::mem::replace(&mut self.dock, tree);
         self.docks.insert(self.workspace, old);
@@ -2264,6 +2271,8 @@ impl App {
     /// Puts the panes of the current workspace back at their default places and closes
     /// its floating panes.
     pub(super) fn reset_layout(&mut self) {
+        self.side_panels.restore(&mut self.dock);
+        self.shell.panel_auto_hide = crate::dock::PanelAutoHide::default();
         let mut side = self.take_side();
         // The windows of the projects stay open: closing one closes its project.
         let projects = side.windows.take_projects();

@@ -178,6 +178,8 @@ pub struct ShellState {
     pub docks: Vec<(String, String)>,
     /// Panes the user floated or docked against their default (current workspace).
     pub placement: crate::dock::Placement,
+    /// Per-document overrides for automatic left/right side-panel hiding.
+    pub panel_auto_hide: crate::dock::PanelAutoHide,
     /// The pages of the second pages (number, page id).
     pub page_views: Vec<(u32, u64)>,
     /// The id of the page shown when the editor ended (0: none), shown again at the start
@@ -289,6 +291,7 @@ impl Default for ShellState {
             workspace: "schematic".into(),
             docks: Vec::new(),
             placement: crate::dock::Placement::default(),
+            panel_auto_hide: crate::dock::PanelAutoHide::default(),
             page_views: Vec::new(),
             last_page: 0,
             open_dialogs: Vec::new(),

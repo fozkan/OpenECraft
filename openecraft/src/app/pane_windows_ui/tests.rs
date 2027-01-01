@@ -278,8 +278,8 @@ fn the_cycle_key_visits_every_pane() {
     // A pane in a window of its own, one floating, one hidden to an edge, tabs behind others.
     app.run(&ctx, Cmd::View3dInWindow);
     app.open_in_window(Pane::Library);
-    app.show_pane(Pane::Tool(ToolPane::Reports));
-    assert!(app.floating.contains(&Pane::Tool(ToolPane::Reports)));
+    app.show_pane(Pane::Tool(ToolPane::Cables));
+    assert!(app.floating.contains(&Pane::Tool(ToolPane::Cables)));
     app.active_pane = Some(Pane::Properties);
     app.run(&ctx, Cmd::HidePane);
     assert!(app.shell.hidden.contains(Pane::Properties));
@@ -319,7 +319,7 @@ fn the_cycle_key_visits_every_pane() {
     }
     assert_eq!(seen.len(), open.len());
     assert!(seen.contains(&Pane::Navigator(LeftTab::Review)), "a tab behind others");
-    assert!(seen.contains(&Pane::Library) && seen.contains(&Pane::Properties) && seen.contains(&Pane::Tool(ToolPane::Reports)));
+    assert!(seen.contains(&Pane::Library) && seen.contains(&Pane::Properties) && seen.contains(&Pane::Tool(ToolPane::Cables)));
 
     // Back again: the pane before.
     let at = app.active_pane;
@@ -500,10 +500,10 @@ fn the_tab_keys_leave_the_page_alone_while_a_floating_pane_is_in_use() {
     app.active_pane = Some(Pane::Page);
     assert!(app.cmd_enabled(Cmd::NextTab));
 
-    let reports = Pane::Tool(ToolPane::Reports);
-    app.show_pane(reports);
-    assert!(app.floating.contains(&reports));
-    app.active_pane = Some(reports);
+    let cables = Pane::Tool(ToolPane::Cables);
+    app.show_pane(cables);
+    assert!(app.floating.contains(&cables));
+    app.active_pane = Some(cables);
     assert!(!app.cmd_enabled(Cmd::NextTab), "a floating pane has no tabs");
 
     app.active_pane = Some(Pane::Properties);

@@ -156,6 +156,9 @@ impl App {
             Cmd::NextPageTab | Cmd::PreviousPageTab | Cmd::ClosePageTab => self.page_tabs.len() > 1,
             Cmd::HidePane => self.hide_target().is_some(),
             Cmd::DockPane => self.dock_target().is_some(),
+            Cmd::ToggleLeftPanel => self.side_panels.has_edge(&self.dock, crate::dock::Edge::Left),
+            Cmd::ToggleBottomPanel => self.side_panels.has_edge(&self.dock, crate::dock::Edge::Bottom),
+            Cmd::ToggleRightPanel => self.side_panels.has_edge(&self.dock, crate::dock::Edge::Right),
             Cmd::LayoutDoorInside | Cmd::LayoutDoor | Cmd::LayoutFront => self.panel_ui.view == crate::panel_ui::View::Front && !self.panel_ui.in_room,
             Cmd::LayoutWalls => self.panel_ui.view != crate::panel_ui::View::ThreeD,
             Cmd::LayoutPlanes => self.panel_ui.view != crate::panel_ui::View::ThreeD && !self.panel_ui.in_room,
@@ -446,6 +449,9 @@ impl App {
             Cmd::MountingTagLegend => self.mounting_page().is_some() && self.mounting_view_state(|v| !v.own_tags).is_none_or(|numbers| numbers),
             Cmd::ModelViewSection => self.session.prj.pages.get(self.session.page).is_some_and(|pg| matches!(pg.kind, PageKind::Model(_)) && pg.model.section.is_some()),
             Cmd::ModelViewExplode => self.session.prj.pages.get(self.session.page).is_some_and(|pg| matches!(pg.kind, PageKind::Model(_)) && pg.model.explode != 0.0),
+            Cmd::ToggleLeftPanel => self.side_panels.is_edge_visible(&self.dock, crate::dock::Edge::Left),
+            Cmd::ToggleBottomPanel => self.side_panels.is_edge_visible(&self.dock, crate::dock::Edge::Bottom),
+            Cmd::ToggleRightPanel => self.side_panels.is_edge_visible(&self.dock, crate::dock::Edge::Right),
             _ => return None,
         };
         Some(on)
@@ -1103,6 +1109,15 @@ impl App {
                 if let Some(p) = self.dock_target() {
                     self.dock_hidden(p);
                 }
+            }
+            Cmd::ToggleLeftPanel => {
+                self.side_panels.toggle(&mut self.dock, crate::dock::Edge::Left);
+            }
+            Cmd::ToggleBottomPanel => {
+                self.side_panels.toggle(&mut self.dock, crate::dock::Edge::Bottom);
+            }
+            Cmd::ToggleRightPanel => {
+                self.side_panels.toggle(&mut self.dock, crate::dock::Edge::Right);
             }
             Cmd::NextPageTab | Cmd::PreviousPageTab => self.cycle_page_tab(cmd == Cmd::NextPageTab),
             Cmd::ClosePageTab => {

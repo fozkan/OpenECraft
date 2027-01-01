@@ -30,6 +30,8 @@ pub enum PaneRequest {
     Back(Pane),
     /// To a tab on its edge of the dock.
     Hide(Pane),
+    /// Per-document override of whether the left or right side panel auto-hides while active.
+    AutoHideSide(Pane, dock::Edge, bool),
 }
 
 

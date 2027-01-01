@@ -342,6 +342,8 @@ Automatic places	Otomatik yerler
 Automatic: as the drawing decides; Never: no cross references; Always: also those the function beside it of the same device shows	Otomatik: çizime göre; Hiçbir zaman: çapraz referans yok; Her zaman: aynı cihazın yanındaki fonksiyonun gösterdikleri de
 Automatic: horizontal where the tag fits its device, else vertical, else a number of the legend	Otomatik: etiket cihazına sığıyorsa yatay, sığmıyorsa dikey, o da olmazsa lejant numarası
 Automatic: {}	Otomatik: {}
+Automatically hide the left side panel while this pane is active	Bu panel aktifken sol yan paneli otomatik gizle
+Automatically hide the right side panel while this pane is active	Bu panel aktifken sağ yan paneli otomatik gizle
 Avoid:	Kaçın:
 Back	Geri
 Back to its automatic place	Otomatik yerine geri al
@@ -385,6 +387,7 @@ Bottom edges	Alt kenarlar
 Bottom left	Sol alt
 Bottom left corner	Sol alt köşe
 Bottom of the enclosure (without plinth) above the floor; heights are checked when it is known or the enclosure stands on a plinth	Panonun (kaide hariç) alt kenarının zeminden yüksekliği; bu değer biliniyorsa veya pano bir kaide üzerinde duruyorsa yükseklikler kontrol edilir
+Bottom panel	Alt panel
 Bottom right	Sağ alt
 Bottom right corner	Sağ alt köşe
 Boundary	Sınır
@@ -1366,7 +1369,9 @@ Heights above floor (IEC 60204-1)	Zeminden yükseklikler (IEC 60204-1)
 Held while clicking, moving or scrolling. Ctrl is Cmd on macOS.	Tıklarken, taşırken veya kaydırırken basılı tutulur. macOS'ta Ctrl, Cmd'dir.
 Help	Yardım
 Hide PV modules	PV modüllerini gizle
+Hide left panel	Sol paneli gizle
 Hide pane to edge	Paneli kenara gizle
+Hide right panel	Sağ paneli gizle
 Hide the Discord button (shown again in Settings › Appearance)	Discord düğmesini gizle (Ayarlar › Görünüş altında yeniden gösterilir)
 Hide the details, the buttons and the note	Ayrıntıları, düğmeleri ve notu gizle
 Hide the groups you do not need and put the commands you use most into own groups.	İhtiyacınız olmayan grupları gizleyin, en çok kullandığınız komutları kendi gruplarınıza koyun.
@@ -1614,6 +1619,7 @@ Left edges	Sol kenarlar
 Left leaf	Sol kanat
 Left or top end	Sol veya üst uç
 Left out when it is empty in every row	Her satırda boşsa atlanır
+Left panel	Sol panel
 Legend at the right	Lejant sağda
 Legend plates	Etiket plakaları
 Legend plates (door devices)	Tanıtım plakaları (kapı cihazları)
@@ -2696,6 +2702,7 @@ Right click for more	Daha fazlası için sağ tıklayın
 Right edges	Sağ kenarlar
 Right neighbour	Sağ komşu
 Right or bottom end	Sağ veya alt uç
+Right panel	Sağ panel
 Right-click the route to add a control point, then drag it	Ara nokta eklemek için güzergâha sağ tıklayın, ardından sürükleyin
 Risers	Rıhtlar
 Rod holder	Çubuk tutucu
@@ -2980,6 +2987,9 @@ Shows a second page of the project on the right of the page, with its own zoom; 
 Shows all rooms of the level in the lighting view	Seviyenin tüm odalarını aydınlatma görünümünde gösterir
 Shows and changes only the selected elements of one kind	Yalnızca seçili elemanlardan bir türdekileri gösterir ve değiştirir
 Shows it in the other view: the panel layout or the schematic	Onu diğer görünümde gösterir: pano yerleşimi veya şema
+Shows or hides the bottom panel	Alt paneli gösterir veya gizler
+Shows or hides the left side panel	Sol yan paneli gösterir veya gizler
+Shows or hides the right side panel	Sağ yan paneli gösterir veya gizler
 Shows the 3D view of the panel layout in a window of its own, to move to another monitor and maximize	Pano yerleşiminin 3B görünümünü başka bir monitöre taşınıp büyütülebilen ayrı bir pencerede gösterir
 Shows the differences of your version to the open project; selected ones can be taken over	Sürümünüzün açık projeden farklarını gösterir; seçilenler alınabilir
 Shows the escape route in the lighting view	Kaçış yolunu aydınlatma görünümünde gösterir
@@ -3758,6 +3768,7 @@ Wheel: zoom · drag: move · click on a room: its floor plan	Tekerlek: yakınla�
 Wheel: zoom · drag: move · click on a room: its floor plan · drag a corner of the plot boundary	Tekerlek: yakınlaştır · sürükle: taşı · odaya tıkla: kat planı · arsa sınırının köşesini sürükle
 Wheel: zoom · right click: cancel · graphics snap to 0.5 mm, connection points to the 4 mm grid	Tekerlek: yakınlaştır · sağ tık: iptal · grafikler 0,5 mm'ye, bağlantı noktaları 4 mm ızgaraya yaslanır
 When it differs from the page	Sayfadan farklı olduğunda
+When {} is active	{} aktifken
 Where	Konum
 Where it is on its way; drag to put it there by hand	Yolu üzerinde bulunduğu yer; elle oraya getirmek için sürükleyin
 Where neither wire has a termination chosen for it	Hiçbir tel için sonlandırma seçilmemişse

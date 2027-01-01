@@ -219,11 +219,17 @@ pub enum Icon {
     FitContents,
     WrapText,
     ClearSort,
+    PanelLeft,
+    PanelLeftOff,
+    PanelBottom,
+    PanelBottomOff,
+    PanelRight,
+    PanelRightOff,
 }
 
 impl Icon {
     /// Every icon, for the tests.
-    pub const ALL: [Icon; 205] = [
+    pub const ALL: [Icon; 211] = [
         Icon::File, Icon::FileNew, Icon::SchematicPage, Icon::FolderOpen, Icon::Save, Icon::SaveAs, Icon::Download, Icon::Upload, Icon::Print, Icon::Template,
         Icon::Info, Icon::Settings, Icon::Help, Icon::Quit, Icon::Home, Icon::Undo, Icon::Redo, Icon::Cut, Icon::Copy, Icon::Paste,
         Icon::Delete, Icon::Rotate, Icon::Mirror, Icon::Align, Icon::Distribute, Icon::Move, Icon::MultiCopy, Icon::Find, Icon::Select,
@@ -274,6 +280,12 @@ impl Icon {
         Icon::FitContents,
         Icon::WrapText,
         Icon::ClearSort,
+        Icon::PanelLeft,
+        Icon::PanelLeftOff,
+        Icon::PanelBottom,
+        Icon::PanelBottomOff,
+        Icon::PanelRight,
+        Icon::PanelRightOff,
     ];
 
     /// The path of the icon (see the module documentation).
@@ -293,6 +305,12 @@ impl Icon {
             Icon::Settings => "C 8 8 2.3 ; C 8 8 4.8 ; M 8 1.5 8 3.2 ; M 8 12.8 8 14.5 ; M 1.5 8 3.2 8 ; M 12.8 8 14.5 8 ; M 3.4 3.4 4.6 4.6 ; M 11.4 11.4 12.6 12.6 ; M 3.4 12.6 4.6 11.4 ; M 11.4 4.6 12.6 3.4",
             Icon::SplitRight => "R 1.5 2.5 13 11 ; M 8 2.5 8 13.5",
             Icon::SplitDown => "R 1.5 2.5 13 11 ; M 1.5 8 14.5 8",
+            Icon::PanelLeft => "R 1.5 2.5 13 11 ; F 1.5 2.5 5.5 2.5 5.5 13.5 1.5 13.5",
+            Icon::PanelLeftOff => "R 1.5 2.5 13 11 ; M 5.5 2.5 5.5 13.5",
+            Icon::PanelBottom => "R 1.5 2.5 13 11 ; F 1.5 9.5 14.5 9.5 14.5 13.5 1.5 13.5",
+            Icon::PanelBottomOff => "R 1.5 2.5 13 11 ; M 1.5 9.5 14.5 9.5",
+            Icon::PanelRight => "R 1.5 2.5 13 11 ; F 10.5 2.5 14.5 2.5 14.5 13.5 10.5 13.5",
+            Icon::PanelRightOff => "R 1.5 2.5 13 11 ; M 10.5 2.5 10.5 13.5",
             Icon::FullScreen => "M 1.5 5.5 1.5 1.5 5.5 1.5 ; M 10.5 1.5 14.5 1.5 14.5 5.5 ; M 14.5 10.5 14.5 14.5 10.5 14.5 ; M 5.5 14.5 1.5 14.5 1.5 10.5 ; M 1.5 1.5 6 6 ; M 14.5 1.5 10 6 ; M 14.5 14.5 10 10 ; M 1.5 14.5 6 10",
             Icon::Windows => "R 1.5 6 9 8 ; M 5.5 6 5.5 2 14.5 2 14.5 10 10.5 10",
             Icon::Assistant => "P 2 2.5 14 2.5 14 11 8 11 4.5 14 4.5 11 2 11 ; F 8 3.8 8.8 6 11 6.8 8.8 7.6 8 9.8 7.2 7.6 5 6.8 7.2 6",

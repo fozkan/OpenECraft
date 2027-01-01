@@ -526,6 +526,8 @@ Automatic: as the drawing decides; Never: no cross references; Always: also thos
 Automatic: as the part says – its tech data \"Distribution board overview: Show\" or \"Hide\", else its functions (protective, residual current, surge protective and arc fault detection devices, switches on the mains of a board)	Automatisch: wie das Bauteil sagt – seine technischen Daten „Distribution board overview: Show“ oder „Hide“, sonst seine Funktionen (Schutz-, Fehlerstrom-, Überspannungsschutz- und Brandschutzschalter, Schalter an der Einspeisung eines Verteilers)	Automatique : comme l'indique l'article – ses données techniques « Distribution board overview: Show » ou « Hide », sinon ses fonctions (appareils de protection, différentiels, parafoudres et détecteurs d'arc, interrupteurs sur l'arrivée d'un tableau)	Automático: según el artículo – sus datos técnicos «Distribution board overview: Show» o «Hide», si no sus funciones (aparatos de protección, diferenciales, protectores contra sobretensiones y detectores de arco, interruptores en la acometida de un cuadro)
 Automatic: horizontal where the tag fits its device, else vertical, else a number of the legend	Automatisch: waagerecht, wo das Kennzeichen auf sein Gerät passt, sonst senkrecht, sonst eine Nummer der Legende	Automatique : horizontal si le repère tient sur son appareil, sinon vertical, sinon un numéro de la légende	Automático: horizontal donde el identificador cabe en su aparato, si no vertical, si no un número de la leyenda
 Automatic: {}	Automatisch: {}	Automatique : {}	Automático: {}
+Automatically hide the left side panel while this pane is active	Blendet die linke Seitenleiste automatisch aus, solange dieses Fenster aktiv ist	Masque automatiquement le panneau gauche lorsque ce panneau est actif	Oculta automáticamente el panel izquierdo mientras este panel está activo
+Automatically hide the right side panel while this pane is active	Blendet die rechte Seitenleiste automatisch aus, solange dieses Fenster aktiv ist	Masque automatiquement le panneau droit lorsque ce panneau est actif	Oculta automáticamente el panel derecho mientras este panel está activo
 AutomationML (PLC hardware)	AutomationML (SPS-Hardware)	AutomationML (matériel API)	AutomationML (hardware del PLC)
 Avoid:	Meiden:	Éviter :	Evitar:
 Back	Zurück	Retour	Atrás
@@ -588,6 +590,7 @@ Bottom edges	Untere Kanten	Bords inférieurs	Bordes inferiores
 Bottom left	Unten links	En bas à gauche	Abajo a la izquierda
 Bottom left corner	Linke untere Ecke	Coin inférieur gauche	Esquina inferior izquierda
 Bottom of the enclosure (without plinth) above the floor; heights are checked when it is known or the enclosure stands on a plinth	Unterkante des Gehäuses (ohne Sockel) über dem Boden; die Höhen werden geprüft, wenn sie bekannt ist oder das Gehäuse auf einem Sockel steht	Bas de l'armoire (sans socle) au-dessus du sol ; les hauteurs sont contrôlées si elle est connue ou si l'armoire repose sur un socle	Parte inferior del armario (sin zócalo) sobre el suelo; las alturas se comprueban si se conoce o si el armario está sobre un zócalo
+Bottom panel	Unterer Bereich	Panneau inférieur	Panel inferior
 Bottom right	Unten rechts	En bas à droite	Abajo a la derecha
 Bottom right corner	Rechte untere Ecke	Coin inférieur droit	Esquina inferior derecha
 Boundary	Grenze	Limite	Límite
@@ -2050,7 +2053,9 @@ Hide	Ausblenden	Masquer	Ocultar
 Hide PV modules	PV-Module ausblenden	Masquer les modules photovoltaïques	Ocultar los módulos fotovoltaicos
 Hide all duct covers	Alle Deckel ausblenden	Masquer tous les couvercles de goulotte	Ocultar todas las tapas de canaleta
 Hide ceiling	Decke ausblenden	Masquer le plafond	Ocultar el techo
+Hide left panel	Linke Seitenleiste ausblenden	Masquer le panneau gauche	Ocultar panel izquierdo
 Hide pane to edge	Fenster an den Rand ausblenden	Masquer le panneau sur le bord	Ocultar panel en el borde
+Hide right panel	Rechte Seitenleiste ausblenden	Masquer le panneau droit	Ocultar panel derecho
 Hide the Discord button (shown again in Settings › Appearance)	Discord-Schaltfläche ausblenden (wieder einblenden unter Einstellungen › Erscheinungsbild)	Masquer le bouton Discord (réaffiché dans Paramètres › Apparence)	Ocultar el botón de Discord (se vuelve a mostrar en Ajustes › Apariencia)
 Hide the details, the buttons and the note	Die Einzelheiten, die Schaltflächen und die Notiz ausblenden	Masquer les détails, les boutons et la note	Ocultar los detalles, los botones y la nota
 Hide the groups you do not need and put the commands you use most into own groups.	Nicht benötigte Gruppen ausblenden und die meistgenutzten Befehle in eigene Gruppen legen.	Masquez les groupes inutiles et placez les commandes les plus utilisées dans vos propres groupes.	Oculte los grupos que no necesita y ponga los comandos que más usa en grupos propios.
@@ -2391,6 +2396,7 @@ Left leaf	Linker Flügel	Vantail gauche	Hoja izquierda
 Left or top end	Linkes oder oberes Ende	Extrémité gauche ou supérieure	Extremo izquierdo o superior
 Left out when it is empty in every row	Weggelassen, wenn sie in jeder Zeile leer ist	Omise quand elle est vide dans chaque ligne	Se omite cuando está vacía en todas las filas
 Left out: {}	Ausgelassen: {}	Omis : {}	Omitido: {}
+Left panel	Linke Seitenleiste	Panneau gauche	Panel izquierdo
 Legend	Legende	Légende	Leyenda
 Legend at the right	Legende rechts	Légende à droite	Leyenda a la derecha
 Legend plates	Bezeichnungsschilder	Plaques indicatrices	Placas de leyenda
@@ -3933,6 +3939,7 @@ Right click for more	Rechtsklick für mehr	Clic droit pour plus	Clic derecho par
 Right edges	Rechte Kanten	Bords droits	Bordes derechos
 Right neighbour	Rechter Nachbar	Voisine de droite	Vecino derecho
 Right or bottom end	Rechtes oder unteres Ende	Extrémité droite ou inférieure	Extremo derecho o inferior
+Right panel	Rechte Seitenleiste	Panneau droit	Panel derecho
 Right-click the route to add a control point, then drag it	Rechtsklick auf die Verlegung fügt einen Stützpunkt hinzu, dann ziehen	Clic droit sur le tracé pour ajouter un point de passage, puis faites-le glisser	Clic derecho en el recorrido para añadir un punto de paso y luego arrástrelo
 Risers	Steigungen	Contremarches	Contrahuellas
 Rod holder	Stangenhalter	Support de tige	Soporte de punta
@@ -4322,6 +4329,9 @@ Shows all rooms of the level in the lighting view	Zeigt alle Räume der Etage in
 Shows and changes only the selected elements of one kind	Zeigt und ändert nur die ausgewählten Elemente einer Art	Affiche et modifie seulement les éléments sélectionnés d'un type	Muestra y cambia solo los elementos seleccionados de un tipo
 Shows in the Git pane how far the branch is ahead of its upstream branch and behind it, to fetch, pull and push (desktop only)	Zeigt im Git-Fenster, wie weit der Zweig vor und hinter seinem Upstream-Branch liegt, für Fetch, Pull und Push (nur Desktop)	Montre dans le volet Git l'avance et le retard de la branche sur sa branche amont, pour le fetch, le pull et le push (bureau uniquement)	Muestra en el panel Git cuánto está la rama por delante y por detrás de su rama upstream, para hacer fetch, pull y push (solo escritorio)
 Shows it in the other view: the panel layout or the schematic	Zeigt es in der anderen Ansicht: im Schaltschrankaufbau oder im Schaltplan	Le montre dans l'autre vue : l'implantation d'armoire ou le schéma	Lo muestra en la otra vista: el diseño del armario o el esquema
+Shows or hides the bottom panel	Zeigt den unteren Bereich an oder blendet ihn aus	Affiche ou masque le panneau inférieur	Muestra u oculta el panel inferior
+Shows or hides the left side panel	Zeigt die linke Seitenleiste an oder blendet sie aus	Affiche ou masque le panneau gauche	Muestra u oculta el panel izquierdo
+Shows or hides the right side panel	Zeigt die rechte Seitenleiste an oder blendet sie aus	Affiche ou masque le panneau droit	Muestra u oculta el panel derecho
 Shows the 3D view of the panel layout in a window of its own, to move to another monitor and maximize	Zeigt die 3D-Ansicht des Schaltschrankaufbaus in einem eigenen Programmfenster, das auf einen anderen Monitor verschoben und maximiert werden kann	Affiche la vue 3D de l'implantation d'armoire dans sa propre fenêtre, à déplacer sur un autre écran et à agrandir	Muestra la vista 3D del montaje del armario en una ventana propia, para moverla a otro monitor y maximizarla
 Shows the branch and compares it with its start; to merge it, go back to the project	Zeigt den Zweig und vergleicht ihn mit seinem Beginn; zum Zusammenführen kehren Sie zum Projekt zurück	Affiche la branche et la compare à son début ; pour la fusionner, revenez au projet	Muestra la rama y la compara con su inicio; para fusionarla, vuelva al proyecto
 Shows the branches of the project folder's git repository in the Git pane, to create one, switch to it or delete it (desktop only)	Zeigt im Git-Fenster die Zweige des git-Repositorys des Projektordners, um einen zu erzeugen, zu ihm zu wechseln oder ihn zu löschen (nur Desktop)	Montre dans le volet Git les branches du dépôt git du dossier de projet, pour en créer une, y passer ou la supprimer (bureau uniquement)	Muestra en el panel Git las ramas del repositorio git de la carpeta del proyecto, para crear una, cambiar a ella o eliminarla (solo escritorio)
@@ -5558,6 +5568,7 @@ Wheel: zoom · drag: move · click on a room: its floor plan · drag a corner of
 Wheel: zoom · right click: cancel · graphics snap to 0.5 mm, connection points to the 4 mm grid	Mausrad: Zoom · Rechtsklick: abbrechen · Grafik rastet auf 0,5 mm ein, Anschlusspunkte auf das 4-mm-Raster	Molette : zoom · clic droit : annuler · les graphiques s'alignent sur 0,5 mm, les points de connexion sur la grille de 4 mm	Rueda: zoom · clic derecho: cancelar · los gráficos se ajustan a 0,5 mm, los puntos de conexión a la cuadrícula de 4 mm
 When another user changed a part of the last step: takes back what nobody else changed	Wenn ein anderer Benutzer einen Teil des letzten Schritts geändert hat: nimmt zurück, was sonst niemand geändert hat	Quand un autre utilisateur a modifié une partie de la dernière étape : annule ce que personne d'autre n'a modifié	Cuando otro usuario cambió una parte del último paso: deshace lo que nadie más cambió
 When it differs from the page	Wenn sie von der Seite abweicht	Si elle diffère de la page	Si difiere de la página
+When {} is active	Wenn {} aktiv ist	Lorsque {} est actif	Cuando {} está activo
 Where	Lage	Emplacement	Ubicación
 Where it is on its way; drag to put it there by hand	Wo sie auf ihrem Weg ist; ziehen, um sie von Hand dorthin zu stellen	Où il se trouve sur sa course ; faire glisser pour l'y placer à la main	Dónde está en su recorrido; arrastrar para ponerlo ahí a mano
 Where neither wire has a termination chosen for it	Wo für keine der beiden Leitungen ein Abschluss gewählt ist	Là où aucun des deux fils n'a de terminaison choisie	Donde ninguno de los dos cables tiene una terminación elegida

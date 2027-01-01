@@ -228,11 +228,30 @@ impl ToolPane {
         matches!(self, ToolPane::Find | ToolPane::ProjectServer | ToolPane::Vault | ToolPane::Plugins | ToolPane::Assistant | ToolPane::Simulation | ToolPane::PlcProgram | ToolPane::Lighting | ToolPane::PageProperties)
     }
 
+    /// Full-page editors with their own toolbars and properties (`SymbolEditor`, `Forms`,
+    /// `ReportDesigner`): they open docked beside the page.
+    pub fn is_full_page_editor(self) -> bool {
+        matches!(self, ToolPane::SymbolEditor | ToolPane::Forms | ToolPane::ReportDesigner)
+    }
+
     /// Tools open as floating windows, so that it is clear what a button opened; the
-    /// welcome page (a document beside the page), the find results, the AI assistant (beside the page it works on) and the page
-    /// properties (a tab beside the properties, following the chosen page) open docked.
+    /// welcome page (a document beside the page), reports, edit in table, the data
+    /// portal, full-page editors (symbol editor, title-block / form editor, report
+    /// designer), the find results, the AI assistant (beside the page it works on) and
+    /// the page properties (a tab beside the properties, following the chosen page) open
+    /// docked.
     pub fn floats(self) -> bool {
-        !matches!(self, ToolPane::Start | ToolPane::Find | ToolPane::Assistant | ToolPane::PageProperties)
+        !self.is_full_page_editor()
+            && !matches!(
+                self,
+                ToolPane::Start
+                    | ToolPane::Reports
+                    | ToolPane::Tables
+                    | ToolPane::DataPortal
+                    | ToolPane::Find
+                    | ToolPane::Assistant
+                    | ToolPane::PageProperties
+            )
     }
 
     /// Size of the tool's window when it opens.
@@ -322,6 +341,31 @@ impl Pane {
     /// The pane opens as a window unless the user docked it.
     pub fn floats(self) -> bool {
         matches!(self, Pane::Tool(t) if t.floats())
+    }
+
+    /// A docked full-page editor that brings its own tools and properties.
+    pub fn is_full_page_editor(self) -> bool {
+        matches!(self, Pane::Tool(t) if t.is_full_page_editor())
+    }
+
+    /// Whether the left side panel (Pages / navigators) belongs to this document.
+    /// Wide editors and full-width tables/catalogs (Symbol editor, Forms, Edit in table,
+    /// Data portal) temporarily hide the left side panel while active.
+    pub fn uses_left_panel(self) -> bool {
+        !matches!(
+            self,
+            Pane::Tool(ToolPane::SymbolEditor | ToolPane::Forms | ToolPane::Tables | ToolPane::DataPortal)
+        )
+    }
+
+    /// Whether the right side panel (Insert center, properties, layout properties, …)
+    /// belongs to this document. Docked center documents that do not use it temporarily
+    /// hide the right side panel while active.
+    pub fn uses_right_panel(self) -> bool {
+        matches!(
+            self,
+            Pane::Page | Pane::PageView(_) | Pane::Project(_) | Pane::LayoutView | Pane::LightingView | Pane::WiringWorkbench
+        )
     }
 
     /// The page or a second page: a page of the project in front, edited there.
@@ -888,6 +932,296 @@ fn container_for(tree: &Tree<Pane>, pane: Pane) -> Option<TileId> {
     None
 }
 
+/// Per-document overrides of which side panels hide automatically while that document is
+/// active (`Edge::Left` / `Edge::Right`). Only entries that differ from the built-in
+/// defaults (`Pane::uses_left_panel`, `Pane::uses_right_panel`) are stored.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct PanelAutoHide {
+    hide_left: Vec<Pane>,
+    show_left: Vec<Pane>,
+    hide_right: Vec<Pane>,
+    show_right: Vec<Pane>,
+}
+
+impl PanelAutoHide {
+    /// Whether `edge` hides automatically while `pane` is the active document.
+    pub fn hides(&self, pane: Pane, edge: Edge) -> bool {
+        match edge {
+            Edge::Left => {
+                if self.hide_left.contains(&pane) {
+                    true
+                } else if self.show_left.contains(&pane) {
+                    false
+                } else {
+                    !pane.uses_left_panel()
+                }
+            }
+            Edge::Right => {
+                if self.hide_right.contains(&pane) {
+                    true
+                } else if self.show_right.contains(&pane) {
+                    false
+                } else {
+                    !pane.uses_right_panel()
+                }
+            }
+            Edge::Bottom => false,
+        }
+    }
+
+    /// Sets whether `edge` hides automatically while `pane` is active.
+    pub fn set(&mut self, pane: Pane, edge: Edge, hide: bool) {
+        let (hides, shows, default_hide) = match edge {
+            Edge::Left => (&mut self.hide_left, &mut self.show_left, !pane.uses_left_panel()),
+            Edge::Right => (&mut self.hide_right, &mut self.show_right, !pane.uses_right_panel()),
+            Edge::Bottom => return,
+        };
+        hides.retain(|p| *p != pane);
+        shows.retain(|p| *p != pane);
+        if hide != default_hide {
+            if hide { hides } else { shows }.push(pane);
+        }
+    }
+}
+
+/// Per-edge visibility state combining manual toggles and document-driven auto-hiding.
+#[derive(Clone, Debug, Default, PartialEq)]
+struct EdgeState {
+    manual: bool,
+    auto: bool,
+    auto_override: bool,
+    hidden: Vec<TileId>,
+}
+
+impl EdgeState {
+    fn wants_hidden(&self) -> bool {
+        self.manual || (self.auto && !self.auto_override)
+    }
+
+    fn apply(&mut self, tree: &mut Tree<Pane>, edge: Edge) -> bool {
+        let mut changed = false;
+        if self.wants_hidden() {
+            for id in edge_tiles(tree, edge) {
+                if tree.is_visible(id) {
+                    tree.set_visible(id, false);
+                    changed = true;
+                }
+                if !self.hidden.contains(&id) {
+                    self.hidden.push(id);
+                }
+            }
+        } else {
+            for id in self.hidden.drain(..) {
+                if tree.tiles.get(id).is_some() && !tree.is_visible(id) {
+                    tree.set_visible(id, true);
+                    changed = true;
+                }
+            }
+            for id in edge_tiles(tree, edge) {
+                if !tree.is_visible(id) {
+                    tree.set_visible(id, true);
+                    changed = true;
+                }
+            }
+        }
+        changed
+    }
+}
+
+/// Manages side-panel visibility across the left, right and bottom edges:
+/// - full-page editors ([`Pane::is_full_page_editor`]) auto-hide both the left and right
+///   side panels while active;
+/// - docked documents that do not use the right panel (`!Pane::uses_right_panel`) auto-hide
+///   the right side panel while active;
+/// - manual toggles (`ToggleLeftPanel`, `ToggleBottomPanel`, `ToggleRightPanel`) work
+///   independently and can override auto-hiding for the current visit, always preserving
+///   exact `Linear` shares in the tile tree.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct SidePanels {
+    left: EdgeState,
+    right: EdgeState,
+    bottom: EdgeState,
+    last_docs: Vec<Pane>,
+}
+
+fn contains_document(tree: &Tree<Pane>, tile_id: TileId) -> bool {
+    let mut stack = vec![tile_id];
+    while let Some(id) = stack.pop() {
+        match tree.tiles.get(id) {
+            Some(Tile::Pane(p)) if p.is_document() => return true,
+            Some(Tile::Container(c)) => stack.extend(c.children_vec()),
+            _ => {}
+        }
+    }
+    false
+}
+
+/// The non-document side subtrees on `edge` relative to the document area of `tree`.
+pub fn edge_tiles(tree: &Tree<Pane>, edge: Edge) -> Vec<TileId> {
+    let mut out = Vec::new();
+    for pane in panes(tree).into_iter().filter(|p| p.is_document()) {
+        let Some(mut cur) = find(tree, pane) else { continue };
+        while let Some(parent) = tree.tiles.parent_of(cur) {
+            if let Some(Tile::Container(Container::Linear(l))) = tree.tiles.get(parent) {
+                if let Some(idx) = l.children.iter().position(|&c| c == cur) {
+                    let slice = match (edge, l.dir) {
+                        (Edge::Left, LinearDir::Horizontal) => &l.children[..idx],
+                        (Edge::Right, LinearDir::Horizontal) => &l.children[idx + 1..],
+                        (Edge::Bottom, LinearDir::Vertical) => &l.children[idx + 1..],
+                        _ => &[],
+                    };
+                    for &sibling in slice {
+                        if !contains_document(tree, sibling) && !out.contains(&sibling) {
+                            out.push(sibling);
+                        }
+                    }
+                }
+            }
+            cur = parent;
+        }
+    }
+    out
+}
+
+fn reveal_ancestors(tree: &mut Tree<Pane>, mut id: TileId) -> Vec<TileId> {
+    let mut revealed = Vec::new();
+    loop {
+        if !tree.is_visible(id) {
+            tree.set_visible(id, true);
+            revealed.push(id);
+        }
+        let Some(parent) = tree.tiles.parent_of(id) else { break };
+        id = parent;
+    }
+    revealed
+}
+
+impl SidePanels {
+    fn edge(&self, edge: Edge) -> &EdgeState {
+        match edge {
+            Edge::Left => &self.left,
+            Edge::Right => &self.right,
+            Edge::Bottom => &self.bottom,
+        }
+    }
+
+    fn edge_mut(&mut self, edge: Edge) -> &mut EdgeState {
+        match edge {
+            Edge::Left => &mut self.left,
+            Edge::Right => &mut self.right,
+            Edge::Bottom => &mut self.bottom,
+        }
+    }
+
+    /// Whether `tree` has any side panel on `edge`.
+    pub fn has_edge(&self, tree: &Tree<Pane>, edge: Edge) -> bool {
+        !edge_tiles(tree, edge).is_empty()
+    }
+
+    /// Whether the side panel on `edge` is currently shown (`false` when absent or hidden).
+    pub fn is_edge_visible(&self, tree: &Tree<Pane>, edge: Edge) -> bool {
+        let tiles = edge_tiles(tree, edge);
+        !tiles.is_empty() && tiles.iter().any(|&id| tree.is_visible(id))
+    }
+
+    /// Whether the user manually hid `edge`.
+    pub fn is_manually_hidden(&self, edge: Edge) -> bool {
+        self.edge(edge).manual
+    }
+
+    /// Synchronizes side-panel visibility with the currently visible documents and user
+    /// auto-hide preferences. Returns `true` when any tile's visibility changed.
+    pub fn sync(&mut self, tree: &mut Tree<Pane>, prefs: &PanelAutoHide) -> bool {
+        let docs: Vec<Pane> = visible(tree).into_iter().filter(|p| p.is_document()).collect();
+        let docs_changed = docs != self.last_docs;
+        self.last_docs = docs.clone();
+        let hide_left = !docs.is_empty() && docs.iter().all(|p| prefs.hides(*p, Edge::Left));
+        let hide_right = !docs.is_empty() && docs.iter().all(|p| prefs.hides(*p, Edge::Right));
+        let mut changed = false;
+        for (edge, want_auto) in [(Edge::Left, hide_left), (Edge::Right, hide_right), (Edge::Bottom, false)] {
+            let st = self.edge_mut(edge);
+            if docs_changed || st.auto != want_auto {
+                st.auto = want_auto;
+                st.auto_override = false;
+            }
+            changed |= st.apply(tree, edge);
+        }
+        changed
+    }
+
+    /// Clears a manual hide on `edge` (used when the user explicitly unchecks auto-hide
+    /// in the active pane's menu so the panel reappears immediately).
+    pub fn clear_manual(&mut self, edge: Edge) {
+        let st = self.edge_mut(edge);
+        st.manual = false;
+        st.auto_override = false;
+    }
+
+    /// Toggles the visibility of `edge`, preserving shares and cooperating with auto-hide.
+    pub fn toggle(&mut self, tree: &mut Tree<Pane>, edge: Edge) -> bool {
+        if !self.has_edge(tree, edge) {
+            return false;
+        }
+        let currently_visible = self.is_edge_visible(tree, edge);
+        let st = self.edge_mut(edge);
+        if currently_visible {
+            if st.auto && st.auto_override {
+                st.auto_override = false;
+            } else {
+                st.manual = true;
+            }
+        } else {
+            st.manual = false;
+            if st.auto {
+                st.auto_override = true;
+            }
+        }
+        st.apply(tree, edge)
+    }
+
+    /// Restores every tile hidden by [`Self`] and clears all manual/auto state (for
+    /// workspace switches, layout resets and layout loads).
+    pub fn restore(&mut self, tree: &mut Tree<Pane>) {
+        for edge in [Edge::Left, Edge::Right, Edge::Bottom] {
+            let st = self.edge_mut(edge);
+            for id in st.hidden.drain(..) {
+                if tree.tiles.get(id).is_some() {
+                    tree.set_visible(id, true);
+                }
+            }
+            st.manual = false;
+            st.auto = false;
+            st.auto_override = false;
+        }
+        self.last_docs.clear();
+    }
+
+    /// Keeps an explicitly shown side pane visible without fighting back.
+    pub fn reveal_pane(&mut self, tree: &mut Tree<Pane>, pane: Pane) {
+        let Some(id) = find(tree, pane) else { return };
+        let mut chain = vec![id];
+        let mut cur = id;
+        while let Some(parent) = tree.tiles.parent_of(cur) {
+            chain.push(parent);
+            cur = parent;
+        }
+        let _ = reveal_ancestors(tree, id);
+        for edge in [Edge::Left, Edge::Right, Edge::Bottom] {
+            let on_edge = edge_tiles(tree, edge);
+            let hits = chain.iter().any(|c| on_edge.contains(c) || self.edge(edge).hidden.contains(c));
+            if hits {
+                let st = self.edge_mut(edge);
+                st.manual = false;
+                if st.auto {
+                    st.auto_override = true;
+                }
+                let _ = st.apply(tree, edge);
+            }
+        }
+    }
+}
+
 /// Shows a pane: makes it the active tab where it is, or adds it as a tab of the area it
 /// belongs to (navigators on the left, tools beside the page, …) if it was closed.
 pub fn show(tree: &mut Tree<Pane>, pane: Pane) {
@@ -911,6 +1245,9 @@ pub fn show(tree: &mut Tree<Pane>, pane: Pane) {
                 tree.root = Some(root);
             }
         }
+    }
+    if let Some(id) = find(tree, pane) {
+        let _ = reveal_ancestors(tree, id);
     }
     tree.make_active(|_, tile| matches!(tile, Tile::Pane(p) if *p == pane));
 }
@@ -1208,14 +1545,21 @@ pub fn truncate_label(text: &str, max: usize) -> String {
 }
 
 pub fn to_json(tree: &Tree<Pane>) -> String {
-    serde_json::to_string(tree).unwrap_or_default()
+    let mut tree = tree.clone();
+    for id in tree.tiles.tile_ids().collect::<Vec<_>>() {
+        tree.set_visible(id, true);
+    }
+    serde_json::to_string(&tree).unwrap_or_default()
 }
 
 /// A saved arrangement; `None` if it cannot be read, is empty or has a pane twice.
 pub fn from_json(text: &str) -> Option<Tree<Pane>> {
-    let tree: Tree<Pane> = serde_json::from_str(text).ok()?;
+    let mut tree: Tree<Pane> = serde_json::from_str(text).ok()?;
     let root = tree.root()?;
     tree.tiles.get(root)?;
+    for id in tree.tiles.tile_ids().collect::<Vec<_>>() {
+        tree.set_visible(id, true);
+    }
     let all: Vec<Pane> = tree.tiles.tiles().filter_map(|t| if let Tile::Pane(p) = t { Some(*p) } else { None }).collect();
     let unique = all.iter().all(|p| all.iter().filter(|q| *q == p).count() == 1);
     (unique && all.iter().any(|p| p.is_document())).then_some(tree)

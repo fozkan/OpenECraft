@@ -92,14 +92,14 @@ fn every_pane_is_in_one_section_of_the_panes_menu() {
 fn placement_and_floating_panes_belong_to_their_workspace() {
     let mut sides = Sides::default();
     let mut current = Side::default();
-    current.placement.set(Pane::Tool(ToolPane::Reports), false);
-    current.floating.push(Pane::Tool(ToolPane::Cables));
+    current.placement.set(Pane::Tool(ToolPane::Cables), false);
+    current.floating.push(Pane::Tool(ToolPane::Tables));
     sides.switch(Workspace::Schematic, Workspace::Panel, &mut current);
     assert_eq!(current, Side::default(), "nothing of the schematic workspace in the panel layout");
     current.floating.push(Pane::Tool(ToolPane::Parts));
     sides.switch(Workspace::Panel, Workspace::Schematic, &mut current);
-    assert!(!current.placement.floats(Pane::Tool(ToolPane::Reports)));
-    assert_eq!(current.floating, vec![Pane::Tool(ToolPane::Cables)]);
+    assert!(!current.placement.floats(Pane::Tool(ToolPane::Cables)));
+    assert_eq!(current.floating, vec![Pane::Tool(ToolPane::Tables)]);
     // Reset layout resets the current workspace only.
     current = Side::default();
     sides.switch(Workspace::Schematic, Workspace::Panel, &mut current);
@@ -165,18 +165,18 @@ fn the_welcome_page_is_a_document_beside_the_page() {
 #[test]
 fn tools_float_until_the_user_docks_them() {
     let mut placement = Placement::default();
-    assert!(placement.floats(Pane::Tool(ToolPane::Reports)));
+    assert!(placement.floats(Pane::Tool(ToolPane::Cables)));
     assert!(placement.floats(Pane::Tool(ToolPane::Plugins)));
-    for p in [Pane::Page, Pane::Library, Pane::Properties, Pane::Navigator(LeftTab::Devices), Pane::Tool(ToolPane::Find)] {
+    for p in [Pane::Page, Pane::Library, Pane::Properties, Pane::Navigator(LeftTab::Devices), Pane::Tool(ToolPane::Find), Pane::Tool(ToolPane::Reports)] {
         assert!(!placement.floats(p), "{p:?} opens docked");
     }
 
-    placement.set(Pane::Tool(ToolPane::Reports), false);
+    placement.set(Pane::Tool(ToolPane::Cables), false);
     placement.set(Pane::Navigator(LeftTab::Devices), true);
-    assert!(!placement.floats(Pane::Tool(ToolPane::Reports)));
+    assert!(!placement.floats(Pane::Tool(ToolPane::Cables)));
     assert!(placement.floats(Pane::Navigator(LeftTab::Devices)));
 
-    placement.set(Pane::Tool(ToolPane::Reports), true);
+    placement.set(Pane::Tool(ToolPane::Cables), true);
     placement.set(Pane::Navigator(LeftTab::Devices), false);
     assert_eq!(placement, Placement::default(), "back to the defaults, nothing remembered");
 }
@@ -739,4 +739,138 @@ fn the_cross_shows_over_the_innermost_tabs_under_the_pointer() {
     let page_tile = find(&tree, Pane::Page).unwrap();
     assert_eq!(drop_target(&tree, page_tile, at), Some(own), "another pane over them");
     assert_eq!(drop_target(&tree, props, egui::pos2(-10.0, -10.0)), None, "outside");
+}
+
+#[test]
+fn full_page_editors_open_docked_and_auto_hide_side_panels() {
+    for tool in [ToolPane::SymbolEditor, ToolPane::Forms, ToolPane::ReportDesigner] {
+        assert!(tool.is_full_page_editor() && !tool.floats(), "{tool:?} opens docked");
+    }
+    for tool in [ToolPane::Reports, ToolPane::Tables, ToolPane::DataPortal] {
+        assert!(!tool.floats(), "{tool:?} opens docked");
+    }
+    let mut tree = default_tree();
+    let mut sides = SidePanels::default();
+    let prefs = PanelAutoHide::default();
+    let editor = Pane::Tool(ToolPane::SymbolEditor);
+
+    // Initially schematic side panels and bottom panel are visible.
+    assert!(sides.is_edge_visible(&tree, Edge::Left));
+    assert!(sides.is_edge_visible(&tree, Edge::Right));
+    assert!(sides.is_edge_visible(&tree, Edge::Bottom));
+
+    // Opening Symbol editor hides both left and right side panels while keeping exact tree shares.
+    show(&mut tree, editor);
+    assert!(sides.sync(&mut tree, &prefs));
+    assert!(visible(&tree).contains(&editor));
+    assert!(!visible(&tree).contains(&Pane::Navigator(LeftTab::Pages)));
+    assert!(!visible(&tree).contains(&Pane::Library));
+    assert!(!visible(&tree).contains(&Pane::Properties));
+    assert!(sides.is_edge_visible(&tree, Edge::Bottom), "bottom panel stays visible");
+
+    // Persisting a layout while in full-page mode never saves side panels as invisible.
+    let reloaded = from_json(&to_json(&tree)).unwrap();
+    assert!(visible(&reloaded).contains(&Pane::Navigator(LeftTab::Pages)));
+    assert!(visible(&reloaded).contains(&Pane::Properties));
+
+    // Explicitly showing a side pane while in full-page mode reveals it without fighting back.
+    show(&mut tree, Pane::Properties);
+    sides.reveal_pane(&mut tree, Pane::Properties);
+    assert!(visible(&tree).contains(&Pane::Properties));
+    assert!(!sides.sync(&mut tree, &prefs));
+    assert!(visible(&tree).contains(&Pane::Properties));
+
+    // Switching back to the schematic page restores all remaining hidden side panels.
+    show(&mut tree, Pane::Page);
+    assert!(sides.sync(&mut tree, &prefs));
+    assert!(visible(&tree).contains(&Pane::Navigator(LeftTab::Pages)));
+    assert!(visible(&tree).contains(&Pane::Library));
+    assert!(visible(&tree).contains(&Pane::Properties));
+}
+
+#[test]
+fn non_canvas_docked_documents_auto_hide_right_panel_only() {
+    let mut tree = default_tree();
+    let mut sides = SidePanels::default();
+    let prefs = PanelAutoHide::default();
+    let reports = Pane::Tool(ToolPane::Reports);
+
+    assert!(Pane::Page.uses_right_panel());
+    assert!(Pane::LayoutView.uses_right_panel());
+    assert!(reports.uses_left_panel() && !reports.uses_right_panel());
+    assert!(Pane::Tool(ToolPane::ReportDesigner).uses_left_panel() && !Pane::Tool(ToolPane::ReportDesigner).uses_right_panel());
+    assert!(!Pane::Tool(ToolPane::Tables).uses_left_panel() && !Pane::Tool(ToolPane::Tables).uses_right_panel());
+    assert!(!Pane::Tool(ToolPane::DataPortal).uses_left_panel() && !Pane::Tool(ToolPane::DataPortal).uses_right_panel());
+    assert!(Pane::Tool(ToolPane::Start).uses_left_panel() && !Pane::Tool(ToolPane::Start).uses_right_panel());
+
+    // Opening docked Reports hides the right side panel while keeping the left navigators visible.
+    show(&mut tree, reports);
+    assert!(sides.sync(&mut tree, &prefs));
+    assert!(visible(&tree).contains(&reports));
+    assert!(visible(&tree).contains(&Pane::Navigator(LeftTab::Pages)));
+    assert!(!visible(&tree).contains(&Pane::Library));
+    assert!(!visible(&tree).contains(&Pane::Properties));
+
+    // Toggling the right panel manually overrides auto-hide for this visit; toggling again returns to hidden.
+    assert!(sides.toggle(&mut tree, Edge::Right));
+    assert!(sides.is_edge_visible(&tree, Edge::Right));
+    assert!(!sides.sync(&mut tree, &prefs));
+    assert!(sides.toggle(&mut tree, Edge::Right));
+    assert!(!sides.is_edge_visible(&tree, Edge::Right));
+    assert!(!sides.is_manually_hidden(Edge::Right), "ending an auto-hide override does not pin it hidden on Page");
+
+    // Returning to Page restores the right side panel automatically.
+    show(&mut tree, Pane::Page);
+    assert!(sides.sync(&mut tree, &prefs));
+    assert!(visible(&tree).contains(&Pane::Library));
+    assert!(visible(&tree).contains(&Pane::Properties));
+}
+
+#[test]
+fn manual_side_panel_toggles_persist_across_document_switches_and_placement_remembers_user_override() {
+    let mut tree = default_tree();
+    let mut sides = SidePanels::default();
+    let mut prefs = PanelAutoHide::default();
+
+    // Manually hiding Left and Bottom on Page persists across visiting SymbolEditor and returning.
+    assert!(sides.toggle(&mut tree, Edge::Left));
+    assert!(sides.toggle(&mut tree, Edge::Bottom));
+    assert!(!sides.is_edge_visible(&tree, Edge::Left));
+    assert!(!sides.is_edge_visible(&tree, Edge::Bottom));
+    show(&mut tree, Pane::Tool(ToolPane::SymbolEditor));
+    sides.sync(&mut tree, &prefs);
+    show(&mut tree, Pane::Page);
+    sides.sync(&mut tree, &prefs);
+    assert!(!sides.is_edge_visible(&tree, Edge::Left), "manual hide stays hidden on return");
+    assert!(!sides.is_edge_visible(&tree, Edge::Bottom));
+    assert!(sides.is_edge_visible(&tree, Edge::Right));
+
+    // Toggling them back on restores visibility.
+    assert!(sides.toggle(&mut tree, Edge::Left));
+    assert!(sides.toggle(&mut tree, Edge::Bottom));
+    assert!(sides.is_edge_visible(&tree, Edge::Left));
+    assert!(sides.is_edge_visible(&tree, Edge::Bottom));
+
+    // Full-page editors default to docked, while Placement persists a user float preference.
+    let mut placement = Placement::default();
+    let sym = Pane::Tool(ToolPane::SymbolEditor);
+    assert!(!placement.floats(sym));
+    placement.set(sym, true);
+    let stored: Placement = serde_json::from_str(&serde_json::to_string(&placement).unwrap()).unwrap();
+    assert!(stored.floats(sym));
+
+    // Per-pane auto-hide overrides persist and clear when set back to default.
+    let reports = Pane::Tool(ToolPane::Reports);
+    assert!(!prefs.hides(reports, Edge::Left) && prefs.hides(reports, Edge::Right));
+    prefs.set(reports, Edge::Left, true);
+    prefs.set(reports, Edge::Right, false);
+    let stored_prefs: PanelAutoHide = serde_json::from_str(&serde_json::to_string(&prefs).unwrap()).unwrap();
+    assert!(stored_prefs.hides(reports, Edge::Left) && !stored_prefs.hides(reports, Edge::Right));
+    show(&mut tree, reports);
+    assert!(sides.sync(&mut tree, &stored_prefs));
+    assert!(!sides.is_edge_visible(&tree, Edge::Left));
+    assert!(sides.is_edge_visible(&tree, Edge::Right));
+    prefs.set(reports, Edge::Left, false);
+    prefs.set(reports, Edge::Right, true);
+    assert_eq!(prefs, PanelAutoHide::default(), "back to defaults, nothing remembered");
 }

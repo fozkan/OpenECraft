@@ -24,6 +24,7 @@ impl App {
     /// else (what a monitor setup brings back).
     pub(super) fn apply_windows(&mut self, layout: &Layout) {
         if let Some(tree) = crate::dock::from_json(&layout.dock) {
+            self.side_panels.restore(&mut self.dock);
             self.dock = tree;
             let mut projects = self.shell.windows.take_projects();
             crate::pane_windows::PaneWindows::place_projects(&mut projects, &layout.project_windows);

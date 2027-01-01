@@ -39,7 +39,7 @@ impl App {
         // Hidden to an edge it stays there: the user shows it from its tab.
         // In a window of its own it is shown there: the page keeps the front and the keys.
         let shown = crate::dock::visible(&self.dock).contains(&Pane::Properties) || self.floating.contains(&Pane::Properties) || self.shell.windows.find(Pane::Properties).is_some();
-        if shown || self.shell.hidden.contains(Pane::Properties) {
+        if shown || self.shell.hidden.contains(Pane::Properties) || self.side_panels.is_manually_hidden(crate::dock::Edge::Right) {
             return;
         }
         let active = self.active_pane;

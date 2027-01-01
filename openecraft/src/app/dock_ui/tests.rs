@@ -943,3 +943,78 @@ fn floating_pane_uses_left_top_pivot_and_converts_legacy_right_top_state() {
     assert_eq!(area.pivot, egui::Align2::LEFT_TOP);
     assert!((area.left_top_pos().x - 700.0).abs() < 1.0, "{:?}", area.left_top_pos());
 }
+
+#[test]
+fn double_clicking_floating_title_bar_docks_pane_and_symbol_editor_opens_docked() {
+    let (ctx, mut app) = app(openecraft_core::sample::demo_project());
+    let editor = Pane::Tool(ToolPane::SymbolEditor);
+
+    // Full-page editors open docked by default and auto-hide schematic side panels.
+    app.show_pane(editor);
+    assert!(!app.floating.contains(&editor) && crate::dock::find(&app.dock, editor).is_some());
+    assert!(!crate::dock::visible(&app.dock).contains(&Pane::Navigator(LeftTab::Pages)));
+    assert!(!crate::dock::visible(&app.dock).contains(&Pane::Properties));
+    assert_eq!(app.cmd_checked(Cmd::ToggleLeftPanel), Some(false));
+    assert_eq!(app.cmd_checked(Cmd::ToggleRightPanel), Some(false));
+    assert_eq!(app.cmd_checked(Cmd::ToggleBottomPanel), Some(true));
+
+    // Floating it restores side panels; double-clicking its title bar docks it back instead of collapsing.
+    app.pane_request(PaneRequest::Float(editor), None);
+    assert!(app.floating.contains(&editor));
+    assert!(crate::dock::visible(&app.dock).contains(&Pane::Properties));
+    assert_eq!(app.cmd_checked(Cmd::ToggleRightPanel), Some(true));
+    let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400.0, 900.0));
+    let run = |app: &mut App, t: f64, events: Vec<egui::Event>| {
+        ctx.run_ui(egui::RawInput { time: Some(t), screen_rect: Some(screen), events, ..Default::default() }, |ui| {
+            app.floating_panes(ui.ctx());
+        }).drop_without_applying_deltas();
+    };
+    run(&mut app, 0.0, Vec::new());
+    let id = egui::Id::unique(("floating", editor));
+    let area = egui::AreaState::load(&ctx, id).unwrap();
+    let title_pos = area.left_top_pos() + egui::vec2(80.0, 12.0);
+    let click = |pos, pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
+    run(&mut app, 0.1, vec![egui::Event::PointerMoved(title_pos), click(title_pos, true)]);
+    run(&mut app, 0.12, vec![click(title_pos, false)]);
+    run(&mut app, 0.18, vec![click(title_pos, true)]);
+    run(&mut app, 0.20, vec![click(title_pos, false)]);
+    assert!(!app.floating.contains(&editor), "double-clicking title bar should dock the pane");
+    assert!(crate::dock::find(&app.dock, editor).is_some());
+}
+
+#[test]
+fn side_panel_toggle_commands_and_non_canvas_right_panel_auto_hide() {
+    let (ctx, mut app) = app(openecraft_core::sample::demo_project());
+    let reports = Pane::Tool(ToolPane::Reports);
+
+    // Docked Reports hides only the right side panel; the left panel stays visible.
+    app.show_pane(reports);
+    assert!(!app.floating.contains(&reports) && crate::dock::find(&app.dock, reports).is_some());
+    assert!(crate::dock::visible(&app.dock).contains(&Pane::Navigator(LeftTab::Pages)));
+    assert!(!crate::dock::visible(&app.dock).contains(&Pane::Properties));
+    assert_eq!(app.cmd_checked(Cmd::ToggleLeftPanel), Some(true));
+    assert_eq!(app.cmd_checked(Cmd::ToggleRightPanel), Some(false));
+
+    // ToggleRightPanel reveals the right panel on demand; ToggleLeftPanel/ToggleBottomPanel hide theirs.
+    app.run(&ctx, Cmd::ToggleRightPanel);
+    assert_eq!(app.cmd_checked(Cmd::ToggleRightPanel), Some(true));
+    assert!(crate::dock::visible(&app.dock).contains(&Pane::Properties));
+    app.run(&ctx, Cmd::ToggleBottomPanel);
+    assert_eq!(app.cmd_checked(Cmd::ToggleBottomPanel), Some(false));
+    app.run(&ctx, Cmd::ToggleBottomPanel);
+    assert_eq!(app.cmd_checked(Cmd::ToggleBottomPanel), Some(true));
+
+    // Edit in table opens docked and hides both left and right side panels.
+    let tables = Pane::Tool(ToolPane::Tables);
+    app.show_pane(tables);
+    assert!(!app.floating.contains(&tables) && crate::dock::find(&app.dock, tables).is_some());
+    assert_eq!(app.cmd_checked(Cmd::ToggleLeftPanel), Some(false));
+    assert_eq!(app.cmd_checked(Cmd::ToggleRightPanel), Some(false));
+
+    // Per-pane menu overrides update visibility immediately and reset with Reset pane layout.
+    app.pane_request(PaneRequest::AutoHideSide(tables, crate::dock::Edge::Left, false), None);
+    assert_eq!(app.cmd_checked(Cmd::ToggleLeftPanel), Some(true));
+    assert!(!app.shell.panel_auto_hide.hides(tables, crate::dock::Edge::Left));
+    app.reset_layout();
+    assert!(app.shell.panel_auto_hide.hides(tables, crate::dock::Edge::Left));
+}

@@ -179,6 +179,9 @@ pub enum Cmd {
     PreviousPane,
     HidePane,
     DockPane,
+    ToggleLeftPanel,
+    ToggleBottomPanel,
+    ToggleRightPanel,
     NextOpenPane,
     PreviousOpenPane,
     NextTab,
@@ -488,6 +491,9 @@ const WITHOUT_PROJECT: &[Cmd] = &[
     Cmd::TextContrast,
     Cmd::Language,
     Cmd::MinimizeRibbon,
+    Cmd::ToggleLeftPanel,
+    Cmd::ToggleBottomPanel,
+    Cmd::ToggleRightPanel,
     Cmd::Shortcuts,
     Cmd::CustomizeRibbon,
     Cmd::ManageWorkspaces,
@@ -961,6 +967,18 @@ pub static ALL: &[Def] = &[
     d(C::PreviousPane, "previous_pane", tr_const!("Previous pane"), I::Panes).keys("Shift+F6"),
     d(C::HidePane, "hide_pane", tr_const!("Hide pane to edge"), I::ChevronLeft).tip(tr_const!("Hides the active pane to a tab on its edge of the window; the pane shows while the pointer is over the tab")),
     d(C::DockPane, "dock_pane", tr_const!("Dock pane"), I::Pin).tip(tr_const!("Puts a pane hidden to an edge back into the workspace")),
+    d(C::ToggleLeftPanel, "toggle_left_panel", tr_const!("Left panel"), I::PanelLeft)
+        .toggle()
+        .keys("Ctrl+B")
+        .tip(tr_const!("Shows or hides the left side panel")),
+    d(C::ToggleBottomPanel, "toggle_bottom_panel", tr_const!("Bottom panel"), I::PanelBottom)
+        .toggle()
+        .keys("Ctrl+J")
+        .tip(tr_const!("Shows or hides the bottom panel")),
+    d(C::ToggleRightPanel, "toggle_right_panel", tr_const!("Right panel"), I::PanelRight)
+        .toggle()
+        .keys("Ctrl+Alt+B")
+        .tip(tr_const!("Shows or hides the right side panel")),
     d(C::NextOpenPane, "next_open_pane", tr_const!("Next open pane"), I::Panes)
         .keys("Ctrl+F6")
         .tip(tr_const!("Goes to the next of all open panes: tabs behind others, floating panes, panes in windows of their own and panes hidden to an edge")),
