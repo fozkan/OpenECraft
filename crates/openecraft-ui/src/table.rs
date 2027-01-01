@@ -406,7 +406,9 @@ impl<'a> Table<'a> {
                             }
                             response.clone().on_hover_text(tr("Click to sort. Double-click to fit contents."));
                         }
-                        response.context_menu(|ui| show_menu(ui, &mut self.state, column.fixed.is_none().then_some(index)));
+                        if row_count > 0 {
+                            response.context_menu(|ui| show_menu(ui, &mut self.state, column.fixed.is_none().then_some(index)));
+                        }
                     });
                     if column.fixed.is_none() && row.response().ctx.input(|input| {
                         input.pointer.button_double_clicked(egui::PointerButton::Primary) && input.pointer.interact_pos().is_some_and(|position| {
@@ -465,21 +467,23 @@ impl<'a> Table<'a> {
             }
         });
         // Single theme-native menu button overlaid in the top-right corner of the table header
-        // (zero extra vertical space, stays pinned when horizontally scrolled).
-        let btn_size = ui.spacing().interact_size.y.min(header_outer_h);
-        let corner_rect = egui::Rect::from_min_size(
-            egui::pos2((header_right - btn_size).max(header_left), header_top + (header_outer_h - btn_size) * 0.5),
-            egui::vec2(btn_size, btn_size),
-        );
-        ui.painter().rect_filled(corner_rect, ui.visuals().widgets.inactive.corner_radius, ui.visuals().table.header_fill);
-        let mut corner_ui = ui.new_child(egui::UiBuilder::new().id_salt(self.id.with("corner_menu")).max_rect(corner_rect).layout(egui::Layout::centered_and_justified(egui::Direction::LeftToRight)));
-        // Draw without `row_menu::Offered` so table chrome never leaks into an enclosing card's row menu.
-        let menu_button = icons::button(&mut corner_ui, Icon::Dots, "");
-        menu_button.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tr("Table options")));
-        let menu_button = menu_button.on_hover_text(tr("Table options"));
-        let open = egui::Popup::menu(&menu_button).show(|ui| show_menu(ui, &mut self.state, None)).is_some();
-        if !open && menu_button.has_focus() {
-            menu_button.surrender_focus();
+        // (zero extra vertical space, stays pinned when horizontally scrolled); omitted when empty.
+        if row_count > 0 {
+            let btn_size = ui.spacing().interact_size.y.min(header_outer_h);
+            let corner_rect = egui::Rect::from_min_size(
+                egui::pos2((header_right - btn_size).max(header_left), header_top + (header_outer_h - btn_size) * 0.5),
+                egui::vec2(btn_size, btn_size),
+            );
+            ui.painter().rect_filled(corner_rect, ui.visuals().widgets.inactive.corner_radius, ui.visuals().table.header_fill);
+            let mut corner_ui = ui.new_child(egui::UiBuilder::new().id_salt(self.id.with("corner_menu")).max_rect(corner_rect).layout(egui::Layout::centered_and_justified(egui::Direction::LeftToRight)));
+            // Draw without `row_menu::Offered` so table chrome never leaks into an enclosing card's row menu.
+            let menu_button = icons::button(&mut corner_ui, Icon::Dots, "");
+            menu_button.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tr("Table options")));
+            let menu_button = menu_button.on_hover_text(tr("Table options"));
+            let open = egui::Popup::menu(&menu_button).show(|ui| show_menu(ui, &mut self.state, None)).is_some();
+            if !open && menu_button.has_focus() {
+                menu_button.surrender_focus();
+            }
         }
         ui.data_mut(|data| data.insert_persisted(self.id, self.state));
     }
