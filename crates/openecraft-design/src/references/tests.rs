@@ -1,5 +1,5 @@
 use super::*;
-use crate::geom::p;
+use crate::geom::{p, P};
 use crate::model::Page;
 use crate::symlib::UserSymbol;
 use crate::symbols::{Anchor, BlockAlign, ContactKind, FieldKind, PropertyBlock};
@@ -111,12 +111,91 @@ fn interruption_points_name_the_device_their_conductor_lands_on() {
     assert_eq!(shown(&prj), reference);
 }
 
+/// A line `001` cut between a shut-off valve on page 1 and another on page 4, and the conductor of [`interrupted`].
+fn cut_line() -> Project {
+    let mut prj = interrupted();
+    let id = prj.new_id();
+    prj.pages.push(Page::new(id, "4", "", crate::model::PageKind::Schematic));
+    let pin = prj.symbol("fl_shutoff").unwrap().pin_world(0, P::default(), 0, false);
+    for (page, id, at) in [(0, 10, p(60., 60.)), (2, 20, p(100., 140.))] {
+        prj.pages[page].symbols.push(SymbolInst { id, sym: "intr".into(), pos: at, label: "001".into(), ..Default::default() });
+        let end = at + p(40., 0.);
+        prj.pages[page].symbols.push(SymbolInst { id: id + 1, sym: "fl_shutoff".into(), pos: end - pin, tag: format!("-QM{id}"), ..Default::default() });
+        prj.pages[page].wires.push(crate::model::Wire { id: id + 2, a: at, b: end, ..Default::default() });
+    }
+    prj
+}
+
+/// The cross reference of the symbol `id` on a page.
+fn shown_at(prj: &Project, page: usize, id: u64) -> String {
+    let def = prj.symbol("intr").unwrap();
+    text(&of_symbol(prj, &Index::build(prj), page, &def, prj.pages[page].symbols.iter().find(|s| s.id == id).unwrap()))
+}
+
+#[test]
+fn points_on_fluid_lines_are_marked_after_iso_1219() {
+    let mut prj = cut_line();
+    let conductor = shown(&prj);
+    prj.xref.fluid_interruption_text = crate::model::ISO_1219_INTERRUPTION_TEXT.into();
+    let place = |prj: &Project, page: usize, pos: P| format!("{}/{}", crate::frame::row_at(prj, page, pos).unwrap(), crate::frame::column_at(prj, page, pos).unwrap());
+    let (first, second) = (place(&prj, 0, p(60., 60.)), place(&prj, 2, p(100., 140.)));
+    assert_ne!(first, second);
+    let name = prj.pages[0].name.clone();
+    assert_eq!((shown_at(&prj, 0, 10), shown_at(&prj, 2, 20)), (format!("001-P4-{second}"), format!("001-P{name}-{first}")), "the medium of the project: compressed air");
+    assert_eq!(shown(&prj), conductor, "a conductor keeps the text of the others");
+    // The medium set on the line on one of the pages counts for both ends.
+    prj.pages[2].wires[0].medium = Some(Medium::HydraulicOil);
+    assert_eq!((shown_at(&prj, 0, 10), shown_at(&prj, 2, 20)), (format!("001-H4-{second}"), format!("001-H{name}-{first}")));
+    // Both follow the page and the place of the other.
+    prj.pages[2].name = "7".into();
+    assert_eq!(shown_at(&prj, 0, 10), format!("001-H7-{second}"));
+    // A medium of a building has no letter.
+    prj.pages[2].wires[0].medium = Some(Medium::HotWater);
+    assert_eq!(shown_at(&prj, 0, 10), format!("001-7-{second}"));
+    // A text of the point's own comes first and can use the placeholders too; on a conductor the medium is empty.
+    prj.pages[0].symbols.iter_mut().find(|s| s.id == 10).unwrap().values.insert(TEXT_PROPERTY.into(), "{page}{row}".into());
+    assert_eq!(shown_at(&prj, 0, 10), format!("7{}", &second[..1]));
+    prj.xref.interruption_text = "{medium}{page}".into();
+    assert_eq!(shown(&prj), "3");
+}
+
+#[test]
+fn both_ends_of_a_line_show_the_same_medium_when_its_wires_disagree() {
+    let mut prj = cut_line();
+    prj.xref.fluid_interruption_text = "{medium}".into();
+    prj.pages[0].wires.iter_mut().find(|w| w.id == 12).unwrap().medium = Some(Medium::Coolant);
+    prj.pages[2].wires.iter_mut().find(|w| w.id == 22).unwrap().medium = Some(Medium::HydraulicOil);
+    assert_eq!((shown_at(&prj, 0, 10), shown_at(&prj, 2, 20)), ("C".to_string(), "C".to_string()));
+}
+
+#[test]
+fn a_fluid_line_that_ends_on_another_page_only_is_one_on_both() {
+    let mut prj = cut_line();
+    prj.xref.fluid_interruption_text = "{medium}{page}".into();
+    prj.pages[0].wires.clear();
+    assert_eq!(shown_at(&prj, 0, 10), "P4");
+    prj.pages[2].wires.clear();
+    assert!(shown_at(&prj, 0, 10).contains("/4."), "without a device the text of the others");
+}
+
+#[test]
+fn every_placeholder_of_interruption_points_is_known() {
+    let prj = cut_line();
+    for name in PLACEHOLDERS {
+        let mut prj = prj.clone();
+        prj.xref.fluid_interruption_text = format!("x{{{name}}}");
+        assert!(!shown_at(&prj, 0, 10).contains('{'), "{name}");
+    }
+}
+
 #[test]
 fn the_text_of_interruption_points_is_saved_only_when_it_differs() {
     let mut prj = interrupted();
     assert!(!prj.to_json().contains("interruption_text"));
     prj.xref.interruption_text = "{device.short}:{pin} {ref}".into();
+    prj.xref.fluid_interruption_text = "{medium}{page}".into();
     let back = Project::from_json(&prj.to_json()).unwrap();
+    assert_eq!(back.xref.fluid_interruption_text, "{medium}{page}");
     assert_eq!(back.xref.interruption_text, "{device.short}:{pin} {ref}");
     assert_eq!(Project::from_json(&interrupted().to_json()).unwrap().xref.interruption_text, crate::model::DEFAULT_INTERRUPTION_TEXT);
 }

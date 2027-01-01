@@ -11,6 +11,8 @@ use openecraft_core::engine::{FieldValue, Op, TypedOp};
 use openecraft_core::model::{Project, NEWEST_FORMAT};
 use openecraft_core::projects::{self, Batch, Database, Entry};
 use openecraft_core::issue::Severity;
+use openecraft_core::project_copy::Scope;
+use openecraft_core::restore::{self, Change, Plan};
 use openecraft_core::{options, subproject, verify};
 use egui::RichText;
 use openecraft_ui::icons::{self, Icon};
@@ -74,13 +76,50 @@ pub struct ProjectsUi {
     pub pdf: bool,
     pub compact: bool,
     pub no_history: bool,
+    /// What the archive holds of the project.
+    pub archive_scope: Scope,
+    /// What the last archive or restore said.
+    pub messages: Vec<String>,
+    pub restoring: Option<Restoring>,
     pub result: Option<verify::Verification>,
     pub repaired: Vec<String>,
     /// What the copies of the selected projects hold.
     pub copy_scope: openecraft_core::project_copy::Scope,
 }
 
+/// An archive chosen to be restored.
+pub struct Restoring {
+    pub file: String,
+    pub bytes: Vec<u8>,
+    pub folder: String,
+    /// What restoring it into the folder does; none before a folder is chosen.
+    pub plan: Option<Result<Plan, String>>,
+    pub replace: bool,
+}
+
+impl Restoring {
+    pub fn new(file: String, bytes: Vec<u8>) -> Restoring {
+        Restoring { file, bytes, folder: String::new(), plan: None, replace: false }
+    }
+
+    /// Takes the folder and looks at what the restore does there.
+    pub fn choose(&mut self, folder: String) {
+        self.plan = Some(restore::plan(&self.bytes, std::path::Path::new(&folder)));
+        (self.folder, self.replace) = (folder, false);
+    }
+
+    /// Whether the restore can start: the project in the folder is given up by the user.
+    pub fn ready(&self) -> bool {
+        matches!(&self.plan, Some(Ok(p)) if p.refused.is_none() && (p.there.is_none() || self.replace))
+    }
+}
+
 pub enum Action {
+    /// Chooses the archive to restore.
+    RestoreFrom,
+    /// Chooses the folder it is restored into.
+    RestoreInto,
+    Restore,
     Open(String),
     Goto(usize, u64),
     Extract,
@@ -663,6 +702,13 @@ fn archive_tab(st: &mut ProjectsUi, ui: &mut egui::Ui) -> Option<Action> {
             ui.label(tr("Comment"));
             ui.text_edit_singleline(&mut st.comment);
             ui.end_row();
+            ui.label(tr("Contents"));
+            egui::ComboBox::from_id_salt("archive_scope").selected_text(st.archive_scope.title()).show_ui(ui, |ui| {
+                for scope in Scope::ALL {
+                    ui.selectable_value(&mut st.archive_scope, scope, scope.title()).on_hover_text(scope.tip());
+                }
+            });
+            ui.end_row();
         });
         ui.checkbox(&mut st.pdf, tr("Add a PDF of all pages"));
         ui.checkbox(&mut st.compact, tr("Leave out checkpoints, release projects and wiring marks"));
@@ -674,7 +720,93 @@ fn archive_tab(st: &mut ProjectsUi, ui: &mut egui::Ui) -> Option<Action> {
             if icons::text_button(ui, Icon::FolderOpen, tr("Open archive…")).clicked() {
                 action = Some(Action::OpenArchive);
             }
+            if fs::has_file_system() && icons::text_button(ui, Icon::Undo, tr("Restore archive…")).on_hover_text(tr("Shows what the archive holds and what it replaces before it is written into a folder")).clicked() {
+                action = Some(Action::RestoreFrom);
+            }
         });
+    });
+    if let Some(r) = &mut st.restoring {
+        ui.add_space(6.0);
+        let mut close = false;
+        openecraft_ui::ui_kit::card(ui, |ui| action = restore_card(r, ui, &mut close).or(action.take()));
+        if close {
+            st.restoring = None;
+        }
+    }
+    if !st.messages.is_empty() {
+        ui.add_space(6.0);
+        openecraft_ui::ui_kit::card(ui, |ui| {
+            openecraft_ui::ui_kit::card_header(ui, tr("Messages"));
+            for m in &st.messages {
+                ui.label(m);
+            }
+        });
+    }
+    action
+}
+
+/// The archive to restore: what it is, the folder, and what happens to each file there.
+fn restore_card(r: &mut Restoring, ui: &mut egui::Ui, close: &mut bool) -> Option<Action> {
+    let mut action = None;
+    openecraft_ui::ui_kit::card_header(ui, &tr_fmt!("Restore {}", io::short_name(&r.file)));
+    let m = openecraft_core::archive::manifest(&r.bytes).unwrap_or_default();
+    egui::Grid::new("restore_manifest").num_columns(2).spacing([10.0, 4.0]).show(ui, |ui| {
+        let scope = if m.scope.is_empty() { Scope::Full } else { Scope::parse(&m.scope).unwrap_or_default() };
+        for (label, value) in [(tr("Project"), m.name.clone()), (tr("Revision"), m.revision.clone()), (tr("Date"), m.archived.clone()), (tr("Comment"), m.comment.clone()), (tr("Pages"), m.pages.to_string()), (tr("Contents"), scope.title().to_string())] {
+            if !value.is_empty() {
+                ui.label(label);
+                ui.label(value);
+                ui.end_row();
+            }
+        }
+        ui.label(tr("Folder"));
+        ui.horizontal(|ui| {
+            if ui.button(tr("Choose…")).clicked() {
+                action = Some(Action::RestoreInto);
+            }
+            ui.label(&r.folder);
+        });
+        ui.end_row();
+    });
+    let mut asks = false;
+    match &r.plan {
+        None => {
+            ui.weak(tr("Choose the folder of the restored project to see what is replaced there."));
+        }
+        Some(Err(e)) => {
+            ui.colored_label(ui.visuals().error_fg_color, e);
+        }
+        Some(Ok(plan)) => {
+            if let Some(why) = &plan.refused {
+                ui.colored_label(ui.visuals().error_fg_color, why);
+            } else {
+                asks = plan.there.is_some();
+                ui.label(tr_fmt!("{} files replaced, {} removed, {} new, {} unchanged", plan.count(Change::Replaced), plan.count(Change::Removed), plan.count(Change::New), plan.count(Change::Same)));
+            }
+            plan.notes.iter().for_each(|n| {
+                ui.weak(n);
+            });
+            let row = ui.text_style_height(&egui::TextStyle::Body);
+            egui::ScrollArea::both().id_salt("restore_files").max_height(220.0).auto_shrink([false, true]).show_rows(ui, row, plan.items.len(), |ui, rows| {
+                for i in &plan.items[rows] {
+                    ui.horizontal(|ui| {
+                        let change = RichText::new(i.change.title());
+                        ui.add_sized([90.0, row], egui::Label::new(if matches!(i.change, Change::Replaced | Change::Removed) { change.strong() } else { change.weak() }));
+                        ui.label(&i.name);
+                        ui.weak(tr_fmt!("{} bytes", i.bytes));
+                    });
+                }
+            });
+        }
+    }
+    if asks {
+        ui.checkbox(&mut r.replace, tr("Replace the project in this folder; it is kept beside it"));
+    }
+    ui.horizontal(|ui| {
+        if ui.add_enabled(r.ready(), egui::Button::new(tr("Restore"))).clicked() {
+            action = Some(Action::Restore);
+        }
+        *close = ui.button(tr("Cancel")).clicked();
     });
     action
 }

@@ -1543,3 +1543,26 @@ fn a_batch_makes_no_project_with_a_number_too_large_unreadable() {
         }
     }
 }
+
+#[test]
+fn an_archive_is_looked_at_and_restored_over_a_project_only_when_asked() {
+    let dir = temp_dir("mgmt-restore");
+    let mut s = demo_session();
+    let archive = dir.join("demo.oecz").display().to_string();
+    let made = run(&mut s, "archive_project", json!({ "path": archive, "scope": "without_reports" })).unwrap();
+    assert_eq!(made["scope"], "without_reports");
+    assert!(run(&mut s, "archive_project", json!({ "path": archive, "scope": "half" })).is_err());
+    let folder = dir.join("back").display().to_string();
+    let look = run(&mut s, "archive_info", json!({ "path": archive, "folder": folder })).unwrap();
+    assert_eq!((&look["scope"], &look["restore"]["project_there"]), (&json!("without_reports"), &Value::Null));
+    assert_eq!(look["restore"]["counts"]["new"].as_u64(), Some(look["restore"]["files"].as_array().unwrap().len() as u64));
+    let first = run(&mut s, "restore_archive", json!({ "path": archive, "folder": folder })).unwrap();
+    assert!(Path::new(first["path"].as_str().unwrap()).is_file() && first["kept"].is_null(), "{first}");
+    assert!(run(&mut s, "restore_archive", json!({ "path": archive, "folder": folder })).is_err());
+    let again = run(&mut s, "restore_archive", json!({ "path": archive, "folder": folder, "replace": true })).unwrap();
+    assert!(Path::new(again["kept"].as_str().unwrap()).is_dir(), "{again}");
+    // An agent replaces no project.
+    s.origin = openecraft_core::engine::Origin::Mcp;
+    assert!(run(&mut s, "restore_archive", json!({ "path": archive, "folder": folder, "replace": true })).is_err());
+    let _ = std::fs::remove_dir_all(&dir);
+}

@@ -54,3 +54,27 @@ fn a_translator_answers_by_line_and_a_wrong_count_is_an_error() {
     assert_eq!(got, BTreeMap::from([("Motor".to_string(), "de:MOTOR".to_string())]));
     assert!(r.translators[1].translate(&lines, "en", "de").unwrap_err().contains("short"));
 }
+
+#[test]
+fn an_importer_gets_the_manufacturers_it_declares_and_the_user_is_not_asked_for_them() {
+    let list = |name: &'static str, kind| {
+        let mut r = Registry::default();
+        let params = vec![crate::params::optional("fit", Kind::Bool, ""), crate::params::optional(name, kind, "")];
+        r.importer_with("x", "X", &["x"], params, |_, a| {
+            let mut project = Project::default();
+            project.info.name = a.value(MANUFACTURERS).map(Value::to_string).unwrap_or_default();
+            Ok(Imported { project, left_out: Vec::new() })
+        });
+        r.importers.remove(0)
+    };
+    let mut makers = Manufacturers::default();
+    makers.set(None, "ACME", "Acme Controls").unwrap();
+    let declares = list(MANUFACTURERS, Kind::Object);
+    assert_eq!(declares.asked().iter().map(|p| p.name.as_ref()).collect::<Vec<_>>(), ["fit"]);
+    assert_eq!(declares.import(b"", Map::new(), &makers).unwrap().project.info.name, r#"{"ACME":"Acme Controls"}"#);
+    // An own parameter of that name, as a text, is the user's.
+    for own in [list(MANUFACTURERS, Kind::Str), list("other", Kind::Object)] {
+        assert_eq!(own.asked().len(), 2);
+        assert_eq!(own.import(b"", Map::new(), &makers).unwrap().project.info.name, "");
+    }
+}

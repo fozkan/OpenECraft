@@ -82,7 +82,8 @@ fn tool_and_parameter_names_are_unique_snake_case() {
     // 175: `set_macro_number` writes a macro library file, like the other tools of that file (roadmap 3.7).
     // 176: `skill` writes the agent skill set into a folder (roadmap 3.21).
     // 177: `move_macro_tree_entry` writes a macro library file too (roadmap 3.7).
-    assert!(all().count() <= 177, "the project commands are plugin commands: {}", all().count());
+    // 178: `restore_archive` unpacks an archive into a folder on disk (roadmap F01.8).
+    assert!(all().count() <= 178, "the project commands are plugin commands: {}", all().count());
 }
 
 #[test]
@@ -411,7 +412,7 @@ fn every_writing_tool_is_known_to_the_sign_offs() {
         ("refused to AI agents, or for the name a person signs with", &["merge_project_file", "set_setting_level"]),
         ("runs other tools, each asked by itself, in a session that knows who runs them", &["run_script"]),
         ("opens, makes or saves a project as it is: its changes were asked when they were made. An agent writes it over no other project, nor over a file changed since (`Session::may_replace`)", &["branch_create", "branch_discard", "branch_switch", "branch_update", "import_project", "new_project", "new_project_id", "open_project", "open_shared_project", "save_project", "vault_download", "vault_open", "workspace_open"]),
-        ("writes the project of a file again with the same content, in another form, place or numbering; an agent to a new file only, or in place", &["archive_project", "convert_project", "copy_project", "fmt", "fold_journal", "merge_renumber", "reorganize_project", "resolve_client_clash"]),
+        ("writes the project of a file again with the same content, in another form, place or numbering; an agent to a new file only, or in place", &["archive_project", "convert_project", "copy_project", "fmt", "fold_journal", "merge_renumber", "reorganize_project", "resolve_client_clash", "restore_archive"]),
         ("puts damaged files of a folder back from its own backup and history; an agent only those that come back as last saved", &["repair_project"]),
         ("writes files (`write_output`, never over those of a project) that are no project, or a template, which holds no release, signature or record", &["changed_pages", "clean_history", "delete_macro", "delete_project_template", "export", "export_check_scheme", "export_collected_file", "export_document", "export_property_library", "export_settings", "export_structure_template", "export_symbol_file", "file_schemas", "generate_macro_files", "import_system_dictionary", "index_projects", "integration_export", "move_macro_tree_entry", "report", "save_macro", "save_project_template", "search_projects", "set_macro_number", "skill", "system_dictionary", "table_get", "title_block_to_file"]),
         ("sends library items to the folder of a master library as they are in the project: their changes were asked when they were made, and no item holds a release, signature or accepted finding", &["publish_library"]),

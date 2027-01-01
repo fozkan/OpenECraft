@@ -414,6 +414,7 @@ Rail standoff	Dystans szyny
 Rails	Szyny
 Reactor	Reaktor
 Read only: sign in with a user who may change parts of this manufacturer	Tylko do odczytu: zaloguj się jako użytkownik, który może zmieniać części tego producenta
+Read only: sign in with a user who may change the catalogs of every manufacturer	Tylko do odczytu: zaloguj się jako użytkownik, który może zmieniać katalogi wszystkich producentów
 Read parts	Odczyt artykułów
 Reader	Czytelnik
 Readers keep favorites, manufacturers maintain the parts and catalogs of their manufacturer, editors all parts, administrators also the users.	Czytelnicy zapisują ulubione, producenci utrzymują artykuły i katalogi swojego producenta, redaktorzy wszystkie artykuły, a administratorzy także użytkowników.
@@ -585,6 +586,7 @@ The upload is finished	Przekazywanie zostało zakończone
 The users with their role, manufacturer, groups and last sign-in, without passwords.	Użytkownicy z rolą, producentem, grupami i ostatnim logowaniem, bez haseł.
 Thermometers	Termometry
 Thermostat valves	Zawory termostatyczne
+This server is of an older version and uses the built-in manufacturers.	Ten serwer ma starszą wersję i używa wbudowanych producentów.
 This user name cannot be used	Tej nazwy użytkownika nie można użyć
 This user name is taken	Ta nazwa użytkownika jest zajęta
 Three-phase motor	Silnik trójfazowy

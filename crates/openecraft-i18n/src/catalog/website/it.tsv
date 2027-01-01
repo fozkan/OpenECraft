@@ -75,6 +75,7 @@ Create a terminal diagram	Creare uno schema morsetti
 Create a terminal diagram from a schematic with OpenECraft, the free electrical CAE: place terminals, order the strip and insert the diagram as a page.	Create uno schema morsetti a partire dallo schema con OpenECraft, il CAE elettrico libero: posizionate i morsetti, ordinate la morsettiera e inserite lo schema come pagina.
 Create the bill of materials of a control cabinet with OpenECraft: assign parts to the devices and the list sums them, with terminals, cables and panel material.	Create la distinta base di un quadro di comando con OpenECraft: assegnate gli articoli ai dispositivi e la lista li somma, con morsetti, cavi e materiale del quadro.
 Cross-section (mm²)	Sezione (mm²)
+Cross-sections from 150 to 300 mm² take the values of IEC 60364-5-52, tables B.52.4 and B.52.5, for the same installation method.	Le sezioni da 150 a 300 mm² assumono i valori di IEC 60364-5-52, tabelle B.52.4 e B.52.5, per la stessa modalità di posa.
 Customers and mechanical designers often ask for drawings in their CAD format. OpenECraft writes its pages as DXF or DWG, and reads such drawings as well.	Clienti e progettisti meccanici chiedono spesso i disegni nel loro formato CAD. OpenECraft scrive le sue pagine come DXF o DWG e legge anche questi disegni.
 DXF and DWG export	Esportazione DXF e DWG
 DXF and DWG viewer	Visualizzatore DXF e DWG

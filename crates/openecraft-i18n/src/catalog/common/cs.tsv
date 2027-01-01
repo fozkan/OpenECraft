@@ -11,6 +11,7 @@
 3D routing	3D vedení
 3D view	3D pohled
 A connection class needs a name	Třída spojení potřebuje název
+A cutout needs a width and a height	Výřez potřebuje šířku a výšku
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	Svítidlo se počítá pouze z jeho světelného toku: zadejte jeho artiklu rozložení svítivosti
 A motion named {} already exists	Pohyb s názvem {} již existuje
 A routing path needs {} points at least	Trasa vedení potřebuje alespoň {} bodů
@@ -148,6 +149,7 @@ Contact voltage UB (V)	Dotykové napětí UB (V)
 Contactor	Stykač
 Contacts bounce when they close	Kontakty při sepnutí zakmitávají
 Content	Obsah
+Contents	Obsah
 Control	Řízení
 Control voltage	Řídicí napětí
 Controller	Řídicí systém
@@ -157,6 +159,7 @@ Copper bars	Měděné přípojnice
 Core	Žíla
 Cores	Žíly
 Corner	Roh
+Corner radius	Poloměr rohu
 Cost of running closer than the segregation distance	Cena za vedení blíže, než je vzdálenost oddělení
 Count	Počet
 Counterpart	Protikus
@@ -478,6 +481,7 @@ Name of the template	Název šablony
 Name of the title block	Název rohového razítka
 Net	Síť
 Never	Nikdy
+New	Nový
 New accessory list	Nový seznam příslušenství
 New group	Nová skupina
 New installation	Nová instalace
@@ -950,6 +954,7 @@ The reference point of the plot has no latitude and longitude: the sun cannot be
 The required values are not reached	Požadované hodnoty nejsou dosaženy
 The required values are reached	Požadované hodnoty jsou dosaženy
 The scheme needs a name	Schéma potřebuje název
+The short and long names of the manufacturers and suppliers	Krátké a dlouhé názvy výrobců a dodavatelů
 The sign-in was cancelled	Přihlášení bylo zrušeno
 The symbol is placed in the project	Symbol je v projektu použit
 The template has no parameter {}	Šablona nemá parametr {}

@@ -10,7 +10,7 @@ use openecraft_client::access::{self, Source};
 use openecraft_client::credentials::{self, CredentialStore, SystemCredentialStore};
 use openecraft_parts::api::{Accessories, Compact, Compacted, ImportResult, PartList, PartQuery, ServerInfo, Session, UserUpdate};
 use openecraft_parts::portal::{AttachmentKind, Catalog, HistoryEntry, SearchResult, User};
-use openecraft_parts::Part;
+use openecraft_parts::{Manufacturers, Part};
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
@@ -54,6 +54,9 @@ pub enum Reply {
     /// Name and JSON text of a library; `None` if the server has none of that name.
     Library(String, Result<Option<String>, String>),
     LibrarySaved(String, Result<(), String>),
+    /// The list of the manufacturers; `None` from a server of an older version.
+    Manufacturers(Result<Option<Manufacturers>, String>),
+    ManufacturersSaved(Result<Manufacturers, String>),
     /// The history was trimmed and the database compacted.
     Compacted(Result<Compacted, String>),
 }
@@ -115,6 +118,8 @@ impl Reply {
             | Reply::File(_, _, Err(e))
             | Reply::Library(_, Err(e))
             | Reply::LibrarySaved(_, Err(e))
+            | Reply::Manufacturers(Err(e))
+            | Reply::ManufacturersSaved(Err(e))
             | Reply::Compacted(Err(e)) => Some(e),
             _ => None,
         }
@@ -163,6 +168,7 @@ impl Reply {
             Reply::Library(name, Ok(Some(_))) => tr_fmt!("Loaded the library {}", name),
             Reply::Library(name, Ok(None)) => tr_fmt!("The parts server has no library {} yet", name),
             Reply::LibrarySaved(name, Ok(())) => tr_fmt!("Saved the library {}", name),
+            Reply::ManufacturersSaved(Ok(_)) => tr("Saved the manufacturers").to_string(),
             Reply::Compacted(Ok(c)) => {
                 tr_fmt!("Removed {} history entries and {} files; the database has {} MB instead of {} MB", c.entries, c.files, c.size_after.div_ceil(1 << 20), c.size_before.div_ceil(1 << 20))
             }
@@ -728,6 +734,17 @@ impl ServerClient {
         self.send(ctx, call, tr_fmt!("Saving {}…", name), move |r| Reply::LibrarySaved(n, r));
     }
 
+    pub fn manufacturers(&mut self, ctx: &egui::Context) {
+        let call = self.server(Endpoint::manufacturers, decode_found);
+        self.send(ctx, call, String::new(), Reply::Manufacturers);
+    }
+
+    /// Sends what changed from `before` to `after` in the list of the manufacturers.
+    pub fn save_manufacturers(&mut self, ctx: &egui::Context, before: &Manufacturers, after: &Manufacturers) {
+        let call = self.server(|e| e.save_manufacturers(before, after), decode);
+        self.send(ctx, call, tr("Saving the manufacturers…").into(), Reply::ManufacturersSaved);
+    }
+
     pub fn favorites(&mut self, ctx: &egui::Context) {
         let call = self.server(Endpoint::favorites, decode);
         self.send(ctx, call, tr("Loading favorites…").into(), Reply::Favorites);
@@ -837,8 +854,8 @@ impl ServerClient {
                 Reply::AccessSignedIn(Ok(())) => self.cached_connection = None,
                 _ => {}
             }
-            // Details and logos load in the background, beside what the status shows.
-            if !matches!(reply, Reply::Detail(_, Ok(_)) | Reply::Logo(..)) {
+            // These load in the background, beside what the status shows.
+            if !matches!(reply, Reply::Detail(_, Ok(_)) | Reply::Logo(..) | Reply::Manufacturers(Ok(_))) {
                 self.status = reply.describe();
                 self.failed = reply.error().is_some();
             }

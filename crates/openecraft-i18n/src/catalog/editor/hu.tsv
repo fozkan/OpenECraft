@@ -143,6 +143,7 @@ Above the project name	A projekt neve fölött
 Accept as checked	Elfogadás ellenőrzöttként
 Accepted messages ({})	Elfogadott üzenetek ({})
 Accepted messages that are no longer found disappear; the other messages stay as they are	A már nem található elfogadott üzenetek eltűnnek; a többi üzenet változatlan marad
+Across flats	Laptávolság
 Active	Aktív
 Actuators on the door	Kezelőelemek az ajtón
 Add I/O point texts	I/O pont szövegeinek hozzáadása
@@ -701,6 +702,7 @@ Correct the element in its field, or switch to the Text tab to drop it.	Javítsa
 Correct the tags in red to number the devices.	Javítsa ki a piros azonosítókat a készülékek számozásához.
 Counted as 0 kg, no part: {}	0 kg-mal számolva, alkatrész nélkül: {}
 Counted as 0 kg, no weight: {}	0 kg-mal számolva, tömeg nélkül: {}
+Counter-clockwise, about the middle of the cutout	Az óramutató járásával ellentétesen, a kivágás közepe körül
 Counter-clockwise, e.g. 90 for texts running upwards	Az óramutató járásával ellentétesen, pl. 90 a felfelé futó szövegekhez
 Cover sheet, overview, graphics, report, mounting layout or a page template	Fedőlap, áttekintés, grafika, kimutatás, szerelési elrendezés vagy oldalsablon
 Covers	Lefed
@@ -730,7 +732,7 @@ Ctrl+A	Ctrl+A
 Current at maximum power	Áram maximális teljesítménynél
 Current page only	Csak az aktuális oldal
 Current passes through	Áthaladó áram
-Current-carrying capacity: {} × IEC 60204-1, table 6	Áramterhelhetőség: {} × IEC 60204-1, 6. táblázat
+Current-carrying capacity: {} × IEC 60204-1, table 6; above 120 mm² IEC 60364-5-52, tables B.52.4 and B.52.5	Áramterhelhetőség: {} × IEC 60204-1, 6. táblázat; 120 mm² felett IEC 60364-5-52, B.52.4 és B.52.5 táblázat
 Current: {} A	Áram: {} A
 Customer rule sets	Ügyfél-szabálykészletek
 Customer, plant or standard	Ügyfél, üzem vagy szabvány
@@ -809,6 +811,7 @@ Delete the group	A csoport törlése
 Delete the layer; its items move to the default layer	A réteg törlése; elemei az alapértelmezett rétegre kerülnek
 Delete the property and all its values	Tulajdonság törlése az összes értékével együtt
 Delete the symbol {}?	Törli a(z) {} szimbólumot?
+Delete this view	A nézet törlése
 Delete this workspace	A munkaterület törlése
 Delete variant	Változat törlése
 Delete zone	Zóna törlése
@@ -1794,7 +1797,6 @@ Names: letter (identifying letters), n (counter), page, column and row (where th
 Navigators	Navigátorok
 Nested in {}	Beágyazva ebbe: {}
 Neutral exchange file…	Semleges cserefájl…
-New	Új
 New barrier	Új védőburkolat
 New block	Új blokk
 New building	Új épület
@@ -1930,6 +1932,7 @@ No report pages to output	Nincsenek kiadható kimutatásoldalak
 No revision yet. Changes are tracked from the first revision on.	Még nincs revízió. A változások követése az első revíziótól kezdődik.
 No rooms: draw the rooms in the layout space and place luminaires on their ceilings	Nincsenek helyiségek: rajzolja meg a helyiségeket az elrendezési térben, és helyezzen lámpatesteket a mennyezetükre
 No routed wires: place the devices in the panel layout.	Nincsenek fektetett vezetékek: helyezze el a készülékeket a szekrényelrendezésben.
+No saved views yet.	Még nincsenek mentett nézetek.
 No saved workspaces yet.	Még nincsenek mentett munkaterületek.
 No segments yet: add one, or import a CSV / Excel file.	Még nincsenek szegmensek: adjon hozzá egyet, vagy importáljon egy CSV- / Excel-fájlt.
 No segments yet: draw them in the plant layout.	Még nincsenek szakaszok: rajzolja meg őket a létesítmény-elrendezésben.
@@ -2283,7 +2286,7 @@ Placeholders	Helyőrzők
 Placeholders are filled, e.g. a link with {project} and {page}	A helyőrzők kitöltődnek, pl. egy hivatkozás {project} és {page} értékkel
 Placeholders like {MOTOR} in tags, texts and function texts are filled in when inserting.	Az azonosítókban, szövegekben és funkciószövegekben lévő helyőrzők, például {MOTOR}, beszúráskor töltődnek ki.
 Placeholders: {n} counter (counted per value of the rest), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Without {n}, connections with the same text share the number.	Helyőrzők: {n} számláló (a szöveg többi részének értékenként számolva), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. {n} nélkül az azonos szövegű összeköttetések ugyanazt a számot kapják.
-Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	Helyőrzők: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}
+Placeholders: {ref}, {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}	Helyőrzők: {ref}, {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}
 Placement schemes	Elhelyezési sémák
 Placements: {} of {} checked	Elhelyezések: {} / {} bejelölve
 Places	Helyek
@@ -2702,6 +2705,7 @@ Save the box content as the macro in the library	A doboz tartalmának mentése m
 Save to project server	Mentés a projektszerverre
 Save to project server: {}	Mentés a projektkiszolgálóra: {}
 Save to project server: {} – the connection is lost, saving tries again	Mentés a projektkiszolgálóra: {} – a kapcsolat megszakadt, a mentés újrapróbálkozik
+Save view	Nézet mentése
 Save workspace	Munkaterület mentése
 Save workspace…	Munkaterület mentése…
 Saved in the browser	Mentve a böngészőben
@@ -2709,6 +2713,7 @@ Saved in {}, where the command line finds it too	Mentve ide: {}, ahol a parancss
 Saved the properties of {} (revision {})	{} tulajdonságai mentve ({}. revízió)
 Saved to	Mentés helye
 Saved to the project server (revision {})	Mentve a projektszerverre ({}. revízió)
+Saved views	Mentett nézetek
 Saved workspaces	Mentett munkaterületek
 Saved {}, but the changes of another program could not be read: {}	{} mentve, de egy másik program módosításait nem sikerült beolvasni: {}
 Saved {}. Another program changed files of the project meanwhile ({}): the project was read again with their changes	{} mentve. Időközben egy másik program módosította a projekt fájljait ({}): a projekt újra be lett olvasva a módosításaikkal
@@ -3145,6 +3150,7 @@ The browser cannot store the project any more, and it is not tried again: the ch
 The browser keeps no settings file: the environment keeps the program default.	A böngészőnek nincs beállításfájlja: a környezet a program alapértékét tartja meg.
 The browser keeps no settings file: the name and the recent projects keep the program default; the number of undo steps comes from the project or the program default.	A böngésző nem tárol beállításfájlt: a név és a legutóbbi projektek a program alapértelmezését tartják meg; a visszavonási lépések száma a projektből vagy a program alapértelmezéséből jön.
 The browser's file system cannot be used	A böngésző fájlrendszere nem használható
+The cable whose shield this symbol connects	A kábel, amelynek árnyékolását ez a szimbólum csatlakoztatja
 The change request is gone	A módosítási kérelem már nincs meg
 The changes are written in English.	A változások angolul vannak leírva.
 The check failed: {}	Az ellenőrzés nem sikerült: {}
@@ -3375,7 +3381,6 @@ The share of the light the glass lets through (light transmittance)	A fény hán
 The share of the light the slats reflect	A fény hányada, amelyet a lamellák visszavernek
 The share of the opening its frame and bars take	A nyílás hányada, amelyet a kerete és a bordái elfoglalnak
 The share of the working plane where the daylight alone is enough in at least half of the hours of use	A munkasík hányada, ahol a nappali fény egyedül a használati órák legalább felében elég
-The short and long names of the manufacturers and suppliers	A gyártók és szállítók rövid és hosszú nevei
 The side of {} is open	{} oldala nyitott
 The standard {} has a macro of this name: that one is inserted.	A(z) {} szabványnak van ilyen nevű makrója: az kerül beszúrásra.
 The standard {} has a template of this name: choose another name	A(z) {} szabványban van ilyen nevű sablon: válasszon másik nevet
@@ -3480,6 +3485,7 @@ Trust and start	Megbízom benne, indítás
 Trust it only if you know who made it. It is then kept for the next sessions; another version of it asks again.	Csak akkor bízzon meg benne, ha tudja, ki készítette. Ezután a következő munkamenetekre is megmarad; egy másik verziónál a program újra kérdez.
 Trust this plugin?	Megbízik ebben a bővítményben?
 Try again	Újra
+Turn	Elforgatás
 Turn about the vertical, counter-clockwise seen from above (90 °: the fronts face to the right)	Elforgatás a függőleges tengely körül, felülről nézve az óramutató járásával ellentétesen (90 °: az előlapok jobbra néznek)
 Turn along a vertical conductor	Elforgatás a függőleges vezető mentén
 Turn on when the window has a black edge and clicks land beside the mouse pointer: some graphics drivers draw a window without the title bar of the system shifted	Kapcsolja be, ha az ablaknak fekete széle van, és a kattintások az egérmutató mellé esnek: egyes grafikus illesztőprogramok eltolva rajzolják a rendszer címsora nélküli ablakot

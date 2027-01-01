@@ -414,6 +414,7 @@ Rail standoff	Дистанційна стійка шини
 Rails	Рейки
 Reactor	Реактор
 Read only: sign in with a user who may change parts of this manufacturer	Лише читання: увійдіть як користувач, якому дозволено змінювати вироби цього виробника
+Read only: sign in with a user who may change the catalogs of every manufacturer	Лише читання: увійдіть як користувач, який може змінювати каталоги всіх виробників
 Read parts	Читати вироби
 Reader	Читач
 Readers keep favorites, manufacturers maintain the parts and catalogs of their manufacturer, editors all parts, administrators also the users.	Читачі зберігають вибране, виробники ведуть вироби й каталоги свого виробника, редактори – усі вироби, адміністратори – також користувачів.
@@ -585,6 +586,7 @@ The upload is finished	Передавання завершено
 The users with their role, manufacturer, groups and last sign-in, without passwords.	Користувачі з роллю, виробником, групами та останнім входом, без паролів.
 Thermometers	Термометри
 Thermostat valves	Термостатичні клапани
+This server is of an older version and uses the built-in manufacturers.	Цей сервер має старішу версію і використовує вбудованих виробників.
 This user name cannot be used	Це ім’я користувача не можна використати
 This user name is taken	Це ім’я користувача зайняте
 Three-phase motor	Трифазний двигун

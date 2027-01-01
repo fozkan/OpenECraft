@@ -274,6 +274,18 @@ and the 3D view stay in mm, which is also what is stored.
 Commands: `add_panel_dimension`, `edit_panel_dimension`, `delete_panel_dimension`,
 `list_panel_dimensions` and `set_layout_units`.
 
+*Layout space › View › Saved views* keeps views of the 3D view in the project: type a name
+and click *Save view*. A view holds its enclosure, the direction and place it is looked
+from and what *Show* has switched on; a click on its name brings all of that back. With
+the star, *Home* of the view cube goes to this view while its enclosure is shown.
+
+*Show › Section in 3D* cuts the 3D view open at a plane: choose its axis at the bottom of the
+view, drag the slider, and take the *Other side* to see the rest. What is cut shows its inside
+in red. Only what is left is clicked. A saved view keeps the section.
+
+Commands: `save_layout_view`, `set_layout_view`, `delete_layout_view` and
+`list_layout_views`.
+
 ## Collision and boundary checks
 
 Overlaps, outside the plate, too deep for the enclosure including a door clearance,
@@ -387,6 +399,18 @@ is left to the hand. The configuration for the enclosure maker
 (`export_enclosure_configuration`) lists the leaves (`door_leaves`) and, for everything
 on the door, its leaf and its place across it (`leaf`, `leaf_x`); the import reads them
 back.
+
+A cutout in the panel layout is a rectangle, round, a slotted hole, a hexagon or an octagon (*Shape*
+in its properties). A rectangle may have a *Corner radius*, and every cutout but a round one a
+*Turn* about its middle; a hexagon and an octagon take their size *Across flats*. The mounting
+layout page, the drilling pattern, the NC data and the programs show the shape; the 3D view
+shows the width and height only. The commands are `place_cutout` (by its middle) and
+`set_panel_item` (`shape`, `diameter`, `angle`, `radius`).
+
+Turned cutouts and those with rounded corners are milled along their contour, with the
+thickest tool that gets into the corners; a punching machine nibbles them with a round
+punch, or takes the rectangular punch of the size. Where every tool is too thick for the
+corner radius, the plan and the check say which radius the corners get.
 
 ## Virtual wiring and duct fill levels
 

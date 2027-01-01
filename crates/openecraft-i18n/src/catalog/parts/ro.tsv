@@ -414,6 +414,7 @@ Rail standoff	Distanțier pentru șină
 Rails	Șine
 Reactor	Reactor
 Read only: sign in with a user who may change parts of this manufacturer	Doar citire: autentificați-vă cu un utilizator care poate modifica articolele acestui producător
+Read only: sign in with a user who may change the catalogs of every manufacturer	Doar citire: conectați-vă cu un utilizator care poate modifica cataloagele tuturor producătorilor
 Read parts	Citire articole
 Reader	Cititor
 Readers keep favorites, manufacturers maintain the parts and catalogs of their manufacturer, editors all parts, administrators also the users.	Cititorii păstrează favorite, producătorii întrețin articolele și cataloagele producătorului lor, editorii toate articolele, administratorii și utilizatorii.
@@ -585,6 +586,7 @@ The upload is finished	Încărcarea s-a încheiat
 The users with their role, manufacturer, groups and last sign-in, without passwords.	Utilizatorii cu rolul, producătorul, grupurile și ultima conectare, fără parole.
 Thermometers	Termometre
 Thermostat valves	Supape termostatice
+This server is of an older version and uses the built-in manufacturers.	Acest server are o versiune mai veche și folosește producătorii predefiniți.
 This user name cannot be used	Acest nume de utilizator nu poate fi folosit
 This user name is taken	Acest nume de utilizator este ocupat
 Three-phase motor	Motor trifazat

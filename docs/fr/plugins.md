@@ -21,7 +21,9 @@ choisissent d'après l'extension du fichier. Les paramètres d'un importateur
 avant l'import, la ligne de commande les prend comme `--options`. Un importateur peut
 aussi dire ce qu'il faut savoir d'un fichier avant de l'importer (`Registry::notes`) :
 l'éditeur affiche ces phrases au-dessus des paramètres, la ligne de commande avec
-`import_project --inspect`. Le plugin intégré `project_imports` lit les projets
+`import_project --inspect`. Un importateur qui déclare un paramètre facultatif `manufacturers`
+de type `object` y reçoit les fabricants modifiés de la base d'articles utilisée
+(`{ "ACME": "Acme Controls", "GE": null }`) ; personne n'est interrogé à ce sujet. Le plugin intégré `project_imports` lit les projets
 d'Elektroplanung (`.epr`), les exports de projet d'EPLAN (`.epj`) et les dessins Visio (`.vsdx`,
 `.vdx`) ; pour `.epr`, il nomme
 aussi les feuilles qui ne tiennent pas sur leur page.
@@ -1051,7 +1053,7 @@ couvre, `external` ou `none` pour un câble sans blindage) et `remove_shield` mo
 blindages, et `list_cable_cores` liste conducteurs et blindages avec leurs ID et extrémités. Le
 blindage sur tous les conducteurs, ou un d'étendue `none`, dit si le câble est blindé et où son
 blindage est raccordé (`set_cable_shield` l'écrit) ; sans lui, le type et le bus du câble le
-disent. `add_shield` avec le contraire de ce blindage le change au lieu d'en ajouter un autre. `shielded` et `shield_ends` d'un fichier plus ancien deviennent ce blindage. Un câble collé ne porte aucune liaison. La vérification
+disent. `add_shield` avec le contraire de ce blindage le change au lieu d'en ajouter un autre. `set_shield_point` (`id`, `cable`, `shield` facultatif) lie un symbole `cable_shield` placé à un blindage, dont il dessine alors le raccordement. `shielded` et `shield_ends` d'un fichier plus ancien deviennent ce blindage. Un câble collé ne porte aucune liaison. La vérification
 `cable_cores` signale un conducteur dont la liaison n'est pas dessinée, une liaison portée par
 deux conducteurs, et des données ou un blindage de groupe sur un conducteur que le câble n'a
 pas. Les fils gardent `cable` et `core` jusqu'à ce que les conducteurs soient lus à leur place.
@@ -1156,6 +1158,8 @@ Utilisez `add_enclosure` / `set_enclosure` avec `assembly:true`, `place_mounting
 `add_constraint` indique comment des points de deux éléments d'une armoire sont placés l'un par rapport à l'autre : `coincide`, `align`, `distance`, `offset`, `angle`, ou `fix` pour un élément qui reste en place. Un `point` est `origin` (le coin supérieur gauche sur la surface de montage), `start`, `center` ou `end` d'un rail ou d'un clip de rail, ou l'un des neuf points ou un perçage du dos de l'élément ; un `axis` est une direction dans l'armoire. Sans `value`, la valeur actuelle est prise. `list_constraints` donne la valeur mesurée et l'état `state` (`satisfied`, `broken`). Aucun élément ne suit une contrainte : la vérification `layout_constraints` signale une contrainte non respectée, sauf si `driving` vaut false, et une contrainte dont l'élément a été supprimé. `edit_constraint` et `delete_constraint` la modifient et la suppriment.
 
 `add_panel_dimension` dessine une cotation (`kind` : `horizontal`, `vertical` ou `aligned`) sur une face (`face`) d'une armoire. Chaque extrémité est un emplacement en mm (`x1`, `y1` et `x2`, `y2`) ou un point d'un élément (`item`, `point` et `other`, `other_point` ; l'élément 0 est la face), qu'elle suit alors. `offset` est la distance de la ligne au premier point. `list_panel_dimensions` donne la `length` en mm et le `text` dans les unités de l'implantation, que `set_layout_units` choisit : `mm`, `in` ou `fraction`. Toutes les autres commandes restent en mm.
+
+`save_layout_view` conserve une vue de la vue 3D sous le nom `view` : son armoire (`enclosure`), la direction du regard (`yaw` et `pitch` en degrés), la `distance` en mm au point regardé (`x`, `y`, `z`) et les réglages d'affichage activés (`shown`). Sans `distance`, tout ce qui est affiché est ajusté. `section_axis`, `section_at` et `section_flip` l'ouvrent selon un plan. Une vue du même nom est remplacée. `set_layout_view` lui donne un nouveau nom (`new_name`) ou en fait la vue d'accueil (`home`) de son armoire, `delete_layout_view` la supprime et `list_layout_views` les liste toutes. Seul l'éditeur affiche une vue.
 
 Un élément d'un appareil dans l'implantation d'armoire figure deux fois dans `list_placements` (feuille de route 2.26), comme `panel_2d` et comme `layout_3d`, avec le même `id` : c'est un seul élément, et une modification se voit dans les deux. La ligne `layout_3d` a en plus sa pose `pose` dans l'armoire, sa taille `size` le long de ses propres axes, `support` avec l'`id` du rail, de la platine ou de l'appareil sur lequel il est monté et sa pose par rapport à celui-ci, et `room` avec le nom `name` du local où se trouve l'armoire et sa pose dans ce local ; sinon `support` et `room` sont `null`. Une pose est un emplacement `at` en mm et une rotation `rotation` sous forme de quaternion `[x, y, z, w]`, dans les coordonnées de la vue 3D : x vers la droite, y vers le haut depuis le bas de l'armoire, z vers l'avant. Les axes propres partent du coin arrière inférieur gauche ; pour un rail, x suit le rail. Un client qui compte les éléments compte chaque `id` une seule fois.
 

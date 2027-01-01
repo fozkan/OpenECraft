@@ -67,6 +67,8 @@ pub struct ArchiveOptions {
     pub compact: bool,
     /// Leaves out the `history/` of a project folder (who changed what and when).
     pub no_history: bool,
+    /// What the project given holds of the whole one (a key of `project_copy::Scope`), for the manifest; empty: all.
+    pub scope: String,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -83,6 +85,9 @@ pub struct Manifest {
     pub comment: String,
     pub pages: usize,
     pub files: Vec<String>,
+    /// What the archive holds of the project (a key of `project_copy::Scope`); empty: all of it.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub scope: String,
     /// The daily backup of a project folder taken at an upgrade is kept until this date
     /// (`YYYY-MM-DD`, `store::integrity`); empty for every other archive.
     #[serde(skip_serializing_if = "String::is_empty")]
@@ -393,7 +398,7 @@ pub fn archive_with(prj: &Project, opts: &ArchiveOptions, reports: Vec<crate::ex
         zip.add(PDF_FILE, pdf_with(pdf, &prj, reports).as_bytes());
         files.push(PDF_FILE.to_string());
     }
-    let manifest = describe(&prj, version, &opts.date, &opts.comment, files);
+    let manifest = Manifest { scope: opts.scope.clone(), ..describe(&prj, version, &opts.date, &opts.comment, files) };
     zip.add(MANIFEST_FILE, serde_json::to_string_pretty(&manifest).unwrap_or_default().as_bytes());
     Ok(zip.finish())
 }
@@ -424,6 +429,7 @@ fn describe(prj: &Project, version: u32, date: &str, comment: &str, files: Vec<S
         comment: comment.into(),
         pages: prj.pages.len(),
         files,
+        scope: String::new(),
         keep_until: String::new(),
     }
 }
@@ -441,7 +447,7 @@ pub(crate) fn packed(split: &storage::Files, was: &Manifest) -> Result<(Vec<u8>,
     let (prj, _) = storage::join(split)?;
     let mut zip = ZipWriter::new(&was.archived);
     let files = add_split(&mut zip, split);
-    let manifest = describe(&prj, SPLIT_VERSION, &was.archived, &was.comment, files);
+    let manifest = Manifest { scope: was.scope.clone(), ..describe(&prj, SPLIT_VERSION, &was.archived, &was.comment, files) };
     zip.add(MANIFEST_FILE, serde_json::to_string_pretty(&manifest).unwrap_or_default().as_bytes());
     Ok((zip.finish(), manifest))
 }

@@ -469,8 +469,11 @@ parts stay as they are stored. A built-in name that was only written differently
 (`Siemens AG`) still covers the parts stored as `Siemens`. The list belongs to the parts
 database: the parts folder keeps the changes in `manufacturers.json`
 (`{ "ACME": "Acme Controls", "GE": null }`, `null` for a deleted entry), so later built-in
-codes are added to it. The parts server, its rights, the command line and the import of
-EPLAN projects use the built-in codes.
+codes are added to it. A parts server keeps a list of its own, which *Manufacturers* in the
+Parts Manager shows and edits; *Download into database* takes its entries over with the
+parts. The import of EPLAN projects uses the list of the parts database, the command line
+that of `--parts_database` or of the chosen parts server. The rights on a parts server go
+by the built-in codes.
 
 A BMEcat import
 builds a new number from the first word of the manufacturer or supplier name, ASCII

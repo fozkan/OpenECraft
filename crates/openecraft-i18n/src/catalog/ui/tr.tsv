@@ -20,7 +20,7 @@ Add language	Dil ekle
 Add marked parts to the parts database ({})	İşaretli parçaları parça veritabanına ekle ({})
 Add restricted area	Yasak alan ekle
 Add to the parts database	Parça veritabanına ekle
-Added or changed by you	Sizin eklediğiniz veya değiştirdiğiniz
+Added or changed	Eklendi veya değiştirildi
 Adds the macros of the file to the macro library	Dosyadaki makroları makro kütüphanesine ekler
 All parts are up to date	Tüm parçalar güncel
 Already in the parts database	Zaten parça veritabanında
@@ -44,7 +44,6 @@ Connection sizes	Bağlantı boyutları
 Copy report	Raporu kopyala
 Copy screenshot	Ekran görüntüsünü kopyala
 Copy symbols into the part	Sembolleri parçaya kopyala
-Corner radius	Köşe yarıçapı
 Could not save the screenshot: {}	Ekran görüntüsü kaydedilemedi: {}
 Create from the 3D model	3D modelden oluştur
 Cut-out	Kesim
@@ -161,8 +160,10 @@ Save screenshot…	Ekran görüntüsünü kaydet…
 Save the file	Dosyayı kaydet
 Saved part {}	{} parçası kaydedildi
 Saved the library {}	{} kütüphanesi kaydedildi
+Saved the manufacturers	Üreticiler kaydedildi
 Saves the sign-in securely for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Oturumu bilgisayarın bu kullanıcısı için güvenli şekilde kaydeder; OpenECraft, komut satırı ve MCP bunu kullanır. Oturumu kapatmak kaydı siler.
 Saving favorites…	Sık kullanılanlar kaydediliyor…
+Saving the manufacturers…	Üreticiler kaydediliyor…
 Saving {}…	{} kaydediliyor…
 Scale to the width of the part	Parçanın genişliğine ölçekle
 Scale ×	Ölçek ×

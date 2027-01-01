@@ -234,7 +234,8 @@ pub fn tables_pane(session: &mut Session, st: &mut TablesUi, sections: &[Arc<Rea
                         let id = (r.key.clone(), c);
                         let mut text = st.buffer.get(&id).cloned().unwrap_or_else(|| cell.replace('\n', "\\n"));
                         let width = if c == 0 { 90.0 } else { 130.0 };
-                        let resp = ui.add(egui::TextEdit::singleline(&mut text).desired_width(width));
+                        // The least size: a field in a grid is otherwise no wider than its column was, the heading.
+                        let resp = ui.add(egui::TextEdit::singleline(&mut text).desired_width(width).min_size(egui::vec2(width, 0.0)));
                         if resp.changed() {
                             st.buffer.insert(id.clone(), text.clone());
                         }
@@ -364,3 +365,6 @@ pub fn import_question(ctx: &egui::Context, kept: &str) -> Option<bool> {
     });
     answer
 }
+
+#[cfg(test)]
+mod tests;

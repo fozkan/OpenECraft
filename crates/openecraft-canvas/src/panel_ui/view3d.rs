@@ -190,6 +190,7 @@ impl PanelUi {
         }
         let fitted = default_cam(prj, &shown);
         let control_key = self.control_key(an);
+        self.keep_section(prj, ei);
         let mut scene = self.scene_3d(ui.ctx(), prj, an, ei, &shown);
         let opacity = self.wall_opacity.clamp(0.0, 1.0);
         let hide_front = self.hide_front_walls;
@@ -368,7 +369,9 @@ impl PanelUi {
         if self.prefs_3d.view_bar {
             self.view_bar(ui, rect);
         }
-        let mut view = self.view_cube(ui, rect, resp.id, cam, fitted);
+        self.section_bar(ui, rect, prj, &shown, &|q| camera.project(rect.center(), q).map(|s| s.0));
+        let home = self.home_view(prj, ei, fitted);
+        let mut view = self.view_cube(ui, rect, resp.id, cam, fitted, home);
         if crate::env::axis_triad() {
             view_cube::axes(&painter, rect.left_bottom() + vec2(34.0, -58.0), cam.yaw, cam.pitch, 20.0);
         }
@@ -823,10 +826,10 @@ impl PanelUi {
     }
 
     /// The view cube in the top right corner of `rect`: looking from a side, an edge or a
-    /// corner, quarter turns, the starting view and fitting (turns start from where a
+    /// corner, quarter turns, the view `home` and fitting (turns start from where a
     /// glide is heading); gives the view to glide to. A drag on it orbits at once.
-    fn view_cube(&mut self, ui: &mut egui::Ui, rect: Rect, id: egui::Id, cam: Orbit, fitted: Orbit) -> Option<Orbit> {
-        let cube = ViewCube::full();
+    fn view_cube(&mut self, ui: &mut egui::Ui, rect: Rect, id: egui::Id, cam: Orbit, fitted: Orbit, home: Option<Orbit>) -> Option<Orbit> {
+        let cube = ViewCube { own_home: home.is_some(), ..ViewCube::full() };
         let centre = rect.right_top() + vec2(-cube.size().x / 2.0 - 6.0, cube.size().y / 2.0 + 6.0);
         let aim = self.cam_goal.map_or(cam, |(g, _)| g);
         match cube.show(ui, id.with("view_cube"), centre, cam.yaw, cam.pitch)? {
@@ -843,10 +846,10 @@ impl PanelUi {
                 ui.ctx().request_repaint();
                 None
             }
-            Action::Home => {
+            Action::Home => home.or_else(|| {
                 let (yaw, pitch) = nav3d::ISO;
                 Some(Orbit { yaw, pitch, ..fitted })
-            }
+            }),
             Action::Fit => Some(Orbit { yaw: aim.yaw, pitch: aim.pitch, ..fitted }),
         }
     }
@@ -1344,8 +1347,8 @@ pub(super) fn paint(painter: &egui::Painter, prims: &[Prim]) {
     flush(&mut mesh);
 }
 
-/// Camera looking at the enclosures shown (see [`PanelUi::shown_3d`]).
-pub(super) fn default_cam(prj: &Project, shown: &[(usize, SitePose)]) -> Orbit {
+/// The box around the enclosures shown.
+pub(super) fn range(prj: &Project, shown: &[(usize, SitePose)]) -> (V3, V3) {
     let (mut min, mut max) = ([f32::INFINITY; 3], [f32::NEG_INFINITY; 3]);
     for &(k, pose) in shown {
         let e = &prj.layout.enclosures[k];
@@ -1360,6 +1363,12 @@ pub(super) fn default_cam(prj: &Project, shown: &[(usize, SitePose)]) -> Orbit {
     if shown.is_empty() {
         (min, max) = ([0.0; 3], [600.0, 800.0, 250.0]);
     }
+    (min, max)
+}
+
+/// Camera looking at the enclosures shown (see [`PanelUi::shown_3d`]).
+pub(super) fn default_cam(prj: &Project, shown: &[(usize, SitePose)]) -> Orbit {
+    let (min, max) = range(prj, shown);
     let target = [0, 1, 2].map(|i| (min[i] + max[i]) / 2.0);
     let size = (max[0] - min[0]).max(max[1] - min[1]).max(max[2] - min[2]);
     let (yaw, pitch) = nav3d::ISO;

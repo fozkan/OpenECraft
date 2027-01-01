@@ -59,6 +59,7 @@ A region has at most {} corners	Область має щонайбільше {} 
 A region needs at least 3 corners	Області потрібно щонайменше 3 кути
 A room goes before or after another room	Приміщення переміщується лише перед іншим приміщенням або після нього
 A room needs at least four walls	Приміщенню потрібні щонайменше чотири стіни
+A round cutout has no turn and no corner radius	Круглий виріз не має повороту та радіуса кута
 A save of the project was stopped: open the project once, which finishes it	Збереження проєкту було перервано: відкрийте проєкт один раз, це його завершить
 A save of this project was stopped before it was finished. Open the project once in the desktop program, which finishes the save, then open it here again.	Збереження цього проєкту було перервано до завершення. Відкрийте проєкт один раз у настільній програмі, яка завершить збереження, а потім знову відкрийте його тут.
 A section number consists of letters and digits and does not start with 0	Номер розділу складається з літер і цифр і не починається з 0
@@ -249,6 +250,8 @@ Cable gland	Кабельний ввід
 Cable ladder	Кабельна драбина
 Cable marker	Маркер кабелю
 Cable route	Траса кабелю
+Cable shield	Екран кабелю
+Cable shield on page {}: no cable is chosen	Екран кабелю на сторінці {}: кабель не вибрано
 Cable sizing	Вибір перерізу кабелів
 Cable sizing (voltage drop)	Розрахунок перерізу кабелів (спад напруги)
 Cable ties	Кабельні стяжки
@@ -264,6 +267,8 @@ Cable {} already exists	Кабель {} уже існує
 Cable {} carries analogue signals of {} and must be shielded	Кабель {} передає аналогові сигнали {} і має бути екранованим
 Cable {} carries power and signal conductors together	Кабель {} містить силові та сигнальні провідники разом
 Cable {} defined {} times	Кабель {} визначено {} раз(и)
+Cable {} has no shield: add one first	Кабель {} не має екрана: спочатку додайте його
+Cable {} has several shields: give the id of one	Кабель {} має кілька екранів: вкажіть ID одного з них
 Cable {} is a {} cable on a {} connection	Кабель {} – це кабель {} на з’єднанні {}
 Cable {} is used for {} bus connections	Кабель {} використано для {} шинних з’єднань
 Cable {} needs a bend radius of {} mm, drag chain {} has {} mm	Кабель {} потребує радіуса згину {} мм, кабельний ланцюг {} має {} мм
@@ -395,7 +400,6 @@ Contactor main contacts KM (GOST)	Головні контакти контакт
 Contactor main contacts MC (JIS)	Головні контакти контактора MC (JIS)
 Contacts	Контакти
 Contacts of relays, contactors and timers	Контакти реле, контакторів і реле часу
-Contents	Вміст
 Continued on the next page	Продовження на наступній сторінці
 Contractor	Підрядник
 Control cabinet	Шафа керування
@@ -453,6 +457,7 @@ Creation date	Дата створення
 Cross reference display	Відображення перехресних посилань
 Cross-section of the motor circuit	Переріз кола двигуна
 Cross-section {} carries {} A, less than the {} A of {}	Переріз {} витримує {} A, менше ніж {} A для {}
+Cross-section {} carries {} A, less than the {} A of {} ({})	Переріз {} витримує {} A, менше ніж {} A для {} ({})
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Перехрестя на сторінці {} не відповідає своїм проводам: потрібен провід у всіх чотирьох напрямках і жодної точки підключення там
 Cubic metre per hour	Кубічний метр за годину
 Cubic metre per second	Кубічний метр за секунду
@@ -893,6 +898,7 @@ Heating element three-phase	Нагрівальний елемент трифаз
 Heating, ventilation and air conditioning	Опалення, вентиляція та кондиціонування
 Height of the room	Висота приміщення
 Hertz	Герц
+Hexagon	Шестикутник
 Hide the axis triad of the 3D view	Приховати осі координат 3D-виду
 High-risk task area	Зона зорової задачі підвищеної небезпеки
 Higher-level product (-)	Виріб вищого рівня (-)
@@ -1441,6 +1447,7 @@ Numbers (1, 2, 3)	Цифри (1, 2, 3)
 OK, Not OK or Not applicable	OK, Не OK або Не застосовується
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	Об’єкти копіюються лише на сторінку схеми, огляду або графіки; сторінка {} не є жодною з них
 Observer {}	Спостерігач {}
+Octagon	Восьмикутник
 Office	Офіс
 Ohm	Ом
 Ohmmeter	Омметр
@@ -1454,6 +1461,7 @@ One-way flow control valve	Дросель зі зворотним клапано
 Only a luminaire on the ceiling hangs below it	Лише світильник на стелі можна підвісити під нею
 Only a luminaire on the ceiling is moved on the floor plan	Лише світильник на стелі переміщується на плані
 Only a place on the line of the rail takes an offset	Зміщення має лише місце на лінії рейки
+Only a rectangular cutout has a corner radius	Радіус кута має лише прямокутний виріз
 Only another enclosure can be bayed there	Туди можна прибудувати лише іншу шафу
 Only devices are mounted on a rail	На рейку монтуються лише пристрої
 Only revisions that are not released can be submitted	Подавати можна лише незатверджені ревізії
@@ -1941,6 +1949,7 @@ Routing list (3D)	Перелік прокладання (3D)
 Routing rule {}: nothing it applies to runs over the door hinge of the {}, step {} is skipped	Правило прокладання {}: ніщо з того, до чого воно застосовується, не проходить через петлю, де розташовано: {}. Крок {} пропускається
 Routing rule {}: the cable duct, routing path or door crossing of step {} is gone, the step is skipped	Правило прокладання {}: кабельного каналу, траси прокладання або дверного переходу кроку {} більше немає, крок пропускається
 Routing rule {}: the wire {} does not run over the door hinge of the {}, step {} is skipped	Правило прокладання {}: провід {} не проходить через петлю, де розташовано: {}. Крок {} пропускається
+Row without a key not taken: {}	Рядок без ключа не прийнято: {}
 Row {} not found	Рядок {} не знайдено
 Row {}: no job	Рядок {}: немає завдання
 Row {}: unknown status {}	Рядок {}: невідомий стан {}
@@ -2098,6 +2107,7 @@ Slats are tilted by -90 to 90 degrees	Ламелі нахилені від -90 �
 Slats reflect 0 to less than 1 of the light	Ламелі відбивають від 0 до менше 1 світла
 Sliding to the left	Розсувна вліво
 Sliding to the right	Розсувна вправо
+Slotted hole	Довгастий отвір
 Smallest (lx)	Найменше (lx)
 Smoke alarm	Димовий сповіщувач
 Smoke detector	Димовий сповіщувач
@@ -2226,6 +2236,7 @@ Switchgear assembly {}	НКП {}
 Switching frequency	Частота комутацій
 Switching output	Комутаційний вихід
 Symbol {} belongs to no device: it is no placement of a function	Символ {} не належить жодному пристрою: він не є розміщенням функції
+Symbol {} is no cable shield	Символ {} не є екраном кабелю
 Symbol {} of the standard {} has another function than the shipped one it replaces: the nets of its pages may differ	Символ {} стандарту {} має іншу функцію, ніж постачений, який він замінює: кола його сторінок можуть відрізнятися
 Symbol {} of the standard {} has other connection points than the shipped one it replaces: wires may no longer reach it	Символ {} стандарту {} має інші точки підключення, ніж постачений, який він замінює: дроти можуть більше не доходити до нього
 Symbol {} of the standard {} joins its connection points in another way than the shipped one it replaces: the nets of its pages may differ	Символ {} стандарту {} з'єднує свої точки підключення інакше, ніж постачений, який він замінює: кола його сторінок можуть відрізнятися
@@ -2309,6 +2320,7 @@ The connection point at {} has no name.	Точка підключення в {} 
 The conveyor after its first release: a released and locked revision, changes marked since, review comments with redlining, a change request, revision B in the approval workflow and a baseline to compare with.	Конвеєр після першого випуску: випущена та заблокована ревізія, позначені відтоді зміни, коментарі перевірки з червоними позначками, запит на зміну, ревізія B у процесі погодження та базова версія для порівняння.
 The coordinates of the reference point must be numbers	Координати опорної точки мають бути числами
 The coordinates of the reference point {} are not valid	Координати опорної точки {} недійсні
+The corner radius is at most half the short side: {} mm	Радіус кута не більший за половину короткої сторони: {} мм
 The corners of the plot boundary must be numbers	Кути межі ділянки мають бути числами
 The daylight of the plot is set to a moment, and its reference point has no latitude and longitude: the sun cannot be placed	Денне світло ділянки задано на момент часу, а її опорна точка не має широти та довготи: сонце неможливо розмістити
 The demo project: PLC inputs and outputs, panel layout of the enclosure with rails, ducts and door devices, door harness and motor cable.	Демонстраційний проєкт: входи та виходи ПЛК, компонування шафи з рейками, кабель-каналами та пристроями на дверях, джгут дверей і кабель двигуна.
@@ -2400,6 +2412,7 @@ The pages were changed after the submission; submit the revision again	Стор�
 The pairs the current passes through name connection point {}, which the definition does not have	Пари, через які проходить струм, називають точку підключення {}, якої немає у визначенні
 The part numbers {} differ only in case	Номери виробів {} відрізняються лише регістром
 The part {} belongs in {}	Виріб {} має бути в {}
+The plan draws the shield at other ends than the cable says; the connection list follows the plan. Fix: place a cable shield symbol at each end where the shield is connected, or change the ends of the shield of the cable.	На схемі екран показано на інших кінцях, ніж указано для кабелю; список з'єднань відповідає схемі. Рішення: розмістіть символ екрана кабелю на кожному кінці, де екран під'єднано, або змініть кінці екрана кабелю.
 The plot boundary crosses itself	Межа ділянки перетинає сама себе
 The plot boundary encloses no area	Межа ділянки не охоплює площі
 The plot boundary is no polygon: it crosses itself or has fewer than three corners	Межа ділянки не є багатокутником: вона перетинає сама себе або має менше трьох кутів
@@ -2445,6 +2458,7 @@ The separator of join stays its first argument	Роздільник join зал�
 The simulation stopped at {} s in the step {}: the circuit and the program of the PLC have too much to compute. Wait for a shorter time or give the PLC a longer cycle	Симуляція зупинилася на {} с у кроці {}: схемі та програмі ПЛК потрібно забагато обчислень. Задайте менше очікування або довший цикл ПЛК
 The slanted walls of {} rooms: they got corners at right angles	Похилі стіни приміщень (кількість: {}): вони отримали прямі кути
 The subproject needs a name	Підпроєкту потрібна назва
+The symbol connects the shield of a cable, and no cable is chosen for it or the shield was removed. Fix: choose the cable and its shield in the properties of the symbol, or delete the symbol.	Символ під'єднує екран кабелю, але кабель не вибрано або екран видалено. Рішення: виберіть кабель і його екран у властивостях символу або видаліть символ.
 The symbol has no connection points.	Символ не має точок підключення.
 The symbol has no inputs	Символ не має входів
 The symbol has no name.	Символ не має назви.
@@ -2453,6 +2467,7 @@ The symbol {} would have other connection points than the one it replaces: missi
 The time of day is 0 to 24 hours	Час доби становить від 0 до 24 годин
 The time zone is -12 to 14 hours from UTC	Часовий пояс становить від -12 до 14 годин відносно UTC
 The title block {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Основний напис {} походить зі стандарту {}: щоб змінити напис проєкту, вилучіть його зі стандарту або приберіть стандарт зі списку
+The turn or the corner radius is not a number	Поворот або радіус кута не є числом
 The view {} has no input named {}	У поданні {} немає поля введення з назвою {}
 The wall zone and the distance of the points cannot be negative	Пристінна зона та відстань між точками не можуть бути від’ємними
 The weather file has {} of the 8760 hours of a year	Файл погоди має {} із 8760 годин року
@@ -2799,6 +2814,7 @@ pigtail {} mm	косичка {} мм
 pilot	керування
 pink	рожевий
 pressure	тиск
+rated current of the busbar {}	номінальний струм збірної шини {}
 red	червоний
 released	затверджено
 rerouted (frozen route no longer possible)	прокладено заново (зафіксована траса більше неможлива)
@@ -2993,6 +3009,7 @@ yellow	жовтий
 {}, MPP tracker {}: the strings deliver {} A, more than the {} A it uses (the power is limited)	{}, MPP-трекер {}: ланцюжки дають {} А, більше за {} А, які він використовує (потужність обмежується)
 {}, MPP tracker {}: the strings reach a short-circuit current of {} A, more than the {} A it takes	{}, MPP-трекер {}: ланцюжки досягають струму короткого замикання {} А, більше за допустимі {} А
 {}, {} m apart	{}, відстань {} m
+{}, {}, installation method {}, {} × {}	{}, {}, спосіб прокладання {}, {} × {}
 {}: MTTFd {} years is below 3 years	{}: MTTFd {} років менше 3 років
 {}: PV array {} covers a roof window	{}: фотоелектричне поле {} закриває мансардне вікно
 {}: PV array {} has {} modules, its device {} has {}	{}: фотоелектричне поле {} має {} модулів, його пристрій {} — {}
@@ -3003,6 +3020,7 @@ yellow	жовтий
 {}: PV arrays {} and {} lie over each other	{}: фотоелектричні поля {} і {} перекриваються
 {}: \"{}\" is not one of {}	{}: «{}» не входить до {}
 {}: a TT system needs a residual current device	{}: система TT потребує пристрою захисного вимкнення
+{}: a shield is drawn, but the cable is set to have none	{}: екран намальовано, але для кабелю задано відсутність екрана
 {}: a terminal number with a level is set by set_terminal, the terminals table or the properties of the editor	{}: номер клеми з ярусом задається через set_terminal, таблицю клем або властивості редактора
 {}: a wire of {} mm² is thicker than the connection point takes (at most {} mm²)	{}: провід {} мм² товщий, ніж приймає точка підключення (не більше {} мм²)
 {}: a wire of {} mm² is thinner than the connection point takes (at least {} mm²)	{}: провід {} мм² тонший, ніж приймає точка підключення (не менше {} мм²)
@@ -3074,6 +3092,7 @@ yellow	жовтий
 {}: none for this cross-section	{}: немає для цього перерізу
 {}: not in the single-line diagram	{}: немає в однолінійній схемі
 {}: not placed in the panel layout	{}: не розміщено в компонуванні шафи
+{}: not verified, the part data of the busbar {} behind it lacks the rated current or the bar size	{}: не перевірено, у даних виробу збірної шини {} за ним немає номінального струму або розміру шин
 {}: only a single-line or overview symbol can be a further placement	{}: додатковим розміщенням може бути лише однолінійний або оглядовий символ
 {}: only terminals on schematic pages have levels ({})	{}: яруси мають лише клеми на сторінках схеми ({})
 {}: open the project and save it before the folder is reorganised	{}: відкрийте проєкт і збережіть його перед реорганізацією папки
@@ -3093,6 +3112,7 @@ yellow	жовтий
 {}: room {} stands outside the plot boundary	{}: приміщення {} розташоване за межею ділянки
 {}: routing path {} is full ({} % of its usable cross-section)	{}: трасу прокладання {} заповнено ({} % її корисного перерізу)
 {}: second fault current {} A at {} does not disconnect within {} s (needs {} A)	{}: струм подвійного замикання {} A на {} не відключає протягом {} с (потрібно {} A)
+{}: shield {} is drawn at {} points, but its ends are set to: {}	{}: екран {} намальовано в {} точках, але для його кінців задано: {}
 {}: short-circuit current {} kA at the busbar system {} above its rated short-time withstand current {} kA	{}: струм короткого замикання {} kA на системі збірних шин {} вище її номінального короткочасно витримуваного струму {} kA
 {}: single-line symbol '{}' does not match the schematic ('{}')	{}: однолінійний символ '{}' не відповідає схемі ('{}')
 {}: slot {} of rack {} is used by {} and {}	{}: слот {} монтажного каркаса {} зайнятий {} і {}
@@ -3150,6 +3170,7 @@ yellow	жовтий
 {}: the rated current \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: номінальний струм \"{}\", заданий для пристрою, не є числом більшим за 0, розрахунки беруть струм його виробу
 {}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: номінальна потужність \"{}\", задана для пристрою, не є числом більшим за 0, розрахунки беруть потужність його виробу
 {}: the representation type {} is not active in this project	{}: тип подання {} не активний у цьому проєкті
+{}: the shield of this symbol is no longer there	{}: екрана цього символу більше немає
 {}: the station has no port {}	{}: станція не має порту {}
 {}: the strings of PV array {} connect {} modules, the array has {}	{}: ланцюжки фотоелектричного поля {} з'єднують {} модулів, у полі {}
 {}: the symbol is the function of further placements	{}: символ є функцією додаткових розміщень
@@ -3170,6 +3191,8 @@ yellow	жовтий
 {}: {} blocks the service space in front of {}	{}: {} перекриває простір для обслуговування перед {}
 {}: {} cannot be made on {}	{}: {} неможливо виготовити на {}
 {}: {} carries {} A, the load {} needs {} A	{}: {} витримує {} A, навантаження {} потребує {} A
+{}: {} carries {} A, the load {} of {} A needs {} A ({})	{}: {} витримує {} A, навантаження {} на {} A потребує {} A ({})
+{}: {} carries {} A, the loads {} of {} A together need {} A ({})	{}: {} витримує {} A, навантаження {} на {} A разом потребують {} A ({})
 {}: {} changed after it was mounted	{}: {} змінено після встановлення
 {}: {} collides with {}	{}: {} перетинається з {}
 {}: {} down conductors, class {} needs {} round the building	{}: {} струмовідводів, класу {} потрібно {} навколо будівлі

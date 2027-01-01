@@ -66,13 +66,13 @@ fn order_numbers_and_manufacturers() {
     let a = Part { number: "A.1".into(), order_number: "123456".into(), manufacturer: "Acme".into(), ..Default::default() };
     let b = Part { number: "B.1".into(), order_number: "123 456".into(), manufacturer: "Bolt".into(), ..Default::default() };
     let known = [&a, &b];
-    let probe = |order: &str, maker: &str| find_known(&Part { number: "X".into(), order_number: order.into(), manufacturer: maker.into(), ..Default::default() }, &known).map(|p| p.number.clone());
+    let probe = |order: &str, maker: &str| find_known(&Part { number: "X".into(), order_number: order.into(), manufacturer: maker.into(), ..Default::default() }, &known, &BUILT_IN).map(|p| p.number.clone());
     // Two known parts of that order number: the one of the manufacturer.
     assert_eq!(probe("123-456", "BOLT GmbH"), Some("B.1".into()));
     assert_eq!(probe("123456", "Other"), None);
     // Too short to tell.
     assert_eq!(probe("12345", "Acme"), None);
-    assert_eq!(find_known(&Part { number: "a.1".into(), ..Default::default() }, &known).map(|p| p.number.as_str()), Some("A.1"));
+    assert_eq!(find_known(&Part { number: "a.1".into(), ..Default::default() }, &known, &BUILT_IN).map(|p| p.number.as_str()), Some("A.1"));
 }
 
 #[test]
@@ -144,9 +144,9 @@ fn imported_discrepancies_replace_the_known_list_unless_empty() {
 fn a_known_part_with_the_code_is_of_the_manufacturer_of_the_import() {
     let of = |number: &str, maker: &str| Part { number: number.into(), order_number: "3RT20151BB41".into(), manufacturer: maker.into(), ..Default::default() };
     let (other, code) = (of("OTHER.1", "Other"), of("OWN.1", "PXC"));
-    assert_eq!(find_known(&of("PXC.1", "Phoenix Contact"), &[&other, &code]).unwrap().number, "OWN.1");
+    assert_eq!(find_known(&of("PXC.1", "Phoenix Contact"), &[&other, &code], &BUILT_IN).unwrap().number, "OWN.1");
     let name = of("OWN.2", "Phoenix Contact");
-    assert_eq!(find_known(&of("PXC.1", "PXC"), &[&other, &name]).unwrap().number, "OWN.2");
+    assert_eq!(find_known(&of("PXC.1", "PXC"), &[&other, &name], &BUILT_IN).unwrap().number, "OWN.2");
 }
 
 #[test]

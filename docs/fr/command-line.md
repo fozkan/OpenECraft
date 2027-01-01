@@ -119,6 +119,13 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   mène à un fichier que la copie prend de toute façon dans ces dossiers : un lien vers un
   dossier, hors du dossier de projet ou vers rien est laissé de côté, et la réponse le
   nomme dans `left_out`. Il en va de même pour une archive.
+- **Archiver et restaurer** : `archive_project --path <fichier>.oecz` accepte un `--scope` comme une copie (`full`, `without_reports`,
+  `header`, `interactive`) ; l'archive d'une partie le dit et est un projet à part entière. `archive_info --path <fichier>.oecz
+  --folder <dossier>` liste, sans rien écrire, les fichiers que la restauration y remplacerait, supprimerait,
+  ajouterait ou laisserait tels quels. `restore_archive --path <fichier>.oecz --folder <dossier>` la restaure comme dossier de projet dans un dossier
+  nouveau ou vide ; sur un projet seulement avec `--replace`, qui déplace d'abord ce projet à côté du dossier sous
+  `<dossier>.before-restore-<date>.bak`. Un dossier avec d'autres fichiers, un dépôt git ou un projet ouvert est refusé, et un
+  agent IA ne remplace aucun projet. La réponse contient chaque message de l'exécution. Dans l'éditeur : *Gestion de projets › Archive et version › Restaurer une archive…*.
 - **Secourir un projet** : `rescue_project` enregistre une copie d'un projet qui ne peut
   pas être enregistré ou ouvert parce qu'il contient des nombres qu'aucun fichier ne peut
   contenir (NaN, infini, trop grand pour le champ). `--path <fichier>` désigne un fichier
@@ -150,6 +157,13 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   caractères.
 - **Auteur et date d'un nouveau projet** : `new_project` prend maintenant aussi
   `--creator` et `--date` ; vides, ceux du modèle restent.
+- **Fabricants** : `--parts_database <dossier ou fichier>` nomme un dossier d'articles ou une
+  base d'articles JSON dont `import_project` et `import_eplan_symbols` utilisent la
+  [liste des fabricants](features/parts.md), par exemple `import_project --path plant.epj
+  --parts_database D:\parts`. Sans cette option, ils utilisent la liste du serveur d'articles
+  nommé avec `--server`, sinon les noms intégrés ; si ce serveur ne répond pas, ils utilisent
+  les noms intégrés et le disent dans `manufacturers_error`. `check_parts` utilise la liste du
+  dossier ou du fichier contrôlé, `import` et l'export vers EPLAN celle du serveur.
 - **Modèles de projet** : `list_project_templates` liste les modèles fournis et ceux du
   dossier des modèles (`--templates <dossier>`, `OPENECRAFT_TEMPLATES`, sinon
   `OpenECraft/data/templates` dans le dossier de données de l'utilisateur, que l'éditeur

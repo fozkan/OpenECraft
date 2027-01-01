@@ -132,8 +132,8 @@ fn with_graphics(app: &mut App) -> Vec<u64> {
             let pts = vec![p(10.0, 10.0), p(30.0, 12.0), p(20.0, 30.0)];
             prj.pages[page].graphics_mut().shapes_mut().push(Shape { id: next(), kind, a: p(10.0, 10.0), b: p(40.0, 30.0), pts, sweep: 90.0, ..Default::default() });
         }
-        for kind in [DimKind::Aligned, DimKind::Horizontal, DimKind::Vertical] {
-            prj.pages[page].graphics_mut().dimensions_mut().push(Dimension { id: next(), kind, a: p(10.0, 10.0), b: p(50.0, 40.0), ..Default::default() });
+        for kind in DimKind::ALL {
+            prj.pages[page].graphics_mut().dimensions_mut().push(Dimension { id: next(), kind, a: p(10.0, 10.0), b: p(50.0, 40.0), leg: p(0.0, 20.0), ..Default::default() });
         }
         let file = openecraft_core::document::Document::new("x.png", &[1, 2, 3]);
         prj.pages[page].graphics_mut().images_mut().push(ImageItem { id: next(), a: p(10.0, 10.0), b: p(30.0, 20.0), file, px: [20, 10], ..Default::default() });

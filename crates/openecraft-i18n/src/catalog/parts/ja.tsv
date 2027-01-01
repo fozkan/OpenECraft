@@ -412,6 +412,7 @@ Rail standoff	レールスペーサー
 Rails	レール
 Reactor	反応器
 Read only: sign in with a user who may change parts of this manufacturer	読み取り専用: このメーカーの部品を変更できるユーザーでサインインしてください
+Read only: sign in with a user who may change the catalogs of every manufacturer	読み取り専用: すべてのメーカーのカタログを変更できるユーザーでサインインしてください
 Read parts	部品の読み取り
 Reader	閲覧者
 Readers keep favorites, manufacturers maintain the parts and catalogs of their manufacturer, editors all parts, administrators also the users.	閲覧者はお気に入りを保存し、メーカーは自社の部品とカタログを、編集者はすべての部品を管理します。管理者はユーザーも管理します。
@@ -581,6 +582,7 @@ The upload is finished	アップロードが完了しました
 The users with their role, manufacturer, groups and last sign-in, without passwords.	ロール、メーカー、グループ、最終サインイン付きのユーザーです (パスワードは含みません)。
 Thermometers	温度計
 Thermostat valves	サーモスタット弁
+This server is of an older version and uses the built-in manufacturers.	このサーバーは古いバージョンのため、組み込みのメーカーを使用します。
 This user name cannot be used	このユーザー名は使用できません
 This user name is taken	このユーザー名は使用されています
 Three-phase motor	三相モーター

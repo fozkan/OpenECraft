@@ -1476,6 +1476,11 @@ impl App {
             };
             match done {
                 Ok(Done::Export { name, title, extension, out: Ok((out, changed)), left_out }) => {
+                    if extension == openecraft_core::archive::ARCHIVE_EXT {
+                        let m = openecraft_core::archive::manifest(&out).unwrap_or_default();
+                        let made = tr_fmt!("Archive {} made: {} files, {} pages", name, m.files.len(), m.pages);
+                        self.projects_ui.messages = std::iter::once(made).chain(left_out.iter().map(|l| tr_fmt!("Left out: {}", l))).collect();
+                    }
                     self.export_bytes(ctx, name, (&title, &extension), &out);
                     self.notify_changed_names(ctx, &changed);
                     self.notify_left_out(ctx, &left_out);
@@ -1849,6 +1854,7 @@ impl App {
                 self.open_loaded_project(ctx, &mut loaded, new_window);
                 self.release_handles();
             }
+            Purpose::RestoreArchive => self.projects_ui.restoring = Some(openecraft_panes::app::projects_ui::Restoring::new(loaded.name, loaded.bytes)),
             Purpose::Rescue => self.read_rescue(ctx, loaded.name.clone(), loaded.bytes, true),
             // Asked for like a template of the library: name, creator, date and parameters.
             Purpose::ProjectTemplate => match self.read_beside(ctx, &loaded) {
@@ -2023,10 +2029,11 @@ impl App {
         let Some(importer) = self.plugins.importer_for(name).cloned() else {
             return self.notify_error(ctx, tr_fmt!("No importer reads {}", name));
         };
-        if importer.params.is_empty() {
+        let asked = importer.asked();
+        if asked.is_empty() {
             self.run_importer(ctx, &importer, name, &loaded.bytes, Map::new());
         } else {
-            let texts = importer.params.iter().map(|_| String::new()).collect();
+            let texts = asked.iter().map(|_| String::new()).collect();
             // A file the importer cannot read says so when it is imported.
             let notes = importer.notes_of(&loaded.bytes).unwrap_or_default();
             self.import_form = Some(ImportForm { importer, name: name.to_string(), bytes: loaded.bytes.clone(), texts, notes });
@@ -2076,6 +2083,7 @@ impl App {
         let mut open = !esc;
         let mut run = false;
         let mut cancel = false;
+        let asked = importer.asked();
         window.open(&mut open).resizable(false).show(ctx, |ui| {
             ui.label(name.as_str());
             // What the importer says about the file: sentences, each with its details.
@@ -2094,7 +2102,7 @@ impl App {
             if !notes.is_empty() {
                 ui.separator();
             }
-            for (p, t) in importer.params.iter().zip(texts.iter_mut()) {
+            for (p, t) in asked.iter().zip(texts.iter_mut()) {
                 super::plugins_ui::param_row(ui, p, t);
             }
             ui.horizontal(|ui| {
@@ -2103,7 +2111,7 @@ impl App {
             });
         });
         if run {
-            match super::plugins_ui::form_args(&importer.params, &texts) {
+            match super::plugins_ui::form_args(&asked, &texts) {
                 Ok(args) => return self.run_importer(ctx, &importer, &name, &bytes, args),
                 Err(err) => self.notify_error(ctx, err),
             }
@@ -2114,7 +2122,7 @@ impl App {
     }
 
     fn run_importer(&mut self, ctx: &egui::Context, importer: &openecraft_api::Importer, name: &str, bytes: &[u8], args: Map<String, serde_json::Value>) {
-        match (importer.run)(bytes, &Args(&args)) {
+        match importer.import(bytes, args, &self.parts_db.manufacturers) {
             Ok(got) => {
                 self.opened = None;
                 self.replace_project(got.project, None);

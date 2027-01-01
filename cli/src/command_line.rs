@@ -62,6 +62,7 @@ fn run_named(argv: &[String], name: &mut Option<String>) -> Result<String, Strin
     // The client of an MCP server gives up when it is not answered soon.
     let patience = (command == "mcp").then_some(std::time::Duration::from_secs(5));
     session.templates = inv.options.templates.as_ref().map(std::path::PathBuf::from).or_else(openecraft_client::places::templates_dir);
+    session.parts_database = inv.options.parts_database.as_ref().map(std::path::PathBuf::from);
     if external {
         for note in tools::plugins::load(&mut session, inv.options.plugins.as_deref().map(std::path::Path::new), patience) {
             eprintln!("{note}");
@@ -303,6 +304,7 @@ fn usage(session: &Session) -> String {
     }
     out.push_str(&format!("\n{}. {}\n", tr("With --project, --upgrade agrees to write a project of an older file format in the newer one it needs; the original is kept beside it"), crate::session::older_versions()));
     out.push_str(&format!("{}.\n", tr("With --project, --overwrite_changed writes a project file (.oec) over although another program changed it after this command read it; what that program had written is kept beside it")));
+    out.push_str(&format!("{}.\n", tr("With --parts_database, the imports of projects and EPLAN symbols use the manufacturers of this parts folder or JSON parts database")));
     out
 }
 

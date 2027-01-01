@@ -556,6 +556,10 @@ fn units() -> [(DimUnit, &'static str); 5] {
     DimUnit::ALL.map(|u| (u, if u == DimUnit::None { tr("No unit") } else { u.symbol() }))
 }
 
+pub fn line_end_title(end: DimEnd) -> &'static str {
+    line_ends().into_iter().find(|(e, _)| *e == end).map_or("", |(_, title)| title)
+}
+
 fn line_ends() -> [(DimEnd, &'static str); 6] {
     DimEnd::ALL.map(|e| {
         let name = match e {

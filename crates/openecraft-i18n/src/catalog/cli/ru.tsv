@@ -274,7 +274,6 @@ Settings scheme file (JSON)	Файл схемы настроек (JSON)
 Shows a file of a project folder or split project with the name of every object ID after it (device and cable tag, page name, wire number, structure identifier)	Показывает файл папки проекта или разделённого проекта с именем после каждого ID объекта (обозначение устройства и кабеля, имя листа, номер провода, обозначение структуры)
 Shows the changes of a part on the parts server, or the part as of one change	Показывает изменения изделия на сервере изделий или изделие в состоянии на момент изменения
 Shows the favorites of the signed in user, optionally adding or removing a part	Показывает избранное вошедшего пользователя и при необходимости добавляет или удаляет изделие
-Shows the manifest of a project archive	Показывает манифест архива проекта
 Shows the roles, grants and directories of the parts server, optionally setting the role of anonymous requests (administrators only)	Показывает роли, назначения и службы каталогов сервера изделий и при необходимости задаёт роль анонимных запросов (только администраторы)
 Shows the system dictionary that all projects share: its file, number of entries and languages	Показывает системный словарь, общий для всех проектов: его файл, число записей и языки
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	Показывает, могут ли пользователи сами регистрироваться на сервере изделий (как читатели), и при необходимости открывает или закрывает регистрацию (только администраторы)
@@ -334,6 +333,7 @@ Vault user name (signs in)	Имя пользователя Vault (выполня
 What the copy holds: full (default), without_reports, header (header data only) or interactive (header data and interactive pages)	Что содержит копия: full (по умолчанию), without_reports, header (только данные заголовка) или interactive (данные заголовка и интерактивные листы)
 What to write: oec (project file), oecproj (project folder in a folder of its own), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	Что записывается: oec (файл проекта), oecproj (папка проекта в собственной папке), oecp (разделённый проект в собственной папке) или oecz (архив); по умолчанию: по расширению выходного файла
 Who creates the project (Created by)	Кто создаёт проект (Создал)
+With --parts_database, the imports of projects and EPLAN symbols use the manufacturers of this parts folder or JSON parts database	С --parts_database импорт проектов и символов EPLAN использует производителей из этой папки изделий или базы изделий JSON
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Вычисляет значения шаблона проекта для заданных параметров (номинальный ток, диапазоны уставок, изделия), не создавая проект
 Workspace file (JSON, exported by the editor)	Файл рабочих пространств (JSON, экспортированный редактором)
 Workspace file to take the workspaces of	Файл рабочих пространств, из которого берутся рабочие пространства

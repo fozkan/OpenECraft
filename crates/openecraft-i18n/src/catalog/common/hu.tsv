@@ -12,6 +12,7 @@
 3D routing	3D nyomvonalvezetés
 3D view	3D nézet
 A connection class needs a name	Az összeköttetési osztálynak név kell
+A cutout needs a width and a height	A kivágáshoz szélesség és magasság kell
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	A lámpatest csak a fényáramából számítódik: adjon fényeloszlást az alkatrészének
 A motion named {} already exists	Már létezik {} nevű mozgás
 A routing path needs {} points at least	A fektetési úthoz legalább {} pont szükséges
@@ -149,6 +150,7 @@ Contact voltage UB (V)	Érintési feszültség UB (V)
 Contactor	Mágneskapcsoló
 Contacts bounce when they close	Az érintkezők záráskor peregnek
 Content	Tartalom
+Contents	Tartalom
 Control	Vezérlés
 Control voltage	Vezérlőfeszültség
 Controller	Vezérlő
@@ -158,6 +160,7 @@ Copper bars	Rézsínek
 Core	Ér
 Cores	Erek
 Corner	Sarok
+Corner radius	Sarokrádiusz
 Cost of running closer than the segregation distance	Az elkülönítési távolságnál közelebbi vezetés költsége
 Count	Darabszám
 Counterpart	Ellendarab
@@ -481,6 +484,7 @@ Name of the template	A sablon neve
 Name of the title block	A szövegmező neve
 Net	Hálózat
 Never	Soha
+New	Új
 New accessory list	Új tartozéklista
 New group	Új csoport
 New installation	Új létesítés
@@ -954,6 +958,7 @@ The reference point of the plot has no latitude and longitude: the sun cannot be
 The required values are not reached	Az előírt értékek nincsenek elérve
 The required values are reached	Az előírt értékek el vannak érve
 The scheme needs a name	A sémához név szükséges
+The short and long names of the manufacturers and suppliers	A gyártók és szállítók rövid és hosszú nevei
 The sign-in was cancelled	A bejelentkezés megszakadt
 The symbol is placed in the project	A szimbólum használatban van a projektben
 The template has no parameter {}	A sablonnak nincs {} paramétere

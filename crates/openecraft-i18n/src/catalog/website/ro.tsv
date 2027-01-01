@@ -75,6 +75,7 @@ Create a terminal diagram	Crearea unei scheme de borne
 Create a terminal diagram from a schematic with OpenECraft, the free electrical CAE: place terminals, order the strip and insert the diagram as a page.	Creați o schemă de borne dintr-o schemă cu OpenECraft, CAE-ul electric gratuit: plasați borne, ordonați șirul și inserați schema de borne ca pagină.
 Create the bill of materials of a control cabinet with OpenECraft: assign parts to the devices and the list sums them, with terminals, cables and panel material.	Creați lista de materiale a unui tablou de comandă cu OpenECraft: atribuiți articole dispozitivelor, iar lista le însumează, cu borne, cabluri și materiale de tablou.
 Cross-section (mm²)	Secțiune (mm²)
+Cross-sections from 150 to 300 mm² take the values of IEC 60364-5-52, tables B.52.4 and B.52.5, for the same installation method.	Secțiunile de la 150 la 300 mm² primesc valorile din IEC 60364-5-52, tabelele B.52.4 și B.52.5, pentru același mod de pozare.
 Customers and mechanical designers often ask for drawings in their CAD format. OpenECraft writes its pages as DXF or DWG, and reads such drawings as well.	Clienții și proiectanții mecanici cer adesea desene în formatul lor CAD. OpenECraft își scrie paginile ca DXF sau DWG și citește, de asemenea, astfel de desene.
 DXF and DWG export	Export DXF și DWG
 DXF and DWG viewer	Vizualizator DXF și DWG

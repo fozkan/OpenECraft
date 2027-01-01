@@ -9,7 +9,7 @@ use openecraft_core::projects::{self, Batch, Database, Entry};
 use openecraft_core::rescue::Rescue;
 use openecraft_core::storage::{merge, INDEX_EXT};
 use openecraft_core::store::{layout, is_split_index, undecided, ArchiveStore, FolderStore, ProjectFolder, ProjectFolderStore};
-use openecraft_core::{subproject, transfer};
+use openecraft_core::{restore, subproject, transfer};
 use openecraft_core::working_copy;
 use openecraft_git::setup::{register_post_merge, register_settings, Hook, HookState, Program, Settings};
 use openecraft_git::merge_check::{renumber_args, this_computer};
@@ -112,16 +112,31 @@ pub static TOOLS: &[Tool] = &[
             optional("pdf", Kind::Bool, tr_const!("Add a PDF of all pages")),
             optional("compact", Kind::Bool, tr_const!("Leave out checkpoints, release projects and wiring marks")),
             optional("no_history", Kind::Bool, tr_const!("Leave out the history of the project folder (who changed what and when)")),
+            optional("scope", Kind::Str, tr_const!("What the archive holds: full (default), without_reports, header (header data only) or interactive (header data and interactive pages)")).no_file(),
         ],
         needs_project: true,
         run: archive_project,
     },
     Tool {
         name: "archive_info",
-        help: tr_const!("Shows the manifest of a project archive"),
-        params: &[param("path", Kind::Str, tr_const!("Archive file (.oecz)"))],
+        help: tr_const!("Shows the manifest of a project archive and, with a folder, what restoring it there would replace, remove and add"),
+        params: &[
+            param("path", Kind::Str, tr_const!("Archive file (.oecz)")),
+            optional("folder", Kind::Str, tr_const!("Folder the archive would be restored into")),
+        ],
         needs_project: false,
         run: archive_info,
+    },
+    Tool {
+        name: "restore_archive",
+        help: tr_const!("Restores a project archive into a new or empty folder as a project folder; with replace also over the project of the folder, which is kept beside it"),
+        params: &[
+            param("path", Kind::Str, tr_const!("Archive file (.oecz)")),
+            param("folder", Kind::Str, tr_const!("Folder of the restored project")),
+            optional("replace", Kind::Bool, tr_const!("Replace the project that is in the folder; it is moved beside it and named in the messages")),
+        ],
+        needs_project: false,
+        run: restore_archive,
     },
     Tool {
         name: "convert_project",
@@ -689,30 +704,62 @@ fn folder_archive(folder: &Path, prj: &openecraft_core::model::Project, opts: &A
 }
 
 fn archive_project(s: &mut Session, a: &Args) -> Result<Value, String> {
-    let opts = ArchiveOptions { comment: a.str("comment").unwrap_or_default().into(), date: today(), pdf: a.flag("pdf").then_some(openecraft_pdf::pdf::document_with), compact: a.flag("compact"), no_history: a.flag("no_history") };
+    let opts = ArchiveOptions { comment: a.str("comment").unwrap_or_default().into(), date: today(), pdf: a.flag("pdf").then_some(openecraft_pdf::pdf::document_with), compact: a.flag("compact"), no_history: a.flag("no_history"), ..Default::default() };
+    let scope = a.str("scope").map_or(Ok(project_copy::Scope::Full), project_copy::Scope::parse)?;
     let prj = s.project()?;
     let reports = s.plugins.reports_of(prj);
     let path = Path::new(a.req("path"));
     // A project folder is archived as the files of the folder.
     let (bytes, left_out) = match s.path.as_deref().filter(|p| layout::is_manifest(p) && p.is_file()) {
         Some(folder) => {
-            let (bytes, left_out) = folder_archive(folder, prj, &opts, reports)?;
+            let mut left_out = Vec::new();
+            let bytes = project_copy::archive_scoped(prj, scope, &opts, reports, |opts, reports| {
+                let (bytes, left) = folder_archive(folder, prj, opts, reports)?;
+                left_out = left;
+                Ok(bytes)
+            })?;
             s.may_replace(path)?;
             write(path, &bytes)?;
             (bytes, left_out)
         }
-        None => {
+        None if scope == project_copy::Scope::Full => {
             s.may_replace(path)?;
             (ArchiveStore::write(path, prj, &opts, reports)?, Vec::new())
         }
+        None => {
+            let bytes = project_copy::archive_scoped(prj, scope, &opts, reports, |opts, reports| archive::archive_with(prj, opts, reports))?;
+            s.may_replace(path)?;
+            write(path, &bytes)?;
+            (bytes, Vec::new())
+        }
     };
     let m = archive::manifest(&bytes)?;
-    Ok(with_left_out(json!({ "path": path.display().to_string(), "bytes": bytes.len(), "files": m.files }), &left_out))
+    Ok(with_left_out(json!({ "path": path.display().to_string(), "bytes": bytes.len(), "scope": scope.key(), "files": m.files }), &left_out))
 }
 
 fn archive_info(_: &mut Session, a: &Args) -> Result<Value, String> {
-    let m = archive::manifest(&read(Path::new(a.req("path")))?)?;
-    Ok(serde_json::to_value(m).unwrap_or_default())
+    let bytes = read(Path::new(a.req("path")))?;
+    let mut out = serde_json::to_value(archive::manifest(&bytes)?).unwrap_or_default();
+    if let Some(folder) = a.str("folder") {
+        let plan = restore::plan(&bytes, Path::new(folder))?;
+        let items: Vec<Value> = plan.items.iter().map(|i| json!({ "name": i.name, "bytes": i.bytes, "change": i.change.key() })).collect();
+        let counts: Map<String, Value> = restore::Change::ALL.into_iter().map(|c| (c.key().to_string(), json!(plan.count(c)))).collect();
+        out["restore"] = json!({ "project_there": plan.there.as_ref().map(|p| p.display().to_string()), "refused": plan.refused, "counts": counts, "files": items, "messages": plan.notes });
+    }
+    Ok(out)
+}
+
+fn restore_archive(s: &mut Session, a: &Args) -> Result<Value, String> {
+    let bytes = read(Path::new(a.req("path")))?;
+    let folder = Path::new(a.req("folder"));
+    let replace = a.flag("replace");
+    if replace && folder.exists() {
+        // An agent replaces no project; the one kept goes beside the folder.
+        s.may_replace_other(folder)?;
+        s.may_use(crate::mcp::resolve(folder).parent().unwrap_or(Path::new("")))?;
+    }
+    let done = restore::restore(&bytes, folder, replace)?;
+    Ok(json!({ "path": done.path.display().to_string(), "kept": done.kept.map(|k| k.display().to_string()), "messages": done.messages }))
 }
 
 fn convert_project(s: &mut Session, a: &Args) -> Result<Value, String> {

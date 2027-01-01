@@ -13,7 +13,7 @@ use openecraft_core::store::parts_zip;
 use openecraft_parts::api::ImportFailure;
 use openecraft_parts::portal::Catalog;
 use openecraft_parts::quality::Severity;
-use openecraft_parts::Part;
+use openecraft_parts::{Manufacturers, Part};
 use std::collections::{BTreeSet, HashSet};
 use std::path::Path;
 
@@ -71,13 +71,14 @@ pub struct Unpacked {
 /// listed in [`Unpacked::failed`] and left out, a file that holds no part is listed. The parts
 /// are as their files hold them (the licence of `catalog.json` is the gate's, not stored); a
 /// `catalog.json` that names no licence has `licence`, the one of the catalog the parts go into;
-/// a part without one is refused only by a server of the shared parts (`shared`).
-pub fn unpack(bytes: &[u8], licence: &str, shared: bool) -> Result<Unpacked, String> {
+/// a part without one is refused only by a server of the shared parts (`shared`). `makers`: the
+/// manufacturers of the server.
+pub fn unpack(bytes: &[u8], licence: &str, shared: bool, makers: &Manufacturers) -> Result<Unpacked, String> {
     let folder = parts_zip::unpack(bytes)?;
     folder.default_licence(licence)?;
     let mut failed = Vec::new();
     let mut refused = HashSet::new();
-    for f in folder.check(shared).into_iter().filter(|f| f.finding.severity == Severity::Error) {
+    for f in folder.check(shared, makers).into_iter().filter(|f| f.finding.severity == Severity::Error) {
         if !f.number.is_empty() {
             refused.insert(f.number.clone());
         }

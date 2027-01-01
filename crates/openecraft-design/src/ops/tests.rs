@@ -385,3 +385,13 @@ fn a_released_page_refuses_the_whole_move() {
     assert!(move_pages(&mut prj, &to_ep(&[0, 1], true, true)).is_err());
     assert_eq!(prj, before);
 }
+
+#[test]
+fn an_angle_turned_with_the_selection_keeps_its_second_leg() {
+    let mut page = Page::default();
+    page.graphics_mut().dimensions_mut().push(Dimension { id: 7, kind: DimKind::Angle, a: pt(50.0, 50.0), b: pt(90.0, 50.0), leg: pt(0.0, 40.0), ..Default::default() });
+    map_items(&mut page, &BTreeSet::from([7]), |q| pt(100.0 - q.y, q.x));
+    let d = page.graphics().dimensions()[0].clone();
+    assert_eq!((d.a, d.b, d.leg), (pt(50.0, 50.0), pt(50.0, 90.0), pt(-40.0, 0.0)));
+    assert!((crate::graphics::dim_length(&d) - 90.0).abs() < 1e-3);
+}

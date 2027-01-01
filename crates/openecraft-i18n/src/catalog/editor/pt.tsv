@@ -142,6 +142,7 @@ Above the project name	Acima do nome do projeto
 Accept as checked	Aceitar como verificada
 Accepted messages ({})	Mensagens aceitas ({})
 Accepted messages that are no longer found disappear; the other messages stay as they are	As mensagens aceitas que não são mais encontradas desaparecem; as outras mensagens ficam como estão
+Across flats	Entre faces
 Active	Ativa
 Actuators on the door	Atuadores na porta
 Add I/O point texts	Adicionar textos de um ponto de E/S
@@ -700,6 +701,7 @@ Correct the element in its field, or switch to the Text tab to drop it.	Corrija 
 Correct the tags in red to number the devices.	Corrija os identificadores em vermelho para numerar os dispositivos.
 Counted as 0 kg, no part: {}	Contados como 0 kg, sem peça: {}
 Counted as 0 kg, no weight: {}	Contadas como 0 kg, sem peso: {}
+Counter-clockwise, about the middle of the cutout	No sentido anti-horário, em torno do centro do recorte
 Counter-clockwise, e.g. 90 for texts running upwards	Sentido anti-horário, p. ex. 90 para textos que sobem
 Cover sheet, overview, graphics, report, mounting layout or a page template	Capa, visão geral, gráfico, relatório, layout de montagem ou um modelo de página
 Covers	Cobre
@@ -729,7 +731,7 @@ Ctrl+A	Ctrl+A
 Current at maximum power	Corrente na potência máxima
 Current page only	Somente a página atual
 Current passes through	Corrente passante
-Current-carrying capacity: {} × IEC 60204-1, table 6	Capacidade de condução de corrente: {} × IEC 60204-1, tabela 6
+Current-carrying capacity: {} × IEC 60204-1, table 6; above 120 mm² IEC 60364-5-52, tables B.52.4 and B.52.5	Capacidade de condução de corrente: {} × IEC 60204-1, tabela 6; acima de 120 mm² IEC 60364-5-52, tabelas B.52.4 e B.52.5
 Current: {} A	Corrente: {} A
 Customer rule sets	Conjuntos de regras de clientes
 Customer, plant or standard	Cliente, planta ou norma
@@ -808,6 +810,7 @@ Delete the group	Excluir o grupo
 Delete the layer; its items move to the default layer	Excluir a camada; seus itens passam para a camada padrão
 Delete the property and all its values	Excluir a propriedade e todos os seus valores
 Delete the symbol {}?	Excluir o símbolo {}?
+Delete this view	Excluir esta vista
 Delete this workspace	Excluir este espaço de trabalho
 Delete variant	Excluir variante
 Delete zone	Excluir zona
@@ -1792,7 +1795,6 @@ Names: letter (identifying letters), n (counter), page, column and row (where th
 Navigators	Navegadores
 Nested in {}	Aninhado em {}
 Neutral exchange file…	Arquivo de intercâmbio neutro…
-New	Novo
 New barrier	Nova barreira
 New block	Novo bloco
 New building	Novo edifício
@@ -1927,6 +1929,7 @@ No report pages to output	Nenhuma página de relatório a emitir
 No revision yet. Changes are tracked from the first revision on.	Ainda não há revisão. As alterações são rastreadas a partir da primeira revisão.
 No rooms: draw the rooms in the layout space and place luminaires on their ceilings	Sem salas: desenhe as salas no espaço de layout e coloque luminárias em seus tetos
 No routed wires: place the devices in the panel layout.	Nenhum fio roteado: posicione os dispositivos no layout do painel.
+No saved views yet.	Ainda não há vistas salvas.
 No saved workspaces yet.	Ainda não há espaços de trabalho salvos.
 No segments yet: add one, or import a CSV / Excel file.	Ainda não há segmentos: adicione um ou importe um arquivo CSV / Excel.
 No segments yet: draw them in the plant layout.	Ainda não há trechos: desenhe-os no layout da planta.
@@ -2279,7 +2282,7 @@ Placeholders	Espaços reservados
 Placeholders are filled, e.g. a link with {project} and {page}	Os marcadores são preenchidos, p. ex. um link com {project} e {page}
 Placeholders like {MOTOR} in tags, texts and function texts are filled in when inserting.	Espaços reservados como {MOTOR} em identificadores, textos e textos de função são preenchidos ao inserir.
 Placeholders: {n} counter (counted per value of the rest), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Without {n}, connections with the same text share the number.	Espaços reservados: {n} contador (contado por valor do restante), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Sem {n}, conexões com o mesmo texto compartilham o número.
-Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	Espaços reservados: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}
+Placeholders: {ref}, {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}	Espaços reservados: {ref}, {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}
 Placement schemes	Esquemas de posicionamento
 Placements: {} of {} checked	Colocações: {} de {} marcadas
 Places	Posições
@@ -2698,6 +2701,7 @@ Save the box content as the macro in the library	Salvar o conteúdo da caixa com
 Save to project server	Salvar no servidor de projetos
 Save to project server: {}	Salvar no servidor de projetos: {}
 Save to project server: {} – the connection is lost, saving tries again	Salvar no servidor de projetos: {} – a conexão foi perdida, salvar tenta novamente
+Save view	Salvar vista
 Save workspace	Salvar espaço de trabalho
 Save workspace…	Salvar espaço de trabalho…
 Saved in the browser	Salvo no navegador
@@ -2705,6 +2709,7 @@ Saved in {}, where the command line finds it too	Salvo em {}, onde a linha de co
 Saved the properties of {} (revision {})	Propriedades de {} salvas (revisão {})
 Saved to	Salvo em
 Saved to the project server (revision {})	Salvo no servidor de projetos (revisão {})
+Saved views	Vistas salvas
 Saved workspaces	Espaços de trabalho salvos
 Saved {}, but the changes of another program could not be read: {}	{} salvo, mas as alterações de outro programa não puderam ser lidas: {}
 Saved {}. Another program changed files of the project meanwhile ({}): the project was read again with their changes	{} salvo. Outro programa alterou arquivos do projeto nesse meio-tempo ({}): o projeto foi lido novamente com essas alterações
@@ -3140,6 +3145,7 @@ The browser cannot store the project any more, and it is not tried again: the ch
 The browser keeps no settings file: the environment keeps the program default.	O navegador não guarda arquivo de configurações: o ambiente mantém o padrão do programa.
 The browser keeps no settings file: the name and the recent projects keep the program default; the number of undo steps comes from the project or the program default.	O navegador não guarda arquivo de configurações: o nome e os projetos recentes mantêm o padrão do programa; o número de etapas de desfazer vem do projeto ou do padrão do programa.
 The browser's file system cannot be used	O sistema de arquivos do navegador não pode ser usado
+The cable whose shield this symbol connects	O cabo cuja blindagem este símbolo conecta
 The change request is gone	A solicitação de alteração não existe mais
 The changes are written in English.	As alterações estão escritas em inglês.
 The check failed: {}	A verificação falhou: {}
@@ -3371,7 +3377,6 @@ The share of the light the glass lets through (light transmittance)	A parcela da
 The share of the light the slats reflect	A parcela da luz que as lamelas refletem
 The share of the opening its frame and bars take	A parcela da abertura que seu caixilho e suas barras ocupam
 The share of the working plane where the daylight alone is enough in at least half of the hours of use	A parcela do plano de trabalho em que apenas a luz do dia é suficiente em pelo menos metade das horas de uso
-The short and long names of the manufacturers and suppliers	Os nomes curtos e longos dos fabricantes e fornecedores
 The side of {} is open	O lado de {} está aberto
 The standard {} has a macro of this name: that one is inserted.	A norma {} tem uma macro com este nome: é essa que é inserida.
 The standard {} has a template of this name: choose another name	A norma {} tem um modelo com este nome: escolha outro nome
@@ -3476,6 +3481,7 @@ Trust and start	Confiar e iniciar
 Trust it only if you know who made it. It is then kept for the next sessions; another version of it asks again.	Confie nele somente se souber quem o criou. Ele é então mantido para as próximas sessões; em outra versão, a pergunta é feita de novo.
 Trust this plugin?	Confiar neste plug-in?
 Try again	Tentar novamente
+Turn	Rotação
 Turn about the vertical, counter-clockwise seen from above (90 °: the fronts face to the right)	Rotação em torno da vertical, no sentido anti-horário visto de cima (90 °: as frentes ficam voltadas para a direita)
 Turn along a vertical conductor	Rodar ao longo de um condutor vertical
 Turn on when the window has a black edge and clicks land beside the mouse pointer: some graphics drivers draw a window without the title bar of the system shifted	Ative quando a janela tiver uma borda preta e os cliques caírem ao lado do ponteiro do mouse: alguns drivers gráficos desenham deslocada uma janela sem a barra de título do sistema

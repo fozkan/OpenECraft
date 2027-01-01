@@ -437,6 +437,7 @@ Rail standoff	Schienenabstandshalter	Entretoise de rail	Separador de riel
 Rails	Schienen	Rails	Guías
 Reactor	Reaktor	Réacteur	Reactor
 Read only: sign in with a user who may change parts of this manufacturer	Nur lesen: melden Sie sich mit einem Benutzer an, der Artikel dieses Herstellers ändern darf	Lecture seule : connectez-vous avec un utilisateur autorisé à modifier les articles de ce fabricant	Solo lectura: inicie sesión con un usuario que pueda modificar artículos de este fabricante
+Read only: sign in with a user who may change the catalogs of every manufacturer	Nur lesen: Melden Sie sich mit einem Benutzer an, der die Kataloge aller Hersteller ändern darf	Lecture seule : connectez-vous avec un utilisateur autorisé à modifier les catalogues de tous les fabricants	Solo lectura: inicie sesión con un usuario que pueda modificar los catálogos de todos los fabricantes
 Read parts	Artikel lesen	Lire les articles	Leer artículos
 Reader	Leser	Lecteur	Lector
 Readers keep favorites, manufacturers maintain the parts and catalogs of their manufacturer, editors all parts, administrators also the users.	Leser speichern Favoriten, Hersteller pflegen die Artikel und Kataloge ihres Herstellers, Bearbeiter alle Artikel, Administratoren auch die Benutzer.	Les lecteurs gèrent leurs favoris, les fabricants les articles et catalogues de leur fabricant, les éditeurs tous les articles, les administrateurs aussi les utilisateurs.	Los lectores guardan favoritos, los fabricantes mantienen los artículos y catálogos de su fabricante, los editores todos los artículos y los administradores también los usuarios.
@@ -638,6 +639,7 @@ The users with their role, manufacturer, groups and last sign-in, without passwo
 Thermometers	Thermometer	Thermomètres	Termómetros
 Thermostat valves	Thermostatventile	Soupapes à thermostat	Válvulas de termostato
 This server imports no uploaded files: put openecraft-cli beside it or start it with --importer.	Dieser Server importiert keine hochgeladenen Dateien: Legen Sie openecraft-cli daneben oder starten Sie ihn mit --importer.	Ce serveur n'importe pas de fichiers téléversés : placez openecraft-cli à côté ou démarrez-le avec --importer.	Este servidor no importa archivos subidos: coloque openecraft-cli junto a él o inícielo con --importer.
+This server is of an older version and uses the built-in manufacturers.	Dieser Server hat eine ältere Version und verwendet die eingebauten Hersteller.	Ce serveur est d'une version plus ancienne et utilise les fabricants intégrés.	Este servidor es de una versión anterior y usa los fabricantes integrados.
 This user name cannot be used	Dieser Benutzername kann nicht verwendet werden	Ce nom d'utilisateur ne peut pas être utilisé	Este nombre de usuario no se puede usar
 This user name is taken	Dieser Benutzername ist vergeben	Ce nom d'utilisateur est déjà pris	Este nombre de usuario ya está en uso
 Three-phase motor	Drehstrommotor	Moteur triphasé	Motor trifásico

@@ -11,7 +11,7 @@ use openecraft_i18n::{tr, tr_const, tr_fmt};
 use openecraft_parts::access::{Grant, Policy, Right, Role as DefinedRole, Subject, SERVER};
 use openecraft_parts::api::{Compact, PartQuery, UserUpdate};
 use openecraft_parts::portal::{self, catalog_id, AttachmentKind, Catalog, Facet, Lifecycle, PartsRight, Role, Sort};
-use openecraft_parts::{Part, TopGroup};
+use openecraft_parts::{Manufacturers, Part, TopGroup};
 use serde_json::{json, Value};
 
 const NUMBER: super::Param = param("number", Kind::Str, tr_const!("Part number"));
@@ -309,6 +309,29 @@ pub static TOOLS: &[Tool] = &[
     },
 ];
 
+/// The manufacturers of a parts folder or of a JSON parts database (or catalog file).
+pub(crate) fn manufacturers_of(path: &std::path::Path) -> Result<Manufacturers, String> {
+    let unread = |e: String| tr_fmt!("Cannot read {}: {}", fsys::display_path(path), e);
+    if path.is_dir() {
+        // Mistyped it would count as one without changes.
+        if !path.join(parts_folder::PARTS).is_dir() {
+            return Err(tr_fmt!("{} is no parts folder: it has no folder parts/", fsys::display_path(path)));
+        }
+        return parts_folder::manufacturers(&fsys::Native, path).map_err(unread);
+    }
+    manufacturers_in(&std::fs::read_to_string(path).map_err(|e| unread(openecraft_i18n::io_error(&e)))?).map_err(|e| unread(e.to_string()))
+}
+
+/// The manufacturers in the text of a JSON parts database.
+fn manufacturers_in(text: &str) -> serde_json::Result<Manufacturers> {
+    #[derive(serde::Deserialize)]
+    struct Head {
+        #[serde(default)]
+        manufacturers: Manufacturers,
+    }
+    serde_json::from_str::<Head>(text.trim_start_matches('\u{feff}')).map(|head| head.manufacturers)
+}
+
 /// The findings of the quality gate (#1071) over a parts folder or a catalog file.
 fn check_parts(_: &mut Session, a: &Args) -> Result<Value, String> {
     use openecraft_parts::quality::{self, Severity};
@@ -327,7 +350,8 @@ fn check_parts(_: &mut Session, a: &Args) -> Result<Value, String> {
     } else {
         let text = std::fs::read_to_string(path).map_err(|e| tr_fmt!("Cannot read {}: {}", fsys::display_path(path), openecraft_i18n::io_error(&e)))?;
         let parts = openecraft_parts::bundled::parse(&text).map_err(|e| tr_fmt!("{} is no catalog: {}", fsys::display_path(path), e))?.parts;
-        openecraft_parts::quality::check_parts(&parts, shared).into_iter().map(|(i, finding)| parts_folder::FileFinding { file: String::new(), number: parts[i].number.clone(), finding }).collect()
+        let makers = manufacturers_in(&text).map_err(|e| tr_fmt!("{} is no catalog: {}", fsys::display_path(path), e))?;
+        openecraft_parts::quality::check_parts_with(&parts, shared, &makers).into_iter().map(|(i, finding)| parts_folder::FileFinding { file: String::new(), number: parts[i].number.clone(), finding }).collect()
     };
     let found: Vec<_> = found.into_iter().filter(|f| a.str("check").is_none_or(|c| f.finding.check == c)).collect();
     let errors = found.iter().filter(|f| f.finding.severity == Severity::Error).count();
@@ -789,11 +813,16 @@ fn delete(s: &mut Session, a: &Args) -> Result<Value, String> {
 fn import_eplan_symbols(s: &mut Session, a: &Args) -> Result<Value, String> {
     let path = std::path::absolute(a.req("path")).map_err(|e| e.to_string())?;
     let part = a.str("part").filter(|n| !n.is_empty());
-    edit_copy(s, "import_eplan_symbols", |project| eplan_symbols(project, &path, part, a))
+    let (makers, unread) = s.manufacturers()?;
+    let mut out = edit_copy(s, "import_eplan_symbols", |project| eplan_symbols(project, &path, part, a, &makers))?;
+    if let Some(error) = unread {
+        out["manufacturers_error"] = json!(error);
+    }
+    Ok(out)
 }
 
 /// The symbols of `path` into the project (see [`import_eplan_symbols`]).
-fn eplan_symbols(project: &mut openecraft_core::model::Project, path: &std::path::Path, part: Option<&str>, a: &Args) -> Result<Value, String> {
+fn eplan_symbols(project: &mut openecraft_core::model::Project, path: &std::path::Path, part: Option<&str>, a: &Args, makers: &Manufacturers) -> Result<Value, String> {
     use openecraft_core::symlib::ema;
     if path.is_file() && is_project_export(path) {
         return symbol_definitions(project, path, a);
@@ -812,13 +841,13 @@ fn eplan_symbols(project: &mut openecraft_core::model::Project, path: &std::path
     } else {
         let package = if path.is_dir() {
             let number = part.unwrap_or_default();
-            openecraft_edz::folder::index(path)?.part_with_library(number,&project.symbols)?
+            openecraft_edz::folder::index(path)?.part_with_library(number, &project.symbols, makers)?
         } else {
             let data = std::fs::read(path).map_err(|e| e.to_string())?;
             if !openecraft_edz::is_edz(&data) && !path.extension().is_some_and(|s| s.eq_ignore_ascii_case("xml")) {
                 return Err(tr("Expected an EPLAN archive, window macro or article XML").to_string());
             }
-            openecraft_edz::folder::read_with_library(path, &data, &project.symbols, &openecraft_parts::BUILT_IN)?
+            openecraft_edz::folder::read_with_library(path, &data, &project.symbols, makers)?
         };
         let variants =
             package.parts.iter().flat_map(|p| &p.eplan_variants).filter_map(|v| serde::Deserialize::deserialize(v.as_ref()).ok()).collect();
@@ -947,6 +976,7 @@ fn symbol_definitions(project: &mut openecraft_core::model::Project, path: &std:
 fn import(s: &mut Session, a: &Args) -> Result<Value, String> {
     use openecraft_edz::master_data::{read_with, Found, MasterData};
     s.server.writable()?;
+    let makers = s.server.manufacturers()?;
     let path = a.req("path");
     let mut master = a.str("master_data").filter(|d| !d.is_empty()).map(MasterData::from_list);
     if let Some(m) = &master {
@@ -956,29 +986,29 @@ fn import(s: &mut Session, a: &Args) -> Result<Value, String> {
     let mut result = if std::path::Path::new(path).is_dir() {
         let number = a.str("part").filter(|n| !n.is_empty()).ok_or_else(|| tr("Select a part number for folder import").to_string())?;
         let index = openecraft_edz::folder::index(std::path::Path::new(path))?;
-        let (edz, f) = read_with(&[], master.as_mut(), |m| index.part_with_library(number, m))?;
+        let (edz, f) = read_with(&[], master.as_mut(), |m| index.part_with_library(number, m, &makers))?;
         add_found(&mut found, f);
-        import_package(s, edz)?
+        import_package(s, edz, &makers)?
     } else if is_large_edz(std::path::Path::new(path)) {
-        import_large_edz(s, std::path::Path::new(path), master.as_mut(), &mut found)?
+        import_large_edz(s, std::path::Path::new(path), master.as_mut(), &mut found, &makers)?
     } else {
         let content = std::fs::read(path).map_err(|e| tr_fmt!("Cannot read {}: {}", path, openecraft_i18n::io_error(&e)))?;
         if std::path::Path::new(path).extension().is_some_and(|s| s.eq_ignore_ascii_case("xml")) && openecraft_parts::is_eplan_xml(&String::from_utf8_lossy(&content)) {
             let path = std::path::absolute(path).map_err(|e| e.to_string())?;
-            let article = openecraft_edz::folder::Article::new(&path, &content)?;
-            import_article(s, article, PIECE, master.as_mut(), &mut found)?
+            let article = openecraft_edz::folder::Article::new(&path, &content, &makers)?;
+            import_article(s, article, PIECE, master.as_mut(), &mut found, &makers)?
         } else if openecraft_edz::package::is_zip(&content) {
             // The command line has no STEP reader: the model is attached as a file.
-            let (edz, f) = read_with(&[], master.as_mut(), |m| openecraft_edz::zipped::read(&content, None, m, &openecraft_parts::BUILT_IN))?;
+            let (edz, f) = read_with(&[], master.as_mut(), |m| openecraft_edz::zipped::read(&content, None, m, &makers))?;
             add_found(&mut found, f);
-            import_package(s, edz)?
+            import_package(s, edz, &makers)?
         } else if !openecraft_edz::is_edz(&content) {
             let result = s.server.import(content)?;
             return Ok(json!({ "imported": result.imported, "revision": result.revision }));
         } else {
-            let (edz, f) = read_with(&[], master.as_mut(), |m| openecraft_edz::folder::read_with_library(std::path::Path::new(path), &content, m, &openecraft_parts::BUILT_IN))?;
+            let (edz, f) = read_with(&[], master.as_mut(), |m| openecraft_edz::folder::read_with_library(std::path::Path::new(path), &content, m, &makers))?;
             add_found(&mut found, f);
-            import_package(s, edz)?
+            import_package(s, edz, &makers)?
         }
     };
     if master.is_some() {
@@ -1024,6 +1054,7 @@ fn import_large_edz(
     path: &std::path::Path,
     mut master: Option<&mut openecraft_edz::master_data::MasterData>,
     found: &mut openecraft_edz::master_data::Found,
+    makers: &Manufacturers,
 ) -> Result<Value, String> {
     let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos());
     let dir = TempDir(std::env::temp_dir().join(format!("openecraft-edz-{}-{stamp}", std::process::id())));
@@ -1036,11 +1067,11 @@ fn import_large_edz(
     for (i, step) in files.chunks(FILES_PER_STEP).enumerate() {
         eprintln!("progress {} {}", i * FILES_PER_STEP, files.len());
         // A step that fails is noted: the others are imported.
-        let r = match unpacked.article(step).and_then(|article| {
+        let r = match unpacked.article(step, makers).and_then(|article| {
             if article.parts.is_empty() {
                 return Ok(Value::Null);
             }
-            import_article(s, article, PIECE, master.as_deref_mut(), found)
+            import_article(s, article, PIECE, master.as_deref_mut(), found, makers)
         }) {
             Ok(r) => r,
             Err(error) => {
@@ -1095,9 +1126,9 @@ const FILES_PER_PIECE: usize = 8;
 const NUMBERS_PER_SEARCH: usize = 500;
 
 /// Uploads the parts of an EDZ file (see [`import_parts`]).
-fn import_package(s: &mut Session, edz: openecraft_edz::Edz) -> Result<Value, String> {
+fn import_package(s: &mut Session, edz: openecraft_edz::Edz, makers: &Manufacturers) -> Result<Value, String> {
     let openecraft_edz::Edz { parts, mut files } = edz;
-    import_parts(s, parts, PIECE, |indices, parts| {
+    import_parts(s, parts, PIECE, makers, |indices, parts| {
         let numbers: Vec<&str> = indices.iter().map(|&i| parts[i].number.as_str()).collect();
         // The files of no part come with the last call (no indices).
         let (mine, rest) = files.drain(..).partition(|f| indices.is_empty() || numbers.contains(&f.part.as_str()));
@@ -1114,9 +1145,10 @@ fn import_article(
     piece: usize,
     mut master: Option<&mut openecraft_edz::master_data::MasterData>,
     found: &mut openecraft_edz::master_data::Found,
+    makers: &Manufacturers,
 ) -> Result<Value, String> {
     let parts = article.parts.clone();
-    import_parts(s, parts, piece, |indices, _| {
+    import_parts(s, parts, piece, makers, |indices, _| {
         let (edz, f) = openecraft_edz::master_data::read_with(&[], master.as_deref_mut(), |m| article.load(indices, m))?;
         add_found(found, f);
         Ok(edz)
@@ -1147,6 +1179,7 @@ fn import_parts(
     s: &mut Session,
     parts: Vec<Part>,
     piece: usize,
+    makers: &Manufacturers,
     mut load: impl FnMut(&[usize], &[Part]) -> Result<openecraft_edz::Edz, String>,
 ) -> Result<Value, String> {
     use openecraft_parts::merge;
@@ -1156,7 +1189,7 @@ fn import_parts(
     // shipped catalog: without its models, in the order of the imported parts.
     let mut wanted: Vec<String> = Vec::new();
     for p in &parts {
-        let number = merge::find_known(p, &shipped_refs).map_or(p.number.as_str(), |k| k.number.as_str());
+        let number = merge::find_known(p, &shipped_refs, makers).map_or(p.number.as_str(), |k| k.number.as_str());
         if !wanted.iter().any(|n| n == number) {
             wanted.push(number.to_string());
         }
@@ -1173,7 +1206,7 @@ fn import_parts(
     let (mut matches, mut renamed, mut merged_count) = (Vec::new(), Vec::new(), 0);
     let mut groups: Vec<(String, Vec<usize>)> = Vec::new();
     for (i, p) in parts.iter().enumerate() {
-        let k = merge::find_known(p, &known).and_then(|k| known.iter().position(|q| std::ptr::eq(*q, k)));
+        let k = merge::find_known(p, &known, makers).and_then(|k| known.iter().position(|q| std::ptr::eq(*q, k)));
         let number = match k {
             Some(k) => {
                 if known[k].number != p.number {
@@ -1261,7 +1294,7 @@ fn export(s: &mut Session, a: &Args) -> Result<Value, String> {
     let csv = s.server.export()?;
     let csv = match a.str("format").unwrap_or("csv") {
         "csv" => csv,
-        "eplan_xml" => openecraft_core::parts::to_eplan_xml(&openecraft_core::parts::from_csv(&csv)?),
+        "eplan_xml" => openecraft_core::parts::to_eplan_xml_with(&openecraft_core::parts::from_csv(&csv)?, &s.server.manufacturers()?),
         other => return Err(tr_fmt!("Unknown format: {}", other)),
     };
     match a.str("path") {

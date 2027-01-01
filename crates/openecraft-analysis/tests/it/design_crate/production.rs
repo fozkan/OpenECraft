@@ -499,7 +499,7 @@ CUTOUT
 
 #[test]
 fn rounded_outlines_stay_inside_their_rectangle() {
-    let o = Opening { item: 1, center: p(0.0, 0.0), w: 40.0, h: 20.0, round: false, angle: 0.0, radius: 5.0 };
+    let o = Opening { item: 1, center: p(0.0, 0.0), w: 40.0, h: 20.0, round: false, shape: Default::default(), angle: 0.0, radius: 5.0 };
     let pts = o.outline();
     assert_eq!(pts.len(), 4 * 7);
     assert!(pts.iter().all(|q| q.x.abs() <= 20.0 + 1e-4 && q.y.abs() <= 10.0 + 1e-4));
@@ -750,4 +750,55 @@ fn the_cutout_of_a_resized_accessory_follows_its_size() {
     assert_eq!(cutout(fan(204.0, 204.0)), (177.0, 177.0));
     let (w, h) = cutout(fan(250.0, 100.0));
     assert!((w - 177.0 * 250.0 / 204.0).abs() < 0.1 && (h - 177.0 * 100.0 / 204.0).abs() < 0.1, "{w} x {h}");
+}
+
+/// The opening of a cutout item has its shape, its turn and its corners.
+#[test]
+fn cutout_items_have_shapes() {
+    let cut = |shape, w, h, angle, radius| PanelItem { cutout: CutoutForm { shape, angle, radius }, ..item(1, ItemKind::Cutout, 100.0, 200.0, w, h) };
+    let text = |it: &PanelItem| item_opening(it).size_text();
+    assert_eq!(text(&cut(CutoutShape::Rect, 60.0, 40.0, 0.0, 0.0)), "60 x 40");
+    assert_eq!(text(&cut(CutoutShape::Rect, 60.0, 40.0, 30.0, 5.0)), "60 x 40 R5 30°");
+    // A quarter turn is a rectangle of the swapped size.
+    assert_eq!(text(&cut(CutoutShape::Rect, 60.0, 40.0, 90.0, 0.0)), "40 x 60");
+    assert_eq!(text(&cut(CutoutShape::Slot, 60.0, 20.0, 0.0, 0.0)), "60 x 20 R10");
+    let (w, h) = CutoutShape::Hexagon.size(30.0);
+    let hexagon = cut(CutoutShape::Hexagon, w, h, 0.0, 0.0);
+    assert_eq!((text(&hexagon), text(&cut(CutoutShape::Octagon, 40.0, 40.0, 0.0, 0.0))), ("HEX 30".to_string(), "OCT 40".to_string()));
+    // All sides of the regular shapes are as long.
+    for it in [&hexagon, &cut(CutoutShape::Octagon, 40.0, 40.0, 15.0, 0.0)] {
+        let pts = item_opening(it).outline();
+        let sides: Vec<f32> = (0..pts.len()).map(|i| pts[i].dist(pts[(i + 1) % pts.len()])).collect();
+        assert!(sides.iter().all(|s| (s - sides[0]).abs() < 0.01), "{sides:?}");
+    }
+    let b = item_opening(&hexagon).bounds();
+    assert!((b.width() - w).abs() < 0.01 && (b.height() - 30.0).abs() < 0.01);
+
+    let refused = |it: &PanelItem| check_cutout(it).unwrap_err();
+    check_cutout(&hexagon).unwrap();
+    assert!(refused(&cut(CutoutShape::Rect, 60.0, 40.0, 0.0, 21.0)).contains("20 mm"));
+    assert!(refused(&cut(CutoutShape::Slot, 60.0, 40.0, 0.0, 5.0)).contains("rectangular"));
+    assert!(refused(&PanelItem { round: true, ..cut(CutoutShape::Rect, 40.0, 40.0, 10.0, 0.0) }).contains("round"));
+    assert!(check_cutout(&cut(CutoutShape::Rect, 60.0, 40.0, f32::NAN, 0.0)).is_err());
+}
+
+/// The shapes reach the drilling list, the DXF and the program of the machine.
+#[test]
+fn shapes_reach_the_nc_data_and_the_program() {
+    let mut prj = Project::default();
+    let (w, h) = CutoutShape::Hexagon.size(30.0);
+    let cut = |id, x, shape, w, h, angle| PanelItem { cutout: CutoutForm { shape, angle, radius: 0.0 }, ..item(id, ItemKind::Cutout, x, 300.0, w, h) };
+    let items = vec![cut(1, 100.0, CutoutShape::Hexagon, w, h, 0.0), cut(2, 200.0, CutoutShape::Octagon, 40.0, 40.0, 0.0), cut(3, 300.0, CutoutShape::Slot, 60.0, 20.0, 45.0)];
+    prj.layout.enclosures.push(Enclosure { items, ..Default::default() });
+    let csv = nc_csv(&prj, 0, Face::Plate);
+    assert!(csv.contains(";Cutout hexagonal;") && csv.contains(";Cutout octagonal;") && csv.contains(";45.0;10.0"), "{csv}");
+    let dxf = nc_dxf(&prj, 0, Face::Plate);
+    // The outline of the plate, 6 + 8 corners and the slot with its rounded ends.
+    assert_eq!(dxf.matches("0\nVERTEX\n").count(), 4 + 6 + 8 + 28);
+    let m = openecraft_core::manufacturing::machines::builtin().remove(0);
+    let plan = openecraft_core::manufacturing::strategy::plan(&prj, 0, Face::Plate, &m, &Default::default());
+    assert_eq!((plan.count("mill_contour"), plan.ops.len()), (3, 3), "{:?}", plan.problems);
+    let d = drilling(&prj.layout.enclosures[0], &prj.parts);
+    let sizes: Vec<String> = d[0].kinds.iter().map(|k| k.size()).collect();
+    assert_eq!(sizes, ["HEX 30", "OCT 40", "60 x 20 R10 45°"]);
 }

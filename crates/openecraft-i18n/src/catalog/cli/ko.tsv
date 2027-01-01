@@ -263,7 +263,6 @@ Settings scheme file (JSON)	설정 스키마 파일(JSON)
 Shows a file of a project folder or split project with the name of every object ID after it (device and cable tag, page name, wire number, structure identifier)	프로젝트 폴더 또는 분할 프로젝트의 파일을 각 개체 ID 뒤에 그 이름을 붙여 표시합니다(장치 및 케이블 태그, 페이지 이름, 전선 번호, 구조 식별자)
 Shows the changes of a part on the parts server, or the part as of one change	부품 서버에서 부품의 변경 내용 또는 특정 변경 시점의 부품을 표시합니다
 Shows the favorites of the signed in user, optionally adding or removing a part	로그인한 사용자의 즐겨찾기를 표시하고, 선택적으로 부품을 추가하거나 제거합니다
-Shows the manifest of a project archive	프로젝트 아카이브의 매니페스트를 표시합니다
 Shows the roles, grants and directories of the parts server, optionally setting the role of anonymous requests (administrators only)	부품 서버의 역할, 권한 부여 및 디렉터리 서비스를 표시하고, 선택적으로 익명 요청의 역할을 설정합니다(관리자 전용)
 Shows the system dictionary that all projects share: its file, number of entries and languages	모든 프로젝트가 공유하는 시스템 사전을 표시합니다: 파일, 항목 수, 언어
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	사용자가 부품 서버에 직접 가입할 수 있는지(읽기 사용자로) 표시하고 필요하면 가입을 열거나 닫습니다(관리자만)
@@ -321,6 +320,7 @@ Vault user name (signs in)	Vault 사용자 이름(로그인)
 What the copy holds: full (default), without_reports, header (header data only) or interactive (header data and interactive pages)	사본에 포함되는 내용: full(기본값), without_reports, header(헤더 데이터만) 또는 interactive(헤더 데이터와 대화형 페이지)
 What to write: oec (project file), oecproj (project folder in a folder of its own), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	기록할 형식: oec(프로젝트 파일), oecproj(전용 폴더의 프로젝트 폴더), oecp(전용 폴더의 분할 프로젝트) 또는 oecz(아카이브). 기본값: 출력의 확장자에 따름
 Who creates the project (Created by)	프로젝트를 만드는 사람(작성자)
+With --parts_database, the imports of projects and EPLAN symbols use the manufacturers of this parts folder or JSON parts database	--parts_database를 지정하면 프로젝트와 EPLAN 심볼 가져오기가 이 부품 폴더 또는 JSON 부품 데이터베이스의 제조사를 사용합니다
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	프로젝트를 시작하지 않고 주어진 매개 변수에 대한 프로젝트 템플릿의 값(정격 전류, 설정 범위, 부품)을 계산합니다
 Workspace file (JSON, exported by the editor)	작업 공간 파일 (JSON, 편집기에서 내보냄)
 Workspace file to take the workspaces of	작업 공간을 가져올 작업 공간 파일

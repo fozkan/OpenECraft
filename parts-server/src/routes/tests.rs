@@ -1719,3 +1719,62 @@ async fn symbol_libraries_are_uploaded_switched_and_deleted_by_those_who_may_cha
     assert!(server.join("IEC_symbol.esl").exists());
     let _ = std::fs::remove_dir_all(dir);
 }
+
+const MAKERS: &str = "/api/v1/manufacturers";
+const ADD_ACME: &str = r#"{"before": {}, "after": {"ACME": "Acme Controls"}}"#;
+
+#[tokio::test]
+async fn the_manufacturers_are_read_by_readers_and_changed_by_editors() {
+    let app = app(Some(TOKEN));
+    let editor = sign_up(&app, "eddy", "editor", "").await;
+    let reader = sign_up(&app, "rita", "reader", "").await;
+    let maker = sign_up(&app, "max", "manufacturer", "ACME").await;
+    for (token, status) in [(None, StatusCode::UNAUTHORIZED), (Some("wrong"), StatusCode::UNAUTHORIZED), (Some(&*reader), StatusCode::FORBIDDEN), (Some(&*maker), StatusCode::FORBIDDEN)] {
+        assert_eq!(call(&app, "PUT", MAKERS, token, ADD_ACME).await.0, status, "{token:?}");
+    }
+    assert_eq!(call(&app, "GET", MAKERS, Some(&reader), "").await, (StatusCode::OK, "{}".into()), "nothing was changed");
+    assert_eq!(json::<Manufacturers>(&app, "PUT", MAKERS, Some(&editor), ADD_ACME).await.name("ACME"), Some("Acme Controls"));
+    // The administrator read the list before: the entry of the editor stays.
+    let both: Manufacturers = json(&app, "PUT", MAKERS, Some(TOKEN), r#"{"before": {}, "after": {"ZEN": "Zenith", "GE": null}}"#).await;
+    assert_eq!((both.name("ACME"), both.name("ZEN"), both.name("GE")), (Some("Acme Controls"), Some("Zenith"), None));
+    assert_eq!(json::<Manufacturers>(&app, "GET", MAKERS, Some(&reader), "").await, both);
+    // It is no library a request can write beside the limits.
+    assert_eq!(call(&app, "PUT", "/api/v1/libraries/:manufacturers", Some(TOKEN), "{}").await.0, StatusCode::BAD_REQUEST);
+}
+
+/// A name in the list gives nobody a right: a user for the parts of ACME cannot reach those of
+/// Siemens when an editor calls ACME so, and keeps the parts of ACME.
+#[tokio::test]
+async fn the_manufacturers_change_no_right() {
+    let app = app(Some(TOKEN));
+    let acme = sign_up(&app, "acme", "manufacturer", "ACME").await;
+    let rename = r#"{"before": {}, "after": {"SIE": null, "ACME": "Siemens"}}"#;
+    json::<Manufacturers>(&app, "PUT", MAKERS, Some(TOKEN), rename).await;
+    for (maker, status) in [("Siemens", StatusCode::FORBIDDEN), ("SIE", StatusCode::FORBIDDEN), ("ACME", StatusCode::CREATED)] {
+        let body = format!(r#"{{"manufacturer": "{maker}"}}"#);
+        assert_eq!(call(&app, "PUT", &format!("/api/v1/parts/T.{maker}"), Some(&acme), &body).await.0, status, "{maker}");
+    }
+}
+
+#[tokio::test]
+async fn the_list_of_the_manufacturers_has_limits() {
+    let app = app(Some(TOKEN));
+    let entries = |from: usize, to: usize| format!(r#"{{"after": {{{}}}}}"#, (from..to).map(|i| format!(r#""M{i}": "x""#)).collect::<Vec<_>>().join(","));
+    assert_eq!(call(&app, "PUT", MAKERS, Some(TOKEN), &entries(0, MAX_CHANGES)).await.0, StatusCode::OK);
+    let (status, text) = call(&app, "PUT", MAKERS, Some(TOKEN), &entries(MAX_CHANGES, MAX_CHANGES + 1)).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "{text}");
+    let long = format!(r#"{{"after": {{"M1": "{}"}}}}"#, "x".repeat(MAX_NAME + 1));
+    assert_eq!(call(&app, "PUT", MAKERS, Some(TOKEN), &long).await.0, StatusCode::BAD_REQUEST);
+    let huge = format!(r#"{{"after": {{"M1": "{}"}}}}"#, "x".repeat(SMALL_BODY));
+    assert_eq!(call(&app, "PUT", MAKERS, Some(TOKEN), &huge).await.0, StatusCode::PAYLOAD_TOO_LARGE);
+    assert_eq!(json::<Manufacturers>(&app, "GET", MAKERS, None, "").await.name("M1"), Some("x"));
+}
+
+#[tokio::test]
+async fn imports_enter_the_long_names_of_the_list() {
+    let app = app(Some(TOKEN));
+    json::<Manufacturers>(&app, "PUT", MAKERS, Some(TOKEN), ADD_ACME).await;
+    let xml = r#"<partsmanagement><part P_ARTICLE_PARTNR="ACME.K1" P_ARTICLE_MANUFACTURER="ACME"/></partsmanagement>"#;
+    json::<ImportResult>(&app, "POST", "/api/v1/import", Some(TOKEN), xml).await;
+    assert_eq!(json::<Part>(&app, "GET", "/api/v1/parts/ACME.K1", None, "").await.manufacturer, "Acme Controls");
+}

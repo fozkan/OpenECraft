@@ -15,6 +15,7 @@ A page type key is lower case letters, digits and _: {}	Een sleutel van een pagi
 A page type that connects automatically must be analysed	Een paginatype dat automatisch verbindt, moet geanalyseerd worden
 A pipe run keeps its corners: remove it and add it anew	Een leidingtracé behoudt zijn hoeken: verwijder het en voeg het opnieuw toe
 A report definition named {} exists already	Er bestaat al een rapportdefinitie met de naam {}
+A round cutout, a hexagon and an octagon have one size: give a diameter	Een ronde uitsparing, een zeshoek en een achthoek hebben één maat: geef een diameter op
 A routing rule needs a cable duct, routing path or door crossing to run through or to avoid	Een routeringsregel heeft een kabelgoot, routeringspad of deurovergang nodig om doorheen te lopen of te vermijden
 A segment cannot be moved below itself	Een segment kan niet onder zichzelf worden verplaatst
 A segment needs two different nodes	Een segment heeft twee verschillende knooppunten nodig
@@ -115,6 +116,7 @@ Bend radius of tubes as a multiple of the diameter	Buigradius van slangen als ve
 Bend radius of wires as a multiple of the diameter	Buigradius van draden als veelvoud van de diameter
 Bends between the segments: angle, e for edgewise, r<radius>, e.g. 90; -90 e; 45 r10	Buigingen tussen de segmenten: hoek, e voor op kant, r<radius>, bijv. 90; -90 e; 45 r10
 Between page and column (default .)	Tussen pagina en kolom (standaard .)
+Binds a cable shield symbol to a shield of a cable: its connections are those of the shield	Koppelt een symbool kabelafscherming aan een afscherming van een kabel: de verbindingen zijn die van de afscherming
 Black on white, as printed in black and white	Zwart op wit, zoals zwart-wit afgedrukt
 Bonding point	Aansluitpunt van de potentiaalvereffening
 Border around the text	Rand rond de tekst
@@ -224,6 +226,7 @@ Core designation	Aanduiding van de ader
 Core designation to put it before; without it: at the end	Aanduiding van de ader waarvóór hij komt; zonder: aan het einde
 Corner points in metres	Hoekpunten in meter
 Corner points on the mounting plate in mm	Hoekpunten op de montageplaat in mm
+Corner radius of a rectangular cutout in mm	Hoekradius van een rechthoekige uitsparing in mm
 Corners of the outline in mm, at least 3, e.g. 0,0 100,0 100,80	Hoeken van de omtrek in mm, minstens 3, bijv. 0,0 100,0 100,80
 Correction of the time estimate	Correctie van de tijdschatting
 Cost of free air against ducts and routing paths	Kosten van vrij in de lucht ten opzichte van goten en routeringspaden
@@ -251,7 +254,7 @@ Creates or replaces a report scheme	Maakt of vervangt een rapportschema
 Creator	Maker
 Cross reference placed by hand: X offset from the insertion point in mm	Kruisverwijzing handmatig geplaatst: X-afstand tot het invoegpunt in mm
 Cross reference placed by hand: Y offset from the insertion point in mm	Kruisverwijzing handmatig geplaatst: Y-afstand tot het invoegpunt in mm
-Cross reference text of interruption points with placeholders: {ref} (default), {page}, {column}, {device}, {device.short}, {pin}, {label}	Kruisverwijzingstekst van onderbrekingspunten met tijdelijke aanduidingen: {ref} (standaard), {page}, {column}, {device}, {device.short}, {pin}, {label}
+Cross reference text of interruption points with placeholders: {ref} (default), {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}	Kruisverwijzingstekst van onderbrekingspunten met tijdelijke aanduidingen: {ref} (standaard), {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}
 Cross reference: rotation in degrees counter-clockwise (90 reads from bottom to top); without offsets, 90 or 270 on a vertical point lays it along the conductor, another angle turns it about its anchor	Kruisverwijzing: draaiing in graden tegen de klok in (90 leest van onder naar boven); zonder verschuivingen legt 90 of 270 op een verticaal punt de tekst langs de geleider, een andere hoek draait hem om zijn anker
 Cross section, e.g. 0.75 mm²	Doorsnede, bijv. 0.75 mm²
 Cross section, e.g. 1.5 mm²	Doorsnede, bijv. 1.5 mm²
@@ -266,6 +269,7 @@ Cut lengths of tubes rounded up to this step in mm	Snijlengtes van slangen naar 
 Cut lengths of wires rounded up to this step in mm	Snijlengtes van draden naar boven afgerond op deze stap in mm
 Cut lengths rounded up to this step in metres	Snijlengten naar boven afgerond op deze stapgrootte in meter
 Cut threads on the machine	Schroefdraad op de machine tappen
+Cuts an opening into a face of an enclosure: a rectangle, a round one, a slot, a hexagon or an octagon	Snijdt een opening in een vlak van een behuizing: rechthoek, rond, sleufgat, zeshoek of achthoek
 Cutting allowance per tube end in mm	Snijtoeslag per buiseinde in mm
 Cycle time in ms (default: 10)	Cyclustijd in ms (standaard: 10)
 Date (YYYY-MM-DD)	Datum (JJJJ-MM-DD)
@@ -326,6 +330,7 @@ Devices with parts that are phased out or discontinued, and their change to the 
 Devices, wires, potentials, cables, terminal strips, PLC, panel, fluid, electrical calculations, structure and translations	Apparaten, draden, potentialen, kabels, klemmenstroken, PLC, kast, fluïdtechniek, elektrische berekeningen, structuur en vertalingen
 Diameter in mm	Diameter in mm
 Diameter of a hole at both ends (0: none)	Diameter van een boring aan beide einden (0: geen)
+Diameter of a round cutout, size across the flats of a hexagon or octagon, in mm	Diameter van een ronde uitsparing, sleutelwijdte van een zeshoek of achthoek, in mm
 Diameter of the conductors, mm (default 8)	Diameter van de geleiders, mm (standaard 8)
 Diameter of the rod, mm (default 16)	Diameter van de staaf, mm (standaard 16)
 Dimension id	Id van de maat
@@ -542,6 +547,7 @@ Id of the item it is mounted on, 0 for the face; by default the rail, or for a h
 Id of the panel item (from mounting_list)	ID van het element (uit mounting_list)
 Id of the path or reservation	Id van het pad of de reservering
 Id of the region	Id van het gebied
+Id of the shield (without it the overall shield, else the only one)	ID van de afscherming (zonder ID de totale afscherming, anders de enige)
 Id of the symbol, wire or cable definition line the text belongs to	Id van het symbool, de draad of de kabeldefinitielijn waar de tekst bij hoort
 Id of the text	ID van de tekst
 Id of the wire	ID van de draad
@@ -784,6 +790,8 @@ Measuring range or set point	Meetbereik of setpoint
 Message code, e.g. wires.3f9a1c	Meldingscode, bijv. wires.3f9a1c
 Middle of the PV array in the floor plan of the building (freestanding: in the plant), x in mm	Midden van het PV-veld in de plattegrond van het gebouw (vrijstaand: in de installatie), x in mm
 Middle of the PV array in the floor plan of the building (freestanding: in the plant), z in mm	Midden van het PV-veld in de plattegrond van het gebouw (vrijstaand: in de installatie), z in mm
+Middle of the cutout from the left edge of the face in mm	Midden van de uitsparing vanaf de linkerrand van het vlak in mm
+Middle of the cutout from the top edge of the face in mm	Midden van de uitsparing vanaf de bovenrand van het vlak in mm
 Milling feed, mm/min	Freesvoeding, mm/min
 Mirror the symbol	Het symbool spiegelen
 Modification time of the linked file, seconds since 1970	Wijzigingstijd van het gekoppelde bestand, seconden sinds 1970
@@ -976,6 +984,8 @@ One end of the connection, e.g. -K1:13	Eén uiteinde van de verbinding, bijv. -K
 One end, e.g. -K1:A1	Eén uiteinde, bijv. -K1:A1
 One row per printed label instead of a count	Eén rij per afgedrukt label in plaats van een aantal
 Only a cable duct can be closed or preferred	Alleen een kabelgoot kan worden afgesloten of de voorkeur krijgen
+Only a cutout has a shape, a diameter, a turn and a corner radius	Alleen een uitsparing heeft een vorm, een diameter, een draaiing en een hoekradius
+Only a round cutout, a hexagon and an octagon have a diameter	Alleen een ronde uitsparing, een zeshoek en een achthoek hebben een diameter
 Only a symbol can be copied under another key, that of a shipped symbol: {}	Alleen een symbool kan onder een andere sleutel worden gekopieerd, die van een meegeleverd symbool: {}
 Only devices on these pages (names separated by commas)	Alleen apparaten op deze pagina's (namen gescheiden door komma's)
 Only doors and windows open	Alleen deuren en ramen gaan open
@@ -1337,6 +1347,7 @@ Sets what the lighting calculation knows of a room: its use or a required illumi
 Sets whether a cable that leaves an enclosure and finds no free gland gets one of its size: in the roof for a device in the room, in the bottom for the field or a cabinet hanging on the wall (on by default)	Stelt in of een kabel die een kast verlaat en geen vrije wartel vindt, er een van zijn maat krijgt: in het dak voor een apparaat in de ruimte, in de bodem voor het veld of een aan de wand hangende kast (standaard aan)
 Settings levels	Instellingenniveaus
 Settings of the project resolved through the program default, company, workstation, user and project levels	Instellingen van het project, bepaald via de niveaus programmastandaard, bedrijf, werkplek, gebruiker en project
+Shape of a cutout: rect, round, slot, hexagon or octagon	Vorm van een uitsparing: rect, round, slot, hexagon of octagon
 Share of the capacity kept free in percent	Deel van de capaciteit dat vrij blijft, in procent
 Share of the opening that frame and bars take, 0 to less than 1	Aandeel van de opening dat kozijn en roedes innemen, 0 tot minder dan 1
 Share of the wire's length from its start, 0 to 1	Aandeel van de draadlengte vanaf het begin, 0 tot 1
@@ -1593,6 +1604,7 @@ The value of {} must be a text, a number or true/false	De waarde van {} moet een
 The value; empty removes the project's value	De waarde; leeg verwijdert de waarde van het project
 The values are texts in the source language: the dictionary translates them and missing_words lists them (text properties only; left out, a redefinition keeps the flag)	De waarden zijn teksten in de brontaal: het woordenboek vertaalt ze en missing_words toont ze (alleen teksteigenschappen; weggelaten houdt een herdefinitie de markering)
 The view {} has no group {}	De weergave {} heeft geen groep {}
+The walls of a room have doors and windows, no cutouts	De muren van een ruimte hebben deuren en ramen, geen uitsparingen
 The width factor must be from 0.1 to 10	De breedtefactor moet tussen 0,1 en 10 liggen
 The wire has no length	De verbinding heeft geen lengte
 The wire that jumps: vertical or horizontal	De draad die springt: vertical of horizontal
@@ -1622,6 +1634,7 @@ Turn about the origin in degrees, counter-clockwise	Draaiing om de oorsprong in 
 Turn about the vertical in degrees, clockwise on the plan	Draaiing om de verticaal in graden, rechtsom op de plattegrond
 Turn about the vertical in degrees, counter-clockwise seen from above (90: the fronts face to the right)	Draaiing om de verticale as in graden, van boven gezien linksom (90: de fronten wijzen naar rechts)
 Turn about the vertical in degrees: 0, 90, 180 or 270	Draaiing om de verticaal in graden: 0, 90, 180 of 270
+Turn of a cutout about its middle in degrees, counter-clockwise	Draaiing van een uitsparing om haar midden in graden, tegen de klok in
 Two wires at a connection point share a twin ferrule	Twee draden op een aansluitpunt delen een dubbele adereindhuls
 Undoes the last change	Maakt de laatste wijziging ongedaan
 Unit, e.g. A	Eenheid, bijv. A
@@ -1684,6 +1697,7 @@ Unknown prompt: {}	Onbekende prompt: {}
 Unknown report scheme: {}	Onbekend rapportschema: {}
 Unknown segment kind: {}	Onbekende segmentsoort: {}
 Unknown separator: {}	Onbekend scheidingsteken: {}
+Unknown shape {}: rect, round, slot, hexagon or octagon	Onbekende vorm {}: rect, round, slot, hexagon of octagon
 Unknown shield ends: {}	Onbekende afschermingsuiteinden: {}
 Unknown side of a rack: {} (front or rear)	Onbekende zijde van een rack: {} (front of rear)
 Unknown side {} (socket or pin)	Onbekende zijde {} (socket of pin)

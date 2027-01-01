@@ -6,6 +6,7 @@ use super::*;
 use crate::editor::Tool;
 use openecraft_api::Plugins;
 use openecraft_core::device_boxes;
+use openecraft_core::model::line::ShieldExtent;
 use openecraft_core::model::{ConnectionEnd, PinLabel};
 use openecraft_core::netlist::{pin_designation, PinRef};
 use openecraft_core::parts::PartsDb;
@@ -735,7 +736,8 @@ impl PropertiesState<'_> {
         // Which symbol it is: the key tells a copy in the project (`user:…`) from the built-in one of the same name.
         ui.weak(tr_fmt!("Symbol: {}", openecraft_core::symlib::library_key(&s.sym)));
         ui.add_space(6.0);
-        let device = def.func.has_tag() && !s.tag.is_empty();
+        let shield_point = s.is_shield_point();
+        let device = def.func.has_tag() && !s.tag.is_empty() && !shield_point;
         let intr = def.func == Func::Interruption;
         let plc = device && openecraft_core::plc_hw::is_plc_device(&self.session.prj, &s.tag);
         // Also where the symbol draws its tag as part of its picture or has none: properties are placed at it all the same.
@@ -798,7 +800,9 @@ impl PropertiesState<'_> {
                     direction = super::drawing_ui::interruption_direction(ui, &self.session.prj, self.plugins, pi, &[si]);
                 }
                 egui::Grid::new("sprops").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
-                    if def.func.has_tag() {
+                    if shield_point {
+                        shield_point_rows(ui, &self.session.prj, &s, out);
+                    } else if def.func.has_tag() {
                         let (label, tip) = match def.func {
                             Func::Terminal => (tr("Terminal strip"), ""),
                             Func::Plc => (tr("PLC card"), ""),
@@ -1009,7 +1013,7 @@ impl PropertiesState<'_> {
                 });
                 if device_boxes::is_box(&edited) {
                     self.device_box_fields(ui, pi, &edited, box_points.len(), out);
-                } else if def.func == Func::Connection {
+                } else if def.func == Func::Connection && !shield_point {
                     self.device_point_fields(ui, pi, &mut edited, out);
                 }
             });
@@ -1052,7 +1056,7 @@ impl PropertiesState<'_> {
         }
 
         // Device data
-        if def.func.has_tag() && !edited.tag.is_empty() {
+        if def.func.has_tag() && !edited.tag.is_empty() && !shield_point {
             let mut data = self.session.prj.devices.get(&edited.tag).cloned().unwrap_or_default();
             let before = data.clone();
             if tab == PropTab::Device {
@@ -1649,6 +1653,33 @@ fn function_name(prj: &Project, s: &SymbolInst) -> String {
     let f = prj.function_of(s);
     let pins = if s.pins.iter().all(String::is_empty) { &f.pins } else { &s.pins };
     if f.label.is_empty() { pins.join("-") } else { f.label.clone() }
+}
+
+/// The cable and the shield a cable shield symbol stands for.
+fn shield_point_rows(ui: &mut egui::Ui, prj: &Project, s: &SymbolInst, out: &mut Edits) {
+    let mut choose = |cable: &str, shield: Option<u64>| out.steps.push(Step::ShieldPoint { symbol: s.id, cable: cable.to_string(), shield });
+    ui.label(tr("Cable")).on_hover_text(tr("The cable whose shield this symbol connects"));
+    let shown = if s.tag.is_empty() { tr("(none)").to_string() } else { prj.structures.notation.show(&s.tag) };
+    egui::ComboBox::from_id_salt(("shield_point_cable", s.id)).selected_text(shown).show_ui(ui, |ui| {
+        for c in prj.cables.iter().filter(|c| !c.tag.is_empty() && (c.is_shielded() || c.shields.iter().any(|x| x.extent != ShieldExtent::None))) {
+            if ui.selectable_label(c.tag == s.tag, prj.structures.notation.show(&c.tag)).clicked() && c.tag != s.tag {
+                let first = c.shields.iter().find(|x| x.extent != ShieldExtent::None).map(|x| x.id).filter(|_| !c.is_shielded());
+                choose(&c.tag, first);
+            }
+        }
+    });
+    ui.end_row();
+    let Some(c) = prj.cable(&s.tag) else { return };
+    let text = |id: u64| c.shields.iter().find(|x| x.id == id).map(|x| super::cables_pane::shield_text(c, x));
+    ui.label(tr("Shield"));
+    egui::ComboBox::from_id_salt(("shield_point_shield", s.id)).selected_text(text(s.shield).unwrap_or_else(|| tr("(none)").to_string())).show_ui(ui, |ui| {
+        for x in c.shields.iter().filter(|x| x.extent != ShieldExtent::None) {
+            if ui.selectable_label(x.id == s.shield, super::cables_pane::shield_text(c, x)).clicked() && x.id != s.shield {
+                choose(&c.tag, Some(x.id));
+            }
+        }
+    });
+    ui.end_row();
 }
 
 #[cfg(test)]

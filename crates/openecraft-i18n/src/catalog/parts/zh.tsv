@@ -412,6 +412,7 @@ Rail standoff	导轨支座
 Rails	导轨
 Reactor	反应器
 Read only: sign in with a user who may change parts of this manufacturer	只读：请使用可以更改该制造商部件的用户登录
+Read only: sign in with a user who may change the catalogs of every manufacturer	只读：请使用可以更改所有制造商目录的用户登录
 Read parts	读取部件
 Reader	读者
 Readers keep favorites, manufacturers maintain the parts and catalogs of their manufacturer, editors all parts, administrators also the users.	读者可保存收藏夹，制造商维护其所属制造商的部件和目录，编辑者维护所有部件，管理员还可维护用户。
@@ -581,6 +582,7 @@ The upload is finished	上传已完成
 The users with their role, manufacturer, groups and last sign-in, without passwords.	用户及其角色、制造商、组和上次登录时间，不含密码。
 Thermometers	温度计
 Thermostat valves	恒温阀
+This server is of an older version and uses the built-in manufacturers.	此服务器版本较旧，使用内置制造商。
 This user name cannot be used	无法使用该用户名
 This user name is taken	该用户名已被使用
 Three-phase motor	三相电机

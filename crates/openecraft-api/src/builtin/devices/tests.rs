@@ -261,6 +261,30 @@ fn the_device_commands_that_reach_the_whole_project_make_typed_steps_that_undo()
     step(&p, &prj, "renumber_devices", json!({ "format": "{letter}{page}{column}" }), true, &[]);
 }
 
+/// Two devices that exchange their tags keep their ids when the step is read from the journal of the project folder.
+#[test]
+fn devices_renumbered_into_each_others_tags_keep_their_ids_in_the_journal() {
+    use crate::builtin::step_testing::{setup, typed_ops};
+    use openecraft_core::engine::{journal::Line, replay, ClientId, Op, Origin, Txn};
+    let (p, _) = setup();
+    let mut s = new_session();
+    for (tag, x) in [("-K2", 100), ("-K1", 160)] {
+        run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "coil", "x": x, "y": 100, "tag": tag })).unwrap();
+    }
+    let mut prj = s.project().unwrap().clone();
+    prj.normalize();
+    let ids = (prj.names["-K1"], prj.names["-K2"]);
+    let (ops, after) = typed_ops(&p, &prj, "renumber_devices", json!({}));
+    assert_eq!((after.names["-K2"], after.names["-K1"]), ids, "{ops:?}");
+    let txn = Txn::new(ClientId(1), Origin::Cli, "renumber_devices", 0, ops.into_iter().map(Op::Typed).collect());
+    let line: Line = serde_json::from_str(&Line::at(1, 1, "a1b2", &txn, 0).to_json()).unwrap();
+    let mut report = replay::Report::default();
+    replay::replay(&mut prj, &line, &mut report);
+    assert!(report.conflicts.is_empty(), "{report:?}");
+    assert_eq!(prj.names, after.names);
+    assert!(prj == after);
+}
+
 #[test]
 fn renaming_a_device_is_one_op_keyed_by_its_id_and_undo_restores_that_id() {
     use crate::builtin::step_testing::{assert_renames_by_id, setup, typed_ops};

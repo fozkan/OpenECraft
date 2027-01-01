@@ -75,6 +75,7 @@ Create a terminal diagram	Skapa ett plintschema
 Create a terminal diagram from a schematic with OpenECraft, the free electrical CAE: place terminals, order the strip and insert the diagram as a page.	Skapa ett plintschema från ett kretsschema med OpenECraft, det fria el-CAE-programmet: placera plintar, ordna plintraden och infoga schemat som sida.
 Create the bill of materials of a control cabinet with OpenECraft: assign parts to the devices and the list sums them, with terminals, cables and panel material.	Skapa stycklistan för ett apparatskåp med OpenECraft: tilldela apparaterna artiklar så summerar listan dem, med plintar, kablar och skåpmaterial.
 Cross-section (mm²)	Tvärsnitt (mm²)
+Cross-sections from 150 to 300 mm² take the values of IEC 60364-5-52, tables B.52.4 and B.52.5, for the same installation method.	Tvärsnitt från 150 till 300 mm² får värdena i IEC 60364-5-52, tabell B.52.4 och B.52.5, för samma förläggningssätt.
 Customers and mechanical designers often ask for drawings in their CAD format. OpenECraft writes its pages as DXF or DWG, and reads such drawings as well.	Kunder och mekanikkonstruktörer ber ofta om ritningar i sitt CAD-format. OpenECraft skriver sina sidor som DXF eller DWG och läser också sådana ritningar.
 DXF and DWG export	DXF- och DWG-export
 DXF and DWG viewer	DXF- och DWG-visare

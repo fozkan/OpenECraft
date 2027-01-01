@@ -12,6 +12,7 @@ use super::network::Steps;
 use super::{item_box, Carried, Enclosure, Face, ItemKind, Layout, Networks, PanelItem, Route, WireEnd, DUCT_PROFILE, PLATE_MARGIN, PLATE_Z};
 use crate::geom::{p, P};
 use crate::model::Project;
+use crate::model::panel::CutoutForm;
 use crate::parts::vec3::V3;
 use std::collections::HashMap;
 pub use crate::model::panel::SitePlace;
@@ -429,7 +430,7 @@ pub fn add_facing_cutout(prj: &mut Project, ei: usize, id: u64) -> Option<u64> {
     let t = o.wall();
     let y = it.y + pos[ei][1] - pos[other][1];
     let id = prj.new_id();
-    let cutout = PanelItem { id, kind: ItemKind::Cutout, round: it.round, x, y, w: it.w, h: it.h, z: -t, d: t, face, ..Default::default() };
+    let cutout = PanelItem { id, kind: ItemKind::Cutout, round: it.round, cutout: CutoutForm { angle: (360.0 - it.cutout.angle).rem_euclid(360.0), ..it.cutout }, x, y, w: it.w, h: it.h, z: -t, d: t, face, ..Default::default() };
     prj.layout.enclosures[other].items.push(cutout);
     Some(id)
 }

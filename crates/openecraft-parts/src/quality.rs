@@ -14,7 +14,7 @@
 //! parts of one's own may stay incomplete, and [`check_parts`] then reports those findings as
 //! warnings so the part can still be entered and saved.
 
-use crate::Part;
+use crate::{Manufacturers, Part, BUILT_IN};
 use serde::Serialize;
 use std::collections::BTreeMap;
 
@@ -187,13 +187,18 @@ pub fn fill(template: &str, args: &[String]) -> String {
 /// or in another case, and the [`warnings`]. `shared`: they are (offered to) the shared parts of
 /// OpenECraft, which state their licence.
 pub fn check_parts(parts: &[Part], shared: bool) -> Vec<(usize, Finding)> {
-    let known = spellings(parts);
+    check_parts_with(parts, shared, &BUILT_IN)
+}
+
+/// [`check_parts`] with the manufacturers of a parts database.
+pub fn check_parts_with(parts: &[Part], shared: bool, makers: &Manufacturers) -> Vec<(usize, Finding)> {
+    let known = spellings(parts, makers);
     let mut seen: BTreeMap<String, (usize, &str)> = BTreeMap::new();
     let mut files: BTreeMap<String, &str> = BTreeMap::new();
     let mut out = Vec::new();
     for (i, part) in parts.iter().enumerate() {
         out.extend(texts(part, &known, shared).into_iter().map(|(text, args)| (i, Finding::error("part", text, args))));
-        out.extend(consistency(part, shared).into_iter().map(|finding| (i, finding)));
+        out.extend(consistency(part, shared, makers).into_iter().map(|finding| (i, finding)));
         let number = part.number.trim();
         if !number.is_empty() {
             match seen.get(&number.to_lowercase()) {
@@ -223,8 +228,8 @@ pub fn check_parts(parts: &[Part], shared: bool) -> Vec<(usize, Finding)> {
 
 /// The spelling of each manufacturer: the name of its EPLAN code, else the one most parts of
 /// the set use (the first in order on a tie).
-fn spellings(parts: &[Part]) -> Vec<String> {
-    let mut known: Vec<String> = crate::tidy::MANUFACTURERS.iter().map(|(_, name)| name.to_string()).collect();
+fn spellings(parts: &[Part], makers: &Manufacturers) -> Vec<String> {
+    let mut known: Vec<String> = makers.entries().map(|(_, name)| name.to_string()).collect();
     let mut counts: BTreeMap<String, BTreeMap<&str, usize>> = BTreeMap::new();
     for p in parts {
         let name = p.manufacturer.trim();
@@ -324,20 +329,26 @@ fn highest_power(text: &str) -> Option<f64> {
 /// What keeps `part` from being accepted, in English; empty if nothing does.
 /// `manufacturers`: the names in use, for one spelling of each; `shared` as in [`check_parts`].
 pub fn problems(part: &Part, manufacturers: &[String], shared: bool) -> Vec<String> {
+    problems_with(part, manufacturers, shared, &BUILT_IN)
+}
+
+/// [`problems`] with the manufacturers of a parts database.
+pub fn problems_with(part: &Part, manufacturers: &[String], shared: bool, makers: &Manufacturers) -> Vec<String> {
     let mut found: Vec<String> = texts(part, manufacturers, shared).into_iter().map(|(text, args)| fill(text, &args)).collect();
     // Shared catalogs refuse an incomplete or inconsistent part number; parts of one's own
     // are only warned about in [`check_parts`], so they can still be entered and saved.
     if shared {
-        found.extend(consistency(part, true).into_iter().map(|finding| finding.message));
+        found.extend(consistency(part, true, makers).into_iter().map(|finding| finding.message));
     }
     found
 }
 
 /// Prefix, order-number and type-number findings of `part`. Shared catalogs refuse them;
 /// parts of one's own get them as warnings so the part can still be entered and saved.
-pub fn consistency(part: &Part, shared: bool) -> Vec<Finding> {
+/// `makers`: the manufacturers of the parts database, whose short names are the prefixes.
+pub fn consistency(part: &Part, shared: bool, makers: &Manufacturers) -> Vec<Finding> {
     let severity = if shared { Severity::Error } else { Severity::Warning };
-    consistency_problems(part).into_iter().map(|(text, args)| Finding::new(severity, "part", text, args)).collect()
+    consistency_problems(part, makers).into_iter().map(|(text, args)| Finding::new(severity, "part", text, args)).collect()
 }
 
 /// [`problems`] as texts of [`TEXTS`] with their values.
@@ -459,14 +470,14 @@ fn discrepancy_warnings(part: &Part) -> Vec<(&'static str, Vec<String>)> {
 /// must both be filled in, and the part number is that prefix, a dot and the order number.
 /// When a manufacturer has only one identifier, the type number duplicates the order number
 /// (why: docs/features/parts.md).
-fn consistency_problems(part: &Part) -> Vec<(&'static str, Vec<String>)> {
+fn consistency_problems(part: &Part, makers: &Manufacturers) -> Vec<(&'static str, Vec<String>)> {
     let mut out = Vec::new();
     let number = part.number.trim();
     // An accessory list (roadmap F13.4) has no order number.
     if number.is_empty() || part.is_accessory_list() {
         return out;
     }
-    let code = crate::tidy::manufacturer_code(&part.manufacturer);
+    let code = makers.code(&part.manufacturer);
     if let (Some(code), Some((prefix, rest))) = (code, number.split_once('.')) {
         if !prefix.eq_ignore_ascii_case(code) {
             out.push((

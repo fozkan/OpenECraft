@@ -344,7 +344,8 @@ informe de inspección y ensayo (los resultados, una fila por circuito; sus dato
 inspección visual, una fila por valor) como
 filas; filtrar, editar las celdas en su sitio, rellenar una
 columna o buscar y reemplazar en las filas filtradas; exportación / importación CSV para
-cambios en una hoja de cálculo (filas por clave, solo se aplican las celdas cambiadas);
+cambios en una hoja de cálculo (filas por clave, solo se aplican las celdas cambiadas;
+las filas añadidas sin clave no se aplican y se nombran);
 las filas de páginas liberadas quedan sin cambios. Renombrar un dispositivo se lleva
 consigo sus datos de regleta, de conector y de tarjeta de PLC.
 El viaje de ida y vuelta funciona también con archivos **Excel** (`.xlsx`: exportar,

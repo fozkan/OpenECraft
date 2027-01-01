@@ -59,6 +59,7 @@ A region has at most {} corners	Oblast má nejvýše {} rohů
 A region needs at least 3 corners	Oblast potřebuje alespoň 3 rohy
 A room goes before or after another room	Místnost se přesouvá před jinou místnost nebo za ni
 A room needs at least four walls	Místnost potřebuje alespoň čtyři stěny
+A round cutout has no turn and no corner radius	Kruhový výřez nemá otočení ani poloměr rohu
 A save of the project was stopped: open the project once, which finishes it	Ukládání projektu bylo přerušeno: otevřete projekt jednou, tím se dokončí
 A save of this project was stopped before it was finished. Open the project once in the desktop program, which finishes the save, then open it here again.	Ukládání tohoto projektu bylo přerušeno před dokončením. Otevřete projekt jednou v desktopovém programu, který ukládání dokončí, a pak jej otevřete znovu zde.
 A section number consists of letters and digits and does not start with 0	Číslo oddílu se skládá z písmen a číslic a nezačíná číslicí 0
@@ -251,6 +252,8 @@ Cable gland	Kabelová vývodka
 Cable ladder	Kabelový žebřík
 Cable marker	Štítek kabelu
 Cable route	Trasa kabelu
+Cable shield	Stínění kabelu
+Cable shield on page {}: no cable is chosen	Stínění kabelu na stránce {}: není vybrán žádný kabel
 Cable sizing	Dimenzování kabelů
 Cable sizing (voltage drop)	Dimenzování kabelů (úbytek napětí)
 Cable ties	Stahovací pásky
@@ -266,6 +269,8 @@ Cable {} already exists	Kabel {} již existuje
 Cable {} carries analogue signals of {} and must be shielded	Kabel {} vede analogové signály {} a musí být stíněný
 Cable {} carries power and signal conductors together	Kabel {} vede silové a signální vodiče společně
 Cable {} defined {} times	Kabel {} definován {}krát
+Cable {} has no shield: add one first	Kabel {} nemá stínění: nejprve ho přidejte
+Cable {} has several shields: give the id of one	Kabel {} má více stínění: zadejte ID jednoho z nich
 Cable {} is a {} cable on a {} connection	Kabel {} je kabel typu {} na spojení typu {}
 Cable {} is used for {} bus connections	Kabel {} je použit pro {} sběrnicových spojení
 Cable {} needs a bend radius of {} mm, drag chain {} has {} mm	Kabel {} potřebuje poloměr ohybu {} mm, energetický řetěz {} má {} mm
@@ -397,7 +402,6 @@ Contactor main contacts KM (GOST)	Hlavní kontakty stykače KM (GOST)
 Contactor main contacts MC (JIS)	Hlavní kontakty stykače MC (JIS)
 Contacts	Kontakty
 Contacts of relays, contactors and timers	Kontakty relé, stykačů a časových relé
-Contents	Obsah
 Continued on the next page	Pokračování na další stránce
 Contractor	Zhotovitel
 Control cabinet	Rozváděč
@@ -455,6 +459,7 @@ Creation date	Datum vytvoření
 Cross reference display	Zobrazení křížových odkazů
 Cross-section of the motor circuit	Průřez obvodu motoru
 Cross-section {} carries {} A, less than the {} A of {}	Průřez {} snese {} A, méně než {} A z {}
+Cross-section {} carries {} A, less than the {} A of {} ({})	Průřez {} snese {} A, méně než {} A z {} ({})
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Křížení na straně {} neodpovídá svým vodičům: potřebuje vodič ve všech čtyřech směrech a žádný připojovací bod v místě
 Cubic metre per hour	Metr krychlový za hodinu
 Cubic metre per second	Metr krychlový za sekundu
@@ -895,6 +900,7 @@ Heating element three-phase	Topné těleso třífázové
 Heating, ventilation and air conditioning	Vytápění, větrání a klimatizace
 Height of the room	Výška místnosti
 Hertz	Hertz
+Hexagon	Šestiúhelník
 Hide the axis triad of the 3D view	Skrýt osový kříž 3D zobrazení
 High-risk task area	Pracoviště se zvýšeným rizikem
 Higher-level product (-)	Nadřazený produkt (-)
@@ -1443,6 +1449,7 @@ Numbers (1, 2, 3)	Čísla (1, 2, 3)
 OK, Not OK or Not applicable	OK, Nevyhovuje nebo Nehodí se
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	Objekty se kopírují pouze na stránku schématu, přehledu nebo grafiky; stránka {} není žádnou z nich
 Observer {}	Pozorovatel {}
+Octagon	Osmiúhelník
 Office	Kancelář
 Ohm	Ohm
 Ohmmeter	Ohmmetr
@@ -1456,6 +1463,7 @@ One-way flow control valve	Jednosměrný škrticí ventil
 Only a luminaire on the ceiling hangs below it	Pouze svítidlo na stropě může viset pod ním
 Only a luminaire on the ceiling is moved on the floor plan	Pouze svítidlo na stropě se přesouvá v půdorysu
 Only a place on the line of the rail takes an offset	Odsazení má pouze místo na přímce lišty
+Only a rectangular cutout has a corner radius	Poloměr rohu má jen obdélníkový výřez
 Only another enclosure can be bayed there	Připojit se tam dá jen jiná skříň
 Only devices are mounted on a rail	Na lištu se montují pouze přístroje
 Only revisions that are not released can be submitted	Předložit lze jen revize, které nejsou uvolněny
@@ -1944,6 +1952,7 @@ Routing list (3D)	Seznam vedení (3D)
 Routing rule {}: nothing it applies to runs over the door hinge of the {}, step {} is skipped	Pravidlo vedení {}: nic, pro co platí, nevede přes závěs, u kterého je: {}. Krok {} se přeskočí
 Routing rule {}: the cable duct, routing path or door crossing of step {} is gone, the step is skipped	Pravidlo vedení {}: kabelový kanál, trasa vedení nebo přechod dveří kroku {} už neexistuje, krok se přeskočí
 Routing rule {}: the wire {} does not run over the door hinge of the {}, step {} is skipped	Pravidlo vedení {}: vodič {} nevede přes závěs, u kterého je: {}. Krok {} se přeskočí
+Row without a key not taken: {}	Řádek bez klíče nebyl převzat: {}
 Row {} not found	Řádek {} nenalezen
 Row {}: no job	Řádek {}: žádná zakázka
 Row {}: unknown status {}	Řádek {}: neznámý stav {}
@@ -2101,6 +2110,7 @@ Slats are tilted by -90 to 90 degrees	Lamely jsou nakloněny o -90 až 90 stupň
 Slats reflect 0 to less than 1 of the light	Lamely odrážejí 0 až méně než 1 světla
 Sliding to the left	Posuvné doleva
 Sliding to the right	Posuvné doprava
+Slotted hole	Podélný otvor
 Smallest (lx)	Nejmenší (lx)
 Smoke alarm	Hlásič kouře
 Smoke detector	Hlásič kouře
@@ -2229,6 +2239,7 @@ Switchgear assembly {}	Rozváděč {}
 Switching frequency	Četnost spínání
 Switching output	Spínací výstup
 Symbol {} belongs to no device: it is no placement of a function	Symbol {} nepatří k žádnému přístroji: není umístěním funkce
+Symbol {} is no cable shield	Symbol {} není stínění kabelu
 Symbol {} of the standard {} has another function than the shipped one it replaces: the nets of its pages may differ	Symbol {} normy {} má jinou funkci než dodávaný symbol, který nahrazuje: sítě jeho stran se mohou lišit
 Symbol {} of the standard {} has other connection points than the shipped one it replaces: wires may no longer reach it	Symbol {} normy {} má jiné přípojné body než dodávaný symbol, který nahrazuje: vodiče k němu už nemusí vést
 Symbol {} of the standard {} joins its connection points in another way than the shipped one it replaces: the nets of its pages may differ	Symbol {} normy {} spojuje své přípojné body jinak než dodávaný symbol, který nahrazuje: sítě jeho stran se mohou lišit
@@ -2312,6 +2323,7 @@ The connection point at {} has no name.	Přípojný bod na {} nemá název.
 The conveyor after its first release: a released and locked revision, changes marked since, review comments with redlining, a change request, revision B in the approval workflow and a baseline to compare with.	Dopravník po prvním uvolnění: uvolněná a uzamčená revize, od té doby označené změny, komentáře z kontroly s červenými značkami, žádost o změnu, revize B ve schvalovacím procesu a základní stav k porovnání.
 The coordinates of the reference point must be numbers	Souřadnice referenčního bodu musí být čísla
 The coordinates of the reference point {} are not valid	Souřadnice referenčního bodu {} nejsou platné
+The corner radius is at most half the short side: {} mm	Poloměr rohu je nejvýše polovina kratší strany: {} mm
 The corners of the plot boundary must be numbers	Rohy hranice pozemku musí být čísla
 The daylight of the plot is set to a moment, and its reference point has no latitude and longitude: the sun cannot be placed	Denní světlo pozemku je nastaveno na okamžik a jeho vztažný bod nemá zeměpisnou šířku a délku: slunce nelze umístit
 The demo project: PLC inputs and outputs, panel layout of the enclosure with rails, ducts and door devices, door harness and motor cable.	Ukázkový projekt: vstupy a výstupy PLC, rozmístění skříně s lištami, kabelovými žlaby a přístroji ve dveřích, svazek dveří a kabel motoru.
@@ -2403,6 +2415,7 @@ The pages were changed after the submission; submit the revision again	Stránky 
 The pairs the current passes through name connection point {}, which the definition does not have	Páry, kterými prochází proud, uvádějí přípojný bod {}, který definice nemá
 The part numbers {} differ only in case	Čísla artiklů {} se liší jen velikostí písmen
 The part {} belongs in {}	Artikl {} patří do {}
+The plan draws the shield at other ends than the cable says; the connection list follows the plan. Fix: place a cable shield symbol at each end where the shield is connected, or change the ends of the shield of the cable.	Schéma kreslí stínění na jiných koncích, než uvádí kabel; seznam spojení se řídí schématem. Náprava: umístěte symbol stínění kabelu na každý konec, kde je stínění připojeno, nebo změňte konce stínění kabelu.
 The plot boundary crosses itself	Hranice pozemku protíná sama sebe
 The plot boundary encloses no area	Hranice pozemku neohraničuje žádnou plochu
 The plot boundary is no polygon: it crosses itself or has fewer than three corners	Hranice pozemku není mnohoúhelník: protíná sama sebe nebo má méně než tři rohy
@@ -2448,6 +2461,7 @@ The separator of join stays its first argument	Oddělovač funkce join zůstáv�
 The simulation stopped at {} s in the step {}: the circuit and the program of the PLC have too much to compute. Wait for a shorter time or give the PLC a longer cycle	Simulace se zastavila v čase {} s v kroku {}: obvod a program PLC mají příliš mnoho k výpočtu. Čekejte kratší dobu nebo dejte PLC delší cyklus
 The slanted walls of {} rooms: they got corners at right angles	Šikmé stěny místností (počet: {}): dostaly pravoúhlé rohy
 The subproject needs a name	Podprojekt potřebuje název
+The symbol connects the shield of a cable, and no cable is chosen for it or the shield was removed. Fix: choose the cable and its shield in the properties of the symbol, or delete the symbol.	Symbol připojuje stínění kabelu, ale není pro něj vybrán kabel nebo bylo stínění odstraněno. Náprava: vyberte kabel a jeho stínění ve vlastnostech symbolu, nebo symbol smažte.
 The symbol has no connection points.	Symbol nemá žádné přípojné body.
 The symbol has no inputs	Symbol nemá vstupy
 The symbol has no name.	Symbol nemá název.
@@ -2456,6 +2470,7 @@ The symbol {} would have other connection points than the one it replaces: missi
 The time of day is 0 to 24 hours	Denní doba je 0 až 24 hodin
 The time zone is -12 to 14 hours from UTC	Časové pásmo je -12 až 14 hodin od UTC
 The title block {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Rohové razítko {} pochází z normy {}: chcete-li změnit razítko projektu, odeberte je z normy nebo odeberte normu ze seznamu
+The turn or the corner radius is not a number	Otočení nebo poloměr rohu není číslo
 The view {} has no input named {}	Pohled {} nemá vstup s názvem {}
 The wall zone and the distance of the points cannot be negative	Okrajová zóna a vzdálenost bodů nemohou být záporné
 The weather file has {} of the 8760 hours of a year	Soubor počasí má {} z 8760 hodin roku
@@ -2802,6 +2817,7 @@ pigtail {} mm	pigtail {} mm
 pilot	řídicí
 pink	růžová
 pressure	tlak
+rated current of the busbar {}	jmenovitý proud přípojnice {}
 red	červená
 released	uvolněno
 rerouted (frozen route no longer possible)	nově vedeno (zmrazená trasa již není možná)
@@ -2998,6 +3014,7 @@ yellow	žlutá
 {}, MPP tracker {}: the strings deliver {} A, more than the {} A it uses (the power is limited)	{}, MPP tracker {}: stringy dodávají {} A, více než {} A, které využije (výkon je omezen)
 {}, MPP tracker {}: the strings reach a short-circuit current of {} A, more than the {} A it takes	{}, MPP tracker {}: stringy dosahují zkratového proudu {} A, více než {} A, které snese
 {}, {} m apart	{}, vzdálené {} m
+{}, {}, installation method {}, {} × {}	{}, {}, způsob uložení {}, {} × {}
 {}: MTTFd {} years is below 3 years	{}: MTTFd {} let je pod 3 roky
 {}: PV array {} covers a roof window	{}: FV pole {} zakrývá střešní okno
 {}: PV array {} has {} modules, its device {} has {}	{}: FV pole {} má {} modulů, jeho zařízení {} má {}
@@ -3008,6 +3025,7 @@ yellow	žlutá
 {}: PV arrays {} and {} lie over each other	{}: FV pole {} a {} se překrývají
 {}: \"{}\" is not one of {}	{}: \"{}\" není jednou z hodnot {}
 {}: a TT system needs a residual current device	{}: soustava TT vyžaduje proudový chránič
+{}: a shield is drawn, but the cable is set to have none	{}: stínění je nakresleno, ale kabel je nastaven bez stínění
 {}: a terminal number with a level is set by set_terminal, the terminals table or the properties of the editor	{}: číslo svorky s patrem nastaví set_terminal, tabulka svorek nebo vlastnosti editoru
 {}: a wire of {} mm² is thicker than the connection point takes (at most {} mm²)	{}: vodič {} mm² je silnější, než přípojný bod pojme (nejvýše {} mm²)
 {}: a wire of {} mm² is thinner than the connection point takes (at least {} mm²)	{}: vodič {} mm² je slabší, než přípojný bod pojme (nejméně {} mm²)
@@ -3079,6 +3097,7 @@ yellow	žlutá
 {}: none for this cross-section	{}: žádný pro tento průřez
 {}: not in the single-line diagram	{}: není v jednopólovém schématu
 {}: not placed in the panel layout	{}: není umístěno v rozvržení rozváděče
+{}: not verified, the part data of the busbar {} behind it lacks the rated current or the bar size	{}: neověřeno, v datech dílu přípojnice {} za ním chybí jmenovitý proud nebo rozměr přípojnic
 {}: only a single-line or overview symbol can be a further placement	{}: dalším umístěním může být jen jednopólový nebo přehledový symbol
 {}: only terminals on schematic pages have levels ({})	{}: patra mají jen svorky na stránkách schématu ({})
 {}: open the project and save it before the folder is reorganised	{}: před reorganizací složky projekt otevřete a uložte
@@ -3098,6 +3117,7 @@ yellow	žlutá
 {}: room {} stands outside the plot boundary	{}: místnost {} stojí mimo hranici pozemku
 {}: routing path {} is full ({} % of its usable cross-section)	{}: trasa vedení {} je plná ({} % jejího využitelného průřezu)
 {}: second fault current {} A at {} does not disconnect within {} s (needs {} A)	{}: proud druhé poruchy {} A v {} neodpojí do {} s (potřeba {} A)
+{}: shield {} is drawn at {} points, but its ends are set to: {}	{}: stínění {} je nakresleno v {} bodech, ale jeho konce jsou nastaveny na: {}
 {}: short-circuit current {} kA at the busbar system {} above its rated short-time withstand current {} kA	{}: zkratový proud {} kA na přípojnicovém systému {} nad jeho jmenovitým krátkodobým výdržným proudem {} kA
 {}: single-line symbol '{}' does not match the schematic ('{}')	{}: jednopólový symbol '{}' neodpovídá schématu zapojení ('{}')
 {}: slot {} of rack {} is used by {} and {}	{}: slot {} nosného rámu {} používají {} a {}
@@ -3155,6 +3175,7 @@ yellow	žlutá
 {}: the rated current \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: jmenovitý proud \"{}\" nastavený u přístroje není číslo větší než 0, výpočty berou proud jeho artiklu
 {}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: jmenovitý výkon \"{}\" nastavený u přístroje není číslo větší než 0, výpočty berou výkon jeho artiklu
 {}: the representation type {} is not active in this project	{}: typ zobrazení {} není v tomto projektu aktivní
+{}: the shield of this symbol is no longer there	{}: stínění tohoto symbolu už neexistuje
 {}: the station has no port {}	{}: stanice nemá port {}
 {}: the strings of PV array {} connect {} modules, the array has {}	{}: stringy FV pole {} spojují {} modulů, pole má {}
 {}: the symbol is the function of further placements	{}: symbol je funkcí dalších umístění
@@ -3175,6 +3196,8 @@ yellow	žlutá
 {}: {} blocks the service space in front of {}	{}: {} blokuje servisní prostor před {}
 {}: {} cannot be made on {}	{}: {} nelze vyrobit na {}
 {}: {} carries {} A, the load {} needs {} A	{}: {} snese {} A, spotřebič {} potřebuje {} A
+{}: {} carries {} A, the load {} of {} A needs {} A ({})	{}: {} snese {} A, spotřebič {} s {} A potřebuje {} A ({})
+{}: {} carries {} A, the loads {} of {} A together need {} A ({})	{}: {} snese {} A, spotřebiče {} s celkem {} A potřebují {} A ({})
 {}: {} changed after it was mounted	{}: {} se po montáži změnilo
 {}: {} collides with {}	{}: {} koliduje s {}
 {}: {} down conductors, class {} needs {} round the building	{}: {} svodů, třída {} vyžaduje {} kolem budovy

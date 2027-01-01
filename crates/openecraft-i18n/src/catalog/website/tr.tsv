@@ -75,6 +75,7 @@ Create a terminal diagram	Klemens şeması oluşturma
 Create a terminal diagram from a schematic with OpenECraft, the free electrical CAE: place terminals, order the strip and insert the diagram as a page.	Ücretsiz elektrik CAE'si OpenECraft ile şemadan klemens şeması oluşturun: klemensleri yerleştirin, şeridi sıralayın ve şemayı sayfa olarak ekleyin.
 Create the bill of materials of a control cabinet with OpenECraft: assign parts to the devices and the list sums them, with terminals, cables and panel material.	OpenECraft ile bir kumanda panosunun malzeme listesini oluşturun: cihazlara parça atayın, liste bunları klemensler, kablolar ve pano malzemesiyle birlikte toplar.
 Cross-section (mm²)	Kesit (mm²)
+Cross-sections from 150 to 300 mm² take the values of IEC 60364-5-52, tables B.52.4 and B.52.5, for the same installation method.	150 ile 300 mm² arasındaki kesitler, aynı döşeme yöntemi için IEC 60364-5-52, tablo B.52.4 ve B.52.5 değerlerini alır.
 Customers and mechanical designers often ask for drawings in their CAD format. OpenECraft writes its pages as DXF or DWG, and reads such drawings as well.	Müşteriler ve mekanik tasarımcılar çizimleri çoğu zaman kendi CAD biçimlerinde ister. OpenECraft sayfalarını DXF veya DWG olarak yazar ve bu tür çizimleri de okur.
 DXF and DWG export	DXF ve DWG dışa aktarımı
 DXF and DWG viewer	DXF ve DWG görüntüleyici

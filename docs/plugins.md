@@ -20,7 +20,9 @@ parameters of an importer (`Registry::importer_with`) are what the user may choo
 editor asks for them before the import, the command line takes them as `--options`. An
 importer can also say what to know about a file before it is imported
 (`Registry::notes`): the editor shows these sentences above the parameters, the command
-line with `import_project --inspect`. The built-in plugin `project_imports` reads the
+line with `import_project --inspect`. An importer that declares an optional parameter
+`manufacturers` of the type `object` gets the changed manufacturers of the parts database in
+use (`{ "ACME": "Acme Controls", "GE": null }`) in it; nobody is asked for it. The built-in plugin `project_imports` reads the
 projects of Elektroplanung (`.epr`), the project exports of EPLAN (`.epj`) and Visio drawings
 (`.vsdx`, `.vdx`); for `.epr` it
 also names the sheets that do not fit their page.
@@ -1002,7 +1004,7 @@ connection another core carries, `set_core_spare` marks a spare core, `add_shiel
 and `remove_shield` edit the shields, and `list_cable_cores` lists cores and shields with their
 IDs and ends. The shield over all cores, or one of extent `none`, tells whether the cable is
 shielded and where its shield is connected (`set_cable_shield` writes it); without one the type
-and bus of the cable tell. `add_shield` with the opposite of that shield turns it around instead of adding another. The `shielded` and `shield_ends` of an older file become that shield. A pasted cable carries no
+and bus of the cable tell. `add_shield` with the opposite of that shield turns it around instead of adding another. `set_shield_point` (`id`, `cable`, optional `shield`) binds a placed symbol `cable_shield` to a shield, whose connection it then draws. The `shielded` and `shield_ends` of an older file become that shield. A pasted cable carries no
 connection. The check `cable_cores` reports a core whose connection is not drawn, a connection
 carried by two cores, and data or a group shield on a core the cable does not have. Wires keep
 their `cable` and `core` until the cores are read instead.
@@ -1099,6 +1101,8 @@ Use `add_enclosure` / `set_enclosure` with `assembly:true`, `place_mounting_plat
 `add_constraint` states how points of two items of an enclosure lie to each other: `coincide`, `align`, `distance`, `offset`, `angle`, or `fix` for one item that stays where it is. A `point` is `origin` (the left top corner on the mounting surface), `start`, `center` or `end` of a rail or a rail clip, or one of the nine points or a drill hole of the item's back; an `axis` is a direction in the enclosure. Without a `value` the present one is taken. `list_constraints` gives what is measured now and the `state` (`satisfied`, `broken`). No item follows a constraint: the check `layout_constraints` warns of a broken one unless `driving` is false, and of one whose item was deleted. `edit_constraint` and `delete_constraint` change and remove it.
 
 `add_panel_dimension` draws a dimension (`kind`: `horizontal`, `vertical` or `aligned`) on a `face` of an enclosure. Each end is a place in mm (`x1`, `y1` and `x2`, `y2`) or a point of an item (`item`, `point` and `other`, `other_point`; item 0 is the face), which it then follows. `offset` is the distance of the line from the first point. `list_panel_dimensions` gives the `length` in mm and the `text` in the units of the layout, which `set_layout_units` sets: `mm`, `in` or `fraction`. All other commands stay in mm.
+
+`save_layout_view` keeps a view of the 3D view under the name `view`: its `enclosure`, the direction it is looked from (`yaw` and `pitch` in degrees), the `distance` in mm from the point looked at (`x`, `y`, `z`) and the view settings that are on (`shown`). Without a `distance` everything shown is fitted. `section_axis`, `section_at` and `section_flip` cut it open at a plane. A view of the same name is replaced. `set_layout_view` gives it a `new_name` or makes it the `home` of its enclosure, `delete_layout_view` deletes it and `list_layout_views` lists them all. Only the editor shows a view.
 
 A panel item of a device comes twice in `list_placements` (roadmap 2.26), as `panel_2d` and as `layout_3d`, both with the same `id`: it is one item, and an edit of it shows in both. The row `layout_3d` also has its `pose` in the enclosure, its `size` along its own axes, `support` with the `id` of the rail, plate or device it is mounted on and its pose against that, and `room` with the `name` of the room the enclosure stands in and its pose there; `support` and `room` are `null` without one. A pose is a place `at` in mm and a `rotation` as a quaternion `[x, y, z, w]`, in the coordinates of the 3D view: x to the right, y up from the bottom of the enclosure, z to the front. The item's own axes start at its left bottom rear corner; a rail has x along it. A client that counts items counts each `id` once.
 

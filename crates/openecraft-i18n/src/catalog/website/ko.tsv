@@ -55,6 +55,7 @@ Create a terminal diagram	단자 다이어그램 만들기
 Create a terminal diagram from a schematic with OpenECraft, the free electrical CAE: place terminals, order the strip and insert the diagram as a page.	무료 전기 CAE인 OpenECraft로 회로도에서 단자 다이어그램 만들기: 단자를 배치하고, 단자대를 정렬하고, 다이어그램을 페이지로 삽입합니다.
 Create the bill of materials of a control cabinet with OpenECraft: assign parts to the devices and the list sums them, with terminals, cables and panel material.	OpenECraft로 제어반의 자재 명세서 만들기: 장치에 부품을 지정하면 단자, 케이블, 패널 자재와 함께 목록에 합산됩니다.
 Cross-section (mm²)	단면적(mm²)
+Cross-sections from 150 to 300 mm² take the values of IEC 60364-5-52, tables B.52.4 and B.52.5, for the same installation method.	150~300 mm² 단면적에는 같은 포설 방법에 대한 IEC 60364-5-52, 표 B.52.4 및 B.52.5의 값을 사용합니다.
 Customers and mechanical designers often ask for drawings in their CAD format. OpenECraft writes its pages as DXF or DWG, and reads such drawings as well.	고객과 기계 설계자는 자주 자신의 CAD 형식으로 된 도면을 요청합니다. OpenECraft는 페이지를 DXF 또는 DWG로 쓰고, 이러한 도면을 읽을 수도 있습니다.
 DXF and DWG export	DXF 및 DWG 내보내기
 DXF and DWG viewer	DXF 및 DWG 뷰어

@@ -234,6 +234,10 @@ impl Backend for JsonBackend {
         Ok(self.db.libraries.get(name).map(|v| v.to_string()))
     }
 
+    fn libraries(&self) -> io::Result<Vec<(String, String)>> {
+        Ok(self.db.libraries.iter().map(|(name, v)| (name.clone(), v.to_string())).collect())
+    }
+
     fn submissions(&self) -> io::Result<Vec<Submission>> {
         Ok(self.db.submissions.clone())
     }

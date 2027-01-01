@@ -46,6 +46,7 @@ impl FileKind for Purpose {
 enum View {
     Parts,
     Catalogs,
+    Manufacturers,
     Users,
 }
 
@@ -80,6 +81,7 @@ pub struct ManagerApp {
     /// Require encryption (`openecraft_client::encryption`), under Advanced.
     require_encryption: bool,
     view: View,
+    makers: openecraft_ui::manufacturers::State,
     /// Kind of the next uploaded file (`None`: by file name).
     attach_kind: Option<AttachmentKind>,
     user_name: String,
@@ -128,6 +130,7 @@ impl ManagerApp {
             show_logos: cc.storage.and_then(|s| eframe::get_value::<bool>(s, LOGOS_KEY)).unwrap_or(true),
             require_encryption,
             view: View::Parts,
+            makers: Default::default(),
             attach_kind: None,
             user_name: String::new(),
             password: String::new(),
@@ -157,6 +160,7 @@ impl ManagerApp {
                     // Another server, or the same again: its logos may differ.
                     self.logos.clear();
                     self.client.catalogs(ctx);
+                    self.client.manufacturers(ctx);
                 }
                 Reply::File(name, FileUse::Save, Ok(data)) => {
                     match self.io.save_bytes_as(name, ("ZIP", "zip"), data) {
@@ -347,6 +351,9 @@ impl ManagerApp {
             if ui.selectable_value(&mut self.view, View::Catalogs, tr("Catalogs")).clicked() {
                 self.client.catalogs(&ctx);
             }
+            if ui.selectable_value(&mut self.view, View::Manufacturers, tr("Manufacturers")).on_hover_text(tr("The short and long names of the manufacturers and suppliers")).clicked() {
+                self.client.manufacturers(&ctx);
+            }
             if self.is_admin() && ui.selectable_value(&mut self.view, View::Users, tr("Users")).clicked() {
                 self.client.users(&ctx);
             }
@@ -428,6 +435,7 @@ impl ManagerApp {
     }
 
     fn part_list(&mut self, ui: &mut egui::Ui) {
+        self.filter.makers.clone_from(&self.session.makers);
         let refs: Vec<_> = self.session.parts.iter().collect();
         pe::part_filter(ui, "parts", &refs, &mut self.filter);
         if let Some(d) = self.session.draft.as_ref().filter(|d| d.original.is_none()) {
@@ -663,6 +671,31 @@ impl ManagerApp {
         });
     }
 
+    fn manufacturer_editor(&mut self, ui: &mut egui::Ui) {
+        let (may_change, dirty, idle) = (self.session.may_change_makers(self.client.info.as_ref()), self.session.makers_dirty(), !self.client.busy());
+        if self.session.loaded && !self.session.makers_kept {
+            ui.colored_label(style::colors(ui.visuals().dark_mode).warning, tr("This server is of an older version and uses the built-in manufacturers."));
+        } else if !may_change {
+            ui.colored_label(style::colors(ui.visuals().dark_mode).warning, tr("Read only: sign in with a user who may change the catalogs of every manufacturer"));
+        } else {
+            ui.horizontal(|ui| {
+                if ui.add_enabled(dirty && idle, egui::Button::new(tr("✔ Save"))).clicked() {
+                    self.client.save_manufacturers(ui.ctx(), &self.session.makers, &self.session.makers_draft);
+                }
+                if ui.add_enabled(dirty && idle, egui::Button::new(tr("⟲ Revert"))).on_hover_text(tr("Discard the changes")).clicked() {
+                    self.session.makers_draft = self.session.makers.clone();
+                    self.makers = Default::default();
+                }
+                if dirty {
+                    ui.label(RichText::new(tr("changed, not saved")).color(style::colors(ui.visuals().dark_mode).warning));
+                }
+            });
+        }
+        ui.separator();
+        // Not while a request runs: the list it answers with would replace what is typed meanwhile.
+        ui.add_enabled_ui(idle, |ui| openecraft_ui::manufacturers::manufacturers(ui, &mut self.session.makers_draft, &mut self.makers, f32::INFINITY, may_change));
+    }
+
     fn user_list(&mut self, ui: &mut egui::Ui) {
         if ui.add_enabled(!self.client.busy(), egui::Button::new(tr("➕ New user"))).clicked() {
             self.session.select_user(None);
@@ -840,6 +873,9 @@ impl eframe::App for ManagerApp {
                 egui::Panel::left("catalogs").resizable(true).default_size(300.0).show(ui, |ui| self.catalog_list(ui));
                 egui::CentralPanel::default().show(ui, |ui| self.catalog_editor(ui));
             }
+            View::Manufacturers => {
+                egui::CentralPanel::default().show(ui, |ui| self.manufacturer_editor(ui));
+            }
             View::Users => {
                 egui::Panel::left("users").resizable(true).default_size(300.0).show(ui, |ui| self.user_list(ui));
                 egui::CentralPanel::default().show(ui, |ui| self.user_editor(ui));
@@ -849,7 +885,7 @@ impl eframe::App for ManagerApp {
         self.legal_window(&ctx);
         openecraft_ui::encryption::trust_dialog(&ctx);
 
-        let title = format!("{} – {}{}", tr("OpenECraft parts manager"), self.client.url, if self.session.dirty() { " *" } else { "" });
+        let title = format!("{} – {}{}", tr("OpenECraft parts manager"), self.client.url, if self.session.dirty() || self.session.makers_dirty() { " *" } else { "" });
         if title != self.title {
             openecraft_ui::io::set_title(&ctx, &title);
             self.title = title;

@@ -7,7 +7,7 @@ use super::*;
 pub(super) fn single_line(prj: &mut Project, section: u64) {
     let page = section_page(prj, section, "3", "Single-line diagram", PageKind::Overview, "", "");
     let mut g = Pg { prj, page };
-    g.text(48.0, 30.0, "3/PEN AC 400 V 50 Hz, TN-C-S", 2.5).text(48.0, 36.0, "-W1 NAYY-J 4 x 150 from the utility", 2.5);
+    g.text(48.0, 30.0, "3/PEN AC 400 V 50 Hz, TN-C-S", 2.5).text(48.0, 36.0, "-W1 NAYY-J 4 x 240 from the utility", 2.5);
     g.sym("sl_fuse", 40.0, 52.0, 0, "=GRID+HAK-F1", "", "House connection box").tag_at(3.7, -3.0);
     g.path(&[(40.0, 60.0), (40.0, 80.0), (240.0, 80.0)]);
     g.text(250.0, 81.0, "Busbar =MD+MD", 2.5);
@@ -55,7 +55,7 @@ pub(super) fn house_connection(prj: &mut Project, section: u64) {
     for (x, core) in [(60.0, "BN"), (68.0, "BK"), (76.0, "GY"), (92.0, "GNYE")] {
         g.core(x, 36.0, x, 68.0, "=GRID-W1", core);
     }
-    g.text(100.0, 34.0, "Cable distribution cabinet of the utility", 2.5).text(100.0, 50.0, "-W1 NAYY-J 4 x 150 SE, through the building entry", 2.5);
+    g.text(100.0, 34.0, "Cable distribution cabinet of the utility", 2.5).text(100.0, 50.0, "-W1 NAYY-J 4 x 240 SE, through the building entry", 2.5);
     g.sym("fuse3", 60.0, 72.0, 0, "+HAK-F1", "", "House connection box\nNH2 3 x 250 A gG");
     g.sym("term_pe", 92.0, 72.0, 0, "+HAK-X0", "PEN", "");
     for (x, core) in [(60.0, "BN"), (68.0, "BK"), (76.0, "GY"), (92.0, "GNYE")] {

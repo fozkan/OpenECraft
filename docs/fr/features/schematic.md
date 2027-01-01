@@ -319,8 +319,8 @@ les cite tous et chacun renvoie à lui. La première page renvoie à la suite, l
 en arrière ; des points sur une seule page renvoient les uns aux autres.
 
 Le texte du renvoi est un modèle avec des espaces réservés, *Texte du renvoi* dans la
-même boîte de dialogue : `{ref}` le renvoi comme ci-dessus (par défaut), `{page}` et
-`{column}` de la contrepartie, `{label}` son nom, `{device}` le repère de l'appareil que
+même boîte de dialogue : `{ref}` le renvoi comme ci-dessus (par défaut), `{page}`,
+`{column}` et `{row}` de la contrepartie, `{label}` son nom, `{device}` le repère de l'appareil que
 le conducteur atteint d'abord depuis la contrepartie (une borne, une broche de
 connecteur ou un point de raccordement d'un appareil sur sa page), `{device.short}` ce
 repère sans la structure égale à celle du point, `{pin}` son point de raccordement
@@ -329,6 +329,14 @@ repère sans la structure égale à celle du point, `{pin}` son point de raccord
 emporte le texte jusqu'au suivant, de sorte qu'un point dont le conducteur n'atteint
 aucun appareil n'affiche que `/3.2`. Un point d'interruption peut avoir son propre texte
 dans sa propriété *Texte du renvoi*. Commande : `set_cross_references --interruption_text`.
+
+*Sur les lignes de fluide* donne aux points d'interruption dont la ligne atteint un appareil fluide un texte propre (vide :
+comme les autres points). `{medium}` y est la lettre du fluide : `P` air comprimé et vide, `H` huile hydraulique, `C`
+liquide de refroidissement, `L` lubrifiant, `G` gaz, aucune pour les fluides d'un bâtiment ou d'une installation de
+procédé. *Comme dans ISO 1219-2* inscrit `{label}-{medium}{page}-{row}/{column}` : une ligne `001` coupée entre deux pages
+affiche à une extrémité `001-P4-B/2`, son nom, le fluide et la page de l'autre extrémité ainsi que la ligne et la colonne
+à cet endroit, et l'autre extrémité renvoie de la même façon. Les deux suivent quand une page ou un point est déplacé.
+Commande : `set_cross_references --fluid_interruption_text`.
 
 Un point d'interruption est *entrant* ou *sortant*. Les propriétés montrent les deux types
 en images, pour le point à placer (Tab : l'autre type) et pour les points placés, un ou
@@ -525,7 +533,12 @@ espaces réservés tels que `{page}`, `{project}` ou `{prop:Name}` (les mêmes q
 cartouches, Insertion › Texte spécial) sont remplis quand la page est dessinée. Un
 **texte de fonction de chemin** (Insertion › Texte de fonction de chemin) est le texte de
 fonction de toutes les fonctions de sa colonne qui n'en ont pas en propre ; la liste des
-appareils, les plans de bornes, de connecteurs et de l'API l'utilisent. Les textes
+appareils, les plans de bornes, de connecteurs et de l'API l'utilisent. Quand une colonne en a plusieurs, *Paramètres ›
+Autres paramètres du projet › Textes de fonction de chemin* dit lequel compte : le premier de la colonne (par défaut),
+celui de la même colonne et de la même ligne, le plus proche au-dessus ou au-dessous, ou aucun ; les fonctions
+auxiliaires, les bornes, les broches de connecteur et les points de connexion API peuvent avoir chacun leur règle.
+Commande : `set_setting --key path_text` (`path_text_contacts`, `path_text_terminals`, `path_text_plugs`,
+`path_text_plc`) avec `column`, `field`, `above`, `below` ou `off`. Les textes
 tournent avec une sélection pivotée ; l'import DXF / DWG conserve la rotation,
 l'alignement et le facteur de largeur des textes. Les textes d'un symbole ont eux aussi un
 facteur de largeur, réglé dans les propriétés de l'éditeur de symboles. Ligne de commande /
@@ -610,6 +623,18 @@ trait (continu ou pointillé), son épaisseur de ligne, sa couleur, son rempliss
 calque, et renvoie son ID ; `update_shape` modifie ses points et son stylo. `spline`
 fait d'une polyligne ou d'un polygone la courbe lisse passant par ses points. Une forme est
 dessinée en trait mixte sur un calque de ce type de trait.
+
+**Cotations** (*Insertion › Cotation*) : outre les distances, *Rayon* et *Diamètre* prennent le centre, un point du
+cercle et la place du texte, dans le cercle ou dehors ; *Angle* prend le sommet, un point de chaque côté et la place de
+l'arc, qui mesure l'angle du côté où il se trouve. *Chaîne* et *Ligne de base*
+prennent deux points et la place de la ligne, horizontale ou verticale selon sa position, puis chaque point suivant : chacun
+mesuré depuis le précédent sur une ligne, ou tous depuis le premier, ligne au-dessus de ligne, jusqu'à Échap. Les propriétés donnent à une cotation un *Préfixe* et un *Suffixe*
+autour de la valeur mesurée et ses *Extrémités de ligne* (flèche, trait oblique, point ou aucune). Ligne de commande /
+MCP : `list_dimensions`, `add_dimension` et `update_dimension` ; `add_dimension` avec plus de deux points dessine une
+chaîne, `continued` sur une ligne ou en `baseline` depuis le premier point. *Paramètres › Autres paramètres du projet › Nouvelles cotations* fixe les extrémités de ligne, les
+décimales et la distance entre les lignes d'une cotation à ligne de base pour les cotations dessinées ensuite
+(`set_setting` : `project.dimension_ends`, `project.dimension_decimals`, `project.dimension_spacing`) ; comme les
+autres réglages, ils peuvent venir de l'entreprise ou de l'utilisateur.
 
 ## Croisements de fils et connexions en T
 

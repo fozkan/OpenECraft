@@ -69,7 +69,7 @@ fn definition(power: &str, more: Vec<TemplateFormula>) -> TemplateDefinition {
         formula("PROTECTION", tr_const!("Setting range of the motor protection switch"), "", step("CURRENT", &RANGES.map(|(i, r, _)| (i, quoted(r))), "\"\"")),
         formula("PROTECTION_PART", tr_const!("Motor protection switch"), "", step("CURRENT", &RANGES.map(|(i, _, p)| (i, quoted(p))), "\"\"")),
         formula("PROTECTION_MAX", tr_const!("Upper limit of the setting range"), "A", step("CURRENT", &RANGES.map(|(i, _, _)| (i, i.to_string())), "ceil(CURRENT)")),
-        // IEC 60204-1 table 6, B2: the wires behind the switch carry its upper limit.
+        // IEC 60204-1 table 6, B1: the wires behind the switch carry its upper limit.
         formula(
             "CROSS_SECTION",
             tr_const!("Cross-section of the motor circuit"),

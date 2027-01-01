@@ -335,3 +335,23 @@ fn only_project_exports_are_read() {
     assert!(import_export(&macro_file).is_err());
     assert!(import_export("not xml").is_err());
 }
+
+#[test]
+fn the_parts_of_a_project_export_get_the_manufacturers_of_the_parts_database() {
+    let parts = r#" <O117 A1="117/1"><P11 P22001="ACME.K1" P22007="ACME" P22008="SIE"/></O117>
+ <O4 A1="4/1" "#;
+    let text = EXPORT.replacen(" <O4 A1=\"4/1\" ", parts, 1);
+    let mut makers = openecraft_core::parts::Manufacturers::default();
+    makers.set(None, "ACME", "Acme Controls").unwrap();
+    makers.set(Some("SIE"), "SIE", "Siemens AG").unwrap();
+    let all = builtin();
+    let epj = all.iter().find(|i| i.name == "epj").unwrap();
+    assert!(epj.asked().is_empty(), "the editor asks for nothing");
+    let names = |makers| {
+        let project = epj.import(text.as_bytes(), Map::new(), makers).unwrap().project;
+        let part = project.parts.iter().find(|p| p.number == "ACME.K1").unwrap();
+        (part.manufacturer.clone(), part.supplier.clone())
+    };
+    assert_eq!(names(&makers), ("Acme Controls".into(), "Siemens AG".into()));
+    assert_eq!(names(&openecraft_core::parts::BUILT_IN), ("ACME".into(), "Siemens".into()));
+}

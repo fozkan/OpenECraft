@@ -75,6 +75,7 @@ Create a terminal diagram	Створити схему клем
 Create a terminal diagram from a schematic with OpenECraft, the free electrical CAE: place terminals, order the strip and insert the diagram as a page.	Створіть схему клем зі схеми в OpenECraft, безкоштовній електротехнічній CAE: розмістіть клеми, впорядкуйте колодку та вставте схему клем як сторінку.
 Create the bill of materials of a control cabinet with OpenECraft: assign parts to the devices and the list sums them, with terminals, cables and panel material.	Створіть специфікацію шафи керування в OpenECraft: призначте вироби пристроям, і перелік підсумує їх разом із клемами, кабелями та матеріалами шафи.
 Cross-section (mm²)	Переріз (мм²)
+Cross-sections from 150 to 300 mm² take the values of IEC 60364-5-52, tables B.52.4 and B.52.5, for the same installation method.	Для перерізів від 150 до 300 mm² беруться значення IEC 60364-5-52, таблиці B.52.4 і B.52.5, для того самого способу прокладання.
 Customers and mechanical designers often ask for drawings in their CAD format. OpenECraft writes its pages as DXF or DWG, and reads such drawings as well.	Замовники та інженери-механіки часто просять креслення у форматі своєї CAD-системи. OpenECraft записує свої сторінки як DXF або DWG, а також читає такі креслення.
 DXF and DWG export	Експорт DXF і DWG
 DXF and DWG viewer	Переглядач DXF і DWG

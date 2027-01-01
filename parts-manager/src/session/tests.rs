@@ -377,3 +377,55 @@ fn both_starts_install_the_settings_of_this_computer_for_the_import_of_3d_data()
     }
     assert!(main.contains("openecraft_client::places::install_settings()"));
 }
+
+fn makers(entries: &[(&str, &str)]) -> Manufacturers {
+    let mut list = Manufacturers::default();
+    entries.iter().for_each(|(code, name)| list.set(None, code, name).unwrap());
+    list
+}
+
+#[test]
+fn unsaved_manufacturers_stay_when_the_list_is_loaded_again() {
+    let mut s = Session::default();
+    s.apply(&Reply::Manufacturers(Ok(Some(makers(&[("ACME", "Acme")])))));
+    assert!(!s.makers_dirty() && s.makers_kept);
+    s.makers_draft.set(None, "ZEN", "Zenith").unwrap();
+    assert!(s.makers_dirty());
+    s.apply(&Reply::Manufacturers(Ok(Some(makers(&[("ACME", "Acme"), ("ELSE", "Someone Else")])))));
+    assert_eq!(s.makers_draft, makers(&[("ACME", "Acme"), ("ELSE", "Someone Else"), ("ZEN", "Zenith")]));
+    assert!(s.makers_dirty());
+    s.apply(&Reply::ManufacturersSaved(Err("offline".into())));
+    assert!(s.makers_dirty(), "a failed save keeps them");
+    let saved = s.makers_draft.clone();
+    s.apply(&Reply::ManufacturersSaved(Ok(saved)));
+    assert!(!s.makers_dirty());
+}
+
+#[test]
+fn the_manufacturers_are_changed_with_the_right_on_every_catalog() {
+    use openecraft_parts::portal::User;
+    let info = |role| ServerInfo { user: Some(User { name: "u".into(), role, manufacturer: "ACME".into(), ..Default::default() }), ..Default::default() };
+    let mut s = Session::default();
+    s.apply(&Reply::Manufacturers(Ok(Some(Manufacturers::default()))));
+    let may = |s: &Session| [Role::Reader, Role::Manufacturer, Role::Editor, Role::Admin].map(|r| s.may_change_makers(Some(&info(r))));
+    assert_eq!(may(&s), [false, false, true, true]);
+    assert!(!s.may_change_makers(None));
+    s.apply(&Reply::Manufacturers(Ok(None)));
+    assert_eq!(may(&s), [false; 4], "a server of an older version keeps no list");
+}
+
+#[test]
+fn imports_checks_and_exports_use_the_manufacturers_of_the_server() {
+    let mut s = Session::default();
+    s.apply(&Reply::Manufacturers(Ok(Some(makers(&[("ACME", "Acme Controls")])))));
+    let xml = br#"<partsmanagement><part P_ARTICLE_PARTNR="ACME.K1" P_ARTICLE_MANUFACTURER="ACME"/></partsmanagement>"#;
+    let mut zip = openecraft_core::zip::ZipWriter::new("2026-12-28");
+    zip.add("part.xml", xml);
+    for (name, bytes) in [("acme.xml", xml.to_vec()), ("acme.zip", zip.finish())] {
+        assert_eq!(s.import_package(name, &bytes).unwrap()[0].manufacturer, "Acme Controls", "{name}");
+    }
+    assert_eq!(s.database().manufacturers, s.makers);
+    let odd = Part { manufacturer: "Acme Controls".into(), order_number: "1".into(), type_number: "1".into(), ..part("X.1") };
+    s.draft = Some(Draft { original: None, part: odd });
+    assert!(s.consistency_findings().iter().any(|f| f.args.iter().any(|a| a.contains("ACME"))), "{:?}", s.consistency_findings());
+}

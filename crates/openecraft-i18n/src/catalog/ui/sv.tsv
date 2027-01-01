@@ -20,7 +20,7 @@ Add language	Lägg till språk
 Add marked parts to the parts database ({})	Lägg till markerade artiklar i artikeldatabasen ({})
 Add restricted area	Lägg till spärrat område
 Add to the parts database	Lägg till i artikeldatabasen
-Added or changed by you	Tillagt eller ändrat av dig
+Added or changed	Tillagt eller ändrat
 Adds the macros of the file to the macro library	Lägger till filens makron i makrobiblioteket
 All parts are up to date	Alla artiklar är aktuella
 Already in the parts database	Finns redan i artikeldatabasen
@@ -44,7 +44,6 @@ Connection sizes	Anslutningsstorlekar
 Copy report	Kopiera rapporten
 Copy screenshot	Kopiera skärmbilden
 Copy symbols into the part	Kopiera symboler till artikeln
-Corner radius	Hörnradie
 Could not save the screenshot: {}	Skärmbilden kunde inte sparas: {}
 Create from the 3D model	Skapa från 3D-modellen
 Cut-out	Urtag
@@ -161,8 +160,10 @@ Save screenshot…	Spara skärmbilden…
 Save the file	Spara filen
 Saved part {}	Artikel {} sparad
 Saved the library {}	Biblioteket {} har sparats
+Saved the manufacturers	Tillverkarna har sparats
 Saves the sign-in securely for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Sparar inloggningen säkert för den här användaren av datorn; OpenECraft, kommandoraden och MCP använder den. Utloggning tar bort den.
 Saving favorites…	Sparar favoriter…
+Saving the manufacturers…	Sparar tillverkarna…
 Saving {}…	Sparar {}…
 Scale to the width of the part	Skala till artikelns bredd
 Scale ×	Skala ×
