@@ -924,3 +924,22 @@ fn a_button_of_a_docked_pane_opens_another_pane() {
     frame(&mut app, Vec::new());
     assert!(!app.pane_shown(cables));
 }
+
+#[test]
+fn floating_pane_uses_left_top_pivot_and_converts_legacy_right_top_state() {
+    let (ctx, mut app) = app(openecraft_core::sample::demo_project());
+    let pane = Pane::Tool(ToolPane::Tables);
+    let id = egui::Id::unique(("floating", pane));
+    let layer = egui::LayerId::new(egui::Order::Middle, id);
+    app.floating.push(pane);
+    ctx.memory_mut(|mem| {
+        mem.areas_mut().set_state(layer, egui::AreaState { pivot: egui::Align2::RIGHT_TOP, pivot_pos: Some(egui::pos2(1200.0, 140.0)), size: Some(egui::vec2(500.0, 300.0)), interactable: true, last_became_visible_at: None });
+    });
+    let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400.0, 900.0));
+    ctx.run_ui(egui::RawInput { screen_rect: Some(screen), ..Default::default() }, |ui| {
+        app.floating_panes(ui.ctx());
+    }).drop_without_applying_deltas();
+    let area = egui::AreaState::load(&ctx, id).unwrap();
+    assert_eq!(area.pivot, egui::Align2::LEFT_TOP);
+    assert!((area.left_top_pos().x - 700.0).abs() < 1.0, "{:?}", area.left_top_pos());
+}
