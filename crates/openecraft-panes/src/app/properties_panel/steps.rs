@@ -253,6 +253,9 @@ pub enum Step {
     MacroValues { macro_box: u64, values: BTreeMap<String, Option<String>> },
     /// Moves the function to the device with the complete tag.
     MoveToDevice { page: PageRef, symbol: u64, tag: String },
+    /// Binds the cable shield symbol to a shield of the cable (none: the overall one) by the command
+    /// `set_shield_point` of the routing plugin.
+    ShieldPoint { symbol: u64, cable: String, shield: Option<u64> },
     RenumberContact { page: PageRef, symbol: u64 },
     /// Removes the part of the row `index` of the device, which must be `number`.
     /// Removes the part reference `id` with its accessories (roadmap 2.22).
@@ -540,6 +543,7 @@ pub fn properties_step(session: &mut Session, plugins: &Plugins, parts_db: &Part
         })
         .map(|()| None),
         Step::SymbolInput { symbol, name, value } => run_named(session, plugins, "set_symbol_inputs", serde_json::json!({ "id": symbol, "values": { name: value } })).map(|_| None),
+        Step::ShieldPoint { symbol, cable, shield } => run_named(session, plugins, "set_shield_point", serde_json::json!({ "id": symbol, "cable": cable, "shield": shield })).map(|_| None),
         Step::MacroValues { macro_box, values } => {
             let done = run_named(session, plugins, "set_macro_values", serde_json::json!({ "macro_box": macro_box, "values": values }))?;
             let title = |key: &str| properties::valid_key(&session.prj, key).map_or(key.to_string(), |d| d.title().to_string());

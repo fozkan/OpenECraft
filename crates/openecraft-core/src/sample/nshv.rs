@@ -104,7 +104,7 @@ pub(super) fn project() -> Project {
         section_page(&mut prj, layout, &(n + 1).to_string(), &format!("Mounting layout {name}"), PageKind::Mounting(*id), "", "");
     }
     crate::sections::sort_pages(&mut prj);
-    crate::sizing::size_wires(&mut prj);
+    crate::sizing::size_wires(&mut prj, crate::shortcircuit::rated_bars);
     number_wires(&mut prj);
     super::bare_large_conductors(&mut prj);
     prj
@@ -195,8 +195,8 @@ const COUNTED: &[(&str, &str, u32)] = &[
 ];
 
 const CABLES: &[(&str, &str, f32, &str)] = &[
-    ("=GRID-W1", "GEN.CBL-NAYY-4X240", 25.0, "Supply from house connection box 1"),
-    ("=GRID-W2", "GEN.CBL-NAYY-4X240", 25.0, "Supply from house connection box 2"),
+    ("=GRID-W1", "GEN.CBL-NAYY-4X300", 25.0, "Supply from house connection box 1"),
+    ("=GRID-W2", "GEN.CBL-NAYY-4X300", 25.0, "Supply from house connection box 2"),
     ("=DIST-W21", "GEN.CBL-NYY-5X95", 40.0, "DC charging station"),
     ("=DIST-W22", "GEN.CBL-NYY-5X35", 30.0, "Sub-distribution workshop"),
     ("=DIST-W23", "GEN.CBL-NYY-5X16", 30.0, "Sub-distribution offices"),
@@ -213,7 +213,7 @@ const BUSBAR: &str = "300 mm²";
 /// Cross-section of the measuring and control wires behind their circuit breakers.
 const MEASURING: &str = "0.75 mm²";
 /// Cross-section of the conductors between the two isolation strips.
-const LINK: &str = "150 mm²";
+const LINK: &str = "240 mm²";
 /// Cross-section of the conductors of the coupling switches (160 A).
 const COUPLING: &str = "70 mm²";
 
@@ -286,7 +286,7 @@ fn bus(g: &mut Pg, from: &str, to: &str) {
 fn single_line(prj: &mut Project, section: u64) {
     let i = section_page(prj, section, "3", "Single-line diagram", PageKind::Overview, "", "");
     let mut g = Pg { prj, page: i };
-    g.text(40.0, 20.0, "3/PEN AC 400 V 50 Hz; 2 x NAYY-J 4 x 240 from house connection boxes 1 and 2 (a third prepared)", 2.5);
+    g.text(40.0, 20.0, "3/PEN AC 400 V 50 Hz; 2 x NAYY-J 4 x 300 from house connection boxes 1 and 2 (a third prepared)", 2.5);
     for x in [40.0, 80.0] {
         g.w(x, 26.0, x, 36.0).w(x, 36.0, 60.0, 36.0);
     }
@@ -348,7 +348,7 @@ fn supplies(prj: &mut Project, section: u64) {
         }
         g.sym("term", x0 + 32.0, 72.0, 0, "-X1", &(k + 1).to_string(), "");
     }
-    g.text(220.0, 52.0, "-W1, -W2 NAYY-J 4 x 240 SE, Al, on busbar terminals for aluminium", 2.5);
+    g.text(220.0, 52.0, "-W1, -W2 NAYY-J 4 x 300 SE, Al, on busbar terminals for aluminium", 2.5);
     g.text(220.0, 60.0, "A third supply from house connection box 3 is prepared", 2.5);
     for (x, y) in [(60.0, 120.0), (68.0, 128.0), (76.0, 136.0)] {
         g.path(&[(x, 76.0), (x, y), (380.0, y)]);
@@ -684,10 +684,11 @@ fn enclosures(prj: &mut Project, db: &PartsDb) {
     prj.layout.enclosures[hv2].build.left_open = true;
     let rail = |prj: &mut Project, enc: usize, x0: f32, x1: f32, y: f32| profile(prj, enc, ItemKind::Rail, panel::RAIL_PART, (x0, y), (x1, y));
     let bars = |prj: &mut Project, enc: usize, x0: f32, x1: f32| profile(prj, enc, ItemKind::Busbar, "GEN.BB-3X30X10-185", (x0, BARS), (x1, BARS));
-    let strip = |prj: &mut Project, enc: usize, tag: &str, x: f32| {
+    let strip_at = |prj: &mut Project, enc: usize, tag: &str, x: f32, y: f32| {
         let h = panel::device_size(prj, tag).map_or(671.0, |d| d.h);
-        panel::place_device(prj, enc, tag, p(x, BARS - h / 2.0));
+        panel::place_device(prj, enc, tag, p(x, y - h / 2.0));
     };
+    let strip = |prj: &mut Project, enc: usize, tag: &str, x: f32| strip_at(prj, enc, tag, x, BARS);
     // +HV1, the supply busbar: the terminals of the supply cables (room for a third),
     // the transformers of the metering in the bars, the isolation strip.
     // (The two cables come up through one flange: their terminals as far left and
@@ -702,11 +703,11 @@ fn enclosures(prj: &mut Project, db: &PartsDb) {
     profile(prj, hv1, ItemKind::Busbar, "GEN.BB-1X30X10", (20.0, 1100.0), (345.0, 1100.0));
     panel::place_device(prj, hv1, "=GRID+HV1-X1", p(260.0, 1070.0));
     // The busbar of the PV inverters behind their coupling switch, which sits on it.
-    bars(prj, hv1, 475.0, 755.0);
+    profile(prj, hv1, ItemKind::Busbar, "GEN.BB-3X30X10-185", (475.0, PV_BARS), (755.0, PV_BARS));
     let h = panel::device_size(prj, "=NA+HV1-Q30").map_or(165.0, |d| d.h);
-    panel::place_device(prj, hv1, "=NA+HV1-Q30", p(480.0, BARS - h / 2.0));
-    strip(prj, hv1, "=PV+HV1-Q41", 635.0);
-    strip(prj, hv1, "=PV+HV1-Q42", 700.0);
+    panel::place_device(prj, hv1, "=NA+HV1-Q30", p(480.0, PV_BARS - h / 2.0));
+    strip_at(prj, hv1, "=PV+HV1-Q41", 635.0, PV_BARS);
+    strip_at(prj, hv1, "=PV+HV1-Q42", 700.0, PV_BARS);
     // The distribution busbar begins: its isolation strip, the terminals the coupling
     // switches are fed from.
     let dist = bars(prj, hv1, 775.0, 990.0);
@@ -725,7 +726,7 @@ fn enclosures(prj: &mut Project, db: &PartsDb) {
         panel::place_device(prj, hv1, tag, p(x, 300.0 - h / 2.0));
         x += panel::snap(w + 35.0);
     }
-    panel::place_device(prj, hv1, "=NA+HV1-Q31", p(835.0, 1300.0));
+    panel::place_device(prj, hv1, "=NA+HV1-Q31", p(835.0, 1400.0));
     rail(prj, hv1, 580.0, 820.0, 1600.0);
     on_rail(prj, hv1, 1600.0, 590.0, &["=PV+HV1-X41", "=PV+HV1-X42"]);
     // +HV2, the distribution busbar on from +HV1: the transformers of the power
@@ -752,7 +753,7 @@ fn enclosures(prj: &mut Project, db: &PartsDb) {
     on_rail(prj, hv2, 1650.0, 635.0, &["=DIST+HV2-X25", "=DIST+HV2-X26"]);
     // Cable entries: flanges with membranes for the large cables (the one of the supply
     // cables midway below their terminals), glands for the others.
-    panel::place_accessory(prj, hv1, "HAG.FZ402", Face::Bottom, p(30.0, 150.0));
+    panel::place_accessory(prj, hv1, "HAG.FZ402", Face::Bottom, p(60.0, 150.0));
     for (tag, part) in [("=PV+HV1-X41", "GEN.GLAND-M40"), ("=PV+HV1-X42", "GEN.GLAND-M40"), ("=NA+HV1-Q31", "GEN.GLAND-M63")] {
         gland_at(prj, hv1, part, tag, Face::Bottom);
     }
@@ -807,6 +808,10 @@ fn separate(prj: &mut Project, enc: usize) {
 
 /// Height of the middle of the busbar systems on the mounting plates.
 const BARS: f32 = 800.0;
+
+/// Height of the busbar of the PV inverters, above the others: the 240 mm² conductors
+/// between the isolation strips turn below its strips.
+const PV_BARS: f32 = BARS - 100.0;
 
 /// Places the current transformer set `tag` in the bars of the busbar system at
 /// [`BARS`], `x` mm from the left of the plate: turned by a quarter, the bars pass

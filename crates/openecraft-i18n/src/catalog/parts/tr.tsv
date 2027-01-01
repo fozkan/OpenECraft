@@ -414,6 +414,7 @@ Rail standoff	Ray mesafe parçası
 Rails	Raylar
 Reactor	Reaktör
 Read only: sign in with a user who may change parts of this manufacturer	Salt okunur: bu üreticinin parçalarını değiştirebilen bir kullanıcıyla oturum açın
+Read only: sign in with a user who may change the catalogs of every manufacturer	Salt okunur: tüm üreticilerin kataloglarını değiştirebilen bir kullanıcıyla oturum açın
 Read parts	Parçaları oku
 Reader	Okuyucu
 Readers keep favorites, manufacturers maintain the parts and catalogs of their manufacturer, editors all parts, administrators also the users.	Okuyucular sık kullanılanları saklar, üreticiler kendi üreticilerine ait parçaları ve katalogları yönetir, düzenleyiciler tüm parçaları, yöneticiler ayrıca kullanıcıları da yönetir.
@@ -585,6 +586,7 @@ The upload is finished	Karşıya yükleme tamamlandı
 The users with their role, manufacturer, groups and last sign-in, without passwords.	Rolü, üreticisi, grupları ve son oturum açmasıyla kullanıcılar; parolalar olmadan.
 Thermometers	Termometreler
 Thermostat valves	Termostatik valfler
+This server is of an older version and uses the built-in manufacturers.	Bu sunucu daha eski bir sürümdür ve yerleşik üreticileri kullanır.
 This user name cannot be used	Bu kullanıcı adı kullanılamaz
 This user name is taken	Bu kullanıcı adı alınmış
 Three-phase motor	Üç fazlı motor

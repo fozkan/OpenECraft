@@ -263,7 +263,6 @@ Settings scheme file (JSON)	设置方案文件 (JSON)
 Shows a file of a project folder or split project with the name of every object ID after it (device and cable tag, page name, wire number, structure identifier)	显示项目文件夹或拆分项目的文件，并在每个对象 ID 后显示其名称（设备和电缆标识符、页名称、导线编号、结构标识符）
 Shows the changes of a part on the parts server, or the part as of one change	显示部件服务器上部件的更改，或某次更改时的部件
 Shows the favorites of the signed in user, optionally adding or removing a part	显示已登录用户的收藏夹，可选择添加或删除部件
-Shows the manifest of a project archive	显示项目归档的清单
 Shows the roles, grants and directories of the parts server, optionally setting the role of anonymous requests (administrators only)	显示部件服务器的角色、授权和目录服务，可选择设置匿名请求的角色（仅限管理员）
 Shows the system dictionary that all projects share: its file, number of entries and languages	显示所有项目共享的系统词典：其文件、条目数和语言
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	显示用户是否可以在部件服务器上自行注册（作为读者），并可选择开放或关闭注册（仅限管理员）
@@ -321,6 +320,7 @@ Vault user name (signs in)	Vault 用户名（用于登录）
 What the copy holds: full (default), without_reports, header (header data only) or interactive (header data and interactive pages)	副本包含的内容：full（默认）、without_reports、header（仅表头数据）或 interactive（表头数据和交互式页）
 What to write: oec (project file), oecproj (project folder in a folder of its own), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	写入的内容：oec（项目文件）、oecproj（单独文件夹中的项目文件夹）、oecp（单独文件夹中的拆分项目）或 oecz（归档）；默认：按输出的扩展名
 Who creates the project (Created by)	项目的创建者 (创建者)
+With --parts_database, the imports of projects and EPLAN symbols use the manufacturers of this parts folder or JSON parts database	使用 --parts_database 时，项目和 EPLAN 符号的导入使用此部件文件夹或 JSON 部件数据库中的制造商
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	计算项目模板在给定参数下的值（额定电流、设定范围、部件），无需新建项目
 Workspace file (JSON, exported by the editor)	工作区文件（JSON，由编辑器导出）
 Workspace file to take the workspaces of	要从中获取工作区的工作区文件

@@ -4,7 +4,7 @@
 use openecraft_core::engine::CopyOnWrite;
 use openecraft_core::panel::fastening::FasteningExt;
 use openecraft_core::panel::placement::AnchorExt;
-use openecraft_core::production::SheetExt;
+use openecraft_core::production::{CutoutShape, SheetExt};
 use openecraft_core::panel::OpeningExt;
 use openecraft_core::panel::macros::PanelMacroExt;
 use openecraft_core::panel::EnclosureExt;
@@ -18,9 +18,9 @@ use crate::commands::Cmd;
 use crate::editor::{EguiDraw, Palette};
 use crate::gestures::{MouseAction, Role};
 use crate::shortcuts::Action;
-use openecraft_core::geom::{p, P};
+use openecraft_core::geom::{p, P, R};
 use openecraft_core::model::{natural_cmp, DimKind, Project};
-use openecraft_core::panel::{self, Align, Anchor, Enclosure, Face, Fastening, ItemKind, Opening, PanelItem, SitePlace, PLATE_THICKNESS};
+use openecraft_core::panel::{self, Align, Anchor, Enclosure, Face, Fastening, ItemKind, Opening, PanelItem, SitePlace};
 use openecraft_core::parts::{self, PartsDb};
 use openecraft_core::parts::vec3::Orbit;
 use openecraft_core::render::{self, Draw, Ink};
@@ -52,9 +52,11 @@ mod planes_ui;
 mod routing_ui;
 mod rules_ui;
 mod scene3d;
+mod section3d;
 pub mod site_plan;
 mod site_tools;
 mod terminations;
+mod views_ui;
 pub use menu_write::MenuWrite;
 pub use new_enclosure::PartDrop;
 pub use site_tools::SiteTool;
@@ -723,6 +725,12 @@ pub struct PanelUi {
     pub show_heat: bool,
     /// The 3D view shows the enclosures bayed to the current one as well.
     pub show_lineup: bool,
+    /// The plane the 3D view is cut open at, in its coordinates.
+    pub section: Option<openecraft_core::model::SectionPlane>,
+    /// Where the plane is while it is dragged.
+    section_at: Option<f32>,
+    /// What the section was first shown with: the enclosure (its id), whether all of the plant, and the level.
+    section_of: Option<(u64, bool, Option<u64>)>,
     /// The 3D view shows all enclosures at their places in the room.
     pub show_site: bool,
     /// The site (the root of the navigator) is shown instead of an enclosure: the site
@@ -1051,6 +1059,9 @@ impl Default for PanelUi {
             kept: Default::default(),
             show_heat: false,
             show_lineup: true,
+            section: None,
+            section_at: None,
+            section_of: None,
             show_site: false,
             site: false,
             site_plan: site_plan::SitePlan::default(),
@@ -1732,6 +1743,7 @@ impl PanelUi {
             self.enclosure = ei;
             self.fit_pending = true;
             self.cam = None;
+            self.section = None;
             self.dimension_ends.clear();
         }
     }
@@ -2344,8 +2356,14 @@ impl PanelUi {
                 } else if it.kind == ItemKind::Cutout {
                     ui.label(tr("Shape"));
                     ui.horizontal(|ui| {
-                        ui.selectable_value(&mut it.round, false, tr("Rectangular"));
-                        ui.selectable_value(&mut it.round, true, tr("Round"));
+                        for shape in CutoutShape::ALL {
+                            if ui.selectable_label(!it.round && it.cutout.shape == shape, shape.title()).clicked() {
+                                it.set_cutout_shape(Some(shape));
+                            }
+                        }
+                        if ui.selectable_label(it.round, tr("Round")).clicked() {
+                            it.set_cutout_shape(None);
+                        }
                     });
                     ui.end_row();
                     if it.round {
@@ -2353,16 +2371,35 @@ impl PanelUi {
                         if ui.add(egui::DragValue::new(&mut it.w).speed(0.5).range(1.0..=2000.0).clamp_existing_to_range(false).suffix(" mm")).changed() {
                             it.h = it.w;
                         }
+                    } else if it.cutout.shape.is_regular() {
+                        ui.label(tr("Across flats"));
+                        let mut across = it.h;
+                        if ui.add(egui::DragValue::new(&mut across).speed(0.5).range(1.0..=2000.0).clamp_existing_to_range(false).suffix(" mm")).changed() {
+                            it.set_across_flats(across);
+                        }
                     } else {
                         ui.label(tr("Width × height"));
-                        ui.horizontal(|ui| {
-                            ui.add(egui::DragValue::new(&mut it.w).speed(0.5).range(1.0..=5000.0).clamp_existing_to_range(false));
-                            ui.add(egui::DragValue::new(&mut it.h).speed(0.5).range(1.0..=5000.0).clamp_existing_to_range(false));
-                        });
+                        // Taken when it is typed: the 6 of 60 would cut the corner radius down.
+                        let side = |ui: &mut egui::Ui, v: &mut f32| ui.add(egui::DragValue::new(v).speed(0.5).range(1.0..=5000.0).clamp_existing_to_range(false).update_while_editing(false)).changed();
+                        let sized = ui.horizontal(|ui| side(ui, &mut it.w) | side(ui, &mut it.h)).inner;
+                        if sized {
+                            // A smaller cutout takes its corners with it.
+                            it.cutout.radius = it.cutout.radius.min(it.w.min(it.h) / 2.0);
+                        }
                     }
                     ui.end_row();
                     if it.round {
                         it.h = it.w;
+                    } else {
+                        ui.label(tr("Turn"));
+                        ui.add(egui::DragValue::new(&mut it.cutout.angle).speed(1.0).range(-360.0..=360.0).clamp_existing_to_range(false).suffix("°")).on_hover_text(tr("Counter-clockwise, about the middle of the cutout"));
+                        ui.end_row();
+                    }
+                    if !it.round && it.cutout.shape == CutoutShape::Rect {
+                        ui.label(tr("Corner radius"));
+                        let most = (it.w.min(it.h) / 2.0).max(0.0);
+                        ui.add(egui::DragValue::new(&mut it.cutout.radius).speed(0.1).range(0.0..=most).clamp_existing_to_range(false).suffix(" mm"));
+                        ui.end_row();
                     }
                 } else {
                     ui.label(tr("Length"));
@@ -3668,17 +3705,17 @@ impl PanelUi {
 
     pub fn toggle_lineup(&mut self) {
         self.show_lineup = !self.show_lineup;
-        self.cam = None;
+        (self.cam, self.section) = (None, None);
     }
 
     pub fn toggle_site(&mut self) {
         self.show_site = !self.show_site;
-        self.cam = None;
+        (self.cam, self.section) = (None, None);
     }
 
     pub fn toggle_building(&mut self) {
         self.show_building = !self.show_building;
-        self.cam = None;
+        (self.cam, self.section) = (None, None);
     }
 
     pub fn fit(&mut self) {
@@ -3708,7 +3745,8 @@ impl PanelUi {
             }
         }
         panel::unbay(prj, i);
-        prj.layout.enclosures.remove(i);
+        let gone = prj.layout.enclosures.remove(i).id;
+        prj.layout.views.retain(|v| v.enclosure != gone);
         self.selection.clear();
     }
 
@@ -4874,21 +4912,9 @@ impl PanelUi {
                         None => self.start = Some(sn),
                         Some(a) if (a.x - sn.x).abs() > 0.1 && (a.y - sn.y).abs() > 0.1 => {
                             let prj = prj.write();
-                            let id = prj.new_id();
-                            let (x, y) = (a.x.min(sn.x), a.y.min(sn.y));
-                            let (w, h) = ((a.x - sn.x).abs(), (a.y - sn.y).abs());
-                            let t = prj.layout.enclosures[ei].wall();
-                            let (z, d) = match self.face {
-                                Face::Plate => (-PLATE_THICKNESS, PLATE_THICKNESS),
-                                Face::Door => (0.0, 2.0),
-                                // Through the sheet of a mounting plane.
-                                f @ Face::Plane(..) => {
-                                    let sheet = panel::plane_of(&prj.layout.enclosures[ei], f).map_or(PLATE_THICKNESS, |pl| pl.thickness);
-                                    (-sheet, sheet)
-                                }
-                                _ => (-t, t),
-                            };
-                            prj.layout.enclosures[ei].items.push(PanelItem { id, kind: ItemKind::Cutout, x, y, w, h, z, d, face: self.face, ..Default::default() });
+                            let item = panel::new_cutout(prj, ei, self.face, R::from_points(a, sn));
+                            let id = item.id;
+                            prj.layout.enclosures[ei].items.push(item);
                             self.select_item(id);
                         }
                         Some(_) => {}

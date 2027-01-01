@@ -1083,3 +1083,29 @@ fn a_cover_sheet_with_its_own_layout_offers_the_commands_of_a_graphics_page() {
     app.editor.selection = ids.into_iter().collect();
     assert_eq!(offered(&app), on_cover);
 }
+
+#[test]
+fn esc_closes_a_menu_before_the_dialog_under_it() {
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    app.settings.open();
+    let menu = egui::Id::unique("a menu of the dialog");
+    let frame = |app: &mut App, esc: bool, open: bool| {
+        let key = egui::Event::Key { key: Key::Escape, physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::NONE };
+        ctx.run_ui(egui::RawInput { events: if esc { vec![key] } else { vec![] }, ..Default::default() }, |ui| {
+            app.command_keys(ui.ctx());
+            app.settings_window(ui.ctx());
+            if open {
+                egui::Popup::open_id(ui.ctx(), menu);
+            }
+        })
+        .textures_delta
+        .clear();
+    };
+    frame(&mut app, false, true);
+    frame(&mut app, true, false);
+    assert!(app.settings.open, "Esc went to the menu");
+    frame(&mut app, false, false);
+    frame(&mut app, true, false);
+    assert!(!app.settings.open, "without a menu it closes the dialog");
+}

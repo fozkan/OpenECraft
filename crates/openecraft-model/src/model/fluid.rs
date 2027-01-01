@@ -182,6 +182,19 @@ impl Medium {
         Medium::ALL.into_iter().find(|m| m.code() == c)
     }
 
+    /// The letter of the medium in the designations of fluid power drawings (ISO 1219-2); empty for a medium of a building or
+    /// a process plant, which has none there.
+    pub fn letter(self) -> &'static str {
+        match self {
+            Medium::CompressedAir | Medium::Vacuum => "P",
+            Medium::HydraulicOil => "H",
+            Medium::Coolant => "C",
+            Medium::Lubricant => "L",
+            Medium::Gas => "G",
+            Medium::Water | Medium::HotWater | Medium::HeatingWater | Medium::Steam | Medium::Product => "",
+        }
+    }
+
     /// Exhausts may stay open to the atmosphere.
     pub fn is_pneumatic(self) -> bool {
         matches!(self, Medium::CompressedAir | Medium::Vacuum)

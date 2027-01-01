@@ -47,10 +47,45 @@ fn reason(why: &Refused) -> String {
     }
 }
 
-/// The list with the fields of a new or changed entry above it.
-pub fn manufacturers(ui: &mut egui::Ui, list: &mut Manufacturers, state: &mut State) {
+/// The list, at most `height` high, with the fields of a new or changed entry above it unless it
+/// is only shown.
+pub fn manufacturers(ui: &mut egui::Ui, list: &mut Manufacturers, state: &mut State, height: f32, editable: bool) {
     card_header(ui, tr("Manufacturers"));
     ui.weak(tr("Imports enter the long name (Siemens) for the short name (SIE) as manufacturer and supplier, the export to EPLAN writes the short name. Stored parts are not rewritten."));
+    if editable {
+        fields(ui, list, state);
+    }
+    let mut entries: Vec<(String, String)> = list.entries().map(|(c, n)| (c.to_string(), n.to_string())).collect();
+    entries.sort_by(|a, b| natural_cmp(&a.0.to_lowercase(), &b.0.to_lowercase()));
+    egui::ScrollArea::vertical().id_salt("manufacturers").max_height(height).show(ui, |ui| {
+        egui::Grid::new("manufacturers").num_columns(3).striped(true).spacing([16.0, 4.0]).show(ui, |ui| {
+            ui.strong(tr("Short name"));
+            ui.strong(tr("Long name"));
+            ui.end_row();
+            for (code, name) in &entries {
+                if list.is_own(code) {
+                    ui.strong(code).on_hover_text(tr("Added or changed"));
+                } else {
+                    ui.label(code);
+                }
+                ui.label(name);
+                if editable {
+                    ui.horizontal(|ui| {
+                        if icons::button(ui, Icon::Properties, &tr_fmt!("Change {}", code)).clicked() {
+                            state.begin(code, name);
+                        }
+                        if icons::button(ui, Icon::Delete, &tr_fmt!("Delete {}", code)).clicked() {
+                            state.remove(list, code);
+                        }
+                    });
+                }
+                ui.end_row();
+            }
+        });
+    });
+}
+
+fn fields(ui: &mut egui::Ui, list: &mut Manufacturers, state: &mut State) {
     ui.horizontal_wrapped(|ui| {
         let code = ui.add(egui::TextEdit::singleline(&mut state.code).hint_text(tr("Short name")).desired_width(90.0));
         let name = ui.add(egui::TextEdit::singleline(&mut state.name).hint_text(tr("Long name")).desired_width(200.0));
@@ -88,32 +123,6 @@ pub fn manufacturers(ui: &mut egui::Ui, list: &mut Manufacturers, state: &mut St
             }
         });
     }
-    let mut entries: Vec<(String, String)> = list.entries().map(|(c, n)| (c.to_string(), n.to_string())).collect();
-    entries.sort_by(|a, b| natural_cmp(&a.0.to_lowercase(), &b.0.to_lowercase()));
-    egui::ScrollArea::vertical().id_salt("manufacturers").max_height(220.0).show(ui, |ui| {
-        egui::Grid::new("manufacturers").num_columns(3).striped(true).spacing([16.0, 4.0]).show(ui, |ui| {
-            ui.strong(tr("Short name"));
-            ui.strong(tr("Long name"));
-            ui.end_row();
-            for (code, name) in &entries {
-                if list.is_own(code) {
-                    ui.strong(code).on_hover_text(tr("Added or changed by you"));
-                } else {
-                    ui.label(code);
-                }
-                ui.label(name);
-                ui.horizontal(|ui| {
-                    if icons::button(ui, Icon::Properties, &tr_fmt!("Change {}", code)).clicked() {
-                        state.begin(code, name);
-                    }
-                    if icons::button(ui, Icon::Delete, &tr_fmt!("Delete {}", code)).clicked() {
-                        state.remove(list, code);
-                    }
-                });
-                ui.end_row();
-            }
-        });
-    });
 }
 
 #[cfg(test)]

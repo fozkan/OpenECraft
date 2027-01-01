@@ -3,7 +3,7 @@
 //! files and models), shown as graphs on the web page (`GET /api/v1/dashboard`).
 
 use crate::portal::{FacetValue, Lifecycle};
-use crate::{date_from_unix, Part};
+use crate::{date_from_unix, Manufacturers, Part};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -97,10 +97,11 @@ pub fn last_months(now: u64) -> Vec<String> {
     out
 }
 
-/// The dashboard of `parts` at the time `now` (Unix time).
-pub fn dashboard(parts: &[Part], now: u64) -> Dashboard {
+/// The dashboard of `parts` at the time `now` (Unix time), with the manufacturers of their
+/// parts database.
+pub fn dashboard(parts: &[Part], now: u64, makers: &Manufacturers) -> Dashboard {
     let mut tally = Tally::new(now);
-    parts.iter().for_each(|p| tally.add(p));
+    parts.iter().for_each(|p| tally.add(p, makers));
     tally.finish()
 }
 
@@ -136,12 +137,12 @@ impl Tally {
         }
     }
 
-    pub fn add(&mut self, p: &Part) {
+    pub fn add(&mut self, p: &Part, makers: &Manufacturers) {
         let count = |map: &mut BTreeMap<String, usize>, key: &str| *map.entry(key.trim().to_string()).or_default() += 1;
         let d = &mut self.d;
         d.parts += 1;
         if !p.manufacturer.trim().is_empty() {
-            count(&mut self.makers, crate::tidy::shown_manufacturer(&p.manufacturer));
+            count(&mut self.makers, makers.shown(&p.manufacturer));
         }
         count(&mut self.tops, &format!("{:?}", p.top_group));
         if !p.group.trim().is_empty() {

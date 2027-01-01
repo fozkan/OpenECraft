@@ -123,6 +123,13 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   Kopie ohnehin aus diesen Ordnern übernimmt: Eine Verknüpfung zu einem Ordner, aus dem
   Projektordner hinaus oder ins Leere wird weggelassen, und die Antwort nennt sie in
   `left_out`. Dasselbe gilt für ein Archiv.
+- **Archivieren und wiederherstellen**: `archive_project --path <datei>.oecz` nimmt einen `--scope` wie eine Kopie (`full`, `without_reports`,
+  `header`, `interactive`); ein Archiv eines Teils sagt das und ist ein eigenes Projekt. `archive_info --path <datei>.oecz
+  --folder <ordner>` listet, ohne etwas zu schreiben, welche Dateien das Wiederherstellen dort ersetzen, entfernen,
+  hinzufügen oder unverändert lassen würde. `restore_archive --path <datei>.oecz --folder <ordner>` stellt es als Projektordner in einem neuen
+  oder leeren Ordner wieder her; über ein Projekt nur mit `--replace`, das dieses zuerst neben den Ordner legt als
+  `<ordner>.before-restore-<datum>.bak`. Ein Ordner mit anderen Dateien, ein git-Repository oder ein geöffnetes Projekt wird abgelehnt, und ein
+  KI-Agent ersetzt kein Projekt. Die Antwort enthält jede Meldung des Laufs. Im Editor: *Projektverwaltung › Archiv und Version › Archiv wiederherstellen…*.
 - **Ein Projekt retten**: `rescue_project` speichert eine Kopie eines Projekts, das sich
   nicht speichern oder öffnen lässt, weil es Zahlen enthält, die keine Datei aufnehmen
   kann (NaN, unendlich, zu groß für das Feld). `--path <Datei>` nennt eine Projektdatei,
@@ -152,6 +159,14 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   Nur `copy_project --name` lehnt einen solchen Namen ab, mit einer Liste der Zeichen.
 - **Ersteller und Datum eines neuen Projekts**: `new_project` nimmt jetzt auch
   `--creator` und `--date`; leer bleiben die der Vorlage.
+- **Hersteller**: `--parts_database <Ordner oder Datei>` nennt einen Artikelordner oder eine
+  JSON-Artikeldatenbank, deren [Liste der Hersteller](features/parts.md) `import_project` und
+  `import_eplan_symbols` verwenden, zum Beispiel `import_project --path plant.epj
+  --parts_database D:\parts`. Ohne die Option verwenden sie die Liste des mit `--server`
+  genannten Artikelservers, sonst die eingebauten Namen; antwortet dieser Server nicht,
+  verwenden sie die eingebauten Namen und melden es in `manufacturers_error`. `check_parts`
+  verwendet die Liste des geprüften Ordners oder der geprüften Datei, `import` und der Export
+  nach EPLAN die des Servers.
 - **Projektvorlagen**: `list_project_templates` listet die mitgelieferten Vorlagen und
   die des Vorlagenordners (`--templates <Ordner>`, `OPENECRAFT_TEMPLATES`, sonst
   `OpenECraft/data/templates` im Datenordner des Benutzers, den auch der Editor nutzt).

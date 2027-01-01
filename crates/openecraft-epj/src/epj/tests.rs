@@ -100,7 +100,7 @@ fn the_parts_of_the_export_records_are_read() {
  <O117 A1=\"117/908\"><P11 P22001=\"ACME.KONTAKTOR-1\" P22007=\"ACME\"/><S99x5 A1381=\"200\" A1382=\"1\" A1383=\"1\"><P11 P20030=\"X1\" P21000_1=\"13\" P21000_2=\"14\"/></S99x5></O117>\n\
  <O117 A1=\"117/909\"><P11 P22001=\"ACME.RELAY-1\" P22007=\"OTHER\"/></O117>\n\
 </EplanPxfRoot>";
-    let (parts, cores) = parts(text);
+    let (parts, cores) = parts(text, &BUILT_IN);
     assert!(cores.is_empty());
     // Two records of the same part number give one part, the first of them.
     assert_eq!(parts.len(), 2);

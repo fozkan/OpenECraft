@@ -649,6 +649,12 @@ pub fn column_at(prj: &Project, page_i: usize, pos: P) -> Option<String> {
     page_frame(prj, page_i).inside(pos).then(|| column_of(prj, page_i, pos))
 }
 
+/// Row designation of a position on a page; none outside the border of the frame.
+pub fn row_at(prj: &Project, page_i: usize, pos: P) -> Option<String> {
+    let frame = page_frame(prj, page_i);
+    frame.inside(pos).then(|| frame.row_of(pos))
+}
+
 /// Designations of the first and the last column of a page; empty on pages without
 /// strips.
 pub fn column_range(prj: &Project, page_i: usize) -> (String, String) {

@@ -659,10 +659,10 @@ impl MotorCurrent {
 
 /// What a capacity of IEC 60204-1 rests on: the table and the factor of the installation conditions.
 /// (`mm2`: smaller cross-sections than the table's are scaled down from its first).
-pub fn iec_basis(prj: &Project, mm2: Option<f32>) -> String {
+pub fn iec_basis(conditions: &crate::electrical::Conditions, mm2: Option<f32>) -> String {
     use crate::electrical::ConditionsExt;
     let iec = by_id(IEC_60204_1).map(|t| (t.title(), table_name(&t.ampacity[0].table))).unwrap_or_default();
-    let mut out = tr_fmt!("{}, {} × {}", iec.0, iec.1, format!("{:.2}", prj.electrical.conditions.factor()));
+    let mut out = tr_fmt!("{}, {} × {}", iec.0, iec.1, format!("{:.2}", conditions.factor()));
     if mm2.is_some_and(|a| crate::sizing::sections().next().is_some_and(|first| a < first)) {
         out.push_str("; ");
         out.push_str(tr("below the table, scaled down from its smallest cross-section"));

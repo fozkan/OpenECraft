@@ -414,6 +414,7 @@ Rail standoff	Railafstandhouder
 Rails	Rails
 Reactor	Reactor
 Read only: sign in with a user who may change parts of this manufacturer	Alleen lezen: meld u aan met een gebruiker die artikelen van deze fabrikant mag wijzigen
+Read only: sign in with a user who may change the catalogs of every manufacturer	Alleen lezen: meld u aan als gebruiker die de catalogi van alle fabrikanten mag wijzigen
 Read parts	Artikelen lezen
 Reader	Lezer
 Readers keep favorites, manufacturers maintain the parts and catalogs of their manufacturer, editors all parts, administrators also the users.	Lezers bewaren favorieten, fabrikanten onderhouden de artikelen en catalogi van hun fabrikant, bewerkers alle artikelen, beheerders ook de gebruikers.
@@ -585,6 +586,7 @@ The upload is finished	Het uploaden is voltooid
 The users with their role, manufacturer, groups and last sign-in, without passwords.	De gebruikers met hun rol, fabrikant, groepen en laatste aanmelding, zonder wachtwoorden.
 Thermometers	Thermometers
 Thermostat valves	Thermostaatventielen
+This server is of an older version and uses the built-in manufacturers.	Deze server heeft een oudere versie en gebruikt de ingebouwde fabrikanten.
 This user name cannot be used	Deze gebruikersnaam kan niet worden gebruikt
 This user name is taken	Deze gebruikersnaam is al in gebruik
 Three-phase motor	Draaistroommotor

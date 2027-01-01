@@ -1,0 +1,44 @@
+{
+  "id": "0e6bd6fa976702eee1dfeac18c1db90e",
+  "name": "Cable shield",
+  "format": 1,
+  "kind": "symbol",
+  "standard": "general",
+  "key": "cable_shield",
+  "item": {
+    "name": "Cable shield",
+    "key": "cable_shield",
+    "library": "",
+    "letter": "W",
+    "func": "Connection",
+    "domain": "Electrical",
+    "default_label": "",
+    "auto_number": false,
+    "show_tag": true,
+    "show_pin_labels": true,
+    "prims": [
+      {
+        "Circle": {
+          "c": {"x": 0, "y": 0},
+          "r": 0.6,
+          "fill": true
+        }
+      },
+      {
+        "Line": {
+          "a": {"x": 0, "y": 0},
+          "b": {"x": 0, "y": -4},
+          "dashed": false
+        }
+      }
+    ],
+    "pins": [
+      {
+        "pos": {"x": 0, "y": -4},
+        "label": "SH"
+      }
+    ],
+    "bridges": [],
+    "category": "black_box"
+  }
+}

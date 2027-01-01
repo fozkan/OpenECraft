@@ -774,6 +774,9 @@ fn take_item(to: &mut Project, from: &Project, item: &Item, links: &mut Links) {
                         page.take_switched_off_items(&to.pages[i]);
                     }
                     renumber_page(to, &mut page, &mut keep, links);
+                    // A shield of `from` whose id another cable of `to` has is no shield of it.
+                    let cable = |prj: &Project, id: u64| prj.cables.iter().find(|c| c.shields.iter().any(|s| s.id == id)).map(|c| c.id);
+                    page.map_shields(|id| if cable(to, id).is_some_and(|here| cable(from, id) != Some(here)) { 0 } else { id });
                     links.pages = true;
                     if page.made_by.as_ref().is_some_and(|by| by.instance != 0) {
                         links.generated.push(page.id);

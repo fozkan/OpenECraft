@@ -11,6 +11,7 @@
 3D routing	Roteamento 3D
 3D view	Vista 3D
 A connection class needs a name	Uma classe de conexão precisa de um nome
+A cutout needs a width and a height	Um recorte precisa de uma largura e de uma altura
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	Uma luminária é calculada apenas pelo seu fluxo luminoso: dê uma distribuição luminosa à sua peça
 A motion named {} already exists	Já existe um movimento chamado {}
 A routing path needs {} points at least	Um caminho de roteamento requer pelo menos {} pontos
@@ -148,6 +149,7 @@ Contact voltage UB (V)	Tensão de contato UB (V)
 Contactor	Contator
 Contacts bounce when they close	Os contatos repicam ao fechar
 Content	Conteúdo
+Contents	Conteúdo
 Control	Comando
 Control voltage	Tensão de comando
 Controller	Controlador
@@ -157,6 +159,7 @@ Copper bars	Barras de cobre
 Core	Veia
 Cores	Veias
 Corner	Canto
+Corner radius	Raio do canto
 Cost of running closer than the segregation distance	Custo de passar mais perto que a distância de segregação
 Count	Quantidade
 Counterpart	Contraparte
@@ -478,6 +481,7 @@ Name of the template	Nome do modelo
 Name of the title block	Nome do selo
 Net	Rede
 Never	Nunca
+New	Novo
 New accessory list	Nova lista de acessórios
 New group	Novo grupo
 New installation	Instalação nova
@@ -950,6 +954,7 @@ The reference point of the plot has no latitude and longitude: the sun cannot be
 The required values are not reached	Os valores exigidos não são atingidos
 The required values are reached	Os valores exigidos são atingidos
 The scheme needs a name	O esquema precisa de um nome
+The short and long names of the manufacturers and suppliers	Os nomes curtos e longos dos fabricantes e fornecedores
 The sign-in was cancelled	O login foi cancelado
 The symbol is placed in the project	O símbolo está posicionado no projeto
 The template has no parameter {}	O modelo não tem o parâmetro {}

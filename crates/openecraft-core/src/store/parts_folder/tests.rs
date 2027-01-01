@@ -768,3 +768,16 @@ fn the_copies_of_symbols_go_with_the_part_into_the_folder_and_from_there_into_an
     crate::parts::ensure_in_project(&mut other, &openecraft_parts::PartsDb::new(read), "ACME.V1");
     assert_eq!((&other.symbols[..], other.parts[0].functions[0].symbol.as_str()), (&prj.symbols[..], "user:valve"));
 }
+
+#[test]
+fn a_folder_is_checked_with_its_own_manufacturers() {
+    let (fs, dir) = folder(&[Part { manufacturer: "Acme Controls".into(), ..part("ACME.K1") }]);
+    assert_eq!(check(&fs, dir, true), Vec::new());
+    let mut list = Manufacturers::default();
+    list.set(None, "ACM", "Acme Controls").unwrap();
+    update_manufacturers(&fs, dir, &Manufacturers::default(), &list).unwrap();
+    assert_eq!(checks(&fs, dir), [("parts/ACME/K1.json".to_string(), "part")], "the prefix is ACM");
+    // A list that does not read is told, the parts are checked with the built-in names.
+    fs.write(&dir.join(MANUFACTURERS), b"<<<<<<< ours").unwrap();
+    assert_eq!(checks(&fs, dir), [(MANUFACTURERS.to_string(), "read")]);
+}

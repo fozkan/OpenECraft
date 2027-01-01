@@ -22,7 +22,7 @@ pub(crate) use management::today;
 mod output;
 mod pages;
 mod panel;
-mod parts;
+pub(crate) mod parts;
 mod plc;
 pub(crate) mod plugins;
 mod reports;

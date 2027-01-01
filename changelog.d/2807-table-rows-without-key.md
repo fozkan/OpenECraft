@@ -1,0 +1,1 @@
+- **Tables edited in a spreadsheet:** reading the file back names the rows without a key, which are not taken. Up to now somebody who had added rows, for example terminals, was not told that nothing was created.

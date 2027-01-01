@@ -589,7 +589,7 @@ fn drawing(prj: &Project, page: &Page, items: &Items) -> Vec<(u64, Value)> {
     let symbols = prj.symbol_table();
     let mut out = Vec::new();
     for s in page.symbols.iter().filter(|s| on(s.id)) {
-        let mut v = fields(s, &["id", "tag", "function", "block", "auxiliary", "point_ids", "point_max", "sort_key", "template", "values"]);
+        let mut v = fields(s, &["id", "tag", "function", "block", "auxiliary", "point_ids", "point_max", "sort_key", "template", "shield", "values"]);
         if let Some(d) = symbols.get(&s.sym) {
             if numbered(s, &d, &s.label) {
                 v.remove("label");
@@ -600,6 +600,9 @@ fn drawing(prj: &Project, page: &Page, items: &Items) -> Vec<(u64, Value)> {
         }
         v.insert("device".into(), if s.is_cable_symbol() { json!(0) } else { nth(&items.devices, &s.tag) });
         v.insert("cable".into(), nth(&items.cables, cable_of(s)));
+        if let Some(at) = prj.cable(cable_of(s)).and_then(|c| c.shields.iter().position(|x| x.id == s.shield)) {
+            v.insert("shield".into(), json!(at + 1));
+        }
         v.insert("function".into(), items.item(s.function));
         v.insert("block".into(), items.item(s.block));
         v.insert("values".into(), json!(own_texts(prj, s)));

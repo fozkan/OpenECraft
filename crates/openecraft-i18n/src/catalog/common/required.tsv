@@ -13,6 +13,7 @@
 3D routing	3D-Verlegung	Routage 3D	Enrutado 3D
 3D view	3D-Ansicht	Vue 3D	Vista 3D
 A connection class needs a name	Eine Verbindungsklasse braucht einen Namen	Une classe de liaison doit avoir un nom	Una clase de conexión necesita un nombre
+A cutout needs a width and a height	Ein Ausschnitt braucht eine Breite und eine Höhe	Une découpe a besoin d'une largeur et d'une hauteur	Un recorte necesita un ancho y una altura
 A device box that extends or shows a device needs the tag of that device	Eine Gerätebox, die ein Betriebsmittel erweitert oder zeigt, braucht dessen Kennzeichen	Une boîte d'appareil qui étend ou montre un appareil a besoin du repère de cet appareil	Una caja de dispositivo que amplía o muestra un dispositivo necesita la etiqueta de ese dispositivo
 A format that gives true for the objects of the working section, e.g. page.location = \"+CAB1\"; empty: all of them	Ein Format, das für die Objekte des Arbeitsabschnitts wahr ergibt, z. B. page.location = \"+CAB1\"; leer: alle	Un format qui donne vrai pour les objets de la section de travail, p. ex. page.location = \"+CAB1\" ; vide : tous	Un formato que da verdadero para los objetos de la sección de trabajo, p. ej. page.location = \"+CAB1\"; vacío: todos
 A further stretch beside another route needs the place where it goes over to it (from)	Ein weiterer Abschnitt neben einer anderen Verlegung braucht die Stelle, an der er zu ihr übergeht (from)	Un tronçon supplémentaire le long d'un autre parcours a besoin de l'endroit où il le rejoint (from)	Un tramo más junto a otro recorrido necesita el lugar donde pasa a él (from)
@@ -178,6 +179,7 @@ Contact voltage UB (V)	Berührungsspannung UB (V)	Tension de contact UB (V)	Tens
 Contactor	Schütz	Contacteur	Contactor
 Contacts bounce when they close	Kontakte prellen beim Schließen	Les contacts rebondissent à la fermeture	Los contactos rebotan al cerrarse
 Content	Inhalt	Contenu	Contenido
+Contents	Inhalt	Contenu	Contenido
 Control	Steuerung	Commande	Control
 Control voltage	Steuerspannung	Tension de commande	Tensión de mando
 Controller	Steuerung	Contrôleur	Controlador
@@ -187,6 +189,7 @@ Copper bars	Kupferschienen	Barres de cuivre	Pletinas de cobre
 Core	Ader	Âme	Núcleo
 Cores	Adern	Âmes	Núcleos
 Corner	Ecke	Coin	Esquina
+Corner radius	Eckenradius	Rayon d'angle	Radio de esquina
 Cost of running closer than the segregation distance	Kosten für einen Verlauf näher als der Trennabstand	Coût d'un passage plus proche que la distance de séparation	Coste de pasar más cerca que la distancia de separación
 Count	Anzahl	Nombre	Cantidad
 Count once for the whole device or terminal strip	Einmal für das gesamte Gerät oder die Klemmenleiste zählen	Compter une seule fois pour tout l’appareil ou bornier	Contar una vez para todo el dispositivo o regleta de bornes
@@ -563,6 +566,7 @@ Name of the working section (snake_case)	Name des Arbeitsabschnitts (snake_case)
 Names changed because the target does not accept them: {}	Namen geändert, weil das Ziel sie nicht annimmt: {}	Noms modifiés parce que la cible ne les accepte pas : {}	Nombres cambiados porque el destino no los acepta: {}
 Net	Netz	Réseau	Red
 Never	Nie	Jamais	Nunca
+New	Neu	Nouveau	Nuevo
 New accessory list	Neue Zubehörliste	Nouvelle liste d'accessoires	Nueva lista de accesorios
 New group	Neue Gruppe	Nouveau groupe	Nuevo grupo
 New installation	Neuanlage	Installation neuve	Instalación nueva
@@ -626,6 +630,7 @@ No rule {}	Keine Regel {}	Aucune règle {}	No hay regla {}
 No scenario named {}	Kein Szenario mit dem Namen {}	Aucun scénario nommé {}	No hay ningún escenario llamado {}
 No segment definition {}	Keine Abschnittsdefinition {}	Aucune définition de tronçon {}	No hay definición de tramo {}
 No segment {}	Kein Segment {}	Aucun segment {}	No hay ningún segmento {}
+No shield {} on cable {}	Kein Schirm {} am Kabel {}	Aucun blindage {} sur le câble {}	No hay pantalla {} en el cable {}
 No socket outlet, switch or light {}	Keine Steckdose, kein Schalter und keine Leuchte {}	Aucune prise, aucun interrupteur ni luminaire {}	Ninguna toma, interruptor ni luminaria {}
 No station {}	Keine Station {}	Pas de station {}	No hay estación {}
 No such PV array	Keine solche PV-Anlage	Pas de tel champ photovoltaïque	No existe tal campo fotovoltaico
@@ -1106,6 +1111,7 @@ The required values are reached	Die geforderten Werte werden erreicht	Les valeur
 The ridge (or the slope of a shed roof) runs along z instead of x	Der First (oder die Neigung eines Pultdachs) verläuft entlang z statt x	Le faîtage (ou la pente d'un toit en appentis) suit z au lieu de x	La cumbrera (o la pendiente de una cubierta a un agua) va a lo largo de z en lugar de x
 The scheme needs a name	Das Schema braucht einen Namen	Le schéma a besoin d'un nom	El esquema necesita un nombre
 The selected symbols are drawn with different symbols	Die ausgewählten Symbole sind mit verschiedenen Symbolen gezeichnet	Les symboles sélectionnés sont dessinés avec des symboles différents	Los símbolos seleccionados están dibujados con símbolos distintos
+The short and long names of the manufacturers and suppliers	Die Kurz- und Langnamen der Hersteller und Lieferanten	Les noms courts et longs des fabricants et des fournisseurs	Los nombres cortos y largos de los fabricantes y proveedores
 The sign-in was cancelled	Die Anmeldung wurde abgebrochen	La connexion a été annulée	Se canceló el inicio de sesión
 The source language changed meanwhile	Die Quellsprache wurde inzwischen geändert	La langue source a changé entre-temps	El idioma de origen cambió entretanto
 The symbol is placed in the project	Das Symbol wird im Projekt verwendet	Le symbole est utilisé dans le projet	El símbolo se usa en el proyecto
@@ -1139,6 +1145,7 @@ Type designation	Typbezeichnung	Désignation de type	Designación de tipo
 Type number	Typnummer	Numéro de type	Número de tipo
 UGR	UGR	UGR	UGR
 UGR {}	UGR {}	UGR {}	UGR {}
+Unchanged	Unverändert	Inchangé	Sin cambios
 Underline	Unterstrichen	Souligné	Subrayado
 Undo	Rückgängig	Annuler	Deshacer
 Unexpected argument: {}	Unerwartetes Argument: {}	Argument inattendu : {}	Argumento inesperado: {}
@@ -1287,6 +1294,7 @@ yes	ja	oui	sí
 {} drawings kept for undo could not be read from the folder the project was saved to before: keep that folder	{} für Rückgängig aufbewahrte Zeichnungen konnten nicht aus dem Ordner gelesen werden, in dem das Projekt zuvor gespeichert war: Behalten Sie diesen Ordner	{} dessins conservés pour l'annulation n'ont pas pu être lus dans le dossier où le projet était enregistré auparavant : conservez ce dossier	No se pudieron leer {} dibujos guardados para deshacer de la carpeta en la que se guardó antes el proyecto: conserve esa carpeta
 {} exists already	{} existiert bereits	{} existe déjà	{} ya existe
 {} exists already: pass overwrite to replace it	{} existiert bereits: overwrite angeben, um sie zu ersetzen	{} existe déjà : passez overwrite pour le remplacer	{} ya existe: indique overwrite para reemplazarlo
+{} files replaced, {} removed, {} new, {} unchanged	{} Dateien ersetzt, {} entfernt, {} neu, {} unverändert	{} fichiers remplacés, {} supprimés, {} nouveaux, {} inchangés	{} archivos sustituidos, {} eliminados, {} nuevos, {} sin cambios
 {} is laid by hand: its control points say where it lies in the cable ducts	{} ist von Hand verlegt: Wo sie in den Kabelkanälen liegt, bestimmen ihre Stützpunkte	{} est posé à la main : ses points de passage déterminent sa place dans les goulottes	{} está tendido a mano: sus puntos de paso determinan su lugar en las canaletas
 {} is locked and cannot be changed	{} ist gesperrt und kann nicht geändert werden	{} est verrouillé et ne peut pas être modifié	{} está bloqueado y no se puede cambiar
 {} is missing at this revision	{} fehlt in dieser Revision	{} manque dans cette révision	{} falta en esta revisión

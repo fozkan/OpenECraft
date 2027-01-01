@@ -70,6 +70,19 @@ fn lines_polygons_and_dimensions_move_their_points() {
 }
 
 #[test]
+fn the_corner_of_an_angle_moves_without_its_legs() {
+    let mut prj = Project::default();
+    let id = prj.new_id();
+    prj.pages[0].graphics_mut().dimensions_mut().push(Dimension { id, kind: DimKind::Angle, a: p(50.0, 50.0), b: p(90.0, 50.0), leg: p(0.0, 40.0), ..Default::default() });
+    assert_eq!(grips(&prj, 0, id).len(), 3);
+    pull(&mut prj, id, Grip::Point(0), p(60.0, 50.0)).unwrap();
+    let d = prj.pages[0].graphics().dimensions()[0].clone();
+    assert_eq!((d.a, d.b, d.a + d.leg), (p(60.0, 50.0), p(90.0, 50.0), p(50.0, 90.0)));
+    pull(&mut prj, id, Grip::Point(2), p(60.0, 90.0)).unwrap();
+    assert_eq!(crate::graphics::dim_text(&prj.pages[0].graphics().dimensions()[0]), "90°");
+}
+
+#[test]
 fn circles_change_their_radius_and_arcs_their_ends() {
     let mut prj = Project::default();
     let c = shape(&mut prj, ShapeKind::Circle, p(50.0, 50.0), p(60.0, 50.0));

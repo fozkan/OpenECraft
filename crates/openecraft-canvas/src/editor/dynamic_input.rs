@@ -10,6 +10,7 @@ use crate::coords::Coords;
 use egui::{pos2, vec2, Align2, Event, Key, Modifiers, Pos2, Rect};
 use openecraft_core::arrange;
 use openecraft_core::geom::{p, P};
+use openecraft_core::model::DimKind;
 use openecraft_core::us::INCH;
 use openecraft_i18n::tr;
 
@@ -141,8 +142,10 @@ impl Editor {
             (Tool::Rect | Tool::Ellipse | Tool::DeviceBox | Tool::StructureBox, [a]) => Measure::Size(*a),
             (Tool::Circle, [a]) => Measure::Radius(*a),
             (Tool::Arc | Tool::Sector, [c, s]) => Measure::Sweep(*c, *s),
+            (Tool::Dimension(DimKind::Angle), [a, _]) => Measure::Line(*a),
             // Where the dimension line goes.
-            (Tool::Dimension(_), [_, _]) => Measure::Place,
+            (Tool::Dimension(_), [_, _, ..]) | (Tool::DimensionChain { .. }, [_, _]) => Measure::Place,
+            (Tool::DimensionChain { .. }, [_, b, _]) => Measure::Line(*b),
             (_, [.., a]) => Measure::Line(*a),
             _ => Measure::Place,
         }

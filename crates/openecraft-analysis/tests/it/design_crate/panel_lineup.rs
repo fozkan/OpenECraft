@@ -110,13 +110,14 @@ fn passages_through_facing_cutouts_and_open_sides() {
 
 #[test]
 fn a_drawn_cutout_gets_its_facing_cutout() {
+    use openecraft_core::model::panel::{CutoutForm, CutoutShape};
     let mut prj = three();
     bay_right_of(&mut prj, 1, 0);
     bay_right_of(&mut prj, 2, 1);
     let pos = positions(&prj.layout);
     // A rectangular cutout in the right wall of +B, near its front.
     let id = prj.new_id();
-    let cut = PanelItem { id, kind: ItemKind::Cutout, face: Face::Right, x: 30.0, y: 900.0, w: 80.0, h: 40.0, z: -2.0, d: 2.0, ..Default::default() };
+    let cut = PanelItem { id, kind: ItemKind::Cutout, face: Face::Right, x: 30.0, y: 900.0, w: 80.0, h: 40.0, z: -2.0, d: 2.0, cutout: CutoutForm { shape: CutoutShape::Slot, angle: 30.0, radius: 0.0 }, ..Default::default() };
     prj.layout.enclosures[1].items.push(cut);
     assert!(passages(&prj.layout, &pos, 1).is_empty());
     let facing = add_facing_cutout(&mut prj, 1, id).unwrap();
@@ -126,6 +127,7 @@ fn a_drawn_cutout_gets_its_facing_cutout() {
     // Mirrored: near the front of +C as well (its left wall has the front on the right).
     let f = prj.layout.enclosures[2].item(facing).unwrap();
     assert_eq!((f.x, f.w, f.h), (250.0 - 30.0 - 80.0, 80.0, 40.0));
+    assert_eq!(f.cutout, CutoutForm { shape: CutoutShape::Slot, angle: 330.0, radius: 0.0 });
     assert_eq!(f.y + pos[2][1], 900.0 + pos[1][1]);
     // And back from the left wall; nothing for the plate or a wall without neighbour.
     assert!(add_facing_cutout(&mut prj, 2, facing).is_some());

@@ -20,7 +20,7 @@ Add language	Adaugă limbă
 Add marked parts to the parts database ({})	Adăugare articole marcate în baza de date de articole ({})
 Add restricted area	Adăugare zonă interzisă
 Add to the parts database	Adăugare în baza de date de articole
-Added or changed by you	Adăugat sau modificat de dvs.
+Added or changed	Adăugat sau modificat
 Adds the macros of the file to the macro library	Adaugă macro-urile din fișier în biblioteca de macro-uri
 All parts are up to date	Toate articolele sunt actualizate
 Already in the parts database	Deja în baza de date de articole
@@ -44,7 +44,6 @@ Connection sizes	Dimensiuni de racordare
 Copy report	Copiază raportul
 Copy screenshot	Copiază captura de ecran
 Copy symbols into the part	Copiază simbolurile în articol
-Corner radius	Rază de colț
 Could not save the screenshot: {}	Captura de ecran nu a putut fi salvată: {}
 Create from the 3D model	Creare din modelul 3D
 Cut-out	Decupaj
@@ -161,8 +160,10 @@ Save screenshot…	Salvează captura de ecran…
 Save the file	Salvare fișier
 Saved part {}	Articolul {} a fost salvat
 Saved the library {}	Biblioteca {} a fost salvată
+Saved the manufacturers	Producătorii au fost salvați
 Saves the sign-in securely for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Salvează autentificarea în siguranță pentru acest utilizator al computerului; OpenECraft, linia de comandă și MCP o folosesc. Deconectarea o elimină.
 Saving favorites…	Se salvează favoritele…
+Saving the manufacturers…	Se salvează producătorii…
 Saving {}…	Se salvează {}…
 Scale to the width of the part	Scalare la lățimea articolului
 Scale ×	Scară ×

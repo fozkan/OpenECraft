@@ -54,6 +54,7 @@ A region cannot belong to a model option	区域不能属于模型选项
 A region has at most {} corners	区域最多有 {} 个角点
 A region needs at least 3 corners	区域至少需要 3 个角点
 A room goes before or after another room	房间只能移到另一个房间之前或之后
+A round cutout has no turn and no corner radius	圆形开孔没有旋转和圆角半径
 A section number consists of letters and digits and does not start with 0	分节号由字母和数字组成，且不以 0 开头
 A section number must not be empty or contain a dot	分节号不能为空，也不能包含点
 A task area is at least 100 mm wide and deep	任务区的宽度和深度至少为 100 mm
@@ -228,6 +229,8 @@ Cable gland	电缆密封接头
 Cable ladder	电缆梯架
 Cable marker	电缆标记
 Cable route	电缆路径
+Cable shield	电缆屏蔽
+Cable shield on page {}: no cable is chosen	页 {} 上的电缆屏蔽: 未选择电缆
 Cable sizing	电缆选型
 Cable sizing (voltage drop)	电缆选型（电压降）
 Cable ties	扎带
@@ -242,6 +245,8 @@ Cable {} already exists	电缆 {} 已存在
 Cable {} carries analogue signals of {} and must be shielded	电缆 {} 传输 {} 的模拟信号，必须屏蔽
 Cable {} carries power and signal conductors together	电缆 {} 同时传输动力和信号导体
 Cable {} defined {} times	电缆 {} 被定义了 {} 次
+Cable {} has no shield: add one first	电缆 {} 没有屏蔽: 请先添加
+Cable {} has several shields: give the id of one	电缆 {} 有多个屏蔽: 请指定其中一个的 ID
 Cable {} is a {} cable on a {} connection	电缆 {} 是 {} 电缆，但用于 {} 连接
 Cable {} is used for {} bus connections	电缆 {} 用于 {} 个总线连接
 Cable {} needs a bend radius of {} mm, drag chain {} has {} mm	电缆 {} 需要 {} mm 的弯曲半径，拖链 {} 为 {} mm
@@ -367,7 +372,6 @@ Contactor main contacts KM (GOST)	接触器主触点 KM (GOST)
 Contactor main contacts MC (JIS)	接触器主触点 MC (JIS)
 Contacts	触点
 Contacts of relays, contactors and timers	继电器、接触器和时间继电器的触点
-Contents	内容
 Continued on the next page	下页续
 Contractor	承包商
 Control cabinet	控制柜
@@ -425,6 +429,7 @@ Creation date	创建日期
 Cross reference display	交叉引用显示
 Cross-section of the motor circuit	电机电路的截面积
 Cross-section {} carries {} A, less than the {} A of {}	截面积 {0} 的载流量为 {1} A，小于 {3} 的 {2} A
+Cross-section {} carries {} A, less than the {} A of {} ({})	截面积 {0} 的载流量为 {1} A，小于 {3} 的 {2} A（{4}）
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	第 {} 页上的交叉与其连接线不匹配：需要四个方向都有连接线，且该处不能有连接点
 Cubic metre per hour	立方米每小时
 Cubic metre per second	立方米每秒
@@ -849,6 +854,7 @@ Heating element	加热元件
 Heating element three-phase	三相加热元件
 Heating, ventilation and air conditioning	供暖、通风与空调
 Height of the room	房间高度
+Hexagon	6边形
 Hide the axis triad of the 3D view	隐藏 3D 视图的坐标轴
 High-risk task area	高风险任务区
 Higher-level product (-)	上级产品 (-)
@@ -1356,6 +1362,7 @@ Numbers (1, 2, 3)	数字（1、2、3）
 OK, Not OK or Not applicable	OK、不合格或不适用
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	对象只能复制到原理图页、概览页或图形页；页 {} 不属于其中任何一种
 Observer {}	观察者 {}
+Octagon	8边形
 Office	办公室
 Ohm	欧姆
 Ohmmeter	欧姆表
@@ -1369,6 +1376,7 @@ One-way flow control valve	单向节流阀
 Only a luminaire on the ceiling hangs below it	只有天花板上的灯具才能悬吊在其下方
 Only a luminaire on the ceiling is moved on the floor plan	只有天花板上的灯具才能在平面图上移动
 Only a place on the line of the rail takes an offset	只有导轨线上的位置可以有距离
+Only a rectangular cutout has a corner radius	只有矩形开孔有圆角半径
 Only another enclosure can be bayed there	那里只能并接另一个机柜
 Only devices are mounted on a rail	只有设备可以安装在导轨上
 Only revisions that are not released can be submitted	只能提交尚未发布的修订
@@ -1847,6 +1855,7 @@ Routing list (3D)	布线列表 (3D)
 Routing rule {}: nothing it applies to runs over the door hinge of the {}, step {} is skipped	布线规则 {}：其适用的对象均不经过此处的铰链：{}。跳过步骤 {}
 Routing rule {}: the cable duct, routing path or door crossing of step {} is gone, the step is skipped	布线规则 {}：步骤 {} 的线槽、布线路径或柜门过线处已不存在，跳过该步骤
 Routing rule {}: the wire {} does not run over the door hinge of the {}, step {} is skipped	布线规则 {}：导线 {} 不经过此处的铰链：{}。跳过步骤 {}
+Row without a key not taken: {}	未导入没有键的行: {}
 Row {} not found	未找到行 {}
 Row {}: no job	第 {} 行：无作业
 Row {}: unknown status {}	第 {} 行：未知状态 {}
@@ -2002,6 +2011,7 @@ Slats are tilted by -90 to 90 degrees	叶片倾斜 -90 到 90 度
 Slats reflect 0 to less than 1 of the light	叶片反射 0 到小于 1 的光线
 Sliding to the left	向左推拉
 Sliding to the right	向右推拉
+Slotted hole	长孔
 Smallest (lx)	最小值 (lx)
 Smoke alarm	烟雾报警器
 Smoke detector	烟雾探测器
@@ -2127,6 +2137,7 @@ Switchgear assembly {}	成套开关设备 {}
 Switching frequency	开关频率
 Switching output	开关输出
 Symbol {} belongs to no device: it is no placement of a function	符号 {} 不属于任何设备：它不是功能的放置
+Symbol {} is no cable shield	符号 {} 不是电缆屏蔽
 Symbol {} of the standard {} has another function than the shipped one it replaces: the nets of its pages may differ	符号 {}（标准 {}）的功能与它所替换的自带符号不同：其所在页面的网络可能不同
 Symbol {} of the standard {} has other connection points than the shipped one it replaces: wires may no longer reach it	符号 {}（标准 {}）的连接点与它所替换的自带符号不同：导线可能不再连到它
 Symbol {} of the standard {} joins its connection points in another way than the shipped one it replaces: the nets of its pages may differ	符号 {}（标准 {}）连接其连接点的方式与它所替换的自带符号不同：其所在页面的网络可能不同
@@ -2200,6 +2211,7 @@ The connection point at {} has no name.	位于 {} 的连接点没有名称。
 The conveyor after its first release: a released and locked revision, changes marked since, review comments with redlining, a change request, revision B in the approval workflow and a baseline to compare with.	第一次发布后的输送机：已发布并锁定的修订、此后标记的更改、带红线标注的审查注释、一个变更请求、处于审批流程中的修订 B 以及用于比较的基线。
 The coordinates of the reference point must be numbers	参考点的坐标必须是数字
 The coordinates of the reference point {} are not valid	参考点 {} 的坐标无效
+The corner radius is at most half the short side: {} mm	圆角半径最大为短边的一半：{} mm
 The corners of the plot boundary must be numbers	场地边界的角点必须是数字
 The daylight of the plot is set to a moment, and its reference point has no latitude and longitude: the sun cannot be placed	场地的日光设定为某一时刻，但其参考点没有纬度和经度：无法确定太阳的位置
 The demo project: PLC inputs and outputs, panel layout of the enclosure with rails, ducts and door devices, door harness and motor cable.	演示项目：PLC 输入和输出、带导轨、线槽和柜门设备的机柜布置、柜门线束和电机电缆。
@@ -2279,6 +2291,7 @@ The pages were changed after the submission; submit the revision again	提交后
 The pairs the current passes through name connection point {}, which the definition does not have	电流通过的连接点对中有定义没有的连接点 {}
 The part numbers {} differ only in case	部件编号 {} 仅大小写不同
 The part {} belongs in {}	部件 {} 应位于 {}
+The plan draws the shield at other ends than the cable says; the connection list follows the plan. Fix: place a cable shield symbol at each end where the shield is connected, or change the ends of the shield of the cable.	图纸中屏蔽的连接端与电缆的设置不同; 连接列表以图纸为准。解决方法: 在屏蔽连接的每一端放置电缆屏蔽符号, 或更改电缆屏蔽的端部设置。
 The plot boundary crosses itself	场地边界自相交
 The plot boundary encloses no area	场地边界未围成面积
 The plot boundary is no polygon: it crosses itself or has fewer than three corners	场地边界不是多边形：它自相交或少于三个角点
@@ -2320,6 +2333,7 @@ The separator of join stays its first argument	join 的分隔符仍是其第一�
 The simulation stopped at {} s in the step {}: the circuit and the program of the PLC have too much to compute. Wait for a shorter time or give the PLC a longer cycle	仿真在 {} s 时停在步骤 {}：电路和 PLC 程序的计算量过大。请缩短等待时间或加长 PLC 的周期
 The slanted walls of {} rooms: they got corners at right angles	{} 个房间的斜墙：已改为直角
 The subproject needs a name	子项目需要名称
+The symbol connects the shield of a cable, and no cable is chosen for it or the shield was removed. Fix: choose the cable and its shield in the properties of the symbol, or delete the symbol.	此符号连接电缆的屏蔽, 但未选择电缆或屏蔽已被删除。解决方法: 在符号的属性中选择电缆及其屏蔽, 或删除该符号。
 The symbol has no connection points.	该符号没有连接点。
 The symbol has no name.	该符号没有名称。
 The symbol {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	符号 {} 来自标准 {}：要更改项目自己的，请将其从该标准中移除，或将该标准移出列表
@@ -2327,6 +2341,7 @@ The symbol {} would have other connection points than the one it replaces: missi
 The time of day is 0 to 24 hours	一天中的时间为 0 到 24 小时
 The time zone is -12 to 14 hours from UTC	时区为相对 UTC -12 到 14 小时
 The title block {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	标题栏 {} 来自标准 {}：要更改项目自己的，请将其从该标准中移除，或将该标准移出列表
+The turn or the corner radius is not a number	旋转或圆角半径不是数字
 The view {} has no input named {}	视图 {} 没有名为 {} 的输入
 The wall zone and the distance of the points cannot be negative	墙区和点距不能为负
 The weather file has {} of the 8760 hours of a year	气象文件有一年 8760 小时中的 {} 小时
@@ -2664,6 +2679,7 @@ pigtail {} mm	屏蔽辫线 {} mm
 pilot	先导
 pink	粉红色
 pressure	压力
+rated current of the busbar {}	母线 {} 的额定电流
 red	红色
 released	已发布
 rerouted (frozen route no longer possible)	已重新布线（冻结布线已不可行）
@@ -2846,6 +2862,7 @@ yellow	黄色
 {}, MPP tracker {}: the strings deliver {} A, more than the {} A it uses (the power is limited)	{}，MPP 跟踪器 {}：组串输出 {} A，超过其可用的 {} A（功率受限）
 {}, MPP tracker {}: the strings reach a short-circuit current of {} A, more than the {} A it takes	{}，MPP 跟踪器 {}：组串短路电流达 {} A，超过其允许的 {} A
 {}, {} m apart	{}，间距 {} m
+{}, {}, installation method {}, {} × {}	{}，{}，敷设方式 {}，{} × {}
 {}: MTTFd {} years is below 3 years	{}：MTTFd {} 年低于 3 年
 {}: PV array {} covers a roof window	{}：光伏阵列 {} 遮挡了一扇屋顶窗
 {}: PV array {} has {} modules, its device {} has {}	{}：光伏阵列 {} 有 {} 块组件，其设备 {} 有 {} 块
@@ -2856,6 +2873,7 @@ yellow	黄色
 {}: PV arrays {} and {} lie over each other	{}：光伏阵列 {} 与 {} 相互重叠
 {}: \"{}\" is not one of {}	{}：\"{}\" 不是 {} 之一
 {}: a TT system needs a residual current device	{}：TT 系统需要剩余电流保护装置
+{}: a shield is drawn, but the cable is set to have none	{}: 已绘制屏蔽, 但电缆设置为无屏蔽
 {}: a terminal number with a level is set by set_terminal, the terminals table or the properties of the editor	{}：带层的端子号由 set_terminal、端子表或编辑器的属性设置
 {}: a wire of {} mm² is thicker than the connection point takes (at most {} mm²)	{}：{} mm² 的导线比连接点可接的粗（最多 {} mm²）
 {}: a wire of {} mm² is thinner than the connection point takes (at least {} mm²)	{}：{} mm² 的导线比连接点可接的细（至少 {} mm²）
@@ -2927,6 +2945,7 @@ yellow	黄色
 {}: none for this cross-section	{}：无此截面规格
 {}: not in the single-line diagram	{}：不在单线图中
 {}: not placed in the panel layout	{}：未在安装板布局中放置
+{}: not verified, the part data of the busbar {} behind it lacks the rated current or the bar size	{}：未验证，其后母线 {} 的部件数据缺少额定电流或母线尺寸
 {}: only a single-line or overview symbol can be a further placement	{}: 只有单线符号或概览符号可以作为附加放置
 {}: only terminals on schematic pages have levels ({})	{}：只有原理图页上的端子才有层（{}）
 {}: open the project and save it before the folder is reorganised	{}：重新组织文件夹之前，请打开项目并保存
@@ -2945,6 +2964,7 @@ yellow	黄色
 {}: room {} stands outside the plot boundary	{}：房间 {} 位于场地边界之外
 {}: routing path {} is full ({} % of its usable cross-section)	{}：布线路径 {} 已满（占其可用截面积的 {} %）
 {}: second fault current {} A at {} does not disconnect within {} s (needs {} A)	{0}：{2} 处的二次故障电流 {1} A 无法在 {3} s 内断开（需要 {4} A）
+{}: shield {} is drawn at {} points, but its ends are set to: {}	{}: 屏蔽 {} 绘制在 {} 个点, 但其端部设置为: {}
 {}: single-line symbol '{}' does not match the schematic ('{}')	{}：单线符号 '{}' 与原理图 ('{}') 不匹配
 {}: slot {} of rack {} is used by {} and {}	{0}：机架 {2} 的插槽 {1} 被 {3} 和 {4} 占用
 {}: solenoid coil not linked to a valve	{}：电磁线圈未关联到阀
@@ -2998,6 +3018,7 @@ yellow	黄色
 {}: the rated current \"{}\" set for the device is no number above 0, the calculations take that of its part	{}：为设备设置的额定电流 \"{}\" 不是大于 0 的数值，计算使用其部件的值
 {}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part	{}：为设备设置的额定功率 \"{}\" 不是大于 0 的数值，计算使用其部件的值
 {}: the representation type {} is not active in this project	{}：表示类型 {} 在此项目中未启用
+{}: the shield of this symbol is no longer there	{}: 此符号的屏蔽已不存在
 {}: the station has no port {}	{}：该站没有端口 {}
 {}: the strings of PV array {} connect {} modules, the array has {}	{}：光伏阵列 {} 的组串连接了 {} 块组件，阵列共有 {} 块
 {}: the symbol is the function of further placements	{}: 该符号是附加放置的功能
@@ -3018,6 +3039,8 @@ yellow	黄色
 {}: {} blocks the service space in front of {}	{}：{} 阻挡了 {} 前方的维护空间
 {}: {} cannot be made on {}	{}：{} 无法在 {} 上加工
 {}: {} carries {} A, the load {} needs {} A	{}：{} 的载流量为 {} A，负载 {} 需要 {} A
+{}: {} carries {} A, the load {} of {} A needs {} A ({})	{}：{} 的载流量为 {} A，{} 负载（{} A）需要 {} A（{}）
+{}: {} carries {} A, the loads {} of {} A together need {} A ({})	{}：{} 的载流量为 {} A，{} 负载（合计 {} A）需要 {} A（{}）
 {}: {} changed after it was mounted	{}：{} 在安装后已更改
 {}: {} collides with {}	{}：{} 与 {} 碰撞
 {}: {} down conductors, class {} needs {} round the building	{}：{} 根引下线，类别 {} 需要在建筑物周围设置 {} 根

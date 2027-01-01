@@ -11,6 +11,7 @@
 3D routing	3D-routering
 3D view	3D-weergave
 A connection class needs a name	Een verbindingsklasse heeft een naam nodig
+A cutout needs a width and a height	Een uitsparing heeft een breedte en een hoogte nodig
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	Een armatuur wordt alleen uit zijn lichtstroom berekend: geef zijn artikel een lichtverdeling
 A motion named {} already exists	Er bestaat al een beweging met de naam {}
 A routing path needs {} points at least	Een routeringspad heeft minstens {} punten nodig
@@ -148,6 +149,7 @@ Contact voltage UB (V)	Aanraakspanning UB (V)
 Contactor	Magneetschakelaar
 Contacts bounce when they close	Contacten denderen bij het sluiten
 Content	Inhoud
+Contents	Inhoud
 Control	Besturing
 Control voltage	Stuurspanning
 Controller	Controller
@@ -157,6 +159,7 @@ Copper bars	Koperrails
 Core	Ader
 Cores	Aders
 Corner	Hoek
+Corner radius	Hoekradius
 Cost of running closer than the segregation distance	Kosten van een verloop dichter dan de scheidingsafstand
 Count	Aantal
 Counterpart	Tegenstuk
@@ -478,6 +481,7 @@ Name of the template	Naam van de sjabloon
 Name of the title block	Naam van het titelblok
 Net	Net
 Never	Nooit
+New	Nieuw
 New accessory list	Nieuwe accessoirelijst
 New group	Nieuwe groep
 New installation	Nieuwe installatie
@@ -950,6 +954,7 @@ The reference point of the plot has no latitude and longitude: the sun cannot be
 The required values are not reached	De vereiste waarden worden niet gehaald
 The required values are reached	De vereiste waarden worden gehaald
 The scheme needs a name	Het schema heeft een naam nodig
+The short and long names of the manufacturers and suppliers	De korte en lange namen van de fabrikanten en leveranciers
 The sign-in was cancelled	De aanmelding is geannuleerd
 The symbol is placed in the project	Het symbool wordt in het project gebruikt
 The template has no parameter {}	De sjabloon heeft geen parameter {}

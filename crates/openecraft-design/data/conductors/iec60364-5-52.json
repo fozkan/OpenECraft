@@ -1,0 +1,12 @@
+{
+ "standard": "IEC 60364-5-52",
+ "note": "Three loaded conductors, one circuit, 30 °C in air. Only what the table of IEC 60204-1 does not have: cross-sections above 120 mm². Reference method B1, the one the values of iec60204-1.json belong to (239 A of table B.52.4 for 120 mm² are 208 A at 40 °C).",
+ "method": "B1",
+ "ambient": 30,
+ "columns": [
+  { "table": "table B.52.4", "insulation": "Pvc", "material": "Copper", "rows": [[150, 262], [185, 296], [240, 346], [300, 394]] },
+  { "table": "table B.52.4", "insulation": "Pvc", "material": "Aluminium", "rows": [[150, 204], [185, 230], [240, 269], [300, 306]] },
+  { "table": "table B.52.5", "insulation": "Xlpe", "material": "Copper", "rows": [[150, 342], [185, 384], [240, 450], [300, 514]] },
+  { "table": "table B.52.5", "insulation": "Xlpe", "material": "Aluminium", "rows": [[150, 267], [185, 300], [240, 351], [300, 402]] }
+ ]
+}

@@ -42,7 +42,7 @@ pub enum Area {
     /// The project without its pages and sections, without what only presents it (info, the forms but
     /// the plot frames and the default frame, General's and those of the standards, report blocks, revisions, review, baselines, workflow,
     /// templates, layers, subprojects, imported sources, check settings but the values a rescue copy lost) and without the counter of new
-    /// ids: [`Reader::view`] gives these empty, but for the currency of the part prices. The plot frames stay: they place the cross references.
+    /// ids: [`Reader::view`] gives these empty, but for the currency of the part prices and the rules of the path function texts. The plot frames stay: they place the cross references.
     Rest,
     /// `Analysis::netlist`.
     Netlist,
@@ -105,6 +105,7 @@ fn rest(prj: &Project) -> Project {
     r.component_classes.clear();
     r.info = Default::default();
     keep_currency(&mut r, prj);
+    keep_path_text_rules(&mut r, prj);
     // The frames give the columns of a cross reference (`frame::reference`).
     r.forms = crate::model::forms::Forms { frames: std::mem::take(&mut r.forms.frames), default_frame: std::mem::take(&mut r.forms.default_frame), ..Default::default() };
     // The standards hold items of the kinds left out here too.
@@ -132,6 +133,17 @@ fn keep_currency(view: &mut Project, prj: &Project) {
     let currency = crate::parts::currency(prj);
     if !currency.is_empty() {
         view.info.properties.insert(crate::settings::PART_CURRENCY.into(), currency);
+    }
+}
+
+/// Gives `view` which path function text the functions of `prj` take ([`crate::text::path_text_of`]): a view without it
+/// would show the first of the column.
+fn keep_path_text_rules(view: &mut Project, prj: &Project) {
+    use crate::settings::{PATH_TEXT, PATH_TEXT_CONTACTS, PATH_TEXT_PLC, PATH_TEXT_PLUGS, PATH_TEXT_TERMINALS};
+    for key in [PATH_TEXT, PATH_TEXT_CONTACTS, PATH_TEXT_TERMINALS, PATH_TEXT_PLUGS, PATH_TEXT_PLC] {
+        if let Some(rule) = prj.info.properties.get(key) {
+            view.info.properties.insert(key.into(), rule.clone());
+        }
     }
 }
 

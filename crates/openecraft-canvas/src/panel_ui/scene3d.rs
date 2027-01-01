@@ -1387,7 +1387,7 @@ impl Scene3d {
     }
 
     /// Adds the faces of a tube that take the colour of `tint`.
-    fn add_tubes(&mut self, faces: impl IntoIterator<Item = TubeFace>, tint: u32) {
+    pub(super) fn add_tubes(&mut self, faces: impl IntoIterator<Item = TubeFace>, tint: u32) {
         let mut faces = faces.into_iter().peekable();
         if faces.peek().is_some() && self.tube_tints.last().is_none_or(|r| r.1 != tint) {
             self.tube_tints.push((self.tubes.len() as u32, tint));
@@ -2095,6 +2095,7 @@ impl PanelUi {
         (self.whole_site(), self.level_3d(), self.show_building, self.show_zones, self.open_walls).hash(&mut h);
         // The PV array and the roof selected only colour their tints too.
         (self.hide_pv_modules, self.see_through_pv, self.selected_object).hash(&mut h);
+        self.section.map(|s| (s.axis.index(), s.at.to_bits(), s.flip)).hash(&mut h);
         unordered(self.done_items.iter()).hash(&mut h);
         unordered(self.done_wires.iter()).hash(&mut h);
         h.finish()
@@ -3179,10 +3180,16 @@ impl PanelUi {
             None => ([0.0; 3], [0.0; 3]),
             Some(_) => pts.fold(([f32::INFINITY; 3], [f32::NEG_INFINITY; 3]), |(lo, hi), q| (std::array::from_fn(|k| lo[k].min(q[k])), std::array::from_fn(|k| hi[k].max(q[k])))),
         };
+        if let Some(section) = &self.section {
+            s.cut_at(section);
+        }
         s.reach = reach(&s.objects, &s.faces);
         s.bvh = openecraft_core::parts::bvh::Bvh::build(&s.reach);
         s.index_picks();
-        s.instances = instancer.finish();
+        // Cut open, a model is no longer a copy of its mesh.
+        if self.section.is_none() {
+            s.instances = instancer.finish();
+        }
         s
     }
 }

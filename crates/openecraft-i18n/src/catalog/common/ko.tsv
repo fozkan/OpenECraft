@@ -11,6 +11,7 @@
 3D routing	3D 배선 경로
 3D view	3D 보기
 A connection class needs a name	연결 클래스에는 이름이 필요합니다
+A cutout needs a width and a height	컷아웃에는 너비와 높이가 필요합니다
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	조명기구는 광속만으로 계산됩니다. 해당 부품에 배광을 지정하세요
 A motion named {} already exists	이름이 {}인 모션이 이미 있습니다
 A routing path needs {} points at least	배선 경로에는 점이 {}개 이상 필요합니다
@@ -143,6 +144,7 @@ Contact voltage UB (V)	접촉 전압 UB (V)
 Contactor	접촉기
 Contacts bounce when they close	접점을 닫을 때 바운스함
 Content	내용
+Contents	내용
 Control	제어
 Control voltage	제어 전압
 Controller	컨트롤러
@@ -152,6 +154,7 @@ Copper bars	동바
 Core	심선
 Cores	심선
 Corner	모서리
+Corner radius	모서리 반경
 Cost of running closer than the segregation distance	분리 거리보다 가깝게 지나는 경우의 비용
 Count	개수
 Cover sheet	표지
@@ -470,6 +473,7 @@ Name of the template	템플릿 이름
 Name of the title block	표제란 이름
 Net	네트
 Never	안 함
+New	새로 만들기
 New group	새 그룹
 New installation	신규 설치
 New name	새 이름
@@ -935,6 +939,7 @@ The reference point of the plot has no latitude and longitude: the sun cannot be
 The required values are not reached	필요한 값에 도달하지 못했습니다
 The required values are reached	필요한 값에 도달했습니다
 The scheme needs a name	스키마에는 이름이 필요합니다
+The short and long names of the manufacturers and suppliers	제조업체와 공급업체의 약칭과 정식 명칭
 The sign-in was cancelled	로그인이 취소되었습니다
 The symbol is placed in the project	심볼이 프로젝트에 배치되어 있습니다
 The template has no parameter {}	템플릿에 매개 변수 {}이(가) 없습니다

@@ -479,6 +479,8 @@ fn named(p: &Project, op: &TypedOp) -> Result<Option<TypedOp>, u64> {
             None => tag(key)?,
         }
         .map(|tag| TypedOp::Device { tag, id: *id, before: before.clone(), after: after.clone() }),
+        // The tag holds an id of the op: it is not renamed since. In an exchange of two ids the other tag has it for a moment.
+        TypedOp::DeviceId { tag: key, before, after } if p.names.get(key.as_str()).is_some_and(|now| [*before, *after].contains(&Some(*now))) => None,
         TypedOp::DeviceId { tag: key, before, after } => match (key_id(key), before.or(*after)) {
             (None, Some(id)) => p.names.tag_of(id).filter(|now| now != key).map(str::to_string),
             _ => tag(key)?,

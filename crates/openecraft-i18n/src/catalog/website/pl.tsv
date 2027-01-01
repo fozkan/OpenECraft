@@ -75,6 +75,7 @@ Create a terminal diagram	Utwórz schemat zacisków
 Create a terminal diagram from a schematic with OpenECraft, the free electrical CAE: place terminals, order the strip and insert the diagram as a page.	Utwórz schemat zacisków ze schematu w OpenECraft, bezpłatnym elektrycznym CAE: umieść zaciski, uporządkuj listwę i wstaw schemat jako stronę.
 Create the bill of materials of a control cabinet with OpenECraft: assign parts to the devices and the list sums them, with terminals, cables and panel material.	Utwórz zestawienie materiałów szafy sterowniczej w OpenECraft: przypisz artykuły do urządzeń, a lista je zsumuje, z zaciskami, kablami i materiałem zabudowy.
 Cross-section (mm²)	Przekrój (mm²)
+Cross-sections from 150 to 300 mm² take the values of IEC 60364-5-52, tables B.52.4 and B.52.5, for the same installation method.	Przekroje od 150 do 300 mm² mają wartości z IEC 60364-5-52, tabele B.52.4 i B.52.5, dla tego samego sposobu ułożenia.
 Customers and mechanical designers often ask for drawings in their CAD format. OpenECraft writes its pages as DXF or DWG, and reads such drawings as well.	Klienci i konstruktorzy mechanicy często proszą o rysunki w swoim formacie CAD. OpenECraft zapisuje swoje strony jako DXF lub DWG i także czyta takie rysunki.
 DXF and DWG export	Eksport DXF i DWG
 DXF and DWG viewer	Przeglądarka plików DXF i DWG

@@ -392,6 +392,12 @@ impl Backend for SqliteBackend {
         self.conn.query_row("SELECT data FROM libraries WHERE name = ?", [name], |r| r.get(0)).optional().map_err(err)
     }
 
+    fn libraries(&self) -> io::Result<Vec<(String, String)>> {
+        let mut stmt = self.conn.prepare("SELECT name, data FROM libraries ORDER BY name").map_err(err)?;
+        let rows = stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?))).map_err(err)?;
+        rows.collect::<Result<_, _>>().map_err(err)
+    }
+
     fn submissions(&self) -> io::Result<Vec<Submission>> {
         self.rows("SELECT data FROM submissions ORDER BY rowid", &[])
     }

@@ -435,6 +435,7 @@ Rail standoff	Kiskon välike
 Rails	Kiskot
 Reactor	Reaktori
 Read only: sign in with a user who may change parts of this manufacturer	Vain luku: kirjaudu käyttäjänä, joka saa muuttaa tämän valmistajan osia
+Read only: sign in with a user who may change the catalogs of every manufacturer	Vain luku: kirjaudu käyttäjänä, joka saa muuttaa kaikkien valmistajien luetteloita
 Read parts	Lue osia
 Reader	Lukija
 Readers keep favorites, manufacturers maintain the parts and catalogs of their manufacturer, editors all parts, administrators also the users.	Lukijat tallentavat suosikkeja, valmistajat ylläpitävät oman valmistajansa osia ja luetteloita, muokkaajat kaikkia osia ja järjestelmänvalvojat myös käyttäjiä.
@@ -634,6 +635,7 @@ The users with their role, manufacturer, groups and last sign-in, without passwo
 Thermometers	Lämpömittarit
 Thermostat valves	Termostaattiventtiilit
 This server imports no uploaded files: put openecraft-cli beside it or start it with --importer.	Tämä palvelin ei tuo lähetettyjä tiedostoja: sijoita openecraft-cli sen viereen tai käynnistä se valitsimella --importer.
+This server is of an older version and uses the built-in manufacturers.	Tämä palvelin on vanhempaa versiota ja käyttää sisäänrakennettuja valmistajia.
 This user name cannot be used	Tätä käyttäjänimeä ei voi käyttää
 This user name is taken	Käyttäjänimi on varattu
 Three-phase motor	Kolmivaihemoottori

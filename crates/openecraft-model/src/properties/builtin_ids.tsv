@@ -550,3 +550,11 @@
 550	project.motors_together
 551	cable.function_text
 552	cable.size
+553	project.dimension_ends
+554	project.dimension_decimals
+555	project.dimension_spacing
+556	project.path_text
+557	project.path_text_contacts
+558	project.path_text_terminals
+559	project.path_text_plugs
+560	project.path_text_plc

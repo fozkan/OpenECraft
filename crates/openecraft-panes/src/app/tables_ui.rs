@@ -428,3 +428,6 @@ pub fn import_question(ctx: &egui::Context, kept: &str) -> Option<bool> {
     });
     answer
 }
+
+#[cfg(test)]
+mod tests;

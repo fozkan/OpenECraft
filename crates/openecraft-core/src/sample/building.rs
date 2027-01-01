@@ -144,7 +144,7 @@ pub(super) fn project() -> Project {
     layout::cables(&mut prj, &db);
     layout::rooms(&mut prj, &db, layout);
     crate::sections::sort_pages(&mut prj);
-    crate::sizing::size_wires(&mut prj);
+    crate::sizing::size_wires(&mut prj, crate::shortcircuit::rated_bars);
     number_wires(&mut prj);
     super::bare_large_conductors(&mut prj);
     // The rooms of a building, not a machine: 25 °C around the conductors. The wires in the cabinets, where it is

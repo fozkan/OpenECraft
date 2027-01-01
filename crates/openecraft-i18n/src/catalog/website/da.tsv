@@ -75,6 +75,7 @@ Create a terminal diagram	Opret et klemdiagram
 Create a terminal diagram from a schematic with OpenECraft, the free electrical CAE: place terminals, order the strip and insert the diagram as a page.	Opret et klemdiagram ud fra et diagram med OpenECraft, det gratis el-CAE-program: placer klemmer, ordn klemrækken, og indsæt klemdiagrammet som side.
 Create the bill of materials of a control cabinet with OpenECraft: assign parts to the devices and the list sums them, with terminals, cables and panel material.	Opret styklisten til en styretavle med OpenECraft: tildel enhederne artikler, så summerer listen dem, med klemmer, kabler og tavlemateriale.
 Cross-section (mm²)	Tværsnit (mm²)
+Cross-sections from 150 to 300 mm² take the values of IEC 60364-5-52, tables B.52.4 and B.52.5, for the same installation method.	Tværsnit fra 150 til 300 mm² får værdierne fra IEC 60364-5-52, tabel B.52.4 og B.52.5, for samme installationsmetode.
 Customers and mechanical designers often ask for drawings in their CAD format. OpenECraft writes its pages as DXF or DWG, and reads such drawings as well.	Kunder og maskinkonstruktører beder ofte om tegninger i deres CAD-format. OpenECraft skriver sine sider som DXF eller DWG og læser også sådanne tegninger.
 DXF and DWG export	DXF- og DWG-eksport
 DXF and DWG viewer	DXF- og DWG-fremviser

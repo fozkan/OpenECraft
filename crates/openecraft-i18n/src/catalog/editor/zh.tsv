@@ -141,6 +141,7 @@ Above the project name	项目名称上方
 Accept as checked	接受为已检查
 Accepted messages ({})	已接受的消息 ({})
 Accepted messages that are no longer found disappear; the other messages stay as they are	不再找到的已接受消息会消失；其他消息保持不变
+Across flats	对边宽度
 Active	激活
 Actuators on the door	柜门上的操作元件
 Add I/O point texts	添加 I/O 点文本
@@ -679,6 +680,7 @@ Correct the element in its field, or switch to the Text tab to drop it.	请在�
 Correct the tags in red to number the devices.	请更正红色的标识符，然后才能对设备编号。
 Counted as 0 kg, no part: {}	按 0 kg 计，无部件：{}
 Counted as 0 kg, no weight: {}	按 0 kg 计，无重量：{}
+Counter-clockwise, about the middle of the cutout	绕开孔中心逆时针
 Counter-clockwise, e.g. 90 for texts running upwards	逆时针，例如 90 表示向上书写的文字
 Cover sheet, overview, graphics, report, mounting layout or a page template	封面、概览、图形、报表、安装布局或页模板
 Covers	覆盖
@@ -707,7 +709,7 @@ Ctrl + click on the text opens it as well	按 Ctrl + 单击文本也可将其打
 Ctrl+A	Ctrl+A
 Current at maximum power	最大功率点电流
 Current passes through	电流通过
-Current-carrying capacity: {} × IEC 60204-1, table 6	载流量：{} × IEC 60204-1，表 6
+Current-carrying capacity: {} × IEC 60204-1, table 6; above 120 mm² IEC 60364-5-52, tables B.52.4 and B.52.5	载流量：{} × IEC 60204-1，表 6；120 mm² 以上为 IEC 60364-5-52，表 B.52.4 和 B.52.5
 Current: {} A	电流：{} A
 Customer rule sets	客户规则集
 Customer, plant or standard	客户、工厂或标准
@@ -783,6 +785,7 @@ Delete the group	删除组
 Delete the layer; its items move to the default layer	删除图层；其元素将移到默认图层
 Delete the property and all its values	删除该属性及其所有值
 Delete the symbol {}?	删除符号 {}?
+Delete this view	删除此视图
 Delete this workspace	删除此工作区
 Delete variant	删除变体
 Delete zone	删除安装区
@@ -1742,7 +1745,6 @@ Names: letter (identifying letters), n (counter), page, column and row (where th
 Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	名称：letter（标识字母）、n（计数器）、page、column 和 row（主功能所在位置），用 & 连接
 Navigators	导航器
 Neutral exchange file…	中性交换文件…
-New	新建
 New block	新建块
 New cable	新建电缆
 New change request	新建变更请求
@@ -1870,6 +1872,7 @@ No report pages to output	没有要输出的报表页
 No revision yet. Changes are tracked from the first revision on.	尚无修订。从第一个修订开始跟踪更改。
 No rooms: draw the rooms in the layout space and place luminaires on their ceilings	没有房间：请在布局空间中绘制房间，并在其天花板上放置灯具
 No routed wires: place the devices in the panel layout.	没有已布线的导线：请在安装板布局中放置设备。
+No saved views yet.	尚无保存的视图。
 No saved workspaces yet.	尚无保存的工作区。
 No segments yet: add one, or import a CSV / Excel file.	尚无规划段：请添加一个，或导入 CSV / Excel 文件。
 No segments yet: draw them in the plant layout.	尚无布线段：请在工厂布局中绘制。
@@ -2208,7 +2211,7 @@ Placeholders	占位符
 Placeholders are filled, e.g. a link with {project} and {page}	会填入占位符，例如含 {project} 和 {page} 的链接
 Placeholders like {MOTOR} in tags, texts and function texts are filled in when inserting.	标识符、文本和功能文本中的占位符（如 {MOTOR}）将在插入时填充。
 Placeholders: {n} counter (counted per value of the rest), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Without {n}, connections with the same text share the number.	占位符：{n} 计数器（按其余文本的每个值分别计数）、{page}、{column}、{row}、{potential}、{kind}、{color}、{cross_section}。不含 {n} 时，文本相同的连接共用同一编号。
-Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	占位符: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}
+Placeholders: {ref}, {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}	占位符: {ref}, {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}
 Placement schemes	放置方案
 Places	位置数
 Placing symbols	放置符号
@@ -2611,6 +2614,7 @@ Save the box content as the macro in the library	将边框内容另存为库中�
 Save to project server	保存到项目服务器
 Save to project server: {}	保存到项目服务器：{}
 Save to project server: {} – the connection is lost, saving tries again	保存到项目服务器：{} – 连接已断开，保存将重试
+Save view	保存视图
 Save workspace	保存工作区
 Save workspace…	保存工作区…
 Saved in the browser	已保存在浏览器中
@@ -2618,6 +2622,7 @@ Saved in {}, where the command line finds it too	已保存到 {}，命令行也�
 Saved the properties of {} (revision {})	已保存 {} 的属性（修订 {}）
 Saved to	保存位置
 Saved to the project server (revision {})	已保存到项目服务器（修订 {}）
+Saved views	已保存的视图
 Saved workspaces	已保存的工作区
 Saves a copy of the project under another name: the whole project, without reports, the header data only or the header data with the interactive pages	以另一个名称保存项目副本：整个项目、不含报表、仅表头数据或表头数据及交互式页
 Saves the layers with their settings as a settings scheme for other projects	将图层及其设置保存为设置方案，供其他项目使用
@@ -3036,6 +3041,7 @@ The band of 500 mm around the task area, as far as it lies in the room	任务区
 The browser cannot store the project any more, and it is not tried again: the changes are only in the memory of this page. Keep it open and use Save, which downloads the project as a file.	浏览器无法再保存项目，也不会重试：更改仅保存在本页面的内存中。请保持页面打开，并使用“保存”，它会将项目下载为文件。
 The browser keeps no settings file: the environment keeps the program default.	浏览器没有设置文件：环境保持程序默认值。
 The browser keeps no settings file: the name and the recent projects keep the program default; the number of undo steps comes from the project or the program default.	浏览器不保存设置文件：名称和最近的项目保持程序默认值；撤销步数来自项目或程序默认值。
+The cable whose shield this symbol connects	此符号连接其屏蔽的电缆
 The change request is gone	变更请求已不存在
 The changes are written in English.	更改内容用英文编写。
 The check failed: {}	检查失败：{}
@@ -3256,7 +3262,6 @@ The share of the light the glass lets through (light transmittance)	玻璃透过
 The share of the light the slats reflect	叶片反射的光线占比
 The share of the opening its frame and bars take	框架和格栅占开口的比例
 The share of the working plane where the daylight alone is enough in at least half of the hours of use	工作面上仅靠日光在至少一半使用小时内就足够的占比
-The short and long names of the manufacturers and suppliers	制造商和供应商的简称和全称
 The side of {} is open	{} 的侧面是开放的
 The standard {} has a macro of this name: that one is inserted.	标准 {} 中有同名的宏：插入的是该宏。
 The standard {} has a template of this name: choose another name	标准 {} 已有同名模板：请换一个名称
@@ -3361,6 +3366,7 @@ Trust and start	信任并启动
 Trust it only if you know who made it. It is then kept for the next sessions; another version of it asks again.	仅当您知道是谁制作的时才信任它。之后它会为以后的会话保留；其他版本会再次询问。
 Trust this plugin?	信任此插件？
 Try again	重试
+Turn	旋转
 Turn about the vertical, counter-clockwise seen from above (90 °: the fronts face to the right)	绕垂直轴旋转，从上方看为逆时针（90 °：正面朝右）
 Turn along a vertical conductor	沿垂直导线旋转
 Turn on when the window has a black edge and clicks land beside the mouse pointer: some graphics drivers draw a window without the title bar of the system shifted	当窗口有黑边且点击位置偏离鼠标指针时开启：某些显卡驱动会将没有系统标题栏的窗口绘制在错误的位置

@@ -95,7 +95,7 @@ pub fn project(w: &Wizard, plan: &Plan, parts: &[Part]) -> Project {
         page(&mut prj, layout, i + 1, &tr_fmt!("Mounting layout {}", name), PageKind::Mounting(*id), "");
     }
     crate::sections::sort_pages(&mut prj);
-    crate::sizing::size_wires(&mut prj);
+    crate::sizing::size_wires(&mut prj, crate::shortcircuit::rated_bars);
     number_wires(&mut prj);
     prj.normalize();
     prj

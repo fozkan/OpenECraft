@@ -3,7 +3,7 @@
 //! (the dialogs of a new project) or its property [`UNITS`] says `in`.
 
 use crate::model::panel::LayoutUnits;
-use crate::model::Project;
+use crate::model::{Dimension, Project};
 use crate::properties::{self, Object};
 use openecraft_i18n::tr;
 
@@ -25,6 +25,14 @@ pub fn dimension_units(prj: &Project, scale: f32) -> (f32, &'static str, u8) {
     } else {
         (scale, "", 0)
     }
+}
+
+/// A new dimension on a page of drawing scale `scale`, without its points: the units of the
+/// project and its settings for new dimensions.
+pub fn new_dimension(prj: &Project, scale: f32) -> Dimension {
+    let (scale, unit, decimals) = dimension_units(prj, scale);
+    let decimals = crate::settings::dimension_decimals(prj).unwrap_or(decimals);
+    Dimension { scale, unit: unit.into(), decimals, end: crate::settings::dimension_end(prj), ..Default::default() }
 }
 
 /// Takes up the US conventions: lengths in inches, the NFPA symbols in front of the others and

@@ -25,7 +25,7 @@ Add language	Sprache hinzufügen	Ajouter une langue	Añadir idioma
 Add marked parts to the parts database ({})	Markierte Artikel in die Artikeldatenbank übernehmen ({})	Ajouter les articles marqués à la base d'articles ({})	Añadir los artículos marcados a la base de datos de artículos ({})
 Add restricted area	Sperrfläche hinzufügen	Ajouter une zone interdite	Añadir zona restringida
 Add to the parts database	In die Artikeldatenbank übernehmen	Ajouter à la base d'articles	Añadir a la base de datos de artículos
-Added or changed by you	Von Ihnen hinzugefügt oder geändert	Ajouté ou modifié par vous	Añadido o modificado por usted
+Added or changed	Hinzugefügt oder geändert	Ajouté ou modifié	Añadido o modificado
 Adds the macros of the file to the macro library	Fügt die Makros der Datei der Makrobibliothek hinzu	Ajoute les macros du fichier à la bibliothèque de macros	Añade las macros del archivo a la biblioteca de macros
 After a successful connection test, save the token securely for OpenECraft and MCP under this user of the computer.	Nach erfolgreichem Verbindungstest den Token für OpenECraft und MCP unter diesem Benutzer des Computers sicher speichern.	Après un test de connexion réussi, enregistrer le jeton en toute sécurité pour OpenECraft et MCP sous cet utilisateur de l'ordinateur.	Tras una prueba de conexión correcta, guardar el token de forma segura para OpenECraft y MCP con este usuario del equipo.
 All parts are up to date	Alle Artikel sind aktuell	Tous les articles sont à jour	Todos los artículos están actualizados
@@ -56,7 +56,6 @@ Connection sizes	Anschlussgrößen	Tailles des raccordements	Tamaños de conexi�
 Copy report	Bericht kopieren	Copier le rapport	Copiar el informe
 Copy screenshot	Bildschirmfoto kopieren	Copier la capture d'écran	Copiar la captura de pantalla
 Copy symbols into the part	Symbole in den Artikel kopieren	Copier les symboles dans l'article	Copiar los símbolos al artículo
-Corner radius	Eckenradius	Rayon d'angle	Radio de esquina
 Could not save the screenshot: {}	Das Bildschirmfoto konnte nicht gespeichert werden: {}	Impossible d'enregistrer la capture d'écran : {}	No se pudo guardar la captura de pantalla: {}
 Create from the 3D model	Aus dem 3D-Modell erzeugen	Créer à partir du modèle 3D	Crear a partir del modelo 3D
 Cut-out	Ausschnitt	Découpe	Recorte
@@ -193,8 +192,10 @@ Save the file	Datei speichern	Enregistrer le fichier	Guardar el archivo
 Saved Data Portal token removed	Gespeichertes Data-Portal-Token entfernt	Jeton Data Portal enregistré supprimé	Token de Data Portal guardado eliminado
 Saved part {}	Artikel {} gespeichert	Article {} enregistré	Artículo {} guardado
 Saved the library {}	Bibliothek {} gespeichert	Bibliothèque {} enregistrée	Biblioteca {} guardada
+Saved the manufacturers	Hersteller gespeichert	Fabricants enregistrés	Fabricantes guardados
 Saves the sign-in securely for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Speichert die Anmeldung sicher für diesen Benutzer des Computers; OpenECraft, die Befehlszeile und MCP verwenden sie. Abmelden entfernt sie.	Enregistre la connexion de façon sécurisée pour cet utilisateur de l'ordinateur ; OpenECraft, la ligne de commande et MCP l'utilisent. La déconnexion la supprime.	Guarda el inicio de sesión de forma segura para este usuario del equipo; OpenECraft, la línea de comandos y MCP lo usan. Cerrar la sesión lo elimina.
 Saving favorites…	Favoriten werden gespeichert…	Enregistrement des favoris…	Guardando favoritos…
+Saving the manufacturers…	Hersteller werden gespeichert …	Enregistrement des fabricants…	Guardando los fabricantes…
 Saving {}…	{} wird gespeichert …	Enregistrement de {}…	Guardando {}…
 Scale to the width of the part	Auf die Breite des Artikels skalieren	Mettre à l'échelle de la largeur de l'article	Escalar al ancho del artículo
 Scale ×	Maßstab ×	Échelle ×	Escala ×
@@ -248,6 +249,7 @@ The parts server has no library {} yet	Der Artikelserver hat noch keine Biblioth
 The privacy policy of OpenECraft has the details: {}	Einzelheiten stehen in der Datenschutzerklärung von OpenECraft: {}	La politique de confidentialité d'OpenECraft donne les détails : {}	La política de privacidad de OpenECraft contiene los detalles: {}
 The project does not have this symbol yet: place the variant first	Das Projekt hat dieses Symbol noch nicht: zuerst die Variante platzieren	Le projet n'a pas encore ce symbole : placer d'abord la variante	El proyecto aún no tiene este símbolo: coloque primero la variante
 The report includes the version, the system and counts of what the open project holds, but no project contents. Review the details before sharing them.	Der Bericht enthält die Version, das System und Anzahlen dessen, was das offene Projekt enthält, aber keine Projektinhalte. Prüfen Sie die Angaben, bevor Sie sie teilen.	Le rapport contient la version, le système et le nombre d'éléments du projet ouvert, mais aucun contenu du projet. Vérifiez les détails avant de les partager.	El informe incluye la versión, el sistema y cuántos elementos contiene el proyecto abierto, pero ningún contenido del proyecto. Revise los detalles antes de compartirlos.
+The saved view chosen for Home	Die für Start gewählte gespeicherte Ansicht	La vue enregistrée choisie pour Accueil	La vista guardada elegida para Inicio
 The screenshot is not attached by itself: copy or save it, then add it to the GitHub issue form.	Das Bildschirmfoto wird nicht von selbst angehängt: Kopieren oder speichern Sie es und fügen Sie es dann in das GitHub-Formular ein.	La capture d'écran n'est pas jointe d'elle-même : copiez-la ou enregistrez-la, puis ajoutez-la au formulaire de ticket GitHub.	La captura de pantalla no se adjunta sola: cópiela o guárdela y luego añádala al formulario de incidencia de GitHub.
 The short name is missing.	Der Kurzname fehlt.	Le nom court manque.	Falta el nombre corto.
 The successor is not in this parts list	Der Nachfolger ist nicht in dieser Artikelliste	Le successeur n'est pas dans cette liste d'articles	El sucesor no está en esta lista de artículos

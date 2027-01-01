@@ -412,6 +412,7 @@ Rail standoff	레일 스페이서
 Rails	레일
 Reactor	반응기
 Read only: sign in with a user who may change parts of this manufacturer	읽기 전용: 이 제조업체의 부품을 변경할 수 있는 사용자로 로그인하십시오
+Read only: sign in with a user who may change the catalogs of every manufacturer	읽기 전용: 모든 제조사의 카탈로그를 변경할 수 있는 사용자로 로그인하세요
 Read parts	부품 읽기
 Reader	읽기 사용자
 Readers keep favorites, manufacturers maintain the parts and catalogs of their manufacturer, editors all parts, administrators also the users.	읽기 사용자는 즐겨찾기를 유지하고, 제조업체는 자사의 부품과 카탈로그를, 편집자는 모든 부품을, 관리자는 사용자까지 관리합니다.
@@ -581,6 +582,7 @@ The upload is finished	업로드가 완료되었습니다
 The users with their role, manufacturer, groups and last sign-in, without passwords.	역할, 제조업체, 그룹 및 마지막 로그인이 포함된 사용자입니다(암호 제외).
 Thermometers	온도계
 Thermostat valves	서모스탯 밸브
+This server is of an older version and uses the built-in manufacturers.	이 서버는 이전 버전이며 기본 제조사를 사용합니다.
 This user name cannot be used	이 사용자 이름은 사용할 수 없습니다
 This user name is taken	이 사용자 이름은 이미 사용 중입니다
 Three-phase motor	3상 모터

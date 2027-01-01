@@ -62,7 +62,7 @@ fn circuit(random: &mut Random) -> Project {
 fn told(prj: &Project, one_by_one: bool) -> BTreeSet<String> {
     let (nl, open) = (Netlist::build(prj, true), Netlist::build(prj, false));
     ONE_BY_ONE.set(one_by_one);
-    let found = loading(prj, &nl, &open, &crate::netlist::cored(prj, &nl, &open), false);
+    let found = loading(prj, &nl, &open, &crate::netlist::cored(prj, &nl, &open), &[], false);
     ONE_BY_ONE.set(false);
     let texts: Vec<String> = found.unknown.iter().chain(&found.devices).map(|x| x.0.text()).collect();
     let mut out: BTreeSet<String> = found.thin.iter().map(|o| o.device.clone()).collect();

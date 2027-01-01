@@ -9,7 +9,7 @@ use crate::fsys::{FileSystem, MemoryFs};
 use crate::zip::{read_zip, ZipWriter};
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_parts::portal::Catalog;
-use openecraft_parts::Part;
+use openecraft_parts::{Manufacturers, Part};
 use serde::Deserialize;
 use std::path::{Path, PathBuf};
 
@@ -57,9 +57,10 @@ struct Head {
 }
 
 impl Unpacked {
-    /// The findings of the quality gate over the folder ([`parts_folder::check`]).
-    pub fn check(&self, shared: bool) -> Vec<FileFinding> {
-        parts_folder::check(&self.fs, &self.dir, shared)
+    /// The findings of the quality gate over the folder ([`parts_folder::check`]), with the
+    /// manufacturers of the parts database it is imported into.
+    pub fn check(&self, shared: bool, makers: &Manufacturers) -> Vec<FileFinding> {
+        parts_folder::check_with(&self.fs, &self.dir, shared, makers)
     }
 
     /// The catalog of its `catalog.json`; none without one or when it does not read.

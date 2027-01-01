@@ -111,6 +111,14 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   or `history/` is taken only when it leads to a file the copy takes from these folders
   anyway: a link to a folder, out of the project folder or to nothing is left out, and
   the answer names it in `left_out`. The same holds for an archive.
+- **Archiving and restoring**: `archive_project --path <file>.oecz` takes a `--scope` like a copy (`full`, `without_reports`,
+  `header`, `interactive`); an archive of a part says so and is a project of its own. `archive_info --path <file>.oecz
+  --folder <folder>` lists, without writing anything, which files restoring the archive there would replace, remove,
+  add or leave as they are. `restore_archive --path <file>.oecz --folder <folder>` restores it as a project folder into a new
+  or empty folder; over a project only with `--replace`, which first moves that project beside the folder as
+  `<folder>.before-restore-<date>.bak`. A folder with other files, a git repository or a project that is open is refused, and an
+  AI agent replaces no project. The answer has every message of the run. In the editor: *Project management › Archive and version ›
+  Restore archive…*.
 - **Rescuing a project**: `rescue_project` saves a copy of a project that cannot be saved
   or opened because it holds numbers no file can hold (NaN, infinity, too large for the
   field). `--path <file>` names a project file, archive or project folder that cannot be
@@ -136,6 +144,13 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   Only `copy_project --name` refuses such a name, with a list of the characters.
 - **Creator and date of a new project**: `new_project` now also takes `--creator` and
   `--date`; left empty, those of the template stay.
+- **Manufacturers**: `--parts_database <folder or file>` names a parts folder or a JSON parts
+  database whose [list of manufacturers](features/parts.md) `import_project` and
+  `import_eplan_symbols` use, for example `import_project --path plant.epj --parts_database
+  D:\parts`. Without it they use the list of the parts server named with `--server`, else the
+  built-in names; when that server does not answer, they use the built-in names and say so in
+  `manufacturers_error`. `check_parts` uses the list of the folder or file it checks, `import`
+  and the export to EPLAN that of the server.
 - **Project templates**: `list_project_templates` lists the bundled templates and those of
   the templates folder (`--templates <folder>`, `OPENECRAFT_TEMPLATES`, otherwise
   `OpenECraft/data/templates` in the data folder of the user, which the editor uses

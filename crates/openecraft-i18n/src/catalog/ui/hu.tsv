@@ -20,7 +20,7 @@ Add language	Nyelv hozzáadása
 Add marked parts to the parts database ({})	Megjelölt alkatrészek felvétele az alkatrész-adatbázisba ({})
 Add restricted area	Tiltott terület hozzáadása
 Add to the parts database	Felvétel az alkatrész-adatbázisba
-Added or changed by you	Ön adta hozzá vagy módosította
+Added or changed	Hozzáadva vagy módosítva
 Adds the macros of the file to the macro library	Hozzáadja a fájl makróit a makrókönyvtárhoz
 All parts are up to date	Minden alkatrész naprakész
 Already in the parts database	Már szerepel az alkatrész-adatbázisban
@@ -44,7 +44,6 @@ Connection sizes	Csatlakozási méretek
 Copy report	Jelentés másolása
 Copy screenshot	Képernyőkép másolása
 Copy symbols into the part	Szimbólumok másolása az alkatrészbe
-Corner radius	Sarokrádiusz
 Could not save the screenshot: {}	A képernyőkép nem menthető: {}
 Create from the 3D model	Létrehozás a 3D-modellből
 Cut-out	Kivágás
@@ -161,8 +160,10 @@ Save screenshot…	Képernyőkép mentése…
 Save the file	A fájl mentése
 Saved part {}	A(z) {} alkatrész mentve
 Saved the library {}	{} könyvtár mentve
+Saved the manufacturers	Gyártók mentve
 Saves the sign-in securely for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Biztonságosan menti a bejelentkezést a számítógép e felhasználójához; az OpenECraft, a parancssor és az MCP használja. A kijelentkezés törli.
 Saving favorites…	Kedvencek mentése…
+Saving the manufacturers…	Gyártók mentése…
 Saving {}…	{} mentése…
 Scale to the width of the part	Méretezés a cikk szélességére
 Scale ×	Lépték ×

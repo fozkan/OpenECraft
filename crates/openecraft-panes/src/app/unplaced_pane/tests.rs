@@ -191,3 +191,22 @@ fn a_view_chosen_shows_in_the_pane_and_the_insert_center_keeps_all_rows() {
     let shown: Vec<&String> = pane.chosen.iter().flatten().flat_map(|g| &g.1).map(|u| &u.1.tag).collect();
     assert!(!shown.is_empty() && shown.len() < all.len() && shown.iter().all(|t| !t.is_empty()), "{shown:?} of {}", all.len());
 }
+
+#[test]
+fn potentials_are_listed_without_a_level_that_has_no_name() {
+    let mut prj = Project::default();
+    prj.potentials.push(openecraft_core::model::potentials::PotentialDef { name: "L7".into(), ..Default::default() });
+    let mut s = Session::new(prj, None);
+    let (mut pane, db) = (UnplacedPane::default(), PartsDb::default());
+    let ctx = egui::Context::default();
+    let mut texts = Vec::new();
+    for _ in 0..4 {
+        pane.update(&mut s, &plugins(), &PaneViews::default(), &db);
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(400.0, 600.0))), ..Default::default() };
+        let out = ctx.run_ui(input, |ui| _ = pane.ui(ui, &s, &db, &[]));
+        texts = out.shapes.iter().filter_map(|s| if let egui::Shape::Text(t) = &s.shape { Some(t.galley.text().to_string()) } else { None }).collect();
+        out.drop_without_applying_deltas();
+    }
+    assert!(texts.iter().any(|t| t == "L7"), "{texts:?}");
+    assert!(!texts.iter().any(|t| t.trim() == "(1)"), "{texts:?}");
+}

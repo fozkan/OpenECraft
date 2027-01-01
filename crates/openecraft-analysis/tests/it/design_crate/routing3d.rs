@@ -361,11 +361,21 @@ fn cables_through_one_entry_flange_go_through_it_side_by_side() {
     assert_eq!(glands.slot(&prj, &flange, 25.0, at, [200.0, 0.0, 0.0]), [70.0, 0.0, 0.0]);
     assert_eq!(glands.slot(&prj, &gland, 20.0, at, heading), [0.0; 3]);
     assert_eq!(glands.slot(&prj, &gland, 20.0, at, heading), [0.0; 3]);
-    // The two supply cables of example 14 (56 mm thick) come up through one flange side
-    // by side, each below its terminals.
-    let an = Analysis::build(&openecraft_core::sample::example("industrial_main_distribution").unwrap());
+    // The two supply cables of example 14 come up through one flange side by side, each
+    // at the place nearer to its own terminals.
+    let prj = openecraft_core::sample::example("industrial_main_distribution").unwrap();
+    let an = Analysis::build(&prj);
     let through = |key: &str| an.routing.item(key).unwrap().ends.iter().find(|e| e.tag.contains("+HAK")).and_then(|e| e.point).unwrap();
-    assert!(through("=GRID-W1")[0] < 100.0 && through("=GRID-W2")[0] > 200.0, "{:?} {:?}", through("=GRID-W1"), through("=GRID-W2"));
+    let (w1, w2) = (through("=GRID-W1")[0], through("=GRID-W2")[0]);
+    let terminals = |tag: &str| {
+        let (e, it) = prj.layout.enclosures.iter().find_map(|e| Some((e, e.items.iter().find(|i| i.tag == tag)?))).unwrap();
+        let (lo, hi) = panel::item_box(e, it);
+        (lo[0] + hi[0]) / 2.0
+    };
+    let (x1, x2) = (terminals("=GRID+HV1-X01"), terminals("=GRID+HV1-X02"));
+    assert!((w1 - x1).abs() < (w1 - x2).abs() && (w2 - x2).abs() < (w2 - x1).abs(), "{w1} {w2}, terminals at {x1} {x2}");
+    let thick = |tag: &str| cable_diameter(prj.cables.iter().find(|c| c.tag == tag).unwrap());
+    assert!(w2 - w1 >= (thick("=GRID-W1") + thick("=GRID-W2")) / 2.0, "{w1} {w2}");
 }
 
 #[test]
@@ -933,7 +943,7 @@ fn wires_without_a_way_do_not_hold_up_the_check() {
     let start = std::time::Instant::now();
     let an = Analysis::build(&prj);
     let time = start.elapsed();
-    assert_eq!((an.routing.items.len(), an.routing.items.iter().filter(|i| !i.routed()).count()), (139, 6));
+    assert_eq!((an.routing.items.len(), an.routing.items.iter().filter(|i| !i.routed()).count()), (139, 7));
     let limit = openecraft_base::timing::limit(std::time::Duration::from_secs(60));
     assert!(time < limit, "{time:?}");
 }

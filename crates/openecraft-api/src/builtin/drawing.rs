@@ -21,7 +21,7 @@ use openecraft_core::symlib::{Order, Symbols};
 use openecraft_core::arrange::{self, Align};
 use openecraft_core::netlist::junctions;
 use openecraft_core::store::library_sync::macro_diff;
-use openecraft_core::{cabledef, conndef, flow, graphics, macro_boxes, placement_ops, placing, render, representation, routing, symbol_inputs, translation};
+use openecraft_core::{cabledef, conndef, flow, graphics, macro_boxes, placement_ops, placing, render, representation, routing, shield_point, symbol_inputs, translation};
 use openecraft_core::macro_class::{components, MacroClassExt};
 use openecraft_core::macros::{self, MacroExt, MacroKind, MacroLibrary};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
@@ -61,6 +61,7 @@ const SHAPE_LAYER: Param = optional("layer", Kind::Str, tr_const!("Layer name, a
 pub const EPLAN_SYMBOLS: Param = optional("symbols", Kind::Str, tr_const!("Symbols to read from the project export, separated by commas: library/number/variant, or library/number for all its variants; without it the masters its parts' macros could not map that the project has no definition of"));
 pub const EPLAN_REFRESH: Param = optional("refresh", Kind::Bool, tr_const!("Without symbols: also read the project's definitions again, replacing them"));
 
+mod dimensions;
 mod texts;
 use texts::{copy_text_settings, format_text, list_text_fields, move_text, reset_text};
 
@@ -754,6 +755,59 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             SHAPE_LAYER,
         ],
         run: |c, a| on_its_page!(c, a, update_shape),
+    },
+    CtxSpec {
+        name: "list_dimensions",
+        help: tr_const!("Lists the dimensions drawn on a page with what they measure and show"),
+        params: &[PAGE],
+        run: |c, a| dimensions::list(c.project(), a),
+    },
+    CtxSpec {
+        name: "add_dimension",
+        help: tr_const!("Draws a dimension on a page: a distance between two points, a chain of distances between more points, a radius, a diameter or an angle; returns the dimensions with their ids"),
+        params: &[
+            PAGE,
+            optional("kind", Kind::Str, tr_const!("What is measured: aligned (the default), horizontal, vertical, radius, diameter or angle")),
+            param("points", Kind::Points, tr_const!("Points [x, y] in mm: two or more of a distance; the centre and a point on the circle; the corner of an angle and a point on each leg")),
+            optional("chain", Kind::Str, tr_const!("How more than two points are measured: continued (each from the one before, in one line; the default) or baseline (each from the first, line above line)")),
+            dimensions::OFFSET,
+            optional("spacing", Kind::Num, tr_const!("Distance between the lines of a baseline chain in mm, by default the setting project.dimension_spacing, else 7")),
+            dimensions::TEXT,
+            dimensions::PREFIX,
+            dimensions::SUFFIX,
+            dimensions::END,
+            dimensions::SCALE,
+            dimensions::DECIMALS,
+            dimensions::UNIT,
+            dimensions::LAYER,
+        ],
+        run: |c, a| {
+            let f = dimensions::add;
+            on_its_page!(c, a, f)
+        },
+    },
+    CtxSpec {
+        name: "update_dimension",
+        help: tr_const!("Changes a dimension drawn on a page (only the given properties)"),
+        params: &[
+            PAGE,
+            param("id", Kind::Int, tr_const!("Item id")),
+            optional("kind", Kind::Str, tr_const!("Another direction of a distance (aligned, horizontal, vertical), or radius or diameter of a circle")),
+            optional("points", Kind::Points, tr_const!("The points of the dimension as in add_dimension, all of them")),
+            dimensions::OFFSET,
+            dimensions::TEXT,
+            dimensions::PREFIX,
+            dimensions::SUFFIX,
+            dimensions::END,
+            dimensions::SCALE,
+            dimensions::DECIMALS,
+            dimensions::UNIT,
+            dimensions::LAYER,
+        ],
+        run: |c, a| {
+            let f = dimensions::update;
+            on_its_page!(c, a, f)
+        },
     },
     CtxSpec {
         name: "move_layer",
@@ -1590,7 +1644,9 @@ fn place_symbol_at(prj: &mut Project, a: &Args, pos: P) -> Result<Value, String>
     let tag = tag.as_deref();
     let ctx = tag.map(|tag| PlaceCtx::of_tag(&def, tag)).unwrap_or_default();
     let mut sym = ops::new_symbol(prj, i, &ctx, &def, pos, new.rot, new.mirror);
-    if let Some(tag) = tag.filter(|_| def.func.has_tag()) {
+    // A shield point takes its cable once it is placed.
+    let cable = tag.filter(|_| sym.is_shield_point());
+    if let Some(tag) = tag.filter(|_| def.func.has_tag() && cable.is_none()) {
         if def.func == Func::Connection && sym.tag != tag {
             sym.pins = vec![openecraft_core::device_boxes::next_designation(prj, tag)];
         }
@@ -1605,6 +1661,10 @@ fn place_symbol_at(prj: &mut Project, a: &Args, pos: P) -> Result<Value, String>
     let plc_tag = def.plc_channel.as_ref().map(|_| sym.tag.clone());
     let (id, tag) = (sym.id, sym.tag.clone());
     prj.pages[i].symbols.push(sym);
+    if let Some(Err(e)) = cable.map(|cable| shield_point::choose(prj, id, cable, None)) {
+        prj.pages[i].symbols.pop();
+        return Err(e);
+    }
     // A new terminal with a level (7@2) takes nothing over from the number it was placed with.
     if let Some(key) = a.str("label").filter(|l| terminal && openecraft_core::strips::parse_key(l).1.is_some()) {
         if let Err(e) = panel::refitting(prj, &tag, |prj| openecraft_core::strips::set_key_of_new(prj, &tag, id, key)) {

@@ -4,7 +4,7 @@
 
 use openecraft_parts::api::{ServerInfo, UserUpdate};
 use openecraft_parts::portal::{catalog_id, Catalog, HistoryEntry, Role, User};
-use openecraft_parts::{natural_cmp, unique_number, Part, PartsDb};
+use openecraft_parts::{natural_cmp, unique_number, Manufacturers, Part, PartsDb};
 use openecraft_edz::EdzFile;
 use openecraft_ui::client::Reply;
 
@@ -69,6 +69,11 @@ pub struct Session {
     pub catalog: Option<CatalogDraft>,
     pub users: Vec<User>,
     pub user: Option<UserDraft>,
+    /// The manufacturers of the server, and as they are being edited.
+    pub makers: Manufacturers,
+    pub makers_draft: Manufacturers,
+    /// The server keeps a list of the manufacturers: not one of an older version.
+    pub makers_kept: bool,
     /// Changes of the open part (loaded on request).
     pub history: Option<(String, Vec<HistoryEntry>)>,
     /// Files of an EDZ file being uploaded, stored with their parts once the parts are.
@@ -110,7 +115,7 @@ impl Session {
     /// Part-number consistency of the draft. A server of one's own only warns: the part
     /// can still be saved. A server of the shared parts refuses the same findings.
     pub fn consistency_findings(&self) -> Vec<openecraft_parts::quality::Finding> {
-        self.draft.as_ref().map(|d| openecraft_parts::quality::consistency(&d.part, false)).unwrap_or_default()
+        self.draft.as_ref().map(|d| openecraft_parts::quality::consistency(&d.part, false, &self.makers)).unwrap_or_default()
     }
 
     /// Why the draft cannot be saved, if it cannot.
@@ -179,7 +184,19 @@ impl Session {
 
     /// All parts as a parts database (export).
     pub fn database(&self) -> PartsDb {
-        PartsDb::new(self.parts.clone())
+        let mut db = PartsDb::new(self.parts.clone());
+        db.manufacturers = self.makers.clone();
+        db
+    }
+
+    /// True if the list of the manufacturers has changes that are not on the server.
+    pub fn makers_dirty(&self) -> bool {
+        self.makers_draft != self.makers
+    }
+
+    /// True if the caller may change the list of the manufacturers of the server.
+    pub fn may_change_makers(&self, info: Option<&ServerInfo>) -> bool {
+        self.makers_kept && info.is_some_and(ServerInfo::may_edit_manufacturers)
     }
 
     /// Opens a server catalog, or starts a new one (`None`) for `manufacturer`.
@@ -255,12 +272,12 @@ impl Session {
     /// for its upload.
     pub fn import_package(&mut self, path: &str, bytes: &[u8]) -> Result<Vec<Part>, String> {
         let edz = if openecraft_edz::package::is_zip(bytes) {
-            openecraft_edz::zipped::read(bytes, Some(openecraft_step::parse_step_without), &[], &openecraft_parts::BUILT_IN)?
+            openecraft_edz::zipped::read(bytes, Some(openecraft_step::parse_step_without), &[], &self.makers)?
         } else {
-            openecraft_edz::folder::read_file(std::path::Path::new(path), bytes)?
+            openecraft_edz::folder::read_with_library(std::path::Path::new(path), bytes, &[], &self.makers)?
         };
         let shipped: Vec<Part> = openecraft_parts::bundled::all().unwrap_or_default().into_iter().flat_map(|b| b.parts).collect();
-        let merged = openecraft_parts::merge::merge_imported(edz.parts, self.parts.iter().chain(&shipped));
+        let merged = openecraft_parts::merge::merge_imported_with(edz.parts, self.parts.iter().chain(&shipped), &self.makers);
         let (files, skipped): (Vec<EdzFile>, Vec<EdzFile>) = edz.files.into_iter().map(|mut f| {
             f.part = merged.number_of(&f.part).to_string();
             f
@@ -352,6 +369,20 @@ impl Session {
                 if self.catalog.as_ref().is_some_and(|d| d.original.as_ref() == Some(id)) {
                     self.catalog = None;
                 }
+                None
+            }
+            Reply::Manufacturers(Ok(list)) => {
+                // Unsaved changes stay, on top of what others changed meanwhile.
+                let mut draft = list.clone().unwrap_or_default();
+                draft.take_changes(&self.makers, &self.makers_draft);
+                self.makers = list.clone().unwrap_or_default();
+                self.makers_draft = draft;
+                self.makers_kept = list.is_some();
+                None
+            }
+            Reply::ManufacturersSaved(Ok(list)) => {
+                self.makers = list.clone();
+                self.makers_draft = list.clone();
                 None
             }
             Reply::Users(Ok(list)) => {

@@ -139,7 +139,7 @@ pub fn read(text: &str) -> Result<Netlist, String> {
 fn node(prj: &Project, pin: crate::netlist::PinRef) -> Option<(String, String)> {
     let s = prj.pages.get(pin.page)?.symbols.get(pin.sym)?;
     let def = prj.symbol(&s.sym)?;
-    if !s.func(&def).has_tag() || s.tag.is_empty() || matches!(s.func(&def), Func::Overview) {
+    if !s.func(&def).has_tag() || s.tag.is_empty() || s.is_shield_point() || matches!(s.func(&def), Func::Overview) {
         return None;
     }
     let own = || s.pins.get(pin.pin).filter(|d| !d.trim().is_empty()).cloned().unwrap_or_else(|| (pin.pin + 1).to_string());

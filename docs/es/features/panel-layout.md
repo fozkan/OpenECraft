@@ -307,6 +307,19 @@ introducir tamaños y la vista 3D siguen en mm, la unidad en que se guarda.
 Comandos: `add_panel_dimension`, `edit_panel_dimension`, `delete_panel_dimension`,
 `list_panel_dimensions` y `set_layout_units`.
 
+*Espacio de montaje › Ver › Vistas guardadas* conserva vistas de la vista 3D en el proyecto:
+escriba un nombre y haga clic en *Guardar vista*. Una vista contiene su armario, la dirección
+y el lugar desde donde se mira y lo que *Mostrar* tiene activado; un clic en su nombre lo
+restablece todo. Con la estrella, *Inicio* del cubo de vistas lleva a esta vista mientras se
+muestra su armario.
+
+*Mostrar › Corte en 3D* abre la vista 3D por un plano: elija su eje en la parte inferior de la
+vista, arrastre el control deslizante y tome *Otro lado* para ver el resto. Lo cortado muestra
+su interior en rojo. Solo se hace clic en lo que queda. Una vista guardada conserva el corte.
+
+Comandos: `save_layout_view`, `set_layout_view`, `delete_layout_view` y
+`list_layout_views`.
+
 ## Comprobaciones de colisión y de límites
 
 Solapamientos, fuera de la placa, demasiado profundo para la envolvente incluida una
@@ -435,6 +448,18 @@ hoja bajo su centro y se hace a mano. La configuración para el fabricante de la
 envolvente (`export_enclosure_configuration`) lista las hojas (`door_leaves`) y, para
 todo lo que está en la puerta, su hoja y su posición en ella (`leaf`, `leaf_x`); la
 importación las vuelve a leer.
+
+Un recorte en el montaje es un rectángulo, redondo, un agujero rasgado, un hexágono o un octógono
+(*Forma* en sus propiedades). Un rectángulo puede tener un *Radio de esquina*, y todo recorte
+menos uno redondo un *Giro* alrededor de su centro; un hexágono y un octógono toman su medida
+*Entre caras*. La página de montaje, el patrón de taladrado, los datos NC y los programas
+muestran la forma; la vista 3D solo muestra el ancho y la altura. Las órdenes son
+`place_cutout` (por su centro) y `set_panel_item` (`shape`, `diameter`, `angle`, `radius`).
+
+Los recortes girados y los de esquinas redondeadas se fresan a lo largo de su contorno, con la
+herramienta más gruesa que entra en las esquinas; una punzonadora los mordisquea con un punzón
+redondo o toma el punzón rectangular del tamaño. Si todas las herramientas son demasiado
+gruesas para el radio de esquina, el plan y la comprobación dicen qué radio reciben.
 
 ## Cableado virtual y grados de llenado de las canaletas
 

@@ -1,6 +1,6 @@
 use openecraft_i18n::{tr, tr_fmt};
 use super::App;
-use openecraft_core::model::{ContactImageForm, ContactImagePlace, InterruptionMode, XrefPage, XrefStructure, DEFAULT_INTERRUPTION_TEXT};
+use openecraft_core::model::{ContactImageForm, ContactImagePlace, InterruptionMode, XrefPage, XrefStructure, DEFAULT_INTERRUPTION_TEXT, ISO_1219_INTERRUPTION_TEXT};
 use openecraft_core::references;
 use egui::RichText;
 pub(crate) use openecraft_panes::app::xref_ui::*;
@@ -67,8 +67,17 @@ impl App {
                     ui.add(openecraft_ui::ui_kit::text_field(ui, &mut x.interruption_text, 240.0))
                         .on_hover_text(tr("An interruption point can have its own in its property Cross reference text"));
                     ui.end_row();
+                    ui.label(tr("On fluid lines"));
+                    ui.horizontal(|ui| {
+                        ui.add(openecraft_ui::ui_kit::text_field(ui, &mut x.fluid_interruption_text, 240.0))
+                            .on_hover_text(tr("Of the points whose line reaches a fluid device; empty: as the other points"));
+                        if ui.button(tr("As in ISO 1219-2")).on_hover_text(tr("The name, the letter of the medium with the page of the counterpart, its row and column")).clicked() {
+                            x.fluid_interruption_text = ISO_1219_INTERRUPTION_TEXT.into();
+                        }
+                    });
+                    ui.end_row();
                 });
-                ui.label(RichText::new(tr("Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}")).small().weak());
+                ui.label(RichText::new(tr("Placeholders: {ref}, {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}")).small().weak());
                 let reference = format!("{}3{}2{}", x.prefix, x.separator, if x.row { format!("{}B", x.effective_row_separator()) } else { String::new() });
                 let sample = |name: &str| {
                     Some(match name {
@@ -79,11 +88,25 @@ impl App {
                         "device.short" => "-XD1".into(),
                         "pin" => "1".into(),
                         "label" => "L+".into(),
+                        "row" => "B".into(),
+                        "medium" => String::new(),
                         _ => return None,
                     })
                 };
                 let pattern = if x.interruption_text.trim().is_empty() { DEFAULT_INTERRUPTION_TEXT } else { x.interruption_text.as_str() };
                 ui.label(RichText::new(tr_fmt!("Example: {}", references::fill(pattern, sample))).monospace());
+                if !x.fluid_interruption_text.trim().is_empty() {
+                    let fluid = |name: &str| match name {
+                        "ref" => Some(format!("=HYD+C1{reference}")),
+                        "device" => Some("=PWR+C1-QM1".into()),
+                        "device.short" => Some("-QM1".into()),
+                        "pin" => Some("A".into()),
+                        "label" => Some("001".into()),
+                        "medium" => Some("H".into()),
+                        other => sample(other),
+                    };
+                    ui.label(RichText::new(tr_fmt!("Example: {}", references::fill(&x.fluid_interruption_text, fluid))).monospace());
+                }
             });
             openecraft_ui::ui_kit::card(ui, |ui| {
                 let mut image = !x.hide_contact_image;

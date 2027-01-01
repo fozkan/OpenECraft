@@ -11,6 +11,7 @@
 3D routing	Prowadzenie 3D
 3D view	Widok 3D
 A connection class needs a name	Klasa połączenia musi mieć nazwę
+A cutout needs a width and a height	Wycięcie wymaga szerokości i wysokości
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	Oprawa jest obliczana tylko na podstawie swojego strumienia świetlnego: podaj rozsył światła dla jej artykułu
 A motion named {} already exists	Ruch o nazwie {} już istnieje
 A routing path needs {} points at least	Ścieżka prowadzenia wymaga co najmniej {} punktów
@@ -148,6 +149,7 @@ Contact voltage UB (V)	Napięcie dotykowe UB (V)
 Contactor	Stycznik
 Contacts bounce when they close	Styki drgają przy zamykaniu
 Content	Zawartość
+Contents	Zawartość
 Control	Sterowanie
 Control voltage	Napięcie sterowania
 Controller	Sterownik
@@ -157,6 +159,7 @@ Copper bars	Szyny miedziane
 Core	Żyła
 Cores	Żyły
 Corner	Narożnik
+Corner radius	Promień narożnika
 Cost of running closer than the segregation distance	Koszt prowadzenia bliżej niż odległość separacji
 Count	Liczba
 Count once for the whole device or terminal strip	Licz raz dla całego aparatu lub listwy zaciskowej
@@ -482,6 +485,7 @@ Name of the template	Nazwa szablonu
 Name of the title block	Nazwa tabliczki rysunkowej
 Net	Sieć
 Never	Nigdy
+New	Nowy
 New accessory list	Nowa lista akcesoriów
 New group	Nowa grupa
 New installation	Nowa instalacja
@@ -954,6 +958,7 @@ The reference point of the plot has no latitude and longitude: the sun cannot be
 The required values are not reached	Wymagane wartości nie są osiągnięte
 The required values are reached	Wymagane wartości są osiągnięte
 The scheme needs a name	Schemat wymaga nazwy
+The short and long names of the manufacturers and suppliers	Skrócone i pełne nazwy producentów i dostawców
 The sign-in was cancelled	Logowanie zostało anulowane
 The symbol is placed in the project	Symbol jest używany w projekcie
 The template has no parameter {}	Szablon nie ma parametru {}

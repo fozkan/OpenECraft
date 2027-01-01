@@ -133,6 +133,15 @@ A line that shows the shield of its cable has a third grip, at the middle of the
 drag it to move the shield alone, for example along the wires past other labels.
 *Reset shield position* takes it back to the middle of the line.
 
+To connect a shield, for example to the terminal `-X1:PE`, place the symbol *Cable shield*
+(category black boxes) at each end where the shield is connected, choose the cable and its
+shield in its properties and wire its connection point. The connection list then shows
+`-W1:SH` to `-X1:PE`; the shield takes no core and is no device. All symbols of one shield
+have the same potential. The symbol stays with its shield when the cable is renamed; a copy
+has the shield of the copied cable, or none if the cable is not copied with it. The check
+reports a symbol without a cable or with a shield that is gone, and a shield drawn at other
+ends than those set for the cable.
+
 The properties of the line are in the order data, part and display: the data of its cable
 with function text and description, the part of the cable, chosen as in
 *Connections › Cables*, with its manufacturer, type number and description, and the
@@ -166,6 +175,8 @@ list `shown` of property keys, or both. `move_text` and `reset_text` with the fi
 cable, `set_properties` its function text (`cable.function_text`).
 With `shield`, `shield_dx` and `shield_dy`, `update_cable_definition` draws the shield and
 sets its distance from the middle of the line in mm.
+`set_shield_point` (`id` of the symbol, `cable`, optional `shield`) binds a *Cable shield* symbol;
+`place_symbol` with `cable_shield` and the cable as `tag` places it bound.
 
 A connection definition point on a wire sets
 number, colour and cross-section of the whole connection and the core of its wire; a

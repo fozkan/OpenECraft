@@ -665,3 +665,19 @@ fn what_a_mounting_layout_page_writes_is_one_undo_step() {
     session.undo();
     assert_eq!(project(&session), before);
 }
+
+#[test]
+fn a_shield_point_gets_its_cable_and_shield_in_one_step() {
+    let mut s = session();
+    let at = s.prj.pages.iter().position(|p| p.wires.iter().any(|w| w.cable == "-W1")).unwrap();
+    let mut prj = s.prj.clone();
+    let (id, shield) = (prj.new_id(), prj.new_id());
+    prj.cables.iter_mut().find(|c| c.tag == "-W1").unwrap().set_shielded(true, || shield);
+    prj.pages[at].symbols.push(SymbolInst { id, sym: openecraft_core::symbols::CABLE_SHIELD.into(), pins: vec!["SH".into()], ..Default::default() });
+    s = Session::new(prj, None);
+    let rev = s.history.rev;
+    step(&mut s, Step::ShieldPoint { symbol: id, cable: "-W1".into(), shield: None }).unwrap();
+    let point = s.prj.pages[at].symbols.iter().find(|x| x.id == id).unwrap();
+    assert_eq!((point.tag.as_str(), point.shield, s.history.rev), ("-W1", shield, rev + 1));
+    assert!(step(&mut s, Step::ShieldPoint { symbol: id, cable: "-W99".into(), shield: None }).is_err());
+}

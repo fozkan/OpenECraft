@@ -4073,3 +4073,38 @@ fn names_for_some_connection_points_leave_the_others() {
     run(&mut s, "update_symbol", json!({ "page": "1", "id": placed["id"], "pins": "31,32" })).unwrap();
     assert_eq!(pins(&s), ["31", "32"]);
 }
+
+/// A device keeps the properties set for it, its material owner too, when the macro it was placed with is updated, also
+/// while the tags of the macro itself are free.
+#[test]
+fn an_updated_macro_keeps_the_properties_set_for_its_devices() {
+    let (plugins, _) = setup();
+    let mut prj = Project::new_default();
+    let page = prj.pages[0].name.clone();
+    let go = |prj: &Project, name: &str, args: Value| step(&plugins, prj, name, args, false, &[]);
+    for (tag, x) in [("-K1", 100), ("-K2", 140), ("-K9", 300)] {
+        prj = go(&prj, "place_symbol", json!({"page": page, "symbol": "coil", "x": x, "y": 100, "tag": tag}));
+    }
+    let two: BTreeSet<u64> = prj.pages[0].symbols.iter().filter(|s| s.tag != "-K9").map(|s| s.id).collect();
+    let m = macros::from_selection(&prj.pages[0], &two, "Pair");
+    macro_boxes::place(&mut prj, 0, &m, &Default::default(), p(100.0, 200.0)).unwrap();
+    prj = go(&prj, "delete_items", json!({"page": page, "ids": two}));
+    let mut placed: Vec<String> = prj.pages[0].symbols.iter().filter(|s| s.tag != "-K9").map(|s| s.tag.clone()).collect();
+    placed.sort();
+    let [owner, owned] = [&placed[0], &placed[1]];
+    assert!(owner != "-K1" && owned != "-K2", "{placed:?}");
+    prj = go(&prj, "set_properties", json!({"object": format!("device:{owned}"), "values": {"device.material_owner": owner, "device.rated_power": "5.5 kW"}}));
+    prj = go(&prj, "set_properties", json!({"object": "device:-K9", "values": {"device.material_owner": owner}}));
+    let mut lib = MacroLibrary::default();
+    let mut newer = m.clone();
+    let pos = newer.clip.symbols[0].pos;
+    newer.clip.texts.push(TextItem { id: 1, pos, text: "NEW".into(), size: 3.0, ..Default::default() });
+    lib.upsert(newer);
+    let after = go(&prj, "update_macro", json!({"macro": lib.to_json(), "name": "Pair"}));
+    assert!(after.pages[0].texts.iter().any(|t| t.text == "NEW"));
+    for (tag, key) in [(owned.as_str(), "device.material_owner"), (owned, "device.rated_power"), ("-K9", "device.material_owner")] {
+        assert_eq!(after.device_own(tag, key), prj.device_own(tag, key), "{tag} {key}");
+        assert!(after.device_own(tag, key).is_some());
+    }
+    assert_eq!([owner, owned].map(|t| after.device_id(t)), [owner, owned].map(|t| prj.device_id(t)));
+}

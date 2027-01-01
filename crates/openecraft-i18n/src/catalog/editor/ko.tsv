@@ -141,6 +141,7 @@ Above the project name	프로젝트 이름 위
 Accept as checked	확인됨으로 승인
 Accepted messages ({})	승인된 메시지({})
 Accepted messages that are no longer found disappear; the other messages stay as they are	더 이상 발견되지 않는 승인된 메시지는 사라지고 다른 메시지는 그대로 남습니다
+Across flats	맞변 거리
 Active	활성
 Actuators on the door	도어의 조작부
 Add I/O point texts	I/O 포인트 텍스트 추가
@@ -680,6 +681,7 @@ Correct the element in its field, or switch to the Text tab to drop it.	필드�
 Correct the tags in red to number the devices.	장치에 번호를 매기려면 빨간색 태그를 수정하세요.
 Counted as 0 kg, no part: {}	0 kg로 계산, 부품 없음: {}
 Counted as 0 kg, no weight: {}	0 kg로 계산, 무게 없음: {}
+Counter-clockwise, about the middle of the cutout	컷아웃의 중심을 기준으로 반시계 방향
 Counter-clockwise, e.g. 90 for texts running upwards	시계 반대 방향, 예: 위쪽으로 쓰는 텍스트는 90
 Cover sheet, overview, graphics, report, mounting layout or a page template	표지, 개요, 그래픽, 보고서, 장착 레이아웃 또는 페이지 템플릿
 Covers	범위
@@ -708,7 +710,7 @@ Ctrl + click on the text opens it as well	텍스트를 Ctrl + 클릭해도 열�
 Ctrl+A	Ctrl+A
 Current at maximum power	최대 전력 시 전류
 Current passes through	전류 통과
-Current-carrying capacity: {} × IEC 60204-1, table 6	허용 전류: {} × IEC 60204-1, 표 6
+Current-carrying capacity: {} × IEC 60204-1, table 6; above 120 mm² IEC 60364-5-52, tables B.52.4 and B.52.5	허용 전류: {} × IEC 60204-1, 표 6; 120 mm² 초과는 IEC 60364-5-52, 표 B.52.4 및 B.52.5
 Current: {} A	전류: {} A
 Customer rule sets	고객 규칙 세트
 Customer, plant or standard	고객, 공장 또는 표준
@@ -784,6 +786,7 @@ Delete the group	그룹 삭제
 Delete the layer; its items move to the default layer	레이어 삭제. 레이어의 항목은 기본 레이어로 이동합니다
 Delete the property and all its values	속성 및 모든 값 삭제
 Delete the symbol {}?	심볼 {}을(를) 삭제하시겠습니까?
+Delete this view	이 보기 삭제
 Delete this workspace	이 작업 공간 삭제
 Delete variant	변형 삭제
 Delete zone	구역 삭제
@@ -1743,7 +1746,6 @@ Names: letter (identifying letters), n (counter), page, column and row (where th
 Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	이름: letter(식별 문자), n(카운터), page, column 및 row(주 기능의 위치)를 &로 연결
 Navigators	탐색기
 Neutral exchange file…	중립 교환 파일…
-New	새로 만들기
 New block	새 블록
 New cable	새 케이블
 New change request	새 변경 요청
@@ -1872,6 +1874,7 @@ No report pages to output	출력할 보고서 페이지가 없습니다
 No revision yet. Changes are tracked from the first revision on.	아직 개정이 없습니다. 변경 내용은 첫 번째 개정부터 추적됩니다.
 No rooms: draw the rooms in the layout space and place luminaires on their ceilings	방 없음: 레이아웃 공간에 방을 그리고 그 천장에 조명기구를 놓으세요
 No routed wires: place the devices in the panel layout.	배선 경로가 지정된 전선이 없습니다. 패널 레이아웃에 장치를 배치하세요.
+No saved views yet.	아직 저장된 보기가 없습니다.
 No saved workspaces yet.	아직 저장된 작업 공간이 없습니다.
 No segments yet: add one, or import a CSV / Excel file.	아직 세그먼트가 없습니다. 세그먼트를 추가하거나 CSV / Excel 파일을 가져오세요.
 No segments yet: draw them in the plant layout.	아직 구간이 없습니다. 플랜트 레이아웃에서 그리세요.
@@ -2210,7 +2213,7 @@ Placeholders	자리 표시자
 Placeholders are filled, e.g. a link with {project} and {page}	자리 표시자가 채워집니다(예: {project}와 {page}가 포함된 링크)
 Placeholders like {MOTOR} in tags, texts and function texts are filled in when inserting.	태그, 텍스트 및 기능 텍스트의 {MOTOR}와 같은 자리 표시자는 삽입 시 채워집니다.
 Placeholders: {n} counter (counted per value of the rest), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Without {n}, connections with the same text share the number.	자리 표시자: {n} 카운터(나머지 값별로 카운트), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. {n}이 없으면 텍스트가 같은 연결은 번호를 공유합니다.
-Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	자리 표시자: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}
+Placeholders: {ref}, {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}	자리 표시자: {ref}, {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}
 Placement schemes	배치 스키마
 Places	자리
 Placing symbols	심볼 배치
@@ -2613,6 +2616,7 @@ Save the box content as the macro in the library	박스 내용을 라이브러�
 Save to project server	프로젝트 서버에 저장
 Save to project server: {}	프로젝트 서버에 저장: {}
 Save to project server: {} – the connection is lost, saving tries again	프로젝트 서버에 저장: {} – 연결이 손실되었습니다. 저장을 다시 시도합니다
+Save view	보기 저장
 Save workspace	작업 공간 저장
 Save workspace…	작업 공간 저장…
 Saved in the browser	브라우저에 저장됨
@@ -2620,6 +2624,7 @@ Saved in {}, where the command line finds it too	{}에 저장됨. 명령줄에�
 Saved the properties of {} (revision {})	{}의 속성을 저장했습니다(개정 {})
 Saved to	저장 위치
 Saved to the project server (revision {})	프로젝트 서버에 저장됨(개정 {})
+Saved views	저장된 보기
 Saved workspaces	저장된 작업 공간
 Saves a copy of the project under another name: the whole project, without reports, the header data only or the header data with the interactive pages	프로젝트 사본을 다른 이름으로 저장합니다: 전체 프로젝트, 보고서 제외, 헤더 데이터만 또는 헤더 데이터와 대화형 페이지
 Saves the layers with their settings as a settings scheme for other projects	레이어와 그 설정을 다른 프로젝트용 설정 스키마로 저장합니다
@@ -3039,6 +3044,7 @@ The band of 500 mm around the task area, as far as it lies in the room	작업 �
 The browser cannot store the project any more, and it is not tried again: the changes are only in the memory of this page. Keep it open and use Save, which downloads the project as a file.	브라우저가 프로젝트를 더 이상 저장할 수 없으며 다시 시도하지 않습니다. 변경 내용은 이 페이지의 메모리에만 있습니다. 페이지를 열어 두고 저장을 사용하십시오. 프로젝트가 파일로 다운로드됩니다.
 The browser keeps no settings file: the environment keeps the program default.	브라우저에는 설정 파일이 없습니다. 환경은 프로그램 기본값을 유지합니다.
 The browser keeps no settings file: the name and the recent projects keep the program default; the number of undo steps comes from the project or the program default.	브라우저는 설정 파일을 보관하지 않습니다: 이름과 최근 프로젝트는 프로그램 기본값을 유지하고, 실행 취소 단계 수는 프로젝트 또는 프로그램 기본값에서 가져옵니다.
+The cable whose shield this symbol connects	이 심볼이 실드를 연결하는 케이블
 The change request is gone	변경 요청이 더 이상 없습니다
 The changes are written in English.	변경 내용은 영어로 작성되어 있습니다.
 The check failed: {}	검사에 실패했습니다: {}
@@ -3259,7 +3265,6 @@ The share of the light the glass lets through (light transmittance)	유리가 �
 The share of the light the slats reflect	슬랫이 반사하는 빛의 비율
 The share of the opening its frame and bars take	프레임과 창살이 차지하는 개구부의 비율
 The share of the working plane where the daylight alone is enough in at least half of the hours of use	사용 시간의 절반 이상에서 주광만으로 충분한 작업면의 비율
-The short and long names of the manufacturers and suppliers	제조업체와 공급업체의 약칭과 정식 명칭
 The side of {} is open	{}의 측면이 개방되어 있습니다
 The standard {} has a macro of this name: that one is inserted.	표준 {}에 이 이름의 매크로가 있습니다. 그 매크로가 삽입됩니다.
 The standard {} has a template of this name: choose another name	표준 {}에 이 이름의 템플릿이 있습니다. 다른 이름을 선택하십시오
@@ -3363,6 +3368,7 @@ Trust and start	신뢰하고 시작
 Trust it only if you know who made it. It is then kept for the next sessions; another version of it asks again.	누가 만들었는지 아는 경우에만 신뢰하세요. 그러면 다음 세션을 위해 보관됩니다. 다른 버전이면 다시 묻습니다.
 Trust this plugin?	이 플러그인을 신뢰하시겠습니까?
 Try again	다시 시도
+Turn	회전
 Turn about the vertical, counter-clockwise seen from above (90 °: the fronts face to the right)	수직축 기준 회전, 위에서 볼 때 시계 반대 방향(90 °: 전면이 오른쪽을 향함)
 Turn along a vertical conductor	수직 도체를 따라 회전
 Turn on when the window has a black edge and clicks land beside the mouse pointer: some graphics drivers draw a window without the title bar of the system shifted	창에 검은 테두리가 있고 클릭이 마우스 포인터 옆에 맞으면 켜십시오: 일부 그래픽 드라이버는 시스템 제목 표시줄이 없는 창을 잘못된 위치에 그립니다

@@ -52,6 +52,7 @@ mod find_ui;
 mod help_pane;
 mod insert_center_ui;
 mod layout_panes;
+mod layout_views;
 mod navigator;
 mod maintenance_ui;
 mod collected_files_ui;
@@ -251,6 +252,8 @@ pub struct App {
     layouts: Vec<crate::workspaces::Layout>,
     /// Name of the workspace being saved (the window is open while it is set).
     layout_name: Option<String>,
+    /// The name typed for the view of the 3D view to save.
+    view_name: String,
     /// Description typed for the workspace being saved.
     layout_description: String,
     /// View › Workspaces › Manage workspaces, while open.
@@ -801,6 +804,7 @@ impl App {
             show_shortcuts: false,
             layouts,
             layout_name: None,
+            view_name: String::new(),
             layout_description: String::new(),
             manage_layouts: None,
             discard: Default::default(),

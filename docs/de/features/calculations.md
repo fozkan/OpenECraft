@@ -7,7 +7,7 @@ Leiterdimensionierung, Kurzschluss und Schutzkoordination, Lastberechnung, EMV, 
 **Elektrische Dimensionierung** (IEC 60204-1): Die Leitungen hinter einer
 Schutzeinrichtung – von ihrer Lastseite über Hauptkontakte und Überlastrelais – müssen
 ihren Bemessungsstrom führen können (Artikel `Current`, der obere Wert eines
-Einstellbereichs; Strombelastbarkeit nach Tabelle 6, Verlegeart B2); Kabel erhalten
+Einstellbereichs; Strombelastbarkeit nach Tabelle 6, Verlegeart B1); Kabel erhalten
 ihren Spannungsfall bis zu den Lasten dahinter (√3
 bei drei Adern, Kupfer bei Betriebstemperatur), Auswertung *Kabeldimensionierung*; die
 Prüfung meldet zu dünne Leitungen und Kabel (Fehler) und Spannungsfälle über 5 %. Ein
@@ -18,7 +18,16 @@ belastet angenommen. Ein Hinweis der Prüfung nennt diesen Strom; wäre der Span
 damit zu groß, bleibt das Kabel *nicht nachgewiesen* (nicht in NFPA-Projekten). Die
 Belastbarkeit wird für Umgebungstemperatur, Häufung von Stromkreisen
 (IEC 60364-5-52, B.52.17; eine Anzahl zwischen zweien der Tabelle erhält den Faktor
-der größeren), Aluminium und VPE-Isolierung korrigiert. Ein
+der größeren), Aluminium und VPE-Isolierung korrigiert. Von 150 bis 300 mm² gelten die
+Werte nach IEC 60364-5-52 (Tabellen B.52.4 und B.52.5, Verlegeart B1, drei belastete
+Leiter, für 30 °C und ebenso korrigiert); Meldungen und Auswertung nennen diese Quelle.
+Ein Kabel zählt mit dem Leitermaterial, das es selbst oder sein Artikel angibt
+(Artikeldaten `Conductor material: Aluminium`), sonst mit dem des Projekts. Eine Schiene
+eines Sammelschienensystems im Schaltschrankaufbau trägt den Bemessungsstrom, den ihr
+Artikel angibt (`Rated current: 800 A`), ohne Korrektur: Ein Draht auf ihren Leitern mit
+dem Querschnitt der Schiene (`Bar: Cu 30 x 10 mm`: 300 mm²), der zu keinem Kabel gehört
+und keinen Drahttyp hat, ist die Schiene. Ein Artikel ohne diese Angaben ist *nicht
+nachgewiesen*. Ein
 Sicherungslasttrennschalter, der mit Trennmessern bestückt ist (Artikel-Untergruppe
 `Solid link`, die Freischaltung vor und hinter den Wandlern einer Messung), trennt nur:
 Er schützt nichts, hat keine eigene Selektivität und der Strom fließt durch ihn
@@ -196,8 +205,9 @@ Einspeisepunkt, ein aus dem größten abgeleiteter kleinster Fehlerstrom, Schutz
 wie die Außenleiter, 40 °C und ein Stromkreis allein.
 
 Jeder Draht zählt mit seinem eigenen Querschnitt, die Ader eines Kabels mit dem, den ihre
-Zeile im Kabel angibt, sonst mit dem des Kabels; ein Querschnitt über 120 mm² zählt mit dem
-Strom von 120 mm² und ist nicht nachgewiesen, wo dieser nicht genügt. Parallele Leiter
+Zeile im Kabel angibt, sonst mit dem des Kabels; einer zwischen zweien der Tabellen zählt mit
+dem Strom des kleineren, einer über 300 mm² mit dem von 300 mm² und ist nicht nachgewiesen,
+wo dieser nicht genügt. Parallele Leiter
 zwischen denselben zwei Anschlusspunkten zählen zusammen, wenn sie gleich sind, sonst sind
 sie nicht nachgewiesen. Kabel in Reihe hinter einer Schutzeinrichtung werden addiert, und
 jedes muss der Energie standhalten, die an seinem Anfang durchgelassen wird; wo die

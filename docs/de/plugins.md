@@ -20,7 +20,9 @@ Parameter eines Importers (`Registry::importer_with`) sind das, was der Benutzer
 kann: Der Editor fragt vor dem Import nach ihnen, die Kommandozeile nimmt sie als
 `--options`. Ein Importer kann außerdem sagen, was über eine Datei zu wissen ist, bevor
 sie importiert wird (`Registry::notes`): Der Editor zeigt diese Sätze über den
-Parametern, die Kommandozeile mit `import_project --inspect`. Das eingebaute Plugin
+Parametern, die Kommandozeile mit `import_project --inspect`. Ein Importer, der einen optionalen Parameter
+`manufacturers` vom Typ `object` angibt, bekommt darin die geänderten Hersteller der verwendeten
+Artikeldatenbank (`{ "ACME": "Acme Controls", "GE": null }`); niemand wird danach gefragt. Das eingebaute Plugin
 `project_imports` liest die Projekte von Elektroplanung (`.epr`), die Projektexporte von EPLAN (`.epj`) und
 Visio-Zeichnungen (`.vsdx`, `.vdx`); bei
 `.epr` nennt es auch die Blätter, die nicht auf ihre Seite passen.
@@ -1048,7 +1050,7 @@ eine Reserveader, `add_shield` (`extent` `all`, `group` mit den `cores`, die er 
 `external` oder `none` für ein Kabel ohne Schirm) und `remove_shield` bearbeiten die Schirme, und
 `list_cable_cores` listet Adern und Schirme mit ihren IDs und Enden. Der Schirm über alle Adern
 oder einer mit dem Umfang `none` sagt, ob das Kabel geschirmt ist und wo sein Schirm aufgelegt
-ist (`set_cable_shield` schreibt ihn); ohne ihn sagen es Typ und Bus des Kabels. `add_shield` mit dem Gegenteil dieses Schirms stellt ihn um, statt einen weiteren anzulegen. `shielded` und
+ist (`set_cable_shield` schreibt ihn); ohne ihn sagen es Typ und Bus des Kabels. `add_shield` mit dem Gegenteil dieses Schirms stellt ihn um, statt einen weiteren anzulegen. `set_shield_point` (`id`, `cable`, optional `shield`) bindet ein platziertes Symbol `cable_shield` an einen Schirm, dessen Anschluss es dann zeichnet. `shielded` und
 `shield_ends` einer älteren Datei werden zu diesem Schirm. Ein eingefügtes Kabel führt keine Verbindung. Die Prüfung `cable_cores`
 meldet eine Ader, deren Verbindung nicht gezeichnet ist, eine Verbindung, die zwei Adern führen,
 und Daten oder einen Gruppenschirm an einer Ader, die das Kabel nicht hat. Leiter behalten
@@ -1153,6 +1155,8 @@ Verwenden Sie `add_enclosure` / `set_enclosure` mit `assembly:true`, `place_moun
 `add_constraint` legt fest, wie Punkte zweier Elemente eines Gehäuses zueinander liegen: `coincide`, `align`, `distance`, `offset`, `angle` oder `fix` für ein Element, das bleibt, wo es ist. Ein `point` ist `origin` (die linke obere Ecke auf der Montagefläche), `start`, `center` oder `end` einer Schiene oder einer Schienenrastung oder einer der neun Punkte oder eine Bohrung der Rückseite des Elements; eine `axis` ist eine Richtung im Gehäuse. Ohne `value` gilt der jetzige Wert. `list_constraints` gibt den gemessenen Wert und den Zustand `state` (`satisfied`, `broken`). Kein Element folgt einer Bedingung: Die Prüfung `layout_constraints` warnt vor einer nicht erfüllten, außer `driving` ist false, und vor einer, deren Element gelöscht wurde. `edit_constraint` und `delete_constraint` ändern und entfernen sie.
 
 `add_panel_dimension` zeichnet eine Bemaßung (`kind`: `horizontal`, `vertical` oder `aligned`) auf eine Fläche (`face`) eines Gehäuses. Jedes Ende ist eine Lage in mm (`x1`, `y1` und `x2`, `y2`) oder ein Punkt eines Elements (`item`, `point` und `other`, `other_point`; Element 0 ist die Fläche), dem es dann folgt. `offset` ist der Abstand der Linie vom ersten Punkt. `list_panel_dimensions` gibt die `length` in mm und den `text` in den Einheiten des Aufbaus aus, die `set_layout_units` festlegt: `mm`, `in` oder `fraction`. Alle anderen Befehle bleiben bei mm.
+
+`save_layout_view` legt eine Ansicht der 3D-Ansicht unter dem Namen `view` ab: ihr Gehäuse (`enclosure`), die Blickrichtung (`yaw` und `pitch` in Grad), den Abstand `distance` in mm vom betrachteten Punkt (`x`, `y`, `z`) und die eingeschalteten Ansichtseinstellungen (`shown`). Ohne `distance` wird alles Gezeigte eingepasst. `section_axis`, `section_at` und `section_flip` schneiden sie an einer Ebene auf. Eine Ansicht gleichen Namens wird ersetzt. `set_layout_view` gibt ihr einen neuen Namen (`new_name`) oder macht sie zur Startansicht (`home`) ihres Gehäuses, `delete_layout_view` löscht sie und `list_layout_views` listet alle auf. Nur der Editor zeigt eine Ansicht.
 
 Ein Element eines Betriebsmittels im Schaltschrankaufbau steht in `list_placements` zweimal (Roadmap 2.26), als `panel_2d` und als `layout_3d`, beide mit derselben `id`: Es ist ein Element, und eine Änderung daran zeigt sich in beiden. Die Zeile `layout_3d` hat zusätzlich seine Lage `pose` im Gehäuse, seine Größe `size` entlang der eigenen Achsen, `support` mit der `id` der Schiene, der Platte oder des Betriebsmittels, worauf es montiert ist, und der Lage dazu, und `room` mit dem Namen `name` des Raums, in dem das Gehäuse steht, und der Lage darin; `support` und `room` sind sonst `null`. Eine Lage ist ein Ort `at` in mm und eine Drehung `rotation` als Quaternion `[x, y, z, w]`, in den Koordinaten der 3D-Ansicht: x nach rechts, y vom Boden des Gehäuses nach oben, z nach vorne. Die eigenen Achsen beginnen an der linken unteren hinteren Ecke; bei einer Schiene läuft x an ihr entlang. Ein Client, der Elemente zählt, zählt jede `id` einmal.
 

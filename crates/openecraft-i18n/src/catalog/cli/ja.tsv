@@ -263,7 +263,6 @@ Settings scheme file (JSON)	設定スキームファイル (JSON)
 Shows a file of a project folder or split project with the name of every object ID after it (device and cable tag, page name, wire number, structure identifier)	プロジェクトフォルダーまたは分割プロジェクトのファイルを、各オブジェクト ID の後にその名前を付けて表示します (デバイスとケーブルのタグ、ページ名、電線番号、構造の識別子)
 Shows the changes of a part on the parts server, or the part as of one change	部品サーバー上の部品の変更履歴、またはある変更時点の部品を表示します
 Shows the favorites of the signed in user, optionally adding or removing a part	サインインしているユーザーのお気に入りを表示し、必要に応じて部品を追加または削除します
-Shows the manifest of a project archive	プロジェクトアーカイブのマニフェストを表示します
 Shows the roles, grants and directories of the parts server, optionally setting the role of anonymous requests (administrators only)	部品サーバーのロール、付与、ディレクトリを表示し、必要に応じて匿名リクエストのロールを設定します (管理者のみ)
 Shows the system dictionary that all projects share: its file, number of entries and languages	全プロジェクト共通のシステム辞書を表示します：ファイル、エントリ数、言語
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	ユーザーが部品サーバーに自分で登録できるか (閲覧者として) を表示し、必要に応じて登録の受け付けを開始または停止します (管理者のみ)
@@ -321,6 +320,7 @@ Vault user name (signs in)	Vault のユーザー名 (サインイン)
 What the copy holds: full (default), without_reports, header (header data only) or interactive (header data and interactive pages)	コピーの内容: full (既定)、without_reports、header (ヘッダーデータのみ)、interactive (ヘッダーデータとインタラクティブページ)
 What to write: oec (project file), oecproj (project folder in a folder of its own), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	書き込む形式: oec（プロジェクトファイル）、oecproj（専用フォルダー内のプロジェクトフォルダー）、oecp（専用フォルダー内の分割プロジェクト）、oecz（アーカイブ）。既定: 出力の拡張子による
 Who creates the project (Created by)	プロジェクトの作成者 (作成者)
+With --parts_database, the imports of projects and EPLAN symbols use the manufacturers of this parts folder or JSON parts database	--parts_database を指定すると、プロジェクトと EPLAN シンボルのインポートは、この部品フォルダーまたは JSON 部品データベースのメーカーを使用します
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	プロジェクトを開始せずに、指定したパラメーターでのプロジェクトテンプレートの値 (定格電流、設定範囲、部品) を計算します
 Workspace file (JSON, exported by the editor)	ワークスペースのファイル (JSON、エディターでエクスポート)
 Workspace file to take the workspaces of	ワークスペースを取り込むワークスペースのファイル
