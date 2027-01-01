@@ -1,0 +1,1 @@
+- **Connection point of a cable shield (#2749):** the symbol *Cable shield* connects a shield of a cable, for example to `-X1:PE`: its cable and shield are chosen in its properties or with `set_shield_point`, the connection list shows `-W1:SH` to the terminal, and the check reports a shield that is gone or drawn at other ends than set for the cable

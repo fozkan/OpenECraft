@@ -141,6 +141,7 @@ Above the project name	プロジェクト名の上
 Accept as checked	確認済みとして承認
 Accepted messages ({})	承認済みメッセージ ({})
 Accepted messages that are no longer found disappear; the other messages stay as they are	見つからなくなった承認済みメッセージは消え、その他のメッセージはそのまま残ります
+Across flats	二面幅
 Active	有効
 Actuators on the door	扉の操作部
 Add I/O point texts	I/O点のテキストを追加
@@ -682,6 +683,7 @@ Correct the element in its field, or switch to the Text tab to drop it.	フィ�
 Correct the tags in red to number the devices.	デバイスに番号を付けるには、赤いタグを修正してください。
 Counted as 0 kg, no part: {}	0 kg として計算、部品なし: {}
 Counted as 0 kg, no weight: {}	0 kg として計算、重量なし: {}
+Counter-clockwise, about the middle of the cutout	切り欠きの中心を軸に反時計回り
 Counter-clockwise, e.g. 90 for texts running upwards	反時計回り。例: 上向きの文字は 90
 Cover sheet, overview, graphics, report, mounting layout or a page template	表紙、概要、グラフィック、レポート、取付レイアウト、またはページテンプレート
 Covers	範囲
@@ -710,7 +712,7 @@ Ctrl + click on the text opens it as well	テキストを Ctrl + クリックし
 Ctrl+A	Ctrl+A
 Current at maximum power	最大出力時の電流
 Current passes through	電流の通過
-Current-carrying capacity: {} × IEC 60204-1, table 6	許容電流: {} × IEC 60204-1、表 6
+Current-carrying capacity: {} × IEC 60204-1, table 6; above 120 mm² IEC 60364-5-52, tables B.52.4 and B.52.5	許容電流: {} × IEC 60204-1、表 6。120 mm² 超は IEC 60364-5-52、表 B.52.4 および B.52.5
 Current: {} A	電流: {} A
 Customer rule sets	顧客ルールセット
 Customer, plant or standard	顧客、工場、または規格
@@ -785,6 +787,7 @@ Delete the group	グループを削除
 Delete the layer; its items move to the default layer	レイヤーを削除します。そのアイテムは既定のレイヤーに移動します
 Delete the property and all its values	プロパティとそのすべての値を削除
 Delete the symbol {}?	シンボル {} を削除しますか?
+Delete this view	このビューを削除
 Delete this workspace	このワークスペースを削除
 Delete variant	バリアントを削除
 Delete zone	ゾーンを削除
@@ -1745,7 +1748,6 @@ Names: letter (identifying letters), n (counter), page, column and row (where th
 Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	名前：letter（識別文字）、n（カウンター）、page、column と row（メイン機能の位置）を & で連結
 Navigators	ナビゲーター
 Neutral exchange file…	ニュートラル交換ファイル…
-New	新規
 New block	新しいブロック
 New cable	新しいケーブル
 New change request	新しい変更依頼
@@ -1874,6 +1876,7 @@ No report pages to output	出力するレポートページがありません
 No revision yet. Changes are tracked from the first revision on.	リビジョンはまだありません。変更は最初のリビジョンから追跡されます。
 No rooms: draw the rooms in the layout space and place luminaires on their ceilings	部屋がありません: レイアウト空間に部屋を描き、その天井に照明器具を置いてください
 No routed wires: place the devices in the panel layout.	配線ルートが設定された電線がありません: 盤レイアウトにデバイスを配置してください。
+No saved views yet.	保存されたビューはまだありません。
 No saved workspaces yet.	保存されたワークスペースはまだありません。
 No segments yet: add one, or import a CSV / Excel file.	セグメントはまだありません。追加するか、CSV / Excel ファイルをインポートしてください。
 No segments yet: draw them in the plant layout.	区間はまだありません。プラントレイアウトで描画してください。
@@ -2213,7 +2216,7 @@ Placeholders	プレースホルダー
 Placeholders are filled, e.g. a link with {project} and {page}	プレースホルダーが入ります（例: {project} と {page} を含むリンク）
 Placeholders like {MOTOR} in tags, texts and function texts are filled in when inserting.	タグ、テキスト、機能テキスト内の {MOTOR} などのプレースホルダーは、挿入時に値が入ります。
 Placeholders: {n} counter (counted per value of the rest), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Without {n}, connections with the same text share the number.	プレースホルダー: {n} カウンター (残りのテキストの値ごとにカウント)、{page}、{column}、{row}、{potential}、{kind}、{color}、{cross_section}。{n} がない場合、同じテキストの接続は同じ番号を共有します。
-Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	プレースホルダー: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}
+Placeholders: {ref}, {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}	プレースホルダー: {ref}, {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}
 Placement schemes	配置スキーム
 Places	位置数
 Placing symbols	シンボルの配置
@@ -2616,6 +2619,7 @@ Save the box content as the macro in the library	ボックスの内容をマク�
 Save to project server	プロジェクトサーバーに保存
 Save to project server: {}	プロジェクトサーバーに保存：{}
 Save to project server: {} – the connection is lost, saving tries again	プロジェクトサーバーに保存：{} – 接続が切れています。保存は再試行します
+Save view	ビューを保存
 Save workspace	ワークスペースを保存
 Save workspace…	ワークスペースを保存…
 Saved in the browser	ブラウザーに保存しました
@@ -2623,6 +2627,7 @@ Saved in {}, where the command line finds it too	{} に保存しました。コ�
 Saved the properties of {} (revision {})	{} のプロパティを保存しました (リビジョン {})
 Saved to	保存先
 Saved to the project server (revision {})	プロジェクトサーバーに保存しました (リビジョン {})
+Saved views	保存されたビュー
 Saved workspaces	保存されたワークスペース
 Saves a copy of the project under another name: the whole project, without reports, the header data only or the header data with the interactive pages	プロジェクトのコピーを別の名前で保存します: プロジェクト全体、レポートなし、ヘッダーデータのみ、またはヘッダーデータとインタラクティブページ
 Saves the layers with their settings as a settings scheme for other projects	レイヤーとその設定を他のプロジェクト用の設定スキームとして保存します
@@ -3042,6 +3047,7 @@ The band of 500 mm around the task area, as far as it lies in the room	作業領
 The browser cannot store the project any more, and it is not tried again: the changes are only in the memory of this page. Keep it open and use Save, which downloads the project as a file.	ブラウザーはプロジェクトを保存できなくなり、再試行もされません。変更はこのページのメモリにのみあります。ページを開いたままにして「保存」を使用してください。プロジェクトがファイルとしてダウンロードされます。
 The browser keeps no settings file: the environment keeps the program default.	ブラウザーには設定ファイルがありません。環境はプログラムの既定値のままです。
 The browser keeps no settings file: the name and the recent projects keep the program default; the number of undo steps comes from the project or the program default.	ブラウザーは設定ファイルを保持しません: 名前と最近のプロジェクトはプログラムの既定値のままです。元に戻す回数はプロジェクトまたはプログラムの既定値から取られます。
+The cable whose shield this symbol connects	このシンボルがシールドを接続するケーブル
 The change request is gone	変更依頼はもうありません
 The changes are written in English.	変更内容は英語で書かれています。
 The check failed: {}	チェックに失敗しました: {}
@@ -3262,7 +3268,6 @@ The share of the light the glass lets through (light transmittance)	ガラスが
 The share of the light the slats reflect	スラットが反射する光の割合
 The share of the opening its frame and bars take	枠と桟が占める開口部の割合
 The share of the working plane where the daylight alone is enough in at least half of the hours of use	使用時間の少なくとも半分で昼光だけで足りる作業面の割合
-The short and long names of the manufacturers and suppliers	メーカーと仕入先の略称と正式名称
 The side of {} is open	{} の側面は開放されています
 The standard {} has a macro of this name: that one is inserted.	規格 {} に同じ名前のマクロがあります。挿入されるのはそのマクロです。
 The standard {} has a template of this name: choose another name	規格 {} にこの名前のテンプレートがあります。別の名前を選んでください
@@ -3367,6 +3372,7 @@ Trust and start	信頼して起動
 Trust it only if you know who made it. It is then kept for the next sessions; another version of it asks again.	作成者がわかっている場合にのみ信頼してください。その後は次回以降のセッションのために保存されます。別のバージョンの場合はもう一度確認します。
 Trust this plugin?	このプラグインを信頼しますか?
 Try again	再試行
+Turn	回転
 Turn about the vertical, counter-clockwise seen from above (90 °: the fronts face to the right)	鉛直軸まわりの回転 (上から見て反時計回り、90 °: 正面が右向き)
 Turn along a vertical conductor	垂直な導体に沿って回転
 Turn on when the window has a black edge and clicks land beside the mouse pointer: some graphics drivers draw a window without the title bar of the system shifted	ウィンドウに黒い縁があり、クリックがマウス ポインターからずれる場合にオンにします：一部のグラフィック ドライバーは、システムのタイトル バーのないウィンドウをずらして描画します

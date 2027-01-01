@@ -362,7 +362,7 @@ impl Editor {
                     let dim = view.through(a, b, q);
                     let g = graphics::dim_geom(&view.dimension(&dim));
                     self.plan_marks.push((vec![g.line.0, g.line.1], 0.0, true));
-                    self.plan_marks.extend(g.ext.map(|(a, b)| (vec![a, b], 0.0, false)));
+                    self.plan_marks.extend(g.ext.into_iter().map(|(a, b)| (vec![a, b], 0.0, false)));
                     if resp.clicked_by(PointerButton::Primary) || resp.drag_stopped_by(PointerButton::Primary) {
                         made = Some(dim);
                     }

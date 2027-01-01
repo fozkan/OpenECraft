@@ -109,6 +109,27 @@ fn iso(plan: &Plan, m: &Machine) -> String {
                 let (x0, x1, y0, y1) = (num(o.pos.x - hw), num(o.pos.x + hw), num(cy - hh), num(cy + hh));
                 let _ = writeln!(out, "G0 X{x0} Y{y0}\nG0 Z2\nG1 Z{depth} F{}\nG1 X{x1} F{}\nY{y1}\nX{x0}\nY{y0}\nG0 Z50", num(m.feed / 2.0), num(m.feed));
             }
+            OpKind::MillContour { path, .. } => {
+                if !cycle.is_empty() {
+                    out.push_str("G80\n");
+                    cycle = "";
+                }
+                let Some(start) = path.first() else { continue };
+                let (x, y) = xy(plan, start.to);
+                let _ = writeln!(out, "G0 X{x} Y{y}\nG0 Z2\nG1 Z{depth} F{}", num(m.feed / 2.0));
+                let mut feed = format!(" F{}", num(m.feed));
+                for w in path.windows(2) {
+                    let (from, to) = (w[0].to, w[1].to);
+                    let (x, y) = xy(plan, to);
+                    let _ = match w[1].centre {
+                        // The centre from the start of the arc.
+                        Some(c) => writeln!(out, "G3 X{x} Y{y} I{} J{}{feed}", num(c.x - from.x), num(from.y - c.y)),
+                        None => writeln!(out, "G1 X{x} Y{y}{feed}"),
+                    };
+                    feed.clear();
+                }
+                out.push_str("G0 Z50\n");
+            }
             _ => {}
         }
     }
@@ -165,6 +186,24 @@ fn heidenhain(plan: &Plan, m: &Machine) -> String {
                 lines.push(format!("L Y{}", sign(y - hh)));
                 lines.push("L Z+50 R0 FMAX".into());
             }
+            OpKind::MillContour { path, .. } => {
+                let Some(start) = path.first() else { continue };
+                let at = |q: P| format!("X{} Y{}", sign(q.x), sign(plan.height - q.y));
+                lines.push(format!("L {} R0 FMAX", at(start.to)));
+                lines.push(format!("L Z-{depth} F{}", num(m.feed / 2.0)));
+                let mut feed = format!(" F{}", num(m.feed));
+                for step in &path[1..] {
+                    match step.centre {
+                        Some(c) => {
+                            lines.push(format!("CC {}", at(c)));
+                            lines.push(format!("C {} DR+{feed}", at(step.to)));
+                        }
+                        None => lines.push(format!("L {}{feed}", at(step.to))),
+                    }
+                    feed.clear();
+                }
+                lines.push("L Z+50 R0 FMAX".into());
+            }
             _ => {}
         }
     }
@@ -206,19 +245,23 @@ fn punch(plan: &Plan, m: &Machine) -> String {
 
 /// Neutral operation list (one row per operation).
 fn csv(plan: &Plan, m: &Machine) -> String {
-    let mut out = String::from("Enclosure;Face;Machine;Seq;Item;Operation;Tool;X;Y;Diameter;Width;Height;Thread;Hits\n");
+    let mut out = String::from("Enclosure;Face;Machine;Seq;Item;Operation;Tool;X;Y;Diameter;Width;Height;Thread;Hits;Angle;Radius;Shape\n");
     for o in &plan.ops {
         let (x, y) = xy(plan, o.pos);
         let tool = o.tool.map(|n| format!("T{n} {}", tool_label(m, n))).unwrap_or_default();
         let (d, w, h, thread, hits) = match &o.kind {
             OpKind::Drill { diameter } | OpKind::MillCircle { diameter } => (num(*diameter), String::new(), String::new(), String::new(), 1),
             OpKind::Tap { thread } | OpKind::Stud { thread } => (String::new(), String::new(), String::new(), thread.clone(), 1),
-            OpKind::MillRect { w, h } => (String::new(), num(*w), num(*h), String::new(), 1),
+            OpKind::MillRect { w, h } | OpKind::MillContour { w, h, .. } => (String::new(), num(*w), num(*h), String::new(), 1),
             OpKind::Nibble { hits } => (String::new(), String::new(), String::new(), String::new(), hits.len()),
             OpKind::Punch { .. } => (String::new(), String::new(), String::new(), String::new(), 1),
             OpKind::Manual { what } => (String::new(), String::new(), String::new(), what.clone(), 0),
         };
-        let _ = writeln!(out, "{};{};{};{};{};{};{tool};{x};{y};{d};{w};{h};{thread};{hits}", plan.enclosure, plan.sheet, m.id, o.seq, o.item, o.kind.key());
+        let (angle, radius, shape) = match &o.kind {
+            OpKind::MillContour { angle, radius, shape, .. } => (num(*angle), num(*radius), shape.key()),
+            _ => (String::new(), String::new(), ""),
+        };
+        let _ = writeln!(out, "{};{};{};{};{};{};{tool};{x};{y};{d};{w};{h};{thread};{hits};{angle};{radius};{shape}", plan.enclosure, plan.sheet, m.id, o.seq, o.item, o.kind.key());
     }
     out
 }

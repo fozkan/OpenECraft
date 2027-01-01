@@ -136,6 +136,15 @@ ghcr.io/nilres/openecraft-parts-server` (véase [instalación](installation.md))
   editor (*Formularios › Cajetines › Biblioteca de la empresa*) y la línea de comandos
   publican y cargan. Todo el que puede leer artículos las lee; modificarlas necesita el
   derecho a editar catálogos en todo el servidor (editores, administradores).
+- Fabricantes: los nombres cortos y largos de la [lista de fabricantes](features/parts.md)
+  (`GET` / `PUT /api/v1/manufacturers`), que se edita en Parts Manager. La búsqueda,
+  los filtros, el panel, las importaciones y la comprobación de artículos del servidor la
+  siguen. Todo el que puede leer artículos la lee; modificarla necesita el derecho a editar
+  catálogos en todo el servidor (editores, administradores). `PUT` envía las entradas
+  modificadas como eran y como deben ser
+  (`{"before": {}, "after": {"ACME": "Acme Controls"}}`), de modo que se conservan las entradas
+  de dos usuarios; el servidor guarda como máximo 1000 entradas modificadas, con nombres de
+  200 bytes como máximo. Los permisos nunca siguen la lista: se rigen por los nombres integrados.
 - Subidas de EDZ: quien puede editar artículos sube archivos del EPLAN Data Portal de
   hasta 10 GB cada uno en *Administración › Importar artículos › Subir archivos EDZ*
   (`POST /api/v1/uploads?name=`, `GET` lista las subidas con su estado). El servidor

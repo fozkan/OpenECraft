@@ -562,6 +562,8 @@ pub fn copy_pages_at(from: &Project, chosen: &[usize], to: &mut Project, at: usi
     let first_cable = to.cables.len();
     let parts = copy_device_data(&stage, to, &mut copied);
     let tags = tags_of(&stage.pages);
+    // The shields of the copied cables by their ids in `from`.
+    let shields: BTreeMap<u64, u64> = stage.cables.iter().filter(|c| tags.contains(&c.tag)).zip(&to.cables[first_cable..]).flat_map(|(c, copy)| c.shields_in(copy)).collect();
     // The keys of the fields of a page or a symbol are built in: no definition to copy.
     let values = stage.pages.iter().flat_map(|p| p.values.rest().keys().chain(p.symbols.iter().flat_map(|s| s.values.rest().keys())))
         .chain(tags.iter().filter_map(|t| stage.devices.get(t)).flat_map(|d| d.values.keys()))
@@ -595,6 +597,7 @@ pub fn copy_pages_at(from: &Project, chosen: &[usize], to: &mut Project, at: usi
         };
         renew(&mut page.id);
         crate::options::item_ids_mut(&mut page, renew);
+        page.map_shields(|id| shields.get(&id).copied().unwrap_or(0));
         let (name, given) = page_name(to, at, crate::sections::local_name(from, i), &page);
         page.name = name;
         page.drop_provenance();

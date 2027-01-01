@@ -16,7 +16,7 @@ Add function	기능 추가
 Add marked parts to the parts database ({})	표시한 부품을 부품 데이터베이스에 추가({})
 Add restricted area	금지 영역 추가
 Add to the parts database	부품 데이터베이스에 추가
-Added or changed by you	직접 추가하거나 변경한 항목
+Added or changed	추가하거나 변경한 항목
 Adds the macros of the file to the macro library	파일의 매크로를 매크로 라이브러리에 추가합니다
 All parts are up to date	모든 부품이 최신 상태입니다
 Already in the parts database	이미 부품 데이터베이스에 있음
@@ -39,7 +39,6 @@ Connection sizes	연결 크기
 Copy report	보고서 복사
 Copy screenshot	스크린샷 복사
 Copy symbols into the part	심볼을 부품에 복사
-Corner radius	모서리 반경
 Could not save the screenshot: {}	스크린샷을 저장할 수 없습니다: {}
 Create from the 3D model	3D 모델에서 만들기
 Cut-out	컷아웃
@@ -151,8 +150,10 @@ Save screenshot…	스크린샷 저장…
 Save the file	파일 저장
 Saved part {}	부품 {} 저장됨
 Saved the library {}	라이브러리 {}을(를) 저장했습니다
+Saved the manufacturers	제조사를 저장했습니다
 Saves the sign-in securely for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	이 컴퓨터 사용자의 로그인을 안전하게 저장합니다. OpenECraft, 명령줄 및 MCP가 사용합니다. 로그아웃하면 삭제됩니다.
 Saving favorites…	즐겨찾기를 저장하는 중…
+Saving the manufacturers…	제조사 저장 중…
 Saving {}…	{} 저장 중…
 Scale to the width of the part	부품의 폭에 맞추기
 Scale ×	배율 ×

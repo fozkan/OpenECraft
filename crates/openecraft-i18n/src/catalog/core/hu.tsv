@@ -59,6 +59,7 @@ A region has at most {} corners	Egy tartománynak legfeljebb {} sarka lehet
 A region needs at least 3 corners	Egy tartománynak legalább 3 sarok kell
 A room goes before or after another room	Egy helyiség csak egy másik helyiség elé vagy mögé kerülhet
 A room needs at least four walls	Egy helyiségnek legalább négy fal kell
+A round cutout has no turn and no corner radius	A kerek kivágásnak nincs elforgatása és sarokrádiusza
 A save of the project was stopped: open the project once, which finishes it	A projekt mentése megszakadt: nyissa meg egyszer a projektet, ez befejezi
 A save of this project was stopped before it was finished. Open the project once in the desktop program, which finishes the save, then open it here again.	A projekt mentése befejezés előtt megszakadt. Nyissa meg egyszer a projektet az asztali programban, amely befejezi a mentést, majd nyissa meg itt újra.
 A section number consists of letters and digits and does not start with 0	A szakaszszám betűkből és számjegyekből áll, és nem kezdődik 0-val
@@ -249,6 +250,8 @@ Cable gland	Kábeltömszelence
 Cable ladder	Kábellétra
 Cable marker	Kábeljelölő
 Cable route	Kábelnyomvonal
+Cable shield	Kábelárnyékolás
+Cable shield on page {}: no cable is chosen	Kábelárnyékolás a(z) {} oldalon: nincs kábel kiválasztva
 Cable sizing	Kábelméretezés
 Cable sizing (voltage drop)	Kábelméretezés (feszültségesés)
 Cable ties	Kábelkötegelők
@@ -264,6 +267,8 @@ Cable {} already exists	A(z) {} kábel már létezik
 Cable {} carries analogue signals of {} and must be shielded	A(z) {} kábel {} analóg jeleit viszi, ezért árnyékoltnak kell lennie
 Cable {} carries power and signal conductors together	A(z) {} kábel együtt viszi az erősáramú és a jelvezetőket
 Cable {} defined {} times	A(z) {} kábel {}-szor van definiálva
+Cable {} has no shield: add one first	A(z) {} kábelnek nincs árnyékolása: először adjon hozzá egyet
+Cable {} has several shields: give the id of one	A(z) {} kábelnek több árnyékolása van: adja meg az egyik azonosítóját
 Cable {} is a {} cable on a {} connection	A(z) {} kábel {}-kábel egy {}-kapcsolaton
 Cable {} is used for {} bus connections	A(z) {} kábelt {} buszkapcsolathoz használják
 Cable {} needs a bend radius of {} mm, drag chain {} has {} mm	A(z) {} kábelhez {} mm hajlítási sugár szükséges, a(z) {} energialáncé {} mm
@@ -395,7 +400,6 @@ Contactor main contacts KM (GOST)	Mágneskapcsoló főérintkezői KM (GOST)
 Contactor main contacts MC (JIS)	Mágneskapcsoló főérintkezői MC (JIS)
 Contacts	Érintkezők
 Contacts of relays, contactors and timers	Relék, mágneskapcsolók és időrelék érintkezői
-Contents	Tartalom
 Continued on the next page	Folytatás a következő oldalon
 Contractor	Vállalkozó
 Control cabinet	Kapcsolószekrény
@@ -453,6 +457,7 @@ Creation date	Létrehozás dátuma
 Cross reference display	Kereszthivatkozások megjelenítése
 Cross-section of the motor circuit	A motoráramkör keresztmetszete
 Cross-section {} carries {} A, less than the {} A of {}	A(z) {} keresztmetszet {} A-t visel el, kevesebbet, mint a(z) {} A ({})
+Cross-section {} carries {} A, less than the {} A of {} ({})	A(z) {} keresztmetszet {} A-t visel el, kevesebbet, mint a(z) {} A ({}) ({})
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	A(z) {}. lapon lévő kereszteződés nem illik a vezetékeihez: mind a négy irányban vezeték kell, és nem lehet ott csatlakozási pont
 Cubic metre per hour	Köbméter óránként
 Cubic metre per second	Köbméter másodpercenként
@@ -893,6 +898,7 @@ Heating element three-phase	Háromfázisú fűtőelem
 Heating, ventilation and air conditioning	Fűtés, szellőzés és légkondicionálás
 Height of the room	A helyiség magassága
 Hertz	Hertz
+Hexagon	Hatszög
 Hide the axis triad of the 3D view	A 3D nézet tengelykeresztjének elrejtése
 High-risk task area	Fokozott veszélyű látási feladat területe
 Higher-level product (-)	Felettes termék (-)
@@ -1441,6 +1447,7 @@ Numbers (1, 2, 3)	Számok (1, 2, 3)
 OK, Not OK or Not applicable	OK, Nem OK vagy Nem alkalmazható
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	Objektumok csak kapcsolási rajz, áttekintő vagy grafikus oldalra másolhatók; a(z) {} oldal egyik sem ezek közül
 Observer {}	Megfigyelő {}
+Octagon	Nyolcszög
 Office	Iroda
 Ohm	Ohm
 Ohmmeter	Ellenállásmérő
@@ -1454,6 +1461,7 @@ One-way flow control valve	Egyirányú fojtószelep
 Only a luminaire on the ceiling hangs below it	Csak a mennyezeten lévő lámpatest függeszthető alá
 Only a luminaire on the ceiling is moved on the floor plan	Csak a mennyezeten lévő lámpatest mozgatható az alaprajzon
 Only a place on the line of the rail takes an offset	Csak a sín vonalán lévő helynek van távolsága
+Only a rectangular cutout has a corner radius	Csak a téglalap alakú kivágásnak van sarokrádiusza
 Only another enclosure can be bayed there	Oda csak egy másik szekrény sorolható
 Only devices are mounted on a rail	Sínre csak készülékek szerelhetők
 Only revisions that are not released can be submitted	Csak a ki nem adott revíziók küldhetők be
@@ -1941,6 +1949,7 @@ Routing list (3D)	Nyomvonallista (3D)
 Routing rule {}: nothing it applies to runs over the door hinge of the {}, step {} is skipped	{}. nyomvonalvezetési szabály: semmi, amire vonatkozik, nem halad át azon a zsanéron, ahol ez van: {}. A(z) {}. lépés kimarad
 Routing rule {}: the cable duct, routing path or door crossing of step {} is gone, the step is skipped	{}. nyomvonalvezetési szabály: a(z) {}. lépés kábelcsatornája, fektetési útja vagy ajtóátvezetése már nem létezik, a lépés kimarad
 Routing rule {}: the wire {} does not run over the door hinge of the {}, step {} is skipped	{}. nyomvonalvezetési szabály: a(z) {} vezeték nem halad át azon a zsanéron, ahol ez van: {}. A(z) {}. lépés kimarad
+Row without a key not taken: {}	Kulcs nélküli sor kihagyva: {}
 Row {} not found	A(z) {} sor nem található
 Row {}: no job	{}. sor: nincs megbízás
 Row {}: unknown status {}	{}. sor: ismeretlen állapot: {}
@@ -2098,6 +2107,7 @@ Slats are tilted by -90 to 90 degrees	A lamellák -90 és 90 fok között dőlne
 Slats reflect 0 to less than 1 of the light	A lamellák a fény 0-tól 1 alatti részét verik vissza
 Sliding to the left	Balra toló
 Sliding to the right	Jobbra toló
+Slotted hole	Hosszúkás furat
 Smallest (lx)	Legkisebb (lx)
 Smoke alarm	Füstérzékelő
 Smoke detector	Füstérzékelő
@@ -2226,6 +2236,7 @@ Switchgear assembly {}	{}. kapcsolóberendezés
 Switching frequency	Kapcsolási gyakoriság
 Switching output	Kapcsolókimenet
 Symbol {} belongs to no device: it is no placement of a function	A(z) {} szimbólum nem tartozik készülékhez: nem egy funkció elhelyezése
+Symbol {} is no cable shield	A(z) {} szimbólum nem kábelárnyékolás
 Symbol {} of the standard {} has another function than the shipped one it replaces: the nets of its pages may differ	A(z) {} szimbólumnak a(z) {} szabványban más a funkciója, mint a programmal szállítottnak, amelyet helyettesít: oldalainak hálózatai eltérhetnek
 Symbol {} of the standard {} has other connection points than the shipped one it replaces: wires may no longer reach it	A(z) {} szimbólumnak a(z) {} szabványban más csatlakozási pontjai vannak, mint a programmal szállítottnak, amelyet helyettesít: a vezetékek talán már nem érik el
 Symbol {} of the standard {} joins its connection points in another way than the shipped one it replaces: the nets of its pages may differ	A(z) {} szimbólum a(z) {} szabványban másképp köti össze a csatlakozási pontjait, mint a programmal szállított, amelyet helyettesít: oldalainak hálózatai eltérhetnek
@@ -2309,6 +2320,7 @@ The connection point at {} has no name.	A(z) {} helyen lévő csatlakozási pont
 The conveyor after its first release: a released and locked revision, changes marked since, review comments with redlining, a change request, revision B in the approval workflow and a baseline to compare with.	A szállítószalag az első kiadás után: kiadott és zárolt revízió, az azóta jelölt változások, ellenőrzési megjegyzések piros jelölésekkel, egy módosítási kérelem, a B revízió a jóváhagyási folyamatban és egy összehasonlítási alapállapot.
 The coordinates of the reference point must be numbers	A referenciapont koordinátáinak számoknak kell lenniük
 The coordinates of the reference point {} are not valid	A(z) {} referenciapont koordinátái érvénytelenek
+The corner radius is at most half the short side: {} mm	A sarokrádiusz legfeljebb a rövid oldal fele: {} mm
 The corners of the plot boundary must be numbers	A telekhatár sarkainak számoknak kell lenniük
 The daylight of the plot is set to a moment, and its reference point has no latitude and longitude: the sun cannot be placed	A telek nappali fénye egy időpontra van állítva, és a vonatkoztatási pontjának nincs szélessége és hosszúsága: a nap nem helyezhető el
 The demo project: PLC inputs and outputs, panel layout of the enclosure with rails, ducts and door devices, door harness and motor cable.	A bemutató projekt: PLC be- és kimenetek, a szekrény elrendezése sínekkel, kábelcsatornákkal és ajtókészülékekkel, ajtókábelköteg és motorkábel.
@@ -2400,6 +2412,7 @@ The pages were changed after the submission; submit the revision again	Az oldala
 The pairs the current passes through name connection point {}, which the definition does not have	Az áram által átjárt párok a(z) {} csatlakozási pontot nevezik meg, amely a definícióban nincs
 The part numbers {} differ only in case	A(z) {} cikkszámok csak kis- és nagybetűkben térnek el
 The part {} belongs in {}	A(z) {} alkatrész helye: {}
+The plan draws the shield at other ends than the cable says; the connection list follows the plan. Fix: place a cable shield symbol at each end where the shield is connected, or change the ends of the shield of the cable.	A terv más végeken rajzolja az árnyékolást, mint amit a kábel megad; a kapcsolatlista a tervet követi. Megoldás: helyezzen kábelárnyékolás szimbólumot minden végre, ahol az árnyékolás csatlakozik, vagy módosítsa a kábel árnyékolásának végeit.
 The plot boundary crosses itself	A telekhatár önmagát metszi
 The plot boundary encloses no area	A telekhatár nem zár körül területet
 The plot boundary is no polygon: it crosses itself or has fewer than three corners	A telekhatár nem sokszög: önmagát metszi, vagy háromnál kevesebb sarka van
@@ -2445,6 +2458,7 @@ The separator of join stays its first argument	A join elválasztója az első ar
 The simulation stopped at {} s in the step {}: the circuit and the program of the PLC have too much to compute. Wait for a shorter time or give the PLC a longer cycle	A szimuláció {} s-nál megállt a(z) {} lépésben: az áramkörnek és a PLC-programnak túl sok a számítanivalója. Várjon rövidebb ideig, vagy adjon a PLC-nek hosszabb ciklust
 The slanted walls of {} rooms: they got corners at right angles	{} helyiség ferde falai: derékszögű sarkokat kaptak
 The subproject needs a name	Az alprojekthez név szükséges
+The symbol connects the shield of a cable, and no cable is chosen for it or the shield was removed. Fix: choose the cable and its shield in the properties of the symbol, or delete the symbol.	A szimbólum egy kábel árnyékolását csatlakoztatja, de nincs kábel kiválasztva, vagy az árnyékolást eltávolították. Megoldás: válassza ki a kábelt és az árnyékolását a szimbólum tulajdonságaiban, vagy törölje a szimbólumot.
 The symbol has no connection points.	A szimbólumnak nincsenek csatlakozási pontjai.
 The symbol has no inputs	A szimbólumnak nincsenek bemenetei
 The symbol has no name.	A szimbólumnak nincs neve.
@@ -2453,6 +2467,7 @@ The symbol {} would have other connection points than the one it replaces: missi
 The time of day is 0 to 24 hours	A napszak 0–24 óra
 The time zone is -12 to 14 hours from UTC	Az időzóna -12–14 órával tér el az UTC-től
 The title block {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	A(z) {} szövegmező a(z) {} szabványból származik: a projekt sajátjának módosításához távolítsa el a szabványból, vagy vegye ki a szabványt a listából
+The turn or the corner radius is not a number	Az elforgatás vagy a sarokrádiusz nem szám
 The view {} has no input named {}	A(z) {} nézetnek nincs {} nevű bevitele
 The wall zone and the distance of the points cannot be negative	A falzóna és a pontok távolsága nem lehet negatív
 The weather file has {} of the 8760 hours of a year	Az időjárási fájlban az év 8760 órájából {} van meg
@@ -2799,6 +2814,7 @@ pigtail {} mm	pigtail {} mm
 pilot	vezérlő
 pink	rózsaszín
 pressure	nyomás
+rated current of the busbar {}	a gyűjtősín névleges árama: {}
 red	piros
 released	kiadva
 rerouted (frozen route no longer possible)	újrafektetve (a rögzített nyomvonal már nem lehetséges)
@@ -2993,6 +3009,7 @@ yellow	sárga
 {}, MPP tracker {}: the strings deliver {} A, more than the {} A it uses (the power is limited)	{}, {}. MPP-követő: a stringek {} A-t adnak, többet az általa hasznosított {} A-nél (a teljesítmény korlátozódik)
 {}, MPP tracker {}: the strings reach a short-circuit current of {} A, more than the {} A it takes	{}, {}. MPP-követő: a stringek zárlati árama {} A, több az általa elviselt {} A-nél
 {}, {} m apart	{}, {} m távolságra
+{}, {}, installation method {}, {} × {}	{}, {}, fektetési mód: {}, {} × {}
 {}: MTTFd {} years is below 3 years	{}: az MTTFd {} év, ami kevesebb 3 évnél
 {}: PV array {} covers a roof window	{}: a(z) {} PV-mező eltakar egy tetőablakot
 {}: PV array {} has {} modules, its device {} has {}	{}: a(z) {} PV-mezőnek {} modulja van, a(z) {} eszközének {}
@@ -3003,6 +3020,7 @@ yellow	sárga
 {}: PV arrays {} and {} lie over each other	{}: a(z) {} és {} PV-mezők egymásra fekszenek
 {}: \"{}\" is not one of {}	{}: \"{}\" nem szerepel ezek között: {}
 {}: a TT system needs a residual current device	{}: a TT-rendszerhez áram-védőkapcsoló szükséges
+{}: a shield is drawn, but the cable is set to have none	{}: árnyékolás van rajzolva, de a kábel árnyékolás nélkülire van állítva
 {}: a terminal number with a level is set by set_terminal, the terminals table or the properties of the editor	{}: a szinttel megadott sorkapocsszámot a set_terminal, a sorkapocstábla vagy a szerkesztő tulajdonságai állítják be
 {}: a wire of {} mm² is thicker than the connection point takes (at most {} mm²)	{}: egy {} mm²-es vezeték vastagabb, mint amit a csatlakozási pont befogad (legfeljebb {} mm²)
 {}: a wire of {} mm² is thinner than the connection point takes (at least {} mm²)	{}: egy {} mm²-es vezeték vékonyabb, mint amit a csatlakozási pont befogad (legalább {} mm²)
@@ -3074,6 +3092,7 @@ yellow	sárga
 {}: none for this cross-section	{}: ehhez a keresztmetszethez nincs
 {}: not in the single-line diagram	{}: nincs az egyvonalas rajzon
 {}: not placed in the panel layout	{}: nincs elhelyezve a szekrényelrendezésben
+{}: not verified, the part data of the busbar {} behind it lacks the rated current or the bar size	{}: nincs igazolva, a mögötte lévő gyűjtősín ({}) alkatrészadataiból hiányzik a névleges áram vagy a sínméret
 {}: only a single-line or overview symbol can be a further placement	{}: csak egyvonalas vagy áttekintő szimbólum lehet további elhelyezés
 {}: only terminals on schematic pages have levels ({})	{}: csak a kapcsolási rajz oldalain lévő sorkapcsoknak van szintje ({})
 {}: open the project and save it before the folder is reorganised	{}: nyissa meg és mentse a projektet a mappa átszervezése előtt
@@ -3093,6 +3112,7 @@ yellow	sárga
 {}: room {} stands outside the plot boundary	{}: a(z) {} helyiség a telekhatáron kívül áll
 {}: routing path {} is full ({} % of its usable cross-section)	{}: a(z) {} fektetési út megtelt (hasznos keresztmetszetének {} %-a)
 {}: second fault current {} A at {} does not disconnect within {} s (needs {} A)	{}: a(z) {} A második hibaáram itt: {} nem kapcsol le {} s-on belül ({} A szükséges)
+{}: shield {} is drawn at {} points, but its ends are set to: {}	{}: a(z) {} árnyékolás {} ponton van rajzolva, de a végeinek beállítása: {}
 {}: short-circuit current {} kA at the busbar system {} above its rated short-time withstand current {} kA	{}: {} kA zárlati áram a(z) {} gyűjtősínrendszeren, a névleges rövid idejű zárlatállósági áram ({} kA) felett
 {}: single-line symbol '{}' does not match the schematic ('{}')	{}: az egyvonalas szimbólum ('{}') nem egyezik a kapcsolási rajzzal ('{}')
 {}: slot {} of rack {} is used by {} and {}	{0}: a(z) {2} modultartó {1}. slotját {3} és {4} is foglalja
@@ -3150,6 +3170,7 @@ yellow	sárga
 {}: the rated current \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: a készüléknél megadott \"{}\" névleges áram nem 0-nál nagyobb szám, a számítások az alkatrészéét veszik
 {}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: a készüléknél megadott \"{}\" névleges teljesítmény nem 0-nál nagyobb szám, a számítások az alkatrészéét veszik
 {}: the representation type {} is not active in this project	{}: a(z) {} ábrázolástípus nem aktív ebben a projektben
+{}: the shield of this symbol is no longer there	{}: a szimbólum árnyékolása már nem létezik
 {}: the station has no port {}	{}: az állomásnak nincs {} portja
 {}: the strings of PV array {} connect {} modules, the array has {}	{}: a(z) {} PV-mező stringjei {} modult kötnek be, a mezőnek {} van
 {}: the symbol is the function of further placements	{}: a szimbólum további elhelyezések funkciója
@@ -3170,6 +3191,8 @@ yellow	sárga
 {}: {} blocks the service space in front of {}	{}: {} elzárja a szervizterületet a(z) {} előtt
 {}: {} cannot be made on {}	{}: {} nem készíthető el ezen: {}
 {}: {} carries {} A, the load {} needs {} A	{}: a(z) {} {} A-t visel el, a(z) {} fogyasztónak {} A szükséges
+{}: {} carries {} A, the load {} of {} A needs {} A ({})	{}: a(z) {} {} A-t visel el, a(z) {} fogyasztónak ({} A) {} A szükséges ({})
+{}: {} carries {} A, the loads {} of {} A together need {} A ({})	{}: a(z) {} {} A-t visel el, a(z) {} fogyasztóknak (együtt {} A) {} A szükséges ({})
 {}: {} changed after it was mounted	{}: {} módosult a felszerelése után
 {}: {} collides with {}	{}: {} ütközik ezzel: {}
 {}: {} down conductors, class {} needs {} round the building	{}: {} levezető, a(z) {} osztály {} levezetőt követel az épület körül

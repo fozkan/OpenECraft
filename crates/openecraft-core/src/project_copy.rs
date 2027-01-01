@@ -242,6 +242,21 @@ pub fn copy_into(src: &Path, to: &Path, scope: Scope, name: Option<&str>, archiv
     Ok(Written { notes, ..written })
 }
 
+/// The archive of what `scope` takes of `prj`: for a part of it that of a project of its own ([`copy`]), named in the
+/// manifest. `whole` gives the archive of the entire project, for a project folder with the files beside it.
+pub fn archive_scoped(prj: &Project, scope: Scope, opts: &archive::ArchiveOptions, reports: Vec<archive::Report>, whole: impl FnOnce(&archive::ArchiveOptions, Vec<archive::Report>) -> Result<Vec<u8>, String>) -> Result<Vec<u8>, String> {
+    if scope == Scope::Full {
+        return whole(opts, reports);
+    }
+    let opts = archive::ArchiveOptions { scope: scope.key().into(), ..opts.clone() };
+    let part = copy(prj, scope);
+    let inner = archive::ArchiveOptions { pdf: None, ..opts.clone() };
+    match crate::store::layout::archive_copy(&part, &whole(&inner, Vec::new())?, false, &opts, reports.clone()) {
+        Some(out) => out,
+        None => archive::archive_with(&part, &opts, reports),
+    }
+}
+
 fn is_archive_file(path: &Path) -> bool {
     path.extension().and_then(|e| e.to_str()).is_some_and(|e| e.eq_ignore_ascii_case(archive::ARCHIVE_EXT))
 }

@@ -17,10 +17,14 @@ use openecraft_parts::accessory::{accessories_of, mains_of};
 use openecraft_parts::api::{Accessories, ExportInfo, HistoryRetention, Installed, PartQuery};
 use openecraft_parts::portal::{brief, content, Attachment, AttachmentKind, Has, Catalog, ChangeKind, HistoryEntry, SearchResult, Submission};
 use openecraft_parts::tidy::MANUFACTURERS;
-use openecraft_parts::{default_catalog, ConnectionPoint, Mesh3d, Model2d, Part, Photometry, Shared};
+use openecraft_parts::{default_catalog, ConnectionPoint, Manufacturers, Mesh3d, Model2d, Part, Photometry, Shared};
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::io;
 use std::path::Path;
+
+/// Library the list of the manufacturers is kept as: no name a request can write
+/// ([`crate::routes`] takes letters, digits, `_` and `-`).
+const MAKERS_LIBRARY: &str = ":manufacturers";
 
 /// Key of the note of the last clean-up of unused files (see [`Store::collect_garbage_if_changed`]).
 const GARBAGE_NOTE: &str = "garbage_collected";
@@ -171,6 +175,8 @@ pub trait Backend: Send {
     fn favorites(&self, user: &str) -> io::Result<Vec<String>>;
     /// A library (JSON text) by name.
     fn library(&self, name: &str) -> io::Result<Option<String>>;
+    /// Name and JSON text of every library, those the store keeps for itself included.
+    fn libraries(&self) -> io::Result<Vec<(String, String)>>;
     /// Submissions awaiting approval, oldest first.
     fn submissions(&self) -> io::Result<Vec<Submission>>;
     fn file(&self, id: &str) -> io::Result<Option<StoredFile>>;
@@ -250,6 +256,8 @@ pub struct Store {
     pub revision: u64,
     /// Kept in memory: needed for every authorized request.
     accounts: Vec<Account>,
+    /// The manufacturers of the database, kept in memory: every search reads them.
+    makers: Manufacturers,
     /// History kept per part.
     retention: HistoryRetention,
     /// What searches filter, sort and count, kept in memory ([`SlimIndex`]).
@@ -484,7 +492,11 @@ impl Store {
 
     /// Opens a backend; seeds it with `seed` if it is new.
     pub fn with_backend(backend: Box<dyn Backend>, seed: Vec<Part>) -> io::Result<Store> {
-        let mut store = Store { revision: backend.revision(), accounts: backend.accounts()?, backend, retention: HistoryRetention::default(), slim: Default::default(), keep_index: true };
+        let makers = match backend.library(MAKERS_LIBRARY)? {
+            Some(json) => serde_json::from_str(&json).map_err(io::Error::other)?,
+            None => Manufacturers::default(),
+        };
+        let mut store = Store { revision: backend.revision(), accounts: backend.accounts()?, makers, backend, retention: HistoryRetention::default(), slim: Default::default(), keep_index: true };
         // A new database beside parts folders that hold parts (a checkout) takes them as they are.
         if store.revision == 0 && store.backend.count()? == 0 {
             let time = unix_now();
@@ -590,7 +602,9 @@ impl Store {
         // A SQLite text written by an older version lacks the code of a manufacturer given by its
         // name: a word of such a code alone does not narrow, the query itself matches it.
         let of_code = |w: &str| MANUFACTURERS.iter().any(|(c, n)| c.to_lowercase().contains(w) && !n.to_lowercase().contains(w));
-        let words: Vec<String> = q.q.as_deref().unwrap_or("").split_whitespace().map(str::to_lowercase).filter(|w| !of_code(w)).collect();
+        // The stored text has the built-in names only, not those of the changed list.
+        let narrows = |w: &String| !of_code(w) && !self.makers.changed_contains(w);
+        let words: Vec<String> = q.q.as_deref().unwrap_or("").split_whitespace().map(str::to_lowercase).filter(narrows).collect();
         self.backend.candidates(&words, &q.numbers, brief)
     }
 
@@ -599,9 +613,10 @@ impl Store {
         // database reads them faster than looking each of them up.
         if !q.numbers.is_empty() || q.limit.is_none() {
             // The query briefs the page itself; the filters need the whole parts.
-            return Ok(q.apply(&self.candidates(q, q.brief && q.attributes.is_empty())?));
+            let parts = self.candidates(q, q.brief && q.attributes.is_empty())?;
+            return Ok(q.apply_with(&parts, &self.makers, |i| Has::of(&parts[i])));
         }
-        let (total, page) = self.with_index(|index| q.apply_with(&index.parts, |i| index.extras[i].has()))?;
+        let (total, page) = self.with_index(|index| q.apply_with(&index.parts, &self.makers, |i| index.extras[i].has()))?;
         Ok((total, self.full(page, q.brief)?))
     }
 
@@ -609,9 +624,10 @@ impl Store {
         if !q.numbers.is_empty() {
             // Whole parts (a list of favorites, not the database): the yes/no filters
             // and their facets need them; the query briefs the parts it returns.
-            return Ok(q.search(&self.candidates(q, false)?, self.revision));
+            let parts = self.candidates(q, false)?;
+            return Ok(q.search_with(&parts, self.revision, &self.makers, |i| Has::of(&parts[i])));
         }
-        let mut result = self.with_index(|index| q.search_with(&index.parts, self.revision, |i| index.extras[i].has()))?;
+        let mut result = self.with_index(|index| q.search_with(&index.parts, self.revision, &self.makers, |i| index.extras[i].has()))?;
         result.parts = self.full(std::mem::take(&mut result.parts), q.brief)?;
         Ok(result)
     }
@@ -638,7 +654,7 @@ impl Store {
     pub fn dashboard(&self, now: u64) -> io::Result<openecraft_parts::dashboard::Dashboard> {
         let mut d = self.with_index(|index| {
             // The slim parts have no models and no files: those come from the extras.
-            let mut d = openecraft_parts::dashboard::dashboard(&index.parts, now);
+            let mut d = openecraft_parts::dashboard::dashboard(&index.parts, now, &self.makers);
             let x = &index.extras;
             let c = &mut d.coverage;
             c.model_2d = x.iter().filter(|e| e.models & HAS_2D != 0).count();
@@ -1136,7 +1152,7 @@ impl Store {
     }
 
     /// A copy of the whole database (parts with history and files, catalogs, accounts,
-    /// favorites, submissions) as one SQLite file, which the server opens with `--data`
+    /// favorites, submissions, libraries, manufacturers) as one SQLite file, which the server opens with `--data`
     /// or copies with `--migrate-from`. Its `meta` table keeps the fields of `info`
     /// (the version of the server, `export.` before their names).
     pub fn backup(&self, info: &ExportInfo) -> io::Result<Vec<u8>> {
@@ -1193,6 +1209,17 @@ impl Store {
     /// Stores a library (JSON text), replacing the one of that name.
     pub fn put_library(&mut self, name: &str, json: String) -> io::Result<()> {
         self.commit(Change { libraries: vec![(name.into(), json)], ..Default::default() }, false)
+    }
+
+    /// The list of the manufacturers: the built-in ones with the changes of the users.
+    pub fn makers(&self) -> &Manufacturers {
+        &self.makers
+    }
+
+    pub fn set_makers(&mut self, makers: Manufacturers) -> io::Result<()> {
+        self.put_library(MAKERS_LIBRARY, serde_json::to_string(&makers)?)?;
+        self.makers = makers;
+        Ok(())
     }
 
     /// Submissions awaiting approval, oldest first.
@@ -1340,6 +1367,7 @@ pub fn migrate(from: &dyn Backend, to: &mut dyn Backend) -> io::Result<usize> {
     let n = parts.len();
     change.parts = parts;
     change.submissions = from.submissions()?;
+    change.libraries = from.libraries()?;
     to.commit(change)?;
     Ok(n)
 }

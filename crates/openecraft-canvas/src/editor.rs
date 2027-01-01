@@ -64,6 +64,8 @@ pub enum Tool {
     /// Smooth curve through the clicked points.
     Spline,
     Dimension(DimKind),
+    /// Distances between more points, each from the one before in one line, or from the first (`baseline`).
+    DimensionChain { baseline: bool },
     /// Connection definition point on a wire.
     ConnDef,
     /// Cable definition line across wires.
@@ -97,7 +99,8 @@ impl Tool {
     fn points(&self) -> Option<usize> {
         match self {
             Tool::Line | Tool::Rect | Tool::Circle | Tool::Ellipse | Tool::CableDef | Tool::DeviceBox | Tool::StructureBox => Some(2),
-            Tool::Arc | Tool::Sector | Tool::Dimension(_) => Some(3),
+            Tool::Dimension(DimKind::Angle) => Some(4),
+            Tool::Arc | Tool::Sector | Tool::Dimension(_) | Tool::DimensionChain { .. } => Some(3),
             _ => None,
         }
     }
@@ -1457,6 +1460,10 @@ impl Editor {
             Tool::Sector => tr("Click the centre, the start point and the end point of the sector (counter-clockwise) · Esc or right click to finish").to_string(),
             Tool::Polyline | Tool::Polygon => tr_fmt!("Click the corner points · double click, {} or right click ends the shape · Esc to finish", self.key(finish)),
             Tool::Spline => tr_fmt!("Click the points the curve runs through · double click, {} or right click ends the spline · Esc to finish", self.key(finish)),
+            Tool::DimensionChain { .. } if self.pts.len() >= 3 => tr("Click the next point of the chain · Esc or right click ends the chain").to_string(),
+            Tool::DimensionChain { .. } => tr("Click the first two points, then the position of the dimension line; each further point continues the chain").to_string(),
+            Tool::Dimension(DimKind::Radius | DimKind::Diameter) => tr("Click the centre, a point on the circle, then the position of the text · Esc or right click to finish").to_string(),
+            Tool::Dimension(DimKind::Angle) => tr("Click the corner, a point on each leg, then the position of the arc · Esc or right click to finish").to_string(),
             Tool::Dimension(_) => tr("Click the two points to measure, then the position of the dimension line · Esc or right click to finish").to_string(),
             Tool::ConnDef => tr("Click on a wire: the point defines number, colour, cross-section and cable core of the connection · Esc or right click to finish").to_string(),
             Tool::Junction(JunctionKind::Tee) => tr_fmt!(
@@ -1873,7 +1880,7 @@ impl Editor {
     fn may_edit(&self, prj: &Project, page_i: usize) -> bool {
         let page = &prj.pages[page_i];
         let draws = match self.tool {
-            Tool::Select | Tool::Text | Tool::Dimension(_) => true,
+            Tool::Select | Tool::Text | Tool::Dimension(_) | Tool::DimensionChain { .. } => true,
             Tool::Insert => self.insert_macro.is_none() && self.insert.as_ref().is_some_and(Clip::only_graphics),
             _ => self.tool.shape_kind().is_some(),
         };
@@ -2834,13 +2841,23 @@ impl Editor {
             }
             Tool::Dimension(kind) => match self.pts.as_slice() {
                 [a] => g.line(*a, sn, render::SYMBOL_W * 0.7, Ink::Ghost, true),
-                [a, b] => {
-                    let (scale, unit, decimals) = openecraft_core::us::dimension_units(prj, graphics::page_scale(&prj.pages[page_i]));
-                    let mut dm = Dimension { kind, a: *a, b: *b, scale, unit: unit.into(), decimals, ..Default::default() };
-                    dm.offset = graphics::dim_offset_through(&dm, sn);
-                    render::draw_dimension(g, &dm, Ink::Ghost);
+                [a, b] if kind == DimKind::Angle => {
+                    g.line(*a, *b, render::SYMBOL_W * 0.7, Ink::Ghost, true);
+                    g.line(*a, sn, render::SYMBOL_W * 0.7, Ink::Ghost, true);
                 }
-                _ => {}
+                [_, ..] => render::draw_dimension(g, &dimension_through(prj, page_i, kind, &self.pts, sn), Ink::Ghost),
+                [] => {}
+            },
+            Tool::DimensionChain { baseline } => match self.pts.as_slice() {
+                [] => {}
+                [a] => g.line(*a, sn, render::SYMBOL_W * 0.7, Ink::Ghost, true),
+                _ => {
+                    let mut pts = self.pts.clone();
+                    pts.push(sn);
+                    if let Some(dm) = chain_end(prj, page_i, baseline, &pts) {
+                        render::draw_dimension(g, &dm, Ink::Ghost);
+                    }
+                }
             },
             Tool::CableDef => {
                 if let Some(&a) = self.pts.first() {
@@ -3312,13 +3329,25 @@ impl Editor {
         match self.tool.clone() {
             Tool::Dimension(kind) => {
                 let layer = graphics::new_item_layer(prj, &active, graphics::GraphicKind::Dimension);
-                let (scale, unit, decimals) = openecraft_core::us::dimension_units(prj, graphics::page_scale(&prj.pages[page_i]));
-                let mut dm = Dimension { kind, a: pts[0], b: pts[1], layer, scale, unit: unit.into(), decimals, ..Default::default() };
-                dm.offset = graphics::dim_offset_through(&dm, pts[2]);
+                let mut dm = Dimension { layer, ..dimension_through(prj, page_i, kind, &pts, pts[pts.len() - 1]) };
                 if graphics::dim_length(&dm).abs() > 0.01 {
                     dm.id = prj.new_id();
                     prj.pages[page_i].graphics_mut().dimensions_mut().push(dm);
                 }
+            }
+            Tool::DimensionChain { baseline } => {
+                let mut pts = pts;
+                let dm = chain_end(prj, page_i, baseline, &pts).filter(|dm| graphics::dim_length(dm).abs() > 0.01);
+                if let Some(dm) = dm {
+                    let layer = graphics::new_item_layer(prj, &active, graphics::GraphicKind::Dimension);
+                    let id = prj.new_id();
+                    prj.pages[page_i].graphics_mut().dimensions_mut().push(Dimension { id, layer, ..dm });
+                } else {
+                    // A point with no distance from the one before: the chain waits for another.
+                    pts.pop();
+                }
+                // The next click goes on from here.
+                self.pts = pts;
             }
             Tool::StructureBox => {
                 let r = R::from_points(pts[0], pts[1]);
@@ -3455,7 +3484,7 @@ impl Editor {
             (ctx.last_strip, ctx.last_plug) = (Some(tag.clone()), Some(tag.clone()));
         }
         let mut s = ops::new_symbol(prj, page_i, &ctx, &def, inst.pos, inst.rot, inst.mirror);
-        if let (Some(tag), true) = (&self.place_tag, def.func.has_tag()) {
+        if let (Some(tag), true) = (&self.place_tag, def.func.has_tag() && !s.is_shield_point()) {
             if def.func == Func::Connection && s.tag != *tag {
                 s.pins = vec![device_boxes::next_designation(prj, tag)];
             }
@@ -4309,6 +4338,22 @@ pub fn take_keys(ui: &egui::Ui, resp: &egui::Response) {
     }
 }
 
+
+/// The last distance of a chain: of its first two points, the place of its line and the points after that.
+fn chain_end(prj: &Project, page_i: usize, baseline: bool, pts: &[P]) -> Option<Dimension> {
+    let [a, b, place, rest @ ..] = pts else { return None };
+    let first = dimension_through(prj, page_i, graphics::dim_kind_at(*a, *b, *place), &[*a, *b], *place);
+    let all: Vec<P> = [*a, *b].into_iter().chain(rest.iter().copied()).collect();
+    graphics::dim_chain(&first, &all, baseline.then(|| openecraft_core::settings::dimension_spacing(prj, graphics::BASELINE_SPACING))).pop()
+}
+
+/// The dimension of the points clicked on a page whose line, text or arc goes through `place`.
+fn dimension_through(prj: &Project, page_i: usize, kind: DimKind, pts: &[P], place: P) -> Dimension {
+    let leg = if kind == DimKind::Angle { pts[2] - pts[0] } else { P::default() };
+    let mut dm = Dimension { kind, a: pts[0], b: pts[1], leg, ..openecraft_core::us::new_dimension(prj, graphics::page_scale(&prj.pages[page_i])) };
+    dm.offset = graphics::dim_offset_through(&dm, place);
+    dm
+}
 
 #[cfg(test)]
 mod tests;

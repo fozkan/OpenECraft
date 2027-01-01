@@ -362,7 +362,7 @@ fn model_flags_of_earlier_databases_are_noted_once() {
     assert_eq!(store.dashboard(openecraft_auth::unix_now()).unwrap().coverage.model_3d, 0, "not noted yet");
     assert_eq!(store.fill_model_flags().unwrap(), 5);
     assert_eq!(store.fill_model_flags().unwrap(), 0, "once");
-    let whole = openecraft_parts::dashboard::dashboard(&store.all().unwrap(), openecraft_auth::unix_now());
+    let whole = openecraft_parts::dashboard::dashboard(&store.all().unwrap(), openecraft_auth::unix_now(), store.makers());
     assert_eq!(store.dashboard(openecraft_auth::unix_now()).unwrap(), whole);
     assert_eq!((whole.coverage.model_2d, whole.coverage.model_3d), (2, 2));
     drop(store);

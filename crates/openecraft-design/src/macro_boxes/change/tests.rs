@@ -646,6 +646,25 @@ fn a_cable_that_stays_takes_the_shield_of_the_new_drawing() {
     }
 }
 
+/// A cable shield symbol new in a drawing connects the shield of the cable that stays, not that of its copy.
+#[test]
+fn a_shield_point_of_the_new_drawing_has_the_shield_of_the_cable_that_stays() {
+    let mut a = Clip { symbols: vec![drawn_at(1, "lamp", "-P1", "", p(10.0, 100.0))], wires: vec![wire(1, p(10.0, 10.0), p(60.0, 10.0), "-W1", "1")], ..Default::default() };
+    a.cables = vec![cable(json!({"tag": "-W1", "cores": "1 2", "shields": [{"id": 5, "extent": "all"}]}))];
+    let mut b = a.clone();
+    let mut point = drawn_at(2, crate::symbols::CABLE_SHIELD, "-W1", "", p(60.0, 100.0));
+    point.set_shield("-W1", 5);
+    b.symbols.push(point);
+    let (mut prj, id) = placed(&two_drawings(a, b), &[]);
+    to_b(&mut prj, id).unwrap();
+    let s = prj.pages[0].symbols.iter().find(|s| s.is_shield_point()).unwrap();
+    assert_eq!(prj.cables.len(), 1);
+    assert_eq!((s.tag.as_str(), s.values.cable(), s.shield), ("-W1", "-W1", prj.cables[0].shields[0].id));
+    assert_ne!(s.shield, 0);
+    // It is no change by hand.
+    assert_eq!(back(&mut prj, id).unwrap().overwritten, []);
+}
+
 #[test]
 fn a_cable_that_stays_takes_the_colours_of_the_cores_of_the_new_drawing() {
     let drawing = |cores: &str, rows: Value| {

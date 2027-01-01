@@ -1,6 +1,7 @@
 //! Live function references shared by property fields, drawing and extension queries.
 
 use crate::index::{DeviceEntry, Index, Loc, PlugPins};
+use crate::model::fluid::Medium;
 use crate::model::{ContactImageForm, Project, SymbolInst, DEFAULT_INTERRUPTION_TEXT};
 use crate::netlist::PinRef;
 use crate::representation;
@@ -198,7 +199,7 @@ fn designation_key(pins: &[String]) -> (u8, u64, usize, String) {
 }
 
 /// The placeholders of the cross reference text of interruption points.
-pub const PLACEHOLDERS: [&str; 7] = ["ref", "page", "column", "device", "device.short", "pin", "label"];
+pub const PLACEHOLDERS: [&str; 9] = ["ref", "page", "column", "row", "device", "device.short", "pin", "label", "medium"];
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Reference {
@@ -476,22 +477,47 @@ pub fn interruption_pattern<'a>(prj: &'a Project, symbol: &'a SymbolInst) -> std
     symbol.own(prj, TEXT_PROPERTY).filter(|t| !t.trim().is_empty()).unwrap_or(project.into())
 }
 
+/// The medium of the line the interruption points `points`, all of one name, are on: the first set on the wires at them,
+/// otherwise the project's. None for a conductor: the first device one of them reaches says which it is ([`landing`]).
+fn line_medium(prj: &Project, idx: &Index, points: &[Loc]) -> Option<Medium> {
+    let pin = points.iter().find_map(|loc| landing(prj, idx, loc))?;
+    prj.symbol(&prj.pages[pin.page].symbols[pin.sym].sym).filter(|d| d.is_fluid())?;
+    let at = |loc: &Loc| prj.pages[loc.page].wires.iter().filter(|w| w.a.same(loc.pos) || w.b.same(loc.pos)).find_map(|w| w.medium);
+    Some(points.iter().find_map(at).unwrap_or(prj.fluid.medium))
+}
+
 /// The cross references of an interruption point to its counterparts `locs`, as its
-/// text sets them ([`interruption_pattern`]): `{ref}` the reference as for any
-/// function, `{page}` and `{column}` of the counterpart, `{label}` its name,
+/// text sets them ([`interruption_pattern`]; on a fluid line that of
+/// [`crate::model::CrossRefs::fluid_interruption_text`]): `{ref}` the reference as for any
+/// function, `{page}`, `{column}` and `{row}` of the counterpart, `{label}` its name,
+/// `{medium}` the letter of the medium of a fluid line ([`Medium::letter`]),
 /// `{device}` the tag of the device its conductor lands on ([`landing`]),
 /// `{device.short}` that tag without the structure in effect at the point,
 /// `{pin}` the connection point there (`A1`, `3@2:a` for a terminal). A text that
 /// comes out empty shows the reference. What the counterparts share is looked up once: a
 /// potential has hundreds.
 pub fn interruption_texts(prj: &Project, idx: &Index, page_i: usize, symbol: &SymbolInst, locs: &[Loc]) -> Vec<String> {
-    let pattern = interruption_pattern(prj, symbol);
+    let mut pattern = interruption_pattern(prj, symbol);
+    let fluid = prj.xref.fluid_interruption_text.trim();
+    let mut medium = None;
+    if !fluid.is_empty() || pattern.contains("{medium}") {
+        let own = Loc { page: page_i, sym_id: symbol.id, pos: symbol.pos };
+        let mut points = [&[own], locs].concat();
+        // In one order, so that both ends of a line take the same device and medium.
+        points.sort_by_key(|l| (l.page, l.sym_id));
+        medium = line_medium(prj, idx, &points);
+        if medium.is_some() && !fluid.is_empty() && symbol.own(prj, TEXT_PROPERTY).is_none_or(|t| t.trim().is_empty()) {
+            pattern = fluid.into();
+        }
+    }
+    let letter = medium.map_or("", Medium::letter);
     let mut positions = crate::properties::PositionsFrom::new(prj, page_i);
-    locs.iter().map(|loc| interruption_text(prj, idx, (page_i, symbol), &pattern, &mut positions, loc)).collect()
+    locs.iter().map(|loc| interruption_text(prj, idx, (page_i, symbol), (&pattern, letter), &mut positions, loc)).collect()
 }
 
-/// One of [`interruption_texts`]: the text `pattern` of the point `symbol` on the page `page_i` for the counterpart `loc`.
-fn interruption_text(prj: &Project, idx: &Index, (page_i, symbol): (usize, &SymbolInst), pattern: &str, positions: &mut crate::properties::PositionsFrom<'_>, loc: &Loc) -> String {
+/// One of [`interruption_texts`]: the text `pattern` of the point `symbol` on the page `page_i`, on a line of the medium
+/// `letter`, for the counterpart `loc`.
+fn interruption_text(prj: &Project, idx: &Index, (page_i, symbol): (usize, &SymbolInst), (pattern, letter): (&str, &str), positions: &mut crate::properties::PositionsFrom<'_>, loc: &Loc) -> String {
     let landed = OnceCell::new();
     let landed = || *landed.get_or_init(|| landing(prj, idx, loc));
     let device = || {
@@ -504,6 +530,8 @@ fn interruption_text(prj: &Project, idx: &Index, (page_i, symbol): (usize, &Symb
             "ref" => positions.text(loc.page, loc.pos),
             "page" => prj.pages[loc.page].name.clone(),
             "column" => crate::frame::column_at(prj, loc.page, loc.pos).unwrap_or_default(),
+            "row" => crate::frame::row_at(prj, loc.page, loc.pos).unwrap_or_default(),
+            "medium" => letter.to_string(),
             "label" => prj.pages[loc.page].symbols.iter().find(|s| s.id == loc.sym_id).map(|s| s.label.clone()).unwrap_or_default(),
             "device" => device().map(|tag| prj.structures.notation.show(&tag)).unwrap_or_default(),
             "device.short" => device().map(|tag| prj.structures.notation.show(&crate::structure::relative_at(&prj.pages[page_i], symbol.pos, &tag))).unwrap_or_default(),

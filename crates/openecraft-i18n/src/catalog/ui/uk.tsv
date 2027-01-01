@@ -20,7 +20,7 @@ Add language	Додати мову
 Add marked parts to the parts database ({})	Додати позначені вироби до бази даних виробів ({})
 Add restricted area	Додати заборонену зону
 Add to the parts database	Додати до бази даних виробів
-Added or changed by you	Додано або змінено вами
+Added or changed	Додано або змінено
 Adds the macros of the file to the macro library	Додає макроси з файлу до бібліотеки макросів
 All parts are up to date	Усі вироби актуальні
 Already in the parts database	Уже є в базі даних виробів
@@ -44,7 +44,6 @@ Connection sizes	Розміри приєднань
 Copy report	Копіювати звіт
 Copy screenshot	Копіювати знімок екрана
 Copy symbols into the part	Копіювати символи у виріб
-Corner radius	Радіус кута
 Could not save the screenshot: {}	Не вдалося зберегти знімок екрана: {}
 Create from the 3D model	Створити з 3D-моделі
 Cut-out	Виріз
@@ -161,8 +160,10 @@ Save screenshot…	Зберегти знімок екрана…
 Save the file	Зберегти файл
 Saved part {}	Виріб {} збережено
 Saved the library {}	Бібліотеку {} збережено
+Saved the manufacturers	Виробників збережено
 Saves the sign-in securely for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Надійно зберігає вхід для цього користувача комп'ютера; його використовують OpenECraft, командний рядок і MCP. Вихід видаляє його.
 Saving favorites…	Збереження вибраного…
+Saving the manufacturers…	Збереження виробників…
 Saving {}…	Збереження {}…
 Scale to the width of the part	Масштабувати за шириною виробу
 Scale ×	Масштаб ×

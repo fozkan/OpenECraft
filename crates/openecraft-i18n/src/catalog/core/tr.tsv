@@ -59,6 +59,7 @@ A region has at most {} corners	Bir bölgenin en fazla {} köşesi olabilir
 A region needs at least 3 corners	Bir bölge en az 3 köşe gerektirir
 A room goes before or after another room	Bir oda yalnızca başka bir odanın önüne veya arkasına taşınabilir
 A room needs at least four walls	Bir oda en az dört duvar gerektirir
+A round cutout has no turn and no corner radius	Yuvarlak kesimin dönüşü ve köşe yarıçapı yoktur
 A save of the project was stopped: open the project once, which finishes it	Projenin kaydedilmesi yarıda kaldı: projeyi bir kez açın, bu işlemi tamamlar
 A save of this project was stopped before it was finished. Open the project once in the desktop program, which finishes the save, then open it here again.	Bu projenin kaydı tamamlanmadan durduruldu. Projeyi bir kez kaydı tamamlayan masaüstü programında açın, ardından burada yeniden açın.
 A section number consists of letters and digits and does not start with 0	Bölüm numarası harf ve rakamlardan oluşur ve 0 ile başlamaz
@@ -251,6 +252,8 @@ Cable gland	Kablo rakoru
 Cable ladder	Kablo merdiveni
 Cable marker	Kablo işareti
 Cable route	Kablo güzergâhı
+Cable shield	Kablo ekranı
+Cable shield on page {}: no cable is chosen	{} sayfasındaki kablo ekranı: kablo seçilmedi
 Cable sizing	Kablo boyutlandırma
 Cable sizing (voltage drop)	Kablo boyutlandırma (gerilim düşümü)
 Cable ties	Kablo bağları
@@ -266,6 +269,8 @@ Cable {} already exists	{} kablosu zaten var
 Cable {} carries analogue signals of {} and must be shielded	{} kablosu {} cihazının analog sinyallerini taşıyor ve ekranlı olmalıdır
 Cable {} carries power and signal conductors together	{} kablosu güç ve sinyal iletkenlerini birlikte taşıyor
 Cable {} defined {} times	Kablo {} {} kez tanımlandı
+Cable {} has no shield: add one first	{} kablosunun ekranı yok: önce bir tane ekleyin
+Cable {} has several shields: give the id of one	{} kablosunun birden çok ekranı var: birinin kimliğini verin
 Cable {} is a {} cable on a {} connection	Kablo {0}, bir {2} bağlantısında {1} kablosu
 Cable {} is used for {} bus connections	Kablo {}, {} bus bağlantısı için kullanılıyor
 Cable {} needs a bend radius of {} mm, drag chain {} has {} mm	{0} kablosu {1} mm bükülme yarıçapı gerektiriyor, {2} enerji zincirinde {3} mm var
@@ -397,7 +402,6 @@ Contactor main contacts KM (GOST)	Kontaktör ana kontakları KM (GOST)
 Contactor main contacts MC (JIS)	Kontaktör ana kontakları MC (JIS)
 Contacts	Kontaklar
 Contacts of relays, contactors and timers	Rölelerin, kontaktörlerin ve zaman rölelerinin kontakları
-Contents	İçerik
 Continued on the next page	Sonraki sayfada devam ediyor
 Contractor	Yüklenici
 Control cabinet	Kumanda panosu
@@ -455,6 +459,7 @@ Creation date	Oluşturma tarihi
 Cross reference display	Çapraz referans gösterimi
 Cross-section of the motor circuit	Motor devresinin kesiti
 Cross-section {} carries {} A, less than the {} A of {}	{} kesiti {} A taşıyor, {} A gerektiren {} için yetersiz
+Cross-section {} carries {} A, less than the {} A of {} ({})	{} kesiti {} A taşıyor, {} A gerektiren {} için yetersiz ({})
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Sayfa {} üzerindeki kesişme tellerine uymuyor: dört yönde de tel gerekir ve orada bağlantı noktası olmamalı
 Cubic metre per hour	Saatte metreküp
 Cubic metre per second	Saniyede metreküp
@@ -898,6 +903,7 @@ Heating element three-phase	Üç fazlı ısıtıcı eleman
 Heating, ventilation and air conditioning	Isıtma, havalandırma ve iklimlendirme
 Height of the room	Odanın yüksekliği
 Hertz	Hertz
+Hexagon	Altıgen
 Hide the axis triad of the 3D view	3B görünümün eksen üçlüsünü gizle
 High-risk task area	Yüksek riskli görev alanı
 Higher-level product (-)	Üst düzey ürün (-)
@@ -1446,6 +1452,7 @@ Numbers (1, 2, 3)	Sayılar (1, 2, 3)
 OK, Not OK or Not applicable	OK, Not OK veya Uygulanamaz
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	Nesneler yalnızca şema, genel bakış veya grafik sayfasına kopyalanır; {} sayfası bunlardan hiçbiri değil
 Observer {}	Gözlemci {}
+Octagon	Sekizgen
 Office	Ofis
 Ohm	Ohm
 Ohmmeter	Ohmmetre
@@ -1459,6 +1466,7 @@ One-way flow control valve	Tek yönlü akış kontrol valfi
 Only a luminaire on the ceiling hangs below it	Yalnızca tavandaki bir armatür tavanın altına asılabilir
 Only a luminaire on the ceiling is moved on the floor plan	Yalnızca tavandaki bir armatür kat planında taşınır
 Only a place on the line of the rail takes an offset	Yalnızca rayın çizgisindeki bir yer mesafe alır
+Only a rectangular cutout has a corner radius	Yalnızca dikdörtgen kesimin köşe yarıçapı vardır
 Only another enclosure can be bayed there	Oraya yalnızca başka bir pano eklenebilir
 Only devices are mounted on a rail	Raya yalnızca cihazlar monte edilir
 Only revisions that are not released can be submitted	Yalnızca yayımlanmamış revizyonlar gönderilebilir
@@ -1949,6 +1957,7 @@ Routing list (3D)	Yönlendirme listesi (3D)
 Routing rule {}: nothing it applies to runs over the door hinge of the {}, step {} is skipped	Yönlendirme kuralı {}: uygulandığı hiçbir şey şuradaki menteşenin üzerinden geçmiyor: {}. Adım {} atlanıyor
 Routing rule {}: the cable duct, routing path or door crossing of step {} is gone, the step is skipped	Yönlendirme kuralı {}: {}. adımın kablo kanalı, yönlendirme yolu veya kapı geçişi artık yok, adım atlanıyor
 Routing rule {}: the wire {} does not run over the door hinge of the {}, step {} is skipped	Yönlendirme kuralı {}: {} teli şuradaki menteşenin üzerinden geçmiyor: {}. Adım {} atlanıyor
+Row without a key not taken: {}	Anahtarsız satır alınmadı: {}
 Row {} not found	{} satırı bulunamadı
 Row {}: no job	Satır {}: iş emri yok
 Row {}: unknown status {}	Satır {}: bilinmeyen durum {}
@@ -2107,6 +2116,7 @@ Slats are tilted by -90 to 90 degrees	Lameller -90 ila 90 derece eğimlidir
 Slats reflect 0 to less than 1 of the light	Lameller ışığın 0 ila 1'den azını yansıtır
 Sliding to the left	Sola sürgülü
 Sliding to the right	Sağa sürgülü
+Slotted hole	Oval delik
 Smallest (lx)	En küçük (lx)
 Smoke alarm	Duman dedektörü
 Smoke detector	Duman dedektörü
@@ -2234,6 +2244,7 @@ Switchgear assembly {}	Pano {}
 Switching frequency	Anahtarlama frekansı
 Switching output	Anahtarlama çıkışı
 Symbol {} belongs to no device: it is no placement of a function	{} sembolü hiçbir cihaza ait değil: bir fonksiyonun yerleştirmesi değildir
+Symbol {} is no cable shield	{} sembolü bir kablo ekranı değil
 Symbol {} of the standard {} has another function than the shipped one it replaces: the nets of its pages may differ	{} sembolünün ({} standardı) fonksiyonu, yerine geçtiği hazır sembolünkinden farklı: sayfalarının ağları farklı olabilir
 Symbol {} of the standard {} has other connection points than the shipped one it replaces: wires may no longer reach it	{} sembolünün ({} standardı) bağlantı noktaları, yerine geçtiği hazır sembolünkinden farklı: teller artık ona ulaşmayabilir
 Symbol {} of the standard {} joins its connection points in another way than the shipped one it replaces: the nets of its pages may differ	{} sembolü ({} standardı) bağlantı noktalarını, yerine geçtiği hazır sembolden farklı birleştiriyor: sayfalarının ağları farklı olabilir
@@ -2319,6 +2330,7 @@ The connection point at {} has no name.	{} konumundaki bağlantı noktasının a
 The conveyor after its first release: a released and locked revision, changes marked since, review comments with redlining, a change request, revision B in the approval workflow and a baseline to compare with.	İlk yayından sonra konveyör: yayınlanmış ve kilitlenmiş bir revizyon, o zamandan beri işaretlenen değişiklikler, kırmızı işaretlemeli inceleme yorumları, bir değişiklik talebi, onay sürecindeki B revizyonu ve karşılaştırma için bir temel durum.
 The coordinates of the reference point must be numbers	Referans noktasının koordinatları sayı olmalıdır
 The coordinates of the reference point {} are not valid	{} referans noktasının koordinatları geçerli değil
+The corner radius is at most half the short side: {} mm	Köşe yarıçapı en fazla kısa kenarın yarısıdır: {} mm
 The corners of the plot boundary must be numbers	Arsa sınırının köşeleri sayı olmalıdır
 The daylight of the plot is set to a moment, and its reference point has no latitude and longitude: the sun cannot be placed	Arsanın gün ışığı bir ana ayarlanmış ve referans noktasının enlemi ve boylamı yok: güneş konumlandırılamaz
 The demo project: PLC inputs and outputs, panel layout of the enclosure with rails, ducts and door devices, door harness and motor cable.	Demo projesi: PLC giriş ve çıkışları, raylar, kablo kanalları ve kapı cihazlarıyla pano yerleşimi, kapı kablo demeti ve motor kablosu.
@@ -2411,6 +2423,7 @@ The pages were changed after the submission; submit the revision again	Sayfalar 
 The pairs the current passes through name connection point {}, which the definition does not have	Akımın geçtiği çiftler, tanımda olmayan {} bağlantı noktasını içeriyor
 The part numbers {} differ only in case	{} parça numaraları yalnızca büyük/küçük harfte farklı
 The part {} belongs in {}	{} parçası {} dosyasına aittir
+The plan draws the shield at other ends than the cable says; the connection list follows the plan. Fix: place a cable shield symbol at each end where the shield is connected, or change the ends of the shield of the cable.	Şema ekranı kablonun belirttiğinden farklı uçlarda çiziyor; bağlantı listesi şemayı izler. Çözüm: ekranın bağlandığı her uca bir kablo ekranı sembolü yerleştirin ya da kablo ekranının uçlarını değiştirin.
 The plot boundary crosses itself	Arsa sınırı kendisiyle kesişiyor
 The plot boundary encloses no area	Arsa sınırı bir alan çevrelemiyor
 The plot boundary is no polygon: it crosses itself or has fewer than three corners	Arsa sınırı bir çokgen değil: kendisiyle kesişiyor veya üçten az köşesi var
@@ -2456,6 +2469,7 @@ The separator of join stays its first argument	join ayırıcısı ilk bağımsı
 The simulation stopped at {} s in the step {}: the circuit and the program of the PLC have too much to compute. Wait for a shorter time or give the PLC a longer cycle	Simülasyon {} s anında {} adımında durdu: devrenin ve PLC programının hesaplayacağı çok fazla şey var. Daha kısa bekleyin veya PLC'ye daha uzun bir çevrim verin
 The slanted walls of {} rooms: they got corners at right angles	{} odanın eğik duvarları: dik açılı köşeler aldılar
 The subproject needs a name	Alt proje için bir ad gerekli
+The symbol connects the shield of a cable, and no cable is chosen for it or the shield was removed. Fix: choose the cable and its shield in the properties of the symbol, or delete the symbol.	Sembol bir kablonun ekranını bağlar, ancak kablo seçilmemiş veya ekran kaldırılmış. Çözüm: sembolün özelliklerinde kabloyu ve ekranını seçin ya da sembolü silin.
 The symbol has no connection points.	Sembolün bağlantı noktası yok.
 The symbol has no inputs	Sembolün girişi yok
 The symbol has no name.	Sembolün adı yok.
@@ -2464,6 +2478,7 @@ The symbol {} would have other connection points than the one it replaces: missi
 The time of day is 0 to 24 hours	Günün saati 0 ila 24 saattir
 The time zone is -12 to 14 hours from UTC	Saat dilimi UTC'den -12 ila 14 saat farklıdır
 The title block {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Antet {}, {} standardından geliyor: projeninkini değiştirmek için onu standarttan kaldırın veya standardı listeden çıkarın
+The turn or the corner radius is not a number	Dönüş veya köşe yarıçapı bir sayı değil
 The view {} has no input named {}	{} görünümünde {} adlı bir giriş yok
 The wall zone and the distance of the points cannot be negative	Duvar bölgesi ve noktaların aralığı negatif olamaz
 The way is narrowest at {} mm in {}.	Yol en dar {} mm konumunda, {} içinde.
@@ -2813,6 +2828,7 @@ pigtail {} mm	pigtail {} mm
 pilot	pilot
 pink	pembe
 pressure	basınç
+rated current of the busbar {}	{} barasının anma akımı
 red	kırmızı
 released	yayımlandı
 rerouted (frozen route no longer possible)	yeniden yönlendirildi (dondurulmuş güzergâh artık mümkün değil)
@@ -3011,6 +3027,7 @@ yellow	sarı
 {}, MPP tracker {}: the strings deliver {} A, more than the {} A it uses (the power is limited)	{}, MPP izleyici {}: diziler {} A veriyor, kullandığı {} A'dan fazla (güç sınırlanır)
 {}, MPP tracker {}: the strings reach a short-circuit current of {} A, more than the {} A it takes	{}, MPP izleyici {}: diziler {} A kısa devre akımına ulaşıyor, kaldırabildiği {} A'dan fazla
 {}, {} m apart	{}, {} m aralıklı
+{}, {}, installation method {}, {} × {}	{}, {}, döşeme yöntemi {}, {} × {}
 {}: MTTFd {} years is below 3 years	{}: MTTFd {} yıl, 3 yılın altında
 {}: PV array {} covers a roof window	{}: PV dizisi {} bir çatı penceresini örtüyor
 {}: PV array {} has {} modules, its device {} has {}	{}: PV dizisi {} {} modüle sahip, cihazı {} ise {}
@@ -3021,6 +3038,7 @@ yellow	sarı
 {}: PV arrays {} and {} lie over each other	{}: PV dizileri {} ve {} üst üste biniyor
 {}: \"{}\" is not one of {}	{}: \"{}\", {} değerlerinden biri değil
 {}: a TT system needs a residual current device	{}: TT sistemi bir kaçak akım koruma cihazı gerektirir
+{}: a shield is drawn, but the cable is set to have none	{}: bir ekran çizilmiş, ancak kablo ekransız olarak ayarlı
 {}: a terminal number with a level is set by set_terminal, the terminals table or the properties of the editor	{}: katlı bir klemens numarası set_terminal, klemens tablosu ya da düzenleyici özellikleriyle ayarlanır
 {}: a wire of {} mm² is thicker than the connection point takes (at most {} mm²)	{}: {} mm² tel, bağlantı noktasının aldığından kalın (en fazla {} mm²)
 {}: a wire of {} mm² is thinner than the connection point takes (at least {} mm²)	{}: {} mm² tel, bağlantı noktasının aldığından ince (en az {} mm²)
@@ -3095,6 +3113,7 @@ yellow	sarı
 {}: none for this cross-section	{}: bu kesit için yok
 {}: not in the single-line diagram	{}: tek hat şemasında yok
 {}: not placed in the panel layout	{}: pano yerleşiminde yerleştirilmemiş
+{}: not verified, the part data of the busbar {} behind it lacks the rated current or the bar size	{}: doğrulanmadı, arkasındaki {} barasının parça verilerinde anma akımı veya bara boyutu eksik
 {}: only a single-line or overview symbol can be a further placement	{}: yalnızca tek hat veya genel bakış sembolü ek yerleştirme olabilir
 {}: only terminals on schematic pages have levels ({})	{}: yalnızca şema sayfalarındaki klemenslerin katı olur ({})
 {}: open the project and save it before the folder is reorganised	{}: klasör yeniden düzenlenmeden önce projeyi açıp kaydedin
@@ -3114,6 +3133,7 @@ yellow	sarı
 {}: room {} stands outside the plot boundary	{}: {} odası arsa sınırının dışında
 {}: routing path {} is full ({} % of its usable cross-section)	{}: {} yönlendirme yolu dolu (kullanılabilir kesitinin %{} kadarı)
 {}: second fault current {} A at {} does not disconnect within {} s (needs {} A)	{0}: {2} noktasında {1} A ikinci arıza akımı {3} s içinde açmıyor ({4} A gerekli)
+{}: shield {} is drawn at {} points, but its ends are set to: {}	{}: {} ekranı {} noktada çizilmiş, ancak uçlarının ayarı: {}
 {}: short-circuit current {} kA at the busbar system {} above its rated short-time withstand current {} kA	{}: {} kA kısa devre akımı, {} bara sisteminin {} kA anma kısa süreli dayanım akımının üzerinde
 {}: single-line symbol '{}' does not match the schematic ('{}')	{}: tek hatlı sembol '{}' şemayla eşleşmiyor ('{}')
 {}: slot {} of rack {} is used by {} and {}	{}: slot {} (raf {}), {} ve {} tarafından kullanılıyor
@@ -3171,6 +3191,7 @@ yellow	sarı
 {}: the rated current \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: cihaz için ayarlanan \"{}\" anma akımı 0'dan büyük bir sayı değil, hesaplamalar parçasınınkini kullanır
 {}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: cihaz için ayarlanan \"{}\" anma gücü 0'dan büyük bir sayı değil, hesaplamalar parçasınınkini kullanır
 {}: the representation type {} is not active in this project	{}: {} gösterim türü bu projede etkin değil
+{}: the shield of this symbol is no longer there	{}: bu sembolün ekranı artık yok
 {}: the station has no port {}	{}: istasyonda {} portu yok
 {}: the strings of PV array {} connect {} modules, the array has {}	{}: PV dizisi {} içindeki diziler {} modül bağlıyor, dizide {} var
 {}: the symbol is the function of further placements	{}: sembol, ek yerleştirmelerin fonksiyonudur
@@ -3191,6 +3212,8 @@ yellow	sarı
 {}: {} blocks the service space in front of {}	{0}: {1}, {2} önündeki servis alanını kapatıyor
 {}: {} cannot be made on {}	{0}: {1}, {2} üzerinde üretilemez
 {}: {} carries {} A, the load {} needs {} A	{}: {}, {} A taşıyor; {} yükü {} A gerektiriyor
+{}: {} carries {} A, the load {} of {} A needs {} A ({})	{}: {}, {} A taşıyor; {} yükü ({} A) {} A gerektiriyor ({})
+{}: {} carries {} A, the loads {} of {} A together need {} A ({})	{}: {}, {} A taşıyor; {} yükleri (toplam {} A) {} A gerektiriyor ({})
 {}: {} changed after it was mounted	{}: {} monte edildikten sonra değiştirildi
 {}: {} collides with {}	{}: {}, {} ile çakışıyor
 {}: {} down conductors, class {} needs {} round the building	{}: {} iniş iletkeni, {} sınıfı bina çevresinde {} gerektirir

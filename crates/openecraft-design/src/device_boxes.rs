@@ -27,7 +27,7 @@ pub fn is_box(s: &SymbolInst) -> bool {
 
 /// A device connection point (built-in or a user symbol with that function).
 pub fn is_point(prj: &Project, s: &SymbolInst) -> bool {
-    s.sym == DEVICE_POINT || prj.symbol(&s.sym).is_some_and(|d| s.func(&d) == Func::Connection)
+    s.sym == DEVICE_POINT || (!s.is_shield_point() && prj.symbol(&s.sym).is_some_and(|d| s.func(&d) == Func::Connection))
 }
 
 /// The extent of a box on its page: its outline, unless it has corners of its own ([`corners`]).

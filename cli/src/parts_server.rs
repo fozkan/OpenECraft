@@ -10,7 +10,7 @@ use openecraft_i18n::tr_fmt;
 use openecraft_parts::access::{Policy, Settings};
 use openecraft_parts::api::{Compact, Compacted, ImportResult, PartQuery, Registration, ServerInfo, Session, UserUpdate};
 use openecraft_parts::portal::{AttachmentKind, Catalog, HistoryEntry, PartsRight, SearchResult, User};
-use openecraft_parts::Part;
+use openecraft_parts::{Manufacturers, Part};
 
 pub trait Transport {
     fn fetch(&self, request: &ehttp::Request) -> ehttp::Result<ehttp::Response>;
@@ -217,6 +217,15 @@ impl Server {
 
     pub fn save_library(&self, name: &str, json: &str) -> Result<(), String> {
         check(self.fetch(self.write()?.save_library(name, json))).map(|_| ())
+    }
+
+    /// The manufacturers of the server; the built-in ones for the EPLAN Data Portal and a server
+    /// of an older version, which have no list.
+    pub fn manufacturers(&self) -> Result<Manufacturers, String> {
+        if self.kind != PortalKind::OpenECraft {
+            return Ok(Manufacturers::default());
+        }
+        Ok(decode_found(self.fetch(self.full()?.manufacturers()))?.unwrap_or_default())
     }
 
     pub fn favorites(&self) -> Result<Vec<String>, String> {

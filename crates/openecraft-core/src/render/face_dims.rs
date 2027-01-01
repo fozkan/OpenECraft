@@ -291,25 +291,30 @@ fn draw_lines(d: &mut dyn Draw, g: &graphics::DimGeom, look: &DimLook, ink: Ink)
     } else {
         d.line(a + back * base, b - back * base, w, ink, false);
     }
-    for (from, to) in g.ext {
+    for &(from, to) in &g.ext {
         d.line(from, to, w, ink, false);
     }
     for (tip, back) in [(a, back), (b, back * -1.0)] {
         // As slender as the arrows of the other dimensions.
-        let wings = [tip + back * size + n * (size * 0.24), tip + back * size - n * (size * 0.24)];
-        match end {
-            DimEnd::Filled => d.poly(&[tip, wings[0], wings[1]], true, 0.0, ink, true),
-            DimEnd::Closed => d.poly(&[tip, wings[0], wings[1]], true, w, ink, false),
-            DimEnd::Open => d.poly(&[wings[0], tip, wings[1]], false, w, ink, false),
-            DimEnd::Oblique => {
-                // Rising to the right, whichever way the line runs.
-                let half = p(1.0, -1.0) * (size * 0.5 * std::f32::consts::FRAC_1_SQRT_2);
-                let half = if (u.x * half.y - u.y * half.x).abs() < size * 0.1 { p(half.x, -half.y) } else { half };
-                d.line(tip - half, tip + half, w * 2.0, ink, false);
-            }
-            DimEnd::Dot => d.circle(tip, size * 0.2, 0.0, ink, true),
-            DimEnd::None => {}
+        draw_end(d, end, [tip, tip + back * size + n * (size * 0.24), tip + back * size - n * (size * 0.24)], u, size, w, ink);
+    }
+}
+
+/// The end of a dimension line along `u`: of the arrow head from its tip to its wings, `size` long.
+pub(super) fn draw_end(d: &mut dyn Draw, end: DimEnd, head: [P; 3], u: P, size: f32, w: f32, ink: Ink) {
+    let [tip, left, right] = head;
+    match end {
+        DimEnd::Filled => d.poly(&head, true, 0.0, ink, true),
+        DimEnd::Closed => d.poly(&head, true, w, ink, false),
+        DimEnd::Open => d.poly(&[left, tip, right], false, w, ink, false),
+        DimEnd::Oblique => {
+            // Rising to the right, whichever way the line runs.
+            let half = p(1.0, -1.0) * (size * 0.5 * std::f32::consts::FRAC_1_SQRT_2);
+            let half = if (u.x * half.y - u.y * half.x).abs() < size * 0.1 { p(half.x, -half.y) } else { half };
+            d.line(tip - half, tip + half, w * 2.0, ink, false);
         }
+        DimEnd::Dot => d.circle(tip, size * 0.2, 0.0, ink, true),
+        DimEnd::None => {}
     }
 }
 
@@ -344,7 +349,7 @@ pub fn length(dim: &FaceDim) -> f32 {
     match dim.kind {
         DimKind::Horizontal => x.abs(),
         DimKind::Vertical => y.abs(),
-        DimKind::Aligned => x.hypot(y),
+        _ => x.hypot(y),
     }
 }
 

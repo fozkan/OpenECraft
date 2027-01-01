@@ -20,7 +20,7 @@ Add language	Tilføj sprog
 Add marked parts to the parts database ({})	Føj markerede artikler til artikeldatabasen ({})
 Add restricted area	Tilføj spærret område
 Add to the parts database	Føj til artikeldatabasen
-Added or changed by you	Tilføjet eller ændret af dig
+Added or changed	Tilføjet eller ændret
 Adds the macros of the file to the macro library	Føjer filens makroer til makrobiblioteket
 All parts are up to date	Alle artikler er opdaterede
 Already in the parts database	Findes allerede i artikeldatabasen
@@ -44,7 +44,6 @@ Connection sizes	Tilslutningsstørrelser
 Copy report	Kopiér rapporten
 Copy screenshot	Kopiér skærmbilledet
 Copy symbols into the part	Kopiér symboler til artiklen
-Corner radius	Hjørneradius
 Could not save the screenshot: {}	Skærmbilledet kunne ikke gemmes: {}
 Create from the 3D model	Opret ud fra 3D-modellen
 Cut-out	Udskæring
@@ -161,8 +160,10 @@ Save screenshot…	Gem skærmbilledet…
 Save the file	Gem filen
 Saved part {}	Artiklen {} er gemt
 Saved the library {}	Biblioteket {} er gemt
+Saved the manufacturers	Producenterne er gemt
 Saves the sign-in securely for this user of the computer; OpenECraft, the command line and MCP use it. Signing out removes it.	Gemmer login sikkert for denne bruger af computeren; OpenECraft, kommandolinjen og MCP bruger det. Log ud fjerner det.
 Saving favorites…	Gemmer favoritter…
+Saving the manufacturers…	Gemmer producenterne…
 Saving {}…	Gemmer {}…
 Scale to the width of the part	Skalér til artiklens bredde
 Scale ×	Skala ×

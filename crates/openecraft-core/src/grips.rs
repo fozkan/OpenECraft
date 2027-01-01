@@ -47,7 +47,8 @@ enum Item {
     DeviceBox(R),
     /// One with corners of its own.
     DeviceBoxOutline(device_boxes::Shape),
-    Dimension(P, P),
+    /// Its two points, and the one on the second leg of an angle.
+    Dimension(P, P, Option<P>),
     /// A cable definition line and the middle of its shield, when it draws one.
     CableDef(P, P, Option<P>),
 }
@@ -74,7 +75,7 @@ fn item(prj: &Project, page: &Page, id: u64) -> Option<Item> {
         return Some(Item::Region(r.polygon.clone()));
     }
     if let Some(d) = page.graphics().dimensions().iter().find(|d| d.id == id) {
-        return Some(Item::Dimension(d.a, d.b));
+        return Some(Item::Dimension(d.a, d.b, (d.kind == DimKind::Angle).then(|| d.a + d.leg)));
     }
     if let Some(c) = page.cable_defs.iter().find(|c| c.id == id) {
         return Some(Item::CableDef(c.a, c.b, c.shield.then(|| c.shield_middle())));
@@ -152,7 +153,7 @@ pub fn grips(prj: &Project, page_i: usize, id: u64) -> Vec<(Grip, P)> {
         Some(Item::Shape(s)) => shape_grips(&s),
         Some(Item::Image(r, angle)) => turned(frame(r, false), r, angle),
         Some(Item::StructureBox(r) | Item::DeviceBox(r)) => frame(r, true),
-        Some(Item::Dimension(a, b)) => vec![(Grip::Point(0), a), (Grip::Point(1), b)],
+        Some(Item::Dimension(a, b, leg)) => [Some(a), Some(b), leg].into_iter().flatten().enumerate().map(|(i, q)| (Grip::Point(i), q)).collect(),
         Some(Item::CableDef(a, b, shield)) => [Some(a), Some(b), shield].into_iter().enumerate().filter_map(|(i, q)| Some((Grip::Point(i), q?))).collect(),
         Some(Item::Region(poly) | Item::DeviceBoxOutline(device_boxes::Shape { corners: poly, .. })) => poly.into_iter().enumerate().map(|(i, q)| (Grip::Point(i), q)).collect(),
         None => Vec::new(),
@@ -325,9 +326,17 @@ pub fn drag(prj: &mut Project, page_i: usize, g: &Grab, to: P) -> Result<(), Str
                 device_boxes::reshape(prj, page_i, g.id, from, &next)?;
             }
         }
-        (Item::Dimension(..), Grip::Point(i)) => {
+        (Item::Dimension(_, _, leg), Grip::Point(i)) => {
             if let Some(d) = prj.pages[page_i].graphics_mut().dimensions_mut().iter_mut().find(|d| d.id == g.id) {
-                if i == 0 { d.a = to } else { d.b = to }
+                match i {
+                    0 => d.a = to,
+                    1 => d.b = to,
+                    _ => {}
+                }
+                // The other leg stays where it is when the corner moves.
+                if let Some(leg) = leg {
+                    d.leg = if i == 2 { to } else { *leg } - d.a;
+                }
             }
         }
         (Item::CableDef(a, b, _), Grip::Point(2)) => {

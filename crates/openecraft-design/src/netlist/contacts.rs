@@ -60,6 +60,7 @@ pub(super) fn scan(prj:&Project,page:&Page,bridge_terminals:bool,bases:&BlockBas
             match def.func {
                 Func::Potential if !s.label.is_empty()=>scan.named.push((format!("pot:{}",s.label),n)),
                 Func::Interruption if !s.label.is_empty()=>scan.named.push((format!("int:{}",s.interruption_key()),n)),
+                Func::Connection if bridge_terminals && s.shield!=0 && s.is_shield_point()=>scan.named.push((format!("shield:{}",s.shield),n)),
                 _=>{}
             }
         }

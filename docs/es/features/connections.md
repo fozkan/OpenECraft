@@ -149,6 +149,16 @@ Una línea que muestra la pantalla de su cable tiene un tercer tirador, en el ce
 pantalla: con él se mueve solo la pantalla, por ejemplo a lo largo de los hilos junto a otros
 textos. *Restablecer la posición de la pantalla* la devuelve al centro de la línea.
 
+Para conectar una pantalla, por ejemplo al borne `-X1:PE`, coloque el símbolo *Pantalla de
+cable* (categoría cajas negras) en cada extremo donde está conectada, elija en sus
+propiedades el cable y su pantalla y cablee su punto de conexión. La lista de conexiones
+muestra entonces `-W1:SH` hacia `-X1:PE`; la pantalla no ocupa ningún conductor y no es un
+dispositivo. Todos los símbolos de una pantalla tienen el mismo potencial. El símbolo sigue
+con su pantalla cuando se cambia el nombre del cable; una copia tiene la pantalla del cable
+copiado, o ninguna si el cable no se copia con ella. La comprobación informa de un símbolo
+sin cable o cuya pantalla ya no existe, y de una pantalla dibujada en otros extremos que los
+configurados para el cable.
+
 Las propiedades de la línea siguen el orden datos, artículo y presentación: los datos de su
 cable con texto de función y descripción, el artículo del cable, elegido como en
 *Conexiones › Cables*, con su fabricante, número de tipo y descripción, y las propiedades del
@@ -185,6 +195,8 @@ lista `shown` de claves de propiedades, o ambos. `move_text` y `reset_text` con 
 del cable, `set_properties` su texto de función (`cable.function_text`).
 Con `shield`, `shield_dx` y `shield_dy`, `update_cable_definition` dibuja la pantalla y
 establece su distancia al centro de la línea en mm.
+`set_shield_point` (`id` del símbolo, `cable`, `shield` opcional) vincula un símbolo *Pantalla de cable*;
+`place_symbol` con `cable_shield` y el cable como `tag` lo coloca ya vinculado.
 
 Un punto de definición de conexión sobre un hilo fija
 el número, el color y la sección de toda la conexión y el conductor de su hilo; una

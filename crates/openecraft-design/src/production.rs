@@ -10,7 +10,7 @@ use crate::model::{natural_cmp, Project};
 use crate::panel::{doors, DoorLeaf, Enclosure, Face, Fastening, ItemKind, PanelItem, PanelRotation, Sheet};
 use crate::parts::vec3::{add, cross, dot, norm, scale, sub, Tri, V3};
 use crate::parts::{Cutout, Part, PlacedCutout};
-pub use crate::model::panel::{FerruleCode, Termination, WireTermination};
+pub use crate::model::panel::{CutoutForm, CutoutShape, FerruleCode, Termination, WireTermination};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use std::collections::{HashMap, HashSet};
 use std::fmt::Write;
@@ -308,7 +308,9 @@ pub struct Opening {
     pub w: f32,
     pub h: f32,
     pub round: bool,
-    /// Turn of a rectangular opening, degrees counter-clockwise (quarter turns are in
+    /// Rectangle, hexagon or octagon; a slot is a rectangle with half its short side as the radius.
+    pub shape: CutoutShape,
+    /// Turn of an opening that is not round, degrees counter-clockwise (quarter turns are in
     /// `w` and `h`).
     pub angle: f32,
     /// Radius of the corners of a rectangular opening, mm.
@@ -329,8 +331,43 @@ impl Opening {
         p(d.x * u.x + d.y * u.y, d.x * v.x + d.y * v.y)
     }
 
+    /// The corners from the middle on, counter-clockwise with y up and before the turn, from the lower left: of a
+    /// rectangle without its radius.
+    pub fn corners(&self) -> Vec<[f64; 2]> {
+        let (x, y) = (f64::from(self.w) / 2.0, f64::from(self.h) / 2.0);
+        match self.shape {
+            CutoutShape::Rect | CutoutShape::Slot => vec![[-x, -y], [x, -y], [x, y], [-x, y]],
+            CutoutShape::Hexagon => vec![[-x / 2.0, -y], [x / 2.0, -y], [x, 0.0], [x / 2.0, y], [-x / 2.0, y], [-x, 0.0]],
+            CutoutShape::Octagon => {
+                // Corners cut at 45 degrees; all sides are as long where it is as wide as high.
+                let c = x.min(y) * (2.0 - std::f64::consts::SQRT_2);
+                vec![[c - x, -y], [x - c, -y], [x, c - y], [x, y - c], [x - c, y], [c - x, y], [-x, y - c], [-x, c - y]]
+            }
+        }
+    }
+
+    /// Its size as text: `Ø22.5`, `92 x 92`, `45 x 92 R2`, `HEX 30`, `OCT 40`, with its turn (`60 x 20 R10 30°`).
+    pub fn size_text(&self) -> String {
+        let regular = |name: &str| {
+            let (w, h) = self.shape.size(self.h);
+            if (w - self.w).abs() < 0.05 && (h - self.h).abs() < 0.05 { format!("{name} {}", dim(self.h)) } else { format!("{name} {} x {}", dim(self.w), dim(self.h)) }
+        };
+        let size = match self.shape {
+            _ if self.round => return format!("Ø{}", dim(self.w)),
+            CutoutShape::Hexagon => regular("HEX"),
+            CutoutShape::Octagon => regular("OCT"),
+            _ if self.radius > 0.0 => format!("{} x {} R{}", dim(self.w), dim(self.h), dim(self.radius)),
+            _ => format!("{} x {}", dim(self.w), dim(self.h)),
+        };
+        if self.angle == 0.0 { size } else { format!("{size} {}°", dim(self.angle)) }
+    }
+
     /// The outline, round openings and rounded corners as polygons.
     pub fn outline(&self) -> Vec<P> {
+        if self.shape.is_regular() && !self.round {
+            let (u, v) = self.axes();
+            return self.corners().into_iter().map(|[x, y]| self.center + p(u.x * x as f32 - v.x * y as f32, u.y * x as f32 - v.y * y as f32)).collect();
+        }
         crate::parts::cutout_outline([self.center.x, self.center.y], [self.w, self.h], self.round, self.angle, self.radius).into_iter().map(|[x, y]| p(x, y)).collect()
     }
 
@@ -357,7 +394,14 @@ pub fn place_cutout(it: &PanelItem, part: Option<&Part>, c: &PlacedCutout) -> Op
         PanelRotation::Deg270 => p(oy, -ox),
     };
     let [w, h] = c.size();
-    let mut angle = (c.angle - rotation.degrees() as f32).rem_euclid(360.0);
+    let (w, h, angle) = upright(w, h, c.angle - rotation.degrees() as f32);
+    let round = matches!(c.shape, Cutout::Round { .. });
+    Opening { item: it.id, center: it.center() + offset, w, h, round, shape: CutoutShape::Rect, angle: if round { 0.0 } else { angle }, radius: c.radius }
+}
+
+/// A rectangle turned by quarter turns as one along the axes: width, height and the turn that is left.
+fn upright(w: f32, h: f32, angle: f32) -> (f32, f32, f32) {
+    let mut angle = angle.rem_euclid(360.0);
     let quarters = (angle / 90.0).round();
     let (w, h) = if (angle - quarters * 90.0).abs() < 0.01 {
         angle = 0.0;
@@ -365,8 +409,45 @@ pub fn place_cutout(it: &PanelItem, part: Option<&Part>, c: &PlacedCutout) -> Op
     } else {
         (w, h)
     };
-    let round = matches!(c.shape, Cutout::Round { .. });
-    Opening { item: it.id, center: it.center() + offset, w, h, round, angle: if round { 0.0 } else { angle }, radius: c.radius }
+    (w, h, angle)
+}
+
+/// The opening of a cutout item.
+pub fn item_opening(it: &PanelItem) -> Opening {
+    let form = if it.round { CutoutForm::default() } else { it.cutout };
+    let (w, h, angle) = if form.shape == CutoutShape::Hexagon {
+        // A half turn is the same hexagon, a quarter turn is not.
+        (it.w, it.h, form.angle.rem_euclid(180.0))
+    } else {
+        upright(it.w, it.h, form.angle)
+    };
+    let (shape, radius) = match form.shape {
+        CutoutShape::Slot => (CutoutShape::Rect, w.min(h) / 2.0),
+        CutoutShape::Rect => (CutoutShape::Rect, form.radius.clamp(0.0, w.min(h) / 2.0)),
+        s => (s, 0.0),
+    };
+    Opening { item: it.id, center: it.center(), w, h, round: it.round, shape, angle, radius }
+}
+
+/// Why a cutout cannot have its shape.
+pub fn check_cutout(it: &PanelItem) -> Result<(), String> {
+    let CutoutForm { shape, angle, radius } = it.cutout;
+    if it.w <= 0.0 || it.h <= 0.0 {
+        return Err(tr("A cutout needs a width and a height").to_string());
+    }
+    if it.round && !it.cutout.is_upright() {
+        return Err(tr("A round cutout has no turn and no corner radius").to_string());
+    }
+    if !angle.is_finite() || !radius.is_finite() || radius < 0.0 {
+        return Err(tr("The turn or the corner radius is not a number").to_string());
+    }
+    if radius > 0.0 && shape != CutoutShape::Rect {
+        return Err(tr("Only a rectangular cutout has a corner radius").to_string());
+    }
+    if radius > it.w.min(it.h) / 2.0 + 0.001 {
+        return Err(tr_fmt!("The corner radius is at most half the short side: {} mm", dim(it.w.min(it.h) / 2.0)));
+    }
+    Ok(())
 }
 
 /// The cutouts of a device in the door: the part's door cutouts or cutouts; without
@@ -442,7 +523,7 @@ pub fn openings(e: &Enclosure, parts: &[Part], face: Face) -> Vec<Opening> {
     }
     for it in e.items.iter().filter(|i| i.face == face) {
         if it.kind == ItemKind::Cutout {
-            v.push(Opening { item: it.id, center: it.center(), w: it.w, h: it.h, round: it.round, angle: 0.0, radius: 0.0 });
+            v.push(item_opening(it));
             continue;
         }
         if !matches!(it.kind, ItemKind::Device | ItemKind::Accessory) {
@@ -506,7 +587,7 @@ pub fn sheet_holes(e: &Enclosure, parts: &[Part], s: impl Into<Sheet>) -> Vec<Ho
 
 /// The openings of a sheet ([`openings`]) in its own coordinates, as [`sheet_holes`]. An
 /// opening reaching over the joint between two leaves: a straight rectangle is cut on
-/// each leaf as far as it reaches onto it; a round or turned one stays on the leaf under
+/// each leaf as far as it reaches onto it; a round or turned one, a slot, a hexagon and an octagon stay on the leaf under
 /// its middle, reaching over its edge ([`over_edge`]).
 pub fn sheet_openings(e: &Enclosure, parts: &[Part], s: impl Into<Sheet>) -> Vec<Opening> {
     let s = s.into();
@@ -520,7 +601,8 @@ pub fn sheet_openings(e: &Enclosure, parts: &[Part], s: impl Into<Sheet>) -> Vec
             continue;
         }
         let within = b.min.x >= a - 0.01 && b.max.x <= z + 0.01;
-        if !within && !o.round && o.angle == 0.0 {
+        let straight = !o.round && o.angle == 0.0 && o.shape == CutoutShape::Rect && o.radius < o.w.min(o.h) / 2.0 - 0.01;
+        if !within && straight {
             let (left, right) = (b.min.x.max(a), b.max.x.min(z));
             o.center.x = (left + right) / 2.0;
             o.w = right - left;
@@ -535,7 +617,7 @@ pub fn sheet_openings(e: &Enclosure, parts: &[Part], s: impl Into<Sheet>) -> Vec
 }
 
 /// True if opening `o` of a sheet `width` mm wide reaches over its left or right edge:
-/// a round or turned cutout over the joint between two leaves of a door.
+/// a cutout that is no straight rectangle over the joint between two leaves of a door.
 pub fn over_edge(o: &Opening, width: f32) -> bool {
     let b = o.bounds();
     b.min.x < -0.01 || b.max.x > width + 0.01
@@ -560,9 +642,7 @@ impl DrillKind {
     pub fn size(&self) -> String {
         match (&self.hole, &self.opening) {
             (Some(h), _) => format!("Ø{}", dim(h.diameter)),
-            (_, Some(o)) if o.round => format!("Ø{}", dim(o.w)),
-            (_, Some(o)) if o.radius > 0.0 => format!("{} x {} R{}", dim(o.w), dim(o.h), dim(o.radius)),
-            (_, Some(o)) => format!("{} x {}", dim(o.w), dim(o.h)),
+            (_, Some(o)) => o.size_text(),
             _ => String::new(),
         }
     }
@@ -648,7 +728,7 @@ pub fn drilling(e: &Enclosure, parts: &[Part]) -> Vec<FaceDrilling> {
         let mut kinds: Vec<DrillKind> = Vec::new();
         let mut features = Vec::new();
         let same_hole = |a: &Hole, b: &Hole| (a.diameter - b.diameter).abs() < 0.01 && a.thread == b.thread && a.thread_size == b.thread_size && a.fastening == b.fastening;
-        let same_opening = |a: &Opening, b: &Opening| a.round == b.round && (a.w - b.w).abs() < 0.01 && (a.h - b.h).abs() < 0.01 && (a.radius - b.radius).abs() < 0.01 && (a.angle - b.angle).abs() < 0.01;
+        let same_opening = |a: &Opening, b: &Opening| (a.round, a.shape) == (b.round, b.shape) && (a.w - b.w).abs() < 0.01 && (a.h - b.h).abs() < 0.01 && (a.radius - b.radius).abs() < 0.01 && (a.angle - b.angle).abs() < 0.01;
         for h in holes {
             let k = match kinds.iter().position(|k| k.hole.as_ref().is_some_and(|o| same_hole(o, &h))) {
                 Some(k) => k,
@@ -701,7 +781,12 @@ pub fn nc_csv(prj: &Project, enc: usize, sheet: impl Into<Sheet>) -> String {
         let _ = writeln!(out, "{};{title};{};{op};{};{};{};{};;;;", e.name, name(h.item), csv_num(h.pos.x), csv_num(fh - h.pos.y), csv_num(h.diameter), thread);
     }
     for o in sheet_openings(e, &prj.parts, sheet) {
-        let (op, dia) = if o.round { ("Cutout round", csv_num(o.w)) } else { ("Cutout rectangular", String::new()) };
+        let (op, dia) = match o.shape {
+            _ if o.round => ("Cutout round", csv_num(o.w)),
+            CutoutShape::Hexagon => ("Cutout hexagonal", String::new()),
+            CutoutShape::Octagon => ("Cutout octagonal", String::new()),
+            _ => ("Cutout rectangular", String::new()),
+        };
         let (angle, radius) = (if o.angle != 0.0 { csv_num(o.angle) } else { String::new() }, if o.radius > 0.0 { csv_num(o.radius) } else { String::new() });
         let _ = writeln!(out, "{};{title};{};{op};{};{};{dia};;{};{};{angle};{radius}", e.name, name(o.item), csv_num(o.center.x), csv_num(fh - o.center.y), csv_num(o.w), csv_num(o.h));
     }
@@ -768,7 +853,7 @@ pub fn nc_dxf(prj: &Project, enc: usize, sheet: impl Into<Sheet>) -> String {
     for o in sheet_openings(e, &prj.parts, sheet) {
         if o.round {
             circle(&mut out, "CUTOUT", o.center, o.w / 2.0);
-        } else if o.angle == 0.0 && o.radius == 0.0 {
+        } else if o.angle == 0.0 && o.radius == 0.0 && !o.shape.is_regular() {
             let half = p(o.w / 2.0, o.h / 2.0);
             rect(&mut out, "CUTOUT", R::from_points(o.center - half, o.center + half));
         } else {

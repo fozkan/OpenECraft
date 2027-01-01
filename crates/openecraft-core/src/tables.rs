@@ -959,7 +959,7 @@ fn table_sheet(prj: &Project, kind: TableKind, sheets: Vec<xlsx::Sheet<Cell>>) -
 }
 
 /// Applies a CSV written by [`to_csv`] (and changed in a spreadsheet): every editable
-/// cell that differs is set. Rows are found by their key. Returns the number of
+/// cell that differs is set. Rows are found by their key; one without a key is a problem. Returns the number of
 /// changed cells and the problems of single rows.
 pub fn apply_csv(prj: &mut Project, nl: &Netlist, open: &Netlist, kind: TableKind, text: &str) -> Result<(usize, Vec<String>), String> {
     apply_rows(prj, nl, open, kind, &csv_cells(text), false, &|_, _, _, _| None).map(|done| (done.changed, done.problems))
@@ -990,7 +990,14 @@ fn apply_rows(prj: &mut Project, nl: &Netlist, open: &Netlist, kind: TableKind, 
     // Device renames last, so that the other cells still find the device by its key.
     let (mut edits, mut renames) = (Vec::new(), Vec::new());
     for r in data {
-        let Some(key) = r.first().map(shown).filter(|k| !k.is_empty()) else { continue };
+        let Some(key) = r.first().map(shown).filter(|k| !k.is_empty()) else {
+            // Added in the spreadsheet: told by its first texts, as the lines of a file need not be those of the sheet.
+            let texts: Vec<String> = r.iter().map(shown).filter(|v| !v.is_empty()).take(4).collect();
+            if !texts.is_empty() {
+                problems.push(tr_fmt!("Row without a key not taken: {}", texts.join(", ")));
+            }
+            continue;
+        };
         let Some(row) = by_key.get(key.as_str()).copied() else {
             problems.push(tr_fmt!("Row {} not found", key));
             continue;

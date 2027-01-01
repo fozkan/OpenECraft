@@ -1709,7 +1709,7 @@ pub fn drawn_on(prj: &Project, page: usize) -> Vec<Drawn> {
     let pg = &prj.pages[page];
     let mut out: Vec<(f32, Drawn)> = Vec::new();
     for s in &pg.symbols {
-        let Some(def) = prj.symbol(&s.sym).filter(|d| s.func(d).has_tag() && !s.tag.is_empty()) else { continue };
+        let Some(def) = prj.symbol(&s.sym).filter(|d| s.func(d).has_tag() && !s.tag.is_empty() && !s.is_shield_point()) else { continue };
         let at: Vec<P> = (0..def.pins.len()).map(|i| def.pin_world(i, s.pos, s.rot, s.mirror)).collect();
         // Its cable: the one ending at it, else the first at its connection points (the
         // lights behind a switch hang on one of them with their own cables).

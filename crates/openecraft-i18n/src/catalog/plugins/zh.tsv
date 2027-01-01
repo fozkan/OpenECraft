@@ -15,6 +15,7 @@ A page type key is lower case letters, digits and _: {}	页类型的键由小写
 A page type that connects automatically must be analysed	自动连接的页类型必须被分析
 A pipe run keeps its corners: remove it and add it anew	管道走线的角点不可更改：请将其删除后重新添加
 A report definition named {} exists already	已存在名为 {} 的报表定义
+A round cutout, a hexagon and an octagon have one size: give a diameter	圆形开孔、6边形和8边形只有一个尺寸：请给出直径
 A routing rule needs a cable duct, routing path or door crossing to run through or to avoid	布线规则需要一个要经过或避开的线槽、布线路径或柜门过线处
 A segment cannot be moved below itself	规划段不能移动到其自身下方
 A segment needs two different nodes	布线段需要两个不同的节点
@@ -111,6 +112,7 @@ Bend radius of tubes as a multiple of the diameter	管子弯曲半径，为直�
 Bend radius of wires as a multiple of the diameter	导线弯曲半径，为直径的倍数
 Bends between the segments: angle, e for edgewise, r<radius>, e.g. 90; -90 e; 45 r10	段之间的折弯：角度，e 表示立弯，r<半径>，例如 90; -90 e; 45 r10
 Between page and column (default .)	页与列之间（默认 .）
+Binds a cable shield symbol to a shield of a cable: its connections are those of the shield	将电缆屏蔽符号关联到电缆的屏蔽: 其连接即为屏蔽的连接
 Black on white, as printed in black and white	白底黑色，如黑白打印
 Bonding point	联结点
 Border around the text	文本周围的边框
@@ -220,6 +222,7 @@ Core designation	芯线标识
 Core designation to put it before; without it: at the end	要放在其前面的芯线标识；省略：放在末尾
 Corner points in metres	角点，单位为米
 Corner points on the mounting plate in mm	安装板上的拐点 (mm)
+Corner radius of a rectangular cutout in mm	矩形开孔的圆角半径 (mm)
 Corners of the outline in mm, at least 3, e.g. 0,0 100,0 100,80	轮廓的角点，单位 mm，至少 3 个，例如 0,0 100,0 100,80
 Correction of the time estimate	时间估算修正
 Cost of free air against ducts and routing paths	自由布线相对于线槽和布线路径的成本
@@ -247,7 +250,7 @@ Creates or replaces a report scheme	创建或替换报表方案
 Creator	创建者
 Cross reference placed by hand: X offset from the insertion point in mm	手动放置的交叉引用：相对于插入点的 X 偏移（mm）
 Cross reference placed by hand: Y offset from the insertion point in mm	手动放置的交叉引用：相对于插入点的 Y 偏移（mm）
-Cross reference text of interruption points with placeholders: {ref} (default), {page}, {column}, {device}, {device.short}, {pin}, {label}	中断点的交叉引用文本, 占位符: {ref} (默认), {page}, {column}, {device}, {device.short}, {pin}, {label}
+Cross reference text of interruption points with placeholders: {ref} (default), {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}	中断点的交叉引用文本, 占位符: {ref} (默认), {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}
 Cross reference: rotation in degrees counter-clockwise (90 reads from bottom to top); without offsets, 90 or 270 on a vertical point lays it along the conductor, another angle turns it about its anchor	交叉引用：逆时针旋转角度。90 表示自下而上阅读。无偏移时，垂直点上的 90 或 270 使其沿导线放置，其他角度则绕锚点旋转
 Cross section, e.g. 0.75 mm²	截面积，例如 0.75 mm²
 Cross section, e.g. 1.5 mm²	截面积，例如 1.5 mm²
@@ -262,6 +265,7 @@ Cut lengths of tubes rounded up to this step in mm	管子下料长度向上取�
 Cut lengths of wires rounded up to this step in mm	导线下料长度向上取整到此步长 (mm)
 Cut lengths rounded up to this step in metres	下料长度按此步长向上取整，单位为米
 Cut threads on the machine	在机器上攻丝
+Cuts an opening into a face of an enclosure: a rectangle, a round one, a slot, a hexagon or an octagon	在机柜的面上开孔：矩形、圆形、长孔、6边形或8边形
 Cutting allowance per tube end in mm	每个管端的下料余量 (mm)
 Cycle time in ms (default: 10)	周期时间，单位 ms（默认：10）
 Date (YYYY-MM-DD)	日期 (YYYY-MM-DD)
@@ -321,6 +325,7 @@ Devices with parts that are phased out or discontinued, and their change to the 
 Devices, wires, potentials, cables, terminal strips, PLC, panel, fluid, electrical calculations, structure and translations	设备、导线、电位、电缆、端子排、PLC、机柜、流体、电气计算、结构和翻译
 Diameter in mm	直径 (mm)
 Diameter of a hole at both ends (0: none)	两端孔的直径（0：无）
+Diameter of a round cutout, size across the flats of a hexagon or octagon, in mm	圆形开孔的直径，6边形或8边形的对边宽度 (mm)
 Diameter of the conductors, mm (default 8)	导体直径，mm（默认 8）
 Diameter of the rod, mm (default 16)	接闪杆直径，mm（默认 16）
 Dimension id	尺寸标注的 ID
@@ -536,6 +541,7 @@ Id of the item it is mounted on, 0 for the face; by default the rail, or for a h
 Id of the panel item (from mounting_list)	布局元件的 ID（来自 mounting_list）
 Id of the path or reservation	路径或预留的 ID
 Id of the region	区域的 id
+Id of the shield (without it the overall shield, else the only one)	屏蔽的 ID (未指定时为总屏蔽, 否则为仅有的屏蔽)
 Id of the symbol, wire or cable definition line the text belongs to	文本所属的符号、导线或电缆定义线的 ID
 Id of the text	文本的 ID
 Id of the wire	导线 ID
@@ -772,6 +778,8 @@ Measuring range or set point	测量范围或设定值
 Message code, e.g. wires.3f9a1c	消息代码，例如 wires.3f9a1c
 Middle of the PV array in the floor plan of the building (freestanding: in the plant), x in mm	光伏阵列在建筑物平面图中的中心（地面安装：在设施中），x，单位 mm
 Middle of the PV array in the floor plan of the building (freestanding: in the plant), z in mm	光伏阵列在建筑物平面图中的中心（地面安装：在设施中），z，单位 mm
+Middle of the cutout from the left edge of the face in mm	开孔中心到面左边缘的距离 (mm)
+Middle of the cutout from the top edge of the face in mm	开孔中心到面上边缘的距离 (mm)
 Milling feed, mm/min	铣削进给，mm/min
 Mirror the symbol	镜像符号
 Modification time of the linked file, seconds since 1970	关联文件的修改时间，自 1970 年起的秒数
@@ -960,6 +968,8 @@ One end of the connection, e.g. -K1:13	连接的一端，例如 -K1:13
 One end, e.g. -K1:A1	一端，例如 -K1:A1
 One row per printed label instead of a count	每个打印的标签一行，而不是数量
 Only a cable duct can be closed or preferred	只有线槽可以关闭或设为优先
+Only a cutout has a shape, a diameter, a turn and a corner radius	只有开孔有形状、直径、旋转和圆角半径
+Only a round cutout, a hexagon and an octagon have a diameter	只有圆形开孔、6边形和8边形有直径
 Only a symbol can be copied under another key, that of a shipped symbol: {}	只有符号可以用另一个键（内置符号的键）复制：{}
 Only devices on these pages (names separated by commas)	仅限这些页上的设备（名称以逗号分隔）
 Only doors and windows open	只有门和窗可以开启
@@ -1317,6 +1327,7 @@ Sets what the lighting calculation knows of a room: its use or a required illumi
 Sets whether a cable that leaves an enclosure and finds no free gland gets one of its size: in the roof for a device in the room, in the bottom for the field or a cabinet hanging on the wall (on by default)	设置离开机柜且找不到空闲密封接头的电缆是否获得一个与其尺寸相符的密封接头：房间内的设备装在顶部，现场设备或挂墙机柜装在底部（默认开启）
 Settings levels	设置级别
 Settings of the project resolved through the program default, company, workstation, user and project levels	通过程序默认值、公司、工作站、用户和项目级别确定的项目设置
+Shape of a cutout: rect, round, slot, hexagon or octagon	开孔的形状：rect、round、slot、hexagon 或 octagon
 Share of the capacity kept free in percent	保留的容量比例（百分比）
 Share of the opening that frame and bars take, 0 to less than 1	框架和格栅占开口的比例，0 到小于 1
 Share of the wire's length from its start, 0 to 1	从起点算起的导线长度比例，0 到 1
@@ -1567,6 +1578,7 @@ The value of {} must be a text, a number or true/false	{} 的值必须是文本�
 The value; empty removes the project's value	值；留空则删除项目的值
 The values are texts in the source language: the dictionary translates them and missing_words lists them (text properties only; left out, a redefinition keeps the flag)	这些值是源语言的文本：词典翻译它们，missing_words 列出它们（仅限文本属性；省略时重新定义保留该标记）
 The view {} has no group {}	视图 {} 没有组 {}
+The walls of a room have doors and windows, no cutouts	房间的墙上有门和窗，没有开孔
 The width factor must be from 0.1 to 10	宽度系数必须在 0.1 到 10 之间
 The wire has no length	连接没有长度
 The wire that jumps: vertical or horizontal	跳线的导线：vertical 或 horizontal
@@ -1596,6 +1608,7 @@ Turn about the origin in degrees, counter-clockwise	绕原点旋转的角度（�
 Turn about the vertical in degrees, clockwise on the plan	绕垂直轴旋转的角度，单位为度，在平面图上顺时针
 Turn about the vertical in degrees, counter-clockwise seen from above (90: the fronts face to the right)	绕垂直轴旋转的角度（度），从上方看为逆时针（90：正面朝右）
 Turn about the vertical in degrees: 0, 90, 180 or 270	绕垂直轴旋转的角度，单位为度：0、90、180 或 270
+Turn of a cutout about its middle in degrees, counter-clockwise	开孔绕其中心的旋转角度，逆时针
 Two wires at a connection point share a twin ferrule	同一连接点的两根导线共用一个双线管型端子
 Undoes the last change	撤消上次更改
 Unit, e.g. A	单位，例如 A
@@ -1658,6 +1671,7 @@ Unknown prompt: {}	未知提示词：{}
 Unknown report scheme: {}	未知报表方案：{}
 Unknown segment kind: {}	未知布线段类型：{}
 Unknown separator: {}	未知分隔符：{}
+Unknown shape {}: rect, round, slot, hexagon or octagon	未知形状 {}：rect、round、slot、hexagon 或 octagon
 Unknown shield ends: {}	未知屏蔽端：{}
 Unknown side of a rack: {} (front or rear)	未知的机架侧：{}（front 或 rear）
 Unknown side {} (socket or pin)	未知的侧 {}（socket 或 pin）

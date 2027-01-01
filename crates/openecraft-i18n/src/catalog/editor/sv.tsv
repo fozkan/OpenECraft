@@ -142,6 +142,7 @@ Above the project name	Ovanför projektnamnet
 Accept as checked	Godkänn som kontrollerat
 Accepted messages ({})	Godkända meddelanden ({})
 Accepted messages that are no longer found disappear; the other messages stay as they are	Godkända meddelanden som inte längre hittas försvinner; de andra meddelandena förblir som de är
+Across flats	Nyckelvidd
 Active	Aktiv
 Actuators on the door	Manöverdon i dörren
 Add I/O point texts	Lägg till texter för en I/O-punkt
@@ -700,6 +701,7 @@ Correct the element in its field, or switch to the Text tab to drop it.	Rätta e
 Correct the tags in red to number the devices.	Rätta de röda beteckningarna för att numrera apparaterna.
 Counted as 0 kg, no part: {}	Räknas som 0 kg, utan del: {}
 Counted as 0 kg, no weight: {}	Räknas som 0 kg, utan vikt: {}
+Counter-clockwise, about the middle of the cutout	Moturs, kring urtagets mitt
 Counter-clockwise, e.g. 90 for texts running upwards	Moturs, t.ex. 90 för text som löper uppåt
 Cover sheet, overview, graphics, report, mounting layout or a page template	Försättsblad, översikt, grafik, rapport, monteringslayout eller en sidmall
 Covers	Täcker
@@ -729,7 +731,7 @@ Ctrl+A	Ctrl+A
 Current at maximum power	Ström vid maximal effekt
 Current page only	Endast aktuell sida
 Current passes through	Ström går igenom
-Current-carrying capacity: {} × IEC 60204-1, table 6	Strömbelastningsförmåga: {} × IEC 60204-1, tabell 6
+Current-carrying capacity: {} × IEC 60204-1, table 6; above 120 mm² IEC 60364-5-52, tables B.52.4 and B.52.5	Strömbelastningsförmåga: {} × IEC 60204-1, tabell 6; över 120 mm² IEC 60364-5-52, tabell B.52.4 och B.52.5
 Current: {} A	Ström: {} A
 Customer rule sets	Kundregelverk
 Customer, plant or standard	Kund, anläggning eller standard
@@ -808,6 +810,7 @@ Delete the group	Ta bort gruppen
 Delete the layer; its items move to the default layer	Ta bort lagret; dess objekt flyttas till standardlagret
 Delete the property and all its values	Ta bort egenskapen och alla dess värden
 Delete the symbol {}?	Ta bort symbolen {}?
+Delete this view	Ta bort den här vyn
 Delete this workspace	Ta bort den här arbetsytan
 Delete variant	Ta bort variant
 Delete zone	Ta bort zon
@@ -1792,7 +1795,6 @@ Names: letter (identifying letters), n (counter), page, column and row (where th
 Navigators	Navigatorer
 Nested in {}	Kapslad i {}
 Neutral exchange file…	Neutral utbytesfil…
-New	Ny
 New barrier	Nytt skydd
 New block	Nytt block
 New building	Ny byggnad
@@ -1927,6 +1929,7 @@ No report pages to output	Inga rapportsidor att mata ut
 No revision yet. Changes are tracked from the first revision on.	Ingen revision ännu. Ändringar spåras från och med den första revisionen.
 No rooms: draw the rooms in the layout space and place luminaires on their ceilings	Inga rum: rita rummen i layoutytan och placera armaturer i deras tak
 No routed wires: place the devices in the panel layout.	Inga dragna ledningar: placera apparaterna i skåplayouten.
+No saved views yet.	Inga sparade vyer ännu.
 No saved workspaces yet.	Inga sparade arbetsytor ännu.
 No segments yet: add one, or import a CSV / Excel file.	Inga segment ännu: lägg till ett eller importera en CSV- / Excel-fil.
 No segments yet: draw them in the plant layout.	Inga avsnitt ännu: rita dem i anläggningslayouten.
@@ -2279,7 +2282,7 @@ Placeholders	Platshållare
 Placeholders are filled, e.g. a link with {project} and {page}	Platshållare fylls i, t.ex. en länk med {project} och {page}
 Placeholders like {MOTOR} in tags, texts and function texts are filled in when inserting.	Platshållare som {MOTOR} i beteckningar, texter och funktionstexter fylls i vid infogning.
 Placeholders: {n} counter (counted per value of the rest), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Without {n}, connections with the same text share the number.	Platshållare: {n} räknare (räknas per värde av resten), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Utan {n} delar förbindelser med samma text på numret.
-Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	Platshållare: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}
+Placeholders: {ref}, {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}	Platshållare: {ref}, {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}
 Placement schemes	Placeringsscheman
 Placements: {} of {} checked	Placeringar: {} av {} markerade
 Places	Platser
@@ -2698,6 +2701,7 @@ Save the box content as the macro in the library	Spara rutans innehåll som makr
 Save to project server	Spara på projektservern
 Save to project server: {}	Spara på projektservern: {}
 Save to project server: {} – the connection is lost, saving tries again	Spara på projektservern: {} – anslutningen är förlorad, sparandet försöker igen
+Save view	Spara vy
 Save workspace	Spara arbetsyta
 Save workspace…	Spara arbetsyta…
 Saved in the browser	Sparad i webbläsaren
@@ -2705,6 +2709,7 @@ Saved in {}, where the command line finds it too	Sparad i {}, där även kommand
 Saved the properties of {} (revision {})	Egenskaperna för {} sparades (revision {})
 Saved to	Sparat i
 Saved to the project server (revision {})	Sparat på projektservern (revision {})
+Saved views	Sparade vyer
 Saved workspaces	Sparade arbetsytor
 Saved {}, but the changes of another program could not be read: {}	{} sparades, men ändringarna från ett annat program kunde inte läsas: {}
 Saved {}. Another program changed files of the project meanwhile ({}): the project was read again with their changes	{} sparades. Ett annat program har under tiden ändrat filer i projektet ({}): projektet lästes in igen med deras ändringar
@@ -3140,6 +3145,7 @@ The browser cannot store the project any more, and it is not tried again: the ch
 The browser keeps no settings file: the environment keeps the program default.	Webbläsaren har ingen inställningsfil: miljön behåller programmets standard.
 The browser keeps no settings file: the name and the recent projects keep the program default; the number of undo steps comes from the project or the program default.	Webbläsaren har ingen inställningsfil: namnet och de senaste projekten behåller programmets standard; antalet ångra-steg kommer från projektet eller programmets standard.
 The browser's file system cannot be used	Webbläsarens filsystem kan inte användas
+The cable whose shield this symbol connects	Kabeln vars skärm denna symbol ansluter
 The change request is gone	Ändringsbegäran finns inte längre
 The changes are written in English.	Ändringarna är skrivna på engelska.
 The check failed: {}	Kontrollen misslyckades: {}
@@ -3371,7 +3377,6 @@ The share of the light the glass lets through (light transmittance)	Den andel av
 The share of the light the slats reflect	Den andel av ljuset som lamellerna reflekterar
 The share of the opening its frame and bars take	Den andel av öppningen som dess karm och spröjs tar
 The share of the working plane where the daylight alone is enough in at least half of the hours of use	Den andel av arbetsplanet där enbart dagsljuset räcker under minst hälften av användningstimmarna
-The short and long names of the manufacturers and suppliers	Tillverkarnas och leverantörernas korta och långa namn
 The side of {} is open	Sidan av {} är öppen
 The standard {} has a macro of this name: that one is inserted.	Standarden {} har ett makro med detta namn: det är det som infogas.
 The standard {} has a template of this name: choose another name	Standarden {} har en mall med detta namn: välj ett annat namn
@@ -3476,6 +3481,7 @@ Trust and start	Lita på och starta
 Trust it only if you know who made it. It is then kept for the next sessions; another version of it asks again.	Lita bara på det om du vet vem som har gjort det. Det behålls sedan till nästa sessioner; för en annan version ställs frågan igen.
 Trust this plugin?	Lita på detta plugin?
 Try again	Försök igen
+Turn	Vridning
 Turn about the vertical, counter-clockwise seen from above (90 °: the fronts face to the right)	Vridning kring lodlinjen, moturs sett ovanifrån (90 °: fronterna pekar åt höger)
 Turn along a vertical conductor	Vrid längs en lodrät ledare
 Turn on when the window has a black edge and clicks land beside the mouse pointer: some graphics drivers draw a window without the title bar of the system shifted	Slå på när fönstret har en svart kant och klick hamnar bredvid muspekaren: vissa grafikdrivrutiner ritar ett fönster utan systemets namnlist förskjutet

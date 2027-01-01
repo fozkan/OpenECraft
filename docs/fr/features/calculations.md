@@ -7,7 +7,7 @@ Dimensionnement des conducteurs, court-circuit et coordination des protections, 
 **Dimensionnement électrique** (IEC 60204-1) : les fils situés derrière un appareil de
 protection – depuis son côté charge, à travers les contacts principaux et les relais de
 surcharge – doivent supporter son courant assigné (`Current` de l'article, la valeur
-haute d'une plage de réglage ; courant admissible selon le tableau 6, méthode B2) ;
+haute d'une plage de réglage ; courant admissible selon le tableau 6, méthode B1) ;
 les câbles reçoivent leur chute de tension jusqu'aux charges en aval
 (√3 pour trois conducteurs, cuivre à la température de
 service), rapport *Dimensionnement des câbles* ; le contrôle signale les fils et câbles
@@ -19,7 +19,16 @@ sur leurs phases. Une remarque du contrôle indique ce courant ; si la chute de 
 était alors trop grande, le câble reste *non vérifié* (pas dans les projets NFPA). Le
 courant admissible est corrigé selon la température ambiante, le groupement des circuits
 (IEC 60364-5-52, B.52.17 ; un nombre entre deux de ceux du tableau prend le facteur
-du plus grand), l'aluminium et l'isolation PR. Un interrupteur-sectionneur
+du plus grand), l'aluminium et l'isolation PR. De 150 à 300 mm² s'appliquent les valeurs
+de l'IEC 60364-5-52 (tableaux B.52.4 et B.52.5, méthode B1, trois conducteurs chargés,
+pour 30 °C et corrigées de même) ; les messages et le rapport indiquent cette source. Un
+câble compte avec le matériau conducteur qu'il indique lui-même ou que son article indique
+(données de l'article `Conductor material: Aluminium`), sinon avec celui du projet. Une
+barre d'un jeu de barres de l'implantation de l'armoire supporte le courant assigné
+qu'indique son article (`Rated current: 800 A`), sans correction : un fil sur ses
+conducteurs, de la section de la barre (`Bar: Cu 30 x 10 mm` : 300 mm²), qui n'appartient à
+aucun câble et n'a pas de type de fil, est la barre. Un article sans ces données est *non
+vérifié*. Un interrupteur-sectionneur
 à fusibles équipé de barrettes de sectionnement (sous-groupe d'articles `Solid link`,
 le sectionnement avant et après les transformateurs d'un comptage) ne fait que
 sectionner : il ne protège rien, n'a pas de sélectivité propre et le courant le
@@ -200,8 +209,9 @@ d'alimentation, courant de défaut minimal déduit du maximal, conducteurs de pr
 même section que les conducteurs de phase, 40 °C et un seul circuit.
 
 Chaque fil compte avec sa propre section, un conducteur de câble avec celle qu'indique sa
-ligne dans le câble, sinon avec celle du câble ; une section supérieure à 120 mm² compte
-avec le courant de 120 mm² et n'est pas vérifiée lorsque celui-ci ne suffit pas. Des
+ligne dans le câble, sinon avec celle du câble ; une section entre deux de celles des
+tableaux compte avec le courant de la plus petite, une section supérieure à 300 mm² avec
+celui de 300 mm², et n'est pas vérifiée lorsque celui-ci ne suffit pas. Des
 conducteurs en parallèle entre les deux mêmes points de connexion comptent ensemble s'ils
 sont identiques, sinon ils ne sont pas vérifiés. Les câbles en série derrière un appareil de
 protection s'additionnent, et chacun doit supporter l'énergie passante à son début ; là où

@@ -1,9 +1,9 @@
 use openecraft_core::error_kind::{coded, ErrorKind};
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_parts::access::Policy;
-use openecraft_parts::api::{self, PartQuery, API_PREFIX, PUBLIC_URL};
+use openecraft_parts::api::{self, ManufacturersChange, PartQuery, API_PREFIX, PUBLIC_URL};
 use openecraft_parts::portal::{AttachmentKind, Catalog, PartsRight, Submission};
-use openecraft_parts::Part;
+use openecraft_parts::{Manufacturers, Part};
 use serde::de::DeserializeOwned;
 
 /// Server address and access token; builds the requests of the API. Requests carry
@@ -129,6 +129,17 @@ impl Endpoint {
         let mut req = ehttp::Request::post(self.url(&api::library_path(name)), json.as_bytes().to_vec());
         req.method = ehttp::Method::PUT;
         self.authorized(with_content_type(req, "application/json"))
+    }
+
+    /// GET /api/v1/manufacturers: the changes to the built-in manufacturers (404: a server of an
+    /// older version, which has none).
+    pub fn manufacturers(&self) -> ehttp::Request {
+        self.authorized(ehttp::Request::get(self.url(api::MANUFACTURERS_PATH)))
+    }
+
+    /// PUT /api/v1/manufacturers: what changed from `before` to `after` → the whole list.
+    pub fn save_manufacturers(&self, before: &Manufacturers, after: &Manufacturers) -> ehttp::Request {
+        self.json(ehttp::Method::PUT, api::MANUFACTURERS_PATH, &ManufacturersChange::new(before, after))
     }
 
     /// POST /api/v1/login (no token needed) → [`api::Session`]

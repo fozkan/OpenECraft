@@ -239,3 +239,18 @@ fn what_a_newer_version_wrote_is_shown_by_its_name_and_kept() {
     let edit = st.edit_of(0, &session.prj);
     assert!(!edit.changed() && edit.draft == stored, "drawing changes nothing");
 }
+
+#[test]
+fn the_columns_of_the_designer_are_as_wide_as_their_fields() {
+    let mut columns = parts_by_number().columns;
+    let ctx = egui::Context::default();
+    let mut at = std::collections::HashMap::new();
+    for _ in 0..3 {
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1600.0, 400.0))), ..Default::default() };
+        let out = ctx.run_ui(input, |ui| columns_ui(ui, &mut columns));
+        at = out.shapes.iter().filter_map(|s| if let egui::Shape::Text(t) = &s.shape { Some((t.galley.text().to_string(), t.pos.x)) } else { None }).collect();
+        out.drop_without_applying_deltas();
+    }
+    assert!(at["Format"] - at["Header"] >= 140.0, "{at:?}");
+    assert!(at["Width"] - at["Format"] >= 220.0, "{at:?}");
+}

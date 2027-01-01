@@ -933,7 +933,7 @@ pub fn dim_dir(d: &Dimension) -> P {
     match d.kind {
         DimKind::Horizontal => p(1.0, 0.0),
         DimKind::Vertical => p(0.0, 1.0),
-        DimKind::Aligned => {
+        DimKind::Aligned | DimKind::Radius | DimKind::Diameter | DimKind::Angle => {
             let v = d.b - d.a;
             if v.len() < 1e-6 {
                 p(1.0, 0.0)
@@ -954,14 +954,72 @@ fn dot(a: P, b: P) -> f32 {
     a.x * b.x + a.y * b.y
 }
 
-/// Measured length on the page (signed along the measuring direction).
+/// Measured length on the page (signed along the measuring direction); of an angle its degrees.
 pub fn dim_length(d: &Dimension) -> f32 {
-    dot(d.b - d.a, dim_dir(d))
+    match d.kind {
+        DimKind::Angle => dim_sweep(d).1.abs().to_degrees(),
+        DimKind::Diameter => d.a.dist(d.b) * 2.0,
+        _ => dot(d.b - d.a, dim_dir(d)),
+    }
+}
+
+/// Where the first leg of an angle points and how far it turns to the second, in radians: the angle below
+/// 180 degrees, or round the other side with a negative offset.
+fn dim_sweep(d: &Dimension) -> (f32, f32) {
+    use std::f32::consts::{PI, TAU};
+    let (u, v) = (dim_dir(d), d.leg);
+    if v.len() < 1e-6 {
+        return (u.y.atan2(u.x), 0.0);
+    }
+    let sweep = (u.x * v.y - u.y * v.x).atan2(dot(u, v));
+    let sweep = if d.offset >= 0.0 { sweep } else if sweep > 0.0 { sweep - TAU } else { sweep + TAU };
+    (u.y.atan2(u.x), if sweep == -PI { PI } else { sweep })
 }
 
 /// Offset of a dimension line through `q`.
 pub fn dim_offset_through(d: &Dimension, q: P) -> f32 {
-    dot(q - d.a, dim_normal(d))
+    match d.kind {
+        DimKind::Radius | DimKind::Diameter => dot(q - d.b, dim_dir(d)),
+        DimKind::Angle => {
+            let r = q.dist(d.a);
+            let (start, sweep) = dim_sweep(&Dimension { offset: r, ..d.clone() });
+            // From the first leg the way the smaller angle turns.
+            let at = (((q - d.a).y.atan2((q - d.a).x) - start) * sweep.signum()).rem_euclid(std::f32::consts::TAU);
+            if at <= sweep.abs() { r } else { -r }
+        }
+        _ => dot(q - d.a, dim_normal(d)),
+    }
+}
+
+/// Distance between the lines of dimensions from a common baseline, mm on the page.
+pub const BASELINE_SPACING: f32 = 7.0;
+
+/// The distances between `pts` with the look of `first`, whose line belongs to the first two: each from the point before
+/// it, all in one line, or from the first point, line above line.
+pub fn dim_chain(first: &Dimension, pts: &[P], baseline: Option<f32>) -> Vec<Dimension> {
+    let Some((&a, rest)) = pts.split_first() else { return Vec::new() };
+    let Some(&b) = rest.first() else { return Vec::new() };
+    let line = dim_geom(&Dimension { a, b, ..first.clone() }).line.0;
+    let between = |(n, &to): (usize, &P)| match baseline {
+        Some(spacing) => {
+            let out = if first.offset < 0.0 { -spacing } else { spacing };
+            Dimension { a, b: to, offset: first.offset + out * n as f32, ..first.clone() }
+        }
+        None => {
+            let d = Dimension { a: pts[n], b: to, ..first.clone() };
+            Dimension { offset: dim_offset_through(&d, line), ..d }
+        }
+    };
+    rest.iter().enumerate().map(between).collect()
+}
+
+/// The direction a distance from `a` to `b` is measured in with its line through `place`: across where the line lies
+/// above or below the two points, upright where it lies beside them.
+pub fn dim_kind_at(a: P, b: P, place: P) -> DimKind {
+    let r = R::from_points(a, b);
+    let out = |v: f32, min: f32, max: f32| (min - v).max(v - max).max(0.0);
+    let (x, y) = (out(place.x, r.min.x, r.max.x), out(place.y, r.min.y, r.max.y));
+    if r.height() < 0.01 || (r.width() >= 0.01 && y >= x) { DimKind::Horizontal } else { DimKind::Vertical }
 }
 
 /// Shown text: the value in real units or the text set by hand.
@@ -969,19 +1027,28 @@ pub fn dim_text(d: &Dimension) -> String {
     if !d.text.is_empty() {
         return d.text.clone();
     }
-    let v = format!("{:.*}", d.decimals as usize, dim_length(d).abs() * d.scale);
-    if d.unit.is_empty() {
-        v
-    } else {
-        format!("{v} {}", d.unit)
-    }
+    let scale = if d.kind == DimKind::Angle { 1.0 } else { d.scale };
+    let v = format!("{:.*}", d.decimals as usize, dim_length(d).abs() * scale);
+    // ISO 129-1: the letter of a radius and the sign of a diameter stand before the value.
+    let v = match d.kind {
+        DimKind::Radius => format!("R{v}"),
+        DimKind::Diameter => format!("Ø{v}"),
+        DimKind::Angle => format!("{v}°"),
+        _ => v,
+    };
+    let unit = if d.unit.is_empty() || d.kind == DimKind::Angle { String::new() } else { format!(" {}", d.unit) };
+    format!("{}{v}{unit}{}", d.prefix, d.suffix)
 }
 
 /// Geometry of a dimension: dimension line, extension lines, arrow heads, text.
 pub struct DimGeom {
+    /// Its first and last point.
     pub line: (P, P),
-    pub ext: [(P, P); 2],
-    pub arrows: [[P; 3]; 2],
+    /// The points of the arc of an angle; empty: the line is straight.
+    pub arc: Vec<P>,
+    pub ext: Vec<(P, P)>,
+    /// From each tip to its two wings.
+    pub arrows: Vec<[P; 3]>,
     pub text_pos: P,
     /// The text goes left / right of the line (vertical dimension lines).
     pub text_side: Option<bool>,
@@ -1030,8 +1097,72 @@ pub fn dim_geom(d: &Dimension) -> DimGeom {
     dim_geom_sized(d, 1.0)
 }
 
+/// The side of a line the text in the direction `n` from it goes to: beside it, else below or above it.
+fn text_place(n: P) -> (Option<bool>, bool) {
+    let side = (n.x.abs() > n.y.abs()).then_some(n.x > 0.0);
+    (side, side.is_none() && n.y > 0.0)
+}
+
+/// An arrow head of a dimension `s` times as large, its line going `back` from the tip.
+fn dim_head(tip: P, back: P, s: f32) -> [P; 3] {
+    let n = p(back.y, -back.x) * (0.6 * s);
+    [tip, tip + back * (ARROW * s) + n, tip + back * (ARROW * s) - n]
+}
+
+/// A radius or diameter: its line from the centre or across the circle, on to its text outside.
+fn round_geom(d: &Dimension, s: f32) -> DimGeom {
+    let u = dim_dir(d);
+    let across = d.kind == DimKind::Diameter;
+    let from = if across { d.a * 2.0 - d.b } else { d.a };
+    let to = d.b + u * d.offset.max(0.0);
+    let mut arrows = vec![dim_head(d.b, -u, s)];
+    if across {
+        arrows.push(dim_head(from, u, s));
+    }
+    let (text_pos, (text_side, text_below)) = if d.offset > 0.0 {
+        // At the end of the line, to read on from it unless it is steep.
+        let steep = u.x.abs() < 0.3;
+        (to + u * (1.2 * s), (if steep { None } else { Some(u.x > 0.0) }, steep && u.y > 0.0))
+    } else {
+        let n = dim_normal(d);
+        let n = if n.y > 1e-6 || (n.y.abs() <= 1e-6 && n.x < 0.0) { -n } else { n };
+        ((from + d.b) * 0.5 + n * (1.2 * s), text_place(n))
+    };
+    DimGeom { line: (from, to), arc: Vec::new(), ext: Vec::new(), arrows, text_pos, text_side, text_below }
+}
+
+/// An angle: its arc between the legs, and the legs on to the arc where they end before it.
+fn angle_geom(d: &Dimension, s: f32) -> DimGeom {
+    let (start, sweep) = dim_sweep(d);
+    let r = d.offset.abs();
+    let dir = |a: f32| p(a.cos(), a.sin());
+    let at = |t: f32| d.a + dir(start + sweep * t) * r;
+    let steps = (sweep.abs().to_degrees() / 4.0).ceil().max(2.0) as usize;
+    let arc: Vec<P> = (0..=steps).map(|i| at(i as f32 / steps as f32)).collect();
+    let ext = [(dir(start), d.a.dist(d.b)), (dir(start + sweep), d.leg.len())]
+        .into_iter()
+        .filter(|(_, leg)| *leg < r)
+        .map(|(u, leg)| (d.a + u * (leg + s).min(r), d.a + u * (r + 1.5 * s)))
+        .collect();
+    // Along the chord under the arrow, so that it lies on the arc.
+    let part = if r * sweep.abs() > 1e-6 { (ARROW * s / (r * sweep.abs())).min(0.5) } else { 0.5 };
+    let back = |t: f32, to: f32| {
+        let v = at(to) - at(t);
+        v * (1.0 / v.len().max(1e-6))
+    };
+    let arrows = vec![dim_head(at(0.0), back(0.0, part), s), dim_head(at(1.0), back(1.0, 1.0 - part), s)];
+    let n = dir(start + sweep * 0.5);
+    let (text_side, text_below) = text_place(n);
+    DimGeom { line: (at(0.0), at(1.0)), arc, ext, arrows, text_pos: d.a + n * (r + 1.2 * s), text_side, text_below }
+}
+
 /// [`dim_geom`] with arrows and gaps `s` times as large.
 pub fn dim_geom_sized(d: &Dimension, s: f32) -> DimGeom {
+    match d.kind {
+        DimKind::Radius | DimKind::Diameter => return round_geom(d, s),
+        DimKind::Angle => return angle_geom(d, s),
+        _ => {}
+    }
     let u = dim_dir(d);
     let n = dim_normal(d);
     let len = dim_length(d);
@@ -1050,12 +1181,12 @@ pub fn dim_geom_sized(d: &Dimension, s: f32) -> DimGeom {
     let dir = if len < 0.0 { -u } else { u };
     let head = |tip: P, back: P| [tip, tip + back * (ARROW * s) + n * (0.6 * s), tip + back * (ARROW * s) - n * (0.6 * s)];
     let mid = p1 + u * (len / 2.0);
-    let text_side = (n.x.abs() > n.y.abs()).then_some(n.x > 0.0);
-    let text_below = text_side.is_none() && n.y > 0.0;
+    let (text_side, text_below) = text_place(n);
     DimGeom {
         line: (p1, p2),
-        ext: [ext(d.a, p1), ext(e2_from, p2)],
-        arrows: [head(p1, dir), head(p2, -dir)],
+        arc: Vec::new(),
+        ext: vec![ext(d.a, p1), ext(e2_from, p2)],
+        arrows: vec![head(p1, dir), head(p2, -dir)],
         text_pos: mid + n * (1.2 * s),
         text_side,
         text_below,
@@ -1068,6 +1199,7 @@ pub fn dim_bounds(d: &Dimension) -> R {
     r.extend(g.line.0);
     r.extend(g.line.1);
     r.extend(g.text_pos);
+    g.arc.iter().for_each(|q| r.extend(*q));
     r
 }
 
@@ -1078,7 +1210,8 @@ pub fn dim_hit(d: &Dimension, q: P, tol: f32) -> bool {
 /// [`dim_hit`] of a dimension drawn `s` times as large ([`dim_geom_sized`]).
 pub fn dim_hit_sized(d: &Dimension, q: P, tol: f32, s: f32) -> bool {
     let g = dim_geom_sized(d, s);
-    dist_to_segment(q, g.line.0, g.line.1) <= tol
+    let on_line = if g.arc.is_empty() { dist_to_segment(q, g.line.0, g.line.1) <= tol } else { g.arc.windows(2).any(|w| dist_to_segment(q, w[0], w[1]) <= tol) };
+    on_line
         || g.ext.iter().any(|(a, b)| dist_to_segment(q, *a, *b) <= tol)
         || g.text_pos.dist(q) <= 2.5 * s
 }

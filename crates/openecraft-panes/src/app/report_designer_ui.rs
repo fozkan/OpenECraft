@@ -338,7 +338,7 @@ pub fn report_designer_pane(session: &mut Session, st: &mut ReportDesignerUi, pl
 /// A text field as wide as the pane allows.
 fn field(ui: &mut egui::Ui, text: &mut String) -> egui::Response {
     let width = (ui.available_width() - 40.0).clamp(120.0, 320.0);
-    ui.add(egui::TextEdit::singleline(text).desired_width(width))
+    ui.add(egui::TextEdit::singleline(text).desired_width(width).min_size(egui::vec2(width, 0.0)))
 }
 
 fn definition_ui(ui: &mut egui::Ui, d: &mut ReportDef, plugins: &Plugins) {
@@ -413,7 +413,7 @@ fn definition_ui(ui: &mut egui::Ui, d: &mut ReportDef, plugins: &Plugins) {
         egui::Grid::new("report_designer_sorts").num_columns(3).show(ui, |ui| {
             for (i, s) in d.sorts.iter_mut().enumerate() {
                 let menu = row_menu::begin(ui, ("sort", row_menu::content(s)));
-                ui.add(openecraft_ui::ui_kit::text_field(ui, &mut s.format, 220.0));
+                ui.add(openecraft_ui::ui_kit::text_field(ui, &mut s.format, 220.0).min_size(egui::vec2(220.0, 0.0)));
                 ui.checkbox(&mut s.descending, tr("Descending"));
                 if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
                     remove = Some(i);

@@ -1121,6 +1121,10 @@ impl Backend for FolderBackend {
         self.inner.library(name)
     }
 
+    fn libraries(&self) -> io::Result<Vec<(String, String)>> {
+        self.inner.libraries()
+    }
+
     fn submissions(&self) -> io::Result<Vec<Submission>> {
         self.inner.submissions()
     }

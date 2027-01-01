@@ -1,6 +1,6 @@
 //! Data of `crate::manufacturing` that the project file holds (see `docs/architecture.md`).
 
-use super::panel::Face;
+use super::panel::{CutoutShape, Face};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use crate::geom::P;
@@ -256,6 +256,15 @@ pub enum ToolKind {
     PunchRect,
 }
 
+/// A move of a tool along a contour, counter-clockwise seen from the front.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ContourMove {
+    /// Where it ends (face coordinates).
+    pub to: P,
+    /// The centre of an arc; none: straight.
+    pub centre: Option<P>,
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub enum OpKind {
     Drill { diameter: f32 },
@@ -268,6 +277,9 @@ pub enum OpKind {
     MillCircle { diameter: f32 },
     /// Contour milling of a rectangular opening.
     MillRect { w: f32, h: f32 },
+    /// Milling of an opening that is no straight rectangle with sharp corners along its contour: `w` × `h`, turned by `angle` degrees
+    /// counter-clockwise. The path is that of the centre of the tool, its first move the start.
+    MillContour { shape: CutoutShape, w: f32, h: f32, angle: f32, radius: f32, path: Vec<ContourMove> },
     /// Weld stud: set by the stud welder, not on the machine.
     Stud { thread: String },
     /// The machine cannot make it.
@@ -571,6 +583,7 @@ impl OpKind {
             OpKind::Nibble { .. } => "nibble",
             OpKind::MillCircle { .. } => "mill_circle",
             OpKind::MillRect { .. } => "mill_rect",
+            OpKind::MillContour { .. } => "mill_contour",
             OpKind::Stud { .. } => "stud",
             OpKind::Manual { .. } => "manual",
         }

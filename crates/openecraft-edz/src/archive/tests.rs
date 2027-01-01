@@ -404,7 +404,7 @@ fn a_large_archive_is_unpacked_and_read_in_pieces_like_in_memory() {
     let unpacked = crate::folder::Unpacked::new(&root).unwrap();
     let files = unpacked.files();
     assert_eq!(files.len(), 4, "parts, points, drilling pattern and manufacturer");
-    let article = unpacked.article(&files).unwrap();
+    let article = unpacked.article(&files, &openecraft_parts::BUILT_IN).unwrap();
     assert_eq!(article.parts.len(), 1, "the files without parts are no parts");
     let all: Vec<usize> = (0..article.parts.len()).collect();
     let from_folder = article.load(&all, &[]).unwrap();
@@ -454,7 +454,7 @@ fn a_large_archive_attaches_the_documents_and_3d_macros_of_its_parts_like_in_mem
     let root = dir.join("unpacked");
     unpack_to(&file, &root, MAX_UNPACKED).unwrap();
     let unpacked = crate::folder::Unpacked::new(&root).unwrap();
-    let article = unpacked.article(&unpacked.files()).unwrap();
+    let article = unpacked.article(&unpacked.files(), &openecraft_parts::BUILT_IN).unwrap();
     let names = |files: &[EdzFile]| {
         let mut names: Vec<(String, AttachmentKind)> = files.iter().map(|f| (f.name.clone(), f.kind)).collect();
         names.sort_by(|a, b| a.0.cmp(&b.0));

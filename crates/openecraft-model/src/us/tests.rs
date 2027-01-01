@@ -67,3 +67,14 @@ fn fractions_of_an_inch_are_rounded_to_a_sixteenth_and_reduced() {
     assert_eq!(sixteenths(15.6), "1\"", "rounded up to a whole inch");
     assert_eq!((sixteenths(-24.0), sixteenths(-0.4)), ("-1 1/2\"".into(), "0\"".into()));
 }
+
+#[test]
+fn a_new_dimension_takes_the_settings_before_the_places_of_its_unit() {
+    let mut prj = Project::default();
+    adopt(&mut prj).unwrap();
+    assert_eq!(new_dimension(&prj, 1.0).decimals, 2);
+    crate::settings::set(&mut prj, "dimension_decimals", "3").unwrap();
+    crate::settings::set(&mut prj, "dimension_ends", "dot").unwrap();
+    let d = new_dimension(&prj, 1.0);
+    assert_eq!((d.decimals, d.unit.as_str(), d.end.key()), (3, "in", "dot"));
+}

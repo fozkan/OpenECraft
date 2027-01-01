@@ -4,8 +4,8 @@
 
 use crate::access::{matches, Access, Grant, Identity, Policy, Right, Subject, SERVER};
 use crate::api::PartQuery;
-use crate::tidy::{manufacturer_name, other_manufacturer, shown_manufacturer, MANUFACTURERS};
-use crate::{natural_cmp, Part, TopGroup};
+use crate::tidy::{manufacturer_name, other_manufacturer, MANUFACTURERS};
+use crate::{natural_cmp, Manufacturers, Part, TopGroup, BUILT_IN};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -582,12 +582,12 @@ fn with_unit(key: &str, value: String) -> String {
 }
 
 /// Value of a fixed facet of a part.
-pub fn facet_value(part: &Part, facet: &str) -> String {
+fn facet_value(part: &Part, facet: &str, makers: &Manufacturers) -> String {
     match facet {
         "top_group" => format!("{:?}", part.top_group),
         "group" => part.group.clone(),
         "subgroup" => part.subgroup.clone(),
-        "manufacturer" => shown_manufacturer(&part.manufacturer).to_string(),
+        "manufacturer" => makers.shown(&part.manufacturer).to_string(),
         "catalog" => part.catalog.clone(),
         "lifecycle" => format!("{:?}", part.lifecycle),
         _ => String::new(),
@@ -609,23 +609,23 @@ enum Skip<'a> {
 impl PartQuery {
     /// True if the part matches the query. Free text: every word must occur.
     pub fn matches(&self, part: &Part) -> bool {
-        self.matches_except(part, Skip::None)
+        self.matches_except(part, Skip::None, &BUILT_IN)
     }
 
     /// The filter by manufacturer, a code and its name the same one.
-    fn matches_maker(&self, p: &Part) -> bool {
-        self.manufacturer.as_deref().is_none_or(|m| shown_manufacturer(p.manufacturer.trim()).eq_ignore_ascii_case(shown_manufacturer(m.trim())))
+    fn matches_maker(&self, p: &Part, makers: &Manufacturers) -> bool {
+        self.manufacturer.as_deref().is_none_or(|m| makers.shown(p.manufacturer.trim()).eq_ignore_ascii_case(makers.shown(m.trim())))
     }
 
-    fn matches_except(&self, p: &Part, skip: Skip) -> bool {
+    fn matches_except(&self, p: &Part, skip: Skip, makers: &Manufacturers) -> bool {
         let text = self.q.as_deref().unwrap_or("");
-        if !text.split_whitespace().all(|w| p.matches_text(w)) {
+        if !text.split_whitespace().all(|w| p.matches_text_with(w, makers)) {
             return false;
         }
         let facet = |name: &str, value: &str, filter: &Option<String>| skip == Skip::Facet(name) || eq(value, filter);
         if !(facet("group", &p.group, &self.group)
             && facet("subgroup", &p.subgroup, &self.subgroup)
-            && (skip == Skip::Facet("manufacturer") || self.matches_maker(p))
+            && (skip == Skip::Facet("manufacturer") || self.matches_maker(p, makers))
             && facet("catalog", &p.catalog, &self.catalog))
         {
             return false;
@@ -657,9 +657,9 @@ impl PartQuery {
     }
 
     /// The filters that do not belong to a facet: text, numbers, revision.
-    fn matches_base(&self, p: &Part) -> bool {
+    fn matches_base(&self, p: &Part, makers: &Manufacturers) -> bool {
         let text = self.q.as_deref().unwrap_or("");
-        text.split_whitespace().all(|w| p.matches_text(w))
+        text.split_whitespace().all(|w| p.matches_text_with(w, makers))
             && (self.numbers.is_empty() || self.numbers.contains(&p.number))
             && self.changed_since.is_none_or(|r| p.revision > r)
     }
@@ -690,6 +690,7 @@ impl PartQuery {
 
     #[cfg(test)]
     fn compare(&self, a: &Part, b: &Part) -> std::cmp::Ordering {
+        use crate::tidy::shown_manufacturer;
         match self.sort {
             Sort::Number => natural_cmp(&a.number, &b.number),
             Sort::Manufacturer => shown_manufacturer(&a.manufacturer).to_lowercase().cmp(&shown_manufacturer(&b.manufacturer).to_lowercase()).then(natural_cmp(&a.number, &b.number)),
@@ -699,7 +700,7 @@ impl PartQuery {
         }
     }
 
-    fn sort(&self, hits: &mut [&Part]) {
+    fn sort(&self, hits: &mut [&Part], makers: &Manufacturers) {
         // The keys of every part once (a large database sorts many parts). The same
         // order as `compare`; the natural key of the number is equal only for equal
         // numbers, and part numbers are unique, so no two parts tie.
@@ -718,7 +719,7 @@ impl PartQuery {
         hits.sort_by_cached_key(|p| {
             let first = match self.sort {
                 Sort::Number => First::None,
-                Sort::Manufacturer => First::Text(shown_manufacturer(&p.manufacturer).to_lowercase()),
+                Sort::Manufacturer => First::Text(makers.shown(&p.manufacturer).to_lowercase()),
                 Sort::Description => First::Text(p.description.to_lowercase()),
                 Sort::Price => First::Price(price(p.price)),
                 Sort::Modified => First::Time(p.modified),
@@ -741,54 +742,54 @@ impl PartQuery {
     /// Filters, sorts and pages `parts`. Returns the number of matches before paging
     /// and the requested page.
     pub fn apply(&self, parts: &[Part]) -> (usize, Vec<Part>) {
-        self.apply_with(parts, |i| Has::of(&parts[i]))
+        self.apply_with(parts, &BUILT_IN, |i| Has::of(&parts[i]))
     }
 
-    /// [`Self::apply`] where `has(i)` tells what `parts[i]` has, as in
-    /// [`Self::search_with`].
-    pub fn apply_with(&self, parts: &[Part], has: impl Fn(usize) -> Has) -> (usize, Vec<Part>) {
+    /// [`Self::apply`] with the manufacturers of a parts database, where `has(i)` tells what
+    /// `parts[i]` has, as in [`Self::search_with`].
+    pub fn apply_with(&self, parts: &[Part], makers: &Manufacturers, has: impl Fn(usize) -> Has) -> (usize, Vec<Part>) {
         let mut hits: Vec<&Part> = parts
             .iter()
             .enumerate()
             .filter(|&(i, p)| {
                 // The attributes only of the parts the text and the numbers keep.
-                self.matches_base(p) && {
+                self.matches_base(p, makers) && {
                     let attrs = if self.attributes.is_empty() { Vec::new() } else { search_attributes(p, has(i)) };
-                    self.matches_facets(p, &attrs, self.matches_maker(p), Skip::None)
+                    self.matches_facets(p, &attrs, self.matches_maker(p, makers), Skip::None)
                 }
             })
             .map(|(_, p)| p)
             .collect();
-        self.sort(&mut hits);
+        self.sort(&mut hits, makers);
         (hits.len(), self.page(hits))
     }
 
     /// Search with facets. A facet counts the parts that match all other filters, so
     /// its values stay selectable while one of them is chosen.
     pub fn search(&self, parts: &[Part], revision: u64) -> SearchResult {
-        self.search_with(parts, revision, |i| Has::of(&parts[i]))
+        self.search_with(parts, revision, &BUILT_IN, |i| Has::of(&parts[i]))
     }
 
-    /// [`Self::search`] where `has(i)` tells what `parts[i]` has ([`Has`]): for parts
+    /// [`Self::search`] with the manufacturers of a parts database, where `has(i)` tells what `parts[i]` has ([`Has`]): for parts
     /// without their models and files, as the parts server keeps them in memory.
-    pub fn search_with(&self, parts: &[Part], revision: u64, has: impl Fn(usize) -> Has) -> SearchResult {
+    pub fn search_with(&self, parts: &[Part], revision: u64, makers: &Manufacturers, has: impl Fn(usize) -> Has) -> SearchResult {
         // Text, numbers and attributes once per part: every facet below counts all parts
         // again with one filter left out, and a large database has many parts. The
         // attributes of every base-matching part stay alive for the whole search: for
         // a search without filters that is every part.
-        let base: Vec<bool> = parts.iter().map(|p| self.matches_base(p)).collect();
+        let base: Vec<bool> = parts.iter().map(|p| self.matches_base(p, makers)).collect();
         let attrs: Vec<Vec<(String, String)>> = parts.iter().zip(&base).enumerate().map(|(i, (p, &b))| if b { search_attributes(p, has(i)) } else { Vec::new() }).collect();
-        let makers: Vec<bool> = parts.iter().map(|p| self.matches_maker(p)).collect();
-        let (base, attrs, makers) = (&base, &attrs, &makers);
-        let matching = |skip: Skip| -> Vec<usize> { (0..parts.len()).filter(|&i| base[i] && self.matches_facets(&parts[i], &attrs[i], makers[i], skip)).collect() };
+        let of_maker: Vec<bool> = parts.iter().map(|p| self.matches_maker(p, makers)).collect();
+        let (base, attrs, of_maker) = (&base, &attrs, &of_maker);
+        let matching = |skip: Skip| -> Vec<usize> { (0..parts.len()).filter(|&i| base[i] && self.matches_facets(&parts[i], &attrs[i], of_maker[i], skip)).collect() };
         let hit_index = matching(Skip::None);
         let mut hits: Vec<&Part> = hit_index.iter().map(|&i| &parts[i]).collect();
-        self.sort(&mut hits);
+        self.sort(&mut hits, makers);
         let total = hits.len();
         let facets = FACETS
             .iter()
             .map(|name| {
-                let values = matching(Skip::Facet(name)).into_iter().map(|i| facet_value(&parts[i], name));
+                let values = matching(Skip::Facet(name)).into_iter().map(|i| facet_value(&parts[i], name, makers));
                 Facet { name: name.to_string(), values: count(values) }
             })
             .collect();

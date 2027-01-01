@@ -33,6 +33,8 @@
 //! | GET / PUT | `/api/v1/favorites` | part numbers of the caller (signed in) |
 //! | GET | `/api/v1/libraries/{name}` | a library: JSON shared by all projects, e.g. [`FORMS_LIBRARY`] (404 when none was stored) |
 //! | PUT | `/api/v1/libraries/{name}` | JSON body (editor of catalogs) |
+//! | GET | `/api/v1/manufacturers` | [`Manufacturers`]: the changes to the built-in manufacturers (reader; 404 on a server of an older version) |
+//! | PUT | `/api/v1/manufacturers` | [`ManufacturersChange`] JSON (editor of catalogs) → the whole list |
 //! | GET | `/api/v1/users` | [`UserEntry`] list: users with their sessions (administrator) |
 //! | PUT / DELETE | `/api/v1/users/{name}` | [`UserUpdate`] (administrator) |
 //! | POST | `/api/v1/users/{name}/approval` | approves a registered user → [`User`] (administrator) |
@@ -66,7 +68,7 @@
 
 use crate::access::{Access, SERVER};
 use crate::portal::{Lifecycle, PartsRight, Role, Sort, User};
-use crate::Part;
+use crate::{Manufacturers, Part};
 use crate::TopGroup;
 use serde::{Deserialize, Serialize};
 
@@ -191,6 +193,11 @@ impl ServerInfo {
     /// True if the caller may change any parts at all.
     pub fn can_edit(&self) -> bool {
         self.rights().anywhere(PartsRight::EditParts)
+    }
+
+    /// True if the caller may change the list of the manufacturers, which belongs to every catalog.
+    pub fn may_edit_manufacturers(&self) -> bool {
+        self.may(PartsRight::EditCatalogs, SERVER)
     }
 
     /// True if the caller manages users, roles and grants.
@@ -616,6 +623,26 @@ pub fn encode_component(s: &str) -> String {
 /// Library of the company's forms: title blocks, report schemes and plot frames
 /// (the editor's form library file).
 pub const FORMS_LIBRARY: &str = "forms";
+
+/// Path of the list of the manufacturers.
+pub const MANUFACTURERS_PATH: &str = "/api/v1/manufacturers";
+
+/// A change of the list of the manufacturers: the changed entries as the client read them and as
+/// they are to be, so that two users who change the list keep the entries of both.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ManufacturersChange {
+    pub before: Manufacturers,
+    pub after: Manufacturers,
+}
+
+impl ManufacturersChange {
+    /// What changed from `before` to `after`.
+    pub fn new(before: &Manufacturers, after: &Manufacturers) -> ManufacturersChange {
+        // Each side only with the entries that differ: the request stays small.
+        ManufacturersChange { before: before.unlike(after), after: after.unlike(before) }
+    }
+}
 
 /// Path of a library, e.g. `/api/v1/libraries/forms`.
 pub fn library_path(name: &str) -> String {

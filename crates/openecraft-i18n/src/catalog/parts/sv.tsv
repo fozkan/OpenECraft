@@ -414,6 +414,7 @@ Rail standoff	Skendistans
 Rails	Skenor
 Reactor	Reaktor
 Read only: sign in with a user who may change parts of this manufacturer	Skrivskyddat: logga in med en användare som får ändra artiklar från den här tillverkaren
+Read only: sign in with a user who may change the catalogs of every manufacturer	Skrivskyddat: logga in med en användare som får ändra alla tillverkares kataloger
 Read parts	Läsa artiklar
 Reader	Läsare
 Readers keep favorites, manufacturers maintain the parts and catalogs of their manufacturer, editors all parts, administrators also the users.	Läsare sparar favoriter, tillverkare underhåller artiklarna och katalogerna för sin tillverkare, redigerare alla artiklar, administratörer även användarna.
@@ -585,6 +586,7 @@ The upload is finished	Uppladdningen är klar
 The users with their role, manufacturer, groups and last sign-in, without passwords.	Användarna med roll, tillverkare, grupper och senaste inloggning, utan lösenord.
 Thermometers	Termometrar
 Thermostat valves	Termostatventiler
+This server is of an older version and uses the built-in manufacturers.	Den här servern har en äldre version och använder de inbyggda tillverkarna.
 This user name cannot be used	Användarnamnet kan inte användas
 This user name is taken	Användarnamnet är upptaget
 Three-phase motor	Trefasmotor

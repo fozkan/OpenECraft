@@ -48,55 +48,24 @@ fn reason(why: &Refused) -> String {
     }
 }
 
-/// The list with the fields of a new or changed entry above it.
-pub fn manufacturers(ui: &mut egui::Ui, list: &mut Manufacturers, state: &mut State) {
+/// The list, at most `height` high, with the fields of a new or changed entry above it unless it
+/// is only shown.
+pub fn manufacturers(ui: &mut egui::Ui, list: &mut Manufacturers, state: &mut State, height: f32, editable: bool) {
     card_header(ui, tr("Manufacturers"));
     ui.weak(tr("Imports enter the long name (Siemens) for the short name (SIE) as manufacturer and supplier, the export to EPLAN writes the short name. Stored parts are not rewritten."));
-    ui.horizontal_wrapped(|ui| {
-        let code = ui.add(egui::TextEdit::singleline(&mut state.code).hint_text(tr("Short name")).desired_width(90.0));
-        let name = ui.add(egui::TextEdit::singleline(&mut state.name).hint_text(tr("Long name")).desired_width(200.0));
-        if code.changed() || name.changed() {
-            state.refused = None;
-        }
-        let entered = (code.lost_focus() || name.lost_focus()) && ui.input(|i| i.key_pressed(egui::Key::Enter));
-        let clicked = match state.old {
-            None => icons::text_button(ui, Icon::Plus, tr("Add")).clicked(),
-            Some(_) => icons::text_button(ui, Icon::Check, tr("Apply")).clicked(),
-        };
-        if clicked || entered {
-            state.enter(list);
-        }
-        if state.old.is_some() && ui.button(tr("Cancel")).clicked() {
-            *state = State::default();
-        }
-        if ui.add_enabled(!list.is_built_in(), egui::Button::new(tr("Restore the built-in entries"))).clicked() {
-            state.confirm = true;
-        }
-    });
-    if let Some(why) = &state.refused {
-        ui.colored_label(crate::style::warning(), reason(why));
-    }
-    if state.confirm {
-        ui.horizontal_wrapped(|ui| {
-            ui.label(tr("Drop every added, changed and deleted entry?"));
-            ui.weak(tr("This cannot be undone."));
-            if ui.button(tr("Restore")).clicked() {
-                *list = Manufacturers::default();
-                *state = State::default();
-            }
-            if ui.button(tr("Cancel")).clicked() {
-                state.confirm = false;
-            }
-        });
+    if editable {
+        fields(ui, list, state);
     }
     let mut entries: Vec<(String, String)> = list.entries().map(|(c, n)| (c.to_string(), n.to_string())).collect();
     entries.sort_by(|a, b| natural_cmp(&a.0.to_lowercase(), &b.0.to_lowercase()));
-    let cols = [
+    let mut cols = vec![
         Column::new("code", tr("Short name")),
         Column::new("name", tr("Long name")),
-        Column::new("actions", "").fixed(56.0),
     ];
-    let mut table = Table::new(ui, "manufacturers", &cols).max_height(220.0);
+    if editable {
+        cols.push(Column::new("actions", "").fixed(56.0));
+    }
+    let mut table = Table::new(ui, ("manufacturers", editable), &cols).max_height(height);
     if table.fit_all_requested() {
         table.fit_all_content(ui, |col| -> Vec<&str> {
             match col {
@@ -135,7 +104,7 @@ pub fn manufacturers(ui: &mut egui::Ui, list: &mut Manufacturers, state: &mut St
             let label = if wrap { egui::Label::new(text).wrap() } else { egui::Label::new(text).truncate() };
             let r = ui.add(label);
             if list.is_own(code) {
-                r.on_hover_text(tr("Added or changed by you"));
+                r.on_hover_text(tr("Added or changed"));
             } else {
                 r.on_hover_text(code);
             }
@@ -144,17 +113,59 @@ pub fn manufacturers(ui: &mut egui::Ui, list: &mut Manufacturers, state: &mut St
             let label = if wrap { egui::Label::new(name).wrap() } else { egui::Label::new(name).truncate() };
             ui.add(label).on_hover_text(name);
         });
-        row.col(|ui| {
-            ui.horizontal(|ui| {
-                if icons::button(ui, Icon::Properties, &tr_fmt!("Change {}", code)).clicked() {
-                    state.begin(code, name);
-                }
-                if icons::button(ui, Icon::Delete, &tr_fmt!("Delete {}", code)).clicked() {
-                    state.remove(list, code);
-                }
+        if editable {
+            row.col(|ui| {
+                ui.horizontal(|ui| {
+                    if icons::button(ui, Icon::Properties, &tr_fmt!("Change {}", code)).clicked() {
+                        state.begin(code, name);
+                    }
+                    if icons::button(ui, Icon::Delete, &tr_fmt!("Delete {}", code)).clicked() {
+                        state.remove(list, code);
+                    }
+                });
             });
-        });
+        }
     });
+}
+
+fn fields(ui: &mut egui::Ui, list: &mut Manufacturers, state: &mut State) {
+    ui.horizontal_wrapped(|ui| {
+        let code = ui.add(egui::TextEdit::singleline(&mut state.code).hint_text(tr("Short name")).desired_width(90.0));
+        let name = ui.add(egui::TextEdit::singleline(&mut state.name).hint_text(tr("Long name")).desired_width(200.0));
+        if code.changed() || name.changed() {
+            state.refused = None;
+        }
+        let entered = (code.lost_focus() || name.lost_focus()) && ui.input(|i| i.key_pressed(egui::Key::Enter));
+        let clicked = match state.old {
+            None => icons::text_button(ui, Icon::Plus, tr("Add")).clicked(),
+            Some(_) => icons::text_button(ui, Icon::Check, tr("Apply")).clicked(),
+        };
+        if clicked || entered {
+            state.enter(list);
+        }
+        if state.old.is_some() && ui.button(tr("Cancel")).clicked() {
+            *state = State::default();
+        }
+        if ui.add_enabled(!list.is_built_in(), egui::Button::new(tr("Restore the built-in entries"))).clicked() {
+            state.confirm = true;
+        }
+    });
+    if let Some(why) = &state.refused {
+        ui.colored_label(crate::style::warning(), reason(why));
+    }
+    if state.confirm {
+        ui.horizontal_wrapped(|ui| {
+            ui.label(tr("Drop every added, changed and deleted entry?"));
+            ui.weak(tr("This cannot be undone."));
+            if ui.button(tr("Restore")).clicked() {
+                *list = Manufacturers::default();
+                *state = State::default();
+            }
+            if ui.button(tr("Cancel")).clicked() {
+                state.confirm = false;
+            }
+        });
+    }
 }
 
 #[cfg(test)]

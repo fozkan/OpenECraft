@@ -217,3 +217,17 @@ fn the_codes_of_the_servers_are_kinds_of_errors() {
         assert_eq!(openecraft_core::error_kind::ErrorKind::from_code(code).code(), code);
     }
 }
+
+#[test]
+fn requests_of_the_manufacturers() {
+    let e = endpoint();
+    assert_eq!((e.manufacturers().method, e.manufacturers().url.as_str()), (ehttp::Method::GET, "http://host:8090/api/v1/manufacturers"));
+    let (before, mut after) = (Manufacturers::default(), Manufacturers::default());
+    after.set(None, "ACME", "Acme Controls").unwrap();
+    let save = e.save_manufacturers(&before, &after);
+    assert_eq!((&save.method, save.url.as_str()), (&ehttp::Method::PUT, "http://host:8090/api/v1/manufacturers"));
+    assert_eq!(String::from_utf8(save.body.clone()).unwrap(), r#"{"before":{},"after":{"ACME":"Acme Controls"}}"#);
+    assert_eq!(save.headers.get("Authorization"), Some("Bearer secret"));
+    // A server of an older version has no list.
+    assert_eq!(decode_found::<Manufacturers>(response(404, r#"{"error": "not found"}"#)).unwrap(), None);
+}

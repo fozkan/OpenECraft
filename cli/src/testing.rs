@@ -30,6 +30,8 @@ pub struct FakeServer {
     pub policy: Rc<RefCell<Policy<PartsRight>>>,
     /// Libraries by name (JSON text).
     pub libraries: Rc<RefCell<std::collections::BTreeMap<String, String>>>,
+    /// The list of the manufacturers; none: a server of an older version.
+    pub manufacturers: Rc<RefCell<Option<openecraft_parts::Manufacturers>>>,
     pub registration: Rc<RefCell<Registration>>,
     /// The requests made, as "METHOD /path" below the API prefix.
     pub requests: Rc<RefCell<Vec<String>>>,
@@ -148,6 +150,9 @@ impl Transport for FakeServer {
                     *self.policy.borrow_mut() = policy;
                 }
                 return Ok(json(&Settings { policy: self.policy.borrow().clone(), ..Default::default() }));
+            }
+            (["manufacturers"], ehttp::Method::GET) => {
+                return Ok(self.manufacturers.borrow().as_ref().map_or_else(|| error(404, "not found"), json));
             }
             (["libraries", name], ehttp::Method::GET) => {
                 return Ok(match self.libraries.borrow().get(*name) {

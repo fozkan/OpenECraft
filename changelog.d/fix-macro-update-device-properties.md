@@ -1,0 +1,1 @@
+- **Properties of devices in updated macros:** updating the macro of a macro box no longer loses the properties set for a device in it, its material owner for example; they were dropped when the tag of the device in the macro was free in the project.

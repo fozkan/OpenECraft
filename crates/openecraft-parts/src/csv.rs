@@ -1,6 +1,6 @@
 //! CSV / JSON import and export of parts.
 
-use crate::{points_from_text, points_to_text, FnKind, FunctionTemplate, Part, PartsDb, TopGroup};
+use crate::{points_from_text, points_to_text, FnKind, FunctionTemplate, Manufacturers, Part, PartsDb, TopGroup, BUILT_IN};
 use std::collections::BTreeMap;
 
 const CSV_FIELDS: [&str; 33] = [
@@ -379,19 +379,24 @@ pub fn from_csv(text: &str) -> Result<Vec<Part>, String> {
 
 /// Imports a parts file (JSON database / part list, BMEcat or CSV). Returns the parts.
 pub fn import(text: &str) -> Result<Vec<Part>, String> {
-    let mut parts = import_raw(text)?;
+    import_with(text, &BUILT_IN)
+}
+
+/// [`import`] with the manufacturers of the parts database the parts are for.
+pub fn import_with(text: &str, makers: &Manufacturers) -> Result<Vec<Part>, String> {
+    let mut parts = import_raw(text, makers)?;
     for p in &mut parts {
         p.migrate_tech_data();
     }
     Ok(parts)
 }
 
-fn import_raw(text: &str) -> Result<Vec<Part>, String> {
+fn import_raw(text: &str, makers: &Manufacturers) -> Result<Vec<Part>, String> {
     let t = text.trim_start_matches('\u{feff}').trim_start();
     if crate::bmecat::is_bmecat(t) {
         crate::bmecat::from_bmecat(t)
     } else if crate::eplan::is_eplan_xml(t) {
-        crate::eplan::from_eplan_xml(t)
+        crate::eplan::from_eplan_documents_with(&[t], makers)
     } else if t.starts_with('{') {
         serde_json::from_str::<PartsDb>(t).map(PartsDb::into_parts).map_err(|e| e.to_string())
     } else if t.starts_with('[') {

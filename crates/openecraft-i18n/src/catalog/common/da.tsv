@@ -11,6 +11,7 @@
 3D routing	3D-føring
 3D view	3D-visning
 A connection class needs a name	En forbindelsesklasse skal have et navn
+A cutout needs a width and a height	En udskæring kræver en bredde og en højde
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	En armatur beregnes kun ud fra sin lysstrøm: giv dens artikel en lysfordeling
 A motion named {} already exists	En bevægelse med navnet {} findes allerede
 A routing path needs {} points at least	En føringsvej kræver mindst {} punkter
@@ -148,6 +149,7 @@ Contact voltage UB (V)	Berøringsspænding UB (V)
 Contactor	Kontaktor
 Contacts bounce when they close	Kontakterne preller, når de slutter
 Content	Indhold
+Contents	Indhold
 Control	Styring
 Control voltage	Styrespænding
 Controller	Controller
@@ -157,6 +159,7 @@ Copper bars	Kobberskinner
 Core	Leder
 Cores	Ledere
 Corner	Hjørne
+Corner radius	Hjørneradius
 Cost of running closer than the segregation distance	Omkostning ved at løbe tættere end adskillelsesafstanden
 Count	Antal
 Counterpart	Modstykke
@@ -478,6 +481,7 @@ Name of the template	Skabelonens navn
 Name of the title block	Tegningshovedets navn
 Net	Net
 Never	Aldrig
+New	Ny
 New accessory list	Ny tilbehørsliste
 New group	Ny gruppe
 New installation	Ny installation
@@ -950,6 +954,7 @@ The reference point of the plot has no latitude and longitude: the sun cannot be
 The required values are not reached	De krævede værdier nås ikke
 The required values are reached	De krævede værdier nås
 The scheme needs a name	Skemaet skal have et navn
+The short and long names of the manufacturers and suppliers	De korte og lange navne på producenter og leverandører
 The sign-in was cancelled	Login blev annulleret
 The symbol is placed in the project	Symbolet bruges i projektet
 The template has no parameter {}	Skabelonen har ingen parameter {}

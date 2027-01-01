@@ -7,7 +7,7 @@ Conductor sizing, short circuit and protection coordination, load calculation, E
 **Electrical sizing** (IEC 60204-1): the wires behind a protective device – from its
 load side through main contacts and overload relays – must carry its rated current
 (part `Current`, the upper value of a setting range; current-carrying capacity per
-table 6, method B2); cables get their voltage drop to the loads behind
+table 6, method B1); cables get their voltage drop to the loads behind
 them (√3 for three cores, copper at operating temperature), report
 *Cable sizing*; the check reports too thin wires and cables (errors) and voltage
 drops above 5 %. A cable that feeds protective devices, such as the one to a
@@ -16,7 +16,15 @@ than the device in front lets through, three-pole devices taken as loaded evenly
 their phases. A note of the check names that current; where the drop would be too much
 at it, the cable stays *not verified* (not in NFPA projects). The capacity is corrected for ambient temperature, bunched
 circuits (IEC 60364-5-52, B.52.17; a number between two of the table takes the factor
-of the larger one), aluminium and XLPE insulation. A fuse switch
+of the larger one), aluminium and XLPE insulation. From 150 to 300 mm² the values of
+IEC 60364-5-52 count (tables B.52.4 and B.52.5, method B1, three loaded conductors, for
+30 °C and corrected likewise); messages and the report name that source. A cable counts
+with the conductor material it or its part states (part data `Conductor material:
+Aluminium`), otherwise with that of the project. A bar of a busbar system of the panel
+layout carries the rated current its part states (`Rated current: 800 A`), without
+correction: a wire on its conductors with the cross-section of the bar (`Bar: Cu 30 x
+10 mm`: 300 mm²) that belongs to no cable and has no wire type is the bar. A part
+without these data is *not verified*. A fuse switch
 disconnector fitted with solid links (part subgroup `Solid link`, the isolation before
 and after the transformers of a metering) isolates only: it protects nothing, has no
 selectivity of its own and the current passes it; the load of a cable is the rated
@@ -177,8 +185,9 @@ derived from the highest, protective conductors as thick as the phase conductors
 one circuit alone.
 
 Each wire counts with its own cross-section, a core of a cable with the one its row in the
-cable states, else with that of the cable; a cross-section above 120 mm² counts with the
-current of 120 mm² and is not verified where that is too little. Conductors in parallel
+cable states, else with that of the cable; one between two of the tables counts with the
+current of the smaller, and one above 300 mm² with that of 300 mm², not verified where that
+is too little. Conductors in parallel
 between the same two connection points count together when they are alike, otherwise they
 are not verified. Cables in series behind a protective device add up, and each has to
 withstand the energy let through at its start; where the drawing does not tell the order (in

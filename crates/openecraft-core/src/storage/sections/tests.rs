@@ -188,3 +188,24 @@ fn codecs_measured() {
         println!("{codec:?}: {:.1} MB, encoded in {encoding:?}, decoded in {:?} (best of 3, {:?} median)", bytes as f64 / 1_048_576.0, times[0], times[1]);
     }
 }
+/// A cutout keeps its shape in a project folder, in the project file and in the sections of the cache; a rectangular
+/// one is written as before it had one.
+#[test]
+fn the_shape_of_a_cutout_is_kept_and_left_out_of_a_rectangle() {
+    use crate::model::panel::{CutoutForm, CutoutShape, Enclosure, ItemKind, PanelItem};
+    let mut prj = Project::default();
+    let forms = [(CutoutShape::Rect, 0.0, 0.0), (CutoutShape::Rect, 30.0, 5.0), (CutoutShape::Slot, 45.0, 0.0), (CutoutShape::Hexagon, -90.0, 0.0), (CutoutShape::Octagon, 0.0, 0.0)];
+    let items = forms.iter().enumerate().map(|(i, &(shape, angle, radius))| PanelItem { id: 901 + i as u64, kind: ItemKind::Cutout, w: 40.0, h: 30.0, cutout: CutoutForm { shape, angle, radius }, ..Default::default() }).collect();
+    prj.layout.enclosures.push(Enclosure { id: 900, name: "+C1".into(), items, ..Default::default() });
+    prj.next_id = 1000;
+    let files = split(&prj).unwrap();
+    let layout = String::from_utf8(files["data/layout.json"].clone()).unwrap();
+    assert_eq!(layout.matches("\"cutout\"").count(), 4, "{layout}");
+    let (read, _) = join(&files).unwrap();
+    assert_eq!(read.layout, prj.layout);
+    assert!(split(&read).unwrap() == files);
+    assert_eq!(Project::from_json(&prj.to_json()).unwrap().layout, prj.layout);
+    for codec in codecs() {
+        assert_eq!(round_trip(&files, codec).0.layout, prj.layout, "{codec:?}");
+    }
+}

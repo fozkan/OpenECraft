@@ -15,6 +15,7 @@ A page type key is lower case letters, digits and _: {}	En sidtypsnyckel består
 A page type that connects automatically must be analysed	En sidtyp som ansluter automatiskt måste analyseras
 A pipe run keeps its corners: remove it and add it anew	En rörgata behåller sina hörn: ta bort den och lägg till den på nytt
 A report definition named {} exists already	Det finns redan en rapportdefinition med namnet {}
+A round cutout, a hexagon and an octagon have one size: give a diameter	Ett runt urtag, en sexkant och en åttkant har ett mått: ange en diameter
 A routing rule needs a cable duct, routing path or door crossing to run through or to avoid	En dragningsregel behöver en kabelkanal, dragningsväg eller dörrövergång att gå genom eller undvika
 A segment cannot be moved below itself	Ett segment kan inte flyttas under sig självt
 A segment needs two different nodes	Ett avsnitt behöver två olika noder
@@ -115,6 +116,7 @@ Bend radius of tubes as a multiple of the diameter	Böjradie för slangar som en
 Bend radius of wires as a multiple of the diameter	Böjradie för ledningar som en multipel av diametern
 Bends between the segments: angle, e for edgewise, r<radius>, e.g. 90; -90 e; 45 r10	Bockningar mellan avsnitten: vinkel, e för högkant, r<radie>, t.ex. 90; -90 e; 45 r10
 Between page and column (default .)	Mellan sida och kolumn (standard .)
+Binds a cable shield symbol to a shield of a cable: its connections are those of the shield	Binder en kabelskärmsymbol till en skärm i en kabel: dess förbindningar är skärmens
 Black on white, as printed in black and white	Svart på vitt, som utskrivet i svartvitt
 Bonding point	Anslutningspunkt för potentialutjämning
 Border around the text	Kantlinje runt texten
@@ -224,6 +226,7 @@ Core designation	Ledarens beteckning
 Core designation to put it before; without it: at the end	Beteckning på ledaren den ska placeras före; utan: sist
 Corner points in metres	Hörnpunkter i meter
 Corner points on the mounting plate in mm	Hörnpunkter på monteringsplåten i mm
+Corner radius of a rectangular cutout in mm	Hörnradie för ett rektangulärt urtag i mm
 Corners of the outline in mm, at least 3, e.g. 0,0 100,0 100,80	Konturens hörn i mm, minst 3, t.ex. 0,0 100,0 100,80
 Correction of the time estimate	Korrigering av tidsuppskattningen
 Cost of free air against ducts and routing paths	Kostnad för fri förläggning jämfört med kanaler och dragningsvägar
@@ -251,7 +254,7 @@ Creates or replaces a report scheme	Skapar eller ersätter ett rapportschema
 Creator	Skapare
 Cross reference placed by hand: X offset from the insertion point in mm	Korsreferens placerad manuellt: X-förskjutning från insättningspunkten i mm
 Cross reference placed by hand: Y offset from the insertion point in mm	Korsreferens placerad manuellt: Y-förskjutning från insättningspunkten i mm
-Cross reference text of interruption points with placeholders: {ref} (default), {page}, {column}, {device}, {device.short}, {pin}, {label}	Korsreferenstext för avbrottspunkter med platshållare: {ref} (standard), {page}, {column}, {device}, {device.short}, {pin}, {label}
+Cross reference text of interruption points with placeholders: {ref} (default), {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}	Korsreferenstext för avbrottspunkter med platshållare: {ref} (standard), {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}
 Cross reference: rotation in degrees counter-clockwise (90 reads from bottom to top); without offsets, 90 or 270 on a vertical point lays it along the conductor, another angle turns it about its anchor	Korsreferens: vridning i grader moturs (90 läses nerifrån och upp); utan förskjutningar lägger 90 eller 270 på en lodrät punkt texten längs ledaren, en annan vinkel vrider den kring sitt ankare
 Cross section, e.g. 0.75 mm²	Tvärsnitt, t.ex. 0.75 mm²
 Cross section, e.g. 1.5 mm²	Tvärsnitt, t.ex. 1.5 mm²
@@ -266,6 +269,7 @@ Cut lengths of tubes rounded up to this step in mm	Kaplängder för slangar avru
 Cut lengths of wires rounded up to this step in mm	Kaplängder för ledningar avrundas uppåt till det här steget i mm
 Cut lengths rounded up to this step in metres	Kaplängder avrundade uppåt till det här steget i meter
 Cut threads on the machine	Skär gängor i maskinen
+Cuts an opening into a face of an enclosure: a rectangle, a round one, a slot, a hexagon or an octagon	Skär en öppning i en yta på en kapsling: rektangel, rund, avlångt hål, sexkant eller åttkant
 Cutting allowance per tube end in mm	Kaptillägg per rörände i mm
 Cycle time in ms (default: 10)	Cykeltid i ms (standard: 10)
 Date (YYYY-MM-DD)	Datum (ÅÅÅÅ-MM-DD)
@@ -326,6 +330,7 @@ Devices with parts that are phased out or discontinued, and their change to the 
 Devices, wires, potentials, cables, terminal strips, PLC, panel, fluid, electrical calculations, structure and translations	Apparater, ledningar, potentialer, kablar, plintrader, PLC, skåp, fluid, elektriska beräkningar, struktur och översättningar
 Diameter in mm	Diameter i mm
 Diameter of a hole at both ends (0: none)	Diameter för ett hål i båda ändarna (0: inget)
+Diameter of a round cutout, size across the flats of a hexagon or octagon, in mm	Diameter för ett runt urtag, nyckelvidd för en sexkant eller åttkant, i mm
 Diameter of the conductors, mm (default 8)	Ledarnas diameter, mm (standard 8)
 Diameter of the rod, mm (default 16)	Stavens diameter, mm (standard 16)
 Dimension id	Måttsättningens id
@@ -542,6 +547,7 @@ Id of the item it is mounted on, 0 for the face; by default the rail, or for a h
 Id of the panel item (from mounting_list)	Layoutobjektets ID (från mounting_list)
 Id of the path or reservation	ID för vägen eller reservationen
 Id of the region	Områdets id
+Id of the shield (without it the overall shield, else the only one)	Skärmens ID (utan det den totala skärmen, annars den enda)
 Id of the symbol, wire or cable definition line the text belongs to	Id för symbolen, ledningen eller kabeldefinitionslinjen som texten hör till
 Id of the text	Textens ID
 Id of the wire	Ledningens ID
@@ -784,6 +790,8 @@ Measuring range or set point	Mätområde eller börvärde
 Message code, e.g. wires.3f9a1c	Meddelandekod, t.ex. wires.3f9a1c
 Middle of the PV array in the floor plan of the building (freestanding: in the plant), x in mm	Mitten av solcellsfältet i byggnadens planritning (markmonterat: i anläggningen), x i mm
 Middle of the PV array in the floor plan of the building (freestanding: in the plant), z in mm	Mitten av solcellsfältet i byggnadens planritning (markmonterat: i anläggningen), z i mm
+Middle of the cutout from the left edge of the face in mm	Urtagets mitt från ytans vänsterkant i mm
+Middle of the cutout from the top edge of the face in mm	Urtagets mitt från ytans överkant i mm
 Milling feed, mm/min	Fräsmatning, mm/min
 Mirror the symbol	Spegelvänd symbolen
 Modification time of the linked file, seconds since 1970	Ändringstid för den länkade filen, sekunder sedan 1970
@@ -976,6 +984,8 @@ One end of the connection, e.g. -K1:13	Ena änden av förbindelsen, t.ex. -K1:13
 One end, e.g. -K1:A1	En ände, t.ex. -K1:A1
 One row per printed label instead of a count	En rad per utskriven etikett i stället för ett antal
 Only a cable duct can be closed or preferred	Endast en kabelkanal kan spärras eller föredras
+Only a cutout has a shape, a diameter, a turn and a corner radius	Bara ett urtag har en form, en diameter, en vridning och en hörnradie
+Only a round cutout, a hexagon and an octagon have a diameter	Bara ett runt urtag, en sexkant och en åttkant har en diameter
 Only a symbol can be copied under another key, that of a shipped symbol: {}	Bara en symbol kan kopieras under en annan nyckel, en medföljande symbols: {}
 Only devices on these pages (names separated by commas)	Endast apparater på de här sidorna (namn åtskilda med kommatecken)
 Only doors and windows open	Endast dörrar och fönster öppnas
@@ -1337,6 +1347,7 @@ Sets what the lighting calculation knows of a room: its use or a required illumi
 Sets whether a cable that leaves an enclosure and finds no free gland gets one of its size: in the roof for a device in the room, in the bottom for the field or a cabinet hanging on the wall (on by default)	Anger om en kabel som lämnar ett skåp och inte hittar någon ledig förskruvning får en i sin storlek: i taket för en apparat i rummet, i botten för fältet eller ett skåp som hänger på väggen (på som standard)
 Settings levels	Inställningsnivåer
 Settings of the project resolved through the program default, company, workstation, user and project levels	Projektets inställningar, bestämda via nivåerna programmets standard, företag, arbetsstation, användare och projekt
+Shape of a cutout: rect, round, slot, hexagon or octagon	Form på ett urtag: rect, round, slot, hexagon eller octagon
 Share of the capacity kept free in percent	Andel av kapaciteten som hålls ledig, i procent
 Share of the opening that frame and bars take, 0 to less than 1	Den andel av öppningen som karm och spröjs tar, 0 till mindre än 1
 Share of the wire's length from its start, 0 to 1	Andel av ledningens längd från början, 0 till 1
@@ -1593,6 +1604,7 @@ The value of {} must be a text, a number or true/false	Värdet av {} måste vara
 The value; empty removes the project's value	Värdet; tomt tar bort projektets värde
 The values are texts in the source language: the dictionary translates them and missing_words lists them (text properties only; left out, a redefinition keeps the flag)	Värdena är texter på källspråket: ordlistan översätter dem och missing_words listar dem (endast textegenskaper; utelämnat behåller en omdefinition markeringen)
 The view {} has no group {}	Vyn {} har ingen grupp {}
+The walls of a room have doors and windows, no cutouts	Väggarna i ett rum har dörrar och fönster, inga urtag
 The width factor must be from 0.1 to 10	Breddfaktorn måste vara från 0,1 till 10
 The wire has no length	Förbindningen har ingen längd
 The wire that jumps: vertical or horizontal	Ledningen som hoppar: vertical eller horizontal
@@ -1622,6 +1634,7 @@ Turn about the origin in degrees, counter-clockwise	Vridning kring ursprunget i 
 Turn about the vertical in degrees, clockwise on the plan	Vridning runt lodlinjen i grader, medurs i planen
 Turn about the vertical in degrees, counter-clockwise seen from above (90: the fronts face to the right)	Vridning kring lodlinjen i grader, moturs sett ovanifrån (90: fronterna pekar åt höger)
 Turn about the vertical in degrees: 0, 90, 180 or 270	Vridning runt lodlinjen i grader: 0, 90, 180 eller 270
+Turn of a cutout about its middle in degrees, counter-clockwise	Vridning av ett urtag kring dess mitt i grader, moturs
 Two wires at a connection point share a twin ferrule	Två ledare vid en anslutningspunkt delar en dubbel ändhylsa
 Undoes the last change	Ångrar den senaste ändringen
 Unit, e.g. A	Enhet, t.ex. A
@@ -1684,6 +1697,7 @@ Unknown prompt: {}	Okänd prompt: {}
 Unknown report scheme: {}	Okänt rapportschema: {}
 Unknown segment kind: {}	Okänd avsnittstyp: {}
 Unknown separator: {}	Okänd avgränsare: {}
+Unknown shape {}: rect, round, slot, hexagon or octagon	Okänd form {}: rect, round, slot, hexagon eller octagon
 Unknown shield ends: {}	Okända skärmändar: {}
 Unknown side of a rack: {} (front or rear)	Okänd sida av ett rack: {} (front eller rear)
 Unknown side {} (socket or pin)	Okänd sida {} (socket eller pin)

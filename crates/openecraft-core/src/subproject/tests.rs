@@ -321,3 +321,26 @@ fn an_older_subproject_brings_the_shields_of_its_cables() {
     assert_eq!((cable.is_shielded(), cable.shield_ends().key(), cable.shields.len()), (true, "first", 1));
     assert!(cable.extra.get("shielded").is_none());
 }
+
+/// A cable shield symbol of the shield `shield` of the cable `tag`.
+fn shield_point(id: u64, tag: &str, shield: u64) -> SymbolInst {
+    let mut s = SymbolInst { id, sym: crate::symbols::CABLE_SHIELD.into(), pins: vec!["SH".into()], ..Default::default() };
+    s.set_shield(tag, shield);
+    s
+}
+
+#[test]
+fn a_shield_point_follows_the_shield_of_its_cable_that_got_a_new_id() {
+    use crate::model::line::Shield;
+    let mut prj = demo_project();
+    let ids = select_pages(&prj, &["4".into()], "").unwrap();
+    let mut sub = extract(&mut prj, "PLC", "", &ids, "").unwrap();
+    // A file edited by hand gives the shield the id of a page of the project.
+    let (taken, cable, point) = (prj.pages[1].id, sub.new_id(), sub.new_id());
+    sub.cables.push(Cable { id: cable, tag: "-W99".into(), shields: vec![Shield { id: taken, ..Default::default() }], ..Default::default() });
+    sub.pages[0].symbols.push(shield_point(point, "-W99", taken));
+    insert(&mut prj, &sub, "").unwrap();
+    let shield = prj.cable("-W99").unwrap().shields[0].id;
+    assert_ne!(shield, taken);
+    assert_eq!(prj.pages[3].symbols.iter().find(|s| s.is_shield_point()).map(|s| (s.tag.as_str(), s.shield)), Some(("-W99", shield)));
+}

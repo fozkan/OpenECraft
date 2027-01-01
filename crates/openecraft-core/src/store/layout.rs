@@ -2274,6 +2274,7 @@ impl ProjectFolder {
             comment: opts.comment.clone(),
             pages: prj.pages.len(),
             files,
+            scope: opts.scope.clone(),
             keep_until: String::new(),
         };
         zip.add(MANIFEST_FILE, serde_json::to_string_pretty(&info).unwrap_or_default().as_bytes());
@@ -2544,7 +2545,7 @@ fn is_beside_project(rel: &str, history: bool, named: &library::Named) -> bool {
 
 /// Files that are no part of a project: locks, files of a save in progress, journals and
 /// caches of the folder.
-fn volatile(rel: &str) -> bool {
+pub(crate) fn volatile(rel: &str) -> bool {
     let file = rel.rsplit('/').next().unwrap_or(rel);
     rel.split('/').next().is_some_and(|c| NON_PROJECT_DIRS.contains(&c)) || rel == NON_PROJECT_FILE || [".tmp", ".lock", ".journal", "-journal", "-wal", "-shm"].iter().any(|e| file.ends_with(e))
 }
@@ -3014,7 +3015,7 @@ fn walk(fs: &dyn FileSystem, dir: &Path) -> Vec<PathBuf> {
 }
 
 /// [`walk`] with the files as the listings give them.
-pub(super) fn walk_listed(fs: &dyn FileSystem, dir: &Path) -> Vec<(PathBuf, Stat)> {
+pub(crate) fn walk_listed(fs: &dyn FileSystem, dir: &Path) -> Vec<(PathBuf, Stat)> {
     let mut found = Vec::new();
     for entry in fs.list(dir).unwrap_or_default() {
         if entry.stat.is_dir {
@@ -3209,6 +3210,17 @@ impl ProjectFolderStore {
     /// [`ProjectFolderStore::create`] on the file system `fs`.
     pub fn create_in(fs: &Fs, manifest: &Path, prj: &Project) -> Result<ProjectFolderStore, String> {
         Ok(ProjectFolderStore { folder: ProjectFolder::create_at_in(fs, manifest, prj)?, revision: 0, last: Saved::default(), kept: BTreeSet::new() })
+    }
+
+    /// Writes the project of an archive of any version, with every file a folder archive holds, into the new or empty
+    /// folder `dir` of the file system `fs`.
+    pub(crate) fn unpack_in(fs: &Fs, bytes: &[u8], dir: &Path) -> Result<Conversion, String> {
+        if archive::manifest(bytes).is_ok_and(|m| m.version >= archive::FOLDER_ARCHIVE) {
+            return Ok(ProjectFolder::unpack_in(fs, bytes, dir)?.1);
+        }
+        let (prj, conv) = archive::read_project(bytes)?;
+        ProjectFolder::create_in(fs, dir, &prj)?;
+        Ok(conv)
     }
 
     /// Saves `prj` as the project of `manifest`: a new folder is created, an existing one

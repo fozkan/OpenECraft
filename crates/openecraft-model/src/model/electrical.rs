@@ -56,7 +56,7 @@ pub struct Transformer {
 }
 
 /// Installation conditions of the conductors: correct the current-carrying capacity
-/// of IEC 60204-1 table 6 (copper, PVC, 40 °C, one circuit).
+/// of IEC 60204-1 table 6 (copper, PVC, 40 °C, one circuit) and IEC 60364-5-52.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Conditions {

@@ -658,6 +658,9 @@ pub fn dim_title(kind: DimKind) -> &'static str {
         DimKind::Aligned => tr("Aligned"),
         DimKind::Horizontal => tr("Horizontal"),
         DimKind::Vertical => tr("Vertical"),
+        DimKind::Radius => tr("Radius"),
+        DimKind::Diameter => tr("Diameter"),
+        DimKind::Angle => tr("Angle"),
     }
 }
 
@@ -1186,7 +1189,7 @@ impl PropertiesState<'_> {
         }
         if let Some(before) = pg.graphics_ready().and_then(|g| g.dimensions().iter().find(|d| d.id == id).cloned()) {
             ui.label(RichText::new(tr("Dimension")).strong());
-            ui.weak(format!("{} {:.2} mm", tr("Measured"), graphics::dim_length(&before).abs()));
+            ui.weak(format!("{} {:.2} {}", tr("Measured"), graphics::dim_length(&before).abs(), if before.kind == DimKind::Angle { "°" } else { "mm" }));
             self.object_cards(ui, pi, vec![Object::Dimension(Box::new(before))], &[], None);
             return true;
         }

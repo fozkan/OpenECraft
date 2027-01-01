@@ -4,9 +4,10 @@
 //! that have none of their own).
 
 use crate::geom::{p, P, R};
-use crate::model::{Project, SymbolInst, TextItem, VAnchor};
-use crate::symbols::Anchor;
+use crate::model::{Page, Project, SymbolInst, TextItem, VAnchor};
+use crate::symbols::{Anchor, Func};
 use crate::text_height::EM;
+use openecraft_i18n::tr;
 use std::borrow::Cow;
 
 /// Line pitch in text heights (about one em of the reference font).
@@ -218,24 +219,130 @@ pub fn rows_bounds(t: &TextItem, shown: String, page: &str) -> R {
     r
 }
 
-/// The path function text of the column at `pos` on a page: the first path function
-/// text in the same column of the plot frame.
-pub fn path_text(prj: &Project, page_i: usize, pos: P) -> Option<&TextItem> {
+/// Which path function text a function without one of its own takes (roadmap F02.13): a project setting, in general
+/// ([`crate::settings::PATH_TEXT`]) and for kinds of functions ([`PathKind`]).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub enum PathSearch {
+    /// The first one in its column of the plot frame.
+    #[default]
+    Column,
+    /// The first one in its column and row.
+    Field,
+    /// The nearest one above it in its column.
+    Above,
+    /// The nearest one below it in its column.
+    Below,
+    Off,
+}
+
+impl PathSearch {
+    pub const ALL: [PathSearch; 5] = [PathSearch::Column, PathSearch::Field, PathSearch::Above, PathSearch::Below, PathSearch::Off];
+
+    pub const fn key(self) -> &'static str {
+        match self {
+            PathSearch::Column => "column",
+            PathSearch::Field => "field",
+            PathSearch::Above => "above",
+            PathSearch::Below => "below",
+            PathSearch::Off => "off",
+        }
+    }
+
+    pub const KEYS: [&'static str; Self::ALL.len()] = openecraft_base::enum_keys!(Self);
+
+    pub fn from_key(key: &str) -> Option<PathSearch> {
+        Self::ALL.into_iter().find(|s| s.key() == key.trim())
+    }
+
+    pub fn title(self) -> &'static str {
+        match self {
+            PathSearch::Column => tr("In the same column"),
+            PathSearch::Field => tr("In the same column and row"),
+            PathSearch::Above => tr("Nearest above in the column"),
+            PathSearch::Below => tr("Nearest below in the column"),
+            PathSearch::Off => tr("No path function text"),
+        }
+    }
+}
+
+/// The kinds of functions that can have a [`PathSearch`] of their own.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PathKind {
+    Contact,
+    Terminal,
+    Plug,
+    Plc,
+}
+
+impl PathKind {
+    pub const ALL: [PathKind; 4] = [PathKind::Contact, PathKind::Terminal, PathKind::Plug, PathKind::Plc];
+
+    /// That of a placed function; none for main functions and the others, which follow the general setting.
+    fn of(prj: &Project, s: &SymbolInst) -> Option<PathKind> {
+        let def = prj.symbol(&s.sym)?;
+        match s.func(&def) {
+            Func::Aux(_) | Func::Auxiliary => Some(PathKind::Contact),
+            Func::Terminal => Some(PathKind::Terminal),
+            Func::Plug(_) => Some(PathKind::Plug),
+            Func::Plc => Some(PathKind::Plc),
+            _ => None,
+        }
+    }
+
+    /// The setting of the kind.
+    pub const fn setting(self) -> &'static str {
+        match self {
+            PathKind::Contact => crate::settings::PATH_TEXT_CONTACTS,
+            PathKind::Terminal => crate::settings::PATH_TEXT_TERMINALS,
+            PathKind::Plug => crate::settings::PATH_TEXT_PLUGS,
+            PathKind::Plc => crate::settings::PATH_TEXT_PLC,
+        }
+    }
+}
+
+/// The path function text functions of `kind` take; none: those without a setting of their own.
+fn path_search(prj: &Project, kind: Option<PathKind>) -> PathSearch {
+    let set = |key: &str| PathSearch::from_key(&crate::settings::resolve(prj, key).0);
+    kind.and_then(|k| set(k.setting())).or_else(|| set(crate::settings::PATH_TEXT)).unwrap_or_default()
+}
+
+/// The path function text at `pos` on a page that `search` finds: the first or nearest text with content.
+pub fn path_text(prj: &Project, page_i: usize, pos: P, search: PathSearch) -> Option<&TextItem> {
     let page = prj.pages.get(page_i)?;
-    if !page.texts.iter().any(|t| t.path_function) {
+    if search == PathSearch::Off || !has_path_texts(page) {
         return None;
     }
     let frame = crate::frame::of_page(prj, page_i);
     let col = frame.column_index(pos);
-    page.texts.iter().filter(|t| t.path_function && !t.text.trim().is_empty()).find(|t| frame.column_index(t.pos) == col)
+    let mut found = page.texts.iter().filter(|t| t.path_function && !t.text.trim().is_empty() && frame.column_index(t.pos) == col);
+    match search {
+        PathSearch::Column | PathSearch::Off => found.next(),
+        PathSearch::Field => {
+            let row = frame.row_index(pos);
+            found.find(|t| frame.row_index(t.pos) == row)
+        }
+        PathSearch::Above => found.filter(|t| t.pos.y <= pos.y).min_by(|a, b| b.pos.y.total_cmp(&a.pos.y)),
+        PathSearch::Below => found.filter(|t| t.pos.y >= pos.y).min_by(|a, b| a.pos.y.total_cmp(&b.pos.y)),
+    }
+}
+
+fn has_path_texts(page: &Page) -> bool {
+    page.texts.iter().any(|t| t.path_function)
+}
+
+/// The path function text a function like `s` takes at `pos`, as the setting of its kind says.
+pub fn path_text_of<'a>(prj: &'a Project, page_i: usize, s: &SymbolInst, pos: P) -> Option<&'a TextItem> {
+    // Few pages have one: the settings are read only there.
+    prj.pages.get(page_i).filter(|page| has_path_texts(page))?;
+    path_text(prj, page_i, pos, path_search(prj, PathKind::of(prj, s)))
 }
 
 /// Function text of a placed function: its own, or the path function text of the
-/// column it stands in (for a further placement those of its function).
+/// place it stands in ([`path_text_of`]; for a further placement those of its function).
 pub fn function_text<'a>(prj: &'a Project, page_i: usize, s: &'a SymbolInst) -> &'a str {
     let (page_i, s) = prj.function_place(s).unwrap_or((page_i, s));
     if !s.function_text.is_empty() {
         return &s.function_text;
     }
-    path_text(prj, page_i, s.pos).map(|t| t.text.as_str()).unwrap_or("")
+    path_text_of(prj, page_i, s, s.pos).map(|t| t.text.as_str()).unwrap_or("")
 }

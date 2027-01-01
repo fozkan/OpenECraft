@@ -88,7 +88,7 @@ fn symbol(prj: &mut Project, (page, id): (usize, u64)) -> &mut SymbolInst {
 type Edit = (&'static str, fn(&mut Project, (usize, u64)) -> bool);
 
 /// Edits after which the pages or the project outside them are read as another: every report is made again.
-const CONTENTS: [Edit; 16] = [
+const CONTENTS: [Edit; 18] = [
     ("a device is retagged", |prj, at| {
         symbol(prj, at).set_tag("-Z901");
         true
@@ -155,6 +155,16 @@ const CONTENTS: [Edit; 16] = [
     ("a path function text", |prj, at| {
         let (id, pos) = (prj.new_id(), symbol(prj, at).pos);
         prj.pages[at.0].texts.push(TextItem { id, pos, text: "Path Z".into(), path_function: true, ..Default::default() });
+        true
+    }),
+    ("another path function text counts", |prj, _| {
+        openecraft_core::settings::set(prj, openecraft_core::settings::PATH_TEXT, "below").unwrap();
+        true
+    }),
+    ("a path function text below in the field", |prj, at| {
+        let (id, pos) = (prj.new_id(), symbol(prj, at).pos);
+        openecraft_core::settings::set(prj, openecraft_core::settings::PATH_TEXT, "below").unwrap();
+        prj.pages[at.0].texts.push(TextItem { id, pos: pos + p(0.0, 1.0), text: "Path Y".into(), path_function: true, ..Default::default() });
         true
     }),
     ("a ladder", |prj, at| {

@@ -231,6 +231,7 @@ Accepted as checked on {}	Als geprüft akzeptiert am {}	Accepté comme vérifié
 Accepted messages ({})	Akzeptierte Meldungen ({})	Messages acceptés ({})	Mensajes aceptados ({})
 Accepted messages that are no longer found disappear; the other messages stay as they are	Akzeptierte Meldungen, die nicht mehr gefunden werden, verschwinden; die anderen Meldungen bleiben, wie sie sind	Les messages acceptés qui ne sont plus trouvés disparaissent ; les autres messages restent tels quels	Los mensajes aceptados que ya no se encuentran desaparecen; los demás mensajes quedan como están
 Acquiring locks for the cable rename…	Sperren zum Umbenennen des Kabels werden angefordert…	Acquisition des verrous pour renommer le câble…	Solicitando bloqueos para renombrar el cable…
+Across flats	Schlüsselweite	Sur plats	Entre caras
 Active	Aktiv	Active	Activa
 Actuators on the door	Bedienteile in der Tür	Organes de commande sur la porte	Actuadores en la puerta
 Add I/O point texts	Texte eines E/A-Punkts hinzufügen	Ajouter les textes d'un point d'E/S	Añadir los textos de un punto de E/S
@@ -437,6 +438,7 @@ Approving needs an approver; you are \"{}\".	Genehmigen kann nur ein Genehmiger;
 Arc	Bogen	Arc	Arco
 Archive and version	Archiv und Version	Archive et version	Archivo y versión
 Archive project…	Projekt archivieren…	Archiver le projet…	Archivar proyecto…
+Archive {} made: {} files, {} pages	Archiv {} erstellt: {} Dateien, {} Seiten	Archive {} créée : {} fichiers, {} pages	Archivo comprimido {} creado: {} archivos, {} páginas
 Arrange	Anordnen	Disposer	Distribuir
 Arrangement of {}	Anordnung von {}	Disposition de {}	Disposición de {}
 Array	Feld	Champ	Campo
@@ -447,6 +449,8 @@ As a click on the page: a switch changes over, a push button is pressed for a mo
 As a tree: every device below the one it is fed from	Als Baum: jedes Betriebsmittel unter dem, von dem es gespeist wird	En arbre : chaque appareil sous celui qui l'alimente	Como árbol: cada dispositivo bajo el que lo alimenta
 As defined by the check	Wie von der Prüfung festgelegt	Comme défini par la vérification	Como lo define la comprobación
 As files beside the drawing	Als Dateien neben der Zeichnung	En fichiers à côté du dessin	Como archivos junto al dibujo
+As functions in general	Wie Funktionen allgemein	Comme les fonctions en général	Como las funciones en general
+As in ISO 1219-2	Wie in ISO 1219-2	Comme dans ISO 1219-2	Como en ISO 1219-2
 As in the project	Wie im Projekt	Comme dans le projet	Como en el proyecto
 As placed	Wie platziert	Comme placé	Como se colocó
 As set all year	Ganzjährig wie eingestellt	Comme réglés toute l'année	Como ajustadas todo el año
@@ -654,6 +658,7 @@ Centre curve	Mittellinie	Ligne médiane	Línea central
 Centre on horizontal axis	Auf waagerechter Achse zentrieren	Centrer selon un axe horizontal	Centrar en el eje horizontal
 Centre on vertical axis	Auf senkrechter Achse zentrieren	Centrer selon un axe vertical	Centrar en el eje vertical
 Centred docked texts	Zentrierte angedockte Texte	Textes ancrés centrés	Textos acoplados centrados
+Chain	Kette	Chaîne	Cadena
 Chain: outgoing points to the next page, incoming points to the previous one	Kette: abgehende Punkte auf die nächste Seite, ankommende auf die vorige	Chaîne : points sortants vers la page suivante, points entrants vers la précédente	Cadena: puntos salientes a la página siguiente, entrantes a la anterior
 Change everything; each change is recorded	Alles ändern; jede Änderung wird aufgezeichnet	Tout modifier ; chaque modification est enregistrée	Cambiar todo; cada cambio queda registrado
 Change history	Änderungsverlauf	Historique des modifications	Historial de cambios
@@ -767,6 +772,7 @@ Choose pages	Seiten wählen	Choisir les pages	Elegir páginas
 Choose part…	Artikel wählen…	Choisir l'article…	Elegir artículo…
 Choose the building.	Das Gebäude wählen.	Choisir le bâtiment.	Elija el edificio.
 Choose the folder of the master library	Den Ordner der Stammbibliothek wählen	Choisir le dossier de la bibliothèque maître	Elegir la carpeta de la biblioteca maestra
+Choose the folder of the restored project to see what is replaced there.	Den Ordner des wiederhergestellten Projekts wählen, um zu sehen, was dort ersetzt wird.	Choisissez le dossier du projet restauré pour voir ce qui y est remplacé.	Elija la carpeta del proyecto restaurado para ver qué se sustituye allí.
 Choose the symbol to draw instead	Wählen Sie das Symbol, das stattdessen gezeichnet wird	Choisissez le symbole à dessiner à la place	Elija el símbolo que se dibujará en su lugar
 Choose the symbol to draw instead. A double click replaces at once.	Wählen Sie das Symbol, das stattdessen gezeichnet wird. Ein Doppelklick ersetzt sofort.	Choisissez le symbole à dessiner à la place. Un double-clic remplace aussitôt.	Elija el símbolo que se dibujará en su lugar. Un doble clic lo reemplaza de inmediato.
 Choose the symbol to replace	Wählen Sie das Symbol, das ersetzt wird	Choisissez le symbole à remplacer	Elija el símbolo que se reemplazará
@@ -833,12 +839,14 @@ Click start and corner points · {} toggles corner direction · {} toggles routi
 Click start and end point	Klicken Sie auf Start- und Endpunkt	Cliquez sur le point de départ et le point d'arrivée	Haz clic en el punto inicial y el final
 Click start and end point, then a point on the arc	Start- und Endpunkt anklicken, dann einen Punkt auf dem Bogen	Cliquez sur le point de départ et le point d'arrivée, puis sur un point de l'arc	Haz clic en el punto inicial y el final, y después en un punto del arco
 Click start point, click end point · Esc or right click to finish	Klicken Sie auf den Startpunkt, dann auf den Endpunkt · Esc oder Rechtsklick beendet	Cliquez sur le point de départ, puis sur le point d'arrivée · Échap ou clic droit pour terminer	Haz clic en el punto inicial y luego en el final · Esc o clic derecho para terminar
+Click the centre, a point on the circle, then the position of the text · Esc or right click to finish	Den Mittelpunkt, einen Punkt auf dem Kreis, dann die Lage des Textes klicken · Esc oder Rechtsklick beendet	Cliquer le centre, un point du cercle, puis la position du texte · Échap ou clic droit pour terminer	Haga clic en el centro, en un punto del círculo y luego en la posición del texto · Esc o clic derecho para terminar
 Click the centre, the start point and the end point (counter-clockwise) · Esc or right click to finish	Mittelpunkt, Startpunkt und Endpunkt klicken (gegen den Uhrzeigersinn) · Esc oder Rechtsklick beendet	Cliquer le centre, le point de départ et le point d'arrivée (sens antihoraire) · Échap ou clic droit pour terminer	Haga clic en el centro, el punto inicial y el punto final (sentido antihorario) · Esc o clic derecho para terminar
 Click the centre, the start point and the end point of the sector (counter-clockwise) · Esc or right click to finish	Mittelpunkt, Startpunkt und Endpunkt des Kreissektors klicken (gegen den Uhrzeigersinn) · Esc oder Rechtsklick beendet	Cliquer le centre, le point de départ et le point d'arrivée du secteur (sens antihoraire) · Échap ou clic droit pour terminer	Haga clic en el centro, el punto inicial y el punto final del sector (sentido antihorario) · Esc o clic derecho para terminar
 Click the centre, then a point of the circle · Esc or right click to finish	Mittelpunkt klicken, dann einen Punkt des Kreises · Esc oder Rechtsklick beendet	Cliquer le centre, puis un point du cercle · Échap ou clic droit pour terminer	Haga clic en el centro y luego en un punto del círculo · Esc o clic derecho para terminar
 Click the corner points · double click, {} or right click ends the shape · Esc to finish	Eckpunkte klicken · Doppelklick, {} oder Rechtsklick schließt die Form ab · Esc beendet	Cliquer les sommets · double-clic, {} ou clic droit achève la forme · Échap pour terminer	Haga clic en los vértices · doble clic, {} o clic derecho completa la forma · Esc para terminar
 Click the corner points; double click, Enter or right click ends the line, a click on its first point closes it	Eckpunkte anklicken; Doppelklick, Enter oder Rechtsklick beendet die Linie, ein Klick auf den ersten Punkt schließt sie	Cliquez sur les sommets ; un double-clic, Entrée ou un clic droit termine la ligne, un clic sur son premier point la ferme	Haz clic en los vértices; doble clic, Intro o clic derecho termina la línea, un clic en su primer punto la cierra
 Click the corner points; double click, Enter, right click or a click on its first point closes the polygon	Eckpunkte anklicken; Doppelklick, Enter, Rechtsklick oder ein Klick auf den ersten Punkt schließt das Polygon	Cliquez sur les sommets ; un double-clic, Entrée, un clic droit ou un clic sur le premier point ferme le polygone	Haz clic en los vértices; doble clic, Intro, clic derecho o un clic en el primer punto cierra el polígono
+Click the corner, a point on each leg, then the position of the arc · Esc or right click to finish	Den Scheitel, einen Punkt auf jedem Schenkel, dann die Lage des Bogens klicken · Esc oder Rechtsklick beendet	Cliquer le sommet, un point de chaque côté, puis la position de l'arc · Échap ou clic droit pour terminer	Haga clic en el vértice, en un punto de cada lado y luego en la posición del arco · Esc o clic derecho para terminar
 Click the corners of a machine or building, double-click to finish	Ecken einer Maschine oder eines Gebäudes anklicken, Doppelklick zum Beenden	Cliquer sur les angles d'une machine ou d'un bâtiment, double-clic pour terminer	Haga clic en las esquinas de una máquina o edificio, doble clic para terminar
 Click the corners of the device box · double click, {} or right click ends the outline · Esc to finish	Klicken Sie auf die Ecken der Gerätebox · Doppelklick, {} oder Rechtsklick schließt den Umriss ab · Esc beendet	Cliquez sur les coins de la boîte d'appareil · double-clic, {} ou clic droit achève le contour · Échap pour terminer	Haz clic en las esquinas de la caja de dispositivo · doble clic, {} o clic derecho completa el contorno · Esc para terminar
 Click the corners of the plot boundary · click the first one, double-click or Enter: close · Backspace: back · Esc: stop	Ecken der Grundstücksgrenze anklicken · erste anklicken, Doppelklick oder Enter: schließen · Rücktaste: zurück · Esc: beenden	Cliquer les sommets de la limite du terrain · cliquer le premier, double-clic ou Entrée : fermer · Retour arrière : annuler · Échap : arrêter	Haga clic en las esquinas del límite de la parcela · clic en la primera, doble clic o Intro: cerrar · Retroceso: atrás · Esc: terminar
@@ -847,7 +855,9 @@ Click the corners of the walls; click the first corner again, double-click or pr
 Click the ends of the inner walls in the floor plan	Im Grundriss die Enden der Innenwände anklicken	Cliquez sur les extrémités des murs intérieurs dans le plan	Haga clic en los extremos de las paredes interiores en el plano
 Click the ends of the inner walls; every click starts the next one, ends near a wall snap onto it. Esc, Enter or a double-click ends the chain, Esc again the tool.	Die Enden der Innenwände anklicken; jeder Klick beginnt die nächste, Enden nahe einer Wand rasten auf ihr ein. Esc, Enter oder Doppelklick beenden die Kette, Esc noch einmal das Werkzeug.	Cliquez sur les extrémités des murs intérieurs ; chaque clic commence le suivant, les extrémités proches d'un mur s'y accrochent. Échap, Entrée ou un double-clic terminent la chaîne, Échap encore une fois l'outil.	Haga clic en los extremos de las paredes interiores; cada clic empieza la siguiente, los extremos cerca de una pared se ajustan a ella. Esc, Intro o un doble clic terminan la cadena, Esc de nuevo la herramienta.
 Click the first point	Ersten Punkt anklicken	Cliquer sur le premier point	Clic en el primer punto
+Click the first two points, then the position of the dimension line; each further point continues the chain	Die ersten beiden Punkte klicken, dann die Lage der Maßlinie; jeder weitere Punkt setzt die Kette fort	Cliquer les deux premiers points, puis la position de la ligne de cote ; chaque point suivant continue la chaîne	Haga clic en los dos primeros puntos y luego en la posición de la línea de cota; cada punto siguiente continúa la cadena
 Click the next point	Nächsten Punkt anklicken	Cliquer sur le point suivant	Clic en el siguiente punto
+Click the next point of the chain · Esc or right click ends the chain	Den nächsten Punkt der Kette klicken · Esc oder Rechtsklick beendet die Kette	Cliquer le point suivant de la chaîne · Échap ou clic droit termine la chaîne	Haga clic en el siguiente punto de la cadena · Esc o clic derecho termina la cadena
 Click the one that is to follow	Verbindung anklicken, die folgen soll	Cliquer sur celui qui doit suivre	Clic en el que debe seguir
 Click the points the curve runs through · double click, {} or right click ends the spline · Esc to finish	Punkte klicken, durch die die Kurve läuft · Doppelklick, {} oder Rechtsklick schließt den Spline ab · Esc beendet	Cliquer les points par lesquels passe la courbe · double-clic, {} ou clic droit achève la spline · Échap pour terminer	Haga clic en los puntos por los que pasa la curva · doble clic, {} o clic derecho completa la spline · Esc para terminar
 Click the route it is laid beside: it goes along when that one changes	Die Verbindung anklicken, neben der sie liegen soll: Sie geht mit, wenn sich diese ändert	Cliquer sur le parcours à côté duquel il est posé : il suit quand celui-ci change	Clic en el recorrido junto al que se tiende: lo acompaña cuando este cambia
@@ -1099,6 +1109,7 @@ Could not prepare the recovery data.	Die Wiederherstellungsdaten konnten nicht v
 Could not save the sign-in preference on this device.	Anmeldeeinstellung konnte auf diesem Gerät nicht gespeichert werden.	Impossible d'enregistrer la préférence de connexion sur cet appareil.	No se pudo guardar la preferencia de inicio de sesión en este dispositivo.
 Counted as 0 kg, no part: {}	Mit 0 kg gezählt, ohne Artikel: {}	Comptés pour 0 kg, sans article : {}	Contados como 0 kg, sin artículo: {}
 Counted as 0 kg, no weight: {}	Mit 0 kg gezählt, ohne Gewicht: {}	Comptées pour 0 kg, sans poids : {}	Contadas como 0 kg, sin peso: {}
+Counter-clockwise, about the middle of the cutout	Gegen den Uhrzeigersinn, um die Mitte des Ausschnitts	Dans le sens inverse des aiguilles d'une montre, autour du milieu de la découpe	En sentido antihorario, alrededor del centro del recorte
 Counter-clockwise, e.g. 90 for texts running upwards	Gegen den Uhrzeigersinn, z. B. 90 für nach oben laufende Texte	Dans le sens antihoraire, p. ex. 90 pour des textes montants	En sentido antihorario, p. ej. 90 para textos que suben
 Counting the findings of the safety checks	Meldungen der Sicherheitsprüfungen werden gezählt	Comptage des messages des vérifications de sécurité	Recuento de los mensajes de las comprobaciones de seguridad
 Country	Land	Pays	País
@@ -1144,7 +1155,7 @@ Ctrl+click: this one follows too · Backspace: back · Enter or Esc: finish	Strg
 Current at maximum power	Strom bei maximaler Leistung	Courant à puissance maximale	Corriente a potencia máxima
 Current page only	Nur aktuelle Seite	Page actuelle seulement	Solo la página actual
 Current passes through	Strom fließt durch	Courant traversant	Corriente pasante
-Current-carrying capacity: {} × IEC 60204-1, table 6	Strombelastbarkeit: {} × IEC 60204-1, Tabelle 6	Courant admissible : {} × IEC 60204-1, tableau 6	Intensidad admisible: {} × IEC 60204-1, tabla 6
+Current-carrying capacity: {} × IEC 60204-1, table 6; above 120 mm² IEC 60364-5-52, tables B.52.4 and B.52.5	Strombelastbarkeit: {} × IEC 60204-1, Tabelle 6; über 120 mm² IEC 60364-5-52, Tabellen B.52.4 und B.52.5	Courant admissible : {} × IEC 60204-1, tableau 6 ; au-dessus de 120 mm² IEC 60364-5-52, tableaux B.52.4 et B.52.5	Intensidad admisible: {} × IEC 60204-1, tabla 6; por encima de 120 mm² IEC 60364-5-52, tablas B.52.4 y B.52.5
 Current-carrying capacity: {}. The values were read by software and not checked by a person against the standard.	Strombelastbarkeit: {}. Die Werte wurden von Software gelesen und von keinem Menschen mit der Norm verglichen.	Courant admissible : {}. Les valeurs ont été lues par un logiciel et aucune personne ne les a comparées à la norme.	Intensidad admisible: {}. Los valores fueron leídos por software y ninguna persona los ha comparado con la norma.
 Current-carrying conductors together	Stromführende Leiter zusammen	Conducteurs actifs groupés	Conductores activos agrupados
 Current: {} A	Strom: {} A	Courant : {} A	Corriente: {} A
@@ -1152,11 +1163,15 @@ Customer rule sets	Kundenregelwerke	Jeux de règles client	Conjuntos de reglas d
 Customer, plant or standard	Kunde, Werk oder Norm	Client, usine ou norme	Cliente, planta o norma
 Customize the ribbon…	Menüband anpassen…	Personnaliser le ruban…	Personalizar la cinta de opciones…
 Cut	Ausschneiden	Couper	Cortar
+Cut along the front	Schnitt längs der Front	Coupe parallèle à la face avant	Corte paralelo al frente
+Cut from the front to the rear	Schnitt von vorn nach hinten	Coupe de l'avant vers l'arrière	Corte de delante hacia atrás
 Cut length	Ablänglänge	Longueur de coupe	Longitud de corte
 Cut length step	Schrittweite der Schnittlänge	Pas de la longueur de coupe	Paso de la longitud de corte
 Cut length step cables	Ablängschritt Kabel	Pas de coupe câbles	Paso de corte mangueras
 Cut length step tubes	Ablängschritt Schläuche	Pas de coupe tuyaux	Paso de corte tubos
 Cut length step wires	Ablängschritt Drähte	Pas de coupe fils	Paso de corte cables
+Cut level	Waagerechter Schnitt	Coupe horizontale	Corte horizontal
+Cut the 3D view open at a plane: what lies beyond it is left out	Die 3D-Ansicht an einer Ebene aufschneiden: Was dahinter liegt, wird weggelassen	Ouvrir la vue 3D selon un plan : ce qui se trouve au-delà est omis	Abrir la vista 3D por un plano: se omite lo que queda más allá
 Cutout {}	Ausschnitt {}	Découpe {}	Recorte {}
 Cuts the model open at a plane: what lies beyond it is left out	Schneidet das Modell an einer Ebene auf: was dahinter liegt, entfällt	Coupe le modèle selon un plan : ce qui est au-delà est omis	Corta el modelo por un plano: lo que queda más allá se omite
 Cutting allowance per end	Schnittzugabe je Ende	Surlongueur de coupe par extrémité	Margen de corte por extremo
@@ -1258,6 +1273,7 @@ Delete the released revision {}? The pages it kept are lost; the project goes ba
 Delete the symbol {}?	Das Symbol {} löschen?	Supprimer le symbole {} ?	¿Eliminar el símbolo {}?
 Delete the workspace {}?	Arbeitsbereich {} löschen?	Supprimer l'espace de travail {} ?	¿Eliminar el espacio de trabajo {}?
 Delete the {} checked parts?	Die {} angehakten Artikel löschen?	Supprimer les {} articles cochés ?	¿Eliminar los {} artículos marcados?
+Delete this view	Diese Ansicht löschen	Supprimer cette vue	Eliminar esta vista
 Delete this workspace	Diesen Arbeitsbereich löschen	Supprimer cet espace de travail	Eliminar este espacio de trabajo
 Delete variant	Variante löschen	Supprimer la variante	Eliminar variante
 Delete view (Del)	Ansicht löschen (Entf)	Supprimer la vue (Suppr)	Eliminar vista (Supr)
@@ -1352,7 +1368,12 @@ Different conditions	Verschiedene Bedingungen	Conditions différentes	Condicione
 Digest	Digest	Condensat	Resumen
 Digits	Stellen	Chiffres	Dígitos
 Dimension	Bemaßung	Cotation	Cota
+Dimension one point after the other in one line: two points, the place of the line, then every further point	Einen Punkt nach dem anderen in einer Linie bemaßen: zwei Punkte, die Stelle der Linie, dann jeder weitere Punkt	Coter un point après l'autre sur une ligne : deux points, la place de la ligne, puis chaque point suivant	Acotar un punto tras otro en una línea: dos puntos, el lugar de la línea y luego cada punto siguiente
+Dimension several points from the same first one, line above line: two points, the place of the line, then every further point	Mehrere Punkte vom selben ersten aus bemaßen, Linie über Linie: zwei Punkte, die Stelle der Linie, dann jeder weitere Punkt	Coter plusieurs points depuis le même premier, ligne au-dessus de ligne : deux points, la place de la ligne, puis chaque point suivant	Acotar varios puntos desde el mismo primero, línea sobre línea: dos puntos, el lugar de la línea y luego cada punto siguiente
+Dimension the angle between two lines: their corner, a point on each, then where the arc goes	Den Winkel zwischen zwei Linien bemaßen: ihr Scheitel, ein Punkt auf jeder, dann die Stelle des Bogens	Coter l'angle entre deux lignes : leur sommet, un point sur chacune, puis la place de l'arc	Acotar el ángulo entre dos líneas: su vértice, un punto en cada una y luego el lugar del arco
+Dimension the diameter of a circle: its centre, a point on it, then where the text goes	Den Durchmesser eines Kreises bemaßen: Mittelpunkt, ein Punkt darauf, dann die Stelle des Textes	Coter le diamètre d'un cercle : son centre, un point dessus, puis la place du texte	Acotar el diámetro de un círculo: su centro, un punto sobre él y luego el lugar del texto
 Dimension the height between two points of the face shown: click both, then where the line goes; an end on a point of an item follows it	Die Höhe zwischen zwei Punkten der gezeigten Fläche bemaßen: beide anklicken, dann die Lage der Linie; ein Ende auf einem Punkt eines Elements folgt ihm	Coter la hauteur entre deux points de la face affichée : cliquer sur les deux, puis à l'emplacement de la ligne ; une extrémité sur un point d'un élément le suit	Acotar la altura entre dos puntos de la cara mostrada: hacer clic en ambos y luego donde va la línea; un extremo en un punto de un elemento lo sigue
+Dimension the radius of a circle or arc: its centre, a point on it, then where the text goes	Den Radius eines Kreises oder Bogens bemaßen: Mittelpunkt, ein Punkt darauf, dann die Stelle des Textes	Coter le rayon d'un cercle ou d'un arc : son centre, un point dessus, puis la place du texte	Acotar el radio de un círculo o arco: su centro, un punto sobre él y luego el lugar del texto
 Dimension the straight distance between two points of the face shown: click both, then where the line goes; an end on a point of an item follows it	Den geraden Abstand zwischen zwei Punkten der gezeigten Fläche bemaßen: beide anklicken, dann die Lage der Linie; ein Ende auf einem Punkt eines Elements folgt ihm	Coter la distance directe entre deux points de la face affichée : cliquer sur les deux, puis à l'emplacement de la ligne ; une extrémité sur un point d'un élément le suit	Acotar la distancia recta entre dos puntos de la cara mostrada: hacer clic en ambos y luego donde va la línea; un extremo en un punto de un elemento lo sigue
 Dimension the width between two points of the face shown: click both, then where the line goes; an end on a point of an item follows it	Die Breite zwischen zwei Punkten der gezeigten Fläche bemaßen: beide anklicken, dann die Lage der Linie; ein Ende auf einem Punkt eines Elements folgt ihm	Coter la largeur entre deux points de la face affichée : cliquer sur les deux, puis à l'emplacement de la ligne ; une extrémité sur un point d'un élément le suit	Acotar el ancho entre dos puntos de la cara mostrada: hacer clic en ambos y luego donde va la línea; un extremo en un punto de un elemento lo sigue
 Dimensions the view selected on the mounting layout page	Bemaßt die auf der Aufbauplanseite gewählte Ansicht	Cote la vue sélectionnée sur la page d'implantation	Acota la vista seleccionada en la página de montaje
@@ -1600,6 +1621,7 @@ End brackets and end plates from the tech data of the terminal parts (End bracke
 End editing	Bearbeiten beenden	Terminer l'édition	Terminar la edición
 End of the arc	Bogenende	Fin de l'arc	Fin del arco
 End point	Endpunkt	Point d'arrivée	Punto final
+End the section	Schnitt beenden	Terminer la coupe	Terminar el corte
 End treatment of the connectors	Leitungsenden an den Steckverbindern	Traitement des extrémités aux connecteurs	Tratamiento de los extremos en los conectores
 Ends the shared session; the project with your changes stays open as a local recovery copy, Save saves it to a file	Beendet die gemeinsame Sitzung; das Projekt bleibt mit Ihren Änderungen als lokale Wiederherstellungskopie geöffnet, Speichern speichert es in eine Datei	Termine la session partagée ; le projet reste ouvert avec vos modifications en copie de récupération locale, Enregistrer l'enregistre dans un fichier	Termina la sesión compartida; el proyecto sigue abierto con sus cambios como copia de recuperación local, Guardar lo guarda en un archivo
 Enter a device tag – an empty tag is not applied.	BMK eingeben – ein leeres BMK wird nicht übernommen.	Saisissez un repère – un repère vide n'est pas appliqué.	Introduzca una identificación – una identificación vacía no se aplica.
@@ -1780,6 +1802,7 @@ Flow alignment	Blockausrichtung	Alignement du bloc	Alineación del bloque
 Flow: {} l/min	Durchfluss: {} l/min	Débit : {} l/min	Caudal: {} l/min
 Fluid and process	Fluid und Verfahrenstechnik	Fluide et procédé	Fluidos y proceso
 Flush-mounted lines run in slots in the walls along the installation zones, or down into the floor and along its zone	Unterputzleitungen verlaufen in Schlitzen der Wände entlang der Installationszonen oder hinab in den Fußboden und entlang seiner Zone	Les lignes encastrées passent dans des saignées des murs le long des zones d'installation, ou descendent dans le sol et suivent sa zone	Las líneas empotradas van en rozas de las paredes a lo largo de las zonas de instalación, o bajan al suelo y siguen su zona
+Folder	Ordner	Dossier	Carpeta
 Folder containing plugin subfolders with plugin.json files	Ordner mit Plugin-Unterordnern und plugin.json-Dateien	Dossier contenant des sous-dossiers de plugins avec des fichiers plugin.json	Carpeta que contiene subcarpetas de plugins con archivos plugin.json
 Follow a route	Einer Verbindung folgen	Suivre un parcours	Seguir un recorrido
 Follow a route: {}	Einer Verbindung folgen: {}	Suivre un parcours : {}	Seguir un recorrido: {}
@@ -1794,6 +1817,8 @@ Font	Schrift	Police	Fuente
 Font sizes	Schriftgrößen	Tailles de police	Tamaños de fuente
 Foot	Antritt	Départ	Arranque
 For	Für	Pour	Para
+For dimensions drawn from now on; those on the pages stay as they are. Decimal places: Automatic takes two in inches and none in millimetres.	Für Bemaßungen, die ab jetzt gezeichnet werden; die auf den Seiten bleiben, wie sie sind. Nachkommastellen: Automatisch nimmt zwei in Zoll und keine in Millimetern.	Pour les cotations dessinées à partir de maintenant ; celles des pages restent telles quelles. Décimales : Automatique en prend deux en pouces et aucune en millimètres.	Para las cotas dibujadas a partir de ahora; las de las páginas quedan como están. Decimales: Automático toma dos en pulgadas y ninguno en milímetros.
+For functions without a function text of their own. The text follows when the function or the path function text is moved or deleted.	Für Funktionen ohne eigenen Funktionstext. Der Text folgt, wenn die Funktion oder der Pfad-Funktionstext verschoben oder gelöscht wird.	Pour les fonctions sans texte de fonction propre. Le texte suit quand la fonction ou le texte de fonction de chemin est déplacé ou supprimé.	Para las funciones sin texto de función propio. El texto sigue cuando la función o el texto de función de camino se mueve o se elimina.
 For pages that choose none; before the plot frame's title block and the project default.	Für Seiten, die keines wählen; vor dem Schriftfeld des Zeichnungsrahmens und dem Projektstandard.	Pour les pages qui n'en choisissent pas ; avant le cartouche du cadre de dessin et celui par défaut du projet.	Para las páginas que no eligen ninguno; antes del cajetín del marco de dibujo y del predeterminado del proyecto.
 For parts without Stock length; longer profiles have to be joined	Für Artikel ohne Stock length; längere Profile müssen gestoßen werden	Pour les articles sans Stock length ; les profilés plus longs doivent être raboutés	Para artículos sin Stock length; los perfiles más largos deben empalmarse
 For parts without temperature data (Max temperature, Operating temperature); 0: not checked	Für Artikel ohne Temperaturangaben (Max temperature, Operating temperature); 0: nicht geprüft	Pour les articles sans données de température (Max temperature, Operating temperature) ; 0 : non contrôlé	Para artículos sin datos de temperatura (Max temperature, Operating temperature); 0: no se comprueba
@@ -2020,6 +2045,8 @@ Holds the program at its next step until you resume it	Hält das Programm beim n
 Holds the time of the simulation; devices can still be operated	Hält die Zeit der Simulation an; Betriebsmittel lassen sich weiter betätigen	Arrête le temps de la simulation ; les appareils peuvent toujours être actionnés	Detiene el tiempo de la simulación; los dispositivos se pueden seguir accionando
 Hole to sheet edge	Bohrung zum Blechrand	Perçage au bord de la tôle	Taladro al borde de la chapa
 Home	Start	Accueil	Inicio
+Home of the view cube goes to this view; click for the usual one	Start am Ansichtswürfel führt zu dieser Ansicht; Klick für die übliche	Accueil du cube de vue mène à cette vue ; cliquez pour la vue habituelle	Inicio del cubo de vistas lleva a esta vista; clic para la habitual
+Home of the view cube is to go to this view	Start am Ansichtswürfel soll zu dieser Ansicht führen	Accueil du cube de vue doit mener à cette vue	Inicio del cubo de vistas debe llevar a esta vista
 Hook distance	Hakenabstand	Distance des crochets	Distancia de ganchos
 Horizontal	Horizontal	Horizontale	Horizontal
 Horizontal (mm)	Horizontal (mm)	Horizontal (mm)	Horizontal (mm)
@@ -2249,6 +2276,7 @@ Keep the values	Die Werte behalten	Garder les valeurs	Mantener los valores
 Keep this route when recalculating, as long as it is still possible	Diese Verlegung beim Neuberechnen beibehalten, solange sie möglich ist	Conserver ce tracé lors du recalcul tant qu'il reste possible	Mantener este recorrido al recalcular mientras siga siendo posible
 Keep working on a local copy	Mit einer lokalen Kopie weiterarbeiten	Continuer sur une copie locale	Seguir trabajando en una copia local
 Keeps a copy of the folder beside it, writes every file again in the current layout, removes files of pages and records the project no longer has and checks the data. The project itself and the undo steps stay as they are.	Legt eine Kopie des Ordners daneben ab, schreibt jede Datei neu im aktuellen Aufbau, entfernt Dateien von Seiten und Datensätzen, die das Projekt nicht mehr hat, und prüft die Daten. Das Projekt selbst und die Schritte zum Rückgängigmachen bleiben, wie sie sind.	Garde une copie du dossier à côté, réécrit chaque fichier dans l'organisation actuelle, supprime les fichiers des pages et des enregistrements que le projet n'a plus et contrôle les données. Le projet lui-même et les étapes d'annulation restent tels quels.	Guarda una copia de la carpeta a su lado, reescribe cada archivo con la estructura actual, elimina los archivos de páginas y registros que el proyecto ya no tiene y comprueba los datos. El proyecto y los pasos para deshacer quedan como están.
+Keeps the 3D view as it is now under this name	Legt die 3D-Ansicht, wie sie jetzt ist, unter diesem Namen ab	Conserve la vue 3D telle qu'elle est maintenant sous ce nom	Conserva la vista 3D tal como está ahora con este nombre
 Keeps the files' values	Behält die Werte der Dateien	Garde les valeurs des fichiers	Conserva los valores de los archivos
 Keeps the page where it is: cross references and jumps from the navigators open their target in a second page	Hält die Seite fest: Querverweise und Sprünge aus den Navigatoren öffnen ihr Ziel in einer zweiten Seite	Garde la page telle quelle : les renvois et les sauts depuis les navigateurs ouvrent leur cible dans une deuxième page	Mantiene la página donde está: las referencias cruzadas y los saltos desde los navegadores abren su destino en una segunda página
 Kept as	Gespeichert als	Enregistré comme	Guardado como
@@ -2335,6 +2363,7 @@ Left edges	Linke Kanten	Bords gauches	Bordes izquierdos
 Left leaf	Linker Flügel	Vantail gauche	Hoja izquierda
 Left or top end	Linkes oder oberes Ende	Extrémité gauche ou supérieure	Extremo izquierdo o superior
 Left out when it is empty in every row	Weggelassen, wenn sie in jeder Zeile leer ist	Omise quand elle est vide dans chaque ligne	Se omite cuando está vacía en todas las filas
+Left out: {}	Ausgelassen: {}	Omis : {}	Omitido: {}
 Legend	Legende	Légende	Leyenda
 Legend at the right	Legende rechts	Légende à droite	Leyenda a la derecha
 Legend plates	Bezeichnungsschilder	Plaques indicatrices	Placas de leyenda
@@ -2382,6 +2411,7 @@ Like two fingers	Wie zwei Finger	Comme deux doigts	Como dos dedos
 Limits in effect	Geltende Grenzwerte	Limites en vigueur	Límites vigentes
 Line end	Linienende	Extrémité de ligne	Extremo de línea
 Line end size	Größe des Linienendes	Taille de l'extrémité	Tamaño del extremo
+Line ends	Linienenden	Extrémités de ligne	Extremos de línea
 Line spacing	Zeilenabstand	Interligne	Interlineado
 Line to PE at the supply point; 0 = from the highest short-circuit current	Außenleiter gegen PE am Einspeisepunkt; 0 = aus dem größten Kurzschlussstrom	Phase-PE au point d'alimentation ; 0 = à partir du courant de court-circuit maximal	Fase-PE en el punto de alimentación; 0 = a partir de la corriente de cortocircuito máxima
 Line type	Linientyp	Type de trait	Tipo de línea
@@ -2658,7 +2688,6 @@ Navigators	Navigatoren	Navigateurs	Navegadores
 Nested in {}	Geschachtelt in {}	Imbriqué dans {}	Anidado en {}
 Network system	Netzform	Schéma de liaison à la terre	Esquema de conexión a tierra
 Neutral exchange file…	Neutrale Austauschdatei…	Fichier d'échange neutre…	Archivo de intercambio neutro…
-New	Neu	Nouveau	Nuevo
 New and recent projects, the demo and example projects, the tutorial and what is new	Neue und zuletzt verwendete Projekte, das Demo- und die Beispielprojekte, das Tutorial und die Neuerungen	Projets nouveaux et récents, le projet de démonstration et les exemples, le tutoriel et les nouveautés	Proyectos nuevos y recientes, el proyecto de demostración y los de ejemplo, el tutorial y las novedades
 New barrier	Neue Abdeckung	Nouvelle barrière	Nueva barrera
 New block	Neuer Block	Nouveau bloc	Nuevo bloque
@@ -2674,6 +2703,7 @@ New configuration	Neue Konfiguration	Nouvelle configuration	Nueva configuración
 New connection class	Neue Verbindungsklasse	Nouvelle classe de liaison	Nueva clase de conexión
 New cover sheet	Neues Deckblatt	Nouvelle page de garde	Nueva portada
 New devices get the letters of the scheme; the check compares the tags with it	Neue Betriebsmittel erhalten die Buchstaben des Schemas; die Prüfung vergleicht die Kennzeichen damit	Les nouveaux appareils reçoivent les lettres du schéma ; la vérification compare les repères avec lui	Los dispositivos nuevos reciben las letras del esquema; la comprobación compara los identificadores con él
+New dimensions	Neue Bemaßungen	Nouvelles cotations	Cotas nuevas
 New document page…	Neue Dokumentseite…	Nouvelle page document…	Nueva página de documento…
 New drilling pattern page	Neue Bohrbild-Seite	Nouvelle page de plan de perçage	Nueva página de patrón de taladrado
 New empty	Neu, leer	Nouveau, vide	Nuevo, vacío
@@ -2864,6 +2894,7 @@ No rooms in the plant yet	Noch keine Räume in der Anlage	Aucune pièce dans l'i
 No rooms: draw the rooms in the layout space and place luminaires on their ceilings	Keine Räume: Zeichnen Sie die Räume im Layoutbereich und setzen Sie Leuchten an ihre Decken	Pas de salles : dessinez les salles dans l'espace de montage et placez des luminaires à leurs plafonds	Sin salas: dibuje las salas en el espacio de montaje y coloque luminarias en sus techos
 No routed wires: place the devices in the panel layout.	Keine verlegten Drähte: Platzieren Sie die Geräte im Schaltschrankaufbau.	Aucun fil acheminé : placez les appareils dans l'implantation d'armoire.	No hay cables enrutados: coloque los equipos en la disposición del armario.
 No saved sign-in is available. Sign in with your password.	Keine gespeicherte Anmeldung vorhanden. Melden Sie sich mit Ihrem Passwort an.	Aucune connexion enregistrée n'est disponible. Connectez-vous avec votre mot de passe.	No hay ninguna sesión guardada disponible. Inicie sesión con su contraseña.
+No saved views yet.	Noch keine gespeicherten Ansichten.	Aucune vue enregistrée pour l'instant.	Aún no hay vistas guardadas.
 No saved workspaces yet.	Noch keine gespeicherten Arbeitsbereiche.	Aucun espace de travail enregistré.	Aún no hay espacios de trabajo guardados.
 No segments yet: add one, or import a CSV / Excel file.	Noch keine Segmente: eines hinzufügen oder eine CSV- / Excel-Datei importieren.	Pas encore de segments : ajoutez-en un ou importez un fichier CSV / Excel.	Aún no hay segmentos: añada uno o importe un archivo CSV / Excel.
 No segments yet: draw them in the plant layout.	Noch keine Abschnitte: im Anlagenlayout zeichnen.	Aucun tronçon : dessinez-les dans le plan d'installation.	Aún no hay tramos: dibújelos en el plano de la instalación.
@@ -2976,6 +3007,7 @@ Observer	Beobachter	Observateur	Observador
 Of it the feeder cables up to the board: {} %	Davon die Zuleitungskabel bis zum Verteiler: {} %	Dont les câbles d'alimentation jusqu'au tableau : {} %	De ello, los cables de alimentación hasta el cuadro: {} %
 Of the outer diameter, as laid fixed	Vom Außendurchmesser, fest verlegt	Du diamètre extérieur, en pose fixe	Del diámetro exterior, en instalación fija
 Of the outer diameter; pipes are bent with elbows of one and a half diameters	Vom Außendurchmesser; Rohre werden mit Bögen von anderthalb Durchmessern gebogen	Du diamètre extérieur ; les tuyaux sont coudés avec des coudes d'un diamètre et demi	Del diámetro exterior; las tuberías se curvan con codos de un diámetro y medio
+Of the points whose line reaches a fluid device; empty: as the other points	Der Punkte, deren Leitung ein Fluidbetriebsmittel erreicht; leer: wie die anderen Punkte	Des points dont la ligne atteint un appareil fluide ; vide : comme les autres points	De los puntos cuya línea llega a un dispositivo de fluidos; vacío: como los demás puntos
 Off: a message stays accepted while its check finds it about the same objects, also after a rename	Aus: Eine Meldung bleibt akzeptiert, solange ihre Prüfung sie zu denselben Objekten findet, auch nach einer Umbenennung	Désactivé : un message reste accepté tant que sa vérification le trouve pour les mêmes objets, même après un renommage	Desactivado: un mensaje sigue aceptado mientras su comprobación lo encuentre sobre los mismos objetos, también tras un cambio de nombre
 Off: identifying letters and a counter per structure (-K1, -K2).	Aus: Kennbuchstaben und ein Zähler je Struktur (-K1, -K2).	Désactivé : lettres repères et un compteur par structure (-K1, -K2).	Desactivado: letras de código y un contador por estructura (-K1, -K2).
 Off: no triangle with the revision index, also where the revision style puts one	Aus: kein Dreieck mit dem Revisionsindex, auch wo der Revisionsstil eines setzt	Désactivé : aucun triangle avec l'indice de révision, même là où le style de révision en place un	Desactivado: ningún triángulo con el índice de revisión, también donde el estilo de revisión pone uno
@@ -2994,6 +3026,7 @@ On a locked layer that is not plotted and not imported	Auf einem gesperrten Laye
 On a touch screen and a trackpad. Pan only: pinching does not zoom; zoom only: scrolling with two fingers on a trackpad zooms too, where the system tells trackpads apart. One finger works like the left mouse button.	Auf Touchscreen und Trackpad. Nur verschieben: Spreizen zoomt nicht; nur zoomen: Scrollen mit zwei Fingern auf dem Trackpad zoomt ebenfalls, wo das System Trackpads unterscheidet. Ein Finger wirkt wie die linke Maustaste.	Sur un écran tactile et un pavé tactile. Déplacer seulement : le pincement ne zoome pas ; zoomer seulement : le défilement à deux doigts sur un pavé tactile zoome aussi, là où le système distingue les pavés tactiles. Un doigt agit comme le bouton gauche de la souris.	En una pantalla táctil y un panel táctil. Solo desplazar: pellizcar no hace zoom; solo zoom: desplazar con dos dedos en un panel táctil también hace zoom, donde el sistema distingue los paneles táctiles. Un dedo actúa como el botón izquierdo del ratón.
 On a touch screen; trackpads leave three-finger gestures to the system.	Auf dem Touchscreen; Trackpads überlassen Drei-Finger-Gesten dem System.	Sur un écran tactile ; les pavés tactiles laissent les gestes à trois doigts au système.	En una pantalla táctil; los paneles táctiles dejan los gestos de tres dedos al sistema.
 On a wall: it is moved in the layout space	An einer Wand: Sie wird im Layoutbereich verschoben	Sur un mur : il se déplace dans l'espace de montage	En una pared: se mueve en el espacio de montaje
+On fluid lines	Auf Fluidleitungen	Sur les lignes de fluide	En las líneas de fluido
 On half of the working plane	Auf der Hälfte der Nutzebene	Sur la moitié du plan utile	En la mitad del plano de trabajo
 On its own clock	Mit eigener Uhr	Sur sa propre horloge	Con su propio reloj
 On one line, separated by	In einer Zeile, getrennt durch	Sur une ligne, séparées par	En una línea, separados por
@@ -3283,6 +3316,7 @@ Path areas with their own position and size, e.g. for a freely drawn frame	Pfadb
 Path areas: {} columns, {} rows	Pfadbereiche: {} Spalten, {} Zeilen	Zones de chemin : {} colonnes, {} lignes	Áreas de ruta: {} columnas, {} filas
 Path for cables, tubes or wires over the plate: click the corners, double-click or Enter to finish	Weg für Kabel, Schläuche oder Drähte über der Platte: Eckpunkte klicken, Doppelklick oder Enter zum Abschließen	Chemin pour câbles, tuyaux ou fils au-dessus de la plaque : cliquer les angles, double-clic ou Entrée pour terminer	Ruta para mangueras, tubos o cables sobre la placa: haga clic en las esquinas, doble clic o Intro para terminar
 Path function text	Pfad-Funktionstext	Texte de fonction de chemin	Texto de función de camino
+Path function texts	Pfad-Funktionstexte	Textes de fonction de chemin	Textos de función de camino
 Path to connection point {}	Pfad zu Anschlusspunkt {}	Chemin vers le point de connexion {}	Ruta al punto de conexión {}
 Paths, categories and backup	Pfade, Kategorien und Sicherung	Chemins, catégories et sauvegarde	Rutas, categorías y copia de seguridad
 Pattern	Muster	Motif	Patrón
@@ -3352,7 +3386,7 @@ Placeholders	Platzhalter	Variables	Marcadores
 Placeholders are filled, e.g. a link with {project} and {page}	Platzhalter werden gefüllt, z. B. ein Link mit {project} und {page}	Les variables sont remplies, p. ex. un lien avec {project} et {page}	Los marcadores se rellenan, p. ej. un enlace con {project} y {page}
 Placeholders like {MOTOR} in tags, texts and function texts are filled in when inserting.	Platzhalter wie {MOTOR} in Kennzeichen, Texten und Funktionstexten werden beim Einfügen gefüllt.	Les variables comme {MOTOR} dans les repères, textes et textes de fonction sont remplies à l'insertion.	Los marcadores como {MOTOR} en designaciones, textos y textos de función se rellenan al insertar.
 Placeholders: {n} counter (counted per value of the rest), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Without {n}, connections with the same text share the number.	Platzhalter: {n} Zähler (je Wert des übrigen Texts gezählt), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Ohne {n} teilen sich Verbindungen mit gleichem Text die Nummer.	Espaces réservés : {n} compteur (compté par valeur du reste), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Sans {n}, les liaisons au même texte partagent le numéro.	Marcadores: {n} contador (contado por valor del resto), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Sin {n}, las conexiones con el mismo texto comparten el número.
-Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	Platzhalter: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	Espaces réservés : {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	Marcadores: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}
+Placeholders: {ref}, {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}	Platzhalter: {ref}, {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}	Espaces réservés : {ref}, {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}	Marcadores: {ref}, {page}, {column}, {row}, {device}, {device.short}, {pin}, {label}, {medium}
 Placement schemes	Platzierungsschemata	Schémas de placement	Esquemas de colocación
 Placements: {} of {} checked	Platzierungen: {} von {} angehakt	Placements : {} sur {} cochés	Colocaciones: {} de {} marcadas
 Places	Plätze	Emplacements	Posiciones
@@ -3747,6 +3781,7 @@ Replace part…	Artikel ersetzen…	Remplacer l'article…	Reemplazar artículo�
 Replace symbol	Symbol ersetzen	Remplacer le symbole	Reemplazar símbolo
 Replace symbol…	Symbol ersetzen…	Remplacer le symbole…	Reemplazar símbolo…
 Replace text	Text ersetzen	Remplacer du texte	Reemplazar texto
+Replace the project in this folder; it is kept beside it	Das Projekt in diesem Ordner ersetzen; es bleibt daneben erhalten	Remplacer le projet de ce dossier ; il est conservé à côté	Sustituir el proyecto de esta carpeta; se conserva al lado
 Replace the symbol of {}	Symbol von {} ersetzen	Remplacer le symbole de {}	Reemplazar el símbolo de {}
 Replace the symbol of {} symbols	Symbol von {} Symbolen ersetzen	Remplacer le symbole de {} symboles	Reemplazar el símbolo de {} símbolos
 Replace the symbol of {} symbols of {}	Symbol von {} Symbolen von {} ersetzen	Remplacer le symbole de {} symboles de {}	Reemplazar el símbolo de {} símbolos de {}
@@ -3810,7 +3845,9 @@ Reset to level above	Auf die Ebene darüber zurücksetzen	Revenir au niveau sup�
 Reset to standard	Auf Standard zurücksetzen	Rétablir la valeur standard	Restablecer al estándar
 Residual current release (RCBO)	Fehlerstromauslöser (FI/LS)	Déclencheur différentiel (RCBO)	Disparador diferencial (RCBO)
 Restart and update	Neu starten und aktualisieren	Redémarrer et mettre à jour	Reiniciar y actualizar
+Restore archive…	Archiv wiederherstellen…	Restaurer une archive…	Restaurar archivo comprimido…
 Restore down	Verkleinern	Restaurer	Restaurar
+Restore {}	{} wiederherstellen	Restaurer {}	Restaurar {}
 Restored as it was last saved	Wiederhergestellt, wie zuletzt gespeichert	Restauré tel qu'il a été enregistré en dernier	Restaurado tal como se guardó por última vez
 Restored without the changes of the other side of the merge: the copy has both sides	Wiederhergestellt ohne die Änderungen der anderen Seite des Merge: Die Kopie enthält beide Seiten	Restauré sans les modifications de l'autre côté de la fusion : la copie contient les deux côtés	Restaurado sin los cambios del otro lado de la fusión: la copia tiene ambos lados
 Restored, but later changes are missing	Wiederhergestellt, aber spätere Änderungen fehlen	Restauré, mais des modifications ultérieures manquent	Restaurado, pero faltan cambios posteriores
@@ -3970,6 +4007,7 @@ Save to project server: {} – sign in again first	Auf dem Projektserver speiche
 Save to project server: {} – the connection is lost, saving tries again	Auf dem Projektserver speichern: {} – die Verbindung ist verloren, Speichern versucht es erneut	Enregistrer sur le serveur de projets : {} – la connexion est perdue, l'enregistrement réessaie	Guardar en el servidor de proyectos: {} – la conexión se ha perdido, guardar lo vuelve a intentar
 Save to project server: {} – the project is being opened again first	Auf dem Projektserver speichern: {} – das Projekt wird zuerst erneut geöffnet	Enregistrer sur le serveur de projets : {} – le projet est d'abord rouvert	Guardar en el servidor de proyectos: {} – primero se vuelve a abrir el proyecto
 Save under another name…	Unter anderem Namen speichern…	Enregistrer sous un autre nom…	Guardar con otro nombre…
+Save view	Ansicht speichern	Enregistrer la vue	Guardar vista
 Save workspace	Arbeitsbereich speichern	Enregistrer l'espace de travail	Guardar espacio de trabajo
 Save workspace…	Arbeitsbereich speichern…	Enregistrer l'espace de travail…	Guardar espacio de trabajo…
 Save {} before closing its window.	{} speichern, bevor sein Fenster geschlossen wird.	Enregistrez {} avant de fermer sa fenêtre.	Guarda {} antes de cerrar su ventana.
@@ -3978,6 +4016,7 @@ Saved in {}, where the command line finds it too	Gespeichert in {}, wo auch die 
 Saved the properties of {} (revision {})	Eigenschaften von {} gespeichert (Revision {})	Propriétés de {} enregistrées (révision {})	Propiedades de {} guardadas (revisión {})
 Saved to	Gespeichert in	Enregistré dans	Guardado en
 Saved to the project server (revision {})	Auf dem Projektserver gespeichert (Revision {})	Enregistré sur le serveur de projets (révision {})	Guardado en el servidor de proyectos (revisión {})
+Saved views	Gespeicherte Ansichten	Vues enregistrées	Vistas guardadas
 Saved workspaces	Gespeicherte Arbeitsbereiche	Espaces de travail enregistrés	Espacios de trabajo guardados
 Saved {}, but the changes of another program could not be read: {}	{} gespeichert, aber die Änderungen eines anderen Programms konnten nicht gelesen werden: {}	{} enregistré, mais les modifications d'un autre programme n'ont pas pu être lues : {}	{} guardado, pero no se pudieron leer los cambios de otro programa: {}
 Saved {}. Another program changed files of the project meanwhile ({}): the project was read again with their changes	{} gespeichert. Ein anderes Programm hat inzwischen Dateien des Projekts geändert ({}): das Projekt wurde mit deren Änderungen neu gelesen	{} enregistré. Un autre programme a modifié entre-temps des fichiers du projet ({}) : le projet a été relu avec leurs modifications	{} guardado. Otro programa modificó entretanto archivos del proyecto ({}): el proyecto se leyó de nuevo con sus cambios
@@ -4035,6 +4074,7 @@ Second page below	Zweite Seite unten	Deuxième page en dessous	Segunda página d
 Second page in new window	Zweite Seite in neuem Programmfenster	Deuxième page dans une nouvelle fenêtre	Segunda página en una ventana nueva
 Second page on the right	Zweite Seite rechts	Deuxième page à droite	Segunda página a la derecha
 Seconds from a change to its automatic save (10 to 600)	Sekunden von einer Änderung bis zu ihrer automatischen Speicherung (10 bis 600)	Secondes entre une modification et son enregistrement automatique (10 à 600)	Segundos desde un cambio hasta su guardado automático (de 10 a 600)
+Section in 3D	Schnitt in 3D	Coupe en 3D	Corte en 3D
 Section of its first page	Abschnitt seiner ersten Seite	Section de sa première page	Sección de su primera página
 Section properties	Abschnittseigenschaften	Propriétés de la section	Propiedades de la sección
 Section properties…	Abschnittseigenschaften…	Propriétés de la section…	Propiedades de la sección…
@@ -4167,6 +4207,7 @@ Show a row of buttons for the view settings at the top of the 3D view	Eine Reihe
 Show all duct covers	Alle Deckel einblenden	Afficher tous les couvercles de goulotte	Mostrar todas las tapas de canaleta
 Show all enclosures side by side at their places in the room	Alle Gehäuse nebeneinander an ihrem Platz im Raum zeigen	Afficher toutes les armoires côte à côte à leur place dans la salle	Mostrar todos los armarios uno al lado del otro en su lugar en la sala
 Show all sections	Alle Bereiche anzeigen	Afficher toutes les sections	Mostrar todas las secciones
+Show an enclosure or a room in 3D to save its view	Zeigen Sie ein Gehäuse oder einen Raum in 3D, um seine Ansicht zu speichern	Affichez une armoire ou une pièce en 3D pour enregistrer sa vue	Muestre un armario o una sala en 3D para guardar su vista
 Show and equip this face	Diese Fläche zeigen und bestücken	Afficher et équiper cette face	Mostrar y equipar esta cara
 Show as list	Als Liste anzeigen	Afficher en liste	Mostrar como lista
 Show as tiles	Als Kacheln anzeigen	Afficher en vignettes	Mostrar como mosaico
@@ -4274,6 +4315,7 @@ Shows the task area in the lighting view	Zeigt den Bereich der Sehaufgabe in der
 Shows the texts of the symbol to place, turn and format them (Shift+T); Esc ends	Zeigt die Texte des Symbols, um sie zu platzieren, zu drehen und zu formatieren (Umschalt+T); Esc beendet	Affiche les textes du symbole pour les placer, les tourner et les mettre en forme (Maj+T) ; Échap termine	Muestra los textos del símbolo para colocarlos, girarlos y darles formato (Mayús+T); Esc termina
 Shows the texts of the title block to place, turn and format them (Shift+T); Esc ends	Zeigt die Texte des Schriftfelds, um sie zu platzieren, zu drehen und zu formatieren (Umschalt+T); Esc beendet	Affiche les textes du cartouche pour les placer, les tourner et les mettre en forme (Maj+T) ; Échap termine	Muestra los textos del cajetín para colocarlos, girarlos y darles formato (Mayús+T); Esc termina
 Shows the window in use full screen; F11 again ends it	Zeigt das Programmfenster, in dem gearbeitet wird, im Vollbild; F11 beendet es wieder	Affiche en plein écran la fenêtre utilisée ; F11 à nouveau le quitte	Muestra a pantalla completa la ventana en uso; F11 de nuevo lo termina
+Shows what the archive holds and what it replaces before it is written into a folder	Zeigt, was das Archiv enthält und was es ersetzt, bevor es in einen Ordner geschrieben wird	Montre ce que contient l'archive et ce qu'elle remplace avant de l'écrire dans un dossier	Muestra qué contiene el archivo comprimido y qué sustituye antes de escribirlo en una carpeta
 Shows when the page shown in the editor or the device selected there was changed, by whom and in which commit	Zeigt, wann, von wem und in welchem Commit die im Editor gezeigte Seite oder das dort gewählte Betriebsmittel geändert wurde	Montre quand, par qui et dans quel commit la page affichée dans l'éditeur ou l'appareil qui y est sélectionné a été modifié	Muestra cuándo, por quién y en qué commit se modificó la página que muestra el editor o el dispositivo seleccionado en él
 Shrink to fit	Verkleinern, bis es passt	Réduire pour ajuster	Reducir para ajustar
 Side by side	Nebeneinander	Côte à côte	Uno al lado del otro
@@ -4458,6 +4500,7 @@ Subproject {} inserted: {} pages replaced by {}	Teilprojekt {} eingefügt: {} Se
 Subprojects	Teilprojekte	Sous-projets	Subproyectos
 Subsystem {}	Teilsystem {}	Sous-système {}	Subsistema {}
 Such as =A1+CAB1 or =A*, with the levels below. Parts, translations, property arrangements and page codes have no place in the structure and stay then.	Zum Beispiel =A1+CAB1 oder =A*, mit den Ebenen darunter. Artikel, Übersetzungen, Eigenschaftsanordnungen und Seitenkennungen haben keinen Platz in der Struktur und bleiben dann.	Par exemple =A1+CAB1 ou =A*, avec les niveaux inférieurs. Les articles, traductions, dispositions des propriétés et codes de page n'ont pas de place dans la structure et restent alors.	Por ejemplo =A1+CAB1 o =A*, con los niveles inferiores. Los artículos, traducciones, disposiciones de propiedades y códigos de página no tienen lugar en la estructura y entonces se quedan.
+Suffix	Suffix	Suffixe	Sufijo
 Suggested texts	Vorgeschlagene Texte	Textes suggérés	Textos sugeridos
 Suggestions ({})	Vorschläge ({})	Propositions ({})	Propuestas ({})
 Sum of the prices	Summe der Preise	Somme des prix	Suma de los precios
@@ -4669,6 +4712,7 @@ The bundle moves with the enclosure, and its connectors stand where their device
 The bundle with protections, fixings and connectors in 3D	Das Bündel mit Schutz, Befestigungen und Steckverbindern in 3D	Le faisceau avec protections, fixations et connecteurs en 3D	El mazo con protecciones, fijaciones y conectores en 3D
 The cable changed while this dialog was open. Reopen it to rename the cable.	Das Kabel wurde bei geöffnetem Dialog geändert. Öffnen Sie den Dialog erneut.	Le câble a changé pendant que cette boîte de dialogue était ouverte. Rouvrez-la pour le renommer.	El cable cambió mientras este diálogo estaba abierto. Vuelva a abrirlo para renombrarlo.
 The cable ends here; from here on its cores run one by one to their connection points, through the slots of the cable ducts too	Das Kabel endet hier; ab hier laufen seine Adern einzeln zu ihren Anschlüssen, auch durch die Schlitze der Kabelkanäle	Le câble se termine ici ; à partir d'ici, ses conducteurs vont un par un à leurs bornes, aussi par les fentes des goulottes	El cable termina aquí; desde aquí sus conductores van uno a uno a sus conexiones, también por las ranuras de las canaletas
+The cable whose shield this symbol connects	Das Kabel, dessen Schirm dieses Symbol anschließt	Le câble dont ce symbole raccorde le blindage	El cable cuya pantalla conecta este símbolo
 The canvas shows the symbol with these values; what is not there is faint and can still be selected	Die Zeichenfläche zeigt das Symbol mit diesen Werten; was nicht da ist, ist blass und lässt sich weiter auswählen	La zone de dessin montre le symbole avec ces valeurs ; ce qui n'est pas présent est pâle et reste sélectionnable	El lienzo muestra el símbolo con estos valores; lo que no está presente aparece tenue y se puede seleccionar
 The change request is gone	Der Änderungsantrag ist nicht mehr da	La demande de modification n'existe plus	La solicitud de cambio ya no existe
 The changes are written in English.	Die Änderungen sind auf Englisch geschrieben.	Les modifications sont rédigées en anglais.	Los cambios están escritos en inglés.
@@ -4740,6 +4784,7 @@ The door seen from the inside (mirrored): cable ducts and the wiring behind the 
 The drawing of this page cannot be read and is not saved until the file is repaired: {}	Die Zeichnung dieser Seite kann nicht gelesen werden und wird nicht gespeichert, bis die Datei repariert ist: {}	Le dessin de cette page ne peut pas être lu et n'est pas enregistré tant que le fichier n'est pas réparé : {}	El dibujo de esta página no se puede leer y no se guarda hasta que se repare el archivo: {}
 The element is drawn only when this text with its placeholders is not empty, e.g. the rows of a revision table	Das Element wird nur gezeichnet, wenn dieser Text mit seinen Platzhaltern nicht leer ist, z. B. die Zeilen einer Revisionstabelle	L'élément n'est dessiné que si ce texte avec ses variables n'est pas vide, p. ex. les lignes d'un tableau des révisions	El elemento solo se dibuja si este texto con sus marcadores no está vacío, p. ej. las filas de una tabla de revisiones
 The element is there while this holds for the inputs of the symbol, e.g. usb or outlets >= 2; empty: always	Das Element ist da, solange dies für die Eingaben des Symbols gilt, z. B. usb oder outlets >= 2; leer: immer	L'élément est présent tant que ceci est vrai pour les entrées du symbole, p. ex. usb ou outlets >= 2 ; vide : toujours	El elemento está presente mientras esto se cumple para las entradas del símbolo, p. ej. usb u outlets >= 2; vacío: siempre
+The enclosure of this view is gone	Das Gehäuse dieser Ansicht gibt es nicht mehr	L'armoire de cette vue n'existe plus	El armario de esta vista ya no existe
 The enclosure or room shown (its name) and its view: a face, the floor plan or 3D	Der gezeigte Schrank oder Raum (sein Name) und seine Ansicht: eine Seite, der Grundriss oder 3D	L'armoire ou la pièce affichée (son nom) et sa vue : une face, le plan ou la 3D	El armario o la sala mostrados (su nombre) y su vista: una cara, la planta o 3D
 The enclosure stands with its left side against the right side of the chosen one; wires run between them through cable passages	Der Schrank steht mit seiner linken Seite an der rechten Seite des gewählten; Drähte laufen durch Kabeldurchführungen hinüber	L'armoire est placée avec son côté gauche contre le côté droit de celle choisie ; les fils passent par des passages de câbles	El armario se coloca con su lado izquierdo contra el lado derecho del elegido; los cables pasan por pasos de cables
 The enclosures bayed with this one beside it, as they stand in the line-up	Die an dieses Gehäuse angereihten Gehäuse daneben, wie sie in der Anreihung stehen	Les armoires juxtaposées à celle-ci à côté d'elle, telles qu'elles se trouvent dans la juxtaposition	Las envolventes acopladas a esta a su lado, tal como están en la fila
@@ -4760,6 +4805,7 @@ The first main function and device box, not a list of all; the auxiliary contact
 The folder and its files stay where they are	Der Ordner und seine Dateien bleiben, wo sie sind	Le dossier et ses fichiers restent où ils sont	La carpeta y sus archivos se quedan donde están
 The folder holds no project folder (.oecproj file).	Der Ordner enthält keinen Projektordner (.oecproj-Datei).	Le dossier ne contient aucun dossier de projet (fichier .oecproj).	La carpeta no contiene ninguna carpeta de proyecto (archivo .oecproj).
 The folder holds several project folders: choose the folder of one of them.	Der Ordner enthält mehrere Projektordner: Wählen Sie den Ordner eines davon.	Le dossier contient plusieurs dossiers de projet : choisissez le dossier de l'un d'eux.	La carpeta contiene varias carpetas de proyecto: elija la carpeta de una de ellas.
+The folder holds the open project: close it first or choose another folder	Der Ordner enthält das geöffnete Projekt: zuerst schließen oder einen anderen Ordner wählen	Le dossier contient le projet ouvert : fermez-le d'abord ou choisissez un autre dossier	La carpeta contiene el proyecto abierto: ciérrelo primero o elija otra carpeta
 The form comes from the standard {}: make a new scheme of it to change it	Das Formular kommt aus der Norm {}: Legen Sie daraus ein neues Schema an, um es zu ändern	Le formulaire vient de la norme {} : créez-en un nouveau schéma pour le modifier	El formulario viene de la norma {}: cree un nuevo esquema a partir de él para cambiarlo
 The format changed while this dialog was open. Reopen it to edit the format.	Das Format wurde bei geöffnetem Dialog geändert. Öffnen Sie den Dialog erneut.	Le format a changé pendant que cette boîte de dialogue était ouverte. Rouvrez-la pour le modifier.	El formato cambió mientras este diálogo estaba abierto. Vuelva a abrirlo para editarlo.
 The format is empty: add its first part.	Das Format ist leer: Fügen Sie seinen ersten Teil hinzu.	Le format est vide : ajoutez sa première partie.	El formato está vacío: añada su primera parte.
@@ -4861,6 +4907,7 @@ The name is empty or used by another report block	Der Name ist leer oder wird vo
 The name on the server needs letters, digits, space, - _ . (up to 64 characters).	Der Name auf dem Server braucht Buchstaben, Ziffern, Leerzeichen, - _ . (bis zu 64 Zeichen).	Le nom sur le serveur se compose de lettres, de chiffres, d'espaces, de - _ . (64 caractères au plus).	El nombre en el servidor se compone de letras, dígitos, espacios, - _ . (hasta 64 caracteres).
 The name {} is used twice: rename one of them	Der Name {} kommt doppelt vor: einen davon umbenennen	Le nom {} est utilisé deux fois : renommer l'un des deux	El nombre {} se usa dos veces: renombre uno de ellos
 The name, gaps, tag settings and places of the overall dimensions this view sets become those of all views of the page	Name, Abstände, Kennzeicheneinstellungen und Lage der Gesamtmaße, die diese Ansicht setzt, gelten dann für alle Ansichten der Seite	Le nom, les espaces, les réglages des repères et les places des cotes totales définis par cette vue deviennent ceux de toutes les vues de la page	El nombre, los espacios, los ajustes de los identificadores y los lugares de las cotas totales de esta vista pasan a ser los de todas las vistas de la página
+The name, the letter of the medium with the page of the counterpart, its row and column	Der Name, der Buchstabe des Mediums mit der Seite des Gegenstücks, dessen Zeile und Spalte	Le nom, la lettre du fluide avec la page de la contrepartie, sa ligne et sa colonne	El nombre, la letra del medio con la página de la contraparte, su fila y su columna
 The names of its pages follow	Die Namen seiner Seiten ändern sich mit	Les noms de ses pages suivent	Los nombres de sus páginas cambian con ella
 The names of the pages follow	Die Namen der Seiten ändern sich mit	Les noms des pages suivent	Los nombres de las páginas cambian con ello
 The nearest of 255 colours instead of the exact one; black and white become the line colour	Die nächste von 255 Farben statt der genauen; Schwarz und Weiß werden zur Linienfarbe	La plus proche de 255 couleurs au lieu de la couleur exacte ; le noir et le blanc deviennent la couleur de ligne	El más próximo de 255 colores en lugar del exacto; el negro y el blanco pasan a ser el color de línea
@@ -5083,7 +5130,6 @@ The share of the light the glass lets through (light transmittance)	Der Anteil d
 The share of the light the slats reflect	Der Anteil des Lichts, den die Lamellen reflektieren	La part de la lumière que les lames réfléchissent	La parte de la luz que reflejan las lamas
 The share of the opening its frame and bars take	Der Anteil der Öffnung, den sein Rahmen und seine Sprossen einnehmen	La part de l'ouverture que prennent son cadre et ses croisillons	La parte del hueco que ocupan su marco y sus travesaños
 The share of the working plane where the daylight alone is enough in at least half of the hours of use	Der Anteil der Nutzebene, auf dem das Tageslicht allein in mindestens der Hälfte der Nutzungsstunden reicht	La part du plan utile où la lumière du jour seule suffit pendant au moins la moitié des heures d'utilisation	La parte del plano de trabajo donde la luz diurna sola basta en al menos la mitad de las horas de uso
-The short and long names of the manufacturers and suppliers	Die Kurz- und Langnamen der Hersteller und Lieferanten	Les noms courts et longs des fabricants et des fournisseurs	Los nombres cortos y largos de los fabricantes y proveedores
 The side of {} is open	Die Seite von {} ist offen	Le côté de {} est ouvert	El lado de {} está abierto
 The simulation is to start this program to reach a PLC outside it:	Die Simulation soll dieses Programm starten, um eine SPS außerhalb von ihr zu erreichen:	La simulation doit lancer ce programme pour atteindre un automate hors d'elle :	La simulación va a iniciar este programa para llegar a un PLC fuera de ella:
 The simulation is {} ms behind the clock	Die Simulation liegt {} ms hinter der Uhr	La simulation a {} ms de retard sur l'horloge	La simulación va {} ms por detrás del reloj
@@ -5276,7 +5322,6 @@ UI scale	Skalierung der Oberfläche	Échelle de l'interface	Escala de la interfa
 US: inches, NFPA symbols and ladder rungs	US: Zoll, NFPA-Symbole und Leitersprossen	US : pouces, symboles NFPA et barreaux d'échelle	EE. UU.: pulgadas, símbolos NFPA y peldaños de escalera
 UTC {} h	UTC {} h	UTC {} h	UTC {} h
 UTC; first at {}	UTC; zuerst um {}	UTC ; d'abord à {}	UTC; primero a las {}
-Unchanged	Unverändert	Inchangé	Sin cambios
 Uncheck all	Alle Haken entfernen	Tout décocher	Desmarcar todo
 Under all other wires and cables, on the floor of the duct	Unter alle anderen Leitungen und Kabel, auf den Boden des Kanals	Sous tous les autres fils et câbles, au fond de la goulotte	Debajo de todos los demás hilos y cables, en el fondo de la canaleta
 Under another one…	Unter eine andere…	Sous un autre…	Debajo de otro…
@@ -5387,6 +5432,7 @@ View forward	Ansicht vorwärts	Vue suivante	Vista siguiente
 View name	Ansichtsname	Nom de la vue	Nombre de la vista
 View {}	Ansicht {}	Vue {}	Vista {}
 Views	Ansichten	Vues	Vistas
+Views of the 3D view kept in the project: the direction, the place and what is shown	Im Projekt abgelegte Ansichten der 3D-Ansicht: Richtung, Ort und was gezeigt wird	Vues de la vue 3D conservées dans le projet : la direction, l'endroit et ce qui est affiché	Vistas de la vista 3D conservadas en el proyecto: la dirección, el lugar y lo que se muestra
 Violated planning rules: {}	Verletzte Planungsregeln: {}	Règles de conception enfreintes : {}	Reglas de planificación incumplidas: {}
 Visibility	Sichtbarkeit	Visibilité	Visibilidad
 Visible	Sichtbar	Visible	Visible
@@ -5828,6 +5874,7 @@ x {}, z {}	x {}, z {}	x {}, z {}	x {}, z {}
 {} bundles, {} branch points, {} cable ties	{} Bündel, {} Abzweigpunkte, {} Kabelbinder	{} faisceaux, {} points de dérivation, {} colliers de serrage	{} haces, {} puntos de derivación, {} bridas
 {} bus cables created	{} Buskabel angelegt	{} câbles de bus créés	{} cables de bus creados
 {} bus connections	{} Busverbindungen	{} liaisons bus	{} conexiones de bus
+{} bytes	{} Byte	{} octets	{} bytes
 {} cable ducts	{} Kabelkanäle	{} goulottes	{} canaletas
 {} cable glands added	{} Kabelverschraubungen hinzugefügt	{} presse-étoupes ajoutés	{} prensaestopas añadidos
 {} cable glands added; no free place for {}: make room or add a cable entry flange	{} Kabelverschraubungen ergänzt; kein freier Platz für {}: Platz schaffen oder einen Kabeleinführungsflansch ergänzen	{} presse-étoupes ajoutés ; pas de place libre pour {} : faites de la place ou ajoutez une bride d'entrée de câbles	{} prensaestopas añadidos; no hay sitio libre para {}: haga sitio o añada una brida de entrada de cables
@@ -6071,6 +6118,7 @@ x {}, z {}	x {}, z {}	x {}, z {}	x {}, z {}
 {} renamed: {} pages and devices	{} umbenannt: {} Seiten und Betriebsmittel	{} renommé : {} pages et appareils	{} renombrado: {} páginas y dispositivos
 {} report pages output to {}	{} Auswertungsseiten ausgegeben nach {}	{} pages de rapport sorties dans {}	{} páginas de informe emitidas a {}
 {} resolved check messages removed	{} erledigte Prüfmeldungen entfernt	{} messages de contrôle résolus supprimés	{} mensajes de comprobación resueltos eliminados
+{} restored into {}	{} wiederhergestellt in {}	{} restauré dans {}	{} restaurado en {}
 {} rooms made with {} doors and {} windows	{} Räume mit {} Türen und {} Fenstern angelegt	{} pièces créées avec {} portes et {} fenêtres	{} salas creadas con {} puertas y {} ventanas
 {} rooms not made: {}	{} Räume nicht angelegt: {}	{} pièces non créées : {}	{} salas no creadas: {}
 {} routes frozen	{} Verlegungen eingefroren	{} tracés figés	{} recorridos congelados
