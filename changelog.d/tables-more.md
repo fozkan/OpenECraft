@@ -1,2 +1,0 @@
-- **Tables:** replace the separate toolbar row above tables with a compact `…` (**Table options**) menu button overlaid in the top-right corner of the table header (matching the pane menu style, using zero extra vertical height even on single-row tables) plus a column-header right-click context menu (**Fit this column**, **Fit width**, **Fit contents**, **Wrap text**, **Reset sort**).
-- Migrate **Messages**, **Find**, **Electrical / Report designer preview tables**, **Plugin reports**, and **Plugin records** to the shared resizable, sortable table widget.
